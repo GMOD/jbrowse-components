@@ -7,9 +7,8 @@ import type { HeldSlots } from '@jbrowse/core/ui/colors'
 /**
  * Where a refName sits in its assembly's own chromosome order, for chromosome
  * painting — the display's `paintedRefNamePosition`, which canonicalizes the
- * name first because a mate reference arrives in the FILE's spelling. Undefined
- * for every other field, and while the assembly is still loading, where
- * `refNameColor` falls back to its hash.
+ * name first. Undefined for every other field, and while the assembly is still
+ * loading, where `refNameColor` falls back to its hash.
  */
 export type RefNamePosition = (refName: string) => number | undefined
 

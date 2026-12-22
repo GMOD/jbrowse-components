@@ -116,7 +116,9 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
      * `split`, `spliced`, `svKind`, `mapq`, `mateRefName`, `alignedRefNames`
      * (one section per set of references, `chr22 + chr9`), `mateAssembly`), a
      * tag (`tags.HP`), or any other field. `{ field: "tags.HP", sort: ["2",
-     * "1"] }` stacks the listed values first.
+     * "1"] }` stacks the listed values first. `mateRefName` and
+     * `alignedRefNames` name a read's references as the assembly does, whatever
+     * the file calls them.
      */
     facet: sectionFacetConfigSchema,
     /**

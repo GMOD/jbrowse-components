@@ -44,7 +44,6 @@ import {
   SV_KIND_LEVELS,
 } from './readFieldLevels.ts'
 import {
-  alignedRefNames,
   chainIsSplit,
   forEachAlignedRefName,
   isSplitAlignment,
@@ -65,6 +64,7 @@ import type { AlignmentsUnit } from '../LinearAlignmentsDisplay/constants.ts'
 import type { InsertSizeBand } from './insertSizeStats.ts'
 import type { Pairing, SvKind } from './readFieldLevels.ts'
 import type { Facet, ReadDimension, WorkerFacet } from './types.ts'
+import type { AssemblyRefNames } from './util.ts'
 import type { PairDirection } from '@jbrowse/alignments-core'
 import type { Feature } from '@jbrowse/core/util'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
@@ -283,8 +283,12 @@ function svKindKeys(
 }
 
 // A read's mate reference, or a synteny block's query contig.
-function mateRefNameKey(feature: Feature): GroupKey {
-  const name = getMateRefName(feature)
+function mateRefNameKey(
+  feature: Feature,
+  _insertSizeBand?: InsertSizeBand,
+  refNames?: AssemblyRefNames,
+): GroupKey {
+  const name = getMateRefName(feature, refNames)
   return name
     ? { key: name, label: name }
     : { key: '', label: 'No mate reference' }
@@ -299,12 +303,16 @@ export function refNameSetKey(names: readonly string[]): GroupKey {
 // Each read's `alignedRefNames`: every reference its chain's records align
 // to, a pair's two mates and each split piece included. A chain on one
 // reference holds the name alone, so an unsplit fetch builds no set.
-function chainAlignedRefNames(features: Feature[]) {
+function chainAlignedRefNames(
+  features: Feature[],
+  refNames?: AssemblyRefNames,
+) {
   const chainKeys = features.map(featureChainKey)
   const held = new Map<string, string | Set<string>>()
   for (let i = 0; i < features.length; i++) {
     const chain = chainKeys[i]!
-    forEachAlignedRefName(features[i]!, name => {
+    forEachAlignedRefName(features[i]!, fileName => {
+      const name = refNames?.get(fileName) ?? fileName
       const names = held.get(chain)
       if (names === undefined) {
         held.set(chain, name)
@@ -326,9 +334,13 @@ function chainAlignedRefNames(features: Feature[]) {
   )
 }
 
-function chainAlignedRefNameKeys(features: Feature[]) {
+function chainAlignedRefNameKeys(
+  features: Feature[],
+  _insertSizeBand?: InsertSizeBand,
+  refNames?: AssemblyRefNames,
+) {
   const keys = new Map<readonly string[], GroupKey>()
-  return chainAlignedRefNames(features).map(names =>
+  return chainAlignedRefNames(features, refNames).map(names =>
     getOrCreate(keys, names, () => refNameSetKey(names)),
   )
 }
@@ -421,6 +433,7 @@ export function partitionFeatures(
   facet: WorkerFacet | undefined,
   jexl?: JexlInstance,
   insertSizeBand?: InsertSizeBand,
+  refNames?: AssemblyRefNames,
 ): FeatureGroup[] {
   if (!facet) {
     return [{ key: '', label: '', features }]
@@ -429,7 +442,7 @@ export function partitionFeatures(
   const groups = new Map<string, FeatureGroup>()
   const { keyAll } = keyer
   if (keyAll) {
-    const keys = keyAll(features, insertSizeBand)
+    const keys = keyAll(features, insertSizeBand, refNames)
     for (let i = 0; i < features.length; i++) {
       appendFeature(groups, features[i]!, keys[i]!)
     }
@@ -441,14 +454,18 @@ export function partitionFeatures(
     for (const chain of chains.values()) {
       const groupKey =
         keyer.chainKey?.(chain, insertSizeBand) ??
-        keyer.key(chainRepresentative(chain), insertSizeBand)
+        keyer.key(chainRepresentative(chain), insertSizeBand, refNames)
       for (const feature of chain) {
         appendFeature(groups, feature, groupKey)
       }
     }
   } else {
     for (const feature of features) {
-      appendFeature(groups, feature, keyer.key(feature, insertSizeBand))
+      appendFeature(
+        groups,
+        feature,
+        keyer.key(feature, insertSizeBand, refNames),
+      )
     }
   }
   return orderGroups([...groups.values()], facet.field)
@@ -491,10 +508,12 @@ export interface FacetDimension<K extends ReadDimension = ReadDimension> {
   // "Group by" radios and surfaced by the display that supports it —
   // LGVSyntenyDisplay's menus.ts owns mateAssembly.
   hidden?: boolean
-  // `insertSizeBand` is the region's, which only `svKind` reads
+  // `insertSizeBand` is the region's, which only `svKind` reads, and `refNames`
+  // the assembly's names, which only a dimension keyed by a reference reads
   key: (
     feature: Feature,
     insertSizeBand: InsertSizeBand | undefined,
+    refNames?: AssemblyRefNames,
   ) => GroupKey
   // Key for a whole chain, for a dimension the representative read cannot answer
   // for — it answers "is the primary read1 like this", not "is any read of this
@@ -512,6 +531,7 @@ export interface FacetDimension<K extends ReadDimension = ReadDimension> {
   keyAll?: (
     features: Feature[],
     insertSizeBand: InsertSizeBand | undefined,
+    refNames?: AssemblyRefNames,
   ) => GroupKey[]
 }
 
@@ -592,7 +612,8 @@ export const FACET_DIMENSIONS: {
     field: 'alignedRefNames',
     fragmentLevel: false,
     hidden: true,
-    key: feature => refNameSetKey(alignedRefNames(feature)),
+    key: (feature, insertSizeBand, refNames) =>
+      chainAlignedRefNameKeys([feature], insertSizeBand, refNames)[0]!,
     keyAll: chainAlignedRefNameKeys,
     membersAll: chainAlignedRefNames,
   },
@@ -663,10 +684,12 @@ export function fieldValues(
   field: string,
   features: Feature[],
   jexl?: JexlInstance,
+  refNames?: AssemblyRefNames,
 ) {
   const { key, keyAll } = groupKeyer(field, jexl)
   return (
-    keyAll?.(features, undefined) ?? features.map(f => key(f, undefined))
+    keyAll?.(features, undefined, refNames) ??
+    features.map(f => key(f, undefined, refNames))
   ).map(k => k.key)
 }
 

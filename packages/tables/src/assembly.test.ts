@@ -287,3 +287,38 @@ test('an assembly that fails to resolve is read again on the next call', async (
   await engine.regions({ assembly })
   expect((await engine.cache()).assemblies).toBe(1)
 })
+
+test("a facet, color or filter by a mate's reference goes by the assembly's names over a file spelling them another way", async () => {
+  const chrAliases = path.join(dir, 'chr.chromAlias.txt')
+  writeFileSync(chrAliases, '# ucsc\tother\nchrA\tctgA\nchrB\tctgB\n')
+  const read = async (display: Record<string, unknown>) =>
+    engine.alignments({
+      adapterConfig: {
+        type: 'BamAdapter',
+        bamLocation: volvox('volvox-translocation.bam'),
+        index: {
+          location: volvox('volvox-translocation.bam.bai'),
+          indexType: 'BAI',
+        },
+      },
+      region: { refName: 'chrA', start: 19700, end: 20200 },
+      assembly: {
+        ...assembly,
+        refNameAliases: { uri: pathToFileURL(chrAliases).href },
+      },
+      display,
+    })
+  const facet = { field: 'mateRefName' }
+  const all = await read({ facet })
+  expect(all.sections.key).toEqual(['chrA', 'chrB', ''])
+
+  const hidden = await read({ facet: { ...facet, hidden: ['chrB'] } })
+  expect(hidden.sections.key).toEqual(['chrA', ''])
+
+  const filtered = await read({
+    filter: [{ field: 'mateRefName', equal: 'chrB' }],
+  })
+  expect(filtered.reads.start.length).toBe(
+    all.reads.start.length - hidden.reads.start.length,
+  )
+})

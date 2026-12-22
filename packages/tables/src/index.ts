@@ -110,7 +110,11 @@ interface RegionArgs {
  */
 type HostArgs<A extends RegionArgs> = Omit<
   A,
-  'regions' | 'displayedRegions' | 'refNamePosition' | 'assemblyGeneticCodeId'
+  | 'regions'
+  | 'displayedRegions'
+  | 'refNamePosition'
+  | 'canonicalRefName'
+  | 'assemblyGeneticCodeId'
 > & {
   region?: TablesRegion
   regions?: TablesRegion[]
@@ -683,6 +687,7 @@ export function createTablesEngine() {
           alignmentTables(pm, {
             ...args,
             refNamePosition: assembly?.refNamePosition,
+            canonicalRefName: assembly?.canonical,
           }),
           undecodableContigs(pm, args),
         ])

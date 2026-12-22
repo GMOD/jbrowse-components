@@ -38,14 +38,24 @@ export function getFlags(feature: Feature) {
 }
 
 /**
- * The name of whatever this feature aligns to: a synteny block's `mate`, in the
- * other assembly, or a read's mate reference, `next_ref`. Undefined where the
- * feature has neither, so a caller can leave it uncolored rather than paint a
- * hash of `''`.
+ * The assembly's name for each reference the file spells another way. A name
+ * it lacks is spelled alike in both.
  */
-export function getMateRefName(feature: Feature) {
+export type AssemblyRefNames = ReadonlyMap<string, string>
+
+/**
+ * The name of whatever this feature aligns to: a synteny block's `mate`, in the
+ * other assembly, or a read's mate reference, `next_ref`, as `refNames` names
+ * it. Undefined where the feature has neither, so a caller can leave it
+ * uncolored rather than paint a hash of `''`.
+ */
+export function getMateRefName(feature: Feature, refNames?: AssemblyRefNames) {
   const mate = feature.get('mate') as { refName?: string } | undefined
-  return mate?.refName ?? (feature.get('next_ref') as string | undefined)
+  const nextRef = feature.get('next_ref') as string | undefined
+  return (
+    mate?.refName ??
+    (nextRef === undefined ? undefined : (refNames?.get(nextRef) ?? nextRef))
+  )
 }
 
 /**

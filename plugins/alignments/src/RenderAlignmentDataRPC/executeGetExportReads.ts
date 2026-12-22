@@ -22,6 +22,7 @@ export async function executeGetExportReads({
     filter,
     facet,
     pinnedInsertSizeBand,
+    refNames,
     statusCallback,
     signal,
   } = args
@@ -42,6 +43,7 @@ export async function executeGetExportReads({
       filter,
       facet,
       pinnedInsertSizeBand,
+      refNames,
       jexl: pluginManager.jexl,
     })
     const laned = lanes.flatMap(({ key, features }) =>

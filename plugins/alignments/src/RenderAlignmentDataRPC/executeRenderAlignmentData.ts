@@ -476,6 +476,7 @@ export async function groupsOfFetch({
     sortTag,
     facet,
     pinnedInsertSizeBand,
+    refNames,
     showSoftClips = false,
     showCoverage = true,
     minSupportingReads,
@@ -496,6 +497,7 @@ export async function groupsOfFetch({
     filter,
     facet,
     pinnedInsertSizeBand,
+    refNames,
     jexl: pluginManager.jexl,
   })
 
@@ -532,6 +534,7 @@ export async function groupsOfFetch({
     perBaseBinBp,
     regionSequence,
     regionSequenceStart,
+    refNames,
   }
 
   // Extract per group, then resolve simplex modifications across ALL groups —

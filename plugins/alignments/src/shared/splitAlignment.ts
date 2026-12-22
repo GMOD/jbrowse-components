@@ -83,17 +83,6 @@ export function forEachAlignedRefName(
   }
 }
 
-/** The references one record aligns to, its own and every SA entry's, sorted. */
-export function alignedRefNames(feature: Feature, sa = saTagOf(feature)) {
-  if (sa === '') {
-    return [feature.get('refName')]
-  } else {
-    const names = new Set<string>()
-    forEachAlignedRefName(feature, name => names.add(name), sa)
-    return [...names].sort()
-  }
-}
-
 /**
  * The record's `readCategoryBits` from the flags, SA tag and pair orientation
  * a caller already holds; the extract stores exactly this per read.

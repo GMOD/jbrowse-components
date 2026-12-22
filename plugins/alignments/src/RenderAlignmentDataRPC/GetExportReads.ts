@@ -28,6 +28,7 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
         | 'filter'
         | 'facet'
         | 'pinnedInsertSizeBand'
+        | 'refNames'
       >
       return: ExportRead[]
       // deserializeReturn rebuilds each feature into a SimpleFeature

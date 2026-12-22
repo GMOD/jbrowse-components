@@ -71,7 +71,7 @@ a list edit. `strand` is refused, naming `flags.REVERSE`: it is flag 0x10, which
 counts. A `pairing` entry is a plain category, judged per record, and leaves
 ADR-229's `svSignal` the SV-evidence test. A `mateRefName` value is listed in
 the adapter's spelling beside its own where the regions are renamed
-(`adapterSpelledFilter`).
+(`respellRefNames`).
 
 `alignedRefNames`, the set of references every alignment of a read's chain is on
 (each record's own and SA entries', so its split pieces and a pair's both

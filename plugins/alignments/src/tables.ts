@@ -73,6 +73,7 @@ import {
   shouldDrawOverlaps,
 } from './LinearAlignmentsDisplay/renderers/rendererTypes.ts'
 import { executeRenderAlignmentData } from './RenderAlignmentDataRPC/executeRenderAlignmentData.ts'
+import { respellRefNames } from './RenderAlignmentDataRPC/respellRefNames.ts'
 import { appliedPileupSort } from './RenderAlignmentDataRPC/sortLayout.ts'
 import {
   arcLevelOf,
@@ -229,6 +230,14 @@ export interface AlignmentTablesArgs {
    * The tables engine sets it from the call's `assembly`.
    */
   refNamePosition?: RefNamePosition
+  /**
+   * The assembly's name for a contig, through its aliases, which a facet or
+   * color by reference and the filter's reference names go by, as in the
+   * browser. The tables engine sets it from the call's `assembly`; unset, the
+   * file's names stand. A junction's and an arc's partner reference keep the
+   * file's names either way, as `readAs.refName` does.
+   */
+  canonicalRefName?: (refName: string) => string
   /**
    * The most compressed bytes the regions may need together, refused off the
    * index before any read is fetched. 200 MB by default; a host holds the
@@ -1014,6 +1023,7 @@ export async function alignmentTables(
     display = {},
     refNames,
     refNamePosition,
+    canonicalRefName,
     byteLimit = DEFAULT_BYTE_LIMIT,
     spanLimit = DEFAULT_SPAN_LIMIT,
   }: AlignmentTablesArgs,
@@ -1042,7 +1052,7 @@ export async function alignmentTables(
       displayId: 'tables',
     },
   })
-  const args = runInAction(() => {
+  const stated = runInAction(() => {
     host.setSortColumn(
       sortOf(
         host.configuration.sort,
@@ -1061,6 +1071,18 @@ export async function alignmentTables(
       statusCallback: () => {},
     } satisfies RpcExecuteArgs<'RenderAlignmentData'>
   })
+  const args = canonicalRefName
+    ? respellRefNames(
+        stated,
+        canonicalRefName,
+        Object.fromEntries(
+          (await dataAdapter.getRefNames()).map(name => [
+            canonicalRefName(name),
+            name,
+          ]),
+        ),
+      )
+    : stated
   // the worker reads one region a call
   const run = (facet: typeof args.facet) =>
     Promise.all(

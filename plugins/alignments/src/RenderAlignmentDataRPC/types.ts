@@ -8,6 +8,7 @@
 
 import type { InsertSizeBand } from '../shared/insertSizeStats.ts'
 import type { BaseLayer, WorkerFacet } from '../shared/types'
+import type { AssemblyRefNames } from '../shared/util.ts'
 import type { InterbaseIndicatorRule, ReadKeys } from '@jbrowse/alignments-core'
 import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { GatedFetchArgs } from '@jbrowse/core/rpc/byteBudget'
@@ -63,6 +64,9 @@ export interface RenderAlignmentDataArgs extends GatedFetchArgs {
   // sent only while the facet or the filter reads `svKind`; unset, each
   // region's sampled band decides.
   pinnedInsertSizeBand?: InsertSizeBand
+  // Written where the regions are renamed (`respellRefNames`), never by a
+  // display: the names the facet and the color key a read's references by.
+  refNames?: AssemblyRefNames
   // Which detail tier a tiered adapter should serve. Set only by the synteny
   // displays, whose PIF adapters carry a coarse no-CIGAR tier for zoomed-out
   // views; read adapters have no tiers and ignore it. A call-site argument

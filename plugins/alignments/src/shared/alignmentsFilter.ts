@@ -142,7 +142,7 @@ export function readPredicatesOf(predicates: readonly FieldPredicate[]) {
   return predicates.filter(p => isReadField(p.field))
 }
 
-/** The read fields whose values are reference names in the file's spelling. */
+/** The read fields whose values are reference names. */
 export const REF_NAME_FIELDS: ReadonlySet<string> = new Set([
   'mateRefName',
   'alignedRefNames',

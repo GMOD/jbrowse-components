@@ -23,6 +23,7 @@ import { isMethylationView } from './types.ts'
 import { getMateRefName, getStrand } from './util.ts'
 
 import type { BaseLayer } from './types.ts'
+import type { AssemblyRefNames } from './util.ts'
 import type {
   FeatureData,
   GapData,
@@ -52,6 +53,7 @@ interface ExtractOpts {
   regionSequence?: string
   regionSequenceStart?: number
   jexl?: JexlInstance
+  refNames?: AssemblyRefNames
 }
 
 // Outside the modifications layer the MM tag answers one question, which types
@@ -138,7 +140,7 @@ export function extractFeatureArrays<T extends FeatureData>(
   const attributeColorValues =
     colorAttribute === undefined
       ? undefined
-      : fieldValues(colorAttribute, featuresArray, opts.jexl)
+      : fieldValues(colorAttribute, featuresArray, opts.jexl, opts.refNames)
   // Chromosome painting reuses the tag channel: both resolve one string per
   // read that the main thread bakes into a color (see buildReadFillColors), so
   // the mate refName travels as a `tagColorValues` entry rather than earning a
@@ -207,7 +209,7 @@ export function extractFeatureArrays<T extends FeatureData>(
     } else if (attributeColorValues) {
       tagColorValues.push(attributeColorValues[readIndex]!)
     } else if (isMateRefNameMode) {
-      tagColorValues.push(getMateRefName(feature) ?? '')
+      tagColorValues.push(getMateRefName(feature, opts.refNames) ?? '')
     }
 
     if (sortTagValues && sortTag && !sortsByColorTag) {

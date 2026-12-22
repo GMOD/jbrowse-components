@@ -76,6 +76,12 @@ outbound map. The outbound
 map is keyed by canonical name, so inverting it keeps one file spelling per
 contig and is not total.
 
+An alignments facet or color keyed by reference (`mateRefName`,
+`alignedRefNames`) is the exception, since the worker builds the section keys,
+sorts a set of names into one key and caps the sections. `respellRefNames`
+sends it the inverted map, and a second spelling of a contig keeps the file's
+name.
+
 ## Synteny
 
 A synteny adapter config may name an assembly by an alias, and the adapter
