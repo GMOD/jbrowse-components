@@ -334,6 +334,10 @@ over selenium and writes `website/static/img/desktop-*.png`
 (`pnpm screenshots:headless --only desktop-blat,desktop-ispcr`;
 `pnpm screenshots:build` packages first).
 
+ada has no xvfb. There, push `--ozone-platform=headless` and
+`--ozone-override-screen-size=1920,1200` into `chromeArgs` in `test/harness.ts`
+for the run; without the size the window is 1x1.
+
 **It renders the packaged app, so a code change needs
 `pnpm package:linux:no-installer` first.** A stale binary fails with errors from
 bugs already fixed in source.
