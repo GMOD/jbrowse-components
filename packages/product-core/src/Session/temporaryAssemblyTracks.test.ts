@@ -17,6 +17,7 @@ function actionSession(overridden = false) {
     ...SESSION,
     editConfiguration: () => {},
     publishTrackConf: () => undefined,
+    notify: () => {},
     deleteTrackConfWithUndo: () => {},
     isTrackOverride: () => overridden,
     resetTrackConfiguration: () => {},
@@ -174,4 +175,28 @@ describe('a track with session edits over its base', () => {
     }
     expect(resetTrackConfiguration).toHaveBeenCalledWith('my-genes')
   })
+})
+
+test('Copy track says where the copy went, and only when it was made', () => {
+  const copy = (published: unknown) => {
+    const notify = jest.fn()
+    const item = trackActionItems({
+      session: {
+        ...actionSession(),
+        publishTrackConf: () => published,
+        notify,
+      },
+      config: HG38,
+      canEdit: true,
+      makeCopy: () => ({ trackId: 'copy', name: 'Genes (copy)' }),
+    }).find(i => 'label' in i && i.label === 'Copy track')
+    if (item && 'onClick' in item) {
+      item.onClick()
+    }
+    return notify.mock.calls
+  }
+  expect(copy({})).toEqual([
+    ['Copied to "Genes (copy)" in the track selector', 'info'],
+  ])
+  expect(copy(undefined)).toEqual([])
 })

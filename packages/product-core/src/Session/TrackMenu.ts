@@ -33,6 +33,7 @@ interface TrackActionSession<C> {
     opts?: { expandedDisplayId?: string },
   ) => void
   publishTrackConf: (conf: C) => unknown
+  notify: AbstractSessionModel['notify']
   deleteTrackConfWithUndo: (conf: AnyTrackConfig) => void
   isTrackOverride: (trackId: string) => boolean
   resetTrackConfiguration: (trackId: string) => void
@@ -60,7 +61,7 @@ interface TrackActionSession<C> {
  * carrying session edits over its base config is offered a Reset, which
  * replaces Delete for a user who cannot delete the base.
  */
-export function trackActionItems<C extends { trackId: string }>({
+export function trackActionItems<C extends { trackId: string; name?: string }>({
   session,
   config,
   view,
@@ -113,7 +114,13 @@ export function trackActionItems<C extends { trackId: string }>({
       disabled: isRefSeq || isTemporary,
       disabledHelpText: copyRefusal,
       onClick: () => {
-        session.publishTrackConf(makeCopy())
+        const snap = makeCopy()
+        if (session.publishTrackConf(snap)) {
+          session.notify(
+            `Copied to "${snap.name ?? snap.trackId}" in the track selector`,
+            'info',
+          )
+        }
       },
     },
     {
