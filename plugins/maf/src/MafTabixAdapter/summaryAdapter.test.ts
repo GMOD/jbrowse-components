@@ -1,9 +1,10 @@
 import { readConfObject } from '@jbrowse/core/configuration'
+import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import {
   BedTabixAdapter,
   bedTabixConfigSchema as BedTabixConfigSchema,
 } from '@jbrowse/plugin-bed'
-import { firstValueFrom } from 'rxjs'
+import { firstValueFrom, of } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
 import BgzipMafAdapter from '../BgzipMafAdapter/BgzipMafAdapter.ts'
@@ -217,6 +218,51 @@ describe('a maf2bed --summary BED round-trips into summary records', () => {
         }),
     )
     await expect(records(adapter)).rejects.toThrow(/no `src` column/)
+  })
+})
+
+describe('a summary src answers as the sample it names', () => {
+  async function srcsOf(written: string[], samples: string[]) {
+    const features = written.map(
+      (src, i) =>
+        new SimpleFeature({
+          uniqueId: `${i}`,
+          refName: 'ctgA',
+          start: i,
+          end: i + 1,
+          src,
+        }),
+    )
+    const adapter = new MafTabixAdapter(
+      MafTabixConfigSchema.create({
+        samples,
+        summaryAdapter: { type: 'BedTabixAdapter' },
+      }),
+      () =>
+        Promise.resolve({
+          dataAdapter: {
+            getFeatures: () => of(...features),
+          } as unknown as BaseFeatureDataAdapter,
+          sessionIds: new Set<string>(),
+        }),
+    )
+    return (await records(adapter)).map(r => r.src)
+  }
+
+  it('resolves against the listed samples, keeping one it cannot', async () => {
+    expect(
+      await srcsOf(
+        ['HG003.1', 'HG002#1#chr1', 'HG002#2', 'mm10'],
+        ['HG003', 'HG002#1', 'HG002#2'],
+      ),
+    ).toEqual(['HG003', 'HG002#1', 'HG002#2', 'mm10'])
+  })
+
+  it('keeps the name as written where the samples are discovered', async () => {
+    expect(await srcsOf(['Species1.1', 'HG002#1'], [])).toEqual([
+      'Species1.1',
+      'HG002#1',
+    ])
   })
 })
 

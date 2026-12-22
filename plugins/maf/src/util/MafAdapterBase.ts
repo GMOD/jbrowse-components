@@ -13,7 +13,7 @@ import { MafFeatureSink } from './mafFeatureSink.ts'
 import { MafTableSink } from './mafFeatureTable.ts'
 import { MafStanzaReader } from './mafStanzaReader.ts'
 import { toMafStatus } from './mafStatus.ts'
-import { makeSourceResolver } from './parseAssemblyName.ts'
+import { makeSourceResolver, matchSampleId } from './parseAssemblyName.ts'
 
 import type { MafSummaryRecord } from '../types.ts'
 import type { MafAdapterConfigModel } from './mafAdapterConfigSchemaFields.ts'
@@ -117,6 +117,7 @@ export abstract class MafAdapterBase<
    * names the same columns in its `#` header line (`BedTabixAdapter` reads
    * column names from the header when `columnNames` is unset, and `featureData`
    * drops `chrom`/`chromStart`/`chromEnd` in favor of the tabix-supplied ones).
+   * `src` answers as the sample id it names, as the alignment rows do.
    *
    * Emits nothing when no `summaryAdapter` is configured — callers fall back to
    * the byte-estimate force-load gate.
@@ -125,6 +126,7 @@ export abstract class MafAdapterBase<
     return ObservableCreate<MafSummaryRecord>(async observer => {
       const adapter = await this.summaryAdapter(opts)
       if (adapter) {
+        const ids = await this.sampleIds(opts)
         await subscribeToObservable(adapter.getFeatures(query, opts), f => {
           const src = f.get('src')
           // `src` is what maps a row to its species — the display looks it up
@@ -144,7 +146,7 @@ export abstract class MafAdapterBase<
             refName: f.get('refName'),
             start: f.get('start'),
             end: f.get('end'),
-            src,
+            src: (ids && matchSampleId(src, ids)?.assemblyName) ?? src,
             // Absent shades the bar at the `MIN_ALPHA` floor, which still reads
             // as "this species aligns here". `!` gave `undefined`, and the
             // alpha math then produced `NaN` and an unpaintable color.
