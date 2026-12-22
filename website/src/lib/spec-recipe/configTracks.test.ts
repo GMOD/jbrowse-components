@@ -226,3 +226,60 @@ test("a pairwise adapter names the track's query and target, which it reads off 
     targetAssembly: 'hg002v1.2',
   })
 })
+
+function rowsOf(config: string, assembly: string, trackId: string) {
+  return configTracks({
+    base,
+    config,
+    spec: {
+      views: [{ type: 'LinearGenomeView', assembly, tracks: [trackId] }],
+    },
+  })
+}
+
+test('a track of several genomes lists them on its adapter, keeps its csi index, and brings the gene track of each row', () => {
+  const [rows, ...genes] = rowsOf(
+    'https://jbrowse.org/demos/ecoli_pangenome/config.json',
+    'K12',
+    'ecoli_pggb_rows',
+  )
+  const strains = ['K12', 'CFT073', 'Sakai', 'NCTC86', 'IAI39']
+  expect(rows?.adapter).toEqual({
+    type: 'PIFAdapter',
+    uri: OWN_FILE,
+    csi: true,
+    assemblyNames: strains,
+  })
+  expect(genes).toEqual(
+    strains.map(strain => ({
+      type: 'FeatureTrack',
+      trackId: `${strain}_genes`,
+      name: `${strain} genes`,
+      assemblyNames: [strain],
+      adapter: { type: 'Gff3TabixAdapter', uri: OWN_FILE, csi: true },
+    })),
+  )
+})
+
+test('names in the file that differ from the assemblies stay mapped', () => {
+  const [rows, ...genes] = rowsOf(
+    'https://jbrowse.org/demos/hprc_haplotypes/config.json',
+    'hg38',
+    'gstt_rows',
+  )
+  expect(rows?.adapter).toEqual({
+    type: 'PAFAdapter',
+    uri: OWN_FILE,
+    assemblyNames: ['hg38', 'HG00133.1', 'HG00128.2'],
+    assemblyNameToPanSN: {
+      hg38: 'GRCh38',
+      'HG00133.1': 'HG00133.1',
+      'HG00128.2': 'HG00128.2',
+    },
+  })
+  expect(genes.map(track => track.trackId)).toEqual([
+    'genes_hg38',
+    'genes_HG00133.1',
+    'genes_HG00128.2',
+  ])
+})

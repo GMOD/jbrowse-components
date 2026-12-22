@@ -111,6 +111,27 @@ test.each(['hprc.json', 'paper_hprc.json'])(
   },
 )
 
+test('a graph track on a walk file is added as haplotype walks', () => {
+  const spec = {
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'K12',
+        tracks: ['ecoli_cactus_graph'],
+      },
+    ],
+  }
+  const config = 'https://jbrowse.org/demos/ecoli_pangenome/config.json'
+  const recipe = buildRecipe(
+    `https://jbrowse.org/code/jb2/main/?config=${encodeURIComponent(config)}&session=spec-${encodeURIComponent(JSON.stringify(spec))}`,
+  )
+  expect(recipe?.steps.map(step => step.title)).toContainEqual(
+    expect.stringContaining(
+      'set **File type** to **Haplotype walks (.walks.gz)**',
+    ),
+  )
+})
+
 test('the CLI tab names a styled track it cannot rebuild and drops the styled claim', () => {
   expect(graphFigure?.cli?.missing).toEqual(['HPRC v2.1 graph (rGFA segments)'])
   const html = graphFigure ? recipeDialogHtml(graphFigure, 'g') : ''
