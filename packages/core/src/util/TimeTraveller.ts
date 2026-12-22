@@ -27,7 +27,7 @@ const VIEWPORT_FIELDS = new Set([
   'bpPerPx',
   'offsetPx',
   'offsetRadians',
-  'autoFit',
+  'zoomedBpPerPx',
   'panX',
   'panY',
 ])

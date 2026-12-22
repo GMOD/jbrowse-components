@@ -278,19 +278,17 @@ test('the snapshot keeps the circle but not its generated chord track', async ()
   const snap: {
     circularView: {
       tracks?: unknown[]
-      bpPerPx?: number
-      autoFit?: boolean
+      zoomedBpPerPx?: number
       displayedRegions?: unknown[]
       disableImportForm?: boolean
     }
   } = getSnapshot(view)
 
   expect(snap.circularView.tracks).toBeUndefined()
-  expect(snap.circularView.bpPerPx).toBe(bpPerPx)
+  expect(snap.circularView.zoomedBpPerPx).toBe(bpPerPx)
   // the regions have to persist alongside the zoom: setDisplayedRegions refits,
   // so a circle that rebuilt its region list on load would refit away the zoom
   expect(snap.circularView.displayedRegions?.length).toBeGreaterThan(0)
-  expect(snap.circularView.autoFit).toBe(false)
   // and the flags that make it an embedded circle rather than a standalone one,
   // which used to come back from the default factory
   expect(snap.circularView.disableImportForm).toBe(true)

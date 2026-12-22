@@ -453,6 +453,45 @@ describe('undo', () => {
   })
 })
 
+describe('a fitted circle keeps to its box', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  test('through an undo across a resize, which leaves the redo', () => {
+    const view = createView({
+      regions: [region('chr1', 1_000_000), region('chr2', 1_000_000)],
+    })
+    const undo = TimeTraveller.create({}, { targetStore: view })
+    undo.initialize()
+    view.filterRegions(r => r.refName === 'chr1')
+    jest.advanceTimersByTime(1000)
+    view.setWidth(250)
+    undo.undo()
+    jest.advanceTimersByTime(1000)
+    expect(view.displayedRegions).toHaveLength(2)
+    expect(view.figureSize).toBeCloseTo(250)
+    expect(undo.canRedo).toBe(true)
+  })
+})
+
+test('zooming in and back out by the buttons fits the box again', () => {
+  const view = createView({
+    regions: [region('chr1', 3_000_000), region('chr2', 1_000_000)],
+  })
+  for (let i = 0; i < 5; i++) {
+    view.zoomInButton()
+  }
+  for (let i = 0; i < 5; i++) {
+    view.zoomOutButton()
+  }
+  view.setWidth(250)
+  expect(view.figureSize).toBeCloseTo(250)
+})
+
 test('resetView refits and clears the zoom-to-cursor pan', () => {
   const view = createView({ regions: [region('chr1', 1_000_000)] })
   view.zoomToPoint(view.bpPerPx / 4, 100, 0)

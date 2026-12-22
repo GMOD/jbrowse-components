@@ -74,7 +74,7 @@ import PaletteIcon from '@mui/icons-material/Palette'
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
-import { autorun, reaction } from 'mobx'
+import { autorun } from 'mobx'
 
 import { ChordPass } from '../chords/chordPass.ts'
 import { partnerShares } from '../chords/partnerShares.ts'
@@ -150,6 +150,24 @@ const ReturnToImportFormDialog = lazy(
 )
 
 export type ExportSvgOptions = ViewExportSvgOptions
+
+// A session saved before `zoomedBpPerPx` names its zoom `bpPerPx`, and means it
+// only beside `autoFit: false`: it wrote a fitted circle's scale there too. A
+// pan is of a zoomed circle, so without a zoom it drops
+function liftZoom(snap: {
+  bpPerPx?: number
+  autoFit?: boolean
+  zoomedBpPerPx?: number
+  panX?: number
+  panY?: number
+}) {
+  const { bpPerPx, autoFit, panX, panY, ...rest } = snap
+  const zoomedBpPerPx =
+    rest.zoomedBpPerPx ?? (autoFit === false ? bpPerPx : undefined)
+  return zoomedBpPerPx === undefined
+    ? rest
+    : { ...rest, zoomedBpPerPx, panX, panY }
+}
 
 // A ribbon display as the view reads it, duck-typed since the display's model
 // names this view's type
@@ -247,20 +265,15 @@ function stateModelFactory(pluginManager: PluginManager) {
         offsetRadians: types.stripDefault(types.number, defaultOffsetRadians),
         /**
          * #property
-         * the zoom level, base-pairs per pixel. Capped by `minimumRadiusPx`,
-         * and refit over by the first resize unless `autoFit` is false.
+         * the base-pairs per pixel a zoom left the circle at, capped by
+         * `minimumRadiusPx`. Unset, the circle fits its box at every size;
+         * Reset view and new regions unset it
          */
-        bpPerPx: types.stripDefault(types.number, defaultBpPerPx),
-        /**
-         * #property
-         * whether the view refits to its box on resize; a zoom, by the buttons
-         * or the wheel, clears it, and Reset view or new regions set it again
-         */
-        autoFit: types.stripDefault(types.boolean, true),
+        zoomedBpPerPx: types.maybe(types.number),
         /**
          * #property
          * how far right of the view's middle the circle's centre sits, in px,
-         * which a zoom moves; a fit puts it back to 0
+         * which a zoom moves and a fit puts back to 0
          */
         panX: types.stripDefault(types.number, 0),
         /**
@@ -453,6 +466,26 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * whether the circle fits its box, no zoom having left it
+       */
+      get autoFit() {
+        return self.zoomedBpPerPx === undefined
+      },
+      /**
+       * #getter
+       * base-pairs per pixel: a zoom's, or else the fit's
+       */
+      get bpPerPx(): number {
+        return (
+          self.zoomedBpPerPx ??
+          (self.volatileWidth === undefined
+            ? undefined
+            : this.fitLayout.bpPerPx) ??
+          defaultBpPerPx
+        )
+      },
+      /**
+       * #getter
        * what `fitLayout` measures the circle from
        */
       get fitInput(): FitInput {
@@ -502,7 +535,7 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       get ring() {
         return ringAt(
-          this.totalBp / self.bpPerPx,
+          this.totalBp / this.bpPerPx,
           sum(gapUnitsAfter(this.elidedRegions)),
           self.spacingPx,
         )
@@ -523,7 +556,7 @@ function stateModelFactory(pluginManager: PluginManager) {
        * #getter
        */
       get bpPerRadian() {
-        return self.bpPerPx * this.radiusPx
+        return this.bpPerPx * this.radiusPx
       },
       /**
        * #getter
@@ -562,13 +595,13 @@ function stateModelFactory(pluginManager: PluginManager) {
        * #getter
        */
       get atMaxBpPerPx() {
-        return self.bpPerPx >= this.maxBpPerPx
+        return this.bpPerPx >= this.maxBpPerPx
       },
       /**
        * #getter
        */
       get atMinBpPerPx() {
-        return self.bpPerPx <= this.minBpPerPx
+        return this.bpPerPx <= this.minBpPerPx
       },
       /**
        * #getter
@@ -632,7 +665,7 @@ function stateModelFactory(pluginManager: PluginManager) {
       get elisionMask() {
         return elisionMask(
           self.displayedRegions,
-          self.bpPerPx,
+          this.bpPerPx,
           self.minVisibleWidth,
         )
       },
@@ -1120,21 +1153,11 @@ function stateModelFactory(pluginManager: PluginManager) {
     .actions(self => ({
       /**
        * #action
-       * size the figure so it exactly fills the smaller of the view's two
-       * dimensions
+       * leave any zoom: the figure fills the smaller of the view's two
+       * dimensions, and keeps filling it as they change
        */
       fitToWindow() {
-        if (!self.displayedRegions.length) {
-          return
-        }
-        // the SV inspector sets the height first; setWidth refits
-        if (self.volatileWidth === undefined) {
-          return
-        }
-        const { bpPerPx } = self.fitLayout
-        if (bpPerPx !== undefined) {
-          this.setBpPerPx(bpPerPx)
-        }
+        self.zoomedBpPerPx = undefined
         self.panX = 0
         self.panY = 0
       },
@@ -1151,9 +1174,6 @@ function stateModelFactory(pluginManager: PluginManager) {
           self.height = openingHeight(clamped)
         }
         self.volatileWidth = clamped
-        if (self.autoFit) {
-          this.fitToWindow()
-        }
         return clamped
       },
       /**
@@ -1162,9 +1182,6 @@ function stateModelFactory(pluginManager: PluginManager) {
       setHeight(newHeight: number) {
         self.heightFollowsWidth = false
         self.height = Math.max(newHeight, minHeight)
-        if (self.autoFit) {
-          this.fitToWindow()
-        }
         return self.height
       },
       /**
@@ -1214,7 +1231,6 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       resetView() {
         self.offsetRadians = defaultOffsetRadians
-        self.autoFit = true
         this.fitToWindow()
       },
 
@@ -1238,10 +1254,11 @@ function stateModelFactory(pluginManager: PluginManager) {
        * view, center it
        */
       zoomWithoutCursor(newBpPerPx: number) {
-        self.autoFit = false
         const { bpPerPx: fitBpPerPx = 0 } = self.fitLayout
-        // the rounding of a zoom in and back out
-        if (newBpPerPx >= fitBpPerPx * (1 - 1e-9)) {
+        // give or take the rounding of a zoom in and back out
+        if (Math.abs(newBpPerPx - fitBpPerPx) <= fitBpPerPx * 1e-9) {
+          this.fitToWindow()
+        } else if (newBpPerPx > fitBpPerPx) {
           this.setBpPerPx(newBpPerPx)
           self.panX = 0
           self.panY = 0
@@ -1254,7 +1271,7 @@ function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       setBpPerPx(newVal: number) {
-        self.bpPerPx = clamp(newVal, self.minBpPerPx, self.maxBpPerPx)
+        self.zoomedBpPerPx = clamp(newVal, self.minBpPerPx, self.maxBpPerPx)
       },
 
       /**
@@ -1264,7 +1281,6 @@ function stateModelFactory(pluginManager: PluginManager) {
        * screen px from the middle of the circle
        */
       zoomToPoint(newBpPerPx: number, cursorX: number, cursorY: number) {
-        self.autoFit = false
         const { radiusPx, chordRadiusPx, chordAxis, chordScale } = self
         const oldMiddleY = self.figureMiddleY
         this.setBpPerPx(newBpPerPx)
@@ -1288,7 +1304,6 @@ function stateModelFactory(pluginManager: PluginManager) {
       setDisplayedRegions(regions: Region[]) {
         self.displayedRegions = cast(regions)
         self.regionsBeforeHiding = undefined
-        self.autoFit = true
         this.fitToWindow()
       },
 
@@ -1365,7 +1380,7 @@ function stateModelFactory(pluginManager: PluginManager) {
        * no error from the one before
        */
       clearView() {
-        self.displayedRegions = cast([])
+        this.setDisplayedRegions([])
         self.tracks.clear()
         self.launch = undefined
         self.volatileError = undefined
@@ -1548,19 +1563,6 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
       afterAttach() {
         installAutoFadeLatch(self)
-        // a gene ring opened on a circle of one contig names its features
-        // outside, which takes room from the circle
-        addDisposer(
-          self,
-          reaction(
-            () => self.namesFeaturesOutside,
-            () => {
-              if (self.autoFit) {
-                self.fitToWindow()
-              }
-            },
-          ),
-        )
         // a track hidden under the pointer would leave the hover on a dead node
         addDisposer(
           self,
@@ -1808,10 +1810,15 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
     }))
 
-  return withLaunchInput(model, circularLaunchKeys, {
-    registry: pluginManager,
-    materialized: snap => !!snap.displayedRegions?.length,
-  }).preProcessSnapshot(liftSyntenyViewSettings)
+  // `liftZoom` runs after the launch keys sort, which unwraps a nested `init`
+  return withLaunchInput(
+    model.preProcessSnapshot(liftZoom),
+    circularLaunchKeys,
+    {
+      registry: pluginManager,
+      materialized: snap => !!snap.displayedRegions?.length,
+    },
+  ).preProcessSnapshot(liftSyntenyViewSettings)
 }
 
 export interface CircularViewStateModel extends ReturnType<

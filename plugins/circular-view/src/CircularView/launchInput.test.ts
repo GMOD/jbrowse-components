@@ -45,14 +45,44 @@ test('a declared property lands natively, named nowhere in the launch path', asy
     assembly: 'volvox',
     paddingPx: 12,
     spacingPx: 3,
-    autoFit: false,
+    zoomedBpPerPx: 42,
     minVisibleWidth: 9,
   })
   expect(view.paddingPx).toBe(12)
   expect(view.spacingPx).toBe(3)
-  expect(view.autoFit).toBe(false)
+  expect(view.zoomedBpPerPx).toBe(42)
   expect(view.minVisibleWidth).toBe(9)
   expect(view.launch).toEqual({ assembly: 'volvox' })
+})
+
+// a fitted circle saved its scale too, so `bpPerPx` alone is no zoom
+test.each([
+  [{ bpPerPx: 77, autoFit: false }, 77],
+  [{ bpPerPx: 77 }, undefined],
+])('a session saved with %j opens at zoom %p', async (saved, zoom) => {
+  const view = await open({ assembly: 'volvox', ...saved })
+  expect(view.zoomedBpPerPx).toBe(zoom)
+  expect(warnings()).toEqual([])
+})
+
+test('a session with a pan and no zoom opens centered', async () => {
+  const view = await open({
+    displayedRegions: [
+      { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 50001 },
+    ],
+    bpPerPx: 77,
+    panX: 40,
+    panY: 700,
+  })
+  expect([view.panX, view.panY]).toEqual([0, 0])
+})
+
+test('a zoom nested in a v4 init still opens', async () => {
+  const view = await open({
+    init: { assembly: 'volvox', bpPerPx: 77, autoFit: false, panX: 40 },
+  })
+  expect(view.zoomedBpPerPx).toBe(77)
+  expect(view.panX).toBe(40)
 })
 
 describe('the v4 nested form', () => {
