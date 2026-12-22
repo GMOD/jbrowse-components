@@ -33,8 +33,8 @@ function block(
   }
 }
 
-function runs(blocks: MafBlock[], binBp = 1) {
-  const r = buildIdentityRuns(blocks, binBp)
+function runs(blocks: MafBlock[], binBp = 1, splitBySource = false) {
+  const r = buildIdentityRuns(blocks, binBp, splitBySource)
   return Array.from({ length: r.count }, (_, i) => [
     r.row[i],
     r.x[i],
@@ -89,6 +89,17 @@ test('a window carries its mean across a block boundary', () => {
   expect(
     runs([block(100, 'AC', [[0, 'AT']]), block(102, 'GT', [[0, 'GT']])], 4),
   ).toEqual([[0, 100, 104, 75]])
+})
+
+test('a window and its run end at a change of source sequence only when asked', () => {
+  const [a, b] = [block(100, 'AC', [[0, 'AT']]), block(102, 'GT', [[0, 'GT']])]
+  a.rows[0]!.srcRefName = 'chr1'
+  b.rows[0]!.srcRefName = 'chr7'
+  expect(runs([a, b], 4)).toEqual([[0, 100, 104, 75]])
+  expect(runs([a, b], 4, true)).toEqual([
+    [0, 100, 102, 50],
+    [0, 102, 104, 100],
+  ])
 })
 
 test('runs of one row do not merge across an unaligned stretch', () => {

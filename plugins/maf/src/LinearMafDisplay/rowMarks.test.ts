@@ -185,6 +185,79 @@ describe('the source-sequence fill is a row mark', () => {
   })
 })
 
+describe('identity bars under the source-sequence fill', () => {
+  it('start a new bar where the source sequence changes at one identity', () => {
+    const { display, view } = createMafTestEnvironment().createDisplay()
+    seedRegion(display)
+    zoomPastBaseLevel(view)
+    display.setYField('identity')
+    const bars = () => {
+      const { count, row, x, x2, color } =
+        display.encodedUpload.get(0)!.identityBars!
+      return {
+        spans: Array.from({ length: count }, (_, i) => [row[i], x[i], x2[i]]),
+        colors: color as Uint32Array,
+      }
+    }
+    expect(bars().spans).toEqual([
+      [0, 100, 113],
+      [1, 100, 113],
+    ])
+    display.colorByField('refNameRank')
+    const { spans, colors } = bars()
+    expect(spans).toEqual([
+      [0, 100, 113],
+      [1, 100, 110],
+      [1, 110, 113],
+    ])
+    expect(colors[1]).not.toBe(colors[2])
+  })
+})
+
+describe('the identity hover under the source-sequence fill', () => {
+  it('averages the stretch of one source sequence the bar covers', () => {
+    const { display, view } = createMafTestEnvironment().createDisplay()
+    display.setSamples({
+      samples: [{ name: 'panTro4', label: 'panTro4' }],
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    const block = (startBp: number, srcRefName: string, seq: string) => ({
+      startBp,
+      refSeq: 'A'.repeat(seq.length),
+      rows: [{ sampleId: 'panTro4', seq, srcRefName }],
+    })
+    stageDetailRegion(
+      display,
+      0,
+      testWireRegionData(
+        [
+          block(96, 'chr1', 'CC'),
+          block(98, 'chr7', 'AAA'),
+          block(101, 'chr1', 'ACA'),
+        ],
+        { coverage: emptyMafCoverage(96), refSampleId: undefined },
+      ),
+    )
+    view.zoomTo(16)
+    view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
+    expect(display.encodeBinBp).toBe(8)
+    display.setYField('identity')
+    expect(display.identityHoverInfo(0, 96, 0)).toMatchObject({ bases: 8 })
+
+    display.colorByField('refNameRank')
+    const { count, x, x2, y } = display.encodedUpload.get(0)!.identityBars!
+    expect(count).toBe(3)
+    for (let i = 0; i < count; i++) {
+      for (let bp = x[i]!; bp < x2[i]!; bp++) {
+        const hover = display.identityHoverInfo(0, bp, 0)!
+        expect(hover.bases).toBe(x2[i]! - x[i]!)
+        expect(hover.identity).toBeCloseTo(y[i]!, 2)
+      }
+    }
+  })
+})
+
 describe('identity is a row mark', () => {
   it('encodes the heatmap as cells and no bars', () => {
     const { display, view } = createMafTestEnvironment().createDisplay()

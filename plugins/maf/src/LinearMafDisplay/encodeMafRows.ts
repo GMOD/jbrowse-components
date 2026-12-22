@@ -147,7 +147,7 @@ export function encodeMafRows(
   const rect = plan.mark === 'rect'
   const runs =
     detail && (plan.color === 'identity' || !rect)
-      ? buildIdentityRuns(detail.blocks, binBp)
+      ? buildIdentityRuns(detail.blocks, binBp, plan.color === 'refNameRank')
       : undefined
   const codons =
     codonProps && detail && frames

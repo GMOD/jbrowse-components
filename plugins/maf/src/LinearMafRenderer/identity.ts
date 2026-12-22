@@ -225,7 +225,8 @@ function rowCount(blocks: readonly MafBlock[]) {
  * base in it, where the cells sample one, since a mean needs its whole
  * sample. A base is classifiable where the reference has a base other than
  * `N` and the row has a base; a window spans the bases it classified, so an
- * unaligned stretch paints nothing.
+ * unaligned stretch paints nothing. Under `splitBySource` a row's window and
+ * run both end where its source sequence changes.
  *
  * Core's `binnedCellMatches` shares the base tests but not this walk: it reads
  * feature-table texts, returns bin-edged groups with ids and hover JSON, and
@@ -234,6 +235,7 @@ function rowCount(blocks: readonly MafBlock[]) {
 export function buildIdentityRuns(
   blocks: readonly MafBlock[],
   binBp: number,
+  splitBySource = false,
 ): MafIdentityRuns {
   const cap = capacity(blocks, binBp)
   const x = new Uint32Array(cap)
@@ -251,6 +253,7 @@ export function buildIdentityRuns(
   const runLo = new Float64Array(n)
   const runHi = new Float64Array(n)
   const runStep = new Int16Array(n).fill(-1)
+  const source: (string | undefined)[] = []
 
   function emitRun(r: number) {
     if (runStep[r]! >= 0) {
@@ -301,7 +304,13 @@ export function buildIdentityRuns(
         bp++
       }
     }
-    for (const { rowIndex: r, alignmentBytes: aln } of block.rows) {
+    for (const { rowIndex: r, alignmentBytes: aln, srcRefName } of block.rows) {
+      if (splitBySource && source[r] !== srcRefName) {
+        closeBin(r)
+        emitRun(r)
+        bin[r] = -1
+        source[r] = srcRefName
+      }
       const len = Math.min(aln.length, ref.length)
       let lo = bin[r]! * binBp
       let edge = lo + binBp
@@ -422,22 +431,35 @@ export function identityBars(
 /**
  * One row's mean identity over `[startBp, endBp)`, the window a heatmap cell
  * or X-Y bar under the cursor averages, and how many bases it classified.
+ * `splitAtBp` is the cursor's base where the bars split by source sequence
+ * (`buildIdentityRuns`' `splitBySource`): only the stretch holding it counts.
  */
 export function identityOver(
   blocks: readonly MafBlock[],
   rowIndex: number,
   startBp: number,
   endBp: number,
+  splitAtBp?: number,
 ) {
   let matched = 0
   let classifiedBases = 0
+  let source: string | undefined
   for (let i = firstBlockEndingAfter(blocks, startBp); i < blocks.length; i++) {
     const block = blocks[i]!
     if (block.startBp >= endBp) {
       break
     }
-    const aln = block.rows.find(r => r.rowIndex === rowIndex)?.alignmentBytes
-    if (aln) {
+    const row = block.rows.find(r => r.rowIndex === rowIndex)
+    if (row) {
+      if (splitAtBp !== undefined && source !== row.srcRefName) {
+        if (block.startBp > splitAtBp) {
+          break
+        }
+        matched = 0
+        classifiedBases = 0
+        source = row.srcRefName
+      }
+      const aln = row.alignmentBytes
       const ref = block.refSeqBytes
       const len = Math.min(aln.length, ref.length)
       let bp = block.startBp

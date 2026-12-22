@@ -120,7 +120,13 @@ export function mafHoverViews(self: MafHoverHost) {
       const binBp = self.encodeBinBp
       const start = Math.floor(bp / binBp) * binBp
       return region
-        ? identityOver(region.blocks, rowIndex, start, start + binBp)
+        ? identityOver(
+            region.blocks,
+            rowIndex,
+            start,
+            start + binBp,
+            color === 'refNameRank' ? bp : undefined,
+          )
         : undefined
     },
     /**
