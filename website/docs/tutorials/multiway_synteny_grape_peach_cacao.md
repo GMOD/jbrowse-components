@@ -393,7 +393,7 @@ config, so name your own `trackId` instead):
 }
 ```
 
-<Figure caption="The same locus redrawn as multi-way lanes, each genome in its own coordinates. Ribbons join each gene to its ortholog in the next lane, red where the two lanes run the same way and blue where they run opposite ways, as the citrus and tomato lanes, reversed against grape, do against their neighbours. A grey bar under a lane marks a grape gene, at its grape position, whose ortholog lies outside the stretch that lane shows." src="/img/multiway_synteny/lgv_track_lanes.png" />
+<Figure caption="The same locus redrawn as multi-way lanes, each genome in its own coordinates. Ribbons join each gene to its ortholog in the next lane, red where the two lanes run the same way and blue where they run opposite ways, as on either side of citrus. A grey bar under a lane marks a grape gene whose ortholog lies outside the stretch that lane shows." src="/img/multiway_synteny/lgv_track_lanes.png" />
 
 Each lane header gives the lane's range, with **reversed vs grape, drawn
 opposite** where its gene order runs against grape's. Hover a lane's name for

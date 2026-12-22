@@ -104,11 +104,9 @@ pair per line, Arabidopsis first:
 <!-- from: scripts/build_brassica_ack_synteny.sh -->
 
 ```bash
-# --quota=1:3 keeps, for each Arabidopsis region, at most the three blocks of
-# the other genome that score best; --no_strip_names keeps the ids matching the
-# BEDs
+# --no_strip_names keeps the ids matching the BEDs
 python -m jcvi.compara.catalog ortholog --no_strip_names --no_dotplot \
-  --quota=1:3 arabidopsis brapa
+  arabidopsis brapa
 ```
 
 ### Add each pair's block
@@ -296,7 +294,6 @@ many colors to follow, so the session below names one block, U, in the scale's
             "field": "ack_block",
             "scale": {
               "domain": ["U"],
-              "range": ["#d62728"],
               "unknown": "lightgrey"
             }
           }
@@ -310,7 +307,7 @@ many colors to follow, so the session below names one block, U, in the scale's
 }
 ```
 
-<Figure caption="Arabidopsis against B. rapa, block U in red and every other block grey. U, the second half of Arabidopsis chr4, appears three times in B. rapa, on chrA01, chrA03 and chrA08: the mark of its genome triplication." src="/img/brassica_ack/dotplot.png" />
+<Figure caption="Arabidopsis against B. rapa, block U in green and every other block grey. U, the second half of Arabidopsis chr4, has a long run on each of chrA01, chrA03 and chrA08, the mark of B. rapa's genome triplication. The short runs on other chromosomes are copies from older duplications." src="/img/brassica_ack/dotplot.png" />
 
 ## Stack Arabidopsis chromosome 4 over three B. rapa copies
 
@@ -410,8 +407,8 @@ Arabidopsis gene track and the gene-pair track:
 - Download the Arabidopsis RefSeq genome and annotation, and B. rapa's or the
   genome named on the command line, dropping organelle genes, which gffread
   rejects.
-- Write a BED and a CDS file per genome keyed on the mRNA ID, and run jcvi with
-  a 1:3 quota.
+- Write a BED and a CDS file per genome keyed on the mRNA ID, and pair the genes
+  with jcvi.
 - Read the block of each Arabidopsis gene from Kim et al.'s Additional file 1,
   and add it and its color to each gene pair as columns.
 - Write the config with the assemblies, gene tracks and the track.

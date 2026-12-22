@@ -39,7 +39,7 @@ minimap2 takes its inputs.
 | Cactus chains between pairs of genomes                | [](/docs/tutorials/t2t_apes_cactus_synteny)            |
 | A Cactus HAL                                          | [](/docs/tutorials/pangenome_cactus)                   |
 | SyRI output                                           | [](/docs/tutorials/syri_synteny)                       |
-| MCScan `.anchors` for two genomes                     | [](/docs/tutorials/mcscan_synteny_grape_peach)         |
+| MCScan `.anchors` or MCScanX `.collinearity`          | [](/docs/tutorials/mcscan_synteny_grape_peach)         |
 | An MCScan `.blocks` table                             | [](/docs/tutorials/multiway_synteny_grape_peach_cacao) |
 | Protein sets, or OrthoFinder output                   | [](/docs/tutorials/orthofinder_synteny)                |
 | Annotations that share gene symbols, and no alignment | [](/docs/tutorials/primate_orthologs_synteny)          |

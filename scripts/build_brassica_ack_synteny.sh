@@ -10,8 +10,7 @@
 # Additional file 1, which lists A. thaliana genes in collinear pairs with B.
 # rapa and the block of each, A to X. The table names Arabidopsis genes, so
 # Arabidopsis is always one side of the pairs. The gene pairs come from jcvi
-# MCScan, as in build_grape_peach_anchors.sh, with a 1:3 quota because B. rapa
-# carries up to three copies of each Arabidopsis region.
+# MCScan, as in build_grape_peach_anchors.sh.
 #
 # Arabidopsis, and a genome given by accession, load from their GenArk hubs on
 # genomes.jbrowse.org, taken verbatim but for the label.
@@ -132,12 +131,11 @@ for sp in arabidopsis "$NAME"; do
 done
 
 # ── jcvi: Arabidopsis against the other genome ───────────────────────────────
-# --quota=1:3 keeps, for each Arabidopsis region, at most the three blocks of
-# the other genome that score best; --no_strip_names keeps the ids matching the
-# BEDs
+# --no_strip_names keeps the ids matching the BEDs. No --quota: jcvi writes the
+# blocks it keeps to <pair>.lifted.1x3.anchors, a file this script does not read
 [ -f "arabidopsis.$NAME.anchors" ] || \
   python -m jcvi.compara.catalog ortholog --no_strip_names --no_dotplot \
-  --quota=1:3 arabidopsis "$NAME"
+  arabidopsis "$NAME"
 
 # ── The block of every Arabidopsis gene, from Kim et al. 2014 ────────────────
 [ -s kim2014_additional_file1.xlsx ] || {

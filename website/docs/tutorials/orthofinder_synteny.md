@@ -302,9 +302,11 @@ assembly (`wheat#1#1A`):
 ```bash
 # --drop-overlapped-blocks: keep the densest of any blocks that overlap on
 # either genome; the build script passes it for the wheat set only
+# --outdir: the run also writes a wheat.bed and a durum.bed with no strands,
+# which would replace the BEDs above
 orthologs2jbrowse mcscanx --drop-overlapped-blocks \
   --gff x.gff --collinearity x.collinearity \
-  --species aa=wheat --species bb=durum \
+  --species aa=wheat --species bb=durum --outdir mcscanx \
   --paf wheat.durum.paf \
   --chrom-sizes wheat=wheat.chrom.sizes \
   --chrom-sizes durum=durum.chrom.sizes

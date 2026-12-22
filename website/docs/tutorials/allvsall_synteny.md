@@ -95,7 +95,8 @@ for strain in K12 Sakai CFT073 NCTC86 IAI39; do
 done > all.fa
 
 # -c: emit the base-level CIGAR the linear synteny view needs
-# -X: skip self-alignments and the reciprocal half of every pair
+# -X: skip each sequence's match to itself along its whole length, and the
+# reciprocal half of every pair
 minimap2 -c -x asm20 -X all.fa all.fa > all_vs_all.paf
 ```
 
@@ -375,7 +376,7 @@ tools under [Prerequisites](#prerequisites):
   chromosome as `chr`, so the plasmids drop out and every row reads the same
   name
 - concatenate the strains under PanSN names and align them with `minimap2 -X`,
-  so each pair is aligned once and no strain aligns to itself
+  so each pair is aligned once
 - rename each GFF's chromosome features to `chr` too, so the genes load on that
   strain's row
 - write the config with the assemblies, the gene tracks, the all-vs-all track

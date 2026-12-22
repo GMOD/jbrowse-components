@@ -83,7 +83,8 @@ or non-synonymous.
 - **dN** is the non-synonymous rate, which reflects the selection acting on
   those changes.
 - **dN/dS below 1** indicates purifying selection, where most genes sit, and a
-  ratio **above 1** needs positive selection to explain.
+  ratio **above 1** suggests positive selection, if enough substitutions stand
+  behind it: a short or conserved gene can pass 1 by chance.
 
 dS has to be large enough to estimate and small enough not to saturate. Rhesus
 macaque sits in that window against human.[^chimp]

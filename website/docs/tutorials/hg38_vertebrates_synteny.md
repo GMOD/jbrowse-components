@@ -32,18 +32,18 @@ We:
   [chain2paf](https://github.com/AndreaGuarracino/chain2paf) and the
   [JBrowse CLI](/docs/cli), for `jbrowse make-pif`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,jbrowse-cli,chain2paf -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install tabix
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge htslib
+conda install -c bioconda -c conda-forge htslib chain2paf
 # any platform
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,jbrowse-cli,chain2paf -->
 
 ## The data
 
@@ -252,12 +252,12 @@ the window its own lane, in the track menu:
 
 <Figure caption="The same window with a lane per ape chromosome: in each ape, chromosome 2A holds the window left of the fusion site and 2B the right." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
 
-Untick **Lanes → One lane per copy**, pick **Lanes → Show every lane**,
-and <!-- menu-path-ok --> navigate to `chr17:15,200,000-16,400,000`, near
-_PMP22_. The region is a hotspot of segmental duplications (long repeated copies
-of sequence): every genome aligns to it in several blocks, and many of those
-blocks run the other way against their neighbours. JBrowse follows three rules
-when it draws them in a lane:
+Untick **Lanes → One lane per copy** and pick **Lanes → Show every lane**. Then
+navigate to `chr17:15,200,000-16,400,000`, near _PMP22_. <!-- menu-path-ok -->
+The region is a hotspot of segmental duplications (long repeated copies of
+sequence): every genome aligns to it in several blocks, and many of those blocks
+run the other way against their neighbours. JBrowse follows three rules when it
+draws them in a lane:
 
 - **A lane whose blocks mostly run backwards** along hg38 is drawn flipped, so
   its ribbons run straight on screen while the strand color still marks each of
