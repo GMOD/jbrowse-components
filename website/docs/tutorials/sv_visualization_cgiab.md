@@ -407,10 +407,22 @@ Add NCBI's RefSeq genes:
 }
 ```
 
-Open the genes and the tumor PacBio HiFi reads, then set **Read height →
-Compact** and **Sort by → Base** in the reads' track menu and center the
-deletion. **Show → Show center line** in the view menu helps line up the
-breakpoint.
+The hosted config's tumor reads leave this locus out, so load the slice of them
+that covers it:
+
+```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr10:122,822,000-122,851,000
+{
+  "trackId": "hg008t_pacbio_chr10_deletion_slice",
+  "name": "HG008-T PacBio HiFi (116x, chr10 slice)",
+  "uri": "https://jbrowse.org/demos/cgiab/HG008-T_chr10_CUZD1_deletion.bam",
+  "assemblyNames": ["GRCh38_GIABv3"]
+}
+```
+
+Open the genes and these reads and go to `chr10:122,822,000-122,851,000`, which
+centers the deletion. Then set **Read height → Compact** and **Sort by → Base**
+in the reads' track menu. **Show → Show center line** in the view menu helps
+line up the breakpoint.
 
 <Figure caption="Sorted at the deletion, the tumor reads that carry it, a dark gap over two CUZD1 exons, stack above reads that run straight through: a heterozygous deletion." src="/img/sv_cgiab/deletion_linear_view.png" />
 
