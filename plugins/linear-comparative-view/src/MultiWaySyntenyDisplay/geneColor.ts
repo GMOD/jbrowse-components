@@ -32,6 +32,12 @@ export interface PaintedFill {
   key?: string
 }
 
+/** A lane gene, or a box's record, which draws no transcript */
+export interface ColoredRecord {
+  feature: Feature
+  drawn?: Feature
+}
+
 export interface GeneColorSettings {
   color: ColorSetting
   utrColor: unknown
@@ -43,7 +49,7 @@ export interface GeneColorSettings {
  * names one, or nothing sets the fill.
  */
 export interface GeneColors {
-  fill: (feature: Feature, cluster: string | undefined) => PaintedFill
+  fill: (record: ColoredRecord, cluster: string | undefined) => PaintedFill
   utr: (feature: Feature, fill: PaintedFill) => number
 }
 
@@ -53,27 +59,44 @@ export function geneColorEncodingOf(setting: ColorSetting) {
 }
 
 /**
- * The ramp a numeric field paints along, over the values the features
- * `features` lists carry, or undefined while the encoding paints no ramp.
+ * A color field's value for a record: the gene's own, so one gene name colors
+ * its orthologs alike, else its drawn transcript's, else the nearest
+ * ancestor's.
+ */
+function recordTextReader(field: string, jexl: JexlInstance) {
+  const read = fieldTextReader(field, jexl)
+  return (record: ColoredRecord) => {
+    let text = read(record.feature)
+    let cur = record.drawn ?? record.feature.parent?.()
+    while (text === '' && cur !== undefined) {
+      text = read(cur)
+      cur = cur.parent?.()
+    }
+    return text
+  }
+}
+
+/**
+ * The ramp a numeric field paints along, over the values `records` carry, or
+ * undefined while the encoding paints no ramp.
  */
 export function geneColorRampOf(
   encoding: string | undefined | FieldColorEncoding,
   jexl: JexlInstance,
-  features: () => Iterable<Feature>,
+  records: () => Iterable<ColoredRecord>,
 ): ValueRamp | undefined {
   const ramp = rampEncodingOf(encoding)
   if (ramp) {
-    const read = fieldTextReader(ramp.field, jexl)
     return valueRampOf(
       ramp,
-      Array.from(features(), feature => read(feature)),
+      Array.from(records(), recordTextReader(ramp.field, jexl)),
     )
   }
   return undefined
 }
 
 /**
- * Deals the values `features` carry under a painting field as one batch, so
+ * Deals the values `records` carry under a painting field as one batch, so
  * the genes and boxes on screen together take colors apart whichever paints
  * first. A cluster field deals as it paints.
  */
@@ -81,14 +104,14 @@ export function dealGeneColors(
   encoding: string | undefined | FieldColorEncoding,
   held: HeldSlots | undefined,
   jexl: JexlInstance,
-  features: Iterable<Feature>,
+  records: Iterable<ColoredRecord>,
 ) {
   const field = colorFieldOf(encoding, held)
   if (field && field.field !== CLUSTER_FIELD) {
-    const read = fieldTextReader(field.field, jexl)
+    const read = recordTextReader(field.field, jexl)
     dealShownKeyColors(
       field,
-      Array.from(features, feature => field.key(read(feature))),
+      Array.from(records, record => field.key(read(record))),
     )
   }
 }
@@ -172,21 +195,23 @@ export function geneColors(
     const read =
       field.field === CLUSTER_FIELD
         ? undefined
-        : fieldTextReader(field.field, jexl)
+        : recordTextReader(field.field, jexl)
     return {
-      fill: (feature, cluster) =>
+      fill: (record, cluster) =>
         read
-          ? memo(byFeature, feature.id(), () => keyed(field.key(read(feature))))
+          ? memo(byFeature, record.feature.id(), () =>
+              keyed(field.key(read(record))),
+            )
           : keyed(field.key(cluster)),
       utr,
     }
   }
   if (ramp && rampField !== undefined) {
-    const read = fieldTextReader(rampField, jexl)
+    const read = recordTextReader(rampField, jexl)
     return {
-      fill: feature =>
-        memo(byFeature, feature.id(), () =>
-          painted(ramp.colorOf(read(feature))),
+      fill: record =>
+        memo(byFeature, record.feature.id(), () =>
+          painted(ramp.colorOf(read(record))),
         ),
       utr,
     }
@@ -195,7 +220,7 @@ export function geneColors(
   const constant = isJexl(value) ? undefined : painted(value)
   const { color } = conf.encoding
   return {
-    fill: feature =>
+    fill: ({ feature }) =>
       constant ??
       memo(byFeature, feature.id(), () =>
         painted(

@@ -12,6 +12,7 @@ import {
   categoricalField,
 } from '@jbrowse/core/util/categoricalField'
 import { NO_CATEGORY_COLOR } from '@jbrowse/core/util/color'
+import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { rampLutOf, stopsFromRampLut } from '@jbrowse/core/util/colorRamp'
 import { takeSnackbarAction, testAssembly } from '@jbrowse/display-test-utils'
 import { addMiddleware, getSnapshot } from '@jbrowse/mobx-state-tree'
@@ -914,6 +915,64 @@ test('Name colors and keys a gene that carries only an ID by its ID', () => {
   )
 })
 
+test('a color field only the transcripts carry paints and keys their genes by it', () => {
+  const display = createDisplay()
+  const aggregated = (id: string, start: number, biotype: string, score = 0) =>
+    new LaneGene(
+      new SimpleFeature({
+        uniqueId: id,
+        refName: 'ctgA',
+        start,
+        end: start + 200,
+        type: 'gene',
+        name: id,
+        subfeatures: [
+          {
+            uniqueId: `${id}-t`,
+            refName: 'ctgA',
+            start,
+            end: start + 200,
+            type: 'mRNA',
+            name: `${id}-201`,
+            transcriptType: biotype,
+            level: score,
+            subfeatures: [
+              {
+                uniqueId: `${id}-c`,
+                refName: 'ctgA',
+                start,
+                end: start + 200,
+                type: 'CDS',
+              },
+            ],
+          },
+        ],
+      }),
+    )
+  anchorGenes(display, [
+    aggregated('g1', 100, 'protein_coding', 0),
+    aggregated('g2', 400, 'lncRNA', 10),
+  ])
+  display.colorByField('transcriptType')
+  expect(new Set(anchorGeneFills(display).map(([, css]) => css)).size).toBe(2)
+  expect(geneKeyOf(display).map(e => e.label)).toEqual([
+    'lncRNA',
+    'protein_coding',
+  ])
+
+  // the gene's own value wins, so one name colors its orthologs alike
+  display.colorByField(FEATURE_NAME_FIELD)
+  expect(geneKeyOf(display).map(e => e.label)).toEqual(['g1', 'g2'])
+
+  setConf(display, ['encoding', 'color'], {
+    field: 'level',
+    scale: { type: 'linear', range: ['black', 'white'] },
+  })
+  expect(
+    anchorGeneFills(display).map(([, css]) => cssColorToABGR(css!)),
+  ).toEqual(['black', 'white'].map(cssColorToABGR))
+})
+
 test('the genes on screen, colored by name, take colors that read apart', () => {
   const display = createDisplay()
   const names = [
@@ -967,7 +1026,9 @@ test('named boxes landing before their genes take colors that read apart', () =>
     mateRecord(`r${i}`, 'volvox_random', name),
   )
   display.setFeatures(records)
-  const boxFills = records.map(r => display.boxColors.fill(r, undefined).css)
+  const boxFills = records
+    .map(feature => ({ feature }))
+    .map(record => display.boxColors.fill(record, undefined).css)
   for (const [i, a] of boxFills.entries()) {
     for (const b of boxFills.slice(i + 1)) {
       expect(colorDifference(a, b)).toBeGreaterThanOrEqual(

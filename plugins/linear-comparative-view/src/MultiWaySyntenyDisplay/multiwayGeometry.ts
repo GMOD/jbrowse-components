@@ -1570,7 +1570,7 @@ export function buildLaneCells({
       geneGlyphGeometry(gene, span, (start, end) =>
         readSpansOf(lane, refName, start, end),
       )
-    const fill = colors.genes.fill(feature, cluster)
+    const fill = colors.genes.fill(gene, cluster)
     const utrColor = colors.genes.utr(feature, fill)
     const rowCenter = row.top + row.height / 2
     for (const [x1, x2] of introns) {
@@ -1638,9 +1638,10 @@ export function buildLaneCells({
   }
 
   const boxNames: NamedSpan[] = []
-  for (const { key, span, interval, feature } of unclaimed) {
+  for (const unplaced of unclaimed) {
+    const { key, span, interval, feature } = unplaced
     const { name } = interval
-    const fill = colors.boxes.fill(feature, key)
+    const fill = colors.boxes.fill(unplaced, key)
     const [boxLeft, boxRight] = span[0] <= span[1] ? span : [span[1], span[0]]
     if (name) {
       boxNames.push({

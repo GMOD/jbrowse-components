@@ -380,7 +380,7 @@ for (let step = 0; step < 19; step++, span *= 1.35) {
   const tColor = minOf(() => {
     const fills = freshFills()
     for (const { gene } of spans) {
-      fills.utr(gene.feature, fills.fill(gene.feature, undefined))
+      fills.utr(gene.feature, fills.fill(gene, undefined))
     }
   })
   console.log(

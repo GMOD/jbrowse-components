@@ -440,23 +440,22 @@ function multiway({ color, values }: Spec): Answer[] | string {
   const jexl = createJexlInstance()
   const encoding = geneColorEncodingOf(colorSnapshotOf(node))
   const held = new Map()
-  const features = values.map(
-    (v, i) =>
-      new SimpleFeature({
-        uniqueId: `g${i}`,
-        refName: 'ctgA',
-        start: i * 10,
-        end: i * 10 + 5,
-        ...(color.field && v !== undefined ? { [color.field]: v } : {}),
-      }),
-  )
-  dealGeneColors(encoding, held, jexl, features)
+  const records = values.map((v, i) => ({
+    feature: new SimpleFeature({
+      uniqueId: `g${i}`,
+      refName: 'ctgA',
+      start: i * 10,
+      end: i * 10 + 5,
+      ...(color.field && v !== undefined ? { [color.field]: v } : {}),
+    }),
+  }))
+  dealGeneColors(encoding, held, jexl, records)
   const conf = {
     encoding: { color: node },
   } as unknown as MultiWaySyntenyDisplayConfig
-  const ramp = geneColorRampOf(encoding, jexl, () => features)
+  const ramp = geneColorRampOf(encoding, jexl, () => records)
   const colors = geneColors(conf, encoding, undefined, jexl, held, ramp)
-  return features.map(f => colors.fill(f, undefined).packed)
+  return records.map(r => colors.fill(r, undefined).packed)
 }
 
 function wiggle({ color, values }: Spec): Answer[] | string {

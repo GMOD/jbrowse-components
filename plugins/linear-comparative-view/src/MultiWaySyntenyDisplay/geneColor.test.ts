@@ -38,7 +38,7 @@ function utrOf(snapshot: Record<string, unknown>) {
     conf.utrs.encoding.color.value,
     jexl,
   )
-  return utr(gene, fill(gene, undefined))
+  return utr(gene, fill({ feature: gene }, undefined))
 }
 
 test('a UTR keeps the contrasting blue where nothing sets the fill', () => {
@@ -79,7 +79,9 @@ test('score runs genes along a ramp over the features shown, and a UTR takes the
         score,
       }),
   )
-  const ramp = geneColorRampOf(encoding, jexl, () => genes)
+  const ramp = geneColorRampOf(encoding, jexl, () =>
+    genes.map(feature => ({ feature })),
+  )
   const { fill, utr } = geneColors(
     conf,
     encoding,
@@ -88,10 +90,10 @@ test('score runs genes along a ramp over the features shown, and a UTR takes the
     undefined,
     ramp,
   )
-  const [low, , high] = genes.map(g => fill(g, undefined).packed)
+  const [low, , high] = genes.map(g => fill({ feature: g }, undefined).packed)
   expect(low).toBe(cssColorToABGR('black'))
   expect(high).toBe(cssColorToABGR('white'))
-  expect(utr(genes[2]!, fill(genes[2]!, undefined))).toBe(high)
+  expect(utr(genes[2]!, fill({ feature: genes[2]! }, undefined))).toBe(high)
   expect(ramp!.keyScales('genes', undefined)[0]).toMatchObject({
     kind: 'ramp',
     domain: [0, 10],
@@ -116,13 +118,17 @@ test.each([
       }
     }
     const { conf, encoding } = encodingOf({})
-    dealGeneColors(encoding, undefined, jexl, [gene])
+    dealGeneColors(encoding, undefined, jexl, [{ feature: gene }])
     const field = colorFieldOf(encoding, undefined)!
     const { fill } = geneColors(conf, encoding, undefined, jexl)
-    expect(fill(gene, undefined).css).toBe(field.color(field.key(undefined)))
+    expect(fill({ feature: gene }, undefined).css).toBe(
+      field.color(field.key(undefined)),
+    )
 
     const scaled = encodingOf({ scale: { type: 'linear' } })
-    const ramp = geneColorRampOf(scaled.encoding, jexl, () => [gene])!
+    const ramp = geneColorRampOf(scaled.encoding, jexl, () => [
+      { feature: gene },
+    ])!
     const { fill: rampFill } = geneColors(
       scaled.conf,
       scaled.encoding,
@@ -131,7 +137,7 @@ test.each([
       undefined,
       ramp,
     )
-    expect(rampFill(gene, undefined).css).toBe(ramp.colorOf(''))
+    expect(rampFill({ feature: gene }, undefined).css).toBe(ramp.colorOf(''))
   },
 )
 
@@ -164,10 +170,12 @@ test('a color expression that throws or answers nothing on a gene paints it the 
   const grey = cssColorToABGR(MISCONFIGURED_COLOR)
   for (const value of [failing, 'jexl:feature.note']) {
     const { fill, utr } = colorsOf(value)
-    expect(fill(gene, undefined).packed).toBe(grey)
-    expect(utr(gene, fill(gene, undefined))).toBe(grey)
+    expect(fill({ feature: gene }, undefined).packed).toBe(grey)
+    expect(utr(gene, fill({ feature: gene }, undefined))).toBe(grey)
   }
   const { fill, utr } = colorsOf(failing)
-  expect(fill(noted, undefined).css).toBe('red')
-  expect(utr(noted, fill(noted, undefined))).toBe(cssColorToABGR('red'))
+  expect(fill({ feature: noted }, undefined).css).toBe('red')
+  expect(utr(noted, fill({ feature: noted }, undefined))).toBe(
+    cssColorToABGR('red'),
+  )
 })

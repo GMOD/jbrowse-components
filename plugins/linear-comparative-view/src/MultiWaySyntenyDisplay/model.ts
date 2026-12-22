@@ -313,7 +313,7 @@ import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById, LaneLinks } from './alignmentOps.ts'
 import type { MultiWaySyntenyDisplayConfigModel } from './configSchema.ts'
 import type { FiledPiece, LaneAssemblies, LaneRowsField } from './copyLane.ts'
-import type { GeneColors } from './geneColor.ts'
+import type { ColoredRecord, GeneColors } from './geneColor.ts'
 import type { LaneGene } from './geneGlyph.ts'
 import type { FrozenLanes, LaneDecision } from './laneDecision.ts'
 import type {
@@ -1014,15 +1014,13 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * The boxes' features and every lane gene's, which a gene color field
+       * The boxes' records and every lane's genes, which a gene color field
        * reads together
        */
-      get geneColorFeatures(): Feature[] {
+      get geneColorRecords(): ColoredRecord[] {
         return [
-          ...self.features,
-          ...[...self.laneGenes.held.values()].flatMap(({ genes }) =>
-            genes.map(gene => gene.feature),
-          ),
+          ...self.features.map(feature => ({ feature })),
+          ...[...self.laneGenes.held.values()].flatMap(({ genes }) => genes),
         ]
       },
     }))
@@ -1037,7 +1035,7 @@ export function stateModelFactory(
           self.geneColorEncoding,
           self.geneColorSlots,
           getEnv(self).pluginManager.jexl,
-          self.geneColorFeatures,
+          self.geneColorRecords,
         )
         return self.geneColorSlots
       },
@@ -1050,7 +1048,7 @@ export function stateModelFactory(
         return geneColorRampOf(
           self.geneColorEncoding,
           getEnv(self).pluginManager.jexl,
-          () => self.geneColorFeatures,
+          () => self.geneColorRecords,
         )
       },
     }))
