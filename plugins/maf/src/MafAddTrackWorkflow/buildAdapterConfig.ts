@@ -1,5 +1,6 @@
 import { indexSuffix } from '@jbrowse/core/configuration'
-import { makeIndex } from '@jbrowse/core/util/tracks'
+import { getFileName, makeIndex } from '@jbrowse/core/util/tracks'
+import { isBlobLocation, isFileHandleLocation } from '@jbrowse/core/util/types'
 
 import type { SampleConfig } from '../util/getSamples.ts'
 import type { FileLocation } from '@jbrowse/core/util'
@@ -11,22 +12,35 @@ export type AdapterTypeOptions =
   | 'BgzipMafAdapter'
 export type IndexTypeOptions = 'TBI' | 'CSI'
 
+/** A file picked in the browser, which has no folder to find its index in. */
+export function hasNoSiblings(loc: FileLocation | undefined) {
+  return isBlobLocation(loc) || isFileHandleLocation(loc)
+}
+
+function siblingIndex(loc: FileLocation, suffix: string) {
+  if (hasNoSiblings(loc)) {
+    throw new Error(`Please supply the ${suffix} index of ${getFileName(loc)}`)
+  }
+  return makeIndex(loc, suffix)
+}
+
 /**
  * The zoom-out tier as the three bgzip/tabix formats take it: a
  * `BedTabixAdapter` over the BED `maf2bed --summary` writes. Its sibling `.tbi`
- * is derived rather than asked for — the same suffix assumption both these
- * adapters' and `BedTabixAdapter`'s own `uri` shorthands already make, and
- * making an optional feature cost two file pickers is what would stop people
- * turning it on. Omitted entirely when no summary was supplied, so the slot
- * stays at its `null` default.
+ * is derived where it has one — the same suffix assumption both these
+ * adapters' and `BedTabixAdapter`'s own `uri` shorthands already make. Omitted
+ * entirely when no summary was supplied, so the slot stays at its `null`
+ * default.
  */
-function bedTabixSummary(summaryLoc: FileLocation | undefined) {
+function bedTabixSummary({ summaryLoc, summaryIndexLoc }: BuildArgs) {
   return summaryLoc
     ? {
         summaryAdapter: {
           type: 'BedTabixAdapter',
           bedGzLocation: summaryLoc,
-          index: { location: makeIndex(summaryLoc, '.tbi') },
+          index: {
+            location: summaryIndexLoc ?? siblingIndex(summaryLoc, '.tbi'),
+          },
         },
       }
     : {}
@@ -85,6 +99,7 @@ interface BuildArgs {
   indexLoc: FileLocation | undefined
   treeLoc: FileLocation | undefined
   summaryLoc: FileLocation | undefined
+  summaryIndexLoc?: FileLocation
   framesLoc: FileLocation | undefined
   samples: SampleConfig
 }
@@ -136,23 +151,23 @@ export function buildAdapterConfig(args: BuildArgs) {
           ? { location: indexLoc }
           : {
               indexType: indexTypeChoice,
-              location: makeIndex(loc, indexSuffix(indexTypeChoice)),
+              location: siblingIndex(loc, indexSuffix(indexTypeChoice)),
             },
         samples,
-        ...bedTabixSummary(summaryLoc),
+        ...bedTabixSummary(args),
         ...framesSlot(framesLoc),
       }
     case 'BgzipTaffyAdapter':
       return {
         type: fileTypeChoice,
         tafGzLocation: loc,
-        taiLocation: indexLoc ?? makeIndex(loc, '.tai'),
+        taiLocation: indexLoc ?? siblingIndex(loc, '.tai'),
         treeLocation: treeLoc,
         samples,
         // The .tai keeps a read proportional to the span on screen, not to the
         // alignment — but a deep one still costs span x depth, so the zoom-out
         // tier is worth offering here too.
-        ...bedTabixSummary(summaryLoc),
+        ...bedTabixSummary(args),
         ...framesSlot(framesLoc),
       }
     case 'BgzipMafAdapter':
@@ -164,10 +179,10 @@ export function buildAdapterConfig(args: BuildArgs) {
       return {
         type: fileTypeChoice,
         mafGzLocation: loc,
-        taiLocation: indexLoc ?? makeIndex(loc, '.tai'),
+        taiLocation: indexLoc ?? siblingIndex(loc, '.tai'),
         treeLocation: treeLoc,
         samples,
-        ...bedTabixSummary(summaryLoc),
+        ...bedTabixSummary(args),
         ...framesSlot(framesLoc),
       }
   }

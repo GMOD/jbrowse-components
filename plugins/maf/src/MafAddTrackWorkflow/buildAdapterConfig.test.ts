@@ -1,3 +1,7 @@
+import { readConfObject } from '@jbrowse/core/configuration'
+import { bedTabixConfigSchema } from '@jbrowse/plugin-bed'
+
+import MafTabixConfigSchema from '../MafTabixAdapter/configSchema.ts'
 import { buildAdapterConfig, parseSampleNames } from './buildAdapterConfig.ts'
 
 import type { FileLocation } from '@jbrowse/core/util'
@@ -382,6 +386,73 @@ describe('buildAdapterConfig', () => {
         type: 'BigBedAdapter',
         bigBedLocation: framesLoc,
       },
+    })
+  })
+
+  describe('a file picked from this computer', () => {
+    const blob = (name: string): FileLocation => ({
+      name,
+      blobId: name,
+      locationType: 'BlobLocation',
+    })
+    const args = {
+      indexTypeChoice: 'TBI',
+      loc,
+      indexLoc,
+      treeLoc,
+      summaryLoc: blob('summary.bed.gz'),
+      framesLoc: undefined,
+      samples,
+    } as const
+
+    test.each([
+      'MafTabixAdapter',
+      'BgzipTaffyAdapter',
+      'BgzipMafAdapter',
+    ] as const)('%s takes a picked summary index', fileTypeChoice => {
+      const summaryIndexLoc = blob('summary.bed.gz.tbi')
+      expect(
+        buildAdapterConfig({ ...args, fileTypeChoice, summaryIndexLoc }),
+      ).toMatchObject({
+        summaryAdapter: {
+          bedGzLocation: args.summaryLoc,
+          index: { location: summaryIndexLoc },
+        },
+      })
+    })
+
+    test.each([
+      ['csi', 'CSI'],
+      ['tbi', 'TBI'],
+    ])('a picked .%s opens as a %s', (ext, indexType) => {
+      const conf = MafTabixConfigSchema.create(
+        buildAdapterConfig({
+          ...args,
+          fileTypeChoice: 'MafTabixAdapter',
+          loc: blob('aln.bed.gz'),
+          indexLoc: blob(`aln.bed.gz.${ext}`),
+          summaryIndexLoc: blob(`summary.bed.gz.${ext}`),
+        }),
+      )
+      expect(readConfObject(conf, ['index', 'indexType'])).toBe(indexType)
+      const summary = bedTabixConfigSchema.create(
+        readConfObject(conf, 'summaryAdapter'),
+      )
+      expect(readConfObject(summary, ['index', 'indexType'])).toBe(indexType)
+    })
+
+    test('is never its own index', () => {
+      expect(() =>
+        buildAdapterConfig({ ...args, fileTypeChoice: 'MafTabixAdapter' }),
+      ).toThrow('Please supply the .tbi index of summary.bed.gz')
+      expect(() =>
+        buildAdapterConfig({
+          ...args,
+          fileTypeChoice: 'BgzipMafAdapter',
+          loc: blob('aln.maf.gz'),
+          indexLoc: undefined,
+        }),
+      ).toThrow('Please supply the .tai index of aln.maf.gz')
     })
   })
 

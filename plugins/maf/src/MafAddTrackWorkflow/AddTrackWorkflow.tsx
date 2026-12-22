@@ -13,7 +13,11 @@ import { Button, Paper, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import RadioSelector from './RadioSelector.tsx'
-import { buildAdapterConfig, parseSampleNames } from './buildAdapterConfig.ts'
+import {
+  buildAdapterConfig,
+  hasNoSiblings,
+  parseSampleNames,
+} from './buildAdapterConfig.ts'
 import { MAF_WORKFLOW } from './workflowName.ts'
 
 import type {
@@ -28,6 +32,7 @@ interface MafForm {
   indexLoc?: FileLocation
   treeLoc?: FileLocation
   summaryLoc?: FileLocation
+  summaryIndexLoc?: FileLocation
   framesLoc?: FileLocation
   trackName: string
   fileTypeChoice: AdapterTypeOptions
@@ -71,14 +76,8 @@ const fileTypeLabel: Record<AdapterTypeOptions, string> = {
   BgzipMafAdapter: 'MAF (bgzip-compressed, taffy .tai index)',
 }
 
-// The `maf2bed --summary` BED, offered by every format whose own read is
-// unbounded by zoom. Same wording in all three places it appears, so the file
-// being asked for reads the same however the user got here.
-const SUMMARY_BED = {
-  name: 'Summary BED',
-  description:
-    'Optional. The .bed.gz from `maf2bed --summary`, which draws the zoomed-out view.',
-}
+const LOCAL_INDEX =
+  'Required. JBrowse cannot look next to a file picked from this computer.'
 
 const MultiMAFWidget = observer(function MultiMAFWidget({
   model,
@@ -94,12 +93,15 @@ const MultiMAFWidget = observer(function MultiMAFWidget({
     indexLoc,
     treeLoc,
     summaryLoc,
+    summaryIndexLoc,
     framesLoc,
     trackName,
     fileTypeChoice,
     indexTypeChoice,
   } = form
   const [error, setError] = useState<unknown>()
+  const isTabix = fileTypeChoice === 'MafTabixAdapter'
+  const mainIsLocal = hasNoSiblings(loc)
 
   const { rootModel } = getEnv(model).pluginManager
 
@@ -122,6 +124,7 @@ const MultiMAFWidget = observer(function MultiMAFWidget({
             indexLoc,
             treeLoc,
             summaryLoc,
+            summaryIndexLoc,
             framesLoc,
             samples: parseSampleNames(samples),
           }),
@@ -151,6 +154,7 @@ const MultiMAFWidget = observer(function MultiMAFWidget({
               fileTypeChoice: value,
               indexLoc: undefined,
               summaryLoc: undefined,
+              summaryIndexLoc: undefined,
             })
           }}
         />
@@ -172,65 +176,54 @@ const MultiMAFWidget = observer(function MultiMAFWidget({
               update({ summaryLoc: arg })
             }}
           />
-        ) : fileTypeChoice === 'MafTabixAdapter' ? (
-          <>
-            <RadioSelector
-              label="Index type"
-              value={indexTypeChoice}
-              options={['TBI', 'CSI']}
-              onChange={value => {
-                update({ indexTypeChoice: value })
-              }}
-            />
-            <FileSelector
-              location={indexLoc}
-              name="Tabix index"
-              description="Optional. Left empty, the index next to the file is used."
-              rootModel={rootModel}
-              setLocation={arg => {
-                update({ indexLoc: arg })
-              }}
-            />
-            {/* Without this the track has no zoom-out view at all: a tabix MAF
-                keeps every species' bases on one line, so a wide query pulls
-                the whole alignment and the size gate blocks it. The sibling
-                .tbi is assumed, as everywhere else in this adapter. */}
-            <FileSelector
-              location={summaryLoc}
-              {...SUMMARY_BED}
-              rootModel={rootModel}
-              setLocation={arg => {
-                update({ summaryLoc: arg })
-              }}
-            />
-          </>
         ) : (
           <>
-            {/* Both remaining formats are bgzip + a taffy `.tai`, and both
-                adapters' `uri` shorthands resolve the same sibling — so the
-                picker is an override for an index that is not one, and they
-                differ only in the file name the label quotes. */}
+            {isTabix ? (
+              <RadioSelector
+                label="Index type"
+                value={indexTypeChoice}
+                options={['TBI', 'CSI']}
+                onChange={value => {
+                  update({ indexTypeChoice: value })
+                }}
+              />
+            ) : null}
             <FileSelector
+              key={mainIsLocal ? 'local' : 'remote'}
               location={indexLoc}
-              name="Taffy index (.tai)"
-              description="Optional. Left empty, the .tai next to the file is used."
+              name={isTabix ? 'Tabix index' : 'Taffy index (.tai)'}
+              defaultSourceType={mainIsLocal ? 'file' : undefined}
+              description={
+                mainIsLocal
+                  ? LOCAL_INDEX
+                  : `Optional. Left empty, the ${isTabix ? 'index' : '.tai'} next to the file is used.`
+              }
               rootModel={rootModel}
               setLocation={arg => {
                 update({ indexLoc: arg })
               }}
             />
-            {/* The .tai bounds a read to the span on screen, which is why this
-                was left off at first. Span is only half the cost — the other
-                half is depth, and a deep alignment runs out of it whatever the
-                index does. Same sibling-.tbi assumption as the tabix branch. */}
             <FileSelector
               location={summaryLoc}
-              {...SUMMARY_BED}
+              name="Summary BED"
+              description="Optional. The .bed.gz from `maf2bed --summary`, which draws the zoomed-out view."
               rootModel={rootModel}
               setLocation={arg => {
-                update({ summaryLoc: arg })
+                update({ summaryLoc: arg, summaryIndexLoc: undefined })
               }}
             />
+            {hasNoSiblings(summaryLoc) ? (
+              <FileSelector
+                location={summaryIndexLoc}
+                name="Summary BED index"
+                description={LOCAL_INDEX}
+                defaultSourceType="file"
+                rootModel={rootModel}
+                setLocation={arg => {
+                  update({ summaryIndexLoc: arg })
+                }}
+              />
+            ) : null}
           </>
         )}
       </div>
