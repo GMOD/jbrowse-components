@@ -110,7 +110,18 @@ export const sampleSections: SampleSection[] = [
       },
       {
         label: 'WGBS methylation',
-        href: configLink('test_data/wgbs/config.json'),
+        href: viewLink('test_data/wgbs/config.json', {
+          assembly: 'ref',
+          loc: 'chrREF:3900-50000',
+          tracks: [
+            {
+              trackId: 'bwa-meth.sorted.subselect.downsample',
+              pileup: {
+                bases: { show: true, encoding: { color: 'bisulfite' } },
+              },
+            },
+          ],
+        }),
       },
       {
         label: 'Fiber-seq (5mC and 6mA, MAGEL2)',
@@ -254,7 +265,7 @@ export const sampleSections: SampleSection[] = [
           tracks: ['hs1ToMm39.over.chain.pif'],
           views: [{ assembly: 'hs1' }, { assembly: 'mm39' }],
           autoDiagonalize: true,
-          color: { field: 'query' },
+          encoding: { color: 'query' },
           filter: [{ field: 'length', gte: 1000000 }],
         }),
       },
