@@ -246,7 +246,7 @@ export const circularSpecs: ScreenshotSpec[] = [
         // the ribbon's crest, nudged into the band
         anchor: { selector: X_RIBBON, alignY: 'top', dy: 25 },
         dx: 220,
-        dy: 260,
+        dy: 228,
       },
     ],
     viewportWidth: 1000,

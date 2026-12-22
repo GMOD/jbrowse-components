@@ -1,3 +1,4 @@
+import { measureText } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -10,17 +11,21 @@ const useStyles = makeStyles()(theme => ({
   text: {
     display: 'flex',
     alignItems: 'center',
+    whiteSpace: 'nowrap',
   },
   searchBox: {
     display: 'flex',
     alignItems: 'center',
     gap: theme.spacing(0.5),
-    minWidth: 0,
+    flexGrow: 1,
+    maxWidth: 'max-content',
   },
 }))
 
 const MIN_BOX_WIDTH = 100
 const boxStyle = { margin: 0, minWidth: MIN_BOX_WIDTH }
+const TEXT_SIZE = 12
+const GAPS = 12
 
 // One row's locate control in a header that stacks several linear genome views:
 // the row's name, the compact search box, then the span on screen. The
@@ -35,8 +40,16 @@ const HeaderSearchBoxes = observer(function HeaderSearchBoxes({
   label: string
 }) {
   const { classes } = useStyles()
+  const span = view.coarseTotalBpDisplayStr
+  // what the row needs with its box at its narrowest, so the boxes of a header
+  // short of room shrink that far before one moves to a second line
+  const flexBasis =
+    measureText(label, TEXT_SIZE) +
+    MIN_BOX_WIDTH +
+    measureText(span, TEXT_SIZE) +
+    GAPS
   return (
-    <span className={classes.searchBox}>
+    <span className={classes.searchBox} style={{ flexBasis }}>
       <Typography
         variant="body2"
         color="text.secondary"
@@ -56,7 +69,7 @@ const HeaderSearchBoxes = observer(function HeaderSearchBoxes({
         color="text.secondary"
         className={classes.text}
       >
-        {view.coarseTotalBpDisplayStr}
+        {span}
       </Typography>
     </span>
   )

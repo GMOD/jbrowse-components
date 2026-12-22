@@ -9,10 +9,11 @@ import type { LinearGenomeViewModel } from '../model.ts'
 const useStyles = makeStyles()({
   searchBoxContainer: {
     display: 'flex',
-    // scroll rather than clip when many rows' search boxes exceed the bar width
+    flexWrap: 'wrap',
+    // scroll rather than clip when one row's search box exceeds the bar width
     overflowX: 'auto',
     minWidth: 0,
-    gap: 12,
+    gap: '4px 12px',
   },
   // stacked, the names, boxes and widths line up in columns
   vertical: {

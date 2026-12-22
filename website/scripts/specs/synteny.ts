@@ -392,7 +392,7 @@ function mcscanFilePartSpecs(): ScreenshotSpec[] {
     annotations: [
       {
         type: 'text' as const,
-        anchor: { text: 'peach 5.15Mbp', alignX: 'right' as const, dx: 30 },
+        anchor: { text: '5.15Mbp', alignX: 'right' as const, dx: 30 },
         fontSize: 20,
         maxWidth: 520,
         text: label,
