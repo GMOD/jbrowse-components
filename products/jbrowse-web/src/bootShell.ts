@@ -38,3 +38,8 @@ export function useBootShell() {
   }, [held])
   return held
 }
+
+/** Whether index.html drew the view the link names into the shell */
+export function bootFrameDrawn() {
+  return document.documentElement.classList.contains('boot-frame')
+}

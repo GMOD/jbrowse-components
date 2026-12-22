@@ -8,8 +8,8 @@ import { observer } from 'mobx-react'
 import { progressLabel } from '../util/progress.ts'
 import { makeStyles } from '../util/tss-react/index.ts'
 import LoadingDots from './LoadingDots.tsx'
-import StatusProgressBar from './StatusProgressBar.tsx'
 import { alpha } from './palette.ts'
+import { progressAria } from './progressAria.ts'
 
 const cancelDelayMs = 5000
 
@@ -87,9 +87,6 @@ const useStyles = makeStyles()(theme => {
       fontSize: '0.8rem',
       fontWeight: 300,
     },
-    bar: {
-      width: 160,
-    },
   }
 })
 
@@ -146,34 +143,25 @@ const LoadingOverlay = observer(function LoadingOverlay({
             ) : null}
           </span>
         ) : (
-          <>
-            <span className={classes.row}>
-              <span className={classes.text}>
-                {progressLabel(label, progress)}
-                {progress === undefined ? <LoadingDots /> : null}
-              </span>
-              {onCancel && cancelable ? (
-                <Tooltip title="Cancel">
-                  <IconButton
-                    size="small"
-                    data-testid="loading-overlay-cancel"
-                    onClick={() => {
-                      onCancel()
-                    }}
-                  >
-                    <CloseIcon fontSize="inherit" />
-                  </IconButton>
-                </Tooltip>
-              ) : null}
+          <span className={classes.row}>
+            <span className={classes.text} {...progressAria(label, progress)}>
+              {progressLabel(label, progress)}
+              {progress === undefined ? <LoadingDots /> : null}
             </span>
-            {progress === undefined ? null : (
-              <StatusProgressBar
-                className={classes.bar}
-                fraction={progress}
-                label={label}
-              />
-            )}
-          </>
+            {onCancel && cancelable ? (
+              <Tooltip title="Cancel">
+                <IconButton
+                  size="small"
+                  data-testid="loading-overlay-cancel"
+                  onClick={() => {
+                    onCancel()
+                  }}
+                >
+                  <CloseIcon fontSize="inherit" />
+                </IconButton>
+              </Tooltip>
+            ) : null}
+          </span>
         )}
       </span>
     </span>

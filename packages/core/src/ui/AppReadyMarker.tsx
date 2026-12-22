@@ -65,7 +65,7 @@ function trackLoading(track: AbstractTrackModel) {
  * other two terms keep their meaning: `showLoading` is the spinner the form
  * yields to, and `showImportForm` is already false while a launch is pending.
  */
-function viewLoading(view: AbstractViewModel) {
+export function viewLoading(view: AbstractViewModel) {
   const flags = viewFlags(view)
   return (
     flags.error === undefined &&

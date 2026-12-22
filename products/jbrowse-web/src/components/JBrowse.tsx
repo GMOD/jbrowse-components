@@ -18,6 +18,7 @@ import { clearCrashedSession } from '../crashedSession.ts'
 import { rememberBootShell } from '../rememberBootShell.ts'
 import { configForAdminSave } from '../resolveConfigPath.ts'
 import { parseTour } from '../tour/tour.ts'
+import BootFrameHold from './BootFrameHold.tsx'
 import FileHandleRestoreBanner from './FileHandleRestoreBanner.tsx'
 import ShareButton from './ShareButton.tsx'
 import { adminServerErrorMessage } from './adminServerError.ts'
@@ -136,6 +137,7 @@ const JBrowse = observer(function JBrowse({
     <ThemeProvider theme={theme}>
       <StyleThemeProvider theme={styleTheme}>
         <CssBaseline />
+        <BootFrameHold session={session} />
         <FileHandleRestoreBanner session={session} />
         {/* key={id} forces React to remount App when session changes (e.g.
           duplicate session) preventing stale references to old session views */}

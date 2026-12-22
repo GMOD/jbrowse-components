@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import ProgressChip from './ProgressChip.tsx'
 
 describe('ProgressChip', () => {
-  it('shows the message with no progress bar when indeterminate', () => {
+  it('shows the message with no progress when indeterminate', () => {
     const { container, getByText } = render(
       <ProgressChip status={{ message: 'Downloading features' }} />,
     )
@@ -13,7 +13,7 @@ describe('ProgressChip', () => {
     expect(container.querySelector('[role="progressbar"]')).toBeNull()
   })
 
-  it('shows a determinate bar and percent when progress is present', () => {
+  it('shows a percent when progress is present', () => {
     const { container, getByText } = render(
       <ProgressChip status={{ message: 'Downloading', fraction: 0.42 }} />,
     )

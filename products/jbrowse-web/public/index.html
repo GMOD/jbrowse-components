@@ -115,6 +115,8 @@
         height: 28px;
       }
       .boot-shell-view > div:first-child > svg {
+        /* the app's baseline sets border-box while the shell is still up */
+        box-sizing: content-box;
         width: 17.1429px;
         height: 17.1429px;
         padding: 5px;
@@ -134,6 +136,172 @@
         font-size: 17.1429px;
         line-height: 27.4286px;
         letter-spacing: 0.128571px;
+      }
+      /* the linear view a link names, laid over the box above by the
+         #boot-frame script: the title, then the header, ruler and tracks at the
+         heights in the linear view's consts.ts, with LoadingOverlay's stripes */
+      .boot-frame #boot-shell {
+        z-index: 2000;
+        overflow: hidden;
+      }
+      .boot-shell-title {
+        flex: 1;
+        overflow: hidden;
+        font-size: 12px;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .boot-frame .boot-shell-view > div:last-child {
+        position: relative;
+        overflow: hidden;
+        padding: 0;
+        font-weight: 400;
+        font-size: 12px;
+        line-height: 17px;
+        letter-spacing: normal;
+        text-align: left;
+      }
+      .boot-frame-ref {
+        position: absolute;
+        left: 2px;
+        font-weight: 700;
+        font-size: 11px;
+        line-height: 17px;
+      }
+      .boot-frame-bar {
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 48px;
+      }
+      /* the track selector and scroll zoom, then the width and zoom controls,
+         which wait for the app, between Header's two spacers */
+      .boot-frame-bar::before,
+      .boot-frame-bar::after {
+        flex: 1;
+        content: '';
+      }
+      .boot-frame-bar::before {
+        margin-left: 174px;
+      }
+      .boot-frame-bar::after {
+        margin-left: 251px;
+      }
+      .boot-frame-bar > span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        height: 32px;
+        margin: 0 7px;
+        border: 1px solid;
+        border-color: color-mix(in srgb, currentColor 27%, transparent);
+        border-radius: 4px;
+      }
+      .boot-frame-bar svg {
+        width: 20.5714px;
+        height: 20.5714px;
+      }
+      .boot-frame-loc {
+        justify-content: flex-start !important;
+        padding-left: 8px;
+        font-size: 13.7143px;
+      }
+      .boot-frame-ruler,
+      .boot-frame-track {
+        position: absolute;
+        left: 0;
+        right: 0;
+        box-sizing: border-box;
+        border: 1px solid;
+        border-color: color-mix(in srgb, currentColor 14%, transparent);
+      }
+      .boot-frame-ruler {
+        top: 68px;
+        height: 17px;
+        overflow: hidden;
+        font-size: 11px;
+        line-height: 15px;
+      }
+      .boot-frame-ruler > span {
+        position: absolute;
+        transform: translateX(-50%);
+      }
+      .boot-frame-lines {
+        position: absolute;
+        top: 85px;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+      }
+      /* the palette's dark gridlines, 0.15 and 0.06 */
+      .boot-shell-dark .boot-frame-lines {
+        opacity: 0.55;
+      }
+      .boot-frame-label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        max-width: calc(100% - 16px);
+        height: 23px;
+        padding: 0 2px 0 1px;
+        border-radius: 4px;
+        background: var(--boot-shell-paper, #fff);
+        white-space: nowrap;
+        box-shadow:
+          0 2px 1px -1px rgba(0, 0, 0, 0.2),
+          0 1px 1px 0 rgba(0, 0, 0, 0.14),
+          0 1px 3px 0 rgba(0, 0, 0, 0.12);
+      }
+      .boot-frame-label > svg {
+        flex: none;
+        width: 17px;
+        height: 17px;
+        opacity: 0.75;
+      }
+      .boot-frame-label > span {
+        overflow: hidden;
+        margin: 0 5px;
+        text-overflow: ellipsis;
+      }
+      .boot-shell-dark .boot-frame-label {
+        background: var(--boot-shell-paper, #121212);
+      }
+      .boot-frame-hatch {
+        --stripe: color-mix(in srgb, currentColor 5%, transparent);
+        position: absolute;
+        top: 31px;
+        bottom: 4px;
+        left: 0;
+        right: 0;
+        box-sizing: border-box;
+        padding-top: 20px;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 8px,
+          var(--stripe) 8px,
+          var(--stripe) 16px
+        );
+        text-align: center;
+        font-weight: 300;
+        font-size: 12.8px;
+      }
+      .boot-frame-hatch > span {
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: var(--boot-shell-paper, #fff);
+      }
+      .boot-shell-dark .boot-frame-hatch > span {
+        background: var(--boot-shell-paper, #121212);
       }
       .boot-shell-dots {
         display: inline-block;
@@ -362,6 +530,201 @@
         </div>
       </div>
     </div>
+    <!-- draws the linear view a link spells out, its place, ruler and tracks, into
+         the shell, and again once the config names the tracks the link does
+         not. It draws only what will not move: a track of unknown height ends
+         the list. src/bootShell.ts holds it until the app's own tracks are in
+         place, and bootFrame.test.tsx pins it -->
+    <script id="boot-frame">
+      ;(function () {
+        try {
+          var root = document.documentElement
+          var box = document.querySelector('.boot-shell-view > div:last-child')
+          var labels = localStorage.getItem('lgv-trackLabels')
+          if (
+            !box ||
+            root.classList.contains('no-boot-shell') ||
+            (labels && labels !== 'offset') ||
+            box.clientWidth < 1000 ||
+            matchMedia('(pointer: coarse)').matches
+          ) {
+            return
+          }
+          var params = new URLSearchParams(
+            location.hash.indexOf('=') >= 0
+              ? location.hash.slice(1)
+              : location.search,
+          )
+          var session = params.get('session') || ''
+          var spec =
+            session.indexOf('spec-') === 0
+              ? JSON.parse(session.slice(5))
+              : session
+                ? {}
+                : {
+                    views: [
+                      {
+                        type: 'LinearGenomeView',
+                        loc: params.get('loc'),
+                        tracks: (params.get('tracks') || '')
+                          .split(',')
+                          .filter(Boolean),
+                      },
+                    ],
+                  }
+          var view = spec.views && spec.views.length === 1 && spec.views[0]
+          var place =
+            view &&
+            view.type === 'LinearGenomeView' &&
+            /^([^:{}]+):([\d,]+)(?:\.\.|-)([\d,]+)$/.exec(view.loc || '')
+          var tracks = (view && view.tracks) || []
+          if (!place || !tracks.length) {
+            return
+          }
+          var start = +place[2].replace(/,/g, '') - 1
+          var end = +place[3].replace(/,/g, '')
+          var width = box.clientWidth
+          var scale = (end - start) / width
+          if (!(scale > 0.02)) {
+            return
+          }
+          var HANDLE =
+            'M7 4h4v4H7zm6 0h4v4h-4zM7 10h4v4H7zm6 0h4v4h-4zM7 16h4v4H7zm6 0h4v4h-4z'
+          var CLOSE =
+            'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'
+          var MENU =
+            'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2m0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2m0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2'
+          var number = function (n) {
+            return n.toLocaleString('en-US')
+          }
+          var add = function (parent, tag, className, text) {
+            var el = document.createElement(tag)
+            el.className = className
+            if (text) {
+              el.textContent = text
+            }
+            parent.append(el)
+            return el
+          }
+          var icon = function (parent, d) {
+            parent.insertAdjacentHTML(
+              'beforeend',
+              '<svg viewBox="0 0 24 24"><path d="' + d + '" /></svg>',
+            )
+          }
+          // core's chooseGridPitch(scale, 120, 15)
+          var major = Math.pow(10, Math.floor(Math.log10(120 * scale)))
+          for (var i = 0; major < 120 * scale; i++) {
+            major *= i % 2 ? 2.5 : 2
+          }
+          major = Math.max(major, 5)
+          var parts = [10, 5, 2].filter(function (n) {
+            return major % n === 0 && major / scale / n >= 15
+          })[0]
+          var minor = major / (parts || 1)
+          var draw = function (config) {
+            var known = {}
+            ;[config && config.tracks, spec.sessionTracks].forEach(
+              function (list) {
+                if (Array.isArray(list)) {
+                  list.forEach(function (t) {
+                    known[t.trackId] = t
+                  })
+                }
+              },
+            )
+            var frame = document.createDocumentFragment()
+            add(frame, 'span', 'boot-frame-ref', place[1])
+            var bar = add(frame, 'div', 'boot-frame-bar')
+            ;[
+              'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z',
+              'm12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
+            ].forEach(function (d) {
+              var button = add(bar, 'span', '')
+              button.style.width = '64px'
+              icon(button, d)
+            })
+            add(
+              bar,
+              'span',
+              'boot-frame-loc',
+              place[1] + ':' + number(start + 1) + '..' + number(end),
+            ).style.width = '269px'
+            var ruler = add(frame, 'div', 'boot-frame-ruler')
+            var lines = ['', '']
+            for (
+              var at = Math.ceil((start + 1) / minor) * minor;
+              at <= end;
+              at += minor
+            ) {
+              var x = (at - 1 - start) / scale
+              var isMajor = at % major === 0
+              lines[isMajor ? 1 : 0] += 'M' + (Math.round(x) + 0.5) + ' 0V9999'
+              if (isMajor && x > 60) {
+                add(ruler, 'span', '', number(at)).style.left = x + 'px'
+              }
+            }
+            add(ruler, 'b', 'boot-frame-ref', place[1]).style.left = '0'
+            var svg = add(frame, 'div', 'boot-frame-lines')
+            svg.innerHTML =
+              '<svg width="100%" height="100%" fill="none" stroke="currentColor"><path stroke-opacity=".12" d="' +
+              lines[0] +
+              '" /><path stroke-opacity=".26" d="' +
+              lines[1] +
+              '" /></svg>'
+            var top = 87
+            for (var n = 0; n < tracks.length; n++) {
+              var asked = tracks[n]
+              var id = asked.trackId || asked
+              var conf = known[id]
+              var shown = conf && conf.displays && conf.displays[0]
+              var height = asked.height || (shown && shown.height)
+              if (!height) {
+                break
+              }
+              var track = add(frame, 'div', 'boot-frame-track')
+              track.style.top = top + 'px'
+              track.style.height = height + 37 + 'px'
+              if (conf) {
+                var label = add(track, 'div', 'boot-frame-label')
+                icon(label, HANDLE)
+                icon(label, CLOSE)
+                icon(label, 'm7 10 5 5 5-5z')
+                add(label, 'span', '', conf.name || id)
+                icon(label, MENU)
+              }
+              var chip = add(
+                add(track, 'div', 'boot-frame-hatch'),
+                'span',
+                '',
+                'Loading',
+              )
+              var dots = add(chip, 'span', 'boot-shell-dots')
+              for (var k = 0; k < 3; k++) {
+                add(dots, 'span', '', '.')
+              }
+              top += height + 39
+            }
+            if (n > 0) {
+              root.classList.add('boot-frame')
+              box.style.height = top + 'px'
+              box.replaceChildren(frame)
+            }
+          }
+          if (view.displayName) {
+            var menu = document.querySelector('.boot-shell-view svg')
+            var title = add(menu.parentNode, 'span', 'boot-shell-title')
+            title.textContent = view.displayName
+            menu.after(title)
+          }
+          draw()
+          var early = window.__jbrowseEarlyConfig
+          if (early) {
+            early.config.then(draw).catch(function () {})
+          }
+        } catch (e) {}
+      })()
+    </script>
     <div id="root"></div>
   </body>
 </html>

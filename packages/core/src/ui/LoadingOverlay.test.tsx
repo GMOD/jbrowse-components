@@ -89,7 +89,7 @@ describe('LoadingOverlay status + progress', () => {
     expect(getByText(/42%/)).toBeTruthy()
   })
 
-  it('shows a determinate bar filled to the progress fraction', () => {
+  it('tells a screen reader the progress fraction', () => {
     const { container } = render(
       <LoadingOverlay isVisible statusMessage="Downloading" progress={0.5} />,
     )
@@ -98,7 +98,7 @@ describe('LoadingOverlay status + progress', () => {
     expect(bar!.getAttribute('aria-valuenow')).toBe('50')
   })
 
-  it('clamps the bar to 100% when progress overshoots', () => {
+  it('clamps to 100% when progress overshoots', () => {
     const { container } = render(
       <LoadingOverlay isVisible statusMessage="Downloading" progress={1.5} />,
     )
@@ -107,7 +107,7 @@ describe('LoadingOverlay status + progress', () => {
     expect(bar!.getAttribute('aria-valuenow')).toBe('100')
   })
 
-  it('names the bar with its message, and drops the dots', () => {
+  it('names the progress with its message, and drops the dots', () => {
     const { getByRole, getByText } = render(
       <LoadingOverlay isVisible statusMessage="Downloading" progress={0.42} />,
     )
@@ -124,7 +124,7 @@ describe('LoadingOverlay status + progress', () => {
     expect(container.querySelector('[class*="Mui"]')).toBeNull()
   })
 
-  it('renders no progress bar in the indeterminate case', () => {
+  it('reports no progress in the indeterminate case', () => {
     const { container } = render(
       <LoadingOverlay isVisible statusMessage="Loading features" />,
     )

@@ -13,10 +13,6 @@ const useStyles = makeStyles()(theme => ({
     gap: 8,
     padding: 20,
   },
-  bar: {
-    width: 300,
-    maxWidth: '80%',
-  },
   stalled: {
     maxWidth: 500,
     textAlign: 'center',
@@ -31,8 +27,8 @@ const useStyles = makeStyles()(theme => ({
  * The "view exists but isn't ready yet" screen a view renders instead of its
  * content — LGV, dotplot and linear synteny all show it while the assembly they
  * name is still loading. A load past two seconds is labelled with which of the
- * assembly's files is downloading, and a determinate bar when that download
- * reports one; a faster one says only "Loading".
+ * assembly's files is downloading, with a percentage when that download reports
+ * one; a faster one says only "Loading".
  *
  * A load that then stops reporting names the file it is waiting on. The phase
  * label alone does not: "Downloading chromosome aliases" is a fair description
@@ -44,8 +40,7 @@ const useStyles = makeStyles()(theme => ({
  * render branch in both comparative views: a view that flipped between the two
  * would otherwise jump between two differently laid-out loading screens. That
  * shared layout is also why this exists at all rather than each view calling
- * {@link LoadingProgress} directly — bare, it renders an unconstrained
- * full-width bar under an unaligned label.
+ * {@link LoadingProgress} directly, which would leave the label unaligned.
  */
 const ViewLoadingScreen = observer(function ViewLoadingScreen({
   message,
@@ -65,7 +60,6 @@ const ViewLoadingScreen = observer(function ViewLoadingScreen({
         variant="h6"
         message={slow ? message : undefined}
         fraction={slow ? progress : undefined}
-        barClassName={classes.bar}
       />
       {stalled && source ? (
         <Typography variant="body2" className={classes.stalled}>

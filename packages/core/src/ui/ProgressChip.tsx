@@ -29,9 +29,6 @@ const useStyles = makeStyles()(theme => ({
     bottom: 2,
     right: 2,
   },
-  bar: {
-    width: 120,
-  },
 }))
 
 /**
@@ -56,11 +53,7 @@ const ProgressChip = observer(function ProgressChip({
       className={cx(classes.root, anchored ? classes.anchored : undefined)}
       data-testid="progress-chip"
     >
-      <LoadingProgress
-        message={status.message}
-        fraction={status.fraction}
-        barClassName={classes.bar}
-      />
+      <LoadingProgress message={status.message} fraction={status.fraction} />
     </div>
   )
 })
