@@ -162,10 +162,13 @@ display lays the autosomes out side by side. The red line is a rule on
 `encoding.y`, the y scale; **Y axis... → Reference lines** adds one to a track
 already open.
 
-To rebin one region, as in the lower half of the figure below, set `WINDOW`,
-`REGIONS` and `OUTBED`. `WINDOW` is the bin width, `REGIONS` any `bcftools -r`
-target, and `OUTBED` the output name. This run uses the same panel and estimator
-at 20 kb over two megabases:
+This is the upper half of the figure at the top of the page. _HMGA2_ on chr10 is
+the highest peak, and _IGF1_ is the only window off chr10 above the line.
+
+To rebin one region, as in the lower half, set `WINDOW`, `REGIONS` and `OUTBED`.
+`WINDOW` is the bin width, `REGIONS` any `bcftools -r` target, and `OUTBED` the
+output name. This run uses the same panel and estimator at 20 kb over two
+megabases:
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_dog10k_size_fst.sh
@@ -174,8 +177,8 @@ WINDOW=20000 REGIONS=chr15:40600000-42600000 \
   bash build_dog10k_size_fst.sh
 ```
 
-That is the figure at the top of the page. _HMGA2_ on chr10 is the highest peak,
-and _IGF1_ is the only window off chr10 above the line.
+Load the new file with the config above, under a `trackId` and `uri` of its own.
+Turn on that track and the genes, and go to `chr15:40,600,000-42,600,000`.
 
 Fst has no p-value, so the cutoff is a
 [reference line](/docs/config/ychannel/#slot-rules) at the 99.9th percentile of
@@ -357,8 +360,10 @@ loads like the genome scan:
 }
 ```
 
-Put that Fst track above the clustered variant track, as the session above does,
-and zoom to `chr15:41,478,000-41,572,000`, the stretch where Fst stays high:
+Put that Fst track above the clustered variant track, as the session above does.
+In the variant track's menu choose **Layout → Genotype matrix**, which gives
+each variant a column of equal width, and zoom to `chr15:41,478,000-41,572,000`,
+the stretch where Fst stays high:
 
 <Figure caption="Clustered by genotype, the toy and small dogs (purple swatch) carry the alternate allele across the high-Fst stretch of IGF1, most on both copies (dark blue); the giants (orange) mostly carry the reference (grey). Wolves are red." src="/img/dog10k-igf1-haplotype.png" />
 

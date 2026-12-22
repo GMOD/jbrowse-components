@@ -394,8 +394,9 @@ The reads show which callset is right:
 }
 ```
 
-Open `chr9:21,930,000-21,990,000`, with RefSeq's genes from the hosted demo
-(**NCBI RefSeq genes (hg38)**):
+Turn off the copy ratio, depth, allele frequency and MANE tracks, which leave no
+room for reads. Open `chr9:21,930,000-21,990,000`, with RefSeq's genes from the
+hosted demo (**NCBI RefSeq genes (hg38)**):
 
 <Figure caption="Four callsets over CDKN2A, then the tumor and normal reads. The benchmark and NYGC end a segment at each side of the gap in the tumor's reads." src="/img/sv_cgiab/driver_cdkn2a_deletion.png" />
 

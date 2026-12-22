@@ -64,8 +64,8 @@ selector:
 
 - **NCBI RefSeq - RefSeq Curated**, whose exon shows each codon's amino acid and
   number at this zoom. _BRCA2_ has several transcripts, and they number the
-  codons differently, so click the chip at the bottom right of the track and
-  choose **Representative transcript**, the one the variants' names are based on
+  codons differently, so choose **Gene glyph → Representative transcript** in
+  its track menu, the one the variants' names are based on
 - **ClinVar Variants - ClinVar SNVs**, colored by classification
 
 ClinVar has an entry at nearly every base here. To keep the stop codons, choose
@@ -169,11 +169,11 @@ same panel classes as uncertain.
 
 To see where the change falls, open the whole exon and give each classification
 a row: choose **Display types → Multi-row display** in the ClinVar track's menu,
-then **One row per → Attribute...** and `clinSign`. The new display starts
-without the filter, so enter it again in **Filter by → Edit filters...**. That
-is the figure at the top of the page, where the rows are also in order of
-severity. The stop codons up to Tyr3308 are all pathogenic or likely pathogenic,
-and from Glu3309 on none are.
+then **One row per → Attribute...** and write `clinSign` in place of `type`. The
+new display starts without the filter, so enter it again under **Filter by...**
+in the same menu. That is the figure at the top of the page, where the rows are
+also in order of severity. The stop codons up to Tyr3308 are all pathogenic or
+likely pathogenic, and from Glu3309 on none are.
 
 The reasons are on each variant's ClinVar page, in the comments its reviewers
 submitted:
@@ -223,15 +223,15 @@ a slice of their published reads:
 }
 ```
 
-Open `chr13:32,398,428-32,398,498` again:
+Open `chr13:32,398,428-32,398,498` again, and choose **Color by → Strand** in
+the track menu, which paints the two directions of the reads apart:
 
-<Figure caption="HG00108's reads over the two stop codons. The red T under Lys3326 is the variant, and the reads without it match the reference." src="/img/variant_interpretation/carrier_reads.png" />
+<Figure caption="HG00108's reads over the two stop codons, colored by strand. The red T under Lys3326 is the variant, in reads of both colors." src="/img/variant_interpretation/carrier_reads.png" />
 
 A real heterozygous variant is in about half the reads, on reads from both
-strands (**Color by → Strand** in the track menu shows which), away from their
-ends and with no other mismatches beside it. A locus whose reads could have come
-from somewhere else fails this check whatever the pileup shows, which
-[](/docs/tutorials/mappability_qc) covers.
+strands, away from their ends and with no other mismatches beside it. A locus
+whose reads could have come from somewhere else fails this check whatever the
+pileup shows, which [](/docs/tutorials/mappability_qc) covers.
 
 ## On your own files
 

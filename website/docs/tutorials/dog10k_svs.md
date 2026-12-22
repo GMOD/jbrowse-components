@@ -463,7 +463,8 @@ To put the parent gene between the two retrocopies:
 - give the upper pair the CFA18 alignment and the lower pair the CFA12 one, then
   click **Launch**
 - type `chr18:48,869,100-48,872,900` into the middle row's location box
-- turn on the RefSeq genes and **Dog10K structural variants at FGF4 (named
+- from the button at the view's top left, which lists each row's track selector,
+  turn on the RefSeq genes and **Dog10K structural variants at FGF4 (named
   breeds)** in the middle row, and each retrocopy's GenBank annotation in the
   other two
 

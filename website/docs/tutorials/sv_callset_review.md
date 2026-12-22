@@ -94,9 +94,10 @@ row, and choose **Sort by → SV evidence first**.
 This call is somatic: about half of the tumor's reads cross from chr7 to chr15,
 the depth steps at both ends, and no normal read does either.
 
-The rows of the SV inspector lead to the same view: click the arrow at the start
-of a row, choose **Show both breakends** and pick **One row**. **Stacked
-panels** opens the two ends as a
+The rows of the SV inspector lead to the same windows: click the arrow at the
+start of a row, choose **Show both breakends** and pick **One row**, then turn
+on the two reads tracks in the view it opens. **Stacked panels** opens the two
+ends as a
 [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
 instead.
 

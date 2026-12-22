@@ -156,7 +156,11 @@ export const variantInterpretationSpecs: ScreenshotSpec[] = [
           tracks: [
             GENE,
             { ...CLINVAR, height: 130 },
-            { trackId: 'hg00108_reads', height: 420 },
+            {
+              trackId: 'hg00108_reads',
+              encoding: { color: 'strand' },
+              height: 420,
+            },
           ],
         },
       ],

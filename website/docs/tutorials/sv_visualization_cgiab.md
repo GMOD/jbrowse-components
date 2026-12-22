@@ -201,10 +201,11 @@ junction at the top. On a track of your own, both are in the track menu, as
 **Read connections → View as pairs/link supplementary alignments** and **Sort by
 → SV evidence first**.
 
-The reads settle it. In the tumor, every read that reaches either chr18 position
-stops there, and nearly all continue on chrX. Between the two positions the
-tumor has no chr18 reads at all. The normal's reads run straight through both,
-so the second junction is real and somatic.
+The figure at the top of the page shows the result, and it settles the question.
+In the tumor, every read that reaches either chr18 position stops there, and
+nearly all continue on chrX. Between the two positions the tumor has no chr18
+reads at all. The normal's reads run straight through both, so the second
+junction is real and somatic.
 
 The missing kilobase also says that no intact copy of this part of chr18 is
 left. The copy-number benchmark agrees: the other parent's copy is gone from
@@ -283,13 +284,17 @@ assembly:
 }
 ```
 
-Choose **Add → Linear synteny view** and the synteny track. If the form puts
-HG008T_v3.2 on top, click **Reverse rows**, then open it. Give the top row the
-two regions from before, and the bottom row the two joined scaffolds:
+Choose **Add → Linear synteny view**. The form lists HG008T_v3.2 on top, so
+click **Reverse rows**, then **Launch**. Give the top row the two regions from
+before, and the bottom row the two joined scaffolds:
 
 ```text
 chr18_chrX_A_hap2:29,065,600-29,071,800 chr18_chrX_B_hap2:94,514,200-94,520,400
 ```
+
+The button at the view's top left lists each row's track selector. Turn on the
+benchmark and the tumor reads in the top row, and the realigned reads in the
+bottom one:
 
 <Figure caption="GRCh38's chr18 and chrX (top) against the two joined scaffolds of the tumor assembly (bottom). The reads that split on GRCh38 run unbroken across both joins." src="/img/sv_cgiab/disputed_junction_assembly.png" />
 

@@ -215,9 +215,10 @@ its aliases.
 
 ## Add Tajima's D, π and variant counts at Cyp6g1
 
-Search `Cyp6g1` in the location box and add three `QuantitativeTrack`s shaped
-like the Fst track above, each over all the lines: Tajima's D, π, and the
-called-variant count per window (column 4 of the table π comes from).
+Turn off the Fst track, go to `chr2R:12,000,000-12,400,000`, which has _Cyp6g1_
+in the middle, and add three `QuantitativeTrack`s shaped like the Fst track,
+each over all the lines: Tajima's D, π, and the called-variant count per window
+(column 4 of the table π comes from).
 
 ```json addtrack loc=chr2R:12,000,000-12,400,000
 {
@@ -264,9 +265,10 @@ page.
 
 ## Compare In(2L)t genome-wide and within each arrangement {#the-inversion-genome-wide-and-within-each-arrangement}
 
-Open the assembly with no location to lay the six arms out side by side, with
-the `In(2L)t` Fst track across all of them. A track above Fst marks the
-published extent of the inversion with one inline feature:
+Turn off the genes and the three scans, turn the `In(2L)t` Fst track back on,
+and choose **Show whole genome** in the view menu to lay the arms out side by
+side. A track above Fst marks the published extent of the inversion with one
+inline feature:
 
 ```json addtrack
 {
