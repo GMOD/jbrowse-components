@@ -36,22 +36,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   alphagenome: {
-    // TAL1's gene model over the four predicted accessibility rows on one
-    // axis: K562 dense, GM12878 nearly flat.
-    src: 'alphagenome/accessibility_shared_axis.png',
+    // the three difference rows under TAL1
+    src: 'alphagenome/variant_difference.png',
     caption:
-      "AlphaGenome's predicted ATAC and DNase accessibility at TAL1 in K562 and GM12878 cells.",
-    band: [0.19, 0.91],
+      "AlphaGenome's predicted effect of a leukemia insertion on open chromatin, RNA and H3K27ac at TAL1.",
+    band: [0.19, 0.99],
     position: 'center',
-  },
-  alphagenome2_singlecell: {
-    // The seven cell-type sections over ETS2, red in the two myeloid ones and
-    // white in the five lymphoid ones.
-    src: 'alphagenome2/ets2_expression_effects.png',
-    caption:
-      "AlphaGenome 2's predicted effect of an IBD variant on ETS2 in seven ileum immune cell types.",
-    band: [0.34, 0.56],
-    position: 'left',
   },
   display_settings: {
     src: 'display_settings_url_snapshot.png',

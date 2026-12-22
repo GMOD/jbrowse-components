@@ -213,4 +213,5 @@ export default defineConfig({
     '/docs/tutorials/protein_variants_braf/': `${BASE}/docs/tutorials/genomes_proteins/`,
     '/docs/tutorials/protein_variants_kras/': `${BASE}/docs/user_guides/protein_views/#color-the-structure`,
     '/docs/tutorials/protein_variants_btg2/': `${BASE}/docs/tutorials/protein_variants_dog_myelopathy/`,
+    '/docs/tutorials/alphagenome2_singlecell/': `${BASE}/docs/tutorials/alphagenome/#load-predictions-from-the-api`,
     '/docs/tutorials/tp53_structures/': `${BASE}/docs/tutorials/genomes_proteins/`,

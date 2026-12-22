@@ -1,5 +1,3 @@
-tutorials/alphagenome.md
-tutorials/alphagenome2_singlecell.md
 tutorials/alu_age.md
 tutorials/bisulfite.md
 tutorials/chromhmm.md

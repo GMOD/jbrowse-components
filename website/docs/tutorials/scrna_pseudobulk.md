@@ -604,9 +604,9 @@ labels name the ATAC rows directly. AlphaGenome 2 takes each label's own RNA
 counts as its condition, embeds those cells and imputes their scATAC from the
 embedding.
 
-The build script on [](/docs/tutorials/alphagenome2_singlecell) clusters the
-Multiome RNA, labels the clusters with the marker panels the RNA build script
-uses, and predicts each label's scATAC at the PBMC marker loci:
+The build script on [](/docs/tutorials/alphagenome) clusters the Multiome RNA,
+labels the clusters with the marker panels the RNA build script uses, and
+predicts each label's scATAC at the PBMC marker loci:
 
 <!-- from: scripts/build_alphagenome2_singlecell.sh -->
 
@@ -885,7 +885,7 @@ since an unnormalized group's height tracks its cell count.
 
 [`build_alphagenome2_singlecell.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_alphagenome2_singlecell.sh)
 starts from 10x's 3k PBMC Multiome count matrix and fragments file. Beside the
-tracks of [](/docs/tutorials/alphagenome2_singlecell), it:
+tracks of [](/docs/tutorials/alphagenome), it:
 
 - clusters and labels the RNA cells with the same marker panels as the RNA
   script
@@ -907,7 +907,7 @@ ALPHAGENOME_API_KEY=your_key BASE=. bash build_alphagenome2_singlecell.sh
 
 - [](/docs/tutorials/rnaseq)
 - [](/docs/tutorials/chromhmm)
-- [](/docs/tutorials/alphagenome2_singlecell)
+- [](/docs/tutorials/alphagenome)
 - [](/docs/config_guides/quantitative_track)
 - [](/docs/config/multiwiggleadapter)
 - [](/docs/models/linearwiggledisplay)

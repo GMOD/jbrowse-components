@@ -153,7 +153,6 @@ export const TUTORIAL_ORDER = [
   'chromhmm',
   'scrna_pseudobulk',
   'alphagenome',
-  'alphagenome2_singlecell',
   'rnaseq',
   'dtu',
   'protein_variants_met_exon14',
