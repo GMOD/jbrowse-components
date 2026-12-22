@@ -131,16 +131,14 @@ function demoFigure(key: string, src: string, baseUrl: string) {
   }
 }
 
-function proteinDemos(docs: DocEntry[], baseUrl: string) {
+// No page covers these, so their titles link nowhere.
+function proteinDemos(baseUrl: string) {
   return Object.entries(PROTEIN_DEMO_SPECS).map(
-    ([key, { src, title, caption, doc }]) => ({
+    ([key, { src, title, caption }]) => ({
       ...demoFigure(key, src, baseUrl),
       title,
       caption,
-      href: docHref(
-        baseUrl,
-        docs.find(d => d.id === doc) ?? missing(`${doc} is not a page`),
-      ),
+      href: undefined,
     }),
   )
 }
@@ -171,7 +169,7 @@ export function demoSections(docs: DocEntry[], baseUrl: string) {
     })),
     {
       category: 'Disease variants on protein structures',
-      demos: proteinDemos(docs, baseUrl),
+      demos: proteinDemos(baseUrl),
     },
   ].filter(section => section.demos.length > 0)
 }

@@ -606,8 +606,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
 export interface ExtraDemoSpec extends ThumbSpec {
   title: string
   caption: string
-  // The page the title links, relative to docs/.
-  doc: string
 }
 
 // Demos page figures no tutorial shows, under a section of their own.
@@ -617,59 +615,50 @@ export const PROTEIN_DEMO_SPECS: Record<string, ExtraDemoSpec> = {
     title: 'TP53 Y220C',
     caption:
       'The Y220C change opens a pocket in p53 that the drug rezatapopt fills.',
-    doc: 'tutorials/genomes_proteins',
   },
   kras_g12c: {
     src: 'protein/kras_g12c.png',
     title: 'KRAS G12C',
     caption: 'Sotorasib bound to Cys12 of KRAS, beside the wild type.',
-    doc: 'user_guides/protein_views',
   },
   brca1_m1775r: {
     src: 'protein/brca1_m1775r_pocket.png',
     title: 'BRCA1 M1775R',
     caption:
       "BRCA1's peptide-binding pocket in wild type and M1775R, under function scores for each change.",
-    doc: 'user_guides/protein_views',
   },
   cftr_f508: {
     src: 'protein/cftr_f508.png',
     title: 'CFTR F508del',
     caption:
       'Phe508, the residue the common cystic fibrosis deletion removes, on the CFTR channel.',
-    doc: 'user_guides/protein_views',
   },
   apoe_e4: {
     src: 'protein/apoe_e4.png',
     title: 'APOE ε4',
     caption:
       "Alzheimer's disease association at APOE, above the ε3 and ε4 forms of the protein.",
-    doc: 'user_guides/protein_views',
   },
   f5_leiden: {
     src: 'protein/f5_leiden.png',
     title: 'Factor V Leiden',
     caption:
       'Venous thromboembolism association at F5, above Arg506 in the protease that cuts it.',
-    doc: 'user_guides/protein_views',
   },
   snca_e46k: {
     src: 'protein/snca_e46k.png',
     title: 'SNCA E46K',
     caption: 'One layer of the α-synuclein fibril in wild type and E46K.',
-    doc: 'user_guides/protein_views',
   },
   ccr5_delta32: {
     src: 'protein/ccr5_delta32.png',
     title: 'CCR5 Δ32',
     caption:
       'Reads from people with two, one and no copies of Δ32, above what the deletion removes from CCR5.',
-    doc: 'user_guides/protein_views',
   },
   ccr5_delta32_gene: {
     src: 'protein/ccr5_delta32_gene.png',
     title: 'CCR5 Δ32 as its own assembly',
     caption: 'The CCR5 gene on hg38 aligned to the Δ32 allele.',
-    doc: 'user_guides/linear_synteny_view',
   },
 }

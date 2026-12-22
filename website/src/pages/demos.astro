@@ -91,9 +91,13 @@ const sections = demoSections(docs, baseUrl)
                   />
                 </a>
                 <figcaption>
-                  <a class="demo-title" href={demo.href}>
-                    {demo.title}
-                  </a>
+                  {demo.href ? (
+                    <a class="demo-title" href={demo.href}>
+                      {demo.title}
+                    </a>
+                  ) : (
+                    <span class="demo-title">{demo.title}</span>
+                  )}
                   <span>{demo.caption}</span>
                 </figcaption>
               </figure>
