@@ -727,8 +727,8 @@ restores natively:
 `zoomedBpPerPx` and `offsetRadians` are the circle's zoom and rotation, and
 `panX` and `panY` bring part of a zoomed circle into view. Zoom and pan hold
 beside `displayedRegions`; a view opened by `assembly` fits its circle. A link
-that spells the zoom `bpPerPx` with `autoFit: false` still opens on it, and
-`trackSelectorType`, which v2.10–v4.3.0 saved on every view, is dropped.
+that spells the zoom `bpPerPx`, with `autoFit` set to `false`, still opens on
+it, and `trackSelectorType`, which v2.10–v4.3.0 saved on every view, is dropped.
 
 ### Dotplot view
 
