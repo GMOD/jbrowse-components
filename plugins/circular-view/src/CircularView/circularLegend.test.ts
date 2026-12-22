@@ -56,6 +56,35 @@ test('a row per track, named by the track, in the color it paints', () => {
   ])
 })
 
+test('a ring stacking sources in their own colors keys each under the track', () => {
+  const spec = circularLegendSpec(
+    viewWith([
+      {
+        name: 'COLO829 coverage',
+        display: {
+          legendColor: '#d7191c',
+          legendSources: [
+            { label: 'Tumor', color: '#d7191c' },
+            { label: 'Normal', color: '#2c7bb6' },
+          ],
+        },
+      },
+      { name: 'SVs', display: { legendColor: '#ff8500' } },
+    ]),
+  )
+  expect(spec.sections).toEqual([
+    { id: 'tracks', items: [{ label: 'SVs', color: '#ff8500' }] },
+    {
+      id: 'COLO829 coverage-display',
+      title: 'COLO829 coverage',
+      items: [
+        { label: 'Tumor', color: '#d7191c' },
+        { label: 'Normal', color: '#2c7bb6' },
+      ],
+    },
+  ])
+})
+
 test('a density ring shows its ramp under the track name', () => {
   const gradient = { stops: [], minLabel: '0', maxLabel: '12' }
   const spec = circularLegendSpec(

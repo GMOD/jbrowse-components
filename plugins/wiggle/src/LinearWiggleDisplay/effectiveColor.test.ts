@@ -8,6 +8,8 @@ import {
   makeSource,
 } from './testEnv.ts'
 
+import type { WiggleSourceData } from '@jbrowse/wiggle-core'
+
 function makeDisplay(names: string[], faceted: boolean) {
   return createLoadedDisplay({
     config: { rows: { field: faceted ? 'source' : '' } },
@@ -80,6 +82,43 @@ test('the circular key reads the color the plot paints', () => {
   expect(display.legendColor).toBe(WIGGLE_POS_COLOR_DEFAULT)
   display.applyPlot({ encoding: { color: { value: 'green' } } })
   expect(display.legendColor).toBe('green')
+})
+
+describe("the circular key's entry per source", () => {
+  function tumorNormal(config: Record<string, unknown> = {}) {
+    const { rows, ...rest } = config as { rows?: object }
+    return createLoadedDisplay({
+      config: { ...rest, rows: { ...rows, field: 'source' } },
+      regions: [
+        {
+          sources: [
+            { ...makeSource('Tumor'), color: '#d7191c' },
+            { ...makeSource('Normal'), color: '#2c7bb6' },
+          ] as WiggleSourceData[],
+        },
+      ],
+    }).display
+  }
+
+  test('takes the color each source paints', () => {
+    expect(tumorNormal().legendSources).toEqual([
+      { label: 'Tumor', color: '#d7191c' },
+      { label: 'Normal', color: '#2c7bb6' },
+    ])
+  })
+
+  test('gives way to the plot color painted over them all', () => {
+    const display = tumorNormal({ encoding: { color: { value: '#000000' } } })
+    expect(display.legendSources).toEqual([])
+    expect(display.legendColor).toBe('#000000')
+  })
+
+  test('is one swatch in its own color once a single source shows', () => {
+    const display = tumorNormal()
+    display.setRowFocus(['Normal'])
+    expect(display.legendSources).toEqual([])
+    expect(display.legendColor).toBe('#2c7bb6')
+  })
 })
 
 test('the origin moves the cut a threshold with no domain reads', () => {

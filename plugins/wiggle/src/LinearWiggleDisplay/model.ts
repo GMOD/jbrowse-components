@@ -353,11 +353,25 @@ export default function stateModelFactory(
        * #getter
        * The one color the circular view's key names this track by
        * (`CircularLegendSource`), which a ring of this display answers where
-       * it draws no ramp. The positive side, which is the whole plot wherever
-       * nothing parts.
+       * it draws no ramp: the color its sources share, else the positive side,
+       * which is the whole plot wherever nothing parts.
        */
       get legendColor(): string {
-        return self.wiggleColor.posColor
+        const [color, ...others] = new Set(self.markSources.map(s => s.color))
+        return others.length === 0 && color ? color : self.wiggleColor.posColor
+      },
+      /**
+       * #getter
+       * Each drawn source and the color it paints, for the same key: a ring
+       * draws no row labels, so its colors are what tells its sources apart.
+       * None where they share one.
+       */
+      get legendSources(): { label: string; color: string }[] {
+        const sources = self.markSources.map(({ label, name, color }) => ({
+          label: label ?? name,
+          color: color ?? self.wiggleColor.posColor,
+        }))
+        return new Set(sources.map(s => s.color)).size > 1 ? sources : []
       },
       /**
        * #method

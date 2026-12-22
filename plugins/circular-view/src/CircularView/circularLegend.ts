@@ -15,13 +15,15 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
  * What a display on the circle offers the key: a ring composing `LegendMixin`
  * or a variant chord track painting a field answers `legendSpec` (a density
  * ramp, or the colors a field paints), and any other ring, chord track or
- * ribbon track answers the one color it paints with. A ring whose key takes
+ * ribbon track answers the one color it paints with, or one for each of the
+ * `legendSources` a ring stacks. A ring whose key takes
  * colors from the theme answers `legendSpecIn` too, for the SVG export's theme.
  */
 export interface CircularLegendSource {
   legendSpec?: LegendSpec
   legendSpecIn?: (palette: JBrowsePalette) => LegendSpec
   legendColor?: string
+  legendSources?: readonly { label: string; color: string }[]
 }
 
 interface LegendTrack {
@@ -63,6 +65,11 @@ function keyFor(
         id: `${id}-${s.id}`,
         title: s.title ? `${name}: ${s.title}` : name,
       })),
+    }
+  }
+  if (!only && display.legendSources?.length) {
+    return {
+      sections: [{ id, title: name, items: [...display.legendSources] }],
     }
   }
   const color = only?.color ?? display.legendColor
