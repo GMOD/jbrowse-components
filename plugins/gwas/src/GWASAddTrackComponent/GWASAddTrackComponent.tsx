@@ -3,10 +3,11 @@ import { getEnv, useAddTrackFields } from '@jbrowse/core/util'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import ScoreColumnFields from '../GWASAdapter/ScoreColumnFields.tsx'
+import ScoreColumnFields from './ScoreColumnFields.tsx'
 import {
   INITIAL_GWAS_FORM,
   gwasTrackMixin,
+  ldFilePick,
   ldIndexMissing,
 } from './gwasTrackMixin.ts'
 import { isTabixLocation } from './ldAdapterConfig.ts'
@@ -48,7 +49,7 @@ const GWASAddTrackComponent = observer(function ({
         location={ldLocation}
         rootModel={rootModel}
         setLocation={loc => {
-          set({ ldLocation: loc })
+          set(ldFilePick(loc, ldLocation))
         }}
       />
       {ldLocation && isTabixLocation(ldLocation) ? (

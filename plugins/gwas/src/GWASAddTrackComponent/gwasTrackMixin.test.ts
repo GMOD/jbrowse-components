@@ -1,5 +1,9 @@
 import { LD_MARKS } from '../LinearManhattanDisplay/ldPlot.ts'
-import { INITIAL_GWAS_FORM, gwasTrackMixin } from './gwasTrackMixin.ts'
+import {
+  INITIAL_GWAS_FORM,
+  gwasTrackMixin,
+  ldFilePick,
+} from './gwasTrackMixin.ts'
 
 const uri = (s: string) => ({ uri: s, locationType: 'UriLocation' as const })
 const local = (s: string) => ({
@@ -69,4 +73,13 @@ test('an LD file with no index to find needs none when it is plain text or a loc
     gwasTrackMixin({ ...INITIAL_GWAS_FORM, ldLocation: local('/p.ld.gz') })
       .adapter,
   ).toMatchObject({ ldAdapter: { type: 'PlinkLDTabixAdapter' } })
+})
+
+test('the same LD URL through another account keeps its index, and any other file drops it', () => {
+  const last = uri('http://host/p.ld.gz')
+  const viaAccount = { ...last, internetAccountId: 'dropbox' }
+  expect(ldFilePick(viaAccount, last)).toEqual({ ldLocation: viaAccount })
+  for (const other of [uri('http://host/q.ld.gz'), blob('p.ld.gz')]) {
+    expect(ldFilePick(other, last)).toHaveProperty('ldIndexLocation', undefined)
+  }
 })

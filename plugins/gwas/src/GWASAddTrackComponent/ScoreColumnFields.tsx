@@ -1,8 +1,8 @@
 import { MenuItem, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import { DEFAULT_SCORE_COLUMN } from './configSchema.ts'
-import { SCORE_TRANSFORMS } from './scoreTransforms.ts'
+import { DEFAULT_SCORE_COLUMN } from '../GWASAdapter/configSchema.ts'
+import { SCORE_TRANSFORMS } from '../GWASAdapter/scoreTransforms.ts'
 
 const CUSTOM = 'custom'
 const CUSTOM_STARTER = 'jexl:score'

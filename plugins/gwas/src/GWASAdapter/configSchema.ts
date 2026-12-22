@@ -7,19 +7,6 @@ export const DEFAULT_SCORE_COLUMN = 'neg_log_pvalue'
 
 export const DEFAULT_SCORE_TRANSFORM = 'none'
 
-export function scoreAdapterFields({
-  scoreColumn,
-  scoreTransform,
-}: {
-  scoreColumn: string
-  scoreTransform: string
-}) {
-  return {
-    ...(scoreColumn === DEFAULT_SCORE_COLUMN ? {} : { scoreColumn }),
-    ...(scoreTransform === DEFAULT_SCORE_TRANSFORM ? {} : { scoreTransform }),
-  }
-}
-
 /**
  * #config GWASAdapter
  * #trackType GWASTrack
