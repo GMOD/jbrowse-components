@@ -68,8 +68,9 @@ whole-genome circular overview.
 
 The circle draws the rows the table keeps, so a word typed in **Search rows** or
 a choice in a dropdown above the table narrows the chords too. Clicking a row
-selects its record and highlights its chord, and clicking a chord scrolls the
-table to its row.
+highlights its chord and shows its breakpoints in a linear genome view below,
+the up and down arrow keys step through the rows, and clicking a chord scrolls
+the table to its row.
 
 <Figure caption="The SV inspector with filter applied." src="/img/sv_inspector_importform_filtered.png" />
 

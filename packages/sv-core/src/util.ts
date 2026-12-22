@@ -67,10 +67,11 @@ export function svMateLocus(feature: Feature) {
 /**
  * #api
  * A paired record's two ends as one loc string an LGV opens side by side,
- * `windowBp` either side of each junction. Each panel is turned so the sequence
- * its end keeps reads left to right into the join. Two ends of one contig
- * closer than a window merge into the single span between them. `undefined`
- * for a record with one end.
+ * `windowBp` either side of each junction. Across two contigs each panel is
+ * turned so the sequence its end keeps reads left to right into the join; on
+ * one contig the panels run in genome order, unturned, and merge into the
+ * single span between them where they touch. `undefined` for a record with one
+ * end.
  */
 export function pairedEndsLocString(feature: Feature, windowBp: number) {
   const ends = junctionEnds(feature)
@@ -78,20 +79,23 @@ export function pairedEndsLocString(feature: Feature, windowBp: number) {
     return undefined
   }
   const { own, mate } = ends
-  const window = (end: JunctionEnd, side: 'left' | 'right') =>
+  const window = (refName: string, from: number, to = from) =>
     assembleLocString({
-      refName: end.refName,
-      start: Math.max(0, end.pos - windowBp),
-      end: end.pos + windowBp,
-    }) + (panelIsTurned(end.keeps, side) ? '[rev]' : '')
-  return breakendLocKey(own.refName) === breakendLocKey(mate.refName) &&
-    Math.abs(own.pos - mate.pos) < 2 * windowBp
-    ? assembleLocString({
-        refName: own.refName,
-        start: Math.max(0, Math.min(own.pos, mate.pos) - windowBp),
-        end: Math.max(own.pos, mate.pos) + windowBp,
-      })
-    : `${window(own, 'left')} ${window(mate, 'right')}`
+      refName,
+      start: Math.max(0, from - windowBp),
+      end: to + windowBp,
+    })
+  if (breakendLocKey(own.refName) === breakendLocKey(mate.refName)) {
+    const lo = Math.min(own.pos, mate.pos)
+    const hi = Math.max(own.pos, mate.pos)
+    return hi - lo < 2 * windowBp
+      ? window(own.refName, lo, hi)
+      : `${window(own.refName, lo)} ${window(own.refName, hi)}`
+  }
+  const panel = (end: JunctionEnd, side: 'left' | 'right') =>
+    window(end.refName, end.pos) +
+    (panelIsTurned(end.keeps, side) ? '[rev]' : '')
+  return `${panel(own, 'left')} ${panel(mate, 'right')}`
 }
 
 /**

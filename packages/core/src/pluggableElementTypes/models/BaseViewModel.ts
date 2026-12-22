@@ -166,7 +166,7 @@ const BaseViewModel = types
     /**
      * #action
      */
-    setDisplayName(name: string) {
+    setDisplayName(name?: string) {
       self.displayName = name
     },
 

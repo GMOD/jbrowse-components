@@ -626,6 +626,24 @@ describe('pairedEndsLocString', () => {
     expect(pairedEndsLocString(f, 1000)).toBe('chr1:4,001..6,600')
   })
 
+  test('two far ends of one contig run in genome order, unturned', () => {
+    const windows = 'chr1:4,501..5,500 chr1:89,501..90,500'
+    const end = (start: number, ALT: string, INFO?: { END: number[] }) =>
+      pairedEndsLocString(
+        new SimpleFeature({
+          uniqueId: 'f',
+          refName: 'chr1',
+          start,
+          end: start + 1,
+          ALT: [ALT],
+          INFO,
+        }),
+        500,
+      )
+    expect(end(4999, '<DUP>', { END: [90_001] })).toBe(windows)
+    expect(end(90_000, 'N]chr1:5001]')).toBe(windows)
+  })
+
   // nanomonsv spells CHROM chr3 and the bracket's contig CHR3
   test('two ends of one contig spelled in different case are one span', () => {
     const record = (alt: string) =>

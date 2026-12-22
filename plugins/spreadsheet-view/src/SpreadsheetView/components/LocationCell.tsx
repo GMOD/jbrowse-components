@@ -1,27 +1,19 @@
-import {
-  assembleLocString,
-  assembleLocStringRaw,
-  getSession,
-} from '@jbrowse/core/util'
+import { ActionLink } from '@jbrowse/core/ui'
+import { getSession } from '@jbrowse/core/util'
 import { getParent } from '@jbrowse/mobx-state-tree'
 import { observer } from 'mobx-react'
 
 import FeatureMenu from './FeatureMenu.tsx'
-import LocationLink from './LocationLink.tsx'
 
-import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
-import type { Callset, FindJunctionsNear, SvEvent } from '@jbrowse/sv-core'
+import type { GridRow, SpreadsheetModel } from '../SpreadsheetModel.tsx'
+import type { Callset } from '@jbrowse/sv-core'
 
 export default observer(function LocationCell({
   model,
-  feature,
+  row,
 }: {
-  model: {
-    assemblyName?: string
-    findJunctionsNear: () => FindJunctionsNear
-    svEventFor: (feature: SimpleFeatureSerialized) => SvEvent | undefined
-  }
-  feature: SimpleFeatureSerialized
+  model: SpreadsheetModel
+  row: GridRow
 }) {
   const session = getSession(model)
   const view = getParent<{
@@ -30,9 +22,14 @@ export default observer(function LocationCell({
     callset?: Callset
   }>(model)
   const { assemblyName } = model
-  const locString = assembleLocString(feature)
-  return assemblyName ? (
-    <>
+  const { feature, derived } = row
+  return assemblyName && feature ? (
+    // the row's own click opens both of its ends
+    <span
+      onClick={event => {
+        event.stopPropagation()
+      }}
+    >
       <FeatureMenu
         session={session}
         spreadsheetViewId={view.id}
@@ -42,12 +39,19 @@ export default observer(function LocationCell({
         callset={view.callset}
         findJunctionsNear={model.findJunctionsNear()}
         svEventFor={f => model.svEventFor(f)}
+        onOpenLinear={() => {
+          model.openRow(row)
+        }}
       />
-      <LocationLink model={model} locString={assembleLocStringRaw(feature)}>
-        {locString}
-      </LocationLink>
-    </>
+      <ActionLink
+        onClick={() => {
+          model.openRow(row, 'own')
+        }}
+      >
+        {derived.location}
+      </ActionLink>
+    </span>
   ) : (
-    <>{locString}</>
+    <>{derived.location ?? 'N/A'}</>
   )
 })

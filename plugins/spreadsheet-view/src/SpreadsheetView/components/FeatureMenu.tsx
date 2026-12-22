@@ -1,16 +1,13 @@
 import CascadingMenuButton from '@jbrowse/core/ui/CascadingMenuButton'
-import { SimpleFeature, assembleLocStringRaw } from '@jbrowse/core/util'
+import { SimpleFeature } from '@jbrowse/core/util'
 import {
   breakpointSplitViewId,
   hasBreakpointSplitView,
   junctionEnds,
   launchBreakpointSplitView,
-  pairedEndsLocString,
 } from '@jbrowse/sv-core'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import { observer } from 'mobx-react'
-
-import { locationLinkClick } from '../util.ts'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type {
@@ -19,9 +16,6 @@ import type {
   FindJunctionsNear,
   SvEvent,
 } from '@jbrowse/sv-core'
-
-// either side of each breakpoint when a row's two ends open as one view
-const PAIRED_END_WINDOW_BP = 5000
 
 const FeatureMenu = observer(function FeatureMenu({
   assemblyName,
@@ -32,18 +26,20 @@ const FeatureMenu = observer(function FeatureMenu({
   callset,
   findJunctionsNear,
   svEventFor,
+  onOpenLinear,
 }: {
   spreadsheetViewId: string
   assemblyName: string
   session: BreakpointSplitViewHost
   feature: SimpleFeatureSerialized
-  /** the sheet's `drilldownTrackIds`; both launches open them */
+  /** the sheet's `drilldownTrackIds`, which the split view opens */
   trackIds: string[]
   /** the track the sheet's rows were read from, where it is one */
   callset?: Callset
   /** the sheet's read of the callset; chain walking is offered only with it */
   findJunctionsNear?: FindJunctionsNear
   svEventFor: (feature: SimpleFeatureSerialized) => SvEvent | undefined
+  onOpenLinear: () => void
 }) {
   return (
     <CascadingMenuButton
@@ -53,18 +49,7 @@ const FeatureMenu = observer(function FeatureMenu({
       menuItems={[
         {
           label: 'Open in linear genome view',
-          onClick: () =>
-            locationLinkClick({
-              spreadsheetViewId,
-              assemblyName,
-              session,
-              locString:
-                pairedEndsLocString(
-                  new SimpleFeature(feature),
-                  PAIRED_END_WINDOW_BP,
-                ) ?? assembleLocStringRaw(feature),
-              trackIds,
-            }),
+          onClick: onOpenLinear,
         },
         // a host may ship the sheet without breakpoint-split-view, and a row
         // naming no other end has nothing to open in it

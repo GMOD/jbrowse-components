@@ -27,3 +27,20 @@ export function rowsExceedSnapshotBudget(rowSet: unknown) {
     JSON.stringify(rowSet).length > ROW_SNAPSHOT_BUDGET
   )
 }
+
+const omittedRows = new WeakMap<object, unknown>()
+
+/**
+ * A sheet's snapshot without its rows, for a session that can read them again
+ * or cannot hold them. They stay reachable from this very object, which undo
+ * applies, so undoing a filter does not empty the table.
+ */
+export function omitRows<T extends { rowSet?: unknown }>(sheet: T) {
+  const { rowSet, ...rest } = sheet
+  omittedRows.set(rest, rowSet)
+  return rest
+}
+
+export function rowsOmittedFrom(snapshot: object) {
+  return omittedRows.get(snapshot)
+}

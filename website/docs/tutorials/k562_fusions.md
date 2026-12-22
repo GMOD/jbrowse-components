@@ -196,12 +196,12 @@ view together:
 - `chr9` keeps the rows with a junction on chr9, such as `BCR--ABL1` and
   `NUP214--XKR3`.
 
-Each table row's caret menu has **Open in linear genome view**, which puts the
-row's two breakpoints side by side as two regions of one view:
+Clicking a table row opens its two breakpoints side by side, as two regions of
+one linear genome view:
 
-- Each region is oriented so the fusion transcript reads left to right across
-  the join. _XKR3_ is on the minus strand, so its region opens reversed
-  (`[rev]`).
+- For genes on two chromosomes, each region is oriented so the fusion transcript
+  reads left to right across the join. _XKR3_ is on the minus strand, so its
+  region opens reversed (`[rev]`).
 - **Read connections → View as pairs/link supplementary alignments** merges each
   molecule's two alignments onto one row.
 - The figure's track is filtered to the split reads with alignments on both chr9

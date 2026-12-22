@@ -247,18 +247,25 @@ export default function stateModelFactory() {
       },
 
       /**
-       * #getter
-       * the session's track for the loaded file, matched by location, so a
-       * picked track, a reloaded session and a pasted URL all find it
+       * #method
+       * the session's track for a file, matched by location, so a picked
+       * track, a reloaded session and a pasted URL all find it
        */
-      get existingTrackId() {
-        const loc = self.fileSource ?? self.cachedFileLocation
-        const identity = loc ? fileSourceIdentity(loc) : undefined
+      trackIdForFile(loc: FileLocation) {
+        const identity = fileSourceIdentity(loc)
         return identity
           ? this.importableTracks.find(
               t => fileSourceIdentity(t.loc) === identity,
             )?.track.trackId
           : undefined
+      },
+      /**
+       * #getter
+       * the session's track for the file being loaded
+       */
+      get existingTrackId() {
+        const loc = self.fileSource ?? self.cachedFileLocation
+        return loc && this.trackIdForFile(loc)
       },
     }))
     .views(self => ({

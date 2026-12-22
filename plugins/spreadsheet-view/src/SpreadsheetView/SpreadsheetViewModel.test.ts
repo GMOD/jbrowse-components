@@ -1,4 +1,4 @@
-import { types } from '@jbrowse/mobx-state-tree'
+import { applySnapshot, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 
 import stateModelFactory from './SpreadsheetViewModel.ts'
 
@@ -348,6 +348,27 @@ describe('the imported file as a track', () => {
     expect(model.drilldownTrackIds).toEqual([added[1]!.trackId])
   })
 
+  test("undo to an earlier file's rows opens that file's track", () => {
+    const { model, added } = sessionWithTracks()
+    const load = (uri: string) => {
+      const file = { uri, locationType: 'UriLocation' as const }
+      model.importWizard.setFileSource(file)
+      model.importWizard.setCachedFileLocation(file)
+      model.displaySpreadsheet(
+        { columns: [], rowSet: { rows: [{ cellData: {} }] } },
+        file,
+      )
+      model.registerImportedTrack('hg38')
+      return getSnapshot(model)
+    }
+    const first = load('https://x.test/a.vcf')
+    expect(model.drilldownTrackIds).toEqual([added[0]!.trackId])
+    load('https://x.test/b.vcf')
+    expect(model.drilldownTrackIds).toEqual([added[1]!.trackId])
+    applySnapshot(model, first)
+    expect(model.drilldownTrackIds).toEqual([added[0]!.trackId])
+  })
+
   test('re-importing one file reuses its track', () => {
     const { model, added } = sessionWithTracks()
     const loc = {
@@ -464,4 +485,40 @@ describe('which imports a reloaded session reads again', () => {
       }),
     ).toBeUndefined()
   })
+})
+
+test('undo keeps the rows that a saved session leaves out, and their file', () => {
+  const { Session } = makeSession()
+  const session = Session.create({
+    rpcManager: {},
+    configuration: {},
+    view: { type: 'SpreadsheetView' },
+  })
+  const view = session.view!
+  const load = (uri: string, ids: string[]) => {
+    const file = { uri, locationType: 'UriLocation' as const }
+    view.importWizard.setFileSource(file)
+    view.importWizard.setCachedFileLocation(file)
+    view.displaySpreadsheet(
+      {
+        columns: [{ name: 'ID' }],
+        rowSet: { rows: ids.map(ID => ({ cellData: { ID } })) },
+      },
+      file,
+    )
+  }
+  load('a.vcf', ['a1', 'a2'])
+  const before = getSnapshot(session)
+  expect(JSON.stringify(before)).not.toContain('rowSet')
+
+  view.spreadsheet!.setFilterText('a1')
+  applySnapshot(session, before)
+  expect(view.spreadsheet!.visibleRows).toHaveLength(2)
+
+  view.returnToImportForm()
+  load('b.vcf', ['b1'])
+  expect(view.fileName).toBe('b.vcf')
+  applySnapshot(session, before)
+  expect(view.spreadsheet!.visibleRows).toHaveLength(2)
+  expect(view.fileName).toBe('a.vcf')
 })

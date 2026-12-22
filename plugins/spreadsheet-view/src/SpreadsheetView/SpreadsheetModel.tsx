@@ -20,9 +20,12 @@ import {
   junctionFromFeature,
 } from '@jbrowse/sv-core'
 
+import { rowsOmittedFrom } from './snapshotBudget.ts'
 import { svSize } from './svSize.ts'
 import { rowSvType, tallySvTypes } from './svTypeTally.ts'
+import { openRowInLinearView } from './util.ts'
 
+import type { RowEnds } from './util.ts'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type { Instance, SnapshotIn } from '@jbrowse/mobx-state-tree'
 import type { FindJunctionsNear, Junction, SvEvent } from '@jbrowse/sv-core'
@@ -41,7 +44,8 @@ export interface RowDerived {
   svType?: string
   location?: string
   size?: number
-  mate?: { raw: string; display: string }
+  /** where the record's other end is, as the reader sees it */
+  mate?: string
 }
 
 export interface GridRow {
@@ -66,14 +70,13 @@ function deriveRow(
         svType,
         location: assembleLocString(feature),
         size: hasSvClass ? svSize(feature, ends) : feature.end - feature.start,
-        mate: mate && {
-          raw: `${mate.refName}:${mate.pos + 1}`,
-          display: assembleLocString({
+        mate:
+          mate &&
+          assembleLocString({
             refName: mate.refName,
             start: mate.pos,
             end: mate.pos + 1,
           }),
-        },
       }
     : { svType }
 }
@@ -409,10 +412,8 @@ export default function stateModelFactory() {
                   field: 'Mate',
                   header: 'Mate',
                   kind: 'mate' as const,
-                  width: measureGridWidth(
-                    sample.map(d => d.mate?.display ?? ''),
-                  ),
-                  value: (row: GridRow) => row.derived.mate?.display,
+                  width: measureGridWidth(sample.map(d => d.mate ?? '')),
+                  value: (row: GridRow) => row.derived.mate,
                 },
               ]
             : []),
@@ -712,6 +713,52 @@ export default function stateModelFactory() {
         },
       }
     })
+    .actions(self => {
+      let opened = 0
+      return {
+        /**
+         * #action
+         * select a row's record and show it in the sheet's linear genome view,
+         * which the first call opens and later ones move
+         */
+        openRow(row: GridRow, ends: RowEnds = 'both') {
+          const { feature } = row
+          self.setSelectedFeature(feature)
+          const { assemblyName } = self
+          if (assemblyName && feature) {
+            const { id, drilldownTrackIds } = getParent<{
+              id: string
+              drilldownTrackIds: string[]
+            }>(self)
+            const turn = ++opened
+            void openRowInLinearView({
+              session: getSession(self),
+              viewId: `${id}_${assemblyName}`,
+              assemblyName,
+              trackIds: drilldownTrackIds,
+              row: { ...row, feature },
+              ends,
+              isNewest: () => turn === opened,
+            })
+          }
+        },
+      }
+    })
+    .actions(self => ({
+      /**
+       * #action
+       * open the row `delta` places from the selected one as the table is
+       * sorted and filtered, or its first row when none on view is selected
+       */
+      stepRow(delta: number) {
+        const rows = self.sortedRows
+        const at = rows.findIndex(row => row.id === self.selectedRowId)
+        const row = rows[at === -1 ? 0 : at + delta]
+        if (row) {
+          self.openRow(row)
+        }
+      },
+    }))
     .preProcessSnapshot(
       (
         snap:
@@ -726,7 +773,10 @@ export default function stateModelFactory() {
           return snap
         }
         const columns = snap.columns?.filter(f => !f.isDerived) ?? []
-        const rows = snap.rowSet?.rows
+        const rowSet = (snap.rowSet ?? rowsOmittedFrom(snap)) as
+          | { rows?: LegacyRow[] }
+          | undefined
+        const rows = rowSet?.rows
         // every import passes through here, so copy rows only when one is
         // in an older shape
         const legacy = rows?.some(r => !!r.cells || !!r.extendedData)
@@ -739,8 +789,8 @@ export default function stateModelFactory() {
           columns,
           rowSet:
             legacy && rows
-              ? { ...snap.rowSet, rows: rows.map(r => migrateRow(r, columns)) }
-              : snap.rowSet,
+              ? { ...rowSet, rows: rows.map(r => migrateRow(r, columns)) }
+              : rowSet,
         }
       },
     )

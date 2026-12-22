@@ -1,22 +1,33 @@
+import { ActionLink } from '@jbrowse/core/ui'
 import { observer } from 'mobx-react'
 
-import LocationLink from './LocationLink.tsx'
+import type { GridRow, SpreadsheetModel } from '../SpreadsheetModel.tsx'
 
 const MateCell = observer(function MateCell({
   model,
-  locString,
-  display,
+  row,
 }: {
-  model: { assemblyName?: string }
-  locString: string
-  display: string
+  model: SpreadsheetModel
+  row: GridRow
 }) {
-  return model.assemblyName ? (
-    <LocationLink model={model} locString={locString}>
-      {display}
-    </LocationLink>
+  const { mate } = row.derived
+  return mate && model.assemblyName ? (
+    // the row's own click opens both of its ends
+    <span
+      onClick={event => {
+        event.stopPropagation()
+      }}
+    >
+      <ActionLink
+        onClick={() => {
+          model.openRow(row, 'mate')
+        }}
+      >
+        {mate}
+      </ActionLink>
+    </span>
   ) : (
-    <>{display}</>
+    <>{mate}</>
   )
 })
 

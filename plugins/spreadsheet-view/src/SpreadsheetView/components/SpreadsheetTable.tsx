@@ -25,6 +25,7 @@ const useStyles = makeStyles()({
   table: {
     flex: 1,
     minHeight: 0,
+    outline: 'none',
   },
 })
 
@@ -39,21 +40,9 @@ function tableColumn(model: SpreadsheetModel, col: SheetColumn, fill: boolean) {
     title: text,
     cell:
       col.kind === 'location'
-        ? row =>
-            row.feature ? (
-              <LocationCell model={model} feature={row.feature} />
-            ) : (
-              'N/A'
-            )
+        ? row => <LocationCell model={model} row={row} />
         : col.kind === 'mate'
-          ? row =>
-              row.derived.mate ? (
-                <MateCell
-                  model={model}
-                  locString={row.derived.mate.raw}
-                  display={row.derived.mate.display}
-                />
-              ) : null
+          ? row => <MateCell model={model} row={row} />
           : col.kind === 'number'
             ? row => {
                 const value = col.value(row)
@@ -83,7 +72,27 @@ const SpreadsheetTable = observer(function SpreadsheetTable({
   return rows ? (
     <div className={classes.root}>
       <SpreadsheetToolbar model={model} />
-      <div className={classes.table}>
+      <div
+        className={classes.table}
+        tabIndex={-1}
+        onKeyDown={event => {
+          const delta =
+            event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+          const modified =
+            event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
+          // the row menu is a portal, whose keys reach here through React
+          if (
+            delta &&
+            !modified &&
+            event.currentTarget.contains(event.target as Node)
+          ) {
+            event.preventDefault()
+            // off the row, which unmounts once it scrolls out of view
+            event.currentTarget.focus({ preventScroll: true })
+            model.stepRow(delta)
+          }
+        }}
+      >
         <VirtualTable
           testId="spreadsheet-view-data-grid"
           rows={sortedRows}
@@ -106,7 +115,10 @@ const SpreadsheetTable = observer(function SpreadsheetTable({
           scrollToRowId={model.selectedRowId}
           isRowSelected={row => row.id === model.selectedRowId}
           onRowClick={row => {
-            model.setSelectedFeature(row.feature)
+            // a drag that selects a cell's text ends in a click too
+            if (!window.getSelection()?.toString()) {
+              model.openRow(row)
+            }
           }}
           highlightPatterns={highlightPatterns(filterText ?? '')}
           emptyMessage={

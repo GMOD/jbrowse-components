@@ -23,6 +23,7 @@ async function menuLabels(feature: SimpleFeatureSerialized) {
       feature={feature}
       trackIds={[]}
       svEventFor={() => undefined}
+      onOpenLinear={() => {}}
     />,
   )
   await user.click(screen.getByRole('button'))

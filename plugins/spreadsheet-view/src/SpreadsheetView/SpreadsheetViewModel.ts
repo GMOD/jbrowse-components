@@ -18,7 +18,7 @@ import FolderOpenIcon from '@mui/icons-material/FolderOpen'
 import ImportWizard from './ImportWizard.ts'
 import Spreadsheet from './SpreadsheetModel.tsx'
 import { spreadsheetLaunchKeys } from './launchKeys.ts'
-import { rowsExceedSnapshotBudget } from './snapshotBudget.ts'
+import { omitRows, rowsExceedSnapshotBudget } from './snapshotBudget.ts'
 
 import type { SpreadsheetSnapshot } from './SpreadsheetModel.tsx'
 import type { SpreadsheetViewCommands } from './types.ts'
@@ -34,6 +34,9 @@ const ReturnToImportFormDialog = lazy(
 
 const minHeight = 40
 const defaultHeight = 440
+
+// keyed on the rows, so an undo to an earlier file's rows names that file
+const fileOfRows = new WeakMap<object, FileLocation>()
 
 /**
  * #stateModel SpreadsheetView
@@ -109,11 +112,6 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
            * #volatile
            */
           width: 400,
-          /**
-           * #volatile
-           * the file the sheet's rows were read from
-           */
-          shownFile: undefined as FileLocation | undefined,
         }))
         .views(self => ({
           /**
@@ -122,6 +120,14 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
            */
           get pendingLaunch() {
             return pendingLaunch(self.launch)
+          },
+          /**
+           * #getter
+           * the file the sheet's rows were read from
+           */
+          get shownFile() {
+            const rowSet = self.spreadsheet?.rowSet
+            return rowSet && fileOfRows.get(rowSet)
           },
         }))
         .actions(self => ({
@@ -153,7 +159,9 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
             spreadsheet?: SpreadsheetSnapshot,
             file?: FileLocation,
           ) {
-            self.shownFile = file
+            if (file && spreadsheet?.rowSet) {
+              fileOfRows.set(spreadsheet.rowSet, file)
+            }
             const prev = self.spreadsheet
             const sameColumns =
               !!prev &&
@@ -340,10 +348,11 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
            * filter, since the sheet reads every record of the file
            */
           get callset() {
-            const { existingTrackId } = self.importWizard
-            return existingTrackId
-              ? { trackId: existingTrackId, filters: [] }
-              : undefined
+            const { importWizard, shownFile } = self
+            const trackId = shownFile
+              ? importWizard.trackIdForFile(shownFile)
+              : importWizard.existingTrackId
+            return trackId ? { trackId, filters: [] } : undefined
           },
           /**
            * #getter
@@ -407,14 +416,13 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
       if (!spreadsheet) {
         return rest
       }
-      const { rowSet, ...spreadsheetRest } = spreadsheet
       // rows a reload re-reads from the cached location, or too many to save
-      const omitRows =
+      const omit =
         !!rest.importWizard.cachedFileLocation ||
-        rowsExceedSnapshotBudget(rowSet)
+        rowsExceedSnapshotBudget(spreadsheet.rowSet)
       return {
         ...rest,
-        spreadsheet: omitRows ? spreadsheetRest : spreadsheet,
+        spreadsheet: omit ? omitRows(spreadsheet) : spreadsheet,
       }
     })
 

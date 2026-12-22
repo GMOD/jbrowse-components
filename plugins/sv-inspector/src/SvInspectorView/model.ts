@@ -38,6 +38,10 @@ function trackConfId(configuration: unknown) {
       : undefined
 }
 
+// what a saved session leaves out of the circle stays reachable from that very
+// snapshot, which undo applies, or undo would take the chords off it
+const strippedTracks = new WeakMap<object, unknown>()
+
 function variantTrackIdFor(viewId: string) {
   return `sv-inspector-variant-track-${viewId}`
 }
@@ -583,6 +587,12 @@ function SvInspectorViewF(pluginManager: PluginManager) {
         )
       },
     }))
+    .preProcessSnapshot((snap: { circularView?: object } | undefined) => {
+      const tracks = snap?.circularView && strippedTracks.get(snap.circularView)
+      return tracks
+        ? { ...snap, circularView: { ...snap.circularView, tracks } }
+        : snap
+    })
     .postProcessSnapshot(snap => {
       // the chord track holds every row inline and the autorun rebuilds it
       const { circularView, ...rest } = snap
@@ -591,10 +601,11 @@ function SvInspectorViewF(pluginManager: PluginManager) {
       const kept = tracks.filter(
         t => trackConfId(t.configuration) !== generatedId,
       )
-      return {
-        ...rest,
-        circularView: kept.length ? { ...circular, tracks: kept } : circular,
+      const stripped = kept.length ? { ...circular, tracks: kept } : circular
+      if (kept.length < tracks.length) {
+        strippedTracks.set(stripped, tracks)
       }
+      return { ...rest, circularView: stripped }
     })
 
   return withLaunchInput(model, svInspectorLaunchKeys, {

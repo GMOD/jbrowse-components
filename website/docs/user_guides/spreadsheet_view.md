@@ -29,7 +29,14 @@ name or its `#FusionName` header.
   reads only the shown ones
 - The export button saves the rows on view, in their order and with their shown
   columns, as a CSV file
-- Clicking a row selects its feature
+- Click a row to see it in a linear genome view, or press the up and down arrow
+  keys to step through the table. The first row opens the view and later rows
+  move it, keeping its tracks; undo (Ctrl+Z) goes back
+
+A row that names two ends, such as a breakend or a deletion, opens a 500 bp
+window either side of each, side by side; zoom out to see more. The link in its
+**Location** column opens the record's whole span, and the one in **Mate** opens
+the other end alone.
 
 <Figure src="/img/spreadsheet/feature_menu.png" caption="An SV callset in the spreadsheet view, with the feature menu open from the triangle beside the first row's location." />
 

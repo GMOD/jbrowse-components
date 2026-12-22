@@ -1,5 +1,5 @@
 import { SimpleFeature } from '@jbrowse/core/util'
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { applySnapshot, getSnapshot, onPatch } from '@jbrowse/mobx-state-tree'
 import { when } from 'mobx'
 
 import { openInspector } from './testUtils.ts'
@@ -270,4 +270,28 @@ test('the snapshot drops the generated chord track but keeps a second one', asyn
   expect(snap.circularView.tracks?.map(t => t.configuration)).toEqual([
     'normal',
   ])
+})
+
+test('undo and redo keep the chords on the circle, and add no change of their own', async () => {
+  const { session, view } = await inspectorWithRows()
+  // a file a reload can fetch again, whose rows the snapshot leaves out
+  view.spreadsheetView.importWizard.setCachedFileLocation({
+    uri: 'calls.vcf',
+    locationType: 'UriLocation',
+  })
+  await when(() => view.circularView.tracks.length > 0)
+  const before = getSnapshot(session)
+  view.spreadsheetView.spreadsheet!.setFilterText('ctgB')
+  const after = getSnapshot(session)
+
+  for (const snap of [before, after]) {
+    applySnapshot(session, snap)
+    const patches: string[] = []
+    const dispose = onPatch(session, ({ path }) => patches.push(path))
+    await new Promise(resolve => setTimeout(resolve, 50))
+    dispose()
+    expect(view.circularView.tracks).toHaveLength(1)
+    expect(view.spreadsheetView.spreadsheet!.rows).toHaveLength(3)
+    expect(patches).toEqual([])
+  }
 })
