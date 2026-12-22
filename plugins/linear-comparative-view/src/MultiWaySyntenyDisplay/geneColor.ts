@@ -3,8 +3,7 @@ import { featureDefaultColor, utrDefaultColor } from '@jbrowse/core/ui/palette'
 import { dealShownKeyColors } from '@jbrowse/core/util/categoricalField'
 import { MISCONFIGURED_COLOR } from '@jbrowse/core/util/color'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
-import { fieldReader } from '@jbrowse/core/util/fieldReader'
-import { valueText } from '@jbrowse/core/util/groupKeys'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import {
   FEATURE_FIELD_PRESETS,
@@ -53,18 +52,6 @@ export function geneColorEncodingOf(setting: ColorSetting) {
   return colorEncodingOf(setting, FEATURE_FIELD_PRESETS)
 }
 
-/** `fieldReader`, with no value where a jexl field throws on a feature */
-function valueReader(field: string, jexl: JexlInstance) {
-  const read = fieldReader(field, jexl)
-  return (feature: Feature) => {
-    try {
-      return read(feature)
-    } catch {
-      return undefined
-    }
-  }
-}
-
 /**
  * The ramp a numeric field paints along, over the values the features
  * `features` lists carry, or undefined while the encoding paints no ramp.
@@ -76,10 +63,10 @@ export function geneColorRampOf(
 ): ValueRamp | undefined {
   const ramp = rampEncodingOf(encoding)
   if (ramp) {
-    const read = valueReader(ramp.field, jexl)
+    const read = fieldTextReader(ramp.field, jexl)
     return valueRampOf(
       ramp,
-      Array.from(features(), feature => valueText(read(feature))),
+      Array.from(features(), feature => read(feature)),
     )
   }
   return undefined
@@ -98,7 +85,7 @@ export function dealGeneColors(
 ) {
   const field = colorFieldOf(encoding, held)
   if (field && field.field !== CLUSTER_FIELD) {
-    const read = valueReader(field.field, jexl)
+    const read = fieldTextReader(field.field, jexl)
     dealShownKeyColors(
       field,
       Array.from(features, feature => field.key(read(feature))),
@@ -183,7 +170,9 @@ export function geneColors(
         return { css, packed: cssColorToABGR(css), key }
       })
     const read =
-      field.field === CLUSTER_FIELD ? undefined : valueReader(field.field, jexl)
+      field.field === CLUSTER_FIELD
+        ? undefined
+        : fieldTextReader(field.field, jexl)
     return {
       fill: (feature, cluster) =>
         read
@@ -193,11 +182,11 @@ export function geneColors(
     }
   }
   if (ramp && rampField !== undefined) {
-    const read = valueReader(rampField, jexl)
+    const read = fieldTextReader(rampField, jexl)
     return {
       fill: feature =>
         memo(byFeature, feature.id(), () =>
-          painted(ramp.colorOf(valueText(read(feature)))),
+          painted(ramp.colorOf(read(feature))),
         ),
       utr,
     }

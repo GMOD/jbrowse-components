@@ -1,4 +1,4 @@
-import { fieldReader, plainFieldName } from './fieldReader.ts'
+import { fieldReader, fieldTextReader, plainFieldName } from './fieldReader.ts'
 import createJexlInstance from './jexl.ts'
 import { stringToJexlExpression } from './jexlStrings.ts'
 import SimpleFeature, { buildJexlContext } from './simpleFeature.ts'
@@ -43,6 +43,18 @@ test('a jexl expression reads over feature, and one that does not compile throws
     'deletion!',
   )
   expect(() => fieldReader('jexl:feature.type ==', jexl)).toThrow()
+})
+
+test('fieldTextReader reads text, and none off a field that is empty, does not compile, throws or has no value', () => {
+  expect(fieldTextReader('INFO.AF', jexl)(variant)).toBe('0.5')
+  for (const ref of [
+    '',
+    'jexl:feature.type ==',
+    "jexl:startsWith(feature.note, 'k')",
+    'note',
+  ]) {
+    expect(fieldTextReader(ref, jexl)(variant)).toBe('')
+  }
 })
 
 test.each([

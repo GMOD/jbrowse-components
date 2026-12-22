@@ -1,4 +1,4 @@
-import { fieldReader } from '@jbrowse/core/util/fieldReader'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { valueText } from '@jbrowse/core/util/groupKeys'
 
 import { FEATURE_NAME_FIELD } from './featureNameField.ts'
@@ -21,28 +21,12 @@ export function getFeatureName(feature: Feature): string | undefined {
 
 type LabelReader = (feature: Feature) => string | undefined
 
-const noLabel: LabelReader = () => undefined
-
-// An empty field is a label line switched off. An expression that does not
-// compile, or that throws on a feature, draws no label rather than failing the
-// render. The defaults are jexl, so a plugin-registered function resolves only
-// against the worker pluginManager's instance.
+// An empty field is a label line switched off. The defaults are jexl, so a
+// plugin-registered function resolves only against the worker pluginManager's
+// instance.
 function labelReader(ref: string, jexl: JexlInstance | undefined): LabelReader {
-  if (!ref) {
-    return noLabel
-  }
-  try {
-    const read = fieldReader(ref, jexl)
-    return feature => {
-      try {
-        return toLabelString(read(feature))
-      } catch {
-        return undefined
-      }
-    }
-  } catch {
-    return noLabel
-  }
+  const read = fieldTextReader(ref, jexl)
+  return feature => read(feature) || undefined
 }
 
 interface LabelReaders {

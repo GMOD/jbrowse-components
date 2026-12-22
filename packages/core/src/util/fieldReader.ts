@@ -1,6 +1,7 @@
 import { analyze } from '@jbrowse/jexl'
 
 import { featureWalks, isFeatureWalk } from './featureWalks.ts'
+import { valueText } from './groupKeys.ts'
 import { isJexl, stringToJexlExpression } from './jexlStrings.ts'
 import { FEATURE_ROW, parseJexl } from './jexlSyntax.ts'
 import { PROXY_NAMES, buildJexlContext } from './simpleFeature.ts'
@@ -29,6 +30,34 @@ export function fieldReader(
       : isJexl(ref)
         ? jexlFieldReader(ref, jexl)
         : pathFieldReader(ref)
+}
+
+/**
+ * #api
+ * What a field reads off each feature as text, `''` for no value, where a
+ * record is to draw whatever its field says: a field that is empty, that does
+ * not compile, or that throws on a feature reads as no value.
+ */
+export function fieldTextReader(
+  ref: string,
+  jexl: JexlInstance | undefined,
+): (feature: Feature) => string {
+  const read = ref ? compiledOrNone(ref, jexl) : undefined
+  return feature => {
+    try {
+      return valueText(read?.(feature))
+    } catch {
+      return ''
+    }
+  }
+}
+
+function compiledOrNone(ref: string, jexl: JexlInstance | undefined) {
+  try {
+    return fieldReader(ref, jexl)
+  } catch {
+    return undefined
+  }
 }
 
 type TermReader = (feature: Feature) => unknown

@@ -6,8 +6,7 @@ import {
   cssColorToABGR as colorToUint32,
   featureBedColor,
 } from '@jbrowse/core/util/colorBits'
-import { fieldReader } from '@jbrowse/core/util/fieldReader'
-import { valueText } from '@jbrowse/core/util/groupKeys'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { tooltipTextReader } from '@jbrowse/core/util/tooltipText'
 
 import { LITERAL, STROKE, cdsFrameClass } from '../colorClasses.ts'
@@ -96,18 +95,8 @@ function inheritedColor(
 }
 
 function fieldColorReader(field: string, jexl: JexlInstance) {
-  try {
-    const read = fieldReader(field, jexl)
-    return (feature: Feature) => {
-      try {
-        return valueText(read(feature)) || undefined
-      } catch {
-        return undefined
-      }
-    }
-  } catch {
-    return () => undefined
-  }
+  const read = fieldTextReader(field, jexl)
+  return (feature: Feature) => read(feature) || undefined
 }
 
 /**
