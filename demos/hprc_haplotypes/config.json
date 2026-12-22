@@ -1,0 +1,632 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "hg38",
+      "aliases": ["GRCh38"],
+      "uri": "https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes"
+    },
+    {
+      "name": "HG00642.2",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00642.2.chrom.sizes"
+    },
+    {
+      "name": "HG00097.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes"
+    },
+    {
+      "name": "HG00735.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00735.1.chrom.sizes"
+    },
+    {
+      "name": "NA19700.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/NA19700.1.chrom.sizes"
+    },
+    {
+      "name": "HG03195.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG03195.1.chrom.sizes"
+    },
+    {
+      "name": "HG01934.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG01934.1.chrom.sizes"
+    },
+    {
+      "name": "HG00133.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00133.1.chrom.sizes"
+    },
+    {
+      "name": "HG00128.2",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00128.2.chrom.sizes"
+    },
+    {
+      "name": "HG00126.2",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00126.2.chrom.sizes"
+    },
+    {
+      "name": "HG01361.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG01361.1.chrom.sizes"
+    },
+    {
+      "name": "HG04115.2",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG04115.2.chrom.sizes"
+    },
+    {
+      "name": "HG00232.1",
+      "uri": "https://jbrowse.org/pangenome/hprc-grch38/HG00232.1.chrom.sizes"
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "hba_rows",
+      "name": "HBA1 and HBA2, one haplotype per row",
+      "assemblyNames": ["hg38", "HG00642.2", "HG00097.1", "HG00735.1"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "hba.paf",
+        "assemblyNames": ["hg38", "HG00642.2", "HG00097.1", "HG00735.1"],
+        "assemblyNameToPanSN": {
+          "hg38": "GRCh38",
+          "HG00642.2": "HG00642.2",
+          "HG00097.1": "HG00097.1",
+          "HG00735.1": "HG00735.1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "hba_rows-MultiWaySyntenyDisplay",
+          "height": 390,
+          "rows": {
+            "field": "assembly",
+            "kept": ["HG00642.2", "HG00097.1", "HG00735.1"],
+            "sort": ["HG00642.2", "HG00097.1", "HG00735.1"],
+            "labels": {
+              "hg38": "GRCh38, 2 α-globin genes",
+              "HG00642.2": "1 α-globin gene · HG00642.2",
+              "HG00097.1": "2 α-globin genes · HG00097.1",
+              "HG00735.1": "3 α-globin genes · HG00735.1"
+            },
+            "spans": {
+              "hg38": "chr16:165472-181685",
+              "HG00642.2": "CM086630.1:411724-424148",
+              "HG00097.1": "CM094069.1:162485-178702",
+              "HG00735.1": "JAHBCH020000048.1:352796-372820"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["HBA2", "HBA1"],
+                "range": ["#ff7f0e", "#d62728"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "cfhr_rows",
+      "name": "CFHR3 and CFHR1, one haplotype per row",
+      "assemblyNames": [
+        "hg38",
+        "NA19700.1",
+        "HG00097.1",
+        "HG03195.1",
+        "HG01934.1"
+      ],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "cfhr.paf",
+        "assemblyNames": [
+          "hg38",
+          "NA19700.1",
+          "HG00097.1",
+          "HG03195.1",
+          "HG01934.1"
+        ],
+        "assemblyNameToPanSN": {
+          "hg38": "GRCh38",
+          "NA19700.1": "NA19700.1",
+          "HG00097.1": "HG00097.1",
+          "HG03195.1": "HG03195.1",
+          "HG01934.1": "HG01934.1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "cfhr_rows-MultiWaySyntenyDisplay",
+          "height": 470,
+          "rows": {
+            "field": "assembly",
+            "kept": ["NA19700.1", "HG00097.1", "HG03195.1", "HG01934.1"],
+            "sort": ["NA19700.1", "HG00097.1", "HG03195.1", "HG01934.1"],
+            "labels": {
+              "hg38": "GRCh38",
+              "NA19700.1": "CFHR3 and CFHR1 deleted · NA19700.1",
+              "HG00097.1": "No deletion · HG00097.1",
+              "HG03195.1": "CFHR1 and CFHR4 deleted · HG03195.1",
+              "HG01934.1": "CFHR1 and CFHR4 duplicated · HG01934.1"
+            },
+            "spans": {
+              "hg38": "chr1:196735504-197021599",
+              "NA19700.1": "CM089617.1:193612070-193813452",
+              "HG00097.1": "CM094060.1:199218290-199504389",
+              "HG03195.1": "CM087057.1:196197255-196361480",
+              "HG01934.1": "CM088836.1:195266920-195675482"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["CFHR3", "CFHR1", "CFHR4", "CFHR2"],
+                "range": ["#ff7f0e", "#d62728", "#9467bd", "#1f77b4"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "gstt_rows",
+      "name": "GSTT1, one haplotype per row",
+      "assemblyNames": ["hg38", "HG00133.1", "HG00128.2"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "gstt.paf",
+        "assemblyNames": ["hg38", "HG00133.1", "HG00128.2"],
+        "assemblyNameToPanSN": {
+          "hg38": "GRCh38",
+          "HG00133.1": "HG00133.1",
+          "HG00128.2": "HG00128.2"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "gstt_rows-MultiWaySyntenyDisplay",
+          "height": 300,
+          "rows": {
+            "field": "assembly",
+            "kept": ["HG00133.1", "HG00128.2"],
+            "sort": ["HG00133.1", "HG00128.2"],
+            "labels": {
+              "hg38": "GRCh38, no GSTT1",
+              "HG00133.1": "GSTT1 present · HG00133.1",
+              "HG00128.2": "No GSTT1 · HG00128.2"
+            },
+            "spans": {
+              "hg38": "chr22:23973439-24051303",
+              "HG00133.1": "JBHIKQ010000011.1:17619000-17751113",
+              "HG00128.2": "JBHIKT010000001.1:16559204-16637078"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["GSTT1", "GSTT2"],
+                "range": ["#d62728", "#1f77b4"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "flna_rows",
+      "name": "FLNA and EMD, one haplotype per row",
+      "assemblyNames": ["hg38", "HG00097.1", "HG00126.2", "HG00128.2"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "flna.paf",
+        "assemblyNames": ["hg38", "HG00097.1", "HG00126.2", "HG00128.2"],
+        "assemblyNameToPanSN": {
+          "hg38": "GRCh38",
+          "HG00097.1": "HG00097.1",
+          "HG00126.2": "HG00126.2",
+          "HG00128.2": "HG00128.2"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "flna_rows-MultiWaySyntenyDisplay",
+          "height": 390,
+          "rows": {
+            "field": "assembly",
+            "kept": ["HG00097.1", "HG00126.2", "HG00128.2"],
+            "sort": ["HG00097.1", "HG00126.2", "HG00128.2"],
+            "labels": {
+              "hg38": "GRCh38",
+              "HG00097.1": "Same order as GRCh38 · HG00097.1",
+              "HG00126.2": "FLNA and EMD inverted · HG00126.2",
+              "HG00128.2": "Same order as GRCh38 · HG00128.2"
+            },
+            "spans": {
+              "hg38": "chrX:154321350-154405883",
+              "HG00097.1": "CM094074.1:153914124-153998652",
+              "HG00126.2": "JBHIKV010000010.1:33290151-33374675",
+              "HG00128.2": "CM090107.1:152692815-152777334"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["FLNA", "EMD"],
+                "range": ["#1f77b4", "#d62728"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "amy_rows",
+      "name": "AMY1, one haplotype per row",
+      "assemblyNames": [
+        "hg38",
+        "HG01361.1",
+        "HG00133.1",
+        "HG04115.2",
+        "HG00232.1"
+      ],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "amy.paf",
+        "assemblyNames": [
+          "hg38",
+          "HG01361.1",
+          "HG00133.1",
+          "HG04115.2",
+          "HG00232.1"
+        ],
+        "assemblyNameToPanSN": {
+          "hg38": "GRCh38",
+          "HG01361.1": "HG01361.1",
+          "HG00133.1": "HG00133.1",
+          "HG04115.2": "HG04115.2",
+          "HG00232.1": "HG00232.1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "amy_rows-MultiWaySyntenyDisplay",
+          "height": 470,
+          "rows": {
+            "field": "assembly",
+            "kept": ["HG01361.1", "HG00133.1", "HG04115.2", "HG00232.1"],
+            "sort": ["HG01361.1", "HG00133.1", "HG04115.2", "HG00232.1"],
+            "labels": {
+              "hg38": "GRCh38, 3 AMY1 genes",
+              "HG01361.1": "1 AMY1 gene · HG01361.1",
+              "HG00133.1": "3 AMY1 genes · HG00133.1",
+              "HG04115.2": "5 AMY1 genes · HG04115.2",
+              "HG00232.1": "7 AMY1 genes · HG00232.1"
+            },
+            "spans": {
+              "hg38": "chr1:103564353-103795928",
+              "HG01361.1": "CM089019.1:103875313-104014234",
+              "HG00133.1": "CM090045.1:103713117-103945554",
+              "HG04115.2": "CM086763.1:103778187-104113240",
+              "HG00232.1": "CM089991.1:103534688-103956110"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["AMY1", "AMY2A", "AMY2B"],
+                "range": ["#d62728", "#2ca02c", "#1f77b4"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_hg38",
+      "name": "Genes (GRCh38)",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG00642.2",
+      "name": "Genes (HG00642.2)",
+      "assemblyNames": ["HG00642.2"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG00097.1",
+      "name": "Genes (HG00097.1)",
+      "assemblyNames": ["HG00097.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG00735.1",
+      "name": "Genes (HG00735.1)",
+      "assemblyNames": ["HG00735.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_NA19700.1",
+      "name": "Genes (NA19700.1)",
+      "assemblyNames": ["NA19700.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG03195.1",
+      "name": "Genes (HG03195.1)",
+      "assemblyNames": ["HG03195.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG01934.1",
+      "name": "Genes (HG01934.1)",
+      "assemblyNames": ["HG01934.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG00133.1",
+      "name": "Genes (HG00133.1)",
+      "assemblyNames": ["HG00133.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG00128.2",
+      "name": "Genes (HG00128.2)",
+      "assemblyNames": ["HG00128.2"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG00126.2",
+      "name": "Genes (HG00126.2)",
+      "assemblyNames": ["HG00126.2"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG01361.1",
+      "name": "Genes (HG01361.1)",
+      "assemblyNames": ["HG01361.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG04115.2",
+      "name": "Genes (HG04115.2)",
+      "assemblyNames": ["HG04115.2"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_HG00232.1",
+      "name": "Genes (HG00232.1)",
+      "assemblyNames": ["HG00232.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "VariantTrack",
+      "trackId": "cfhr_deletions",
+      "name": "CFHR deletions in 462 haplotypes, called from the assemblies",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "VcfAdapter",
+        "uri": "cfhr_deletions.vcf",
+        "samplesTsvLocation": {
+          "uri": "panel.tsv"
+        }
+      },
+      "displayDefaults": {
+        "rows": "haplotype",
+        "facet": {
+          "field": "superpopulation",
+          "sort": ["AFR", "SAS", "AMR", "EUR", "EAS", "Other"]
+        }
+      }
+    },
+    {
+      "type": "VariantTrack",
+      "trackId": "hprc_variants",
+      "name": "HPRC release 2 structural variants, by ancestry",
+      "assemblyNames": ["hg38"],
+      "adapter": {
+        "type": "VcfTabixAdapter",
+        "uri": "https://jbrowse.org/pangenome/hprc-grch38/sv-callset/hprc-v2.1-mc-grch38.sv.v4.vcf.gz",
+        "samplesTsvLocation": {
+          "uri": "https://jbrowse.org/demos/hprc/hprc_samples.tsv"
+        },
+        "fetchSizeLimit": 20000000
+      },
+      "displayDefaults": {
+        "rows": "haplotype",
+        "facet": "superpopulation",
+        "filter": ["jexl:alleleLength(feature)>=50"]
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "HPRC release 2 haplotypes at the α-globin genes",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "hg38",
+        "loc": "chr16:165472-185496",
+        "tracks": ["hba_rows"]
+      }
+    ]
+  }
+}
