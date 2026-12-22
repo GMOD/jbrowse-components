@@ -9,6 +9,7 @@ import {
 } from '@jbrowse/core/assemblyManager/geneticCodes'
 import {
   buildRefNameMaps,
+  splitRefNamesOf,
   canonicalRefNameIn,
   refNameIndexOf,
   refNamePositionIn,
@@ -172,8 +173,12 @@ async function spellingIn(
   const names = 'getRefNames' in adapter ? await adapter.getRefNames() : []
   const listed = new Set(names)
   const byCanonical = new Map(names.map(n => [canonical(n), n]))
-  return (name: string) =>
-    listed.has(name) ? name : (byCanonical.get(canonical(name)) ?? name)
+  const split = splitRefNamesOf(names, canonical, c => byCanonical.get(c)!)
+  return {
+    spell: (name: string) =>
+      listed.has(name) ? name : (byCanonical.get(canonical(name)) ?? name),
+    splitOf: (name: string) => split.get(canonical(name)),
+  }
 }
 
 export interface AssemblyArgs {
@@ -195,7 +200,7 @@ export async function renameRegions<A extends AssemblyArgs>(
   assembly: ResolvedAssembly,
 ): Promise<A> {
   const sequenceAdapter = args.sequenceAdapter ?? assembly.sequenceAdapter
-  const asIs = (name: string) => name
+  const asIs = { spell: (name: string) => name, splitOf: () => undefined }
   const [inFile, inReference] = await Promise.all([
     args.adapterConfig
       ? spellingIn(pluginManager, args.adapterConfig, sequenceAdapter, assembly)
@@ -204,11 +209,15 @@ export async function renameRegions<A extends AssemblyArgs>(
       ? spellingIn(pluginManager, sequenceAdapter, undefined, assembly)
       : asIs,
   ])
-  const rename = (r: TablesRegion) => ({
-    ...r,
-    refName: inFile(r.refName),
-    originalRefName: r.originalRefName ?? inReference(r.refName),
-  })
+  const rename = (r: TablesRegion) => {
+    const fileRefNames = inFile.splitOf(r.refName)
+    return {
+      ...r,
+      refName: inFile.spell(r.refName),
+      originalRefName: r.originalRefName ?? inReference.spell(r.refName),
+      ...(fileRefNames ? { fileRefNames } : {}),
+    }
+  }
   return {
     ...args,
     ...(sequenceAdapter ? { sequenceAdapter } : {}),

@@ -1,7 +1,8 @@
 import { getSnapshot, isAlive, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
+import type { LoadedRefNames } from '../assemblyManager/loadRefNameMap.ts'
 import type { StatusCallback } from './progress.ts'
-import type { AssemblyManager, Region } from './types/index.ts'
+import type { AssemblyManager, AugmentedRegion, Region } from './types/index.ts'
 import type { Region as MUIRegion } from './types/mst.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -36,23 +37,27 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 // display hands the adapter every name the contig has, in `opts.ld.refNames`,
 // and the adapter picks the one its LD file uses
 // (`plugins/gwas/src/LinearManhattanDisplay/ldJoinResolver.ts`). That and
-// `originalRefName` are the only two, and there is no reason to expect a third:
-// a sub-adapter is normally the same data in another form, named the same way.
+// `originalRefName` are two. The third is a stack: `MultiWiggleAdapter`'s files
+// come from anywhere, so where they disagree on a contig's name the region
+// carries every one as `fileRefNames`, and each member reads by its own.
 export function renameRegionIfNeeded(
   refNameMap: Record<string, string> | undefined,
   region: Region | Instance<typeof MUIRegion>,
   getSeqAdapterRefName?: (refName: string) => string,
-): Region & { originalRefName?: string } {
+  splitRefNames?: Map<string, string[]>,
+): AugmentedRegion {
   const isNode = isStateTreeNode(region)
   if (isNode && !isAlive(region)) {
     return region
   }
   const newRef = refNameMap?.[region.refName]
   if (newRef) {
+    const fileRefNames = splitRefNames?.get(region.refName)
     return {
       ...(isNode ? getSnapshot(region) : region),
       refName: newRef,
       originalRefName: getSeqAdapterRefName?.(region.refName) ?? region.refName,
+      ...(fileRefNames ? { fileRefNames } : {}),
     }
   }
   return region
@@ -60,8 +65,7 @@ export function renameRegionIfNeeded(
 
 // What a single assembly contributes to a rename: the adapter refName map and
 // the FASTA-name lookup CRAM/BAM need for originalRefName.
-interface AssemblyRenameData {
-  refNameMap: Record<string, string>
+interface AssemblyRenameData extends LoadedRefNames {
   getSeqAdapterRefName: ((refName: string) => string) | undefined
 }
 
@@ -128,19 +132,20 @@ async function assemblyRenameData(
   }
   const assembly = await assemblyManager.requireAssembly(assemblyName)
   return {
-    refNameMap: await assembly.getRefNameMapForAdapter(
-      args.adapterConfig,
-      args,
-    ),
+    ...(await assembly.getRefNamesForAdapter(args.adapterConfig, args)),
     getSeqAdapterRefName: (r: string) => assembly.getSeqAdapterRefName(r),
   }
 }
 
-function renamed(region: Region, data: AssemblyRenameData | undefined) {
+function renamed(
+  region: Region,
+  data: AssemblyRenameData | undefined,
+): AugmentedRegion {
   return renameRegionIfNeeded(
     data?.refNameMap,
     region,
     data?.getSeqAdapterRefName,
+    data?.splitRefNames,
   )
 }
 

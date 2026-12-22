@@ -9,6 +9,7 @@ import type {
   BinStep,
   TransformStep,
 } from './markEncodingTypes.ts'
+import type { BinClip } from './stepTables.ts'
 
 function feature(
   start: number,
@@ -569,4 +570,39 @@ test('an interval bin that does not fuse is not clipped', () => {
   expect(
     layered({ layers: [{ transform: [INTERVAL_BIN] }], clip }, 'start')[0],
   ).toHaveLength(104)
+})
+
+// Two files of a stack naming the contig differently, each with a feature far
+// longer than the fetched region.
+test("a clip cuts a feature under any name its stack's files have for the contig", () => {
+  const spans = ['16', 'chr16'].map(
+    refName =>
+      new SimpleFeature({
+        uniqueId: refName,
+        refName,
+        start: 0,
+        end: 1_000_000,
+        source: refName,
+      }),
+  )
+  const region = { refName: 'chr16', start: 500_000, end: 510_000 }
+  const binsUnder = (clip: BinClip) =>
+    layerTables(spans, {
+      facet: { field: 'source' },
+      layers: [
+        {
+          transform: [
+            { type: 'bin', step: 1000, fields: ['start', 'end'] },
+            {
+              type: 'aggregate',
+              groupby: ['start', 'end'],
+              ops: [{ op: 'count' }],
+            },
+          ],
+        },
+      ],
+      clip,
+    }).layers[0]!.table.length
+  expect(binsUnder({ ...region, fileRefNames: ['chr16', '16'] })).toBe(20)
+  expect(binsUnder(region)).toBe(1010)
 })

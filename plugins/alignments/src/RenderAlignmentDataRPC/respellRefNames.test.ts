@@ -26,6 +26,10 @@ function assemblies(fileNames: Record<string, string>) {
     getCanonicalRefName2: (refName: string) => CANONICAL[refName] ?? refName,
     getSeqAdapterRefName: (refName: string) => refName,
     getRefNameMapForAdapter: async () => fileNames,
+    getRefNamesForAdapter: async () => ({
+      refNameMap: fileNames,
+      splitRefNames: new Map(),
+    }),
   }
   return {
     requireAssembly: jest.fn(async () => assembly),

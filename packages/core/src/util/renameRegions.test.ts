@@ -16,13 +16,18 @@ const region: Region = {
 function mockAssemblyManager({
   refNameMap,
   seqAdapterRefNameMap,
+  splitRefNames = {},
 }: {
   refNameMap: Record<string, string>
   seqAdapterRefNameMap?: Record<string, string>
+  splitRefNames?: Record<string, string[]>
 }) {
   return {
     requireAssembly: async () => ({
-      getRefNameMapForAdapter: async () => refNameMap,
+      getRefNamesForAdapter: async () => ({
+        refNameMap,
+        splitRefNames: new Map(Object.entries(splitRefNames)),
+      }),
       getSeqAdapterRefName: (canonical: string) =>
         seqAdapterRefNameMap?.[canonical] ?? canonical,
     }),
@@ -124,6 +129,22 @@ test('renameRegionsIfNeeded passes through regions that need no renaming', async
   const r = await renameRegion({}, {})
   expect(r.refName).toBe('chr1')
   expect(r.originalRefName).toBeUndefined()
+})
+
+test('a region carries every name its files have for the contig only where they disagree', async () => {
+  const chr2 = { ...region, refName: 'chr2' }
+  const { regions } = await renameRegionsIfNeeded(
+    mockAssemblyManager({
+      refNameMap: { chr1: 'chr1', chr2: '2' },
+      splitRefNames: { chr1: ['1', 'chr1'] },
+    }),
+    { adapterConfig: {}, sessionId: 'test', regions: [region, chr2] },
+  )
+  expect(regions[0]).toMatchObject({
+    refName: 'chr1',
+    fileRefNames: ['1', 'chr1'],
+  })
+  expect(regions[1]).not.toHaveProperty('fileRefNames')
 })
 
 test('renameRegionsIfNeeded throws on a singular `region` with no `regions`', async () => {

@@ -50,6 +50,7 @@ import type {
   BaseAssemblyConfigSchema,
 } from './assemblyConfigSchema.ts'
 import type { ContigLengthMismatch } from './contigLengthMismatch.ts'
+import type { LoadedRefNames } from './loadRefNameMap.ts'
 import type {
   RefNameAliases,
   RefNameMaps,
@@ -137,7 +138,7 @@ export class Assembly {
   // config is queried under two assemblies (e.g. comparative views).
   // Loads are never aborted, so memoizing the promise (keyed by adapter
   // config) is enough to dedupe concurrent calls.
-  adapterLoads: PromiseCache<RefNameAliases> = new QuickLRU({ maxSize: 1000 })
+  adapterLoads: PromiseCache<LoadedRefNames> = new QuickLRU({ maxSize: 1000 })
 
   /**
    * #volatile
@@ -830,10 +831,26 @@ export class Assembly {
    * If per-caller progress is ever needed, the assembly should hold the
    * in-flight status as observable state that consumers read.
    */
-  getRefNameMapForAdapter = (
+  getRefNameMapForAdapter = async (
     adapterConf: AdapterConf,
     options: BaseOptions,
   ): Promise<RefNameAliases> => {
+    const { refNameMap } = await this.getRefNamesForAdapter(
+      adapterConf,
+      options,
+    )
+    return refNameMap
+  }
+
+  /**
+   * #method
+   * The map above, and beside it every name the adapter's files have for each
+   * contig they disagree on.
+   */
+  getRefNamesForAdapter = (
+    adapterConf: AdapterConf,
+    options: BaseOptions,
+  ): Promise<LoadedRefNames> => {
     if (!options.sessionId) {
       throw new Error('sessionId is required')
     }

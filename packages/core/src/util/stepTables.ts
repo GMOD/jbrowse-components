@@ -228,6 +228,8 @@ export function binSize({ step }: BinStep) {
  */
 export interface BinClip {
   refName: string
+  /** Every name a stack's files have for the contig, where they disagree. */
+  fileRefNames?: string[]
   start: number
   end: number
 }
@@ -251,7 +253,7 @@ export function intervalsOf(
   const clipTo =
     clip && startField === 'start' && endField === 'end'
       ? {
-          refName: clip.refName,
+          refNames: clip.fileRefNames ?? [clip.refName],
           readRefName: readerOf(table.column('refName')),
           low: Math.floor(clip.start / size),
           high: Math.ceil(clip.end / size) - 1,
@@ -274,7 +276,8 @@ export function intervalsOf(
       start[i] = rowS
       end[i] = rowE
       const clipped =
-        clipTo !== undefined && clipTo.readRefName(i) === clipTo.refName
+        clipTo !== undefined &&
+        clipTo.refNames.includes(clipTo.readRefName(i) as string)
       const own = Math.floor(rowS / size)
       const first = clipped ? Math.max(own, clipTo.low) : own
       const upTo = clipped ? clipTo.high : Infinity

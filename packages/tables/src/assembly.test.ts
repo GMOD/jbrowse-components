@@ -61,6 +61,28 @@ test('an assembly reads a file under its own name for a contig and its alias', a
   expect(byAlias.reads.start).toEqual(same.reads.start)
 })
 
+test('a stack reads each file by its own name for the contig', async () => {
+  const subadapters = ['ctgA', 'contigA', 'ctgA'].map((refName, i) => {
+    const file = path.join(dir, `${i}.bedgraph`)
+    writeFileSync(file, `${refName}\t0\t100\t${i + 1}\n`)
+    return {
+      type: 'BedGraphAdapter',
+      source: `${i}`,
+      bedGraphLocation: {
+        uri: pathToFileURL(file).href,
+        locationType: 'UriLocation',
+      },
+    }
+  })
+  const { bins } = await engine.wiggle({
+    adapterConfig: { type: 'MultiWiggleAdapter', subadapters },
+    region: { refName: 'ctgA', start: 0, end: 200 },
+    bpPerPx: 1,
+    assembly,
+  })
+  expect([...bins.score]).toEqual([1, 2, 3])
+})
+
 test('a host matches a contig name to the file’s through the assembly’s canonical names', async () => {
   const file = await engine.fileRegions({
     adapterConfig: ALTNAME_BAM.adapterConfig,
