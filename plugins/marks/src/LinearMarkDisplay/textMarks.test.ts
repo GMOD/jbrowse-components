@@ -189,6 +189,45 @@ test('a value near the top of its band drops its label below the value, and one 
   expect(foot!.baseline).toBe(valuePx(1) - 2)
 })
 
+describe('beside a point mark', () => {
+  const state = { ...STATE, markSizes: [9, 0] }
+  const layersAt = (value: number) => {
+    const lane = { y: Float32Array.from([value]) }
+    return [
+      textLayer([[100, 300]], [''], lane),
+      textLayer([[100, 300]], ['peak'], lane),
+    ]
+  }
+
+  test('a label clears the glyph on its value', () => {
+    const [label] = place([entry('point'), entry('text')], layersAt(50), state)
+    expect(label!.baseline).toBe(valuePx(50) - 2 - pointInsetPx(9))
+  })
+
+  test('a label under a value near the top clears the glyph too', () => {
+    const [label] = place([entry('point'), entry('text')], layersAt(95), state)
+    expect(label!.baseline).toBe(valuePx(95) + 2 + pointInsetPx(9) + FONT.size)
+  })
+
+  test('a band too short to clear the glyph keeps the label inside it', () => {
+    const row = Uint32Array.from([1])
+    const layers = layersAt(50).map(layer => ({ ...layer, row }))
+    const [label] = place([entry('point'), entry('text')], layers, {
+      ...state,
+      rowHeight: 30,
+    })
+    // row 1 spans 30 to 60 and its middle is 45
+    expect(label!.baseline).toBe(45 - 2)
+  })
+
+  test('points out of their zoom range, and bars, move no label', () => {
+    for (const other of [entry('point', { maxBpPerPx: 0.5 }), entry('bar')]) {
+      const [label] = place([other, entry('text')], layersAt(50), state)
+      expect(label!.baseline).toBe(valuePx(50) - 2)
+    }
+  })
+})
+
 test('a label that overlaps the one kept to its left is left out, and one clear of it stays', () => {
   const wide = measureText('a long label', FONT.size, FONT.family)
   const labels = place(

@@ -999,6 +999,9 @@ triangle's first off-diagonal on an axis of allele frequency.
 
 **The `lollipop` plugin was removed.** A `LinearLollipopDisplay` in a v4 config
 is dropped with a console warning, and its track opens on its default display.
+`LinearMarkDisplay` draws a
+[lollipop plot](/docs/tutorials/tcga_cohort_mutations#count-the-tumors-per-mutation-as-a-lollipop)
+as a `bar`, a `point` and a `text` mark.
 
 **The `arc` plugin was removed.** `LinearArcDisplay` and
 `LinearPairedArcDisplay` migrate to the mark display, where an arc is a `link`

@@ -490,9 +490,10 @@ middle of its row band otherwise. Bars with each feature's name over them:
 
 The display places labels left to right and omits a label that overlaps one
 already placed or runs off the edge, as ggplot2's `check_overlap` does. A label
-too near the top of its band goes under the value instead. The text takes the
-mark's `color`, or the theme's, with a halo so it stays legible over the bars,
-and shows no hover; the mark it labels does.
+too near the top of its band goes under the value instead, and a plot that also
+draws points keeps its labels clear of them. The text takes the mark's `color`,
+or the theme's, with a halo so it stays legible over the bars, and shows no
+hover; the mark it labels does.
 
 Every feature whose middle is in view is a candidate before the culling, so a
 text mark needs a `maxBpPerPx` that stops it once there are more features than

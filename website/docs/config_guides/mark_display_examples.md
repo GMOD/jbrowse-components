@@ -570,4 +570,6 @@ walks through.
 [](/docs/config_guides/mark_display) shows a density and the raw features in one
 track across zooms and a facet over a BAM's haplotype tag;
 [](/docs/tutorials/alu_age) and [](/docs/tutorials/read_marks) each work through
-one file to answer one question.
+one file to answer one question. A
+[lollipop plot](/docs/tutorials/tcga_cohort_mutations#count-the-tumors-per-mutation-as-a-lollipop)
+layers a `bar`, a `point` and a `text`.

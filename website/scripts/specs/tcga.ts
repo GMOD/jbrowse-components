@@ -221,6 +221,31 @@ function mutationFigure({
   })
 }
 
+// PIK3CA's coding exons with a few bases either side: the collapse keeps the 3'
+// UTR, which is longer than the coding sequence.
+const PIK3CA_CODING_EXONS = [
+  '3:179198811-179199192',
+  '3:179199675-179199914',
+  '3:179201275-179201555',
+  '3:179203529-179203804',
+  '3:179204488-179204603',
+  '3:179209580-179209715',
+  '3:179210171-179210353',
+  '3:179210416-179210580',
+  '3:179218195-179218349',
+  '3:179219181-179219292',
+  '3:179219556-179219750',
+  '3:179219934-179220067',
+  '3:179220971-179221172',
+  '3:179224066-179224202',
+  '3:179224685-179224836',
+  '3:179225947-179226055',
+  '3:179229257-179229457',
+  '3:179229989-179230136',
+  '3:179230210-179230391',
+  '3:179234079-179234379',
+].join(' ')
+
 // The CDH1 figure's session before its `actions` collapse the introns.
 export const tcgaMutationVideoFixtures = {
   gene: 'CDH1',
@@ -526,6 +551,34 @@ export const tcgaSpecs: ScreenshotSpec[] = [
         dy: -80,
       },
     ],
+  },
+
+  {
+    mode: 'url',
+    name: 'tcga/mutations_pik3ca_lollipop',
+    url: sessionSpec(KG_CONFIG, {
+      sessionTracks: [
+        pageTrack(MUTATIONS_DOC, 'uniprot_domains_pik3ca'),
+        pageTrack(MUTATIONS_DOC, 'tcga_brca_lollipop'),
+      ],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: PIK3CA_CODING_EXONS,
+          trackLabels: 'offset',
+          tracks: [
+            { ...MANE_TRACK, height: 44 },
+            { trackId: 'uniprot_domains_pik3ca', height: 44 },
+            { trackId: 'tcga_brca_lollipop', height: 260 },
+          ],
+        },
+      ],
+    }),
+    readySelector: displayPainted('mark-display'),
+    readyTimeout: 180000,
+    viewportWidth: 1500,
+    viewportHeight: 645,
   },
 
   // TP53 by subtype at half a pixel per row draws its density difference as a

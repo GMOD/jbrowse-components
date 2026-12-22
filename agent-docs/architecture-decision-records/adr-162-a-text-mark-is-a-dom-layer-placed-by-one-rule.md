@@ -60,6 +60,10 @@ loop flushes style recalc, which is why ADR-106 kept labels off the mark layer.
   label's typography is one declaration. What each display places stays its
   own: canvas's `labelPositioning.ts` moves onto this rule only on a bench at
   parity, as the handoff said.
+  Amended 2026-12-22: that gap grows by the largest point drawing at the zoom,
+  since a lollipop's label sat on its head. It is one number a plot, not a
+  match to the point a label stands on, because the text layer runs its own
+  steps and several alleles share a position.
 - **The default color is the theme's text color.** A slot equal to its
   default leaves the config snapshot, so `TextMarkEntry.ownColor` says whether the
   config wrote the mark's color; a text mark whose color is unwritten prints

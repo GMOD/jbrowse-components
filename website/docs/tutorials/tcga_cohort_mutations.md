@@ -16,6 +16,7 @@ calls into that matrix and read it at _CDH1_ and _PIK3CA_. We:
 - facet the rows by histology over _CDH1_'s exons, with introns collapsed from
   the gene's menu
 - facet the rows by receptor subtype over _PIK3CA_
+- draw the number of tumors with each _PIK3CA_ mutation as a lollipop plot
 - add a multi-row quantitative track of mutation frequency per gene and subtype
 
 ## Prerequisites
@@ -247,6 +248,118 @@ The bottom band is the tumors whose receptor calls do not resolve a subtype.
 Collapse _PIK3CA_'s introns the same way.
 
 <Figure caption="PIK3CA's exons, rows banded and colored by receptor subtype. Each connector leads from a codon to its column; the H1047R and E545K hotspot columns are densest in the HR+/HER2- band." src="/img/tcga/mutations_pik3ca_grouped.png" />
+
+## Count the tumors per mutation as a lollipop
+
+A column of the matrix shows which tumors carry a mutation, and a lollipop plot
+shows how many do. `INFO/NTUMOR` in the VCF holds that count, so three
+[marks](/docs/config_guides/mark_display) reading it draw the plot: a `bar` for
+the stem, a `point` for the head, and a `text` naming the mutations found in ten
+or more tumors.
+
+```json addtrack loc=chr3:179,198,000-179,235,500
+{
+  "type": "VariantTrack",
+  "trackId": "tcga_brca_lollipop",
+  "name": "TCGA-BRCA tumors per mutation",
+  "assemblyNames": ["hg38"],
+  "category": ["TCGA"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/tcga/tcga_brca_mutations.vcf.gz",
+    "csi": true
+  },
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "displayId": "tcga_brca_lollipop-LinearMarkDisplay",
+      "height": 260,
+      "encoding": {
+        "y": {
+          "scale": { "domainMin": -6, "domainMax": 170 },
+          "axis": { "title": "Tumors" }
+        }
+      },
+      "marks": [
+        {
+          "mark": "bar",
+          "encoding": {
+            "x2": "start",
+            "y": "INFO.NTUMOR",
+            "color": { "value": "#999" }
+          }
+        },
+        {
+          "mark": "point",
+          "encoding": {
+            "x2": "start",
+            "y": "INFO.NTUMOR",
+            "size": 9,
+            "color": {
+              "field": "INFO.CLASS",
+              "scale": {
+                "domain": [
+                  "Missense_Mutation",
+                  "In_Frame_Del",
+                  "Splice_Region",
+                  "Silent"
+                ]
+              },
+              "legend": { "title": "Class" }
+            }
+          }
+        },
+        {
+          "mark": "text",
+          "transform": [
+            { "type": "filter", "expr": "jexl:feature.INFO.NTUMOR>=10" }
+          ],
+          "encoding": {
+            "x2": "start",
+            "y": "INFO.NTUMOR",
+            "text": "INFO.HGVSP"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `"x2": "start"` stands each mark on the record's first base, so a stem stays a
+  thin line at any zoom and over a long deletion.
+- `domainMin` starts the axis below zero, so a head at one tumor draws whole.
+  `domainMax` leaves room for the labels and the color key above the tallest
+  head; raise it for a gene with a more common mutation.
+
+UniProt's domains, which UCSC places on the genome, go above it, filtered to
+_PIK3CA_'s reviewed protein record:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "uniprot_domains_pik3ca",
+  "name": "UniProt domains (P42336)",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "BigBedAdapter",
+    "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipDomain.bb",
+    "disableGeneHeuristic": true
+  },
+  "displayDefaults": {
+    "filter": [{ "field": "uniProtId", "equal": "P42336" }]
+  }
+}
+```
+
+Collapse the introns as before, then drag along the ruler over the coding exons
+and choose **Zoom to region**, which leaves out the long 3′ UTR.
+
+<Figure caption="Tumors per mutation over PIK3CA's coding exons, under the protein's domains." src="/img/tcga/mutations_pik3ca_lollipop.png" />
+
+E542K and E545K stand in the helical domain, and H1047R in the catalytic domain.
+Each head counts one change to the DNA. H1047R and H1047L change the same base,
+so they are two heads at one position, where a plot by codon would add them.
 
 ## Add a track of mutation frequency per gene
 

@@ -6,6 +6,7 @@ import {
   LINK_ELSEWHERE,
   linkApex,
   paintColors,
+  pointInsetPx,
   rowColor,
   rowSlot,
 } from '@jbrowse/render-core/marks'
@@ -64,19 +65,42 @@ interface Candidate extends PlacedText {
   bottom: number
 }
 
-// A label sits just above its value. One that would leave its band over the
-// top goes under the value instead, where the band has room for it.
+// The px a value's label stands off it: the gap, past the largest glyph drawing
+// at this zoom, which may stand on that same value.
+function valueClearPx(
+  entries: readonly TextMarkEntry[],
+  state: MarkRenderState,
+) {
+  const reach = entries.map((entry, i) =>
+    entry.type === 'point' && markDrawsAt(entry, state.bpPerPx)
+      ? pointInsetPx(state.markSizes[i]!)
+      : 0,
+  )
+  return ABOVE_VALUE_GAP_PX + Math.max(0, ...reach)
+}
+
+// A label sits `clearPx` above its value. One that would leave its band over
+// the top goes under the value instead, where the band has room for it. A band
+// too short for either keeps the bare gap, over the glyph rather than outside
+// the band.
 function baselineAt(
   valuePx: number,
+  clearPx: number,
   bandTop: number,
   bandHeight: number,
   fontSize: number,
 ): number {
-  const above = valuePx - ABOVE_VALUE_GAP_PX
-  const below = valuePx + ABOVE_VALUE_GAP_PX + fontSize
-  return above - fontSize >= bandTop || below > bandTop + bandHeight
-    ? above
-    : below
+  for (const gap of [clearPx, ABOVE_VALUE_GAP_PX]) {
+    const above = valuePx - gap
+    const below = valuePx + gap + fontSize
+    if (above - fontSize >= bandTop) {
+      return above
+    }
+    if (below <= bandTop + bandHeight) {
+      return below
+    }
+  }
+  return valuePx - ABOVE_VALUE_GAP_PX
 }
 
 /**
@@ -174,10 +198,11 @@ function apexOver(
 /**
  * Every label the text marks drawing at this zoom place over the loaded
  * regions, culled. An instance's label stands over the middle of its span,
- * just above its `y` where the mark names one; where it names none, at the
- * apex of the curve a link mark draws on the same two feet in the same row
- * (`labelTopAtApex`), left out where that curve has no apex on the band, and
- * in the middle of its row band where no link draws one. It prints in the
+ * just above its `y` where the mark names one, clear of a point drawn there;
+ * where it names none, at the apex of the curve a link mark draws on the same
+ * two feet in the same row (`labelTopAtApex`), left out where that curve has
+ * no apex on the band, and in the middle of its row band where no link draws
+ * one. It prints in the
  * mark's color, or in `defaultColor` where the config leaves it at the mark
  * default. Labels are kept left to right, and one whose glyphs would meet a
  * kept label's halo or leave the plot is left out, so the labels read as
@@ -198,6 +223,7 @@ export function placeTextMarks(
   const scaleType = scaleTypeCode(state.scaleTypeY)
   const ascent = font.size * TEXT_BASELINE_RATIO
   const descent = font.size - ascent
+  const clearPx = valueClearPx(entries, state)
   for (const block of blocks) {
     const region = regions.get(block.displayedRegionIndex)
     if (!region) {
@@ -259,6 +285,7 @@ export function placeTextMarks(
                     state.valueInsetPx,
                     state.symlogConstantY,
                   ),
+                clearPx,
                 bandTop,
                 band,
                 font.size,
