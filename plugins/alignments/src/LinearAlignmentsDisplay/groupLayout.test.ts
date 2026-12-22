@@ -26,9 +26,14 @@ import type {
 v8.setFlagsFromString('--expose-gc')
 const runGc: () => void = vm.runInNewContext('gc')
 
-const collectGarbage = async () => {
-  await new Promise(resolve => setTimeout(resolve, 0))
-  runGc()
+// One pass can miss an object a stale stack slot or a background compile still
+// holds. A leak outlives every pass.
+const isFreed = async (ref: WeakRef<object>) => {
+  for (let i = 0; i < 20 && ref.deref(); i++) {
+    await new Promise(resolve => setTimeout(resolve, i))
+    runGc()
+  }
+  return ref.deref() === undefined
 }
 
 // Two reads at the same position, so any real layout pass stacks them on rows 0
@@ -387,7 +392,6 @@ describe('per-lane layout memo', () => {
     buildLaidOutByGroup(ctxOver(superseded), ceilingCap(100))
     superseded = undefined
     buildLaidOutByGroup(ctxOver(reads()), ceilingCap(100))
-    await collectGarbage()
-    expect(ref.deref()).toBeUndefined()
+    expect(await isFreed(ref)).toBe(true)
   })
 })

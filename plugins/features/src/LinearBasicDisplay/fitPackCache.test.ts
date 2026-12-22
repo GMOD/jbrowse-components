@@ -35,9 +35,14 @@ import type * as PackRef from './packRef.ts'
 v8.setFlagsFromString('--expose-gc')
 const runGc: () => void = vm.runInNewContext('gc')
 
-const collectGarbage = async () => {
-  await new Promise(resolve => setTimeout(resolve, 0))
-  runGc()
+// One pass can miss an object a stale stack slot or a background compile still
+// holds. A leak outlives every pass.
+const isFreed = async (ref: WeakRef<object>) => {
+  for (let i = 0; i < 20 && ref.deref(); i++) {
+    await new Promise(resolve => setTimeout(resolve, i))
+    runGc()
+  }
+  return ref.deref() === undefined
 }
 
 const mockPackCount = { value: 0 }
@@ -444,8 +449,7 @@ describe('the fit-only memos', () => {
       ctgA,
     )
     expect(d.display.fitStage.level).toBe('full')
-    await collectGarbage()
-    expect(evicted.deref()).toBeUndefined()
+    expect(await isFreed(evicted)).toBe(true)
     d.dispose()
   })
 
