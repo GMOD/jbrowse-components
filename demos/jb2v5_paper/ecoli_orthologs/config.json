@@ -1556,228 +1556,314 @@
           "uri": "ecoli.blocks.gz",
           "locationType": "UriLocation"
         },
-        "blockAssemblies": [
-          "MG1655",
-          "DH10B",
-          "Sakai",
-          "EDL933",
-          "CFT073",
-          "UTI89",
-          "S88",
-          "UMN026",
-          "IAI39",
-          "IAI1",
-          "55989",
-          "ED1a",
-          "2011C-3493",
-          "E24377A",
-          "HS",
-          "SE11",
-          "ATCC_8739",
-          "SMS-3-5",
-          "BL21_DE3",
-          "APEC_O1",
-          "Nissle_1917",
-          "NCTC86",
-          "Sflexneri_301",
-          "Sdysenteriae_Sd197",
-          "Sboydii_Sb227",
-          "Ssonnei_53G",
-          "ST540",
-          "ST2747",
-          "BL21_TaKaRa",
-          "HMS174",
-          "MG1655_TMP32XR1",
-          "2009C-3133",
-          "SaT040",
-          "SRCC_1675",
-          "644-PT8",
-          "M19",
-          "S30",
-          "S56",
-          "tolC",
-          "WCHEC050613",
-          "MGY",
-          "C43_DE3",
-          "C3026",
-          "G749"
-        ],
-        "bedLocations": [
+        "genomeColumns": [
           {
-            "uri": "MG1655.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "MG1655",
+            "bedLocation": {
+              "uri": "MG1655.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "DH10B.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "DH10B",
+            "bedLocation": {
+              "uri": "DH10B.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "Sakai.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "Sakai",
+            "bedLocation": {
+              "uri": "Sakai.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "EDL933.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "EDL933",
+            "bedLocation": {
+              "uri": "EDL933.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "CFT073.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "CFT073",
+            "bedLocation": {
+              "uri": "CFT073.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "UTI89.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "UTI89",
+            "bedLocation": {
+              "uri": "UTI89.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "S88.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "S88",
+            "bedLocation": {
+              "uri": "S88.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "UMN026.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "UMN026",
+            "bedLocation": {
+              "uri": "UMN026.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "IAI39.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "IAI39",
+            "bedLocation": {
+              "uri": "IAI39.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "IAI1.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "IAI1",
+            "bedLocation": {
+              "uri": "IAI1.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "55989.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "55989",
+            "bedLocation": {
+              "uri": "55989.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "ED1a.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "ED1a",
+            "bedLocation": {
+              "uri": "ED1a.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "2011C-3493.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "2011C-3493",
+            "bedLocation": {
+              "uri": "2011C-3493.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "E24377A.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "E24377A",
+            "bedLocation": {
+              "uri": "E24377A.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "HS.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "HS",
+            "bedLocation": {
+              "uri": "HS.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "SE11.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "SE11",
+            "bedLocation": {
+              "uri": "SE11.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "ATCC_8739.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "ATCC_8739",
+            "bedLocation": {
+              "uri": "ATCC_8739.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "SMS-3-5.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "SMS-3-5",
+            "bedLocation": {
+              "uri": "SMS-3-5.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "BL21_DE3.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "BL21_DE3",
+            "bedLocation": {
+              "uri": "BL21_DE3.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "APEC_O1.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "APEC_O1",
+            "bedLocation": {
+              "uri": "APEC_O1.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "Nissle_1917.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "Nissle_1917",
+            "bedLocation": {
+              "uri": "Nissle_1917.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "NCTC86.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "NCTC86",
+            "bedLocation": {
+              "uri": "NCTC86.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "Sflexneri_301.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "Sflexneri_301",
+            "bedLocation": {
+              "uri": "Sflexneri_301.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "Sdysenteriae_Sd197.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "Sdysenteriae_Sd197",
+            "bedLocation": {
+              "uri": "Sdysenteriae_Sd197.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "Sboydii_Sb227.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "Sboydii_Sb227",
+            "bedLocation": {
+              "uri": "Sboydii_Sb227.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "Ssonnei_53G.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "Ssonnei_53G",
+            "bedLocation": {
+              "uri": "Ssonnei_53G.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "ST540.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "ST540",
+            "bedLocation": {
+              "uri": "ST540.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "ST2747.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "ST2747",
+            "bedLocation": {
+              "uri": "ST2747.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "BL21_TaKaRa.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "BL21_TaKaRa",
+            "bedLocation": {
+              "uri": "BL21_TaKaRa.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "HMS174.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "HMS174",
+            "bedLocation": {
+              "uri": "HMS174.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "MG1655_TMP32XR1.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "MG1655_TMP32XR1",
+            "bedLocation": {
+              "uri": "MG1655_TMP32XR1.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "2009C-3133.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "2009C-3133",
+            "bedLocation": {
+              "uri": "2009C-3133.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "SaT040.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "SaT040",
+            "bedLocation": {
+              "uri": "SaT040.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "SRCC_1675.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "SRCC_1675",
+            "bedLocation": {
+              "uri": "SRCC_1675.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "644-PT8.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "644-PT8",
+            "bedLocation": {
+              "uri": "644-PT8.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "M19.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "M19",
+            "bedLocation": {
+              "uri": "M19.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "S30.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "S30",
+            "bedLocation": {
+              "uri": "S30.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "S56.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "S56",
+            "bedLocation": {
+              "uri": "S56.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "tolC.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "tolC",
+            "bedLocation": {
+              "uri": "tolC.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "WCHEC050613.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "WCHEC050613",
+            "bedLocation": {
+              "uri": "WCHEC050613.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "MGY.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "MGY",
+            "bedLocation": {
+              "uri": "MGY.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "C43_DE3.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "C43_DE3",
+            "bedLocation": {
+              "uri": "C43_DE3.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "C3026.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "C3026",
+            "bedLocation": {
+              "uri": "C3026.bed.gz",
+              "locationType": "UriLocation"
+            }
           },
           {
-            "uri": "G749.bed.gz",
-            "locationType": "UriLocation"
+            "assemblyName": "G749",
+            "bedLocation": {
+              "uri": "G749.bed.gz",
+              "locationType": "UriLocation"
+            }
           }
         ],
         "assemblyNames": [
@@ -1834,7 +1920,9 @@
           "encoding": {
             "color": "cluster"
           },
-          "legend": { "show": false },
+          "legend": {
+            "show": false
+          },
           "height": 1500
         }
       ]
