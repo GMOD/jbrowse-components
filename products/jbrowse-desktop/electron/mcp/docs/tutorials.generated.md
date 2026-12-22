@@ -509,18 +509,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/orthofinder_synteny/
 - https://jbrowse.org/demos/orthofinder_wheat/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz
 
-## Pangenome (Arabidopsis)
+## Arabidopsis pangenome: find accessions that lost a resistance gene
 
-Load a Minigraph-Cactus graph of 26 Arabidopsis thaliana accessions on TAIR10, then find the accessions that lack the RPM1 and RPS5 disease resistance genes and follow them through the graph
+Stack the assemblies of Arabidopsis thaliana accessions at the disease resistance gene RPS5, find the 13 of 26 that lack it, and see why the length of the sequence does not show who lost the gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis/
 
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_arabidopsis.json
-- https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz
 - https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz
-- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.bubbles.bed.gz
-- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.gfa.gz
-- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.joined.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/gene_rows/arabidopsis/config.json
+- https://jbrowse.org/demos/gene_rows/arabidopsis/rps5.fa.gz
 
 ## Pan-genes (Arabidopsis)
 
@@ -596,17 +593,13 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 - https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 - https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
 
-## Pangenome (dog)
+## Dog pangenome: count copies of the amylase gene
 
-Load a Minigraph-Cactus graph of dog, wolf and dingo assemblies on canFam4, then count the amylase gene's copies in each haplotype and find the two FGF4 retrogene insertions behind short legs in the assemblies that have them
+Count the copies of AMY2B in dog, wolf and dingo assemblies from the genes found in each one, see where a longer row or a finished assembly gives the wrong count, and find an FGF4 copy that sits on another chromosome
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_dog.json
-- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.bubbles.bed.gz
-- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.gfa.gz
-- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.joined.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/gene_rows/dog/config.json
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 
 ## Pangenome (pggb)
@@ -622,16 +615,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_ecoli/
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.maf.bed.gz
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
 
-## Pangenome (fly)
+## Fly pangenome: tell apart the duplicated alleles of one gene
 
-Load a Drosophila melanogaster pangenome graph and a callset with one row per assembly, then read the duplication alleles of a nicotine resistance gene, the transposon behind a classic wing mutant and a resistance allele the reference has
+Stack Drosophila melanogaster assemblies at the nicotine resistance gene Cyp28d1, where several strains have different duplications, sort 29 assemblies into their alleles, and draw the same picture from assemblies of your own
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_fly.json
-- https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.bubbles.bed.gz
-- https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz
+- https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/402/005/GCA_003402005.1_ASM340200v1/GCA_003402005.1_ASM340200v1_genomic.fna.gz
+- https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz
+- https://jbrowse.org/demos/gene_rows/fly/config.json
 - https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz
 
 ## Human pangenome (HPRC): compare a gene's structural versions
@@ -642,16 +634,13 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
 - https://jbrowse.org/demos/hprc_haplotypes/config.json
 
-## Pangenome (mouse)
+## Mouse pangenome: find a deletion in the reference strain
 
-Open the mouse strain pangenome and read the C57BL/6J Nnt deletion against a reference that is itself C57BL/6J
+Stack mouse strain assemblies at Nnt, where C57BL/6J and so the mm39 reference lack five exons that every other strain has, and at Myo5a, where one strain gained a provirus, to tell which genome changed
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit
-- https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_mouse.json
-- https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz
+- https://jbrowse.org/demos/gene_rows/mouse/config.json
 - https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz
 
 ## Pangenome (hosting your own graph)

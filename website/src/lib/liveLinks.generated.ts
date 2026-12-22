@@ -486,6 +486,12 @@ export const figureLiveRefs: Record<string, string> = {
   "pangenome/hprc_rows_flna": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fhprc_haplotypes%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chrX%3A154%2C321%2C350-154%2C405%2C883%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22flna_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/hprc_rows_amy": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fhprc_haplotypes%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr1%3A103%2C564%2C353-103%2C985%2C775%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22amy_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/hprc_cfhr_carriers": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fhprc_haplotypes%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr1%3A196%2C735%2C000-196%2C960%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22genes_hg38%22%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22cfhr_deletions%22%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/mouse_rows_nnt": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fmouse%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm39%22%2C%22loc%22%3A%22chr13%3A119%2C462%2C000-119%2C572%2C512%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22nnt_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/mouse_rows_myo5a": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fmouse%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm39%22%2C%22loc%22%3A%22chr9%3A75%2C078%2C000-75%2C126%2C773%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22myo5a_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/dog_rows_amy2b": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fdog%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr6%3A47%2C365%2C000-47%2C476%2C236%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22amy2b_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/dog_rows_fgf4_18": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Fdog%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr18%3A20%2C719%2C000-20%2C731%2C878%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22fgf4_18_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/arabidopsis_rows_rps5": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Farabidopsis%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22TAIR10%22%2C%22loc%22%3A%22Chr1%3A4%2C136%2C000-4%2C160%2C672%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22rps5_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
+  "pangenome/fly_rows_cyp28d1": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fgene_rows%2Ffly%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr2L%3A5%2C197%2C000-5%2C260%2C005%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%22cyp28d1_rows%22%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/bovine_bola": "?config=test_data%2Fgraphgenomeview%2Fpangenome_cattle.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-bovine_bola-lgv%22%2C%22assembly%22%3A%22bosTau9%22%2C%22loc%22%3A%22chr23%3A27%2C508%2C000-27%2C536%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22bovine_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A420%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A30801%7D%7D%7D%2C%7B%22trackId%22%3A%22bosTau9_ncbiRefSeq_ucsc%22%2C%22height%22%3A90%7D%2C%7B%22trackId%22%3A%22bovine_lanes_hspa1a%22%2C%22height%22%3A450%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/bovine_kit": "?config=test_data%2Fgraphgenomeview%2Fpangenome_cattle.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-bovine_kit-lgv%22%2C%22assembly%22%3A%22bosTau9%22%2C%22loc%22%3A%22chr6%3A70%2C050%2C000-70%2C260%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22bovine_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A300%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A231001%7D%7D%7D%2C%7B%22trackId%22%3A%22bosTau9_ncbiRefSeq_ucsc%22%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22bovine_lanes_kit%22%2C%22height%22%3A270%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/bovine_tas2r46": "?config=test_data%2Fgraphgenomeview%2Fpangenome_cattle.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-bovine_tas2r46-lgv%22%2C%22assembly%22%3A%22bosTau9%22%2C%22loc%22%3A%22chr5%3A98%2C575%2C000-98%2C615%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22bovine_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A320%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A44000%7D%7D%7D%2C%7B%22trackId%22%3A%22bovine_pangenome_vcf%22%2C%22height%22%3A220%7D%2C%7B%22trackId%22%3A%22bosTau9_ncbiRefSeq_ucsc%22%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22bovine_lanes_tas2r46%22%2C%22height%22%3A360%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -493,8 +499,6 @@ export const figureLiveRefs: Record<string, string> = {
   "pangenome/rice_sd1": "?config=test_data%2Fgraphgenomeview%2Fpangenome_rice.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-rice_sd1-lgv%22%2C%22assembly%22%3A%22GCF_034140825.1%22%2C%22loc%22%3A%22chr1%3A39%2C008%2C001-39%2C020%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22GCF_034140825.1-ncbiRefSeq%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22rice_pangenome_vcf%22%2C%22height%22%3A600%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr1%22%2C%22pos%22%3A39013200%7D%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%2C%7B%22trackId%22%3A%22rice_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A260%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A13201%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/rice_qsw5": "?config=test_data%2Fgraphgenomeview%2Fpangenome_rice.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-rice_qsw5-lgv%22%2C%22assembly%22%3A%22GCF_034140825.1%22%2C%22loc%22%3A%22chr5%3A5%2C374%2C001-5%2C390%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22GCF_034140825.1-ncbiRefSeq%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22rice_pangenome_vcf%22%2C%22height%22%3A600%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr5%22%2C%22pos%22%3A5380000%7D%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%2C%7B%22trackId%22%3A%22rice_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A260%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A17600%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/rice_pup1": "?config=test_data%2Fgraphgenomeview%2Fpangenome_rice.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-rice_pup1-lgv%22%2C%22assembly%22%3A%22GCF_034140825.1%22%2C%22loc%22%3A%22chr12%3A15%2C760%2C001-15%2C980%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22rice_lanes%22%2C%22rows%22%3A%7B%22kept%22%3A%5B%22IR64%22%2C%22Kasalath%22%2C%22PI653432%22%5D%7D%2C%22height%22%3A480%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/fly_cyp28d1": "?config=test_data%2Fgraphgenomeview%2Fpangenome_fly.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-fly_cyp28d1-lgv%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr2L%3A5%2C200%2C001-5%2C220%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_pangenome_vcf%22%2C%22height%22%3A560%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr2L%22%2C%22pos%22%3A5210500%7D%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A260%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A22000%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/fly_chkov1": "?config=test_data%2Fgraphgenomeview%2Fpangenome_fly.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-fly_chkov1-lgv%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr3R%3A25%2C320%2C001-25%2C335%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_pangenome_vcf%22%2C%22height%22%3A560%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr3R%22%2C%22pos%22%3A25326000%7D%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A260%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A16500%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/worm_peel1": "?config=test_data%2Fgraphgenomeview%2Fpangenome_celegans.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-worm_peel1-lgv%22%2C%22assembly%22%3A%22ce11%22%2C%22loc%22%3A%22chrI%3A2%2C334%2C601-2%2C358%2C800%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ce11_ncbiRefSeq_ucsc%22%2C%22height%22%3A110%7D%2C%7B%22trackId%22%3A%22celegans_pangenome_vcf%22%2C%22height%22%3A640%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chrI%22%2C%22pos%22%3A2348000%7D%2C%22rows%22%3A%7B%22field%22%3A%22sample%22%7D%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_graph%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A330%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A27501%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/worm_plg1": "?config=test_data%2Fgraphgenomeview%2Fpangenome_celegans.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-worm_plg1-lgv%22%2C%22assembly%22%3A%22ce11%22%2C%22loc%22%3A%22chrIII%3A8%2C848%2C001-8%2C861%2C600%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ce11_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22celegans_pangenome_vcf%22%2C%22height%22%3A640%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chrIII%22%2C%22pos%22%3A8857000%7D%2C%22rows%22%3A%7B%22field%22%3A%22sample%22%7D%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_graph%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%2C%22spread%22%3A%22compress%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A380%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A14961%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/worm_plg1_reads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_celegans.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22id%22%3A%22pangenome-worm_plg1_reads-lgv%22%2C%22assembly%22%3A%22ce11%22%2C%22loc%22%3A%22chrIII%3A8%2C850%2C501-8%2C865%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ce11_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22celegans_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22tubemapref%22%7D%2C%22data%22%3A%7B%22haplotypes%22%3A%5B%22ce11%231%22%2C%22MY2693%231%22%5D%7D%2C%22height%22%3A170%7D%2C%7B%22trackId%22%3A%22celegans_my2693_illumina%22%2C%22height%22%3A170%7D%2C%7B%22trackId%22%3A%22celegans_my2693_hifi%22%2C%22height%22%3A170%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -507,19 +511,7 @@ export const figureLiveRefs: Record<string, string> = {
   "pangenome/tomato_csr_graph": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr11%3A60%2C714%2C601-60%2C721%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22GCF_036512215.1-ncbiRefSeq%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_bubbles%22%2C%22type%22%3A%22LinearBasicDisplay%22%2C%22height%22%3A52%7D%2C%7B%22trackId%22%3A%22tomato_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A300%2C%22data%22%3A%7B%22limits%22%3A%7B%22bp%22%3A7041%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "multiway_synteny/tomato_csr_stack": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr11%3A60%2C708%2C001-60%2C726%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_genes_MicroTom%22%2C%22height%22%3A50%7D%5D%7D%2C%7B%22assembly%22%3A%22TS-623%22%2C%22loc%22%3A%22chr11%3A58%2C992%2C373-59%2C010%2C372%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_liftoff_TS-623%22%2C%22height%22%3A50%7D%5D%7D%2C%7B%22assembly%22%3A%22Heinz1706%22%2C%22loc%22%3A%22chr11%3A57%2C656%2C740-57%2C674%2C739%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_liftoff_Heinz1706%22%2C%22height%22%3A50%7D%5D%7D%2C%7B%22assembly%22%3A%22M82%22%2C%22loc%22%3A%22chr11%3A59%2C133%2C015-59%2C151%2C014%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_liftoff_M82%22%2C%22height%22%3A50%7D%5D%7D%5D%2C%22tracks%22%3A%5B%22tomato_sv_loci_adjacent%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22levelHeights%22%3A%5B110%2C110%2C110%5D%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D&sessionName=Screenshot",
   "multiway_synteny/tomato_sb1_stack": "?config=test_data%2Ftomato_sv_loci%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22GCF_036512215.1%22%2C%22loc%22%3A%22chr1%3A81%2C250%2C001-81%2C350%2C000%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_genes_MicroTom%22%2C%22height%22%3A80%7D%5D%7D%2C%7B%22assembly%22%3A%22TS-60%22%2C%22loc%22%3A%22chr1%3A80%2C771%2C499-80%2C871%2C499%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_liftoff_TS-60%22%2C%22height%22%3A50%7D%5D%7D%2C%7B%22assembly%22%3A%22M82%22%2C%22loc%22%3A%22chr1%3A79%2C991%2C491-80%2C113%2C953%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_liftoff_M82%22%2C%22height%22%3A50%7D%5D%7D%2C%7B%22assembly%22%3A%22Heinz1706%22%2C%22loc%22%3A%22chr1%3A80%2C707%2C478-80%2C852%2C402%22%2C%22trackLabels%22%3A%22hidden%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22tomato_liftoff_Heinz1706%22%2C%22height%22%3A50%7D%5D%7D%5D%2C%22tracks%22%3A%5B%22tomato_sv_loci_adjacent%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22levelHeights%22%3A%5B50%2C50%2C50%5D%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/fly_cyp28d1_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_fly.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr2L%3A5%2C200%2C001-5%2C220%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22dm6%231%23chr2L%22%7D%2C%7B%22name%22%3A%22Canton-S_A1%231%23chr2L%22%7D%2C%7B%22name%22%3A%22RVC3_B4%231%23chr2L%22%7D%2C%7B%22name%22%3A%22BOG1_A2%231%23chr2L%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A440%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/fly_strn_mlck_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_fly.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr2R%3A15%2C948%2C001-15%2C960%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_pangenome_vcf%22%2C%22height%22%3A84%2C%22rows%22%3A%7B%22field%22%3A%22haplotype%22%2C%22kept%22%3A%5B%22BDSC_156%22%2C%22BDSC_1282%22%5D%2C%22sort%22%3A%5B%22BDSC_156%22%2C%22BDSC_1282%22%5D%7D%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr2R%22%2C%22pos%22%3A15953908%7D%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22dm6%231%23chr2R%22%7D%2C%7B%22name%22%3A%22BDSC_156%231%23chr2R%22%7D%2C%7B%22name%22%3A%22BDSC_1282%231%23chr2R%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A520%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/fly_chkov1_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_fly.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22dm6%22%2C%22loc%22%3A%22chr3R%3A25%2C320%2C001-25%2C335%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dm6_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22fly_pangenome_vcf%22%2C%22height%22%3A216%2C%22rows%22%3A%7B%22field%22%3A%22haplotype%22%2C%22kept%22%3A%5B%22Canton-S_A1%22%2C%22OreR%22%2C%22BOG1_A2%22%2C%22BDSC_1349%22%2C%22BDSC_554%22%2C%22BDSC_6027%22%2C%22GUM_HiFi%22%2C%22SAM_HiFi%22%5D%2C%22sort%22%3A%5B%22Canton-S_A1%22%2C%22OreR%22%2C%22BOG1_A2%22%2C%22BDSC_1349%22%2C%22BDSC_554%22%2C%22BDSC_6027%22%2C%22GUM_HiFi%22%2C%22SAM_HiFi%22%5D%7D%2C%22sortRowsBy%22%3A%7B%22refName%22%3A%22chr3R%22%2C%22pos%22%3A25326000%7D%7D%2C%7B%22trackId%22%3A%22fly_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22dm6%231%23chr3R%22%7D%2C%7B%22name%22%3A%22Canton-S_A1%231%23chr3R%22%7D%2C%7B%22name%22%3A%22OreR%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BOG1_A2%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BDSC_1349%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BDSC_554%231%23chr3R%22%7D%2C%7B%22name%22%3A%22BDSC_6027%231%23chr3R%22%7D%2C%7B%22name%22%3A%22GUM_HiFi%231%23chr3%22%7D%2C%7B%22name%22%3A%22SAM_HiFi%231%23chr3%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A520%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "pangenome/graph_kiv2_walks": "?config=https%3A%2F%2Fjbrowse.org%2Fpangenome%2Fhprc-grch38%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr6%3A160%2C616%2C002-160%2C646%2C753%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22hg38_ncbiRefSeq_ucsc%22%2C%22transcripts%22%3A%7B%22mode%22%3A%22representative%22%7D%2C%22compactness%22%3A%22compact%22%2C%22height%22%3A40%7D%2C%7B%22trackId%22%3A%22hprc_minigraph_bubbles%22%2C%22type%22%3A%22LinearBasicDisplay%22%2C%22height%22%3A50%7D%2C%7B%22trackId%22%3A%22hprc_minigraph_segments%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22data%22%3A%7B%22haplotypes%22%3A%5B%22GRCh38%22%2C%22HG00097%231%22%2C%22HG00133%231%22%5D%7D%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%2C%22scale%22%3A%7B%22domainMin%22%3A160616002%2C%22domainMax%22%3A160646753%7D%7D%7D%7D%2C%22bubbles%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A520%2C%22walks%22%3A%5B%7B%22name%22%3A%22GRCh38%230%23chr6%22%7D%2C%7B%22name%22%3A%22HG00097%231%23JBIRDD010000043.1%22%7D%2C%7B%22name%22%3A%22HG00133%231%23CM090050.1%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22frame%22%3A%22cut%22%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/graph_mouse_nnt_halos": "?config=test_data%2Fgraphgenomeview%2Fpangenome_mouse.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm39%22%2C%22loc%22%3A%22chr13%3A119%2C440%2C000-119%2C600%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mm39_ncbiRefSeq_ucsc%22%2C%22height%22%3A48%7D%2C%7B%22trackId%22%3A%22mouse_minigraph_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22nodes%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22position%22%7D%7D%7D%2C%22height%22%3A300%2C%22bubbles%22%3A%7B%22show%22%3Atrue%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/graph_mouse_nnt_lanes": "?config=test_data%2Fgraphgenomeview%2Fpangenome_mouse.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22mm39%22%2C%22loc%22%3A%22chr13%3A119%2C460%2C000-119%2C560%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22mm39_ncbiRefSeq_ucsc%22%2C%22height%22%3A60%7D%2C%7B%22trackId%22%3A%22mouse_minigraph_lanes%22%2C%22height%22%3A380%2C%22rows%22%3A%7B%22sort%22%3A%5B%22C57BL_6J_T2T%231%22%2C%22C57BL_6NJ%231%22%2C%22129S1_SvImJ%231%22%2C%22CAST_EiJ%231%22%5D%2C%22kept%22%3A%5B%22C57BL_6J_T2T%231%22%2C%22C57BL_6NJ%231%22%2C%22129S1_SvImJ%231%22%2C%22CAST_EiJ%231%22%5D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/dog_amy2b_lanes": "?config=test_data%2Fgraphgenomeview%2Fpangenome_dog.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr6%3A47%2C340%2C001-47%2C440%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22canFam4_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22dog_mc_lanes%22%2C%22height%22%3A460%2C%22rows%22%3A%7B%22sort%22%3A%5B%22Husky_Sorin%231%22%2C%22Basenji_China%231%22%2C%22Beagle_D2023-6-2%231%22%2C%22Alfie%232%22%2C%22Alfie%231%22%5D%2C%22kept%22%3A%5B%22Husky_Sorin%231%22%2C%22Basenji_China%231%22%2C%22Beagle_D2023-6-2%231%22%2C%22Alfie%232%22%2C%22Alfie%231%22%5D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/dog_amy2b_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_dog.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr6%3A47%2C370%2C001-47%2C402%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22canFam4_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22dog_mc_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22canFam4%230%23chr6%22%7D%2C%7B%22name%22%3A%22Husky_Sorin%231%23chr6%22%7D%2C%7B%22name%22%3A%22Basenji_China%231%23chr6%22%7D%2C%7B%22name%22%3A%22Alfie%231%23chr6%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A480%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/dog_fgf4_chr18_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_dog.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr18%3A20%2C722%2C001-20%2C725%2C500%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22dog_mc_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22canFam4%230%23chr18%22%7D%2C%7B%22name%22%3A%22Cairn_CA611%231%23chr18%22%7D%2C%7B%22name%22%3A%22MixedBreed_N25-0066%231%23chr18%22%7D%2C%7B%22name%22%3A%22Bernese_BD%231%23chr18%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A480%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/dog_fgf4_chr12_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_dog.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22canFam4%22%2C%22loc%22%3A%22chr12%3A33%2C932%2C001-33%2C938%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22canFam4_ncbiRefSeq_ucsc%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22dog_mc_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22canFam4%230%23chr12%22%7D%2C%7B%22name%22%3A%22Beagle_D2023-6-2%231%23chr12%22%7D%2C%7B%22name%22%3A%22Cairn_CA611%231%23chr12%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A480%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/arabidopsis_rpm1_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_arabidopsis.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22TAIR10%22%2C%22loc%22%3A%22Chr3%3A2%2C223%2C001-2%2C232%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22TAIR10_genes%22%2C%22height%22%3A110%7D%2C%7B%22trackId%22%3A%22arabidopsis_mc_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22TAIR10%230%23Chr3%22%7D%2C%7B%22name%22%3A%22Col-0.6909%231%23Chr3%22%7D%2C%7B%22name%22%3A%22KBS-Mac-74%231%23Chr3%22%7D%2C%7B%22name%22%3A%22Elh-2%231%23Chr3%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A270%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/arabidopsis_rps5_lanes": "?config=test_data%2Fgraphgenomeview%2Fpangenome_arabidopsis.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22TAIR10%22%2C%22loc%22%3A%22Chr1%3A4%2C131%2C001-4%2C157%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22arabidopsis_mc_lanes%22%2C%22height%22%3A460%2C%22rows%22%3A%7B%22sort%22%3A%5B%22Col-0.6909%231%22%2C%22TueWa1-2%231%22%2C%22KBS-Mac-74%231%22%2C%22Nyl-7%231%22%2C%22IP-Cum-1%231%22%5D%2C%22kept%22%3A%5B%22Col-0.6909%231%22%2C%22TueWa1-2%231%22%2C%22KBS-Mac-74%231%22%2C%22Nyl-7%231%22%2C%22IP-Cum-1%231%22%5D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "pangenome/arabidopsis_rps5_threads": "?config=test_data%2Fgraphgenomeview%2Fpangenome_arabidopsis.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22TAIR10%22%2C%22loc%22%3A%22Chr1%3A4%2C139%2C001-4%2C150%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22TAIR10_genes%22%2C%22height%22%3A110%7D%2C%7B%22trackId%22%3A%22arabidopsis_mc_walks%22%2C%22type%22%3A%22LinearGraphDisplay%22%2C%22layout%22%3A%7B%22mode%22%3A%22force%22%7D%2C%22walks%22%3A%5B%7B%22name%22%3A%22TAIR10%230%23Chr1%22%7D%2C%7B%22name%22%3A%22Col-0.6909%231%23Chr1%22%7D%2C%7B%22name%22%3A%22KBS-Mac-74%231%23Chr1%22%7D%2C%7B%22name%22%3A%22TueWa1-2%231%23Chr1%22%7D%5D%2C%22heightMode%22%3A%22fit%22%2C%22height%22%3A350%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "cookbook_color_by_strand": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr17%3A7%2C400%2C000-7%2C700%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ncbi_refseq_109_hg38%22%2C%22height%22%3A260%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22strand%22%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "cookbook_color_by_type": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22FeatureTrack%22%2C%22trackId%22%3A%22rmsk_hg38_ucsc%22%2C%22name%22%3A%22RepeatMasker%22%2C%22assemblyNames%22%3A%5B%22hg38%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22BedTabixAdapter%22%2C%22bedGzLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fucsc%2Fhg38%2Frmsk.bed.gz%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22index%22%3A%7B%22indexType%22%3A%22CSI%22%2C%22location%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fucsc%2Fhg38%2Frmsk.bed.gz.csi%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%7D%2C%22displays%22%3A%5B%7B%22type%22%3A%22LinearBasicDisplay%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22repClass%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22SINE%22%2C%22LINE%22%2C%22LTR%22%2C%22DNA%22%2C%22Simple_repeat%22%2C%22Low_complexity%22%5D%2C%22range%22%3A%5B%22%23e41a1c%22%2C%22%23377eb8%22%2C%22%234daf4a%22%2C%22%23984ea3%22%2C%22%23ff7f00%22%2C%22%23a65628%22%5D%2C%22names%22%3A%5B%22SINE%22%2C%22LINE%22%2C%22LTR%22%2C%22DNA%22%2C%22Simple%20repeat%22%2C%22Low%20complexity%22%5D%7D%7D%7D%7D%5D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr17%3A45%2C700%2C000-45%2C750%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22rmsk_hg38_ucsc%22%2C%22height%22%3A260%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "cookbook_color_by_type_packed": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22FeatureTrack%22%2C%22trackId%22%3A%22rmsk_hg38_ucsc%22%2C%22name%22%3A%22RepeatMasker%22%2C%22assemblyNames%22%3A%5B%22hg38%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22BedTabixAdapter%22%2C%22bedGzLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fucsc%2Fhg38%2Frmsk.bed.gz%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22index%22%3A%7B%22indexType%22%3A%22CSI%22%2C%22location%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fucsc%2Fhg38%2Frmsk.bed.gz.csi%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%7D%2C%22displays%22%3A%5B%7B%22type%22%3A%22LinearBasicDisplay%22%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22repClass%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22SINE%22%2C%22LINE%22%2C%22LTR%22%2C%22DNA%22%2C%22Simple_repeat%22%2C%22Low_complexity%22%5D%2C%22range%22%3A%5B%22%23e41a1c%22%2C%22%23377eb8%22%2C%22%234daf4a%22%2C%22%23984ea3%22%2C%22%23ff7f00%22%2C%22%23a65628%22%5D%2C%22names%22%3A%5B%22SINE%22%2C%22LINE%22%2C%22LTR%22%2C%22DNA%22%2C%22Simple%20repeat%22%2C%22Low%20complexity%22%5D%7D%7D%7D%7D%5D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr17%3A45%2C700%2C000-45%2C750%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22rmsk_hg38_ucsc%22%2C%22height%22%3A260%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -692,9 +684,7 @@ export const figureSlowSpecs: string[] = [
   "pangenes/chr5_stack",
   "pangenes/rps5_lanes",
   "pangenes/rps5_matrix",
-  "pangenome/arabidopsis_rpm1_threads",
-  "pangenome/arabidopsis_rps5_lanes",
-  "pangenome/arabidopsis_rps5_threads",
+  "pangenome/arabidopsis_rows_rps5",
   "pangenome/bovine_bola",
   "pangenome/bovine_kit",
   "pangenome/bovine_polled_chip",
@@ -703,21 +693,13 @@ export const figureSlowSpecs: string[] = [
   "pangenome/bovine_polled_wgs",
   "pangenome/bovine_tas2r46",
   "pangenome/bovine_whole_chromosome",
-  "pangenome/dog_amy2b_lanes",
-  "pangenome/dog_amy2b_threads",
-  "pangenome/dog_fgf4_chr12_threads",
-  "pangenome/dog_fgf4_chr18_threads",
-  "pangenome/fly_chkov1",
-  "pangenome/fly_chkov1_threads",
-  "pangenome/fly_cyp28d1",
-  "pangenome/fly_cyp28d1_threads",
-  "pangenome/fly_strn_mlck_threads",
+  "pangenome/dog_rows_amy2b",
+  "pangenome/dog_rows_fgf4_18",
+  "pangenome/fly_rows_cyp28d1",
   "pangenome/genomes_tomato_csr",
   "pangenome/graph_context_hop1",
   "pangenome/graph_context_none",
   "pangenome/graph_kiv2_walks",
-  "pangenome/graph_mouse_nnt_halos",
-  "pangenome/graph_mouse_nnt_lanes",
   "pangenome/host_your_own",
   "pangenome/hprc_abca7_tandem_repeat_alleles",
   "pangenome/hprc_cfhr_carriers",
@@ -728,6 +710,8 @@ export const figureSlowSpecs: string[] = [
   "pangenome/hprc_rows_flna",
   "pangenome/hprc_rows_gstt",
   "pangenome/hprc_rows_hba",
+  "pangenome/mouse_rows_myo5a",
+  "pangenome/mouse_rows_nnt",
   "pangenome/pggb_bubble_tier",
   "pangenome/pggb_carriage_lane",
   "pangenome/pggb_locus_sample_rows",
@@ -3076,6 +3060,36 @@ export const figureFrames: Record<
     "height": 884,
     "timeout": 120000
   },
+  "pangenome/mouse_rows_nnt": {
+    "width": 1000,
+    "height": 580,
+    "timeout": 120000
+  },
+  "pangenome/mouse_rows_myo5a": {
+    "width": 1000,
+    "height": 580,
+    "timeout": 120000
+  },
+  "pangenome/dog_rows_amy2b": {
+    "width": 1000,
+    "height": 670,
+    "timeout": 120000
+  },
+  "pangenome/dog_rows_fgf4_18": {
+    "width": 1000,
+    "height": 490,
+    "timeout": 120000
+  },
+  "pangenome/arabidopsis_rows_rps5": {
+    "width": 1000,
+    "height": 670,
+    "timeout": 120000
+  },
+  "pangenome/fly_rows_cyp28d1": {
+    "width": 1000,
+    "height": 760,
+    "timeout": 120000
+  },
   "pangenome/bovine_bola": {
     "width": 1400,
     "height": 1260,
@@ -3109,16 +3123,6 @@ export const figureFrames: Record<
   "pangenome/rice_pup1": {
     "width": 1400,
     "height": 720,
-    "timeout": 300000
-  },
-  "pangenome/fly_cyp28d1": {
-    "width": 1400,
-    "height": 1230,
-    "timeout": 300000
-  },
-  "pangenome/fly_chkov1": {
-    "width": 1400,
-    "height": 1230,
     "timeout": 300000
   },
   "pangenome/worm_peel1": {
@@ -3180,70 +3184,10 @@ export const figureFrames: Record<
     "height": 680,
     "timeout": 240000
   },
-  "pangenome/fly_cyp28d1_threads": {
-    "width": 1400,
-    "height": 790,
-    "timeout": 300000
-  },
-  "pangenome/fly_strn_mlck_threads": {
-    "width": 1400,
-    "height": 1024,
-    "timeout": 300000
-  },
-  "pangenome/fly_chkov1_threads": {
-    "width": 1400,
-    "height": 1156,
-    "timeout": 300000
-  },
   "pangenome/graph_kiv2_walks": {
     "width": 1400,
     "height": 930,
     "timeout": 240000
-  },
-  "pangenome/graph_mouse_nnt_halos": {
-    "width": 1400,
-    "height": 620,
-    "timeout": 300000
-  },
-  "pangenome/graph_mouse_nnt_lanes": {
-    "width": 1300,
-    "height": 720,
-    "timeout": 240000
-  },
-  "pangenome/dog_amy2b_lanes": {
-    "width": 1300,
-    "height": 800,
-    "timeout": 240000
-  },
-  "pangenome/dog_amy2b_threads": {
-    "width": 1400,
-    "height": 830,
-    "timeout": 300000
-  },
-  "pangenome/dog_fgf4_chr18_threads": {
-    "width": 1400,
-    "height": 750,
-    "timeout": 300000
-  },
-  "pangenome/dog_fgf4_chr12_threads": {
-    "width": 1400,
-    "height": 830,
-    "timeout": 300000
-  },
-  "pangenome/arabidopsis_rpm1_threads": {
-    "width": 1400,
-    "height": 660,
-    "timeout": 300000
-  },
-  "pangenome/arabidopsis_rps5_lanes": {
-    "width": 1300,
-    "height": 700,
-    "timeout": 240000
-  },
-  "pangenome/arabidopsis_rps5_threads": {
-    "width": 1400,
-    "height": 740,
-    "timeout": 300000
   },
   "cookbook_color_by_strand": {
     "width": 1500,
@@ -3503,8 +3447,6 @@ export const figureCallouts: Record<string, object[]> = {
   "pangenome/rice_sd1": [{"type":"text","text":"SD1","fontSize":18,"leader":true,"anchor":{"trackId":"GCF_034140825.1-ncbiRefSeq","feature":"LOC4325003"},"dx":150,"dy":35},{"type":"text","text":"sd1-d, a 383 bp deletion","fontSize":18,"leader":true,"anchor":{"trackId":"rice_pangenome_vcf","loc":"chr1:39,013,200","row":"IR64"},"dx":300,"dy":0},{"type":"text","text":"sd1-d: these 383 bp skipped","fontSize":18,"leader":true,"anchor":{"trackId":"rice_minigraph_walks","graphNode":"25454"},"dx":-260,"dy":-70}],
   "pangenome/rice_qsw5": [{"type":"text","text":"qSW5","fontSize":18,"leader":true,"anchor":{"trackId":"GCF_034140825.1-ncbiRefSeq","feature":"LOC4338011"},"dx":150,"dy":35},{"type":"text","text":"no deletion","fontSize":18,"leader":true,"anchor":{"trackId":"rice_pangenome_vcf","loc":"chr5:5,380,100","row":"Kasalath"},"dx":300,"dy":0},{"type":"text","text":"950 bp deletion","fontSize":18,"leader":true,"anchor":{"trackId":"rice_pangenome_vcf","loc":"chr5:5,380,100","row":"CX20"},"dx":300,"dy":0},{"type":"text","text":"1,212 bp deletion, AGIS-1.0's","fontSize":18,"leader":true,"anchor":{"trackId":"rice_pangenome_vcf","loc":"chr5:5,380,100","row":"Balilla"},"dx":300,"dy":0},{"type":"text","text":"950 bp deletion: this 766 bp path","fontSize":18,"leader":true,"anchor":{"trackId":"rice_minigraph_walks","graphNode":"ins:98372:766:98374","alignY":"bottom"},"dx":200,"dy":80}],
   "pangenome/rice_pup1": [{"type":"text","text":"PSTOL1, in Kasalath's own sequence","fontSize":18,"leader":true,"anchor":{"trackId":"rice_lanes","lane":"Kasalath","loc":"chr12:15,862,900"},"dx":220,"dy":-40},{"type":"text","text":"PI653432's PSTOL1","fontSize":18,"leader":true,"anchor":{"trackId":"rice_lanes","lane":"PI653432","loc":"chr12:15,843,000"},"dx":220,"dy":-30}],
-  "pangenome/fly_cyp28d1": [{"type":"text","text":"A1, 11 kb longer","fontSize":18,"leader":true,"anchor":{"trackId":"fly_pangenome_vcf","loc":"chr2L:5,210,350","row":"Canton-S_A1"},"dx":-300,"dy":0},{"type":"text","text":"A2, 15 kb longer","fontSize":18,"leader":true,"anchor":{"trackId":"fly_pangenome_vcf","loc":"chr2L:5,210,350","row":"BOG1_A2"},"dx":-300,"dy":-15},{"type":"text","text":"B1, 38 kb longer","fontSize":18,"leader":true,"anchor":{"trackId":"fly_pangenome_vcf","loc":"chr2L:5,210,350","row":"BER1_B1"},"dx":-300,"dy":30},{"type":"text","text":"B4, 6.1 kb longer","fontSize":18,"leader":true,"anchor":{"trackId":"fly_pangenome_vcf","loc":"chr2L:5,212,100","row":"RVC3_B4"},"dx":200,"dy":40},{"type":"text","text":"A2's and CantonS_Yunnan's 15.7 kb","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"ins:13610:15668:13612+","dx":25},"dx":125,"dy":0},{"type":"text","text":"5.3 to 38 kb insertions","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"ins:13611:10770+"},"dx":-240,"dy":35}],
-  "pangenome/fly_chkov1": [{"type":"text","text":"the Doc, 4.5 kb, which some strains skip","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"63071~250442+"},"dx":0,"dy":60}],
   "pangenome/worm_peel1": [{"type":"text","text":"strains without it","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_pangenome_vcf","loc":"chrI:2,348,000","row":"CB4856"},"dx":300,"dy":0},{"type":"text","text":"strains with N2's element","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_pangenome_vcf","loc":"chrI:2,348,000","row":"AB1"},"dx":300,"dy":0},{"type":"text","text":"N2's 19 kb element","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_minigraph_graph","graphNode":"3558~221733+"},"dx":-140,"dy":-75},{"type":"text","text":"the short paths in its place","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_minigraph_graph","graphNode":"ins:3557:1242:3559+","dx":-80},"dx":-80,"dy":95}],
   "pangenome/worm_plg1": [{"type":"text","text":"plg-1","fontSize":18,"leader":true,"anchor":{"trackId":"ce11_ncbiRefSeq_ucsc","feature":"plg-1"},"dx":150,"dy":35},{"type":"text","text":"Cer1, 8.9 kb, in N2","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_minigraph_graph","graphNode":"37378~323537+"},"dx":60,"dy":62},{"type":"text","text":"plugging strains rejoin here","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_minigraph_graph","graphNode":"37380+","dx":-30},"dx":200,"dy":-120},{"type":"text","text":"strains without it","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_pangenome_vcf","loc":"chrIII:8,857,000","row":"CB4856"},"dx":200,"dy":0},{"type":"text","text":"strains with N2's Cer1","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_pangenome_vcf","loc":"chrIII:8,857,000","row":"AB1"},"dx":200,"dy":0}],
   "pangenome/worm_plg1_reads": [{"type":"text","text":"MY2693 skips the Cer1","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_minigraph_walks","loc":"chrIII:8,857,000","fracY":0.45},"dx":0,"dy":60},{"type":"text","text":"no reads inside; read pairs span it","fontSize":18,"leader":true,"anchor":{"trackId":"celegans_my2693_illumina","loc":"chrIII:8,857,000","fracY":0.5},"dx":-100,"dy":0}],
@@ -3515,12 +3457,7 @@ export const figureCallouts: Record<string, object[]> = {
   "pangenome/tomato_csr_graph": [{"type":"text","text":"Micro-Tom's sequence at CSR's 3' end","fontSize":18,"leader":true,"anchor":{"trackId":"tomato_minigraph_walks","graphNode":"863865+"},"dx":0,"dy":-60},{"type":"text","text":"CSR-D: 22 bp in place of 1,464 bp","fontSize":18,"leader":true,"anchor":{"trackId":"tomato_minigraph_walks","graphNode":"954918+"},"dx":0,"dy":90}],
   "multiway_synteny/tomato_csr_stack": [{"type":"text","text":"CSR-D, a 1.4 kb deletion","fontSize":18,"leader":true,"anchor":{"view":[0,1],"trackId":"tomato_liftoff_TS-623","loc":"chr11:59,001,300-59,002,760","fracY":1},"dx":160,"dy":60}],
   "multiway_synteny/tomato_sb1_stack": [{"type":"text","text":"1 copy","fontSize":16,"leader":true,"anchor":{"view":[0,1],"trackId":"tomato_liftoff_TS-60","feature":"STM3"},"dx":55,"dy":14},{"type":"text","text":"2 copies","fontSize":16,"leader":true,"anchor":{"view":[0,2],"trackId":"tomato_liftoff_M82","feature":"STM3","loc":"chr1:80,049,700"},"dx":55,"dy":0},{"type":"text","text":"3 copies","fontSize":16,"leader":true,"anchor":{"view":[0,3],"trackId":"tomato_liftoff_Heinz1706","feature":"STM3","loc":"chr1:80,788,400"},"dx":55,"dy":0}],
-  "pangenome/fly_cyp28d1_threads": [{"type":"text","text":"A1's 10.8 kb and B4's 6.1 kb","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"ins:13611:10770+"},"dx":240,"dy":-20},{"type":"text","text":"A2's own 15.7 kb","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"ins:13610:15668:13612+","dx":-68,"dy":-62},"dx":-260,"dy":40}],
-  "pangenome/fly_strn_mlck_threads": [{"type":"text","text":"BDSC_156's 7.5 kb DM412 insertion","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"ins:192514:7511+"},"dx":180,"dy":40}],
-  "pangenome/fly_chkov1_threads": [{"type":"text","text":"dm6's Doc, which Canton-S_A1 shares","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"63071~250442+","dy":-12},"dx":60,"dy":140},{"type":"text","text":"the threads that pass over it","fontSize":18,"leader":true,"anchor":{"trackId":"fly_minigraph_walks","graphNode":"63071~250442+","dy":-60},"dx":230,"dy":-20}],
   "pangenome/graph_kiv2_walks": [{"type":"box","pad":2,"anchor":{"selector":"[data-testid=\"graph-haplotype-switch\"]"}},{"type":"text","text":"HG00133 alone: 105 kb","fontSize":16,"leader":true,"anchor":{"graphNode":"ins:165804416:105375+"},"dx":110,"dy":0},{"type":"text","text":"HG00097 alone: 22 kb","fontSize":16,"leader":true,"anchor":{"graphNode":"ins:165802075:22201+"},"dx":-200,"dy":80}],
-  "pangenome/graph_mouse_nnt_halos": [{"type":"text","text":"Exons C57BL/6J lacks","fontSize":18,"leader":true,"anchor":{"graphNode":"ins:210512431:16471:130037902+"},"dx":90,"dy":40}],
-  "pangenome/graph_mouse_nnt_lanes": [{"type":"text","text":"No wedge: same as mm39","leader":true,"fontSize":18,"anchor":{"trackId":"mouse_minigraph_lanes","loc":"chr13:119,507,000","fracY":0.25},"dx":300,"dy":0},{"type":"text","text":"Wedge: the exons C57BL/6J lacks","leader":true,"fontSize":18,"anchor":{"trackId":"mouse_minigraph_lanes","loc":"chr13:119,507,000","fracY":0.45},"dx":300,"dy":10}],
 }
 
 // What a figure's clicks open or change that its session does not hold, or the

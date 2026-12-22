@@ -102,6 +102,43 @@
     "hg38_L1_density": "L1 per kb",
     "hg38_Simple_repeat_density": "Simple repeats per kb"
   },
+  "https://jbrowse.org/demos/gene_rows/arabidopsis/config.json": {
+    "genes_Col-0.6909": "Genes (Col-0.6909)",
+    "genes_KBS-Mac-74": "Genes (KBS-Mac-74)",
+    "genes_Nyl-7": "Genes (Nyl-7)",
+    "genes_TAIR10": "Genes (TAIR10)",
+    "genes_TueWa1-2": "Genes (TueWa1-2)",
+    "rps5_rows": "RPS5, one assembly per row"
+  },
+  "https://jbrowse.org/demos/gene_rows/dog/config.json": {
+    "amy2b_rows": "AMY2B, one assembly per row",
+    "fgf4_12_rows": "FGF4 on chromosome 12, one assembly per row",
+    "fgf4_18_rows": "FGF4 on chromosome 18, one assembly per row",
+    "genes_Alfie.1": "Genes (Alfie.1)",
+    "genes_Basenji_China.1": "Genes (Basenji_China.1)",
+    "genes_Beagle_D2023-6-2.1": "Genes (Beagle_D2023-6-2.1)",
+    "genes_Cairn_CA611.1": "Genes (Cairn_CA611.1)",
+    "genes_Wolf_GW.1": "Genes (Wolf_GW.1)",
+    "genes_canFam4": "Genes (canFam4)"
+  },
+  "https://jbrowse.org/demos/gene_rows/fly/config.json": {
+    "cyp28d1_rows": "Cyp28d1, one assembly per row",
+    "genes_BER1_B1": "Genes (BER1_B1)",
+    "genes_BOG1_A2": "Genes (BOG1_A2)",
+    "genes_Canton-S_A1": "Genes (Canton-S_A1)",
+    "genes_KSA2": "Genes (KSA2)",
+    "genes_RVC3_B4": "Genes (RVC3_B4)",
+    "genes_dm6": "Genes (dm6)"
+  },
+  "https://jbrowse.org/demos/gene_rows/mouse/config.json": {
+    "genes_C57BL_6J_T2T": "Genes (C57BL_6J_T2T)",
+    "genes_C57BL_6NJ": "Genes (C57BL_6NJ)",
+    "genes_CAST_EiJ": "Genes (CAST_EiJ)",
+    "genes_DBA_2J": "Genes (DBA_2J)",
+    "genes_mm39": "Genes (mm39)",
+    "myo5a_rows": "Myo5a, one assembly per row",
+    "nnt_rows": "Nnt, one assembly per row"
+  },
   "https://jbrowse.org/demos/grape_peach_cacao/config.json": {
     "GCF_000208745.1-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
     "GCF_000346465.2-ncbiRefSeq": "NCBI RefSeq - RefSeq All",

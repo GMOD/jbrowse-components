@@ -23,18 +23,6 @@
     "loaded": "latest",
     "version": "13.2.1"
   },
-  "pangenome/arabidopsis_rpm1_threads": {
-    "loaded": "latest",
-    "version": "13.4.0"
-  },
-  "pangenome/arabidopsis_rps5_lanes": {
-    "loaded": "latest",
-    "version": "13.4.0"
-  },
-  "pangenome/arabidopsis_rps5_threads": {
-    "loaded": "latest",
-    "version": "13.4.0"
-  },
   "pangenome/bovine_bola": {
     "loaded": "latest",
     "version": "13.24.1"
@@ -51,42 +39,6 @@
     "loaded": "latest",
     "version": "13.24.1"
   },
-  "pangenome/dog_amy2b_lanes": {
-    "loaded": "latest",
-    "version": "13.4.0"
-  },
-  "pangenome/dog_amy2b_threads": {
-    "loaded": "latest",
-    "version": "13.4.0"
-  },
-  "pangenome/dog_fgf4_chr12_threads": {
-    "loaded": "latest",
-    "version": "13.4.0"
-  },
-  "pangenome/dog_fgf4_chr18_threads": {
-    "loaded": "latest",
-    "version": "13.4.0"
-  },
-  "pangenome/fly_chkov1": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/fly_chkov1_threads": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/fly_cyp28d1": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/fly_cyp28d1_threads": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/fly_strn_mlck_threads": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
   "pangenome/graph_context_hop1": {
     "loaded": "latest",
     "version": "13.24.1"
@@ -94,14 +46,6 @@
   "pangenome/graph_context_none": {
     "loaded": "latest",
     "version": "13.24.1"
-  },
-  "pangenome/graph_mouse_nnt_halos": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/graph_mouse_nnt_lanes": {
-    "loaded": "latest",
-    "version": "13.2.1"
   },
   "pangenome/pggb_bubble_tier": {
     "loaded": "latest",

@@ -108,7 +108,6 @@ const EXTERNAL_PLUGIN_PAGES = new Map([
   ['tutorials/pangenome_cactus.md', GRAPH_SRC],
   ['tutorials/pangenome_cattle.md', GRAPH_SRC],
   ['tutorials/pangenome_celegans.md', GRAPH_SRC],
-  ['tutorials/pangenome_mouse.md', GRAPH_SRC],
   ['tutorials/pangenome_prepare_graph.md', GRAPH_SRC],
   ...[
     'tutorials/genomes_proteins.md',

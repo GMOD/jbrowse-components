@@ -29,15 +29,6 @@ const rice: Species = {
   vcfHeight: 600,
 }
 
-const fly: Species = {
-  config: local('test_data/graphgenomeview/pangenome_fly.json'),
-  assembly: 'dm6',
-  genes: 'dm6_ncbiRefSeq_ucsc',
-  vcf: 'fly_pangenome_vcf',
-  graph: 'fly_minigraph_walks',
-  vcfHeight: 560,
-}
-
 const worm: Species = {
   config: local('test_data/graphgenomeview/pangenome_celegans.json'),
   assembly: 'ce11',
@@ -45,7 +36,7 @@ const worm: Species = {
   vcf: 'celegans_pangenome_vcf',
   graph: 'celegans_minigraph_graph',
   vcfHeight: 640,
-  // the key lists two marks the fly and rice cuts lack
+  // the key lists two marks the rice cut lacks
   graphHeight: 330,
 }
 
@@ -329,12 +320,7 @@ const SD1_RECORD = 'chr1:39,013,200'
 // the other "also at"
 const PUP1_LOC = 'chr12:15,760,001-15,980,000'
 const RICE_LANES = 'rice_lanes'
-// dm6's Doc at CHKov1, chr3R:25,324,411-25,328,923
-const DOC_NODE = '63071~250442+'
 const QSW5_RECORD = 'chr5:5,380,100'
-// just inside the record's two ends, chr2L:5,210,250-5,212,230
-const CYP28D1_LEFT = 'chr2L:5,210,350'
-const CYP28D1_RIGHT = 'chr2L:5,212,100'
 const PEEL1_RECORD = 'chrI:2,348,000'
 // just inside the record's left edge, so each head lands beside its row's name
 const SUP35_EDGE = 'chrIII:11,104,600'
@@ -431,57 +417,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         "PI653432's PSTOL1",
         220,
         -30,
-      ),
-    ],
-  }),
-  // ALEN 1978 (dm6), then 12748 (Canton-S_A1's form), 7257, 17241
-  // (BOG1_A2's), 40016 (BER1_B1's), 8042 (RVC3_B4's), 5256. In the walk
-  // graph A2 and CantonS_Yunnan take 15,670 bp of their own from 13610 to
-  // 13612, and 5.3, 6.1, 10.8 and 38 kb insertions all leave after 13611.
-  locusSpec({
-    name: 'pangenome/fly_cyp28d1',
-    species: fly,
-    loc: 'chr2L:5,200,001-5,220,000',
-    sortAt: 5_210_500,
-    graphSpan: 20_000,
-    annotations: [
-      // heads on the record's left edge, B4's on its right, as BER1_B1 and
-      // RVC3_B4 are adjacent rows
-      rowCallout(fly, CYP28D1_LEFT, 'Canton-S_A1', 'A1, 11 kb longer', -300),
-      rowCallout(fly, CYP28D1_LEFT, 'BOG1_A2', 'A2, 15 kb longer', -300, -15),
-      rowCallout(fly, CYP28D1_LEFT, 'BER1_B1', 'B1, 38 kb longer', -300, 30),
-      rowCallout(fly, CYP28D1_RIGHT, 'RVC3_B4', 'B4, 6.1 kb longer', 200, 40),
-      graphCallout(
-        fly,
-        'ins:13610:15668:13612+',
-        "A2's and CantonS_Yunnan's 15.7 kb",
-        125,
-        0,
-        // right of the node's own "15.7 kb"
-        { dx: 25 },
-      ),
-      graphCallout(
-        fly,
-        'ins:13611:10770+',
-        '5.3 to 38 kb insertions',
-        -240,
-        35,
-      ),
-    ],
-  }),
-  locusSpec({
-    name: 'pangenome/fly_chkov1',
-    species: fly,
-    loc: 'chr3R:25,320,001-25,335,000',
-    sortAt: 25_326_000,
-    graphSpan: 15_000,
-    annotations: [
-      graphCallout(
-        fly,
-        DOC_NODE,
-        'the Doc, 4.5 kb, which some strains skip',
-        0,
-        60,
       ),
     ],
   }),
@@ -780,183 +715,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
         },
         dx: 0,
         dy: 90,
-      },
-    ],
-  }),
-]
-
-const WALKS_TRACK = fly.graph
-
-interface FlyThreadsLocus {
-  name: string
-  loc: string
-  sortAt: number
-  // assemblies with a thread and a callset row, dm6 aside
-  assemblies: string[]
-  // an assembly's contig where it is not named for the dm6 arm, as GUM_HiFi's
-  // unsplit chr3
-  contigs?: Record<string, string>
-  annotations: Annotation[]
-  graphHeight?: number
-  // the callset's rows, beside the threads
-  callset?: boolean
-}
-
-const loopCallout = (
-  node: string,
-  text: string,
-  dx: number,
-  dy: number,
-  at: { dx?: number; dy?: number } = {},
-): Annotation => ({
-  type: 'text',
-  text,
-  fontSize: 18,
-  leader: true,
-  anchor: { trackId: WALKS_TRACK, graphNode: node, ...at },
-  dx,
-  dy,
-})
-
-function flyThreadsSpec({
-  name,
-  loc,
-  sortAt,
-  assemblies,
-  contigs = {},
-  annotations,
-  graphHeight = 520,
-  callset = true,
-}: FlyThreadsLocus): ScreenshotSpec {
-  const refName = loc.split(':')[0]!
-  const vcfHeight = callset ? 40 + 22 * assemblies.length : 0
-  return {
-    mode: 'url',
-    name,
-    url: sessionSpec(fly.config, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'dm6',
-          loc,
-          tracks: [
-            { trackId: fly.genes, height: 70 },
-            ...(callset
-              ? [
-                  {
-                    trackId: fly.vcf,
-                    height: vcfHeight,
-                    rows: {
-                      field: 'haplotype',
-                      kept: assemblies,
-                      sort: assemblies,
-                    },
-                    sortRowsBy: { refName, pos: sortAt },
-                  },
-                ]
-              : []),
-            graphTrack(WALKS_TRACK, {
-              layout: { mode: 'force' },
-              walks: [
-                { name: `dm6#1#${refName}` },
-                ...assemblies.map(a => ({
-                  name: `${a}#1#${contigs[a] ?? refName}`,
-                })),
-              ],
-              heightMode: 'fit',
-              height: graphHeight,
-            }),
-          ],
-        },
-      ],
-    }),
-    readySelector: GRAPH_DRAWN,
-    readyTimeout: 300000,
-    viewportWidth: 1400,
-    viewportHeight: (callset ? 420 : 350) + vcfHeight + graphHeight,
-    tooltip: 'hide',
-    actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
-    annotations,
-  }
-}
-
-// From the walk file: A1 (10.8 kb) and B4 (6.1 kb) leave dm6 after 13611 and
-// rejoin at 13612; A2 takes 15.7 kb of its own from 13610 to 13612, skipping
-// 13611. The graph track folds each run of unbranched segments into one node,
-// named first~last for a reference run and ins:<segment before>:<bp>[:<segment
-// after>] for a walk's own.
-
-export const flyThreadsSpecs: ScreenshotSpec[] = [
-  flyThreadsSpec({
-    name: 'pangenome/fly_cyp28d1_threads',
-    loc: 'chr2L:5,200,001-5,220,000',
-    sortAt: 5_210_500,
-    assemblies: ['Canton-S_A1', 'RVC3_B4', 'BOG1_A2'],
-    // the callset colors its cells by allele and its rows by thread, two
-    // color systems for three rows the threads already show
-    callset: false,
-    graphHeight: 440,
-    annotations: [
-      loopCallout('ins:13611:10770+', "A1's 10.8 kb and B4's 6.1 kb", 240, -20),
-      // A2's lane runs outside the node's own line, so the head lands on the
-      // loop's left side
-      loopCallout('ins:13610:15668:13612+', "A2's own 15.7 kb", -260, 40, {
-        dx: -68,
-        dy: -62,
-      }),
-    ],
-  }),
-  // BDSC_156 leaves dm6 at chr2R:15,953,908 for 7.5 kb and returns to the
-  // same base.
-  flyThreadsSpec({
-    name: 'pangenome/fly_strn_mlck_threads',
-    loc: 'chr2R:15,948,001-15,960,000',
-    sortAt: 15_953_908,
-    assemblies: ['BDSC_156', 'BDSC_1282'],
-    annotations: [
-      loopCallout(
-        'ins:192514:7511+',
-        "BDSC_156's 7.5 kb DM412 insertion",
-        180,
-        40,
-      ),
-    ],
-  }),
-  // The seven assemblies without dm6's Doc step over it.
-  flyThreadsSpec({
-    name: 'pangenome/fly_chkov1_threads',
-    loc: 'chr3R:25,320,001-25,335,000',
-    sortAt: 25_326_000,
-    assemblies: [
-      'Canton-S_A1',
-      'OreR',
-      'BOG1_A2',
-      'BDSC_1349',
-      'BDSC_554',
-      'BDSC_6027',
-      'GUM_HiFi',
-      'SAM_HiFi',
-    ],
-    contigs: { GUM_HiFi: 'chr3', SAM_HiFi: 'chr3' },
-    annotations: [
-      {
-        type: 'text',
-        text: "dm6's Doc, which Canton-S_A1 shares",
-        fontSize: 18,
-        leader: true,
-        // dm6's and Canton-S_A1's are the band's top two threads
-        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -12 },
-        dx: 60,
-        dy: 140,
-      },
-      {
-        type: 'text',
-        text: 'the threads that pass over it',
-        fontSize: 18,
-        leader: true,
-        anchor: { trackId: WALKS_TRACK, graphNode: DOC_NODE, dy: -60 },
-        dx: 230,
-        dy: -20,
       },
     ],
   }),

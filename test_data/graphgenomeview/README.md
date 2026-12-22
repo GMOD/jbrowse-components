@@ -27,16 +27,12 @@ These configs live here:
 - `celegans_synteny_loci.json` — ce11, and the Lee et al. DL238 and MY2693
   contigs at the chrII bubble where DL238 has ~83 kb MY2693 lacks
   (`scripts/build_celegans_chrII_bubble.sh`).
-- `pangenome_mouse.json`, `pangenome_cattle.json`, `pangenome_rice.json`,
-  `pangenome_fly.json`, `pangenome_celegans.json` — one per tutorial page: the
-  reference, its minigraph graph, bubbles and alleles, the callset where there
-  is one, and the page's lane assemblies with their genes. Each searches gene
-  names through trix indexes in a `trix/` folder beside its graph's data on
-  jbrowse.org, built by `jbrowse text-index` over the config's gene tracks.
-- `pangenome_dog.json` — canFam4, its genes, and the dog Minigraph-Cactus
-  graph's walk file as a graph track and as lanes, with its bubbles, for
-  `tutorials/pangenome_dog.md`. It searches genes through the canFam4 hub's trix
-  index.
+- `pangenome_cattle.json`, `pangenome_rice.json`, `pangenome_celegans.json` —
+  one per tutorial page: the reference, its minigraph graph, bubbles and
+  alleles, the callset where there is one, and the page's lane assemblies with
+  their genes. Each searches gene names through trix indexes in a `trix/` folder
+  beside its graph's data on jbrowse.org, built by `jbrowse text-index` over the
+  config's gene tracks.
 
 Every `GfaTabixAdapter` track here lists `LinearGraphDisplay` first, so turning
 it on opens the graph, and `LinearBasicDisplay` second, the segments lane the

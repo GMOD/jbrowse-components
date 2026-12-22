@@ -487,20 +487,19 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0, 0.85],
   },
   pangenome_mouse: {
-    // The Nnt bubble in the graph pane, its halo and callout, left of the key.
-    src: 'pangenome/graph_mouse_nnt_halos.png',
-    caption:
-      'The C57BL/6J Nnt deletion in the mouse strain pangenome, as bubbles and as a graph.',
-    band: [0.6, 0.95],
-    xband: [0.43, 0.71],
-    position: 'center',
+    // C57BL/6J's row over C57BL/6NJ's, with the gap between them that holds the
+    // five exons.
+    src: 'pangenome/mouse_rows_nnt.png',
+    caption: 'Nnt in C57BL/6J, which lacks five exons, and in C57BL/6NJ.',
+    band: [0.5, 0.78],
+    xband: [0.2, 0.9],
   },
   pangenome_fly: {
-    // Cyp28d1 over the callset's duplication alleles, row labels cut.
-    src: 'pangenome/fly_cyp28d1.png',
-    band: [0.1, 0.45],
-    xband: [0.28, 0.68],
-    position: 'center',
+    // dm6 and founders A4 and B4, below the ruler and left of the gene key.
+    src: 'pangenome/fly_rows_cyp28d1.png',
+    caption: 'Cyp28d1 on dm6 and two strains with different duplications.',
+    band: [0.22, 0.57],
+    xband: [0, 0.56],
   },
   pangenome_rice: {
     // GW5 over the callset's three grain-width alleles, row labels cut.
@@ -535,20 +534,18 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   pangenome_dog: {
-    // AMY2B's threads: Basenji_China#1's one-copy loop inside Alfie#1's
-    // five-copy loop, under the gene's exons.
-    src: 'pangenome/dog_amy2b_threads.png',
-    band: [0.42, 0.9],
-    xband: [0.15, 0.6],
-    position: 'center',
+    // The Basenji's two copies over the beagle's three and Alfie's six.
+    src: 'pangenome/dog_rows_amy2b.png',
+    caption: 'AMY2B in a Basenji, a beagle and a Labrador.',
+    band: [0.57, 0.97],
+    xband: [0, 0.97],
   },
   pangenome_arabidopsis: {
-    // RPS5's threads: KBS-Mac-74's bypass of the gene beside TueWa1-2's
-    // 6.2 kb loop at its 3' end.
-    src: 'pangenome/arabidopsis_rps5_threads.png',
-    band: [0.55, 0.9],
-    xband: [0.3, 0.75],
-    position: 'center',
+    // TAIR10 with RPS5 over KBS-Mac-74 without it, left of the gene key.
+    src: 'pangenome/arabidopsis_rows_rps5.png',
+    caption: 'RPS5 on TAIR10, and an accession that lacks it.',
+    band: [0.24, 0.5],
+    xband: [0, 0.7],
   },
   pangenome_celegans: {
     // peel-1 and zeel-1 over the callset's alleles without the element, row
