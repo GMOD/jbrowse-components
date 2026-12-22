@@ -717,12 +717,11 @@ test("a rect floors at 2px, and 3px in a row whose rects leave room at this zoom
   const { rowKeys } = model.rowKeySpace
   expect(table.sparse[rowKeys.lookup('sparse')!]).toBe(1)
   expect(table.sparse[rowKeys.lookup('dense')!]).toBe(0)
-  expect(model.renderState.rectMinWidthPx).toBe(2)
   expect(model.renderState.minWidthPx).toBe(1)
 
   const one = loaded(display({ rows: '' }), features(sparse))
   expect(one.rowTable).toBeUndefined()
-  expect(one.renderState.rectMinWidthPx).toBe(3)
+  expect([...one.renderState.rowTable!.sparse]).toEqual([1])
   const crowded = loaded(display({ rows: '' }), features(dense))
-  expect(crowded.renderState.rectMinWidthPx).toBe(2)
+  expect(crowded.renderState.rowTable).toBeUndefined()
 })

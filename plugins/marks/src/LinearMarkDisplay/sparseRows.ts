@@ -26,8 +26,8 @@ function pooledSpans(layers: readonly StoredLayer[]) {
 
 /**
  * Each row key's gaps between the instances of the marks `isRect` names, on
- * the region's own sequence, the overlapping and abutting ones merged. An
- * unsplit region's instances are key 0.
+ * the region's own sequence, the overlapping and abutting ones merged. Where
+ * nothing splits the features a key is the row, 0 with no `row` lane.
  */
 export function rowGapsOf(
   region: MarkRegionData,

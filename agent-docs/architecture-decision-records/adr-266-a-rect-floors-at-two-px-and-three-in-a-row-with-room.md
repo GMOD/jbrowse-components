@@ -29,8 +29,7 @@ exons read while TTN's 1px intron gaps stay open.
 - **A `rect` floors at 2px; bars, rules and coverage bins keep 1px.** Bars
   and bins abut, and a floored quad grows off its start, so a wider floor
   would paint each into its neighbour (`barMark.ts`'s strip comment). A rect
-  is a feature with paper beside it. The mark display sends the rect its own
-  `rectMinWidthPx`; `minWidthPx` stays the bars' and rules'.
+  is a feature with paper beside it. `minWidthPx` stays the bars' and rules'.
 - **3px where the row leaves room.** Per row, the lower quartile of the gaps
   between the row's rects (every `rect` mark drawing at this zoom pooled,
   overlapping and abutting ones merged, each region on its own sequence) is at least 4px at the
@@ -44,8 +43,10 @@ exons read while TTN's 1px intron gaps stay open.
   255, so the span shader floors it at `SPARSE_RECT_MIN_WIDTH_PX` and the
   Canvas2D painter, its ink and the SVG export (which paints through it) read
   `RowTable.sparse`. No instance byte changes, so a zoom crossing uploads one
-  small texture. Where nothing splits the rows there is no table, and the one
-  row's decision is the rect's uniform floor.
+  small texture. Where nothing splits the features, a stack's rows get a table
+  of their own while one of them leaves room (`drawnRowTable`), each row on
+  itself, so a packed plot's sparse rows floor wider than its crowded first
+  row. Past 2,048 rows it has none and every rect floors at 2px.
 - **One home for the floors and the rule.** `rowRect.slang` declares
   `MIN_RECT_WIDTH_PX` and `SPARSE_RECT_MIN_WIDTH_PX`, which the feature
   display's `rect.slang` imports, replacing its own `MIN_RECT_WIDTH_PX` and

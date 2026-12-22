@@ -11,6 +11,7 @@ import {
   spanMark,
   withPassId,
 } from '@jbrowse/render-core/marks'
+import { MIN_RECT_WIDTH_PX } from '@jbrowse/render-core/shaders/rowRectConsts'
 
 import { layerColorScale } from './markColor.ts'
 import { MARK_SPECS } from './markSpecs.ts'
@@ -62,7 +63,7 @@ export type StoredLayer = HitIndexed<EncodedChannels> &
 type ChannelLane = Exclude<LaneName, 'index'> | 'x2Region'
 
 // A bar, rule or bin narrower than a pixel still paints one. A rect floors at
-// render-core's MIN_RECT_WIDTH_PX instead (`rectMinWidthPx`): bars and bins
+// render-core's MIN_RECT_WIDTH_PX, and wider in a row with room: bars and bins
 // abut, so a wider floor would paint each into its neighbour, where a rect is
 // a feature with paper beside it.
 export const MIN_MARK_WIDTH_PX = 1
@@ -136,11 +137,6 @@ export interface MarkRenderState extends MarkFrame {
   bpPerPx: number
   origin: number
   minWidthPx: number
-  /**
-   * A `rect`'s floor where no row table carries one per row: MIN_RECT_WIDTH_PX,
-   * or SPARSE_RECT_MIN_WIDTH_PX where the one row leaves room.
-   */
-  rectMinWidthPx: number
   /** Mark `i`'s px number: a point's `encoding.size`, a rule's, a line's or a link's `encoding.strokeWidth`. */
   markSizes: number[]
   /** Mark `i`'s size scale, where its `encoding.strokeWidth` names a field. */
@@ -158,7 +154,7 @@ export interface MarkRenderState extends MarkFrame {
   rowProportions: number[]
   /** The px the rows are scrolled up by, 0 wherever they fit the plot. */
   scrollTop: number
-  /** What each `row` key draws on under `rows` or a facet; absent, `row` is the band. */
+  /** What each `row` key draws on, and which rows leave room; absent, `row` is the band. */
   rowTable?: RowTable
 }
 
@@ -572,7 +568,7 @@ function shapeMark<R, S extends MarkFrame>(
           colorScale: regionColorScale(s, d, i),
           rowHeight: s.rowHeight,
           rowProportion: s.rowProportions[i]!,
-          minWidthPx: s.rectMinWidthPx,
+          minWidthPx: MIN_RECT_WIDTH_PX,
           seamPx: 0,
           scrollTop: s.scrollTop,
           rowTable: s.rowTable,

@@ -1,7 +1,6 @@
 import { featureGlyphMarks } from '@jbrowse/plugin-features'
 import { MIN_MARK_WIDTH_PX, buildLensedMarkList } from '@jbrowse/plugin-marks'
 import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
-import { MIN_RECT_WIDTH_PX } from '@jbrowse/render-core/shaders/rowRectConsts'
 
 import { syntenyRibbonMarks } from '../LinearSyntenyDisplay/syntenyRibbonMarks.ts'
 import { laneTrackBlockSpan } from './laneTracks.ts'
@@ -85,7 +84,6 @@ function stripStateOf(
     bpPerPx: 0,
     origin: scale?.origin ?? 0,
     minWidthPx: MIN_MARK_WIDTH_PX,
-    rectMinWidthPx: MIN_RECT_WIDTH_PX,
     markSizes: laneTracks.markSizes,
     sizeScales: [],
     linkRegions: [],

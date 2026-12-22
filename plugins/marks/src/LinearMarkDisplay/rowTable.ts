@@ -101,6 +101,38 @@ export function facetRowTable(
   )
 }
 
+/** 1 at each of `keys` keys that `sparse` lists. */
+export function sparseFlags(sparse: readonly number[], keys: number) {
+  const flags = new Uint8Array(keys)
+  for (const key of sparse) {
+    if (key < keys) {
+      flags[key] = 1
+    }
+  }
+  return flags
+}
+
+// A plot fits its stack to its height, so a deeper one draws rows far under a
+// pixel, and a `row` field may hold any number.
+const MAX_STACK_ROWS = 2048
+
+/**
+ * The table for `rows` stacked rows nothing splits, each on its own slot, the
+ * `sparse` ones flagged; undefined past MAX_STACK_ROWS.
+ */
+export function stackRowTable(
+  rows: number,
+  sparse: readonly number[],
+): RowTable | undefined {
+  return rows <= MAX_STACK_ROWS
+    ? buildRowTable(
+        Uint32Array.from({ length: rows }, (_, row) => row),
+        undefined,
+        sparseFlags(sparse, rows),
+      )
+    : undefined
+}
+
 /**
  * 1 at each key the table draws, or undefined where every loaded instance is
  * drawn: a name only departed regions knew hides nothing, and a region fetched

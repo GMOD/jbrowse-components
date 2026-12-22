@@ -15,10 +15,6 @@ import {
 import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
 import { RowKeys } from '@jbrowse/render-core/marks'
 import { leavesRoom } from '@jbrowse/render-core/marks/sparseSpans'
-import {
-  MIN_RECT_WIDTH_PX,
-  SPARSE_RECT_MIN_WIDTH_PX,
-} from '@jbrowse/render-core/shaders/rowRectConsts'
 import { sidebarPanelWidth } from '@jbrowse/tree-sidebar'
 import {
   autoscaleDomainFromSpans,
@@ -66,6 +62,8 @@ import {
   listingNamesRows,
   markRowTable,
   sectionRowName,
+  sparseFlags,
+  stackRowTable,
 } from './rowTable.ts'
 import { rowGapsOf, rowQuartileGaps } from './sparseRows.ts'
 
@@ -421,7 +419,7 @@ export function markRegionViews(self: MarkKeySpaceHost) {
 
 type MarkLaidOutHost = MarkKeySpaceHost & ReturnType<typeof markRegionViews>
 
-/** The table every mark places a key through. */
+/** The table placing a split's row keys, and the rows that leave room. */
 export function markRowTableViews(self: MarkLaidOutHost) {
   const keyNames = stableIdentityComputed(() => {
     void self.rpcDataMap
@@ -450,15 +448,6 @@ export function markRowTableViews(self: MarkLaidOutHost) {
       .flatMap(([key, gap]) => (leavesRoom(gap, bpPerPx) ? [key] : []))
       .sort((a, b) => a - b)
   })
-  const sparseFlags = (keys: number) => {
-    const flags = new Uint8Array(keys)
-    for (const key of sparseKeys.get()) {
-      if (key < keys) {
-        flags[key] = 1
-      }
-    }
-    return flags
-  }
   return {
     /**
      * #getter
@@ -469,7 +458,15 @@ export function markRowTableViews(self: MarkLaidOutHost) {
     },
     /**
      * #getter
-     * The table every mark places a key through: under `rows` its slot
+     * The keys, a stack's rows where nothing splits the features, whose
+     * rects leave room at this zoom for the wider floor.
+     */
+    get sparseRowKeys(): readonly number[] {
+      return sparseKeys.get()
+    },
+    /**
+     * #getter
+     * The table placing a split's keys: under `rows` a key's slot
      * in the rows' order, hidden where the focus leaves it out; under a
      * facet its section's first row plus its depth, hidden with its
      * section. Rebuilt on a reorder, a focus, a hidden or deeper section
@@ -478,22 +475,12 @@ export function markRowTableViews(self: MarkLaidOutHost) {
      */
     get rowTable(): RowTable | undefined {
       const names = keyNames.get()
+      const sparse = sparseFlags(sparseKeys.get(), names.length)
       return self.drawsRows
-        ? markRowTable(names, order.get(), sparseFlags(names.length))
+        ? markRowTable(names, order.get(), sparse)
         : self.facet
-          ? facetRowTable(names, self.facetLayout, sparseFlags(names.length))
+          ? facetRowTable(names, self.facetLayout, sparse)
           : undefined
-    },
-    /**
-     * #getter
-     * The floor a `rect` paints at, in CSS px: MIN_RECT_WIDTH_PX, or
-     * SPARSE_RECT_MIN_WIDTH_PX where the one row nothing splits leaves room
-     * at this zoom; under a row table each key's row decides its own.
-     */
-    get rectMinWidthPx(): number {
-      return !self.drawsRows && !self.facet && sparseKeys.get().includes(0)
-        ? SPARSE_RECT_MIN_WIDTH_PX
-        : MIN_RECT_WIDTH_PX
     },
   }
 }
@@ -627,6 +614,20 @@ export function markStatsViews(self: MarkDrawnHost) {
         highest = Math.max(highest, highestRow(data.layers, visible))
       }
       return highest + 1
+    },
+    /**
+     * #getter
+     * The table the marks draw through: `rowTable`, or where nothing splits
+     * the features and some row leaves room, one placing each stacked row
+     * on itself and flagging those rows.
+     */
+    get drawnRowTable(): RowTable | undefined {
+      return (
+        self.rowTable ??
+        (self.sparseRowKeys.length > 0
+          ? stackRowTable(this.rowCount, self.sparseRowKeys)
+          : undefined)
+      )
     },
     /**
      * #getter
@@ -966,7 +967,6 @@ export function markScaleViews(self: MarkSidebarHost) {
         bpPerPx: self.host.bpPerPx,
         origin: self.origin,
         minWidthPx: MIN_MARK_WIDTH_PX,
-        rectMinWidthPx: self.rectMinWidthPx,
         markSizes: self.markSizes,
         sizeScales: self.sizeScales,
         linkRegions: self.linkRegions,
@@ -974,7 +974,7 @@ export function markScaleViews(self: MarkSidebarHost) {
         rowHeight: self.effectiveRowHeight,
         rowProportions: self.markRowProportions,
         scrollTop: self.scrollTop,
-        rowTable: self.rowTable,
+        rowTable: self.drawnRowTable,
       }))
     },
   }

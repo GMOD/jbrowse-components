@@ -68,7 +68,56 @@ test("a rect outside its zoom range takes no part in another's floor", () => {
     ],
   })
   expect(display.markView.visible).toEqual([true, false])
-  expect(display.renderState.rectMinWidthPx).toBe(3)
+  expect([...display.renderState.rowTable!.sparse]).toEqual([1])
+})
+
+function stacked(rowOf: (kind: 'sparse' | 'dense') => number) {
+  const { display } = createLoadedDisplay({
+    config: { marks: [{ mark: 'rect', encoding: { row: 'stack' } }] },
+    regions: [
+      {
+        refName: 'ctgA',
+        start: 0,
+        end: 10_000,
+        assemblyName: 'volvox',
+        features: features([
+          ...Array.from({ length: 4 }, (_, i) => ({
+            start: i * 2000,
+            end: i * 2000 + 1,
+            stack: rowOf('sparse'),
+          })),
+          ...Array.from({ length: 80 }, (_, i) => ({
+            start: 2000 + i * 3,
+            end: 2000 + i * 3 + 1,
+            stack: rowOf('dense'),
+          })),
+        ]),
+      },
+    ],
+  })
+  return display
+}
+
+test.each([
+  [0, 1],
+  [1, 0],
+])(
+  'with nothing splitting the features, dense row %d and sparse row %d each take their own floor',
+  (dense, sparse) => {
+    const display = stacked(kind => (kind === 'dense' ? dense : sparse))
+    const { rowTable } = display.renderState
+    expect([...rowTable!.slot]).toEqual([0, 1])
+    expect(rowTable!.sparse[sparse]).toBe(1)
+    expect(rowTable!.sparse[dense]).toBe(0)
+    expect(display.rowTable).toBeUndefined()
+    expect(display.rowCount).toBe(2)
+  },
+)
+
+test('a stack past 2,048 rows draws with no table', () => {
+  const display = stacked(kind => (kind === 'dense' ? 0 : 100_000))
+  expect(display.renderState.rowTable).toBeUndefined()
+  expect(display.rowCount).toBe(100_001)
 })
 
 test('a zoom step crossing no zoom range leaves the marks in view as they were', () => {
