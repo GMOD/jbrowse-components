@@ -74,7 +74,7 @@ function open(
 
 test('a record offers both shapes and the chain to follow', () => {
   const { queryByText } = open()
-  expect(queryByText('Single level (single row)')).not.toBeNull()
+  expect(queryByText('One row')).not.toBeNull()
   expect(queryByText('Follow further breakends at each end')).not.toBeNull()
 })
 
@@ -160,7 +160,7 @@ test('given stops stand the chain row down and open in either shape', () => {
     { refName: 'chr9', pos: 20_150 },
   ])
   expect(two.queryByText('Follow further breakends at each end')).toBeNull()
-  expect(two.queryByText('Single level (single row)')).not.toBeNull()
+  expect(two.queryByText('One row')).not.toBeNull()
   two.unmount()
 
   // six junction ends, two of them a few hundred bases apart on one contig
@@ -187,7 +187,7 @@ test('a stop on a contig the assembly lacks is no panel, and one placed locus no
     { refName: 'chr22', pos: 10_250 },
     { refName: 'chrUn_KI270742v1', pos: 20_150 },
   ])
-  expect(decoy.queryByText('Single level (single row)')).toBeNull()
+  expect(decoy.queryByText('One row')).toBeNull()
   expect(
     decoy.queryByText(
       'Opens 1 stacked linear genome view, one per locus the read visits',
@@ -200,7 +200,7 @@ test('a stop on a contig the assembly lacks is no panel, and one placed locus no
     { refName: 'chrUn_KI270742v1', pos: 20_150 },
     { refName: 'chr9', pos: 20_150 },
   ])
-  expect(twoOfThree.queryByText('Single level (single row)')).not.toBeNull()
+  expect(twoOfThree.queryByText('One row')).not.toBeNull()
   expect(
     twoOfThree.queryByText(
       'Opens 2 stacked linear genome views, one per locus the read visits',
@@ -216,7 +216,7 @@ test('before the assembly loads every stop counts', () => {
     ],
     false,
   )
-  expect(queryByText('Single level (single row)')).not.toBeNull()
+  expect(queryByText('One row')).not.toBeNull()
   expect(
     queryByText(
       'Opens 2 stacked linear genome views, one per locus the read visits',
@@ -253,7 +253,7 @@ test('a read whose first junction leaves the assembly offers no single row', () 
     true,
     read,
   )
-  expect(queryByText('Single level (single row)')).toBeNull()
+  expect(queryByText('One row')).toBeNull()
   expect(
     queryByText(
       'Opens 1 stacked linear genome view, one per locus the read visits',
@@ -266,7 +266,7 @@ test('a negative window opens the views with no window rather than one that excl
   fireEvent.change(getByLabelText('Window size (bp)'), {
     target: { value: '-500' },
   })
-  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText('One row'))
   fireEvent.click(getByText('Open'))
   await waitFor(() => {
     expect(navToSingleLevelBreak).toHaveBeenCalledWith(
@@ -289,7 +289,7 @@ test('one row takes the whole chain, the callset and the read layout', async () 
     findJunctionsNear: async ({ refName }) =>
       refName === 'chr9' ? [chr3Junction] : [],
   })
-  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText('One row'))
   fireEvent.click(getByText('Open'))
   await waitFor(() => {
     expect(navToSingleLevelBreak).toHaveBeenCalledWith(
@@ -327,7 +327,7 @@ test('one row opens every locus of an event', async () => {
       'Opens one linear genome view with 3 loci side by side, the loci of EV1',
     ),
   ).not.toBeNull()
-  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText('One row'))
   fireEvent.click(getByText('Open'))
   await waitFor(() => {
     expect(
@@ -340,6 +340,7 @@ test('both shapes open in the one view the launcher owns', async () => {
   const { getByText } = open(undefined, true, feature, {
     stableViewId: 'inspector_split',
   })
+  fireEvent.click(getByText('Stacked panels'))
   fireEvent.click(getByText('Open'))
   await waitFor(() => {
     expect(navToMultiLevelBreak).toHaveBeenCalledWith(
@@ -350,12 +351,32 @@ test('both shapes open in the one view the launcher owns', async () => {
 
 test('unticking the read links launches without asking for them', async () => {
   const { getByText } = open()
-  fireEvent.click(getByText('Single level (single row)'))
+  fireEvent.click(getByText('One row'))
   fireEvent.click(getByText("Link each read's pieces and mates"))
   fireEvent.click(getByText('Open'))
   await waitFor(() => {
     expect(navToSingleLevelBreak).toHaveBeenCalledWith(
       expect.objectContaining({ linkedReads: false }),
     )
+  })
+})
+
+test('a launch opens one row until the reader picks panels, then panels', async () => {
+  const first = open()
+  fireEvent.click(first.getByText('Open'))
+  await waitFor(() => {
+    expect(navToSingleLevelBreak).toHaveBeenCalledTimes(1)
+  })
+  expect(navToMultiLevelBreak).not.toHaveBeenCalled()
+  first.unmount()
+
+  const second = open()
+  fireEvent.click(second.getByText('Stacked panels'))
+  second.unmount()
+
+  const third = open()
+  fireEvent.click(third.getByText('Open'))
+  await waitFor(() => {
+    expect(navToMultiLevelBreak).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,4 +1,7 @@
-import { SPLIT_VIEW_MENU_LABEL } from '../../../plugins/variants/src/LinearVariantDisplay/labels.ts'
+import {
+  SHOW_BOTH_BREAKENDS,
+  STACKED_PANELS,
+} from '../../../packages/sv-core/src/labels.ts'
 import { lgvSession, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { pageTrack } from './pageTrack.ts'
 
@@ -331,16 +334,17 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
       {
         actions: [
           { type: 'rightclick', anchor: { trackId: SV, feature: 'r_12_1' } },
-          { type: 'waitForText', text: SPLIT_VIEW_MENU_LABEL },
+          { type: 'waitForText', text: SHOW_BOTH_BREAKENDS },
         ],
-        annotations: [{ type: 'box', anchor: { text: SPLIT_VIEW_MENU_LABEL } }],
+        annotations: [{ type: 'box', anchor: { text: SHOW_BOTH_BREAKENDS } }],
         // The view ends here; the dialog needs the spec's full 600.
         viewportHeight: 545,
       },
       {
         actions: [
-          { type: 'click', text: SPLIT_VIEW_MENU_LABEL },
+          { type: 'click', text: SHOW_BOTH_BREAKENDS },
           { type: 'waitForText', text: 'Window size (bp)' },
+          { type: 'click', text: STACKED_PANELS },
         ],
         annotations: [
           {

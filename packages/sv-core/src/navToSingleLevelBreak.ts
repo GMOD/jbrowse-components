@@ -1,5 +1,7 @@
+import { getConf } from '@jbrowse/core/configuration'
 import { getEnv, getNotificationSink, stripTrackIds } from '@jbrowse/core/util'
 import { bpToOffset, compareBpOffsets } from '@jbrowse/core/util/Base1DUtils'
+import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import { isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import { gatherOverlapsInOrder } from './gatherOverlapsInOrder.ts'
@@ -27,6 +29,16 @@ import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 const PASSING_WINDOW_BP = 5000
 
 const LINK_DISPLAY = 'LinearMarkDisplay'
+
+// The link display's own default for records naming a mate, as its settings
+// hold it: the display saves the default it draws, so having marks is no sign
+// that somebody wrote them.
+const mate = [{ type: 'mate' }]
+const LINKS = [{ mark: { type: 'link' }, transform: mate }]
+const NAMED_LINKS = [
+  ...LINKS,
+  { mark: { type: 'text' }, encoding: { text: 'name' }, transform: mate },
+]
 
 /** The callset a record came from, as a launcher names it. */
 export interface Callset {
@@ -221,17 +233,27 @@ function withDisplay(
  * Draw the callset as links, one curve per junction with a foot over the side
  * each end keeps, which the variant display does not draw. Which display a
  * track uses is this view's alone, so the callset stays as it is wherever else
- * it is open; the filter it takes across is the link display's own setting.
- * Left alone where the row does not hold the track.
+ * it is open; the filter and names it takes are the link display's own
+ * settings, and marks there other than its default stand. Left alone where the
+ * row does not hold the track.
  */
 async function showCallsAsLinks(
   view: LinearGenomeViewModel,
   { trackId, filters }: Callset,
 ) {
-  if (view.tracks.some(t => t.configuration.trackId === trackId)) {
+  const shown = () =>
+    view.tracks.find(t => t.configuration.trackId === trackId)?.displays[0]
+  if (shown()) {
     await view.launchTrack(trackId, {
       settings: { type: LINK_DISPLAY, ...(filters && { filter: filters }) },
     })
+    const display = shown()
+    if (display?.type === LINK_DISPLAY) {
+      const marks: unknown = getConf(display, 'marks')
+      if (deepEqual(marks, []) || deepEqual(marks, LINKS)) {
+        await view.launchTrack(trackId, { settings: { marks: NAMED_LINKS } })
+      }
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 import CascadingMenuButton from '@jbrowse/core/ui/CascadingMenuButton'
 import { SimpleFeature } from '@jbrowse/core/util'
 import {
+  SHOW_BOTH_BREAKENDS,
   breakpointSplitViewId,
   hasBreakpointSplitView,
   junctionEnds,
@@ -57,7 +58,7 @@ const FeatureMenu = observer(function FeatureMenu({
         junctionEnds(new SimpleFeature(feature))
           ? [
               {
-                label: 'Open in breakpoint split view',
+                label: SHOW_BOTH_BREAKENDS,
                 onClick: () => {
                   launchBreakpointSplitView({
                     session,

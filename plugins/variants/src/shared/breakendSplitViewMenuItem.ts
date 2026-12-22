@@ -7,6 +7,7 @@ import { junctionEnds } from '@jbrowse/core/util/svAlt'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
+  SHOW_BOTH_BREAKENDS,
   breakpointSplitViewId,
   getAssemblyName,
   hasBreakpointSplitView,
@@ -14,8 +15,6 @@ import {
   makeFindJunctionsNear,
 } from '@jbrowse/sv-core'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
-
-import { SPLIT_VIEW_MENU_LABEL } from '../LinearVariantDisplay/labels.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
@@ -36,7 +35,7 @@ interface BreakendLaunchSelf extends IStateTreeNode {
 }
 
 /**
- * The "open breakpoint split view" row, launched from the full record the
+ * The "Show both breakends" row, launched from the full record the
  * clicked one names.
  *
  * Gated on the record being a breakend that names its mate: `breakend` is
@@ -55,7 +54,7 @@ export function breakendSplitViewMenuItem(
     hasBreakpointSplitView(self)
     ? [
         {
-          label: SPLIT_VIEW_MENU_LABEL,
+          label: SHOW_BOTH_BREAKENDS,
           icon: CompareArrowsIcon,
           onClick: () => {
             void withFeatureDetails(

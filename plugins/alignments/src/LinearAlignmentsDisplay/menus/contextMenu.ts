@@ -10,6 +10,8 @@ import {
 import { copyText } from '@jbrowse/core/util/copyText'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
+  SHOW_ALL_BREAKENDS,
+  SHOW_BOTH_BREAKENDS,
   hasBreakpointSplitView,
   launchBreakpointSplitView,
 } from '@jbrowse/sv-core'
@@ -423,7 +425,7 @@ export function getHitMenuItems(
   return items
 }
 
-// The "Open breakpoint split view" row, gated like every other launch site:
+// The "Show both breakends" row, gated like every other launch site:
 // `@jbrowse/react-linear-genome-view` bundles this plugin without
 // breakpoint-split-view, and an ungated row there opens the choice dialog only
 // to fail on `addView` once the reader has answered it. `launch` resolves what
@@ -431,11 +433,12 @@ export function getHitMenuItems(
 function openSplitViewItems(
   self: ContextMenuModel,
   launch: () => { feature: Feature; stops?: PanelStop[] },
+  label = SHOW_BOTH_BREAKENDS,
 ): MenuItem[] {
   return hasBreakpointSplitView(self)
     ? [
         {
-          label: 'Open breakpoint split view',
+          label,
           onClick: () => {
             const view = containingLgv(self)
             const assemblyName = view.assemblyNames[0]
@@ -610,8 +613,10 @@ export function getContextMenuItems(
               })
             },
           },
-          ...openSplitViewItems(self, () =>
-            splitReadLaunch(feat.id(), feat.get('name'), segments),
+          ...openSplitViewItems(
+            self,
+            () => splitReadLaunch(feat.id(), feat.get('name'), segments),
+            segments.length > 2 ? SHOW_ALL_BREAKENDS : SHOW_BOTH_BREAKENDS,
           ),
         ],
       })

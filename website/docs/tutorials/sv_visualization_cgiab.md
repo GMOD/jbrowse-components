@@ -358,8 +358,8 @@ Use the **Search rows** box to find the chr3 to chr13 breakend. The benchmark
 groups the breakends of one rearrangement under an `EVENT`. To read the junction
 in the reads:
 
-- Choose that event under **Filter by event**, then click the chord joining chr3
-  and chr13 to launch the breakpoint split view.
+- Choose that event under **Filter by event**, click the chord joining chr3 and
+  chr13, and pick **Stacked panels** to open the breakpoint split view.
 - Set **Read height → Compact** on the tumor PacBio HiFi reads opened on each
   panel.
 - **Group by → Split reads** puts the split reads in a section of their own at

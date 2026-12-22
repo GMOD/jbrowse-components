@@ -40,8 +40,8 @@ the other end alone.
 
 <Figure src="/img/spreadsheet/feature_menu.png" caption="An SV callset in the spreadsheet view, with the feature menu open from the triangle beside the first row's location." />
 
-**Open in breakpoint split view** stacks the row's two breakpoints, for a paired
-or breakend row.
+**Show both breakends** opens the row's two breakpoints, side by side or
+stacked, for a paired or breakend row.
 
 For long-range structural variants specifically, the
 [SV inspector](/docs/user_guides/sv_inspector_view) pairs this table with a

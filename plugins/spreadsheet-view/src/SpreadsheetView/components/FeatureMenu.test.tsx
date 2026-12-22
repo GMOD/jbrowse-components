@@ -31,7 +31,7 @@ async function menuLabels(feature: SimpleFeatureSerialized) {
   return screen.getAllByRole('menuitem').map(m => m.textContent)
 }
 
-test('a breakend row offers the breakpoint split view', async () => {
+test('a breakend row offers its breakends', async () => {
   expect(
     await menuLabels({
       uniqueId: 'a',
@@ -40,10 +40,10 @@ test('a breakend row offers the breakpoint split view', async () => {
       end: 101,
       ALT: ['C]chr5:900]'],
     }),
-  ).toContain('Open in breakpoint split view')
+  ).toContain('Show both breakends')
 })
 
-test('a plain interval row does not offer the breakpoint split view', async () => {
+test('a plain interval row offers no breakends', async () => {
   expect(
     await menuLabels({ uniqueId: 'b', refName: 'chr1', start: 5, end: 9 }),
   ).toEqual(['Open in linear genome view'])

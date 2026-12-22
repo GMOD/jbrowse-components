@@ -676,7 +676,7 @@ test('a split read offers its segments along this view or a panel each', () => {
   })
   expect(labels(findSubMenu(run(model), 'View split alignments'))).toEqual([
     'Split current view to show split alignments',
-    'Open breakpoint split view',
+    'Show both breakends',
   ])
 })
 
@@ -704,20 +704,20 @@ describe('View mate', () => {
     ).toEqual(['Split current view to show mate'])
   })
 
-  test('a discordant pair is offered the breakpoint split view', () => {
+  test('a discordant pair is offered its breakends', () => {
     expect(
       mateRows({ flags: 0x1 | 0x20 | 0x40, pair_orientation: 'F1R2' }),
-    ).toEqual(['Split current view to show mate', 'Open breakpoint split view'])
+    ).toEqual(['Split current view to show mate', 'Show both breakends'])
   })
 
-  test('a mate on another chromosome is offered the breakpoint split view', () => {
+  test('a mate on another chromosome is offered its breakends', () => {
     expect(
       mateRows({
         flags: 0x1 | 0x2 | 0x20 | 0x40,
         pair_orientation: 'F1R2',
         next_ref: 'chr9',
       }),
-    ).toEqual(['Split current view to show mate', 'Open breakpoint split view'])
+    ).toEqual(['Split current view to show mate', 'Show both breakends'])
   })
 })
 

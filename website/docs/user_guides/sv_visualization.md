@@ -390,36 +390,39 @@ overlay, read splines and variant curves alike, back into a static picture.
 
 ### One row or stacked panels
 
-Every launch below opens a dialog with two shapes:
+Every launch below opens a dialog with two shapes, and opens on the one you
+picked last:
 
-- **Single level** opens the loci side by side in one linear genome view. The
-  callset draws as links where its own glyphs leave a join undrawn, a curve per
-  call with a foot over the side each end keeps, and each junction in the split
-  reads is one arc over the coverage. A row is as tall as one panel however many
-  loci it holds, and its outer sides pan on to the ends of their chromosomes.
-  **Link each read's pieces and mates**, on unless unticked, draws a read's
-  pieces and a pair's mates joined on one line, which shows a junction that no
-  read is split across. It is the track's own
+- **One row**, the shape it starts on, opens the loci side by side in one linear
+  genome view. The callset draws as links where its own glyphs leave a join
+  undrawn, a curve per call with a foot over the side each end keeps and the
+  call's name beside its ends where there is room, and each junction in the
+  split reads is one arc over the coverage. A row is as tall as one panel
+  however many loci it holds, and its outer sides pan on to the ends of their
+  chromosomes. **Link each read's pieces and mates**, on unless unticked, draws
+  a read's pieces and a pair's mates joined on one line, which shows a junction
+  that no read is split across. It is the track's own
   [setting](/docs/user_guides/alignments_track#pileup-connectors), so it changes
   the track wherever it is open.
-- **Split level** stacks a panel per locus. Each locus gets the full width and a
-  coverage scale to itself, for reading the bases at two breakends at once.
+- **Stacked panels** opens the breakpoint split view, a panel per locus. Each
+  locus gets the full width and a coverage scale to itself, for reading the
+  bases at two breakends at once.
 
-### Launching the breakpoint split view
+### Opening both breakends
 
 - **From the SV inspector**: click a feature in the circular overview, or the
   triangle dropdown on a table row. See the
   [SV inspector guide](/docs/user_guides/sv_inspector_view).
 - **From variant feature details**: click a BND or TRA variant in a variant
-  track. The feature details panel has a button to open the split view, which
-  loads any open alignments tracks.
-- **From alignment feature details**: click a read with a supplementary
-  alignment, for a split view centered on that read and its supplementary
-  partner.
-- **From the circular genome view**: click a chord and use the "Open breakpoints
-  in split view" link in its Breakends section.
+  track, then **Show both breakends** in the feature details panel, which copies
+  the view's open tracks. A breakend's right-click menu has the same item.
+- **From a read**: right-click one whose mate or supplementary alignment is
+  elsewhere, or use the link in its feature details. A read split over more than
+  two loci offers **Show all breakends**.
+- **From the circular genome view**: click a chord and use **Show both
+  breakends** in its Breakends section.
 
-<Figure caption="Feature details for a TRA variant, with the Open breakpoints in split view link." src="/img/link_to_split_view.png" />
+<Figure caption="Feature details for a TRA variant, with the Show both breakends link." src="/img/link_to_split_view.png" />
 
 ### Multi-hop events
 
@@ -440,7 +443,7 @@ place, and takes it when there is exactly one, adding a locus per hop up to
 four. Only the two launches that can read the callset offer it, a variant
 track's right-click menu and a click on a chord drawn from that same file.
 
-<Figure caption="The breakend's right-click menu, then the dialog with Follow further breakends ticked; the three panels it opens are the figure above." src="/img/cancer_sv/split_view_from_breakend.png" />
+<Figure caption="The breakend's right-click menu, then the dialog with Stacked panels picked and Follow further breakends ticked; the three panels it opens are the figure above." src="/img/cancer_sv/split_view_from_breakend.png" />
 
 The walk treats two junctions leaving one locus as one molecule, which the
 caller does not assert, so it stops where that would be a guess: two open

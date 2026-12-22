@@ -157,10 +157,9 @@ Citations:
 
 - **Hover** a chord to highlight it and see the variant it represents
 - **Click** a chord to open that variant's feature details
-- From the feature-detail panel's **Breakends** section, use **Open in
-  breakpoint split view** to open a
-  [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
-  centered on the event's two breakpoints
+- From the feature-detail panel's **Breakends** section, use **Show both
+  breakends** to open the event's two breakpoints
+  [in one row or stacked](/docs/user_guides/sv_visualization#one-row-or-stacked-panels)
 
 The circle fetches every chromosome it shows at once, so a VCF whose index puts
 that fetch over the track's

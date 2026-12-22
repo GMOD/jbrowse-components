@@ -144,7 +144,7 @@ const IMPORT_FORM_VIEWS: Record<string, ImportFormView> = {
 const LAUNCHED_VIEWS: Record<string, { opener: string; note: string }> = {
   BreakpointSplitView: {
     opener:
-      'Right-click a read that spans the breakpoint, or a breakend variant → **Open breakpoint split view**.',
+      'Right-click a read that spans the breakpoint, or a breakend variant → **Show both breakends** → **Stacked panels**.',
     note: 'Each panel opens on one end of the join, with the tracks of the view it was opened from.',
   },
 }

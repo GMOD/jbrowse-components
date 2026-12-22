@@ -18,6 +18,7 @@ import {
 import { observer } from 'mobx-react'
 
 import { distinctJunctions, eventStops } from './eventStops.ts'
+import { ONE_ROW, STACKED_PANELS } from './labels.ts'
 import {
   mergeStopsWithin,
   navToMultiLevelBreak,
@@ -84,8 +85,12 @@ const BreakpointSplitViewChoiceDialog = observer(
     callset?: Callset
     stops?: PanelStop[]
   }) {
-    // Shape and options share one screen, so the chosen shape stays visible.
-    const [viewType, setViewType] = useState<'split' | 'single'>('split')
+    // Shape and options share one screen, so the chosen shape stays visible, and
+    // the next launch opens on it.
+    const [viewType, setViewType] = useLocalStorage<'split' | 'single'>(
+      'breakpointLayout',
+      'single',
+    )
     const [copyTracks, setCopyTracks] = useState(true)
     const [mirror, setMirror] = useState(true)
     const [focusOnBreakends, setFocusOnBreakends] = useState(true)
@@ -186,31 +191,9 @@ const BreakpointSplitViewChoiceDialog = observer(
     }
 
     return (
-      <Dialog open onClose={handleClose} title="Open breakpoint split view">
+      <Dialog open onClose={handleClose} title="Show breakends">
         <DialogContent>
           <List>
-            <ListItemButton
-              selected={isSplitLevel}
-              onClick={() => {
-                setViewType('split')
-              }}
-            >
-              <ListItemIcon>
-                <SplitLevelIcon />
-              </ListItemIcon>
-              <ListItemText
-                primary="Split level (top/bottom)"
-                secondary={
-                  given
-                    ? `Opens ${stackedViews(panels.length)}, one per locus the read visits`
-                    : event && eventPanels
-                      ? `Opens ${stackedViews(eventPanels.length)}, one per locus of ${event.label}`
-                      : offersChain && followChain
-                        ? 'Opens stacked linear genome views, one per locus along the chain'
-                        : 'Opens two stacked linear genome views, one for each breakend'
-                }
-              />
-            </ListItemButton>
             {offersSingle ? (
               <ListItemButton
                 selected={!isSplitLevel}
@@ -222,7 +205,7 @@ const BreakpointSplitViewChoiceDialog = observer(
                   <SingleLevelIcon />
                 </ListItemIcon>
                 <ListItemText
-                  primary="Single level (single row)"
+                  primary={ONE_ROW}
                   secondary={
                     given
                       ? `Opens ${lociInOneView(panels.length)}`
@@ -235,6 +218,28 @@ const BreakpointSplitViewChoiceDialog = observer(
                 />
               </ListItemButton>
             ) : null}
+            <ListItemButton
+              selected={isSplitLevel}
+              onClick={() => {
+                setViewType('split')
+              }}
+            >
+              <ListItemIcon>
+                <SplitLevelIcon />
+              </ListItemIcon>
+              <ListItemText
+                primary={STACKED_PANELS}
+                secondary={
+                  given
+                    ? `Opens ${stackedViews(panels.length)}, one per locus the read visits`
+                    : event && eventPanels
+                      ? `Opens ${stackedViews(eventPanels.length)}, one per locus of ${event.label}`
+                      : offersChain && followChain
+                        ? 'Opens stacked linear genome views, one per locus along the chain'
+                        : 'Opens two stacked linear genome views, one for each breakend'
+                }
+              />
+            </ListItemButton>
           </List>
           <FormGroup>
             {view ? (

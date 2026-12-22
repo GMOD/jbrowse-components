@@ -174,7 +174,7 @@ test('a breakpoint split view opens from the first panel, and a later panel adds
   expect(titles[1]).toBe('Go to your region in the location box.')
   expect(titles[2]).toContain('File → Open track...')
   expect(titles).toContainEqual(
-    expect.stringContaining('**Open breakpoint split view**'),
+    expect.stringContaining('**Show both breakends** → **Stacked panels**'),
   )
   expect(recipe.steps.at(-1)).toMatchObject({
     title: 'Panel 2',

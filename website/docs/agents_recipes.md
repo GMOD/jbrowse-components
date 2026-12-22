@@ -702,6 +702,55 @@ Second, summarize: when everything is at its floor, `fit.verdict` is
 summarizes a deep feature track. A `fullPage` screenshot comes last, since it
 cannot see rows scrolled inside a track.
 
+## Show a structural-variant junction
+
+Put both ends of the junction in one linear view: `loc` takes several windows,
+separated by spaces, on any chromosomes. One track list serves them all, and the
+view stays one screen tall however many loci there are.
+
+```js
+await jb.addView({
+  type: 'LinearGenomeView',
+  assembly: 'hg38',
+  loc: 'chr3:25,358,511-25,359,711 chr10:58,716,962-58,718,162 chr12:72,272,512-72,273,712[rev]',
+  tracks: [
+    {
+      trackId: 'COLO829_somatic_sv',
+      type: 'LinearMarkDisplay',
+      marks: [
+        { mark: 'link', transform: [{ type: 'mate' }] },
+        {
+          mark: 'text',
+          encoding: { text: 'name' },
+          transform: [{ type: 'mate' }],
+        },
+      ],
+    },
+    { trackId: 'COLO829_tumor_ont', unit: 'chain', forceLoad: true },
+  ],
+})
+return jb.waitReady(120000)
+```
+
+- The `link` mark draws each call as a curve to its mate, with a foot over the
+  side each end keeps. The variant display draws a breakend with no join.
+- Split reads draw one arc per junction over the coverage without being asked.
+  Read pairs between chromosomes draw none, so `unit: 'chain'`, which joins a
+  pair's two mates and each read's pieces, shows the evidence for a
+  translocation no read is split across.
+- Append `[rev]` to a window to turn it, so the sequence reads left to right
+  across every join. At each join, read the ALT of the record on the left-hand
+  window. The first window is turned when its ALT starts with a bracket (`]p]t`,
+  `[p[t`). Each later one faces the same way as the window before it across
+  `t[p[` or `]p]t`, and the opposite way across `t]p]` or `[p[t`. Here chr10's
+  record is `GC]chr12:72273294]`, so chr12 is turned.
+- `jb2export` takes the same view as `--spec`, or as one quoted `--loc` with the
+  tracks as flags. `jb2export batch --sites calls.vcf.gz` renders an image per
+  record of a callset, its windows side by side.
+- `BreakpointSplitView` stacks a panel per locus instead, each with its own zoom
+  and coverage scale. Every panel takes its own `tracks`, and three run past one
+  screen.
+
 ## Side by side
 
 Views stack down the page until the session is arranged into panels.

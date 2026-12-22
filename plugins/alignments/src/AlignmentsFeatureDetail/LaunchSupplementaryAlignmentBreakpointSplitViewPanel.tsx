@@ -1,5 +1,9 @@
 import { SimpleFeature } from '@jbrowse/core/util'
-import { getAssemblyName } from '@jbrowse/sv-core'
+import {
+  SHOW_ALL_BREAKENDS,
+  SHOW_BOTH_BREAKENDS,
+  getAssemblyName,
+} from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -44,7 +48,7 @@ const LaunchBreakpointSplitViewPanel = observer(
           feature={launch.feature}
           stops={launch.stops}
         >
-          Open breakpoint split view, a panel per locus
+          {segments.length > 2 ? SHOW_ALL_BREAKENDS : SHOW_BOTH_BREAKENDS}
         </LaunchBreakpointSplitViewLink>
       </div>
     )

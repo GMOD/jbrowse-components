@@ -107,21 +107,21 @@ gzip -dc severus_somatic.vcf.gz |
   bgzip > severus_somatic.event.vcf.gz
 ```
 
-## Launching breakpoint split view
+## Opening a call's breakends
 
-Click a feature in the circular view, or choose **Open in breakpoint split
-view** from the triangle dropdown of a table row whose record names another end
-(a breakend, a symbolic SV, a BEDPE or fusion row), to open the
-[breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
-for that variant: two stacked linear genome views, each centered on one
-breakpoint, both showing the callset. Add alignment tracks from the split view's
-track selector, and the arcs and splines connecting supporting reads appear
-automatically. The next row or chord opens in the same split view and keeps
-those tracks, including when its chain has more panels.
+Click a feature in the circular view, or choose **Show both breakends** from the
+triangle dropdown of a table row whose record names another end (a breakend, a
+symbolic SV, a BEDPE or fusion row). The dialog opens the two ends side by side
+in one linear genome view, with the callset drawn as links, or as
+[stacked panels](/docs/user_guides/sv_visualization#one-row-or-stacked-panels).
+Add alignment tracks from the new view's track selector, and the arcs connecting
+supporting reads appear automatically. The next row or chord opens in the same
+view and keeps those tracks, including when its chain has more loci or you
+switch shape.
 
 For a record filed under an event, the dialog offers **Open every locus of**
-that event: one panel per locus the event's junctions touch, in genome order,
-with breakends closer together than the window size sharing a panel.
+that event: one window per locus the event's junctions touch, in genome order,
+with breakends closer together than the window size sharing one.
 
 To skip that step, name the evidence in the session or link: the
 [`drilldownTracks`](/docs/urlparams#sv-inspector) launch key lists the trackIds

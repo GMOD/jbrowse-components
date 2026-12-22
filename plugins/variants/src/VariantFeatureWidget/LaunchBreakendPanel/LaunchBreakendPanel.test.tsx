@@ -3,14 +3,17 @@ import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import TrackType from '@jbrowse/core/pluggableElementTypes/TrackType'
 import { createBaseTrackConfig } from '@jbrowse/core/pluggableElementTypes/models'
 import { types } from '@jbrowse/mobx-state-tree'
-import { launchBreakpointSplitView } from '@jbrowse/sv-core'
+import {
+  SHOW_BOTH_BREAKENDS,
+  launchBreakpointSplitView,
+} from '@jbrowse/sv-core'
 import { fireEvent, render } from '@testing-library/react'
 
 import { stateModelFactory } from '../stateModelFactory.ts'
 import LaunchBreakendPanel from './LaunchBreakendPanel.tsx'
-import { SPLIT_VIEW_LINK_LABEL } from './labels.ts'
 
 jest.mock('@jbrowse/sv-core', () => ({
+  SHOW_BOTH_BREAKENDS: 'Show both breakends',
   breakpointSplitViewId: () => 'split',
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
@@ -87,13 +90,13 @@ test('the split view follows a chain through the track the record came from, and
       locStrings={['ctgB:500']}
     />,
   )
-  fireEvent.click(getByText(SPLIT_VIEW_LINK_LABEL))
+  fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
   expect(
     jest.mocked(launchBreakpointSplitView).mock.lastCall![0].findJunctionsNear,
   ).toBeDefined()
 
   root.closeTrack()
-  fireEvent.click(getByText(SPLIT_VIEW_LINK_LABEL))
+  fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
   expect(
     jest.mocked(launchBreakpointSplitView).mock.lastCall![0].findJunctionsNear,
   ).toBeUndefined()

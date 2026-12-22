@@ -1,3 +1,4 @@
+import { SHOW_BOTH_BREAKENDS } from '../../../packages/sv-core/src/labels.ts'
 import {
   DEMO_CONFIG,
   HG38_RMSK_TRACK,
@@ -190,7 +191,7 @@ export const userGuideSpecs: ScreenshotSpec[] = [
         type: 'click',
         selector: '[data-testid="spreadsheet-row-menu"]',
       },
-      { type: 'waitForText', text: 'Open in breakpoint split view' },
+      { type: 'waitForText', text: SHOW_BOTH_BREAKENDS },
     ],
   },
 

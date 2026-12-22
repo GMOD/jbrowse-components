@@ -1,12 +1,15 @@
 import PluginManager from '@jbrowse/core/PluginManager'
-import { launchBreakpointSplitView } from '@jbrowse/sv-core'
+import {
+  SHOW_BOTH_BREAKENDS,
+  launchBreakpointSplitView,
+} from '@jbrowse/sv-core'
 import { fireEvent, render } from '@testing-library/react'
 
 import { stateModelFactory } from '../stateModelFactory.ts'
 import LaunchSvPanel from './LaunchSvPanel.tsx'
-import { SPLIT_VIEW_LINK_LABEL } from './labels.ts'
 
 jest.mock('@jbrowse/sv-core', () => ({
+  SHOW_BOTH_BREAKENDS: 'Show both breakends',
   breakpointSplitViewId: () => 'split',
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
@@ -38,7 +41,7 @@ test("a deletion's split view launches from a feature named for the record", () 
       }}
     />,
   )
-  fireEvent.click(getByText(SPLIT_VIEW_LINK_LABEL))
+  fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
   const args = jest.mocked(launchBreakpointSplitView).mock.calls[0]![0]
   expect(args.feature.get('name')).toBe('DEL_42')
 })

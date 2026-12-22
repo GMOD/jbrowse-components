@@ -157,13 +157,13 @@ two ways to open one:
 
 - **Add → Breakpoint split view** builds it from loci you already know, one row
   per panel.
-- Right-click a record in the variant track and choose **Open breakpoint split
-  view**. The dialog asks for the layout (two stacked panels, or one row
-  spanning both breakends) and the window each panel opens at.
+- Right-click a record in the variant track, choose **Show both breakends** and
+  pick **Stacked panels**. **One row** lays the same loci side by side in one
+  linear view instead.
 
 A breakend (BND) record names one partner, so opening the view from one record
-gives two panels. Check **Follow further breakends at each end** to add the rest
-of the chain:
+gives two panels. **Follow further breakends at each end**, ticked unless you
+turn it off, adds the rest of the chain:
 
 - The dialog searches the callset at each end for another junction leaving from
   the same place and adds it when exactly one exists.
@@ -175,7 +175,7 @@ of the chain:
   chr10 breakend has a second junction a couple of hundred bases away, and its
   far end is on chr12.
 
-<Figure caption="Right-click the breakend for Open breakpoint split view, then tick Follow further breakends at each end in the dialog." src="/img/cancer_sv/split_view_from_breakend.png" />
+<Figure caption="Right-click the breakend for Show both breakends, then pick Stacked panels with Follow further breakends at each end ticked." src="/img/cancer_sv/split_view_from_breakend.png" />
 
 <Figure caption="The chain the dialog opens, one panel each for chr3, chr10 and chr12. Curves join each tumor read's pieces from panel to panel, linking all three junctions." src="/img/cancer_sv/multihop_split_view.png" />
 

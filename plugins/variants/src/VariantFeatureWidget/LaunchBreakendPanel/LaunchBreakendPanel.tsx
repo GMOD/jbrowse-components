@@ -2,6 +2,7 @@ import BaseCard from '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard
 import { ActionLink } from '@jbrowse/core/ui'
 import { SimpleFeature, getSession } from '@jbrowse/core/util'
 import {
+  SHOW_BOTH_BREAKENDS,
   breakpointSplitViewId,
   getAssemblyName,
   hasBreakpointSplitView,
@@ -12,8 +13,6 @@ import {
 } from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
-
-import { SPLIT_VIEW_LINK_LABEL } from './labels.ts'
 
 import type { VariantFeatureWidgetModel } from '../stateModelFactory.ts'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
@@ -86,7 +85,7 @@ const LaunchBreakpointSplitViewPanel = observer(
           })
         }}
       >
-        {SPLIT_VIEW_LINK_LABEL}
+        {SHOW_BOTH_BREAKENDS}
       </ActionLink>
     ) : null
   },

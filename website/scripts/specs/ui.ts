@@ -1,6 +1,6 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
-import { SPLIT_VIEW_LINK_LABEL } from '../../../plugins/variants/src/VariantFeatureWidget/LaunchBreakendPanel/labels.ts'
+import { SHOW_BOTH_BREAKENDS } from '../../../packages/sv-core/src/labels.ts'
 import {
   DEMO_CONFIG,
   HG38_RMSK_TRACK,
@@ -876,22 +876,22 @@ export const uiSpecs: ScreenshotSpec[] = [
           feature: '89844_3',
         },
       },
-      { type: 'waitForText', text: SPLIT_VIEW_LINK_LABEL },
+      { type: 'waitForText', text: SHOW_BOTH_BREAKENDS },
     ],
     annotations: [
-      { type: 'box', anchor: { text: SPLIT_VIEW_LINK_LABEL } },
+      { type: 'box', anchor: { text: SHOW_BOTH_BREAKENDS } },
       // The tail and pill stay raw points: the pill is parked in the view's
       // empty top-left, and anchoring only the tail would unglue the arrow.
       {
         type: 'arrow',
         from: { x: 760, y: 300 },
-        anchor: { text: SPLIT_VIEW_LINK_LABEL },
+        anchor: { text: SHOW_BOTH_BREAKENDS, alignX: 'left', dx: -10 },
       },
       {
         type: 'text',
         x: 60,
         y: 270,
-        text: 'Launches a breakpoint split view for the TRA — also in paired-end and long-read feature details.',
+        text: 'Opens both ends of the TRA. Paired-end and split long reads offer the same in their feature details.',
       },
     ],
   },

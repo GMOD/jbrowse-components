@@ -64,8 +64,8 @@ test('opens a vcf.gz file in the sv inspector view', () => {
 
     await clickChord(session, 'vcf-0')
 
-    // Click on split level option in the dialog
-    fireEvent.click(await findByText('Split level (top/bottom)', {}, delay))
+    // Pick the stacked panels in the dialog
+    fireEvent.click(await findByText('Stacked panels', {}, delay))
 
     // Click Open button
     fireEvent.click(await findByText('Open', {}, delay))
@@ -113,8 +113,8 @@ test('opens a track with minimal adapter config via "Open from track"', () => {
 
     await clickChord(session, 'vcf-6')
 
-    // Click on split level option in the dialog
-    fireEvent.click(await findByText('Split level (top/bottom)', {}, delay))
+    // Pick the stacked panels in the dialog
+    fireEvent.click(await findByText('Stacked panels', {}, delay))
 
     // Click Open button
     fireEvent.click(await findByText('Open', {}, delay))

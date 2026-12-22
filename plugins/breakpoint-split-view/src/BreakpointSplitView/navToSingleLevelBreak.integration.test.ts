@@ -930,6 +930,38 @@ test('a copied callset is built as links, in its place among the tracks', async 
   await rowsSettled(session)
 })
 
+test('the links carry their names, over the default the display saved and not over marks somebody wrote', async () => {
+  const { session, args } = callsetSession()
+  const call = {
+    ...args,
+    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
+  }
+  const marks = () =>
+    (
+      getConf(rows(session)[0]!.tracks[0]!.displays[0]!, 'marks') as {
+        mark: { type: string }
+      }[]
+    ).map(m => m.mark.type)
+  const write = (link: object) =>
+    rows(session)[0]!.launchTrack('svs', {
+      settings: {
+        marks: [{ mark: 'link', transform: [{ type: 'mate' }], ...link }],
+      },
+    })
+  await launch(session, call)
+  expect(marks()).toEqual(['link', 'text'])
+
+  // what the display saves when it draws a paired callset by itself
+  await write({})
+  await launch(session, call)
+  expect(marks()).toEqual(['link', 'text'])
+
+  await write({ encoding: { strokeWidth: 3 } })
+  await launch(session, call)
+  expect(marks()).toEqual(['link'])
+  await rowsSettled(session)
+})
+
 test('the links draw through the filter the callset was read through', async () => {
   const { session, args } = callsetSession()
   const pass = [{ field: 'FILTER', equal: 'PASS' }]

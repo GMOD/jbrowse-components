@@ -1,7 +1,11 @@
 import { formatStartLocation } from '@jbrowse/alignments-core'
 import BaseCard from '@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard'
 import { adapterRefNameText } from '@jbrowse/core/util'
-import { getAssemblyName, hasBreakpointSplitView } from '@jbrowse/sv-core'
+import {
+  SHOW_BOTH_BREAKENDS,
+  getAssemblyName,
+  hasBreakpointSplitView,
+} from '@jbrowse/sv-core'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -37,7 +41,7 @@ const LinkedPairedAlignments = observer(function LinkedPairedAlignments({
   })
   return hasBreakpointSplitView(model) && assemblyName && mate ? (
     <BaseCard title="Paired alignments">
-      <Typography>Launch split view</Typography>
+      <Typography>{SHOW_BOTH_BREAKENDS}</Typography>
       <LaunchBreakpointSplitViewLink
         model={model}
         assemblyName={assemblyName}
@@ -51,8 +55,7 @@ const LinkedPairedAlignments = observer(function LinkedPairedAlignments({
             adapterRefNameText(mate.nextRef),
             mate.nextPos,
           )}
-        />{' '}
-        (breakpoint split view)
+        />
       </LaunchBreakpointSplitViewLink>
     </BaseCard>
   ) : null

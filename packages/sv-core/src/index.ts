@@ -5,6 +5,12 @@ export {
   hiddenSegmentsNote,
   throughHiddenLines,
 } from './hiddenSegments.ts'
+export {
+  ONE_ROW,
+  SHOW_ALL_BREAKENDS,
+  SHOW_BOTH_BREAKENDS,
+  STACKED_PANELS,
+} from './labels.ts'
 export { launchBreakpointSplitView } from './launchBreakpointSplitView.ts'
 export {
   SV_SYMBOLIC_ALLELES,

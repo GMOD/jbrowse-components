@@ -431,9 +431,9 @@ While the arcs draw:
   off and leaves by the edge that end is past. Its shape stops saying how far
   that is once the arc is wider than about one and a half views; hovering it
   states both ends.
-- Right-clicking an arc opens its details or, for any arc but a splice, the
-  [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
-  at its two breakends.
+- Right-clicking an arc opens its details or, for any arc but a splice,
+  [both breakends](/docs/user_guides/sv_visualization#one-row-or-stacked-panels)
+  in a new view.
 - **Advanced → Aggregate arc placement** sets where the arcs sit
   ([`junctions.placement`](/docs/config/junctions/#slot-placement)):
   - **Above coverage** (`above`, the default) and **Below coverage** (`below`)
@@ -524,15 +524,16 @@ mapped:
   read's locus and its mate's side by side, each padded by a read length, and
   turns on **View as pairs/link supplementary alignments** so the pair is drawn
   joined. A snackbar offers **Undo**, which restores both
-- **Open breakpoint split view** puts the two loci in
-  [separate stacked panels](/docs/user_guides/sv_visualization#breakpoint-split-view),
-  which draws the connecting splines. It is offered for a pair the aligner did
-  not call concordant, or one whose mate is on another chromosome
+- **Show both breakends** opens the two loci in a new view,
+  [in one row or stacked](/docs/user_guides/sv_visualization#one-row-or-stacked-panels).
+  It is offered for a pair the aligner did not call concordant, or one whose
+  mate is on another chromosome
 
 For a split read, the **View split alignments** submenu offers the same two:
 **Split current view to show split alignments** lays out one region per segment
-of its `SA` tag, in read order, and **Open breakpoint split view** stacks a
-panel per locus the read aligns to, each centred on its junction.
+of its `SA` tag, in read order, and **Show both breakends**, or **Show all
+breakends** past two segments, opens a new view with a window per locus the read
+aligns to, each centred on its junction.
 
 ## One read against the reference
 
