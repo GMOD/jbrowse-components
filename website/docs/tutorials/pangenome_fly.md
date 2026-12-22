@@ -127,7 +127,8 @@ read as insertions, which they are.
 
 Do not count genes on the graph at a repeat like this one. It writes the repeats
 of A1, A4 and B4 as a piece of dm6, with all or part of _Cyp28d2_, replaced by
-something longer, so they look as if they had lost a gene they have. At a single
+something longer, so they look as if they had lost a gene they have. The page
+leaves six such strains out here, and its **Method** fold says so. At a single
 insertion, such as the transposons in the page's _garnet_, _forked_ and _white_
 examples, the graph and the assemblies read alike.
 

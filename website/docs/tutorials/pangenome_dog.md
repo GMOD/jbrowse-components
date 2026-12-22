@@ -171,8 +171,8 @@ haplotypes as a pangenome graph, and its examples include these three loci. It
 groups haplotypes by how their sequence differs from canFam4, not by gene. At
 [_AMY2B_](https://genomes.jbrowse.org/pangenomes/dog/?region=chr6%3A47%2C370%2C000-47%2C402%2C000)
 a graph can write extra copies as an insertion, or as part of the gene replaced
-by something longer, which looks like a loss. The page draws such haplotypes as
-they are written, and the Great Dane's gap as a replacement, so take copy
+by something longer, which looks like a loss. The page leaves four haplotypes
+out here, the Great Dane among them, and its **Method** fold says so. Take copy
 numbers from the rows here. A single insertion, such as either _FGF4_ copy,
 reads the same in both.
 
