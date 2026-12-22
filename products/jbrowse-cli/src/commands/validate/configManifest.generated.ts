@@ -14174,6 +14174,8 @@ export const configManifest: ConfigManifest = {
         "offsetRadians",
         "bpPerPx",
         "autoFit",
+        "panX",
+        "panY",
         "tracks",
         "hideVerticalResizeHandle",
         "hideTrackSelectorButton",

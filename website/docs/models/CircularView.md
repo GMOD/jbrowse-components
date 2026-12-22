@@ -54,6 +54,8 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-offsetradians">**offsetRadians**</span><br><code>number</code> · default <code>defaultOffsetRadians</code> | the figure's rotation in radians, the linear view's offsetPx |
 | <span id="property-bpperpx">**bpPerPx**</span><br><code>number</code> · default <code>200</code> | the zoom level, base-pairs per pixel. Capped by `minimumRadiusPx`, and refit over by the first resize unless `autoFit` is false. |
 | <span id="property-autofit">**autoFit**</span><br><code>boolean</code> · default <code>true</code> | whether the view refits to its box on resize; a zoom, by the buttons or the wheel, clears it, and Reset view or new regions set it again |
+| <span id="property-panx">**panX**</span><br><code>number</code> · default <code>0</code> | how far right of the view's middle the circle's centre sits, in px, which a zoom moves; a fit puts it back to 0 |
+| <span id="property-pany">**panY**</span><br><code>number</code> · default <code>0</code> | `panX` downward |
 | <span id="property-tracks">**tracks**</span><br><code>TrackModelOf&lt;DisplayModel&gt;[]</code> |  |
 | <span id="property-hideverticalresizehandle">**hideVerticalResizeHandle**</span><br><code>boolean</code> · default <code>false</code> | chrome switch, for an embed that drives the view itself |
 | <span id="property-hidetrackselectorbutton">**hideTrackSelectorButton**</span><br><code>boolean</code> · default <code>false</code> | chrome switch, for an embed that drives the view itself |
@@ -91,8 +93,6 @@ From [BaseViewModel](../baseviewmodel): <span id="property-id">[`id`](../basevie
 | <span id="volatile-volatilewidth">**volatileWidth**</span><br><code>number &#124; undefined</code> |  |
 | <span id="volatile-heightfollowswidth">**heightFollowsWidth**</span><br><code>boolean</code> |  |
 | <span id="volatile-volatileerror">**volatileError**</span><br><code>unknown</code> |  |
-| <span id="volatile-panx">**panX**</span><br><code>number</code> |  |
-| <span id="volatile-pany">**panY**</span><br><code>number</code> |  |
 | <span id="volatile-dismissedlegendsections">**dismissedLegendSections**</span><br><code>string[]</code> | ids of the key's sections the reader closed, cleared when the key is shown again |
 | <span id="volatile-ringhost">**ringHost**</span><br><code>RingHost</code> | the strip every linear display in this view lays out along, and the rings drawn from it — see `regionHost` |
 | <span id="volatile-hover">**hover**</span><br><code>PointerTarget &#124; undefined</code> | the chord or ribbon under the pointer, which the highlight paths and the tooltip read |
@@ -139,6 +139,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-atmaxbpperpx">**atMaxBpPerPx**</span><br><code>boolean</code> |  |
 | <span id="getter-atminbpperpx">**atMinBpPerPx**</span><br><code>boolean</code> |  |
 | <span id="getter-figuresize">**figureSize**</span><br><code>number</code> | figure is always square, so width === height |
+| <span id="getter-figuremiddley">**figureMiddleY**</span><br><code>number</code> | the circle's vertical middle before the pan: centered, except that a figure smaller than a box taller than it is wide hangs from the top (the SV inspector's pane). It moves with the figure's size, which `zoomToPoint` undoes |
 | <span id="getter-figureoriginxy">**figureOriginXY**</span><br><code>[number, number]</code> | the figure's top-left in the view's box, centered horizontally and placed by `figureMiddleY` vertically, plus the pan |
 | <span id="getter-circlecenterxy">**circleCenterXY**</span><br><code>[number, number]</code> | the circle's centre in the view's box |
 | <span id="getter-polarframe">**polarFrame**</span><br><code>RingFrame</code> | what the ring and chord canvases both draw against: the view's box, the circle's centre in it and the figure's rotation |
