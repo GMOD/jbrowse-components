@@ -3,6 +3,7 @@ import { observer } from 'mobx-react'
 import { getGeneticCode } from '../../util/geneticCodes.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
 import {
+  lacksStartCodon,
   transcriptGeneticCodeId,
   transcriptTranslExcept,
 } from '../../util/translateTranscript.ts'
@@ -77,7 +78,7 @@ const SequenceContents = observer(function SequenceContents({
           cds={cds}
           sequence={seq}
           codonTable={code.codonTable}
-          starts={code.starts}
+          starts={lacksStartCodon(transcript) ? undefined : code.starts}
           translExcept={transcriptTranslExcept(transcript)}
         />
       )

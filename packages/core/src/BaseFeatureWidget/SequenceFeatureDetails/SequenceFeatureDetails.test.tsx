@@ -1216,3 +1216,15 @@ test('the protein reads a selenocysteine transl_except as U', () => {
     ),
   ).toContain('MUKK*')
 })
+
+test('the protein of a CDS open at its 5′ end reads its first codon literally', () => {
+  const seq = 'GTGAAAAAAAAATAA'
+  expect(renderedProtein(codingFeature(), seq, 11)).toContain('MKKK*')
+  expect(
+    renderedProtein(
+      codingFeature({ partial: 'true', start_range: ['.', '1001'] }),
+      seq,
+      11,
+    ),
+  ).toContain('VKKK*')
+})

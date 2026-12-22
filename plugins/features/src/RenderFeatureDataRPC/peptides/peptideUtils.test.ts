@@ -21,6 +21,7 @@ function createCoordFeature(opts: {
   strand?: number
   transl_except?: string
   exception?: string
+  tag?: string
   subfeatures?: Feature[]
 }): Feature {
   const data: Record<string, unknown> = { ...opts }
@@ -342,5 +343,24 @@ describe('fetchPeptideData', () => {
     const requested = installSequenceAdapter(genome)
     expect(await translate(marked('trans-splicing'), cache)).toBeUndefined()
     expect(requested.sorted).toEqual([])
+  })
+
+  it('keeps an isoform missing its start codon apart from one that has it', async () => {
+    const genome = makeGenome(new Map([[100, 'CTGAAA']]))
+    const cache = createPeptideCache()
+    const tagged = (tag?: string) =>
+      createCoordFeature({
+        type: 'mRNA',
+        start: 100,
+        end: 106,
+        strand: 1,
+        tag,
+        subfeatures: [
+          createCoordFeature({ type: 'CDS', start: 100, end: 106 }),
+        ],
+      })
+    installSequenceAdapter(genome)
+    expect(await translate(tagged(), cache)).toBe('MK')
+    expect(await translate(tagged('cds_start_NF'), cache)).toBe('LK')
   })
 })

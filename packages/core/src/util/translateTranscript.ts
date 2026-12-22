@@ -123,13 +123,42 @@ export function transcriptTranslExcept(transcript: Feature) {
 }
 
 /**
+ * Whether NCBI's GFF3 marks a feature's 5' end as lying past what is annotated:
+ * a `.` in the `start_range=.,N` of a plus-strand feature or the
+ * `end_range=N,.` of a minus-strand one.
+ */
+function isOpenAt5Prime(feature: Feature) {
+  const range = feature.get('strand') === -1 ? 'end_range' : 'start_range'
+  return String(feature.get(range)).split(',').includes('.')
+}
+
+/**
+ * Whether a transcript's first coding base is known not to begin its start
+ * codon, so its first codon reads as the residue it codes for: its 5'-most CDS
+ * is open there, or GENCODE or Ensembl tags it `cds_start_NF`.
+ */
+export function lacksStartCodon(transcript: Feature) {
+  const rows = subfeatures(transcript)
+    .filter(isCDS)
+    .toSorted((a, b) => a.get('start') - b.get('start'))
+  const first =
+    (transcript.get('strand') === -1 ? rows.at(-1) : rows[0]) ?? transcript
+  return (
+    isOpenAt5Prime(first) ||
+    [transcript, first].some(f =>
+      String(f.get('tag')).split(',').includes('cds_start_NF'),
+    )
+  )
+}
+
+/**
  * A transcript's protein as JBrowse shows it: its CDS stitched in order, read
- * with its genetic code and that code's alternative initiators, with any
- * `transl_except` applied. `seq` is the genome under the transcript, its start
- * to its end. Undefined for a transcript with no CDS, or a trans-spliced one
- * (`isTransSpliced`). `cds` and `translExcept` are the transcript-relative,
- * strand-corrected frame the protein was read in, for a caller placing residues
- * back on it.
+ * with its genetic code and, unless its start codon is missing, that code's
+ * alternative initiators, with any `transl_except` applied. `seq` is the genome
+ * under the transcript, its start to its end. Undefined for a transcript with
+ * no CDS, or a trans-spliced one (`isTransSpliced`). `cds` and `translExcept`
+ * are the transcript-relative, strand-corrected frame the protein was read in,
+ * for a caller placing residues back on it.
  */
 export function translateTranscript({
   transcript,
@@ -165,7 +194,7 @@ export function translateTranscript({
       cds,
       stitched: minus ? revcom(forward) : forward,
       codonTable,
-      starts,
+      starts: lacksStartCodon(transcript) ? undefined : starts,
       translExcept,
     }),
     cds,

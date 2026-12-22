@@ -73,7 +73,8 @@ interface TranslationArgs {
   // complete CDS (phase 0) whose first codon is an alternative initiator (e.g.
   // GTG/TTG under the bacterial code, ATA under the vertebrate-mito code)
   // translates as M, matching the NCBI convention for a translated CDS. Omit
-  // for a raw frame translation that should report the literal residue.
+  // for a CDS whose start codon is missing, and for a raw frame translation,
+  // which report the literal residue.
   starts?: string[]
   // Optional transl_except overrides in the same coordinate system as `cds`.
   // Each entry replaces the normal codon translation at that position with `aa`.

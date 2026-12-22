@@ -99,6 +99,64 @@ describe('translateTranscript', () => {
     ).toBe('MKKK*')
   })
 
+  describe('a CDS open at its 5′ end reads its first codon literally', () => {
+    const plus = 'GTGAAAAAAAAATAA'
+    const minus = 'TTATTTTTTTTTCAC'
+    const first = (
+      args: Parameters<typeof transcript>[0],
+      seq = args?.strand === -1 ? minus : plus,
+    ) =>
+      translateTranscript({
+        transcript: transcript(args),
+        seq,
+        assemblyGeneticCodeId: 11,
+      })?.protein[0]
+
+    test('NCBI’s start_range on the plus strand, end_range on the minus', () => {
+      const startOpen = { partial: 'true', start_range: ['.', '1'] }
+      const endOpen = { partial: 'true', end_range: ['15', '.'] }
+      expect(first({ cdsAttributes: startOpen })).toBe('V')
+      expect(first({ cdsAttributes: endOpen })).toBe('M')
+      expect(first({ strand: -1, cdsAttributes: endOpen })).toBe('V')
+      expect(first({ strand: -1, cdsAttributes: startOpen })).toBe('M')
+    })
+
+    test('an open end on a CDS row other than the first says nothing of the start', () => {
+      const cds = [
+        { start: 0, end: 6 },
+        { start: 9, end: 15, start_range: ['.', '10'] },
+      ]
+      expect(first({ cds })).toBe('M')
+    })
+
+    test('the cds_start_NF tag, alone or among others', () => {
+      expect(first({ attributes: { tag: 'cds_start_NF' } })).toBe('V')
+      expect(first({ cdsAttributes: { tag: ['basic', 'cds_start_NF'] } })).toBe(
+        'V',
+      )
+      expect(first({ attributes: { tag: ['basic', 'cds_end_NF'] } })).toBe('M')
+    })
+
+    test('a standalone CDS', () => {
+      const cds = new SimpleFeature({
+        uniqueId: 'c1',
+        refName: 'chr1',
+        start: 0,
+        end: 15,
+        strand: 1,
+        type: 'CDS',
+        start_range: ['.', '1'],
+      })
+      expect(
+        translateTranscript({
+          transcript: cds,
+          seq: plus,
+          assemblyGeneticCodeId: 11,
+        })?.protein,
+      ).toBe('VKKK*')
+    })
+  })
+
   test('reads a selenocysteine transl_except as U', () => {
     const result = translateTranscript({
       transcript: transcript({

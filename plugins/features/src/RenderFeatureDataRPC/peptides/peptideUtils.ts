@@ -4,6 +4,7 @@ import { mergeIntervals } from '@jbrowse/core/util'
 import { translExceptProteinPositions } from '@jbrowse/core/util/convertCodingSequenceToPeptides'
 import {
   isTransSpliced,
+  lacksStartCodon,
   transcriptCDS,
   transcriptGeneticCodeId,
   transcriptTranslExcept,
@@ -163,6 +164,7 @@ function translationKey(
     transcript.get('strand'),
     transcriptGeneticCodeId(transcript, assemblyGeneticCodeId),
     transcriptTranslExcept(transcript),
+    lacksStartCodon(transcript),
     transcriptCDS(transcript),
   ])
 }
