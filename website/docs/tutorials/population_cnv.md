@@ -252,7 +252,7 @@ The long-read assembly calls of the Human Genome Structural Variation Consortium
 ([Logsdon et al. 2025](https://doi.org/10.1038/s41586-025-09140-6)) place both
 alleles. We:
 
-- go to `chr3:162,730,000-162,930,000`
+- turn off the genes, and go to `chr3:162,730,000-162,930,000`
 - run **Clustering → Cluster rows by score...** from its track menu
 
 Then we add the HGSVC3 calls as a variant track:
