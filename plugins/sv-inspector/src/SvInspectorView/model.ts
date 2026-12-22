@@ -186,6 +186,13 @@ function SvInspectorViewF(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * the sheet's file, which titles the view
+       */
+      get fileName() {
+        return self.spreadsheetView.fileName
+      },
+      /**
+       * #getter
        * false while the sheet shows its import form
        */
       get showCircularView() {

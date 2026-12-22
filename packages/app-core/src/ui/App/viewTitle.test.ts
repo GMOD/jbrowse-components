@@ -1,81 +1,84 @@
+import { types } from '@jbrowse/mobx-state-tree'
+
 import { viewTitle } from './viewTitle.ts'
 
+import type { AbstractSessionModel } from '@jbrowse/core/util'
+
 describe('viewTitle', () => {
-  const getDisplayName = (name: string) => `${name} display`
+  const session = types
+    .model({})
+    .volatile(() => ({
+      assemblyManager: { getDisplayName: (name: string) => `${name} display` },
+    }))
+    .create(
+      {},
+      {
+        pluginManager: { getViewType: () => ({ displayName: 'SV inspector' }) },
+      },
+    ) as unknown as AbstractSessionModel
+  const title = (view: Omit<Parameters<typeof viewTitle>[0], 'type'>) =>
+    viewTitle({ type: 'SvInspectorView', ...view }, session)
 
   it('prefers an explicit displayName', () => {
     expect(
-      viewTitle(
-        { displayName: 'my view', assemblyNames: ['volvox'], minimized: false },
-        getDisplayName,
-      ),
+      title({
+        displayName: 'my view',
+        fileName: 'sv.vcf',
+        assemblyNames: ['volvox'],
+      }),
     ).toBe('my view')
   })
 
+  it('names a view after the file it loaded', () => {
+    expect(title({ fileName: 'sv.vcf' })).toBe('sv.vcf')
+  })
+
   it('joins assembly display names', () => {
-    expect(
-      viewTitle(
-        { assemblyNames: ['volvox', 'volvox2'], minimized: false },
-        getDisplayName,
-      ),
-    ).toBe('volvox display, volvox2 display')
-  })
-
-  it('falls back to Untitled view when assemblyNames is empty', () => {
-    // an LGV with no displayedRegions has assemblyNames === [], not undefined
-    expect(
-      viewTitle({ assemblyNames: [], minimized: false }, getDisplayName),
-    ).toBe('Untitled view')
-  })
-
-  it('falls back to Untitled view when assemblyNames is absent', () => {
-    expect(viewTitle({ minimized: false }, getDisplayName)).toBe(
-      'Untitled view',
+    expect(title({ assemblyNames: ['volvox', 'volvox2'] })).toBe(
+      'volvox display, volvox2 display',
     )
   })
 
+  it('falls back to the view type when assemblyNames is empty', () => {
+    // an LGV with no displayedRegions has assemblyNames === [], not undefined
+    expect(title({ assemblyNames: [] })).toBe('SV inspector')
+  })
+
+  it('falls back to the view type when assemblyNames is absent', () => {
+    expect(title({})).toBe('SV inspector')
+  })
+
   it('reads blank while the view is still resolving its assembly', () => {
-    expect(
-      viewTitle({ assemblyNames: [], initialized: false }, getDisplayName),
-    ).toBe('')
+    expect(title({ assemblyNames: [], initialized: false })).toBe('')
   })
 
-  it('reads Untitled view behind an import form', () => {
+  it('reads the view type behind an import form', () => {
     expect(
-      viewTitle(
-        { assemblyNames: [], initialized: false, showImportForm: true },
-        getDisplayName,
-      ),
-    ).toBe('Untitled view')
+      title({ assemblyNames: [], initialized: false, showImportForm: true }),
+    ).toBe('SV inspector')
   })
 
-  it('reads Untitled view once its init has failed', () => {
+  it('reads the view type once its init has failed', () => {
     expect(
-      viewTitle(
-        { assemblyNames: [], initialized: false, error: new Error('x') },
-        getDisplayName,
-      ),
-    ).toBe('Untitled view')
+      title({ assemblyNames: [], initialized: false, error: new Error('x') }),
+    ).toBe('SV inspector')
   })
 
   it('annotates a minimized view', () => {
-    expect(
-      viewTitle({ assemblyNames: ['volvox'], minimized: true }, getDisplayName),
-    ).toBe('volvox display (minimized)')
+    expect(title({ assemblyNames: ['volvox'], minimized: true })).toBe(
+      'volvox display (minimized)',
+    )
   })
 
   it('annotates a minimized view that has a displayName', () => {
-    expect(
-      viewTitle({ displayName: 'my view', minimized: true }, getDisplayName),
-    ).toBe('my view (minimized)')
+    expect(title({ displayName: 'my view', minimized: true })).toBe(
+      'my view (minimized)',
+    )
   })
 
   it('treats an emptied displayName as unset', () => {
-    expect(
-      viewTitle(
-        { displayName: '', assemblyNames: ['volvox'], minimized: false },
-        getDisplayName,
-      ),
-    ).toBe('volvox display')
+    expect(title({ displayName: '', assemblyNames: ['volvox'] })).toBe(
+      'volvox display',
+    )
   })
 })

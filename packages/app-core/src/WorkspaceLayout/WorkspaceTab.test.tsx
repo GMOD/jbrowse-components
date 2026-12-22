@@ -11,9 +11,19 @@ import type { WorkspaceSessionType } from '../ui/App/types.ts'
 import type { WorkspaceLayout } from './model.ts'
 import type { AbstractViewModel } from '@jbrowse/core/util'
 
-const session = {
-  assemblyManager: { getDisplayName: (n: string) => `${n}!` },
-} as unknown as WorkspaceSessionType
+const session = types
+  .model({})
+  .volatile(() => ({
+    assemblyManager: { getDisplayName: (n: string) => `${n}!` },
+  }))
+  .create(
+    {},
+    {
+      pluginManager: {
+        getViewType: () => ({ displayName: 'Linear genome view' }),
+      },
+    },
+  ) as unknown as WorkspaceSessionType
 
 const view = (v: Partial<AbstractViewModel>) => v as AbstractViewModel
 const tab = (title?: string) => ({ id: 't', viewIds: [], title })
@@ -29,14 +39,14 @@ test('an empty tab says so — it is the view launcher', () => {
   expect(tabDisplayName(tab(), [], session)).toBe('Empty')
 })
 
-test('one view uses its display name, then its assemblies, then a fallback', () => {
+test('one view uses its display name, then its assemblies, then its view type', () => {
   expect(
     tabDisplayName(tab(), [view({ displayName: 'My view' })], session),
   ).toBe('My view')
   expect(
     tabDisplayName(tab(), [view({ assemblyNames: ['hg19', 'hg38'] })], session),
   ).toBe('hg19!, hg38!')
-  expect(tabDisplayName(tab(), [view({})], session)).toBe('Untitled view')
+  expect(tabDisplayName(tab(), [view({})], session)).toBe('Linear genome view')
 })
 
 test('several views are counted', () => {

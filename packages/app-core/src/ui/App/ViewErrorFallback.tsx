@@ -22,9 +22,9 @@ const useStyles = makeStyles()(theme => ({
 // properties and cannot.
 function safeViewTitle(view: AbstractViewModel, session: WorkspaceSessionType) {
   try {
-    return viewTitle(view, r => session.assemblyManager.getDisplayName(r))
+    return viewTitle(view, session)
   } catch {
-    return view.displayName ?? 'Untitled view'
+    return view.displayName ?? view.type
   }
 }
 

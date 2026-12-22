@@ -7,6 +7,7 @@ import {
   isSessionWithAddSessionTrack,
 } from '@jbrowse/core/util'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
+import { getFileName } from '@jbrowse/core/util/tracks'
 import {
   pendingLaunch,
   withLaunchInput,
@@ -308,6 +309,18 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
            */
           get showLoading() {
             return self.importWizard.loading
+          },
+          /**
+           * #getter
+           * the name of the file shown or loading, which titles the view
+           */
+          get fileName() {
+            const { fileSource, cachedFileLocation, loading } =
+              self.importWizard
+            const location = fileSource ?? cachedFileLocation
+            return location && (self.spreadsheet || loading)
+              ? getFileName(location)
+              : undefined
           },
           /**
            * #getter

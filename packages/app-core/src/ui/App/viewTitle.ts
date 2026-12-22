@@ -1,5 +1,11 @@
+import { getEnv } from '@jbrowse/core/util'
+
+import type { AbstractSessionModel } from '@jbrowse/core/util'
+
 interface TitledView {
+  type: string
   displayName?: string
+  fileName?: string
   assemblyNames?: string[]
   minimized?: boolean
   initialized?: boolean
@@ -8,15 +14,12 @@ interface TitledView {
 }
 
 /**
- * The view's own name, or its assemblies'. An emptied name counts as unset, so
- * clearing the title in the header puts the derived one back. A view still
- * resolving its assembly is not untitled, only unnamed so far, so it reads
- * blank rather than "Untitled view" for the moment before its name arrives.
+ * The view's own name, the file it loaded, its assemblies', or else its type's.
+ * An emptied name counts as unset, so clearing the title in the header puts the
+ * derived one back. A view still resolving its assembly reads blank rather than
+ * its type's name for the moment before its own arrives.
  */
-export function viewName(
-  view: TitledView,
-  getDisplayName: (assemblyName: string) => string,
-) {
+export function viewName(view: TitledView, session: AbstractSessionModel) {
   // assemblyNames is [] (not undefined) for a view with no displayed regions
   // yet, so fall back on emptiness rather than nullishness
   const assemblyNames = view.assemblyNames ?? []
@@ -24,18 +27,18 @@ export function viewName(
     view.initialized === false && !view.showImportForm && !view.error
   return (
     view.displayName ||
+    view.fileName ||
     (assemblyNames.length
-      ? assemblyNames.map(r => getDisplayName(r)).join(', ')
+      ? assemblyNames
+          .map(r => session.assemblyManager.getDisplayName(r))
+          .join(', ')
       : launching
         ? ''
-        : 'Untitled view')
+        : getEnv(session).pluginManager.getViewType(view.type).displayName)
   )
 }
 
-export function viewTitle(
-  view: TitledView,
-  getDisplayName: (assemblyName: string) => string,
-) {
-  const name = viewName(view, getDisplayName)
+export function viewTitle(view: TitledView, session: AbstractSessionModel) {
+  const name = viewName(view, session)
   return view.minimized ? `${name} (minimized)` : name
 }

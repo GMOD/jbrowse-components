@@ -354,7 +354,7 @@ function readAssemblyNames(
  * ProteinView creates its genome view and then itself. `view` is the entry's
  * own, the one of the spec's type, which is where `displayName` goes — it used
  * to land on the genome view a ProteinView opened first, and the structure came
- * up "Untitled view". `type` is the dispatch key, not a setting: forwarding it
+ * up unnamed. `type` is the dispatch key, not a setting: forwarding it
  * would land in the view's launch blob and trip the "ignored unknown key(s):
  * type" warning meant to catch typos.
  */

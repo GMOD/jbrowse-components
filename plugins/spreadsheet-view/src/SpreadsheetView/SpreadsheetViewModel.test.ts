@@ -49,8 +49,10 @@ test('a failed launch shows its error and keeps the file for a reload', async ()
 
   model.setLaunch({ assembly: 'volvox', uri: 'test.vcf' })
   expect(model.importWizard.fileSource).toMatchObject({ uri: 'test.vcf' })
+  expect(model.fileName).toBe('test.vcf')
 
   await settled()
+  expect(model.fileName).toBeUndefined()
   expect(model.importWizard.loading).toBe(false)
   expect(model.importWizard.error).toBeDefined()
   expect(model.importWizard.cachedFileLocation).toMatchObject({
@@ -154,9 +156,12 @@ test('returning to the import form drops the cached location', () => {
     rowSet: { rows: [] },
   })
 
+  expect(model.fileName).toBe('test.vcf')
+
   // leaving the cache behind makes afterAttach re-fetch the dismissed file on
   // the next session load
   model.returnToImportForm()
+  expect(model.fileName).toBeUndefined()
   expect(model.spreadsheet).toBeUndefined()
   expect(model.importWizard.cachedFileLocation).toBeUndefined()
 })

@@ -164,11 +164,9 @@ const ViewContainer = observer(function ViewContainer({
   // Same title `ViewContainerTitle` shows, recomputed rather than shared through
   // a ref or aria-labelledby: the visible one lives inside an EditableTypography
   // whose rendered node is an <input> while it is being edited, and a label
-  // pointing at an input reads back as the input, not as the name. Both of its
-  // inputs (`displayName`, `assemblyNames`) are cold — a rename and a change of
-  // displayed region — so this adds no per-frame read.
-  const { assemblyManager } = session
-
+  // pointing at an input reads back as the input, not as the name. Its inputs
+  // are cold (a rename, a file load, a change of displayed region), so this
+  // adds no per-frame read.
   return (
     <Paper
       ref={ref}
@@ -186,7 +184,7 @@ const ViewContainer = observer(function ViewContainer({
       // of labelled panels — and a named region shows up in a screen reader's
       // landmark list, so "jump to the second view" stops being a Tab count.
       role="region"
-      aria-label={viewTitle(view, r => assemblyManager.getDisplayName(r))}
+      aria-label={viewTitle(view, session)}
       data-testid={`view-container-${view.id}`}
       data-view-id={view.id}
       // the view-level counterpart of DisplayChrome's data-display-phase: while

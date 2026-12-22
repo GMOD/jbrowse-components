@@ -41,16 +41,12 @@ const ViewContainerTitle = observer(function ViewContainerTitle({
   view: IBaseViewModel
 }) {
   const { classes } = useStyles()
-  const { assemblyManager } = getSession(view)
-  const getDisplayName = (r: string) => assemblyManager.getDisplayName(r)
+  const session = getSession(view)
   return (
     <>
-      <Tooltip
-        title={`${viewTitle(view, getDisplayName)} (click to rename)`}
-        arrow
-      >
+      <Tooltip title={`${viewTitle(view, session)} (click to rename)`} arrow>
         <EditableTypography
-          value={viewName(view, getDisplayName)}
+          value={viewName(view, session)}
           setValue={val => {
             view.setDisplayName(val)
           }}
