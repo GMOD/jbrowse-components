@@ -403,8 +403,10 @@ grass.
 The `drosophila` set stacks _D. melanogaster_ with close relatives _D. simulans_
 and _D. yakuba_ and the distant _D. pseudoobscura_ and _D. virilis_, which share
 no genome duplication since they split. The chromosome arms (Muller elements)
-keep their gene content, while inversions reorder the genes inside each arm. In
-_D. pseudoobscura_ melanogaster's 3L arm (Muller D) is the right arm of the X
+mostly keep their gene content, while inversions reorder the genes inside each
+arm. An inversion spanning the centromere of yakuba's chromosome 2 is the
+exception, and moved part of 2L onto 2R and part of 2R onto 2L. In _D.
+pseudoobscura_ melanogaster's 3L arm (Muller D) is the right arm of the X
 (Richards et al. 2005).
 
 Open the `drosophila` config and stack the flies as simulans, melanogaster,
@@ -420,7 +422,7 @@ one fly against melanogaster, with `drosophila_orthogroups` in each band. Then:
 - Pick **Reference** in the palette button menu to color each ribbon by its
   melanogaster arm.
 
-<Figure caption="Four flies stacked with melanogaster between each pair, each ribbon colored by its melanogaster arm. Each arm stays one block in every fly, its genes reshuffled inside it; in pseudoobscura, 3L (brown) is part of the X. Each melanogaster row is ordered to face its neighbours, so its arm order differs from row to row." src="/img/orthofinder_synteny/drosophila.png" />
+<Figure caption="Four flies stacked with melanogaster between each pair, each ribbon colored by its melanogaster arm. Each arm stays one block, its genes reshuffled inside it, except where 2L (red) and 2R (purple) trade segments in yakuba; in pseudoobscura, 3L (brown) is part of the X. Each melanogaster row is ordered to face its neighbours, so its arm order differs from row to row." src="/img/orthofinder_synteny/drosophila.png" />
 
 ### Compare gene order in one 3L window
 

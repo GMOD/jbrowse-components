@@ -333,8 +333,8 @@ of one genome:
   one, red where the two lanes run the same way and blue where one is reversed
 - any track whose features have a `mate` per assembly can fill the same lanes
 
-Each lane's gene models come from a gene track on that lane's assembly, and gene
-spans from the table are grey bars where there is none. We'll add one for grape;
+Each lane's gene models come from a gene track on that lane's assembly; without
+one, JBrowse outlines the gene spans from the table. We'll add one for grape;
 each other genome gets the same track under its accession. Swap the `uri` for
 your own GFF3, [sorted and indexed with tabix](/docs/quickstart_web), with the
 same refNames as the assembly:
@@ -393,7 +393,7 @@ config, so name your own `trackId` instead):
 }
 ```
 
-<Figure caption="The same locus redrawn as multi-way lanes, each genome in its own coordinates. Ribbons join each gene to its ortholog in the next lane, red where the two lanes run the same way and blue where they run opposite ways, as the citrus and tomato lanes, reversed against grape, do against their neighbours. Grey bars are gene spans from the table where a lane has no gene model." src="/img/multiway_synteny/lgv_track_lanes.png" />
+<Figure caption="The same locus redrawn as multi-way lanes, each genome in its own coordinates. Ribbons join each gene to its ortholog in the next lane, red where the two lanes run the same way and blue where they run opposite ways, as the citrus and tomato lanes, reversed against grape, do against their neighbours. A grey bar under a lane marks a grape gene, at its grape position, whose ortholog lies outside the stretch that lane shows." src="/img/multiway_synteny/lgv_track_lanes.png" />
 
 Each lane header gives the lane's range, with **reversed vs grape, drawn
 opposite** where its gene order runs against grape's. Hover a lane's name for

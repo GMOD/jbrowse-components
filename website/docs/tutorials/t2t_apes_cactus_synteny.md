@@ -176,9 +176,10 @@ The _MAPT_ region on 17q21.31 has flipped orientation more than once during
 great ape evolution ([Zody et al. 2008](https://doi.org/10.1038/ng.193)). We'll
 open the track on hg38 across it. The track draws a lane per ape under human,
 each in the coordinates of that ape's assembly, and each lane header names the
-chromosome and the span the lane shows, with `reversed vs` where the lane runs
-against human. The ribbons are colored by strand (**Color by → Strand**, under
-**Ribbons** in the track menu), blue where a lane runs against the one above it:
+chromosome and the span the lane shows, with `drawn opposite to` human where
+JBrowse flips the lane so most of its ribbons run straight. The ribbons are
+colored by strand (**Color by → Strand**, under **Ribbons** in the track menu),
+blue where a lane runs against the one above it:
 
 ```json session config=https://jbrowse.org/demos/t2t_apes_cactus/config.json
 {
@@ -203,7 +204,7 @@ against human. The ribbons are colored by strand (**Color by → Strand**, under
 }
 ```
 
-<Figure caption="MAPT on hg38 over the T2T ape lanes, ribbons colored by strand. Ribbons cross wherever two neighbouring lanes carry MAPT in opposite orientations; chimpanzee, bonobo, both orangutans and siamang carry it inverted against human (header chips), gorilla in the human orientation." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
+<Figure caption="MAPT on hg38 over the T2T ape lanes, ribbons colored by strand. The ribbons cross over MAPT in two bands, human to chimpanzee and Bornean orangutan to siamang. The lanes from chimpanzee to Bornean orangutan have it inverted against human, and siamang has it in the human orientation." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 ## Reproduce it end to end
 

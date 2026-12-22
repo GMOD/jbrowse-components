@@ -311,8 +311,9 @@ halves:
 
 - Open human over chimpanzee from **Add → Linear synteny view**, with
   `primate_orthologs` between them
-- Navigate the human row to `chr2` and the chimpanzee row to `chr12` and
-  `chr13`, the two chromosomes that hold its halves
+- Navigate the human row to `chr2` and the chimpanzee row to `chr12[rev] chr13`,
+  the two chromosomes that hold its halves; `[rev]` flips chr12, which runs
+  opposite to human chr2
 - Pick **Target sequence** in the palette button menu, which colors each ribbon
   by the chimpanzee chromosome it maps to
 
