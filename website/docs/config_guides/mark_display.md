@@ -602,9 +602,14 @@ and prints no label.
 Clamped to the band, a wide `dome` can cross a pair nested inside it, and a
 crossing in an RNA arc plot means a pseudoknot. `"interpolate": "nested"` draws
 every pair inside the band with a pair always clear of the ones it holds, so two
-curves cross only where their pairs do. `bandPosition`, Vega-Lite's name, says
-how far across its base each foot stands: 0.5 is the centre, and unset is the
-left edge, where the breakpoint of a structural variant lies.
+curves cross only where their pairs do. The curves stand lower than domes, since
+the widest pairs have to fit too, so give the track more `height`. A `y` sets
+the heights itself, and `nested` then draws as `dome`.
+
+`bandPosition` says how far across its base each foot stands: 0.5 is the centre,
+and unset is the left edge, where the breakpoint of a structural variant lies.
+Vega-Lite uses the same name on a channel; here it goes on the `mark`, since it
+moves both feet.
 
 ```json
 {

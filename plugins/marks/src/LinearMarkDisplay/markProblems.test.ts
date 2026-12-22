@@ -292,6 +292,23 @@ test("an interpolate the mark's type does not draw is named with what it draws i
   ])
 })
 
+test('a bandPosition off its own base, and a nested link at a y, are named', () => {
+  const link = (mark: object, encoding = {}) =>
+    found([{ mark: { type: 'link', ...mark }, encoding }])
+  for (const bandPosition of [-0.5, 5]) {
+    expect(link({ bandPosition })).toEqual([
+      'warning band-position mark 0 mark.bandPosition',
+    ])
+  }
+  for (const bandPosition of [0, 0.5, 1]) {
+    expect(link({ bandPosition })).toEqual([])
+  }
+  expect(link({ interpolate: 'nested' }, { y: 'score' })).toEqual([
+    'warning mark-interpolate mark 0 mark.interpolate',
+  ])
+  expect(link({ interpolate: 'arc' }, { y: 'score' })).toEqual([])
+})
+
 test('a bandPosition is a link s alone', () => {
   expect(
     found([

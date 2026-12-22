@@ -65,8 +65,10 @@ export const MARK_RULES = {
   'unread-size': 'warning',
   /** A `mark` member its type does not read: an `interpolate` off a line or a link, a `height` off a rect, a `gapBp` off a `linear` line, a `bandPosition` off a link. */
   'unread-mark-member': 'warning',
-  /** An `interpolate` the mark's type does not draw, such as `dome` on a line, which then draws its default. */
+  /** An `interpolate` the mark does not draw: one its type lacks, such as `dome` on a line, which then draws its default, or `nested` on a link whose `y` sets its height. */
   'mark-interpolate': 'warning',
+  /** A link's `bandPosition` outside 0 to 1, which stands its feet off their own base. */
+  'band-position': 'warning',
   /** Threshold cuts that repeat, leaving an interval no value falls in. */
   'threshold-cuts': 'warning',
   /** A threshold color naming no cut, so every value paints one color. */
@@ -896,6 +898,29 @@ function ownProblems(
         'mark-interpolate',
         'mark.interpolate',
         `a ${type} interpolates ${drawn.slice(0, -1).join(', ')} or ${drawn.at(-1)}, so ${def.interpolate} draws as ${drawn[0]}`,
+      ),
+    )
+  }
+  if (type === 'link' && interpolation === 'nested' && mark.encoding?.y) {
+    problems.push(
+      found(
+        'mark-interpolate',
+        'mark.interpolate',
+        'a link with a y stands at that height, so nested draws as dome and a pair may cross one it holds',
+      ),
+    )
+  }
+  const { bandPosition } = def
+  if (
+    type === 'link' &&
+    bandPosition !== undefined &&
+    !(bandPosition >= 0 && bandPosition <= 1)
+  ) {
+    problems.push(
+      found(
+        'band-position',
+        'mark.bandPosition',
+        `bandPosition ${bandPosition} is outside 0 to 1, so the feet stand off their own base; 0.5 is its centre`,
       ),
     )
   }
