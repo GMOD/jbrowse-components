@@ -452,8 +452,8 @@ two loci, however many the rearrangement has. With **Follow further breakends at
 each end** ticked, JBrowse reads the rest from the callset: at each end of the
 chain it looks for another junction leaving from within a kilobase of the same
 place, and takes it when there is exactly one, adding a locus per hop up to
-four. Only the two launches that can read the callset offer it, a variant
-track's right-click menu and a click on a chord drawn from that same file.
+four. Every launch from a call offers it: a variant track's right-click menu and
+feature details, a chord, and a row of the SV inspector or a spreadsheet.
 
 <Figure caption="The breakend's right-click menu, then the dialog with Stacked panels picked and Follow further breakends ticked; the three panels it opens are the figure above." src="/img/cancer_sv/split_view_from_breakend.png" />
 

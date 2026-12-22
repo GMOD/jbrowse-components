@@ -112,12 +112,13 @@ gzip -dc severus_somatic.vcf.gz |
 Click a feature in the circular view, or choose **Show both breakends** from the
 triangle dropdown of a table row whose record names another end (a breakend, a
 symbolic SV, a BEDPE or fusion row). The dialog opens the two ends side by side
-in one linear genome view, with the callset drawn as links, or as
+in one linear genome view, a call between chromosomes drawn as an arc, or as
 [stacked panels](/docs/user_guides/sv_visualization#one-row-or-stacked-panels).
 Add alignment tracks from the new view's track selector, and the arcs connecting
-supporting reads appear automatically. The next row or chord opens in the same
-view and keeps those tracks, including when its chain has more loci or you
-switch shape.
+split reads appear automatically. The next row or chord opens in the same view
+and keeps those tracks, including when its chain has more loci or you switch
+shape. **Link each read's pieces and mates** acts on the tracks open when you
+launch, so a track added afterwards is linked from the next launch on.
 
 For a record filed under an event, the dialog offers **Open every locus of**
 that event: one window per locus the event's junctions touch, in genome order,

@@ -962,25 +962,138 @@ test('the links carry their names, over the default the display saved and not ov
   await rowsSettled(session)
 })
 
-test('the links draw through the filter the callset was read through', async () => {
-  const { session, args } = callsetSession()
-  const pass = [{ field: 'FILTER', equal: 'PASS' }]
-  await launch(session, {
-    ...args,
-    callset: { trackId: 'svs', filters: pass },
-    feature: breakend('ctgA', 60_000, 'A[ctgB:20001['),
-  })
-  const display = rows(session)[0]!.tracks[0]!.displays[0]!
-  expect(display.type).toBe('LinearMarkDisplay')
-  expect(getConf(display, 'filter')).toEqual(pass)
+const pass = [{ field: 'FILTER', equal: 'PASS' }]
+const junction = breakend('ctgA', 60_000, 'A[ctgB:20001[')
 
-  // a launcher that read every record, after one that read the passing ones
+function linkSettings(view: LinearGenomeViewModel) {
+  const display = view.getTrack('svs')!.displays[0]!
+  const marks: { mark: { type: string }; filter?: object[] }[] = getConf(
+    display,
+    'marks',
+  )
+  return {
+    filter: getConf(display, 'filter'),
+    marks: marks.map(m => [m.mark.type, m.filter ?? []]),
+  }
+}
+
+test('the links draw through the filter of the launcher that opened them last', async () => {
+  const { session, args } = callsetSession()
+  const launchThrough = async (filters?: typeof pass) =>
+    linkSettings(
+      await launch(session, {
+        ...args,
+        callset: { trackId: 'svs', filters },
+        feature: junction,
+      }),
+    ).marks
+  const passing = [
+    ['link', pass],
+    ['text', pass],
+  ]
+  expect(await launchThrough(pass)).toEqual(passing)
+  // a launcher that cannot say
+  expect(await launchThrough()).toEqual(passing)
+  // one that read every record
+  expect(await launchThrough([])).toEqual([
+    ['link', []],
+    ['text', []],
+  ])
+  await rowsSettled(session)
+})
+
+async function otherView(
+  session: ReturnType<typeof createTestSession>,
+  settings: object,
+) {
+  const view = session.addView('LinearGenomeView', {
+    id: 'other',
+    displayedRegions: [
+      { refName: 'ctgA', start: 0, end: CTG_LEN, assemblyName: 'volvox' },
+    ],
+  }) as unknown as LinearGenomeViewModel
+  await view.launchTrack('svs', {
+    settings: { type: 'LinearMarkDisplay', ...settings },
+  })
+  return view
+}
+
+test("a row leaves the reader's own filter on the link display", async () => {
+  const { session, args } = callsetSession()
+  const other = await otherView(session, { marks: [], filter: pass })
   await launch(session, {
     ...args,
     callset: { trackId: 'svs', filters: [] },
-    feature: breakend('ctgA', 30_000, 'A[ctgB:20001['),
+    feature: junction,
   })
-  expect(getConf(display, 'filter')).toEqual([])
+  expect(linkSettings(other).filter).toEqual(pass)
+  await rowsSettled(session)
+})
+
+test.each([
+  ['default tracks', false],
+  ['copied tracks', true],
+])(
+  'a callset saved as a plot with no links keeps its variant glyphs, from %s',
+  async (_name, copied) => {
+    const { session, args } = callsetSession()
+    const marks = [{ mark: 'point', encoding: { y: 'QUAL' } }]
+    const other = await otherView(session, { marks })
+    await withWidth(session, () =>
+      navToSingleLevelBreak({
+        ...args,
+        tracks: copied
+          ? [
+              {
+                id: 'copied',
+                type: 'VariantTrack',
+                configuration: 'svs',
+                displays: [
+                  {
+                    id: 'copied-display',
+                    type: 'LinearVariantDisplay',
+                    configuration: 'svs-LinearVariantDisplay',
+                  },
+                ],
+              },
+            ]
+          : undefined,
+        callset: { trackId: 'svs', filters: pass },
+        feature: junction,
+      }),
+    )
+    const row = rows(session).find(v => v.id === STABLE_ID)!
+    expect(row.getTrack('svs')!.displays[0]!.type).toBe('LinearVariantDisplay')
+    expect(linkSettings(other)).toEqual({ filter: [], marks: [['point', []]] })
+    await rowsSettled(session)
+  },
+)
+
+test('links a config writes in short form are drawn as written', async () => {
+  const session = setup()
+  session.addSessionTrackConf({
+    type: 'VariantTrack',
+    trackId: 'svs',
+    name: 'svs',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'FromConfigAdapter', features: [] },
+    displays: [
+      {
+        type: 'LinearMarkDisplay',
+        displayId: 'mine',
+        marks: [{ mark: 'link', encoding: { strokeWidth: 3 } }],
+      },
+    ],
+  })
+  const row = await launch(session, {
+    session,
+    assemblyName: 'volvox',
+    defaultTrackIds: ['svs'],
+    callset: { trackId: 'svs', filters: pass },
+    feature: junction,
+  })
+  expect(row.getTrack('svs')!.displays[0]!.type).toBe('LinearMarkDisplay')
+  expect(linkSettings(row).marks).toEqual([['link', []]])
   await rowsSettled(session)
 })
 

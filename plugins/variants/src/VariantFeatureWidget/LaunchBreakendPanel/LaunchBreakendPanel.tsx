@@ -81,6 +81,7 @@ const LaunchBreakpointSplitViewPanel = observer(
               ? makeFindJunctionsNear(track, assemblyName)
               : undefined,
             stableViewId: breakpointSplitViewId(model.id, assemblyName),
+            defaultTrackIds: trackId === undefined ? undefined : [trackId],
             callset: trackId === undefined ? undefined : { trackId, filters },
           })
         }}

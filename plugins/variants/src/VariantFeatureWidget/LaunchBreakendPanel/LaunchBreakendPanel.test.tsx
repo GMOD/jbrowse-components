@@ -66,7 +66,11 @@ function widgetOnTrack() {
     .create(
       {
         tracks: [{ id: 'bnd_track', type: 'VariantTrack' }],
-        widget: { type: 'VariantFeatureWidget', track: 'bnd_track' },
+        widget: {
+          type: 'VariantFeatureWidget',
+          track: 'bnd_track',
+          trackId: 'calls',
+        },
       },
       { pluginManager },
     )
@@ -100,4 +104,19 @@ test('the split view follows a chain through the track the record came from, and
   expect(
     jest.mocked(launchBreakpointSplitView).mock.lastCall![0].findJunctionsNear,
   ).toBeUndefined()
+})
+
+test('a record with no linear view to copy tracks from opens its own track', () => {
+  const root = widgetOnTrack()
+  const { getByText } = render(
+    <LaunchBreakendPanel
+      model={root.widget}
+      feature={record}
+      locStrings={['ctgB:500']}
+    />,
+  )
+  fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
+  expect(
+    jest.mocked(launchBreakpointSplitView).mock.lastCall![0].defaultTrackIds,
+  ).toEqual(['calls'])
 })
