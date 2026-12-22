@@ -223,7 +223,7 @@ function perLine(record: Record<string, unknown>) {
   const lines = Object.entries(record).map(
     ([name, value]) => `  ${JSON.stringify(name)}: ${JSON.stringify(value)},`,
   )
-  return `{\n${lines.join('\n')}\n}`
+  return lines.length > 0 ? `{\n${lines.join('\n')}\n}` : '{}'
 }
 
 const outFile = join(

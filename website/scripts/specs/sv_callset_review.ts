@@ -1,7 +1,10 @@
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
 import { CANCER_SV_BASE } from './cancer_sv.ts'
 
-import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
+import type {
+  ScreenshotSpec,
+  SessionUrlSpec,
+} from '../screenshot-spec-types.ts'
 
 // website/docs/tutorials/sv_callset_review.md
 const CONFIG = `${CANCER_SV_BASE}/config.json`
@@ -17,7 +20,7 @@ const READS = {
 const card = (
   name: string,
   vcfId: string,
-  crop?: ScreenshotSpec['crop'],
+  crop?: SessionUrlSpec['crop'],
 ): ScreenshotSpec => ({
   crop,
   mode: 'url',

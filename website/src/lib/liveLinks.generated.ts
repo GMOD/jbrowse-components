@@ -3678,9 +3678,7 @@ export const figureComposites: Record<
 }
 
 // The jb2export argv of each composite frame drawn without a browser.
-export const figureImgArgs: Record<string, string[]> = {
-
-}
+export const figureImgArgs: Record<string, string[]> = {}
 
 export const videoLiveRefs: Record<string, string> = {
   "pangenome/pggb_subgraph_launch": "?config=test_data%2Fgraphgenomeview%2Fconfig.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22FeatureTrack%22%2C%22trackId%22%3A%22K12_genes%22%2C%22name%22%3A%22K12%20genes%22%2C%22assemblyNames%22%3A%5B%22K12%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22Gff3TabixAdapter%22%2C%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fdemos%2Fecoli_pangenome%2FK12.gff.gz%22%2C%22csi%22%3Atrue%7D%7D%2C%7B%22type%22%3A%22VariantTrack%22%2C%22trackId%22%3A%22ecoli_pggb_variants%22%2C%22name%22%3A%22pggb%20graph%3A%20pangenome%20variants%20(vs%20K12)%22%2C%22assemblyNames%22%3A%5B%22K12%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22VcfTabixAdapter%22%2C%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fdemos%2Fecoli_pangenome%2Fecoli_pggb.vcf.gz%22%2C%22csi%22%3Atrue%7D%2C%22displays%22%3A%5B%7B%22type%22%3A%22LinearVariantDisplay%22%2C%22rows%22%3A%22haplotype%22%7D%5D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22K12%22%2C%22loc%22%3A%22chr%3A1%2C290%2C000-1%2C310%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22K12_genes%22%2C%22type%22%3A%22LinearBasicDisplay%22%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22ecoli_pggb_variants%22%2C%22type%22%3A%22LinearVariantDisplay%22%2C%22rows%22%3A%22haplotype%22%2C%22height%22%3A100%7D%5D%7D%5D%7D&sessionName=Screenshot",
