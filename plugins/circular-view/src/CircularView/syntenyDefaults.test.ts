@@ -1,6 +1,6 @@
 import { getEnv } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
-import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { findMenuItem, sequenceAssembly } from '@jbrowse/display-test-utils'
 import { WIDTH_FADE_FLOOR } from '@jbrowse/synteny-core'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { reaction, when } from 'mobx'
@@ -159,6 +159,16 @@ test('strand keys its two colors', async () => {
   expect(
     circle.legendSpec.sections.flatMap(s => s.items.map(item => item.label)),
   ).toEqual(['forward', 'reverse'])
+}, 40000)
+
+test('Show legend stays offered once every section of the key is closed', async () => {
+  const { circle } = await launch({ encoding: { color: 'strand' } })
+  circle.setShowLegend(true)
+  for (const { id } of circle.legendSpec.sections) {
+    circle.dismissLegendSection(id)
+  }
+  expect(circle.legendSpec.sections).toEqual([])
+  expect(findMenuItem(circle.menuItems(), 'Show legend')).toBeDefined()
 }, 40000)
 
 // the fade runs from 0.3 of the level at identity 0 to the level at 1, so an

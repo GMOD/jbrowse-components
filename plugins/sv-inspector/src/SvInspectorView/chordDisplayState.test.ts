@@ -83,6 +83,33 @@ test('a filter narrows what the chord display draws, on the same track', async (
   expect(display.visibleFeatureIds).toBeUndefined()
 })
 
+test('the circle offers Show legend only while it has a key', async () => {
+  const { view } = await inspectorWithRows()
+  await when(() => view.circularView.tracks.length > 0)
+  const { circularView } = view
+  const display = chordDisplay(circularView.tracks[0]!)
+  const labels = () =>
+    view.circularViewMenuItems().map(item => 'label' in item && item.label)
+
+  const sv = (uniqueId: string, start: number, svType: string) =>
+    new SimpleFeature({
+      uniqueId,
+      refName: 'ctgA',
+      start,
+      end: start + 4000,
+      svType,
+    })
+
+  // one class paints one color, which makes no key
+  display.setFeatures([sv('d1', 100, 'DEL'), sv('d2', 5000, 'DEL')])
+  expect(circularView.legendSpec.sections).toEqual([])
+  expect(labels()).not.toContain('Show legend')
+
+  display.setFeatures([sv('d1', 100, 'DEL'), sv('i1', 5000, 'INV')])
+  expect(circularView.legendSpec.sections).toHaveLength(1)
+  expect(labels()).toContain('Show legend')
+})
+
 describe('the legend', () => {
   const del = {
     feature: {

@@ -108,7 +108,7 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { DisplayModel } from '@jbrowse/core/pluggableElementTypes/models'
 import type { ViewExportSvgOptions } from '@jbrowse/core/svg/exportViewSvg'
 import type { MenuItem } from '@jbrowse/core/ui'
-import type { LegendSpec } from '@jbrowse/core/ui/legendSpec'
+import type { LegendSection, LegendSpec } from '@jbrowse/core/ui/legendSpec'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { AlignmentData } from '@jbrowse/core/util/diagonalizeRegions'
 import type { LaunchTrackOptions, TrackInit } from '@jbrowse/core/util/tracks'
@@ -1528,15 +1528,27 @@ function stateModelFactory(pluginManager: PluginManager) {
         palette?: JBrowsePalette,
         undrawnIds: readonly string[] = [],
       ): LegendSpec {
-        const { sections } = circularLegendSpec(self, palette, undrawnIds)
-        const all =
-          self.chordSyntenyDisplays.length > 0 && self.hasLegendKey
-            ? [...sections, ...legendSpecOf(self.colorScales).sections]
-            : sections
         return circularKey(
-          all.filter(s => !self.dismissedLegendSections.includes(s.id)),
+          this.legendSectionsIn(palette, undrawnIds).filter(
+            s => !self.dismissedLegendSections.includes(s.id),
+          ),
         )
       },
+      /**
+       * #method
+       * every section `legendSpecIn` draws, the ones the reader closed included
+       */
+      legendSectionsIn(
+        palette?: JBrowsePalette,
+        undrawnIds: readonly string[] = [],
+      ): LegendSection[] {
+        const { sections } = circularLegendSpec(self, palette, undrawnIds)
+        return self.chordSyntenyDisplays.length > 0 && self.hasLegendKey
+          ? [...sections, ...legendSpecOf(self.colorScales).sections]
+          : sections
+      },
+    }))
+    .views(self => ({
       /**
        * #method
        * return the view menu items
@@ -1611,14 +1623,14 @@ function stateModelFactory(pluginManager: PluginManager) {
             },
             icon: TrackSelectorIcon,
           },
-          ...(self.tracks.length
+          ...(self.legendSectionsIn().length
             ? [
                 showLegendCheckboxItem(self.showLegend, () => {
                   self.setShowLegend(!self.showLegend)
                 }),
-                self.tracksMenuItem(),
               ]
             : []),
+          ...(self.tracks.length ? [self.tracksMenuItem()] : []),
         ]
       },
     }))
