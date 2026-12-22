@@ -27,6 +27,11 @@ const TranscriptSelector = observer(function TranscriptSelector({
 }) {
   const { classes } = useStyles()
   const { ranked, index, setIndex } = pick
+  const noun = ranked.every(
+    ({ transcript }) => transcript.type?.toLowerCase() === 'cds',
+  )
+    ? 'Protein'
+    : 'Transcript'
   const rank = ranked.findIndex(entry => entry.index === index) + 1
   return (
     <TextField
@@ -35,7 +40,7 @@ const TranscriptSelector = observer(function TranscriptSelector({
       size="small"
       fullWidth={fullWidth}
       className={classes.field}
-      label={`Transcript (${rank} of ${ranked.length})`}
+      label={`${noun} (${rank} of ${ranked.length})`}
       value={index}
       onChange={event => {
         setIndex(Number(event.target.value))
@@ -48,7 +53,7 @@ const TranscriptSelector = observer(function TranscriptSelector({
           value={idx}
           data-testid={`transcript_${idx}`}
         >
-          {featureLabel(transcript) ?? `Transcript ${idx + 1}`}
+          {featureLabel(transcript) ?? `${noun} ${idx + 1}`}
         </MenuItem>
       ))}
     </TextField>

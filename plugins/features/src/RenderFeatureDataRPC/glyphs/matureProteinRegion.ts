@@ -1,6 +1,6 @@
 import { reservesBelowLabelRow } from '../labelUtils.ts'
 import { getSubfeatures, isCDS, isCleavageProduct } from '../util.ts'
-import { boxLayout } from './glyphUtils.ts'
+import { boxLayout, holdsCDSRows } from './glyphUtils.ts'
 
 import type { FeatureLayout, LayoutArgs } from '../types.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -19,6 +19,14 @@ export function isPolyprotein(feature: Feature) {
     (isCDS(feature) ||
       (subfeatures.some(isCDS) &&
         subfeatures.every(sub => isCDS(sub) || isCleavageProduct(sub))))
+  )
+}
+
+// Whether a gene holds its proteins with no transcript between, each a CDS over
+// its own rows, as an adapter gives one whose CDS rows name several.
+export function stacksProteins(gene: Feature) {
+  return getSubfeatures(gene).some(
+    sub => holdsCDSRows(sub) && !isPolyprotein(sub),
   )
 }
 

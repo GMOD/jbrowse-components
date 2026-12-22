@@ -1,0 +1,74 @@
+##gff-version 3
+##sequence-region NC_001405.1 1 35937
+NC_001405.1	RefSeq	TATA_box	467	472	.	+	.	ID=id-HAdVC_gp01-5;Parent=gene-HAdVC_gp01;gbkey=regulatory
+NC_001405.1	RefSeq	gene	467	1630	.	+	.	ID=gene-HAdVC_gp01;Name=E1A;gbkey=Gene
+NC_001405.1	RefSeq	CDS	559	1111	.	+	0	ID=cds-NP_040507.1;Parent=gene-HAdVC_gp01;Name=NP_040507.1;gbkey=CDS;product=control protein E1A;protein_id=NP_040507.1
+NC_001405.1	RefSeq	CDS	559	973	.	+	0	ID=cds-NP_040508.1;Parent=gene-HAdVC_gp01;Name=NP_040508.1;gbkey=CDS;product=control protein E1A 243R;protein_id=NP_040508.1
+NC_001405.1	RefSeq	intron	637	1225	.	+	.	ID=id-HAdVC_gp01;Parent=gene-HAdVC_gp01;gbkey=intron
+NC_001405.1	RefSeq	intron	974	1225	.	+	.	ID=id-HAdVC_gp01-2;Parent=gene-HAdVC_gp01;gbkey=intron
+NC_001405.1	RefSeq	intron	1112	1225	.	+	.	ID=id-HAdVC_gp01-3;Parent=gene-HAdVC_gp01;gbkey=intron
+NC_001405.1	RefSeq	CDS	1226	1542	.	+	2	ID=cds-NP_040507.1;Parent=gene-HAdVC_gp01;Name=NP_040507.1;gbkey=CDS;product=control protein E1A;protein_id=NP_040507.1
+NC_001405.1	RefSeq	CDS	1226	1542	.	+	2	ID=cds-NP_040508.1;Parent=gene-HAdVC_gp01;Name=NP_040508.1;gbkey=CDS;product=control protein E1A 243R;protein_id=NP_040508.1
+NC_001405.1	RefSeq	polyA_signal_sequence	1608	1613	.	+	.	ID=id-HAdVC_gp01-6;Parent=gene-HAdVC_gp01;gbkey=regulatory
+NC_001405.1	RefSeq	gene	6008	17969	.	+	.	ID=gene-HAdVC_gp09;Name=L2;gbkey=Gene
+NC_001405.1	RefSeq	gene	6008	22443	.	+	.	ID=gene-HAdVC_gp08;Name=L3;gbkey=Gene
+NC_001405.1	RefSeq	intron	9724	14149	.	+	.	ID=id-HAdVC_gp09-4;Parent=gene-HAdVC_gp09;gbkey=intron
+NC_001405.1	RefSeq	intron	9724	15853	.	+	.	ID=id-HAdVC_gp09-3;Parent=gene-HAdVC_gp09;gbkey=intron
+NC_001405.1	RefSeq	intron	9724	16515	.	+	.	ID=id-HAdVC_gp09-2;Parent=gene-HAdVC_gp09;gbkey=intron
+NC_001405.1	RefSeq	intron	9724	17673	.	+	.	ID=id-HAdVC_gp09;Parent=gene-HAdVC_gp09;gbkey=intron
+NC_001405.1	RefSeq	intron	9724	17999	.	+	.	ID=id-HAdVC_gp08-3;Parent=gene-HAdVC_gp08;gbkey=intron
+NC_001405.1	RefSeq	intron	9724	18801	.	+	.	ID=id-HAdVC_gp08-2;Parent=gene-HAdVC_gp08;gbkey=intron
+NC_001405.1	RefSeq	intron	9724	21649	.	+	.	ID=id-HAdVC_gp08;Parent=gene-HAdVC_gp08;gbkey=intron
+NC_001405.1	RefSeq	CDS	14151	15866	.	+	0	ID=cds-NP_040521.1;Parent=gene-HAdVC_gp09;Name=NP_040521.1;gbkey=CDS;product=penton base;protein_id=NP_040521.1
+NC_001405.1	RefSeq	CDS	15873	16469	.	+	0	ID=cds-NP_040522.1;Parent=gene-HAdVC_gp09;Name=NP_040522.1;gbkey=CDS;product=core protein precursor pVII;protein_id=NP_040522.1
+NC_001405.1	RefSeq	CDS	16539	17648	.	+	0	ID=cds-NP_040523.1;Parent=gene-HAdVC_gp09;Name=NP_040523.1;gbkey=CDS;product=core protein V;protein_id=NP_040523.1
+NC_001405.1	RefSeq	CDS	17676	17918	.	+	0	ID=cds-YP_001551766.1;Parent=gene-HAdVC_gp09;Name=YP_001551766.1;gbkey=CDS;product=core protein precursor pX;protein_id=YP_001551766.1
+NC_001405.1	RefSeq	polyA_signal_sequence	17949	17954	.	+	.	ID=id-HAdVC_gp09-6;Parent=gene-HAdVC_gp09;gbkey=regulatory
+NC_001405.1	RefSeq	CDS	18001	18753	.	+	0	ID=cds-NP_040524.1;Parent=gene-HAdVC_gp08;Name=NP_040524.1;gbkey=CDS;product=capsid protein precursor pVI;protein_id=NP_040524.1
+NC_001405.1	RefSeq	CDS	18838	21744	.	+	0	ID=cds-NP_040525.1;Parent=gene-HAdVC_gp08;Name=NP_040525.1;gbkey=CDS;product=hexon;protein_id=NP_040525.1
+NC_001405.1	RefSeq	CDS	21778	22392	.	+	0	ID=cds-NP_040526.1;Parent=gene-HAdVC_gp08;Name=NP_040526.1;gbkey=CDS;product=protease;protein_id=NP_040526.1
+NC_001405.1	RefSeq	polyA_signal_sequence	22418	22423	.	+	.	ID=id-HAdVC_gp08-5;Parent=gene-HAdVC_gp08;gbkey=regulatory
+NC_001405.1	RefSeq	gene	27580	29804	.	+	.	ID=gene-HAdVC_gp14;Name=E3A;gbkey=Gene
+NC_001405.1	RefSeq	gene	27580	30864	.	+	.	ID=gene-HAdVC_gp13;Name=E3B;gbkey=Gene
+NC_001405.1	RefSeq	intron	27632	28365	.	+	.	ID=id-HAdVC_gp14-4;Parent=gene-HAdVC_gp14;gbkey=intron
+NC_001405.1	RefSeq	intron	27632	28772	.	+	.	ID=id-HAdVC_gp14-3;Parent=gene-HAdVC_gp14;gbkey=intron
+NC_001405.1	RefSeq	intron	27632	29465	.	+	.	ID=id-HAdVC_gp14-2;Parent=gene-HAdVC_gp14;gbkey=intron
+NC_001405.1	RefSeq	intron	27632	29764	.	+	.	ID=id-HAdVC_gp14;Parent=gene-HAdVC_gp14;gbkey=intron
+NC_001405.1	RefSeq	intron	27632	30046	.	+	.	ID=id-HAdVC_gp13-2;Parent=gene-HAdVC_gp13;gbkey=intron
+NC_001405.1	RefSeq	intron	27632	30437	.	+	.	ID=id-HAdVC_gp13;Parent=gene-HAdVC_gp13;gbkey=intron
+NC_001405.1	RefSeq	CDS	27899	28222	.	+	0	ID=cds-YP_001551768.1;Parent=gene-HAdVC_gp14;Name=YP_001551768.1;gbkey=CDS;product=control protein E3 12.5K;protein_id=YP_001551768.1
+NC_001405.1	RefSeq	CDS	28630	28815	.	+	0	ID=cds-YP_001551769.1;Parent=gene-HAdVC_gp14;Name=YP_001551769.1;gbkey=CDS;product=membrane glycoprotein E3 CR1-alpha;protein_id=YP_001551769.1
+NC_001405.1	RefSeq	CDS	28812	29291	.	+	0	ID=cds-NP_040531.1;Parent=gene-HAdVC_gp14;Name=NP_040531.1;gbkey=CDS;product=membrane glycoprotein E3 gp19K;protein_id=NP_040531.1
+NC_001405.1	RefSeq	CDS	29468	29773	.	+	0	ID=cds-NP_040532.1;Parent=gene-HAdVC_gp14;Name=NP_040532.1;gbkey=CDS;product=membrane glycoprotein E3 CR1-beta;protein_id=NP_040532.1
+NC_001405.1	RefSeq	polyA_signal_sequence	29769	29774	.	+	.	ID=id-HAdVC_gp14-6;Parent=gene-HAdVC_gp14;gbkey=regulatory
+NC_001405.1	RefSeq	CDS	29781	30056	.	+	0	ID=cds-YP_001551770.1;Parent=gene-HAdVC_gp13;Name=YP_001551770.1;gbkey=CDS;product=membrane protein E3 RID-alpha;protein_id=YP_001551770.1
+NC_001405.1	RefSeq	CDS	30059	30451	.	+	0	ID=cds-YP_001551771.1;Parent=gene-HAdVC_gp13;Name=YP_001551771.1;gbkey=CDS;product=membrane protein E3 RID-beta;protein_id=YP_001551771.1
+NC_001405.1	RefSeq	CDS	30444	30830	.	+	0	ID=cds-NP_597753.1;Parent=gene-HAdVC_gp13;Name=NP_597753.1;gbkey=CDS;product=control protein E3 14.7K;protein_id=NP_597753.1
+NC_001405.1	RefSeq	polyA_signal_sequence	30842	30847	.	+	.	ID=id-HAdVC_gp13-4;Parent=gene-HAdVC_gp13;gbkey=regulatory
+NC_001405.1	RefSeq	gene	32802	35641	.	-	.	ID=gene-HAdVC_gp16;Name=E4;gbkey=Gene
+NC_001405.1	RefSeq	polyA_signal_sequence	32816	32821	.	-	.	ID=id-HAdVC_gp16-19;Parent=gene-HAdVC_gp16;gbkey=regulatory
+NC_001405.1	RefSeq	CDS	32914	33192	.	-	0	ID=cds-YP_001551772.1;Parent=gene-HAdVC_gp16;Name=YP_001551772.1;gbkey=CDS;product=control protein E4orf6/7;protein_id=YP_001551772.1
+NC_001405.1	RefSeq	CDS	33193	34077	.	-	0	ID=cds-NP_597755.2;Parent=gene-HAdVC_gp16;Name=NP_597755.2;gbkey=CDS;product=control protein E4 34K;protein_id=NP_597755.2
+NC_001405.1	RefSeq	intron	33193	33903	.	-	.	ID=id-HAdVC_gp16;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	33284	33903	.	-	.	ID=id-HAdVC_gp16-2;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	33377	33903	.	-	.	ID=id-HAdVC_gp16-3;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	33404	33903	.	-	.	ID=id-HAdVC_gp16-4;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	33452	33903	.	-	.	ID=id-HAdVC_gp16-5;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	33610	33903	.	-	.	ID=id-HAdVC_gp16-6;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	33679	33903	.	-	.	ID=id-HAdVC_gp16-7;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	33875	33903	.	-	.	ID=id-HAdVC_gp16-8;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	CDS	33904	34077	.	-	0	ID=cds-YP_001551772.1;Parent=gene-HAdVC_gp16;Name=YP_001551772.1;gbkey=CDS;product=control protein E4orf6/7;protein_id=YP_001551772.1
+NC_001405.1	RefSeq	CDS	33998	34342	.	-	0	ID=cds-YP_001551773.1;Parent=gene-HAdVC_gp16;Name=YP_001551773.1;gbkey=CDS;product=control protein E4orf4;protein_id=YP_001551773.1
+NC_001405.1	RefSeq	intron	34083	34288	.	-	.	ID=id-HAdVC_gp16-10;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	34083	35547	.	-	.	ID=id-HAdVC_gp16-9;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	34242	34288	.	-	.	ID=id-HAdVC_gp16-11;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	34330	34605	.	-	.	ID=id-HAdVC_gp16-12;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	CDS	34356	34706	.	-	0	ID=cds-NP_040534.1;Parent=gene-HAdVC_gp16;Name=NP_040534.1;gbkey=CDS;product=control protein E4orf3;protein_id=NP_040534.1
+NC_001405.1	RefSeq	intron	34380	34605	.	-	.	ID=id-HAdVC_gp16-14;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	34380	35547	.	-	.	ID=id-HAdVC_gp16-13;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	34436	34605	.	-	.	ID=id-HAdVC_gp16-15;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	CDS	34703	35095	.	-	0	ID=cds-YP_001551774.1;Parent=gene-HAdVC_gp16;Name=YP_001551774.1;gbkey=CDS;product=control protein E4orf2;protein_id=YP_001551774.1
+NC_001405.1	RefSeq	intron	34736	35547	.	-	.	ID=id-HAdVC_gp16-16;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	intron	35108	35547	.	-	.	ID=id-HAdVC_gp16-17;Parent=gene-HAdVC_gp16;gbkey=intron
+NC_001405.1	RefSeq	CDS	35146	35532	.	-	0	ID=cds-NP_597756.1;Parent=gene-HAdVC_gp16;Name=NP_597756.1;gbkey=CDS;product=control protein E4orf1;protein_id=NP_597756.1
+NC_001405.1	RefSeq	TATA_box	35636	35641	.	-	.	ID=id-HAdVC_gp16-20;Parent=gene-HAdVC_gp16;gbkey=regulatory

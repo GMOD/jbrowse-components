@@ -8,8 +8,8 @@ import { uncutFeatureId } from '../../shared/uncutFeatureId.ts'
 import { reservesBelowLabelRow } from '../labelUtils.ts'
 import { featureType, getSubfeatures, isCDS, isUTR } from '../util.ts'
 import { findGlyph } from './findGlyph.ts'
-import { TRANSCRIPT_PADDING_RATIO, hasCDSSubfeature } from './glyphUtils.ts'
-import { isPolyprotein } from './matureProteinRegion.ts'
+import { TRANSCRIPT_PADDING_RATIO } from './glyphUtils.ts'
+import { stacksProteins } from './matureProteinRegion.ts'
 
 import type { DisplayConfig } from '../renderConfig.ts'
 import type { IsoformStack } from '../rpcTypes.ts'
@@ -38,12 +38,13 @@ function transcriptTypeSet(config: IsoformSettings) {
   return new Set(config.transcriptTypes.map(t => t.toLowerCase()))
 }
 
-function getIsoforms(
-  subfeatures: Feature[],
-  transcriptTypes: ReadonlySet<string>,
-) {
-  const isoforms = subfeatures.filter(sub => isIsoform(sub, transcriptTypes))
-  return isoforms.length > 0 ? isoforms : subfeatures
+// A gene makes all of the proteins it stacks, so none is one of its isoforms.
+function getIsoforms(gene: Feature, config: IsoformSettings) {
+  const transcriptTypes = transcriptTypeSet(config)
+  const proteins = stacksProteins(gene)
+  return getSubfeatures(gene).filter(
+    sub => !(proteins && isCDS(sub)) && isIsoform(sub, transcriptTypes),
+  )
 }
 
 // Scored once per child: the ranking reads these for every gene that stacks
@@ -72,10 +73,7 @@ export function representativeIsoform(
   feature: Feature,
   config: IsoformSettings,
 ) {
-  const transcriptTypes = transcriptTypeSet(config)
-  const isoforms = getSubfeatures(feature).filter(sub =>
-    isIsoform(sub, transcriptTypes),
-  )
+  const isoforms = getIsoforms(feature, config)
   return isoforms.length > 0
     ? rankIsoforms(isoforms, scoreIsoforms(isoforms, config))[0]
     : undefined
@@ -176,16 +174,6 @@ function buildIsoformStack({
   }
 }
 
-/**
- * Whether a gene holds its proteins with no transcript between, each a CDS over
- * its own rows, as an adapter gives one whose CDS rows name several.
- */
-export function stacksProteins(gene: Feature) {
-  return getSubfeatures(gene).some(
-    sub => isCDS(sub) && hasCDSSubfeature(sub) && !isPolyprotein(sub),
-  )
-}
-
 // the parts `getSubparts` draws of a gene on one row, or every intron and signal
 // beside the proteins would take a row
 function stackedChildren(gene: Feature) {
@@ -212,7 +200,11 @@ export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
   // One list drives both the gene-glyph control's visibility and the
   // representative collapse, so the control appears exactly when switching modes
   // would change something.
-  const isoforms = getIsoforms(subfeatures, transcriptTypeSet(config))
+  const transcripts = getIsoforms(feature, config)
+  const isoforms =
+    transcripts.length > 0 || stacksProteins(feature)
+      ? transcripts
+      : subfeatures
   const hasMultipleIsoforms = isoforms.length > 1
   const isoformSet = new Set(isoforms)
 

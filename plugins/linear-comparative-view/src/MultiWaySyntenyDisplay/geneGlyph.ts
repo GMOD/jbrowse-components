@@ -16,7 +16,6 @@ import {
   GENE_LIKE_FIELD,
   mergeSpans,
   representativeIsoform,
-  stacksProteins,
   subtractSpans,
 } from '@jbrowse/plugin-features'
 
@@ -175,8 +174,7 @@ export function annotatedSpans(annotated: Span[]) {
 }
 
 export interface GeneGlyphShape {
-  // the representative isoform, or the gene where no child is a transcript or
-  // its proteins are what it stacks
+  // the representative isoform, or the gene where no child is a transcript
   transcript: Feature
   // the boxes `getSubparts` names, merged, its UTRs' apart
   full: [number, number][]
@@ -191,9 +189,7 @@ export function geneGlyphShape(
   feature: Feature,
   isoforms: IsoformSettings = DEFAULT_ISOFORM_SETTINGS,
 ): GeneGlyphShape {
-  const isoform = representativeIsoform(feature, isoforms) ?? feature
-  const transcript =
-    isCDS(isoform) && stacksProteins(feature) ? feature : isoform
+  const transcript = representativeIsoform(feature, isoforms) ?? feature
   const parts = getSubparts(transcript).flatMap(part =>
     isCDS(part) ? getSubparts(part) : [part],
   )

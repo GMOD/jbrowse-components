@@ -1,4 +1,4 @@
-import { fireEvent, render, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 
 import TranscriptSelector from './TranscriptSelector.tsx'
 
@@ -60,4 +60,15 @@ test('names a transcript by the label rule its card title uses', () => {
       { ...base, uniqueId: 'b', id: 'rna-NM_000518.5', name: 'NM_000518.5' },
     ]),
   ).toEqual(['TP53-203 · ENST00000413465.6', 'NM_000518.5'])
+})
+
+test('calls the proteins of a gene proteins', () => {
+  const protein = { ...base, type: 'CDS' }
+  expect(
+    openedLabels([
+      { ...protein, uniqueId: 'a' },
+      { ...protein, uniqueId: 'b' },
+    ]),
+  ).toEqual(['Protein 1', 'Protein 2'])
+  expect(screen.getAllByLabelText('Protein (1 of 2)').length).toBeGreaterThan(0)
 })

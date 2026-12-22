@@ -125,6 +125,7 @@ function renderDialog(
   view: LinearGenomeViewModel,
   initialTranscriptId?: string,
   transcriptLabels?: ReadonlyMap<string, string>,
+  offered = transcripts,
 ) {
   view.setWidth(800)
   view.setDisplayedRegions([CTG_A])
@@ -133,7 +134,7 @@ function renderDialog(
     <ThemeProvider theme={createJBrowseTheme()}>
       <CollapseIntronsDialog
         view={view}
-        transcripts={transcripts}
+        transcripts={offered}
         assembly={assembly}
         handleClose={() => {
           handleClose()
@@ -262,4 +263,26 @@ describe('the launched view', () => {
       [6900, 7700],
     ])
   })
+})
+
+test('calls the proteins of a gene proteins', () => {
+  const { view } = singleViewSession()
+  const proteins = [2000, 3000].map(
+    end =>
+      new SimpleFeature({
+        uniqueId: `to-${end}`,
+        refName: 'ctgA',
+        start: 1000,
+        end,
+        type: 'CDS',
+        subfeatures: [
+          { ...exon(`a${end}`, 1000, 1100), type: 'CDS' },
+          { ...exon(`b${end}`, end - 100, end), type: 'CDS' },
+        ],
+      }),
+  )
+  renderDialog(view, undefined, undefined, proteins)
+  expect(screen.getByLabelText('Protein')).toHaveTextContent(
+    'All proteins (2) - union of their CDS',
+  )
 })

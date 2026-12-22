@@ -5,6 +5,7 @@ import { hasCDSSubfeature, hasContainerChildren } from './glyphUtils.ts'
 import {
   isPolyprotein,
   layoutMatureProteinRegion,
+  stacksProteins,
 } from './matureProteinRegion.ts'
 import { layoutProcessedTranscript } from './processed.ts'
 import { isRepeatRegion, layoutRepeatRegion } from './repeatRegion.ts'
@@ -51,8 +52,9 @@ export function findGlyph(
     // Deliberately NOT gated on isTopLevel, unlike the heuristics below: the
     // same shape appears a level deeper as gene → mRNA → CDS → mat_peptide, and
     // dispatch recurses only through layoutSubfeatures — so a top-level-only
-    // test drops every cleavage product to a flat CDS box.
-    if (subfeatures.some(isPolyprotein)) {
+    // test drops every cleavage product to a flat CDS box, and draws the introns
+    // of an operon's gene as coding where the gene stacks its proteins.
+    if (subfeatures.some(isPolyprotein) || stacksProteins(feature)) {
       return layoutSubfeatures
     }
 

@@ -5,6 +5,7 @@ import createJexlInstance from '@jbrowse/core/util/jexl'
 import configSchemaFactory from '../../LinearBasicDisplay/configSchema.ts'
 import { trimIsoformStack } from '../../LinearBasicDisplay/isoformTrim.ts'
 import { mockDisplayConfig } from '../testUtils.ts'
+import { findGlyph } from './findGlyph.ts'
 import { isoformGapPx } from './glyphUtils.ts'
 import { layoutSubfeatures } from './subfeatures.ts'
 
@@ -968,4 +969,72 @@ test('a gene stacking its proteins leaves out its loose introns and signals, and
   expect(
     drawnTypes(at('CDS', 100, 400, [...rows, at('mat_peptide', 100, 200)])),
   ).toHaveLength(5)
+})
+
+describe('a gene stacking two proteins', () => {
+  const cds = (start: number, end: number, subfeatures?: Feature[]) =>
+    mockFeature({
+      type: 'CDS',
+      name: `${start}-${end}`,
+      start,
+      end,
+      subfeatures,
+    })
+  const proteins = [
+    cds(100, 400, [cds(100, 200), cds(300, 400)]),
+    cds(100, 300, [cds(100, 300)]),
+  ]
+  const geneOf = (subfeatures: Feature[]) =>
+    mockFeature({ type: 'gene', name: 'g', start: 0, end: 900, subfeatures })
+  const layoutOf = (feature: Feature) => {
+    const config = mockDisplayConfig({ transcriptMode: 'representative' })
+    return findGlyph(
+      feature,
+      config,
+    )({
+      feature,
+      config,
+      jexl: createJexlInstance(),
+    })
+  }
+
+  test('draws both where one transcript per gene draws, and counts no isoforms', () => {
+    const layout = layoutOf(geneOf(proteins))
+    expect(layout.children.map(c => c.feature)).toEqual(proteins)
+    expect(layout.hasMultipleIsoforms).toBe(false)
+    expect(layout.isoformStack!.isoformCount).toBe(0)
+    expect(trimIsoformStack(layout.isoformStack!, 1).keptOrdinals.size).toBe(2)
+  })
+
+  test('counts the transcripts beside them alone', () => {
+    const mRNA = (name: string, end: number) =>
+      mockFeature({
+        type: 'mRNA',
+        name,
+        start: 0,
+        end,
+        subfeatures: [mockFeature({ type: 'exon', name, start: 0, end })],
+      })
+    const [a, b] = [mRNA('a', 900), mRNA('b', 800)]
+    const layout = layoutOf(geneOf([a, b, ...proteins]))
+    expect(new Set(layout.children.map(c => c.feature))).toEqual(
+      new Set([a, ...proteins]),
+    )
+    expect(layout.isoformStack!.isoformCount).toBe(2)
+  })
+
+  test('stacks them inside an operon, leaving their introns undrawn', () => {
+    const operon = mockFeature({
+      type: 'operon',
+      name: 'o',
+      start: 0,
+      end: 900,
+      subfeatures: [geneOf(proteins)],
+    })
+    const [inner] = layoutOf(operon).children
+    expect(inner!.glyphType).toBe('Subfeatures')
+    expect(
+      inner!.children.map(c => c.children.map(box => box.feature)),
+    ).toEqual(proteins.map(p => p.get('subfeatures')))
+  })
 })

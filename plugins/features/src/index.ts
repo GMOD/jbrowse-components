@@ -135,10 +135,7 @@ export {
 } from './RenderFeatureDataRPC/util.ts'
 export { geneTypeTest } from './RenderFeatureDataRPC/featureAdmission.ts'
 export { getSubparts } from './RenderFeatureDataRPC/filterSubparts.ts'
-export {
-  representativeIsoform,
-  stacksProteins,
-} from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
+export { representativeIsoform } from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
 export type { IsoformSettings } from './RenderFeatureDataRPC/glyphs/subfeatures.ts'
 export { mergeSpans, subtractSpans } from './shared/mergeSpans.ts'
 export type { Span as GlyphSpan } from './shared/mergeSpans.ts'

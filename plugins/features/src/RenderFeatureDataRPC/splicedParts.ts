@@ -4,7 +4,7 @@ import {
   mergeIntervals,
 } from '@jbrowse/core/util'
 
-import { hasCDSSubfeature } from './glyphs/glyphUtils.ts'
+import { holdsCDSRows } from './glyphs/glyphUtils.ts'
 import { impliedUTRs } from './impliedUTRs.ts'
 import { featureType, getSubfeatures, isCDS, isExon, isUTR } from './util.ts'
 
@@ -61,14 +61,12 @@ export function exonIntervals(transcripts: Feature[]) {
 // A transcript carries spliced parts without being one, and wins over the
 // feature's own parts: a gene carrying both mRNA children and stray exon
 // children of its own is still a gene, and reading it as one transcript would
-// silently merge every isoform. A CDS over rows of its own is one of its gene's
-// proteins and no part.
+// silently merge every isoform.
 export function getTranscripts(feature?: Feature): Feature[] {
   const children = feature
     ? getSubfeatures(feature).filter(
         f =>
-          (isCDS(f) && hasCDSSubfeature(f)) ||
-          (!isSplicedPart(f) && featureHasSplicedParts(f)),
+          holdsCDSRows(f) || (!isSplicedPart(f) && featureHasSplicedParts(f)),
       )
     : []
   return children.length > 0

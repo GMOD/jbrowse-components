@@ -59,6 +59,7 @@ function transcriptLabel(
   transcript: Feature,
   idx: number,
   drawnLabel: string | undefined,
+  noun: string,
 ) {
   const parts = getSplicedParts([transcript])
   const exons = parts.filter(isExon).length
@@ -70,8 +71,7 @@ function transcriptLabel(
         ? `${cds} CDS`
         : `${parts.length} ${pluralize(parts.length, 'block')}`
   const length = transcript.get('end') - transcript.get('start')
-  const name =
-    drawnLabel ?? getFeatureName(transcript) ?? `Transcript ${idx + 1}`
+  const name = drawnLabel ?? getFeatureName(transcript) ?? `${noun} ${idx + 1}`
   return `${name} (${counted}, ${toLocale(length)} bp)`
 }
 
@@ -101,6 +101,8 @@ const CollapseIntronsDialog = observer(function CollapseIntronsDialog({
   const [selectedId, setSelectedId] = useState(
     preselected ? preselected.id() : ALL_TRANSCRIPTS,
   )
+  const proteins = transcripts.every(isCDS)
+  const noun = proteins ? 'Protein' : 'Transcript'
   const [flip, setFlip] = useState(transcripts[0]?.get('strand') === -1)
   const [soloOnly, setSoloOnly] = useState(true)
   const [windowSize, setWindowSize] = useState<number | undefined>(
@@ -163,7 +165,7 @@ const CollapseIntronsDialog = observer(function CollapseIntronsDialog({
         {transcripts.length > 1 ? (
           <TextField
             select
-            label="Transcript"
+            label={noun}
             value={selectedId}
             onChange={event => {
               setSelectedId(event.target.value)
@@ -171,7 +173,8 @@ const CollapseIntronsDialog = observer(function CollapseIntronsDialog({
             className={classes.field}
           >
             <MenuItem value={ALL_TRANSCRIPTS}>
-              All transcripts ({transcripts.length}) - union of their exons
+              All {noun.toLowerCase()}s ({transcripts.length}) - union of their{' '}
+              {proteins ? 'CDS' : 'exons'}
             </MenuItem>
             {transcripts.map((transcript, idx) => (
               <MenuItem key={transcript.id()} value={transcript.id()}>
@@ -179,6 +182,7 @@ const CollapseIntronsDialog = observer(function CollapseIntronsDialog({
                   transcript,
                   idx,
                   transcriptLabels?.get(transcript.id()),
+                  noun,
                 )}
               </MenuItem>
             ))}
@@ -222,8 +226,8 @@ const CollapseIntronsDialog = observer(function CollapseIntronsDialog({
         </FormGroup>
         {selectedTranscript ? (
           <Typography variant="body2" color="textSecondary">
-            {featureName} opens to all its isoforms, so the others still draw
-            wherever they fall inside the kept windows.
+            {featureName} opens to all its {proteins ? 'proteins' : 'isoforms'},
+            so the others still draw wherever they fall inside the kept windows.
           </Typography>
         ) : null}
       </DialogContent>

@@ -59,6 +59,11 @@ export function hasCDSSubfeature(feature: Feature) {
   return getSubfeatures(feature).some(isCDS)
 }
 
+// One protein over the rows a file wrote it in.
+export function holdsCDSRows(feature: Feature) {
+  return isCDS(feature) && hasCDSSubfeature(feature)
+}
+
 // Separates a feature whose children are multi-part glyphs needing their own
 // rows (gene → transcripts) from one whose children are leaves sharing a single
 // row (match → segments).
