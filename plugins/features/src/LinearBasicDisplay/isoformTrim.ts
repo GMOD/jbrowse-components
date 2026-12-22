@@ -334,6 +334,7 @@ export function applyIsoformTrim(
       if (trim) {
         item.featureHeightPx = trim.heightPx
         item.labelRows = trim.labelRows
+        item.wholeSpan ??= [item.startBp, item.endBp]
         item.startBp = trim.startBp
         item.endBp = trim.endBp
       }

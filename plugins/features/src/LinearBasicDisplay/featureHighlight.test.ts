@@ -49,6 +49,34 @@ test('a SNV highlight leaves the SNVs either side of it alone', () => {
   }
 })
 
+test('a search hit on a gene boxes it where one of its transcripts drew', () => {
+  const region = {
+    refName: 'chr1',
+    flatbushItems: [
+      {
+        startBp: 1200,
+        endBp: 1500,
+        wholeSpan: [1000, 2000] as [number, number],
+        featureId: 'BRCA1',
+      },
+    ],
+    subfeatureInfos: [
+      {
+        startBp: 1200,
+        endBp: 1500,
+        featureId: 'tx1',
+        parentFeatureId: 'BRCA1',
+      },
+    ],
+  }
+  const boxed = (start: number, end: number) => [
+    ...resolveFeatureHighlights([region], [{ refName: 'chr1', start, end }])
+      .box,
+  ]
+  expect(boxed(1000, 2000)).toEqual(['BRCA1'])
+  expect(boxed(1200, 1500)).toEqual(['tx1'])
+})
+
 test('a highlight saved off the piece past a circular origin boxes both pieces', () => {
   const region = {
     refName: 'chrM',

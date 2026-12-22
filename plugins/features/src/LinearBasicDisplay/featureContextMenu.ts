@@ -25,7 +25,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 
 import { copyItem } from '../shared/copyMenuItem.ts'
-import { featureSpanEndBp } from '../shared/featureSpanBp.ts'
+import { featureSpanEndBp, wholeSpanItem } from '../shared/featureSpanBp.ts'
 import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 import { findSubfeatureById } from './baseModelHelpers.ts'
 
@@ -103,7 +103,6 @@ export interface FeatureMenuSelf
     subfeatureInfo: SubfeatureInfo | undefined,
     displayedRegionIndex: number,
   ) => void
-  rpcDataMap: ReadonlyMap<number, { flatbushItems: readonly FlatbushItem[] }>
   pinnedFeatureIdSet: ReadonlySet<string>
   soloFeatureIdSet: ReadonlySet<string>
   soloFeatureCount: number
@@ -142,17 +141,6 @@ interface MenuContext<Self = FeatureMenuSelf> {
   subfeatureNoun: string
 }
 
-// The hit is the laid-out item, which the isoform rung narrows to the
-// transcripts it kept; the menu acts on the feature, so it reads the span the
-// worker sent.
-function wholeFeatureItem(self: FeatureMenuSelf, info: FeatureContextMenuInfo) {
-  const { item } = info
-  const sent = self.rpcDataMap
-    .get(info.displayedRegionIndex)
-    ?.flatbushItems.find(f => f.featureId === item.featureId)
-  return sent ? { ...item, startBp: sent.startBp, endBp: sent.endBp } : item
-}
-
 function menuContext<Self extends { featureNoun: string }>(
   self: Self,
   info: FeatureMenuHit,
@@ -170,7 +158,7 @@ export function featureContextMenuItems(self: FeatureMenuSelf): MenuItem[] {
   if (info) {
     const ctx = menuContext(self, {
       ...info,
-      item: wholeFeatureItem(self, info),
+      item: wholeSpanItem(info.item),
     })
     return [
       ...inspectItems(ctx),

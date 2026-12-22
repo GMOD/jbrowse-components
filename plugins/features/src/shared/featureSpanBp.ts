@@ -1,3 +1,4 @@
+import type { FlatbushItem } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { Region } from '@jbrowse/core/util'
 
 /**
@@ -26,4 +27,16 @@ export function featureSpanRegion(
     start: endBp > startBp ? startBp : Math.max(0, startBp - 1),
     end: featureSpanEndBp(startBp, endBp),
   }
+}
+
+/**
+ * The item over the span of the feature it stands for, rather than of the
+ * transcripts of it that drew.
+ */
+export function wholeSpanItem<
+  T extends Pick<FlatbushItem, 'startBp' | 'endBp' | 'wholeSpan'>,
+>(item: T): T {
+  return item.wholeSpan
+    ? { ...item, startBp: item.wholeSpan[0], endBp: item.wholeSpan[1] }
+    : item
 }

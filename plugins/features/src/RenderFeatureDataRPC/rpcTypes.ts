@@ -250,6 +250,9 @@ export type SectionStamp = Pick<FlatbushItem, 'strand' | 'groupKey'>
 
 export interface FlatbushItem extends HitItemBase {
   kind: 'feature'
+  // The feature's own span, set where fewer of its transcripts drew than it
+  // has and `startBp`/`endBp` cover only those.
+  wholeSpan?: [number, number]
   // Total `below` label rows stacked inside this feature. The gene's own row
   // grows by them in `bodyHeightPx`, the one derivation both the fit probe and
   // the committed pack read.

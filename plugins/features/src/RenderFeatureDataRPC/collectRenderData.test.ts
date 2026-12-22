@@ -787,7 +787,11 @@ describe('collectRenderData collapsed-gene label + hit-box anchor', () => {
     expect(label!.maxX).toBe(1500)
 
     const hit = result.flatbushItems.find(i => i.featureId === 'DPP6')
-    expect(hit).toMatchObject({ startBp: 1100, endBp: 1500 })
+    expect(hit).toMatchObject({
+      startBp: 1100,
+      endBp: 1500,
+      wholeSpan: [100, 2500],
+    })
   })
 
   it('keeps the full gene extent when not collapsed (all mode)', () => {
@@ -806,6 +810,7 @@ describe('collectRenderData collapsed-gene label + hit-box anchor', () => {
     const label = result.floatingLabelsData.get('DPP6')
     expect(label!.minX).toBe(100)
     expect(label!.maxX).toBe(2500)
+    expect(result.flatbushItems[0]!.wholeSpan).toBeUndefined()
   })
 
   // The overlay skips its whole per-feature walk on these, so a kind reported

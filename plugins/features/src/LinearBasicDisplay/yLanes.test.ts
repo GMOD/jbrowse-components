@@ -78,6 +78,7 @@ const featureDataLanes = {
 
 const flatbushLanes = {
   kind: 'other',
+  wholeSpan: 'other',
   type: 'other',
   startBp: 'other',
   endBp: 'other',

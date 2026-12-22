@@ -745,12 +745,14 @@ export function processFeatureRecord(
   // so the label and hit box anchor to what actually drew rather than floating
   // over empty track.
   const drawn = layout.isoformsCollapsed ? layout.children : undefined
+  const wholeStart = feature.get('start')
+  const wholeEnd = feature.get('end')
   const featureStart = drawn
     ? Math.min(...drawn.map(c => c.feature.get('start')))
-    : feature.get('start')
+    : wholeStart
   const featureEnd = drawn
     ? Math.max(...drawn.map(c => c.feature.get('end')))
-    : feature.get('end')
+    : wholeEnd
   const strand = feature.get('strand') ?? 0
 
   const { name, description } = readFeatureLabels(ctx.config, feature, ctx.jexl)
@@ -783,6 +785,10 @@ export function processFeatureRecord(
     gene: !!ctx.isGeneType?.(featureType(feature)),
     startBp: featureStart,
     endBp: featureEnd,
+    wholeSpan:
+      featureStart !== wholeStart || featureEnd !== wholeEnd
+        ? [wholeStart, wholeEnd]
+        : undefined,
     topPx: 0,
     bottomPx: layout.height,
     featureHeightPx: layout.height,

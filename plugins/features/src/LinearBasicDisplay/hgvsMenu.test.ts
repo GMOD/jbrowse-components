@@ -153,6 +153,26 @@ describe('Copy location context menu item', () => {
     })
   })
 
+  it('copies the whole gene when the worker drew one transcript of it', async () => {
+    const writeText = mockClipboard()
+    const drawn = makeFlatbushItem({
+      featureId: 'g',
+      startBp: 1100,
+      endBp: 1500,
+      wholeSpan: [100, 2500],
+    })
+    const { display } = createLoadedDisplay({
+      regions: [{ data: { flatbushItems: [drawn] } }],
+    })
+
+    rightClick(display, drawn)
+    clickContextMenuItem(display, 'Copy location')
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('ctgA:101..2,500')
+    })
+  })
+
   it('copies the base a zero-length feature is painted at', async () => {
     const writeText = mockClipboard()
     const insertion = makeFlatbushItem({

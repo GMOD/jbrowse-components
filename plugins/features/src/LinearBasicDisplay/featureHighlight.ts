@@ -1,6 +1,7 @@
 import { originTailCandidates } from '@jbrowse/core/util/originCut'
 import { types } from '@jbrowse/mobx-state-tree'
 
+import { wholeSpanItem } from '../shared/featureSpanBp.ts'
 import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 
 import type { FlatbushItem } from '../RenderFeatureDataRPC/rpcTypes.ts'
@@ -86,7 +87,8 @@ export function featureNameMatchesHighlight(
 
 export interface HighlightableRegion {
   refName: string
-  flatbushItems: readonly (HighlightItem & { featureId: string })[]
+  flatbushItems: readonly (HighlightItem &
+    Pick<FlatbushItem, 'featureId' | 'wholeSpan'>)[]
   subfeatureInfos: readonly {
     featureId: string
     parentFeatureId: string
@@ -169,7 +171,7 @@ function sweep(
   for (const data of regionList) {
     let topLevelMatched = false
     for (const item of data.flatbushItems) {
-      if (matches(item, item.featureId, data.refName)) {
+      if (matches(wholeSpanItem(item), item.featureId, data.refName)) {
         boxed.add(item.featureId)
         pin.add(item.featureId)
         topLevelMatched = true
