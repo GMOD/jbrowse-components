@@ -44,7 +44,8 @@ While the display leaves transcripts out:
   `Isoforms trimmed` where the track's height is the constraint, otherwise the
   tag responsible for most genes on screen (`RefSeq Select`, `MANE Select`, or
   `Longest isoform`). Its tooltip counts the genes under each rule, and clicking
-  it opens the same three modes
+  it opens the same three modes. A row of a synteny or breakpoint split view
+  starts with the chip's icon alone, which has the same tooltip and menu
 
 ## Collapsing introns
 

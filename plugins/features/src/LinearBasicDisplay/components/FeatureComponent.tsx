@@ -19,7 +19,7 @@ import { observer } from 'mobx-react'
 
 import { BASIC_FEATURE_MARKS } from '../marks/basicFeatureMarks.ts'
 import FeatureTooltip from './FeatureTooltip.tsx'
-import GeneGlyphControl from './GeneGlyphControl.tsx'
+import GeneGlyphIndicator from './GeneGlyphIndicator.tsx'
 import GroupLabelsLayer from './GroupLabelsLayer.tsx'
 import SoloSelectionChip from './SoloSelectionChip.tsx'
 import { performMultiRegionHitDetection } from './hitTesting.ts'
@@ -71,31 +71,6 @@ const useStyles = makeStyles()({
     top: 0,
     left: 0,
   },
-})
-
-// Its own observer, so the notice hook's reads re-render this chip rather than
-// the whole body.
-const GeneGlyphIndicator = observer(function GeneGlyphIndicator({
-  model,
-}: LinearBasicDisplayComponentProps) {
-  const notice = model.geneGlyphNotice
-  return notice ? (
-    <GeneGlyphControl
-      collapsed={notice.collapsed}
-      maxIsoforms={notice.maxIsoforms}
-      picks={notice.picks}
-      // a stacked row is short, and every row would repeat the notice over its
-      // genes, so there it starts as the icon
-      dismissed={notice.dismissed || !containingLgv(model).isTopLevelView}
-      transcriptMode={notice.mode}
-      onSetTranscriptMode={value => {
-        notice.setMode(value)
-      }}
-      onDismiss={() => {
-        notice.dismiss()
-      }}
-    />
-  ) : null
 })
 
 // Its own observer, so a scroll frame re-renders this wrapper alone; the layer
