@@ -751,8 +751,8 @@ export default function stateModelFactory() {
        * sorted and filtered, or its first row when none on view is selected
        */
       stepRow(delta: number) {
-        const rows = self.sortedRows
-        const at = rows.findIndex(row => row.id === self.selectedRowId)
+        const { sortedRows: rows, selectedRowId } = self
+        const at = rows.findIndex(row => row.id === selectedRowId)
         const row = rows[at === -1 ? 0 : at + delta]
         if (row) {
           self.openRow(row)
