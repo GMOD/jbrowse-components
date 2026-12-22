@@ -4,7 +4,7 @@ import {
   readConfObject,
 } from '@jbrowse/core/configuration'
 import { legendSpecOf } from '@jbrowse/core/ui/colorScale'
-import { getContainingTrack, getEnv, getSession } from '@jbrowse/core/util'
+import { getEnv } from '@jbrowse/core/util'
 import { SV_TYPE_FIELD } from '@jbrowse/core/util/categoricalField'
 import {
   abgrToCssRgba,
@@ -21,7 +21,6 @@ import {
   derivedColorScale,
   everyRowPaints,
 } from '@jbrowse/core/util/legendCandidates'
-import { getTrackName } from '@jbrowse/core/util/tracks'
 import ColorWritesMixin, {
   solidColorOf,
 } from '@jbrowse/display-kit/ColorWritesMixin'
@@ -158,11 +157,7 @@ const stateModelFactory = (configSchema: ChordVariantDisplayConfigModel) => {
        * draws as a ring through Display types
        */
       get tooLargeRelease() {
-        const name = getTrackName(
-          getContainingTrack(self).configuration,
-          getSession(self),
-        )
-        return `Show fewer chromosomes to see chords, draw this track as a ring (Tracks → ${name} → Display types)`
+        return `Show fewer chromosomes to see chords, draw this track as a ring (Tracks → ${self.trackName} → Display types)`
       },
       /**
        * #getter

@@ -4,7 +4,7 @@ import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { textBaselineShift } from '@jbrowse/core/util/SvgCanvas'
 import { observer } from 'mobx-react'
 
-import type { ReactNode } from 'react'
+import type { ReactNode, SVGProps } from 'react'
 
 const HatchCircle = observer(function HatchCircle({
   radius,
@@ -12,6 +12,7 @@ const HatchCircle = observer(function HatchCircle({
   hatchColor,
   discOpacity = 1,
   textLine = 0,
+  textStyle,
   text,
   textRotationDeg,
   children,
@@ -21,6 +22,7 @@ const HatchCircle = observer(function HatchCircle({
   hatchColor: string
   discOpacity?: number
   textLine?: number
+  textStyle?: SVGProps<SVGTextElement>
   text: ReactNode
   // rotation that undoes the enclosing figure rotation, so the message reads
   // horizontally at any view rotation
@@ -61,6 +63,7 @@ const HatchCircle = observer(function HatchCircle({
         transform={`rotate(${textRotationDeg} 0 0)`}
         textAnchor="middle"
         fill={palette.text.primary}
+        {...textStyle}
       >
         {text}
       </text>

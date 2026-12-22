@@ -9,14 +9,20 @@ import type { ChordDisplayFrameModel } from './types.ts'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 import type { ReactNode } from 'react'
 
-function lineAmong(display: ChordDisplayFrameModel, phase: DisplayStatusPhase) {
+function lineAmong(
+  display: ChordDisplayFrameModel,
+  phases: readonly DisplayStatusPhase[],
+) {
   return Math.max(
     0,
     display.view.chordDisplays
-      .filter(d => d.displayPhase === phase)
+      .filter(d => phases.includes(d.displayPhase))
       .findIndex(d => d.id === display.id),
   )
 }
+
+// a failed track's message and a loading one's stack in the middle together
+const MESSAGE_PHASES = ['error', 'loading'] as const
 
 const ChordDisplayFrame = observer(function ChordDisplayFrame({
   display,
@@ -52,16 +58,22 @@ const ChordDisplayFrame = observer(function ChordDisplayFrame({
       {phase === 'error' ? (
         <DisplayError
           model={display}
-          line={lineAmong(display, 'error')}
+          line={lineAmong(display, MESSAGE_PHASES)}
+          overChords={display.view.chordDisplays.some(
+            d => d.displayPhase === 'ready',
+          )}
           onClick={() => {
             display.openErrorDialog()
           }}
           onRetry={errorRetry(display)}
         />
       ) : phase === 'tooLarge' ? (
-        <TooLargeBanner model={display} line={lineAmong(display, 'tooLarge')} />
+        <TooLargeBanner
+          model={display}
+          line={lineAmong(display, ['tooLarge'])}
+        />
       ) : phase === 'loading' ? (
-        <Loading model={display} line={lineAmong(display, 'loading')} />
+        <Loading model={display} line={lineAmong(display, MESSAGE_PHASES)} />
       ) : (
         children
       )}

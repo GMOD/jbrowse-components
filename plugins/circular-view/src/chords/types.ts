@@ -12,6 +12,7 @@ import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 // hand these components a plain object
 export interface ChordDisplayFrameModel extends TooLargeSource {
   id: string
+  trackName: string
   error: unknown
   displayError: unknown
   statusMessage?: string

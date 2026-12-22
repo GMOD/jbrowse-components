@@ -1,6 +1,6 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
-import { SimpleFeature } from '@jbrowse/core/util'
+import { SimpleFeature, measureText } from '@jbrowse/core/util'
 import { act, fireEvent, render, within } from '@testing-library/react'
 
 import configSchemaF from '../ChordVariantDisplay/models/configSchema.ts'
@@ -40,6 +40,7 @@ function model(
 ): ShapeDisplayModel {
   return {
     id: 'sv',
+    trackName: 'Tumor SVs',
     error: undefined,
     displayError: undefined,
     view: {
@@ -257,34 +258,106 @@ test('a gated chord track is finished, says why, and force loads on a click', ()
   expect(forceLoad).toHaveBeenCalledTimes(1)
 })
 
-test('a second failing track adds a line under the first, not another disc', () => {
+test("a failing and a loading track share the first one's disc, a line each", () => {
   const chordDisplays = [
     { id: 'a', displayPhase: 'error' as const },
-    { id: 'b', displayPhase: 'ready' as const },
+    { id: 'b', displayPhase: 'loading' as const },
     { id: 'c', displayPhase: 'error' as const },
   ]
-  const failing = (id: string) =>
-    model('error', {
-      id,
-      displayError: new Error(`${id} fell over`),
-      view: {
-        offsetRadians: 0,
-        chordDisplays,
-        chordPass: { drew: () => true, renderError: undefined },
-      },
-    })
-  const { container } = render(
+  const view = {
+    offsetRadians: 0,
+    chordDisplays,
+    chordPass: { drew: () => true, renderError: undefined },
+  }
+  const { container } = renderPastLoadingDelay(
     <svg>
-      <ShapeDisplay display={failing('a')} />
-      <ShapeDisplay display={failing('c')} />
+      {chordDisplays.map(({ id, displayPhase }) => (
+        <ShapeDisplay
+          key={id}
+          display={model(displayPhase, {
+            id,
+            displayError: new Error(`${id} fell over`),
+            view,
+          })}
+        />
+      ))}
     </svg>,
   )
-  const [first, second] = container.querySelectorAll('[data-display-phase]')
+  const [first, second, third] = container.querySelectorAll(
+    '[data-display-phase]',
+  )
   expect(first!.querySelector('g[opacity]')?.getAttribute('opacity')).toBe(
     '0.35',
   )
   expect(second!.querySelector('circle')).toBeNull()
+  expect(third!.querySelector('circle')).toBeNull()
   expect(lineEm(second!) - lineEm(first!)).toBeCloseTo(3, 6)
+  expect(lineEm(third!) - lineEm(first!)).toBeCloseTo(6, 6)
+})
+
+test("a failure's Details opens them without reaching the chord under it", () => {
+  const openErrorDialog = jest.fn()
+  const onFigure = jest.fn()
+  const { getByText } = render(
+    <svg onClick={onFigure}>
+      <ShapeDisplay
+        display={model('error', {
+          displayError: new Error('HTTP 404'),
+          openErrorDialog,
+        })}
+      />
+    </svg>,
+  )
+  fireEvent.click(getByText('Details'))
+  expect(openErrorDialog).toHaveBeenCalledTimes(1)
+  expect(onFigure).not.toHaveBeenCalled()
+})
+
+// the disc hid the chords of every other track on the circle
+test('a failed track draws no disc over the chords of one that drew', () => {
+  const { container } = render(
+    <svg>
+      <ShapeDisplay
+        display={model('error', {
+          displayError: new Error('HTTP 404'),
+          view: {
+            offsetRadians: 0,
+            chordDisplays: [
+              { id: 'other', displayPhase: 'ready' },
+              { id: 'sv', displayPhase: 'error' },
+            ],
+            chordPass: { drew: () => true, renderError: undefined },
+          },
+        })}
+      />
+    </svg>,
+  )
+  expect(container.querySelector('circle')).toBeNull()
+  expect(container.querySelector('text')?.textContent).toContain('Tumor SVs')
+})
+
+test('a failure names its track, cut to the circle with the whole of it on hover', () => {
+  const lineOn = (radiusPx: number) => {
+    const { container } = render(
+      <svg>
+        <ShapeDisplay
+          display={model('error', {
+            radiusPx,
+            displayError: new Error(
+              'HTTP 404 fetching https://example.com/a/long/path/calls.vcf.gz.tbi',
+            ),
+          })}
+        />
+      </svg>,
+    )
+    expect(container.querySelector('title')?.textContent).toBe(
+      'Tumor SVs: Error: HTTP 404 fetching https://example.com/a/long/path/calls.vcf.gz.tbi',
+    )
+    return container.querySelector('tspan')!.textContent
+  }
+  expect(lineOn(100)).toMatch(/^Tumor SVs: Error.*…$/)
+  expect(measureText(lineOn(100), 14)).toBeLessThanOrEqual(200)
+  expect(lineOn(600)).toMatch(/calls\.vcf\.gz\.tbi$/)
 })
 
 function renderPastLoadingDelay(ui: React.ReactElement) {
