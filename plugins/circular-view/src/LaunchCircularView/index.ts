@@ -16,6 +16,7 @@ export interface LaunchCircularViewArgs
       | 'init'
       | 'launch'
       | 'displayedRegions'
+      | 'regionsBeforeHiding'
       | 'tracks'
       | 'assembly'
       | 'regions'
