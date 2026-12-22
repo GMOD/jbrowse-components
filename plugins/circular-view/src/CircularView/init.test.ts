@@ -1,4 +1,4 @@
-import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { findMenuItem, sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
@@ -189,6 +189,7 @@ test('returning to the import form drops the tracks and the error', async () => 
   })) as CircularViewModel
   view.setWidth(800)
   await when(() => view.tracks.length > 0)
+  expect(findMenuItem(view.menuItems(), 'Export image...')).toBeDefined()
   view.setError(new Error('stale'))
 
   view.clearView()
@@ -197,6 +198,7 @@ test('returning to the import form drops the tracks and the error', async () => 
   expect(view.displayedRegions).toHaveLength(0)
   expect(view.error).toBeUndefined()
   expect(view.showImportForm).toBe(true)
+  expect(view.menuItems()).toEqual([])
 })
 
 test("a bacterium's circle keeps its plasmid and leaves out the unplaced scaffold", async () => {

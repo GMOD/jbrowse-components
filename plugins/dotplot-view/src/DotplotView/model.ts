@@ -1491,8 +1491,12 @@ export default function stateModelFactory(pm: PluginManager) {
         },
         /**
          * #method
+         * none while the import form shows
          */
         menuItems(): MenuItem[] {
+          if (self.showImportForm) {
+            return []
+          }
           const session = getSession(self)
           return [
             {

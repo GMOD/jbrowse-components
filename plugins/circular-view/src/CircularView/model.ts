@@ -1551,9 +1551,12 @@ function stateModelFactory(pluginManager: PluginManager) {
     .views(self => ({
       /**
        * #method
-       * return the view menu items
+       * return the view menu items, none while the import form shows
        */
       menuItems(): MenuItem[] {
+        if (self.showImportForm) {
+          return []
+        }
         return [
           ...(self.disableImportForm
             ? []

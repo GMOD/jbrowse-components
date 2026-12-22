@@ -1,5 +1,5 @@
 import { getSession } from '@jbrowse/core/util'
-import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { findMenuItem, sequenceAssembly } from '@jbrowse/display-test-utils'
 import {
   createTestSession,
   createTestSessionAsync,
@@ -485,8 +485,10 @@ test('two assemblyNames is not an error, and neither is none', async () => {
 // with nothing wrong with it.
 test('returning to the import form drops the banner with the view', async () => {
   const model = await setup()
+  expect(findMenuItem(model.menuItems(), 'Export image...')).toBeDefined()
   model.setError(new Error('could not resolve track'))
   expect(model.showImportForm).toBe(true)
+  expect(model.menuItems()).toEqual([])
 
   model.clearView()
 

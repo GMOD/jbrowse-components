@@ -237,8 +237,7 @@ test('exporting with nothing displayed says so instead of saving a blank', async
   await expect(renderToSvg(view, {})).rejects.toThrow(/no regions/)
 }, 20000)
 
-// the view menu offers its track selector from the import form, and the
-// display's feature fetch is gated on the view having regions — so this track
+// a display's feature fetch is gated on the view having regions, so this track
 // rests forever in "fetch not started". `svgReady` has to treat that as
 // terminal, or an export awaiting it hangs with no error and no output
 test('a track opened before any regions leaves the export gate terminal', async () => {
