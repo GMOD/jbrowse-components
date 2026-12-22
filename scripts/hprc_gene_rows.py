@@ -53,6 +53,8 @@ CLOSE = 0.975
 # how much longer than on GRCh38 an intron may be before the exons either side of
 # it are taken for two copies' own
 INSERTED = 20_000
+# the intron limits genes are aligned under, each gene by the least it fits
+LIMITS = (30_000, 100_000, 500_000)
 PALETTE = [
     '#d62728',
     '#1f77b4',
@@ -305,14 +307,14 @@ def lift(line, query, target):
     return '\t'.join([*first, f[4], *second, *f[9:12], *tags])
 
 
-def align(rows, out, shortest):
+def align(rows, out, shortest, preset='asm20'):
     lines = []
     for upper, lower in zip(rows, rows[1:]):
         query, target = sorted((upper, lower), key=lambda r: r['offset'] - r['stop'])
-        # asm20 lets a chain run across diverged gene copies; --secondary=no
+        # asm20 lets a chain run across diverged human gene copies; --secondary=no
         # drops the copies' alignments to each other
         paf = subprocess.run(
-            ['minimap2', '-c', '--eqx', '-x', 'asm20', '--secondary=no', target['fasta'], query['fasta']],
+            ['minimap2', '-c', '--eqx', '-x', preset, '--secondary=no', target['fasta'], query['fasta']],
             check=True, capture_output=True, text=True,
         ).stdout
         kept = [l for l in paf.splitlines() if int(l.split('\t')[10]) >= shortest]
@@ -371,7 +373,7 @@ def spliced_hits(row, known, out):
     hits = []
     # minimap2 joins exons of two gene copies up to the intron limit, so genes are
     # aligned in groups by the longest intron each could have.
-    for low, limit in ((-1, 30_000), (30_000, 100_000), (100_000, 500_000)):
+    for low, limit in zip((-1, *LIMITS), LIMITS):
         group = {n: t for n, t in known.items() if low < t['intron'] + INSERTED <= limit}
         hits += [h for h in aligned(row, group, limit, known, out) if not h['stretched']]
     hits = without_relatives(hits)
@@ -379,7 +381,7 @@ def spliced_hits(row, known, out):
     # LPA does with 75 kb of extra kringle copies.
     found = {h['name'] for h in hits}
     lost = {n: t for n, t in known.items() if is_coding(t) and n not in found}
-    hits += aligned(row, lost, 500_000, known, out)
+    hits += aligned(row, lost, LIMITS[-1], known, out)
     return sorted(
         hits,
         # of transcripts that match alike, as AMY1A, AMY1B and AMY1C do, the one
@@ -394,9 +396,11 @@ def aligned(row, group, limit, known, out):
     fasta = os.path.join(out, f"{row['name']}.transcripts.fa")
     with open(fasta, 'w') as fh:
         fh.writelines(f">{n}\n{t['sequence']}\n" for n, t in group.items())
+    # short seeds find the small exons beside ones the row lacks
+    seeds = ['-k', '12', '-w', '3'] if any('least' in t for t in group.values()) else []
     paf = subprocess.run(
         # -N and -p keep the lesser hits of a transcript, which are the gene's copies
-        ['minimap2', '-c', '--eqx', '-x', 'splice:hq', '-G', str(limit), '-N', '100', '-p', '0.3',
+        ['minimap2', '-c', '--eqx', '-x', 'splice:hq', *seeds, '-G', str(limit), '-N', '100', '-p', '0.3',
          row['fasta'], fasta],
         check=True, capture_output=True, text=True,
     ).stdout
@@ -445,7 +449,8 @@ def read_hit(line, row, known):
     longest = max((b[0] - a[1] for a, b in zip(exons, exons[1:])), default=0)
     # Coding bases alone are held to the length, since an insertion can replace a
     # gene's last untranslated bases and leave the gene whole.
-    if (last - first) / length < 0.9 or matched_coding / needed < 0.8 or identity < ALLELE:
+    least = known[f[0]].get('least')
+    if (last - first) / length < (least or 0.9) or matched_coding / needed < (least or 0.8) or identity < ALLELE:
         return None
     contig, there = known[f[0]]['home']
     return {
@@ -536,57 +541,134 @@ def choose(hits):
     return sorted(kept, key=lambda k: k['start'])
 
 
-def call_genes(rows, haplotypes, out):
-    """Find every copy of the window's genes on each row, from the sequence.
-
-    Returns how many places each gene's transcript aligns to on each row, past the
-    drawn stretch included. A gene like its neighbors has more than one.
-    """
-    known = transcripts(rows, haplotypes)
-    genes, counts = [], []
-    for row in rows:
-        hits = spliced_hits(row, known, out)
-        counts.append(collections.Counter(hit['name'] for hit in hits))
-        found = [k for k in choose(hits) if k['coding']]
-        genes += [(row['contig'], g) for g in found]
-        first, last = row['between']
-        row['genes'] = [g for g in found if g['end'] > first and g['start'] < last]
+def write_genes(genes, path):
+    """BED lines for (contig, gene) pairs."""
     lines = sorted(
         (contig, g['start'], g['end'], g['name'], 0, g['strand'], *g['coding'], 0,
          len(g['exons']), ','.join(str(b - a) for a, b in g['exons']),
          ','.join(str(a - g['start']) for a, _ in g['exons']))
         for contig, g in genes
     )
-    with open(os.path.join(out, 'genes.bed'), 'w') as fh:
+    with open(path, 'w') as fh:
         fh.writelines('\t'.join(map(str, line)) + '\n' for line in lines)
+
+
+def call_genes(rows, haplotypes, out, extra=None):
+    """Find every copy of the window's genes on each row, from the sequence.
+
+    `extra` holds transcripts to use in place of the annotated ones. Returns how
+    many places each gene's transcript aligns to on each row, past the drawn
+    stretch included. A gene like its neighbors has more than one.
+    """
+    known = {**transcripts(rows, haplotypes), **(extra or {})}
+    genes, counts = [], []
+    for row in rows:
+        hits = spliced_hits(row, known, out)
+        counts.append(collections.Counter(hit['name'] for hit in hits))
+        found = [k for k in choose(hits) if k['coding']]
+        row['called'] = found
+        genes += [(row['contig'], g) for g in found]
+        first, last = row['between']
+        row['genes'] = [g for g in found if g['end'] > first and g['start'] < last]
+    write_genes(genes, os.path.join(out, 'genes.bed'))
     return counts
 
 
-def config(rows, left, right):
-    names = ['hg38' if r['name'] == REFERENCE else r['name'] for r in rows]
-    label = f'{left} to {right}'
-    span = max(r['end'] - r['start'] for r in rows)
-    top = rows[0]
+def gene_colors(rows, left, right):
+    """A color for each gene between the outer two, alike genes sharing one."""
     drawn, shades = {}, {}
     for r in rows:
         for g in r['genes']:
             if g['name'] not in (left, right) and (g['alike'] in shades or len(shades) < len(PALETTE)):
                 drawn[g['name']] = shades.setdefault(g['alike'], PALETTE[len(shades) % len(PALETTE)])
-    color = {
+    return {
         'field': 'name',
         'scale': {'domain': [*drawn], 'range': [*drawn.values()], 'unknown': '#9a9a9a'},
     }
 
-    def genes(name):
-        source = REFERENCE if name == 'hg38' else name
-        return {
-            'type': 'FeatureTrack',
-            'trackId': f'genes_{name}',
-            'name': f'Genes ({source})',
-            'assemblyNames': [name],
-            'adapter': {'type': 'BedAdapter', 'uri': 'genes.bed'},
-        }
 
+def rows_track(rows, names, name, left, right):
+    """The track that draws each row, given the assembly name of each."""
+    return {
+        'type': 'SyntenyTrack',
+        'trackId': 'rows',
+        'name': name,
+        'assemblyNames': names,
+        'adapter': {
+            'type': 'PAFAdapter',
+            'uri': 'ribbons.paf',
+            'assemblyNames': names,
+            'assemblyNameToPanSN': dict(zip(names, (r['name'] for r in rows))),
+        },
+        'displays': [
+            {
+                'type': 'MultiWaySyntenyDisplay',
+                'displayId': 'rows-MultiWaySyntenyDisplay',
+                'height': 90 * len(rows) + 30,
+                'rows': {
+                    'field': 'assembly',
+                    'kept': names[1:],
+                    'sort': names[1:],
+                    'labels': {names[0]: rows[0]['name']},
+                    'spans': {
+                        n: f"{r['contig']}:{r['start'] + 1}-{r['end']}"
+                        for n, r in zip(names, rows)
+                    },
+                },
+                'laneGeneTracks': ['genes_{assembly}'],
+                'encoding': {'color': gene_colors(rows, left, right)},
+                'axis': {'show': False},
+                'ribbons': {
+                    'encoding': {
+                        'color': {
+                            'field': 'strand',
+                            'scale': {
+                                'domain': ['1', '-1'],
+                                'range': ['#a8a8a8', 'cornflowerblue'],
+                                'names': [
+                                    'Aligns in the same direction',
+                                    'Aligns in the opposite direction',
+                                ],
+                            },
+                        }
+                    },
+                    'mark': {'interpolate': 'linear'},
+                },
+            }
+        ],
+    }
+
+
+def genes_track(assembly, source, uri='genes.bed'):
+    return {
+        'type': 'FeatureTrack',
+        'trackId': f'genes_{assembly}',
+        'name': f'Genes ({source})',
+        'assemblyNames': [assembly],
+        'adapter': {'type': 'BedAdapter', 'uri': uri},
+    }
+
+
+def rows_session(rows, assembly, name):
+    """The top row starts the window, which is as wide as the longest row."""
+    top = rows[0]
+    span = max(r['end'] - r['start'] for r in rows)
+    return {
+        'name': name,
+        'views': [
+            {
+                'type': 'LinearGenomeView',
+                'assembly': assembly,
+                'loc': f"{top['contig']}:{top['start'] + 1}-{top['start'] + span}",
+                'tracks': ['rows'],
+            }
+        ],
+    }
+
+
+def config(rows, left, right):
+    names = ['hg38' if r['name'] == REFERENCE else r['name'] for r in rows]
+    label = f'{left} to {right}'
     return {
         '$schema': 'https://jbrowse.org/jb2/schema/v5/config.json',
         'assemblies': [
@@ -598,55 +680,8 @@ def config(rows, left, right):
             *[{'name': n, 'uri': f'{HOSTED}/{n}.chrom.sizes'} for n in names[1:]],
         ],
         'tracks': [
-            {
-                'type': 'SyntenyTrack',
-                'trackId': 'rows',
-                'name': f'{label}, one haplotype per row',
-                'assemblyNames': names,
-                'adapter': {
-                    'type': 'PAFAdapter',
-                    'uri': 'ribbons.paf',
-                    'assemblyNames': names,
-                    'assemblyNameToPanSN': dict(zip(names, (r['name'] for r in rows))),
-                },
-                'displays': [
-                    {
-                        'type': 'MultiWaySyntenyDisplay',
-                        'displayId': 'rows-MultiWaySyntenyDisplay',
-                        'height': 90 * len(rows) + 30,
-                        'rows': {
-                            'field': 'assembly',
-                            'kept': names[1:],
-                            'sort': names[1:],
-                            'labels': {'hg38': REFERENCE},
-                            'spans': {
-                                n: f"{r['contig']}:{r['start'] + 1}-{r['end']}"
-                                for n, r in zip(names, rows)
-                            },
-                        },
-                        'laneGeneTracks': ['genes_{assembly}'],
-                        'encoding': {'color': color},
-                        'axis': {'show': False},
-                        'ribbons': {
-                            'encoding': {
-                                'color': {
-                                    'field': 'strand',
-                                    'scale': {
-                                        'domain': ['1', '-1'],
-                                        'range': ['#a8a8a8', 'cornflowerblue'],
-                                        'names': [
-                                            'Aligns in the same direction',
-                                            'Aligns in the opposite direction',
-                                        ],
-                                    },
-                                }
-                            },
-                            'mark': {'interpolate': 'linear'},
-                        },
-                    }
-                ],
-            },
-            *[genes(n) for n in names],
+            rows_track(rows, names, f'{label}, one haplotype per row', left, right),
+            *[genes_track(n, r['name']) for n, r in zip(names, rows)],
             {
                 'type': 'VariantTrack',
                 'trackId': 'hprc_variants',
@@ -665,17 +700,7 @@ def config(rows, left, right):
                 },
             },
         ],
-        'defaultSession': {
-            'name': label,
-            'views': [
-                {
-                    'type': 'LinearGenomeView',
-                    'assembly': 'hg38',
-                    'loc': f"{top['contig']}:{top['start'] + 1}-{top['start'] + span}",
-                    'tracks': ['rows'],
-                }
-            ],
-        },
+        'defaultSession': rows_session(rows, 'hg38', label),
     }
 
 

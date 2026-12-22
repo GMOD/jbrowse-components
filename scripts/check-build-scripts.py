@@ -645,6 +645,36 @@ check("a gap in the assembly is counted (HG02818.1 at F8)",
       gene_rows.gap_in("ACGT" * 10 + "N" * 376_003), 376_003)
 check("a few unknown bases are not a gap", gene_rows.gap_in("ACGT" * 10 + "N" * 50), 0)
 
+# assembly_gene_rows.py: the same rows from any assemblies
+sys.path.insert(0, "scripts")
+assembly_rows = load("scripts/assembly_gene_rows.py", "assembly_gene_rows")
+with tempfile.TemporaryDirectory() as folder:
+    slices = os.path.join(folder, "slices.fa")
+    with open(slices, "w") as fh:
+        fh.write(">chr2L:101-104 length=900\nACGT\n")
+    with open(f"{slices}.fai", "w") as fh:
+        fh.write("chr2L:101-104\t4\t26\t4\t5\n")
+    check("a slice named by its place keeps it, and the size of its contig",
+          assembly_rows.contigs(slices)["chr2L:101-104"],
+          {"contig": "chr2L", "offset": 100, "length": 4, "whole": 900})
+    gff = os.path.join(folder, "genes.gff3")
+    with open(gff, "w") as fh:
+        for kind, start, end, tags in (
+                ("gene", 1, 900, "ID=g;Name=TRX 3"),
+                ("mRNA", 1, 900, "ID=short;Parent=g"), ("exon", 1, 90, "Parent=short"), ("CDS", 1, 90, "Parent=short"),
+                ("mRNA", 1, 900, "ID=long;Parent=g"), ("exon", 1, 200, "Parent=long"), ("exon", 800, 900, "Parent=long"),
+                ("CDS", 11, 200, "Parent=long"), ("CDS", 800, 850, "Parent=long")):
+            fh.write(f"c\tx\t{kind}\t{start}\t{end}\t.\t+\t.\t{tags}\n")
+    models = assembly_rows.gene_models(gff, "c", 0, 1000)
+    check("a gene is its transcript with the most coding bases, under a name with no space",
+          [(m["name"], m["exons"], m["coding"]) for m in models],
+          [("TRX_3", [(0, 200), (799, 900)], (10, 850))])
+known = {"G": {"coding": (0, 1000), "intron": 1000, "home": (None, None), "alike": "G", "least": 0.5}}
+check("a transcript given in a file is drawn where the row lost exons of it (Nnt in mm39)",
+      gene_rows.read_hit("\t".join(["G", "1500", "0", "1500", "+", "ctg", "9999", "0", "1700", "0", "0", "60",
+                                    "de:f:0.002", "cg:Z:500=600N300I700="]),
+                         {"offset": 0, "contig": "ctg"}, known) is not None, True)
+
 # maf_to_bed.py: MafTabixAdapter reads column 6 as comma-separated
 # sample.chr:start:size:strand:srcSize:seq, and finds a block by the interval on
 # the line, which is row 0's. Pin the encoding and that a block becomes one line.

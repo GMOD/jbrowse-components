@@ -1,0 +1,303 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "mm39",
+      "uri": "https://jbrowse.org/ucsc/mm39/mm39.chrom.sizes",
+      "aliases": ["GRCm39"]
+    },
+    {
+      "name": "C57BL_6J_T2T",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "C57BL_6J_T2T_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "OZ077254.1",
+              "refName": "OZ077254.1",
+              "start": 0,
+              "end": 129280477
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "C57BL_6NJ",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "C57BL_6NJ_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "OW971570.1",
+              "refName": "OW971570.1",
+              "start": 0,
+              "end": 116063002
+            },
+            {
+              "uniqueId": "OW971566.1",
+              "refName": "OW971566.1",
+              "start": 0,
+              "end": 121283465
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CAST_EiJ",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "CAST_EiJ_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "OW971829.1",
+              "refName": "OW971829.1",
+              "start": 0,
+              "end": 114700433
+            },
+            {
+              "uniqueId": "OW971843.1",
+              "refName": "OW971843.1",
+              "start": 0,
+              "end": 121158022
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "DBA_2J",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "DBA_2J_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "OW971814.1",
+              "refName": "OW971814.1",
+              "start": 0,
+              "end": 121369414
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "nnt_rows",
+      "name": "Nnt, one assembly per row",
+      "assemblyNames": ["mm39", "C57BL_6J_T2T", "C57BL_6NJ", "CAST_EiJ"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "nnt.paf",
+        "assemblyNames": ["mm39", "C57BL_6J_T2T", "C57BL_6NJ", "CAST_EiJ"],
+        "assemblyNameToPanSN": {
+          "mm39": "mm39",
+          "C57BL_6J_T2T": "C57BL_6J_T2T",
+          "C57BL_6NJ": "C57BL_6NJ",
+          "CAST_EiJ": "CAST_EiJ"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "nnt_rows-MultiWaySyntenyDisplay",
+          "height": 390,
+          "rows": {
+            "field": "assembly",
+            "kept": ["C57BL_6J_T2T", "C57BL_6NJ", "CAST_EiJ"],
+            "sort": ["C57BL_6J_T2T", "C57BL_6NJ", "CAST_EiJ"],
+            "labels": {
+              "mm39": "mm39, a C57BL/6J mouse",
+              "C57BL_6J_T2T": "C57BL/6J, assembled again",
+              "C57BL_6NJ": "C57BL/6NJ",
+              "CAST_EiJ": "CAST/EiJ, wild-derived"
+            },
+            "spans": {
+              "mm39": "chr13:119462000-119556000",
+              "C57BL_6J_T2T": "OZ077254.1:128060649-128154759",
+              "C57BL_6NJ": "OW971570.1:115125471-115235983",
+              "CAST_EiJ": "OW971829.1:114167434-114277215"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["Nnt"],
+                "range": ["#d62728"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "myo5a_rows",
+      "name": "Myo5a, one assembly per row",
+      "assemblyNames": ["mm39", "DBA_2J", "C57BL_6NJ", "CAST_EiJ"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "myo5a.paf",
+        "assemblyNames": ["mm39", "DBA_2J", "C57BL_6NJ", "CAST_EiJ"],
+        "assemblyNameToPanSN": {
+          "mm39": "mm39",
+          "DBA_2J": "DBA_2J",
+          "C57BL_6NJ": "C57BL_6NJ",
+          "CAST_EiJ": "CAST_EiJ"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "myo5a_rows-MultiWaySyntenyDisplay",
+          "height": 390,
+          "rows": {
+            "field": "assembly",
+            "kept": ["DBA_2J", "C57BL_6NJ", "CAST_EiJ"],
+            "sort": ["DBA_2J", "C57BL_6NJ", "CAST_EiJ"],
+            "labels": {
+              "mm39": "mm39, a C57BL/6J mouse",
+              "DBA_2J": "DBA/2J, dilute coat",
+              "C57BL_6NJ": "C57BL/6NJ",
+              "CAST_EiJ": "CAST/EiJ, wild-derived"
+            },
+            "spans": {
+              "mm39": "chr9:75078000-75118000",
+              "DBA_2J": "OW971814.1:72160016-72208789",
+              "C57BL_6NJ": "OW971566.1:72032135-72072137",
+              "CAST_EiJ": "OW971843.1:71788662-71828673"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["Myo5a"],
+                "range": ["#1f77b4"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_mm39",
+      "name": "Genes (mm39)",
+      "assemblyNames": ["mm39"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_C57BL_6J_T2T",
+      "name": "Genes (C57BL_6J_T2T)",
+      "assemblyNames": ["C57BL_6J_T2T"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_C57BL_6NJ",
+      "name": "Genes (C57BL_6NJ)",
+      "assemblyNames": ["C57BL_6NJ"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_CAST_EiJ",
+      "name": "Genes (CAST_EiJ)",
+      "assemblyNames": ["CAST_EiJ"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_DBA_2J",
+      "name": "Genes (DBA_2J)",
+      "assemblyNames": ["DBA_2J"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "Nnt, one assembly per row",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "mm39",
+        "loc": "chr13:119462000-119572512",
+        "tracks": ["nnt_rows"]
+      }
+    ]
+  }
+}

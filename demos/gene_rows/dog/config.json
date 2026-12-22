@@ -1,0 +1,429 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "canFam4",
+      "uri": "https://jbrowse.org/ucsc/canFam4/canFam4.chrom.sizes",
+      "aliases": ["UU_Cfam_GSD_1.0"]
+    },
+    {
+      "name": "Wolf_GW.1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Wolf_GW.1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM181916.1",
+              "refName": "CM181916.1",
+              "start": 0,
+              "end": 78691953
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Basenji_China.1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Basenji_China.1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM023368.1",
+              "refName": "CM023368.1",
+              "start": 0,
+              "end": 77624785
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Beagle_D2023-6-2.1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Beagle_D2023-6-2.1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM093805.1",
+              "refName": "CM093805.1",
+              "start": 0,
+              "end": 78570561
+            },
+            {
+              "uniqueId": "CM093811.1",
+              "refName": "CM093811.1",
+              "start": 0,
+              "end": 78076128
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Alfie.1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Alfie.1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM199626.1",
+              "refName": "CM199626.1",
+              "start": 0,
+              "end": 78564426
+            },
+            {
+              "uniqueId": "CM199638.1",
+              "refName": "CM199638.1",
+              "start": 0,
+              "end": 58293482
+            },
+            {
+              "uniqueId": "CM199632.1",
+              "refName": "CM199632.1",
+              "start": 0,
+              "end": 75985230
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Cairn_CA611.1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Cairn_CA611.1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM062018.1",
+              "refName": "CM062018.1",
+              "start": 0,
+              "end": 55924541
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "amy2b_rows",
+      "name": "AMY2B, one assembly per row",
+      "assemblyNames": [
+        "canFam4",
+        "Wolf_GW.1",
+        "Basenji_China.1",
+        "Beagle_D2023-6-2.1",
+        "Alfie.1"
+      ],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "amy2b.paf",
+        "assemblyNames": [
+          "canFam4",
+          "Wolf_GW.1",
+          "Basenji_China.1",
+          "Beagle_D2023-6-2.1",
+          "Alfie.1"
+        ],
+        "assemblyNameToPanSN": {
+          "canFam4": "canFam4",
+          "Wolf_GW.1": "Wolf_GW.1",
+          "Basenji_China.1": "Basenji_China.1",
+          "Beagle_D2023-6-2.1": "Beagle_D2023-6-2.1",
+          "Alfie.1": "Alfie.1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "amy2b_rows-MultiWaySyntenyDisplay",
+          "height": 480,
+          "rows": {
+            "field": "assembly",
+            "kept": [
+              "Wolf_GW.1",
+              "Basenji_China.1",
+              "Beagle_D2023-6-2.1",
+              "Alfie.1"
+            ],
+            "sort": [
+              "Wolf_GW.1",
+              "Basenji_China.1",
+              "Beagle_D2023-6-2.1",
+              "Alfie.1"
+            ],
+            "labels": {
+              "canFam4": "canFam4, German Shepherd",
+              "Wolf_GW.1": "Greenland wolf",
+              "Basenji_China.1": "Basenji",
+              "Beagle_D2023-6-2.1": "Beagle",
+              "Alfie.1": "Labrador Alfie"
+            },
+            "spans": {
+              "canFam4": "chr6:47365000-47402000",
+              "Wolf_GW.1": "CM181916.1:48041668-48084188",
+              "Basenji_China.1": "CM023368.1:46912383-46964222",
+              "Beagle_D2023-6-2.1": "CM093805.1:47850301-47916996",
+              "Alfie.1": "CM199626.1:47766650-47877886"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["AMY2B"],
+                "range": ["#d62728"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "fgf4_18_rows",
+      "name": "FGF4 on chromosome 18, one assembly per row",
+      "assemblyNames": ["canFam4", "Cairn_CA611.1", "Alfie.1"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "fgf4_18.paf",
+        "assemblyNames": ["canFam4", "Cairn_CA611.1", "Alfie.1"],
+        "assemblyNameToPanSN": {
+          "canFam4": "canFam4",
+          "Cairn_CA611.1": "Cairn_CA611.1",
+          "Alfie.1": "Alfie.1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "fgf4_18_rows-MultiWaySyntenyDisplay",
+          "height": 300,
+          "rows": {
+            "field": "assembly",
+            "kept": ["Cairn_CA611.1", "Alfie.1"],
+            "sort": ["Cairn_CA611.1", "Alfie.1"],
+            "labels": {
+              "canFam4": "canFam4, German Shepherd",
+              "Cairn_CA611.1": "Cairn terrier",
+              "Alfie.1": "Labrador Alfie"
+            },
+            "spans": {
+              "canFam4": "chr18:20719000-20729000",
+              "Cairn_CA611.1": "CM062018.1:20564774-20577652",
+              "Alfie.1": "CM199638.1:22271693-22281696"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["FGF4"],
+                "range": ["#d62728"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "fgf4_12_rows",
+      "name": "FGF4 on chromosome 12, one assembly per row",
+      "assemblyNames": ["canFam4", "Beagle_D2023-6-2.1", "Alfie.1"],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "fgf4_12.paf",
+        "assemblyNames": ["canFam4", "Beagle_D2023-6-2.1", "Alfie.1"],
+        "assemblyNameToPanSN": {
+          "canFam4": "canFam4",
+          "Beagle_D2023-6-2.1": "Beagle_D2023-6-2.1",
+          "Alfie.1": "Alfie.1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "fgf4_12_rows-MultiWaySyntenyDisplay",
+          "height": 300,
+          "rows": {
+            "field": "assembly",
+            "kept": ["Beagle_D2023-6-2.1", "Alfie.1"],
+            "sort": ["Beagle_D2023-6-2.1", "Alfie.1"],
+            "labels": {
+              "canFam4": "canFam4, German Shepherd",
+              "Beagle_D2023-6-2.1": "Beagle",
+              "Alfie.1": "Labrador Alfie"
+            },
+            "spans": {
+              "canFam4": "chr12:33929000-33940000",
+              "Beagle_D2023-6-2.1": "CM093811.1:39195504-39209712",
+              "Alfie.1": "CM199632.1:37085218-37096222"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["FGF4"],
+                "range": ["#d62728"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_canFam4",
+      "name": "Genes (canFam4)",
+      "assemblyNames": ["canFam4"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Wolf_GW.1",
+      "name": "Genes (Wolf_GW.1)",
+      "assemblyNames": ["Wolf_GW.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Basenji_China.1",
+      "name": "Genes (Basenji_China.1)",
+      "assemblyNames": ["Basenji_China.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Beagle_D2023-6-2.1",
+      "name": "Genes (Beagle_D2023-6-2.1)",
+      "assemblyNames": ["Beagle_D2023-6-2.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Alfie.1",
+      "name": "Genes (Alfie.1)",
+      "assemblyNames": ["Alfie.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Cairn_CA611.1",
+      "name": "Genes (Cairn_CA611.1)",
+      "assemblyNames": ["Cairn_CA611.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "AMY2B, one assembly per row",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "canFam4",
+        "loc": "chr6:47365000-47476236",
+        "tracks": ["amy2b_rows"]
+      }
+    ]
+  }
+}
