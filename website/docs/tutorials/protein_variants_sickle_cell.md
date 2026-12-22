@@ -62,9 +62,10 @@ proteins as one linked session. Open it on _HBB_ residue 7 with structure 2HBS:
   and type `E6V`
 
 The transcript counts the first methionine, which the finished protein loses, so
-its residue 7 is the literature's Glu6. The label appears in all three views,
-and hovering the codon shows both letters in the protein view's header:
-glutamate in the genome, valine in the crystal.
+its residue 7 is the literature's Glu6. The highlight appears in all three
+views, labeled E6V on the gene and in the alignment and Val6 on the crystal.
+Hovering the codon shows both letters in the protein view's header: glutamate in
+the genome, valine in the crystal.
 
 <Figure src="/img/protein/hbb_codon_hover.png" caption="The sickle codon in three views: codon 7 on the gene, column 7 of the alignment, and Val6 in the crystal of hemoglobin S." />
 
@@ -94,8 +95,8 @@ bcftools view -r chr11:5220000-5235000 -Oz -o 1kGP_3202.chr11_HBB.vcf.gz \
 tabix -p vcf 1kGP_3202.chr11_HBB.vcf.gz
 ```
 
-Choose **File → Open track... → Add track from pasted JSON**, paste this and
-press **Submit**:
+Close the structure and the alignment, choose **File → Open track... → Add track
+from pasted JSON**, paste this and press **Submit**:
 
 ```json addtrack loc=chr11:5226956-5227046[rev]
 {

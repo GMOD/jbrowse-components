@@ -115,8 +115,9 @@ Without the exon, the receptor stays on.
   CBL with the MET stretch, and click **Reset Zoom**, the circular arrow at the
   top right of the structure. Rotate until the highlighted residues face you.
 
-They lie in a groove on CBL. Tyrosine 1003 is numbered on NM_000245; papers that
-use the longer NM_001127500 call it 1021.
+They lie in a groove on CBL. The tyrosine is number 1003 on NM_000245 and 1021
+on the longer NM_001127500, so the number JBrowse shows depends on which
+transcript you right-clicked.
 
 ## Run the same steps on your own reads
 

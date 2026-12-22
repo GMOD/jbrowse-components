@@ -75,6 +75,7 @@ and an alignment from the gene's right-click menu:
   `dog` as the **Query species**, untick **Open beside the genome view** so the
   alignment opens under the gene, and press **Submit**, which aligns _SOD1_ from
   other species
+- close the track selector, which leaves room for the gene's amino acid letters
 - drag along the scale bar over codon 40, the `E` at
   `chr31:27,123,057-27,123,059`, and pick **Highlight region**
 - scroll the alignment right until the highlighted column is in view
