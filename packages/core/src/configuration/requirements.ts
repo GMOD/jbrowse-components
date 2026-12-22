@@ -3,11 +3,7 @@ import {
   declaredMember,
   getConfigurationSchemaMetadata,
 } from './schemaRegistry.ts'
-import {
-  isBareConfigurationSchemaType,
-  isSlotDefinitionEntry,
-  shorthandTargets,
-} from './schemaTypes.ts'
+import { isSlotDefinitionEntry, shorthandTargets } from './schemaTypes.ts'
 
 import type { ConfigurationSchemaDefinition } from './configurationSchema.ts'
 import type { IAnyType } from '@jbrowse/mobx-state-tree'
@@ -45,34 +41,35 @@ export interface RequirementProblem {
   message: string
 }
 
-function subSchemaOf(entry: unknown) {
-  return isBareConfigurationSchemaType(entry)
-    ? getConfigurationSchemaMetadata(entry)
-    : undefined
-}
-
-function requiredPathProblem(
+// Why a rule cannot name the dotted `path`: a member no schema declares, or
+// what `leafProblem` says of the one it ends on
+function pathProblem(
   modelName: string,
   definition: ConfigurationSchemaDefinition,
   path: string[],
+  leafProblem: (head: string, entry: unknown) => string | undefined,
 ): string | undefined {
   const [head = '', ...rest] = path
   const entry = declaredMember(definition, head)
-  const sub = subSchemaOf(entry)
+  const sub = getConfigurationSchemaMetadata(entry)
   return entry === undefined
     ? `${modelName} declares no "${head}"`
-    : rest.length > 0
-      ? sub
-        ? requiredPathProblem(sub.name, sub.definition, rest)
+    : rest.length === 0
+      ? leafProblem(head, entry)
+      : sub
+        ? pathProblem(sub.name, sub.definition, rest, leafProblem)
         : `"${head}" is not a single sub-schema, so no path runs through it`
-      : isSlotDefinitionEntry(entry)
-        ? entry.defaultValue === undefined ||
-          typeof entry.defaultValue === 'string'
-          ? undefined
-          : `"${head}" holds no string, and a requirement is met by naming one`
-        : sub?.options.shorthand !== undefined
-          ? undefined
-          : `"${head}" is neither a slot nor a sub-schema a string lifts into`
+}
+
+// a requirement is met by a string, so its path ends on a member taking one
+function takesNoString(head: string, entry: unknown) {
+  return isSlotDefinitionEntry(entry)
+    ? entry.defaultValue === undefined || typeof entry.defaultValue === 'string'
+      ? undefined
+      : `"${head}" holds no string, and a requirement is met by naming one`
+    : getConfigurationSchemaMetadata(entry)?.options.shorthand !== undefined
+      ? undefined
+      : `"${head}" is neither a slot nor a sub-schema a string lifts into`
 }
 
 export function checkRequirements(
@@ -96,10 +93,11 @@ export function checkRequirements(
       }
     }
     for (const path of slots) {
-      const problem = requiredPathProblem(
+      const problem = pathProblem(
         modelName,
         definition,
         path.split('.'),
+        takesNoString,
       )
       if (problem) {
         throw new Error(`${modelName} requires "${path}", and ${problem}`)
@@ -118,7 +116,7 @@ function namesAValue(
     typeof snapshot === 'object' && snapshot !== null
       ? (snapshot as Record<string, unknown>)[head]
       : undefined
-  const sub = subSchemaOf(declaredMember(definition, head))
+  const sub = getConfigurationSchemaMetadata(declaredMember(definition, head))
   const named = sub && shorthandTargets(sub).string
   return rest.length > 0
     ? sub !== undefined && namesAValue(sub.definition, value, rest)
@@ -154,23 +152,6 @@ export function requirementProblems(
     )
 }
 
-function refusedPathProblem(
-  modelName: string,
-  definition: ConfigurationSchemaDefinition,
-  path: string[],
-): string | undefined {
-  const [head = '', ...rest] = path
-  const entry = declaredMember(definition, head)
-  const sub = subSchemaOf(entry)
-  return entry === undefined
-    ? `${modelName} declares no "${head}"`
-    : rest.length > 0
-      ? sub
-        ? refusedPathProblem(sub.name, sub.definition, rest)
-        : `"${head}" is not a single sub-schema, so no path runs through it`
-      : undefined
-}
-
 export function checkRefusals(
   modelName: string,
   definition: ConfigurationSchemaDefinition,
@@ -183,7 +164,12 @@ export function checkRefusals(
   )
   for (const { slots } of refuses) {
     for (const path of slots) {
-      const problem = refusedPathProblem(modelName, definition, path.split('.'))
+      const problem = pathProblem(
+        modelName,
+        definition,
+        path.split('.'),
+        () => undefined,
+      )
       if (problem) {
         throw new Error(`${modelName} refuses "${path}", and ${problem}`)
       }

@@ -15,10 +15,7 @@ import {
   isUnionType,
 } from '@jbrowse/mobx-state-tree'
 
-import {
-  getConfigurationSchemaMetadata,
-  isRegisteredConfigurationSchema,
-} from './schemaRegistry.ts'
+import { getConfigurationSchemaMetadata } from './schemaRegistry.ts'
 
 import type {
   ConfigSlotDefinition,
@@ -62,7 +59,7 @@ export function getTypeNamesFromExplicitlyTypedUnion(
 export function isBareConfigurationSchemaType(
   thing: unknown,
 ): thing is AnyConfigurationSchemaType {
-  return isType(thing) && isRegisteredConfigurationSchema(thing)
+  return isType(thing) && getConfigurationSchemaMetadata(thing) !== undefined
 }
 
 /** A schema, or a union, array or map of them. */
@@ -127,6 +124,11 @@ const LIST_SLOT_TYPES = new Set<string>([
 /** A bare value a schema's `shorthand` lifts. */
 export type ShorthandForm = 'string' | 'number' | 'list'
 
+/** The slots a `shorthand` option names. */
+export function shorthandSlots(shorthand: string | readonly string[] = []) {
+  return typeof shorthand === 'string' ? [shorthand] : shorthand
+}
+
 /**
  * The slot a bare value of each form lifts into, off a `shorthand` option:
  * each slot it names takes the form its own type holds, a number or a list
@@ -138,14 +140,8 @@ export function shorthandTargetsOf(
   definition: Record<string, unknown>,
   shorthand: string | readonly string[] | undefined,
 ): Partial<Record<ShorthandForm, string>> {
-  const slots =
-    shorthand === undefined
-      ? []
-      : typeof shorthand === 'string'
-        ? [shorthand]
-        : shorthand
   return Object.fromEntries(
-    slots.map(slot => {
+    shorthandSlots(shorthand).map(slot => {
       const entry = definition[slot]
       const type = isSlotDefinitionEntry(entry) ? entry.type : undefined
       return [

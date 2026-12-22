@@ -1,8 +1,14 @@
-import { getType, isType, unwrapType } from '@jbrowse/mobx-state-tree'
+import {
+  getType,
+  isStateTreeNode,
+  isType,
+  unwrapType,
+} from '@jbrowse/mobx-state-tree'
 
 import type {
   ConfigurationSchemaDefinition,
   MergedConfigurationSchemaOptions,
+  RetiredSpelling,
 } from './configurationSchema.ts'
 import type { ConfigSlotDefinition } from './configurationSlot.ts'
 import type {
@@ -27,6 +33,10 @@ export interface ConfigurationSchemaMetadata {
   takesNoCallback: ReadonlyMap<string, string>
   /** the slots declaring an `exclusiveMinimum`, by name */
   bounded: ReadonlyMap<string, ConfigSlotDefinition>
+  /** the keys a snapshot may write: each member, then `type` and the identifier */
+  declared: ReadonlySet<string>
+  /** `options.retired` less the names the schema declares, which are its slots */
+  retired: Readonly<Record<string, RetiredSpelling>>
 }
 
 // Per-schema metadata keyed by the model type `ConfigurationSchema` builds. A
@@ -48,14 +58,15 @@ export function registerConfigurationSchema(
 /**
  * A schema's metadata, by the schema type or a live node of it. Undefined for
  * anything `ConfigurationSchema` did not build — a pluggable union, an array
- * of schemas.
+ * of schemas, a slot definition — so a caller asks it of any definition entry.
  */
-export function getConfigurationSchemaMetadata(
-  nodeOrType: AnyConfigurationModel | IAnyType,
-) {
-  return schemaRegistry.get(
-    unwrapType(isType(nodeOrType) ? nodeOrType : getType(nodeOrType)),
-  )
+export function getConfigurationSchemaMetadata(thing: unknown) {
+  const type = isType(thing)
+    ? thing
+    : isStateTreeNode(thing)
+      ? getType(thing)
+      : undefined
+  return type && schemaRegistry.get(unwrapType(type))
 }
 
 /** the schema's page in the config reference, which lists every setting */
@@ -64,10 +75,6 @@ export function configReferenceUrl(conf: AnyConfigurationModel) {
   return name
     ? `https://jbrowse.org/jb2/docs/config/${name.toLowerCase()}/`
     : 'https://jbrowse.org/jb2/docs/config_guide/'
-}
-
-export function isRegisteredConfigurationSchema(type: IAnyType) {
-  return schemaRegistry.has(unwrapType(type))
 }
 
 export interface ConfigurationSchemaUnionMetadata {

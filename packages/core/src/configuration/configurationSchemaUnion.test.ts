@@ -1,15 +1,7 @@
-import {
-  getMembers,
-  getSnapshot,
-  setTypeChecking,
-  types,
-} from '@jbrowse/mobx-state-tree'
+import { getSnapshot, setTypeChecking, types } from '@jbrowse/mobx-state-tree'
 
 import { ConfigurationSchema } from './configurationSchema.ts'
-import {
-  ConfigurationSchemaUnion,
-  arraySlotUnion,
-} from './configurationSchemaUnion.ts'
+import { ConfigurationSchemaUnion } from './configurationSchemaUnion.ts'
 import { readConfObject } from './readConfObject.ts'
 import { getConfigurationSchemaUnion } from './schemaRegistry.ts'
 import { getTypeNamesFromExplicitlyTypedUnion } from './schemaTypes.ts'
@@ -155,12 +147,6 @@ test('the vocabulary is the record keys, read back off the union', () => {
     'filter',
     'bin',
   ])
-})
-
-test("an array slot's union is found from the slot's own type", () => {
-  const { properties } = getMembers(Host.create())
-  expect(arraySlotUnion(properties.transform!)?.name).toBe('Step')
-  expect(arraySlotUnion(types.array(filter))).toBeUndefined()
 })
 
 describe('a member the union cannot trust is refused at construction', () => {

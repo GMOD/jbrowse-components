@@ -1,7 +1,6 @@
 import {
   getParent,
   getPathParts,
-  getType,
   hasParent,
   isStateTreeNode,
 } from '@jbrowse/mobx-state-tree'
@@ -14,6 +13,7 @@ import {
   minimumRefusal,
   slotDefinitionRefusal,
   slotWriteRefusal,
+  withMeaning,
 } from './configurationSlot.ts'
 import { refusalProblems, withoutPath } from './requirements.ts'
 import {
@@ -22,7 +22,6 @@ import {
 } from './schemaRegistry.ts'
 import {
   bareFormOf,
-  isBareConfigurationSchemaType,
   isConstantEntry,
   isSlotDefinitionEntry,
   shorthandTargets,
@@ -42,13 +41,21 @@ export function listed(keys: readonly string[]) {
     : (keys[0] ?? 'nothing')
 }
 
-function declaredKeys({ definition, options }: ConfigurationSchemaMetadata) {
-  const id = options.explicitIdentifier
-  return [
-    ...Object.keys(definition).filter(key => !isConstantEntry(definition[key])),
-    ...(options.explicitlyTyped ? ['type'] : []),
-    ...(id ? [id] : []),
-  ]
+// `snapshot` with each member `change` answers otherwise replaced, or
+// `snapshot` itself where it changes none
+function withMembers(
+  snapshot: Record<string, unknown>,
+  change: (value: unknown, key: string) => unknown,
+) {
+  let out = snapshot
+  for (const [key, value] of Object.entries(snapshot)) {
+    const next = change(value, key)
+    if (!Object.is(next, value)) {
+      out = out === snapshot ? { ...snapshot } : out
+      out[key] = next
+    }
+  }
+  return out
 }
 
 const warned = new Set<string>()
@@ -119,7 +126,7 @@ function joinPath(at: string, key: string) {
  */
 export function configPathOf(node: unknown): string | undefined {
   const meta = isStateTreeNode(node)
-    ? getConfigurationSchemaMetadata(getType(node))
+    ? getConfigurationSchemaMetadata(node)
     : undefined
   const parentPath =
     meta && !meta.options.explicitlyTyped && hasParent(node)
@@ -177,8 +184,7 @@ export function declaresMemberPath(
     entry !== undefined &&
     !isConstantEntry(entry) &&
     (rest.length === 0 ||
-      (isBareConfigurationSchemaType(entry) &&
-        declaresMemberPath(getConfigurationSchemaMetadata(entry), rest)))
+      declaresMemberPath(getConfigurationSchemaMetadata(entry), rest))
   )
 }
 
@@ -195,9 +201,7 @@ export function memberPathsNamed(
     const path = joinPath(at, name)
     return [
       ...(at && name === key ? [path] : []),
-      ...(isBareConfigurationSchemaType(entry)
-        ? memberPathsNamed(getConfigurationSchemaMetadata(entry), key, path)
-        : []),
+      ...memberPathsNamed(getConfigurationSchemaMetadata(entry), key, path),
     ]
   })
 }
@@ -258,9 +262,12 @@ function refuseBareValue(
     snapshot !== undefined &&
     (typeof snapshot !== 'object' || Array.isArray(snapshot))
   ) {
-    const { name, options } = schema
+    const { name, declared, options } = schema
     throw new Error(
-      `${name} takes ${listed(declaredKeys(schema))}, not ${JSON.stringify(snapshot)}${options.description ? ` — ${options.description}` : ''}`,
+      withMeaning(
+        `${name} takes ${listed([...declared])}, not ${JSON.stringify(snapshot)}`,
+        options.description,
+      ),
     )
   }
 }
@@ -270,16 +277,18 @@ function checkUndeclaredKeys(
   snapshot: unknown,
   at: string | undefined,
 ) {
-  const { name, options } = schema
-  const declared = declaredKeys(schema)
+  const { name, declared, options } = schema
   const unknown = Object.keys(snapshot ?? {}).filter(
-    key => !declared.includes(key) && !COMMENT_KEY.test(key),
+    key => !declared.has(key) && !COMMENT_KEY.test(key),
   )
   if (unknown.length > 0) {
-    const meaning = options.description ? ` — ${options.description}` : ''
+    const pointer = misnamedPointer(options.misnamed, unknown, at, schema)
     if (writes > 0) {
       throw new Error(
-        `${name} takes ${listed(declared)}, not ${unknown.join(', ')}${misnamedPointer(options.misnamed, unknown, at, schema)}${meaning}`,
+        withMeaning(
+          `${name} takes ${listed([...declared])}, not ${unknown.join(', ')}${pointer}`,
+          options.description,
+        ),
       )
     }
     const key = `${name} ${unknown.toSorted().join(' ')}`
@@ -289,7 +298,10 @@ function checkUndeclaredKeys(
         options.explicitIdentifier ?? ''
       ]
       console.warn(
-        `${name}${typeof id === 'string' ? ` "${id}"` : ''} does not declare ${listed(unknown)}: loading without it${misnamedPointer(options.misnamed, unknown, at, schema)}${meaning}`,
+        withMeaning(
+          `${name}${typeof id === 'string' ? ` "${id}"` : ''} does not declare ${listed(unknown)}: loading without it${pointer}`,
+          options.description,
+        ),
       )
     }
   }
@@ -319,20 +331,18 @@ function boundedMembers(
   snapshot: Record<string, unknown>,
   at: string | undefined,
 ) {
-  let out = snapshot
-  for (const [key, definition] of bounded) {
-    const value = snapshot[key]
-    if (isBelowMinimum(definition, value)) {
-      const slot = slotLabel(name, key, at)
-      refuseElseWarnOnce(
-        minimumRefusal(slot, definition, value),
-        `${belowMinimumNotice(slot, definition, value)}: loading the default, ${JSON.stringify(definition.defaultValue)}`,
-      )
-      out = out === snapshot ? { ...snapshot } : out
-      out[key] = undefined
+  return withMembers(snapshot, (value, key) => {
+    const definition = bounded.get(key)
+    if (!definition || !isBelowMinimum(definition, value)) {
+      return value
     }
-  }
-  return out
+    const slot = slotLabel(name, key, at)
+    refuseElseWarnOnce(
+      minimumRefusal(slot, definition, value),
+      `${belowMinimumNotice(slot, definition, value)}: loading the default, ${JSON.stringify(definition.defaultValue)}`,
+    )
+    return undefined
+  })
 }
 
 function isStringMap(value: unknown) {
@@ -352,38 +362,30 @@ function misshapenMaps(
   snapshot: Record<string, unknown>,
   at: string | undefined,
 ) {
-  let out = snapshot
-  for (const key in snapshot) {
+  return withMembers(snapshot, (value, key) => {
     const entry = declaredMember(definition, key)
-    const value = snapshot[key]
     if (
-      isSlotDefinitionEntry(entry) &&
-      entry.type === 'stringMap' &&
-      value !== undefined &&
-      value !== null &&
-      !isStringMap(value)
+      !isSlotDefinitionEntry(entry) ||
+      entry.type !== 'stringMap' ||
+      value === undefined ||
+      value === null ||
+      isStringMap(value)
     ) {
-      const notice = slotDefinitionRefusal(
-        slotLabel(name, key, at),
-        entry,
-        value,
-      )
-      const kept = isPlainObject(value)
-        ? Object.fromEntries(
-            Object.entries(value).filter(([, v]) => typeof v === 'string'),
-          )
-        : undefined
-      const loading = isPlainObject(value)
-        ? `loading without ${listed(
-            Object.keys(value).filter(k => typeof value[k] !== 'string'),
-          )}`
-        : 'loading the default'
-      refuseElseWarnOnce(notice, `${notice}: ${loading}`)
-      out = out === snapshot ? { ...snapshot } : out
-      out[key] = kept
+      return value
     }
-  }
-  return out
+    const notice = slotDefinitionRefusal(slotLabel(name, key, at), entry, value)
+    const loading = isPlainObject(value)
+      ? `loading without ${listed(
+          Object.keys(value).filter(k => typeof value[k] !== 'string'),
+        )}`
+      : 'loading the default'
+    refuseElseWarnOnce(notice, `${notice}: ${loading}`)
+    return isPlainObject(value)
+      ? Object.fromEntries(
+          Object.entries(value).filter(([, v]) => typeof v === 'string'),
+        )
+      : undefined
+  })
 }
 
 /** What a notice says of a `refuses` entry `snapshot` breaks at `at`. */
@@ -415,14 +417,7 @@ function refusedMembers(
 // A frozen slot resets too, since its readers take the default's shape and
 // `setSlot` already resets it; storing the null put one past them.
 function nullMembersAsUnset(snapshot: Record<string, unknown>) {
-  let out = snapshot
-  for (const key in snapshot) {
-    if (snapshot[key] === null) {
-      out = out === snapshot ? { ...snapshot } : out
-      out[key] = undefined
-    }
-  }
-  return out
+  return withMembers(snapshot, value => (value === null ? undefined : value))
 }
 
 /**
@@ -442,14 +437,6 @@ function isOwnSnapshot(
   )
 }
 
-// The definition of the sub-schema `definition` declares as `key`, if it is one
-function subSchemaDefinition(definition: Record<string, unknown>, key: string) {
-  const member = declaredMember(definition, key)
-  return isBareConfigurationSchemaType(member)
-    ? getConfigurationSchemaMetadata(member)?.definition
-    : undefined
-}
-
 // `lifted` under `written` as the member `key` of `definition`: what the
 // snapshot spells wins, member by member inside a sub-schema and whole in a
 // slot or a union, so a lifted search adapter never merges into the one the
@@ -460,7 +447,9 @@ function memberUnderWritten(
   written: unknown,
   lifted: unknown,
 ): unknown {
-  const sub = definition ? subSchemaDefinition(definition, key) : undefined
+  const sub =
+    definition &&
+    getConfigurationSchemaMetadata(declaredMember(definition, key))?.definition
   return !definition || sub
     ? underWritten(written, lifted, sub)
     : written === undefined
@@ -506,24 +495,15 @@ export function liftRetiredSpellings(
   schema: ConfigurationSchemaMetadata,
   snapshot: Record<string, unknown>,
 ) {
-  const { retired } = schema.options
-  if (
-    !retired ||
-    !isPlainObject(snapshot) ||
-    !isOwnSnapshot(schema, snapshot)
-  ) {
-    return snapshot
-  }
-  const declared = new Set(declaredKeys(schema))
-  const spellings = Object.fromEntries(
-    Object.entries(retired).filter(([name]) => !declared.has(name)),
-  )
-  return Object.keys(spellings).some(key => key in snapshot)
+  const { retired, declared, definition } = schema
+  return isPlainObject(snapshot) &&
+    isOwnSnapshot(schema, snapshot) &&
+    Object.keys(retired).some(key => key in snapshot)
     ? applyRetiredSpellings(
-        spellings,
+        retired,
         membersInCanonicalSpelling(schema, snapshot),
         name => declared.has(name),
-        schema.definition,
+        definition,
       )
     : snapshot
 }
@@ -554,25 +534,14 @@ export function canonicalSpelling(
 function membersInCanonicalSpelling(
   { definition }: ConfigurationSchemaMetadata,
   snapshot: Record<string, unknown>,
-) {
-  let out = snapshot
-  for (const [key, value] of Object.entries(snapshot)) {
-    const member = declaredMember(definition, key)
-    const meta = isBareConfigurationSchemaType(member)
-      ? getConfigurationSchemaMetadata(member)
-      : undefined
-    if (meta) {
-      const lifted = liftShorthand(meta, value)
-      const next = isPlainObject(lifted)
-        ? canonicalSpelling(meta, lifted)
-        : lifted
-      if (next !== value) {
-        out = out === snapshot ? { ...snapshot } : out
-        out[key] = next
-      }
-    }
-  }
-  return out
+): Record<string, unknown> {
+  return withMembers(snapshot, (value, key) => {
+    const meta = getConfigurationSchemaMetadata(declaredMember(definition, key))
+    const lifted = meta ? liftShorthand(meta, value) : value
+    return meta && isPlainObject(lifted)
+      ? canonicalSpelling(meta, lifted)
+      : lifted
+  })
 }
 
 function asReset(lifted: Record<string, unknown>): Record<string, unknown> {
@@ -718,11 +687,10 @@ export function declaredSnapshot(
   if (!schema) {
     return snapshot
   }
-  const declared = new Set(declaredKeys(schema))
   return Object.fromEntries(
     Object.entries(
       preProcessSnapshotWith(schema, snapshot, { routesUndeclared: true }),
-    ).filter(([key]) => declared.has(key)),
+    ).filter(([key]) => schema.declared.has(key)),
   )
 }
 

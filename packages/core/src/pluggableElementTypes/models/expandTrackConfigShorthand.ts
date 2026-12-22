@@ -228,11 +228,9 @@ function misnamedTargetOf(schema: AnyConfigurationSchemaType, key: string) {
   const last = members.pop() ?? ''
   let meta = getConfigurationSchemaMetadata(schema)
   for (const member of members) {
-    const entry = meta && declaredMember(meta.definition, member)
     meta =
-      entry !== undefined && isBareConfigurationSchemaType(entry)
-        ? getConfigurationSchemaMetadata(entry)
-        : undefined
+      meta &&
+      getConfigurationSchemaMetadata(declaredMember(meta.definition, member))
   }
   const target = meta?.options.misnamed?.[last]
   return target === undefined

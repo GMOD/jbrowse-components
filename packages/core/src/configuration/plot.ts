@@ -138,7 +138,7 @@ function folded(member: unknown, value: unknown): unknown {
       ? value.map((entry, i) => folded((member as unknown[])[i], entry))
       : value
   }
-  const meta = getConfigurationSchemaMetadata(member as AnyConfigurationModel)
+  const meta = getConfigurationSchemaMetadata(member)
   if (!meta) {
     return value
   }
@@ -177,9 +177,7 @@ export function keyedValueInForce(
   node: AnyConfigurationModel | undefined,
   value: unknown,
 ) {
-  const writes = node
-    ? getConfigurationSchemaMetadata(node)?.options.writes
-    : undefined
+  const writes = getConfigurationSchemaMetadata(node)?.options.writes
   return isKeyedWrites(writes) ? keyedInForce(writes, value) : value
 }
 
@@ -259,7 +257,7 @@ function withoutRestatedKeyed(
   value: unknown,
   read: unknown,
 ): unknown {
-  const meta = node ? getConfigurationSchemaMetadata(node) : undefined
+  const meta = getConfigurationSchemaMetadata(node)
   const writes = meta?.options.writes
   return meta &&
     isKeyedWrites(writes) &&

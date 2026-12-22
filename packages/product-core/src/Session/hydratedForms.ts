@@ -1,7 +1,6 @@
 import {
   canonicalSpelling,
   getConfigurationSchemaMetadata,
-  isBareConfigurationSchemaType,
   keyedWritesAt,
   writesWholeAt,
 } from '@jbrowse/core/configuration'
@@ -52,10 +51,7 @@ export function displayForms(pluginManager: PluginManager): DisplayForms {
     wholeAt: (displayType, path) => writesWholeAt(schemaOf(displayType), path),
     keyedAt: (displayType, path) => keyedWritesAt(schemaOf(displayType), path),
     canonical: (displayType, display) => {
-      const schema = schemaOf(displayType)
-      const meta = isBareConfigurationSchemaType(schema)
-        ? getConfigurationSchemaMetadata(schema)
-        : undefined
+      const meta = getConfigurationSchemaMetadata(schemaOf(displayType))
       return meta ? canonicalSpelling(meta, display) : display
     },
   }

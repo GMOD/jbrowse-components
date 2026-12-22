@@ -22,6 +22,7 @@ import {
   isConfigurationSchemaType,
   isConstantEntry,
   isSlotDefinitionEntry,
+  shorthandSlots,
   shorthandTargetsOf,
 } from './schemaTypes.ts'
 import {
@@ -41,6 +42,7 @@ import type { FieldPresets } from '../util/colorScale.ts'
 import type { IsAny } from '../util/types/isAny.ts'
 import type { ConfigSlotDefinition } from './configurationSlot.ts'
 import type { ConfigurationSchemaRequirement } from './requirements.ts'
+import type { ConfigurationSchemaMetadata } from './schemaRegistry.ts'
 import type { MisnamedTarget } from './snapshotPreprocess.ts'
 import type {
   AnyConfigurationModel,
@@ -280,12 +282,7 @@ function checkShorthand(
   definition: ConfigurationSchemaDefinition,
   { shorthand, writes }: MergedConfigurationSchemaOptions<any, any>,
 ) {
-  const slots =
-    shorthand === undefined
-      ? []
-      : typeof shorthand === 'string'
-        ? [shorthand]
-        : shorthand
+  const slots = shorthandSlots(shorthand)
   if (
     Object.keys(shorthandTargetsOf(definition, shorthand)).length < slots.length
   ) {
@@ -460,7 +457,7 @@ function makeConfigurationSchemaModel<
     modelDefinition.type = types.optional(types.literal(modelName), modelName)
   }
 
-  const identifier = options.explicitIdentifier
+  const identifier: string | undefined = options.explicitIdentifier
   if (identifier) {
     modelDefinition[identifier] = types.identifier
   }
@@ -603,13 +600,26 @@ function makeConfigurationSchemaModel<
   for (const hook of hookList(options.extend)) {
     completeModel = completeModel.extend(hook)
   }
-  const metadata = {
+  const declared = new Set([
+    ...Object.keys(schemaDefinition).filter(
+      key => !isConstantEntry(schemaDefinition[key]),
+    ),
+    ...(options.explicitlyTyped ? ['type'] : []),
+    ...(identifier ? [identifier] : []),
+  ])
+  const metadata: ConfigurationSchemaMetadata = {
     name: modelName,
     definition: schemaDefinition,
     options,
     featureFields,
     takesNoCallback,
     bounded,
+    declared,
+    retired: Object.fromEntries(
+      Object.entries(options.retired ?? {}).filter(
+        ([name]) => !declared.has(name),
+      ),
+    ),
   }
   completeModel = completeModel.preProcessSnapshot(snapshot =>
     preProcessSnapshotWith(metadata, snapshot),

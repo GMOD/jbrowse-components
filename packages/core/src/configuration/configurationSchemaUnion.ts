@@ -1,8 +1,7 @@
-import { asArrayType, types } from '@jbrowse/mobx-state-tree'
+import { types } from '@jbrowse/mobx-state-tree'
 
 import {
   getConfigurationSchemaMetadata,
-  getConfigurationSchemaUnion,
   registerConfigurationSchemaUnion,
 } from './schemaRegistry.ts'
 import { listed } from './snapshotPreprocess.ts'
@@ -13,7 +12,6 @@ import type {
 } from './configurationSchema.ts'
 import type { AnyConfigurationSchemaType } from './types.ts'
 import type {
-  IAnyType,
   ISimpleType,
   IType,
   SnapshotIn,
@@ -110,14 +108,4 @@ export function ConfigurationSchemaUnion<
   )
   registerConfigurationSchemaUnion(union, { name, members })
   return union
-}
-
-/**
- * #api core/configuration
- * The `ConfigurationSchemaUnion` an array slot's entries answer to, read off
- * the slot's MST type, or undefined for any other slot.
- */
-export function arraySlotUnion(slotType: IAnyType) {
-  const array = asArrayType(slotType)
-  return array ? getConfigurationSchemaUnion(array.getChildType()) : undefined
 }

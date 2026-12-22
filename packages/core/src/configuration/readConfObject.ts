@@ -4,12 +4,7 @@
  * supplies the jexl instance, and `readConfigValue` off a plain snapshot in a
  * worker or renderer, which is handed one.
  */
-import {
-  getEnv,
-  getSnapshot,
-  getType,
-  isStateTreeNode,
-} from '@jbrowse/mobx-state-tree'
+import { getEnv, getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import { getConfigurationSchemaMetadata } from './schemaRegistry.ts'
 import { evaluateJexl, isCallbackValue } from './slotValueUtils.ts'
@@ -49,11 +44,8 @@ function evalConfigCallback(
 type ReadableConfig = AnyConfigurationModel | AnyConfigurationSnapshot
 
 function isFeatureField(confObject: ReadableConfig, slotName: string) {
-  return (
-    isStateTreeNode(confObject) &&
-    !!getConfigurationSchemaMetadata(getType(confObject))?.featureFields.has(
-      slotName,
-    )
+  return !!getConfigurationSchemaMetadata(confObject)?.featureFields.has(
+    slotName,
   )
 }
 

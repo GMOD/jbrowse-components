@@ -47,7 +47,7 @@ function subConfSnapshot(member: unknown): unknown {
 export function fullConfSnapshot(
   confObject: AnyConfigurationModel,
 ): Record<string, unknown> {
-  const meta = getConfigurationSchemaMetadata(getType(confObject))
+  const meta = getConfigurationSchemaMetadata(confObject)
   const result: Record<string, unknown> = meta?.options.explicitlyTyped
     ? { type: confObject.type }
     : {}

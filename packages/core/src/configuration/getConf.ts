@@ -10,7 +10,6 @@ import {
   getType,
   hasParent,
   isStateTreeNode,
-  isType,
 } from '@jbrowse/mobx-state-tree'
 import { transaction } from 'mobx'
 
@@ -227,11 +226,7 @@ export interface ConfSettingsReport {
 // A sub-schema whose members a bag names one by one: every one but a channel,
 // which declares `writes: 'whole'`.
 function namespaceMetadata(member: unknown) {
-  const meta = isStateTreeNode(member)
-    ? getConfigurationSchemaMetadata(getType(member))
-    : isType(member)
-      ? getConfigurationSchemaMetadata(member)
-      : undefined
+  const meta = getConfigurationSchemaMetadata(member)
   return meta?.options.writes === 'whole' ? undefined : meta
 }
 
@@ -248,12 +243,10 @@ export function writesByMember(member: unknown) {
 function writesAt(schema: unknown, path: readonly string[]) {
   let member = schema
   for (const key of path) {
-    const definition = isType(member)
-      ? getConfigurationSchemaMetadata(member)?.definition
-      : undefined
+    const definition = getConfigurationSchemaMetadata(member)?.definition
     member = definition && declaredMember(definition, key)
   }
-  return path.length > 0 && isType(member)
+  return path.length > 0
     ? getConfigurationSchemaMetadata(member)?.options.writes
     : undefined
 }
@@ -296,9 +289,7 @@ export function mergeConfSettings(
   under: Record<string, unknown>,
   over: Record<string, unknown>,
 ) {
-  const meta = isType(schema)
-    ? getConfigurationSchemaMetadata(schema)
-    : undefined
+  const meta = getConfigurationSchemaMetadata(schema)
   const lift = (bag: Record<string, unknown>) =>
     meta ? liftRetiredSpellings(meta, bag) : bag
   const definition = meta?.definition ?? {}

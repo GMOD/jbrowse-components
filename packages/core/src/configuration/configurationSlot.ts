@@ -214,14 +214,21 @@ export function belowMinimumNotice(
   return `${name} takes ${takes}, not ${JSON.stringify(value)}`
 }
 
+/** A notice, and after it what the slot or schema means, where it says. */
+export function withMeaning(notice: string, description: string | undefined) {
+  return description ? `${notice} — ${description}` : notice
+}
+
 /** `belowMinimumNotice` with the slot's description, for a refused write. */
 export function minimumRefusal(
   name: string,
   definition: ConfigSlotDefinition,
   value: unknown,
 ) {
-  const { description } = definition
-  return `${belowMinimumNotice(name, definition, value)}${description ? ` — ${description}` : ''}`
+  return withMeaning(
+    belowMinimumNotice(name, definition, value),
+    definition.description,
+  )
 }
 
 /**
@@ -233,10 +240,12 @@ export function slotDefinitionRefusal(
   definition: ConfigSlotDefinition,
   value: unknown,
 ) {
-  const { description } = definition
   return isBelowMinimum(definition, value)
     ? minimumRefusal(name, definition, value)
-    : `${slotWriteRefusal(name, definition.type, value)}${description ? ` — ${description}` : ''}`
+    : withMeaning(
+        slotWriteRefusal(name, definition.type, value),
+        definition.description,
+      )
 }
 
 function refusingCallbacks(model: IAnyType) {

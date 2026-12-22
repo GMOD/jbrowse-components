@@ -7,10 +7,7 @@ export type {
   ConfigurationSchemaDefinition,
   RetiredSpelling,
 } from './configurationSchema.ts'
-export {
-  ConfigurationSchemaUnion,
-  arraySlotUnion,
-} from './configurationSchemaUnion.ts'
+export { ConfigurationSchemaUnion } from './configurationSchemaUnion.ts'
 export type { ConfigurationSchemaUnionType } from './configurationSchemaUnion.ts'
 // Named in the shape `ConfigurationSchema()` returns, so every downstream
 // `configSchema` declaration emit has to be able to reach them by name.
