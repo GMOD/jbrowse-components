@@ -1,6 +1,7 @@
 import { getAttribute, getAttributes } from '@gmod/gff-nostream'
 import { featureItemRgb } from '@jbrowse/core/util/colorBits'
 
+import { codingByProtein } from './codingByProtein.ts'
 import { fileAttributes } from './fileAttributes.ts'
 
 import type { OriginPiece } from './originSpanning.ts'
@@ -166,8 +167,8 @@ export class Gff3Feature implements Feature {
    * inflates its whole subtree eagerly on construction.)
    */
   public children() {
-    this.inflated ??= this.data.subfeatures.map((f, i) => {
-      const { sourceIndex = i }: OriginPiece = f
+    this.inflated ??= codingByProtein(this.data).map((f, i) => {
+      const { sourceIndex = i } = f
       return new Gff3Feature(f, `${this.uniqueId}-${sourceIndex}`, this)
     })
     return this.inflated
