@@ -1,8 +1,10 @@
 import PluginManager from '@jbrowse/core/PluginManager'
+import { polarToCartesian } from '@jbrowse/core/util'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import stateModelFactory from './model.ts'
 import { maxLabelGutterPx } from './rulerLabels.ts'
+import { bpToRadians } from './slices.ts'
 
 import type { Region } from '@jbrowse/core/util/types'
 
@@ -171,50 +173,42 @@ test('a figure bigger than its box still overflows evenly', () => {
   expect(originY).toBeLessThan(0)
 })
 
-// zooming toward a point keeps whatever is under the cursor under the cursor:
-// the point's on-screen position is figureOrigin + centerXY + its offset from
-// the center, and the drawing scales that offset with the radius.
+// zooming toward a point keeps the base under the cursor under the cursor, on
+// a chromosome past a gap too, whose angle moves as the gap takes less of the
+// circle.
 //
-// 0.35 is the case the old ring-only compensation got wrong — it moved the pan
-// by the whole radius change no matter where the cursor was, so zooming over a
-// chord shoved the figure across the box instead of holding it still.
-//
-// The tall box is the other one, and the default 800x400 hides it: there the
+// The tall box is its own case, and the default 800x400 hides it: there the
 // figure exactly fills the height, so it is bigger than the box the moment you
 // zoom in and the middle stays put. In a box TALLER than the figure the figure
 // hangs from the top, so growing it slides the circle's middle down by half the
 // growth — compensating only the cursor offset dragged the drawing down with it,
 // in exactly the SV inspector pane the top-hang was added for.
 test.each([
-  { f: 1, width: 800, height: 400 },
-  { f: 0.35, width: 800, height: 400 },
-  { f: 1, width: 300, height: 900 },
-  { f: 0.35, width: 300, height: 900 },
-])(
-  'zoomToPoint holds a point at $f of the radius still in $width×$height',
-  ({ f, width, height }) => {
-    const view = createView({
-      regions: [region('chr1', 1_000_000)],
-      width,
-      height,
-    })
-    const angle = 0.7
-    const cursorX = view.radiusPx * f * Math.cos(angle)
-    const cursorY = view.radiusPx * f * Math.sin(angle)
-    const screenXY = (scale: number) => {
-      const [originX, originY] = view.figureOriginXY
-      const [cx, cy] = view.centerXY
-      return [originX + cx + cursorX * scale, originY + cy + cursorY * scale]
-    }
-    const [beforeX, beforeY] = screenXY(1)
-    const oldRadiusPx = view.radiusPx
-    view.zoomToPoint(view.bpPerPx / 2, cursorX, cursorY)
-    expect(view.radiusPx).toBeGreaterThan(oldRadiusPx)
-    const [afterX, afterY] = screenXY(view.radiusPx / oldRadiusPx)
-    expect(afterX).toBeCloseTo(beforeX!)
-    expect(afterY).toBeCloseTo(beforeY!)
-  },
-)
+  { width: 800, height: 400 },
+  { width: 300, height: 900 },
+])('zoomToPoint holds a base still in $width×$height', ({ width, height }) => {
+  const view = createView({
+    regions: [region('chr1', 1_000_000), region('chr2', 300_000)],
+    width,
+    height,
+  })
+  const screenXY = () => {
+    const [cx, cy] = view.circleCenterXY
+    const [, chr2] = view.staticSlices
+    const [dx, dy] = polarToCartesian(
+      view.radiusPx,
+      bpToRadians(chr2!, 100_000) + view.offsetRadians,
+    )
+    return { dx, dy, x: cx + dx, y: cy + dy }
+  }
+  const before = screenXY()
+  const oldRadiusPx = view.radiusPx
+  view.zoomToPoint(view.bpPerPx / 2, before.dx, before.dy)
+  expect(view.radiusPx).toBeGreaterThan(oldRadiusPx)
+  const after = screenXY()
+  expect(after.x).toBeCloseTo(before.x)
+  expect(after.y).toBeCloseTo(before.y)
+})
 
 // and the tall case is only a test of anything while the grown figure is STILL
 // inside its box — once it overflows, the middle is pinned again and the bug
@@ -230,17 +224,123 @@ test('the tall-box zoom above stays inside the box', () => {
   expect(view.figureSize).toBeLessThan(900)
 })
 
+// where the rim point at `angle` sits in the view's box
+function rimAt(view: ReturnType<typeof createView>, angle: number) {
+  const [cx, cy] = view.circleCenterXY
+  return [
+    cx + view.radiusPx * Math.cos(angle),
+    cy + view.radiusPx * Math.sin(angle),
+  ] as const
+}
+
+// zooming on the circle's middle took the ruler and every ring off screen
+// within four clicks, and left a circle with no chords blank
+test.each([
+  { width: 800, height: 400 },
+  { width: 300, height: 900 },
+])(
+  'the zoom in button keeps the top of the rim in place in $width×$height',
+  ({ width, height }) => {
+    const view = createView({
+      regions: [region('chr1', 1_000_000)],
+      width,
+      height,
+    })
+    const [x, y] = rimAt(view, -Math.PI / 2)
+    const fitRadiusPx = view.radiusPx
+    for (let i = 0; i < 6; i++) {
+      view.zoomInButton()
+    }
+    expect(view.radiusPx).toBeGreaterThan(fitRadiusPx * 7)
+    const [afterX, afterY] = rimAt(view, -Math.PI / 2)
+    expect(afterX).toBeCloseTo(x)
+    expect(afterY).toBeCloseTo(y)
+  },
+)
+
+// The gaps' shrinking share slides a turned circle a few px sideways as it
+// zooms, and a zoom out lands a rounding error short of the fitted scale
+describe.each([
+  { width: 800, height: 400 },
+  { width: 300, height: 900 },
+  { width: 400, height: 600 },
+])('the buttons on a genome in $width×$height', ({ width, height }) => {
+  const megabases = [
+    249, 242, 198, 190, 182, 171, 159, 145, 138, 134, 135, 133, 114, 107, 102,
+    90, 83, 80, 59, 64, 47, 51, 156, 57,
+  ]
+  test.each([0, 1, 4, 9])(
+    'turned %i times keep the rim in view, and return to the fit',
+    turns => {
+      const view = createView({
+        regions: megabases.map((mb, i) => region(`chr${i + 1}`, mb * 1e6)),
+        width,
+        height,
+      })
+      for (let i = 0; i < turns; i++) {
+        view.rotateClockwiseButton()
+      }
+      const fitted = view.circleCenterXY
+      for (let i = 0; i < 9; i++) {
+        view.zoomInButton()
+        const [cx, cy] = view.circleCenterXY
+        const topY = cy - view.radiusPx
+        expect(topY).toBeGreaterThanOrEqual(0)
+        expect(topY).toBeLessThan(height / 2)
+        expect(Math.abs(cx - width / 2)).toBeLessThan(view.radiusPx / 4)
+      }
+      for (let i = 0; i < 9; i++) {
+        view.zoomOutButton()
+      }
+      expect(view.circleCenterXY).toEqual(fitted)
+    },
+  )
+})
+
+test('a rotate button on a large circle carries the rim half the view', () => {
+  const view = createView({ regions: [region('chr1', 1_000_000)] })
+  view.setBpPerPx(view.minBpPerPx)
+  const before = view.offsetRadians
+  view.rotateClockwiseButton()
+  expect((view.offsetRadians - before) * view.radiusPx).toBeCloseTo(200)
+  view.rotateCounterClockwiseButton()
+  expect(view.offsetRadians).toBeCloseTo(before)
+})
+
+test('zooming back out by the button centers the circle again', () => {
+  const view = createView({ regions: [region('chr1', 1_000_000)] })
+  view.zoomToPoint(view.bpPerPx / 3, view.radiusPx, 0)
+  for (let i = 0; i < 6; i++) {
+    view.zoomOutButton()
+  }
+  expect(view.circleCenterXY).toEqual([400, 200])
+})
+
 test.each(['zoomInButton', 'zoomOutButton'] as const)(
-  '%s after a zoom to the cursor holds the view middle still',
+  '%s after a zoom to the cursor on the rim holds that rim still',
   button => {
     const view = createView({ regions: [region('chr1', 1_000_000)] })
-    view.zoomToPoint(view.bpPerPx / 8, 150, -60)
+    view.zoomToPoint(view.bpPerPx / 8, view.radiusPx, 0)
+    const [x, y] = rimAt(view, 0)
+    const oldRadiusPx = view.radiusPx
+    view[button]()
+    expect(view.radiusPx).not.toBeCloseTo(oldRadiusPx)
+    const [cx, cy] = view.circleCenterXY
+    // to the half px, since the button holds the nearest rim, not this point
+    expect(Math.hypot(x - cx, y - cy)).toBeCloseTo(view.radiusPx, 0)
+  },
+)
+
+test.each(['zoomInButton', 'zoomOutButton'] as const)(
+  '%s after a zoom to a chord holds the view middle still',
+  button => {
+    const view = createView({ regions: [region('chr1', 1_000_000)] })
+    view.zoomToPoint(view.bpPerPx / 20, 50, -20)
     const figurePointAtMiddle = () => {
-      const [originX, originY] = view.figureOriginXY
-      const [cx, cy] = view.centerXY
+      const [cx, cy] = view.circleCenterXY
       return [
-        (view.width / 2 - originX - cx) / view.radiusPx,
-        (view.height / 2 - originY - cy) / view.radiusPx,
+        (view.width / 2 - cx) / view.radiusPx,
+        (view.height / 2 - cy) / view.radiusPx,
       ]
     }
     const [beforeX, beforeY] = figurePointAtMiddle()

@@ -127,6 +127,36 @@ async function wiggleSession() {
   })
 }
 
+// a ring keeps its px height as the circle grows, so scaling the pointer's
+// distance from the centre slid the ring out from under it by 2x
+test('zooming on a ring keeps the same score under the pointer', async () => {
+  const { view } = await wiggleSession()
+  const { ringHost } = view
+  const ring = ringHost.rings[0]!
+  const angle = -0.4
+  const r = ring.innerPx + (ring.outerPx - ring.innerPx) / 4
+  const [cx, cy] = view.circleCenterXY
+  const pointer = [cx + r * Math.cos(angle), cy + r * Math.sin(angle)] as const
+  const under = () => {
+    const [x, y] = view.circleCenterXY
+    const hit = ringHost.ringHit(pointer[0] - x, pointer[1] - y)
+    return (
+      hit && {
+        depth: hit.y / hit.ring.display.height,
+        base: ringHost.pxToBp(hit.x).coord,
+      }
+    )
+  }
+  const before = under()!
+  for (let i = 0; i < 8; i++) {
+    const [x, y] = view.circleCenterXY
+    view.zoomToPoint(view.bpPerPx / 1.2, pointer[0] - x, pointer[1] - y)
+  }
+  const after = under()!
+  expect(after.depth).toBeCloseTo(before.depth, 1)
+  expect(Math.abs(after.base - before.base)).toBeLessThanOrEqual(2)
+})
+
 test('a bigwig-shaped track opens on the circle as a wiggle ring over the strip', async () => {
   const { view, display } = await wiggleSession()
   const host = view.ringHost

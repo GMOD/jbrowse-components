@@ -89,6 +89,7 @@ import {
   ringAt,
 } from './fitLayout.ts'
 import { circularLaunchKeys } from './launchKeys.ts'
+import { buttonTurn, zoomAnchor, zoomedPoint } from './navigation.ts'
 import { ideogramBand } from './rulerLabels.ts'
 import { buildChordAxis, gapUnitsAfter, layoutSlices } from './slices.ts'
 
@@ -1134,14 +1135,18 @@ function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       rotateClockwiseButton() {
-        this.rotate(Math.PI / 6)
+        this.rotate(
+          buttonTurn(self.radiusPx, Math.min(self.width, self.height)),
+        )
       },
 
       /**
        * #action
        */
       rotateCounterClockwiseButton() {
-        this.rotate(-Math.PI / 6)
+        this.rotate(
+          -buttonTurn(self.radiusPx, Math.min(self.width, self.height)),
+        )
       },
 
       /**
@@ -1165,30 +1170,32 @@ function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       zoomInButton() {
-        this.zoomAboutViewMiddle(self.bpPerPx / 1.4)
+        this.zoomWithoutCursor(self.bpPerPx / 1.4)
       },
 
       /**
        * #action
        */
       zoomOutButton() {
-        this.zoomAboutViewMiddle(self.bpPerPx * 1.4)
+        this.zoomWithoutCursor(self.bpPerPx * 1.4)
       },
 
       /**
        * #action
-       * zoom about the circle's middle while the figure sits where the fit
-       * put it, and about the view's middle once a zoom to the cursor has
-       * panned it, so what the user zoomed toward stays in view
+       * zoom about `zoomAnchor`, or, where the whole figure then fits the
+       * view, center it
        */
-      zoomAboutViewMiddle(newBpPerPx: number) {
+      zoomWithoutCursor(newBpPerPx: number) {
         self.autoFit = false
-        if (!self.panX && !self.panY) {
+        const { bpPerPx: fitBpPerPx = 0 } = self.fitLayout
+        // the rounding of a zoom in and back out
+        if (newBpPerPx >= fitBpPerPx * (1 - 1e-9)) {
           this.setBpPerPx(newBpPerPx)
-          return
+          self.panX = 0
+          self.panY = 0
+        } else {
+          this.zoomToPoint(newBpPerPx, ...zoomAnchor(self))
         }
-        const [cx, cy] = self.circleCenterXY
-        this.zoomToPoint(newBpPerPx, self.width / 2 - cx, self.height / 2 - cy)
       },
 
       /**
@@ -1200,28 +1207,33 @@ function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #action
-       * zoom toward/away from a point on the figure, keeping whatever is under
-       * it visually fixed. The point is its offset in screen px from the middle
-       * of the circle — what `offsetFromCenter` in the component hands back
+       * zoom about a point on the figure, keeping the chord, ring or ruler
+       * drawn there under it (`zoomedPoint`). The point is its offset in
+       * screen px from the middle of the circle
        */
       zoomToPoint(newBpPerPx: number, cursorX: number, cursorY: number) {
         self.autoFit = false
-        const oldRadiusPx = self.radiusPx
+        const { radiusPx, chordRadiusPx, chordAxis, chordScale } = self
         const oldMiddleY = figureMiddleY(
           self.width,
           self.height,
           self.figureSize,
         )
         this.setBpPerPx(newBpPerPx)
-        if (!oldRadiusPx) {
+        if (!radiusPx) {
           return
         }
-        // the offset from the middle scales with the radius; vertically the
-        // middle itself can move too (`figureMiddleY`)
-        const scale = self.radiusPx / oldRadiusPx
-        self.panX += cursorX * (1 - scale)
+        const [x, y] = zoomedPoint(
+          [cursorX, cursorY],
+          self.offsetRadians,
+          { radiusPx, chordRadiusPx, chordAxis, chordScale },
+          self,
+        )
+        self.panX += cursorX - x
+        // vertically the middle itself can move too (`figureMiddleY`)
         self.panY +=
-          cursorY * (1 - scale) +
+          cursorY -
+          y +
           oldMiddleY -
           figureMiddleY(self.width, self.height, self.figureSize)
       },

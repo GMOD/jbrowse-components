@@ -118,7 +118,12 @@ test('a held drag rotates the figure by the angle it travelled', () => {
 function wheelAt(
   view: CircularViewModel,
   root: Element,
-  events: { deltaX: number; deltaY: number; deltaMode?: number }[],
+  events: {
+    deltaX: number
+    deltaY: number
+    deltaMode?: number
+    ctrlKey?: boolean
+  }[],
 ) {
   const frames: FrameRequestCallback[] = []
   const raf = jest
@@ -186,6 +191,17 @@ test('a burst of wheel events collapses into one zoom', () => {
 
   expect(frames).toBe(1)
   expect(burst.bpPerPx).toBeCloseTo(single.bpPerPx)
+})
+
+// a trackpad pinch arrives as ctrl+wheel, a few px an event
+test('a pinch zooms, and never rotates', () => {
+  const { view, root } = setup()
+  const { bpPerPx, offsetRadians } = view
+  for (let i = 0; i < 10; i++) {
+    wheelAt(view, root, [{ deltaX: 5, deltaY: -4, ctrlKey: true }])
+  }
+  expect(bpPerPx / view.bpPerPx).toBeGreaterThan(4)
+  expect(view.offsetRadians).toBe(offsetRadians)
 })
 
 // The move handler waves through anything with a button held, so a press it

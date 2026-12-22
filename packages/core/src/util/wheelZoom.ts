@@ -149,7 +149,8 @@ const MAX_ZOOM_BACKLOG = Math.log(16)
 
 const ZOOM_SETTLE = 1e-3
 
-function zoomAccumToLog(zoomAccum: number) {
+/** A zoom accumulator's step in log(bpPerPx), in and out by the same factor. */
+export function zoomAccumToLog(zoomAccum: number) {
   return zoomAccum > 0 ? Math.log1p(zoomAccum) : -Math.log1p(-zoomAccum)
 }
 
