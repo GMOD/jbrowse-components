@@ -96,8 +96,8 @@ const ALLOWED = new Map([
   [
     'ld_human.md#bedGraphToBigWig',
     'build_lct_ld.sh packs an Fst track with it; the page runs that script',
-    ],
-    [
+  ],
+  [
     'pangenome_arabidopsis.md#minimap2',
     'assembly_gene_rows.py aligns each pair of rows and the genes with it',
   ],
