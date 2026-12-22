@@ -125,10 +125,6 @@ test('a stored choice the display cannot honor stays checked and disabled, with 
     ['None', false, undefined],
     ['Strand', true, 'why'],
   ])
-  expect(radios('mateAssembly')).toEqual([
-    ['None', false, undefined],
-    ['mateAssembly', true, 'why'],
-  ])
 })
 
 describe('colorsWithGrouping', () => {

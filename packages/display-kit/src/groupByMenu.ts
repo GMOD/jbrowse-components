@@ -31,23 +31,23 @@ export type GroupByRadioItem<T extends string> =
 
 // A stored dimension no radio names, a field only a config wrote, gets a
 // checked, disabled radio of its own, so the menu never ticks "None" over a
-// grouped track. One `offered` drops ticks "None", unless the caller says why
-// the display cannot honor it now.
+// grouped track. One `offered` drops ticks "None": the display cannot honor it.
 function storedRadio<T extends string>(
   current: T | undefined,
   radios: readonly { type: T }[],
   offered: (type: T) => boolean,
-  unavailableHelpText: string | undefined,
 ): GroupByRadioItem<T>[] {
-  if (current === undefined || radios.some(o => o.type === current)) {
-    return []
-  }
-  const disabledHelpText = offered(current)
-    ? "Set in the track's config"
-    : unavailableHelpText
-  return disabledHelpText
-    ? [{ type: current, label: current, disabledHelpText }]
-    : []
+  return current === undefined ||
+    !offered(current) ||
+    radios.some(o => o.type === current)
+    ? []
+    : [
+        {
+          type: current,
+          label: current,
+          disabledHelpText: "Set in the track's config",
+        },
+      ]
 }
 
 /**
@@ -84,12 +84,7 @@ export function groupByRadioMenuItem<T extends string, X extends string = T>({
   const offeredExtras = extra.filter(e => offered(e.type))
   const extras: GroupByRadioItem<T | X>[] = [
     ...offeredExtras,
-    ...storedRadio(
-      current,
-      [...dimensions, ...offeredExtras],
-      offered,
-      unavailableHelpText,
-    ),
+    ...storedRadio(current, [...dimensions, ...offeredExtras], offered),
   ]
   const checked = [...dimensions, ...extras].some(o => o.type === current)
     ? current

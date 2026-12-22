@@ -136,9 +136,7 @@ interface RowFocusMenuModel {
 // don't insert. The same `showAllRows` the track chip and the drawer call. Every display that can focus a clade needs this escape hatch and needs
 // it to survive the tree: the filter is a set of row names, so it keeps hiding
 // rows after a reorder has invalidated the dendrogram whose node-click set it,
-// and the tree's own context menu is gone with the tree. Exported for a
-// rendering with no tree, such as wiggle's overlays, whose rows can still be
-// hidden.
+// and the tree's own context menu is gone with the tree.
 export function clearRowFocusMenuItems(self: RowFocusMenuModel): MenuItem[] {
   return self.rowNarrowingClears
     ? [
