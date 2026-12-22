@@ -8,10 +8,9 @@ Backs the `pangenome/graph_rgfa` screenshot spec
 These configs live here:
 
 - `config.json` — K12 only, the minimal graph fixture. It is also the start
-  state of both E. coli paste tours (`pangenome/pggb_subgraph_launch` and
-  `pangenome_cactus/subgraph_launch`), which add `ecoli_pggb_walks` and
-  `ecoli_cactus_segments` from their own page's fence, so **give it no
-  `tracks`**. A tour supplies the K12 gene lane as a session track instead.
+  state of the E. coli graph tour (`pangenome/pggb_subgraph_launch`), which adds
+  `ecoli_pggb_walks` from its page's fence, so **give it no `tracks`**. The tour
+  supplies the K12 gene lane as a session track instead.
 - `hprc.json` — hg38 plus the HPRC release 2 graph, bubble, allele and callset
   tracks.
 - `ecoli_pangenome.json` — all five E. coli strains as assemblies, their gene

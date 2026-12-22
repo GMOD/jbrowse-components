@@ -414,8 +414,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     src: 'pangenome/pggb_rows_yih.png',
     caption:
       'The yih genes in five E. coli strains, moved and inverted in one of them.',
-    band: [0.55, 1],
-    xband: [0, 0.75],
+    band: [0.52, 0.96],
+    xband: [0.01, 0.75],
     position: 'left',
   },
   genomes_synteny: {
@@ -511,8 +511,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
   pangenome_celegans: {
     // N2's row and CB4856's, which lacks the two colored genes
     src: 'pangenome/worm_peel1_rows.png',
-    band: [0.3, 0.72],
-    position: 'center',
+    band: [0.28, 0.97],
+    position: 'left',
   },
   pangenome_cattle: {
     // The KIT window from the variants track down: the breed-labelled genotype
@@ -528,8 +528,8 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     // K12's row and CFT073's, the lac genes with a gap on either side
     src: 'pangenome_cactus/rows_lac.png',
     caption: 'The genes around the lac operon in two of five E. coli strains.',
-    band: [0.28, 0.62],
-    xband: [0, 0.85],
+    band: [0.3, 0.75],
+    xband: [0.01, 0.95],
     position: 'left',
   },
   // The genome-wide TCGA-BRCA CNV cohort matrix with the recurrence track

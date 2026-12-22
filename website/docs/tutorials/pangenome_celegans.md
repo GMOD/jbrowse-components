@@ -16,7 +16,7 @@ variants and see who has them. We use 39 wild strains of the nematode
 _Caenorhabditis elegans_. Below are _peel-1_ and _zeel-1_, a poison and its
 antidote, which the reference strain N2 has and some wild strains lack.
 
-<Figure caption="peel-1 and zeel-1 in N2 and three wild strains of C. elegans, one strain per row. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/worm_peel1_rows.png" />
+<Figure caption="peel-1 and zeel-1 in N2 (ce11) and three wild strains of C. elegans, one strain per row. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/worm_peel1_rows.png" />
 
 `minigraph` builds the pangenome. It looks for structural variants alone and is
 one program to install, so it suits a panel that is too large for
