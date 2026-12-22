@@ -534,11 +534,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   pangenome_dog: {
-    // The beagle's three copies over a Labrador's four and Alfie's six.
+    // The Basenji's two copies over the beagle's three and a Labrador's four.
     src: 'pangenome/dog_rows_amy2b.png',
-    caption: 'AMY2B in a beagle and two Labradors.',
-    band: [0.63, 0.98],
-    xband: [0, 1],
+    caption: 'AMY2B in a Basenji, a beagle and a Labrador.',
+    band: [0.425, 0.93],
+    xband: [0.08, 0.54],
   },
   pangenome_arabidopsis: {
     // TAIR10 with RPS5 over KBS-Mac-74 without it, left of the gene key.
