@@ -16,6 +16,7 @@ import {
 import { onTrackAssembly } from './foundationView.ts'
 import { installClearHoverOnViewportChange } from './installClearHoverOnViewportChange.ts'
 import {
+  isBlockCovered,
   planRegionFetch,
   regionAssemblyMismatchMessage,
   retryOutcomeForPlan,
@@ -154,10 +155,12 @@ export function installPerRegionFetchAutoruns(self: PerRegionFetchHost) {
     name: 'ClearBlockingStateOnViewportChange',
   })
 
+  let lastFetch: { bpPerPx: number; needed: IndexedRegion[] } | undefined
+
   // Install order does not matter: `leadingEdgeAutorun`'s first run is a
   // microtask, after every autorun above has made its first pass.
   //
-  // #autorun the viewport, `fetchGeneration` after a fetch ends, or `reloadCounter` on a user retry | `fetchNeeded(needed)` for the visible blocks loaded data doesn't cover. While `regionTooLarge` holds it runs that same fetch once per settled viewport — the fetch stops at whichever gate rejected it, and there is no measurement-only path. Skipped while `error` / `fetchCanceled` is set, while a fetch is in flight, and while the track is minimized
+  // #autorun the viewport, `fetchGeneration` after a fetch ends, or `reloadCounter` on a user retry | `fetchNeeded(needed)` for the visible blocks loaded data doesn't cover, at once for a pan past data that landed. While `regionTooLarge` holds it runs that same fetch once per settled viewport — the fetch stops at whichever gate rejected it, and there is no measurement-only path. Skipped while `error` / `fetchCanceled` is set, while a fetch is in flight, and while the track is minimized
   autorunOnReadyView(
     self,
     view => {
@@ -176,6 +179,9 @@ export function installPerRegionFetchAutoruns(self: PerRegionFetchHost) {
         // prefix
         self.fetchNeeded(plan.needed)
         const started = takeFetchStarted(self)
+        if (started) {
+          lastFetch = { bpPerPx: view.bpPerPx, needed: plan.needed }
+        }
         noteFetchAutorunRun(started ? 'fetched' : 'declined')
         // arms the debounce; a run that fetched nothing stays on the leading
         // edge
@@ -189,7 +195,22 @@ export function installPerRegionFetchAutoruns(self: PerRegionFetchHost) {
       return false
     },
     // a literal: `generateFetchAutorunDocs` reads the debounce off this call
-    { name: 'FetchVisibleRegions', delay: 600, idleLeading: true },
+    {
+      name: 'FetchVisibleRegions',
+      delay: 600,
+      idleLeading: true,
+      // a pan past data that landed; a zoom, a changed setting or a fetch that
+      // stored nothing waits
+      skipWait: view =>
+        self.isLoading ||
+        (!self.regionTooLarge &&
+          view.bpPerPx === lastFetch?.bpPerPx &&
+          lastFetch.needed.every(
+            ({ region, displayedRegionIndex: idx }) =>
+              isBlockCovered(self.loadedRegions.get(idx), region) &&
+              self.isCacheValid(idx),
+          )),
+    },
   )
 
   // Drop a stored hover when the content it names moves, here so no display

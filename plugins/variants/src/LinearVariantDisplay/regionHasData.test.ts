@@ -99,3 +99,49 @@ test('a fetch at genomic positions stays current across a zoom', async () => {
   expect(display.dataCurrent).toBe(true)
   jest.useRealTimers()
 })
+
+// The matrix fetches the visible span alone, so every frame of a drag leaves
+// what it loaded.
+test('dragging the genotype matrix refetches no faster than the debounce', async () => {
+  jest.useFakeTimers()
+  const { display, view, mockRpcCall } = createTestEnvironment({
+    displayConfig: RECORDS_BAND_OFF,
+  }).createDisplay()
+  let fetches = 0
+  mockRpcCall.mockImplementation(async (_sid: string, method: string) => {
+    if (method === 'MultiSampleVariantGetSources') {
+      return { sources: [{ name: 'HG001' }], warnings: [] }
+    }
+    if (method === 'MultiSampleVariantGetCellData') {
+      fetches++
+      return {
+        perRegionCellData: { matrix: { featureInfo: [] } },
+        samplePloidy: {},
+        rowNames: [],
+        simplifiedFeatures: [],
+        genotypeDict: [],
+        sampleNames: ['HG001'],
+        recordCounts: [],
+      }
+    }
+    return []
+  })
+  view.setDisplayedRegions([
+    { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 50_000 },
+  ])
+  view.zoomTo(10)
+  view.scrollTo(0)
+  display.setVariantLayout('columns')
+  await jest.advanceTimersByTimeAsync(5000)
+  expect(display.viewportWithinLoadedData).toBe(true)
+
+  const before = fetches
+  for (let i = 0; i < 125; i++) {
+    view.horizontalScroll(5)
+    await jest.advanceTimersByTimeAsync(16)
+  }
+  jest.useRealTimers()
+  expect(fetches).toBeGreaterThan(before)
+  // 2 s of drag
+  expect(fetches - before).toBeLessThanOrEqual(5)
+})

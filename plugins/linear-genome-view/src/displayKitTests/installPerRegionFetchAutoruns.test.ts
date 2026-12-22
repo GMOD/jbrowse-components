@@ -135,16 +135,86 @@ describe('FetchVisibleRegions fires on the viewport', () => {
     expect(display.fetchLog).toHaveLength(2)
   })
 
-  it('still coalesces a pan that follows a fetch within the debounce', async () => {
-    const { display, view } = setup()
+  // `scrollTo` 4 screens away on an idle view, so the next move is inside the
+  // debounce that fetch arms
+  async function justFetched(opts?: Parameters<typeof setup>[0]) {
+    const env = setup(opts)
+    const { display, view } = env
     await quiet(display)
     view.scrollTo(view.offsetPx + view.width * 4)
     await jest.advanceTimersByTimeAsync(50)
     expect(display.fetchLog).toHaveLength(2)
+    return env
+  }
+
+  it('fetches a pan past landed data inside the debounce at once', async () => {
+    const { display, view } = await justFetched()
     view.scrollTo(view.offsetPx + view.width * 4)
+    await jest.advanceTimersByTimeAsync(50)
+    expect(display.fetchLog).toHaveLength(3)
+    expect(await quiet(display)).toBe(3)
+  })
+
+  it('still coalesces a zoom out that follows a fetch within the debounce', async () => {
+    const { display, view } = await justFetched()
+    view.zoomTo(view.bpPerPx * 4)
+    await jest.advanceTimersByTimeAsync(50)
+    view.zoomTo(view.bpPerPx * 4)
     await jest.advanceTimersByTimeAsync(50)
     expect(display.fetchLog).toHaveLength(2)
     expect(await quiet(display)).toBe(3)
+  })
+
+  it('retries a failing fetch no faster than the debounce while the view moves', async () => {
+    const { display, view, control } = await justFetched()
+    const assertLogged = expectFetchErrorLogged()
+    for (let i = 0; i < 100; i++) {
+      control.failNextFetch = true
+      view.horizontalScroll(view.width / 10)
+      await jest.advanceTimersByTimeAsync(16)
+    }
+    // 1.6 s of frames
+    expect(display.fetchLog.length - 2).toBeLessThanOrEqual(4)
+    assertLogged()
+  })
+
+  it('refetches no faster than the debounce while a setting is dragged', async () => {
+    const { display, track } = setup({
+      adapter: {
+        name: 'PerRegionTestAdapter',
+        slots: { flavor: { type: 'string', defaultValue: 'a' } },
+      },
+    })
+    const before = await quiet(display)
+    for (let i = 0; i < 30; i++) {
+      track.configuration.adapter.setSlot('flavor', `v${i}`)
+      await jest.advanceTimersByTimeAsync(64)
+    }
+    // 1.9 s of drag
+    expect(display.fetchLog.length - before).toBeLessThanOrEqual(5)
+  })
+
+  it('re-measures no faster than the debounce while a banner covers held data', async () => {
+    const { display, view, control } = setup({
+      measuresBytes: true,
+      estimateBytes: 900_000,
+      assemblyEnd: 60_000,
+    })
+    view.zoomTo(50)
+    view.scrollTo(0)
+    await quiet(display)
+    expect(display.viewportWithinLoadedData).toBe(true)
+    display.configuration.setSlot('fetchSizeLimit', 1000)
+    await quiet(display)
+    expect(display.regionTooLarge).toBe(true)
+
+    control.fetchDelayMs = 5
+    const measured = control.estimateCalls
+    for (let i = 0; i < 100; i++) {
+      view.horizontalScroll(i % 50 < 25 ? 2 : -2)
+      await jest.advanceTimersByTimeAsync(16)
+    }
+    expect(control.estimateCalls - measured).toBeLessThanOrEqual(4)
   })
 })
 

@@ -40,7 +40,13 @@ export function autorunOnReadyView(
     name,
     delay,
     idleLeading,
-  }: { name: string; delay?: number; idleLeading?: boolean },
+    skipWait,
+  }: {
+    name: string
+    delay?: number
+    idleLeading?: boolean
+    skipWait?: (view: RegionHost) => boolean
+  },
 ) {
   const body = () => {
     // The skeleton's rule, ported: liveness above the walk, because the walk
@@ -58,7 +64,13 @@ export function autorunOnReadyView(
   if (delay === undefined) {
     namedAutorun(self, body, { name })
   } else {
-    leadingEdgeAutorun(self, body, { name, delay, idleLeading })
+    leadingEdgeAutorun(self, body, {
+      name,
+      delay,
+      idleLeading,
+      skipWait:
+        skipWait && (() => isAlive(self) && skipWait(containingHost(self))),
+    })
   }
 }
 

@@ -15,6 +15,8 @@ export interface LeadingEdgeAutorunOptions {
    * coalesced as before.
    */
   idleLeading?: boolean
+  /** Asked when a change would wait: `true` runs it at once instead. */
+  skipWait?: () => boolean
 }
 
 /**
@@ -52,7 +54,7 @@ export interface LeadingEdgeAutorunOptions {
 export function leadingEdgeAutorun(
   self: IAnyStateTreeNode,
   body: () => boolean | void,
-  { name, delay, idleLeading = false }: LeadingEdgeAutorunOptions,
+  { name, delay, idleLeading = false, skipWait }: LeadingEdgeAutorunOptions,
 ) {
   let primed = false
   let lastWork = Number.NEGATIVE_INFINITY
@@ -67,9 +69,9 @@ export function leadingEdgeAutorun(
     {
       name,
       scheduler: run => {
-        const idle = idleLeading && performance.now() - lastWork >= delay
-        if (primed && !idle) {
-          setTimeout(run, delay)
+        const wait = idleLeading ? lastWork + delay - performance.now() : delay
+        if (primed && wait > 0 && !skipWait?.()) {
+          setTimeout(run, wait)
         } else {
           queueMicrotask(run)
         }
