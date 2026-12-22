@@ -532,16 +532,14 @@ Page: https://jbrowse.org/jb2/docs/tutorials/organelle_map/
 
 - https://jbrowse.org/code/jb2/main/test_data/human_mito/config.json
 
-## Synteny from OrthoFinder orthogroups
+## Synteny from OrthoFinder results (bread wheat and its relatives)
 
-Stack genomes on OrthoFinder orthogroups, built from protein homology, and find each genome duplication as one region against two or three copies
+Put OrthoFinder's gene families back on their chromosomes, and stack a wild ancestor over bread wheat's three subgenomes
 
 Page: https://jbrowse.org/jb2/docs/tutorials/orthofinder_synteny/
 
 - https://host/B.fa.gz
 - https://host/B.gff3.gz
-- https://jbrowse.org/demos/orthofinder_drosophila/config.json
-- https://jbrowse.org/demos/orthofinder_grasses/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz
 

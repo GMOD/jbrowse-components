@@ -319,10 +319,11 @@ for strain in K12 Sakai CFT073 NCTC86 IAI39; do
 done
 ```
 
-Navigate the K-12 row to `chr:1,026,000-1,146,000` and the Sakai row to
-`chr:1,205,000-1,325,000`, with the gene track on in both. The gap between the
-two ribbons holds _stx2A_ and _stx2B_, the subunits of a Shiga toxin, on one of
-the Sakai prophages (viruses integrated in the chromosome) that
+Turn off the alignment track in the K-12 row, so its lanes make room, and turn
+on the gene track in the K-12 and Sakai rows. Then navigate the K-12 row to
+`chr:1,026,000-1,146,000` and the Sakai row to `chr:1,205,000-1,325,000`. The
+gap between the two ribbons holds _stx2A_ and _stx2B_, the subunits of a Shiga
+toxin, on one of the Sakai prophages (viruses integrated in the chromosome) that
 [Hayashi et al. (2001)](https://doi.org/10.1093/dnares/8.1.11) found absent from
 K-12.
 

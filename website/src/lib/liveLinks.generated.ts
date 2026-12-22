@@ -20,7 +20,6 @@ export const figureLiveRefs: Record<string, string> = {
   "pangenome/hprc_igl_deletion_lanes": "?config=https%3A%2F%2Fjbrowse.org%2Fpangenome%2Fhprc-grch38%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr22%3A22800001-22850000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22hg38_ncbiRefSeq_ucsc%22%2C%22transcripts%22%3A%7B%22mode%22%3A%22representative%22%7D%2C%22compactness%22%3A%22compact%22%2C%22height%22%3A60%7D%2C%7B%22trackId%22%3A%22hprc_v2_1_walk_lanes%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22HG00099%231%22%2C%22HG002%231%22%2C%22HG00097%231%22%2C%22HG002%232%22%2C%22HG01074%231%22%5D%2C%22kept%22%3A%5B%22HG00099%231%22%2C%22HG002%231%22%2C%22HG00097%231%22%2C%22HG002%232%22%2C%22HG01074%231%22%5D%7D%2C%22height%22%3A306%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "multiway_synteny/ecoli_island_lanes": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fecoli_pangenome%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22K12%22%2C%22loc%22%3A%22chr%3A1%2C436%2C000-1%2C484%2C000%22%2C%22axis%22%3A%7B%22grid%22%3Afalse%7D%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22ecoli_pggb_depth%22%2C%22height%22%3A120%7D%2C%7B%22trackId%22%3A%22ecoli_ava%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22NCTC86%22%2C%22CFT073%22%2C%22Sakai%22%2C%22IAI39%22%5D%7D%2C%22height%22%3A340%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22jexl%3Afeature.name%20%26%26%20(startsWith(feature.name%2C'paa')%20%7C%7C%20startsWith(feature.name%2C'fea')%20%7C%7C%20feature.name%20%3D%3D%20'tynA')%20%3F%20'island'%20%3A%20'other'%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22island%22%2C%22other%22%5D%2C%22range%22%3A%5B%22%23d62728%22%2C%22goldenrod%22%5D%2C%22names%22%3A%5B%22feaR%2C%20tynA%2C%20paa%20operon%22%2C%22other%20genes%22%5D%7D%2C%22legend%22%3A%7B%22title%22%3A%22K-12%20island%20genes%22%7D%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "multiway_synteny/vertebrate_hox_lanes": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_vertebrates%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22human%22%2C%22loc%22%3A%222%3A176%2C060%2C000-176%2C320%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22vertebrates_orthogroups%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22chicken%22%2C%22frog%22%2C%22gar%22%2C%22zebrafish%22%5D%7D%2C%22height%22%3A480%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "multiway_synteny/drosophila_lanes": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_drosophila%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22melanogaster%22%2C%22loc%22%3A%223L%3A5%2C789%2C000-5%2C931%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22drosophila_orthogroups%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22simulans%22%2C%22yakuba%22%2C%22pseudoobscura%22%2C%22virilis%22%5D%7D%2C%22height%22%3A480%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "multiway_synteny/primate_tp53_lanes": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fprimate_orthologs%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr17%3A7%2C400%2C000-7%2C700%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22primate_orthologs%22%2C%22ribbons%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%7D%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A620%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "multiway_synteny/primate_chr17_inversions": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fprimate_orthologs%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr17%3A34%2C000%2C000-38%2C000%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22primate_orthologs%22%2C%22ribbons%22%3A%7B%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%7D%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A620%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "multiway_synteny/primate_chr2_fusion": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fprimate_orthologs%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr2%22%2C%22hideNoTracksActive%22%3Atrue%7D%2C%7B%22assembly%22%3A%22GCF_028858775.2%22%2C%22regions%22%3A%5B%22chr12%22%2C%22chr13%22%5D%2C%22hideNoTracksActive%22%3Atrue%7D%5D%2C%22tracks%22%3A%5B%5B%22primate_orthologs%22%5D%5D%2C%22encoding%22%3A%7B%22color%22%3A%22target%22%2C%22opacity%22%3A1%7D%2C%22autoDiagonalize%22%3Atrue%2C%22levelHeights%22%3A%5B300%5D%7D%5D%7D&sessionName=Screenshot",
@@ -33,10 +32,7 @@ export const figureLiveRefs: Record<string, string> = {
   "syri/six_accessions": "?config=test_data%2Fsyri%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22Col-0%22%7D%2C%7B%22assembly%22%3A%22Ler%22%7D%2C%7B%22assembly%22%3A%22Cvi%22%7D%2C%7B%22assembly%22%3A%22Eri%22%7D%2C%7B%22assembly%22%3A%22Kyo%22%7D%2C%7B%22assembly%22%3A%22Sha%22%7D%5D%2C%22tracks%22%3A%5B%22syri%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22syri%22%2C%22scale%22%3A%7B%22domain%22%3A%5B%22SYN%22%2C%22INV%22%2C%22TRANS%22%2C%22INVTR%22%2C%22DUP%22%2C%22INVDP%22%5D%7D%7D%2C%22opacity%22%3A0.9%7D%2C%22filter%22%3A%5B%7B%22field%22%3A%22length%22%2C%22gte%22%3A10000%7D%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22bump%22%7D%2C%22render%22%3A%7B%22antialias%22%3Afalse%7D%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B150%2C150%2C150%2C150%2C150%5D%7D%5D%7D&sessionName=Screenshot",
   "syri/col0_lanes": "?config=test_data%2Fsyri%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22Col-0%22%2C%22loc%22%3A%22Chr4%3A1-6%2C000%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22syri_regions_on_Col-0%22%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A110%7D%2C%7B%22trackId%22%3A%22syri%22%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A640%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "syri/tair10_1001g": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Farabidopsis_pangenome%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22TAIR10%22%2C%22loc%22%3A%22Chr4%3A1%2C200%2C000-4%2C000%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22syri_regions_on_TAIR10%22%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%2C%22height%22%3A644%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "multiway_synteny/grasses_rice_lanes": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_grasses%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22rice%22%2C%22loc%22%3A%223%3A31%2C590%2C000-31%2C775%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22grasses_orthogroups%22%2C%22type%22%3A%22MultiWaySyntenyDisplay%22%2C%22rows%22%3A%7B%22sort%22%3A%5B%22sorghum%22%2C%22brachypodium%22%2C%22setaria%22%2C%22maize%22%5D%7D%2C%22height%22%3A480%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "homoeolog_synteny/oat_ds": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Foat_homoeologs%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22DotplotView%22%2C%22displayName%22%3A%22Oat%20self-alignment%2C%20dS%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22oat%22%2C%22regions%22%3A%5B%224A%22%2C%224C%22%2C%224D%22%2C%225A%22%2C%225C%22%2C%225D%22%2C%227A%22%2C%227C%22%2C%227D%22%5D%7D%2C%7B%22assembly%22%3A%22oat%22%2C%22regions%22%3A%5B%224A%22%2C%224C%22%2C%224D%22%2C%225A%22%2C%225C%22%2C%225D%22%2C%227A%22%2C%227C%22%2C%227D%22%5D%7D%5D%2C%22tracks%22%3A%5B%22oat_homoeologs%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%7B%22field%22%3A%22ds%22%2C%22scale%22%3A%7B%22domainMin%22%3A0%2C%22domainMax%22%3A0.25%7D%2C%22legend%22%3A%7B%22title%22%3A%22dS%22%7D%7D%7D%7D%5D%7D&sessionName=Screenshot",
-  "orthofinder_synteny/drosophila": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_drosophila%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22simulans%22%7D%2C%7B%22assembly%22%3A%22melanogaster%22%7D%2C%7B%22assembly%22%3A%22yakuba%22%7D%2C%7B%22assembly%22%3A%22melanogaster%22%7D%2C%7B%22assembly%22%3A%22pseudoobscura%22%7D%2C%7B%22assembly%22%3A%22melanogaster%22%7D%2C%7B%22assembly%22%3A%22virilis%22%7D%5D%2C%22tracks%22%3A%5B%22drosophila_orthogroups%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22reference%22%2C%22opacity%22%3A0.15%7D%2C%22autoDiagonalize%22%3Atrue%2C%22diagonalizeAnchorRow%22%3A1%2C%22coord%22%3A%7B%22ratio%22%3A1%7D%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B150%2C150%2C150%2C150%2C150%2C150%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22linear%22%7D%7D%5D%7D&sessionName=Screenshot",
-  "orthofinder_synteny/grasses_maize_wgd": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_grasses%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22sorghum%22%2C%22loc%22%3A%221%3A5%2C934%2C000-6%2C126%2C000%5Brev%5D%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22sorghum_genes%22%2C%22filter%22%3A%5B%22geneLike%22%5D%2C%22compactness%22%3A%22compact%22%2C%22labels%22%3A%7B%22name%22%3A%7B%22show%22%3Afalse%7D%2C%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22height%22%3A40%7D%5D%7D%2C%7B%22assembly%22%3A%22rice%22%2C%22loc%22%3A%223%3A31%2C590%2C000-31%2C775%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22rice_genes%22%2C%22filter%22%3A%5B%22geneLike%22%5D%2C%22compactness%22%3A%22compact%22%2C%22labels%22%3A%7B%22name%22%3A%7B%22show%22%3Afalse%7D%2C%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22height%22%3A40%7D%5D%7D%2C%7B%22assembly%22%3A%22maize%22%2C%22loc%22%3A%221%3A286%2C676%2C000-287%2C665%2C000%205%3A6%2C261%2C000-6%2C790%2C000%5Brev%5D%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22maize_genes%22%2C%22filter%22%3A%5B%22geneLike%22%5D%2C%22compactness%22%3A%22compact%22%2C%22labels%22%3A%7B%22name%22%3A%7B%22show%22%3Afalse%7D%2C%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22height%22%3A40%7D%5D%7D%5D%2C%22tracks%22%3A%5B%22grasses_orthogroups%22%5D%2C%22encoding%22%3A%7B%22color%22%3A%22target%22%2C%22opacity%22%3A0.65%7D%2C%22mark%22%3A%7B%22interpolate%22%3A%22linear%22%7D%2C%22levelHeights%22%3A%5B190%2C500%5D%2C%22offscreen%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D&sessionName=Screenshot",
   "orthofinder_synteny/wheat": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_wheat%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22tauschii%22%7D%2C%7B%22assembly%22%3A%22wheat%22%2C%22loc%22%3A%221A%201B%201D%202A%202B%202D%203A%203B%203D%204A%204B%204D%205A%205B%205D%206A%206B%206D%207A%207B%207D%22%7D%5D%2C%22tracks%22%3A%5B%5B%22wheat_orthogroups%22%5D%5D%2C%22encoding%22%3A%7B%22color%22%3A%22query%22%2C%22opacity%22%3A0.15%7D%2C%22autoDiagonalize%22%3Afalse%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B430%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22linear%22%7D%7D%5D%7D&sessionName=Screenshot",
   "orthofinder_synteny/wheat_4a": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_wheat%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22tauschii%22%7D%2C%7B%22assembly%22%3A%22wheat%22%2C%22loc%22%3A%224A%22%7D%5D%2C%22tracks%22%3A%5B%5B%22wheat_orthogroups%22%5D%5D%2C%22encoding%22%3A%7B%22color%22%3A%22query%22%2C%22opacity%22%3A0.5%7D%2C%22autoDiagonalize%22%3Afalse%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B430%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22linear%22%7D%7D%5D%7D&sessionName=Screenshot",
   "orthofinder_synteny/wheat_durum_orthogroups": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Forthofinder_wheat%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22durum%22%2C%22loc%22%3A%221A%201B%22%7D%2C%7B%22assembly%22%3A%22wheat%22%2C%22loc%22%3A%221A%201B%22%7D%5D%2C%22tracks%22%3A%5B%5B%22wheat_orthogroups%22%5D%5D%2C%22encoding%22%3A%7B%22color%22%3A%22query%22%2C%22opacity%22%3A0.3%7D%2C%22autoDiagonalize%22%3Afalse%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B430%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22linear%22%7D%2C%22offscreen%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D&sessionName=Screenshot",
@@ -692,7 +688,6 @@ export const figureSlowSpecs: string[] = [
   "methylation/chromatin_accessibility_6ma",
   "multisv_rhd",
   "multisv_rhd_dosage",
-  "multiway_synteny/drosophila_lanes",
   "multiway_synteny/ecoli_alignment_menu",
   "multiway_synteny/ecoli_identity_rows",
   "multiway_synteny/ecoli_island_lanes",
@@ -703,7 +698,6 @@ export const figureSlowSpecs: string[] = [
   "multiway_synteny/ecoli_symbol_oantigen",
   "multiway_synteny/grape_peach_cacao",
   "multiway_synteny/grape_peach_cacao_gene_orthologs",
-  "multiway_synteny/grasses_rice_lanes",
   "multiway_synteny/hg38_vertebrates_chr2_copies",
   "multiway_synteny/hprc_amylase_stack",
   "multiway_synteny/hprc_gstt1_lanes",
@@ -718,8 +712,6 @@ export const figureSlowSpecs: string[] = [
   "multiway_synteny/tomato_csr_stack",
   "multiway_synteny/tomato_sb1_stack",
   "multiway_synteny/vertebrate_hox_lanes",
-  "orthofinder_synteny/drosophila",
-  "orthofinder_synteny/grasses_maize_wgd",
   "orthofinder_synteny/wheat",
   "orthofinder_synteny/wheat_4a",
   "orthofinder_synteny/wheat_durum_blocks",
@@ -956,11 +948,6 @@ export const figureFrames: Record<
     "height": 700,
     "timeout": 120000
   },
-  "multiway_synteny/drosophila_lanes": {
-    "width": 1500,
-    "height": 700,
-    "timeout": 120000
-  },
   "multiway_synteny/primate_tp53_lanes": {
     "width": 1500,
     "height": 833,
@@ -1021,25 +1008,10 @@ export const figureFrames: Record<
     "height": 870,
     "timeout": 120000
   },
-  "multiway_synteny/grasses_rice_lanes": {
-    "width": 1500,
-    "height": 700,
-    "timeout": 120000
-  },
   "homoeolog_synteny/oat_ds": {
     "width": 900,
     "height": 767,
     "timeout": 300000
-  },
-  "orthofinder_synteny/drosophila": {
-    "width": 1500,
-    "height": 1240,
-    "timeout": 120000
-  },
-  "orthofinder_synteny/grasses_maize_wgd": {
-    "width": 1500,
-    "height": 1200,
-    "timeout": 120000
   },
   "orthofinder_synteny/wheat": {
     "width": 1500,
@@ -3432,7 +3404,6 @@ export const figureCallouts: Record<string, object[]> = {
   "multiway_synteny/lgv_track_lanes": [{"type":"text","text":"blue: citrus runs reversed","fontSize":15,"leader":true,"anchor":{"trackId":"grape_peach_cacao_blocks","lane":"citrus","loc":"chr11:812,500","fracY":0,"dy":-16},"dx":260,"dy":0},{"type":"text","text":"grey: its ortholog is out of view","fontSize":15,"leader":true,"anchor":{"trackId":"grape_peach_cacao_blocks","lane":"tomato","loc":"chr11:803,200","fracY":1,"dy":14},"dx":460,"dy":0}],
   "pangenome/hprc_cfhr_lanes": [{"type":"text","text":"no CFHR3, no CFHR1","fontSize":16,"leader":true,"anchor":{"trackId":"hprc_v2_1_walk_lanes","lane":"HG002#1","loc":"chr1:196,780,000"},"dx":200,"dy":0}],
   "pangenome/hprc_igl_deletion_lanes": [{"type":"text","text":"both rows skip this window","fontSize":16,"leader":true,"anchor":{"trackId":"hprc_v2_1_walk_lanes","lane":"HG002#2","loc":"chr22:22,830,000"},"dx":-260,"dy":22}],
-  "multiway_synteny/drosophila_lanes": [{"type":"text","text":"Bre1 to vn sit further along in yakuba","fontSize":17,"leader":true,"anchor":{"trackId":"drosophila_orthogroups","loc":"3L:5,830,000","fracY":0.42},"dx":120,"dy":-10}],
   "multiway_synteny/primate_tp53_lanes": [{"type":"text","text":"Siamang drawn flipped","leader":true,"fontSize":16,"anchor":{"trackId":"primate_orthologs","loc":"chr17:7,480,000","fracY":0.77},"dx":265,"dy":5}],
   "multiway_synteny/primate_chr17_inversions": [{"type":"text","text":"Orangutan: inverted vs its flanks","leader":true,"fontSize":16,"anchor":{"trackId":"primate_orthologs","loc":"chr17:37,300,000","fracY":0.5},"dx":-420,"dy":-20}],
   "multiway_synteny/primate_chr2_fusion": [{"type":"text","text":"fusion site","leader":true,"anchor":{"view":[0,0],"loc":"chr2:113,600,000","fracY":1},"dx":0,"dy":110}],
@@ -3443,10 +3414,7 @@ export const figureCallouts: Record<string, object[]> = {
   "multiway_synteny/hprc_gstt1_lanes": [{"type":"text","text":"GSTT1","leader":true,"anchor":{"text":"GSTT1","alignY":"top","dy":-6},"dx":-60,"dy":0}],
   "syri/six_accessions": [{"type":"text","text":"Col-0's Chr4 inversion","fontSize":18,"leader":true,"anchor":{"view":[0,0],"loc":"Chr4:2,200,000","fracY":1},"dx":170,"dy":70},{"type":"text","text":"Sha's Chr3 inversion","fontSize":18,"leader":true,"anchor":{"view":[0,4],"loc":"Chr3:4,000,000","fracY":1},"dx":170,"dy":70}],
   "syri/tair10_1001g": [{"type":"text","text":"A second inversion in six accessions","leader":true,"fontSize":16,"anchor":{"trackId":"syri_regions_on_TAIR10","row":"IP-Gra-0","loc":"Chr4:3,500,000"},"dx":-70,"dy":-150}],
-  "multiway_synteny/grasses_rice_lanes": [{"type":"text","text":"Maize's second copy, on 5, is not drawn","fontSize":17,"leader":true,"anchor":{"text":"also on 5","alignX":"right"},"dx":60,"dy":-18}],
   "homoeolog_synteny/oat_ds": [{"type":"text","text":"A–D pairs: low dS","leader":true,"anchor":{"hLoc":"5A","vLoc":"5D"},"dx":40,"dy":-95},{"type":"text","text":"Pairs with C: higher dS","leader":true,"anchor":{"hLoc":"5A","vLoc":"5C"},"dx":20,"dy":130}],
-  "orthofinder_synteny/drosophila": [{"type":"text","text":"Melanogaster 3L lands on the X here","fontSize":18,"anchor":{"text":"X [rev]","alignX":"right","alignY":"top","dx":70,"dy":-6},"dx":40,"dy":-60,"leader":true}],
-  "orthofinder_synteny/grasses_maize_wgd": [{"type":"text","text":"Copy on maize 1 (blue)","leader":true,"anchor":{"view":[0,2],"trackId":"maize_genes","loc":"1:286,900,000","fracY":0},"dx":40,"dy":-120},{"type":"text","text":"Copy on maize 5 (purple)","leader":true,"anchor":{"view":[0,2],"trackId":"maize_genes","loc":"5:6,450,000","fracY":0},"dx":-40,"dy":-120}],
   "orthofinder_synteny/wheat": [{"type":"text","text":"from 5 to 4A","fontSize":18,"leader":true,"anchor":{"view":[0,0],"loc":"5:582,000,000","alignY":"bottom","dy":25},"dx":-80,"dy":60},{"type":"text","text":"from 7 to 4A","fontSize":18,"leader":true,"anchor":{"view":[0,0],"loc":"6:400,000,000","alignY":"bottom","dy":30},"dx":110,"dy":70}],
   "orthofinder_synteny/wheat_4a": [{"type":"text","text":"4A inverted against 4","fontSize":18,"leader":true,"anchor":{"view":[0,0],"loc":"4:195,000,000","alignY":"bottom","dy":48},"dx":-100,"dy":30},{"type":"text","text":"Segment from 5","fontSize":18,"leader":true,"anchor":{"view":[0,0],"loc":"5:582,000,000","alignY":"bottom","dy":25},"dx":-60,"dy":40},{"type":"text","text":"Segment from 7","fontSize":18,"leader":true,"anchor":{"view":[0,0],"loc":"7:110,000,000","alignY":"bottom","dy":50},"dx":80,"dy":30}],
   "orthofinder_synteny/wheat_durum_orthogroups": [{"type":"text","text":"Durum 1B to wheat 1A","fontSize":18,"leader":true,"anchor":{"view":[0,0],"loc":"1A:463,000,000","alignY":"bottom","dy":90},"dx":-60,"dy":40}],
@@ -3727,7 +3695,6 @@ export const figureClicks: Record<
   string,
   { open?: string; change?: string; stages?: number }
 > = {
-  "orthofinder_synteny/grasses_maize_wgd": {},
   "multiway_synteny/ecoli_launch_dialog": {},
   "dotplot_add": {"stages":2},
   "synteny_from_dotplot_view": {"stages":2},

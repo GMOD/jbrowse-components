@@ -5,9 +5,8 @@ the same `.blocks` table and BEDs the demo serves.
 A gene-level synteny figure asserts things a reader counts off the picture: how
 many ribbons leave each gene of the middle row, whether a duplicated gene's two
 copies land one per chromosome, which genes draw nothing. Those numbers end up
-in a screenshot spec's comment, and once there they are unfalsifiable — the
-`grasses_maize_wgd` spec carried a set that had drifted from the windows it
-described, and nothing could have caught it, because the script that produced
+in a screenshot spec's comment, and once there they are unfalsifiable — one
+spec carried a set that had drifted from the windows it described, and nothing could have caught it, because the script that produced
 them was never committed. This is that script.
 
 **It counts what the FIGURE draws, not what the table holds.** A partner outside

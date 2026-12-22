@@ -215,6 +215,8 @@ row per genome:
 - **Launch → Linear synteny view...** appears once you drag-select a region on
   the scale bar. The dialog lists a row per genome, with arrows to reorder them.
 
+<Video src="/media/synteny/multiway_launch_stack.mp4" caption="Launching a stack of grass genomes from the lane track's menu." />
+
 <Video src="/media/synteny/restack_around_locus.mp4" caption="Drag-selecting a grape locus on the scale bar and launching a stack of peach, grape and cacao around it." />
 
 ## See also

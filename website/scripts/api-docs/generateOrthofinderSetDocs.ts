@@ -110,16 +110,19 @@ function collectOrthofinderCuts() {
   })
 }
 
-// The tutorial's data section links each accession by hand, since a marker
-// block there would break the section's one-table shape, so the generator holds
-// it to the script instead.
+// The tutorial works through one set, and its data section links that set's
+// accessions by hand, since a marker block there would break the section's
+// one-table shape, so the generator holds it to the script instead.
 const TUTORIAL = 'website/docs/tutorials/orthofinder_synteny.md'
+const TUTORIAL_SET = 'wheat'
 
-function assertTutorialLinksEveryAccession(sets: OrthofinderSet[]) {
+function assertTutorialLinksItsAccessions(sets: OrthofinderSet[]) {
   const page = readDoc(TUTORIAL)
-  const missing = sets.flatMap(s =>
-    s.accessions.filter(a => !page.includes(`/datasets/genome/${a}/`)),
-  )
+  const missing = sets
+    .filter(s => s.name === TUTORIAL_SET)
+    .flatMap(s =>
+      s.accessions.filter(a => !page.includes(`/datasets/genome/${a}/`)),
+    )
   if (missing.length) {
     throw new Error(
       `${TUTORIAL}: "The data" links no NCBI page for ${missing.join(', ')}, which ${FILE} downloads`,
@@ -129,7 +132,7 @@ function assertTutorialLinksEveryAccession(sets: OrthofinderSet[]) {
 
 export function writeOrthofinderSetDocs() {
   const sets = collectOrthofinderSets()
-  assertTutorialLinksEveryAccession(sets)
+  assertTutorialLinksItsAccessions(sets)
   return [
     ...rewriteMarkerBlock(
       'ORTHOFINDER_SETS',

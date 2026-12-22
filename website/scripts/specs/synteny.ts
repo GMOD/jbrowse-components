@@ -573,7 +573,7 @@ const ECOLI_MAF_ROWS = ecoliMafRows()
 // frame before the alignment view is closed.
 const ECOLI_MAF_ROWS_TOUR = ecoliMafRows(60)
 
-// Shared by the `multiway_synteny/grasses_rice_lanes` still and the launch tour.
+// The launch tour
 const GRASSES_RICE_LANES = sessionSpec(
   'https://jbrowse.org/demos/orthofinder_grasses/config.json',
   {
@@ -1202,53 +1202,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     viewportHeight: 700,
   },
 
-  {
-    mode: 'url',
-    name: 'multiway_synteny/drosophila_lanes',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/orthofinder_drosophila/config.json',
-      {
-        views: [
-          {
-            type: 'LinearGenomeView',
-            assembly: 'melanogaster',
-            loc: '3L:5,789,000-5,931,000',
-            tracks: [
-              {
-                trackId: 'drosophila_orthogroups',
-                type: 'MultiWaySyntenyDisplay',
-                rows: {
-                  sort: ['simulans', 'yakuba', 'pseudoobscura', 'virilis'],
-                },
-                height: 480,
-              },
-            ],
-          },
-        ],
-      },
-    ),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 120000,
-    viewportHeight: 700,
-    // the simulans-yakuba gutter, the second of four, where the Bre1-vn
-    // genes' ribbons fan right
-    annotations: [
-      {
-        type: 'text',
-        text: 'Bre1 to vn sit further along in yakuba',
-        fontSize: 17,
-        leader: true,
-        anchor: {
-          trackId: 'drosophila_orthogroups',
-          loc: '3L:5,830,000',
-          fracY: 0.42,
-        },
-        dx: 120,
-        dy: -10,
-      },
-    ],
-  },
-
   // Strand color is what shows siamang's lane as inverted, since the flipped
   // lane draws it straight.
   {
@@ -1726,26 +1679,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  {
-    mode: 'url',
-    name: 'multiway_synteny/grasses_rice_lanes',
-    url: GRASSES_RICE_LANES,
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 120000,
-    viewportHeight: 700,
-    annotations: [
-      {
-        type: 'text',
-        text: "Maize's second copy, on 5, is not drawn",
-        fontSize: 17,
-        leader: true,
-        anchor: { text: 'also on 5', alignX: 'right' },
-        dx: 60,
-        dy: -18,
-      },
-    ],
-  },
-
   // The dS domain is pinned at about every pair type's 90th percentile, so a
   // cell's color is a dS and not a rank among the values in view.
   {
@@ -1791,185 +1724,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
         anchor: { hLoc: '5A', vLoc: '5C' },
         dx: 20,
         dy: 130,
-      },
-    ],
-  },
-
-  // melanogaster repeats between the others so every band touches it and
-  // 'reference' resolves to it; in a plain chain it resolves to simulans.
-  {
-    mode: 'url',
-    name: 'orthofinder_synteny/drosophila',
-    url: sessionSpec(
-      'https://jbrowse.org/demos/orthofinder_drosophila/config.json',
-      {
-        views: [
-          {
-            type: 'LinearSyntenyView',
-            views: [
-              { assembly: 'simulans' },
-              { assembly: 'melanogaster' },
-              { assembly: 'yakuba' },
-              { assembly: 'melanogaster' },
-              { assembly: 'pseudoobscura' },
-              { assembly: 'melanogaster' },
-              { assembly: 'virilis' },
-            ],
-            tracks: ['drosophila_orthogroups'],
-            encoding: { color: 'reference', opacity: 0.15 },
-            autoDiagonalize: true,
-            diagonalizeAnchorRow: 1,
-            coord: { ratio: 1 },
-            collapseEmptyRows: true,
-            levelHeights: [150, 150, 150, 150, 150, 150],
-            mark: { interpolate: 'linear' },
-          },
-        ],
-      },
-    ),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 120000,
-    viewportHeight: 1240,
-    // pseudoobscura's X is the one row label carrying [rev]; a bare 'X'
-    // matches melanogaster's first
-    annotations: [
-      {
-        // the arrow lands on the brown 3L ribbons arriving at the X
-        type: 'text',
-        text: 'Melanogaster 3L lands on the X here',
-        fontSize: 18,
-        anchor: {
-          text: 'X [rev]',
-          alignX: 'right',
-          alignY: 'top',
-          dx: 70,
-          dy: -6,
-        },
-        dx: 40,
-        dy: -60,
-        leader: true,
-      },
-    ],
-  },
-
-  // Re-derive the window's counts with
-  //   python3 scripts/orthofinder_window_stats.py grasses \
-  //     --row 'sorghum 1:5,934,000-6,126,000[rev]' \
-  //     --row 'rice 3:31,590,000-31,775,000' \
-  //     --row 'maize 1:286,676,000-287,665,000 5:6,261,000-6,790,000[rev]' \
-  //     --query rice
-  // Each row frames its own copy of the block. coord.ratio squeezes rice and
-  // sorghum to a sliver, and a wider rice window fills the top band with genes
-  // the maize windows miss, so the two bands stop counting the same genes.
-  {
-    mode: 'url',
-    name: 'orthofinder_synteny/grasses_maize_wgd',
-    viewportHeight: 1200,
-    url: sessionSpec(
-      'https://jbrowse.org/demos/orthofinder_grasses/config.json',
-      {
-        views: [
-          {
-            type: 'LinearSyntenyView',
-            views: [
-              {
-                // Sorghum and maize 5 run backwards against rice; unflipped,
-                // each draws as an hourglass.
-                assembly: 'sorghum',
-                loc: '1:5,934,000-6,126,000[rev]',
-                tracks: [
-                  {
-                    trackId: 'sorghum_genes',
-                    filter: ['geneLike'],
-                    compactness: 'compact',
-                    labels: {
-                      name: { show: false },
-                      description: { show: false },
-                    },
-                    height: 40,
-                  },
-                ],
-              },
-              {
-                assembly: 'rice',
-                loc: '3:31,590,000-31,775,000',
-                tracks: [
-                  {
-                    trackId: 'rice_genes',
-                    filter: ['geneLike'],
-                    compactness: 'compact',
-                    labels: {
-                      name: { show: false },
-                      description: { show: false },
-                    },
-                    height: 40,
-                  },
-                ],
-              },
-              {
-                assembly: 'maize',
-                loc: '1:286,676,000-287,665,000 5:6,261,000-6,790,000[rev]',
-                tracks: [
-                  {
-                    trackId: 'maize_genes',
-                    filter: ['geneLike'],
-                    compactness: 'compact',
-                    labels: {
-                      name: { show: false },
-                      description: { show: false },
-                    },
-                    height: 40,
-                  },
-                ],
-              },
-            ],
-            tracks: ['grasses_orthogroups'],
-            // 'target' colors the bottom band by maize chromosome; 'reference'
-            // paints one color when each row holds one or two chromosomes. At
-            // opacity 1 a crossing shows only the last ribbon; at 0.35 the top
-            // band washes out
-            encoding: { color: 'target', opacity: 0.65 },
-            // curves knot where the two fans meet on maize 5's side
-            mark: { interpolate: 'linear' },
-            // the bottom band's crossings are unavoidable and need the room
-            levelHeights: [190, 500],
-            // the grey numbered marks are links to chromosomes out of view
-            offscreen: { show: false },
-          },
-        ],
-      },
-    ),
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 120000,
-    // each arrow lands on its maize copy's own stretch of the bottom row
-    annotations: [
-      {
-        type: 'text',
-        text: 'Copy on maize 1 (blue)',
-        leader: true,
-        anchor: {
-          view: [0, 2],
-          trackId: 'maize_genes',
-          loc: '1:286,900,000',
-          fracY: 0,
-        },
-        // above the maize ruler, in the band, so the ruler's labels read
-        dx: 40,
-        dy: -120,
-      },
-      {
-        type: 'text',
-        text: 'Copy on maize 5 (purple)',
-        leader: true,
-        anchor: {
-          view: [0, 2],
-          trackId: 'maize_genes',
-          loc: '5:6,450,000',
-          fracY: 0,
-        },
-        // above the maize ruler, in the band, so the ruler's labels read
-        dx: -40,
-        dy: -120,
       },
     ],
   },

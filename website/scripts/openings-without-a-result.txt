@@ -31,7 +31,6 @@ tutorials/mappability_qc.md
 tutorials/methylation.md
 tutorials/odp_linkage_groups_synteny.md
 tutorials/organelle_map.md
-tutorials/orthofinder_synteny.md
 tutorials/pangenome_arabidopsis.md
 tutorials/pangenome_arabidopsis_genes.md
 tutorials/pangenome_cactus.md
