@@ -569,6 +569,7 @@ into one graph per chromosome.
 - [](/docs/user_guides/maf_track)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/tutorials/synteny_visualization)
+- [](/docs/tutorials/primate_orthologs_synteny)
 
 ## External links
 

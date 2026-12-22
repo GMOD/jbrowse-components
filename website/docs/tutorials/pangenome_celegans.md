@@ -310,6 +310,9 @@ In crosses between N2 and the Hawaiian strain CB4856, embryos die (Seidel et al.
 carry the toxin PEEL-1, and an embryo without a copy of _zeel-1_ has no antidote
 (Seidel et al. 2011).
 
+- Click **Open or rebuild this view** under the figure at the top, then **Open
+  in JBrowse Web**. Open the track selector at the top left and turn off **C.
+  elegans strains as rows (minimap2)**.
 - Type `chrI:2,334,601-2,358,800` in the location box and turn on **NCBI RefSeq
   genes (ce11)**, **C. elegans pangenome callset** and **C. elegans pangenome,
   read from the walk file**.

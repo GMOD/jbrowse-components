@@ -6,6 +6,3 @@
 # A higher count is a regression: before the tag, tell the reader the window
 # to type, the menu path to take, the config to paste or the command to run.
 tutorials/local_ancestry.md 1
-tutorials/pangenome_cactus.md 1
-tutorials/pangenome_celegans.md 1
-tutorials/pangenome_ecoli.md 1
