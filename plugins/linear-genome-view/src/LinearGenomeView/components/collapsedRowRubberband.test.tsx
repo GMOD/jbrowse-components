@@ -3,8 +3,8 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
 import { render, waitFor } from '@testing-library/react'
 
-import LinearGenomeViewContainer from './LinearGenomeViewContainer.tsx'
 import { MINI_CONTROLS_HEIGHT } from '../consts.ts'
+import LinearGenomeViewContainer from './LinearGenomeViewContainer.tsx'
 
 import type { LinearGenomeViewModel } from '../model.ts'
 
