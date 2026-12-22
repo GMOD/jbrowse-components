@@ -409,8 +409,8 @@ the track draws the threads:
 <Figure caption="The four routes through sup-35 and pha-1 as threads. ce11's and CB4856's run together through both genes, and DL238's takes a shorter path under them." src="/img/pangenome/worm_sup35_threads.png" />
 
 Threads drawn side by side pass through the same segments, and a thread that
-leaves the others passes through segments they skip. DL238's thread skips every
-gene there, _pha-1_ among them, as its 6.5 kb allele does in the callset.
+leaves the others passes through segments they skip. DL238's thread skips
+_sup-35_ and _pha-1_, as its 6.5 kb allele does in the callset.
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 
@@ -592,7 +592,7 @@ also the alignment the `minimap2` lanes above draw:
 
 ```bash
 # -x asm20: assembly to a reference up to about 20% divergent
-# --secondary=no: each contig's best placement only
+# --secondary=no: each stretch of a contig at its best placement only
 minimap2 -t 8 -cx asm20 --secondary=no ce11.fa asm.fa > asm.vsref.paf
 ```
 

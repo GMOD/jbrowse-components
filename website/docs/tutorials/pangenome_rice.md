@@ -458,8 +458,9 @@ Open the genes, the 3K rows and the LD triangle at `chr5:5,374,001-5,392,000`:
 <Figure caption="qSW5 with the 3K Rice Genomes, banded by subpopulation, tinted by qSW5 allele at the left and sorted at the 44K lead SNP, over an LD triangle of the indica accessions. In every indica band, the rows with the lead's alt allele, mostly DEL1+IN1 (orange), sort above those with GSE5 (green); its r² is 0.73 with DEL1 and 0.87 with IN1." src="/img/pangenome/rice_gse5_3k.png" />
 
 The shares of each allele among the accessions with a call, beside Duan et
-al.'s, come from `rice_gse5.freq.tsv`, which the build script writes. Other
-calls make up the rest of each row:
+al.'s, come from `rice_gse5.freq.tsv`, which the build script writes. The
+admixed groups (XI-adm and GJ-adm) are left out, as are accessions with mixed
+calls, and other calls make up the rest of each row:
 
 | Group                       | Called | GSE5 (%) | DEL1+IN1 (%) | DEL2 (%) |
 | --------------------------- | ------ | -------- | ------------ | -------- |
@@ -867,15 +868,26 @@ liftoff -g Nipponbare.gff -o Kasalath.liftoff.gff3 -u Kasalath.unmapped.txt \
 
 AGIS-1.0 lacks _PSTOL1_, so Liftoff has nothing to lift there. `miniprot` aligns
 Kasalath's PSTOL1 protein (GenBank BAK26566.1, named OsPupK46-2 there) to each
-assembly instead, and the script keeps the hits 90% identical or more, filed
-under a gene named PSTOL1:
+assembly instead. An assembly without the gene still gets a hit, on a related
+kinase, so keep only the hits 90% identical or more:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
 ```bash
 # --gff: the hits as GFF3 mRNA and CDS lines
 # --outs=0.8: only hits scoring 80% of the best
-miniprot -t 8 --gff --outs=0.8 Kasalath.fa PSTOL1.faa > Kasalath.pstol1.gff3
+# awk: each kept hit under a gene named PSTOL1, which the lane labels
+miniprot -t 8 --gff --outs=0.8 Kasalath.fa PSTOL1.faa |
+  awk -F'\t' -v OFS='\t' '
+    $3 == "mRNA" {
+      keep = match($9, /Identity=[0-9.]+/) && +substr($9, RSTART + 9, RLENGTH - 9) >= 0.9
+      if (!keep) next
+      gene = "PSTOL1-" ++n
+      print $1, "miniprot", "gene", $4, $5, $6, $7, ".", "ID=" gene ";Name=PSTOL1"
+      sub(/^ID=[^;]+/, "&;Parent=" gene ";Name=PSTOL1", $9)
+      print
+    }
+    $3 == "CDS" && keep { print }' > Kasalath.pstol1.gff3
 ```
 
 The two GFF3 files, sorted and indexed, are the lane's gene track:
