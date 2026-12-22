@@ -482,3 +482,159 @@ describe('LinearMafDisplay row placement', () => {
     expect(alignmentCalls(mockRpcCall)).toHaveLength(1)
   })
 })
+
+describe('a refused frames read is asked again once zooming in could fit it', () => {
+  const TOO_LARGE = 'CDS frames: too much frame data here, zoom in'
+
+  function framesDisplay(
+    frames: () => Promise<unknown>,
+    summaryAdapter?: unknown,
+  ) {
+    const { createDisplay, mockRpcCall } = createMafTestEnvironment({
+      assemblyEnd: 400_000,
+      framesAdapter: { type: 'BigBedAdapter' },
+      summaryAdapter,
+    })
+    mockRpcCall.mockImplementation((_id, method) =>
+      method === 'LinearMafGetFramesData'
+        ? frames()
+        : Promise.resolve(
+            method === 'LinearMafGetSummaryData'
+              ? { ...makeMafResult(HG38_MM10), records: [] }
+              : makeMafResult(HG38_MM10),
+          ),
+    )
+    const { display, view } = createDisplay()
+    display.setShowFrames(true)
+    const frameReads = () =>
+      mockRpcCall.mock.calls.filter(c => c[1] === 'LinearMafGetFramesData')
+        .length
+    const zoomAndSettle = async (bpPerPx: number) => {
+      view.zoomTo(bpPerPx)
+      for (let i = 0; i < 6; i++) {
+        await jest.advanceTimersByTimeAsync(700)
+      }
+    }
+    return { display, view, mockRpcCall, frameReads, zoomAndSettle }
+  }
+  const refuse = () => Promise.resolve({ regionTooLarge: true })
+
+  it('per halving of the zoom while it stays refused, and never in a loop', async () => {
+    const { display, frameReads, zoomAndSettle } = framesDisplay(refuse)
+    await zoomAndSettle(400)
+    expect(frameReads()).toBe(1)
+    expect(display.liveNotices).toEqual([TOO_LARGE])
+
+    await zoomAndSettle(250)
+    expect(frameReads()).toBe(1)
+    await zoomAndSettle(200)
+    expect(frameReads()).toBe(2)
+    await zoomAndSettle(150)
+    expect(frameReads()).toBe(2)
+    await zoomAndSettle(0.1)
+    expect(frameReads()).toBe(3)
+    expect(display.liveNotices).toEqual([TOO_LARGE])
+  })
+
+  it('and drops the notice once the read fits', async () => {
+    const frames = jest.fn(refuse)
+    const { display, frameReads, zoomAndSettle } = framesDisplay(frames)
+    await zoomAndSettle(400)
+    frames.mockResolvedValue({ records: [] } as never)
+    await zoomAndSettle(0.1)
+    expect(frameReads()).toBe(2)
+    expect(display.framesDataMap.has(0)).toBe(true)
+    expect(display.liveNotices).toEqual([])
+    expect(display.dataCurrent).toBe(true)
+  })
+
+  it('on the summary tier too', async () => {
+    const { display, frameReads, zoomAndSettle } = framesDisplay(refuse, {
+      type: 'BigBedAdapter',
+    })
+    await zoomAndSettle(400)
+    expect(display.coarseTierActive).toBe(true)
+    expect(frameReads()).toBe(1)
+    await zoomAndSettle(100)
+    expect(display.coarseTierActive).toBe(true)
+    expect(frameReads()).toBe(2)
+  })
+
+  describe('through a slow read', () => {
+    const slowly =
+      (answer: () => Promise<unknown> = refuse) =>
+      () =>
+        new Promise(resolve => {
+          setTimeout(resolve, 3000)
+        }).then(answer)
+
+    it.each([
+      ['summary', { type: 'BigBedAdapter' }],
+      ['detail', undefined],
+    ])(
+      'on the %s tier, once however often the view pans',
+      async (_tier, summaryAdapter) => {
+        const { view, frameReads, zoomAndSettle } = framesDisplay(
+          slowly(),
+          summaryAdapter,
+        )
+        await zoomAndSettle(400)
+        expect(frameReads()).toBe(1)
+        view.zoomTo(190)
+        for (let i = 0; i < 10; i++) {
+          view.horizontalScroll(5)
+          await jest.advanceTimersByTimeAsync(500)
+        }
+        await jest.advanceTimersByTimeAsync(5000)
+        expect(frameReads()).toBe(2)
+      },
+    )
+
+    it('and again for a zoom made during it', async () => {
+      const { frameReads, view, zoomAndSettle } = framesDisplay(slowly(), {
+        type: 'BigBedAdapter',
+      })
+      await zoomAndSettle(400)
+      view.zoomTo(190)
+      await jest.advanceTimersByTimeAsync(1500)
+      expect(frameReads()).toBe(2)
+      await zoomAndSettle(60)
+      expect(frameReads()).toBe(3)
+    })
+
+    it('and not in a loop once the summary read fails', async () => {
+      const { display, view, mockRpcCall, frameReads, zoomAndSettle } =
+        framesDisplay(slowly(), { type: 'BigBedAdapter' })
+      await zoomAndSettle(400)
+      mockRpcCall.mockImplementation(() => Promise.reject(new Error('gone')))
+      const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+      view.zoomTo(190)
+      await jest.advanceTimersByTimeAsync(10_000)
+      expect(display.error).toBeDefined()
+      expect(frameReads()).toBe(2)
+      logged.mockRestore()
+    })
+  })
+
+  it('only while something draws frames', async () => {
+    const { display, frameReads, zoomAndSettle } = framesDisplay(refuse)
+    await zoomAndSettle(400)
+    display.setShowFrames(false)
+    await zoomAndSettle(0.1)
+    expect(frameReads()).toBe(1)
+    display.setBasesField('codon')
+    await zoomAndSettle(0.1)
+    expect(frameReads()).toBe(2)
+  })
+
+  it('but a failed read is not', async () => {
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const { frameReads, zoomAndSettle } = framesDisplay(() =>
+      Promise.reject(new Error('HTTP 404')),
+    )
+    await zoomAndSettle(400)
+    await zoomAndSettle(0.1)
+    expect(frameReads()).toBe(1)
+    logged.mockRestore()
+  })
+})

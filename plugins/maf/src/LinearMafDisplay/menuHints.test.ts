@@ -1,13 +1,18 @@
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 
-import { createMafTestEnvironment, zoomPastBaseLevel } from './testEnv.ts'
+import { emptyMafWireRegionData } from './components/coverage.fixture.ts'
+import {
+  createMafTestEnvironment,
+  stageDetailRegion,
+  zoomPastBaseLevel,
+} from './testEnv.ts'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 
 // Four settings on this menu can be on, correctly on, and doing nothing
 // observable — the two band toggles past the summary floor, the codon row
-// coloring away from base level, and the CDS strip whose read the byte
-// pre-flight declined. In each case the tick deliberately keeps reporting what
+// coloring away from base level, and the CDS strip whose frames read came to
+// nothing. In each case the tick deliberately keeps reporting what
 // the user chose (so the state is restored without a second click), which is
 // what makes silence the wrong answer: the setting is not what is wrong.
 // The hint lives in the label, after an em dash (`withHint`), so rows are found
@@ -215,36 +220,107 @@ describe('the per-base rows say when the identity bar plot draws bars', () => {
   })
 })
 
-// The CDS strip is the one thing here that can be on, correctly on, and still
-// draw nothing: its own byte pre-flight declines the read at wide spans on a
-// deep alignment, and that failure is soft by design — nothing else on screen
-// changes. Silence there is indistinguishable from "this region has no CDS".
-describe('the CDS strip says when its read was declined as too large', () => {
+// A frames read that came to nothing changes nothing else on screen, so the
+// display says why the strip or the codons are missing.
+describe('a frames read that brought back nothing is reported', () => {
   const STRIP = 'Show CDS frames'
+  const REGIONS = [0, 1].map(i => ({
+    assemblyName: 'volvox',
+    refName: 'ctgA',
+    start: i * 1000,
+    end: i * 1000 + 500,
+  }))
+  const TOO_LARGE = { kind: 'tooLarge', bpPerPx: 1 } as const
 
-  it('is quiet while the frames are being read', () => {
-    const { display } = framesEnv().createDisplay()
-    expect(display.framesGateBlocked).toBe(false)
-    expect(hintOn(display.trackMenuItems(), STRIP)).toBeUndefined()
-  })
+  function framesDisplay() {
+    const { display } = framesEnv().createDisplay({ regions: REGIONS })
+    display.setShowFrames(true)
+    return display
+  }
+  const land = (
+    display: ReturnType<typeof framesDisplay>,
+    index: number,
+    outcome: Parameters<typeof stageDetailRegion>[3],
+  ) => {
+    stageDetailRegion(display, index, emptyMafWireRegionData(), outcome)
+  }
 
-  it('says so once the pre-flight declines', () => {
-    const { display } = framesEnv().createDisplay()
-    display.setFramesGateBlocked(true)
+  it('in the menu and a notice, over the size limit', () => {
+    const display = framesDisplay()
+    land(display, 0, { framesProblem: TOO_LARGE })
     expect(hintOn(display.trackMenuItems(), STRIP)).toBe(
       'too much frame data here, zoom in',
     )
+    expect(display.liveNotices).toEqual([
+      'CDS frames: too much frame data here, zoom in',
+    ])
   })
 
-  // The verdict is about a viewport, so it goes with the data rather than
-  // outliving it — otherwise chromosome nav carries "too much data" onto a
-  // region nobody has measured yet.
-  it('clears with the data it describes', () => {
-    const { display } = framesEnv().createDisplay()
-    display.setFramesGateBlocked(true)
-    display.clearDisplaySpecificData()
-    expect(display.framesGateBlocked).toBe(false)
+  it('in the menu and a notice carrying the error, when it failed', () => {
+    const display = framesDisplay()
+    land(display, 0, {
+      framesProblem: { kind: 'failed', error: new Error('HTTP 404') },
+    })
+    expect(hintOn(display.trackMenuItems(), STRIP)).toBe(
+      'the frames file could not be read',
+    )
+    expect(display.liveNotices).toEqual([
+      'CDS frames could not be read: Error: HTTP 404',
+    ])
+  })
+
+  it('still, after a good batch for another region', () => {
+    const display = framesDisplay()
+    land(display, 0, { framesProblem: TOO_LARGE })
+    land(display, 1, { frames: [] })
+    expect(display.liveNotices).toHaveLength(1)
+    land(display, 0, { frames: [] })
+    expect(display.liveNotices).toEqual([])
+  })
+
+  it('once for a batch of regions', () => {
+    const display = framesDisplay()
+    land(display, 0, { framesProblem: TOO_LARGE })
+    land(display, 1, { framesProblem: TOO_LARGE })
+    expect(display.liveNotices).toHaveLength(1)
+  })
+
+  it('only while something draws frames', () => {
+    const display = framesDisplay()
+    land(display, 0, { framesProblem: TOO_LARGE })
+    display.setShowFrames(false)
+    expect(display.liveNotices).toEqual([])
     expect(hintOn(display.trackMenuItems(), STRIP)).toBeUndefined()
+    display.setBasesField('codon')
+    expect(display.liveNotices).toHaveLength(1)
+  })
+
+  it('only for a region on screen', () => {
+    const display = framesDisplay()
+    land(display, 0, { framesProblem: TOO_LARGE })
+    land(display, 1, { frames: [] })
+    display.view.zoomTo(0.1)
+    display.view.centerAt(1250, 'ctgA', 1)
+    expect(display.view.visibleBlocks.map(b => b.displayedRegionIndex)).toEqual(
+      [1],
+    )
+    expect(display.liveNotices).toEqual([])
+    expect(hintOn(display.trackMenuItems(), STRIP)).toBeUndefined()
+    display.view.centerAt(250, 'ctgA', 0)
+    expect(display.liveNotices).toHaveLength(1)
+  })
+
+  it('and not before the view is measured', () => {
+    const { display } = framesEnv().createDisplay({ skipWidth: true })
+    display.setShowFrames(true)
+    expect(display.liveNotices).toEqual([])
+  })
+
+  it('until the data it describes is cleared', () => {
+    const display = framesDisplay()
+    land(display, 0, { framesProblem: TOO_LARGE })
+    display.clearAllRpcData()
+    expect(display.liveNotices).toEqual([])
   })
 })
 

@@ -148,14 +148,22 @@ export interface MafFrameRecord {
 }
 
 /**
+ * Why a frames read brought back none: over the `byteLimit` at the zoom it was
+ * issued under, or an error.
+ */
+export type MafFramesProblem =
+  | { kind: 'tooLarge'; bpPerPx: number }
+  | { kind: 'failed'; error: unknown }
+
+/**
  * What either tier stores for one region: the tier's own record beside the CDS
- * frames the same fetch pass brought back. `frames` is undefined with no
- * frames adapter on, and when the frames read declined the region
- * (`framesGateBlocked`).
+ * frames the same fetch pass brought back. `frames` is undefined where the pass
+ * read none, and where the read came to a `framesProblem`.
  */
 export interface MafRegionPayload<T> {
   data: T
   frames: MafFrameRecord[] | undefined
+  framesProblem?: MafFramesProblem
 }
 
 /**

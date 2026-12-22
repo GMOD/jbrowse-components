@@ -17,7 +17,6 @@ import {
 } from '../util/sampleCopies.ts'
 import { visibleSamples } from '../util/visibleSamples.ts'
 import { unionSources } from './fetchMafData.ts'
-import { ZOOM_IN_FOR_BAND } from './trackMenuItems.ts'
 
 import type { MafRow } from '../types.ts'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -230,16 +229,10 @@ export function mafRowViews(self: MafRowHost) {
 /** What {@link mafDrawnRowViews} reads: the arranged rows and the reference row. */
 export interface MafDrawnRowHost {
   reportedRows: MafRow[]
-  sampleWarnings: string[]
   arrangedRows: MafRow[]
   rowFocus: readonly string[] | undefined
-  rowNotices: string[]
   root: HierarchyNode<ClusterNodeData> | undefined
   rowSidebarProps: SvgSidebarProps
-  showAlignments: boolean
-  showCoverage: boolean
-  showConservation: boolean
-  coarseTierActive: boolean
   showReferenceRow: boolean
   referenceSampleId: string | undefined
 }
@@ -273,27 +266,6 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
       }
       const refSrc = self.referenceSampleId
       return rows.filter(s => s.name !== refSrc)
-    },
-
-    /**
-     * #getter
-     * What the samples table disagreed with the track's samples about,
-     * and `rowNotices`: a `rows.kept` naming no row, or naming species
-     * the config does not list. Then the bands left alone on the summary
-     * tier, which draws neither.
-     */
-    get liveNotices(): string[] {
-      const bandsAlone =
-        !self.showAlignments && (self.showCoverage || self.showConservation)
-      return [
-        ...self.sampleWarnings,
-        ...self.rowNotices,
-        ...(bandsAlone && self.coarseTierActive
-          ? [
-              `The rows are hidden and the bands need the per-base alignment, so nothing draws: ${ZOOM_IN_FOR_BAND}`,
-            ]
-          : []),
-      ]
     },
 
     /**

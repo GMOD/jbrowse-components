@@ -6,6 +6,7 @@ import { installFetch } from '@jbrowse/core/util/installFetch'
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { regionDataMap } from '@jbrowse/render-core/regionDataMap'
+import { untracked } from 'mobx'
 
 import { coarseTierCovers, isSubAdapterConfig } from './coarseTier.ts'
 import {
@@ -146,6 +147,15 @@ export default function CoarseTierMixin<P extends object>() {
        */
       get coarseReadKey(): unknown {
         return ''
+      },
+      /**
+       * #getter
+       * Overridable hook (default true): the held payloads still answer at the
+       * view's zoom. The coarse tier's `regionHasData`, and like it a rule over
+       * what a read brought back, which `coarseReadKey` must not read.
+       */
+      get coarseTierHasData(): boolean {
+        return true
       },
     }))
     .views(self => ({
@@ -343,6 +353,11 @@ export default function CoarseTierMixin<P extends object>() {
             const onTrack = onTrackAssembly(self)
             return (
               held !== undefined &&
+              // the read in flight is the one `coarseTierHasData` asks for, so
+              // a pan waits for it
+              (self.coarseTierHasData ||
+                // eslint-disable-next-line no-restricted-syntax -- self-write: the read this body starts sets and clears it, so tracked, a failed read would go again
+                untracked(() => self.coarseTierLoading)) &&
               isDataCurrent(held.key, read.key) &&
               coarseTierCovers(
                 held.regions,

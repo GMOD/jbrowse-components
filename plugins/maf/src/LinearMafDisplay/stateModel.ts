@@ -30,6 +30,7 @@ import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import StoredHoverMixin from '@jbrowse/display-kit/StoredHoverMixin'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
+import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { types } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
@@ -48,7 +49,11 @@ import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 
 import { getMafColorPalette } from '../LinearMafRenderer/util.ts'
 import { configSlotActions, configSlotViews } from './configSlotViews.ts'
-import { fetchMafAlignmentData, fetchMafSummaryData } from './fetchMafData.ts'
+import {
+  fetchMafAlignmentData,
+  fetchMafSummaryData,
+  framesMayNowFit,
+} from './fetchMafData.ts'
 import { mafLaunchMenuItems } from './launchMenuItems.ts'
 import { mafBandActions, mafBandViews } from './mafBandViews.ts'
 import { mafCodonViews } from './mafCodonViews.ts'
@@ -73,6 +78,7 @@ import { orderMafRowsByBaseAt } from './orderMafRowsByBaseAt.ts'
 import { placeMafRegionData } from './placeMafRows.ts'
 import { rowNavigationTargetsOf } from './rowNavigationTargets.ts'
 import {
+  FRAMES_TOO_LARGE,
   ZOOM_IN_FOR_BAND,
   buildMafTrackMenuItems,
   zoomGatedItem,
@@ -87,6 +93,7 @@ import type {
 import type { MafColorPalette } from '../LinearMafRenderer/util.ts'
 import type {
   MafFrameRecord,
+  MafFramesProblem,
   MafRegionPayload,
   MafRow,
   MafSummaryRecord,
@@ -190,7 +197,6 @@ export default function stateModelFactory(
       // #endregion
       .volatile(
         (): {
-          framesGateBlocked: boolean
           reportedRows: MafRow[]
           reportedRowsAdapter: Record<string, unknown> | undefined
           treeNewickVolatile: string | undefined
@@ -198,15 +204,6 @@ export default function stateModelFactory(
           sampleWarnings: string[]
           refSampleIdVolatile: string | undefined
         } => ({
-          /**
-           * #volatile
-           * The `byteLimit` refused the last frames fetch, so the strip
-           * stops drawing; the menu reads this to say so.
-           *
-           * Never in `rpcProps()`: the fetch writes it, the loop trap
-           * FETCH_KEYS.md names.
-           */
-          framesGateBlocked: false,
           /**
            * #volatile
            * The worker's authoritative row set, in tree (leaf) order.
@@ -375,6 +372,37 @@ export default function stateModelFactory(
         },
       }))
       .views(self => {
+        const superRegionHasData = self.regionHasData
+        const framesAnswer = (payload: MafRegionPayload<unknown>) =>
+          !self.framesInUse || !framesMayNowFit(payload, self.view.bpPerPx)
+        return {
+          /**
+           * #method
+           * `MultiRegionDisplayMixin`'s hook: a region whose frames read was
+           * refused as too large is read again once zooming in may have made
+           * it fit, while something draws frames.
+           */
+          regionHasData(displayedRegionIndex: number): boolean {
+            // per key, not `detailPayloads`: the fetch plan reads this, and
+            // another region landing must not re-run it
+            const payload = self.loadedRegions.get(displayedRegionIndex)
+              ?.payload as MafRegionPayload<unknown> | undefined
+            return (
+              superRegionHasData(displayedRegionIndex) &&
+              payload !== undefined &&
+              framesAnswer(payload)
+            )
+          },
+          /**
+           * #getter
+           * `CoarseTierMixin`'s hook: the same rule for the summary tier.
+           */
+          get coarseTierHasData(): boolean {
+            return [...self.coarseTier.values()].every(framesAnswer)
+          },
+        }
+      })
+      .views(self => {
         const placed = createEncodeMemo(
           () => self.detailPayloads,
           () => self.rowIndexBySrc,
@@ -431,6 +459,57 @@ export default function stateModelFactory(
           return frames
         },
       }))
+      .views(self => {
+        const keepNotices = sameAsLast<string[]>()
+        return {
+          /**
+           * #getter
+           * Why the regions on screen have no frames to draw, while something
+           * draws frames.
+           */
+          get framesProblems(): MafFramesProblem[] {
+            const tier = self.coarseTierActive
+              ? self.coarseTier
+              : self.detailPayloads
+            const onScreen = new Set(
+              self.framesInUse && self.view.initialized
+                ? self.trackVisibleRegions.map(b => b.displayedRegionIndex)
+                : [],
+            )
+            return [...onScreen].flatMap(i => {
+              const problem = tier.get(i)?.framesProblem
+              return problem && !self.framesDataMap.has(i) ? [problem] : []
+            })
+          },
+          /**
+           * #getter
+           * What the samples table disagreed with the track's samples about,
+           * `rowNotices`: a `rows.kept` naming no row, or naming species the
+           * config does not list, the bands left alone on the summary tier,
+           * which draws neither, and why CDS frames are missing.
+           */
+          get liveNotices(): string[] {
+            const bandsAlone =
+              !self.showAlignments &&
+              (self.showCoverage || self.showConservation)
+            const frames = this.framesProblems.map(problem =>
+              problem.kind === 'tooLarge'
+                ? `CDS frames: ${FRAMES_TOO_LARGE}`
+                : `CDS frames could not be read: ${problem.error}`,
+            )
+            return keepNotices([
+              ...self.sampleWarnings,
+              ...self.rowNotices,
+              ...(bandsAlone && self.coarseTierActive
+                ? [
+                    `The rows are hidden and the bands need the per-base alignment, so nothing draws: ${ZOOM_IN_FOR_BAND}`,
+                  ]
+                : []),
+              ...new Set(frames),
+            ])
+          },
+        }
+      })
       .views(mafBandViews)
       .actions(mafBandActions)
       .actions(self => ({
@@ -673,24 +752,6 @@ export default function stateModelFactory(
          */
         setRefSampleId(id: string | undefined) {
           self.refSampleIdVolatile = id
-        },
-        /**
-         * #action
-         * Record whether the last frames read was declined as over budget. Set
-         * both ways by every fetch pass that reaches the frames adapter, so
-         * zooming back in clears it without anything else having to.
-         */
-        setFramesGateBlocked(blocked: boolean) {
-          self.framesGateBlocked = blocked
-        },
-        /**
-         * #action
-         * Clears the verdict with the data: it describes a read of the viewport
-         * just thrown away, and chromosome nav would otherwise show "too much
-         * data" for an unmeasured region.
-         */
-        clearDisplaySpecificData() {
-          self.framesGateBlocked = false
         },
         /**
          * #action

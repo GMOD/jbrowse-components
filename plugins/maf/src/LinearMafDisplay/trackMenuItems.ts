@@ -28,7 +28,7 @@ import {
   MAF_COLOR_FIELD_LABELS,
 } from './rowPlan.ts'
 
-import type { MafRow } from '../types.ts'
+import type { MafFramesProblem, MafRow } from '../types.ts'
 import type { ConservationUnit } from './conservationUnits.ts'
 import type {
   MafBasesField,
@@ -51,6 +51,8 @@ const ZOOM_OUT_FOR_IDENTITY = 'zoom out past base level'
 // Both bands need the per-base alignment, which the summary tier does not read.
 // The tick keeps the user's choice and this hint says why nothing draws.
 export const ZOOM_IN_FOR_BAND = 'zoom in past the summary tier'
+
+export const FRAMES_TOO_LARGE = 'too much frame data here, zoom in'
 
 /**
  * A row whose action the summary tier took away keeps its place and says why it
@@ -76,11 +78,10 @@ interface MafMenuSelf
   showConservation: boolean
   showReferenceRow: boolean
   // Not settings: states in which a tick is correct yet inert (summary tier,
-  // base-level zoom, a frames read the byte pre-flight declined). Read only to
-  // say so.
+  // base-level zoom, a frames read that came to nothing). Read only to say so.
   coarseTierActive: boolean
   zoomedToBaseLevel: boolean
-  framesGateBlocked: boolean
+  framesProblems: MafFramesProblem[]
   conservationUnit: ConservationUnit
   showFrames: boolean
   showInversions: boolean
@@ -121,19 +122,21 @@ interface MafMenuSelf
   resetRowArrangement: () => void
 }
 
-// The frames strip needs a `framesAdapter` (mafFrames). It can be on and draw
-// nothing when the RPC's byte gate declines the read (`executeMafFramesData`),
-// so the menu says so.
+function framesHint({ framesProblems }: MafMenuSelf) {
+  const [problem] = framesProblems
+  return (
+    problem &&
+    (problem.kind === 'tooLarge'
+      ? FRAMES_TOO_LARGE
+      : 'the frames file could not be read')
+  )
+}
+
 function frameMenuItems(self: MafMenuSelf): MenuItem[] {
   return self.framesAdapterConfig
     ? [
         toggleItem(
-          withHint(
-            'Show CDS frames',
-            self.framesGateBlocked
-              ? 'too much frame data here, zoom in'
-              : undefined,
-          ),
+          withHint('Show CDS frames', framesHint(self)),
           self.showFrames,
           f => {
             self.setShowFrames(f)

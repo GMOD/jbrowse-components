@@ -7,7 +7,7 @@ import configSchemaF from './configSchema.ts'
 import stateModelFactory from './stateModel.ts'
 
 import type { MafWireRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
-import type { MafFrameRecord } from '../types.ts'
+import type { MafRegionPayload } from '../types.ts'
 import type { LinearMafDisplayModel } from './stateModel.ts'
 import type { Region } from '@jbrowse/core/util'
 
@@ -93,12 +93,18 @@ export function stageDetailRegion(
   display: LinearMafDisplayModel,
   displayedRegionIndex: number,
   data: MafWireRegionData,
-  { frames, region }: { frames?: MafFrameRecord[]; region?: Region } = {},
+  {
+    frames,
+    framesProblem,
+    region,
+  }: Partial<Omit<MafRegionPayload<unknown>, 'data'>> & {
+    region?: Region
+  } = {},
 ) {
   display.setLoadedRegion(
     displayedRegionIndex,
     region ?? display.view.displayedRegions[displayedRegionIndex]!,
-    { data, frames },
+    { data, frames, framesProblem },
   )
   if (data.refSampleId !== undefined) {
     display.setRefSampleId(data.refSampleId)

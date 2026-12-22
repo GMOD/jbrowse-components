@@ -1,10 +1,12 @@
+import { makeAbortError } from '@jbrowse/core/util/aborting'
+
 import {
   fetchMafAlignmentData,
   fetchMafSummaryData,
   unionSampleSets,
 } from './fetchMafData.ts'
 
-import type { MafRow } from '../types.ts'
+import type { MafRegionPayload, MafRow } from '../types.ts'
 import type { RpcStatus } from '@jbrowse/core/util'
 import type { RegionFetchContext } from '@jbrowse/display-kit/regionCommit'
 
@@ -89,11 +91,10 @@ function makeSelf() {
   // nothing is marked loaded.
   const loadedIndices: number[] = []
   // what each region stored: the frames ride the detail payload
-  const stored = new Map<number, { data: unknown; frames: unknown }>()
+  const stored = new Map<number, MafRegionPayload<unknown>>()
   const committedBytes: (number | undefined)[][] = []
   // the claim about the number beside it: `false` when every region reported
   const committedPartials: boolean[] = []
-  const framesBlocked: boolean[] = []
   const refSampleIds: (string | undefined)[] = []
   return {
     reported,
@@ -103,7 +104,7 @@ function makeSelf() {
     committedPartials,
     framesFetched: () =>
       [...stored].flatMap(([i, p]) => (p.frames === undefined ? [] : [i])),
-    framesBlocked,
+    framesProblems: () => [...stored.values()].map(p => p.framesProblem),
     refSampleIds,
     self: {
       adapterConfig: {},
@@ -124,6 +125,7 @@ function makeSelf() {
       },
       framesActive: false,
       framesAdapterConfig: undefined as Record<string, unknown> | undefined,
+      view: { bpPerPx: 4 },
       resolvedByteLimit: () => 1_000_000 as number | undefined,
       rpcProps: () => ({ rowFocus: undefined as string[] | undefined }),
       summaryReadArgs: {
@@ -137,9 +139,6 @@ function makeSelf() {
         Promise.resolve(work(makeCtx(reported, loadedIndices, stored))).then(
           () => {},
         ),
-      setFramesGateBlocked: (blocked: boolean) => {
-        framesBlocked.push(blocked)
-      },
       setSamples: () => {},
       setRefSampleId: (id: string | undefined) => {
         refSampleIds.push(id)
@@ -155,7 +154,7 @@ let lastCtxSignal: AbortSignal
 function makeCtx(
   reported: RpcStatus[],
   loadedIndices: number[],
-  stored = new Map<number, { data: unknown; frames: unknown }>(),
+  stored = new Map<number, MafRegionPayload<unknown>>(),
 ): RegionFetchContext {
   lastCtxSignal = new AbortController().signal
   return {
@@ -173,7 +172,7 @@ function makeCtx(
     },
     commitRegion: (idx, payload) => {
       loadedIndices.push(idx)
-      stored.set(idx, payload as { data: unknown; frames: unknown })
+      stored.set(idx, payload as MafRegionPayload<unknown>)
     },
   }
 }
@@ -437,23 +436,24 @@ describe('the CDS-frame read is measured against its own file', () => {
   }
 
   // The frames RPC answers records or a refusal, exactly as the two main ones
-  // do; the other methods keep their own shapes. `refuse` switches which of the
-  // two the frames call gives back.
-  function respondWith(refuse: boolean) {
+  // do; the other methods keep their own shapes.
+  function respondWith(frames: () => Promise<unknown>) {
     mockRpcCall.mockImplementation((_s: string, method: string) =>
-      Promise.resolve(
-        method === 'LinearMafGetFramesData' && refuse
-          ? { regionTooLarge: true }
-          : {
-              samples: [],
-              treeNewick: undefined,
-              samplesCanonical: false,
-              regionData: { blocks: [] },
-              records: [],
-            },
-      ),
+      method === 'LinearMafGetFramesData'
+        ? frames()
+        : Promise.resolve({
+            samples: [],
+            treeNewick: undefined,
+            samplesCanonical: false,
+            regionData: { blocks: [] },
+            records: [],
+          }),
     )
   }
+  const read = () => Promise.resolve({ records: [] })
+  const refuse = () => Promise.resolve({ regionTooLarge: true })
+
+  const TOO_LARGE = { kind: 'tooLarge', bpPerPx: 4 }
 
   const callsTo = (method: string) =>
     mockRpcCall.mock.calls.filter(c => c[1] === method)
@@ -463,7 +463,7 @@ describe('the CDS-frame read is measured against its own file', () => {
   // so nothing on the critical path waits on a separate probe.
   test('sends the budget with the read, and no pre-flight probe', async () => {
     const { self } = framesSelf()
-    respondWith(false)
+    respondWith(read)
     await fetchMafAlignmentData(self, NEEDED)
 
     expect(callsTo('CoreGetRegionByteEstimate')).toHaveLength(0)
@@ -474,27 +474,52 @@ describe('the CDS-frame read is measured against its own file', () => {
   })
 
   test('reads the frames when the region is under the limit', async () => {
-    const { self, framesFetched, framesBlocked, stored } = framesSelf()
-    respondWith(false)
+    const { self, framesFetched, framesProblems, stored } = framesSelf()
+    respondWith(read)
     await fetchMafAlignmentData(self, NEEDED)
 
     expect(framesFetched()).toEqual([0, 3])
     expect(stored.get(0)?.frames).toEqual([])
-    expect(framesBlocked).toEqual([false])
+    expect(framesProblems()).toEqual([undefined, undefined])
   })
 
   // The overlay is auxiliary, so declining is soft — the alignment still
   // arrives and nothing else on screen changes, which is exactly why the skip
   // has to be reported rather than silent.
   test('declines an over-budget read and says so, without failing the fetch', async () => {
-    const { self, framesFetched, framesBlocked } = framesSelf()
-    respondWith(true)
+    const { self, framesFetched, framesProblems } = framesSelf()
+    respondWith(refuse)
     await fetchMafAlignmentData(self, NEEDED)
 
     expect(framesFetched()).toEqual([])
-    expect(framesBlocked).toEqual([true])
+    expect(framesProblems()).toEqual([TOO_LARGE, TOO_LARGE])
     // the main fetch is untouched
     expect(callsTo('LinearMafGetAlignmentData')).toHaveLength(2)
+  })
+
+  test('a failed read lands the alignment, and the error beside it', async () => {
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const { self, framesFetched, framesProblems } = framesSelf()
+    const error = new Error('HTTP 404')
+    respondWith(() => Promise.reject(error))
+    await fetchMafAlignmentData(self, NEEDED)
+
+    expect(framesFetched()).toEqual([])
+    expect(framesProblems()).toEqual([
+      { kind: 'failed', error },
+      { kind: 'failed', error },
+    ])
+    expect(logged).toHaveBeenCalledTimes(1)
+    logged.mockRestore()
+  })
+
+  test('an aborted read is no problem to report', async () => {
+    const { self, framesFetched, framesProblems } = framesSelf()
+    respondWith(() => Promise.reject(makeAbortError()))
+    await fetchMafAlignmentData(self, NEEDED)
+
+    expect(framesFetched()).toEqual([])
+    expect(framesProblems()).toEqual([undefined, undefined])
   })
 
   // Force-load exempts the track outright, on every axis — one informed click
@@ -507,7 +532,7 @@ describe('the CDS-frame read is measured against its own file', () => {
     const { self, framesFetched } = framesSelf({
       resolvedByteLimit: () => undefined,
     })
-    respondWith(false)
+    respondWith(read)
     await fetchMafAlignmentData(self, NEEDED)
     expect(callsTo('LinearMafGetFramesData')[0]![2].byteLimit).toBeUndefined()
     expect(framesFetched()).toEqual([0, 3])
@@ -516,7 +541,7 @@ describe('the CDS-frame read is measured against its own file', () => {
   // The strip spans the viewport, so drawing it over only the regions that fit
   // would read as "these exons are all there are".
   test('one refused region refuses the overlay', async () => {
-    const { self, framesFetched, framesBlocked } = framesSelf()
+    const { self, framesFetched, framesProblems } = framesSelf()
     mockRpcCall.mockImplementation((_s: string, method: string, args: any) =>
       Promise.resolve(
         method === 'LinearMafGetFramesData' &&
@@ -533,28 +558,26 @@ describe('the CDS-frame read is measured against its own file', () => {
     )
     await fetchMafAlignmentData(self, NEEDED)
     expect(framesFetched()).toEqual([])
-    expect(framesBlocked).toEqual([true])
+    expect(framesProblems()).toEqual([TOO_LARGE, TOO_LARGE])
   })
 
   // The summary tier is where the span gets large enough for this to matter, so
   // it has to be gated on that path too — not only on the alignment's.
   test('applies on the summary tier as well', async () => {
     const made = framesSelf()
-    const { framesBlocked } = made
-    respondWith(true)
+    respondWith(refuse)
     const result = await fetchSummary(made)
     expect(result).toMatchObject({
       entries: [
-        { displayedRegionIndex: 0, payload: { frames: undefined } },
-        { displayedRegionIndex: 3, payload: { frames: undefined } },
+        { displayedRegionIndex: 0, payload: { framesProblem: TOO_LARGE } },
+        { displayedRegionIndex: 3, payload: { framesProblem: TOO_LARGE } },
       ],
     })
-    expect(framesBlocked).toEqual([true])
   })
 
   test('the summary tier carries its frames on its own payload', async () => {
     const made = framesSelf()
-    respondWith(false)
+    respondWith(read)
     const result = await fetchSummary(made)
     expect(result).toMatchObject({
       entries: [
@@ -566,21 +589,21 @@ describe('the CDS-frame read is measured against its own file', () => {
 
   test('the detail tier reads them with every frame consumer off', async () => {
     const { self } = framesSelf({ framesActive: false })
-    respondWith(false)
+    respondWith(read)
     await fetchMafAlignmentData(self, NEEDED)
     expect(callsTo('LinearMafGetFramesData')).toHaveLength(2)
   })
 
   test('the summary tier reads none while the strip is off', async () => {
     const made = framesSelf({ framesActive: false })
-    respondWith(false)
+    respondWith(read)
     await fetchSummary(made)
     expect(callsTo('LinearMafGetFramesData')).toHaveLength(0)
   })
 
   test('a track with no frames file reads none', async () => {
     const { self } = framesSelf({ framesAdapterConfig: undefined })
-    respondWith(false)
+    respondWith(read)
     await fetchMafAlignmentData(self, NEEDED)
     expect(callsTo('LinearMafGetFramesData')).toHaveLength(0)
   })

@@ -14,6 +14,7 @@ import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 
 import type {
   MafFrameRecord,
+  MafFramesProblem,
   MafRegionPayload,
   MafSummaryRecord,
   MafRow,
@@ -35,8 +36,8 @@ interface MafFetchSelf extends FetchEachRegionModel {
   // what the summary tier reads the frames for; the detail tier always does
   framesActive: boolean
   framesAdapterConfig: Record<string, unknown> | undefined
+  view: { bpPerPx: number }
   resolvedByteLimit: () => number | undefined
-  setFramesGateBlocked: (blocked: boolean) => void
   setSamples: (arg: SampleSet) => void
   setRefSampleId: (id: string | undefined) => void
 }
@@ -103,12 +104,11 @@ interface MafBatch<R> {
     displayedRegionIndex: number
     result: R
     frames: MafFrameRecord[] | undefined
+    framesProblem: MafFramesProblem | undefined
   }[]
   bytes?: number
   /** `bytes` is the max over the regions that reported, not over the set */
   partial?: boolean
-  /** the frames read declined a region, so no region carries frames */
-  framesRefused: boolean
 }
 
 /**
@@ -176,32 +176,48 @@ async function callMafRegions<R extends SampleSet>(
         displayedRegionIndex,
         result,
         frames: frames.byIndex.get(displayedRegionIndex),
+        framesProblem: frames.problem,
       })
     }
   }
   return refused
     ? { regionTooLarge: true as const, bytes, partial }
-    : { results: kept, bytes, partial, framesRefused: frames.refused }
+    : { results: kept, bytes, partial }
   // #endregion
 }
 
 /**
- * The batch-wide decisions a landed batch publishes, under whichever guard the
- * tier's commit runs: the sample set is a union over every region, and the
- * frames verdict is one answer for the whole viewport.
+ * The batch-wide decision a landed batch publishes, under whichever guard the
+ * tier's commit runs: the sample set is a union over every region.
  */
-function publishBatch(self: MafFetchSelf, batch: MafBatch<SampleSet>) {
+function publishSamples(self: MafFetchSelf, batch: MafBatch<SampleSet>) {
   const sampleSet = unionSampleSets(batch.results)
   if (sampleSet) {
     self.setSamples(sampleSet)
   }
-  self.setFramesGateBlocked(batch.framesRefused)
 }
 
-const NO_FRAMES = Promise.resolve({
-  byIndex: new Map<number, MafFrameRecord[]>(),
-  refused: false,
-})
+interface FramesRead {
+  byIndex: Map<number, MafFrameRecord[]>
+  /** every region of the pass shares it */
+  problem?: MafFramesProblem
+}
+
+const NO_FRAMES: FramesRead = { byIndex: new Map() }
+
+/**
+ * Whether a region's frames read is worth issuing again at `bpPerPx`: it was
+ * refused at twice that or more. A read refused again records its own zoom, so
+ * zooming in asks once per halving.
+ */
+export function framesMayNowFit(
+  { framesProblem }: MafRegionPayload<unknown>,
+  bpPerPx: number,
+) {
+  return (
+    framesProblem?.kind === 'tooLarge' && bpPerPx <= framesProblem.bpPerPx / 2
+  )
+}
 
 /**
  * Fetch per-species CDS frame rows (UCSC `mafFrames`) for the buffered regions
@@ -213,20 +229,19 @@ const NO_FRAMES = Promise.resolve({
  * Gated by the `byteLimit` the RPC carries: `executeMafFramesData` measures
  * the frames file before it downloads.
  *
- * Fails soft: a frames-file error is logged, not thrown. A refusal is reported
- * as `refused`, which the commit writes to `framesGateBlocked`. One refused
- * region refuses the overlay, since a strip drawn over the regions that fit
- * reads as the full exon set.
+ * Fails soft: a refusal or a frames-file error comes back as `problem`, which
+ * lands on every region's payload. One refused region refuses the overlay,
+ * since a strip drawn over the regions that fit reads as the full exon set.
  */
 async function fetchFramesData(
   self: MafFetchSelf,
   needed: IndexedRegion[],
   ctx: FetchContext,
-): Promise<{ byIndex: Map<number, MafFrameRecord[]>; refused: boolean }> {
-  const byIndex = new Map<number, MafFrameRecord[]>()
+): Promise<FramesRead> {
   const adapterConfig = self.framesAdapterConfig
+  const { bpPerPx } = self.view
   if (!adapterConfig) {
-    return { byIndex, refused: false }
+    return NO_FRAMES
   }
   const scope = refusalScope(ctx)
   try {
@@ -241,19 +256,22 @@ async function fetchFramesData(
         ),
       ),
     )
+    const byIndex = new Map<number, MafFrameRecord[]>()
     for (const { displayedRegionIndex, result } of results) {
       if (isRegionRefused(result)) {
-        return { byIndex: new Map(), refused: true }
+        return { ...NO_FRAMES, problem: { kind: 'tooLarge', bpPerPx } }
       }
       byIndex.set(displayedRegionIndex, result.records)
     }
+    return { byIndex }
   } catch (e) {
     // an abort here is the main batch's refusal cutting the overlay short
-    if (!ctx.isStale() && !isAbortException(e)) {
-      console.error('MAF CDS-frame fetch failed', e)
+    if (ctx.isStale() || isAbortException(e)) {
+      return NO_FRAMES
     }
+    console.error('MAF CDS-frame fetch failed', e)
+    return { ...NO_FRAMES, problem: { kind: 'failed', error: e } }
   }
-  return { byIndex, refused: false }
 }
 
 /**
@@ -274,7 +292,7 @@ export function fetchMafAlignmentData(
         }),
       ),
     commit: batch => {
-      publishBatch(self, batch)
+      publishSamples(self, batch)
       const named = batch.results.find(
         r => r.result.regionData.refSampleId !== undefined,
       )
@@ -300,7 +318,8 @@ function payloadOf<R, T>(
       `MAF batch landed no result for region ${displayedRegionIndex}`,
     )
   }
-  return { data: data(entry.result), frames: entry.frames }
+  const { result, frames, framesProblem } = entry
+  return { data: data(result), frames, framesProblem }
 }
 
 /**
@@ -332,13 +351,15 @@ export async function fetchMafSummaryData(
     return batch
   }
   if (!ctx.isStale() && deepEqual(adapterConfig, self.adapterConfig)) {
-    publishBatch(self, batch)
+    publishSamples(self, batch)
   }
   return {
-    entries: batch.results.map(({ displayedRegionIndex, result, frames }) => ({
-      displayedRegionIndex,
-      payload: { data: result.records, frames },
-    })),
+    entries: batch.results.map(
+      ({ displayedRegionIndex, result, frames, framesProblem }) => ({
+        displayedRegionIndex,
+        payload: { data: result.records, frames, framesProblem },
+      }),
+    ),
     bytes: batch.bytes,
     partial: batch.partial,
   }
