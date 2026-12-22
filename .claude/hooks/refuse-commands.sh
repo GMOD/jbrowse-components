@@ -25,7 +25,9 @@ fi
 # since this hook is in the repo and the runner is one machine's. Named test
 # files, snapshot updates (whose writes must land here), --listTests and
 # anything sent over ssh pass; JB_LOCAL_TESTS=1 is the way through when the
-# runner is unreachable.
+# runner is unreachable. `jb-test-mac`, where installed, takes the same arguments,
+# runs on the Mac when that is free and falls back to `jb-test` by itself, so
+# an agent has one command to run and no machine to choose.
 jest_call="${start}${wrapper}((pnpm[[:space:]]+(run[[:space:]]+)?(test|test-related))|((npx|pnpm exec)[[:space:]]+jest)|([^[:space:]]*node_modules/\.bin/jest))([[:space:]]|$)"
 if command -v jb-test >/dev/null &&
   ! grep -Eq '\bssh\b|JB_LOCAL_TESTS=1|(^|[[:space:]])(-u|--updateSnapshot|--listTests)\b' <<<"$cmd" &&
@@ -46,7 +48,12 @@ if command -v jb-test >/dev/null &&
     [ "$named" -eq 0 ] && multi=yes
   fi
   if [ -n "$multi" ]; then
-    refuse 'Refused: a multi-suite jest run on the laptop. `jb-test` runs the suites this branch changed on ada (`jb-test -- <jest flags>`, `jb-test --all`), queued so parallel agents cannot overrun it. Name test files to run them here; JB_LOCAL_TESTS=1 when ada is unreachable.'
+    if command -v jb-test-mac >/dev/null; then
+      remote=jb-test-mac where='on the Mac when it is free, else on ada'
+    else
+      remote=jb-test where='on ada'
+    fi
+    refuse "Refused: a multi-suite jest run on the laptop. \`$remote\` runs the suites this branch changed $where (\`$remote -- <jest flags>\`, \`$remote --all\`), queued so parallel agents cannot overrun it. Name test files to run them here; JB_LOCAL_TESTS=1 when no remote is reachable."
   fi
 fi
 if grep -Eq "${start}npx[[:space:]]+prettier\b" <<<"$cmd"; then
