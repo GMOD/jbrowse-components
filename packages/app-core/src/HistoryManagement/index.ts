@@ -54,6 +54,10 @@ export function HistoryManagementMixin() {
           return
         }
         const shortcut = historyShortcut(e)
+        if (shortcut) {
+          // canUndo and canRedo know nothing of an edit still waiting to be saved
+          self.history.flushPendingRecord()
+        }
         if (shortcut === 'redo' && self.history.canRedo) {
           self.history.redo()
         } else if (shortcut === 'undo' && self.history.canUndo) {

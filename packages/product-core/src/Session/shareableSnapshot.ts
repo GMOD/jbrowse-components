@@ -8,5 +8,6 @@ import type { AbstractSessionModel } from '@jbrowse/core/util'
  * live session resolves against state that stays behind has a place to go.
  */
 export function getShareableSessionSnapshot(session: AbstractSessionModel) {
+  session.savePendingTrackEdits?.()
   return structuredClone(getSnapshot(session)) as Record<string, unknown>
 }

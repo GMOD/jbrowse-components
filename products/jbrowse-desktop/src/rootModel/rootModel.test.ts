@@ -168,6 +168,38 @@ test('flushSession writes without waiting out the debounce', async () => {
   expect(saveCount()).toBe(1)
 })
 
+test('flushSession writes a track edit the session has not saved yet', async () => {
+  const root = createRootModel()
+  const session = root.session!
+  session.addSessionTrackConf({
+    trackId: 't1',
+    type: 'FeatureTrack',
+    name: 'Original name',
+    assemblyNames: ['volvox'],
+  })
+  session
+    .getEditableTrackConfig(
+      't1',
+      root.pluginManager.pluggableConfigSchemaType('track'),
+    )!
+    .setSlot('name', 'Edited name')
+
+  await root.flushSession()
+
+  expect(mockInvokeIpc).toHaveBeenLastCalledWith(
+    'saveSession',
+    SESSION_PATH,
+    expect.objectContaining({
+      defaultSession: expect.objectContaining({
+        trackConfigDeltas: {
+          t1: expect.objectContaining({ name: 'Edited name' }),
+        },
+      }),
+    }),
+    expect.anything(),
+  )
+})
+
 test('flushSession reports a failed save rather than rejecting', async () => {
   // it is awaited on the way out of the app; a rejection here would be an
   // unhandled one, and would strand the quit that is waiting on it

@@ -37,17 +37,19 @@ function isViewportPatch(path: string) {
 }
 
 /**
- * The one thing a whole-tree apply asks of its target beyond being a node: a
- * chance to take out, through a door that already knows how, the nodes the
- * incoming snapshot is about to destroy where they stand.
+ * What a history asks of its target beyond being a node: before a whole-tree
+ * apply, a chance to take out, through a door that already knows how, the nodes
+ * the incoming snapshot is about to destroy where they stand; and before the
+ * history is read, to write the edits its snapshot does not hold yet.
  *
  * Duck-typed because core cannot import product-core, where the session's views
- * and their teardown live. Anything else this is pointed at leaves it undefined
- * and the call is a no-op.
+ * and their teardown live. Anything else this is pointed at leaves them
+ * undefined and the calls are no-ops.
  */
 interface SnapshotTarget extends IStateTreeNode {
   focusedViewId?: string
   takeOutViewsMissingFrom?: (snapshot: unknown) => void
+  savePendingTrackEdits?: () => void
 }
 
 /**
@@ -179,6 +181,7 @@ const TimeTraveller = types
         self.hasPendingRecord = value
       },
       flushPendingRecord() {
+        targetStore?.savePendingTrackEdits?.()
         if (debounceTimer) {
           clearTimeout(debounceTimer)
           debounceTimer = undefined

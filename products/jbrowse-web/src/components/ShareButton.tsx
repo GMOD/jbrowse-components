@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 
 import { alpha } from '@jbrowse/core/ui/palette'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { getShareableSessionSnapshot } from '@jbrowse/product-core'
 import ShareIcon from '@mui/icons-material/Share'
 import { Button } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -31,7 +32,9 @@ const ShareDialog = lazy(() => import('./ShareDialog.tsx'))
 const ShareButton = observer(function ShareButton(props: {
   session: SessionWithShareURL
 }) {
-  const [open, setOpen] = useState(false)
+  // Snapshotted once on open, so the session changing under the dialog does
+  // not re-upload it
+  const [snap, setSnap] = useState<Record<string, unknown>>()
   const { session } = props
   const { classes } = useStyles()
 
@@ -44,17 +47,18 @@ const ShareButton = observer(function ShareButton(props: {
         startIcon={<ShareIcon />}
         classes={{ root: classes.shareButton }}
         onClick={() => {
-          setOpen(true)
+          setSnap(getShareableSessionSnapshot(session))
         }}
       >
         Share
       </Button>
-      {open ? (
+      {snap ? (
         <Suspense fallback={null}>
           <ShareDialog
             session={session}
+            snap={snap}
             handleClose={() => {
-              setOpen(false)
+              setSnap(undefined)
             }}
           />
         </Suspense>

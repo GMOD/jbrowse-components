@@ -4,6 +4,7 @@ import { destroy, isAlive } from '@jbrowse/mobx-state-tree'
 import corePlugins from '../corePlugins.ts'
 import sessionModelFactory from '../sessionModel/index.ts'
 import rootModelFactory from './rootModel.ts'
+import { editTrackName } from './test_util.ts'
 
 jest.mock('../makeWorkerInstance', () => () => {})
 
@@ -64,6 +65,31 @@ test('a plugin install still reloads when sessionStorage is full', async () => {
 
   expect(reloads).toHaveLength(1)
   expect(reloads[0]).toEqual(expect.objectContaining({ name: 'testSession' }))
+})
+
+test('a plugin install reloads with an edit the session has not saved yet', async () => {
+  const root = makeRoot()
+  const reloads: Record<string, unknown>[] = []
+  root.setReloadPluginManagerCallback((_config, session) => {
+    reloads.push(session)
+  })
+
+  root.setPluginsUpdated()
+  await new Promise(r => {
+    setTimeout(r, 200)
+  })
+  editTrackName(root, 'Edited name')
+  await new Promise(r => {
+    setTimeout(r, 800)
+  })
+
+  expect(reloads).toEqual([
+    expect.objectContaining({
+      trackConfigDeltas: {
+        t1: expect.objectContaining({ name: 'Edited name' }),
+      },
+    }),
+  ])
 })
 
 test('a sessionStorage quota that stays exceeded is reported once, by name', async () => {

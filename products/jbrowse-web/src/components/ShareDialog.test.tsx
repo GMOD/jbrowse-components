@@ -5,12 +5,7 @@ import { buildShareUrl } from './buildShareUrl.ts'
 
 import type { SessionWithShareURL } from '@jbrowse/core/util'
 
-// the dialog's only read of the live session; the baked snapshot is irrelevant
-// here, and producing a real one needs a whole app
-let mockSnapshot: Record<string, unknown> = { name: 'a session' }
-jest.mock('@jbrowse/product-core', () => ({
-  getShareableSessionSnapshot: () => mockSnapshot,
-}))
+let snap: Record<string, unknown> = { name: 'a session' }
 
 // short mode would POST to the share server; the link's shape is
 // buildShareUrl.test.ts's business
@@ -23,7 +18,7 @@ jest.mock('./buildShareUrl.ts', () => ({
 const mockBuild = buildShareUrl as jest.Mock
 
 afterEach(() => {
-  mockSnapshot = { name: 'a session' }
+  snap = { name: 'a session' }
   mockBuild.mockClear()
 })
 
@@ -41,7 +36,7 @@ async function renderDialog(mode = 'long', handleClose = () => {}) {
     '/app/?config=conf.json&session=local-abc',
   )
   const utils = render(
-    <ShareDialog session={session} handleClose={handleClose} />,
+    <ShareDialog session={session} snap={snap} handleClose={handleClose} />,
   )
   // the buttons are disabled until the link is assembled
   await waitFor(() => {
@@ -100,7 +95,7 @@ test('the link is built from the page URL captured on open', async () => {
 
   expect(mockBuild).toHaveBeenCalledWith(
     'long',
-    mockSnapshot,
+    snap,
     'https://share.example/',
     'http://localhost/app/?config=conf.json&session=local-abc',
   )
@@ -138,7 +133,7 @@ test.each(['short', 'long'])(
 // a blob-backed track is in the sender's browser only, so the link carries a
 // config with nothing behind it
 test('warns about tracks the recipient cannot load', async () => {
-  mockSnapshot = {
+  snap = {
     sessionTracks: [
       {
         trackId: 't1',
@@ -159,7 +154,7 @@ test('warns about tracks the recipient cannot load', async () => {
 })
 
 test('no warning when everything is a URL', async () => {
-  mockSnapshot = {
+  snap = {
     sessionTracks: [
       {
         trackId: 't2',

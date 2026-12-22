@@ -5,6 +5,7 @@ import corePlugins from '../corePlugins.ts'
 import sessionModelFactory from '../sessionModel/index.ts'
 import { staleSessionIds } from './persistence.ts'
 import rootModelFactory from './rootModel.ts'
+import { editTrackName } from './test_util.ts'
 
 jest.mock('../makeWorkerInstance', () => () => {})
 
@@ -74,6 +75,16 @@ test('unload writes the latest name, not the one from the last debounce tick', (
   unload()
 
   expect(storedSessionName()).toBe('renamed since')
+})
+
+test('unload writes a track edit its session has not saved yet', () => {
+  const root = makeRoot()
+  editTrackName(root, 'Edited name')
+  unload()
+
+  expect(JSON.parse(sessionStorage.getItem('current')!)).toMatchObject({
+    session: { trackConfigDeltas: { t1: { name: 'Edited name' } } },
+  })
 })
 
 test('a destroyed root model stops writing on unload', () => {

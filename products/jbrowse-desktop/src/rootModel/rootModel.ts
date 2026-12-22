@@ -109,6 +109,13 @@ function getSaveSession(model: BaseRootModel): SessionSnap {
   }
 }
 
+// The autosave reads getSaveSession, since an edit still pending wakes it again
+// once saved; a save with no later one to follow it takes this.
+function getFinalSaveSession(model: BaseRootModel) {
+  model.session?.savePendingTrackEdits?.()
+  return getSaveSession(model)
+}
+
 function reportError(
   session:
     | { notifyError: (message: string, error: unknown) => void }
@@ -263,7 +270,7 @@ export default function rootModelFactory({
           if (sessionPath) {
             try {
               if (session) {
-                await self.saveSession(getSaveSession(self))
+                await self.saveSession(getFinalSaveSession(self))
               }
               await self.openNewSessionCallback(sessionPath)
             } catch (e) {
@@ -290,7 +297,7 @@ export default function rootModelFactory({
             const { session } = self
             if (session) {
               try {
-                await self.saveSession(getSaveSession(self))
+                await self.saveSession(getFinalSaveSession(self))
               } catch (e) {
                 reportError(session, e)
               }
@@ -426,11 +433,11 @@ export default function rootModelFactory({
                               // saved again, since edits made while it was
                               // written autosaved to the old one
                               await self.saveSession(
-                                getSaveSession(self),
+                                getFinalSaveSession(self),
                                 filePath,
                               )
                               self.setSessionPath(filePath)
-                              await self.saveSession(getSaveSession(self))
+                              await self.saveSession(getFinalSaveSession(self))
                             }
                           } catch (e) {
                             reportError(self.session, e)
@@ -444,7 +451,7 @@ export default function rootModelFactory({
                           queueSessionDialog(self.session, (session, done) => [
                             ExportToWebDialog,
                             {
-                              snapshot: getSaveSession(self),
+                              snapshot: getFinalSaveSession(self),
                               session,
                               forms: hydratedForms(
                                 pluginManager,

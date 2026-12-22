@@ -120,7 +120,16 @@ deleted. A saver owned by a consumer missed what that consumer did not see:
 
 A pending save is dropped when the id no longer resolves to the copy it was
 scheduled for, which is how an undo's replaced copy is kept from writing the
-undone value back. `showTrackGeneric` also saves at once
+undone value back.
+
+**Whatever reads or replaces the session's snapshot calls
+`savePendingTrackEdits` first**: undo and redo (`flushPendingRecord`), the share
+and export snapshot, a session switch, a plugin reload, a page unload and
+Desktop's save on close. An undo inside the wait otherwise reverts the change
+before the edit and loses the redo. An autosave does not call it: the save, when
+it lands, wakes the autosave again.
+
+`showTrackGeneric` also saves at once
 (`persistConfigurationNow`), so an open with settings is one undo step, as
 [ADR-157](adr-157-a-row-displays-arrangement-is-the-rows-config-object.md)
 has every arrangement writer do.

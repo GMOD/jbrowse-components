@@ -1,5 +1,5 @@
 import PluginManager from '@jbrowse/core/PluginManager'
-import { destroy, isAlive } from '@jbrowse/mobx-state-tree'
+import { destroy, getSnapshot, isAlive } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
 import corePlugins from '../corePlugins.ts'
@@ -8,6 +8,7 @@ import { claimSessionId } from '../sessionLock.ts'
 import sessionModelFactory from '../sessionModel/index.ts'
 import { saveSessionSnapshot } from './persistence.ts'
 import rootModelFactory from './rootModel.ts'
+import { editTrackName } from './test_util.ts'
 
 import type { SessionDBHandle } from '../sessionDbOps.ts'
 
@@ -77,6 +78,22 @@ test('opening a copy saves the session it replaces first', async () => {
   expect(savedNames).toEqual(['open session'])
   expect(root.session?.name).toBe('dropped')
   expect(root.session?.id).not.toBe('from-file')
+})
+
+test('the session a copy replaces is saved with an edit made just before', async () => {
+  const root = makeRoot()
+  let saved: unknown
+  jest.mocked(saveSessionSnapshot).mockImplementation(async session => {
+    saved = getSnapshot(session)
+    return undefined
+  })
+
+  editTrackName(root, 'Edited name')
+  await root.openSessionCopy({ name: 'dropped' })
+
+  expect(saved).toMatchObject({
+    trackConfigDeltas: { t1: { name: 'Edited name' } },
+  })
 })
 
 test('a failed save keeps the old session open and says why', async () => {

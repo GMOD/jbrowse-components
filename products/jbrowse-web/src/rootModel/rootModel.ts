@@ -283,6 +283,7 @@ export default function RootModel({
         // pending tick reads the *new* session and they are lost for good. A
         // throw here is meant to stop the swap.
         const flushOutgoingSession = async () => {
+          self.session?.savePendingTrackEdits()
           const flushed =
             self.session &&
             (await saveSessionSnapshot(self.session, self.configPath))
@@ -521,6 +522,7 @@ export default function RootModel({
                   icon: FileCopyIcon,
                   onClick: () => {
                     if (self.session) {
+                      self.session.savePendingTrackEdits()
                       const snap = getSnapshot<Session>(self.session)
                       void self.openSessionCopy({
                         ...snap,

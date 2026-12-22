@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { editableConfig } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { getShareableSessionSnapshot } from '@jbrowse/product-core'
 import { reaction } from 'mobx'
 
 import configSnapshot from '../../test_data/volvox/config.json' with { type: 'json' }
@@ -731,6 +732,101 @@ test.each([
     }
   },
 )
+
+// The session holds an edit back 400 ms after the last one, and nothing that
+// takes or applies a snapshot may miss it meanwhile.
+async function openTrackWithFakeTimers(adminMode = false) {
+  const { rootModel } = await getPluginManager(undefined, adminMode)
+  const session = rootModel.session!
+  const view = session.views[0] as LinearGenomeViewModel
+  await view.launchTrack(TRACK_ID)
+  jest.advanceTimersByTime(1000)
+  return {
+    rootModel,
+    session,
+    config: () =>
+      view.tracks[0]!.configuration as AnyConfigurationModel & {
+        setSlot: (slot: string, value: unknown) => void
+      },
+  }
+}
+
+test('undo right after an edit takes back that edit, and redo returns it', async () => {
+  jest.useFakeTimers()
+  try {
+    const { rootModel, session, config } = await openTrackWithFakeTimers()
+    const { history } = rootModel
+    const originalName = readConfObject(config(), 'name')
+    session.setName('Renamed')
+    jest.advanceTimersByTime(1000)
+    const steps = history.undoIdx
+
+    config().setSlot('name', 'Edited name')
+    history.undo()
+    jest.advanceTimersByTime(1000)
+
+    expect(session.name).toBe('Renamed')
+    expect(readConfObject(config(), 'name')).toBe(originalName)
+    expect(history.undoIdx).toBe(steps)
+    expect(history.canRedo).toBe(true)
+
+    history.redo()
+    expect(readConfObject(config(), 'name')).toBe('Edited name')
+    expect(history.canRedo).toBe(false)
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+test('Ctrl+Z right after the first change of a session takes it back', async () => {
+  jest.useFakeTimers()
+  try {
+    const { rootModel, config } = await openTrackWithFakeTimers()
+    const originalName = readConfObject(config(), 'name')
+    rootModel.history.initialize()
+
+    config().setSlot('name', 'Edited name')
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'z', code: 'KeyZ', ctrlKey: true }),
+    )
+
+    expect(readConfObject(config(), 'name')).toBe(originalName)
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+test('a session shared or exported right after an edit has the edit', async () => {
+  jest.useFakeTimers()
+  try {
+    const { session, config } = await openTrackWithFakeTimers()
+    config().setSlot('name', 'Edited name')
+    expect(getShareableSessionSnapshot(session)).toMatchObject({
+      trackConfigDeltas: { [TRACK_ID]: { name: 'Edited name' } },
+    })
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+test('saving track settings to the config takes an edit made just before', async () => {
+  jest.useFakeTimers()
+  try {
+    const { session, config } = await openTrackWithFakeTimers(true)
+    config().setSlot('name', 'Edited name')
+    jest.advanceTimersByTime(1000)
+    config().setSlot('description', 'Edited description')
+    session.promoteTrackConfigDeltas()
+    expect(
+      session.jbrowse.tracks.find(t => t.trackId === TRACK_ID),
+    ).toMatchObject({
+      name: 'Edited name',
+      description: 'Edited description',
+    })
+  } finally {
+    jest.useRealTimers()
+  }
+})
 
 test('an edit made after an undo does not reinstate the undone one', async () => {
   jest.useFakeTimers()

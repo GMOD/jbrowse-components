@@ -1,4 +1,5 @@
 import PluginManager, { corePluginRecords } from '@jbrowse/core/PluginManager'
+import { setConf } from '@jbrowse/core/configuration'
 import { pluginUrl } from '@jbrowse/core/pluginDefinitions'
 
 import corePlugins from '../corePlugins.ts'
@@ -108,4 +109,26 @@ export async function createTestSessionAsync(args?: CreateTestSessionArgs) {
   const built = buildTestRoot(args)
   await built.pluginManager.preloadSessionTypes(built.snapshot)
   return finishTestSession(built)
+}
+
+/**
+ * Adds a track `t1` to the session and renames it in its working copy, the way
+ * a settings control does, leaving the session's 400 ms save pending.
+ */
+export function editTrackName(
+  root: { pluginManager: PluginManager; session?: WebSessionModel },
+  name: string,
+) {
+  const session = root.session!
+  session.addSessionTrackConf({
+    trackId: 't1',
+    type: 'FeatureTrack',
+    name: 'Original name',
+    assemblyNames: ['volvox'],
+  })
+  const config = session.getEditableTrackConfig(
+    't1',
+    root.pluginManager.pluggableConfigSchemaType('track'),
+  )!
+  setConf(config, 'name', name)
 }

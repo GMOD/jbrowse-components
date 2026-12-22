@@ -4,6 +4,7 @@ import {
   sessionLastUsed,
 } from '@jbrowse/app-core'
 import { getSnapshot, isAlive } from '@jbrowse/mobx-state-tree'
+import { getShareableSessionSnapshot } from '@jbrowse/product-core'
 import { autorun } from 'mobx'
 
 import { getSessionDB } from '../sessionDB.ts'
@@ -295,6 +296,7 @@ function setupUnloadFlush(self: WebRootModel) {
     // of an unload handler is a bad way to find out
     if (session && isAlive(self)) {
       try {
+        session.savePendingTrackEdits()
         writeSessionSnapshot(getSnapshot(session))
       } catch {
         // nothing useful left to do with it
@@ -361,7 +363,7 @@ export function setupSessionStorageAutosave(self: WebRootModel) {
               structuredClone(
                 getSnapshot<Record<string, unknown>>(self.jbrowse),
               ),
-              structuredClone(sessionSnap),
+              getShareableSessionSnapshot(s),
             )
           }
         }

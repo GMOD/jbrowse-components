@@ -246,6 +246,10 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
        * `getEditableTrackConfig`.
        */
       editableTrackConfigs: new Map<string, EditableTrackConfig>(),
+      /**
+       * The save each edited working copy is waiting on, with its timer.
+       */
+      pendingTrackSaves: new Map<() => void, ReturnType<typeof setTimeout>>(),
     }))
     .views(self => {
       // Memoize merged configs per (base object, delta value) pair so the tracks
@@ -315,32 +319,27 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         IAnyType,
         (trackId: string) => AnyConfigurationModel | undefined
       >()
-      const pendingSaves = new WeakMap<
-        IAnyStateTreeNode,
-        ReturnType<typeof setTimeout>
-      >()
       function savesItsEdits(
         trackId: string,
         schemaType: IAnyType,
         node: AnyConfigurationModel,
       ) {
+        const pending = self.pendingTrackSaves
+        const save = () => {
+          clearTimeout(pending.get(save))
+          pending.delete(save)
+          // a copy an undo or a session restore has since replaced
+          // would write the undone value back
+          if (
+            isAlive(self) &&
+            editableTrackConfig(trackId, schemaType) === node
+          ) {
+            self.updateTrackConfiguration(getSnapshot<PlainTrackConfig>(node))
+          }
+        }
         onPatch(node, () => {
-          clearTimeout(pendingSaves.get(node))
-          pendingSaves.set(
-            node,
-            setTimeout(() => {
-              // a copy an undo or a session restore has since replaced
-              // would write the undone value back
-              if (
-                isAlive(self) &&
-                editableTrackConfig(trackId, schemaType) === node
-              ) {
-                self.updateTrackConfiguration(
-                  getSnapshot<PlainTrackConfig>(node),
-                )
-              }
-            }, 400),
-          )
+          clearTimeout(pending.get(save))
+          pending.set(save, setTimeout(save, 400))
         })
         return node
       }
@@ -447,7 +446,8 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * otherwise a private working copy of its current frozen (base+delta)
          * config, so a shown track's in-place quick-edits (setSlot) mutate
          * this copy and never the shared frozen base (see ADR-032). The session
-         * saves an edit to the copy as a delta 400 ms after the last one.
+         * saves an edit to the copy as a delta 400 ms after the last one, or
+         * when `savePendingTrackEdits` asks.
          * Called by TrackConfigurationReference during lazy hydration.
          *
          * Cached against the resolved config it was built from, not by trackId
@@ -807,6 +807,19 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
 
         /**
          * #action
+         * Save the track edits still waiting out their 400 ms. Undo, a share
+         * link, an export and the save a closing session makes call it before
+         * they read the session's snapshot; an autosave need not, since the
+         * save itself wakes it.
+         */
+        savePendingTrackEdits() {
+          for (const save of [...self.pendingTrackSaves.keys()]) {
+            save()
+          }
+        },
+
+        /**
+         * #action
          * Write this session's track edits into the base configs — the
          * config.json an admin server hands every visitor — and drop the
          * deltas they were held in. One track's, or every track's when
@@ -818,6 +831,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           if (!self.adminMode) {
             throw new Error('only an admin can save track settings to config')
           }
+          this.savePendingTrackEdits()
           const promotable = self.promotableTrackIds
           const ids =
             trackId === undefined

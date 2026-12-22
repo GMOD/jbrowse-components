@@ -7,7 +7,6 @@ import { localStorageGetItem, localStorageSetItem } from '@jbrowse/core/util'
 import { copyTextWithSession } from '@jbrowse/core/util/copyText'
 import { toProtocolUrl } from '@jbrowse/core/util/jbrowseProtocol'
 import { useFetch } from '@jbrowse/core/util/useFetch'
-import { getShareableSessionSnapshot } from '@jbrowse/product-core'
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import LaunchIcon from '@mui/icons-material/Launch'
@@ -46,16 +45,15 @@ function storedMode(): SessionShareMode {
 const ShareDialog = observer(function ShareDialog({
   handleClose,
   session,
+  snap,
 }: {
   handleClose: () => void
   session: SessionWithShareURL
+  snap: Record<string, unknown>
 }) {
   const [infoDialogOpen, setInfoDialogOpen] = useState(false)
   const [jsonDialogOpen, setJsonDialogOpen] = useState(false)
   const [mode, setMode] = useState(storedMode)
-  // Snapshotted once on open, so the session changing under the dialog does
-  // not re-upload it
-  const [snap] = useState(() => getShareableSessionSnapshot(session))
   const localFileNames = findLocalFileNames(snap)
   // The bookmark button below has to put the share URL in the address bar — a
   // browser can only bookmark what is there. Nothing put the page's own URL
