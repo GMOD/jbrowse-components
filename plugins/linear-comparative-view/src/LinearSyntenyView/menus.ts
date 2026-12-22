@@ -16,7 +16,7 @@ import type { LodTier, MenuTrack } from '@jbrowse/synteny-core'
 // model, so the model chain passes `self` with no cast.
 
 interface RemoveRowModel {
-  views: { assemblyNames: string[] }[]
+  views: { assemblyDisplayNames: string[] }[]
   removeRow: (idx: number) => void
 }
 
@@ -114,7 +114,7 @@ export function compactViewsMenuItems(model: CompactViewsModel): MenuItem[] {
 }
 
 interface TracksMenuModel {
-  views: { assemblyNames: string[] }[]
+  views: { assemblyDisplayNames: string[] }[]
   levels: (TrackActionView & IAnyStateTreeNode & { tracks: MenuTrack[] })[]
 }
 

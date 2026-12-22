@@ -9,7 +9,7 @@ import type { LinearSyntenyViewModel } from '../model.ts'
 
 function stack(assemblies: string[]) {
   const model = observable({
-    views: assemblies.map(name => ({ assemblyNames: [name] })),
+    views: assemblies.map(name => ({ assemblyDisplayNames: [name] })),
     diagonalizeAnchorRow: 0,
     setDiagonalizeAnchorRow: action((row: number) => {
       model.diagonalizeAnchorRow = row

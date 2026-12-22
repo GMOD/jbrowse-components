@@ -24,8 +24,8 @@ function click(items: MenuItem[], label: string) {
 function makeModel(assemblyNamesPerView: string[][]) {
   return {
     activateTrackSelector: jest.fn(),
-    views: assemblyNamesPerView.map(assemblyNames => ({
-      assemblyNames,
+    views: assemblyNamesPerView.map(assemblyDisplayNames => ({
+      assemblyDisplayNames,
       activateTrackSelector: jest.fn(),
     })),
   }

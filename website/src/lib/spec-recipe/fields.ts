@@ -2348,7 +2348,7 @@ export const viewFields: Record<string, FieldRecipe> = {
         ? rowLabels(
             rows.map(r => {
               const assembly = asString(asRecord(r)?.assembly)
-              return { assemblyNames: assembly ? [assembly] : [] }
+              return { assemblyDisplayNames: assembly ? [assembly] : [] }
             }),
           )[value]
         : undefined

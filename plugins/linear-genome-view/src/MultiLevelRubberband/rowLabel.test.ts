@@ -1,7 +1,7 @@
 import { rowLabels } from './rowLabel.ts'
 
 const views = (names: string[][]) =>
-  names.map(assemblyNames => ({ assemblyNames }))
+  names.map(assemblyDisplayNames => ({ assemblyDisplayNames }))
 
 test('the ordinary pairwise view is just the two assembly names', () => {
   expect(rowLabels(views([['hg38'], ['mm39']]))).toEqual(['hg38', 'mm39'])
@@ -9,6 +9,13 @@ test('the ordinary pairwise view is just the two assembly names', () => {
 
 test('a row whose assembly has not landed yet is named by position', () => {
   expect(rowLabels(views([['hg38'], []]))).toEqual(['hg38', 'Row 2'])
+})
+
+test('a row showing several assemblies names them all', () => {
+  expect(rowLabels(views([['hg38', 'mm39'], ['hg38']]))).toEqual([
+    'hg38, mm39',
+    'hg38',
+  ])
 })
 
 test('only the repeated name pays for the row number', () => {

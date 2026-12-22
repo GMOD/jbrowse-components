@@ -37,9 +37,7 @@ const HeaderSearchBoxRow = observer(function HeaderSearchBoxRow({
   sideBySide: boolean
 }) {
   const { classes } = useStyles()
-  const labels = rowLabels(
-    views.map(v => ({ assemblyNames: v.assemblyDisplayNames })),
-  )
+  const labels = rowLabels(views)
   return (
     <span
       className={cx(

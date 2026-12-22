@@ -8,7 +8,7 @@ import type { MenuItem } from '@jbrowse/core/ui'
 
 interface TrackSelectorModel {
   views: {
-    assemblyNames: string[]
+    assemblyDisplayNames: string[]
     activateTrackSelector: () => void
   }[]
   activateTrackSelector: (level: number) => void
