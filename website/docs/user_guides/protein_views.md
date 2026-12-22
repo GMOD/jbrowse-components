@@ -126,7 +126,8 @@ On hg38, UCSC projects UniProt's annotations onto the genome, and
 genomes.jbrowse.org hosts them as tracks: **UniProt - Domains**, **Chains**,
 **Mutations** and **AA Modifications**. The track draws a domain once per
 isoform. To keep one record, choose **Filter by → Edit filters...** in the track
-menu and type the gene's reviewed entry, here for _NLRP1_:
+menu, type the gene's reviewed entry into the large box, here for _NLRP1_, and
+press **Apply**:
 
 ```js
 feature.uniProtId == 'Q9C000'

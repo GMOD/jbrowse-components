@@ -114,10 +114,11 @@ Many proteins have no experimental structure. _VviAGL11_ is a grapevine gene in
 which one change, arginine 197 to leucine, is linked to seedless grapes; NCBI
 and the browser call it _MADS5_
 ([Royo et al. 2018](https://doi.org/10.1104/pp.18.00259)).
-[Open it at residue 197](https://genomes.jbrowse.org/protein-browser/?gene=AGL11&ref=29760&residue=197),
-and the model opens colored by AlphaFold's confidence: dark blue is very high,
-light blue confident, yellow low and orange very low. The yellow and orange
-parts have no reliable shape, so a residue's position there means little.
+[Focus the protein browser on residue 197](https://genomes.jbrowse.org/protein-browser/?gene=AGL11&ref=29760&residue=197)
+and click **Open in JBrowse ↗**. The model opens colored by AlphaFold's
+confidence: dark blue is very high, light blue confident, yellow low and orange
+very low. The yellow and orange parts have no reliable shape, so a residue's
+position there means little.
 
 <Figure src="/img/protein/agl11_codon_hover.png" caption="VviAGL11 codon 197 on the gene, in its alignment, and on the AlphaFold model, where confidence falls from blue to orange." />
 
