@@ -346,8 +346,8 @@ const SessionLoader = types
             console.error(e)
             this.setPluginManagerError(e)
             build.abort()
+            markPermanentPluginLoadFinished()
           }
-          markPermanentPluginLoadFinished()
         },
       )
     },

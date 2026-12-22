@@ -5,8 +5,10 @@
 // can open.
 
 import { parseSessionSpecUrl, type ParsedSessionSpec } from '@jbrowse/app-core'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { when } from 'mobx'
 
-import { createPluginManager } from './createPluginManager.ts'
+import SessionLoader from './SessionLoader.ts'
 import { createSessionLoaderFromUrl } from './createSessionLoader.ts'
 
 jest.mock('./makeWorkerInstance', () => () => {})
@@ -54,19 +56,15 @@ function fromAppCore(url: string): Resolved {
   }
 }
 
-async function fromJbrowseWeb(): Promise<Resolved> {
+function fromJbrowseWeb(): Resolved {
   const loader = createSessionLoaderFromUrl(0)
-  await loader.loadSessionByType()
-  const source = loader.sessionSource
-  if (source?.type === 'error') {
-    throw source.error
-  }
+  const { link } = loader
   const common = {
     configUrl: resolveConfigUrl(loader.configPath),
     sessionName: loader.sessionName,
   }
-  if (source?.type === 'spec') {
-    const { spec, notice, hubUrl } = source
+  if (link.type === 'spec') {
+    const { spec, notice, hubUrl } = link
     return {
       ...common,
       notice,
@@ -76,12 +74,12 @@ async function fromJbrowseWeb(): Promise<Resolved> {
       sessionConnections: spec.sessionConnections ?? [],
     }
   }
-  throw new Error(`jbrowse-web resolved this to "${source?.type}"`)
+  throw new Error(`jbrowse-web resolved this to "${link.type}"`)
 }
 
-async function bothResolve(url: string) {
+function bothResolve(url: string) {
   setUrl(url)
-  const web = await fromJbrowseWeb()
+  const web = fromJbrowseWeb()
   // the absolute form, which is what an external holder of the link has
   const core = fromAppCore(window.location.href)
   return { web, core }
@@ -147,15 +145,15 @@ describe('the two URL parsers agree', () => {
       'a spec in the hash fragment',
       '/#session=spec-{"views":[{"type":"DotplotView"}]}',
     ],
-  ])('on %s', async (_name, url) => {
-    const { web, core } = await bothResolve(url)
+  ])('on %s', (_name, url) => {
+    const { web, core } = bothResolve(url)
     expect(web).toEqual(core)
   })
 
   // the shorthand is the branch that ranks below the hub in both, so a link
   // carrying both must navigate INSIDE the hub in both rather than replacing it
-  test('a hub outranks the shorthand in both', async () => {
-    const { web, core } = await bothResolve(
+  test('a hub outranks the shorthand in both', () => {
+    const { web, core } = bothResolve(
       '/?config=none&hubURL=https://example.com/hub.txt&assembly=hubAsm&loc=chr1:1-100',
     )
     expect(web).toEqual(core)
@@ -197,41 +195,36 @@ describe('the disagreements are deliberate', () => {
   // ...and jbrowse-web does handle it, by navigating the config's own
   // defaultSession. The asymmetry is the point: app-core builds a spec, and a
   // spec replaces the session rather than navigating one the config supplied.
-  test('jbrowse-web handles &extendSession=true by extending the default session', async () => {
+  test('jbrowse-web handles &extendSession=true by extending the default session', () => {
     setUrl('/?assembly=volvox&loc=ctgA:1-100&extendSession=true')
-    const loader = createSessionLoaderFromUrl(0)
-    await loader.loadSessionByType()
-    expect(loader.sessionSource?.type).toBe('extend')
+    expect(createSessionLoaderFromUrl(0).link.type).toBe('extend')
   })
 
   test.each(['/?config=test_data/volvox/config.json', '/?loc=', '/?assembly='])(
     '%s, a default session in jbrowse-web, is refused with a usable message',
-    async url => {
+    url => {
       setUrl(url)
       expect(() => parseSessionSpecUrl(window.location.href)).toThrow(
         /no session in it/,
       )
-      const loader = createSessionLoaderFromUrl(0)
-      await loader.loadSessionByType()
-      expect(loader.sessionSource?.type).toBe('default')
+      expect(createSessionLoaderFromUrl(0).link.type).toBe('default')
     },
   )
 })
 
 async function bootSnackbar() {
-  const loader = createSessionLoaderFromUrl(0)
-  loader.setConfigAndPlugins(
-    {
+  const loader = SessionLoader.create({
+    ...getSnapshot(createSessionLoaderFromUrl(0)),
+    configSnapshot: {
       configuration: {
         rpc: { defaultDriver: 'MainThreadRpcDriver' },
         disableAnalytics: true,
       },
     },
-    [],
-  )
-  await loader.loadSessionByType()
-  const pluginManager = await createPluginManager(loader, () => {})
-  return pluginManager.rootModel?.session
+  })
+  loader.activate(() => {})
+  await when(() => !!loader.pluginManager)
+  return loader.pluginManager!.rootModel?.session
 }
 
 function appCoreError(url: string) {
@@ -272,13 +265,8 @@ describe('a malformed link', () => {
   ])('%s: web reports what app-core reports', async (_name, url) => {
     setUrl(url)
     const expected = appCoreError(window.location.href)
-    const loader = createSessionLoaderFromUrl(0)
-    await loader.loadSessionByType()
-    const source = loader.sessionSource
-    expect(source?.type).toBe('error')
-    expect(source?.type === 'error' ? `${source.error}` : undefined).toBe(
-      expected,
-    )
+    const { link } = createSessionLoaderFromUrl(0)
+    expect(link.type === 'error' && `${link.error}`).toBe(expected)
     const session = await bootSnackbar()
     expect(session).toMatchObject({
       snackbarMessages: [

@@ -10,10 +10,11 @@ import {
 } from '@jbrowse/app-core'
 import PluginManager from '@jbrowse/core/PluginManager'
 import { isSessionModelWithConnections } from '@jbrowse/core/util'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { when } from 'mobx'
 
+import SessionLoader from './SessionLoader.ts'
 import corePlugins from './corePlugins.ts'
-import { createPluginManager } from './createPluginManager.ts'
 import { createSessionLoaderFromUrl } from './createSessionLoader.ts'
 import rootModelFactory from './rootModel/rootModel.ts'
 import sessionModelFactory from './sessionModel/index.ts'
@@ -98,19 +99,18 @@ function loadHubLink(
 // the whole web route: address bar, loader, plugin manager, session
 async function openWebLink(query: string) {
   window.history.replaceState(null, '', `/?config=none&${query}`)
-  const loader = createSessionLoaderFromUrl(0)
-  loader.setConfigAndPlugins(
-    {
+  const loader = SessionLoader.create({
+    ...getSnapshot(createSessionLoaderFromUrl(0)),
+    configSnapshot: {
       configuration: {
         rpc: { defaultDriver: 'MainThreadRpcDriver' },
         disableAnalytics: true,
       },
     },
-    [],
-  )
-  await loader.loadSessionByType()
-  const pluginManager = await createPluginManager(loader, () => {})
-  return pluginManager.rootModel?.session
+  })
+  loader.activate(() => {})
+  await when(() => !!loader.pluginManager)
+  return loader.pluginManager!.rootModel?.session
 }
 
 function message(text: unknown) {

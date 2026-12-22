@@ -1,5 +1,8 @@
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
+import { when } from 'mobx'
 
+import SessionLoader from './SessionLoader.ts'
 import { buildShareUrl } from './components/buildShareUrl.ts'
 import { createSessionLoaderFromUrl } from './createSessionLoader.ts'
 import { prefetchConfig } from './prefetchConfig.ts'
@@ -87,6 +90,17 @@ function mockShareService() {
   }
 }
 
+// CONFIG names the share service the link's session is read from
+async function loadPage() {
+  const loader = SessionLoader.create({
+    ...getSnapshot(createSessionLoaderFromUrl(Date.now())),
+    configSnapshot: CONFIG,
+  })
+  loader.activate(() => {})
+  await when(() => loader.ready)
+  return loader
+}
+
 // Builds a link for `mode`, navigates to it, and resolves it the way a fresh
 // page load would.
 async function roundTrip(mode: SessionShareMode) {
@@ -98,12 +112,7 @@ async function roundTrip(mode: SessionShareMode) {
   )
 
   window.history.replaceState(null, '', url)
-  const loader = createSessionLoaderFromUrl(Date.now())
-  // what fetchConfig would have committed; decodeImportedSession reads the share
-  // service's location back out of it
-  await loader.loadConfigAndPlugins(CONFIG)
-  await loader.loadSessionByType()
-  return { loader, url }
+  return { loader: await loadPage(), url }
 }
 
 test.each(['short', 'long'] as const)(
@@ -189,9 +198,7 @@ test('a short link main.js requested as the config arrived is read once', async 
     await waitFor(() => {
       expect(loads()).toHaveLength(1)
     })
-    const loader = createSessionLoaderFromUrl(Date.now())
-    await loader.loadConfigAndPlugins(CONFIG)
-    await loader.loadSessionByType()
+    const loader = await loadPage()
 
     expect(loader.sessionSource).toMatchObject({
       type: 'snapshot',
