@@ -4,6 +4,7 @@ import LoadingEllipses from '@jbrowse/core/ui/LoadingEllipses'
 import { useFocusOnInteraction, useWidthSetter } from '@jbrowse/core/util/hooks'
 import { cx, makeStyles } from '@jbrowse/core/util/tss-react'
 import { isAlive } from '@jbrowse/mobx-state-tree'
+import { focusView, viewHoldsFocus } from '@jbrowse/product-core'
 import { Paper } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -111,7 +112,7 @@ const ViewContainer = observer(function ViewContainer({
   const { ref: bodyRef, visible, measuredHeight } = useViewVisibility()
 
   useFocusOnInteraction(ref, () => {
-    session.setFocusedViewId(view.id)
+    focusView(session, view)
   })
 
   // A minimized view renders no body, so it neither mounts the (GPU-heavy) view
@@ -156,10 +157,9 @@ const ViewContainer = observer(function ViewContainer({
   // in its own observer (ViewFocusIndicator) the header's props are unchanged
   // for every view but the two the focus moved between, so mobx-react's memo
   // holds and one click re-renders two headers rather than all of them.
-  const backgroundColorClassName =
-    session.focusedViewId === view.id
-      ? classes.focusedView
-      : classes.unfocusedView
+  const backgroundColorClassName = viewHoldsFocus(session, view)
+    ? classes.focusedView
+    : classes.unfocusedView
 
   // Same title `ViewContainerTitle` shows, recomputed rather than shared through
   // a ref or aria-labelledby: the visible one lives inside an EditableTypography

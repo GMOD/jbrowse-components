@@ -1,6 +1,6 @@
-import { getSession } from '@jbrowse/core/util'
+import { getSession, isSessionWithMultipleViews } from '@jbrowse/core/util'
 import { isTextEntryFocused } from '@jbrowse/core/util/isTextEntryFocused'
-import { addDisposer } from '@jbrowse/mobx-state-tree'
+import { addDisposer, getRoot } from '@jbrowse/mobx-state-tree'
 
 import type { LinearGenomeViewModel } from './model.ts'
 import type { KeyboardShortcut } from '@jbrowse/core/pluggableElementTypes'
@@ -65,14 +65,28 @@ export const lgvKeyboardShortcuts: readonly LgvShortcut[] = [
   },
 ]
 
+// The only view answers before anything is clicked where the app owns the page:
+// web and desktop, whose roots keep an undo history. An embed shares its page.
+function takesShortcuts(self: LinearGenomeViewModel) {
+  const session = getSession(self)
+  const { focusedViewId } = session
+  return focusedViewId === undefined
+    ? 'history' in getRoot<object>(self) &&
+        isSessionWithMultipleViews(session) &&
+        session.views.length === 1 &&
+        session.views[0]!.id === self.id
+    : focusedViewId === self.id
+}
+
 export function setupKeyboardHandler(self: LinearGenomeViewModel) {
   if (typeof document === 'undefined') {
     return
   }
   function handler(e: KeyboardEvent) {
     if (
-      getSession(self).focusedViewId === self.id &&
       (e.ctrlKey || e.metaKey) &&
+      takesShortcuts(self) &&
+      self.initialized &&
       !isTextEntryFocused()
     ) {
       const shortcut = lgvKeyboardShortcuts.find(

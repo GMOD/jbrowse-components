@@ -7,6 +7,7 @@ import {
   useChromeHeightVar,
 } from '@jbrowse/core/util/hooks'
 import { cx, makeStyles } from '@jbrowse/core/util/tss-react'
+import { viewHoldsFocus } from '@jbrowse/product-core'
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
 import { observer } from 'mobx-react'
 
@@ -54,7 +55,7 @@ const ViewFocusIndicator = observer(function ViewFocusIndicator({
   view: IBaseViewModel
   className?: string
 }) {
-  return getSession(view).focusedViewId === view.id ? (
+  return viewHoldsFocus(getSession(view), view) ? (
     <KeyboardArrowRightIcon className={className} fontSize="small" />
   ) : null
 })

@@ -349,3 +349,49 @@ test('an edit made in the same burst as a pan counts as an edit', () => {
   }
   expect(target.tracks).toEqual(['genes'])
 })
+
+// a click in a split view's row writes the focus twice, once for the split view
+// and once for the row
+test('moving the focus is no edit, so pans keep an edit in reach and redo survives', () => {
+  const target = types
+    .model({
+      hidden: false,
+      offsetPx: 0,
+      focusedViewId: types.maybe(types.string),
+    })
+    .actions(self => ({
+      hide() {
+        self.hidden = true
+      },
+      drag(px: number) {
+        self.focusedViewId = 'split'
+        self.focusedViewId = 'row'
+        self.offsetPx = px
+      },
+      focus(id: string) {
+        self.focusedViewId = id
+      },
+    }))
+    .create()
+  const undo = TimeTraveller.create({}, { targetStore: target })
+  undo.initialize()
+  target.hide()
+  flushDebounce()
+  for (let px = 1; px <= 25; px++) {
+    target.drag(px)
+    flushDebounce()
+  }
+  while (undo.canUndo) {
+    undo.undo()
+  }
+  expect(target.hidden).toBe(false)
+
+  target.focus('other')
+  flushDebounce()
+  expect(undo.canUndo).toBe(false)
+  undo.redo()
+  expect(target.hidden).toBe(true)
+  expect(target.focusedViewId).toBe('other')
+  undo.undo()
+  expect(target.focusedViewId).toBe('other')
+})

@@ -2,7 +2,11 @@ import { useRef } from 'react'
 
 import { useFocusOnInteraction } from '@jbrowse/core/util/hooks'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { DrawerWidget as DrawerWidgetShell } from '@jbrowse/product-core'
+import {
+  DrawerWidget as DrawerWidgetShell,
+  focusView,
+  viewHoldsFocus,
+} from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import DrawerHeaderButtons from './DrawerHeaderButtons.tsx'
@@ -22,13 +26,11 @@ const DrawerWidget = observer(function DrawerWidget({
 }) {
   const { classes } = useStyles()
   const ref = useRef<HTMLDivElement>(null)
-  const { focusedViewId, visibleWidget } = session
-  const viewWidgetId = visibleWidget?.view?.id
+  const widgetView = session.visibleWidget?.view
 
   useFocusOnInteraction(ref, () => {
-    const visibleWidgetId = session.visibleWidget?.view?.id
-    if (visibleWidgetId) {
-      session.setFocusedViewId(visibleWidgetId)
+    if (widgetView) {
+      focusView(session, widgetView)
     }
   })
 
@@ -37,7 +39,7 @@ const DrawerWidget = observer(function DrawerWidget({
       session={session}
       ref={ref}
       headerClassName={
-        viewWidgetId !== undefined && focusedViewId === viewWidgetId
+        widgetView && viewHoldsFocus(session, widgetView)
           ? undefined
           : classes.headerUnfocused
       }

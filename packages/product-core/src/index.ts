@@ -35,6 +35,8 @@ export {
   ThemeManagerSessionMixin,
   TrackMenuItemsSessionMixin,
   TrackMenuSessionMixin,
+  focusView,
+  viewHoldsFocus,
   getShareableSessionSnapshot,
   copyTrackSnapshot,
   finalizeSession,

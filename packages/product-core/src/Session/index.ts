@@ -23,7 +23,11 @@ export type { ThemeModeSelection } from './Themes.ts'
 export type { SessionWithThemes, SessionWithThemesType } from './Themes.ts'
 export { TracksManagerSessionMixin } from './Tracks.ts'
 export type { SessionWithTracks, SessionWithTracksType } from './Tracks.ts'
-export { MultipleViewsSessionMixin } from './MultipleViews.ts'
+export {
+  MultipleViewsSessionMixin,
+  focusView,
+  viewHoldsFocus,
+} from './MultipleViews.ts'
 export type {
   SessionWithMultipleViews,
   SessionWithMultipleViewsType,

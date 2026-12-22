@@ -18,8 +18,10 @@ import type {
 
 const MAX_HISTORY_LENGTH = 20
 
-// what a pan or zoom writes, in the linear, dotplot and circular views
+// what looking around writes: a pan or zoom in the linear, dotplot and circular
+// views, and a click in another workspace panel
 const VIEWPORT_FIELDS = new Set([
+  'activePanelId',
   'windowStartBp',
   'windowWidthBp',
   'bpPerPx',
@@ -41,6 +43,7 @@ function isViewportPatch(path: string) {
  * and the call is a no-op.
  */
 interface SnapshotTarget extends IStateTreeNode {
+  focusedViewId?: string
   takeOutViewsMissingFrom?: (snapshot: unknown) => void
 }
 
@@ -57,7 +60,7 @@ export interface HistoryStep {
 /** How a history entry differs from the one before it. */
 export interface HistoryChange {
   step?: HistoryStep
-  /** only a pan or zoom, so the first to go when the history is full */
+  /** only looking around, so the first to go when the history is full */
   viewportOnly?: boolean
 }
 
@@ -158,7 +161,9 @@ const TimeTraveller = types
         // recorded as an undoable step of its own and shift the history under
         // the index we are applying.
         targetStore.takeOutViewsMissingFrom?.(snapshot)
-        applySnapshot(targetStore, snapshot)
+        // the focus is not part of the history, so it stays where it is
+        const { focusedViewId } = targetStore
+        applySnapshot(targetStore, { ...(snapshot as object), focusedViewId })
       } finally {
         skipNextUndoState = false
       }
@@ -259,7 +264,6 @@ const TimeTraveller = types
         skipNextUndoState = false
         self.history = []
         self.changes = []
-        pendingViewportOnly = true
         self.undoIdx = -1
         self.hasPendingRecord = false
 
@@ -287,7 +291,7 @@ const TimeTraveller = types
         // Patches fire synchronously on the same changes, so the flag handling
         // below keeps its original ordering.
         snapshotDisposer = onPatch(targetStore, ({ path }) => {
-          if (self.notTrackingUndo) {
+          if (self.notTrackingUndo || path === '/focusedViewId') {
             return
           }
 
@@ -307,7 +311,6 @@ const TimeTraveller = types
               debounceTimer = undefined
             }
             this.setHasPendingRecord(false)
-            pendingViewportOnly = true
             return
           }
 

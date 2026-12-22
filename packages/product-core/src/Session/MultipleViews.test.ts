@@ -15,7 +15,11 @@ import {
 } from '@jbrowse/mobx-state-tree'
 import { autorun, onReactionError } from 'mobx'
 
-import { MultipleViewsSessionMixin } from './MultipleViews.ts'
+import {
+  MultipleViewsSessionMixin,
+  focusView,
+  viewHoldsFocus,
+} from './MultipleViews.ts'
 
 import type { IBaseViewModel } from '@jbrowse/core/pluggableElementTypes'
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -604,4 +608,23 @@ test("the user's sticky headers choice survives an undo", () => {
   applySnapshot(session, before)
   expect(session.stickyViewHeaders).toBe(false)
   localStorage.removeItem('stickyViewHeaders')
+})
+
+// a click in a row also focuses the tab stop of the container around it
+test('focusing a container leaves the focus on the row inside it', () => {
+  const session = sessionWithThreeViews()
+  const container = session.addView('FakeContainerView', {
+    views: [{ type: 'FakeLinearView' }, { type: 'FakeLinearView' }],
+  }) as FakeContainerViewModel
+  const row = container.views[1]!.id
+  session.setFocusedViewId(row)
+
+  focusView(session, container)
+  expect(session.focusedViewId).toBe(row)
+  expect(viewHoldsFocus(session, container)).toBe(true)
+
+  const other = session.views[0]!
+  expect(viewHoldsFocus(session, other)).toBe(false)
+  focusView(session, other)
+  expect(session.focusedViewId).toBe(other.id)
 })

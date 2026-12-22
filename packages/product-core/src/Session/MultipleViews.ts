@@ -72,6 +72,29 @@ function viewIdsWithin(view: NestingView): string[] {
   return [view.id, ...(view.views ?? []).flatMap(v => viewIdsWithin(v))]
 }
 
+/** Whether the session's focus is on `view` or on a view inside it. */
+export function viewHoldsFocus(
+  { focusedViewId }: { focusedViewId?: string },
+  view: NestingView,
+) {
+  return (
+    focusedViewId !== undefined && viewIdsWithin(view).includes(focusedViewId)
+  )
+}
+
+/** Focus `view`, unless the focus is already on it or on a view inside it. */
+export function focusView(
+  session: {
+    focusedViewId?: string
+    setFocusedViewId: (id: string) => void
+  },
+  view: NestingView,
+) {
+  if (!viewHoldsFocus(session, view)) {
+    session.setFocusedViewId(view.id)
+  }
+}
+
 // Empty every reference `holder` has into `view`, and say whether it had any.
 //
 // MST invalidates a reference when its TARGET node is detached or destroyed, so
@@ -199,11 +222,7 @@ export function MultipleViewsSessionMixin(pluginManager: PluginManager) {
         // captures `wasFocused` above this and re-points the focus at the
         // replacement afterwards, which is the one case where the focus moves
         // rather than ending.
-        const { focusedViewId } = self
-        if (
-          focusedViewId !== undefined &&
-          viewIdsWithin(view).includes(focusedViewId)
-        ) {
+        if (viewHoldsFocus(self, view)) {
           self.setFocusedViewId(undefined)
         }
         // Every widget, not the active ones: a closed widget that stays in the
@@ -324,11 +343,7 @@ export function MultipleViewsSessionMixin(pluginManager: PluginManager) {
           // `idx` first, so a view already gone from the session short-circuits
           // before `view.id` is read: that node is detached and, a task later,
           // destroyed — and MST warns on any read through a destroyed one
-          const { focusedViewId } = self
-          const wasFocused =
-            idx !== -1 &&
-            focusedViewId !== undefined &&
-            viewIdsWithin(view).includes(focusedViewId)
+          const wasFocused = idx !== -1 && viewHoldsFocus(self, view)
           takeOut(view)
           // a view already gone from the session appends, rather than throwing
           // or silently dropping the launch
