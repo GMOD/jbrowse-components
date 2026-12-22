@@ -112,9 +112,7 @@ const GetSequenceDialog = observer(function GetSequenceDialog({
       )}bp limit for fetching a reference sequence. Zoom in or select a smaller region.`
     : sequenceTooLarge
       ? 'Reference sequence too large to display, use the download FASTA button'
-      : sequenceChunks?.length === 0
-        ? 'No sequence available for the selected region'
-        : undefined
+      : undefined
 
   return (
     <Dialog
