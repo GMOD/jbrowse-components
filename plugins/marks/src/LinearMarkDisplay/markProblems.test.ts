@@ -309,6 +309,14 @@ test('a bandPosition off its own base, and a nested link at a y, are named', () 
   expect(link({ interpolate: 'arc' }, { y: 'score' })).toEqual([])
 })
 
+test('a rect height outside its band is named', () => {
+  const rect = (band: number) =>
+    found([{ mark: { type: 'rect', height: { band } } }])
+  expect(rect(1.5)).toEqual(['warning band-position mark 0 mark.height.band'])
+  expect(rect(0)).toEqual([])
+  expect(rect(0.8)).toEqual([])
+})
+
 test('a bandPosition is a link s alone', () => {
   expect(
     found([
@@ -1220,6 +1228,146 @@ test('rows beside a facet on a feature field is named as drawing alone', () => {
     'rows.field: facet splits the features into a labelled section per value and rows one row per value; a facet bands the rows only on a row attribute, the group rows.groups writes, so this one draws alone',
   ])
   expect(found([BAR], 'source', undefined, 'source')).toEqual([])
+})
+
+const COUNT = [
+  { type: 'bin', step: 1000 },
+  { type: 'aggregate', ops: [{ op: 'count' }] },
+]
+
+test('a step reading a field the steps before it unmade is named', () => {
+  const after = (...steps: object[]) =>
+    found([{ mark: 'rect', transform: [...COUNT, ...steps] }])
+  const mean = (field: string) => ({
+    type: 'window',
+    ops: [{ op: 'mean', field }],
+  })
+  const [problem] = problemsOf([
+    { mark: 'line', transform: [...COUNT, mean('score')] },
+  ])
+  expect(problemText(problem!)).toBe(
+    'mark 0 transform.2.ops.0.field: reads "score", which no step before it writes; they leave refName, start, end, count',
+  )
+  expect(after(mean('count'))).toEqual([])
+  expect(
+    after({ type: 'aggregate', groupby: ['strand'], ops: [{ weight: 'dp' }] }),
+  ).toEqual([
+    'warning unwritten-field mark 0 transform.2.groupby.0',
+    'warning unwritten-field mark 0 transform.2.ops.0.weight',
+  ])
+  expect(after({ type: 'flatten' })).toEqual([
+    'warning unwritten-field mark 0 transform.2.field',
+  ])
+  expect(after({ type: 'bin', step: 5, field: 'score' })).toEqual([
+    'warning unwritten-field mark 0 transform.2.field',
+  ])
+})
+
+test('a step reading what an earlier list left, or what cannot be known, is not', () => {
+  const window = (field: string) => ({
+    type: 'window',
+    ops: [{ op: 'mean', field }],
+  })
+  const quiet = (...transform: object[]) => {
+    expect(found([{ mark: 'rect', transform }])).toEqual([])
+  }
+  quiet({ type: 'bin', step: 5 }, window('INFO.AF'))
+  quiet(...COUNT, { type: 'bin', step: 5 }, { type: 'pileup' })
+  quiet(...COUNT, { type: 'formula', expr: 'jexl:2', as: 'v' }, window('v'))
+  quiet(...COUNT, { type: 'filter', expr: 'jexl:feature.score > 2' })
+  quiet(...COUNT, { type: 'window', ops: [{ op: 'count', field: 'score' }] })
+  quiet(
+    { type: 'aggregate', groupby: ['INFO.AF'], ops: [{}] },
+    window('INFO.AF'),
+  )
+  quiet({ type: 'aggregate', groupby: ['INFO'], ops: [{}] }, window('INFO.AF'))
+  quiet({ type: 'mate' }, window('mate.start'))
+  quiet(
+    ...COUNT,
+    { type: 'formula', expr: 'jexl:[{ a: feature.count }]', as: 'parts' },
+    { type: 'flatten', field: 'parts' },
+    window('a'),
+  )
+  expect(
+    found([{ mark: 'rect', transform: [window('sample')] }], 'sample', COUNT),
+  ).toEqual(['warning unwritten-field mark undefined facet.field'])
+  expect(
+    found(
+      [{ mark: 'rect', transform: [...COUNT, window('sample')] }],
+      'sample',
+    ),
+  ).toEqual([])
+  expect(
+    found([{ mark: 'rect', transform: [window('score')] }], undefined, COUNT),
+  ).toEqual(['warning unwritten-field mark 0 transform.0.ops.0.field'])
+})
+
+test("a mark whose steps unmade the display color's field is told to name its own", () => {
+  const under = (color: object, mark: object, split = {}) =>
+    markProblems({
+      marks: [{ mark: 'rect' }, mark] as MarkSnapshot[],
+      color,
+      ...split,
+    }).map(p => `${p.rule} ${p.mark} ${p.slot}`)
+  const binned = { mark: 'bar', transform: COUNT }
+  const strand = { field: 'strand' }
+  expect(under(strand, binned)).toEqual(['unwritten-field 1 encoding.color'])
+  expect(
+    under(strand, { ...binned, encoding: { color: { value: 'grey' } } }),
+  ).toEqual([])
+  expect(under(strand, binned, { rows: strand })).toEqual([])
+  expect(under({ value: 'red' }, binned)).toEqual([])
+  expect(under({ ...strand, scale: { type: 'identity' } }, binned)).toEqual([])
+})
+
+test('a filter or formula of an empty expression cannot run', () => {
+  for (const type of ['filter', 'formula']) {
+    for (const expr of ['jexl:', 'jexl: ']) {
+      expect(found([{ mark: 'rect', transform: [{ type, expr }] }])).toEqual([
+        'error step-expression mark 0 transform.0.expr',
+      ])
+    }
+  }
+})
+
+test('a scale naming no field maps nothing, unless it paints features their own colors', () => {
+  const mark = (encoding: object) =>
+    found([{ mark: 'link', encoding }]).map(p => p.replace('mark 0 ', ''))
+  expect(mark({ color: { scale: { type: 'linear' } } })).toEqual([
+    'warning scale-no-field encoding.color.scale.type',
+  ])
+  expect(mark({ strokeWidth: { scale: { type: 'log' } } })).toEqual([
+    'warning scale-no-field encoding.strokeWidth.scale.type',
+  ])
+  expect(
+    found([
+      {
+        mark: 'point',
+        encoding: { y: 'score', shape: { scale: { range: ['diamond'] } } },
+      },
+    ]),
+  ).toEqual(['warning scale-no-field mark 0 encoding.shape.scale.range'])
+  expect(mark({ color: { scale: { type: 'identity' } } })).toEqual([])
+  expect(mark({ color: { value: 'red', scale: { type: 'linear' } } })).toEqual(
+    [],
+  )
+})
+
+test('a width range is two px numbers', () => {
+  const range = (px: unknown[]) =>
+    found([
+      {
+        mark: 'link',
+        encoding: { strokeWidth: { field: 'score', scale: { range: px } } },
+      },
+    ])
+  for (const px of [[8], [1, 4, 8], ['thin', 'thick']]) {
+    expect(range(px)).toEqual([
+      'warning width-range mark 0 encoding.strokeWidth.scale.range',
+    ])
+  }
+  expect(range([1, 8])).toEqual([])
+  expect(range([8, 1])).toEqual([])
 })
 
 test("the display's color is checked once, as the display's", () => {

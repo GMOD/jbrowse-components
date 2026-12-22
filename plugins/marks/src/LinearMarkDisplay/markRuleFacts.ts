@@ -14,6 +14,7 @@ export {
   DEFAULT_PILEUP_AS,
   aggregateFieldName,
   isFieldPair,
+  replacesRows,
   stepsOutput,
 } from '@jbrowse/core/util/stepOutputs'
 export type { AggregateOpName } from '@jbrowse/core/util/stepOutputs'
@@ -24,6 +25,7 @@ export { equalAndOneOfProblem } from '@jbrowse/core/util/fieldPredicateType'
 export type { FieldPredicate } from '@jbrowse/core/util/fieldPredicateType'
 export {
   FEATURE_FIELD_PRESETS,
+  IDENTITY_SCALE,
   colorProblems,
   fieldScaleOf,
   paintedScale,

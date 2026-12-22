@@ -762,6 +762,38 @@ describe('a marks list in a config file', () => {
     ).toEqual([`warning equal-and-oneof ${DISPLAY}.filter[0]`])
   })
 
+  it('warns on a scale naming no field once, and on a width range of one number', () => {
+    expect(
+      found(
+        [
+          {
+            mark: 'link',
+            encoding: {
+              strokeWidth: { field: 'score', scale: { range: [8] } },
+            },
+          },
+        ],
+        { encoding: { color: { scale: { domain: ['a', 'b'] } } } },
+      ),
+    ).toEqual([
+      `warning scale-no-field ${DISPLAY}.encoding.color.scale.domain`,
+      `warning width-range ${DISPLAY}.marks[0].encoding.strokeWidth.scale.range`,
+    ])
+  })
+
+  it('says what a filter written as a string and a y written as an object take', () => {
+    expect(
+      problemsOf(
+        configOf([{ mark: 'bar', encoding: { y: { field: 'score' } } }], {
+          filter: 'jexl:feature.score > 1',
+        }),
+      ).map(p => p.message),
+    ).toEqual([
+      'expected a string, got {"field":"score"}; write the field name alone, "score"',
+      'expected an array of a FieldPredicate, got "jexl:feature.score > 1"',
+    ])
+  })
+
   it('reaches every rule of the list', () => {
     expect([...reached].sort()).toEqual(Object.keys(MARK_RULES).sort())
   })
@@ -909,7 +941,9 @@ describe('a transform step in a config file', () => {
   const STEP = `${DISPLAY}.marks[0].transform[0]`
 
   it('names its type', () => {
-    expect(stepProblems({ step: 1000 })).toEqual([`${STEP}: missing "type"`])
+    expect(stepProblems({ step: 1000 })).toEqual([
+      `${STEP}: missing "type", one of "filter", "formula", "bin", "aggregate", "window", "coverage", "flatten", "cells", "pileup", "mate"`,
+    ])
   })
 
   it('names a type the list has', () => {

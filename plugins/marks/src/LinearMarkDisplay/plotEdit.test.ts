@@ -9,6 +9,7 @@ import {
   splitOrder,
   stepFields,
   withAggregateOp,
+  withDensityMark,
   withSplitField,
   withSplitOrder,
 } from './plotEdit.ts'
@@ -36,6 +37,16 @@ test('a text field a step writes is picked as a category, a number as a ramp', (
   expect(scaleOf('match')).toBe('linear')
   expect(scaleOf('mate.start')).toBe('linear')
   expect(fields.numeric).not.toContain('start')
+})
+
+test('a density names a color where the display maps a field its bins drop', () => {
+  const color = (plot: MarkPlot) =>
+    withDensityMark([{ mark: 'rect' }], plot).at(-1)!.encoding?.color
+  const mapped = { encoding: { color: 'strand' } }
+  expect(color(mapped)).toEqual({ value: '#0068d1' })
+  expect(color({ ...mapped, rows: 'strand' })).toBeUndefined()
+  expect(color({ encoding: { color: { value: 'red' } } })).toBeUndefined()
+  expect(color({})).toBeUndefined()
 })
 
 test('the picker offers what survives an aggregate, and the edges a bin renamed', () => {

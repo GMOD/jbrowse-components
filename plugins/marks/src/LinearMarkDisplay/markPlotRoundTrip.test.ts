@@ -1,3 +1,4 @@
+import { channelEdit, draftMarks, withChannel } from './markEdit.ts'
 import { markProblems } from './markProblems.ts'
 import { createTestEnvironment } from './testEnv.ts'
 
@@ -126,4 +127,27 @@ it("checks a draft with the rows' attributes and the display's color", () => {
   )
   expect(rules).not.toContain('rows-beside-facet')
   expect(rules).toContain('threshold-no-cuts')
+})
+
+it('an edit to a constant callback or a label in the form applies as that constant', () => {
+  const display = displayOn({
+    marks: [
+      { mark: 'rect', encoding: { color: { value: "jexl:'red'" } } },
+      { mark: 'text', encoding: { text: { value: 'Peak' } } },
+    ],
+  })
+  const [rect, text] = draftMarks(display.plot)
+  expect(channelEdit(rect!, 'color').value).toBe("jexl:'red'")
+  expect(channelEdit(text!, 'text').value).toBe('Peak')
+  const fields = { numeric: [], categorical: [] }
+  display.applyPlot({
+    marks: [
+      withChannel(rect!, 'color', "jexl:'blue'", fields),
+      withChannel(text!, 'text', 'Peaks', fields),
+    ],
+  })
+  expect(draftMarks(display.plot).map(mark => mark.encoding)).toEqual([
+    { color: { value: "jexl:'blue'" } },
+    { text: { value: 'Peaks' } },
+  ])
 })

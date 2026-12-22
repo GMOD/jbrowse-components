@@ -185,6 +185,7 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
         <div style={{ flex: '0 0 35%' }}>
           <MarkList
             marks={marks}
+            plot={plot}
             selected={at}
             problems={problems}
             onSelect={index => {

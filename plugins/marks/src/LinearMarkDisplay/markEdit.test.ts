@@ -192,6 +192,36 @@ describe('withChannel', () => {
     ).toEqual({ color: { field: 'jexl:get(feature,"hp")' } })
   })
 
+  it('edits a constant callback or a label as the constant it is', () => {
+    const edited = (
+      channel: 'color' | 'shape' | 'text',
+      from: string,
+      to: string,
+    ) =>
+      withChannel(
+        { encoding: { [channel]: { value: from } } },
+        channel,
+        to,
+        FIELDS,
+      ).encoding?.[channel]
+    const callback = "jexl:feature.score > 5 ? 'red' : 'blue'"
+    for (const channel of ['color', 'shape'] as const) {
+      expect(edited(channel, 'jexl:feature.c', callback)).toEqual({
+        value: callback,
+      })
+    }
+    expect(edited('text', 'Peak', 'Peaks')).toEqual({ value: 'Peaks' })
+    expect(edited('text', 'Peak', 'strand')).toBe('strand')
+    expect(edited('text', 'Peak', 'jexl:feature.name')).toBe(
+      'jexl:feature.name',
+    )
+    expect(edited('color', callback, 'strand')).toEqual({
+      value: callback,
+      field: 'strand',
+      scale: { type: 'ordinal' },
+    })
+  })
+
   it('reads a shape through ordinal, the one scale it has', () => {
     expect(withChannel({}, 'shape', 'score', FIELDS).encoding).toEqual({
       shape: { field: 'score', scale: { type: 'ordinal' } },

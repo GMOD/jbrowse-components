@@ -9,6 +9,7 @@ export {
   DEFAULT_PILEUP_AS,
   aggregateFieldName,
   isFieldPair,
+  replacesRows,
   stepsOutput,
 } from './stepOutputs.ts'
 export type { AggregateOpName } from './stepOutputs.ts'
@@ -19,6 +20,7 @@ export { equalAndOneOfProblem } from './fieldPredicateType.ts'
 export type { FieldPredicate } from './fieldPredicateType.ts'
 export {
   FEATURE_FIELD_PRESETS,
+  IDENTITY_SCALE,
   colorProblems,
   fieldScaleOf,
   paintedScale,

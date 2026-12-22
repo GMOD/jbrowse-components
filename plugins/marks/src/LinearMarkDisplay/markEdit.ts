@@ -458,6 +458,20 @@ function spellsConstant(channel: 'color' | 'shape', value: string) {
       : (SHAPE_NAMES as readonly string[]).includes(value)
 }
 
+// Whether an edit to a constant the spelling alone would read as a field is
+// still that constant: a label's text, or a callback edited into another.
+function keepsConstant(
+  channel: EditChannel,
+  held: Record<string, unknown> | undefined,
+  value: string,
+) {
+  return (
+    typeof held?.value === 'string' &&
+    !paintedField(held) &&
+    (channel === 'text' ? !isJexl(value) : isJexl(held.value) && isJexl(value))
+  )
+}
+
 /**
  * The mark with one channel written to `value`, an empty one clearing it.
  *
@@ -491,6 +505,9 @@ export function withChannel(
     : fields.categorical.includes(value)
       ? 'ordinal'
       : undefined
+  if (implied === undefined && keepsConstant(channel, held, value)) {
+    return writeChannel(mark, channel, { ...held, value })
+  }
   if (channel === 'color' || channel === 'shape') {
     const heldField = typeof held?.field === 'string' && held.field !== ''
     if (implied === undefined && spellsConstant(channel, value)) {

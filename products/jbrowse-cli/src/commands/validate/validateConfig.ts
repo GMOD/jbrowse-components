@@ -1154,7 +1154,7 @@ function checkChannels(
       (color.scale?.domain?.length ?? 0) > 0
     ) {
       warn(where, {
-        rule: 'domain-no-field',
+        rule: 'scale-no-field',
         slot: 'scale.domain',
         message:
           'domain orders the values of the field a color maps, and this color names no field, so nothing reads it; name the field its values come from, or for colors written in the file, set type to identity and list those colors',

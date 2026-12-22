@@ -1,6 +1,7 @@
 import { AUTO_BIN } from './autoBin.ts'
 import {
   FEATURE_FIELD_PRESETS,
+  IDENTITY_SCALE,
   colorProblems,
   equalAndOneOfProblem,
   fieldScaleOf,
@@ -9,6 +10,7 @@ import {
   SHAPE_NAMES,
   isNamedColor,
   paintedScale,
+  replacesRows,
   scaleEndProblems,
   stepsOutput,
   universalPresetOf,
@@ -24,6 +26,8 @@ import {
   DEFAULT_AGGREGATE_OP,
   DEFAULT_BIN_AS,
   DEFAULT_BIN_FIELD,
+  DEFAULT_CELLS_FIELD,
+  DEFAULT_FLATTEN_FIELD,
   DEFAULT_HEIGHT_BAND,
   DEFAULT_PILEUP_FIELDS,
   DEFAULT_TEXT_FIELD,
@@ -67,7 +71,7 @@ export const MARK_RULES = {
   'unread-mark-member': 'warning',
   /** An `interpolate` the mark does not draw: one its type lacks, such as `dome` on a line, which then draws its default, or `nested` on a link whose `y` sets its height. */
   'mark-interpolate': 'warning',
-  /** A link's `bandPosition` outside 0 to 1, which stands its feet off their own base. */
+  /** A link's `bandPosition` outside 0 to 1, which stands its feet off their own base, or a rect's `height.band` outside it, which overlaps the next row. */
   'band-position': 'warning',
   /** Threshold cuts that repeat, leaving an interval no value falls in. */
   'threshold-cuts': 'warning',
@@ -105,6 +109,10 @@ export const MARK_RULES = {
   'invalid-scale': 'warning',
   /** A `scale.invalid` spelling a `scale.range` color or the not-a-number grey, so the key cannot tell no value from a value. */
   'invalid-color': 'warning',
+  /** A color's, a shape's or a width's `scale` with no `field` or `value`, which maps nothing; an `identity` color reads none. */
+  'scale-no-field': 'warning',
+  /** A width's `scale.range` other than two numbers, so the widths run 1 to 6 px. */
+  'width-range': 'warning',
   /** A color's `legend` member beside a constant `value` and no `field`, which draws no key; `name` is the constant's key entry. */
   'legend-beside-value': 'warning',
   /** A color's `name` beside a `field`, whose scale's key names its values. */
@@ -119,7 +127,7 @@ export const MARK_RULES = {
   'equal-and-oneof': 'warning',
   /** A `minBpPerPx` not below the mark's `maxBpPerPx`, so the mark never draws. */
   'empty-zoom-range': 'error',
-  /** A `filter` or `formula` whose `expr` is not a `jexl:` expression. */
+  /** A `filter` or `formula` whose `expr` is not a `jexl:` expression, or is an empty one. */
   'step-expression': 'error',
   /** A `bin` whose `step` is neither `"auto"` nor a positive width. */
   'bin-width': 'error',
@@ -137,7 +145,7 @@ export const MARK_RULES = {
   'step-field-expression': 'error',
   /** A `y` naming a field that no `aggregate` or `coverage` step before it writes. */
   'unwritten-y': 'error',
-  /** Another channel, or a mark's `filter` entry, naming a field that no `aggregate` or `coverage` step before it writes, so it reads no value; the field a `facet` or `rows` splits on counts as written. */
+  /** Another channel, a mark's `filter` entry, a step, or the display's color a mark paints through, naming a field that no `aggregate` or `coverage` step before it writes, so it reads no value; the field a `facet` or `rows` splits on counts as written. */
   'unwritten-field': 'warning',
   /** A mark other than a rect drawn beside one that stacks rows, standing in the first of them. */
   'value-beside-rows': 'warning',
@@ -239,7 +247,11 @@ export interface AxisSnapshot {
 type WidthSnapshot =
   | number
   | string
-  | { value?: number; field?: string; scale?: ScaleEnds }
+  | {
+      value?: number
+      field?: string
+      scale?: ScaleEnds & { range?: readonly unknown[] }
+    }
 
 /**
  * One entry of a `marks` list as a config snapshot holds it, defaults left
@@ -479,6 +491,34 @@ function shapeNameProblems(shape: unknown): OwnProblem[] {
     : []
 }
 
+// A scale waiting on a field: the first member it writes, for a channel
+// naming neither a field nor a constant.
+function unmappedScaleProblems(
+  encoding: MarkSnapshot['encoding'] = {},
+): OwnProblem[] {
+  return (['color', 'shape', ...PX_CHANNELS] as const).flatMap(channel => {
+    const written = encoding[channel]
+    const { field, value, scale } = (
+      typeof written === 'object' ? written : {}
+    ) as Omit<ColorSlots, 'value'> & { value?: unknown }
+    const member = (['domain', 'range', 'scheme', 'type'] as const).find(
+      name => !unwritten(scale?.[name]),
+    )
+    return member &&
+      !field &&
+      value === undefined &&
+      scale?.type !== IDENTITY_SCALE
+      ? [
+          found(
+            'scale-no-field',
+            `encoding.${channel}.scale.${member}`,
+            `a scale maps the values of a field, and this ${channel} names no field, so nothing reads it; name the field, or write a constant as value`,
+          ),
+        ]
+      : []
+  })
+}
+
 function typeReads(spec: MarkSpec, channel: MarkChannel) {
   return spec.channels.includes(channel)
 }
@@ -489,26 +529,39 @@ function drawTogether(a: MarkSnapshot, b: MarkSnapshot) {
   return lower(a) < upper(b) && lower(b) < upper(a)
 }
 
-// The field names a step reads, by the slot each is written in.
+function readsWeight(op: AggregateOpName) {
+  return op !== 'min' && op !== 'max' && op !== 'distinct'
+}
+
+// The field names a step reads, by the slot each is written in, a slot left
+// off at its default.
 function fieldRefs(step: StepSnapshot): [string, string | undefined][] {
   const list = (slot: string, refs: readonly string[] = []) =>
     refs.map((ref, k): [string, string] => [`${slot}.${k}`, ref])
   switch (step.type) {
     case 'bin':
-      return [['field', step.field], ...list('fields', step.fields)]
+      return isFieldPair(step.fields)
+        ? list('fields', step.fields)
+        : [['field', step.field || DEFAULT_BIN_FIELD]]
     case 'flatten':
+      return [['field', step.field || DEFAULT_FLATTEN_FIELD]]
     case 'cells':
-      return [['field', step.field]]
+      return [['field', step.field || DEFAULT_CELLS_FIELD]]
     case 'pileup':
-      return list('fields', step.fields)
+      return isFieldPair(step.fields) ? list('fields', step.fields) : []
     case 'aggregate':
     case 'window':
       return [
         ...list('groupby', step.groupby),
-        ...(step.ops ?? []).flatMap((o, k): [string, string | undefined][] => [
-          [`ops.${k}.field`, o.field],
-          [`ops.${k}.weight`, o.weight],
-        ]),
+        ...(step.ops ?? []).flatMap(
+          (
+            { op = DEFAULT_AGGREGATE_OP, field, weight },
+            k,
+          ): [string, string | undefined][] => [
+            [`ops.${k}.field`, op === 'count' ? undefined : field],
+            [`ops.${k}.weight`, readsWeight(op) ? weight : undefined],
+          ],
+        ),
       ]
     default:
       return []
@@ -595,15 +648,41 @@ function banded(mark: MarkSnapshot, shared: readonly StepSnapshot[]) {
 }
 
 // The fields the last step that makes its features from nothing leaves behind,
-// with what the steps after it add; undefined where no step does, and every
-// field of the file is still there.
-function madeFields(steps: readonly StepSnapshot[]) {
-  return stepsOutput(steps).surviving
+// with what the steps after it add and the `split` its sections keep;
+// undefined where no step does, and every field of the file is still there, or
+// where a flatten after it fans out entries carrying fields of their own.
+function madeFields(steps: readonly StepSnapshot[], split?: string) {
+  const { surviving } = stepsOutput(steps)
+  const made = steps.findLastIndex(replacesRows)
+  if (split) {
+    surviving?.add(split)
+  }
+  return steps.slice(made + 1).some(s => s.type === 'flatten')
+    ? undefined
+    : surviving
+}
+
+// A dotted path reads the field of its whole name or walks into its first, and
+// a row made anew has a uniqueId.
+function holdsField(fields: ReadonlySet<string>, ref: string) {
+  return ref === 'uniqueId' || fields.has(ref) || fields.has(ref.split('.')[0]!)
+}
+
+function unwrittenText(field: string, fields: ReadonlySet<string>) {
+  return `reads "${field}", which no step before it writes; they leave ${[...fields].join(', ')}`
 }
 
 // What a list of steps cannot run as written, a mark's, the facet's or the
-// display's, each slot under the list's own name.
-function stepProblems(steps: Steps, list = 'transform') {
+// display's, each slot under the list's own name, over the steps run `before`
+// it.
+function stepProblems(
+  steps: Steps,
+  {
+    list = 'transform',
+    before = [],
+    split,
+  }: { list?: string; before?: readonly StepSnapshot[]; split?: string } = {},
+) {
   const problems: OwnProblem[] = []
   for (const [i, step] of steps.entries()) {
     if (!step) {
@@ -611,12 +690,15 @@ function stepProblems(steps: Steps, list = 'transform') {
     }
     const { type } = step
     const at = `${list}.${i}`
-    if ((type === 'filter' || type === 'formula') && !isJexl(step.expr ?? '')) {
+    if (
+      (type === 'filter' || type === 'formula') &&
+      !/^jexl:\s*\S/.test(step.expr ?? '')
+    ) {
       problems.push(
         found(
           'step-expression',
           `${at}.expr`,
-          `a ${type} reads a jexl: expression`,
+          `a ${type} reads a jexl: expression over feature, such as jexl:feature.score ${type === 'filter' ? '> 10' : '* 2'}`,
         ),
       )
     }
@@ -681,7 +763,7 @@ function stepProblems(steps: Steps, list = 'transform') {
             ),
           )
         }
-        if ((op === 'min' || op === 'max' || op === 'distinct') && weight) {
+        if (!readsWeight(op) && weight) {
           problems.push(
             found(
               'unread-weight',
@@ -692,7 +774,16 @@ function stepProblems(steps: Steps, list = 'transform') {
         }
       }
     }
+    const fields = madeFields(
+      [...before, ...readable(steps.slice(0, i))],
+      split,
+    )
     for (const [slot, ref] of fieldRefs(step)) {
+      if (ref && fields && !isJexl(ref) && !holdsField(fields, ref)) {
+        problems.push(
+          found('unwritten-field', `${at}.${slot}`, unwrittenText(ref, fields)),
+        )
+      }
       if (ref && isJexl(ref)) {
         problems.push(
           found(
@@ -782,6 +873,7 @@ function ownProblems(
   display: readonly StepSnapshot[],
   section: readonly StepSnapshot[],
   split?: string,
+  inherited?: ColorSlots,
 ) {
   const type = markTypeOf(mark)
   const problems: OwnProblem[] = [...filterProblems(mark.filter, 'filter')]
@@ -924,9 +1016,19 @@ function ownProblems(
       ),
     )
   }
+  if (type === 'rect' && band !== undefined && !(band >= 0 && band <= 1)) {
+    problems.push(
+      found(
+        'band-position',
+        'mark.height.band',
+        `height.band ${band} is a fraction of the row from 0, a line, to 1, the whole of it; above 1 the rect overlaps the rows beside it`,
+      ),
+    )
+  }
   problems.push(...colorChannelProblems(mark.encoding?.color))
   problems.push(...shapeNameProblems(mark.encoding?.shape))
   problems.push(...constantAsFieldProblems(mark.encoding))
+  problems.push(...unmappedScaleProblems(mark.encoding))
   for (const channel of PX_CHANNELS) {
     const written = mark.encoding?.[channel]
     if (typeof written === 'object') {
@@ -934,6 +1036,19 @@ function ownProblems(
         written.scale ?? {},
       )) {
         problems.push(found(rule, `encoding.${channel}.scale.${slot}`, message))
+      }
+      const range = written.scale?.range ?? []
+      if (
+        range.length > 0 &&
+        (range.length !== 2 || !range.every(px => Number.isFinite(Number(px))))
+      ) {
+        problems.push(
+          found(
+            'width-range',
+            `encoding.${channel}.scale.range`,
+            `a ${channel} range is two px numbers, the width at each end of the domain, such as [1, 8]`,
+          ),
+        )
       }
     }
   }
@@ -947,7 +1062,9 @@ function ownProblems(
       ),
     )
   }
-  problems.push(...stepProblems(stepsOf(mark)))
+  problems.push(
+    ...stepProblems(stepsOf(mark), { before: [...display, ...section], split }),
+  )
   if (packs(mark) && (packsIn(section) || packsIn(display))) {
     problems.push(
       found(
@@ -957,23 +1074,35 @@ function ownProblems(
       ),
     )
   }
-  const fields = madeFields([...display, ...section, ...stepsOf(mark)])
+  const fields = madeFields([...display, ...section, ...stepsOf(mark)], split)
   if (fields) {
-    if (split) {
-      fields.add(split)
-    }
-    const leaves = `which no step before it writes; they leave ${[...fields].join(', ')}`
-    if (y && !isJexl(y) && !fields.has(y)) {
+    if (y && !isJexl(y) && !holdsField(fields, y)) {
       problems.push(
-        found('unwritten-y', 'encoding.y', `reads "${y}", ${leaves}`),
+        found('unwritten-y', 'encoding.y', unwrittenText(y, fields)),
       )
     }
     for (const [slot, field] of channelFields(mark, spec)) {
-      if (!fields.has(field)) {
+      if (!holdsField(fields, field)) {
         problems.push(
-          found('unwritten-field', slot, `reads "${field}", ${leaves}`),
+          found('unwritten-field', slot, unwrittenText(field, fields)),
         )
       }
+    }
+    const shared = inherited?.field
+    if (
+      shared &&
+      !isJexl(shared) &&
+      !saysColor(mark.encoding?.color ?? {}) &&
+      inherited.scale?.type !== IDENTITY_SCALE &&
+      !holdsField(fields, shared)
+    ) {
+      problems.push(
+        found(
+          'unwritten-field',
+          'encoding.color',
+          `paints the display's color, which ${unwrittenText(shared, fields)}, so every instance takes the color of no value; give this mark a color of its own, such as { "value": "steelblue" }`,
+        ),
+      )
     }
     for (const [i, entry] of (Array.isArray(mark.filter)
       ? mark.filter
@@ -983,13 +1112,13 @@ function ownProblems(
         isPredicate(entry) &&
         entry.valid !== false &&
         !isJexl(entry.field) &&
-        !fields.has(entry.field)
+        !holdsField(fields, entry.field)
       ) {
         problems.push(
           found(
             'unwritten-field',
             `filter.${i}`,
-            `tests "${entry.field}", ${leaves}, so the filter hides every record`,
+            `${unwrittenText(entry.field, fields)}, so the filter hides every record`,
           ),
         )
       }
@@ -1088,16 +1217,20 @@ export function markProblems({
     ...filterProblems(filter, 'filter'),
     ...filterProblems(rows?.filter, 'rows.filter'),
     ...stepProblems(transform),
-    ...(split && madeBeforeSplit && !madeBeforeSplit.has(split)
+    ...(split && madeBeforeSplit && !holdsField(madeBeforeSplit, split)
       ? [
           found(
             'unwritten-field',
             faceted ? 'facet.field' : 'rows.field',
-            `reads "${split}", which no step before it writes; they leave ${[...madeBeforeSplit].join(', ')}`,
+            unwrittenText(split, madeBeforeSplit),
           ),
         ]
       : []),
-    ...stepProblems(facet?.transform ?? [], 'facet.transform'),
+    ...stepProblems(facet?.transform ?? [], {
+      list: 'facet.transform',
+      before: display,
+      split,
+    }),
     ...(axis
       ? scaleEndProblems(axis.ends, { fence: axis.fence }).map(
           ({ rule, slot, message }) =>
@@ -1129,9 +1262,10 @@ export function markProblems({
     ...(drawsRows ? packingsUnderRows(marks, transform, section) : []),
     ...colorChannelProblems(color),
     ...constantAsFieldProblems({ color }),
+    ...unmappedScaleProblems({ color }),
     ...marks.flatMap((mark, i) =>
       mark
-        ? ownProblems(mark, display, section, split).map(p => ({
+        ? ownProblems(mark, display, section, split, color).map(p => ({
             mark: i,
             ...p,
           }))

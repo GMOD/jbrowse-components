@@ -14,6 +14,7 @@ import {
 } from '../plotEdit.ts'
 
 import type { DraftMark } from '../markEdit.ts'
+import type { MarkPlot } from '../markPlot.ts'
 import type { MarkProblemIndex } from '../markProblemIndex.ts'
 
 /**
@@ -27,12 +28,14 @@ import type { MarkProblemIndex } from '../markProblemIndex.ts'
  */
 const MarkList = observer(function MarkList({
   marks,
+  plot,
   selected,
   problems,
   onSelect,
   onChange,
 }: {
   marks: readonly DraftMark[]
+  plot: MarkPlot
   selected: number
   problems: MarkProblemIndex
   onSelect: (index: number) => void
@@ -124,7 +127,7 @@ const MarkList = observer(function MarkList({
       <Button
         title={`A count per bin, drawn from ${DENSITY_TAKES_OVER_BP_PER_PX} bp per px out, the marks above drawn closer in`}
         onClick={() => {
-          onChange(withDensityMark(marks))
+          onChange(withDensityMark(marks, plot))
           onSelect(marks.length)
         }}
       >

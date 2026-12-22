@@ -336,6 +336,23 @@ export function createSchemaValidator(
     return `takes no "jexl:" callback, and ${JSON.stringify(value)} is one: a slot that takes a callback lists its callback args in the config docs`
   }
 
+  function missingMessage(key: string, schema: Schema) {
+    const property = (
+      schema.properties as Record<string, Schema> | undefined
+    )?.[key]
+    return `missing "${key}"${property?.enum ? `, ${describe(property)}` : ''}`
+  }
+
+  // A channel read by its field name alone, given the object another channel
+  // takes
+  function bareFieldHint(data: unknown, schema: Schema) {
+    return schema.type === 'string' &&
+      isRecord(data) &&
+      typeof data.field === 'string'
+      ? `; write the field name alone, ${JSON.stringify(data.field)}`
+      : ''
+  }
+
   function isScalar(schema: Schema) {
     const resolved = resolve(schema)
     return (
@@ -563,6 +580,7 @@ export function createSchemaValidator(
       const parent = error.parentSchema as Schema
       if (
         isJexl(error.data) &&
+        parent.type !== 'array' &&
         REFUSES_CALLBACK.has(error.keyword) &&
         !(error.keyword === 'anyOf' && branchesOf(error).some(isJexlBranch))
       ) {
@@ -586,7 +604,10 @@ export function createSchemaValidator(
           break
         }
         case 'required':
-          emit(where, `missing "${String(error.params.missingProperty)}"`)
+          emit(
+            where,
+            missingMessage(String(error.params.missingProperty), parent),
+          )
           break
         case 'anyOf': {
           const branches = branchesOf(error)
@@ -661,7 +682,7 @@ export function createSchemaValidator(
           emit(
             where,
             withMeaning(
-              `expected ${describe(parent)}, got ${JSON.stringify(error.data)}`,
+              `expected ${describe(parent)}, got ${JSON.stringify(error.data)}${bareFieldHint(error.data, parent)}`,
               parent,
             ),
           )

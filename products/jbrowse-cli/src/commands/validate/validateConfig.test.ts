@@ -1118,7 +1118,7 @@ describe('validateConfig', () => {
         'LinearBasicDisplay',
       ]) {
         expect(bed(type, { scale: { domain: types } })).toEqual([
-          `domain-no-field ${where}.scale.domain`,
+          `scale-no-field ${where}.scale.domain`,
         ])
         expect(bed(type, { field: 'name', scale: { domain: types } })).toEqual(
           [],

@@ -1,5 +1,6 @@
 import { aggregateFieldName } from '@jbrowse/core/util/aggregateFieldName'
 import { expressionKind } from '@jbrowse/core/util/jexlDiagnostics'
+import { DEFAULT_MARK_COLOR } from '@jbrowse/core/util/markEncoding'
 import {
   POSITION_FIELDS,
   stepWrites,
@@ -434,9 +435,19 @@ export const DENSITY_TAKES_OVER_BP_PER_PX = 100
 /**
  * The marks with a zoomed-out count added: one bar per zoom-following bin,
  * drawn from `DENSITY_TAKES_OVER_BP_PER_PX` out, and every mark naming no zoom
- * range of its own drawn only closer in, so the two never draw together.
+ * range of its own drawn only closer in, so the two never draw together. A
+ * count holds no field but the one the plot splits by, so under a display
+ * color mapping another it names the default color.
  */
-export function withDensityMark(marks: readonly DraftMark[]): DraftMark[] {
+export function withDensityMark(
+  marks: readonly DraftMark[],
+  plot: MarkPlot = {},
+): DraftMark[] {
+  const colorField = channelObject(valueAt(plot, ['encoding', 'color']))?.field
+  const keepsColor =
+    !colorField ||
+    colorField === splitField(plot, 'facet') ||
+    colorField === splitField(plot, 'rows')
   return [
     ...marks.map(mark =>
       mark.minBpPerPx || mark.maxBpPerPx
@@ -450,6 +461,9 @@ export function withDensityMark(marks: readonly DraftMark[]): DraftMark[] {
         { type: 'aggregate', ops: [{ op: 'count' }] },
       ],
       minBpPerPx: DENSITY_TAKES_OVER_BP_PER_PX,
+      ...(keepsColor
+        ? {}
+        : { encoding: { color: { value: DEFAULT_MARK_COLOR } } }),
     },
   ]
 }
