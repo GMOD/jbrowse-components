@@ -4,12 +4,24 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+// `001` and `0x1F` name something: the slot's type is not known here
+const NOT_A_NUMBER = /^[+-]?0[\dxob]/i
+
 function scalar(text: string): string | number | boolean {
   if (text === 'true' || text === 'false') {
     return text === 'true'
   }
-  const n = Number(text)
-  return text.trim() !== '' && Number.isFinite(n) ? n : text
+  const written = text.trim()
+  const n = Number(written)
+  return written !== '' && Number.isFinite(n) && !NOT_A_NUMBER.test(written)
+    ? n
+    : text
+}
+
+// A list may hold names, so `1.10` and `4E10` stay text in one
+function listItem(text: string) {
+  const value = scalar(text)
+  return String(value) === text.trim() ? value : text
 }
 
 const LOCATION_SO_FAR = /^[^\s,:]+:[\d,-]*\d$/
@@ -64,13 +76,17 @@ function listItems(text: string) {
  * The value of a `path=value` modifier: `true`/`false`, a number, a
  * comma-separated list (a trailing comma makes a list of one, an item keeps
  * the commas inside its own brackets, as a newick tree does, and a `jexl:`
- * item those inside its quotes too), or the text as written.
+ * item those inside its quotes too), or the text as written, as `001` is and as
+ * `1.10` is in a list. A filter's lists, told by the `path` written to, compare
+ * by number, so every number in one is a number.
  */
-export function slotValue(text: string) {
+export function slotValue(text: string, path: string[] = []) {
   const items = listItems(text)
-  return items.length > 1
-    ? items.filter(item => item !== '').map(scalar)
-    : scalar(text)
+  const read = path.includes('filter') ? scalar : listItem
+  if (items.length > 1) {
+    return items.filter(item => item !== '').map(read)
+  }
+  return indexOf(path.at(-1) ?? '') === undefined ? scalar(text) : read(text)
 }
 
 /** Whether a track option is a `path=value` slot write rather than a named modifier. */
@@ -131,7 +147,7 @@ export function slotWrite(opt: string): SlotWrite {
       throw new Error(`Invalid track option key "${segment}"`)
     }
   }
-  return { opt, segments, value: slotValue(opt.slice(eq + 1)) }
+  return { opt, segments, value: slotValue(opt.slice(eq + 1), segments) }
 }
 
 // A segment of digits indexes a list, anything else names a member.
@@ -177,10 +193,9 @@ function setSlot(container: Container, at: string | number, value: unknown) {
 }
 
 // The container to walk into under `segment`, made to the shape the NEXT
-// segment asks for. A scalar there is replaced — a path keeps the rest of a
-// setting, and a scalar has no rest to keep — but a list where the path wants
-// an object, or the reverse, is two writes disagreeing about one setting, and
-// carrying on would drop whichever came first.
+// segment asks for. A string there (`encoding.color=strand` is a field), a list
+// where the path wants an object, or the reverse, is two writes disagreeing
+// about one setting, and carrying on would drop whichever came first.
 function containerUnder(
   container: Container,
   at: string | number,
@@ -196,6 +211,11 @@ function containerUnder(
       `Invalid track option "${opt}": "${at}" is ${wantsList ? 'a setting, not a list' : 'a list, not a setting'}`,
     )
   }
+  if (typeof existing === 'string' && existing !== '') {
+    throw new Error(
+      `Invalid track option "${opt}": "${at}" is already "${existing}", which this would replace; write that as a member too, as in encoding.color.field=strand`,
+    )
+  }
   const made: Container = wantsList ? [] : {}
   setSlot(container, at, made)
   return made
@@ -203,8 +223,8 @@ function containerUnder(
 
 /**
  * Apply one `path=value` write to `target`, creating the objects and lists the
- * path walks through and leaving everything beside them alone, so the writes of
- * one command line compose whatever order they come in.
+ * path walks through and leaving everything beside them alone, so writes to
+ * different members compose whatever order they come in.
  *
  * Indexing a list is what carries the grammar: `marks`, the `transform` steps
  * under a mark and an aggregate's `ops` are all lists of objects, and while a

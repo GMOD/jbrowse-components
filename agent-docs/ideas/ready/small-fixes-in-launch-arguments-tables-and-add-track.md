@@ -1,19 +1,9 @@
 ---
 name: small-fixes-in-launch-arguments-tables-and-add-track
-description: "A path=value modifier turns 001 into 1, comparative table calls skip the region check, and an examples smoke check no longer matches the error it looks for."
+description: "Comparative table calls skip the region check, and an examples smoke check no longer matches the error it looks for."
 ---
 
 # Small fixes in launch arguments, tables and add-track
-
-## A `path=value` modifier rewrites numeric-looking text
-
-`encoding.color.scale.domain=001,002,1.10,4E10` becomes `[1, 2, 1.1,
-40000000000]`, so `001` matches no sample or tag, and `encoding.color=strand`
-followed by a `color.scale.range` write silently loses the field; the figure is
-wrong with no error in jb2export, jb2capture and Desktop. Reproduced with a
-test. In `slotPath.ts`, read a number only from a plain decimal with no leading
-zero, exponent or hex form (in lists only when `String(n) === item`), and throw
-when a path walks through a non-empty string the same command line wrote.
 
 ## Comparative table calls accept a malformed region
 

@@ -19,6 +19,28 @@ test('a value reads as a boolean, a number, a list or text', () => {
   expect(slotValue('')).toBe('')
 })
 
+test('text that only looks numeric stays as written', () => {
+  expect(slotValue('001,002,1.10,4E10,5')).toEqual([
+    '001',
+    '002',
+    '1.10',
+    '4E10',
+    5,
+  ])
+  expect(slotValue('001')).toBe('001')
+  expect(slotValue('0x1F')).toBe('0x1F')
+  expect(write('rows.kept.0=1.10')).toEqual({ rows: { kept: ['1.10'] } })
+})
+
+test('a number in any spelling is one outside a list, and in a filter', () => {
+  expect(slotValue('1e6')).toBe(1_000_000)
+  expect(slotValue('1e-5')).toBe(0.00001)
+  expect(slotValue('0.50')).toBe(0.5)
+  expect(write('filter.0.range=0.10,1e6')).toEqual({
+    filter: [{ range: [0.1, 1_000_000] }],
+  })
+})
+
 test('a named modifier is not a slot write', () => {
   expect(isSlotPathOption('encoding.color.field=strand')).toBe(true)
   expect(isSlotPathOption('height=300')).toBe(true)
@@ -75,6 +97,15 @@ test('a path contradicting the shape already there is refused', () => {
   expect(() =>
     write('encoding.color.0=red', write('encoding.color.field=strand')),
   ).toThrow(/"color" is a setting, not a list/)
+})
+
+test('a path through a string already written is refused, not written over it', () => {
+  expect(() =>
+    write(
+      'encoding.color.scale.range=tan,teal',
+      write('encoding.color=strand'),
+    ),
+  ).toThrow(/"color" is already "strand"/)
 })
 
 // A whole-list value still replaces: `scale.range=tan,teal` says what the

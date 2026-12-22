@@ -817,8 +817,9 @@ you can set any setting in the
 [config docs](https://jbrowse.org/jb2/docs/config/) without a dedicated
 modifier. Paths nest with dots, and a path into a setting, such as
 `encoding.color.scale.domain`, changes that one member and keeps the rest of
-what the track's config or a named modifier gave the setting, in whatever order
-the modifiers come:
+what the track's config or a named modifier gave the setting. A value written to
+the setting itself replaces it, so beside such a path write a field as
+`encoding.color.field=strand`, not `encoding.color=strand`:
 
 ```bash
 ## a numeric tag on a color ramp
@@ -833,7 +834,8 @@ jb2export --fasta ref.fa --bam reads.bam encoding.color.field=tags.HP \
   --loc chr1:1-10000 --out out.svg
 ```
 
-- `true` and `false` are booleans and a number is a number
+- `true` and `false` are booleans and a number is a number, while `001` stays
+  text, as do `1.10` and `4E10` in a list
 - a comma makes a list, and a trailing comma a list of one:
   `encoding.color.scale.range=tan,`
 - a digit segment indexes a list, so `encoding.color.scale.range.0=tan` changes
