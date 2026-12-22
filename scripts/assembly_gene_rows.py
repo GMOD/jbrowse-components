@@ -21,10 +21,12 @@ Requires: python3, samtools and minimap2.
 """
 
 import argparse
+import collections
 import gzip
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from types import SimpleNamespace
@@ -40,32 +42,55 @@ FOUND = 0.5
 INSERTED = 10_000
 # so a gene with short introns is not joined to the exons of a copy 15 kb on
 LIMITS = (12_000, *rows_of.LIMITS)
+# a match less close than this, beside a closer one, can be a related gene
+RELATIVE = rows_of.CLOSE
 
 
 def run(*command):
-    return subprocess.run(command, check=True, capture_output=True, text=True).stdout
+    done = subprocess.run(command, capture_output=True, text=True)
+    if done.returncode:
+        said = done.stderr.strip().splitlines() or ['it gave no reason']
+        sys.exit(f"error: {' '.join(command[:2])} failed: {said[-1]}")
+    return done.stdout
+
+
+def opened(path):
+    return (gzip.open if path.endswith('.gz') else open)(path, 'rt')
+
+
+def check_files(fastas, others):
+    """Stops at a file that is missing, or a FASTA samtools cannot read by position."""
+    for path in (*fastas, *others):
+        if not os.path.isfile(path):
+            sys.exit(f'error: there is no file {path}')
+    for path in fastas:
+        with open(path, 'rb') as fh:
+            head = fh.read(16)
+        # bgzip is gzip whose header has a field named BC
+        if head[:2] == b'\x1f\x8b' and head[12:14] != b'BC':
+            sys.exit(f'error: {path} is compressed with gzip. Unpack it, or compress it with bgzip instead')
 
 
 def contigs(fasta):
     """Each sequence of a FASTA as its contig, its start on it and its length."""
     if not os.path.exists(f'{fasta}.fai'):
         run('samtools', 'faidx', fasta)
-    found = {}
+    found, slices = {}, False
     with open(f'{fasta}.fai') as fh:
         for line in fh:
             name, length = line.split('\t')[:2]
             contig, start = name, 0
             if part := re.fullmatch(r'(.+):(\d+)-\d+', name):
-                contig, start = part[1], int(part[2]) - 1
+                contig, start, slices = part[1], int(part[2]) - 1, True
             found[name] = {
                 'contig': contig,
                 'offset': start,
                 'length': int(length),
                 'whole': start + int(length),
             }
-    if any(':' in name for name in found):
+    if slices:
         # a slice can give the length of its contig in its header
-        with open(fasta) as fh:
+        with opened(fasta) as fh:
             for line in fh:
                 if line[0] == '>' and (size := re.search(r' length=(\d+)', line)):
                     found[line[1:].split()[0]]['whole'] = int(size[1])
@@ -78,6 +103,8 @@ def cut(name, fasta, sequence, start, end, out):
     low = max(0, start - rows_of.PADDING)
     high = min(here['length'], end + rows_of.PADDING)
     path = os.path.join(out, f'{name}.fa')
+    if os.path.exists(path) and os.path.samefile(path, fasta):
+        sys.exit(f'error: {path} would be written over. Give another folder with --out')
     run('samtools', 'faidx', '-o', path, fasta, f'{{{sequence}}}:{low + 1}-{high}')
     offset = here['offset']
     row = {
@@ -101,7 +128,8 @@ def cut(name, fasta, sequence, start, end, out):
 def find(name, fasta, ends, out):
     """The region's row in an assembly, or why there is none."""
     hits = {'left': [], 'right': []}
-    for line in run('minimap2', '-c', '-x', 'asm20', '-t', '8', fasta, ends).splitlines():
+    # -N and -p keep the lesser matches of an end, which show that it is in a repeat
+    for line in run('minimap2', '-c', '-x', 'asm20', '-t', '8', '-N', '50', '-p', str(FOUND), fasta, ends).splitlines():
         f = line.split('\t')
         length, first, last = int(f[1]), int(f[2]), int(f[3])
         if last - first >= FOUND * length:
@@ -114,7 +142,7 @@ def find(name, fasta, ends, out):
                 'end': min(int(f[6]), int(f[8]) + after),
                 'matched': int(f[9]),
             })
-    best = []
+    best, repeated = [], []
     for side, found in hits.items():
         found.sort(key=lambda h: -h['matched'])
         if not found:
@@ -122,6 +150,8 @@ def find(name, fasta, ends, out):
         if len(found) > 1 and found[1]['matched'] > 0.9 * found[0]['matched']:
             return f'the {side} end of the region is in it {len(found)} times. Move that end out of the repeat'
         best.append(found[0])
+        if any(h['sequence'] == found[0]['sequence'] for h in found[1:]):
+            repeated.append(side)
     left, right = best
     if left['sequence'] != right['sequence']:
         return f"the two ends are on {left['sequence']} and {right['sequence']}"
@@ -129,7 +159,28 @@ def find(name, fasta, ends, out):
         return f"{left['sequence']} runs the other way. Reverse-complement it"
     if left['strand'] != right['strand'] or left['start'] > right['end']:
         return 'the two ends are rearranged'
-    return cut(name, fasta, left['sequence'], left['start'], right['end'], out)
+    return {**cut(name, fasta, left['sequence'], left['start'], right['end'], out), 'repeated': repeated}
+
+
+def doubts(row, top):
+    """What the printed genes of a row leave open, each a line for the reader."""
+    def past(r):
+        return collections.Counter(g['name'] for g in r['called'] if g not in r['genes'])
+
+    said = []
+    beyond, usual = past(row), past(top)
+    lost = [n for n in dict.fromkeys(g['name'] for g in top['genes']) if beyond[n] > usual[n]]
+    if lost:
+        said.append(f"has another copy of {', '.join(lost)} outside its row, which is not counted. Start or stop the region further out")
+    elif row['repeated']:
+        said.append(f"has the {' and '.join(row['repeated'])} end of the region again in part, so copies can lie outside its row. Start or stop the region further out")
+    best = {}
+    for g in row['genes']:
+        best[g['name']] = max(g['identity'], best.get(g['name'], 0))
+    for g in row['genes']:
+        if g['identity'] < RELATIVE <= best[g['name']]:
+            said.append(f"has a {g['name']} at {g['start'] + 1} that matches its transcript at {g['identity']:.1%} beside a closer copy, so it can be a related gene")
+    return said
 
 
 def attributes(column):
@@ -141,20 +192,27 @@ def gene_models(path, contig, start, end):
 
     A gene that runs past the stretch is the exons that are in it.
     """
-    names, parents, parts = {}, {}, {}
-    with (gzip.open if path.endswith('.gz') else open)(path, 'rt') as fh:
-        for line in fh:
+    names, parents, parts, seen = {}, {}, {}, {}
+    with opened(path) as fh:
+        for number, line in enumerate(fh, 1):
             f = line.rstrip('\n').split('\t')
-            if len(f) < 9 or f[0] != contig or int(f[4]) <= start or int(f[3]) > end:
+            if len(f) < 9:
+                continue
+            seen[f[0]] = True
+            if f[0] != contig or int(f[4]) <= start or int(f[3]) > end:
                 continue
             tags = attributes(f[8])
             if f[2] in ('exon', 'CDS'):
+                if 'Parent' not in tags:
+                    sys.exit(f'error: line {number} of {path} has {f[2]} with no Parent. The script reads GFF3, where that tag names the transcript')
                 for parent in tags['Parent'].split(','):
                     parts.setdefault(parent, {'strand': f[6], 'exon': [], 'CDS': []})[f[2]].append((int(f[3]) - 1, int(f[4])))
             elif 'ID' in tags:
                 name = tags.get('gene') or tags.get('Name') or tags['ID']
                 names[tags['ID']] = name.replace(' ', '_')
                 parents[tags['ID']] = tags.get('Parent')
+    if contig not in seen:
+        sys.exit(f"error: {path} has nothing on {contig}. It names sequences {', '.join([*seen][:3]) or 'not at all'}. Its sequence names must be the reference FASTA's")
     best = {}
     for transcript, part in parts.items():
         if not part['CDS'] or transcript not in names:
@@ -178,11 +236,14 @@ def gene_models(path, contig, start, end):
 def given_transcripts(path):
     """Transcripts from a FASTA whose headers read NAME CDS=FIRST-LAST, as gffread's do."""
     found = {}
-    with open(path) as fh:
-        for record in fh.read().split('>')[1:]:
+    with opened(path) as fh:
+        for record in re.split(r'^>', fh.read(), flags=re.M)[1:]:
             header, *lines = record.split('\n')
             name = header.split()[0]
-            first, last = re.search(r'CDS=(\d+)-(\d+)', header).groups()
+            coding = re.search(r'\bCDS=(\d+)-(\d+)', header)
+            if not coding:
+                sys.exit(f'error: the header of {name} in {path} does not say where its coding sequence is. Add it, as in >{name} CDS=101-1300')
+            first, last = coding.groups()
             found[name] = {
                 'sequence': ''.join(lines).upper(),
                 'coding': (int(first) - 1, int(last)),
@@ -247,15 +308,32 @@ def main():
     rows_of.ALLELE = args.identity
     rows_of.INSERTED = INSERTED
     rows_of.LIMITS = LIMITS
+    # every match as close as --identity is a copy, and doubts() names one that may not be
+    rows_of.CLOSE = args.identity
 
     def named(argument):
         name, _, path = argument.rpartition('=')
         return name or re.sub(r'\.(fa|fasta|fna)(\.gz)?$', '', os.path.basename(path)), path
 
-    os.makedirs(args.out, exist_ok=True)
-    contig, start, end = re.fullmatch(r'(.+):([\d,]+)-([\d,]+)', args.region).groups()
-    start, end = int(start.replace(',', '')) - 1, int(end.replace(',', ''))
+    for tool in ('samtools', 'minimap2'):
+        if not shutil.which(tool):
+            sys.exit(f'error: {tool} is not installed')
+    region = re.fullmatch(r'(.+):(\d[\d,]*)-(\d[\d,]*)', args.region)
+    if not region:
+        sys.exit(f'error: {args.region} is not a region. Write it as CONTIG:START-END, such as chr2L:5,197,000-5,222,000')
+    contig, start, end = region[1], int(region[2].replace(',', '')) - 1, int(region[3].replace(',', ''))
+    if not 0 <= start < end:
+        sys.exit(f'error: {args.region} has to start at 1 or later and end after its start')
     name, fasta = named(args.reference)
+    given = [named(a) for a in args.assemblies]
+    names = [name, *(n for n, _ in given)]
+    for n in names:
+        if bad := re.search('[/#?%]', n):
+            sys.exit(f'error: the name {n} has a {bad[0]}, which the address of a file cannot hold. Give another as NAME=FILE')
+        if names.count(n) > 1:
+            sys.exit(f'error: two rows are named {n}. Give each its own name as NAME=FILE')
+    check_files([fasta, *(path for _, path in given)], [args.genes, *([args.transcripts] if args.transcripts else [])])
+    os.makedirs(args.out, exist_ok=True)
     sequence = next(
         (n for n, c in contigs(fasta).items()
          if c['contig'] == contig and c['offset'] <= start and end <= c['offset'] + c['length']),
@@ -267,6 +345,8 @@ def main():
     top = cut(name, fasta, sequence, start - offset, end - offset, args.out)
     # stops halfway through the padding, so a gene that is cut there is whole in every row
     models = gene_models(args.genes, contig, (top['offset'] + top['start']) // 2, (top['stop'] + top['end']) // 2)
+    if not models and not args.transcripts:
+        sys.exit(f'error: {args.genes} has no gene with coding exons in {args.region}')
 
     ends = os.path.join(args.out, 'ends.fa')
     drawn = rows_of.bases(top['fasta'])[top['start'] - top['offset']:top['end'] - top['offset']]
@@ -275,7 +355,7 @@ def main():
         fh.write(f'>left\n{drawn[:size]}\n>right\n{drawn[-size:]}\n')
 
     rows = [top]
-    for name, fasta in map(named, args.assemblies):
+    for name, fasta in given:
         row = find(name, fasta, ends, args.out)
         if isinstance(row, dict):
             rows.append(row)
@@ -293,6 +373,9 @@ def main():
     for row, place in zip(rows, places):
         size = (row['end'] - row['start']) / 1000
         print(f"{row['name']:{width}}  {place:{max(map(len, places))}}{size:7.1f} kb  {rows_of.arrangement(row)}")
+    for row in rows[1:]:
+        for doubt in doubts(row, top):
+            print(f"note: {row['name']} {doubt}", file=sys.stderr)
     if args.list:
         return
     # a file each, since assemblies can share their contigs' names
