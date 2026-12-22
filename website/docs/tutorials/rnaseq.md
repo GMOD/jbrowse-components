@@ -130,9 +130,10 @@ It finds the strand two ways:
 - **Splice motif.** A BAM from STAR without `--outSAMstrandField intronMotif`
   has no tags, so JBrowse reads the first and last two bases of the intron off
   the reference: GT-AG on the forward strand reads as CT-AC on the reverse.
-  JBrowse draws a junction in the neutral color when its reads disagree. It does
-  the same when its motif is none of GT-AG, GC-AG and AT-AC. Hovering an arc
-  shows the motif beside the read count.
+
+A junction takes the strand most of its tagged reads have. JBrowse draws it in
+the neutral color on a tie, or when no read has a tag and the motif is none of
+GT-AG, GC-AG and AT-AC. Hovering an arc shows the motif beside the read count.
 
 ## Pick out spliced reads in a deep pileup
 
@@ -157,7 +158,7 @@ either strand. Raising **Min reads at a junction** in **Filter by → More
 filters...** also drops thin arcs, along with any real junction few reads
 support.
 
-<Figure caption="Every junction above, where two thin red arcs mark non-canonical splices; below, the filter has dropped them and kept the purple canonical arcs." src="/img/rnaseq/hide_non_canonical.png" links="All junctions=rnaseq/junctions_all,Canonical only=rnaseq/junctions_canonical_only" />
+<Figure caption="Every junction above; below, the filter has dropped the thin arcs of the non-canonical junctions. Those are salmon because their few reads are tagged forward, against ACTB's strand." src="/img/rnaseq/hide_non_canonical.png" links="All junctions=rnaseq/junctions_all,Canonical only=rnaseq/junctions_canonical_only" />
 
 ## Follow whole transcripts in IsoSeq reads over ACTB
 
@@ -495,11 +496,12 @@ can read them:
 }
 ```
 
-The `filter` applies the aggregate arcs' read-support floor to the whole-library
-counts in the file and keeps the canonical motifs, which drops the duplicate of
-a junction that wrong-strand reads create on the opposite strand. The color's
-`scale.domain` lists the `known_junction` values as strings because the adapter
-reads extra columns as text.
+The `filter` drops junctions with fewer than three reads and keeps the canonical
+motifs, which drops the duplicate of a junction that wrong-strand reads create
+on the opposite strand. If the track comes up nearly empty, `-s` was probably
+set for the other library type, which puts every junction on the wrong strand.
+The color's `scale.domain` lists the `known_junction` values as strings because
+the adapter reads extra columns as text.
 
 **Advanced → Edit plot...** in the track menu edits the same marks, colors and
 filter on an open track.

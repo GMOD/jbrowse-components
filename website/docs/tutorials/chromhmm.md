@@ -48,8 +48,8 @@ npm install -g @jbrowse/cli@next
 Two hg19 ChromHMM releases, both 15-state segmentations: UCSC's ENCODE Broad HMM
 set, and the Roadmap Epigenomics compendium.
 
-The page's commands build local files from these, and the tracks over those read
-them from disk; every other track reads a hosted copy. The
+The track configs below read hosted copies of the merged files, and the page's
+commands show how each was built from these. The
 [build script](#reproduce-it-end-to-end) fetches everything itself. The merge
 step takes your own per-cell-type segmentation BEDs.
 
@@ -154,16 +154,16 @@ RefSeq gene track:
 ```
 
 The track config below opens the merged file in a multi-row feature display
-partitioned on `cellType`. For your own segmentations, point `uri` at the
-bgzipped BED from the merge above and `index` at its `.csi`:
+partitioned on `cellType`. It reads a hosted bigBed copy of the file. For your
+own merge, set `uri` to where you host `multirow.bed.gz` and add `"csi": true`,
+which finds the `.csi` index beside it:
 
 ```json addtrack
 {
   "type": "FeatureTrack",
   "trackId": "broad_chromhmm_multirow_hg19",
   "name": "ChromHMM chromatin state (Broad ENCODE, 9 cell types)",
-  "uri": "wgEncodeBroadHmm.multirow.bed.gz",
-  "csi": true,
+  "uri": "https://jbrowse.org/demos/chromhmm/wgEncodeBroadHmm.multirow.bb",
   "assemblyNames": ["hg19"],
   "category": ["ENCODE", "Chromatin state"],
   "displays": [
@@ -379,19 +379,20 @@ The `rows.groups` and `rows.color` lists come from the `GROUP` and `COLOR`
 columns of
 [`EID_metadata.tab`](https://egg2.wustl.edu/roadmap/data/byFileType/metadata/EID_metadata.tab).[^encode2012]
 One `jq` call writes them from the `STD_NAME` column, escaping the regex
-metacharacters in the names:
+metacharacters in the names. Two epigenomes share a name, and the hosted file
+tells them apart by a mnemonic in parentheses, which the end of each `match`
+allows for:
 
 ```bash
+wget -c https://egg2.wustl.edu/roadmap/data/byFileType/metadata/EID_metadata.tab
 jq -R -s 'split("\n")[1:-1] | map(split("\t")) | group_by(.[1])
-  | { groups: map({ match: ("^(" + (map(.[4] | gsub("(?<c>[.()+*?\\[\\]^$|\\\\{}])"; "\\" + .c)) | join("|")) + ")$"),
+  | { groups: map({ match: ("^(" + (map(.[4] | gsub("(?<c>[.()+*?\\[\\]^$|\\\\{}])"; "\\" + .c)) | join("|")) + ")( \\(.+\\))?$"),
                     group: .[0][1] }),
       color: { field: "group",
                scale: { domain: map(.[0][1]), range: map(.[0][2]) } } }' EID_metadata.tab > tissues.json
 ```
 
-Merge `groups` and `color` from `tissues.json` into the display's `rows`. The
-build script also appends the mnemonic to a name that two epigenomes share,
-which a `STD_NAME` match leaves as one row.
+Merge `groups` and `color` from `tissues.json` into the display's `rows`.
 
 The hosted track orders the rows by tissue group through `rows.sort` and leaves
 `facet` out, so clustering runs over all the rows together and the label bars
@@ -484,7 +485,7 @@ fibroblasts from different parts of the body:
 **Advanced → Edit plot...** in the track menu shows `rows` with its `sort` and
 `kept` as text and applies the same subset to an open track live.
 
-<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts mark HOXA1-A7 active (red and orange TSS states, green transcription) and foreskin fibroblasts HOXA9-A13, while the ES cells H1 and H9 keep the whole cluster repressed or bivalent (grey, pink)."/>
+<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts mark HOXA1-A7 active (red and orange TSS states, green transcription) and foreskin fibroblasts HOXA9-A13, while the ES cells H1 and H9 keep the whole cluster repressed or bivalent (grey, pink, olive)."/>
 
 **Clustering → Cluster rows by similarity...** in the track menu replaces the
 tissue order with one derived from the data at whatever locus is in view.
@@ -535,10 +536,11 @@ the `itemRgb` and `cellType` columns:
 <!-- from: scripts/build_chromhmm_roadmap.sh -->
 
 ```bash
-awk -F'\t' -v c="NHLF Lung Fibroblast Primary Cells" 'BEGIN { OFS = "\t" }
+gzip -dc E128_15_coreMarks_mnemonics.bed.gz |
+  awk -F'\t' -v c="NHLF Lung Fibroblast Primary Cells" 'BEGIN { OFS = "\t" }
   NR == FNR { rgb[$1] = $2; next }
   { split($4, s, "_"); print $1, $2, $3, $4, 0, ".", $2, $3, rgb[s[1]], c }' \
-  colormap_15_coreMarks.tab E128_15_coreMarks_mnemonics.bed
+  colormap_15_coreMarks.tab -
 ```
 
 ```bash
@@ -547,9 +549,9 @@ EIDS=E003,E116,E123,E127 bash build_chromhmm_roadmap.sh
 npx --yes serve chromhmm_roadmap_build/jbrowse2
 ```
 
-`EIDS` picks a subset, here the Roadmap re-analyses of the ENCODE lines in the
-ENCODE track. Leave it out for every epigenome, which takes tens of minutes and
-gigabytes of scratch.
+`EIDS` picks a subset, here four of the cell types in the ENCODE track (H1,
+GM12878, K562 and NHEK). Leave it out for every epigenome, which takes tens of
+minutes and gigabytes of scratch.
 
 ## See also
 

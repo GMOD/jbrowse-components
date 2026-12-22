@@ -74,17 +74,24 @@ TPM matrix for the effect size.
 
 **Test usage.** [satuRn](https://doi.org/10.12688/f1000research.51749.1) fits a
 quasi-binomial model to each transcript's share of its gene's reads and tests
-that share between the two tissues. It takes three inputs:
+that share between the two tissues. The code takes four inputs:
 
-- `cnt`, a transcript-by-sample count matrix
-- `coldata`, a table with one `tissue` row per sample
+- `cnt`, a transcript-by-sample count matrix with transcript ids as row names
+- `tpm`, the same transcripts and samples in TPM
+- `coldata`, a table with one `tissue` row per sample, in the column order of
+  `cnt`
 - `txinfo`, a table with an `isoform_id` and a `gene_id` for each transcript
 
-The test runs on them:
+It runs the test and writes `results.tsv`:
 
 <!-- from: scripts/build_dtu_demo.sh -->
 
 ```r
+library(SummarizedExperiment)
+
+# the steps below look transcripts up by row name
+rownames(txinfo) <- txinfo$isoform_id
+
 # after filterByExpr, any gene left with one isoform goes too: usage is a
 # within-gene proportion, so a lone isoform is always 100%
 keep <- edgeR::filterByExpr(cnt, group = coldata$tissue)
@@ -115,11 +122,20 @@ L <- limma::makeContrasts(muscle_vs_liver = muscle - liver, levels = design)
 # what lets the isoform fractions be indexed straight into the result
 se <- satuRn::testDTU(object = se, contrasts = L, sort = FALSE)
 res <- rowData(se)[["fitDTUResult_muscle_vs_liver"]]
+res$isoform_id <- rownames(res)
+
+# isoform fraction: a transcript's TPM over its gene's, averaged per tissue
+tp <- tpm[rownames(cnt), ]
+frac <- tp / rowsum(tp, txinfo$gene_id)[txinfo$gene_id, ]
+res$dIF <- rowMeans(frac[, coldata$tissue == "muscle"], na.rm = TRUE) -
+  rowMeans(frac[, coldata$tissue == "liver"], na.rm = TRUE)
+
+write.table(res, "results.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 ```
 
 `res` holds, per transcript, the p-value, the regular and empirical FDRs and the
-model estimates. The script computes each transcript's isoform fraction, its
-share of the gene's expression, from the TPM matrix.[^tpm]
+model estimates. `dIF`, the isoform-fraction change, comes from the TPM
+matrix.[^tpm]
 
 **Write the statistics into GENCODE.** The annotation has to be the release the
 quantifications were made against:
@@ -137,9 +153,9 @@ meaningfully expressed, since a fraction can swing widely on a handful of reads,
 and appends each transcript's numbers to its attribute column in the GENCODE v29
 GFF3.
 
-To do the same join over your own results, write `results.tsv` with one row per
-transcript and the columns `isoform_id`, `regular_FDR` and `dIF` (the
-isoform-fraction change). This version keeps every GENCODE row and appends:
+To do the same join over your own results, start from `results.tsv`, one row per
+transcript with the columns `isoform_id`, `regular_FDR` and `dIF`. This version
+keeps every GENCODE row and appends:
 
 - `dif`, `fdr`, `dtu` and `dif_called` to each transcript row
 - `dtu_transcripts` and `dtu_top_dif` to the gene row of each gene with a called
