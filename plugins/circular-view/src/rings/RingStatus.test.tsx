@@ -1,10 +1,11 @@
+import { measureText } from '@jbrowse/core/util'
 import { act, fireEvent, render } from '@testing-library/react'
 
 import { RingStatus } from './RingStatus.tsx'
 
 import type { RingDisplay } from './ringHost.ts'
 
-function renderStatus(status: Record<string, unknown>) {
+function renderStatus(status: Record<string, unknown>, innerPx = 200) {
   const display = {
     id: 'genes',
     height: 50,
@@ -20,7 +21,8 @@ function renderStatus(status: Record<string, unknown>) {
   const model = {
     id: 'view',
     offsetRadians: 0,
-    ringHost: { rings: [{ display, innerPx: 200, outerPx: 250 }] },
+    ringHost: { rings: [{ display, innerPx, outerPx: innerPx + 50 }] },
+    trackNameOf: (id: string) => (id === 'genes' ? 'Genes' : ''),
   }
   return render(
     <svg>
@@ -38,7 +40,7 @@ test('a gated ring says so, and a click on it force loads', () => {
   })
   const status = getByTestId('ring-status')
   expect(status.textContent).toContain(
-    'Too many features (click to force load)',
+    'Genes: Too many features (click to force load)',
   )
   fireEvent.click(status.querySelector('text')!)
   expect(forceLoad).toHaveBeenCalledTimes(1)
@@ -64,7 +66,7 @@ test('a ring gated on bytes offers only force load, since its budget is per chro
     forceLoad: jest.fn(),
   })
   expect(getByTestId('ring-status').querySelector('title')!.textContent).toBe(
-    'Requested too much data (40 MB). Force load this track for the rest of the session (may be slow)',
+    'Genes: Requested too much data (40 MB). Force load this track for the rest of the session (may be slow)',
   )
 })
 
@@ -79,6 +81,38 @@ test('a failed ring shows its error and retries on a click', () => {
   expect(status.textContent).toContain('404 Not Found')
   fireEvent.click(status.querySelector('text')!)
   expect(reload).toHaveBeenCalledTimes(1)
+})
+
+// a long error ran most of the way round, upside down, and dropped the retry
+test('a small ring cuts its error short and keeps the way to retry', () => {
+  const { getByTestId } = renderStatus(
+    {
+      displayPhase: 'error',
+      error: new Error(
+        'HTTP 404 fetching nope.bw bytes 0-65535 (no such file; check the URL)',
+      ),
+      reload: jest.fn(),
+    },
+    100,
+  )
+  const line = getByTestId('ring-status').querySelector('textPath')!
+  expect(line.textContent).toMatch(/^Genes: Error: .*… \(click to retry\)$/)
+  expect(measureText(line.textContent, 11)).toBeLessThanOrEqual(2 * 125)
+})
+
+// the button's words took the whole line
+test("a ring too small for both says its track's name", () => {
+  const { getByTestId } = renderStatus(
+    {
+      displayPhase: 'tooLarge',
+      regionTooLargeReason: 'Too many features',
+      forceLoad: jest.fn(),
+    },
+    20,
+  )
+  expect(
+    getByTestId('ring-status').querySelector('textPath')!.textContent,
+  ).toMatch(/^Genes: /)
 })
 
 test('a ring showing its data draws no status', () => {

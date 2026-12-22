@@ -1,10 +1,13 @@
 import { useDelayedFlag } from '@jbrowse/core/ui/LoadingOverlay'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
-import { progressLabel, radToDeg } from '@jbrowse/core/util'
+import { measureText, progressLabel, radToDeg } from '@jbrowse/core/util'
 import { keyframes, makeStyles } from '@jbrowse/core/util/tss-react'
 import { observer } from 'mobx-react'
 
 import HatchCircle from './HatchCircle.tsx'
+
+// the page's own size, which the text inherits
+const FONT_SIZE_PX = 16
 
 const duration = 1.4
 
@@ -34,6 +37,7 @@ const Loading = observer(function Loading({
   line,
 }: {
   model: {
+    trackName: string
     radiusPx: number
     statusMessage?: string
     statusProgress?: number
@@ -47,6 +51,8 @@ const Loading = observer(function Loading({
   const shown = useDelayedFlag(true, 400)
   const { statusMessage, statusProgress } = model
   const label = progressLabel(statusMessage || 'Loading', statusProgress)
+  const phase = statusProgress === undefined ? `${label}…` : label
+  const named = `${model.trackName}: ${phase}`
 
   return !shown ? null : (
     <HatchCircle
@@ -56,7 +62,9 @@ const Loading = observer(function Loading({
       discOpacity={line === 0 ? 1 : 0}
       textLine={line}
       textRotationDeg={-radToDeg(model.view.offsetRadians)}
-      text={statusProgress === undefined ? `${label}…` : label}
+      text={
+        measureText(named, FONT_SIZE_PX) <= 1.8 * model.radiusPx ? named : phase
+      }
     >
       {line === 0 ? (
         <circle

@@ -1,28 +1,12 @@
 import { errorRetry } from '@jbrowse/display-kit/chromeOverlaySlots'
+import { isLiveModel, tooLargeBannerText } from '@jbrowse/display-ui'
 import { observer } from 'mobx-react'
 
-import DisplayError from './DisplayError.tsx'
 import Loading from './Loading.tsx'
-import TooLargeBanner from './TooLargeBanner.tsx'
+import TrackMessage from './TrackMessage.tsx'
 
 import type { ChordDisplayFrameModel } from './types.ts'
-import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 import type { ReactNode } from 'react'
-
-function lineAmong(
-  display: ChordDisplayFrameModel,
-  phases: readonly DisplayStatusPhase[],
-) {
-  return Math.max(
-    0,
-    display.view.chordDisplays
-      .filter(d => phases.includes(d.displayPhase))
-      .findIndex(d => d.id === display.id),
-  )
-}
-
-// a failed track's message and a loading one's stack in the middle together
-const MESSAGE_PHASES = ['error', 'loading'] as const
 
 const ChordDisplayFrame = observer(function ChordDisplayFrame({
   display,
@@ -33,7 +17,15 @@ const ChordDisplayFrame = observer(function ChordDisplayFrame({
 }) {
   const phase = display.displayPhase
   const cell = display.chordCell
-  const { chordPass } = display.view
+  const { chordPass, chordDisplays } = display.view
+  // the displays with a message in place of their chords, which stack in the
+  // middle of the circle
+  const messages = chordDisplays.filter(d => d.displayPhase !== 'ready')
+  const row = Math.max(
+    0,
+    messages.findIndex(d => d.id === display.id),
+  )
+  const retry = errorRetry(display)
   const drawn =
     phase === 'error' ||
     phase === 'tooLarge' ||
@@ -56,24 +48,48 @@ const ChordDisplayFrame = observer(function ChordDisplayFrame({
       data-display-phase={phase}
     >
       {phase === 'error' ? (
-        <DisplayError
+        <TrackMessage
           model={display}
-          line={lineAmong(display, MESSAGE_PHASES)}
-          overChords={display.view.chordDisplays.some(
-            d => d.displayPhase === 'ready',
-          )}
-          onClick={() => {
-            display.openErrorDialog()
-          }}
-          onRetry={errorRetry(display)}
+          row={row}
+          text={String(display.displayError)}
+          isError
+          // the disc stays off a circle where another track's chords drew
+          disc={
+            row === 0 && !chordDisplays.some(d => d.displayPhase === 'ready')
+          }
+          actions={[
+            {
+              label: 'Details',
+              onClick: () => {
+                display.openErrorDialog()
+              },
+            },
+            ...(retry ? [{ label: 'Retry', onClick: retry }] : []),
+          ]}
         />
       ) : phase === 'tooLarge' ? (
-        <TooLargeBanner
+        <TrackMessage
           model={display}
-          line={lineAmong(display, ['tooLarge'])}
+          row={row}
+          text={display.regionTooLargeReason}
+          alone={messages.length <= 1}
+          advice={tooLargeBannerText('', {
+            zoomCanRelease: display.zoomCanReleaseGate,
+            release: display.tooLargeRelease,
+          })}
+          actions={[
+            {
+              label: 'Force load',
+              onClick: () => {
+                if (isLiveModel(display)) {
+                  display.forceLoad()
+                }
+              },
+            },
+          ]}
         />
       ) : phase === 'loading' ? (
-        <Loading model={display} line={lineAmong(display, MESSAGE_PHASES)} />
+        <Loading model={display} line={row} />
       ) : (
         children
       )}

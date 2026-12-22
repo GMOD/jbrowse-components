@@ -1,6 +1,7 @@
 import { useDelayedFlag } from '@jbrowse/core/ui/LoadingOverlay'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { measureText, progressLabel } from '@jbrowse/core/util'
+import { truncateToWidth } from '@jbrowse/core/util/measureText'
 import { errorRetry } from '@jbrowse/display-kit/chromeOverlaySlots'
 import { tooLargeBannerText } from '@jbrowse/display-ui'
 import { observer } from 'mobx-react'
@@ -81,21 +82,17 @@ export function ringTooLarge(display: object) {
   return hasPhase(display) && display.displayPhase === 'tooLarge'
 }
 
-/** The first of `candidates` that fits the arc a label path can take. */
-function fitting(candidates: string[], radiusPx: number) {
-  const room = 1.2 * radiusPx
-  return (
-    candidates.find(t => measureText(t, FONT_SIZE_PX) <= room) ??
-    candidates.at(-1)!
-  )
-}
+// the turn a line may take before its ends tip too far over to read
+const LINE_RADIANS = 2
 
 const RingStatusLine = observer(function RingStatusLine({
   ring,
+  trackName,
   offsetRadians,
   idPrefix,
 }: {
   ring: Ring
+  trackName: string
   offsetRadians: number
   idPrefix: string
 }) {
@@ -110,10 +107,15 @@ const RingStatusLine = observer(function RingStatusLine({
   }
   const { text, short, action, actionLabel, isError } = status
   const radiusPx = (innerPx + outerPx) / 2
-  const line = fitting(
-    action ? [`${short} (${actionLabel})`, short] : [short],
-    radiusPx,
-  )
+  const doing = action ? ` (${actionLabel})` : ''
+  const roomPx = LINE_RADIANS * radiusPx
+  const besidePx = roomPx - measureText(doing, FONT_SIZE_PX)
+  const message = `${trackName}: ${short}`
+  // a ring too small for its track's name and what a click does says the first
+  const line =
+    measureText(trackName, FONT_SIZE_PX) <= besidePx
+      ? truncateToWidth(message, besidePx, FONT_SIZE_PX) + doing
+      : truncateToWidth(message, roomPx, FONT_SIZE_PX)
   const turn = measureText(line, FONT_SIZE_PX) / radiusPx
   const id = `${idPrefix}-status`
   return (
@@ -155,16 +157,16 @@ const RingStatusLine = observer(function RingStatusLine({
         <textPath xlinkHref={`#${id}`} startOffset="50%" textAnchor="middle">
           {line}
         </textPath>
-        <title>{text}</title>
+        <title>{`${trackName}: ${text}`}</title>
       </text>
     </g>
   )
 })
 
 /**
- * A ring whose display is loading, gated or failed says so in its band, read
- * level at the top of the screen, where the linear track would show its scrim
- * or banner: both live in the hidden strip the ring is warped from, so neither
+ * A ring whose display is loading, gated or failed says so in its band by its
+ * track's name, since a ring carries no label of its own. The linear track's
+ * scrim and banner live in the hidden strip the ring is warped from, so neither
  * reaches the circle.
  *
  * A density gate releases when fewer chromosomes refit the circle to fewer bp
@@ -179,6 +181,7 @@ export const RingStatus = observer(function RingStatus({
     id: string
     offsetRadians: number
     ringHost: { rings: readonly Ring[] }
+    trackNameOf: (displayId: string) => string
   }
 }) {
   const { ringHost, offsetRadians, id } = model
@@ -186,6 +189,7 @@ export const RingStatus = observer(function RingStatus({
     <RingStatusLine
       key={ring.display.id}
       ring={ring}
+      trackName={model.trackNameOf(ring.display.id)}
       offsetRadians={offsetRadians}
       idPrefix={`ring-${id}-${ring.display.id}`}
     />

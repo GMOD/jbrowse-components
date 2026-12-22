@@ -9,6 +9,7 @@ import { showLegendCheckboxItem } from '@jbrowse/core/ui/menuItems'
 import {
   assembleLocString,
   clamp,
+  coarseStripHTML,
   getDialogHost,
   getSession,
   isSessionModelWithWidgets,
@@ -18,6 +19,7 @@ import {
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
 import {
   getConfAssemblyNamesOrNone,
+  getTrackName,
   hideTrackGeneric,
   isSameAssemblyName,
   launchToggleTrackGeneric,
@@ -737,6 +739,17 @@ function stateModelFactory(pluginManager: PluginManager) {
           const display = displays[0]
           return display ? [display] : []
         })
+      },
+      /**
+       * #method
+       * the name of the track showing a display, which a message on the circle
+       * says since neither a ring nor a chord carries a label of its own
+       */
+      trackNameOf(displayId: string) {
+        const track = self.tracks.find(t => t.displays[0]?.id === displayId)
+        return track
+          ? coarseStripHTML(getTrackName(track.configuration, getSession(self)))
+          : ''
       },
       /**
        * #method

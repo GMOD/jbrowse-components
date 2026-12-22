@@ -6,19 +6,13 @@ import { overByteBudget } from '@jbrowse/core/rpc/byteBudget'
 import { computeSvgReady } from '@jbrowse/core/svg/svgReady'
 import {
   canonicalRefNameOn,
-  coarseStripHTML,
-  getContainingTrack,
   getContainingView,
   getDialogHost,
   getSession,
   openFeatureWidget,
 } from '@jbrowse/core/util'
 import { installFetch } from '@jbrowse/core/util/installFetch'
-import {
-  getRpcSessionId,
-  getTrackName,
-  isSameAssemblyName,
-} from '@jbrowse/core/util/tracks'
+import { getRpcSessionId, isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import RegionTooLargeMixin from '@jbrowse/display-kit/RegionTooLargeMixin'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { openGateCommit } from '@jbrowse/display-kit/gateCommit'
@@ -112,16 +106,9 @@ export function BaseChordDisplay() {
       },
       /**
        * #getter
-       * the track's name, which a message on the circle says since a chord
-       * carries no label of its own
        */
-      get trackName() {
-        return coarseStripHTML(
-          getTrackName(
-            getContainingTrack(self).configuration,
-            getSession(self),
-          ),
-        )
+      get trackName(): string {
+        return this.view.trackNameOf(self.id)
       },
       /**
        * #getter

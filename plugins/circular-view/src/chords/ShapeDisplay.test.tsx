@@ -36,7 +36,7 @@ function stageAt(radiusPx: number): ChordStage {
 
 function model(
   phase: DisplayStatusPhase,
-  { shapes = [], ...overrides }: ModelOverrides = {},
+  { shapes = [], radiusPx = 100, ...overrides }: ModelOverrides = {},
 ): ShapeDisplayModel {
   return {
     id: 'sv',
@@ -61,8 +61,8 @@ function model(
     selectedFeatureId: undefined,
     hoveredFeatureId: undefined,
     configuration,
-    radiusPx: 100,
-    figureStage: stageAt(100),
+    radiusPx,
+    figureStage: stageAt(radiusPx),
     stageAt,
     clickFeature: () => {},
     shapeLabel: () => 'a shape',
@@ -214,22 +214,20 @@ function renderFailed(error: Error, reload: () => void) {
 
 test('a failed chord track retries through reload', () => {
   const reload = jest.fn()
-  const { getByTestId } = renderFailed(new Error('adapter fell over'), reload)
-  fireEvent.click(getByTestId('chord_retry'))
+  const { getByText } = renderFailed(new Error('adapter fell over'), reload)
+  fireEvent.click(getByText('Retry'))
   expect(reload).toHaveBeenCalledTimes(1)
 })
 
 test('a chord track whose error a retry cannot clear offers none', () => {
-  const { queryByTestId } = renderFailed(
+  const { queryByText } = renderFailed(
     Object.assign(new Error('Too many chords'), { regionTooLarge: true }),
     () => {},
   )
-  expect(queryByTestId('chord_retry')).toBeNull()
+  expect(queryByText('Retry')).toBeNull()
 })
 
-// the linear displays' banner and button, with the advice in place of zooming
-// in that the circle names
-test('a gated chord track is finished, says why, and force loads on a click', () => {
+test('a gated chord track is finished, says which it is and why, and force loads on a click', () => {
   const forceLoad = jest.fn()
   const display = model('tooLarge', {
     regionTooLargeReason: 'Requested too much data (83.9 MB)',
@@ -242,26 +240,84 @@ test('a gated chord track is finished, says why, and force loads on a click', ()
     drawn: 'true',
     phase: 'tooLarge',
   })
-  const { getByText, getByRole } = within(
-    render(
-      <svg>
-        <ShapeDisplay display={display} />
-      </svg>,
-    ).container,
+  const { container } = render(
+    <svg>
+      <ShapeDisplay display={display} />
+    </svg>,
   )
-  expect(
-    getByText(
-      'Requested too much data (83.9 MB). Show fewer chromosomes to see chords, or force load this track for the rest of the session (may be slow)',
-    ),
-  ).toBeTruthy()
-  fireEvent.click(getByRole('button', { name: 'Force load' }))
+  expect(container.querySelector('title')?.textContent).toBe(
+    'Tumor SVs: Requested too much data (83.9 MB). Show fewer chromosomes to see chords, or force load this track for the rest of the session (may be slow)',
+  )
+  fireEvent.click(within(container).getByRole('button', { name: 'Force load' }))
   expect(forceLoad).toHaveBeenCalledTimes(1)
 })
 
-test("a failing and a loading track share the first one's disc, a line each", () => {
+// the banner it replaced was cut off top and bottom, its first lines with it
+test('a gated track in a small circle keeps its name and button, not its advice', () => {
+  const linesAt = (radiusPx: number) => {
+    const { container } = render(
+      <svg>
+        <ShapeDisplay
+          display={model('tooLarge', {
+            radiusPx,
+            regionTooLargeReason: 'Requested too much data (83.9 MB)',
+            tooLargeRelease: 'Show fewer chromosomes to see chords',
+          })}
+        />
+      </svg>,
+    )
+    return [...container.querySelectorAll('tspan')].map(t => t.textContent)
+  }
+  expect(linesAt(70)).toEqual([
+    expect.stringMatching(/^Tumor SVs: .*…$/),
+    'Force load',
+  ])
+  // smaller print keeps the size the reader is asked to load
+  expect(linesAt(150)[0]).toBe('Tumor SVs: Requested too much data (83.9 MB)')
+  const roomy = linesAt(250)
+  expect(roomy[0]).toBe('Tumor SVs: Requested too much data (83.9 MB)')
+  expect(roomy.slice(1, -1).join(' ')).toMatch(/^Show fewer.*\(may be slow\)$/)
+})
+
+// each one's advice ran into the next one's name and button
+test('two gated tracks say what they are and offer their buttons, no advice', () => {
+  const chordDisplays = [
+    { id: 'a', displayPhase: 'tooLarge' as const },
+    { id: 'b', displayPhase: 'tooLarge' as const },
+  ]
+  const { container } = render(
+    <svg>
+      {chordDisplays.map(({ id }) => (
+        <ShapeDisplay
+          key={id}
+          display={model('tooLarge', {
+            id,
+            radiusPx: 250,
+            regionTooLargeReason: 'Requested too much data (83.9 MB)',
+            view: {
+              offsetRadians: 0,
+              chordDisplays,
+              chordPass: { drew: () => true, renderError: undefined },
+            },
+          })}
+        />
+      ))}
+    </svg>,
+  )
+  expect(
+    [...container.querySelectorAll('tspan')].map(t => t.textContent),
+  ).toEqual([
+    'Tumor SVs: Requested too much data (83.9 MB)',
+    'Force load',
+    'Tumor SVs: Requested too much data (83.9 MB)',
+    'Force load',
+  ])
+})
+
+test("a failing and a gated track share the first one's disc, a line each", () => {
   const chordDisplays = [
     { id: 'a', displayPhase: 'error' as const },
-    { id: 'b', displayPhase: 'loading' as const },
+    { id: 'b', displayPhase: 'tooLarge' as const },
     { id: 'c', displayPhase: 'error' as const },
   ]
   const view = {
@@ -353,11 +409,19 @@ test('a failure names its track, cut to the circle with the whole of it on hover
     expect(container.querySelector('title')?.textContent).toBe(
       'Tumor SVs: Error: HTTP 404 fetching https://example.com/a/long/path/calls.vcf.gz.tbi',
     )
-    return container.querySelector('tspan')!.textContent
+    const line = container.querySelector('tspan')!
+    return {
+      text: line.textContent,
+      widthPx: measureText(
+        line.textContent,
+        Number(line.getAttribute('font-size')),
+      ),
+    }
   }
-  expect(lineOn(100)).toMatch(/^Tumor SVs: Error.*…$/)
-  expect(measureText(lineOn(100), 14)).toBeLessThanOrEqual(200)
-  expect(lineOn(600)).toMatch(/calls\.vcf\.gz\.tbi$/)
+  const cut = lineOn(100)
+  expect(cut.text).toMatch(/^Tumor SVs: Error.*…$/)
+  expect(cut.widthPx).toBeLessThanOrEqual(180)
+  expect(lineOn(600).text).toMatch(/calls\.vcf\.gz\.tbi$/)
 })
 
 function renderPastLoadingDelay(ui: React.ReactElement) {
@@ -399,7 +463,24 @@ test('an indeterminate phase reads as its label, and no status as Loading', () =
   expect(textOf({ statusMessage: 'Processing features' })).toBe(
     'Processing features…',
   )
-  expect(textOf({})).toBe('Loading…')
+  expect(textOf({})).toBe('Tumor SVs: Loading…')
+})
+
+test('a loading track goes unnamed where its name would push out how far it is', () => {
+  const textAt = (radiusPx: number) =>
+    renderPastLoadingDelay(
+      <svg>
+        <ShapeDisplay
+          display={model('loading', {
+            radiusPx,
+            statusMessage: 'Downloading variants',
+            statusProgress: 0.42,
+          })}
+        />
+      </svg>,
+    ).container.querySelector('text')?.textContent
+  expect(textAt(100)).toBe('Downloading variants 42%')
+  expect(textAt(300)).toBe('Tumor SVs: Downloading variants 42%')
 })
 
 test('a second loading track adds a line under the first, not another spinner', () => {
