@@ -1,6 +1,6 @@
 import { displayPainted } from '@jbrowse/browser-test-utils'
 
-import { lgvSession, sessionSpec } from '../screenshot-spec-helpers.ts'
+import { sessionSpec } from '../screenshot-spec-helpers.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -57,29 +57,6 @@ export const organelleMapSpecs: ScreenshotSpec[] = [
         },
         dx: 140,
         dy: 150,
-      },
-    ],
-  },
-  {
-    mode: 'url',
-    name: 'organelle_map/nd6_linear',
-    url: lgvSession(CONFIG, {
-      assembly: 'human_mito',
-      loc: 'NC_012920.1:12,000-16,569',
-      tracks: [{ trackId: 'mito_genes', height: 215 }],
-    }),
-    readyText: 'ND6',
-    readyTimeout: 60000,
-    viewportHeight: 440,
-    annotations: [
-      {
-        type: 'text',
-        text: 'The one protein gene on the reverse strand',
-        fontSize: 18,
-        leader: true,
-        anchor: { trackId: 'mito_genes', feature: 'ND6' },
-        dx: -330,
-        dy: 30,
       },
     ],
   },

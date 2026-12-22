@@ -1,6 +1,6 @@
 ---
-title: A map of the human mitochondrial genome
-sidebar_label: Organelle map (human mitochondrion)
+title: Circular map of an organelle or plasmid
+sidebar_label: Circular map (organelle or plasmid)
 description:
   The human mitochondrial genome drawn as a circular map from NCBI's FASTA and
   GFF3, with its genes split by strand and the D-loop drawn across the origin
@@ -8,17 +8,12 @@ guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---
 
-We draw the human mitochondrial genome as a circular map, the way plasmid and
-organelle genomes are usually pictured, with base-pair ticks around one closed
-ring and the genes along it in a row per strand, colored by feature type. The
-same steps make a map of any small circular sequence that NCBI annotates, from a
-chloroplast to a plasmid. We:
+Plasmids, mitochondria and chloroplasts have circular genomes, and a map of one
+is usually drawn as a ring with the genes along it. The steps below make that
+ring from an NCBI accession number. We use the human mitochondrion, and the same
+commands draw any small circular genome that NCBI annotates.
 
-- fetch a GenBank accession's FASTA and GFF3 from NCBI
-- load the genome as an assembly marked circular, so the ring closes with no gap
-  at its origin, and the genes as a feature track
-- open the genome in the circular view and color the genes by feature type
-- open _ND6_ and its neighbours in a linear view
+<Figure src="/img/organelle_map/mito_ring.png" caption="The human mitochondrial genome as a ring, genes colored by type. The outer band is the forward strand and the inner band the reverse strand." />
 
 ## Prerequisites
 
@@ -147,12 +142,10 @@ jbrowse sort-gff genes.gff3 | bgzip > genes.gff.gz
 tabix -p gff genes.gff.gz
 ```
 
-In [grammar-of-graphics](/docs/config_guides/mark_display) terms, the gene
-track's `facet` splits it into a section per `strand`, and its `encoding.color`
-is a color scale mapping the GFF3 `type` field to colors. The name label is the
-first of the `gene`, `product`, `name`, `gbkey` and `id` attributes that the
-record has, so a record with no `gene` or `product`, like the D-loop, is labeled
-by its `gbkey`:
+The gene track's `facet` gives each strand a band, and `encoding.color` colors
+the features by their GFF3 type. The name label is the first of the `gene`,
+`product`, `name`, `gbkey` and `id` attributes that the record has, so a record
+with no `gene` or `product`, like the D-loop, is labeled by its `gbkey`:
 
 ```json addtrack
 {
@@ -208,32 +201,9 @@ under the circular view menu's **Tracks** item:
 
 The track's `height` sets how much of the circle's radius the track takes, and
 its rows are laid out in that band. In a circle of one sequence, feature names
-are drawn outside the ruler, each joined to its feature by a line.
-
-<Figure src="/img/organelle_map/mito_ring.png" caption="NC_012920.1 as a circle, the genes colored by type. The outer band holds the forward strand and the inner band the reverse strand, where ND6 is the only protein-coding gene." />
-
-## Open ND6 and its neighbours in a linear view
-
-The minus-strand row holds _ND6_, which sits between _ND5_ and _CYTB_. Open a
-linear view of the same assembly and track to see the three side by side:
-
-```json session config=test_data/human_mito/config.json
-{
-  "defaultSession": {
-    "name": "ND6 and its neighbours",
-    "views": [
-      {
-        "type": "LinearGenomeView",
-        "assembly": "human_mito",
-        "loc": "NC_012920.1:12,000-16,569",
-        "tracks": ["mito_genes"]
-      }
-    ]
-  }
-}
-```
-
-<Figure src="/img/organelle_map/nd6_linear.png" caption="The end of NC_012920.1 by strand: ND6 is the one protein-coding gene on the reverse strand, between ND5 and CYTB." />
+are drawn outside the ruler, each joined to its feature by a line. The result is
+the map at the top of the page, where _ND6_ is the only protein-coding gene in
+the inner band.
 
 ## Reproduce it end to end
 
