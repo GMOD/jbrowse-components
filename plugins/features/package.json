@@ -45,8 +45,7 @@
     "@mui/icons-material": "catalog:",
     "@mui/material": "catalog:",
     "mobx": "catalog:",
-    "mobx-react": "catalog:",
-    "rxjs": "catalog:"
+    "mobx-react": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19.0.0",
@@ -67,6 +66,7 @@
   },
   "sideEffects": false,
   "devDependencies": {
-    "@jbrowse/display-test-utils": "workspace:^"
+    "@jbrowse/display-test-utils": "workspace:^",
+    "rxjs": "catalog:"
   }
 }

@@ -1360,13 +1360,13 @@ importers:
       react-dom:
         specifier: '>=19.0.0'
         version: 19.3.1(react@19.3.1)
-      rxjs:
-        specifier: 'catalog:'
-        version: 7.8.2
     devDependencies:
       '@jbrowse/display-test-utils':
         specifier: workspace:^
         version: link:../../packages/display-test-utils
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
 
   plugins/gccontent:
     dependencies:
