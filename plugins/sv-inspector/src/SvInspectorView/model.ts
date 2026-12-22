@@ -449,9 +449,12 @@ function SvInspectorViewF(pluginManager: PluginManager) {
       /**
        * #method
        * the circular pane's own menu: the inspector's setting for it, then
-       * the circular view's items
+       * the circular view's items, without Show legend while the inspector's
+       * own legend names every color the circle paints
        */
       circularViewMenuItems(): MenuItem[] {
+        const keyed =
+          self.chordsColorBySvType && self.circularView.tracks.length === 1
         return [
           {
             label: 'Show only regions with data',
@@ -464,7 +467,12 @@ function SvInspectorViewF(pluginManager: PluginManager) {
             },
           },
           { type: 'divider' },
-          ...self.circularView.menuItems(),
+          ...self.circularView
+            .menuItems()
+            .filter(
+              item =>
+                !(keyed && 'label' in item && item.label === 'Show legend'),
+            ),
         ]
       },
     }))
