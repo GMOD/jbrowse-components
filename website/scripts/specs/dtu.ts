@@ -65,7 +65,7 @@ export const dtuSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'exon retained',
+        text: 'exon included',
         anchor: {
           loc: CASSETTE_EXON,
           trackId: 'liver_plus',
