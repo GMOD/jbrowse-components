@@ -281,8 +281,8 @@ comparison reads:
 <Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts, foreskin fibroblasts and ES cells over HOXA, with HOXA1-A7 and HOXA9-A13 boxed."/>
 
 [The ChromHMM tutorial](/docs/tutorials/chromhmm#the-legend-filtering-and-row-order)
-has both tracks in full, plus what an unset `rows.sort` does instead: **Cluster
-rows by similarity...** derives a row order from the data itself.
+has the larger track in full, and **Cluster rows by similarity...**, which
+derives a row order from the data itself.
 
 ## Reordering at runtime
 

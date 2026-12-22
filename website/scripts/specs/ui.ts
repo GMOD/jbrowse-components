@@ -2025,64 +2025,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     hideSelectors: ['[data-testid="row_focus_hint"]'],
   },
 
-  // Keeps its derived key: the page teaches the identity scale against that
-  // key's merged entries. The window runs 35 kb past HOTTIP so the key, which
-  // draws in the top right corner, covers the flank rather than HOXA.
-  {
-    mode: 'url',
-    name: 'chromhmm_encode_hoxa',
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg19',
-      loc: 'chr7:27,110,000-27,300,000',
-      tracks: [
-        {
-          trackId: 'ncbi_gff_hg19',
-          labels: { description: { show: false } },
-          filter: ['geneLike', "jexl:feature.type!='pseudogene'"],
-          height: 110,
-        },
-        {
-          trackId: 'broad_chromhmm_multirow_hg19',
-          height: 240,
-        },
-      ],
-    }),
-    readyText: 'ChromHMM',
-    readyTimeout: 120000,
-    viewportHeight: 620,
-    // Both pills sit in the gene lane's empty flanks, off the state rows.
-    annotations: [
-      {
-        type: 'text',
-        text: 'Repressed (grey)',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'broad_chromhmm_multirow_hg19',
-          row: 'K562',
-          loc: 'chr7:27,150,000',
-        },
-        // a pill left of its anchor ends at x + dx: under HOXA1 and HOTAIRM1
-        dx: -70,
-        dy: -125,
-      },
-      {
-        type: 'text',
-        text: 'Active (red, orange)',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'broad_chromhmm_multirow_hg19',
-          row: 'HSMM',
-          loc: 'chr7:27,215,000',
-        },
-        // between HOTTIP and EVX1
-        dx: 260,
-        dy: -252,
-      },
-    ],
-  },
-
   // A part of multirow/rows_field_picker. Same window and viewport width as
   // multirow/one_row, so the two read as one track before and after.
   {
