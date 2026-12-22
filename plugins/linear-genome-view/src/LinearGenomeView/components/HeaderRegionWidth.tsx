@@ -1,5 +1,5 @@
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { Typography } from '@mui/material'
+import { Tooltip, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import type { LinearGenomeViewModel } from '../index.ts'
@@ -24,13 +24,15 @@ const HeaderRegionWidth = observer(function HeaderRegionWidth({
 }) {
   const { classes } = useStyles()
   return (
-    <Typography
-      variant="body2"
-      className={classes.bp}
-      data-testid="header_region_width"
-    >
-      {model.effectiveTotalBpDisplayStr}
-    </Typography>
+    <Tooltip title="Sequence shown in this view">
+      <Typography
+        variant="body2"
+        className={classes.bp}
+        data-testid="header_region_width"
+      >
+        {model.effectiveTotalBpDisplayStr}
+      </Typography>
+    </Tooltip>
   )
 })
 

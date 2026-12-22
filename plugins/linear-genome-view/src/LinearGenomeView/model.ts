@@ -398,6 +398,13 @@ function isTrackSelectorVisible(self: IAnyStateTreeNode & { id: string }) {
   )
 }
 
+// By width rather than `BlockSet.totalBp`, which counts content blocks and so
+// drops the scaffolds a whole genome draws too narrow to see. Rounded because
+// `getBpDisplayStr` floors, and the width arithmetic can land under a whole bp.
+function sequenceBp(blocks: BlockSet, bpPerPx: number) {
+  return Math.round(blocks.totalWidthPxWithoutBorders * bpPerPx)
+}
+
 /**
  * #stateModel LinearGenomeView
  * #category view
@@ -2581,9 +2588,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #getter
+         * bp of sequence on screen, leaving out the blank margin past the
+         * ends of the regions
          */
         get effectiveTotalBp() {
-          return self.windowWidthBp
+          return sequenceBp(this.dynamicBlocks, self.bpPerPx)
         },
 
         /**
@@ -2610,12 +2619,13 @@ export function stateModelFactory(pluginManager: PluginManager) {
           !sameBlockKeys(next, self.coarseDynamicBlocks)
         ) {
           self.coarseDynamicBlocks = next
-          self.coarseTotalBp = blocks.totalBp
           self.coarseBpPerPx = bpPerPx
         }
         // on every call, since a scroll through the padding before the first
-        // region moves the viewport and leaves the blocks the same
+        // region, or over regions too narrow to draw, moves the viewport and
+        // leaves the blocks the same
         self.coarseOffsetPx = self.offsetPx
+        self.coarseTotalBp = sequenceBp(blocks, bpPerPx)
       },
     }))
     .actions(self => ({

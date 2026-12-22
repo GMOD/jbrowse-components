@@ -3768,6 +3768,33 @@ describe('coarse dynamic blocks', () => {
     expect(model.coarseVisibleLocStrings).toBe(model.visibleLocStrings)
   })
 
+  // 200 scaffolds under 3px each at whole-genome zoom, which elide
+  test('the header width is the sequence on screen, not the window', () => {
+    const { Session, LinearGenomeModel } = initialize()
+    const model = Session.create({ configuration: {} }).setView(
+      LinearGenomeModel.create({ type: 'LinearGenomeView' }),
+    )
+    model.setWidth(800)
+    const region = { assemblyName: 'volvox', start: 0, reversed: false }
+    model.setDisplayedRegions([
+      { ...region, refName: 'ctgA', end: 1_000_000 },
+      ...Array.from({ length: 200 }, (_, i) => ({
+        ...region,
+        refName: `scaffold${i}`,
+        end: 100,
+      })),
+    ])
+    model.showAllRegions()
+    expect(model.windowWidthBp).toBeGreaterThan(1_020_000)
+    expect(model.effectiveTotalBp).toBe(1_020_000)
+    expect(model.coarseTotalBp).toBe(1_020_000)
+
+    // into the regions, where the window holds nothing else
+    model.setWindow(5000, 100_000)
+    expect(model.effectiveTotalBp).toBe(5000)
+    expect(model.coarseTotalBp).toBe(5000)
+  })
+
   test('an equivalent update does not invalidate consumers', async () => {
     const model = makeView()
     await model.navToLocString('ctgA:1000-2000')
