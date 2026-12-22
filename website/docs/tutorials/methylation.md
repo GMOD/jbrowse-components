@@ -174,8 +174,8 @@ Two `modkit pileup` options set the output:
 - `--phased` writes one file per haplotype from the reads' `HP` tags, and this
   dataset uses it
 
-With `--phased` the output argument is a directory, which gets one bedMethyl per
-haplotype and a combined one:
+With `--phased` the output argument is a directory, which gets `hp1.bedmethyl`,
+`hp2.bedmethyl` and `combined.bedmethyl`; compress and index each as above:
 
 ```bash
 modkit pileup sample.bam hp_bedmethyl/ --ref reference.fa \

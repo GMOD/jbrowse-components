@@ -306,7 +306,8 @@ samtools view -c -q 1 "$CRAM" chr5:70,900,000-71,000,000       # placed at all
 samtools view -c -q 60 "$CRAM" chr5:70,900,000-71,000,000      # placed uniquely
 ```
 
-The Umap track's value over _SMN1_ is one command over the same bigWig:
+The Umap track's value over _SMN1_ is one command, which reads the same bigWig
+by URL:
 
 <!-- from: scripts/scan_mappability_qc.sh -->
 
@@ -314,7 +315,7 @@ The Umap track's value over _SMN1_ is one command over the same bigWig:
 # positions with no unique 100-mer are absent from the file, so the share of
 # the span that has any value is the number to read
 bigWigToBedGraph -chrom=chr5 -start=70924940 -end=70953012 \
-  k100.Umap.MultiTrackMappability.bw stdout |
+  https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw stdout |
   awk -v s=70924940 -v e=70953012 \
     '{cov += $3 - $2} END {printf "%.1f%% has a value\n", 100 * cov / (e - s)}'
 ```

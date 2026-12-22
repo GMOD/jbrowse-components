@@ -258,6 +258,8 @@ mutation. It takes a `SAMPLES.tsv:COLUMN` group spec:
 <!-- from: scripts/build_tcga_cohort_mutations.sh -->
 
 ```bash
+curl -fO https://jbrowse.org/demos/tcga/tcga_brca_mutations.vcf.gz
+curl -fO https://jbrowse.org/demos/tcga/tcga_brca_clinical.tsv
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/mutation_recurrence.py
 python3 mutation_recurrence.py tcga_brca_mutations.vcf.gz by_subtype.bedGraph \
   --groups tcga_brca_clinical.tsv:subtype
@@ -311,8 +313,7 @@ On the matrix:
 ## Use your own cohort
 
 [`maf_to_vcf.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/maf_to_vcf.py)
-merges a directory of MAFs ([vcf2maf](https://github.com/mskcc/vcf2maf) output,
-cBioPortal study downloads, your own caller) into the cohort VCF:
+merges a directory of GDC MAFs, one per tumor, into the cohort VCF:
 
 <!-- from: scripts/build_tcga_cohort_mutations.sh -->
 
@@ -323,12 +324,15 @@ python3 maf_to_vcf.py mafs/ cohort.vcf --sample-types 01
 bgzip cohort.vcf && tabix -f -C -p vcf cohort.vcf.gz
 ```
 
-Each MAF row needs `Chromosome`, `Start_Position`, the two allele columns,
-`Tumor_Sample_Barcode` and `CONTEXT`. The script reads `Tumor_Sample_Barcode` as
-a TCGA sample barcode, whose 14th and 15th characters give the sample type that
-`--sample-types` keeps, so name your tumors in that form. A cohort that never
-passed through a MAF needs a multi-sample somatic VCF. For faceting, any TSV
-whose first column matches the VCF's sample names works as `samplesTsvLocation`.
+Each MAF row needs `Chromosome` (`chr17`, not `17`), `Start_Position`, the two
+allele columns, `Tumor_Sample_Barcode` and `CONTEXT`, the reference bases around
+the call. The GDC writes `CONTEXT`; [vcf2maf](https://github.com/mskcc/vcf2maf)
+and cBioPortal downloads do not, and the script drops every row that lacks it.
+The script reads `Tumor_Sample_Barcode` as a TCGA sample barcode, whose 14th and
+15th characters give the sample type that `--sample-types` keeps, so name your
+tumors in that form. A cohort with no such MAF needs a multi-sample somatic VCF,
+one column per tumor. For faceting, any TSV whose first column matches the VCF's
+sample names works as `samplesTsvLocation`.
 
 ## Reproduce it end to end
 
@@ -352,9 +356,9 @@ One script builds every file above for any project id,
   writes, per gene and group, the share of tumors with at least one call in the
   `--impact` tiers. A tumor counts once however many calls it has in the gene.
 
-The scripts need `curl`, `python3`, and `bgzip` + `tabix` from
+The scripts need `curl`, `python3`, `node`, and `bgzip` + `tabix` from
 [htslib](http://www.htslib.org/), which on Debian/Ubuntu is
-`apt install curl python3 tabix`.
+`apt install curl python3 nodejs tabix`.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_tcga_cohort_mutations.sh

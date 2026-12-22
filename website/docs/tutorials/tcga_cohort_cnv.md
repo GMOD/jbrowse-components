@@ -175,7 +175,7 @@ cohort gained and the percent lost, on the same log2 cutoffs the stack colors by
 
 ```text
 #chrom  start      end        gain   loss
-chr1    204700000  204800000  58.88  -1.36
+chr1    204700000  204800000  58.88  -0.36
 chr8    127600000  127800000  49.73  -0.91
 chr16   89200000   89300000   3.26   -46.38
 ```
@@ -224,6 +224,8 @@ column, such as tumor subtype, and writes a gain and a loss column per group:
 <!-- from: scripts/build_tcga_cohort_cnv.sh -->
 
 ```bash
+curl -fO https://jbrowse.org/demos/tcga/tcga_brca_cnv.bed.gz
+curl -fO https://jbrowse.org/demos/tcga/tcga_brca_clinical.tsv
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/cnv_recurrence.py
 python3 cnv_recurrence.py tcga_brca_cnv.bed.gz by_subtype.bedGraph \
   --groups tcga_brca_clinical.tsv:subtype --min-group 20
