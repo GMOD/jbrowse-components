@@ -4315,7 +4315,9 @@ export const configManifest: ConfigManifest = {
                       "unpairedSplitReverse",
                       "unpairedSplitForward",
                       "splitInversionLL",
-                      "splitInversionRR"
+                      "splitInversionRR",
+                      "splitDuplication",
+                      "splitInterchrom"
                     ]
                   }
                 },
@@ -5606,7 +5608,9 @@ export const configManifest: ConfigManifest = {
                       "unpairedSplitReverse",
                       "unpairedSplitForward",
                       "splitInversionLL",
-                      "splitInversionRR"
+                      "splitInversionRR",
+                      "splitDuplication",
+                      "splitInterchrom"
                     ]
                   }
                 },

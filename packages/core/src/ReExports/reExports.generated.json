@@ -2155,6 +2155,8 @@
         "colorPairRR",
         "colorRevStrand",
         "colorShortInsert",
+        "colorSplitReadDuplication",
+        "colorSplitReadInterchrom",
         "colorSplitReadInversion",
         "colorSplitReadInversionLL",
         "colorSplitReadInversionRR",
