@@ -4,7 +4,9 @@ import path from 'node:path'
 
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 
+import { stringifyBED } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/bed.ts'
 import { stringifyGBK } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/genbank.ts'
+import { stringifyGFF3 } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/gff3.ts'
 import { sourceRecords } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/util.ts'
 import GenbankAdapter from './GenbankAdapter.ts'
 import configSchema from './configSchema.ts'
@@ -873,5 +875,52 @@ describe('a partial export', () => {
     expect(wrapping).toContain(
       `${qualifierIndent}/transl_except=(pos:110..112,aa:Sec)\n`,
     )
+  })
+})
+
+describe('a gene with two spliced CDS and no mRNA, saved from a GenBank track', () => {
+  const refName = 'V.1'
+  const cds = (protein: string, location: string) =>
+    entry('CDS', location, ['/gene="E1A"', `/protein_id="${protein}"`])
+  const text = genbank(
+    'LOCUS       V                 1000 bp    DNA     linear   VRL 18-JUL-2020',
+    refName,
+    [
+      entry('gene', '51..900', ['/gene="E1A"']),
+      cds('A.1', 'join(101..400,601..700)'),
+      cds('B.1', 'join(101..300,601..700)'),
+    ],
+  )
+
+  test('BED holds a line per CDS, each keeping its intron', async () => {
+    const found = await readRecord(text, refName, 1000)
+    expect(
+      stringifyBED({ features: found })
+        .split('\n')
+        .map(line => line.split('\t').slice(9)),
+    ).toEqual([
+      ['2', '300,100,', '0,500,'],
+      ['2', '200,100,', '0,500,'],
+    ])
+  })
+
+  test('GFF3 writes each CDS over its lines, under one ID', async () => {
+    const found = await readRecord(text, refName, 1000)
+    const lines = stringifyGFF3({
+      features: found,
+      circularLengths: new Map(),
+    })
+      .split('\n')
+      .filter(line => line.includes('\tCDS\t'))
+      .map(line => line.split('\t'))
+    expect(lines.map(([, , , start, end]) => [start, end])).toEqual([
+      ['101', '400'],
+      ['601', '700'],
+      ['101', '300'],
+      ['601', '700'],
+    ])
+    const ids = lines.map(columns => /^ID=([^;]+)/.exec(columns[8]!)?.[1])
+    expect([ids[1], ids[3]]).toEqual([ids[0], ids[2]])
+    expect(ids[0]).not.toBe(ids[2])
   })
 })

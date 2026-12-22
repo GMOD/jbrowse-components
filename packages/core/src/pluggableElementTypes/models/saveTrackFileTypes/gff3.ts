@@ -128,11 +128,14 @@ export function formatMultiLevelFeat({
   parentId,
   parentRef,
   cdsPhase,
+  lineOf,
 }: {
   feature: Feature
   parentId?: string
   parentRef?: string
   cdsPhase?: number
+  /** the ID of the feature this is one line of */
+  lineOf?: string
 }): string {
   const refName = parentRef ?? feature.get('refName')
   const subfeatures = feature.get('subfeatures')
@@ -140,7 +143,15 @@ export function formatMultiLevelFeat({
   // non-GFF3 sources (e.g. BigBed aggregated genes) synthesize parents with no
   // id attribute; manufacture one from the uniqueId so children can Parent= it
   const id =
-    feature.get('id') ?? (subfeatures?.length ? feature.id() : undefined)
+    feature.get('id') ??
+    lineOf ??
+    (subfeatures?.length ? feature.id() : undefined)
+
+  // a feature written over several lines arrives over a child per line, each of
+  // its own type and ID, and those lines are all the file had of it
+  const isLine = (sub: Feature) =>
+    sub.get('type') === feature.get('type') &&
+    sub.get('id') === feature.get('id')
 
   // fill in CDS phase when missing; feature.get('phase') still wins per-feature
   const childPhases = subfeatures?.some(
@@ -150,11 +161,13 @@ export function formatMultiLevelFeat({
     : undefined
 
   return [
-    formatFeat({ feature, id, parentId, refName, cdsPhase }),
+    ...(subfeatures?.some(isLine)
+      ? []
+      : [formatFeat({ feature, id, parentId, refName, cdsPhase })]),
     ...(subfeatures?.map(sub =>
       formatMultiLevelFeat({
         feature: sub,
-        parentId: id,
+        ...(isLine(sub) ? { parentId, lineOf: id } : { parentId: id }),
         parentRef: refName,
         cdsPhase: childPhases?.get(sub),
       }),

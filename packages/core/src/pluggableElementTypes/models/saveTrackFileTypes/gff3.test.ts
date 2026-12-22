@@ -528,3 +528,73 @@ describe('formatMultiLevelFeat', () => {
     expect(result).toContain('Parent=parent1')
   })
 })
+
+describe('a feature over several lines, which a reader gives a child per line', () => {
+  const columns = (features: Feature[]) =>
+    stringifyGFF3({ ...noCircular, features })
+      .split('\n')
+      .slice(1)
+      .map(line => line.split('\t'))
+      .map(([, , type, start, end, , , , attributes]) =>
+        [type, start, end, attributes].join(' '),
+      )
+  const line = (type: string, start: number, end: number, more = {}) => ({
+    uniqueId: `${type}${start}`,
+    type,
+    start,
+    end,
+    ...more,
+  })
+
+  it('writes those lines, its other children under them, and no line of its own', () => {
+    const f = createFeature({
+      id: 'g',
+      ...line('gene', 0, 900),
+      refName: 'c',
+      subfeatures: [
+        line('CDS', 0, 900, {
+          id: 'pp',
+          subfeatures: [
+            line('CDS', 0, 400, { id: 'pp' }),
+            line('CDS', 399, 900, { id: 'pp' }),
+            line('mat_peptide', 0, 90, { id: 'm' }),
+          ],
+        }),
+      ],
+    })
+    expect(columns([f])).toEqual([
+      'gene 1 900 ID=g',
+      'CDS 1 400 ID=pp;Parent=g',
+      'CDS 400 900 ID=pp;Parent=g',
+      'mat_peptide 1 90 ID=m;Parent=pp',
+    ])
+  })
+
+  it('gives the lines one ID where the source has none', () => {
+    const f = new SimpleFeature({
+      id: 'x',
+      data: {
+        ...line('cDNA_match', 0, 900),
+        refName: 'c',
+        subfeatures: [line('cDNA_match', 0, 400), line('cDNA_match', 500, 900)],
+      },
+    })
+    expect(columns([f])).toEqual([
+      'cDNA_match 1 400 ID=x',
+      'cDNA_match 501 900 ID=x',
+    ])
+  })
+
+  it('keeps a child of its own ID a child, though of the same type', () => {
+    const f = createFeature({
+      id: 'outer',
+      ...line('repeat_region', 0, 900),
+      refName: 'c',
+      subfeatures: [line('repeat_region', 100, 200)],
+    })
+    expect(columns([f])).toEqual([
+      'repeat_region 1 900 ID=outer',
+      'repeat_region 101 200 Parent=outer',
+    ])
+  })
+})
