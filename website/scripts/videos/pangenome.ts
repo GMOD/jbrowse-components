@@ -27,6 +27,7 @@ const {
   strainLaunchNode: PGGB_STRAIN_NODE,
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
   graphTrackId: PGGB_GRAPH_TRACK,
+  rowsTrackId: PGGB_ROWS_TRACK,
 } = pggbVideoFixtures
 
 // K12 with its genes and the graph's genotype band, nothing of the graph
@@ -122,13 +123,9 @@ const CLOSE_VIEW = 'button[aria-label="Close view"]'
 // The view header's drawer toggle, whose title says which way it goes.
 const OPEN_SELECTOR = 'button[title="Open track selector"]'
 const CLOSE_SELECTOR = 'button[title="Close track selector"]'
-// The config's own all-vs-all, as the reader's track list names it.
-const AVA_TRACK = 'ecoli_pggb_rows'
-const AVA_ENTRY = `[data-testid="htsTrackLabel-Tracks,${AVA_TRACK}"]`
-const AVA_PAIRWISE_DRAWN = displayReady(`${AVA_TRACK}-LGVSyntenyDisplay`)
-const AVA_LANES_DRAWN = displayReady(`${AVA_TRACK}-MultiWaySyntenyDisplay`)
+const ROWS_ENTRY = `[data-testid^="htsTrackLabel-"][data-testid$=",${PGGB_ROWS_TRACK}"]`
+const ROWS_DRAWN = displayReady(`${PGGB_ROWS_TRACK}-MultiWaySyntenyDisplay`)
 const SMALL_SITES = cascade('menuitem', 'Show small sites')
-const LANES_DISPLAY = cascade('menuitem', 'Multi-way synteny display')
 
 export const pangenomeVideos: VideoSpec[] = [
   {
@@ -180,19 +177,17 @@ export const pangenomeVideos: VideoSpec[] = [
   // right-click can find it. The node's menu (Node details, Highlight in K12,
   // Open in CFT073, Open in K12 around this node) offers no Replace current
   // view, so the K12 view is closed on camera once CFT073's has arrived under
-  // it. CFT073's genes alone are ssuE beside pyrD, so the config's all-vs-all
-  // goes on as lanes, at their defaults, to show what sits between them in
-  // every other strain.
+  // it. CFT073's genes alone are ssuE beside pyrD, so the strains as rows go
+  // on to show what sits between them in every other strain.
   {
     name: 'pangenome/pggb_out_to_strain',
     description:
-      "A CFT073 allele opened on CFT073's own coordinates: show small sites on the graph's arc past K12's elfA to ycbF, right-click its node and take Open in CFT073, close the K12 view, and turn on the all-vs-all synteny as multi-way lanes, where every other strain's lane holds the seven genes CFT073 lacks",
+      "A CFT073 allele opened on CFT073's own coordinates: show small sites on the graph's arc past K12's elfA to ycbF, right-click its node and take Open in CFT073, close the K12 view, and turn on the strains as rows, where every other strain's row holds the seven genes CFT073 lacks",
     goal: 'Open a graph allele on its own strain',
     url: PGGB_STRAIN_LAUNCH,
-    // K12's view stands at 710px and CFT073's with its lanes at 591, but the
-    // menus run lower: the Show submenu to 884, the node's menu to 795 and the
-    // Display types submenu's Multi-way row to 798. Arriving under K12's,
-    // CFT073's view runs off the frame's foot until the close lifts it.
+    // K12's view stands at 710px, but the menus run lower: the Show submenu to
+    // 884 and the node's menu to 795. Arriving under K12's, CFT073's view runs
+    // off the frame's foot until the close lifts it.
     viewportHeight: 900,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
@@ -244,37 +239,21 @@ export const pangenomeVideos: VideoSpec[] = [
       {
         type: 'click',
         selector: OPEN_SELECTOR,
-        say: 'Turn on the all-vs-all synteny as lanes',
+        say: 'Turn on the strains as rows',
         hold: 700,
       },
-      { type: 'waitForSelector', selector: AVA_ENTRY },
+      { type: 'waitForSelector', selector: ROWS_ENTRY },
       { type: 'delay', ms: 700 },
-      { type: 'click', selector: AVA_ENTRY, hold: 0 },
+      { type: 'click', selector: ROWS_ENTRY, hold: 0 },
       {
         type: 'waitForSelector',
-        selector: AVA_PAIRWISE_DRAWN,
+        selector: ROWS_DRAWN,
         timeout: 180000,
         cut: true,
       },
       { type: 'click', selector: CLOSE_SELECTOR, hold: 0 },
       { type: 'waitForAppSettled', timeout: 120000, cut: true },
-      {
-        type: 'click',
-        selector: trackMenu(AVA_TRACK),
-        hold: 700,
-      },
-      ...menuCascade(['Display types', 'Multi-way synteny display']),
-      { type: 'click', selector: LANES_DISPLAY, hold: 0 },
-      {
-        type: 'waitForSelector',
-        selector: AVA_LANES_DRAWN,
-        timeout: 180000,
-        cut: true,
-      },
-      { type: 'waitForAppSettled', timeout: 120000, cut: true },
-      // the menu icon keeps focus, and its tooltip, once the cascade closes
       { type: 'click', selector: WORDMARK, hold: 0 },
-      { type: 'waitForText', text: 'Track menu', hidden: true },
       {
         type: 'delay',
         ms: 3500,

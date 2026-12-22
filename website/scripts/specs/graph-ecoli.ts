@@ -141,8 +141,13 @@ const PGGB_STRAIN_GRAPH = graphTrack(PGGB_GRAPH_TRACK, { height: 250 })
 
 // The five-assembly config: the node menu offers only assemblies the session
 // has, and its all-vs-all synteny is the track the CFT073 view turns on.
+const PGGB_ROWS_TRACK = 'ecoli_pggb_rows'
 const PGGB_STRAIN_LAUNCH = sessionSpec(ECOLI_PANGENOME_CONFIG, {
-  sessionTracks: [PGGB_GRAPH_SESSION_TRACK, PGGB_VARIANTS_SESSION_TRACK],
+  sessionTracks: [
+    PGGB_GRAPH_SESSION_TRACK,
+    PGGB_VARIANTS_SESSION_TRACK,
+    ecoliPageTrack(ECOLI_DOC, PGGB_ROWS_TRACK),
+  ],
   views: [
     {
       type: 'LinearGenomeView',
@@ -565,6 +570,7 @@ export const pggbVideoFixtures = {
   strainLaunchNode: '416848+',
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
   graphTrackId: PGGB_GRAPH_TRACK,
+  rowsTrackId: PGGB_ROWS_TRACK,
 }
 
 export const ecoliGraphSpecs: ScreenshotSpec[] = [
