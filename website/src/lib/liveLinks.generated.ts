@@ -684,7 +684,6 @@ export const figureSlowSpecs: string[] = [
   "pangenes/chr5_stack",
   "pangenes/rps5_lanes",
   "pangenes/rps5_matrix",
-  "pangenome/arabidopsis_rows_rps5",
   "pangenome/bovine_bola",
   "pangenome/bovine_kit",
   "pangenome/bovine_polled_chip",
@@ -693,9 +692,6 @@ export const figureSlowSpecs: string[] = [
   "pangenome/bovine_polled_wgs",
   "pangenome/bovine_tas2r46",
   "pangenome/bovine_whole_chromosome",
-  "pangenome/dog_rows_amy2b",
-  "pangenome/dog_rows_fgf4_18",
-  "pangenome/fly_rows_cyp28d1",
   "pangenome/genomes_tomato_csr",
   "pangenome/graph_context_hop1",
   "pangenome/graph_context_none",
@@ -710,8 +706,6 @@ export const figureSlowSpecs: string[] = [
   "pangenome/hprc_rows_flna",
   "pangenome/hprc_rows_gstt",
   "pangenome/hprc_rows_hba",
-  "pangenome/mouse_rows_myo5a",
-  "pangenome/mouse_rows_nnt",
   "pangenome/pggb_bubble_tier",
   "pangenome/pggb_carriage_lane",
   "pangenome/pggb_locus_sample_rows",
@@ -3062,33 +3056,27 @@ export const figureFrames: Record<
   },
   "pangenome/mouse_rows_nnt": {
     "width": 1000,
-    "height": 580,
-    "timeout": 120000
+    "height": 580
   },
   "pangenome/mouse_rows_myo5a": {
     "width": 1000,
-    "height": 580,
-    "timeout": 120000
+    "height": 580
   },
   "pangenome/dog_rows_amy2b": {
     "width": 1000,
-    "height": 670,
-    "timeout": 120000
+    "height": 670
   },
   "pangenome/dog_rows_fgf4_18": {
     "width": 1000,
-    "height": 490,
-    "timeout": 120000
+    "height": 490
   },
   "pangenome/arabidopsis_rows_rps5": {
     "width": 1000,
-    "height": 670,
-    "timeout": 120000
+    "height": 670
   },
   "pangenome/fly_rows_cyp28d1": {
     "width": 1000,
-    "height": 760,
-    "timeout": 120000
+    "height": 760
   },
   "pangenome/bovine_bola": {
     "width": 1400,

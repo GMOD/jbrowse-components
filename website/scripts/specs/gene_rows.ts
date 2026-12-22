@@ -75,7 +75,6 @@ export const geneRowSpecs: ScreenshotSpec[] = STACKS.map(
       ],
     }),
     readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight,
     tooltip: 'hide',
