@@ -10,7 +10,8 @@ import type { JunctionEnd } from '@jbrowse/sv-core'
  *
  * - Ends on two chromosomes have no size, whatever SVLEN says: Sniffles writes
  *   one on `<TRA>` records that measures nothing.
- * - Otherwise a declared SVLEN wins.
+ * - Otherwise a declared SVLEN wins, or for a record naming no other end an
+ *   SVINSLEN: beside another end it counts bases added at the junction.
  * - Failing that, a VCF record measures between its two junctions, a paired
  *   row takes the farther of its footprint and the distance between its ends,
  *   and a record naming no other end is its footprint.
@@ -27,7 +28,8 @@ export function svSize(
   }
 
   const info = data.INFO as Record<string, unknown[]> | undefined
-  const declared = info?.SVLEN?.[0]
+  const declared =
+    info?.SVLEN?.[0] ?? (ends === undefined ? info?.SVINSLEN?.[0] : undefined)
   // narrowed rather than coerced: `Number(null)` and `Number([])` are both 0,
   // so a malformed SVLEN would otherwise report a zero-length SV rather than
   // falling through to the endpoints

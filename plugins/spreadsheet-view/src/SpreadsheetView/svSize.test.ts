@@ -24,6 +24,19 @@ test('an insertion gets its declared size, not its one-base footprint', () => {
   )
 })
 
+// nanomonsv writes SVINSLEN, and an END past POS
+test('an insertion sized by SVINSLEN alone', () => {
+  const ins = { start: 16_634_231, end: 16_634_256, ALT: ['<INS>'] }
+  expect(svSize(feat({ ...ins, INFO: { SVINSLEN: [348] } }))).toBe(348)
+})
+
+test('SVINSLEN beside another end is not the size', () => {
+  const del = { start: 99, end: 1099, ALT: ['<DEL>'] }
+  expect(svSize(feat({ ...del, INFO: { END: [1099], SVINSLEN: [5] } }))).toBe(
+    999,
+  )
+})
+
 test('a string SVLEN parses', () => {
   expect(svSize(feat({ INFO: { SVLEN: ['-42'] } }))).toBe(42)
 })
