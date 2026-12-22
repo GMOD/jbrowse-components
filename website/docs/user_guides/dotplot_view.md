@@ -97,9 +97,9 @@ marks the rest secondary, so a sequence aligned to itself returns the diagonal
 and little else. With `-P` every dispersed repeat is kept too, so set **Min
 length** afterwards or the plot fills in solid at whole-chromosome zoom.
 
-The dotplot's two axes come from a synteny track's two `assemblyNames`, so a
-self comparison needs two assembly entries pointing at the same sequence under
-different names.
+The dotplot's two axes come from a synteny track's two `assemblyNames`, so the
+track of a self comparison names its one assembly twice,
+`"assemblyNames": ["chrY", "chrY"]`.
 
 ## Navigation and interaction
 
