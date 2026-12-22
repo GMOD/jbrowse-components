@@ -2,6 +2,7 @@ import Plugin from '@jbrowse/core/Plugin'
 
 import HicAdapterF from './HicAdapter/index.ts'
 import HicTrackF from './HicTrack/index.ts'
+import HicViewpointAdapterF from './HicViewpointAdapter/index.ts'
 import LinearHicDisplayF from './LinearHicDisplay/index.ts'
 import HicDataRPCMethodsF from './RenderHicDataRPC/index.ts'
 import HicCompareTrackMenuItemsF from './compareTrackMenuItems.ts'
@@ -13,6 +14,7 @@ export default class HicPlugin extends Plugin {
 
   install(pluginManager: PluginManager) {
     HicAdapterF(pluginManager)
+    HicViewpointAdapterF(pluginManager)
     HicTrackF(pluginManager)
     LinearHicDisplayF(pluginManager)
     HicDataRPCMethodsF(pluginManager)

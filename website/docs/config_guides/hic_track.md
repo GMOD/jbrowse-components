@@ -112,6 +112,71 @@ The track menu's **Compare with** builds this kind of track from two tracks
 already loaded
 ([comparing two conditions](/docs/user_guides/hic_track#comparing-two-conditions)).
 
+## Contacts of one locus
+
+A [`HicViewpointAdapter`](/docs/config/hicviewpointadapter) reads one locus's
+row of the matrix as a signal, a virtual 4C. Two of them in a
+`MultiQuantitativeTrack` with
+[`rows: ""`](/docs/config_guides/quantitative_track) draw two conditions on one
+axis, here the _MYC_ promoter with and without cohesin:
+
+```json addtrack
+{
+  "type": "MultiQuantitativeTrack",
+  "trackId": "hic_hct116_myc_viewpoint",
+  "name": "Contacts of the MYC promoter, HCT116 untreated and auxin 6 h",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "MultiWiggleAdapter",
+    "subadapters": [
+      {
+        "type": "HicViewpointAdapter",
+        "name": "Untreated",
+        "color": "#1f77b4",
+        "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/1cff8afa-5a13-4ad4-bcad-91fc3ced759c/4DNFIP71EWXC.hic",
+        "viewpoint": "8:127,730,001-127,740,000",
+        "binSize": 10000,
+        "unit": "contactsPerBillion"
+      },
+      {
+        "type": "HicViewpointAdapter",
+        "name": "Auxin 6 h",
+        "color": "#d62728",
+        "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/8ac79b4f-cfbf-4b2a-9fc2-898ed6c3e5e1/4DNFILIM6FDL.hic",
+        "viewpoint": "8:127,730,001-127,740,000",
+        "binSize": 10000,
+        "unit": "contactsPerBillion"
+      }
+    ]
+  },
+  "displayDefaults": {
+    "rows": "",
+    "mark": "line",
+    "encoding": {
+      "y": {
+        "scale": {
+          "domainMin": 0,
+          "domainMax": 25
+        }
+      }
+    }
+  }
+}
+```
+
+<Figure src="/img/hic/myc_viewpoint.png" caption="The track above, and the untreated map below it. The peak at 127.2 Mb is a loop to MYC, which the map draws as the dot midway between the two."/>
+
+- **[`viewpoint`](/docs/config/hicviewpointadapter/#slot-viewpoint)** spells the
+  chromosome as the file does, `8` in these two, where the assembly says `chr8`.
+  Two files on one axis need the same spelling, or one draws no line
+- **[`binSize`](/docs/config/hicviewpointadapter/#slot-binsize)** is one of the
+  file's binsizes. Unset, it follows the zoom, and a wider bin holds more
+  contacts, so set it to compare files
+- **[`unit`](/docs/config/hicviewpointadapter/#slot-unit)** `contactsPerBillion`
+  scales each file to its own depth, so the two lines compare
+- **`domainMax`** cuts off the viewpoint's own bins, which hold far more
+  contacts than any loop
+
 ## Loops and interactions as arcs
 
 BEDPE loop calls load as a `VariantTrack` with a

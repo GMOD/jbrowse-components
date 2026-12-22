@@ -168,6 +168,17 @@ in HCT116 cells:
 
 <Figure src="/img/hic/cohesin_loss.png" caption="HCT116 around MYC, untreated, after six hours of auxin, and the second over the first. The loops and domains fade once cohesin is gone, and the ratio draws them blue." links="Open this view=hic/cohesin_loss" />
 
+## Contacts of one locus
+
+A virtual 4C plots one row of the matrix: how often one locus, the viewpoint,
+touches every other bin. It opens as an ordinary
+[quantitative track](/docs/user_guides/quantitative_track), so two conditions
+overlap on one axis. The
+[config guide](/docs/config_guides/hic_track#contacts-of-one-locus) has the
+track to paste.
+
+<Figure src="/img/hic/myc_viewpoint.png" caption="Contacts of the MYC promoter in HCT116, untreated and after six hours of auxin, above the untreated map. The peak at 127.2 Mb is a loop to MYC, which the map draws as the dot midway between the two, and auxin flattens it." links="Open this view=hic/myc_viewpoint" />
+
 ## Fitting the triangle to the track height
 
 The triangle's natural height is half the view width, so on a wide view it is

@@ -204,7 +204,46 @@ export const hicSpecs: ScreenshotSpec[] = [
         })),
       ],
     }),
-    viewportHeight: 1200,
+    viewportHeight: 1250,
+    readySelector: displayPainted('hic-display'),
+    readyTimeout: 240000,
+  },
+
+  // The same two maps read from one locus, above the matrix that draws each of
+  // its loops as a dot midway to it. The y scale stops at 25 per billion, since the promoter's own bins
+  // reach 200.
+  {
+    mode: 'url',
+    name: 'hic/myc_viewpoint',
+    url: lgvSession(DEMO_CONFIG, {
+      assembly: 'hg38',
+      loc: 'chr8:126,900,000-128,500,000',
+      trackLabels: 'offset',
+      highlight: [
+        {
+          refName: 'chr8',
+          start: 127_730_000,
+          end: 127_740_000,
+          label: 'Viewpoint',
+          color: 'rgba(30,110,190,0.25)',
+        },
+      ],
+      tracks: [
+        {
+          trackId: 'mane_hg38',
+          labels: { description: { show: false } },
+          height: 50,
+        },
+        { trackId: 'hic_hct116_myc_viewpoint', height: 180 },
+        {
+          trackId: 'hic_hct116_untreated',
+          height: 330,
+          heightMode: 'fixed',
+          data: { resolution: -1 },
+        },
+      ],
+    }),
+    viewportHeight: 860,
     readySelector: displayPainted('hic-display'),
     readyTimeout: 240000,
   },

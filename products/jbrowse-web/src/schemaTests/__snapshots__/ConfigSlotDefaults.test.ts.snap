@@ -194,6 +194,13 @@ exports[`every registered schema slot default 1`] = `
     "controlAdapter": "maybeFrozen = undefined",
     "hicLocation": "fileLocation = {"uri":"/path/to/my.hic","locationType":"UriLocation"}",
   },
+  "adapter: HicViewpointAdapter": {
+    "binSize": "maybeNumber = undefined",
+    "hicLocation": "fileLocation = {"uri":"/path/to/my.hic","locationType":"UriLocation"}",
+    "normalization": "string = "KR"",
+    "unit": "stringEnum = "contacts" of ["contacts","contactsPerBillion"]",
+    "viewpoint": "string = """,
+  },
   "adapter: HtsgetBamAdapter": {
     "htsgetBase": "fileLocation = {"uri":"","locationType":"UriLocation"}",
     "htsgetTrackId": "string = """,

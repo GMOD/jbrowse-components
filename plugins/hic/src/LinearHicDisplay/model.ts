@@ -26,6 +26,8 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 
 import { computeCountStats } from '../RenderHicDataRPC/countStats.ts'
+import { autoBinSizeIdx } from '../autoBinSize.ts'
+import { resolveNormalization } from '../normalization.ts'
 import { findContactAt } from './contactLookup.ts'
 import { HIC_FIELD_PRESETS } from './hicColorConfigSchema.ts'
 import { hicCountFloors, hicFilterProblems } from './hicFilter.ts'
@@ -90,21 +92,6 @@ function displayedRegionSpans(blocks: readonly ContentBlock[]) {
   }
   return spans
 }
-
-// The fallback order when the selected normalization is not in the file, raw
-// counts after them. The genome-wide ones come last, since a file often holds
-// them at coarse binsizes alone. Not `ICE`, the weights hictk copies from a
-// cooler: its counts are thousandths of a contact, which a log scale, a
-// `filter` floor and observed/expected all misread. `hictk balance` adds a
-// SCALE in contact counts.
-const NORMALIZATION_PREFERENCE = [
-  'KR',
-  'SCALE',
-  'VC_SQRT',
-  'VC',
-  'GW_KR',
-  'GW_SCALE',
-]
 
 function fetchableChoices(header: HicHeader | undefined, field: HicColorField) {
   const control = field === 'observed/control' ? header?.control : undefined
@@ -310,9 +297,7 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
       get activeNormalization(): string {
         const avail = self.availableNormalizations
         const selected = self.normalization
-        return !avail || avail.includes(selected)
-          ? selected
-          : (NORMALIZATION_PREFERENCE.find(n => avail.includes(n)) ?? 'NONE')
+        return avail ? resolveNormalization(avail, selected) : selected
       },
       /**
        * #getter
@@ -384,18 +369,11 @@ export default function stateModelFactory(configSchema: HicTrackConfigModel) {
       },
       /**
        * #getter
-       * The binsize index auto mode picks: the largest at most 2 bp/px, about
-       * half a bin per pixel, else the finest. Going coarser where the
-       * expected count is under 1 was declined: binsize matches Juicebox.
+       * The binsize index auto mode picks.
        */
       get autoBinSizeIdx(): number {
         const avail = self.availableBinSizes
-        if (!avail?.length) {
-          return -1
-        }
-        const bpPerPx = Math.max(1, self.host.bpPerPx)
-        const idx = avail.findLastIndex(binSize => binSize <= 2 * bpPerPx)
-        return idx === -1 ? 0 : idx
+        return avail?.length ? autoBinSizeIdx(avail, self.host.bpPerPx) : -1
       },
     }))
     .views(self => ({

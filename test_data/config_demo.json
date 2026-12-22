@@ -2139,6 +2139,48 @@
       "displayDefaults": { "encoding": { "color": "observed/control" } }
     },
     {
+      "type": "MultiQuantitativeTrack",
+      "trackId": "hic_hct116_myc_viewpoint",
+      "name": "Contacts of the MYC promoter, HCT116 untreated and auxin 6 h",
+      "assemblyNames": ["hg38"],
+      "category": ["Hi-C", "Cohesin loss"],
+      "adapter": {
+        "type": "MultiWiggleAdapter",
+        "subadapters": [
+          {
+            "type": "HicViewpointAdapter",
+            "name": "Untreated",
+            "color": "#1f77b4",
+            "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/1cff8afa-5a13-4ad4-bcad-91fc3ced759c/4DNFIP71EWXC.hic",
+            "viewpoint": "8:127,730,001-127,740,000",
+            "binSize": 10000,
+            "unit": "contactsPerBillion"
+          },
+          {
+            "type": "HicViewpointAdapter",
+            "name": "Auxin 6 h",
+            "color": "#d62728",
+            "uri": "https://4dn-open-data-public.s3.amazonaws.com/fourfront-webprod/wfoutput/8ac79b4f-cfbf-4b2a-9fc2-898ed6c3e5e1/4DNFILIM6FDL.hic",
+            "viewpoint": "8:127,730,001-127,740,000",
+            "binSize": 10000,
+            "unit": "contactsPerBillion"
+          }
+        ]
+      },
+      "displayDefaults": {
+        "rows": "",
+        "mark": "line",
+        "encoding": {
+          "y": {
+            "scale": {
+              "domainMin": 0,
+              "domainMax": 25
+            }
+          }
+        }
+      }
+    },
+    {
       "type": "VariantTrack",
       "trackId": "hic_gm12878_loops",
       "name": "GM12878 Hi-C loops (HiCCUPS, ENCFF712NKX)",
