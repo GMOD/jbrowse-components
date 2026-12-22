@@ -2,6 +2,7 @@ import VcfParser from '@gmod/vcf'
 import PluginManager from '@jbrowse/core/PluginManager'
 import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { clickMenuItem } from '@jbrowse/display-test-utils'
 import { waitFor } from '@testing-library/react'
 
@@ -20,6 +21,7 @@ const parser = new VcfParser({
   header: `#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t${SAMPLES.join('\t')}`,
 })
 const records = [
+  ['1501', 'uncalled', 'PASS', './.', './.', './.', './.'],
   ['2001', 'rare', 'LowQual', '0/1', '0/0', '0/0', '0/0'],
   ['4001', 'sparse', 'PASS', '0/1', './.', './.', './.'],
   ['6001', 'failed', 'LowQual', '0/1', '0/1', '0/1', '0/1'],
@@ -46,6 +48,7 @@ function setup(displayConfig: Record<string, unknown>) {
       args: {
         regions: { start: number; end: number }[]
         filters?: FieldPredicate[]
+        fields: Record<string, string>
       },
     ) => {
       if (method === 'CoreGetFeatures') {
@@ -60,7 +63,21 @@ function setup(displayConfig: Record<string, unknown>) {
               f =>
                 f.get('start') < end && f.get('end') > start && chain.passes(f),
             )
-            .map(f => new SimpleFeature(f.toJSON())),
+            .map(
+              f =>
+                new SimpleFeature({
+                  uniqueId: f.id(),
+                  refName: 'ctgA',
+                  start: f.get('start'),
+                  end: f.get('end'),
+                  ...Object.fromEntries(
+                    Object.entries(args.fields).map(([name, field]) => [
+                      name,
+                      fieldTextReader(field, pluginManager.jexl)(f),
+                    ]),
+                  ),
+                }),
+            ),
         )
       }
       return method === 'CoreGetRegionByteEstimate'
@@ -92,6 +109,13 @@ test('a step passes over the sites the frequency and missingness filters hide', 
   expect(await next()).toBeCloseTo(6000, -1)
 })
 
+test('a ceiling on the frequency still passes over a site no sample calls', async () => {
+  const { next } = setup({
+    filter: [{ field: 'minorAlleleFrequency', lte: 0.2 }],
+  })
+  expect(await next()).toBeCloseTo(2000, -1)
+})
+
 test("a site field and a record's own field both apply", async () => {
   const { next } = setup({
     filter: [...siteFields, { field: 'FILTER', equal: 'PASS' }],
@@ -101,13 +125,14 @@ test("a site field and a record's own field both apply", async () => {
 
 test('with no genotypes read, the site fields hide nothing', async () => {
   const { next } = setup({ genotypes: { show: false }, filter: siteFields })
-  expect(await next()).toBeCloseTo(2000, -1)
+  expect(await next()).toBeCloseTo(1500, -1)
 })
 
 test('a hidden record section is passed over while the records are all that draws', async () => {
-  const records = { facet: { field: 'FILTER', hidden: ['LowQual'] } }
+  // `missingness` is a field the record computes and never serializes
+  const records = { facet: { field: 'missingness', hidden: ['1', '0'] } }
   const alone = setup({ genotypes: { show: false }, records })
   expect(await alone.next()).toBeCloseTo(4000, -1)
   const overRows = setup({ genotypes: { show: true }, records })
-  expect(await overRows.next()).toBeCloseTo(2000, -1)
+  expect(await overRows.next()).toBeCloseTo(1500, -1)
 })

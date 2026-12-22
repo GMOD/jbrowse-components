@@ -4,6 +4,7 @@ import { toArray } from 'rxjs/operators'
 import { getFeatureAdapterOrThrow } from '../../data_adapters/getFeatureAdapter.ts'
 import RpcMethodTypeWithRenameRegions from '../../pluggableElementTypes/RpcMethodTypeWithRenameRegions.ts'
 import SerializableFilterChain from '../../pluggableElementTypes/renderers/util/serializableFilterChain.ts'
+import { fieldTextReader } from '../../util/fieldReader.ts'
 import { unwrapRpcResult } from '../../util/rpc.ts'
 import SimpleFeature from '../../util/simpleFeature.ts'
 
@@ -18,7 +19,7 @@ export default class CoreGetFeatures extends RpcMethodTypeWithRenameRegions<'Cor
   }
 
   async execute(args: RpcExecuteArgs<'CoreGetFeatures'>) {
-    const { signal, statusCallback, regions, opts, filters } = args
+    const { signal, statusCallback, regions, opts, filters, fields } = args
 
     const dataAdapter = await getFeatureAdapterOrThrow({
       ...args,
@@ -41,6 +42,24 @@ export default class CoreGetFeatures extends RpcMethodTypeWithRenameRegions<'Cor
             jexl: this.pluginManager.jexl,
           })
         : undefined
-    return (chain ? r.filter(f => chain.passes(f)) : r).map(f => f.toJSON())
+    const readers =
+      fields &&
+      Object.entries(fields).map(
+        ([name, field]) =>
+          [name, fieldTextReader(field, this.pluginManager.jexl)] as const,
+      )
+    return (chain ? r.filter(f => chain.passes(f)) : r).map(f =>
+      readers
+        ? {
+            uniqueId: f.id(),
+            refName: f.get('refName'),
+            start: f.get('start'),
+            end: f.get('end'),
+            ...Object.fromEntries(
+              readers.map(([name, read]) => [name, read(f)]),
+            ),
+          }
+        : f.toJSON(),
+    )
   }
 }

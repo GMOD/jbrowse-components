@@ -1,4 +1,5 @@
 import {
+  getBpDisplayStr,
   getContainingTrack,
   getContainingView,
   getSession,
@@ -28,6 +29,11 @@ interface Span {
 export interface StepSettings {
   /** predicates the worker tests, on fields only its record holds */
   filters?: FieldPredicate[]
+  /**
+   * What the worker sends of each feature beside its position, as
+   * CoreGetFeatures' `fields`; unset, the whole feature
+   */
+  fields?: Record<string, string>
   /** what the main thread tests after them */
   drawn?: (features: Feature[]) => Feature[] | Promise<Feature[]>
 }
@@ -35,12 +41,16 @@ export interface StepSettings {
 const FIRST_SPAN_BP = 1000
 const SPAN_GROWTH = 8
 const MAX_READ_BYTES = 1_000_000
+// What one step may read before it gives up, so a filter that hides
+// everything ahead costs seconds rather than the rest of the file
+const MAX_STEP_BYTES = 20_000_000
+const MAX_STEP_READS = 200
 
 /**
- * The nearest feature wholly past `edge`, the bp at the side of the screen the
- * step heads for, or undefined where the displayed regions hold no more. Reads
- * outward in spans that grow while they come back empty, each cut to
- * `MAX_READ_BYTES` first: past a gap, the next span can be the dense part.
+ * The nearest feature wholly past `edge`, the 0-based bp at the side of the
+ * screen the step heads for. Reads outward in spans that grow while they come
+ * back empty, each cut to `MAX_READ_BYTES` first: past a gap, the next span
+ * can be the dense part. `isCurrent` turning false stops it between reads.
  */
 export async function findFeaturePast({
   displayedRegions,
@@ -48,13 +58,18 @@ export async function findFeaturePast({
   direction,
   readBytes,
   readFeatures,
+  isCurrent = () => true,
 }: {
   displayedRegions: readonly Region[]
-  edge: { index: number; coord: number }
+  edge: { index: number; bp: number }
   direction: StepDirection
   readBytes: (region: Region) => Promise<number | undefined>
   readFeatures: (region: Region) => Promise<Span[]>
+  isCurrent?: () => boolean
 }) {
+  let reads = 0
+  let bytesRead = 0
+  let searchedBp = 0
   for (
     let index = edge.index;
     index >= 0 && index < displayedRegions.length;
@@ -62,32 +77,52 @@ export async function findFeaturePast({
   ) {
     const region = displayedRegions[index]!
     const rising = (direction === 1) !== !!region.reversed
+    const passed =
+      direction === 1
+        ? displayedRegions.slice(0, index)
+        : displayedRegions.slice(index + 1)
     let from =
-      index === edge.index ? edge.coord : rising ? region.start : region.end
+      index === edge.index ? edge.bp : rising ? region.start : region.end
     let span = FIRST_SPAN_BP
     while (rising ? from < region.end : from > region.start) {
+      if (reads >= MAX_STEP_READS || bytesRead >= MAX_STEP_BYTES) {
+        return { status: 'gaveUp' as const, searchedBp }
+      }
       let read = spanPast(region, from, span, rising)
-      while (
-        span > FIRST_SPAN_BP &&
-        ((await readBytes(read)) ?? 0) > MAX_READ_BYTES
-      ) {
+      let bytes = (await readBytes(read)) ?? 0
+      while (span > FIRST_SPAN_BP && bytes > MAX_READ_BYTES) {
+        const cut = spanPast(region, from, span / SPAN_GROWTH, rising)
+        const cutBytes = (await readBytes(cut)) ?? 0
+        if (cutBytes >= bytes) {
+          // the index resolves nothing finer, so less would cost the same
+          break
+        }
         span /= SPAN_GROWTH
-        read = spanPast(region, from, span, rising)
+        read = cut
+        bytes = cutBytes
       }
-      const nearest = nearestPast(
-        await readFeatures(read),
-        region,
-        from,
-        rising,
-      )
+      const features = isCurrent() ? await readFeatures(read) : []
+      if (!isCurrent()) {
+        return { status: 'stopped' as const }
+      }
+      const nearest = nearestPast(features, region, from, rising, passed)
       if (nearest) {
-        return { ...nearest, index, refName: region.refName, rising }
+        return {
+          status: 'found' as const,
+          ...nearest,
+          index,
+          refName: region.refName,
+          rising,
+        }
       }
+      reads++
+      bytesRead += bytes
+      searchedBp += read.end - read.start
       from = rising ? read.end : read.start
       span *= SPAN_GROWTH
     }
   }
-  return undefined
+  return { status: 'end' as const }
 }
 
 function spanPast(region: Region, from: number, span: number, rising: boolean) {
@@ -102,12 +137,15 @@ function spanPast(region: Region, from: number, span: number, rising: boolean) {
   }
 }
 
-// A feature running past the region's end is as long as the region shows it
+// A feature running past the region's end is as long as the region shows it.
+// One running in over the end the step enters by, off a region already
+// `passed`, is the rest of a feature the step has been by.
 function nearestPast(
   features: Span[],
   region: Region,
   from: number,
   rising: boolean,
+  passed: readonly Region[],
 ) {
   let nearest: Span | undefined
   for (const f of features) {
@@ -118,28 +156,67 @@ function nearestPast(
         ? start >= from && (!nearest || start < nearest.start)
         : end <= from && (!nearest || end > nearest.end)
     ) {
-      nearest = { start, end }
+      const runsIn = rising ? f.start < region.start : f.end > region.end
+      if (
+        !runsIn ||
+        !passed.some(
+          r =>
+            r.refName === region.refName &&
+            r.assemblyName === region.assemblyName &&
+            f.start < r.end &&
+            f.end > r.start,
+        )
+      ) {
+        nearest = { start, end }
+      }
     }
   }
   return nearest
+}
+
+// Where the view is, to tell whether anything else has moved it
+function placeOf(view: LinearGenomeViewModel) {
+  const { offsetPx, bpPerPx, displayedRegions } = view
+  return { offsetPx, bpPerPx, displayedRegions }
+}
+
+type Place = ReturnType<typeof placeOf>
+
+function isAt(view: LinearGenomeViewModel, place: Place) {
+  const now = isAlive(view) ? placeOf(view) : undefined
+  return (
+    now?.offsetPx === place.offsetPx &&
+    now.bpPerPx === place.bpPerPx &&
+    now.displayedRegions === place.displayedRegions
+  )
 }
 
 async function step(
   self: IStateTreeNode,
   view: LinearGenomeViewModel,
   direction: StepDirection,
-  { filters, drawn = features => features }: StepSettings,
+  { filters, fields, drawn = features => features }: StepSettings,
 ) {
   const session = getSession(self)
   const { rpcManager } = session
   const { adapterConfig } = getContainingTrack(self) as BaseTrackModel
   const sessionId = getRpcSessionId(self)
   const onTrack = onTrackAssembly(self)
+  const started = placeOf(view)
   const screenBp = view.width * view.bpPerPx
-  const found = await findFeaturePast({
-    displayedRegions: view.displayedRegions,
-    edge: view.pxToBp(direction === 1 ? view.width : 0),
+  const { index, offset } = view.pxToBp(direction === 1 ? view.width : 0)
+  const edgeRegion = view.displayedRegions[index]!
+  const outcome = await findFeaturePast({
+    displayedRegions: started.displayedRegions,
+    edge: {
+      index,
+      // not `coord`, the 1-based base under the pixel
+      bp: edgeRegion.reversed
+        ? edgeRegion.end - offset
+        : edgeRegion.start + offset,
+    },
     direction,
+    isCurrent: () => isAlive(self) && isAt(view, started),
     readBytes: async region =>
       onTrack(region.assemblyName)
         ? // eslint-disable-next-line no-restricted-syntax -- reports nothing: an index read, with no surface up to show a phase
@@ -158,33 +235,39 @@ async function step(
                 adapterConfig,
                 regions: [region],
                 filters,
+                fields,
               }),
             )
           ).map(f => ({ start: f.get('start'), end: f.get('end') }))
         : [],
   })
-  if (isAlive(view)) {
-    if (found) {
-      const { start, end, rising, refName, index } = found
-      // one longer than the screen shows the end the step arrives at
-      const coord =
-        end - start <= screenBp ? (start + end) / 2 : rising ? start : end
-      view.centerAt(coord, refName, index)
-    } else {
-      session.notify(
-        `No more features to the ${direction === 1 ? 'right' : 'left'}`,
-        'info',
-      )
-    }
+  const side = direction === 1 ? 'right' : 'left'
+  if (outcome.status === 'found') {
+    const { start, end, rising, refName, index } = outcome
+    // one longer than the screen shows the end the step arrives at
+    const coord =
+      end - start <= screenBp ? (start + end) / 2 : rising ? start : end
+    view.centerAt(coord, refName, index)
+    return placeOf(view)
   }
+  if (outcome.status === 'end') {
+    session.notify(`No more features to the ${side}`, 'info')
+  } else if (outcome.status === 'gaveUp') {
+    session.notify(
+      `No features in the next ${getBpDisplayStr(outcome.searchedBp)} to the ${side}`,
+      'info',
+    )
+  }
+  return undefined
 }
 
-const lastStep = new WeakMap<object, Promise<void>>()
+const lastStep = new WeakMap<object, Promise<Place | undefined>>()
 
 /**
  * Center the view on the nearest feature this display draws off the side of
  * the screen `direction` names. A step waits for the one before it, so quick
- * clicks each count.
+ * clicks each count, and is dropped where that one found nothing or the view
+ * has moved since.
  */
 export function stepToFeature(
   self: IStateTreeNode,
@@ -192,17 +275,26 @@ export function stepToFeature(
   settings: () => StepSettings,
 ) {
   const view = getContainingView(self) as LinearGenomeViewModel
-  const next = (lastStep.get(view) ?? Promise.resolve()).then(async () => {
-    if (isAlive(self)) {
+  const prior = lastStep.get(view) ?? Promise.resolve(placeOf(view))
+  const next = prior.then(async place => {
+    if (place && isAlive(self) && isAt(view, place)) {
       try {
-        await step(self, view, direction, settings())
+        return await step(self, view, direction, settings())
       } catch (e) {
         console.error(e)
-        getSession(view).notifyError(`${e}`, e)
+        if (isAlive(view)) {
+          getSession(view).notifyError(`${e}`, e)
+        }
       }
     }
+    return undefined
   })
   lastStep.set(view, next)
+  void next.then(() => {
+    if (lastStep.get(view) === next) {
+      lastStep.delete(view)
+    }
+  })
   return next
 }
 

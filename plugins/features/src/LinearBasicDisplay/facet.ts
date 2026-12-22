@@ -2,7 +2,6 @@ import {
   STRAND_FIELD,
   categoricalField,
 } from '@jbrowse/core/util/categoricalField'
-import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import {
   CHIPLESS_SECTION_GAP_PX,
   GROUP_LABEL_HEIGHT,
@@ -17,7 +16,6 @@ import type {
 } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { Feature } from '@jbrowse/core/util'
 import type { GroupId } from '@jbrowse/core/util/groupKeys'
-import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 import type { FacetSetting } from '@jbrowse/display-kit/facetConfigSchema'
 
 /**
@@ -67,19 +65,18 @@ export function hiddenSectionFeatureIds(
 }
 
 /**
- * Whether a feature sits in a section the user hid, read off the feature, so
- * it answers for one no loaded region holds. Undefined while none is hidden.
+ * Whether a feature sits in a section the user hid, `groupKeyOf` reading its
+ * value of the facet's field, so it answers for one no loaded region holds. Undefined while none is hidden.
  */
 export function hiddenSectionTest(
   facet: FeatureFacet | undefined,
   hiddenKeys: ReadonlySet<string>,
-  jexl: JexlInstance,
+  groupKeyOf: (feature: Feature) => string | undefined,
 ) {
   if (!facet || hiddenKeys.size === 0) {
     return undefined
   }
   const sectionOf = sectionIdsOf(facet)
-  const groupKeyOf = fieldTextReader(facet.field, jexl)
   return (feature: Feature) =>
     hiddenKeys.has(
       sectionOf({

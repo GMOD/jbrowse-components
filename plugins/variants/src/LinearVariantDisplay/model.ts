@@ -43,7 +43,7 @@ import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { rpcArgs } from '@jbrowse/display-kit/rpcArgs'
 import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
-import { getEnv, types } from '@jbrowse/mobx-state-tree'
+import { types } from '@jbrowse/mobx-state-tree'
 import {
   createFeatureDetailsOpener,
   FeatureGateMixin,
@@ -83,7 +83,6 @@ import {
   resolveSampleName,
 } from '../shared/getSources.ts'
 import { CellSolidColorDialog } from '../shared/lazyDialogs.ts'
-import { siteFilterOnRecords } from '../shared/minorAlleleFrequencyUtils.ts'
 import {
   sortGenotypeClasses,
   withSiteGenotypes,
@@ -1520,16 +1519,23 @@ export function stateModelFactory(
           trackMenuItems(): MenuItem[] {
             return [
               ...stepToFeatureMenuItems(self, () => {
-                const { filters, siteFilter } = self.rpcProps()
+                const { layout, filters = [], siteFilter } = self.rpcProps()
+                const facet = self.recordsFacet
                 const inHiddenSection = self.drawsGenotypeRows
                   ? undefined
-                  : hiddenSectionTest(
-                      self.recordsFacet,
-                      self.recordsHiddenGroups,
-                      getEnv(self).pluginManager.jexl,
+                  : hiddenSectionTest(facet, self.recordsHiddenGroups, f =>
+                      f.get('groupKey'),
                     )
                 return {
-                  filters: [...filters, ...siteFilterOnRecords(siteFilter)],
+                  filters: [
+                    ...filters,
+                    ...siteFilter,
+                    // a site no sample calls, which `analyzeVariants` drops
+                    ...(siteFilter.length > 0 || layout === 'columns'
+                      ? [{ field: 'minorAlleleFrequency', valid: true }]
+                      : []),
+                  ],
+                  fields: facet ? { groupKey: facet.field } : {},
                   drawn: features =>
                     inHiddenSection
                       ? features.filter(f => !inHiddenSection(f))

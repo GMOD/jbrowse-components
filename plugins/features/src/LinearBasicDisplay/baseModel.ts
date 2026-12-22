@@ -20,6 +20,7 @@ import {
   unreadFieldNotice,
   unreadInEveryRegion,
 } from '@jbrowse/core/util/fieldPredicate'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import {
   filterFieldNarrowing,
   writeJexlFilters,
@@ -544,12 +545,20 @@ export default function baseStateModelFactory(
           soloFeatureIds,
           hiddenFeatureIds,
         })
+        const { facet, hiddenGroups, hiddenGroupFeatureIds } = self
         const inHiddenSection = hiddenSectionTest(
-          self.facet,
-          self.hiddenGroups,
-          jexl,
+          facet,
+          hiddenGroups,
+          fieldTextReader(facet?.field ?? '', jexl),
         )
-        return features.filter(f => admits(f) && !inHiddenSection?.(f))
+        // the loaded ones by id too: the worker can file a feature by a field
+        // it does not send, a VCF record's `impact`
+        return features.filter(
+          f =>
+            admits(f) &&
+            !inHiddenSection?.(f) &&
+            !hiddenGroupFeatureIds?.has(f.id()),
+        )
       },
     }))
     .views(self => ({

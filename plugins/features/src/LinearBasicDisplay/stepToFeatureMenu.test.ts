@@ -38,6 +38,7 @@ function setup() {
   const notify = jest.spyOn(session, 'notify').mockImplementation(() => {})
   return {
     display,
+    view,
     notify,
     click: (label: string) => {
       clickMenuItem(display.trackMenuItems(), label)
@@ -80,4 +81,19 @@ test('past the last feature the view stays and says so', async () => {
     expect(notify).toHaveBeenCalledWith('No more features to the left', 'info')
   })
   expect(center()).toBe(before)
+})
+
+test('a view moved before the answer lands stays where it was put', async () => {
+  const { click, center, view } = setup()
+  click('Next feature')
+  click('Next feature')
+  view.setWindow(1000, 7000)
+  await new Promise(resolve => {
+    setTimeout(resolve, 50)
+  })
+  expect(center()).toBeCloseTo(7500, -1)
+  click('Next feature')
+  await waitFor(() => {
+    expect(center()).toBeCloseTo(8005, -1)
+  })
 })
