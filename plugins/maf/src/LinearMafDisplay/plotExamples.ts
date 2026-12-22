@@ -15,6 +15,11 @@ export const MAF_PLOT_EXAMPLES: PlotExample[] = [
     description: 'each row a bar chart of its identity to the reference',
   },
   {
+    plot: '{ "encoding": { "y": "identity", "color": { "field": "identity", "scale": { "domainMin": 0.7 } } } }',
+    description:
+      'identity bars from 0 to 100%, with the color ramp spread over close relatives',
+  },
+  {
     plot: '{ "alignments": { "bases": { "show": true } } }',
     description: 'every base in its color, not just the mismatches',
   },

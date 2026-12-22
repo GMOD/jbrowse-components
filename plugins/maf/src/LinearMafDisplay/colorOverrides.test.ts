@@ -1,4 +1,4 @@
-import { setConf } from '@jbrowse/core/configuration'
+import { parsePlot, setConf } from '@jbrowse/core/configuration'
 import { cssColorToABGR, packAbgr } from '@jbrowse/core/util/colorBits'
 import { colorRampStops } from '@jbrowse/core/util/colorRamp'
 import { autorun } from 'mobx'
@@ -7,6 +7,8 @@ import { testWireRegionData } from '../LinearMafGetAlignmentDataRpc/mafWire.fixt
 import { identityLut } from '../LinearMafRenderer/identity.ts'
 import { emptyMafCoverage } from './components/coverage.fixture.ts'
 import { refNameRankColors } from './components/refNameRanks.ts'
+import { MAF_FIELD_PRESETS } from './mafColorConfigSchema.ts'
+import { MAF_PLOT_EXAMPLES } from './plotExamples.ts'
 import { createMafTestEnvironment, stageDetailRegion } from './testEnv.ts'
 
 import type { LinearMafDisplayModel } from './stateModel.ts'
@@ -20,6 +22,28 @@ function displayWith(color: unknown) {
   view.zoomTo(16)
   view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
   return display
+}
+
+function stageRow(display: LinearMafDisplayModel, seq: string) {
+  display.setSamples({
+    samples: [{ name: 'sp1', label: 'sp1' }],
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  stageDetailRegion(
+    display,
+    0,
+    testWireRegionData(
+      [
+        {
+          startBp: 0,
+          refSeq: 'A'.repeat(seq.length),
+          rows: [{ sampleId: 'sp1', seq, srcRefName: 'chrA' }],
+        },
+      ],
+      { coverage: emptyMafCoverage(0), refSampleId: undefined },
+    ),
+  )
 }
 
 // one row whose first block matches the reference and whose second differs at
@@ -151,6 +175,28 @@ describe('identity', () => {
       display.identityColors,
     )
   })
+})
+
+test('the close-relatives bars example moves the color ramp and leaves the bars on 0 to 1', () => {
+  const { plot } = MAF_PLOT_EXAMPLES.find(e =>
+    e.description.startsWith('identity bars'),
+  )!
+  const display = displayWith(undefined)
+  const draft = parsePlot(plot, display.plotKeys)
+  expect(display.plotProblems(draft)).toEqual([])
+  display.applyPlot(draft)
+  expect(display.plotWrites(draft)).toEqual({})
+  stageRow(display, 'CAAAAAAA'.repeat(8))
+
+  const { y, color, count } = display.encodedUpload.get(0)!.identityBars!
+  const spread = identityLut({
+    ...MAF_FIELD_PRESETS.identity.scale,
+    domainMin: 0.7,
+  })
+  expect(count).toBe(1)
+  expect(y[0]).toBeCloseTo(0.88)
+  expect((color as Uint32Array)[0]).toBe(spread[88])
+  expect(spread[88]).not.toBe(identityLut()[88])
 })
 
 describe('refNameRank', () => {
