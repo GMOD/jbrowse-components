@@ -170,7 +170,7 @@ test('the highlight menus offer no list, since this product has no list widget',
     ...view.highlightsSubMenuItems(),
     ...view.highlightMenuItems(highlight),
   ].map(m => ('label' in m ? m.label : ''))
-  expect(labels).toContain('Show highlights')
+  expect(labels).toContain('Show highlights in all views')
   expect(labels).not.toContain('Open highlight list')
 })
 

@@ -111,7 +111,7 @@ export function buildHighlightsSubMenuItems(
   const session = getSession(self)
   return [
     {
-      label: 'Show highlights',
+      label: 'Show highlights in all views',
       type: 'checkbox',
       checked: session.highlightsVisible,
       onClick: () => {
@@ -119,7 +119,7 @@ export function buildHighlightsSubMenuItems(
       },
     },
     {
-      label: 'Show highlight labels',
+      label: 'Show highlight labels in all views',
       type: 'checkbox',
       checked: session.highlightLabelsVisible,
       onClick: () => {

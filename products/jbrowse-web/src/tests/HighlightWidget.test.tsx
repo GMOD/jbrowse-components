@@ -105,7 +105,7 @@ test('Hide the bands from the view menu', async () => {
 
   fireEvent.click(await findByTestId('view_menu_icon'))
   fireEvent.click(await findByText('Highlights'))
-  fireEvent.click(await findByText('Show highlights'))
+  fireEvent.click(await findByText('Show highlights in all views'))
 
   expect(session.highlightsVisible).toBe(false)
 }, 40000)
