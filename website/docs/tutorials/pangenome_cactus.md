@@ -10,11 +10,11 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Building a graph
 ---
 
-Strains of one species can differ by whole genes, and a browser that shows one
-reference genome shows only the genes that reference has. With several
-assemblies, you can align them all into one pangenome and read off which genes
-each has. We do this for five strains of _E. coli_. Below are the genes around
-the _lac_ operon, the lactose genes, in each.
+Strains of one species can differ by whole genes, and a genome browser on one
+reference leaves out the genes that reference lacks. With several assemblies,
+you can align them all into one pangenome and read off which genes each has. We
+do this for five strains of _E. coli_. Below are the genes around the _lac_
+operon, the lactose genes, in each.
 
 <Figure caption="The genes around the lac operon in five E. coli strains, one strain per row. A ribbon joins sequence that aligns between a row and the next; it is blue where one of them is inverted." src="/img/pangenome_cactus/rows_lac.png" />
 
@@ -232,7 +232,7 @@ jbrowse make-pif ecoli_cactus_ava.paf --csi --no-coarse
 
 `assemblyNames` gives the order of the rows, `laneGeneTracks` the gene track
 each row draws, and `encoding.color` colors a gene by the first three letters of
-its name, which in _E. coli_ name its operon:
+its name, which genes of one pathway share in _E. coli_:
 
 ```json addtrack loc=chr:353,001-380,500
 {
@@ -259,7 +259,7 @@ its name, which in _E. coli_ name its operon:
             "range": ["#ff7f0e", "#d62728", "#1f77b4"],
             "unknown": "#9a9a9a"
           },
-          "legend": { "title": "Operon" }
+          "legend": { "title": "Gene name" }
         }
       },
       "ribbons": {
@@ -279,22 +279,21 @@ its name, which in _E. coli_ name its operon:
 }
 ```
 
-Click **Open or rebuild this view** under [the figure at the top](#), then
-**Open in JBrowse Web**, to open this track at the _lac_ operon. K12 is the top
-row.
+Click **Open or rebuild this view** under the figure at the top, then **Open in
+JBrowse Web**. It shows this track at the _lac_ operon, with K12 as the top row.
 
 - **CFT073 lacks two groups of genes.** The ribbons from K12 close to a point
   where it has no _cyn_ genes, for breaking down cyanate, and again where it has
-  no _mhp_ genes, for phenylpropanoid acids. The _lac_ genes between them are
-  there.
+  no _mhp_ genes, for phenylpropanoid acids. It has the _lac_ genes between
+  them.
 - **Sakai has two genes the others lack**, between _lacI_ and _mhpR_.
 - **IAI39 has every gene, in reverse.** Its ribbon is blue because this part of
   the chromosome is inverted. JBrowse draws the row from right to left so that
   the genes line up, and says so beside the row's name.
 
-The rows follow K12 anywhere in the genome. Type another gene name or location
-in the box at the top, and each row moves to the stretch that aligns there. The
-menu beside a row's name opens that strain in its own view.
+The rows follow K12 anywhere in the genome. Type another location in the box at
+the top, and each row moves to the stretch that aligns there. To see the strain
+of a row on its own, use the ⋮ menu beside the row's name.
 
 ## List the differences as variants
 
@@ -318,9 +317,8 @@ hides those under 50 bp, which are most of them:
 ```
 
 The track draws one row per strain, colored where the strain differs from K12.
-Turn on **K12 genes** and this track, turn off the rows, and type
-`chr:354,901-379,900`. They are the top two tracks of
-[the figure below](#open-the-graph).
+Turn off the rows, type `chr:354,901-379,900`, and turn on **K12 genes** and
+this track. They are the top two tracks of [the figure below](#open-the-graph).
 
 - CFT073's first bar is the deletion of the _cyn_ genes, and its second that of
   the _mhp_ genes.
@@ -434,8 +432,8 @@ samtools index ecoli_cactus_reads.bam
 }
 ```
 
-Turn off the variants and the graph, turn on **KTa004 reads mapped through the
-graph (vs K12)**, and type `chr:555,000-595,000`.
+Turn off the variants and the graph, type `chr:555,000-595,000`, and turn on
+**KTa004 reads mapped through the graph (vs K12)**.
 
 <Figure caption="KTa004's short reads, mapped through the graph and placed on K12. The shaded stretch is a prophage of K12's with almost no reads on it." src="/img/pangenome_cactus/reads.png" />
 

@@ -170,8 +170,26 @@ jbrowse make-pif ecoli_pggb_ava.paf --csi
 }
 ```
 
-Click **Open or rebuild this view** under the figure at the top, then **Open in
-JBrowse Web**.
+The rows follow K12 to any location. For the figure at the top we copied the
+track and fixed the stretch each row draws, so that all rows share one scale.
+These lines in the display do it, where `[rev]` draws a row from right to left:
+
+```json
+{
+  "rows": {
+    "spans": {
+      "K12": "chr:4058001-4096500",
+      "CFT073": "chr:4583401-4616400",
+      "Sakai": "chr:4853901-4896600",
+      "NCTC86": "chr:4430251-4468700",
+      "IAI39": "chr:3218001-3259000[rev]"
+    }
+  }
+}
+```
+
+Click **Open or rebuild this view** under that figure, then **Open in JBrowse
+Web**. It shows the copy, **Strains as rows at the yih genes (pggb)**.
 
 - **CFT073 has other genes** where K12 has _yihO_ to _yihT_, and lacks the _frv_
   genes.
@@ -181,10 +199,6 @@ JBrowse Web**.
 To see what the other graph has here, turn off this track, turn on **MC graph:
 strains as rows (halSynteny)** and stay at the same place. It draws four rows.
 IAI39 has none, though its genes are in its assembly.
-
-The figure at the top fixes the stretch each row draws with
-[`rows.spans`](/docs/config/lanerows/#slot-spans), so that all rows share one
-scale. Without it, the rows follow K12 wherever you go.
 
 ## Compare the two graphs with odgi depth {#pangenome-depth-projection-core-vs-accessory}
 
@@ -290,9 +304,9 @@ writes as `mc/ecoli.full.og` with `--odgi`, using its name for K12's sequence,
 }
 ```
 
-Turn off the rows, turn on **Strains aligned to K12, by builder (odgi depth)**
-and **pggb graph: per-strain presence (odgi pav, vs K12)**, and type
-`chr:3,850,001-4,250,000`.
+Turn off the rows, type `chr:3,850,001-4,250,000`, and turn on **Strains aligned
+to K12, by builder (odgi depth)** and **pggb graph: per-strain presence (odgi
+pav, vs K12)**.
 
 <Figure caption="How many strains align to each stretch of K12 in the two graphs, and below, which strains do in pggb's. The shaded stretch is moved and inverted in IAI39." src="/img/pangenome/pggb_depth_by_builder.png" />
 
@@ -466,9 +480,9 @@ python3 odgi_similarity_to_newick.py ecoli_pggb_similarity.tsv ecoli_pggb.nh
 }
 ```
 
-Turn on **K12 genes**, **pggb graph: pangenome variants (vs K12)** and **pggb
-graph: whole-genome alignment (MAF, vs K12)**, and type
-`chr:4,540,000-4,600,000`.
+Turn off the depth and presence, type `chr:4,540,000-4,600,000`, and turn on
+**K12 genes**, **pggb graph: pangenome variants (vs K12)** and **pggb graph:
+whole-genome alignment (MAF, vs K12)**.
 
 <Figure caption="The variants and the alignment of the strains on K12, around the genes mcrB to hsdR. A row is blank where that strain has nothing aligned to K12." src="/img/pangenome/maf.png" />
 

@@ -141,7 +141,7 @@ minigraph -cxggs -t 8 ce11.pansn.fa CB4856.pansn.fa KR314.pansn.fa ... JU1395.pa
 bgzip -k worm.rgfa
 ```
 
-This took an hour on 16 threads for the 40 genomes.
+The 40 genomes took an hour on 16 threads.
 
 ## Make the callset
 
@@ -328,9 +328,9 @@ below it, 1 to 4 kb long in place of N2's 19 kb.
 
 ## Stack the strains as rows
 
-The callset says who has a variant. To see which genes it takes and what is in
-its place, align the assemblies to each other and stack them. Pick a few
-strains, with and without the variant, and align every pair:
+To see which genes a variant takes and what is in its place, align the
+assemblies to each other and stack them. Pick a few strains, with and without
+the variant, and align every pair:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -394,11 +394,12 @@ ribbon compares a row with its neighbors only:
 }
 ```
 
-Turn off the callset and the graph, turn on **C. elegans strains as rows
-(minimap2)**, and type `chrI:2,330,601-2,366,000`.
+Turn off the callset and the graph, type `chrI:2,330,601-2,366,000`, and turn on
+**C. elegans strains as rows (minimap2)**.
 
-- CB4856 and DL238 have _ugt-31_ and _nekl-1_, the genes on either side, with a
-  short stretch between them that aligns to nothing in N2.
+- CB4856 and DL238 have _ugt-31_ and _nekl-1_, the genes on either side, and a
+  gap in place of the two genes. The label at the right end of the row gives
+  what is there instead: 2.6 kb in CB4856 for N2's 19 kb.
 - CB4852 has both genes, as N2 does.
 - The ribbons over _ugt-31_ are in pieces because the sequence there differs
   between strains with and without the genes.
@@ -406,22 +407,6 @@ Turn off the callset and the graph, turn on **C. elegans strains as rows
 The rows follow ce11 to any other location. If a whole row is blue elsewhere,
 look at the size of the alignment before calling it an inversion: a contig can
 be stored in either direction, and its row is then blue from end to end.
-
-The figure at the top also fixes the stretch each row draws, which sets the rows
-side by side at one scale. Add this to the display to do the same:
-
-```json
-{
-  "rows": {
-    "spans": {
-      "ce11": "chrI:2330601-2366000",
-      "CB4856": "chrI:2335401-2352400",
-      "CB4852": "BAAGBL010000019.1:1445701-1481100",
-      "DL238": "CAWUDZ010000001.1:2397601-2414000"
-    }
-  }
-}
-```
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 
@@ -534,8 +519,8 @@ parts of one read, where they align far apart:
 }
 ```
 
-Turn off the rows, turn on **MY2693 Illumina reads (CaeNDR)** and **MY2693
-PacBio HiFi reads**, and type `chrIII:8,848,501-8,865,500`.
+Turn off the rows, type `chrIII:8,848,501-8,865,500`, and turn on **MY2693
+Illumina reads (CaeNDR)** and **MY2693 PacBio HiFi reads**.
 
 <Figure caption="MY2693's Illumina and PacBio HiFi reads over N2's Cer1, which is shaded. Arcs join read pairs and split reads across it." src="/img/pangenome/worm_plg1_reads.png" />
 

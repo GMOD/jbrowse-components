@@ -260,12 +260,6 @@ const QSW5_RECORD = 'chr5:5,380,100'
 const CYP28D1_LEFT = 'chr2L:5,210,350'
 const CYP28D1_RIGHT = 'chr2L:5,212,100'
 const PEEL1_RECORD = 'chrI:2,348,000'
-const PEEL1_SPANS = {
-  ce11: 'chrI:2330601-2366000',
-  CB4856: 'chrI:2335401-2352400',
-  CB4852: 'BAAGBL010000019.1:1445701-1481100',
-  DL238: 'CAWUDZ010000001.1:2397601-2414000',
-}
 
 // The segment ids below name the published minigraph builds. A rebuilt graph
 // renumbers them; `probe-graph-nodes.ts` prints a cut's ids.
@@ -490,9 +484,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     viewportHeight: 730,
   },
   // ce11 and three strains, each aligned to the others with minimap2
-  // (scripts/build_celegans_pangenome.sh). `spans` puts the rows on ce11's
-  // scale, CB4856's and DL238's from the gene left of the element to the end of
-  // nekl-1.
+  // (scripts/build_celegans_pangenome.sh).
   {
     mode: 'url',
     name: 'pangenome/worm_peel1_rows',
@@ -502,23 +494,13 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'ce11',
           loc: 'chrI:2,330,601-2,366,000',
-          trackLabels: 'hidden',
           tracks: [
             {
               trackId: 'celegans_rows',
               // each colored gene prints its name
               legend: { show: false },
               axis: { show: false },
-              rows: {
-                labels: {
-                  ce11: 'N2, the reference strain',
-                  CB4856: 'peel-1 and zeel-1 absent · CB4856',
-                  CB4852: 'peel-1 and zeel-1 present · CB4852',
-                  DL238: 'peel-1 and zeel-1 absent · DL238',
-                },
-                spans: PEEL1_SPANS,
-              },
-              height: 390,
+              height: 420,
             },
           ],
         },
@@ -527,7 +509,7 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 580,
+    viewportHeight: 640,
     tooltip: 'hide',
   },
   // MY2693, a strain the callset puts without the Cer1, whose contig 12 joins

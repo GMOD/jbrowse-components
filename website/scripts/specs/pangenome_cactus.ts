@@ -61,21 +61,13 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'K12',
           loc: 'chr:353,001-380,500',
-          trackLabels: 'hidden',
           tracks: [
             {
               trackId: 'ecoli_cactus_ava',
               // the genes print their names, and the caption names blue
               legend: { show: false },
               axis: { show: false },
-              rows: {
-                labels: {
-                  CFT073: 'cyn and mhp genes absent · CFT073',
-                  Sakai: 'Two extra genes · Sakai',
-                  IAI39: 'Every gene present, inverted · IAI39',
-                },
-              },
-              height: 480,
+              height: 510,
             },
           ],
         },
@@ -84,7 +76,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 670,
+    viewportHeight: 730,
     tooltip: 'hide',
   },
 

@@ -186,6 +186,70 @@
     },
     {
       "type": "SyntenyTrack",
+      "trackId": "ecoli_pggb_yih",
+      "name": "Strains as rows at the yih genes (pggb)",
+      "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
+      "adapter": {
+        "type": "PIFAdapter",
+        "uri": "ecoli_pggb_ava.pif.gz",
+        "csi": true,
+        "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"]
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "ecoli_pggb_yih-MultiWaySyntenyDisplay",
+          "height": 510,
+          "laneGeneTracks": ["{assembly}_genes"],
+          "encoding": {
+            "color": {
+              "field": "jexl:substring(feature.name || '', 0, 3)",
+              "scale": {
+                "domain": ["yih", "frv", "rha"],
+                "range": ["#d62728", "#1f77b4", "#ff7f0e"],
+                "unknown": "#9a9a9a"
+              },
+              "legend": {
+                "title": "Gene name"
+              }
+            }
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": ["Same direction", "Opposite direction"]
+                }
+              }
+            }
+          },
+          "legend": {
+            "show": false
+          },
+          "axis": {
+            "show": false
+          },
+          "rows": {
+            "labels": {
+              "CFT073": "yihO to yihT and the frv genes absent · CFT073",
+              "IAI39": "Every gene present, moved and inverted · IAI39"
+            },
+            "spans": {
+              "K12": "chr:4058001-4096500",
+              "CFT073": "chr:4583401-4616400",
+              "Sakai": "chr:4853901-4896600",
+              "NCTC86": "chr:4430251-4468700",
+              "IAI39": "chr:3218001-3259000[rev]"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
       "trackId": "ecoli_pggb_untangle",
       "name": "pggb graph: synteny from the graph (odgi untangle)",
       "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
@@ -290,6 +354,9 @@
             "uri": "ecoli_pggb_pav_IAI39.bw"
           }
         ]
+      },
+      "displayDefaults": {
+        "mark": "rect"
       }
     },
     {

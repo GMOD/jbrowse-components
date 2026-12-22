@@ -621,7 +621,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
               ...pggbTierCut,
               genes: { data: { track: 'K12_genes' } },
               // the graph and its key fill ~170 px; 240 left a blank strip
-              height: 190,
+              height: 215,
             },
           ],
         },
@@ -630,7 +630,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 670,
+    viewportHeight: 695,
     tooltip: 'hide',
     // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
     // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the

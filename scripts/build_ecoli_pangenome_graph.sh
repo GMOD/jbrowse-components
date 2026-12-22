@@ -641,7 +641,8 @@ cat > pav_track.json <<JSON
     "type": "MultiWiggleAdapter",
     "subadapters": [$subadapters
     ]
-  }
+  },
+  "displayDefaults": { "mark": "rect" }
 }
 JSON
 jb add-track-json pav_track.json --update --out "$APP"
@@ -717,7 +718,7 @@ cat > session.json <<'JSON'
     {
       "type": "LinearGenomeView",
       "assembly": "K12",
-      "loc": "chr:4,058,001-4,102,500",
+      "loc": "chr:4,058,001-4,100,500",
       "tracks": ["ecoli_pggb_ava"]
     }
   ]
