@@ -6,18 +6,13 @@ guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---
 
-Nanopore and PacBio basecallers record each read's DNA methylation in
-base-modification tags (`MM` and `ML`), and JBrowse draws those calls straight
-from the BAM. At the _SNRPN_ imprinting center, one parent's copy is methylated
-and the other's is not. In HG002 nanopore reads there we:
+A mother's and a father's copy of a gene can be marked differently. At _SNRPN_,
+one copy has methyl groups on its DNA and is silent, and the other has none and
+is on. Long-read sequencers read those methyl groups along with the bases, so
+the reads from one person show both states. We draw them for the reference
+individual HG002, then separate the two copies.
 
-- load the reads as an alignments track and color them with **Color by →
-  Modifications**
-- tally the calls into a bedMethyl file with modkit and load it as a
-  multi-quantitative track
-- group the reads by their `HP` haplotype tag to pull the two parental alleles
-  apart, with a per-haplotype bedMethyl row above them
-- smooth each haplotype with a moving-average mark around _SNRPN_
+<Figure caption="HG002 at the SNRPN CpG island. The reads of one parental copy (HP: 1) are methylated, red, and those of the other (HP: 2) are not, blue." src="/img/methylation/hg002_snrpn_combined.png" />
 
 ## Prerequisites
 
@@ -114,9 +109,6 @@ The figures also show UCSC's CpG islands and the NCBI RefSeq genes:
 
 ## Color each read by its methylation calls
 
-<!-- The SNRPN figure is the pattern for an imprinting locus: the methylated
-haplotype above its unmethylated partner. -->
-
 Every view below is at `chr15:24,948,000-24,962,000`, the _SNRPN_ imprinting
 center, until the last section widens it. Load the modBAM as an alignments
 track. For your own reads, swap `uri` for a sorted modBAM or CRAM with the
@@ -147,14 +139,12 @@ covers both modes and the probability and cytosine-context filters.
 
 <Video src="/media/methylation/open_modbam.mp4" caption="The modBAM opened by URL and colored from its track menu." />
 
-<Figure caption="The same HG002 reads over the SNRPN CpG island in both modes. On top only the methylated CpGs are marked, so the unmethylated reads stay blank there; below, those reads fill in blue, about half of them." src="/img/methylation/hg002_snrpn_mod_modes.png" links="Modified only=methylation/hg002_snrpn_marked_only,Every CpG=methylation/hg002_snrpn_fill_unmarked" />
-
 ## Tally the calls into a bedMethyl track with modkit
 
 [modkit pileup](https://nanoporetech.github.io/modkit/) tallies the per-read
 calls into a bedMethyl file with one row per CpG per modification type, each
 holding the fraction of reads that were modified. The file is much smaller than
-the reads.[^dmr]
+the reads.
 
 ```bash
 # --cpg: count at CpG sites only
@@ -204,10 +194,7 @@ subtrack per type, with a vertical bar per CpG on a percent-methylation axis:
 ## Split the alleles apart
 
 Each long read is one DNA molecule, so reads with an `HP` haplotype tag (from
-WhatsHap, HiPhase or ONT's `wf-human-variation`) separate by allele. In
-[grammar-of-graphics](/docs/config_guides/mark_display) terms, **Group by** sets
-a `facet`, which splits the display into stacked sections, one per value of a
-field.
+WhatsHap, HiPhase or ONT's `wf-human-variation`) separate by parental copy.
 
 Pick **Group by → Tag...** in the track menu and enter `HP`. The pileup then
 stacks into:
@@ -216,9 +203,8 @@ stacks into:
   unmethylated
 - an `HP: none` band for the reads the haplotagging could not assign
 
-The dialog also offers to color reads by the tag; with methylation coloring on,
-that box starts unchecked, and leaving it unchecked keeps the coloring.
-**Advanced → Edit plot...** shows the resulting `facet` as text.
+The dialog also offers to color reads by the tag. Leave that box unchecked,
+which keeps the methylation colors.
 
 <Video src="/media/methylation/group_by_hp.mp4" caption="Group by → Tag... with HP, splitting the pileup by haplotype." />
 
@@ -261,7 +247,7 @@ share one scale, so an unmethylated row stays flat:
 }
 ```
 
-<Figure caption="Over the SNRPN CpG island HP1 is methylated and HP2 is not, both in the modkit profile on top (HP1 near 100%, HP2 near 0) and in the reads grouped by HP below (red methylated, blue unmethylated). The bottom group, HP: none, is the reads with no haplotype tag." src="/img/methylation/hg002_snrpn_combined.png" />
+With both tracks open, the view matches the figure at the top of the page.
 
 For reads without an `HP` tag, `whatshap haplotag` writes one from a phased VCF.
 The [alignments track guide](/docs/user_guides/alignments_track#grouping-reads)
@@ -378,6 +364,27 @@ promoter and the stretch of _SNHG14_ downstream of it:
 
 <Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average: at the SNRPN promoter HP2 drops to 0, then stays at about 90% or more for some 150 kb downstream, while HP1 sits near 50%." src="/img/methylation/hg002_imprinted_smoothed.png" />
 
+## Compare the methylation of two samples
+
+The same per-CpG files answer the more common question, which regions differ
+between two samples, such as a tumor and normal tissue. `modkit dmr pair` takes
+one bedMethyl file per sample and a BED of regions to test, such as CpG islands
+or promoters:
+
+```bash
+# -a and -b: each sample's bedMethyl, bgzipped with its .tbi beside it; repeat
+#   either flag for replicates
+# -r: regions to score; without it modkit scores every CpG on its own
+# --base C: the base that carries the modification
+modkit dmr pair -a normal.bedmethyl.gz -b tumor.bedmethyl.gz \
+  -r regions.bed --ref reference.fa --base C -o dmr.bed
+```
+
+The output is a BED with one row per region, and column 5 is its score, higher
+where the two samples differ more. Add `dmr.bed` with **File → Open track...**
+above the two samples' bedMethyl rows, loaded like the two haplotypes above, and
+go to the highest-scoring regions to see the values behind each one.
+
 ## See also
 
 - [](/docs/user_guides/alignments_track#modifications-and-methylation)
@@ -392,9 +399,3 @@ promoter and the stretch of _SNHG14_ downstream of it:
 - [modkit documentation](https://nanoporetech.github.io/modkit/)
 - [Methylation (long-read) in R](https://github.com/GMOD/ggjbrowse/blob/main/docs/tutorials/methylation.md),
   the same analysis written for ggjbrowse
-
-[^dmr]:
-    To compare two samples, run `modkit dmr` on their per-sample pileups and
-    load its BED output as a `FeatureTrack` beside the bedMethyl tracks, so the
-    differentially-methylated regions line up with the per-CpG values behind
-    them.

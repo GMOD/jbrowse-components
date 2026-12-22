@@ -135,23 +135,6 @@ const snrpnReadsPanel = ({ unmarked = true } = {}) =>
     ],
   })
 
-// The coverage band over the SNRPN CpG island (24,954,800-24,955,800), which
-// sums each mode's colors: red alone in one mode, red under blue in the other.
-const islandCoverageCallout = (text: string) => ({
-  type: 'text' as const,
-  text,
-  fontSize: 18,
-  leader: true,
-  anchor: {
-    trackId: 'HG002_snrpn_5mC_reads',
-    loc: 'chr15:24,955,300',
-    fracY: 0,
-    dy: 22,
-  },
-  dx: 150,
-  dy: -40,
-})
-
 export const methylationVideoFixtures = {
   ungrouped: snrpnReadsPanel(),
   readsTrackId: 'HG002_snrpn_5mC_reads',
@@ -344,41 +327,6 @@ export const methylationSpecs: ScreenshotSpec[] = [
           fracY: 0.28,
         },
       },
-    ],
-  },
-
-  {
-    mode: 'url',
-    name: 'methylation/hg002_snrpn_marked_only',
-    url: snrpnReadsPanel({ unmarked: false }),
-    readySelector: displayPainted('pileup-display'),
-    readyTimeout: 90000,
-    // Below 742 the bottom lane clips.
-    viewportHeight: 742,
-    hideSelectors: ['.MuiTooltip-popper'],
-    tooltip: 'hide',
-    annotations: [islandCoverageCallout('only the methylated calls: red')],
-  },
-
-  {
-    mode: 'url',
-    name: 'methylation/hg002_snrpn_fill_unmarked',
-    url: snrpnReadsPanel(),
-    readySelector: displayPainted('pileup-display'),
-    readyTimeout: 90000,
-    // Below 742 the bottom lane clips.
-    viewportHeight: 742,
-    hideSelectors: ['.MuiTooltip-popper'],
-    tooltip: 'hide',
-    annotations: [islandCoverageCallout('blue added: the unmethylated reads')],
-  },
-
-  {
-    mode: 'compose',
-    name: 'methylation/hg002_snrpn_mod_modes',
-    parts: [
-      'methylation/hg002_snrpn_marked_only',
-      'methylation/hg002_snrpn_fill_unmarked',
     ],
   },
 
