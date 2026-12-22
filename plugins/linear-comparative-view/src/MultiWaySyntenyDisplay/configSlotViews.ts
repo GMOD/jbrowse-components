@@ -203,7 +203,7 @@ export function configSlotActions(self: ConfigSlotSelf) {
   return {
     /**
      * #action
-     * takes the whole pinned order, empty meaning densest-first; merge a
+     * takes the whole pinned order, empty meaning `rows.order`'s; merge a
      * partial one with `mergeDomain` first
      */
     setDomain(domain: string[]) {

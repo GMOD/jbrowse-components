@@ -131,19 +131,21 @@ The **Lanes** submenu in the track menu holds the stack's controls:
 - **Order lanes by structure** starts from the lane most like the anchor and
   stacks each lane beside the one whose insertions and deletions against the
   anchor are most alike, so a structure several lanes share draws as one block.
-  The order stays until you reset it.
-- **Reset lane order** drops the order you set, and **Show N hidden lanes**,
-  under **Show**, brings back the lanes you hid.
+  Over a gene table it compares which of the anchor's genes each lane holds. The
+  order stays until you reset it.
+- **Reset lane order** drops the pinned order, yours or the config's
+  `rows.sort`, leaving `rows.order`, and **Show N hidden lanes**, under
+  **Show**, brings back the lanes you hid.
 - **One lane per copy** draws a lane for each contig holding a copy of the
   window, such as a polyploid's homoeologs, each read against the anchor.
 - **Freeze lanes** keeps every lane where it is as you pan and zoom. While
   frozen, drag or side-scroll a lane to slide it. The lanes unfreeze once the
   view leaves the window they froze on.
 
-Drag a lane label to move that lane. To fix the order across a pan, the display
-config's `rows.sort` pins the lanes it names to the top, in that order, and the
-rest follow densest-first, or each beside the lane most alike where the source
-joins neighbouring lanes
+Drag a lane label to move that lane. Lanes stack in the order the track lists
+its genomes, except haplotypes read off a graph, which stack by structure. The
+display config's `rows.sort` pins lanes to the top, and `rows.order` picks
+either order for the rest
 ([grouping and ordering](/docs/config_guides/grouping_and_ordering#multiway-synteny)).
 
 ## Moving a lane to another stretch

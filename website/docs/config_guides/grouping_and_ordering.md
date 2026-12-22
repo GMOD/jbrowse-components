@@ -182,8 +182,28 @@ relative strand between the two lanes a ribbon joins:
 
 <Figure src="/img/multiway_synteny/lgv_track_lanes_colored.png" caption="A grape locus over seven genomes, lanes pinned by retention, ribbons red where a lane runs the same way as the one above and blue where it is inverted." />
 
-Unlisted assemblies still get a lane — they stack below the named ones,
-densest-first, so a ribbon chain through them is cut as late as possible.
+`rows.sort` can name some of the lanes, or none. `rows.order` says how the rest
+follow:
+
+- `"listed"` stacks them as the track's `assemblyNames` lists them, so the
+  config above draws the same lanes without its `sort`. Use it where the order
+  means something, such as a phylogeny, or where the file aligns only
+  neighbouring genomes, as SyRI's does, since any other order leaves the bands
+  between lanes empty.
+- `"structure"` puts each lane beside the one whose deletions and insertions
+  against the anchor are most alike, worked out for the window in view. Use it
+  for many genomes of one species, each aligned to every other, where lanes
+  sharing a structure then draw as one block. Over a gene table it compares
+  which of the anchor's genes each lane holds.
+
+The default, `"auto"`, is `"structure"` for haplotypes read off a graph whose
+ribbons join neighbouring lanes and `"listed"` for everything else. For 30
+assemblies aligned all against all:
+
+```json
+"displays": [{ "type": "MultiWaySyntenyDisplay", "rows": { "order": "structure" } }]
+```
+
 [The synteny track guide](/docs/config_guides/synteny_track#three-or-more-genomes)
 covers the adapter side, and
 [the multi-way synteny display guide](/docs/user_guides/multiway_synteny_display#choosing-and-ordering-lanes)

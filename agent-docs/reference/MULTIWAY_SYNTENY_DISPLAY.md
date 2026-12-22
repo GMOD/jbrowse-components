@@ -60,17 +60,18 @@ alignment empties one lane.
 
 ## Order, decisions and assemblies
 
-- Lanes sort by their heaviest contig's weight, not placement count. Lanes
-  whose ribbons join neighbours stack by structure (`stacksByStructure`): a
-  graph's below the lanes `rows.sort` pins, any other non-star source with lane
-  pairs only while it pins none. The order is held until a fetch leaves the
+- Lanes follow `rows.sort`, then `rows.order` (`laneOrderingOf`): as the track
+  lists them, or by structure, which `auto` picks for a graph alone. A lane the
+  first leaves out takes the other, then its heaviest contig's weight, not
+  placement count. Weight changes with the window, so of the lanes the track
+  lists it orders only one genome's copies. The structure order is held until a fetch leaves the
   window (`holdLaneOrder`). Profile a contig on the strand holding most of its
   bp; the drawn strand comes from a vote the order feeds.
 - An empty `rows.kept` draws every lane where they number eight or fewer or fit
   the height at the floor pitch. Past that it draws `laneCapacity` of them, as
   many as fit unscrolled above the notice up to eight, or more where more fit
   at twice the floor pitch, picked from `rows.spans`, then `rows.sort`, then
-  the declared lanes, then the track's (`cappedGenomes`), so a pan never swaps them. The notice
+  the track's lanes, then the declared ones (`cappedGenomes`), so a pan never swaps them. The notice
   counts the rest and opens the picker. While it leaves lanes out
   (`lanesCrowded`) a mate lane fetches no fallback gene track and prints no
   gene names. A 561-pair SyRI track drew 33 lanes at the floor, each fetching

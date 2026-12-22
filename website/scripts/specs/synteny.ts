@@ -1569,7 +1569,8 @@ export const syntenySpecs: ScreenshotSpec[] = [
         text: 'Siamang drawn flipped',
         leader: true,
         fontSize: 16,
-        // a straight blue ribbon in the siamang-rhesus band, sixth of seven;
+        // a straight blue ribbon in the Bornean orangutan-siamang band, sixth of
+        // seven;
         // the pill sits in the white gap right of it
         anchor: {
           trackId: 'primate_orthologs',
@@ -1608,12 +1609,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 180000,
     viewportHeight: 860,
-    // the AATF-HNF1B block crosses itself in the gorilla-rhesus band, the
-    // fourth of seven; fracY picks that band
+    // the AATF-HNF1B block crosses itself in the gorilla-Sumatran orangutan
+    // band, the fourth of seven; fracY picks that band
     annotations: [
       {
         type: 'text',
-        text: 'Inverted between gorilla and rhesus',
+        text: 'Inverted between gorilla and orangutan',
         leader: true,
         fontSize: 16,
         anchor: {

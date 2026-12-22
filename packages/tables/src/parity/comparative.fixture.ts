@@ -166,7 +166,10 @@ const VOLVOX_LANES = [
 
 /** volvox, an insertion and a deletion, each against the others. */
 export const ALL_VS_ALL_LANES: MultiwayFixture = {
-  adapterConfig: ALL_VS_ALL.adapterConfig,
+  adapterConfig: {
+    ...ALL_VS_ALL.adapterConfig,
+    assemblyNames: VOLVOX_LANES.map(a => a.name),
+  },
   assemblies: VOLVOX_LANES,
   anchor: { assemblyName: 'volvox', regions: [CTGA], width: 800 },
 }

@@ -4107,14 +4107,13 @@ describe('a track of more lanes than fit, with no lanes kept', () => {
     expect(few.laneGeneTracks.get('mate0')?.trackId).toBe('mate0_genes')
   })
 
-  test('the lanes drawn stay the same across windows that stack them differently', () => {
+  test('the lanes drawn and their order stay the same across windows that place them differently', () => {
     const { display } = stage()
-    const drawn = new Set(display.rowAssemblies)
+    const drawn = display.rowAssemblies
     display.setFeatures(
       mates.toReversed().map((mate, i) => mateRecord(`r${i}`, mate, 'gene1')),
     )
-    expect(new Set(display.rowAssemblies)).toEqual(drawn)
-    expect(display.rowAssemblies).not.toEqual([...drawn])
+    expect(display.rowAssemblies).toEqual(drawn)
   })
 
   test('hiding a drawn lane lets the next one in', () => {

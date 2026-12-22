@@ -1,4 +1,5 @@
 import { parseCigar2 } from '@jbrowse/cigar-utils'
+import { setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { when } from 'mobx'
 
@@ -160,23 +161,130 @@ test('a fetch landing after the selection changed holds the lanes it asked for',
   expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
 })
 
-test.each(['PIFAdapter', 'MCScanBlocksAdapter'])(
-  '%s keeps densest first',
-  async type => {
-    const display = await displayFor(type)
-    land(display, interleaved)
-    expect(display.heldLaneOrder).toBeUndefined()
+test.each([
+  ['PIFAdapter', true],
+  ['PAFAdapter', false],
+])(
+  '%s (star: %s) stacks its lanes as the track lists them',
+  async (type, anchored) => {
+    const display = await displayFor(type, undefined, anchored)
+    land(display, [...interleaved].reverse())
+    expect(display.rowAssemblies).toEqual(['l1', 'l2', 'l3', 'l4'])
+    display.setDomain(['l3'])
+    expect(display.rowAssemblies).toEqual(['l3', 'l1', 'l2', 'l4'])
+    display.setDomain([])
     expect(display.rowAssemblies).toEqual(['l1', 'l2', 'l3', 'l4'])
   },
 )
 
-test('an all-pairs alignment naming no anchor stacks by structure while rows.sort pins no lane', async () => {
-  const display = await displayFor('PIFAdapter', undefined, false)
+test.each([
+  ['PIFAdapter', true],
+  ['PAFAdapter', false],
+])(
+  'rows.order structure stacks %s (star: %s) by structure below its pins, from when it is set',
+  async (type, anchored) => {
+    const display = await displayFor(type, undefined, anchored)
+    land(display, interleaved)
+    setConf(display, ['rows', 'order'], 'structure')
+    expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
+    display.setDomain(['l3'])
+    expect(display.rowAssemblies).toEqual(['l3', 'l2', 'l4', 'l1'])
+  },
+)
+
+const swapped: [string, keyof typeof shapes][] = [
+  ['l1', 'same'],
+  ['l2', 'insertion'],
+  ['l3', 'same'],
+  ['l4', 'insertion'],
+]
+
+test('a star switched to structure keeps its order as the view pans', async () => {
+  const display = await displayFor('PIFAdapter')
   land(display, interleaved)
-  expect(display.starAnchor).toBeUndefined()
+  setConf(display, ['rows', 'order'], 'structure')
+  land(display, swapped, 6000, 18_000)
   expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
-  display.setDomain(['l3'])
-  expect(display.rowAssemblies).toEqual(['l3', 'l1', 'l2', 'l4'])
+})
+
+test('a window holding no record leaves the structure order to the next that does', async () => {
+  const display = await displayFor('PIFAdapter')
+  setConf(display, ['rows', 'order'], 'structure')
+  land(display, [])
+  land(display, interleaved, 6000, 18_000)
+  expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
+})
+
+test('the lanes a star does not list keep their order as the view pans', async () => {
+  const display = await displayFor('PIFAdapter', undefined, true, ['l3'])
+  display.setSelectedLanes(['l1', 'l2', 'l3', 'l4'])
+  land(display, interleaved)
+  const order = display.rowAssemblies
+  expect(order).toEqual(['l3', 'l2', 'l4', 'l1'])
+  land(display, swapped, 6000, 18_000)
+  expect(display.rowAssemblies).toEqual(order)
+})
+
+test('rows.order listed stacks graph haplotypes as the track lists them', async () => {
+  const display = await displayFor('GbzBaseSyntenyAdapter')
+  land(display, interleaved)
+  setConf(display, ['rows', 'order'], 'listed')
+  expect(display.rowAssemblies).toEqual(['l1', 'l2', 'l3', 'l4'])
+})
+
+test('lanes the track does not list follow the listed ones by structure', async () => {
+  const display = await displayFor('PAFAdapter', undefined, false, ['l3'])
+  display.setSelectedLanes(['l1', 'l2', 'l3', 'l4'])
+  land(display, interleaved)
+  expect(display.rowAssemblies).toEqual(['l3', 'l2', 'l4', 'l1'])
+})
+
+function gene(i: number, lanes: string[]) {
+  return new SimpleFeature({
+    uniqueId: `g${i}`,
+    name: `g${i}`,
+    refName: 'ctgA',
+    start: i * 1000,
+    end: i * 1000 + 500,
+    strand: 1,
+    mates: lanes.map(lane => ({
+      assemblyName: lane,
+      refName: 'c',
+      start: i * 1000,
+      end: i * 1000 + 500,
+      name: `${lane}_g${i}`,
+      orientation: 1,
+      strand: 1,
+    })),
+  })
+}
+
+// l1 fills only the first gene and l4 every one, so densest-first reverses them
+const genes = (density: string[]) =>
+  density.map((_, i) => gene(i, density.slice(i)))
+
+test('a gene table keeps the listed order wherever the view pans, and by structure stacks lanes by the genes they share', async () => {
+  const display = await displayFor('MCScanBlocksAdapter', undefined, false)
+  const listed = ['l1', 'l2', 'l3', 'l4']
+  for (const density of [listed, [...listed].reverse()]) {
+    display.setFeatures(genes(density), 'volvox', undefined, new Map())
+    display.holdLaneOrder([region(0, 12_000)])
+    expect(display.rowAssemblies).toEqual(listed)
+  }
+  setConf(display, ['rows', 'order'], 'structure')
+  display.setFeatures(
+    [
+      ['l1', 'l2', 'l3', 'l4'],
+      ['l2', 'l4'],
+      ['l2', 'l4'],
+      ['l1', 'l3'],
+    ].flatMap((lanes, i) => gene(i, lanes)),
+    'volvox',
+    undefined,
+    new Map(),
+  )
+  display.holdLaneOrder([region(50_000, 62_000)])
+  expect(display.rowAssemblies).toEqual(['l2', 'l4', 'l1', 'l3'])
 })
 
 test('a graph track of more haplotypes than fit draws the first the track names, stacked by structure', async () => {

@@ -1033,6 +1033,7 @@ exports[`every registered schema slot default 1`] = `
     "rows.field": "stringEnum = "auto" of ["auto","assembly","refName","piece"]",
     "rows.kept": "stringArray = []",
     "rows.labels": "stringMap = {}",
+    "rows.order": "stringEnum = "auto" of ["auto","listed","structure"]",
     "rows.sort": "stringArray = []",
     "rows.spans": "stringMap = {}",
     "utrs.encoding.color.value": "maybeColor = undefined",

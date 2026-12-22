@@ -6,10 +6,11 @@ description: Ordering `MultiWaySyntenyDisplay`'s lanes so similar genomes sit ad
 # Ordering synteny lanes by similarity
 
 Stack the genomes so the ones that agree sit adjacent. Consuming an order is
-built: `rows.sort` on `MultiWaySyntenyDisplay` pins lanes, haplotype lanes off a
-graph take a profile ordering by default (`holdLaneOrder`), and **Order lanes by
-structure** writes it for any alignment source. Open: gene-group seriation and
-the cross-species case. Which lanes to draw at all is
+built: `rows.sort` on `MultiWaySyntenyDisplay` pins lanes, `rows.order:
+'structure'` takes a profile ordering, the default for haplotype lanes off a
+graph (`holdLaneOrder`), and **Order lanes by structure** writes it for any
+alignment source. Open: genes the anchor lacks
+and the cross-species case. Which lanes to draw at all is
 [MULTIWAY_SYNTENY_DISPLAY](../../reference/MULTIWAY_SYNTENY_DISPLAY.md)'s.
 
 ## The objective is a chain, not a tree
@@ -43,11 +44,10 @@ dozen lanes and optimizes the chain itself.
 
 ## Order to take it
 
-- **Gene-group seriation on the main thread behind a menu item.** Group keys are
-  global (gene name or `syntenyId`) and `orientationVote` already walks the
-  shared groups. No RPC, no fetch. The eight-primate and 44-way E. coli tutorials
-  are the cases; densest-first drops the reduced Shigella genomes to the bottom
-  unnamed.
+- **Genes the anchor lacks.** A gene table's `structure` compares lanes on the
+  anchor's genes alone, so lanes sharing a cluster the anchor lacks may part.
+  Group keys are global (gene name or `syntenyId`) and `orientationVote` already
+  walks the shared groups, so it needs no fetch.
 - **`clusterMatrix`, then 2-opt.**
 - **Alignment evidence behind a lane-count gate.** On a star it degrades to the
   profile ordering and the status line says which ran. Copy `DiagonalizeDialog`,

@@ -144,6 +144,7 @@ import type {
   RowFrame,
   Span,
 } from './MultiWaySyntenyDisplay/layoutMultiWay.ts'
+import type { LaneOrderSetting } from './MultiWaySyntenyDisplay/sourceShape.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AnyDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
@@ -185,7 +186,8 @@ export interface MultiWayTablesArgs {
    * `ribbons.mark.interpolate`, `ribbons.filter`, `rows` (`field`, a lane
    * per genome, with `'refName'` per copy of the window, or `'auto'`, per
    * copy where the adapter names at most one genome besides the anchor, `sort`, the lanes
-   * that stack first, `kept`, the lanes drawn, and `labels`, a label for a
+   * that stack first, `order`, whether the rest follow as the adapter's
+   * `assemblyNames` lists them, where it has any, or by structure, `kept`, the lanes drawn, and `labels`, a label for a
    * lane by name), `labels.name.show`,
    * `labels.lanes.placement` and `height`, the stack's px.
    */
@@ -198,6 +200,7 @@ export interface MultiWayTablesArgs {
     rows?: {
       field?: LaneRowsSetting
       sort?: string[]
+      order?: LaneOrderSetting
       kept?: string[]
       labels?: Record<string, string>
     }

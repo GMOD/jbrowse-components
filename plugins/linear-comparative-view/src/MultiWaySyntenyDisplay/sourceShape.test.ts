@@ -3,8 +3,8 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import {
   headerReadsAgainstAnchor,
   laneFetchesFor,
+  laneOrderingOf,
   rowsReadAgainstAnchor,
-  stacksByStructure,
 } from './sourceShape.ts'
 
 const PAIRS = ['headerLanes', 'lanePairsOnAnchor', 'lanePairBatches']
@@ -35,16 +35,17 @@ test('a header without an anchor reads no lane against one', () => {
   expect(rowsReadAgainstAnchor(PAIRS, undefined, 'assembly', true)).toBe(false)
 })
 
-test('lanes read against the anchor fetch no lane pairs and stack densest-first', () => {
+test('lanes read against the anchor fetch no lane pairs and stack as listed', () => {
   const features = [
     new SimpleFeature({ uniqueId: 'r1', refName: 'ctgA', start: 0, end: 10 }),
   ]
   const rowsVsAnchor = rowsReadAgainstAnchor(PAIRS, 'hg38', 'assembly', true)
   const fetches = laneFetchesFor(features, rowsVsAnchor, 'hg38')
   expect(fetches.lanePairs).toBe(false)
-  expect(stacksByStructure(PAIRS, fetches)).toBe(false)
+  expect(laneOrderingOf('auto', PAIRS, fetches)).toBe('listed')
   expect(
-    stacksByStructure(
+    laneOrderingOf(
+      'auto',
       PAIRS,
       laneFetchesFor(
         features,
@@ -52,13 +53,15 @@ test('lanes read against the anchor fetch no lane pairs and stack densest-first'
         'hg38',
       ),
     ),
-  ).toBe(true)
+  ).toBe('structure')
 })
 
-test('an all-pairs alignment stacks by structure only while rows.sort pins no lane, a graph below the lanes it pins', () => {
+test('auto stacks a graph by structure and an alignment as listed, and a setting holds for any source', () => {
   const pairs = { lanePairs: true }
-  expect(stacksByStructure([], pairs)).toBe(true)
-  expect(stacksByStructure([], pairs, true)).toBe(false)
-  expect(stacksByStructure(PAIRS, pairs, true)).toBe(true)
-  expect(stacksByStructure([], { lanePairs: false })).toBe(false)
+  expect(laneOrderingOf('auto', PAIRS, pairs)).toBe('structure')
+  expect(laneOrderingOf('auto', [], pairs)).toBe('listed')
+  expect(laneOrderingOf('listed', PAIRS, pairs)).toBe('listed')
+  expect(laneOrderingOf('structure', [], { lanePairs: false })).toBe(
+    'structure',
+  )
 })

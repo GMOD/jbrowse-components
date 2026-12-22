@@ -4,7 +4,6 @@ import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 
-import { isNamedRecord } from '../syntenyMate.ts'
 import {
   anchorInBlocks,
   laneGenome,
@@ -36,7 +35,7 @@ import {
   headerReadsAgainstAnchor,
   laneFetchesFor,
   rowsReadAgainstAnchor,
-  stacksByStructure,
+  laneOrderingOf,
 } from './sourceShape.ts'
 import { laneProfiles, structureOrder } from './structureOrder.ts'
 
@@ -52,8 +51,7 @@ import type { rowSpanViews } from './rowSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 /**
- * The structure order haplotype lanes read off a graph stack by while no
- * order is pinned, worked out once per window and lane selection so a pan
+ * The structure order, worked out once per window and lane selection so a pan
  * never reshuffles it
  */
 export interface HeldLaneOrder {
@@ -496,9 +494,13 @@ export type LaneRowAssemblyHost = Pick<
   | 'anchorAssemblyName'
   | 'heldLaneOrder'
   | 'laneKey'
+  | 'trackAssemblyNames'
   | 'adapterCapabilities'
 > &
-  Pick<LaneGroups, 'groups'> &
+  ConfigSlotSelf & { declaredLanes: readonly { name: string }[] } & Pick<
+    LaneGroups,
+    'groups'
+  > &
   Pick<LaneDomain, 'domain'> &
   Pick<ReturnType<typeof laneFetchViews>, 'laneFetchKinds'> &
   LaneSelection &
@@ -510,17 +512,28 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
   return {
     /**
      * #getter
-     * the held structure order where the lanes stack by it
-     * (`stacksByStructure`)
+     * the track's genomes, then the lanes its source declares
      */
-    get heldLanes(): readonly string[] {
-      return stacksByStructure(
+    get listedLanes(): readonly string[] {
+      return [
+        ...self.trackAssemblyNames,
+        ...self.declaredLanes.map(lane => lane.name),
+      ]
+    },
+    /**
+     * #getter
+     * the lanes in the order they follow `rows.sort`: `rows.order`'s, then
+     * the other for a lane it leaves out
+     */
+    get followingLanes(): readonly string[] {
+      const held = self.heldLaneOrder?.lanes ?? []
+      return laneOrderingOf(
+        getConf(self, ['rows', 'order']),
         self.adapterCapabilities,
         self.laneFetchKinds,
-        self.domain.length > 0,
-      )
-        ? (self.heldLaneOrder?.lanes ?? [])
-        : []
+      ) === 'structure'
+        ? [...held, ...this.listedLanes]
+        : [...this.listedLanes, ...held]
     },
     /**
      * #getter
@@ -537,7 +550,8 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
             ...self.unalignedChosenLanes,
           ],
           anchor: self.anchorAssemblyName,
-          preferred: [...self.domain, ...this.heldLanes],
+          preferred: self.domain,
+          following: this.followingLanes,
           selection: self.laneSelection,
           hidden: self.hiddenLanes,
           keyOf: self.laneKey,
@@ -579,15 +593,12 @@ export function laneCapacityViews(
 
 export type LaneShownHost = Pick<
   LaneRowInputs,
-  'anchorAssemblyName' | 'laneKey' | 'trackAssemblyNames'
+  'anchorAssemblyName' | 'laneKey'
 > &
   Pick<LaneDomain, 'domain'> &
   LaneSelection &
   Pick<RowSpans, 'spannedLanes' | 'isSpannedLane'> &
-  Pick<OrderedLanes, 'orderedLanes'> & {
-    laneCapacity: number
-    declaredLanes: readonly { name: string }[]
-  }
+  Pick<OrderedLanes, 'listedLanes' | 'orderedLanes'> & { laneCapacity: number }
 
 export function laneShownViews(self: LaneShownHost) {
   const sameRows = sameAsLast<string[]>()
@@ -595,9 +606,9 @@ export function laneShownViews(self: LaneShownHost) {
     /**
      * #getter
      * the genomes a capped stack draws: the first `laneCapacity` of
-     * `rows.spans`, then of `rows.sort`, then the lanes the source declares,
-     * then the track's, then any other, none hidden, so a pan never swaps the
-     * lanes drawn
+     * `rows.spans`, then of `rows.sort`, then the track's, then the lanes
+     * the source declares, then any other, none hidden, so a pan never swaps
+     * the lanes drawn
      */
     get cappedGenomes(): ReadonlySet<string> {
       const genomeKey = (name: string) => self.laneKey(laneGenome(name))
@@ -610,8 +621,7 @@ export function laneShownViews(self: LaneShownHost) {
         [
           ...self.spannedLanes,
           ...self.domain,
-          ...self.declaredLanes.map(lane => lane.name),
-          ...self.trackAssemblyNames,
+          ...self.listedLanes,
           ...self.orderedLanes,
         ]
           .map(genomeKey)
@@ -743,8 +753,8 @@ export function laneOrderViews(self: LaneOrderHost) {
     },
     /**
      * #getter
-     * every fetched lane's key, chained by its deletions and insertions
-     * against the anchor
+     * every fetched lane's key, chained by the anchor sequence and genes it
+     * holds, and by its insertions
      */
     get structureLaneKeys(): string[] {
       return structureOrder(
@@ -769,19 +779,18 @@ export function laneOrderViews(self: LaneOrderHost) {
 }
 
 export function laneStructureOrderViews(
-  self: Pick<LaneRowInputs, 'anchorRecordsLoaded' | 'features'> &
+  self: Pick<LaneRowInputs, 'anchorRecordsLoaded'> &
     ReturnType<typeof laneOrderViews>,
 ) {
   return {
     /**
      * #getter
      * the drawn genomes in `structureLaneKeys` order, for "Order lanes by
-     * structure", each standing for its copy or piece lanes; empty for a gene
-     * table
+     * structure", each standing for its copy or piece lanes
      */
     get laneStructureOrder(): string[] {
       const genomes = self.drawnGenomes
-      return self.anchorRecordsLoaded && !self.features.some(isNamedRecord)
+      return self.anchorRecordsLoaded
         ? self.structureLaneKeys.flatMap(key => genomes.get(key) ?? [])
         : []
     },
@@ -791,29 +800,25 @@ export function laneStructureOrderViews(
 export type LaneOrderHoldHost = Pick<
   LaneRowInputs,
   | 'anchorRecordsLoaded'
-  | 'adapterCapabilities'
   | 'laneKey'
   | 'anchorAssemblyName'
   | 'currentFetch'
   | 'heldLaneOrder'
 > &
-  Pick<ReturnType<typeof laneFetchViews>, 'laneFetchKinds'> &
   Pick<ReturnType<typeof laneOrderViews>, 'structureLaneKeys'>
 
 export function laneOrderHoldActions(self: LaneOrderHoldHost) {
   return {
     /**
      * #action
-     * runs when the anchor fetch for `regions` completes. Lanes whose ribbons
-     * join neighbours stack by structure (`stacksByStructure`), worked out
-     * again only once a fetch leaves the window it was worked out on or asks
-     * for other lanes, so panning never reshuffles the stack
+     * runs when the anchor fetch for `regions` completes. The structure order
+     * is worked out again only once a fetch leaves the window it was worked
+     * out on or asks for other lanes, so panning never reshuffles the stack.
+     * It is held whatever `rows.order` says, for the lanes the track does not
+     * list and for a switch to it
      */
     holdLaneOrder(regions: FetchRegion[]) {
-      if (
-        !self.anchorRecordsLoaded ||
-        !stacksByStructure(self.adapterCapabilities, self.laneFetchKinds)
-      ) {
+      if (!self.anchorRecordsLoaded) {
         self.heldLaneOrder = undefined
         return
       }
@@ -831,12 +836,9 @@ export function laneOrderHoldActions(self: LaneOrderHoldHost) {
       ) {
         return
       }
-      self.heldLaneOrder = {
-        anchor,
-        window: regions,
-        drawn,
-        lanes: self.structureLaneKeys,
-      }
+      const lanes = self.structureLaneKeys
+      self.heldLaneOrder =
+        lanes.length > 0 ? { anchor, window: regions, drawn, lanes } : undefined
     },
   }
 }

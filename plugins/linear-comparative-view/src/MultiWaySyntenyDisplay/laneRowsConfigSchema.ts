@@ -3,6 +3,7 @@ import { stringList } from '@jbrowse/display-kit/rowArrangementConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { LANE_ROWS_SETTINGS } from './copyLane.ts'
+import { LANE_ORDER_SETTINGS } from './sourceShape.ts'
 
 /**
  * #config LaneRows
@@ -10,17 +11,13 @@ import { LANE_ROWS_SETTINGS } from './copyLane.ts'
  * The multi-way synteny display's `rows`: a lane per genome, or with `field:
  * 'refName'` a lane per copy of the anchor window a genome holds. It is the
  * arrangement a reader gives the lanes, by name, and writing it changes only
- * the members stated. `sort` lists the lanes that stack first, in order, the
- * rest following densest-first so a ribbon chain through adjacent lanes is
- * cut as late as possible; among copy lanes the anchor's assembly named in
- * it stacks the anchor at that place, where otherwise it stacks first. `kept` names the
+ * the members stated. `sort` lists the lanes that stack first, in order, and
+ * `order` says how the rest follow: as the track lists them, or by structure,
+ * each beside the lane most alike in the anchor's sequence or genes it holds. Among copy lanes the anchor's assembly named in `sort` stacks
+ * the anchor at that place, where otherwise it stacks first. `kept` names the
  * lanes drawn, empty drawing every lane, or past eight lanes that do not fit
  * the height, those that fit it unscrolled with a notice counting the rest.
- * Lanes whose ribbons join neighbours, an alignment's that is not a star or
- * haplotypes read off a graph, follow by structure instead, so lanes whose deletions and
- * insertions against the anchor match sit together, in an order worked out
- * once per window: a graph's below any lanes `sort` pins, an alignment's
- * only while `sort` pins none. Lanes take no tree and no groups: grouping
+ * Lanes take no tree and no groups: grouping
  * lanes by phenotype was declined, so write that order into `sort`. A string
  * is the field.
  *
@@ -83,17 +80,36 @@ export const laneRowsConfigSchema = ConfigurationSchema(
     },
     /**
      * #slot sort
-     * The lanes that stack first, by name, in this order; the rest follow
-     * densest-first, or beside the lane most alike where a graph joins
-     * neighbouring lanes. Empty, an alignment joining neighbouring lanes
-     * stacks each beside the lane most alike. Among copy lanes, the anchor's
-     * assembly named here stacks the anchor at that place.
+     * The lanes that stack first, by name, in this order; the rest follow as
+     * `order` says. Among copy lanes, the anchor's assembly named here stacks
+     * the anchor at that place.
      */
     sort: {
       type: 'stringArray',
       defaultValue: [],
       description:
-        "the lanes that stack first, by name, in this order; the rest follow densest-first, or beside the lane most alike where a graph joins neighbouring lanes; empty, an alignment joining neighbouring lanes stacks each beside the lane most alike; among copy lanes the anchor's assembly named here stacks the anchor there",
+        "the lanes that stack first, by name, in this order; the rest follow as `order` says; among copy lanes the anchor's assembly named here stacks the anchor there",
+    },
+    /**
+     * #slot order
+     * How the lanes `sort` does not name follow the ones it does. `listed`
+     * stacks them in the order of the track's `assemblyNames`, then of the
+     * lanes the source declares. `structure` starts from the lane most like
+     * the anchor and stacks each lane beside the one most alike: in an
+     * alignment, by its deletions, insertions and inversions against the
+     * anchor, and in a gene table, by which of the anchor's genes it holds. It
+     * is worked out once per window, so a pan inside it moves no lane. `auto` is
+     * `structure` for haplotypes read off a graph whose ribbons join
+     * neighbouring lanes and `listed` for any other source. A lane the first
+     * order leaves out follows by the other, then densest-first. Several copy
+     * lanes of one genome stack at its place, densest first in the window.
+     */
+    order: {
+      type: 'stringEnum',
+      model: types.enumeration('LaneOrder', [...LANE_ORDER_SETTINGS]),
+      defaultValue: 'auto',
+      description:
+        "how the lanes `sort` does not name follow the ones it does: 'listed', in the order of the track's assemblyNames, or 'structure', each beside the lane most alike in its deletions and insertions against the anchor, or in a gene table in which of the anchor's genes it holds, worked out once per window; 'auto' is 'structure' for haplotypes read off a graph whose ribbons join neighbouring lanes, else 'listed'",
     },
     /**
      * #slot labels
@@ -153,15 +169,15 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * configure. Empty draws the track's lanes, or every lane where it
      * configures none; past eight lanes that do not fit the height at the
      * floor pitch, it draws as many as fit unscrolled, more where more fit at
-     * twice that pitch, taken from `spans`, then `sort`, then the lanes the
-     * source declares, then the track's, and a notice under the stack counts the
+     * twice that pitch, taken from `spans`, then `sort`, then the track's,
+     * then the lanes the source declares, and a notice under the stack counts the
      * rest and opens the lane picker.
      */
     kept: {
       type: 'stringArray',
       defaultValue: [],
       description:
-        "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane; past eight lanes that do not fit the height at the floor pitch, as many as fit unscrolled, taken from sort, then the declared lanes, then the track's, with a notice counting the rest",
+        "the lanes drawn, by lane name, selecting rather than narrowing: it replaces the track's lanes and can add one; empty draws the track's lanes, or every lane; past eight lanes that do not fit the height at the floor pitch, as many as fit unscrolled, taken from sort, then the track's lanes, then the declared ones, with a notice counting the rest",
     },
   },
   {

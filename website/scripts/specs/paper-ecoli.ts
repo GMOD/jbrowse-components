@@ -29,6 +29,8 @@ export const paperEcoliSpecs: ScreenshotSpec[] = [
               {
                 trackId: 'ecoli_orthologs',
                 height: 968,
+                // the K-12 strains, and the BL21 ones, stack together
+                rows: { order: 'structure' },
                 labels: { lanes: { placement: 'overlay' } },
                 ribbons: { encoding: { color: { value: 'grey' } } },
               },

@@ -256,17 +256,19 @@ export function laneColorOf(
 }
 
 /**
- * The mate lanes the stack draws, in order: `preferred` first, then by their
- * heaviest contig's group weight, then each lane `placeless` names that no
- * group places. A lane on the anchor's assembly draws a paralogy hit, so
- * never draws; an entry of `preferred` naming the anchor places the anchor,
- * not its genome's copy lanes
+ * The mate lanes the stack draws, in order: `preferred` first, then
+ * `following`, then by their heaviest contig's group weight, then each lane
+ * `placeless` names that no group places. A lane on the anchor's assembly
+ * draws a paralogy hit, so never draws; an entry of `preferred` naming the
+ * anchor places the anchor, not its genome's copy lanes, which `following`
+ * places
  */
 export function laneRowsOf({
   groups,
   placeless,
   anchor,
   preferred,
+  following = [],
   selection,
   hidden,
   keyOf,
@@ -278,6 +280,7 @@ export function laneRowsOf({
   framed?: readonly string[]
   anchor: string
   preferred: readonly string[]
+  following?: readonly string[]
   selection: readonly string[] | undefined
   hidden: readonly string[]
   keyOf: KeyOf
@@ -285,7 +288,7 @@ export function laneRowsOf({
   const anchorKey = keyOf(anchor)
   const rows = rowAssembliesOf(
     groups,
-    preferred.filter(name => keyOf(name) !== anchorKey),
+    [...preferred.filter(name => keyOf(name) !== anchorKey), ...following],
     keyOf,
     placeless,
     framed,

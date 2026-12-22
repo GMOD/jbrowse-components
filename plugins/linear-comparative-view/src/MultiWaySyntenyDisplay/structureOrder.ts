@@ -8,7 +8,7 @@ import {
   CIGAR_X,
 } from '@jbrowse/cigar-utils'
 
-import { getMate, isArrayRecord } from '../syntenyMate.ts'
+import { getMate, getMates, isArrayRecord } from '../syntenyMate.ts'
 import { laneIndelsOf } from './layoutMultiWay.ts'
 
 import type { AlignmentOpsById } from './alignmentOps.ts'
@@ -52,6 +52,16 @@ function anchorAxis(features: readonly Feature[]): AnchorAxis {
   }
 }
 
+// Each lane a record places: a gene-table row holds every genome's copy, each
+// with its orientation, and an alignment one mate on the record's strand
+function placedMates(f: Feature) {
+  const mate = getMate(f)
+  return (
+    getMates(f) ??
+    (mate === undefined ? [] : [{ ...mate, orientation: f.get('strand') }])
+  )
+}
+
 /**
  * A lane's structure against the anchor, in anchor bins: how much of each bin
  * it aligns to forward, then reversed, then how much sequence it carries there
@@ -61,7 +71,8 @@ function anchorAxis(features: readonly Feature[]): AnchorAxis {
  * pieces is the lane header's gap reading (`laneIndelsOf`) on the strand
  * holding most bp of each contig, which need not be the strand the lane is
  * drawn on; an array record pairs no copy, so it aligns nothing and only
- * bounds gaps. `groups` are the features', as `groupFeatures` groups them
+ * bounds gaps. A gene covers its own bins, so lanes holding the same of the
+ * anchor's genes profile alike. `groups` are the features', as `groupFeatures` groups them
  */
 export function laneProfiles(
   features: readonly Feature[],
@@ -75,13 +86,12 @@ export function laneProfiles(
     { lane: string; refName: string; strandBp: number }
   >()
   for (const f of features) {
-    const mate = getMate(f)
-    if (mate !== undefined) {
+    for (const mate of placedMates(f)) {
       const lane = mate.assemblyName
       const profile = profiles.get(lane) ?? new Float64Array(3 * BINS)
       profiles.set(lane, profile)
       if (!isArrayRecord(f)) {
-        const reversed = f.get('strand') === -1
+        const reversed = mate.orientation === -1
         const contigKey = `${lane}\t${mate.refName}`
         const contig = contigs.get(contigKey) ?? {
           lane,

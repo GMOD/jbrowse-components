@@ -45,12 +45,23 @@ display's lanes, whose hides stay in `hiddenLaneNames`.
 An empty `rows.kept` draws every lane where they number eight or fewer or fit
 the height at the floor pitch. Past that it draws as many as fit unscrolled, up
 to eight or more where more fit at twice the floor pitch, picked from
-`rows.spans`, then `rows.sort`, then the declared lanes, then the track's, so a pan never swaps
+`rows.spans`, then `rows.sort`, then the track's lanes, then the declared ones, so a pan never swaps
 them. A notice counts the rest and opens the picker, and the picker offers them
 unticked, so ticking every lane writes `kept`. Nothing writes `kept` for the
-reader. Structure order applies to any source that is not a star and whose
-records call for lane pairs while `rows.sort` pins none: an all-pairs file, a
-plain PAF and a reference-anchored SyRI file included.
+reader.
+
+`rows.order` (2026-12-21) says how the lanes `rows.sort` names none of follow:
+`listed`, the track's `assemblyNames`, or `structure`. `auto` is `structure` for
+a graph's haplotypes and `listed` for every other source, as the rows of every
+other row display keep their source's order and cluster when asked. Over a gene
+table `structure` compares which of the anchor's genes each lane holds.
+
+Before it, an alignment with lane pairs stacked by structure while `rows.sort`
+pinned none, so **Reset lane order** emptied the gutters of a file holding
+neighbouring pairs alone, and a gene table or star stacked densest-first, which
+reordered its lanes as the view panned. A genome's copy lanes still stack
+densest-first at its place (ADR-278). All 14 non-graph configs in the tree that
+wrote `rows.sort` repeated `assemblyNames`.
 
 ## Consequences
 
@@ -66,5 +77,10 @@ plain PAF and a reference-anchored SyRI file included.
 
 - **`rows.hidden` beside `rows.kept`.** A hide-set is interaction state the
   menu undoes, and no other row display carries one in config.
+- **`rows.sort: 'structure'`, a rule's name in the list's place.** A list of
+  names cannot refuse a misspelled rule, and pins could not lead a rule.
+- **Structure as the default for an all-pairs alignment.** Nothing in a file
+  says whether it holds every pair or neighbours alone, and only the second
+  breaks, so the case that breaks sets the default.
 - **Leaving `domain` as the lane order.** One word for the row order
   everywhere is the audit's point, and the plot vocabulary already has it.

@@ -756,7 +756,7 @@ test('a lane pair the file lacks fails the export and one gutter of the view', a
     settings,
   })
   try {
-    expect(display.rowAssemblies).toEqual(['Eri', 'Ler'])
+    expect(display.rowAssemblies).toEqual(['Ler', 'Eri'])
     expect(display.failedGutters).toHaveLength(1)
     expect(display.ribbonGeometry.targets.length).toBeGreaterThan(0)
     expect(laneFailure).toHaveBeenCalledWith(

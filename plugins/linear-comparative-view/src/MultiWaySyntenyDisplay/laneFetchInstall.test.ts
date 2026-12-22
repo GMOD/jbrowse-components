@@ -387,6 +387,7 @@ test('a mate lane scrolled off with its genes kept wakes no gene run', async () 
     'volvox',
     MATE,
   ])
+  display.setDomain([INS, MATE])
   await until(() => ribbonCalls.length > 0)
   releaseRibbons()
   await until(() => display.laneGenes.held.has(MATE))

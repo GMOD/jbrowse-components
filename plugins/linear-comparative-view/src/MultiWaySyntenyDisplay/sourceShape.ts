@@ -70,20 +70,26 @@ export function laneFetchesFor(
   }
 }
 
+export const LANE_ORDER_SETTINGS = ['auto', 'listed', 'structure'] as const
+
+export type LaneOrderSetting = (typeof LANE_ORDER_SETTINGS)[number]
+
 /**
- * Whether the lanes stack by structure: those of a source whose ribbons join
- * neighbouring lanes, below the lanes `rows.sort` pins where the source
- * answers lane pairs on the anchor's blocks, and only while `rows.sort` pins
- * none for any other. Gene tables and stars stack densest-first
+ * `rows.order` resolved: how the lanes `rows.sort` names none of follow it.
+ * `auto` is `structure` for haplotypes read off a graph, whose cohort is
+ * listed in no order a ribbon chain follows, and `listed` for every other
+ * source
  */
-export function stacksByStructure(
+export function laneOrderingOf(
+  setting: LaneOrderSetting,
   capabilities: readonly string[],
   fetches: { lanePairs: boolean },
-  sorted = false,
-) {
-  return (
-    fetches.lanePairs && (!sorted || capabilities.includes('lanePairsOnAnchor'))
-  )
+): Exclude<LaneOrderSetting, 'auto'> {
+  return setting === 'auto'
+    ? fetches.lanePairs && capabilities.includes('lanePairsOnAnchor')
+      ? 'structure'
+      : 'listed'
+    : setting
 }
 
 /**
