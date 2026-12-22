@@ -226,9 +226,10 @@ their arcs:
 
 <Figure caption="HG02768's reads at the complex call, one band per kind of SV evidence: the inversion band's same-strand pairs bridge the call's two ends." src="/img/sv_channels.png" />
 
-The call also lists a duplicated copy in `INFO.CPX_INTERVALS`. A copy inserted
-beside its origin leaves pair orientation unchanged, so the bands do not show
-it.
+The call also lists a duplicated stretch in `INFO.CPX_INTERVALS`,
+`chr1:39,660,047-39,660,275`. Both bundles end in it: green joins the call's
+left end to the stretch's right edge and blue joins it to the stretch's left
+edge, so the sample has the stretch twice, once inverted and once in place.
 
 ## See also
 

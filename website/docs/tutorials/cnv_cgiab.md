@@ -180,9 +180,10 @@ awk 'NR>1 {printf "%s\t%d\t%d\t%.4f\n", $1, $2-1, $3, $9}' \
 ```
 
 We'll plot it as bars from zero on a fixed axis, so a step means the same thing
-from one window to the next. A homozygous deletion has no reads and so no finite
-ratio, and a balanced region sits above zero because BIC-seq2 normalizes on
-total read counts and HG008-T is hypodiploid.
+from one window to the next. A homozygous deletion has almost no reads, so its
+ratio, near -8, runs off the bottom of the axis. A balanced region sits above
+zero because BIC-seq2 normalizes on total read counts and HG008-T is
+hypodiploid.
 
 ```json addtrack
 {
@@ -263,8 +264,11 @@ set [`rows`](/docs/config/linearmultirowfeaturedisplay/#slot-rows) to
 ```
 
 A `copynumber_state` of `0` marks a haplotype lost across an arm (LOH), and `1`
-is the normal single copy. **Advanced → Edit plot...** in the track menu shows
-`rows` and `encoding` as text and applies edits to the open track.
+is the normal single copy. The state is a fitted value, so read it beside the
+row's `coverage`: on chr9 haplotype 1 has the same coverage on both arms, and
+Wakhan gives it two copies on most of 9p and one on most of 9q, where the
+benchmark calls one copy throughout. **Advanced → Edit plot...** in the track
+menu shows `rows` and `encoding` as text and applies edits to the open track.
 
 ## Build depth-per-bin and B-allele frequency tracks {#building-depth-per-bin-and-b-allele-frequency-tracks}
 
@@ -320,13 +324,14 @@ taking the alt fraction:
 ```bash
 # het sites come from the normal, because LOH sites are homozygous in the tumor
 # -v snps: an indel site would read as 0, which looks like LOH
-bcftools view -g het -v snps -Oz -o hets.vcf.gz normal.deepvariant.vcf.gz
+bcftools view -g het -v snps -Oz -o hets.vcf.gz \
+  HG008-N-P.GRCh38.deepvariant.phased.vcf.gz
 tabix -f -C -p vcf hets.vcf.gz
 cut -f1,2 GRCh38.fa.fai > GRCh38.chrom.sizes
 
 # -q 1 drops multi-mapped reads, -Q 0 leaves HiFi base qualities alone
 # -I skips indels, whose records repeat a position and stop bedGraphToBigWig
-bcftools mpileup -I -f GRCh38.fa -T hets.vcf.gz -a AD -q 1 -Q 0 tumor.bam |
+bcftools mpileup -I -f GRCh38.fa -T hets.vcf.gz -a AD -q 1 -Q 0 HG008-T.cram |
   bcftools query -f '%CHROM\t%POS\t[%AD]\n' |
   # unfolded alt fraction at sites with depth 10 or more
   awk -F'[\t,]' '{d=$3+$4; if (d>=10) printf "%s\t%d\t%d\t%.4f\n",$1,$2-1,$2,$4/d}' |
@@ -378,15 +383,17 @@ The chromosome figures add UCSC's cytobands as a track:
 ```
 
 Figures zoomed out to megabases draw depth and BAF without reads, since a pileup
-does not draw at that zoom.
+does not draw at that zoom. They draw the depth as points, from **Plot type →
+Scatter** in its track menu.
 
 <Figure caption="Chromosome 3: the p-arm's depth halves and its BAF splits to 0 and 1, one copy lost with LOH; the q-arm holds two copies with BAF at 0.5." src="/img/sv_cgiab/cnv_depth_baf.png" />
 
 ## Check copy number at four pancreatic cancer drivers
 
-We check copy number at _KRAS_, _CDKN2A_, _TP53_ and _SMAD4_. Each copy-number
-figure below shows the gene's MANE Select (standard reference) transcript under
-the tracks, from NCBI's MANE track labelled by gene symbol:
+We check copy number at _KRAS_, _CDKN2A_, _TP53_ and _SMAD4_. The _KRAS_, _TP53_
+and _SMAD4_ figures below show the gene's MANE Select (standard reference)
+transcript above the other tracks, from NCBI's MANE track labelled by gene
+symbol:
 
 ```json addtrack
 {

@@ -111,7 +111,7 @@ jb2export batch --sites COLO829.somatic-sv.vcf.gz \
   --outDir normal --flank 600 --width 1100 --manifest
 ```
 
-<Figure caption="Three calls from the two batch directories, tumor on the left and normal on the right. Each call shows in the tumor's reads; at 009 the normal's reads split too." src="/img/jbrowse-img/sv_callset_sheet.png" />
+<Figure caption="Three of the calls, tumor on the left and normal on the right, here with each call's two windows stacked. Each call shows in the tumor's reads; at 009 the normal's reads split too." src="/img/jbrowse-img/sv_callset_sheet.png" />
 
 ## Review the calls as a queue
 

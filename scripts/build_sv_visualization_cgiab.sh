@@ -308,7 +308,7 @@ cat > baf_track.json <<JSON
     "mark": "point",
     "encoding": {
       "size": 1,
-      "y": { "scale": { "domainMin": 0, "domainMax": 1 } }
+      "y": { "scale": { "domainMin": -0.05, "domainMax": 1.05 } }
     }
   }
 }

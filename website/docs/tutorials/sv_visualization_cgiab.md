@@ -23,7 +23,7 @@ the same files. We:
 - open one chr3-chr13 translocation in the SV inspector and a breakpoint split
   view, and compare the tumor reads with the normal's
 - find a small heterozygous deletion in _CUZD1_ with the SV inspector's search,
-  and sort its reads by base beside a ClinVar CNV track
+  and sort its reads by base
 - open the translocation in a dotplot and a linear synteny view of the assembly
 
 ## Prerequisites
@@ -381,29 +381,6 @@ deletion of two exons of _CUZD1_
 ([NCBI Gene 50624](https://www.ncbi.nlm.nih.gov/gene/50624)). At about 1.8 kb,
 the whole deletion fits in a pileup at base level.
 
-The **ClinVar CNVs** track holds submitted copy-number variants and their
-clinical significance, served by UCSC as a bigBed:
-
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "hg38_clinvar_cnv_ucsc",
-  "name": "ClinVar CNVs (UCSC)",
-  "assemblyNames": ["GRCh38_GIABv3"],
-  "adapter": {
-    "type": "BigBedAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarCnv.bb"
-  },
-  "displayDefaults": {
-    "compactness": "compact",
-    "filter": ["jexl:feature._varLen < 50000"]
-  }
-}
-```
-
-The ClinVar CNV track holds none under 50 kb at SV_85, so the figure leaves it
-out.
-
 <Figure caption="Searching the SV inspector for SV_85 leaves one row; its location link opens the 1.8 kb deletion over CUZD1 in a linear genome view." src="/img/sv_cgiab/deletion_sv_inspector_search.png" />
 
 Add NCBI's RefSeq genes:
@@ -447,7 +424,7 @@ certain chromosomes** and type `*_hap1` into the chromosomes box of the
 HG008T_v3.2 axis, then `*_hap2` in a second view, for a plain
 assembly-vs-reference diagonal per haplotype.
 
-<Figure caption="HG008-T's hap1 (left) and hap2 (right) against GRCh38. One hap1 scaffold (boxed row) aligns to chr13 and then chr3; hap2 keeps chr13 on a scaffold of its own." src="/img/sv_cgiab/dotplot_haplotypes.png" />
+<Figure caption="HG008-T's hap1 (left) and hap2 (right) against GRCh38. One hap1 scaffold (boxed row) aligns to both chr13 and chr3; hap2 keeps chr13 on a scaffold of its own." src="/img/sv_cgiab/dotplot_haplotypes.png" />
 
 Drag over a region and take **Linear synteny view**, keeping **HG008T_v3.2 vs
 GRCh38_GIABv3** (**HG008T v3.2** in the hosted config) as the synteny track,
