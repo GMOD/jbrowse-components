@@ -1,13 +1,16 @@
 import { useDelayedFlag } from '@jbrowse/core/ui/LoadingOverlay'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
-import { measureText, progressLabel } from '@jbrowse/core/util'
+import { clamp, measureText, progressLabel } from '@jbrowse/core/util'
 import { truncateToWidth } from '@jbrowse/core/util/measureText'
 import { errorRetry } from '@jbrowse/display-kit/chromeOverlaySlots'
 import { tooLargeBannerText } from '@jbrowse/display-ui'
 import { observer } from 'mobx-react'
 
+import { longestOnScreen, turnsOnScreen } from '../CircularView/onScreen.ts'
+import { onBottomHalf } from '../CircularView/rulerLabels.ts'
 import { middleLineArcPath } from './RingOverlay.tsx'
 
+import type { CircleInBox } from '../CircularView/onScreen.ts'
 import type { Ring } from './ringHost.ts'
 import type { DisplayPhase } from '@jbrowse/render-core/displayPhase'
 
@@ -85,16 +88,48 @@ export function ringTooLarge(display: object) {
 // the turn a line may take before its ends tip too far over to read
 const LINE_RADIANS = 2
 
+/**
+ * Where a ring's line is centred and the turn it may take: as near the top of
+ * the screen as the ring's stretch in `box` allows, or in the middle of its
+ * longest one where a zoom leaves the top off screen.
+ */
+function statusPlace(
+  radiusPx: number,
+  offsetRadians: number,
+  box: CircleInBox | undefined,
+) {
+  // turned to start at the bottom, so that no stretch breaks at the top
+  const bottom = Math.PI / 2
+  const top = Math.PI
+  const whole = { startRadians: 0, endRadians: 2 * Math.PI }
+  const onScreen = box
+    ? turnsOnScreen({ ...box, offsetRadians: bottom }, radiusPx, FONT_SIZE_PX)
+    : [whole]
+  const { startRadians, endRadians } =
+    onScreen.find(t => t.startRadians <= top && top <= t.endRadians) ??
+    longestOnScreen(whole, onScreen) ??
+    whole
+  const roomRadians = Math.min(LINE_RADIANS, endRadians - startRadians)
+  const middle = clamp(
+    top,
+    startRadians + roomRadians / 2,
+    endRadians - roomRadians / 2,
+  )
+  return { radians: middle + bottom - offsetRadians, roomRadians }
+}
+
 const RingStatusLine = observer(function RingStatusLine({
   ring,
   trackName,
   offsetRadians,
   idPrefix,
+  box,
 }: {
   ring: Ring
   trackName: string
   offsetRadians: number
   idPrefix: string
+  box: CircleInBox | undefined
 }) {
   const palette = usePalette()
   const { display, innerPx, outerPx } = ring
@@ -108,7 +143,8 @@ const RingStatusLine = observer(function RingStatusLine({
   const { text, short, action, actionLabel, isError } = status
   const radiusPx = (innerPx + outerPx) / 2
   const doing = action ? ` (${actionLabel})` : ''
-  const roomPx = LINE_RADIANS * radiusPx
+  const { radians, roomRadians } = statusPlace(radiusPx, offsetRadians, box)
+  const roomPx = roomRadians * radiusPx
   const besidePx = roomPx - measureText(doing, FONT_SIZE_PX)
   const message = `${trackName}: ${short}`
   // a ring too small for its track's name and what a click does says the first
@@ -131,8 +167,8 @@ const RingStatusLine = observer(function RingStatusLine({
       <path
         id={id}
         d={middleLineArcPath(
-          { radians: -Math.PI / 2 - offsetRadians, turn, radiusPx },
-          false,
+          { radians, turn, radiusPx },
+          onBottomHalf(radians, offsetRadians),
           FONT_SIZE_PX,
         )}
         fill="none"
@@ -182,9 +218,10 @@ export const RingStatus = observer(function RingStatus({
     offsetRadians: number
     ringHost: { rings: readonly Ring[] }
     trackNameOf: (displayId: string) => string
+    zoomBox?: CircleInBox
   }
 }) {
-  const { ringHost, offsetRadians, id } = model
+  const { ringHost, offsetRadians, id, zoomBox } = model
   return ringHost.rings.map(ring => (
     <RingStatusLine
       key={ring.display.id}
@@ -192,6 +229,7 @@ export const RingStatus = observer(function RingStatus({
       trackName={model.trackNameOf(ring.display.id)}
       offsetRadians={offsetRadians}
       idPrefix={`ring-${id}-${ring.display.id}`}
+      box={zoomBox}
     />
   ))
 })

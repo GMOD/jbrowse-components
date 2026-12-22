@@ -15,6 +15,7 @@ const HatchCircle = observer(function HatchCircle({
   textStyle,
   text,
   textRotationDeg,
+  textXY = [0, 0],
   children,
 }: {
   radius: number
@@ -27,6 +28,8 @@ const HatchCircle = observer(function HatchCircle({
   // rotation that undoes the enclosing figure rotation, so the message reads
   // horizontally at any view rotation
   textRotationDeg: number
+  // where the message stands, level with the screen, from the circle's middle
+  textXY?: readonly [number, number]
   children?: ReactNode
 }) {
   const palette = usePalette()
@@ -57,17 +60,20 @@ const HatchCircle = observer(function HatchCircle({
           <circle cx="0" cy="0" r={radius} fill={`url(#${patternId})`} />
         </g>
       ) : null}
-      <text
-        x="0"
-        y={`${textLine * 3 + textBaselineShift('middle', 1)}em`}
-        transform={`rotate(${textRotationDeg} 0 0)`}
-        textAnchor="middle"
-        fill={palette.text.primary}
-        {...textStyle}
+      <g
+        transform={`rotate(${textRotationDeg}) translate(${textXY.join(' ')})`}
       >
-        {text}
-      </text>
-      {children}
+        <text
+          x="0"
+          y={`${textLine * 3 + textBaselineShift('middle', 1)}em`}
+          textAnchor="middle"
+          fill={palette.text.primary}
+          {...textStyle}
+        >
+          {text}
+        </text>
+        {children}
+      </g>
     </g>
   )
 })

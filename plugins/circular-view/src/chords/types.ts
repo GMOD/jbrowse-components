@@ -5,6 +5,13 @@ import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { TooLargeSource } from '@jbrowse/display-kit/chromeOverlaySlots'
 import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 
+/** Where on the circle a chord display's message stands, as the view answers. */
+export interface MessageHost {
+  offsetRadians: number
+  messageRoomPx: number
+  messageAt: (widthPx: number) => [number, number]
+}
+
 // what `ChordDisplayFrame` reads: the lifecycle, and the two circle-sized
 // things its error and loading states are drawn against. Kept structural
 // (rather than an Instance of one display's state model) so any display drawing
@@ -17,8 +24,7 @@ export interface ChordDisplayFrameModel extends TooLargeSource {
   displayError: unknown
   statusMessage?: string
   statusProgress?: number
-  view: {
-    offsetRadians: number
+  view: MessageHost & {
     chordDisplays: readonly { id: string; displayPhase: DisplayStatusPhase }[]
     chordPass: { drew: (cell: ChordCell) => boolean; renderError: unknown }
   }

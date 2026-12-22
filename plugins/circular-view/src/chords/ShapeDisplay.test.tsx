@@ -45,6 +45,8 @@ function model(
     displayError: undefined,
     view: {
       offsetRadians: 0,
+      messageRoomPx: 1.8 * radiusPx,
+      messageAt: () => [0, 0],
       chordDisplays: [],
       chordPass: { drew: () => true, renderError: undefined },
     },
@@ -170,6 +172,8 @@ test('a ready display is drawn once the canvas has painted its cell', () => {
         chordCell: cell,
         view: {
           offsetRadians: 0,
+          messageRoomPx: 180,
+          messageAt: () => [0, 0] as [number, number],
           chordDisplays: [],
           chordPass: {
             drew: c => painted && c === cell,
@@ -296,6 +300,8 @@ test('two gated tracks say what they are and offer their buttons, no advice', ()
             regionTooLargeReason: 'Requested too much data (83.9 MB)',
             view: {
               offsetRadians: 0,
+              messageRoomPx: 450,
+              messageAt: () => [0, 0],
               chordDisplays,
               chordPass: { drew: () => true, renderError: undefined },
             },
@@ -322,6 +328,8 @@ test("a failing and a gated track share the first one's disc, a line each", () =
   ]
   const view = {
     offsetRadians: 0,
+    messageRoomPx: 180,
+    messageAt: () => [0, 0] as [number, number],
     chordDisplays,
     chordPass: { drew: () => true, renderError: undefined },
   }
@@ -378,6 +386,8 @@ test('a failed track draws no disc over the chords of one that drew', () => {
           displayError: new Error('HTTP 404'),
           view: {
             offsetRadians: 0,
+            messageRoomPx: 180,
+            messageAt: () => [0, 0] as [number, number],
             chordDisplays: [
               { id: 'other', displayPhase: 'ready' },
               { id: 'sv', displayPhase: 'error' },
@@ -494,6 +504,8 @@ test('a second loading track adds a line under the first, not another spinner', 
       statusMessage,
       view: {
         offsetRadians: 0,
+        messageRoomPx: 180,
+        messageAt: () => [0, 0] as [number, number],
         chordDisplays,
         chordPass: { drew: () => true, renderError: undefined },
       },

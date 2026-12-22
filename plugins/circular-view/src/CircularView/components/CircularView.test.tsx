@@ -3,9 +3,10 @@ import { createJBrowseTheme } from '@jbrowse/core/ui/theme'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { types } from '@jbrowse/mobx-state-tree'
 import { ThemeProvider } from '@mui/material/styles'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 
 import stateModelFactory from '../model.ts'
+import { labelWidthPx } from '../rulerLabels.ts'
 import CircularView from './CircularView.tsx'
 
 import type { CircularViewModel } from '../model.ts'
@@ -318,4 +319,83 @@ test('a right-click partway through a drag opens no menu', () => {
   fireEvent.pointerMove(svg, { ...at, clientX: at.clientX - 20, buttons: 1 })
   fireEvent.contextMenu(svg, at)
   expect(screen.queryByRole('menu')).toBeNull()
+})
+
+// where a label of the figure lands in the view's box
+function placeOf(view: CircularViewModel, text: Element) {
+  const [x = 0, y = 0] = /translate\(([-\d.e]+),([-\d.e]+)\)/
+    .exec(text.getAttribute('transform')!)!
+    .slice(1)
+    .map(Number)
+  const [cx, cy] = view.circleCenterXY
+  const cos = Math.cos(view.offsetRadians)
+  const sin = Math.sin(view.offsetRadians)
+  return [cx + x * cos - y * sin, cy + x * sin + y * cos] as const
+}
+
+// a name sat at the middle of its whole arc, off screen or cut in half
+test('a zoomed circle names every chromosome with room for a name on screen', () => {
+  const chr2 = { ...chr1, refName: 'chr2' }
+  const { view, root } = setup([chr1, chr2])
+  const named = (refName: string) =>
+    [...root.querySelectorAll('text')].find(t => t.textContent === refName)
+  act(() => {
+    // the gap between the two, at the bottom of the circle
+    view.zoomToPoint(view.bpPerPx / 12, 0, view.radiusPx)
+  })
+  for (const refName of ['chr1', 'chr2']) {
+    const [x, y] = placeOf(view, named(refName)!)
+    expect(x).toBeGreaterThan(0)
+    expect(x).toBeLessThan(view.width)
+    expect(y).toBeGreaterThan(0)
+    expect(y).toBeLessThan(view.height)
+  }
+  act(() => {
+    // well inside chr1, on the right
+    view.resetView()
+    view.zoomToPoint(view.bpPerPx / 12, view.radiusPx, 0)
+  })
+  expect(named('chr1')).toBeTruthy()
+  expect(named('chr2')).toBeUndefined()
+})
+
+// one contig too small for its name along its arc turns every name outward
+test('a name that radiates is whole on screen where its arc has the room', () => {
+  const long = { ...chr1, refName: 'chromosome_one' }
+  const small = { ...chr1, refName: 'small_contig', end: 40_000 }
+  const { view, root } = setup([long, { ...chr1, refName: 'chr2' }, small])
+  act(() => {
+    // the right of the circle, inside the first chromosome, near the box's edge
+    view.zoomToPoint(view.bpPerPx / 3, view.radiusPx, 0)
+    view.zoomToPoint(view.bpPerPx, view.radiusPx, 0)
+  })
+  const text = [...root.querySelectorAll('text')].find(
+    t => t.textContent === long.refName,
+  )!
+  const [cx, cy] = view.circleCenterXY
+  const [x, y] = placeOf(view, text)
+  const r = Math.hypot(x - cx, y - cy)
+  const out = 1 + labelWidthPx(long.refName) / r
+  for (const k of [1, out]) {
+    const px = cx + (x - cx) * k
+    const py = cy + (y - cy) * k
+    expect(px).toBeGreaterThan(0)
+    expect(px).toBeLessThan(view.width)
+    expect(py).toBeGreaterThan(0)
+    expect(py).toBeLessThan(view.height)
+  }
+})
+
+test('a one-chromosome circle keeps its title on screen in a zoom', () => {
+  const { view } = setup()
+  act(() => {
+    view.zoomToPoint(view.bpPerPx / 12, view.radiusPx, 0)
+  })
+  const at = /translate\(([-\d.e]+) ([-\d.e]+)\)/.exec(
+    screen.getByTestId('circular-middle-title').getAttribute('transform')!,
+  )!
+  const x = view.circleCenterXY[0] + Number(at[1])
+  expect(view.circleCenterXY[0]).toBeLessThan(0)
+  expect(x).toBeGreaterThan(0)
+  expect(x).toBeLessThan(view.width / 2)
 })

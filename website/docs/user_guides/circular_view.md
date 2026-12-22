@@ -54,7 +54,8 @@ ring: open it from the view's track selector, or name it in the view's `tracks`.
   draw inside the innermost ring. Inner rings resolve a little coarser than
   outer ones
 - **Axis:** a quantitative ring draws its score axis radially in the gap before
-  the first chromosome
+  the first chromosome, or where the ring comes on screen once a zoom has
+  carried that gap off
 - **Settings and hover:** every setting the display has on a linear view (a
   wiggle's plot type and color, a mark display's `marks`) applies on the ring,
   and the tooltip and feature details match the linear display's
@@ -164,7 +165,7 @@ Citations:
 The circle fetches every chromosome it shows at once, so a VCF whose index puts
 that fetch over the track's
 [`fetchSizeLimit`](/docs/config/chordvariantdisplay/#slot-fetchsizelimit) shows
-a banner instead of chords. Show fewer chromosomes, draw the track as a ring
+a message instead of chords. Show fewer chromosomes, draw the track as a ring
 from **Display types**, or press **Force load**; `forceLoad: true` in the
 display's config, or `force:true` on a `jb2export circular` track, does the same
 without the button.

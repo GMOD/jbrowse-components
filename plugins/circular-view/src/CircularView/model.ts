@@ -96,6 +96,7 @@ import {
 } from './fitLayout.ts'
 import { circularLaunchKeys } from './launchKeys.ts'
 import { buttonTurn, zoomAnchor, zoomedPoint } from './navigation.ts'
+import { middleOnScreen } from './onScreen.ts'
 import { ideogramBand, sliceReachPx } from './rulerLabels.ts'
 import { buildChordAxis, gapUnitsAfter, layoutSlices } from './slices.ts'
 
@@ -142,6 +143,10 @@ function isRibbonDisplay<D extends { type: string }>(
 
 const maximumRadiusPx = 5000
 const controlsHeightPx = 32
+// what a message a zoom has moved keeps clear beside it, and above and below its
+// first line for each message stacked there
+const MESSAGE_EDGE_PX = 16
+const MESSAGE_ROW_PX = 48
 
 const ExportSvgDialog = lazy(() => import('./components/ExportSvgDialog.tsx'))
 const ReorderChromosomesDialog = lazy(
@@ -661,6 +666,14 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * `polarFrame` once a zoom may cut the circle off at the box, whose names
+       * and axes then keep to the part on screen; undefined while it fits
+       */
+      get zoomBox(): RingFrame | undefined {
+        return this.autoFit ? undefined : this.polarFrame
+      },
+      /**
+       * #getter
        * which displayed regions are too narrow at this zoom to draw as
        * themselves, one character each
        */
@@ -971,6 +984,31 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       get chordRadiusPx() {
         return self.ringHost.chordRadiusPx
+      },
+      /**
+       * #getter
+       * the room a line of a chord track's message has: short of the diameter,
+       * since a second message sits below the first
+       */
+      get messageRoomPx() {
+        return Math.min(1.8 * this.chordRadiusPx, 0.9 * self.width)
+      },
+      /**
+       * #method
+       * where a chord track's message `widthPx` wide stands: the circle's
+       * middle, or as near it as a zoom leaves on screen, in px from the middle
+       * in the screen frame
+       */
+      messageAt(widthPx: number): [number, number] {
+        const { zoomBox, chordDisplays } = self
+        const rows = chordDisplays.filter(d => d.displayPhase !== 'ready')
+        return zoomBox
+          ? middleOnScreen(
+              zoomBox,
+              widthPx / 2 + MESSAGE_EDGE_PX,
+              rows.length * MESSAGE_ROW_PX + MESSAGE_EDGE_PX,
+            )
+          : [0, 0]
       },
       /**
        * #method

@@ -5,13 +5,11 @@ import { observer } from 'mobx-react'
 
 import HatchCircle from './HatchCircle.tsx'
 
+import type { MessageHost } from './types.ts'
+
 const FONT_SIZE_PX = 14
 const ADVICE_FONT_SIZE_PX = 12
 const ADVICE_LINE_EM = 1.4
-
-// a line's room, short of the diameter since a second track's message sits
-// below the middle
-const LINE_RADII = 1.8
 
 export interface MessageAction {
   label: string
@@ -35,7 +33,7 @@ function wrapToWidth(text: string, maxWidthPx: number, fontPx: number) {
 
 /**
  * What a chord track says in place of its chords, across the middle of the
- * circle and level at any rotation: its name and `text` cut to
+ * circle (`messageAt`) and level at any rotation: its name and `text` cut to
  * one line, then its `actions`. `advice` draws between them where the message
  * is `alone` and the circle has the room, and is always on hover. Each track
  * with a message takes the `row` under the one before it.
@@ -53,7 +51,7 @@ const TrackMessage = observer(function TrackMessage({
   model: {
     trackName: string
     radiusPx: number
-    view: { offsetRadians: number }
+    view: MessageHost
   }
   row: number
   text: string
@@ -65,7 +63,7 @@ const TrackMessage = observer(function TrackMessage({
 }) {
   const palette = usePalette()
   const { radiusPx, trackName } = model
-  const roomPx = LINE_RADII * radiusPx
+  const { offsetRadians, messageRoomPx: roomPx } = model.view
   const message = `${trackName}: ${text}`
   // the smaller size where that keeps the whole of it
   const fontSize =
@@ -95,7 +93,10 @@ const TrackMessage = observer(function TrackMessage({
           strokeLinejoin: 'round',
           paintOrder: 'stroke',
         }}
-        textRotationDeg={-radToDeg(model.view.offsetRadians)}
+        textRotationDeg={-radToDeg(offsetRadians)}
+        textXY={model.view.messageAt(
+          adviceLines.length ? roomPx : measureText(headline, fontSize),
+        )}
         text={
           <>
             <tspan

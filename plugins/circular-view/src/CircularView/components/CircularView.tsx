@@ -70,8 +70,8 @@ const Slices = observer(function Slices({
 }) {
   return (
     <>
-      <Rulers model={model} />
-      <RingAxes model={model} />
+      <Rulers model={model} box={model.zoomBox} />
+      <RingAxes model={model} box={model.zoomBox} />
       <RingOverlay model={model} />
       <RingStatus model={model} />
       {model.trackDisplays

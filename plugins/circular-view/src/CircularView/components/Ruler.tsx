@@ -2,6 +2,7 @@ import { useExportFontFamily } from '@jbrowse/core/svg/constants'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import {
   getSession,
+  measureText,
   polarToCartesian,
   radToDeg,
   stripAlpha,
@@ -12,15 +13,24 @@ import { observer } from 'mobx-react'
 
 import { arcPath, sectorPath } from '../../chords/pathSink.ts'
 import {
+  inBoth,
+  labelStretch,
+  middleOf,
+  middleOnScreen,
+  turnsOnScreen,
+} from '../onScreen.ts'
+import {
   assemblyArcGapPx,
   assemblyArcs,
   assemblyLabelFontSizePx,
+  exportFaceFactor,
   ideogramBand,
   labelFontSizePx,
   labelGutterPx,
   labelIsDrawn,
   labelAnchorOffsetPx,
   labelPlacement,
+  labelWidthPx,
   labelsRunAlongArcs,
   middleTitle,
   sliceArcWidthPx,
@@ -34,6 +44,7 @@ import { labelsTicks, rulerTicks } from '../rulerTicks.ts'
 import { bpToRadians, closesRing } from '../slices.ts'
 
 import type { CircularViewModel } from '../model.ts'
+import type { CircleInBox, Turns } from '../onScreen.ts'
 import type { AssemblyArc } from '../rulerLabels.ts'
 import type { Slice, SliceNonElidedRegion } from '../slices.ts'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
@@ -220,32 +231,60 @@ export const Ruler = observer(function Ruler({
   slice,
   alongArc,
   labelledTicks,
+  labelsOnScreen,
+  box,
 }: {
   model: CircularViewModel
   slice: Slice
   alongArc: boolean
   labelledTicks: boolean
+  labelsOnScreen?: readonly Turns[]
+  box?: CircleInBox
 }) {
   const palette = usePalette()
+  const fontFamily = useExportFontFamily()
   const { radiusPx, offsetRadians } = model
   const { region } = slice
+  const text = sliceLabelText(slice, model.staticSlices)
+  const anchorPx = radiusPx + labelAnchorOffsetPx(alongArc)
+  const widthPx = labelWidthPx(text, fontFamily)
+  const stretchIn = (onScreen: readonly Turns[] | undefined) =>
+    labelStretch(
+      slice,
+      anchorPx,
+      alongArc ? widthPx : labelFontSizePx,
+      onScreen,
+    )
+  const anchored = stretchIn(labelsOnScreen)
+  // a radiating name goes where its far end is on screen too, if anywhere
+  const stretch =
+    (anchored && box && labelsOnScreen && !alongArc
+      ? stretchIn(
+          inBoth(
+            labelsOnScreen,
+            turnsOnScreen(box, anchorPx + widthPx, labelFontSizePx / 2),
+          ),
+        )
+      : undefined) ?? anchored
   const { innerPx, outerPx } = ideogramBand(radiusPx)
   return (
     <>
-      <RulerLabel
-        text={sliceLabelText(slice, model.staticSlices)}
-        title={
-          region.elided
-            ? `${toLocale(region.regions.length)} regions too small to show`
-            : undefined
-        }
-        alongArc={alongArc}
-        offsetRadians={offsetRadians}
-        maxWidthPx={sliceArcWidthPx(slice, radiusPx)}
-        radians={(slice.endRadians + slice.startRadians) / 2}
-        radiusPx={radiusPx}
-        color={palette.text.primary}
-      />
+      {stretch ? (
+        <RulerLabel
+          text={text}
+          title={
+            region.elided
+              ? `${toLocale(region.regions.length)} regions too small to show`
+              : undefined
+          }
+          alongArc={alongArc}
+          offsetRadians={offsetRadians}
+          maxWidthPx={sliceArcWidthPx(slice, radiusPx)}
+          radians={middleOf(stretch)}
+          radiusPx={radiusPx}
+          color={palette.text.primary}
+        />
+      ) : null}
       {region.elided ? (
         <path
           d={arcPath(
@@ -282,24 +321,33 @@ const AssemblyArcLabel = observer(function AssemblyArcLabel({
   model,
   arc,
   radiusPx,
+  box,
 }: {
   model: CircularViewModel
   arc: AssemblyArc
   radiusPx: number
+  box: CircleInBox | undefined
 }) {
   const palette = usePalette()
+  const fontFamily = useExportFontFamily()
   const { assemblyName, startRadians, endRadians } = arc
-  const radians = (startRadians + endRadians) / 2
   const labelRadiusPx =
     radiusPx + assemblyArcGapPx + assemblyLabelFontSizePx / 2
+  const name =
+    getSession(model).assemblyManager.get(assemblyName)?.displayName ??
+    assemblyName
+  const stretch = labelStretch(
+    arc,
+    labelRadiusPx,
+    measureText(name, assemblyLabelFontSizePx, fontFamily) * exportFaceFactor,
+    box && turnsOnScreen(box, labelRadiusPx, assemblyLabelFontSizePx / 2),
+  )
+  const radians = middleOf(stretch ?? arc)
   const { textAnchor, rotation } = labelPlacement(
     radians,
     model.offsetRadians,
     true,
   )
-  const name =
-    getSession(model).assemblyManager.get(assemblyName)?.displayName ??
-    assemblyName
   return (
     <>
       <path
@@ -308,33 +356,55 @@ const AssemblyArcLabel = observer(function AssemblyArcLabel({
         strokeWidth={1}
         fill="none"
       />
-      <text
-        x={0}
-        y={textBaselineShift('middle', assemblyLabelFontSizePx)}
-        fontSize={assemblyLabelFontSizePx}
-        fontWeight={600}
-        textAnchor={textAnchor}
-        transform={`translate(${polarToCartesian(labelRadiusPx, radians)}) rotate(${rotation})`}
-        fill={palette.text.primary}
-      >
-        {name}
-      </text>
+      {stretch ? (
+        <text
+          x={0}
+          y={textBaselineShift('middle', assemblyLabelFontSizePx)}
+          fontSize={assemblyLabelFontSizePx}
+          fontWeight={600}
+          textAnchor={textAnchor}
+          transform={`translate(${polarToCartesian(labelRadiusPx, radians)}) rotate(${rotation})`}
+          fill={palette.text.primary}
+        >
+          {name}
+        </text>
+      ) : null}
     </>
   )
 })
 
-// a circle of one contig titled in its middle, kept level as the figure turns
+// a circle of one contig titled in its middle, kept level as the figure turns,
+// or as near the middle as a zoom leaves on screen, unless that is on the rings
 const MiddleTitle = observer(function MiddleTitle({
   model,
+  box,
 }: {
   model: CircularViewModel
+  box: CircleInBox | undefined
 }) {
   const palette = usePalette()
   const region = middleTitle(model.staticSlices)
-  return region ? (
+  if (!region) {
+    return null
+  }
+  const length = `${toLocale(region.end - region.start)} bp`
+  const halfWidthPx =
+    Math.max(
+      measureText(region.refName, middleTitleFontSizePx) * exportFaceFactor,
+      measureText(length, labelFontSizePx),
+    ) / 2
+  const [x, y] = box
+    ? middleOnScreen(
+        box,
+        halfWidthPx + middleTitleFontSizePx,
+        2 * middleTitleFontSizePx,
+      )
+    : [0, 0]
+  const moved = x !== 0 || y !== 0
+  return !moved || Math.hypot(x, y) + halfWidthPx <= model.chordRadiusPx ? (
     <g
       data-testid="circular-middle-title"
-      transform={`rotate(${-radToDeg(model.offsetRadians)})`}
+      transform={`rotate(${-radToDeg(model.offsetRadians)})${moved ? ` translate(${x} ${y})` : ''}`}
       textAnchor="middle"
     >
       <text
@@ -350,18 +420,21 @@ const MiddleTitle = observer(function MiddleTitle({
         fontSize={labelFontSizePx}
         fill={palette.text.secondary}
       >
-        {toLocale(region.end - region.start)} bp
+        {length}
       </text>
     </g>
   ) : null
 })
 
 // the whole ideogram: shared by the on-screen view and the SVG export so the
-// two can't drift
+// two can't drift. `box` is where a zoom cuts the circle off, whose names then
+// keep to the part of it on screen
 export const Rulers = observer(function Rulers({
   model,
+  box,
 }: {
   model: CircularViewModel
+  box?: CircleInBox
 }) {
   const { staticSlices, radiusPx } = model
   const fontFamily = useExportFontFamily()
@@ -369,9 +442,16 @@ export const Rulers = observer(function Rulers({
   const labelledTicks = labelsTicks(staticSlices, radiusPx)
   const assemblyRadiusPx =
     radiusPx + labelGutterPx(model, fontFamily) + assemblyArcGapPx
+  const labelsOnScreen =
+    box &&
+    turnsOnScreen(
+      box,
+      radiusPx + labelAnchorOffsetPx(alongArc),
+      labelFontSizePx / 2,
+    )
   return (
     <>
-      <MiddleTitle model={model} />
+      <MiddleTitle model={model} box={box} />
       {staticSlices.map(slice => (
         <Ruler
           key={slice.key}
@@ -379,6 +459,8 @@ export const Rulers = observer(function Rulers({
           slice={slice}
           alongArc={alongArc}
           labelledTicks={labelledTicks}
+          labelsOnScreen={labelsOnScreen}
+          box={box}
         />
       ))}
       {assemblyArcs(staticSlices).map(arc => (
@@ -387,6 +469,7 @@ export const Rulers = observer(function Rulers({
           model={model}
           arc={arc}
           radiusPx={assemblyRadiusPx}
+          box={box}
         />
       ))}
     </>

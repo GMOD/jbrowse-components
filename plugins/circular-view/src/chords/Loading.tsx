@@ -6,8 +6,12 @@ import { observer } from 'mobx-react'
 
 import HatchCircle from './HatchCircle.tsx'
 
+import type { MessageHost } from './types.ts'
+
 // the page's own size, which the text inherits
 const FONT_SIZE_PX = 16
+
+const SPINNER_RADIUS_PX = 60
 
 const duration = 1.4
 
@@ -41,7 +45,7 @@ const Loading = observer(function Loading({
     radiusPx: number
     statusMessage?: string
     statusProgress?: number
-    view: { offsetRadians: number }
+    view: MessageHost
   }
   line: number
 }) {
@@ -49,10 +53,12 @@ const Loading = observer(function Loading({
   const palette = usePalette()
 
   const shown = useDelayedFlag(true, 400)
-  const { statusMessage, statusProgress } = model
+  const { statusMessage, statusProgress, view } = model
   const label = progressLabel(statusMessage || 'Loading', statusProgress)
   const phase = statusProgress === undefined ? `${label}…` : label
   const named = `${model.trackName}: ${phase}`
+  const text =
+    measureText(named, FONT_SIZE_PX) <= view.messageRoomPx ? named : phase
 
   return !shown ? null : (
     <HatchCircle
@@ -61,10 +67,11 @@ const Loading = observer(function Loading({
       hatchColor={palette.action.disabledBackground}
       discOpacity={line === 0 ? 1 : 0}
       textLine={line}
-      textRotationDeg={-radToDeg(model.view.offsetRadians)}
-      text={
-        measureText(named, FONT_SIZE_PX) <= 1.8 * model.radiusPx ? named : phase
-      }
+      textRotationDeg={-radToDeg(view.offsetRadians)}
+      textXY={view.messageAt(
+        Math.max(measureText(text, FONT_SIZE_PX), 2 * SPINNER_RADIUS_PX),
+      )}
+      text={text}
     >
       {line === 0 ? (
         <circle
@@ -74,7 +81,7 @@ const Loading = observer(function Loading({
           strokeLinecap="round"
           cx="0"
           cy="0"
-          r="60"
+          r={SPINNER_RADIUS_PX}
         />
       ) : null}
     </HatchCircle>

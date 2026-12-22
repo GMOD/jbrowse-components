@@ -115,6 +115,44 @@ test("a ring too small for both says its track's name", () => {
   ).toMatch(/^Genes: /)
 })
 
+test("a zoomed ring's line runs along the part of it on screen, at its top if that shows", () => {
+  const display = {
+    id: 'genes',
+    displayPhase: 'tooLarge',
+    regionTooLargeReason: 'Too many features',
+  } as unknown as RingDisplay
+  // between the ends of the line's path, from the circle's middle
+  const middleOf = (innerPx: number, centerX: number) => {
+    const { container } = render(
+      <svg>
+        <RingStatus
+          model={{
+            id: 'view',
+            offsetRadians: 0,
+            ringHost: { rings: [{ display, innerPx, outerPx: innerPx + 50 }] },
+            trackNameOf: () => 'Genes',
+            zoomBox: {
+              canvasWidth: 400,
+              canvasHeight: 300,
+              centerX,
+              centerY: 150,
+              offsetRadians: 0,
+            },
+          }}
+        />
+      </svg>,
+    )
+    const d = container.querySelector('path')!.getAttribute('d')!
+    const at = d.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number)
+    return { x: (at[0]! + at.at(-2)!) / 2, y: (at[1]! + at.at(-1)!) / 2 }
+  }
+  const right = middleOf(900, -700)
+  expect(right.x - 700).toBeGreaterThan(0)
+  expect(Math.abs(right.y)).toBeLessThan(150)
+  // the whole ring in the box
+  expect(middleOf(70, 200).y).toBeLessThan(0)
+})
+
 test('a ring showing its data draws no status', () => {
   const { queryByTestId } = renderStatus({ displayPhase: 'ready' })
   expect(queryByTestId('ring-status')).toBeNull()

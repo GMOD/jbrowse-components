@@ -41,6 +41,38 @@ function labelGroups() {
   return [...container.querySelectorAll('g[transform^="rotate"]')]
 }
 
+test('an axis a zoom leaves off screen stands where the ring comes on', () => {
+  const lineAt = (centerX: number) => {
+    const { container } = render(
+      <svg>
+        <RingAxes
+          model={model}
+          box={{
+            canvasWidth: 400,
+            canvasHeight: 300,
+            centerX,
+            centerY: 150,
+            offsetRadians: 0,
+          }}
+        />
+      </svg>,
+    )
+    const line = container.querySelector('line')!
+    return [Number(line.getAttribute('x1')), Number(line.getAttribute('y1'))]
+  }
+  const gap = [110 * Math.cos(-0.3), 110 * Math.sin(-0.3)]
+  for (const centerX of [200, 10]) {
+    const [x, y] = lineAt(centerX)
+    expect(x).toBeCloseTo(gap[0]!)
+    expect(y).toBeCloseTo(gap[1]!)
+  }
+  // the gap is right of the box, and the ring's left side in it
+  const x = 420 + lineAt(420)[0]!
+  expect(x).toBeGreaterThan(300)
+  // its outer end, where the top label is, included
+  expect(x).toBeLessThanOrEqual(360.001)
+})
+
 // `paint-order` is ignored by Skia and Qt, which paint the background stroke
 // over the digits, and `dy` in ems by ImageMagick; a stroke copy under a fill
 // copy on a baseline written into `y` reads the same in all of them
