@@ -299,10 +299,10 @@ with more of them in its lane and names the other in the lane header, and **Show
 ⟨contig⟩ in this lane** on the header menu switches the lane to that other
 contig.
 
-Navigate to `chr17:34,000,000-38,000,000` on 17q, where the strand color
-separates forward blocks from reversed ones.
+Navigate to `chr17:34,000,000-38,000,000` on 17q, where a block reversed against
+its neighbors takes the other strand color.
 
-<Figure caption="17q over the other primates' lanes, ribbons colored by strand. A band blue end to end joins two lanes stored in opposite orientations. The AATF–HNF1B block crosses going into the orangutans, out of them, and again into rhesus: both orangutans and rhesus carry it reversed." src="/img/multiway_synteny/primate_chr17_inversions.png" />
+<Figure caption="17q over the other primates' lanes, ribbons colored by strand. A band blue end to end joins two lanes stored in opposite orientations, and a block colored unlike its flanks is inverted. The AATF–HNF1B block is, going into the orangutans, out of them, and again into rhesus: both orangutans and rhesus carry it reversed." src="/img/multiway_synteny/primate_chr17_inversions.png" />
 
 ## Read human chromosome 2 against chimpanzee
 

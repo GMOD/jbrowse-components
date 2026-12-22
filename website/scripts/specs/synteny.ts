@@ -1647,12 +1647,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'Inverted between gorilla and orangutan',
+        text: 'Orangutan: inverted vs its flanks',
         leader: true,
         fontSize: 16,
         anchor: {
           trackId: 'primate_orthologs',
-          loc: 'chr17:37,440,000',
+          loc: 'chr17:37,300,000',
           fracY: 0.5,
         },
         dx: -420,
@@ -1904,24 +1904,25 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 240000,
     viewportHeight: 1000,
-    // the two crossings over MAPT: human to chimpanzee, and gorilla to
-    // Sumatran orangutan; fracY picks the band, seven lanes in 600 px
+    // the two crossings over MAPT: human to chimpanzee, red between blue
+    // flanks since chimp's chromosome is stored opposite to human, and Bornean
+    // orangutan to siamang; fracY picks the band, seven lanes in 600 px
     annotations: [
       {
         type: 'text',
-        text: 'Inverted in chimpanzee',
+        text: 'Chimpanzee: inverted vs its flanks',
         leader: true,
         anchor: {
           trackId: 't2t_apes_cactus',
           loc: 'chr17:45,900,000',
           fracY: 0.13,
         },
-        dx: 520,
+        dx: 320,
         dy: -85,
       },
       {
         type: 'text',
-        text: 'Siamang: same way as human',
+        text: 'Siamang: back the human way',
         leader: true,
         anchor: {
           trackId: 't2t_apes_cactus',

@@ -179,7 +179,11 @@ each in the coordinates of that ape's assembly, and each lane header names the
 chromosome and the span the lane shows, with `drawn opposite to` human where
 JBrowse flips the lane so most of its ribbons run straight. The ribbons are
 colored by strand (**Color by → Strand**, under **Ribbons** in the track menu),
-blue where a lane runs against the one above it:
+blue where a lane runs against the one above it. Strand is read from the
+assemblies, so flipping a lane does not change its colors. Chimpanzee, bonobo
+and gorilla store this chromosome in the opposite direction to human, which
+makes human's ribbons to chimpanzee blue on both sides of _MAPT_ and red over
+it. In any band, a block colored unlike its flanks is the inverted one:
 
 ```json session config=https://jbrowse.org/demos/t2t_apes_cactus/config.json
 {
@@ -204,7 +208,7 @@ blue where a lane runs against the one above it:
 }
 ```
 
-<Figure caption="MAPT on hg38 over the T2T ape lanes, ribbons colored by strand. The ribbons cross over MAPT in two bands, human to chimpanzee and Bornean orangutan to siamang. The lanes from chimpanzee to Bornean orangutan have it inverted against human, and siamang has it in the human orientation." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
+<Figure caption="MAPT on hg38 over the T2T ape lanes, ribbons colored by strand. MAPT crosses in the color opposite to its flanks in two bands: red between blue from human to chimpanzee, and blue between red from Bornean orangutan to siamang. The lanes from chimpanzee to Bornean orangutan have it inverted against human, and siamang has it in the human orientation." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
 ## Reproduce it end to end
 
