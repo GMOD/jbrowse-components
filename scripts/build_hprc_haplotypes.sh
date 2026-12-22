@@ -54,7 +54,7 @@ flna TKTL1..RPL10 HG00097.1 HG00126.2 HG00128.2
 amy AMY2B..PRMT6 HG01361.1 HG00133.1 HG04115.2 HG00232.1
 EOF
 
-echo "== the CFHR deletions of all 462 annotated haplotypes, about 1 GB of reads"
+echo "== the CFHR deletions of all 464 annotated haplotypes, about 1 GB of reads"
 [ -s cfhr_deletions.vcf ] || python3 "$HERE/hprc_cfhr_deletions.py"
 
 echo "== config.json"
@@ -212,7 +212,7 @@ config = {
         {
             'type': 'VariantTrack',
             'trackId': 'cfhr_deletions',
-            'name': 'CFHR deletions in 462 haplotypes, called from the assemblies',
+            'name': 'CFHR deletions in 464 haplotypes, called from the assemblies',
             'assemblyNames': ['hg38'],
             'adapter': {
                 'type': 'VcfAdapter',

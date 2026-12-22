@@ -10,9 +10,8 @@ Here each haplotype's stretch from KCNT2 to F13B, the single-copy genes either
 side of the cluster, is aligned to GRCh38's. A deletion is a gap of 20 kb or more
 on the GRCh38 side, and the genes found in the sequence say which one it is.
 
-The assemblies without a gene annotation (HG06807) are left out. Reads about
-1 GB. Requires: python3, samtools (built with libcurl) and minimap2, and
-hprc_gene_rows.py beside this file.
+Reads about 1 GB. Requires: python3, samtools (built with libcurl) and minimap2,
+and hprc_gene_rows.py beside this file.
 """
 
 import collections
@@ -87,7 +86,7 @@ def main():
     os.makedirs(CACHE, exist_ok=True)
     os.makedirs(WORK, exist_ok=True)
     urls = rows.assemblies(CACHE)
-    names = sorted(n for n in urls if '.' in n and not n.startswith(('CHM13', 'HG06807')))
+    names = sorted(n for n in urls if '.' in n and not n.startswith('CHM13'))
     reference = rows.Haplotype(rows.REFERENCE, CACHE)
     top = stretch(reference, reference, urls)
     known = rows.transcripts([top], [reference])

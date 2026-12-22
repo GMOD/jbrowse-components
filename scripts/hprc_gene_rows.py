@@ -772,7 +772,7 @@ def main():
     )
     parser.add_argument('gene', help='a gene symbol, or LEFT..RIGHT')
     parser.add_argument('haplotypes', nargs='*', help='SAMPLE.1 or SAMPLE.2, in row order')
-    parser.add_argument('--sample', type=int, default=40, help='haplotypes to survey (default 40; 462 reads them all, about 1 GB)')
+    parser.add_argument('--sample', type=int, default=40, help='haplotypes to survey (default 40; 464 reads them all, about 1 GB)')
     parser.add_argument('--shortest', type=int, default=2000, help='shortest alignment drawn, in bp (default 2000)')
     parser.add_argument('--out', help='output folder (default the gene)')
     args = parser.parse_args()
@@ -781,8 +781,8 @@ def main():
     os.makedirs(cache, exist_ok=True)
     urls = assemblies(cache)
     reference = Haplotype(REFERENCE, cache)
-    # every haplotype of the graph: not CHM13, nor HG06807, which has no gene file
-    names = sorted(n for n in urls if '.' in n and not n.startswith(('CHM13', 'HG06807')))
+    # both haplotypes of every person, which leaves out GRCh38 and CHM13
+    names = sorted(n for n in urls if '.' in n and not n.startswith('CHM13'))
     unknown = [n for n in args.haplotypes if n not in names]
     if unknown:
         sys.exit(f"error: no release 2 haplotype named {', '.join(unknown)}. Names look like {names[0]}")

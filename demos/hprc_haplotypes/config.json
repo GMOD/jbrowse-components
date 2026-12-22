@@ -581,7 +581,7 @@
     {
       "type": "VariantTrack",
       "trackId": "cfhr_deletions",
-      "name": "CFHR deletions in 462 haplotypes, called from the assemblies",
+      "name": "CFHR deletions in 464 haplotypes, called from the assemblies",
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "VcfAdapter",

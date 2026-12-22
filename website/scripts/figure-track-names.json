@@ -123,7 +123,7 @@
   },
   "https://jbrowse.org/demos/hprc_haplotypes/config.json": {
     "amy_rows": "AMY1, one haplotype per row",
-    "cfhr_deletions": "CFHR deletions in 462 haplotypes, called from the assemblies",
+    "cfhr_deletions": "CFHR deletions in 464 haplotypes, called from the assemblies",
     "cfhr_rows": "CFHR3 and CFHR1, one haplotype per row",
     "flna_rows": "FLNA and EMD, one haplotype per row",
     "genes_HG00097.1": "Genes (HG00097.1)",

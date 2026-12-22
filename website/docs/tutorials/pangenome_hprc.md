@@ -138,12 +138,14 @@ the ones that were added.
 ## Group haplotypes by ancestry to see who has the deletion {#who-has-it}
 
 The rows show which versions exist, and a genotype track shows how common each
-one is. We aligned the CFHR genes of all 462 annotated haplotypes to GRCh38 and
+one is. We aligned the CFHR genes of all 464 annotated haplotypes to GRCh38 and
 wrote the two deletions found in more than one haplotype as a VCF, with a phased
-genotype per person. Rarer losses are left out, such as NA19443.2's deletion of
-_CFHR5_. Tick two tracks, **Genes (GRCh38)** and **CFHR deletions in 462
-haplotypes, called from the assemblies**, at `chr1:196,735,000-196,960,000`. The
-second draws one line per haplotype, grouped by 1000 Genomes ancestry.
+genotype per person. HPRC's graph leaves out HG00272, so counts taken from it,
+as on genomes.jbrowse.org, are out of 462. Rarer losses are left out, such as
+NA19443.2's deletion of _CFHR5_. Tick two tracks, **Genes (GRCh38)** and **CFHR
+deletions in 464 haplotypes, called from the assemblies**, at
+`chr1:196,735,000-196,960,000`. The second draws one line per haplotype, grouped
+by 1000 Genomes ancestry.
 
 <Figure caption="Two CFHR deletions as red bars under the genes they remove, and below them one line per haplotype, in bands by ancestry. A blue line is a haplotype with that deletion." src="/img/pangenome/hprc_cfhr_carriers.png" />
 
@@ -154,14 +156,15 @@ second draws one line per haplotype, grouped by 1000 Genomes ancestry.
 | American (AMR)    | 15 of 88                    | 0 of 88                     |
 | European (EUR)    | 7 of 60                     | 1 of 60                     |
 | East Asian (EAS)  | 1 of 100                    | 1 of 100                    |
-| Other             | 1 of 6                      | 0 of 6                      |
-| All               | 126 of 462                  | 11 of 462                   |
+| Other             | 2 of 8                      | 0 of 8                      |
+| All               | 127 of 464                  | 11 of 464                   |
 
-The six haplotypes of the last row stand at the foot of the track, too few for a
-label. The table counts haplotypes. The percentage beside a deletion's name on
-the track counts people with at least one copy, 96 of 231 for the first, because
-30 of them have it on both chromosomes. Click a deletion to list each person's
-genotype: `1|0` means the first haplotype has it, which is the row named `.1`.
+The eight haplotypes of the Other row stand at the foot of the track, too few
+for a label. The table counts haplotypes. The percentage beside a deletion's
+name on the track counts people with at least one copy, 97 of 232 for the first,
+because 30 of them have it on both chromosomes. Click a deletion to list each
+person's genotype: `1|0` means the first haplotype has it, which is the row
+named `.1`.
 
 ## Draw your own gene
 
@@ -176,11 +179,9 @@ python3 hprc_gene_rows.py CFHR1
 ```text output
 GRCh38   307.6 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
     25   307.6 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
-                   HG03486.1 NA20503.2 HG00272.1 NA18940.2
-    13   222.9 kb  CFH CFHR4 CFHR2
+                   NA19776.1 HG03486.1 HG00272.1 HG00097.1
+    14   222.9 kb  CFH CFHR4 CFHR2
                    HG00323.2 HG01358.1 HG04228.2 HG03583.2
-     1   309.8 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
-                   NA19391.2
      1   185.7 kb  CFH CFHR3 CFHR2
                    HG03239.2
 ```
@@ -240,9 +241,9 @@ _UGT2B17_, _HP_ and _F8_. Four need care:
   list reads a gene annotation copied over from GRCh38, which can skip a second
   copy: HG00128.1 has two _C4_ genes in the annotation and three in its
   sequence. It can also lose a gene beside a near copy of it. For _CYP2D6_ it
-  lists 12 of 40 haplotypes without the gene, and all four of those we drew have
-  it. The list marks such a version, whose length has not changed, as probably
-  having the gene.
+  lists 11 of 40 haplotypes at full length without the gene, and all four of
+  those we drew have it. The list marks such a version, whose length has not
+  changed, as probably having the gene.
 - **HPRC's variant calls can put a haplotype's copies in the wrong place.** The
   calls come from a graph that merges all the assemblies, and similar genes can
   be merged with each other. Of the 138 haplotypes in HPRC's record for the
@@ -250,7 +251,7 @@ _UGT2B17_, _HP_ and _F8_. Four need care:
   genes repeat, align the assemblies, as the rows here do.
 - **No variant in the track does not mean no variant.** The deletion of the
   whole _RHD_ gene (Wagner and Flegel 2000) has no record in HPRC's calls,
-  though 86 of the 462 haplotypes have it.
+  though 87 of the 464 haplotypes have it.
 - **Names of near-identical copies are a best guess.** Each copy takes the name
   of the transcript it matches best, and the transcripts of _SMN1_ and _SMN2_
   differ by two bases. Copies that match several alike take the first name, as
