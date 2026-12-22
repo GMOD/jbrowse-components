@@ -120,32 +120,10 @@ zoomed-out pixel to the same height.
 
 ### Build a RepeatMasker BED
 
-The Alu, L1 and simple-repeat tracks start from a RepeatMasker BED. For a genome
-of your own, RepeatMasker's `.out` file lists class and family as one
-`class/family` field, and splitting it under a header that names the columns
-gives a BED with the same columns:
-
-<!-- from: scripts/build_repeatmasker_classes.sh -->
-
-```bash
-# the header names the columns, so a track or an awk filter can name repFamily
-{
-  printf '#genoName\tgenoStart\tgenoEnd\tname\tstrand\trepFamily\trepClass\tswScore\tmilliDiv\n'
-  awk 'BEGIN { OFS = "\t" }
-    # a data row is the one starting with a bare integer, its SW score
-    $1 ~ /^[0-9]+$/ {
-      # "LINE/L1" splits; "Simple_repeat" does not, and UCSC repeats the class
-      # as the family for exactly those rows. Positions are 1-based inclusive
-      # and the strand column spells minus "C".
-      n = split($11, cf, "/")
-      print $5, $6 - 1, $7, $10, ($9 == "C") ? "-" : "+", (n > 1) ? cf[2] : cf[1], cf[1], $1, int($2 * 10 + 0.5)
-    }' repeats.out
-} > rmsk.bed
-
-# `sort-bed` is `sort -k1,1 -k2,2n` under LC_ALL=C, header kept on top
-jbrowse sort-bed rmsk.bed | bgzip > rmsk.bed.gz
-tabix -f -C -p bed rmsk.bed.gz
-```
+The Alu, L1 and simple-repeat tracks start from a RepeatMasker BED whose header
+names its columns, as UCSC's table does. For a genome of your own,
+[convert RepeatMasker's `.out`](/docs/user_guides/multirow_feature_track#converting-repeatmaskers-out)
+into one.
 
 ### Cut one BED per family
 
@@ -240,7 +218,7 @@ npx --yes serve gene_density_build/jbrowse2 # then open the printed URL
 
 ## See also
 
-- [](/docs/tutorials/repeatmasker_classes)
+- [](/docs/user_guides/multirow_feature_track)
 - [](/docs/user_guides/circular_view)
 - [](/docs/tutorials/organelle_map)
 - [](/docs/tutorials/gene_prediction_review)

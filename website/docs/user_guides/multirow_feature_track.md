@@ -24,11 +24,20 @@ reach every mark, scale, filter and facet setting.
 
 A track whose config names no rows takes a row per feature `type`: a GFF3's
 `gene`, `mRNA` and `pseudogene`, a ClinVar bigBed's variant types. A window
-holding one type shows one labelled row. A RepeatMasker table has no `type`, so
-its track opens in one row; pick `repClass` in the **One row per** picker for a
-labelled row per repeat class.
+holding one type shows one labelled row.
+
+RepeatMasker's table has no `type`, so its track opens in one row and asks for a
+column. To give each repeat class a row:
+
+- open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/),
+  turn on **RepeatMasker** and go to `chr17:45,700,000-45,750,000`
+- choose **Display types → Multi-row display** in the track menu
+- pick `repClass` in the **One row per** box, which lists every column the
+  features in view have and how many rows each would make
 
 <Figure src="/img/multirow/rows_field_picker.png" caption="A RepeatMasker track in one row (top), and the same window split into one row per repClass (bottom)." links="One row=multirow/one_row,One row per repClass=multirow/display_types_rows" />
+
+<Video src="/media/repeats/painting_display_switch.mp4" caption="A RepeatMasker track switched from one packed row to a labelled row per class." />
 
 - **No value:** where the features in view have no value for the row field (no
   `type`, as a plain BED's or a RepeatMasker table's), the display draws every
@@ -43,19 +52,44 @@ labelled row per repeat class.
 
 To fix the column in config, set
 [`rows`](/docs/config/linearmultirowfeaturedisplay/#slot-rows) in the track
-config:
+config. `rows.sort` lists the values that come first, in order, and
+`rows.colors` pins a color on each value it names, so the rows keep their order
+and color as the window's list of classes changes:
 
-```json addtrack
+```json addtrack loc=chr17:45,700,000-45,750,000
 {
   "type": "FeatureTrack",
-  "trackId": "chromhmm",
-  "name": "ChromHMM states",
-  "uri": "https://example.com/chromhmm.bed.gz",
-  "assemblyNames": ["hg19"],
+  "trackId": "rmsk_hg38_rows",
+  "name": "RepeatMasker by class",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "https://jbrowse.org/ucsc/hg38/rmsk.bed.gz",
+    "csi": true
+  },
   "displays": [
     {
       "type": "LinearMultiRowFeatureDisplay",
-      "rows": "cellType"
+      "rows": {
+        "field": "repClass",
+        "sort": [
+          "SINE",
+          "LINE",
+          "LTR",
+          "DNA",
+          "Simple_repeat",
+          "Low_complexity"
+        ],
+        "axis": { "grid": true },
+        "colors": {
+          "SINE": "#e41a1c",
+          "LINE": "#377eb8",
+          "LTR": "#4daf4a",
+          "DNA": "#984ea3",
+          "Simple_repeat": "#ff7f00",
+          "Low_complexity": "#a65628"
+        }
+      }
     }
   ]
 }
@@ -126,6 +160,40 @@ chr1    10000       10600     15_Repetitive/CNV  0      .       10000       1060
 Any extra column works the same way, so `rows` can be `sample`, `cellType`,
 `strain`, `haplotype`, or whatever you called it. A GFF3/GTF attribute or BigBed
 extra field works by name.
+
+### Converting RepeatMasker's `.out`
+
+RepeatMasker's `.out` file lists class and family as one `class/family` field,
+`LINE/L1` for a repeat with both and a bare `Simple_repeat` for one whose family
+is its class. These commands split the field in two, under a header with UCSC's
+column names, so the track config above reads your own genome's repeats:
+
+<!-- from: scripts/build_repeatmasker_classes.sh -->
+
+```bash
+# the header names the columns, so `rows: "repClass"` can name a column
+# outside the BED spec
+{
+  printf '#genoName\tgenoStart\tgenoEnd\tname\tstrand\trepFamily\trepClass\tswScore\tmilliDiv\n'
+  awk 'BEGIN { OFS = "\t" }
+    # a data row is the one starting with a bare integer, its SW score
+    $1 ~ /^[0-9]+$/ {
+      # "LINE/L1" splits; "Simple_repeat" does not, and UCSC repeats the class
+      # as the family for exactly those rows. Positions are 1-based inclusive
+      # and the strand column spells minus "C".
+      n = split($11, cf, "/")
+      print $5, $6 - 1, $7, $10, ($9 == "C") ? "-" : "+", (n > 1) ? cf[2] : cf[1], cf[1], $1, int($2 * 10 + 0.5)
+    }' repeats.out
+} > rmsk.bed
+
+# `sort-bed` is `sort -k1,1 -k2,2n` under LC_ALL=C, header kept on top
+jbrowse sort-bed rmsk.bed | bgzip > rmsk.bed.gz
+tabix -f -C -p bed rmsk.bed.gz
+```
+
+[`build_repeatmasker_classes.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_repeatmasker_classes.sh)
+runs these commands on a `genome.fa` and its `repeats.out`, and writes a JBrowse
+with the track set to one row per class.
 
 ## Coloring the blocks
 
@@ -304,8 +372,6 @@ Each of these builds the input file and the track config end to end:
   `itemRgb` and keyed by state
 - [](/docs/tutorials/protein_domains) - a transcript per row, its protein
   domains over its coding exons
-- [](/docs/tutorials/repeatmasker_classes) - a RepeatMasker track split into a
-  row per class
 - [](/docs/tutorials/tcga_cohort_cnv) - a thousand tumors, colored by the
   interval a numeric column falls in
 - [](/docs/tutorials/bxd_qtl) - strain genotype painting beside a QTL Manhattan

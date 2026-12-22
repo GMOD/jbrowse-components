@@ -72,21 +72,8 @@ const PTEN_WINDOW = 'chr10:89,613,000-89,740,000'
 // Shared with videos/repeats.ts; every repeat class has blocks in this window.
 const RMSK_WINDOW = 'chr17:45,700,000-45,750,000'
 
-// Shared by videos/repeats.ts and multirow/display_types_pick, so the film and
-// the figure show one page.
 export const repeatVideoFixtures = {
   rmskTrackId: 'rmsk_hg38_ucsc',
-  packedSession: sessionSpec(DEMO_CONFIG, {
-    sessionTracks: [HG38_RMSK_TRACK],
-    views: [
-      {
-        type: 'LinearGenomeView',
-        assembly: 'hg38',
-        loc: RMSK_WINDOW,
-        tracks: ['rmsk_hg38_ucsc'],
-      },
-    ],
-  }),
   // `replaceDisplay` drops the old display's height, so the multi-row display
   // carries its own or its eight rows overlap. The display draws what its
   // config states, so the config states its rows.
@@ -2096,24 +2083,8 @@ export const uiSpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // Shot on a track still in its default display.
-  {
-    mode: 'url',
-    name: 'multirow/display_types_pick',
-    url: repeatVideoFixtures.packedSession,
-    readyText: 'RepeatMasker',
-    readyTimeout: 60000,
-    viewportWidth: 1000,
-    viewportHeight: 560,
-    actions: [
-      { type: 'click', selector: '[data-testid="track_menu_icon"]' },
-      ...menuCascade(['Display types', 'Multi-row display']),
-    ],
-    annotations: cascadeBoxes(['Display types', 'Multi-row display']),
-  },
-
   // A part of multirow/rows_field_picker. Same window and viewport width as
-  // display_types_pick, so the two read as one track before and after.
+  // multirow/one_row, so the two read as one track before and after.
   {
     mode: 'url',
     name: 'multirow/display_types_rows',

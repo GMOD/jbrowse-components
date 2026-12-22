@@ -203,7 +203,7 @@ scores <- import(
 
 - [](/docs/tutorials/genomes_synteny)
 - [](/docs/tutorials/genomes_proteins)
-- [](/docs/tutorials/repeatmasker_classes)
+- [](/docs/user_guides/multirow_feature_track)
 - [](/docs/quickstart_web)
 - [](/docs/quickstart_desktop)
 - [](/docs/tutorials/pangenome_hprc)

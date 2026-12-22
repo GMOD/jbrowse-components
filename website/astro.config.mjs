@@ -216,4 +216,5 @@ export default defineConfig({
     '/docs/tutorials/alphagenome2_singlecell/': `${BASE}/docs/tutorials/alphagenome/#load-predictions-from-the-api`,
     '/docs/tutorials/alu_age/': `${BASE}/docs/config_guides/mark_display_examples/`,
     '/docs/tutorials/read_marks/': `${BASE}/docs/config_guides/mark_display_examples/#a-point-per-read-pair`,
+    '/docs/tutorials/repeatmasker_classes/': `${BASE}/docs/user_guides/multirow_feature_track/#turning-a-feature-track-into-rows`,
     '/docs/tutorials/tp53_structures/': `${BASE}/docs/tutorials/genomes_proteins/`,

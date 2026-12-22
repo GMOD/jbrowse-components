@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Serve YOUR OWN RepeatMasker output as one labelled lane per repeat class, the
-# arrangement worked in website/docs/tutorials/repeatmasker_classes.md against a
-# hosted UCSC track.
+# arrangement worked in website/docs/user_guides/multirow_feature_track.md
+# against a hosted UCSC track.
 #
 # The hosted track is a BED whose header already names a `repClass` column.
 # RepeatMasker's own `.out` has no such column: it writes one `class/family`
@@ -11,9 +11,8 @@
 # UCSC's does, bgzips and tabixes it, and adds the track with the multi-row
 # display already selected.
 #
-# Its first seven columns are UCSC's seven, in UCSC's order, so the
-# `tabix | awk` check at the end of the tutorial reads your own file unchanged
-# ($7 is the class, $6 the family).
+# Its first seven columns are UCSC's seven, in UCSC's order ($7 is the class,
+# $6 the family).
 #
 # Requires: samtools, bgzip + tabix (htslib), awk, and node (the JBrowse CLI is
 #           fetched via npx unless `jbrowse` is already on PATH).

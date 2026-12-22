@@ -587,21 +587,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     caption: 'Copy number for eight samples at the human amylase (AMY) genes.',
     band: [0.24, 1],
   },
-  // The partitioned track, which is the page's whole result, from its track
-  // header down. Anchored left because the class names down the gutter are the
-  // half that says what happened — the same window packed into one lane is the
-  // top part of the same figure.
-  //
-  // The band is into the COMPOSED figure, whose two equal-height parts are the
-  // colored form over the partitioned one, so the lower part starts at 0.5 and
-  // the 0.42 that used to skip the app header is 0.71 here.
-  repeatmasker_classes: {
-    src: 'cookbook_color_by_type_two_ways.png',
-    caption:
-      'RepeatMasker at human 17q21, as one row and as a row per repeat class.',
-    band: [0.71, 1],
-    position: 'left',
-  },
   gene_density: {
     // The four whole-chromosome bands, below the app header and the view's
     // toolbar: the gene and Alu bands sharing their peaks is the card.

@@ -23,7 +23,6 @@ tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
 tutorials/prokka_genbank.md
 tutorials/protein_domains.md
-tutorials/repeatmasker_classes.md
 tutorials/rnaseq.md
 tutorials/scrna_pseudobulk.md
 tutorials/soybean_rhg1.md

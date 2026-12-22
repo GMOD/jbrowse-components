@@ -267,7 +267,6 @@ The script reads `genome.fa` and `genes.gff3` plain or gzipped, and
 - [](/docs/tutorials/genomes_proteins)
 - [](/docs/user_guides/protein_views)
 - [](/docs/user_guides/multirow_feature_track)
-- [](/docs/tutorials/repeatmasker_classes)
 - [](/docs/cli)
 
 ## Citations

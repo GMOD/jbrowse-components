@@ -12,8 +12,8 @@ export const repeatVideos: VideoSpec[] = [
   // pictures cannot make: cookbook_color_by_type_two_ways stacks the packed
   // lane over the lanes and its caption asserts "the same track and the same
   // fetch". Nothing in either half shows that no file was prepared and no
-  // second track added, which is the whole of what repeatmasker_classes.md is
-  // for.
+  // second track added, which is the whole of what multirow_feature_track.md
+  // shows it for.
   //
   // The session's multi-row display states `rows: 'repClass'`, so one Display
   // types pick is the whole route; unstated, the display rows on `type`, which

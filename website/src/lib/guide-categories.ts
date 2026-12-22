@@ -162,7 +162,6 @@ export const TUTORIAL_ORDER = [
   'gene_prediction_review',
   'protein_domains',
   'gene_density',
-  'repeatmasker_classes',
   'organelle_map',
   'prokka_genbank',
   'cookbook',
