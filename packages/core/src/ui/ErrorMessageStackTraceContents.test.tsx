@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
 import ErrorMessageStackTraceContents from './ErrorMessageStackTraceContents.tsx'
-import { withoutSharePassword } from './errorReportEmail.ts'
+import { withoutShareKey } from './errorReportEmail.ts'
 
 afterEach(() => {
   cleanup()
@@ -67,13 +67,26 @@ test('a failed send points at the email address', async () => {
 
 test('the page address in a report hides a share link password', () => {
   expect(
-    withoutSharePassword(
+    withoutShareKey(
       'https://jbrowse.org/code/jb2/main/?session=share-abc&password=secret',
     ),
   ).toBe(
-    'https://jbrowse.org/code/jb2/main/?session=share-abc&password=redacted',
+    'https://jbrowse.org/code/jb2/main/?session=share-redacted&password=redacted',
   )
-  expect(withoutSharePassword('https://example.org/?config=a.json')).toBe(
+  expect(withoutShareKey('https://example.org/?config=a.json')).toBe(
     'https://example.org/?config=a.json',
   )
+})
+
+test.each([
+  [
+    'https://example.org/#config=a.json&session=share-abc&password=SECRET',
+    'https://example.org/#config=a.json&session=share-redacted&password=redacted',
+  ],
+  [
+    'https://example.org/?session=share-abcSECRETSECRETSECR',
+    'https://example.org/?session=share-redacted',
+  ],
+])('an error report leaves the share key out of %s', (href, expected) => {
+  expect(withoutShareKey(href)).toBe(expected)
 })

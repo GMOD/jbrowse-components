@@ -1357,15 +1357,17 @@ describe('SessionLoader', () => {
     })
   })
 
-  it.each(['?tracks=a&extendSession=true', '?config=x.json', '?loc='])(
-    'the default session has no notice for %s',
-    async qs => {
-      window.history.replaceState(null, '', `/${qs}`)
-      const loader = createSessionLoaderFromUrl(0)
-      await loader.loadSessionByType()
-      expect(loader.sessionSource).toEqual({ type: 'default' })
-    },
-  )
+  it.each([
+    '?tracks=a&extendSession=true',
+    '?config=x.json',
+    '?loc=',
+    '?highlight=&nav=true&tracklist=false',
+  ])('the default session has no notice for %s', async qs => {
+    window.history.replaceState(null, '', `/${qs}`)
+    const loader = createSessionLoaderFromUrl(0)
+    await loader.loadSessionByType()
+    expect(loader.sessionSource).toEqual({ type: 'default' })
+  })
 
   describe('createSessionLoaderFromUrl', () => {
     const setSearch = (qs: string) => {

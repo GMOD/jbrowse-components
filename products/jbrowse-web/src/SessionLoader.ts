@@ -18,10 +18,7 @@ import {
 } from '@jbrowse/core/util'
 import { createElementId } from '@jbrowse/core/util/types/mst'
 import { getSnapshot, isAlive, types } from '@jbrowse/mobx-state-tree'
-import {
-  decodeSessionFromUrl,
-  scheduleDetachedDestroy,
-} from '@jbrowse/product-core'
+import { decodeSessionFromUrl } from '@jbrowse/product-core'
 import { autorun } from 'mobx'
 
 import { clearCrashedSession, readCrashedSession } from './crashedSession.ts'
@@ -55,30 +52,12 @@ import type {
 } from '@jbrowse/core/PluginLoader'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
-import type { Instance, IStateTreeNode } from '@jbrowse/mobx-state-tree'
+import type { Instance } from '@jbrowse/mobx-state-tree'
 
 type ReloadPluginManagerCallback = (
   configSnapshot: Snap,
   sessionSnapshot: Snap,
 ) => void
-
-// PluginManager types rootModel as AbstractRootModel, which is the shape every
-// product shares; `detach` belongs to jbrowse-web's, and this file only ever
-// runs against that one. Duck-typed rather than imported because rootModel.ts
-// is downstream of here, through createPluginManager.
-interface DetachableRootModel extends IStateTreeNode {
-  detach: () => void
-}
-
-// Detach now, destroy on a later task: this can run from a React effect
-// cleanup, and React reads the outgoing props after that. The destroy is not
-// optional, since plugins rely on the `beforeDestroy` hooks it runs. ADR-069.
-function tearDownRootModel({ rootModel }: PluginManager) {
-  if (rootModel) {
-    ;(rootModel as unknown as DetachableRootModel).detach()
-    scheduleDetachedDestroy(rootModel)
-  }
-}
 
 // a plugin reload restores the live session, and a `local-` url one saved here
 function restoresOwnSession(loader: {
@@ -205,7 +184,7 @@ const SessionLoader = types
     pluginLoadFailures: PluginLoadFailure[]
     configError: unknown
     pluginManager: PluginManager | undefined
-    pluginManagerBuild: Promise<PluginManager> | undefined
+    pluginManagerBuild: AbortController | undefined
     pluginManagerError: unknown
     buildAutorunDisposer: (() => void) | undefined
     initializeStarted: boolean
@@ -247,8 +226,8 @@ const SessionLoader = types
     pluginManager: undefined,
     /**
      * #volatile
-     * the current activation's createPluginManager call. A build that lands
-     * when this no longer holds it is torn down instead of installed.
+     * holds the root model of the current activation, from the start of its
+     * build; aborting tears it down
      */
     pluginManagerBuild: undefined,
     /**
@@ -399,12 +378,17 @@ const SessionLoader = types
      * one, so the default session opens without them
      */
     get unappliedParamsNotice() {
-      const params = [
-        ...Object.keys(self.urlViewInit),
-        ...(self.sessionTracks ? ['sessionTracks'] : []),
-      ].filter(key => key !== 'loc' && key !== 'assembly')
+      const { tracks, regions, highlight, nav, tracklist } = self.urlViewInit
+      const params = Object.entries({
+        tracks,
+        regions,
+        highlight,
+        nav: nav === false,
+        tracklist,
+        sessionTracks: self.sessionTracks,
+      }).flatMap(([key, asked]) => (asked ? [`&${key}=`] : []))
       return params.length && !self.extendDefaultSession
-        ? `${params.map(key => `&${key}=`).join(', ')} in this link needs &assembly= or &loc= to open a view with, or &extendSession=true to apply to the default session, so the default session was opened without it.`
+        ? `${params.join(', ')} in this link needs &assembly= or &loc= to open a view with, or &extendSession=true to apply to the default session, so the default session was opened without it.`
         : undefined
     },
   }))
@@ -500,20 +484,19 @@ const SessionLoader = types
       if (self.pluginManagerBuild) {
         return
       }
-      const build = createPluginManager(self, reloadCallback)
+      const build = new AbortController()
       self.pluginManagerBuild = build
-      build.then(
+      createPluginManager(self, reloadCallback, build.signal).then(
         pm => {
-          if (self.pluginManagerBuild === build) {
+          if (!build.signal.aborted) {
             this.setPluginManager(pm)
-          } else {
-            tearDownRootModel(pm)
           }
         },
         (e: unknown) => {
-          console.error(e)
-          if (self.pluginManagerBuild === build) {
+          if (!build.signal.aborted) {
+            console.error(e)
             this.setPluginManagerError(e)
+            build.abort()
           }
           markPermanentPluginLoadFinished()
         },
@@ -525,27 +508,24 @@ const SessionLoader = types
      * first so HMR (which reuses this loader) can restore it.
      */
     disposePluginManager() {
-      const pm = self.pluginManager
-      if (pm?.rootModel) {
-        const { session } = pm.rootModel
-        // isAlive check crucial because if not a 'dead' session is
-        // snapshotted and the safeReference in activeWidgets is stripped from
-        // the snapshot (xref #5414)
-        if (session && isAlive(session)) {
-          const snapshot = getSnapshot(session)
-          self.sessionSource = {
-            type: 'snapshot',
-            snapshot,
-          }
-          // pluginsLoaded treats a 'snapshot' source as requiring
-          // sessionPlugins; a default/spec/hub session never loaded any, so
-          // without this `ready` would stay false (app stuck on Loading) if
-          // the same loader is ever re-activated after this dispose. The
-          // already-loaded records restore the snapshot as-is.
-          self.sessionPlugins ??= []
+      const session = self.pluginManager?.rootModel?.session
+      // isAlive check crucial because if not a 'dead' session is
+      // snapshotted and the safeReference in activeWidgets is stripped from
+      // the snapshot (xref #5414)
+      if (session && isAlive(session)) {
+        const snapshot = getSnapshot(session)
+        self.sessionSource = {
+          type: 'snapshot',
+          snapshot,
         }
-        tearDownRootModel(pm)
+        // pluginsLoaded treats a 'snapshot' source as requiring
+        // sessionPlugins; a default/spec/hub session never loaded any, so
+        // without this `ready` would stay false (app stuck on Loading) if
+        // the same loader is ever re-activated after this dispose. The
+        // already-loaded records restore the snapshot as-is.
+        self.sessionPlugins ??= []
       }
+      self.pluginManagerBuild?.abort()
       self.pluginManager = undefined
       self.pluginManagerBuild = undefined
     },

@@ -3,7 +3,7 @@ import { useGraphicsCapabilities } from '@jbrowse/render-core/useGraphicsCapabil
 
 import { useFetch } from '../util/useFetch.ts'
 import { version } from '../version.ts'
-import { withoutSharePassword } from './errorReportEmail.ts'
+import { withoutShareKey } from './errorReportEmail.ts'
 import { formatErrorStack } from './formatErrorStack.ts'
 import { mapStackTrace } from './mapStackTrace.ts'
 
@@ -85,7 +85,7 @@ export function useErrorReportText({
     `CPU cores: ${navigator.hardwareConcurrency}`,
     `Device pixel ratio: ${window.devicePixelRatio}`,
     `Window size: ${window.innerWidth}x${window.innerHeight}`,
-    `URL: ${withoutSharePassword(window.location.href)}`,
+    `URL: ${withoutShareKey(window.location.href)}`,
     `User agent: ${navigator.userAgent}`,
   ]
     .filter(Boolean)

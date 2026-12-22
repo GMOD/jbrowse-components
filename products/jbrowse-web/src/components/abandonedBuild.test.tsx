@@ -1,3 +1,4 @@
+import PluginManager from '@jbrowse/core/PluginManager'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { act, renderHook } from '@testing-library/react'
 import { when } from 'mobx'
@@ -8,6 +9,7 @@ import { createSessionLoaderFromUrl } from '../createSessionLoader.ts'
 import { useLoaderLifecycle } from './useLoaderLifecycle.ts'
 
 import type { SessionLoaderModel } from '../SessionLoader.ts'
+import type { WebRootModel } from '../rootModel/rootModel.ts'
 
 jest.mock('../makeWorkerInstance', () => () => {})
 jest.mock('../createPluginManager', () => ({
@@ -15,6 +17,25 @@ jest.mock('../createPluginManager', () => ({
     jest.requireActual('../createPluginManager').createPluginManager,
   ),
 }))
+
+const mockRoots: WebRootModel[] = []
+jest.mock('../rootModel/rootModel', () => {
+  const actual = jest.requireActual('../rootModel/rootModel')
+  return {
+    __esModule: true,
+    ...actual,
+    default: (...args: unknown[]) => {
+      const model = actual.default(...args)
+      return {
+        create: (...createArgs: unknown[]) => {
+          const root = model.create(...createArgs)
+          mockRoots.push(root)
+          return root
+        },
+      }
+    },
+  }
+})
 
 const mockCreate = jest.mocked(createPluginManager)
 
@@ -33,13 +54,14 @@ const settle = () =>
   })
 
 async function builtRoots() {
-  const managers = await Promise.all(mockCreate.mock.results.map(r => r.value))
+  await Promise.allSettled(mockCreate.mock.results.map(r => r.value))
   await settle()
-  return managers.map(pm => pm.rootModel!)
+  return mockRoots
 }
 
 beforeEach(() => {
   mockCreate.mockClear()
+  mockRoots.length = 0
   sessionStorage.clear()
 })
 
@@ -80,6 +102,20 @@ test('a remount during the build keeps only the second root', async () => {
   expect(isAlive(second)).toBe(true)
   expect(loader.pluginManager?.rootModel).toBe(second)
   loader.deactivate()
+})
+
+test('a build that fails tears down the root it had made', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  jest
+    .spyOn(PluginManager.prototype, 'preloadSessionTypes')
+    .mockRejectedValueOnce(new Error('chunk gone'))
+  const loader = makeLoader()
+  loader.activate(() => {})
+  const [root] = await builtRoots()
+  expect(`${loader.pluginManagerError}`).toContain('chunk gone')
+  expect(isAlive(root!)).toBe(false)
+  expect(mockCreate).toHaveBeenCalledTimes(1)
+  jest.restoreAllMocks()
 })
 
 test('the link stays in the address bar when its config fails to load', async () => {

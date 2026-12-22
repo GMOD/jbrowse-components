@@ -115,8 +115,9 @@ export function buildLgvInit(args: {
   if (nav !== undefined) {
     init.nav = nav
   }
-  if (highlight !== undefined) {
-    init.highlight = splitHighlights(highlight)
+  const highlights = splitHighlights(highlight ?? '')
+  if (highlights.length) {
+    init.highlight = highlights
   }
   if (regions !== undefined) {
     // restrict a whole-genome view (no loc) to these named chromosomes, in

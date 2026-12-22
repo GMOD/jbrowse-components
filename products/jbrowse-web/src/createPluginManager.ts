@@ -10,7 +10,10 @@ import PluginManager, {
   runtimePluginRecords,
 } from '@jbrowse/core/PluginManager'
 import { doAnalytics } from '@jbrowse/core/util/analytics'
-import { notifyPluginLoadFailures } from '@jbrowse/product-core'
+import {
+  notifyPluginLoadFailures,
+  scheduleDetachedDestroy,
+} from '@jbrowse/product-core'
 
 import { applyDefaultSessionViewInit } from './applyDefaultSessionViewInit.ts'
 import corePlugins from './corePlugins.ts'
@@ -60,12 +63,17 @@ function formatSessionError(e: unknown) {
   return r.startsWith('Error:') ? r : `Error: ${r}`
 }
 
+/**
+ * Builds the plugin manager and the root model on it. `signal` holds the root's
+ * lifetime: aborting tears it down, whether the build has finished or not.
+ */
 export async function createPluginManager(
   model: PluginManagerSource,
   reloadPluginManagerCallback: (
     configSnapshot: Record<string, unknown>,
     sessionSnapshot: Record<string, unknown>,
   ) => void,
+  signal?: AbortSignal,
 ) {
   watchPageErrors()
   const pluginManager = new PluginManager([
@@ -86,6 +94,13 @@ export async function createPluginManager(
     { pluginManager },
   )
   rootModel.setReloadPluginManagerCallback(reloadPluginManagerCallback)
+  // Detach now, destroy on a later task: this can run from a React effect
+  // cleanup, and React reads the outgoing props after that. The destroy is not
+  // optional, since plugins rely on the `beforeDestroy` hooks it runs. ADR-069.
+  signal?.addEventListener('abort', () => {
+    rootModel.detach()
+    scheduleDetachedDestroy(rootModel)
+  })
 
   // configure() before initSession so hub/spec sessions see registered
   // views/tracks/extension-points; safe because configure() doesn't read
@@ -107,6 +122,7 @@ export async function createPluginManager(
   }
   await pluginManager.preloadSessionTypes(model.configSnapshot?.defaultSession)
   await nextTask()
+  signal?.throwIfAborted()
   initSession(rootModel, pluginManager, model)
   const appShell = rootModel.session
     ? preloadAppShell(rootModel.session)
