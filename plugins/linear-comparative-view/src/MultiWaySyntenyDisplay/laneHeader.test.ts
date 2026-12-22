@@ -336,12 +336,13 @@ test('each baseline sits just above its own layer bands, or its glyph row with n
 })
 
 describe('a name on the gene row', () => {
-  const inlineRow = (lane: Lane, glyphHeight: number) =>
+  const inlineRow = (lane: Lane, glyphHeight: number, drawnFlipped = false) =>
     laneHeaderRows({
       lanes: [lane],
       shown: VIEW,
       anchorWhere: 'chr1:1..2,000',
       inlineGlyphHeight: glyphHeight,
+      drawnFlippedOf: () => drawnFlipped,
     })[0]!
 
   test('prints the genome and its strand, without coordinates', () => {
@@ -351,8 +352,21 @@ describe('a name on the gene row', () => {
     )
     const reversed = inlineRow(mateLane({ placements: runsOf([-1]) }), 10)
     expect(reversed.label).toBe('peach')
-    expect(reversed.strand?.text).toBe('reversed vs the anchor')
+    expect(reversed.strand?.text).toBe('reversed')
     expect(inlineRow(anchorLane, 10).label).toBe('grape')
+  })
+
+  test('marks a lane drawn opposite [rev], short of the genes, and says the rest in its hover', () => {
+    const opposite = inlineRow(mateLane({}), 10, true)
+    expect(opposite.strand).toMatchObject({
+      text: '[rev]',
+      title: expect.stringContaining('drawn against'),
+    })
+    const both = inlineRow(mateLane({ placements: runsOf([-1]) }), 10, true)
+    expect(both.strand).toMatchObject({
+      text: '[rev]',
+      title: expect.stringContaining('other strand'),
+    })
   })
 
   test('is centred on a row taller than the text', () => {

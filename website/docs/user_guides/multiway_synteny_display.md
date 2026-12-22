@@ -55,7 +55,8 @@ the ruler's:
   against the anchor, or `drawn opposite to hg38` where the lane is drawn
   against the anchor's order, which says how it is drawn and nothing of its
   sequence. A reversed lane drawn opposite reads
-  `reversed vs hg38, drawn opposite`
+  `reversed vs hg38, drawn opposite`. Where names print on the gene row, a lane
+  drawn opposite reads `[rev]`, and hovering it gives the rest
 - **Right end:** the anchor prints its window's span. A lane that holds more
   sequence across the window than the anchor, such as one with insertions, is
   drawn at more bp per pixel to fit. A stretch of the anchor the lane lacks is

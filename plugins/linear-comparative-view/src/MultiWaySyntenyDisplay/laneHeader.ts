@@ -346,21 +346,27 @@ export function laneHeaderRows({
   const inline = inlineGlyphHeight !== undefined
   const anchor = lanes.find(lane => lane.isAnchor)?.label
   const anchorName = anchor ?? 'the anchor'
+  // a name on the gene row leaves its strand chip a word's room before the
+  // genes, and the chip's hover says the rest
   const strandOf = (lane: Lane) => {
     const reversed = allReversed(lane)
     const flipped = drawnFlippedOf(lane)
     return reversed
       ? {
-          text: flipped
-            ? `reversed vs ${anchorName}, drawn opposite`
-            : `reversed vs ${anchorName}`,
+          text: inline
+            ? flipped
+              ? '[rev]'
+              : 'reversed'
+            : flipped
+              ? `reversed vs ${anchorName}, drawn opposite`
+              : `reversed vs ${anchorName}`,
           title: flipped
             ? `Every run this lane draws reads on the other strand from ${anchorName}, and the lane is drawn opposite to it, so its ribbons run straight.`
             : `Every run this lane draws reads on the other strand from ${anchorName}.`,
         }
       : flipped
         ? {
-            text: `drawn opposite to ${anchorName}`,
+            text: inline ? '[rev]' : `drawn opposite to ${anchorName}`,
             title: `The lane is drawn against ${anchorName}'s order, which says nothing of its sequence.`,
           }
         : undefined

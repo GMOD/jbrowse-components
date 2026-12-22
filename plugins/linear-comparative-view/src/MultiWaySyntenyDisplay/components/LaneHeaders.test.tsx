@@ -165,7 +165,9 @@ test('a lane drawn opposite to the anchor says so in a chip of its own beside th
       </ThemeProvider>,
     )
     const chip = screen.getByTestId('multiway-lane-strand-volvox_random')
-    expect(chip).toHaveTextContent('drawn opposite to volvox')
+    expect(chip).toHaveTextContent(
+      overlay ? '[rev]' : 'drawn opposite to volvox',
+    )
     expect(
       screen.getByTestId('multiway-lane-label-volvox_random'),
     ).not.toHaveTextContent('opposite')
