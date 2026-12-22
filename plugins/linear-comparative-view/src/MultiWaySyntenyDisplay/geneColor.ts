@@ -1,6 +1,7 @@
 import { readConfObject } from '@jbrowse/core/configuration'
 import { featureDefaultColor, utrDefaultColor } from '@jbrowse/core/ui/palette'
 import { dealShownKeyColors } from '@jbrowse/core/util/categoricalField'
+import { MISCONFIGURED_COLOR } from '@jbrowse/core/util/color'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { fieldReader } from '@jbrowse/core/util/fieldReader'
 import { valueText } from '@jbrowse/core/util/groupKeys'
@@ -105,6 +106,15 @@ export function dealGeneColors(
   }
 }
 
+/** The grey a feature track paints a box whose color callback fails */
+function callbackColor(read: () => unknown) {
+  try {
+    return String(read() ?? MISCONFIGURED_COLOR)
+  } catch {
+    return MISCONFIGURED_COLOR
+  }
+}
+
 function memo<K, V>(map: Map<K, V>, key: K, make: () => V) {
   let value = map.get(key)
   if (value === undefined) {
@@ -157,7 +167,7 @@ export function geneColors(
       ? fill.packed
       : memo(utrByFeature, feature.id(), () =>
           cssColorToABGR(
-            String(
+            callbackColor(() =>
               readConfObject(conf, ['utrs', 'encoding', 'color', 'value'], {
                 feature,
               }),
@@ -199,7 +209,9 @@ export function geneColors(
     fill: feature =>
       constant ??
       memo(byFeature, feature.id(), () =>
-        painted(String(readConfObject(color, 'value', { feature }))),
+        painted(
+          callbackColor(() => readConfObject(color, 'value', { feature })),
+        ),
       ),
     utr,
   }

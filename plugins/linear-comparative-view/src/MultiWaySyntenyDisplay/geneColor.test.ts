@@ -1,5 +1,6 @@
 import { utrDefaultColor } from '@jbrowse/core/ui/palette'
 import { SimpleFeature } from '@jbrowse/core/util'
+import { MISCONFIGURED_COLOR } from '@jbrowse/core/util/color'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import createJexlInstance from '@jbrowse/core/util/jexl'
 import {
@@ -126,4 +127,41 @@ test('a color field that throws on a gene paints it as having no value, in the l
     ramp,
   )
   expect(rampFill(gene, undefined).css).toBe(ramp.colorOf(''))
+})
+
+test('a color expression that throws or answers nothing on a gene paints it the grey a feature track does', () => {
+  const failing = "jexl:startsWith(feature.note,'k')?'red':'blue'"
+  const noted = new SimpleFeature({
+    uniqueId: 'noted',
+    refName: 'chr1',
+    start: 0,
+    end: 100,
+    note: 'kinase',
+  })
+  const colorsOf = (value: string) => {
+    const conf = schema.create(
+      {
+        type: 'MultiWaySyntenyDisplay',
+        displayId: 'failing',
+        encoding: { color: { value } },
+        utrs: { encoding: { color: { value } } },
+      },
+      { pluginManager: { jexl } },
+    )
+    return geneColors(
+      conf,
+      geneColorEncodingOf(colorSnapshotOf(conf.encoding.color)),
+      conf.utrs.encoding.color.value,
+      jexl,
+    )
+  }
+  const grey = cssColorToABGR(MISCONFIGURED_COLOR)
+  for (const value of [failing, 'jexl:feature.note']) {
+    const { fill, utr } = colorsOf(value)
+    expect(fill(gene, undefined).packed).toBe(grey)
+    expect(utr(gene, fill(gene, undefined))).toBe(grey)
+  }
+  const { fill, utr } = colorsOf(failing)
+  expect(fill(noted, undefined).css).toBe('red')
+  expect(utr(noted, fill(noted, undefined))).toBe(cssColorToABGR('red'))
 })
