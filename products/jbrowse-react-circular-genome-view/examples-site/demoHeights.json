@@ -1,15 +1,15 @@
 {
-  "circular-synteny": 742,
-  "dark-theme": 442,
-  "gene-density-ring": 742,
-  "human": 442,
-  "inline-plugin": 442,
-  "oat-homoeologs": 742,
-  "session-in-url": 479,
-  "show-track": 467,
-  "static-first-paint": 442,
-  "track-shorthand": 442,
-  "volvox": 442,
-  "web-worker": 442,
-  "without-react": 479
+  "circular-synteny": 774,
+  "dark-theme": 474,
+  "gene-density-ring": 774,
+  "human": 474,
+  "inline-plugin": 474,
+  "oat-homoeologs": 774,
+  "session-in-url": 511,
+  "show-track": 499,
+  "static-first-paint": 474,
+  "track-shorthand": 474,
+  "volvox": 474,
+  "web-worker": 474,
+  "without-react": 511
 }
