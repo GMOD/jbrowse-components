@@ -1,6 +1,7 @@
 import { launchBrowser } from './browser.ts'
 import { captureBatch } from './capture.ts'
 import { waitForJBrowseReady } from './ready.ts'
+import { sessionOverflowInPage } from './sessionOverflow.ts'
 
 jest.mock('./browser.ts', () => ({
   isBrowserConsoleNoise: () => false,
@@ -22,11 +23,13 @@ jest.mock('./ready.ts', () => ({
 function fakeBrowser({
   dieOn,
   summary,
+  overflow = 0,
   loggedAtLoad = [],
   loggedAtScreenshot = [],
 }: {
   dieOn?: string
   summary?: object
+  overflow?: number
   loggedAtLoad?: string[]
   loggedAtScreenshot?: string[]
 } = {}) {
@@ -70,7 +73,8 @@ function fakeBrowser({
             status: () => (cached ? 304 : 200),
           })
         },
-        evaluate: () => Promise.resolve(summary),
+        evaluate: (fn: unknown) =>
+          Promise.resolve(fn === sessionOverflowInPage ? overflow : summary),
         screenshot: () => {
           log(loggedAtScreenshot)
           return Promise.resolve(new Uint8Array())
@@ -122,6 +126,30 @@ test('each result carries the session as jb.sessionSummary() described it', asyn
   const [result] = await captureBatch(captures.slice(0, 1))
   expect(result).toMatchObject({ ok: true, session: summary })
   expect(result).not.toHaveProperty('page')
+})
+
+test('a session taller than the image is a notice, unless the image grows to it', async () => {
+  launch.mockReset().mockResolvedValue(fakeBrowser({ overflow: 569 }))
+  const [cut, full] = await captureBatch([
+    captures[0]!,
+    { ...captures[1]!, fullPage: true },
+  ])
+  expect(cut).toMatchObject({
+    ok: true,
+    notices: [expect.stringContaining('569px of the session is below')],
+  })
+  expect(full).toMatchObject({ ok: true, notices: [] })
+})
+
+test('two captures writing one image fail before a browser launches', async () => {
+  launch.mockReset()
+  await expect(
+    captureBatch([
+      { ...captures[0], out: 'a.png' },
+      { ...captures[1], out: './a.png' },
+    ]),
+  ).rejects.toThrow('two captures write the same image, "./a.png"')
+  expect(launch).not.toHaveBeenCalled()
 })
 
 test('a WebGL context loss the page logs after it is ready is a notice, without --verbose', async () => {

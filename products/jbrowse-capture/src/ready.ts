@@ -31,8 +31,9 @@ export interface ReadyReport {
   /**
    * The warning toasts on screen, such as a location search that matched
    * nothing or a track setting its display lacks, which the image shows over
-   * the view. A capture adds each WebGL context loss the page logged after
-   * it was ready and up to the screenshot. Not a failure.
+   * the view. A capture adds how much of the session is below the image, and
+   * each WebGL context loss the page logged after it was ready and up to the
+   * screenshot. Not a failure.
    */
   notices: string[]
 }

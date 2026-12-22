@@ -141,6 +141,68 @@ test('a snackbar the app raised is named in the timeout, even once it is gone', 
   ).rejects.toThrow(/The app said: Error navigating to NOTAGENE\./)
 })
 
+const toast = (level: string, text: string) => {
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<div data-testid="snackbar-${level}">${text}</div>`,
+  )
+}
+
+test('a location the finished app says did not resolve fails long before the timeout', async () => {
+  census(1, [], ['genes'])
+  toast('warning', 'No results found for "NOTAGENE"')
+  const start = Date.now()
+  await expect(
+    waitForSession(gatePage(), {
+      assembly: 'hg38',
+      trackIds: ['genes'],
+      timeout: 30000,
+    }),
+  ).rejects.toThrow(
+    /^JBrowse could not open what was asked for: No results found for "NOTAGENE"\.$/,
+  )
+  expect(Date.now() - start).toBeLessThan(3000)
+})
+
+test('a track the app refuses fails long before the timeout, and is named', async () => {
+  census(1, ['hg38'], ['genes'])
+  toast('error', 'Track "bad" has an invalid configuration')
+  const start = Date.now()
+  await expect(
+    waitForSession(gatePage(), {
+      assembly: 'hg38',
+      trackIds: ['genes', 'bad'],
+      timeout: 30000,
+    }),
+  ).rejects.toThrow('invalid configuration (not open: bad)')
+  expect(Date.now() - start).toBeLessThan(3000)
+})
+
+test.each([
+  ['a warning while a track is still to come', 'warning', 'ready', {}],
+  ['an error while the app is loading', 'error', 'loading', {}],
+  [
+    'an error while a view a click asked for is still to come',
+    'error',
+    'ready',
+    { trackIds: [], viewTypes: ['ProteinView'] },
+  ],
+])('%s does not end the wait', async (_, level, phase, wanted) => {
+  census(1, ['hg38'], [])
+  document
+    .querySelector('[data-app-phase]')!
+    .setAttribute('data-app-phase', phase)
+  toast(level, 'something else')
+  await expect(
+    waitForSession(gatePage(), {
+      assembly: 'hg38',
+      trackIds: ['late'],
+      timeout: 1600,
+      ...wanted,
+    }),
+  ).rejects.toThrow('after 1600ms')
+})
+
 test('a crashed page fails the gate at once instead of polling out the timeout', async () => {
   const page = {
     evaluate: () => Promise.reject(new Error('Page crashed!')),

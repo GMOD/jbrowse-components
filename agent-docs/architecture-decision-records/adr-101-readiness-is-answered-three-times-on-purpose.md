@@ -35,7 +35,7 @@ Three things make sharing the logic impossible rather than merely awkward:
   imported by it, and why `readViews` is inlined. A shared module import is
   exactly what does not survive the trip into the page.
 - **Dependency direction.** `@jbrowse/capture` is a published CLI whose only
-  runtime dependency is puppeteer. Importing `@jbrowse/app-core` pulls
+  runtime dependencies are puppeteer and `@jbrowse/launch-args`. Importing `@jbrowse/app-core` pulls
   `@jbrowse/core`, MST, mobx and React into it, and
   `scripts/workspaceLayering.test.ts` records exactly one lib→product runtime
   edge today.

@@ -29,29 +29,42 @@ export interface SessionCensus {
   trackIds: string[]
 }
 
-/**
- * The load failure the app shows in place of itself, the census
- * `AppReadyMarker` publishes beside its phase, and any snackbar up — which is
- * where a location that did not resolve says so. Serialized into the page.
- */
-export function readSessionInPage(): {
+interface Toast {
+  level?: string
+  text: string
+}
+
+interface SessionRead {
   failure?: string
+  ready: boolean
   census?: SessionCensus
-  notices: string[]
-} {
+  toasts: Toast[]
+}
+
+/**
+ * The load failure the app shows in place of itself, the phase and census
+ * `AppReadyMarker` publishes, and any snackbar up — which is where a location
+ * that did not resolve says so. Serialized into the page.
+ */
+export function readSessionInPage(): SessionRead {
   const failure =
     document.querySelector<HTMLElement>('[data-app-error]')?.dataset.appError
-  const notices = [
+  const ready = document.querySelector('[data-app-phase="ready"]') !== null
+  const toasts = [
     ...document.querySelectorAll<HTMLElement>('[data-testid^="snackbar-"]'),
-  ].map(el => el.textContent.trim())
+  ].map(el => ({
+    level: el.dataset.testid?.slice('snackbar-'.length),
+    text: el.textContent.trim(),
+  }))
   const marker = document.querySelector<HTMLElement>('[data-app-tracks]')
   if (!marker) {
-    return { failure, notices }
+    return { failure, ready, toasts }
   }
   try {
     return {
       failure,
-      notices,
+      ready,
+      toasts,
       census: {
         views: Number(marker.dataset.appViews) || 0,
         viewTypes:
@@ -65,13 +78,43 @@ export function readSessionInPage(): {
       },
     }
   } catch {
-    return { failure, notices }
+    return { failure, ready, toasts }
   }
+}
+
+// how long the app holds ready, with the toast up, before its word is final
+const REFUSED_HOLD_MS = 1000
+
+/**
+ * The toasts saying why what is missing will never open, once the app has
+ * finished: a location that did not resolve leaves its view without an
+ * assembly and warns or errors, and a track that failed to open errors. A
+ * warning over a missing track may be about something else.
+ */
+function refusals(
+  { ready, census, toasts }: SessionRead,
+  assembly: string | undefined,
+  trackIds: string[],
+) {
+  if (!ready || !census?.views) {
+    return []
+  }
+  const noAssembly =
+    assembly !== undefined && !census.assemblies.includes(assembly)
+  const noTrack = trackIds.some(id => !census.trackIds.includes(id))
+  return toasts
+    .filter(
+      ({ level }) =>
+        (level === 'error' && (noAssembly || noTrack)) ||
+        (level === 'warning' && noAssembly),
+    )
+    .map(({ text }) => text)
 }
 
 /**
  * Wait until the census shows the assembly and tracks that were asked for.
- * Throws at once with the app's message if it could not load, and on timeout
+ * Throws with the app's message at once if it could not load, and within a
+ * second or so if it finished without opening them and said why; on timeout,
  * with what the census held instead.
  */
 export async function waitForSession(
@@ -86,6 +129,7 @@ export async function waitForSession(
 ) {
   let last: SessionCensus | undefined
   const notices = new Set<string>()
+  let refusedSince: number | undefined
   const reached = await holdTrue(
     async () => {
       const read = await queryWhileOpen(
@@ -96,11 +140,24 @@ export async function waitForSession(
       if (read?.failure) {
         throw new Error(`JBrowse could not load: ${read.failure}`)
       }
-      for (const notice of read?.notices ?? []) {
-        notices.add(notice)
+      for (const { text } of read?.toasts ?? []) {
+        notices.add(text)
       }
       const census = read?.census
       last = census
+      const refused = read ? refusals(read, assembly, trackIds) : []
+      refusedSince = refused.length ? (refusedSince ?? Date.now()) : undefined
+      if (
+        refusedSince !== undefined &&
+        Date.now() - refusedSince >= REFUSED_HOLD_MS
+      ) {
+        const unopened = trackIds.filter(id => !census?.trackIds.includes(id))
+        throw new Error(
+          `JBrowse could not open what was asked for: ${refused.join(' | ')}${
+            unopened.length ? ` (not open: ${unopened.join(', ')})` : ''
+          }.`,
+        )
+      }
       return (
         !!census &&
         census.views >= minViews &&

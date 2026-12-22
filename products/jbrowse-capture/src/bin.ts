@@ -83,7 +83,8 @@ OTHER
   --json                print the result on stdout as JSON instead: the image,
                         its URL, what did not settle, and the session as
                         jb.sessionSummary() describes it (each view's visible
-                        region, each track's display, height and any error)
+                        region, each track's display, height and any error).
+                        A failed capture prints ok: false and its error
   --verbose             print browser console output and uncaught errors
                         (GPU noise filtered)
   --version, -v         the package version
@@ -256,9 +257,18 @@ async function main() {
     ...captureOptions(args),
     out: args.out,
     headless: !args.headed,
+  }).catch((error: unknown) => {
+    if (args.json) {
+      printJson({
+        ok: false,
+        out: args.out,
+        error: error instanceof Error ? error.message : String(error),
+      })
+    }
+    throw error
   })
   if (args.json) {
-    printJson({ out: args.out, ...result })
+    printJson({ ok: true, out: args.out, ...result })
   } else {
     console.log(`wrote ${args.out}`)
     console.log(`from  ${result.url}`)

@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 
 import { assertValidAnnotations } from './annotationSpec.ts'
 import { drawAnnotations } from './annotations.ts'
@@ -231,9 +231,9 @@ async function shoot(
   { out, fullPage = false, annotations, ...openOptions }: CaptureOptions,
 ) {
   let report = opened
-  const overflow = fullPage ? await page.evaluate(sessionOverflowInPage) : 0
+  const overflow = await page.evaluate(sessionOverflowInPage)
   const viewport = page.viewport()
-  if (viewport && overflow > 0) {
+  if (fullPage && viewport && overflow > 0) {
     await page.setViewport({
       ...viewport,
       height: viewport.height + overflow,
@@ -249,7 +249,15 @@ async function shoot(
     image,
     session,
     ...report,
-    notices: [...report.notices, ...contextLossesSinceReady()],
+    notices: [
+      ...report.notices,
+      ...(!fullPage && overflow > 0
+        ? [
+            `${overflow}px of the session is below the image: pass fullPage (--fullPage) or a greater height to show it`,
+          ]
+        : []),
+      ...contextLossesSinceReady(),
+    ],
   }
 }
 
@@ -293,6 +301,16 @@ export async function captureBatch(
   captures: CaptureOptions[],
   { concurrency = 4, onResult, ...launch }: BatchOptions = {},
 ): Promise<BatchResult[]> {
+  const outs = new Set<string>()
+  for (const { out } of captures) {
+    if (out) {
+      const path = resolve(out)
+      if (outs.has(path)) {
+        throw new Error(`two captures write the same image, "${out}"`)
+      }
+      outs.add(path)
+    }
+  }
   for (const capture of captures) {
     assertCapturable(capture)
   }
