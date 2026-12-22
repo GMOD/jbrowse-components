@@ -93,6 +93,10 @@ export class Gff3Feature implements Feature {
       case 'subfeatures': {
         return this.children()
       }
+      case 'originCut': {
+        const { originCut }: OriginPiece = this.data
+        return originCut
+      }
       case 'parent': {
         return this.parentFeature
       }
@@ -180,8 +184,13 @@ export class Gff3Feature implements Feature {
   // the eight parsed columns, without the raw attribute text or the nested
   // features, both of which the serialized form carries differently
   private columns() {
-    const { attributeString, subfeatures, sourceIndex, ...rest }: OriginPiece =
-      this.data
+    const {
+      attributeString,
+      subfeatures,
+      sourceIndex,
+      originCut,
+      ...rest
+    }: OriginPiece = this.data
     return rest
   }
 

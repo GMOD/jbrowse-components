@@ -19,8 +19,9 @@ import type { FeatureLayout } from '../types.ts'
 // clinical report would use and a walk visits bases 5'→3'. Undefined unless the
 // glyph is transcript-shaped: a match → match_part chain has blocks, not exons,
 // and numbering them "exon 3/7" would be a lie. Undefined too for a transcript
-// with no strand, which has no 5' end to count from, and for a trans-spliced
-// one, whose exons are not transcribed in genome order.
+// with no strand, which has no 5' end to count from, for a trans-spliced one,
+// whose exons are not transcribed in genome order, and for a piece of one cut at
+// a circular origin, which holds some of the exons.
 //
 // The coding extent is the outer min/max over the CDS rows rather than each
 // segment: the exonic walk that turns this into a c. position skips introns, so
@@ -63,7 +64,12 @@ export function transcriptCoords(
     spans = [...transcribedSpans(feature), ...stopCodon]
   }
   const merged = mergeSpans(spans)
-  if (merged.length === 0 || !strand || isTransSpliced(feature)) {
+  if (
+    merged.length === 0 ||
+    !strand ||
+    feature.get('originCut') !== undefined ||
+    isTransSpliced(feature)
+  ) {
     return undefined
   }
   if (strand === -1) {

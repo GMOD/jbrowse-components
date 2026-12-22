@@ -122,20 +122,29 @@ export function transcriptTranslExcept(transcript: Feature) {
     : undefined
 }
 
+function cutAt5Prime(feature: Feature) {
+  const cut = feature.get('strand') === -1 ? 'end' : 'start'
+  return feature.get('originCut') === cut
+}
+
 /**
- * Whether NCBI's GFF3 marks a feature's 5' end as lying past what is annotated:
- * a `.` in the `start_range=.,N` of a plus-strand feature or the
- * `end_range=N,.` of a minus-strand one.
+ * Whether a feature's 5' end lies past where the feature begins: an adapter cut
+ * it off at a circular origin (`originCut`), or NCBI's GFF3 puts a `.` in the
+ * `start_range=.,N` of a plus-strand feature or the `end_range=N,.` of a
+ * minus-strand one.
  */
 function isOpenAt5Prime(feature: Feature) {
   const range = feature.get('strand') === -1 ? 'end_range' : 'start_range'
-  return String(feature.get(range)).split(',').includes('.')
+  return (
+    cutAt5Prime(feature) || String(feature.get(range)).split(',').includes('.')
+  )
 }
 
 /**
  * Whether a transcript's first coding base is known not to begin its start
  * codon, so its first codon reads as the residue it codes for: its 5'-most CDS
- * is open there, or GENCODE or Ensembl tags it `cds_start_NF`.
+ * is open there, GENCODE or Ensembl tags it `cds_start_NF`, or the transcript
+ * lost its 5' end at a circular origin, and its first CDS rows may be there.
  */
 export function lacksStartCodon(transcript: Feature) {
   const rows = subfeatures(transcript)
@@ -145,6 +154,7 @@ export function lacksStartCodon(transcript: Feature) {
     (transcript.get('strand') === -1 ? rows.at(-1) : rows[0]) ?? transcript
   return (
     isOpenAt5Prime(first) ||
+    cutAt5Prime(transcript) ||
     [transcript, first].some(f =>
       String(f.get('tag')).split(',').includes('cds_start_NF'),
     )

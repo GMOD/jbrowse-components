@@ -11,6 +11,7 @@ function mockFeature(opts: {
   end: number
   strand?: number
   exception?: string
+  originCut?: 'start' | 'end'
   subfeatures?: Feature[]
 }): Feature {
   const { type, start, end, strand = 1, subfeatures = [], ...rest } = opts
@@ -296,5 +297,19 @@ describe('transcriptCoords', () => {
       ],
     })
     expect(coordsOf(marked)).toBeUndefined()
+  })
+
+  it('reports nothing for either piece of a transcript cut at a circular origin', () => {
+    const piece = (originCut?: 'start' | 'end') =>
+      mockFeature({
+        type: 'mRNA',
+        start: 0,
+        end: 100,
+        originCut,
+        subfeatures: [mockFeature({ type: 'CDS', start: 0, end: 100 })],
+      })
+    expect(coordsOf(piece())).toBeDefined()
+    expect(coordsOf(piece('end'))).toBeUndefined()
+    expect(coordsOf(piece('start'))).toBeUndefined()
   })
 })

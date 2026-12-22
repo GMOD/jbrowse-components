@@ -37,7 +37,7 @@ function clip(
   end: number,
   shift: number,
   inheritedStrand?: number,
-): LazyGffFeature | undefined {
+): OriginPiece | undefined {
   const from = Math.max(feature.start, start)
   const to = Math.min(feature.end, end)
   const strand = feature.strand ?? inheritedStrand
@@ -48,6 +48,8 @@ function clip(
         ...feature,
         start: from - shift,
         end: to - shift,
+        originCut:
+          to < feature.end ? 'end' : from > feature.start ? 'start' : undefined,
         phase:
           feature.phase === undefined
             ? undefined
@@ -65,9 +67,15 @@ function clip(
  * children that fall in it, so each records `sourceIndex`, its place among its
  * parent's children in the file, and a piece's child ids name the same
  * children the whole feature's do (`wholeSubfeatureId`).
+ *
+ * `originCut` is the end the piece lost, a child wholly on one side having lost
+ * none. `Gff3Feature` answers `get('originCut')` with it, so a reader numbering
+ * bases or codons from the 5' end knows they start elsewhere, and leaves it out
+ * of the serialized feature, as it is no attribute of the file's.
  */
 export interface OriginPiece extends LazyGffFeature {
   sourceIndex?: number
+  originCut?: 'start' | 'end'
 }
 
 export interface Candidate {

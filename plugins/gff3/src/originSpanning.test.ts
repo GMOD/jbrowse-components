@@ -9,6 +9,7 @@ import {
   wholeSubfeatureId,
 } from '@jbrowse/core/util/originCut'
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
+import { lacksStartCodon } from '@jbrowse/core/util/translateTranscript'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
@@ -156,6 +157,41 @@ describe.each(Object.entries(adapters))('%s', (_name, make) => {
     expect(cdsPhase(tail, 1)).toBe(1)
     expect(cdsPhase(head, -1)).toBe(1)
     expect(cdsPhase(tail, -1)).toBe(2)
+  })
+
+  test('a piece knows which end it lost, a child on one side of the origin having lost none', async () => {
+    const cuts = (f: Feature): unknown[] => [
+      f.get('originCut'),
+      ...(f.get('subfeatures') ?? []).map(cuts),
+    ]
+    const gene = async (start: number, end: number, refName: string) =>
+      (await fetch(start, end, refName)).find(f => f.get('type') === 'gene')!
+    expect(cuts(await gene(985, 1000, 'pCds'))).toEqual(['end', ['end']])
+    expect(cuts(await gene(0, 10, 'pCds'))).toEqual(['start', ['start']])
+    expect(cuts(await gene(960, 1000, 'pTest'))).toEqual([
+      'end',
+      ['end', [undefined]],
+    ])
+    expect(cuts(await gene(200, 250, 'pTest'))).toEqual([undefined])
+  })
+
+  test('the end a piece lost stays out of what it serializes to', async () => {
+    const [gene] = (await fetch(0, 30, 'pCds')).filter(
+      f => f.get('type') === 'gene',
+    )
+    expect(gene!.get('originCut')).toBe('start')
+    expect(JSON.stringify(gene!.toJSON())).not.toContain('originCut')
+  })
+
+  test('the piece of a gene holding its 5′ end alone has its start codon', async () => {
+    const lacks = async (start: number, end: number) =>
+      Object.fromEntries(
+        (await fetch(start, end, 'pCds'))
+          .filter(f => f.get('type') === 'gene')
+          .map(f => [f.get('strand'), lacksStartCodon(f)]),
+      )
+    expect(await lacks(985, 1000)).toEqual({ 1: false, '-1': true })
+    expect(await lacks(0, 30)).toEqual({ 1: true, '-1': false })
   })
 
   test('asked for whole features, a window at the start answers each one uncut under its own id', async () => {
