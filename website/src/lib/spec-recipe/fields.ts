@@ -114,6 +114,9 @@ export interface FieldContext {
   // menu on different displays — without it they can only be written for one
   // display and be silently wrong on the rest.
   displayType?: string
+  // the track's adapter, for a recipe whose menu depends on how many sources
+  // the file holds
+  adapterType?: string
   // The view a viewFields recipe is describing. Same purpose one level up: a
   // field like colorBy means a different control on a synteny view than on any
   // other, and unlike a track entry a view always names its own type.
@@ -449,23 +452,25 @@ function colorStep(
     return hicColorStep(scale)
   }
   if (displayType === 'LinearWiggleDisplay') {
-    // the swatches are a single-source plot's, whose row carries no arrangement
-    const editor = `${TRACK_MENU} → Edit colors...`
     // Two swatches say a constant and a two-sided cut. A ramp, several cuts or
     // a color per source is more than they can express, and Edit plot is
-    // where the whole channel goes. The field unset is the score.
+    // where the whole channel goes. The field unset is the score. The drawer
+    // shows swatches for one source only, which a BigWig is sure to be; a
+    // bedGraph's columns are each a source.
     const constant = color?.field === undefined && !asRecord(color?.scale)
-    return constant ||
+    const twoColors =
+      constant ||
       ((color?.field ?? 'score') === 'score' &&
         scale.type === 'threshold' &&
         (asList(scale.domain) ?? []).length <= 1)
+    return twoColors && context.adapterType === 'BigWigAdapter'
       ? {
-          path: `${editor} → the plot color swatches`,
-          note: "The two colors the plot is drawn in, above and below the baseline; both the same paints a flat plot. A track with several subtracks holds them under Edit plot... in the drawer's ⋮.",
+          path: `${TRACK_MENU} → Edit colors... → the plot color swatches`,
+          note: 'The two colors the plot is drawn in, above and below the baseline; both the same paints a flat plot.',
         }
       : {
           path: `${TRACK_MENU} → Advanced → Edit plot...`,
-          note: 'More than two swatches can say, so Edit plot writes the whole color channel.',
+          note: 'Edit plot writes the whole color channel.',
         }
   }
   const field = asString(color?.field)

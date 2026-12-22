@@ -355,6 +355,7 @@ function trackStep(
   const context: FieldContext = {
     noun: trackNoun(info?.type, displayType),
     displayType,
+    adapterType: info?.adapterType,
   }
   // The track's own display config first, the spec's settings over it. Then
   // an arrangement, and the per-field walk over what it did not claim: the

@@ -1,7 +1,11 @@
 import { trackFields } from './fields.ts'
 
-function colorStep(value: unknown, displayType: string) {
-  const step = trackFields['encoding.color']!(value, { noun: 'feature', displayType })
+function colorStep(value: unknown, displayType: string, adapterType?: string) {
+  const step = trackFields['encoding.color']!(value, {
+    noun: 'feature',
+    displayType,
+    adapterType,
+  })
   return Array.isArray(step) ? undefined : step
 }
 
@@ -40,6 +44,19 @@ test('a wiggle cut at one point is the two plot swatches', () => {
     colorStep(
       { scale: { type: 'threshold', domain: [0], range: ['blue', 'red'] } },
       'LinearWiggleDisplay',
+      'BigWigAdapter',
     )?.path,
   ).toBe('Track menu → Edit colors... → the plot color swatches')
+})
+
+// the tcga/cohort_cnv_genome recurrence track: gain and loss columns are two
+// sources, so its drawer lists rows and has no swatches
+test('a two-sided cut over a bedGraph goes to Edit plot', () => {
+  expect(
+    colorStep(
+      { scale: { type: 'threshold', range: ['#2166ac', '#b2182b'] } },
+      'LinearWiggleDisplay',
+      'BedGraphTabixAdapter',
+    )?.path,
+  ).toBe('Track menu → Advanced → Edit plot...')
 })
