@@ -327,3 +327,24 @@ describe('exonIntervals', () => {
     ])
   })
 })
+
+describe('a gene whose proteins are each a CDS over rows of their own', () => {
+  const protein = (...rows: [number, number][]) =>
+    feat({
+      type: 'CDS',
+      start: rows[0]![0],
+      end: rows.at(-1)![1],
+      subfeatures: rows.map(([start, end]) => part('CDS', start, end)),
+    })
+  const a = protein([0, 100], [300, 400])
+  const b = protein([0, 90], [300, 400])
+
+  it('has its proteins for transcripts', () => {
+    expect(getTranscripts(feat({ subfeatures: [a, b] }))).toEqual([a, b])
+  })
+
+  it('offers the intron they share', () => {
+    const gene = feat({ type: 'gene', subfeatures: [a, b] })
+    expect(collapsibleIntronsOf(gene)).toBe(true)
+  })
+})

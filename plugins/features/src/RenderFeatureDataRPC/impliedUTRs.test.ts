@@ -4,12 +4,12 @@ import { impliedUTRs } from './impliedUTRs.ts'
 
 function transcript(
   subs: { type: string; start: number; end: number }[],
-  { start = 100, end = 500, strand = 1 } = {},
+  { type = 'mRNA', start = 100, end = 500, strand = 1 } = {},
 ) {
   return new SimpleFeature({
     uniqueId: 'tx',
     refName: 'chr1',
-    type: 'mRNA',
+    type,
     start,
     end,
     strand,
@@ -238,4 +238,11 @@ describe('stop_codon rows with no exons imply what the exons would', () => {
     expect(utrRows(all, -1)).toEqual(minus)
     expect(utrRows([...all, ...exons], -1)).toEqual(minus)
   })
+})
+
+// its last row ends in the intron the origin falls in
+test('a CDS over rows of its own implies none, though it is cut past its last row', () => {
+  expect(
+    spans(transcript([{ type: 'CDS', start: 100, end: 300 }], { type: 'CDS' })),
+  ).toEqual([])
 })

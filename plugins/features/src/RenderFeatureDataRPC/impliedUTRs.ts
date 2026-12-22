@@ -75,7 +75,7 @@ export function impliedUTRs(
       codeEnd = Math.max(codeEnd, sub.get('end'))
     }
   }
-  if (codeStart === Infinity) {
+  if (codeStart === Infinity || isCDS(transcript)) {
     return []
   }
   const named = subs.filter(isUTR).map(spanOf)

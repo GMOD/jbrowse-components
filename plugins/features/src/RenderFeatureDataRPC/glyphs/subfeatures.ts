@@ -6,9 +6,10 @@ import {
 
 import { uncutFeatureId } from '../../shared/uncutFeatureId.ts'
 import { reservesBelowLabelRow } from '../labelUtils.ts'
-import { featureType, getSubfeatures } from '../util.ts'
+import { featureType, getSubfeatures, isCDS, isUTR } from '../util.ts'
 import { findGlyph } from './findGlyph.ts'
-import { TRANSCRIPT_PADDING_RATIO } from './glyphUtils.ts'
+import { TRANSCRIPT_PADDING_RATIO, hasCDSSubfeature } from './glyphUtils.ts'
+import { isPolyprotein } from './matureProteinRegion.ts'
 
 import type { DisplayConfig } from '../renderConfig.ts'
 import type { IsoformStack } from '../rpcTypes.ts'
@@ -175,6 +176,27 @@ function buildIsoformStack({
   }
 }
 
+/**
+ * Whether a gene holds its proteins with no transcript between, each a CDS over
+ * its own rows, as an adapter gives one whose CDS rows name several.
+ */
+export function stacksProteins(gene: Feature) {
+  return getSubfeatures(gene).some(
+    sub => isCDS(sub) && hasCDSSubfeature(sub) && !isPolyprotein(sub),
+  )
+}
+
+// the parts `getSubparts` draws of a gene on one row, or every intron and signal
+// beside the proteins would take a row
+function stackedChildren(gene: Feature) {
+  const subs = getSubfeatures(gene)
+  return stacksProteins(gene)
+    ? subs.filter(
+        sub => isCDS(sub) || isUTR(sub) || getSubfeatures(sub).length > 0,
+      )
+    : [...subs]
+}
+
 export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
   const { feature, config } = args
   const { transcriptMode } = config
@@ -183,7 +205,7 @@ export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
   // whatever height its own glyph resolved.
   const heightPx = args.config.featureHeight
 
-  let subfeatures = [...getSubfeatures(feature)]
+  let subfeatures = stackedChildren(feature)
 
   const scores = scoreIsoforms(subfeatures, config)
 

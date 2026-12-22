@@ -836,3 +836,36 @@ describe('a placement box beside the lane annotation', () => {
     }
   })
 })
+
+test('geneGlyphShape draws a gene of several proteins whole, each by its rows', () => {
+  const row = (uniqueId: string, start: number, end: number) => ({
+    uniqueId,
+    refName: 'chr1',
+    start,
+    end,
+    type: 'CDS',
+  })
+  const operonlike = new SimpleFeature({
+    uniqueId: 'gene12',
+    refName: 'chr1',
+    start: 50,
+    end: 900,
+    strand: 1,
+    type: 'gene',
+    subfeatures: [
+      {
+        ...row('a', 100, 400),
+        subfeatures: [row('a0', 100, 200), row('a1', 300, 400)],
+      },
+      { ...row('b', 500, 900), subfeatures: [row('b0', 500, 900)] },
+    ],
+  })
+  expect(shapeOf(operonlike)).toEqual({
+    full: [
+      [100, 200],
+      [300, 400],
+      [500, 900],
+    ],
+    thin: [[50, 100]],
+  })
+})

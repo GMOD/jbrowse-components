@@ -937,3 +937,35 @@ test('a gene opened to all its isoforms opens the piece past a circular origin t
   expect(childCount('g', new Set(['g']))).toBe(3)
   expect(childCount('g-origin', new Set(['g']))).toBe(3)
 })
+
+test('a gene stacking its proteins leaves out its loose introns and signals, and keeps its UTRs and transcripts', () => {
+  const at = (
+    type: string,
+    start: number,
+    end: number,
+    subfeatures?: Feature[],
+  ) => mockFeature({ type, name: `${type}${start}`, start, end, subfeatures })
+  const loose = [
+    at('TATA_box', 90, 96),
+    at('five_prime_UTR', 96, 100),
+    at('intron', 200, 300),
+    at('mRNA', 90, 500, [at('exon', 90, 500)]),
+  ]
+  const drawnTypes = (cds: Feature) =>
+    layoutSubfeatures({
+      feature: at('gene', 90, 500, [...loose, cds]),
+      config: mockDisplayConfig({ transcriptMode: 'all' }),
+      jexl: createJexlInstance(),
+    })
+      .children.map(c => c.feature.get('type'))
+      .toSorted()
+  const rows = [at('CDS', 100, 200), at('CDS', 300, 400)]
+  expect(drawnTypes(at('CDS', 100, 400, rows))).toEqual([
+    'CDS',
+    'five_prime_UTR',
+    'mRNA',
+  ])
+  expect(
+    drawnTypes(at('CDS', 100, 400, [...rows, at('mat_peptide', 100, 200)])),
+  ).toHaveLength(5)
+})
