@@ -1,4 +1,4 @@
-import { chrBpLabel, indexSnpLabel } from './parseChrBp.ts'
+import { chrBpLabel, indexSnpLabel } from './indexSnp.ts'
 
 test('a locus label carries thousands commas, as the right-click row shows', () => {
   expect(chrBpLabel({ refName: 'chr2', bp: 191_958_656 })).toBe(

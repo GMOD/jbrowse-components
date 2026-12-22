@@ -2,7 +2,9 @@ import { isJexl, stringToJexlExpression } from '@jbrowse/core/util/jexlStrings'
 
 import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 
-const negLog10 = (p: number) => -Math.log10(Math.max(p, Number.MIN_VALUE))
+// a negative p is a missing-value code such as -9, never the clamp's top hit
+const negLog10 = (p: number) =>
+  p < 0 ? NaN : -Math.log10(Math.max(p, Number.MIN_VALUE))
 
 const MIN_NORMAL_DOUBLE = 2.2250738585072014e-308
 

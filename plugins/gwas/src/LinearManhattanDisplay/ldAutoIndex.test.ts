@@ -141,6 +141,11 @@ describe('LinearManhattanDisplay LD auto-index', () => {
         disabled: true,
         disabledHelpText: 'The index SNP is already the top hit',
       })
+      display.setLdColoring(false)
+      expect(item()).toMatchObject({
+        disabled: true,
+        disabledHelpText: 'Turn on "Color by LD to index SNP" first',
+      })
     })
 
     it('keeps a restored index the top hit would replace', async () => {
@@ -314,9 +319,7 @@ describe('LinearManhattanDisplay LD auto-index', () => {
       marks: [
         {
           mark: 'point',
-          transform: [
-            { type: 'filter', expr: "jexl:feature.ld_role != 'index'" },
-          ],
+          filter: [{ field: 'ld_role', noneOf: ['index'] }],
           encoding: { y: 'score', color: LD_COLOR },
         },
       ],

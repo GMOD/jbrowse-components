@@ -7,6 +7,10 @@ import { defer, firstValueFrom, forkJoin, mergeMap, of, toArray } from 'rxjs'
 
 import { LD_FIELD, LD_ROLE_FIELD } from './ldFields.ts'
 import { joinLd, ldOfIndex, ldToIndex } from './ldJoin.ts'
+import {
+  MISSING_SCORE_COLUMN_FACT,
+  missingScoreColumn,
+} from './missingScoreColumn.ts'
 import { getScoreTransform } from './scoreTransforms.ts'
 import { TOP_HIT_FACT, topHitsOf } from './topHit.ts'
 
@@ -95,6 +99,17 @@ export default class GWASAdapter extends BedTabixAdapter {
       : column
   }
 
+  private async missingScoreColumn() {
+    const [column, fields] = await Promise.all([
+      this.getScoreColumn(),
+      this.getAutoSqlFields(),
+    ])
+    const names = fields.map(f => f.name)
+    return column === '' || names.includes(column)
+      ? undefined
+      : missingScoreColumn(this.config.scoreColumn, names)
+  }
+
   protected override featureOf(data: BedFeatureData, scoreColumn: string) {
     const transform = this.scoreTransform
     if (transform && data.score !== undefined) {
@@ -125,8 +140,9 @@ export default class GWASAdapter extends BedTabixAdapter {
     return forkJoin([
       ld ? defer(() => this.ldToIndex(ld, region, opts)) : of(undefined),
       super.getFeatures(region, opts).pipe(toArray()),
+      facts ? defer(() => this.missingScoreColumn()) : of(undefined),
     ]).pipe(
-      mergeMap(([lookup, loaded]) => {
+      mergeMap(([lookup, loaded, missing]) => {
         const { joined, notice } =
           ld && lookup
             ? joinLd(loaded, lookup, ld)
@@ -135,7 +151,10 @@ export default class GWASAdapter extends BedTabixAdapter {
           opts.notices?.push(notice)
         }
         const features = loaded.map((f, i) => this.joined(f, joined[i]))
-        if (facts) {
+        if (facts && missing) {
+          facts[MISSING_SCORE_COLUMN_FACT] = missing
+        }
+        if (facts && this.ldAdapterConfig) {
           facts[TOP_HIT_FACT] = topHitsOf(features, region)
         }
         return features

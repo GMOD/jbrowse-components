@@ -67,6 +67,13 @@ test('negLog10 clamps a p of 0 to a large finite value', () => {
   expect(v).toBeGreaterThan(300)
 })
 
+test('negLog10 plots no negative p, which is a missing-value code', () => {
+  const t = getScoreTransform('negLog10')!
+  for (const code of ['-9', '-1', '-99', '-1e-400']) {
+    expect(t(Number(code), code)).toBeNaN()
+  }
+})
+
 test('negLog10FromLn maps a natural-log p-value to -log10(p)', () => {
   const t = getScoreTransform('negLog10FromLn')!
   // ln(0.01) -> 2, matching negLog10(0.01)

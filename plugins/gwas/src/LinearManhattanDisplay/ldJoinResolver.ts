@@ -1,7 +1,7 @@
 import { getSession } from '@jbrowse/core/util'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 
-import { placeIndexSnp } from './parseChrBp.ts'
+import { placeIndexSnp } from './indexSnp.ts'
 
 import type { LdJoin } from '../GWASAdapter/ldJoin.ts'
 import type { Region } from '@jbrowse/core/util'

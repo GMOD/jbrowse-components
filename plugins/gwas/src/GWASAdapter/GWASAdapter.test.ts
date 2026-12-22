@@ -8,6 +8,7 @@ import { toArray } from 'rxjs/operators'
 import GWASAdapter from './GWASAdapter.ts'
 import GWASAdapterConfigSchema from './configSchema.ts'
 import { INDEX_SNP_MISSING, sparseIndexNotice } from './ldJoin.ts'
+import { readMissingScoreColumn } from './missingScoreColumn.ts'
 import {
   SLE_ADAPTER,
   SLE_INDEX_START,
@@ -15,7 +16,7 @@ import {
   SleLDAdapter,
   slePluginManager,
 } from './sle.fixture.ts'
-import { readTopHits } from './topHit.ts'
+import { TOP_HIT_FACT, readTopHits } from './topHit.ts'
 
 import type { GWASFetchOptions, LdJoin } from './ldJoin.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -33,8 +34,8 @@ const headerless =
 const scoreBetas =
   require.resolve('../../../../test_data/gwas/score_betas.tsv.gz')
 
-async function scoresOf(file: string, conf: Record<string, unknown>) {
-  const adapter = new GWASAdapter(
+function adapterOver(file: string, conf: Record<string, unknown>) {
+  return new GWASAdapter(
     GWASAdapterConfigSchema.create(
       {
         bedGzLocation: { localPath: file, locationType: 'LocalPathLocation' },
@@ -51,17 +52,23 @@ async function scoresOf(file: string, conf: Record<string, unknown>) {
     undefined,
     pluginManager,
   )
+}
+
+const REGION = { refName: 'ctgA', start: 0, end: 200, assemblyName: 'volvox' }
+
+async function scoresOf(file: string, conf: Record<string, unknown>) {
   const features = await firstValueFrom(
-    adapter
-      .getFeatures({
-        refName: 'ctgA',
-        start: 0,
-        end: 200,
-        assemblyName: 'volvox',
-      })
-      .pipe(toArray()),
+    adapterOver(file, conf).getFeatures(REGION).pipe(toArray()),
   )
   return features.map(f => f.get('score'))
+}
+
+async function factsOf(file: string, conf: Record<string, unknown>) {
+  const facts: Record<string, unknown> = {}
+  await firstValueFrom(
+    adapterOver(file, conf).getFeatures(REGION, { facts }).pipe(toArray()),
+  )
+  return facts
 }
 
 const scores = async (scoreTransform: string) =>
@@ -95,6 +102,36 @@ test('a header file lacking the configured column reads no score, not its BED sc
     undefined,
   ])
   expect(await scoresOf(scoreBetas, {})).toEqual([7.3, 2.5])
+})
+
+test('a score column the file lacks is reported with the columns it has', async () => {
+  expect(readMissingScoreColumn(await factsOf(underflow, {}))).toBe(
+    'The file has no "neg_log_pvalue" column to plot: set the adapter\'s scoreColumn to one of its columns (name, pval)',
+  )
+  const autoSql = `table gwas "p" (
+string chrom; "c"
+uint chromStart; "s"
+uint chromEnd; "e"
+string name; "n"
+string pval; "p"
+)`
+  expect(
+    readMissingScoreColumn(
+      await factsOf(headerless, { autoSql, scoreColumn: 'pvall' }),
+    ),
+  ).toMatch(/^The file has no "pvall" column/)
+  for (const [file, conf] of [
+    [underflow, { scoreColumn: 'pval' }],
+    [underflow, { scoreColumn: '' }],
+    [headerless, {}],
+    [scoreBetas, {}],
+  ] as const) {
+    expect(readMissingScoreColumn(await factsOf(file, conf))).toBeUndefined()
+  }
+})
+
+test('no top hit is read for a file with no ldAdapter to join', async () => {
+  expect(await factsOf(volvox, {})).not.toHaveProperty(TOP_HIT_FACT)
 })
 
 test('a named score column the file declares is read over its BED score', async () => {

@@ -10,7 +10,9 @@ import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
 import { LD_FIELD, LD_ROLE_FIELD } from '../GWASAdapter/ldFields.ts'
 import { LD_WINDOW_BP } from '../GWASAdapter/ldJoin.ts'
+import { readMissingScoreColumn } from '../GWASAdapter/missingScoreColumn.ts'
 import { readTopHits } from '../GWASAdapter/topHit.ts'
+import { chrBpLabel, indexSnpLabel, placeIndexSnp } from './indexSnp.ts'
 import { ldJoinFor } from './ldJoinResolver.ts'
 import {
   colorsByLd,
@@ -20,7 +22,6 @@ import {
   withLd,
   withoutLd,
 } from './ldPlot.ts'
-import { chrBpLabel, indexSnpLabel, placeIndexSnp } from './parseChrBp.ts'
 
 import type { LdJoin } from '../GWASAdapter/ldJoin.ts'
 import type { LinearManhattanDisplayConfigModel } from './configSchemaFactory.ts'
@@ -214,11 +215,27 @@ export function stateModelFactory(
       },
       /**
        * #getter
-       * The notices the display shows. Where the plot joins LD, it shows one
-       * when no point on screen lies in the LD window of the index, so none
-       * can be colored by it.
+       * The notices the display shows: a `scoreColumn` the file lacks, where a
+       * mark plotting the score drew nothing, and where the plot joins LD, that
+       * no point on screen lies in the LD window of the index, so none can be
+       * colored by it.
        */
       get displayNotices(): string[] {
+        const { skipped, total, fields } = self.skippedFeatures
+        const missing =
+          skipped === total && fields.includes('score')
+            ? [...self.rpcDataMap.values()]
+                .map(d => readMissingScoreColumn(d.facts))
+                .find(said => said !== undefined)
+            : undefined
+        return [...(missing ? [missing] : []), ...this.ldNotices]
+      },
+      /**
+       * #getter
+       * Why the LD join colors no point on screen, where the index is the
+       * reason.
+       */
+      get ldNotices(): string[] {
         const { indexSnp, trackVisibleRegions } = self
         if (
           !self.joinsLd ||
@@ -333,12 +350,11 @@ export function stateModelFactory(
                           !self.joinsLd ||
                           !self.settledTopSnp ||
                           self.settledTopSnp === self.indexSnp,
-                        disabledHelpText:
-                          self.joinsLd &&
-                          self.settledTopSnp !== undefined &&
-                          self.settledTopSnp === self.indexSnp
+                        disabledHelpText: !self.joinsLd
+                          ? 'Turn on "Color by LD to index SNP" first'
+                          : self.settledTopSnp
                             ? 'The index SNP is already the top hit'
-                            : undefined,
+                            : 'No scored SNP is loaded on screen yet',
                         onClick: () => {
                           self.setIndexSnpToTopHit()
                         },
