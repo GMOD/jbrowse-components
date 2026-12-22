@@ -3160,6 +3160,29 @@ describe('getTrackOrderSubMenu gates items by track count and view level', () =>
     )
   })
 
+  test('only a view with no tracks offers the no-tracks message', () => {
+    const message = 'Show "No tracks active" message'
+    const showLabels = (view: LGV) =>
+      labelsOf(menuSubItems(shown(view).menuItems(), 'Show'))
+    expect(showLabels(makeView(0))).toContain(message)
+    expect(showLabels(makeView(1))).not.toContain(message)
+  })
+
+  test('a disabled row names the setting it needs', () => {
+    const view = shown(makeView(1))
+    const why = (label: string) => {
+      const item = menuSubItems(view.menuItems(), 'Show').find(
+        m => 'label' in m && m.label === label,
+      )
+      return item && 'disabled' in item && item.disabled
+        ? item.disabledHelpText
+        : undefined
+    }
+    expect(why('Show header overview')).toBeUndefined()
+    view.setHideHeader(true)
+    expect(why('Show header overview')).toBe('Needs Show header')
+  })
+
   test('only a top-level view offers to open the span in a new view', () => {
     const launchLabels = (view: LGV) => {
       return labelsOf(menuSubItems(shown(view).rubberBandMenuItems(), 'Launch'))

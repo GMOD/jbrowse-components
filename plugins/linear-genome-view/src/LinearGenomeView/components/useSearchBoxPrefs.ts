@@ -122,6 +122,7 @@ export function searchBoxMenuItems(
       checked: showSearchBoxes,
       keepMenuOpen,
       disabled,
+      disabledHelpText: 'Needs Show header',
       onClick: () => {
         setShowSearchBoxes(!showSearchBoxes)
       },
@@ -132,6 +133,7 @@ export function searchBoxMenuItems(
       checked: !sideBySide,
       keepMenuOpen,
       disabled,
+      disabledHelpText: 'Needs Show header',
       onClick: () => {
         setSideBySide(!sideBySide)
       },

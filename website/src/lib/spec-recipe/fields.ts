@@ -2316,7 +2316,7 @@ export const viewFields: Record<string, FieldRecipe> = {
     const { grid, labels } = asRecord(value) ?? {}
     const gridPath =
       viewType === 'LinearGenomeView'
-        ? 'View menu → Show → Show guidelines'
+        ? 'View menu → Show → Show gridlines'
         : settingsPath(viewType, 'Gridlines')
     const labelsPath =
       viewType === 'DotplotView' ? settingsPath(viewType, 'Tick labels') : undefined

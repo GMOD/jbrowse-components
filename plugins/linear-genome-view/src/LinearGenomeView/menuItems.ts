@@ -210,6 +210,7 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
             label: 'Fit tracks to window',
             icon: FitScreenIcon,
             disabled: !self.scrollPortExcess,
+            disabledHelpText: 'The tracks already fit',
             onClick: () => {
               self.fitTracksToWindow()
             },
@@ -253,6 +254,7 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
           self.setHideHeaderOverview(!self.hideHeaderOverview)
         },
         disabled: self.hideHeader,
+        disabledHelpText: 'Needs Show header',
       },
       ...(self.canShowCytobands
         ? [
@@ -264,6 +266,9 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
                 self.setShowCytobands(!self.showCytobands)
               },
               disabled: self.hideHeader || self.hideHeaderOverview,
+              disabledHelpText: self.hideHeader
+                ? 'Needs Show header'
+                : 'Needs Show header overview',
             },
           ]
         : []),
@@ -277,7 +282,7 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
         },
       },
       {
-        label: 'Show guidelines',
+        label: 'Show gridlines',
         type: 'checkbox',
         checked: self.axisGrid,
         onClick: () => {
@@ -292,14 +297,18 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
           self.setShowTrackOutlines(!self.showTrackOutlines)
         },
       },
-      {
-        label: 'Show no tracks active button',
-        type: 'checkbox',
-        checked: !self.hideNoTracksActive,
-        onClick: () => {
-          self.setHideNoTracksActive(!self.hideNoTracksActive)
-        },
-      },
+      ...(self.tracks.length === 0
+        ? [
+            {
+              label: 'Show "No tracks active" message',
+              type: 'checkbox' as const,
+              checked: !self.hideNoTracksActive,
+              onClick: () => {
+                self.setHideNoTracksActive(!self.hideNoTracksActive)
+              },
+            },
+          ]
+        : []),
       { type: 'subHeader', label: 'Sequence' },
       {
         label: 'Show CDS reading frame colors',
