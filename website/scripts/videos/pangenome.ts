@@ -123,7 +123,7 @@ const CLOSE_VIEW = 'button[aria-label="Close view"]'
 const OPEN_SELECTOR = 'button[title="Open track selector"]'
 const CLOSE_SELECTOR = 'button[title="Close track selector"]'
 // The config's own all-vs-all, as the reader's track list names it.
-const AVA_TRACK = 'ecoli_pggb_ava'
+const AVA_TRACK = 'ecoli_pggb_rows'
 const AVA_ENTRY = `[data-testid="htsTrackLabel-Tracks,${AVA_TRACK}"]`
 const AVA_PAIRWISE_DRAWN = displayReady(`${AVA_TRACK}-LGVSyntenyDisplay`)
 const AVA_LANES_DRAWN = displayReady(`${AVA_TRACK}-MultiWaySyntenyDisplay`)

@@ -2,9 +2,9 @@
 title: 'Build a pangenome without a reference genome (pggb)'
 sidebar_label: Pangenome (pggb)
 description:
-  Align every genome to every other with pggb, so that sequence which moved or
-  inverted in one genome stays in the pangenome, and read the graph in JBrowse
-  with odgi as rows, depth, alignments and variants
+  Align every genome to every other with pggb, so that sequence which moved in
+  one genome stays in the pangenome, and read the graph in JBrowse with odgi as
+  rows, depth, alignments and variants
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Building a graph
@@ -125,10 +125,10 @@ cp pggb/*.alignments.wfmash.paf ecoli_pggb_ava.paf
 jbrowse make-pif ecoli_pggb_ava.paf --csi
 ```
 
-```json addtrack loc=chr:4,058,001-4,100,500
+```json addtrack loc=chr:4,058,101-4,103,700
 {
   "type": "SyntenyTrack",
-  "trackId": "ecoli_pggb_ava",
+  "trackId": "ecoli_pggb_rows",
   "name": "pggb graph: strains as rows (wfmash)",
   "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
   "adapter": {
@@ -178,11 +178,11 @@ These lines in the display do it, where `[rev]` draws a row from right to left:
 {
   "rows": {
     "spans": {
-      "K12": "chr:4058001-4096500",
-      "CFT073": "chr:4583401-4616400",
-      "Sakai": "chr:4853901-4896600",
-      "NCTC86": "chr:4430251-4468700",
-      "IAI39": "chr:3218001-3259000[rev]"
+      "K12": "chr:4058101-4097700",
+      "CFT073": "chr:4583501-4617350",
+      "Sakai": "chr:4854051-4897800",
+      "NCTC86": "chr:4430351-4469900",
+      "IAI39": "chr:3216701-3262300[rev]"
     }
   }
 }
@@ -196,7 +196,8 @@ Web**. It shows the copy, **Strains as rows at the yih genes (pggb)**.
 - **IAI39 has every gene**, at 3.22 to 3.26 Mb of its chromosome where K12 has
   them at 4.06 to 4.10 Mb. Its ribbon is blue because the stretch is inverted.
 
-To see what the other graph has here, turn off this track, turn on **MC graph:
+To see what the other graph has here, open the track selector with the list
+button at the top left of the view. Turn off this track, turn on **MC graph:
 strains as rows (halSynteny)** and stay at the same place. It draws four rows.
 IAI39 has none, though its genes are in its assembly.
 
@@ -245,7 +246,7 @@ writes as `mc/ecoli.full.og` with `--odgi`, using its name for K12's sequence,
 ```json addtrack loc=chr:3,850,001-4,250,000
 {
   "type": "MultiQuantitativeTrack",
-  "trackId": "ecoli_depth_by_builder",
+  "trackId": "ecoli_strains_by_builder",
   "name": "Strains aligned to K12, by builder (odgi depth)",
   "assemblyNames": ["K12"],
   "adapter": {
@@ -312,9 +313,9 @@ pav, vs K12)**.
 
 Across the shaded 240 kb, pggb's graph has all five strains and
 Minigraph-Cactus's has four. The dips in both, near 4,070,000 and 4,090,000, are
-the _yih_ and _frv_ genes that CFT073 lacks. pggb's two peaks are _rrnC_ and
-_rrnB_, two copies of the ribosomal RNA genes, which it laid on top of each
-other.
+the genes _yihO_ to _yihT_ and the _frv_ genes, which CFT073 lacks. pggb's two
+peaks are _rrnC_ and _rrnB_, two copies of the ribosomal RNA genes, which it
+laid on top of each other.
 
 ## Find every inversion with odgi untangle {#the-same-picture-read-out-of-the-graph}
 
@@ -391,8 +392,11 @@ tabix -C -p bed ecoli_pggb_untangle_rows.bed.gz
 }
 ```
 
-For the lower panel, choose **Add → Dotplot view** with K12 and IAI39, and pick
-**pggb graph: synteny from the graph (odgi untangle)**.
+Turn off the depth and presence, type `chr:1-4,641,652`, and turn on **pggb
+graph: untangle per strain (orientation, vs K12)**. For the lower panel, choose
+**Add → Dotplot view**, click **Manual**, set the X axis to K12 and the Y axis
+to IAI39, pick **pggb graph: synteny from the graph (odgi untangle)**, and click
+**Launch**.
 
 <Figure caption="Each strain's direction against K12 over the whole chromosome, and IAI39 against K12 as a dotplot. Each box color marks one stretch in both panels." src="/img/pangenome/pggb_untangle_inversion.png" links="Rows=pangenome/pggb_untangle_rows,Dotplot=pangenome/pggb_untangle_dotplot" />
 
@@ -480,9 +484,9 @@ python3 odgi_similarity_to_newick.py ecoli_pggb_similarity.tsv ecoli_pggb.nh
 }
 ```
 
-Turn off the depth and presence, type `chr:4,540,000-4,600,000`, and turn on
-**K12 genes**, **pggb graph: pangenome variants (vs K12)** and **pggb graph:
-whole-genome alignment (MAF, vs K12)**.
+Close the dotplot, turn off the untangle rows, type `chr:4,540,000-4,600,000`,
+and turn on **K12 genes**, **pggb graph: pangenome variants (vs K12)** and
+**pggb graph: whole-genome alignment (MAF, vs K12)**.
 
 <Figure caption="The variants and the alignment of the strains on K12, around the genes mcrB to hsdR. A row is blank where that strain has nothing aligned to K12." src="/img/pangenome/maf.png" />
 
@@ -523,8 +527,8 @@ gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
 }
 ```
 
-Type `chr:1,291,500-1,306,500` and turn on **pggb graph (whole graph, by
-locus)** under the alignment.
+Turn off the variants, type `chr:1,291,500-1,306,500`, and turn on **pggb graph
+(whole graph, by locus)** under the alignment.
 
 <Figure caption="K12 around two insertion sequences: the alignment's rows over the graph. The arc over insH21 is the route of the strains without it." src="/img/pangenome/pggb_bubble_tier.png" />
 

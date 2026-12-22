@@ -19,8 +19,8 @@ antidote, which the reference strain N2 has and some wild strains lack.
 <Figure caption="peel-1 and zeel-1 in N2 (ce11) and three wild strains of C. elegans, one strain per row. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/worm_peel1_rows.png" />
 
 `minigraph` builds the pangenome. It looks for structural variants alone and is
-one program to install, so it suits a panel that is too large for
-Minigraph-Cactus or a question that needs no single-base variants
+one program to install, so it suits a panel you cannot give Minigraph-Cactus the
+computing time for, or a question that needs no single-base variants
 ([comparison](/docs/tutorials/pangenome_cactus#which-graph-builder)). We check
 the assemblies, build the graph, list each strain's variants, look at them in
 JBrowse, and compare one with the strain's reads.

@@ -178,13 +178,6 @@ const K12_GENES_SESSION_TRACK = {
   },
 }
 
-const K12_IS_TRACK = 'K12_insertion_sequences'
-const K12_IS_SESSION_TRACK = {
-  ...K12_GENES_SESSION_TRACK,
-  trackId: K12_IS_TRACK,
-  name: 'K12 insertion sequences',
-}
-
 // s1277 is the window's widest segment and its only one with a rank-2
 // (CFT073) allele.
 const ECOLI_WINDOW = 'chr:4,050,000-4,100,000'
@@ -583,7 +576,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     url: sessionSpec(CONFIG, {
       sessionTracks: [
         K12_GENES_SESSION_TRACK,
-        K12_IS_SESSION_TRACK,
         PGGB_MAF_SESSION_TRACK,
         PGGB_GRAPH_SESSION_TRACK,
       ],
@@ -605,12 +597,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             },
           ],
           tracks: [
-            // The full gene lane leaves out insH21's label; this lane names it.
-            {
-              trackId: K12_IS_TRACK,
-              filter: ["jexl:startsWith(get(feature,'name') || '','ins')"],
-              height: 50,
-            },
+            { trackId: 'K12_genes', height: 90 },
             {
               trackId: PGGB_MAF_TRACK,
               rows: { sort: PGGB_STRAIN_ROWS },
@@ -630,7 +617,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 695,
+    viewportHeight: 735,
     tooltip: 'hide',
     // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
     // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the
@@ -658,9 +645,9 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           loc: 'chr:1,294,900',
           fracY: 0.45,
         },
-        // in the insertion lane, under insZ's label and clear of insH21's
-        dx: 60,
-        dy: -100,
+        // in the blank over the graph's left end, off the gene lane
+        dx: -200,
+        dy: 150,
       },
     ],
   },

@@ -25,11 +25,11 @@ strain through it. To use your own assemblies, put them in the
 
 ## Pick the builder for your assemblies {#which-graph-builder}
 
-| Your panel                                                                                            | Builder          | Tutorial                               |
-| ----------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------- |
-| Assemblies of one species, one of them a good reference. You want variants of every size              | Minigraph-Cactus | This one                               |
-| Too many or too large for Minigraph-Cactus, or you only need structural variants, of 50 bp and up     | minigraph        | [](/docs/tutorials/pangenome_celegans) |
-| No genome should be the backbone, because genomes have stretches moved or inverted against each other | pggb             | [](/docs/tutorials/pangenome_ecoli)    |
+| Your panel                                                                                    | Builder          | Tutorial                               |
+| --------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------- |
+| Assemblies of one species, one of them a good reference. You want variants of every size      | Minigraph-Cactus | This one                               |
+| You only need structural variants, of 50 bp and up, or Minigraph-Cactus would take too long   | minigraph        | [](/docs/tutorials/pangenome_celegans) |
+| One genome has stretches at another place than the rest, and no genome should be the backbone | pggb             | [](/docs/tutorials/pangenome_ecoli)    |
 
 If you have a graph file already, [](/docs/tutorials/pangenome_prepare_graph)
 turns it into tracks.
@@ -98,7 +98,7 @@ named `chr`:
 
 ```bash
 # $acc: the RefSeq accession; $strain: the name the graph gives the sample
-datasets download genome accession "$acc" --filename "$strain.zip"
+datasets download genome accession "$acc" --include genome,gff3 --filename "$strain.zip"
 unzip -o "$strain.zip" -d "$strain"
 # keep the first record, the chromosome, renamed chr; the rest are plasmids
 awk '/^>/{n++; if (n == 1) print ">chr"; next} n == 1' \
@@ -132,7 +132,7 @@ in_cactus() {
 [Minigraph-Cactus](https://github.com/ComparativeGenomicsToolkit/cactus/blob/master/doc/pangenome.md)
 lays out the `--reference` genome first and aligns the others onto it. Variants
 and the graph's tracks are on that genome's coordinates, so pick the assembly
-you know best. The five strains take about five minutes on 12 cores:
+you know best. The five strains take about ten minutes on 12 cores:
 
 <!-- from: scripts/build_ecoli_pangenome_cactus.sh omits: --odgi -->
 
@@ -162,8 +162,7 @@ samtools faidx "$strain.fa.gz"
 }
 ```
 
-The rows draw each strain's genes from a gene track on that strain. For an NCBI
-assembly, add `--include genome,gff3` to the `datasets` command and rename the
+The rows draw each strain's genes from a gene track on that strain. Rename the
 chromosome in the GFF3 to `chr`:
 
 <!-- from: scripts/build_ecoli_pangenome_cactus.sh -->
@@ -237,7 +236,7 @@ its name, which genes of one pathway share in _E. coli_:
 ```json addtrack loc=chr:353,001-380,500
 {
   "type": "SyntenyTrack",
-  "trackId": "ecoli_cactus_ava",
+  "trackId": "ecoli_cactus_rows",
   "name": "MC graph: strains as rows (halSynteny)",
   "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
   "adapter": {
@@ -304,7 +303,7 @@ hides those under 50 bp, which are most of them:
 ```json addtrack loc=chr:354,901-379,900
 {
   "type": "VariantTrack",
-  "trackId": "ecoli_cactus_variants",
+  "trackId": "ecoli_cactus_variants_50bp",
   "name": "MC graph: variants of 50 bp and up (vs K12)",
   "uri": "mc/ecoli.wave.vcf.gz",
   "assemblyNames": ["K12"],
@@ -317,8 +316,9 @@ hides those under 50 bp, which are most of them:
 ```
 
 The track draws one row per strain, colored where the strain differs from K12.
-Turn off the rows, type `chr:354,901-379,900`, and turn on **K12 genes** and
-this track. They are the top two tracks of [the figure below](#open-the-graph).
+Open the track selector with the list button at the top left of the view. Turn
+off the rows, type `chr:354,901-379,900`, and turn on **K12 genes** and this
+track. They are the top two tracks of [the figure below](#open-the-graph).
 
 - CFT073's first bar is the deletion of the _cyn_ genes, and its second that of
   the _mhp_ genes.
@@ -344,15 +344,16 @@ gfa-to-tabix mc/ecoli.gfa.gz --walks --refs K12 -o ecoli_cactus
 gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12
 ```
 
-`walksUri` and `coarse` take the two files without their endings.
-`assemblyNameToPanSN` gives K12's name in the graph, where Cactus numbers the
-reference's haplotype 0:
+`walksUri` and `coarse` take the two files without their endings. A relative
+`walksUri` is read from the folder of JBrowse's `index.html`, not from
+`config.json`. `assemblyNameToPanSN` gives K12's name in the graph, where Cactus
+numbers the reference's haplotype 0:
 
 ```json addtrack loc=chr:354,901-379,900
 {
   "type": "GraphTrack",
-  "trackId": "ecoli_cactus_segments",
-  "name": "MC graph (whole graph, by locus)",
+  "trackId": "ecoli_cactus_graph",
+  "name": "Minigraph-Cactus graph (by locus)",
   "assemblyNames": ["K12"],
   "adapter": {
     "type": "GfaTabixAdapter",
@@ -367,9 +368,12 @@ reference's haplotype 0:
 }
 ```
 
-Turn on **MC graph (whole graph, by locus)** below the variants.
+Turn on **Minigraph-Cactus graph (by locus)** below the variants.
 
 <Figure caption="The lac operon on K12: its genes, each strain's variants, and the graph. Colored segments are K12's sequence, and dark ones are sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
+
+The graph runs past both ends of the window, so its genes do not line up with
+the track above. The 8.1 kb loop on the right is outside the window.
 
 The arc over the _cyn_ genes is the route of a strain without them, which the
 genotypes above name as CFT073. The dark segments under the _mhp_ genes are the
@@ -425,7 +429,7 @@ samtools index ecoli_cactus_reads.bam
 
 ```json addtrack
 {
-  "trackId": "ecoli_cactus_reads",
+  "trackId": "ecoli_cactus_kta004_reads",
   "name": "KTa004 reads mapped through the graph (vs K12)",
   "uri": "ecoli_cactus_reads.bam",
   "assemblyNames": ["K12"]

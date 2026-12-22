@@ -260,7 +260,7 @@ cp ecoli_cactus_ava.pif.gz ecoli_cactus_ava.pif.gz.csi "$APP/"
 cat > ava_track.json <<'JSON'
 {
   "type": "SyntenyTrack",
-  "trackId": "ecoli_cactus_ava",
+  "trackId": "ecoli_cactus_rows",
   "name": "MC graph: strains as rows (halSynteny)",
   "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
   "adapter": {
@@ -272,7 +272,7 @@ cat > ava_track.json <<'JSON'
   "displays": [
     {
       "type": "MultiWaySyntenyDisplay",
-      "displayId": "ecoli_cactus_ava-MultiWaySyntenyDisplay",
+      "displayId": "ecoli_cactus_rows-MultiWaySyntenyDisplay",
       "height": 440,
       "laneGeneTracks": ["{assembly}_genes"],
       "encoding": {
@@ -310,7 +310,7 @@ tabix -f -C -p vcf "$APP/ecoli_cactus.wave.vcf.gz"
 cat > variants_track.json <<'JSON'
 {
   "type": "VariantTrack",
-  "trackId": "ecoli_cactus_variants",
+  "trackId": "ecoli_cactus_variants_50bp",
   "name": "MC graph: variants of 50 bp and up (vs K12)",
   "assemblyNames": ["K12"],
   "adapter": {
@@ -331,7 +331,7 @@ jb add-track-json variants_track.json --update --out "$APP"
   --name "MC graph: pangenome depth (paths over K12)" -a K12 --load copy --force --out "$APP"
 
 # KTa004's reads, surjected onto K12
-jb add-track ecoli_cactus_reads.bam --trackId ecoli_cactus_reads \
+jb add-track ecoli_cactus_reads.bam --trackId ecoli_cactus_kta004_reads \
   --name "KTa004 reads mapped through the graph (vs K12)" -a K12 --load copy --force --out "$APP"
 
 # the graph itself, read from the walk file and drawing from the coarse tier
@@ -343,8 +343,8 @@ cp ecoli_cactus.fold50.graph.bed.gz ecoli_cactus.fold50.graph.bed.gz.tbi "$APP/"
 cat > segments_track.json <<JSON
 {
   "type": "GraphTrack",
-  "trackId": "ecoli_cactus_segments",
-  "name": "MC graph (whole graph, by locus)",
+  "trackId": "ecoli_cactus_graph",
+  "name": "Minigraph-Cactus graph (by locus)",
   "assemblyNames": ["$REF"],
   "adapter": {
     "type": "GfaTabixAdapter",
@@ -387,7 +387,7 @@ cat > session.json <<'JSON'
       "type": "LinearGenomeView",
       "assembly": "K12",
       "loc": "chr:353,001-380,500",
-      "tracks": ["ecoli_cactus_ava"]
+      "tracks": ["ecoli_cactus_rows"]
     }
   ]
 }

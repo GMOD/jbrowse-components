@@ -482,7 +482,7 @@ cp ecoli_pggb_ava.pif.gz ecoli_pggb_ava.pif.gz.csi "$APP/"
 cat > ava_track.json <<'JSON'
 {
   "type": "SyntenyTrack",
-  "trackId": "ecoli_pggb_ava",
+  "trackId": "ecoli_pggb_rows",
   "name": "pggb graph: strains as rows (wfmash)",
   "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
   "adapter": {
@@ -494,7 +494,7 @@ cat > ava_track.json <<'JSON'
   "displays": [
     {
       "type": "MultiWaySyntenyDisplay",
-      "displayId": "ecoli_pggb_ava-MultiWaySyntenyDisplay",
+      "displayId": "ecoli_pggb_rows-MultiWaySyntenyDisplay",
       "height": 440,
       "laneGeneTracks": ["{assembly}_genes"],
       "encoding": {
@@ -718,8 +718,8 @@ cat > session.json <<'JSON'
     {
       "type": "LinearGenomeView",
       "assembly": "K12",
-      "loc": "chr:4,058,001-4,100,500",
-      "tracks": ["ecoli_pggb_ava"]
+      "loc": "chr:4,058,101-4,103,700",
+      "tracks": ["ecoli_pggb_rows"]
     }
   ]
 }

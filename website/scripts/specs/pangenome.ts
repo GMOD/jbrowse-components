@@ -38,7 +38,7 @@ const UNTANGLE_ARMS = [
 export const pangenomeSpecs: ScreenshotSpec[] = [
   // IAI39 has K12's 3,941-4,166 kb inverted at 3,079-3,332 kb of its own
   // chromosome, so its row is on another stretch and drawn reversed. The track's
-  // `rows.spans` run each row from yihL to rhaB on K12's scale.
+  // `rows.spans` run each row from bipA (also typA) to rhaB on K12's scale.
   {
     mode: 'url',
     name: 'pangenome/pggb_rows_yih',
@@ -47,7 +47,7 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
         {
           type: 'LinearGenomeView',
           assembly: 'K12',
-          loc: 'chr:4,058,001-4,100,500',
+          loc: 'chr:4,058,101-4,103,700',
           tracks: ['ecoli_pggb_yih'],
         },
       ],
@@ -198,7 +198,7 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
             },
           ],
           tracks: [
-            { trackId: 'ecoli_depth_by_builder', height: 220 },
+            { trackId: 'ecoli_strains_by_builder', height: 220 },
             { trackId: 'ecoli_pggb_pav', mark: 'rect', height: 200 },
           ],
         },

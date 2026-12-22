@@ -15,11 +15,11 @@ const CONFIG = `${ECOLI_DEMO_BASE}/config.json`
 const GRAPH_CONFIG = local('test_data/graphgenomeview/config.json')
 
 const CACTUS_DOC = 'tutorials/pangenome_cactus.md'
-const MC_GRAPH_TRACK = 'ecoli_cactus_segments'
+const MC_GRAPH_TRACK = 'ecoli_cactus_graph'
 
 // Written out rather than read off the page, whose fence names the build's
 // `mc/ecoli.wave.vcf.gz`.
-const MC_VARIANTS_TRACK = 'ecoli_cactus_variants'
+const MC_VARIANTS_TRACK = 'ecoli_cactus_variants_50bp'
 const MC_VARIANTS_SESSION_TRACK = {
   type: 'VariantTrack',
   trackId: MC_VARIANTS_TRACK,
@@ -63,7 +63,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           loc: 'chr:353,001-380,500',
           tracks: [
             {
-              trackId: 'ecoli_cactus_ava',
+              trackId: 'ecoli_cactus_rows',
               // the genes print their names, and the caption names blue
               legend: { show: false },
               axis: { show: false },
@@ -139,7 +139,7 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
           tracks: [
             { trackId: 'K12_genes' },
             {
-              trackId: 'ecoli_cactus_reads',
+              trackId: 'ecoli_cactus_kta004_reads',
               height: 260,
               junctions: { show: false },
             },
