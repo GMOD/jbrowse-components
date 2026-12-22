@@ -73,9 +73,8 @@ The key's rows are grouped.
 - The two levels are appended to `CHAIN_LEVELS`, so a written `scale.range`
   keeps its positions, and a config whose `scale.domain` names `splitInverted`
   no longer recolors the reads that now take a tint.
-- A three-piece read whose middle piece is on another chromosome paints
-  purple while its connector across the hidden piece paints LL, as it did
-  before.
+- A three-piece read whose middle piece is on another chromosome paints the
+  inter-chromosomal tint, as its connectors do with that piece in view.
 - A piece at MAPQ 0 classes like any other, as the connector and the junction
   arc class it; ADR-229's placement rule governs evidence, not color.
 - The tints are close to the normal-pair grey in lightness, the LL tint most

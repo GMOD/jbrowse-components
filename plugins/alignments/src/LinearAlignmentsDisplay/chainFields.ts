@@ -15,6 +15,7 @@ import { forEachSplitJunction } from '../features/junctions/splitJunctions.ts'
 import { chainGroupingKey } from '../shared/chainGroupingKey.ts'
 import {
   CHAIN_SPLIT_DUPLICATION,
+  CHAIN_SPLIT_FORWARD,
   CHAIN_SPLIT_INTERCHROM,
   CHAIN_SPLIT_SAME_STRAND,
   CHAIN_SPLIT_INVERTED,
@@ -214,6 +215,8 @@ const JUNCTION_BIT: Partial<Record<ArcSplitCategory, number>> = {
   splitInvLL: CHAIN_SPLIT_INV_LL,
   splitInvRR: CHAIN_SPLIT_INV_RR,
   splitBack: CHAIN_SPLIT_DUPLICATION,
+  splitForward: CHAIN_SPLIT_FORWARD,
+  splitInsertion: CHAIN_SPLIT_FORWARD,
 }
 
 export type IsHere = (refName: AdapterRefName) => boolean

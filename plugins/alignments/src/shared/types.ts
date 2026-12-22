@@ -308,8 +308,9 @@ export const CHAIN_SUPP_PRESENT = 1 << 0
 export const CHAIN_SPLIT_INVERTED = 1 << 2
 export const CHAIN_SPLIT_SAME_STRAND = 1 << 3
 // The classes of the mate's junctions, from the classifier its connectors and
-// junction arcs paint by. A deletion-type one needs no bit: its arc and
-// `CHAIN_SPLIT_SAME_STRAND` are one gold.
+// junction arcs paint by. `CHAIN_SPLIT_FORWARD` is a deletion- or insertion-type
+// one, whose fill is `CHAIN_SPLIT_SAME_STRAND`'s gold.
+export const CHAIN_SPLIT_FORWARD = 1 << 1
 export const CHAIN_SPLIT_INV_LL = 1 << 4
 export const CHAIN_SPLIT_INV_RR = 1 << 5
 export const CHAIN_SPLIT_DUPLICATION = 1 << 6
@@ -319,6 +320,7 @@ export const CHAIN_SPLIT_MASK =
   CHAIN_SPLIT_INVERTED |
   CHAIN_SPLIT_SAME_STRAND |
   CHAIN_SPLIT_INV_CLASSES |
+  CHAIN_SPLIT_FORWARD |
   CHAIN_SPLIT_DUPLICATION |
   CHAIN_SPLIT_INTERCHROM
 
@@ -329,17 +331,19 @@ export function chainHasSupp(bits: number) {
 // Returns the bit, so callers compare against CHAIN_SPLIT_* rather than against
 // a third vocabulary. A junction class wins over the pieces' strands, ranked as
 // `SV_KIND_PRECEDENCE` ranks them: an inversion naming one class, one naming
-// both, a duplication, a partner on another chromosome. The strands answer only
-// for a mate whose junctions name none of these.
+// both, a duplication, a deletion or insertion, a partner on another chromosome.
+// The strands answer only for a mate whose junctions name none of these.
 export function chainSplitKind(bits: number) {
   const inversionClass = bits & CHAIN_SPLIT_INV_CLASSES
   return inversionClass === CHAIN_SPLIT_INV_CLASSES
     ? CHAIN_SPLIT_INVERTED
     : inversionClass ||
         bits & CHAIN_SPLIT_DUPLICATION ||
-        bits & CHAIN_SPLIT_INTERCHROM ||
-        bits & CHAIN_SPLIT_INVERTED ||
-        bits & CHAIN_SPLIT_SAME_STRAND
+        (bits & CHAIN_SPLIT_FORWARD
+          ? CHAIN_SPLIT_SAME_STRAND
+          : bits & CHAIN_SPLIT_INTERCHROM ||
+            bits & CHAIN_SPLIT_INVERTED ||
+            bits & CHAIN_SPLIT_SAME_STRAND)
 }
 
 // Numeric interbase type codes stored in Uint8Array interbaseTypes.

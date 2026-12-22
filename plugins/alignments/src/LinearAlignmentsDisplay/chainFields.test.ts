@@ -682,6 +682,20 @@ describe('the inversion class of a split mate', () => {
     expect(colored(onChr1(region([ahead]))[0]!)).toEqual(['splitSameStrand'])
   })
 
+  test('a deletion on the chromosome outranks a partner elsewhere, as its svKind band does', () => {
+    const [r] = onChr1(
+      region([
+        {
+          ...forwardIntoReverse,
+          clip: 30,
+          alignedBases: 30,
+          sa: 'chr7,8001,+,30M70S,60,0;chr1,5001,+,60S40M,60,0;',
+        },
+      ]),
+    )
+    expect(colored(r!)).toEqual(['splitSameStrand'])
+  })
+
   test('an inversion class outranks a duplication on the same mate', () => {
     const [r] = onChr1(
       region([
