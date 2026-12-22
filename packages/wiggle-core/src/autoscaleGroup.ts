@@ -113,7 +113,15 @@ export function autoscaleWith(
       ? undefined
       : (previous ??
         [...chosen].find(p => p.autoscaleGroup)?.autoscaleGroup ??
-        freeGroupName(new Set(peers.map(p => p.autoscaleGroup))))
+        // every display's group, one `autoscalePeers` leaves out included:
+        // reusing its name would join it once it has an axis again
+        freeGroupName(
+          new Set(
+            [...peers, ...viewDisplays(self).filter(isMember)].map(
+              p => p.autoscaleGroup,
+            ),
+          ),
+        ))
   self.setAutoscaleGroup(group)
   for (const peer of peers) {
     if (chosen.has(peer)) {

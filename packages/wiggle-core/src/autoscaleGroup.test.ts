@@ -186,3 +186,13 @@ test('a display that plots no value is not offered to share an axis with', () =>
     'wiggle',
   ])
 })
+
+test('a new group skips the name of one held by a display left off the list', () => {
+  const [self, peer, hidden] = view({}, {}, { group: 'group1' })
+  autoscaleWith(self!, [peer!], new Set([peer!]))
+  expect([self, peer, hidden].map(d => d!.autoscaleGroup)).toEqual([
+    'group2',
+    'group2',
+    'group1',
+  ])
+})
