@@ -293,6 +293,7 @@ function highlightItem(
   addLabel: string,
   removeLabel: string,
   target: HighlightTarget,
+  uncutId: string,
 ): MenuItem {
   const active = self.highlightedFeatureIdSet.has(target.featureId)
   return {
@@ -304,7 +305,10 @@ function highlightItem(
       } else {
         const region = self.loadedRegions.get(info.displayedRegionIndex)
         if (region) {
-          self.addFeatureHighlightForItem(target, region.refName)
+          self.addFeatureHighlightForItem(
+            { ...target, featureId: uncutId },
+            region.refName,
+          )
         }
       }
     },
@@ -330,6 +334,7 @@ function highlightItems(
       ? `Remove whole ${hitNoun}${suffix} highlight`
       : 'Remove highlight',
     { startBp, endBp, name, featureId },
+    uncutFeatureId(featureId),
   )
   // Never case-folded: the nouns come from the annotation's own types (mRNA,
   // ncRNA), where case carries meaning.
@@ -349,6 +354,7 @@ function highlightItems(
               name: subfeature.displayLabel,
               featureId: subfeature.featureId,
             },
+            wholeSubfeatureId(featureId, subfeature.featureId),
           ),
         ]
       : []),

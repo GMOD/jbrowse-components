@@ -49,6 +49,23 @@ test('a SNV highlight leaves the SNVs either side of it alone', () => {
   }
 })
 
+test('a highlight saved off the piece past a circular origin boxes both pieces', () => {
+  const region = {
+    refName: 'chrM',
+    flatbushItems: [
+      { startBp: 900, endBp: 1000, featureId: 'g' },
+      { startBp: 0, endBp: 100, featureId: 'g-origin' },
+      { startBp: 200, endBp: 300, featureId: 'other' },
+    ],
+    subfeatureInfos: [],
+  }
+  const { box } = resolveFeatureHighlights(
+    [region],
+    [{ refName: 'chrM', featureId: 'g-origin' }],
+  )
+  expect([...box]).toEqual(['g', 'g-origin'])
+})
+
 test('an overlapping but non-exact span does not match (no overlap fallback)', () => {
   expect(
     featureMatchesHighlight({ startBp: 1200, endBp: 1800 }, 'chr1', gene),

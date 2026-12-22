@@ -244,4 +244,44 @@ describe('transcript highlight context menu', () => {
     expect([...display.highlightedFeatureIdSet]).toEqual(['EDEN'])
     expect(display.featureHighlights.length).toBe(1)
   })
+
+  it.each([
+    ['the gene', undefined, 'Highlight feature', ['g', 'g-origin']],
+    ['a transcript', 1, 'mRNA (T1)', ['g-T1', 'g-origin-T1']],
+  ] as const)(
+    'boxes %s in both pieces a circular origin cuts, off either',
+    (_name, transcript, label, boxed) => {
+      const pieces = ['g', 'g-origin'].map(featureId => ({
+        item: makeFlatbushItem({ featureId, type: 'gene' }),
+        sub: makeTranscript({
+          featureId: `${featureId}-T1`,
+          parentFeatureId: featureId,
+          displayLabel: 'T1',
+        }),
+      }))
+      for (const { item, sub } of pieces) {
+        const { createDisplay } = createTestEnvironment()
+        const { display } = createDisplay()
+        display.setRpcData(
+          0,
+          makeFeatureData({
+            flatbushItems: pieces.map(p => p.item),
+            subfeatureInfos: pieces.map(p => p.sub),
+          }),
+          ctgA,
+        )
+        rightClick(display, item, transcript && sub)
+        clickContextMenuItem(display, label)
+        expect([...display.highlightedFeatureIdSet]).toEqual(boxed)
+
+        const other = pieces.find(p => p.item !== item)!
+        rightClick(display, other.item, transcript && other.sub)
+        clickContextMenuItem(
+          display,
+          transcript ? `Remove ${label} highlight` : 'Remove highlight',
+        )
+        expect(display.featureHighlights).toHaveLength(0)
+      }
+    },
+  )
 })

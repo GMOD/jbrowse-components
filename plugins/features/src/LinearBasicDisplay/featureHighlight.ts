@@ -1,4 +1,7 @@
+import { originTailCandidates } from '@jbrowse/core/util/originCut'
 import { types } from '@jbrowse/mobx-state-tree'
+
+import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 
 import type { FlatbushItem } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { SnapshotIn } from '@jbrowse/mobx-state-tree'
@@ -12,7 +15,8 @@ export interface FeatureHighlight {
   start?: number
   end?: number
   name?: string
-  // When present it is the sole matcher; span and name are ignored.
+  // When present it is the sole matcher; span and name are ignored. The uncut
+  // feature's, which boxes both pieces a circular origin cuts it into.
   featureId?: string
 }
 
@@ -204,10 +208,12 @@ export function resolveFeatureHighlights(
   const box = new Set<string>()
   const pin = new Set<string>()
   const boxedBy = highlights.map(h => {
+    const uncut = h.featureId && uncutFeatureId(h.featureId)
+    const ids = uncut
+      ? new Set([uncut, ...originTailCandidates(uncut)])
+      : undefined
     const exact = sweep(regionList, (item, featureId, refName) =>
-      h.featureId
-        ? featureId === h.featureId
-        : featureMatchesHighlight(item, refName, h),
+      ids ? ids.has(featureId) : featureMatchesHighlight(item, refName, h),
     )
     // The name fallback runs only when the exact pass boxed nothing anywhere,
     // and never for a featureId highlight, whose name would box every
