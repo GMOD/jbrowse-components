@@ -1833,6 +1833,39 @@ describe('a lane cell', () => {
     )
   })
 
+  test.each([
+    ['gene', 'mRNA', 'CDS'],
+    ['CDS', 'mRNA', 'gene'],
+    ['mRNA', 'pseudogene', 'CDS'],
+  ])(
+    'of unlinked rows on one locus the gene row takes its cluster, in file order %s, %s, %s',
+    (...rowTypes) => {
+      const s = stack({ features: [pairFeature('g1', 100, 200)] })
+      const { glyphs } = buildLaneCells({
+        lane: s.lanes[0]!,
+        genes: rowTypes.map(
+          type =>
+            new LaneGene(
+              new SimpleFeature({
+                uniqueId: type,
+                refName: 'chr1',
+                start: 100,
+                end: 200,
+                strand: 1,
+                type,
+              }),
+            ),
+        ),
+        glyphHeight: s.glyphHeight,
+        width: WIDTH,
+        colors,
+      })
+      expect(
+        glyphs.hits.filter(h => h.groupKey).map(h => h.feature.get('type')),
+      ).toEqual([rowTypes.find(type => type.endsWith('gene'))])
+    },
+  )
+
   // in the reach `a` overlaps more (1500 to 1001 bp); in bp, `b` does (2001 to 1600)
   test('a gene straddling the reach is claimed by its widest overlap in bp', () => {
     const record = (name: string, anchor: number, start: number, end: number) =>

@@ -34,7 +34,12 @@ import {
 import { getMate, isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
 import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
-import { annotatedSpans, geneGlyphGeometry, genePxDir } from './geneGlyph.ts'
+import {
+  annotatedSpans,
+  geneGlyphGeometry,
+  genePxDir,
+  isGeneRow,
+} from './geneGlyph.ts'
 import { readSpansOf, withinRead } from './laneRead.ts'
 import { STRAND_GAP_PX, laneClip } from './laneStack.ts'
 import {
@@ -1292,11 +1297,17 @@ interface LaneBox {
 
 /**
  * Claims in the lane's own bp, so a gene straddling the edge claims one group
- * whatever the frame clips off it.
+ * whatever the frame clips off it. Of the rows covering a placement alike, the
+ * first claims it, so gene rows go ahead of the mRNA and CDS rows a file writes
+ * for the same locus with no parent.
  */
 function claimPlacements(lane: Lane, drawn: DrawnGene[]) {
   const onRef = new Map<string, { spans: Span[]; drawn: DrawnGene[] }>()
-  for (const d of drawn) {
+  const geneRowsFirst = drawn.toSorted(
+    (a, b) =>
+      Number(isGeneRow(b.gene.feature)) - Number(isGeneRow(a.gene.feature)),
+  )
+  for (const d of geneRowsFirst) {
     const transcript = d.gene.drawn
     const ref = lane.canon(d.gene.feature.get('refName'))
     const genes = onRef.get(ref) ?? { spans: [], drawn: [] }
