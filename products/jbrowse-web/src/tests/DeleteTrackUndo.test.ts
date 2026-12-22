@@ -5,6 +5,7 @@ import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { doBeforeEach, getTestSession } from './util.tsx'
 
 import type { WebSessionModel } from '../sessionModel/index.ts'
+import type { LinearSyntenyViewModel } from '@jbrowse/plugin-linear-comparative-view'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 beforeEach(() => {
@@ -276,4 +277,74 @@ test('a bulk delete given the same track twice counts it once', async () => {
   expect(
     session.snackbarMessages.some(m => m.message === 'Deleted 2 tracks'),
   ).toBe(true)
+})
+
+const SYNTENY_ID = 'volvox_all_vs_all'
+
+async function threeRowSynteny(
+  session: WebSessionModel,
+): Promise<LinearSyntenyViewModel> {
+  const view = await session.launchView('LinearSyntenyView', {
+    views: ['volvox_del', 'volvox', 'volvox_ins'].map(assembly => ({
+      type: 'LinearGenomeView' as const,
+      assembly,
+    })),
+  })
+  expect(view.levels).toHaveLength(2)
+  return view
+}
+
+const bandSnapshots = (view: LinearSyntenyViewModel) =>
+  view.levels.map(level => getSnapshot(level.tracks))
+
+test.each([[[1]], [[0, 1]]])(
+  'deleting a synteny track shown on bands %j closes it on each, and Undo puts back what was there',
+  async bands => {
+    const { session } = await getTestSession(undefined, true)
+    const view = await threeRowSynteny(session)
+    await view.launchTrack('volvox_del.paf', { level: 0 })
+    for (const level of bands) {
+      await view.launchTrack(SYNTENY_ID, { level })
+    }
+    const before = bandSnapshots(view)
+    expect(before.map(tracks => tracks.length)).toEqual([
+      bands.includes(0) ? 2 : 1,
+      1,
+    ])
+
+    const conf = session.getTrackById(SYNTENY_ID)!
+    session.deleteTrackConfWithUndo(conf)
+
+    expect(
+      bandSnapshots(view).map(tracks => tracks.map(t => t.configuration)),
+    ).toEqual([['volvox_del.paf'], []])
+
+    clickUndo(session, `Deleted ${conf.name}`)
+
+    expect(bandSnapshots(view)).toEqual(before)
+  },
+)
+
+test('removing a connection closes its track on a lower synteny band', async () => {
+  const { session } = await getTestSession(undefined, true)
+  const view = await threeRowSynteny(session)
+  const { trackId: _, ...conf } = session.jbrowse.tracks.find(
+    t => t.trackId === SYNTENY_ID,
+  )!
+  const connection = session.addConnectionConf({
+    type: 'JB2TrackHubConnection',
+    connectionId: 'hub',
+    name: 'Hub',
+  })
+  // given tracks, so it does not fetch
+  session.makeConnection(connection, {
+    tracks: [{ ...conf, trackId: 'hub_synteny' }],
+  })
+  await view.launchTrack('hub_synteny', { level: 1 })
+  expect(view.levels[1]!.tracks).toHaveLength(1)
+
+  session.deleteConnection(connection)
+
+  expect(view.levels[1]!.tracks).toHaveLength(0)
+  expect(session.connectionTrackConfigs).toEqual({})
 })

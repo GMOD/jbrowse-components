@@ -1,8 +1,6 @@
+import { isSessionModelWithWidgets } from '@jbrowse/core/util'
 import {
-  getContainingView,
-  isSessionModelWithWidgets,
-} from '@jbrowse/core/util'
-import {
+  findParent,
   getMembers,
   getParent,
   getSnapshot,
@@ -17,7 +15,6 @@ import {
 } from '@jbrowse/mobx-state-tree'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { TrackViewModel } from '@jbrowse/core/util'
 import type { IAnyStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
 
 function pathsHolding(
@@ -35,6 +32,10 @@ function pathsHolding(
       }
     }
   }
+}
+
+interface TrackHider {
+  hideTrack(trackId: string): unknown
 }
 
 export interface ReferringNode {
@@ -104,22 +105,20 @@ export function ReferenceManagementSessionMixin(_pluginManager: PluginManager) {
     .actions(self => ({
       /**
        * #action
-       * Remove `trackId` from every view referring to it and close any config
-       * editor widget open on it. Runs immediately: the walk that produced
-       * `referring` has finished, so mutating those views here is safe.
+       * Remove `trackId` from everything showing it and close any config
+       * editor widget open on it. A synteny track is hidden by its band, since
+       * the view's own `hideTrack` reaches only the first. Runs immediately: the walk that
+       * produced `referring` has finished, so mutating those views here is safe.
        */
       dereferenceTrack(trackId: string, referring: ReferringNode[]) {
         for (const { node } of referring) {
-          let view: TrackViewModel | undefined
-          try {
-            view = getContainingView(node) as TrackViewModel
-          } catch {
-            // node isn't contained in a view (e.g. it's a widget)
-          }
+          const container = findParent(node, n => 'hideTrack' in n) as
+            | TrackHider
+            | undefined
           const widget =
             isSessionModelWithWidgets(self) && self.widgets.has(node.id)
-          if (view) {
-            view.hideTrack(trackId)
+          if (container) {
+            container.hideTrack(trackId)
           } else if (widget) {
             self.hideWidget(node)
           } else {
