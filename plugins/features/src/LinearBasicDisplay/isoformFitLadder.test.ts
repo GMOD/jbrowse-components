@@ -182,4 +182,12 @@ describe('the isoform rung with every stacked gene expanded', () => {
     expect(display.geneGlyphIsoformCap).toBeUndefined()
     expect(display.geneGlyphCollapsed).toBe(false)
   })
+
+  it('opens both pieces of a gene a circular origin cuts', () => {
+    const { display } = createLoadedDisplay()
+    display.toggleExpandedGene('g-origin')
+    expect([...display.expandedGeneIdSet]).toEqual(['g', 'g-origin'])
+    display.toggleExpandedGene('g')
+    expect(display.expandedGeneIds).toHaveLength(0)
+  })
 })

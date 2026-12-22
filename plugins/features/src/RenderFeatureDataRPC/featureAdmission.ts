@@ -2,6 +2,7 @@ import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/rendere
 import { isGeneLikeType } from '@jbrowse/core/util'
 import { compilePredicates } from '@jbrowse/core/util/fieldPredicate'
 
+import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 import { GENE_LIKE_FIELD } from './renderConfig.ts'
 import { featureType } from './util.ts'
 
@@ -62,8 +63,8 @@ export function buildFeatureAdmission({
       () => ({ kind: 'get', get: f => isGeneType(featureType(f)) }),
     ) ?? (() => true)
 
-  // An exact uniqueId-membership match; an empty or absent set admits
-  // everything.
+  // An exact uniqueId-membership match, the lists naming a feature a circular
+  // origin cut by its uncut id; an empty or absent set admits everything.
   const soloSet =
     soloFeatureIds && soloFeatureIds.length > 0
       ? new Set(soloFeatureIds)
@@ -76,7 +77,7 @@ export function buildFeatureAdmission({
   // Cheapest gate first, so the expensive jexl filterChain only runs on
   // features the membership and type gates already admit.
   return (feature: Feature) => {
-    const id = feature.id()
+    const id = uncutFeatureId(feature.id())
     return (
       (soloSet === undefined || soloSet.has(id)) &&
       !hiddenSet?.has(id) &&

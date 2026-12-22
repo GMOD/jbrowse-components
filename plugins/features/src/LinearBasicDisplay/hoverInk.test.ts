@@ -585,9 +585,7 @@ describe('a feature cut at a circular origin', () => {
     }
   }
 
-  // The contig's end, then its start again: the overlay names the piece
-  // before the origin and leaves the piece past it unnamed.
-  it('boxes the piece past the origin without the name it does not draw', () => {
+  function setUpPieces() {
     const { display, view } = createLoadedDisplay({
       config: { heightMode: 'fixed' },
       view: { bpPerPx: 10, offsetPx: 0 },
@@ -597,6 +595,20 @@ describe('a feature cut at a circular origin', () => {
       ],
     })
     view.settleCoarseBlocks()
+    return display
+  }
+
+  it.each(['f', tail])('collects both pieces for a solo off %s', id => {
+    const display = setUpPieces()
+    display.toggleSoloFeature(id)
+    expect(display.soloFeatureCount).toBe(1)
+    expect(display.soloInk).toHaveLength(2)
+  })
+
+  // The contig's end, then its start again: the overlay names the piece
+  // before the origin and leaves the piece past it unnamed.
+  it('boxes the piece past the origin without the name it does not draw', () => {
+    const display = setUpPieces()
     expect(
       display.floatingLabels(resolvePalette()).map(l => l.featureId),
     ).toEqual(['f'])

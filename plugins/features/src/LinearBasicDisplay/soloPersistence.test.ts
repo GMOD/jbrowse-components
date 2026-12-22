@@ -116,6 +116,43 @@ describe('solo/hidden declarative persistence', () => {
     expect([...reloaded.pinnedFeatureIdSet]).toEqual(['gene3'])
   })
 
+  // 5.0.0-rc.2 stored the id of whichever piece of a gene cut at a circular
+  // origin was clicked.
+  describe.each([
+    ['soloFeatureIds', 'toggleSoloFeature'],
+    ['expandedGeneIds', 'toggleExpandedGene'],
+  ] as const)('a stored %s naming the piece past an origin', (list, toggle) => {
+    it.each([[['g-origin']], [['g', 'g-origin']]])(
+      '%j loads as the gene, and toggles off and on',
+      ids => {
+        const { createDisplay } = createTestEnvironment()
+        const { display } = createDisplay({ [list]: ids })
+        expect([...display[list]]).toEqual(['g'])
+        display[toggle]('g-origin')
+        expect([...display[list]]).toEqual([])
+        display[toggle]('g-origin')
+        expect([...display[list]]).toEqual(['g'])
+      },
+    )
+  })
+
+  it('a stored hidden piece past an origin loads as the gene', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay({
+      hiddenFeatureIds: ['g', 'g-origin', 'h'],
+    })
+    expect(display.rpcProps().hiddenFeatureIds).toEqual(['g', 'h'])
+    expect(display.hiddenFeatureCount).toBe(2)
+  })
+
+  it('a stored expansion of the piece past an origin reaches the worker as the gene', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay({ expandedGeneIds: ['g-origin'] })
+    display.setTranscriptMode('representative')
+    expect(display.zoomFetchArgs().expandedGeneIds).toEqual(['g'])
+    expect([...display.expandedGeneIdSet]).toEqual(['g', 'g-origin'])
+  })
+
   it('runtime actions still drive the persistent props', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()

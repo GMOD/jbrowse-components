@@ -174,6 +174,7 @@ describe('collapse introns context menu', () => {
     clickCollapse(display)
 
     const props = await queuedDialogProps(session)
+    expect(props.featureId).toBe('gene')
     expect(props.initialTranscriptId).toBe('gene-1')
     expect(props.transcriptLabels).toEqual(new Map([['gene-1', 'second']]))
   })

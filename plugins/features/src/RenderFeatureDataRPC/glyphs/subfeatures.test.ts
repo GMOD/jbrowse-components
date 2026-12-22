@@ -1,5 +1,6 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { readConfObject } from '@jbrowse/core/configuration'
+import createJexlInstance from '@jbrowse/core/util/jexl'
 
 import configSchemaFactory from '../../LinearBasicDisplay/configSchema.ts'
 import { trimIsoformStack } from '../../LinearBasicDisplay/isoformTrim.ts'
@@ -921,4 +922,18 @@ describe('layoutSubfeatures layout', () => {
       expect(names(layout)).toEqual(['longer'])
     })
   })
+})
+
+test('a gene opened to all its isoforms opens the piece past a circular origin too', () => {
+  const gene = makeGeneWithTranscripts(['A', 'B', 'C'])
+  const childCount = (id: string, expandedGeneIds: ReadonlySet<string>) =>
+    layoutSubfeatures({
+      feature: { ...gene, id: () => id },
+      config: mockDisplayConfig({ transcriptMode: 'representative' }),
+      jexl: createJexlInstance(),
+      expandedGeneIds,
+    }).children.length
+  expect(childCount('g-origin', new Set())).toBe(1)
+  expect(childCount('g', new Set(['g']))).toBe(3)
+  expect(childCount('g-origin', new Set(['g']))).toBe(3)
 })

@@ -1,4 +1,5 @@
 import { toggleArrayMember } from '../shared/toggleArrayMember.ts'
+import { featurePieceIds, uncutFeatureId } from '../shared/uncutFeatureId.ts'
 
 import type { IObservableArray } from 'mobx'
 
@@ -24,9 +25,10 @@ export function featureSetViews(self: FeatureSetHost) {
 
     /**
      * #getter
+     * The expanded genes under each id they can draw under.
      */
     get expandedGeneIdSet(): ReadonlySet<string> {
-      return new Set(self.expandedGeneIds)
+      return new Set(self.expandedGeneIds.flatMap(featurePieceIds))
     },
 
     /**
@@ -87,7 +89,7 @@ export function featureSetActions(self: FeatureSetHost) {
      * label.
      */
     toggleExpandedGene(featureId: string) {
-      toggleArrayMember(self.expandedGeneIds, featureId)
+      toggleArrayMember(self.expandedGeneIds, uncutFeatureId(featureId))
     },
 
     /**
@@ -102,7 +104,7 @@ export function featureSetActions(self: FeatureSetHost) {
      * #action
      */
     toggleSoloFeature(featureId: string) {
-      toggleArrayMember(self.soloFeatureIds, featureId)
+      toggleArrayMember(self.soloFeatureIds, uncutFeatureId(featureId))
       if (self.soloFeatureIds.length === 0) {
         self.soloApplied = false
       }
@@ -121,7 +123,7 @@ export function featureSetActions(self: FeatureSetHost) {
      * #action
      */
     soloFeature(featureId: string) {
-      self.soloFeatureIds.replace([featureId])
+      self.soloFeatureIds.replace([uncutFeatureId(featureId)])
       self.soloApplied = true
     },
 
@@ -137,8 +139,9 @@ export function featureSetActions(self: FeatureSetHost) {
      * #action
      */
     hideFeature(featureId: string) {
-      if (!self.hiddenFeatureIds.includes(featureId)) {
-        self.hiddenFeatureIds.push(featureId)
+      const id = uncutFeatureId(featureId)
+      if (!self.hiddenFeatureIds.includes(id)) {
+        self.hiddenFeatureIds.push(id)
       }
     },
 

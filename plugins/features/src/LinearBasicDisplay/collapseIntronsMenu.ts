@@ -15,6 +15,7 @@ import {
   getTranscripts,
   hasCollapsibleIntrons,
 } from '../RenderFeatureDataRPC/splicedParts.ts'
+import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 
 import type { SubfeatureInfo } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { FeatureContextMenuInfo } from './featureContextMenu.ts'
@@ -98,7 +99,7 @@ export function collapseIntronsMenuItem(
               // Solo matches the exact uniqueId and a gene-shaped feature draws
               // from its top-level id, so this stays the gene even when one
               // transcript is picked.
-              featureId,
+              featureId: uncutFeatureId(featureId),
               initialTranscriptId:
                 subfeature &&
                 wholeSubfeatureId(featureId, subfeature.featureId),

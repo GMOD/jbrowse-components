@@ -4,6 +4,7 @@ import {
   rankIsoforms as rankIsoformsBy,
 } from '@jbrowse/core/util/isoformRank'
 
+import { uncutFeatureId } from '../../shared/uncutFeatureId.ts'
 import { reservesBelowLabelRow } from '../labelUtils.ts'
 import { featureType, getSubfeatures } from '../util.ts'
 import { findGlyph } from './findGlyph.ts'
@@ -196,7 +197,8 @@ export function layoutSubfeatures(args: LayoutArgs): FeatureLayout {
   // Ranked BEFORE the stack sort below, which sorts in place over an array
   // `isoforms` can BE, and rankIsoforms breaks a tie by index. An expanded gene
   // draws every isoform whatever the mode says.
-  const expanded = args.expandedGeneIds?.has(feature.id()) ?? false
+  const expanded =
+    args.expandedGeneIds?.has(uncutFeatureId(feature.id())) ?? false
   const collapsed = expanded
     ? undefined
     : collapseIsoforms({ isoforms, scores, config })

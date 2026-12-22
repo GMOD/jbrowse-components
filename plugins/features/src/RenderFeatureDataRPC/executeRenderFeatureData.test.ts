@@ -144,6 +144,17 @@ describe('buildFeatureAdmission', () => {
     expect(admit(feat('gene', { id: 'f2' }))).toBe(false)
   })
 
+  it('hides or isolates both pieces of a feature a circular origin cut', () => {
+    const [head, tail, other] = ['f1', 'f1-origin', 'f2'].map(id =>
+      feat('gene', { id }),
+    )
+    const base = { jexl, config: mockDisplayConfig() }
+    const solo = buildFeatureAdmission({ ...base, soloFeatureIds: ['f1'] })
+    const hide = buildFeatureAdmission({ ...base, hiddenFeatureIds: ['f1'] })
+    expect([head!, tail!, other!].map(solo)).toEqual([true, true, false])
+    expect([head!, tail!, other!].map(hide)).toEqual([false, false, true])
+  })
+
   it('hidden wins over solo when a feature is in both', () => {
     const admit = buildFeatureAdmission({
       jexl,

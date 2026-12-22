@@ -26,6 +26,7 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 
 import { copyItem } from '../shared/copyMenuItem.ts'
 import { featureSpanEndBp } from '../shared/featureSpanBp.ts'
+import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 import { findSubfeatureById } from './baseModelHelpers.ts'
 
 import type {
@@ -386,7 +387,7 @@ function showHideItem({ self, info }: MenuContext): MenuItem {
 // "Show only this feature" leads in both states so the row does not move
 // under the cursor as the state changes.
 function soloItems(self: FeatureMenuSelf, featureId: string): MenuItem[] {
-  const inSoloList = self.soloFeatureIdSet.has(featureId)
+  const inSoloList = self.soloFeatureIdSet.has(uncutFeatureId(featureId))
   // With an applied list holding only this feature both per-feature rows
   // would be `clearSolo` under another name, so only the undo row is offered.
   const onlyThisApplied =

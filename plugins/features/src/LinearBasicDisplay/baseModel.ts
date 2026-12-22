@@ -60,6 +60,7 @@ import { featureColorViews } from '../shared/featureColorViews.ts'
 import { featureSpanRegion } from '../shared/featureSpanBp.ts'
 import { fetchGatedRegions } from '../shared/fetchGatedRegions.ts'
 import { createFeatureDetailsOpener } from '../shared/openFeatureDetails.ts'
+import { featurePieceIds, withUncutPicks } from '../shared/uncutFeatureId.ts'
 import { findSubfeatureById } from './baseModelHelpers.ts'
 import {
   basicDisplayLayoutViews,
@@ -287,6 +288,9 @@ export default function baseStateModelFactory(
           [],
         ),
       }),
+    )
+    .preProcessSnapshot((snap: Record<string, unknown> | undefined) =>
+      snap ? withUncutPicks(snap) : snap,
     )
     .volatile(() => ({
       // #region volatile
@@ -807,7 +811,10 @@ export default function baseStateModelFactory(
       get soloInk(): HighlightRect[] {
         return self.soloApplied
           ? []
-          : featureHighlightInk(self, self.soloFeatureIdSet)
+          : featureHighlightInk(
+              self,
+              self.soloFeatureIds.flatMap(featurePieceIds),
+            )
       },
     }))
     .views(self => ({

@@ -71,6 +71,30 @@ describe('show-only list context menu', () => {
     expect(display.soloApplied).toBe(false)
   })
 
+  it('reads and edits one entry for both pieces a circular origin cut', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay()
+    const [head, tail] = ['m', 'm-origin'].map((featureId, i) =>
+      makeFlatbushItem({ featureId, startBp: i * 100, endBp: i * 100 + 50 }),
+    )
+    display.setRpcData(
+      0,
+      makeFeatureData({ flatbushItems: [head!, tail!] }),
+      ctgA,
+    )
+
+    rightClick(display, tail!)
+    clickContextMenuItem(display, 'Add to show-only list')
+    rightClick(display, head!)
+    clickContextMenuItem(display, 'Remove from show-only list')
+    expect(display.soloFeatureCount).toBe(0)
+
+    clickContextMenuItem(display, 'Hide this feature')
+    rightClick(display, tail!)
+    clickContextMenuItem(display, 'Hide this feature')
+    expect(display.hiddenFeatureCount).toBe(1)
+  })
+
   it('narrows an applied list of several down to the clicked feature', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay({
