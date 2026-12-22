@@ -1,3 +1,4 @@
+import { transcriptPosition } from '../../LinearBasicDisplay/transcriptPosition.ts'
 import { mockDisplayConfig } from '../testUtils.ts'
 import { findGlyph } from './findGlyph.ts'
 import { transcriptCoords } from './transcriptCoords.ts'
@@ -34,6 +35,11 @@ function coordsOf(feature: Feature) {
 
 function exonsOf(feature: Feature) {
   return coordsOf(feature)?.exons
+}
+
+function hgvsAt(feature: Feature, bpPos: number) {
+  const coords = coordsOf(feature)
+  return coords && transcriptPosition(coords, bpPos)?.hgvs
 }
 
 function exonTranscript(strand: number) {
@@ -182,5 +188,78 @@ describe('transcriptCoords', () => {
       ],
     })
     expect(exonsOf(lncRNA)).toEqual([0, 100, 200, 300])
+  })
+
+  describe('stop_codon rows, which a GTF writes outside its CDS rows', () => {
+    const stop = (strand: number, ...spans: [number, number][]) =>
+      spans.map(([start, end]) =>
+        mockFeature({ type: 'stop_codon', start, end, strand }),
+      )
+    const withRows = (strand: number, rows: Feature[]) =>
+      mockFeature({
+        type: 'transcript',
+        start: 0,
+        end: 300,
+        strand,
+        subfeatures: [
+          mockFeature({ type: 'exon', start: 0, end: 100, strand }),
+          mockFeature({ type: 'exon', start: 200, end: 300, strand }),
+          ...rows,
+        ],
+      })
+
+    it('count as coding on the + strand', () => {
+      const t = withRows(1, [
+        mockFeature({ type: 'CDS', start: 50, end: 100 }),
+        mockFeature({ type: 'CDS', start: 200, end: 210 }),
+        ...stop(1, [210, 213]),
+      ])
+      expect(hgvsAt(t, 212)).toBe('c.63')
+      expect(hgvsAt(t, 213)).toBe('c.*1')
+    })
+
+    it('count as coding on the - strand', () => {
+      const t = withRows(-1, [
+        mockFeature({ type: 'CDS', start: 90, end: 100, strand: -1 }),
+        mockFeature({ type: 'CDS', start: 200, end: 250, strand: -1 }),
+        ...stop(-1, [87, 90]),
+      ])
+      expect(hgvsAt(t, 249)).toBe('c.1')
+      expect(hgvsAt(t, 87)).toBe('c.63')
+      expect(hgvsAt(t, 86)).toBe('c.*1')
+    })
+
+    it('count as coding when an intron splits the codon', () => {
+      const t = withRows(1, [
+        mockFeature({ type: 'CDS', start: 50, end: 98 }),
+        ...stop(1, [98, 100], [200, 201]),
+      ])
+      expect(hgvsAt(t, 200)).toBe('c.51')
+      expect(hgvsAt(t, 201)).toBe('c.*1')
+    })
+
+    it('change nothing where the CDS already holds the stop codon', () => {
+      const t = withRows(1, [
+        mockFeature({ type: 'CDS', start: 50, end: 100 }),
+        mockFeature({ type: 'CDS', start: 200, end: 213 }),
+        ...stop(1, [210, 213]),
+      ])
+      expect(hgvsAt(t, 212)).toBe('c.63')
+      expect(hgvsAt(t, 213)).toBe('c.*1')
+    })
+
+    it('join the CDS to its UTR where the file has no exon rows', () => {
+      const t = mockFeature({
+        type: 'transcript',
+        start: 0,
+        end: 100,
+        subfeatures: [
+          mockFeature({ type: 'CDS', start: 0, end: 60 }),
+          ...stop(1, [60, 63]),
+          mockFeature({ type: 'three_prime_UTR', start: 63, end: 100 }),
+        ],
+      })
+      expect(hgvsAt(t, 63)).toBe('c.*1')
+    })
   })
 })

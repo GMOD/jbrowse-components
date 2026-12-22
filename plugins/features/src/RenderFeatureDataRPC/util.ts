@@ -54,6 +54,10 @@ export function isExon(feature: Feature) {
   return featureType(feature).toLowerCase() === 'exon'
 }
 
+export function isStopCodon(feature: Feature) {
+  return featureType(feature).toLowerCase() === 'stop_codon'
+}
+
 // Three vocabularies name a cleavage product: NCBI's `*_region_of_CDS` SO
 // family, the plain SO terms, and the INSDC feature keys a GenBank flatfile
 // conversion emits. Compared case-insensitively, since real-world GFFs vary in
