@@ -24,7 +24,7 @@ const HeaderRegionWidth = observer(function HeaderRegionWidth({
 }) {
   const { classes } = useStyles()
   return (
-    <Tooltip title="Sequence shown in this view">
+    <Tooltip title="Sequence shown in this view" describeChild>
       <Typography
         variant="body2"
         className={classes.bp}

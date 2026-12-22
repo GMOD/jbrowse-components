@@ -96,6 +96,15 @@ test('a touch device gets neither', async () => {
   ).toBeNull()
 })
 
+test('the width readout keeps its number, and the tooltip describes it', async () => {
+  installPointer(false)
+  const { getByTestId } = await renderHeader()
+  const readout = getByTestId('header_region_width')
+  expect(readout.textContent).toBe('800bp')
+  expect(readout.getAttribute('aria-label')).toBeNull()
+  expect(readout.getAttribute('title')).toBe('Sequence shown in this view')
+})
+
 test('the zoom controls say what they are', async () => {
   installPointer(false)
   const { getByRole } = await renderHeader()
