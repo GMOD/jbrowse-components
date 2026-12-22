@@ -343,13 +343,23 @@ export function ThemeManagerSessionMixin(_pluginManager: PluginManager) {
               // persist the raw selection, not the coerced themeName, so a
               // theme registered later isn't clobbered with 'default'
               localStorageSetItem('themeName', self.sessionThemeName)
+            },
+            { name: 'ThemeName' },
+          ),
+        )
+        // apart from the name, so changing one keeps what another tab saved of
+        // the other
+        addDisposer(
+          self,
+          autorun(
+            function themeModeAutorun() {
               localStorageSetItem('themeMode', self.sessionThemeMode)
               localStorageSetItem(
                 'themeModeOverride',
                 self.systemThemeOverride ?? '',
               )
             },
-            { name: 'ThemeName' },
+            { name: 'ThemeMode' },
           ),
         )
       },

@@ -5,7 +5,7 @@ import {
 } from '@jbrowse/core/util'
 import { freezeDeep } from '@jbrowse/core/util/freezeDeep'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
-import { autorun } from 'mobx'
+import { observe } from 'mobx'
 
 import { BaseSessionModel } from './BaseSession.ts'
 import { applyDeveloperMode } from './developerMode.ts'
@@ -63,20 +63,22 @@ export function PreferencesSessionMixin(pluginManager: PluginManager) {
         // admin default BaseSession already read: a user's stored override is
         // only loaded a line above this
         applyDeveloperMode(self)
+        // One key per write, into what is stored by then: another tab may have
+        // saved a preference since, and another version one unknown to this one
         addDisposer(
           self,
-          autorun(
-            function persistPreferences() {
-              // observable.map doesn't JSON-serialize to an object on its own;
-              // fromEntries also reads every key so the autorun re-persists on
-              // any per-key change
-              localStorageSetItem(
-                PREFS_KEY,
-                JSON.stringify(Object.fromEntries(self.preferencesOverrides)),
-              )
-            },
-            { name: 'PreferencesOverrides' },
-          ),
+          observe(self.preferencesOverrides, change => {
+            const { [change.name]: _replaced, ...others } =
+              loadStoredPreferences()
+            localStorageSetItem(
+              PREFS_KEY,
+              JSON.stringify(
+                change.type === 'delete'
+                  ? others
+                  : { ...others, [change.name]: change.newValue },
+              ),
+            )
+          }),
         )
       },
     }))

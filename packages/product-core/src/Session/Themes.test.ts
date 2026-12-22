@@ -234,6 +234,24 @@ test('a stored legacy name splits on the way in, and is stored split', () => {
   expect(localStorage.getItem('themeMode')).toBe('dark')
 })
 
+test('a tab saves the theme setting it changed, not its copy of the others', () => {
+  installMatchMedia(false)
+  const tabA = makeSession()
+  const tabB = makeSession()
+  // read, since a session is built lazily and builds itself out of the store
+  expect([tabA.themeMode, tabB.themeMode]).toEqual(['light', 'light'])
+  tabB.setThemeMode('dark')
+  tabA.setThemeName('minimal')
+
+  const reloaded = makeSession()
+  expect(reloaded.themeName).toBe('minimal')
+  expect(reloaded.themeMode).toBe('dark')
+
+  tabB.setSystemThemeOverride('dark')
+  tabA.setThemeMode('system')
+  expect(makeSession().effectiveThemeMode).toBe('light')
+})
+
 // Desktop's start screen draws before any session exists, and opens in the
 // palette and mode the last one stored
 test.each([

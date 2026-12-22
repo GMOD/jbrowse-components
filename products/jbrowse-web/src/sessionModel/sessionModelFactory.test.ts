@@ -656,6 +656,37 @@ describe('JBrowseWebSessionModel', () => {
     })
   })
 
+  describe('stored preferences', () => {
+    const stored = () =>
+      JSON.parse(localStorage.getItem('jbrowsePreferences')!) as unknown
+
+    beforeEach(() => {
+      localStorage.clear()
+    })
+
+    it('a tab saves the preference it changed, not its copy of the others', () => {
+      const tabA = createTestSession()
+      const tabB = createTestSession()
+      tabB.setScrollZoom(true)
+      tabA.setPreferenceOverride('animationMode', 'disabled')
+      expect(stored()).toEqual({ scrollZoom: true, animationMode: 'disabled' })
+
+      tabA.clearPreferenceOverrides()
+      expect(stored()).toEqual({ scrollZoom: true })
+    })
+
+    it("keeps another version's preference this one does not know", () => {
+      localStorage.setItem(
+        'jbrowsePreferences',
+        JSON.stringify({ fromANewerVersion: 1 }),
+      )
+      const session = createTestSession()
+      expect(session.getPreferenceChanges()).toEqual([])
+      session.setScrollZoom(true)
+      expect(stored()).toEqual({ fromANewerVersion: 1, scrollZoom: true })
+    })
+  })
+
   describe('getPreferenceChanges (reset-to-defaults diff)', () => {
     // PreferencesSessionMixin persists preferencesOverrides to localStorage and
     // reloads them on attach, so a prior test's overrides would otherwise leak

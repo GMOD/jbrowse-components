@@ -1,19 +1,9 @@
 ---
 name: small-fixes-in-session-saving-and-preferences
-description: "Undo, save and share miss a track setting changed in the last 400 ms, and a second open tab overwrites saved preferences and theme with its own stale copy."
+description: "Undo, save and share miss a track setting changed in the last 400 ms."
 ---
 
 # Small fixes in session saving and preferences
-
-## A second tab erases saved preferences
-
-Tab B turns on scroll to zoom, then tab A changes the animation mode, and the
-stored preferences hold only tab A's change. Reproduced with a test; the same
-pattern for theme name and mode in `Themes.ts`, and an older pinned version on
-the same origin dropping newer keys on load, are from reading. In
-`product-core/src/Session/Preferences.ts`, have each setter read the stored
-object, change its one key and write it back, drop the whole-map autorun, and
-filter unknown keys on read only.
 
 ## A setting changed within 400 ms is missed
 
