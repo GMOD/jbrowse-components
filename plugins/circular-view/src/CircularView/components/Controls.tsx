@@ -1,7 +1,6 @@
 import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import CenterFocusStrongIcon from '@mui/icons-material/CenterFocusStrong'
-import PhotoCamera from '@mui/icons-material/PhotoCamera'
 import RotateLeftIcon from '@mui/icons-material/RotateLeft'
 import RotateRightIcon from '@mui/icons-material/RotateRight'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
@@ -11,16 +10,12 @@ import { observer } from 'mobx-react'
 
 import type { CircularViewModel } from '../model.ts'
 
-const useStyles = makeStyles()(theme => ({
+const useStyles = makeStyles()({
   controls: {
-    position: 'absolute',
-    background: theme.palette.background.paper,
-    borderRight: `1px solid ${theme.palette.divider}`,
-    borderBottom: `1px solid ${theme.palette.divider}`,
-    left: 0,
-    top: 0,
+    display: 'flex',
+    alignItems: 'center',
   },
-}))
+})
 
 const Controls = observer(function Controls({
   model,
@@ -29,7 +24,19 @@ const Controls = observer(function Controls({
 }) {
   const { classes } = useStyles()
   return (
-    <div className={classes.controls}>
+    <div className={classes.controls} style={{ height: model.controlsHeight }}>
+      {model.hideTrackSelectorButton ? null : (
+        <IconButton
+          onClick={() => {
+            model.activateTrackSelector()
+          }}
+          title="Open track selector"
+          data-testid="circular_track_select"
+        >
+          <TrackSelectorIcon />
+        </IconButton>
+      )}
+
       <IconButton
         onClick={() => {
           model.zoomOutButton()
@@ -76,27 +83,6 @@ const Controls = observer(function Controls({
       >
         <CenterFocusStrongIcon />
       </IconButton>
-
-      <IconButton
-        onClick={() => {
-          model.openExportDialog()
-        }}
-        title="Export image"
-      >
-        <PhotoCamera />
-      </IconButton>
-
-      {model.hideTrackSelectorButton ? null : (
-        <IconButton
-          onClick={() => {
-            model.activateTrackSelector()
-          }}
-          title="Open track selector"
-          data-testid="circular_track_select"
-        >
-          <TrackSelectorIcon />
-        </IconButton>
-      )}
     </div>
   )
 })

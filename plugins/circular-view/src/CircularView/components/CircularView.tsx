@@ -169,7 +169,12 @@ const CircularView = observer(function CircularView({
     // reached only under `disableImportForm`
     return <ErrorBanner error={model.error} />
   } else if (showView) {
-    return <CircularViewLoaded model={model} />
+    return (
+      <>
+        <Controls model={model} />
+        <CircularViewLoaded model={model} />
+      </>
+    )
   } else {
     // no regions yet under `disableImportForm`
     return null
@@ -408,7 +413,6 @@ const CircularViewLoaded = observer(function CircularViewLoaded({
         </svg>
       </div>
       <RingStrips host={model.ringHost} />
-      <Controls model={model} />
       <PointerTooltip model={model} />
       {model.showLegend ? (
         <FloatingLegend

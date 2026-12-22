@@ -49,21 +49,18 @@ function setup() {
   view.setDisplayedRegions([
     { assemblyName: 'test', refName: 'chr1', start: 0, end: 1_000_000 },
   ])
-  const { container } = render(
+  const { getByTestId } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <CircularView model={view} />
     </ThemeProvider>,
   )
-  return {
-    view,
-    root: container.querySelector('div')!,
-    svg: container.querySelector('svg')!,
-  }
+  const root = getByTestId(view.id)
+  return { view, root, svg: root.querySelector('svg')! }
 }
 
 // A press under the drag threshold deliberately never captures the pointer, so
 // that the chords underneath still get their click. Released anywhere but on
-// this <svg> — the controls overlay on top of the figure, outside the window —
+// this <svg> — the controls above the figure, outside the window —
 // no pointerup arrives, and the press used to stay latched: the next plain
 // hover passed the threshold and spun the figure with no button held
 test('a press released off the figure does not latch the rotation', () => {

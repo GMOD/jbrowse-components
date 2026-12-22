@@ -515,7 +515,9 @@ function SvInspectorViewF(pluginManager: PluginManager) {
           autorun(
             () => {
               self.spreadsheetView.setHeight(self.height)
-              self.circularView.setHeight(self.height)
+              self.circularView.setHeight(
+                self.height - self.circularView.controlsHeight,
+              )
             },
             { name: 'SvInspectorView height binding' },
           ),

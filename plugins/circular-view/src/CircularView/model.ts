@@ -134,15 +134,15 @@ function isRibbonDisplay<D extends { type: string }>(
 }
 
 const maximumRadiusPx = 5000
-export const controlsClearancePx = 36
+const controlsHeightPx = 32
 
 // The circle's vertical middle before the pan: centered, except that a figure
-// smaller than a box taller than it is wide hangs just under the controls strip
-// (the SV inspector's pane). That middle moves with the figure's size, which
+// smaller than a box taller than it is wide hangs from the top (the SV
+// inspector's pane). That middle moves with the figure's size, which
 // `zoomToPoint` undoes.
 function figureMiddleY(width: number, height: number, figureSize: number) {
   return height > width
-    ? Math.min(controlsClearancePx, (height - figureSize) / 2) + figureSize / 2
+    ? Math.min(0, (height - figureSize) / 2) + figureSize / 2
     : height / 2
 }
 
@@ -292,7 +292,8 @@ function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #property
-         * the view's height in px, which sizes the fitted circle. Left at its
+         * the figure's height in px, which sizes the fitted circle; the strip
+         * of controls above it is not counted. Left at its
          * default in a multi-view session, the view opens square to its width
          */
         height: types.stripDefault(types.number, defaultHeight),
@@ -384,6 +385,13 @@ function stateModelFactory(pluginManager: PluginManager) {
        */
       get showLegend(): boolean {
         return readConfObject(self.legend, 'show')
+      },
+      /**
+       * #getter
+       * the strip of controls above the figure, which `height` leaves out
+       */
+      get controlsHeight() {
+        return controlsHeightPx
       },
       /**
        * #getter
