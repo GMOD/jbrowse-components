@@ -9,18 +9,13 @@ tutorial_category: Structural variation
 ---
 
 A pileup looks the same whether its reads came from the locus or were placed
-there by the aligner. Where two copies of a sequence are near-identical, an
-aligner cannot tell which copy a read came from, so the reads, the coverage and
-any call made from them are unreliable there. We check a locus for this at the
-_SMN1_/_SMN2_ duplication on chromosome 5. We:
+there by the aligner. Where the genome has two near-identical copies of a
+sequence, the aligner cannot tell which copy a read came from, and a variant
+called there may belong to the other one. We check whether the spinal muscular
+atrophy gene _SMN1_, which has such a copy in _SMN2_, can support the calls made
+on it.
 
-- load hg38's Umap mappability as a quantitative track drawn at its bin minimum,
-  beside gnomAD coverage, GIAB's problematic regions and long-read SV calls
-- add a public 1000 Genomes CRAM as an alignments track colored by mapping
-  quality
-- open a synteny view of UCSC's hg38-to-T2T-CHM13 liftOver chains over the
-  duplication
-- repeat the check at a locus of your own beside a control window
+<Figure src="/img/qc/smn1_mapq_coverage.png" caption="NA12878's reads over SMN1 (left) and an ordinary window of the same width (right), as one coverage band per mapping quality. Both have the same depth in total." />
 
 ## Prerequisites
 
@@ -40,9 +35,8 @@ ONT long-read release
 
 You don't need these files to follow the page: the track configs below read the
 hosted results. The [build script](#reproduce-it-end-to-end) streams them to
-take its counts.
-[Apply the mappability check to another locus](#apply-the-mappability-check-to-another-locus)
-runs the same check on your own locus and reads.
+take its counts. [On your own files](#on-your-own-files) runs the same check on
+your own locus and reads.
 
 | What it is                                                                                                                         | File                                                                                                                                                                                                  |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -189,7 +183,8 @@ bin's minimum and maximum do not fill the low-coverage block at this zoom:
 }
 ```
 
-Then add the NA12878 reads, cut around _SMN1_ from its 1000 Genomes CRAM by
+Then add the NA12878 reads, cut around _SMN1_ and a control window from its 1000
+Genomes CRAM by
 [`build_1000g_tutorial_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_1000g_tutorial_slices.sh).
 The CRAM needs its `.crai` beside it, and JBrowse decodes it against hg38; for
 your own sample, swap the `uri`. In
@@ -200,7 +195,7 @@ your own sample, swap the `uri`. In
 {
   "trackId": "na12878_qc_reads",
   "name": "NA12878, 30x Illumina (1000 Genomes)",
-  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "encoding": { "color": "mapq" },
@@ -228,7 +223,7 @@ config that is a `facet` on the `mapq` field:
 {
   "trackId": "na12878_qc_reads",
   "name": "NA12878, 30x Illumina (1000 Genomes)",
-  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "facet": "mapq",
@@ -238,58 +233,22 @@ config that is a `facet` on the `mapq` field:
 }
 ```
 
-<Figure src="/img/qc/smn1_mapq_coverage.png" caption="The same 100 kb around SMN1 with the reads grouped by mapping quality and the pileup hidden, one coverage band per MAPQ bin on a shared scale: almost all of the coverage sits in the MAPQ 0 band, and confident reads (MAPQ 30+) appear only in a few patches." links="Open this view=qc/smn1_mapq_coverage" />
+Read those bands beside a control: a window of the same width, from the same
+sample, outside every flagged interval. Type both into the location box,
+separated by a space:
 
-## Check the SMN duplication against T2T-CHM13
-
-T2T-CHM13, the telomere-to-telomere assembly, is finished on this chromosome.
-UCSC's hg38-to-CHM13 liftOver covers the region with several long chains, some
-of them reversed, whose spans overlap:
-
-```bash
-tabix https://jbrowse.org/ucsc/hg38/liftOver/hg38ToHs1.over.pif.gz \
-  tchr5:69200000-71700000
+```text
+chr5:70,889,000-70,989,000 chr5:71,455,000-71,555,000
 ```
 
-A synteny view between the two assemblies draws each chain as a ribbon. The
-hosted hg38 config has the track and loads hs1 with it. On another JBrowse, load
-the hs1 assembly and the chain file, whose query is the genome it lifts to:
+That is the figure at the top of the page. The two windows have about the same
+number of reads, so the depth alone gives no warning. Over _SMN1_ about four in
+five are at MAPQ 0, and in the control about one in a hundred. Do not trust a
+short-read call at _SMN1_ without a method that separates the two copies.
 
-```json addassembly genome=hs1
-{
-  "name": "hs1",
-  "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.2bit"
-}
-```
+## On your own files
 
-```json addtrack
-{
-  "type": "SyntenyTrack",
-  "trackId": "hg38_to_hs1_liftOver",
-  "name": "hg38 to Human (hs1) liftOver",
-  "assemblyNames": ["hs1", "hg38"],
-  "adapter": {
-    "type": "PIFAdapter",
-    "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToHs1.over.pif.gz",
-    "csi": true,
-    "queryAssembly": "hs1",
-    "targetAssembly": "hg38"
-  }
-}
-```
-
-<Figure src="/img/qc/smn_vs_t2t.png" caption="GRCh38 above T2T-CHM13, each on its SMN2-to-SMN1 span, ribbons from UCSC's liftOver chains, red forward and blue reversed. The chains cross and some are reversed: the two assemblies arrange the block's copies differently." links="Open this view=qc/smn_vs_t2t" />
-
-A liftOver file joins each GRCh38 base to one place in CHM13, so the ribbons
-show the rearrangement and leave out the duplication. The gene tracks show both
-_SMN1_ and _SMN2_ on CHM13 too, so a read from either copy still has two places
-to go.
-
-## Apply the mappability check to another locus
-
-The check runs on any hg38 locus and your own reads, against a control window.
-Depth alone can look the same at a duplicated locus and an ordinary one, while
-the share of reads at MAPQ 0 separates them.
+The check runs on any hg38 locus and your own reads, against a control window:
 
 - Turn on the tracks above, with the same Umap settings
 - Add your reads with the `uri` in the read track config swapped for your BAM or
@@ -354,6 +313,7 @@ The script measures a locus added to its `LOCI` list the same way.
 
 ## See also
 
+- [](/docs/tutorials/variant_interpretation)
 - [](/docs/tutorials/sv_multisamples)
 - [](/docs/tutorials/pangenome_hprc)
 - [](/docs/user_guides/alignments_track)

@@ -209,15 +209,14 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_selection/
 - https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
 - https://kiddlabshare.med.umich.edu/dog10K/phased-imputation-panel/AutoAndXPAR.Dog10K.phased.bcf
 
-## Structural variants (Dog10K)
+## When a deletion call is not a deletion (Dog10K)
 
-Read a deletion, a duplication, an insertion and a retrogene footprint across dog breeds, one row per animal under the gene each variant sits in
+Compare a real deletion in NHEJ1 with two FGF4 intron deletions that are the footprint of a gene copied elsewhere in the genome
 
 Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_svs/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
-- https://jbrowse.org/demos/dog10k_sv_reads/dog10k_amy2b_GREE000003.bam
 - https://jbrowse.org/demos/dog10k_sv_reads/dog10k_fgf4_CHIH000005.bam
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz.csi
@@ -397,44 +396,27 @@ Page: https://jbrowse.org/jb2/docs/tutorials/k562_fusions/
 - https://www.encodeproject.org/files/ENCFF515YRZ/@@download/ENCFF515YRZ.bam
 - https://www.encodeproject.org/files/ENCFF863MPP/@@download/ENCFF863MPP.vcf.gz
 
-## LD at a selective sweep (human)
+## Linkage disequilibrium from your own VCF (LCT)
 
-Precompute an LD triangle with PLINK, and cut a window that shows the block's edges
+Correlate a VCF's variants with PLINK, find the edges of an LD block around a human selective sweep, then scale up to a mosquito inversion half a chromosome arm long
 
 Page: https://jbrowse.org/jb2/docs/tutorials/ld_human/
 
 - https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/recombRate/recombAvg.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_6pop.vcf.gz
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_CEU.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_CHB.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_FIN.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_PJL.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_TSI.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_YRI.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest.bw
-- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest_scan.bw
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/ucsc/hg38/config.json
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz.csi
-
-## LD across an inversion (mosquitoes)
-
-Read precomputed PLINK LD over an inversion, and load the same inversion genotyped per mosquito
-
-Page: https://jbrowse.org/jb2/docs/tutorials/ld_mosquitoes/
-
 - https://hgdownload.soe.ucsc.edu/goldenPath/anoGam3/bigZips/anoGam3.2bit
 - https://jbrowse.org/demos/popgen/ag1000g_2La_CMgam.vcf.gz
 - https://jbrowse.org/demos/popgen/ag1000g_2La_CMgam_samples.tsv
 - https://jbrowse.org/demos/popgen/ag1000g_2La_GAgam.vcf.gz
 - https://jbrowse.org/demos/popgen/ag1000g_2La_GAgam_samples.tsv
+- https://jbrowse.org/demos/popgen/lct_1kg38_chr2_6pop.vcf.gz
+- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/anoGam3/anoGam3.chrom.sizes
 - https://jbrowse.org/ucsc/anoGam3/config.json
-- https://jbrowse.org/ucsc/anoGam3/ensGene.gff.gz
-- https://jbrowse.org/ucsc/anoGam3/ensGene.gff.gz.csi
+- https://jbrowse.org/ucsc/hg38/config.json
+- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
+- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz.csi
 
 ## Local ancestry of wolfdog breeds (Dog10K)
 
@@ -460,13 +442,10 @@ Page: https://jbrowse.org/jb2/docs/tutorials/mappability_qc/
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/comments.bb
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/grcExclusions.bb
-- https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.2bit
-- https://jbrowse.org/code/jb2/main/test_data/hg38_hs1_synteny/config.json
-- https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram
-- https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram.crai
+- https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram
+- https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram.crai
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/config.json
-- https://jbrowse.org/ucsc/hg38/liftOver/hg38ToHs1.over.pif.gz
 - https://s3.amazonaws.com/1000g-ont/PROCESSED_DATA/ALIGNED_TO_CHM13/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-chm13-R9-LSK110-guppy-sup-5mC.phased.bam
 - https://s3.amazonaws.com/1000g-ont/PROCESSED_DATA/ALIGNED_TO_HG38/MINIMAP2_ALIGNED_BAMS/GM18501-ONT-hg38-R9-LSK110-guppy-sup-5mC.phased.bam
 - https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram
@@ -737,13 +716,11 @@ Page: https://jbrowse.org/jb2/docs/tutorials/population_cnv/
 
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram
-- https://1000genomes.s3.amazonaws.com/phase3/integrated_sv_map/supporting/GRCh38_positions/ALL.wgs.integrated_sv_map_v2_GRCh38.20130502.svs.genotypes.vcf.gz
 - https://jbrowse.org/code/jb2/main/test_data/1000g_cnv/config.json
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram
 - https://jbrowse.org/demos/cnv1000g/HG00637.cnv_windows.cram
 - https://jbrowse.org/demos/cnv1000g/hgsvc3/variants_GRCh38_sv_insdel_sym_HGSVC2024v1.0.vcf.gz
-- https://jbrowse.org/demos/cnv1000g/integrated_sv_map_v2.UGT2B17.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00551.qm2.CN.1k.bw
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00553.qm2.CN.1k.bw
 - https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00731.qm2.CN.1k.bw
@@ -762,8 +739,6 @@ Fst, diversity, and Tajima's D scans plus per-sample inversion genotypes from on
 Page: https://jbrowse.org/jb2/docs/tutorials/population_genomics/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit
-- https://jbrowse.org/demos/popgen/dgrp_In2Lt_samples.tsv
-- https://jbrowse.org/demos/popgen/dgrp_In2Lt_sv.vcf.gz
 - https://jbrowse.org/demos/popgen/fst_In2Lt.bw
 - https://jbrowse.org/demos/popgen/pi_all.bw
 - https://jbrowse.org/demos/popgen/pi_ratio_In2Lt.bw
@@ -1052,7 +1027,8 @@ Compare two stop codons near the end of BRCA2, one pathogenic and one benign, ag
 Page: https://jbrowse.org/jb2/docs/tutorials/variant_interpretation/
 
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram.crai
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb
+- https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram
+- https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram.crai
 - https://jbrowse.org/ucsc/hg38/config.json

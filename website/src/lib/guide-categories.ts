@@ -143,7 +143,6 @@ export const TUTORIAL_ORDER = [
   'population_genomics',
   'analyze_trio',
   'ld_human',
-  'ld_mosquitoes',
   'bxd_qtl',
   'dog10k_selection',
   'dog10k_svs',

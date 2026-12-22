@@ -1,6 +1,4 @@
-import { displayPainted } from '@jbrowse/browser-test-utils'
-
-import { HG38_HS1_CONFIG, sessionSpec } from '../screenshot-spec-helpers.ts'
+import { sessionSpec } from '../screenshot-spec-helpers.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -14,6 +12,8 @@ const HG38_HUB = 'https://jbrowse.org/ucsc/hg38/config.json'
 // Frames the whole SMN cassette (SERF1A, SMN1, NAIP). Past ~143 bp/px the Umap
 // lane averages its absent stretches away.
 const SMN1_ZOOM_LOC = 'chr5:70,889,000-70,989,000'
+// the same width past both flagged intervals, over BDP1
+const CONTROL_LOC = 'chr5:71,455,000-71,555,000'
 
 // Wider than the GIAB and ENCODE flagged intervals, so both edges are in frame.
 const OVERVIEW_LOC = 'chr5:69,200,000-71,700,000'
@@ -109,8 +109,11 @@ const geneTrack = (height: number, onlyGenes: boolean) => ({
 const HIDE_ISOFORM_CHIP = ['.MuiChip-root']
 
 // The app fills the sequenceAdapter from the hub's assembly.
-const NA12878_CRAM =
-  'https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram'
+// Point KG_SLICES at a local build of build_1000g_tutorial_slices.sh to shoot
+// before an upload.
+const KG_SLICES =
+  process.env.KG_SLICES ?? 'https://jbrowse.org/demos/1000g_slices'
+const NA12878_CRAM = `${KG_SLICES}/NA12878.chr5_SMN1_control.cram`
 
 const na12878Track = {
   type: 'AlignmentsTrack',
@@ -217,26 +220,36 @@ export const qcSpecs: ScreenshotSpec[] = [
     name: 'qc/smn1_mapq_coverage',
     url: sessionSpec(HG38_HUB, {
       sessionTracks: [na12878Track, umapTrack],
-      // the Umap and gnomAD lanes repeat smn1_evidence; their height goes to
-      // the four bands
-      views: [panel(SMN1_ZOOM_LOC, DEPTH_BY_MAPQ, false, 480)],
+      views: [
+        panel(`${SMN1_ZOOM_LOC} ${CONTROL_LOC}`, DEPTH_BY_MAPQ, true, 440),
+      ],
     }),
     hideSelectors: HIDE_ISOFORM_CHIP,
-    viewportHeight: 790,
-    // The MAPQ 0 band is the facet's last, the bottom quarter of the lane; the
-    // label sits in the near-empty MAPQ 1-9 band above it.
+    viewportHeight: 910,
     annotations: [
       {
         type: 'text',
-        text: 'Most reads: MAPQ 0',
+        text: 'SMN1: almost every read is MAPQ 0',
         leader: true,
         anchor: {
           trackId: 'na12878_qc_reads',
           loc: 'chr5:70,940,000',
           fracY: 0.88,
         },
-        dx: 40,
+        dx: 0,
         dy: -110,
+      },
+      {
+        type: 'text',
+        text: 'Ordinary window: MAPQ 30 and above',
+        leader: true,
+        anchor: {
+          trackId: 'na12878_qc_reads',
+          loc: 'chr5:71,505,000',
+          fracY: 0.12,
+        },
+        dx: 0,
+        dy: 110,
       },
     ],
   },
@@ -313,89 +326,6 @@ export const qcSpecs: ScreenshotSpec[] = [
           fracX: [overviewFrac(70_889_000), overviewFrac(70_989_000)],
         },
         anchor: { selector: '[data-part="1"]' },
-      },
-    ],
-  },
-
-  // UCSC's hg38->hs1 liftOver chains this block to three overlapping places,
-  // two of them reversed. The figure claims only that, not an inversion: SMN2
-  // precedes SMN1 in both assemblies. The SMN array is 875 kb in hg38 and
-  // 572 kb in hs1, so each window frames its own span and the widths differ.
-  {
-    mode: 'url',
-    name: 'qc/smn_vs_t2t',
-    url: sessionSpec(HG38_HS1_CONFIG, {
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          encoding: { color: 'strand', opacity: 0.5 },
-          // Straight ribbons over this block blend into a wash; a curve gives
-          // each of the three chains its own waist.
-          mark: { interpolate: 'bump' },
-          filter: [{ field: 'length', gte: 10000 }],
-          levelHeights: [300],
-          // the alt-contig mate labels name nothing the figure is about
-          offscreen: { show: false },
-          tracks: [['hg38_hs1_synteny']],
-          views: [
-            {
-              assembly: 'hg38',
-              // The chains end inside a narrower frame and look clipped.
-              loc: 'chr5:69,450,000-71,550,000',
-              tracks: [
-                {
-                  trackId: 'hg38-genes',
-                  filter: ['geneLike'],
-                  // With every transcript, GTF2H2's ~25 grow this lane past
-                  // 400 px and push the ribbon band out of frame.
-                  transcripts: { mode: 'representative' },
-                  labels: { description: { show: false } },
-                  heightMode: 'fixed',
-                  height: 120,
-                },
-              ],
-              trackLabels: 'offset',
-            },
-            {
-              assembly: 'hs1',
-              loc: 'chr5:70,210,000-71,980,000',
-              tracks: [
-                {
-                  trackId: 'hs1-genes',
-                  filter: ['geneLike'],
-                  transcripts: { mode: 'representative' },
-                  labels: { description: { show: false } },
-                  // Unpinned, RefSeq All's pseudogene rows grow this lane to
-                  // ~450 px.
-                  heightMode: 'fixed',
-                  height: 200,
-                },
-              ],
-              trackLabels: 'offset',
-            },
-          ],
-        },
-      ],
-    }),
-    viewportWidth: 1200,
-    viewportHeight: 900,
-    readySelector: displayPainted('synteny_canvas'),
-    readyTimeout: 180000,
-    // the caption names the two ribbon colours
-    hideSelectors: ['[data-testid="floating-legend"]'],
-    annotations: [
-      {
-        type: 'text',
-        fontSize: 20,
-        leader: true,
-        anchor: {
-          view: [0, 0],
-          trackId: 'hg38-genes',
-          feature: 'SMN2',
-        },
-        dx: 260,
-        dy: 140,
-        text: 'SMN2 runs the other way in T2T',
       },
     ],
   },

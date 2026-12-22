@@ -113,7 +113,7 @@ samples that the VCF lists in whatever order it has them:
 Each order follows the genetics: dosage order in the mosquito figure,
 standard-before-inverted in the fly figure, both read off the `sort` lists
 above.
-[LD in mosquitoes](/docs/tutorials/ld_mosquitoes#reading-the-2la-ld-block-against-the-karyotype-rows)
+[linkage disequilibrium tutorial](/docs/tutorials/ld_human#thin-a-whole-chromosome-arm-to-a-grid)
 works through the mosquito one, and
 [population genomics](/docs/tutorials/population_genomics#the-inversion-genome-wide-and-within-each-arrangement)
 reads the fly inversion as diversity in each arrangement.
@@ -306,4 +306,4 @@ order in `config.json` terms.
 - [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/chromhmm)
 - [](/docs/tutorials/population_genomics)
-- [](/docs/tutorials/ld_mosquitoes)
+- [](/docs/tutorials/ld_human)

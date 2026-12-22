@@ -146,7 +146,6 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/population_genomics)
 - [](/docs/tutorials/analyze_trio)
 - [](/docs/tutorials/ld_human)
-- [](/docs/tutorials/ld_mosquitoes)
 - [](/docs/tutorials/bxd_qtl)
 
 #### Dog10K

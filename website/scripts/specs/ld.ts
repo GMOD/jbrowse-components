@@ -60,7 +60,7 @@ function agPageTrack(
   pop: AgPopulation,
 ): PageTrackConfig {
   return JSON.parse(
-    JSON.stringify(pageTrack('tutorials/ld_mosquitoes.md', cameroonTrackId))
+    JSON.stringify(pageTrack(LD_HUMAN_DOC, cameroonTrackId))
       .replaceAll('CMgam', pop)
       .replaceAll('cmgam', pop.toLowerCase()),
   ) as PageTrackConfig
@@ -141,7 +141,6 @@ export const ldSpecs: ScreenshotSpec[] = [
       sessionTracks: [
         pageTrack(LD_HUMAN_DOC, 'kgp_lct_pooled'),
         pageTrack(LD_HUMAN_DOC, 'kgp_lct_ld'),
-        pageTrack(LD_HUMAN_DOC, 'kgp_lct_fst'),
         pageTrack(LD_HUMAN_DOC, 'decode_recomb'),
       ],
       views: [
@@ -161,26 +160,6 @@ export const ldSpecs: ScreenshotSpec[] = [
             // scores cover only chr2:133.8-137.2 Mb, so a wider window draws
             // blank lane; ld/lct_fst_scan is the wide view.
             {
-              trackId: 'kgp_lct_fst',
-              mark: { type: 'point', extent: 'none' },
-              encoding: {
-                size: 2,
-                y: {
-                  field: 'maxScore',
-                  scale: { domainMin: 0.1, domainMax: 0.5 },
-                },
-                color: { value: '#0068d1' },
-              },
-              height: 140,
-            },
-            // The 2019 deCODE map, counted off crossovers. HapMap and hg38's
-            // `recomb1000GAvg` are estimated from LD and would confirm the
-            // triangle with itself. The 100 ceiling clips two hotspots on
-            // purpose: autoscaled, the desert matches the quiet flanks. The
-            // map matches the block's right edge only; the left one decays.
-            // The page's own deCODE track, since the hub's label "Recomb.
-            // deCODE Avg" reads as a setting.
-            {
               trackId: 'decode_recomb',
               encoding: { y: { scale: { domainMin: 0, domainMax: 100 } } },
               height: 80,
@@ -194,23 +173,8 @@ export const ldSpecs: ScreenshotSpec[] = [
     }),
     readySelector: displayPainted('ld-display'),
     readyTimeout: 600000,
-    viewportHeight: 1070,
+    viewportHeight: 900,
     annotations: [
-      {
-        type: 'text',
-        text: 'rs4988235',
-        fontSize: 16,
-        leader: true,
-        anchor: {
-          trackId: 'kgp_lct_fst',
-          loc: 'chr2:135,851,076',
-          fracY: 0.09,
-        },
-        dx: -90,
-        dy: 30,
-      },
-      // Over LCT the pooled triangle is pale and the European one dark: the
-      // pooled populations' haplotypes break the block up.
       {
         type: 'text',
         text: 'All populations: LD breaks up over LCT',
@@ -240,88 +204,6 @@ export const ldSpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // Fst over 40 Mb of chr2 from scripts/build_lct_fst_scan.sh. Keep it per
-  // site: in 100 kb windows the block ranks 58th of 400.
-  {
-    mode: 'url',
-    name: 'ld/lct_fst_scan',
-    url: sessionSpec(HG38_HUB, {
-      // The page's data.resolution matters here: at ~27 kb/px the
-      // 40,960 bp zoom bin's max lifts the background to within 0.14 of the
-      // peak.
-      sessionTracks: [pageTrack(LD_HUMAN_DOC, 'kgp_lct_fst_scan')],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr2:116,000,000-156,000,000',
-          tracks: [
-            {
-              trackId: 'hg38-ncbiRefSeqCurated',
-              collapsed: true,
-              height: 40,
-              filter: ['geneLike'],
-            },
-            {
-              trackId: 'kgp_lct_fst_scan',
-              mark: { type: 'point', extent: 'none' },
-              encoding: {
-                size: 2,
-                y: {
-                  field: 'maxScore',
-                  scale: { domainMin: 0.1, domainMax: 0.5 },
-                },
-                color: { value: '#0068d1' },
-              },
-              // Matches ld/lct_pooled_vs_panel's Fst axis, so the peak sits at
-              // the same height in both.
-              height: 230,
-            },
-          ],
-        },
-      ],
-    }),
-    readySelector: displayPainted('wiggle-display'),
-    readyTimeout: 120000,
-    // Below about 450 the viewport cuts the axis under 0.2, and no clip report
-    // notices.
-    viewportHeight: 520,
-    annotations: [
-      {
-        type: 'text',
-        text: 'LCT',
-        fontSize: 20,
-        leader: true,
-        anchor: {
-          trackId: 'kgp_lct_fst_scan',
-          loc: 'chr2:135,851,076',
-          fracY: 0,
-          dy: 25,
-        },
-        dx: 150,
-      },
-    ],
-  },
-
-  // fracX is the lower frame's 134.0-137.15 Mb inside the upper frame's data
-  // area, which the app's margins inset from the image (L = 12.4, W = 2976.0 of
-  // 3000 px).
-  {
-    mode: 'compose',
-    name: 'ld/lct_sweep_two_scales',
-    parts: ['ld/lct_fst_scan', 'ld/lct_pooled_vs_panel'],
-    gutter: 70,
-    annotations: [
-      {
-        type: 'trapezoid',
-        fromAnchor: {
-          selector: '[data-part="0"]',
-          fracX: [0.45053, 0.52867],
-        },
-        anchor: { selector: '[data-part="1"]' },
-      },
-    ],
-  },
   {
     mode: 'url',
     name: 'ld/anopheles_2la',
@@ -522,68 +404,6 @@ export const ldSpecs: ScreenshotSpec[] = [
           fracY: 0.75,
         },
         dx: -260,
-      },
-    ],
-  },
-  // scripts/build_lct_population_af.sh prints the rs4988235 row the bars should
-  // match: CEU 0.74, FIN 0.59, PJL 0.26, TSI 0.09, YRI and CHB 0 (read off the
-  // hosted bigWigs). At 14 kb its 1 bp bar was a hairline among dozens of
-  // fixed sites; at 300 bp it is ~5 px and the only common variant in frame.
-  // No ClinVar lane: its five lactase records at 2 bp spacing read as other
-  // alleles of this one.
-  {
-    mode: 'url',
-    name: 'ld/lct_population_af',
-    url: sessionSpec(HG38_HUB, {
-      sessionTracks: [pageTrack(LD_HUMAN_DOC, 'kgp_lct_population_af')],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr2:135,850,926-135,851,226',
-          tracks: [
-            {
-              trackId: 'hg38-ncbiRefSeqCurated',
-              height: 60,
-              filter: ['geneLike'],
-            },
-            {
-              trackId: 'kgp_lct_population_af',
-            },
-          ],
-        },
-      ],
-    }),
-    viewportHeight: 640,
-    annotations: [
-      {
-        type: 'text',
-        text: 'rs4988235: common in northern Europe',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'kgp_lct_population_af',
-          row: 'CEU',
-          loc: 'chr2:135,851,076-135,851,076',
-        },
-        dx: 300,
-        dy: 0,
-      },
-      {
-        type: 'text',
-        text: 'Absent in YRI and CHB',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'kgp_lct_population_af',
-          row: 'CHB',
-          // The base itself, above the row's baseline: CHB's only bar here is
-          // a 0.015 two bases left, which a baseline arrow reads as this one.
-          loc: 'chr2:135,851,076-135,851,076',
-          fracY: 0.3,
-        },
-        dx: 300,
-        dy: -30,
       },
     ],
   },

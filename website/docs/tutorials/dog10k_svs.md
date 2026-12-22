@@ -1,26 +1,22 @@
 ---
-title: Structural variants (Dog10K)
+title: When a deletion call is not a deletion (Dog10K)
 sidebar_label: Dog10K (SVs)
 description:
-  Read a deletion, a duplication, an insertion and a retrogene footprint across
-  dog breeds, one row per animal under the gene each variant sits in
+  Compare a real deletion in NHEJ1 with two FGF4 intron deletions that are the
+  footprint of a gene copied elsewhere in the genome
 guide_category: Tutorials
 tutorial_category: Population genomics
 tutorial_subcategory: Dog10K
 ---
 
-Dog breeds differ by large structural variants, some of them tied to a breed's
-traits, such as a deletion in _NHEJ1_ behind Collie eye anomaly, a duplication
-of the amylase gene _AMY2B_, a SINE insertion in _RNASE1_, and the footprint an
-_FGF4_ retrogene leaves at its parent gene. We:
+A short-read caller reports a deletion where reads skip a stretch of the
+reference. Usually the stretch is gone. But when a gene's spliced mRNA has been
+copied back into the genome somewhere else, reads from the intronless copy skip
+the introns of the original, which is still whole. In the Dog10K callset we look
+at one deletion of each kind: one in _NHEJ1_ tied to an eye disease of Collies,
+and two in _FGF4_ that come from the copies behind short legs.
 
-- load the _NHEJ1_ slice of a Dog10K SV callset as a variant track, facet its
-  rows by clade from a sample sheet, and filter it to the deletion record
-- add OMIA's curated record of the same deletion as a feature track
-- load the _AMY2B_ and _RNASE1_ slices with the same animals in the same row
-  order, colored by group
-- load the _FGF4_ intron records, then open a linear synteny view with the two
-  retrocopies aligned to their parent gene
+<Figure caption="The two copies of FGF4 aligned to the original gene (top and bottom), and the deletion calls between them. The copies skip both introns, and each call spans one intron." src="/img/dog10k-fgf4-retrogene-synteny.png" />
 
 ## Prerequisites
 
@@ -66,8 +62,8 @@ slice any tabix-indexed SV VCF of your own the same way.
 
 | What it is                                                                                                                                                                                                                                 | File                                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Zenodo Paragraph callset, 5.9 GB, with the _NHEJ1_ deletion and the _RNASE1_ insertion                                                                                                                                                 | [content](https://zenodo.org/api/records/14968874/files/Dog10k_manta_paragraph.vcf.gz/content)                                                                  |
-| The Michigan Manta aggregate callset, 1.08 GB, with the _AMY2B_ duplication and the _FGF4_ intron records                                                                                                                                  | [SV-genotype-v2.merge.agg_only.08032022.vcf.gz](https://kiddlabshare.med.umich.edu/dog10K/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz)    |
+| The Zenodo Paragraph callset, 5.9 GB, with the _NHEJ1_ deletion                                                                                                                                                                            | [content](https://zenodo.org/api/records/14968874/files/Dog10k_manta_paragraph.vcf.gz/content)                                                                  |
+| The Michigan Manta aggregate callset, 1.08 GB, with the _FGF4_ intron records                                                                                                                                                              | [SV-genotype-v2.merge.agg_only.08032022.vcf.gz](https://kiddlabshare.med.umich.edu/dog10K/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz)    |
 | The sample table, breed and category per animal, behind every figure on this page                                                                                                                                                          | [dog10K-alignment-sample-table.2022-02-23-v7.txt](https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt) |
 | OMIA's database dump, with the Collie eye anomaly record OMIA curates independently of either callset                                                                                                                                      | [omia.sql.gz](https://omia.org/static/omia.sql.gz)                                                                                                              |
 | The canFam3-to-canFam4 chain that lifts OMIA's coordinates                                                                                                                                                                                 | [canFam3ToCanFam4.over.chain.gz](https://hgdownload.soe.ucsc.edu/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz)                                    |
@@ -75,7 +71,7 @@ slice any tabix-indexed SV VCF of your own the same way.
 | The CFA18 retrocopy, MF040222, fetched from GenBank                                                                                                                                                                                        | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040222&rettype=fasta&retmode=text)                                      |
 | The CFA12 retrocopy, MF040221, fetched from GenBank                                                                                                                                                                                        | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040221&rettype=fasta&retmode=text)                                      |
 | The _FGF4_ parent-locus sequence the two retrocopies are aligned against, over UCSC's canFam4 REST API                                                                                                                                     | [sequence](https://api.genome.ucsc.edu/getData/sequence?genome=canFam4;chrom=chr18;start=48865000;end=48876000)                                                 |
-| The published CRAMs of fifteen Dog10K dogs, from which the build script slices reads at _FGF4_ and _AMY2B_ into small BAMs on jbrowse.org                                                                                                  | [cram-share/](https://kiddlabshare.med.umich.edu/dog10K/cram-share/)                                                                                            |
+| The published CRAMs of fifteen Dog10K dogs, from which the build script slices reads at _FGF4_ into small BAMs on jbrowse.org                                                                                                              | [cram-share/](https://kiddlabshare.med.umich.edu/dog10K/cram-share/)                                                                                            |
 
 ## Load the UU_Cfam_GSD_1.0 dog assembly
 
@@ -265,106 +261,8 @@ see where the deletion falls in _NHEJ1_:
 No reads are hosted for this deletion: none of the fifteen dogs whose CRAMs the
 Dog10K share publishes is a Collie-clade dog.
 
-## Load AMY2B and RNASE1 slices with matching row order
+## Recognize a retrogene in FGF4's intron deletions
 
-A 14.9 kb duplication (`DUP`) at chr6:47,375,677 in the Michigan Manta callset
-spans the pancreatic amylase gene _AMY2B_ end to end. Extra copies help dogs
-digest starch, a change
-[Axelsson et al. (2013)](https://doi.org/10.1038/nature11837) tied to
-domestication. The
-[dog pangenome page](https://genomes.jbrowse.org/pangenomes/dog/) opens the same
-locus in whole dog and wolf assemblies, where each extra copy lengthens a
-haplotype by about 15 kb.
-
-A 223 bp SINE (short interspersed nuclear element) insertion in pancreatic
-ribonuclease (_RNASE1_) sits at chr15:18,164,072 in the Zenodo Paragraph set.
-[`build_dog10k_amy2b_sv.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_amy2b_sv.sh)
-prints both records' genotypes tallied by population.
-
-The build script slices the same animals from both callsets in the same order:
-
-- two ordinary breeds
-- the three Arctic breeds
-- the English Springer Spaniels and Czechoslovakian Wolfdogs
-- the Alaskan village dogs
-- every gray wolf, labelled by country
-
-It then joins the two slices into one VCF with `bcftools concat`, which needs
-only that the samples match, so one track draws both records with one row per
-animal. `variantLayout: "columns"` gives each record a column of the same width,
-however far apart the two genes are, and `facet` splits the rows into breed
-dogs, village dogs and wolves:
-
-```json addtrack
-{
-  "type": "VariantTrack",
-  "trackId": "dog10k_diet_svs",
-  "name": "Dog10K SVs at AMY2B and RNASE1 (dogs and every wolf)",
-  "assemblyNames": ["UU_Cfam_GSD_1.0"],
-  "adapter": {
-    "type": "VcfTabixAdapter",
-    "uri": "dog10k_diet_svs.vcf.gz",
-    "csi": true,
-    "samplesTsvLocation": { "uri": "dog10k_amy2b_samples.tsv" }
-  },
-  "displays": [
-    {
-      "type": "LinearVariantDisplay",
-      "variantLayout": "columns",
-      "rows": { "color": "group" },
-      "facet": {
-        "field": "group",
-        "sort": ["Breed dog", "Village dog", "Gray wolf"]
-      },
-      "height": 860
-    }
-  ]
-}
-```
-
-The row labels come from a samples TSV. Its first column is the sample name and
-every other column is an attribute that `rows.color` and `facet` can name.
-
-Type both genes into the location box, separated by a space, to open them side
-by side: `chr6:47,370,000-47,395,000 chr15:18,160,000-18,169,000`.
-
-<Figure caption="One row per animal, one column per record. The amylase duplication (left) is in 27 of 31 dogs and 5 of 55 wolves; the RNASE1 insertion (right) is in 26 wolves, each on one allele, and in no dog. Pale blue is one allele, dark blue both." src="/img/dog10k-diet-genes.png" />
-
-A genotype marks whether an animal has the duplication, so an animal with four
-copies and one with twenty are both `1/1`.
-
-### See the duplication in a carrier's reads
-
-The Dog10K share publishes CRAMs for fifteen dogs, and every one of them carries
-the duplication, so there are no reads from a dog without it to compare.
-[`build_dog10k_sv_reads.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_sv_reads.sh)
-slices a few kilobases of those CRAMs into BAMs on jbrowse.org. A Greenland Dog
-homozygous for the duplication loads as an alignments track:
-
-```json addtrack
-{
-  "type": "AlignmentsTrack",
-  "trackId": "dog10k_amy2b_reads_gree",
-  "name": "Greenland Dog GREE000003 reads at AMY2B (duplication carrier)",
-  "assemblyNames": ["UU_Cfam_GSD_1.0"],
-  "adapter": {
-    "type": "BamAdapter",
-    "uri": "https://jbrowse.org/demos/dog10k_sv_reads/dog10k_amy2b_GREE000003.bam"
-  }
-}
-```
-
-Open `chr6:47,370,000-47,396,000` with the genes and that track, and choose
-**Group by → Split reads** in its track menu, which puts the reads with a
-supplementary alignment in a band of their own. A second view at
-`chr6:47,390,150-47,390,910` shows the right end at base scale:
-
-<Figure caption="One Greenland Dog's reads over the amylase duplication (top) and its right end at base scale (bottom). Depth is about six times the flanks' across it (124 reads deep against 20), and reads split at both ends, where the copies join; at the right end every split read stops at the same base." src="/img/dog10k-amy2b-reads.png" />
-
-## Find an FGF4 retrogene among the intron deletions
-
-Each record so far is the variant its type names. A deletion record can also
-mark an insertion somewhere else in the genome.
 [Parker et al. (2009)](https://doi.org/10.1126/science.1173275) tied
 breed-defining short legs to an expressed _FGF4_ retrogene, a copy of the
 spliced _FGF4_ mRNA reinserted elsewhere in the genome. The copy has no introns,
@@ -556,14 +454,14 @@ To put the parent gene between the two retrocopies:
 - give the upper pair the CFA18 alignment and the lower pair the CFA12 one, then
   click **Launch**
 
-Each indel is a see-through gap.
-
-<Figure caption="Both FGF4 retrocopies align to the parent gene's exons and skip its two introns (white wedges). Short reads from a retrocopy do the same, so Manta calls each intron as a deletion: every short-legged and spaniel dog here carries both calls (blue), and no Labrador, German Shepherd or wolf does." src="/img/dog10k-fgf4-retrogene-synteny.png" />
+Each indel is a see-through gap. That is the figure at the top of the page.
+Every short-legged and spaniel dog there has both calls, and no Labrador, German
+Shepherd or wolf does.
 
 ### See a retrocopy's reads at the parent gene
 
 Two of the dogs with published CRAMs, both Chihuahuas, carry the two intron
-records; the Greenland Dog above does not. The build script slices both dogs'
+records, and a Greenland Dog has neither. The build script slices both dogs'
 reads over _FGF4_, as `dog10k_fgf4_reads_chih` and `dog10k_fgf4_reads_gree`:
 
 ```json addtrack
@@ -591,6 +489,20 @@ insertion at its own site, chr18:20.72 Mb and chr12:33.93 Mb, in the long-read
 assemblies that carry it: a Cairn terrier and a mixed-breed dog on chromosome
 18, and a beagle on chromosome 12.
 
+## On your own files
+
+A deletion call is probably a retrogene when all of these hold:
+
+- it matches an annotated intron to within a base or two
+- the same samples have a deletion call at the gene's other introns
+- the depth over the intron stays level with the sequence around the gene, and
+  the exons rise above it
+- the reads split at the exon ends and continue in the next exon
+
+A real deletion shows the opposite: breakpoints that ignore the gene's
+structure, and a drop in depth. To see the copy itself, open a long-read
+assembly of the sample.
+
 ## Reproduce it end to end
 
 These scripts build the tracks in the figures, and each writes a `*_build/`
@@ -600,39 +512,29 @@ directory. The tools are under [Prerequisites](#prerequisites). The scripts:
   genotype VCF for the Collie-clade breeds, unaffected breeds and gray wolves.
 - `build_omia_dog_variants.sh` reads OMIA's nightly mysqldump, since OMIA has no
   coordinate API.
-- `build_dog10k_amy2b_sv.sh` slices the _AMY2B_ duplication and _RNASE1_
-  insertion records for one panel, in the same order, and joins them into one
-  VCF.
 - `build_dog10k_fgf4_retrogene.sh` slices the two _FGF4_ intron records, and
   also writes `dog10k_fgf4_cohort_svs`, the same records over every canid in the
   callset.
 - `build_dog10k_fgf4_synteny.sh` aligns the two _FGF4_ retrocopies to their
   parent gene. It exits non-zero unless every gap in both alignments is in an
   annotated _FGF4_ intron and each deposited CDS is a single interval.
-- `build_dog10k_sv_reads.sh` slices the published CRAMs over _FGF4_, _AMY2B_ and
-  _CYP1A2_ into small BAMs, after checking the reference it decodes them with
-  against the CRAM header.
+- `build_dog10k_sv_reads.sh` slices the published CRAMs over _FGF4_ into small
+  BAMs, after checking the reference it decodes them with against the CRAM
+  header.
 
 ```bash
 BASE=https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts
 curl -fO $BASE/build_dog10k_nhej1_sv.sh
 curl -fO $BASE/build_omia_dog_variants.sh
-curl -fO $BASE/build_dog10k_amy2b_sv.sh
 curl -fO $BASE/build_dog10k_fgf4_retrogene.sh
 curl -fO $BASE/build_dog10k_fgf4_synteny.sh
 curl -fO $BASE/build_dog10k_sv_reads.sh
 bash build_dog10k_nhej1_sv.sh
 bash build_omia_dog_variants.sh
-bash build_dog10k_amy2b_sv.sh
 bash build_dog10k_fgf4_retrogene.sh
 bash build_dog10k_fgf4_synteny.sh
 bash build_dog10k_sv_reads.sh
 ```
-
-Any clade-associated SV on Schall and Kidd's list slices and loads the same way.
-Another retrogene shows up as a gene whose introns are all called deleted in
-some animals, and each record should match an annotated intron to the base, as
-the _FGF4_ check does.
 
 ## See also
 
@@ -640,7 +542,6 @@ the _FGF4_ check does.
 - [](/docs/tutorials/dog10k_selection)
 - [](/docs/tutorials/local_ancestry)
 - [](/docs/tutorials/sv_multisamples)
-- [](/docs/tutorials/population_cnv)
 - [](/docs/user_guides/multivariant_track)
 - [](/docs/config_guides/variant_track)
 - [](/docs/user_guides/sv_visualization)
@@ -652,8 +553,6 @@ the _FGF4_ check does.
 
 ## Citations
 
-- Axelsson et al. (2013).
-  [The genomic signature of dog domestication reveals adaptation to a starch-rich diet](https://doi.org/10.1038/nature11837)
 - Schall & Kidd (2025).
   [Integrative genotyping and analysis of canine structural variation using long-read and short-read data](https://doi.org/10.1093/gbe/evaf173)
 - Parker et al. (2007).

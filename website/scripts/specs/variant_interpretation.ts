@@ -64,8 +64,11 @@ const STOPS = [
   highlight(32_398_489, 'rgba(0,150,0,0.3)', 'p.Lys3326Ter'),
 ]
 
-const HG00108 =
-  'https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram'
+// Point KG_SLICES at a local build of build_1000g_tutorial_slices.sh to shoot
+// before an upload.
+const KG_SLICES =
+  process.env.KG_SLICES ?? 'https://jbrowse.org/demos/1000g_slices'
+const HG00108 = `${KG_SLICES}/HG00108.chr13_BRCA2.cram`
 
 export const variantInterpretationSpecs: ScreenshotSpec[] = [
   {

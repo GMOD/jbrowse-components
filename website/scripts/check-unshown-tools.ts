@@ -6,7 +6,7 @@
 // shows anything at all, so the failure it cannot see is a tutorial whose every
 // command sits inside `bash build_x.sh`. That is not hypothetical. `dtu`
 // described satuRn across three paragraphs of prose and showed no R;
-// `ld_mosquitoes` never named the `plink --r2` flags its whole page reads the
+// a mosquito LD page never named the `plink --r2` flags its whole page reads the
 // output of, nor that plink2 has no `--r2` at all; `scrna_pseudobulk` showed
 // only the route its script does not take.
 //

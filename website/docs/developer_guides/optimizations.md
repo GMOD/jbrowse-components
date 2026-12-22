@@ -673,6 +673,11 @@ BENCHMARKING.md also has the patterns for taking a first measurement of the
 frame clock: what to instrument for a render or a scroll that feels slow,
 validated against a real jank report.
 
+[`measure_signal_latency.ts`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/measure_signal_latency.ts)
+measures the fetch clock for a panel of samples: it counts the requests, bytes
+and time to fill one window from every sample's bigWig, and from a Zarr store of
+the same panel ([](/docs/tutorials/population_cnv)).
+
 Each parser library has an equivalent of this page for the fetch half of the
 path. Each ends with a "what the consumer has to do" section, which is the other
 side of this one:

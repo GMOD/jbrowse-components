@@ -8,26 +8,15 @@ guide_category: Tutorials
 tutorial_category: Population genomics
 ---
 
-In _Drosophila melanogaster_, a selective sweep at the insecticide-resistance
-gene _Cyp6g1_ ([Daborn et al. 2002](https://doi.org/10.1126/science.1074170))
-and the `In(2L)t` inversion on chromosome 2L can each be read from windowed
-population-genetic statistics: π (diversity within a group), Tajima's D and Fst
-(the distance between two groups' allele frequencies). The inversion flips a
-stretch of 2L end to end and suppresses recombination between the inverted and
-standard arrangements in a heterozygote
-([Corbett-Detig & Hartl 2012](https://doi.org/10.1371/journal.pgen.1003056)).
-Starting from a multi-sample VCF of inbred lines and vcftools' windowed
-statistics, packed into bigWigs, we:
+When a new mutation is strongly favored, it rises in frequency so fast that the
+sequence around it rises with it, and the population is left with almost no
+variation there. A scan of diversity along the genome finds such places. In
+about 200 inbred lines of _Drosophila melanogaster_, we scan for one at
+_Cyp6g1_, a gene that gives resistance to insecticides
+([Daborn et al. 2002](https://doi.org/10.1126/science.1074170)), starting from
+one VCF.
 
-- load the Fst bigWig as a
-  [quantitative track](/docs/user_guides/quantitative_track) on dm6 beside the
-  genes
-- add Tajima's D, π and called-variant tracks at _Cyp6g1_ and highlight the
-  sweep
-- open all six arms with the inversion's extent over Fst
-- compare π between the arrangements in a log2 ratio track, colored with a
-  threshold scale
-- facet a one-record inversion VCF into karyotype sections from a sample sheet
+<Figure src="/img/popgen/tajimad_cyp6g1.png" caption="Tajima's D, diversity (π) and the variant count around Cyp6g1. All three drop across the shaded window, the mark of a recent sweep."/>
 
 ## Prerequisites
 
@@ -38,18 +27,16 @@ statistics, packed into bigWigs, we:
 - [vcftools](https://vcftools.github.io/), for the windowed statistics
 - [bcftools](https://samtools.github.io/bcftools/), to read the VCF header and
   sample list
-- [htslib](https://www.htslib.org/) (`bgzip`, `tabix`), to index the VCF built
-  in the per-sample section
 - [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/), to pack a
   bedGraph into a bigWig
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bcftools tabix vcftools nodejs
+sudo apt install bcftools vcftools nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge bcftools htslib vcftools nodejs \
+conda install -c bioconda -c conda-forge bcftools vcftools nodejs \
   ucsc-bedgraphtobigwig
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
@@ -59,7 +46,7 @@ chmod +x ~/.local/bin/bedGraphToBigWig
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
 
 ## The data
 
@@ -270,9 +257,8 @@ called-variant count per window (column 4 of the table π comes from).
 ```
 
 To band the swept window, drag across `chr2R:12,130,000-12,200,000` on the
-scalebar and pick **Highlight region**.
-
-<Figure src="/img/popgen/tajimad_cyp6g1.png" caption="Across the band around Cyp6g1, an insecticide-resistance gene, Tajima's D turns negative and π and the variant count fall well below the flanking windows: the mark of a recent hard sweep."/>
+scalebar and pick **Highlight region**. That is the figure at the top of the
+page.
 
 ## Compare In(2L)t genome-wide and within each arrangement {#the-inversion-genome-wide-and-within-each-arrangement}
 
@@ -366,54 +352,6 @@ Open `chr2L` alone, with the π ratio track under Fst:
 
 <Figure src="/img/popgen/in2lt_pi_ratio.png" caption="Fst between In(2L)t and standard lines is high on 2L over the inversion and low on every other arm (top; the pale tops are each pixel's highest window). Inside the inversion the inverted lines carry less diversity: the π ratio is below zero (orange) in most bins." links="Six arms=popgen/fst_in2lt_2L"/>
 
-### Genotype the inversion in each line
-
-The karyotype that split the lines into two groups also loads as a track, one
-row per line. The inversion is one `<INV>` record spanning the published
-breakpoints, genotyped `1/1` in the inverted lines and `0/0` in the standard
-ones, with the far breakpoint in `END`:
-
-```text
-#CHROM  POS      ID     REF  ALT    QUAL  FILTER  INFO                     FORMAT  DGRP-026  DGRP-032
-2L      2225744  In2Lt  N    <INV>  .     PASS    SVTYPE=INV;END=13154180  GT      1/1       0/0
-```
-
-The samples TSV lists each line with its `karyotype` (`Standard` or `In(2L)t`).
-`facet` splits the display into sections, one per `karyotype` value,
-`facet.sort` orders them, and `rows.color` is a color scale on each row's label
-bar:
-
-```json addtrack
-{
-  "type": "VariantTrack",
-  "trackId": "dgrp_In2Lt_sv",
-  "name": "In(2L)t inversion genotyped across DGRP lines",
-  "assemblyNames": ["dm6"],
-  "adapter": {
-    "type": "VcfTabixAdapter",
-    "uri": "https://jbrowse.org/demos/popgen/dgrp_In2Lt_sv.vcf.gz",
-    "csi": true,
-    "samplesTsvLocation": {
-      "uri": "https://jbrowse.org/demos/popgen/dgrp_In2Lt_samples.tsv"
-    }
-  },
-  "displays": [
-    {
-      "type": "LinearVariantDisplay",
-      "facet": { "field": "karyotype", "sort": ["Standard", "In(2L)t"] },
-      "rows": { "color": "karyotype" }
-    }
-  ]
-}
-```
-
-Open `chr2L` with the genotypes under the Fst track:
-
-<Figure src="/img/popgen/in2lt_inversion.png" caption="Fst across the six arms (top), and over chr2L with one row per line below it (bottom). The In(2L)t section's rows are filled over the inversion." links="Six arms=popgen/fst_in2lt_2L"/>
-
-With a sample sheet of your own, name any of its columns in `facet` to split the
-rows by it.
-
 ## Reproduce it end to end
 
 [`build_dgrp_popgen.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dgrp_popgen.sh)
@@ -445,7 +383,6 @@ JBrowse Desktop.
 - [](/docs/user_guides/gwas_track)
 - [](/docs/config_guides/assemblies)
 - [](/docs/tutorials/ld_human)
-- [](/docs/tutorials/ld_mosquitoes)
 - [](/docs/tutorials/dog10k_selection)
 - [](/docs/config_guides/grouping_and_ordering)
 - [](/docs/jbrowse_anywidget)

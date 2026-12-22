@@ -159,7 +159,7 @@ The depth is the tumor's mean read depth in bins of 2 kb:
     "encoding": {
       "size": 1,
       "color": { "value": "#444444" },
-      "y": { "scale": { "domainMin": 0, "domainMax": 160 } }
+      "y": { "scale": { "domainMin": 0, "domainMax": 200 } }
     }
   }
 }

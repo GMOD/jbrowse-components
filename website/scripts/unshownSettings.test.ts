@@ -29,6 +29,13 @@ test('a session fence after the setting shows it', () => {
   expect(unshownSettings(text)).toEqual([])
 })
 
+test("a step that points up at the opening's figure is shown", () => {
+  const text = page(
+    '## Color\n\nSet **Color by → Modifications**.\n\nThat is the figure at the top of the\npage.',
+  )
+  expect(unshownSettings(text)).toEqual([])
+})
+
 test('two sections on is too far', () => {
   const text = page(
     '## Color\n\nSet **Color by → Modifications**.\n\n## Then\n\ntext\n\n## Later\n\n<Figure src="/img/a.png" />',

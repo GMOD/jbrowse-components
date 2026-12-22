@@ -332,7 +332,7 @@ export function countLongDelays(list: ScreenshotSpec[]) {
 //
 // It has been caught three times by a human reading a committed PNG:
 // dog10k-size-fst-scan-genome (IGF1 50px clear of its arrow, IGF2BP2's tail
-// inside its pill), ld/lct_fst_scan, and homoeolog_synteny/oat_homoeologs.
+// inside its pill), an LCT Fst scan, and homoeolog_synteny/oat_homoeologs.
 // `leader: true` on the text draws the arrow from the measured pill instead and
 // takes the number out of the spec entirely.
 //

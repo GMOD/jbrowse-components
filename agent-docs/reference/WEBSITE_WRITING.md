@@ -206,7 +206,7 @@ no em-dashes.
     `pnpm gen:hosted-configs` before `check-config-blocks` passes.
   - Take the assembly and gene track verbatim from the hub:
     `scripts/hosted_assembly.py` for a build script, its absolutized output
-    for a page's fence (`ld_mosquitoes.md`).
+    for a page's fence (`ld_human.md`).
   - A GenArk hub's `refNameColumnHeaderName: "ucsc"` makes UCSC names
     canonical, so a spec's `regions` says `chr12`, not the NCBI
     name.

@@ -1,73 +1,52 @@
 ---
-title: LD at a selective sweep (human)
-sidebar_label: LD at a sweep (human)
+title: Linkage disequilibrium from your own VCF (LCT)
+sidebar_label: Linkage disequilibrium
 description:
-  Precompute an LD triangle with PLINK, and cut a window that shows the block's
-  edges
+  Correlate a VCF's variants with PLINK, find the edges of an LD block around a
+  human selective sweep, then scale up to a mosquito inversion half a chromosome
+  arm long
 guide_category: Tutorials
 tutorial_category: Population genomics
 ---
 
-<!-- ld_human and ld_mosquitoes stay two pages: the mosquito inversion is past
-what live LD computation reaches. -->
+Variants that sit close together on a chromosome are often inherited together,
+which is called linkage disequilibrium (LD). In Europeans, the mutation that
+lets adults digest milk became common so fast that everything around it came
+along, leaving one long block of LD at the lactase gene _LCT_. We draw that
+block from the genotypes of the 1000 Genomes participants and find where it
+ends.
 
-Selection for lactase persistence in Europe swept one haplotype around the
-lactase gene _LCT_ to high frequency, and the variants on it are still inherited
-together as one long block of linkage disequilibrium (LD). PLINK correlates the
-genotypes of the 1000 Genomes samples, and JBrowse draws the correlation of
-every pair of variants as a triangle. Across the _LCT_ block on chr2, we:
-
-- load PLINK's r² table for the European samples as an LD track
-- add Fst, a deCODE recombination map and a second LD track over the pooled
-  release, and read the block's edges against them
-- cluster a variant track of the haplotypes with **Clustering → Cluster rows by
-  genotype...**
-- draw each population's allele frequency at the lactase-persistence variant as
-  a row of a multi-wiggle track
+<Figure src="/img/ld/lct_pooled_vs_panel.png" caption="LD across LCT in Europeans (bottom triangle) and in all populations together (top triangle), under the genes and the recombination rate. Each cell is one pair of variants, and red is a strong correlation."/>
 
 ## Prerequisites
 
-- a JBrowse to paste the tracks into ([Web](/docs/quickstart_web) or
+- a JBrowse to load the tracks in ([Web](/docs/quickstart_web) or
   [Desktop](/docs/quickstart_desktop))
-- `bcftools` built with libcurl
-- htslib (`tabix`)
-- `curl`
-- `python3`
-- `node`, for the [JBrowse CLI](/docs/cli)
-- [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/), for the Fst
-  track
-- [PLINK 1.9](https://www.cog-genomics.org/plink/) for the r² tables and
-  [PLINK 2.0](https://www.cog-genomics.org/plink/2.0/) for the Fst track and the
-  frequency filter[^plink19]
+- `bcftools` built with libcurl, and htslib (`bgzip`, `tabix`)
+- [PLINK 1.9](https://www.cog-genomics.org/plink/) and
+  [PLINK 2.0](https://www.cog-genomics.org/plink/2.0/)[^plink19]
+- the [JBrowse CLI](/docs/cli), for sorting PLINK 2's table
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,node,jbrowse-cli,bedGraphToBigWig,plink,plink2 -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,plink,plink2,node,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install bcftools tabix nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge bcftools htslib nodejs \
-  ucsc-bedgraphtobigwig plink plink2
-# or Linux x86_64 binaries for the tools apt lacks
-wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
-chmod +x ~/.local/bin/bedGraphToBigWig
+conda install -c bioconda -c conda-forge bcftools htslib plink plink2 nodejs
 # any platform
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,node,jbrowse-cli,bedGraphToBigWig,plink,plink2 -->
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,plink,plink2,node,jbrowse-cli -->
 
 ## The data
 
-1000 Genomes 30x high-coverage from NYGC
-([Byrska-Bishop et al. 2022](https://doi.org/10.1016/j.cell.2022.08.004)),
-called natively on GRCh38.
-
-You don't need these files to follow the page: the track configs below read the
-hosted results. The [build script](#reproduce-it-end-to-end) fetches them to
-rebuild those results. The cutting, PLINK and plink2 steps take your own phased
-VCF in place of the 1000 Genomes slice.
+The 1000 Genomes 30x release from NYGC
+([Byrska-Bishop et al. 2022](https://doi.org/10.1016/j.cell.2022.08.004)), on
+GRCh38. You don't need these files to follow the page: the track configs below
+read the hosted results. The [build script](#reproduce-it-end-to-end) fetches
+them to rebuild those results.
 
 | What it is                                                                                                                      | File                                                                                                                                                                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,23 +54,7 @@ VCF in place of the 1000 Genomes slice.
 | The release's own unrelated set, whose SAMPLE_NAME column is `unrelated.samples`                                                | [1000G_2504_high_coverage.sequence.index](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index)                                                                                                                 |
 | Populations and superpopulations, narrowed to that unrelated set for `panel.samples` (EUR) and `rest.samples` (everything else) | [20130606_g1k_3202_samples_ped_population.txt](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/20130606_g1k_3202_samples_ped_population.txt)                                                                                                       |
 
-## Load the hg38 assembly
-
-The tables, the Fst track and the haplotypes all use GRCh38 coordinates on chr2,
-so the tracks below go on that assembly.
-
-```json addassembly genome=hg38
-{
-  "name": "hg38",
-  "uri": "https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz",
-  "refNameAliases": {
-    "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/hg38_aliases.txt"
-  },
-  "cytobands": "https://jbrowse.org/genomes/GRCh38/cytoBand.txt"
-}
-```
-
-## Cut the LCT region out of the 1000 Genomes VCF
+## Cut the region out of the VCF
 
 Cut the region twice: over the whole release, and over its European samples (the
 panel, where the sweep happened). `*.samples` files list one ID per line.
@@ -111,7 +74,7 @@ bcftools view -S panel.samples -Oz -o panel.vcf.gz pooled.vcf.gz
 tabix -f -C -p vcf panel.vcf.gz
 ```
 
-## Correlate the LCT variants with PLINK
+## Correlate every pair of variants with PLINK
 
 PLINK correlates allele indicators, so we first reduce each slice to biallelic
 SNVs, one record per position, with the IDs dropped:
@@ -151,37 +114,20 @@ awk 'NR==1{$1=$1; print "#" $0; next} {$1=$1; print}' OFS='\t' \
 tabix -C -s 1 -b 2 -e 2 -f lct_1kg38_chr2_eur.ld.gz
 ```
 
-## Compute Fst per variant with plink2
+## Draw the triangle
 
-Fst, how far apart two groups' allele frequencies sit, comes from `plink2 --fst`
-over `panel.samples` and `rest.samples`, as a bigWig for a
-[quantitative track](/docs/user_guides/quantitative_track):
+The tables are on GRCh38, so the tracks go on that assembly:
 
-<!-- from: scripts/build_lct_fst_scan.sh -->
-
-```bash
-# plink2 takes the two panels as one categorical phenotype, with FID beside IID
-{ printf '#FID\tIID\tPOP\n'
-  awk '{print $1"\t"$1"\tPANEL"}' panel.samples
-  awk '{print $1"\t"$1"\tREST"}' rest.samples; } > fst_pops.txt
-
-# method=wc is Weir and Cockerham; the plink2 default, Hudson, gives a
-# different number
-# --output-chr chrM writes the chromosome as chr2, matching the file
-plink2 --vcf pooled.vcf.gz --double-id --output-chr chrM --pheno fst_pops.txt \
-  --fst POP method=wc report-variants vcols=chrom,pos,fst --out fst_site
-
-# 1-based site to bedGraph interval, dropping sites scored nan
-# a position scored more than once keeps its highest record, since
-# bedGraphToBigWig refuses overlapping intervals
-awk 'NR>1 && $4!="nan" {printf "%s\t%d\t%d\t%.5f\n",$1,$2-1,$2,$4}' \
-  fst_site.PANEL.REST.fst.var | sort -k1,1 -k2,2n -k4,4gr |
-  awk '!seen[$2]++' > fst_site.bedgraph
-printf 'chr2\t242193529\n' > hg38.chrom.sizes
-bedGraphToBigWig fst_site.bedgraph hg38.chrom.sizes fst.bw
+```json addassembly genome=hg38
+{
+  "name": "hg38",
+  "uri": "https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz",
+  "refNameAliases": {
+    "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/hg38_aliases.txt"
+  },
+  "cytobands": "https://jbrowse.org/genomes/GRCh38/cytoBand.txt"
+}
 ```
-
-## Draw the LCT LD triangle from a PLINK table
 
 In the triangle, red means two variants are inherited together and white means
 independent. The triangle is a matrix turned on its corner, so the vertical axis
@@ -216,68 +162,11 @@ track's `displayDefaults`, sets its input to r² or D' (a second LD measure),
 which this table both holds. For your own table, swap `uri` for the `.ld.gz`
 that `tabix` indexed, with its `.csi` beside it.
 
-## Add Fst, recombination rate and the pooled LD track
+## Find the edges of the block
 
-The [Fst bigWig](#compute-fst-per-variant-with-plink2) loads first. Its track
-config asks for 1000 points per pixel with `data.resolution`. Zoomed out,
-JBrowse reads summary bins from a bigWig by default, and the average over a bin
-hides the few differentiated variants among the many around them:
-
-```json addtrack
-{
-  "type": "QuantitativeTrack",
-  "trackId": "kgp_lct_fst",
-  "name": "Fst, European panel vs the other 1000 Genomes samples (Weir & Cockerham)",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "BigWigAdapter",
-    "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest.bw"
-  },
-  "displayDefaults": {
-    "data": { "resolution": 1000 },
-    "mark": { "type": "point", "extent": "none" },
-    "encoding": {
-      "size": 2,
-      "y": {
-        "field": "maxScore",
-        "scale": { "domainMin": 0.1, "domainMax": 0.5 }
-      },
-      "color": { "value": "#0068d1" }
-    }
-  }
-}
-```
-
-The wide scan from [`build_lct_fst_scan.sh`](#reproduce-it-end-to-end), over 40
-Mb of chr2, loads the same way:
-
-```json addtrack
-{
-  "type": "QuantitativeTrack",
-  "trackId": "kgp_lct_fst_scan",
-  "name": "Fst, European panel vs the other 1000 Genomes samples, across 40 Mb of chr2",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "BigWigAdapter",
-    "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_fst_eur_vs_rest_scan.bw"
-  },
-  "displayDefaults": {
-    "data": { "resolution": 1000 },
-    "mark": { "type": "point", "extent": "none" },
-    "encoding": {
-      "size": 2,
-      "y": {
-        "field": "maxScore",
-        "scale": { "domainMin": 0.1, "domainMax": 0.5 }
-      },
-      "color": { "value": "#0068d1" }
-    }
-  }
-}
-```
-
-We'll also compare the triangle with two maps independent of it. The first is
-the gene track, NCBI's curated RefSeq models as UCSC serves them:
+A block ends where recombination has broken it up. Load the genes and the
+[deCODE recombination rate](https://doi.org/10.1126/science.aau1043), which was
+counted from crossovers in families and so does not depend on LD:
 
 ```json addtrack
 {
@@ -300,10 +189,6 @@ the gene track, NCBI's curated RefSeq models as UCSC serves them:
 }
 ```
 
-The second is
-[deCODE's recombination rate](https://doi.org/10.1126/science.aau1043), counted
-off crossovers in sequenced families:
-
 ```json addtrack
 {
   "trackId": "decode_recomb",
@@ -316,8 +201,8 @@ off crossovers in sequenced families:
 }
 ```
 
-The pooled triangle is a second `LDTrack` over the table PLINK wrote for
-`pooled.snvs.vcf.gz`:
+The second triangle is the same region in all the populations together, from the
+table PLINK wrote for `pooled.snvs.vcf.gz`:
 
 ```json addtrack
 {
@@ -338,12 +223,13 @@ The pooled triangle is a second `LDTrack` over the table PLINK wrote for
 }
 ```
 
-Open the region the slice covers with the gene, Fst and deCODE tracks and both
-triangles:
+Open `chr2:134,000,000-137,150,000`, the window of the figure at the top of the
+page. In Europeans one block covers _LCT_ and its neighbours, and it stops at a
+peak in the recombination rate on each side. Pooled with everyone else, the
+block breaks up over _LCT_, because the other populations have other haplotypes
+there. Compute LD in one population at a time.
 
-<Figure src="/img/ld/lct_sweep_two_scales.png" caption="Fst between Europeans and everyone else peaks at LCT (top). There, the European haplotypes form one long LD block (bottom triangle), which pooling all the populations breaks up (the triangle above it). Each triangle draws the variants common in its own samples." links="Wide scan=ld/lct_fst_scan,The two triangles=ld/lct_pooled_vs_panel"/>
-
-## Cluster LCT haplotypes by genotype {#clustering-lct-haplotypes-by-genotype}
+## See the haplotypes under the block {#clustering-lct-haplotypes-by-genotype}
 
 The triangle summarises haplotypes, the variants on each chromosome along the
 block. A variant track over the multi-population VCF shows them below it in
@@ -404,114 +290,158 @@ Cluster the rows by genotype two ways:
 
 <Figure src="/img/ld/lct_haploblock.png" caption="Clustered by genotype, the lactase-persistence haplotype forms one uniform block of rows across LCT; every other haplotype is a mosaic. Grey lines tie each column to its position under the triangle."/>
 
-## Draw each population's allele frequency at LCT {#allele-frequency-per-population}
+## Thin a whole chromosome arm to a grid
 
-A few people from each population are enough to sort haplotypes and too few to
-read a frequency off. `bcftools +fill-tags` therefore computes each population's
-allele frequency over all of its unrelated samples and writes it into one INFO
-field per population. Its `-S` table holds a sample ID and a group on each line,
-tab-separated, so the same command takes any grouping:
+A table has a row for every pair, so it grows with the square of the number of
+variants. For a block that is tens of megabases long, keep about one variant per
+50 kb. The 2La inversion of the malaria mosquito _Anopheles gambiae_ is 21 Mb
+long, and crossing over between its two arrangements is suppressed, so it is one
+block of LD wherever both are common.
 
-<!-- from: scripts/build_lct_population_af.sh -->
+These commands thin the variants of the _Anopheles_ 1000 Genomes project
+([2020](https://doi.org/10.1101/gr.262790.120)) in Cameroon to such a grid, and
+correlate what is left. `common` is the project's VCF as a PLINK fileset
+(`plink2 --vcf calls.vcf.gz --double-id --make-bed --out common`), and
+`keep.CMgam.txt` lists the Cameroon samples, each ID twice on its line:
+
+<!-- from: scripts/build_ag1000g_ld.sh -->
 
 ```bash
-# -S gives fill-tags the groups, and -t AF writes AF_<group> for each
-# norm -d both keeps one record per position, so no two bedGraph intervals
-# overlap
-bcftools view -m2 -M2 -v snps -Ou pooled.vcf.gz |
-  bcftools norm -d both -Ou |
-  bcftools +fill-tags -Ou -- -S pops.txt -t AF |
-  bcftools query \
-    -f '%CHROM\t%POS0\t%END\t%AF_CEU\t%AF_FIN\t%AF_PJL\t%AF_TSI\t%AF_YRI\t%AF_CHB\n' \
-    > af.tsv
+# the display uploads n(n-1)/2 cells, and a thinned grid across an arm already
+# reaches screen resolution, so keep roughly one variant per 50 kb
+# the awk reads the position from variant ids shaped like 2L_<pos>
+plink2 --bfile common --allow-extra-chr --keep keep.CMgam.txt --maf 0.2 \
+  --chr 2L --write-snplist --out sel
+awk -F'_' -v g=50000 '{p=$2+0; if (p >= nxt) {print $0; nxt = p + g}}' \
+  sel.snplist > grid.snplist
 
-# one bedGraph per population, columns 4 to 9 of af.tsv, then a bigWig each
-printf 'chr2\t242193529\n' > hg38.chrom.sizes
-column=4
-for pop in CEU FIN PJL TSI YRI CHB; do
-  cut -f 1-3,$column af.tsv > "af_$pop.bedgraph"
-  bedGraphToBigWig "af_$pop.bedgraph" hg38.chrom.sizes "lct_1kg38_chr2_af_$pop.bw"
-  column=$((column + 1))
-done
+# --r2-phased estimates r2 from haplotype frequencies, the statistic the
+# display draws
+# dprimeabs adds D' as a magnitude, the form the display reads
+# --ld-window-r2 0 keeps the uncorrelated pairs
+# PLINK 1.9 spells the pair `--r2 dprime`, with the columns at the same offsets
+plink2 --bfile common --allow-extra-chr --keep keep.CMgam.txt \
+  --extract grid.snplist \
+  --r2-phased cols=chrom,pos,id,dprimeabs \
+  --ld-window 999999 --ld-window-kb 1000000 --ld-window-r2 0 \
+  --out ag1000g_2L_CMgam
+
+# plink2 writes tabs and a commented header, which `tabix -H` returns
+# sort-bed runs `sort -k1,1 -k2,2n` under LC_ALL=C and keeps the `#` line on
+# top; this table sorts on the same first two columns
+jbrowse sort-bed < ag1000g_2L_CMgam.vcor |
+  bgzip > ag1000g_2L_CMgam.vcor.gz
+tabix -C -s 1 -b 2 -e 2 -f ag1000g_2L_CMgam.vcor.gz
 ```
 
-A [`MultiQuantitativeTrack`](/docs/config_guides/quantitative_track) shows the
-six bigWigs as a row each, on one axis from 0 to 1:
+The track goes on the mosquito genome, which genomes.jbrowse.org hosts as
+[anoGam3](https://genomes.jbrowse.org/ucsc/anoGam3/). Its config:
 
-```json addtrack loc=chr2:135,850,926-135,851,226
+```json
 {
-  "type": "MultiQuantitativeTrack",
-  "trackId": "kgp_lct_population_af",
-  "name": "Allele frequency per population, 1000 Genomes unrelated samples",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "MultiWiggleAdapter",
-    "subadapters": [
-      {
-        "type": "BigWigAdapter",
-        "source": "CEU",
-        "color": "#4e79a7",
-        "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_CEU.bw"
-      },
-      {
-        "type": "BigWigAdapter",
-        "source": "FIN",
-        "color": "#e15759",
-        "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_FIN.bw"
-      },
-      {
-        "type": "BigWigAdapter",
-        "source": "PJL",
-        "color": "#76b7b2",
-        "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_PJL.bw"
-      },
-      {
-        "type": "BigWigAdapter",
-        "source": "TSI",
-        "color": "#59a14f",
-        "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_TSI.bw"
-      },
-      {
-        "type": "BigWigAdapter",
-        "source": "YRI",
-        "color": "#edc948",
-        "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_YRI.bw"
-      },
-      {
-        "type": "BigWigAdapter",
-        "source": "CHB",
-        "color": "#f28e2b",
-        "uri": "https://jbrowse.org/demos/popgen/lct_1kg38_chr2_af_CHB.bw"
-      }
-    ]
+  "name": "anoGam3",
+  "displayName": "A. gambiae (anoGam3)",
+  "sequence": {
+    "type": "ReferenceSequenceTrack",
+    "trackId": "anoGam3-refseq",
+    "adapter": {
+      "type": "TwoBitAdapter",
+      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/anoGam3/bigZips/anoGam3.2bit",
+      "chromSizes": "https://jbrowse.org/ucsc/anoGam3/anoGam3.chrom.sizes"
+    }
   },
-  "displayDefaults": {
-    "height": 300,
-    "encoding": { "y": { "scale": { "domainMin": 0, "domainMax": 1 } } }
-  }
+  "refNameAliases": {
+    "adapter": {
+      "type": "RefNameAliasAdapter",
+      "uri": "https://jbrowse.org/ucsc/anoGam3/anoGam3.chromAlias.txt"
+    }
+  },
+  "circularRefNames": ["chrM"],
+  "geneticCodes": { "chrM": 5 }
 }
 ```
 
-Open it over `chr2:135,850,926-135,851,226`, the 300 bp of an _MCM6_ intron
-around `rs4988235`:
+```json addtrack
+{
+  "type": "LDTrack",
+  "trackId": "ag1000g_2l_cmgam",
+  "name": "Cameroon, both arrangements segregating (r²)",
+  "assemblyNames": ["anoGam3"],
+  "adapter": {
+    "type": "PlinkLDTabixAdapter",
+    "uri": "https://jbrowse.org/demos/popgen/ag1000g_2L_CMgam.vcor.gz",
+    "csi": true
+  },
+  "displays": [
+    {
+      "type": "LDTrackDisplay",
+      "encoding": { "color": "r2" },
+      "variantLayout": "genomic",
+      "legend": { "show": true },
+      "height": 340
+    }
+  ]
+}
+```
 
-<Figure src="/img/ld/lct_population_af.png" caption="The frequency of rs4988235's lactase-persistence allele, one row per population on a 0 to 1 axis: 0.74 in CEU, 0.59 in FIN, 0.26 in PJL, 0.09 in TSI, and absent in YRI and CHB."/>
+To see which mosquitoes have the inversion, load it as one `<INV>` record with a
+genotype per mosquito. A sample sheet gives each one's karyotype, and `facet`
+splits the rows by it:
+
+```json addtrack
+{
+  "type": "VariantTrack",
+  "trackId": "ag1000g_2la_karyotype_cmgam",
+  "name": "Cameroon, one row per mosquito",
+  "assemblyNames": ["anoGam3"],
+  "adapter": {
+    "type": "VcfTabixAdapter",
+    "uri": "https://jbrowse.org/demos/popgen/ag1000g_2La_CMgam.vcf.gz",
+    "csi": true,
+    "samplesTsvLocation": {
+      "uri": "https://jbrowse.org/demos/popgen/ag1000g_2La_CMgam_samples.tsv"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearVariantDisplay",
+      "facet": {
+        "field": "karyotype",
+        "sort": ["2L+a/2L+a", "2La/2L+a", "2La/2La"]
+      },
+      "rows": { "color": "karyotype" }
+    }
+  ]
+}
+```
+
+Gabon's two tracks are the same configs with `CMgam` replaced by `GAgam` in the
+trackIds and file names (`ag1000g_2l_gagam` and `ag1000g_2la_karyotype_gagam`).
+Open `chr2L` with both pairs. The figure's top track, `ag1000g_2l_loci`, marks
+the inversion and the _Vgsc_ gene:
+
+<Figure src="/img/ld/anopheles_2la.png" caption="Arm 2L in two populations. LD spans the 2La inversion in Cameroon, where both arrangements are common, and not in Gabon, where almost every mosquito has two standard copies."/>
+
+## On your own files
+
+- Take one population at a time, and drop close relatives, who share long
+  haplotypes whether or not anything was selected
+- For a region of a few megabases, use the commands for _LCT_ and lower `--maf`
+  until the triangle has as much detail as you need
+- For a chromosome or an inversion, use the grid
+- The [`PlinkLDTabixAdapter`](/docs/config/plinkldtabixadapter) reads the output
+  of either PLINK. Swap `uri` for your indexed table, with its `.csi` beside it
 
 ## Reproduce it end to end
 
 [`build_lct_ld.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_ld.sh)
-builds the triangles and the narrow Fst track, and writes a ready-to-serve
-config. It:
+builds the two _LCT_ triangles and writes a ready-to-serve config. It:
 
-- keeps the release's unrelated samples, since relatives share long haplotypes
-  whether or not a sweep happened, and splits them into the European panel and
+- keeps the release's unrelated samples and splits them into Europeans and
   everyone else
 - cuts a region wide enough to reach past both edges of the block, and prints
-  mean r² against `rs4988235` along it, so the block's ends show in the data
-- cuts the European panel out of that same slice, so both triangles cover the
-  same region
-- correlates the variants common in each cohort with PLINK, and scores Fst per
-  variant between the panel and the rest
+  mean r² against the lactase-persistence variant along it
+- correlates the variants common in each group with PLINK
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_lct_ld.sh
@@ -519,44 +449,24 @@ bash build_lct_ld.sh                  # builds ./lct_ld_build/jbrowse2
 npx --yes serve lct_ld_build/jbrowse2 # then open the printed URL
 ```
 
-Three more scripts build the other files:
-
-- [`build_lct_fst_scan.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_fst_scan.sh)
-  writes the wide Fst track, scoring the same panels with the same estimator
-  over a wide stretch of chr2 with _LCT_ at its middle, one value per variant.
-  It prints where `rs4988235` ranks across the span.
-- [`build_lct_haploblock.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_haploblock.sh)
-  builds the
-  [subsampled haplotype matrix](#clustering-lct-haplotypes-by-genotype) from the
-  same number of unrelated samples in each population, and prints the allele's
-  frequency in each, over the release and over the subsample.
-- [`build_lct_population_af.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_population_af.sh)
-  builds the [per-population frequencies](#allele-frequency-per-population) from
-  every unrelated sample of the populations in the pooled slice, and prints the
-  frequencies at `rs4988235`.
+[`build_lct_haploblock.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_haploblock.sh)
+builds the haplotype rows from the same number of people in each population, and
+[`build_ag1000g_ld.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_ag1000g_ld.sh)
+builds the mosquito tables, scoring each mosquito's karyotype from the variants
+that mark the inversion
+([Love et al. 2019](https://doi.org/10.1534/g3.119.400445)):
 
 ```bash
-curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_lct_fst_scan.sh
-bash build_lct_fst_scan.sh            # builds ./lct_fst_scan_build
-```
-
-```bash
-curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_lct_haploblock.sh
-bash build_lct_haploblock.sh          # builds ./lct_haploblock_build
-```
-
-```bash
-curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_lct_population_af.sh
-bash build_lct_population_af.sh       # builds ./lct_population_af_build
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_ag1000g_ld.sh
+bash build_ag1000g_ld.sh              # writes ./ag1000g_ld_build/jbrowse2
 ```
 
 ## See also
 
-- [](/docs/tutorials/ld_mosquitoes)
 - [](/docs/tutorials/population_genomics)
 - [](/docs/tutorials/analyze_trio)
 - [](/docs/user_guides/variant_track)
-- [](/docs/user_guides/gwas_track)
+- [](/docs/user_guides/multivariant_track)
 - [](/docs/config_guides/variant_track)
 
 ## Citations
@@ -565,6 +475,10 @@ bash build_lct_population_af.sh       # builds ./lct_population_af_build
   [A global reference for human genetic variation](https://doi.org/10.1038/nature15393)
 - Byrska-Bishop et al. (2022).
   [High-coverage whole-genome sequencing of the expanded 1000 Genomes Project cohort including 602 trios](https://doi.org/10.1016/j.cell.2022.08.004)
+- Anopheles gambiae 1000 Genomes Consortium (2020).
+  [Genome variation and population structure among 1142 mosquitoes of the African malaria vector species Anopheles gambiae and Anopheles coluzzii](https://doi.org/10.1101/gr.262790.120)
+- Love et al. (2019).
+  [In silico karyotyping of chromosomally polymorphic malaria mosquitoes in the Anopheles gambiae complex](https://doi.org/10.1534/g3.119.400445)
 - Halldorsson et al. (2019).
   [Characterizing mutagenic effects of recombination through a sequence-level genetic map](https://doi.org/10.1126/science.aau1043)
 

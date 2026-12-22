@@ -186,7 +186,8 @@ frequency, the cell assays and the families agree with it, and the annotation
 ## Check the call in a carrier's reads
 
 Before weighing a variant in your own sample, check that the reads support it.
-The 1000 Genomes participant HG00108 has one copy of p.Lys3326Ter:
+The 1000 Genomes participant HG00108 has one copy of p.Lys3326Ter. This track is
+a slice of their published reads:
 
 ```json addtrack genome=hg38 loc=chr13:32,398,428-32,398,498
 {
@@ -196,7 +197,7 @@ The 1000 Genomes participant HG00108 has one copy of p.Lys3326Ter:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "CramAdapter",
-    "uri": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram"
+    "uri": "https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram"
   }
 }
 ```

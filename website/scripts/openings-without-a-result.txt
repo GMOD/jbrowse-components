@@ -10,7 +10,6 @@ tutorials/cli_desktop.md
 tutorials/display_settings.md
 tutorials/dog10k_roh.md
 tutorials/dog10k_selection.md
-tutorials/dog10k_svs.md
 tutorials/dtu.md
 tutorials/embed_linear_genome_view.md
 tutorials/gene_density.md
@@ -19,10 +18,7 @@ tutorials/genomes_basics.md
 tutorials/genomes_proteins.md
 tutorials/hic_structural_variants.md
 tutorials/k562_fusions.md
-tutorials/ld_human.md
-tutorials/ld_mosquitoes.md
 tutorials/local_ancestry.md
-tutorials/mappability_qc.md
 tutorials/methylation.md
 tutorials/organelle_map.md
 tutorials/pangenome_arabidopsis.md
@@ -37,8 +33,6 @@ tutorials/pangenome_mouse.md
 tutorials/pangenome_prepare_graph.md
 tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
-tutorials/population_cnv.md
-tutorials/population_genomics.md
 tutorials/prokka_genbank.md
 tutorials/protein_domains.md
 tutorials/protein_variants_btg2.md

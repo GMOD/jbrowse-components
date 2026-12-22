@@ -182,19 +182,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.25, 0.78],
     position: 'center',
   },
-  ld_mosquitoes: {
-    // Both lanes over the same span, one filled and one not, which is the whole
-    // figure. This one keeps its callouts rather than framing past them: they sit
-    // at x 0.62-0.9, so every crop that clears them also drops the filled
-    // triangle and leaves a white card. Centered, so the cover-crop takes the
-    // trim off both edges and neither callout ends up half a sentence.
-    src: 'ld/anopheles_2la.png',
-    caption:
-      'Linkage disequilibrium across Anopheles gambiae arm 2L in Cameroon and Gabon, with 2La inversion genotypes.',
-    band: [0.05, 1],
-    xband: [0.08, 1],
-    position: 'center',
-  },
   bxd_qtl: {
     // the red/blue haplotype painting under the QTL scan, framed below the
     // figure's Tyrp1 callout

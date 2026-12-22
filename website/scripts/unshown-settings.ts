@@ -39,6 +39,9 @@ const PLUMBING =
   /\*\*File\s*→|Global plugins|Add custom plugin|Plugin store|Open JBrowse Web link/
 const TAG = /<(Figure|Video)\b/
 const SESSION_FENCE = /^\s*```json\s+(?:session|live)\b/
+// A step whose result is the opening's figure points up at it, since the finished
+// figure stands above the first heading.
+const OPENING_FIGURE = /figure\s+at\s+the\s+top\s+of\s+the\s+page/
 const HEADING = /^#{2,3}\s/
 const TAIL = /^##\s+(See also|External links|Citations)/
 
@@ -71,7 +74,11 @@ export function unshownSettings(text: string): UnshownSetting[] {
       section = sections.length - 1
       continue
     }
-    if (TAG.test(line)) {
+    if (
+      TAG.test(line) ||
+      (OPENING_FIGURE.test(`${line} ${logical[k + 1]?.text ?? ''}`) &&
+        !OPENING_FIGURE.test(logical[k + 1]?.text ?? ''))
+    ) {
       media.push(i)
       continue
     }

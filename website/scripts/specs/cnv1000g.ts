@@ -19,9 +19,6 @@ const CCL3L1_WINDOW = 'chr17:36,080,000-36,270,000'
 // past that the flanks render empty and read as two-copy sequence.
 const CCL3L1_CONTEXT_WINDOW = 'chr17:35,975,000-36,675,000'
 
-// The page's SV map fence, which names the track; config_demo.json's copy
-// shows its filename.
-const SV_MAP_TRACK = 'integrated_sv_map_v2'
 const GENE_TRACK = 'ncbi_refseq_109_hg38_latest'
 
 // Six PUR individuals from 10 to 0 copies over the unit, high to low. Ten rows
@@ -72,11 +69,6 @@ const readLanes = (height: number, { arcs = true } = {}) =>
     forceLoad: true,
     ...(arcs ? {} : { readConnections: { show: false } }),
   }))
-
-const CN_HEATMAP = {
-  ...CN_HEATMAP_SETTINGS,
-  trackId: 'pur_copynumber_1000g',
-}
 
 // `data-clustered` sits on the first-paint element, so this waits for the
 // clustered frame even with `rows: { axis: { tree: false } }`.
@@ -129,93 +121,6 @@ export const cnv1000gSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('wiggle-display'),
     readyTimeout: 120000,
     viewportHeight: 1050,
-  },
-
-  {
-    mode: 'url',
-    name: 'cnv1000g/ugt2b17_biallelic',
-    url: sessionSpec(DEMO_CONFIG, {
-      sessionTracks: [pageTrack(PAGE, SV_MAP_TRACK), ...READ_TRACKS],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr4:68,480,000-68,660,000',
-          tracks: [
-            {
-              trackId: GENE_TRACK,
-              compactness: 'compact',
-              // Gene records only: `geneLike` admits pseudogenes and leaves
-              // the extra rows that overflow 80px.
-              filter: [{ field: 'type', equal: 'gene' }],
-              height: 80,
-            },
-            // the records' labels say CN0 and DUP; the key sat on the DUP bar
-            {
-              trackId: SV_MAP_TRACK,
-              genotypes: { show: false },
-              legend: { show: false },
-            },
-            ...readLanes(120, { arcs: false }),
-            {
-              ...CN_HEATMAP,
-              height: 300,
-              runClustering: true,
-              rows: { axis: { tree: false } },
-              // the callout and the caption name the dark blue
-              legend: { show: false },
-            },
-          ],
-        },
-      ],
-    }),
-    readySelector: CLUSTERED_READY,
-    readyTimeout: 300000,
-    viewportHeight: 1050,
-    // HG00637's reads stop at the deletion's left end (about 68,508 kb) and
-    // leave the span empty; HG00554's run across it. The clustered heatmap's
-    // top rows are the individuals with no copy.
-    annotations: [
-      {
-        type: 'text',
-        text: 'HG00637: reads stop at the ends',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'hg00637_cram',
-          loc: 'chr4:68,508,000',
-          fracY: 0.6,
-        },
-        dx: 160,
-        dy: 0,
-      },
-      {
-        type: 'text',
-        text: 'HG00554: reads run through',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'hg00554_cram',
-          loc: 'chr4:68,560,000',
-          fracY: 0.6,
-        },
-        dx: 160,
-        dy: -45,
-      },
-      {
-        type: 'text',
-        text: 'no copy (dark blue)',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: CN_HEATMAP.trackId,
-          loc: 'chr4:68,600,000',
-          fracY: 0.03,
-        },
-        dx: 250,
-        dy: 40,
-      },
-    ],
   },
 
   {

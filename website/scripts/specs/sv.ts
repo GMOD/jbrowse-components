@@ -243,7 +243,7 @@ const depthLane = (size = 1) => ({
   mark: { type: 'point', extent: 'none' },
   encoding: {
     size,
-    y: { scale: { domainMin: 0, domainMax: 160 } },
+    y: { scale: { domainMin: 0, domainMax: 200 } },
     color: { value: NEUTRAL },
   },
   height: 140,
@@ -1112,7 +1112,7 @@ export const svSpecs: ScreenshotSpec[] = [
     readyText: 'chr9',
     readyTimeout: 120000,
     viewportWidth: 1500,
-    viewportHeight: 1050,
+    viewportHeight: 1075,
   },
 
   // KRAS: a CN 3 (2+1) gain, where BAF splits into bands near 1/3 and 2/3.
