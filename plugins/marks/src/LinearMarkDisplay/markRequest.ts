@@ -522,19 +522,20 @@ export function padRegion(region: Region, pad: number, bounds: Region) {
 
 /**
  * The bp a fetch reads past each end so the rows it loads average whole
- * `window` frames: the widest frame any line of the loaded regions spans,
+ * `window` frames: the widest frame any drawn line of the loaded regions spans,
  * which the worker measures as the gap the line breaks at. Both sides of the
  * frame go on each end, room for a stretch sparser than the median row it
  * measures. 0 before anything loads, and for a line writing its own `gapBp`.
  */
 export function windowPadBp(
   { layers }: { layers: readonly LayerRequest[] },
+  visible: readonly boolean[],
   regions: Iterable<{ layers: readonly { gapBp?: number }[] }>,
 ) {
   let pad = 0
   for (const region of regions) {
     for (const [i, layer] of layers.entries()) {
-      if (layer.path && layer.path.gapBp === undefined) {
+      if (visible[i] && layer.path && layer.path.gapBp === undefined) {
         pad = Math.max(pad, region.layers[i]?.gapBp ?? 0)
       }
     }

@@ -52,7 +52,7 @@ async function setup(marks: unknown[]) {
         ? Promise.resolve({ layers: [] })
         : new Promise(() => {}),
   })
-  const { display } = env.createDisplay()
+  const { display, view } = env.createDisplay()
   // the mount fetch covers the whole region, so the plan goes quiet and the
   // only call left to read is the one each test makes
   await waitFor(() => {
@@ -62,7 +62,7 @@ async function setup(marks: unknown[]) {
     expect(display.isLoading).toBe(false)
   })
   env.mockRpcCall.mockClear()
-  return { display, mockRpcCall: env.mockRpcCall }
+  return { display, view, mockRpcCall: env.mockRpcCall }
 }
 
 function fetchedRegion(mockRpcCall: jest.Mock) {
@@ -223,6 +223,45 @@ test('rows held from another zoom tier pad no window read', async () => {
     REGION,
   )
   mockRpcCall.mockClear()
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
+  })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_300, end: 9_400 })
+})
+
+test('rows held from a wider automatic bin pad no window read', async () => {
+  const { display, view, mockRpcCall } = await setup([
+    {
+      mark: { type: 'line', interpolate: 'linear' },
+      transform: [
+        { type: 'bin', step: 'auto' },
+        { type: 'aggregate', ops: [{ op: 'count' }] },
+        { type: 'window', ops: [{ op: 'mean', field: 'count' }] },
+      ],
+    },
+  ])
+  display.setRpcData(0, { layers: [lineLayer] }, REGION)
+  view.zoomTo(1)
+  mockRpcCall.mockClear()
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
+  })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_300, end: 9_400 })
+})
+
+test('a smoothed line hidden at this zoom pads no read', async () => {
+  const { display, mockRpcCall } = await setup([
+    ...RAW_MARKS,
+    { ...SMOOTHED[0], minBpPerPx: 1000 },
+  ])
+  const { gapBp, ...barLayer } = lineLayer
+  display.setRpcData(0, { layers: [barLayer, lineLayer] }, REGION)
 
   display.fetchNeeded(NEEDED)
 
