@@ -43,6 +43,7 @@ function model(
     effectiveRowHeight: 10,
     rowProportion: 1,
     rowHoverInfo: () => undefined,
+    summaryHoverInfo: () => undefined,
     rowNavigationTargets: (_regionIndex, _startBp, _endBp, startRow, endRow) =>
       Object.entries(targets)
         .map(([row, t]) => ({ ...t, rowIndex: Number(row) }))

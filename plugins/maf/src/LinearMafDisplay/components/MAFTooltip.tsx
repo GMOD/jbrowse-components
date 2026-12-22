@@ -132,7 +132,7 @@ const MAFTooltip = observer(function MAFTooltip({
 }) {
   const clientPoint = { x: mouseState.clientX, y: mouseState.clientY }
   const view = model.view
-  const { pos: p2, baseBp, rowIndex, inBands, onRow, hover } = hit
+  const { pos: p2, baseBp, rowIndex, inBands, onRow, hover, summary } = hit
   const selection =
     dragRange === undefined
       ? undefined
@@ -173,11 +173,6 @@ const MAFTooltip = observer(function MAFTooltip({
     : undefined
   const codon = onRow
     ? model.codonHoverInfo(p2.index, baseBp, rowIndex)
-    : undefined
-  // The zoom-out tier has no detail to hover, so hit-test the drawn bars: the
-  // only way to identify a summary row once the sidebar labels go.
-  const summary = onRow
-    ? model.summaryHoverInfo(rowIndex, mouseState.x)
     : undefined
   const identity = onRow
     ? model.identityHoverInfo(p2.index, baseBp, rowIndex)

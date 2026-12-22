@@ -8,6 +8,7 @@ import {
   rowBandOffsetPx,
 } from '@jbrowse/render-core/shaders/rowRect'
 
+import type { MafSummaryRecord } from '../../types.ts'
 import type { GenomicPosition, MafHover } from '../util.ts'
 import type { HoverBp } from './findRowHover.ts'
 import type { PxToBpResult } from '@jbrowse/core/util/Base1DUtils'
@@ -31,6 +32,10 @@ export interface MafHitTestModel {
     rowIndex: number,
     bpPerPx: number,
   ) => MafHover | undefined
+  summaryHoverInfo: (
+    rowIndex: number,
+    x: number,
+  ) => MafSummaryRecord | undefined
 }
 
 /** The cursor projected into the display's coordinate systems. */
@@ -152,14 +157,16 @@ export interface MafPointerHit extends MafPointer {
    * it.
    */
   hover: MafHover | undefined
+  /** The summary record whose bar is under the cursor, on the zoom-out tier. */
+  summary: MafSummaryRecord | undefined
 }
 
 /**
  * Project the cursor and resolve its row hover in one pass, so the cursor style
  * and the tooltip share one block scan per mousemove. Where sub-pixel rows
- * overlap, `rowIndex` is the highest one with something drawn at the cursor. `resolveRowHover` false
- * keeps the projection but skips the hover; the drag-selection readout wants
- * the coordinate, not the cell.
+ * overlap, `rowIndex` is the highest one with something drawn at the cursor.
+ * `resolveRowHover` false keeps the projection but skips the hover; the
+ * drag-selection readout wants the coordinate, not the cell.
  */
 export function resolveMafPointerHit({
   model,
@@ -175,20 +182,17 @@ export function resolveMafPointerHit({
   const pointer = mafPointerAt(model, mouseX, mouseY)
   const { pos, gposFrac, baseBp, rowIndex, lowestRowIndex, inBands } = pointer
   const onRow = resolveRowHover && !pos.oob && !inBands
-  const hoverOn = (row: number) =>
-    model.rowHoverInfo(pos.index, { gposFrac, baseBp }, row, model.view.bpPerPx)
-  let paintedRow = rowIndex
-  let hover = onRow ? hoverOn(paintedRow) : undefined
-  while (onRow && !hover && paintedRow > lowestRowIndex) {
-    paintedRow--
-    hover = hoverOn(paintedRow)
+  if (onRow) {
+    const bp = { gposFrac, baseBp }
+    for (let row = rowIndex; row >= lowestRowIndex; row--) {
+      const hover = model.rowHoverInfo(pos.index, bp, row, model.view.bpPerPx)
+      const summary = model.summaryHoverInfo(row, mouseX)
+      if (hover || summary) {
+        return { ...pointer, rowIndex: row, onRow, hover, summary }
+      }
+    }
   }
-  return {
-    ...pointer,
-    rowIndex: hover ? paintedRow : rowIndex,
-    onRow,
-    hover,
-  }
+  return { ...pointer, onRow, hover: undefined, summary: undefined }
 }
 
 /**

@@ -54,6 +54,7 @@ function model(
     effectiveRowHeight: 10,
     rowProportion: 1,
     rowHoverInfo: () => undefined,
+    summaryHoverInfo: () => undefined,
     detailOnScreen: { get: () => undefined },
     view: {
       id: 'view1',

@@ -44,6 +44,7 @@ function makeModel(overrides?: Partial<MafHitTestModel>): MafHitTestModel {
     effectiveRowHeight: 10,
     rowProportion: 1,
     rowHoverInfo: () => CELL_HOVER,
+    summaryHoverInfo: () => undefined,
     ...overrides,
   }
 }

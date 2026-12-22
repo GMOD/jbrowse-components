@@ -2,6 +2,7 @@ import { autorun } from 'mobx'
 
 import { testWireRegionData } from '../LinearMafGetAlignmentDataRpc/mafWire.fixture.ts'
 import { emptyMafCoverage } from './components/coverage.fixture.ts'
+import { resolveMafPointerHit } from './components/mafHitTest.ts'
 import {
   createMafTestEnvironment,
   stageDetailRegion,
@@ -110,6 +111,26 @@ describe('the summary bars are a row mark', () => {
     expect(display.summaryHoverInfo(1, x)).toMatchObject({ src: 'mm10' })
     expect(display.summaryHoverInfo(0, x)).toMatchObject({ src: 'hg38' })
     expect(display.summaryHoverInfo(1, x + 100)).toBeUndefined()
+  })
+
+  it('a pointer hit under a pixel per row names the row whose bar is painted', () => {
+    const { display, view } = summaryTier()
+    const names = Array.from({ length: 1000 }, (_, i) => `species${i}`)
+    display.setSamples({
+      samples: ['hg38', ...names, 'mm10'].map(name => ({ name, label: name })),
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    expect(display.effectiveRowHeight).toBeLessThan(1)
+    const [block] = display.renderBlocks
+    const hit = resolveMafPointerHit({
+      model: display,
+      mouseX: block!.screenStartPx + (2000 - block!.start) / view.bpPerPx,
+      mouseY: display.rowsTopOffset,
+      resolveRowHover: true,
+    })
+    expect(hit.rowIndex).toBe(0)
+    expect(hit.summary).toMatchObject({ src: 'hg38' })
   })
 
   it('does not re-encode on a pan', () => {
