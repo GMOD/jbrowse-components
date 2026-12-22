@@ -1071,16 +1071,27 @@ describe('getAlignmentsColorScales', () => {
     )
   })
 
-  test('a split arc row joins the pair row it shares a color with', () => {
+  test('a duplication split arc joins its split mates row and stays apart from the RL pairs', () => {
     const split = { color: 'red', label: 'Split read (duplication-type)' }
     expect(
       shown(
         getAlignmentsColorScales(
-          model([{ color: 'red', label: 'RL - Mates point outward' }], [split]),
+          model(
+            [
+              { color: 'blue', label: 'RL - Mates point outward' },
+              { color: 'red', label: 'Split paired-end read (RL-type)' },
+            ],
+            [split],
+          ),
         ),
       ),
-    ).toEqual([['Read and arc colors', ['RL pair or duplication-type split']]])
-    // alone, or beside a pair row of another color, it keeps its own row
+    ).toEqual([
+      [
+        'Read and arc colors',
+        ['RL - Mates point outward', 'Duplication-type split read'],
+      ],
+    ])
+    // alone, or beside the pairs only, it keeps its own row
     expect(shown(getAlignmentsColorScales(model([], [split])))).toEqual([
       ['Arc colors', ['Split read (duplication-type)']],
     ])
@@ -1612,7 +1623,7 @@ describe('the junctions section', () => {
     ])
     const arcRows = rows(scales, 'arcs')
     expect(arcRows).toContainEqual(['Split read (duplication-type)', back])
-    expect(arcRows.filter(([label]) => label.startsWith('RL'))).toHaveLength(1)
+    expect(arcRows.filter(([label]) => label?.startsWith('RL'))).toHaveLength(1)
     expect(arcRows.filter(([, color]) => color === back)).toHaveLength(1)
     expect(arcRows.filter(([, color]) => color === forward)).toEqual([
       ['Split read (deletion-type)', forward],
