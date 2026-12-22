@@ -1,22 +1,19 @@
 ---
-title: Embedding JBrowse
-description: Embed the linear genome view component in a custom web page
+title: Put a genome browser in your web page
+sidebar_label: Embedding JBrowse
+description:
+  Add JBrowse's linear genome view to an HTML page with one script tag, point it
+  at your own files, and use the same component in a React app
 guide_category: Tutorials
 tutorial_category: Configuration & embedding
 ---
 
 A genome browser can sit inside a page of your own, such as a lab site, a data
-portal or a report, showing your genome and your tracks beside the rest of the
-page. JBrowse's linear genome view ships as a component for this, and one
-`<script>` tag loads it with no build step. The `<LinearGenomeView>` component
-takes three objects, `assembly`, `tracks` and `view`, and draws the browser from
-them. We:
+portal or a report, with your genome and your tracks beside the rest of the
+text. JBrowse's linear genome view loads from one `<script>` tag with no build
+step, and takes three objects: the genome, the tracks, and the place to open.
 
-- embed the view in an HTML page with one script tag
-- point its `assembly` and `tracks` at your own data files
-- draw genes, reads, conservation and variants in one view
-- use the same component in a React app, with `useCreateViewState` for control
-  from code
+<Figure caption="JBrowse inside an ordinary web page: BRCA1's largest exon with exome reads and known variants." src="/img/embed_linear_genome_view/final.png" />
 
 ## Prerequisites
 
@@ -41,6 +38,7 @@ Save this page as `index.html`:
     ></script>
   </head>
   <body>
+    <h1>BRCA1 in our samples</h1>
     <div id="jbrowse_linear_genome_view"></div>
     <script>
       const { React, createRoot, LinearGenomeView } =
@@ -64,7 +62,7 @@ Save this page as `index.html`:
       ]
 
       const view = {
-        loc: '10:29,838,565..29,838,850',
+        loc: '17:43,044,000..43,126,000',
         tracks: ['ncbi_genes'],
       }
 
@@ -87,7 +85,8 @@ from the file's extension, `assemblyNames` from the one `assembly` above (see
 npx serve -S .
 ```
 
-Open the URL `serve` prints.
+Open the URL `serve` prints. The page shows its heading with the browser under
+it, open on _BRCA1_.
 
 The `@next` tag points at the newest v5 prerelease, which the `assembly` and
 `tracks` shorthand above needs. For production, pin the version you tested
@@ -113,16 +112,11 @@ The browser fetches each file itself, so each must be reachable and indexed:
 Prep your own data files with the
 [web quickstart](/docs/quickstart_web#adding-tracks) recipes.
 
-## Add genes, reads, conservation and variants
+## Add reads, variants and gene-name search {#more-complete-example}
 
-Expand the example below to draw genes, reads, conservation and variants in one
-view.
-
-<details id="more-complete-example">
-<summary>More complete example: multiple track types, name search</summary>
-
-Genes, repeats, alignments, variants, and conservation together, plus a name
-search index, all on the same hg38 assembly used above:
+Each track is another entry in `tracks`, and `view.tracks` lists the ones that
+open. These three objects take the place of the smaller ones above and draw the
+page in the first figure:
 
 ```js
 const assembly = {
@@ -150,12 +144,6 @@ const tracks = [
     },
   },
   {
-    trackId: 'repeats_hg38',
-    name: 'Repeats',
-    category: ['Annotation'],
-    uri: 'https://jbrowse.org/genomes/GRCh38/repeats.bb',
-  },
-  {
     trackId: 'NA12878_exome',
     name: 'NA12878 Exome',
     category: ['1000 Genomes', 'Alignments'],
@@ -167,46 +155,19 @@ const tracks = [
     category: ['1000 Genomes', 'Variants'],
     uri: 'https://jbrowse.org/genomes/GRCh38/variants/ALL.wgs.shapeit2_integrated_snvindels_v2a.GRCh38.27022019.sites.vcf.gz',
   },
-  {
-    trackId: 'phyloP100way',
-    name: 'hg38.100way.phyloP100way',
-    category: ['Conservation'],
-    uri: 'https://hgdownload.soe.ucsc.edu/goldenpath/hg38/phyloP100way/hg38.phyloP100way.bw',
-  },
 ]
 
 const view = {
-  loc: '10:29,838,565..29,838,850',
-  tracks: [
-    // the assembly's sequence track, named <assembly>-ReferenceSequenceTrack
-    'hg38-ReferenceSequenceTrack',
-    'ncbi_genes',
-    'NA12878_exome',
-    'phyloP100way',
-    '1000g_vcf',
-  ],
+  loc: '17:43,091,000..43,095,500',
+  tracks: ['ncbi_genes', 'NA12878_exome', '1000g_vcf'],
 }
 ```
 
-Drop these into the `index.html` from [the first step](#quick-start) in place of
-the smaller `assembly`/`tracks`/`view`.
-
-- JBrowse decodes CRAM reads against the enclosing assembly's sequence. See the
-  [alignments track config guide](/docs/config_guides/alignments_track).
-- JBrowse looks for the index next to the data file; add `index` or `type`
-  beside `uri` to override the guess.
-- `textSearch` on `ncbi_genes` adds name search; build your own index with
+- JBrowse looks for each index next to its data file. Add `index` beside `uri`
+  for one kept elsewhere.
+- `textSearch` lets a visitor type a gene name into the location box. Build your
+  own index with
   [`jbrowse text-index`](/docs/quickstart_web#indexing-feature-names-for-searching).
-
-</details>
-
-Serve the folder again and open the URL it prints:
-
-```bash
-npx serve -S .
-```
-
-<Figure caption="The more complete example running: the reference bases, the RefSeq genes, NA12878's exome reads, phyloP and the 1000 Genomes variant sites, all from the config above." src="/img/embed_linear_genome_view/final.png"/>
 
 ## Use the component in a React app
 
@@ -240,7 +201,7 @@ function GenomeBrowser() {
   const state = useCreateViewState({
     assembly,
     tracks,
-    location: '10:29,838,565..29,838,850',
+    location: '17:43,091,000..43,095,500',
   })
   return state ? <JBrowseLinearGenomeView viewState={state} /> : null
 }

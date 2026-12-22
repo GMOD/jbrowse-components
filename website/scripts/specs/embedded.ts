@@ -6,6 +6,14 @@ export const embeddedSpecs: ScreenshotSpec[] = [
   {
     mode: 'embedded',
     name: 'embed_linear_genome_view/final',
+    // a page around the component, since the page is what the tutorial builds
+    page: {
+      heading: 'BRCA1 in our samples',
+      before:
+        'We sequenced the exomes of our cohort and compared them with the variants already known in the 1000 Genomes Project. The browser below shows the reads over the largest exon of BRCA1. Drag to move along the gene, or click a read or a variant for its details.',
+      after:
+        'Reads were aligned with BWA-MEM. Contact the lab for access to the remaining samples.',
+    },
     viewState: {
       assembly: {
         name: 'hg38',
@@ -31,17 +39,6 @@ export const embeddedSpecs: ScreenshotSpec[] = [
           },
         },
         {
-          type: 'FeatureTrack',
-          trackId: 'repeats_hg38',
-          name: 'Repeats',
-          assemblyNames: ['hg38'],
-          category: ['Annotation'],
-          adapter: {
-            type: 'BigBedAdapter',
-            uri: 'https://jbrowse.org/genomes/GRCh38/repeats.bb',
-          },
-        },
-        {
           type: 'AlignmentsTrack',
           trackId: 'NA12878_exome',
           name: 'NA12878 Exome',
@@ -63,17 +60,6 @@ export const embeddedSpecs: ScreenshotSpec[] = [
             uri: 'https://jbrowse.org/genomes/GRCh38/variants/ALL.wgs.shapeit2_integrated_snvindels_v2a.GRCh38.27022019.sites.vcf.gz',
           },
         },
-        {
-          type: 'QuantitativeTrack',
-          trackId: 'phyloP100way',
-          name: 'hg38.100way.phyloP100way',
-          category: ['Conservation'],
-          assemblyNames: ['hg38'],
-          adapter: {
-            type: 'BigWigAdapter',
-            uri: 'https://jbrowse.org/demos/phylop/hg38.phyloP100way.chr10_29.7M-30M.bw',
-          },
-        },
       ],
       defaultSession: {
         name: 'My session',
@@ -82,21 +68,15 @@ export const embeddedSpecs: ScreenshotSpec[] = [
           id: 'linearGenomeView',
           type: 'LinearGenomeView',
           assembly: 'hg38',
-          loc: '10:29,838,565..29,838,850',
-          tracks: [
-            'hg38-ReferenceSequenceTrack',
-            'ncbi_genes',
-            'NA12878_exome',
-            'phyloP100way',
-            '1000g_vcf',
-          ],
+          loc: '17:43,091,000..43,095,500',
+          tracks: ['ncbi_genes', 'NA12878_exome', '1000g_vcf'],
         },
       },
     },
     readyText: 'NCBI RefSeq Genes',
     readyTimeout: 90000,
     viewportWidth: 1200,
-    viewportHeight: 1000,
+    viewportHeight: 900,
     diffThreshold: 0.02,
   },
 ]
