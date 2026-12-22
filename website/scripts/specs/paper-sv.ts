@@ -37,7 +37,8 @@ export const partLabel = (part: number, text: string): Annotation => ({
   },
 })
 
-const PAPER = { width: 820 }
+// the view's header takes a second line at this width
+const PAPER = { width: 820, trim: -36 }
 
 export const paperSvSpecs: ScreenshotSpec[] = [
   junctionScaffold('paper/sv_junction_scaffold', {
