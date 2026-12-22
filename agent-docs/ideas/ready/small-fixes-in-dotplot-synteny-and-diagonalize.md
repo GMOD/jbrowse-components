@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Six synteny faults: a hover measures a cut deletion short, by-id lookup opens every genome, some displayed slices stay blank with no mark, a huge CIGAR op wraps, many slices over one chain are slow to place, and a dotplot zoomed out shows a stub until the refetch."
+description: "Six synteny faults: a hover measures a cut deletion short, by-id lookup opens every genome, slices stay blank unmarked, a huge CIGAR op wraps, many slices place slowly, and a dotplot zoom-out shows a stub."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
