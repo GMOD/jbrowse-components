@@ -290,6 +290,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-effectivebodymounted">[
 | <span id="action-settlecoarseblocks">**settleCoarseBlocks**</span><br><code>() =&gt; void</code> | Bring the coarse blocks to the current viewport. Call it from any placement that jumps; per-frame paths (drag, spring) must not. |
 | <span id="action-slide">**slide**</span><br><code>(viewWidths: number) =&gt; void</code> | perform animated slide |
 | <span id="action-zoom">**zoom**</span><br><code>(targetBpPerPx: number) =&gt; void</code> | perform animated zoom |
+| <span id="action-cancelslideanimation">**cancelSlideAnimation**</span><br><code>() =&gt; void</code> | cancel an in-flight animated slide, leaving the view where it is |
 | <span id="action-cancelzoomanimation">**cancelZoomAnimation**</span><br><code>() =&gt; void</code> | cancel an in-flight animated zoom without changing the zoom |
 | <span id="action-moveto">**moveTo**</span><br><code>(start?: BpOffset, end?: BpOffset) =&gt; void</code> | offset is the base-pair-offset in the displayed region, index is the index of the displayed region in the linear genome view |
 | <span id="action-setnewview">**setNewView**</span><br><code>(bpPerPx: number, offsetPx: number) =&gt; void</code> | Place the viewport by `bpPerPx` and `offsetPx`. Prefer `setWindow`, since pixels only mean something at the width they were measured at. |

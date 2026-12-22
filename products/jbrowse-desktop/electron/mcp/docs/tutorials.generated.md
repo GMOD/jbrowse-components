@@ -969,6 +969,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 - https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/B.predicted.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD8_T.predicted.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/NK.predicted.bw
+- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.tsv
+- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/fragments.bed.gz
 - https://jbrowse.org/demos/scatac_pbmc5k/CD8_Memory.bw
 - https://jbrowse.org/demos/scatac_pbmc5k/CD8_Naive.bw
 - https://jbrowse.org/demos/scatac_pbmc5k/Naive_B.bw
