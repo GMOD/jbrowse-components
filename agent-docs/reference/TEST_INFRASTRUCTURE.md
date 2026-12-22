@@ -250,6 +250,19 @@ Fixtures:
   MD tags need `getSubAdapter: async () => ({ dataAdapter: {} })` plus any
   sequence config.
 
+## Tutorial commands
+
+Both run on ada, monthly, and take `--env` from `scripts/tutorial-tools-env.ts`.
+
+- `node scripts/run-tutorial-builds.ts` runs each page's "Reproduce it end to
+  end" build script.
+- `node scripts/run-tutorial-fences.ts` runs the bash and python fences above
+  that section, as printed, on slices of real data. A page is covered once
+  `scripts/tutorial-fences/<page>.sh` exists, and `scrna_pseudobulk.sh` is the
+  example. From then on a fence with no check fails
+  `scripts/tutorialFences.test.ts`. Slice a file so it keeps what a full one
+  holds: 10x's unplaced contigs stop `bedtools`, and a slice of chr1 passed.
+
 ## Troubleshooting
 
 - **A test counting an adapter's reads passes or fails by test order.**

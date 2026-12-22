@@ -21,8 +21,8 @@ shows whether the cells behind a pooled row agree.
 - cells already clustered and labeled, in Seurat, scanpy, SnapATAC2, ArchR,
   Signac or a similar tool
 - for RNA, the barcoded BAM the counts came from (Cell Ranger's
-  `possorted_genome_bam.bam`, or any BAM with a corrected cell-barcode tag), and
-  `pip install deeptools sinto` plus `samtools`
+  `possorted_genome_bam.bam`, or any BAM with a corrected cell-barcode tag),
+  `samtools` and `pip install deeptools`
 - for ATAC, one of a fragments file, which needs `bedtools` and
   [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/); an
   `AnnData`, which needs `pip install snapatac2`; an `ArchRProject`; or a
@@ -34,21 +34,21 @@ shows whether the cells behind a pooled row agree.
   AlphaGenome API key
   ([free for non-commercial use](https://www.alphagenomedocs.com/installation.html))
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL bedGraphToBigWig,bedtools,node -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,bedGraphToBigWig,bedtools,node -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bedtools nodejs
+sudo apt install samtools bedtools nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge ucsc-bedgraphtobigwig bedtools \
-  nodejs
+conda install -c bioconda -c conda-forge samtools ucsc-bedgraphtobigwig \
+  bedtools nodejs
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
 chmod +x ~/.local/bin/bedGraphToBigWig
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL bedGraphToBigWig,bedtools,node -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,bedGraphToBigWig,bedtools,node -->
 
 ## The data
 
@@ -106,33 +106,37 @@ Genes from NCBI RefSeq show which gene the reads fall in:
 ## Pool the RNA reads into one BigWig per cell type
 
 Pooling takes the BAM and a table that gives each cell barcode its label, and
-writes one coverage file per label.
-[`sinto`](https://timoast.github.io/sinto/basic_usage.html) splits the BAM by
-label and deepTools'
+writes one coverage file per label. `samtools` splits the BAM by label and
+deepTools'
 [`bamCoverage`](https://deeptools.readthedocs.io/en/develop/content/tools/bamCoverage.html)
 counts each part:
 
 ```bash
-# barcodes.tsv is two columns: cell barcode, cell-type label
-# --outdir keeps the input BAM out of the loop below
-sinto filterbarcodes -b possorted_genome_bam.bam -c barcodes.tsv -p 8 \
-  --outdir split
-for bam in split/*.bam; do
-  samtools index "$bam"
+# barcodes.tsv is two tab-separated columns, cell barcode and cell-type label,
+# with no header or quotes
+# this writes the barcodes of each label to split/<label>.txt
+mkdir -p split
+awk -F'\t' '{ gsub(/[ \/]/, "_", $2); print $1 > ("split/" $2 ".txt") }' barcodes.tsv
+for list in split/*.txt; do
+  name=${list%.txt}
+  # CB is the tag Cell Ranger writes the corrected cell barcode in
+  samtools view -@ 8 -b -D "CB:$list" -o "$name.bam" \
+    possorted_genome_bam.bam
+  samtools index "$name.bam"
   # --samFlagExclude 1024 drops PCR duplicates, reads Cell Ranger found to
   # share one UMI (unique molecular identifier), so height tracks expression
   # --minMappingQuality 255 keeps the reads Cell Ranger's aligner placed uniquely
   # --normalizeUsing CPM scales by read total, since cell types differ in cell
   # count and depth
   # no --extendReads, which would fill in the introns that spliced reads skip
-  bamCoverage -b "$bam" -o "${bam%.bam}.bw" \
+  bamCoverage -p 8 -b "$name.bam" -o "$name.bw" \
     --samFlagExclude 1024 --minMappingQuality 255 --normalizeUsing CPM
 done
 ```
 
-The split writes a second copy of the BAM to disk. The
-[RNA build script](#reproduce-it-end-to-end) behind the figures applies the same
-filters and scaling while it reads the BAM over HTTPS, with no split.
+The loop reads the BAM once per label and writes a second copy of it to disk.
+The [RNA build script](#reproduce-it-end-to-end) behind the figures applies the
+same filters and scaling while it reads the BAM over HTTPS, with no split.
 
 ## Load the RNA rows and open the marker genes
 
@@ -386,8 +390,8 @@ Two other starting points give the same files:
 - **An `ArchRProject`**: `getGroupBW(groupBy = "CellType", tileSize = 25)`
   writes one BigWig per group, normalized by reads in transcription start sites
   (`normMethod = "ReadsInTSS"`)
-- **A barcoded ATAC BAM**: split it with `sinto` as for RNA, then run
-  `bamCoverage` with `--binSize 25 --normalizeUsing CPM --extendReads`
+- **A barcoded ATAC BAM**: split it by label as for RNA, then run `bamCoverage`
+  with `--binSize 25 --normalizeUsing CPM --extendReads`
 
 The rows load as a second track. Here are three of them; the hosted demo config,
 https://jbrowse.org/code/jb2/main/test_data/config_demo.json, has the whole list
@@ -687,9 +691,8 @@ ALPHAGENOME_API_KEY=your_key BASE=. bash build_alphagenome2_singlecell.sh
   the pipeline the RNA build script follows
 - [SnapATAC2 `export_coverage`](https://scverse.org/SnapATAC2/version/dev/api/_autosummary/snapatac2.ex.export_coverage.html)
 - [ArchR: exporting pseudobulk BigWigs (`getGroupBW`)](https://www.archrproject.com/bookdown/exporting-pseudo-bulked-data-to-a-bigwig-file.html)
-- [sinto `filterbarcodes`](https://timoast.github.io/sinto/basic_usage.html) and
-  [deepTools `bamCoverage`](https://deeptools.readthedocs.io/en/develop/content/tools/bamCoverage.html)
-  for the split-the-BAM route, and deepTools'
+- [deepTools `bamCoverage`](https://deeptools.readthedocs.io/en/develop/content/tools/bamCoverage.html)
+  and its
   [normalization methods](https://github.com/deeptools/deepTools/wiki/Normalizations)
 
 ## Citations
