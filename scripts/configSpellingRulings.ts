@@ -135,19 +135,23 @@ export const RULINGS: Record<string, Ruling> = {
       'depth',
       'height',
       'type',
-      'gapBp height interpolate type',
+      'bandPosition gapBp height interpolate type',
       'extent interpolate type',
       'interpolate',
     ],
-    why: "each mark object holds what its glyph reads (ADR-238): a chord's `depth`; a feature's, a record's and a read's box `height` (featureMarkConfigSchema.ts, ADR-255, ADR-240) and MAF's alignments rect its `height` band (ADR-194); read connections' `type` alone (ADR-240); a `marks` entry's MarkDef (markDefConfigSchema.ts); wiggle's `type`, `interpolate` and `extent` (wiggleMarkConfigSchema.ts); a ribbon's `interpolate` alone (syntenyMarkConfigSchema.ts)",
+    why: "each mark object holds what its glyph reads (ADR-238): a chord's `depth`; a feature's, a record's and a read's box `height` (featureMarkConfigSchema.ts, ADR-255, ADR-240) and MAF's alignments rect its `height` band (ADR-194); read connections' `type` alone (ADR-240); a `marks` entry's MarkDef, whose `bandPosition` only a link's feet read (markDefConfigSchema.ts); wiggle's `type`, `interpolate` and `extent` (wiggleMarkConfigSchema.ts); a ribbon's `interpolate` alone (syntenyMarkConfigSchema.ts)",
   },
   'mark.height': {
     shapes: ['', 'band'],
     why: "a feature's, a record's and a read's box is px tall (featureMarkConfigSchema.ts, ADR-240, ADR-255); a rect standing in a band takes Vega-Lite's `{ band }`, a fraction of it, on the mark display and MAF's alignments (ADR-194)",
   },
   'mark.interpolate': {
-    shapes: ['=arc =dome =linear =step', '=linear =step', '=bump =linear'],
-    why: '`interpolate` is the one curve word (ADR-238) and each mark lists the curves it draws: a `marks` entry in markDefConfigSchema.ts, a wiggle line in wiggleMarkConfigSchema.ts, a ribbon in syntenyMarkConfigSchema.ts',
+    shapes: [
+      '=arc =dome =linear =nested =step',
+      '=linear =step',
+      '=bump =linear',
+    ],
+    why: '`interpolate` is the one curve word (ADR-238) and each mark lists the curves it draws: a `marks` entry, whose link alone has pairs to nest, in markDefConfigSchema.ts, a wiggle line in wiggleMarkConfigSchema.ts, a ribbon in syntenyMarkConfigSchema.ts',
   },
   'mark.type': {
     shapes: [

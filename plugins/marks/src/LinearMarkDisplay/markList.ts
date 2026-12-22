@@ -365,18 +365,31 @@ function valuedParams(s: MarkRenderState, d: MarkRegionData, i: number) {
   }
 }
 
+const movedRegions = new WeakMap<
+  readonly LinkRegion[],
+  Map<number, readonly LinkRegion[]>
+>()
+
 // The regions with every foot moved `bandPosition` of a base along the genome:
-// a foot's bp is a whole number, so the shift is the regions' own.
+// a foot's bp is a whole number, so the shift is the regions' own. Kept per
+// table, since every region's draw and every label over a link asks for it.
 function footRegions(
   regions: readonly LinkRegion[],
   bandPosition: number | undefined,
 ) {
-  return bandPosition
-    ? regions.map(r => ({
-        ...r,
-        anchorPx: r.anchorPx + bandPosition * r.signedPxPerBp,
-      }))
-    : regions
+  if (!bandPosition) {
+    return regions
+  }
+  const byPosition = movedRegions.get(regions) ?? new Map()
+  movedRegions.set(regions, byPosition)
+  const moved: readonly LinkRegion[] =
+    byPosition.get(bandPosition) ??
+    regions.map(r => ({
+      ...r,
+      anchorPx: r.anchorPx + bandPosition * r.signedPxPerBp,
+    }))
+  byPosition.set(bandPosition, moved)
+  return moved
 }
 
 /** What mark `i`'s link draws under, as its pass and the text layer read it. */

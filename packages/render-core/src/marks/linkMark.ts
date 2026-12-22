@@ -35,6 +35,7 @@ import {
   linkRadiiPx,
   linkStrokeWidthPx,
   linkValuePx,
+  linkWidestStrokePx,
 } from '../shaders/linkMark.js.generated.ts'
 import { slangPass } from '../slangPass.ts'
 import { abgrToCssRgba } from './colorFill.ts'
@@ -179,6 +180,8 @@ interface LinkFrame {
   sizeScaleType: number
   sizeRangeMin: number
   sizeRangeMax: number
+  /** Half the widest stroke the mark draws. */
+  widestHalfPx: number
   // per instance, written by placeLink
   kind: number
   xPx: number
@@ -223,8 +226,17 @@ function linkFrame(
   const band = bandHeightPx(params, frame.canvasHeight)
   const { valueScaleType, valueSymlogConstant } = valueScaleUniforms(params)
   const { sizeScale } = params
+  const size = linkSizeUniforms(params)
   return {
-    ...linkSizeUniforms(params),
+    ...size,
+    widestHalfPx:
+      linkWidestStrokePx(
+        size.sizeMode,
+        size.sizeConstantPx,
+        size.sizeRangeMin,
+        size.sizeRangeMax,
+        getDpr(),
+      ) / 2,
     band,
     rowOffsetPx: params.rowOffsetPx ?? 0,
     table: params.rowTable,
@@ -419,6 +431,7 @@ function placeCurve(c: LinkChannels, g: LinkFrame, i: number) {
     g.shape,
     g.valued,
     valuePx,
+    g.widestHalfPx,
     g.screenW,
   )
   if (g.shape === LINK_SHAPE_LINE) {

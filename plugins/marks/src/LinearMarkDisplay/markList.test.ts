@@ -729,4 +729,8 @@ test('a bandPosition moves both feet of a link along the genome, on a reversed r
     )
   expect(anchors(0.5)).toEqual([5, 795])
   expect(anchors()).toEqual([0, 800])
+  const at = { ...entry!, bandPosition: 0.5 }
+  expect(linkParamsOf(at, 0, s, data).regions).toBe(
+    linkParamsOf(at, 0, s, data).regions,
+  )
 })

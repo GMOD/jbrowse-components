@@ -76,8 +76,8 @@ export const markDefSchema = ConfigurationSchema(
      * the spans are few; unset is `step`. A link takes `dome`, a half-ellipse
      * whose apex is the pair's half-width clamped to the band, `arc`, a true
      * semicircle that may leave it, `nested`, an ellipse inside the band that
-     * never crosses a pair it holds or lies within, so curves cross only
-     * where their pairs do, or `linear`, a straight segment between the
+     * never crosses a pair it holds or lies within while no `y` sets their
+     * heights, so curves cross only where their pairs do, or `linear`, a straight segment between the
      * feet, on the baseline or at the `y` value; unset is `dome`. A curve
      * wider than three view widths becomes a circle whose legs rise
      * from each foot, unless its `y` lies inside the axis: then, past about

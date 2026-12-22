@@ -837,13 +837,61 @@ describe('nested', () => {
     expect(over(299)).toBeLessThan(0)
   })
 
-  test('the widest pair short of a far circle peaks at the top of the band', () => {
+  test('a far pair s legs stay outside a pair it holds, on a reversed region too', () => {
+    const narrow = { canvasWidth: 200, canvasHeight: 100 }
+    for (const region of [
+      { anchorPx: 20, anchorBp: 0, signedPxPerBp: 1 },
+      { anchorPx: 180, anchorBp: 0, signedPxPerBp: -1 },
+    ]) {
+      const p: LinkParams = { ...nested, regions: [region] }
+      const pathOf = (x2: number, x = 0) =>
+        linkMark.ink!(channels([{ x, x2 }]), block, narrow, p, 0)!
+      expect(linkApex(channels([{ x: 0, x2: 700 }]), block, narrow, p, 0)).toBe(
+        undefined,
+      )
+      const inner = linkApex(
+        channels([{ x: 4, x2: 500 }]),
+        block,
+        narrow,
+        p,
+        0,
+      )!
+      // The far leg is a circle of radius 350 from the outer foot; the inner
+      // ellipse's height at each px in from its own foot stays under it.
+      for (let d = 1; d < 100; d++) {
+        const leg = Math.sqrt((d + 4) * (700 - d - 4))
+        const ellipse =
+          inner.rise *
+          Math.sqrt(1 - ((d - inner.halfWidth) / inner.halfWidth) ** 2)
+        expect(Math.min(leg, 100)).toBeGreaterThan(ellipse)
+      }
+      expect(pathOf(700).stroke!.d).toContain('L')
+    }
+  })
+
+  test('the widest pair short of a far circle stops inside its row, whatever its stroke', () => {
     // 3 view widths is a half-width of 150 on a 100 px canvas
     const narrow = { canvasWidth: 100, canvasHeight: 100 }
-    const apex = (x2: number) =>
-      linkApex(channels([{ x: 0, x2 }]), block, narrow, nested, 0)
-    expect(apex(300)!.rise).toBeCloseTo(100)
-    expect(apex(301)).toBeUndefined()
-    expect(apex(20)!.rise).toBeCloseTo(10)
+    for (const p of [
+      { ...nested, sizePx: 10 },
+      {
+        ...nested,
+        sizeScale: { domain: [0, 1], scale: 'linear', range: [1, 10] },
+      } satisfies LinkParams,
+    ]) {
+      const apex = (x2: number) =>
+        linkApex(channels([{ x: 0, x2 }]), block, narrow, p, 0)
+      expect(apex(300)!.rise).toBeCloseTo(95)
+      expect(apex(301)).toBeUndefined()
+      expect(apex(20)!.rise).toBeCloseTo(10)
+    }
+    const ink = linkMark.ink!(
+      channels([{ x: 0, x2: 300 }]),
+      block,
+      narrow,
+      { ...nested, sizePx: 10 },
+      0,
+    )!
+    expect(ink.top).toBeCloseTo(0)
   })
 })

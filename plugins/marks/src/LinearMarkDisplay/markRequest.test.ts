@@ -8,6 +8,7 @@ import SimpleFeature from '@jbrowse/core/util/simpleFeature'
 import { configSchemaFactory } from './configSchema.ts'
 import {
   layerRequestsOf,
+  markEntryOf,
   markChannelsOf,
   markLayerRequest,
   stepsOf,
@@ -271,4 +272,17 @@ test('every layer asks which feature it draws once any step fans features out', 
       }),
     ),
   ).toEqual([['row', 'root']])
+})
+
+test('a link entry carries the curve and the band position its config writes', () => {
+  const entryOf = (mark: unknown) => markEntryOf(markOf({ mark }), {})
+  expect(
+    entryOf({ type: 'link', interpolate: 'nested', bandPosition: 0.5 }),
+  ).toMatchObject({ linkShape: 'nested', bandPosition: 0.5 })
+  expect(entryOf({ type: 'link', interpolate: 'arc' }).linkShape).toBe('arc')
+  expect(entryOf('link').linkShape).toBe('dome')
+  expect(entryOf('link').bandPosition).toBeUndefined()
+  expect(
+    entryOf({ type: 'rect', bandPosition: 0.5 }).bandPosition,
+  ).toBeUndefined()
 })

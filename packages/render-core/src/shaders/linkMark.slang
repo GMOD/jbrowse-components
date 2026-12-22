@@ -29,7 +29,7 @@
 //! topology: triangle-strip
 //! coverage: analytic
 //! export-consts: LINK_SHAPE_DOME, LINK_SHAPE_ARC, LINK_SHAPE_LINE, LINK_SHAPE_NESTED, LINK_LINE_MIN_PX, LINK_NO_REGION, LINK_ELSEWHERE, LINK_MAX_REGIONS, LINK_STEM_PX, LINK_FOOT_PX, LINK_FAR_SCREEN_WIDTHS, LINK_ARCH_FLAT_RATIO, LINK_ARCH_VIEW_SHARE, LINK_SIZE_CONSTANT, LINK_SIZE_SCALED, LINK_NO_SIZE, LINK_CURVE_SEGMENTS
-//! js-export: linkApexPx, linkApexHeld, linkRadiiPx, linkIsArch, linkIsFar, linkArchInwardPx, linkStrokeWidthPx, linkValuePx, linkBaseYPx, linkFootLenPx, linkFootDir
+//! js-export: linkApexPx, linkApexHeld, linkRadiiPx, linkIsArch, linkIsFar, linkArchInwardPx, linkStrokeWidthPx, linkWidestStrokePx, linkValuePx, linkBaseYPx, linkFootLenPx, linkFootDir
 
 import antialias;
 import curveDistance;
@@ -204,21 +204,23 @@ public float linkValuePx(float value, float domainMin, float domainMax, float h,
 // reach. Over [a, b] of half-width w and apex h the curve's height squared at x
 // is h^2/w times the harmonic mean of x - a and b - x. That mean only grows as
 // the feet move outward and h^2/w never falls as w grows, so a pair holding
-// another draws over it at every x and the two never cross. The knee reads no
-// stroke width: one that differed between two pairs would break the ordering.
-public float linkNestedApexPx(float halfWidthPx, float reachPx, float screenWidthPx) {
-  float knee = 2.0 * reachPx * reachPx / (LINK_FAR_SCREEN_WIDTHS * screenWidthPx);
+// another draws over it at every x and the two never cross. The reach stops
+// half the mark's WIDEST stroke short of the band's top: a pair's own would
+// give two pairs two knees and break the ordering.
+float linkNestedApexPx(float halfWidthPx, float reachPx, float widestHalfPx, float screenWidthPx) {
+  float room = max(reachPx - widestHalfPx, 0.0);
+  float knee = 2.0 * room * room / (LINK_FAR_SCREEN_WIDTHS * screenWidthPx);
   return sqrt(halfWidthPx * min(halfWidthPx, knee));
 }
 
 // The apex height of a pair's centreline, in CSS px above the baseline. A dome
 // stops half its stroke short of the band's top, so its thickest arc stays on
 // the canvas.
-public float linkApexPx(float halfWidthPx, float reachPx, float strokeHalfPx, int linkShape, int valued, float valuePx, float screenWidthPx) {
+public float linkApexPx(float halfWidthPx, float reachPx, float strokeHalfPx, int linkShape, int valued, float valuePx, float widestHalfPx, float screenWidthPx) {
   if (valued != 0) { return valuePx; }
   if (linkShape == LINK_SHAPE_LINE) { return 0.0; }
   if (linkShape == LINK_SHAPE_ARC) { return halfWidthPx; }
-  if (linkShape == LINK_SHAPE_NESTED) { return linkNestedApexPx(halfWidthPx, reachPx, screenWidthPx); }
+  if (linkShape == LINK_SHAPE_NESTED) { return linkNestedApexPx(halfWidthPx, reachPx, widestHalfPx, screenWidthPx); }
   return min(halfWidthPx, max(reachPx - strokeHalfPx, 0.0));
 }
 
@@ -274,6 +276,11 @@ public float linkStrokeWidthPx(float raw, int sizeMode, float constantPx, float 
   return flooredStrokeWidthPx(w, dpr);
 }
 
+// The widest stroke any instance of the mark draws.
+public float linkWidestStrokePx(int sizeMode, float constantPx, float rangeMin, float rangeMax, float dpr) {
+  return flooredStrokeWidthPx(sizeMode == LINK_SIZE_SCALED ? max(rangeMin, rangeMax) : constantPx, dpr);
+}
+
 // A foot's genomic direction off the `feet` lane: two bits per foot, 1 for
 // forward and 2 for reverse, the `x` foot in the low pair.
 public float linkFootDir(uint feet, uint shift) {
@@ -295,6 +302,7 @@ public float linkFootLenPx(float x, float dir, float leftPx, float rightPx, floa
 // What every vertex of one instance shares.
 struct LinkEnv {
   float strokeHalf;
+  float widestHalf;
   float hw;
   float baseY;
   float ySign;
@@ -331,7 +339,7 @@ LinkVertex curveVertex(LinkInstance inst, LinkEnv e, uint seg, float side) {
     float pairHalf = abs(e.x2Px - e.xPx) * 0.5;
     float valuePx = linkValuePx(inst.y, u.domainMin, u.domainMax, u.rowHeight,
                                 u.valueScaleType, u.insetPx, u.valueSymlogConstant);
-    float apex = linkApexPx(pairHalf, e.reach, e.strokeHalf, u.linkShape, u.valued, valuePx, u.canvasWidth);
+    float apex = linkApexPx(pairHalf, e.reach, e.strokeHalf, u.linkShape, u.valued, valuePx, e.widestHalf, u.canvasWidth);
     v.radii = linkRadiiPx(pairHalf, apex, u.canvasWidth,
                           linkApexHeld(u.valued, inst.y, u.domainMax));
     float2 ends = float2(min(e.xPx, e.x2Px), max(e.xPx, e.x2Px));
@@ -446,6 +454,8 @@ VsOut drawnVertex(LinkInstance inst, uint vid, uint slot) {
   e.strokeHalf = 0.5 * linkStrokeWidthPx(
     inst.size, u.sizeMode, u.sizeConstantPx, u.sizeDomainMin, u.sizeDomainMax,
     u.sizeScaleType, u.sizeRangeMin, u.sizeRangeMax, u.devicePixelRatio);
+  e.widestHalf = 0.5 * linkWidestStrokePx(
+    u.sizeMode, u.sizeConstantPx, u.sizeRangeMin, u.sizeRangeMax, u.devicePixelRatio);
   e.hw = e.strokeHalf + aaHalfPx(u.devicePixelRatio);
   e.baseY = linkBaseYPx(u.rowOffsetPx, u.rowHeight, slot, u.reverse);
   e.ySign = u.reverse != 0 ? -1.0 : 1.0;
