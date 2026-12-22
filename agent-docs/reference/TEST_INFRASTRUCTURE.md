@@ -67,13 +67,14 @@ still runs one, as does `pnpm test-related --with-remote`.
 
 ### What `pnpm test-related` misses
 
-It selects a suite when a file the suite loaded or read through `fs` on its last
-run changed, or a directory it listed gained or lost a file
-(`scripts/test-related.ts`). It cannot see:
+It selects a suite when a file the suite loaded or read through `fs` when it last
+ran in full changed, or a directory it listed gained or lost a file
+(`scripts/test-related.ts`). A `-t`, `it.only`, red or skipping run only adds to
+that record. It cannot see:
 
 - **A file a suite reads in a subprocess.**
-- **A suite with no recorded run**, for which the static import graph stands in:
-  that finds no suite that scans the repo through `fs`.
+- **A suite with no recorded full run**, for which the static import graph stands
+  in: that finds no suite that scans the repo through `fs`.
 - **A mark rule, color object or preset before `pnpm autogen` copies it** into
   the CLI's `markRules/`: the CLI suites read the copies. Run
   `products/jbrowse-cli/src/commands/validate` by name after autogen;

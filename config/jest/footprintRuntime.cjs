@@ -11,7 +11,7 @@ const path = require('node:path')
 
 const Runtime = require('jest-runtime').default
 
-const { writeFootprint } = require('./footprints.cjs')
+const { ranInFull, writeFootprint } = require('./footprints.cjs')
 
 let reads = new Set()
 
@@ -86,7 +86,12 @@ module.exports = class FootprintRuntime extends Runtime {
   teardown() {
     this.collectSeen()
     reads = new Set()
-    writeFootprint(this._config, this._testPath, this.seen)
+    writeFootprint(
+      this._config,
+      this._testPath,
+      this.seen,
+      ranInFull(this._environment.global),
+    )
     if (process.env.JEST_IMPORT_TRACE) {
       fs.appendFileSync(
         process.env.JEST_IMPORT_TRACE,

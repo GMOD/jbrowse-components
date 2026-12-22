@@ -4,7 +4,7 @@
  * Every jest run records a footprint per suite — the repo files it loaded
  * (`config/jest/footprints.cjs`) — and a suite is selected when its footprint
  * holds a changed file. The static import graph (`--findRelatedTests`) is only
- * the fallback for a suite with no footprint yet, because it cannot
+ * the fallback for a suite no full run has recorded yet, because it cannot
  * discriminate: every jbrowse-web suite imports `corePlugins`, so statically
  * each one is related to nearly every plugin file.
  *
@@ -33,7 +33,7 @@ const { readFootprints } = require('../config/jest/footprints.cjs') as {
   readFootprints: (
     cacheDirectory: string,
     checkoutRoots: string[],
-  ) => Map<string, Set<string>>
+  ) => Map<string, { files: Set<string>; partial: boolean }>
 }
 const { isRemoteOnly } = require('../config/jest/remoteSuites.cjs') as {
   isRemoteOnly: (suite: string) => boolean
@@ -170,7 +170,7 @@ const atBase = new Set(
     : [],
 )
 const comesOrGoes = liveSources.filter(f => !atBase.has(f) || !fs.existsSync(f))
-for (const [test, files] of footprints) {
+for (const [test, { files }] of footprints) {
   if (
     fs.existsSync(test) &&
     (liveSources.some(f => files.has(f)) ||
@@ -181,7 +181,10 @@ for (const [test, files] of footprints) {
 }
 
 const unrecorded = lines(git('ls-files', '*.test.*')).filter(
-  f => TEST.test(f) && !NOT_A_SUITE.test(f) && !footprints.has(f),
+  f =>
+    TEST.test(f) &&
+    !NOT_A_SUITE.test(f) &&
+    footprints.get(f)?.partial !== false,
 )
 const staticInputs = liveSources.filter(
   f => fs.existsSync(f) && (CODE.test(f) || f.endsWith('.json')),
@@ -220,7 +223,7 @@ const priced =
     ? ''
     : `, ~${cost.toFixed(cost < 10 ? 1 : 0)}s of suite time`
 console.log(
-  `${selected.size} suite(s)${priced}, ${byGraph} of those picked by the static graph because ${unrecorded.length} suite(s) have no footprint yet`,
+  `${selected.size} suite(s)${priced}, ${byGraph} of those picked by the static graph because ${unrecorded.length} suite(s) have no full footprint yet`,
 )
 if (skippedRemote.length > 0) {
   console.log(
