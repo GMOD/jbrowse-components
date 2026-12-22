@@ -53,28 +53,4 @@ export const geneDensitySpecs: ScreenshotSpec[] = [
       },
     ],
   },
-  // the gene track's fetch fits a 10 Mb window
-  {
-    mode: 'url',
-    name: 'gene_density_1q21',
-    url: lgvSession(CONFIG, {
-      assembly: 'hg38',
-      loc: 'chr1:150,000,000-160,000,000',
-      // a grey band, since a tinted one turns the blue bars another colour
-      highlight: [
-        {
-          assemblyName: 'hg38',
-          refName: 'chr1',
-          start: 153_500_000,
-          end: 156_500_000,
-          color: 'rgba(0,0,0,0.07)',
-          label: 'Gene- and Alu-dense',
-        },
-      ],
-      tracks: ['hg38_genes', 'hg38_Alu_density', 'hg38_L1_density'],
-    }),
-    readyText: 'RefSeq curated genes',
-    readyTimeout: 60000,
-    viewportHeight: 620,
-  },
 ]

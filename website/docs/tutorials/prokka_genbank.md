@@ -9,22 +9,13 @@ guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---
 
-A bacterial assembly is usually a chromosome and a few plasmids, annotated by a
-pipeline such as Prokka, which writes the sequence and every gene it found into
-one GenBank file. JBrowse opens that one file as both the genome and its gene
-track, so the annotation of a new assembly can be browsed, searched and checked
-gene by gene without converting anything. We annotate the assembly of
-_Escherichia coli_ O157:H7 Sakai, an outbreak strain whose chromosome and two
-plasmids were sequenced in full (Hayashi et al. 2001), and look at the Shiga
-toxin genes on its chromosome and the enterohemolysin operon on its plasmid
-pO157 (Makino et al. 1998). We:
+Prokka annotates a bacterial assembly and writes the sequence and every gene it
+found into one GenBank file. JBrowse opens that file as both the genome and its
+genes, with nothing to convert. We annotate _Escherichia coli_ O157:H7 Sakai, an
+outbreak strain whose toxin genes sit partly on its chromosome and partly on a
+plasmid, then look up a gene, check its protein, and draw the plasmid as a ring.
 
-- annotate the assembly's FASTA with Prokka
-- load Prokka's GenBank file as the genome and as a gene track, with the
-  chromosome and plasmids marked circular
-- index the gene names, find a gene by typing its name, and read its protein
-- open pO157 in the circular view
-- save pO157 and its genes back out as a GenBank file
+<Figure src="/img/prokka_genbank/po157_ring.png" caption="Plasmid pO157 with Prokka's genes. The enterohemolysin operon, hlyC to hlyD, is at about three o'clock." />
 
 ## Prerequisites
 
@@ -200,9 +191,9 @@ and prints the sequence's name and length in the middle:
 }
 ```
 
-<Figure src="/img/prokka_genbank/po157_ring.png" caption="pO157 as a circle with Prokka's genes. The enterohemolysin operon, hlyC to hlyD, sits at about three o'clock." />
-
-Find `hlyC`, `ehxA`, `hlyB` and `hlyD`, the enterohemolysin operon, in the ring.
+The ring at the top of the page is this session. `hlyC`, `ehxA`, `hlyB` and
+`hlyD` are the enterohemolysin operon
+([Makino et al. 1998](https://doi.org/10.1093/dnares/5.1.1)).
 
 ## Save a plasmid as GenBank
 

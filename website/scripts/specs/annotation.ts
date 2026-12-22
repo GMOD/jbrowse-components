@@ -18,6 +18,7 @@ export const annotationSpecs: ScreenshotSpec[] = [
         {
           trackId: 'gencode_47',
           filter: ['geneLike'],
+          labels: { name: 'gene_name' },
           height: 150,
         },
       ],
@@ -27,17 +28,5 @@ export const annotationSpecs: ScreenshotSpec[] = [
     // narrow, so the tutorial card's 5:3 crop keeps both models whole
     viewportWidth: 1000,
     viewportHeight: 520,
-    // GENCODE labels its genes by accession, so the names the caption uses
-    // are pills under them
-    annotations: (
-      [
-        ['IL17REL', 'ENSG00000188263.11'],
-        ['TTLL8', 'ENSG00000138892.12'],
-      ] as const
-    ).map(([text, accession]) => ({
-      type: 'text' as const,
-      text,
-      anchor: { text: accession, dy: 50 },
-    })),
   },
 ]

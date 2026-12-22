@@ -8,15 +8,13 @@ guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---
 
-We look at where the genes sit along human chromosome 1 and which transposons
-sit near them. A whole chromosome holds more genes, and far more repeat copies,
-than a browser fetches at once. We:
+Genes are packed into some stretches of a chromosome and sparse in others, and
+repeats follow patterns of their own. A whole chromosome holds more features
+than a browser can fetch at once, so we count them per kilobase first and draw
+the counts. On human chromosome 1, Alu repeats crowd where the genes do, and L1
+repeats don't.
 
-- count each file's features per kilobase into a small bigWig with
-  `jbrowse make-density`
-- load the bigWigs as quantitative tracks of gene and repeat density along
-  chromosome 1
-- zoom in to 1q21 and add the genes as a feature track beside the counts
+<Figure src="/img/gene_density_chr1.png" caption="Features per kilobase along chromosome 1. Genes and Alu repeats peak together near 150 Mb, while L1 and simple repeats stay level. The blank is an assembly gap." />
 
 ## Prerequisites
 
@@ -174,31 +172,8 @@ The L1 track and the simple-repeat control follow, with the file names swapped:
 }
 ```
 
-Add the tracks above, then open chromosome 1 with all of them.
-
-<Figure src="/img/gene_density_chr1.png" caption="Chromosome 1, each track as features per kilobase on its own scale: Alu density rises where genes cluster, as near 150 Mb (1q21), while L1 and the simple-repeat control show no such peaks. The blank from 125 to 143 Mb is a gap: hg38 has no sequence for 1q12." />
-
-## Zoom in to 1q21 with the genes as features
-
-Add the gene file as a track, then type `chr1:150,000,000-160,000,000`, 10 Mb
-over 1q21 to 1q23. At this width the genes in view fit in one fetch, so JBrowse
-draws each gene:
-
-```json addtrack loc=chr1:150,000,000-160,000,000
-{
-  "type": "FeatureTrack",
-  "trackId": "hg38_genes",
-  "name": "RefSeq curated genes",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "Gff3TabixAdapter",
-    "uri": "https://jbrowse.org/demos/gene_density/genes.gff.gz",
-    "csi": true
-  }
-}
-```
-
-<Figure src="/img/gene_density_1q21.png" caption="chr1 from 150 to 160 Mb: the Alu hump from 153.5 to 156.5 Mb sits under a dense run of genes, while L1 counts stay low and even across the window." />
+Add the tracks above, then type `chr1` into the location box for the view at the
+top of the page.
 
 ## Reproduce it end to end
 
