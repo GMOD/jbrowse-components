@@ -47,20 +47,6 @@ interface Rectangle {
   h: number
 }
 
-interface LowerSpan {
-  top: number
-  left: number
-  right: number
-}
-
-// A rect in pitch units before it has a top; its rows from `lowerTop` down
-// claim `lowerSpan`.
-interface Placement {
-  rectangle: Rectangle
-  lowerTop: number
-  lowerSpan: { l: number; r: number }
-}
-
 export default class GranularRectLayout {
   private pitchX: number
 
@@ -102,9 +88,6 @@ export default class GranularRectLayout {
   }
 
   /**
-   * `lower` gives the rows lying wholly at or past `lower.top` px below the
-   * rect's top a span of their own.
-   *
    * @returns top position for the rect, or Null if laying
    *  out the rect would exceed maxHeight
    */
@@ -113,14 +96,13 @@ export default class GranularRectLayout {
     left: number,
     right: number,
     height: number,
-    lower?: LowerSpan,
   ): number | null {
     const storedRec = this.rectangles.get(id)
     if (storedRec) {
       return storedRec.top === null ? null : storedRec.top * this.pitchY
     }
-    const placement = this.placement(left, right, height, lower)
-    return this.commit(id, placement, this.firstFit(placement, 0))
+    const rectangle = this.rectangle(left, right, height)
+    return this.commit(id, rectangle, this.firstFit(rectangle, 0))
   }
 
   /**
@@ -133,15 +115,12 @@ export default class GranularRectLayout {
       left: number
       right: number
       height: number
-      lower?: LowerSpan
     }[],
   ): number | null {
-    const placements = rects.map(r =>
-      this.placement(r.left, r.right, r.height, r.lower),
-    )
+    const rectangles = rects.map(r => this.rectangle(r.left, r.right, r.height))
     let top = 0
-    for (let i = 0; i < placements.length && top <= this.maxHeight;) {
-      const fit = this.firstFit(placements[i]!, top)
+    for (let i = 0; i < rectangles.length && top <= this.maxHeight;) {
+      const fit = this.firstFit(rectangles[i]!, top)
       if (fit === top) {
         i += 1
       } else {
@@ -151,45 +130,24 @@ export default class GranularRectLayout {
     }
     let result: number | null = null
     for (const [i, rect] of rects.entries()) {
-      result = this.commit(rect.id, placements[i]!, top)
+      result = this.commit(rect.id, rectangles[i]!, top)
     }
     return result
   }
 
-  private placement(
-    left: number,
-    right: number,
-    height: number,
-    lower?: LowerSpan,
-  ): Placement {
-    const pitchX = this.pitchX
-    const pitchY = this.pitchY
+  private rectangle(left: number, right: number, height: number): Rectangle {
     // Math.trunc, not `| 0`, which overflows above 2^31 genomic coordinates
-    const rectangle: Rectangle = {
-      l: Math.trunc(left / pitchX),
-      r: Math.trunc(right / pitchX),
-      top: null,
-      h: Math.ceil(height / pitchY),
-    }
     return {
-      rectangle,
-      lowerTop: lower ? Math.ceil(lower.top / pitchY) : rectangle.h,
-      lowerSpan: lower
-        ? {
-            l: Math.trunc(lower.left / pitchX),
-            r: Math.trunc(lower.right / pitchX),
-          }
-        : rectangle,
+      l: Math.trunc(left / this.pitchX),
+      r: Math.trunc(right / this.pitchX),
+      top: null,
+      h: Math.ceil(height / this.pitchY),
     }
   }
 
   // The first top at or past `fromTop` where the rect fits, maxHeight + 1
   // when none does. A rect starting below maxHeight may extend past it.
-  private firstFit(
-    { rectangle, lowerTop: pLowerTop, lowerSpan }: Placement,
-    fromTop: number,
-  ) {
-    const { l: pLeft, r: pRight, h: pHeight } = rectangle
+  private firstFit({ l, r, h: pHeight }: Rectangle, fromTop: number) {
     const maxTop = this.maxHeight
     const bitmap = this.bitmap
     let top = fromTop
@@ -199,10 +157,7 @@ export default class GranularRectLayout {
     // between them still spans y, because y < top + pHeight — so nothing between
     // can fit. `top = y` plus the loop's own increment is that jump, and it turns
     // the scan from O(rows * pHeight) into O(rows): without it, a rect pHeight
-    // rows tall re-tests the row that blocked it pHeight times over. Moving
-    // the rect down only moves y up within it, so a hit above the lower span
-    // blocks every top to y, and a hit in the lower span blocks just the tops
-    // keeping y there: the jump goes to the first top putting y above it.
+    // rows tall re-tests the row that blocked it pHeight times over.
     outer: for (; top <= maxTop; top += 1) {
       const maxY = top + pHeight
       for (let y = top; y < maxY; y += 1) {
@@ -215,16 +170,12 @@ export default class GranularRectLayout {
         const len = intervals.length
 
         if (len > 0) {
-          const inLower = y - top >= pLowerTop
-          const l = inLower ? lowerSpan.l : pLeft
-          const r = inLower ? lowerSpan.r : pRight
-          const blockedTop = inLower ? y - pLowerTop : y
           if (len < 40) {
             for (let i = 0; i < len; i += 2) {
               const start = intervals[i]!
               const end = intervals[i + 1]!
               if (end > l && start < r) {
-                top = blockedTop
+                top = y
                 continue outer
               }
             }
@@ -235,7 +186,7 @@ export default class GranularRectLayout {
             if (idx < len) {
               const start = intervals[idx]!
               if (start < r) {
-                top = blockedTop
+                top = y
                 continue outer
               }
             }
@@ -247,11 +198,7 @@ export default class GranularRectLayout {
     return top
   }
 
-  private commit(
-    id: string,
-    { rectangle, lowerTop, lowerSpan }: Placement,
-    top: number,
-  ) {
+  private commit(id: string, rectangle: Rectangle, top: number) {
     this.rectangles.set(id, rectangle)
     if (top > this.maxHeight) {
       return null
@@ -259,9 +206,7 @@ export default class GranularRectLayout {
     rectangle.top = top
     const yEnd = top + rectangle.h
     for (let y = top; y < yEnd; y += 1) {
-      this.getOrCreateRow(y).addRect(
-        y - top >= lowerTop ? lowerSpan : rectangle,
-      )
+      this.getOrCreateRow(y).addRect(rectangle)
     }
     return top * this.pitchY
   }

@@ -38,9 +38,10 @@ order.
   rows on screen**, so a first load draws the same whatever order its regions
   arrive in. After that an arrival keeps placed genes on their rows, so rows
   depend on the zooms and pans that led to a view, as they did inside a contig.
-- **Runs sharing rows claim one width down each box**, without the clearance a
-  name keeps inside a contig, which stacked genes of one height part of a row
-  apart.
+- **A feature claims one width down its whole box**, the 3 px a name keeps clear
+  before it included, up to a seam or the run's own edge. Claimed on the name's
+  rows alone, that clearance refused a gene for its name and slid it part of a
+  row down.
 
 ## Cost
 
@@ -51,8 +52,9 @@ repacks the contigs its names chain to, so past the density where names switch
 off the cost would run away (400 contigs of 10 genes: 30 times as long), and
 that switch is what bounds it.
 
-A gene off the row grid while its contig packed alone snaps onto it when a pan
-brings in a contig a name links to it.
+A named gene starting within 3 px of an unnamed one's end no longer shares its
+row. One drawn from a collapsed-intron seam stacks below whatever ends there,
+where its name used to hang beside it.
 
 ## Rejected alternatives
 
@@ -61,5 +63,7 @@ brings in a contig a name links to it.
   pan frame up to 2 ms.
 - **Keeping the rows on screen during the first load too.** Two loads of one
   view put most genes on different rows, and the stack is about 10% taller.
+- **Dropping that clearance.** Tracks came out slightly shorter, but the exons
+  of a taller gene could again end a pixel from a name.
 - **One set of rows for the whole view.** The same picture, but every arrival
   repacks and re-uploads every contig.
