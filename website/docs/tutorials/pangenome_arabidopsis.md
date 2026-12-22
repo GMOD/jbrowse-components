@@ -326,6 +326,7 @@ it where its alignment switches chromosome, into `Chr5_in_Chr3` and `Chr3`, and
 <!-- from: scripts/split_mixed_molecules.sh -->
 
 ```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/split_mixed_molecule.py
 # asm5: alignment presets for genomes of one species
 minimap2 -x asm5 TAIR10.pansn.fa 85-3.Chr3.fa >85-3.Chr3.paf
 python3 -I split_mixed_molecule.py split 85-3.Chr3.paf 85-3.Chr3.fa \

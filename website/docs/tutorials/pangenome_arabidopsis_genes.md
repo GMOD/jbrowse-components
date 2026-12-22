@@ -62,9 +62,9 @@ your own.
 
 ## Join the annotations on their gene ids
 
-We'll join the accessions' annotations into one table, one row per gene and one
-column per accession. Each GFF3 names a gene by the id the consensus annotation
-gave it in every accession:
+We'll join the accessions' annotations into one table, one row per shared gene
+and one column per accession. Each GFF3 names a gene by the id the consensus
+annotation gave it in every accession:
 
 ```text
 6909_Chr1  Consensus  gene  4148358  4151027  .  +  .  ID=AT1Gr10000615;Name=AT1G12220
@@ -89,12 +89,12 @@ orthologs2jbrowse pangenes --anchor Col-0.6909 --key ID -o pangenes.blocks \
 
 It writes:
 
-- `pangenes.blocks`, the table, with `presence` (how many genomes have the gene)
-  and `pangene` (`core` in all of them, `private` in one, `dispensable` between)
-  after the genome columns
+- `pangenes.blocks`, the table, a row per gene that two or more genomes have,
+  with `presence` (how many genomes have the gene) and `pangene` (`core` in all
+  of them, `dispensable` in fewer) after the genome columns
 - `<name>.bed`, placing each genome's genes by id
 - `<name>.pangenes.gff3`, each GFF3 with `presence=` and `pangene=` added to its
-  gene lines
+  gene lines, `private` for a gene in that genome alone
 - `pangenes.pav.bed`, a line per anchor gene per genome, with a `sample` and a
   `state` of `present` or `absent`
 

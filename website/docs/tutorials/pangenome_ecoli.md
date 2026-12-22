@@ -403,7 +403,7 @@ python3 odgi_similarity_to_newick.py ecoli_pggb_similarity.tsv ecoli_pggb.nh
 
 Open `chr:4,540,000-4,600,000` with the K12 genes and the variant track on.
 
-<Figure caption="The graph's alignment projected onto K12 as a MAF, under the variant calls. No other strain aligns across K12's mcrBC–hsdRMS genes: all four MAF rows break there, and the variant track calls the span a deletion (red bar)." src="/img/pangenome/maf.png" />
+<Figure caption="The graph's alignment projected onto K12 as a MAF, under the variant calls. Apart from one short patch, no other strain aligns across K12's mcrBC–hsdRMS genes: all four MAF rows break there, and the variant track calls the span a deletion (red bar)." src="/img/pangenome/maf.png" />
 
 Drag across the rows, and the menu on release lists each strain the selection
 covers under two submenus:
@@ -574,8 +574,8 @@ from an empty session, as a haplotype-walks track without the coarse tier:
 Type `chr:1,291,500-1,306,500`. Zoomed out past five bp per pixel, the pasted
 track draws the coarse tier, the graph with variants under 50 bp folded into the
 reference, with charcoal where the strains differ. As it draws, the track also
-folds each variant narrower than 10 pixels, and its key gives that width in bp.
-To set the graph beside the strains:
+hides variants too small to see at that zoom, and its key gives their number and
+the size they are under. To set the graph beside the strains:
 
 - Turn on the [MAF track](#whole-genome-alignment-maf-projection) above the
   graph. A strain's MAF row breaks across each bubble the strain skips, so the

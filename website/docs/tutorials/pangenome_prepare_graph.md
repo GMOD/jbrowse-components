@@ -435,8 +435,8 @@ word for a bubble is snarl); without one, `build` writes no bubble file:
   does:
 
 ```bash
-# -p: the reference path to decompose against
-vg deconstruct -a -p K12#1#chr graph.gfa > graph.snarls.vcf
+# -P: the reference sample, whose paths the graph is decomposed against
+vg deconstruct -a -P K12 graph.gfa > graph.snarls.vcf
 printf 'K12#1#chr\tchr\n' > rename_chrs.tsv
 bcftools annotate --rename-chrs rename_chrs.tsv graph.snarls.vcf \
   | bcftools sort -Oz -o graph.snarls.vcf.gz
@@ -643,7 +643,7 @@ indexed against K12.
 The count is per haplotype (`HG002.1`), so a diploid sample's two copies count
 separately.
 
-<Figure caption="Haplotypes per segment over the pggb E. coli graph, under the K12 genes at insH21. The IS5 element sits on one long segment only one strain has (red); grey segments are on all five. Segments that share K12 coordinates, the graph's alternative alleles, stack in rows." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
+<Figure caption="Haplotypes per segment over the pggb E. coli graph, under the K12 genes at insH21. The IS5 element sits on one long segment only one strain has (red); grey segments are on all five. The track draws K12's segments alone, end to end, with neighbors in separate rows." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
 
 ## Reproduce it end to end
 

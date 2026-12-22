@@ -162,7 +162,7 @@ the structural variants each haplotype has, one row per haplotype. Hide the GWAS
 Catalog, the variant matrix and the tracks below it in the track selector,
 leaving the genes over the graph.
 
-<Figure caption="C4 as a force-directed graph under the hg38 genes. The haplotypes agree along the backbone and differ at bubbles; the charcoal loop is a 32.7 kb allele GRCh38 lacks, the length of one C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
+<Figure caption="C4 as a force-directed graph under the hg38 genes. The haplotypes agree along the backbone and differ at bubbles; the thick charcoal loop is a 32.7–32.9 kb allele GRCh38 lacks, the length of one C4-CYP21-TNX module." src="/img/pangenome/hprc_graph_anatomy.png" />
 
 The graph has four kinds of object, each drawn thicker the more haplotypes pass
 through it:
@@ -341,10 +341,10 @@ sequence that haplotype lacks. Then:
 - **Clustering → Cluster rows by identity...** on the alignment clusters over
   the window in view, because HPRC's file has no guide tree.
 - **Reset row order** restores the order in the file.
-- To shade CYP21A1P and TNXA, drag across `chr6:32,005,691-32,011,057` on the
-  scale bar and pick **Highlight region**.
+- To shade _CYP21A1P_ and part of _TNXA_, drag across
+  `chr6:32,005,691-32,011,057` on the scale bar and pick **Highlight region**.
 
-<Figure caption="C4 with the RefSeq genes, the VCF, alignment rows and the graph. The haplotypes with one copy of the C4-CYP21-TNX module have nothing aligned across the second copy, the white block in the lower rows, where the VCF's 32.7 kb deletion and the graph's 32.7 kb arcs mark the same allele." src="/img/maf_hprc_pangenome.png" />
+<Figure caption="C4 with the RefSeq genes, the VCF, alignment rows and the graph. The haplotypes with one copy of the C4-CYP21-TNX module have nothing aligned across the second copy, the white block in the lower rows, where the VCF's 32.7 kb deletion and the graph's 32.7 kb arc mark the same allele." src="/img/maf_hprc_pangenome.png" />
 
 ## Follow haplotypes through C4 {#haplotype-threads}
 

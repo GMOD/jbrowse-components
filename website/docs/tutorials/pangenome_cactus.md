@@ -372,7 +372,7 @@ writes one line per block, which a
 
 Type `chr:2,554,000-2,570,000`.
 
-<Figure caption="The HAL projected onto K12 as a MAF, colored where a strain differs from K12. The other four strains have no alignment across K12's 7 kb prophage (shaded), so their rows stop. NCTC86 differs from K12 at only five bases on either side, too few to show at this zoom." src="/img/pangenome_cactus/maf.png" />
+<Figure caption="The HAL projected onto K12 as a MAF, colored where a strain differs from K12. The other four strains have no alignment across K12's 7 kb prophage (shaded), so their rows stop. NCTC86 differs from K12 at only five bases in the rest of the window, too few to show at this zoom." src="/img/pangenome_cactus/maf.png" />
 
 A row that stops has no alignment to K12 there. Zoomed out like this, a row
 draws one sampled base per pixel, so scattered mismatches drop out of it while
@@ -437,7 +437,8 @@ done
 
 The four bigWigs load as one heatmap track, a
 [`MultiQuantitativeTrack`](/docs/config_guides/quantitative_track#many-signals-in-one-track)
-with a row per strain, where a white column is a stretch that strain lacks:
+with a row per strain, where a white column is a stretch of K12 that strain's
+path does not cross:
 
 ```json addtrack
 {
@@ -474,11 +475,16 @@ with a row per strain, where a white column is a stretch that strain lacks:
 }
 ```
 
+A strain can still have the sequence under a white column, where the graph left
+it unaligned. IAI39's row is white over K12's first 213 kb and over
+`chr:3,931,500-4,171,500`, yet IAI39 has most of the sequence of both, and the
+pggb graph aligns them.
+
 Depth counts path **steps**, so a repeat that the graph builder folded onto one
 run of nodes has a depth above the strain count. seqwish, pggb's graph builder,
 folds the rrnC and rrnB operons onto each other, and Minigraph-Cactus keeps them
-apart. Its depth over rrnC is 4 rather than 5, because the IAI39 path does not
-pass through K12's nodes there.
+apart. Its depth over rrnC is 4 rather than 5, because rrnC lies in the second
+stretch the IAI39 path does not cross.
 
 To compare the two builders, load both depth curves as rows of one track on a
 fixed axis. `ecoli_pggb_depth.bw` is the depth bigWig the pggb tutorial writes,
@@ -635,8 +641,8 @@ reference's haplotype 0. The `uri`s below are our hosted copy.
 }
 ```
 
-Turned on, the track draws the window as a graph on K12's coordinates, with a
-thread for each strain's route through it.
+Turned on, the track draws the window as a graph on K12's coordinates, each node
+thicker the more strains pass through it.
 
 **File → Open track... → Add pangenome graph track** adds the track from an
 empty session, without the coarse tier:

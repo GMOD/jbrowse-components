@@ -154,7 +154,7 @@ allele's share of the haplotypes. **By haplotype** draws one bar per haplotype,
 and hovering a copy names its haplotype. Clicking a bar fades the other bars and
 narrows the **Samples** card to the samples with that allele.
 
-<Figure caption="The KIV-2 record's Tandem repeat card, by haplotype: one bar per haplotype's array, longest first, from about 175 kb down to a few kb. The orange KIV-2B copies sit at the start of an array." src="/img/pangenome/hprc_kiv2_copies.png" />
+<Figure caption="The KIV-2 record's Tandem repeat card, by haplotype: one bar per haplotype's array, longest first, from about 175 kb down to a few kb. The orange KIV-2B copies sit mostly at the left end, LPA's 3′ side, since LPA is on the minus strand." src="/img/pangenome/hprc_kiv2_copies.png" />
 
 The track selector also holds `LPA KIV-2 copies by unit, eight HPRC haplotypes`,
 few enough bars to label each by name.
