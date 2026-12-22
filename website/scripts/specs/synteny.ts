@@ -425,7 +425,11 @@ function mcscanFilePartSpecs(): ScreenshotSpec[] {
     annotations: [
       {
         type: 'text' as const,
-        anchor: { text: '5.15Mbp', alignX: 'right' as const, dx: 30 },
+        anchor: {
+          selector: '[data-testid="follow-synteny-toggle"]',
+          alignX: 'right' as const,
+          dx: 715,
+        },
         fontSize: 20,
         maxWidth: 520,
         text: label,
