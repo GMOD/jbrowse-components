@@ -32,8 +32,8 @@ exons read while TTN's 1px intron gaps stay open.
   is a feature with paper beside it. The mark display sends the rect its own
   `rectMinWidthPx`; `minWidthPx` stays the bars' and rules'.
 - **3px where the row leaves room.** Per row, the lower quartile of the gaps
-  between the row's rects (all `rect` marks pooled, overlapping and abutting
-  ones merged, each region on its own sequence) is at least 4px at the
+  between the row's rects (every `rect` mark drawing at this zoom pooled,
+  overlapping and abutting ones merged, each region on its own sequence) is at least 4px at the
   current zoom (`leavesRoom`). A row with no gap, one rect or a tiling run,
   keeps 2px, as a single-exon transcript does. The gaps are computed from
   the loaded regions in bp (`rowQuartileGaps`), so a zoom only compares them

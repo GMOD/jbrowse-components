@@ -67,7 +67,7 @@ import {
   markRowTable,
   sectionRowName,
 } from './rowTable.ts'
-import { rowQuartileGaps } from './sparseRows.ts'
+import { rowGapsOf, rowQuartileGaps } from './sparseRows.ts'
 
 import type { FacetLayout } from './facet.ts'
 import type { MarkLegendSection } from './legend.ts'
@@ -432,12 +432,18 @@ export function markRowTableViews(self: MarkLaidOutHost) {
   )
   // A row's quartile gap is the data's; only its comparison is the zoom's, so
   // a zoom rebuilds the table only where a row crosses the threshold.
-  const rowGaps = computed(() =>
-    rowQuartileGaps(
-      self.rpcDataMap.values(),
-      self.markTypes.map(type => type === 'rect'),
-    ),
+  const sameRects = sameAsLast<boolean[]>()
+  const regionGaps = createEncodeMemo(
+    () => self.rpcDataMap,
+    () =>
+      sameRects(
+        self.markTypes.map(
+          (type, i) => type === 'rect' && !!self.markView.visible[i],
+        ),
+      ),
+    rowGapsOf,
   )
+  const rowGaps = computed(() => rowQuartileGaps(regionGaps().values()))
   const sparseKeys = stableIdentityComputed(() => {
     const { bpPerPx } = self.host
     return [...rowGaps.get()]

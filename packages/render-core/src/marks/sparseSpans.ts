@@ -28,7 +28,7 @@ export function spanGaps(spans: readonly (readonly [number, number])[]) {
 }
 
 /** The lower-quartile gap of ascending `gaps`, undefined where there is none. */
-export function quartileGap(gaps: readonly number[]) {
+export function quartileGap(gaps: ArrayLike<number>) {
   return gaps[Math.floor((gaps.length - 1) * SPARSE_GAP_QUANTILE)]
 }
 

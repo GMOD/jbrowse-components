@@ -8,6 +8,7 @@ import {
   featureColorEncoding,
 } from '@jbrowse/display-kit/colorConfigSchema'
 import { facetSettingOf } from '@jbrowse/display-kit/facetConfigSchema'
+import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { paintedColorNode, saysColor } from './inheritedColor.ts'
@@ -404,6 +405,12 @@ type MarkFacetHost = MarkChannelHost & ReturnType<typeof markFacetViews>
  * whether the display draws rows.
  */
 export function markEntryViews(self: MarkFacetHost) {
+  const markView = stableIdentityComputed((): MarkView => {
+    const { bpPerPx } = self.host
+    return {
+      visible: self.markEntries.map(entry => markDrawsAt(entry, bpPerPx)),
+    }
+  })
   return {
     /**
      * #getter
@@ -440,10 +447,7 @@ export function markEntryViews(self: MarkFacetHost) {
      * `minBpPerPx`..`maxBpPerPx` range where 0 is no bound.
      */
     get markView(): MarkView {
-      const { bpPerPx } = self.host
-      return {
-        visible: self.markEntries.map(entry => markDrawsAt(entry, bpPerPx)),
-      }
+      return markView.get()
     },
     /**
      * #getter
