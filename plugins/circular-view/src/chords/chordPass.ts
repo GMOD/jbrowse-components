@@ -6,6 +6,7 @@ import { canvasWideBlocks } from '@jbrowse/render-core/renderBlock'
 import type { RingFrame } from '../rings/ringMarks.ts'
 import type { ChordCell, ChordLayerFrame } from './chordMarks.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
+import type { DisplayStatusPhase } from '@jbrowse/render-core/displayPhase'
 import type { PerRegionRenderingBackend } from '@jbrowse/render-core/perRegionRenderingBackend'
 
 export type ChordBackend = PerRegionRenderingBackend<ChordCell, ChordLayerFrame>
@@ -18,7 +19,10 @@ export interface ChordPassView {
   chordScale: { radiansPerBp: number; gapRadians: number }
   chordThinFadeFloor: number
   chordFocusGaps: number
-  chordDisplays: readonly { chordCell: ChordCell | undefined }[]
+  chordDisplays: readonly {
+    chordCell: ChordCell | undefined
+    displayPhase: DisplayStatusPhase
+  }[]
 }
 
 function sameCells(
@@ -81,10 +85,14 @@ export const ChordPass = types
       return self.view?.initialized ?? false
     },
     /**
-     * a circle with no chord display draws nothing here, and has finished
+     * every chord display, if any, failed or is too large to draw, so this
+     * canvas has nothing to draw and is done
      */
-    get rendersCanvas() {
-      return (self.view?.chordDisplays.length ?? 0) > 0
+    get paintInert() {
+      return !!self.view?.chordDisplays.every(
+        ({ displayPhase }) =>
+          displayPhase === 'error' || displayPhase === 'tooLarge',
+      )
     },
     /** whether the canvas has drawn this cell */
     drew(cell: ChordCell) {
