@@ -116,7 +116,7 @@ const MafSequenceWidgetMenu = observer(function MafSequenceWidgetMenu({
           onClick: () => {
             void downloadAsFile(
               formattedSequence,
-              fastaFileName(model.regions?.[0]),
+              fastaFileName(model.regions),
               () => {
                 session.notify('Sequence downloaded', 'info')
               },

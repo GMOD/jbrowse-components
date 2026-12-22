@@ -46,7 +46,9 @@ export type BaseBlock = ContentBlock | ElidedBlock | InterRegionPaddingBlock
  * `assembleLocString`, which spells it `[rev]` in a field the user is about to
  * read.
  */
-export function wholeBaseRegion(block: ContentBlock) {
+export function wholeBaseRegion(
+  block: Pick<ContentBlock, 'assemblyName' | 'refName' | 'start' | 'end'>,
+) {
   return {
     assemblyName: block.assemblyName,
     refName: block.refName,
@@ -55,7 +57,9 @@ export function wholeBaseRegion(block: ContentBlock) {
   }
 }
 
-export function wholeBaseRegions(blocks: ContentBlock[]) {
+export function wholeBaseRegions(
+  blocks: readonly Parameters<typeof wholeBaseRegion>[0][],
+) {
   return blocks.map(wholeBaseRegion)
 }
 

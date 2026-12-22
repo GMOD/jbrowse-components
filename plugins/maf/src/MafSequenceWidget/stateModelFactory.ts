@@ -3,7 +3,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import type { MafRow } from '../types.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
-export interface HoverHighlight {
+export interface WidgetRegion {
   refName: string
   start: number
   end: number
@@ -33,22 +33,14 @@ export function stateModelFactory() {
       // nothing.
       byteLimit: types.frozen<number | undefined>(undefined),
       samples: types.frozen<MafRow[] | undefined>(undefined),
-      regions: types.frozen<
-        | {
-            refName: string
-            start: number
-            end: number
-            assemblyName: string
-          }[]
-        | undefined
-      >(undefined),
+      regions: types.frozen<WidgetRegion[] | undefined>(undefined),
       connectedViewId: types.maybe(types.string),
     })
     .volatile(() => ({
-      hoverHighlight: undefined as HoverHighlight | undefined,
+      hoverHighlight: undefined as WidgetRegion | undefined,
     }))
     .actions(self => ({
-      setHoverHighlight(highlight: HoverHighlight | undefined) {
+      setHoverHighlight(highlight: WidgetRegion | undefined) {
         self.hoverHighlight = highlight
       },
     }))

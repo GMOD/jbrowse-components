@@ -1,10 +1,10 @@
 import { isSessionModelWithWidgets } from '@jbrowse/core/util'
 import { basePaintedAt } from '@jbrowse/core/util/Base1DUtils'
 
+import type { WidgetRegion } from '../MafSequenceWidget/stateModelFactory.ts'
 import type { MafRow } from '../types.ts'
 import type { PxToBpResult } from '@jbrowse/core/util/Base1DUtils'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
-import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 /**
  * The genomic span a drag selection covers, always ordered and inside the
@@ -39,24 +39,43 @@ export function selectionRegion(left: PxToBpResult, right: PxToBpResult) {
   }
 }
 
+/**
+ * `regions` with a run of abutting ones as one region, so an insertion on a
+ * seam is read once rather than at the edge of each.
+ */
+export function joinAbutting(regions: readonly WidgetRegion[]) {
+  const joined: WidgetRegion[] = []
+  for (const region of regions) {
+    const last = joined.at(-1)
+    if (
+      last?.end === region.start &&
+      last.refName === region.refName &&
+      last.assemblyName === region.assemblyName
+    ) {
+      joined[joined.length - 1] = { ...last, end: region.end }
+    } else {
+      joined.push(region)
+    }
+  }
+  return joined
+}
+
 export interface SubsequenceHost {
   adapterConfig: Record<string, unknown>
   resolvedByteLimit: () => number | undefined
 }
 
 /**
- * Open the MAF sequence widget for the genomic range under a drag selection,
- * resolved from `view.pxToBp` at the selection's left pixel. A drag across
- * regions clips to that region (`selectionRegion`).
+ * Open the MAF sequence widget over `regions`: the one a drag selection covers
+ * (`selectionRegion`), or every region in the window.
  */
 export function openSubsequenceWidget(
   session: IStateTreeNode,
   // The two things the widget takes off the display, so the track menu's
   // visible-region entry can pass its own model.
   model: SubsequenceHost,
-  view: LinearGenomeViewModel,
-  startPx: number,
-  endPx: number,
+  connectedViewId: string,
+  regions: WidgetRegion[],
   samples: MafRow[],
 ) {
   if (!isSessionModelWithWidgets(session) || samples.length === 0) {
@@ -69,12 +88,7 @@ export function openSubsequenceWidget(
     // track's widget loads too.
     byteLimit: model.resolvedByteLimit(),
     samples,
-    regions: [
-      selectionRegion(
-        view.pxToBp(Math.min(startPx, endPx)),
-        view.pxToBp(Math.max(startPx, endPx)),
-      ),
-    ],
-    connectedViewId: view.id,
+    regions,
+    connectedViewId,
   })
 }

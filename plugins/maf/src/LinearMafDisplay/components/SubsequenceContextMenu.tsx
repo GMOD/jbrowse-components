@@ -2,7 +2,10 @@ import { ContextMenu } from '@jbrowse/core/ui'
 import { getEnv, getSession } from '@jbrowse/core/util'
 import { observer } from 'mobx-react'
 
-import { openSubsequenceWidget } from '../openSubsequenceWidget.ts'
+import {
+  openSubsequenceWidget,
+  selectionRegion,
+} from '../openSubsequenceWidget.ts'
 import { ZOOM_IN_FOR_BAND, zoomGatedItem } from '../trackMenuItems.ts'
 import { rowSpanAtY } from './mafHitTest.ts'
 import {
@@ -52,12 +55,18 @@ const SubsequenceContextMenu = observer(function SubsequenceContextMenu({
   const selectedRows = drawnRows.slice(startRow, endRow)
   const openRows = (rows: typeof drawnRows) => {
     if (contextCoord) {
+      const { view } = model
+      const { startX, endX } = contextCoord
       openSubsequenceWidget(
         getSession(model),
         model,
-        model.view,
-        contextCoord.startX,
-        contextCoord.endX,
+        view.id,
+        [
+          selectionRegion(
+            view.pxToBp(Math.min(startX, endX)),
+            view.pxToBp(Math.max(startX, endX)),
+          ),
+        ],
         rows,
       )
     }

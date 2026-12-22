@@ -12,8 +12,10 @@ import type { Region } from '@jbrowse/core/util'
  * the app shows, with `:` and `..` swapped for characters every filesystem
  * accepts. Falls back to the old name when the widget has no region.
  */
-export function fastaFileName(region: Region | undefined) {
-  return region
-    ? `${assembleLocStringRaw(region).replace(':', '_').replace('..', '-')}.fasta`
+export function fastaFileName(regions: readonly Region[] = []) {
+  const [first] = regions
+  const more = regions.length > 1 ? `_and_${regions.length - 1}_more` : ''
+  return first
+    ? `${assembleLocStringRaw(first).replace(':', '_').replace('..', '-')}${more}.fasta`
     : 'sequence.fasta'
 }

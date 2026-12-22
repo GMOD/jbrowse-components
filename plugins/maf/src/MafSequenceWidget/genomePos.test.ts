@@ -1,35 +1,30 @@
-import { colToHighlight, genomePosAt } from './genomePos.ts'
+import { colToLocus } from './genomePos.ts'
 
-const region = { refName: 'chr1', assemblyName: 'hg38' }
-const colToGenomePos = [100, 101, -1, -1, 102]
+const regions = [
+  { refName: 'chr1', start: 100, end: 103, assemblyName: 'hg38' },
+  { refName: 'chr2', start: 7, end: 9, assemblyName: 'hg38' },
+]
+const columns = {
+  colToGenomePos: [100, 101, -1, -1, 102, 7, 8],
+  regionStartCols: [0, 5],
+}
 
-test('genomePosAt maps real columns to their genomic position', () => {
-  expect(genomePosAt(colToGenomePos, 0)).toBe(100)
-  expect(genomePosAt(colToGenomePos, 4)).toBe(102)
+function locus(col: number) {
+  const hit = colToLocus(col, columns, regions)
+  return hit && [hit.refName, hit.start, hit.end]
+}
+
+test('a column names its base on the region it came from', () => {
+  expect(locus(0)).toEqual(['chr1', 100, 101])
+  expect(locus(4)).toEqual(['chr1', 102, 103])
+  expect(locus(5)).toEqual(['chr2', 7, 8])
+  expect(locus(6)).toEqual(['chr2', 8, 9])
 })
 
-test('genomePosAt returns undefined for inserted columns (-1 sentinel)', () => {
-  expect(genomePosAt(colToGenomePos, 2)).toBeUndefined()
+test('an inserted column has no reference base', () => {
+  expect(locus(2)).toBeUndefined()
 })
 
-test('genomePosAt returns undefined for missing or out-of-range columns', () => {
-  expect(genomePosAt(colToGenomePos, undefined)).toBeUndefined()
-  expect(genomePosAt(colToGenomePos, 99)).toBeUndefined()
-})
-
-test('colToHighlight builds a single-base highlight for a real column', () => {
-  expect(colToHighlight(1, colToGenomePos, region)).toEqual({
-    refName: 'chr1',
-    assemblyName: 'hg38',
-    start: 101,
-    end: 102,
-  })
-})
-
-test('colToHighlight returns undefined for inserted columns', () => {
-  expect(colToHighlight(2, colToGenomePos, region)).toBeUndefined()
-})
-
-test('colToHighlight returns undefined without a region', () => {
-  expect(colToHighlight(1, colToGenomePos, undefined)).toBeUndefined()
+test('an out-of-range column has none either', () => {
+  expect(locus(99)).toBeUndefined()
 })

@@ -2,6 +2,7 @@ import PluginManager from '@jbrowse/core/PluginManager'
 import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 
 import { mafLaunchMenuItems } from './launchMenuItems.ts'
+import { createMafTestEnvironment } from './testEnv.ts'
 
 import type { MafLaunchModel } from './launchMenuItems.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
@@ -11,6 +12,12 @@ import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 const pluginManager = new PluginManager()
 
 const WIDTH = 80
+
+const VISIBLE_REGIONS = [
+  { refName: 'chr1', start: 100, end: 140, assemblyName: 'hg38' },
+  { refName: 'chr2', start: 500, end: 520, assemblyName: 'hg38' },
+  { refName: 'chr1', start: 100, end: 120, assemblyName: 'hg38' },
+]
 
 const widgets: Record<string, unknown>[] = []
 const session = {
@@ -49,6 +56,7 @@ function model(
     drawnRows: [{ name: 's0' }, { name: 's1' }, { name: 's2' }],
     adapterConfig: { type: 'MafTabixAdapter' },
     coarseTierActive,
+    trackVisibleRegions: VISIBLE_REGIONS,
     resolvedByteLimit: () => 1_000_000,
     rowsTopOffset: 0,
     effectiveRowHeight: 10,
@@ -138,7 +146,7 @@ test('listing the track menu does not walk the region; opening the submenu does'
   expect(asked).toEqual([[100, 180, 0, 3]])
 })
 
-test('the subsequence entry opens the widget over that same window', () => {
+test('the subsequence entry opens the widget over every region in the window', () => {
   widgets.length = 0
   const items = launchSubMenu(model())
   const [subsequences] = items
@@ -146,13 +154,81 @@ test('the subsequence entry opens the widget over that same window', () => {
     throw new Error('no subsequence entry')
   }
   subsequences.onClick()
-  expect(widgets[0]!.regions).toEqual([
-    { refName: 'chr1', start: 100, end: 180, assemblyName: 'hg38' },
-  ])
+  expect(widgets[0]!.regions).toEqual(VISIBLE_REGIONS)
   expect(widgets[0]!.samples).toHaveLength(3)
   // The display's own budget travels with it: the widget has no display to ask
   // and its read is the same file over the same span as the detail tier's.
   expect(widgets[0]!.byteLimit).toBe(1_000_000)
+})
+
+function subsequenceEntryOver(
+  regions: { refName: string; start: number; end: number }[],
+  assemblyNames: string[],
+) {
+  const { display, view } = createMafTestEnvironment().createDisplay({
+    regions: regions.map((r, i) => ({ ...r, assemblyName: assemblyNames[i]! })),
+  })
+  display.setSamples({
+    samples: [{ name: 's0', label: 's0' }],
+    treeNewick: undefined,
+    samplesCanonical: true,
+  })
+  view.zoomTo(0.1)
+  const [entry] = mafLaunchMenuItems({
+    session: session as never,
+    model: display,
+    view,
+    pluginManager,
+  })
+  if (!entry || !('subMenu' in entry)) {
+    throw new Error('no Launch submenu')
+  }
+  const [item] = resolveSubMenu(entry)
+  if (!item || !('onClick' in item)) {
+    throw new Error('no subsequence entry')
+  }
+  return item
+}
+
+function regionsOpened(item: { onClick: () => void }) {
+  widgets.length = 0
+  item.onClick()
+  return widgets[0]?.regions
+}
+
+const TWO = [
+  { refName: 'ctgA', start: 10, end: 20 },
+  { refName: 'ctgA', start: 30, end: 40 },
+]
+
+test('the subsequence entry leaves out a genome the track does not describe', () => {
+  expect(regionsOpened(subsequenceEntryOver(TWO, ['other', 'volvox']))).toEqual(
+    [{ refName: 'ctgA', start: 30, end: 40, assemblyName: 'volvox' }],
+  )
+  expect(subsequenceEntryOver(TWO, ['other', 'other'])).toMatchObject({
+    disabled: true,
+    disabledHelpText: "no region in view is on this track's genome",
+  })
+})
+
+// An insertion on the seam of two regions borders both, so two reads list it
+// twice; one read over the pair lists it once.
+test('regions that abut are read as one', () => {
+  expect(
+    regionsOpened(
+      subsequenceEntryOver(
+        [
+          { refName: 'ctgA', start: 10, end: 14 },
+          { refName: 'ctgA', start: 14, end: 18 },
+          { refName: 'ctgB', start: 18, end: 22 },
+        ],
+        ['volvox', 'volvox', 'volvox'],
+      ),
+    ),
+  ).toEqual([
+    { refName: 'ctgA', start: 10, end: 18, assemblyName: 'volvox' },
+    { refName: 'ctgB', start: 18, end: 22, assemblyName: 'volvox' },
+  ])
 })
 
 // The widget reads per-base sequence, which is precisely what the summary tier

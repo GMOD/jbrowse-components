@@ -1,24 +1,28 @@
-import type { HoverHighlight } from './stateModelFactory.ts'
+import { partitionPoint } from '@jbrowse/core/util/binarySearch'
+
+import type { WidgetRegion } from './stateModelFactory.ts'
 
 /**
- * Genomic position for a display column, or `undefined` for inserted columns
- * (the worker's `-1` sentinel) and out-of-range indices. Single source for the
- * sentinel semantics shared by the tooltip and the hover highlight.
+ * The reference base a display column shows, or `undefined` for an inserted
+ * column (the worker's `-1` sentinel) and an out-of-range one. The tooltip and
+ * the cross-display hover highlight both read it.
  */
-export function genomePosAt(colToGenomePos: number[], col: number | undefined) {
-  const pos = col === undefined ? undefined : colToGenomePos[col]
-  return pos !== undefined && pos >= 0 ? pos : undefined
-}
-
-/** Build the cross-display hover highlight for a hovered column, or
- *  `undefined` when the column has no reference base. */
-export function colToHighlight(
-  col: number | undefined,
-  colToGenomePos: number[],
-  region: { refName: string; assemblyName: string } | undefined,
-): HoverHighlight | undefined {
-  const pos = genomePosAt(colToGenomePos, col)
-  return pos !== undefined && region
+export function colToLocus(
+  col: number,
+  {
+    colToGenomePos,
+    regionStartCols,
+  }: { colToGenomePos: number[]; regionStartCols: number[] },
+  regions: readonly WidgetRegion[],
+): WidgetRegion | undefined {
+  const pos = colToGenomePos[col]
+  const next = partitionPoint(
+    0,
+    regionStartCols.length,
+    i => regionStartCols[i]! <= col,
+  )
+  const region = regions[next - 1]
+  return pos !== undefined && pos >= 0 && region
     ? {
         refName: region.refName,
         start: pos,

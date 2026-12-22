@@ -176,8 +176,10 @@ Drag a selection across the track and the menu that opens on release offers
 drag covered. Either opens the aligned columns for that window, one sequence per
 species, with **Download as FASTA** and **Copy to clipboard** in its menu.
 Without a drag, the track menu's **Advanced → Launch → View subsequences
-(visible region)** takes the whole window and every row. A drag crossing a
-region boundary clips to the region it began in.
+(visible region)** takes the whole window and every row; where the window holds
+several regions, each species' sequence runs through them in screen order, every
+region read along the reference's forward strand. A drag crossing a region
+boundary clips to the region it began in.
 
 The **View subsequences** menu also offers **Show only differences**, which
 blanks every base matching the reference, plus **Include insertions**, **Single

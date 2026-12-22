@@ -5,6 +5,7 @@ import {
   getBpDisplayStr,
   getSession,
   statusProgressLabel,
+  sum,
   toLocale,
 } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
@@ -105,18 +106,16 @@ const MafSequenceWidget = observer(function MafSequenceWidget({
   // base, so it is the download AND the worker's heap that were unbounded.
   const refused = data && isRegionRefused(data) ? data : undefined
   const fasta = data && !isRegionRefused(data) ? data : undefined
-  const rawSequences = fasta?.rows ?? []
-  const colToGenomePos = fasta?.colToGenomePos ?? []
 
   // Rebuilding the full FASTA string is expensive on large alignments, but the
   // React Compiler memoizes this derivation, so no manual useMemo is needed.
   const formattedSequence = formatFastaSequences(
-    rawSequences,
+    fasta?.rows ?? [],
     samples,
     singleLineFormat,
   )
   const sequenceTooLarge = formattedSequence.length > MAX_DISPLAY_LENGTH
-  const region = regions?.[0]
+  const span = getBpDisplayStr(sum((regions ?? []).map(r => r.end - r.start)))
 
   return !adapterConfig || !samples || !regions ? (
     <Paper className={classes.root}>
@@ -139,13 +138,14 @@ const MafSequenceWidget = observer(function MafSequenceWidget({
         <LoadingEllipses message={statusProgressLabel(status)} />
       ) : refused ? (
         <div>
-          Too much alignment to fetch
-          {region ? ` over ${getBpDisplayStr(region.end - region.start)}` : ''}
+          Too much alignment to fetch over {span}
           {refused.bytes === undefined
             ? ''
             : ` (${toLocale(refused.bytes)} bytes)`}
-          . Zoom in, or use &ldquo;Force load&rdquo; on the track and reopen
-          this.
+          . Zoom in, or{' '}
+          {regions.length > 1
+            ? 'drag over one region and view its subsequences.'
+            : 'use “Force load” if the track offers it and reopen this.'}
         </div>
       ) : sequenceTooLarge ? (
         <div>
@@ -153,23 +153,18 @@ const MafSequenceWidget = observer(function MafSequenceWidget({
               `GetSequenceDialog`, where the first is accurate and the second
               names a control that exists. Here it is every sample's row, not
               the reference's, and the control is a menu item — so the message
-              described neither what was too big nor where to go next.
-              `region` is the widget's single selection (`openSubsequenceWidget`
-              passes exactly one), read defensively so the message degrades
-              rather than throws if one is ever absent. */}
-          Alignment too large to display ({samples.length} samples
-          {region ? ` over ${getBpDisplayStr(region.end - region.start)}` : ''}
-          ). Use &ldquo;Download as FASTA&rdquo; in the menu above.
+              described neither what was too big nor where to go next. */}
+          Alignment too large to display ({samples.length} samples over {span}).
+          Use &ldquo;Download as FASTA&rdquo; in the menu above.
         </div>
-      ) : (
+      ) : fasta ? (
         <SequenceDisplay
           model={model}
-          sequences={rawSequences}
-          colToGenomePos={colToGenomePos}
+          alignment={fasta}
           colorBackground={settings.colorBackground}
           showSampleNames={settings.showSampleNames}
         />
-      )}
+      ) : null}
     </Paper>
   )
 })

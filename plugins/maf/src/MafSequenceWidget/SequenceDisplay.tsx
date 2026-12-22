@@ -10,8 +10,9 @@ import LabelsCanvas from './LabelsCanvas.tsx'
 import SequenceCanvas from './SequenceCanvas.tsx'
 import SequenceTooltip from './SequenceTooltip.tsx'
 import { CHAR_WIDTH, ROW_HEIGHT } from './constants.ts'
-import { colToHighlight, genomePosAt } from './genomePos.ts'
+import { colToLocus } from './genomePos.ts'
 
+import type { MafSequences } from '../MafGetSequencesRpc/MafGetSequences.ts'
 import type { MafSequenceWidgetModel } from './stateModelFactory.ts'
 
 interface HoverState {
@@ -69,29 +70,31 @@ const useStyles = makeStyles()(theme => ({
     pointerEvents: 'none',
     background: alpha(theme.palette.highlight.main, 0.5),
   },
+  regionEdge: {
+    position: 'absolute',
+    top: 0,
+    pointerEvents: 'none',
+    borderLeft: `2px solid ${theme.palette.text.primary}`,
+  },
 }))
 
 interface SequenceDisplayProps {
   model: MafSequenceWidgetModel
-  sequences: string[]
-  // Display-column → genomic position from the worker; `-1` marks inserted
-  // columns that have no reference base. Authoritative, so the widget never
-  // guesses which row is the reference.
-  colToGenomePos: number[]
+  alignment: MafSequences
   colorBackground: boolean
   showSampleNames: boolean
 }
 
 const SequenceDisplay = observer(function SequenceDisplay({
   model,
-  sequences,
-  colToGenomePos,
+  alignment,
   colorBackground,
   showSampleNames,
 }: SequenceDisplayProps) {
   const { classes } = useStyles()
   const [seqWrapperRef, { width, height }] = useMeasure()
   const { samples, regions } = model
+  const { rows: sequences, regionStartCols } = alignment
 
   const [scrollTop, setScrollTop] = useState(0)
   const [scrollLeft, setScrollLeft] = useState(0)
@@ -110,7 +113,9 @@ const SequenceDisplay = observer(function SequenceDisplay({
   ) {
     if (regions) {
       setHover({ col, row, x: clientX, y: clientY })
-      model.setHoverHighlight(colToHighlight(col, colToGenomePos, regions[0]))
+      model.setHoverHighlight(
+        col === undefined ? undefined : colToLocus(col, alignment, regions),
+      )
     }
   }
 
@@ -129,10 +134,6 @@ const SequenceDisplay = observer(function SequenceDisplay({
     hover?.row !== undefined && hover.col !== undefined
       ? sequences[hover.row]?.[hover.col]
       : undefined
-  // `-1` sentinel (inserted column with no reference base) → undefined, which
-  // SequenceTooltip renders as "Insertion (not in reference)" when the hovered
-  // base is not a gap.
-  const genomicPos = genomePosAt(colToGenomePos, hover?.col)
 
   return (
     <div className={classes.container}>
@@ -187,6 +188,13 @@ const SequenceDisplay = observer(function SequenceDisplay({
               onLeave={handleLeave}
             />
           ) : null}
+          {regionStartCols.slice(1).map(col => (
+            <div
+              key={col}
+              className={classes.regionEdge}
+              style={{ left: col * CHAR_WIDTH, height: totalHeight }}
+            />
+          ))}
           {hover?.col !== undefined ? (
             <div
               className={classes.hoverColumn}
@@ -201,7 +209,7 @@ const SequenceDisplay = observer(function SequenceDisplay({
           y={hover.y}
           sample={hoveredSample}
           base={hoveredChar}
-          genomicPos={genomicPos}
+          locus={model.hoverHighlight}
         />
       )}
     </div>

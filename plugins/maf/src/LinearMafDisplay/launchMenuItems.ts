@@ -1,4 +1,5 @@
 import { LAUNCH_LABEL } from '@jbrowse/core/ui'
+import { wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
 import NotesIcon from '@mui/icons-material/Notes'
 
 import {
@@ -6,7 +7,7 @@ import {
   sampleNavigationItems,
   visibleRowTargets,
 } from './components/sampleNavigationItems.ts'
-import { openSubsequenceWidget } from './openSubsequenceWidget.ts'
+import { joinAbutting, openSubsequenceWidget } from './openSubsequenceWidget.ts'
 import { ZOOM_IN_FOR_BAND, zoomGatedItem } from './trackMenuItems.ts'
 
 import type { MafRow } from '../types.ts'
@@ -31,6 +32,7 @@ export type MafLaunchModel = SampleNavigationModel &
     shownRows: MafRow[]
     drawnRows: unknown[]
     coarseTierActive: boolean
+    trackVisibleRegions: Parameters<typeof wholeBaseRegions>[0]
     view: { width: number }
   }
 
@@ -54,7 +56,12 @@ export function mafLaunchMenuItems({
     const targets = visibleRowTargets(session, model)
     // The widget reads per-base sequence from the alignment file, which the
     // summary tier exists not to download.
-    const zoomHint = model.coarseTierActive ? ZOOM_IN_FOR_BAND : undefined
+    const regions = joinAbutting(wholeBaseRegions(model.trackVisibleRegions))
+    const hint = model.coarseTierActive
+      ? ZOOM_IN_FOR_BAND
+      : regions.length === 0
+        ? "no region in view is on this track's genome"
+        : undefined
     return [
       zoomGatedItem(
         {
@@ -62,19 +69,16 @@ export function mafLaunchMenuItems({
           icon: NotesIcon,
           disabled: model.shownRows.length === 0,
           onClick: () => {
-            // `width - 1`, the last pixel the window paints, matching the
-            // entries below.
             openSubsequenceWidget(
               session,
               model,
-              view,
-              0,
-              view.width - 1,
+              view.id,
+              regions,
               model.shownRows,
             )
           },
         },
-        zoomHint,
+        hint,
       ),
       ...sampleNavigationItems(session, model, targets, pluginManager),
       ...mafSyntenyLaunchItems(session, model, targets, pluginManager),

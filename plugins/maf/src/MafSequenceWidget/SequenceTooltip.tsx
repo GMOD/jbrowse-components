@@ -5,6 +5,7 @@ import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { observer } from 'mobx-react'
 
 import type { MafRow } from '../types.ts'
+import type { WidgetRegion } from './stateModelFactory.ts'
 
 const useStyles = makeStyles()(theme => ({
   insertion: {
@@ -20,7 +21,8 @@ interface SequenceTooltipProps {
   y: number
   sample: MafRow
   base?: string
-  genomicPos?: number
+  /** the reference base under the pointer, absent on an inserted column */
+  locus?: WidgetRegion
 }
 
 // Controlled `clientPoint` (not pointer-tracking): the widget already
@@ -31,12 +33,11 @@ const SequenceTooltip = observer(function SequenceTooltip({
   y,
   sample,
   base,
-  genomicPos,
+  locus,
 }: SequenceTooltipProps) {
   const { classes } = useStyles()
 
-  const isInsertion =
-    base !== undefined && base !== GAP && genomicPos === undefined
+  const isInsertion = base !== undefined && base !== GAP && !locus
 
   return (
     <BaseTooltip clientPoint={{ x, y }}>
@@ -46,8 +47,8 @@ const SequenceTooltip = observer(function SequenceTooltip({
       {base ? (
         <div>
           Base: {base}
-          {genomicPos !== undefined
-            ? ` | Pos: ${toLocale(genomicPos + 1)}`
+          {locus
+            ? ` | Pos: ${locus.refName}:${toLocale(locus.start + 1)}`
             : null}
         </div>
       ) : null}
