@@ -190,6 +190,7 @@ export function BaseRootModelFactory<
         replaceSession({
           pluginManager,
           sessionModelType,
+          jbrowse: self.jbrowse,
           oldSession: self.session,
           snapshot: sessionSnapshot,
           assign: value => {

@@ -164,12 +164,19 @@ export function JBrowseModelF({
        * Adds to the config's own `connections`, which every visitor to this
        * instance loads. Takes a snapshot as readily as a built config model —
        * the array coerces — since callers hand it plain JSON (a session spec's
-       * `sessionConnections`, the CLI's add-connection output).
+       * `sessionConnections`, the CLI's add-connection output). A
+       * `connectionId` already in the config returns that connection.
        */
       addConnectionConf(connectionConf: AnyConfiguration) {
-        const { type } = connectionConf
+        const { connectionId, type } = connectionConf
         if (!type) {
           throw new Error('connection type not specified')
+        }
+        const existing = self.connections.find(
+          c => c.connectionId === connectionId,
+        )
+        if (existing) {
+          return existing
         }
         const length = self.connections.push(connectionConf)
         return self.connections[length - 1]!

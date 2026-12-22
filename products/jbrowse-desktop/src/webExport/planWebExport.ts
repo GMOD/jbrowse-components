@@ -228,14 +228,9 @@ function concatLastByKey(key: string, ...lists: unknown[][]): unknown[] {
 }
 
 // Session assemblies that don't collide with one the recipient's config already
-// provides. `sessionAssemblies` and `jbrowse.assemblies` are concatenated into
-// one namespace on the far side (`AssembliesMixin.assemblies`), and the
-// duplicate-name guard there lives in `addSessionAssembly` — an *add* path,
-// which a deserialized snapshot never goes through. So a name the hosted base
-// also uses is not rejected on load, it silently makes every assembly's
-// `configuration` safeReference ambiguous and takes the session down on the
-// next read. The base's copy wins because it is the one `?config=` guarantees
-// is there.
+// provides. The recipient drops such a copy on load (`dropConfigCopies`), but a
+// hosted JBrowse from before it did loses every assembly to the duplicate name.
+// The base's copy wins because it is the one `?config=` guarantees is there.
 //
 // Only the hostedConfigBase strategy needs this. A self-contained export ships
 // no config at all, and concatLastByKey already keeps its own two lists

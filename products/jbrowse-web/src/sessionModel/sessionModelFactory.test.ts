@@ -189,6 +189,32 @@ describe('JBrowseWebSessionModel', () => {
       expect(result).toBe(existing)
     })
 
+    it.each([false, true])(
+      'adding a connection the config has returns that one (adminMode=%s)',
+      adminMode => {
+        const session = createTestSession({
+          adminMode,
+          jbrowseConfig: { connections: [connSnap] },
+        })
+        const existing = session.jbrowse.connections[0]
+        expect(session.addConnectionConf(connSnap)).toBe(existing)
+        expect(session.addSessionConnectionConf(connSnap)).toBe(existing)
+        expect(session.jbrowse.addConnectionConf(connSnap)).toBe(existing)
+        expect(ids(session.connections)).toEqual(['conn1'])
+      },
+    )
+
+    it('an admin adding a connection the session has returns that one', () => {
+      const session = createTestSession({
+        adminMode: true,
+        sessionSnapshot: { sessionConnections: [connSnap] },
+      })
+      expect(session.addConnectionConf(connSnap)).toBe(
+        session.sessionConnections[0],
+      )
+      expect(session.jbrowse.connections).toHaveLength(0)
+    })
+
     it('deleting a dormant connection prunes only its persisted open-track configs', () => {
       // a reloaded session restores opened connection tracks from
       // connectionTrackConfigs without re-establishing the connection (dormant,

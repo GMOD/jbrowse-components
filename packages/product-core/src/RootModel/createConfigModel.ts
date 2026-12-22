@@ -119,8 +119,15 @@ export function createConfigModel(
       }))
       .actions(self => ({
         addConnectionConf(connectionConf: AnyConfiguration) {
-          if (!connectionConf.type) {
+          const { connectionId, type } = connectionConf
+          if (!type) {
             throw new Error('connection type not specified')
+          }
+          const existing = self.connections.find(
+            c => c.connectionId === connectionId,
+          )
+          if (existing) {
+            return existing
           }
           const length = self.connections.push(connectionConf)
           return self.connections[length - 1]!

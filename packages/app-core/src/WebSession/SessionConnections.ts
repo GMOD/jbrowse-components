@@ -67,17 +67,17 @@ export function WebSessionConnectionsMixin(pluginManager: PluginManager) {
       const self = asSession(s)
       const superDeleteConnection = self.deleteConnection
       const superAddConnectionConf = self.addConnectionConf
+      function findConnection({ connectionId }: AnyConfiguration) {
+        return self.connections.find(c => c.connectionId === connectionId)
+      }
       // A plain closure rather than `this.addSessionConnectionConf`, so the two
       // actions below can share it without either one's inferred return type
       // depending on the other's.
       function addToSession(connectionConf: AnyConfiguration) {
-        const { connectionId, type } = connectionConf
-        if (!type) {
+        if (!connectionConf.type) {
           throw new Error('connection type not specified')
         }
-        const connection = self.sessionConnections.find(
-          c => c.connectionId === connectionId,
-        )
+        const connection = findConnection(connectionConf)
         if (connection) {
           return connection
         } else {
@@ -91,7 +91,8 @@ export function WebSessionConnectionsMixin(pluginManager: PluginManager) {
          * Add a connection config to *this session*: it is added to
          * `sessionConnections`, travels with the session when it is saved or
          * shared, and never reaches the config.json the server hands every
-         * visitor. Idempotent on `connectionId`.
+         * visitor. A `connectionId` the session or the config already has
+         * returns that connection.
          *
          * This is the one to call when the connection belongs to the session
          * being built — a `&hubURL=` link, a session spec's
@@ -116,7 +117,8 @@ export function WebSessionConnectionsMixin(pluginManager: PluginManager) {
          */
         addConnectionConf(connectionConf: AnyConfiguration) {
           return self.adminMode
-            ? superAddConnectionConf(connectionConf)
+            ? (findConnection(connectionConf) ??
+                superAddConnectionConf(connectionConf))
             : addToSession(connectionConf)
         },
 

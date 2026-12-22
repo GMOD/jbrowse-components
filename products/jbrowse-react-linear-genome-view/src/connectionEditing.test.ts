@@ -20,6 +20,12 @@ test('an embedded session adds and deletes a connection in its config', () => {
     connectionId: 'hub',
     name: 'hub',
   })
+  const again = session.addConnectionConf({
+    type: 'UCSCTrackHubConnection',
+    connectionId: 'hub',
+    name: 'hub',
+  })
+  expect(again).toBe(conf)
   expect(session.jbrowse.connections.map(c => c.connectionId)).toEqual(['hub'])
 
   session.deleteConnection(conf)

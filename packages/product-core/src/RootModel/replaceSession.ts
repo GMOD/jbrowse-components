@@ -7,10 +7,14 @@ import {
 } from '../pruneUnbuildableNodes.ts'
 import { migrateSessionSnapshot } from '../sessionMigrations/index.ts'
 import { dropUnloadableTracks } from '../sessionUtils.ts'
+import { dropConfigCopies } from './dropConfigCopies.ts'
 
 import type { UnbuildableNode } from '../pruneUnbuildableNodes.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { AbstractSessionModel } from '@jbrowse/core/util'
+import type {
+  AbstractSessionModel,
+  JBrowseConfigModel,
+} from '@jbrowse/core/util'
 import type { IAnyStateTreeNode, IAnyType } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -55,19 +59,21 @@ export function reportDroppedNodes(
 export function replaceSession({
   pluginManager,
   sessionModelType,
+  jbrowse,
   oldSession,
   snapshot,
   assign,
 }: {
   pluginManager: PluginManager
   sessionModelType: IAnyType
+  jbrowse: JBrowseConfigModel
   oldSession: IAnyStateTreeNode | undefined
   snapshot: Record<string, unknown> | undefined
   assign: (value: unknown) => AbstractSessionModel | undefined
 }) {
   const prepared = snapshot
     ? prepareSessionSnapshot(snapshot, pluginManager, sessionModelType)
-    : { snapshot, dropped: [] }
+    : undefined
   // Detach first: assigning over it would destroy it inside this action, and
   // MobX runs the action's pending reactions afterwards, against the nodes it
   // just killed. ADR-069.
@@ -80,8 +86,10 @@ export function replaceSession({
   // roll an action back, so without this the root would be left with no
   // session at all and the old tree detached-and-alive forever.
   try {
-    const session = assign(prepared.snapshot)
-    if (session) {
+    const session = assign(
+      prepared && dropConfigCopies(prepared.snapshot, jbrowse),
+    )
+    if (session && prepared) {
       reportDroppedNodes(session, prepared.dropped)
     }
   } catch (error) {
