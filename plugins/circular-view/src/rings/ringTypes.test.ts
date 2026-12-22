@@ -312,6 +312,29 @@ test("a two-genome ring's group-by scan reads each genome in its own request", a
   expect(scan.find(c => c.field === 'biotype')?.values).toEqual(['coding'])
 }, 30000)
 
+test("a two-genome ring's mark display finds the fields its default plot reads", async () => {
+  const { display } = await ringTestSession(
+    {
+      type: 'FeatureTrack',
+      assemblyNames: ['volvox', 'volvox2'],
+      adapter: {
+        type: 'FromConfigAdapter',
+        features: [
+          { uniqueId: 'p1', refName: 'ctgA', start: 100, end: 900, score: 5 },
+        ],
+      },
+    },
+    'LinearMarkDisplay',
+    ['volvox', 'volvox2'],
+  )
+  const { numeric } = await (
+    display as unknown as {
+      ensurePlotFields: () => Promise<{ numeric: string[] }>
+    }
+  ).ensurePlotFields()
+  expect(numeric).toEqual(['score'])
+}, 30000)
+
 // A gene track taller than its band fits its rows and labels into the band,
 // where it was drawn at its own height and shrunk past reading.
 test('a feature ring taller than its band lays itself out in the band', async () => {

@@ -95,7 +95,8 @@ function sampledScan(shown: ShownRegion[], shownBp: number) {
 
 /**
  * The windows the field scan reads, `PLOT_SCAN_MAX_BP` in all, over the
- * regions on screen on the track's genomes. A screen within half the budget
+ * regions on screen on the first of the track's genomes there, since a request
+ * is about one. A screen within half the budget
  * is read whole, between the lines of a half-budget grid either side of it,
  * which the budget always spans. A wider one is sampled at the points of a round grid of about a tenth of the
  * screen, laid along the displayed regions end to end, so a sparse track's
@@ -114,9 +115,12 @@ export function plotScanRegions(
     displayedBp += region.end - region.start
     return { region, displayedOffset }
   })
+  const genome = host.visibleBlocks.find(b =>
+    onTrack(b.assemblyName),
+  )?.assemblyName
   const shown: ShownRegion[] = host.visibleBlocks.flatMap(visible => {
     const entry = placed[visible.displayedRegionIndex]
-    return entry && onTrack(visible.assemblyName)
+    return entry && visible.assemblyName === genome
       ? [
           {
             ...entry,
