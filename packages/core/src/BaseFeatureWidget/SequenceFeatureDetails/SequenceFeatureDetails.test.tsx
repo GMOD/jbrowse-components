@@ -2,6 +2,7 @@ import fs from 'node:fs'
 
 import { act, fireEvent, render } from '@testing-library/react'
 
+import { revcom } from '../../util/seqUtils.ts'
 import SequencePanel from './SequencePanel.tsx'
 import { SequenceFeatureDetailsF } from './model.ts'
 import DLGAP3 from './test_data/DLGAP3.ts'
@@ -891,6 +892,75 @@ test('a CDS annotated outside the exons renders the exon untranslated', () => {
       { refName: 'chr1', start: 1200, end: 1300, type: 'CDS' },
     ]),
   ).toBe('a'.repeat(100))
+})
+
+describe('CDS rows that overlap', () => {
+  const genome = Array.from(
+    { length: 400 },
+    (_, i) => 'ACGT'[(i * i + (i >> 3)) % 4]!,
+  ).join('')
+  const slip = [
+    { refName: 'chr1', start: 1020, end: 1155, type: 'CDS', phase: 0 },
+    { refName: 'chr1', start: 1154, end: 1380, type: 'CDS', phase: 0 },
+  ]
+
+  function renderMode(
+    mode: SequenceDisplayMode,
+    strand: number,
+    subfeatures: SimpleFeatureSerializedNoId[],
+  ) {
+    const model = SequenceFeatureDetailsF().create()
+    model.setUpperCaseCDS(true)
+    model.setShowCoordinates('genomic')
+    const { getByTestId } = render(
+      <SequencePanel
+        model={model}
+        mode={mode}
+        sequence={{ seq: genome }}
+        feature={{ ...revFeat(subfeatures), strand }}
+      />,
+    )
+    return getByTestId('sequence_panel')
+  }
+
+  const fasta = (panel: HTMLElement) =>
+    getSequenceFasta(panel).split('\n').slice(1).join('')
+
+  describe.each([
+    ['with an exon', [exon, ...slip]],
+    ['with no exon', slip],
+  ])('%s', (_, subfeatures) => {
+    test.each([
+      ['cdna', 1],
+      ['cdna', -1],
+      ['gene', 1],
+      ['gene', -1],
+    ] as const)('%s on strand %i shows each base once', (mode, strand) => {
+      const read = strand === 1 ? genome : revcom(genome)
+      expect(fasta(renderMode(mode, strand, subfeatures))).toBe(
+        read.slice(0, 20).toLowerCase() +
+          read.slice(20, 380) +
+          read.slice(380).toLowerCase(),
+      )
+    })
+
+    test.each([
+      [1, [1001, 1101, 1201, 1301]],
+      [-1, [1400, 1300, 1200, 1100]],
+    ])('genomic labels on strand %i', (strand, labels) => {
+      const panel = renderMode('gene', strand, subfeatures)
+      expect(renderedRowStarts(panel)).toEqual(labels)
+      expect(renderedRow(panel, 3)!.trim().split(/\s+/).slice(1).join('')).toBe(
+        (strand === 1 ? genome : revcom(genome)).slice(200, 300),
+      )
+    })
+  })
+
+  test('the CDS readout reads the slipped base in both frames', () => {
+    expect(fasta(renderMode('cds', 1, [exon, ...slip]))).toBe(
+      genome.slice(20, 155) + genome.slice(154, 380),
+    )
+  })
 })
 
 test('coordinate labels stay column-aligned when a row gains a digit', () => {

@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react'
 
+import { mergeIntervals } from '../../../util/intervals.ts'
 import SequenceLegend from '../SequenceLegend.tsx'
 import { cdsColor, updownstreamColor, utrColor } from '../consts.ts'
 import {
@@ -83,10 +84,14 @@ const CDNASequence = observer(function CDNASequence({
     revcomp,
   })
 
+  // CDS rows overlap at a -1 ribosomal frameshift, whose slipped base is
+  // translated twice but is one base of the transcript
+  const coding = mergeIntervals(cds, 0)
+
   // the transcript is its exons; the CDS only decides how each stretch is
   // colored and cased, so annotated UTRs are never needed
   const regions = transcriptRegions({
-    cds,
+    cds: coding,
     exons,
     featureLength: sequence.length,
   }).filter(f => f.start !== f.end)
@@ -94,7 +99,7 @@ const CDNASequence = observer(function CDNASequence({
   const middle: SeqSegment[] = []
   for (let idx = 0; idx < regions.length; idx++) {
     const region = regions[idx]!
-    for (const { start, end, isCds } of splitRegionByCds(region, cds)) {
+    for (const { start, end, isCds } of splitRegionByCds(region, coding)) {
       const s = sequence.slice(start, end)
       middle.push({
         key: `${start}-${end}-${isCds ? 'cds' : 'utr'}`,

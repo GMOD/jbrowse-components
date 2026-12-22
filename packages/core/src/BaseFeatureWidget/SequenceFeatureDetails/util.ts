@@ -175,9 +175,9 @@ export function transcriptRegions({
 
 /**
  * Splits an exonic region into its coding and untranslated stretches. `cds` must
- * be sorted by start. A region no CDS overlaps comes back wholly untranslated,
- * so a CDS annotated outside the exons degrades to an uncolored transcript
- * rather than dropping sequence or throwing.
+ * be sorted by start and free of overlaps. A region no CDS overlaps comes back
+ * wholly untranslated, so a CDS annotated outside the exons degrades to an
+ * uncolored transcript rather than dropping sequence or throwing.
  */
 export function splitRegionByCds(region: Feat, cds: Feat[]) {
   const parts: { start: number; end: number; isCds: boolean }[] = []
