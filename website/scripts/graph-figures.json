@@ -17,7 +17,7 @@
   },
   "multiway_synteny/tomato_sb1_stack": {
     "loaded": "latest",
-    "version": "13.23.1"
+    "version": "13.24.1"
   },
   "pangenome_cactus/graph_bubble": {
     "loaded": "latest",
@@ -37,19 +37,19 @@
   },
   "pangenome/bovine_bola": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/bovine_kit": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/bovine_tas2r46": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/bovine_whole_chromosome": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/dog_amy2b_lanes": {
     "loaded": "latest",
@@ -89,11 +89,11 @@
   },
   "pangenome/graph_context_hop1": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/graph_context_none": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/graph_mouse_nnt_halos": {
     "loaded": "latest",
@@ -109,47 +109,47 @@
   },
   "pangenome/pggb_locus_sample_rows": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rgfa_hover_sync": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rgfa_launch_out_menu": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rgfa_paa_bubble": {
     "loaded": "latest",
-    "version": "13.20.0"
+    "version": "13.24.1"
   },
   "pangenome/rgfa_segment_neighbourhood": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rgfa_strain_launch": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rgfa_subgraph_launch": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rice_qsw5": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rice_qsw5_panel": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/rice_sd1": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/tomato_csr_graph": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.24.1"
   },
   "pangenome/worm_glc1": {
     "loaded": "latest",

@@ -848,9 +848,9 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
           selector:
             '[data-testid="graph-row-label"] + [data-testid="graph-row-label"]',
           alignX: 'right',
-          dx: 150,
+          dx: 136,
         },
-        dx: -14,
+        dx: 0,
         dy: 62,
       },
     ],

@@ -514,9 +514,9 @@ default, and once on it works from any track.
 
 The alignment lane below shows CFT073's 65 kb insertion from the other side.
 CFT073 has no aligned bases inside the outline, and neither do IAI39 or Sakai,
-while NCTC86 aligns through most of it. The lane has a column for each K12
-base, so it cannot draw 65 kb that exists only in CFT073; the ringed node in the
-graph track is that 65 kb.
+while NCTC86 aligns through most of it. The lane has a column for each K12 base,
+so it cannot draw 65 kb that exists only in CFT073; the ringed node in the graph
+track is that 65 kb.
 
 <Figure caption="Hovering an allele in the graph outlines its bubble's reference span across every lane above. The black box on the reference strip is the part this allele replaces." src="/img/pangenome/rgfa_hover_sync.png" />
 
