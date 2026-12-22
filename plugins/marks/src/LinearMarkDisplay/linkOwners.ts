@@ -109,12 +109,13 @@ function footKey(ref: string, bp: number, ref2: string, bp2: number) {
 
 // A curve is its two feet in its band: the same pair in two rows or two
 // sections is two samples' curves, and both draw.
-function linkKey(layer: StoredLayer, i: number, feet: string) {
-  return `${layer.row?.[i] ?? 0}#${feet}`
+function linkKey(layer: StoredLayer, mark: number, i: number, feet: string) {
+  return `${mark}#${layer.row?.[i] ?? 0}#${feet}`
 }
 
 function linkKeys(
   layer: StoredLayer,
+  mark: number,
   region: OwnerRegion,
   regions: readonly OwnerRegion[],
 ) {
@@ -131,6 +132,7 @@ function linkKeys(
       : `${region.assemblyName}:${far[x2Ref[i]!]!}`
     keys[i] = linkKey(
       layer,
+      mark,
       i,
       footKey(near, layer.x[i]!, farFoot, layer.x2[i]!),
     )
@@ -155,6 +157,9 @@ export function createLinkOwners() {
     number,
     { from: MarkRegionData; out: MarkRegionData; hidden: number[][] }
   >()
+  // Each payload's keys, which only it and the view's regions decide, so a
+  // region arriving keys itself alone.
+  let keyed = new WeakMap<MarkRegionData, (string[] | undefined)[]>()
   let last:
     | {
         mated: ReadonlyMap<number, MarkRegionData>
@@ -169,6 +174,9 @@ export function createLinkOwners() {
     if (last?.mated === mated && last.regions === regions) {
       return last.out
     }
+    if (last?.regions !== regions) {
+      keyed = new WeakMap()
+    }
     const n = regions.length
     const keysOf = new Map<number, (string[] | undefined)[]>()
     const ownerOf = new Map<
@@ -180,22 +188,25 @@ export function createLinkOwners() {
       if (!region) {
         continue
       }
-      const perLayer = data.layers.map((layer, li) => {
-        const keys = linkKeys(layer, region, regions)
+      const perLayer =
+        keyed.get(data) ??
+        data.layers.map((layer, li) => linkKeys(layer, li, region, regions))
+      keyed.set(data, perLayer)
+      for (const [li, keys] of perLayer.entries()) {
+        const layer = data.layers[li]!
         if (keys) {
           for (let i = 0; i < keys.length; i++) {
             const x = layer.x[i]!
             const holds = x >= region.start && x < region.end
             const rank = holds ? index : index + n
-            const key = `${li}#${keys[i]}`
+            const key = keys[i]!
             const had = ownerOf.get(key)
             if (had === undefined || rank < had.rank) {
               ownerOf.set(key, { rank, index, i })
             }
           }
         }
-        return keys
-      })
+      }
       keysOf.set(index, perLayer)
     }
     const out = new Map<number, MarkRegionData>()
@@ -205,11 +216,11 @@ export function createLinkOwners() {
         out.set(index, data)
         continue
       }
-      const hidden = perLayer.map((keys, li) => {
+      const hidden = perLayer.map(keys => {
         const list: number[] = []
         if (keys) {
           for (let i = 0; i < keys.length; i++) {
-            const owner = ownerOf.get(`${li}#${keys[i]}`)!
+            const owner = ownerOf.get(keys[i]!)!
             if (owner.index !== index || owner.i !== i) {
               list.push(i)
             }

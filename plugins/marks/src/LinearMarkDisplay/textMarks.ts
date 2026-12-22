@@ -103,6 +103,21 @@ function baselineAt(
   return valuePx - ABOVE_VALUE_GAP_PX
 }
 
+// The top of a label centred in its band. One taller than its band hangs past
+// both edges, so in the plot's first or last row it moves inside the plot
+// rather than being left out there alone.
+function centredTop(
+  bandTop: number,
+  bandHeight: number,
+  fontSize: number,
+  plotHeight: number,
+) {
+  const top = bandTop + (bandHeight - fontSize) / 2
+  return bandTop >= 0 && bandTop + bandHeight <= plotHeight
+    ? Math.max(0, Math.min(top, plotHeight - fontSize))
+    : top
+}
+
 /**
  * The top of a label's glyph box at the apex of the curve it counts: just
  * inside the apex, clear of the stroke, where the curve encloses room for the
@@ -290,7 +305,7 @@ export function placeTextMarks(
                 band,
                 font.size,
               )
-            : bandTop + band / 2 + font.size * (TEXT_BASELINE_RATIO - 0.5)
+            : centredTop(bandTop, band, font.size, state.canvasHeight) + ascent
         const centre = apex ? apex.x : bpToPx(mid)
         const own = colors?.[i]
         candidates.push({

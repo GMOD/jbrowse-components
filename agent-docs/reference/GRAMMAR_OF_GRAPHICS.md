@@ -119,7 +119,9 @@ Declined: track- or view-level facets, and a free y per section.
 - **`sample` is absent.** A BigWig's summary tiers are the adapter's
   (ADR-123), and `bin` takes `step: "auto"` (ADR-117). `window` counts its
   `frame` in rows of a group in start order, so its moving average runs over a
-  fixed number of sites. Over a BigWig read at a summary tier
+  fixed number of sites. A fetch reads past the span it loads by the frame the
+  held rows span (`windowPadBp`), and a first fetch, holding none, does not.
+  Over a BigWig read at a summary tier
   a row is a tier bin, so the frame's reach in bases follows the zoom there.
 - **Scale resolution across layers: y never resolves independently.** Every
   drawing mark folds into the display's one y scale, which withdrew

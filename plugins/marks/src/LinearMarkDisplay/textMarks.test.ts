@@ -265,7 +265,7 @@ test('labels on different rows do not cull each other', () => {
   expect(labels).toHaveLength(2)
 })
 
-test('a label the plot cannot hold whole is left out, at its sides and at its top and foot', () => {
+test('a label the plot cannot hold whole is left out, and one centred in an edge row moves inside', () => {
   const labels = place(
     [entry('text')],
     [
@@ -281,8 +281,8 @@ test('a label the plot cannot hold whole is left out, at its sides and at its to
     ],
   )
   expect(labels.map(l => l.text)).toEqual(['middle'])
-  // twenty 5 px bands in a 100 px plot: a label in the first and the last
-  // band reaches past the plot, and one in the middle band stands
+  // twenty 5 px bands in a 100 px plot: a label centred in the first or the
+  // last band would reach past the plot, so it moves inside
   const banded = place(
     [entry('text', { valued: false })],
     [
@@ -298,7 +298,36 @@ test('a label the plot cannot hold whole is left out, at its sides and at its to
     ],
     { ...STATE, rowHeight: 5 },
   )
-  expect(banded.map(l => l.text)).toEqual(['middle'])
+  expect(banded.map(l => l.text)).toEqual(['first', 'middle', 'last'])
+})
+
+test('rows shorter than a label keep the first and last row labelled, inside the plot', () => {
+  const rows = 3
+  const state = { ...STATE, rowHeight: 10, canvasHeight: rows * 10 }
+  const layer = textLayer(
+    [
+      [0, 100],
+      [300, 400],
+      [600, 700],
+    ],
+    ['a', 'b', 'c'],
+    { row: Uint32Array.of(0, 1, 2) },
+  )
+  const placed = place([entry('text', { valued: false })], [layer], state)
+  expect(
+    placed.map(l => [l.text, l.baseline - FONT.size * TEXT_BASELINE_RATIO]),
+  ).toEqual([
+    ['a', 0],
+    ['b', expect.closeTo(9.5)],
+    ['c', expect.closeTo(19)],
+  ])
+  // a row scrolled partly off the plot takes its label with it
+  expect(
+    place([entry('text', { valued: false })], [layer], {
+      ...state,
+      scrollTop: 5,
+    }).map(l => l.text),
+  ).toEqual(['b', 'c'])
 })
 
 test('an instance whose midpoint is in another block, an empty label, and a mark outside its zoom range place nothing', () => {

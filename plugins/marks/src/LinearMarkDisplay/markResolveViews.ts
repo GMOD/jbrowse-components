@@ -54,6 +54,7 @@ import { withMarkColors } from './markColor.ts'
 import { MIN_MARK_WIDTH_PX, highestRow, markRowHeightPx } from './markList.ts'
 import { withRowColors } from './rowColors.ts'
 import {
+  MAX_STACK_ROWS,
   drawnKeysOf,
   drawnRegion,
   facetRowName,
@@ -916,10 +917,15 @@ export function markScaleViews(self: MarkSidebarHost) {
           ? {
               height: rowHeight,
               offset: pointInset,
-              bandTops: Array.from(
-                { length: rowCount },
-                (_, row) => rowsTop + row * rowHeight,
-              ),
+              // a `row` field may hold any number, and rows this many under a
+              // pixel each have nothing to rule
+              bandTops:
+                rowCount > MAX_STACK_ROWS && rowHeight < 1
+                  ? []
+                  : Array.from(
+                      { length: rowCount },
+                      (_, row) => rowsTop + row * rowHeight,
+                    ),
             }
           : self.rowsLeadHeight
             ? {

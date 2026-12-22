@@ -55,6 +55,22 @@ test('a pair whose two ends both have records draws from one region', () => {
   expect(lane(out, 1)).toEqual([LINK_ELSEWHERE])
 })
 
+test('a region arriving later pairs with the ones already keyed, and a moved region keys again', () => {
+  const owners = createLinkOwners()
+  const a = payload([{ x: 100, x2: 200, ref: 'ctgB', region: 1 }])
+  const b = payload([{ x: 200, x2: 100, ref: 'ctgA', region: 0 }])
+  expect(lane(owners(new Map([[0, a]]), [A, B]), 0)).toEqual([1])
+  const both = new Map([
+    [0, a],
+    [1, b],
+  ])
+  const out = owners(both, [A, B])
+  expect([lane(out, 0), lane(out, 1)]).toEqual([[1], [LINK_ELSEWHERE]])
+  // region 0 no longer holds its foot, so the copy in region 1 draws
+  const moved = owners(both, [{ ...A, start: 5000 }, B])
+  expect([lane(moved, 0), lane(moved, 1)]).toEqual([[LINK_ELSEWHERE], [0]])
+})
+
 test('the two halves pair through the assembly aliases', () => {
   const out = createLinkOwners()(
     new Map([

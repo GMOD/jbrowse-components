@@ -114,7 +114,7 @@ export function sparseFlags(sparse: readonly number[], keys: number) {
 
 // A plot fits its stack to its height, so a deeper one draws rows far under a
 // pixel, and a `row` field may hold any number.
-const MAX_STACK_ROWS = 2048
+export const MAX_STACK_ROWS = 2048
 
 /**
  * The table for `rows` stacked rows nothing splits, each on its own slot, the

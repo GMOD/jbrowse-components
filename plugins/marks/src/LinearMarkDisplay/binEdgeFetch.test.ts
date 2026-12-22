@@ -177,3 +177,57 @@ test.each([0.3, 0.8, 1.2, 333.3, 1000])(
     }
   },
 )
+
+const SMOOTHED = [
+  {
+    mark: { type: 'line', interpolate: 'linear' },
+    transform: [
+      { type: 'window', frame: [-5, 5], ops: [{ op: 'mean', field: 'score' }] },
+    ],
+  },
+]
+const lineLayer = {
+  count: 0,
+  skipped: 0,
+  x: new Uint32Array(),
+  x2: new Uint32Array(),
+  yMin: Infinity,
+  yMax: -Infinity,
+  gapBp: 700,
+}
+
+test('a window reads past the span it loads by the frame the held rows measured', async () => {
+  const { display, mockRpcCall } = await setup(SMOOTHED)
+  display.setRpcData(0, { layers: [lineLayer] }, REGION)
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({
+      start: 3_300,
+      end: 9_400,
+    })
+  })
+  // the displayed region bounds the read
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 2_600, end: 9_500 })
+})
+
+test('rows held from another zoom tier pad no window read', async () => {
+  const { display, mockRpcCall } = await setup(SMOOTHED)
+  display.setRpcData(
+    0,
+    {
+      layers: [lineLayer],
+      zoomRange: { minBpPerPx: 5000, maxBpPerPx: Infinity },
+    },
+    REGION,
+  )
+  mockRpcCall.mockClear()
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
+  })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_300, end: 9_400 })
+})

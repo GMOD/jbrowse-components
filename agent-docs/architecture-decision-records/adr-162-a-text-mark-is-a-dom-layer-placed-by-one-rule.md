@@ -52,6 +52,8 @@ loop flushes style recalc, which is why ADR-106 kept labels off the mark layer.
   gap or under the value where the band has no room above it, or at the band's
   middle, measures it through `measureText`, and keeps labels left to right
   where no kept label's halo meets their glyphs and the plot holds them whole.
+  A label taller than its row moves inside the plot in the first and last
+  rows, since left out there alone it read as every name sitting one row low.
   Left to right is ggplot2's `check_overlap` for data in screen order. The
   screen emits a `FloatingText` per label with a text-shadow halo in the
   surface color; the export emits `SvgHaloText`, a stroke in the surface

@@ -509,6 +509,39 @@ export function holdsWholeBins(loaded: Region, step: number, bounds: Region) {
   )
 }
 
+/** A region with `pad` bp more on each side, inside its displayed region. */
+export function padRegion(region: Region, pad: number, bounds: Region) {
+  return pad > 0
+    ? {
+        ...region,
+        start: Math.max(bounds.start, region.start - pad),
+        end: Math.min(bounds.end, region.end + pad),
+      }
+    : region
+}
+
+/**
+ * The bp a fetch reads past each end so the rows it loads average whole
+ * `window` frames: the widest frame any line of the loaded regions spans,
+ * which the worker measures as the gap the line breaks at. Both sides of the
+ * frame go on each end, room for a stretch sparser than the median row it
+ * measures. 0 before anything loads, and for a line writing its own `gapBp`.
+ */
+export function windowPadBp(
+  { layers }: { layers: readonly LayerRequest[] },
+  regions: Iterable<{ layers: readonly { gapBp?: number }[] }>,
+) {
+  let pad = 0
+  for (const region of regions) {
+    for (const [i, layer] of layers.entries()) {
+      if (layer.path && layer.path.gapBp === undefined) {
+        pad = Math.max(pad, region.layers[i]?.gapBp ?? 0)
+      }
+    }
+  }
+  return Math.ceil(pad)
+}
+
 interface SteppedRequest {
   transform: readonly TransformStep[]
   facet?: { transform?: readonly TransformStep[] }
