@@ -8,6 +8,8 @@ import { bpToRadians } from './slices.ts'
 
 import type { Region } from '@jbrowse/core/util/types'
 
+const resizeHandlePx = 6
+
 function region(refName: string, length: number): Region {
   return { assemblyName: 'test', refName, start: 0, end: length }
 }
@@ -44,6 +46,28 @@ function createView({
   view.setDisplayedRegions(regions)
   return view
 }
+
+test('a chromosome answers as far out as its own label, not the longest', () => {
+  const view = createView({
+    regions: [
+      ...Array.from({ length: 23 }, (_, i) => region(`${i + 1}`, 50_000_000)),
+      region('chr17_KI270729v1_random', 50_000_000),
+    ],
+    height: 800,
+  })
+  const reaches = (index: number, px: number) => {
+    const { startRadians, endRadians } = view.staticSlices[index]!
+    return view.bandAt(
+      ...polarToCartesian(
+        view.radiusPx + px,
+        (startRadians + endRadians) / 2 + view.offsetRadians,
+      ),
+    )
+  }
+  expect(reaches(0, 30)).toBe(view.staticSlices[0]!.key)
+  expect(reaches(0, 100)).toBeUndefined()
+  expect(reaches(23, 100)).toBe(view.staticSlices[23]!.key)
+})
 
 test('a fitted figure exactly fills the smaller dimension of its box', () => {
   const view = createView({ regions: [region('chr1', 1_000_000)] })
@@ -410,21 +434,21 @@ describe('the fixed-pixel geometry gives way in a small box', () => {
     region(`chr${i + 1}`, 130_000_000),
   )
 
-  test('a roomy circle keeps exactly the padding and spacing it declared', () => {
+  test('a roomy circle keeps its declared spacing, and pads for its labels alone', () => {
     const view = createView({ regions: chromosomes, width: 800, height: 800 })
-    expect(view.effectivePaddingPx).toBe(view.paddingPx)
+    expect(view.effectivePaddingPx).toBe(
+      maxLabelGutterPx(chromosomes.map(r => r.refName)) + resizeHandlePx,
+    )
     expect(view.ring.spacingPx).toBe(view.spacingPx)
   })
 
   test('a narrow pane draws a bigger circle than the fixed padding allowed', () => {
-    const big = createView({ regions: chromosomes, width: 800, height: 800 })
     const small = createView({ regions: chromosomes, width: 475, height: 316 })
-    expect(small.effectivePaddingPx).toBeLessThan(big.effectivePaddingPx)
     // beats what a flat 80px left it, which is the whole complaint
     expect(small.radiusPx).toBeGreaterThan(316 / 2 - 80)
     // and gives way all the way down to what its labels reach
     expect(small.effectivePaddingPx).toBe(
-      maxLabelGutterPx(chromosomes.map(r => r.refName)),
+      maxLabelGutterPx(chromosomes.map(r => r.refName)) + resizeHandlePx,
     )
   })
 
@@ -461,7 +485,8 @@ test('the padding grows past the declared one to hold its labels', () => {
     region(`NC_0000${String(i + 1).padStart(2, '0')}.11`, 130_000_000),
   )
   const view = createView({ regions: accessions, width: 800, height: 800 })
-  const reach = maxLabelGutterPx(accessions.map(r => r.refName))
+  const reach =
+    maxLabelGutterPx(accessions.map(r => r.refName)) + resizeHandlePx
   expect(reach).toBeGreaterThan(view.paddingPx)
   expect(view.effectivePaddingPx).toBe(reach)
 })
@@ -473,14 +498,6 @@ test('labels never take more than half the half-box', () => {
   )
   const view = createView({ regions: long, width: 475, height: 316 })
   expect(view.effectivePaddingPx).toBe(316 / 4)
-})
-
-test('short labels leave the padding free to shrink', () => {
-  const short = Array.from({ length: 24 }, (_, i) =>
-    region(`chr${i + 1}`, 130_000_000),
-  )
-  const view = createView({ regions: short, width: 475, height: 316 })
-  expect(view.effectivePaddingPx).toBeLessThan(view.paddingPx)
 })
 
 // at the fit the two long names elide into one short label; a zoom that draws
@@ -497,7 +514,10 @@ test('a zoom that un-elides a long label pads for it in place', () => {
   view.zoomToPoint(view.bpPerPx / 4, 0, 0)
   expect(view.elisionMask).not.toContain('1')
   expect(view.effectivePaddingPx).toBe(
-    Math.min(maxLabelGutterPx(regions.map(r => r.refName)), 600 / 4),
+    Math.min(
+      maxLabelGutterPx(regions.map(r => r.refName)) + resizeHandlePx,
+      600 / 4,
+    ),
   )
   expect(view.effectivePaddingPx).toBeGreaterThan(fitPadding)
   expect(view.circleCenterXY).toEqual([300, 300])

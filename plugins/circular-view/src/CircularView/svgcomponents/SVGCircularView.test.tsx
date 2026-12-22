@@ -417,6 +417,7 @@ test.each([undefined, 'monospace'])(
         { length: 12 },
         (_, i) => `scaffold_00${String(i + 1).padStart(2, '0')}`,
       ),
+      { height: 634 },
     )
     expect(labelsRunAlongArcs(view)).toBe(true)
     expect(labelsRunAlongArcs(view, exportFontFamily(fontFamily))).toBe(false)

@@ -12,14 +12,10 @@ import type { Region } from '@jbrowse/core/util'
 
 const twoPi = 2 * Math.PI
 
-// The declared padding and spacing are pixel counts sized for a circle with a
-// window to itself. Past these shares of a smaller box they are capped, so the
-// circle keeps one shape at every size: the SV inspector's circle gets about a
-// third of the width, and at the declared values its disc covered 41% of its
-// area and its gaps took half the ring. 0.2 is what the declared 80px already
-// is at the 800px size it was tuned against.
-const minPaddingPx = 20
-const maxPaddingFraction = 0.2
+// The declared spacing is a pixel count sized for a circle with a window to
+// itself. Past this share of the ring it is capped: at the declared value the
+// gaps took half the ring of the SV inspector's circle, which gets about a
+// third of the width.
 const maxSpacingFraction = 0.25
 
 /** One character per region: '1' where it is too narrow to draw as itself. */
@@ -92,7 +88,10 @@ export interface FitInput {
   width: number
   height: number
   spacingPx: number
+  /** the least margin; the labels take more where they reach further */
   paddingPx: number
+  /** kept clear between the labels and the box's edge */
+  edgePx: number
   minVisibleWidth: number
   minimumRadiusPx: number
   /** past the ruler, for the names a one-contig circle draws outside */
@@ -104,14 +103,6 @@ export interface FitLayout {
   bpPerPx: number | undefined
   radiusPx: number
   paddingPx: number
-}
-
-function boxPaddingPx({ width, height, paddingPx }: FitInput) {
-  const halfBox = Math.min(width, height) / 2
-  return Math.min(
-    paddingPx,
-    Math.max(minPaddingPx, halfBox * maxPaddingFraction),
-  )
 }
 
 // What the circle draws under one elision mask: its gap units, and the padding
@@ -133,7 +124,6 @@ function drawnAtMask(input: FitInput) {
           }),
         ]
       : []
-  const boxPadding = boxPaddingPx(input)
   const byMask = new Map<string, { units: number; paddingPx: number }>()
   return (mask: string) => {
     let drawn = byMask.get(mask)
@@ -146,10 +136,11 @@ function drawnAtMask(input: FitInput) {
             : [],
         ) +
         genomeBand +
-        input.calloutPx
+        input.calloutPx +
+        input.edgePx
       drawn = {
         units: sum(gapUnitsAfter(elided)),
-        paddingPx: Math.max(boxPadding, Math.min(needPx, halfBox / 2)),
+        paddingPx: Math.min(Math.max(input.paddingPx, needPx), halfBox / 2),
       }
       byMask.set(mask, drawn)
     }
@@ -195,7 +186,7 @@ export function fitLayout(input: FitInput): FitLayout {
     }
   }
   if (totalBp <= 0) {
-    return { bpPerPx: undefined, radiusPx: 0, paddingPx: boxPaddingPx(input) }
+    return { bpPerPx: undefined, radiusPx: 0, paddingPx: input.paddingPx }
   }
   const fits = (bpPerPx: number) => {
     const { radiusPx, paddingPx } = layoutAt(bpPerPx)

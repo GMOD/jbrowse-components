@@ -221,7 +221,9 @@ function stateModelFactory(pluginManager: PluginManager) {
   const defaultBpPerPx = 200
   const defaultMinimumRadiusPx = 25
   const defaultSpacingPx = 10
-  const defaultPaddingPx = 80
+  const defaultPaddingPx = 20
+  // the height of the handle CircularView.tsx draws on the bottom edge
+  const resizeHandlePx = 6
   const defaultMinVisibleWidth = 6
   function openingHeight(width: number) {
     const room =
@@ -309,11 +311,11 @@ function stateModelFactory(pluginManager: PluginManager) {
         displayedRegions: types.stripDefault(types.frozen<Region[]>(), []),
         /**
          * #property
-        /**
-         * #property
          * the regions the circle drew before the reader hid some of them
          */
         regionsBeforeHiding: types.frozen<Region[] | undefined>(),
+        /**
+         * #property
          * how far out the circle may zoom, as the smallest radius it shrinks
          * to; it caps bpPerPx
          */
@@ -328,7 +330,8 @@ function stateModelFactory(pluginManager: PluginManager) {
         spacingPx: types.stripDefault(types.number, defaultSpacingPx),
         /**
          * #property
-         * blank margin between the circle and the edge of the figure
+         * the least margin between the circle and the edge of the figure, which
+         * grows to what its labels need
          */
         paddingPx: types.stripDefault(types.number, defaultPaddingPx),
         /**
@@ -458,6 +461,7 @@ function stateModelFactory(pluginManager: PluginManager) {
           height: self.height,
           spacingPx: self.spacingPx,
           paddingPx: self.paddingPx,
+          edgePx: self.hideVerticalResizeHandle ? 0 : resizeHandlePx,
           minVisibleWidth: self.minVisibleWidth,
           minimumRadiusPx: self.minimumRadiusPx,
           calloutPx: this.namesFeaturesOutside ? calloutGutterPx : 0,
@@ -479,8 +483,8 @@ function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #getter
-       * `paddingPx`, capped in a small box and floored at what the labels
-       * drawn at the fit or at this zoom reach
+       * `paddingPx`, or what the labels drawn at the fit or at this zoom reach
+       * where that is more
        */
       get effectivePaddingPx() {
         return Math.max(

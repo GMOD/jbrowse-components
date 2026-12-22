@@ -27,7 +27,8 @@ function input(regions: Region[], box = 800): FitInput {
     width: box,
     height: box,
     spacingPx: 10,
-    paddingPx: 80,
+    paddingPx: 20,
+    edgePx: 0,
     minVisibleWidth: 6,
     minimumRadiusPx: 25,
     calloutPx: 0,
@@ -91,6 +92,13 @@ test('a name elided at the fit takes no room', () => {
   )
 })
 
+test('the labels stand clear of what lies on the edge', () => {
+  const clear = fitLayout({ ...input(chromosomes), edgePx: 6 })
+  const fit = fitLayout(input(chromosomes))
+  expect(clear.paddingPx).toBe(fit.paddingPx + 6)
+  expect(clear.radiusPx).toBeCloseTo(fit.radiusPx - 6, 6)
+})
+
 test("a second genome's names and its gaps are both counted", () => {
   const mouse = chromosomes.map(r => ({ ...r, assemblyName: 'mm' }))
   const regions = [...chromosomes, ...mouse]
@@ -144,7 +152,7 @@ test('a zoom that un-elides a long label pads for it', () => {
 
 // a seeded sweep over region sets whose elision lands anywhere, including on a
 // gap-count jump: the ring never overflows the box, and the padding is what the
-// labels drawn at the fit reach, between the box's share and its cap
+// labels drawn at the fit reach, between the declared one and its cap
 test('the fit never overflows the box or clips a label below the cap', () => {
   let seed = 7
   const random = () => {
@@ -170,11 +178,7 @@ test('the fit never overflows the box or clips a label below the cap', () => {
     const reach =
       maxLabelGutterPx(regions.length > 1 ? elided.map(regionLabelText) : []) +
       (assemblies.length > 1 ? assemblyBandPx : 0)
-    const boxShare = Math.min(80, Math.max(20, box / 10))
-    expect(fit.paddingPx).toBeCloseTo(
-      Math.max(boxShare, Math.min(reach, box / 4)),
-      9,
-    )
+    expect(fit.paddingPx).toBeCloseTo(Math.min(Math.max(20, reach), box / 4), 9)
     expect(fit.radiusPx + fit.paddingPx).toBeLessThanOrEqual(box / 2 + 1e-9)
   }
 })
