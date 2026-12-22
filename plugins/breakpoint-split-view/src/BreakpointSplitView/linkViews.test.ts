@@ -1,4 +1,5 @@
 import { createTestSession } from '@jbrowse/web/testUtils'
+import { waitFor } from '@testing-library/react'
 
 import type { BreakpointViewModel } from './model.ts'
 
@@ -36,4 +37,14 @@ test('a cursor-anchored zoom zooms every linked view about the same pixel', asyn
   a!.zoomTo(a!.bpPerPx / 2, 100)
   expect(b!.bpPerPx).toBe(a!.bpPerPx)
   expect(bpUnder(b!, 100)).toBeCloseTo(anchor)
+})
+
+test('the pan buttons and Ctrl+arrow slide every linked view', async () => {
+  const [a, b] = await linkedPair()
+  const [startA, startB] = [a!.windowStartBp, b!.windowStartBp]
+  a!.slide(0.5)
+  await waitFor(() => {
+    expect(a!.windowStartBp).toBeCloseTo(startA + 4000)
+    expect(b!.windowStartBp).toBeCloseTo(startB + 4000)
+  })
 })
