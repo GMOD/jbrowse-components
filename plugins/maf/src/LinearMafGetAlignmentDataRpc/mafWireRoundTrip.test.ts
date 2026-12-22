@@ -156,8 +156,8 @@ test('pack then place round-trips every aligned row field', () => {
     )
     expect(got.rows.length).toBe(block.rows.length)
     for (const want of block.rows) {
-      const row = got.rows.find(r => r.sampleId === want.sampleId)!
-      expect(row.rowIndex).toBe(rowIndexBySrc.get(want.sampleId))
+      const rowIndex = rowIndexBySrc.get(want.sampleId)
+      const row = got.rows.find(r => r.rowIndex === rowIndex)!
       expect(decoder.decode(row.alignmentBytes)).toBe(want.seq)
       expect(row.srcRefName).toBe(want.srcRefName)
       expect(row.srcStart).toBe(want.srcStart)
@@ -175,8 +175,8 @@ test('pack then place round-trips every e-line row field', () => {
     const want = block.empties ?? []
     expect(got.empties.length).toBe(want.length)
     for (const expected of want) {
-      const empty = got.empties.find(e => e.sampleId === expected.sampleId)!
-      expect(empty.rowIndex).toBe(rowIndexBySrc.get(expected.sampleId))
+      const rowIndex = rowIndexBySrc.get(expected.sampleId)
+      const empty = got.empties.find(e => e.rowIndex === rowIndex)!
       expect(empty.status).toBe(expected.status)
       expect(empty.srcRefName).toBe(expected.srcRefName)
       expect(empty.srcStart).toBe(expected.srcStart)
@@ -214,10 +214,11 @@ test('round-trips when a genome is not drawn', () => {
   )
   for (const [b, want] of survivors.entries()) {
     const got = placed.blocks[b]!
-    expect(got.rows.map(r => r.sampleId)).toEqual(want.map(r => r.sampleId))
+    expect(got.rows.map(r => r.rowIndex)).toEqual(
+      want.map(r => partial.get(r.sampleId)),
+    )
     for (const [r, expected] of want.entries()) {
       expect(decoder.decode(got.rows[r]!.alignmentBytes)).toBe(expected.seq)
-      expect(got.rows[r]!.rowIndex).toBe(partial.get(expected.sampleId))
     }
   }
 })

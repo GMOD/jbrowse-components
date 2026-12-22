@@ -64,22 +64,6 @@ function state(coverage: CoverageBandState): MafGPURenderState {
     rowHeight: 10,
     rowProportion: 1,
     cellsFill: true,
-    palette: {
-      colorForBase: { a: 'green', c: 'blue', g: 'orange', t: 'red', n: 'grey' },
-      matchColor: 'lightgrey',
-      gapColor: 'white',
-      unknownBaseColor: 'black',
-      insertionColor: 'purple',
-      bridgeLineColor: 'grey',
-      missingDataColor: 'white',
-      conservationColor: 'grey',
-      codonFill: {
-        same: undefined,
-        syn: 'blue',
-        nonsyn: 'orange',
-        stop: 'red',
-      },
-    },
   }
 }
 

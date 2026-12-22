@@ -437,7 +437,7 @@ export default function stateModelFactory(
          * #action
          * Reorder the rows by the base each species has in the reference
          * column at (refName, pos), writing the order to `rows.sort` as
-         * clustering and the arrangement dialog do, so "Reset row order" undoes
+         * clustering and the arrangement drawer do, so "Reset row order" undoes
          * all three.
          *
          * Declines with fewer than two rows or at a column no loaded region
@@ -514,8 +514,8 @@ export default function stateModelFactory(
         /**
          * #getter
          * Theme-derived color palette (per-base colors plus match, gap,
-         * mismatch, unknown, insertion), read by `rowsEncodeProps()` and
-         * `renderState`. Derived from the session theme, so it exists in
+         * mismatch, unknown, insertion), read by `rowsEncodeProps()` and the
+         * row overlays. Derived from the session theme, so it exists in
          * headless SVG export and RPC. A theme change re-encodes on the main
          * thread without a refetch.
          */

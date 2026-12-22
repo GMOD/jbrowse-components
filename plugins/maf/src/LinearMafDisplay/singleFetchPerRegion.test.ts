@@ -33,6 +33,7 @@ function makeMafResult(
               rows: rowSampleIds.map(sampleId => ({
                 sampleId,
                 seq: 'ACGT',
+                srcRefName: sampleId,
               })),
             },
           ]
@@ -62,14 +63,14 @@ async function settle(
   }
 }
 
-// Every placed row in the loaded regions as [sampleId, rowIndex], sorted by
+// Every placed row in the loaded regions as [sample, rowIndex], sorted by
 // sample so a test states the placement rather than the worker's emit order.
 function placedRows(display: {
   rpcDataMap: ReadonlyMap<number, { blocks: { rows: MafAlignedRow[] }[] }>
 }) {
   return [...display.rpcDataMap.values()]
     .flatMap(d => d.blocks.flatMap(b => b.rows))
-    .map(r => [r.sampleId, r.rowIndex])
+    .map(r => [r.srcRefName, r.rowIndex])
     .sort((a, b) => String(a[0]).localeCompare(String(b[0])))
 }
 

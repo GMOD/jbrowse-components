@@ -301,7 +301,7 @@ describe('the declared `rows.sort` seeds the row order', () => {
     expect(display.hierarchy).toBeDefined()
   })
 
-  // A drag, a clustering run or the arrangement dialog writes over the
+  // A drag, a clustering run or the arrangement drawer writes over the
   // declared order, and "Reset row order" returns to it rather than to the
   // adapter order.
   it('gives way to a reorder and comes back on a reset', () => {

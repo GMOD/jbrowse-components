@@ -12,7 +12,11 @@ function wireData(rows: string[], empties: string[] = []): MafWireRegionData {
       {
         startBp: 10,
         refSeq: 'ACGT',
-        rows: rows.map(sampleId => ({ sampleId, seq: 'ACGT' })),
+        rows: rows.map(sampleId => ({
+          sampleId,
+          seq: 'ACGT',
+          srcRefName: sampleId,
+        })),
         empties: empties.map(sampleId => ({
           sampleId,
           status: 'C' as const,
@@ -41,7 +45,7 @@ test('places rows at their index in the drawn row list, in that order', () => {
       ['mm10', 2],
     ]),
   )
-  expect(blocks[0]!.rows.map(r => [r.sampleId, r.rowIndex])).toEqual([
+  expect(blocks[0]!.rows.map(r => [r.srcRefName, r.rowIndex])).toEqual([
     ['rn6', 0],
     ['hg38', 1],
     ['mm10', 2],
@@ -73,7 +77,7 @@ test('a genome the display is not drawing is dropped, not shifted', () => {
       ['mm10', 1],
     ]),
   )
-  expect(blocks[0]!.rows.map(r => [r.sampleId, r.rowIndex])).toEqual([
+  expect(blocks[0]!.rows.map(r => [r.srcRefName, r.rowIndex])).toEqual([
     ['hg38', 0],
     ['mm10', 1],
   ])

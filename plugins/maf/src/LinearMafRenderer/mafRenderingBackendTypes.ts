@@ -39,13 +39,6 @@ export interface MafGPURenderState {
    * field's fill they are only the bases painting over it.
    */
   cellsFill: boolean
-  /**
-   * Full theme-derived color set (base palette + match/gap/mismatch/unknown/
-   * insertion). The row marks resolve their colors at encode time, so what
-   * reads this is the overlay and export layers drawn beside them — the
-   * deletion labels and the empty lines.
-   */
-  palette: MafColorPalette
 }
 
 // One MAF "block" is a single ungapped alignment stanza emitted by the
@@ -167,16 +160,9 @@ export interface MafWireRegionData {
 
 // Placed counterparts: `rowIndex` is the on-screen row, valid only against the
 // `drawnRows` list it was placed with. Everything that draws, hit-tests or
-// measures rows consumes these, and keys on `rowIndex` alone — `sampleId` rides
-// along as provenance, so it stays optional here rather than becoming a second
-// row identity the render path could disagree with.
-//
-// These are what `placeMafRegionData` rehydrates the columnar wire into, and
-// they are unchanged from when the wire itself was object-shaped — which is why
-// the ~17 files downstream of placement were untouched by the switch.
+// measures rows consumes these, and keys on `rowIndex` alone.
 export interface MafAlignedRow {
   rowIndex: number
-  sampleId?: string
   /** a view into `MafWireRegionData.arena`, never a copy of it */
   alignmentBytes: Uint8Array
   // Per-row species coords + context, retained for hover tooltips only (the
@@ -195,7 +181,6 @@ export interface MafAlignedRow {
 // already agree on it — cannot go missing here.
 export interface MafEmptyRow extends EmptyRecord {
   rowIndex: number
-  sampleId?: string
 }
 
 export interface MafBlock {

@@ -84,7 +84,7 @@ export default function configSchemaF() {
        * name. `sort` is the row order: the guide tree rotates to it while
        * some rotation lists the species in that order; otherwise the listed
        * species lead and the rest keep adapter order. `labels`, `tree` and
-       * `kept` are what the arrangement dialog, a clustering run and a focus
+       * `kept` are what the arrangement drawer, a clustering run and a focus
        * write. The adapter's guide tree is never
        * written here. `rows.axis` is the guide down their left, the species
        * tree and names, with no `grid`: the rows keep a gap instead.
@@ -106,8 +106,7 @@ export default function configSchemaF() {
        * #slot legend
        * The color key for the active row rendering: codon-change categories,
        * source-chromosome ranks, the identity ramp and the CDS frame
-       * swatches. In `bases` mode nothing draws, since there is nothing to
-       * key.
+       * swatches. A constant fill and the bases have nothing to key.
        */
       legend: legendConfigSchema,
       /**

@@ -90,13 +90,6 @@ export function frameColorIndex(frame: number, strand: number): number {
  * The color key for the CDS-frame strip, built through the very indexer
  * `drawMafFrames` paints with — same rule as the codon key below.
  *
- * The strip had no key at all, on screen or exported, and could not have had
- * one: `colorScales` dispatches on `activeRowRendering`, and the strip is an
- * *overlay* that draws over whichever rendering won, so no branch of that
- * dispatch is ever it. Three saturated colors on every species row with nothing
- * anywhere saying they mean reading frame — a reader's first guess is strand, or
- * gene identity, and both are wrong.
- *
  * Three entries, not six, because `frameColorIndex` maps both strands of a
  * frame onto one color: a six-row key would be three duplicated pairs claiming
  * a distinction the picture does not draw. `+` is passed for that reason and

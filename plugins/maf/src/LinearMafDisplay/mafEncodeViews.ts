@@ -63,7 +63,6 @@ export interface MafRowPlanHost extends Pick<
   effectiveRowHeight: number
   topBands: MafTopBands
   coverageBandState: CoverageBandState
-  colorPalette: MafColorPalette
 }
 
 /** What the rows draw now, and the state the backend draws it with. */
@@ -140,7 +139,6 @@ export function mafRowPlanViews(self: MafRowPlanHost) {
         rowHeight: self.effectiveRowHeight,
         rowProportion: self.rowProportion,
         cellsFill: this.rowPlan.color === undefined,
-        palette: self.colorPalette,
       }
     },
   }

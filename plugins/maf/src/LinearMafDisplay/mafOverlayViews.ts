@@ -102,9 +102,7 @@ export function mafOverlayViews(self: MafOverlayHost) {
     get visibleLabels() {
       return self.rowsVisible && !self.resizing && self.rowPlan.perBase
         ? computeVisibleLabels({
-            view: self.view,
-            rpcDataMap: self.detailOnScreen,
-            ...self.rowGeometry(),
+            ...overlayParams(),
             paints: basePaintsOf(self.rowPlan),
           })
         : []
@@ -116,11 +114,7 @@ export function mafOverlayViews(self: MafOverlayHost) {
      */
     get visibleDeletions() {
       return self.rowsVisible && self.rowPlan.perBase
-        ? computeVisibleDeletions({
-            view: self.view,
-            rpcDataMap: self.detailOnScreen,
-            ...self.rowGeometry(),
-          })
+        ? computeVisibleDeletions(overlayParams())
         : []
     },
     /**

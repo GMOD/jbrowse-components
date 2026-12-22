@@ -72,7 +72,6 @@ export function placeMafRegionData(
         const offset = rowOffset[i]!
         rows.push({
           rowIndex,
-          sampleId: sampleIds[rowSample[i]!],
           alignmentBytes: arena.subarray(offset, offset + rowLength[i]!),
           srcRefName: refNames[rowRefName[i]!],
           srcStart: rowStart[i]!,
@@ -107,7 +106,6 @@ export function placeMafRegionData(
       if (rowIndex >= 0 && status !== undefined) {
         empties.push({
           rowIndex,
-          sampleId: sampleIds[emptySample[i]!],
           status,
           srcRefName: refNames[emptyRefName[i]!] ?? '',
           srcStart: emptyStart[i]!,

@@ -7,9 +7,8 @@ import type { MafColorPalette } from '../util.ts'
 import type { MafLabelContext2D } from './types.ts'
 
 /**
- * Draw the deleted-base count centered inside each deletion run, shared by the
- * on-screen `DeletionsOverlay` and the SVG export so the two can't drift (the
- * same marker pattern the other MAF overlays use). The gap cells themselves are
+ * Draw the deleted-base count centered inside each deletion run, on screen and
+ * in the SVG export. The gap cells themselves are
  * painted by the base pass; this only adds the count label, and only where the
  * run is wide/tall enough to fit it. Markers come from `computeVisibleDeletions`
  * (which shares the `forEachDeletion` walk with the hover hit-test).

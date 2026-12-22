@@ -88,7 +88,6 @@ function MafSvgBody({
     ...model.renderState,
     rowsTop: 0,
     rowsHeight,
-    palette: colorPalette,
   }
   const encodeProps = model.rowsEncodePropsIn(colorPalette)
   const svgRows = new Map(

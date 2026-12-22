@@ -153,7 +153,7 @@ function zoomAndSettle(
 }
 
 // The codon option is the other tick that can sit on a rendering that is not
-// painting: codons only exist at base level, and `activeRowRendering` falls
+// painting: codons only exist at base level, and `rowPlan` falls
 // back to the bases without moving the tick (deliberately — a radio that
 // re-picks itself as you zoom reads as the menu changing the setting behind
 // your back). The two identity options have carried an explanation of their own
