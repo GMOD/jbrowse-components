@@ -46,6 +46,7 @@ aas = "aas"           # amino acids
 Nevers = "Nevers"     # AssertNevers
 VILL = "VILL"         # villin gene prefix
 STIL = "STIL"         # STIL, the gene next to TAL1 on chr1
+LAGE = "LAGE"         # LAGE3, the gene next to FLNA on chrX
 Bre = "Bre"           # Bre1, the Drosophila ubiquitin ligase on 3L
 STRUC = "STRUC"       # TRGT's repeat-structure INFO field
 nin = "nin"           # MongoDB's $nin, cited as the noneOf precedent (ADR-238)
