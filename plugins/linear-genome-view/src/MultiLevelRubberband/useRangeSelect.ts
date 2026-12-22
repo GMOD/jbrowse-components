@@ -24,6 +24,8 @@ export function useRangeSelect(
   const [anchorPosition, setAnchorPosition] = useState<AnchorPosition>()
   const [guideX, setGuideX] = useState<number>()
   const mouseDragging = startX !== undefined && anchorPosition === undefined
+  // `pxToBp` throws on a view with no regions, such as a row whose loc failed
+  const views = model.views.filter(v => v.hasDisplayedRegions)
 
   const clearOffsets = useCallback(() => {
     transaction(() => {
@@ -53,7 +55,7 @@ export function useRangeSelect(
       const leftPx = Math.min(startX, endX)
       const rightPx = Math.max(startX, endX)
       transaction(() => {
-        for (const view of model.views) {
+        for (const view of views) {
           view.setOffsets(view.pxToBp(leftPx), view.pxToBp(rightPx))
         }
       })
@@ -95,18 +97,19 @@ export function useRangeSelect(
   const right = anchorPosition?.offsetX ?? currentX
   const left = rubberbandOn ? Math.min(right, startX) : 0
   const width = rubberbandOn ? Math.abs(right - startX) : 0
-  const views = rubberbandOn ? model.views : []
+  const selecting = rubberbandOn ? views : []
 
   return {
     isClick,
     rubberbandOn,
     guideX,
+    guideBpOffset: guideX === undefined ? [] : views.map(v => v.pxToBp(guideX)),
     anchorPosition,
     left,
     width,
-    leftBpOffset: views.map(v => v.pxToBp(left)),
-    rightBpOffset: views.map(v => v.pxToBp(left + width)),
-    numOfBpSelected: views.map(v => Math.ceil(width * v.bpPerPx)),
+    leftBpOffset: selecting.map(v => v.pxToBp(left)),
+    rightBpOffset: selecting.map(v => v.pxToBp(left + width)),
+    numOfBpSelected: selecting.map(v => Math.ceil(width * v.bpPerPx)),
     mouseDown,
     mouseMove,
     mouseOut,

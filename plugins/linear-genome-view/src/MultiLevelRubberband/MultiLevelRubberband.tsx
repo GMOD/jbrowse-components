@@ -33,6 +33,7 @@ const MultiLevelRubberband = observer(function MultiLevelRubberband({
 
   const {
     guideX,
+    guideBpOffset,
     rubberbandOn,
     leftBpOffset,
     rightBpOffset,
@@ -55,9 +56,7 @@ const MultiLevelRubberband = observer(function MultiLevelRubberband({
           viewWidth={viewWidth}
           stickyTop={undefined}
         >
-          <PerLevelRows
-            rows={model.views.map(view => stringify(view.pxToBp(guideX), true))}
-          />
+          <PerLevelRows rows={guideBpOffset.map(g => stringify(g, true))} />
         </VerticalGuideLine>
       ) : rubberbandOn ? (
         <RubberbandSpan

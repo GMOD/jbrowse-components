@@ -4,7 +4,6 @@ import { BaseViewModel } from '@jbrowse/core/pluggableElementTypes/models'
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
 import {
-  avg,
   getDialogHost,
   getSession,
   notEmpty,
@@ -748,15 +747,18 @@ export default function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #action
+       * Every row onto the coarsest row's bp/px, each keeping its center, or
+       * onto the coarsest every row can reach.
        */
       squareView() {
-        const average = avg(self.views.map(v => v.bpPerPx))
-        for (const view of self.views) {
-          const center = view.pxToBp(view.width / 2)
-          view.setNewView(average, view.offsetPx)
-          if (center.refName) {
-            view.centerAt(center.coord0, center.refName, center.index)
-          }
+        const rows = self.views.filter(v => v.hasDisplayedRegions)
+        const bpPerPx = Math.min(
+          Math.max(...rows.map(v => v.bpPerPx)),
+          ...rows.map(v => v.maxBpPerPx),
+        )
+        for (const view of rows) {
+          view.zoomTo(bpPerPx)
+          view.settleCoarseBlocks()
         }
       },
 

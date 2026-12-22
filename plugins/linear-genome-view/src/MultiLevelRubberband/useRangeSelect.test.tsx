@@ -28,7 +28,20 @@ function TestRubberband({ model }: { model: MultiLevelRubberbandModel }) {
 
 function makeView(setOffsets = jest.fn()) {
   return {
+    hasDisplayedRegions: true,
     pxToBp: (px: number) => ({ index: 0, offset: px, refName: 'ctgA' }),
+    setOffsets,
+    bpPerPx: 1,
+  }
+}
+
+// a row whose loc failed
+function makeEmptyView(setOffsets: jest.Mock) {
+  return {
+    hasDisplayedRegions: false,
+    pxToBp: () => {
+      throw new Error('pxToBp called with empty displayedRegions')
+    },
     setOffsets,
     bpPerPx: 1,
   }
@@ -71,6 +84,31 @@ describe('useRangeSelect (MultiLevelRubberband)', () => {
       expect.objectContaining({ offset: 100 }),
       expect.objectContaining({ offset: 250 }),
     )
+  })
+
+  it('hovers and drags past a row that displays nothing', () => {
+    const setOffsets = jest.fn()
+    const setOffsetsEmpty = jest.fn()
+    const model = {
+      views: [makeEmptyView(setOffsetsEmpty), makeView(setOffsets)],
+    } as unknown as MultiLevelRubberbandModel
+
+    render(<TestRubberband model={model} />)
+    const el = screen.getByTestId('rubberband')
+
+    fireEvent.mouseMove(el, { clientX: 100, clientY: 0 })
+    expect(el.dataset.guide).toBe('100')
+    fireEvent.mouseDown(el, { clientX: 100, clientY: 0 })
+    act(() => {
+      window.dispatchEvent(
+        new MouseEvent('mouseup', { bubbles: true, clientX: 250, clientY: 0 }),
+      )
+    })
+    expect(setOffsets).toHaveBeenCalledWith(
+      expect.objectContaining({ offset: 100 }),
+      expect.objectContaining({ offset: 250 }),
+    )
+    expectNoSelectionCommitted(setOffsetsEmpty)
   })
 
   // A click opens the per-row click menu — Center view here, Zoom to base

@@ -34,6 +34,7 @@ const WRITES = [
   'self.displayedRegions =',
   'self.scrollTo(',
   'this.scrollTo(',
+  'self.horizontalScroll(',
   'self.scrollToBp(',
   'this.scrollToBp(',
   'self.zoomTo(',
@@ -122,7 +123,8 @@ test('the scan finds the placers it is about', () => {
     // a jump that takes a second is still a jump: the flight settles once, at
     // the end, and the per-frame writes go through `setWindowFrame` above
     'flyTo',
-    // the springs likewise, writing their frames through `scrollTo`/`zoomTo`
+    // the springs likewise, writing their frames through
+    // `horizontalScroll`/`zoomTo`
     'slide',
     'zoom',
   ]) {

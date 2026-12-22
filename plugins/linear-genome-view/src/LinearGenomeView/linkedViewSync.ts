@@ -5,7 +5,6 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 const LINKED_ACTIONS = [
   'horizontalScroll',
-  'slide',
   'zoomTo',
   'showTrack',
   'toggleTrack',

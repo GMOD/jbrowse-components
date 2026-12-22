@@ -2248,12 +2248,15 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * perform animated slide
        */
       function slide(viewWidths: number) {
+        let last = self.offsetPx
         const [animate, cancelAnimation] = springAnimate({
           from: self.offsetPx,
           to: self.offsetPx + self.width * viewWidths,
           read: () => self.offsetPx,
+          // a relative scroll, which linked views repeat frame by frame
           write: px => {
-            self.scrollTo(px)
+            self.horizontalScroll(px - last)
+            last = px
           },
           onFinish: () => {
             if (isAlive(self)) {
