@@ -6,6 +6,7 @@ import { abgrToCssRgba, cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import createJexlInstance from '@jbrowse/core/util/jexl'
 
 import { RECT_FLAG_INSET } from '../LinearBasicDisplay/passes/shaders/rectInstance.generated.ts'
+import { buildFeatureRenderData } from './buildFeatureRenderData.ts'
 import { collectRenderData } from './collectRenderData.ts'
 import { FEATURE_NAME_FIELD } from './featureNameField.ts'
 import { DEFAULT_TOOLTIP } from './featureTooltip.ts'
@@ -1213,3 +1214,19 @@ describe('collectRenderData arrow gene lane', () => {
     expect([...collect(geneWithTwoTranscripts()).arrowGene]).toEqual([1, 1])
   })
 })
+
+test.each(['jexl:nope(', "jexl:startsWith(feature.note,'k')"])(
+  'a color field of %s draws its features with no color value',
+  field => {
+    const config = mockDisplayConfig()
+    const data = buildFeatureRenderData({
+      features: [mockFeature({ type: 'gene', id: 'g', start: 0, end: 100 })],
+      config: { ...config, color: { value: undefined, field } },
+      jexl,
+      regionStart: 0,
+      regionEnd: 100,
+    })
+    expect(data.colorValues?.values).toEqual([''])
+    expect([...data.rectColorValues]).toEqual([1])
+  },
+)

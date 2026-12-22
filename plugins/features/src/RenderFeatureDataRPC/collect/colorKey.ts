@@ -1,5 +1,4 @@
-import { fieldReader } from '@jbrowse/core/util/fieldReader'
-import { valueText } from '@jbrowse/core/util/groupKeys'
+import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { MAX_LEGEND_CANDIDATES } from '@jbrowse/core/util/legendCandidates'
 
 import type { DisplayConfig } from '../renderConfig.ts'
@@ -18,7 +17,7 @@ export function createColorKey(config: DisplayConfig, jexl: JexlInstance) {
   if (!field) {
     return undefined
   }
-  const read = fieldReader(field, jexl)
+  const read = fieldTextReader(field, jexl)
   const values: string[] = []
   const indexOfText = new Map<string, number>()
   const rows: SectionStamp[] = []
@@ -32,12 +31,12 @@ export function createColorKey(config: DisplayConfig, jexl: JexlInstance) {
   // the field.
   function textAt(box: Feature, level: Feature) {
     for (let cur: Feature | undefined = level; cur; cur = cur.parent?.()) {
-      const text = valueText(read(cur))
+      const text = read(cur)
       if (text !== '') {
         return text
       }
     }
-    return box === level ? '' : valueText(read(box))
+    return box === level ? '' : read(box)
   }
 
   return {

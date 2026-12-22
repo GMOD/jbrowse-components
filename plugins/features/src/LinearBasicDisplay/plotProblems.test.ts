@@ -68,3 +68,12 @@ test('reports a syntax error and an unregistered function, nothing else', () => 
     ),
   ])
 })
+
+test('names a color field that does not compile, and not one that throws on some features', () => {
+  const problemsOf = (field: string) =>
+    plotJexlProblems({ encoding: { color: { field } } }, jexl)
+  expect(problemsOf('jexl:nope(')).toEqual([
+    expect.stringMatching(/^encoding\.color\.field: /),
+  ])
+  expect(problemsOf("jexl:startsWith(feature.note,'k')")).toEqual([])
+})
