@@ -10,15 +10,17 @@ function mockFeature(opts: {
   start: number
   end: number
   strand?: number
+  exception?: string
   subfeatures?: Feature[]
 }): Feature {
-  const { type, start, end, strand = 1, subfeatures = [] } = opts
+  const { type, start, end, strand = 1, subfeatures = [], ...rest } = opts
   const data: Record<string, unknown> = {
     type,
     start,
     end,
     strand,
     subfeatures,
+    ...rest,
   }
   return {
     get: (key: string) => data[key],
@@ -261,5 +263,38 @@ describe('transcriptCoords', () => {
       })
       expect(hgvsAt(t, 63)).toBe('c.*1')
     })
+  })
+
+  // StringTie writes a `.` strand for a single-exon transcript it cannot orient
+  it('reports nothing for a transcript with no strand', () => {
+    expect(coordsOf(exonTranscript(0))).toBeUndefined()
+  })
+
+  it('reports nothing for a transcript with a part on the other strand', () => {
+    const rps12 = mockFeature({
+      type: 'mRNA',
+      start: 0,
+      end: 500,
+      strand: -1,
+      subfeatures: [
+        mockFeature({ type: 'exon', start: 0, end: 100, strand: -1 }),
+        mockFeature({ type: 'exon', start: 400, end: 500, strand: 1 }),
+      ],
+    })
+    expect(coordsOf(rps12)).toBeUndefined()
+  })
+
+  it('reports nothing for a transcript marked trans-spliced', () => {
+    const marked = mockFeature({
+      type: 'mRNA',
+      start: 0,
+      end: 500,
+      exception: 'trans-splicing',
+      subfeatures: [
+        mockFeature({ type: 'exon', start: 0, end: 100 }),
+        mockFeature({ type: 'exon', start: 400, end: 500 }),
+      ],
+    })
+    expect(coordsOf(marked)).toBeUndefined()
   })
 })

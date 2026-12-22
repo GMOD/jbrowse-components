@@ -1,3 +1,5 @@
+import { isTransSpliced } from '@jbrowse/core/util/translateTranscript'
+
 import { mergeSpans } from '../../shared/mergeSpans.ts'
 import { transcribedSpans } from '../splicedParts.ts'
 import { getSubfeatures, isCDS, isExon, isStopCodon } from '../util.ts'
@@ -16,7 +18,9 @@ import type { FeatureLayout } from '../types.ts'
 // Exons come back in TRANSCRIPTION order, so index/2 + 1 is the exon number a
 // clinical report would use and a walk visits bases 5'→3'. Undefined unless the
 // glyph is transcript-shaped: a match → match_part chain has blocks, not exons,
-// and numbering them "exon 3/7" would be a lie.
+// and numbering them "exon 3/7" would be a lie. Undefined too for a transcript
+// with no strand, which has no 5' end to count from, and for a trans-spliced
+// one, whose exons are not transcribed in genome order.
 //
 // The coding extent is the outer min/max over the CDS rows rather than each
 // segment: the exonic walk that turns this into a c. position skips introns, so
@@ -27,6 +31,7 @@ export function transcriptCoords(
   layout: FeatureLayout,
 ): TranscriptCoords | undefined {
   const { feature, glyphType } = layout
+  const strand = feature.get('strand')
   const exons: Span[] = []
   const stopCodon: Span[] = []
   let codeStart = Infinity
@@ -58,11 +63,11 @@ export function transcriptCoords(
     spans = [...transcribedSpans(feature), ...stopCodon]
   }
   const merged = mergeSpans(spans)
-  if (merged.length === 0) {
+  if (merged.length === 0 || !strand || isTransSpliced(feature)) {
     return undefined
   }
-  if (feature.get('strand') === -1) {
+  if (strand === -1) {
     merged.reverse()
   }
-  return { exons: merged.flat(), strand: feature.get('strand') ?? 1, coding }
+  return { exons: merged.flat(), strand, coding }
 }
