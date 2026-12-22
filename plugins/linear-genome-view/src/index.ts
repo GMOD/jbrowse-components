@@ -101,7 +101,6 @@ export type {
   TrackControlOption,
   TrackControlProps,
 } from '@jbrowse/display-ui'
-export { stepToFeatureMenuItems } from './LinearGenomeView/stepToFeature.ts'
 export {
   HighlightChip,
   type LinearGenomeViewModel,

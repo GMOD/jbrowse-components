@@ -60,12 +60,6 @@ export interface RpcRegistry {
        * fields and `jexl:` expressions, compiled once in the worker
        */
       filters?: FieldPredicate[]
-      /**
-       * What to send of each feature beside its id and position, each a name
-       * for the field to read as text; unset, the whole feature, which on a
-       * large cohort's VCF is every sample's genotype
-       */
-      fields?: Record<string, string>
     }
     return: Feature[]
     // deserializeReturn rebuilds each of these into a SimpleFeature

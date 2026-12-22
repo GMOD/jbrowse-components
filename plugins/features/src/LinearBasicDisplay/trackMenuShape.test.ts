@@ -89,8 +89,6 @@ describe('feature track menu shape', () => {
       .map(labelOf)
 
     expect(rendered).toEqual([
-      'Next feature',
-      'Previous feature',
       'Color by',
       'Group by',
       'Show',

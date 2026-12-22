@@ -49,12 +49,8 @@ import {
   FeatureGateMixin,
   FeatureHighlightModel,
   featureHighlightListActions,
-  hiddenSectionTest,
 } from '@jbrowse/plugin-features/band'
-import {
-  containingLgv,
-  stepToFeatureMenuItems,
-} from '@jbrowse/plugin-linear-genome-view'
+import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import { installUpload } from '@jbrowse/render-core/installUpload'
 import { inkOfInstances, shiftInk } from '@jbrowse/render-core/marks'
 import {
@@ -1518,30 +1514,6 @@ export function stateModelFactory(
            */
           trackMenuItems(): MenuItem[] {
             return [
-              ...stepToFeatureMenuItems(self, () => {
-                const { layout, filters = [], siteFilter } = self.rpcProps()
-                const facet = self.recordsFacet
-                const inHiddenSection = self.drawsGenotypeRows
-                  ? undefined
-                  : hiddenSectionTest(facet, self.recordsHiddenGroups, f =>
-                      String(f.get('groupKey')),
-                    )
-                return {
-                  filters: [
-                    ...filters,
-                    ...siteFilter,
-                    // a site no sample calls, which `analyzeVariants` drops
-                    ...(siteFilter.length > 0 || layout === 'columns'
-                      ? [{ field: 'minorAlleleFrequency', valid: true }]
-                      : []),
-                  ],
-                  fields: { groupKey: facet?.field ?? '' },
-                  drawn: features =>
-                    inHiddenSection
-                      ? features.filter(f => !inHiddenSection(f))
-                      : features,
-                }
-              }),
               ...superTrackMenuItems(),
               ...variantTrackMenuItems(self as LinearVariantDisplayModel),
               ...editPlotMenuItems(self),

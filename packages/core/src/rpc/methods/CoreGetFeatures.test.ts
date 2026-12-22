@@ -23,10 +23,7 @@ const features = ['PASS', 'LowQual'].map(
     }),
 )
 
-async function fetched(
-  filters?: FieldPredicate[],
-  fields?: Record<string, string>,
-) {
+async function ids(filters?: FieldPredicate[]) {
   jest.mocked(getAdapter).mockResolvedValue({
     dataAdapter: {
       getFeatures: () => {},
@@ -36,30 +33,17 @@ async function fetched(
   const method = new CoreGetFeatures({
     jexl: createJexlInstance(),
   } as PluginManager)
-  return method.invoke({
+  const result = await method.invoke({
     sessionId: 's',
     adapterConfig: { type: 'AnyAdapter' },
     regions: [{ refName: 'ctgA', start: 0, end: 1000, assemblyName: 'volvox' }],
     filters,
-    fields,
   })
-}
-
-async function ids(filters?: FieldPredicate[]) {
-  return (await fetched(filters)).map(f => f.uniqueId)
+  return result.map(f => f.uniqueId)
 }
 
 // what a junction walk's hop sends, so it skips a record the track hides
 test('the features the filters admit, or every one without any', async () => {
   expect(await ids([{ field: 'FILTER', equal: 'PASS' }])).toEqual(['f0'])
   expect(await ids()).toEqual(['f0', 'f1'])
-})
-
-test('the fields asked for, read in the worker, in place of the whole feature', async () => {
-  const position = { uniqueId: 'f1', refName: 'ctgA', start: 100, end: 101 }
-  expect((await fetched(undefined, {}))[1]).toEqual(position)
-  expect((await fetched(undefined, { key: 'FILTER' }))[1]).toEqual({
-    ...position,
-    key: 'LowQual',
-  })
 })
