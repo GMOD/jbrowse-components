@@ -31,7 +31,7 @@ const markHeightSchema = ConfigurationSchema(
  * #category display
  * A `marks` entry's `mark`, Vega-Lite's mark object: the `type` it draws as,
  * and the members one type alone reads, a line's or a link's `interpolate`,
- * a rect's `height` and a line's `gapBp`. A bare name is the `type`, so
+ * a rect's `height`, a line's `gapBp` and a link's `bandPosition`. A bare name is the `type`, so
  * `mark: "line"` and `mark: { type: "line" }` are one mark.
  *
  * #example
@@ -75,9 +75,11 @@ export const markDefSchema = ConfigurationSchema(
      * `linear`, running from one span's centre to the next, smoother where
      * the spans are few; unset is `step`. A link takes `dome`, a half-ellipse
      * whose apex is the pair's half-width clamped to the band, `arc`, a true
-     * semicircle that may leave it, or `linear`, a straight segment between
-     * the feet, on the baseline or at the `y` value; unset is `dome`. A dome
-     * or arc wider than three view widths becomes a circle whose legs rise
+     * semicircle that may leave it, `nested`, an ellipse inside the band that
+     * never crosses a pair it holds or lies within, so curves cross only
+     * where their pairs do, or `linear`, a straight segment between the
+     * feet, on the baseline or at the `y` value; unset is `dome`. A curve
+     * wider than three view widths becomes a circle whose legs rise
      * from each foot, unless its `y` lies inside the axis: then, past about
      * 1.6 view widths, it climbs from each foot and runs level between them.
      */
@@ -85,7 +87,7 @@ export const markDefSchema = ConfigurationSchema(
       type: 'maybeStringEnum',
       model: types.enumeration('MarkInterpolation', [...MARK_INTERPOLATIONS]),
       description:
-        'step or linear for a line, dome, arc or linear for a link; unset is step or dome',
+        'step or linear for a line, dome, arc, nested or linear for a link; unset is step or dome',
     },
     /**
      * #slot
@@ -104,6 +106,17 @@ export const markDefSchema = ConfigurationSchema(
     gapBp: {
       type: 'maybeNumber',
       description: 'bp a line breaks across; unset follows a window step',
+    },
+    /**
+     * #slot
+     * How far across its base each foot of a `link` stands, Vega-Lite's
+     * `bandPosition`: unset or 0 is the base's left edge, where a breakpoint
+     * between two bases lies, and 0.5 its centre, for a pair of bases. Read by
+     * a link alone.
+     */
+    bandPosition: {
+      type: 'maybeNumber',
+      description: 'where on its base a link foot stands, 0.5 the centre',
     },
   },
   { shorthand: 'type', writes: 'members', closed: true },

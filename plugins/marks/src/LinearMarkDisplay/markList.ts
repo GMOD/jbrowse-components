@@ -215,6 +215,8 @@ export interface MarkEntry {
   valued: boolean
   /** How a link rises, in the link shape's words. */
   linkShape: LinkParams['linkShape']
+  /** How far across its base each foot of a link stands, its left edge when absent. */
+  bandPosition?: number
   /** How a line joins its values; `step` when absent. */
   interpolate?: LineInterpolation
 }
@@ -363,6 +365,20 @@ function valuedParams(s: MarkRenderState, d: MarkRegionData, i: number) {
   }
 }
 
+// The regions with every foot moved `bandPosition` of a base along the genome:
+// a foot's bp is a whole number, so the shift is the regions' own.
+function footRegions(
+  regions: readonly LinkRegion[],
+  bandPosition: number | undefined,
+) {
+  return bandPosition
+    ? regions.map(r => ({
+        ...r,
+        anchorPx: r.anchorPx + bandPosition * r.signedPxPerBp,
+      }))
+    : regions
+}
+
 /** What mark `i`'s link draws under, as its pass and the text layer read it. */
 export function linkParamsOf(
   entry: MarkEntry,
@@ -372,7 +388,7 @@ export function linkParamsOf(
 ): LinkParams {
   return {
     ...valuedParams(s, d, i),
-    regions: s.linkRegions,
+    regions: footRegions(s.linkRegions, entry.bandPosition),
     linkShape: entry.linkShape,
     valued: entry.valued,
     sizePx: s.markSizes[i]!,

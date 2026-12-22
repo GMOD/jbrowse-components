@@ -322,7 +322,7 @@ const markSchema = ConfigurationSchema(
      * What the mark draws, a [](/docs/config/markdef) object or its `type`
      * alone: `bar`, `point`, `rule`, `line`, `rect`, `text` or `link`, with
      * the members one type reads, a line's or a link's `interpolate`, a
-     * rect's `height` and a line's `gapBp`.
+     * rect's `height`, a line's `gapBp` and a link's `bandPosition`.
      */
     mark: markDefSchema,
     /**

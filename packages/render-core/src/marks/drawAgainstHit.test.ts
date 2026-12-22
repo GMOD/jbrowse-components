@@ -623,6 +623,7 @@ describe('link: every stroked curve answers its own hit, in both orientations', 
   test.each<[string, Partial<LinkParams>]>([
     ['dome', {}],
     ['arc', { linkShape: 'arc' }],
+    ['nested', { linkShape: 'nested' }],
     ['valued', { valued: true }],
     ['inset', { valued: true, insetPx: 6 }],
     [

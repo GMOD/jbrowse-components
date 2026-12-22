@@ -6958,6 +6958,10 @@ export const configManifest: ConfigManifest = {
                     {
                       "name": "gapBp",
                       "type": "(number | undefined)"
+                    },
+                    {
+                      "name": "bandPosition",
+                      "type": "(number | undefined)"
                     }
                   ],
                   "schema": "MarkDef",
@@ -10121,6 +10125,10 @@ export const configManifest: ConfigManifest = {
                 {
                   "name": "gapBp",
                   "type": "(number | undefined)"
+                },
+                {
+                  "name": "bandPosition",
+                  "type": "(number | undefined)"
                 }
               ],
               "schema": "MarkDef",
@@ -11231,6 +11239,10 @@ export const configManifest: ConfigManifest = {
                 {
                   "name": "gapBp",
                   "type": "(number | undefined)"
+                },
+                {
+                  "name": "bandPosition",
+                  "type": "(number | undefined)"
                 }
               ],
               "schema": "MarkDef",
@@ -12339,6 +12351,10 @@ export const configManifest: ConfigManifest = {
                 },
                 {
                   "name": "gapBp",
+                  "type": "(number | undefined)"
+                },
+                {
+                  "name": "bandPosition",
                   "type": "(number | undefined)"
                 }
               ],

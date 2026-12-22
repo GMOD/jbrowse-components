@@ -320,7 +320,12 @@ export function markEntryOf(
         ? 'line'
         : interpolate === 'arc'
           ? 'arc'
-          : 'dome',
+          : interpolate === 'nested'
+            ? 'nested'
+            : 'dome',
+    ...(type === 'link' && mark.mark.bandPosition
+      ? { bandPosition: mark.mark.bandPosition }
+      : {}),
     interpolate: interpolate === 'linear' ? 'linear' : 'step',
   }
 }

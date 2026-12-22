@@ -63,7 +63,7 @@ export const MARK_RULES = {
   'unread-channel': 'warning',
   /** An `encoding.size` or `encoding.strokeWidth` on a mark that draws no point, rule or line and strokes no link. */
   'unread-size': 'warning',
-  /** A `mark` member its type does not read: an `interpolate` off a line or a link, a `height` off a rect, a `gapBp` off a `linear` line. */
+  /** A `mark` member its type does not read: an `interpolate` off a line or a link, a `height` off a rect, a `gapBp` off a `linear` line, a `bandPosition` off a link. */
   'unread-mark-member': 'warning',
   /** An `interpolate` the mark's type does not draw, such as `dome` on a line, which then draws its default. */
   'mark-interpolate': 'warning',
@@ -858,6 +858,7 @@ function ownProblems(
     interpolate: def.interpolate !== undefined,
     height: band !== undefined && band !== DEFAULT_HEIGHT_BAND,
     gapBp: def.gapBp !== undefined,
+    bandPosition: def.bandPosition !== undefined,
   }
   for (const member of MARK_MEMBERS) {
     if (writes[member] && !spec.members?.includes(member)) {

@@ -775,3 +775,75 @@ describe('a row table between the instance key and the band it draws on', () => 
     expect(i32[iface.UNIFORM_OFFSET_I32.rowTableKeys]).toBe(-1)
   })
 })
+
+describe('nested', () => {
+  const nested: LinkParams = { ...params, linkShape: 'nested' }
+
+  // The drawn height of a pair's curve at canvas x, off its own ink box.
+  function heightAt(x: number, x2: number, at: number, p = nested) {
+    const c = channels([{ x, x2 }])
+    const { rise } = linkApex(c, block, frame, p, 0)!
+    const half = (x2 - x) / 2
+    return rise * Math.sqrt(Math.max(1 - ((at - (x + x2) / 2) / half) ** 2, 0))
+  }
+
+  function crosses(
+    outer: [number, number],
+    inner: [number, number],
+    p = nested,
+  ) {
+    const steps = 200
+    return Array.from(
+      { length: steps - 1 },
+      (_, k) => inner[0] + ((k + 1) * (inner[1] - inner[0])) / steps,
+    ).some(at => heightAt(...inner, at, p) > heightAt(...outer, at, p) + 1e-9)
+  }
+
+  const holds: [[number, number], [number, number]][] = [
+    [
+      [100, 400],
+      [110, 300],
+    ],
+    [
+      [110, 300],
+      [120, 200],
+    ],
+    [
+      [0, 1000],
+      [1, 999],
+    ],
+    [
+      [0, 1000],
+      [0, 40],
+    ],
+    [
+      [100, 110],
+      [101, 104],
+    ],
+  ]
+
+  test.each(holds)('a pair at %j stays over the one at %j', (outer, inner) => {
+    expect(crosses(outer, inner)).toBe(false)
+  })
+
+  test('a dome crosses a pair it holds, which is what nested is for', () => {
+    expect(crosses([100, 600], [110, 400], params)).toBe(true)
+    expect(crosses([100, 600], [110, 400])).toBe(false)
+  })
+
+  test('pairs that cross still draw curves that cross', () => {
+    const over = (at: number) => heightAt(100, 300, at) - heightAt(200, 500, at)
+    expect(over(201)).toBeGreaterThan(0)
+    expect(over(299)).toBeLessThan(0)
+  })
+
+  test('the widest pair short of a far circle peaks at the top of the band', () => {
+    // 3 view widths is a half-width of 150 on a 100 px canvas
+    const narrow = { canvasWidth: 100, canvasHeight: 100 }
+    const apex = (x2: number) =>
+      linkApex(channels([{ x: 0, x2 }]), block, narrow, nested, 0)
+    expect(apex(300)!.rise).toBeCloseTo(100)
+    expect(apex(301)).toBeUndefined()
+    expect(apex(20)!.rise).toBeCloseTo(10)
+  })
+})

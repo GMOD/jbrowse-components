@@ -10481,7 +10481,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               }
             },
             "interpolate": {
-              "description": "step or linear for a line, dome, arc or linear for a link; unset is step or dome.",
+              "description": "step or linear for a line, dome, arc, nested or linear for a link; unset is step or dome.",
               "if": {
                 "type": "null"
               },
@@ -10490,7 +10490,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "step",
                   "linear",
                   "dome",
-                  "arc"
+                  "arc",
+                  "nested"
                 ]
               }
             },
@@ -10504,6 +10505,15 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "gapBp": {
               "description": "bp a line breaks across; unset follows a window step.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "number"
+              }
+            },
+            "bandPosition": {
+              "description": "where on its base a link foot stands, 0.5 the centre.",
               "if": {
                 "type": "null"
               },

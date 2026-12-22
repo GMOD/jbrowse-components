@@ -17,6 +17,7 @@ import {
   LINK_SHAPE_ARC,
   LINK_SHAPE_DOME,
   LINK_SHAPE_LINE,
+  LINK_SHAPE_NESTED,
   LINK_SIZE_CONSTANT,
   LINK_SIZE_SCALED,
   LINK_STEM_PX,
@@ -110,7 +111,7 @@ export interface LinkSizeScale {
   range: [number, number]
 }
 
-export type LinkShape = 'dome' | 'arc' | 'line'
+export type LinkShape = 'dome' | 'arc' | 'nested' | 'line'
 
 export interface LinkParams extends RowParams, MarkValueScale {
   /** The quantitative color scale, for a link whose color is a ramp or a threshold. */
@@ -118,8 +119,9 @@ export interface LinkParams extends RowParams, MarkValueScale {
   /** The view's displayed regions, indexed as `x2Region` and the block's own index are. */
   regions: readonly LinkRegion[]
   /**
-   * `dome` clamps the apex to the band; `arc` is a true semicircle; `line` is
-   * a straight segment at the apex height.
+   * `dome` clamps the apex to the band; `arc` is a true semicircle; `nested`
+   * keeps a pair inside another from crossing it; `line` is a straight segment
+   * at the apex height.
    */
   linkShape: LinkShape
   /** How far a stem rises from a foot whose mate lies on no displayed region. */
@@ -278,12 +280,15 @@ function curveSegments(params: LinkParams) {
 // The curve's strip, then the two feet's six vertices each.
 const FOOT_STRIP_VERTS = 12
 
+const LINK_SHAPE_CODES: Record<LinkShape, number> = {
+  dome: LINK_SHAPE_DOME,
+  arc: LINK_SHAPE_ARC,
+  nested: LINK_SHAPE_NESTED,
+  line: LINK_SHAPE_LINE,
+}
+
 function linkShapeCode(shape: LinkShape) {
-  return shape === 'arc'
-    ? LINK_SHAPE_ARC
-    : shape === 'line'
-      ? LINK_SHAPE_LINE
-      : LINK_SHAPE_DOME
+  return LINK_SHAPE_CODES[shape]
 }
 
 // Whether instance `i`'s ink can reach [lo, hi] horizontally, off its two feet
@@ -414,6 +419,7 @@ function placeCurve(c: LinkChannels, g: LinkFrame, i: number) {
     g.shape,
     g.valued,
     valuePx,
+    g.screenW,
   )
   if (g.shape === LINK_SHAPE_LINE) {
     g.kind = KIND_LINE

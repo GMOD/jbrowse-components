@@ -581,20 +581,50 @@ below. Write them out to add more: a color by type, a stroke by score, a shape:
 
 The apex of a link is its half-width, clamped to the band under
 `"mark": { "type": "link", "interpolate": "dome" }` (the default) and a true
-semicircle under `"arc"`; a `y` puts it at a value on the display's axis
-instead, so a link plotted by its score rises to it. `"linear"` draws a straight
-segment between the two ends, on the baseline or at the `y` value. A pair wider
-than three screens straightens into a leg rising from each end, and a mate the
-view does not show draws a short stem at the end it does. Where the `mate` step
-read a direction for an end, as it does from a breakend `ALT`, the link draws a
-short foot there, lying over the side of the junction the rearranged sequence
-keeps. A link responds to a hover or a click along its stroke, and the SVG
-export writes it as a path.
+semicircle under `"arc"`, and under `"nested"` it grows as the square root of
+the width ([RNA base pairs](#rna-base-pairs)); a `y` puts it at a value on the
+display's axis instead, so a link plotted by its score rises to it. `"linear"`
+draws a straight segment between the two ends, on the baseline or at the `y`
+value. A pair wider than three screens straightens into a leg rising from each
+end, and a mate the view does not show draws a short stem at the end it does.
+Where the `mate` step read a direction for an end, as it does from a breakend
+`ALT`, the link draws a short foot there, lying over the side of the junction
+the rearranged sequence keeps. A link responds to a hover or a click along its
+stroke, and the SVG export writes it as a path.
 
 A `text` mark naming no `y` labels the link on its two ends: each label sits
 just inside the apex of its curve, or just over it where the curve is too small
 to hold it. A pair wide enough to straighten into legs has no apex on the band
 and prints no label.
+
+### RNA base pairs
+
+Clamped to the band, a wide `dome` can cross a pair nested inside it, and a
+crossing in an RNA arc plot means a pseudoknot. `"interpolate": "nested"` draws
+every pair inside the band with a pair always clear of the ones it holds, so two
+curves cross only where their pairs do. `bandPosition`, Vega-Lite's name, says
+how far across its base each foot stands: 0.5 is the centre, and unset is the
+left edge, where the breakpoint of a structural variant lies.
+
+```json
+{
+  "mark": { "type": "link", "interpolate": "nested", "bandPosition": 0.5 },
+  "transform": [
+    { "type": "formula", "expr": "jexl:feature.end-1", "as": "pairedBase" }
+  ],
+  "encoding": {
+    "x2": "pairedBase",
+    "color": {
+      "field": "score",
+      "scale": { "type": "linear", "domainMin": 0, "domainMax": 1 }
+    }
+  }
+}
+```
+
+The feature here runs from its first paired base through its second, so the
+second base starts at `end` minus 1. The same features under
+`{ "type": "coverage" }` on a `bar` mark are the structure's mountain plot.
 
 ## Facets
 
@@ -977,7 +1007,7 @@ each reported under its id:
 | `unwritten-y` | error | A `y` naming a field that no `aggregate` or `coverage` step before it writes. |
 | `unread-channel` | warning | A channel the mark's type does not read, such as `y` on a `rect`, a `size` on a rule, whose width is `strokeWidth`, or a size field on a point. |
 | `unread-size` | warning | An `encoding.size` or `encoding.strokeWidth` on a mark that draws no point, rule or line and strokes no link. |
-| `unread-mark-member` | warning | A `mark` member its type does not read: an `interpolate` off a line or a link, a `height` off a rect, a `gapBp` off a `linear` line. |
+| `unread-mark-member` | warning | A `mark` member its type does not read: an `interpolate` off a line or a link, a `height` off a rect, a `gapBp` off a `linear` line, a `bandPosition` off a link. |
 | `mark-interpolate` | warning | An `interpolate` the mark's type does not draw, such as `dome` on a line, which then draws its default. |
 | `threshold-cuts` | warning | Threshold cuts that repeat, leaving an interval no value falls in. |
 | `threshold-no-cuts` | warning | A threshold color naming no cut, so every value paints one color. |

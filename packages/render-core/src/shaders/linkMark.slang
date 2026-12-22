@@ -22,13 +22,13 @@
 // a straight segment at the apex height instead, GenomeSpy's fourth link shape.
 //
 // The apex is a value on the display's y scale where the mark names one, else
-// the pair's own half-width, clamped to the band under `dome` and left to
-// leave it under `arc`. A reversed scale puts the baseline at the band's top
-// and the curve below it.
+// the pair's own half-width, clamped to the band under `dome`, left to
+// leave it under `arc`, and growing as its square root under `nested`. A
+// reversed scale puts the baseline at the band's top and the curve below it.
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! coverage: analytic
-//! export-consts: LINK_SHAPE_DOME, LINK_SHAPE_ARC, LINK_SHAPE_LINE, LINK_LINE_MIN_PX, LINK_NO_REGION, LINK_ELSEWHERE, LINK_MAX_REGIONS, LINK_STEM_PX, LINK_FOOT_PX, LINK_FAR_SCREEN_WIDTHS, LINK_ARCH_FLAT_RATIO, LINK_ARCH_VIEW_SHARE, LINK_SIZE_CONSTANT, LINK_SIZE_SCALED, LINK_NO_SIZE, LINK_CURVE_SEGMENTS
+//! export-consts: LINK_SHAPE_DOME, LINK_SHAPE_ARC, LINK_SHAPE_LINE, LINK_SHAPE_NESTED, LINK_LINE_MIN_PX, LINK_NO_REGION, LINK_ELSEWHERE, LINK_MAX_REGIONS, LINK_STEM_PX, LINK_FOOT_PX, LINK_FAR_SCREEN_WIDTHS, LINK_ARCH_FLAT_RATIO, LINK_ARCH_VIEW_SHARE, LINK_SIZE_CONSTANT, LINK_SIZE_SCALED, LINK_NO_SIZE, LINK_CURVE_SEGMENTS
 //! js-export: linkApexPx, linkApexHeld, linkRadiiPx, linkIsArch, linkIsFar, linkArchInwardPx, linkStrokeWidthPx, linkValuePx, linkBaseYPx, linkFootLenPx, linkFootDir
 
 import antialias;
@@ -51,6 +51,7 @@ static const float PI = 3.14159265359;
 public static const int LINK_SHAPE_DOME = 0;
 public static const int LINK_SHAPE_ARC = 1;
 public static const int LINK_SHAPE_LINE = 2;
+public static const int LINK_SHAPE_NESTED = 3;
 // The shortest segment a `line` draws, widened about its midpoint, so a pair
 // under a pixel apart still paints.
 public static const float LINK_LINE_MIN_PX = 2.5;
@@ -198,13 +199,26 @@ public float linkValuePx(float value, float domainMin, float domainMax, float h,
   return h - insetValueYPx(value, domainMin, domainMax, h, scaleType, insetPx, symlogConstant);
 }
 
+// The apex of a `nested` pair: its half-width up to a knee, and past it the
+// square root that brings the widest pair short of a far circle to the band's
+// reach. Over [a, b] of half-width w and apex h the curve's height squared at x
+// is h^2/w times the harmonic mean of x - a and b - x. That mean only grows as
+// the feet move outward and h^2/w never falls as w grows, so a pair holding
+// another draws over it at every x and the two never cross. The knee reads no
+// stroke width: one that differed between two pairs would break the ordering.
+public float linkNestedApexPx(float halfWidthPx, float reachPx, float screenWidthPx) {
+  float knee = 2.0 * reachPx * reachPx / (LINK_FAR_SCREEN_WIDTHS * screenWidthPx);
+  return sqrt(halfWidthPx * min(halfWidthPx, knee));
+}
+
 // The apex height of a pair's centreline, in CSS px above the baseline. A dome
 // stops half its stroke short of the band's top, so its thickest arc stays on
 // the canvas.
-public float linkApexPx(float halfWidthPx, float reachPx, float strokeHalfPx, int linkShape, int valued, float valuePx) {
+public float linkApexPx(float halfWidthPx, float reachPx, float strokeHalfPx, int linkShape, int valued, float valuePx, float screenWidthPx) {
   if (valued != 0) { return valuePx; }
   if (linkShape == LINK_SHAPE_LINE) { return 0.0; }
   if (linkShape == LINK_SHAPE_ARC) { return halfWidthPx; }
+  if (linkShape == LINK_SHAPE_NESTED) { return linkNestedApexPx(halfWidthPx, reachPx, screenWidthPx); }
   return min(halfWidthPx, max(reachPx - strokeHalfPx, 0.0));
 }
 
@@ -317,7 +331,7 @@ LinkVertex curveVertex(LinkInstance inst, LinkEnv e, uint seg, float side) {
     float pairHalf = abs(e.x2Px - e.xPx) * 0.5;
     float valuePx = linkValuePx(inst.y, u.domainMin, u.domainMax, u.rowHeight,
                                 u.valueScaleType, u.insetPx, u.valueSymlogConstant);
-    float apex = linkApexPx(pairHalf, e.reach, e.strokeHalf, u.linkShape, u.valued, valuePx);
+    float apex = linkApexPx(pairHalf, e.reach, e.strokeHalf, u.linkShape, u.valued, valuePx, u.canvasWidth);
     v.radii = linkRadiiPx(pairHalf, apex, u.canvasWidth,
                           linkApexHeld(u.valued, inst.y, u.domainMax));
     float2 ends = float2(min(e.xPx, e.x2Px), max(e.xPx, e.x2Px));

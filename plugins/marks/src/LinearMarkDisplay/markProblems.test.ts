@@ -288,7 +288,18 @@ test("an interpolate the mark's type does not draw is named with what it draws i
   ])
   expect(problems.map(problemText)).toEqual([
     'mark 0 mark.interpolate: a line interpolates step or linear, so dome draws as step',
-    'mark 1 mark.interpolate: a link interpolates dome, arc or linear, so step draws as dome',
+    'mark 1 mark.interpolate: a link interpolates dome, arc, nested or linear, so step draws as dome',
+  ])
+})
+
+test('a bandPosition is a link s alone', () => {
+  expect(
+    found([
+      { mark: { type: 'link', interpolate: 'nested', bandPosition: 0.5 } },
+    ]),
+  ).toEqual([])
+  expect(found([{ mark: { type: 'rect', bandPosition: 0.5 } }])).toEqual([
+    'warning unread-mark-member mark 0 mark.bandPosition',
   ])
 })
 

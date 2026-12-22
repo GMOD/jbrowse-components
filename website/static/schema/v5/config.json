@@ -10183,12 +10183,12 @@
               }
             },
             "interpolate": {
-              "description": "step or linear for a line, dome, arc or linear for a link; unset is step or dome.",
+              "description": "step or linear for a line, dome, arc, nested or linear for a link; unset is step or dome.",
               "if": {
                 "type": "null"
               },
               "else": {
-                "enum": ["step", "linear", "dome", "arc"]
+                "enum": ["step", "linear", "dome", "arc", "nested"]
               }
             },
             "height": {
@@ -10201,6 +10201,15 @@
             },
             "gapBp": {
               "description": "bp a line breaks across; unset follows a window step.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "number"
+              }
+            },
+            "bandPosition": {
+              "description": "where on its base a link foot stands, 0.5 the centre.",
               "if": {
                 "type": "null"
               },

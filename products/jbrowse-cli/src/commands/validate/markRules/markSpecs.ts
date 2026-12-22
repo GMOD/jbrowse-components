@@ -154,8 +154,8 @@ export const MARK_SPECS = {
     farFoot: true,
     px: 'strokeWidth',
     defaultPx: DEFAULT_LINK_STROKE_PX,
-    members: ['interpolate'],
-    interpolations: ['dome', 'arc', 'linear'],
+    members: ['interpolate', 'bandPosition'],
+    interpolations: ['dome', 'arc', 'nested', 'linear'],
   },
 } as const satisfies Record<MarkType, MarkSpec>
 

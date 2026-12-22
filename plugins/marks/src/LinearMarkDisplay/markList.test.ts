@@ -10,7 +10,7 @@ import * as spanShader from '@jbrowse/render-core/shaders/spanMarkIface'
 
 import { findMarkHit } from './findMarkHit.ts'
 import { buildMarkLegend, markColorScales } from './legend.ts'
-import { buildMarkList } from './markList.ts'
+import { buildMarkList, linkParamsOf } from './markList.ts'
 
 import type {
   MarkEntry,
@@ -713,4 +713,20 @@ test("the legend unions categorical tables across regions, keeping the first col
       s.kind === 'categorical' ? s.entries.map(e => e.value) : [],
     ),
   ).toEqual(['exon', 'gene'])
+})
+
+test('a bandPosition moves both feet of a link along the genome, on a reversed region too', () => {
+  const [entry] = entries('link')
+  const linkRegions = [
+    { anchorPx: 0, anchorBp: 100, signedPxPerBp: 10 },
+    { anchorPx: 800, anchorBp: 100, signedPxPerBp: -10 },
+  ]
+  const s = { ...state, linkRegions }
+  const data: MarkRegionData = { layers: [] }
+  const anchors = (bandPosition?: number) =>
+    linkParamsOf({ ...entry!, bandPosition }, 0, s, data).regions.map(
+      r => r.anchorPx,
+    )
+  expect(anchors(0.5)).toEqual([5, 795])
+  expect(anchors()).toEqual([0, 800])
 })

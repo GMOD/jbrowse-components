@@ -31,7 +31,13 @@ export const DEFAULT_MARK_TYPE: MarkType = 'bar'
  * How a line or a link joins its ends. Which of them each type draws, its
  * default first, is `MARK_SPECS`' `interpolations`.
  */
-export const MARK_INTERPOLATIONS = ['step', 'linear', 'dome', 'arc'] as const
+export const MARK_INTERPOLATIONS = [
+  'step',
+  'linear',
+  'dome',
+  'arc',
+  'nested',
+] as const
 export type MarkInterpolation = (typeof MARK_INTERPOLATIONS)[number]
 
 /** How a line joins its values: held across each span, or centre to centre. */
@@ -39,7 +45,12 @@ export type LineInterpolation = Extract<MarkInterpolation, 'step' | 'linear'>
 export const DEFAULT_LINE_INTERPOLATE: LineInterpolation = 'step'
 
 /** The members of a `mark` object one type alone reads, beside its `type`. */
-export const MARK_MEMBERS = ['interpolate', 'height', 'gapBp'] as const
+export const MARK_MEMBERS = [
+  'interpolate',
+  'height',
+  'gapBp',
+  'bandPosition',
+] as const
 export type MarkMember = (typeof MARK_MEMBERS)[number]
 
 /** The fraction of its band a rect fills where its `mark.height.band` is left unwritten. */
@@ -56,6 +67,7 @@ export type MarkDefSnapshot =
       interpolate?: MarkInterpolation
       height?: { band?: number }
       gapBp?: number
+      bandPosition?: number
     }
 
 /** The type a `marks` entry draws, whichever way its `mark` is written. */
