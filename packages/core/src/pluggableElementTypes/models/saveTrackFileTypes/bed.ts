@@ -35,18 +35,27 @@ function extent(feats: Feature[]) {
 // parsed `block`s and a match's aligned `match_part`s.
 const SEGMENT_TYPES = new Set(['exon', 'block', 'match_part'])
 
+function cdsChildren(feature: Feature) {
+  return (feature.get('subfeatures') ?? []).filter(f => f.get('type') === 'CDS')
+}
+
 // A gene arrives as gene -> mRNA -> exon/CDS, and BED has one line per
 // transcript rather than a nesting: descend to the level that owns segments
-// (or bare CDS), and emit that. A feature with no such children is its own
-// single block, which is what a flat BED/bigBed feature already was.
+// (or bare CDS), and emit that. A gene holding several proteins, each a CDS
+// over its own rows, has a line for each. A feature with no such children is its
+// own single block, which is what a flat BED/bigBed feature already was.
 function collectRows(feature: Feature): BedRow[] {
   const subfeatures = feature.get('subfeatures') ?? []
+  const cdsRows = cdsChildren(feature)
+  if (cdsRows.length > 1 && cdsRows.some(f => cdsChildren(f).length > 0)) {
+    return subfeatures
+      .filter(f => cdsRows.includes(f) || f.get('subfeatures')?.length)
+      .flatMap(f => collectRows(f))
+  }
+
   const exons = subfeatures.filter(f => SEGMENT_TYPES.has(f.get('type') ?? ''))
-  const cdsRows = subfeatures.filter(f => f.get('type') === 'CDS')
   const cds =
-    subfeatures.length === 0 && feature.get('type') === 'CDS'
-      ? [feature]
-      : cdsRows
+    cdsRows.length === 0 && feature.get('type') === 'CDS' ? [feature] : cdsRows
 
   if (exons.length === 0 && cds.length === 0 && subfeatures.length > 0) {
     return subfeatures.flatMap(f => collectRows(f))

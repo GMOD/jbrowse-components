@@ -229,4 +229,82 @@ describe('BED export', () => {
       '0,200,',
     ])
   })
+
+  it('writes a gene holding several proteins as a row for each, over its own CDS rows', () => {
+    const cds = (id: string, start: number, end: number, more = {}) => ({
+      id,
+      uniqueId: id,
+      type: 'CDS',
+      start,
+      end,
+      ...more,
+    })
+    const f = createFeature({
+      id: 'E1A',
+      refName: 'v',
+      start: 50,
+      end: 900,
+      strand: 1,
+      type: 'gene',
+      subfeatures: [
+        cds('A', 100, 800, {
+          subfeatures: [cds('a0', 100, 400), cds('a1', 600, 800)],
+        }),
+        { uniqueId: 'i', type: 'intron', start: 400, end: 600 },
+        cds('B', 100, 700, {
+          subfeatures: [
+            { uniqueId: 'p', type: 'mat_peptide', start: 100, end: 300 },
+          ],
+        }),
+        {
+          id: 'T',
+          uniqueId: 'T',
+          type: 'mRNA',
+          start: 50,
+          end: 900,
+          subfeatures: [{ uniqueId: 'e', type: 'exon', start: 50, end: 900 }],
+        },
+      ],
+    })
+    expect(
+      rows(stringifyBED({ features: [f] })).map(r => [
+        r[3],
+        r[1],
+        r[2],
+        r[6],
+        r[7],
+        r[10],
+        r[11],
+      ]),
+    ).toEqual([
+      ['A', '100', '800', '100', '800', '300,200,', '0,500,'],
+      ['B', '100', '700', '100', '700', '600,', '0,'],
+      ['T', '50', '900', '50', '50', '850,', '0,'],
+    ])
+  })
+
+  it('writes a gene of one CDS over its own rows as the gene', () => {
+    const f = createFeature({
+      id: 'gag-pol',
+      refName: 'v',
+      start: 100,
+      end: 900,
+      type: 'gene',
+      subfeatures: [
+        {
+          uniqueId: 'pp',
+          type: 'CDS',
+          start: 100,
+          end: 900,
+          subfeatures: [
+            { uniqueId: 'p0', type: 'CDS', start: 100, end: 400 },
+            { uniqueId: 'p1', type: 'CDS', start: 399, end: 900 },
+          ],
+        },
+      ],
+    })
+    expect(rows(stringifyBED({ features: [f] })).map(r => r[3])).toEqual([
+      'gag-pol',
+    ])
+  })
 })
