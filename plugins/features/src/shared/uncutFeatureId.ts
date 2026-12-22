@@ -16,7 +16,7 @@ const PICK_LISTS = ['soloFeatureIds', 'hiddenFeatureIds', 'expandedGeneIds']
  * once: 5.0.0-rc.2 stored the id of whichever piece was clicked.
  */
 export function withUncutPicks(snap: Record<string, unknown>) {
-  const lists = PICK_LISTS.flatMap(key => {
+  const lists = PICK_LISTS.flatMap((key): [string, unknown[]][] => {
     const ids: unknown = snap[key]
     return Array.isArray(ids)
       ? [
