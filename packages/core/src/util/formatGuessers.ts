@@ -3,6 +3,7 @@ import {
   matchFormat,
   resolveIndexType,
   trackTypeForAdapter,
+  withSuffix,
 } from '@jbrowse/add-track-core'
 
 import { getFileName } from './getFileName.ts'
@@ -18,7 +19,7 @@ import type { AdapterSpec, FormatEntry } from '@jbrowse/add-track-core'
  */
 export function makeIndex(location: FileLocation, suffix: string) {
   if ('uri' in location) {
-    return { ...location, uri: location.uri + suffix }
+    return { ...location, uri: withSuffix(location.uri, suffix) }
   } else if ('localPath' in location) {
     return { ...location, localPath: location.localPath + suffix }
   } else {

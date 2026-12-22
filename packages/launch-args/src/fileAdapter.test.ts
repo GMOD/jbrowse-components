@@ -109,6 +109,12 @@ describe('the index sitting beside the data file', () => {
     )
   })
 
+  it('names the index of a bgzipped URL no format claims before its query', () => {
+    expect(siblingSidecar('https://x.test/gwas.tsv.gz?sig=A', '.tbi')).toBe(
+      'https://x.test/gwas.tsv.gz.tbi?sig=A',
+    )
+  })
+
   it('types an index by its name, not its query', () => {
     expect(
       guessTrack({

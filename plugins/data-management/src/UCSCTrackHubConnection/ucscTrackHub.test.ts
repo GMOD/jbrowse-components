@@ -43,6 +43,24 @@ test('generateTracks resolves bigDataUrl + index against a local trackDb', () =>
   })
 })
 
+test('generateTracks names the index of a signed URL before its query', () => {
+  const tracks = generateTracks({
+    trackDb: new TrackDbFile(`track signedBam
+type bam
+shortLabel BAM
+longLabel BAM alignments
+bigDataUrl https://x.org/tiny.bam?sig=a
+`),
+    trackDbLoc: uri('https://x.org/volvox/trackDb.txt'),
+    assemblyName: 'volvox',
+  })
+  expect(tracks[0]).toMatchObject({
+    adapter: {
+      index: { location: { uri: 'https://x.org/tiny.bam.bai?sig=a' } },
+    },
+  })
+})
+
 test('generateTracks derives category from ancestor container shortLabels', () => {
   // a superTrack container whose child sets no `group`: the folder name must
   // come from the parent shortLabel, not be dropped

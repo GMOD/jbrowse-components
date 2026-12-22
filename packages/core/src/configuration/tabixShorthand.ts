@@ -1,5 +1,5 @@
 import { isPlainObject } from '../util/objectUtils.ts'
-import { fillLocations } from './fillLocations.ts'
+import { fillLocations, siblingUri } from './fillLocations.ts'
 import { indexSuffix, isCsiLocation } from './indexType.ts'
 
 import type { IndexType, SiblingIndexType } from './indexType.ts'
@@ -43,10 +43,7 @@ export function indexSnapshot(
   const indexType = requestedIndexType(snap, fallback)
   return {
     indexType,
-    location: {
-      uri: `${snap.uri}${indexSuffix(indexType)}`,
-      baseUri: snap.baseUri,
-    },
+    location: siblingUri(snap, indexSuffix(indexType)),
     ...(isPlainObject(snap.index) ? snap.index : {}),
   }
 }

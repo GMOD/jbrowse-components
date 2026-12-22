@@ -1,3 +1,5 @@
+import { withSuffix } from './formats.ts'
+
 export interface LooseTrackInput {
   uri: string
   index?: string
@@ -31,5 +33,5 @@ export function looseIndexUri({
   index,
   csi,
 }: Pick<LooseTrackInput, 'uri' | 'index' | 'csi'>) {
-  return csi && !index ? `${uri}.csi` : index
+  return csi && !index ? withSuffix(uri, '.csi') : index
 }

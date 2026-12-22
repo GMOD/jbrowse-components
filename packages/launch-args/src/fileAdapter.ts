@@ -8,6 +8,7 @@ import {
   resolveIndexType,
   sidecarCandidateNames,
   trackTypeForAdapter,
+  withSuffix,
 } from '@jbrowse/add-track-core'
 
 import type { AdapterSpec } from '@jbrowse/add-track-core'
@@ -44,14 +45,6 @@ for (const { spec } of formats) {
   }
 }
 
-// `location` before and after the query of a URL whose path names a known file
-function splitQuery(location: string) {
-  const at = /^https?:/i.test(location) ? location.search(/[?#]/) : -1
-  return at !== -1 && matchFormat(fileNameOf(location))
-    ? { base: location.slice(0, at), query: location.slice(at) }
-    : { base: location, query: '' }
-}
-
 /**
  * The sidecar actually sitting beside `location`, or the conventional name when
  * none of the spellings is there — so a missing index still reports the file
@@ -60,15 +53,12 @@ function splitQuery(location: string) {
  * Probed with `existsSync`, which is false for every candidate of a URL and so
  * leaves a remote track with exactly the conventional guess it had before this
  * existed. A remote `.csi` still wants `--indexFile`.
- *
- * A URL's query follows the index's name as it does the file's, so
- * `x.bam?raw=1` has `x.bam.bai?raw=1`. Where the path names no known file the
- * query may be what does (`get?file=x.bam`), and the suffix goes at the end.
  */
 export function siblingSidecar(location: string, suffix: string) {
-  const { base, query } = splitQuery(location)
-  const candidates = sidecarCandidateNames(base, suffix)
-  return candidates.find(c => fs.existsSync(c)) ?? `${candidates[0]}${query}`
+  return (
+    sidecarCandidateNames(location, suffix).find(c => fs.existsSync(c)) ??
+    withSuffix(location, suffix)
+  )
 }
 
 interface SpecContext {

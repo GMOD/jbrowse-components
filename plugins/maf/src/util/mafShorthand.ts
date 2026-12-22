@@ -1,4 +1,8 @@
-import { fillLocations, tabixIndexSnapshot } from '@jbrowse/core/configuration'
+import {
+  fillLocations,
+  siblingUri,
+  tabixIndexSnapshot,
+} from '@jbrowse/core/configuration'
 
 type Snapshot = Record<string, unknown>
 
@@ -30,7 +34,7 @@ export function expandMafShorthand(
 }
 
 export function taiIndexSlot(snap: Snapshot) {
-  return { taiLocation: { uri: `${snap.uri}.tai`, baseUri: snap.baseUri } }
+  return { taiLocation: siblingUri(snap, '.tai') }
 }
 
 export function tabixIndexSlot(snap: Snapshot) {

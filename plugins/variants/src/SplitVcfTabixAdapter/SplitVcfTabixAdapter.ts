@@ -1,6 +1,10 @@
 import { TabixIndexedFile } from '@gmod/tabix'
 import VcfParser from '@gmod/vcf'
-import { fileNameOf, indexTypeNamedBy } from '@jbrowse/add-track-core'
+import {
+  fileNameOf,
+  indexTypeNamedBy,
+  withSuffix,
+} from '@jbrowse/add-track-core'
 import { indexSuffix } from '@jbrowse/core/configuration'
 import {
   BaseFeatureDataAdapter,
@@ -70,7 +74,7 @@ export default class SplitVcfTabixAdapter extends BaseFeatureDataAdapter<SplitVc
       'uri' in vcfGzLocation
         ? {
             locationType: 'UriLocation' as const,
-            uri: `${vcfGzLocation.uri}${indexSuffix(indexType)}`,
+            uri: withSuffix(vcfGzLocation.uri, indexSuffix(indexType)),
             baseUri: vcfGzLocation.baseUri,
           }
         : undefined

@@ -34,6 +34,20 @@ describe('convertTrackConfig', () => {
     expect(result.adapter?.index?.indexType).toBeUndefined()
   })
 
+  it('names the index of a signed URL before its query', () => {
+    const result = convertTrackConfig(
+      track({
+        label: 'my_bam',
+        urlTemplate: 'https://x.test/reads.bam?sig=a',
+        storeClass: 'JBrowse/Store/SeqFeature/BAM',
+      }),
+      dataRoot,
+    )
+    expect(result.adapter?.index?.location).toEqual(
+      at('https://x.test/reads.bam.bai?sig=a'),
+    )
+  })
+
   it('converts BAM track with explicit baiUrlTemplate', () => {
     const result = convertTrackConfig(
       track({

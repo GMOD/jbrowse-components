@@ -511,6 +511,31 @@ export function fileNameOf(location: string) {
 }
 
 /**
+ * `location` before and after the query of a URL whose path names a data file.
+ * A path plainly on disk may hold a `?` or `#`, and in `get?file=x.bam` the
+ * query is what names the file, so neither is split.
+ */
+export function splitQuery(location: string) {
+  const onDisk = isLocalPath(location) || /^file:/i.test(location)
+  const at = onDisk ? -1 : location.search(/[?#]/)
+  const name = fileNameOf(location)
+  return at !== -1 &&
+    (matchFormat(name) || isGzipName(name) || searchIndexAdapterTypeOf(name))
+    ? { base: location.slice(0, at), query: location.slice(at) }
+    : { base: location, query: '' }
+}
+
+/**
+ * The file beside `location` named by appending `suffix`. A URL's query
+ * follows the new name as it does the file's: `x.bam?raw=1` has
+ * `x.bam.bai?raw=1`.
+ */
+export function withSuffix(location: string, suffix: string) {
+  const { base, query } = splitQuery(location)
+  return `${base}${suffix}${query}`
+}
+
+/**
  * The flat sidecar `fileName` is of the table's formats (a `.fai`, a `.gzi`, a
  * `.crai`), if it is one.
  */

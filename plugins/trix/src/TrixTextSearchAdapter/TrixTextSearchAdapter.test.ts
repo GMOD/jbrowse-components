@@ -23,6 +23,14 @@ describe('normalizeSnapshot uri shorthand', () => {
     expect(snap).not.toHaveProperty('metaFilePath')
   })
 
+  it('derives the ixx sibling before the query of a signed URL', () => {
+    expect(
+      normalizeSnapshot({ uri: 'https://x.test/hg38.ix?sig=a' }),
+    ).toMatchObject({
+      ixxLocation: { uri: 'https://x.test/hg38.ixx?sig=a' },
+    })
+  })
+
   it('leaves explicit file paths untouched when no uri given', () => {
     const snap = { type: 'TrixTextSearchAdapter', ixLocation: { uri: 'a.ix' } }
     expect(normalizeSnapshot(snap)).toBe(snap)

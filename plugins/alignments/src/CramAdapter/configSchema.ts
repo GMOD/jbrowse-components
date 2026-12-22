@@ -1,4 +1,8 @@
-import { ConfigurationSchema, fillLocations } from '@jbrowse/core/configuration'
+import {
+  ConfigurationSchema,
+  fillLocations,
+  siblingUri,
+} from '@jbrowse/core/configuration'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -9,10 +13,7 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
           uri: snap.uri,
           baseUri: snap.baseUri,
         },
-        craiLocation: {
-          uri: `${snap.uri}.crai`,
-          baseUri: snap.baseUri,
-        },
+        craiLocation: siblingUri(snap, '.crai'),
       })
     : snap
 }

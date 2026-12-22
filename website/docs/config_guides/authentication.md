@@ -349,11 +349,10 @@ them:
 
 Range requests work, because `Range` is not a header a presigned URL signs.
 
-- **Name the index yourself.** The `uri` shorthand appends `.bai` after the
-  signature parameters, which the bucket rejects.
-- **Choose the file type yourself.** A signed URL ends in signature parameters,
-  not `.bam`, so the Add track form guesses nothing; pick the type in the form
-  or write the adapter `type` as above.
+- **Name the index yourself.** The `uri` shorthand looks for `sample.bam.bai`
+  with the BAM's own signature, which covers the BAM alone, so the bucket
+  rejects it. A token covering a whole container, such as an Azure container
+  SAS, opens both files and works in the shorthand.
 - **The link expires.** Seven days is the maximum, and a URL signed with
   temporary credentials expires with the session that signed it. Any saved
   session or share link holding one stops working then.

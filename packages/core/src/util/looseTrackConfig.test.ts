@@ -93,6 +93,12 @@ test('csi: true beside a whole-track uri names the .csi beside the file', () => 
   expect(conf.adapter).toMatchObject({
     index: { location: uri('reads.bam.csi') },
   })
+  expect(
+    guessTrackConf({ uri: 'https://x.test/r.bam?sig=a', csi: true }, pm)
+      .adapter,
+  ).toMatchObject({
+    index: { location: uri('https://x.test/r.bam.csi?sig=a') },
+  })
   expect(conf).not.toHaveProperty('csi')
 
   const named = guessTrackConf(

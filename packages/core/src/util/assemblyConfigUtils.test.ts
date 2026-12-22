@@ -382,6 +382,16 @@ describe('applyPrimaryFile', () => {
     })
   })
 
+  test('prefills sidecars before the query of a signed URL', () => {
+    const s = applyPrimaryFile(initialFormState(), {
+      uri: 'https://example.com/hg38.fa?sig=a',
+      locationType: 'UriLocation',
+    })
+    expect(s.faiLocation).toMatchObject({
+      uri: 'https://example.com/hg38.fa.fai?sig=a',
+    })
+  })
+
   test('does not overwrite a sidecar the user already set', () => {
     const s = applyPrimaryFile(
       { ...initialFormState(), faiLocation: fai },

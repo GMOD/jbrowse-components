@@ -90,7 +90,7 @@ export {
   keyedInForce,
   staleKeyedMembers,
 } from '@jbrowse/add-track-core'
-export { fillLocations } from './fillLocations.ts'
+export { fillLocations, siblingUri } from './fillLocations.ts'
 export {
   applyRetiredSpellings,
   canonicalSpelling,

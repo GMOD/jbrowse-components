@@ -1,4 +1,4 @@
-import { indexCandidateNames } from '@jbrowse/add-track-core'
+import { indexCandidateNames, splitQuery } from '@jbrowse/add-track-core'
 
 import { getFileName } from './getFileName.ts'
 
@@ -45,7 +45,8 @@ export function siblingLocation(
     // never does, so rebuilding with '/' would corrupt one of them
     path.replace(/[^/\\]*$/, () => fileName)
   if (location.locationType === 'UriLocation' && !location.internetAccountId) {
-    return { ...location, uri: replaceLast(location.uri) }
+    const { base, query } = splitQuery(location.uri)
+    return { ...location, uri: `${replaceLast(base)}${query}` }
   }
   if (location.locationType === 'LocalPathLocation') {
     return { ...location, localPath: replaceLast(location.localPath) }

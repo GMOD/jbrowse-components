@@ -1,3 +1,5 @@
+import { withSuffix } from '@jbrowse/add-track-core'
+
 /**
  * A shorthand snapshot with its location slots filled in: `derived` supplies
  * what the shorthand implies, and any key the config spells out for itself
@@ -21,4 +23,15 @@ export function fillLocations(
     delete written[key]
   }
   return { ...derived, ...written }
+}
+
+/**
+ * The location a `uri` shorthand implies for the file beside its own, named by
+ * appending `suffix`.
+ */
+export function siblingUri(
+  { uri, baseUri }: Record<string, unknown>,
+  suffix: string,
+) {
+  return { uri: withSuffix(String(uri), suffix), baseUri }
 }

@@ -1,3 +1,4 @@
+import { withSuffix } from '@jbrowse/add-track-core'
 import { objectHash } from '@jbrowse/core/util'
 import {
   generateProblemTrackConf,
@@ -186,7 +187,7 @@ function bigBedSearch(
     ...(searchTrix
       ? {
           ixLocation: hubLocation(searchTrix),
-          ixxLocation: hubLocation(`${searchTrix}x`),
+          ixxLocation: hubLocation(withSuffix(searchTrix, 'x')),
         }
       : {}),
   }
@@ -222,7 +223,7 @@ function trackTypeAndAdapter({
       adapter: {
         type: 'BamAdapter',
         bamLocation: location,
-        index: { location: indexLocation(`${bigDataUrl}.bai`) },
+        index: { location: indexLocation(withSuffix(bigDataUrl, '.bai')) },
       },
     }
   } else if (baseType === 'cram') {
@@ -231,7 +232,7 @@ function trackTypeAndAdapter({
       adapter: {
         type: 'CramAdapter',
         cramLocation: location,
-        craiLocation: indexLocation(`${bigDataUrl}.crai`),
+        craiLocation: indexLocation(withSuffix(bigDataUrl, '.crai')),
       },
     }
   } else if (baseType === 'bigWig') {
@@ -245,7 +246,7 @@ function trackTypeAndAdapter({
       adapter: {
         type: 'VcfTabixAdapter',
         vcfGzLocation: location,
-        index: { location: indexLocation(`${bigDataUrl}.tbi`) },
+        index: { location: indexLocation(withSuffix(bigDataUrl, '.tbi')) },
       },
     }
   } else if (baseType === 'hic') {

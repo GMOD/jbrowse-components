@@ -1,19 +1,9 @@
 ---
 name: small-fixes-in-launch-arguments-tables-and-add-track
-description: "The app puts an index suffix after a URL's query string, a path=value modifier turns 001 into 1, comparative table calls skip the region check, and an examples smoke check no longer matches the error it looks for."
+description: "A path=value modifier turns 001 into 1, comparative table calls skip the region check, and an examples smoke check no longer matches the error it looks for."
 ---
 
 # Small fixes in launch arguments, tables and add-track
-
-## A signed URL gets its index suffix after the query
-
-Adding `.../reads.bam?sv=2024&sig=AbC` in the app looks for
-`reads.bam?sv=2024&sig=AbC.bai`, so tracks on Azure SAS or `?download=1` URLs
-fail where the CLI opens them. Reproduced with a test. `makeIndex`,
-`tabixShorthand.ts`, the CRAM schema, `looseTrackConfig.ts` and
-`siblingLocation` each append on their own: move `splitQuery` from
-`launch-args/src/fileAdapter.ts` into `add-track-core`, call it from each, and
-add a query-string row per format to `addTrackFormats.test.ts`.
 
 ## A `path=value` modifier rewrites numeric-looking text
 

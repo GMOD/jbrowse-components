@@ -11,9 +11,11 @@ export {
   searchIndexAdapterTypeOf,
   sequenceFormatOf,
   sidecarOf,
+  splitQuery,
   stemFor,
   tableAlsoReads,
   trackTypeForAdapter,
+  withSuffix,
   withoutGzipSuffix,
 } from './formats.ts'
 export {

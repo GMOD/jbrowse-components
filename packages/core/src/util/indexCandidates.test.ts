@@ -37,6 +37,15 @@ describe('siblingLocation', () => {
     ).toMatchObject({ baseUri: 'https://x.test/c.json' })
   })
 
+  it('keeps the query of a signed URL', () => {
+    expect(
+      siblingLocation(uri('https://x.test/a/reads.bam?sig=c/d'), 'reads.bai'),
+    ).toMatchObject({ uri: 'https://x.test/a/reads.bai?sig=c/d' })
+    expect(
+      siblingLocation(uri('data/reads.bam?sig=c/d'), 'reads.bam.bai'),
+    ).toMatchObject({ uri: 'data/reads.bam.bai?sig=c/d' })
+  })
+
   it('takes a file name containing `$&` literally', () => {
     expect(
       siblingLocation(uri('https://x.test/a/reads.bam'), 'r$&.bai'),

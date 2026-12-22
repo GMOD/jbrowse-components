@@ -1,4 +1,8 @@
-import { sequenceFormatOf, sidecarOf } from '@jbrowse/add-track-core/formats'
+import {
+  sequenceFormatOf,
+  sidecarOf,
+  withSuffix,
+} from '@jbrowse/add-track-core/formats'
 
 import { deepEqual } from './deepEqual.ts'
 import { getFileName } from './getFileName.ts'
@@ -216,7 +220,7 @@ function sidecar(
 ): FileLocation | undefined {
   // a URI picked through an account has no sibling (see siblingLocation)
   if (isUriLocation(location) && !location.internetAccountId) {
-    return { ...location, uri: `${location.uri}${ext}` }
+    return { ...location, uri: withSuffix(location.uri, ext) }
   }
   if (isLocalPathLocation(location)) {
     return { ...location, localPath: `${location.localPath}${ext}` }

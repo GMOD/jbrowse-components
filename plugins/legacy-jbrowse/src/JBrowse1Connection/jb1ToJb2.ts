@@ -1,4 +1,8 @@
-import { matchFormat, trackTypeForAdapter } from '@jbrowse/add-track-core'
+import {
+  matchFormat,
+  trackTypeForAdapter,
+  withSuffix,
+} from '@jbrowse/add-track-core'
 import { objectHash } from '@jbrowse/core/util'
 import {
   generateUnknownTrackConf,
@@ -167,7 +171,7 @@ export function convertTrackConfig(
 
   const beside = (suffix: string) => {
     const override = named(suffix)
-    return loc(override ? resolve(override) : `${urlTemplate}${suffix}`)
+    return loc(override ? resolve(override) : withSuffix(urlTemplate, suffix))
   }
 
   const entry =

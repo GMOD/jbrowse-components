@@ -182,6 +182,35 @@ test.each(cases)('%s gets the same config from the CLI', name => {
   )
 })
 
+function urisIn(value: unknown): string[] {
+  return typeof value === 'object' && value !== null
+    ? Object.entries(value).flatMap(([key, v]) =>
+        key === 'uri' ? [String(v)] : urisIn(v),
+      )
+    : []
+}
+
+// A signed URL's slash is in its signature, which is not a folder
+test.each(cases)(
+  "%s behind a signed URL has its index's name before the query",
+  (name, adapterType) => {
+    const { pluginManager, guessAdapter } = setup()
+    const location = `${base}/${name}?sv=2024&sig=a/b`
+    const app = guessAdapter(uri(location), undefined, undefined)
+    const cli = guessTrack({ location, mapLocation })
+    const shorthand = pluginManager
+      .getAdapterType(adapterType)
+      .normalizeSnapshot?.({ type: adapterType, uri: location })
+    expect(dropUndefined(app)).toEqual(dropUndefined(cli.adapter))
+    for (const written of urisIn(app)) {
+      expect(written).toMatch(/[^?]\?sv=2024&sig=a\/b$/)
+    }
+    if (shorthand) {
+      expect(urisIn(shorthand).sort()).toEqual(urisIn(cli.adapter).sort())
+    }
+  },
+)
+
 test.each(indexCases)('%s uses the index it was handed', name => {
   const { guessAdapter } = setup()
   const location = `${base}/${name}`
