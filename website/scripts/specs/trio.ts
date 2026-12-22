@@ -6,10 +6,7 @@ import {
 } from '../screenshot-spec-helpers.ts'
 import { pageTrack } from './pageTrack.ts'
 
-import type {
-  Annotation,
-  ScreenshotSpec,
-} from '../screenshot-spec-types.ts'
+import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
 // A trackId that does not match fails the spec, so the figures share these.
 export const TRIO_PAINT_TRACK = 'HG02024_VN049_KHVTrio.chr1.hapibd'
@@ -108,7 +105,6 @@ const FATHER_READS = {
 const DELETION_SPAN = 'chr1:196,766,000-196,844,000'
 
 export const trioSpecs: ScreenshotSpec[] = [
-
   {
     mode: 'url',
     name: 'trio-merr',

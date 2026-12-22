@@ -162,27 +162,24 @@ works the same way.
 
 We'll check the calls before analyzing them by coloring the alt cells by
 `INFO.MERR`. A `threshold` scale with one cut at 1 gives a site with no error
-one color and a site with any error another. Set it as the variant display's
-`encoding`, in **Advanced → Edit plot...** in the track menu:
+one color and a site with any error another. Choose **Advanced → Edit plot...**
+in the variant track's menu, and put this in place of the text there:
 
 ```json
-"displays": [
-  {
-    "type": "LinearVariantDisplay",
-    "encoding": {
-      "color": {
-        "field": "INFO.MERR",
-        "scale": {
-          "type": "threshold",
-          "domain": [1],
-          "range": ["#90a4ae", "#c2185b"],
-          "names": ["No Mendelian error", "Mendelian error"]
-        },
-        "legend": { "title": "MERR" }
-      }
+{
+  "encoding": {
+    "color": {
+      "field": "INFO.MERR",
+      "scale": {
+        "type": "threshold",
+        "domain": [1],
+        "range": ["#90a4ae", "#c2185b"],
+        "names": ["No Mendelian error", "Mendelian error"]
+      },
+      "legend": { "title": "MERR" }
     }
   }
-]
+}
 ```
 
 Type `chr1:196,720,000-196,890,000` in the location box to go to _CFHR3_ and
@@ -217,11 +214,12 @@ there, so the child's call stands. The mother's CRAM,
 way, also has reads with G, so the low-coverage calls missed the mother's het.
 
 Load the father's slice the same way too, as **HG02026 high coverage**, from
-`https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram`. Over _CFHR3_ and
-_CFHR1_ his reads and the child's run at about half the depth of the flanks:
-both carry one copy of a deletion of the two genes. A genotype called on one
-copy reads as homozygous, so the trio's calls there break Mendel's rules with no
-new mutation. The figure at the top of the page shows both kinds of error.
+`https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram`, and go back to
+`chr1:196,720,000-196,890,000`. Over _CFHR3_ and _CFHR1_ his reads and the
+child's run at about half the depth of the flanks: both carry one copy of a
+deletion of the two genes. A genotype called on one copy reads as homozygous, so
+the trio's calls there break Mendel's rules with no new mutation. The figure at
+the top of the page shows both kinds of error.
 
 The rule for reading an error is therefore:
 
@@ -335,8 +333,8 @@ already name the four categories:
 }
 ```
 
-Turn off the VCF, which draws nothing readable across a whole chromosome, and
-open all of chr1 with the new track:
+Turn off the VCF and the genes, which draw nothing readable across a whole
+chromosome, and type `chr1` in the location box with the new track on:
 
 <Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a candidate crossover." src="/img/trio-hapibd-painting.png"/>
 

@@ -239,9 +239,10 @@ settings turn into a copy-number heatmap:
   **symmetric around the origin**, because the ramp divides both sides by the
   longer one: 0 to 4 lets both extremes saturate, and gains past 4 clamp.
 
-Open `chr17:36,080,000-36,270,000` and run **Clustering → Cluster rows by
-score...** from the track menu, which brings individuals with similar copy
-number together. That is the figure at the top of the page.
+Turn off the six-individual track, open `chr17:35,975,000-36,675,000`, and run
+**Clustering → Cluster rows by score...** from the track menu, which brings
+individuals with similar copy number together. That is the figure at the top of
+the page.
 
 ## Sort the panel by which deletion alleles each person carries {#a-deletion-with-two-alleles-on-chr3-sorted-by-clustering}
 
@@ -251,13 +252,12 @@ The long-read assembly calls of the Human Genome Structural Variation Consortium
 ([Logsdon et al. 2025](https://doi.org/10.1038/s41586-025-09140-6)) place both
 alleles. We:
 
-- turn off the six-individual track, and navigate the Zarr track to
-  `chr3:162,650,000-163,050,000`
+- go to `chr3:162,730,000-162,930,000`
 - run **Clustering → Cluster rows by score...** from its track menu
 
 Then we add the HGSVC3 calls as a variant track:
 
-```json addtrack loc=chr3:162,650,000-163,050,000
+```json addtrack loc=chr3:162,730,000-162,930,000
 {
   "type": "VariantTrack",
   "trackId": "hgsvc3_sv_insdel",
@@ -269,7 +269,8 @@ Then we add the HGSVC3 calls as a variant track:
 
 The HGSVC3 track holds every insertion and deletion, so **Filter by → Edit
 filters...** in its track menu takes a `filter` that drops the records under 5
-kb:
+kb. Turn off **Genotypes** at the left of the track, which leaves the calls
+alone:
 
 ```jexl
 jexl:alleleLength(feature)>=5000
@@ -278,7 +279,7 @@ jexl:alleleLength(feature)>=5000
 The reads show the same deletions. HG00637 has the long allele on both copies of
 chr3:
 
-```json addtrack loc=chr3:162,650,000-163,050,000
+```json addtrack loc=chr3:162,730,000-162,930,000
 {
   "type": "AlignmentsTrack",
   "trackId": "hg00637_cram",
