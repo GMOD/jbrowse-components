@@ -8,12 +8,10 @@ import { pageTrack } from './pageTrack.ts'
 
 import type {
   Annotation,
-  AnnotationAnchor,
   ScreenshotSpec,
 } from '../screenshot-spec-types.ts'
 
-// Trio crossover callouts (analyze_trio.md). A trackId that does not match
-// fails the spec, so the figures and the helper share these.
+// A trackId that does not match fails the spec, so the figures share these.
 export const TRIO_PAINT_TRACK = 'HG02024_VN049_KHVTrio.chr1.hapibd'
 export const TRIO_VCF_TRACK = 'HG02024_VN049_KHVTrio.chr1.vcf'
 
@@ -37,96 +35,8 @@ export const trioVcfRows = {
 }
 export const TRIO_VCF_DISPLAY_H = 260
 
-export const TRIO_MATERNAL_COLORS = { left: '#15a01a', right: '#ff6f00' }
-export const TRIO_PATERNAL_COLORS = { left: '#caa200', right: '#8e44ad' }
-
-function crossoverHalves(loc: string, crossover: string) {
-  const win = /^(.+):([\d,]+)-([\d,]+)$/.exec(loc)
-  const cut = /^(.+):([\d,]+)$/.exec(crossover)
-  if (!win || !cut) {
-    throw new Error(`trio crossover: "${loc}" / "${crossover}" don't parse`)
-  }
-  if (win[1] !== cut[1]) {
-    throw new Error(`trio crossover: ${cut[1]} is not on ${win[1]}`)
-  }
-  return {
-    left: `${win[1]}:${win[2]}-${cut[2]}`,
-    right: `${win[1]}:${cut[2]}-${win[3]}`,
-  }
-}
-
-// Frames each side of a crossover in the color of the parental copy matched
-// there, on both the parent's row and the child's.
-export interface TrioCrossover {
-  loc: string
-  crossover: string
-  child: string
-  leftSource: string
-  rightSource: string
-  palette: { left: string; right: string }
-  // the painting's two rows, top to bottom, which the step box spans
-  paintingRows: readonly [string, string]
-  leftText: string
-  rightText: string
-}
-
-export function crossoverHighlights(opts: TrioCrossover): Annotation[] {
-  const { child, crossover, leftSource, rightSource, palette } = opts
-  const half = crossoverHalves(opts.loc, crossover)
-  const [topRow, bottomRow] = opts.paintingRows
-  const step = {
-    type: 'box',
-    color: '#333',
-    fromAnchor: { trackId: TRIO_PAINT_TRACK, row: topRow, loc: crossover },
-    anchor: { trackId: TRIO_PAINT_TRACK, row: bottomRow, loc: crossover },
-    // An anchored box is inset by `pad`; these frames must meet the rows
-    // exactly.
-    pad: 0,
-    dx: -28,
-    width: 56,
-  } satisfies Annotation
-  const frame = (color: string, locus: string, row: string) =>
-    ({
-      type: 'box',
-      color,
-      anchor: { trackId: TRIO_VCF_TRACK, loc: locus, row },
-      pad: 0,
-    }) satisfies Annotation
-  // The captions keep the callout red; the frames' outline colour, never a
-  // fill, pairs each half (a tint shifted the genotype blues and greys).
-  const caption = (anchor: AnnotationAnchor, text: string) =>
-    ({
-      type: 'text',
-      anchor: { trackId: TRIO_VCF_TRACK, fracY: 1, dy: 27, ...anchor },
-      text,
-      maxWidth: 600,
-    }) satisfies Annotation
-  return [
-    step,
-    {
-      type: 'arrow',
-      strokeWidth: 2,
-      fromAnchor: {
-        trackId: TRIO_PAINT_TRACK,
-        row: bottomRow,
-        loc: crossover,
-        fracY: 1,
-      },
-      anchor: {
-        trackId: TRIO_VCF_TRACK,
-        loc: crossover,
-        row: child,
-        fracY: 0,
-      },
-    },
-    frame(palette.left, half.left, leftSource),
-    frame(palette.left, half.left, child),
-    frame(palette.right, half.right, rightSource),
-    frame(palette.right, half.right, child),
-    caption({ alignX: 'left', dx: 60 }, opts.leftText),
-    caption({ loc: crossover, dx: 50 }, opts.rightText),
-  ]
-}
+const TRIO_MATERNAL_COLORS = { left: '#15a01a', right: '#ff6f00' }
+const TRIO_PATERNAL_COLORS = { left: '#caa200', right: '#8e44ad' }
 
 // Genes above the matrix for scale: the matrix spaces one column per variant,
 // so its x axis shows no distance. Shared with the tour in
@@ -198,36 +108,6 @@ const FATHER_READS = {
 const DELETION_SPAN = 'chr1:196,766,000-196,844,000'
 
 export const trioSpecs: ScreenshotSpec[] = [
-  {
-    mode: 'url',
-    name: 'trio-basic',
-    viewportHeight: 460,
-    // Hom-ref, het and hom-alt calls in every row, with sites where the child
-    // is het between a hom-ref and a hom-alt parent (236,136,627 and 815).
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg38',
-      loc: 'chr1:236,136,400-236,137,400',
-      tracks: [{ trackId: TRIO_VCF_TRACK, height: 240 }],
-    }),
-    readyText: 'chr1',
-    readyTimeout: 60000,
-    // 236,136,627 T>C: child 1|0, mother 0|0, father 1|1
-    annotations: [
-      {
-        type: 'text',
-        text: 'Het child: one allele from each parent',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: TRIO_VCF_TRACK,
-          row: 'HG02024',
-          loc: 'chr1:236,136,627',
-        },
-        dx: 330,
-        dy: 0,
-      },
-    ],
-  },
 
   {
     mode: 'url',
@@ -329,63 +209,6 @@ export const trioSpecs: ScreenshotSpec[] = [
         // right of the box, in the lane's empty arc band
         dx: 40,
         dy: -30,
-      },
-    ],
-  },
-
-  {
-    mode: 'url',
-    name: 'trio-matrix',
-    viewportHeight: 560,
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg38',
-      loc: TRIO_MATRIX_ZOOM_LOC,
-      tracks: [
-        TRIO_GENE_LANE,
-        {
-          trackId: TRIO_VCF_TRACK,
-          variantLayout: 'columns',
-          connectors: { height: 60 },
-          height: 220,
-          // the caption decodes the three colors; the key sat on the
-          // connectors
-          legend: { show: false },
-        },
-      ],
-    }),
-    readyText: 'chr1',
-    readyTimeout: 60000,
-    // Over the window both parents are 0|1 at all but a few of the 74 sites;
-    // the child is 0|0 at the first 40 (bar 53,999,944) and 1|1 at most of
-    // the rest.
-    annotations: [
-      {
-        type: 'text',
-        text: 'Child hom-ref, parents het',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: TRIO_VCF_TRACK,
-          row: 'HG02024',
-          loc: 'chr1:54,002,094',
-        },
-        // up in the gene lane's empty lower corners, clear of LDLRAD1 and
-        // the ruler
-        dx: -20,
-        dy: -140,
-      },
-      {
-        type: 'text',
-        text: 'Child hom-alt, parents het',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: TRIO_VCF_TRACK,
-          row: 'HG02024',
-          loc: 'chr1:54,021,452',
-        },
-        dx: -10,
-        dy: -140,
       },
     ],
   },
@@ -496,77 +319,4 @@ export const trioSpecs: ScreenshotSpec[] = [
       },
     ],
   },
-
-  // Two crossovers the raw genotype transmission corroborates; most hap-ibd
-  // boundaries are smoothing artifacts the genotypes cross without switching.
-  // The maternal one is the only corroborated maternal boundary on chr1. Each
-  // sits at its window's centre.
-  ...(
-    [
-      {
-        name: 'trio-crossover-paternal',
-        loc: 'chr1:29,497,418-29,897,418',
-        crossover: 'chr1:29,697,418',
-        paintingFilter: ['Father hap1', 'Father hap2'],
-        highlights: {
-          child: 'Child hap1',
-          leftSource: 'Father hap2',
-          rightSource: 'Father hap1',
-          palette: TRIO_PATERNAL_COLORS,
-          // Name the frame color: the painting's blue clashes with the variant
-          // track.
-          leftText: 'Child hap1 = Father hap2',
-          rightText: 'Child hap1 = Father hap1',
-        },
-      },
-      {
-        name: 'trio-crossover-maternal',
-        loc: 'chr1:55,553,613-55,953,613',
-        crossover: 'chr1:55,753,613',
-        paintingFilter: ['Mother hap1', 'Mother hap2'],
-        highlights: {
-          child: 'Child hap2',
-          leftSource: 'Mother hap2',
-          rightSource: 'Mother hap1',
-          palette: TRIO_MATERNAL_COLORS,
-          leftText: 'Child hap2 = Mother hap2',
-          rightText: 'Child hap2 = Mother hap1',
-        },
-      },
-    ] satisfies {
-      name: string
-      loc: string
-      crossover: string
-      paintingFilter: [string, string]
-      highlights: Omit<TrioCrossover, 'loc' | 'crossover' | 'paintingRows'>
-    }[]
-  ).map(({ name, loc, crossover, paintingFilter, highlights }) => ({
-    mode: 'url' as const,
-    name,
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg38',
-      loc,
-      tracks: [
-        {
-          trackId: TRIO_PAINT_TRACK,
-          rows: { field: 'parenthap', kept: paintingFilter },
-        },
-        {
-          trackId: TRIO_VCF_TRACK,
-          height: TRIO_VCF_DISPLAY_H,
-          rows: { field: 'haplotype', ...trioVcfRows },
-          records: { show: false },
-        },
-      ],
-    }),
-    annotations: crossoverHighlights({
-      loc,
-      crossover,
-      paintingRows: paintingFilter,
-      ...highlights,
-    }),
-    readyText: 'chr1',
-    readyTimeout: 60000,
-    viewportHeight: 650,
-  })),
 ]

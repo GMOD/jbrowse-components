@@ -1,31 +1,20 @@
 ---
-title: Phased trio analysis (1000 Genomes)
-sidebar_label: Phased trio (1000 Genomes)
+title: Check a trio's variant calls (1000 Genomes)
+sidebar_label: Trio calls (1000 Genomes)
 description:
-  Paint a child's inherited haplotype blocks from hap-ibd IBD segments, one row
-  per parental copy, and find candidate crossovers on the track
+  Mark the sites where a child's genotype cannot come from its parents, tell a
+  missed call from a deletion in the reads, then paint which parental copy the
+  child inherited
 guide_category: Tutorials
-tutorial_category: Population genomics
+tutorial_category: Reviewing variant calls
 ---
 
-A child inherits one copy of each chromosome from each parent, and each copy is
-a patchwork of the parent's own two copies, switching at the crossovers of that
-meiosis. In a phased trio, hap-ibd finds the stretches where the child's
-haplotypes match a parent's, so the patchwork can be painted along a chromosome
-and searched for crossovers. Before painting, bcftools marks the sites where the
-child's genotype cannot be made of one allele from each parent. On chr1 of a
-1000 Genomes trio, we:
+A child gets one allele at each site from each parent, so a trio checks its own
+genotypes: where the child's cannot be made from the parents', at least one of
+the three calls is wrong, or something unusual happened there. We mark those
+sites on chromosome 1 of a 1000 Genomes trio and look at the reads to see which.
 
-- load the trio's phased VCF, annotated by bcftools, as a variant track, with
-  the 1000 Genomes pedigree
-- color the VCF by its Mendelian error count, and open the child's high-coverage
-  reads under a flagged site
-- switch the VCF to a genotype matrix with one row per haplotype
-- load hap-ibd's segments, converted to BED, as a multi-row feature track with
-  one colored row per parental haplotype, and find candidate crossovers along
-  chr1 in the painted rows
-- line the painted rows up with the genotypes at a paternal and a maternal
-  candidate
+<Figure caption="The trio's calls around CFHR3 and CFHR1, over the child's and the father's reads. Pink cells break Mendel's rules, and the box marks a deletion the father and child share." src="/img/trio-merr.png"/>
 
 ## Prerequisites
 
@@ -169,8 +158,6 @@ the mother. From it JBrowse gives each sample `family`, `father`, `mother` and
 `HG02024 (daughter)`, `HG02025 (mother)` and `HG02026 (father)`. A PLINK `.fam`
 works the same way.
 
-<Figure caption="The VCF on initial load: one row per sample, each genotype at its variant's position. At 236,136,627 the child is het (pale blue) between a hom-ref mother (grey) and a hom-alt father (dark blue), one allele from each." src="/img/trio-basic.png"/>
-
 ## Color the trio's calls by Mendelian errors {#coloring-the-trios-calls-by-mendelian-errors}
 
 We'll check the calls before analyzing them by coloring the alt cells by
@@ -234,37 +221,34 @@ Load the father's slice the same way too, as **HG02026 high coverage**, from
 _CFHR1_ his reads and the child's run at about half the depth of the flanks:
 both carry one copy of a deletion of the two genes. A genotype called on one
 copy reads as homozygous, so the trio's calls there break Mendel's rules with no
-new mutation:
+new mutation. The figure at the top of the page shows both kinds of error.
 
-<Figure caption="The trio VCF colored by INFO.MERR (pink: an error) across CFHR3 and CFHR1, over the child's and the father's reads. The child's errors near 196.76 Mb are de novo candidates, though a parent's own reads carry the first two; the run of errors in the parents' rows falls inside a deletion (boxed), where the father's and child's read depth halves." src="/img/trio-merr.png"/>
+The rule for reading an error is therefore:
 
-**Color by → Genotype** returns the cells to the genotype colors the steps below
-use.
+- one site alone, with the child's allele in the child's reads: look for the
+  same allele in the parents' reads. If it is there, a parent's call was missed.
+  If it is not, the site is a de novo candidate
+- a run of errors with half the depth: a deletion
 
-## Show the trio VCF as a genotype matrix {#showing-the-trio-vcf-as-a-genotype-matrix}
+**Color by → Genotype** returns the cells to the genotype colors.
 
-In the track menu, check **Layout → Genotype matrix** (the
-[variant sample rows guide](/docs/user_guides/multivariant_track) has the other
-settings), then go to `chr1:53,997,000-54,022,500`, a window narrow enough for
-each column to resolve.
+## See which parental copy the child has {#showing-the-trio-vcf-as-a-genotype-matrix}
 
-<Figure caption="The variant display as a genotype matrix over 25 kb: one column per variant, each with a line back to its position under the genes. Both parents are het (pale blue) almost throughout; the child is hom-ref (grey) at all but one site in the left half and hom-alt (dark blue) at most of the rest." src="/img/trio-matrix.png"/>
+In a phased VCF, each genotype also says which of a person's two chromosomes has
+which allele. Close the read tracks, which hold
+_CFHR3_ and _CFHR1_ alone. In the VCF's track menu, check **Layout → Genotype
+matrix**, then choose
+**Rows → Per haplotype**, and go to `chr1:53,997,000-54,022,500`:
 
-## Split each sample into two haplotype rows
-
-Choose **Rows → Per haplotype** from the track menu, which splits each sample
-into its two haplotypes. Per-haplotype rows need phased genotypes, written
-`0|1`; unphased calls (`0/1`) need a phasing program such as SHAPEIT first. The
-figure also renames the rows and reorders them with `rows.labels` and
-`rows.sort`, which
-[the crossover section](#compare-the-painted-blocks-with-the-raw-genotypes) sets
-the same way.
-
-<Figure caption="One row per haplotype over the same window, renamed and reordered so each of the child's haplotypes sits beside a parent's. Each framed pair matches at every column: the child carries the father's hap2 and the mother's hap2 here." src="/img/trio-matrix-phased-clean.png"/>
+<Figure caption="One row per haplotype, ordered so each of the child's two sits beside the parent's it matches. The framed pairs agree at every column." src="/img/trio-matrix-phased-clean.png"/>
 
 <Video src="/media/variants/trio_phased_matrix.mp4" caption="Layout → Genotype matrix switched on, then Rows → Per haplotype splitting each trio member into its two haplotype rows." />
 
-## Run hap-ibd to find segments shared with each parent
+The figure renames and orders the rows with `rows.labels` and `rows.sort`, in
+**Advanced → Edit plot...**. Unphased calls (`0/1`) need a phasing program such
+as SHAPEIT first.
+
+## Paint the inherited copies along the chromosome
 
 [hap-ibd](https://github.com/browning-lab/hap-ibd) takes a phased VCF and a
 PLINK-format genetic map, and reports the matching stretches as "identical by
@@ -289,8 +273,6 @@ java -jar hap-ibd.jar \
 The output is `trio.ibd.gz`, one row per shared segment, with columns sample1,
 hap1, sample2, hap2, chrom, start, end, cM-length. In a trio every segment pairs
 the child with one parent.
-
-## Paint hap-ibd segments as inheritance blocks
 
 hap-ibd's output has gaps and short spurious segments from the statistical
 phasing, so
@@ -354,64 +336,27 @@ already name the four categories:
 }
 ```
 
-## Find candidate crossovers in the painted blocks
-
-Open the whole of chr1 with the painted track. JBrowse draws each parent's two
-copies as rows, blue for father HG02026 and red for mother HG02025:
+Open the whole of chr1 with that track:
 
 <Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a candidate crossover." src="/img/trio-hapibd-painting.png"/>
 
-The blue rows together are the child's paternal chromosome. A filled blue row
-marks the father's copy the child inherited there, so a paternal crossover shows
-as a step from one blue row to the other. Likewise, the red rows are the
-maternal chromosome.
+Each of the child's chromosomes should follow one row at a time, and a step from
+one of a parent's rows to the other is a candidate crossover. It is only a
+candidate: where the phasing swaps a parent's two copies, the painting steps in
+the same way. A father passes on chr1 with about two crossovers and a mother
+with three or four, and this painting has more steps than that, so some are
+phasing swaps. A second child of the same parents settles them, because a
+crossover steps in one child and a phasing swap in both.
 
-A step is only a candidate. The VCF is statistically phased, and where the
-phasing swaps a parent's two copies the painting steps just as it does at a
-crossover. On average a father passes on chr1 with about two crossovers and a
-mother with three or four; the painting has five paternal steps and ten maternal
-ones, so some, the maternal ones especially, are probably phasing swaps.
-hap-ibd's cM-length threshold and the converter's merging remove most of the
-short swaps. One child cannot settle the steps that remain. A sibling painted
-from the same phased parents can: a phasing swap steps at the same place in both
-children, while a crossover steps in only one.
+## On your own files
 
-A position with neither row filled is one where hap-ibd found no segment long
-enough to report.
+Any bgzipped and indexed trio VCF takes these steps, with the sample IDs and a
+pedigree file of your own:
 
-## Compare the painted blocks with the raw genotypes
-
-To line the painted blocks up with the genotypes underneath:
-
-- Drag the painting's track label above the VCF's.
-- Uncheck **Layout → Genotype matrix** on the VCF track, so the **phased variant
-  display** draws each genotype at its genomic position.
-- To show one parent's two rows only, as the figures below do, set the
-  painting's `rows.kept` to those names, for example
-  `["Father hap1", "Father hap2"]`.
-- To name the VCF's rows after the painting's rows, set the variant display's
-  `rows.labels` to
-  `{ "HG02024 HP1": "Child hap1", "HG02024 HP2": "Child hap2", "HG02025 HP1": "Mother hap1", "HG02025 HP2": "Mother hap2", "HG02026 HP1": "Father hap1", "HG02026 HP2": "Father hap2" }`,
-  or rename the rows in **Edit colors/arrangement...** in its track menu. These
-  labels name each row's relationship, so set `rows.subtitle` to `""` to drop
-  the `(daughter)`, `(mother)` and `(father)` drawn after them.
-
-**Advanced → Edit plot...** in the track menu shows the `rows` edits as text and
-applies them live.
-
-Zoom to a few hundred kb around one boundary, where the genotype columns resolve
-into individual variants, to check that the child's row changes which parental
-row it matches. Start with the paternal candidate near chr1:29.7 Mb:
-
-<Figure caption="A paternal candidate, where the painting steps from Father hap2 to Father hap1. Tinted frames mark the switch in the genotypes." src="/img/trio-crossover-paternal.png"/>
-
-Near chr1:55.8 Mb the child's maternal haplotype steps between the mother's two
-copies:
-
-<Figure caption="A maternal candidate, where the painting steps from Mother hap2 to Mother hap1." src="/img/trio-crossover-maternal.png"/>
-
-Other boundaries are less clean: the converter merges across short runs and
-gaps, so the genotypes can switch several hundred kb from the painted step.
+- The Mendelian check needs genotypes alone, phased or not
+- Low-coverage calls miss heterozygous sites, as they did in the mother here, so
+  expect fewer errors of that kind in a 30x callset
+- The per-haplotype rows and hap-ibd need phased genotypes
 
 ## Reproduce it end to end
 
