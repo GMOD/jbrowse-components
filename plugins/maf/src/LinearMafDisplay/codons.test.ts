@@ -1,4 +1,5 @@
 import { codonTable } from '@jbrowse/core/util'
+import { DASH } from '@jbrowse/core/util/alignedBytes'
 
 import {
   codonConservation,
@@ -14,6 +15,7 @@ import { emptyMafCoverage } from './components/coverage.fixture.ts'
 
 import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 import type { MafFrameRecord } from '../types.ts'
+import type { CodonChange, LocatedCodon } from './codons.ts'
 
 const enc = new TextEncoder()
 const b = (s: string) => enc.encode(s)
@@ -306,6 +308,161 @@ describe('codonConservation', () => {
     expect(Array.from(bars.y)).toEqual([1, 0.5, 1])
     expect(Array.from(bars.color as Uint32Array)).toEqual([7, 7, 7])
   })
+})
+
+// The calls written out per codon and row, a string built for each
+function locateByDefinition(
+  { blocks }: MafRegionData,
+  f: MafFrameRecord[],
+): LocatedCodon[] {
+  const locate = (bp: number) => {
+    for (const block of blocks) {
+      let refBp = block.startBp
+      for (const [col, byte] of block.refSeqBytes.entries()) {
+        if (byte !== DASH) {
+          if (refBp === bp) {
+            return { block, col }
+          }
+          refBp++
+        }
+      }
+    }
+    return undefined
+  }
+  const tripletOf = (bytes: (number | undefined)[], strand: number) => {
+    const [b0, b1, b2] = bytes
+    return b0 === undefined || b1 === undefined || b2 === undefined
+      ? undefined
+      : orientedTriplet(b0, b1, b2, strand)
+  }
+  return enumerateCodons(f, 'ref').flatMap(codon => {
+    const locs = codon.positions.flatMap(bp => locate(bp) ?? [])
+    const refCodon = tripletOf(
+      locs.map(({ block, col }) => block.refSeqBytes[col]),
+      codon.strand,
+    )
+    const refAa = refCodon && codonTable[refCodon]
+    if (locs.length !== 3 || !refCodon || !refAa) {
+      return []
+    }
+    const calls = locs[0]!.block.rows.flatMap(({ rowIndex }) => {
+      const triplet = tripletOf(
+        locs.map(
+          ({ block, col }) =>
+            block.rows.find(r => r.rowIndex === rowIndex)?.alignmentBytes[col],
+        ),
+        codon.strand,
+      )
+      const aa = triplet && codonTable[triplet]
+      const change: CodonChange =
+        aa === '*' && refAa !== '*'
+          ? 'stop'
+          : aa !== refAa
+            ? 'nonsyn'
+            : triplet === refCodon
+              ? 'same'
+              : 'syn'
+      return triplet && aa ? [{ rowIndex, codon: triplet, aa, change }] : []
+    })
+    const { positions } = codon
+    const ends = positions.filter(p => !positions.includes(p + 1))
+    const runs = positions
+      .filter(p => !positions.includes(p - 1))
+      .map((start, i): [number, number] => [start, ends[i]! + 1])
+    return [{ codon, runs, refCodon, refAa, calls }]
+  })
+}
+
+// mulberry32
+function seededRandom(seed: number) {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+test('agrees with the definition over random blocks, gaps, Ns and strands', () => {
+  const seen = { crossed: 0, stitched: 0, minus: 0, short: 0, changes: '' }
+  for (let seed = 0; seed < 60; seed++) {
+    const random = seededRandom(seed)
+    const int = (n: number) => Math.floor(random() * n)
+    const pick = (chars: string) => chars[int(chars.length)]!
+    const blocks: MafRegionData['blocks'] = []
+    let bp = 100
+    while (bp < 220) {
+      const startBp = bp
+      const columns = 1 + int(12)
+      const ref = Array.from({ length: columns }, () =>
+        random() < 0.1 ? '-' : random() < 0.02 ? 'N' : pick('ACGTacgt'),
+      )
+      bp += ref.filter(c => c !== '-').length
+      blocks.push({
+        startBp,
+        endBp: bp,
+        refSeqBytes: b(ref.join('')),
+        rows: [0, 1, 2, 3, 4].flatMap(rowIndex => {
+          const seq = ref
+            .map(c =>
+              random() < 0.8 || rowIndex === 0
+                ? c
+                : random() < 0.8
+                  ? pick('ACGTacgt')
+                  : pick('-N '),
+            )
+            .join('')
+          const short = random() < 0.05
+          seen.short += short ? 1 : 0
+          return random() < 0.1
+            ? []
+            : [{ rowIndex, alignmentBytes: b(short ? seq.slice(1) : seq) }]
+        }),
+        empties: [],
+      })
+      bp += random() < 0.1 ? 2 : 0
+    }
+    const region = { blocks, coverage: emptyMafCoverage(100) }
+    const strand = random() < 0.5 ? 1 : -1
+    const record = { refName: 'chr', src: 'ref', strand, name: 'g' }
+    const f: MafFrameRecord[] = [
+      {
+        ...record,
+        start: 100,
+        end: 140 + int(3),
+        frame: int(3),
+        nextFramePos: strand === 1 ? 170 : -1,
+      },
+      {
+        ...record,
+        start: 170,
+        end: 210 + int(3),
+        frame: int(3),
+        nextFramePos: strand === 1 ? -1 : 139,
+      },
+    ]
+    const located = locate(region, f)
+    expect(located).toEqual(locateByDefinition(region, f))
+    for (const { codon, runs, calls } of located) {
+      seen.minus += codon.strand === -1 ? 1 : 0
+      seen.stitched += runs.length > 1 ? 1 : 0
+      seen.crossed += blocks.some(
+        ({ endBp }) =>
+          codon.positions[0] < endBp && codon.positions[2] >= endBp,
+      )
+        ? 1
+        : 0
+      seen.changes += calls.map(c => c.change).join(',')
+    }
+  }
+  expect(seen.crossed).toBeGreaterThan(50)
+  expect(seen.stitched).toBeGreaterThan(5)
+  expect(seen.minus).toBeGreaterThan(50)
+  expect(seen.short).toBeGreaterThan(50)
+  for (const change of ['same', 'syn', 'nonsyn', 'stop']) {
+    expect(seen.changes).toContain(change)
+  }
 })
 
 test('no frames, no codons', () => {

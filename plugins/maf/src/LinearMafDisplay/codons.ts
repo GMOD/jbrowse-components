@@ -150,10 +150,6 @@ export function enumerateCodons(
   return codons
 }
 
-/** A codon's three reference bytes (from the reference row or a species row),
- * gathered in ascending genomic order — possibly across two blocks. */
-type CodonBytes = [number, number, number]
-
 /** A reference position resolved to the block that holds it plus the alignment
  * column of that base within the block. */
 interface RefColLoc {
@@ -169,11 +165,7 @@ interface RefColLoc {
  *
  * Lazy because a codon touches a handful of blocks and a region holds far more:
  * the data is the *buffered* region, tens of thousands of blocks on a
- * fine-grained multiz, and building a typed array and a `Map` for every one of
- * them was the walk's dominant cost. Codon cells only draw at base level, where
- * that gap is small — but the codon conservation band consumes the same spine
- * with no zoom gate at all, so it ran the whole-region build on every frame at
- * every zoom.
+ * fine-grained multiz.
  */
 class BlockIndexes {
   private refColumns: (GenomicColumns | undefined)[]
@@ -226,40 +218,6 @@ function locateCodon(
   return l0 && l1 && l2 ? [l0, l1, l2] : undefined
 }
 
-// The three reference bytes of a located codon (from each position's block).
-function refCodonBytes(locs: CodonLocs, blocks: MafBlock[]): CodonBytes {
-  return [
-    blocks[locs[0].blockIdx]!.refSeqBytes[locs[0].col]!,
-    blocks[locs[1].blockIdx]!.refSeqBytes[locs[1].col]!,
-    blocks[locs[2].blockIdx]!.refSeqBytes[locs[2].col]!,
-  ]
-}
-
-/**
- * The three alignment bytes of a located codon for one species row, or undefined
- * if that row is absent from any block the codon spans — a species present in
- * only one of two straddled blocks has no complete codon there, so it's dropped
- * (the same "no residue" outcome as a gapped codon).
- */
-function rowCodonBytes(
-  locs: CodonLocs,
-  indexes: BlockIndexes,
-  rowIndex: number,
-): CodonBytes | undefined {
-  const r0 = indexes.rowBytesAt(locs[0].blockIdx).get(rowIndex)
-  const r1 = indexes.rowBytesAt(locs[1].blockIdx).get(rowIndex)
-  const r2 = indexes.rowBytesAt(locs[2].blockIdx).get(rowIndex)
-  if (!r0 || !r1 || !r2) {
-    return undefined
-  }
-  const b0 = r0[locs[0].col]
-  const b1 = r1[locs[1].col]
-  const b2 = r2[locs[2].col]
-  return b0 === undefined || b1 === undefined || b2 === undefined
-    ? undefined
-    : [b0, b1, b2]
-}
-
 /** A species codon classified against the reference's at one codon. */
 export interface CodonCall {
   rowIndex: number
@@ -287,37 +245,43 @@ export interface LocatedCodon {
   calls: CodonCall[]
 }
 
+interface Residue {
+  codon: string
+  aa: string
+}
+
 /**
- * Classify a species' codon against the reference codon, both oriented
- * uppercase triplets:
- * - `stop`   — the species codon is a stop the reference codon is not
- * - `nonsyn` — its amino acid differs from the reference's, a read-through of
- *   the reference's stop included
- * - `same`   — the two codons are nucleotide-identical
- * - `syn`    — silent: the nucleotides differ but the amino acid is unchanged
- *
- * Undefined where the species codon has no amino acid (e.g. an `N`), since syn
- * vs nonsyn needs both residues.
+ * Reads a codon's three bytes, in ascending genomic order, as its triplet and
+ * amino acid, or null where they code none (a gap, an `N`). Each distinct
+ * triplet is translated once per region.
  */
-function classifyChange(
-  rowCodon: string,
-  refCodon: string,
-  refAa: string,
-  codonTable: Record<string, string>,
-): { aa: string; change: CodonChange } | undefined {
-  const aa = codonTable[rowCodon]
-  if (aa === undefined) {
-    return undefined
+function residueReader(codonTable: Record<string, string>) {
+  const residues = new Map<number, Residue | null>()
+  return (b0: number, b1: number, b2: number, strand: number) => {
+    const key = (strand === -1 ? 1 << 24 : 0) | (b0 << 16) | (b1 << 8) | b2
+    let residue = residues.get(key)
+    if (residue === undefined) {
+      const codon = orientedTriplet(b0, b1, b2, strand)
+      const aa = codon && codonTable[codon]
+      residue = codon && aa ? { codon, aa } : null
+      residues.set(key, residue)
+    }
+    return residue
   }
-  const change: CodonChange =
-    aa === '*' && refAa !== '*'
-      ? 'stop'
-      : aa !== refAa
-        ? 'nonsyn'
-        : rowCodon === refCodon
-          ? 'same'
-          : 'syn'
-  return { aa, change }
+}
+
+/**
+ * How a species' codon compares to the reference's. A read-through of the
+ * reference's stop is `nonsyn`.
+ */
+function changeOf(row: Residue, ref: Residue): CodonChange {
+  return row.aa === '*' && ref.aa !== '*'
+    ? 'stop'
+    : row.aa !== ref.aa
+      ? 'nonsyn'
+      : row.codon === ref.codon
+        ? 'same'
+        : 'syn'
 }
 
 // `[startBp, endBpExclusive)` runs of consecutive positions (input ascending).
@@ -357,31 +321,49 @@ export function locateRegionCodons({
   codonTable,
 }: CodonSource): LocatedCodon[] {
   const indexes = new BlockIndexes(blocks)
+  const residueOf = residueReader(codonTable)
   const located: LocatedCodon[] = []
   for (const codon of enumerateCodons(frames, anchor)) {
-    const locs = locateCodon(codon.positions, blocks, indexes)
-    const refCodon = locs
-      ? orientedTriplet(...refCodonBytes(locs, blocks), codon.strand)
-      : undefined
-    const refAa = refCodon === undefined ? undefined : codonTable[refCodon]
-    if (locs && refCodon !== undefined && refAa !== undefined) {
-      const calls: CodonCall[] = []
-      for (const row of blocks[locs[0].blockIdx]!.rows) {
-        const bytes = rowCodonBytes(locs, indexes, row.rowIndex)
-        const rowCodon = bytes && orientedTriplet(...bytes, codon.strand)
-        const cls =
-          rowCodon && classifyChange(rowCodon, refCodon, refAa, codonTable)
-        if (rowCodon && cls) {
-          calls.push({ rowIndex: row.rowIndex, codon: rowCodon, ...cls })
+    const { positions, strand } = codon
+    const locs = locateCodon(positions, blocks, indexes)
+    if (locs) {
+      const [l0, l1, l2] = locs
+      const refBase = ({ blockIdx, col }: RefColLoc) =>
+        blocks[blockIdx]!.refSeqBytes[col]!
+      const ref = residueOf(refBase(l0), refBase(l1), refBase(l2), strand)
+      if (ref) {
+        const calls: CodonCall[] = []
+        for (const row of blocks[l0.blockIdx]!.rows) {
+          const { rowIndex, alignmentBytes } = row
+          const base = ({ blockIdx, col }: RefColLoc) =>
+            (blockIdx === l0.blockIdx
+              ? alignmentBytes
+              : indexes.rowBytesAt(blockIdx).get(rowIndex)
+            )?.[col]
+          const b0 = base(l0)
+          const b1 = base(l1)
+          const b2 = base(l2)
+          const residue =
+            b0 === undefined || b1 === undefined || b2 === undefined
+              ? null
+              : residueOf(b0, b1, b2, strand)
+          if (residue) {
+            calls.push({
+              rowIndex,
+              codon: residue.codon,
+              aa: residue.aa,
+              change: changeOf(residue, ref),
+            })
+          }
         }
+        located.push({
+          codon,
+          runs: consecutiveRuns(positions),
+          refCodon: ref.codon,
+          refAa: ref.aa,
+          calls,
+        })
       }
-      located.push({
-        codon,
-        runs: consecutiveRuns(codon.positions),
-        refCodon,
-        refAa,
-        calls,
-      })
     }
   }
   return located

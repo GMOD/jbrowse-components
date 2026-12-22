@@ -21,9 +21,11 @@
 //   identity    the identity fill alone, as before the mismatches layer
 //   identityMismatches  the identity fill with the mismatches over it, the
 //               cells walk painting only the bases that differ
+//   codons      `locateRegionCodons` over one CDS spanning the window
 //   sum         place then encode in one call, as a fetch's landing pays
 import { performance } from 'node:perf_hooks'
 
+import { codonTable } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import {
   BedTabixAdapter,
@@ -32,6 +34,7 @@ import {
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
+import { locateRegionCodons } from '../src/LinearMafDisplay/codons.ts'
 import {
   EMPTY_MAF_COVERAGE,
   encodeMafRows,
@@ -216,6 +219,26 @@ function armInsertions(detail: Placed, props: MafRowsEncodeProps) {
   ).count
 }
 
+function armCodons(detail: Placed, fetchedBp: number) {
+  const located = locateRegionCodons({
+    detail,
+    frames: [
+      {
+        refName: 'chr1',
+        start: WINDOW_START,
+        end: WINDOW_START + fetchedBp,
+        src: 'sp0',
+        frame: 0,
+        strand: 1,
+        name: 'gene',
+      },
+    ],
+    anchor: 'sp0',
+    codonTable,
+  })
+  return located.reduce((n, { calls }) => n + calls.length, 0)
+}
+
 function armEncode(detail: Placed, props: MafRowsEncodeProps) {
   const { cells, insertions } = encodeMafRows(
     { detail, summary: undefined, codons: undefined },
@@ -288,6 +311,7 @@ for (const species of SPECIES) {
       identityMismatches: d => armIdentity(d, identityMismatches),
       channels: d => armChannels(d, props),
       insertions: d => armInsertions(d, props),
+      codons: d => armCodons(d, fetchedBp),
       encode: d => armEncode(d, props),
       control: d => armControl(d, props),
     }
@@ -319,6 +343,7 @@ for (const species of SPECIES) {
     }
     if (
       counts.encode === 0 ||
+      counts.codons === 0 ||
       counts.encode !== counts.control ||
       counts.encode !== counts.sum ||
       counts.encode !== counts.channels! + counts.insertions!
@@ -334,12 +359,14 @@ for (const species of SPECIES) {
       columns: features.length * BLOCK_COLUMNS,
       cells: counts.channels,
       insertions: counts.insertions,
+      codonCalls: counts.codons,
       placeMs: ms('place'),
       placeReorderedMs: ms('placeReordered'),
       identityMs: ms('identity'),
       identityMismatchesMs: ms('identityMismatches'),
       channelsMs: ms('channels'),
       insertionsMs: ms('insertions'),
+      codonsMs: ms('codons'),
       encodeMs: ms('encode'),
       controlMs: ms('control'),
       sumMs: ms('sum'),
