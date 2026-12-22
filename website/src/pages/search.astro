@@ -135,10 +135,17 @@ const FILTERS = [
     if (input.value !== query) {
       return // a newer keystroke already superseded this search (as SearchBox.astro)
     }
-    lastResults = items.map(item => ({
+    // Pagefind's order, except reference hits past the third go last, as
+    // generated pages outnumber the guides for a common word
+    let references = 0
+    const ranked = items.map(item => ({
       ...item,
       category: getCategory(item.url),
     }))
+    const overflow = new Set(
+      ranked.filter(item => item.category === 'autogen' && ++references > 3),
+    )
+    lastResults = [...ranked.filter(item => !overflow.has(item)), ...overflow]
     renderResults()
   }
 

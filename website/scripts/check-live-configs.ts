@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
+import { pageUrlParams } from '../../packages/core/src/util/sessionParam.ts'
 import { CODE_BASE } from '../src/lib/code-base.ts'
 import { reportProblems } from './check-utils.ts'
 import { repoRoot } from './paths.ts'
@@ -98,10 +99,7 @@ function checkPluginPins() {
 }
 
 function configOf(url: string) {
-  const q = url.indexOf('?')
-  return q === -1
-    ? undefined
-    : (new URLSearchParams(url.slice(q + 1)).get('config') ?? undefined)
+  return pageUrlParams(new URL(url)).get('config') ?? undefined
 }
 
 // Grouped by config so the report names the file once with its figures under it,

@@ -27,9 +27,10 @@ yourself by its url.
 - **`storePlugin` is the name the [plugin store](/plugin_store/) lists it
   under.** It needs JBrowse 5 or later. JBrowse resolves it against the store
   when the config loads, picking a build published for the version of JBrowse
-  doing the reading and checking its integrity hash. The config pins no url or
-  version, so this is the form to use in a config that will be read for years,
-  such as a permanent url or a track hub. Plugin authors submit a PR to
+  doing the reading and, for a UMD build, checking its integrity hash. The
+  config pins no url or version, so this is the form to use in a config that
+  will be read for years, such as a permanent url or a track hub. Plugin authors
+  submit a PR to
   [jbrowse-plugin-list](https://github.com/GMOD/jbrowse-plugin-list) to be
   listed.
 - **`name` must match a UMD build's global.** Once the script has run, the

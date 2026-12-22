@@ -53,9 +53,8 @@ const ranges: Record<string, string> = {
         <p>
           In a JBrowse 5 config, add a plugin's configuration to the top-level{' '}
           <code>plugins</code> array. JBrowse then picks the build published for
-          its version and checks its integrity hash. JBrowse 4 does not read{' '}
-          <code>storePlugin</code> and needs a{' '}
-          <a href={`${baseUrl}/docs/config_guides/plugins/`}>url</a>.
+          its version. JBrowse 4 does not read <code>storePlugin</code> and
+          needs a <a href={`${baseUrl}/docs/config_guides/plugins/`}>url</a>.
         </p>
         <pre><code>{`{
   "plugins": [
@@ -76,8 +75,13 @@ const ranges: Record<string, string> = {
 
       <div class="plugin-list">
         {plugins.map(plugin => {
+          // JBrowse 5 finds no build for a JBrowse 4 plugin, and JBrowse 4
+          // reads no storePlugin
           const configString = JSON.stringify(
-            { storePlugin: plugin.name },
+            'url' in plugin &&
+              plugin.versions.every(v => v.jbrowseRange === '<5.0.0')
+              ? { name: plugin.name, url: plugin.url }
+              : { storePlugin: plugin.name },
             null,
             2,
           )
@@ -88,6 +92,8 @@ const ranges: Record<string, string> = {
                   class="plugin-image"
                   src={plugin.image}
                   alt={plugin.name}
+                  width="800"
+                  height="200"
                   loading="lazy"
                 />
               )}

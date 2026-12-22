@@ -22,7 +22,7 @@ export const MAIN_CODE_BASE = 'https://jbrowse.org/code/jb2/main/'
 
 export const CODE_BASE = process.env.JBROWSE_CODE_BASE || MAIN_CODE_BASE
 
-const MAX_QUERY_URL_LENGTH = 8000
+const MAX_QUERY_URL_LENGTH = 7000
 
 // A spec's live destination is either an absolute URL of its own or a bare
 // `?config=…&session=…` query, which opens identically on whichever hosted build
@@ -32,8 +32,8 @@ const MAX_QUERY_URL_LENGTH = 8000
 // freshly computed ones the same way.
 export function liveHref(ref: string) {
   const url = ref.startsWith('http') ? ref : `${CODE_BASE}${ref}`
-  // CloudFront answers 414 to a long request line. The app also reads its
-  // params from the fragment, which is never sent.
+  // The host refuses a request line of about 7800 characters or more. The app
+  // also reads its params from the fragment, which is never sent.
   return url.length > MAX_QUERY_URL_LENGTH ? url.replace('?', '#') : url
 }
 
