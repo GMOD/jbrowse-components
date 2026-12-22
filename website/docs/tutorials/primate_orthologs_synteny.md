@@ -445,7 +445,7 @@ bash build_ecoli_orthologs.sh
 - [](/docs/tutorials/multiway_synteny_grape_peach_cacao)
 - [](/docs/tutorials/orthofinder_synteny)
 - [](/docs/tutorials/allvsall_synteny)
-- [](/docs/tutorials/t2t_apes_cactus_synteny)
+- [](/docs/tutorials/hg38_vertebrates_synteny)
 - [](/docs/tutorials/pangenome_ecoli)
 
 ## External links

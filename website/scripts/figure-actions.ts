@@ -5,7 +5,9 @@
 //
 // A section is what a `##` or `###` heading opens. The instruction has to come
 // before the tag inside that section, so a page that shows the result and then
-// says how to get it is flagged the same as one that never says.
+// says how to get it is flagged the same as one that never says. The opening,
+// above the first heading, is exempt: check-tutorial-openings wants the finished
+// figure there.
 
 import { FENCE } from './docFenceRegions.ts'
 import { unwrapBold } from './unwrap-bold.ts'
@@ -27,7 +29,7 @@ export interface UnpromptedTag {
 export function unpromptedTags(text: string): UnpromptedTag[] {
   const out: UnpromptedTag[] = []
   let inFence = false
-  let actionSeen = false
+  let actionSeen = true
   unwrapBold(text).forEach(({ line: i, text: line }) => {
     if (FENCE.test(line)) {
       if (!inFence && ACTION_FENCE.test(line)) {

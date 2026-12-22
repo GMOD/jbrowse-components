@@ -6,7 +6,7 @@
 //     plugins/linear-comparative-view/benches/multiwayOrientation17p.probe.ts
 //   node /tmp/orient17p.mjs
 //
-// THE QUESTION. `multiway_synteny/hg38_vertebrates_17p_strand` draws eight
+// THE QUESTION. demos/hg38_vertebrates draws eight
 // liftOver lanes under hg38 chr17:15,200,014-16,400,014 and marks five of
 // them [rev]. The mark comes out of `decideLaneFrames` — the orientation vote
 // against the lane above, against the anchor where the lane above shares too

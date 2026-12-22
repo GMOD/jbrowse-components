@@ -39,6 +39,7 @@ const ECOLI_SEROTYPE_LANES = [
   'IAI39',
   'Sflexneri_301',
 ]
+// wide enough to hold the apes' 2A left of the fusion and 2B right of it
 const HG38_CHR2_FUSION = 'chr2:112,100,000-115,100,000'
 // Between the chimp chr2A chain's end (113,404,812) and its chr2B chain's
 // start (113,624,423) on hg38; the fusion site (IJdo et al. 1991) is inside.
@@ -51,17 +52,6 @@ const HG38_CHR2_FUSION_HIGHLIGHT = [
     label: 'Fusion site',
     color: 'rgba(120,120,120,0.12)',
   },
-]
-// Down the tree from human, so breaks and flips grow top to bottom.
-const HG38_VERTEBRATES_TREE_ORDER = [
-  'panTro6',
-  'gorGor6',
-  'ponAbe3',
-  'rheMac10',
-  'calJac4',
-  'mm39',
-  'canFam6',
-  'bosTau9',
 ]
 
 export const DOTPLOT_CONFIG = 'test_data/config_dotplot.json'
@@ -1687,54 +1677,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     ],
   },
 
-  // The human chromosome 2 fusion site (IJdo et al. 1991) sits in the gap near
-  // 113.4 Mb: the window reaches far enough each side for the apes' 2A and 2B
-  // to hold the two halves.
-  {
-    mode: 'url',
-    name: 'multiway_synteny/hg38_vertebrates_chr2',
-    url: sessionSpec('https://jbrowse.org/demos/hg38_vertebrates/config.json', {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: HG38_CHR2_FUSION,
-          highlight: HG38_CHR2_FUSION_HIGHLIGHT,
-          tracks: [
-            'hg38-ncbiRefSeq',
-            {
-              trackId: 'hg38_liftover_multiway',
-              ribbons: { encoding: { color: 'strand' } },
-              rows: { sort: HG38_VERTEBRATES_TREE_ORDER },
-              height: 700,
-            },
-          ],
-        },
-      ],
-    }),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 240000,
-    viewportHeight: 1060,
-    // the chimp chr2B chain starts at 113,624,423, the highlight's right edge
-    annotations: [
-      {
-        type: 'text',
-        text: "chimp's lane starts at the fusion site",
-        fontSize: 14,
-        leader: true,
-        anchor: {
-          trackId: 'hg38_liftover_multiway',
-          lane: 'panTro6',
-          loc: 'chr2:113,640,000',
-        },
-        // on the lane's own empty stretch left of the fusion site, under
-        // its header
-        dx: -380,
-        dy: 14,
-      },
-    ],
-  },
-
   {
     mode: 'url',
     name: 'multiway_synteny/hg38_vertebrates_chr2_copies',
@@ -2007,62 +1949,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
         },
         dx: -70,
         dy: -150,
-      },
-    ],
-  },
-
-  {
-    mode: 'url',
-    name: 'multiway_synteny/hg38_vertebrates_17p_strand',
-    url: sessionSpec('https://jbrowse.org/demos/hg38_vertebrates/config.json', {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr17:15,200,000-16,400,000',
-          tracks: [
-            'hg38-ncbiRefSeq',
-            {
-              trackId: 'hg38_liftover_multiway',
-              ribbons: { encoding: { color: 'strand' } },
-              rows: { sort: HG38_VERTEBRATES_TREE_ORDER },
-              height: 600,
-            },
-          ],
-        },
-      ],
-    }),
-    readySelector: displaySettled('multiway-synteny-display'),
-    readyTimeout: 240000,
-    viewportHeight: 1000,
-    // the two drawing rules a picture can show; fracY picks the band above
-    // the lane, nine lanes in 600 px
-    annotations: [
-      {
-        type: 'text',
-        text: 'Flipped lane: straight, still blue',
-        leader: true,
-        fontSize: 16,
-        anchor: {
-          trackId: 'hg38_liftover_multiway',
-          loc: 'chr17:16,250,000',
-          fracY: 0.1,
-        },
-        dx: -880,
-        dy: 60,
-      },
-      {
-        type: 'text',
-        text: 'Block runs against its neighbours',
-        leader: true,
-        fontSize: 16,
-        anchor: {
-          trackId: 'hg38_liftover_multiway',
-          loc: 'chr17:16,182,000',
-          fracY: 0.8,
-        },
-        dx: -330,
-        dy: -40,
       },
     ],
   },

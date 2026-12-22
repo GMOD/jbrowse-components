@@ -25,7 +25,6 @@ tutorials/genomes_basics.md
 tutorials/genomes_proteins.md
 tutorials/genomes_synteny.md
 tutorials/hg002_haplotypes.md
-tutorials/hg38_vertebrates_synteny.md
 tutorials/hic_structural_variants.md
 tutorials/homoeolog_synteny.md
 tutorials/k562_fusions.md
@@ -72,7 +71,6 @@ tutorials/sv_multisamples.md
 tutorials/sv_visualization_cgiab.md
 tutorials/synteny_visualization.md
 tutorials/syri_synteny.md
-tutorials/t2t_apes_cactus_synteny.md
 tutorials/tcga_cohort_cnv.md
 tutorials/tcga_cohort_mutations.md
 tutorials/tp53_structures.md

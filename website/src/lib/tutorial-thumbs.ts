@@ -472,22 +472,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
       'E. coli O157:H7 Sakai annotated by Prokka and opened from its GenBank file.',
     band: [0.19, 0.85],
   },
-  t2t_apes_cactus_synteny: {
-    // The human lane and the ape lanes under it across the MAPT inversion,
-    // past the app chrome and the gene track.
-    src: 'multiway_synteny/t2t_apes_cactus_mapt.png',
-    caption:
-      'The MAPT inversion region on 17q21.31 across human and the T2T ape genomes, from a Cactus alignment.',
-    band: [0.29, 0.86],
-    position: 'left',
-  },
   hg38_vertebrates_synteny: {
-    // The anchor lane and the mammal lanes under it, past the app chrome and
-    // the gene track, where each lane's liftOver ribbons run from hg38.
-    src: 'multiway_synteny/hg38_vertebrates_chr2.png',
+    // The anchor lane and the ape lanes under it, past the app chrome and the
+    // gene track.
+    src: 'multiway_synteny/hg38_vertebrates_chr2_copies.png',
     caption:
-      'The human chromosome 2 fusion site and eight mammal genomes, joined by UCSC liftOver chains.',
-    band: [0.29, 0.86],
+      'The human chromosome 2 fusion site over the two chromosomes each great ape has there, from UCSC liftOver chains.',
+    band: [0.32, 0.9],
     position: 'left',
   },
   syri_synteny: {

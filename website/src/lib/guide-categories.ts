@@ -108,7 +108,6 @@ export const TUTORIAL_ORDER = [
   'allvsall_synteny',
   'hg002_haplotypes',
   'hg38_vertebrates_synteny',
-  't2t_apes_cactus_synteny',
   'syri_synteny',
   'circular_synteny',
   'mcscan_synteny_grape_peach',

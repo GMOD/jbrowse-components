@@ -9,6 +9,13 @@ test('a figure under a heading with no instruction is unprompted', () => {
   expect(unpromptedTags(text)).toEqual([{ line: 9, tag: 'Figure' }])
 })
 
+test('the finished figure in the opening needs no instruction', () => {
+  const text = page(
+    'The swap in one picture.\n\n<Figure src="/img/a.png" />\n\n## Prerequisites',
+  )
+  expect(unpromptedTags(text)).toEqual([])
+})
+
 test('a location string, a menu path or a click before the tag prompts it', () => {
   for (const action of [
     'Type `chr6:32,500,000-32,560,000` into the location box.',

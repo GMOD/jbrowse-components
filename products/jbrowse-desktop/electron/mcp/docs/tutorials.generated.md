@@ -381,13 +381,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/hg002_haplotypes/
 - https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/annotation/JHULiftoff/v0.6/hg002v1.1.MAT.loff.v0.6.gff.gz
 - https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/hg002v1.2.fasta.gz
 
-## Synteny from liftOver chains (hg38 and other vertebrates)
+## Synteny from UCSC or Cactus chains (human and other vertebrates)
 
-Stack UCSC genomes under a human locus from the liftOver chains UCSC already publishes, one indexed alignment per genome composed into one track
+Load one liftOver chain, stack many genomes under human from UCSC's chains, and compare neighbouring ape genomes from a Cactus alignment
 
 Page: https://jbrowse.org/jb2/docs/tutorials/hg38_vertebrates_synteny/
 
 - https://jbrowse.org/demos/hg38_vertebrates/config.json
+- https://jbrowse.org/demos/t2t_apes_cactus/apes.pif.gz
+- https://jbrowse.org/demos/t2t_apes_cactus/config.json
 - https://jbrowse.org/ucsc/hg38/liftOver/hg38ToBosTau9.over.pif.gz
 - https://jbrowse.org/ucsc/hg38/liftOver/hg38ToCalJac4.over.pif.gz
 - https://jbrowse.org/ucsc/hg38/liftOver/hg38ToCanFam6.over.pif.gz
@@ -1080,15 +1082,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/syri_synteny/
 
 - https://jbrowse.org/code/jb2/main/test_data/syri/config.json
 - https://jbrowse.org/demos/arabidopsis_pangenome/config.json
-
-## Synteny from a Cactus alignment (T2T apes)
-
-Stack T2T ape genomes under a human locus in tree order, each joined to its neighbour by the Cactus chain between the two
-
-Page: https://jbrowse.org/jb2/docs/tutorials/t2t_apes_cactus_synteny/
-
-- https://jbrowse.org/demos/t2t_apes_cactus/apes.pif.gz
-- https://jbrowse.org/demos/t2t_apes_cactus/config.json
 
 ## CNV cohort (TCGA)
 
