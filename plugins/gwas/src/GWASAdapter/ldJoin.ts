@@ -33,7 +33,8 @@ export function refNameIn(fileRefNames: string[], refNames: string[]) {
 }
 
 export interface GWASFetchOptions extends BaseOptions {
-  ld?: LdJoin
+  /** Null where the plot joins LD and the index SNP is not on this contig. */
+  ld?: LdJoin | null
 }
 
 /**

@@ -205,7 +205,7 @@ describe('the LD join a fetch asks for', () => {
   it("names a placed index by its start and every name of the region's contig", async () => {
     expect(await fetchedOpts('chrA:501', LD_MARKS)).toEqual([
       { ld: { start: 500, refNames: ['ctgA', 'chra'] } },
-      undefined,
+      { ld: null },
     ])
   })
 
@@ -254,7 +254,10 @@ describe('the LD join a fetch asks for', () => {
   })
 
   it('joins nothing to an index that is no chr:bp', async () => {
-    expect(await fetchedOpts('rs1', LD_MARKS)).toEqual([undefined, undefined])
+    expect(await fetchedOpts('rs1', LD_MARKS)).toEqual([
+      { ld: null },
+      { ld: null },
+    ])
   })
 
   // the in-memory PLINK adapter parses the whole `.ld` file for a join

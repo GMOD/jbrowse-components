@@ -193,7 +193,7 @@ export default class GWASAdapter extends BedTabixAdapter {
           opts.notices?.push(notice)
         }
         const features =
-          ld && !this.ldAdapterConfig
+          ld !== undefined && !this.ldAdapterConfig
             ? loaded.map(f => this.withoutLdFields(f))
             : loaded.map((f, i) => this.joined(f, joined[i]))
         if (facts && missing) {

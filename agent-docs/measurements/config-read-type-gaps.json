@@ -44,8 +44,8 @@
     {
       "values": {
         "scope": "source",
-        "calls": 773,
-        "unchecked": 39
+        "calls": 771,
+        "unchecked": 37
       }
     },
     {
@@ -58,8 +58,8 @@
     {
       "values": {
         "scope": "all",
-        "calls": 1915,
-        "unchecked": 290
+        "calls": 1913,
+        "unchecked": 288
       }
     }
   ]

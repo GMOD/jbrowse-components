@@ -364,6 +364,16 @@ describe('an LD join asked for through the fetch options', () => {
     }
 
     async function stack(...subadapters: Record<string, unknown>[]) {
+      return stackJoining(
+        { start: SLE_INDEX_START, refNames: ['chr2', '2'] },
+        ...subadapters,
+      )
+    }
+
+    async function stackJoining(
+      ld: GWASFetchOptions['ld'],
+      ...subadapters: Record<string, unknown>[]
+    ) {
       const dataAdapter = await getFeatureAdapterOrThrow({
         pluginManager: slePluginManager(pluginManager => {
           MultiWiggleAdapterF(pluginManager)
@@ -386,7 +396,7 @@ describe('an LD join asked for through the fetch options', () => {
       const facts: Record<string, unknown> = {}
       const notices: string[] = []
       const features = await dataAdapter.getFeaturesArray(SLE_REGION, {
-        ld: { start: SLE_INDEX_START, refNames: ['chr2', '2'] },
+        ld,
         facts,
         notices,
       } as GWASFetchOptions)
@@ -440,25 +450,38 @@ describe('an LD join asked for through the fetch options', () => {
       ).toEqual([INDEX_SNP_MISSING])
     })
 
-    it("leaves an r2 column of a study with no LD file out of the join's field", async () => {
-      const { of } = await stack(
-        { ...SLE_ADAPTER, source: 'joined' },
-        {
-          ...noLd,
-          source: 'no LD file',
-          columnNames: [
-            'chrom',
-            'chromStart',
-            'name',
-            'ref',
-            'alt',
-            'neg_log_pvalue',
-            'r2',
-          ],
-        },
-      )
-      expect(of('no LD file').length).toBeGreaterThan(0)
-      expect(of('no LD file').every(f => f.get('r2') === undefined)).toBe(true)
-    })
+    it.each<[string, GWASFetchOptions['ld'], boolean]>([
+      [
+        'on its contig',
+        { start: SLE_INDEX_START, refNames: ['chr2', '2'] },
+        false,
+      ],
+      ['on another contig', null, false],
+      ['not asked for', undefined, true],
+    ])(
+      'an r2 column of a study with no LD file, the index SNP %s',
+      async (_name, ld, kept) => {
+        const { of } = await stackJoining(
+          ld,
+          { ...SLE_ADAPTER, source: 'joined' },
+          {
+            ...noLd,
+            source: 'no LD file',
+            columnNames: [
+              'chrom',
+              'chromStart',
+              'name',
+              'ref',
+              'alt',
+              'neg_log_pvalue',
+              'r2',
+            ],
+          },
+        )
+        const own = of('no LD file')
+        expect(own.length).toBeGreaterThan(0)
+        expect(own.some(f => f.get('r2') !== undefined)).toBe(kept)
+      },
+    )
   })
 })

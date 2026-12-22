@@ -39,8 +39,8 @@
 #     or a tail through a pluggable union (`['adapter', 'fetchSizeLimit']`).
 #     A head that is a track or root slot files it with that population.
 #
-# 39 unchecked in source, 251 in tests,
-# of 1915 total config accessor calls. The gate counts source only.
+# 37 unchecked in source, 251 in tests,
+# of 1913 total config accessor calls. The gate counts source only.
 # A read spelled `this.getConf` / `self.getConf` / `….getConf` is an
 # adapter's or model's own accessor method, whose slot is its first argument.
 
@@ -261,9 +261,6 @@ plugins/gccontent/src/GCContentTrack/gcTrack.test.ts  (5)  [test]
   262	readConfObject(['adapter', 'step'])
   263	readConfObject(['adapter', 'sequenceAdapter'])
   268	readConfObject(['encoding', 'y', 'field'])
-plugins/gwas/src/LinearManhattanDisplay/stateModelFactory.ts  (2)
-  86	getConf(['adapter', 'subadapters'])
-  90	getConf(['adapter', 'ldAdapter'])
 plugins/linear-comparative-view/src/LinearSyntenyView/initTracks.integration.test.ts  (2)  [test]
   95	readConfObject('trackId')
   102	readConfObject('trackId')

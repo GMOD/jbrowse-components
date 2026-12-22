@@ -148,8 +148,9 @@ test('Edit plot is offered the two fields the join writes, on a track with an LD
   ).toEqual({ numeric: [], categorical: [] })
 })
 
-// A plot restored with no index asks for no join, and the first load's top hit
-// is what the join then reads r² to.
+// A plot restored with no index says so, for a stack's studies with no LD file
+// to drop an r2 column of their own, and the first load's top hit is what the
+// join then reads r² to.
 test('the index SNP is a fetch input only while the plot joins LD', () => {
   const plain = createTestEnvironment().createDisplay({
     displaySnapshot: { indexSnp: 'ctgA:101' },
@@ -157,7 +158,7 @@ test('the index SNP is a fetch input only while the plot joins LD', () => {
   expect(plain.rpcProps()).not.toHaveProperty('opts')
 
   const ld = createTestEnvironment({ marks: LD_MARKS }).createDisplay().display
-  expect(ld.rpcProps()).not.toHaveProperty('opts')
+  expect(ld.rpcProps().opts).toEqual({ ld: null })
   ld.setIndexSnp('ctgA:101')
   expect(ld.rpcProps().opts).toEqual({ ld: 'ctgA:101' })
 })

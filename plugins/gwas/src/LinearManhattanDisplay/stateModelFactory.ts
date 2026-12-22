@@ -1,8 +1,4 @@
-import {
-  ConfigurationReference,
-  getConf,
-  setConf,
-} from '@jbrowse/core/configuration'
+import { ConfigurationReference, setConf } from '@jbrowse/core/configuration'
 import { parseChrBp } from '@jbrowse/ld-core'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { stateModelFactory as markStateModelFactory } from '@jbrowse/plugin-marks/LinearMarkDisplay/stateModel'
@@ -13,7 +9,7 @@ import { LD_WINDOW_BP } from '../GWASAdapter/ldJoin.ts'
 import { readMissingScoreColumn } from '../GWASAdapter/missingScoreColumn.ts'
 import { readTopHits } from '../GWASAdapter/topHit.ts'
 import { chrBpLabel, indexSnpLabel, placeIndexSnp } from './indexSnp.ts'
-import { ldJoinFor } from './ldJoinResolver.ts'
+import { ldJoinFor, suppliesLd } from './ldJoinResolver.ts'
 import { ldPeers } from './ldPeers.ts'
 import {
   colorsByLd,
@@ -82,14 +78,7 @@ export function stateModelFactory(
        * draws as "No LD data".
        */
       get hasLdData(): boolean {
-        const track = self.parentTrack
-        const members = getConf(track, ['adapter', 'subadapters']) as
-          | { ldAdapter?: unknown }[]
-          | undefined
-        return (
-          getConf(track, ['adapter', 'ldAdapter']) !== undefined ||
-          members?.some(m => m.ldAdapter !== undefined) === true
-        )
+        return suppliesLd(self.adapterConfig)
       },
       /**
        * #getter
@@ -185,23 +174,22 @@ export function stateModelFactory(
       /**
        * #getter
        * The index the fetch joins r² to, a fetch input, so picking one
-       * refetches. No index exists until the first load provides a top hit.
+       * refetches. Null until the first load provides a top hit.
        */
-      get adapterOptions(): { ld: string } | undefined {
-        return self.joinsLd && self.indexSnp !== undefined
-          ? { ld: self.indexSnp }
-          : undefined
+      get adapterOptions(): { ld: string | null } | undefined {
+        return self.joinsLd ? { ld: self.indexSnp ?? null } : undefined
       },
       /**
        * #method
        * The LD join as one region's fetch asks the adapter for it.
        */
       resolveAdapterOptions(
-        { ld }: { ld: string },
+        { ld }: { ld: string | null },
         region: Region,
-      ): Promise<{ ld: LdJoin } | undefined> {
-        const join = ldJoinFor(self, ld, region)
-        return Promise.resolve(join ? { ld: join } : undefined)
+      ): Promise<{ ld: LdJoin | null }> {
+        return Promise.resolve({
+          ld: ld === null ? null : ldJoinFor(self, ld, region),
+        })
       },
       /**
        * #getter
