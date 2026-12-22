@@ -16,6 +16,7 @@ import {
 import { onDisplayedRegionsChange } from './displayAutoruns.ts'
 import { containingHost, onTrackAssembly } from './foundationView.ts'
 import { measurementOf, openGateCommit } from './gateCommit.ts'
+import { heldDataAnswers } from './regionTooLargeUtils.ts'
 
 import type { ByteGateAdapterPath } from './RegionTooLargeMixin.ts'
 import type {
@@ -47,6 +48,7 @@ export interface CoarseTierHost
   setError: (error?: unknown) => void
   cancelFetchByUser: () => void
   isMinimized: boolean
+  gateSkipsMeasuredViewport: boolean
   statusWindow: StatusWindow
 }
 
@@ -332,7 +334,10 @@ export default function CoarseTierMixin<P extends object>() {
           name: 'FetchCoarseTier',
           delay: 300,
           rotation: self.coarseTierRotation,
-          gate: () => self.coarseTierActive && !host(self).isMinimized,
+          gate: () =>
+            self.coarseTierActive &&
+            !host(self).isMinimized &&
+            !host(self).gateSkipsMeasuredViewport,
           prepare: () => {
             const v = view(self)
             if (!v.initialized) {
@@ -351,18 +356,20 @@ export default function CoarseTierMixin<P extends object>() {
           heldAnswers: read => {
             const held = self.coarseTierRead
             const onTrack = onTrackAssembly(self)
-            return (
-              held !== undefined &&
-              // the read in flight is the one `coarseTierHasData` asks for, so
-              // a pan waits for it
-              (self.coarseTierHasData ||
-                // eslint-disable-next-line no-restricted-syntax -- self-write: the read this body starts sets and clears it, so tracked, a failed read would go again
-                untracked(() => self.coarseTierLoading)) &&
-              isDataCurrent(held.key, read.key) &&
-              coarseTierCovers(
-                held.regions,
-                view(self).visibleBlocks.filter(b => onTrack(b.assemblyName)),
-              )
+            return heldDataAnswers(
+              host(self).regionTooLarge,
+              () =>
+                held !== undefined &&
+                // the read in flight is the one `coarseTierHasData` asks for, so
+                // a pan waits for it
+                (self.coarseTierHasData ||
+                  // eslint-disable-next-line no-restricted-syntax -- self-write: the read this body starts sets and clears it, so tracked, a failed read would go again
+                  untracked(() => self.coarseTierLoading)) &&
+                isDataCurrent(held.key, read.key) &&
+                coarseTierCovers(
+                  held.regions,
+                  view(self).visibleBlocks.filter(b => onTrack(b.assemblyName)),
+                ),
             )
           },
           run: async (read, ctx) => {

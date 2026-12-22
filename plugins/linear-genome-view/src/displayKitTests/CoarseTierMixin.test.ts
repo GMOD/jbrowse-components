@@ -354,6 +354,27 @@ describe('the gate under the tier', () => {
     expect(control.detailCalls).toHaveLength(0)
   })
 
+  it('drops the banner on a return to a view the held read covers', async () => {
+    const { display, view, control } = setup()
+    view.zoomTo(100)
+    await settle(display)
+    expect(display.regionTooLarge).toBe(false)
+
+    control.coarseBytes = 1_000_000_000
+    view.zoomTo(1000)
+    await settle(display)
+    expect(display.regionTooLarge).toBe(true)
+    const refused = control.coarseCalls.length
+    await settle(display)
+    expect(control.coarseCalls).toHaveLength(refused)
+
+    control.coarseBytes = 1000
+    view.zoomTo(100)
+    await settle(display)
+    expect(display.regionTooLarge).toBe(false)
+    expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+  })
+
   it('swaps by threshold alone, so a refused detail fetch keeps the banner', async () => {
     const { display, view, control } = setup()
     control.detailBytes = 1e9

@@ -1,20 +1,12 @@
 ---
 name: small-fixes-in-display-fetch-and-export-readiness
-description: "Display-kit faults: MAF keeps the too-large banner after zooming back, exports and waitReady sample too early, a pan waits on an abandoned fetch, three displays still wait a full debounce when idle, and the testing-library mock remounts on rerender."
+description: "Display-kit faults: exports and waitReady sample too early, a pan waits on an abandoned fetch, three displays still wait a full debounce when idle, and the testing-library mock remounts on rerender."
 ---
 
 # Small fixes in display fetching and export readiness
 
 Several are a rule that one fetch family has and the coarse tier or the global
 family lacks; `foundationParity.test.ts` is the place to pin them.
-
-## MAF keeps "too much data" after zooming back
-
-Zoom the MAF summary tier from 8 Mb to 80 Mb until refused, then back to the 8
-Mb it had already loaded: the banner stays and zooming in does not clear it.
-Reproduced with a test with a stubbed summary RPC. In `CoarseTierMixin.ts`, wrap
-`heldAnswers` in `heldDataAnswers` and add `!gateSkipsMeasuredViewport` to
-`gate`, or a view still refused refetches in a loop.
 
 ## Panning away during a slow load waits for the old fetch
 
@@ -29,8 +21,7 @@ needs `fetchRegions` to publish those spans.
 `awaitSvgReady` resolves at once while the refetch at the new zoom is still
 running, and `jb.waitReady` has the same gap. Reproduced with a test on a gated
 per-region display. `foundationSvgReady` should treat
-`gateSkipsMeasuredViewport`, not `regionTooLarge`, as terminal; land the MAF fix
-first, or a stuck coarse tier turns a wrong export into a half-hour wait.
+`gateSkipsMeasuredViewport`, not `regionTooLarge`, as terminal.
 
 ## A settings change on Hi-C, LD or multi-way synteny reads as finished
 
