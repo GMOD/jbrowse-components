@@ -14,6 +14,7 @@ import {
   TUTORIAL_SUBCATEGORIES,
 } from '../../../lib/guide-categories.ts'
 import { pageVideos } from '../../../lib/page-videos.ts'
+import { tutorialsByFile } from '../../../lib/tutorial-by-file.ts'
 
 const CATEGORY_ORDER = new Set(TUTORIAL_CATEGORIES)
 const FALLBACK = TUTORIAL_FALLBACK
@@ -117,6 +118,22 @@ const grouped = [...CATEGORY_ORDER, FALLBACK]
   })
   .filter(group => group.subsections.length > 0)
 
+const SYNTENY = 'Synteny & comparative genomics'
+const byId = new Map(docs.map(entry => [entry.id, entry]))
+const byFile = tutorialsByFile(
+  byId.get('config_guides/synteny_track')?.body ?? '',
+).map(({ have, tutorial }) => {
+  const entry = byId.get(tutorial)
+  if (!entry) {
+    throw new Error(`config_guides/synteny_track names no page ${tutorial}`)
+  }
+  return {
+    have,
+    href: `${baseUrl}/docs/${entrySlug(entry.id)}/`,
+    title: entry.data.title,
+  }
+})
+
 const HAS_THUMB = new Set(
   tutorials.map(t => t.key).filter(k => !TUTORIAL_NO_THUMB.has(k)),
 )
@@ -145,6 +162,30 @@ const HAS_THUMB = new Set(
           #
         </a>
       </h2>
+      {group.category === SYNTENY && (
+        <table class="tut-by-file">
+          <thead>
+            <tr>
+              <th>You have</th>
+              <th>Tutorial</th>
+            </tr>
+          </thead>
+          <tbody>
+            {byFile.map(row => (
+              <tr>
+                <td>
+                  {row.have.map((text, i) =>
+                    i % 2 ? <code>{text}</code> : text,
+                  )}
+                </td>
+                <td>
+                  <a href={row.href}>{row.title}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {group.subsections.map(sub => (
         <>
           {sub.subcategory && (
@@ -243,6 +284,10 @@ const HAS_THUMB = new Set(
     margin: 0 0 0.75rem;
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--color-border);
+  }
+  .tut-by-file {
+    margin: 0 0 1.25rem;
+    font-size: 0.9rem;
   }
   .tut-subheading {
     font-size: 0.95rem;

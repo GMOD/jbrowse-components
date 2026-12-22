@@ -194,11 +194,12 @@ _MFHAS1_ on the paternal one.
 
 ## Keep the two haplotypes lined up as you move
 
-Turn follow off to pan the paternal panel by hand, or right-click a chain block
-for **Move other panel to the matching region**, which does the follow move
-once. With **Gridlines** on, in the header's settings menu, the view draws a
-line through each ribbon from a point on the top row to where it maps on the
-bottom.
+While **Follow** is on, drag or zoom the maternal panel and the paternal one
+stays on the sequence that aligns to it. Turn it off to pan the paternal panel
+by hand, or right-click a chain block for **Move other panel to the matching
+region**, which lines the panels up once. **Gridlines**, in the header's
+settings menu, draws a line through each ribbon from a point on the top row to
+where it maps on the bottom.
 
 <Figure caption="Before and after ticking Follow. At the same coordinates the paternal panel holds other sequence, and Follow moves it to the stretch the chain joins." src="/img/hg002_haplotypes_follow_panel.png" />
 

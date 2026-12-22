@@ -31,18 +31,22 @@ minimap2 takes its inputs.
 
 ### Which tutorial fits your file {#tutorial-by-file}
 
-| You have                                              | Tutorial                                                               |
-| ----------------------------------------------------- | ---------------------------------------------------------------------- |
-| Genome assemblies of one species, or a PAF or delta   | [](/docs/tutorials/synteny_visualization)                              |
-| UCSC or Cactus chains, one or many                    | [](/docs/tutorials/hg38_vertebrates_synteny)                           |
-| A Cactus HAL                                          | [](/docs/tutorials/hg38_vertebrates_synteny#index-a-chain-of-your-own) |
-| SyRI output                                           | [](/docs/tutorials/syri_synteny)                                       |
-| MCScan `.anchors` or `.blocks`, or MCScanX output     | [](/docs/tutorials/mcscan_synteny_grape_peach)                         |
-| Protein sets, or OrthoFinder output                   | [](/docs/tutorials/orthofinder_synteny)                                |
-| Annotations that share gene symbols, and no alignment | [](/docs/tutorials/primate_orthologs_synteny)                          |
-| An odp `.rbh` table                                   | [](/docs/tutorials/odp_linkage_groups_synteny)                         |
-| Gene pairs and a group to color each by               | [](/docs/tutorials/brassica_ancestral_blocks_synteny)                  |
-| One polyploid genome                                  | [](/docs/tutorials/homoeolog_synteny)                                  |
+<!-- The tutorials landing page renders this table (src/lib/tutorial-by-file.ts) -->
+
+| You have                                               | Tutorial                                              |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| Genome assemblies of one species, or a PAF or delta    | [](/docs/tutorials/synteny_visualization)             |
+| Genome assemblies of distant species, with annotations | [](/docs/tutorials/mcscan_synteny_grape_peach)        |
+| Both haplotypes of one genome                          | [](/docs/tutorials/hg002_haplotypes)                  |
+| UCSC or Cactus chains, or a Cactus HAL                 | [](/docs/tutorials/hg38_vertebrates_synteny)          |
+| SyRI output                                            | [](/docs/tutorials/syri_synteny)                      |
+| MCScan `.anchors` or `.blocks`, or MCScanX output      | [](/docs/tutorials/mcscan_synteny_grape_peach)        |
+| OrthoFinder results, or a protein FASTA per genome     | [](/docs/tutorials/orthofinder_synteny)               |
+| A list of matching genes from anywhere else            | [](/docs/tutorials/brassica_ancestral_blocks_synteny) |
+| RefSeq annotations and no alignment                    | [](/docs/tutorials/primate_orthologs_synteny)         |
+| An odp `.rbh` table                                    | [](/docs/tutorials/odp_linkage_groups_synteny)        |
+| One polyploid genome                                   | [](/docs/tutorials/homoeolog_synteny)                 |
+| No file, and published genomes to compare              | [](/docs/tutorials/genomes_synteny)                   |
 
 ## Alignment format glossary
 
