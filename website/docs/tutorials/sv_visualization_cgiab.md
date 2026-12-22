@@ -77,7 +77,7 @@ The callsets differ in the reads they were made from:
 | DRAGEN                                                                                                 | Illumina                              |
 | NYGC ([Manta](https://github.com/Illumina/manta) and [GRIDSS](https://github.com/PapenfussLab/gridss)) | Illumina                              |
 
-```json addtrack config=https://jbrowse.org/demos/cgiab/config.json loc=chr18:28,479,400-28,484,600
+```json addtrack
 {
   "trackId": "hg008t_benchmark_sv",
   "name": "HG008-T V0.5 draft benchmark somatic SVs",

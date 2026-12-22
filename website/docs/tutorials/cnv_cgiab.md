@@ -26,22 +26,24 @@ or lose.
 - for depth and allele frequency from your own reads,
   [HiFiCNV](https://github.com/PacificBiosciences/HiFiCNV) 1.0 or later,
   bcftools and tabix 1.21 or later, and `bedGraphToBigWig`
+- samtools, minimap2 and Node.js, for the
+  [build script](#reproduce-it-end-to-end)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,bedGraphToBigWig,hificnv -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,bedGraphToBigWig,hificnv,samtools,minimap2,node -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bcftools tabix
+sudo apt install bcftools tabix samtools minimap2 nodejs
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge bcftools htslib \
-  ucsc-bedgraphtobigwig hificnv
+  ucsc-bedgraphtobigwig hificnv samtools minimap2 nodejs
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
 chmod +x ~/.local/bin/bedGraphToBigWig
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,bedGraphToBigWig,hificnv -->
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,bedGraphToBigWig,hificnv,samtools,minimap2,node -->
 
 ## The data
 

@@ -229,7 +229,7 @@ export const qcSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'SMN1: almost every read is MAPQ 0',
+        text: 'SMN1: most reads are MAPQ 0',
         leader: true,
         anchor: {
           trackId: 'na12878_qc_reads',

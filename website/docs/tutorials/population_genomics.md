@@ -29,15 +29,17 @@ one VCF.
   sample list
 - [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/), to pack a
   bedGraph into a bigWig
+- [htslib](https://www.htslib.org/) (`bgzip`, `tabix`), for the
+  [build script](#reproduce-it-end-to-end)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,vcftools,node,jbrowse-cli,bedGraphToBigWig,htslib -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bcftools vcftools nodejs
+sudo apt install bcftools vcftools nodejs tabix
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge bcftools vcftools nodejs \
-  ucsc-bedgraphtobigwig
+  ucsc-bedgraphtobigwig htslib
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
@@ -46,7 +48,7 @@ chmod +x ~/.local/bin/bedGraphToBigWig
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL bcftools,vcftools,node,jbrowse-cli,bedGraphToBigWig -->
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,vcftools,node,jbrowse-cli,bedGraphToBigWig,htslib -->
 
 ## The data
 

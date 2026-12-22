@@ -26,19 +26,25 @@ ends.
 - [PLINK 1.9](https://www.cog-genomics.org/plink/) and
   [PLINK 2.0](https://www.cog-genomics.org/plink/2.0/)[^plink19]
 - the [JBrowse CLI](/docs/cli), for sorting PLINK 2's table
+- `bedGraphToBigWig`, for the [build script](#reproduce-it-end-to-end)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,plink,plink2,node,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,plink,plink2,node,jbrowse-cli,bedGraphToBigWig -->
 
 ```bash
 # Debian/Ubuntu
 sudo apt install bcftools tabix nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge bcftools htslib plink plink2 nodejs
+conda install -c bioconda -c conda-forge bcftools htslib plink plink2 nodejs \
+  ucsc-bedgraphtobigwig
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
+chmod +x ~/.local/bin/bedGraphToBigWig
 # any platform
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,plink,plink2,node,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,plink,plink2,node,jbrowse-cli,bedGraphToBigWig -->
 
 ## The data
 

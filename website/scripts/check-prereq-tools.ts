@@ -94,6 +94,10 @@ const ALLOWED = new Map([
     'hprc_gene_rows.py, which the page runs, aligns each pair of rows and the genes with it',
   ],
   [
+    'ld_human.md#bedGraphToBigWig',
+    'build_lct_ld.sh packs an Fst track with it; the page runs that script',
+  ],
+  [
     'pangenome_tomato.md#hisat2',
     'build_tomato_fw32_expression.sh aligns the apex RNA-seq with it; the page runs that script',
   ],
