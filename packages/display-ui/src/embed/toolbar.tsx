@@ -1,10 +1,14 @@
 import { SearchResultsNotFoundError } from '@jbrowse/core/util/locString'
 import { getSession } from '@jbrowse/core/util/mstUtils'
+import { isAlive } from '@jbrowse/mobx-state-tree'
 import { observer } from 'mobx-react'
 
 import type { HighlightInput } from '@jbrowse/core/util/highlights'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type React from 'react'
+
+// a view's last nav click, so one that a newer click overtook marks nothing
+const latestClick = new WeakMap<object, object>()
 
 export const Toolbar = observer(function Toolbar({
   style,
@@ -66,22 +70,30 @@ export const NavButton = observer(function NavButton(
       style={style}
       onClick={() => {
         onClick?.()
+        const click = {}
+        latestClick.set(view, click)
         const report = (e: unknown) => {
-          const session = getSession(view)
-          if (e instanceof SearchResultsNotFoundError) {
-            session.notify(e.message, 'warning')
-          } else {
-            session.notifyError(`${e}`, e)
+          if (isAlive(view)) {
+            const session = getSession(view)
+            if (e instanceof SearchResultsNotFoundError) {
+              session.notify(e.message, 'warning')
+            } else {
+              session.notifyError(`${e}`, e)
+            }
           }
         }
-        try {
-          if (props.highlight) {
+        const mark = () => {
+          if (
+            props.highlight &&
+            latestClick.get(view) === click &&
+            isAlive(view)
+          ) {
             props.view.setHighlights(props.highlight)
           }
-        } catch (e) {
-          report(e)
         }
-        view.navToLocString(loc).catch(report)
+        // after the move, which waits for the assembly a highlight's refName is
+        // checked against
+        view.navToLocString(loc).catch(report).then(mark).catch(report)
       }}
     >
       {children ?? loc}

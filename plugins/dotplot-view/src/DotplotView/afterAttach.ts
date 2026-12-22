@@ -1,4 +1,5 @@
 import {
+  canonicalRefNameOn,
   getNotificationSink,
   getSession,
   localStorageSetItem,
@@ -108,11 +109,14 @@ export function navAxisToLoc(
   assemblyName: string,
   assemblyManager: AssemblyManager,
 ) {
-  const asm = assemblyManager.get(assemblyName)
   const parsed = parseLocString(loc, refName =>
     assemblyManager.isValidRefName(refName, assemblyName),
   )
-  const refName = asm?.getCanonicalRefName2(parsed.refName) ?? parsed.refName
+  const refName = canonicalRefNameOn(
+    assemblyName,
+    parsed.refName,
+    assemblyManager,
+  )
   const index = view.displayedRegions.findIndex(r => r.refName === refName)
   if (index === -1) {
     return false

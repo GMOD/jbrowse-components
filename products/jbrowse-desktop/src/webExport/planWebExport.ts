@@ -210,9 +210,8 @@ function readAssemblyName(assembly: unknown) {
 // readable key are kept as-is, in order.
 //
 // A duplicate trackId is an MST identifier collision on load. A duplicate
-// assembly name is worse: it doesn't fail at load, it makes every assembly's
-// `configuration` safeReference ambiguous, so the assemblyManager throws on the
-// next read of one and the session is dead.
+// assembly name lists the assembly twice, and the assemblyManager resolves only
+// the first.
 function concatLastByKey(key: string, ...lists: unknown[][]): unknown[] {
   const byKey = new Map<string, unknown>()
   const out: unknown[] = []
@@ -251,8 +250,7 @@ function withoutBaseAssemblies(
 // session that quietly uses the hub's original. Both halves of the loss are the
 // same fact to a sender, so they are reported as one list — a config assembly
 // whose config differs from the base's, and a session assembly that
-// `withoutBaseAssemblies` drops to keep the recipient's safeReferences
-// unambiguous.
+// `withoutBaseAssemblies` drops so the recipient has each name once.
 //
 // Edited-ness is `editedDelta`, the same gate `splitTracksAgainstBase` uses, so
 // an export can't call an assembly edited on a diff too thin to be worth

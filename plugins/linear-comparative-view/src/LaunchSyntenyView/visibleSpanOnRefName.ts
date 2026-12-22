@@ -1,3 +1,5 @@
+import { canonicalRefNameOn } from '@jbrowse/core/util'
+
 import type { AssemblyHost, Feature } from '@jbrowse/core/util'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
@@ -11,14 +13,11 @@ export function visibleSpanOnFeature(
   view: LinearGenomeViewModel,
   feature: Feature,
 ) {
-  const assemblyName = view.assemblyNames[0]
-  const assembly =
-    assemblyName === undefined
-      ? undefined
-      : host.assemblyManager.get(assemblyName)
-  const featureRefName = feature.get('refName')
-  const refName =
-    assembly?.getCanonicalRefName2(featureRefName) ?? featureRefName
+  const refName = canonicalRefNameOn(
+    view.assemblyNames[0],
+    feature.get('refName'),
+    host.assemblyManager,
+  )
   const span = visibleSpanOnRefName(view, refName)
   return span ? { refName, ...span } : undefined
 }

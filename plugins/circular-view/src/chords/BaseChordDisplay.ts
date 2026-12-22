@@ -5,6 +5,7 @@ import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import { overByteBudget } from '@jbrowse/core/rpc/byteBudget'
 import { computeSvgReady } from '@jbrowse/core/svg/svgReady'
 import {
+  canonicalRefNameOn,
   coarseStripHTML,
   getContainingTrack,
   getContainingView,
@@ -369,10 +370,10 @@ export function BaseChordDisplay() {
        * a refName as the adapter wrote it, in the assembly's canonical spelling
        */
       canonicalRefName(assemblyName: string, refName: string) {
-        return (
-          getSession(self)
-            .assemblyManager.get(assemblyName)
-            ?.getCanonicalRefName2(refName) ?? refName
+        return canonicalRefNameOn(
+          assemblyName,
+          refName,
+          getSession(self).assemblyManager,
         )
       },
     }))

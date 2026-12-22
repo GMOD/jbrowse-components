@@ -1,3 +1,6 @@
+import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
+
+import type { AssemblyNameResolver } from '@jbrowse/core/util/tracks'
 import type { InitState } from '@jbrowse/plugin-linear-genome-view'
 
 // `view.type` is the discriminant; the LinearGenomeView model owns setLaunch,
@@ -12,9 +15,7 @@ interface LinearGenomeViewLike {
 // The alias-aware half of the session the assembly comparison below needs.
 interface SessionLike {
   views: { type: string }[]
-  assemblyManager?: {
-    getCanonicalAssemblyName: (asmName: string) => string | undefined
-  }
+  assemblyManager: AssemblyNameResolver
 }
 
 // Layers URL params onto the defaultSession's first LinearGenomeView via its
@@ -49,23 +50,13 @@ export function applyDefaultSessionViewInit(
     // rest of the subsystem compares them: `hg38` in the URL beside `GRCh38` in
     // the config is one assembly, and a raw `===` read it as a switch and threw
     // the defaultSession's tracks away without a diagnostic.
-    const base = sameAssembly(session, pending?.assembly, assembly)
+    const base = isSameAssemblyName(
+      pending?.assembly,
+      assembly,
+      session.assemblyManager,
+    )
       ? pending
       : undefined
     view.setLaunch({ ...base, ...init, assembly })
   }
-}
-
-// Undefined either side is not a match: an absent pending assembly has nothing
-// to carry over. An unrecognized name resolves to undefined, so it falls back to
-// comparing the names as written rather than matching everything unknown.
-function sameAssembly(session: SessionLike, a: string | undefined, b: string) {
-  if (a === undefined) {
-    return false
-  }
-  const am = session.assemblyManager
-  return (
-    (am?.getCanonicalAssemblyName(a) ?? a) ===
-    (am?.getCanonicalAssemblyName(b) ?? b)
-  )
 }

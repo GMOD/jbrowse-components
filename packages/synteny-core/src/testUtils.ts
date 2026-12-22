@@ -23,9 +23,8 @@ export const assemblyManager = {
 }
 
 /**
- * The startup window: configs exist, so `has` answers, but the manager's
- * afterAttach autorun hasn't built the models `getCanonicalAssemblyName` reads.
- * A screen written on the latter empties its list here — see SessionAssemblies.
+ * A manager that has every name and resolves none. A screen written on
+ * `getCanonicalAssemblyName` empties its list here — see SessionAssemblies.
  */
 export const loadingAssemblyManager = {
   getCanonicalAssemblyName: () => undefined,

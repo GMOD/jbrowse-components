@@ -1,5 +1,5 @@
 import TextSearchManager from '@jbrowse/core/TextSearch/TextSearchManager'
-import assemblyManagerFactory, {
+import AssemblyManager, {
   assemblyConfigSchemaFactory,
 } from '@jbrowse/core/assemblyManager'
 import RpcManager from '@jbrowse/core/rpc/RpcManager'
@@ -20,6 +20,7 @@ import type { BaseSessionRoot } from '../Session/index.ts'
 import type { AssertExtends } from '../assertExtends.ts'
 import type { SessionSnapshot } from '../sessionUrl.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type { AssemblyManagerHost } from '@jbrowse/core/assemblyManager'
 import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { RpcManagerOptions } from '@jbrowse/core/rpc/RpcManager'
 import type { JBrowseConfigModel } from '@jbrowse/core/util'
@@ -89,13 +90,6 @@ export function createEmbeddedRootModel<
            * #property
            */
           session: sessionModelType,
-          /**
-           * #property
-           */
-          assemblyManager: types.optional(
-            assemblyManagerFactory(assemblyConfigSchema, pluginManager),
-            {},
-          ),
         })
         .volatile(self => ({
           /**
@@ -180,6 +174,16 @@ export function createEmbeddedRootModel<
           get pluginManager() {
             return pluginManager
           },
+        }))
+        .volatile(self => ({
+          /**
+           * #volatile
+           */
+          assemblyManager: new AssemblyManager(
+            // SESSION is a type parameter here, which nothing is assignable from
+            self as unknown as AssemblyManagerHost,
+            pluginManager,
+          ),
         })),
       InternetAccountsRootModelMixin(pluginManager),
     )

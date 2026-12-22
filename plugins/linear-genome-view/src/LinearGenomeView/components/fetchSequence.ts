@@ -28,9 +28,7 @@ export async function fetchSequence(
   }
   const adapterConfig = getSequenceAdapterConfig(assembly)
   if (!adapterConfig) {
-    throw new Error(
-      `assembly ${assemblyName} has no resolved configuration, so its sequence adapter cannot be read`,
-    )
+    throw new Error(`assembly ${assemblyName} has no sequence adapter`)
   }
 
   // one call per region: a multi-region fetch loses order and drops missing regions

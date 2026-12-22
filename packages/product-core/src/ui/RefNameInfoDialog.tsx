@@ -9,6 +9,7 @@ import {
 } from '@jbrowse/core/ui'
 import { createStatusFanOut, statusProgressLabel } from '@jbrowse/core/util'
 import {
+  adapterSpelling,
   getConfAssemblyNames,
   getConfRpcSessionId,
 } from '@jbrowse/core/util/tracks'
@@ -35,6 +36,14 @@ const useStyles = makeStyles()(theme => ({
   },
 }))
 
+// `has` first: `get` reports a name the session lacks to plugins
+function heldAssembly(session: AbstractSessionModel, assemblyName: string) {
+  const { assemblyManager } = session
+  return assemblyManager.has(assemblyName)
+    ? assemblyManager.get(assemblyName)
+    : undefined
+}
+
 /**
  * Each contig on a line, then the length the file states, then the
  * assembly's where the two differ.
@@ -44,10 +53,7 @@ function contigLines(
   assemblyName: string,
   { refNames, lengths }: ContigColumns,
 ) {
-  const { assemblyManager } = session
-  const assembly = assemblyManager.has(assemblyName)
-    ? assemblyManager.get(assemblyName)
-    : undefined
+  const assembly = heldAssembly(session, assemblyName)
   const assemblyLengths = assemblyContigLengths(assembly?.regions ?? [])
   return refNames.map((refName, i) => {
     const length = lengths[i]
@@ -99,18 +105,21 @@ const RefNameInfoDialog = observer(function RefNameInfoDialog({
       // that lands in the error banner rather than out of a render
       return withAdapterSession(rpcManager, sessionId, () =>
         Promise.all(
-          [...new Set(getConfAssemblyNames(config))].map(
-            async assemblyName =>
-              [
-                assemblyName,
-                await rpcManager.call(sessionId, 'CoreGetContigs', {
-                  adapterConfig,
-                  assemblyName,
-                  signal,
-                  statusCallback: slot(),
-                }),
-              ] as const,
-          ),
+          [...new Set(getConfAssemblyNames(config))].map(async assemblyName => {
+            const assembly = heldAssembly(session, assemblyName)
+            return [
+              assemblyName,
+              await rpcManager.call(sessionId, 'CoreGetContigs', {
+                adapterConfig,
+                // the adapter answers only for the name its config uses
+                assemblyName: assembly
+                  ? adapterSpelling(assembly, adapterConfig)
+                  : assemblyName,
+                signal,
+                statusCallback: slot(),
+              }),
+            ] as const
+          }),
         ),
       )
     },

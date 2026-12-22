@@ -1,9 +1,11 @@
 import { lazy } from 'react'
 
-import { getConfAssemblyNamesOrNone } from '@jbrowse/core/util/tracks'
+import {
+  getConfAssemblyNamesOrNone,
+  isSameAssemblyName,
+} from '@jbrowse/core/util/tracks'
 
 import { getMate } from '../syntenyMate.ts'
-import { canLaunchSyntenyForMate } from './canLaunchSyntenyForMate.ts'
 
 import type { RegionOfInterest } from './resolvePanel.ts'
 import type { AnyTrackConfig } from '@jbrowse/core/configuration'
@@ -59,10 +61,12 @@ export function pairwiseSyntenyLaunch({
   // the launching view, which the dialog offers to put the result in place of
   sourceView?: AbstractViewModel
 }): (() => void) | undefined {
-  const trackAssemblyNames = getConfAssemblyNamesOrNone(track)
+  const mateAssembly = getMate(feature)?.assemblyName
   if (
     anchorAssembly === undefined ||
-    !canLaunchSyntenyForMate(trackAssemblyNames, getMate(feature)?.assemblyName)
+    !getConfAssemblyNamesOrNone(track).some(name =>
+      isSameAssemblyName(name, mateAssembly, host.assemblyManager),
+    )
   ) {
     return undefined
   }

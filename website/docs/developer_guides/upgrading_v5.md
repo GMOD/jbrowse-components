@@ -1044,6 +1044,10 @@ names what to use instead.
 - **`RpcMethodType.deserializeArguments` runs in the base `invoke`.** An
   `execute` that still calls it runs it twice, so drop the call, or make an
   override idempotent.
+- **`session.assemblyManager` and its assemblies are plain MobX objects**, not
+  MST nodes, so `getSnapshot`, `getParent` and `isAlive` throw on one. Read the
+  assembly's `configuration` for its config node. `assemblyNameMap` is gone; use
+  `assemblyManager.get(name)`, or `has(name)` to ask only whether it is there.
 - **`@jbrowse/core/data_adapters/dataAdapterCache` is served by the host**, so a
   plugin built against v5 that imports it error-pages on an older host.
 - **`transferableBuffers` takes its holders as one array**

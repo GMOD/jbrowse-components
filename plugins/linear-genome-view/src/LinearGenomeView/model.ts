@@ -5,6 +5,7 @@ import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
 import { highlightListMenuItems } from '@jbrowse/core/ui/menuItems'
 import {
   assembleLocString,
+  canonicalRefNameOn,
   clamp,
   getBpDisplayStr,
   getEnv,
@@ -245,23 +246,14 @@ function getCenteredOffsetPx(contentPx: number, viewportPx: number) {
   return Math.round(contentPx / 2 - viewportPx / 2)
 }
 
-function canonicalRefName(
-  assemblyManager: AssemblyManager,
-  assemblyName: string | undefined,
-  refName: string,
-) {
-  const asm = assemblyName ? assemblyManager.get(assemblyName) : undefined
-  return asm?.getCanonicalRefName2(refName) ?? refName
-}
-
 function canonicalHighlight(self: IAnyStateTreeNode, region: HighlightRegion) {
   const { assemblyManager } = getSession(self)
   return {
     ...region,
-    refName: canonicalRefName(
-      assemblyManager,
+    refName: canonicalRefNameOn(
       region.assemblyName,
       region.refName,
+      assemblyManager,
     ),
   }
 }
@@ -292,10 +284,10 @@ function resolveNavEndpoint({
   displayedRegions: Region[]
   grow?: number
 }) {
-  const refName = canonicalRefName(
-    assemblyManager,
+  const refName = canonicalRefNameOn(
     location.assemblyName || defaultAssemblyName,
     location.refName,
+    assemblyManager,
   )
   const { assemblyName } = location
   const candidate = (r: Region) =>
@@ -790,7 +782,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
       get assembliesNotFound() {
         const { assemblyManager } = getSession(self)
         const r0 = self.assemblyNames
-          .filter(a => !assemblyManager.assemblyNameMap[a])
+          .filter(a => !assemblyManager.has(a))
           .join(',')
         return r0 ? `Assemblies ${r0} not found` : undefined
       },
@@ -2806,10 +2798,10 @@ export function stateModelFactory(pluginManager: PluginManager) {
           coord: number
         }) =>
           this.bpToPx({
-            refName: canonicalRefName(
-              assemblyManager,
+            refName: canonicalRefNameOn(
               edge.assemblyName,
               edge.refName,
+              assemblyManager,
             ),
             coord: edge.coord,
           })

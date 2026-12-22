@@ -178,7 +178,6 @@ export default function RootModel({
           pluginManager,
           jbrowseModelType,
           sessionModelType,
-          assemblyConfigSchema,
           rpcManagerOptions: {
             makeWorkerInstance: () => takeWorker(makeWorkerInstance),
             defaultDriverName: 'WebWorkerRpcDriver',

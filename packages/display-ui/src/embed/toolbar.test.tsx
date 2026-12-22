@@ -6,8 +6,15 @@ import { NavButton, Toolbar } from './toolbar.tsx'
 
 const FakeView = types
   .model({})
-  .volatile(() => ({ visited: [] as string[], marked: [] as unknown[] }))
+  .volatile(() => ({
+    visited: [] as string[],
+    marked: [] as unknown[],
+    slow: Promise.resolve(),
+  }))
   .actions(self => ({
+    holdSlow(slow: Promise<void>) {
+      self.slow = slow
+    },
     setHighlights(highlights: readonly unknown[]) {
       if (highlights.includes('nowhere')) {
         throw new Error('not a region to highlight')
@@ -24,7 +31,7 @@ const FakeView = types
         )
       }
       self.visited = [...self.visited, input]
-      return Promise.resolve()
+      return input === 'slow' ? self.slow : Promise.resolve()
     },
   }))
 
@@ -102,6 +109,43 @@ test('a nav button with a highlight marks the place and moves there', async () =
   })
   expect(view.marked).toEqual(['chr17:100..200'])
   expect(view.visited).toEqual(['chr17:1..300'])
+})
+
+test('a highlight waits for the move, which loads the assembly', async () => {
+  const session = fakeSession()
+  const view = session.views[0]!
+  render(
+    <NavButton view={view} loc="chr17:1..300" highlight={['chr17:100..200']} />,
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'chr17:1..300' }))
+  expect(view.marked).toEqual([])
+  await act(async () => {})
+  expect(view.marked).toEqual(['chr17:100..200'])
+})
+
+test('a click overtaken by a newer one leaves the newer highlight', async () => {
+  const session = fakeSession()
+  const view = session.views[0]!
+  let land = () => {}
+  view.holdSlow(
+    new Promise(resolve => {
+      land = resolve
+    }),
+  )
+  render(
+    <Toolbar>
+      <NavButton view={view} loc="slow" highlight={['first']} />
+      <NavButton view={view} loc="chr1:1..10" highlight={['second']} />
+    </Toolbar>,
+  )
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'slow' }))
+    fireEvent.click(screen.getByRole('button', { name: 'chr1:1..10' }))
+  })
+  await act(async () => {
+    land()
+  })
+  expect(view.marked).toEqual(['second'])
 })
 
 test('a highlight the view refuses is reported, and the view still moves', async () => {

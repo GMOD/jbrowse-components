@@ -72,6 +72,7 @@ aboutTestPluginManager.addAdapterType(
             defaultValue: { uri: '', locationType: 'UriLocation' },
             advanced: true,
           },
+          assemblyNames: { type: 'stringArray', defaultValue: [] },
         },
         { explicitlyTyped: true },
       ),

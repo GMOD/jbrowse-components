@@ -1,5 +1,5 @@
 import TextSearchManager from '@jbrowse/core/TextSearch/TextSearchManager'
-import assemblyManagerFactory from '@jbrowse/core/assemblyManager'
+import AssemblyManager from '@jbrowse/core/assemblyManager'
 import RpcManager from '@jbrowse/core/rpc/RpcManager'
 import {
   addDisposer,
@@ -13,7 +13,6 @@ import { replaceSession } from './replaceSession.ts'
 import type { BaseSessionRoot } from '../Session/BaseSession.ts'
 import type { AssertExtends } from '../assertExtends.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
-import type { BaseAssemblyConfigSchema } from '@jbrowse/core/assemblyManager'
 import type { RpcManagerOptions } from '@jbrowse/core/rpc/RpcManager'
 import type {
   AbstractSessionModel,
@@ -50,13 +49,11 @@ export function BaseRootModelFactory<
   pluginManager,
   jbrowseModelType,
   sessionModelType,
-  assemblyConfigSchema,
   rpcManagerOptions,
 }: {
   pluginManager: PluginManager
   jbrowseModelType: IType<any, any, EditableJBrowseConfigModel>
   sessionModelType: SESSION
-  assemblyConfigSchema: BaseAssemblyConfigSchema
   /**
    * How this product drives RPC — its worker factory and default driver. Taken
    * here rather than left to each product to redefine the `rpcManager`
@@ -88,14 +85,6 @@ export function BaseRootModelFactory<
        * #property
        */
       sessionPath: types.stripDefault(types.string, ''),
-
-      /**
-       * #property
-       */
-      assemblyManager: types.optional(
-        assemblyManagerFactory(assemblyConfigSchema, pluginManager),
-        {},
-      ),
     })
     .volatile(self => ({
       /**
@@ -135,6 +124,12 @@ export function BaseRootModelFactory<
        * `detach`.
        */
       detachDisposers: [] as (() => void)[],
+    }))
+    .volatile(self => ({
+      /**
+       * #volatile
+       */
+      assemblyManager: new AssemblyManager(self, pluginManager),
     }))
     .actions(self => ({
       afterCreate() {

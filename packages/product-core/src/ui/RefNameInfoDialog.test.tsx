@@ -20,8 +20,10 @@ type Call = (a: unknown, b: unknown, args: CallArgs) => Promise<unknown>
 
 // volvox.fa
 const assemblyManager = {
-  has: (name: string) => name === 'volvox',
+  has: (name: string) => name === 'volvox' || name === 'vvx',
   get: () => ({
+    name: 'volvox',
+    hasName: (name: string) => name === 'volvox' || name === 'vvx',
     regions: [
       { refName: 'ctgA', start: 0, end: 50_001 },
       { refName: 'ctgB', start: 0, end: 6079 },
@@ -73,6 +75,23 @@ test('dedups repeated assembly names into a single fetch', async () => {
   const { findByText } = renderDialog(['volvox', 'volvox'], call)
   await findByText(/ctgA/)
   expect(call.mock.calls.length).toBe(1)
+})
+
+// an adapter answers only for the name its own config uses
+test("asks the file under its adapter's name and heads the list with the track's", async () => {
+  const call = jest.fn<Promise<unknown>, [unknown, unknown, CallArgs]>(
+    async () => contigs('ctgA'),
+  )
+  const { findByText } = renderConfig(
+    makeTrackConf({
+      trackId: 'track1',
+      assemblyNames: ['volvox'],
+      adapter: { type: 'TestAdapter', assemblyNames: ['vvx'] },
+    }),
+    call,
+  )
+  expect(await findByText(/--- volvox ---/)).toBeTruthy()
+  expect(call.mock.calls[0]![2].assemblyName).toBe('vvx')
 })
 
 test('truncates long ref name lists with a copy hint', async () => {

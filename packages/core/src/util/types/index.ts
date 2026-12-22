@@ -246,7 +246,7 @@ export interface AbstractSessionModel
   textSearchManager?: TextSearchManager
   connections: BaseConnectionConfigModel[]
   deleteConnection?: (arg: BaseConnectionConfigModel) => void
-  temporaryAssemblies?: unknown[]
+  temporaryAssemblies?: BaseAssemblyConfigModel[]
   addTemporaryAssembly?: (arg: Record<string, unknown>) => void
   removeTemporaryAssembly?: (arg: string) => void
   sessionConnections?: BaseConnectionConfigModel[]

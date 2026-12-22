@@ -1,15 +1,13 @@
 import PluginManager from '@jbrowse/core/PluginManager'
-import assemblyManagerFactory, {
+import AssemblyManager, {
   assemblyConfigSchemaFactory,
 } from '@jbrowse/core/assemblyManager'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import corePlugins from './corePlugins.ts'
 
-// Regression test for the afterAttach cleanup autorun: when several adjacent
-// assemblies lose their (safeReference) configuration in the same tick, the
-// loop must remove all of them. Iterating the live array while splicing skips
-// the element after each removal, so it iterates a copy.
+import type RpcManager from '@jbrowse/core/rpc/RpcManager'
+
 function setup() {
   const pluginManager = new PluginManager(corePlugins.map(P => new P()))
     .createPluggableElements()
@@ -25,10 +23,6 @@ function setup() {
         sessionAssemblies: types.array(assemblyConfigSchema),
         temporaryAssemblies: types.array(assemblyConfigSchema),
       }),
-      assemblyManager: assemblyManagerFactory(
-        assemblyConfigSchema,
-        pluginManager,
-      ),
     })
     .actions(self => ({
       removeAssemblies(names: string[]) {
@@ -38,16 +32,26 @@ function setup() {
       },
     }))
 
-  return Root.create({
+  const root = Root.create({
     jbrowse: {
       assemblies: ['a1', 'a2', 'a3', 'a4'].map(name => ({ name })),
     },
     session: {},
-    assemblyManager: {},
   })
+  return {
+    removeAssemblies: root.removeAssemblies,
+    assemblyManager: new AssemblyManager(
+      {
+        jbrowse: root.jbrowse,
+        session: root.session,
+        rpcManager: undefined as unknown as RpcManager,
+      },
+      pluginManager,
+    ),
+  }
 }
 
-test('cleanup autorun removes adjacent dangling assemblies without skipping', () => {
+test('assemblies whose configs go in one action all go', () => {
   const root = setup()
   expect(root.assemblyManager.assemblyNamesList).toEqual([
     'a1',
@@ -56,12 +60,7 @@ test('cleanup autorun removes adjacent dangling assemblies without skipping', ()
     'a4',
   ])
 
-  // remove two adjacent configs in one transaction: their safeReferences both
-  // go null, so the cleanup loop must drop both assembly instances
   root.removeAssemblies(['a2', 'a3'])
 
   expect(root.assemblyManager.assemblies.map(a => a.name)).toEqual(['a1', 'a4'])
-  expect(root.assemblyManager.assemblies.every(a => !!a.configuration)).toBe(
-    true,
-  )
 })

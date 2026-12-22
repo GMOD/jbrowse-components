@@ -5,9 +5,13 @@ import type { RefNameSource } from './locStringsToRegions.ts'
 // ctgA is 50kb; ctgB is known as a refName but has no length on record, which is
 // what separates "we can't size this contig" from "you typed an empty range".
 const assembly: RefNameSource = {
-  isValidRefName: refName => ['ctgA', 'ctgB', 'contigA'].includes(refName),
+  isValidRefName: refName =>
+    ['ctgA', 'ctgB', 'ctgC', 'contigA'].includes(refName),
   getCanonicalRefName2: refName => (refName === 'contigA' ? 'ctgA' : refName),
-  regions: [{ refName: 'ctgA', end: 50000 }],
+  regions: [
+    { refName: 'ctgA', start: 0, end: 50000 },
+    { refName: 'ctgC', start: 1000, end: 1010 },
+  ],
 }
 
 function parse(locStrings: string) {
@@ -44,6 +48,15 @@ test('resolves an alias to the canonical refName', () => {
 test('clamps a range running past the end of the contig', () => {
   expect(parse('ctgA:49,001-60,000')).toEqual([
     { assemblyName: 'volvox', refName: 'ctgA', start: 49000, end: 50000 },
+  ])
+})
+
+// a sequence cut out of a longer one keeps the longer one's coordinates
+test('a contig that starts past 0 is clamped at its start', () => {
+  const ctgC = { assemblyName: 'volvox', refName: 'ctgC', start: 1000 }
+  expect(parse('ctgC ctgC:1-1005')).toEqual([
+    { ...ctgC, end: 1010 },
+    { ...ctgC, end: 1005 },
   ])
 })
 

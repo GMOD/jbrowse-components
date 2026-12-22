@@ -1195,7 +1195,7 @@ describe('getFeatures reads through the RPC', () => {
     rpcManager,
     getTrackById: (id: string) => (id === 'genes' ? conf : undefined),
     assemblyManager: {
-      waitForAssembly: async () => ({
+      requireAssembly: async () => ({
         getCanonicalRefName: (n: string) => n,
         isValidRefName: (n: string) => n === 'ctgA',
         regions: [],

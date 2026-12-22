@@ -12,6 +12,8 @@ import {
   setup,
 } from './util.tsx'
 
+import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
+
 setup()
 beforeEach(() => {
   doBeforeEach()
@@ -72,7 +74,7 @@ test('copy and delete reference sequence track disabled', () => {
 
     view.setNewView(0.05, 5000)
     const trackConf = readConfObject(
-      assemblyManager.get('volvox')!.configuration!,
+      assemblyManager.get('volvox')!.configuration as AnyConfigurationModel,
       'sequence',
     )
 

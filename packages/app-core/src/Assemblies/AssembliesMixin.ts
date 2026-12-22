@@ -67,14 +67,10 @@ export function AssembliesMixin(
          * from any of the three arrays the assemblyManager draws on, or
          * undefined.
          *
-         * One namespace, because `name` is the assembly config's MST
-         * identifier: a second config with a name one of the others
-         * already has doesn't fail at the add, it makes every
-         * `assembly.configuration` safeReference in the manager ambiguous, and
-         * MST then throws on every read of one — inside the manager's own
-         * autorun and inside `assemblyNameMap`, which takes the session down.
-         * So each add path checks all three, not just the array it pushes to.
-         * Aliases count too: a new assembly named `GRCh38` beside an `hg38`
+         * One namespace, because the manager looks a name up across all three
+         * and the first config with it wins: a second one would be listed and
+         * never used. So each add path checks all three, not just the array it
+         * pushes to. Aliases count too: a new assembly named `GRCh38` beside an `hg38`
          * aliased `GRCh38` would leave `get('GRCh38')` to array order.
          */
         findAssemblyConf(name: string): BaseAssemblyConfigModel | undefined {

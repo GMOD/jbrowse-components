@@ -49,8 +49,8 @@ function withIdsRenamed(value: unknown, ids: Map<string, string>): unknown {
 
 /**
  * A session snapshot without the assemblies and connections the config also
- * has. Their name or connectionId is an MST identifier, so a second node with
- * it makes every assembly lookup throw. The add actions refuse a duplicate;
+ * has. The assembly manager uses only the first assembly with a name, and a
+ * second would still be listed. The add actions refuse a duplicate;
  * this is for a snapshot, whose config may have gained the entry since it was
  * saved. The Add genome form mints a sequence trackId per copy, so open
  * sequence tracks and their edits move to the config's ids.

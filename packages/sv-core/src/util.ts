@@ -187,10 +187,7 @@ export async function loadAssemblyRegions({
   session: AssemblyHost
   assemblyName: string
 }) {
-  const assembly = await session.assemblyManager.waitForAssembly(assemblyName)
-  if (!assembly) {
-    throw new Error(`assembly ${assemblyName} not found`)
-  }
+  const assembly = await session.assemblyManager.requireAssembly(assemblyName)
   if (!assembly.regions) {
     throw new Error(`assembly ${assemblyName} regions not loaded`)
   }

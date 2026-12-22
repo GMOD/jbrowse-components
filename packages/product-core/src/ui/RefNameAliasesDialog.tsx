@@ -73,8 +73,8 @@ const RefNameAliasesDialog = observer(function RefNameAliasesDialog({
   const assembly = assemblyManager.has(assemblyName)
     ? assemblyManager.get(assemblyName)
     : undefined
-  // reading this is also what starts the load: assembly.afterAttach kicks
-  // load() when refNameAliases is first observed, so the dialog fills in for an
+  // reading this is also what starts the load: an Assembly loads when its
+  // refNameAliases are first observed, so the dialog fills in for an
   // assembly nothing has looked at yet instead of showing an empty table
   const names = assembly?.namesByCanonicalRefName
   const query = filter.toLowerCase()

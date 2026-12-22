@@ -192,8 +192,8 @@ function initialize() {
   const AssemblyManager = types
     .model({ assemblies: types.map(Assembly) })
     .views(self => ({
-      get assemblyNameMap() {
-        return Object.fromEntries(self.assemblies.entries())
+      has(name: string) {
+        return self.assemblies.has(name)
       },
       get(name: string) {
         return self.assemblies.get(name)

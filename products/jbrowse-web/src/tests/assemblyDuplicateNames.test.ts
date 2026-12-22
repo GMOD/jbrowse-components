@@ -4,14 +4,9 @@ import { createTestSession } from '@jbrowse/web/testUtils'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-// `name` is the assembly config's MST identifier, and the assemblyManager holds
-// each assembly's config as a safeReference to it. A second config carrying a
-// name one of the other arrays already has is accepted by the push and only
-// fails later, on every read of `assembly.configuration`, with "Cannot resolve a
-// reference ... unambigously" — thrown from inside the manager's own autorun and
-// from assemblyNameMap, i.e. the session is gone. So the three arrays the
-// manager draws on (jbrowse.assemblies, sessionAssemblies, temporaryAssemblies)
-// are one namespace and every add path checks all of it.
+// The three arrays the manager draws on (jbrowse.assemblies, sessionAssemblies,
+// temporaryAssemblies) are one namespace: the first config with a name wins, and
+// every add path refuses a name any of them has.
 const VOLVOX = {
   name: 'volvox',
   aliases: ['vvx'],
@@ -39,11 +34,10 @@ function setup() {
   return session
 }
 
-// reading these is what used to throw
 function assertHealthy(session: ReturnType<typeof setup>) {
   const { assemblyManager } = session
   expect(assemblyManager.assemblyNamesList).toEqual(['volvox'])
-  expect(Object.keys(assemblyManager.assemblyNameMap).sort()).toEqual([
+  expect([...assemblyManager.confByName.keys()].sort()).toEqual([
     'volvox',
     'vvx',
   ])

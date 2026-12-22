@@ -92,7 +92,7 @@ test('a launch with no stop the assembly has names each missing contig once', as
     getRegionForRefName: () => undefined,
   }
   const session = {
-    assemblyManager: { waitForAssembly: async () => assembly },
+    assemblyManager: { requireAssembly: async () => assembly },
   } as unknown as AbstractViewContainer & AssemblyHost
   await expect(
     navToMultiLevelBreak({
@@ -126,7 +126,7 @@ describe('the panel an inversion lands on is turned', () => {
     getRegionForRefName: (refName: string) => regions[refName],
   }
   const session = {
-    assemblyManager: { waitForAssembly: async () => assembly },
+    assemblyManager: { requireAssembly: async () => assembly },
   } as unknown as AbstractViewContainer & AssemblyHost
 
   // What each launched panel was given: the region list it displays, and the

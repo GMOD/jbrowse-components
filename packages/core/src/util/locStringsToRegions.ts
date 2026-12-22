@@ -7,7 +7,7 @@ import type { Region } from './types/data.ts'
 export interface RefNameSource {
   isValidRefName: (refName: string) => boolean
   getCanonicalRefName2: (refName: string) => string
-  regions?: readonly { refName: string; end: number }[]
+  regions?: readonly { refName: string; start: number; end: number }[]
 }
 
 // Parses locstrings a user wrote -- into a dialog's region field, or into a
@@ -35,12 +35,12 @@ export function locStringsToRegions(
     // `RefNameSource` is a narrow duck type several fakes satisfy — growing it
     // a method to save a scan over a list this reads once per typed locstring
     // is the wrong trade
-    const refLength = assembly.regions?.find(r => r.refName === refName)?.end
-    if (refLength === undefined) {
+    const contig = assembly.regions?.find(r => r.refName === refName)
+    if (!contig) {
       throw new Error(`no length on record for "${refName}"`)
     }
-    const start = Math.max(parsed.start ?? 0, 0)
-    const end = Math.min(parsed.end ?? refLength, refLength)
+    const start = Math.max(parsed.start ?? contig.start, contig.start)
+    const end = Math.min(parsed.end ?? contig.end, contig.end)
     if (end <= start) {
       throw new Error(`empty region: "${locString}"`)
     }

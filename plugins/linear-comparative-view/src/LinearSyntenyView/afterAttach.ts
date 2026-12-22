@@ -87,13 +87,7 @@ async function buildViews(
   const { launchKeys: rowLaunchKeys } =
     getEnv(self).pluginManager.getViewType('LinearGenomeView')
   const assemblies = await Promise.all(
-    init.views.map(async v => {
-      const asm = await assemblyManager.waitForAssembly(v.assembly)
-      if (!asm) {
-        throw new Error(`Assembly ${v.assembly} failed to load`)
-      }
-      return asm
-    }),
+    init.views.map(v => assemblyManager.requireAssembly(v.assembly)),
   )
   // a launch withdrawn while the assemblies loaded (Return to import form)
   // builds no rows

@@ -9,6 +9,7 @@ import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import {
   assembleLocString,
+  canonicalRefNameOn,
   getDialogHost,
   getEnv,
   getSession,
@@ -413,10 +414,10 @@ export function stateModelFactory(
          * foot is matched to the view's regions by.
          */
         canonicalRefName(assemblyName: string, refName: string): string {
-          return (
-            getSession(self)
-              .assemblyManager.get(assemblyName)
-              ?.getCanonicalRefName2(refName) ?? refName
+          return canonicalRefNameOn(
+            assemblyName,
+            refName,
+            getSession(self).assemblyManager,
           )
         },
         /**

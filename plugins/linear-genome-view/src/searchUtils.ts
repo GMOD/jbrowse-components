@@ -1,6 +1,7 @@
 import { RefSequenceResult } from '@jbrowse/core/TextSearch/BaseResults'
 import { groupByPlace, landsInAssembly } from '@jbrowse/core/TextSearch/places'
 import {
+  canonicalRefNameOn,
   dedupe,
   getEnv,
   getNotificationSink,
@@ -649,8 +650,7 @@ async function landTokens({
   const seen = new Set<string>()
   const distinct = regions.filter(r => {
     const asm = r.assemblyName || assemblyName
-    const refName =
-      assemblyManager.get(asm)?.getCanonicalRefName2(r.refName) ?? r.refName
+    const refName = canonicalRefNameOn(asm, r.refName, assemblyManager)
     const key = JSON.stringify([asm, refName, r.start, r.end, !!r.reversed])
     return seen.has(key) ? false : !!seen.add(key)
   })

@@ -102,7 +102,7 @@ async function resolveAssembly(
     canonical,
     refNamePosition: name => refNamePositionIn(index, canonical, name),
     geneticCodeId: name =>
-      lookupGeneticCodeId(name, refNameAliases, [
+      lookupGeneticCodeId(name, canonical, [
         expanded.geneticCodes ?? {},
         geneticCodesFromFile,
       ]),

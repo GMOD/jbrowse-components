@@ -82,7 +82,9 @@ describe("codons are read with the reference contig's genetic code", () => {
     jest
       .spyOn(assembly, 'getGeneticCodeId')
       .mockImplementation(refName =>
-        lookupGeneticCodeId(refName, { MT: 'ctgA' }, [geneticCodes]),
+        lookupGeneticCodeId(refName, name => (name === 'MT' ? 'ctgA' : name), [
+          geneticCodes,
+        ]),
       )
   }
 

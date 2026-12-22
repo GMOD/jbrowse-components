@@ -1,5 +1,9 @@
 import { readConfObject } from '@jbrowse/core/configuration'
-import { getSession, parseLocString } from '@jbrowse/core/util'
+import {
+  canonicalRefNameOn,
+  getSession,
+  parseLocString,
+} from '@jbrowse/core/util'
 
 import type { FeatureHighlight } from './featureHighlight.ts'
 import type BaseResult from '@jbrowse/core/TextSearch/BaseResults'
@@ -42,10 +46,12 @@ export function highlightSearchResultFeature({
     if (parsed.start !== undefined && parsed.end !== undefined) {
       // Trix records the source file's refName while regions carry the
       // canonical one, and `featureMatchesHighlight` compares them directly.
-      const assembly = assemblyManager.get(assemblyName)
       const highlight: FeatureHighlight = {
-        refName:
-          assembly?.getCanonicalRefName2(parsed.refName) ?? parsed.refName,
+        refName: canonicalRefNameOn(
+          assemblyName,
+          parsed.refName,
+          assemblyManager,
+        ),
         start: parsed.start,
         end: parsed.end,
         name: result.getLabel(),

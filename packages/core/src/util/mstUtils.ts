@@ -145,6 +145,25 @@ export function getRenderingServices(
 
 /**
  * #api core/util
+ * `refName` as the assembly `assemblyName` names it, whichever alias it is
+ * written as. It comes back as written before the aliases load, for a refName
+ * the assembly lacks, and for an assembly the session lacks.
+ */
+export function canonicalRefNameOn(
+  assemblyName: string | undefined,
+  refName: string,
+  assemblyManager: {
+    get: (
+      name: string,
+    ) => { getCanonicalRefName2: (refName: string) => string } | undefined
+  },
+): string {
+  const assembly = assemblyName ? assemblyManager.get(assemblyName) : undefined
+  return assembly?.getCanonicalRefName2(refName) ?? refName
+}
+
+/**
+ * #api core/util
  * Resolve user-authored refName text against the assembly of the view
  * containing `node`, resolving aliases and casing together. Falls back to the
  * input when the assembly is absent or its aliases have not loaded.
@@ -177,8 +196,7 @@ export function canonicalizeViewRefName(
 ): string {
   const { assemblyManager } = getSession(node)
   const name = getContainingView(node).assemblyNames?.[0]
-  const assembly = name ? assemblyManager.get(name) : undefined
-  return assembly?.getCanonicalRefName2(refName) ?? refName
+  return canonicalRefNameOn(name, refName, assemblyManager)
 }
 
 /**

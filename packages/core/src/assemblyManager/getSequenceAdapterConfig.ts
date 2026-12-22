@@ -5,22 +5,18 @@ import type { Assembly } from './assembly.ts'
 
 /**
  * The assembly's reference-sequence adapter config as a plain snapshot, or
- * undefined if the assembly (or its config) isn't available. Snapshotted
- * because MST nodes can't be assigned into another tree or sent over RPC.
- * configuration is a safeReference, so it's either a live node (getSnapshot is
- * safe) or undefined (?. handles it).
+ * undefined if the assembly isn't available. Snapshotted because MST nodes can't be assigned into another tree or sent over RPC.
  */
 export function getSequenceAdapterConfig(
   assembly?: Pick<Assembly, 'configuration'>,
 ): Record<string, unknown> | undefined {
-  const adapter = assembly?.configuration?.sequence.adapter
+  const adapter = assembly?.configuration.sequence.adapter
   return adapter ? getSnapshot(adapter) : undefined
 }
 
 /**
  * {@link getSequenceAdapterConfig} for a name, canonical or alias, read off
- * the config rather than the built model, so it answers before the model
- * exists and does not report an unknown name the way `assemblyManager.get`
+ * the config, so it does not report an unknown name the way `assemblyManager.get`
  * does; a track config may name an assembly the session lacks.
  */
 export function getSequenceAdapterConfigByName(

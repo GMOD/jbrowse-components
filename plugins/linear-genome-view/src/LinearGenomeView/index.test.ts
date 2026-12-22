@@ -184,13 +184,8 @@ function initialize() {
       assemblies: types.map(Assembly),
     })
     .views(self => ({
-      get assemblyNameMap() {
-        return Object.fromEntries(
-          [...self.assemblies.entries()].map(([name, assembly]) => [
-            name,
-            assembly,
-          ]),
-        )
+      has(name: string) {
+        return self.assemblies.has(name)
       },
     }))
     .actions(self => ({

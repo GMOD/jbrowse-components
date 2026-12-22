@@ -130,13 +130,8 @@ export interface AssemblyNameResolver {
  * {@link AssemblyNameResolver} plus the presence test, for a picker that also
  * has to screen out names the session cannot open at all.
  *
- * The screen is `has`, deliberately, and not
- * `getCanonicalAssemblyName(name) !== undefined`: that reads `assemblyNameMap`,
- * which is built from assembly *models*, so it answers no during the window
- * where a config exists and the manager's afterAttach autorun hasn't built its
- * model yet — which is exactly when an import form first renders. `has` also
- * consults `confByName`, read off the configs, so it covers both. See
- * assemblyManager's own note on the pair.
+ * The screen is `has`, not `get`, which reports a name it lacks to
+ * `Core-handleUnrecognizedAssembly`.
  */
 export interface SessionAssemblies extends AssemblyNameResolver {
   has: (assemblyName: string) => boolean
@@ -151,8 +146,7 @@ export interface SessionAssemblies extends AssemblyNameResolver {
  * A name the assembly manager doesn't know is kept **as written**, not dropped.
  * Dropping it means "matches nothing" on the track side but "no constraint at
  * all" on the list side, and those disagree; kept, both sides compare the same
- * raw string and matching degrades to the exact name — which is also the right
- * answer in the window before the assembly manager has built its models. Empty
+ * raw string and matching degrades to the exact name. Empty
  * names are dropped: a half-initialized view pads its assembly list with them.
  */
 export function canonicalAssemblyNames(
@@ -1263,7 +1257,7 @@ function refSeqTrackConf(
 ) {
   const { assemblyManager } = getSession(view)
   const { pluginManager } = getEnv(view)
-  const conf = assemblyManager.get(assemblyName)?.configuration?.sequence
+  const conf = assemblyManager.get(assemblyName)?.configuration.sequence
   // the same display-compatibility question filterTracks asks of every other
   // track, so a view that cannot draw a sequence is not offered one
   return conf &&

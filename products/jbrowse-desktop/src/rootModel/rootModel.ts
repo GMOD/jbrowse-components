@@ -82,8 +82,7 @@ const ExportToWebDialog = lazy(
 const OpenLinkDialog = lazy(() => import('../components/OpenLinkDialog.tsx'))
 
 // All of a batch or none of it, checked against every array the session's
-// assemblyManager draws on: a name a session assembly already has makes each
-// assembly reference ambiguous (findAssemblyConf)
+// assemblyManager draws on, where the first with a name wins (findAssemblyConf)
 function addAssemblyConfs(
   session: { findAssemblyConf: (name: string) => unknown },
   jbrowse: { addAssemblyConf: (conf: AnyConfiguration) => unknown },
@@ -166,7 +165,6 @@ export default function rootModelFactory({
           pluginManager,
           jbrowseModelType,
           sessionModelType,
-          assemblyConfigSchema,
           rpcManagerOptions: {
             makeWorkerInstance,
             defaultDriverName: 'WebWorkerRpcDriver',

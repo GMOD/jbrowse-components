@@ -1,4 +1,4 @@
-import { getSession } from '@jbrowse/core/util'
+import { canonicalRefNameOn, getSession } from '@jbrowse/core/util'
 import { adapterSpelling, getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
@@ -115,7 +115,7 @@ export function detectDisplayAssembliesSwapped(
     },
     getAssemblyRefNames: name => assemblyManager.get(name)?.refNames,
     getCanonicalRefName: (name, refName) =>
-      assemblyManager.get(name)?.getCanonicalRefName2(refName) ?? refName,
+      canonicalRefNameOn(name, refName, assemblyManager),
   })
 }
 

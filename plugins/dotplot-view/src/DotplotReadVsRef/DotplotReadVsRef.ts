@@ -25,10 +25,7 @@ export async function launchDotplotReadVsRef({
   if (!trackAssembly) {
     throw new Error('track has no assembly')
   }
-  const assembly = await session.assemblyManager.waitForAssembly(trackAssembly)
-  if (!assembly) {
-    throw new Error('assembly not found')
-  }
+  const assembly = await session.assemblyManager.requireAssembly(trackAssembly)
   // The dotplot has no width until it is laid out, so the initial bpPerPx is
   // sized against the geometry it will come up in: the width of the view the
   // read was clicked in (the new view docks into the same column) and the

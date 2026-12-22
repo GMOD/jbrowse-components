@@ -1,30 +1,19 @@
-import {
-  addDisposer,
-  castToReferenceSnapshot,
-  getParent,
-  types,
-} from '@jbrowse/mobx-state-tree'
-import { autorun, untracked, when } from 'mobx'
+import { computed, makeObservable, when } from 'mobx'
 
 import { readConfObject } from '../configuration/index.ts'
 import { isObject } from '../util/objectUtils.ts'
-import assemblyFactory from './assembly.ts'
+import { Assembly } from './assembly.ts'
 import { indexAssemblyNames } from './indexAssemblyNames.ts'
 
 import type PluginManager from '../PluginManager.ts'
 import type RpcManager from '../rpc/RpcManager.ts'
 import type { StatusCallback } from '../util/progress.ts'
-import type { Assembly } from './assembly.ts'
-import type {
-  BaseAssemblyConfigModel,
-  BaseAssemblyConfigSchema,
-} from './assemblyConfigSchema.ts'
+import type { BaseAssemblyConfigModel } from './assemblyConfigSchema.ts'
 
 type AdapterConf = Record<string, unknown>
 
-// the root the assemblyManager is parented under (the session/root model),
-// covering only the fields read here
-interface AssemblyManagerParent {
+// the root model the assemblyManager serves, covering only the fields read here
+export interface AssemblyManagerHost {
   rpcManager: RpcManager
   jbrowse: { assemblies: BaseAssemblyConfigModel[] }
   session?: {
@@ -89,14 +78,7 @@ interface AssemblyReport {
  * again.
  *
  * Not observable state: `get` records into this from inside a derivation, where
- * writing an observable would be a state change inside a computed. A closure
- * rather than a class, because this is the type of a volatile and so reaches the
- * inferred root-model type of every product, where a class loses either way —
- * `private` members are still written into the declaration and then rejected as
- * inaccessible (TS4094), while a field typed `Map<string, AssemblyReport>` names
- * a module-local type (TS4058). Neither fires in this package; both fire in
- * jbrowse-web, the embedded products and the react components. Two methods
- * closing over the state name nothing but their own signatures.
+ * writing an observable would be a state change inside a computed.
  */
 function createUnrecognizedAssemblyReports() {
   let current: unknown
@@ -153,402 +135,321 @@ function createUnrecognizedAssemblyReports() {
  * refName maps hold until a page reload, even after an Assembly Editor edit: a
  * reload reaction and load epoch for live edits were built and backed out.
  */
-function assemblyManagerFactory(
-  conf: BaseAssemblyConfigSchema,
-  pm: PluginManager,
-) {
-  return types
-    .model({
-      /**
-       * #property
-       * this is automatically managed by an autorun which looks in the parent
-       * session.assemblies, session.sessionAssemblies, and
-       * session.temporaryAssemblies
-       */
-      assemblies: types.array(assemblyFactory(conf, pm)),
+export default class AssemblyManager {
+  private readonly host: AssemblyManagerHost
+
+  private readonly pluginManager: PluginManager
+
+  /**
+   * rate limiter for `get`'s `Core-handleUnrecognizedAssembly` reports, so
+   * each unknown name reaches the extension point once per session
+   */
+  private readonly unrecognizedReports = createUnrecognizedAssemblyReports()
+
+  /**
+   * The Assembly of each config node. Keyed by the node, so an assembly keeps
+   * what it loaded while other assemblies come and go, and a new config under
+   * an old name (another session's) starts from nothing.
+   */
+  private readonly built = new WeakMap<BaseAssemblyConfigModel, Assembly>()
+
+  constructor(host: AssemblyManagerHost, pluginManager: PluginManager) {
+    this.host = host
+    this.pluginManager = pluginManager
+    makeObservable(this, {
+      assemblyList: computed,
+      confByName: computed,
+      assemblies: computed,
+      assemblyNamesList: computed,
     })
-    .volatile(() => ({
-      /**
-       * #volatile
-       * rate limiter for `get`'s `Core-handleUnrecognizedAssembly` reports, so
-       * each unknown name reaches the extension point once per session
-       */
-      unrecognizedReports: createUnrecognizedAssemblyReports(),
+  }
+
+  private assemblyOf(conf: BaseAssemblyConfigModel) {
+    let assembly = this.built.get(conf)
+    if (!assembly) {
+      assembly = new Assembly(conf, this.pluginManager, this.host)
+      this.built.set(conf, assembly)
+    }
+    return assembly
+  }
+
+  // `get` without the report to Core-handleUnrecognizedAssembly
+  private lookup(asmName: string) {
+    const conf = this.confByName.get(asmName)
+    return conf && this.assemblyOf(conf)
+  }
+
+  /**
+   * #getter
+   * combined jbrowse.assemblies, session.sessionAssemblies, and
+   * session.temporaryAssemblies
+   */
+  get assemblyList(): BaseAssemblyConfigModel[] {
+    const {
+      jbrowse: { assemblies },
+      session: { sessionAssemblies = [], temporaryAssemblies = [] } = {},
+    } = this.host
+    return [...assemblies, ...sessionAssemblies, ...temporaryAssemblies]
+  }
+
+  /**
+   * #getter
+   * Every name in the configs: each assembly's `name` and its `aliases`,
+   * mapped to its config
+   */
+  get confByName(): Map<string, BaseAssemblyConfigModel> {
+    return indexAssemblyNames(this.assemblyList, conf => ({
+      name: readConfObject(conf, 'name'),
+      aliases: readConfObject(conf, 'aliases'),
     }))
-    .views(self => ({
-      /**
-       * #getter
-       */
-      get assemblyNameMap(): Record<string, Assembly> {
-        return Object.fromEntries(
-          indexAssemblyNames(self.assemblies, a => ({
-            name: a.name,
-            aliases: a.aliases,
-          })),
-        )
-      },
-    }))
-    .views(self => ({
-      /**
-       * #method
-       */
-      getCanonicalAssemblyName(asmName: string) {
-        return self.assemblyNameMap[asmName]?.name
-      },
-      /**
-       * #method
-       */
-      getDisplayName(asmName: string) {
-        return self.assemblyNameMap[asmName]?.displayName || asmName
-      },
-      /**
-       * #method
-       * The assembly `asmName` names, or undefined. For a name the manager has
-       * no assembly for, calls `Core-handleUnrecognizedAssembly` so a plugin
-       * can supply it. That side effect is unwanted for a caller only asking
-       * *whether* the session has the assembly, which should use {@link has}.
-       * Each name is reported at most once per session, since a handler resolves it out of band and the
-       * assembly turning up is itself the reactive signal.
-       */
-      get(asmName: string) {
-        if (asmName) {
-          const assembly = self.assemblyNameMap[asmName]
-          if (assembly) {
-            return assembly
-          }
-          const { session } = getParent<AssemblyManagerParent>(self)
-          if (!this.has(asmName)) {
-            // Extension point for loading unrecognized assemblies. Allows
-            // plugins to provide custom logic for assembly resolution.
-            //
-            // A handler normally works out of band — adding a connection, say —
-            // and the assembly turning up is what this manager reacts to, so
-            // nothing here reads a result. But a handler that returns a promise
-            // is telling waitForAssembly when it has finished trying, which is
-            // the difference between waiting on an event and waiting on a
-            // clock; UnrecognizedAssemblyReports keeps it, and keeps each name
-            // from being reported more than once per session.
-            const point = 'Core-handleUnrecognizedAssembly'
-            self.unrecognizedReports.report(
+  }
+
+  /**
+   * #getter
+   * Each config's assembly, built but not necessarily loaded
+   */
+  get assemblies(): Assembly[] {
+    return this.assemblyList.map(conf => this.assemblyOf(conf))
+  }
+
+  /**
+   * #getter
+   * Each config's own name, without aliases
+   */
+  get assemblyNamesList(): string[] {
+    return this.assemblyList.map(conf => readConfObject(conf, 'name'))
+  }
+
+  /**
+   * #method
+   */
+  getCanonicalAssemblyName(asmName: string): string | undefined {
+    const conf = this.confByName.get(asmName)
+    return conf && readConfObject(conf, 'name')
+  }
+
+  /**
+   * #method
+   */
+  getDisplayName(asmName: string) {
+    return this.lookup(asmName)?.displayName || asmName
+  }
+
+  /**
+   * #method
+   * The assembly `asmName` names, or undefined. For a name the manager has
+   * no assembly for, calls `Core-handleUnrecognizedAssembly` so a plugin
+   * can supply it. That side effect is unwanted for a caller only asking
+   * *whether* the session has the assembly, which should use {@link has}.
+   * Each name is reported at most once per session, since a handler resolves
+   * it out of band and the assembly turning up is itself the reactive signal.
+   */
+  get(asmName: string) {
+    const assembly = this.lookup(asmName)
+    if (!assembly && asmName) {
+      // Extension point for loading unrecognized assemblies. Allows
+      // plugins to provide custom logic for assembly resolution.
+      //
+      // A handler normally works out of band — adding a connection, say —
+      // and the assembly turning up is what this manager reacts to, so
+      // nothing here reads a result. But a handler that returns a promise
+      // is telling waitForAssembly when it has finished trying, which is
+      // the difference between waiting on an event and waiting on a
+      // clock; unrecognizedReports keeps it, and keeps each name
+      // from being reported more than once per session.
+      const { session } = this.host
+      const point = 'Core-handleUnrecognizedAssembly'
+      this.unrecognizedReports.report(
+        session,
+        asmName,
+        this.pluginManager.extensionPointCallbackCount(point),
+        () =>
+          this.pluginManager.evaluateExtensionPoint(
+            /** #extensionPoint Core-handleUnrecognizedAssembly | sync | Supply an assembly config when a referenced assembly is unknown. May return a promise settling when the handler has finished trying, so waitForAssembly can stop waiting without a timeout */
+            'Core-handleUnrecognizedAssembly',
+            undefined,
+            {
+              assemblyName: asmName,
               session,
-              asmName,
-              pm.extensionPointCallbackCount(point),
-              () =>
-                pm.evaluateExtensionPoint(
-                  /** #extensionPoint Core-handleUnrecognizedAssembly | sync | Supply an assembly config when a referenced assembly is unknown. May return a promise settling when the handler has finished trying, so waitForAssembly can stop waiting without a timeout */
-                  'Core-handleUnrecognizedAssembly',
-                  undefined,
-                  {
-                    assemblyName: asmName,
-                    session,
-                  },
-                ),
-            )
-          }
-        }
-
-        return undefined
-      },
-
-      /**
-       * #method
-       * Whether the session has this assembly. Use this, not `get`, to ask
-       * only whether the assembly is present: `!has(name)` is exactly the
-       * condition under which `get` reports `name` to
-       * `Core-handleUnrecognizedAssembly`, so probing with `get` tells every
-       * installed plugin to go resolve a name that a caller supplying the
-       * assembly itself (a hub connection, MAF row navigation) is about to
-       * create.
-       */
-      // `get` calls this to decide whether to report, so the two can't drift.
-      // (`get` also reports each name at most once per session; the dedupe is a
-      // rate limit on top of this condition, not a second answer to it.)
-      //
-      // Both lookups are load-bearing, and the config one has to cover aliases
-      // as well: assemblyNameMap is keyed by allAliases ([name, ...aliases]) but
-      // only exists once the afterAttach autorun has built the models, while
-      // confByName answers off the configs from the first render.
-      // Screening on the canonical names alone left `vvx` unknown for the whole
-      // startup window even though the config for `volvox` names it — a wrong
-      // "no", which means the caller re-adds an assembly the session already
-      // has, or (the synteny import forms) decides the session has nothing it
-      // can open.
-      //
-      // The map is still asked first, and is not redundant: an assembly whose
-      // config has just left the list still has a model until the autorun
-      // disposes of it.
-      //
-      // Return type annotated because assemblyNameMap is a Record: its index
-      // read is never undefined to the compiler, so `!!` on it infers the
-      // literal `true` and `!has(name)` would be dead code at every call site.
-      has(asmName: string): boolean {
-        return !!self.assemblyNameMap[asmName] || this.confByName.has(asmName)
-      },
-
-      /**
-       * #method
-       * The first of `asmNames` that hasn't finished loading — the one a view
-       * blocked on them is waiting for, and whose `statusMessage` /
-       * `statusProgress` its spinner should show. Returns the assembly itself
-       * (a stable reference, so a consuming getter doesn't invalidate on every
-       * read) or undefined once they are all loaded.
-       *
-       * Reads the name map rather than calling `get`: a view's loading getter
-       * runs during render, and `get` reports an unknown name to
-       * `Core-handleUnrecognizedAssembly`, whose handler may add a connection
-       * to the session mid-render.
-       */
-      loadingAssembly(asmNames: string[]) {
-        // an unknown name is skipped: find() would hand back its undefined,
-        // which reads as "all loaded" ahead of one still loading
-        return asmNames
-          .map(name => self.assemblyNameMap[name])
-          .find(asm => asm !== undefined && !asm.initialized)
-      },
-
-      /**
-       * #getter
-       * the canonical name of every configured assembly, read the way the
-       * afterAttach autorun names the models it builds
-       */
-      get assemblyNamesList(): string[] {
-        return this.assemblyList.map(asm => readConfObject(asm, 'name'))
-      },
-
-      /**
-       * #getter
-       * Every name in the configs: each assembly's `name` and its
-       * `aliases`, mapped to its config, which exists before the assembly's
-       * model does. What {@link has} checks before the models exist, and
-       * resolved by the same precedence as `assemblyNameMap`.
-       */
-      get confByName(): Map<string, BaseAssemblyConfigModel> {
-        return indexAssemblyNames(this.assemblyList, asm => ({
-          name: readConfObject(asm, 'name'),
-          aliases: readConfObject(asm, 'aliases'),
-        }))
-      },
-
-      /**
-       * #getter
-       * combined jbrowse.assemblies, session.sessionAssemblies, and
-       * session.temporaryAssemblies
-       */
-      get assemblyList() {
-        const {
-          jbrowse: { assemblies },
-          session: { sessionAssemblies = [], temporaryAssemblies = [] } = {},
-        } = getParent<AssemblyManagerParent>(self)
-        return [...assemblies, ...sessionAssemblies, ...temporaryAssemblies]
-      },
-
-      get rpcManager(): RpcManager {
-        return getParent<AssemblyManagerParent>(self).rpcManager
-      },
-    }))
-    .views(self => ({
-      /**
-       * #method
-       * Wait out whatever might still be about to supply `assemblyName`, and
-       * resolve once nothing is.
-       *
-       * Resolution is a chain of events, not a duration: a handler probes and
-       * adds a connection, the connection fetches a config, the config's
-       * assemblies are added to the session. Each link is observable, so this
-       * method waits on each instead of guessing a delay.
-       *
-       * - the handler's promise, if it returned one, covers the part before
-       *   the session gains anything to watch (the hubs plugin's HEAD probe)
-       * - any connection still fetching could be providing the assembly, so its
-       *   `loading` flag going false is the next event. Every loading
-       *   connection counts, not just one naming this assembly: a connection
-       *   config need not declare what it will turn out to provide, and waiting
-       *   for one connection too many costs a moment while missing one returns
-       *   the wrong answer.
-       *
-       * A handler that returned nothing gets {@link UNDECLARED_HANDLER_GRACE_MS}
-       * instead, because it left nothing to wait on.
-       */
-      async settleAssemblyResolution(assemblyName: string) {
-        const { session } = getParent<AssemblyManagerParent>(self)
-        // read through assemblyNameMap, not get(): a predicate `when`
-        // re-evaluates should stay pure, and the report get() would make has
-        // already been made by waitForAssembly
-        const present = () => !!self.assemblyNameMap[assemblyName]
-        if (present()) {
-          return
-        }
-        const report = self.unrecognizedReports.reportFor(session, assemblyName)
-        if (report?.claim) {
-          await report.claim
-        } else if (report?.handled) {
-          await when(present, { timeout: UNDECLARED_HANDLER_GRACE_MS }).catch(
-            () => {},
-          )
-        }
-        // Nothing left that could still produce it. Both clauses are things
-        // that end on their own, so this needs no bound of its own.
-        const settled = () =>
-          // a config answering to the name, as its name or an alias, is
-          // already in the tree and the afterAttach autorun is about to build
-          // its model
-          !self.confByName.has(assemblyName) &&
-          // a connection mid-fetch could be carrying it. Every loading
-          // connection counts, not just one naming this assembly: a connection
-          // config need not declare what it will turn out to provide, and
-          // waiting for one connection too many costs a moment while missing
-          // one returns the wrong answer.
-          !session?.connectionInstances?.some(conn => conn.loading)
-        if (!present()) {
-          await when(() => present() || settled())
-        }
-      },
-    }))
-    .views(self => ({
-      /**
-       * #method
-       * use this method instead of assemblyManager.get(assemblyName) to get an
-       * assembly with regions loaded
-       */
-      async waitForAssembly(assemblyName: string) {
-        if (!assemblyName) {
-          throw new Error('no assembly name supplied to waitForAssembly')
-        }
-        // get() rather than a bare map read: an unknown name has to reach
-        // Core-handleUnrecognizedAssembly before there is anything to wait for
-        let assembly = self.get(assemblyName)
-        if (!assembly) {
-          await self.settleAssemblyResolution(assemblyName)
-          assembly = self.get(assemblyName)
-        }
-
-        if (!assembly) {
-          return undefined
-        }
-        // load() resolves only after setLoaded (regions + refNameAliases) has
-        // run and rejects on failure, so awaiting the promise is enough: no
-        // extra reactive wait, and no error check, needed
-        await assembly.load()
-        return assembly
-      },
-
-      /**
-       * #method
-       * {@link waitForAssembly}, but a name that cannot be resolved is an error
-       * rather than an `undefined` for the caller to interpret.
-       *
-       * Use it where a missing assembly produces a wrong result with no error.
-       * A refName map is one case: an empty map means an adapter gets queried
-       * with un-renamed refNames, finds nothing, and the track draws blank.
-       * Throwing here shows the assembly name to the user, who can add the
-       * assembly or fix the track.
-       *
-       * `waitForAssembly` returns only once every handler and connection that
-       * could supply the name has finished, so an unresolved name here is
-       * final and throwing does not race a late load.
-       */
-      async requireAssembly(assemblyName: string) {
-        const assembly = await this.waitForAssembly(assemblyName)
-        if (!assembly) {
-          throw new Error(
-            `assembly "${assemblyName}" could not be resolved: it is not one of this session's assemblies and nothing supplied it`,
-          )
-        }
-        return assembly
-      },
-
-      /**
-       * #method
-       * The refName map for an adapter under `assemblyName`. Throws if the
-       * assembly cannot be resolved — see {@link requireAssembly}. No
-       * `assemblyName` at all is not a failure, just nothing to rename.
-       */
-      async getRefNameMapForAdapter(
-        adapterConf: AdapterConf,
-        assemblyName: string | undefined,
-        opts: AssemblyBaseOpts,
-      ) {
-        if (assemblyName) {
-          const asm = await this.requireAssembly(assemblyName)
-          return asm.getRefNameMapForAdapter(adapterConf, opts)
-        }
-        return {}
-      },
-
-      /**
-       * #method
-       */
-      isValidRefName(refName: string, assemblyName: string) {
-        const assembly = self.get(assemblyName)
-        if (assembly) {
-          return assembly.isValidRefName(refName)
-        }
-        throw new Error(
-          `Failed to look up refName:${refName} on assemblyName:${assemblyName} (assembly does not exist)`,
-        )
-      },
-    }))
-    .actions(self => ({
-      afterAttach() {
-        const reconcile = (assemblyConfs: BaseAssemblyConfigModel[]) => {
-          // filter() returns a new plain array, so removing from
-          // self.assemblies in the loop below does not skip elements
-          // (removeAssembly splices the live observable array)
-          const orphaned = self.assemblies.filter(a => !a.configuration)
-          for (const asm of orphaned) {
-            this.removeAssembly(asm)
-          }
-          const built = new Set(self.assemblies.map(a => a.name))
-          for (const conf of assemblyConfs) {
-            if (!built.has(readConfObject(conf, 'name'))) {
-              this.addAssembly(conf)
-            }
-          }
-        }
-        // also here, because an enclosing action defers the autorun's first
-        // run, and a load waiting on the model would wait for that
-        reconcile(self.assemblyList)
-        addDisposer(
-          self,
-          autorun(
-            () => {
-              const assemblyConfs = self.assemblyList
-              // eslint-disable-next-line no-restricted-syntax -- self-write: removes from the assemblies it reads
-              untracked(() => {
-                reconcile(assemblyConfs)
-              })
             },
-            { name: 'assemblyManagerAfterAttach' },
           ),
-        )
-      },
+      )
+    }
+    return assembly
+  }
 
-      /**
-       * #action
-       * private: you would generally want to add to manipulate
-       * jbrowse.assemblies, session.sessionAssemblies, or
-       * session.temporaryAssemblies instead of using this directly
-       */
-      removeAssembly(asm: Assembly) {
-        self.assemblies.remove(asm)
-      },
+  /**
+   * #method
+   * Whether the session has this assembly. Use this, not `get`, to ask
+   * only whether the assembly is present: `!has(name)` is exactly the
+   * condition under which `get` reports `name` to
+   * `Core-handleUnrecognizedAssembly`, so probing with `get` tells every
+   * installed plugin to go resolve a name that a caller supplying the
+   * assembly itself (a hub connection, MAF row navigation) is about to
+   * create.
+   */
+  has(asmName: string): boolean {
+    return this.confByName.has(asmName)
+  }
 
-      /**
-       * #action
-       * private: you would generally want to add to manipulate
-       * jbrowse.assemblies, session.sessionAssemblies, or
-       * session.temporaryAssemblies instead of using this directly
-       *
-       * this can take an active instance of an assembly, in which case it is
-       * referred to, or it can take an identifier e.g. assembly name, which is
-       * used as a reference. snapshots cannot be used
-       */
-      addAssembly(configuration: BaseAssemblyConfigModel) {
-        self.assemblies.push({
-          configuration: castToReferenceSnapshot(configuration),
-        })
-      },
-    }))
+  /**
+   * #method
+   * The first of `asmNames` that hasn't finished loading — the one a view
+   * blocked on them is waiting for, and whose `statusMessage` /
+   * `statusProgress` its spinner should show. Returns the assembly itself
+   * (a stable reference, so a consuming getter doesn't invalidate on every
+   * read) or undefined once they are all loaded.
+   *
+   * Does not call `get`: a view's loading getter
+   * runs during render, and `get` reports an unknown name to
+   * `Core-handleUnrecognizedAssembly`, whose handler may add a connection
+   * to the session mid-render.
+   */
+  loadingAssembly(asmNames: string[]) {
+    // an unknown name is skipped: find() would hand back its undefined,
+    // which reads as "all loaded" ahead of one still loading
+    return asmNames
+      .map(name => this.lookup(name))
+      .find(asm => asm !== undefined && !asm.initialized)
+  }
+
+  get rpcManager(): RpcManager {
+    return this.host.rpcManager
+  }
+
+  /**
+   * #method
+   * Wait out whatever might still be about to supply `assemblyName`, and
+   * resolve once nothing is.
+   *
+   * Resolution is a chain of events, not a duration: a handler probes and
+   * adds a connection, the connection fetches a config, the config's
+   * assemblies are added to the session. Each link is observable, so this
+   * method waits on each instead of guessing a delay.
+   *
+   * - the handler's promise, if it returned one, covers the part before
+   *   the session gains anything to watch (the hubs plugin's HEAD probe)
+   * - any connection still fetching could be providing the assembly, so its
+   *   `loading` flag going false is the next event. Every loading
+   *   connection counts, not just one naming this assembly: a connection
+   *   config need not declare what it will turn out to provide, and waiting
+   *   for one connection too many costs a moment while missing one returns
+   *   the wrong answer.
+   *
+   * A handler that returned nothing gets {@link UNDECLARED_HANDLER_GRACE_MS}
+   * instead, because it left nothing to wait on.
+   */
+  async settleAssemblyResolution(assemblyName: string) {
+    const { session } = this.host
+    // has(), not get(): a predicate `when`
+    // re-evaluates should stay pure, and the report get() would make has
+    // already been made by waitForAssembly
+    const present = () => this.has(assemblyName)
+    if (present()) {
+      return
+    }
+    const report = this.unrecognizedReports.reportFor(session, assemblyName)
+    if (report?.claim) {
+      await report.claim
+    } else if (report?.handled) {
+      await when(present, { timeout: UNDECLARED_HANDLER_GRACE_MS }).catch(
+        () => {},
+      )
+    }
+    // Nothing left that could still produce it. Both clauses are things
+    // that end on their own, so this needs no bound of its own.
+    const settled = () =>
+      // a connection mid-fetch could be carrying it. Every loading
+      // connection counts, not just one naming this assembly: a connection
+      // config need not declare what it will turn out to provide, and
+      // waiting for one connection too many costs a moment while missing
+      // one returns the wrong answer.
+      !session?.connectionInstances?.some(conn => conn.loading)
+    if (!present()) {
+      await when(() => present() || settled())
+    }
+  }
+
+  /**
+   * #method
+   * use this method instead of assemblyManager.get(assemblyName) to get an
+   * assembly with regions loaded
+   */
+  async waitForAssembly(assemblyName: string) {
+    if (!assemblyName) {
+      throw new Error('no assembly name supplied to waitForAssembly')
+    }
+    // get() rather than a bare map read: an unknown name has to reach
+    // Core-handleUnrecognizedAssembly before there is anything to wait for
+    let assembly = this.get(assemblyName)
+    if (!assembly) {
+      await this.settleAssemblyResolution(assemblyName)
+      assembly = this.get(assemblyName)
+    }
+
+    if (!assembly) {
+      return undefined
+    }
+    // load() resolves only after setLoaded (regions + refNameAliases) has
+    // run and rejects on failure, so awaiting the promise is enough: no
+    // extra reactive wait, and no error check, needed
+    await assembly.load()
+    return assembly
+  }
+
+  /**
+   * #method
+   * {@link waitForAssembly}, but a name that cannot be resolved is an error
+   * rather than an `undefined` for the caller to interpret.
+   *
+   * Use it where a missing assembly produces a wrong result with no error.
+   * A refName map is one case: an empty map means an adapter gets queried
+   * with un-renamed refNames, finds nothing, and the track draws blank.
+   * Throwing here shows the assembly name to the user, who can add the
+   * assembly or fix the track.
+   *
+   * `waitForAssembly` returns only once every handler and connection that
+   * could supply the name has finished, so an unresolved name here is
+   * final and throwing does not race a late load.
+   */
+  async requireAssembly(assemblyName: string) {
+    const assembly = await this.waitForAssembly(assemblyName)
+    if (!assembly) {
+      throw new Error(
+        `assembly "${assemblyName}" could not be resolved: it is not one of this session's assemblies and nothing supplied it`,
+      )
+    }
+    return assembly
+  }
+
+  /**
+   * #method
+   * The refName map for an adapter under `assemblyName`. Throws if the
+   * assembly cannot be resolved — see {@link requireAssembly}. No
+   * `assemblyName` at all is not a failure, just nothing to rename.
+   */
+  async getRefNameMapForAdapter(
+    adapterConf: AdapterConf,
+    assemblyName: string | undefined,
+    opts: AssemblyBaseOpts,
+  ) {
+    if (assemblyName) {
+      const asm = await this.requireAssembly(assemblyName)
+      return asm.getRefNameMapForAdapter(adapterConf, opts)
+    }
+    return {}
+  }
+
+  /**
+   * #method
+   */
+  isValidRefName(refName: string, assemblyName: string) {
+    const assembly = this.get(assemblyName)
+    if (assembly) {
+      return assembly.isValidRefName(refName)
+    }
+    throw new Error(
+      `Failed to look up refName:${refName} on assemblyName:${assemblyName} (assembly does not exist)`,
+    )
+  }
 }
-
-export default assemblyManagerFactory

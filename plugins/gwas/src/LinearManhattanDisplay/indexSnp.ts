@@ -1,4 +1,4 @@
-import { getSession, toLocale } from '@jbrowse/core/util'
+import { canonicalRefNameOn, getSession, toLocale } from '@jbrowse/core/util'
 import { parseChrBp } from '@jbrowse/ld-core'
 
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -27,10 +27,11 @@ export function placeIndexSnp(
   const locus = parseChrBp(indexSnp)
   return locus
     ? {
-        refName:
-          getSession(node)
-            .assemblyManager.get(assemblyName)
-            ?.getCanonicalRefName2(locus.refName) ?? locus.refName,
+        refName: canonicalRefNameOn(
+          assemblyName,
+          locus.refName,
+          getSession(node).assemblyManager,
+        ),
         start: locus.bp - 1,
       }
     : undefined

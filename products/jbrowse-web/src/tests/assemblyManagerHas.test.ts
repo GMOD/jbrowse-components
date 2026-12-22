@@ -39,13 +39,7 @@ test('has() answers for the canonical name and for an alias', () => {
   expect(session.assemblyManager.has('nonexistent')).toBe(false)
 })
 
-// The models are what resolve an alias, and they do not exist on the first
-// render — the autorun that builds them is a reaction, so inside the action
-// that adds the config it has not run yet, which is the window an import form
-// mounts in. An alias was unknown for all of it, which reads as "this session
-// has no such assembly" rather than "ask again in a moment". The configs name
-// their own aliases and are there from the start.
-test('has() answers for an alias before the models are built', () => {
+test('a config just added answers inside the action that added it', () => {
   const { session } = setup()
   const { assemblyManager } = session
   runInAction(() => {
@@ -54,13 +48,10 @@ test('has() answers for an alias before the models are built', () => {
       aliases: ['oth'],
       sequence: sequenceConf('other'),
     })
-    // the window: the config is in, the model the alias resolves through is not
-    expect(assemblyManager.assemblyNameMap.other).toBeUndefined()
+    expect(assemblyManager.get('oth')?.name).toBe('other')
     expect(assemblyManager.has('other')).toBe(true)
     expect(assemblyManager.has('oth')).toBe(true)
   })
-  // and once the reaction has run, through the models as before
-  expect(assemblyManager.assemblyNameMap.oth).toBeDefined()
 })
 
 // The reason has() exists. A caller probing with get() tells every installed

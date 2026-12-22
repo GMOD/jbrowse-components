@@ -1,10 +1,12 @@
 import PluginManager from '@jbrowse/core/PluginManager'
-import assemblyManagerFactory, {
+import AssemblyManager, {
   assemblyConfigSchemaFactory,
 } from '@jbrowse/core/assemblyManager'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import corePlugins from './corePlugins.ts'
+
+import type RpcManager from '@jbrowse/core/rpc/RpcManager'
 
 // Pins the Assembly.load() contract: failure is reported by rejecting, not by
 // resolving and leaving the caller to inspect self.error. self.error mirrors it
@@ -27,18 +29,23 @@ function setup(
       sessionAssemblies: types.array(assemblyConfigSchema),
       temporaryAssemblies: types.array(assemblyConfigSchema),
     }),
-    assemblyManager: assemblyManagerFactory(
-      assemblyConfigSchema,
-      pluginManager,
-    ),
   })
 
   // 'broken' has no usable sequence adapter, so loadPre throws
-  return Root.create({
+  const root = Root.create({
     jbrowse: { assemblies: [{ name: 'broken' }, ...assemblies] },
     session: { sessionAssemblies },
-    assemblyManager: {},
   })
+  return {
+    assemblyManager: new AssemblyManager(
+      {
+        jbrowse: root.jbrowse,
+        session: root.session,
+        rpcManager: undefined as unknown as RpcManager,
+      },
+      pluginManager,
+    ),
+  }
 }
 
 beforeEach(() => {

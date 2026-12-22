@@ -356,6 +356,7 @@ export {
   fetchAdapterRecordById,
 } from './fetchAdapterRecord.ts'
 export {
+  canonicalRefNameOn,
   canonicalizeViewRefName,
   findParentThat,
   findParentThatIs,

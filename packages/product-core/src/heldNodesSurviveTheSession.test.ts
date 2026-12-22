@@ -128,7 +128,6 @@ function makeRootType(viewTypes: string[], widgetTypes: string[] = []) {
       any,
       Instance<typeof sessionModelType> & AbstractSessionModel
     >,
-    assemblyConfigSchema,
   })
 }
 

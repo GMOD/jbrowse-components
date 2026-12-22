@@ -101,7 +101,6 @@ function makeRootType() {
       any,
       Instance<typeof sessionModelType> & AbstractSessionModel
     >,
-    assemblyConfigSchema,
   })
 }
 

@@ -103,6 +103,7 @@ export function testAssemblyManager(
     has: (name: string) => getCanonicalAssemblyName(name) !== undefined,
     getCanonicalAssemblyName,
     waitForAssembly: () => Promise.resolve(assembly),
+    requireAssembly: () => Promise.resolve(assembly),
     isValidRefName: () => true,
     getRefNameMapForAdapter: (
       _adapterConfig: Record<string, unknown>,

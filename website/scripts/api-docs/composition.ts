@@ -48,6 +48,10 @@ export function referencedDeclId(checker: ts.TypeChecker, node: ts.Node) {
 // Deliberately not `composedOf.length === 0`: a bare `types.model` composes
 // nothing legitimately, so an empty composedOf can't tell the two cases apart.
 export function definesStateModel(node: ts.Node) {
+  // a service documented like a model: a plain MobX class
+  if (ts.isClassDeclaration(node)) {
+    return true
+  }
   const fn = writtenFunction(node)
   const returned = fn && returnedExpression(fn)
   if (returned && ts.isCallExpression(returned)) {

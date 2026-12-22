@@ -20,10 +20,7 @@ export async function launchLinearReadVsRef({
   if (!trackAssembly) {
     throw new Error('track has no assembly')
   }
-  const assembly = await session.assemblyManager.waitForAssembly(trackAssembly)
-  if (!assembly?.configuration) {
-    throw new Error('assembly not found')
-  }
+  const assembly = await session.assemblyManager.requireAssembly(trackAssembly)
   const sequenceTrackId = getIdentifier(assembly.configuration.sequence)
   if (!sequenceTrackId) {
     throw new Error('assembly has no reference sequence track')

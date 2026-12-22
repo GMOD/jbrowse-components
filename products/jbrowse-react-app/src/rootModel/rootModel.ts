@@ -79,7 +79,6 @@ export default function RootModel({
           pluginManager,
           assemblyConfigSchema,
         }),
-        assemblyConfigSchema,
         rpcManagerOptions,
       }),
       InternetAccountsRootModelMixin(pluginManager),

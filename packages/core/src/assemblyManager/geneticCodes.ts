@@ -5,7 +5,6 @@ import { openLocation } from '../util/io/index.ts'
 import type PluginManager from '../PluginManager.ts'
 import type { BaseOptions } from '../data_adapters/BaseAdapter/types.ts'
 import type { FileLocation } from '../util/types/index.ts'
-import type { RefNameAliases } from './refNameMaps.ts'
 
 /** NCBI's standard genetic code, used by any refName without a mapping */
 const STANDARD_GENETIC_CODE_ID = 1
@@ -17,16 +16,14 @@ const STANDARD_GENETIC_CODE_ID = 1
  * A map key and `refName` may each independently be a canonical name or an
  * alias of one: a config generated from NCBI keys by the GFF's RefSeq accession
  * while the assembly's canonical name is the UCSC-style one, and callers that
- * pass a feature's own refName rather than the canonical one. Both sides are
- * resolved through `refNameAliases` (loaded from the chromAlias file) so they
- * meet. The maps are per-assembly contig lists, so scanning them is cheap.
+ * pass a feature's own refName rather than the canonical one. Both sides go
+ * through `canonicalize` so they meet. The maps are per-assembly contig lists, so scanning them is cheap.
  */
 export function lookupGeneticCodeId(
   refName: string,
-  refNameAliases: RefNameAliases | undefined,
+  canonicalize: (refName: string) => string,
   maps: Record<string, number>[],
 ) {
-  const canonicalize = (name: string) => refNameAliases?.[name] ?? name
   const target = canonicalize(refName)
   return (
     maps

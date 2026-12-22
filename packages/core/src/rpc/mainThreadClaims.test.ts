@@ -205,7 +205,7 @@ test("fetchSeq's 'getSequence' claim goes with the engine", async () => {
   }
   const session = {
     rpcManager,
-    assemblyManager: { waitForAssembly: async () => assembly },
+    assemblyManager: { requireAssembly: async () => assembly },
   } as unknown as AbstractSessionModel
   expect(
     await fetchSeq({

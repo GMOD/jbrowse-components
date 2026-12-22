@@ -79,13 +79,13 @@ export function TracksManagerSessionMixin(pluginManager: PluginManager) {
       // id. The first assembly to claim an id keeps it, as in the
       // assemblyManager's name index
       const sequencesById = computed<Record<string, AnyTrackConfig>>(
-        () =>
-          Object.fromEntries(
-            sequenceOwners
-              .get()
-              .map(a => [a.sequence.trackId, a.sequence] as const)
-              .reverse(),
-          ),
+        () => {
+          const byId: Record<string, AnyTrackConfig> = {}
+          for (const { sequence } of sequenceOwners.get()) {
+            byId[sequence.trackId] ??= sequence
+          }
+          return byId
+        },
         { name: 'sequencesById' },
       )
       // Each hub track's base by trackId: the copy kept of an opened one, else

@@ -1263,10 +1263,7 @@ async function trackAssembly(
       `Track "${conf.trackId}" is on ${trackAssemblies.join(', ')}, not "${requested}"`,
     )
   }
-  const assembly = await session.assemblyManager.waitForAssembly(assemblyName)
-  if (!assembly) {
-    throw new Error(`Assembly "${assemblyName}" could not be loaded`)
-  }
+  const assembly = await session.assemblyManager.requireAssembly(assemblyName)
   return { assembly, assemblyName }
 }
 

@@ -142,13 +142,10 @@ async function clusterRegions(
   if (!clusterRegion || !assemblyName) {
     return clusterRunRegions(self)
   }
-  // waitForAssembly, not `get`: the autorun can fire on the first ready tick,
+  // requireAssembly, not `get`: the autorun can fire on the first ready tick,
   // before the assembly manager has finished loading refNames, and a locstring
   // cannot be validated without them
   const assembly =
-    await getSession(self).assemblyManager.waitForAssembly(assemblyName)
-  if (!assembly) {
-    throw new Error(`assembly ${assemblyName} not found`)
-  }
+    await getSession(self).assemblyManager.requireAssembly(assemblyName)
   return locStringsToRegions(clusterRegion, assembly, assemblyName)
 }

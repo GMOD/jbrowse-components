@@ -11,8 +11,7 @@ import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
 // A config can gain an assembly or connection after a session holding its own
-// copy was saved. The name is an MST identifier, so a session restored with
-// both made every assembly lookup throw, unrelated ones included.
+// copy was saved, and the restored session keeps only the config's.
 function assembly(name: string, trackId = `${name}-ref`) {
   return {
     name,
