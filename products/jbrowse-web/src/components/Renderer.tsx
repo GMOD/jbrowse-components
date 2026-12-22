@@ -16,13 +16,7 @@ const Renderer = observer(function Renderer({
 }: {
   loader: SessionLoaderModel
 }) {
-  const {
-    configError,
-    crashedSession,
-    pluginManager,
-    pluginManagerError,
-    sessionTriaged,
-  } = loader
+  const { configError, pluginManager, pluginManagerError, prompt } = loader
   const err = configError || pluginManagerError
   if (err) {
     // `data-app-error` is how @jbrowse/capture tells a failed load from a slow
@@ -35,16 +29,14 @@ const Renderer = observer(function Renderer({
         </Suspense>
       </>
     )
-  } else if (crashedSession) {
+  } else if (prompt) {
     return (
       <Suspense fallback={null}>
-        <CrashedSessionBanner loader={loader} crashedSession={crashedSession} />
-      </Suspense>
-    )
-  } else if (sessionTriaged) {
-    return (
-      <Suspense fallback={null}>
-        <SessionTriaged loader={loader} sessionTriaged={sessionTriaged} />
+        {prompt.type === 'crashed' ? (
+          <CrashedSessionBanner prompt={prompt} />
+        ) : (
+          <SessionTriaged prompt={prompt} />
+        )}
       </Suspense>
     )
   } else if (pluginManager) {

@@ -31,12 +31,10 @@ export interface CrashedSession {
   /** `${error}`, so the offer can say what happened rather than just that it did */
   message: string
   at: string
-  /** starting over tried to keep the session in the autosave list and could not */
-  unsaved?: boolean
 }
 
 /**
- * The id a reload of this URL would hand to `fetchLocalSession`.
+ * The id a reload of this URL would hand to `readLocalSession`.
  *
  * Also the screen for "a session was loaded", which is the distinction this
  * marker has to keep: JBrowse.tsx writes `session=local-<id>` for the live

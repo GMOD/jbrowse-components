@@ -59,7 +59,7 @@ function resolveConfig(params: URLSearchParams, url: URL) {
     // a path nothing outside that instance could fetch.
     //
     // `config=none` is jbrowse-web's "load no config at all" sentinel
-    // (SessionLoader.fetchConfig), and the form a self-contained spec link has to
+    // (loadBoot), and the form a self-contained spec link has to
     // take — omitting `config` entirely makes web fall back to its own
     // config.json. Treated as no config here, not resolved, which would hand the
     // caller `<instance>/none` to fetch.

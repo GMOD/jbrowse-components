@@ -19,7 +19,7 @@ Reaching a state, and reading it back out, when no test does.
 A full session spec hides which half is broken. The useful rung is
 **`?config=<url>&session=spec-{"views":[]}`**: the config's assemblies and track
 catalog load with zero views. It outranks both the config's `defaultSession` and
-a `hubURL` still in the address bar (`SessionLoader.test.ts`).
+a `hubURL` still in the address bar (`readLinkSession.test.ts`).
 `sessionSpec(cfg, { views: [] })` writes it.
 
 Load a misbehaving config, demo or capture there and add back one track at a

@@ -10,14 +10,9 @@ import { prefetchSharedSession } from './prefetchSharedSession.ts'
 
 import type { SessionShareMode } from '@jbrowse/core/util'
 
-// The share producer (buildShareUrl -> encodeSessionParam, in core) and the
-// share consumer (SessionLoader's prefix dispatch -> fromUrlSafeB64/aesDecrypt,
-// in this product) are each well covered, and each covered with the OTHER half
-// mocked: buildShareUrl.test.ts mocks encodeSessionParam, SessionLoader.test.ts
-// mocks fromUrlSafeB64. So nothing failed when the two disagreed — a renamed
-// prefix, a `{session}` wrapper on one side only, a b64 padding change. This
-// runs the real loop end to end for both modes: build a link from a
-// snapshot, put that link in the address bar, and let the loader resolve it.
+// Runs the share producer (buildShareUrl) and consumer (loadBoot) end to end for
+// both modes, since each one's own suite passes when the two disagree: build a
+// link from a snapshot, put it in the address bar, and let the loader resolve it.
 //
 // Only the network is stubbed, and only for `short` — the share service is the
 // one participant that isn't ours.

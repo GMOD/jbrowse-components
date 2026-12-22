@@ -2,8 +2,8 @@ import { ErrorBanner } from '@jbrowse/core/ui'
 import { Button } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import type { SessionLoaderModel } from '../SessionLoader.ts'
-import type { CrashedSession } from '../crashedSession.ts'
+import type { BootPrompt } from '../SessionLoader.ts'
+import type { CrashedQuestion } from '../loadBoot.ts'
 
 /**
  * The rung between `FatalErrorDialog`'s two buttons: Refresh restores the
@@ -16,12 +16,11 @@ import type { CrashedSession } from '../crashedSession.ts'
  * has to be a button here.
  */
 const CrashedSessionBanner = observer(function CrashedSessionBanner({
-  crashedSession,
-  loader,
+  prompt,
 }: {
-  crashedSession: CrashedSession
-  loader: SessionLoaderModel
+  prompt: BootPrompt<CrashedQuestion>
 }) {
+  const { message, unsaved, answer } = prompt
   return (
     <div>
       <h1>JBrowse stopped unexpectedly</h1>
@@ -30,13 +29,13 @@ const CrashedSessionBanner = observer(function CrashedSessionBanner({
         could not recover from. Reloading opens the same session again, so it is
         being held here instead.
       </p>
-      <ErrorBanner error={crashedSession.message} />
+      <ErrorBanner error={message} />
       <div style={{ margin: 20 }}>
         <Button
           variant="contained"
           data-testid="open_crashed_session"
           onClick={() => {
-            void loader.openCrashedSession()
+            answer(true)
           }}
         >
           Open it anyway
@@ -46,15 +45,15 @@ const CrashedSessionBanner = observer(function CrashedSessionBanner({
           style={{ marginLeft: 20 }}
           data-testid="start_fresh_session"
           onClick={() => {
-            void loader.startFreshSession()
+            answer(false)
           }}
         >
-          {crashedSession.unsaved
+          {unsaved
             ? 'Discard it and start a new session'
             : 'Start a new session'}
         </Button>
       </div>
-      {crashedSession.unsaved ? (
+      {unsaved ? (
         <p style={{ margin: 20 }}>
           This browser could not save a copy of the session, so starting a new
           one loses it.

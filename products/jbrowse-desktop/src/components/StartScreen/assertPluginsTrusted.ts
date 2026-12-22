@@ -34,7 +34,7 @@ interface AssertPluginsTrustedDeps {
  * names can declare plugins whose javascript we then require() into a renderer
  * that has full Node access — so, unlike a config the user opened from their own
  * disk, this one is not trusted by virtue of having been loaded. jbrowse-web
- * gates the same case (SessionLoader's sessionTriaged/PluginWarningDialog); this
+ * gates the same case (loadBoot's PluginWarningDialog prompt); this
  * is the Desktop equivalent, sharing web's checkPlugins via @jbrowse/core.
  *
  * Both steps are injected so the flow is testable without Electron.

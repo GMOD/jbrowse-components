@@ -4,36 +4,32 @@ import factoryReset from '../factoryReset.ts'
 import { rememberPlugins } from '../trustedPlugins.ts'
 import PluginWarningDialog from './PluginWarningDialog.tsx'
 
-import type { SessionLoaderModel } from '../SessionLoader.ts'
-import type { SessionTriagedInfo } from '../types.ts'
+import type { BootPrompt } from '../SessionLoader.ts'
+import type { PluginsQuestion } from '../loadBoot.ts'
 
 const SessionTriaged = observer(function SessionTriaged({
-  sessionTriaged,
-  loader,
+  prompt,
 }: {
-  loader: SessionLoaderModel
-  sessionTriaged: SessionTriagedInfo
+  prompt: BootPrompt<PluginsQuestion>
 }) {
-  const { origin, reason, storeUnreachable } = sessionTriaged
+  const { origin, reason, storeUnreachable, answer } = prompt
   return (
     <PluginWarningDialog
       kind={origin}
       reason={reason}
       storeUnreachable={storeUnreachable}
-      onConfirm={async remember => {
+      onConfirm={remember => {
         if (remember) {
           rememberPlugins(reason)
         }
-        await (sessionTriaged.origin === 'config'
-          ? loader.applyTriagedConfig(sessionTriaged.snap)
-          : loader.acceptTriagedSession(sessionTriaged.snap))
+        answer(true)
       }}
-      onCancel={async () => {
-        if (sessionTriaged.origin === 'config') {
-          // factoryReset() navigates the page away, so there's nothing to clear
+      onCancel={() => {
+        if (origin === 'config') {
+          // navigates the page away
           factoryReset()
         } else {
-          await loader.declineTriagedSession(sessionTriaged.snap, reason)
+          answer(false)
         }
       }}
     />

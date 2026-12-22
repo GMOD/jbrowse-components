@@ -36,20 +36,6 @@ export interface SessionSnap {
   [key: string]: unknown
 }
 
-export type SessionTriagedInfo =
-  | {
-      origin: 'session' | 'own'
-      snap: SessionSnap
-      reason: PluginDefinition[]
-      storeUnreachable: boolean
-    }
-  | {
-      origin: 'config'
-      snap: Snap
-      reason: PluginDefinition[]
-      storeUnreachable: boolean
-    }
-
 /**
  * The single resolved session the loader hands to createPluginManager: a link's
  * session as read, or the snapshot fetched or decoded for one that needs it.

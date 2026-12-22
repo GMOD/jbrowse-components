@@ -81,14 +81,10 @@ function start(loader: SessionLoaderModel) {
   return loader
 }
 
-function prompt(loader: SessionLoaderModel) {
-  return loader.sessionTriaged ?? loader.crashedSession
-}
-
 /** Waits for the load to finish, fail, or stop at a question for the user */
 async function settled(loader: SessionLoaderModel) {
   await when(
-    () => loader.ready || !!loader.configError || prompt(loader) !== undefined,
+    () => loader.ready || !!loader.configError || loader.prompt !== undefined,
     { timeout: 5000 },
   )
   return loader
@@ -100,31 +96,15 @@ function boot(
   return settled(start(SessionLoader.create({ initialTimestamp: 1, ...args })))
 }
 
-async function trustPlugins(loader: SessionLoaderModel) {
-  const { origin, snap } = loader.sessionTriaged!
-  await (origin === 'config'
-    ? loader.applyTriagedConfig(snap)
-    : loader.acceptTriagedSession(snap))
+async function answer(loader: SessionLoaderModel, yes: boolean) {
+  loader.prompt!.answer(yes)
   await settled(loader)
 }
 
-async function declinePlugins(loader: SessionLoaderModel) {
-  const triaged = loader.sessionTriaged!
-  if (triaged.origin !== 'config') {
-    await loader.declineTriagedSession(triaged.snap, triaged.reason)
-  }
-  await settled(loader)
-}
-
-async function openCrashed(loader: SessionLoaderModel) {
-  await loader.openCrashedSession()
-  await settled(loader)
-}
-
-async function startFresh(loader: SessionLoaderModel) {
-  await loader.startFreshSession()
-  await settled(loader)
-}
+const trustPlugins = (loader: SessionLoaderModel) => answer(loader, true)
+const declinePlugins = (loader: SessionLoaderModel) => answer(loader, false)
+const openCrashed = (loader: SessionLoaderModel) => answer(loader, true)
+const startFresh = (loader: SessionLoaderModel) => answer(loader, false)
 
 function lastPluginsLoaded() {
   return jest.mocked(loadPluginRecords).mock.calls.at(-1)?.[0]
@@ -311,13 +291,13 @@ describe('a cross-origin config with plugins', () => {
     fetchMock.mockResponseOnce(JSON.stringify({ plugins: [custom] }))
     jest.mocked(checkPlugins).mockResolvedValueOnce(false)
     const loader = await boot({ configPath })
-    expect(prompt(loader)).toMatchObject({ origin: 'config' })
+    expect(loader.prompt).toMatchObject({ origin: 'config' })
     expect(loader.sessionSource).toBeUndefined()
     expect(loader.configSnapshot).toBeUndefined()
     expect(loadPluginRecords).not.toHaveBeenCalled()
 
     await trustPlugins(loader)
-    expect(prompt(loader)).toBeUndefined()
+    expect(loader.prompt).toBeUndefined()
     expect(loader.ready).toBe(true)
     expect(loader.sessionSource).toEqual({ type: 'default' })
   })
@@ -326,7 +306,7 @@ describe('a cross-origin config with plugins', () => {
     fetchMock.mockResponseOnce(JSON.stringify({ plugins: [fromStore, custom] }))
     vouchOnlyForStorePlugins()
     const loader = await boot({ configPath })
-    expect(prompt(loader)).toMatchObject({
+    expect(loader.prompt).toMatchObject({
       origin: 'config',
       reason: [custom],
       storeUnreachable: false,
@@ -343,7 +323,7 @@ describe('a cross-origin config with plugins', () => {
     jest.mocked(checkPlugins).mockRejectedValue(new Error('offline'))
     const loader = await boot({ configPath })
     expect(loader.configError).toBeUndefined()
-    expect(prompt(loader)).toMatchObject({
+    expect(loader.prompt).toMatchObject({
       origin: 'config',
       reason: [custom],
       storeUnreachable: true,
@@ -366,9 +346,9 @@ describe('a cross-origin config with plugins', () => {
       configPath,
       ...linkCarrying({ name: 'x', sessionPlugins: [other] }),
     })
-    expect(prompt(loader)).toMatchObject({ origin: 'config', reason: [custom] })
+    expect(loader.prompt).toMatchObject({ origin: 'config', reason: [custom] })
     await trustPlugins(loader)
-    expect(prompt(loader)).toMatchObject({ origin: 'session', reason: [other] })
+    expect(loader.prompt).toMatchObject({ origin: 'session', reason: [other] })
     expect(loader.ready).toBe(false)
     await trustPlugins(loader)
     expect(loader.sessionSource).toMatchObject({
@@ -457,7 +437,7 @@ describe('the session a link asks for', () => {
       password: 'pw',
       ...linkTo({ session: 'share-abc' }),
     })
-    expect(prompt(loader)).toMatchObject({ origin: 'session' })
+    expect(loader.prompt).toMatchObject({ origin: 'session' })
     expect(loader.sessionSource).toBeUndefined()
 
     await declinePlugins(loader)
@@ -482,9 +462,9 @@ describe("the user's own saved session", () => {
 
   it('keeps the id its autosave row is under when its plugins are trusted', async () => {
     const loader = await bootSaved()
-    expect(prompt(loader)).toMatchObject({ origin: 'own', reason: [custom] })
+    expect(loader.prompt).toMatchObject({ origin: 'own', reason: [custom] })
     await trustPlugins(loader)
-    expect(prompt(loader)).toBeUndefined()
+    expect(loader.prompt).toBeUndefined()
     expect(loader.sessionSource).toEqual({ type: 'snapshot', snapshot: saved })
     expect(lastPluginsLoaded()).toEqual([custom])
   })
@@ -537,7 +517,7 @@ describe('plugin reload', () => {
 
   it('asks about a session plugin the replaced app never loaded', async () => {
     const next = await reloadWith(await bootWithPlugins([]), [custom])
-    expect(prompt(next)).toMatchObject({ origin: 'own', reason: [custom] })
+    expect(next.prompt).toMatchObject({ origin: 'own', reason: [custom] })
     expect(next.ready).toBe(false)
   })
 
@@ -548,12 +528,12 @@ describe('plugin reload', () => {
       umdUrl: 'https://example.com/msaview.js',
     })
     const prev = await bootWithPlugins([evil])
-    expect(prompt(prev)).toBeUndefined()
+    expect(prev.prompt).toBeUndefined()
     expect(prev.sessionPlugins).toEqual([])
 
     localStorage.clear()
     const next = await reloadWith(prev, [evil])
-    expect(prompt(next)).toMatchObject({ origin: 'own', reason: [evil] })
+    expect(next.prompt).toMatchObject({ origin: 'own', reason: [evil] })
   })
 
   it('declining restores the session whole and leaves the plugin unloaded', async () => {
@@ -562,7 +542,7 @@ describe('plugin reload', () => {
       loaded,
       custom,
     ])
-    expect(prompt(next)).toMatchObject({ origin: 'own', reason: [custom] })
+    expect(next.prompt).toMatchObject({ origin: 'own', reason: [custom] })
     await declinePlugins(next)
     expect(next.sessionSource).toMatchObject({
       type: 'snapshot',
@@ -575,7 +555,7 @@ describe('plugin reload', () => {
     const prev = await bootWithPlugins([])
     jest.mocked(checkPlugins).mockRejectedValue(new Error('offline'))
     const next = await reloadWith(prev, [custom])
-    expect(prompt(next)).toMatchObject({
+    expect(next.prompt).toMatchObject({
       origin: 'own',
       reason: [custom],
       storeUnreachable: true,
@@ -586,7 +566,7 @@ describe('plugin reload', () => {
     const prev = await bootWithPlugins([])
     vouchOnlyForStorePlugins()
     const next = await reloadWith(prev, [custom, fromStore])
-    expect(prompt(next)).toMatchObject({ origin: 'own', reason: [custom] })
+    expect(next.prompt).toMatchObject({ origin: 'own', reason: [custom] })
     await declinePlugins(next)
     expect(lastPluginsLoaded()).toEqual([fromStore])
   })
@@ -662,7 +642,7 @@ describe('activate/deactivate', () => {
     const loader = await boot({ configPath: 'http://example.com/c.json' })
     loader.deactivate()
     start(loader)
-    expect(prompt(loader)).toMatchObject({ origin: 'config' })
+    expect(loader.prompt).toMatchObject({ origin: 'config' })
     await trustPlugins(loader)
     expect(loader.ready).toBe(true)
     expect(createPluginManager).toHaveBeenCalledTimes(1)
@@ -742,7 +722,7 @@ describe('crash recovery', () => {
   it('offers the choice instead of restoring the session that crashed', async () => {
     markCrashedSession(new Error('boom'))
     const loader = await bootLink()
-    expect(prompt(loader)).toMatchObject({ id: 'abc', message: 'Error: boom' })
+    expect(loader.prompt).toMatchObject({ id: 'abc', message: 'Error: boom' })
     expect(loader.sessionSource).toBeUndefined()
     expect(loader.ready).toBe(false)
   })
@@ -751,7 +731,7 @@ describe('crash recovery', () => {
     window.history.replaceState(null, '', '/?session=local-somethingElse')
     markCrashedSession(new Error('boom'))
     const loader = await bootLink()
-    expect(prompt(loader)).toBeUndefined()
+    expect(loader.prompt).toBeUndefined()
     expect(loader.sessionSource).toMatchObject({ type: 'snapshot' })
   })
 
@@ -759,7 +739,7 @@ describe('crash recovery', () => {
     markCrashedSession(new Error('boom'))
     const loader = await bootLink()
     await openCrashed(loader)
-    expect(prompt(loader)).toBeUndefined()
+    expect(loader.prompt).toBeUndefined()
     expect(readCrashedSession()).toBeUndefined()
     expect(loader.sessionSource).toEqual({
       type: 'snapshot',
@@ -786,6 +766,7 @@ describe('crash recovery', () => {
     // handed to the autosave database explicitly, because the sessionStorage
     // copy it came from is about to be overwritten by the fresh session
     expect(writeSessionToIDB).toHaveBeenCalledWith(CRASHED, '')
+    expect(readSessionFromStorage('abc')).toEqual(CRASHED)
     expect(loader.sessionSource).toEqual({ type: 'default' })
     expect(readCrashedSession()).toBeUndefined()
     // and the URL stops pointing at it, or the next reload restores it with
@@ -799,12 +780,12 @@ describe('crash recovery', () => {
     markCrashedSession(new Error('boom'))
     const loader = await bootLink()
     await startFresh(loader)
-    expect(prompt(loader)).toMatchObject({ id: 'abc', unsaved: true })
+    expect(loader.prompt).toMatchObject({ id: 'abc', unsaved: true })
     expect(loader.sessionSource).toBeUndefined()
     expect(readCrashedSession()).toBeDefined()
 
     await startFresh(loader)
-    expect(prompt(loader)).toBeUndefined()
+    expect(loader.prompt).toBeUndefined()
     expect(loader.sessionSource).toEqual({ type: 'default' })
   })
 })

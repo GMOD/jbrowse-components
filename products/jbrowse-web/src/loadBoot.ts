@@ -1,0 +1,331 @@
+import { deleteQueryParams, resolveShareUrl } from '@jbrowse/app-core'
+import {
+  dropVendoredPlugins,
+  holdsPlugin,
+  pluginsNotIn,
+  resolvedPluginUrl,
+} from '@jbrowse/core/pluginDefinitions'
+import { shareEndpoint } from '@jbrowse/core/util'
+import { createElementId } from '@jbrowse/core/util/types/mst'
+import { decodeSessionFromUrl } from '@jbrowse/product-core'
+
+import { clearCrashedSession, readCrashedSession } from './crashedSession.ts'
+import {
+  getPermanentPlugins,
+  markPermanentPluginLoadFinished,
+} from './permanentPlugins.ts'
+import { resolveConfigPath } from './resolveConfigPath.ts'
+import {
+  fetchRemoteConfig,
+  loadPluginRecords,
+  readSessionFromIDB,
+  readSessionFromStorage,
+  writeSessionToIDB,
+} from './sessionLoaderHelpers.ts'
+import { RELOAD_LOCK_WAIT_MS, claimSessionId } from './sessionLock.ts'
+import { configNeedsNoPrompt, untrustedPlugins } from './trustedPlugins.ts'
+
+import type { CrashedSession } from './crashedSession.ts'
+import type { SessionSnap, SessionSource, Snap } from './types.ts'
+import type { LinkSession } from '@jbrowse/app-core'
+import type {
+  PluginLoadFailure,
+  PluginRecord,
+} from '@jbrowse/core/PluginLoader'
+import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
+
+export interface BootRequest {
+  configPath?: string
+  password?: string
+  link: LinkSession
+  // set on a plugin reload, which restores the live app rather than the link
+  configSnapshot?: Snap
+  sessionSource?: SessionSource
+  // every plugin the app being replaced had loaded, which restore without the
+  // trust gate
+  previouslyLoadedPlugins?: PluginDefinition[]
+}
+
+/** Everything a root model is built from */
+export interface Boot {
+  configSnapshot: Snap
+  runtimePlugins: PluginRecord[]
+  sessionPlugins: PluginRecord[]
+  sessionSource: SessionSource
+  // plugins that could not be loaded, reported once there is a session to
+  // report them on
+  pluginLoadFailures: PluginLoadFailure[]
+}
+
+/** Plugins nothing vouches for, and what lists them */
+export interface PluginsQuestion {
+  type: 'plugins'
+  // `own` is the user's own session: a plugin reload's, or one saved here
+  origin: 'config' | 'session' | 'own'
+  reason: PluginDefinition[]
+  storeUnreachable: boolean
+}
+
+/** The session asked for is the one this tab last crashed on */
+export interface CrashedQuestion extends CrashedSession {
+  type: 'crashed'
+  // starting over tried to keep it in the autosave list and could not
+  unsaved?: boolean
+}
+
+export type BootQuestion = PluginsQuestion | CrashedQuestion
+
+/** Puts a question to the user: true trusts the plugins, or opens the session */
+export type Ask = (question: BootQuestion) => Promise<boolean>
+
+type LoadedSession = Pick<Boot, 'sessionSource'> &
+  Partial<Pick<Boot, 'sessionPlugins' | 'pluginLoadFailures'>>
+
+/**
+ * Loads what the app is built from: the config and its plugins, then the
+ * session and its own. A config that cannot be loaded throws. A session that
+ * cannot be is an `error` source, which the app opens with.
+ */
+export async function loadBoot(request: BootRequest, ask: Ask): Promise<Boot> {
+  const configSnapshot =
+    request.configSnapshot ?? (await fetchConfig(request.configPath, ask))
+  const { records, failures } = await loadConfigPlugins(configSnapshot)
+  const {
+    sessionSource,
+    sessionPlugins = [],
+    pluginLoadFailures = [],
+  } = await resolveSession(request, configSnapshot, records, ask)
+  return {
+    configSnapshot,
+    runtimePlugins: records,
+    sessionPlugins,
+    sessionSource,
+    pluginLoadFailures: [...failures, ...pluginLoadFailures],
+  }
+}
+
+async function fetchConfig(path: string | undefined, ask: Ask): Promise<Snap> {
+  const configPath = resolveConfigPath(path)
+  // for a link that needs no config, such as a hub's
+  if (configPath === 'none') {
+    return {}
+  }
+  const { config, configUri } = await fetchRemoteConfig(configPath)
+  const { untrusted, storeUnreachable } = await untrustedPlugins(
+    configNeedsNoPrompt(configUri, window.location)
+      ? []
+      : dropVendoredPlugins(config.plugins ?? []),
+  )
+  // declining leaves the page, so only trusting them gets past here
+  if (untrusted.length) {
+    await ask({
+      type: 'plugins',
+      origin: 'config',
+      reason: untrusted,
+      storeUnreachable,
+    })
+  }
+  return config
+}
+
+/**
+ * The user's permanent plugins load beside the config's, whose entry wins a
+ * collision: it is pinned to the version this deployment was built against.
+ *
+ * No trust gate on them, unlike a config's: only a click inside this app on
+ * this config writes that list.
+ */
+async function loadConfigPlugins(
+  config: Snap & { plugins?: PluginDefinition[] },
+) {
+  const configPlugins = config.plugins ?? []
+  const permanentPlugins = getPermanentPlugins()
+  try {
+    const { records, failures } = await loadPluginRecords([
+      ...configPlugins,
+      ...pluginsNotIn(permanentPlugins, configPlugins),
+    ])
+    return {
+      failures,
+      records: records.map((record): PluginRecord => ({
+        ...record,
+        home: configPlugins.some(c => holdsPlugin(c, record.definition))
+          ? 'config'
+          : 'permanent',
+      })),
+    }
+  } catch (e) {
+    // an error on screen is proof the tab survived this load, which is all
+    // the crash marker asks
+    markPermanentPluginLoadFinished()
+    throw e
+  }
+}
+
+async function resolveSession(
+  request: BootRequest,
+  config: Snap,
+  runtimePlugins: PluginRecord[],
+  ask: Ask,
+): Promise<LoadedSession> {
+  const { link, sessionSource, previouslyLoadedPlugins, password } = request
+  const origin =
+    previouslyLoadedPlugins || link.type === 'local' ? 'own' : 'session'
+  const loadSnapshot = (snapshot: SessionSnap) =>
+    loadSessionSnapshot(
+      snapshot,
+      { origin, runtimePlugins, previouslyLoadedPlugins },
+      ask,
+    )
+  try {
+    if (sessionSource) {
+      return sessionSource.type === 'snapshot'
+        ? await loadSnapshot(sessionSource.snapshot as SessionSnap)
+        : { sessionSource }
+    } else if (link.type === 'imported') {
+      // read from the share service the config names, for a `share-` one
+      const session = await decodeSessionFromUrl(link.session, {
+        loadUrl: shareEndpoint(
+          resolveShareUrl(config, window.location.href),
+          'load',
+        ),
+        password,
+      })
+      return await loadSnapshot(withFreshId(session))
+    } else if (link.type === 'local') {
+      const crashed = readCrashedSession()
+      return crashed?.id === link.id &&
+        !(await reopensCrashedSession(crashed, request.configPath, ask))
+        ? { sessionSource: { type: 'default' } }
+        : await loadSnapshot(await readLocalSession(link.id))
+    } else {
+      return { sessionSource: link }
+    }
+  } catch (error) {
+    console.error(error)
+    return { sessionSource: { type: 'error', error } }
+  }
+}
+
+/**
+ * An imported session is a new local one, so opening one link in two tabs does
+ * not make them autosave over each other.
+ */
+function withFreshId(session: Snap): SessionSnap {
+  return { ...session, id: createElementId() }
+}
+
+/**
+ * Loads a session's own plugins, asking first about any nothing vouches for.
+ * Declining them for a link's session opens the default one instead. Declining
+ * them for the user's own restores it whole and leaves them unloaded.
+ *
+ * Not loaded: the vendored ones, which core provides, and the ones the config
+ * lists, whose version is the one that runs.
+ */
+async function loadSessionSnapshot(
+  snapshot: SessionSnap,
+  {
+    origin,
+    runtimePlugins,
+    previouslyLoadedPlugins = [],
+  }: {
+    origin: 'session' | 'own'
+    runtimePlugins: PluginRecord[]
+    previouslyLoadedPlugins?: PluginDefinition[]
+  },
+  ask: Ask,
+): Promise<LoadedSession> {
+  const plugins = pluginsNotIn(
+    dropVendoredPlugins(snapshot.sessionPlugins ?? []),
+    runtimePlugins.map(r => r.definition),
+  )
+  const { untrusted, storeUnreachable } = await untrustedPlugins(
+    plugins.filter(d => !loadsFromAnyOf(d, previouslyLoadedPlugins)),
+  )
+  const trusted =
+    !untrusted.length ||
+    (await ask({
+      type: 'plugins',
+      origin,
+      reason: untrusted,
+      storeUnreachable,
+    }))
+  if (!trusted && origin === 'session') {
+    return { sessionSource: { type: 'default' } }
+  }
+  const { records, failures } = await loadPluginRecords(
+    trusted ? plugins : plugins.filter(d => !untrusted.includes(d)),
+  )
+  return {
+    sessionSource: { type: 'snapshot', snapshot },
+    sessionPlugins: records.map(record => ({ ...record, home: 'session' })),
+    pluginLoadFailures: failures,
+  }
+}
+
+function loadsFromAnyOf(
+  definition: PluginDefinition,
+  loaded: PluginDefinition[],
+) {
+  const url = resolvedPluginUrl(definition)
+  return url !== undefined && loaded.some(l => resolvedPluginUrl(l) === url)
+}
+
+/**
+ * The session saved under an id, in sessionStorage (this tab's current) or
+ * IndexedDB (the shared autosave).
+ *
+ * It keeps the id unless another live tab holds that id's lock
+ * (sessionLock.ts). A duplicated tab copies sessionStorage, and a copied URL
+ * finds the row in IndexedDB; when the original tab is still open, a fresh id
+ * is forked so the two don't autosave over one row. Keeping the id otherwise
+ * is what stops a reload, or a bookmark revisited, from adding a duplicate row
+ * each time. Without Web Locks an IndexedDB hit always forks, since nothing
+ * can say whether another tab has it open.
+ */
+async function readLocalSession(id: string): Promise<SessionSnap> {
+  const fromStorage = readSessionFromStorage(id)
+  const snapshot = fromStorage ?? (await readSessionFromIDB(id))
+  if (!snapshot) {
+    throw new Error('Local session not found')
+  }
+  const claim = await claimSessionId(id, { waitMs: RELOAD_LOCK_WAIT_MS })
+  return claim === 'claimed' || (claim === 'unsupported' && fromStorage)
+    ? { ...snapshot, id }
+    : withFreshId(snapshot)
+}
+
+/**
+ * Offers the session this tab last crashed on instead of restoring it, which
+ * would walk back into the crash: the autosave rewrote it at most 400ms before.
+ * If it crashes again the ErrorBoundary writes a fresh marker, so the offer
+ * returns on the next boot.
+ *
+ * Starting fresh first saves the session as an ordinary autosave row, since
+ * the new session is about to overwrite the sessionStorage copy, the fresher
+ * of the two. A session the database refuses is offered again, marked
+ * `unsaved`, and a second refusal lets it go. No sessionStorage copy means it
+ * is already a row.
+ *
+ * The URL then stops naming it, or the next reload would restore it with no
+ * marker left to stop that.
+ */
+async function reopensCrashedSession(
+  crashed: CrashedSession,
+  configPath: string | undefined,
+  ask: Ask,
+) {
+  let reopen = await ask({ type: 'crashed', ...crashed })
+  if (!reopen) {
+    const snapshot = readSessionFromStorage(crashed.id)
+    if (snapshot && !(await writeSessionToIDB(snapshot, configPath ?? ''))) {
+      reopen = await ask({ type: 'crashed', ...crashed, unsaved: true })
+    }
+  }
+  clearCrashedSession()
+  if (!reopen) {
+    deleteQueryParams(['session'])
+  }
+  return reopen
+}

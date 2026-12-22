@@ -4,7 +4,7 @@ interface Window {
   // Both are set by the HOST PAGE in an inline script, never by anything in
   // this repo — grep finds only the reads, which is why they look unused.
   //
-  // Read by SessionLoader's resolvedConfigPath, for a deployment whose config
+  // Read by resolveConfigPath, for a deployment whose config
   // lives somewhere other than ./config.json and that doesn't want to say so
   // in every link's ?config=
   __jbrowseConfigPath?: string
