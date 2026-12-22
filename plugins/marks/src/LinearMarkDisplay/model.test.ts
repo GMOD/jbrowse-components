@@ -331,6 +331,18 @@ test('a text mark beside points keeps the points where they were', () => {
   expect(alone.valueInsetPx).toBe(0)
 })
 
+test.each([
+  ['rect', pointInsetPx(6)],
+  ['link', 0],
+  ['bar', 0],
+])('points beside a %s get %d px at the axis ends', (mark, inset) => {
+  const { createDisplay } = createTestEnvironment([
+    { mark, encoding: mark === 'rect' ? {} : { y: 'score' } },
+    { mark: 'point', encoding: { y: 'score', size: 6 } },
+  ])
+  expect(createDisplay().display.valueInsetPx).toBe(inset)
+})
+
 test('a slot write only a label reads leaves the mark list as it was, so the backend stands', () => {
   const { createDisplay } = createTestEnvironment([
     { mark: 'point', encoding: { y: 'score' } },

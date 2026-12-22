@@ -86,9 +86,10 @@ export function baselineReached(origin: number, scaleType: ScaleType) {
 /**
  * The px the y scale stands in from both ends of its band, one number for the
  * axis and every drawing mark: room for the largest glyph or half the
- * thickest rule where only those draw, and none beside a bar, whose top edge
- * is its datum and wants the plot box itself. A text mark labels what is
- * drawn and moves nothing.
+ * thickest rule, and none beside a bar, whose top edge is its datum and wants
+ * the plot box itself, a line, or a link, whose feet stand on the box's
+ * bottom. A rect reads no axis and a text mark labels what is drawn, so
+ * neither moves anything.
  */
 export function valueInsetPxOf(
   drawing: readonly { type: MarkType; size: number }[],
@@ -99,7 +100,7 @@ export function valueInsetPxOf(
       inset = Math.max(inset, pointInsetPx(size))
     } else if (type === 'rule') {
       inset = Math.max(inset, size / 2)
-    } else if (type !== 'text') {
+    } else if (type !== 'text' && type !== 'rect') {
       return 0
     }
   }
