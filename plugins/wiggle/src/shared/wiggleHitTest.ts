@@ -90,25 +90,32 @@ export function makeTooltipRow(
   }
 }
 
-// Feature-widget payload for a clicked wiggle hit. An unnamed row is keyed as
-// `score`; named sources take one entry each. A summary bin lists its min, mean
-// and max as the tooltip does, since the plot may be drawing any of the three.
-export function wiggleFeatureWidgetData(
-  feat: WiggleHoveredFeature,
-): SimpleFeatureSerialized {
+// Feature-widget payload for a clicked wiggle hit. Several rows are a list since
+// two sources can share a label, and a raw record beside a summary bin answers
+// its score for min, mean and max, so the table's columns fill.
+export function wiggleFeatureWidgetData({
+  refName,
+  start,
+  end,
+  rows,
+}: WiggleHoveredFeature): SimpleFeatureSerialized {
+  const summarized = rows.some(r => r.summary)
+  const records = rows.map(r => ({
+    ...(r.source ? { source: r.source } : {}),
+    ...(summarized
+      ? {
+          min: r.summary ? r.minScore : r.score,
+          mean: r.score,
+          max: r.summary ? r.maxScore : r.score,
+        }
+      : { score: r.score }),
+  }))
   return {
-    uniqueId: `wiggle-${feat.refName}-${feat.start}-${feat.end}`,
-    refName: feat.refName,
-    start: feat.start,
-    end: feat.end,
-    sources: Object.fromEntries(
-      feat.rows.map(r => [
-        r.source ?? 'score',
-        r.summary
-          ? { min: r.minScore, mean: r.score, max: r.maxScore }
-          : r.score,
-      ]),
-    ),
+    uniqueId: `wiggle-${refName}-${start}-${end}`,
+    refName,
+    start,
+    end,
+    ...(records.length === 1 ? records[0] : { sources: records }),
   }
 }
 

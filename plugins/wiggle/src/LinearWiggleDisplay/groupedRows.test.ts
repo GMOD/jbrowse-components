@@ -325,6 +325,18 @@ describe('roleLabel', () => {
     expect(roleLabel('GM12878 Hap1', 'GM12878')).toBe('Hap1')
     expect(roleLabel('GM12878 p < 0.001', 'GM12878')).toBe('p < 0.001')
     expect(roleLabel('Hap1_GM12878', 'GM12878')).toBe('Hap1')
+    expect(roleLabel('HG002#1', 'HG002')).toBe('1')
     expect(roleLabel('Hap1', 'GM12878')).toBe('Hap1')
+  })
+
+  it('leaves a name that only begins or ends with the letters of the value', () => {
+    expect(roleLabel('CTCF', 'C')).toBe('CTCF')
+    expect(roleLabel('Treated CTCF', 'T')).toBe('Treated CTCF')
+    expect(roleLabel('GM12878 Hap1', 'GM1')).toBe('GM12878 Hap1')
+    expect(roleLabel('RNAseqC', 'C')).toBe('RNAseqC')
+  })
+
+  it('has no role where the name is the value', () => {
+    expect(roleLabel('GM12878', 'GM12878')).toBe('')
   })
 })

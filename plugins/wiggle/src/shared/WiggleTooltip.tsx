@@ -83,8 +83,8 @@ const TooltipContents = observer(function TooltipContents({
       {assembleLocString({ refName, start, end })}
       <br />
       {rows.slice(0, MAX_ROWS).map((row, i) => (
-        // eslint-disable-next-line @eslint-react/no-array-index-key -- fixed positional list, source can be undefined for unnamed rows
-        <SourceRow key={row.source ?? i} row={row} />
+        // eslint-disable-next-line @eslint-react/no-array-index-key -- fixed positional list, and two sources can share a label
+        <SourceRow key={i} row={row} />
       ))}
       {rows.length > MAX_ROWS ? (
         <div className={classes.more}>+{rows.length - MAX_ROWS} more</div>

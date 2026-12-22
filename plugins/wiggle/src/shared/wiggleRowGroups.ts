@@ -105,7 +105,7 @@ export function sourceRowIndex<S extends LabelledRow>(rows: WiggleRow<S>[]) {
   return index
 }
 
-const SEPARATORS = String.raw`[\s_.,;:/|()[\]-]*`
+const SEPARATORS = String.raw`[\s_.,;:/|#()[\]-]+`
 
 function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -114,11 +114,12 @@ function escapeRegExp(text: string) {
 /**
  * `label` with its row's `value` taken off its start or end, with the
  * whitespace or punctuation between: `GM12878 Hap1` in row `GM12878` is
- * `Hap1`.
+ * `Hap1`. A label that runs on without one keeps its letters, so `CTCF` in row
+ * `C` stays `CTCF`.
  */
 export function roleLabel(label: string, value: string) {
   const v = escapeRegExp(value)
-  const leading = new RegExp(`^${v}${SEPARATORS}`)
+  const leading = new RegExp(`^${v}(?:${SEPARATORS}|$)`)
   const trailing = new RegExp(`${SEPARATORS}${v}$`)
   return value === ''
     ? label

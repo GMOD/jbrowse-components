@@ -239,6 +239,14 @@ describe('one-signed windows', () => {
   })
 })
 
+// Without 0 on the axis, only the zeros themselves hold the top there
+it('zeros over a tight negative spread keep the top at 0', () => {
+  const scores = [...new Array(9).fill(0), -10, -10, -11]
+  expect(wiggleAutoscaleDomain(0.99, 'score', [entry(scores)], false)).toEqual([
+    -11, 0,
+  ])
+})
+
 describe('extremes', () => {
   it('has no domain with nothing visible', () => {
     expect(wiggleAutoscaleDomain(1, 'score', [], true)).toBeUndefined()

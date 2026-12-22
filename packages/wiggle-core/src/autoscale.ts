@@ -209,6 +209,29 @@ export function computeScoreStats(
   return computeSpanStats(datasets.map(d => datasetSpan(d, field, extent)))
 }
 
+// The visible instances' values at one end, without the zeros where `dropZeros`.
+function visibleValues(
+  spans: ScoreSpan[],
+  end: 'low' | 'high',
+  dropZeros: boolean,
+) {
+  const ranges = spans.map(span => ({ span, ...visibleIndexRange(span) }))
+  const values = new Float32Array(
+    ranges.reduce((total, { from, to }) => total + to - from, 0),
+  )
+  let count = 0
+  for (const { span, from, to } of ranges) {
+    const lane = span[end]
+    for (let i = from; i < to; i++) {
+      const v = lane[i]!
+      if (!(dropZeros && v === 0) && spanOverlaps(span, i)) {
+        values[count++] = v
+      }
+    }
+  }
+  return { values, count }
+}
+
 /**
  * #api
  * The domain the visible instances autoscale to: at a `quantile` of 1 their
@@ -232,25 +255,25 @@ export function autoscaleDomainFromSpans({
   if (quantile >= 1) {
     return [stats.scoreMin, stats.scoreMax]
   }
-  const lows: number[] = []
-  const highs: number[] = []
-  for (const span of spans) {
-    const { low, high } = span
-    const { from, to } = visibleIndexRange(span)
-    for (let i = from; i < to; i++) {
-      if (!spanOverlaps(span, i)) {
-        continue
-      }
-      lows.push(low[i]!)
-      highs.push(high[i]!)
-    }
+  // With `zero`, an end whose values all lie across 0 fences at 0, and skips
+  // a selection that is slow over a cohort's scores.
+  const { scoreMin, scoreMax } = stats
+  const quantileAt = (end: 'low' | 'high') => {
+    const { values, count } = visibleValues(
+      spans,
+      end,
+      end === 'high' && scoreMax > 0,
+    )
+    const [low, high] = quantileExtent(values, count, quantile)
+    const at = end === 'low' ? low : high
+    return Number.isFinite(at) ? at : 0
   }
-  const tops = highs.some(v => v > 0) ? highs.filter(v => v !== 0) : highs
-  const min = quantileExtent(lows, lows.length, quantile)[0]
-  const max = quantileExtent(tops, tops.length, quantile)[1]
   return fenceOutliers({
-    extremes: [stats.scoreMin, stats.scoreMax],
-    quantiles: [Number.isFinite(min) ? min : 0, Number.isFinite(max) ? max : 0],
+    extremes: [scoreMin, scoreMax],
+    quantiles: [
+      zero && scoreMin >= 0 ? 0 : quantileAt('low'),
+      zero && scoreMax <= 0 ? 0 : quantileAt('high'),
+    ],
     zero,
   })
 }

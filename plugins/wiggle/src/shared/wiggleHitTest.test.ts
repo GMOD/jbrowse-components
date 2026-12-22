@@ -1,17 +1,58 @@
 import { hitTestMouse, wiggleFeatureWidgetData } from './wiggleHitTest.ts'
 
-test('the details payload lists min, mean and max for a summary bin', () => {
-  expect(
-    wiggleFeatureWidgetData({
-      refName: 'chr1',
-      start: 0,
-      end: 100,
-      rows: [
-        { source: 'a', score: 5, summary: true, minScore: 1, maxScore: 9 },
-        { source: 'b', score: 3 },
-      ],
-    }).sources,
-  ).toEqual({ a: { min: 1, mean: 5, max: 9 }, b: 3 })
+describe('wiggleFeatureWidgetData', () => {
+  const bin = { refName: 'chr1', start: 0, end: 100 }
+
+  test('an unnamed source is a plain score', () => {
+    const payload = wiggleFeatureWidgetData({
+      ...bin,
+      rows: [{ source: '', score: 5 }],
+    })
+    expect(payload).toMatchObject({ score: 5 })
+    expect(payload).not.toHaveProperty('source')
+    expect(payload).not.toHaveProperty('sources')
+  })
+
+  test('a lone named source names itself beside its summary', () => {
+    expect(
+      wiggleFeatureWidgetData({
+        ...bin,
+        rows: [
+          { source: 'a', score: 5, summary: true, minScore: 1, maxScore: 9 },
+        ],
+      }),
+    ).toMatchObject({ source: 'a', min: 1, mean: 5, max: 9 })
+  })
+
+  test('sources sharing a label keep a row each', () => {
+    expect(
+      wiggleFeatureWidgetData({
+        ...bin,
+        rows: [
+          { source: 'Hap1', score: 5 },
+          { source: 'Hap1', score: 9 },
+        ],
+      }).sources,
+    ).toEqual([
+      { source: 'Hap1', score: 5 },
+      { source: 'Hap1', score: 9 },
+    ])
+  })
+
+  test('a raw record beside a summary bin answers its score for all three', () => {
+    expect(
+      wiggleFeatureWidgetData({
+        ...bin,
+        rows: [
+          { source: 'a', score: 5, summary: true, minScore: 1, maxScore: 9 },
+          { source: 'b', score: 3 },
+        ],
+      }).sources,
+    ).toEqual([
+      { source: 'a', min: 1, mean: 5, max: 9 },
+      { source: 'b', min: 3, mean: 3, max: 3 },
+    ])
+  })
 })
 
 describe('hitTestMouse', () => {
