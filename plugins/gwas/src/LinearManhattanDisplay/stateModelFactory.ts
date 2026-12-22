@@ -333,6 +333,12 @@ export function stateModelFactory(
                           !self.joinsLd ||
                           !self.settledTopSnp ||
                           self.settledTopSnp === self.indexSnp,
+                        disabledHelpText:
+                          self.joinsLd &&
+                          self.settledTopSnp !== undefined &&
+                          self.settledTopSnp === self.indexSnp
+                            ? 'The index SNP is already the top hit'
+                            : undefined,
                         onClick: () => {
                           self.setIndexSnpToTopHit()
                         },

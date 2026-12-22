@@ -1,3 +1,4 @@
+import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { getContainingView } from '@jbrowse/core/util'
 import { waitFor } from '@testing-library/react'
 import { when } from 'mobx'
@@ -122,6 +123,24 @@ describe('LinearManhattanDisplay LD auto-index', () => {
       display.setIndexSnpToTopHit()
       expect(display.indexSnp).toBe('ctgA:101')
       expect(display.displayNotices).toEqual([])
+    })
+
+    it('says why Set index SNP to top hit is greyed out', async () => {
+      const { display } = loaded()
+      await settle(8)
+      const item = () =>
+        display
+          .trackMenuItems()
+          .flatMap(i => ('subMenu' in i ? resolveSubMenu(i) : []))
+          .find(
+            i =>
+              'label' in i &&
+              String(i.label).startsWith('Set index SNP to top hit'),
+          )
+      expect(item()).toMatchObject({
+        disabled: true,
+        disabledHelpText: 'The index SNP is already the top hit',
+      })
     })
 
     it('keeps a restored index the top hit would replace', async () => {
