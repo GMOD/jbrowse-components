@@ -37,7 +37,8 @@ export type MafLaunchModel = SampleNavigationModel &
   }
 
 /**
- * Everything the drag-selection menu offers, over the visible window instead.
+ * Everything the drag-selection menu offers, over the visible window instead
+ * (`visibleRowTargets` for the entries that open one locus).
  * The submenu is the function form, since naming per-species entries walks the
  * buffered region (`rowNavigationTargets`).
  */

@@ -74,8 +74,9 @@ export function selectedRowTargets(
 export type RowTargets = ReturnType<typeof selectedRowTargets>
 
 /**
- * The same list over the whole window and every row, which the track menu
- * offers: navigating to a locus has chosen it.
+ * The same list over every row, which the track menu offers: navigating to a
+ * locus has chosen it. Each entry opens one locus, so a window holding several
+ * regions lists its leftmost one's.
  */
 export function visibleRowTargets(
   session: RowTargetHost,
@@ -112,7 +113,7 @@ function rowTargetsBetween(
   const right = model.view.pxToBp(rightPx)
   // Literally `selectionRegion`, not a second span computed alike: it orders
   // the two edges on a reversed region and clips the right one into the left's
-  // region. `visibleRowTargets` takes px 0 and width-1.
+  // region.
   const { refName, start: startBp, end: endBp } = selectionRegion(left, right)
   // The reference's own row leads nowhere new: a pangenome MAF carries the
   // reference as a sample. Compared through the assembly manager, since the

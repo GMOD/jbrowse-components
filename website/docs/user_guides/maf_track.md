@@ -190,7 +190,9 @@ line format**, **Color background**, and **Show sample names**.
 The menu a drag raises has an **Open aligned genome at the matching region**
 submenu, one entry per species the selection covers, naming the locus in that
 species' coordinates; clicking one opens a view there. The track menu's
-**Advanced → Launch** submenu lists the same entries over the visible window.
+**Advanced → Launch** submenu lists the same entries over the visible window, or
+over its leftmost region where the window holds several, since each entry opens
+one locus.
 
 A species is listed when it has aligned bases in the selection and its sample
 names a genome the session can open: a sample configured with an
@@ -201,8 +203,8 @@ are. A configured assembly the session has not loaded is fetched at click time.
 
 ## Comparing a species against the reference
 
-A drag-selected span — or the visible window, from the track menu's **Advanced →
-Launch** submenu — opens as a two-row
+A drag-selected span — or the visible window's leftmost region, from the track
+menu's **Advanced → Launch** submenu — opens as a two-row
 [linear synteny view](/docs/user_guides/linear_synteny_view): **Linear synteny
 view, \<ref\> vs** lists the same species, and picking one opens the reference
 over that species' genome with the ribbons drawn from the MAF's columns, so no
