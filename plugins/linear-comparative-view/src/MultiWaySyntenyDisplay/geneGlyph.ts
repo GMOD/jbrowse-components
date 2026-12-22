@@ -31,9 +31,12 @@ import type {
 // an NCBI-style GFF3's `region` row would otherwise paint the lane end to end
 const CONTAINER_TYPES = new Set(['region', 'chromosome', 'contig', 'scaffold'])
 
-/** Whether a row is typed a gene, over the transcripts and parts of one. */
+/**
+ * Whether a row is typed a gene or a V(D)J gene segment, over the transcripts
+ * and parts of one.
+ */
 export function isGeneRow(feature: Feature) {
-  return featureType(feature).toLowerCase().endsWith('gene')
+  return /gene(_segment)?$/i.test(featureType(feature))
 }
 
 /** The gene track's settings its genes are picked and drawn by. */

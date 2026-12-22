@@ -1837,6 +1837,7 @@ describe('a lane cell', () => {
     ['gene', 'mRNA', 'CDS'],
     ['CDS', 'mRNA', 'gene'],
     ['mRNA', 'pseudogene', 'CDS'],
+    ['CDS', 'V_gene_segment', 'exon'],
   ])(
     'of unlinked rows on one locus the gene row takes its cluster, in file order %s, %s, %s',
     (...rowTypes) => {
@@ -1862,7 +1863,7 @@ describe('a lane cell', () => {
       })
       expect(
         glyphs.hits.filter(h => h.groupKey).map(h => h.feature.get('type')),
-      ).toEqual([rowTypes.find(type => type.endsWith('gene'))])
+      ).toEqual([rowTypes.find(type => type.includes('gene'))])
     },
   )
 

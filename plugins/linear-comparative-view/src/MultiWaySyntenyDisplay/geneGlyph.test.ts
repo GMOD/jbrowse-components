@@ -740,6 +740,13 @@ test('laneGeneFeatures keeps what a feature track counts as a gene beside a gene
   expect(idsUnder(['operon'], row('operon', 'operon', [gene]))).toEqual([
     'gene',
   ])
+  const segments = ['V1', 'V2'].map(id =>
+    row(id, 'V_gene_segment', [row(`${id}-exon`, 'exon')]),
+  )
+  expect(idsUnder(['operon'], row('operon', 'operon', segments))).toEqual([
+    'V1',
+    'V2',
+  ])
   // a prokaryote's CDS rows stand beside its tRNAs with no gene row over either
   expect(ids(row('cds', 'CDS'), row('trna', 'tRNA'))).toEqual(['cds', 'trna'])
   expect(ids(row('orf', 'ORF', [row('c3', 'CDS')]))).toEqual(['orf'])
