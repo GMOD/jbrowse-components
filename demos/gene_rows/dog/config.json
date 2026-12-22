@@ -7,18 +7,18 @@
       "aliases": ["UU_Cfam_GSD_1.0"]
     },
     {
-      "name": "Wolf_GW.1",
+      "name": "MexicanWolf.1",
       "sequence": {
         "type": "ReferenceSequenceTrack",
-        "trackId": "Wolf_GW.1_sequence",
+        "trackId": "MexicanWolf.1_sequence",
         "adapter": {
           "type": "FromConfigRegionsAdapter",
           "features": [
             {
-              "uniqueId": "CM181916.1",
-              "refName": "CM181916.1",
+              "uniqueId": "CM106978.1",
+              "refName": "CM106978.1",
               "start": 0,
-              "end": 78691953
+              "end": 78151866
             }
           ]
         }
@@ -61,6 +61,24 @@
               "refName": "CM093811.1",
               "start": 0,
               "end": 78076128
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Labrador_ROS1.1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Labrador_ROS1.1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM025105.1",
+              "refName": "CM025105.1",
+              "start": 0,
+              "end": 78268176
             }
           ]
         }
@@ -119,12 +137,13 @@
     {
       "type": "SyntenyTrack",
       "trackId": "amy2b_rows",
-      "name": "AMY2B, one assembly per row",
+      "name": "AMY2B copies on one chromosome of each animal",
       "assemblyNames": [
         "canFam4",
-        "Wolf_GW.1",
+        "MexicanWolf.1",
         "Basenji_China.1",
         "Beagle_D2023-6-2.1",
+        "Labrador_ROS1.1",
         "Alfie.1"
       ],
       "adapter": {
@@ -132,77 +151,103 @@
         "uri": "amy2b.paf",
         "assemblyNames": [
           "canFam4",
-          "Wolf_GW.1",
+          "MexicanWolf.1",
           "Basenji_China.1",
           "Beagle_D2023-6-2.1",
+          "Labrador_ROS1.1",
           "Alfie.1"
         ],
         "assemblyNameToPanSN": {
           "canFam4": "canFam4",
-          "Wolf_GW.1": "Wolf_GW.1",
+          "MexicanWolf.1": "MexicanWolf.1",
           "Basenji_China.1": "Basenji_China.1",
           "Beagle_D2023-6-2.1": "Beagle_D2023-6-2.1",
+          "Labrador_ROS1.1": "Labrador_ROS1.1",
           "Alfie.1": "Alfie.1"
-        }
+        },
+        "attributeColumns": ["rp"]
       },
       "displays": [
         {
           "type": "MultiWaySyntenyDisplay",
           "displayId": "amy2b_rows-MultiWaySyntenyDisplay",
-          "height": 480,
+          "height": 620,
           "rows": {
             "field": "assembly",
             "kept": [
-              "Wolf_GW.1",
+              "MexicanWolf.1",
               "Basenji_China.1",
               "Beagle_D2023-6-2.1",
+              "Labrador_ROS1.1",
               "Alfie.1"
             ],
             "sort": [
-              "Wolf_GW.1",
+              "MexicanWolf.1",
               "Basenji_China.1",
               "Beagle_D2023-6-2.1",
+              "Labrador_ROS1.1",
               "Alfie.1"
             ],
             "labels": {
-              "canFam4": "canFam4, German Shepherd",
-              "Wolf_GW.1": "Greenland wolf",
-              "Basenji_China.1": "Basenji",
-              "Beagle_D2023-6-2.1": "Beagle",
-              "Alfie.1": "Labrador Alfie"
+              "canFam4": "canFam4, a German Shepherd: 1 copy",
+              "MexicanWolf.1": "Mexican wolf: 1 copy",
+              "Basenji_China.1": "Basenji: 2 copies",
+              "Beagle_D2023-6-2.1": "Beagle: 3 copies",
+              "Labrador_ROS1.1": "Labrador: 4 copies",
+              "Alfie.1": "Labrador named Alfie: 6 copies"
             },
             "spans": {
-              "canFam4": "chr6:47365000-47402000",
-              "Wolf_GW.1": "CM181916.1:48041668-48084188",
-              "Basenji_China.1": "CM023368.1:46912383-46964222",
-              "Beagle_D2023-6-2.1": "CM093805.1:47850301-47916996",
-              "Alfie.1": "CM199626.1:47766650-47877886"
+              "canFam4": "chr6:47366678-47399527",
+              "MexicanWolf.1": "CM106978.1:30658561-30691192[rev]",
+              "Basenji_China.1": "CM023368.1:46914056-46961765",
+              "Beagle_D2023-6-2.1": "CM093805.1:47851979-47914534",
+              "Labrador_ROS1.1": "CM025105.1:47221785-47299356",
+              "Alfie.1": "CM199626.1:47768328-47875436"
             }
           },
           "laneGeneTracks": ["genes_{assembly}"],
+          "laneTracks": [
+            {
+              "name": "",
+              "tracks": ["units_{assembly}"],
+              "height": 8,
+              "marks": [
+                {
+                  "mark": "rect",
+                  "encoding": {
+                    "color": {
+                      "value": "#e08a1e"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
           "encoding": {
             "color": {
-              "field": "name",
-              "scale": {
-                "domain": ["AMY2B"],
-                "range": ["#d62728"],
-                "unknown": "#9a9a9a"
-              }
+              "value": "#222"
             }
           },
           "axis": {
             "show": false
           },
+          "labels": {
+            "lanes": {
+              "placement": "overlay"
+            }
+          },
           "ribbons": {
             "encoding": {
+              "opacity": 1,
               "color": {
-                "field": "strand",
+                "field": "rp",
                 "scale": {
-                  "domain": ["1", "-1"],
-                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "type": "ordinal",
+                  "domain": ["repeat", "flank"],
+                  "range": ["#fbdfb4", "#ebebeb"],
                   "names": [
-                    "Aligns in the same direction",
-                    "Aligns in the opposite direction"
+                    "Matches the row above: the AMY2B repeat",
+                    "Matches the row above: either side of it"
                   ]
                 }
               }
@@ -366,9 +411,9 @@
     },
     {
       "type": "FeatureTrack",
-      "trackId": "genes_Wolf_GW.1",
-      "name": "Genes (Wolf_GW.1)",
-      "assemblyNames": ["Wolf_GW.1"],
+      "trackId": "genes_MexicanWolf.1",
+      "name": "Genes (MexicanWolf.1)",
+      "assemblyNames": ["MexicanWolf.1"],
       "adapter": {
         "type": "BedAdapter",
         "uri": "genes.bed"
@@ -396,6 +441,16 @@
     },
     {
       "type": "FeatureTrack",
+      "trackId": "genes_Labrador_ROS1.1",
+      "name": "Genes (Labrador_ROS1.1)",
+      "assemblyNames": ["Labrador_ROS1.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
       "trackId": "genes_Alfie.1",
       "name": "Genes (Alfie.1)",
       "assemblyNames": ["Alfie.1"],
@@ -413,15 +468,75 @@
         "type": "BedAdapter",
         "uri": "genes.bed"
       }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_canFam4",
+      "name": "AMY2B repeats (canFam4)",
+      "assemblyNames": ["canFam4"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_MexicanWolf.1",
+      "name": "AMY2B repeats (MexicanWolf.1)",
+      "assemblyNames": ["MexicanWolf.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_Basenji_China.1",
+      "name": "AMY2B repeats (Basenji_China.1)",
+      "assemblyNames": ["Basenji_China.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_Beagle_D2023-6-2.1",
+      "name": "AMY2B repeats (Beagle_D2023-6-2.1)",
+      "assemblyNames": ["Beagle_D2023-6-2.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_Labrador_ROS1.1",
+      "name": "AMY2B repeats (Labrador_ROS1.1)",
+      "assemblyNames": ["Labrador_ROS1.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_Alfie.1",
+      "name": "AMY2B repeats (Alfie.1)",
+      "assemblyNames": ["Alfie.1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
     }
   ],
   "defaultSession": {
-    "name": "AMY2B, one assembly per row",
+    "name": "AMY2B copies on one chromosome of each animal",
     "views": [
       {
         "type": "LinearGenomeView",
         "assembly": "canFam4",
-        "loc": "chr6:47365000-47476236",
+        "loc": "chr6:47366678-47473786",
         "tracks": ["amy2b_rows"]
       }
     ]

@@ -15,9 +15,9 @@ digests starch, and wolves have one on each chromosome (Axelsson et al. 2013).
 The copies stand in a row and are nearly identical, so short reads stack up on
 one place and show the copies only as depth. In an assembly each copy has its
 own place, and we can count the genes. A count can still be wrong, and we look
-at how to tell, at `chr6:47,365,000-47,476,236` of the reference canFam4.
+at how to tell, at `chr6:47,366,678-47,473,786` of the reference canFam4.
 
-<Figure caption="AMY2B on canFam4, a wolf and three dogs, whose rows have one to six copies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/dog_rows_amy2b.png" />
+<Figure caption="AMY2B in six dog and wolf assemblies. Orange is the repeat that holds the gene and gray the sequence on either side, each joined to the row above." src="/img/pangenome/dog_rows_amy2b.png" />
 
 ## Prerequisites
 
@@ -53,21 +53,30 @@ needs of each from GenBank.
 ## Count the AMY2B genes in each row {#count}
 
 Click **Open or rebuild this view** under the figure above, then **Open in
-JBrowse Web**. It shows the track **AMY2B, one assembly per row**. All rows
-start at the same place and share one scale.
+JBrowse Web**. It shows the track **AMY2B copies on one chromosome of each
+animal**. All rows start at the same place and share one scale. They are sorted
+by copy number, and not by ancestry.
 
-- **A ribbon** joins sequence that aligns between a row and the row below it.
-- **White space between ribbons** is sequence that one of the two rows lacks, or
-  has somewhere else.
-- **Each gene** is found by aligning canFam4's _AMY2B_ transcript to that
-  assembly's sequence, so a second copy is drawn as a second gene. NCBI calls
+- **An orange bar** is one copy of the repeat that holds _AMY2B_, 14.9 kb long.
+  The bars are drawn 120 bp short at each end so that neighbors do not touch.
+- **Each gene** is found by aligning canFam4's _AMY2B_ to that copy. NCBI calls
   the gene LOC607460 on canFam4.
+- **A pale ribbon** compares a row with the row above it. It is orange between
+  two copies of the repeat, and gray between the sequence on either side.
+- **A ribbon that widens** goes from the last copy in one row to all the further
+  copies in the row below. The copies match each other about equally, so the
+  ribbons do not show which copies were added.
 
-Count the red genes for the copy number: one in canFam4 and the wolf, two in the
-Basenji, three in the beagle and six on this haplotype of Alfie, a Labrador.
-Each copy comes with the sequence around it, 14.9 kb in all. The aligner pairs
-one copy with one copy and leaves the others in a white gap. Those are not
-necessarily the ones that were added.
+Count the orange bars: one in canFam4 and the Mexican wolf, two in the Basenji,
+three in the beagle, four in the Labrador of the assembly ROS_Cfam_1.0 and six
+in Alfie, another Labrador. These are the copies in each assembly, on one of the
+animal's two chromosomes, and [the count can be too low](#collapsed).
+
+A drawn copy need not be a working gene. In ROS_Cfam_1.0 the fourth copy's
+reading frame is broken by three small insertions. They are probably sequencing
+errors, since all four copies in this assembly have 17 to 37 small insertions
+and deletions against canFam4, and the other dogs' copies in the figure have at
+most 6.
 
 A dog has two of chromosome 6, so its copy number is the sum of two haplotypes.
 Alfie's other haplotype has four, which makes ten.
@@ -95,9 +104,9 @@ The cattle dog's other haplotype is left out, because its three copies are in
 two places about 1 Mb apart. Three of the rows show why the genes, and not the
 length, are the thing to count:
 
-- **The Greenland wolf** is 5.5 kb longer than canFam4 and has no second gene.
-  In the figure, the gap above its row opens beside the gene and holds other
-  sequence.
+- **The Greenland wolf**, which is not in the figure, is 5.5 kb longer than
+  canFam4 and has no second gene. The extra sequence lies beside the gene and is
+  not a copy of it.
 - **The Great Dane** is as long as canFam4 and has no gene. Its assembly has 19
   kb of unknown bases (N) there, so the gene is missing from the assembly, which
   says nothing about the dog.
@@ -148,9 +157,9 @@ hounds have short legs from a copy of _FGF4_ inserted elsewhere on chromosome
 18, 28 Mb from the gene itself (Parker et al. 2009).
 
 Open the track selector with the button at the top left of the view. Untick
-**AMY2B, one assembly per row**, because a track draws nothing away from its own
-genes, and tick **FGF4 on chromosome 18, one assembly per row**. Then type
-`chr18:20,719,000-20,731,878` in the location box.
+**AMY2B copies on one chromosome of each animal**, because a track draws nothing
+away from its own genes, and tick **FGF4 on chromosome 18, one assembly per
+row**. Then type `chr18:20,719,000-20,731,878` in the location box.
 
 <Figure caption="The site of the FGF4 copy on chromosome 18, in canFam4, a Cairn terrier and a Labrador. The copy is one unbroken block." src="/img/pangenome/dog_rows_fgf4_18.png" />
 

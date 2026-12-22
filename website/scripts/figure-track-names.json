@@ -111,15 +111,22 @@
     "rps5_rows": "RPS5, one assembly per row"
   },
   "https://jbrowse.org/demos/gene_rows/dog/config.json": {
-    "amy2b_rows": "AMY2B, one assembly per row",
+    "amy2b_rows": "AMY2B copies on one chromosome of each animal",
     "fgf4_12_rows": "FGF4 on chromosome 12, one assembly per row",
     "fgf4_18_rows": "FGF4 on chromosome 18, one assembly per row",
     "genes_Alfie.1": "Genes (Alfie.1)",
     "genes_Basenji_China.1": "Genes (Basenji_China.1)",
     "genes_Beagle_D2023-6-2.1": "Genes (Beagle_D2023-6-2.1)",
     "genes_Cairn_CA611.1": "Genes (Cairn_CA611.1)",
-    "genes_Wolf_GW.1": "Genes (Wolf_GW.1)",
-    "genes_canFam4": "Genes (canFam4)"
+    "genes_Labrador_ROS1.1": "Genes (Labrador_ROS1.1)",
+    "genes_MexicanWolf.1": "Genes (MexicanWolf.1)",
+    "genes_canFam4": "Genes (canFam4)",
+    "units_Alfie.1": "AMY2B repeats (Alfie.1)",
+    "units_Basenji_China.1": "AMY2B repeats (Basenji_China.1)",
+    "units_Beagle_D2023-6-2.1": "AMY2B repeats (Beagle_D2023-6-2.1)",
+    "units_Labrador_ROS1.1": "AMY2B repeats (Labrador_ROS1.1)",
+    "units_MexicanWolf.1": "AMY2B repeats (MexicanWolf.1)",
+    "units_canFam4": "AMY2B repeats (canFam4)"
   },
   "https://jbrowse.org/demos/gene_rows/fly/config.json": {
     "cyp28d1_rows": "Cyp28d1, one assembly per row",

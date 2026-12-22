@@ -33,8 +33,8 @@ const STACKS = [
     species: 'dog',
     assembly: 'canFam4',
     locus: 'amy2b',
-    loc: 'chr6:47,365,000-47,476,236',
-    viewportHeight: 670,
+    loc: 'chr6:47,366,678-47,473,786',
+    viewportHeight: 800,
   },
   {
     species: 'dog',

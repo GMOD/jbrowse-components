@@ -764,6 +764,16 @@ with tempfile.TemporaryDirectory() as folder:
           f"error: the header of NM_1.1 in {raw} does not say where its coding sequence is. "
           "Add it, as in >NM_1.1 CDS=101-1300")
 
+# amy2b_rows.py: which copies of a repeat are joined, and in whose coordinates
+amy2b_rows = load("scripts/amy2b_rows.py", "amy2b_rows")
+check("copy i is joined to copy i, and the last also to each further copy (a beagle over Alfie)",
+      amy2b_rows.pairs(3, 6), [(0, 0), (1, 1), (2, 2), (2, 3), (2, 4), (2, 5)])
+check("an indel of 500 bp cuts a ribbon and one of 499 does not",
+      [(q, t) for q, t, *_ in amy2b_rows.cut([(10, "="), (500, "D"), (5, "="), (499, "I"), (5, "=")], 0, 100)],
+      [((0, 10), (100, 110)), ((10, 519), (610, 620))])
+check("a slice read from its other end is placed on its contig as deposited (the Mexican wolf)",
+      amy2b_rows.place({"start": 100, "length": 1000, "reversed": True}, 5, 10), (890, 895))
+
 # maf_to_bed.py: MafTabixAdapter reads column 6 as comma-separated
 # sample.chr:start:size:strand:srcSize:seq, and finds a block by the interval on
 # the line, which is row 0's. Pin the encoding and that a block becomes one line.

@@ -5,9 +5,10 @@
 # drawn with the genes found in each row's own sequence.
 #
 # assembly_gene_rows.py, the script the fly page gives its reader, finds, counts
-# and draws the genes. This fetches each assembly's stretch, names the rows to
-# draw, and joins the loci of a species into one config. It also prints the genes
-# in every assembly of the panel, which is where the pages' counts come from.
+# and draws the genes, and amy2b_rows.py draws the dog's AMY2B, whose copies stand
+# in a row. This fetches each assembly's stretch, names the rows to draw, and joins
+# the loci of a species into one config. It also prints the genes in every assembly
+# of the panel, which is where the pages' counts come from.
 #
 # Inputs: each stretch from GenBank, by the accession and range that
 # assembly_gene_rows.tsv lists (found by running assembly_gene_rows.py on the
@@ -37,7 +38,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RAW=https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts
 # Downloaded on its own this fetches its helpers beside itself; in a checkout
 # they are already there.
-HELPERS=(hprc_gene_rows.py assembly_gene_rows.py assembly_gene_rows.tsv)
+HELPERS=(hprc_gene_rows.py assembly_gene_rows.py assembly_gene_rows.tsv amy2b_rows.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$HERE/$h" ] || { curl -fsSL -o "$HERE/$h.part" "$RAW/$h" && mv "$HERE/$h.part" "$HERE/$h"; }
 done
@@ -79,21 +80,26 @@ slices() { # <locus> <reference>
     done
 }
 
-# Prints the genes in every assembly, then draws the rows named. A transcript, unless
-# empty, is looked for in place of the annotated one.
-locus() { # <locus> <reference> <region to list> <region to draw> <transcript> <row...>
-  local name="$1" reference="$2" listed="$3" drawn="$4" transcript="$5" dir="build/$1.slices"
-  shift 5
+# Prints the genes in every assembly. A transcript, unless empty, is looked for in
+# place of the annotated one.
+count() { # <locus> <reference> <region> <transcript>
+  local name="$1" reference="$2" region="$3" transcript="$4" dir="build/$1.slices" all=()
   echo "== $name"
-  local all=() rows=()
   for f in "$dir"/*.fa; do
     [ "$f" = "$dir/$reference.fa" ] || all+=("$f")
   done
-  for r in "$@"; do rows+=("$dir/$r.fa"); done
   # 90%, since RFL1 beside a lost RPS5 matches TAIR10's at 96 to 97%
-  python3 "$HERE/assembly_gene_rows.py" "$listed" "${all[@]}" --list \
+  python3 "$HERE/assembly_gene_rows.py" "$region" "${all[@]}" --list \
     --reference "$dir/$reference.fa" --genes build/genes.gff.gz --identity 0.9 \
     --transcripts "$transcript" --out "build/$name.list"
+}
+
+# Counts the genes in every assembly, then draws the rows named
+locus() { # <locus> <reference> <region> <transcript> <row...>
+  local name="$1" reference="$2" drawn="$3" transcript="$4" dir="build/$1.slices" rows=()
+  count "$@"
+  shift 4
+  for r in "$@"; do rows+=("$dir/$r.fa"); done
   python3 "$HERE/assembly_gene_rows.py" "$drawn" "${rows[@]}" \
     --reference "$dir/$reference.fa" --genes build/genes.gff.gz --identity 0.9 \
     --transcripts "$transcript" --out "build/$name"
@@ -107,9 +113,9 @@ case "$SPECIES" in
     transcript NM_008710.3 Nnt 162-3422
     slices nnt mm39
     slices myo5a mm39
-    locus nnt mm39 chr13:119,462,000-119,556,000 chr13:119,462,000-119,556,000 \
+    locus nnt mm39 chr13:119,462,000-119,556,000 \
       build/Nnt.fa C57BL_6J_T2T C57BL_6NJ CAST_EiJ
-    locus myo5a mm39 chr9:75,078,000-75,118,000 chr9:75,078,000-75,118,000 \
+    locus myo5a mm39 chr9:75,078,000-75,118,000 \
       "" DBA_2J C57BL_6NJ CAST_EiJ
     ;;
   dog)
@@ -117,11 +123,11 @@ case "$SPECIES" in
     # the gene the retrogenes were copied from is at chr18:48.87 Mb
     transcript XM_038562502.1 FGF4 1-621
     for l in amy2b fgf4_18 fgf4_12; do slices $l canFam4; done
-    locus amy2b canFam4 chr6:47,355,000-47,410,000 chr6:47,365,000-47,402,000 \
-      "" Wolf_GW.1 Basenji_China.1 Beagle_D2023-6-2.1 Alfie.1
-    locus fgf4_18 canFam4 chr18:20,719,000-20,729,000 chr18:20,719,000-20,729,000 \
+    count amy2b canFam4 chr6:47,355,000-47,410,000 ""
+    python3 "$HERE/amy2b_rows.py" build/amy2b.slices build/amy2b
+    locus fgf4_18 canFam4 chr18:20,719,000-20,729,000 \
       build/FGF4.fa Cairn_CA611.1 Alfie.1
-    locus fgf4_12 canFam4 chr12:33,929,000-33,940,000 chr12:33,929,000-33,940,000 \
+    locus fgf4_12 canFam4 chr12:33,929,000-33,940,000 \
       build/FGF4.fa Beagle_D2023-6-2.1 Alfie.1
     ;;
   arabidopsis)
@@ -133,13 +139,13 @@ case "$SPECIES" in
         split(substr($1, 2), name, "#"); file = "build/rps5.slices/" name[1] ".fa"
         print ">" name[2], $2 >file; next
       } { print >file }'
-    locus rps5 TAIR10 Chr1:4,136,000-4,153,000 Chr1:4,136,000-4,153,000 \
+    locus rps5 TAIR10 Chr1:4,136,000-4,153,000 \
       "" KBS-Mac-74 TueWa1-2 Nyl-7 Col-0.6909
     ;;
   fly)
     fetch https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz build/genes.gff.gz
     slices cyp28d1 dm6
-    locus cyp28d1 dm6 chr2L:5,197,000-5,222,000 chr2L:5,197,000-5,222,000 \
+    locus cyp28d1 dm6 chr2L:5,197,000-5,222,000 \
       "" KSA2 RVC3_B4 Canton-S_A1 BOG1_A2 BER1_B1
     ;;
   *)
@@ -188,17 +194,8 @@ SPECIES = {
         'uri': 'https://jbrowse.org/ucsc/canFam4/canFam4.chrom.sizes',
         'rename': {'LOC607460': 'AMY2B'},
         'loci': {
-            'amy2b': {
-                'name': 'AMY2B',
-                'labels': {
-                    'canFam4': 'canFam4, German Shepherd',
-                    'Wolf_GW.1': 'Greenland wolf',
-                    'Basenji_China.1': 'Basenji',
-                    'Beagle_D2023-6-2.1': 'Beagle',
-                    'Alfie.1': 'Labrador Alfie',
-                },
-                'color': {'AMY2B': '#d62728'},
-            },
+            # amy2b_rows.py names and colors its own
+            'amy2b': {},
             'fgf4_18': {
                 'name': 'FGF4 on chromosome 18',
                 'labels': {
@@ -260,7 +257,7 @@ SPECIES = {
 look = SPECIES[sys.argv[1]]
 reference, rename = look['assembly'], look.get('rename', {})
 
-assemblies, genes, rows = {}, set(), []
+assemblies, genes, rows, repeats = {}, set(), [], []
 for locus, shown in look['loci'].items():
     config = json.load(open(f'build/{locus}/config.json'))
     for assembly in config['assemblies']:
@@ -276,17 +273,21 @@ for locus, shown in look['loci'].items():
     open(f'{locus}.paf', 'w').write(open(f'build/{locus}/ribbons.paf').read())
 
     track = next(t for t in config['tracks'] if t['type'] == 'SyntenyTrack')
-    track['trackId'] = f'{locus}_rows'
-    track['name'] = f"{shown['name']}, one assembly per row"
     track['adapter']['uri'] = f'{locus}.paf'
-    display = track['displays'][0]
-    display['displayId'] = f'{locus}_rows-MultiWaySyntenyDisplay'
-    display['rows']['labels'] = shown['labels']
-    display['encoding']['color']['scale'] = {
-        'domain': list(shown['color']),
-        'range': list(shown['color'].values()),
-        'unknown': GREY,
-    }
+    if shown:
+        track['trackId'] = f'{locus}_rows'
+        track['name'] = f"{shown['name']}, one assembly per row"
+        display = track['displays'][0]
+        display['displayId'] = f'{locus}_rows-MultiWaySyntenyDisplay'
+        display['rows']['labels'] = shown['labels']
+        display['encoding']['color']['scale'] = {
+            'domain': list(shown['color']),
+            'range': list(shown['color'].values()),
+            'unknown': GREY,
+        }
+    else:
+        repeats += [t for t in config['tracks'] if t['trackId'].startswith('units_')]
+        open('units.bed', 'w').write(open(f'build/{locus}/units.bed').read())
     rows.append((track, config['defaultSession']['views'][0]['loc']))
     print(track['trackId'], rows[-1][1])
 
@@ -317,6 +318,7 @@ with open('config.json', 'w') as fh:
                     }
                     for name in assemblies
                 ),
+                *repeats,
             ],
             'defaultSession': {
                 'name': first['name'],
