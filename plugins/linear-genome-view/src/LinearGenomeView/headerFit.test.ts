@@ -14,10 +14,15 @@ const ASK = 194
 
 const shed = (
   width: number | undefined,
-  { searchBoxPx = ASK, clearHighlight = false, touch = false } = {},
+  {
+    searchBoxPx = ASK,
+    clearHighlight = false,
+    rowMenu = false,
+    touch = false,
+  } = {},
 ) =>
   ORDER.filter(
-    k => !headerFit({ width, searchBoxPx, clearHighlight, touch })[k],
+    k => !headerFit({ width, searchBoxPx, clearHighlight, rowMenu, touch })[k],
   )
 
 test('an unmeasured header keeps everything', () => {
@@ -82,6 +87,12 @@ test('the clear-highlights button sheds the row 35px earlier', () => {
     'zoomSlider',
   ])
   expect(shed(500, { clearHighlight: true })).toEqual([...ORDER])
+})
+
+test("a stacked row's menu button sheds the row 36px earlier", () => {
+  expect(shed(830)).toEqual([])
+  expect(shed(830, { rowMenu: true })).toEqual(['trackSelectorIndent'])
+  expect(shed(831, { rowMenu: true })).toEqual([])
 })
 
 // The point of the order is that a piece never comes back while a cheaper one

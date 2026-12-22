@@ -12,6 +12,10 @@ const ROW_WITHOUT_SEARCH_PX = 601
 // rather than left for the search box to absorb.
 const CLEAR_HIGHLIGHT_PX = 35
 
+// A stacked row has no title bar, so its menu button sits in this row: a 32px
+// icon button and its flex gap.
+const ROW_MENU_PX = 36
+
 // A touch device drops the scroll-zoom toggle, which has no wheel to
 // govern, and the pan buttons, which a swipe replaces: 119 + 156, and the flex
 // gaps of the three items.
@@ -36,7 +40,7 @@ export type HeaderFit = Record<(typeof SHEDDABLE)[number][0], boolean>
 /**
  * Which of the header bar's optional pieces a header `width` px wide still has
  * room for, given what the search box is asking for — `searchBoxWidth`, margins
- * included — and whether the clear-highlights button is currently in the row.
+ * included — and whether the clear-highlights and row-menu buttons are in it.
  * An unmeasured width — the first render, before the ResizeObserver has
  * reported — keeps all of them, so the common wide case paints its final form
  * immediately rather than flashing the compact one.
@@ -56,18 +60,23 @@ export function headerFit({
   width,
   searchBoxPx,
   clearHighlight = false,
+  rowMenu = false,
   touch = false,
 }: {
   width: number | undefined
   searchBoxPx: number
   clearHighlight?: boolean
+  rowMenu?: boolean
   touch?: boolean
 }): HeaderFit {
   const fit = Object.fromEntries(SHEDDABLE.map(([k]) => [k, true])) as HeaderFit
   if (width === undefined) {
     return fit
   }
-  const room = width - (clearHighlight ? CLEAR_HIGHLIGHT_PX : 0)
+  const room =
+    width -
+    (clearHighlight ? CLEAR_HIGHLIGHT_PX : 0) -
+    (rowMenu ? ROW_MENU_PX : 0)
   let need = ROW_WITHOUT_SEARCH_PX + searchBoxPx - (touch ? TOUCH_ABSENT_PX : 0)
   for (const [key, saves] of SHEDDABLE) {
     if (need <= room) {
