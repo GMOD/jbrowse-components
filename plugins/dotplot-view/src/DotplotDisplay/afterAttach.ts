@@ -1,8 +1,10 @@
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import {
+  getCanonicalRefNameFn,
   installAssemblySwapCheck,
   installComparativeFetchAutorun,
   installLodTierInfoFetch,
+  renameDictLane,
 } from '@jbrowse/synteny-core'
 import { autorun, untracked } from 'mobx'
 
@@ -132,7 +134,38 @@ export function doAfterAttach(
             },
           ],
         }))
-      return { result, mismatched }
+      // the feature's own names lie on the horizontal axis, its mate's on the
+      // vertical, and both arrive in the file's spelling
+      const [hCanonical, vCanonical] = await Promise.all([
+        getCanonicalRefNameFn({
+          assemblyManager,
+          assemblyName: hViewSnap.displayedRegions[0]?.assemblyName,
+        }),
+        getCanonicalRefNameFn({
+          assemblyManager,
+          assemblyName: vViewSnap.displayedRegions[0]?.assemblyName,
+        }),
+      ])
+      const h = renameDictLane({
+        dict: result.refNameDict,
+        ids: result.refNameIds,
+        canonical: hCanonical,
+      })
+      const v = renameDictLane({
+        dict: result.mateRefNameDict,
+        ids: result.mateRefNameIds,
+        canonical: vCanonical,
+      })
+      return {
+        result: {
+          ...result,
+          refNameDict: h.dict,
+          refNameIds: h.ids,
+          mateRefNameDict: v.dict,
+          mateRefNameIds: v.ids,
+        },
+        mismatched,
+      }
     },
     commit: ({ result, mismatched }, { regionSignature }) => {
       // Before the data lands — see the synteny twin: the accumulated ramp

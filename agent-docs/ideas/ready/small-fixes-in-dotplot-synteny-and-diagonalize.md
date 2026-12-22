@@ -1,18 +1,9 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Four synteny faults: the dotplot ignores refName aliases, by-id lookup opens every genome, some displayed slices stay blank with no mark, and a huge CIGAR op wraps."
+description: "Three synteny faults: by-id lookup opens every genome, some displayed slices stay blank with no mark, and a huge CIGAR op wraps."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
-
-## A contig filter that works in synteny blanks the dotplot
-
-Where a file says `NC_1` and the assembly `chr1`, `filter: [{field:'query',
-equal:'chr1'}]` makes every alignment transparent in the dotplot. Reproduced
-with a test at function level; the missing rename in
-`DotplotDisplay/afterAttach.ts` is from reading. Run the two refName lanes
-through `renameDictLane` as the synteny display does, leaving `skippedHRefNames`
-and `skippedVRefNames` in file spelling.
 
 ## Looking up one alignment opens every genome
 
