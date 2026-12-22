@@ -140,7 +140,7 @@ export function markTrackMenuItems(self: LinearMarkDisplayModel): MenuItem[] {
         self.openMarkPlotDialog()
       },
     },
-    makeScoreAxisMenuItem(self),
+    ...(self.hasValueAxis ? [makeScoreAxisMenuItem(self)] : []),
     ...makeMarkSizeSubMenu({
       label: 'Point size',
       applies: self.hasPointMark,

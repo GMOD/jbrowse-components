@@ -287,6 +287,16 @@ export function stateModelFactory(
       .views(self => ({
         /**
          * #getter
+         * Whether a mark plots a value, so the display has a y-axis to set or
+         * to share.
+         */
+        get hasValueAxis(): boolean {
+          return self.markEntries.some(entry => entry.valued)
+        },
+      }))
+      .views(self => ({
+        /**
+         * #getter
          * Rows, the facet's section chips, or a shown y-axis with a mark
          * standing on it; marks at no value never draw an axis.
          */
@@ -294,7 +304,7 @@ export function stateModelFactory(
           return (
             self.drawsRows ||
             self.facet !== undefined ||
-            (self.showAxis && self.markEntries.some(entry => entry.valued))
+            (self.showAxis && self.hasValueAxis)
           )
         },
       }))

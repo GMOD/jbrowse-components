@@ -3609,3 +3609,26 @@ test('a display left with no marks says so in the corner once the features have 
     'No marks, so this track draws nothing',
   ])
 })
+
+test('the Y axis row and Share axis with are offered only to marks that plot a value', () => {
+  const rows = (marks: unknown[]) => {
+    const { display } = createTestEnvironment(marks).createDisplay()
+    return [
+      display.hasValueAxis,
+      display
+        .trackMenuItems()
+        .some(item => 'label' in item && item.label === 'Y axis...'),
+    ]
+  }
+  expect(rows([{ mark: 'point', encoding: { y: 'score' } }])).toEqual([
+    true,
+    true,
+  ])
+  expect(rows([{ mark: 'rect' }])).toEqual([false, false])
+  // a link stands at its y where it names one, else its arc's height is its span
+  expect(rows([{ mark: 'link' }])).toEqual([false, false])
+  expect(rows([{ mark: 'link', encoding: { y: 'score' } }])).toEqual([
+    true,
+    true,
+  ])
+})

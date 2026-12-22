@@ -1,7 +1,8 @@
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { ScoreAxisMixin } from './ScoreAxisMixin.ts'
-import { autoscaleWith } from './autoscaleGroup.ts'
+import { autoscalePeers, autoscaleWith } from './autoscaleGroup.ts'
 
 const Display = types
   .compose(
@@ -140,5 +141,48 @@ test("a track joins a ticked track's group where it has none", () => {
     'depth',
     'depth',
     'depth',
+  ])
+})
+
+test('a display that plots no value is not offered to share an axis with', () => {
+  const Peer = types
+    .model({ valued: types.maybe(types.boolean) })
+    .views(self => ({
+      get autoscaleGroup() {
+        return undefined
+      },
+      get autoscaleRange() {
+        return undefined
+      },
+      get hasValueAxis() {
+        return self.valued
+      },
+    }))
+    .actions(() => ({ setAutoscaleGroup() {} }))
+  const Track = types.model({
+    id: types.string,
+    configuration: ConfigurationSchema('Track', {
+      trackId: { type: 'string', defaultValue: 'x' },
+      name: { type: 'string', defaultValue: '' },
+    }),
+    displays: types.array(Peer),
+  })
+  const { tracks } = types
+    .model({ tracks: types.array(Track) })
+    .views(() => ({
+      get width() {
+        return 800
+      },
+    }))
+    .actions(() => ({ setWidth() {} }))
+    .create({
+      tracks: [
+        { id: 'a', displays: [{ valued: true }] },
+        { id: 'painting', displays: [{ valued: false }] },
+        { id: 'wiggle', displays: [{}] },
+      ],
+    })
+  expect(autoscalePeers(tracks[0]!.displays[0]!).map(p => p.key)).toEqual([
+    'wiggle',
   ])
 })

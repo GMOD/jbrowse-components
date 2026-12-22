@@ -8,6 +8,8 @@ import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 export interface AutoscaleGroupMember {
   autoscaleGroup: string | undefined
   autoscaleRange: [number, number] | undefined
+  /** `false` on a display that plots no value now; absent means it has an axis. */
+  hasValueAxis?: boolean
 }
 
 /** A member the score menu can move into or out of a group. */
@@ -74,7 +76,11 @@ export function unionRanges(
 /** The other displays in `node`'s view with a value scale, by track name. */
 export function autoscalePeers(node: IAnyStateTreeNode) {
   return viewDisplays(node).flatMap(display => {
-    if (!isPeer(display) || display === node) {
+    if (
+      !isPeer(display) ||
+      display === node ||
+      display.hasValueAxis === false
+    ) {
       return []
     }
     const track = getContainingTrack(display)
