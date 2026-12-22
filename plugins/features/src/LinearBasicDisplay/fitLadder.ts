@@ -360,8 +360,12 @@ export function resolveFitLadder(
   // off screen neither strips labels nor squeezes the boxes the user is
   // looking at.
   measureIds?: ReadonlySet<string>,
-  // The px of a stack the scale must leave alone: the group chip rows.
-  fixedHeightOf: (layout: Map<number, FeatureDataResult>) => number = () => 0,
+  // The px within a stack's `contentHeight` the scale must leave alone: the
+  // group chip rows.
+  fixedHeightOf: (
+    layout: Map<number, FeatureDataResult>,
+    contentHeight: number,
+  ) => number = () => 0,
 ): FitStage {
   const heightOf = rungHeightMeasurer(measureIds)
   for (const [i, rung] of rungs.entries()) {
@@ -369,7 +373,7 @@ export function resolveFitLadder(
     const contentHeight = heightOf(layout)
     const isLastRung = i === rungs.length - 1
     if (contentHeight <= trackHeight || isLastRung) {
-      const fixedHeight = fixedHeightOf(layout)
+      const fixedHeight = fixedHeightOf(layout, contentHeight)
       return {
         level: rung.level,
         ...rung.reserved,

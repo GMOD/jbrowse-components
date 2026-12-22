@@ -889,13 +889,15 @@ export function featureBandViews(self: FeatureBandHost) {
         1,
         self.fitMeasureFeatureIds,
         // The chip rows keep their height under the squeeze, so the scale is
-        // solved over the rows alone.
-        layout => {
+        // solved over the rows alone. A section stacked wholly below the
+        // measured rows puts no chip among them.
+        (layout, contentHeight) => {
           const { facet } = self
           const { sectionHeadPx } = self.layoutInputs
           return facet
-            ? featureGroupSections(layout, facet, sectionHeadPx).length *
-                sectionHeadPx
+            ? featureGroupSections(layout, facet, sectionHeadPx).filter(
+                s => s.top + sectionHeadPx < contentHeight,
+              ).length * sectionHeadPx
             : 0
         },
       )

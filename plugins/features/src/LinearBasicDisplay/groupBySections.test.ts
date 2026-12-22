@@ -328,3 +328,86 @@ test('the known sections are the fetched ones, hidden or not, and the ones the f
     label: 'protein_coding',
   })
 })
+
+describe('a fitted track squeezes over the sections in view', () => {
+  // On screen, one row in section a and 30 in b; off screen, one row in each
+  // section of `offscreen`. Sections stack by key.
+  function fitOver(offscreen: string[]) {
+    const features = [
+      {
+        featureId: 'vis-first',
+        groupKey: 'a',
+        startBp: 120_000,
+        endBp: 160_000,
+      },
+      ...Array.from({ length: 30 }, (_, i) => ({
+        featureId: `vis${i}`,
+        groupKey: 'b',
+        startBp: 120_000,
+        endBp: 160_000,
+      })),
+      ...offscreen.map(groupKey => ({
+        featureId: `off-${groupKey}`,
+        groupKey,
+        startBp: 62_000,
+        endBp: 98_000,
+      })),
+    ]
+    const { createDisplay } = createTestEnvironment()
+    const { display, view } = createDisplay()
+    view.setDisplayedRegions([
+      { assemblyName: 'volvox', start: 0, end: 400_000, refName: 'ctgA' },
+    ])
+    view.zoomTo(100)
+    view.scrollTo(1000)
+    display.facetByField('biotype')
+    display.setRpcData(
+      0,
+      makeFeatureData({
+        flatbushItems: features.map(f =>
+          makeFlatbushItem({ ...f, bottomPx: 20, featureHeightPx: 20 }),
+        ),
+        rectPositions: new Uint32Array(
+          features.flatMap(f => [f.startBp, f.endBp]),
+        ),
+        rectYs: new Float32Array(features.length),
+        rectHeights: new Float32Array(features.map(() => 20)),
+        rectColors: new Uint32Array(features.length),
+        rectStrands: new Float32Array(features.length),
+        rectDensityFade: new Uint32Array(features.length),
+        rectFeatureIndices: new Uint32Array(features.map((_, i) => i)),
+      }),
+      { assemblyName: 'volvox', refName: 'ctgA', start: 60_000, end: 220_000 },
+    )
+    view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
+    display.setHeightMode('fit')
+    display.setHeight(150)
+    const drawnBottom = Math.max(
+      ...[...display.laidOutDataMap.values()].flatMap(d =>
+        d.flatbushItems
+          .filter(i => i.featureId.startsWith('vis'))
+          .map(i => i.bottomPx),
+      ),
+    )
+    return { display, drawnBottom }
+  }
+
+  test('sections stacked below everything on screen cost it no height', () => {
+    const alone = fitOver([])
+    const { display, drawnBottom } = fitOver(['c', 'd', 'e', 'f', 'g', 'h'])
+    expect(display.fitScale).toBe(alone.display.fitScale)
+    expect(display.fitScale).toBeGreaterThan(display.fitMinScale)
+    expect(drawnBottom).toBeCloseTo(150)
+    expect(display.maxY).toBeCloseTo(drawnBottom)
+    expect(display.hasOverflow).toBe(false)
+  })
+
+  test('an off-screen section between two in view keeps its chip row', () => {
+    const { display, drawnBottom } = fitOver(['aa', 'c', 'd'])
+    expect(display.fitStage.fixedHeight).toBe(3 * GROUP_LABEL_HEIGHT)
+    expect(display.fitScale).toBeGreaterThan(display.fitMinScale)
+    expect(drawnBottom).toBeCloseTo(150)
+    expect(display.maxY).toBeCloseTo(drawnBottom)
+    expect(display.hasOverflow).toBe(false)
+  })
+})
