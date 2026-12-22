@@ -14,6 +14,7 @@ import { readMissingScoreColumn } from '../GWASAdapter/missingScoreColumn.ts'
 import { readTopHits } from '../GWASAdapter/topHit.ts'
 import { chrBpLabel, indexSnpLabel, placeIndexSnp } from './indexSnp.ts'
 import { ldJoinFor } from './ldJoinResolver.ts'
+import { ldPeers } from './ldPeers.ts'
 import {
   colorsByLd,
   namesLd,
@@ -120,6 +121,14 @@ export function stateModelFactory(
        */
       get ldColorable(): boolean {
         return self.conf.marks.some(m => colorsByLd(m, self.sharedSteps))
+      },
+      /**
+       * #getter
+       * Whether an index SNP picked here or on another track would color this
+       * plot: it joins LD already, or has a point mark LD coloring can color.
+       */
+      get takesLdIndex(): boolean {
+        return this.hasLdData && (this.joinsLd || this.ldColorable)
       },
     }))
     .views(self => ({
@@ -306,6 +315,19 @@ export function stateModelFactory(
         self.setLdColoring(true)
         self.indexSnp = `${hit.refName}:${hit.start + 1}`
       },
+    }))
+    .actions(self => ({
+      /**
+       * #action
+       * Right-click "Color all GWAS tracks by LD to this SNP": the clicked
+       * point as the index of this display and of every other in the view with
+       * an LD file, so one locus compares across studies whose top hits differ.
+       */
+      colorAllByLdToHit(hit: { refName: string; start: number }) {
+        for (const display of [self, ...ldPeers(self)]) {
+          display.colorByLdToHit(hit)
+        }
+      },
       /**
        * #action
        * Make the top hit on screen the index.
@@ -371,18 +393,29 @@ export function stateModelFactory(
         contextMenuItems(): MenuItem[] {
           const hit = self.contextMenuInfo?.hit
           const mark = hit && self.conf.marks[hit.markIndex]
+          if (
+            !hit ||
+            !mark ||
+            !self.takesLdIndex ||
+            !placesEachSnp(mark, self.sharedSteps)
+          ) {
+            return superContextMenuItems()
+          }
+          const snp = chrBpLabel({ refName: hit.refName, bp: hit.start + 1 })
           return [
             ...superContextMenuItems(),
-            ...(hit &&
-            mark &&
-            self.hasLdData &&
-            (self.joinsLd || self.ldColorable) &&
-            placesEachSnp(mark, self.sharedSteps)
+            {
+              label: `Color by LD to ${snp}`,
+              onClick: () => {
+                self.colorByLdToHit(hit)
+              },
+            },
+            ...(ldPeers(self).length > 0
               ? [
                   {
-                    label: `Color by LD to ${chrBpLabel({ refName: hit.refName, bp: hit.start + 1 })}`,
+                    label: `Color all GWAS tracks by LD to ${snp}`,
                     onClick: () => {
-                      self.colorByLdToHit(hit)
+                      self.colorAllByLdToHit(hit)
                     },
                   },
                 ]

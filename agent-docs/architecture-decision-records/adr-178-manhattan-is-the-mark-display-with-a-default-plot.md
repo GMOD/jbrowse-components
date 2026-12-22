@@ -39,6 +39,10 @@ it, and the menus that set both.
   either name: a summary file's own `r2` is imputation quality.
 - **The index's variant is found by its id** (`ldOfIndex`), read off the GWAS
   file's own row, since an LD panel holds a SNP and an indel at one position.
+- **One index across a view's GWAS tracks is a pick** (2026-12-22):
+  `colorAllByLdToHit` writes it on every display that `takesLdIndex`. Studies of
+  a locus rarely share a top hit, so each track's own pick colors it by a
+  different SNP.
 - **A join that colors little says why** (`sparseIndexNotice`,
   `LD_FILE_HAS_NO_R2`), through the fetch's `notices`.
 - The byte gate stays off: a genome-wide view is the display's case.
@@ -72,5 +76,13 @@ the mark rules on any display whose manifest lists `marks`.
   snap moves an index the user picked.
 - **All-pairs demo LD tables.** On the order of a hundred million pairs at FTO.
 - **Coloring a bar-only plot by LD.** No config has one; the item greys out.
+- **Tracks following one index on their own.** Moving one track's index would
+  refetch and recolor tracks the reader did not touch.
+- **A multi-GWAS display, or this one folded into `LinearMarkDisplay`.** Rows and
+  overlays of several studies already draw here over `MultiWiggleAdapter`, and
+  the class holds only the LD join.
+- **The LD join through a `MultiWiggleAdapter`'s members.** Rows share one axis
+  (ADR-141), so at FTO a BMI peak of 312 flattens a type 2 diabetes peak of 24;
+  separate tracks compare a locus, and a stack scans many studies.
 - **A notice for an LD plot whose marks all fail `placesEachSnp`.** The
   adapter's notice covers the grey plot.

@@ -172,6 +172,63 @@ open on one you choose, as a figure or a shared link does, give its position as
 }
 ```
 
+## Several studies
+
+To compare one locus across studies, give each study a separate `GWASTrack`,
+with an `ldAdapter` on each. Every track then has the axis its own peak needs.
+Each one also picks its own top hit as the index SNP, so put them on one index
+before comparing colors: right-click a point and choose **Color all GWAS tracks
+by LD to ...**, or write the same `indexSnp` on each track's entry in the
+session spec above.
+
+To scan many studies at once, stack them in one track. `MultiWiggleAdapter`
+takes a `GWASAdapter` per study and names each with its `source`, and `rows`
+draws a row per study. The rows share one axis, so a `symlog` scale keeps a weak
+peak readable beside a strong one. Leaving `rows` out and coloring by `source`
+overlays the studies instead:
+
+```json addtrack
+{
+  "type": "GWASTrack",
+  "trackId": "three_traits",
+  "name": "BMI, type 2 diabetes and height",
+  "assemblyNames": ["hg19"],
+  "adapter": {
+    "type": "MultiWiggleAdapter",
+    "subadapters": [
+      {
+        "type": "GWASAdapter",
+        "source": "BMI",
+        "uri": "https://yourhost/bmi.bed.gz"
+      },
+      {
+        "type": "GWASAdapter",
+        "source": "Type 2 diabetes",
+        "uri": "https://yourhost/t2d.bed.gz"
+      },
+      {
+        "type": "GWASAdapter",
+        "source": "Height",
+        "uri": "https://yourhost/height.bed.gz"
+      }
+    ]
+  },
+  "displayDefaults": {
+    "height": 360,
+    "rows": "source",
+    "encoding": { "y": { "scale": { "type": "symlog" } } },
+    "marks": [
+      { "mark": "point", "encoding": { "y": "score", "color": "source" } }
+    ]
+  }
+}
+```
+
+A file with a p-value column per ancestry, as Pan-UKB writes, takes the same
+form: list the file once per column, each entry with a different `scoreColumn`
+and `source`. LD coloring reads the `ldAdapter` of a track's own `GWASAdapter`,
+so a stacked track has none.
+
 ## Any scored feature file
 
 `LinearManhattanDisplay` is also a display of `FeatureTrack`, so a selection

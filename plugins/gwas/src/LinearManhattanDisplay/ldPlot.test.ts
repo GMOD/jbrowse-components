@@ -5,7 +5,7 @@ import { resolveSubMenu } from '@jbrowse/core/ui/menuItems'
 import { diffTrackConfig } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { findMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { applyPatch, getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { INDEX_SNP_MISSING } from '../GWASAdapter/ldJoin.ts'
 import { MISSING_SCORE_COLUMN_FACT } from '../GWASAdapter/missingScoreColumn.ts'
@@ -488,6 +488,44 @@ test('right-clicking a point colors by LD to it as the index', () => {
   display.colorByLdToHit({ refName: 'ctgA', start: 499 })
   expect(display.joinsLd).toBe(true)
   expect(display.indexSnp).toBe('ctgA:500')
+})
+
+// Studies of one locus rarely share a top hit, so each track's own pick colors
+// it by a different SNP.
+test('right-click sets one index on every GWAS track in the view', () => {
+  const { view, track, display } = createTestEnvironment({
+    marks: LD_MARKS,
+  }).createDisplay({ displaySnapshot: { indexSnp: 'ctgA:100' } })
+  const all = () => {
+    display.openContextMenu({
+      clientX: 0,
+      clientY: 0,
+      hit: { ...HIT, markIndex: 0 },
+    })
+    return display
+      .contextMenuItems()
+      .find(
+        i =>
+          'label' in i &&
+          String(i.label).startsWith('Color all GWAS tracks by LD to ctgA'),
+      )
+  }
+  expect(all()).toBeUndefined()
+
+  const { id: _id, ...snap } = getSnapshot<{ id: string }>(track)
+  applyPatch(view, { op: 'add', path: '/tracks/-', value: snap })
+  const other = view.tracks[1]!.displays[0] as typeof display
+  expect(other.indexSnp).toBe('ctgA:100')
+  display.colorByLdToHit({ refName: 'ctgA', start: 299 })
+  expect(other.indexSnp).toBe('ctgA:100')
+
+  const item = all()
+  if (!item || !('onClick' in item)) {
+    throw new Error('the item is not offered beside a second GWAS track')
+  }
+  item.onClick()
+  const picked = `ctgA:${HIT.start + 1}`
+  expect([display.indexSnp, other.indexSnp]).toEqual([picked, picked])
 })
 
 test('the LD menu is there only for a track with an LD file', () => {

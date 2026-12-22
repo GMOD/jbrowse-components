@@ -150,6 +150,12 @@ the highest-scoring SNP on screen; right-click any point or use the track menu's
 **LD** submenu to change it. A session spec can
 [name the index SNP](/docs/config_guides/gwas_track#example) to open on.
 
+With several GWAS tracks open, each picks its own index. Right-click a point and
+choose **Color all GWAS tracks by LD to ...** to color every track by one SNP: a
+signal two studies share keeps its colors in both. The config guide also shows
+how to
+[stack many studies in one track](/docs/config_guides/gwas_track#several-studies).
+
 ## See also
 
 - [](/docs/user_guides/quantitative_track)
