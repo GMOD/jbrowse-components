@@ -91,7 +91,7 @@ URL, and its `.bai` index is found beside it:
   `NCI-H596_RNA.bam` and `EBC-1_RNA_5pct.bam` from the same folder
 - on each RNA-seq track, turn off **Show → Show pileup** and turn on **Show →
   Show aggregate arc counts** in the track menu, which leaves the coverage and
-  an arc for each junction, labeled with its number of reads
+  an arc for each junction two or more reads share, labeled with their number
 
 ## Follow exon 14 onto the structure
 

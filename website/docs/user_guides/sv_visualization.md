@@ -279,9 +279,9 @@ band.
 
 In the [read cloud](/docs/user_guides/alignments_track#read-cloud), the
 insertion pairs lift clear of the background and how many reads span a
-breakpoint is countable. Chains with supplementary alignments are joined by an
-orange line, and **Filter by** keeps or hides the SV evidence and the reads
-without a mate.
+breakpoint is countable. A split read's pieces are joined by a bar in the color
+of its junction type, and **Filter by** keeps or hides the SV evidence and the
+reads without a mate.
 
 <Figure caption="Read cloud colored by insert size, reads stratified by log distance between mates." src="/img/alignments/read_cloud.png" />
 
@@ -301,7 +301,10 @@ junction:
   blue reverse, so the inverted middle is blue between light red flanks on a
   read that maps forward and light red between blue flanks on one that maps
   reverse. The arc is green at the junction LL pairs span and navy at the one RR
-  pairs span.
+  pairs span. Where both junctions join the same two bases one arc covers the
+  other, and the aggregate arc's feet, running both ways in the two colors, show
+  the second; **Show → Show aggregate arc counts** prints a count for each,
+  underlined in its arc's color.
 - **Tandem duplication:** a teal arc, the color of the pairs that span it, and a
   teal loop under the row where the read maps back over itself.
 - **Fold-back:** segments of one read that map back over each other on opposite
@@ -350,7 +353,7 @@ synteny view. [](/docs/tutorials/cancer_sv) does that with COLO829's der(3).
 | Insertion          | pink, insert smaller than expected    | unchanged                                                | clipped reads at one site, a purple insertion indicator, mates unmapped once the insertion outruns the fragment                |
 | Inversion          | green LL and navy RR at the junctions | unchanged                                                | clipped reads at both breakpoints, green and navy split-read arcs                                                              |
 | Tandem duplication | teal RL                               | elevated over the duplicated segment                     | teal split-read arcs jumping back upstream across the junction                                                                 |
-| Translocation      | rust, mate on another chromosome      | unchanged                                                | a cluster of rust reads at one end, arcs drawn as verticals at the view edge                                                   |
+| Translocation      | rust, mate on another chromosome      | unchanged                                                | a cluster of rust reads at one end, vertical rust arcs at the breakpoint                                                       |
 
 Any one column has artifacts that produce it, and in segmental duplications and
 repeats all of them are common, so combine several before calling. Zoomed inside
@@ -511,4 +514,5 @@ this through with the HG008 phased tumor assembly.
 [^placed]:
     An end is placed at mapping quality above 0: a split read counts when two
     pieces next to each other along the read are placed and join, and a
-    discordant read unless its MQ tag puts the mate at 0.
+    discordant read unless its MQ tag puts the mate at 0. An unmapped mate has
+    no placement to doubt and counts.

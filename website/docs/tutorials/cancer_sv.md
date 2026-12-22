@@ -326,7 +326,8 @@ alignments** and **Read connections → Per-read arcs**. The view shows:
   red and its reverse-strand arm in blue. The reads are grouped by **Split
   reads** with the Not split group hidden by the hide button on its label chip,
   so the coverage counts the split reads alone
-- each junction drawn once as an arc between the two loci it joins
+- each junction as an arc between the two loci it joins, one aggregate arc above
+  the coverage and the per-read arcs below it
 
 ## Check the der(3) contig against reads and truth set
 

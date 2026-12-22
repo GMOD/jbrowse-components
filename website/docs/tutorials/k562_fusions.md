@@ -262,14 +262,15 @@ alignment (the second piece of the split read) on chr9. In the track menu:
   shows.
 - **Read connections → Per-read arcs** adds a band under the coverage with an
   arc for each split read. The reads that agree on a junction to the base share
-  one arc, thicker the more of them there are. An arc needs both ends in view:
-  the right-hand window gets one arc and the intron 1 window two, one at each
-  place the reads enter it.
+  one arc, thicker the more of them there are. An arc between chromosomes needs
+  both ends in view: the right-hand window gets one arc and the intron 1 window
+  two, one at each place the reads enter it.
 
 A vertical line at the _BCR_ donor marks molecules whose _ABL1_ alignment falls
 in neither window.
 
-The figure also keeps only the connections between chromosomes, with
+The figure turns off **Show → Show aggregate arcs** and keeps only the
+connections between chromosomes, with
 `{ "field": "connection.interchrom", "equal": true }` added to the track's
 `filter`, so the arcs are the _BCR_ to _ABL1_ joins alone.
 
