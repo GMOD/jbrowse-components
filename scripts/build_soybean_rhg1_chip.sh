@@ -57,6 +57,10 @@ for tool in curl python3 bcftools bgzip tabix vcftools plink bedGraphToBigWig; d
     exit 1
   }
 done
+python3 -c 'import msprime' 2>/dev/null || {
+  echo "error: python3 has no 'msprime' package" >&2
+  exit 1
+}
 
 RHG1=$(cd "${1:?usage: build_soybean_rhg1_chip.sh <rhg1 outdir>}" && pwd)
 OUT=$RHG1/chip

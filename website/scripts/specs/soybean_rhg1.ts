@@ -19,7 +19,7 @@ const WM82 = 'GCF_000004515.6'
 const DEPTH_TRACK = pageTrack(PAGE, 'rhg1_read_depth')
 const DEPTH_ID = DEPTH_TRACK.trackId
 
-// GmSNAP18, inside Williams 82's one copy of the unit
+// PLAC8, inside Williams 82's one copy of the unit
 // (chr18:1,630,829-1,662,049); the page names the same base.
 const SORT_COLUMN: ActionAnchor = {
   trackId: DEPTH_ID,

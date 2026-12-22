@@ -14,7 +14,7 @@ resistant lines have several, and the copy number and type differ between
 resistance sources. We count the copies in about 115 resequenced lines from read
 depth and recover [Cook et al. 2014](https://doi.org/10.1104/pp.114.235952)'s
 two resistant classes: Peking-type lines with 3 copies and PI 88788-type lines
-with many (4 to 13 here, against Cook's 7 to 10). The same rows then show
+mostly with more (3 to 12 here, against Cook's 7 to 10). The same rows then show
 [Patil et al. 2019](https://doi.org/10.1111/pbi.13086)'s pairing of Peking-type
 _Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_. We:
 
@@ -204,18 +204,17 @@ labels:
 }
 ```
 
-The rows open in name order. Right-click any row inside the repeat, over
-_GmSNAP18_ at `chr18:1,645,500`, and the menu offers a sort on the value at that
-base:
+The rows open in name order. Right-click any row inside the repeat, over _PLAC8_
+at `chr18:1,645,500`, and the menu offers a sort on the value at that base:
 
-<Figure src="/img/soybean/rhg1_depth_menu.png" caption="Rhg1 read depth, one row per line in name order, with the right-click menu open over GmSNAP18 and its sort item outlined." />
+<Figure src="/img/soybean/rhg1_depth_menu.png" caption="Rhg1 read depth, one row per line in name order, with the right-click menu open over PLAC8 and its sort item outlined." />
 
 ## Sort the rows by copy number
 
 Click **Sort rows by cn here**, which orders the rows by the copy number each
 line has at that base, highest first:
 
-<Figure src="/img/soybean/rhg1_depth_sorted.png" caption="The same rows sorted by copy number at GmSNAP18. The Type strip shows PI 88788-type lines (purple) leading, Peking-type lines (blue) next at three copies, and single-copy lines last." />
+<Figure src="/img/soybean/rhg1_depth_sorted.png" caption="The same rows sorted by copy number at PLAC8. The Type strip shows PI 88788-type lines (purple) leading, Peking-type lines (blue) next at three copies, and single-copy lines last." />
 
 Each row is one run. **Edit colors/arrangement...** in the track menu colors the
 row labels by any column of the samples table under **Color by**.
@@ -228,9 +227,9 @@ within 1 Mb of Rhg1** track holds 1,500 of its accessions, ordered by a tree
 over their genotypes in the block
 [Lee et al. 2015](https://doi.org/10.1111/mec.13138) found around the repeat,
 with strips for species, Lee's haplotype, race 3 rating and Bayless et al.
-2019's RAC SNP. Under it, **Fst per SNP, single- vs multi-copy** compares 103
-lines typed by read depth above with 76 typed by Lee's Table S1, and **r2
-between SoySNP50K SNPs** draws LD:
+2019's RAC SNP. Under it, **Fst per SNP, single- vs multi-copy** compares
+single-copy with multi-copy lines, 103 typed by the read depth above and 76 more
+by Lee's Table S1, and **r2 between SoySNP50K SNPs** draws LD:
 
 ```json session config=https://jbrowse.org/demos/soybean/config.json
 {
@@ -390,7 +389,7 @@ names any that is missing:
   assemblies, aligns them over _Rhg1_, streams each line's reads from the SRA
   and keeps those near the repeat, and writes the depth rows and types
 - `build_soybean_rhg1_chip.sh` takes the SoySNP50K VCF from SoyBase and writes
-  the chip rows, Fst and LD
+  the chip rows, Fst and LD; it also needs the Python package `msprime`
 - `build_soybean_rhg4.sh` reuses the first script's reference and reads to draw
   _Rhg4_ and call each line's _GmSHMT08_ allele
 
