@@ -162,7 +162,7 @@ test('partial codon at the sequence edge yields no amino acid', () => {
   ).toBeUndefined()
 })
 
-test('a peptide residue on a reversed block is not complemented', () => {
+test('a peptide residue has no strand, and a reversed block does not complement it', () => {
   expect(
     hoverDetailForRow(
       { type: 'base', strand: 1 },
@@ -173,7 +173,7 @@ test('a peptide residue on a reversed block is not complemented', () => {
       false,
       standard,
     ),
-  ).toEqual({ type: 'base', strand: 1, base: 'T' })
+  ).toEqual({ type: 'residue', residue: 'T' })
 })
 
 test('a soft-masked base and codon keep the case they are drawn in', () => {

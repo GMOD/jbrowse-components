@@ -13,6 +13,7 @@ export type HoverDetail =
   // `strand` is the strand the reported `base` belongs to, which is not always
   // the strand of the row it was read from — see hoverDetailForRow.
   | { type: 'base'; strand: 1 | -1; base: string }
+  | { type: 'residue'; residue: string }
   | ({ type: 'codon'; frame: Frame } & Codon)
 
 export interface SequenceHover {
@@ -38,15 +39,19 @@ export function hoverDetailForRow(
   codonTable: Record<string, string>,
 ): HoverDetail | undefined {
   if (row.type === 'base') {
-    const fwdBase = seq[coord0 - seqStart]
+    const letter = seq[coord0 - seqStart]
+    if (!letter) {
+      return undefined
+    }
+    if (!isDna) {
+      return { type: 'residue', residue: letter }
+    }
     const complemented = baseRowComplemented(row.strand, reversed, isDna)
-    return fwdBase
-      ? {
-          type: 'base',
-          strand: complemented ? -1 : 1,
-          base: complemented ? complement(fwdBase) : fwdBase,
-        }
-      : undefined
+    return {
+      type: 'base',
+      strand: complemented ? -1 : 1,
+      base: complemented ? complement(letter) : letter,
+    }
   }
   const i = coord0 - codonPhase(coord0, row.frame) - seqStart
   return i >= 0 && i + 3 <= seq.length

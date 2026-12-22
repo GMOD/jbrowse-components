@@ -30,7 +30,8 @@ const SEAM_PX = 0.4
 
 export interface SequenceMarkState extends MarkFrame {
   rowHeight: number
-  showLetters: boolean
+  showBaseLetters: boolean
+  showCodonLetters: boolean
 }
 
 export interface SequenceCellParams {
@@ -127,23 +128,28 @@ export const sequenceCellShape: MarkShape<
   },
 }
 
-export const cellParams = (s: SequenceMarkState): SequenceCellParams => ({
+const baseParams = (s: SequenceMarkState): SequenceCellParams => ({
   rowHeight: s.rowHeight,
-  showBorders: s.showLetters,
+  showBorders: s.showBaseLetters,
+})
+
+const codonParams = (s: SequenceMarkState): SequenceCellParams => ({
+  rowHeight: s.rowHeight,
+  showBorders: s.showCodonLetters,
 })
 
 /** The forward and reverse base rows, a cell per base. */
 export const BASE_MARK = defineMark({
   shape: withPassId(sequenceCellShape, 'sequenceBase'),
   channels: (d: SequenceCells) => d.bases,
-  params: cellParams,
+  params: baseParams,
 })
 
 /** The translation rows, a cell per codon plus each row's partial edge codons. */
 export const CODON_MARK = defineMark({
   shape: withPassId(sequenceCellShape, 'sequenceCodon'),
   channels: (d: SequenceCells) => d.codons,
-  params: cellParams,
+  params: codonParams,
 })
 
 export const SEQUENCE_MARKS = [BASE_MARK, CODON_MARK]

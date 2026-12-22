@@ -52,7 +52,8 @@ const data: SequenceRegionData = {
 
 function state(overrides?: Partial<SequenceRenderState>): SequenceRenderState {
   return {
-    showLetters: true,
+    showBaseLetters: true,
+    showCodonLetters: true,
     showForward: true,
     showReverse: false,
     showTranslation: false,
@@ -82,8 +83,23 @@ function lettersFor(reversed: boolean, s = state()) {
   return texts
 }
 
-test('paints no letters while bases are too narrow to read', () => {
-  expect(lettersFor(false, state({ showLetters: false }))).toEqual([])
+test('paints no letters while the cells are too narrow to read', () => {
+  const s = state({
+    showTranslation: true,
+    showBaseLetters: false,
+    showCodonLetters: false,
+  })
+  expect(lettersFor(false, s)).toEqual([])
+})
+
+test('letters the amino acids before the bases', () => {
+  const s = state({ showTranslation: true, showBaseLetters: false })
+  const baseRowY =
+    rowLayout(s, false).findIndex(r => r.type === 'base') * s.rowHeight +
+    s.rowHeight / 2
+  const texts = lettersFor(false, s)
+  expect(texts.length).toBeGreaterThan(0)
+  expect(texts.filter(t => t.y === baseRowY)).toEqual([])
 })
 
 test('centres each base letter in its cell', () => {
@@ -113,7 +129,7 @@ test('a reversed block paints a peptide’s residues as they are', () => {
 // which reads AAA, lysine.
 test('centres each amino acid over its codon on both orientations', () => {
   for (const reversed of [false, true]) {
-    const s = state({ showTranslation: true })
+    const s = state({ showReverse: true, showTranslation: true })
     const slot = rowLayout(s, reversed).findIndex(
       r => r.type === 'translation' && r.frame === 1,
     )

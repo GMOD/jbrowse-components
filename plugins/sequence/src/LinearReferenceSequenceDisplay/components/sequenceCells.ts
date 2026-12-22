@@ -76,6 +76,57 @@ export function frameColor(frame: Frame, palette: ColorPalette) {
   return palette.frames.get(frame) ?? palette.fallback
 }
 
+const ASCII_CODES = 128
+const ASCII_MASK = ASCII_CODES - 1
+
+/** The packed fill of every character a base row can hold, by char code. */
+function baseColors(
+  complemented: boolean,
+  isDna: boolean,
+  palette: ColorPalette,
+) {
+  return Uint32Array.from(
+    { length: ASCII_CODES },
+    (_, code) =>
+      baseCell(String.fromCharCode(code), complemented, isDna, palette).color
+        .abgr,
+  )
+}
+
+// any letter but a base reads as N, which no codon table has an entry for
+const CODON_LETTERS = ['A', 'C', 'G', 'T', 'N']
+const LETTER_INDEX = Uint8Array.from({ length: ASCII_CODES }, (_, code) => {
+  const i = CODON_LETTERS.indexOf(String.fromCharCode(code).toUpperCase())
+  return i === -1 ? CODON_LETTERS.indexOf('N') : i
+})
+
+function codonIndex(a: number, b: number, c: number) {
+  return (a * CODON_LETTERS.length + b) * CODON_LETTERS.length + c
+}
+
+/** The packed fill of every codon in `frame`, by `codonIndex`. */
+function codonColors(
+  frame: Frame,
+  codonTable: Record<string, string>,
+  palette: ColorPalette,
+) {
+  const colors = new Uint32Array(CODON_LETTERS.length ** 3)
+  for (const [a, x] of CODON_LETTERS.entries()) {
+    for (const [b, y] of CODON_LETTERS.entries()) {
+      for (const [c, z] of CODON_LETTERS.entries()) {
+        colors[codonIndex(a, b, c)] = codonCell(
+          x + y + z,
+          0,
+          frame,
+          codonTable,
+          palette,
+        ).color.abgr
+      }
+    }
+  }
+  return colors
+}
+
 function cellChannels(capacity: number): SequenceCellChannels {
   return {
     x: new Uint32Array(capacity),
@@ -134,25 +185,33 @@ export function encodeSequenceCells(
     (Math.floor(len / 3) + 2) * (layout.length - baseRows),
   )
   const codonTable = getGeneticCode(data.geneticCodeId).codonTable
+  const codeAt = (i: number) => seq.charCodeAt(i) & ASCII_MASK
+  const letterAt = (i: number) => LETTER_INDEX[codeAt(i)]!
 
   for (const [slot, row] of layout.entries()) {
     if (row.type === 'base') {
-      const complemented = baseRowComplemented(row.strand, reversed, isDna)
+      const colors = baseColors(
+        baseRowComplemented(row.strand, reversed, isDna),
+        isDna,
+        palette,
+      )
       for (let i = 0; i < len; i++) {
-        const { color } = baseCell(seq[i]!, complemented, isDna, palette)
-        pushCell(bases, start + i, start + i + 1, slot, color.abgr, true)
+        const color = colors[codeAt(i)]!
+        pushCell(bases, start + i, start + i + 1, slot, color, true)
       }
     } else {
       const { frame } = row
       const bg = frameColor(frame, palette).abgr
+      const colors = codonColors(frame, codonTable, palette)
       const { frameShift, sliceEnd } = frameShiftBounds(seq, start, frame)
       const lead = Math.min(frameShift, len)
       if (lead > 0) {
         pushCell(codons, start, start + lead, slot, bg, false)
       }
       for (let i = frameShift; i < sliceEnd; i += 3) {
-        const { color } = codonCell(seq, i, frame, codonTable, palette)
-        pushCell(codons, start + i, start + i + 3, slot, color.abgr, true)
+        const color =
+          colors[codonIndex(letterAt(i), letterAt(i + 1), letterAt(i + 2))]!
+        pushCell(codons, start + i, start + i + 3, slot, color, true)
       }
       if (sliceEnd < len) {
         pushCell(codons, start + sliceEnd, start + len, slot, bg, false)

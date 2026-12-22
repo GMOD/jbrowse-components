@@ -38,8 +38,8 @@ function centerMapper(block: RenderBlock) {
 
 /**
  * The base and amino-acid letters over the cells the marks paint, in each
- * cell's contrast color. Painted only once a base is wide enough to read
- * (`showLetters`), and only over the visible part of each block.
+ * cell's contrast color. Each row is lettered once its own cells are wide enough
+ * to read, and only over the visible part of each block.
  */
 export function drawSequenceLetters(
   ctx: SequenceLetterContext,
@@ -47,10 +47,7 @@ export function drawSequenceLetters(
   blocks: RenderBlock[],
   state: SequenceRenderState,
 ) {
-  const { showLetters, isDna, rowHeight, palette } = state
-  if (!showLetters) {
-    return
-  }
+  const { showBaseLetters, showCodonLetters, isDna, rowHeight, palette } = state
   // floored at 1px: below that the font string is invalid and the context
   // keeps whatever font it had
   ctx.font = `${Math.max(1, Math.min(rowHeight - 2, 14))}px sans-serif`
@@ -68,7 +65,7 @@ export function drawSequenceLetters(
       const codonTable = getGeneticCode(geneticCodeId).codonTable
       for (const [slot, row] of rowLayout(state, block.reversed).entries()) {
         const y = slot * rowHeight + rowHeight / 2
-        if (row.type === 'base') {
+        if (row.type === 'base' && showBaseLetters) {
           const complemented = baseRowComplemented(
             row.strand,
             block.reversed,
@@ -90,7 +87,7 @@ export function drawSequenceLetters(
             ctx.fillStyle = color.text
             ctx.fillText(letter, center(seqStart + i, 1), y)
           }
-        } else {
+        } else if (row.type === 'translation' && showCodonLetters) {
           const { frameShift, sliceEnd } = frameShiftBounds(
             seq,
             seqStart,

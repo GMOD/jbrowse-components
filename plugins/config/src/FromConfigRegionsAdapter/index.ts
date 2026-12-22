@@ -1,3 +1,4 @@
+import { REGIONS_ONLY } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { AdapterType } from '@jbrowse/core/pluggableElementTypes'
 
 import configSchema from './configSchema.ts'
@@ -14,6 +15,7 @@ export default function FromConfigRegionsAdapterF(
         configSchema,
         getAdapterClass: () =>
           import('./FromConfigRegionsAdapter.ts').then(r => r.default),
+        adapterCapabilities: [REGIONS_ONLY],
         adapterMetadata: {
           hiddenFromGUI: true,
         },

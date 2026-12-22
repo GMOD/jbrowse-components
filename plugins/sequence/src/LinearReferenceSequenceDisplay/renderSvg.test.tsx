@@ -1,3 +1,4 @@
+import { REGIONS_ONLY } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { createDisplayTestEnvironment } from '@jbrowse/display-test-utils'
 import LinearGenomeViewPlugin, {
   linearGenomeViewStateModelFactory,
@@ -36,6 +37,31 @@ test('a zoomed-out export carries the placeholder the screen shows', async () =>
   expect(display.placeholderMessage).toBe('Zoom in to see sequence')
   const svg = renderToString(<svg>{await display.renderSvg({})}</svg>)
   expect(svg).toContain('>Zoom in to see sequence<')
+})
+
+test('an assembly with no sequence says so at every zoom and fetches nothing', async () => {
+  const rpcCall = jest.fn()
+  const { display, view } =
+    createDisplayTestEnvironment<LinearReferenceSequenceDisplayModel>({
+      plugins: [new LinearGenomeViewPlugin()],
+      trackType: 'ReferenceSequenceTrack',
+      adapter: { name: 'TestRegionsAdapter', capabilities: [REGIONS_ONLY] },
+      displayName: 'LinearReferenceSequenceDisplay',
+      configSchema: () => configSchema,
+      stateModel: (_pm, schema) => modelFactory(schema),
+      viewModel: linearGenomeViewStateModelFactory,
+      viewRegionEnd: 10_000_000,
+      rpcCall: (_sessionId, method) => rpcCall(method),
+    }).createDisplay()
+  const message = 'This assembly has chromosome sizes but no sequence'
+
+  for (const bpPerPx of [100, 0.05]) {
+    view.zoomTo(bpPerPx)
+    expect(display.placeholderMessage).toBe(message)
+  }
+  const svg = renderToString(<svg>{await display.renderSvg({})}</svg>)
+  expect(svg).toContain(`>${message}<`)
+  expect(rpcCall).not.toHaveBeenCalledWith('CoreGetFeatures')
 })
 
 test('a rasterized export keeps the sequence letters text over the cells', async () => {

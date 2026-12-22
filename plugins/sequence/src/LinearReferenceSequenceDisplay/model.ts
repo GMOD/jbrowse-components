@@ -3,6 +3,7 @@ import {
   getConf,
   setConf,
 } from '@jbrowse/core/configuration'
+import { REGIONS_ONLY } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import { LAUNCH_LABEL } from '@jbrowse/core/ui'
 import { checkboxItem } from '@jbrowse/core/ui/menuItems'
@@ -45,6 +46,7 @@ import type {
 } from './components/sequenceGeometry.ts'
 import type { SequenceHover } from './components/sequenceHover.ts'
 import type { LinearReferenceSequenceDisplayConfigModel } from './configSchema.ts'
+import type AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import type { JBrowsePalette } from '@jbrowse/core/ui/palette'
 import type { IndexedRegion } from '@jbrowse/display-kit/planRegionFetch'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
@@ -60,6 +62,7 @@ import type { PerRegionRenderingBackend } from '@jbrowse/render-core/perRegionRe
 const referenceSeqTrack = (self: object) =>
   getContainingTrack(self) as unknown as {
     configuration: ReferenceSeqTrackConfigModel
+    adapterType: AdapterType
   }
 
 const ZOOMED_OUT_BP_PER_PX = 10
@@ -192,6 +195,15 @@ export function modelFactory(
     .views(self => ({
       /**
        * #getter
+       * false for an assembly known only by its sequence names and lengths
+       */
+      get hasSequence() {
+        return !referenceSeqTrack(
+          self,
+        ).adapterType.adapterCapabilities.includes(REGIONS_ONLY)
+      },
+      /**
+       * #getter
        * the view is too zoomed out to show individual bases
        */
       get zoomedOut() {
@@ -199,16 +211,21 @@ export function modelFactory(
       },
       /**
        * #getter
-       * The message shown where the canvas would go: zoomed past base
-       * resolution, or every row toggled off (which would otherwise shrink
-       * the track to 0px). Undefined when the sequence paints.
+       * The message shown where the canvas would go: an assembly with no
+       * sequence, zoomed past base resolution, or every row toggled off (which
+       * would otherwise shrink the track to 0px). Undefined when the sequence
+       * paints.
        */
       get placeholderMessage(): string | undefined {
-        return this.zoomedOut
-          ? 'Zoom in to see sequence'
-          : this.numRows === 0
-            ? 'No sequence rows shown — enable one from the track menu'
-            : undefined
+        if (!this.hasSequence) {
+          return 'This assembly has chromosome sizes but no sequence'
+        }
+        if (this.zoomedOut) {
+          return 'Zoom in to see sequence'
+        }
+        return this.numRows === 0
+          ? 'No sequence rows shown — enable one from the track menu'
+          : undefined
       },
       /**
        * #getter
@@ -253,7 +270,8 @@ export function modelFactory(
       get renderState(): SequenceRenderState {
         return {
           ...self.cellEncoding,
-          showLetters: showsLetters(self.view.bpPerPx),
+          showBaseLetters: showsLetters(1, self.view.bpPerPx),
+          showCodonLetters: showsLetters(3, self.view.bpPerPx),
           rowHeight: this.rowHeight,
           canvasWidth: self.canvasWidthPx,
           canvasHeight: this.height,
@@ -310,7 +328,7 @@ export function modelFactory(
       async fetchNeeded(needed: IndexedRegion[]) {
         // not `rendersCanvas`: re-ticking a row moves nothing the fetch
         // autorun tracks, so declining on no-rows would wedge the display
-        if (self.zoomedOut) {
+        if (self.zoomedOut || !self.hasSequence) {
           return
         }
         const { assemblyManager } = getSession(self)
@@ -423,9 +441,13 @@ export function modelFactory(
               ],
             },
             ...makeShowSubMenu([
-              checkboxItem('Show forward strand', self.showForward, () => {
-                self.toggleShowForward()
-              }),
+              checkboxItem(
+                self.isDna ? 'Show forward strand' : 'Show residues',
+                self.showForward,
+                () => {
+                  self.toggleShowForward()
+                },
+              ),
               ...(self.isDna
                 ? [
                     checkboxItem(

@@ -56,6 +56,12 @@ export const READS_REFERENCE = 'readsReference'
  */
 export const COMPUTES_FROM_REFERENCE = 'computesFromReference'
 
+/**
+ * The `adapterCapabilities` entry of an adapter that gives an assembly its
+ * sequence names and lengths but no bases, such as a chrom.sizes file.
+ */
+export const REGIONS_ONLY = 'regionsOnly'
+
 function readsReference(
   pluginManager: PluginManager,
   adapterConfig: ConfigSnap | undefined,

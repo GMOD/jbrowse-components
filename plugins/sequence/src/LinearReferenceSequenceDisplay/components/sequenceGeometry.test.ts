@@ -9,6 +9,7 @@ import {
   frameShiftBounds,
   rowCount,
   rowLayout,
+  showsLetters,
   visibleCodonRange,
   visibleRange,
 } from './sequenceGeometry.ts'
@@ -49,6 +50,35 @@ test('rowLayout reversed flips frame ordering', () => {
     { type: 'translation', frame: 2 },
     { type: 'translation', frame: 3 },
   ])
+})
+
+// A flip draws the complement in the top base row, so that row's frames are the
+// reverse strand's whether or not the other row shows.
+test('every base row carries the frames of the strand its letters show', () => {
+  for (const reversed of [false, true]) {
+    for (const strand of [1, -1] as const) {
+      const rows = rowLayout(
+        {
+          showForward: strand === 1,
+          showReverse: strand === -1,
+          showTranslation: true,
+        },
+        reversed,
+      )
+      const drawnStrand = baseRowComplemented(strand, reversed, true) ? -1 : 1
+      const frames = rows.flatMap(r =>
+        r.type === 'translation' ? [Math.sign(r.frame)] : [],
+      )
+      expect(frames).toEqual([drawnStrand, drawnStrand, drawnStrand])
+    }
+  }
+})
+
+test('a codon is lettered at a third of the zoom a base needs', () => {
+  expect(showsLetters(1, 1 / 12)).toBe(true)
+  expect(showsLetters(1, 1 / 11)).toBe(false)
+  expect(showsLetters(3, 1 / 4)).toBe(true)
+  expect(showsLetters(3, 1 / 3.9)).toBe(false)
 })
 
 test('rowLayout without translation is just the base rows', () => {

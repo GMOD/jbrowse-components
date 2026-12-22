@@ -12,7 +12,6 @@ import {
   BASE_MARK,
   CODON_MARK,
   SEQUENCE_MARKS,
-  cellParams,
   sequenceCellShape,
 } from './sequenceMarks.ts'
 import { UNIFORM_OFFSET_U32 } from './shaders/sequenceCell.iface.generated.ts'
@@ -67,7 +66,8 @@ function encode(reversed: boolean, showTranslation = false) {
 
 const state: SequenceMarkState = {
   rowHeight: 10,
-  showLetters: true,
+  showBaseLetters: true,
+  showCodonLetters: true,
   canvasWidth: BLOCK_WIDTH,
   canvasHeight: 80,
 }
@@ -97,7 +97,10 @@ function sliceOne(c: SequenceCellChannels, i: number): SequenceCellChannels {
 const CELL_MARK = defineMark({
   shape: sequenceCellShape,
   channels: (c: SequenceCellChannels) => c,
-  params: cellParams,
+  params: (s: SequenceMarkState) => ({
+    rowHeight: s.rowHeight,
+    showBorders: s.showBaseLetters,
+  }),
 })
 
 function cellCenter(c: SequenceCellChannels, i: number, reversed: boolean) {
@@ -129,6 +132,21 @@ describe('the sequence display mark list', () => {
       'sequenceCodon',
     ])
     expect(hal.getLastUniformsU32()![UNIFORM_OFFSET_U32.showBorders]).toBe(1)
+  })
+
+  test('codons are bordered at a zoom where bases are not', () => {
+    const cells = encode(false, true)
+    const strokes = (mark: typeof BASE_MARK) => {
+      const { ctx } = recordingContext()
+      const strokeRect = jest.spyOn(ctx, 'strokeRect')
+      mark.paintBlock(ctx, cells, block(false), {
+        ...state,
+        showBaseLetters: false,
+      })
+      return strokeRect.mock.calls.length
+    }
+    expect(strokes(BASE_MARK)).toBe(0)
+    expect(strokes(CODON_MARK)).toBeGreaterThan(0)
   })
 })
 
@@ -192,7 +210,7 @@ describe('sequence cell hit test', () => {
 })
 
 describe('sequence cell geometry on a reversed block', () => {
-  const unbordered = { ...state, showLetters: false }
+  const unbordered = { ...state, showBaseLetters: false }
 
   // within half a pixel: the ink carries the painter's seam, and a one-base
   // error is 20px

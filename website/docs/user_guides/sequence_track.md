@@ -5,9 +5,11 @@ guide_category: Track types
 ---
 
 The sequence track appears when an assembly is loaded, showing the reference
-sequence and a six-frame translation (three frames per strand), drawn only at
-base resolution. In a horizontally flipped view the sequence is
-reverse-complemented and the forward and reverse strand rows swap places.
+sequence and a six-frame translation (three frames per strand) once zoomed in.
+Amino acids are lettered first, and bases closer in. In a horizontally flipped
+view the sequence is reverse-complemented and the forward and reverse strand
+rows swap places. An assembly loaded from chromosome sizes alone has no sequence
+to draw, and the track says so.
 
 The translation uses the standard genetic code (NCBI table 1), or the code the
 assembly config maps a reference sequence to, such as a mitochondrial contig's;
@@ -16,7 +18,7 @@ see
 To extract the sequence under a feature, see
 [](/docs/user_guides/feature_sequence).
 
-<Figure caption="The sequence track showing the reference sequence (top row) and six-frame translation (three frames per strand) at single-base resolution." src="/img/sequence_track.png" />
+<Figure caption="The sequence track at single-base resolution: both strands' bases in the middle, with the forward strand's three translation frames above them and the reverse strand's three below." src="/img/sequence_track.png" />
 
 Searching the reference sequence for a pattern, CRISPR guide, or restriction
 site is a view-level feature; see [](/docs/user_guides/sequence_search).
@@ -24,8 +26,8 @@ site is a view-level feature; see [](/docs/user_guides/sequence_search).
 ## Getting the sequence out
 
 The track menu's **Launch → Get sequence (visible region)...** opens the
-sequence for the window as FASTA, with reverse and complement toggles and a
-download. A
+sequence for the window as FASTA, with a download and a menu for its reverse
+complement, reverse or complement. A
 [rubberband selection](/docs/user_guides/basic_usage#rubberband-selection) opens
 the same panel for a span narrower than the window.
 

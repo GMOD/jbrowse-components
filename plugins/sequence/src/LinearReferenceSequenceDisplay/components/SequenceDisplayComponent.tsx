@@ -24,7 +24,7 @@ const SequenceLetters = observer(function SequenceLetters({
   model: LinearReferenceSequenceDisplayModel
 }) {
   const { sequenceData, renderBlocks, renderState } = model
-  return renderState.showLetters ? (
+  return renderState.showBaseLetters || renderState.showCodonLetters ? (
     <OverlayCanvas
       width={renderState.canvasWidth}
       height={renderState.canvasHeight}
@@ -79,6 +79,7 @@ const HoverContents = observer(function HoverContents({
           {detail.strand === 1 ? '+' : '−'} strand: {detail.base}
         </div>
       ) : null}
+      {detail?.type === 'residue' ? <div>Residue: {detail.residue}</div> : null}
       {detail?.type === 'codon' ? (
         <div>
           Frame {frameLabel(detail.frame)}: {detail.codon} → {detail.aminoAcid}

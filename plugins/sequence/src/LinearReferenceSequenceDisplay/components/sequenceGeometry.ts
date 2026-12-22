@@ -101,21 +101,32 @@ export function rowLayout(
   { showForward, showReverse, showTranslation }: RowVisibility,
   reversed: boolean,
 ): SequenceRow[] {
-  const forwardFrames: Frame[] = showTranslation && showForward ? [3, 2, 1] : []
-  const reverseFrames: Frame[] =
-    showTranslation && showReverse ? [-1, -2, -3] : []
-  const [topFrames, bottomFrames] = reversed
-    ? [reverseFrames.toReversed(), forwardFrames.toReversed()]
-    : [forwardFrames, reverseFrames]
+  // each base row's frames translate the strand its letters show, which a flip
+  // swaps
+  const [topFrames, bottomFrames]: [Frame[], Frame[]] = reversed
+    ? [
+        [-3, -2, -1],
+        [1, 2, 3],
+      ]
+    : [
+        [3, 2, 1],
+        [-1, -2, -3],
+      ]
+  const translationRows = (frames: Frame[]) =>
+    showTranslation
+      ? frames.map((frame): SequenceRow => ({ type: 'translation', frame }))
+      : []
 
   return [
-    ...topFrames.map((frame): SequenceRow => ({ type: 'translation', frame })),
-    ...(showForward ? [{ type: 'base', strand: 1 } as const] : []),
-    ...(showReverse ? [{ type: 'base', strand: -1 } as const] : []),
-    ...bottomFrames.map((frame): SequenceRow => ({
-      type: 'translation',
-      frame,
-    })),
+    ...(showForward
+      ? [...translationRows(topFrames), { type: 'base', strand: 1 } as const]
+      : []),
+    ...(showReverse
+      ? [
+          { type: 'base', strand: -1 } as const,
+          ...translationRows(bottomFrames),
+        ]
+      : []),
   ]
 }
 
@@ -137,9 +148,9 @@ export function rowCount(visibility: RowVisibility) {
   return rowLayout(visibility, false).length
 }
 
-/** Whether a base is wide enough, in px, to carry a border and a letter. */
-export function showsLetters(bpPerPx: number) {
-  return 1 / bpPerPx >= 12
+/** Whether a cell of `cellBp` is wide enough to carry a border and a letter. */
+export function showsLetters(cellBp: number, bpPerPx: number) {
+  return cellBp / bpPerPx >= 12
 }
 
 const startsSet = new Set(defaultStarts)

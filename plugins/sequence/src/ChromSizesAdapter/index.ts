@@ -1,3 +1,4 @@
+import { REGIONS_ONLY } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 
 import configSchema, { normalizeSnapshot } from './configSchema.ts'
@@ -12,6 +13,7 @@ export default function ChromSizesAdapterF(pluginManager: PluginManager) {
         displayName: 'Chrom sizes adapter',
         normalizeSnapshot,
         configSchema,
+        adapterCapabilities: [REGIONS_ONLY],
         adapterMetadata: {
           hiddenFromGUI: true,
         },
