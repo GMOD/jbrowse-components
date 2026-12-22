@@ -125,7 +125,7 @@ function clipToCanvas(box: HighlightRect, state: RenderState) {
     : undefined
 }
 
-// The labels the screen draws for these features, keyed by region and
+// The labels placed for these features, keyed by region and
 // feature, read off the display's one placement so a box cannot part from
 // a label the right edge moved.
 function drawnLabels(self: FeatureInkHost, featureIds: readonly string[]) {
@@ -167,7 +167,8 @@ function labelRects(
 }
 
 /**
- * The text of every label drawn for these features, the isoform badge aside.
+ * The text of every label these features show on the canvas, the isoform badge
+ * aside: a label placed in the scroll margin past it is not there to read.
  */
 export function drawnLabelTexts(
   self: FeatureInkHost,
@@ -175,8 +176,9 @@ export function drawnLabelTexts(
 ): Set<string> {
   const texts = new Set<string>()
   for (const labels of drawnLabels(self, featureIds).values()) {
-    for (const placed of labels) {
-      if (placed.kind !== 'more') {
+    const rects = labelRects(self, labels)
+    for (const [i, placed] of labels.entries()) {
+      if (placed.kind !== 'more' && clipToCanvas(rects[i]!, self.renderState)) {
         texts.add(placed.label.text)
       }
     }

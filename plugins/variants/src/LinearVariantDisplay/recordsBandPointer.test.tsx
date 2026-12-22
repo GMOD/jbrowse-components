@@ -80,6 +80,24 @@ test("a record's tooltip leaves out what its labels say", () => {
   ])
 })
 
+test('a label scrolled off the band stays in the tooltip', () => {
+  const { display } = recordsDisplayAt(
+    KIT,
+    51,
+    { mark: { height: 200 } },
+    false,
+    { heightMode: 'fixed', height: 60 },
+  )
+  const id = '>7494>7499'
+  const item = display.recordsLaidOutDataMap
+    .get(0)!
+    .flatbushItems.find(i => i.featureId === id)!
+  display.setScrollTop(item.topPx)
+  expect(display.recordsDrawnLabelTexts(id)).toEqual(new Set())
+  display.setScrollTop(item.bottomPx - 20)
+  expect(display.recordsDrawnLabelTexts(id).size).toBe(2)
+})
+
 test('over rows the one label line leaves the tooltip whole', () => {
   const { display } = recordsDisplayAt(KIT, 51)
   const surface = recordsBandSurface(display)

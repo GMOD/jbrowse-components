@@ -386,6 +386,28 @@ test('the tooltip drops a row the drawn name already says', () => {
   expect(display.shownTooltipLines).toBeUndefined()
 })
 
+// The label rows are placed a scroll bucket past the canvas either way, so a
+// name can be placed and out of sight.
+test('the tooltip keeps a name scrolled off the canvas', () => {
+  const { display } = setUp()
+  const data = geneData()
+  data.floatingLabelsData.set('spacer', {
+    featureId: 'spacer',
+    minX: 3000,
+    maxX: 3200,
+    topY: 0,
+    featureHeight: 300,
+    nameLabel: { text: 'SPACER', textWidth: 40 },
+  })
+  display.setRpcData(0, data, ctgA)
+
+  display.setHover('spacer', undefined, ['SPACER'])
+  expect(display.shownTooltipLines).toEqual(['SPACER'])
+
+  display.setScrollTop(300)
+  expect(display.shownTooltipLines).toBeUndefined()
+})
+
 test('tooltip.show off opens no tooltip, and the hover stays', () => {
   const { display } = setUp()
   display.setHover('g1', undefined, ['exon 2/3'])
