@@ -28,8 +28,8 @@
 // That direction has one false positive, and the list keeps it. A section can
 // show one figure and then walk its lanes, naming under each the setting that
 // built it, and the lane is already in the frame above the sentence. **Don't
-// shoot a second figure for one of these.** Where a page is worth repairing at all, name the setting before the figure it
-// produced.
+// shoot a second figure for one of these.** Where a page is worth repairing at
+// all, name the setting before the figure it produced.
 import { fencedLines } from './docFenceRegions.ts'
 import { unwrapBold } from './unwrap-bold.ts'
 

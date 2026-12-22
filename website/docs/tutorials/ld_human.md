@@ -287,12 +287,12 @@ whose phenotype is lactase persistence:
 }
 ```
 
-Cluster the rows by genotype two ways:
-
-- from the track menu, **Clustering → Cluster rows by genotype...**
-- baked into a session with the
-  [`runClustering`](/docs/models/treesidebarmixin/) and
-  [`clusterRegion`](/docs/models/treesidebarmixin/) model properties
+Turn off the pooled triangle and the recombination rate. **Clustering → Cluster
+rows by genotype...** in the track menu orders the rows by the variants in view,
+so go to _LCT_ and its neighbour at `chr2:135,787,850-135,876,467`, run it
+there, and then open `chr2:134,400,000-136,900,000`, which keeps the order. A
+session does the same with the [`runClustering`](/docs/models/treesidebarmixin/)
+and [`clusterRegion`](/docs/models/treesidebarmixin/) model properties:
 
 <Figure src="/img/ld/lct_haploblock.png" caption="Clustered by genotype, the lactase-persistence haplotype forms one uniform block of rows across LCT; every other haplotype is a mosaic. Grey lines tie each column to its position under the triangle."/>
 
