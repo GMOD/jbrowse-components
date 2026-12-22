@@ -192,6 +192,9 @@ test('a track in two groups resolves to the config’s copy, as the session does
   expect(model.allTrackConfigurationMap.get('t0')).toBe(
     session.getTrackById('t0'),
   )
+  expect(model.trackSourcesById.get('t0')?.conf).toBe(
+    session.getTrackById('t0'),
+  )
   expect(
     model.allTrackConfigurations
       .map(t => t.trackId)

@@ -835,7 +835,7 @@ test('bulk collapse leaves folders alone', () => {
   const histone = 'Tracks-Epigenomics,Histone Marks'
 
   model.setFolderCategory(histone, true)
-  model.collapseSubCategories()
+  model.setCategoriesCollapsed([histone], true)
   expect(model.categoryMode.get(histone)).toBe('folder')
 
   model.toggleCategory(histone)
@@ -1903,6 +1903,26 @@ test('a change to one setting rewrites only its own key', () => {
   ])
 })
 
+test('stored category modes that are not pairs are skipped, and later ones save', () => {
+  localStorage.setItem(collapsedKey, JSON.stringify([null, [foo, true]]))
+  const { model } = categorizedSelector()
+  expect(rowMode(model, foo)).toBe('collapsed')
+  model.setCategoryCollapsed('Tracks', true)
+  expect(JSON.parse(localStorage.getItem(collapsedKey)!)).toEqual([
+    [foo, true],
+    ['Tracks', true],
+  ])
+})
+
+test('a bulk collapse saves once', () => {
+  const { model } = categorizedSelector()
+  const setItem = jest.spyOn(Storage.prototype, 'setItem')
+  model.setCategoriesCollapsed([foo, fooBar], true)
+  const keys = setItem.mock.calls.map(([key]) => key)
+  setItem.mockRestore()
+  expect(keys).toEqual([collapsedKey, folderKey])
+})
+
 test('a stored favorites value that is not a list of ids reads as none', () => {
   localStorage.setItem('favoriteTracks-/}', JSON.stringify({ fooC: true }))
   const session = addTestData(createTestSession())
@@ -1912,7 +1932,7 @@ test('a stored favorites value that is not a list of ids reads as none', () => {
     ],
   })
   const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
-  expect(model.favoriteTracks).toEqual([])
+  expect(model.favorites).toEqual([])
   model.addToFavorites('fooC')
   expect(model.isFavorite('fooC')).toBe(true)
 })
@@ -2047,7 +2067,7 @@ test('a description written in HTML renders as HTML in the tooltip', async () =>
 
 // a hub track type JBrowse can't draw arrives as a "(Unknown)" stand-in whose
 // checkbox is disabled; "Show all" must not open it either
-test('Show all on a category skips the tracks whose checkbox is disabled', async () => {
+test('Show all and Add to selection on a category skip the tracks whose checkbox is disabled', async () => {
   const session = addTestAssembly(createTestSession({ adminMode: true }))
   for (const [trackId, name] of [
     // listed first, so it would be open by the time the drawable one is
@@ -2080,6 +2100,10 @@ test('Show all on a category skips the tracks whose checkbox is disabled', async
     expect(model.shownTrackIds.has('drawable')).toBe(true)
   })
   expect(model.shownTrackIds.has('undrawable')).toBe(false)
+
+  fireEvent.click(await findByTestId('htsCategoryMenu-Cat'))
+  fireEvent.click(await findByText('Add to selection'))
+  expect([...model.selectionSet]).toEqual(['drawable'])
 })
 
 // a category's menu offers only the rows that would change something for its
@@ -2327,6 +2351,37 @@ test('a group row collapses all, and a connection row deletes its connection', a
   expect(session.DialogProps).toMatchObject({
     deleteDialogDetails: { name: 'Conn' },
   })
+})
+
+test('under a filter a group row offers no collapse, and one keeping nothing says so over a connection', async () => {
+  const session = addTestDataWithDeepCategories(
+    createTestSession({ adminMode: true, jbrowseConfig: withConnection }),
+  )
+  const view = session.addView('LinearGenomeView', {
+    displayedRegions: [
+      { assemblyName: 'volMyt1', refName: 'ctgA', start: 0, end: 1000 },
+    ],
+  })
+  const model = view.activateTrackSelector() as HierarchicalTrackSelectorModel
+  const { findByTestId, findByRole, getByTestId, getByText, queryByText } =
+    render(
+      <ThemeProvider theme={createJBrowseTheme()}>
+        <HierarchicalTrackSelector model={model} toolbarHeight={20} />
+      </ThemeProvider>,
+    )
+  act(() => {
+    model.setFilterText('zzz')
+  })
+  getByTestId('htsCategory-Conn')
+  getByText(noMatchingTracksMessage)
+
+  act(() => {
+    model.setFilterText('H3K4me3')
+  })
+  expect(queryByText(noMatchingTracksMessage)).toBeNull()
+  fireEvent.click(await findByTestId('htsCategoryMenu-Tracks'))
+  await findByRole('menu')
+  expect(queryByText('Collapse all categories')).toBeNull()
 })
 
 test("a visitor deletes a connection they added, and not one the site's config defines", () => {

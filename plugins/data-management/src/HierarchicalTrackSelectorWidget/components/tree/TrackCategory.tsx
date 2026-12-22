@@ -114,24 +114,21 @@ function subcategoryCollapseMenuItems(
   model: HierarchicalTrackSelectorModel,
   item: TreeCategoryNode,
 ) {
-  const subcategoryIds = getAllSubcategories(item)
+  // a filter pins categories open, and leaves out the ones it emptied
+  const subcategoryIds = model.filterActive ? [] : getAllSubcategories(item)
   const suffix = item.nestingLevel === 0 ? ' categories' : ' subcategories'
   return subcategoryIds.length > 0
     ? [
         {
           label: `Collapse all${suffix}`,
           onClick: () => {
-            for (const id of subcategoryIds) {
-              model.setCategoryCollapsed(id, true)
-            }
+            model.setCategoriesCollapsed(subcategoryIds, true)
           },
         },
         {
           label: `Expand all${suffix}`,
           onClick: () => {
-            for (const id of subcategoryIds) {
-              model.setCategoryCollapsed(id, false)
-            }
+            model.setCategoriesCollapsed(subcategoryIds, false)
           },
         },
       ]
@@ -194,17 +191,19 @@ function categoryTrackMenuItems(
   const trackNodes = getAllTrackNodes(item)
   const ids = trackNodes.map(n => n.trackId)
   const { selectionSet, shownTrackIds } = model
-  // an unsupported track's checkbox is disabled, so Show all skips it too
-  const showable = trackNodes
-    .filter(n => !isUnsupported(n.name) && !shownTrackIds.has(n.trackId))
+  // an unsupported track's checkbox is disabled, so Show all and Add to
+  // selection skip it too
+  const supported = trackNodes
+    .filter(n => !isUnsupported(n.name))
     .map(n => n.trackId)
+  const showable = supported.filter(id => !shownTrackIds.has(id))
   return [
-    ...(ids.some(id => !selectionSet.has(id))
+    ...(supported.some(id => !selectionSet.has(id))
       ? [
           {
             label: 'Add to selection',
             onClick: () => {
-              model.addToSelection(ids)
+              model.addToSelection(supported)
             },
           },
         ]

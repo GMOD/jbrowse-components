@@ -178,6 +178,12 @@ function varies(values: string[]) {
   return values.length - Math.max(0, ...counts.values()) >= 2
 }
 
+function widelySet(field: string, rows: ReturnType<typeof trackRow>[]) {
+  return (
+    rows.filter(row => getRowStr(field, row) !== '').length >= rows.length / 2
+  )
+}
+
 // Category leads the columns the table picks for itself: the rows list in the
 // tree's category order, so it is the one column that reads in runs.
 function columnRank(field: string) {
@@ -642,15 +648,14 @@ export function trackTableModelFactory() {
        */
       get wideColumns() {
         const { hidden } = self.chosenColumns
-        const rows = self.columnRows
-        const widelySet = (field: string) =>
-          rows.filter(row => getRowStr(field, row) !== '').length >=
-          rows.length / 2
         return [
           ...new Set([
             ...this.candidateColumns,
             ...self.fields.filter(
-              f => f !== 'adapter' && !hidden.has(f) && widelySet(f),
+              f =>
+                f !== 'adapter' &&
+                !hidden.has(f) &&
+                widelySet(f, self.columnRows),
             ),
           ]),
         ]
@@ -690,13 +695,13 @@ export function trackTableModelFactory() {
       get leadingFacets() {
         const grouping = new Set(self.groupingFields)
         const configured = new Set(self.configuredColumns)
-        const half = self.columnRows.length / 2
-        const widelySet = (field: string) =>
-          (self.groupableFieldValues.get(field) ?? []).filter(v => v !== '')
-            .length >= half
         return new Set([
           ...self.defaultColumns
-            .filter(f => grouping.has(f) && (configured.has(f) || widelySet(f)))
+            .filter(
+              f =>
+                grouping.has(f) &&
+                (configured.has(f) || widelySet(f, self.columnRows)),
+            )
             .slice(0, LEADING_FACETS),
           ...self.chosenColumns.shown.filter(f => grouping.has(f)),
         ])

@@ -664,16 +664,22 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
          * copy, as the session's getTrackById does. A connection's tracks are
          * its live entries, before any edit.
          */
-        get allTrackConfigurationMap() {
-          const byId = new Map(
-            this.allTracks.flatMap(g =>
-              g.tracks.map(s => [s.conf.trackId, s.conf]),
-            ),
+        get trackSourcesById() {
+          return new Map(
+            [
+              ...this.allTracks.flatMap(g => g.tracks),
+              ...this.mainGroupTracks,
+            ].map(s => [s.conf.trackId, s]),
           )
-          for (const { conf } of this.mainGroupTracks) {
-            byId.set(conf.trackId, conf)
-          }
-          return byId
+        },
+        /**
+         * #getter
+         * the config of each of trackSourcesById
+         */
+        get allTrackConfigurationMap() {
+          return new Map(
+            [...this.trackSourcesById].map(([id, { conf }]) => [id, conf]),
+          )
         },
         /**
          * #getter
@@ -771,25 +777,6 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
        */
       isSelected(trackId: string) {
         return this.selectionSet.has(trackId)
-      },
-      /**
-       * #getter
-       * filters out tracks that are not in the favorites group
-       */
-      get favoriteTracks() {
-        return self.favorites
-          .map(t => self.allTrackConfigurationMap.get(t))
-          .filter(notEmpty)
-      },
-
-      /**
-       * #getter
-       * filters out tracks that are not in the recently used group
-       */
-      get recentlyUsedTracks() {
-        return self.recentlyUsed
-          .map(t => self.allTrackConfigurationMap.get(t))
-          .filter(notEmpty)
       },
       /**
        * #getter
@@ -924,11 +911,8 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       get flatList(): TreeNode[] {
         const { trackList, listedTrackOrder = [] } = self
         const { keptIds } = self.trackTable
-        const sources = new Map(
-          self.allTracks.flatMap(s => s.tracks.map(t => [t.conf.trackId, t])),
-        )
         const tracks = listedTrackOrder
-          .map(id => sources.get(id))
+          .map(id => self.trackSourcesById.get(id))
           .filter(notEmpty)
           .filter(t => keptIds?.has(t.conf.trackId) ?? true)
           .map(t => ({
@@ -1042,6 +1026,15 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
         },
         /**
          * #action
+         * collapses or expands several categories as one change
+         */
+        setCategoriesCollapsed(ids: string[], collapsed: boolean) {
+          for (const id of ids) {
+            this.setCategoryCollapsed(id, collapsed)
+          }
+        },
+        /**
+         * #action
          * folder and collapsed are the same slot, so leaving folder mode
          * always yields an expanded category
          */
@@ -1099,11 +1092,14 @@ export default function stateTreeFactory(pluginManager: PluginManager) {
       // untouched visit as already visited, though, and skips its defaults
       function loadCategoryModes(assemblyNames: string[], viewType: string) {
         self.clearCategoryModes()
-        for (const [id, collapsed] of localStorageGetJSON<[string, boolean][]>(
+        const stored = localStorageGetJSON<unknown>(
           scopedK('collapsedCategories', assemblyNames, viewType),
           [],
-        )) {
-          self.setCategoryMode(id, collapsed ? 'collapsed' : 'expanded')
+        )
+        for (const entry of Array.isArray(stored) ? stored : []) {
+          if (Array.isArray(entry) && typeof entry[0] === 'string') {
+            self.setCategoryMode(entry[0], entry[1] ? 'collapsed' : 'expanded')
+          }
         }
         // applied last: folder wins over a collapse recorded for the same
         // category, the two can't both be in effect

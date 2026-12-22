@@ -35,7 +35,8 @@ const useStyles = makeStyles()(theme => ({
 }))
 
 // a Favorites or Recent group row stays over its empty list, with the line
-// that says so inside it
+// that says so inside it; a connection's row stays over a filter that keeps
+// nothing
 const TrackTree = observer(function TrackTree({
   model,
   height,
@@ -44,12 +45,15 @@ const TrackTree = observer(function TrackTree({
   height: number
 }) {
   const { classes, cx } = useStyles()
-  const { rows, trackList, hierarchy, treeHeight } = model
+  const { rows, trackList, treeHeight } = model
+  const { allRows, matchCounts } = model.trackTable
+  const inGroup = trackList !== 'all'
   const empty =
     rows.length === 0 ||
-    (trackList !== 'all' && hierarchy.children[0]?.children.length === 0)
+    matchCounts?.matched === 0 ||
+    (inGroup && allRows.length === 0)
   const message = empty
-    ? model.trackTable.allRows.length > 0
+    ? allRows.length > 0
       ? noMatchingTracksMessage
       : model.emptyListMessage
     : undefined
@@ -65,7 +69,7 @@ const TrackTree = observer(function TrackTree({
         <Typography
           variant="body2"
           color="textSecondary"
-          className={cx(classes.empty, rows.length > 0 && classes.emptyInGroup)}
+          className={cx(classes.empty, inGroup && classes.emptyInGroup)}
         >
           {message}
         </Typography>

@@ -17,7 +17,8 @@ import type { MenuItem } from '@jbrowse/core/ui'
 
 function clearListMenuItems(model: HierarchicalTrackSelectorModel) {
   const session = getSession(model)
-  return model.trackList === 'favorites' && model.favoriteTracks.length > 0
+  const hasTracks = model.listedTrackConfigurations.length > 0
+  return hasTracks && model.trackList === 'favorites'
     ? [
         {
           label: 'Clear favorites',
@@ -35,7 +36,7 @@ function clearListMenuItems(model: HierarchicalTrackSelectorModel) {
           },
         },
       ]
-    : model.trackList === 'recent' && model.recentlyUsedTracks.length > 0
+    : hasTracks && model.trackList === 'recent'
       ? [
           {
             label: 'Clear recently used',
