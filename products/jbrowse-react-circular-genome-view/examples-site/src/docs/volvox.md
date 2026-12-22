@@ -1,5 +1,5 @@
 ```bash
-npm install @jbrowse/react-circular-genome-view2
+npm install @jbrowse/react-circular-genome-view2@next
 ```
 
 The props are read once, on mount; to drive the view afterwards, see

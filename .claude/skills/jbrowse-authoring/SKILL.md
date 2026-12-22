@@ -105,7 +105,7 @@ Four things carry all the weight:
 ## Validate before opening
 
 ```bash
-npm install -g @jbrowse/cli   # if it isn't already
+npm install -g @jbrowse/cli@next   # if it isn't already
 jbrowse validate config.json
 # --json for machine-readable output; exits 1 when there are errors
 ```

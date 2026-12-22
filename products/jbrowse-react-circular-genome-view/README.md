@@ -8,8 +8,8 @@ Docs and live examples: https://jbrowse.org/storybook/cgv/
 ## Install
 
 ```
-yarn add @jbrowse/react-circular-genome-view2
-npm install @jbrowse/react-circular-genome-view2 --legacy-peer-deps
+yarn add @jbrowse/react-circular-genome-view2@next
+npm install @jbrowse/react-circular-genome-view2@next --legacy-peer-deps
 ```
 
 `--legacy-peer-deps` silences npm's peer-dep warnings.

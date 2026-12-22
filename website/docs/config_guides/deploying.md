@@ -20,10 +20,10 @@ the whole site behind a login: [](/docs/config_guides/behind_a_login).
 ## The minimal deployment
 
 ```bash
-npx @jbrowse/cli create jbrowse-web
+npx @jbrowse/cli@next create jbrowse-web
 cd jbrowse-web
-npx @jbrowse/cli add-assembly https://example.com/hg38.fa.gz --name hg38
-npx @jbrowse/cli add-track https://example.com/sample.bam --trackId ngs-reads --name "NGS reads" --assemblyNames hg38
+npx @jbrowse/cli@next add-assembly https://example.com/hg38.fa.gz --name hg38
+npx @jbrowse/cli@next add-track https://example.com/sample.bam --trackId ngs-reads --name "NGS reads" --assemblyNames hg38
 npx serve .         # or copy the folder into your Nginx image or bucket
 ```
 

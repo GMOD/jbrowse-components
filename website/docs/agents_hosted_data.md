@@ -55,8 +55,8 @@ GenArk accession https://jbrowse.org/hubs/genark/<GCA|GCF>/<3>/<3>/<3>/<accessio
 ## Finding the assembly
 
 - The UCSC databases are the small, familiar set (`hg38`, `mm39`, `danRer11` and
-  a couple of hundred others), and `npx @jbrowse/img list` prints all of them
-  with their organism.
+  a couple of hundred others), and `npx @jbrowse/img@next list` prints all of
+  them with their organism.
 - The GenArk assemblies are the long tail, tens of thousands of them.
   `https://genomes.jbrowse.org/searchIndex.json` is the index the Desktop start
   screen searches: one row per assembly, as a bare array.
@@ -90,10 +90,10 @@ GCA_040938575.1   axolotl (Mex_15411 2024 genbank) UKY_AmexF1_1
 
 ```bash
 ## every track in one assembly, as trackId / type / name
-npx @jbrowse/img list hg38
+npx @jbrowse/img@next list hg38
 
 ## just the ones matching a filter, on id or display name
-npx @jbrowse/img list hg38 conservation
+npx @jbrowse/img@next list hg38 conservation
 ```
 
 ```text output
@@ -103,7 +103,7 @@ npx @jbrowse/img list hg38 conservation
   ...
 ```
 
-- `npx @jbrowse/capture list hg38 <filter>` prints the same thing.
+- `npx @jbrowse/capture@next list hg38 <filter>` prints the same thing.
 - With the config open in the app, `jb.session.trackCatalog` is the same
   catalog.
 - Hosted trackIds are prefixed with the assembly name (`hg38-clinvarMain`).
@@ -128,7 +128,7 @@ curl -s https://jbrowse.org/ucsc/hg38/config.json |
   view with nothing authored. `&tracks=` adds to the hub's own default session
   rather than replacing it, so the view opens with the tracks you named plus
   whichever the config already shows; a session spec gives exact control.
-- `npx @jbrowse/capture url --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated`
+- `npx @jbrowse/capture@next url --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated`
   builds that link, correctly encoded, without launching anything.
 
 ```text
@@ -138,7 +138,7 @@ https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/ucsc/hg38/config.j
 As an image, with no browser at all:
 
 ```bash
-npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --track hg38-phyloP100way \
+npx @jbrowse/img@next --genome hg38 --track hg38-ncbiRefSeqCurated --track hg38-phyloP100way \
   --loc BRCA1 --width 1200 --out brca1.png
 ```
 
@@ -178,8 +178,8 @@ builds no assembly.
   no spec `jb.addTrack({ location })` infers the track type from the extension
   and `view.launchTrack(trackId)` shows it.
 - From a script,
-  `npx @jbrowse/capture --genome hg38 --spec spec.json -o mine.png` opens it, or
-  `@jbrowse/capture url` prints it as a link.
+  `npx @jbrowse/capture@next --genome hg38 --spec spec.json -o mine.png` opens
+  it, or `@jbrowse/capture url` prints it as a link.
 - Your file must be reachable by the browser: a public URL with CORS enabled, or
   a local server.
 - Its refNames must match the assembly or one of the hub's aliases, so a VCF

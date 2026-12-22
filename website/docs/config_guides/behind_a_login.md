@@ -62,9 +62,9 @@ another second factor. Two of the methods do that:
 | `https://mysite.org/jbrowse/` | `https://data.mysite.org/` | no, different origin |
 | `https://mysite.org/jbrowse/` | an S3 or other bucket URL  | no, different origin |
 
-The method guides assume the folder `npx @jbrowse/cli create` makes, with the
-data files in a `data/` folder beside `config.json` and the tracks pointing at
-them by relative URL (`data/sample.bam`).
+The method guides assume the folder `npx @jbrowse/cli@next create` makes, with
+the data files in a `data/` folder beside `config.json` and the tracks pointing
+at them by relative URL (`data/sample.bam`).
 
 ## Checking the login covers the data
 

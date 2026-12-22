@@ -1,5 +1,5 @@
 ```bash
-npm install @jbrowse/react-app2
+npm install @jbrowse/react-app2@next
 ```
 
 ```js

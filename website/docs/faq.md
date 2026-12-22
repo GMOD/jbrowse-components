@@ -80,8 +80,9 @@ The release contains no config.json, so `upgrade` leaves yours in place.
 
 ### How do I install or update the @jbrowse/cli tool
 
-`npm install -g @jbrowse/cli`, and the same command updates it. The CLI prepares
-your config.json and **runs no server-side code**. [CLI reference](/docs/cli)
+`npm install -g @jbrowse/cli@next`, and the same command updates it. The CLI
+prepares your config.json and **runs no server-side code**.
+[CLI reference](/docs/cli)
 
 ### What does my web server need to do
 

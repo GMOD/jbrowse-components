@@ -124,8 +124,8 @@ test('a composed figure is one command per frame, then the stacking', () => {
 test('a composite of composites stacks its rows, and owns up to its own callouts', () => {
   const agent = compositeAgent('sheet')!
   expect(agent.frames.map(f => f.command)).toEqual([
-    "npx @jbrowse/img breakpoint \\\n  --loc chr3:1-2 \\\n  --track x height:130 \\\n  --out frame-1.png",
-    'npx @jbrowse/img --loc chr10:5-6 \\\n  --out frame-2.png',
+    "npx @jbrowse/img@next breakpoint \\\n  --loc chr3:1-2 \\\n  --track x height:130 \\\n  --out frame-1.png",
+    'npx @jbrowse/img@next --loc chr10:5-6 \\\n  --out frame-2.png',
     expect.stringContaining('-o frame-3.png'),
   ])
   expect(agent.stack).toBe(

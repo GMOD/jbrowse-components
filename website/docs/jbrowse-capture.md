@@ -16,7 +16,7 @@ Works only on JBrowse v5 or later instances.
 :::
 
 ```bash
-npx @jbrowse/capture --genome hg38 --loc BRCA1 \
+npx @jbrowse/capture@next --genome hg38 --loc BRCA1 \
   --track hg38-ncbiRefSeqCurated --track hg38-phyloP100way -o brca1.png
 ```
 
@@ -33,7 +33,7 @@ The command line is the one
 from [@jbrowse/launch-args](https://www.npmjs.com/package/@jbrowse/launch-args):
 
 ```bash
-npx @jbrowse/capture --genome hg38 --loc EGFR \
+npx @jbrowse/capture@next --genome hg38 --loc EGFR \
   --track ncbiRefSeqCurated height:200 --view axis.grid=false -o egfr.png
 ```
 
@@ -313,7 +313,7 @@ cat > callouts.json <<'JSON'
   }
 ]
 JSON
-npx @jbrowse/capture --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated \
+npx @jbrowse/capture@next --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated \
   --annotations callouts.json -o brca1.png
 ```
 

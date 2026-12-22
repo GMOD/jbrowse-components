@@ -30,7 +30,7 @@ fs.writeFileSync('config.json', JSON.stringify(config, null, 2))
 The command line tools can be installed globally using `npm` as follows
 
 ```bash
-$ npm install -g @jbrowse/cli
+$ npm install -g @jbrowse/cli@next
 ```
 
 A CLI tool called `jbrowse` should then be available in the path. You can test
@@ -43,10 +43,10 @@ $ jbrowse --version
 To run a command once without installing, use npx:
 
 ```bash
-npx @jbrowse/cli create myfolder
+npx @jbrowse/cli@next create myfolder
 ```
 
-In most cases, install the tools globally with `npm install @jbrowse/cli -g`.
+In most cases, install the tools globally with `npm install @jbrowse/cli@next -g`.
 
 ```text
 

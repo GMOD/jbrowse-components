@@ -103,7 +103,6 @@ function assertReleasableTree() {
 function assertReleasePathsClean() {
   const paths = [
     'CHANGELOG.md',
-    'website/src/config.ts',
     'website/blog',
     DRAFTS_DIR,
     ...workspaceManifests(ROOT),
@@ -293,13 +292,12 @@ function waitForPushCi(sha: string, waitMs: number) {
 
 // A prerelease ships packages and binaries but is not "the release": it gets no
 // blog post (so no announcement, and releasenotes.ts finds nothing for the
-// GitHub release body), no CHANGELOG entry, and must not move currentVersion,
-// which drives the download page's asset links.
+// GitHub release body), no CHANGELOG entry, and no CHANGELOG entry.
 //
 // Split read-then-write on purpose. Both of these can fail — a missing draft, a
 // gh that isn't authenticated — and the write half is followed immediately by a
 // commit, tag and push, so a throw *between* writes leaves the tree half
-// released: currentVersion moved, the draft deleted, no post. Everything that
+// released: the changelog written, the draft deleted, no post. Everything that
 // can fail is done here, before the first byte is written.
 function readReleaseDocs(releaseTag: string, changelogSince: string[]) {
   const paths = releaseDraftPaths(releaseTag)
@@ -420,11 +418,6 @@ function writeReleaseDocs({
   const post = path.join('website/blog', releasePostFilename(releaseTag, date))
   writeUnder(
     destDir,
-    'website/src/config.ts',
-    `export const currentVersion = '${releaseTag}'\n`,
-  )
-  writeUnder(
-    destDir,
     'CHANGELOG.md',
     `${changelog}\n\n${fs.readFileSync('CHANGELOG.md', 'utf8')}`,
   )
@@ -441,7 +434,7 @@ function writeReleaseDocs({
     }),
   )
   return {
-    written: ['website/src/config.ts', 'CHANGELOG.md', post],
+    written: ['CHANGELOG.md', post],
     deleted: consumed,
     post,
   }
@@ -584,7 +577,7 @@ function main() {
   if (docs) {
     console.log('Writing release docs...')
   } else {
-    console.log('  skipping blog post, changelog, and currentVersion bump')
+    console.log('  skipping blog post and changelog')
   }
   const destDir = dryRun
     ? fs.mkdtempSync(path.join(os.tmpdir(), 'jbrowse-release-'))

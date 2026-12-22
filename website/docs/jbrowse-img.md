@@ -23,7 +23,7 @@ Install the `@jbrowse/img` package from npm; with a typical Node setup this puts
 a `jb2export` command on your PATH.
 
 ```bash
-npm install -g @jbrowse/img
+npm install -g @jbrowse/img@next
 ```
 
 If you are a developer and want to modify the code, see the
@@ -1260,8 +1260,8 @@ jb2export --config data/config.json \
   --loc 1:1,000,000-1,100,000
 ```
 
-The jbrowse CLI tool (e.g. npm install -g @jbrowse/cli) refers to "uri" paths by
-default, but you replace them with localPath like this
+The jbrowse CLI tool (e.g. npm install -g @jbrowse/cli@next) refers to "uri"
+paths by default, but you replace them with localPath like this
 
 ```js
 

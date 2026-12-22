@@ -10,8 +10,8 @@ Docs and live examples: https://jbrowse.org/storybook/app/
 ## Install
 
 ```
-yarn add @jbrowse/react-app2
-npm install @jbrowse/react-app2 --legacy-peer-deps
+yarn add @jbrowse/react-app2@next
+npm install @jbrowse/react-app2@next --legacy-peer-deps
 ```
 
 `--legacy-peer-deps` silences npm's peer-dep warnings.

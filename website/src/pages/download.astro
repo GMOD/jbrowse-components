@@ -1,7 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components'
 
-import { currentVersion } from '../config.ts'
+import { currentVersion, isPrerelease, lastStableVersion } from '../config.ts'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { baseUrl } from '../lib/base-url.ts'
 import btn from '../styles/button.module.css'
@@ -61,6 +61,15 @@ const embeddedComponents = [
     <p class="release">
       Current release {currentVersion} ·{' '}
       <a href={releaseNotes}>release notes</a>
+      {isPrerelease && (
+        <>
+          {' '}
+          · a release candidate; the last stable release is{' '}
+          <a href={`${releases}/tag/${lastStableVersion}`}>
+            {lastStableVersion}
+          </a>
+        </>
+      )}
     </p>
 
     <h2>JBrowse Desktop</h2>
@@ -89,12 +98,9 @@ const embeddedComponents = [
       On Linux, <code>chmod a+x</code> the AppImage before running it.
     </p>
     <p class="caption">
-      macOS builds are notarized by Apple.{' '}
-      {currentVersion.startsWith('v4.')
-        ? `The ${currentVersion} Windows installer is signed by the Evolutionary Software Foundation. The JBrowse 5 betas for Windows are not signed yet.`
-        : 'Windows builds are not code-signed yet.'}{' '}
-      If Windows says it protected your PC, choose More info, then Run anyway.
-      See the{' '}
+      macOS builds are notarized by Apple. The Windows installer is not
+      code-signed yet. If Windows says it protected your PC, choose More info,
+      then Run anyway. See the{' '}
       <a href={`${baseUrl}/code-signing-policy/`}>code signing policy</a>, or{' '}
       <a href={releases}>all releases</a> for older versions.
     </p>
@@ -105,7 +111,7 @@ const embeddedComponents = [
       a folder of static files, and the JBrowse CLI creates it and adds
       assemblies and tracks to its config:
     </p>
-    <pre><code>npm install -g @jbrowse/cli
+    <pre><code>npm install -g @jbrowse/cli@next
 jbrowse create jbrowse2</code></pre>
     <p>
       Then follow the{' '}
@@ -118,12 +124,12 @@ jbrowse create jbrowse2</code></pre>
       <li>
         <a href={`${baseUrl}/docs/jbrowse-img/`}>@jbrowse/img</a> draws a view
         to an image with no browser:{' '}
-        <code class="cmd">npm install -g @jbrowse/img</code>
+        <code class="cmd">npm install -g @jbrowse/img@next</code>
       </li>
       <li>
         <a href={`${baseUrl}/docs/jbrowse-capture/`}>@jbrowse/capture</a> opens
         a view in headless Chrome and screenshots it once it has finished
-        drawing: <code class="cmd">npx @jbrowse/capture</code>
+        drawing: <code class="cmd">npx @jbrowse/capture@next</code>
       </li>
     </ul>
 

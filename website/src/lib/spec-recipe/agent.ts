@@ -118,7 +118,7 @@ export function agentBrief(decoded: DecodedSpec): string {
     `- Config it loads: ${new URL(decoded.config, decoded.base).href}`,
     ...(tracks.length ? ['- Tracks:', ...tracks.map(t => `  ${t}`)] : []),
     '',
-    `Docs: ${DOCS}agents_authoring/ (writing a config), ${DOCS}agents/ (driving a running JBrowse). Use the jbrowse-authoring, jbrowse-hosted-data and jbrowse-capture skills if you have them. Check any config with \`npx @jbrowse/cli validate\`, then render it and look: a config that loads is not yet a track that drew.`,
+    `Docs: ${DOCS}agents_authoring/ (writing a config), ${DOCS}agents/ (driving a running JBrowse). Use the jbrowse-authoring, jbrowse-hosted-data and jbrowse-capture skills if you have them. Check any config with \`npx @jbrowse/cli@next validate\`, then render it and look: a config that loads is not yet a track that drew.`,
     '',
     'The session spec that draws the view:',
     JSON.stringify(decoded.spec, null, 2),
@@ -223,7 +223,7 @@ export function captureFrame(
     command: [
       ...heredoc(files.session, spec),
       ...(callouts.length ? heredoc(files.callouts, callouts) : []),
-      `npx @jbrowse/capture --instance ${instance} \\`,
+      `npx @jbrowse/capture@next --instance ${instance} \\`,
       `  --config ${new URL(config, base).href} \\`,
       ...(frame ? [`  --width ${frame.width} --height ${frame.height} \\`] : []),
       ...(waitFlags.length ? [`  ${waitFlags.join(' ')} \\`] : []),
@@ -237,7 +237,7 @@ export function captureFrame(
 function imgFrame(args: string[], image: string): AgentFrame {
   const words = [...args, '--out', image].map(quote)
   return {
-    command: `npx @jbrowse/img ${words
+    command: `npx @jbrowse/img@next ${words
       .map((word, i) => (i > 0 && word.startsWith('--') ? `\\\n  ${word}` : word))
       .join(' ')}`,
     notes: [],

@@ -37,8 +37,8 @@ in one Node process and awaits its own promises: a real fetch error throws, and
 a resolved render means the data landed.
 
 ```bash
-npx @jbrowse/capture --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o out.png
-npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out out.png
+npx @jbrowse/capture@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o out.png
+npx @jbrowse/img@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out out.png
 ```
 
 Both take `--genome` (a hosted assembly), `--config <url>`, `--loc` (locstring,
@@ -46,8 +46,8 @@ or a gene name where the config has a text index), repeatable `--track` with
 settings after it (`--track ncbiRefSeqCurated height:200`), and `--view`
 settings (`--view axis.grid=false`): one grammar, `@jbrowse/launch-args`. Both
 take a session spec as `--spec <file.json>`, and `--session <file.json>` opens a
-session saved with File → Export session. `npx @jbrowse/capture --help` for the
-rest.
+session saved with File → Export session. `npx @jbrowse/capture@next --help` for
+the rest.
 
 ## Where the app comes from
 
@@ -63,7 +63,7 @@ data from one directory and point capture at it:
 jbrowse create jbrowse2
 jbrowse add-track sample.bam --load copy --out jbrowse2   # trackId = "sample"
 npx serve -S jbrowse2                                     # http://localhost:3000
-npx @jbrowse/capture --instance http://localhost:3000 \
+npx @jbrowse/capture@next --instance http://localhost:3000 \
   --config http://localhost:3000/config.json --assembly hg38 \
   --loc chr17:43,044,000-43,126,000 --track sample -o out.png
 ```

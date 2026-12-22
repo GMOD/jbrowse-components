@@ -36,5 +36,5 @@ and neither spells the list itself.
 `products/jbrowse-web/src/addTrackFormats.test.ts` is the check over all of it:
 one filename per entry, compared between the app's guesser chain and the CLI.
 
-This package carries no dependencies on purpose: `npm i -g @jbrowse/cli` should
-install a CLI, not a copy of the app.
+This package carries no dependencies on purpose: `npm i -g @jbrowse/cli@next`
+should install a CLI, not a copy of the app.

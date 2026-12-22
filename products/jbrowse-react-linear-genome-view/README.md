@@ -8,8 +8,8 @@ Docs and live examples: https://jbrowse.org/storybook/lgv/
 ## Install
 
 ```
-yarn add @jbrowse/react-linear-genome-view2
-npm install @jbrowse/react-linear-genome-view2 --legacy-peer-deps
+yarn add @jbrowse/react-linear-genome-view2@next
+npm install @jbrowse/react-linear-genome-view2@next --legacy-peer-deps
 ```
 
 `--legacy-peer-deps` silences npm's peer-dep warnings.

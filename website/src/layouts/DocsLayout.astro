@@ -7,8 +7,6 @@ import DocsSidebarNav from '../components/DocsSidebarNav.astro'
 import TableOfContents from '../components/TableOfContents.astro'
 import { baseUrl } from '../lib/base-url.ts'
 import { entrySlug } from '../lib/docs-sidebar.ts'
-import { renderMarkdown } from '../lib/markdown.ts'
-import { tutorialBetaNotice } from '../lib/tutorial-beta-notice.ts'
 import prose from '../styles/prose.module.css'
 import SidebarLayout from './SidebarLayout.astro'
 
@@ -35,10 +33,6 @@ const mdHref = isRealDoc
   : undefined
 // every tutorial gets the same feedback line, so no page carries its own copy
 const isTutorial = isRealDoc && currentSlug.startsWith('tutorials/')
-const betaNotice =
-  tutorialBetaNotice && (isTutorial || currentSlug === 'tutorials')
-    ? await renderMarkdown(tutorialBetaNotice)
-    : undefined
 const firstVideo = videos[0]
 const soleVideo = videos.length === 1 ? firstVideo : undefined
 const tourCount = videos.filter(video => video.tourUrl).length
@@ -95,7 +89,6 @@ const tourCount = videos.filter(video => video.tourUrl).length
         )}
       </nav>
     )}
-    {betaNotice && <Fragment set:html={betaNotice.html} />}
     <slot />
     {isTutorial && (
       <p class="tutorial-feedback">

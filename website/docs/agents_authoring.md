@@ -89,15 +89,15 @@ script there are two tools:
 
 ```bash
 ## the real app
-npx @jbrowse/capture --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o brca1.png
+npx @jbrowse/capture@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o brca1.png
 
 ## a static render
-npx @jbrowse/img --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out brca1.png
+npx @jbrowse/img@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out brca1.png
 
 ## your own config, or a whole session spec
-npx @jbrowse/capture --config https://example.org/config.json --assembly mygenome \
+npx @jbrowse/capture@next --config https://example.org/config.json --assembly mygenome \
   --loc "chr3:25,325,000-25,361,000" --track my_track -o out.png
-npx @jbrowse/capture --genome hg38 --spec spec.json -o out.png
+npx @jbrowse/capture@next --genome hg38 --spec spec.json -o out.png
 ```
 
 - `--genome` names a [hosted assembly](/docs/agents_hosted_data), `--config` any

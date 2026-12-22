@@ -86,7 +86,7 @@ export interface Recipe {
   python?: string
   // the same view as a React component, absent where the notebook snippet is
   embed?: string
-  // a prompt handing a coding agent this view, and the `npx @jbrowse/capture`
+  // a prompt handing a coding agent this view, and the `npx @jbrowse/capture@next`
   // invocation that rebuilds the figure
   agent: AgentRecipe
   // the @jbrowse/img command drawing a one-view figure without a browser

@@ -150,7 +150,7 @@ component:
 pnpm add @jbrowse/react-linear-genome-view2@next @jbrowse/display-ui@next @jbrowse/core@next mobx mobx-react react react-dom
 ```
 
-The `next` tag is the v5 beta, and `latest` is v4, which has no
+The `next` tag is the v5 release candidate, and `latest` is v4, which has no
 `@jbrowse/display-ui/embed`. Pin the exact version. An example that imports a
 `@jbrowse/plugin-*` package needs that package added the same way. The
 [examples](https://jbrowse.org/storybook/byo/) build from the main branch, so

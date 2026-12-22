@@ -25,7 +25,7 @@ If you have samtools and tabix installed, swap in your own filenames. The
 sections below take the same steps one at a time.
 
 ```bash
-npm install -g @jbrowse/cli
+npm install -g @jbrowse/cli@next
 jbrowse create jbrowse2            # download JBrowse into ./jbrowse2
 
 samtools faidx genome.fa
@@ -76,7 +76,7 @@ into a new `jbrowse2` folder:
 ```bash
 mkdir my-browser
 cd my-browser
-npm install -g @jbrowse/cli
+npm install -g @jbrowse/cli@next
 jbrowse create jbrowse2
 ```
 
@@ -299,21 +299,21 @@ The command-line tool and the JBrowse folder upgrade separately. Your data and
 `config.json` stay in place:
 
 ```bash
-npm install -g @jbrowse/cli
+npm install -g @jbrowse/cli@next
 jbrowse upgrade jbrowse2
 ```
 
 Then copy the folder to your web server again.
 
-### Beta and nightly versions
+### Release candidates and nightly versions
 
-`jbrowse create` and `jbrowse upgrade` install the newest release. Either one
-takes a flag for a newer build:
+The `@next` CLI installs the newest JBrowse 5 release, release candidates
+included. Either command takes a flag for another build:
 
 ```bash
 jbrowse upgrade jbrowse2 --nightly           # today's development build
 jbrowse create --listVersions                # every release and beta
-jbrowse upgrade jbrowse2 --tag v5.0.0-rc.1   # one version from that list
+jbrowse upgrade jbrowse2 --tag v5.0.0-rc.2   # one version from that list
 ```
 
 ## See also

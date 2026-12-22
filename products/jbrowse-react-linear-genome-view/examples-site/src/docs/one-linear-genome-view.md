@@ -1,5 +1,5 @@
 ```bash
-npm install @jbrowse/react-linear-genome-view2
+npm install @jbrowse/react-linear-genome-view2@next
 ```
 
 The view renders on the client only: in Next.js, load it through `next/dynamic`

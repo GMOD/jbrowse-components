@@ -7,7 +7,6 @@ import { docId, docUrl, normalizeDocUrl, slugFilename } from './doc-slug.ts'
 import { plainReferenceMarkdown } from './plain-reference-markdown.ts'
 import { withDerivedForms } from './raw-markdown-derived.ts'
 import { seeAlsoMarkdown } from './remark-see-also.ts'
-import { tutorialBetaNotice } from './tutorial-beta-notice.ts'
 
 import type { Root } from 'mdast'
 
@@ -73,7 +72,7 @@ export async function rawDocPages({
 }
 
 export function rawPageMarkdown(
-  { rel, body, slug, title }: { rel: string; body: string; slug: string; title: string },
+  { rel, body, title }: { rel: string; body: string; slug: string; title: string },
   {
     origin,
     parse,
@@ -84,15 +83,11 @@ export function rawPageMarkdown(
     titleOf: (url: string) => string | undefined
   },
 ) {
-  const notice =
-    tutorialBetaNotice && slug.startsWith('tutorials/')
-      ? `${tutorialBetaNotice}\n\n`
-      : ''
   const text = /^(config|models)\//.test(rel)
     ? plainReferenceMarkdown(body)
     : withDerivedForms(body, parse(body))
   const linked = seeAlsoMarkdown(text, titleOf)
-  return `# ${title}\n\n${retargetCodeBaseInMarkdown(absolutizeMarkdownLinks(notice + linked.trimStart(), origin))}\n`
+  return `# ${title}\n\n${retargetCodeBaseInMarkdown(absolutizeMarkdownLinks(linked.trimStart(), origin))}\n`
 }
 
 export async function emitRawMarkdown({

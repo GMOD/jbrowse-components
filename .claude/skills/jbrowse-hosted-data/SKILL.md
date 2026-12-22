@@ -46,9 +46,9 @@ digit fan-out, searching the tens of thousands of GenArk assemblies
 ## Find the track
 
 ```bash
-npx @jbrowse/img list                  # every hosted UCSC assembly
-npx @jbrowse/img list hg38             # its tracks: trackId / type / name
-npx @jbrowse/img list hg38 clinvar     # filtered on id or display name
+npx @jbrowse/img@next list                  # every hosted UCSC assembly
+npx @jbrowse/img@next list hg38             # its tracks: trackId / type / name
+npx @jbrowse/img@next list hg38 clinvar     # filtered on id or display name
 ```
 
 Or read the config directly:
@@ -67,7 +67,7 @@ Pass `--genome <name>` to `@jbrowse/img` or `@jbrowse/capture` (the
 `jbrowse-capture` skill). For a link:
 
 ```bash
-npx @jbrowse/capture url --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated
+npx @jbrowse/capture@next url --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated
 ```
 
 The link is a plain
@@ -112,7 +112,7 @@ data as a session track, nothing written to disk.
 ```
 
 ```bash
-npx @jbrowse/capture --genome hg38 --spec spec.json -o mine.png
+npx @jbrowse/capture@next --genome hg38 --spec spec.json -o mine.png
 ```
 
 `assemblyNames` names the hub's assembly; the view's `tracks` mixes a hosted id

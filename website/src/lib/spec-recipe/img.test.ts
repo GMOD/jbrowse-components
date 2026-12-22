@@ -70,7 +70,7 @@ test("a track's band and filter members reach the command nested", () => {
 test('a comparative view renders its own spec through its subcommand', () => {
   const view = { type: 'DotplotView', views: [{ assembly: 'a' }, { assembly: 'b' }] }
   const { command } = imgRecipe({ views: [view] }, config, undefined)!
-  expect(command).toContain('npx @jbrowse/img dotplot --config')
+  expect(command).toContain('npx @jbrowse/img@next dotplot --config')
   expect(command).toContain('--spec session.json')
   expect(command).toContain(JSON.stringify({ views: [view] }, null, 2))
 })

@@ -197,7 +197,7 @@ test("the brief leaves the goal to the reader and names the view's tracks", () =
   expect(brief).toMatch(
     /- .*volvox_cram.*AlignmentsTrack, a CRAM file .*drawn as LinearAlignmentsDisplay/,
   )
-  expect(brief).toContain('npx @jbrowse/cli validate')
+  expect(brief).toContain('npx @jbrowse/cli@next validate')
   expect(JSON.parse(brief.slice(brief.indexOf('{')))).toEqual(spec)
 })
 

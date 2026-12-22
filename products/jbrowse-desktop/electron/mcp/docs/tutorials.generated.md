@@ -74,13 +74,10 @@ Page: https://jbrowse.org/jb2/docs/tutorials/alu_age/
 
 ## Phased trio analysis (1000 Genomes)
 
-Paint a child's inherited haplotype blocks from hap-ibd IBD segments, one row per parental copy, and read the crossovers off the track
+Paint a child's inherited haplotype blocks from hap-ibd IBD segments, one row per parental copy, and find candidate crossovers on the track
 
 Page: https://jbrowse.org/jb2/docs/tutorials/analyze_trio/
 
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988976/HG02024.final.cram
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242041/HG02026.final.cram
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242042/HG02025.final.cram
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/demos/kgp-trio/HG02024.chr1_CFHR.cram
 - https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
@@ -858,8 +855,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/population_genomics/
 - https://jbrowse.org/demos/popgen/dgrp_In2Lt_samples.tsv
 - https://jbrowse.org/demos/popgen/dgrp_In2Lt_sv.vcf.gz
 - https://jbrowse.org/demos/popgen/fst_In2Lt.bw
-- https://jbrowse.org/demos/popgen/pi_INV.bw
-- https://jbrowse.org/demos/popgen/pi_STD.bw
 - https://jbrowse.org/demos/popgen/pi_all.bw
 - https://jbrowse.org/demos/popgen/pi_ratio_In2Lt.bw
 - https://jbrowse.org/demos/popgen/sites_all.bw
