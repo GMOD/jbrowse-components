@@ -3183,7 +3183,7 @@ export const figureFrames: Record<
   },
   "paper/sv_scaffold_overview": {
     "width": 820,
-    "height": 478,
+    "height": 514,
     "timeout": 180000
   },
   "pangenome/pggb_bubble_tier": {
