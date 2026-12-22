@@ -61,7 +61,7 @@ export function transcriptCoords(
     if (glyphType !== 'ProcessedTranscript') {
       return undefined
     }
-    spans = [...transcribedSpans(feature), ...stopCodon]
+    spans = transcribedSpans(feature)
   }
   const merged = mergeSpans(spans)
   if (

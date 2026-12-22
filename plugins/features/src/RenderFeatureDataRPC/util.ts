@@ -1,7 +1,7 @@
 import type { Feature } from '@jbrowse/core/util'
 
 const MAX_LABEL_LENGTH = 50
-const UTR_REGEX = /(\bUTR|_UTR|untranslated[_\s]region)\b/i
+const UTR_REGEX = /(\b[35]?UTR|_UTR|untranslated[_\s]region)\b/i
 
 // The unit `truncateLabel` cuts on. Not UTF-16 units, which split a surrogate
 // pair, and not code points, which split a combining sequence or an emoji ZWJ

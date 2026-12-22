@@ -160,3 +160,82 @@ test('with no exons, a side a UTR row touches implies nothing, since its gaps ma
     ),
   ).toEqual([])
 })
+
+// A GTF writes the stop codon outside its CDS and UTR rows alike, and AUGUSTUS
+// or a trimmed file may carry no exon rows to fill it from.
+describe('stop_codon rows with no exons imply what the exons would', () => {
+  type Row = [type: string, start: number, end: number]
+  const utrRows = (rows: Row[], strand: number) =>
+    impliedUTRs(
+      transcript(
+        rows.map(([type, start, end]) =>
+          strand === -1
+            ? { type, start: 300 - end, end: 300 - start }
+            : { type, start, end },
+        ),
+        { start: 0, end: 300, strand },
+      ),
+    )
+      .map(u => [u.start, u.end, u.type])
+      .sort((a, b) => Number(a[0]) - Number(b[0]))
+
+  const whole: Row[] = [
+    ['CDS', 60, 100],
+    ['CDS', 200, 230],
+    ['stop_codon', 230, 233],
+  ]
+  const split: Row[] = [
+    ['CDS', 60, 98],
+    ['stop_codon', 98, 100],
+    ['stop_codon', 200, 201],
+  ]
+  const exons: Row[] = [
+    ['exon', 0, 10],
+    ['exon', 50, 100],
+    ['exon', 200, 300],
+  ]
+  const fiveUTR: Row[] = [
+    ['5UTR', 0, 10],
+    ['5UTR', 50, 60],
+  ]
+
+  test.each([
+    ['beside a 3UTR row', [...whole, ['3UTR', 233, 300]], [[230, 233]]],
+    ['with no 3UTR row', whole, [[230, 300]]],
+    [
+      'split over an intron, beside a 3UTR row',
+      [...split, ['3UTR', 201, 300]],
+      [
+        [98, 100],
+        [200, 201],
+      ],
+    ],
+    [
+      'split over an intron, with no 3UTR row',
+      split,
+      [
+        [98, 100],
+        [200, 300],
+      ],
+    ],
+    [
+      'already inside the CDS',
+      [
+        ['CDS', 60, 100],
+        ['CDS', 200, 233],
+        ['stop_codon', 230, 233],
+      ],
+      [[233, 300]],
+    ],
+  ] as [string, Row[], [number, number][]][])('%s', (_name, rows, expected) => {
+    const all = [...fiveUTR, ...rows]
+    const plus = expected.map(([s, e]) => [s, e, 'three_prime_UTR'])
+    const minus = expected
+      .map(([s, e]) => [300 - e, 300 - s, 'three_prime_UTR'])
+      .reverse()
+    expect(utrRows(all, 1)).toEqual(plus)
+    expect(utrRows([...all, ...exons], 1)).toEqual(plus)
+    expect(utrRows(all, -1)).toEqual(minus)
+    expect(utrRows([...all, ...exons], -1)).toEqual(minus)
+  })
+})

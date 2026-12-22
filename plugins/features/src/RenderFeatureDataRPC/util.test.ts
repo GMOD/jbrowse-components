@@ -220,7 +220,14 @@ describe('isUTR', () => {
     expect(isUTR(createMockFeature({ type: 'untranslated region' }))).toBe(true)
   })
 
+  it('detects the 5UTR and 3UTR a GTF 2.2 file writes', () => {
+    expect(isUTR(createMockFeature({ type: '5UTR' }))).toBe(true)
+    expect(isUTR(createMockFeature({ type: '3UTR' }))).toBe(true)
+  })
+
   it('rejects non-UTR types', () => {
+    expect(isUTR(createMockFeature({ type: '15UTR' }))).toBe(false)
+    expect(isUTR(createMockFeature({ type: 'UTRome' }))).toBe(false)
     expect(isUTR(createMockFeature({ type: 'exon' }))).toBe(false)
     expect(isUTR(createMockFeature({ type: 'CDS' }))).toBe(false)
     expect(isUTR(createMockFeature({ type: 'mRNA' }))).toBe(false)

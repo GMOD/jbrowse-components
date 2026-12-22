@@ -1,5 +1,5 @@
-import { mergeSpans } from '../shared/mergeSpans.ts'
-import { getSubfeatures, isCDS, isExon, isUTR } from './util.ts'
+import { mergeSpans, subtractSpans } from '../shared/mergeSpans.ts'
+import { getSubfeatures, isCDS, isExon, isStopCodon, isUTR } from './util.ts'
 
 import type { Span } from '../shared/mergeSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
@@ -24,16 +24,41 @@ function utrType(strand: number, left: boolean): ImpliedUTR['type'] {
   return 'UTR'
 }
 
+const spanOf = (f: Feature): Span => [f.get('start'), f.get('end')]
+
+// Where a transcript with no exon rows is known to be transcribed past its
+// CDS: under its stop_codon rows, and out to its own bounds on a side no UTR
+// row touches, since a gap beside a UTR or CDS piece may be an intron.
+function transcribedPastCDS(
+  transcript: Feature,
+  subs: Feature[],
+  named: Span[],
+  [codeStart, codeEnd]: Span,
+) {
+  const [start, end] = spanOf(transcript)
+  const stopCodon = subs.filter(isStopCodon).map(spanOf)
+  const touched = (from: number, to: number) =>
+    named.some(([utrStart, utrEnd]) => utrStart < to && utrEnd > from)
+  const left = Math.min(codeStart, ...stopCodon.map(([s]) => s))
+  const right = Math.max(codeEnd, ...stopCodon.map(([, e]) => e))
+  return mergeSpans([
+    ...stopCodon,
+    ...(start < left && !touched(start, codeStart)
+      ? [[start, left] as const]
+      : []),
+    ...(right < end && !touched(codeEnd, end) ? [[right, end] as const] : []),
+  ])
+}
+
 /**
  * The untranslated stretches a coding transcript implies but does not name:
  * whatever of each exon lies outside the outer CDS bounds and under no UTR row.
  * Files often name one UTR and not the other, and a GTF's UTR rows leave out
  * the stop codon its CDS rows also leave out, so a side is filled piece by
- * piece rather than all or nothing. Where the transcript has no exons, its own
- * bounds are the only evidence, and only for a side no UTR row touches: the
- * gaps between CDS or UTR pieces may be introns. Exons are the authority where they exist, because
- * bounds overhanging the exon union would invent a UTR over untranscribed
- * sequence, which malformed but real GFF does.
+ * piece rather than all or nothing. Where the transcript has no exons,
+ * `transcribedPastCDS` stands in for them. Exons are the authority where they
+ * exist, because bounds overhanging the exon union would invent a UTR over
+ * untranscribed sequence, which malformed but real GFF does.
  *
  * The feature track draws these as synthesized subfeatures, the multiway
  * synteny lane draws them thin, and the transcript coordinates count them.
@@ -53,51 +78,29 @@ export function impliedUTRs(
   if (codeStart === Infinity) {
     return []
   }
-  const named = mergeSpans(
-    subs.filter(isUTR).map(u => [u.get('start'), u.get('end')] as const),
-  )
+  const named = subs.filter(isUTR).map(spanOf)
   const strand = transcript.get('strand') ?? 0
   const out: ImpliedUTR[] = []
-  const fill = (
-    source: Feature,
-    side: ImpliedUTR['side'],
-    start: number,
-    end: number,
-  ) => {
-    const pieces: Span[] = []
-    let cursor = start
-    for (const [utrStart, utrEnd] of named) {
-      if (utrStart >= end) {
-        break
-      }
-      if (utrEnd > cursor) {
-        if (utrStart > cursor) {
-          pieces.push([cursor, utrStart])
-        }
-        cursor = utrEnd
-      }
-    }
-    if (cursor < end) {
-      pieces.push([cursor, end])
-    }
-    const [first] = pieces
-    const untouched =
-      pieces.length === 1 && first![0] === start && first![1] === end
-    const kept = source !== transcript || untouched ? pieces : []
+  const fill = (source: Feature, side: ImpliedUTR['side'], span: Span) => {
     const type = utrType(strand, side === 'left')
-    for (const [s, e] of kept) {
-      out.push({ start: s, end: e, side, type, source })
+    for (const [start, end] of subtractSpans([span], named)) {
+      out.push({ start, end, side, type, source })
     }
   }
   const exons = subs.filter(isExon)
-  for (const piece of exons.length > 0 ? exons : [transcript]) {
-    const start = piece.get('start')
-    const end = piece.get('end')
+  const pieces: { source: Feature; span: Span }[] =
+    exons.length > 0
+      ? exons.map(source => ({ source, span: spanOf(source) }))
+      : transcribedPastCDS(transcript, subs, named, [codeStart, codeEnd]).map(
+          span => ({ source: transcript, span }),
+        )
+  for (const { source, span } of pieces) {
+    const [start, end] = span
     if (start < codeStart) {
-      fill(piece, 'left', start, Math.min(end, codeStart))
+      fill(source, 'left', [start, Math.min(end, codeStart)])
     }
     if (end > codeEnd) {
-      fill(piece, 'right', Math.max(start, codeEnd), end)
+      fill(source, 'right', [Math.max(start, codeEnd), end])
     }
   }
   return out
