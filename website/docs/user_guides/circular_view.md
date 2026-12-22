@@ -28,6 +28,18 @@ The view reads standard VCF/VCF.gz variant tracks. Chords are drawn from
 long-range records (`SVTYPE=BND` breakends and translocations). Single-locus
 deletions and duplications load but don't produce an informative chord.
 
+## Moving around the circle
+
+- **Zoom** with the wheel or a trackpad pinch, which keep the ring or chromosome
+  under the pointer in place, or with the buttons above the figure
+- **Rotate** by dragging, with a sideways swipe, or with the buttons, which on a
+  zoomed circle moves on to the next chromosome
+- **Click a chromosome** or its label for a menu that shows only it, hides it,
+  or opens it in a linear genome view with the circle's rings as tracks. **Show
+  all chromosomes**, there and in the view menu, brings the hidden ones back
+- **Reset view** undoes the zoom and the rotation; hidden chromosomes stay
+  hidden
+
 ## Rings
 
 A track whose display draws in the linear genome view draws on the circle as a
@@ -62,7 +74,8 @@ const ringView = {
 A multi-source quantitative track with its sources on rows gives each source a
 band inside one ring. The bands share the display's score domain and draw no
 axis or row labels, so name that domain where the bands are read against each
-other, and give each subtrack a `color` in the adapter to tell them apart.
+other, and give each subtrack a `color` in the adapter, which **Show legend**
+then lists by name.
 
 <Figure src="/img/circular_view/tumor_normal_rings.png" caption="A tumour and its matched normal as two bands of one multi-source quantitative track, with the SV truth set as chords." />
 
