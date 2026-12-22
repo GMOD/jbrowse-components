@@ -390,8 +390,10 @@
          could, and once it names plugins preloads the re-export registry's
          loader chunks (BootChunksPlugin lists them in #plugin-registry-chunks)
          and fetches each bundle's text, which PluginLoader's registry scan
-         then reads from the cache; src/prefetchConfig.ts adopts the config,
-         and its test pins this -->
+         then reads from the cache. An ES module's text names the chunks it
+         imports, so they download beside each other and not after it. None of
+         it runs before the plugins are trusted. src/prefetchConfig.ts adopts
+         the config, and its test pins this -->
     <script id="early-config">
       ;(function () {
         try {
@@ -429,7 +431,32 @@
                 link.href = href
                 document.head.append(link)
               })
+              var preloadModule = function (href) {
+                var link = document.createElement('link')
+                link.rel = 'modulepreload'
+                link.href = href
+                document.head.append(link)
+              }
               c.plugins.forEach(function (p) {
+                if (typeof p.esmUrl === 'string') {
+                  preloadModule(p.esmUrl)
+                  fetch(p.esmUrl)
+                    .then(function (r) {
+                      return r.ok ? r.text() : ''
+                    })
+                    .then(function (text) {
+                      var imports = /\b(?:from|import)\s*"(\.\.?\/[^"]+)"/g
+                      var seen = {}
+                      var match
+                      while ((match = imports.exec(text))) {
+                        if (!seen[match[1]]) {
+                          seen[match[1]] = true
+                          preloadModule(new URL(match[1], p.esmUrl).href)
+                        }
+                      }
+                    })
+                    .catch(function () {})
+                }
                 var url = p.umdUrl || p.url
                 if (typeof url === 'string') {
                   fetch(url, p.integrity ? { integrity: p.integrity } : {})

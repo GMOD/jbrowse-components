@@ -128,7 +128,14 @@ app function above about 20 ms), and on a hub the cost is round trips.
 `probe-coldload-phases.ts` and `measure-load-latency.ts` retake any number; A/B two
 builds by alternating whole invocations and swap the order once.
 
-- No faster: preloading the view, workspace, display or registry chunks; the plugin
+- **Taken, for an ES module plugin**: the early-config script in `index.html`
+  preloads the entry and the chunks its text imports, and a worker hinted of one
+  loads the re-export registry at once. GraphGenomeView's 37 chunks otherwise wait
+  for the app to boot. Seven alternating pairs of builds on each of two dog
+  pangenome launches, on a busy machine: the first track drew a median 141 and 325
+  ms sooner and the graph 189 and 872 ms, though 8 of the 28 paired times were
+  slower, by 6 to 127 ms.
+- No faster: preloading the view, workspace, display or registry chunks; a UMD plugin
   bundle or worker registry chunks from the HTML (a cross-origin bundle would also
   load before the trust prompt); `fetchpriority`; registry preloads from
   `earlyStart.ts` (1228 ms against 1193).

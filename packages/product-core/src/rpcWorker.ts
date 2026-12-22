@@ -5,7 +5,10 @@ import PluginLoader, {
 import PluginManager, {
   runtimePluginRecords,
 } from '@jbrowse/core/PluginManager'
-import { pluginLabel } from '@jbrowse/core/pluginDefinitions'
+import {
+  isESMPluginDefinition,
+  pluginLabel,
+} from '@jbrowse/core/pluginDefinitions'
 import { setNumberGrouping, throttleStatusEmits } from '@jbrowse/core/util'
 import { RpcServer, serializeError } from '@jbrowse/core/util/librpc'
 import { setStackTraceLimit } from '@jbrowse/core/util/setStackTraceLimit'
@@ -67,6 +70,11 @@ function preloadHintedPlugins(
   if (plugins.length) {
     if (opts.reExportLoaders) {
       preloadPluginTexts(plugins, windowHref)
+      // an ES module cannot say which keys it reads, so the loader will publish
+      // the registry whole
+      if (plugins.some(isESMPluginDefinition)) {
+        opts.reExports().catch(() => {})
+      }
     } else {
       opts.reExports().catch(() => {})
       preloadUMDBundles(plugins, windowHref)

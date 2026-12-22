@@ -41,47 +41,64 @@ test('a call with no channel gets no statusCallback at all', async () => {
   expect(seen).toEqual({ sessionId: 's' })
 })
 
-test('a plugin hint starts the downloads before the configuration arrives', async () => {
-  const scope = globalThis as unknown as Record<string, unknown>
-  const original = globalThis.postMessage
-  globalThis.postMessage = (() => {}) as typeof globalThis.postMessage
-  // a classic worker, whose importScripts reads the prefetched copy
-  scope.WorkerGlobalScope = class {}
-  scope.importScripts = () => {}
-  const fetched: string[] = []
-  const fetchSpy = jest
-    .spyOn(globalThis, 'fetch')
-    .mockImplementation(async url => {
-      fetched.push(String(url))
-      return { arrayBuffer: async () => new ArrayBuffer(0) } as Response
-    })
-  const reExports = jest.fn(() => new Promise<never>(() => {}))
-  const send = (data: unknown) => {
-    self.dispatchEvent(new MessageEvent('message', { data }))
-  }
-  try {
-    const booted = initializeWorker([], { reExports })
-    send({
-      message: 'preloadPlugins',
-      hint: {
-        plugins: [{ name: 'Hinted', url: 'https://example.com/hinted.js' }],
-        windowHref: 'https://example.com',
-      },
-    })
-    expect(reExports).toHaveBeenCalledTimes(1)
-    expect(fetched).toEqual(['https://example.com/hinted.js'])
-    send({
-      message: 'config',
-      config: { plugins: [], windowHref: 'https://example.com' },
-    })
-    await booted
-  } finally {
-    globalThis.postMessage = original
-    fetchSpy.mockRestore()
-    delete scope.WorkerGlobalScope
-    delete scope.importScripts
-  }
-})
+const umd = { name: 'Hinted', url: 'https://example.com/hinted.js' }
+const loaders = async () => ({ default: {} })
+
+// the registry whole wherever a bundle's text will not say which keys it reads
+test.each([
+  ['a UMD plugin with no loaders', umd, undefined, 1, [umd.url]],
+  ['a UMD plugin with loaders', umd, loaders, 0, [umd.url]],
+  [
+    'an ES module with loaders',
+    { name: 'Hinted', esmUrl: 'https://example.com/hinted.esm.js' },
+    loaders,
+    1,
+    [],
+  ],
+])(
+  'a hint of %s starts its downloads before the configuration arrives',
+  async (_name, plugin, reExportLoaders, registries, texts) => {
+    const scope = globalThis as unknown as Record<string, unknown>
+    const original = globalThis.postMessage
+    globalThis.postMessage = (() => {}) as typeof globalThis.postMessage
+    // a classic worker, whose importScripts reads the prefetched copy
+    scope.WorkerGlobalScope = class {}
+    scope.importScripts = () => {}
+    const fetched: string[] = []
+    const fetchSpy = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async url => {
+        fetched.push(String(url))
+        return { arrayBuffer: async () => new ArrayBuffer(0) } as Response
+      })
+    const reExports = jest.fn(() => new Promise<never>(() => {}))
+    const send = (data: unknown) => {
+      self.dispatchEvent(new MessageEvent('message', { data }))
+    }
+    try {
+      const booted = initializeWorker([], { reExports, reExportLoaders })
+      send({
+        message: 'preloadPlugins',
+        hint: {
+          plugins: [plugin],
+          windowHref: 'https://example.com',
+        },
+      })
+      expect(reExports).toHaveBeenCalledTimes(registries)
+      expect(fetched).toEqual(texts)
+      send({
+        message: 'config',
+        config: { plugins: [], windowHref: 'https://example.com' },
+      })
+      await booted
+    } finally {
+      globalThis.postMessage = original
+      fetchSpy.mockRestore()
+      delete scope.WorkerGlobalScope
+      delete scope.importScripts
+    }
+  },
+)
 
 // initializeWorker's catch sends the boot handshake's LAST frame, so a throw
 // inside it settles nothing: it runs floating, the rejection is only logged, and

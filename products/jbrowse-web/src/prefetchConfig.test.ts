@@ -167,6 +167,36 @@ test('a config naming plugins fetches the text of each bundle with a url', async
   ])
 })
 
+const modulePreloads = () =>
+  [...document.head.querySelectorAll('link[rel="modulepreload"]')].map(l =>
+    l.getAttribute('href'),
+  )
+
+test('an ES module plugin preloads its entry and the chunks it imports', async () => {
+  const entry = 'https://example.com/p/latest/dist/p.esm.js'
+  config = { plugins: [{ name: 'P', esmUrl: entry }] }
+  load('/')
+  const configMock = fetchMock.getMockImplementation()!
+  fetchMock.mockImplementation(async (url: string) =>
+    url === entry
+      ? {
+          ok: true,
+          text: async () =>
+            'import{a as b}from"./chunks/a-1.js";import"./chunks/b-2.js";import"./chunks/a-1.js";import{c}from"react";const l=()=>import("./chunks/lazy-3.js");',
+        }
+      : configMock(url),
+  )
+  runHtmlScript()
+  listChunks([])
+  await window.__jbrowseEarlyConfig!.config
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(modulePreloads()).toEqual([
+    entry,
+    'https://example.com/p/latest/dist/chunks/a-1.js',
+    'https://example.com/p/latest/dist/chunks/b-2.js',
+  ])
+})
+
 test('a config naming no plugins preloads nothing', async () => {
   load('/')
   runHtmlScript()
