@@ -125,6 +125,17 @@ interface BuiltMember {
 
 interface AdapterEntry extends LabelledMember, BuiltMember {}
 
+// Each notice once, naming the subtracks it speaks of unless it is all of them.
+function noticesBySource(said: { source: string; notices: string[] }[]) {
+  const texts = new Set(said.flatMap(s => s.notices))
+  return [...texts].map(text => {
+    const sources = said.filter(s => s.notices.includes(text))
+    return sources.length === said.length
+      ? text
+      : `${sources.map(s => s.source).join(', ')}: ${text}`
+  })
+}
+
 function restamp(feature: Feature, source: string) {
   return new SimpleFeature({
     ...feature.toJSON(),
@@ -278,22 +289,29 @@ export default class MultiWiggleAdapter
   // report the same phase, so on one shared callback the first to finish would
   // blank the label while the rest still read, where N slots aggregate into one
   // bar. One failing subtrack aborts the rest, whose rows the render discards.
-  private eachSource<T>(
+  private async eachSource<T>(
     adapters: AdapterEntry[],
     opts: WiggleOptions,
     work: (entry: AdapterEntry, opts: WiggleOptions) => Promise<T>,
   ) {
     const slot = createStatusFanOut(opts.statusCallback)
-    return mapWithConcurrency(
-      adapters,
+    const members = adapters.map(entry => ({
+      entry,
+      source: entry.source,
+      notices: [] as string[],
+    }))
+    const results = await mapWithConcurrency(
+      members,
       SUBTRACK_FETCH_CONCURRENCY,
-      (entry, signal) =>
+      ({ entry, source, notices }, signal) =>
         namingSource(
-          entry.source,
-          work(entry, { ...opts, signal, statusCallback: slot() }),
+          source,
+          work(entry, { ...opts, signal, statusCallback: slot(), notices }),
         ),
       opts.signal,
     )
+    opts.notices?.push(...noticesBySource(members))
+    return results
   }
 
   // Bounded like the fetch it runs beside: a BigWig's first range under its
