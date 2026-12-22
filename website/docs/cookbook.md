@@ -443,9 +443,8 @@ at its `origin` and colors the two sides differently.
 `rows` sets the layout: `"source"` stacks one row per signal, and `""`, above,
 draws every signal in one shared plot box. Pin
 `encoding.y.scale.domainMin`/`domainMax` when the quantity has an absolute
-meaning, or per-row autoscale draws a flat sample at the same height as an
-amplified one. Past a handful of samples, generate `subadapters` from your
-samplesheet
+meaning, so the axis holds as the view moves. Past a handful of samples,
+generate `subadapters` from your samplesheet
 ([multi-quantitative tracks](/docs/config_guides/quantitative_track)).
 
 <Figure caption="An eight-sample MultiQuantitativeTrack, one interpolated line and color per individual on a shared scale." src="/img/cookbook_multiwig.png"/>

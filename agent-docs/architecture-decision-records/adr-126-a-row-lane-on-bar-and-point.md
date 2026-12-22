@@ -102,8 +102,9 @@ the multi-row xyplot a user picking the display from the menu expects.
 
 - **A per-instance domain**, so each row could autoscale on its own. That is
   the transform that costs the shared-scale uniform path, and the multi-wiggle
-  display shares one domain across its rows too; a row wanting its own scale
-  is a second mark on `resolve: 'independent'`.
+  display shares one domain across its rows too. ADR-141 has since withdrawn the
+  `resolve: 'independent'` this pointed to, so a row wanting its own scale waits
+  on a config that needs one.
 - **A `band` on `defineMark` per facet section**, the clip a stacked display
   declares. A band is a clip and not an offset (`render-core/CLAUDE.md`), so
   the shape would still have placed `y` against the whole canvas, and one mark
