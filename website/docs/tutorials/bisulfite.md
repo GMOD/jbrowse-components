@@ -125,10 +125,10 @@ curl -fO https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.
 The [reproduce script](#reproduce-it-end-to-end) keeps the hub's assembly entry
 as written, adding `tair10` as an alias so a session can still name it that way.
 
-The 2bit is the same TAIR10.1 sequence the reads were aligned to, and JBrowse
-reads each cytosine's context off it. The alias table maps `NC_003070.9`, `1`,
+The hub has the same TAIR10.1 sequence the reads were aligned to, which JBrowse
+uses to tell each cytosine's context. Its alias table maps `NC_003070.9`, `1`,
 `Chr1` and `chr1` to one chromosome, so the BAM keeps the RefSeq names bwameth
-wrote, and `refNameColumnHeaderName` makes `chr1` the name the view shows.
+wrote.
 
 The BAM goes in beside the hub assembly:
 
@@ -192,7 +192,8 @@ done
 ```
 
 A `MultiQuantitativeTrack` with a subadapter per context draws the three bigWigs
-as labeled rows, the Aggregate methylation track in the figure below.
+as labeled rows, the Aggregate methylation track in the figure at the top of the
+page.
 
 ```json addtrack
 {
@@ -246,7 +247,7 @@ cytosines red. Two more rows refine it:
 - **Color by → Show unmethylated in blue** also paints converted sites blue.
   Without it an unmethylated cytosine draws nothing, like a position with no
   cytosine, so a read with no red cannot be told from a read with no cytosine in
-  that context. The figure and clip further down leave it off
+  that context. The page's figure and clip leave it off
 
 Plants methylate genes and transposons in different contexts:
 

@@ -317,10 +317,9 @@ for isoforms muscle uses more, and grey for the rest.
 _ATP5F1C_, a subunit of ATP synthase, is on the plus strand, so add each
 tissue's plus-strand coverage above it, then open `chr10:7,787,600-7,812,400`.
 
-By default each coverage track fits its y axis to the track's peak. To compare
-the tissues by height, choose **Y axis... → Share axis with** on one track and
-tick the other; the two then share one axis that follows the view. In a config,
-each track gives `encoding.y.scale.share` the same name:
+By default each coverage track fits its y axis to its own peak. To put both on
+one axis, choose **Y axis... → Share axis with** on one track and tick the
+other. In a config, each track gives `encoding.y.scale.share` the same name:
 
 ```json addtrack loc=chr10:7,787,600-7,812,400
 {
@@ -349,9 +348,9 @@ each track gives `encoding.y.scale.share` the same name:
 That gives the view at the top of the page. The coverage shows the same change
 as the colors: the boxed exon has reads in liver and almost none in muscle.
 
-Compare which exons have reads, not how tall the two tissues are. ENCODE
-sequenced this muscle sample from both ends of each fragment and the liver
-sample from one end, so a muscle fragment can count twice.
+Read the coverage for which exons have reads, and don't compare the two tissues'
+heights. ENCODE sequenced this muscle sample from both ends of each fragment and
+the liver sample from one end, so a muscle fragment can count twice.
 
 ## Reproduce it end to end
 
