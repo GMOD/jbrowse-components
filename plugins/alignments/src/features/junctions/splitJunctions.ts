@@ -49,7 +49,7 @@ function digitsAt(s: string, from: number, to: number) {
 /**
  * Called once per join; `predecessor` is the read-order predecessor as this
  * segment's SA tag names it, for the join into this segment, and undefined
- * for the join out of it.
+ * for the join out of it, whose `successor` the tag names instead.
  */
 type Visit = (
   start: number,
@@ -57,6 +57,7 @@ type Visit = (
   split: ArcSplitCategory,
   predecessor: SplitPiece | undefined,
   evidence: JoinEvidence,
+  successor?: SplitPiece,
 ) => void
 
 /**
@@ -121,10 +122,17 @@ function visitJoin(
   if (join) {
     const { bp1, bp2, category } = join
     const [first, last] = bp1 <= bp2 ? [a, b] : [b, a]
-    visit(Math.min(bp1, bp2), Math.max(bp1, bp2), category, predecessor, {
-      readGap: readGapBetween(a, b),
-      mapq0: [!first.placed, !last.placed],
-    })
+    visit(
+      Math.min(bp1, bp2),
+      Math.max(bp1, bp2),
+      category,
+      predecessor,
+      {
+        readGap: readGapBetween(a, b),
+        mapq0: [!first.placed, !last.placed],
+      },
+      predecessor ? undefined : b,
+    )
   }
 }
 
@@ -357,12 +365,53 @@ export function mateOf(flags: number) {
 
 /**
  * A split segment one fetch holds: its clip at the start of the read, the read
- * bases it aligns, and its mate (`mateOf`).
+ * bases it aligns, its mate (`mateOf`), and its SA tag.
  */
 export interface FetchedSegment {
   clipAtStart: number
   alignedBases: number
   mate: number
+  sa: string
+}
+
+type ReadSpan = Pick<FetchedSegment, 'clipAtStart' | 'alignedBases'>
+
+function readSpanOf({ clip, alignedBases }: SplitPiece): ReadSpan {
+  return { clipAtStart: clip, alignedBases }
+}
+
+/**
+ * Whether a record is the piece an SA entry names: at its clip, or within its
+ * read bases, as one trimmed after alignment is.
+ */
+function isNamedBy(entry: ReadSpan, record: ReadSpan) {
+  return (
+    record.clipAtStart === entry.clipAtStart || nestsAlongRead(entry, record)
+  )
+}
+
+/**
+ * Whether a record was trimmed short of the read-trailing edge an SA entry
+ * gives it, so the join out of it starts at the cut and not at the breakend.
+ */
+function isCutShortOf(entry: ReadSpan, record: ReadSpan) {
+  return (
+    nestsAlongRead(entry, record) &&
+    record.clipAtStart + record.alignedBases <
+      entry.clipAtStart + entry.alignedBases
+  )
+}
+
+/** Whether an SA tag names `record` past where the record was cut. */
+function namesPastCut(sa: string, record: ReadSpan) {
+  let past = false
+  forEachSAEntry(sa, (...entry) => {
+    past ||= isCutShortOf(
+      { clipAtStart: entry[5], alignedBases: entry[7] },
+      record,
+    )
+  })
+  return past
 }
 
 /** The split segments one fetch holds, by QNAME. */
@@ -391,6 +440,7 @@ export function fetchedSplitSegments(groups: Iterable<SplitRecords>) {
             clipAtStart: clipAtStart[i]!,
             alignedBases: alignedBases[i]!,
             mate: mateOf(flags),
+            sa: suppAlignments[i]!,
           })
         }
       }
@@ -404,8 +454,8 @@ export function fetchedSplitSegments(groups: Iterable<SplitRecords>) {
  * per read-adjacent pair of segments, so each mate counts separately and a
  * rolling-circle read counts every crossing. A join belongs to the earlier
  * segment in read order, and counts here when that segment's record is in
- * `records`, or when this region's fetch (`fetched`) lacks it and the later
- * one stands in. A primary and its supplementary never count twice, a
+ * `records`, or when this region's fetch (`fetched`) lacks it, or holds it cut
+ * short of the join, and the later one stands in. A primary and its supplementary never count twice, a
  * junction lands in the group holding its earlier segment, and every region
  * holding a junction foot sees its full count; a join to a piece on another
  * reference, which no fetch of this region holds, counts in the region of
@@ -432,24 +482,30 @@ export function computeSplitJunctions({
   let mate = 0
   const here = adapterRefName(refName)
   const isHere = (name: AdapterRefName) => name === here
-  // The predecessor is fetched when a segment of this mate sits at its clip,
-  // or within its read bases: a record trimmed after alignment keeps a clip of
-  // its own while the SA tag still names it whole.
-  const countsHere = (predecessor: SplitPiece | undefined) => {
-    if (!predecessor) {
-      return true
+  // One of the join's two records counts it. The earlier one does, unless it was
+  // cut short of the breakend and the later is fetched, whose SA tag still names
+  // the earlier whole.
+  const countsHere = (
+    predecessor: SplitPiece | undefined,
+    successor?: SplitPiece,
+  ) => {
+    const siblings = fetched.get(readNameAt(readNames, record)) ?? []
+    const own = {
+      clipAtStart: clipAtStart[record]!,
+      alignedBases: alignedBases[record]!,
     }
-    const piece = {
-      clipAtStart: predecessor.clip,
-      alignedBases: predecessor.alignedBases,
-    }
-    return !fetched
-      .get(readNameAt(readNames, record))
-      ?.some(
-        s =>
-          s.mate === mate &&
-          (s.clipAtStart === predecessor.clip || nestsAlongRead(piece, s)),
-      )
+    const before = predecessor && readSpanOf(predecessor)
+    const after = successor && readSpanOf(successor)
+    return before
+      ? !siblings.some(
+          s =>
+            s.mate === mate && isNamedBy(before, s) && !isCutShortOf(before, s),
+        )
+      : !after ||
+          !siblings.some(
+            s =>
+              s.mate === mate && isNamedBy(after, s) && namesPastCut(s.sa, own),
+          )
   }
   const add = (
     junction: Omit<SplitJunction, 'n' | 'mapq0' | 'readGaps'>,
@@ -474,11 +530,18 @@ export function computeSplitJunctions({
     j.mapq0[1] += Number(mapq0[1])
     j.readGaps?.set(readGap, (j.readGaps.get(readGap) ?? 0) + 1)
   }
-  const visit: Visit = (start, end, split, predecessor, evidence) => {
+  const visit: Visit = (
+    start,
+    end,
+    split,
+    predecessor,
+    evidence,
+    successor,
+  ) => {
     if (
       split !== 'splitInsertion' &&
       split !== 'splitThroughHidden' &&
-      countsHere(predecessor)
+      countsHere(predecessor, successor)
     ) {
       add(
         {

@@ -18,11 +18,17 @@ import {
   buildJunctionsBandFeeds,
   inPaintOrder,
   junctionColor,
+  junctionFootRegions,
   junctionOpacity,
   junctionStrokeWidth,
+  regionFinder,
 } from './bandFeed.ts'
 import { computeJunctionArcs } from './junctionArcs.fixture.ts'
-import { kindFootDirections, splitClassOf } from './junctionClass.ts'
+import {
+  SPLIT_JUNCTION_CLASSES,
+  kindFootDirections,
+  splitClassOf,
+} from './junctionClass.ts'
 import { junctionKey } from './junctions.ts'
 
 import type { JunctionKind } from './junctionClass.ts'
@@ -292,3 +298,45 @@ test('a join’s count stands as high as its dome, half its feet’s distance ap
     0,
   )
 })
+
+// A split view launched at a junction shows each breakend's panel as two
+// regions sharing the base there; the foot runs in the one its arm lies in.
+test.each(SPLIT_JUNCTION_CLASSES)(
+  'a %s foot hangs from the half of a split panel it runs into',
+  kind => {
+    const [startFoot, endFoot] = kindFootDirections(kind)
+    const half = (
+      start: number,
+      end: number,
+      displayedRegionIndex: number,
+    ) => ({
+      refName: 'chr1',
+      start,
+      end,
+      displayedRegionIndex,
+    })
+    const base = (bp: number, foot: number) => (foot === -1 ? bp - 1 : bp)
+    const a = base(2000, startFoot)
+    const b = base(50_000, endFoot)
+    for (const turned of [false, true]) {
+      const pair = (from: number, pos: number, to: number, i: number) =>
+        turned
+          ? [half(pos, to, i), half(from, pos + 1, i + 1)]
+          : [half(from, pos + 1, i), half(pos, to, i + 1)]
+      const displayed = [
+        ...pair(0, a, 40_000, 0),
+        ...pair(40_000, b, 90_000, 2),
+      ]
+      const held = junctionFootRegions(
+        junction(2000, 50_000, kind),
+        regionFinder(displayed),
+      )!
+      const room = (index: number, bp: number, foot: number) => {
+        const r = displayed[index]!
+        return foot === 1 ? r.end - bp : bp - r.start
+      }
+      expect(room(held.own, 2000, startFoot)).toBeGreaterThan(1000)
+      expect(room(held.far, 50_000, endFoot)).toBeGreaterThan(1000)
+    }
+  },
+)

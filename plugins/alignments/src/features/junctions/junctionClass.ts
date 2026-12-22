@@ -160,11 +160,25 @@ interface JunctionEvidence {
 /**
  * The reads whose piece at each end of a junction is at MAPQ 0, so that end
  * may lie elsewhere, named by its breakend. A gap inside one record has one
- * placement, stated once.
+ * placement, stated once, and a fold-back whose breakends share a base one row
+ * for both.
  */
 export function mapq0Rows(j: JunctionEvidence) {
   const of = (n: number) => `${toLocale(n)} of ${toLocale(j.count)} reads`
   const [atStart, atEnd] = j.mapq0
+  if (
+    atStart > 0 &&
+    atEnd > 0 &&
+    j.refName === j.endRefName &&
+    breakendBase(j.start, j.feet[0]) === breakendBase(j.end, j.feet[1])
+  ) {
+    return [
+      {
+        label: `MAPQ 0 at ${formatBandLocation(j.refName, breakendBase(j.start, j.feet[0]))}`,
+        value: `one piece ${of(atStart)}, the other ${of(atEnd)}`,
+      },
+    ]
+  }
   return j.kind === 'gapDeletion'
     ? atStart > 0
       ? [{ label: 'MAPQ 0', value: of(atStart) }]

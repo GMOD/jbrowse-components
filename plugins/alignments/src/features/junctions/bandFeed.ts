@@ -147,17 +147,28 @@ function feedOf(lanes: RegionLanes): JunctionsBandFeed {
 
 export const EMPTY_JUNCTIONS_BAND_FEED = feedOf(regionLanes())
 
+// Whether a breakend's foot has room to run in a region, past the base or two
+// the halves of a panel split at the breakend share (`splitRegionAtPosition`).
+function footHasRoom(r: RegionInfo, bp: number, foot: number) {
+  return foot === 0 || (foot > 0 ? r.end > bp + 1 : r.start < bp - 1)
+}
+
 // The first displayed region holding `bp`, as `bpToPx` resolves a refName the
-// view shows twice. Indexed by refName, so a view of thousands of scaffolds
+// view shows twice, unless it ends at the breakend and another holding it has
+// room for `foot`. Indexed by refName, so a view of thousands of scaffolds
 // costs a junction the regions of its own.
 export function regionFinder(displayed: readonly RegionInfo[]) {
   const byRefName = new Map<string, RegionInfo[]>()
   for (const region of displayed) {
     getOrCreate(byRefName, region.refName, () => []).push(region)
   }
-  return (refName: string, bp: number) =>
-    byRefName.get(refName)?.find(r => bp >= r.start && bp <= r.end)
+  return (refName: string, bp: number, foot = 0) => {
+    const holding = byRefName
+      .get(refName)
+      ?.filter(r => bp >= r.start && bp <= r.end)
+    return (holding?.find(r => footHasRoom(r, bp, foot)) ?? holding?.[0])
       ?.displayedRegionIndex
+  }
 }
 
 const none = () => undefined
@@ -216,11 +227,16 @@ export function junctionFeet(j: Pick<MergedJunction, 'feet'>) {
  * junction has no pixel to hang from, and the band leaves it out.
  */
 export function junctionFootRegions(
-  j: Pick<MergedJunction, 'refName' | 'start' | 'endRefName' | 'end'>,
-  regionHolding: (refName: string, bp: number) => number | undefined,
+  j: Pick<MergedJunction, 'refName' | 'start' | 'endRefName' | 'end'> &
+    Partial<Pick<MergedJunction, 'feet'>>,
+  regionHolding: (
+    refName: string,
+    bp: number,
+    foot?: number,
+  ) => number | undefined,
 ) {
-  const own = regionHolding(j.refName, j.start)
-  const far = regionHolding(j.endRefName, j.end)
+  const own = regionHolding(j.refName, j.start, j.feet?.[0])
+  const far = regionHolding(j.endRefName, j.end, j.feet?.[1])
   return own !== undefined && far !== undefined ? { own, far } : undefined
 }
 

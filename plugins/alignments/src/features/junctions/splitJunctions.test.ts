@@ -389,6 +389,40 @@ test('a record trimmed after alignment still counts its read once', () => {
   expect(count('chr1', foldBack(true))).toEqual(expected)
 })
 
+// The later piece's SA tag names the earlier one whole, so it states the
+// breakend the cut record lost, once for the read.
+test.each([
+  ['both ends', 1500, 4500, 500],
+  ['its junction side', 1000, 4500, 0],
+  ['its far side', 1500, 5000, 500],
+])(
+  'a record trimmed at %s counts one junction, at the breakend',
+  (_, start, end, clip) => {
+    for (const later of [true, false]) {
+      const cut = {
+        name: 'r',
+        start,
+        end,
+        strand: 1,
+        clip,
+        sa: 'chr1,9001,+,4000S4000M,60,0;',
+      }
+      const whole = {
+        name: 'r',
+        start: 9000,
+        end: 13_000,
+        strand: 1,
+        clip: 4000,
+        flags: SAM_FLAG_SUPPLEMENTARY,
+        sa: 'chr1,1001,+,4000M4000S,60,0;',
+      }
+      expect(count('chr1', later ? [cut, whole] : [whole, cut])).toEqual([
+        junction(5000, 9000, 'splitForward'),
+      ])
+    }
+  },
+)
+
 test('a junction lands in the group holding its earlier segment', () => {
   const fetch = [HIPK3_PRIMARY, HIPK3_SUPPLEMENTARY]
   expect(count('chr11', [HIPK3_SUPPLEMENTARY], fetch)).toEqual([

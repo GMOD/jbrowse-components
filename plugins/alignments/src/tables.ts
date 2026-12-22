@@ -75,7 +75,6 @@ import {
 import { executeRenderAlignmentData } from './RenderAlignmentDataRPC/executeRenderAlignmentData.ts'
 import { appliedPileupSort } from './RenderAlignmentDataRPC/sortLayout.ts'
 import {
-  footRegion,
   arcLevelOf,
   readConnectionTables,
   pooledLaneBands,
@@ -89,6 +88,7 @@ import {
   junctionHangs,
   junctionOpacity,
   junctionStrokeWidth,
+  regionFinder,
 } from './features/junctions/bandFeed.ts'
 import {
   junctionClass,
@@ -678,11 +678,12 @@ export function junctionColumns(
   bandOf: (junction: MergedJunction) => JunctionBand,
   hangs: (junction: MergedJunction) => boolean,
 ) {
-  const startRegion = merged.map(j =>
-    footRegion(regionInfos, j.refName, j.start),
+  const regionHolding = regionFinder(regionInfos)
+  const startRegion = merged.map(
+    j => regionHolding(j.refName, j.start, j.feet[0]) ?? -1,
   )
-  const endRegion = merged.map(j =>
-    footRegion(regionInfos, j.endRefName, j.end),
+  const endRegion = merged.map(
+    j => regionHolding(j.endRefName, j.end, j.feet[1]) ?? -1,
   )
   return {
     start: merged.map(j => j.start),

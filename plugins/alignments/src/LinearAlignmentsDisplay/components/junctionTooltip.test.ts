@@ -312,6 +312,15 @@ describe('what a junction rests on', () => {
     expect(evidence({})).toEqual([])
   })
 
+  it('states both pieces of a fold-back on one base in one row', () => {
+    expect(evidence({ start: 100, end: 100, mapq0: [1, 3] })).toEqual([
+      {
+        label: 'MAPQ 0 at chr3:100',
+        value: 'one piece 1 of 5 reads, the other 3 of 5 reads',
+      },
+    ])
+  })
+
   it('states a gap inside one record once', () => {
     expect(
       formatJunctionTooltip({ ...junction('gapDeletion'), mapq0: [3, 3] }, [])

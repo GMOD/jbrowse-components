@@ -205,15 +205,19 @@ export function mergeSkippedPieces(
   pieces: readonly SkippedPiece[],
 ) {
   for (const piece of pieces) {
-    const same = into.find(
+    const [first, ...rest] = into.filter(
       p =>
         p.refName === piece.refName &&
         piece.start <= p.end &&
         p.start <= piece.end,
     )
-    if (same) {
-      same.start = Math.min(same.start, piece.start)
-      same.end = Math.max(same.end, piece.end)
+    if (first) {
+      first.start = Math.min(first.start, piece.start)
+      first.end = Math.max(first.end, piece.end, ...rest.map(p => p.end))
+      for (const bridged of rest) {
+        first.start = Math.min(first.start, bridged.start)
+        into.splice(into.indexOf(bridged), 1)
+      }
     } else {
       into.push({ ...piece })
     }
