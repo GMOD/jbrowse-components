@@ -49,8 +49,9 @@ function indexTypeOfLocation(location: unknown) {
 export function fillIndexType(snap: Record<string, unknown>) {
   // `location` leads, since a settings bag writes members in order and a write
   // of it can reset the type the bag states
-  const ordered =
-    'location' in snap ? { location: snap.location, ...snap } : snap
+  const ordered = Object.hasOwn(snap, 'location')
+    ? { location: snap.location, ...snap }
+    : snap
   return snap.indexType === undefined && isCsiLocation(snap.location)
     ? { ...ordered, indexType: 'CSI' }
     : ordered

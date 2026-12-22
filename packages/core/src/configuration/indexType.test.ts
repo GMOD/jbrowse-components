@@ -127,6 +127,14 @@ test('an index that is no object is left to be refused', () => {
   )
 })
 
+test.each([tabixIndexSchema(), bamIndexSchema()])(
+  'an index written as a bare string is refused in words that quote it',
+  index => {
+    const adapter = ConfigurationSchema('BareAdapter', { index })
+    expect(() => adapter.create({ index: 'y.csi' })).toThrow(/Index.*"y\.csi"/)
+  },
+)
+
 describe('the shorthand reads one index type out of three spellings', () => {
   const tabix = (snap: Record<string, unknown>) =>
     (
