@@ -1,4 +1,5 @@
 import { getEnv } from '@jbrowse/core/util'
+import { getRoot } from '@jbrowse/mobx-state-tree'
 import { createTestSession } from '@jbrowse/web/testUtils'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
@@ -81,6 +82,36 @@ test('addAssembly rejects a name a session assembly already has', () => {
 
   expect(session.sessionAssemblies).toHaveLength(1)
   expect(session.assemblyManager.assemblyNamesList).toEqual(['volvox', 'other'])
+})
+
+test('addAssemblyConf refuses a name a session assembly already has', () => {
+  const session = setup()
+  session.addSessionAssembly({ ...VOLVOX, name: 'other', aliases: [] })
+
+  expect(() => {
+    session.addAssemblyConf({ ...VOLVOX, name: 'other', aliases: [] })
+  }).toThrow(/already exists/)
+
+  expect(session.assemblyManager.assemblyNamesList).toEqual(['volvox', 'other'])
+  expect(session.assemblyManager.get('other')).toBeTruthy()
+})
+
+interface SessionRoot {
+  session: ReturnType<typeof setup>
+  setSession: (snapshot: Record<string, unknown>) => void
+}
+
+test('a loaded session keeps an assembly named as a config alias', () => {
+  const root = getRoot<SessionRoot>(setup())
+
+  root.setSession({
+    name: 'saved',
+    sessionAssemblies: [{ ...VOLVOX, name: 'vvx', aliases: [] }],
+  })
+
+  const { assemblyManager } = root.session
+  expect(assemblyManager.get('vvx')?.name).toBe('vvx')
+  expect(assemblyManager.get('volvox')?.name).toBe('volvox')
 })
 
 test('a new name still goes in', () => {

@@ -106,6 +106,11 @@ export function BaseWebSessionModel({
        * #action
        */
       addAssemblyConf(conf: AnyConfiguration) {
+        if (self.findAssemblyConf(conf.name)) {
+          throw new Error(
+            `Can't add assembly with name "${conf.name}", an assembly with that name already exists`,
+          )
+        }
         editableConfig(self).addAssemblyConf(conf)
       },
       /**

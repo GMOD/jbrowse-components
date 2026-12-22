@@ -76,11 +76,15 @@ export function TracksManagerSessionMixin(pluginManager: PluginManager) {
         { name: 'sequenceOwners' },
       )
       // Assembly sequences by trackId, which win over a track base of the same
-      // id
+      // id. The first assembly to claim an id keeps it, as in the
+      // assemblyManager's name index
       const sequencesById = computed<Record<string, AnyTrackConfig>>(
         () =>
           Object.fromEntries(
-            sequenceOwners.get().map(a => [a.sequence.trackId, a.sequence]),
+            sequenceOwners
+              .get()
+              .map(a => [a.sequence.trackId, a.sequence] as const)
+              .reverse(),
           ),
         { name: 'sequencesById' },
       )
