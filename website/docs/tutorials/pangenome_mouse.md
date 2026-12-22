@@ -1,331 +1,196 @@
 ---
-title: Pangenome (mouse)
+title: 'Mouse pangenome: find a deletion in the reference strain'
+sidebar_label: Pangenome (mouse)
 description:
-  Open the mouse strain pangenome and read the C57BL/6J Nnt deletion against a
-  reference that is itself C57BL/6J
+  Stack mouse strain assemblies at Nnt, where C57BL/6J and so the mm39 reference
+  lack five exons that every other strain has, and at Myo5a, where one strain
+  gained a provirus, to tell which genome changed
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-C57BL/6J mice lack exons 7 to 11 of _Nnt_, an in-frame deletion that removes the
-protein and makes the strain glucose intolerant
-([Freeman et al. 2006](https://doi.org/10.2337/db06-0358)). The GRCm39 reference
-is itself C57BL/6J, so in a `minigraph` graph of mouse strains built on GRCm39
-the deletion appears as an insertion that the other strains have. The mouse
-strain pangenome is that graph, built from inbred and wild-derived strain
-assemblies, most of them from
-[Helmy et al. (2026)](https://doi.org/10.1016/j.xgen.2025.101074), plus
-telomere-to-telomere builds of C57BL/6J and CAST/EiJ from the same EMBL-EBI
-project. We:
+Sequence that a strain has and the reference lacks is reported as an insertion
+in that strain, even where the reference is the genome that changed. The mouse
+reference, mm39 (GRCm39), is a C57BL/6J mouse, and C57BL/6J has lost five exons
+of _Nnt_, a gene for a mitochondrial enzyme, which leaves the strain glucose
+intolerant (Freeman et al. 2006). Aligned to mm39, every other strain appears to
+have an insertion there. We compare the strains' own assemblies to see which
+genome changed, at `chr13:119,462,000-119,572,512` of mm39.
 
-- open the graph track with bubble halos at _Nnt_, then the walk file's lanes
-  that show which strains have the deleted exons
-- load the graph and its bubbles as tracks on mm39 in your own JBrowse
-- build the mouse graph from strain assemblies of your own
-
-The first starts from the mouse graph page on
-[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/mouse), which
-launches the JBrowse 5 development build until JBrowse 5 ships.
-
-:::caution Experimental
-
-The graph view is a beta plugin. We welcome your [feedback](/contact).
-
-:::
+<Figure caption="Nnt on mm39 and three strains' assemblies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/mouse_rows_nnt.png" />
 
 ## Prerequisites
 
-- the GraphGenomeView plugin, for the `GraphTrack` below. In your own JBrowse,
-  [install it from the plugin store](/docs/user_guides/plugin_store); the
-  [portal page](https://genomes.jbrowse.org/pangenomes/mouse) already loads it
-- [`samtools`](https://www.htslib.org/) and htslib (`bgzip`, `tabix`), to
-  extract each chromosome and index the files
-- [`minigraph`](https://github.com/lh3/minigraph), to build a graph like this
-  one
-- [`gfatools`](https://github.com/lh3/gfatools), for the graph's bubbles
-- [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), for the walk file and
-  the coarse tier
+The figures need only a browser. To [run the build script](#reproduce) you need
+`python3`, `samtools` and `minimap2`.
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix@6.1.0+ -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,minimap2,python -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install samtools tabix
+sudo apt install samtools minimap2 python-is-python3
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge samtools htslib minigraph gfatools
-# any platform
-# gfa-to-tabix 6.1.0 or later
-cargo install gfa-to-tabix
+conda install -c bioconda -c conda-forge samtools minimap2 python
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,minigraph,gfatools,gfa-to-tabix@6.1.0+ -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,minimap2,python -->
 
 ## The data
 
-The reference is UCSC's mm39 and the strains are the Mouse Genomes Project
-assemblies plus T2T builds of C57BL/6J and CAST/EiJ, as UCSC GenArk rehosts
-them.
+The strains are the 18 assemblies of the
+[mouse strain graph](https://genomes.jbrowse.org/pangenomes/mouse/) on
+genomes.jbrowse.org, from 17 inbred and wild-derived strains. Most come from
+Helmy et al. (2026). You don't need the files to follow the page, and the build
+script reads the stretch it needs of each from GenBank.
 
-Nothing to download: the track configs below read the index files by URL.
-[Build the mouse graph](#build-the-mouse-graph) builds the files for strains of
-your own.
+| What it is                                               | File                                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| The strain assemblies and their GenBank accessions       | [README.txt](https://jbrowse.org/demos/mouse_pangenome/README.txt)   |
+| The genes NCBI annotates on mm39                         | [ncbiRefSeq.gff.gz](https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz) |
+| The full _Nnt_ transcript, with the exons C57BL/6J lacks | [NM_008710.3](https://www.ncbi.nlm.nih.gov/nuccore/NM_008710.3)      |
 
-<details>
-<summary>The files</summary>
+## Find the exons mm39 lacks at Nnt {#nnt}
 
-| What it is                                                       | File                                                                                                                 |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| mm39 (GRCm39)                                                    | [mm39.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)                                     |
-| The strain assemblies, one GenArk folder per GenBank accession   | [GCA/](https://hgdownload.soe.ucsc.edu/hubs/GCA/)                                                                    |
-| Each strain's walk through the graph, filed by its place on mm39 | [mouse-mm39-minigraph.mm39.walks.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39.walks.gz)   |
-| Bubbles, where the strains' paths split and rejoin               | [mouse-mm39-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz) |
+Click **Open or rebuild this view** under the figure above, then **Open in
+JBrowse Web**. It shows the track **Nnt, one assembly per row**. All rows start
+at the same place and share one scale.
 
-</details>
+- **A ribbon** joins sequence that aligns between a row and the row below it.
+- **White space between ribbons** is sequence that one of the two rows lacks, or
+  has somewhere else.
+- **Each gene** is found by aligning the full _Nnt_ transcript to that
+  assembly's sequence, and its blocks are the exons the assembly has.
 
-## Open the C57BL/6J Nnt deletion
+The first two rows match from end to end. The second row is a separate
+telomere-to-telomere assembly of C57BL/6J, so the missing exons are not a
+mistake in mm39. The gap below it opens toward C57BL/6NJ, which has 16.5 kb that
+C57BL/6J lacks, with five exons inside. Click _Nnt_ in a row to count its coding
+exons: under **Subfeatures**, the details list 16 CDS parts on the C57BL/6J rows
+and 21 on the others.
 
-Toye et al. (2005) found the C57BL/6J deletion in _Nnt_ (nicotinamide nucleotide
-transhydrogenase) while mapping the strain's glucose intolerance, and Freeman et
-al. (2006) showed that restoring the gene restores glucose tolerance. To see the
-deletion in the graph:
+mm39's own annotation gives no hint of this. NCBI's gene track for mm39 has only
+the _Nnt_ transcript without the five exons, and a read from those exons has no
+place on mm39's copy of the gene to align.
 
-- Open
-  [Nnt on the portal page](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13%3A119%2C440%2C000-119%2C600%2C000)
-  and press **Open in JBrowse**, which draws the graph at
-  `chr13:119,440,000-119,600,000`.
-- In the graph track's menu, tick **Show → Show bubble halos**.
+## Decide which genome changed {#which-changed}
 
-<Figure caption="Nnt on mm39 above the graph track. The dark loop inside Nnt is sequence on no mm39 path: the exons the other strains have and C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_halos.png" />
+The two rows alone cannot answer that, because 16.5 kb lost from C57BL/6J and
+16.5 kb gained by C57BL/6NJ would draw the same ribbons. Ask two more questions
+of the other strains.
 
-The graph's line thickness counts the strains on each path. To see which strains
-have the exons, we'll read the same walk file as lanes, one per strain. A strain
-with no assembly in the session is still a lane, named by its walk's PanSN
-prefix (`C57BL_6NJ#1`), so the track needs mm39 alone. `rows.kept` keeps four
-strains, C57BL/6J's T2T build first; leave it out for every strain:
+- **Who else has the sequence.** All 16 other strains in the panel have it, and
+  C57BL/6J alone lacks it. One loss in C57BL/6J explains that, where the
+  alternative needs the same insertion to be in every other strain.
+- **Whether a distant relative has it.** CAST/EiJ, the bottom row, comes from
+  wild mice of another subspecies, _Mus musculus castaneus_. What it shares with
+  C57BL/6NJ was most likely in their common ancestor.
 
-```json addtrack
-{
-  "type": "GraphTrack",
-  "trackId": "mouse_minigraph_lanes",
-  "name": "Mouse strains vs mm39, read from the walk file",
-  "assemblyNames": ["mm39"],
-  "adapter": {
-    "type": "GfaWalksSyntenyAdapter",
-    "walksUri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39",
-    "assemblyNames": ["mm39"],
-    "assemblyNameToPanSN": { "mm39": "mm39#0" }
-  },
-  "displays": [
-    {
-      "type": "MultiWaySyntenyDisplay",
-      "height": 380,
-      "rows": {
-        "sort": [
-          "C57BL_6J_T2T#1",
-          "C57BL_6NJ#1",
-          "129S1_SvImJ#1",
-          "CAST_EiJ#1"
-        ],
-        "kept": ["C57BL_6J_T2T#1", "C57BL_6NJ#1", "129S1_SvImJ#1", "CAST_EiJ#1"]
-      }
-    }
-  ]
-}
-```
+The sequence itself agrees, since it holds five exons that complete the gene's
+transcript. C57BL/6J lost them.
 
-- Type `chr13:119,460,000-119,560,000` into the location box.
-- Turn on **Mouse strains vs mm39, read from the walk file**.
+## Compare a true insertion at Myo5a {#myo5a}
 
-<Figure caption="Nnt on mm39 over four strains as lanes. C57BL/6J's T2T build runs straight down from mm39; each other strain, C57BL/6NJ among them, opens a wedge inside Nnt, the sequence holding the exons C57BL/6J lacks." src="/img/pangenome/graph_mouse_nnt_lanes.png" />
+The DBA/2J strain has a diluted coat color, caused by a retrovirus that inserted
+itself in the pigment gene _Myo5a_ (Jenkins et al. 1981). Open the track
+selector with the button at the top left of the view. Untick **Nnt, one assembly
+per row**, because a track draws nothing away from its own genes, and tick
+**Myo5a, one assembly per row**. Then type `chr9:75,078,000-75,126,773` in the
+location box.
 
-## Load the graph in your own JBrowse {#load-the-graph}
+<Figure caption="Part of Myo5a on mm39 and three strains' assemblies. The gap above DBA/2J's row and the one below it are the same 8.7 kb." src="/img/pangenome/mouse_rows_myo5a.png" />
 
-The portal's launches load these tracks for you. In your own JBrowse, we'll load
-the reference and its genes, then the graph and its bubbles. The graph track
-reads the walk file, which lists each strain's route through the graph, as
-[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
-prefix. The graph names the reference's sequences `mm39#0#chr13`, so
-`assemblyNameToPanSN` maps the assembly to that prefix. The URLs below are our
-hosted copy, so swap both prefixes for your own build's.
+Between mm39 and the row below it, this looks just like _Nnt_: the lower row has
+sequence that mm39 lacks. The rows further down differ. Below DBA/2J the ribbons
+close again, since C57BL/6NJ and CAST/EiJ match mm39, and so does every other
+strain in the panel. The sequence is in one strain only, so DBA/2J gained it.
 
-```json addassembly genome=mm39
-{
-  "name": "mm39",
-  "aliases": ["GRCm39"],
-  "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit",
-  "refNameAliases": {
-    "uri": "https://jbrowse.org/ucsc/mm39/mm39.chromAlias.txt"
-  }
-}
-```
+The sequence itself agrees here too. The 8.7 kb lies in an intron, adds no exon,
+and aligns along its length to the 8.4 kb genome of the AKV murine leukemia
+virus.
 
-The RefSeq genes come from the UCSC hub on jbrowse.org. The graph track draws
-them too: it outlines each exon in gold along the reference's path and pins each
-gene's name beside it.
+|                                | _Nnt_                   | _Myo5a_          |
+| ------------------------------ | ----------------------- | ---------------- |
+| Reported against mm39 as       | an insertion            | an insertion     |
+| Strains that have the sequence | all 16 besides C57BL/6J | DBA/2J alone     |
+| CAST/EiJ, the distant relative | has it                  | lacks it         |
+| What the sequence is           | exons of the same gene  | a retrovirus     |
+| So what happened               | C57BL/6J lost it        | DBA/2J gained it |
 
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "mm39_ncbiRefSeq_ucsc",
-  "name": "NCBI RefSeq genes (mm39)",
-  "assemblyNames": ["mm39"],
-  "adapter": {
-    "type": "Gff3TabixAdapter",
-    "uri": "https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz",
-    "csi": true
-  }
-}
-```
+A count can mislead where a loss is shared. Most laboratory strains have
+C57BL/6J's deletion of three exons of _Mx1_, an antiviral gene (Staeheli et al.
+1988), so there the wild-derived strains, which keep the exons, answer the
+question.
 
-```json addtrack
-{
-  "type": "GraphTrack",
-  "trackId": "mouse_minigraph_walks",
-  "name": "Mouse strains through the pangenome, read from the walk file",
-  "assemblyNames": ["mm39"],
-  "adapter": {
-    "type": "GfaTabixAdapter",
-    "walksUri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.mm39",
-    "assemblyNameToPanSN": { "mm39": "mm39#0" }
-  }
-}
-```
+## Read the same allele in the mouse graph {#graph}
 
-The bubbles track reads the same build's bubble index:
+The [mouse graph page](https://genomes.jbrowse.org/pangenomes/mouse/) draws the
+panel as a pangenome graph on mm39. Open
+[_Nnt_ there](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13%3A119%2C460%2C000-119%2C560%2C000):
+its rows are the strains grouped by how they differ from mm39, and the groups
+named "intact Nnt" have a purple mark, "longer sequence here", inside the gene.
+The mark is the 16.5 kb you saw above. The page's other examples are read the
+same way, starting from the question of which strains share a row.
 
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "mouse_minigraph_bubbles",
-  "name": "Mouse strain pangenome bubbles",
-  "assemblyNames": ["mm39"],
-  "adapter": {
-    "type": "MinigraphBubbleAdapter",
-    "uri": "https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz",
-    "csi": true
-  }
-}
-```
+The page's **Open in JBrowse** button opens the graph itself, and its **Files**
+fold lists the files behind it. To load a graph like it in your own JBrowse, see
+[](/docs/tutorials/pangenome_prepare_graph).
 
-## Build the mouse graph
+## Try your own assemblies
 
-To build a graph like this one, we'll first extract each chromosome from each
-assembly, renamed to PanSN (`sample#haplotype#contig`), since minigraph takes
-each segment's stable name from the FASTA headers. `samtools faidx` needs a
-bgzip-compressed or plain FASTA:
+[Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies) in
+the fly tutorial makes this picture from any set of FASTA files and a
+reference's genes. Where the reference has lost exons, its annotation has lost
+them too, so give the script a full transcript as well. Its header names the
+gene and where the coding sequence starts and ends, here `>Nnt CDS=162-3422`:
+
+<!-- from: scripts/build_species_gene_rows.sh -->
 
 ```bash
-# the awk renames the record; the reference takes haplotype 0 (mm39#0#chr13)
-samtools faidx strain1.fa.gz chr13 | awk 'NR == 1 { print ">strain1#1#chr13"; next } { print }' > strain1.chr13.fa
+# --transcripts: look for this transcript of Nnt in place of the annotated one
+python3 assembly_gene_rows.py chr13:119,462,000-119,556,000 C57BL_6NJ.fa CAST_EiJ.fa \
+  --reference mm39.fa --genes genes.gff3.gz --transcripts Nnt.fa --out nnt
 ```
 
-Then run `minigraph` once per chromosome over those files, since its memory
-grows with the graph and the whole genomes at once do not fit. The reference
-goes first so that its segments take rank 0, the earliest build order:
+## Reproduce it end to end {#reproduce}
 
-<!-- from: scripts/build_mouse_pangenome.sh -->
+The build script makes the data behind both figures. It:
+
+- reads the stretch around each gene from the 18 assemblies and mm39 in GenBank
+- finds the genes in each one, and prints what every strain has
+- aligns the rows drawn here and writes a JBrowse config
 
 ```bash
-# -xggs: incremental graph construction, adding each genome in turn
-# -c: base-level alignment, which minigraph recommends for graph generation
-minigraph -cxggs -t 8 mm39.chr13.fa strain1.chr13.fa strain2.chr13.fa > chr13.gfa
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_species_gene_rows.sh
+bash build_species_gene_rows.sh mouse
 ```
 
-Each chromosome's graph numbers its segments from 1, so the build script adds
-10,000,000 times the chromosome's place in the join order to every segment id,
-130,000,000 for chr13, and joins the chromosomes into
-`mouse-mm39-minigraph.rgfa.gz`. The command below turns the joined graph into
-the bubbles:
-
-<!-- from: scripts/build_mouse_pangenome.sh -->
-
-```bash
-# gfatools bubble writes the bubbles unsorted
-gzip -dc mouse-mm39-minigraph.rgfa.gz | gfatools bubble - | sort -k1,1 -k2,2n |
-  bgzip > mouse-mm39-minigraph.bubbles.bed.gz
-tabix -f -C -p bed mouse-mm39-minigraph.bubbles.bed.gz
-```
-
-## Make the walk file
-
-The walk file comes from one more mapping of each strain onto the graph, a
-chromosome at a time. `--vc` writes each alignment's path as segment ids, and
-`gfa-to-tabix from-gaf` turns each alignment into one walk. An insertion or
-deletion of 50 bp or more that only the alignment has goes into the walk file's
-graph too, an insertion as a node with a length and no bases. A walk ends where
-its alignment does, mostly in repeat arrays.
-
-<!-- from: scripts/build_mouse_pangenome.sh -->
-
-```bash
-# --vc: the path as segment ids, which from-gaf reads
-minigraph -cxasm --vc -t 2 chr13.gfa strain1.chr13.fa > strain1.chr13.gaf
-```
-
-The alignments' segment ids are shifted as the joined graph's were, before the
-chromosomes' alignments are joined into one file per strain:
-
-```bash
-perl -pe 's/([<>])s(\d+)/$1."s".($2 + 130000000)/ge' strain1.chr13.gaf >> strain1.gaf
-```
-
-<!-- from: scripts/build_mouse_pangenome.sh -->
-
-```bash
-# one GAF per strain, the reference left out: its walk comes from the rGFA's
-#   own tags
-gfa-to-tabix from-gaf mouse-mm39-minigraph.rgfa.gz strain1.gaf strain2.gaf -o walks.gfa.gz
-# --walks: write mouse-mm39-minigraph.mm39.walks.gz and its index, in mm39's
-#   coordinates
-gfa-to-tabix walks.gfa.gz --walks --refs mm39 -o mouse-mm39-minigraph
-```
-
-## Reproduce it end to end
-
-[`build_mouse_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_mouse_pangenome.sh)
-runs the whole build on Linux, since it needs GNU tools. It downloads about 30
-GB, writes about 50 GB of per-chromosome FASTA, holds 30 GB of memory free for
-each `minigraph` job, and takes about 27 hours of `minigraph` time at two
-chromosomes at once on 8 threads each, then about 4 hours for the walk file's
-mapping. It:
-
-- downloads the assemblies
-- extracts each chromosome, renamed to PanSN (`sample#haplotype#contig`)
-- runs `minigraph` per chromosome
-- joins the chromosomes with segment ids renumbered
-- writes the bubbles and the coarse tier
-- maps each strain onto the graph once more and writes the walk file
-
-```bash
-curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_mouse_pangenome.sh
-bash build_mouse_pangenome.sh mouse_pangenome_build   # writes ./mouse_pangenome_build/
-```
-
-The script runs two audits on the joined graph and stops if:
-
-- a segment has an `SN` tag that is neither `mm39#0#chr*` nor `<strain>#1#chr*`
-- renumbering leaves a duplicate segment id
-
-A segment with a bad `SN` tag or a duplicate id produces a graph with wrong
-coordinates that every later check accepts, so copy these audits into your own
-build.
+The graph on genomes.jbrowse.org is built with `minigraph`, one chromosome at a
+time, by
+[`build_mouse_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_mouse_pangenome.sh),
+in about 31 hours on 16 cores. [](/docs/tutorials/pangenome_celegans) teaches
+those steps on a small genome.
 
 ## See also
 
-- [](/docs/tutorials/pangenome_cattle)
-- [](/docs/tutorials/pangenome_fly)
+- [](/docs/tutorials/pangenome_hprc)
 - [](/docs/tutorials/pangenome_dog)
-- [](/docs/tutorials/pangenome_prepare_graph)
+- [](/docs/tutorials/pangenome_fly)
+- [](/docs/user_guides/multiway_synteny_display)
+- [](/docs/user_guides/graph_genome_view)
 
 ## Citations
 
 - Freeman et al. (2006).
   [Deletion of nicotinamide nucleotide transhydrogenase: a new quantitive trait locus accounting for glucose intolerance in C57BL/6J mice](https://doi.org/10.2337/db06-0358)
 - Helmy et al. (2026).
-  [High-quality mouse reference genomes reveal the structural complexity of the murine protein-coding landscape](https://doi.org/10.1016/j.xgen.2025.101074),
-  the source of most of the strain assemblies.
-- Li et al. (2020).
-  [The design and construction of reference pangenome graphs with minigraph](https://doi.org/10.1186/s13059-020-02168-z)
+  [High-quality mouse reference genomes reveal the structural complexity of the murine protein-coding landscape](https://doi.org/10.1016/j.xgen.2025.101074)
+- Jenkins et al. (1981).
+  [Dilute (d) coat colour mutation of DBA/2J mice is associated with the site of integration of an ecotropic MuLV genome](https://doi.org/10.1038/293370a0)
+- Li (2018).
+  [Minimap2: pairwise alignment for nucleotide sequences](https://doi.org/10.1093/bioinformatics/bty191)
+- Staeheli et al. (1988).
+  [Influenza virus-susceptible mice carry Mx genes with a large deletion or a nonsense mutation](https://doi.org/10.1128/mcb.8.10.4518-4523.1988)
 - Toye et al. (2005).
-  [A genetic and physiological study of impaired glucose homeostasis control in C57BL/6J mice](https://doi.org/10.1007/s00125-005-1680-z)
+  [A genetic and physiological study of impaired glucose homeostasis control in C57BL/6J mice](https://doi.org/10.1007/s00125-005-1680-z),
+  which found the deletion
