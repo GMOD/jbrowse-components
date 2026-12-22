@@ -109,7 +109,7 @@ const ARABIDOPSIS_CONTEXT_LANES = [
 ]
 
 // videos/methylation.ts films the grouping from this ungrouped state.
-const snrpnReadsPanel = ({ unmarked = true } = {}) =>
+const snrpnReadsPanel = () =>
   lgvSession(DEMO_CONFIG, {
     assembly: 'hg38',
     loc: 'chr15:24,948,000-24,962,000',
@@ -128,7 +128,7 @@ const snrpnReadsPanel = ({ unmarked = true } = {}) =>
           bases: {
             show: true,
             encoding: { color: 'modifications' },
-            unmodified: { show: unmarked },
+            unmodified: { show: true },
           },
         },
       },
