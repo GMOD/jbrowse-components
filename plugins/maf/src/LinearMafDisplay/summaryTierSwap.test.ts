@@ -390,3 +390,32 @@ describe('the summary read is keyed on what it reads', () => {
     expect(heldReadCurrent(display)).toBe(false)
   })
 })
+
+describe('bands with the rows hidden', () => {
+  function noticesAt(bpPerPx: number, set: (d: LinearMafDisplayModel) => void) {
+    const { display, view } = env().createDisplay()
+    seedSources(display)
+    view.zoomTo(bpPerPx)
+    set(display)
+    return display.liveNotices
+  }
+  const bandsAlone = (d: LinearMafDisplayModel) => {
+    d.setShowCoverage(true)
+    d.setShowAlignments(false)
+  }
+
+  it('says why nothing draws on the summary tier', () => {
+    expect(noticesAt(100, bandsAlone)).toEqual([
+      expect.stringContaining('zoom in past the summary tier'),
+    ])
+  })
+
+  it('says nothing where the bands or the rows draw', () => {
+    expect(noticesAt(1, bandsAlone)).toEqual([])
+    expect(
+      noticesAt(100, d => {
+        d.setShowCoverage(true)
+      }),
+    ).toEqual([])
+  })
+})
