@@ -83,7 +83,7 @@ Label the two codons, which marks them in all three views:
   `R80` or `V141`
 - hover codon 141 on the gene
 
-<Figure src="/img/protein/btg2_v141m.png" caption="BTG2 codons 80 and 141 on the gene, in the ortholog alignment and on the AlphaFold model. The monkey and ape rows match human at both columns (dots); the mammals, birds and turtles below carry K80 and M141. Val141 sits in the model's low-confidence tail." />
+<Figure src="/img/protein/btg2_v141m.png" caption="BTG2 codons 80 and 141 on the gene, in the ortholog alignment and on the AlphaFold model. The monkey and ape rows match human at both columns (dots); the other mammals, the birds and the turtles carry K80 and M141. Val141 sits in the model's low-confidence tail." />
 
 ## Read which species carry which residues
 

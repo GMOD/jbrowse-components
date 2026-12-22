@@ -243,8 +243,8 @@ config that is a `facet` on the `mapq` field:
 ## Check the SMN duplication against T2T-CHM13
 
 T2T-CHM13, the telomere-to-telomere assembly, is finished on this chromosome.
-UCSC's hg38-to-CHM13 liftOver has several long, overlapping chains over the
-region, some of them reversed:
+UCSC's hg38-to-CHM13 liftOver covers the region with several long chains, some
+of them reversed, whose spans overlap:
 
 ```bash
 tabix https://jbrowse.org/ucsc/hg38/liftOver/hg38ToHs1.over.pif.gz \
@@ -278,10 +278,12 @@ the hs1 assembly and the chain file, whose query is the genome it lifts to:
 }
 ```
 
-<Figure src="/img/qc/smn_vs_t2t.png" caption="GRCh38 above T2T-CHM13, each on its SMN2-to-SMN1 span, ribbons from UCSC's liftOver chains, red forward and blue reversed. The chains overlap and cross: the same GRCh38 sequence chains to more than one place in T2T." links="Open this view=qc/smn_vs_t2t" />
+<Figure src="/img/qc/smn_vs_t2t.png" caption="GRCh38 above T2T-CHM13, each on its SMN2-to-SMN1 span, ribbons from UCSC's liftOver chains, red forward and blue reversed. The chains cross and some are reversed: the two assemblies arrange the block's copies differently." links="Open this view=qc/smn_vs_t2t" />
 
-The crossing chains join each GRCh38 copy to both CHM13 copies, so a read from
-either copy still has two places to go.
+A liftOver file joins each GRCh38 base to one place in CHM13, so the ribbons
+show the rearrangement and leave out the duplication. The gene tracks show both
+_SMN1_ and _SMN2_ on CHM13 too, so a read from either copy still has two places
+to go.
 
 ## Apply the mappability check to another locus
 

@@ -126,7 +126,8 @@ with a gap, and JBrowse draws those gaps as junction arcs. HISAT2 writes a
 sorted BAM that JBrowse loads as an alignments track:
 
 ```bash
-# -x: a HISAT2 index of hg38; -1/-2: the read pairs
+# -x: a HISAT2 index of hg38, built once with `hisat2-build hg38.fa hg38`
+# -1/-2: the read pairs
 hisat2 -p 8 -x hg38 -1 reads_1.fq.gz -2 reads_2.fq.gz | samtools sort -o rna.bam -
 ```
 

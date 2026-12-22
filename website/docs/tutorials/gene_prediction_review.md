@@ -156,12 +156,13 @@ or a URL; for the chr22 example, pass the three URLs from the data table:
 # --region: scan one chromosome, fetching the annotations with tabix
 # --max: candidates kept per class
 # --with-app: bundle JBrowse, so the output needs no network
-# add --aliases <file> when the annotations and the FASTA name chromosomes
-#   differently (chr22 against 22)
+# --aliases: needed when the annotations and the FASTA name chromosomes
+#   differently, chr22 against 22 here
 node bin/make-portal.mjs \
   --prediction https://jbrowse.org/genomes/GRCh38/tiberius_grch38.gff.gz \
   --reference https://jbrowse.org/genomes/GRCh38/gencode/gencode.v47.chr_patch_hapl_scaff.annotation.sorted.gff3.gz \
   --fasta https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz \
+  --aliases https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/hg38_aliases.txt \
   --assembly hg38 --region chr22 --max 3 \
   --with-app --out ./portal
 ```
