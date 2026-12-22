@@ -291,7 +291,7 @@ For the one pair above, set `uri` to `wheat.durum.paf`, list `wheat` and `durum`
 in both `assemblyNames`, and add
 `"assemblyNameToPanSN": { "wheat": "wheat#1", "durum": "durum#1" }` to the
 adapter. In the view's track selector, pick **durum → wheat**, turn the
-orthogroup track off and turn this one on:
+orthogroup track off and turn this one on: <!-- menu-path-ok -->
 
 <Figure caption="The same rows from the block track, one ribbon per block. Each durum chromosome pairs only with its own wheat counterpart." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
 
