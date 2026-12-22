@@ -143,6 +143,18 @@ export const bigwigSpecs: ScreenshotSpec[] = [
             },
           ],
         },
+        {
+          type: 'GCContentTrack',
+          trackId: 'gc_cumulative_skew_hpylori',
+          name: 'Cumulative GC skew',
+          assemblyNames: ['GCF_000307795.1'],
+          adapter: {
+            type: 'GCContentAdapter',
+            sequenceAdapter: HPYLORI_26695_SEQ_ADAPTER,
+            op: 'cumulativeSkew',
+            step: 2000,
+          },
+        },
         // oriC centres on dnaA (NC_018939v1:1,607,647-1,609,020); both markers
         // span 20 kb so they show at whole-genome zoom.
         {
@@ -203,13 +215,21 @@ export const bigwigSpecs: ScreenshotSpec[] = [
             },
             'gc_content_hpylori',
             'gc_skew_hpylori',
+            {
+              trackId: 'gc_cumulative_skew_hpylori',
+              mark: { type: 'line', interpolate: 'linear' },
+              // one color: where the running count crosses 0 marks nothing
+              encoding: { color: { value: '#0068d1' } },
+              height: 140,
+            },
           ],
         },
       ],
     }),
     readyText: 'GC content',
     readyTimeout: 60000,
-    crop: { x: 0, y: 0, width: 1500, height: 640 },
+    crop: { x: 0, y: 0, width: 1500, height: 790 },
+    viewportHeight: 900,
     annotations: [
       {
         type: 'text',

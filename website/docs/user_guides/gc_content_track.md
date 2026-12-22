@@ -18,7 +18,7 @@ the track selector (vertical "...") and on an open sequence track. It creates a
 is shown against, so it works for any assembly, whether its sequence is a 2bit,
 indexed FASTA, or bgzip-indexed FASTA.
 
-<Figure caption="GC content (top) and GC skew (bottom) computed on the fly across the H. pylori chromosome." src="/img/gc_content.png" />
+<Figure caption="GC content, GC skew and cumulative GC skew computed on the fly across the H. pylori chromosome. The cumulative curve peaks at the terminus and bottoms out near the origin." src="/img/gc_content.png" />
 
 ## GC content vs GC skew
 
