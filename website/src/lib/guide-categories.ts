@@ -105,7 +105,6 @@ export const TUTORIAL_ORDER = [
   'genomes_basics',
   'genomes_synteny',
   'synteny_visualization',
-  'allvsall_synteny',
   'hg002_haplotypes',
   'hg38_vertebrates_synteny',
   'syri_synteny',

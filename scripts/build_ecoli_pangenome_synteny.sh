@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Build the five-strain E. coli all-vs-all synteny view shown in
-# website/docs/tutorials/allvsall_synteny.md, then wire up a runnable JBrowse.
+# website/docs/tutorials/synteny_visualization.md, then wire up a runnable JBrowse.
 #
 # It downloads five complete NCBI RefSeq E. coli assemblies (genome + GFF3),
 # keeps only each chromosome renamed `chr`, PanSN-renames a concatenated copy

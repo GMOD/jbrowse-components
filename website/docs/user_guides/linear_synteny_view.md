@@ -44,8 +44,11 @@ add a .paf, .out (MashMap), .delta (MUMmer), .chain, .anchors, or
 a stack whose rows come from more than one track, and to adjust the rows Quick
 start filled in.
 
+<Video src="/media/synteny/three_strain_import.mp4" caption="Manual, a genome per row, a track per connector, Launch, then a gene track on each row." />
+
 Quick start and Manual both stack more than two genomes. The worked examples are
-from an [all-vs-all PAF](/docs/tutorials/allvsall_synteny), an
+from an
+[all-vs-all PAF](/docs/tutorials/synteny_visualization#stacking-the-genomes), an
 [MCScan ortholog table](/docs/tutorials/mcscan_synteny_grape_peach), and a
 [pangenome graph's linear projections](/docs/tutorials/pangenome_ecoli).
 
@@ -64,7 +67,8 @@ configured but closed.
 - **Drag-select a region** on the scale bar and pick **Launch → Linear synteny
   view**. JBrowse opens a panel for every assembly aligning to the region in the
   dialog's **synteny dataset** (a select when the view has more than one open).
-  This is the route for an [all-vs-all](/docs/tutorials/allvsall_synteny)
+  This is the route for an
+  [all-vs-all](/docs/tutorials/synteny_visualization#align-every-strain-in-one-run)
   dataset, where a locus aligns to several assemblies.
 - **The whole view:** with nothing to select, the view's ⋮ menu has the same
   **Linear synteny view (visible region)...** under **Launch**.
@@ -82,12 +86,17 @@ configured but closed.
   - **Open \<assembly\> at the matching region** opens the mate assembly alone,
     with the session's gene track for it, at the stretch your window maps to.
   - The feature's details panel has the same three as links.
+
+<Figure src="/img/multiway_synteny/ecoli_alignment_menu.png" caption="The Launch submenu of a right-clicked alignment, over an all-vs-all dataset." />
+
 - **A row of a synteny view:** drag-select on its scale bar and pick **Launch →
   Linear synteny view...**; the dialog anchors on that row's genome. **Replace
   current view** then re-anchors the stack on that row.
 - **A row of a [](/docs/user_guides/maf_track):** drag-select across the rows
   and pick **Linear synteny view, \<ref\> vs**, then the sample. The ribbons are
   cut from the alignment's columns, so no synteny file is needed.
+
+<Video src="/media/synteny/allvsall_launch_from_selection.mp4" caption="Drag-selecting one locus, reordering the panels in the Launch dialog, and launching the stack." />
 
 Every Launch dialog offers a **window size** (padding added to every panel) and
 **horizontally flip inverted targets**. Unflipped, an inverted panel's

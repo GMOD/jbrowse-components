@@ -560,10 +560,39 @@ the axis already reads the color.
 <Figure src="/img/mark_display_examples/identity.png" caption="H. pylori 26695 against J99, one line per alignment at its identity and colored by it." />
 
 A PAF line has one identity for the whole alignment, so a long alignment draws
-as one flat line however its identity varies along its length. An all-vs-all PAF
-gives one row per genome, which
-[the all-vs-all synteny tutorial](/docs/tutorials/allvsall_synteny#percent-identity-per-strain)
-walks through.
+as one flat line however its identity varies along its length.
+
+One PAF of many genomes takes a row per genome. `rows` splits the alignments by
+the genome they reach, and `filter` drops the viewed genome's alignments to
+itself:
+
+```json addtrack config=https://jbrowse.org/demos/ecoli_pangenome/config.json loc=chr
+{
+  "type": "SyntenyTrack",
+  "trackId": "ecoli_ava_identity",
+  "name": "K-12 against each strain, identity",
+  "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
+  "adapter": {
+    "type": "PAFAdapter",
+    "uri": "https://jbrowse.org/demos/ecoli_pangenome/all_vs_all.paf.gz",
+    "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
+  },
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "displayId": "ecoli_ava_identity-LinearMarkDisplay",
+      "rows": "mate.assemblyName",
+      "filter": ["jexl:feature.mate.assemblyName != 'K12'"],
+      "encoding": { "y": { "scale": { "zero": false } } },
+      "marks": [
+        { "mark": "rule", "encoding": { "y": "identity", "strokeWidth": 2 } }
+      ]
+    }
+  ]
+}
+```
+
+<Figure src="/img/multiway_synteny/ecoli_identity_rows.png" caption="E. coli K-12 against four other strains, one row per strain, each alignment a line at its identity." />
 
 ## More
 

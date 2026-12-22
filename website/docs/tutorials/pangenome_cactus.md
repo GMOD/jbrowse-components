@@ -730,7 +730,7 @@ container runtime with `CONTAINER=singularity`.
 
 - [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/tutorials/pangenome_hprc)
-- [](/docs/tutorials/allvsall_synteny)
+- [](/docs/tutorials/synteny_visualization)
 - [](/docs/user_guides/graph_genome_view)
 - [](/docs/user_guides/maf_track)
 

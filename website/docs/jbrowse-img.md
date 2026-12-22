@@ -1035,7 +1035,7 @@ order they are listed and places each SyntenyTrack by its `assemblyNames`: a
 pairwise track goes in the one gap between the two genomes it names, and a track
 listing three or more (a `PAFAdapter` or `MCScanBlocksAdapter` file covering N
 genomes, as built in the
-[all-vs-all](https://jbrowse.org/jb2/docs/tutorials/allvsall_synteny/) and
+[all-vs-all](https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/) and
 [multiway](https://jbrowse.org/jb2/docs/tutorials/mcscan_synteny_grape_peach/)
 synteny tutorials) backs every band whose pair it covers. A track covering no
 adjacent pair, such as an A-vs-C alignment in an A/B/C stack, is reported and
@@ -1146,7 +1146,7 @@ genome each record belongs to:
 `synteny --config` then places that one track on every gap whose pair its
 `assemblyNames` cover, which for a file covering the whole stack is all of them.
 The
-[all-vs-all synteny tutorial](https://jbrowse.org/jb2/docs/tutorials/allvsall_synteny/)
+[E. coli synteny tutorial](https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/)
 builds this track and the five strain assemblies it names.
 
 Where a config holds more than one such track, the `--spec` file names the one

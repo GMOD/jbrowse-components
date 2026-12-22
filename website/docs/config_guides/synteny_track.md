@@ -33,8 +33,7 @@ minimap2 takes its inputs.
 
 | You have                                              | Tutorial                                                               |
 | ----------------------------------------------------- | ---------------------------------------------------------------------- |
-| Two assemblies, or a pairwise PAF or delta            | [](/docs/tutorials/synteny_visualization)                              |
-| One PAF of many genomes, each against every other     | [](/docs/tutorials/allvsall_synteny)                                   |
+| Genome assemblies of one species, or a PAF or delta   | [](/docs/tutorials/synteny_visualization)                              |
 | UCSC or Cactus chains, one or many                    | [](/docs/tutorials/hg38_vertebrates_synteny)                           |
 | A Cactus HAL                                          | [](/docs/tutorials/hg38_vertebrates_synteny#index-a-chain-of-your-own) |
 | SyRI output                                           | [](/docs/tutorials/syri_synteny)                                       |
@@ -64,7 +63,8 @@ explains them.
   sequence names have a [PanSN](https://github.com/pangenome/PanSN-spec) prefix
   (`sample#haplotype#contig`, e.g. `K12#1#chr`) so the adapter can tell which
   genome each row belongs to; `make-pif` passes names through unchanged, so the
-  naming comes first ([all-vs-all tutorial](/docs/tutorials/allvsall_synteny))
+  naming comes first
+  ([aligning every strain in one run](/docs/tutorials/synteny_visualization#align-every-strain-in-one-run))
 - **chain** UCSC's format, from lastz and liftOver. Prefer `*.over.chain.gz` or
   `*.rbest.chain.gz` over a raw `*.all.chain.gz`, which also holds every match
   driven by repeats and gene copies and fills the view with clutter

@@ -897,13 +897,8 @@ export const syntenyVideos: VideoSpec[] = [
   },
 
   // THE SAME ROUTE ON A COMPLETE GRAPH, where what the arrows change is the
-  // whole point. allvsall_synteny.md flattens this into a three-panel composite
-  // -- `multiway_synteny/ecoli_launch_from_selection`, the selection, the dialog
-  // and the launched stack -- whose middle panel is a dialog with five
-  // reorderable rows and no way to show one being moved. The section's own
-  // sentence is the claim the stills leave hanging: "Ribbons are drawn between
-  // neighbouring rows only, so the order determines which comparisons the view
-  // can show. That is why IAI39 sits directly below K-12."
+  // whole point: a ribbon joins neighbouring rows only, so moving a row picks
+  // which comparisons the view draws.
   //
   // Five rows rather than the restack's three, and none of them dropped. The
   // dialog lists the anchor plus one mate per assembly the TRACK declares that
@@ -919,7 +914,7 @@ export const syntenyVideos: VideoSpec[] = [
   // panel's position in its own aria-label, so every click renames the control
   // it was made on. That is the half of this dialog a still cannot carry at all.
   //
-  // It ends on "Replace current view", as the composite's own third frame does:
+  // It ends on "Replace current view":
   // five genome rows and four bands do not share a window with the lane view
   // they were launched from, and a tour films one view at a time.
   {

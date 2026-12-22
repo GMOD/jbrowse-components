@@ -68,50 +68,22 @@ const SYRI_CONFIG = 'test_data/syri/config.json'
 const SYRI_ACCESSIONS = ['Col-0', 'Ler', 'Cvi', 'Eri', 'Kyo', 'Sha']
 const SYRI_TYPES = ['SYN', 'INV', 'TRANS', 'INVTR', 'DUP', 'INVDP']
 
-// `geneColor` lands on all three gene tracks; in bacteria the `gene` attribute
-// is the ortholog id, so one symbol takes one color in every panel. Leaving it
-// unset keeps the URL byte-identical to the published figure.
-export function hpyloriSyntenyWithGenes({
-  geneColor,
-}: { geneColor?: { field: string } } = {}) {
-  const geneTrack = (trackId: string) => ({
-    trackId,
-    filter: ['geneLike'],
-    // a key per panel lists a different subset and covers the right-edge genes
-    ...(geneColor
-      ? { encoding: { color: geneColor }, legend: { show: false } }
-      : {}),
-  })
-  return sessionSpec(HPYLORI_CONFIG, {
-    views: [
-      {
-        type: 'LinearSyntenyView',
-        mark: { interpolate: 'bump' },
-        // a flat string[] puts every track on level 0 and leaves level 1 empty
-        tracks: [['26695_vs_chc155'], ['chc155_vs_j99']],
-        views: [
-          {
-            // 26695 runs opposite to the other strains here; [rev] straightens
-            // the level-0 ribbons so only J99's inversion crosses
-            loc: 'NC_018939v1:1489400-1509400[rev]',
-            assembly: 'GCF_000307795.1',
-            tracks: [geneTrack('GCF_000307795.1-ncbiGff')],
-          },
-          {
-            loc: 'NZ_AP026446v1:99000-119000',
-            assembly: 'GCF_025998455.1',
-            tracks: [geneTrack('GCF_025998455.1-ncbiGff')],
-          },
-          {
-            loc: 'NZ_CP011330v1:1238100-1258100',
-            assembly: 'GCF_000982695.1',
-            tracks: [geneTrack('GCF_000982695.1-ncbiGff')],
-          },
-        ],
+// Four genes across the inversion, in K-12's order, so the colors run backwards
+// in the other strain
+const strainGenesAcrossInversion = (strain: string) => ({
+  trackId: `${strain}_genes`,
+  filter: ['geneLike'],
+  compactness: 'compact',
+  encoding: {
+    color: {
+      field: 'gene',
+      scale: {
+        domain: ['ecpC', 'lacZ', 'sbcC', 'dxs'],
+        unknown: 'lightgrey',
       },
-    ],
-  })
-}
+    },
+  },
+})
 
 export const HG38_PANTRO6_CONFIG = 'test_data/hg38_panTro6_synteny/config.json'
 
@@ -631,8 +603,7 @@ const STX2B = { view: [0, 1], trackId: 'Sakai_genes', feature: 'stx2B' }
 // opens on all five rows.
 const ALL_VS_ALL_SPAN = { start: 'chr:800,000', end: 'chr:808,000' }
 
-// Each frame replays the actions before it, since a capture is one page load.
-function launchFromSelectionParts(): ScreenshotSpec[] {
+function launchFromSelectionSpecs(): ScreenshotSpec[] {
   const url = ECOLI_ONE_VS_ALL_LANES
   // Menu rows go by testid: the track's name is also its label in the view, and
   // a text match resolves to that label first.
@@ -656,14 +627,6 @@ function launchFromSelectionParts(): ScreenshotSpec[] {
     },
     { type: 'delay' as const, ms: 500 },
   ]
-  const openDialog = [
-    {
-      type: 'click' as const,
-      selector: '[data-testid="cascading-menuitem-linear_synteny_view..."]',
-    },
-    { type: 'waitForText' as const, text: 'Panels, top to bottom' },
-    { type: 'delay' as const, ms: 4000 },
-  ]
   const base = {
     mode: 'url' as const,
     url,
@@ -671,49 +634,6 @@ function launchFromSelectionParts(): ScreenshotSpec[] {
     readyTimeout: 120000,
   }
   return [
-    {
-      ...base,
-      name: 'multiway_synteny/ecoli_launch_selection',
-      viewportHeight: 420,
-      actions: select,
-      annotations: [
-        {
-          type: 'box',
-          anchor: {
-            selector:
-              '[data-testid="cascading-menuitem-linear_synteny_view..."]',
-          },
-        },
-      ],
-    },
-    {
-      ...base,
-      name: 'multiway_synteny/ecoli_launch_result',
-      viewportHeight: 620,
-      actions: [
-        ...select,
-        ...openDialog,
-        // The run's `no longer part of a state tree` warns come from this
-        // click and are benign: the replaced LGV's observers read dead nodes
-        // once before React unmounts them.
-        { type: 'click', text: 'Replace current view' },
-        {
-          type: 'waitForSelector',
-          selector: displayPainted('synteny_canvas'),
-        },
-        // the grey chr marks are alignments to elsewhere in the genomes
-        { type: 'click', selector: '[aria-label="Synteny display settings"]' },
-        { type: 'click', text: 'Off-screen mates' },
-        { type: 'press', key: 'Escape' },
-        {
-          type: 'waitForSelector',
-          selector: displayPainted('synteny_canvas'),
-        },
-      ],
-      // the settings button keeps focus after Escape, and its tooltip with it
-      tooltip: 'hide',
-      clicksChange: 'hide the off-screen mate marks',
-    },
     {
       ...base,
       name: 'multiway_synteny/ecoli_launch_dialog',
@@ -2275,6 +2195,69 @@ export const syntenySpecs: ScreenshotSpec[] = [
         : [],
   })),
 
+  // The axes a K-12 target and an IAI39 query give, K-12 on x
+  {
+    mode: 'url',
+    name: 'align_assemblies/dotplot',
+    url: sessionSpec('https://jbrowse.org/demos/ecoli_pangenome/config.json', {
+      views: [
+        {
+          type: 'DotplotView',
+          views: [{ assembly: 'K12' }, { assembly: 'IAI39' }],
+          tracks: ['ecoli_ava'],
+          encoding: { color: 'strand' },
+          filter: [{ field: 'length', gte: 5000 }],
+        },
+      ],
+    }),
+    // K-12 216,973-501,436 runs reverse against IAI39 225,386-489,290, between
+    // forward blocks on both sides (all_vs_all.paf.gz)
+    annotations: [
+      {
+        type: 'text',
+        text: 'Inverted in IAI39',
+        leader: true,
+        anchor: {
+          hLoc: 'chr:216,973-501,436',
+          vLoc: 'chr:225,386-489,290',
+        },
+        dx: 270,
+        dy: 14,
+      },
+    ],
+  },
+
+  {
+    mode: 'url',
+    name: 'align_assemblies/inversion',
+    url: sessionSpec('https://jbrowse.org/demos/ecoli_pangenome/config.json', {
+      views: [
+        {
+          type: 'LinearSyntenyView',
+          views: [
+            {
+              assembly: 'K12',
+              loc: 'chr:150,000-570,000',
+              tracks: [strainGenesAcrossInversion('K12')],
+            },
+            {
+              assembly: 'IAI39',
+              loc: 'chr:140,000-560,000',
+              tracks: [strainGenesAcrossInversion('IAI39')],
+            },
+          ],
+          tracks: ['ecoli_ava'],
+          encoding: { color: 'strand' },
+          filter: [{ field: 'length', gte: 5000 }],
+          offscreen: { show: false },
+        },
+      ],
+    }),
+    readySelector: displayPainted('synteny_canvas'),
+    readyTimeout: 120000,
+    viewportHeight: 560,
+  },
+
   {
     mode: 'url',
     name: 'multiway_synteny/ecoli_pangenome',
@@ -2357,15 +2340,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
 
   // Separate specs, not `stages`, so each frame takes only its own height. The
   // paa window would launch a pairwise view: three strains do not align there.
-  ...launchFromSelectionParts(),
-  {
-    mode: 'compose',
-    name: 'multiway_synteny/ecoli_launch_from_selection',
-    parts: [
-      'multiway_synteny/ecoli_launch_selection',
-      'multiway_synteny/ecoli_launch_result',
-    ],
-  },
+  ...launchFromSelectionSpecs(),
   // Not ecoli_pggb_ava: its NCTC86 is the reverse-complemented 4,903,501 bp
   // deposit, which draws as a whole-genome inversion, and it holds every pair
   // in both directions, doubling the overlap shading.
@@ -2435,55 +2410,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
         // down into the row's empty middle, under its line
         dx: 0,
         dy: 45,
-      },
-    ],
-  },
-
-  // A session spec cannot open the import form: sessionSpec rejects a
-  // LinearSyntenyView with fewer than two views.
-  {
-    mode: 'url',
-    name: 'multiway_synteny/ecoli_import_form',
-    url: sessionSpec('https://jbrowse.org/demos/ecoli_pangenome/config.json', {
-      views: [],
-    }),
-    readyText: 'Select a view to launch',
-    readyTimeout: 60000,
-    viewportHeight: 455,
-    clicksChange: "open a Linear synteny view's import form from the Add menu",
-    actions: [
-      { type: 'click', text: 'Add' },
-      { type: 'waitForText', text: 'Linear synteny view' },
-      { type: 'click', text: 'Linear synteny view' },
-      // the rows summary renders once a track is selected
-      {
-        type: 'waitForSelector',
-        selector: '[data-testid="quick-start-rows"]',
-      },
-    ],
-    annotations: [
-      // the arrow comes in under the MANUAL toggle to the button's lower
-      // edge, so both toggle labels stay readable
-      {
-        type: 'text',
-        text: 'Quick start: launch from one track',
-        anchor: { text: 'Quick start', alignY: 'bottom' },
-        leader: true,
-        dx: 470,
-        dy: 14,
-        maxWidth: 520,
-      },
-      {
-        // the five-strain track opens with two picked; the checkboxes under
-        // this heading add the rest
-        type: 'text',
-        text: 'Tick the strains to stack',
-        // the picker's checkboxes, K12 and Sakai ticked by default
-        anchor: { text: 'NCTC86', alignY: 'top' },
-        leader: true,
-        dx: 60,
-        dy: -45,
-        maxWidth: 520,
       },
     ],
   },
@@ -2989,118 +2915,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
       },
     ],
   }),
-
-  {
-    mode: 'url',
-    name: 'sv_synteny/dotplot',
-    url: sessionSpec(HPYLORI_CONFIG, {
-      views: [
-        {
-          type: 'DotplotView',
-          tracks: ['26695_vs_j99'],
-          // the axis order Quick start produces, so the tutorial's clicks land
-          // on this plot
-          views: [
-            { assembly: 'GCF_000307795.1' },
-            { assembly: 'GCF_000982695.1' },
-          ],
-        },
-      ],
-    }),
-    // 26695 1,071,698-1,155,835 runs forward against J99 612,715-695,712
-    // while the backbone runs reverse (the PIF's rows)
-    annotations: [
-      {
-        type: 'text',
-        text: 'Inverted block',
-        leader: true,
-        anchor: {
-          hLoc: 'NC_018939v1:1,071,698-1,155,835',
-          vLoc: 'NZ_CP011330v1:612,715-695,712',
-        },
-        dx: 150,
-        dy: 90,
-      },
-    ],
-  },
-
-  {
-    mode: 'url',
-    name: 'sv_synteny/linear_synteny_genes',
-    viewportHeight: 822,
-    url: hpyloriSyntenyWithGenes(),
-    readyText: 'NC_018939v1',
-    readyTimeout: 60000,
-  },
-
-  {
-    mode: 'url',
-    name: 'sv_synteny/ortholog_colors',
-    url: hpyloriSyntenyWithGenes({ geneColor: { field: 'gene' } }),
-    readyText: 'NC_018939v1',
-    readyTimeout: 60000,
-    // the default 800 clips the bottom strain's gene labels
-    viewportHeight: 842,
-    annotations: [
-      {
-        type: 'text',
-        text: 'sppA: one color in every strain',
-        leader: true,
-        anchor: {
-          view: [0, 2],
-          trackId: 'GCF_000982695.1-ncbiGff',
-          feature: 'sppA',
-        },
-        dx: 150,
-        dy: 60,
-      },
-    ],
-  },
-
-  // The hosted PIF with its two assemblyNames swapped, so the view draws
-  // nothing and raises the warning.
-  {
-    mode: 'url',
-    name: 'sv_synteny/assembly_order_warning',
-    url: sessionSpec(HPYLORI_CONFIG, {
-      sessionTracks: [
-        {
-          type: 'SyntenyTrack',
-          trackId: 'hpylori_reversed_assembly_names',
-          name: '26695 vs CHC155 (assemblyNames reversed)',
-          assemblyNames: ['GCF_000307795.1', 'GCF_025998455.1'],
-          adapter: {
-            type: 'PIFAdapter',
-            assemblyNames: ['GCF_000307795.1', 'GCF_025998455.1'],
-            uri: 'https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz',
-            csi: true,
-          },
-        },
-      ],
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          tracks: [['hpylori_reversed_assembly_names']],
-          collapseEmptyRows: true,
-          levelHeights: [200],
-          views: [
-            { assembly: 'GCF_000307795.1', loc: 'NC_018939v1' },
-            { assembly: 'GCF_025998455.1', loc: 'NZ_AP026446v1' },
-          ],
-        },
-      ],
-    }),
-    // the icon lands after the canvas reports its empty draw
-    readySelector: '[aria-label*="synteny warning"]',
-    readyTimeout: 120000,
-    allowUnsettled: true,
-    viewportHeight: 425,
-    clicksOpen: 'the synteny warnings dialog',
-    actions: [
-      { type: 'click', selector: '[aria-label*="synteny warning"]' },
-      { type: 'waitForText', text: 'Synteny warnings' },
-    ],
-  },
 
   // ────────────────────────────────────────────────────────────────────────
   // Dotplot / synteny interactions

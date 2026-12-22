@@ -140,6 +140,7 @@ export default defineConfig({
     '/docs/tutorials/multiway_synteny_grape_peach_cacao/': `${BASE}/docs/tutorials/mcscan_synteny_grape_peach/`,
     '/docs/tutorials/selection_pressure/': `${BASE}/docs/tutorials/homoeolog_synteny/`,
     '/docs/tutorials/circular_synteny/': `${BASE}/docs/user_guides/circular_view/`,
+    '/docs/tutorials/allvsall_synteny/': `${BASE}/docs/tutorials/synteny_visualization/`,
     '/docs/tutorials/scatac_pseudobulk/': `${BASE}/docs/tutorials/scrna_pseudobulk/`,
     '/docs/tutorials/giab_hg002_reads/': `${BASE}/docs/user_guides/alignments_track/`,
     '/docs/user_guides/multiquantitative_track/': `${BASE}/docs/user_guides/quantitative_track/`,

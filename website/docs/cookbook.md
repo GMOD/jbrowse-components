@@ -506,9 +506,9 @@ jbrowse make-pif alignments.paf   # -> alignments.pif.gz (+ .tbi)
 ```
 
 The [synteny track guide](/docs/config_guides/synteny_track) has every adapter,
-and [all-vs-all synteny](/docs/tutorials/allvsall_synteny) stacks more than two
-genomes from one PAF. Three or more genomes as one lane apiece, rather than
-every assembly anchored against one reference, is `MultiWaySyntenyDisplay`
+and [](/docs/tutorials/synteny_visualization) stacks more than two genomes from
+one PAF. Three or more genomes as one lane apiece, rather than every assembly
+anchored against one reference, is `MultiWaySyntenyDisplay`
 ([grouping and lane order](/docs/config_guides/grouping_and_ordering#multiway-synteny)
 has a worked config).
 

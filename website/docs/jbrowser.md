@@ -98,7 +98,7 @@ JBrowseRApp(
 The
 [comparative-synteny vignette](https://gmod.github.io/JBrowseR/articles/comparative-synteny.html)
 stacks four strains from the same alignment in a linear synteny view, the hosted
-data of the [all-vs-all synteny tutorial](/docs/tutorials/allvsall_synteny).
+data of the [E. coli synteny tutorial](/docs/tutorials/synteny_visualization).
 
 ## Reacting to clicks in Shiny
 

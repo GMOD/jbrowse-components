@@ -525,8 +525,8 @@ independent evidence:
 
 <Figure caption="The same insertion as an alignment, K12 above and CFT073 below." src="/img/pangenome/rgfa_insertion_synteny.png" />
 
-The [all-vs-all tutorial](/docs/tutorials/allvsall_synteny) puts the same kind
-of alignment beside a graph track.
+The [E. coli synteny tutorial](/docs/tutorials/synteny_visualization) makes the
+same kind of alignment from the strain assemblies.
 
 A hover highlight disappears when the pointer moves, whereas **Right-click a
 node → Highlight in &lt;assembly&gt;** <!-- menu-path-ok --> writes the same

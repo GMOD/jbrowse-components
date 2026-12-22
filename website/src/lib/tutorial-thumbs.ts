@@ -373,11 +373,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   synteny_visualization: {
-    // gene-level ribbons, not the near-empty dotplot the hand-made thumb used
-    src: 'sv_synteny/linear_synteny_genes.png',
-    caption:
-      'Three Helicobacter pylori strains, 26695, CHC155 and J99, with genes and alignments.',
-    band: [0.2, 1],
+    // The five-strain stack, past the app chrome
+    src: 'multiway_synteny/ecoli_pangenome.png',
+    caption: 'Five E. coli strains stacked from one minimap2 alignment.',
+    band: [0.17, 1],
+    position: 'left',
   },
   mcscan_synteny_grape_peach: {
     // The ribbons and the cacao genome labels between them, below the view's
@@ -477,17 +477,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
       'Comb jellies, a jellyfish, amphioxus and sponges, with ortholog ribbons colored by ancestral linkage group.',
     band: [0.47, 0.96],
     xband: [0, 0.55],
-  },
-  allvsall_synteny: {
-    // The five-strain stack, past the app chrome. collapseEmptyRows on this
-    // figure's own spec dropped every row's "No tracks active" chip to a bare
-    // scalebar, so unlike the grape/peach/cacao card above there's no centered
-    // label to dodge — the crop can run wide and read as whole-genome zoomed
-    // out.
-    src: 'multiway_synteny/ecoli_pangenome.png',
-    caption: 'Five E. coli strains from one minimap2 all-vs-all alignment.',
-    band: [0.17, 1],
-    position: 'left',
   },
   pangenome_ecoli: {
     // Per-strain presence/absence, the projection that replaced the genotype

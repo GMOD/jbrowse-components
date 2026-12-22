@@ -356,9 +356,8 @@ and the coarse tier.
 
 Tutorials that build or load a PIF:
 
-- [](/docs/tutorials/synteny_visualization) builds the pairwise case from two
-  assemblies with minimap2
-- [](/docs/tutorials/allvsall_synteny) is the smallest all-vs-all file, and
-  shows where PanSN names come from when the aligner does not write them
+- [](/docs/tutorials/synteny_visualization) aligns two assemblies with minimap2,
+  then five in one all-vs-all run, and shows where PanSN names come from when
+  the aligner does not write them
 - [](/docs/tutorials/pangenome_ecoli) and [](/docs/tutorials/pangenome_cactus)
   take the PAF out of a pggb and a Minigraph-Cactus graph

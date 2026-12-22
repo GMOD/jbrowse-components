@@ -669,7 +669,7 @@ pggb's `partition-before-pggb` and build one graph per chromosome.
 - [](/docs/user_guides/graph_genome_view)
 - [](/docs/tutorials/pangenome_cactus)
 - [](/docs/tutorials/pangenome_hprc)
-- [](/docs/tutorials/allvsall_synteny)
+- [](/docs/tutorials/synteny_visualization)
 - [](/docs/tutorials/primate_orthologs_synteny)
 - [](/docs/user_guides/maf_track)
 - [](/docs/user_guides/multivariant_track)

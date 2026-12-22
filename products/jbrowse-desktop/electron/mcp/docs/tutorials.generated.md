@@ -16,15 +16,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/agent_synteny/
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz
 - https://jbrowse.org/demos/fly_agent_synteny/config.json
 
-## Synteny from an all-vs-all minimap2 alignment (E. coli strains)
-
-Stack strains in a linear synteny view from one all-vs-all PAF
-
-Page: https://jbrowse.org/jb2/docs/tutorials/allvsall_synteny/
-
-- https://jbrowse.org/demos/ecoli_pangenome/all_vs_all.paf.gz
-- https://jbrowse.org/demos/ecoli_pangenome/config.json
-
 ## AlphaGenome predictions
 
 Predict expression, accessibility, splicing and 3D contacts over a locus, then score a variant against the reference
@@ -98,14 +89,12 @@ Page: https://jbrowse.org/jb2/docs/tutorials/bisulfite/
 - https://jbrowse.org/code/jb2/main/test_data/arabidopsis_methylation/config_emseq_bisulfite.json
 - https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.json
 
-## Synteny by ancestral genomic block (Arabidopsis, Brassica rapa)
+## Synteny from an ortholog table of your own (Arabidopsis, Brassica rapa)
 
-Join a published table of each Arabidopsis gene's ancestral block onto MCScan gene pairs with Brassica rapa, color each pair by its block, and follow one block to its three B. rapa copies
+Turn a list of matching genes into a synteny track, color it by any column you add, and follow one ancestral block to its three copies in Brassica rapa
 
 Page: https://jbrowse.org/jb2/docs/tutorials/brassica_ancestral_blocks_synteny/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/309/985/GCF_000309985.3/GCF_000309985.3.2bit
 - https://jbrowse.org/demos/brassica_ack/config.json
 
 ## QTL mapping (BXD mice)
@@ -1027,20 +1016,13 @@ Page: https://jbrowse.org/jb2/docs/tutorials/sv_visualization_cgiab/
 - https://nist-giab.s3.us-east-1.amazonaws.com/giab_tumor-normal/analysis/HG008/NIST_asm_dev/HG008N_v6.3/HG008N_v6.3.fasta.gz
 - https://nist-giab.s3.us-east-1.amazonaws.com/giab_tumor-normal/analysis/HG008/NIST_asm_dev/HG008T_v3.2/HG008T_v3.2.fasta.gz
 
-## Synteny from pairwise minimap2 alignments (H. pylori strains)
+## Synteny from genome assemblies, or a PAF you have (E. coli strains)
 
-Align two assemblies with minimap2 and compare them in the dotplot and linear synteny views
+Align two or more assemblies with minimap2, find the inversions between them in a dotplot, and stack every strain from one alignment file
 
 Page: https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.2bit
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.fa.gz
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.fa.gz
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.fa.gz
-- https://jbrowse.org/demos/hpylori/26695_vs_chc155.pif.gz
-- https://jbrowse.org/demos/hpylori/config.json
-- https://jbrowse.org/hubs/genark/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1_ASM30779v1_genomic.gff.gz
-- https://jbrowse.org/hubs/genark/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1_ASM30779v1_genomic.gff.gz.csi
+- https://jbrowse.org/demos/ecoli_pangenome/config.json
 
 ## Synteny from SyRI rearrangement calls (Arabidopsis)
 

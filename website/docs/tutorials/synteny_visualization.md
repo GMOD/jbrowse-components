@@ -1,287 +1,365 @@
 ---
-title: Synteny from pairwise minimap2 alignments (H. pylori strains)
-sidebar_label: Synteny (pairwise minimap2)
+title: Synteny from genome assemblies, or a PAF you have (E. coli strains)
+sidebar_label: Synteny (minimap2)
 description:
-  Align two assemblies with minimap2 and compare them in the dotplot and linear
-  synteny views
+  Align two or more assemblies with minimap2, find the inversions between them
+  in a dotplot, and stack every strain from one alignment file
 guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Whole-genome alignments
 ---
 
-Two assemblies of one species share most of their sequence, and an alignment
-between them shows where the order breaks: an inversion, a moved block, a gene
-only one strain has. We align three _Helicobacter pylori_ strains (26695, CHC155
-and J99) with minimap2, one pair at a time, and the steps work the same on any
-pair of assemblies of your own.
-[Which tutorial fits your file](/docs/config_guides/synteny_track#tutorial-by-file)
-lists the page for other inputs. We:
+Two assemblies of one species mostly line up from end to end, and the breaks
+show where they differ: a stretch that flipped, or genes only one strain has. We
+align the laboratory strain _E. coli_ K-12 to a clinical strain, IAI39, and find
+the stretches that run backwards. Then we add three more strains and look at the
+Shiga toxin genes that one of them, Sakai, has and K-12 lacks.
 
-- load the assemblies, and the minimap2 PAF as a synteny track, indexed as PIF
-  when it is large
-- open the whole-genome alignment in a dotplot view
-- stack the strains in a linear synteny view, with a gene track on each row
-- color the gene tracks by gene symbol, so an ortholog is one color down the
-  stack
+<Figure caption="K-12 (x) against IAI39 (y), colored by strand. Red runs along the diagonal line up in both strains; blue runs are inverted." src="/img/align_assemblies/dotplot.png" />
+
+The same commands work on any assemblies close enough to align as DNA. If you
+already have a PAF, start at
+[Load the assemblies and the alignment](#load-the-assemblies-and-the-alignment).
+For distant species, pair their genes instead
+([which tutorial fits your file](/docs/config_guides/synteny_track#tutorial-by-file)).
 
 ## Prerequisites
 
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 - [minimap2](https://github.com/lh3/minimap2)
-- htslib (`bgzip`, `tabix`), which `jbrowse make-pif` calls
-- `python3`, which the build script uses to copy the hub configs
+- `samtools`
+- htslib (`bgzip`, `tabix`)
+- the NCBI
+  [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/)
+  CLI and `unzip`, for the build script
 - `node`, for the [JBrowse CLI](/docs/cli)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minimap2,htslib,node,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minimap2,node,jbrowse-cli,datasets -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install minimap2 tabix nodejs
+sudo apt install samtools tabix minimap2 nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge minimap2 htslib nodejs
+conda install -c bioconda -c conda-forge samtools htslib minimap2 nodejs \
+  ncbi-datasets-cli
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
+chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minimap2,htslib,node,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,minimap2,node,jbrowse-cli,datasets -->
 
 ## The data
 
-Three _H. pylori_ RefSeq assemblies and their genome hubs on genomes.jbrowse.org
-([26695](https://genomes.jbrowse.org/accession/GCF_000307795.1/),
-[CHC155](https://genomes.jbrowse.org/accession/GCF_025998455.1/),
-[J99](https://genomes.jbrowse.org/accession/GCF_000982695.1/)). Each hub serves
-the sequence minimap2 aligns and a config holding the assembly and its NCBI
-RefSeq genes.
+Five _E. coli_ RefSeq assemblies, each fetched by accession with the `datasets`
+CLI.
 
-The tracks below read local files that the
-[build script](#reproduce-it-end-to-end) writes from these, so run it first (it
-fetches everything itself), or follow
-[Align the assemblies](#align-the-assemblies) on any pair of assemblies of your
-own.
+The sessions read a hosted copy, so you need no files to follow them. The
+commands run on assemblies of your own, and the
+[build script](#reproduce-it-end-to-end) runs them on these.
 
-| What it is                      | File                                                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 26695 GCF_000307795.1 sequence  | [GCF_000307795.1.fa.gz](https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.fa.gz) |
-| CHC155 GCF_025998455.1 sequence | [GCF_025998455.1.fa.gz](https://hgdownload.soe.ucsc.edu/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.fa.gz) |
-| J99 GCF_000982695.1 sequence    | [GCF_000982695.1.fa.gz](https://hgdownload.soe.ucsc.edu/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.fa.gz) |
+| What it is | File                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| K12        | [GCF_000005845.2_ASM584v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/005/845/GCF_000005845.2_ASM584v2/)       |
+| Sakai      | [GCF_000008865.2_ASM886v2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/008/865/GCF_000008865.2_ASM886v2/)       |
+| CFT073     | [GCF_000007445.1_ASM744v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/007/445/GCF_000007445.1_ASM744v1/)       |
+| NCTC86     | [GCF_002007705.1_ASM200770v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/002/007/705/GCF_002007705.1_ASM200770v1/) |
+| IAI39      | [GCF_000026345.1_ASM2634v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/026/345/GCF_000026345.1_ASM2634v1/)     |
 
-## Align the assemblies
+## Align two assemblies with minimap2 {#align-the-assemblies}
 
-minimap2 takes the target genome first and the query second, and writes one PAF
-row per aligned block:
-
-<!-- from: scripts/build_hpylori_synteny.sh -->
+minimap2 takes the target genome first and the query second, and writes a PAF
+with one row per aligned block:
 
 ```bash
-# -x asm20: the assembly preset for strains this diverged
-# -c: emit the base-level CIGAR the linear synteny view draws from
-# --eqx: split CIGAR matches (=) from mismatches (X)
-minimap2 -c -x asm20 --eqx hpylori_26695.fa.gz hpylori_j99.fa.gz > 26695_vs_j99.paf
+# -x asm20: the preset for assemblies up to about 5% apart
+# -c: write the base-level alignment, which JBrowse draws indels from
+# --eqx: tell matching bases from mismatches in it
+minimap2 -c -x asm20 --eqx K12.fa.gz IAI39.fa.gz > K12_vs_IAI39.paf
 ```
 
-[Color by value → Identity](/docs/user_guides/linear_synteny_view#coloring-the-ribbons)
-reads the PAF's divergence tag or match counts.
+## Load the assemblies and the alignment
 
-JBrowse also loads [MUMmer](https://github.com/mummer4/mummer) `.delta` and UCSC
-`.chain` files directly. To convert them to PAF instead,
-[paftools.js](https://github.com/lh3/minimap2/blob/master/misc/paftools.js)
-`delta2paf` reads a `.delta`, and
-[chain2paf](https://github.com/AndreaGuarracino/chain2paf) reads a `.chain`.
-
-## Set up the assemblies and the alignment
-
-We'll load each strain's assembly from its hub. Each strain's hub `config.json`
-holds a whole JBrowse assembly: the 2bit sequence, an alias table and the NCBI
-RefSeq gene track. The build adds the old short name as an alias, so a session
-can still say `hpylori_26695`:
-
-```json
-{
-  "name": "GCF_000307795.1",
-  "displayName": "H. pylori 26695",
-  "aliases": ["hpylori_26695"],
-  "sequence": {
-    "type": "ReferenceSequenceTrack",
-    "trackId": "GCF_000307795.1-ReferenceSequenceTrack",
-    "adapter": {
-      "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.2bit",
-      "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.chrom.sizes.txt"
-    }
-  },
-  "refNameAliases": {
-    "adapter": {
-      "type": "RefNameAliasAdapter",
-      "refNameColumnHeaderName": "ucsc",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.chromAlias.txt"
-    }
-  }
-}
-```
-
-`refNameColumnHeaderName` makes the UCSC name canonical, so the views show
-`NC_018939v1` where the FASTA and the PAF have `NC_018939.1`; the alias table
-maps one to the other. CHC155 (`GCF_025998455.1`) and J99 (`GCF_000982695.1`)
-load the same way from their hubs.
-
-For your own genomes, the FASTA is the assembly. The `.fai` and `.gzi` sit
-beside a bgzipped FASTA, and its sequence names are the ones your PAF uses, so
-no alias table is needed:
+Each FASTA becomes an assembly. It needs to be bgzipped, with the index files
+`samtools faidx` writes beside it, and its sequence names have to be the ones in
+the PAF:
 
 ```json addassembly
 {
-  "name": "strainA",
-  "uri": "strainA.fa.gz"
+  "name": "K12",
+  "uri": "K12.fa.gz"
 }
 ```
 
-The alignment then goes on under the assembly names. `assemblyNames` runs
-`query,target`, the reverse of the minimap2 argument order:
-`minimap2 target.fa query.fa` becomes `["query", "target"]`. The adapter names
-the same pair as `queryAssembly` and `targetAssembly`, since it reads them off
-its own config. A PAF that is not indexed needs no index beside its `uri`; swap
-in your own file.
+The alignment goes on as a synteny track that names both assemblies:
 
 ```json addtrack
 {
   "type": "SyntenyTrack",
-  "trackId": "26695_vs_j99",
-  "name": "26695 vs J99",
-  "assemblyNames": ["GCF_000982695.1", "GCF_000307795.1"],
+  "trackId": "K12_vs_IAI39",
+  "name": "K-12 vs IAI39",
+  "assemblyNames": ["IAI39", "K12"],
   "adapter": {
     "type": "PAFAdapter",
-    "uri": "26695_vs_j99.paf",
-    "queryAssembly": "GCF_000982695.1",
-    "targetAssembly": "GCF_000307795.1"
+    "uri": "K12_vs_IAI39.paf",
+    "queryAssembly": "IAI39",
+    "targetAssembly": "K12"
   }
 }
 ```
 
-When a track's `assemblyNames` are in the wrong order, JBrowse draws an empty
-band and shows a warning in the view header:
+`assemblyNames` lists the query first, the reverse of the minimap2 command. If
+the band between two genomes stays empty and a warning icon appears in the view
+header, the two names are probably swapped.
 
-<Figure caption="A synteny track whose assemblyNames are reversed draws an empty band, and the warning icon in its header opens a dialog reporting the reversal." src="/img/sv_synteny/assembly_order_warning.png" />
+JBrowse also loads [MUMmer](https://github.com/mummer4/mummer) `.delta` files,
+and [](/docs/tutorials/hg38_vertebrates_synteny) loads `.chain` files.
 
-A bacterial PAF is small enough to load whole. For a large whole-genome
-alignment, convert the PAF to [](/docs/developer_guides/pif_format) so JBrowse
-fetches only the alignments in the current viewport:
+## Find the inversions in a dotplot
+
+**Add → Dotplot view** opens the import form in **Quick start**. Pick the track
+and click **Launch**. On the header buttons, pick **Strand** from the palette
+and raise **Min length** on the sliders to drop short repeats. The session below
+has both set:
+
+```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
+{
+  "defaultSession": {
+    "name": "K-12 against IAI39",
+    "views": [
+      {
+        "type": "DotplotView",
+        "views": [{ "assembly": "K12" }, { "assembly": "IAI39" }],
+        "tracks": ["ecoli_ava"],
+        "encoding": { "color": "strand" },
+        "filter": [{ "field": "length", "gte": 5000 }]
+      }
+    ]
+  }
+}
+```
+
+A stretch in the same order in both strains runs along the diagonal, and an
+inverted one runs across it. The largest inversion here surrounds the point
+where the chromosome finishes replicating, as large inversions in bacteria often
+do ([Eisen et al. 2000](https://doi.org/10.1186/gb-2000-1-6-research0011)), and
+a piece in its middle has flipped back. The one near the start of the axis has
+uninverted sequence on both sides, so we open that one next.
+
+## Open one inversion with its genes
+
+Drag a box over the inversion and choose **Linear synteny view** from the menu
+that appears. Then turn on the gene track in each row, and pick **Color by →
+Attribute...** in its menu with `gene` as the field to give each gene symbol one
+color in both strains. Hundreds of genes fit in this window, so the session
+below colors four of them, by naming them in the color scale's `domain`:
+
+```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
+{
+  "defaultSession": {
+    "name": "One inversion between K-12 and IAI39",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "views": [
+          {
+            "assembly": "K12",
+            "loc": "chr:150,000-570,000",
+            "tracks": [
+              {
+                "trackId": "K12_genes",
+                "filter": ["geneLike"],
+                "compactness": "compact",
+                "encoding": {
+                  "color": {
+                    "field": "gene",
+                    "scale": {
+                      "domain": ["ecpC", "lacZ", "sbcC", "dxs"],
+                      "unknown": "lightgrey"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "assembly": "IAI39",
+            "loc": "chr:140,000-560,000",
+            "tracks": [
+              {
+                "trackId": "IAI39_genes",
+                "filter": ["geneLike"],
+                "compactness": "compact",
+                "encoding": {
+                  "color": {
+                    "field": "gene",
+                    "scale": {
+                      "domain": ["ecpC", "lacZ", "sbcC", "dxs"],
+                      "unknown": "lightgrey"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "tracks": ["ecoli_ava"],
+        "encoding": { "color": "strand" },
+        "filter": [{ "field": "length", "gte": 5000 }],
+        "offscreen": { "show": false }
+      }
+    ]
+  }
+}
+```
+
+<Figure caption="One inversion between K-12 and IAI39. The ribbons cross, and the four colored genes run in the opposite order in the two strains." src="/img/align_assemblies/inversion.png" />
+
+## Align every strain in one run
+
+One minimap2 run can align every strain against every other, and the strains can
+then be stacked in any order from the one file. JBrowse tells the strains apart
+by a [PanSN](https://github.com/pangenome/PanSN-spec) prefix on each sequence
+name, `strain#haplotype#contig`, so the combined FASTA gets those names:
+
+<!-- from: scripts/build_ecoli_pangenome_synteny.sh -->
 
 ```bash
-jbrowse make-pif alignment.paf
-jbrowse add-track alignment.pif.gz -a query,target --load copy
+for strain in K12 Sakai CFT073 NCTC86 IAI39; do
+  # '>chr' -> '>K12#1#chr', keeping each contig's own name
+  awk -v s="$strain" '/^>/{print ">" s "#1#" substr($1, 2); next} {print}' "$strain.fa"
+done > all.fa
+
+# -X: skip each sequence's match to itself along its whole length, and the
+# reciprocal half of every pair
+minimap2 -c -x asm20 -X all.fa all.fa > all_vs_all.paf
 ```
 
-## Read the whole genome in a dotplot
+The assemblies keep the plain names, so load each strain's own FASTA as before:
 
-**Add → Dotplot view** opens the import form in **Quick start**: pick the track
-just added and click **Launch**. **Swap** transposes the axes. **Manual** picks
-each axis and a synteny file by hand.
-
-<Figure caption="26695 (x) against J99 (y). The backbone runs anti-diagonal, so the two strains share most of their gene order, as Alm et al. (1999) found; it jumps from the bottom edge to the top because the two circular chromosomes start at different bases." src="/img/sv_synteny/dotplot.png" />
-
-To open any part of the dotplot at base resolution, drag a box across it, then
-right-click inside the box and choose **Linear synteny view**.
-
-## Stack the strains
-
-A synteny band joins matching regions of two adjacent rows only, so a 26695 /
-CHC155 / J99 stack needs the two adjacent alignments:
-
-<!-- from: scripts/build_hpylori_synteny.sh -->
+<!-- from: scripts/build_ecoli_pangenome_synteny.sh -->
 
 ```bash
-minimap2 -c -x asm20 --eqx hpylori_26695.fa.gz hpylori_chc155.fa.gz > 26695_vs_chc155.paf
-minimap2 -c -x asm20 --eqx hpylori_chc155.fa.gz hpylori_j99.fa.gz > chc155_vs_j99.paf
+for strain in K12 Sakai CFT073 NCTC86 IAI39; do
+  bgzip -f "$strain.fa"
+  samtools faidx "$strain.fa.gz"   # writes the .fai and .gzi JBrowse needs
+  jbrowse add-assembly "$strain.fa.gz" --name "$strain" --load copy
+done
 ```
 
-With one file per pair, the pairs you aligned fix the row order.
-
-Take the third assembly from its hub and add both alignments the same way as
-above, then:
-
-- **Add → Linear synteny view**, then switch to **Manual**.
-- Pick an assembly per row, with **Add row** for the third.
-- Click the arrow between each adjacent pair to choose that band's synteny
-  track: 26695 against CHC155, then CHC155 against J99.
-- Click **Launch**, and all the strains stack in one view.
-
-Zoom each row in once with its magnifier, then open each strain's gene track,
-**NCBI RefSeq - RefSeq All (GFF)**, from the track selector for that row.
-
-J99 has a short inversion that 26695 and CHC155 lack. To frame it, type one
-window into each row's search box, top to bottom; `[rev]` flips the 26695 row,
-which runs opposite to the other two strains here:
-
-```text
-NC_018939v1:1,489,400-1,509,400[rev]
-NZ_AP026446v1:99,000-119,000
-NZ_CP011330v1:1,238,100-1,258,100
-```
-
-<Video src="/media/synteny/three_strain_import.mp4" caption="The four steps above and the gene tracks after them: Manual, a genome per row with Add row for the third, each connector showing the alignment it resolved for that pair, Launch, a zoom in on each row, and each strain's gene track from the track selector for that row." />
-
-<Figure caption="Three H. pylori strains stacked with a gene track on each. The ribbons into J99 cross over its inverted block." src="/img/sv_synteny/linear_synteny_genes.png" />
-
-## Color genes by ortholog
-
-Most genes here share a `gene` attribute, so it works as an ortholog id. In
-[grammar-of-graphics](/docs/config_guides/mark_display) terms, a track's
-`encoding.color` is a color scale, a `field` mapped to colors. On each gene
-track's menu:
-
-- pick **Color by → Attribute...** and enter `gene` as the field
-- open **Advanced → Edit plot...** to see the setting as text, where an edit
-  applies live
-
-An ortholog is then one color down all the rows, and a gene with no `gene` value
-(most genes here have only a locus tag) stays grey.
-
-<Figure caption="The strains after Color by → Attribute... with gene: a shared symbol takes one color down all three rows, and genes with only a locus tag stay grey." src="/img/sv_synteny/ortholog_colors.png" />
-
-The config below is the same setting on the hub's gene track:
+One track covers every pair. Each name in `assemblyNames` is a strain's
+prefix[^pansn]:
 
 ```json addtrack
 {
-  "type": "FeatureTrack",
-  "trackId": "GCF_000307795.1-ncbiGff",
-  "name": "NCBI RefSeq - RefSeq All (GFF)",
-  "assemblyNames": ["GCF_000307795.1"],
+  "type": "SyntenyTrack",
+  "trackId": "ecoli_ava",
+  "name": "E. coli pangenome (all-vs-all PAF)",
+  "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"],
   "adapter": {
-    "type": "Gff3TabixAdapter",
-    "uri": "https://jbrowse.org/hubs/genark/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1_ASM30779v1_genomic.gff.gz",
-    "index": {
-      "location": {
-        "uri": "https://jbrowse.org/hubs/genark/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1_ASM30779v1_genomic.gff.gz.csi"
-      },
-      "indexType": "CSI"
-    }
-  },
-  "displayDefaults": {
-    "filter": ["geneLike"],
-    "encoding": { "color": "gene" }
+    "type": "PAFAdapter",
+    "uri": "all_vs_all.paf",
+    "assemblyNames": ["K12", "Sakai", "CFT073", "NCTC86", "IAI39"]
   }
 }
 ```
 
-## Reproduce it end to end
+## Stack the strains {#stacking-the-genomes}
 
-One script builds everything above,
-[`build_hpylori_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hpylori_synteny.sh),
-in three steps:
+In **Add → Linear synteny view**, choose the track, tick the strains to stack
+and click **Launch**. As a session:
 
-- Download each strain's sequence and config from its genome hub, so the
-  alignments and the assemblies come from the same files.
-- Align CHC155 to 26695, J99 to CHC155 and J99 to 26695 with
-  `minimap2 -x asm20 --eqx`, and index each alignment as PIF.
-- Write the config with the hub assemblies and gene tracks, the pairwise synteny
-  tracks, and a default session stacking all the strains.
+```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
+{
+  "defaultSession": {
+    "name": "E. coli 5-strain pangenome",
+    "views": [
+      {
+        "type": "LinearSyntenyView",
+        "views": [
+          { "assembly": "K12" },
+          { "assembly": "Sakai" },
+          { "assembly": "CFT073" },
+          { "assembly": "NCTC86" },
+          { "assembly": "IAI39" }
+        ],
+        "tracks": ["ecoli_ava"],
+        "filter": [{ "field": "length", "gte": 10000 }],
+        "collapseEmptyRows": true
+      }
+    ]
+  }
+}
+```
+
+<Figure caption="Five E. coli strains stacked from one all-vs-all PAF. White gaps are DNA one of two neighbouring strains lacks." src="/img/multiway_synteny/ecoli_pangenome.png" />
+
+A stack compares each strain with its neighbours. To read one strain against all
+the others, turn the same track on in the K-12 row, then pick **Group by → Mate
+assembly** in its track menu and untick **Show → Show groups as one row**.
+
+<Figure caption="K-12 against each other strain, one lane per strain, above the band to IAI39. Blue stretches in the IAI39 lane are the inversions the band shows crossing." src="/img/multiway_synteny/ecoli_one_vs_all_whole_genome.png" />
+
+## Open the Shiga toxin island
+
+Each strain's genes load as a track on that strain's assembly:
+
+<!-- from: scripts/build_ecoli_pangenome_synteny.sh -->
 
 ```bash
-curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_hpylori_synteny.sh
-bash build_hpylori_synteny.sh          # builds ./hpylori_synteny_build/jbrowse2
-npx --yes serve hpylori_synteny_build/jbrowse2 # then open the printed URL
+for strain in K12 Sakai CFT073 NCTC86 IAI39; do
+  jbrowse sort-gff "$strain.gff" | bgzip > "$strain.gff.gz"
+  tabix "$strain.gff.gz"
+  jbrowse add-track "$strain.gff.gz" -a "$strain" --name "$strain genes" --load copy
+done
+```
+
+Navigate the K-12 row to `chr:1,026,000-1,146,000` and the Sakai row to
+`chr:1,205,000-1,325,000`, with the gene track on in both. The gap between the
+two ribbons holds _stx2A_ and _stx2B_, the subunits of a Shiga toxin, on one of
+the Sakai prophages (viruses integrated in the chromosome) that
+[Hayashi et al. (2001)](https://doi.org/10.1093/dnares/8.1.11) found absent from
+K-12.
+
+<Figure caption="K-12 above Sakai. The shared sequence breaks off at the left ribbon and resumes at the right one, with the Shiga toxin genes in between." src="/img/multiway_synteny/ecoli_stx_island.png" />
+
+## Index a large alignment
+
+`PAFAdapter` reads the whole file before it draws, which suits bacteria. For
+larger genomes, `make-pif` writes an indexed copy, and JBrowse then fetches only
+the region in view:
+
+```bash
+# produces all_vs_all.pif.gz and all_vs_all.pif.gz.tbi, and prints the
+# add-track command for the strains it found
+jbrowse make-pif all_vs_all.paf
+```
+
+In the track, change the adapter's `type` to `PIFAdapter` and its `uri` to the
+`.pif.gz` file ([](/docs/developer_guides/pif_format)).
+
+## Reproduce it end to end
+
+[`build_ecoli_pangenome_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_ecoli_pangenome_synteny.sh)
+builds the five-strain set:
+
+- download the assemblies with their annotation, and keep each chromosome under
+  the name `chr`, without the plasmids
+- concatenate the strains under PanSN names and align them with `minimap2 -X`
+- rename each annotation's sequences to `chr`, so the genes load on that
+  strain's row
+- write the config with the assemblies, the gene tracks, the alignment and the
+  stacked session
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_ecoli_pangenome_synteny.sh
+bash build_ecoli_pangenome_synteny.sh          # builds ./ecoli_pangenome_build/jbrowse2
+npx --yes serve ecoli_pangenome_build/jbrowse2 # then open the printed URL
 ```
 
 ## See also
@@ -289,18 +367,19 @@ npx --yes serve hpylori_synteny_build/jbrowse2 # then open the printed URL
 - [](/docs/config_guides/synteny_track)
 - [](/docs/user_guides/dotplot_view)
 - [](/docs/user_guides/linear_synteny_view)
-- [](/docs/tutorials/genomes_synteny)
-- [](/docs/tutorials/hg002_haplotypes)
-- [](/docs/tutorials/allvsall_synteny)
-- [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/syri_synteny)
-- [](/docs/config_guides/maf_track)
+- [](/docs/tutorials/hg002_haplotypes)
+- [](/docs/tutorials/genomes_synteny)
+- [](/docs/tutorials/pangenome_ecoli)
 
 ## Citations
 
-- Alm et al. (1999).
-  [Genomic-sequence comparison of two unrelated isolates of the human gastric pathogen _Helicobacter pylori_](https://doi.org/10.1038/16495)
-- Diesh et al. (2024).
-  [Setting Up the JBrowse 2 Genome Browser](https://doi.org/10.1002/cpz1.1120)
-- Diesh et al. (2023).
-  [JBrowse 2: A Modular Genome Browser with Views of Synteny and Structural Variation](https://doi.org/10.1186/s13059-023-02914-z)
+- Eisen et al. (2000).
+  [Evidence for symmetric chromosomal inversions around the replication origin in bacteria](https://doi.org/10.1186/gb-2000-1-6-research0011)
+- Hayashi et al. (2001).
+  [Complete genome sequence of enterohemorrhagic _Escherichia coli_ O157:H7 and genomic comparison with a laboratory strain K-12](https://doi.org/10.1093/dnares/8.1.11)
+
+[^pansn]:
+    `assemblyNameToPanSN` maps an assembly name that differs from the prefix,
+    e.g. `{ "Ecoli_K12": "K12" }`. For an assembly per haplotype, see
+    [PanSN depth](/docs/config_guides/synteny_track#pansn-depth-sample-or-haplotype).
