@@ -51,6 +51,9 @@ export interface FetchedOffscreenMates extends OffscreenMateData {
   // 1 on the entry an alignment is tallied under in `counts` and `alignedBp`,
   // and 0 on its marks in further displayed regions
   tallied: Uint8Array
+  // the feature row whose ribbon draws the rest of the alignment, or -1 where
+  // nothing of it draws. The alignment is tallied here and not by its ribbon.
+  ribbonFeatureIdx: Int32Array
   strands: Int8Array
   refNameDict: string[]
   refNameIds: Uint32Array
@@ -70,6 +73,7 @@ export function emptyOffscreenMates(): FetchedOffscreenMates {
     mateStarts: new Float64Array(0),
     mateEnds: new Float64Array(0),
     tallied: new Uint8Array(0),
+    ribbonFeatureIdx: new Int32Array(0),
     strands: new Int8Array(0),
     refNameDict: [],
     refNameIds: new Uint32Array(0),
@@ -105,6 +109,7 @@ export function createOffscreenMateCollector(
   const mateEnds: number[] = []
   const placed: Feature[] = []
   const tallied: number[] = []
+  const ribbonFeatureIdx: number[] = []
   let last: Feature | undefined
 
   return {
@@ -112,12 +117,14 @@ export function createOffscreenMateCollector(
     // the feature's own span; the feature is read for its strand and channels.
     // `shown` is the part of the anchor to mark, in `unpairedIn` alone where it
     // was cut to one region, and the rest has a ribbon or a mark of its own: an
-    // alignment added part by part is tallied once
+    // alignment added part by part is tallied once. `ribbon` is the feature row
+    // drawing the rest of it, if any does.
     add(
       feature: Feature,
       anchor: SpanOnContig,
       mate: SpanOnContig,
       shown: Pick<PlacedBlock, 'start' | 'end' | 'unpairedIn'> = anchor,
+      ribbon = -1,
     ) {
       const { refName, start, end } = anchor
       const id = mateRefNameDict.idFor(mate.refName)
@@ -149,6 +156,7 @@ export function createOffscreenMateCollector(
         mateEnds.push(Math.max(mate.start, mate.end))
         placed.push(feature)
         tallied.push(first ? 1 : 0)
+        ribbonFeatureIdx.push(ribbon)
         first = false
       }
     },
@@ -168,6 +176,7 @@ export function createOffscreenMateCollector(
         mateStarts: Float64Array.from(mateStarts),
         mateEnds: Float64Array.from(mateEnds),
         tallied: Uint8Array.from(tallied),
+        ribbonFeatureIdx: Int32Array.from(ribbonFeatureIdx),
         strands: Int8Array.from(strands),
         refNameDict: refNameDict.dict,
         refNameIds: Uint32Array.from(refNameIds),
@@ -253,6 +262,7 @@ function withoutEntries(
     mateStarts: Float64Array.from(kept, i => data.mateStarts[i]!),
     mateEnds: Float64Array.from(kept, i => data.mateEnds[i]!),
     tallied: Uint8Array.from(kept, i => data.tallied[i]!),
+    ribbonFeatureIdx: Int32Array.from(kept, i => data.ribbonFeatureIdx[i]!),
     strands: Int8Array.from(kept, i => data.strands[i]!),
     refNameIds: Uint32Array.from(kept, i => data.refNameIds[i]!),
     attributes: Object.fromEntries(
@@ -263,6 +273,8 @@ function withoutEntries(
     ),
   }
 }
+
+const NONE_HIDDEN: ReadonlySet<number> = new Set()
 
 type MateFilterArgs = { axis: 'query' | 'target' } & Omit<
   FilterExtras,
@@ -299,16 +311,21 @@ export function offscreenMateFilter(
 /**
  * The placed entries the view's `filter` admits, each refused one taken off
  * its contig's tallies too, as the culled ribbons' marks drop theirs. An
- * entry the worker could not place has no lanes and keeps counting.
+ * entry the worker could not place has no lanes and keeps counting. The marks
+ * of a `hidden` feature row go with its ribbon.
  */
 export function admittedOffscreenMates(
   data: FetchedOffscreenMates,
   predicates: readonly FieldPredicate[],
   args: MateFilterArgs,
+  hidden: ReadonlySet<number> = NONE_HIDDEN,
 ): FetchedOffscreenMates {
   const passes = offscreenMateFilter(data, predicates, args)
-  const refused = passes
-    ? Array.from(data.starts.keys()).filter(i => !passes(i))
-    : []
+  const refused =
+    passes || hidden.size > 0
+      ? Array.from(data.starts.keys()).filter(
+          i => hidden.has(data.ribbonFeatureIdx[i]!) || passes?.(i) === false,
+        )
+      : []
   return refused.length > 0 ? withoutEntries(data, refused) : data
 }

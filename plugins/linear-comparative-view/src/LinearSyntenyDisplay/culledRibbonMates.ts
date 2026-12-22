@@ -64,12 +64,16 @@ function perPlacement(
 // x test drops. An alignment drawn in several places is marked in each and
 // tallied once. Given the per-instance colors, a feature whose ribbon is
 // painted transparent is dropped whole, marks and tallies alike, since the band
-// shows nothing of it to account for.
+// shows nothing of it to account for. `markedRows` are the feature rows the
+// worker's query-axis marks already tally (`ribbonFeatureIdx`), so this leaves
+// them out of that axis' tallies.
 export function culledRibbonMateData(
   geometry: SyntenyGeometry,
   features: CulledMateFeatureLanes,
   colors?: Uint32Array,
+  markedRows?: Int32Array,
 ): CulledRibbonMates {
+  const marked = new Set(markedRows)
   const { placementFeatureIdx } = geometry
   const lanes = placementFeatureIdx
     ? perPlacement(features, placementFeatureIdx)
@@ -128,9 +132,11 @@ export function culledRibbonMateData(
       placementFeatureIdx[f] === placementFeatureIdx[f - 1]
     if (!again) {
       queryCounts[refNameIds[f]!]! += 1
-      targetCounts[mateRefNameIds[f]!]! += 1
       queryAlignedBp[refNameIds[f]!]! += lengths[f]!
-      targetAlignedBp[mateRefNameIds[f]!]! += lengths[f]!
+      if (!marked.has(placementFeatureIdx?.[f] ?? f)) {
+        targetCounts[mateRefNameIds[f]!]! += 1
+        targetAlignedBp[mateRefNameIds[f]!]! += lengths[f]!
+      }
     }
     const qLo = queryStarts[f]!
     const qHi = queryEnds[f]!

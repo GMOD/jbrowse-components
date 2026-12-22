@@ -699,6 +699,7 @@ export async function syntenyTables(
     config.filter.length > 0 || settings.fade !== undefined
       ? colors
       : undefined,
+    featureData.offscreenMates.ribbonFeatureIdx,
   )
   const bandOf = (axis: ComparativeAxis, offsetPx: number) => ({
     lo: (offsetPx - DEFAULT_OVERDRAW_PX) * axis.bpPerPx,

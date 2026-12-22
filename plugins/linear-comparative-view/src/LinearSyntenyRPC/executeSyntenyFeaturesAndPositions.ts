@@ -390,7 +390,11 @@ export async function executeSyntenyFeaturesAndPositions({
   // the far end as clipped, which is the part the window shows. On the query
   // axis each slice is marked for itself, beside the ribbons of the slices that
   // have one.
-  function markUnplaced(d: DecoratedFeature, part: PlacedBlock) {
+  function markUnplaced(
+    d: DecoratedFeature,
+    part: PlacedBlock,
+    ribbon?: number,
+  ) {
     if (d.flipped) {
       targetOffscreenMates.add(
         d.f,
@@ -403,6 +407,7 @@ export async function executeSyntenyFeaturesAndPositions({
         { refName: d.refName, start: d.start, end: d.end },
         { refName: d.mateRefName, start: part.mateStart, end: part.mateEnd },
         part,
+        ribbon,
       )
     }
   }
@@ -480,7 +485,7 @@ export async function executeSyntenyFeaturesAndPositions({
     // comes back empty — "a walk that collapses to a point is not a place" —
     // which is why the follow was never wrong here and the geometry was.
     let drawn = false
-    let unplaced: PlacedBlock | undefined
+    const unplaced: PlacedBlock[] = []
     for (const part of parts) {
       const { entries, ops } = part
       const width = part.end - part.start
@@ -489,10 +494,7 @@ export async function executeSyntenyFeaturesAndPositions({
         continue
       }
       if (!entries) {
-        unplaced = part
-        if (!d.flipped) {
-          markUnplaced(d, part)
-        }
+        unplaced.push(part)
         continue
       }
       drawn = true
@@ -514,10 +516,14 @@ export async function executeSyntenyFeaturesAndPositions({
         ops ?? (willNeedCigar ? parsedAlignment() : undefined) ?? EMPTY_CIGAR,
       )
     }
-    if (!drawn) {
-      if (unplaced && d.flipped) {
-        markUnplaced(d, unplaced)
+    if (!d.flipped) {
+      for (const part of unplaced) {
+        markUnplaced(d, part, drawn ? validCount : undefined)
       }
+    } else if (!drawn && unplaced.length > 0) {
+      markUnplaced(d, unplaced.at(-1)!)
+    }
+    if (!drawn) {
       continue
     }
 

@@ -1,8 +1,15 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import { SimpleFeature } from '@jbrowse/core/util'
 
+import { culledRibbonMateData } from '../LinearSyntenyDisplay/culledRibbonMates.ts'
+import {
+  offscreenMateHit,
+  offscreenMateStrips,
+  offscreenMateTotals,
+} from '../LinearSyntenyViewHelper/offscreenMateStrip.ts'
 import { executeSyntenyFeaturesAndPositions } from './executeSyntenyFeaturesAndPositions.ts'
 
+import type { OffscreenMateSource } from '../LinearSyntenyViewHelper/offscreenMateStrip.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { Feature, Region } from '@jbrowse/core/util'
 
@@ -395,6 +402,39 @@ test('a slice added beside an aligned pair leaves the pair drawn, and marks its 
     Array.from(mateStarts),
     [...lengths],
   ]).toEqual([[200], [500], [100_000], [1_000_000]])
+  expect([...value.offscreenMates.ribbonFeatureIdx]).toEqual([0])
+
+  const strip = (targetOffsetPx: number) => {
+    const model = {
+      level: 0,
+      height: 100,
+      rowPair: {
+        v0: { bpPerPx: 1, offsetPx: 0 },
+        v1: { bpPerPx: 1, offsetPx: targetOffsetPx },
+      },
+      linearSyntenyDisplays: [
+        {
+          mateMarks: { offscreenMates: value.offscreenMates },
+          culledRibbonMates: culledRibbonMateData(
+            value.instanceData,
+            value,
+            undefined,
+            value.offscreenMates.ribbonFeatureIdx,
+          ),
+        },
+      ],
+      parentView: { offscreenDrawn: true, overdrawPx: 0, width: 800 },
+    } as unknown as OffscreenMateSource
+    const strips = offscreenMateStrips(model)
+    return {
+      onRibbon: offscreenMateHit(strips, 100, 1)?.refName,
+      onMark: offscreenMateHit(strips, 350, 1)?.refName,
+      totals: offscreenMateTotals(model, 't1', 'top'),
+    }
+  }
+  const totals = { alignments: 1, alignedBp: 1_000_000 }
+  expect(strip(0)).toEqual({ onRibbon: undefined, onMark: 't1', totals })
+  expect(strip(5000)).toEqual({ onRibbon: 't1', onMark: 't1', totals })
 })
 
 test('a locus shown twice is marked once in each when its mate is off screen', async () => {
@@ -437,4 +477,5 @@ test('a locus shown twice is marked once in each when its mate is off screen', a
   expect(value.featureIds).toEqual([])
   expect(value.offscreenMates.starts).toHaveLength(2)
   expect([...value.offscreenMates.counts]).toEqual([1])
+  expect([...value.offscreenMates.ribbonFeatureIdx]).toEqual([-1, -1])
 })

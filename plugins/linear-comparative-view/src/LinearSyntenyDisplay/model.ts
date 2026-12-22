@@ -436,6 +436,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
                 self.hiddenFeatureKeys.length > 0
                 ? this.computedColors
                 : undefined,
+              featureData.offscreenMates.ribbonFeatureIdx,
             )
           : undefined
       },
@@ -570,7 +571,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
        * #getter
        * the payload's off-screen mate marks while `geometryCurrent`, which is
        * what the strip places them against, less what the view's `filter`
-       * refuses
+       * refuses and what the reader hid
        */
       get mateMarks() {
         const data = this.geometryCurrent ? self.featureData : undefined
@@ -585,6 +586,7 @@ function stateModelFactory(configSchema: LinearSyntenyDisplayConfigSchema) {
                 data.offscreenMates,
                 predicates,
                 { ...extras, axis: 'query' },
+                this.hiddenFeatureIdx,
               ),
               targetOffscreenMates: admittedOffscreenMates(
                 data.targetOffscreenMates,

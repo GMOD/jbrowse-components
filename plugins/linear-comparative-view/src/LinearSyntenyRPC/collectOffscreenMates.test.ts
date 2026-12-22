@@ -322,3 +322,32 @@ test('an alignment is marked in every slice showing it, and tallied and refused 
   expect([...refused.counts]).toEqual([0])
   expect([...refused.alignedBp]).toEqual([0])
 })
+
+test('hiding an alignment takes its mark in a slice with no ribbon, and no other', () => {
+  const c = collector()
+  const f = new SimpleFeature({
+    uniqueId: 'drawn',
+    refName: 'chr1',
+    start: 100,
+    end: 200,
+    strand: 1,
+  })
+  const anchor = { refName: 'chr1', start: 100, end: 200 }
+  c.add(f, anchor, { refName: 'grapeA', start: 0, end: 100 }, anchor, 3)
+  add(c, 'chr1', 300, 400, 'grapeA', 0, 100)
+  const shown = c.finish()
+  expect([...shown.starts]).toEqual([100, 300])
+  expect([...shown.counts]).toEqual([2])
+
+  const left = admittedOffscreenMates(
+    shown,
+    [],
+    { axis: 'query' },
+    new Set([3]),
+  )
+  expect([...left.starts]).toEqual([300])
+  expect([...left.counts]).toEqual([1])
+  expect(
+    admittedOffscreenMates(shown, [], { axis: 'query' }, new Set([0])),
+  ).toBe(shown)
+})
