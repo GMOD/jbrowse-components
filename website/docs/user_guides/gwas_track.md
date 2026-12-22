@@ -153,8 +153,13 @@ the highest-scoring SNP on screen; right-click any point or use the track menu's
 With several GWAS tracks open, each picks its own index. Right-click a point and
 choose **Color all GWAS tracks by LD to ...** to set one index on every track in
 the view that has an LD file. Where two studies share a signal, the same high-r²
-SNPs then top both peaks. The config guide also shows how to
-[stack many studies in one track](/docs/config_guides/gwas_track#several-studies).
+SNPs then top both peaks.
+
+To compare many studies, stack them as rows of one track: select the GWAS tracks
+in the track selector, open the selection cart and choose **Create multi-row
+track...**. The stack has one index SNP and one axis. The config guide shows
+[a stack written as config](/docs/config_guides/gwas_track#several-studies),
+with a significance line.
 
 ## See also
 

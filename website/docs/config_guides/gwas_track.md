@@ -229,6 +229,11 @@ significance on every row. Leaving `rows` out overlays the studies instead:
 }
 ```
 
+**Create multi-row track...** in the track selector stacks the GWAS tracks you
+select on the same `symlog` axis. It adds no significance line. If any of them
+has the two LD marks from [the example above](#example), the stack is colored by
+LD; other custom marks are not carried over.
+
 A file with a p-value column per ancestry, as Pan-UKB writes, takes the same
 form: list the file once per column, each entry with a different `scoreColumn`
 and `source`.

@@ -9,6 +9,7 @@ import {
 
 import {
   addMultiRowTrack,
+  ldMarksOf,
   stackAssemblies,
   stackKindOf,
   subadaptersOf,
@@ -59,6 +60,7 @@ function makeTrack({
         .assemblyNames,
       adapter: { subadapters: subadaptersOf(tracks) },
       // #endregion
+      marks: kind === 'gwas' ? ldMarksOf(tracks) : undefined,
     })
   }
 }

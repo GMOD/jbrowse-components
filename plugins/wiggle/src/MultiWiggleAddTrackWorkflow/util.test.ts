@@ -11,6 +11,7 @@ import {
   classifyFile,
   classifyItem,
   itemToName,
+  ldMarksOf,
   parseItems,
   sessionGuessers,
   stackAssemblies,
@@ -249,6 +250,28 @@ describe('subadaptersOf', () => {
     )
     expect(tracks.map(trackNameOf)).toEqual(['unnamed_track', 'Named'])
   })
+
+  it('gives each member of a stack its own row', () => {
+    const [a, b] = ['BMI', 'Height'].map(source => ({
+      type: 'GWASAdapter',
+      source,
+    }))
+    expect(
+      subadaptersOf([
+        {
+          trackId: 'stack',
+          type: 'GWASTrack',
+          adapter: { type: 'MultiWiggleAdapter', subadapters: [a, b] },
+        },
+        {
+          trackId: 'asthma',
+          name: 'Asthma',
+          type: 'GWASTrack',
+          adapter: { type: 'GWASAdapter' },
+        },
+      ]),
+    ).toEqual([a, b, { type: 'GWASAdapter', source: 'Asthma' }])
+  })
 })
 
 describe('stackAssemblies', () => {
@@ -362,5 +385,69 @@ describe('buildMultiRowTrackConf', () => {
       adapter: { type: 'MultiWiggleAdapter' },
       displays: [{ type: 'LinearMultiRowFeatureDisplay', rows: 'source' }],
     })
+  })
+
+  it('draws GWAS studies a row each on one symlog axis, in the plot given', () => {
+    const marks = [{ mark: 'point', encoding: { y: 'score', color: 'r2' } }]
+    const stackOf = (n: number) =>
+      buildMultiRowTrackConf({
+        ...args,
+        kind: 'gwas',
+        adapter: { subadapters: Array.from({ length: n }, () => ({})) },
+        marks,
+      })
+    expect(stackOf(3)).toMatchObject({
+      type: 'GWASTrack',
+      adapter: { type: 'MultiWiggleAdapter' },
+      displayDefaults: {
+        height: 240,
+        rows: 'source',
+        encoding: { y: { scale: { type: 'symlog' } } },
+        marks,
+      },
+    })
+    expect(stackOf(50)).toMatchObject({ displayDefaults: { height: 640 } })
+    expect(
+      buildMultiRowTrackConf({ ...args, kind: 'gwas' }),
+    ).not.toHaveProperty('displayDefaults.marks')
+  })
+})
+
+describe('ldMarksOf', () => {
+  const plotOf = (trackId: string, marks?: unknown[]) => ({
+    trackId,
+    type: 'GWASTrack',
+    ...(marks ? { displayDefaults: { marks } } : {}),
+  })
+  const byLd = (y: unknown) => [
+    {
+      mark: 'point',
+      filter: [{ field: 'ld_role', noneOf: ['index'] }],
+      encoding: { y, color: 'r2' },
+    },
+  ]
+  const byColumn = [{ mark: 'point', encoding: { y: 'fst2' } }]
+
+  it('takes the first plot colored by LD, and leaves a plot of a column behind', () => {
+    const ld = byLd('score')
+    expect(
+      ldMarksOf([
+        plotOf('default'),
+        plotOf('column', byColumn),
+        plotOf('ld', ld),
+      ]),
+    ).toBe(ld)
+    expect(ldMarksOf([plotOf('column', byColumn)])).toBeUndefined()
+    expect(ldMarksOf([plotOf('ld column', byLd('fst2'))])).toBeUndefined()
+  })
+
+  it("reads a display's own marks over the track's defaults", () => {
+    const ld = byLd({ field: 'score' })
+    const track = (marks: unknown[]) => ({
+      ...plotOf('a', byLd('score')),
+      displays: [{ type: 'LinearManhattanDisplay', marks }],
+    })
+    expect(ldMarksOf([track(ld)])).toBe(ld)
+    expect(ldMarksOf([track(byColumn)])).toBeUndefined()
   })
 })

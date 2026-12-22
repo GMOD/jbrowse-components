@@ -34,6 +34,7 @@ import {
   canSubmit,
   classifyFile,
   classifyItem,
+  isStackKind,
   parseItems,
   partition,
   sessionGuessers,
@@ -93,10 +94,11 @@ const initialForm: MultiRowForm = {
 const KIND_LABEL: Record<StackKind, string> = {
   quantitative: 'quantitative',
   feature: 'features',
+  gwas: 'GWAS',
 }
 
 const PASTE_HELP =
-  "One URL per line: BigWig or bedGraph for quantitative rows, BED or BigBed for feature rows. Or a JSON array of subadapter configs, to set each row's color and name."
+  "One URL per line: BigWig or bedGraph for quantitative rows, BED or BigBed for feature rows, .txt.gz summary statistics for GWAS rows. Or a JSON array of subadapter configs, to set each row's color and name."
 
 function doSubmit({
   trackName,
@@ -343,7 +345,7 @@ const MultiRowAddTrackWorkflow = observer(function MultiRowAddTrackWorkflow({
         disabled={!canSubmit({ kind, trackName, assembly: model.assembly })}
         onClick={() => {
           try {
-            if (kind === 'quantitative' || kind === 'feature') {
+            if (isStackKind(kind)) {
               doSubmit({ trackName, tracks: allTracks, kind, model })
             }
           } catch (e) {

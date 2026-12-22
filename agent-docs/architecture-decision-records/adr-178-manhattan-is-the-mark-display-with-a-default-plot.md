@@ -46,8 +46,13 @@ it, and the menus that set both.
 - **A stack joins LD through its studies** (2026-12-22). `MultiWiggleAdapter`
   hands each `GWASAdapter` the fetch's `opts`, so the join names the index's
   contig by all its aliases and each study picks the one its own `ldAdapter`'s
-  file uses. One track is one index. A row per study with its own y axis is not
+  file uses. A region without the index is fetched with `ld: null`, so a study
+  with no LD file drops an `r2` column of its own there too. One track is one
+  index. A row per study with its own y axis is not
   built: on a shared `symlog` axis a peak of 24 reads beside one of 312.
+- **"Create multi-row track" stacks GWAS tracks** (2026-12-22), carrying their LD
+  marks and no other plot, which may read a column the rest lack. It draws no
+  significance line: 5e-8 is a human convention.
 - **A join that colors little says why** (`sparseIndexNotice`,
   `LD_FILE_HAS_NO_R2`), through the fetch's `notices`.
 - The byte gate stays off: a genome-wide view is the display's case.

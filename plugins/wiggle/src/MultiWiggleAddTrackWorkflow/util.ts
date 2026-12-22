@@ -28,7 +28,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 export type TrackItem = string | Record<string, unknown>
 
-export type StackKind = 'quantitative' | 'feature'
+export type StackKind = 'quantitative' | 'feature' | 'gwas'
 
 export interface Member {
   name: string
@@ -82,23 +82,64 @@ export function parseItems(val: string): TrackItem[] {
   return lineSplit(val)
 }
 
-export function stackKindOf(trackType: string): StackKind | undefined {
-  return trackType === 'QuantitativeTrack'
-    ? 'quantitative'
-    : trackType === 'FeatureTrack'
-      ? 'feature'
-      : undefined
+const STACK_KINDS = new Map<string, StackKind>([
+  ['QuantitativeTrack', 'quantitative'],
+  ['FeatureTrack', 'feature'],
+  ['GWASTrack', 'gwas'],
+])
+
+export function stackKindOf(trackType: string) {
+  return STACK_KINDS.get(trackType)
 }
 
 export function trackNameOf(track: AnyTrackConfig) {
   return (track.name as string | undefined) || track.trackId
 }
 
+/** A row per track, and a row per member of one that is a stack already. */
 export function subadaptersOf(tracks: AnyTrackConfig[]) {
-  return tracks.map(track => ({
-    ...(toTrackConfigEntry(track).adapter as Record<string, unknown>),
-    source: trackNameOf(track),
-  }))
+  return tracks.flatMap(track => {
+    const adapter = toTrackConfigEntry(track).adapter as Record<string, unknown>
+    const members = adapter.subadapters as Record<string, unknown>[] | undefined
+    return adapter.type === 'MultiWiggleAdapter' && members?.length
+      ? members
+      : [{ ...adapter, source: trackNameOf(track) }]
+  })
+}
+
+interface StudyMark {
+  filter?: unknown
+  encoding?: { y?: unknown }
+}
+
+function plotsScore({ encoding }: StudyMark) {
+  const y = encoding?.y as string | { field?: string } | undefined
+  return (typeof y === 'object' ? y.field : y) === 'score'
+}
+
+function filtersByLd({ filter }: StudyMark) {
+  return [filter]
+    .flat()
+    .some(p => (p as { field?: string } | undefined)?.field === 'ld_role')
+}
+
+/**
+ * The marks of the first selected study colored by LD, for the stack to be too.
+ * Any other plot stays behind, since it may read a column the rest lack.
+ */
+export function ldMarksOf(tracks: AnyTrackConfig[]) {
+  return tracks
+    .map(track => {
+      const { displays, displayDefaults } = toTrackConfigEntry(track) as {
+        displays?: { type?: string; marks?: StudyMark[] }[]
+        displayDefaults?: { marks?: StudyMark[] }
+      }
+      return (
+        displays?.find(d => d.type === 'LinearManhattanDisplay')?.marks ??
+        displayDefaults?.marks
+      )
+    })
+    .find(marks => marks?.some(filtersByLd) && marks.every(plotsScore))
 }
 
 function isBlob(location: FileLocation) {
@@ -203,8 +244,14 @@ export function stackKind(kinds: StackKind[]) {
   return distinct.size > 1 ? 'mixed' : kinds[0]
 }
 
+export function isStackKind(
+  kind: StackKind | 'mixed' | undefined,
+): kind is StackKind {
+  return kind !== undefined && kind !== 'mixed'
+}
+
 export const MIXED_MESSAGE =
-  'Quantitative and feature data do not stack together; remove one kind'
+  'Quantitative, feature and GWAS data do not stack together; keep one kind'
 
 /**
  * The canonical assemblies the tracks are on, and whether they share one, so
@@ -242,12 +289,7 @@ export function canSubmit({
   trackName: string
   assembly: string | undefined
 }) {
-  return (
-    kind !== undefined &&
-    kind !== 'mixed' &&
-    trackName.trim().length > 0 &&
-    !!assembly
-  )
+  return isStackKind(kind) && trackName.trim().length > 0 && !!assembly
 }
 
 function bareBigWigUri(conf: MemberConfig) {
@@ -269,23 +311,39 @@ export function buildAdapterPayload(confs: MemberConfig[]) {
     : { subadapters: confs }
 }
 
+interface MultiRowTrackArgs {
+  name: string
+  assemblyNames: string[]
+  adapter: { bigWigs?: string[]; subadapters?: Record<string, unknown>[] }
+  kind: StackKind
+  /** A GWAS stack's plot, unless it is the default one. */
+  marks?: unknown[]
+}
+
+// The rows share one axis, where a linear one flattens every study beside a
+// strong peak. No significance line: the threshold is the species' and panel's.
+function gwasStackDefaults(studies: number, marks: unknown[] | undefined) {
+  return {
+    height: Math.min(80 * studies, 640),
+    rows: 'source',
+    encoding: { y: { scale: { type: 'symlog', constant: 5 } } },
+    ...(marks ? { marks } : {}),
+  }
+}
+
 /**
  * A stack of files as one track: quantitative files as a
  * MultiQuantitativeTrack, feature files as a FeatureTrack painting one row per
- * file. Shared by the add-track workflow and the track selector's "Create
- * multi-row track".
+ * file, GWAS studies as a GWASTrack of a Manhattan plot per study. Shared by
+ * the add-track workflow and the track selector's "Create multi-row track".
  */
 export function buildMultiRowTrackConf({
   name,
   assemblyNames,
   adapter,
   kind,
-}: {
-  name: string
-  assemblyNames: string[]
-  adapter: Record<string, unknown>
-  kind: StackKind
-}) {
+  marks,
+}: MultiRowTrackArgs) {
   const trackId = makeTrackId({ name })
   const base = {
     trackId,
@@ -293,9 +351,20 @@ export function buildMultiRowTrackConf({
     assemblyNames,
     adapter: { type: 'MultiWiggleAdapter', ...adapter },
   }
-  return kind === 'quantitative'
-    ? { ...base, type: 'MultiQuantitativeTrack' }
-    : {
+  switch (kind) {
+    case 'quantitative':
+      return { ...base, type: 'MultiQuantitativeTrack' }
+    case 'gwas':
+      return {
+        ...base,
+        type: 'GWASTrack',
+        displayDefaults: gwasStackDefaults(
+          adapter.subadapters?.length ?? 1,
+          marks,
+        ),
+      }
+    case 'feature':
+      return {
         ...base,
         type: 'FeatureTrack',
         displays: [
@@ -306,6 +375,7 @@ export function buildMultiRowTrackConf({
           },
         ],
       }
+  }
 }
 
 export function addMultiRowTrack({
@@ -315,10 +385,6 @@ export function addMultiRowTrack({
 }: {
   session: SessionWithAddSessionTrack
   view?: { launchTrack: (trackId: string) => Promise<unknown> }
-  name: string
-  assemblyNames: string[]
-  adapter: Record<string, unknown>
-  kind: StackKind
-}) {
+} & MultiRowTrackArgs) {
   addAndShowTrack(session, buildMultiRowTrackConf(rest), view)
 }

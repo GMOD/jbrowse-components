@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 
 import {
   MIXED_MESSAGE,
+  isStackKind,
   stackAssemblies,
   stackKind,
   stackKindOf,
@@ -88,19 +89,19 @@ const CreateMultiRowTrackDialog = observer(function CreateMultiRowTrackDialog({
     <SubmitDialog
       open
       title="Create multi-row track"
-      submitDisabled={!kind || kind === 'mixed' || !shared || !val.trim()}
+      submitDisabled={!isStackKind(kind) || !shared || !val.trim()}
       onCancel={() => {
         onClose()
       }}
       onSubmit={() => {
-        if (kind === 'quantitative' || kind === 'feature') {
+        if (isStackKind(kind)) {
           onClose({ name: val.trim(), tracks, kind })
         }
       }}
     >
       {leftOut.length > 0 ? (
         <Alert severity="warning">
-          Left out, since only quantitative and feature tracks stack:{' '}
+          Left out, since only quantitative, feature and GWAS tracks stack:{' '}
           {leftOut.map(t => trackNameOf(t)).join(', ')}
         </Alert>
       ) : null}
