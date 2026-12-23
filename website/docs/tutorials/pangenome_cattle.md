@@ -9,7 +9,17 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-The bovine super-pangenome
+A bull with the hornless allele on both copies of chromosome 1 should have only
+hornless calves. The Holstein-Friesian bull below had a horned one
+([Upadhyay et al. 2025](https://doi.org/10.1186/s12711-025-01009-6)). His allele
+is a duplication of 80 kb, and recombination removed it from the chromosome the
+calf inherited. The bull's reads are twice as deep across the duplicated
+stretch, and the calf's are not.
+
+<Figure caption="Nanopore reads of the hornless sire and his horned calf, on one coverage axis. The shaded stretch is the one duplicated in the Friesian allele of POLLED, and the arc joins its two ends in the sire's split reads." src="/img/pangenome/bovine_polled_sire_calf.png" />
+
+We come to these reads last, after variants that show in assembled genomes. The
+bovine super-pangenome
 ([Leonard et al. 2023](https://doi.org/10.1186/s13059-023-02969-y)) is one graph
 of assemblies of taurine and indicine cattle breeds, yak, bison and gaur, built
 on the ARS-UCD1.2 cattle reference, a Hereford that is itself one of the

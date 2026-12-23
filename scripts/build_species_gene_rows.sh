@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# The demos behind website/docs/tutorials/pangenome_{mouse,dog,arabidopsis,fly}.md:
+# The demos behind website/docs/tutorials/pangenome_{mouse,dog,arabidopsis,fly}.md
+# and the first figure of pangenome_tomato.md:
 # one or two loci per species, each a stack of assemblies aligned row to row and
 # drawn with the genes found in each row's own sequence.
 #
@@ -14,17 +15,19 @@
 # assembly_gene_rows.tsv lists (found by running assembly_gene_rows.py on the
 # whole assemblies of the species' graph build); for Arabidopsis, whose
 # assemblies are not in GenBank, from rps5.fa.gz, cut from the 1001 Genomes data
-# centre's; and the reference's genes at jbrowse.org.
+# centre's; and the reference's genes at jbrowse.org, or for tomato, whose top row
+# is a wild assembly nobody has annotated here, RefSeq's Micro-Tom transcripts and
+# the repeats build_tomato_fw32_lanes.sh found.
 #
 # Requires: python3, samtools and minimap2
-# Usage:    bash build_species_gene_rows.sh mouse|dog|arabidopsis|fly [outdir]
+# Usage:    bash build_species_gene_rows.sh mouse|dog|arabidopsis|fly|tomato [outdir]
 #
 # The files of demos/gene_rows/<species> come from this script. To publish them:
 #   scripts/deploy-demo.sh demos/gene_rows/mouse gene_rows/mouse
 
 set -euo pipefail
 
-SPECIES="${1:?usage: build_species_gene_rows.sh mouse|dog|arabidopsis|fly [outdir]}"
+SPECIES="${1:?usage: build_species_gene_rows.sh mouse|dog|arabidopsis|fly|tomato [outdir]}"
 OUT="${2:-${SPECIES}_gene_rows}"
 
 for tool in curl python3 samtools minimap2; do
@@ -55,7 +58,8 @@ fetch() { # <url> <file>
 # gives the coding stretch, as GenBank's record does.
 transcript() { # <accession> <gene> <first-last>
   fetch "$EFETCH&id=$1" "build/$1.fa"
-  sed "1s/.*/>$2 CDS=$3/" "build/$1.fa" >"build/$2.fa"
+  # without its poly(A) tail, which can align to a run of A's far from the gene
+  { echo ">$2 CDS=$3"; tail -n +2 "build/$1.fa" | tr -d '\n' | sed -E 's/A{8,}$//'; echo; } >"build/$2.fa"
 }
 
 # Every assembly's stretch of a locus, one FASTA each
@@ -83,29 +87,32 @@ slices() { # <locus> <reference>
 # Prints the genes in every assembly. A transcript, unless empty, is looked for in
 # place of the annotated one.
 count() { # <locus> <reference> <region> <transcript>
-  local name="$1" reference="$2" region="$3" transcript="$4" dir="build/$1.slices" all=()
+  local name="$1" reference="$2" region="$3" transcript="$4" dir="build/$1.slices" all=() genes=()
   echo "== $name"
   for f in "$dir"/*.fa; do
     [ "$f" = "$dir/$reference.fa" ] || all+=("$f")
   done
+  [ ! -s build/genes.gff.gz ] || genes=(--genes build/genes.gff.gz)
   # 90%, since RFL1 beside a lost RPS5 matches TAIR10's at 96 to 97%
   python3 "$HERE/assembly_gene_rows.py" "$region" "${all[@]}" --list \
-    --reference "$dir/$reference.fa" --genes build/genes.gff.gz --identity 0.9 \
+    --reference "$dir/$reference.fa" "${genes[@]}" --identity 0.9 \
     --transcripts "$transcript" --out "build/$name.list"
 }
 
 # Counts the genes in every assembly, then draws the rows named
 locus() { # <locus> <reference> <region> <transcript> <row...>
-  local name="$1" reference="$2" drawn="$3" transcript="$4" dir="build/$1.slices" rows=()
+  local name="$1" reference="$2" drawn="$3" transcript="$4" dir="build/$1.slices" rows=() genes=()
   count "$@"
   shift 4
   for r in "$@"; do rows+=("$dir/$r.fa"); done
+  [ ! -s build/genes.gff.gz ] || genes=(--genes build/genes.gff.gz)
   python3 "$HERE/assembly_gene_rows.py" "$drawn" "${rows[@]}" \
-    --reference "$dir/$reference.fa" --genes build/genes.gff.gz --identity 0.9 \
+    --reference "$dir/$reference.fa" "${genes[@]}" --identity 0.9 "${ROWS_OPTIONS[@]}" \
     --transcripts "$transcript" --out "build/$name"
 }
 
 mkdir -p build
+ROWS_OPTIONS=()
 case "$SPECIES" in
   mouse)
     fetch https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz build/genes.gff.gz
@@ -141,6 +148,38 @@ case "$SPECIES" in
       } { print >file }'
     locus rps5 TAIR10 Chr1:4,136,000-4,153,000 \
       "" KBS-Mac-74 TueWa1-2 Nyl-7 Col-0.6909
+    ;;
+  tomato)
+    # RefSeq's names, but for the P450 the tutorial takes to be SlKLUH
+    : >build/tomato.fa
+    while read -r accession gene coding; do
+      transcript "$accession" "$gene" "$coding"
+      cat "build/$gene.fa" >>build/tomato.fa
+      sleep 0.4
+    done <<'TSV'
+XM_004236019.5 LOC101259823 133-1509
+XM_004236018.5 LOC101259522 244-1812
+NM_001347340.1 LOC101259227 135-875
+XM_004236016.5 SlKLUH 116-1666
+NM_001324295.1 ABCB21 238-2154
+XM_004236015.5 LOC101258639 308-1936
+XM_004236013.4 LOC101257849 267-602
+XM_004236011.5 LOC101257552 863-2227
+TSV
+    slices fw32 pimpinellifolium_LA2093
+    # the repeat is 50 kb, so a ribbon that ends at a gap past 10 kb ends at a copy
+    ROWS_OPTIONS=(--preset asm20 --gap 10000)
+    locus fw32 pimpinellifolium_LA2093 chr3:60,581,000-60,663,000 \
+      build/tomato.fa cerasiforme_BGV006768 TS-60 M82
+    # the repeats, named by chromosome there and by accession here
+    : >units.bed
+    for row in pimpinellifolium_LA2093:chr3 cerasiforme_BGV006768:CM047143.1 \
+      TS-60:CM175033.1 M82_GCA_057925105:CM175045.1; do
+      fetch "https://jbrowse.org/demos/tomato/multiway/${row%:*}.copies.bed" "build/${row%:*}.copies.bed"
+      # 200 bp off each end, so neighboring bars do not touch
+      awk -v OFS='\t' -v contig="${row#*:}" '{ $1 = contig; $2 += 200; $3 -= 200 } 1' FS='\t' \
+        "build/${row%:*}.copies.bed" >>units.bed
+    done
     ;;
   fly)
     fetch https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz build/genes.gff.gz
@@ -253,6 +292,25 @@ SPECIES = {
             },
         },
     },
+    'tomato': {
+        'assembly': 'pimpinellifolium_LA2093',
+        'display': 'Wild tomato (S. pimpinellifolium LA2093)',
+        'aliases': [],
+        'uri': 'https://jbrowse.org/demos/tomato/multiway/pimpinellifolium_LA2093.chrom.sizes',
+        'loci': {
+            'fw32': {
+                'name': 'SlKLUH at fw3.2',
+                'labels': {
+                    'pimpinellifolium_LA2093': 'Wild tomato LA2093: 1 copy',
+                    'cerasiforme_BGV006768': 'Cherry tomato BGV006768: 1 copy',
+                    'TS-60': 'New Yorker, big-fruited: 2 copies',
+                    'M82': 'M82, big-fruited: 3 copies',
+                },
+                'color': {'SlKLUH': '#d62728'},
+                'repeats': 'The 50 kb repeat',
+            },
+        },
+    },
 }
 look = SPECIES[sys.argv[1]]
 reference, rename = look['assembly'], look.get('rename', {})
@@ -285,6 +343,25 @@ for locus, shown in look['loci'].items():
             'range': list(shown['color'].values()),
             'unknown': GREY,
         }
+        if 'repeats' in shown:
+            display['laneTracks'] = [
+                {
+                    'name': '',
+                    'tracks': ['units_{assembly}'],
+                    'height': 8,
+                    'marks': [{'mark': 'rect', 'encoding': {'color': {'value': '#f2a93b'}}}],
+                }
+            ]
+            repeats += [
+                {
+                    'type': 'FeatureTrack',
+                    'trackId': f"units_{assembly['name']}",
+                    'name': f"{shown['repeats']} ({assembly['name']})",
+                    'assemblyNames': [assembly['name']],
+                    'adapter': {'type': 'BedAdapter', 'uri': 'units.bed'},
+                }
+                for assembly in config['assemblies']
+            ]
     else:
         repeats += [t for t in config['tracks'] if t['trackId'].startswith('units_')]
         open('units.bed', 'w').write(open(f'build/{locus}/units.bed').read())
@@ -293,6 +370,8 @@ for locus, shown in look['loci'].items():
 
 # the reference's whole genome, in place of the contigs drawn
 assemblies[reference] = {'name': reference, 'uri': look['uri']}
+if 'display' in look:
+    assemblies[reference]['displayName'] = look['display']
 if look['aliases']:
     assemblies[reference]['aliases'] = look['aliases']
 

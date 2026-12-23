@@ -8,13 +8,20 @@ guide_category: Tutorials
 tutorial_category: Copy number
 ---
 
-Most soybean varieties resistant to soybean cyst nematode carry _Rhg1_, a 31 kb
-segment repeated in tandem on chromosome 18. Susceptible lines have one copy;
-resistant lines have several, and the copy number and type differ between
-resistance sources. We count the copies in about 115 resequenced lines from read
-depth and recover [Cook et al. 2014](https://doi.org/10.1104/pp.114.235952)'s
-two resistant classes: Peking-type lines with 3 copies and PI 88788-type lines
-mostly with more (3 to 12 here, against Cook's 7 to 10). The same rows then show
+Soybean cyst nematode is a root parasite, and most soybean varieties that resist
+it carry extra copies of _Rhg1_, a 31 kb segment of chromosome 18 with four
+genes. Most susceptible varieties have one copy. The Williams 82 reference also
+has one, so the reads from all of a variety's copies align to the same place,
+and their depth there gives its copy number.
+
+<Figure caption="Read depth across Rhg1 in four varieties rated resistant and two rated susceptible, in copies of the Williams 82 segment. The depth steps up where the repeat starts and back down where it ends." src="/img/soybean/rhg1_copies_by_variety.png" />
+
+The ratings are the USDA collection's, for race 3 of the nematode. The two types
+of _Rhg1_ are named for PI 88788 (purple) and Peking (blue). We count the copies
+in about 115 resequenced lines and recover
+[Cook et al. 2014](https://doi.org/10.1104/pp.114.235952)'s two resistant
+classes: Peking-type lines with 3 copies and PI 88788-type lines mostly with
+more (3 to 12 here, against Cook's 7 to 10). The same rows then show
 [Patil et al. 2019](https://doi.org/10.1111/pbi.13086)'s pairing of Peking-type
 _Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_. We:
 

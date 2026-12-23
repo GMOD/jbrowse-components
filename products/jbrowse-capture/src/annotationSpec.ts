@@ -1,4 +1,5 @@
 import { ANNOTATION_TYPES, parseAnnotationLocus } from './annotationOverlay.ts'
+import { isGenotype } from './rowGenotype.ts'
 import { parseResidue } from './structureAnchor.ts'
 
 import type { Annotation, AnnotationAnchor } from './annotationOverlay.ts'
@@ -10,6 +11,7 @@ const ANCHOR_KEYS = new Set(
     graphNode: 0,
     feature: 0,
     row: 0,
+    genotype: 0,
     lane: 0,
     hLoc: 0,
     vLoc: 0,
@@ -101,15 +103,32 @@ function thrown(check: () => unknown) {
   }
 }
 
+function genotypeProblem(genotype: string | string[]) {
+  const wrong = [genotype].flat().filter(g => !isGenotype(g))
+  return wrong.length > 0 || genotype.length === 0
+    ? `genotype ${JSON.stringify(genotype)} is not a genotype such as 0/1, 1 or ./.`
+    : undefined
+}
+
 // what parses only once the page has drawn, checked here instead
 function anchorProblem({
   loc,
   residue,
   feature,
   row,
+  genotype,
   lane,
   trackId,
 }: AnnotationAnchor) {
+  if (genotype !== undefined) {
+    const problem =
+      row === undefined || loc === undefined
+        ? 'a genotype is checked where a row and a loc meet, so it needs both'
+        : genotypeProblem(genotype)
+    if (problem) {
+      return problem
+    }
+  }
   return feature !== undefined && trackId === undefined
     ? `a feature anchor needs the trackId of the track that drew "${feature}"`
     : row !== undefined && trackId === undefined

@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-dotplot-synteny-and-diagonalize
-description: "Six synteny faults: a hover measures a cut deletion short, by-id lookup opens every genome, slices stay blank unmarked, a huge CIGAR op wraps, many slices place slowly, and a dotplot zoom-out shows a stub."
+description: "Five synteny faults: a hover measures a cut deletion short, by-id lookup opens every genome, slices stay blank unmarked, many slices place slowly, and a dotplot zoom-out shows a stub."
 ---
 
 # Small fixes in dotplot, synteny and diagonalize
@@ -23,13 +23,6 @@ straight line meets. With a CIGAR, a facing region wholly inside a gap goes
 unmarked the same way. On the target axis a slice with no ribbon goes unmarked even with a
 plain `1000000M`. Reproduced with a test. Have `placeInProportion` answer
 an unpaired part per own region, as `placeByOps` does.
-
-## A CIGAR op of 2^28 bp or more wraps
-
-`830829764M` parses to a length of 25523396 in `parseCigar2Typed`, and the
-ribbon disappears on zooming in; it needs a PAF writing one op per
-chromosome-scale block, in wheat or similar. Reproduced with a test. Split long
-ops with the `pushPacked` helper in `coarseCigar.ts`.
 
 ## Many slices spread along one chain are slow to place
 

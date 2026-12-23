@@ -648,7 +648,12 @@ export const proteinVariantSpecs: ScreenshotSpec[] = [
         text: 'No wolf carries E40K',
         fontSize: 20,
         leader: true,
-        anchor: { trackId: DOG10K, row: 'Wolf', loc: SOD1_E40K },
+        anchor: {
+          trackId: DOG10K,
+          row: 'Wolf',
+          loc: SOD1_E40K,
+          genotype: '0/0',
+        },
         dx: 200,
         dy: 130,
       },

@@ -9,6 +9,7 @@ axis.show
 camera
 connectedView
 connectors.show
+coverage.alleles
 data.limits
 encoding.color
 encoding.opacity
@@ -34,6 +35,7 @@ records
 render
 ribbons.encoding.opacity
 ribbons.filter
+ribbons.mark
 rows
 rows.axis.width
 showAlignment
@@ -44,5 +46,6 @@ structures
 transcriptId
 transform
 uniprotId
+utrs
 zoomOf
 zoomToBaseLevel

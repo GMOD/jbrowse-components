@@ -11,25 +11,35 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-Two structural variants raise tomato fruit weight: the CSR-D deletion, which
-enlarges fruit cells, and a tandem duplication holding _SlKLUH_. At the
-branching gene _STM3_, every jointless fresh-market accession carries the
-single-copy allele sb1, and processing lines carry sb1 and a 22 kb tandem
-duplication about equally
-([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)). We find each
-one in tomato and wild _Solanum_ assemblies aligned with `minigraph` into a
-graph on Micro-Tom (SLM_r2.1), most of them from the telomere-to-telomere
-super-pangenome of
-[Shi et al. (2026)](https://doi.org/10.1038/s41588-026-02508-y).
+Some big tomatoes carry extra copies of a gene that their wild relatives have
+once. _SlKLUH_, at the fruit weight locus fw3.2, sits in a stretch of about 50
+kb. A wild _Solanum pimpinellifolium_ and a cherry tomato have that stretch
+once, and the big-fruited varieties New Yorker and M82 have it two and three
+times in a row. The extra copies raise the gene's expression and the weight of
+the fruit ([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)). A
+tomato can also be big without them: Heinz 1706 has one copy.
 
-The M82 assemblies disagree on the _SlKLUH_ duplication, so short reads settle
-its copies: Alonge et al. found it absent in wild _S. pimpinellifolium_, present
-in some cherry tomatoes and most big-fruited ones, and expressed about twice as
-high in carriers (their Figure 5). We reproduce that from each accession's read
-depth, beside M9, the promoter SNP whose derived allele rises from wild to
-modern tomato
-([Chakrabarti et al. 2013](https://doi.org/10.1073/pnas.1307313110), Fig. 3C)
-and was once credited with the effect.
+<Figure caption="SlKLUH, in red, in four tomato assemblies. An orange bar marks each copy of the repeat that holds it, and a gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/tomato_rows_fw32.png" />
+
+**Open or rebuild this view**, under the figure, opens it as the track **SlKLUH
+at fw3.2**.
+
+M82's assemblies disagree on the count, so short reads settle it. Alonge et al.
+found the duplication absent in wild _S. pimpinellifolium_, present in some
+cherry tomatoes and most big-fruited ones, and expressed about twice as high in
+carriers (their Figure 5). We reproduce that from each accession's read depth,
+beside M9, the promoter SNP whose derived allele rises from wild to modern
+tomato ([Chakrabarti et al. 2013](https://doi.org/10.1073/pnas.1307313110), Fig.
+3C) and was once credited with the effect.
+
+Two more structural variants are on the page. The CSR-D deletion raises fruit
+weight by enlarging the fruit's cells. At the branching gene _STM3_, every
+jointless fresh-market accession carries the single-copy allele sb1, and
+processing lines carry sb1 and a 22 kb tandem duplication about equally (Alonge
+et al. 2020). We find each one in tomato and wild _Solanum_ assemblies aligned
+with `minigraph` into a graph on Micro-Tom (SLM_r2.1), most of them from the
+telomere-to-telomere super-pangenome of
+[Shi et al. (2026)](https://doi.org/10.1038/s41588-026-02508-y).
 
 The graph draws each place where the assemblies' sequences split and rejoin as a
 bubble. A duplication's extra copy is sequence the reference lacks, so the graph

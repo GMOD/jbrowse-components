@@ -1,4 +1,5 @@
 import { withViewHandle } from './annotationOverlay.ts'
+import { assertRowGenotype } from './rowGenotype.ts'
 
 import type {
   AnchorTrack,
@@ -7,6 +8,7 @@ import type {
   LocatedView,
   ResolvedAnnotationAnchor,
 } from './annotationOverlay.ts'
+import type { RowGenotype } from './rowGenotype.ts'
 import type { Page } from 'puppeteer'
 
 interface Row {
@@ -42,6 +44,11 @@ interface RowDisplay {
   // rather than at their genomic x
   drawsGenomicCoordinates?: boolean
   columnGeometry?: { n: number; columnWidth: number; left: number }
+  // the genotypes a variant display draws on rows at a locus
+  rowGenotypesAt?: (
+    rowNames: string[],
+    region: { refName: string; start: number; end: number },
+  ) => RowGenotype[]
   cellData?: {
     simplifiedFeatures: readonly {
       data: { refName: unknown; start: unknown; end: unknown }
@@ -71,6 +78,7 @@ export function rowRectInPage(
   { view, track, container }: LocatedView<RowTrack>,
   name: string,
   region: AnnotationRegion | undefined,
+  withGenotypes = false,
 ) {
   const isRowDisplay = (d: Partial<RowDisplay>): d is RowDisplay =>
     Array.isArray(d.drawnRows) &&
@@ -188,6 +196,19 @@ export function rowRectInPage(
           // getHighlightCoords floors a point locus at 3px wide
           width: region && region.end === region.start ? 0 : x.width,
           height: bottom - top,
+          genotypes:
+            withGenotypes && span && region
+              ? display.rowGenotypesAt?.(
+                  display.drawnRows
+                    .slice(span.start, span.end)
+                    .map(row => row.name),
+                  {
+                    refName: region.refName,
+                    start: region.start,
+                    end: region.end,
+                  },
+                )
+              : undefined,
         }
       : undefined
   }
@@ -198,12 +219,27 @@ export function rowRectInPage(
     : undefined
 }
 
-/** The strip the anchor's row display drew the row or band `name` in. */
-export const rowRect = (
+/**
+ * The strip the anchor's row display drew the row or band `name` in. Throws
+ * where the anchor states a genotype the row does not draw there.
+ */
+export async function rowRect(
   page: Page,
   anchor: ResolvedAnnotationAnchor,
   name: string,
-) =>
-  withViewHandle(page, anchor, located =>
-    located.evaluate(rowRectInPage, name, anchor.region),
+) {
+  const strip = await withViewHandle(page, anchor, located =>
+    located.evaluate(
+      rowRectInPage,
+      name,
+      anchor.region,
+      anchor.genotype !== undefined,
+    ),
   )
+  if (strip) {
+    const { genotypes, ...rect } = strip
+    assertRowGenotype(anchor, genotypes)
+    return rect
+  }
+  return undefined
+}

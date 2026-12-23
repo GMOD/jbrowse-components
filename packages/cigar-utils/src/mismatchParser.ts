@@ -11,6 +11,7 @@ import {
 } from './cigarConstants.ts'
 import { forEachCigarMismatch } from './forEachCigarMismatch.ts'
 import { INSERTION_TYPE, MISMATCH_TYPE, SKIP_TYPE } from './mismatchCallback.ts'
+import { MAX_PACKED_LEN, pushPacked } from './packCigarOp.ts'
 
 import type { Mismatch } from './mismatchTypes.ts'
 
@@ -49,7 +50,8 @@ export function parseCigar(s = '') {
 /**
  * #api
  * Parses a CIGAR string to a packed number array where each value is
- * `(length << 4) | opIndex`.
+ * `(length << 4) | opIndex`. An op of 2^28 bp or more becomes several values
+ * that sum to it.
  */
 export function parseCigar2(s = '') {
   let currLen = 0
@@ -60,7 +62,11 @@ export function parseCigar2(s = '') {
       currLen = currLen * 10 + (code - 48)
     } else {
       const opIndex = CIGAR_CODE_TO_INDEX[code]!
-      ret.push((currLen << 4) | opIndex)
+      if (currLen > MAX_PACKED_LEN) {
+        pushPacked(ret, currLen, opIndex)
+      } else {
+        ret.push((currLen << 4) | opIndex)
+      }
       currLen = 0
     }
   }
@@ -88,6 +94,8 @@ export function parseCigar2Typed(s = '') {
     const code = s.charCodeAt(i)
     if (code >= 48 && code <= 57) {
       currLen = currLen * 10 + (code - 48)
+    } else if (currLen > MAX_PACKED_LEN) {
+      return Uint32Array.from(parseCigar2(s))
     } else {
       out[j++] = (currLen << 4) | CIGAR_CODE_TO_INDEX[code]!
       currLen = 0

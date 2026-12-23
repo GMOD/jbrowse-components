@@ -230,3 +230,49 @@ describe('the record a site reads', () => {
     })
   })
 })
+
+test('rowGenotypesAt reads the record starting at a base over one covering it', () => {
+  const display = grouped()
+  const at = (rows: string[], start: number, end = start) =>
+    display
+      .rowGenotypesAt(rows, { refName: 'ctgA', start, end })
+      .map(g => `${g.row} ${g.record} ${g.genotype}`)
+  expect(at(['S0', 'S1'], 150)).toEqual(['S0 DEL1 0/0', 'S1 DEL1 1/1'])
+  expect(at(['S1'], 200)).toEqual([])
+
+  const data = payload()
+  display.setCellData({
+    ...data,
+    simplifiedFeatures: [
+      ...data.simplifiedFeatures,
+      {
+        id: 'v2',
+        data: { start: 150, end: 151, refName: 'ctgA', name: 'snv' },
+      },
+    ],
+    perRegionCellData: {
+      0: cellPayloadOf([
+        ...data.perRegionCellData[0]!.featureInfo,
+        featureInfoOf('v2', {
+          name: 'snv',
+          genotypeCodes: Uint32Array.from([4, 0, 5, 1]),
+        }),
+      ]),
+    },
+  })
+  expect(at(['S0', 'S1'], 150)).toEqual(['S0 snv 1/1', 'S1 snv no call'])
+  expect(at(['S0'], 160)).toEqual(['S0 DEL1 0/0'])
+})
+
+test('rowGenotypesAt gives a haplotype row its own allele', () => {
+  const display = grouped('DEL1', { rows: { field: 'haplotype' } })
+  expect(
+    display
+      .rowGenotypesAt(['S2 HP1', 'S2 HP2'], {
+        refName: 'ctgA',
+        start: 99,
+        end: 99,
+      })
+      .map(g => g.genotype),
+  ).toEqual(['0', '1'])
+})

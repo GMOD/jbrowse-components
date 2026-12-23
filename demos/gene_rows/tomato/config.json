@@ -1,0 +1,257 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "pimpinellifolium_LA2093",
+      "uri": "https://jbrowse.org/demos/tomato/multiway/pimpinellifolium_LA2093.chrom.sizes",
+      "displayName": "Wild tomato (S. pimpinellifolium LA2093)"
+    },
+    {
+      "name": "cerasiforme_BGV006768",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "cerasiforme_BGV006768_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM047143.1",
+              "refName": "CM047143.1",
+              "start": 0,
+              "end": 69995521
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TS-60",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "TS-60_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM175033.1",
+              "refName": "CM175033.1",
+              "start": 0,
+              "end": 68631394
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "M82",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "M82_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM175045.1",
+              "refName": "CM175045.1",
+              "start": 0,
+              "end": 68874437
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "fw32_rows",
+      "name": "SlKLUH at fw3.2, one assembly per row",
+      "assemblyNames": [
+        "pimpinellifolium_LA2093",
+        "cerasiforme_BGV006768",
+        "TS-60",
+        "M82"
+      ],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "fw32.paf",
+        "assemblyNames": [
+          "pimpinellifolium_LA2093",
+          "cerasiforme_BGV006768",
+          "TS-60",
+          "M82"
+        ],
+        "assemblyNameToPanSN": {
+          "pimpinellifolium_LA2093": "pimpinellifolium_LA2093",
+          "cerasiforme_BGV006768": "cerasiforme_BGV006768",
+          "TS-60": "TS-60",
+          "M82": "M82"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "fw32_rows-MultiWaySyntenyDisplay",
+          "height": 390,
+          "rows": {
+            "field": "assembly",
+            "kept": ["cerasiforme_BGV006768", "TS-60", "M82"],
+            "sort": ["cerasiforme_BGV006768", "TS-60", "M82"],
+            "labels": {
+              "pimpinellifolium_LA2093": "Wild tomato LA2093: 1 copy",
+              "cerasiforme_BGV006768": "Cherry tomato BGV006768: 1 copy",
+              "TS-60": "New Yorker, big-fruited: 2 copies",
+              "M82": "M82, big-fruited: 3 copies"
+            },
+            "spans": {
+              "pimpinellifolium_LA2093": "chr3:60581000-60663000",
+              "cerasiforme_BGV006768": "CM047143.1:63921268-64003059",
+              "TS-60": "CM175033.1:61467142-61599367",
+              "M82": "CM175045.1:61676366-61859021"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["SlKLUH"],
+                "range": ["#d62728"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          },
+          "laneTracks": [
+            {
+              "name": "",
+              "tracks": ["units_{assembly}"],
+              "height": 8,
+              "marks": [
+                {
+                  "mark": "rect",
+                  "encoding": {
+                    "color": {
+                      "value": "#f2a93b"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_pimpinellifolium_LA2093",
+      "name": "Genes (pimpinellifolium_LA2093)",
+      "assemblyNames": ["pimpinellifolium_LA2093"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_cerasiforme_BGV006768",
+      "name": "Genes (cerasiforme_BGV006768)",
+      "assemblyNames": ["cerasiforme_BGV006768"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_TS-60",
+      "name": "Genes (TS-60)",
+      "assemblyNames": ["TS-60"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_M82",
+      "name": "Genes (M82)",
+      "assemblyNames": ["M82"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_pimpinellifolium_LA2093",
+      "name": "The 50 kb repeat (pimpinellifolium_LA2093)",
+      "assemblyNames": ["pimpinellifolium_LA2093"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_cerasiforme_BGV006768",
+      "name": "The 50 kb repeat (cerasiforme_BGV006768)",
+      "assemblyNames": ["cerasiforme_BGV006768"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_TS-60",
+      "name": "The 50 kb repeat (TS-60)",
+      "assemblyNames": ["TS-60"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "units_M82",
+      "name": "The 50 kb repeat (M82)",
+      "assemblyNames": ["M82"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "units.bed"
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "SlKLUH at fw3.2, one assembly per row",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "pimpinellifolium_LA2093",
+        "loc": "chr3:60581000-60763655",
+        "tracks": ["fw32_rows"]
+      }
+    ]
+  }
+}

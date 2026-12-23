@@ -72,6 +72,12 @@ export interface AnnotationAnchor {
   // Resolved by the caller (`rowAnchor.ts`) through the display's own row
   // geometry.
   row?: string
+  // the genotype the callout says its `row` has at its `loc`, as `0/1`: allele
+  // order and phase are not compared, `./.` is no call, and a row drawn per
+  // haplotype has one allele. The capture fails where the variant track
+  // `trackId` draws another genotype, on any row of a band. Several, where any
+  // of them bears the callout out.
+  genotype?: string | string[]
   // a lane of the `trackId` multi-way synteny track (the LGV synteny lanes
   // track), by its lane name (an assembly name, or a copy or piece lane's
   // `{grape}chr9`), an alias the display resolves to it, or the label its

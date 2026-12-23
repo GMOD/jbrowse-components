@@ -8,7 +8,7 @@ import {
   CIGAR_S,
   CIGAR_X,
 } from './cigarConstants.ts'
-import { parseCigar2 } from './mismatchParser.ts'
+import { parseCigar2, parseCigar2Typed } from './mismatchParser.ts'
 
 const ml = (currLen: number, opIndex: number) => (currLen << 4) | opIndex
 const parseCigar3 = (args: string) => [...parseCigar2(args)]
@@ -47,5 +47,21 @@ describe('parseCigar3', () => {
   test('with = and X operations', () => {
     const result = parseCigar3('50=5X45M')
     expect(result).toEqual([ml(50, CIGAR_EQ), ml(5, CIGAR_X), ml(45, CIGAR_M)])
+  })
+
+  test('an op too long for 28 bits becomes words that sum to it', () => {
+    const lengthOf = (ops: ArrayLike<number>) =>
+      Array.from(ops).reduce((sum, op) => sum + (op >>> 4), 0)
+    const cigar = '10=830829764M5I'
+    expect(lengthOf(parseCigar2(cigar))).toBe(830829779)
+    expect(lengthOf(parseCigar2Typed(cigar))).toBe(830829779)
+    expect([...parseCigar2Typed(cigar)].map(op => op & 0xf)).toEqual([
+      CIGAR_EQ,
+      CIGAR_M,
+      CIGAR_M,
+      CIGAR_M,
+      CIGAR_M,
+      CIGAR_I,
+    ])
   })
 })

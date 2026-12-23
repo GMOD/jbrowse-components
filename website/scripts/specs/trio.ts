@@ -168,6 +168,7 @@ export const trioSpecs: ScreenshotSpec[] = [
           trackId: TRIO_VCF_TRACK,
           row: 'HG02024',
           loc: 'chr1:196,762,987',
+          genotype: '0/1',
         },
         dx: 90,
         dy: -6,

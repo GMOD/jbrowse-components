@@ -29,6 +29,10 @@ interface DisplayOverrides {
   }
   drawsGenomicCoordinates?: boolean
   columnGeometry?: { n: number; columnWidth: number; left: number }
+  rowGenotypesAt?: (
+    rowNames: string[],
+    region: { refName: string; start: number; end: number },
+  ) => { row: string; record: string; genotype: string }[]
   cellData?: {
     simplifiedFeatures: {
       data: { refName: string; start: number; end: number }
@@ -288,4 +292,27 @@ test('a track with no row display misses', () => {
   expect(
     rowRectInPage(locateViewInPage([0], 'genes'), 'a', undefined),
   ).toBeUndefined()
+})
+
+test('a strip carries the genotypes of every row in it, only when asked', () => {
+  const rowGenotypesAt = jest.fn(() => [])
+  setSession({
+    rowGenotypesAt,
+    rowBands: [{ key: 'k', label: 'band', start: 1, end: 3 }],
+  })
+  const read = (withGenotypes: boolean) =>
+    rowRectInPage(
+      locateViewInPage([0], 'vcf'),
+      'band',
+      { refName: 'chr1', start: 99, end: 99 },
+      withGenotypes,
+    )?.genotypes
+  expect(read(false)).toBeUndefined()
+  expect(rowGenotypesAt).not.toHaveBeenCalled()
+  expect(read(true)).toEqual([])
+  expect(rowGenotypesAt).toHaveBeenCalledWith(['b', 'c'], {
+    refName: 'chr1',
+    start: 99,
+    end: 99,
+  })
 })

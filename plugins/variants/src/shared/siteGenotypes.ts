@@ -56,6 +56,16 @@ function haplotypeClass(genotype: string, HP: number) {
   return allele === '.' ? NO_CALL : allele
 }
 
+/**
+ * The group a row's genotype falls in: its sample's, or on a row drawn per
+ * haplotype that haplotype's own allele.
+ */
+export function rowGenotypeClass(genotype: string, HP: number | undefined) {
+  return HP === undefined
+    ? genotypeClass(genotype)
+    : haplotypeClass(genotype, HP)
+}
+
 /** `classes`, each once, the most alt alleles first and the uncalled last. */
 export function sortGenotypeClasses(classes: Iterable<string>) {
   const rank = (c: string) =>
@@ -101,7 +111,7 @@ export function withSiteGenotypes(sources: Source[], sites: SiteGenotypes) {
  */
 export function withSiteAlleles(rows: ProcessedSource[], sites: SiteGenotypes) {
   return tagRows(rows, sites, (genotype, { HP }) =>
-    HP === undefined ? genotypeClass(genotype) : haplotypeClass(genotype, HP),
+    rowGenotypeClass(genotype, HP),
   )
 }
 

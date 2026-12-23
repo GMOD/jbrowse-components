@@ -297,14 +297,17 @@ def main():
     parser.add_argument('region', help='a region of the reference, CONTIG:START-END, whose ends are not repeats')
     parser.add_argument('assemblies', nargs='+', help='FILE or NAME=FILE, in row order')
     parser.add_argument('--reference', required=True, help='the reference genome, FILE or NAME=FILE')
-    parser.add_argument('--genes', required=True, help="the reference's genes, GFF3")
-    parser.add_argument('--transcripts', help='FASTA of transcripts to look for in place of the annotated ones')
+    parser.add_argument('--genes', help="the reference's genes, GFF3")
+    parser.add_argument('--transcripts', help='FASTA of transcripts to look for in place of the annotated ones, or on their own without --genes')
     parser.add_argument('--identity', type=float, default=0.9, help='how closely a copy matches its transcript (default %(default)s)')
     parser.add_argument('--shortest', type=int, default=1000, help='shortest alignment drawn, in bp (default 1000)')
     parser.add_argument('--preset', default='asm10', help='minimap2 preset for the ribbons (default %(default)s; asm20 for more distant assemblies)')
+    parser.add_argument('--gap', type=int, help='end a ribbon at a gap longer than this, in bp, so each copy of a repeat gets its own')
     parser.add_argument('--list', action='store_true', help='print the genes in each assembly and draw nothing')
     parser.add_argument('--out', default='rows', help='output folder (default rows)')
     args = parser.parse_args()
+    if not args.genes and not args.transcripts:
+        parser.error('give --genes, --transcripts or both')
     rows_of.ALLELE = args.identity
     rows_of.INSERTED = INSERTED
     rows_of.LIMITS = LIMITS
@@ -332,7 +335,7 @@ def main():
             sys.exit(f'error: the name {n} has a {bad[0]}, which the address of a file cannot hold. Give another as NAME=FILE')
         if names.count(n) > 1:
             sys.exit(f'error: two rows are named {n}. Give each its own name as NAME=FILE')
-    check_files([fasta, *(path for _, path in given)], [args.genes, *([args.transcripts] if args.transcripts else [])])
+    check_files([fasta, *(path for _, path in given)], [f for f in (args.genes, args.transcripts) if f])
     os.makedirs(args.out, exist_ok=True)
     sequence = next(
         (n for n, c in contigs(fasta).items()
@@ -344,7 +347,7 @@ def main():
     offset = contigs(fasta)[sequence]['offset']
     top = cut(name, fasta, sequence, start - offset, end - offset, args.out)
     # stops halfway through the padding, so a gene that is cut there is whole in every row
-    models = gene_models(args.genes, contig, (top['offset'] + top['start']) // 2, (top['stop'] + top['end']) // 2)
+    models = gene_models(args.genes, contig, (top['offset'] + top['start']) // 2, (top['stop'] + top['end']) // 2) if args.genes else []
     if not models and not args.transcripts:
         sys.exit(f'error: {args.genes} has no gene with coding exons in {args.region}')
 
@@ -383,7 +386,7 @@ def main():
     for row in rows:
         path = os.path.join(args.out, f"{row['name']}.genes.bed")
         rows_of.write_genes([(row['contig'], g) for g in row['called']], path)
-    rows_of.align(rows, args.out, args.shortest, args.preset)
+    rows_of.align(rows, args.out, args.shortest, args.preset, args.gap)
     with open(os.path.join(args.out, 'config.json'), 'w') as fh:
         json.dump(config(rows, args.region), fh, indent=2)
         fh.write('\n')

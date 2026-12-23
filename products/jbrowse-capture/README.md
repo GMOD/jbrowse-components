@@ -329,7 +329,9 @@ session, not pixel coordinates from an earlier capture:
   its label, or a faceted mark track's panel by its label. With a `loc` the
   callout points at that row at that position, or at the variant's column where
   a variant track draws columns, and `fracY` is then a fraction of the row's
-  height.
+  height. A `genotype` beside them (`"1/1"`, or a list of those that would do)
+  fails the capture when a variant track draws another genotype there, so a
+  callout reading "carries the deletion" cannot outlive its data.
 - `lane`, with a `trackId`, names a lane of a multi-way synteny track by its
   lane name (an assembly, or a copy lane's `{grape}chr9`) or the label beside
   it. With a `loc` the callout points at that lane under that position of the

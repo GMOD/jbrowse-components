@@ -10,12 +10,22 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-Rice breeders have tracked a few structural variants: the deletion in _SD1_ that
-made the Green Revolution's semi-dwarf varieties, deletions upstream of the
-grain-width gene _qSW5_, and the _Pup1_ insertion that lets some varieties grow
-in phosphorus-poor soil. We find each one in rice assemblies, cultivated, weedy
-and wild, aligned with `minigraph` into a graph on AGIS-1.0, the
-telomere-to-telomere assembly of the japonica variety Nipponbare.
+The Green Revolution's short rice has a piece missing from one gene. _SD1_ makes
+an enzyme for gibberellin, the hormone that lengthens the stem. IR64, a
+semi-dwarf
+([Mackill and Khush 2018](https://doi.org/10.1186/s12284-018-0208-3)), lacks a
+stretch from the middle of the gene's first exon to the start of its second.
+Kasalath, a tall landrace, has the whole gene, and grows about a third shorter
+when _SD1_ is knocked out
+([Hu et al. 2019](https://doi.org/10.1038/s41598-019-55757-9)).
+
+<Figure caption="SD1, in red, in three rice assemblies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/rice_rows_sd1.png" />
+
+We find this deletion and two more variants that breeders have tracked,
+deletions upstream of the grain-width gene _qSW5_ and the _Pup1_ insertion that
+lets some varieties grow in phosphorus-poor soil, in rice assemblies,
+cultivated, weedy and wild. They are aligned with `minigraph` into a graph on
+AGIS-1.0, the telomere-to-telomere assembly of the japonica variety Nipponbare.
 
 The graph track draws each bubble, a place where the assemblies' sequences split
 and rejoin. A callset made by mapping every assembly back onto the graph lists
@@ -32,7 +42,8 @@ the callset as an insertion in the assemblies with it. We:
   table
 - load the 3K Rice Genomes colored by each accession's _qSW5_ allele, with an LD
   triangle
-- open the _Pup1_ insertion as lanes, one per assembly, each with its own genes
+- open the _Pup1_ insertion as lanes, one per assembly, each with its own genes,
+  the track that also draws the figure above
 - load the same tracks in your own JBrowse, and build them from the NCBI
   assemblies
 

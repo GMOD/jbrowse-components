@@ -8,4 +8,5 @@
 tutorials/bisulfite.md 1
 tutorials/genomes_synteny.md 6
 tutorials/hg002_haplotypes.md 1
+tutorials/pangenome_tomato.md 1
 tutorials/synteny_visualization.md 1

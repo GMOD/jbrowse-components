@@ -79,6 +79,8 @@ const HG38_UNIPROT_DOMAINS_TRACK = {
 const ALLELE_FILTER = ['jexl:alleleLength(feature)>=50']
 const PGBI_TRACK = 'hprc2_pgbi_grch38'
 
+const RPS5_RED = "jexl:feature.gene=='RPS5'?'#d62728':'#9a9a9a'"
+
 // What website/scripts/video-specs.ts films. `runClustering` stays absent: the tour clicks it.
 export const hprcClusterFixtures = {
   session: sessionSpec(HPRC_CONFIG, {
@@ -298,6 +300,81 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
         // down into the white right of the shorter alleles
         dx: -70,
         dy: 115,
+      },
+    ],
+  },
+  // The page's lead: what gfa-to-tabix writes for a graph, at RPS5. The 13
+  // accessions with the deletion are the 13 whose own assembly has no match to
+  // RPS5's coding sequence (demos/gene_rows/arabidopsis/rps5.fa.gz).
+  {
+    mode: 'url',
+    name: 'pangenome/prepare_graph_rps5',
+    url: sessionSpec(
+      'https://jbrowse.org/demos/arabidopsis_pangenome/config.json',
+      {
+        views: [
+          {
+            type: 'LinearGenomeView',
+            assembly: 'TAIR10',
+            // between two small bubbles, one under the row names and one
+            // under the key
+            loc: 'Chr1:4,134,600-4,153,000',
+            trackLabels: 'offset',
+            tracks: [
+              {
+                trackId: 'TAIR10_genes',
+                height: 84,
+                transcripts: { mode: 'representative' },
+                encoding: { color: { value: RPS5_RED } },
+                utrs: { encoding: { color: { value: '#9a9a9a' } } },
+                labels: { description: { show: false } },
+              },
+              { trackId: 'arabidopsis_minigraph_bubbles', height: 50 },
+              {
+                trackId: 'arabidopsis_minigraph_paths',
+                height: 440,
+                sortRowsBy: { refName: 'Chr1', pos: 4_146_000 },
+                encoding: {
+                  color: {
+                    field: 'class',
+                    scale: {
+                      domain: ['ref', 'del', 'ins', 'sub'],
+                      range: ['#dcdcdc', '#333333', '#1f77b4', '#1b9e77'],
+                      names: [
+                        'Same as TAIR10',
+                        'Deletion',
+                        'Insertion',
+                        'Substitution',
+                      ],
+                    },
+                    legend: { title: 'Allele' },
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ),
+    readyText: 'Tnz-1',
+    readySelector: displayPainted('mark-display'),
+    readyTimeout: 120000,
+    viewportWidth: 1000,
+    viewportHeight: 880,
+    annotations: [
+      {
+        type: 'text',
+        text: 'These accessions lack RPS5',
+        fontSize: 18,
+        maxWidth: 180,
+        leader: true,
+        anchor: {
+          trackId: 'arabidopsis_minigraph_paths',
+          row: 'IP-Pva-1',
+          loc: 'Chr1:4,147,600',
+        },
+        dx: 70,
+        dy: 0,
       },
     ],
   },

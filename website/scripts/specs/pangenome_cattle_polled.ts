@@ -195,7 +195,70 @@ function damAndCalf(loc: string, dx: number, view?: number): Annotation[] {
   ]
 }
 
+// The page's lead: the trio's tracks for the sire and the calf alone, whose
+// runs are about equally deep, so one axis compares them.
+const SIRE_AND_CALF = Object.entries({
+  [SIRE]: 'Sire (HF964): polled',
+  [CALF]: 'His calf (HF962): horned',
+}).map(([trackId, name]) => ({
+  ...trioTracks.find(t => t.trackId === trackId)!,
+  trackId,
+  name,
+}))
+
 export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
+  {
+    mode: 'url',
+    name: 'pangenome/bovine_polled_sire_calf',
+    url: sessionSpec(BOSTAU9_HUB, {
+      sessionTracks: SIRE_AND_CALF,
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'bosTau9',
+          loc: SEGMENT_WINDOW,
+          highlight: [
+            {
+              refName: 'chr1',
+              assemblyName: 'bosTau9',
+              start: 2_629_115,
+              end: 2_709_243,
+              label: 'Friesian POLLED duplication, 80 kb',
+              color: 'rgba(33,102,172,0.07)',
+            },
+          ],
+          tracks: SIRE_AND_CALF.map(({ trackId }) => ({
+            trackId,
+            forceLoad: true,
+            height: 230,
+            coverage: { height: 140, alleles: { show: false } },
+            // the sire's 19 reads across the join; the calf's one arc is a
+            // gap of a few reads inside the segment
+            filter: [{ field: 'junction.reads', gte: 5 }],
+          })),
+        },
+      ],
+    }),
+    readyTimeout: 240000,
+    viewportWidth: 1000,
+    viewportHeight: 730,
+    // samtools coverage, flank, segment, flank: the sire 15.4, 33.9, 18.8; the
+    // calf 18.6, 18.3, 18.7
+    annotations: [
+      callout(
+        'Depth doubles',
+        { trackId: SIRE, loc: 'chr1:2,709,100', fracY: 0.3 },
+        78,
+        -25,
+      ),
+      callout(
+        'Depth stays level',
+        { trackId: CALF, loc: 'chr1:2,709,100', fracY: 0.42 },
+        45,
+        -50,
+      ),
+    ],
+  },
   haplotypeFigure(
     'pangenome/bovine_polled_chip',
     'bovine_polled_haplotypes_snp50',
