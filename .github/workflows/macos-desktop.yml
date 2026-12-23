@@ -1,0 +1,62 @@
+name: macOS desktop
+# Builds the universal (x64 + arm64) app and its DMG, which only release.yml
+# does otherwise, so a break in the mac packaging or the merge shows up before a
+# tag. Unsigned: with APPLE_ID unset packager ad-hoc signs and mac.ts skips
+# notarization.
+#
+# Daily rather than on every push, as it was until 2026-12-23: GitHub's arm64
+# macOS runners were so short that most pushes queued 15 minutes for one and
+# then failed without it. Run it by hand after a change to the mac packaging.
+on:
+  schedule:
+    # 09:20 UTC daily, off the hour that most schedules ask for
+    - cron: '20 9 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  macos_electron_e2e:
+    name: macOS Electron E2E Tests
+    # No xvfb: a macOS runner has a window server.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      # No brew step, unlike release.yml's buildmac: its cairo/pango libs are
+      # for node-canvas, whose build pnpm-workspace.yaml turns off.
+      - uses: ./.github/actions/setup
+      - name: Build and test Electron on macOS
+        run: pnpm test:e2e:ci:mac
+        working-directory: products/jbrowse-desktop
+        env:
+          NO_MINIMIZE: true
+          GENERATE_SOURCEMAP: 'false'
+      # The DMG is otherwise only made on a tag. Unsigned, from the same build:
+      # check hdiutil wrote the ULMO format mac.ts asks for, then mount it and
+      # run the app inside with --version. perl's alarm stands in for timeout,
+      # which macOS does not ship.
+      - name: Build the DMG and smoke-test it
+        working-directory: products/jbrowse-desktop
+        run: |
+          want=$(node -p "require('./package.json').version")
+          node scripts/package.ts --mac
+          dmg=$(ls dist/*.dmg)
+          hdiutil imageinfo "$dmg" | grep -q 'Format: ULMO' ||
+            { echo "::error::$dmg is not ULMO"; hdiutil imageinfo "$dmg" | grep Format; exit 1; }
+          mnt="$RUNNER_TEMP/jbrowse-dmg"
+          mkdir -p "$mnt"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg"
+          trap 'hdiutil detach "$mnt"' EXIT
+          test -L "$mnt/Applications" || { echo "::error::DMG lacks the Applications link"; exit 1; }
+          got=$(perl -e 'alarm 60; exec @ARGV' "$mnt/JBrowse 2.app/Contents/MacOS/JBrowse 2" --version)
+          echo "JBrowse 2 --version: $got"
+          echo "$got" | grep -qxF "$want" ||
+            { echo "::error::--version printed '$got', expected $want"; exit 1; }
