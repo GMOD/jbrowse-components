@@ -1,3 +1,5 @@
+import { SimpleFeature } from '@jbrowse/core/util'
+
 import { getSubparts } from './filterSubparts.ts'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -267,4 +269,120 @@ test('two implied UTR pieces cut from one exon side take distinct ids', () => {
     .map(f => f.id())
   expect(ids).toHaveLength(3)
   expect(new Set(ids).size).toBe(3)
+})
+
+describe('getSubparts of an mRNA whose gene holds its proteins beside it', () => {
+  const row = (
+    type: string,
+    start: number,
+    end: number,
+    sub: object[] = [],
+  ) => ({
+    uniqueId: `${type}-${start}-${end}`,
+    refName: 'chr1',
+    strand: 1,
+    type,
+    start,
+    end,
+    subfeatures: sub,
+  })
+  const protein = (...spans: [number, number][]) =>
+    row(
+      'CDS',
+      spans[0]![0],
+      spans.at(-1)![1],
+      spans.map(([start, end]) => row('CDS', start, end)),
+    )
+  const partsOf = (type: string, exons: [number, number][], cds: object[]) => {
+    const gene = new SimpleFeature(
+      row('gene', 0, 1000, [
+        row(
+          type,
+          0,
+          1000,
+          exons.map(([start, end]) => row('exon', start, end)),
+        ),
+        ...cds,
+      ]) as ConstructorParameters<typeof SimpleFeature>[0],
+    )
+    return getSubparts(gene.get('subfeatures')![0]!)
+      .map(f => [f.get('type'), f.get('start'), f.get('end')])
+      .toSorted((a, b) => Number(a[1]) - Number(b[1]))
+  }
+
+  it('sets the bases no protein reads apart, overlapping proteins as one stretch', () => {
+    expect(
+      partsOf('mRNA', [[0, 1000]], [protein([100, 600]), protein([570, 900])]),
+    ).toEqual([
+      ['UTR', 0, 100],
+      ['exon', 100, 900],
+      ['UTR', 900, 1000],
+    ])
+  })
+
+  it('sets apart what lies between two proteins, and an exon neither reads', () => {
+    expect(
+      partsOf(
+        'mRNA',
+        [
+          [0, 50],
+          [200, 1000],
+        ],
+        [protein([200, 400]), protein([500, 900])],
+      ),
+    ).toEqual([
+      ['UTR', 0, 50],
+      ['exon', 200, 400],
+      ['UTR', 400, 500],
+      ['exon', 500, 900],
+      ['UTR', 900, 1000],
+    ])
+  })
+
+  it('counts no protein whose rows the exons do not hold', () => {
+    expect(
+      partsOf(
+        'mRNA',
+        [
+          [0, 400],
+          [600, 1000],
+        ],
+        [protein([100, 300], [600, 700]), protein([200, 500])],
+      ),
+    ).toEqual([
+      ['UTR', 0, 100],
+      ['exon', 100, 300],
+      ['UTR', 300, 400],
+      ['exon', 600, 700],
+      ['UTR', 700, 1000],
+    ])
+  })
+
+  it('keeps the attributes of the exon each piece was cut from', () => {
+    const gene = new SimpleFeature({
+      ...row('gene', 0, 1000, [
+        row('mRNA', 0, 1000, [
+          { ...row('exon', 0, 1000), itemRgb: '255,0,0', gene: 'M2' },
+        ]),
+        protein([100, 900]),
+      ]),
+    } as ConstructorParameters<typeof SimpleFeature>[0])
+    const [mrna] = gene.get('subfeatures')!
+    const parts = getSubparts(mrna!)
+    expect(
+      parts.map(f => [f.get('type'), f.get('itemRgb'), f.get('gene')]),
+    ).toEqual([
+      ['exon', '255,0,0', 'M2'],
+      ['UTR', '255,0,0', 'M2'],
+      ['UTR', '255,0,0', 'M2'],
+    ])
+    expect(new Set(parts.map(f => f.id())).size).toBe(3)
+    expect(parts.every(f => f.parent?.() === mrna)).toBe(true)
+  })
+
+  it('leaves a non-coding RNA beside a protein whole', () => {
+    expect(partsOf('lnc_RNA', [[0, 1000]], [protein([100, 600])])).toEqual([
+      ['exon', 0, 1000],
+    ])
+  })
 })
