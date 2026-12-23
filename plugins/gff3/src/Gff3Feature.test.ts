@@ -192,3 +192,19 @@ test("a bacterial gene reads its one CDS's product through getUnbranched", () =>
   expect(read(lazy(THRL))).toBe('thr operon leader peptide')
   expect(read(eager(THRL))).toBe('thr operon leader peptide')
 })
+
+// nad1 in GCF_000001735.4, less the exons between its first and last
+test('an mRNA that ends before it starts spans its exons, and serializes', () => {
+  const row = (type: string, start: number, end: number, tags: string) =>
+    `NC_037304.1\tRefSeq\t${type}\t${start}\t${end}\t.\t.\t.\t${tags}`
+  const gene = lazy([
+    row('gene', 58315, 234132, 'ID=gene-nad1;Name=nad1'),
+    row('mRNA', 450745, 234132, 'ID=rna-nad1;Parent=gene-nad1'),
+    row('exon', 82937, 83321, 'Parent=rna-nad1'),
+    row('exon', 58315, 58397, 'Parent=rna-nad1'),
+    row('exon', 233874, 234132, 'Parent=rna-nad1'),
+  ])
+  const [mRNA] = new SimpleFeature(gene.toJSON()).get('subfeatures')!
+  expect([mRNA!.get('start'), mRNA!.get('end')]).toEqual([58314, 234132])
+  expect(mRNA!.get('subfeatures')).toHaveLength(3)
+})
