@@ -1,4 +1,4 @@
-import { parseRecords } from '@jbrowse/add-track-core'
+import { parseRecords } from '@gmod/genbank'
 import {
   BaseFeatureDataAdapter,
   cachedSetup,

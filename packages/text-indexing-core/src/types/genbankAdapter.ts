@@ -1,8 +1,4 @@
-import {
-  featureSpans,
-  parseFeatureTable,
-  parseRecords,
-} from '@jbrowse/add-track-core'
+import { featureSpans, parseFeatureTable, parseRecords } from '@gmod/genbank'
 
 import { trixLine } from '../util.ts'
 import { readLines } from './common.ts'

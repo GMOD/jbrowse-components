@@ -1,8 +1,7 @@
 # @jbrowse/add-track-core
 
 The file-format table the app and the CLI read wherever a file name has to say
-what a file is, and the GenBank record and location parsers the GenBank adapters
-and the text indexer share — no framework deps.
+what a file is — no framework deps.
 
 One entry per format: the filename regex that identifies it, the adapter type
 and location field its config uses, and where its index or sidecar files sit.

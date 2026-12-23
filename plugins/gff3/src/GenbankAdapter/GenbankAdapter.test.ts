@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { parseFeatureTable, parseRecords } from '@jbrowse/add-track-core'
+import { parseFeatureTable, parseRecords } from '@gmod/genbank'
 import { codonTable, revcom } from '@jbrowse/core/util'
 import { originTailId } from '@jbrowse/core/util/originCut'
 

@@ -20,14 +20,6 @@ export {
   withoutGzipSuffix,
 } from './formats.ts'
 export {
-  type FeatureEntry,
-  type GenbankRecord,
-  parseFeatureTable,
-  parseRecords,
-  recordSequence,
-} from './genbank.ts'
-export { type Span, featureSpans } from './genbankLocation.ts'
-export {
   indexCandidateNames,
   indexSpellings,
   indexSuffixOf,

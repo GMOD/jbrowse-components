@@ -1,7 +1,7 @@
-import { featureSpans, parseFeatureTable } from '@jbrowse/add-track-core'
+import { featureSpans, parseFeatureTable } from '@gmod/genbank'
 
+import type { FeatureEntry, Span } from '@gmod/genbank'
 import type { LazyGffFeature } from '@gmod/gff-nostream'
-import type { FeatureEntry, Span } from '@jbrowse/add-track-core'
 
 const TRANSCRIPT_KEYS = new Set([
   'mRNA',

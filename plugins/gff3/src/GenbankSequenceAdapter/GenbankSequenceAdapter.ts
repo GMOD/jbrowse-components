@@ -1,4 +1,4 @@
-import { parseRecords, recordSequence } from '@jbrowse/add-track-core'
+import { parseRecords, recordSequence } from '@gmod/genbank'
 import {
   BaseSequenceAdapter,
   cachedSetup,
@@ -8,7 +8,7 @@ import { openLocation } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
 import type { GenbankSequenceAdapterConfig } from './configSchema.ts'
-import type { GenbankRecord } from '@jbrowse/add-track-core'
+import type { GenbankRecord } from '@gmod/genbank'
 import type {
   BaseOptions,
   SequenceRegion,

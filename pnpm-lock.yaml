@@ -832,6 +832,9 @@ importers:
 
   packages/text-indexing-core:
     dependencies:
+      '@gmod/genbank':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@jbrowse/add-track-core':
         specifier: workspace:^
         version: link:../add-track-core
@@ -1407,15 +1410,15 @@ importers:
 
   plugins/gff3:
     dependencies:
+      '@gmod/genbank':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@gmod/gff-nostream':
         specifier: ^5.7.0
         version: 5.7.0
       '@gmod/tabix':
         specifier: ^3.13.2
         version: 3.13.2
-      '@jbrowse/add-track-core':
-        specifier: workspace:^
-        version: link:../../packages/add-track-core
       '@jbrowse/core':
         specifier: workspace:^
         version: link:../../packages/core
@@ -4670,6 +4673,9 @@ packages:
 
   '@gmod/faidx@3.1.0':
     resolution: {integrity: sha512-xsgHVXfdJ1o+GbvO8P5T5+Nl9wGEjEsHFsHaxIDVf8eJL3hN8QqW7XZ/jskHXfptEVR42E7CDuJ7bMrEUDspWA==}
+
+  '@gmod/genbank@1.0.0':
+    resolution: {integrity: sha512-R9OATQJwjlhwF0/lmYmpJHozf6Hhjd+N+ggGHNL5sMwoTmcx2pT8OuQ9sCGVFe4ZVX/SbD40869mY+/WtwEvfA==}
 
   '@gmod/gff-nostream@5.7.0':
     resolution: {integrity: sha512-MJalCUkztR872lKD6A+M6+aWsXsKB1VZx1Sd6TE0q+63ibHNwlUmYjWAMT0HoiQy+RNFRhea5k4Aq1MZjoXP8Q==}
@@ -12820,6 +12826,8 @@ snapshots:
       - buffer
 
   '@gmod/faidx@3.1.0': {}
+
+  '@gmod/genbank@1.0.0': {}
 
   '@gmod/gff-nostream@5.7.0': {}
 
