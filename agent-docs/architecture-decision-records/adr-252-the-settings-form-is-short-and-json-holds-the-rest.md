@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "The Settings widget (`ConfigurationEditor`) is a short form of the config's, its adapters' and the drawn display's non-plot slots, and \"Edit as JSON...\" edits the whole snapshot; the recursive accordion tree goes. A track's opens on its name, category and files, the rest behind More settings (2026-12-22). Amends ADR-150"
+summary: "The Settings widget (`ConfigurationEditor`) is a short form of the config's, its adapters' and the drawn display's non-plot slots, and \"Edit as JSON...\" edits the whole snapshot. A track's opens on its name, category and files, the rest behind More settings (2026-12-22). Amends ADR-150"
 ---
 
 # ADR-252: The settings form is short, and JSON holds the rest
