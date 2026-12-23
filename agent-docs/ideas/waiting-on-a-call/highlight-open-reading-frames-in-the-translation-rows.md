@@ -15,3 +15,8 @@ further mark over the translation rows draws the ones above a minimum length,
 with a `minOrfLength` slot setting it. An ORF whose start or stop lies outside
 the fetched region has no honest extent, so it draws open on that side or not
 at all; that is the decision to make first.
+
+A drawn ORF is also something to click, and its menu could copy the protein.
+That is the place for it, rather than a frame choice in `GetSequenceDialog`: an
+arbitrary window read in one frame is mostly stops, and the reader would have to
+find the frame from these rows first.
