@@ -183,6 +183,10 @@ async function rehearse(name: string, json: string, outside: Set<string>) {
           })
         }
       }
+      if (shotDir) {
+        // the last step can start a fetch or a clustering run
+        await page.evaluate(() => window.jb?.waitReady(120_000))
+      }
       await shot(page, 'done')
     },
   )

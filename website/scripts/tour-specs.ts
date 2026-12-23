@@ -44,7 +44,7 @@ export const tourSpecs: TourSpec[] = [
       {
         type: 'delay',
         ms: 0,
-        say: 'Red is more than two copies and blue is fewer, and people with similar copy number sit together',
+        say: 'Once it finishes, people with similar copy number sit together: red is more than two copies, blue fewer',
       },
     ],
   },
@@ -108,11 +108,7 @@ export const tourSpecs: TourSpec[] = [
     steps: [
       {
         type: 'rightclick',
-        anchor: {
-          trackId: sickleTourFixtures.trackId,
-          loc: sickleTourFixtures.variant,
-          fracY: 0.5,
-        },
+        anchor: sickleTourFixtures.record,
         say: 'Sort the people by their genotype at the sickle variant',
       },
       { type: 'click', text: SORT_BY_GENOTYPE },

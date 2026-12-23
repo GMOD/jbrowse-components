@@ -126,10 +126,10 @@ from pasted JSON**, paste this and press **Submit**:
 
 The sickle variant is the T>A record at `chr11:5,227,002`, under codon 7. Turn
 off **Highlights → Show highlights in all views** in the genome view's menu,
-since the band tints the genotypes. Right-click the variant's column and pick
-**Sort rows by genotype here**, which gathers the people who have it. At 3,202
-rows the block is a few pixels tall, so in the track menu pick **Row height →
-Custom...** and enter `2`.
+since the band tints the genotypes. Right-click the variant's record, above the
+genotypes, and pick **Sort rows by genotype here**, which gathers the people who
+have it. At 3,202 rows the block is a few pixels tall, so in the track menu pick
+**Row height → Custom...** and enter `2`.
 
 <Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes sorted at the sickle variant, one row per person. Light blue is one copy, dark blue two." />
 

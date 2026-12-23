@@ -568,7 +568,8 @@ export const HBB_1000G_THREE_VIEWS: SessionUrlSpec = {
 // row height that fits them all in the track.
 export const sickleTourFixtures = {
   trackId: KG,
-  variant: RS334,
+  // the variant's record above the genotypes: a reference cell opens no menu
+  record: { trackId: KG, loc: RS334, fracY: 0.13 },
   unsorted: hbbSession({
     tracks: [
       HBB_GENE_TRACK,
