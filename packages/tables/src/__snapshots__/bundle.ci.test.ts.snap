@@ -736,6 +736,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "fetchSizeLimit": "number",
       "filter": "array",
       "forceLoad": "boolean",
+      "geneBars": "object",
       "growMaxHeight": "number",
       "height": "number",
       "heightMode": "string",
