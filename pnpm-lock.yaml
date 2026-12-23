@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@jbrowse/mobx-state-tree':
-      specifier: ^7.0.0
-      version: 7.0.0
+      specifier: ^7.0.1
+      version: 7.0.1
     '@mui/icons-material':
       specifier: ^9.6.0
       version: 9.6.0
@@ -61,7 +61,7 @@ importers:
         version: 12.3.0
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/web':
         specifier: workspace:^
         version: link:products/jbrowse-web
@@ -303,8 +303,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
-        specifier: ^7.0.0
-        version: 7.0.0(mobx@7.1.8)
+        specifier: ^7.0.1
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -339,7 +339,7 @@ importers:
         version: link:../display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -369,7 +369,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/product-core':
         specifier: workspace:^
         version: link:../product-core
@@ -471,7 +471,7 @@ importers:
         version: 8.0.1
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/quick-lru':
         specifier: ^8.0.0
         version: 8.0.0
@@ -537,7 +537,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -586,7 +586,7 @@ importers:
     devDependencies:
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
 
   packages/display-ui:
     dependencies:
@@ -595,7 +595,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -637,7 +637,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -664,7 +664,7 @@ importers:
     dependencies:
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -688,7 +688,7 @@ importers:
         version: link:../core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -728,7 +728,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -816,7 +816,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -861,7 +861,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../../plugins/linear-genome-view
@@ -900,7 +900,7 @@ importers:
         version: link:../display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../render-core
@@ -948,7 +948,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/modifications-utils':
         specifier: workspace:^
         version: link:../../packages/modifications-utils
@@ -1003,7 +1003,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@mui/material':
         specifier: 'catalog:'
         version: 9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1045,7 +1045,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1076,7 +1076,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1122,7 +1122,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1171,7 +1171,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/synteny-core':
         specifier: workspace:^
         version: link:../../packages/synteny-core
@@ -1204,7 +1204,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@mui/icons-material':
         specifier: 'catalog:'
         version: 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
@@ -1240,7 +1240,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-config':
         specifier: workspace:^
         version: link:../config
@@ -1295,7 +1295,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1341,7 +1341,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1381,7 +1381,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-wiggle':
         specifier: workspace:^
         version: link:../wiggle
@@ -1424,7 +1424,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1452,7 +1452,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1492,7 +1492,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1550,7 +1550,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1599,7 +1599,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1636,7 +1636,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../alignments
@@ -1709,7 +1709,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1758,7 +1758,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1813,7 +1813,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/render-core':
         specifier: workspace:^
         version: link:../../packages/render-core
@@ -1862,7 +1862,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -1895,7 +1895,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -1938,7 +1938,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-bed':
         specifier: workspace:^
         version: link:../bed
@@ -1980,7 +1980,7 @@ importers:
         version: link:../../packages/display-kit
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-circular-view':
         specifier: workspace:^
         version: link:../circular-view
@@ -2025,7 +2025,7 @@ importers:
         version: link:../../packages/core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       mobx:
         specifier: 'catalog:'
         version: 7.1.8
@@ -2064,7 +2064,7 @@ importers:
         version: link:../../packages/ld-core
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-features':
         specifier: workspace:^
         version: link:../features
@@ -2125,7 +2125,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-linear-genome-view':
         specifier: workspace:^
         version: link:../linear-genome-view
@@ -2298,7 +2298,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2458,7 +2458,7 @@ importers:
         version: link:../../packages/launch-args
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-breakpoint-split-view':
         specifier: workspace:^
         version: link:../../plugins/breakpoint-split-view
@@ -2531,7 +2531,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2652,7 +2652,7 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/react-app2':
         specifier: workspace:*
         version: link:..
@@ -2701,7 +2701,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-authentication':
         specifier: workspace:^
         version: link:../../plugins/authentication
@@ -2817,7 +2817,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -2917,7 +2917,7 @@ importers:
         version: link:../../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-wiggle':
         specifier: workspace:*
         version: link:../../../plugins/wiggle
@@ -2975,7 +2975,7 @@ importers:
         version: link:../../packages/display-ui
       '@jbrowse/mobx-state-tree':
         specifier: 'catalog:'
-        version: 7.0.0(mobx@7.1.8)
+        version: 7.0.1(mobx@7.1.8)
       '@jbrowse/plugin-alignments':
         specifier: workspace:^
         version: link:../../plugins/alignments
@@ -4934,8 +4934,8 @@ packages:
   '@jbrowse/jexl@8.0.1':
     resolution: {integrity: sha512-uzXOSETpweJ9WxgHZ6A+XRvlKiEPnne8qbo7D8BsqpSD7QJmEUsc5dMy1cdStTIE1zlk1cHkYVP+KElOmF2/lw==}
 
-  '@jbrowse/mobx-state-tree@7.0.0':
-    resolution: {integrity: sha512-TBnUCy5jjixYWfWkSmm3AZ9j/QJ6VCMVUPIebh/FfQ+vAdtpAAhbcyxkdGBmr9RbrtxSFJ8xK0tQrTnYmIjozw==}
+  '@jbrowse/mobx-state-tree@7.0.1':
+    resolution: {integrity: sha512-vhcJJLwGN8SwF5B6ReEBqV10ZzPo03sO2amOM8bTeZ2FeT9JU1uVLopTIIhFrYUA3pTc7Re0PDPOjXrYfZ9vqw==}
     engines: {node: '>=22', pnpm: '>=10'}
     peerDependencies:
       mobx: ^7.0.0
@@ -13048,7 +13048,7 @@ snapshots:
 
   '@jbrowse/jexl@8.0.1': {}
 
-  '@jbrowse/mobx-state-tree@7.0.0(mobx@7.1.8)':
+  '@jbrowse/mobx-state-tree@7.0.1(mobx@7.1.8)':
     dependencies:
       mobx: 7.1.8
 

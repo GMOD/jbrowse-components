@@ -12,7 +12,7 @@ packages:
 # manifests get the literal range: `pnpm pack` and `pnpm publish` substitute it.
 # example-plugins/score-example keeps literals, since plugin authors copy it.
 catalog:
-  '@jbrowse/mobx-state-tree': ^7.0.0
+  '@jbrowse/mobx-state-tree': ^7.0.1
   '@mui/icons-material': ^9.6.0
   '@mui/material': ^9.6.0
   mobx: ^7.1.8
