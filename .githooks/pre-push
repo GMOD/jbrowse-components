@@ -199,13 +199,19 @@ if [ -n "$to_main" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
     set -- $latest
     red_id=$3
     red_sha=$4
+    # A job cancelled with no steps never got a runner, so it says nothing about
+    # the code. macOS runners have been that short since November 2026.
     red_steps=$(GH_PROMPT_DISABLED=1 GH_PAGER=cat timeout -k 2 10 gh run view "$red_id" --json jobs \
-      --jq '.jobs[] | select(.conclusion == "failure") | .name + "\t" + ([.steps[] | select(.conclusion == "failure") | .name] | join(", "))' \
+      --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .name + "\t" + (if .conclusion == "cancelled" and (.steps | length) == 0 then "never got a runner" else ([.steps[] | select(.conclusion == "failure") | .name] | join(", ")) end)' \
       2>/dev/null </dev/null || true)
+    no_runner=$(printf '%s\n' "$red_steps" | grep "$(printf '\tnever got a runner')\$" | cut -f1)
+    red_steps=$(printf '%s\n' "$red_steps" | grep -v "$(printf '\tnever got a runner')\$" || true)
     red_jobs=$(printf '%s\n' "$red_steps" | cut -f1)
     # A red that is only stale generated files is fixed by this push's own
     # autogen below, so blocking it would leave main red for everyone.
-    if [ -n "$red_steps" ] && [ "${SKIP_DOCS_CHECK:-}" != 1 ] &&
+    if [ -z "$red_steps" ] && [ -n "$no_runner" ]; then
+      echo "pre-push: main is red on CI only because no runner picked up $(printf '%s' "$no_runner" | paste -sd, -) (run $red_id)" >&2
+    elif [ -n "$red_steps" ] && [ "${SKIP_DOCS_CHECK:-}" != 1 ] &&
       ! printf '%s\n' "$red_steps" |
       grep -vqxF "$(printf 'Generated files up to date\tCheck generated artifacts are up to date')"; then
       echo "pre-push: main is red on CI only for stale generated files (run $red_id); this push regenerates them" >&2
