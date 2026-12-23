@@ -15,7 +15,7 @@ import { qcTourFixtures } from './specs/qc.ts'
 import { riceTourFixtures } from './specs/rice_grain_width.ts'
 import { rnaseqTourFixtures } from './specs/rnaseq.ts'
 import { soybeanTourFixtures } from './specs/soybean_rhg1.ts'
-import { spreadsheetTourFixtures } from './specs/sv.ts'
+import { spreadsheetTourFixtures, svChannelsTourFixtures } from './specs/sv.ts'
 import { svCallsetReviewTourFixtures } from './specs/sv_callset_review.ts'
 import { syntenyTourFixtures } from './specs/synteny.ts'
 import { SORT_BY_GENOTYPE } from './specs/ui.ts'
@@ -175,6 +175,25 @@ export const tourSpecs: TourSpec[] = [
         type: 'delay',
         ms: 0,
         say: 'A is colored in the reverse reads alone, a basecalling error; B in both strands, a real variant',
+      },
+    ],
+  },
+  {
+    name: 'user_guides/sv_channels',
+    url: svChannelsTourFixtures.onePileup,
+    goal: 'Separate the reads that support a deletion from the rest',
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu(svChannelsTourFixtures.trackId),
+        say: 'The arc marks a 20 kb deletion. Give the reads that support it their own band',
+      },
+      { type: 'click', text: 'Presets' },
+      { type: 'click', text: 'SV channels' },
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'The top band holds the reads that support the deletion; the rest are counted in the coverage below',
       },
     ],
   },

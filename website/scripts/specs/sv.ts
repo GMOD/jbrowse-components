@@ -281,6 +281,30 @@ const HG008_T_READS_CDKN2A_TRACK = {
   },
 }
 
+// What tour-specs.ts opens: sv_channels_long_reads' HiFi track as one pileup.
+export const svChannelsTourFixtures = {
+  trackId: HG008_T_READS_CDKN2A_TRACK.trackId,
+  onePileup: sessionSpec(CGIAB_CONFIG, {
+    sessionTracks: [HG008_T_READS_CDKN2A_TRACK],
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'GRCh38_GIABv3',
+        loc: 'chr9:21,930,000-21,990,000',
+        trackLabels: 'offset',
+        tracks: [
+          {
+            trackId: HG008_T_READS_CDKN2A_TRACK.trackId,
+            forceLoad: true,
+            legend: { show: true },
+            height: 420,
+          },
+        ],
+      },
+    ],
+  }),
+}
+
 // The file user_guides/sv_inspector_view.md tells the reader to paste.
 export const SKBR3_SNIFFLES_VCF =
   'https://jbrowse.org/genomes/hg19/skbr3/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.bam.sniffles1kb_auto_l8_s5_noalt.new.vcf'

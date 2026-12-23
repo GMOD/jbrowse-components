@@ -276,6 +276,8 @@ their arcs, and drops the aggregate arcs:
 
 <Figure caption="HG008-T tumor reads at CDKN2A in SV channels, PacBio HiFi above Illumina. Both draw the deletion in the deletion-type band." src="/img/sv_channels_long_reads.png" />
 
+<Tour name="user_guides/sv_channels" caption="Apply SV channels to the PacBio reads yourself, with each menu pointed out in JBrowse." />
+
 **Tools → Undo** (Ctrl+Z) returns the track to how it was before the preset.
 Each setting the preset changes can also be changed from its usual menu.
 [](/docs/tutorials/sv_multisamples) reads a complex 1000 Genomes call band by

@@ -11,29 +11,29 @@ Landed on main on 2026-12-23 and live on the site at `2becebe1fd`: `ab550b210b`
 --full` and CI passed at that commit, except the macOS Electron job, which had
 no runner.
 
+The CIGAR fix has since been seen drawing: one `830829764M` record on each
+strand, at 600 bp, 60 kb and 6 Mb around the first word boundary, has no gap in a
+dotplot or a linear synteny view.
+
 ## Not verified
 
-1. **The CIGAR fix was never seen drawing.** `packCigarOp.ts` splits an op of
-   2^28 bp or more, and only the parsers are tested. Open a PAF with one
-   `830829764M` record in a dotplot and a linear synteny view, zoom far in, and
-   look for a seam or a wrong hover where two words meet.
-2. **Most stated scores were read off the display.** I put in an impossible
+1. **Most stated scores were read off the display.** I put in an impossible
    score and copied the value the capture reported, so they hold a callout in
    place but do not confirm its claim. Independently sourced: soybean (the bigWig
    and the VCF) and TCGA (percentages already in the spec). Not: TP53's 0.87 and
    -0.66 (is the 0.87 point Y220C, and the -0.66 one Y220F?), chr17 depth,
    Tajima's D, BoLA, gnomAD coverage, NA12878 depth.
-3. **`sv_cgiab/cnv_chr17_loh` was not reshot after its last edit** (the "two
+2. **`sv_cgiab/cnv_chr17_loh` was not reshot after its last edit** (the "two
    copies" label's `dy`, 65 to 48).
-4. **Seven figures' specs moved to `score` with no new picture published**:
+3. **Seven figures' specs moved to `score` with no new picture published**:
    `protein/tp53_y220c`, `sv_cgiab/cnv_chr17_loh`, `popgen/tajimad_cyp6g1`,
    `pangenome/bovine_whole_chromosome`, `qc/smn_problematic_regions`,
    `read_marks/depth`, `tcga/cohort_cnv_genome`. The next reshoot moves their
    arrows a little.
-5. **`protein/tp53_y220c` also draws its surface differently now**: the magenta
+4. **`protein/tp53_y220c` also draws its surface differently now**: the magenta
    patch has a ragged edge where the published one fades. I did not look for the
    cause, which may be the protein3d plugin. Settle it before republishing.
-6. **`protein/hbb_e6v_pocket` draws chain H's cartoon twice over residues 1 to
+5. **`protein/hbb_e6v_pocket` draws chain H's cartoon twice over residues 1 to
    84**, the structure's and a whole-chain mark's, both grey. It looked clean in
    one capture; look for flicker in the live view.
 
