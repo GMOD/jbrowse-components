@@ -1,4 +1,4 @@
-import { checkAbortSignal } from '@jbrowse/core/util/aborting'
+import { checkAbortSignal, makeAbortError } from '@jbrowse/core/util/aborting'
 import { destroy, types } from '@jbrowse/mobx-state-tree'
 
 import { setupRunClusteringAutorun } from './runClusteringAutorun.ts'
@@ -137,4 +137,30 @@ test('a request naming another region mid-run is the next run, not cleared by th
   expect(ran).toEqual([undefined, 'ctgA:1-100'])
   expect(model.runClustering).toBeUndefined()
   expect(model.clusterRegion).toBeUndefined()
+})
+
+test('a run that drops its result leaves the request for the next run', async () => {
+  let runs = 0
+  const model = setup(async () => {
+    runs++
+    if (runs === 1) {
+      model.setRunClustering(true)
+      throw makeAbortError()
+    }
+  })
+  await settle(1300)
+  expect(runs).toBe(2)
+  expect(model.runClustering).toBeUndefined()
+})
+
+test('a run that always drops its result runs twice, not forever', async () => {
+  let runs = 0
+  const model = setup(async () => {
+    runs++
+    throw makeAbortError()
+  })
+  await settle(2500)
+  expect(runs).toBe(2)
+  expect(model.runClustering).toBeUndefined()
+  expect(mockNotifyError).not.toHaveBeenCalled()
 })

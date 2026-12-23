@@ -46,7 +46,10 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 // set a status with no run behind it and pin the chip up for good.
 //
 // A run clears only its own request: one naming another `clusterRegion` while
-// it is in flight is the next run, which `inFlight` clearing starts.
+// it is in flight is the next run, which `inFlight` clearing starts. A run that
+// drops its own result, its rows' field having changed, leaves the request for
+// one more run, since it cannot tell a request written after the change from its
+// own; a second drop in a row clears it.
 export function setupRunClusteringAutorun(
   self: IStateTreeNode & {
     runClustering?: boolean
@@ -79,6 +82,7 @@ export function setupRunClusteringAutorun(
       inFlight.set(controller)
     })
   }
+  let rerunning = false
   addDisposer(self, () => {
     inFlight.get()?.abort()
   })
@@ -95,6 +99,7 @@ export function setupRunClusteringAutorun(
         }
         const { clusterRegion } = self
         const controller = new AbortController()
+        let dropped = false
         setInFlight(controller)
         // narrowed to this run rather than merely to the node being alive, so a
         // status arriving after the run settles can't repaint the chip.
@@ -112,6 +117,7 @@ export function setupRunClusteringAutorun(
             }),
           )
         } catch (e) {
+          dropped = isAbortException(e) && !controller.signal.aborted
           if (!isAbortException(e) && isAlive(self)) {
             console.error(e)
             // This path has no dialog to report into -- that is the whole
@@ -126,7 +132,12 @@ export function setupRunClusteringAutorun(
           // running beside it, and blanking the field outright took its label
           // with it (ADR-081)
           stream.clear()
-          if (isAlive(self) && self.clusterRegion === clusterRegion) {
+          rerunning = dropped && !rerunning
+          if (
+            isAlive(self) &&
+            self.clusterRegion === clusterRegion &&
+            !rerunning
+          ) {
             // both halves of the trigger, since the region is its argument: a
             // saved session must not keep a locus that no run is coming for
             self.setRunClustering(undefined)
