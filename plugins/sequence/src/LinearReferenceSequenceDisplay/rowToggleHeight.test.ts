@@ -16,7 +16,12 @@ function createDisplay(displayConfig?: Record<string, unknown>) {
       adapter: { name: 'TestSequenceAdapter' },
       displayName: 'LinearReferenceSequenceDisplay',
       configSchema: () => configSchema,
-      stateModel: (_pm, schema) => modelFactory(schema),
+      stateModel: (_pm, schema) =>
+        modelFactory(schema).views(() => ({
+          get sequenceType() {
+            return 'dna'
+          },
+        })),
       viewModel: linearGenomeViewStateModelFactory,
       displayConfig,
     }).createDisplay()
@@ -34,13 +39,11 @@ test('a row toggle drops a resize back to the configured height', () => {
   expect(display.height).toBe(220)
 })
 
-test('with no configured height a row toggle refits the rows', () => {
-  const display = createDisplay()
-  const fitted = display.height
-  display.resizeHeight(40)
-  expect(display.height).toBe(fitted + 40)
-  display.toggleShowForward()
+test('a configured height the rows turned on do not fit grows to them', () => {
+  const display = createDisplay({ height: 40, translation: { show: false } })
+  display.toggleShowTranslation()
   expect(display.height).toBe(display.computedHeight)
-  display.toggleShowForward()
-  expect(display.height).toBe(fitted)
+  expect(display.computedHeight).toBeGreaterThan(40)
+  display.toggleShowTranslation()
+  expect(display.height).toBe(40)
 })

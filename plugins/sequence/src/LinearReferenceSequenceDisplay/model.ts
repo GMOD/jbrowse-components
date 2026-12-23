@@ -281,10 +281,15 @@ export function modelFactory(
     }))
     .actions(self => {
       // a row toggle drops a manual resize, so the track takes the height its
-      // config declares, or with none refits its rows
+      // config declares where the rows now shown fit it, else refits them
       function toggleRow(key: keyof RowVisibility) {
         setConf(self, [ROW_PART[key], 'show'], !self[key])
-        setConf(self, 'height', baseDisplayConfig(self).height)
+        const { height } = baseDisplayConfig(self) as { height?: number }
+        setConf(
+          self,
+          'height',
+          height && Math.max(height, self.numRows * ROW_HEIGHT_PX),
+        )
       }
       return {
         /**

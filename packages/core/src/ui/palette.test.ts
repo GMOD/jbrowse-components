@@ -432,6 +432,26 @@ describe('a supplied color MUI cannot parse', () => {
     expect(primary.main).toBe(main)
   })
 
+  // an embedder's page variable reaches a background through CSS alone
+  test('a background the page resolves stays as written', () => {
+    const background = {
+      default: 'var(--page)',
+      paper: 'color-mix(in srgb, white, red)',
+    }
+    const resolved = resolvePalette({
+      configTheme: { palette: { background } },
+    })
+    expect(resolved.background).toMatchObject(background)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  test('an empty main takes the stock color', () => {
+    const resolved = resolvePalette({
+      configTheme: { palette: { primary: { main: '' } } },
+    })
+    expect(resolved.primary).toEqual(resolvePalette().primary)
+  })
+
   test('one nothing can read shows the stock color and is named', () => {
     const stock = resolvePalette()
     const resolved = resolvePalette({

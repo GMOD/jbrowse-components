@@ -45,7 +45,10 @@ import HiddenGroupsMixin from '@jbrowse/display-kit/HiddenGroupsMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
 import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
-import { colorForField } from '@jbrowse/display-kit/colorConfigSchema'
+import {
+  colorForField,
+  definedColor,
+} from '@jbrowse/display-kit/colorConfigSchema'
 import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
 import { groupByPlotOf } from '@jbrowse/display-kit/groupByMenu'
@@ -1915,11 +1918,10 @@ function stateModelFactory(
               ) {
                 const declared = declaredColorOf(self)
                 if (declared.field !== 'insertSizeAndOrientation') {
-                  const color = colorForField(
-                    self.writtenColor,
-                    declared.field,
-                    declared,
-                  )
+                  const color = definedColor({
+                    ...declared,
+                    value: self.writtenColor.value ?? declared.value,
+                  })
                   self.parkColor('color', self.writtenColor, color)
                   setConf(self, ['encoding', 'color'], color)
                 }

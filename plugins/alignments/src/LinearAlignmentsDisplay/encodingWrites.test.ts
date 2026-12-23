@@ -162,6 +162,7 @@ describe('leaving the linked view, over the color the config declares', () => {
   test('one written over another declared field gives that field back', () => {
     const color = {
       field: 'tags.HP',
+      value: 'steelblue',
       scale: { domain: ['1'], range: ['red'] },
     }
     const display = createOverBase(color)
@@ -171,13 +172,5 @@ describe('leaving the linked view, over the color the config declares', () => {
     display.setUnit('chain')
     display.setUnit('read')
     expect(display.writtenColor).toEqual(color)
-  })
-
-  test('one written over a declared constant gives the constant back', () => {
-    const display = createOverBase({ value: 'steelblue' })
-    display.colorByField('insertSizeAndOrientation')
-    display.setUnit('chain')
-    display.setUnit('read')
-    expect(display.writtenColor).toEqual({ value: 'steelblue' })
   })
 })

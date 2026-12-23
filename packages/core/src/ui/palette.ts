@@ -972,9 +972,12 @@ function overlayDefined<T extends object>(base: T, input: Partial<T>) {
   return out
 }
 
-// The forms MUI's own color parser reads. It throws on any other, taking down
-// the app when a component lightens or fades one
+// The forms MUI's own color parser reads whatever they hold. It throws on most
+// others, taking down the app when a component lightens or fades one
 const MUI_COLOR = /^(#[\da-fA-F]+|(rgb|hsl)a?\([^,]+,.*\))$/
+
+// Read by the page's CSS alone for a background, which nothing lightens or fades
+const CSS_ONLY = /^(var|color-mix)\(/
 
 /**
  * A supplied palette with every color in a form MUI reads. A color nothing can
@@ -986,6 +989,9 @@ function readableColors<T extends object>(supplied: T, path: string): T {
   const out = copy as Record<string, unknown>
   for (const [key, value] of Object.entries(out)) {
     if (typeof value === 'string' && key !== 'mode') {
+      if (path.endsWith('.background') && CSS_ONLY.test(value)) {
+        continue
+      }
       if (!isCssColor(value)) {
         console.warn(
           `${path}.${key}: "${value}" is not a color JBrowse can read, so the stock color is used`,
@@ -997,7 +1003,11 @@ function readableColors<T extends object>(supplied: T, path: string): T {
       }
     } else if (typeof value === 'object' && value !== null) {
       const entry = readableColors(value, `${path}.${key}`)
-      if (key !== 'grey' && mainShade(value) && !mainShade(entry)) {
+      if (
+        key !== 'grey' &&
+        mainShade(value) !== undefined &&
+        !mainShade(entry)
+      ) {
         delete out[key]
       } else {
         out[key] = entry
