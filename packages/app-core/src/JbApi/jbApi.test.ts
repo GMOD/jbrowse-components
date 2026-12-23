@@ -1425,6 +1425,17 @@ describe('getFeatures reads through the RPC', () => {
     })
     expect(calls).toHaveLength(2)
   })
+
+  it("reads a locstring's own assembly as it does a region object's", async () => {
+    await expect(
+      jb.getFeatures({ trackId: 'genes', loc: '{hg38}ctgA:1-100' }),
+    ).rejects.toThrow(/Track "genes" is on volvox, not "hg38"/)
+    expect(calls).toHaveLength(0)
+    await jb.getFeatures({ trackId: 'genes', loc: '{vvx}ctgA:1-100' })
+    expect(calls.at(-1)![2]).toMatchObject({
+      regions: [{ assemblyName: 'vvx', refName: 'ctgA', start: 0, end: 100 }],
+    })
+  })
 })
 
 // The roster is as public as the members are. jbrowse-web publishes this object

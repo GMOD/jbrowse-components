@@ -1267,6 +1267,13 @@ async function trackAssembly(
   return { assembly, assemblyName }
 }
 
+// the "{hg38}" a locstring may lead with, spaces dropped as parseLocString does
+function locAssembly(loc: JbLoc) {
+  return typeof loc === 'string'
+    ? /^\{([^}]+)\}/.exec(loc.replaceAll(/\s/g, ''))?.[1]
+    : loc.assemblyName
+}
+
 async function locToRegion(
   session: AbstractSessionModel,
   conf: AnyTrackConfig,
@@ -1276,7 +1283,7 @@ async function locToRegion(
   const { assembly, assemblyName } = await trackAssembly(
     session,
     conf,
-    assemblyArg ?? (typeof loc === 'string' ? undefined : loc.assemblyName),
+    assemblyArg ?? locAssembly(loc),
   )
   const parsed =
     typeof loc === 'string'

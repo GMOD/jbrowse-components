@@ -410,9 +410,10 @@ return {
   (`'ctgA:1-100'`); a region object, `view.visibleRegions` and a feature's
   `get('start')` and `get('end')` are 0-based half-open, so that locstring is
   `{ refName: 'ctgA', start: 0, end: 100 }`.
-- `assembly` is for a track that names none. A wrong one, or a visible region
-  from a view on another assembly, throws rather than reading the wrong
-  coordinates.
+- `assembly` is for a track that names none, or picks one of a track's several,
+  as does a locstring's prefix (`'{hg38}chr1:1-100'`) or a region object's
+  `assemblyName`. A wrong one, or a visible region from a view on another
+  assembly, throws rather than reading the wrong coordinates.
 - A region over the byte gate throws `region too large for jb.getFeatures`,
   naming the estimate and the limit, rather than returning a partial result.
   Narrow the region, or pass `byteLimit` for a read you mean to be that big.
