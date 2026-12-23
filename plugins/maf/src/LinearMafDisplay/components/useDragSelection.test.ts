@@ -1,5 +1,3 @@
-import { createRef } from 'react'
-
 import { act, renderHook } from '@testing-library/react'
 
 import { showsHoverAt, useDragSelection } from './useDragSelection.ts'
@@ -15,9 +13,8 @@ const HEIGHT = 400
 // test stacks a band above the rows.
 function setup(rowsTop = 0) {
   const onClick = jest.fn()
-  const ref = createRef<HTMLDivElement>()
   const { result } = renderHook(() =>
-    useDragSelection(ref, {
+    useDragSelection({
       model: { sidebarBounds: { right: DATA_LEFT, top: rowsTop } },
       onClick,
     }),
@@ -125,9 +122,7 @@ test('release with no press of its own does not click', () => {
 test('a press reads the sidebar edge it lands on, not the one at render', () => {
   const model = { sidebarBounds: { right: DATA_LEFT, top: 0 } }
   const onClick = jest.fn()
-  const { result } = renderHook(() =>
-    useDragSelection(createRef<HTMLDivElement>(), { model, onClick }),
-  )
+  const { result } = renderHook(() => useDragSelection({ model, onClick }))
   model.sidebarBounds = { right: 300, top: 0 }
   act(() => {
     result.current.handleMouseDown(mouseEvent(200, 50))
@@ -209,7 +204,10 @@ test('a far drag yields a context coord instead of a click', () => {
     startX: 200,
     endX: 300,
   })
-  expect(result.current.showSelectionBox).toBe(true)
+  expect(result.current.selectionRect).toMatchObject({
+    startX: 200,
+    endX: 300,
+  })
 })
 
 test('shift-press is reserved for the view and starts nothing', () => {
