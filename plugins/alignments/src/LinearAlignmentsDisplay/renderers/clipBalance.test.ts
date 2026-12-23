@@ -134,6 +134,7 @@ function state(): RenderState {
   return {
     canvasWidth: 200,
     canvasHeight: 200,
+    hairlinePx: 1,
     scrollTop: 0,
     featureHeight: 10,
     featureSpacing: 1,

@@ -130,7 +130,7 @@ function placeInsertion(c: InsertionChannels, g: InsertionFrame, i: number) {
   const { rowHeight, rowOffsetPx, bandHeightPx, spanFloorPx } = g.params
   const x1 = projectBp(g, c.x[i]!)
   const x2 = projectBp(g, c.x2[i]!)
-  g.barWidth = insertionBarWidthPx(c.length[i]!, g.pxPerBp, bandHeightPx)
+  g.barWidth = insertionBarWidthPx(c.length[i]!, g.pxPerBp, bandHeightPx, 1)
   g.drawn = insertionMarkerDraws(g.barWidth, x2 - x1, spanFloorPx)
   g.center = (x1 + x2) / 2
   g.top = rowOffsetPx + rowHeight * slot

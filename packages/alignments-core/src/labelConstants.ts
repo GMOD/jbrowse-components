@@ -163,8 +163,9 @@ export function insertionBarWidth(
   len: number,
   pxPerBp: number,
   featureHeight = MIN_HEIGHT_FOR_TEXT,
+  minWidthPx = 1,
 ) {
-  return insertionBarWidthPx(len, pxPerBp, featureHeight)
+  return insertionBarWidthPx(len, pxPerBp, featureHeight, minWidthPx)
 }
 
 // The alignments tooltip body for an insertion. Callers append their own

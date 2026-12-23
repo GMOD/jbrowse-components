@@ -202,12 +202,11 @@ export type PointRule = (typeof Point)[keyof typeof Point]
 // Pixels of slop either side of a drawn insertion bar. What makes a 1px
 // insertion clickable at all.
 const INSERTION_HIT_SLOP_PX = 2
-// A clip bar is a fixed 1px whatever the zoom: the mark it makes is that an
+// A clip bar is one hairline whatever the zoom: the mark it makes is that an
 // alignment ends here, which has no width to be proportional to. Its hit rule is
 // NOT a width derivation — 1px plus the usual slop would be 2.5px, and the bp
 // floor is what keeps a clip clickable at base-level zoom, where 3px is a third
 // of a base.
-const CLIP_BAR_WIDTH_PX = 1
 const CLIP_HIT_TOLERANCE_PX = 3
 const CLIP_HIT_MIN_TOLERANCE_BP = 0.5
 
@@ -349,11 +348,11 @@ function pointWidthPx(
   c: PileupChannels,
   index: number,
   pxPerBp: number,
-  featureHeight: number,
+  { featureHeight, hairlinePx }: RenderState,
 ) {
   return point === Point.insertionBar
-    ? insertionBarWidth(c.lengths![index]!, pxPerBp, featureHeight)
-    : CLIP_BAR_WIDTH_PX
+    ? insertionBarWidth(c.lengths![index]!, pxPerBp, featureHeight, hairlinePx)
+    : hairlinePx
 }
 
 interface PileupFrame extends BpProjection {
@@ -405,7 +404,7 @@ function walk(
   const { fade, point, cell, decorate, centerline, bandHeight } = f
   const { constantAlpha } = f
   const { rule, opaqueCss, fadedCss } = f.tables
-  const { featureHeight } = state
+  const { hairlinePx } = state
   const chain = state.unit === 'chain'
   const { zero, slope, min, max } = state.qualityOpacity
   const constantCss =
@@ -435,7 +434,7 @@ function walk(
       point === undefined
         ? ((stride === 2 ? positions[offset + 1]! : startBp + 1) - startBp) *
           pxPerBp
-        : pointWidthPx(point, c, i, pxPerBp, featureHeight)
+        : pointWidthPx(point, c, i, pxPerBp, state)
     let alpha = constantAlpha
     let frequencyFades = false
     let frequencyBase = 0
@@ -496,8 +495,8 @@ function walk(
         const x2 = projectBp(f, positions[offset + 1]!)
         const lo = x < x2 ? x : x2
         const hi = x < x2 ? x2 : x
-        left = spanRectLeftPx(lo, hi)
-        width = spanRectWidthPx(lo, hi, left)
+        left = spanRectLeftPx(lo, hi, hairlinePx)
+        width = spanRectWidthPx(lo, hi, left, 0, hairlinePx)
       }
     }
     if (ctx === undefined) {
@@ -536,17 +535,17 @@ function place(
   return walk(undefined, c, f, i, i + 1, out)
 }
 
-// Wider than the ink on purpose — a 1px bar is not a clickable target — which is
+// Wider than the ink on purpose — a hairline bar is not a clickable target — which is
 // why the drawn rect is the floor of the draw-against-hit gate, not its bound.
 function pointToleranceBp(
   point: PointRule,
   c: PileupChannels,
   index: number,
   bpPerPx: number,
-  featureHeight: number,
+  state: RenderState,
 ) {
   return point === Point.insertionBar
-    ? (pointWidthPx(point, c, index, 1 / bpPerPx, featureHeight) / 2 +
+    ? (pointWidthPx(point, c, index, 1 / bpPerPx, state) / 2 +
         INSERTION_HIT_SLOP_PX) *
         bpPerPx
     : Math.max(CLIP_HIT_MIN_TOLERANCE_BP, bpPerPx * CLIP_HIT_TOLERANCE_PX)
@@ -582,7 +581,7 @@ export function pileupShape(
     state: RenderState,
     tables = UNPAINTED,
   ): PileupFrame => {
-    const { featureHeight } = state
+    const { featureHeight, hairlinePx } = state
     const bpPerPx =
       (block.end - block.start) / (block.screenEndPx - block.screenStartPx)
     return {
@@ -594,11 +593,14 @@ export function pileupShape(
       point,
       cell:
         pivot === 'cell'
-          ? cellPlacement(block, pileupCellWidth(bpPerPx, contiguous))
+          ? cellPlacement(
+              block,
+              pileupCellWidth(bpPerPx, contiguous, hairlinePx),
+            )
           : undefined,
       decorate,
       centerline,
-      bandHeight: centerline ? 1 : featureHeight,
+      bandHeight: centerline ? hairlinePx : featureHeight,
       constantAlpha: fade === Fade.intron ? intronAlpha(featureHeight) : 1,
       tables,
     }
@@ -685,7 +687,7 @@ export function pileupShape(
         const contains =
           point !== undefined
             ? Math.abs(genomicPos - startBp) <
-              pointToleranceBp(point, c, i, bpPerPx, featureHeight)
+              pointToleranceBp(point, c, i, bpPerPx, state)
             : cellBased
               ? basePos === startBp
               : genomicPos >= startBp && genomicPos < positions[offset + 1]!

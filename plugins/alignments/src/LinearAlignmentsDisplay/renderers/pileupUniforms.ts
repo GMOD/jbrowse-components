@@ -142,7 +142,10 @@ export function writePileupFrame(
   // wiggle/manhattan/variants do), all of those break at once.
   f32[U.bpLen] = clip.clippedLengthBp
   f32[U.hpZero] = 0
-  f32[U.canvasW] = clip.scissorW
+  // The CSS width of the viewport's own device px. A block's edges round to
+  // device px, so `scissorW` is up to a device px off it, and a 1 device px mark
+  // measured against that can miss every pixel center.
+  f32[U.canvasW] = clip.pxW / clip.scaleX
   f32[U.pxPerBp] = clip.scissorW / clip.clippedLengthBp
   f32[U.canvasH] = state.canvasHeight
   f32[U.rangeY0] = state.scrollTop

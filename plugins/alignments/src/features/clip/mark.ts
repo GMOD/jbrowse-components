@@ -138,7 +138,7 @@ function clipTables(state: RenderState) {
 }
 
 /**
- * One clip bar: a 1px marker at the alignment edge where a read's soft or hard
+ * One clip bar: a hairline marker at the alignment edge where a read's soft or hard
  * clip begins, on its pileup row. One shader, one instance buffer and one mark
  * with a per-instance kind, two colors on the canvas — and two hit scans,
  * which are the caller's candidate sets (`clipsOfKind`).

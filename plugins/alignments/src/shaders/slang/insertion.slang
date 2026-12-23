@@ -58,7 +58,9 @@ ColorVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
 
   if (rectIdx == 0u) {
     float rectWClip = pxToClipLen(
-      insertionBarWidthPx(inst.length, pxPerBp, u.featHeight), u.canvasW);
+      insertionBarWidthPx(inst.length, pxPerBp, u.featHeight,
+                          hairlinePx(u.devicePixelRatio)),
+      u.canvasW);
     o.position = flippedQuadPos(cx - rectWClip * 0.5, cx + rectWClip * 0.5,
                                 syBot, syTop, local, u);
   } else {

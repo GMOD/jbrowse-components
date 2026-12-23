@@ -66,8 +66,8 @@ type Ctx = MarkContext2D
  * px minimum about its MIDPOINT — the shader's own rule, not a twin of it.
  * `expandToMinWidthLeftPx`/`RightPx` are generated from `hpmath.slang` by `pnpm gen:shaders`,
  * lifted by `coverageBar.slang` because this package cannot import render-core
- * (adr-051). The band spells it `covExpandMinWidthX` and the pileup's gap pass
- * `expandMinWidthX`; both are this with a 1 CSS px floor.
+ * (adr-051). The band spells it `covExpandMinWidthX` at a 1 CSS px floor and the
+ * pileup's gap pass `expandMinWidthX` at a hairline.
  *
  * The pivot and the floor are ONE rule — the floor is what makes a mark
  * sub-pixel and the pivot is where it then goes — and holding them apart is how
@@ -91,8 +91,7 @@ type Ctx = MarkContext2D
  *
  * The pileup's 1bp CELL layers deliberately do not come through here
  * (`pileupCellWidth` floors one-sidedly, matching `mismatch.slang`'s
- * snapped left edge — see the `js-skip: expandMinWidthX` note in
- * alignmentsUniforms.slang).
+ * snapped left edge).
  *
  * The twins are the scalar edges, not the `float2`: a tuple per call measured
  * the pileup walk at 0.85x of its hand painter against 0.78x with scalars
@@ -118,8 +117,8 @@ export function fillSpanRect(
 }
 
 /** The left edge `fillSpanRect` fills from, for a mark's ink. */
-export function spanRectLeftPx(px: number, px2: number) {
-  return expandToMinWidthLeftPx(px, px2, 1)
+export function spanRectLeftPx(px: number, px2: number, minWidthPx = 1) {
+  return expandToMinWidthLeftPx(px, px2, minWidthPx)
 }
 
 /**
@@ -132,10 +131,11 @@ export function spanRectWidthPx(
   px2: number,
   left: number,
   widthCompensation = 0,
+  minWidthPx = 1,
 ) {
   return Math.max(
     px2 - px + widthCompensation,
-    expandToMinWidthRightPx(px, px2, 1) - left,
+    expandToMinWidthRightPx(px, px2, minWidthPx) - left,
   )
 }
 

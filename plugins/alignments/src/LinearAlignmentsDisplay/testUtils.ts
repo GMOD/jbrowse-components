@@ -139,6 +139,7 @@ export function makeTestRenderState(
   return {
     canvasWidth: 200,
     canvasHeight: 100,
+    hairlinePx: 1,
     scrollTop: 0,
     featureHeight: 10,
     featureSpacing: 1,

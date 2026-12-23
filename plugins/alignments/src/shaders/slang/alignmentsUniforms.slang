@@ -9,8 +9,7 @@
 // The sub-pixel frequency gate is a pure scalar decision both backends must
 // make identically; rendererTypes.ts imports the generated twin rather than
 // re-deriving it (adr-051).
-//! js-export: frequencyFadeGate, sizeAlpha, linkedReadColorSlot
-//! js-skip: expandMinWidthX — the clip-space half of this plugin's 1 CSS px floor; the px core it wraps is hpmath's expandToMinWidthLeftPx and RightPx, which coverageBar.slang exports into @jbrowse/alignments-core and fillSpanRect (this pass's Canvas2D twin) places its edges with
+//! js-export: frequencyFadeGate, sizeAlpha, linkedReadColorSlot, hairlinePx
 module alignmentsUniforms;
 
 import colorPack;
@@ -40,7 +39,8 @@ public struct Uniforms {
   // constant table; see hpmath.slang. MUST always be uploaded as 0.0.
   public float hpZero;
 
-  // Canvas metadata
+  // The viewport in CSS px. The width is its whole device px over the scale, so
+  // a hairline spans whole device px at a fractional ratio.
   public float canvasW;
   public float canvasH;
   // The scroll and pileup row 0's unscrolled top, in px, which
@@ -124,8 +124,8 @@ public struct Uniforms {
   public float pxPerBp;
   // Device pixel ratio. Every other length in this struct is CSS px on purpose
   // (clip space normalizes, so nothing here needs the buffer's scale) — this is
-  // the one exception, and it exists ONLY so an antialiased stroke can size its
-  // ramp in DEVICE pixels. Appended at the tail for offset stability.
+  // the one exception: it sizes an antialiased stroke's ramp and `hairlinePx`.
+  // Appended at the tail for offset stability.
   public float devicePixelRatio;
 };
 
@@ -155,6 +155,13 @@ public float flipX(float x, Uniforms u) {
   return lerp(x, -x, u.reversed);
 }
 
+// The narrowest a pileup mark draws, in CSS px: as near 1 as a whole number of
+// device px comes. The display draws at one sample, so a mark a fraction of a
+// device px over inks one more column of pixels on some positions than others.
+public float hairlinePx(float dpr) {
+  return max(1.0, floor(dpr + 0.5)) / dpr;
+}
+
 // Screen-pixel Y of a pileup row's top edge. The single source for row
 // placement: pileupY (the quad's clip-space extent) and pileupRowCenterPx (the
 // linked-read connecting lines) both derive from it, so they can't drift.
@@ -174,13 +181,14 @@ public float pileupRowCenterPx(float row, Uniforms u) {
   return pileupRowTopPx(row, u) + u.featHeight * 0.5;
 }
 
-// The intron line and the chain connector draw a 1px hairline on the pixel row
-// holding a row's centre, where every feature's intron line also lands; this
-// returns its (yTopClip, yBotClip). `pileupCenterlineTopPx` is the Canvas2D
-// twin.
+// The intron line's (yTopClip, yBotClip): the row of the hairline grid holding
+// the read row's centre, the pixel row every feature's intron line also lands on
+// where a hairline is 1 CSS px. `pileupCenterlineTopPx` is the Canvas2D twin.
 public float2 pileupCenterlineY(float row, Uniforms u) {
-  float mid = snapBoxCenterYPx(pileupRowCenterPx(row, u), 0.0);
-  return float2(yPxToClipY(mid - 0.5, u.canvasH), yPxToClipY(mid + 0.5, u.canvasH));
+  float h = hairlinePx(u.devicePixelRatio);
+  float mid = snapBoxCenterYPx(pileupRowCenterPx(row, u) / h, 0.0);
+  return float2(yPxToClipY((mid - 0.5) * h, u.canvasH),
+                yPxToClipY((mid + 0.5) * h, u.canvasH));
 }
 
 // Which palette slot a connector's color type reads: a clamp, not a wrap, so
@@ -190,18 +198,20 @@ public uint linkedReadColorSlot(uint colorType) {
   return min(colorType, LINKED_READ_COLOR_SLOTS - 1u);
 }
 
-// Widen a [x1,x2] clip-space span to a minimum of 1 CSS pixel, centered, so
-// sub-pixel-narrow features (coverage bins, gaps, insertion bars zoomed out)
-// stay visible. For a span with an anchored edge — every 1bp pileup cell — the
-// rule is `pileupCellX` below instead.
-//
-// The 1.0 is this plugin's floor; hpmath's `expandToMinWidthX` is the rule.
-public float2 expandMinWidthX(float x1, float x2, float canvasWidth) {
-  return expandToMinWidthX(x1, x2, 1.0, canvasWidth);
+// Widen a [x1,x2] clip-space span to a hairline, centered, so a gap narrower
+// than one stays visible. For a span with an anchored edge — every 1bp pileup
+// cell — the rule is `pileupCellX` below instead.
+public float2 expandMinWidthX(float x1, float x2, Uniforms u) {
+  return expandToMinWidthX(x1, x2, hairlinePx(u.devicePixelRatio), u.canvasW);
 }
 
-// The clip-space x span of ONE 1bp pileup cell: both edges snapped to a pixel
-// column, then the free edge pushed out so the cell stays 1 CSS px wide.
+// The clip-space x span of ONE 1bp pileup cell: both edges snapped to a column
+// `max(1, floor(dpr))` device px wide, then the free edge pushed out so the cell
+// stays a hairline wide. A hairline is a whole number of columns, so a cell at
+// the floor draws the same width wherever it lands, and a column is at most 1
+// CSS px, so from 1 px/bp up every base starts on a column of its own and no
+// neighbor hides it. The hairline is 1.33 CSS px at 150%, which would put two
+// bases on one column.
 //
 // ANCHORED, which is the whole content of the function. `x` is the snapped
 // column this base starts at and must not move, so the widening goes through
@@ -220,11 +230,13 @@ public float2 expandMinWidthX(float x1, float x2, float canvasWidth) {
 // Canvas2D painters — once the view passed 1bp/px. One spelling, so the five
 // cannot disagree about which column a base owns.
 public float2 pileupCellX(uint bp, Uniforms u) {
-  float x = snapToPixelX(bpToClipX(bp, u), u.canvasW);
+  float dpr = u.devicePixelRatio;
+  float columns = u.canvasW * dpr / max(1.0, floor(dpr));
+  float x = snapToPixelX(bpToClipX(bp, u), columns);
   return float2(
     x,
     extendToMinWidthX(
-      x, snapToPixelX(bpToClipX(bp + 1u, u), u.canvasW), 1.0, u.canvasW));
+      x, snapToPixelX(bpToClipX(bp + 1u, u), columns), hairlinePx(dpr), u.canvasW));
 }
 
 // Below one 8-bit alpha step a mark is not representable, so sizeAlpha() snaps

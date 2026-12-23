@@ -67,12 +67,14 @@ import { subPixelBinBp } from '@jbrowse/display-kit/subPixelBinBp'
 import { viewRegionTable } from '@jbrowse/display-kit/viewRegionTable'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
+import { getDpr } from '@jbrowse/render-core/canvas2dUtils'
 import { installUpload, oneCell } from '@jbrowse/render-core/installUpload'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun, observable } from 'mobx'
 
 import { canonicalRegions } from '../features/junctions/bandFeed.ts'
 import { hoveredJunctionOf } from '../features/junctions/supportingReads.ts'
+import { hairlinePx } from '../shaders/slang/alignmentsUniforms.js.generated.ts'
 import { withBasesFields } from '../shared/basesFilter.ts'
 import { paintsEveryBase } from '../shared/colorFieldDefs.ts'
 import {
@@ -1189,6 +1191,7 @@ function stateModelFactory(
             // `canvasWidthPx`.
             canvasWidth: self.canvasWidthPx,
             canvasHeight: self.height,
+            hairlinePx: hairlinePx(getDpr()),
             colors: palette,
             unit: self.unit,
             drawsConnectors: self.drawsConnectors,

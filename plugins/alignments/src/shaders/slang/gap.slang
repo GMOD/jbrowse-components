@@ -1,4 +1,4 @@
-// Gap pass: deletion (rect) or skip (1px centerline) per CIGAR D/N op.
+// Gap pass: deletion (rect) or skip (hairline centerline) per CIGAR D/N op.
 //! targets: wgsl, glsl
 //! js-export: intronAlpha
 //! export-consts: GAP_DELETION, GAP_SKIP, GAP_ROW_BITS
@@ -21,7 +21,7 @@ static const uint GAP_SKIP     = 1u;
 static const uint GAP_ROW_BITS = 16u;
 static const uint GAP_ROW_MASK = (1u << GAP_ROW_BITS) - 1u;
 
-// Introns (skip/N gaps) draw as 1px centerlines at INTRON_MAX_ALPHA, so a long
+// Introns (skip/N gaps) draw as hairline centerlines at INTRON_MAX_ALPHA, so a long
 // read's line spanning the whole gene stays lighter than its exons. Once reads
 // get compact the per-row centerlines pack together into a solid smear, so they
 // fade further toward INTRON_MIN_ALPHA as the read height shrinks.
@@ -76,14 +76,14 @@ ColorVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   }
   if (alpha <= 0.0) { return discardVertex(); }
 
-  // Widen to a minimum of 1 CSS px, as Canvas2D's span rect does
+  // Widen to a hairline at least, as Canvas2D's span rect does
   // (`spanRectWidthPx`, the width `fillSpanRect` fills): a few-bp deletion is
   // sub-pixel at ordinary zoom, and without this it rasterized to partial
   // coverage (or nothing) on the GPU while Canvas2D and SVG export drew a full
-  // 1px mark. The alpha fade above is what's meant to thin these out, not the
+  // mark. The alpha fade above is what's meant to thin these out, not the
   // geometry.
   float2 xx = expandMinWidthX(
-    bpToClipX(inst.startOff, u), bpToClipX(inst.endOff, u), u.canvasW);
+    bpToClipX(inst.startOff, u), bpToClipX(inst.endOff, u), u);
   float2 yy = skip ? pileupCenterlineY(row, u) : pileupY(row, u);
 
   o.position = flippedQuadPos(xx.x, xx.y, yy.y, yy.x, local, u);

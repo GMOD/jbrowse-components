@@ -70,6 +70,7 @@ function state(): RenderState {
     featureHeight: FEATURE_HEIGHT,
     featureSpacing: 0,
     canvasHeight: 1000,
+    hairlinePx: 1,
     qualityOpacity: OPAQUE_MISMATCHES,
     showMismatches: true,
     pileupTopOffset: 0,

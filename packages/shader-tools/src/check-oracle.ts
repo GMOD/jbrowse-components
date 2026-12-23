@@ -126,7 +126,7 @@ function parseOracleNumber(text: string) {
  * the untested surface is what the emitter *could* produce and nobody has
  * asked it to, which is where ADR-051 says the next silent bug lives. It is
  * also where the newest emitter paths sit: `quadLocal` is the only integer `%`
- * with chained comparisons in the tree, and `expandMinWidthX` is a `vec2`
+ * with chained comparisons in the tree, and `expandToMinWidthX` is a `vec2`
  * return with a branch — the least-exercised feature, added last.
  *
  * They have no committed twin to compare against, so one is emitted on the fly.

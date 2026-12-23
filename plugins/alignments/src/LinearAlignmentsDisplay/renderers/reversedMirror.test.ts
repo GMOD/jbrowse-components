@@ -213,6 +213,7 @@ function state(overrides: Partial<RenderState> = {}): RenderState {
   return {
     canvasWidth: BLOCK_WIDTH,
     canvasHeight: 200 + COV_H,
+    hairlinePx: 1,
     scrollTop: 0,
     featureHeight: 10,
     featureSpacing: 1,

@@ -31,6 +31,7 @@ function baseState(overrides: Partial<RenderState> = {}): RenderState {
     basesField: undefined,
     canvasWidth: 100,
     canvasHeight: 100,
+    hairlinePx: 1,
     colors: {
       colorBaseA: [1, 0, 0],
       colorMutedSnpBase: [0.5, 0.5, 0.5],

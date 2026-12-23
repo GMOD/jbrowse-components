@@ -41,6 +41,9 @@ export interface DisplayRenderState {
   // Canvas dimensions - passed in to avoid forced layout from reading clientWidth/clientHeight
   canvasWidth: number
   canvasHeight: number
+  // The narrowest a pileup mark draws (`hairlinePx`), 1 in an export, whose
+  // grid is CSS px.
+  hairlinePx: number
   // Neither the hover nor the selection is here: both are the chrome's
   // highlight guide (`hoverInk`, `selectionInk`), so a mousemove or a click
   // repaints its divs and not the canvas.
@@ -230,7 +233,7 @@ export function frequencyFade(base: number, frequencyByte: number) {
 
 // Width (CSS px) of one 1bp pileup cell for the Canvas2D "colored rect per base"
 // layers (mismatch, modification, per-base quality/letter, soft-clip bases). At
-// least 1px so sub-pixel-narrow bases stay visible. `contiguous` adds a
+// least a hairline so sub-pixel-narrow bases stay visible. `contiguous` adds a
 // half-pixel seam fudge for the layers that paint an unbroken wall of abutting
 // cells (per-base quality/letter, soft-clip runs): Canvas2D anti-aliases each
 // cell's fractional edges, and two abutting AA'd edges don't sum to full
@@ -242,11 +245,18 @@ export function frequencyFade(base: number, frequencyByte: number) {
 const PILEUP_CELL_SEAM_FUDGE_PX = 0.5
 // Paired with pileupShape's `cellPlacement`, which owns the reversed-block
 // pivot the width goes with.
-export function pileupCellWidth(bpPerPx: number, contiguous: boolean) {
-  return Math.max(1, 1 / bpPerPx) + (contiguous ? PILEUP_CELL_SEAM_FUDGE_PX : 0)
+export function pileupCellWidth(
+  bpPerPx: number,
+  contiguous: boolean,
+  hairlinePx: number,
+) {
+  return (
+    Math.max(hairlinePx, 1 / bpPerPx) +
+    (contiguous ? PILEUP_CELL_SEAM_FUDGE_PX : 0)
+  )
 }
 
-// Introns (skip/N gaps) draw as 1px centerlines; once reads get compact the
+// Introns (skip/N gaps) draw as hairline centerlines; once reads get compact the
 // per-row centerlines pack together into a solid smear, so they fade as the
 // read height shrinks. The curve is gap.slang's — generated in by
 // `pnpm gen:shaders` (adr-051), where the two used to be a hand-expanded
@@ -269,11 +279,16 @@ export function pileupRowY(yRow: number, state: RenderState) {
   )
 }
 
-// Top of the 1px hairline that the intron line and the chain connector draw on
-// the row at screen-Y `rowY`. alignmentsUniforms.slang's `pileupCenterlineY` is
-// the GPU twin.
-export function pileupCenterlineTopPx(rowY: number, state: RenderState) {
-  return snapBoxCenterYPx(rowY + state.featureHeight / 2, 0) - 0.5
+// Top of the hairline that the intron line draws on the row at screen-Y `rowY`.
+// alignmentsUniforms.slang's `pileupCenterlineY` is the GPU twin.
+export function pileupCenterlineTopPx(
+  rowY: number,
+  { featureHeight, hairlinePx }: RenderState,
+) {
+  return (
+    (snapBoxCenterYPx((rowY + featureHeight / 2) / hairlinePx, 0) - 0.5) *
+    hairlinePx
+  )
 }
 
 // A pileup row painted at screen-Y `y` spans [y, y + featureHeight]. When that

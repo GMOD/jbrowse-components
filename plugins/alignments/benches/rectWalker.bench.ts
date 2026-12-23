@@ -518,6 +518,7 @@ function pileupState(): RenderState {
     scrollTop: 0,
     canvasWidth: FRAME.canvasWidth,
     canvasHeight: FRAME.canvasHeight,
+    hairlinePx: 1,
     qualityOpacity: OPAQUE_MISMATCHES,
     unit: 'chain',
     showMismatches: true,
@@ -785,7 +786,7 @@ function makePileupCellMapper(
   contiguous: boolean,
 ) {
   return {
-    w: pileupCellWidth(bpLength / fullBlockWidth, contiguous),
+    w: pileupCellWidth(bpLength / fullBlockWidth, contiguous, 1),
     cellX: makeCellLeftMapper({
       start: block.start,
       end: block.start + bpLength,

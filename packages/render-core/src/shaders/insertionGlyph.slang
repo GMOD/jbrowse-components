@@ -3,11 +3,11 @@
 // pass and alignments-core's `insertion` mark both import it, and the Canvas2D,
 // SVG and hit-test paths run its generated twins (adr-051).
 //
-// A marker is a 1px tick (small), a 1-5px bar (long), or a box sized for its
-// count label (large: long, zoomed in past LONG_INSERTION_TEXT_THRESHOLD_PX,
-// and in a row at least MIN_HEIGHT_FOR_TEXT tall). The long bar floors at 1px
-// so the width stays monotonic in length; a sub-pixel bar rasterizes to a
-// fraction of a column on either backend.
+// A marker is a tick `minWidthPx` wide (small), a bar up to 5px (long), or a box
+// sized for its count label (large: long, zoomed in past
+// LONG_INSERTION_TEXT_THRESHOLD_PX, and in a row at least MIN_HEIGHT_FOR_TEXT
+// tall). The long bar floors at the tick's width so the width stays monotonic in
+// length; a sub-pixel bar rasterizes to a fraction of a column on either backend.
 //
 // Serif caps are wedges SERIF_HALF_W_PX either side of the bar, tapering
 // SERIF_H_PX into the row, on small insertions zoomed in past
@@ -36,15 +36,15 @@ public float textWidth(uint num) {
   return LABEL_CHAR_W * 5.0 + LABEL_PAD;
 }
 
-public float insertionBarWidthPx(uint length, float pxPerBp, float featHeight) {
+public float insertionBarWidthPx(uint length, float pxPerBp, float featHeight, float minWidthPx) {
   float insWPx = float(length) * pxPerBp;
   bool isLong = length >= LONG_INSERTION_MIN_LENGTH;
   bool isLarge = isLong
     && insWPx >= LONG_INSERTION_TEXT_THRESHOLD_PX
     && featHeight >= MIN_HEIGHT_FOR_TEXT;
   if (isLarge) { return textWidth(length); }
-  if (isLong)  { return clamp(insWPx / 3.0, 1.0, 5.0); }
-  return 1.0;
+  if (isLong)  { return clamp(insWPx / 3.0, minWidthPx, 5.0); }
+  return minWidthPx;
 }
 
 public bool insertionSerifsDraw(uint length, float pxPerBp) {

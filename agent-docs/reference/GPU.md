@@ -163,11 +163,14 @@ is watertight while Canvas2D antialiases each primitive independently.
 ## Canvas scaling & hi-DPI
 
 Uniforms are in CSS pixels and the HAL sizes the backing store, so don't scale a
-GPU canvas by `devicePixelRatio`. A 2D overlay canvas goes through
-`prepareCanvas`. The CSS box is the store over the dpr (`canvasAxis`), and a box
-past its extent counts as scrollable overflow, so a canvas ending at a scroll
-container's content edge needs an ancestor that clips. The backing-store caps
-and the reported scale are in [ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md).
+GPU canvas by `devicePixelRatio`. At one sample a 1 CSS px mark inks one or two
+columns at a fractional ratio, depending on where it lands, so the pileup floors
+its marks at `hairlinePx`, a whole number of device px, on every backend. A 2D
+overlay canvas goes through `prepareCanvas`. The CSS box is the store over the
+dpr (`canvasAxis`), and a box past its extent counts as scrollable overflow, so a
+canvas ending at a scroll container's content edge needs an ancestor that clips.
+The backing-store caps and the reported scale are in
+[ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md).
 
 ## No depth buffer
 

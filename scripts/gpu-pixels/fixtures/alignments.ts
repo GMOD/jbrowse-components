@@ -20,6 +20,11 @@ import { CLIP_STRIP_PX } from '../../../packages/render-core/src/shaders/clipStr
 import * as coverageBar from '../../../packages/render-core/src/shaders/coverageBar.generated.ts'
 import * as coverageInterbase from '../../../packages/render-core/src/shaders/coverageInterbase.generated.ts'
 import { extendToMinWidthPx } from '../../../packages/render-core/src/shaders/hpmath.js.generated.ts'
+import { hairlinePx } from '../../../plugins/alignments/src/shaders/slang/alignmentsUniforms.js.generated.ts'
+import * as clip from '../../../plugins/alignments/src/shaders/slang/clip.generated.ts'
+import * as gap from '../../../plugins/alignments/src/shaders/slang/gap.generated.ts'
+import { intronAlpha } from '../../../plugins/alignments/src/shaders/slang/gap.js.generated.ts'
+import * as insertion from '../../../plugins/alignments/src/shaders/slang/insertion.generated.ts'
 import * as mismatch from '../../../plugins/alignments/src/shaders/slang/mismatch.generated.ts'
 import * as read from '../../../plugins/alignments/src/shaders/slang/read.generated.ts'
 import { CHEVRON_PX } from '../../../plugins/alignments/src/shaders/slang/readChevron.generated.ts'
@@ -410,8 +415,14 @@ const readFixture = defineFixture({
 
 // --- mismatches ---
 
+// Rows a whole number of device px tall and apart at every ratio below
+const MM_DPRS = [1, 1.25, 1.5, 2]
+// Device px per column of the grid per-base cells snap to
+const cellColumnPx = (dpr: number) => Math.max(1, Math.floor(dpr))
+const MM_FEAT_H = 8
+const MM_SPACING = 4
 const MM_W = 160
-const MM_H = 24
+const MM_H = 36
 const LETTERS = ['A', 'C', 'G', 'T'] as const
 
 function mismatchFixture(name: string, bpPerPx: number, about: string) {
@@ -424,16 +435,30 @@ function mismatchFixture(name: string, bpPerPx: number, about: string) {
       letter: LETTERS[(i * 7 + row * 3) % 4]!,
     })),
   ).flat()
-  const shapes: Shape[] = cells.map(c => {
-    const left = Math.round(mmPx(c.position))
-    const right = extendToMinWidthPx(left, Math.round(mmPx(c.position + 1)), 1)
-    const top = c.row * (FEAT_H + FEAT_SPACING)
-    return {
-      inside: box(left, top, right, top + FEAT_H),
-      color: rgba(BASE[c.letter]!),
-      bounds: [left, top, right, top + FEAT_H],
-    }
-  })
+  const paintAt = new Map(
+    MM_DPRS.map(dpr => {
+      const h = cellColumnPx(dpr) / dpr
+      const minColumns = Math.round(hairlinePx(dpr) / h)
+      const column = (b: number) => Math.round(mmPx(b) / h)
+      return [
+        dpr,
+        paintOver(
+          cells.map(c => {
+            const left = column(c.position)
+            const right = Math.max(left + minColumns, column(c.position + 1))
+            const top = c.row * (MM_FEAT_H + MM_SPACING)
+            return boxShape(
+              left * h,
+              top,
+              right * h,
+              top + MM_FEAT_H,
+              rgba(BASE[c.letter]!),
+            )
+          }),
+        ),
+      ]
+    }),
+  )
   return defineFixture({
     name,
     slang: `${SHADERS}/mismatch.slang`,
@@ -441,6 +466,7 @@ function mismatchFixture(name: string, bpPerPx: number, about: string) {
     mod: mismatch,
     width: MM_W,
     height: MM_H,
+    dprs: MM_DPRS,
     count: cells.length,
     instances: {
       position: cells.map(c => c.position),
@@ -453,10 +479,176 @@ function mismatchFixture(name: string, bpPerPx: number, about: string) {
       base: cells.map(c => c.letter.charCodeAt(0)),
     },
     uniforms: (dpr: number) =>
-      pileupUniforms(MM_W, MM_H, bpPerPx, FEAT_H, FEAT_SPACING, dpr),
-    reference: paintOver(shapes),
+      pileupUniforms(MM_W, MM_H, bpPerPx, MM_FEAT_H, MM_SPACING, dpr),
+    reference: (x, y, dpr) => paintAt.get(dpr)!(x, y),
+    budget: { max: 0.02 },
   })
 }
+
+const WALL_BP_PER_PX = 0.9
+const WALL_BASES = Math.ceil(MM_W * WALL_BP_PER_PX)
+
+// A base owns the pixels from its own column up to the next base's, so each
+// shows between 1 px/bp and a hairline, where the floor overlaps its neighbor.
+const baseWallFixture = defineFixture({
+  name: 'alignments-base-wall',
+  slang: `${SHADERS}/mismatch.slang`,
+  about: 'every base of a read painted at 1.11 px/bp, none hidden by the next',
+  mod: mismatch,
+  width: MM_W,
+  height: MM_FEAT_H,
+  dprs: [1, 1.25, 1.5, 1.75, 2],
+  count: WALL_BASES,
+  instances: {
+    position: slots(WALL_BASES, i => START + i),
+    rowFrequencyQual: slots(
+      WALL_BASES,
+      () =>
+        ((255 << mismatch.FREQUENCY_SHIFT) |
+          (mismatch.QUAL_UNAVAILABLE << mismatch.QUAL_SHIFT)) >>>
+        0,
+    ),
+    base: slots(WALL_BASES, i => LETTERS[i % 4]!.charCodeAt(0)),
+  },
+  uniforms: (dpr: number) =>
+    pileupUniforms(MM_W, MM_FEAT_H, WALL_BP_PER_PX, MM_FEAT_H, 0, dpr),
+  reference: (x, _y, dpr) => {
+    const column = Math.floor((x * dpr) / cellColumnPx(dpr))
+    const owner = slots(WALL_BASES, i => i).findLast(
+      i =>
+        Math.round(((i / WALL_BP_PER_PX) * dpr) / cellColumnPx(dpr)) <= column,
+    )!
+    return rgba(BASE[LETTERS[owner % 4]!]!)
+  },
+  budget: { max: 0.02 },
+})
+
+// --- hairlines ---
+
+// A hairline's width in device px, the same wherever it lands
+const hairlineDevicePx = (dpr: number) => Math.max(1, Math.round(dpr))
+
+const BAR_BP_PER_PX = 1.37
+const BARS = Array.from({ length: 36 }, (_, i) => START + 5 + i * 6)
+
+// One bar per boundary, which one sample inks as the hairline's own number of
+// columns, from the first whose center it covers.
+function barFixture<U, I>(
+  name: string,
+  about: string,
+  f: Pick<
+    Parameters<typeof defineFixture<U, I>>[0],
+    'slang' | 'mod' | 'instances' | 'uniforms'
+  >,
+) {
+  return defineFixture<U, I>({
+    ...f,
+    name,
+    about,
+    width: MM_W,
+    height: MM_FEAT_H,
+    dprs: [1, 1.1, 1.25, 1.5, 1.75, 2],
+    count: BARS.length,
+    reference: (x, _y, dpr) => {
+      const width = hairlineDevicePx(dpr)
+      return BARS.some(b => {
+        const first = Math.ceil(
+          ((b - START) / BAR_BP_PER_PX) * dpr - width / 2 - 0.5,
+        )
+        return x * dpr >= first && x * dpr < first + width
+      })
+        ? rgba(SOFTCLIP)
+        : CLEAR
+    },
+    budget: { max: 0.02 },
+  })
+}
+
+const barUniforms = (dpr: number) => ({
+  ...pileupUniforms(MM_W, MM_FEAT_H, BAR_BP_PER_PX, MM_FEAT_H, 0, dpr),
+  colorSoftclip: abgr(SOFTCLIP),
+  colorInsertion: abgr(SOFTCLIP),
+})
+
+const clipFixture = barFixture(
+  'alignments-clip',
+  'softclip bars at fractional x, each as many device px wide as the next',
+  {
+    slang: `${SHADERS}/clip.slang`,
+    mod: clip,
+    instances: {
+      position: BARS,
+      y: BARS.map(() => 0),
+      frequency: BARS.map(() => 1),
+      kind: BARS.map(() => 0),
+    },
+    uniforms: barUniforms,
+  },
+)
+
+const insertionFixture = barFixture(
+  'alignments-insertion',
+  'small insertion bars at fractional x, each as many device px wide as the next',
+  {
+    slang: `${SHADERS}/insertion.slang`,
+    mod: insertion,
+    instances: {
+      position: BARS,
+      y: BARS.map(() => 0),
+      length: BARS.map(() => 9),
+      frequency: BARS.map(() => 1),
+    },
+    uniforms: barUniforms,
+  },
+)
+
+// Rows as fit mode squeezes them, so a row's center falls anywhere in a pixel
+const INTRON_FEAT_H = 4.3
+const INTRON_PITCH = 5.3
+const INTRON_ROWS = 9
+const INTRON: Rgb = [90, 90, 90]
+
+const intronFixture = defineFixture({
+  name: 'alignments-intron',
+  slang: `${SHADERS}/gap.slang`,
+  about:
+    'an intron line on each fractional row, each as many device px tall as the next',
+  mod: gap,
+  width: 40,
+  height: 60,
+  dprs: [1, 1.1, 1.25, 1.5, 1.75, 2],
+  count: INTRON_ROWS,
+  instances: {
+    startOff: slots(INTRON_ROWS, () => START - 100),
+    endOff: slots(INTRON_ROWS, () => START + 200),
+    rowAndType: slots(
+      INTRON_ROWS,
+      row => row | (gap.GAP_SKIP << gap.GAP_ROW_BITS),
+    ),
+    frequency: slots(INTRON_ROWS, () => 0),
+  },
+  uniforms: (dpr: number) => ({
+    ...pileupUniforms(
+      40,
+      60,
+      1,
+      INTRON_FEAT_H,
+      INTRON_PITCH - INTRON_FEAT_H,
+      dpr,
+    ),
+    colorSkip: abgr(INTRON),
+  }),
+  reference: (_x, y, dpr) => {
+    const height = hairlineDevicePx(dpr)
+    return slots(INTRON_ROWS, row => {
+      const center = (row * INTRON_PITCH + INTRON_FEAT_H / 2) * dpr
+      return Math.floor(center / height) * height
+    }).some(top => y * dpr >= top && y * dpr < top + height)
+      ? rgba(INTRON, intronAlpha(INTRON_FEAT_H))
+      : CLEAR
+  },
+  budget: { max: 0.02 },
+})
 
 export default [
   coverageBarFixture,
@@ -465,11 +657,15 @@ export default [
   mismatchFixture(
     'alignments-mismatch',
     0.37,
-    'opaque 1 bp mismatch cells, edges on whole CSS px, 2.70 px/bp',
+    'opaque 1 bp mismatch cells, edges on whole device px, 2.70 px/bp',
   ),
   mismatchFixture(
     'alignments-mismatch-subpixel',
     1.6,
-    'opaque 1 bp mismatch cells under a pixel wide (0.62 px/bp), floored to 1 CSS px',
+    'opaque 1 bp mismatch cells under a pixel wide (0.62 px/bp), floored to a hairline',
   ),
+  baseWallFixture,
+  clipFixture,
+  insertionFixture,
+  intronFixture,
 ]

@@ -81,7 +81,7 @@ VsOut vs_main(InsertionInstance inst, uint vid : SV_VertexID) {
   float x1 = viewportPx(inst.x, pxSize, halfW);
   float x2 = viewportPx(inst.x2, pxSize, halfW);
   float h = u.bandHeightPx;
-  float barW = insertionBarWidthPx(inst.length, u.pxPerBp, h);
+  float barW = insertionBarWidthPx(inst.length, u.pxPerBp, h, 1.0);
   if (p.hidden || !insertionMarkerDraws(barW, x2 - x1, u.spanFloorPx)) {
     return culled();
   }

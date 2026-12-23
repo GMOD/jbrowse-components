@@ -42,6 +42,7 @@ function state(): RenderState {
     pileupTopOffset: 0,
     scrollTop: 0,
     canvasHeight: 500,
+    hairlinePx: 1,
     qualityOpacity: OPAQUE_MISMATCHES,
     showMismatches: true,
     colors: {

@@ -28,7 +28,7 @@ test('an insertion takes the glyph’s width and fades by size, and by frequency
       insertions: { length: [length], fade: [fade] },
     })
     expect(insertions.widthPx).toEqual([
-      insertionBarWidthPx(length, pxPerBp, featureHeight),
+      insertionBarWidthPx(length, pxPerBp, featureHeight, 1),
     ])
     const frequency =
       length < 10 ? frequencyFadeGate(pxPerBp * pxPerBp, fade) : 1

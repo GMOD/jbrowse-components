@@ -12,9 +12,9 @@ export const MIN_BINNED_BP_PER_PX = 4
  * alignments worker's per-base-letter / per-base-quality extracts.
  *
  * `binBp <= bpPerPx / 2` keeps a window under half a CSS pixel at every tier.
- * With that bound the surviving marks still tile an unbroken wall, because both
- * displays floor a cell to 1 CSS px (`pileupCellX`, `pileupCellWidth`), so
- * samples half a pixel apart overlap rather than stripe.
+ * With that bound the surviving marks still tile an unbroken wall, because MAF
+ * floors a cell to 1 CSS px and the pileup to `hairlinePx`, two thirds of one or
+ * more, so samples half a pixel apart overlap rather than stripe.
  *
  * Quantized to a power of two, and read off the THROTTLED `coarseBpPerPx` by
  * both callers: unquantized, MAF re-encodes every region on every wheel tick

@@ -1,10 +1,10 @@
 // Clip pass (soft + hard combined): draws a thin colored bar at a clip
 // boundary. `kind` = 0 → use u.colorSoftclip, `kind` = 1 → u.colorHardclip.
 //
-// The bar is a FIXED 1 CSS px straddling the boundary, at every zoom — not a
-// floor on some wider span, because a clip is a boundary rather than an extent
-// and has no width of its own to widen. `CLIP_MARK` (features/clip) spells
-// the same mark as `fillRect(x - 0.5, y, 1, fH)`.
+// The bar is one hairline (`hairlinePx`) straddling the boundary, at every zoom —
+// not a floor on some wider span, because a clip is a boundary rather than an
+// extent and has no width of its own to widen. `CLIP_MARK` (features/clip) is the
+// Canvas2D twin.
 //! targets: wgsl, glsl
 
 import alignmentsUniforms;
@@ -33,7 +33,7 @@ ColorVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   if (alpha <= 0.0) { return discardVertex(); }
 
   float clipCx = bpToClipX(inst.position, u);
-  float halfWClip = pxToClipLen(0.5, u.canvasW);
+  float halfWClip = pxToClipLen(0.5 * hairlinePx(u.devicePixelRatio), u.canvasW);
   float sx1 = clipCx - halfWClip;
   float sx2 = clipCx + halfWClip;
 

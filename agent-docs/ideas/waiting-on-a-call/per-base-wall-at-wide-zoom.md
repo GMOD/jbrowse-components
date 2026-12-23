@@ -35,9 +35,9 @@ One gap: the anchored sample can land in a deletion and the window gets no cell,
 
 ## The 1 bp cell leaves one octave of headroom
 
-Both backends floor a cell to 1 CSS px and samples sit `binBp` apart, with
-`binBp <= coarseBpPerPx / 2`. A multi-octave zoom-in draws stripes for the
-debounce plus one RPC.
+Both backends floor a cell to a hairline (`hairlinePx`, 1 CSS px at dpr 1 and 2,
+0.8 at 1.25) and samples sit `binBp` apart, with `binBp <= coarseBpPerPx / 2`. A
+multi-octave zoom-in draws stripes for the debounce plus one RPC.
 
 - **A per-instance span, the bin wide, in both cell shaders.** Cells abut at
   every zoom, for quality too. The span is the bin the held data was sampled at,

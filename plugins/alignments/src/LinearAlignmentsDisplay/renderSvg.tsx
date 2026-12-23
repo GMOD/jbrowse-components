@@ -106,7 +106,12 @@ function AlignmentsSvgBody({
   // The on-screen render state and labels, which already carry the scroll and
   // the display's height; only the width and the export theme's colors differ.
   const themed = model.themedIn(palette)
-  const state = { ...model.renderState, canvasWidth, colors: themed.colors }
+  const state = {
+    ...model.renderState,
+    canvasWidth,
+    hairlinePx: 1,
+    colors: themed.colors,
+  }
   const labels = model.visibleLabels
   const sections = themed.sourceSections
   const groupLabelSections =

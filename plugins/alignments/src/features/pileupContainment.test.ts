@@ -8,6 +8,7 @@ import {
   passesFrequencyGate,
 } from '../LinearAlignmentsDisplay/constants.ts'
 import { makeTestPalette } from '../LinearAlignmentsDisplay/testUtils.ts'
+import { hairlinePx } from '../shaders/slang/alignmentsUniforms.js.generated.ts'
 import {
   GAP_DELETION,
   GAP_SKIP,
@@ -74,6 +75,7 @@ function renderState(overrides: Partial<RenderState>) {
   return {
     canvasWidth: 240,
     canvasHeight: 62,
+    hairlinePx: 1,
     qualityOpacity: OPAQUE_MISMATCHES,
     showMismatches: true,
     showSoftClips: true,
@@ -420,7 +422,12 @@ function insertions(scale: number): Case<InterbaseUploadData> {
       const length = r.interbaseLengths[i]!
       const bpPerPx = bpPerPxOf(block)
       const pxPerBp = 1 / bpPerPx
-      const widthPx = insertionBarWidth(length, pxPerBp, state.featureHeight)
+      const widthPx = insertionBarWidth(
+        length,
+        pxPerBp,
+        state.featureHeight,
+        state.hairlinePx,
+      )
       return (
         i < r.numInsertions &&
         nearPoint(
@@ -515,6 +522,25 @@ describe.each([
       test.each(MARKS)('%s', (_name, run) => {
         expect(
           run(bpLength / 10, blockOf(reversed, bpLength), renderState(layout)),
+        ).toEqual([])
+      })
+    })
+  })
+})
+
+describe.each([1.25, 1.5])('at dpr %p', dpr => {
+  describe.each([
+    ['1.25 px per bp', 160],
+    ['a quarter pixel per bp', 800],
+  ])('at %s', (_zoom, bpLength) => {
+    describe.each([false, true])('reversed %s', reversed => {
+      test.each(MARKS)('%s', (_name, run) => {
+        expect(
+          run(
+            bpLength / 10,
+            blockOf(reversed, bpLength),
+            renderState({ ...compact, hairlinePx: hairlinePx(dpr) }),
+          ),
         ).toEqual([])
       })
     })
