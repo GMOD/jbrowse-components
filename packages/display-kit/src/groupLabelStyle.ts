@@ -18,6 +18,8 @@ export const GROUP_LABEL_ICON_SIZE = 14
 
 // Left inset of the chip row from the content edge, on both paths.
 export const GROUP_LABEL_INSET_X = 4
+// over the axis and under the row labels, the error bar and the key
+export const CHIP_Z_INDEX = 1
 
 // A semibold label sets wider than `measureText`'s regular-weight table.
 const SEMIBOLD_WIDTH = 1.05

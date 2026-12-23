@@ -12,7 +12,7 @@ export type ScorePlotSvgModel = LgvSvgExportable
 
 /**
  * The SVG-export body of a display with a score axis, mounted through
- * `renderDisplaySvg`, which draws the axis and cross-hatches. Paints `marks`
+ * `renderDisplaySvg`, which draws the cross-hatches. Paints `marks`
  * over `regions` inside the plot box. `plotGeometry` defaults to the
  * single-plot box `ScorePlotChrome` draws in; multi-wiggle stacks its rows over
  * the full height instead. `children` draw over the plot, in the same

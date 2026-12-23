@@ -1,5 +1,5 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
-import { exportedHeight } from '@jbrowse/display-kit/renderDisplaySvg'
+import { SvgYAxis, exportedHeight } from '@jbrowse/display-kit/renderDisplaySvg'
 import { ThemeProvider } from '@mui/material'
 import { renderToString } from 'react-dom/server'
 
@@ -155,7 +155,14 @@ test.each([
     expect(line).toBeGreaterThan(0)
     const bandTops = display.valueScales[0]!.bandTops!
     expect(bandTops.length).toBeGreaterThan(0)
-    const ys = translateYs(draw(await renderSvg(display, {})))
+    const ys = translateYs(
+      draw(
+        <>
+          {await renderSvg(display, {})}
+          <SvgYAxis model={display} view={{ offsetPx: 0 }} width={800} />
+        </>,
+      ),
+    )
     expect(ys).toContain(display.rowsTopOffset - line)
     expect(ys).not.toContain(display.rowsTopOffset)
     for (const top of bandTops) {

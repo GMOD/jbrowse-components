@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A display declares its `valueScales` on `ScoreScaleMixin` and every axis derives from them: `DisplayChrome` places one per band on screen, `renderDisplaySvg` in the export, and no display places its own."
+summary: "A display declares its `valueScales` on `ScoreScaleMixin` and every axis derives from them: `DisplayChrome` places one per band on screen, `SvgYAxis` in the export, and no display places its own."
 ---
 
 # ADR-109: A display declares its value scale

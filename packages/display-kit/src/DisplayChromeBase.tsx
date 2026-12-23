@@ -15,7 +15,7 @@ import { observer } from 'mobx-react'
 
 import ChromeHighlight from './ChromeHighlight.tsx'
 import ChromeLegend from './ChromeLegend.tsx'
-import ChromeYAxis from './ChromeYAxis.tsx'
+import ChromeYAxis, { ChromeAxisGrid } from './ChromeYAxis.tsx'
 import ReplacedDisplay from './ReplacedDisplay.tsx'
 import { isAxisHost } from './axisHost.ts'
 import {
@@ -277,7 +277,12 @@ const DisplayChromeBase = observer(function DisplayChromeBase<
           host members. Outside the canvas key, like the overlays below:
           remounting the loading scrim would reset its anti-flash timer. */}
       {isHighlightHost(model) ? <ChromeHighlight model={model} /> : null}
-      {isAxisHost(model) ? <ChromeYAxis model={model} /> : null}
+      {isAxisHost(model) ? (
+        <>
+          <ChromeAxisGrid model={model} />
+          <ChromeYAxis model={model} />
+        </>
+      ) : null}
       {/* In the TrackContainer's overlay layer rather than inline, where the
           LGV's inter-region masks would stripe them (ADR-058). One portal for
           the group, so every overlay set inherits it. */}

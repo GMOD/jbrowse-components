@@ -3,8 +3,10 @@ import { DEFAULT_RULE_COLOR } from '@jbrowse/display-ui'
 import { types } from '@jbrowse/mobx-state-tree'
 import { render } from '@testing-library/react'
 
+import { containingHost } from './foundationView.ts'
 import {
   SvgLegend,
+  SvgYAxis,
   renderDisplaySvg,
   svgLegendGutterWidth,
 } from './renderDisplaySvg.tsx'
@@ -72,7 +74,13 @@ async function renderShell(
     return <g data-testid="body" />
   }
   const node = await renderDisplaySvg(model, opts, Body)
-  return render(<svg>{node}</svg>)
+  const view = containingHost(model)
+  return render(
+    <svg>
+      {node}
+      <SvgYAxis model={model} view={view} width={view.width} />
+    </svg>,
+  )
 }
 
 test('hands the body view.width, never the outline-adjusted trackWidthPx', async () => {
@@ -119,10 +127,9 @@ test('fails the export on the error terminal instead of drawing it', async () =>
   expect(seen).toHaveLength(0)
 })
 
-// The shell draws the axis of a display declaring a `valueScale` off the
-// ticks its mixin derived — the y-axis counterpart of the legend — and nothing
-// for a host whose scale is unset, which is how a display with several axes
-// (the multi-wiggle's rows) keeps its own.
+// The guide lines the shell draws with the plot and the axis the exporting view
+// draws over its separators, off the ticks a display's mixin derived, and
+// nothing for a host whose scale is unset.
 describe('the y axis', () => {
   const ticks = {
     items: [

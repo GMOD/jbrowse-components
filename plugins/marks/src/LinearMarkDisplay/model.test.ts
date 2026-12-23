@@ -2961,13 +2961,13 @@ test('the chip row names each section at the top of the rows it labels, from whe
   display.setHeight(60 + 2 * YSCALEBAR_LABEL_OFFSET)
   const { yTop } = axisPlotBox(display.height)
   render(createElement(MarkFacetChips, { model: display }))
-  expect(screen.getByTestId('mark-facet-chips').style.top).toBe(`${yTop}px`)
+  const chips = screen.getAllByTestId('group-label-chip')
   expect(
     screen.getAllByTestId('group-label-text').map(e => e.textContent),
   ).toEqual(['sample: a', 'sample: b'])
-  expect(
-    screen.getAllByTestId('group-label-chip').map(e => e.style.top),
-  ).toEqual(['1px', '21px'])
+  expect(chips.map(e => e.style.top)).toEqual(
+    [1, 21].map(top => `${yTop + top}px`),
+  )
 })
 
 test('nothing declared draws nothing, and the default rule is a bar of score', () => {
