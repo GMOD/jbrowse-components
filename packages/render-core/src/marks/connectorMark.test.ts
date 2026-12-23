@@ -2,18 +2,22 @@ import {
   CONNECTOR_ARROW,
   CONNECTOR_BOW,
   CONNECTOR_LEADING_2,
+  CONNECTOR_MINUS_1,
   CONNECTOR_MINUS_2,
   CONNECTOR_RUN_FIRST,
   CONNECTOR_RUN_LAST,
   CONNECTOR_STRAIGHT,
 } from '../shaders/connectorMark.consts.generated.ts'
 import * as iface from '../shaders/connectorMark.iface.generated.ts'
+import { connectorVisibleT } from '../shaders/connectorMark.js.generated.ts'
 import { abgrToCssRgba } from './colorFill.ts'
 import { connectorEnds, connectorMark } from './connectorMark.ts'
+import { connectorPlacement } from './connectorPlacement.ts'
 import { recordingContext } from './drawAgainstHit.ts'
 import { shapeHitNearest } from './markHit.ts'
 
 import type { ConnectorChannels, ConnectorParams } from './connectorMark.ts'
+import type { ConnectorPlacement } from './connectorPlacement.ts'
 import type { LinkRegion } from './linkMark.ts'
 
 // Region 0 is bp 0..1000 over px 0..1000; region 1 bp 5000..6000 over px
@@ -236,6 +240,140 @@ test('the hit is on the stroke, near it within the slop, and not past it', () =>
   expect(hitAt(c, 250, 105)?.distSq).toBe(0)
   expect(hitAt(c, 250, 108)?.distSq).toBeCloseTo(4)
   expect(hitAt(c, 250, 120)).toBeUndefined()
+})
+
+function cubicPoint(
+  p: Omit<ConnectorPlacement, 'strokePx' | 'arrow' | 'back'>,
+  t: number,
+) {
+  const s = 1 - t
+  const at = (a: number, b: number, c: number, d: number) =>
+    s * s * s * a + 3 * s * s * t * b + 3 * s * t * t * c + t * t * t * d
+  return { x: at(p.x0, p.x1, p.x2, p.x3), y: at(p.y0, p.y1, p.y2, p.y3) }
+}
+
+const narrowFrame = { canvasWidth: 1000, canvasHeight: 400 }
+
+// How far the hit test puts instance 0's ink from its own curve, at worst over
+// the points of the curve on the canvas, and how far those reach back of its
+// first end.
+function strayFromCurve(c: ConnectorChannels, wide: ConnectorParams) {
+  const p = connectorPlacement(c, wide, 0, 0)!
+  const away = Math.sign(p.x3 - p.x0)
+  let hook = 0
+  let furthest = 0
+  for (let k = 0; k <= 1000; k++) {
+    // dense at both ends, where a far end leaves the canvas its stretch
+    const v = k / 1000
+    const q = cubicPoint(p, v < 0.5 ? 4 * v ** 3 : 1 - 4 * (1 - v) ** 3)
+    if (q.x >= 0 && q.x <= narrowFrame.canvasWidth) {
+      const h = hit(c, block, narrowFrame, wide, q.x, q.y, [0], 25)
+      hook = Math.max(hook, (p.x0 - q.x) * away)
+      furthest = Math.max(furthest, h?.distSq ?? Infinity)
+    }
+  }
+  return { hook, furthest }
+}
+
+// The first end stands at x 200, or 10 px off the canvas with its hook reaching
+// back over the edge; the far one 700 px to a million away, on a forward or a
+// reversed region.
+test.each([
+  { x: 200, away: 12_000 },
+  { x: 200, away: 1_000_000 },
+  { x: 800, away: -12_000 },
+  { x: 1010, away: 700 },
+  { x: -10, away: -700 },
+])('a hook at $x is hit where it is drawn, its far end $away px off', at => {
+  for (const reversed of [false, true]) {
+    const wide: ConnectorParams = {
+      ...params,
+      regions: [
+        { anchorPx: 0, anchorBp: 1e8, signedPxPerBp: 1 },
+        { anchorPx: 0, anchorBp: 1e8, signedPxPerBp: reversed ? -1 : 1 },
+      ],
+    }
+    const far = at.x + at.away
+    const c = channels([
+      {
+        x: 1e8 + at.x,
+        x2: 1e8 + (reversed ? -far : far),
+        region: 1,
+        row: 10,
+        row2: 10,
+        bend: 60,
+        width: 1.5,
+        bits: at.away > 0 ? CONNECTOR_MINUS_1 : 0,
+      },
+    ])
+    const { hook, furthest } = strayFromCurve(c, wide)
+    expect(furthest).toBe(0)
+    expect(hook).toBeGreaterThan(at.away === 1_000_000 ? 0.02 : 2)
+  }
+})
+
+test.each([
+  { turn: 'first', bits: CONNECTOR_RUN_LAST },
+  { turn: 'second', bits: CONNECTOR_RUN_FIRST },
+])('an elbow is hit where it is drawn, its $turn end on the canvas', e => {
+  const near = { bp: 1e8 + 500, row: 10 }
+  for (const away of [100_000, -100_000, 1_000_000, -1_000_000]) {
+    const far = { bp: near.bp + away, row: 30 }
+    const [from, to] = e.turn === 'first' ? [near, far] : [far, near]
+    const c = channels([
+      {
+        x: from.bp,
+        x2: to.bp,
+        row: from.row,
+        row2: to.row,
+        width: 1,
+        bits: e.bits,
+      },
+    ])
+    const wide: ConnectorParams = {
+      ...params,
+      regions: [{ anchorPx: 0, anchorBp: 1e8, signedPxPerBp: 1 }],
+    }
+    expect(strayFromCurve(c, wide).furthest).toBe(0)
+  }
+})
+
+test('connectorVisibleT holds every point on the canvas, and spends the strip on it', () => {
+  const W = 1000
+  let seed = 7
+  const random = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  const span = () => (random() - 0.5) * 2 * 10 ** (1 + random() * 6)
+  let missed = 0
+  let furthest = 0
+  for (let i = 0; i < 400; i++) {
+    const x0 = i % 3 === 0 ? span() : random() * W
+    const x3 = x0 + span()
+    // handles either way, past each other where the ends stand close
+    const handle = () => (random() - 0.5) * 400
+    const x1 = x0 + handle()
+    const x2 = x3 + handle()
+    const [first, last] = connectorVisibleT(x0, x1, x2, x3, 1, W)
+    const xAt = (t: number) =>
+      cubicPoint({ x0, y0: 0, x1, y1: 0, x2, y2: 0, x3, y3: 0 }, t).x
+    for (let k = 0; k <= 1000; k++) {
+      // dense at both ends, where a far end leaves the canvas its stretch
+      const v = k / 1000
+      const t = v < 0.5 ? 4 * v ** 3 : 1 - 4 * (1 - v) ** 3
+      const x = xAt(t)
+      if (x >= 0 && x <= W && (t < first || t > last)) {
+        missed++
+      }
+    }
+    if (x0 >= 0 && x0 <= W && Math.abs(x3 - x0) > 1e4) {
+      furthest = Math.max(furthest, Math.abs(xAt(last) - x0))
+    }
+  }
+  expect(missed).toBe(0)
+  expect(furthest).toBeLessThan(2 * W)
+  expect(connectorVisibleT(100, 200, 700, 800, 1, W)).toEqual([0, 1])
 })
 
 test('the arrowhead answers a hover on its arm', () => {

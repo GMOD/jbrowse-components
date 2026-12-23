@@ -8,15 +8,16 @@
 // the pair of controls lifts into a bow over a shared row or drops by `bend`
 // px into a dip, the depth a caller sizes to the room it has.
 //
-// The hull is a triangle strip along the curve inflated by the half stroke and
-// one antialiasing ramp, and the fragment fades on its distance across, which
-// the strip's straight sections carry exactly. An instance can end in an open
-// arrowhead.
+// The hull is a triangle strip along the part of the curve the canvas shows,
+// inflated by the half stroke and one antialiasing ramp, and the fragment fades
+// on its distance across, which the strip's straight sections carry exactly. An
+// instance can end in an open arrowhead.
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! coverage: analytic
 //! export-consts: CONNECTOR_CURVE_SEGMENTS, CONNECTOR_BOW, CONNECTOR_MAX_REACH_PX, CONNECTOR_APEX_RATIO, CONNECTOR_MAX_HANDLE_PX, CONNECTOR_MINUS_1, CONNECTOR_MINUS_2, CONNECTOR_LEADING_2, CONNECTOR_STRAIGHT, CONNECTOR_ARROW, CONNECTOR_RUN_FIRST, CONNECTOR_RUN_LAST
-//! js-export: connectorBudgetPx, connectorHandlePx, connectorLiftPx, connectorTangent, connectorArrowFits
+//! js-export: connectorBudgetPx, connectorHandlePx, connectorLiftPx, connectorTangent, connectorArrowFits, connectorVisibleT
+//! js-skip: connectorPastT — one end's half of connectorVisibleT, which its twin carries; nothing outside it wants one end
 
 import antialias;
 import colorPack;
@@ -136,6 +137,41 @@ public float connectorArrowFits(float dx, float arrowPx) {
   return abs(dx) >= 2.0 * arrowPx ? 1.0 : 0.0;
 }
 
+// The t past which a connector stays further than `reachPx` from one of its
+// ends, `d1`, `d2` and `d3` being how far its other three points stand from
+// that end toward the far one. With s = 1 - t the curve is
+// 3s²t·d1 + t²(3s·d2 + t·d3) from it, and over any range of t the bracket is no
+// less than at one of the range's two ends, so a quadratic bounds it from below.
+// The second solve takes the bracket over the first one's answer, which a far
+// end makes short. Both controls stand on the end an elbow turns at, which leaves
+// t³·d3 alone.
+float connectorPastT(float d1, float d2, float d3, float reachPx) {
+  float quad = min(3.0 * d2, d3);
+  if (quad <= 0.0) {
+    return min(d1, d2) >= 0.0 && d3 > 0.0 ? min(1.0, pow(reachPx / d3, 1.0 / 3.0)) : 1.0;
+  }
+  float back = 3.0 * max(-d1, 0.0);
+  float t = min(1.0, (back + sqrt(back * back + 4.0 * quad * reachPx)) / (2.0 * quad));
+  quad = min(3.0 * d2, 3.0 * (1.0 - t) * d2 + t * d3);
+  return min(1.0, (back + sqrt(back * back + 4.0 * quad * reachPx)) / (2.0 * quad));
+}
+
+// The first and last t of the stretch of the curve the canvas shows, given its
+// four points' x: 0 and 1 where both ends are on it. Every segment is spent on
+// that stretch, since a far end thousands of px off would leave a hook at the
+// near one a single chord.
+public float2 connectorVisibleT(float x0, float x1, float x2, float x3, float halfWidthPx, float canvasWidth) {
+  float dir = x3 < x0 ? -1.0 : 1.0;
+  // the half stroke and the widest `aaHalfPx`
+  float pad = halfWidthPx + 2.0;
+  float reach0 = max((dir > 0.0 ? canvasWidth - x0 : x0) + pad, 0.0);
+  float reach3 = max((dir > 0.0 ? x3 : canvasWidth - x3) + pad, 0.0);
+  float d3 = dir * (x3 - x0);
+  return float2(
+    1.0 - connectorPastT(dir * (x3 - x2), dir * (x3 - x1), d3, reach3),
+    connectorPastT(dir * (x1 - x0), dir * (x2 - x0), d3, reach0));
+}
+
 struct Cubic {
   float2 p0;
   float2 p1;
@@ -200,8 +236,8 @@ struct StripVertex {
   float across;
 };
 
-StripVertex curveVertex(Cubic c, uint seg, float side, float hw) {
-  float t = float(seg) / float(CONNECTOR_CURVE_SEGMENTS);
+StripVertex curveVertex(Cubic c, float2 visibleT, uint seg, float side, float hw) {
+  float t = lerp(visibleT.x, visibleT.y, float(seg) / float(CONNECTOR_CURVE_SEGMENTS));
   float2 dir = cubicDirection(c, t);
   StripVertex v;
   v.across = side * hw;
@@ -233,6 +269,7 @@ VsOut placedVertex(ConnectorInstance inst, uint vid) {
   Cubic c = placeCubic(inst, entry2);
   float halfWidth = 0.5 * flooredStrokeWidthPx(inst.width, u.devicePixelRatio);
   float hw = halfWidth + aaHalfPx(u.devicePixelRatio);
+  float2 visibleT = connectorVisibleT(c.p0.x, c.p1.x, c.p2.x, c.p3.x, halfWidth, u.canvasWidth);
   bool arrow = (inst.bits & CONNECTOR_ARROW) != 0u
     && connectorArrowFits(c.p3.x - c.p0.x, u.arrowPx) != 0.0;
   float strand2 = 1.0 - 2.0 * bitSet(inst.bits, CONNECTOR_MINUS_2);
@@ -240,7 +277,7 @@ VsOut placedVertex(ConnectorInstance inst, uint vid) {
 
   StripVertex v;
   if (vid < CURVE_VERTS) {
-    v = curveVertex(c, vid / 2u, (vid % 2u == 0u) ? -1.0 : 1.0, hw);
+    v = curveVertex(c, visibleT, vid / 2u, (vid % 2u == 0u) ? -1.0 : 1.0, hw);
   } else {
     uint j = vid - CURVE_VERTS;
     uint a = j / ARM_VERTS;
@@ -248,9 +285,9 @@ VsOut placedVertex(ConnectorInstance inst, uint vid) {
     // The block starts from the vertex before it: the curve's last, or the
     // first arm's last corner.
     StripVertex start = a == 0u
-      ? curveVertex(c, CONNECTOR_CURVE_SEGMENTS, 1.0, hw)
+      ? curveVertex(c, visibleT, CONNECTOR_CURVE_SEGMENTS, 1.0, hw)
       : (arrow ? armCorner(c, 0u, 3u, hw, strand2, reversed2)
-               : curveVertex(c, CONNECTOR_CURVE_SEGMENTS, 1.0, hw));
+               : curveVertex(c, visibleT, CONNECTOR_CURVE_SEGMENTS, 1.0, hw));
     if (k == 0u || !arrow) {
       v = start;
     } else {

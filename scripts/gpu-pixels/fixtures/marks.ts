@@ -1,4 +1,7 @@
+import { connectorPlacement } from '../../../packages/render-core/src/marks/connectorPlacement.ts'
+import { viewRegionUniforms } from '../../../packages/render-core/src/marks/linkMark.ts'
 import * as bar from '../../../packages/render-core/src/shaders/barMark.generated.ts'
+import * as connector from '../../../packages/render-core/src/shaders/connectorMark.generated.ts'
 import { extendToMinWidthPx } from '../../../packages/render-core/src/shaders/hpmath.js.generated.ts'
 import * as lineCenter from '../../../packages/render-core/src/shaders/lineCenterMark.generated.ts'
 import {
@@ -29,6 +32,8 @@ import {
 } from '../fixture.ts'
 
 import type { BlendState } from '../../../packages/render-core/src/hal/types.ts'
+import type { ConnectorPlacement } from '../../../packages/render-core/src/marks/connectorPlacement.ts'
+import type { LinkRegion } from '../../../packages/render-core/src/marks/linkRegion.ts'
 import type { Budget, PixelFixture, Rgba, Shape } from '../fixture.ts'
 
 const SHADERS = 'packages/render-core/src/shaders'
@@ -670,6 +675,168 @@ const overPointShapes = OVER_POINTS.map((p, i) => ({
   color: rgba(PALETTE[i % PALETTE.length]!),
 }))
 
+// ---- connector ----
+
+type Pt = readonly [number, number]
+
+const CUBIC_BUCKET_PX = 4
+
+// The butt-capped stroke of a placed cubic, off chords under half a pixel long
+// wherever the curve is near the canvas.
+function strokedCubic(p: ConnectorPlacement): Shape['inside'] {
+  const at = (t: number): Pt => {
+    const s = 1 - t
+    const [a, b, c, d] = [s * s * s, 3 * s * s * t, 3 * s * t * t, t * t * t]
+    return [
+      a * p.x0 + b * p.x1 + c * p.x2 + d * p.x3,
+      a * p.y0 + b * p.y1 + c * p.y2 + d * p.y3,
+    ]
+  }
+  const hw = p.strokePx / 2
+  const buckets = new Map<string, (readonly [Pt, Pt])[]>()
+  const cell = (v: number) => Math.floor(v / CUBIC_BUCKET_PX)
+  const keep = (a: Pt, b: Pt) => {
+    for (
+      let i = cell(Math.min(a[0], b[0]) - hw);
+      i <= cell(Math.max(a[0], b[0]) + hw);
+      i++
+    ) {
+      for (
+        let j = cell(Math.min(a[1], b[1]) - hw);
+        j <= cell(Math.max(a[1], b[1]) + hw);
+        j++
+      ) {
+        const key = `${i},${j}`
+        buckets.set(key, [...(buckets.get(key) ?? []), [a, b]])
+      }
+    }
+  }
+  const split = (t0: number, a: Pt, t1: number, b: Pt, depth: number) => {
+    // a hook reaches no further off its chord than a handle
+    const offCanvas =
+      Math.max(a[0], b[0]) < -connector.CONNECTOR_MAX_HANDLE_PX ||
+      Math.min(a[0], b[0]) > W + connector.CONNECTOR_MAX_HANDLE_PX
+    if (depth > 6 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5) {
+      keep(a, b)
+    } else if (depth <= 6 || !offCanvas) {
+      const t = (t0 + t1) / 2
+      const m = at(t)
+      split(t0, a, t, m, depth + 1)
+      split(t, m, t1, b, depth + 1)
+    }
+  }
+  split(0, at(0), 1, at(1), 0)
+  return (x, y) =>
+    (buckets.get(`${cell(x)},${cell(y)}`) ?? []).some(([a, b]) => {
+      const dx = b[0] - a[0]
+      const dy = b[1] - a[1]
+      const t = ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)
+      return (
+        t >= -0.01 &&
+        t <= 1.01 &&
+        Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) <= hw
+      )
+    })
+}
+
+const {
+  CONNECTOR_LEADING_2,
+  CONNECTOR_MINUS_1,
+  CONNECTOR_MINUS_2,
+  CONNECTOR_RUN_FIRST,
+  CONNECTOR_RUN_LAST,
+} = connector
+// The handle leaves the first end leftward, away from an end to its right.
+const HOOK_RIGHT = CONNECTOR_LEADING_2 | CONNECTOR_MINUS_1
+
+const CONNECTOR_BP_PER_PX = 8
+const CONNECTOR_ANCHOR = 100_000_000
+const connectorBp = (at: number) =>
+  Math.round(CONNECTOR_ANCHOR + at * CONNECTOR_BP_PER_PX)
+
+// The second region is drawn right to left about the same px.
+const CONNECTOR_REGIONS: readonly LinkRegion[] = [1, -1].map(sign => ({
+  anchorPx: 0,
+  anchorBp: CONNECTOR_ANCHOR,
+  signedPxPerBp: sign / CONNECTOR_BP_PER_PX,
+}))
+
+interface Connector {
+  /** Canvas px of the two ends. */
+  x: number
+  x2: number
+  row: number
+  row2: number
+  bend: number
+  bits: number
+  onReversed?: boolean
+}
+
+function connectorFixture(
+  name: string,
+  about: string,
+  connectors: readonly Connector[],
+  budget: Budget,
+) {
+  const params = {
+    regions: CONNECTOR_REGIONS,
+    rowOffsetPx: 5,
+    rowPitchPx: 8,
+    arrowPx: 4,
+  }
+  const channels = {
+    x: Uint32Array.from(connectors, c => connectorBp(c.x)),
+    x2: Uint32Array.from(connectors, c =>
+      connectorBp(c.onReversed ? -c.x2 : c.x2),
+    ),
+    x2Region: Uint32Array.from(connectors, c => (c.onReversed ? 1 : 0)),
+    row: Uint32Array.from(connectors, c => c.row),
+    row2: Uint32Array.from(connectors, c => c.row2),
+    bend: Float32Array.from(connectors, c => c.bend),
+    width: new Float32Array(connectors.length).fill(1.5),
+    color: Uint32Array.from(connectors, (_, i) =>
+      abgr(PALETTE[i % PALETTE.length]!),
+    ),
+    bits: Uint8Array.from(connectors, c => c.bits),
+    count: connectors.length,
+  }
+  const scene = (dpr: number) =>
+    paintOver(
+      connectors.map((_, i) => ({
+        inside: strokedCubic(connectorPlacement(channels, params, 0, i, dpr)!),
+        color: rgba(PALETTE[i % PALETTE.length]!),
+      })),
+    )
+  const scenes = new Map<number, ReturnType<typeof scene>>()
+  return defineFixture({
+    name,
+    slang: `${SHADERS}/connectorMark.slang`,
+    about,
+    mod: connector,
+    width: W,
+    height: H,
+    count: connectors.length,
+    instances: channels,
+    uniforms: dpr => ({
+      canvasHeight: H,
+      canvasWidth: W,
+      devicePixelRatio: dpr,
+      rowOffsetPx: params.rowOffsetPx,
+      rowPitchPx: params.rowPitchPx,
+      maxHandlePx: connector.CONNECTOR_MAX_HANDLE_PX,
+      arrowPx: params.arrowPx,
+      zero: 0,
+      ...viewRegionUniforms(CONNECTOR_REGIONS, 0),
+    }),
+    reference: (x, y, dpr) => {
+      const f = scenes.get(dpr) ?? scene(dpr)
+      scenes.set(dpr, f)
+      return f(x, y)
+    },
+    budget,
+  })
+}
+
 export default [
   pointFixture(
     'mark-point',
@@ -796,4 +963,72 @@ export default [
     over: [overPoints],
     overShapes: overPointShapes,
   }),
+  connectorFixture(
+    'mark-connector-on-screen',
+    'split-read connectors whose two ends are both on the canvas',
+    [
+      { x: 30, x2: 170, row: 0, row2: 0, bend: 30, bits: CONNECTOR_LEADING_2 },
+      {
+        x: 60,
+        x2: 140,
+        row: 1,
+        row2: 3,
+        bend: 30,
+        bits: CONNECTOR_LEADING_2 | CONNECTOR_MINUS_2,
+      },
+    ],
+    { meanErr: 0.05 },
+  ),
+  connectorFixture(
+    'mark-connector-elbow-far-end',
+    'elbows turning on the canvas, the other end a hundred thousand to a million px off either side',
+    [
+      {
+        x: 20,
+        x2: 1_000_000,
+        row: 0,
+        row2: 5,
+        bend: 0,
+        bits: CONNECTOR_RUN_LAST,
+      },
+      {
+        x: -1_000_000,
+        x2: 180,
+        row: 6,
+        row2: 1,
+        bend: 0,
+        bits: CONNECTOR_RUN_FIRST,
+      },
+      {
+        x: 100,
+        x2: -100_000,
+        row: 0,
+        row2: 6,
+        bend: 0,
+        bits: CONNECTOR_RUN_LAST,
+      },
+    ],
+    { meanErr: 0.05 },
+  ),
+  connectorFixture(
+    'mark-connector-far-end',
+    'split-read connectors hooking at one end, the other 700 to a million px off the canvas on either side',
+    [
+      // the hook at the near end, the far one right, left and on a reversed region
+      { x: 60, x2: 12_060, row: 0, row2: 0, bend: 60, bits: HOOK_RIGHT },
+      { x: 120, x2: -12_060, row: 1, row2: 1, bend: 60, bits: 0 },
+      {
+        x: 90,
+        x2: 1_000_000,
+        row: 2,
+        row2: 6,
+        bend: 60,
+        bits: HOOK_RIGHT,
+        onReversed: true,
+      },
+      // both ends past the right edge, the hook reaching back over it
+      { x: 215, x2: 915, row: 4, row2: 4, bend: 40, bits: HOOK_RIGHT },
+    ],
+    { meanErr: 0.05 },
+  ),
 ]

@@ -5,6 +5,7 @@ import {
   CONNECTOR_MAX_REACH_PX,
 } from '../shaders/connectorMark.consts.generated.ts'
 import * as shader from '../shaders/connectorMark.generated.ts'
+import { connectorVisibleT } from '../shaders/connectorMark.js.generated.ts'
 import { slangPass } from '../slangPass.ts'
 import { abgrToCssRgba } from './colorFill.ts'
 import { newPlaced, placeConnector } from './connectorPlacement.ts'
@@ -120,20 +121,44 @@ function svgPathOf(p: ConnectorPlacement, arrowPx: number) {
 
 const POINT = { x: 0, y: 0 }
 
-// The box the stroke lies in: the hull of the curve's chords, its arrow, and
-// half the stroke.
-function inkBox(p: ConnectorPlacement, arrowPx: number): InkRect {
+// Walks the points the GPU strip's chords join, over the stretch of the curve
+// the canvas shows.
+function eachChordPoint(
+  p: ConnectorPlacement,
+  frame: MarkFrame,
+  visit: (x: number, y: number) => void,
+) {
+  const [first, last] = connectorVisibleT(
+    p.x0,
+    p.x1,
+    p.x2,
+    p.x3,
+    p.strokePx / 2,
+    frame.canvasWidth,
+  )
+  for (let k = 0; k <= CONNECTOR_CURVE_SEGMENTS; k++) {
+    cubicAt(p, first + ((last - first) * k) / CONNECTOR_CURVE_SEGMENTS, POINT)
+    visit(POINT.x, POINT.y)
+  }
+}
+
+// The box the stroke lies in: its two ends, the hull of the curve's chords, its
+// arrow, and half the stroke.
+function inkBox(
+  p: ConnectorPlacement,
+  frame: MarkFrame,
+  arrowPx: number,
+): InkRect {
   let left = Math.min(p.x0, p.x3)
   let right = Math.max(p.x0, p.x3)
   let top = Math.min(p.y0, p.y3)
   let bottom = Math.max(p.y0, p.y3)
-  for (let k = 1; k < CONNECTOR_CURVE_SEGMENTS; k++) {
-    cubicAt(p, k / CONNECTOR_CURVE_SEGMENTS, POINT)
-    left = Math.min(left, POINT.x)
-    right = Math.max(right, POINT.x)
-    top = Math.min(top, POINT.y)
-    bottom = Math.max(bottom, POINT.y)
-  }
+  eachChordPoint(p, frame, (x, y) => {
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
+  })
   if (p.arrow) {
     left = Math.min(left, p.x3 + p.back)
     right = Math.max(right, p.x3 + p.back)
@@ -153,19 +178,21 @@ function inkBox(p: ConnectorPlacement, arrowPx: number): InkRect {
 // strip is built from.
 function nearestOnConnector(
   p: ConnectorPlacement,
+  frame: MarkFrame,
   arrowPx: number,
   px: number,
   py: number,
 ) {
   const best = { x: p.x0, y: p.y0, distSq: Infinity }
-  let ax = p.x0
-  let ay = p.y0
-  for (let k = 1; k <= CONNECTOR_CURVE_SEGMENTS; k++) {
-    cubicAt(p, k / CONNECTOR_CURVE_SEGMENTS, POINT)
-    nearSegment(ax, ay, POINT.x, POINT.y, px, py, best)
-    ax = POINT.x
-    ay = POINT.y
-  }
+  let ax: number | undefined
+  let ay = 0
+  eachChordPoint(p, frame, (x, y) => {
+    if (ax !== undefined) {
+      nearSegment(ax, ay, x, y, px, py, best)
+    }
+    ax = x
+    ay = y
+  })
   if (p.arrow) {
     for (const sign of [-1, 1]) {
       nearSegment(
@@ -262,7 +289,7 @@ export const connectorMark: MarkShape<ConnectorChannels, ConnectorParams> = {
     }
   },
 
-  ink(c, block, _frame, params, i) {
+  ink(c, block, frame, params, i) {
     const p = newPlaced()
     if (
       !placeConnector(c, params, block.displayedRegionIndex, i, p, getDpr())
@@ -270,7 +297,7 @@ export const connectorMark: MarkShape<ConnectorChannels, ConnectorParams> = {
       return undefined
     }
     return {
-      ...inkBox(p, params.arrowPx),
+      ...inkBox(p, frame, params.arrowPx),
       stroke: {
         d: svgPathOf(p, params.arrowPx),
         widthPx: p.strokePx,
@@ -280,7 +307,7 @@ export const connectorMark: MarkShape<ConnectorChannels, ConnectorParams> = {
     }
   },
 
-  hitNearest(c, block, _frame, params, xPx, yPx, candidates, maxDistSq) {
+  hitNearest(c, block, frame, params, xPx, yPx, candidates, maxDistSq) {
     const own = block.displayedRegionIndex
     const dpr = getDpr()
     const reach = Math.sqrt(maxDistSq)
@@ -288,10 +315,10 @@ export const connectorMark: MarkShape<ConnectorChannels, ConnectorParams> = {
       if (!placeConnector(c, params, own, i, PLACED, dpr)) {
         return undefined
       }
-      if (!reachesBox(inkBox(PLACED, params.arrowPx), xPx, yPx, reach)) {
+      if (!reachesBox(inkBox(PLACED, frame, params.arrowPx), xPx, yPx, reach)) {
         return undefined
       }
-      const near = nearestOnConnector(PLACED, params.arrowPx, xPx, yPx)
+      const near = nearestOnConnector(PLACED, frame, params.arrowPx, xPx, yPx)
       return inkOnStroke(
         xPx,
         yPx,
