@@ -541,6 +541,28 @@ awk -F'\t' -v OFS='\t' 'NR > 1 { print $1, $2, $3 - 1, $4, $5, $6, $7, $14 }' \
   annotated.tsv > junctions.bed
 ```
 
+If the track comes up nearly empty, `-s` was probably set for the other library
+type. That puts every junction on the wrong strand, where its motif is not a
+canonical one, and the `filter` drops it.
+
+STAR's `SJ.out.tab` already has both columns, the motif as a number (0 is
+non-canonical) and the annotation flag:
+
+```bash
+# column 4 is the strand: 1 = +, 2 = -, 0 = undetermined
+awk -v OFS='\t' '{
+  s = $4 == 1 ? "+" : $4 == 2 ? "-" : "."
+  print $1, $2 - 1, $3, "junc" NR, $7, s, $5, $6
+}' SJ.out.tab > junctions.bed
+```
+
+To load STAR's table, change the config above in three places, since a `filter`
+on a column the file lacks hides every junction:
+
+- `columnNames` ends in `"motif", "annotated"`
+- the color's `field` is `annotated`
+- the `filter`'s `expr` is `jexl:feature.score >= 3 && feature.motif != '0'`
+
 ## Plots over reads
 
 A BAM or CRAM takes the mark display too, with a read's fields in place of a

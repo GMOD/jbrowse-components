@@ -342,7 +342,9 @@ The track menu's **Filter by** has two kinds of filter.
   reads, SV evidence, and reads with no mate in view. These hide rows and leave
   the coverage counting every read. To see one category's depth, group by it.
 
-**Filter by → More filters...** lists them under those two headings.
+**Filter by → More filters...** lists them under those two headings. On RNA-seq,
+**Filter by → Spliced reads → Only spliced reads** leaves the reads that cross a
+junction, and **Hide spliced reads** leaves the rest.
 
 <Figure caption="The Filter options dialog with HP typed as the tag. A value of * keeps every read with the tag." src="/img/alignments/filter_dialog.png" />
 
@@ -488,6 +490,8 @@ has the command for STAR and for regtools, and the track config. For
 
 ```bash
 awk -F'\t' -v OFS='\t' '
+  # portcullis ends the file with an empty line
+  NF == 0 { next }
   NR == 1 { for (i = 1; i <= NF; i++) c[$i] = i; next }
   {
     # start is 0-based and end is inclusive, so end moves forward one
