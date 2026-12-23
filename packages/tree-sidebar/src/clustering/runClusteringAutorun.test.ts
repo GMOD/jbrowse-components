@@ -13,7 +13,9 @@ jest.mock('@jbrowse/core/util', () => ({
   }),
   getNotificationSink: () => ({ notifyError: mockNotifyError }),
   getRpcHost: () => ({ rpcManager: {} }),
-  getSession: () => ({}),
+  getSession: () => ({
+    assemblyManager: { requireAssembly: async () => ({}) },
+  }),
   locStringsToRegions: () => [],
 }))
 
@@ -114,4 +116,25 @@ test('aborts the in-flight signal when the display is destroyed mid-run', async 
   await settle(0)
   expect(wrote).toEqual([])
   expect(mockNotifyError).not.toHaveBeenCalled()
+})
+
+test('a request naming another region mid-run is the next run, not cleared by this one', async () => {
+  const g = gate()
+  const ran: (string | undefined)[] = []
+  const model = setup(async () => {
+    ran.push(model.clusterRegion)
+    await g.opened
+  })
+
+  await settle()
+  model.setClusterRegion('ctgA:1-100')
+  model.setRunClustering(true)
+  await settle()
+  expect(ran).toEqual([undefined])
+
+  g.open()
+  await settle()
+  expect(ran).toEqual([undefined, 'ctgA:1-100'])
+  expect(model.runClustering).toBeUndefined()
+  expect(model.clusterRegion).toBeUndefined()
 })

@@ -7,7 +7,7 @@ import { isAbortException } from '@jbrowse/core/util/aborting'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
-import { autorun } from 'mobx'
+import { autorun, observable, runInAction } from 'mobx'
 
 import { clusterRunArgs, clusterRunRegions } from './dialog/clusterRunArgs.ts'
 
@@ -41,9 +41,12 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 // operations, so it takes a slot on the field rather than writing it (ADR-081),
 // and the throttle that keeps a per-iteration RPC progress stream from writing
 // MST — and re-rendering the chip — on every callback lives there too. The extra
-// `applying` gate is this path's own: the status channel is out-of-band from the
+// `inFlight` gate is this path's own: the status channel is out-of-band from the
 // call's return value, so a callback landing after the `finally` would otherwise
 // set a status with no run behind it and pin the chip up for good.
+//
+// A run clears only its own request: one naming another `clusterRegion` while
+// it is in flight is the next run, which `inFlight` clearing starts.
 export function setupRunClusteringAutorun(
   self: IStateTreeNode & {
     runClustering?: boolean
@@ -59,39 +62,48 @@ export function setupRunClusteringAutorun(
     run: (args: ClusterRunArgs) => Promise<void>
   },
 ) {
-  // Plain closure flag (not observable) guards re-entrant runs while the RPC is
-  // in flight, the same trick setupInitAutorun uses for `init`.
-  let applying = false
+  // Guards re-entrant runs while the RPC is in flight, and observable so the
+  // autorun looks again once it ends.
+  //
   // Disposing the reaction says nothing about the RPC a run already has in a
   // worker, and the controller is otherwise reachable only from inside the run
   // that made it. Untick the track mid-run without this and hclust builds the whole
   // cohort dendrogram for nobody, then commits it to a dead node — where the
   // `isAlive` gate in the catch below swallows the throw. `useClusterRun`'s
   // effect cleanup is the dialog flavor's version of the same abort.
-  let inFlight: AbortController | undefined
+  const inFlight = observable.box<AbortController | undefined>(undefined, {
+    deep: false,
+  })
+  const setInFlight = (controller?: AbortController) => {
+    runInAction(() => {
+      inFlight.set(controller)
+    })
+  }
   addDisposer(self, () => {
-    inFlight?.abort()
+    inFlight.get()?.abort()
   })
   addDisposer(
     self,
     autorun(
       async () => {
-        if (!self.runClustering || applying || !self.autoClusterReady) {
+        if (!self.runClustering || inFlight.get() || !self.autoClusterReady) {
           return
         }
         const view = containingLgv(self)
         if (!view.initialized) {
           return
         }
-        applying = true
+        const { clusterRegion } = self
         const controller = new AbortController()
-        inFlight = controller
+        setInFlight(controller)
         // narrowed to this run rather than merely to the node being alive, so a
         // status arriving after the run settles can't repaint the chip.
         // Wrapping a callback in a second guarded sink said the same thing and
         // also stacked a second throttle window on the model-wide one, delaying
         // every status by up to two.
-        const stream = self.openStatusStream(() => applying && isAlive(self))
+        const stream = self.openStatusStream(
+          () => inFlight.get() === controller && isAlive(self),
+        )
         try {
           await opts.run(
             clusterRunArgs(self, await clusterRegions(self), {
@@ -110,18 +122,17 @@ export function setupRunClusteringAutorun(
             getNotificationSink(self).notifyError(`${e}`, e)
           }
         } finally {
-          inFlight = undefined
           // this run's slot, retired: the display's viewport fetch may be
           // running beside it, and blanking the field outright took its label
           // with it (ADR-081)
           stream.clear()
-          if (isAlive(self)) {
+          if (isAlive(self) && self.clusterRegion === clusterRegion) {
             // both halves of the trigger, since the region is its argument: a
             // saved session must not keep a locus that no run is coming for
             self.setRunClustering(undefined)
             self.setClusterRegion(undefined)
           }
-          applying = false
+          setInFlight(undefined)
         }
       },
       { delay: 500, name: opts.name },
