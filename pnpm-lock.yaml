@@ -929,8 +929,8 @@ importers:
         specifier: ^10.3.1
         version: 10.3.1
       '@gmod/cram':
-        specifier: ^14.7.1
-        version: 14.7.1
+        specifier: ^15.0.0
+        version: 15.0.0
       '@jbrowse/alignments-core':
         specifier: workspace:^
         version: link:../../packages/alignments-core
@@ -4668,8 +4668,8 @@ packages:
   '@gmod/bgzf-filehandle@6.8.5':
     resolution: {integrity: sha512-kVM/7/OSMkUba9PEokm7kZ3jZqXxZdtYNFjZe6S2a48Xpci7SL74dTBwyFAYCoLm5/ynd8Pr9S2Ycy7Fbvjs2A==}
 
-  '@gmod/cram@14.7.1':
-    resolution: {integrity: sha512-qxb0hxq5mQMMUmdemYxLavjXD2UdvMq1JNljRfrqajYpEqt6IZ621tsUSg2LymanpafftEWsDUUINkJisnVBwA==}
+  '@gmod/cram@15.0.0':
+    resolution: {integrity: sha512-EFVqmtc/1W0gTr9qCJFfCfp49Df2VobAnpN5UnpKDoMIJD5z0AcLrLG04m7vBfP4kseWDl9QN+RJnJV90fr/rQ==}
 
   '@gmod/faidx@3.1.0':
     resolution: {integrity: sha512-xsgHVXfdJ1o+GbvO8P5T5+Nl9wGEjEsHFsHaxIDVf8eJL3hN8QqW7XZ/jskHXfptEVR42E7CDuJ7bMrEUDspWA==}
@@ -12816,7 +12816,7 @@ snapshots:
       generic-filehandle2: 2.7.3
       pako-esm2: 2.0.2
 
-  '@gmod/cram@14.7.1':
+  '@gmod/cram@15.0.0':
     dependencies:
       '@gmod/shared-read-cache': 2.1.0
       crc: 4.3.2
