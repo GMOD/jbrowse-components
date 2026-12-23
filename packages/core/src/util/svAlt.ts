@@ -39,6 +39,13 @@ export function getBreakendMateLocString(breakend?: Breakend) {
     : matePosition
 }
 
+// 1000 Genomes' `<CN0>` and `<CN2>` and up read as the `<DEL>` and `<DUP>`
+// svClassOfToken classes them as; `<CN1>` changes nothing, so it joins nothing
+function spelledAsSv(alt: string) {
+  const svClass = /^<CN\d+>$/.test(alt) ? svClassOfToken(alt.slice(1, -1)) : ''
+  return svClass === 'DEL' || svClass === 'DUP' ? `<${svClass}>` : alt
+}
+
 // VCF 4.5 computes END rather than storing it: a DEL, DUP, INV or CNV allele
 // ends |SVLEN| bases past POS, SVLEN one value per ALT (one for all in files
 // older than 4.4)
@@ -61,15 +68,15 @@ function spannedEnd(
  * #api
  * Parse raw (non-assembly-resolved) mate coordinates from a VCF SV feature+alt.
  * Returns undefined when no mate coordinate info is found. `alleleIndex` is
- * the alt's place in `ALT`, which a record repeating one symbolic allele with
- * several lengths needs; it defaults to the first place `alt` appears.
+ * `allele`'s place in `ALT`, which a record repeating one symbolic allele with
+ * several lengths needs; it defaults to the first place it appears.
  */
 export function parseSvAlt(
   feature: Feature,
-  alt?: string,
+  allele?: string,
   alleleIndex = Math.max(
     0,
-    (feature.get('ALT') as string[] | undefined)?.indexOf(alt ?? '') ?? 0,
+    (feature.get('ALT') as string[] | undefined)?.indexOf(allele ?? '') ?? 0,
   ),
 ):
   | {
@@ -83,6 +90,7 @@ export function parseSvAlt(
       joinDirection?: number
     }
   | undefined {
+  const alt = allele === undefined ? undefined : spelledAsSv(allele)
   const bnd = alt !== undefined ? parseBreakend(alt) : undefined
   const mateLocString = getBreakendMateLocString(bnd)
   const refName = feature.get('refName')
@@ -368,7 +376,8 @@ function joinBase(
   return keeps === -1 ? Math.max(self.start, self.end - 1) : self.start
 }
 
-function symbolicKeeps(feature: Feature, alt: string) {
+function symbolicKeeps(feature: Feature, allele: string) {
+  const alt = spelledAsSv(allele)
   if (alt.startsWith('<DEL')) {
     return [-1, 1] as const
   }

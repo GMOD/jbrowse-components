@@ -56,6 +56,22 @@ test('a deletion keeps the sequence outside it and a duplication the sequence in
   })
 })
 
+test('a copy-number allele joins what the deletion or duplication it states does', () => {
+  const info = { END: [1500] }
+  const record = vcf(['<CN0>', '<CN1>', '<CN2>', '<CN3>'], info)
+  const del = junctionEnds(vcf(['<DEL>'], info))
+  const dup = junctionEnds(vcf(['<DUP>'], info))
+  expect(del).toBeDefined()
+  expect(junctionEnds(record)).toEqual(del)
+  expect(junctionEnds(record, '<CN1>')).toBeUndefined()
+  expect(junctionEnds(record, '<CN2>')).toEqual(dup)
+  expect(junctionEnds(record, '<CN3>')).toEqual(dup)
+  expect(
+    junctionEnds(vcf(['<CN0>', '<CN2>'], { SVLEN: [300, 700] }), '<CN2>')?.mate
+      .pos,
+  ).toBe(1699)
+})
+
 function bnd(pos: number, alt: string) {
   return new SimpleFeature({
     uniqueId: 'b',
