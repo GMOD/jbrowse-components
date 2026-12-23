@@ -257,11 +257,31 @@ Both run on ada, monthly, and take `--env` from `scripts/tutorial-tools-env.ts`.
 - `node scripts/run-tutorial-builds.ts` runs each page's "Reproduce it end to
   end" build script.
 - `node scripts/run-tutorial-fences.ts` runs the bash and python fences above
-  that section, as printed, on slices of real data. A page is covered once
-  `scripts/tutorial-fences/<page>.sh` exists, and `scrna_pseudobulk.sh` is the
-  example. From then on a fence with no check fails
-  `scripts/tutorialFences.test.ts`. Slice a file so it keeps what a full one
+  that section, as printed, on slices of real data. Each page's checks are in
+  `scripts/tutorial-fences/<page>.sh`, with the helpers in `lib.sh` beside them,
+  and a fence with no check fails `scripts/tutorialFences.test.ts`.
+
+A check that can fail:
+
+- **Compares with something the command did not make**: the demo's published
+  file, the numbers the page prints, a count made another way. "The file exists"
+  let real errors through. Compare both ways (`mostly_same`), or a table that lost
+  most of its rows passes.
+- **Was seen to fail**, on an error planted in a copy of the page. Leave the text
+  `run_fence` looks a command up by alone, or it fails for that reason.
+- **Fails on empty input.** `awk '$1 < 9 { exit 1 }'` passes with no lines, `x in a`
+  is true once `a[x]` was read, and `set -e` ignores `! cmd` and `a && b`.
+
+Inputs:
+
+- Cut real sequence at its own coordinates (`at_own_place`, `padded`), so the
+  output compares with the demo's file for that stretch, and keep what a full file
   holds: 10x's unplaced contigs stop `bedtools`, and a slice of chr1 passed.
+- Give a slice of a remote BAM or tabix file another name. htslib keeps the remote
+  file's index in the working directory and then reads the slice with it.
+- A page's checks run at once, so they share a download (`ncbi`). NCBI answers 503
+  to a dozen together, and an error with status 200.
+- `| head -1` fails now and then under `pipefail`. Use `sed -n 1p`.
 
 ## Troubleshooting
 
