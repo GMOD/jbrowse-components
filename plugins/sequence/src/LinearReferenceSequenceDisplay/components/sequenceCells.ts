@@ -1,4 +1,4 @@
-import { complementTable } from '@jbrowse/core/util'
+import { IUPAC_BASES, complementTable } from '@jbrowse/core/util'
 import { getGeneticCode } from '@jbrowse/core/util/geneticCodes'
 
 import {
@@ -93,38 +93,54 @@ function baseColors(
   )
 }
 
-// any letter but a base reads as N, which no codon table has an entry for
-const CODON_LETTERS = ['A', 'C', 'G', 'T', 'N']
+// The letters a codon is read from: the four bases and the IUPAC codes, which
+// a genetic code reads where every base they stand for gives one residue (`CTN`
+// is a leucine). Anything else — a gap, an unplaced base — is the last letter,
+// which no codon table has an entry for, so its codon reads as X.
+const CODON_LETTERS = [...Object.keys(IUPAC_BASES), '-']
+const OTHER = CODON_LETTERS.length - 1
 const LETTER_INDEX = Uint8Array.from({ length: ASCII_CODES }, (_, code) => {
   const i = CODON_LETTERS.indexOf(String.fromCharCode(code).toUpperCase())
-  return i === -1 ? CODON_LETTERS.indexOf('N') : i
+  return i === -1 ? OTHER : i
 })
 
 function codonIndex(a: number, b: number, c: number) {
   return (a * CODON_LETTERS.length + b) * CODON_LETTERS.length + c
 }
 
-/** The packed fill of every codon in `frame`, by `codonIndex`. */
-function codonColors(
-  frame: Frame,
-  codonTable: Record<string, string>,
-  palette: ColorPalette,
-) {
-  const colors = new Uint32Array(CODON_LETTERS.length ** 3)
-  for (const [a, x] of CODON_LETTERS.entries()) {
-    for (const [b, y] of CODON_LETTERS.entries()) {
-      for (const [c, z] of CODON_LETTERS.entries()) {
-        colors[codonIndex(a, b, c)] = codonCell(
-          x + y + z,
-          0,
-          frame,
-          codonTable,
-          palette,
-        ).color.abgr
+const NORMAL = 0
+const START = 1
+const STOP = 2
+
+/**
+ * Every codon's kind, by `codonIndex`, read forward and read reversed — which
+ * is all a cell's fill turns on, since the palette supplies the three colors.
+ * One table per genetic code rather than one per row: the codon table a
+ * `geneticCodeId` gives is memoized and immutable, so the kinds it implies are
+ * worth keeping beside it.
+ */
+const kindCache = new WeakMap<Record<string, string>, Uint8Array[]>()
+
+function codonKinds(codonTable: Record<string, string>) {
+  let kinds = kindCache.get(codonTable)
+  if (!kinds) {
+    const size = CODON_LETTERS.length ** 3
+    kinds = [new Uint8Array(size), new Uint8Array(size)]
+    for (const [a, x] of CODON_LETTERS.entries()) {
+      for (const [b, y] of CODON_LETTERS.entries()) {
+        for (const [c, z] of CODON_LETTERS.entries()) {
+          const i = codonIndex(a, b, c)
+          for (const [r, reversed] of kinds.entries()) {
+            const { kind } = readCodon(x + y + z, 0, r ? -1 : 1, codonTable)
+            reversed[i] =
+              kind === 'start' ? START : kind === 'stop' ? STOP : NORMAL
+          }
+        }
       }
     }
+    kindCache.set(codonTable, kinds)
   }
-  return colors
+  return kinds
 }
 
 function cellChannels(capacity: number): SequenceCellChannels {
@@ -202,15 +218,19 @@ export function encodeSequenceCells(
     } else {
       const { frame } = row
       const bg = frameColor(frame, palette).abgr
-      const colors = codonColors(frame, codonTable, palette)
+      const startColor = palette.start.abgr
+      const stopColor = palette.stop.abgr
+      const kinds = codonKinds(codonTable)[frame < 0 ? 1 : 0]!
       const { frameShift, sliceEnd } = frameShiftBounds(seq, start, frame)
       const lead = Math.min(frameShift, len)
       if (lead > 0) {
         pushCell(codons, start, start + lead, slot, bg, false)
       }
       for (let i = frameShift; i < sliceEnd; i += 3) {
+        const kind =
+          kinds[codonIndex(letterAt(i), letterAt(i + 1), letterAt(i + 2))]!
         const color =
-          colors[codonIndex(letterAt(i), letterAt(i + 1), letterAt(i + 2))]!
+          kind === START ? startColor : kind === STOP ? stopColor : bg
         pushCell(codons, start + i, start + i + 3, slot, color, true)
       }
       if (sliceEnd < len) {

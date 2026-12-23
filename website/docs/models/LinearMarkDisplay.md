@@ -170,6 +170,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-svgsidebar">**svgSidebar**</span><br><code>SvgSidebarProps &#124; undefined</code> |  |
 | <span id="getter-haspointmark">**hasPointMark**</span><br><code>boolean</code> | Whether a point mark draws at the view's zoom, for the Point size menu. |
 | <span id="getter-junctionsread">**junctionsRead**</span><br><code>boolean</code> | Whether a view this display sits in declares `readsJunctionRecords`, as the breakpoint split view does: only then does the worker send the features `junctionRecords` reads. |
+| <span id="getter-hoveredfeature">**hoveredFeature**</span><br><code>MarkHitInfo &#124; undefined</code> | The instance under the pointer, until a refetch of its region lands. |
 | <span id="getter-highlightedhit">**highlightedHit**</span><br><code>MarkHitInfo &#124; undefined</code> | The mark the hover or the open context menu is on, or undefined. |
 | <span id="getter-highlightstyle">**highlightStyle**</span><br><code>HighlightStyle</code> | A ring around a point or a rule, since a wash over 4 px of ink is invisible and every hue may be the color scale's; a shade over anything else. |
 | <span id="getter-hoverink">**hoverInk**</span><br><code>HighlightRect[]</code> | The box the hovered instance painted, for the chrome's highlight; the context menu's hit stands in while a menu is open. In the chrome's px, so the plot's inset is added to the canvas box. A ring wraps the ink a fixed margin out, round a point and along a rule's whole length, and floors at 6 px, so a tiny point stays findable. |
@@ -193,13 +194,11 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-plotscanlocus">**plotScanLocus**</span><br><code>string &#124; undefined</code> | The windows the held field scan read, for the dialog to name: one window's locus, or how many sampled the span they lie across. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>147 inherited getters from 14 models</summary>
+<summary>146 inherited getters from 13 models</summary>
 
 From [FacetWritesMixin](../facetwritesmixin): <span id="getter-writtenfacet">[`writtenFacet`](../facetwritesmixin#getter-writtenfacet)</span>
 
 From [HiddenGroupsMixin](../hiddengroupsmixin): <span id="getter-hiddengroups">[`hiddenGroups`](../hiddengroupsmixin#getter-hiddengroups)</span>, <span id="getter-owngroupstate">[`ownGroupState`](../hiddengroupsmixin#getter-owngroupstate)</span>, <span id="getter-hiddengroupkeys">[`hiddenGroupKeys`](../hiddengroupsmixin#getter-hiddengroupkeys)</span>, <span id="getter-groupstatekey">[`groupStateKey`](../hiddengroupsmixin#getter-groupstatekey)</span>
-
-From [StoredHoverMixin](../storedhovermixin): <span id="getter-hoveredfeature">[`hoveredFeature`](../storedhovermixin#getter-hoveredfeature)</span>
 
 From [LegendMixin](../legendmixin): <span id="getter-showlegend">[`showLegend`](../legendmixin#getter-showlegend)</span>, <span id="getter-showlegendinexport">[`showLegendInExport`](../legendmixin#getter-showlegendinexport)</span>, <span id="getter-legendright">[`legendRight`](../legendmixin#getter-legendright)</span>, <span id="getter-legendtop">[`legendTop`](../legendmixin#getter-legendtop)</span>, <span id="getter-legendspec">[`legendSpec`](../legendmixin#getter-legendspec)</span>, <span id="getter-haslegendkey">[`hasLegendKey`](../legendmixin#getter-haslegendkey)</span>, <span id="getter-keydrawnbyhost">[`keyDrawnByHost`](../legendmixin#getter-keydrawnbyhost)</span>
 

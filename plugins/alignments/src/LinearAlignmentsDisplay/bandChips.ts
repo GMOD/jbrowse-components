@@ -155,6 +155,11 @@ export function bandChipLabel(
         : READ_CONNECTIONS_MARK_LABELS[mark]
 }
 
+/** The names on a chip row, in the order it draws them. */
+export function bandRowLabels(row: BandChipRow, mark: ReadConnectionsMark) {
+  return row.chips.map(key => bandChipLabel(key, mark, row.junctionsSplit))
+}
+
 export function bandChipTitle(key: BandChipKey, junctionsSplit?: boolean) {
   const arc = 'One arc per junction, wider with more reads'
   return key === 'junctions'

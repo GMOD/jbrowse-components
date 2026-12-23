@@ -208,6 +208,22 @@ describe.each(['+', '-'] as const)('a gene on the %s strand', strand => {
     expect(layoutOf(geneOf(rows, strand)).glyphType).toBe('ProcessedTranscript')
   })
 
+  // NCBI's own GFF3 of RSV parents M2-1 and M2-2 on the mRNA, not on the gene,
+  // and the GenBank adapter writes the same record that way too
+  test('reads two proteins parented on the transcript as two', () => {
+    const rows = [...protein('A', a), ...protein('B', b)].toSorted(
+      (x, y) => x[0] - y[0],
+    )
+    expect(proteinsOf(geneOf(rows, strand, { mRNA: true }), genome)).toEqual(
+      proteinsOf(geneOf(rows, strand), genome),
+    )
+    expect(
+      Object.values(
+        proteinsOf(geneOf(rows, strand, { mRNA: true }), genome),
+      ).toSorted(),
+    ).toEqual(['MKDKK*', 'MKK*K*'])
+  })
+
   test.each(['', ';protein_id=A'])(
     'slipping a base over an ID per segment keeps one row%s',
     proteinId => {

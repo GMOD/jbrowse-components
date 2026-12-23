@@ -8,7 +8,9 @@ import { originTailId } from '@jbrowse/core/util/originCut'
 
 import GenbankSequenceAdapter from '../GenbankSequenceAdapter/GenbankSequenceAdapter.ts'
 import sequenceConfigSchema from '../GenbankSequenceAdapter/configSchema.ts'
-import { adapters, fetch, protein, shape } from './genbank.fixture.ts'
+import Gff3Adapter from '../Gff3Adapter/Gff3Adapter.ts'
+import gff3ConfigSchema from '../Gff3Adapter/configSchema.ts'
+import { adapters, fetch, fixture, protein, shape } from './genbank.fixture.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
@@ -489,5 +491,45 @@ describe('Prokka on a SPAdes contig, its name run into the LOCUS length', () => 
   test('its CDS are found under that name', async () => {
     const found = await fetch(features, refName, 970, 1351)
     expect(found.map(f => f.get('gene'))).toContain('lsoB')
+  })
+})
+
+// RSV reads M2-1 and M2-2 off one mRNA in overlapping frames. NCBI's GFF3 of the
+// record parents both on the mRNA, as the GenBank path does.
+describe('RSV, whose M2 mRNA is read as two proteins', () => {
+  const refName = 'NC_001781.1'
+  const { features, sequence } = adapters('rsv_NC_001781.1.gb')
+  const gff3 = new Gff3Adapter(
+    gff3ConfigSchema.create({ gffLocation: fixture('rsv_NC_001781.1.gff3') }),
+  )
+
+  test.each([
+    ['GenBank', features],
+    ['GFF3', gff3],
+  ])('the %s adapter gives each protein its own CDS', async (_, adapter) => {
+    const [m2] = (await fetch(adapter, refName, 7700, 7701)).filter(
+      f => f.get('type') === 'gene',
+    )
+    const [mrna, ...proteins] = m2!.get('subfeatures')!
+    expect(shape(mrna!)).toEqual([
+      'mRNA',
+      7608,
+      8568,
+      1,
+      [['exon', 7608, 8568, 1]],
+    ])
+    expect(proteins.map(p => shape(p).slice(0, 3))).toEqual([
+      ['CDS', 7617, 8205],
+      ['CDS', 8170, 8443],
+    ])
+    expect(
+      await Promise.all(
+        proteins.map(p => protein(sequence, refName, p, 15225)),
+      ),
+    ).toEqual(
+      ['NP_056864.1', 'NP_056865.3'].map(id =>
+        fileTranslation('rsv_NC_001781.1.gb', 'protein_id', id),
+      ),
+    )
   })
 })
