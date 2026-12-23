@@ -141,13 +141,18 @@ function viewEntries(referring: ReferringNode[]) {
   })
 }
 
+interface TrackSnapshot {
+  configuration: unknown
+}
+
 // A view closed since has nothing to put back
 function isShownAgain({ tracks, snapshot }: DeletedTrack['shownIn'][number]) {
-  const { configuration } = snapshot as { configuration: unknown }
+  const { configuration } = snapshot as TrackSnapshot
   return (
     !isAlive(tracks) ||
-    getSnapshot<{ configuration: unknown }[]>(tracks).some(
-      t => t.configuration === configuration,
+    tracks.some(
+      (track: IAnyStateTreeNode) =>
+        getSnapshot<TrackSnapshot>(track).configuration === configuration,
     )
   )
 }

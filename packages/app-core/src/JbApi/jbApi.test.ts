@@ -819,7 +819,9 @@ describe('waitReady', () => {
       snackbarMessages: [deleted(), deleted(), failed()],
     } as unknown as AbstractSessionModel & { snackbarMessages: unknown[] }
     const settle = waitReady(5000, noisy)
-    setTimeout(() => noisy.snackbarMessages.splice(2, 1, failed()), 500)
+    setTimeout(() => {
+      noisy.snackbarMessages[2] = failed()
+    }, 500)
     expect((await drained(settle)).notifications).toEqual([
       { level: 'info', message: 'Deleted GC' },
       { level: 'info', message: 'Deleted GC' },
@@ -836,10 +838,9 @@ describe('waitReady', () => {
     const settle = waitReady(10_000, noisy)
     setTimeout(() => toasts.push({ message: 'saved', level: 'info' }), 500)
     // notified again, which replaces the entry
-    setTimeout(
-      () => toasts.splice(0, 1, { message: 'saved', level: 'info' }),
-      1500,
-    )
+    setTimeout(() => {
+      toasts[0] = { message: 'saved', level: 'info' }
+    }, 1500)
     setTimeout(() => toasts.splice(0), 6500)
     expect((await drained(settle)).notifications).toEqual([
       { level: 'info', message: 'saved' },
