@@ -696,6 +696,41 @@ describe('SARS-CoV-2 NC_045512.2 ORF1ab, a gene with two CDS and no mRNA', () =>
     ).toEqual(['ORF1ab polyprotein', 'ORF1a polyprotein'])
   })
 
+  const cdsNames = async (record: string) =>
+    gene(await readRecord(record, refName, 29903))
+      .get('subfeatures')
+      ?.map(f => f.get('name'))
+
+  test('each CDS is named for its protein, since the gene names both', async () => {
+    expect(await cdsNames(text)).toEqual([
+      'ORF1ab polyprotein',
+      'ORF1a polyprotein',
+    ])
+  })
+
+  test('two CDS of one product keep the gene’s name', async () => {
+    expect(
+      await cdsNames(text.replace('ORF1a polyprotein', 'ORF1ab polyprotein')),
+    ).toEqual(['ORF1ab', 'ORF1ab'])
+  })
+
+  // export writes the gene symbol as the /label of a CDS that has none
+  test.each([
+    ['neither CDS has a /label', text, 'ORF1ab polyprotein'],
+    [
+      'one CDS has a /label',
+      text.replace('/ribosomal_slippage', '/label="replicase"'),
+      'replicase',
+    ],
+  ])('the names survive an export where %s', async (_, record, first) => {
+    const names = [first, 'ORF1a polyprotein']
+    expect(await cdsNames(record)).toEqual(names)
+    const exported = await exportRecord(
+      await readRecord(record, refName, 29903),
+    )
+    expect(await cdsNames(exported)).toEqual(names)
+  })
+
   test('export writes each CDS with its own location and qualifiers, and reads back the same', async () => {
     const found = await readRecord(text, refName, 29903)
     const exported = await exportRecord(found)
@@ -923,4 +958,44 @@ describe('a gene with two spliced CDS and no mRNA, saved from a GenBank track', 
     expect([ids[1], ids[3]]).toEqual([ids[0], ids[2]])
     expect(ids[0]).not.toBe(ids[2])
   })
+})
+
+test('each of two mRNAs that both fit two CDS takes one of them', async () => {
+  const isoform = (n: number) => [
+    entry('mRNA', '1..300', ['/gene="abc"']),
+    entry('CDS', '10..99', [
+      '/gene="abc"',
+      `/product="ABC isoform ${n}"`,
+      `/protein_id="P${n}"`,
+    ]),
+  ]
+  const [first, second] = [isoform(1), isoform(2)]
+  const found = await readRecord(
+    genbank(
+      'LOCUS       TEST                     300 bp    DNA     linear   PLN 01-JAN-2026',
+      'TEST.1',
+      [
+        entry('gene', '1..300', ['/gene="abc"']),
+        first[0]!,
+        second[0]!,
+        first[1]!,
+        second[1]!,
+      ],
+    ),
+    'TEST.1',
+    300,
+  )
+  const [gene] = found.filter(f => f.get('type') === 'gene')
+  expect(
+    gene!.get('subfeatures')!.map(f => [
+      f.get('type'),
+      f
+        .get('subfeatures')!
+        .filter(sub => sub.get('type') === 'CDS')
+        .map(sub => sub.get('name')),
+    ]),
+  ).toEqual([
+    ['mRNA', ['ABC isoform 1']],
+    ['mRNA', ['ABC isoform 2']],
+  ])
 })
