@@ -1,5 +1,5 @@
 import { clipBlock } from '../blockClipUtils.ts'
-import { makeBpMapper, spanLeft } from '../canvas2dUtils.ts'
+import { MAX_CANVAS_DIM_PX, makeBpMapper, spanLeft } from '../canvas2dUtils.ts'
 import {
   MIN_RECT_WIDTH_PX,
   SPARSE_RECT_MIN_WIDTH_PX,
@@ -104,6 +104,19 @@ test('paints one rect per instance at its row band, genomic span and color', () 
     { x: 100, y: 0, w: 100, h: 20, fillStyle: abgrToCssRgba(RED) },
     { x: 500, y: 20, w: 100, h: 20, fillStyle: abgrToCssRgba(BLUE) },
   ])
+})
+
+test('rows snap to the scale of a backing store past the canvas cap', () => {
+  const tall = { ...frame, canvasHeight: 3 * MAX_CANVAS_DIM_PX }
+  const spans = channels([10], [20], [1], [RED])
+  const { ctx, calls } = mockCtx()
+  spanMark.paintBlock(ctx, spans, block, tall, params)
+  // one store px is 3 CSS px, so the row's 20..40 lands on 21..39
+  expect(calls).toMatchObject([{ y: 21, h: 18 }])
+  expect(spanMark.ink!(spans, block, tall, params, 0)).toMatchObject({
+    top: 21,
+    height: 18,
+  })
 })
 
 // A sub-minimum span is widened by extendToMinWidth, anchored on its start edge
