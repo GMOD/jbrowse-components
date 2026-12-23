@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { YSCALEBAR_LABEL_OFFSET } from '@jbrowse/display-ui'
 import { act, fireEvent, render } from '@testing-library/react'
 
@@ -190,4 +192,40 @@ describe('over the sidebar', () => {
       jest.useRealTimers()
     }
   })
+})
+
+test('a new mark list gets a fresh canvas, and the same list keeps it', () => {
+  const show = { marks: (_marks: []) => {}, again: () => {} }
+  const model = makeModel()
+  function Host() {
+    const [marks, setMarks] = useState<[]>([])
+    const [, setCount] = useState(0)
+    show.marks = setMarks
+    show.again = () => {
+      setCount(n => n + 1)
+    }
+    return (
+      <ScorePlotChrome
+        model={model}
+        marks={marks}
+        testid="score-plot"
+        findHit={() => undefined}
+        tooltip={() => null}
+      />
+    )
+  }
+  const { container } = render(<Host />)
+  const canvas = () => container.querySelector('canvas')
+  const first = canvas()
+  expect(first).not.toBeNull()
+
+  act(() => {
+    show.again()
+  })
+  expect(canvas()).toBe(first)
+
+  act(() => {
+    show.marks([])
+  })
+  expect(canvas()).not.toBe(first)
 })

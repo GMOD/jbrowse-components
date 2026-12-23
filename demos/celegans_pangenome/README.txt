@@ -212,6 +212,15 @@ Lifted-over genes
   A lifted gene is a projection of the ce11 model, not an annotation of the
   strain: a gene the strain has and ce11 lacks is in neither file.
 
+Strains as rows
+---------------
+
+  rows/celegans_rows.pif.gz (+ .csi)        ce11, CB4856, CB4852 and DL238, every
+                                            pair aligned with minimap2 -cx asm20
+                                            --secondary=no and indexed with
+                                            jbrowse make-pif, for a stack that
+                                            joins each genome to the next
+
 Reproduce
 ---------
 

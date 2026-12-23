@@ -7,7 +7,6 @@ import {
 } from '../specs/graph-ecoli.ts'
 import { GRAPH_DRAWN } from '../specs/graph-fixtures.ts'
 import { hprcClusterFixtures } from '../specs/graph-hprc.ts'
-import { cactusVideoFixtures } from '../specs/pangenome_cactus.ts'
 import {
   cascade,
   displayReady,
@@ -28,6 +27,7 @@ const {
   strainLaunchNode: PGGB_STRAIN_NODE,
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
   graphTrackId: PGGB_GRAPH_TRACK,
+  rowsTrackId: PGGB_ROWS_TRACK,
 } = pggbVideoFixtures
 
 // K12 with its genes and the graph's genotype band, nothing of the graph
@@ -51,24 +51,6 @@ const pggbTourStart = sessionSpec(PGGB_CONFIG, {
   ],
 })
 
-const cactusTourStart = sessionSpec(cactusVideoFixtures.config, {
-  sessionTracks: [
-    cactusVideoFixtures.genesTrack,
-    cactusVideoFixtures.variantsTrack,
-  ],
-  views: [
-    {
-      type: 'LinearGenomeView',
-      assembly: 'K12',
-      loc: cactusVideoFixtures.tourWindow,
-      tracks: [
-        { trackId: 'K12_genes', type: 'LinearBasicDisplay', height: 70 },
-        cactusVideoFixtures.genotypeBand,
-      ],
-    },
-  ],
-})
-
 const GRAPH_WORKFLOW = 'Add pangenome graph track'
 const WALKS_FILE_TYPE = 'Haplotype walks (.walks.gz)'
 const URL_INPUT = '[data-testid="urlInput"]'
@@ -77,7 +59,7 @@ const TRACK_NAME_INPUT = '[data-testid="graph-track-name-input"]'
 const WORDMARK = '[aria-label="JBrowse"]'
 
 // File → Open track... → Add pangenome graph track, the form, Submit: the one
-// way both E. coli pages load a graph, each field read off the page's own fence
+// way in the app to load a graph, each field read off the page's own fence
 // through `pageFenceText`. It ends AT Submit, since
 // `finishAddTrack` dismisses the widget itself.
 function addGraphTrackSteps(json: string): VideoStep[] {
@@ -141,13 +123,9 @@ const CLOSE_VIEW = 'button[aria-label="Close view"]'
 // The view header's drawer toggle, whose title says which way it goes.
 const OPEN_SELECTOR = 'button[title="Open track selector"]'
 const CLOSE_SELECTOR = 'button[title="Close track selector"]'
-// The config's own all-vs-all, as the reader's track list names it.
-const AVA_TRACK = 'ecoli_pggb_ava'
-const AVA_ENTRY = `[data-testid="htsTrackLabel-Tracks,${AVA_TRACK}"]`
-const AVA_PAIRWISE_DRAWN = displayReady(`${AVA_TRACK}-LGVSyntenyDisplay`)
-const AVA_LANES_DRAWN = displayReady(`${AVA_TRACK}-MultiWaySyntenyDisplay`)
+const ROWS_ENTRY = `[data-testid^="htsTrackLabel-"][data-testid$=",${PGGB_ROWS_TRACK}"]`
+const ROWS_DRAWN = displayReady(`${PGGB_ROWS_TRACK}-MultiWaySyntenyDisplay`)
 const SMALL_SITES = cascade('menuitem', 'Show small sites')
-const LANES_DISPLAY = cascade('menuitem', 'Multi-way synteny display')
 
 export const pangenomeVideos: VideoSpec[] = [
   {
@@ -194,71 +172,22 @@ export const pangenomeVideos: VideoSpec[] = [
     ],
     tailMs: 2500,
   },
-  // Filmed on the IS1 element past flhD, the page's own graph figure's locus. A
-  // Minigraph-Cactus graph caps a segment at 1024 bp, so the private stretch
-  // arrives as one node where a pggb cut of the same event draws a chain.
-  {
-    name: 'pangenome_cactus/subgraph_launch',
-    description:
-      "The Minigraph-Cactus graph into an empty K12 session: add the page's track through the graph form, which opens as the graph of the window, then select the IS1 element past flhD on the scale bar and zoom to it, where the graph cuts again",
-    goal: 'Load a Minigraph-Cactus graph into K12 and read it at IS1',
-    url: cactusTourStart,
-    // the app stood at 621 before the genotype band's ~110px, and 890 left
-    // 90 px of it below the frame at its tallest
-    viewportHeight: 980,
-    readySelector: K12_GENES_READY,
-    readyTimeout: 120000,
-    steps: [
-      ...addGraphTrackSteps(cactusVideoFixtures.segmentsTrackJson),
-      {
-        type: 'waitForSelector',
-        selector: GRAPH_DRAWN,
-        timeout: 180000,
-        cut: true,
-      },
-      { type: 'hover', selector: WORDMARK, hold: 0 },
-      {
-        type: 'delay',
-        ms: 2600,
-        say: 'The graph draws under the genes, cut from the window on screen',
-      },
-      ...zoomToSteps(
-        cactusVideoFixtures.locusWindow,
-        'Select the IS1 element past flhD and zoom to it',
-      ),
-      { type: 'waitForAppSettled', timeout: 120000, cut: true },
-      {
-        type: 'waitForSelector',
-        selector: GRAPH_DRAWN,
-        timeout: 120000,
-      },
-      { type: 'hover', selector: WORDMARK, hold: 0 },
-      {
-        type: 'delay',
-        ms: 3000,
-        say: 'At IS1 the graph re-cuts: the element is one node the other strains skip',
-      },
-    ],
-    tailMs: 2500,
-  },
   // The route the page gives, step for step. The fold draws the 93 bp node
   // into its arc, so small sites go on from the track menu before the
   // right-click can find it. The node's menu (Node details, Highlight in K12,
   // Open in CFT073, Open in K12 around this node) offers no Replace current
   // view, so the K12 view is closed on camera once CFT073's has arrived under
-  // it. CFT073's genes alone are ssuE beside pyrD, so the config's all-vs-all
-  // goes on as lanes, at their defaults, to show what sits between them in
-  // every other strain.
+  // it. CFT073's genes alone are ssuE beside pyrD, so the strains as rows go
+  // on to show what sits between them in every other strain.
   {
     name: 'pangenome/pggb_out_to_strain',
     description:
-      "A CFT073 allele opened on CFT073's own coordinates: show small sites on the graph's arc past K12's elfA to ycbF, right-click its node and take Open in CFT073, close the K12 view, and turn on the all-vs-all synteny as multi-way lanes, where every other strain's lane holds the seven genes CFT073 lacks",
+      "A CFT073 allele opened on CFT073's own coordinates: show small sites on the graph's arc past K12's elfA to ycbF, right-click its node and take Open in CFT073, close the K12 view, and turn on the strains as rows, where every other strain's row holds the seven genes CFT073 lacks",
     goal: 'Open a graph allele on its own strain',
     url: PGGB_STRAIN_LAUNCH,
-    // K12's view stands at 710px and CFT073's with its lanes at 591, but the
-    // menus run lower: the Show submenu to 884, the node's menu to 795 and the
-    // Display types submenu's Multi-way row to 798. Arriving under K12's,
-    // CFT073's view runs off the frame's foot until the close lifts it.
+    // K12's view stands at 710px, but the menus run lower: the Show submenu to
+    // 884 and the node's menu to 795. Arriving under K12's, CFT073's view runs
+    // off the frame's foot until the close lifts it.
     viewportHeight: 900,
     readySelector: GRAPH_DRAWN,
     readyTimeout: 120000,
@@ -310,37 +239,21 @@ export const pangenomeVideos: VideoSpec[] = [
       {
         type: 'click',
         selector: OPEN_SELECTOR,
-        say: 'Turn on the all-vs-all synteny as lanes',
+        say: 'Turn on the strains as rows',
         hold: 700,
       },
-      { type: 'waitForSelector', selector: AVA_ENTRY },
+      { type: 'waitForSelector', selector: ROWS_ENTRY },
       { type: 'delay', ms: 700 },
-      { type: 'click', selector: AVA_ENTRY, hold: 0 },
+      { type: 'click', selector: ROWS_ENTRY, hold: 0 },
       {
         type: 'waitForSelector',
-        selector: AVA_PAIRWISE_DRAWN,
+        selector: ROWS_DRAWN,
         timeout: 180000,
         cut: true,
       },
       { type: 'click', selector: CLOSE_SELECTOR, hold: 0 },
       { type: 'waitForAppSettled', timeout: 120000, cut: true },
-      {
-        type: 'click',
-        selector: trackMenu(AVA_TRACK),
-        hold: 700,
-      },
-      ...menuCascade(['Display types', 'Multi-way synteny display']),
-      { type: 'click', selector: LANES_DISPLAY, hold: 0 },
-      {
-        type: 'waitForSelector',
-        selector: AVA_LANES_DRAWN,
-        timeout: 180000,
-        cut: true,
-      },
-      { type: 'waitForAppSettled', timeout: 120000, cut: true },
-      // the menu icon keeps focus, and its tooltip, once the cascade closes
       { type: 'click', selector: WORDMARK, hold: 0 },
-      { type: 'waitForText', text: 'Track menu', hidden: true },
       {
         type: 'delay',
         ms: 3500,

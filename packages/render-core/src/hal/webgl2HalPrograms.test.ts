@@ -18,6 +18,8 @@ function fakeContext() {
     textures: [] as object[],
     drawn: [] as unknown[],
     units: [] as Map<number, unknown>[],
+    lost: false,
+    loseOnCompile: false,
   }
   let unit = 0
   let lastSource = ''
@@ -29,7 +31,7 @@ function fakeContext() {
     NO_ERROR: 0,
     getParameter: () => 8192,
     getError: () => 0,
-    isContextLost: () => false,
+    isContextLost: () => log.lost,
     createShader: () => ({}),
     shaderSource: (shader: object, source: string) => {
       handles.set(shader, source)
@@ -37,15 +39,16 @@ function fakeContext() {
     },
     compileShader: () => {
       log.compiles.push(lastSource)
+      log.lost ||= log.loseOnCompile
     },
     getShaderParameter: (shader: object) =>
-      !handles.get(shader)?.includes('broken'),
-    getShaderInfoLog: () => 'broken on purpose',
+      log.lost ? null : !handles.get(shader)?.includes('broken'),
+    getShaderInfoLog: () => (log.lost ? null : 'broken on purpose'),
     createProgram: () => {
       log.programs++
       return {}
     },
-    getProgramParameter: () => true,
+    getProgramParameter: () => (log.lost ? null : true),
     deleteProgram: () => {
       log.deletedPrograms++
     },
@@ -236,3 +239,20 @@ test('a HAL whose first pass cannot build constructs, and its draw reports a fla
   expect(reported).toHaveLength(1)
   expect(reported.every(isGpuContextLostError)).toBe(true)
 })
+
+test.each(['before', 'during'])(
+  'a context lost %s the first draw of a pass reports no shader error',
+  async when => {
+    const { canvas, log } = fakeContext()
+    const hal = await WebGL2Hal.create(canvas, [pass('span')])
+    const reported: Error[] = []
+    hal.setErrorHandler(e => {
+      reported.push(e)
+    })
+    log.lost = when === 'before'
+    log.loseOnCompile = when === 'during'
+    drawEach(hal, ['span'])
+    expect(reported).toEqual([])
+    expect(log.drawn).toEqual([])
+  },
+)

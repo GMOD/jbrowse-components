@@ -31,9 +31,10 @@ export function createDisplayTestEnvironment<T>({
   // report the jest gate exists to catch.
   console.warn = jest.fn()
   const mockRpcCall: jest.Mock = jest.fn(rpcCall)
-  const { createDisplay, pluginManager, trackConfig } = createKitEnvironment<T>(
-    { ...options, rpcCall: mockRpcCall },
-  )
+  const { createDisplay, pluginManager } = createKitEnvironment<T>({
+    ...options,
+    rpcCall: mockRpcCall,
+  })
   return {
     createDisplay: (...args: Parameters<typeof createDisplay>) => ({
       ...createDisplay(...args),
@@ -41,6 +42,5 @@ export function createDisplayTestEnvironment<T>({
     }),
     mockRpcCall,
     pluginManager,
-    trackConfig,
   }
 }

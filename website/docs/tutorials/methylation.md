@@ -254,6 +254,7 @@ The [alignments track guide](/docs/user_guides/alignments_track#grouping-reads)
 covers the Group-by dialog:
 
 ```bash
+# add --ignore-read-groups if the BAM has no read group naming the VCF's sample
 whatshap haplotag --reference reference.fa -o haplotagged.bam phased.vcf.gz reads.bam
 samtools index haplotagged.bam
 ```

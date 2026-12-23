@@ -5,7 +5,6 @@ import {
 } from '@jbrowse/core/configuration'
 import { FileSelector } from '@jbrowse/core/ui'
 import CodeIcon from '@mui/icons-material/Code'
-import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import { IconButton, MenuItem, Paper, TextField, Tooltip } from '@mui/material'
 import { observer } from 'mobx-react'
 
@@ -18,6 +17,7 @@ import IntegerEditor from './IntegerEditor.tsx'
 import JsonEditor from './JsonEditor.tsx'
 import NumberEditor from './NumberEditor.tsx'
 import NumberMapEditor from './NumberMapEditor.tsx'
+import ResetButton from './ResetButton.tsx'
 import StringArrayEditor, {
   ExpressionArrayEditor,
 } from './StringArrayEditor.tsx'
@@ -196,9 +196,6 @@ const SlotEditor = observer(function SlotEditor({
   const ValueComponent: React.ComponentType<any> = callbackMode
     ? CallbackEditor
     : valueComponents[type]
-  const resetLabel = slot.resetsToBase
-    ? "Reset to the track's config"
-    : 'Reset to default'
   return (
     <Paper className={classes.paper}>
       <div className={classes.paperContent}>
@@ -206,16 +203,7 @@ const SlotEditor = observer(function SlotEditor({
       </div>
       {modified ? (
         <div className={classes.resetButton}>
-          <Tooltip title={resetLabel}>
-            <IconButton
-              aria-label={resetLabel}
-              onClick={() => {
-                slot.set(slot.resetValue)
-              }}
-            >
-              <RestartAltIcon />
-            </IconButton>
-          </Tooltip>
+          <ResetButton slot={slot} />
         </div>
       ) : null}
       {callback ? (

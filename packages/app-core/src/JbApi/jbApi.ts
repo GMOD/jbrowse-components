@@ -300,7 +300,7 @@ function isInitializing(v: ViewSelf) {
 }
 
 const INITIALIZING_REASON =
-  "the view waits for a measured width and its assembly's regions, and a hidden or minimized window never measures one"
+  "the view waits for a measured width and its assembly's regions, and a tab not showing or a hidden or minimized window never measures one"
 
 function viewPhase(v: ViewSelf) {
   if (v.error !== undefined) {

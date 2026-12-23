@@ -103,6 +103,11 @@ Every Launch dialog offers a **window size** (padding added to every panel) and
 **horizontally flip inverted targets**. Unflipped, an inverted panel's
 coordinates run right to left.
 
+In a stack, a selection on another genome's row and **Replace current view** in
+the dialog stack the genomes around that one instead:
+
+<Video src="/media/synteny/ecoli_roundtrip.mp4" caption="Launch over a K12 window opens a stack anchored on K12; a drag on the Sakai row re-anchors it on Sakai." />
+
 ## Navigating each panel
 
 Each genome panel is a full linear genome view and, by default, is controlled

@@ -222,6 +222,8 @@ one.
 
 <Figure caption="The menu a drag across the rows raises, listing each strain the drag covers." src="/img/maf_row_menu.png" />
 
+<Video src="/media/synteny/maf_row_synteny.mp4" caption="A drag across the MAF rows, the menu listing the strains it covers, and the synteny view one entry opens." />
+
 ## Row layout and the species tree
 
 The sidebar at the left shows the species labels, drawn as a dendrogram when the

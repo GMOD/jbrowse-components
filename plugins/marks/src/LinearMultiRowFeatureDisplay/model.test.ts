@@ -1,13 +1,13 @@
 import { Suspense, createElement } from 'react'
 
 import { mergeConfSettings } from '@jbrowse/core/configuration'
-import { getSession } from '@jbrowse/core/util'
+import { getSession, stripTrackIds } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
 import { DEFAULT_MARK_COLOR, colorAt } from '@jbrowse/core/util/markEncoding'
 import { colorSettingOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
-import { getSnapshot, onPatch } from '@jbrowse/mobx-state-tree'
+import { applySnapshot, getSnapshot, onPatch } from '@jbrowse/mobx-state-tree'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { paintedColorNode } from '../LinearMarkDisplay/inheritedColor.ts'
@@ -25,6 +25,7 @@ import { createTestEnvironment } from './testEnv.ts'
 import type { LinearMultiRowFeatureDisplayModel } from './model.ts'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Feature } from '@jbrowse/core/util'
+import type { TrackSnapshot } from '@jbrowse/core/util/tracks'
 
 const PAINTING = features([
   { sample: 'mom', start: 0, end: 400 },
@@ -165,7 +166,7 @@ function renderQueuedDialog(
 
 test('dismissing the unasked picker chooses one row, written to the track config, so a reload or another instance draws it with no dialog', async () => {
   const env = createTestEnvironment({})
-  const model = env.createDisplay().display
+  const { display: model, view } = env.createDisplay()
   const queueDialog = jest.spyOn(getSession(model), 'queueDialog')
   loaded(model)
   renderQueuedDialog(model, queueDialog)
@@ -175,10 +176,12 @@ test('dismissing the unasked picker chooses one row, written to the track config
   expect(model.drawsRows).toBe(false)
   expect(model.rowsHint).toBeUndefined()
 
-  const sibling = env.createDisplay().display
-  const siblingAsked = jest.spyOn(getSession(sibling), 'queueDialog')
+  queueDialog.mockClear()
+  const shown = getSnapshot<TrackSnapshot[]>(view.tracks)
+  applySnapshot(view.tracks, [...shown, ...stripTrackIds(shown)])
+  const sibling: LinearMultiRowFeatureDisplayModel = view.tracks[1].displays[0]
   loaded(sibling)
-  expect(siblingAsked).not.toHaveBeenCalled()
+  expect(queueDialog).not.toHaveBeenCalled()
   expect(sibling.drawsRows).toBe(false)
   expect(sibling.rowsHint).toBeUndefined()
 

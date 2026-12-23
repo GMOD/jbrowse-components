@@ -645,6 +645,137 @@ check("a gap in the assembly is counted (HG02818.1 at F8)",
       gene_rows.gap_in("ACGT" * 10 + "N" * 376_003), 376_003)
 check("a few unknown bases are not a gap", gene_rows.gap_in("ACGT" * 10 + "N" * 50), 0)
 
+# assembly_gene_rows.py: the same rows from any assemblies
+sys.path.insert(0, "scripts")
+assembly_rows = load("scripts/assembly_gene_rows.py", "assembly_gene_rows")
+with tempfile.TemporaryDirectory() as folder:
+    slices = os.path.join(folder, "slices.fa")
+    with open(slices, "w") as fh:
+        fh.write(">chr2L:101-104 length=900\nACGT\n")
+    with open(f"{slices}.fai", "w") as fh:
+        fh.write("chr2L:101-104\t4\t26\t4\t5\n")
+    check("a slice named by its place keeps it, and the size of its contig",
+          assembly_rows.contigs(slices)["chr2L:101-104"],
+          {"contig": "chr2L", "offset": 100, "length": 4, "whole": 900})
+    gff = os.path.join(folder, "genes.gff3")
+    with open(gff, "w") as fh:
+        for kind, start, end, tags in (
+                ("gene", 1, 900, "ID=g;Name=TRX 3"),
+                ("mRNA", 1, 900, "ID=short;Parent=g"), ("exon", 1, 90, "Parent=short"), ("CDS", 1, 90, "Parent=short"),
+                ("mRNA", 1, 900, "ID=long;Parent=g"), ("exon", 1, 200, "Parent=long"), ("exon", 800, 900, "Parent=long"),
+                ("CDS", 11, 200, "Parent=long"), ("CDS", 800, 850, "Parent=long")):
+            fh.write(f"c\tx\t{kind}\t{start}\t{end}\t.\t+\t.\t{tags}\n")
+    models = assembly_rows.gene_models(gff, "c", 0, 1000)
+    check("a gene is its transcript with the most coding bases, under a name with no space",
+          [(m["name"], m["exons"], m["coding"]) for m in models],
+          [("TRX_3", [(0, 200), (799, 900)], (10, 850))])
+known = {"G": {"coding": (0, 1000), "intron": 1000, "home": (None, None), "alike": "G", "least": 0.5}}
+check("a transcript given in a file is drawn where the row lost exons of it (Nnt in mm39)",
+      gene_rows.read_hit("\t".join(["G", "1500", "0", "1500", "+", "ctg", "9999", "0", "1700", "0", "0", "60",
+                                    "de:f:0.002", "cg:Z:500=600N300I700="]),
+                         {"offset": 0, "contig": "ctg"}, known) is not None, True)
+
+
+def stopped(call, *args):
+    """The sentence a call exits with, or what it returned."""
+    try:
+        return call(*args)
+    except SystemExit as end:
+        return end.code
+
+
+def rows_run(*argv):
+    sys.argv = ["assembly_gene_rows.py", *argv]
+    return stopped(assembly_rows.main)
+
+
+def called(name, start, identity=1.0):
+    return {"name": name, "start": start, "identity": identity}
+
+
+def panel_row(genes, outside=(), repeated=()):
+    return {"genes": genes, "called": [*genes, *outside], "repeated": repeated}
+
+
+TOP = panel_row([called("Cyp28d2", 10), called("Cyp28d1", 20)])
+check("a copy past a region that ends in the repeat is said to be left out "
+      "(Cyp28d1 in fly B4, chr2L:5,197,000-5,212,000)",
+      assembly_rows.doubts(panel_row(TOP["genes"], [called("Cyp28d1", 40)], ["right"]), TOP),
+      ["has another copy of Cyp28d1 outside its row, which is not counted. "
+       "Start or stop the region further out"])
+check("a gene the reference also has outside the region is not",
+      assembly_rows.doubts(panel_row(TOP["genes"], [called("Cyp28d1", 40)]),
+                           panel_row(TOP["genes"], [called("Cyp28d1", 90)])), [])
+check("an end that is there again in part is said, where no gene shows it",
+      [d.split(",")[0] for d in assembly_rows.doubts(panel_row(TOP["genes"], (), ["left", "right"]), TOP)],
+      ["has the left and right end of the region again in part"])
+check("a further match beside a closer copy is counted, and said to be in doubt",
+      [d.split(",")[0] for d in assembly_rows.doubts(
+          panel_row([called("G", 10), called("G", 99, 0.95)]), TOP)],
+      ["has a G at 100 that matches its transcript at 95.0% beside a closer copy"])
+assembly_rows.run = lambda *_: "".join(
+    "\t".join(map(str, (side, 5000, first, 5000, "+", "c", 90_000, at, at + 5000 - first, matched, 5000, 60))) + "\n"
+    for side, first, at, matched in (("left", 0, 1000, 4990), ("right", 0, 11_000, 4993), ("right", 790, 18_000, 4202)))
+assembly_rows.cut = lambda name, fasta, sequence, start, end, out: {"start": start, "end": end}
+check("and its second place is noticed though 84% as long",
+      assembly_rows.find("B4", "B4.fa", "ends.fa", "."), {"start": 1000, "end": 16_000, "repeated": ["right"]})
+assembly_rows = load("scripts/assembly_gene_rows.py", "assembly_gene_rows")
+
+# Each of these ran to the end with a wrong answer, or stopped with a traceback
+with tempfile.TemporaryDirectory() as folder:
+    def put(name, body, how=open):
+        path = os.path.join(folder, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with how(path, "wt") as fh:
+            fh.write(body)
+        return path
+
+    ref, one, two = (put(name, ">c\nACGT\n") for name in ("ref.fa", "a/genome.fa", "b/genome.fa"))
+    genes = put("genes.gff3", "1\tx\tgene\t1\t4\t.\t+\t.\tID=g\n")
+    orphan = put("orphan.gff3", "c\tx\texon\t1\t4\t.\t+\t.\tID=e\n")
+    zipped = put("zipped.fa.gz", ">c\nACGT\n", gzip.open)
+    raw = put("raw.fa", ">NM_1.1 Mus musculus\nACGT\n")
+    shutil.which, which = lambda tool: tool, shutil.which
+    given = ("--reference", ref, "--genes", genes)
+    for what, argv, sentence in (
+            ("two files of one name", ("c:1-4", one, two, *given),
+             "error: two rows are named genome. Give each its own name as NAME=FILE"),
+            ("a file named as the reference is", ("c:1-4", f"ref={one}", *given),
+             "error: two rows are named ref. Give each its own name as NAME=FILE"),
+            ("a name with a slash", ("c:1-4", f"C57BL/6NJ={one}", *given),
+             "error: the name C57BL/6NJ has a /, which the address of a file cannot hold. Give another as NAME=FILE"),
+            ("a region with no ends", ("c", one, *given),
+             "error: c is not a region. Write it as CONTIG:START-END, such as chr2L:5,197,000-5,222,000"),
+            ("a region that ends before it starts", ("c:4-1", one, *given),
+             "error: c:4-1 has to start at 1 or later and end after its start"),
+            ("a missing file", ("c:1-4", "none.fa", *given), "error: there is no file none.fa"),
+            ("plain gzip", ("c:1-4", zipped, *given),
+             f"error: {zipped} is compressed with gzip. Unpack it, or compress it with bgzip instead")):
+        check(f"assembly_gene_rows.py names what is wrong: {what}", rows_run(*argv), sentence)
+    shutil.which = which
+    check("a GFF3 that names its sequences otherwise is refused, and not read as genes lost",
+          stopped(assembly_rows.gene_models, genes, "c", 0, 4),
+          f"error: {genes} has nothing on c. It names sequences 1. Its sequence names must be the reference FASTA's")
+    check("an exon with no Parent is named by its line",
+          stopped(assembly_rows.gene_models, orphan, "c", 0, 4),
+          f"error: line 1 of {orphan} has exon with no Parent. The script reads GFF3, where that tag names the transcript")
+    check("a transcript as NCBI serves it is refused for want of its coding stretch",
+          stopped(assembly_rows.given_transcripts, raw),
+          f"error: the header of NM_1.1 in {raw} does not say where its coding sequence is. "
+          "Add it, as in >NM_1.1 CDS=101-1300")
+
+# amy2b_rows.py: which copies of a repeat are joined, and in whose coordinates
+amy2b_rows = load("scripts/amy2b_rows.py", "amy2b_rows")
+check("copy i is joined to copy i, and the last also to each further copy (a beagle over Alfie)",
+      amy2b_rows.pairs(3, 6), [(0, 0), (1, 1), (2, 2), (2, 3), (2, 4), (2, 5)])
+check("an indel of 500 bp cuts a ribbon and one of 499 does not",
+      [(q, t) for q, t, *_ in amy2b_rows.cut([(10, "="), (500, "D"), (5, "="), (499, "I"), (5, "=")], 0, 100)],
+      [((0, 10), (100, 110)), ((10, 519), (610, 620))])
+check("AMY2B's coding sequence on canFam4 is 511 codons and a stop",
+      sum(max(0, min(b, amy2b_rows.CODING[1]) - max(a, amy2b_rows.CODING[0])) for a, b in amy2b_rows.EXONS), 512 * 3)
+check("a slice read from its other end is placed on its contig as deposited (the Mexican wolf)",
+      amy2b_rows.place({"start": 100, "length": 1000, "reversed": True}, 5, 10), (890, 895))
+
 # maf_to_bed.py: MafTabixAdapter reads column 6 as comma-separated
 # sample.chr:start:size:strand:srcSize:seq, and finds a block by the interval on
 # the line, which is row 0's. Pin the encoding and that a block becomes one line.

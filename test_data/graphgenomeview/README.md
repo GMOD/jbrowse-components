@@ -8,10 +8,9 @@ Backs the `pangenome/graph_rgfa` screenshot spec
 These configs live here:
 
 - `config.json` — K12 only, the minimal graph fixture. It is also the start
-  state of both E. coli paste tours (`pangenome/pggb_subgraph_launch` and
-  `pangenome_cactus/subgraph_launch`), which add `ecoli_pggb_walks` and
-  `ecoli_cactus_segments` from their own page's fence, so **give it no
-  `tracks`**. A tour supplies the K12 gene lane as a session track instead.
+  state of the E. coli graph tour (`pangenome/pggb_subgraph_launch`), which adds
+  `ecoli_pggb_walks` from its page's fence, so **give it no `tracks`**. The tour
+  supplies the K12 gene lane as a session track instead.
 - `hprc.json` — hg38 plus the HPRC release 2 graph, bubble, allele and callset
   tracks.
 - `ecoli_pangenome.json` — all five E. coli strains as assemblies, their gene
@@ -27,16 +26,12 @@ These configs live here:
 - `celegans_synteny_loci.json` — ce11, and the Lee et al. DL238 and MY2693
   contigs at the chrII bubble where DL238 has ~83 kb MY2693 lacks
   (`scripts/build_celegans_chrII_bubble.sh`).
-- `pangenome_mouse.json`, `pangenome_cattle.json`, `pangenome_rice.json`,
-  `pangenome_fly.json`, `pangenome_celegans.json` — one per tutorial page: the
-  reference, its minigraph graph, bubbles and alleles, the callset where there
-  is one, and the page's lane assemblies with their genes. Each searches gene
-  names through trix indexes in a `trix/` folder beside its graph's data on
-  jbrowse.org, built by `jbrowse text-index` over the config's gene tracks.
-- `pangenome_dog.json` — canFam4, its genes, and the dog Minigraph-Cactus
-  graph's walk file as a graph track and as lanes, with its bubbles, for
-  `tutorials/pangenome_dog.md`. It searches genes through the canFam4 hub's trix
-  index.
+- `pangenome_cattle.json`, `pangenome_rice.json`, `pangenome_celegans.json` —
+  one per tutorial page: the reference, its minigraph graph, bubbles and
+  alleles, the callset where there is one, and the page's lane assemblies with
+  their genes. Each searches gene names through trix indexes in a `trix/` folder
+  beside its graph's data on jbrowse.org, built by `jbrowse text-index` over the
+  config's gene tracks.
 
 Every `GfaTabixAdapter` track here lists `LinearGraphDisplay` first, so turning
 it on opens the graph, and `LinearBasicDisplay` second, the segments lane the

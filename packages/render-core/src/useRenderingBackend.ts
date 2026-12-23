@@ -10,8 +10,6 @@ import { onDeviceLost } from './gpuDevice.ts'
 import { RecoveryBudget } from './recoveryBudget.ts'
 import { useTabVisibilityRerender } from './useTabVisibilityRerender.ts'
 
-import type { RefObject } from 'react'
-
 // Auto-recovery from WebGL context loss. The browser force-loses the oldest
 // context when too many are live (and may never fire `webglcontextrestored`),
 // which strands the display on the GPU error overlay. We re-init a FEW times on
@@ -85,15 +83,34 @@ export {
   isGpuContextLostError,
 } from './gpuContextLostError.ts'
 
-/**
- * The display's recovery budget, created on first read. Reached through the ref
- * at every use site rather than unwrapped once in the hook body: the unwrapped
- * value is a fresh binding each render, so an effect closing over it has to
- * name it as a dependency, and then the effect re-subscribes on every render.
- * The ref itself is stable and needs no dependency.
- */
-function budgetOf(ref: RefObject<RecoveryBudget | null>) {
-  return (ref.current ??= new RecoveryBudget())
+interface RecoveryState {
+  /**
+   * True from a `webglcontextlost` until an init succeeds; gates auto-recovery,
+   * so a config or render-logic error is never retried.
+   */
+  contextLost: boolean
+  /**
+   * One budget across both loss families: a display renders on a single HAL
+   * rung at a time, and sharing it stops a display that flaps between the two
+   * from spending a fresh allowance on each.
+   */
+  budget: RecoveryBudget
+}
+
+// Per model rather than per component, as `renderError` is. A view scrolled
+// away mid-backoff mounts again on a banner with no canvas, so nothing else
+// would tell it of the loss; and a display that gave up stays given up, where
+// a fresh budget per mount would restart the evictions on every scroll back.
+const recoveryStates = new WeakMap<object, RecoveryState>()
+
+function recoveryOf(model: object) {
+  const known = recoveryStates.get(model)
+  if (known) {
+    return known
+  }
+  const state = { contextLost: false, budget: new RecoveryBudget() }
+  recoveryStates.set(model, state)
+  return state
 }
 
 function nodeAlive(model: unknown) {
@@ -187,16 +204,6 @@ export function useRenderingBackend<
   const [contextVersion, setContextVersion] = useState(0)
   const rendererRef = useRef<RenderingBackendType | null>(null)
 
-  // Set true the moment a `webglcontextlost` fires; gates auto-recovery so only
-  // a genuine context loss triggers it (not a config/render-logic error). The
-  // canvas often unmounts behind the error overlay before recovery runs, so
-  // recovery is driven by `renderError` (always observed) + this sticky flag,
-  // not by the canvas-bound listener.
-  const contextLostRef = useRef(false)
-  // One budget across both loss families, not one each: a display renders on a
-  // single HAL rung at a time, and sharing it stops a display that flaps
-  // between the two from spending a fresh allowance on each.
-  const budgetRef = useRef<RecoveryBudget | null>(null)
   const recoverTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   )
@@ -218,9 +225,7 @@ export function useRenderingBackend<
   }, [])
 
   // A DIFFERENT model on the same component is a re-init, so it needs the fresh
-  // canvas element every other re-init gets, plus a clean recovery history —
-  // inheriting the old display's spent budget would leave the new one unable
-  // to recover at all.
+  // canvas element every other re-init gets.
   //
   // Re-initializing on the element it was already using is a `dispose()` — which
   // unconfigures the canvas's WebGPU swap chain — racing a `create()` on the same
@@ -245,21 +250,20 @@ export function useRenderingBackend<
   const lastModelRef = useRef(model)
   if (lastModelRef.current !== model) {
     lastModelRef.current = model
-    contextLostRef.current = false
-    budgetOf(budgetRef).reset()
     setContextVersion(v => v + 1)
   }
 
   // What a genuine `webglcontextrestored` and a manual Retry both mean: the
   // trouble is over, so cancel what is pending and start a clean budget.
-  function startOver() {
+  const startOver = useCallback(() => {
     clearTimeout(lossReportTimerRef.current)
     lossReportTimerRef.current = undefined
     clearTimeout(recoverTimerRef.current)
     recoverTimerRef.current = undefined
-    contextLostRef.current = false
-    budgetOf(budgetRef).reset()
-  }
+    const recovery = recoveryOf(model)
+    recovery.contextLost = false
+    recovery.budget.reset()
+  }, [model])
 
   useEffect(() => {
     if (canvas) {
@@ -267,7 +271,7 @@ export function useRenderingBackend<
         // preventDefault is what permits `webglcontextrestored` at all; the timer
         // below is the wait for it
         e.preventDefault()
-        contextLostRef.current = true
+        recoveryOf(model).contextLost = true
         clearTimeout(lossReportTimerRef.current)
         lossReportTimerRef.current = setTimeout(() => {
           lossReportTimerRef.current = undefined
@@ -295,21 +299,24 @@ export function useRenderingBackend<
       }
     }
     return undefined
-  }, [canvas, model])
+  }, [canvas, model, startOver])
 
-  // The third site that resets the recovery state, alongside `retry()` and
-  // `onRestored`, and like them it cancels the pending backoff first. A timer
-  // armed for the model that left bumps `contextVersion` when it fires, which
-  // rebuilds a device, pipeline set and swap chain for a display with nothing
-  // wrong with it — and until it fires it occupies the one-pending-timer guard
-  // below, so the arriving model cannot arm the recovery it is owed.
-  useEffect(() => {
-    clearTimeout(recoverTimerRef.current)
-    recoverTimerRef.current = undefined
-  }, [model])
+  // A backoff cancelled before it fires, by an unmount or a model swap, was no
+  // attempt, so its charge goes back: the next mount is owed it. Left armed
+  // across a swap it would rebuild a display with nothing wrong with it.
+  useEffect(
+    () => () => {
+      if (recoverTimerRef.current !== undefined) {
+        clearTimeout(recoverTimerRef.current)
+        recoverTimerRef.current = undefined
+        recoveryOf(model).budget.refund()
+      }
+    },
+    [model],
+  )
 
   // Auto-recover a context-loss-induced error: re-init on bounded backoff. Gated
-  // on `contextLostRef` so non-GPU render errors are never auto-retried, and on
+  // on `contextLost` so non-GPU render errors are never auto-retried, and on
   // a one-pending-timer guard so it schedules at most one attempt at a time. The
   // budget is spent only when an attempt is actually scheduled, so a context
   // that keeps re-losing climbs to the cap then stops — never spins.
@@ -319,10 +326,10 @@ export function useRenderingBackend<
   // below. `exhausted` latches the give-up: recording past it every render
   // would let a lapsed window auto-recover a display that had given up.
   useEffect(() => {
-    const budget = budgetOf(budgetRef)
+    const { budget, contextLost } = recoveryOf(model)
     if (
       model.renderError &&
-      contextLostRef.current &&
+      contextLost &&
       !budget.exhausted &&
       recoverTimerRef.current === undefined &&
       budget.record(performance.now()) === 'recover'
@@ -338,11 +345,10 @@ export function useRenderingBackend<
     }
   })
 
-  // Clear any pending loss-report / auto-recovery timer on unmount.
+  // Clear any pending loss report on unmount.
   useEffect(
     () => () => {
       clearTimeout(lossReportTimerRef.current)
-      clearTimeout(recoverTimerRef.current)
     },
     [],
   )
@@ -361,7 +367,7 @@ export function useRenderingBackend<
   useEffect(
     () =>
       onDeviceLost(() => {
-        const budget = budgetOf(budgetRef)
+        const { budget } = recoveryOf(model)
         if (!budget.exhausted) {
           if (budget.record(performance.now()) === 'recover') {
             setContextVersion(v => v + 1)
@@ -436,7 +442,7 @@ export function useRenderingBackend<
             // Route HAL out-of-memory / over-device-limit allocation failures to
             // renderError so an over-large view shows an error overlay (with a
             // manual Retry) instead of a silently-blank canvas. Not gated on
-            // contextLostRef, so it never auto-retries — an OOM recurs on retry.
+            // contextLost, so it never auto-retries — an OOM recurs on retry.
             r.setErrorHandler(e => {
               if (!cancelled && nodeAlive(model)) {
                 model.setRenderError(e)
@@ -446,8 +452,18 @@ export function useRenderingBackend<
             // later non-GPU error isn't mistaken for a context loss. The attempt
             // counter is deliberately NOT reset here — a context that resolves
             // then immediately re-loses must keep climbing toward the cap rather
-            // than spin forever; only a real restore / manual retry resets it.
-            contextLostRef.current = false
+            // than spin forever. A give-up is over, though: only a canvas kept
+            // through its error gets here from one, by mounting again, and left
+            // latched it would swallow the next loss with no banner.
+            const recovery = recoveryOf(model)
+            recovery.contextLost = false
+            if (recovery.budget.exhausted) {
+              recovery.budget.reset()
+            }
+            // A canvas kept mounted through its error re-inits on the mount
+            // itself, and a backoff left armed would rebuild it a second time.
+            clearTimeout(recoverTimerRef.current)
+            recoverTimerRef.current = undefined
             if (nodeAlive(model)) {
               model.setRenderError(undefined)
               model.startRenderingBackend(r)

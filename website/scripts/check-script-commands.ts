@@ -46,8 +46,9 @@
 //
 // An unmarked fence is ignored completely. That is deliberate and not laziness:
 // several pages show a route their build script does not take (scrna_pseudobulk's
-// sinto/deeptools alternative and its ArchR and fragments routes), and those
-// have no script to be checked against.
+// samtools/deeptools alternative and its ArchR and fragments routes), and those
+// have no script to be checked against. scripts/run-tutorial-fences.ts runs
+// those of a page that has a test there.
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 

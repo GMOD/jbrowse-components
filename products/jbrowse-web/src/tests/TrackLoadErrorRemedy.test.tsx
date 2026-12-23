@@ -147,7 +147,7 @@ test('a file opened locally in an earlier session offers Choose the file again, 
 
     const dialog = within(await findByTestId('track_files_dialog', {}, delay))
     expect(dialog.getAllByText('(need to reload)')).toHaveLength(2)
-    fireEvent.click(dialog.getByText('All settings...'))
+    fireEvent.click(dialog.getByText('Track settings...'))
     await findByTestId('configEditor', {}, delay)
   })
 }, 40000)

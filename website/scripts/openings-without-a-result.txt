@@ -1,15 +1,7 @@
-tutorials/pangenome_arabidopsis.md
 tutorials/pangenome_arabidopsis_genes.md
-tutorials/pangenome_cactus.md
 tutorials/pangenome_cattle.md
-tutorials/pangenome_celegans.md
-tutorials/pangenome_dog.md
-tutorials/pangenome_ecoli.md
-tutorials/pangenome_fly.md
-tutorials/pangenome_mouse.md
 tutorials/pangenome_prepare_graph.md
 tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
 tutorials/rnaseq.md
-tutorials/scrna_pseudobulk.md
 tutorials/soybean_rhg1.md

@@ -49,6 +49,9 @@ interface Control {
   detailBytes: number | undefined
   threshold: number
   coarseHold: Promise<void> | undefined
+  detailHold: Promise<void> | undefined
+  coarseError: Error | undefined
+  detailError: Error | undefined
 }
 
 type CoarsePayload = { tag: string }
@@ -69,7 +72,25 @@ function makeStateModel(
         configuration: ConfigurationReference(configSchema),
       }),
     )
+    .volatile(() => ({
+      detailSetting: 0,
+      sharedSetting: 0,
+    }))
+    .actions(self => ({
+      setDetailSetting(n: number) {
+        self.detailSetting = n
+      },
+      setSharedSetting(n: number) {
+        self.sharedSetting = n
+      },
+    }))
     .views(self => ({
+      rpcProps() {
+        return { detail: self.detailSetting, shared: self.sharedSetting }
+      },
+      get coarseReadKey() {
+        return self.sharedSetting
+      },
       get gateEnabled() {
         return true
       },
@@ -86,17 +107,20 @@ function makeStateModel(
         control.detailCalls.push(needed)
         const byteLimit = self.resolvedByteLimit()
         return fetchEachRegion(self, needed, {
-          call: (): Promise<
+          call: async (): Promise<
             { tag: string; bytes?: number } | RegionTooLargeResult
           > => {
             const bytes = control.detailBytes
-            return Promise.resolve(
-              byteLimit !== undefined &&
-                bytes !== undefined &&
-                bytes > byteLimit
-                ? { regionTooLarge: true as const, bytes }
-                : { tag: 'detail', bytes },
-            )
+            const error = control.detailError
+            await control.detailHold
+            if (error) {
+              throw error
+            }
+            return byteLimit !== undefined &&
+              bytes !== undefined &&
+              bytes > byteLimit
+              ? { regionTooLarge: true as const, bytes }
+              : { tag: 'detail', bytes }
           },
           onResult: (_idx, result) => result.tag,
         })
@@ -108,7 +132,11 @@ function makeStateModel(
         control.coarseCalls.push(read)
         const bytes = control.coarseBytes
         const byteLimit = self.resolvedByteLimit()
+        const error = control.coarseError
         await control.coarseHold
+        if (error) {
+          throw error
+        }
         return byteLimit !== undefined &&
           bytes !== undefined &&
           bytes > byteLimit
@@ -142,6 +170,9 @@ function setup({
     detailBytes: undefined,
     threshold,
     coarseHold: undefined,
+    detailHold: undefined,
+    coarseError: undefined,
+    detailError: undefined,
   }
   const env = createDisplayTestEnvironment<TestDisplay>({
     trackType: 'FeatureTrack',
@@ -428,6 +459,17 @@ function holdCoarseReads(control: Control) {
   }
 }
 
+function holdDetailFetches(control: Control) {
+  let release = () => {}
+  control.detailHold = new Promise<void>(resolve => {
+    release = resolve
+  })
+  return () => {
+    control.detailHold = undefined
+    release()
+  }
+}
+
 async function readInFlight(display: TestDisplay, control: Control) {
   await waitFor(() => {
     expect(control.coarseCalls).toHaveLength(1)
@@ -539,4 +581,155 @@ describe('the tier arm takes the shared activity terms', () => {
     display.markCanvasDrawn()
     expect(display.displayPhase).toBe('ready')
   })
+})
+
+describe('painted under the tier', () => {
+  it('is not held pending by detail regions a setting left behind', async () => {
+    const { display, view } = setup()
+    view.zoomTo(1)
+    await settle(display)
+    view.zoomTo(100)
+    await settle(display)
+    display.markCanvasDrawn()
+    display.setDetailSetting(1)
+    await settle(display)
+    expect(display.staleSettingsDrawn).toBe(true)
+    expect(display.displayPhase).toBe('ready')
+    expect(display.painted).toBe(true)
+  })
+
+  it('is pending from a setting the summary reads until its re-read lands', async () => {
+    const { display, view, control } = setup()
+    view.zoomTo(100)
+    await settle(display)
+    display.markCanvasDrawn()
+    display.setSharedSetting(1)
+    expect(display.painted).toBe(false)
+    await settle(display)
+    expect(control.coarseCalls).toHaveLength(2)
+    expect(display.painted).toBe(true)
+  })
+})
+
+describe('a failed read', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('of the summary leaves no error over the detail that replaced it', async () => {
+    const { display, view, control } = setup()
+    control.coarseError = new Error('summary down')
+    const release = holdCoarseReads(control)
+    view.zoomTo(100)
+    await readInFlight(display, control)
+    view.zoomTo(1)
+    release()
+    await settle(display)
+    expect(display.coarseTierRead).toBeUndefined()
+    expect(display.error).toBeUndefined()
+
+    control.coarseError = undefined
+    view.zoomTo(100)
+    await settle(display)
+    expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+  })
+
+  it.each<[string, (d: TestDisplay, zoomTo: (n: number) => void) => void]>([
+    [
+      'setting',
+      display => {
+        display.setSharedSetting(1)
+      },
+    ],
+    [
+      'zoom',
+      (_display, zoomTo) => {
+        zoomTo(400)
+      },
+    ],
+  ])(
+    'of a summary a changed %s is about to replace does not stop the new read',
+    async (_name, change) => {
+      const { display, view, control } = setup()
+      control.coarseError = new Error('summary down')
+      const release = holdCoarseReads(control)
+      view.zoomTo(100)
+      await readInFlight(display, control)
+
+      control.coarseError = undefined
+      change(display, n => {
+        view.zoomTo(n)
+      })
+      release()
+      await waitFor(() => {
+        expect(display.coarseTierLoading).toBe(false)
+      })
+      expect(control.coarseCalls).toHaveLength(1)
+      expect(display.error).toBeUndefined()
+
+      await settle(display)
+      expect(control.coarseCalls).toHaveLength(2)
+      expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+    },
+  )
+
+  it('of the detail leaves no error over the summary that replaced it', async () => {
+    const { display, view, control } = setup()
+    control.detailError = new Error('detail down')
+    const release = holdDetailFetches(control)
+    view.zoomTo(1)
+    await waitFor(() => {
+      expect(control.detailCalls).toHaveLength(1)
+    })
+    view.zoomTo(100)
+    release()
+    await settle(display)
+    expect(display.error).toBeUndefined()
+    expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+
+    control.detailError = undefined
+    view.zoomTo(1)
+    await settle(display)
+    expect(display.regionPayloads.get(0)).toBe('detail')
+  })
+
+  it('of the tier on screen shows its error, and reads again once a setting clears it', async () => {
+    const { display, view, control } = setup()
+    control.coarseError = new Error('summary down')
+    view.zoomTo(100)
+    await settle(display)
+    await settle(display)
+    expect(display.displayPhase).toBe('error')
+    expect(control.coarseCalls).toHaveLength(1)
+
+    control.coarseError = undefined
+    display.setDetailSetting(1)
+    await settle(display)
+    expect(control.coarseCalls).toHaveLength(2)
+    expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+  })
+})
+
+it('a detail fetch ending while the summary is being read starts no second read', async () => {
+  const { display, view, control } = setup()
+  const releaseDetail = holdDetailFetches(control)
+  view.zoomTo(1)
+  await waitFor(() => {
+    expect(control.detailCalls).toHaveLength(1)
+  })
+  const releaseCoarse = holdCoarseReads(control)
+  view.zoomTo(100)
+  await readInFlight(display, control)
+  releaseDetail()
+  await waitFor(() => {
+    expect(display.regionPayloads.get(0)).toBe('detail')
+  })
+  jest.advanceTimersByTime(700)
+  releaseCoarse()
+  await settle(display)
+  expect(control.coarseCalls).toHaveLength(1)
 })

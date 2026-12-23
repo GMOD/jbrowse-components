@@ -96,7 +96,7 @@ export interface DisplayTestEnvironmentOptions {
   trackConfig?: Record<string, unknown>
   /**
    * Display **config** slots, written into the track config's own `displays`
-   * entry and referenced by id — not onto the display's session snapshot, where
+   * entry — not onto the display's session snapshot, where
    * a slot name is dropped in silence (ARCHITECTURE.md, "where a display's state
    * lives"). This is the only way to reach a slot with no setter.
    */
@@ -256,61 +256,65 @@ export function createDisplayTestEnvironment<T>({
   pluginManager.configure()
 
   const ViewModel = viewModel(pluginManager)
-  const trackConfig = pluginManager.pluggableConfigSchemaType('track').create(
-    {
-      type: trackType,
-      trackId: 'test_track',
-      assemblyNames: ['volvox'],
-      ...adapterTrackConfig(adapter),
-      ...(displayConfig
-        ? {
-            displays: [
-              { type: displayName, displayId: DISPLAY_ID, ...displayConfig },
-            ],
-          }
-        : {}),
-      ...extraTrackConfig,
-    },
-    { pluginManager },
-  )
-  const trackConfigs = [
-    trackConfig,
-    ...otherTracks.map(conf =>
-      pluginManager
-        .pluggableConfigSchemaType('track')
-        .create(
-          { type: trackType, assemblyNames: ['volvox'], ...conf },
-          { pluginManager },
-        ),
-    ),
-  ]
-  // as declared, before a test edits the live config
-  const baseTrackSnapshots = trackConfigs.map(
-    conf => getSnapshot(conf) as { trackId: string; [key: string]: unknown },
-  )
+  // Per display, so one test's edit does not reach the next through the track
+  function createSession() {
+    const trackConfig = pluginManager.pluggableConfigSchemaType('track').create(
+      {
+        type: trackType,
+        trackId: 'test_track',
+        assemblyNames: ['volvox'],
+        ...adapterTrackConfig(adapter),
+        ...(displayConfig
+          ? {
+              displays: [
+                { type: displayName, displayId: DISPLAY_ID, ...displayConfig },
+              ],
+            }
+          : {}),
+        ...extraTrackConfig,
+      },
+      { pluginManager },
+    )
+    const trackConfigs = [
+      trackConfig,
+      ...otherTracks.map(conf =>
+        pluginManager
+          .pluggableConfigSchemaType('track')
+          .create(
+            { type: trackType, assemblyNames: ['volvox'], ...conf },
+            { pluginManager },
+          ),
+      ),
+    ]
+    // as declared, before a test edits the live config
+    const baseTrackSnapshots = trackConfigs.map(
+      conf => getSnapshot(conf) as { trackId: string; [key: string]: unknown },
+    )
 
-  const Session = displayTestSessionModel({
-    viewModel: ViewModel,
-    rpcManager: { call: rpcCall },
-    assemblyManager: testAssemblyManager(
-      testAssembly({
-        regions: assemblyRegions ??
-          regions ?? [
-            {
-              refName: 'ctgA',
-              start: 0,
-              end: assemblyEnd,
-              assemblyName: 'volvox',
-            },
-          ],
-      }),
-      ['volvox', ...extraAssemblyNames],
-      assemblyAliases,
-    ),
-    getTrackById: (id: string) => trackConfigs.find(c => c.trackId === id),
-    baseTrackConfig: (id: string) =>
-      baseTrackSnapshots.find(c => c.trackId === id),
-  })
+    const Session = displayTestSessionModel({
+      viewModel: ViewModel,
+      rpcManager: { call: rpcCall },
+      assemblyManager: testAssemblyManager(
+        testAssembly({
+          regions: assemblyRegions ??
+            regions ?? [
+              {
+                refName: 'ctgA',
+                start: 0,
+                end: assemblyEnd,
+                assemblyName: 'volvox',
+              },
+            ],
+        }),
+        ['volvox', ...extraAssemblyNames],
+        assemblyAliases,
+      ),
+      getTrackById: (id: string) => trackConfigs.find(c => c.trackId === id),
+      baseTrackConfig: (id: string) =>
+        baseTrackSnapshots.find(c => c.trackId === id),
+    })
+    return Session.create({ configuration: {} }, { pluginManager })
+  }
 
   /**
    * @param opts.displayedRegions - what the view shows, when it differs from
@@ -342,7 +346,7 @@ export function createDisplayTestEnvironment<T>({
           refName: 'ctgA',
         },
       ]
-    const session = Session.create({ configuration: {} }, { pluginManager })
+    const session = createSession()
     const view = session.setView(
       ViewModel.create({
         type: 'LinearGenomeView',
@@ -350,15 +354,7 @@ export function createDisplayTestEnvironment<T>({
           {
             type: trackType,
             configuration: 'test_track',
-            // `configuration`, so the display resolves the config node the
-            // track declares — the one carrying `displayConfig`'s slots
-            displays: [
-              {
-                type: displayName,
-                ...(displayConfig ? { configuration: DISPLAY_ID } : {}),
-                ...displaySnapshot,
-              },
-            ],
+            displays: [{ type: displayName, ...displaySnapshot }],
           },
         ],
       }),
@@ -375,5 +371,5 @@ export function createDisplayTestEnvironment<T>({
     return { session, view, track, display }
   }
 
-  return { createDisplay, pluginManager, trackConfig }
+  return { createDisplay, pluginManager }
 }

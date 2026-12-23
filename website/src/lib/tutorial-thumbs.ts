@@ -410,16 +410,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0, 0.55],
   },
   pangenome_ecoli: {
-    // Per-strain presence/absence, the projection that replaced the genotype
-    // matrix on this card. Framed past the app chrome and
-    // coordinate ruler, row labels kept on the left. The source figure now
-    // carries the aggregate depth curve above those rows, and the band takes in
-    // the bottom of it: a dark curve over four blue rows is a card with a shape,
-    // where the rows alone were a flat blue rectangle.
-    src: 'pangenome/pav.png',
+    // the NCTC86 and IAI39 rows, with the inverted ribbon between them
+    src: 'pangenome/pggb_rows_yih.png',
     caption:
-      'E. coli K12 genes with the pggb pangenome depth of five strains and presence per strain.',
-    band: [0.29, 1],
+      'The yih genes in five E. coli strains, moved and inverted in one of them.',
+    band: [0.52, 0.96],
+    xband: [0.01, 0.75],
     position: 'left',
   },
   genomes_synteny: {
@@ -449,20 +445,19 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0, 0.85],
   },
   pangenome_mouse: {
-    // The Nnt bubble in the graph pane, its halo and callout, left of the key.
-    src: 'pangenome/graph_mouse_nnt_halos.png',
-    caption:
-      'The C57BL/6J Nnt deletion in the mouse strain pangenome, as bubbles and as a graph.',
-    band: [0.6, 0.95],
-    xband: [0.43, 0.71],
-    position: 'center',
+    // C57BL/6J's row over C57BL/6NJ's, with the gap between them that holds the
+    // five exons.
+    src: 'pangenome/mouse_rows_nnt.png',
+    caption: 'Nnt in C57BL/6J, which lacks five exons, and in C57BL/6NJ.',
+    band: [0.5, 0.78],
+    xband: [0.2, 0.9],
   },
   pangenome_fly: {
-    // Cyp28d1 over the callset's duplication alleles, row labels cut.
-    src: 'pangenome/fly_cyp28d1.png',
-    band: [0.1, 0.45],
-    xband: [0.28, 0.68],
-    position: 'center',
+    // dm6 and founders A4 and B4, below the ruler and left of the gene key.
+    src: 'pangenome/fly_rows_cyp28d1.png',
+    caption: 'Cyp28d1 on dm6 and two strains with different duplications.',
+    band: [0.22, 0.57],
+    xband: [0, 0.56],
   },
   pangenome_rice: {
     // GW5 over the callset's three grain-width alleles, row labels cut.
@@ -497,38 +492,25 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   pangenome_dog: {
-    // AMY2B's threads: Basenji_China#1's one-copy loop inside Alfie#1's
-    // five-copy loop, under the gene's exons.
-    src: 'pangenome/dog_amy2b_threads.png',
-    band: [0.42, 0.9],
-    xband: [0.15, 0.6],
-    position: 'center',
+    // The Basenji's two copies over the beagle's three and a Labrador's four.
+    src: 'pangenome/dog_rows_amy2b.png',
+    caption: 'AMY2B in a Basenji, a beagle and a Labrador.',
+    band: [0.425, 0.93],
+    xband: [0.11, 0.63],
   },
   pangenome_arabidopsis: {
-    // RPS5's threads: KBS-Mac-74's bypass of the gene beside TueWa1-2's
-    // 6.2 kb loop at its 3' end.
-    src: 'pangenome/arabidopsis_rps5_threads.png',
-    band: [0.55, 0.9],
-    xband: [0.3, 0.75],
-    position: 'center',
+    // TAIR10 with RPS5 over KBS-Mac-74 without it, left of the gene key.
+    src: 'pangenome/arabidopsis_rows_rps5.png',
+    caption: 'RPS5 on TAIR10, and an accession that lacks it.',
+    band: [0.24, 0.5],
+    xband: [0, 0.7],
   },
   pangenome_celegans: {
-    // peel-1 and zeel-1 over the callset's alleles without the element, row
-    // labels cut.
-    src: 'pangenome/worm_peel1.png',
-    band: [0.1, 0.45],
-    xband: [0.1, 0.9],
-    position: 'center',
+    // N2's row and CB4856's, which lacks the two colored genes
+    src: 'pangenome/worm_peel1_rows.png',
+    band: [0.28, 0.97],
+    position: 'left',
   },
-  // The HAL projected onto K12 as a MAF: the coverage band and one colored row
-  // per strain, under the K12 gene lane. It used to be this tutorial's variant
-  // matrix, deliberately echoing the pggb card — but the two cards then read as
-  // the same genotype grid, and the base-level MAF is the projection only the
-  // Cactus pipeline has. Frame the conservation band down through the strain
-  // rows, left half only so their labels stay in — NOT from the gene lane down,
-  // which is what [0.4, 0.98] did: three gene bars over a lot of white filled
-  // half the card, and the alignment rows the card is about were a thin strip at
-  // the bottom.
   pangenome_cattle: {
     // The KIT window from the variants track down: the breed-labelled genotype
     // matrix with its solid alt-allele block, over the graph's deletion arc and
@@ -540,11 +522,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'left',
   },
   pangenome_cactus: {
-    // The K12 genes over the graph's MAF rows, strain names kept, up to where
-    // the other four strains drop out.
-    src: 'pangenome_cactus/maf.png',
-    caption: 'Five E. coli strains aligned to K12 by Minigraph-Cactus.',
-    band: [0.33, 1],
+    // K12's row and CFT073's, the lac genes with a gap on either side
+    src: 'pangenome_cactus/rows_lac.png',
+    caption: 'The genes around the lac operon in two of five E. coli strains.',
+    band: [0.3, 0.75],
+    xband: [0.01, 0.95],
     position: 'left',
   },
   // The genome-wide TCGA-BRCA CNV cohort matrix with the recurrence track

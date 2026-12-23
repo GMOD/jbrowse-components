@@ -78,11 +78,16 @@ export function viewLoading(view: AbstractViewModel) {
 /**
  * The marker's phase as a value. A session thumbnail checks it first, since an
  * export of a loading session waits on its fetch.
+ *
+ * A hidden view is left out: it has no width until its tab is opened, so it
+ * would hold the app at `loading` for good.
  */
 export function sessionLoading(session: AbstractSessionModel) {
+  const shown = {
+    views: session.views.filter(v => !session.isViewHidden?.(v.id)),
+  }
   return (
-    openViews(session).some(viewLoading) ||
-    openTracks(session).some(trackLoading)
+    openViews(shown).some(viewLoading) || openTracks(shown).some(trackLoading)
   )
 }
 

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "TAIR10",
+      "uri": "https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz"
+    },
+    {
+      "name": "KBS-Mac-74",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "KBS-Mac-74_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "1741_Chr1",
+              "refName": "1741_Chr1",
+              "start": 0,
+              "end": 30098246
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TueWa1-2",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "TueWa1-2_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "10002_Chr1",
+              "refName": "10002_Chr1",
+              "start": 0,
+              "end": 29534026
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Nyl-7",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Nyl-7_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "6069_Chr1",
+              "refName": "6069_Chr1",
+              "start": 0,
+              "end": 29186557
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Col-0.6909",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Col-0.6909_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "6909_Chr1",
+              "refName": "6909_Chr1",
+              "start": 0,
+              "end": 29946964
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "rps5_rows",
+      "name": "RPS5, one assembly per row",
+      "assemblyNames": [
+        "TAIR10",
+        "KBS-Mac-74",
+        "TueWa1-2",
+        "Nyl-7",
+        "Col-0.6909"
+      ],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "rps5.paf",
+        "assemblyNames": [
+          "TAIR10",
+          "KBS-Mac-74",
+          "TueWa1-2",
+          "Nyl-7",
+          "Col-0.6909"
+        ],
+        "assemblyNameToPanSN": {
+          "TAIR10": "TAIR10",
+          "KBS-Mac-74": "KBS-Mac-74",
+          "TueWa1-2": "TueWa1-2",
+          "Nyl-7": "Nyl-7",
+          "Col-0.6909": "Col-0.6909"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "rps5_rows-MultiWaySyntenyDisplay",
+          "height": 480,
+          "rows": {
+            "field": "assembly",
+            "kept": ["KBS-Mac-74", "TueWa1-2", "Nyl-7", "Col-0.6909"],
+            "sort": ["KBS-Mac-74", "TueWa1-2", "Nyl-7", "Col-0.6909"],
+            "labels": {
+              "TAIR10": "TAIR10",
+              "KBS-Mac-74": "KBS-Mac-74",
+              "TueWa1-2": "TueWa1-2",
+              "Nyl-7": "Nyl-7",
+              "Col-0.6909": "Col-0, assembled again"
+            },
+            "spans": {
+              "TAIR10": "Chr1:4136000-4153000",
+              "KBS-Mac-74": "1741_Chr1:4115123-4128306",
+              "TueWa1-2": "10002_Chr1:4144440-4169112",
+              "Nyl-7": "6069_Chr1:4126795-4143610",
+              "Col-0.6909": "6909_Chr1:4139346-4156347"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["RPS5", "RFL1"],
+                "range": ["#d62728", "#1f77b4"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_TAIR10",
+      "name": "Genes (TAIR10)",
+      "assemblyNames": ["TAIR10"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_KBS-Mac-74",
+      "name": "Genes (KBS-Mac-74)",
+      "assemblyNames": ["KBS-Mac-74"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_TueWa1-2",
+      "name": "Genes (TueWa1-2)",
+      "assemblyNames": ["TueWa1-2"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Nyl-7",
+      "name": "Genes (Nyl-7)",
+      "assemblyNames": ["Nyl-7"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Col-0.6909",
+      "name": "Genes (Col-0.6909)",
+      "assemblyNames": ["Col-0.6909"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "RPS5, one assembly per row",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "TAIR10",
+        "loc": "Chr1:4136000-4160672",
+        "tracks": ["rps5_rows"]
+      }
+    ]
+  }
+}

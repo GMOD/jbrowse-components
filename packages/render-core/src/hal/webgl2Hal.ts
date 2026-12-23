@@ -322,7 +322,7 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
   // already issued has consumed the buffer.
   protected destroyBuffer(buf: RegionPassBuffer) {
     const gl = this.gl
-    if (!this.contextWasLost && !gl.isContextLost()) {
+    if (!this.contextLost()) {
       gl.deleteBuffer(buf.vbo)
     }
   }
@@ -399,6 +399,10 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
     return linked
   }
 
+  private contextLost() {
+    return this.contextWasLost || this.gl.isContextLost()
+  }
+
   private getPass(passId: string) {
     const existing = this.passes.get(passId)
     if (existing !== undefined) {
@@ -408,11 +412,19 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
     if (!desc) {
       return undefined
     }
+    // A lost context answers null to every status query, which reads as a
+    // failed link. The flag goes up before `webglcontextlost` fires.
+    if (this.contextLost()) {
+      return undefined
+    }
     try {
       const pass = { descriptor: desc, linked: this.link(desc) }
       this.passes.set(passId, pass)
       return pass
     } catch (e) {
+      if (this.contextLost()) {
+        return undefined
+      }
       this.passes.set(passId, null)
       this.oom.reportClassified(
         createGpuShaderBuildError(
@@ -463,7 +475,7 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
 
   private dropLayer(passId: string, layer: GlLayer) {
     const gl = this.gl
-    if (!this.contextWasLost && !gl.isContextLost()) {
+    if (!this.contextLost()) {
       gl.deleteFramebuffer(layer.fbo)
       gl.deleteTexture(layer.texture)
       gl.deleteBuffer(layer.instance)
@@ -769,7 +781,7 @@ export class WebGL2Hal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
 
     this.regions.deleteAll()
     this.dropLayers()
-    if (!this.contextWasLost && !gl.isContextLost()) {
+    if (!this.contextLost()) {
       for (const byVertex of this.programs.values()) {
         for (const linked of byVertex.values()) {
           if (!(linked instanceof Error)) {
