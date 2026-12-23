@@ -182,7 +182,7 @@ The tumor reads here are a slice of the published BAM:
   "name": "HG008-T tumor PacBio HiFi (116x, chr18 and chrX slice)",
   "uri": "https://jbrowse.org/demos/cgiab/HG008-T_PacBio-HiFi-Revio_116x.chr18_chrX.bam",
   "assemblyNames": ["GRCh38_GIABv3"],
-  "displayDefaults": { "unit": "chain", "sort": "svSignal" }
+  "displayDefaults": { "unit": "chain" }
 }
 ```
 
@@ -192,14 +192,13 @@ The tumor reads here are a slice of the published BAM:
   "name": "HG008-N normal PacBio HiFi (35x, chr18 and chrX slice)",
   "uri": "https://jbrowse.org/demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_35x.chr18_chrX.bam",
   "assemblyNames": ["GRCh38_GIABv3"],
-  "displayDefaults": { "unit": "chain", "sort": "svSignal" }
+  "displayDefaults": { "unit": "chain" }
 }
 ```
 
-`unit` puts the pieces of one read on one row, and `sort` puts the reads with a
-junction at the top. On a track of your own, both are in the track menu, as
-**Read connections → View as pairs/link supplementary alignments** and **Sort by
-→ SV evidence first**.
+`unit` puts the pieces of one read on one row, the split reads at the top. On a
+track of your own, it is in the track menu, as **Read connections → View as
+pairs/link supplementary alignments**.
 
 The figure at the top of the page shows the result, and it settles the question.
 In the tumor, every read that reaches either chr18 position stops there, and

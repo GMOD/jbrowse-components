@@ -16,7 +16,6 @@ const READS = {
   forceLoad: true,
   unit: 'chain',
   readConnections: { show: true, ordinaryPairs: { show: false } },
-  sort: 'svSignal',
 }
 
 const callReads = (tumor: object) =>
@@ -35,8 +34,7 @@ const callReads = (tumor: object) =>
     ],
   })
 
-// What tour-specs.ts opens: call_reads with the tumor still one read per row,
-// in the order the reads start.
+// What tour-specs.ts opens: call_reads with the tumor still unlinked.
 export const svCallsetReviewTourFixtures = {
   tumorTrackId: TUMOR,
   start: callReads({

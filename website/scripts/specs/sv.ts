@@ -1091,7 +1091,6 @@ export const svSpecs: ScreenshotSpec[] = [
             {
               trackId: 'hg008_t_reads_cdkn2a',
               unit: 'chain',
-              sort: 'svSignal',
               junctions: { show: false },
               readConnections: { show: false },
               pileup: { mark: { height: 2 } },

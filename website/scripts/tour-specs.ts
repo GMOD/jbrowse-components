@@ -77,9 +77,9 @@ export const tourSpecs: TourSpec[] = [
     ],
   },
   {
-    name: 'sv_callset_review/supporting_reads_first',
+    name: 'sv_callset_review/link_split_reads',
     url: svCallsetReviewTourFixtures.start,
-    goal: 'Bring the tumor reads that support a chr7 to chr15 call to the top',
+    goal: 'Follow the tumor reads that support a chr7 to chr15 call',
     steps: [
       {
         type: 'click',
@@ -88,12 +88,6 @@ export const tourSpecs: TourSpec[] = [
       },
       { type: 'click', text: 'Read connections' },
       { type: 'click', text: 'View as pairs/link supplementary alignments' },
-      {
-        type: 'click',
-        text: 'Sort by',
-        say: 'Then move the reads that cross the junction to the top',
-      },
-      { type: 'click', text: 'SV evidence first' },
       ...leaveSubmenu,
       {
         type: 'delay',

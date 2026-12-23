@@ -93,11 +93,11 @@ chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
 Turn on the callset (**COLO829 somatic SVs (nanomonsv)**) and the tumor and the
 normal reads. In each reads track's menu, tick **Read connections → View as
 pairs/link supplementary alignments**, which puts the pieces of one read on one
-row, and choose **Sort by → SV evidence first**.
+row, the split reads at the top.
 
 <Figure caption="The two ends of r_56_1 side by side. Tumor reads (top) stop at one breakpoint and continue at the other. Normal reads (bottom) run straight through both." src="/img/sv_callset_review/call_reads.png" />
 
-<Tour name="sv_callset_review/supporting_reads_first" caption="Link and sort the tumor reads yourself, with the normal reads already set and each menu pointed out in JBrowse." />
+<Tour name="sv_callset_review/link_split_reads" caption="Link the tumor reads yourself, with the normal reads already set and each menu pointed out in JBrowse." />
 
 This call is somatic: about half of the tumor's reads cross from chr7 to chr15,
 the depth steps at both ends, and no normal read does either.

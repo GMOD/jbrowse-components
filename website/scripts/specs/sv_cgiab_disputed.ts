@@ -38,7 +38,6 @@ const READS = {
   unit: 'chain',
   junctions: { show: false },
   readConnections: { show: true, ordinaryPairs: { show: false } },
-  sort: 'svSignal',
   heightMode: 'fixed',
   pileup: { mark: { height: 2 } },
   forceLoad: true,
