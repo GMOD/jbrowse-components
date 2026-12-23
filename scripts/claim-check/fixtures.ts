@@ -169,8 +169,9 @@ const MS4A1_PROMOTER = 'chr11:60,455,000-60,456,500'
 const CD8A_THREE_PRIME = 'chr2:86,784,000-86,788,000'
 // "Opens" has no units, so the claim states what counts as open and `level`
 // prints every row's own maximum beside the verdict. Over the MS4A1 promoter
-// those run 0.02 to 0.64 outside the B rows and 7.18 to 9.55 inside them, so
-// nothing between 0.7 and 7 decides this claim.
+// the B rows reach 7.18 and 9.55; of the ten rows outside them seven run 0.015
+// to 0.64 and three hold no bin at all, so nothing between 0.7 and 7 decides
+// this claim.
 const ATAC_OPEN = 'jexl:get(feature,"score") >= 2'
 
 export const FIXTURES: ClaimFixture[] = [
@@ -291,12 +292,22 @@ export const FIXTURES: ClaimFixture[] = [
     from: 'tutorials/scrna_pseudobulk.md, img/scatac/pbmc5k_marker_swap.png',
     config: DEMO_CONFIG,
     // The levels are as clean as this corpus gets — Memory B 9.55 and Naive B
-    // 7.18 against 0.636 and below, an 11.3x step — and the claim still cannot
-    // be confirmed: CD4 Naive, CD16 Mono and pDC have no bin at the promoter,
-    // and a bigWig written from coverage omits its zeros, so nothing here
-    // separates "no fragments" from "not measured" for three of the twelve rows
-    // the figure draws. Refusing is the conservative read, and the alternative
-    // is an adapter-level fact this checker has no way to ask for.
+    // 7.18 against 0.636 and below, an 11.3x step — and this checker still
+    // refuses it: CD4 Naive, CD16 Mono and pDC have no bin at the promoter,
+    // and a bigWig written from coverage omits its zeros, so one window cannot
+    // separate "no fragments" from "not measured" for three of the twelve rows
+    // the figure draws.
+    //
+    // The sentence is in fact true, and refusing it is this slice's known
+    // over-refusal rather than the last word. Reading each silent row's file
+    // over a wider bracket settles it: all three hold bins 3.5-7.6 kb from the
+    // promoter on both sides, so their gap is a measured zero and the claim
+    // confirms. That read is deliberately not available here — `Observation`
+    // binds a claim to the one window `scope.loc` names, which is what stops a
+    // checker shopping for a kinder window — so admitting a bracket means
+    // carving a named exception that may source only "zero or unmeasured" and
+    // never a level. Until then this expectation records what one window can
+    // answer, not what the data says.
     expect: 'not-checkable',
     note: 'the B rows peak at 9.55 and 7.18 and no other row passes 0.636, but three of the twelve rows hold no bin',
     claim: {
