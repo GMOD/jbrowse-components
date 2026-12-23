@@ -1239,7 +1239,7 @@ export const svSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'one copy left',
+        text: 'Abnormal: one copy lost',
         fontSize: 18,
         leader: true,
         dx: 0,
@@ -1252,7 +1252,7 @@ export const svSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'text',
-        text: 'two copies of one allele',
+        text: 'Normal depth: two copies',
         fontSize: 18,
         leader: true,
         dx: 0,
@@ -1261,6 +1261,19 @@ export const svSpecs: ScreenshotSpec[] = [
           trackId: 'hg008_depth',
           loc: 'chr17:62,000,000',
           score: 91.5,
+        },
+      },
+      // In the gap where a normal stretch has its band at 1/2. 47-63 Mb has the
+      // fewest stray sites.
+      {
+        type: 'text',
+        text: 'Abnormal: same copy twice (copy-neutral LOH)',
+        fontSize: 18,
+        maxWidth: 260,
+        anchor: {
+          trackId: 'hg008_baf',
+          loc: 'chr17:48,200,000',
+          fracY: 0.57,
         },
       },
     ],

@@ -15,7 +15,7 @@ gone. We read depth and allele frequency together along chromosome 17 of the
 pancreatic tumor HG008-T, then at three genes that pancreatic tumors often gain
 or lose.
 
-<Figure caption="Chromosome 17 of HG008-T: copy ratio, read depth, B-allele frequency and the benchmark's copy number. Blue is a loss and grey is two copies." src="/img/sv_cgiab/cnv_chr17_loh.png" />
+<Figure caption="Chromosome 17 of HG008-T: copy ratio, read depth, B-allele frequency and the benchmark's copy number. A normal stretch has two copies and a B-allele frequency of 1/2." src="/img/sv_cgiab/cnv_chr17_loh.png" />
 
 ## Prerequisites
 
