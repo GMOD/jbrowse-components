@@ -1,3 +1,4 @@
+import { IUPAC_BASES } from './iupac.ts'
 import { revlist } from './revlist.ts'
 
 // NCBI translation tables (genetic codes), parsed from NCBI's authoritative
@@ -433,14 +434,61 @@ const CODONS = Array.from(
 const ncbiCodeById = new Map(ncbiGeneticCodes.map(t => [t.id, t]))
 
 /**
+ * The residue an ambiguous codon codes for, where every base its IUPAC codes
+ * stand for gives the same one; undefined where they disagree, which is what
+ * makes the codon ambiguous.
+ */
+function oneResidueOf(table: Record<string, string>, codon: string) {
+  let found: string | undefined
+  for (const a of IUPAC_BASES[codon[0]!]!) {
+    for (const b of IUPAC_BASES[codon[1]!]!) {
+      for (const c of IUPAC_BASES[codon[2]!]!) {
+        const aa = table[a + b + c]
+        if (aa === undefined || (found !== undefined && aa !== found)) {
+          return undefined
+        }
+        found = aa
+      }
+    }
+  }
+  return found
+}
+
+/**
+ * The codons an IUPAC code leaves ambiguous and the genetic code does not:
+ * leucine's `CTN` and `YTR`, arginine's `MGR`, and the third base of every
+ * fourfold-degenerate family. RefSeq writes them, since the residue is known
+ * where the base is not, and a file that resolved a codon is not drawn as a
+ * residue the reader has to look up.
+ */
+function ambiguousCodons(table: Record<string, string>) {
+  const resolved: Record<string, string> = {}
+  const codes = Object.keys(IUPAC_BASES)
+  for (const a of codes) {
+    for (const b of codes) {
+      for (const c of codes) {
+        const codon = a + b + c
+        const aa = table[codon] ?? oneResidueOf(table, codon)
+        if (aa !== undefined) {
+          resolved[codon] = aa
+        }
+      }
+    }
+  }
+  return resolved
+}
+
+/**
  * Expand an uppercase codon -> amino acid map so every case combination of a
  * triplet ('atg', 'Atg', 'aTG', ...) resolves, which is what callers reading
- * raw sequence need.
+ * raw sequence need, and so does every ambiguous codon that still names one
+ * residue (`ambiguousCodons`).
  */
 export function generateCodonTable(table: Record<string, string>) {
   const tempCodonTable: Record<string, string> = {}
-  for (const codon of Object.keys(table)) {
-    const aa = table[codon]!
+  const whole = ambiguousCodons(table)
+  for (const codon of Object.keys(whole)) {
+    const aa = whole[codon]!
     const nucs: string[][] = []
     for (let i = 0; i < 3; i++) {
       const nuc = codon.charAt(i)

@@ -491,3 +491,34 @@ describe('Prokka on a SPAdes contig, its name run into the LOCUS length', () => 
     expect(found.map(f => f.get('gene'))).toContain('lsoB')
   })
 })
+
+describe('one mRNA read as two proteins, as RSV M2 and measles P/V/C are', () => {
+  const file = 'two_proteins_one_mrna.gbk'
+  const { features, sequence } = adapters(file)
+
+  test('each protein is a CDS of its own under the gene, not one stitched run', async () => {
+    const [gene] = (await fetch(features, 'm2.1', 0, 300)).filter(
+      f => f.get('type') === 'gene',
+    )
+    expect(shape(gene!)).toEqual([
+      'gene',
+      90,
+      240,
+      1,
+      [
+        ['mRNA', 90, 240, 1, [['exon', 90, 240, 1]]],
+        ['CDS', 100, 160, 1, [['CDS', 100, 160, 1, 0]]],
+        ['CDS', 180, 222, 1, [['CDS', 180, 222, 1, 0]]],
+      ],
+    ])
+    const proteins = gene!
+      .get('subfeatures')!
+      .filter(f => f.get('type') === 'CDS')
+    expect(
+      await Promise.all(proteins.map(p => protein(sequence, 'm2.1', p, 300))),
+    ).toEqual([
+      fileTranslation(file, 'protein_id', 'FIRST.1'),
+      fileTranslation(file, 'protein_id', 'SECOND.1'),
+    ])
+  })
+})

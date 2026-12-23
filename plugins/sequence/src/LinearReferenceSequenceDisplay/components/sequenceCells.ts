@@ -1,4 +1,4 @@
-import { complementTable } from '@jbrowse/core/util'
+import { IUPAC_BASES, complementTable } from '@jbrowse/core/util'
 import { getGeneticCode } from '@jbrowse/core/util/geneticCodes'
 
 import {
@@ -93,11 +93,15 @@ function baseColors(
   )
 }
 
-// any letter but a base reads as N, which no codon table has an entry for
-const CODON_LETTERS = ['A', 'C', 'G', 'T', 'N']
+// The letters a codon is read from: the four bases and the IUPAC codes, which
+// a genetic code reads where every base they stand for gives one residue (`CTN`
+// is a leucine). Anything else — a gap, an unplaced base — is the last letter,
+// which no codon table has an entry for, so its codon reads as X.
+const CODON_LETTERS = [...Object.keys(IUPAC_BASES), '-']
+const OTHER = CODON_LETTERS.length - 1
 const LETTER_INDEX = Uint8Array.from({ length: ASCII_CODES }, (_, code) => {
   const i = CODON_LETTERS.indexOf(String.fromCharCode(code).toUpperCase())
-  return i === -1 ? CODON_LETTERS.indexOf('N') : i
+  return i === -1 ? OTHER : i
 })
 
 function codonIndex(a: number, b: number, c: number) {

@@ -55,6 +55,31 @@ describe('getGeneticCode', () => {
     warn.mockRestore()
   })
 
+  it('reads an ambiguous codon whose readings give one residue', () => {
+    const { codonTable: t } = getGeneticCode(1)
+    // RefSeq writes these, since the residue is known where the base is not
+    expect([t.CTN, t.ctn, t.YTR, t.MGR, t.GGN, t.CGN]).toEqual([
+      'L',
+      'L',
+      'L',
+      'R',
+      'G',
+      'R',
+    ])
+    // a stop codon written ambiguously is a stop: TRA is TAA or TGA
+    expect(t.TRA).toBe('*')
+    // and these, whose readings disagree, stay unknown
+    expect([t.ATN, t.TAN, t.NNN, t.TRG]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
+    // each table reads them its own way: TGA is tryptophan in table 2, so TGR
+    // is one residue there and two under the standard code
+    expect([getGeneticCode(2).codonTable.TGR, t.TGR]).toEqual(['W', undefined])
+  })
+
   it('every NCBI table has 64-codon strings', () => {
     for (const t of ncbiGeneticCodes) {
       expect(t.ncbieaa).toHaveLength(64)

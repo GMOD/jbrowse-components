@@ -433,6 +433,7 @@ export {
 export {
   IUPAC_MOTIF_REGEX,
   isPalindromic,
+  IUPAC_BASES,
   iupacToRegex,
   reverseComplementIupac,
 } from './iupac.ts'
