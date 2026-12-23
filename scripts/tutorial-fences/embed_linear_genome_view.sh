@@ -10,7 +10,7 @@ check_page() {
   ln -s saved.html index.html
   run_fence 'npx serve'
   cmp saved.html served.html
-  # what the page loads is there: the bundle, with the name the page takes the
+  # each URL the page names is there: the bundle, with the name the page takes the
   # component from, and data another site may read
   grep -oE "https://[^\"' ]*" saved.html | sort -u | tee urls
   [ "$(wc -l <urls)" = 4 ]

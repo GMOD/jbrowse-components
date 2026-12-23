@@ -27,6 +27,7 @@ check_umap() {
   cp printed smn1
   run_fence 'bigWigToBedGraph -chrom=chr5' 's/70924940/71455000/; s/70953012/71483072/'
   [ "$(cat printed)" = '100.0% has a value' ]
+  # crossmap brings this pyBigWig; the pip wheel cannot read a URL
   python3 - >expected <<'PY'
 import pyBigWig
 

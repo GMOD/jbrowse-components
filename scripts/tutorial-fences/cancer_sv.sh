@@ -28,8 +28,9 @@ check_der3() {
   [ "$(wc -l <published)" = 8 ]
   cmp published mine
   # the four the page prints
+  commas() { sed -E ':a; s/([0-9])([0-9]{3})($|,)/\1,\2\3/; ta' <<<"$1"; }
   cut -f1-9 der3.vs_reference.paf | sort -n -k3,3 | while read -r _ _ from to strand chrom _ start end; do
-    LC_ALL=en_US.UTF-8 printf "    derivative %13s   %s -> %s:%'d-%'d\n" "$from-$to" "$strand" "$chrom" "$start" "$end"
+    printf '    derivative %13s   %s -> %s:%s-%s\n' "$from-$to" "$strand" "$chrom" "$(commas "$start")" "$(commas "$end")"
   done | tee table
   grep -xFf table "$REPO/website/docs/tutorials/cancer_sv.md" | cmp - table
   run_fence 'samtools faidx contigs.fa'

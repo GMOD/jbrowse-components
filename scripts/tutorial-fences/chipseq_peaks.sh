@@ -10,8 +10,9 @@ DEMO=https://jbrowse.org/demos/chipseq_peaks
 # where samtools starts a record, between a header and an end of file
 chr17() {
   local url=https://www.encodeproject.org/files/$1/@@download/$1.bam
+  curl -fsSL --retry 5 --retry-all-errors -r "$2-$3" -o "$1.blocks" "$url"
   samtools view -H "$url" | samtools view -b - | head -c -28
-  curl -fsSL --retry 5 -r "$2-$3" "$url"
+  cat "$1.blocks"
   bgzip </dev/null
 }
 
@@ -52,12 +53,12 @@ check_macs3() {
   dex_input input.bam
   run_fence 'macs3 callpeak'
   curl -fsS "$DEMO/gr_dex_peaks.narrowPeak.gz" | zcat >published
-  # the demo's were called on the whole genome, whose background is a little
-  # higher, so a few weak ones are new here
+  # the demo's were called on every chromosome's reads, whose background over the
+  # genome is some 25 times this one's, so weak ones are new here: 130 of 740
   shared sample_peaks.narrowPeak published | tee known
   shared published sample_peaks.narrowPeak | tee found
   awk '$3 != 617 || $1 < 0.99 * $3 { exit 1 }' found
-  awk '$1 < 600 { exit 1 }' known
+  awk '$1 < 600 || $3 > 780 { exit 1 }' known
   # the start of PER1: strong, small, strong, as the page has it
   awk '$1 == "chr17" && $2 < 8157000 && $3 > 8150000' sample_peaks.narrowPeak | tee per1
   awk '{ s[NR] = $7 } END { exit !(NR == 3 && s[1] > 8 && s[2] < 5 && s[3] > 12) }' per1

@@ -82,11 +82,13 @@ check_build() {
   else
     run_fence 'bash build_alphagenome2_singlecell.sh' \
       "s|^curl -fO https://raw.*|cp $REPO/scripts/{build_alphagenome2_singlecell.sh,hosted_assembly.py,pbmc_marker_labels.py} .|; s/=your_key/=\$ALPHAGENOME_API_KEY/"
-    # the demo's scores, as near as a newer release of the model gives them
+    # the demo's scores, as near as a newer release of the model gives them. Nearly
+    # all are close to 0, so ETS2's two strong ones each have to be near
     effects() { zcat | awk -F'\t' -v OFS='\t' '!/^#/ { print $4 "/" $7 "/" $8, $5 }' | sort -t$'\t' -k1,1; }
     curl -fsS "$DEMO/expression_effects.bed.gz" | effects >published
-    effects <alphagenome2_singlecell_build/ets2/expression_effects.bed.gz | join -t$'\t' published - |
-      awk -F'\t' '{ d = $2 - $3; n++; if (d < 0.05 && d > -0.05) near++ }
-        END { print near, "of", n, "scores within 0.05"; exit !(n > 50 && near > 0.95 * n) }'
+    effects <alphagenome2_singlecell_build/ets2/expression_effects.bed.gz | join -t$'\t' -a 1 published - |
+      awk -F'\t' '{ d = $2 - $3; if (NF == 3 && d < 0.05 && d > -0.05) { near++; if ($2 < -0.2) strong++ } }
+        END { print near, "of", NR, "scores within 0.05, and", strong, "strong ones"
+          exit !(NR == 392 && near > 0.95 * NR && strong == 2) }'
   fi
 }

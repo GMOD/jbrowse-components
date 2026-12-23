@@ -4,7 +4,8 @@
 
 check_attributes() {
   curl -fsS https://jbrowse.org/demos/dtu/dtu_muscle_vs_liver.gff3.gz | zcat | grep -v '^#' >published
-  # GENCODE v29's own rows, with nothing added, and the last of a place first
+  # GENCODE v29's own rows, with nothing added, in the reverse of the order the
+  # page sorts them into
   sed -E 's/;(dif|fdr|if_muscle|if_liver|tpm_muscle|tpm_liver|dtu|dif_called|dtu_[a-z_]*)=[^;]*//g' published |
     sort -k1,1 -k4,4nr -k5,5nr | gzip >gencode.v29.annotation.gff3.gz
   [ "$(zcat gencode.v29.annotation.gff3.gz | grep -cE ';(dif|fdr|if|tpm|dtu)[a-z_]*=')" = 0 ]
@@ -23,9 +24,9 @@ check_attributes() {
   run_fence 'bgzip -f dtu_muscle_vs_liver.gff3'
 
   # the demo's file holds a few more statistics, which the page leaves to its
-  # script. Where a gene has two isoforms their changes are equal and opposite, so
-  # the sign of the larger is a matter of order
-  sorted() { sed 's/dtu_top_dif=-/dtu_top_dif=/' | sort; }
+  # script. Where a gene switches between two isoforms their changes are equal and
+  # opposite, so the sign of the larger is a matter of order
+  sorted() { sed '/dtu_transcripts=1;/!s/dtu_top_dif=-/dtu_top_dif=/' | sort; }
   {
     sed -E 's/;(if_muscle|if_liver|tpm_muscle|tpm_liver|dtu_top_transcript)=[^;]*//g' published | grep -v -P '^chr2\t'
     zcat gencode.v29.annotation.gff3.gz | grep -P '^chr2\t'
