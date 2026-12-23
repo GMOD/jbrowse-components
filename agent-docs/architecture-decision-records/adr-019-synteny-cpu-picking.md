@@ -90,11 +90,12 @@ min(d)]` is a conservative superset of the instances covering `x`, and a point
 when both views move together. Rebuilding on every pan cost about 90–120 ms on
 the first hover at 500k instances.
 
-The reuse is capped at `MAX_PAN_SKEW_PX = 250`, past which the index rebuilds,
-since candidates grow with skew: at 500k instances a 2000 px skew cost 6.3 ms
-per query against 0.33 ms at none. Skew accrues only while one view pans alone,
-with the pointer over that view, so the rebuild lands at most once on the next
-hover.
+The reuse is capped at `MAX_PAN_SKEW_PX = 2000`, past which the index rebuilds,
+since candidates grow with skew, about one per px on collinear data: 250 px cost
+0.39 ms per query and 5000 px 8.9 ms, against the rebuild
+[SYNTENY_LOD.md](../reference/SYNTENY_LOD.md) times. Skew accrues only while one
+view pans alone, with the pointer over that view, so the rebuild lands at most
+once on the next hover.
 
 Ink beats a gap. The walk goes from the top ribbon down, and a see-through indel
 of a tiled ribbon is kept as the answer only until a painted ribbon is found
