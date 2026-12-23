@@ -51,7 +51,16 @@ const spec: SessionUrlSpec = values.url
     }
   : resolveUrlSpec(specName, `no url-mode spec named "${specName}"`)
 
-const KIND_NAMES = ['ribbon', 'mismatch', 'marker', 'match', 'I', 'D', 'N']
+const KIND_NAMES = [
+  'ribbon',
+  'tile',
+  'marker',
+  'match',
+  'I',
+  'D',
+  'N',
+  'mismatch',
+]
 
 const displays = await withHarness(
   { port: PORT, protocolTimeout: 1200000, viewport: specViewport(spec) },

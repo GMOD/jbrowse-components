@@ -29,6 +29,9 @@ export const KIND_CIGAR_MATCH = KIND_CIGAR_MIN
 export const KIND_CIGAR_I = KIND_CIGAR_MIN + 1
 export const KIND_CIGAR_D = KIND_CIGAR_MIN + 2
 export const KIND_CIGAR_N = KIND_CIGAR_MIN + 3
+// A mismatch, which the multi-way view alone draws, over its ribbon's matches and
+// so no part of the ribbon's outline.
+export const KIND_CIGAR_X = KIND_CIGAR_MIN + 4
 
 // the kinds painted in their feature's own color, so one transparent there is
 // a ribbon the color mode hides

@@ -28,7 +28,7 @@ import {
 
 import {
   KIND_BASE,
-  KIND_BASE_TILE,
+  KIND_CIGAR_X,
   KIND_MARKER,
 } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { getMate, isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
@@ -533,7 +533,7 @@ function addAlignmentDetail(
     const start: number = feature.get('start')
     const dir2 = feature.get('strand') === -1 ? -1 : 1
     const start2 = dir2 === -1 ? mate.end : mate.start
-    const tile = { ...ink, kind: KIND_BASE_TILE, color: mismatch }
+    const tile = { ...ink, kind: KIND_CIGAR_X, color: mismatch }
     const add = (
       start1: number,
       end1: number,

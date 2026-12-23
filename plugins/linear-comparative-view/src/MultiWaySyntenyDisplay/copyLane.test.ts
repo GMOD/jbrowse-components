@@ -1,7 +1,7 @@
 import { CIGAR_EQ, CIGAR_X } from '@jbrowse/cigar-utils'
 import { SimpleFeature } from '@jbrowse/core/util'
 
-import { KIND_BASE_TILE } from '../LinearSyntenyRPC/syntenyKinds.ts'
+import { KIND_CIGAR_X } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import {
   copyLaneFiling,
   copyLaneName,
@@ -357,7 +357,7 @@ describe('copy lanes around an anchor in the middle', () => {
     })
     const cell = cells.get('ribbons:0')
     const data = cell?.kind === 'ribbons' ? cell.data : undefined
-    const mark = [...(data?.kinds ?? [])].indexOf(KIND_BASE_TILE)
+    const mark = [...(data?.kinds ?? [])].indexOf(KIND_CIGAR_X)
     // chr9:1150-1152 at 0.4 px/bp from 0, over chrG7:150-152 at 0.8 px/bp
     expect(
       data && [data.bp1[mark], data.bp2[mark], data.bp4[mark], data.bp3[mark]],

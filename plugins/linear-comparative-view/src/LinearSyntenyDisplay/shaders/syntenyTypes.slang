@@ -59,9 +59,10 @@ public struct Instance {
 // First CIGAR kind, and the source of truth for the boundary: syntenyKinds.ts
 // derives `KIND_CIGAR_MATCH` from this via `//! export-consts`, and numbers the
 // CIGAR kinds contiguously above it. Emitted kinds are KIND_BASE (0),
-// KIND_BASE_TILE (1), KIND_MARKER (2), and the per-CIGAR indel tiles I/D/N
-// (4/5/6) — the boundary itself is never an emitted instance. The shaders need
-// only the BASE-vs-CIGAR split, not the exact kind.
+// KIND_BASE_TILE (1), KIND_MARKER (2), the per-CIGAR indel tiles I/D/N (4/5/6)
+// and the multi-way display's mismatches X (7) — the boundary itself is never an
+// emitted instance. The shaders need only the BASE-vs-CIGAR split, not the exact
+// kind.
 public static const float KIND_CIGAR_MIN = 3.0;
 
 // Indel tiles pre-blend with the ground (shadeFill) and fade by their own width

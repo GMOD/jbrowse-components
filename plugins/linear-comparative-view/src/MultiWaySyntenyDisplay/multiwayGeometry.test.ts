@@ -23,9 +23,18 @@ import {
   writeFeatureChannels,
 } from '@jbrowse/synteny-core'
 
+import { drawSyntenyTrack } from '../LinearSyntenyDisplay/drawSyntenyTrack.ts'
+import {
+  interleaveInstances,
+  packClickedOutlineInstances,
+} from '../LinearSyntenyDisplay/instanceInterleave.ts'
+import {
+  INSTANCE_OFFSET_F32,
+  INSTANCE_STRIDE_WORDS,
+} from '../LinearSyntenyDisplay/shaders/syntenyFillStraight.iface.generated.ts'
 import {
   KIND_BASE,
-  KIND_BASE_TILE,
+  KIND_CIGAR_X,
   KIND_MARKER,
 } from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { NO_OPS } from './alignmentOps.ts'
@@ -524,8 +533,8 @@ describe('the ribbons', () => {
       drawCurves: false,
     })
     const data = ribbonData(cells, 'ribbons:1')
-    const mark = [...data.kinds].indexOf(KIND_BASE_TILE)
-    expect([...data.kinds]).toEqual([KIND_BASE, KIND_BASE_TILE])
+    const mark = [...data.kinds].indexOf(KIND_CIGAR_X)
+    expect([...data.kinds]).toEqual([KIND_BASE, KIND_CIGAR_X])
     // Pp1:1550-1552 onto Tc1:1550-1552, 1.6 px at 0.8 px/bp
     expect([
       data.bp1[mark],
@@ -535,6 +544,103 @@ describe('the ribbons', () => {
     ]).toEqual([440, 441.6, 440, 441.6].map(Math.fround))
     expect(data.colors[mark]).toBe(mismatchColor(undefined))
     expect(mismatches).toBe(true)
+  })
+
+  test('a clicked ribbon is outlined along its matches, not at its mismatches', () => {
+    const s = stack({
+      features: [
+        pairFeature('g1', 100, 200),
+        pairFeature('g2', 300, 400, { mate: 'cacao', mateRef: 'Tc1' }),
+      ],
+      assemblyNames: ['grape', 'peach', 'cacao'],
+    })
+    const link = new SimpleFeature({
+      uniqueId: 'link',
+      refName: 'Pp1',
+      start: 1200,
+      end: 1820,
+      strand: 1,
+      assemblyName: 'peach',
+      mate: { assemblyName: 'cacao', refName: 'Tc1', start: 1200, end: 1800 },
+    })
+    const cigar: [number, number][] = [
+      [100, CIGAR_EQ],
+      [2, CIGAR_X],
+      [198, CIGAR_EQ],
+      [20, CIGAR_D],
+      [100, CIGAR_EQ],
+      [2, CIGAR_X],
+      [198, CIGAR_EQ],
+    ]
+    const { cells } = buildRibbonGeometry({
+      stack: s,
+      laneLinks: new Map([
+        [
+          'peach|cacao',
+          { links: [link], ops: new Map([['link', opsOf(cigar)]]) },
+        ],
+      ]),
+      ribbonColor: 'grey',
+      drawCurves: false,
+    })
+    const data = ribbonData(cells, 'ribbons:1')
+    const clicked = data.instanceFeatureIdx[0]! + 1
+    // Pp1:1200-1500 and Pp1:1520-1820 at 0.8 px/bp, either side of the deletion
+    const edges = [160, 400, 416, 656]
+
+    const strokedTops: number[] = []
+    let path: number[] = []
+    drawSyntenyTrack(
+      {
+        fillStyle: '',
+        strokeStyle: '',
+        lineWidth: 1,
+        beginPath() {
+          path = []
+        },
+        closePath() {},
+        moveTo(x) {
+          path.push(x)
+        },
+        lineTo() {},
+        bezierCurveTo() {},
+        fill() {},
+        stroke() {
+          strokedTops.push(...path)
+        },
+      },
+      data,
+      {
+        yTop: 0,
+        height: 60,
+        alpha: 1,
+        fadeThinAlignments: true,
+        hoveredFeatureId: 0,
+        clickedFeatureId: clicked,
+        offsetPx0: 0,
+        offsetPx1: 0,
+        bpPerPx0: 1,
+        bpPerPx1: 1,
+        drawCurves: false,
+      },
+      WIDTH,
+      1000,
+      '#fff',
+    )
+    expect(strokedTops).toEqual(edges)
+
+    const outline = packClickedOutlineInstances(
+      data,
+      clicked,
+      interleaveInstances(data),
+    )
+    const packed = new Float32Array(outline.buf)
+    expect(
+      Array.from({ length: outline.count }, (_, i) => [
+        packed[i * INSTANCE_STRIDE_WORDS + INSTANCE_OFFSET_F32.bp1],
+        packed[i * INSTANCE_STRIDE_WORDS + INSTANCE_OFFSET_F32.bp2],
+      ]).flat(),
+    ).toEqual(edges)
   })
 
   // 25 bp/px on both lanes, as a 10 kb window's 7 bp/px leaves a SNP under a pixel
@@ -595,7 +701,7 @@ describe('the ribbons', () => {
       [979, CIGAR_EQ],
     ])
     const data = ribbonData(wideOne.cells, 'ribbons:1')
-    expect([...data.kinds]).toEqual([KIND_BASE, KIND_BASE_TILE])
+    expect([...data.kinds]).toEqual([KIND_BASE, KIND_CIGAR_X])
     // Pp1:2470-2500, its own 30 bp, at 0.04 px/bp from Pp1:1000
     expect([data.bp1[1], data.bp2[1]]).toEqual([58.8, 60].map(Math.fround))
     expect(wideOne.mismatches).toBe(true)

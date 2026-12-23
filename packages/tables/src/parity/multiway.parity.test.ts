@@ -13,7 +13,7 @@ import {
 } from '@jbrowse/synteny-core'
 
 import { ribbonThinFade } from '../../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/syntenyRibbonPath.ts'
-import { KIND_BASE_TILE } from '../../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/syntenyKinds.ts'
+import { KIND_CIGAR_X } from '../../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/syntenyKinds.ts'
 import { glyphsKey } from '../../../../plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import {
   MULTIWAY_FADE_THIN,
@@ -245,7 +245,7 @@ function multiwayParity(
                     gutter: display.rowsVsAnchor ? toRow - 1 : row,
                     upperLane: row,
                     lowerLane: toRow,
-                    kind: kind === KIND_BASE_TILE ? 'mismatch' : 'match',
+                    kind: kind === KIND_CIGAR_X ? 'mismatch' : 'match',
                     corners: [
                       corners.sx1,
                       corners.sx2,

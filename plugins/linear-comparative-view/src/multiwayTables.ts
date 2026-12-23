@@ -37,7 +37,7 @@ import {
 import { runInAction } from 'mobx'
 
 import { ribbonThinFade } from './LinearSyntenyDisplay/syntenyRibbonPath.ts'
-import { KIND_BASE_TILE } from './LinearSyntenyRPC/syntenyKinds.ts'
+import { KIND_CIGAR_X } from './LinearSyntenyRPC/syntenyKinds.ts'
 import {
   executeMultiWayFeatures,
   liftAlignmentOps,
@@ -234,7 +234,7 @@ const SESSION = 'tables'
 const wholeBp = (bp: number) => Math.round(bp) || 0
 
 const KIND_NAMES: Record<number, string> = {
-  [KIND_BASE_TILE]: 'mismatch',
+  [KIND_CIGAR_X]: 'mismatch',
 }
 
 /**
