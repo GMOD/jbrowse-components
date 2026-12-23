@@ -10,7 +10,7 @@ import type {
   TourStep,
 } from '../../products/jbrowse-web/src/tour/tour.ts'
 import type { ActionAnchor } from './screenshot-spec-types.ts'
-import type { VideoSpec, VideoStep } from './video-spec-types.ts'
+import type { TourSpec, VideoStep } from './video-spec-types.ts'
 
 // What the app's player resolves. An anchor naming anything else (a feature, a
 // row, a chord, a graph node) is one it cannot ring yet.
@@ -94,7 +94,7 @@ function project(step: VideoStep): Projected {
 
 // Undefined for a tour the app cannot play end to end, since a route that
 // strands the reader halfway is worse than the plain session.
-export function tourOf(spec: VideoSpec): Tour | undefined {
+export function tourOf(spec: TourSpec): Tour | undefined {
   const projected = spec.steps.map(step => ({
     say: step.say,
     ...project(step),

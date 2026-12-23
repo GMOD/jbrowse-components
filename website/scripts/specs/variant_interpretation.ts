@@ -13,7 +13,8 @@ const GENE = {
 }
 const TR2 = { trackId: 'hg38-unipInterest', height: 60 }
 
-const NONSENSE = "jexl:feature.molConseq == 'nonsense'"
+const NONSENSE_FILTER = "feature.molConseq == 'nonsense'"
+const NONSENSE = `jexl:${NONSENSE_FILTER}`
 const CLINVAR = {
   trackId: 'hg38-clinvarMain',
   filter: [NONSENSE],
@@ -69,6 +70,24 @@ const STOPS = [
 const KG_SLICES =
   process.env.KG_SLICES ?? 'https://jbrowse.org/demos/1000g_slices'
 const HG00108 = `${KG_SLICES}/HG00108.chr13_BRCA2.cram`
+
+// What tour-specs.ts opens: the last exon with ClinVar as the page left it,
+// filtered to the stop codons in its own display.
+export const variantInterpretationTourFixtures = {
+  clinvarTrackId: CLINVAR.trackId,
+  nonsenseFilter: NONSENSE_FILTER,
+  lastExon: sessionSpec(UCSC_HG38_CONFIG, {
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'hg38',
+        loc: LAST_EXON,
+        highlight: STOPS,
+        tracks: [GENE, { ...CLINVAR, height: 200 }],
+      },
+    ],
+  }),
+}
 
 export const variantInterpretationSpecs: ScreenshotSpec[] = [
   {

@@ -192,9 +192,9 @@ const grouped = [...CATEGORY_ORDER, FALLBACK]
                   <span class="doc-card-ext">{'\u00A0↗'}</span>
                 )}
               </span>
-              {tutorial.video && (
+              {(tutorial.video || tutorial.liveTour) && (
                 <span class="tut-badges">
-                  <span class="tut-badge">▶ Video</span>
+                  {tutorial.video && <span class="tut-badge">▶ Video</span>}
                   {tutorial.liveTour && (
                     <span class="tut-badge tut-badge-live">Live tutorial</span>
                   )}

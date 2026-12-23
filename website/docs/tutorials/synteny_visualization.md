@@ -229,6 +229,8 @@ below colors four of them, by naming them in the color scale's `domain`:
 
 <Figure caption="One inversion between K-12 and IAI39. The ribbons cross, and the four colored genes run in the opposite order in the two strains." src="/img/align_assemblies/inversion.png" />
 
+<Video src="/media/synteny/dotplot_box_launch.mp4" caption="A box dragged over the inversion on the dotplot, and the synteny view its menu opens." />
+
 ## Align every strain in one run
 
 One minimap2 run can align every strain against every other, and the strains can
@@ -311,6 +313,13 @@ and click **Launch**. As a session:
 ```
 
 <Figure caption="Five E. coli strains stacked from one all-vs-all PAF. White gaps are DNA one of two neighbouring strains lacks." src="/img/multiway_synteny/ecoli_pangenome.png" />
+
+To stack the strains at one locus, open the same track in a linear genome view
+of any strain, drag across the scale bar and choose **Launch → Linear synteny
+view**. The dialog lists the strains that align there, and its arrows set their
+order:
+
+<Video src="/media/synteny/allvsall_launch_from_selection.mp4" caption="One locus selected on K-12, IAI39 moved up under it in the dialog, and the five-strain stack that opens." />
 
 A stack compares each strain with its neighbours. To read K-12 against all the
 others, open a second view of K-12 over IAI39: in **Add → Linear synteny view**,

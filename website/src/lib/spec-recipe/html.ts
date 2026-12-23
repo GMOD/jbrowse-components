@@ -367,18 +367,20 @@ export function tourHref(liveUrl: string, tour: string) {
 export function videoRecipeDialogHtml(
   opens: Opens,
   id: string,
-  video: { steps: string[]; paste?: string; tour?: string },
+  video: { steps: string[]; paste?: string; tour?: string; clip?: boolean },
   recipe?: Recipe,
 ): string {
+  // `clip: false` is a `<Tour>`, which has no video to refer to
+  const noun = video.clip === false ? 'tour' : 'video'
   // an app that reads the param points out each step; one that does not opens
   // the same session and ignores it
   const href = video.tour ? tourHref(opens.liveUrl, video.tour) : opens.liveUrl
   const walkthrough: Panel = {
-    label: 'Video',
+    label: noun === 'tour' ? 'Tour' : 'Video',
     kind: 'video',
     body: [
       note(
-        `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">Open the session the video starts in ↗</a>${video.tour ? ', where JBrowse points out each of these steps in turn' : ', then take the steps it shows'}:`,
+        `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">Open the session the ${noun} starts in ↗</a>${video.tour ? ', where JBrowse points out each of these steps in turn' : ', then take the steps it shows'}:`,
       ),
       `<ol class="spec-steps">${video.steps
         .map(

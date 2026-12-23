@@ -94,3 +94,8 @@ export interface VideoSpec {
   // is written from.
   description: string
 }
+
+// A route the app walks a reader through with no clip: a menu path short enough
+// that the page's own figures already show both ends of it. The steps need no
+// waits or holds, since the player waits for the reader.
+export type TourSpec = Pick<VideoSpec, 'name' | 'url' | 'goal' | 'steps'>

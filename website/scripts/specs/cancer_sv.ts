@@ -66,6 +66,29 @@ const GENE_TRACK = {
   height: 60,
 }
 
+// videos/sv.ts films the launch multihop_split_view shows the end of. The
+// panels copy these tracks, so each height is paid three times over in the end
+// frame, and the gene track is left out to stay under the 1080px cap.
+export const breakendChainFixtures = {
+  callsetTrackId: SV,
+  readsTrackId: TUMOUR,
+  breakend: 'chr3:25,359,568',
+  start: lgvSession(CONFIG, {
+    assembly: 'hg38',
+    loc: 'chr3:25,359,318-25,359,818',
+    tracks: [
+      { trackId: SV, height: 60 },
+      {
+        trackId: TUMOUR,
+        ...DEEP_ONT,
+        pileup: { ...SUPER_COMPACT, softclips: { show: true } },
+        facet: 'split',
+        height: 150,
+      },
+    ],
+  }),
+}
+
 export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

@@ -46,6 +46,14 @@ const depthSession = (depthHeight: number) =>
     ],
   })
 
+// What tour-specs.ts opens. By locus with no row, since the app's player cannot
+// ring a row; any row sorts on the same column.
+export const soybeanTourFixtures = {
+  unsortedDepth: depthSession(360),
+  sortColumn: { trackId: DEPTH_ID, loc: 'chr18:1,645,500', fracY: 0.5 },
+  sortItem: SORT_ITEM,
+}
+
 const DEPTH_READY = displayPainted('mark-display')
 
 const typeCallout = (row: string, text: string): Annotation => ({

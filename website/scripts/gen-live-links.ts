@@ -31,11 +31,13 @@ import {
   specLiveRef,
   specs,
 } from './screenshot-specs.ts'
+import { tourSpecs } from './tour-specs.ts'
 import { videoFrame } from './video-spec-rules.ts'
 import { externalClips, pastedTrackConfigs, videoSpecs } from './video-specs.ts'
 import { tourOf } from './video-tour.ts'
 
 import type { SessionUrlSpec } from './screenshot-specs.ts'
+import type { TourSpec } from './video-spec-types.ts'
 
 const figureLiveRefs = Object.fromEntries(
   specs.flatMap(spec => {
@@ -158,8 +160,12 @@ const figureImgArgs = Object.fromEntries(
   ),
 )
 
+// A tour with no clip has the same live session, steps and route as a filmed
+// one, and none of the clip's own data (frame, captions).
+const routes: TourSpec[] = [...videoSpecs, ...tourSpecs]
+
 const videoLiveRefs = Object.fromEntries(
-  videoSpecs.map(spec => [spec.name, spec.url] as const),
+  routes.map(spec => [spec.name, spec.url] as const),
 )
 
 // Both kinds of clip, because remark-video reserves every player's box from
@@ -184,7 +190,7 @@ const videoCaptioned = videoSpecs
 // dialog beside the clip: the same strings the `.vtt` carries, so the dialog
 // lists the route a reader just watched rather than a second wording of it.
 const videoSteps = Object.fromEntries(
-  videoSpecs
+  routes
     .map(
       spec =>
         [
@@ -200,7 +206,7 @@ const videoSteps = Object.fromEntries(
 // hosted release or another site is not known to read the param. A tour the
 // app's reader would refuse is a generator bug, so it stops here.
 const videoTours = Object.fromEntries(
-  videoSpecs.flatMap(spec => {
+  routes.flatMap(spec => {
     const tour = spec.url.startsWith('?') ? tourOf(spec) : undefined
     const json = JSON.stringify(tour)
     if (tour && !parseTour(json)) {

@@ -223,6 +223,8 @@ line has at that base, highest first:
 
 <Figure src="/img/soybean/rhg1_depth_sorted.png" caption="The same rows sorted by copy number at PLAC8. The Type strip shows PI 88788-type lines (purple) leading, Peking-type lines (blue) next at three copies, and single-copy lines last." />
 
+<Tour name="soybean/sort_by_copy_number" caption="Sort the rows yourself: the right-click at PLAC8 and the menu item, pointed out in JBrowse." />
+
 Each row is one run. **Edit colors/arrangement...** in the track menu colors the
 row labels by any column of the samples table under **Color by**.
 

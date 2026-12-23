@@ -50,6 +50,18 @@
   .spec-help.spec-live:hover {
     background: var(--color-accent-dark);
   }
+  /* A `<Tour>`: a route to take in the app, with no picture of its own, so the
+     rule on its left is what sets it apart from the prose. */
+  .tour-embed {
+    margin: 1.25rem 0;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  }
+  .tour-embed > p {
+    margin: 0;
+    line-height: 2;
+  }
   /* Top-pinned rather than centred: a centred dialog moves its tab row every
      time a shorter panel is picked, out from under the cursor. */
   .spec-dialog {

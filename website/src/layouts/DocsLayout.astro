@@ -42,9 +42,13 @@ const mdHref = isRealDoc
   : undefined
 // every tutorial gets the same feedback line, so no page carries its own copy
 const isTutorial = isRealDoc && currentSlug.startsWith('tutorials/')
-const firstVideo = videos[0]
-const soleVideo = videos.length === 1 ? firstVideo : undefined
-const tourCount = videos.filter(video => video.tourUrl).length
+// a page with no clip still leads to its tours
+const clips = videos.filter(video => video.clip)
+const jumps = clips.length > 0 ? clips : videos
+const jumpNoun = clips.length > 0 ? 'video' : 'live'
+const firstVideo = jumps[0]
+const soleVideo = jumps.length === 1 ? firstVideo : undefined
+const tourCount = clips.filter(video => video.tourUrl).length
 ---
 
 <SidebarLayout
@@ -62,7 +66,10 @@ const tourCount = videos.filter(video => video.tourUrl).length
     <Breadcrumbs currentSlug={currentSlug} />
     <h1>{title}</h1>
     {firstVideo && (
-      <nav class="video-jump" aria-label="Video tutorials on this page">
+      <nav
+        class="video-jump"
+        aria-label="Tutorials to watch or try on this page"
+      >
         <span class="video-jump-lead">
           <svg
             class="video-jump-play"
@@ -74,10 +81,12 @@ const tourCount = videos.filter(video => video.tourUrl).length
             <circle cx="12" cy="12" r="9" fill="none" stroke-width="2" />
             <path d="M10 8.3v7.4l6.5-3.7z" />
           </svg>
-          {soleVideo ? 'Video tutorial' : `${videos.length} video tutorials`}
+          {soleVideo
+            ? `${jumpNoun === 'live' ? 'Live' : 'Video'} tutorial`
+            : `${jumps.length} ${jumpNoun} tutorials`}
         </span>
         <a class="video-jump-link" href={`#${firstVideo.id}`}>
-          {soleVideo ? soleVideo.section || 'Walkthrough' : 'Watch the first'}
+          {soleVideo ? soleVideo.section || 'Walkthrough' : 'Go to the first'}
         </a>
         {soleVideo?.tourUrl ? (
           <a

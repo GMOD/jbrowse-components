@@ -13,7 +13,9 @@ import {
   MAX_GOAL_WORDS,
   MAX_LINES,
   captionMaxChars,
+  tourEmbedsIn,
   validatePastePages,
+  validateTourEmbeds,
   validateVideoEmbeds,
   validateVideoSpecs,
   videoEmbedsIn,
@@ -399,4 +401,42 @@ test('a paste pair left behind on a page the tour has moved off', () => {
   expect(pastePairs('tutorials/old.md')).toMatch(
     'checks its config against tutorials/old.md, which does not embed the tour',
   )
+})
+
+// ── a tour with no clip ────────────────────────────────────────────────────
+
+const tourProblems = (
+  text: string,
+  playable = true,
+  videoNames: string[] = [],
+) =>
+  validateTourEmbeds(
+    tourEmbedsIn(text, 'tutorials/x.md'),
+    [{ name: 'topic/route', playable }],
+    videoNames,
+  )
+
+const tourLine = '<Tour name="topic/route" caption="Sort the <DEL> rows." />'
+
+test('a tour tag pairs up with its spec', () => {
+  expect(tourProblems(`prose\n\n${tourLine}\n\nprose\n`)).toEqual([])
+})
+
+test('a tour nothing embeds, or that the app cannot play, is a problem', () => {
+  expect(tourProblems('prose')).toEqual([
+    'topic/route: no doc embeds this tour',
+  ])
+  expect(tourProblems(tourLine, false).join()).toMatch('cannot play')
+  expect(tourProblems(tourLine, true, ['topic/route']).join()).toMatch(
+    'shares this name',
+  )
+})
+
+test('a tour tag with a wrong name, no caption or a neighbour', () => {
+  expect(tourProblems('<Tour name="topic/gone" />\nprose')).toEqual([
+    'tutorials/x.md:1: no spec in tour-specs.ts is named "topic/gone"',
+    'tutorials/x.md:1: no caption',
+    'tutorials/x.md:1: put the whole <Tour /> tag on its own line with a blank line under it',
+    'topic/route: no doc embeds this tour',
+  ])
 })

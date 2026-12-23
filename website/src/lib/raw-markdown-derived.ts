@@ -8,6 +8,7 @@ import { trackConfigUrl, trackLocation } from './derive-track-url.ts'
 import { figureLiveTargets, videoLiveRef } from './figure-live-links.ts'
 import { hostedGenome, hostedGenomeLines } from './hosted-genome.ts'
 import { parseAttrs } from './inline-html.ts'
+import { videoLiveRefs } from './liveLinks.generated.ts'
 import {
   isAddassembly,
   isAddtrack,
@@ -19,7 +20,7 @@ import { decodeSpecUrl, specConfigUrl } from './spec-recipe/decode.ts'
 import type { Code, Html, Parent, Root } from 'mdast'
 
 // The raw markdown served to agents carries, as plain markdown under each
-// tagged fence, `<Figure>` and `<Video>`, what a reader of the rendered page
+// tagged fence, `<Figure>`, `<Video>` and `<Tour>`, what a reader of the rendered page
 // gets from its tabs and dialogs: the CLI command, the hosted config a fence
 // opens on, and a figure's session spec. A percent-encoded live link repeats
 // JSON the page already shows, so one appears only where the spec does not: a
@@ -130,12 +131,24 @@ function videoLines(attrs: Record<string, string>) {
     : linkLine('Open the session this video starts in', liveHref(ref))
 }
 
+function tourLines(attrs: Record<string, string>) {
+  const ref = videoLiveRefs[attrs.name ?? '']
+  return ref === undefined
+    ? []
+    : linkLine('Open the session this tour starts in', liveHref(ref))
+}
+
+const TAG_LINES: Record<string, (attrs: Record<string, string>) => string[]> = {
+  Figure: figureLines,
+  Video: videoLines,
+  Tour: tourLines,
+}
+
 function htmlLines(node: Html) {
-  return [...node.value.matchAll(/<(Figure|Video)\s+([\s\S]*?)\s*\/>/g)].flatMap(
-    ([, tag, attrList]) => {
-      const attrs = parseAttrs(attrList ?? '')
-      return tag === 'Figure' ? figureLines(attrs) : videoLines(attrs)
-    },
+  return [
+    ...node.value.matchAll(/<(Figure|Video|Tour)\s+([\s\S]*?)\s*\/>/g),
+  ].flatMap(
+    ([, tag = '', attrList = '']) => TAG_LINES[tag]?.(parseAttrs(attrList)) ?? [],
   )
 }
 

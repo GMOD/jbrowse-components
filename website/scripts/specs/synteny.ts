@@ -751,6 +751,21 @@ export function ecoliOneVsAllUrl(
   )
 }
 
+const ECOLI_INVERSION_DOTPLOT = sessionSpec(
+  'https://jbrowse.org/demos/ecoli_pangenome/config.json',
+  {
+    views: [
+      {
+        type: 'DotplotView',
+        views: [{ assembly: 'K12' }, { assembly: 'IAI39' }],
+        tracks: ['ecoli_ava'],
+        encoding: { color: 'strand' },
+        filter: [{ field: 'length', gte: 5000 }],
+      },
+    ],
+  },
+)
+
 export const syntenySpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -1905,17 +1920,7 @@ export const syntenySpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'align_assemblies/dotplot',
-    url: sessionSpec('https://jbrowse.org/demos/ecoli_pangenome/config.json', {
-      views: [
-        {
-          type: 'DotplotView',
-          views: [{ assembly: 'K12' }, { assembly: 'IAI39' }],
-          tracks: ['ecoli_ava'],
-          encoding: { color: 'strand' },
-          filter: [{ field: 'length', gte: 5000 }],
-        },
-      ],
-    }),
+    url: ECOLI_INVERSION_DOTPLOT,
     // K-12 216,973-501,436 runs reverse against IAI39 225,386-489,290, between
     // forward blocks on both sides (all_vs_all.paf.gz)
     annotations: [
@@ -2724,6 +2729,13 @@ export const syntenySpecs: ScreenshotSpec[] = [
 
 // Fixtures for videos/synteny.ts.
 export const syntenyVideoFixtures = {
+  inversionDotplot: ECOLI_INVERSION_DOTPLOT,
+  // align_assemblies/inversion's two windows as the box's corners, top left
+  // first; the vertical axis runs upward
+  inversionBox: {
+    from: { hLoc: 'chr:150,000', vLoc: 'chr:560,000' },
+    to: { hLoc: 'chr:570,000', vLoc: 'chr:140,000' },
+  },
   // two rows naming no assembly open the import form
   emptySyntenyForm: sessionSpec(HPYLORI_CONFIG, {
     views: [{ type: 'LinearSyntenyView', views: [{}, {}] }],

@@ -20,6 +20,8 @@ const {
   apesPan,
   emptySyntenyForm,
   grassesLanes,
+  inversionBox,
+  inversionDotplot,
   liftoverBlock,
   liftoverLgv,
   mafRowSpan,
@@ -679,6 +681,59 @@ export const syntenyVideos: VideoSpec[] = [
       },
     ],
     tailMs: 1500,
+  },
+
+  // A box on a dotplot has no still that explains it: the selection rect, the
+  // menu it leaves and the view that opens are three states of one gesture.
+  // Video only, since the app's tour player cannot ring a point on a dotplot.
+  {
+    name: 'synteny/dotplot_box_launch',
+    description:
+      'K-12 against IAI39 as a dotplot: a box dragged over the inversion near the start of the axis, Linear synteny view from its menu, and the inversion as a crossing ribbon between two strains',
+    goal: 'Open an inversion from a dotplot as a synteny view',
+    url: inversionDotplot,
+    // the dotplot, whose height is fixed, plus the caption's strip
+    viewportHeight: 868,
+    readySelector: DOTPLOT_DRAWN,
+    readyTimeout: 180000,
+    steps: [
+      {
+        type: 'delay',
+        ms: 3000,
+        say: 'K-12 across, IAI39 up: a stretch running down to the right is inverted',
+      },
+      {
+        type: 'drag',
+        fromAnchor: inversionBox.from,
+        toAnchor: inversionBox.to,
+        say: 'Drag a box over the inversion near the start of the axis',
+        dragMs: 1500,
+        hold: 1200,
+      },
+      { type: 'waitForText', text: 'Linear synteny view' },
+      { type: 'click', text: 'Linear synteny view' },
+      {
+        type: 'waitForSelector',
+        selector: displayPainted('synteny_canvas'),
+        timeout: 180000,
+      },
+      { type: 'waitForAppSettled', timeout: 180000 },
+      { type: 'hover', selector: WORDMARK, hold: 1200 },
+      {
+        type: 'click',
+        selector: CLOSE_VIEW,
+        say: 'The synteny view opened under the dotplot, so close the dotplot',
+        hold: 0,
+      },
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'waitForAppSettled', timeout: 180000 },
+      {
+        type: 'delay',
+        ms: 5000,
+        say: 'The inverted stretch crosses over, between two that run straight',
+      },
+    ],
+    tailMs: 4500,
   },
 
   // A RE-LAYOUT WITH NO BEFORE ON THE PAGE. mcscan_synteny_grape_peach.md says

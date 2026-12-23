@@ -51,7 +51,11 @@ import type { Plugin } from 'unified'
 // to each call site to remember: the poster is what makes an unplayed embed a
 // picture rather than a black rectangle, and the track is what makes the step
 // labels readable to anything but an eye.
-const videoRe = /<Video\s+([\s\S]*?)\s*\/>/g
+//
+// `<Tour name="soybean/sort_by_copy_number" caption="..." />` is the same route
+// with no clip (scripts/tour-specs.ts): the caption, the Try it live link and
+// the steps dialog, as a line of its own on the page.
+const embedRe = /<(Video|Tour)\s+([\s\S]*?)\s*\/>/g
 
 // Where each clip sits on the page, for the jump bar DocsLayout puts under the
 // h1. A reader who came for the walkthrough is otherwise scrolling a tutorial
@@ -63,6 +67,8 @@ export interface VideoRef {
   section: string
   // opens the clip's starting session with its steps pointed out in the app
   tourUrl?: string
+  // false for a `<Tour>`, which plays nothing on the page
+  clip: boolean
 }
 
 // h2 and h3, which is what rehype-collect-toc puts in the table of contents.
@@ -106,6 +112,60 @@ const remarkVideo: Plugin<[], Root> = () => {
       }
       anchors.push(id)
       return id
+    }
+    // What a route's embed offers beside its caption: the live link, and the
+    // dialog of its steps and settings with the button that opens it.
+    const offersFor = (name: string, clip: boolean) => {
+      const ref = videoLiveRefs[name]
+      const live = ref === undefined ? undefined : liveHref(ref)
+      // The dialog's first line opens the session the video STARTS in, which
+      // is not the state it ends in. A feed cannot open a dialog and a clip
+      // with no steps has none, so those keep that link in the caption.
+      const recipe =
+        live && file.data.feed !== true ? buildRecipe(live, name) : undefined
+      const opens =
+        recipe ??
+        (live && file.data.feed !== true && opensJBrowse(live)
+          ? openRecipe(live, name)
+          : undefined)
+      const steps = videoSteps[name] ?? []
+      const tour = videoTours[name]
+      const tourUrl =
+        opens && steps.length && tour
+          ? tourHref(opens.liveUrl, tour)
+          : undefined
+      const id = `video-dialog-${dialogCount}`
+      const help =
+        opens && steps.length
+          ? {
+              button: recipeButtonHtml(
+                id,
+                tourUrl ? 'Steps and settings' : 'Open and follow along',
+                tourUrl
+                  ? `The steps this ${clip ? 'video' : 'tour'} takes, and how to rebuild its session`
+                  : 'Open the session this video starts in and take its steps yourself',
+              ),
+              dialog: videoRecipeDialogHtml(
+                opens,
+                id,
+                { steps, paste: videoPastes[name], tour, clip },
+                recipe,
+              ),
+            }
+          : { button: '', dialog: '' }
+      if (help.dialog) {
+        dialogCount++
+      }
+      return { live, tourUrl, ...help }
+    }
+    const tryLive = (tourUrl: string) =>
+      ` <a class="spec-help spec-live" href="${escapeAttr(tourUrl)}" target="_blank" rel="noopener noreferrer">Try it live, point-and-click ↗</a>`
+    const tourFor = (attrList: string) => {
+      const { name = '', caption = '' } = parseAttrs(attrList)
+      const { tourUrl, button, dialog } = offersFor(name, false)
+      const anchor = anchorFor(name)
+      videos.push({ id: anchor, section, tourUrl, clip: false })
+      return `<div class="tour-embed" id="${anchor}"><p>${escapeHtml(caption)}${tourUrl ? tryLive(tourUrl) : ''} ${button}</p>${dialog}</div>`
     }
     const figureFor = (attrList: string) => {
       const attrs = parseAttrs(attrList)
@@ -168,66 +228,28 @@ const remarkVideo: Plugin<[], Root> = () => {
         : `<div class="video-frame"${frameVars}>${video}` +
           `<button type="button" class="video-play-overlay" aria-label="Play video">` +
           `<span class="video-play-icon" aria-hidden="true"></span></button></div>`
-      const ref = videoLiveRefs[name]
-      const live = ref === undefined ? undefined : liveHref(ref)
-      // The dialog's first line opens the session the video STARTS in, which
-      // is not the state it ends in. A feed cannot open a dialog and a clip
-      // with no steps has none, so those keep that link in the caption.
-      const recipe =
-        live && file.data.feed !== true ? buildRecipe(live, name) : undefined
-      const opens =
-        recipe ??
-        (live && file.data.feed !== true && opensJBrowse(live)
-          ? openRecipe(live, name)
-          : undefined)
-      const steps = videoSteps[name] ?? []
-      const tour = videoTours[name]
-      const tourUrl =
-        opens && steps.length && tour
-          ? tourHref(opens.liveUrl, tour)
-          : undefined
-      const id = `video-dialog-${dialogCount}`
-      const help =
-        opens && steps.length
-          ? {
-              button: recipeButtonHtml(
-                id,
-                tourUrl ? 'Steps and settings' : 'Open and follow along',
-                tourUrl
-                  ? 'The steps this video takes, and how to rebuild its session'
-                  : 'Open the session this video starts in and take its steps yourself',
-              ),
-              dialog: videoRecipeDialogHtml(
-                opens,
-                id,
-                { steps, paste: videoPastes[name], tour },
-                recipe,
-              ),
-            }
-          : { button: '', dialog: '' }
-      if (help.dialog) {
-        dialogCount++
-      }
+      const { live, tourUrl, button, dialog } = offersFor(name, true)
       const link = tourUrl
-        ? ` <a class="spec-help spec-live" href="${escapeAttr(tourUrl)}" target="_blank" rel="noopener noreferrer">Try it live, point-and-click ↗</a>`
-        : live && !help.dialog
+        ? tryLive(tourUrl)
+        : live && !dialog
           ? ` <a href="${live}" target="_blank" rel="noopener noreferrer">Open the session this video starts in ↗</a>`
           : ''
       const anchor = anchorFor(name)
-      videos.push({ id: anchor, section, tourUrl })
-      return `<figure id="${anchor}">${frameVideo}<figcaption>${caption}${link} ${help.button}</figcaption>${help.dialog}</figure>`
+      videos.push({ id: anchor, section, tourUrl, clip: true })
+      return `<figure id="${anchor}">${frameVideo}<figcaption>${caption}${link} ${button}</figcaption>${dialog}</figure>`
     }
     visit(tree, node => {
       if (node.type === 'heading' && SECTION_DEPTHS.has(node.depth)) {
         section = headingText(node)
-      } else if (node.type === 'html' && node.value.includes('<Video')) {
+      } else if (node.type === 'html' && /<(?:Video|Tour)\s/.test(node.value)) {
         // Each tag is replaced in place rather than becoming the whole node: a
         // node is a markdown BLOCK, so a tag with a second tag or a line of
         // prose under it used to take its neighbour with it, silently.
         // check-video-specs.ts asks for the blank line anyway.
         node.value = node.value.replaceAll(
-          videoRe,
-          (_match, attrList: string) => figureFor(attrList),
+          embedRe,
+          (_match, tag: string, attrList: string) =>
+            tag === 'Tour' ? tourFor(attrList) : figureFor(attrList),
         )
       }
     })

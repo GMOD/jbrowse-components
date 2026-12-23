@@ -19,16 +19,24 @@ import { readFileSync } from 'node:fs'
 
 import { docFiles, reportProblems } from './check-utils.ts'
 import { docRelative, docsDir } from './paths.ts'
+import { tourSpecs } from './tour-specs.ts'
 import {
+  tourEmbedsIn,
   validatePastePages,
+  validateTourEmbeds,
   validateVideoEmbeds,
   validateVideoSpecs,
   videoEmbedsIn,
 } from './video-spec-rules.ts'
 import { externalClips, pastedTrackConfigs, videoSpecs } from './video-specs.ts'
+import { tourOf } from './video-tour.ts'
 
 const embeds = docFiles(docsDir).flatMap(file =>
   videoEmbedsIn(readFileSync(file, 'utf8'), docRelative(file)),
+)
+
+const tourEmbeds = docFiles(docsDir).flatMap(file =>
+  tourEmbedsIn(readFileSync(file, 'utf8'), docRelative(file)),
 )
 
 const problems = [
@@ -44,9 +52,17 @@ const problems = [
     ...externalClips.map(clip => clip.name),
   ]),
   ...validatePastePages(embeds, pastedTrackConfigs),
+  ...validateTourEmbeds(
+    tourEmbeds,
+    tourSpecs.map(spec => ({
+      name: spec.name,
+      playable: spec.url.startsWith('?') && tourOf(spec) !== undefined,
+    })),
+    videoSpecs.map(spec => spec.name),
+  ),
 ]
 
 reportProblems(
   problems.map(problem => `  ${problem}`),
-  `${videoSpecs.length} video spec(s), ${externalClips.length} external clip(s) and ${embeds.length} doc embed(s) pair up`,
+  `${videoSpecs.length} video spec(s), ${externalClips.length} external clip(s) and ${embeds.length} doc embed(s) pair up, and ${tourSpecs.length} tour(s) with no clip`,
 )

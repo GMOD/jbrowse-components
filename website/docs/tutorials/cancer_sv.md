@@ -163,6 +163,8 @@ record, it finds three panels:
 
 <Figure caption="The chain the dialog opens, one panel each for chr3, chr10 and chr12. Curves join each tumor read's pieces from panel to panel, linking all three junctions." src="/img/cancer_sv/multihop_split_view.png" />
 
+<Video src="/media/sv/breakend_chain.mp4" caption="From the chr3 call's right-click menu to a panel for each of the three loci." />
+
 To follow a single read, right-click it and choose **Linear read vs ref...**.
 JBrowse opens a synteny view with the read as an assembly along the bottom and
 every locus it touches along the top, the layout Ribbon

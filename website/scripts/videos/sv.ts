@@ -1,5 +1,12 @@
-// The structural-variant tours: getting a callset in, and putting a cohort's
-// genotypes in an order.
+// The structural-variant tours: getting a callset in, putting a cohort's
+// genotypes in an order, and following one call to every locus it visits.
+import { displaySettled } from '@jbrowse/browser-test-utils'
+
+import {
+  SHOW_BOTH_BREAKENDS,
+  STACKED_PANELS,
+} from '../../../packages/sv-core/src/labels.ts'
+import { breakendChainFixtures as breakendChain } from '../specs/cancer_sv.ts'
 import { svVideoFixtures } from '../specs/sv.ts'
 import { SORT_BY_GENOTYPE, multisvVideoFixtures } from '../specs/ui.ts'
 
@@ -12,6 +19,8 @@ const {
   matrixTrackId,
   unsorted: unsortedRhdPanel,
 } = multisvVideoFixtures
+
+const WORDMARK = '[aria-label="JBrowse"]'
 
 // The import form's assembly select carries no test id, but it is labelled, so
 // the accessible name is the handle — the same word the page uses when it says
@@ -175,5 +184,65 @@ export const svVideos: VideoSpec[] = [
       },
     ],
     tailMs: 4000,
+  },
+
+  // cancer_sv.md shows the menu, the dialog and the three panels as stills. The
+  // clip is the reads at one breakpoint coming back as curves that leave one
+  // panel and arrive in the next, a correspondence stills can only assert.
+  {
+    name: 'sv/breakend_chain',
+    description:
+      "COLO829's chr3 breakend followed to chr10 and chr12: Show both breakends from the call's right-click menu, Stacked panels, and a panel per locus with each tumor read's pieces joined",
+    goal: 'Follow a rearrangement from one call to every locus it visits',
+    url: breakendChain.start,
+    viewportHeight: 1080,
+    readySelector: displaySettled('pileup-display'),
+    readyTimeout: 300000,
+    steps: [
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      {
+        type: 'delay',
+        ms: 3500,
+        say: 'Tumor reads stop at this chr3 breakpoint, their clipped ends in color',
+      },
+      // by locus rather than by feature, which the app's tour player cannot ring
+      {
+        type: 'rightclick',
+        anchor: {
+          trackId: breakendChain.callsetTrackId,
+          loc: breakendChain.breakend,
+          fracY: 0.2,
+        },
+        say: 'Right-click the call to open the other loci those reads visit',
+        hold: 1600,
+      },
+      { type: 'waitForText', text: SHOW_BOTH_BREAKENDS },
+      { type: 'click', text: SHOW_BOTH_BREAKENDS },
+      { type: 'waitForText', text: 'Window size (bp)' },
+      { type: 'delay', ms: 1200 },
+      {
+        type: 'click',
+        text: STACKED_PANELS,
+        say: 'Stacked panels gives each locus along the chain a panel',
+        hold: 2400,
+      },
+      { type: 'click', selector: '[role="dialog"] button::-p-text(Open)' },
+      // three 10 kb windows of a 200x CRAM
+      { type: 'waitForAppSettled', timeout: 300000, cut: true },
+      {
+        type: 'click',
+        selector: 'button[aria-label="Close view"]',
+        say: 'Close the view it came from',
+        hold: 0,
+      },
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'waitForAppSettled', timeout: 300000 },
+      {
+        type: 'delay',
+        ms: 6000,
+        say: 'chr3, chr10 and chr12: curves join the pieces of each tumor read',
+      },
+    ],
+    tailMs: 5000,
   },
 ]

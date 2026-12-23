@@ -175,6 +175,8 @@ in the same menu. That is the figure at the top of the page, where the rows are
 also in order of severity. The stop codons up to Tyr3308 are all pathogenic or
 likely pathogenic, and from Glu3309 on none are.
 
+<Tour name="variant_interpretation/rows_by_classification" caption="Split ClinVar's stop codons into a row per classification, with each menu pointed out in JBrowse." />
+
 The reasons are on each variant's ClinVar page, in the comments its reviewers
 submitted:
 

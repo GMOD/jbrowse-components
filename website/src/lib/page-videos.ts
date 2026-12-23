@@ -1,12 +1,18 @@
 import { videoSpecName } from './figure-live-links.ts'
 import { videoLiveRefs, videoTours } from './liveLinks.generated.ts'
 
+const named = (markdown: string, re: RegExp) =>
+  [...markdown.matchAll(re)].map(match => match[1] ?? '')
+
 export function pageVideos(markdown: string) {
-  const names = [...markdown.matchAll(/<Video\s[^\n]*?src="([^"]+)"/g)].map(
-    match => videoSpecName(match[1] ?? '') ?? '',
+  const clips = named(markdown, /<Video\s[^\n]*?src="([^"]+)"/g).map(
+    src => videoSpecName(src) ?? '',
   )
+  const tours = named(markdown, /<Tour\s[^\n]*?name="([^"]+)"/g)
   return {
-    video: names.length > 0,
-    liveTour: names.some(name => name in videoTours && name in videoLiveRefs),
+    video: clips.length > 0,
+    liveTour: [...clips, ...tours].some(
+      name => name in videoTours && name in videoLiveRefs,
+    ),
   }
 }

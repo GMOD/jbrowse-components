@@ -410,6 +410,71 @@ export function validateVideoEmbeds(
   return problems
 }
 
+export interface TourEmbed {
+  doc: string
+  line: number
+  name: string
+  caption?: string
+  alone: boolean
+}
+
+// Every `<Tour .../>`, the embed of a route with no clip. A tag that wraps or
+// shares its block has the same trouble as a wrapped `<Video>`.
+export function tourEmbedsIn(text: string, doc: string): TourEmbed[] {
+  const lines = text.split('\n')
+  return lines.flatMap((line, i) =>
+    /<Tour\b/.test(line)
+      ? [
+          {
+            doc,
+            line: i + 1,
+            name: attrRe('name').exec(line)?.[1] ?? '',
+            caption: attrRe('caption').exec(line)?.[1],
+            alone:
+              /^<Tour\s.*\/>$/.test(line.trim()) &&
+              (lines[i + 1] ?? '').trim() === '',
+          },
+        ]
+      : [],
+  )
+}
+
+export function validateTourEmbeds(
+  embeds: readonly TourEmbed[],
+  tours: readonly { name: string; playable: boolean }[],
+  videoNames: readonly string[],
+) {
+  const known = new Set(tours.map(tour => tour.name))
+  const embedded = new Set(embeds.map(embed => embed.name))
+  return [
+    ...embeds.flatMap(({ doc, line, name, caption, alone }) => {
+      const at = `${doc}:${line}`
+      return [
+        ...(known.has(name)
+          ? []
+          : [`${at}: no spec in tour-specs.ts is named "${name}"`]),
+        ...(caption?.trim() ? [] : [`${at}: no caption`]),
+        ...(alone
+          ? []
+          : [
+              `${at}: put the whole <Tour /> tag on its own line with a blank line under it`,
+            ]),
+      ]
+    }),
+    ...tours.flatMap(({ name, playable }) => [
+      ...(playable
+        ? []
+        : [
+            `${name}: the app cannot play this tour, and it has no clip to fall back on`,
+          ]),
+      ...(embedded.has(name) ? [] : [`${name}: no doc embeds this tour`]),
+      ...(videoNames.includes(name)
+        ? [`${name}: a video spec shares this name`]
+        : []),
+    ]),
+  ]
+}
+
 // The page a paste pair names has to be the page that embeds the tour.
 //
 // check-paste-configs holds the config a tour types against a fence on the page
