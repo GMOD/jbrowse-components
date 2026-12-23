@@ -71,7 +71,7 @@ export const tourSpecs: TourSpec[] = [
       {
         type: 'delay',
         ms: 0,
-        say: 'The lactase-persistence haplotype is one uniform block of rows; the others are mosaics',
+        say: 'Across LCT, the lactase-persistence haplotype is one uniform block of rows; the others are mosaics',
       },
     ],
   },
