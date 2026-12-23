@@ -121,7 +121,7 @@ see one gene, `ACYSMY_006539`, with eleven exons.
 
 RNA-seq reads cover the exons of the genes a plant expresses, and a read across
 a splice junction joins two exons. We made `rnaseq.bam` with HISAT2. Skip this
-fence to use that file; for your own reads, install `hisat2` from conda or apt
+block to use that file; for your own reads, install `hisat2` from conda or apt
 and give it your uncompressed genome:
 
 <!-- from: scripts/build_new_genome_inputs.sh -->
