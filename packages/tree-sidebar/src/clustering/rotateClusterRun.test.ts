@@ -1,6 +1,6 @@
 import { parseNewick } from '@gmod/newick'
 
-import { newickLeafNames, writeNewick } from '../tree/newick.ts'
+import { leafNames, writeNewick } from '../tree/newick.ts'
 import { rotateClusterRun } from './rotateClusterRun.ts'
 
 const rows = [{ name: 'A' }, { name: 'B' }, { name: 'C' }, { name: 'D' }]
@@ -12,12 +12,7 @@ const RUN = { order: [2, 3, 0, 1], tree: '((C:1,D:1):1,(A:1,B:1):1);' }
 describe('a run composes with the declared order', () => {
   it('rotates the tree and re-reads the order off it', () => {
     const out = rotateClusterRun({ rows, domain: ['B'], ...RUN })
-    expect(newickLeafNames(parseNewick(out.tree!))).toEqual([
-      'B',
-      'A',
-      'C',
-      'D',
-    ])
+    expect(leafNames(parseNewick(out.tree!))).toEqual(['B', 'A', 'C', 'D'])
     expect(out.order).toEqual([1, 0, 2, 3])
   })
 
@@ -25,9 +20,7 @@ describe('a run composes with the declared order', () => {
   // the dendrogram the run just produced.
   it('leaves the order naming the same rows as the leaves', () => {
     const { order, tree } = rotateClusterRun({ rows, domain: ['D'], ...RUN })
-    expect(order.map(i => rows[i]!.name)).toEqual(
-      newickLeafNames(parseNewick(tree!)),
-    )
+    expect(order.map(i => rows[i]!.name)).toEqual(leafNames(parseNewick(tree!)))
   })
 
   it('keeps the run untouched with no domain', () => {
@@ -71,9 +64,6 @@ describe('writeNewick round-trips what the parser reads', () => {
       children: [{ name: 'T cells (CD4+)' }, { name: 'B' }],
     })
     expect(written).toBe("('T cells (CD4+)',B);")
-    expect(newickLeafNames(parseNewick(written))).toEqual([
-      'T cells (CD4+)',
-      'B',
-    ])
+    expect(leafNames(parseNewick(written))).toEqual(['T cells (CD4+)', 'B'])
   })
 })

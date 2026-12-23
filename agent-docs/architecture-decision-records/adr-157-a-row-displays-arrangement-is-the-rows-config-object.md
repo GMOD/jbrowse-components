@@ -33,15 +33,20 @@ displays.
   never writes a `null` delta over an admin's declared order.
 - **An arrangement write is by row name.** Discovered values sort, digits by
   magnitude.
-- **MAF's guide tree is data** and never enters `rows.tree`. It draws while some
-  rotation of it lists the declared order, whoever wrote that order, and a
-  reorder no rotation produces hides it. The fetch key is the sorted `rows.kept`
-  off config alone.
+- **A supplied tree is data**, whether the config's `rows.tree` or an adapter's
+  guide tree, which never enters `rows.tree`. It turns towards the declared
+  order, whoever wrote that order, and draws while some rotation lists it. An
+  order none lists places the rows and hides the tree, which stays stored, so an
+  undo returns it, and Reset row order does where the config supplies it. Its leaves stand for the rows they name or the rows
+  refining those, and a leaf with no row is left out. Only a clustering run's
+  tree, marked by its provenance, is dropped by a reorder: it describes the one
+  order it was written with. (Amended 2026-12-22: a reorder used to clear a
+  supplied `rows.tree`, and a `sort` in the config that conflicted with it lost.)
+- The fetch key is the sorted `rows.kept` off config alone.
 - **The mark display lays out one row per value of `rows.field`**, beside
   `facet`, which keeps sections with their chips. Under `rows: 'source'` a file
   with nothing in the window keeps its row.
-- A clustering run or reorder turns its tree towards the declared order;
-  provenance marks a tree as a run's, already rotated.
+- A clustering run turns its tree towards the declared order as it lands.
 - `rows.kept` is a show-set and `facet.hidden` a hide-set: a newly discovered
   key is hidden by the first and shown by the second.
 

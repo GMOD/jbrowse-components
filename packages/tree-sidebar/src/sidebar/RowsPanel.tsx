@@ -7,7 +7,6 @@ import { observer } from 'mobx-react'
 
 import { RowLabelsOverlay } from './RowLabelsOverlay.tsx'
 import TreeSidebar from './TreeSidebar.tsx'
-import { treeSidebarOffset } from './treeSidebarGeometry.ts'
 
 import type { TreeSidebarMixinModel } from '../TreeSidebarMixin.ts'
 import type { TreeSidebarModel } from '../types.ts'
@@ -23,9 +22,8 @@ export interface RowsPanelModel
   extends
     TreeSidebarModel,
     VirtualScrollModel,
-    Pick<TreeSidebarMixinModel, 'showRowLabels'> {
+    Pick<TreeSidebarMixinModel, 'rowSidebarProps'> {
   scrollTop: number
-  effectiveRowHeight: number
   canvasWidthPx: number
 }
 
@@ -40,14 +38,12 @@ export interface RowsPanelModel
 export const RowsPanel = observer(function RowsPanel({
   model,
   testIdPrefix,
-  labelOffset = treeSidebarOffset(model),
   cursor,
   children,
 }: {
   model: RowsPanelModel
   // names the panel `<prefix>-rows` and the labels `<prefix>-row-labels`
   testIdPrefix: string
-  labelOffset?: number
   cursor?: string
   children?: ReactNode
 }) {
@@ -72,18 +68,11 @@ export const RowsPanel = observer(function RowsPanel({
       </div>
       <RowLabelsOverlay
         testId={`${testIdPrefix}-row-labels`}
-        rows={model.drawnRows}
-        rowHeight={model.effectiveRowHeight}
-        labelOffset={labelOffset}
+        sidebar={model.rowSidebarProps}
         width={width}
         height={height}
         top={top}
         scrollTop={model.scrollTop}
-        showLabels={model.showRowLabels}
-        bands={model.rowBands}
-        annotations={model.rowAnnotationColors}
-        columnLabels={model.rowColumnLabels}
-        subtitles={model.rowSubtitles}
       />
       <VerticalScrollbar model={model} controlsId={id} top={top} />
     </>

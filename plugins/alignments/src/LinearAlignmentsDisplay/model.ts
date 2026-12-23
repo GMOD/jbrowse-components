@@ -30,6 +30,7 @@ import {
   withFeatureDetails,
 } from '@jbrowse/core/util'
 import { basePaintedAt } from '@jbrowse/core/util/Base1DUtils'
+import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { bandChipsShown } from '@jbrowse/display-kit/BandChips'
 import ColorWritesMixin, {
@@ -44,7 +45,10 @@ import HiddenGroupsMixin from '@jbrowse/display-kit/HiddenGroupsMixin'
 import LegendMixin from '@jbrowse/display-kit/LegendMixin'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
 import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
-import { colorForField } from '@jbrowse/display-kit/colorConfigSchema'
+import {
+  colorForField,
+  definedColor,
+} from '@jbrowse/display-kit/colorConfigSchema'
 import { onDisplayedRegionsChange } from '@jbrowse/display-kit/displayAutoruns'
 import { fetchEachRegion } from '@jbrowse/display-kit/fetchEachRegion'
 import { groupByPlotOf } from '@jbrowse/display-kit/groupByMenu'
@@ -209,6 +213,7 @@ import type { LodTier } from '@jbrowse/core/data_adapters/BaseAdapter'
 import type { ExportedFeaturesRequest } from '@jbrowse/core/pluggableElementTypes/models'
 import type { ContextMenuAnchor, MenuItem } from '@jbrowse/core/ui'
 import type { AdapterRefName, Feature, Region } from '@jbrowse/core/util'
+import type { ColorSlots } from '@jbrowse/core/util/colorScale'
 import type { HeightMode } from '@jbrowse/display-kit/heightMode'
 import type { IndexedRegion } from '@jbrowse/display-kit/planRegionFetch'
 import type { ExportSvgDisplayOptions } from '@jbrowse/display-kit/types'
@@ -227,6 +232,13 @@ export type { AlignmentLane }
 // Frozen so no caller's in-place `.sort()` corrupts the singleton.
 const NO_JUNCTION_LABELS = Object.freeze([]) as readonly JunctionLabel[]
 const NO_LINK_REGIONS: readonly LinkRegion[] = []
+
+function declaredColorOf(self: object) {
+  const { encoding } = baseDisplayConfig(self) as {
+    encoding?: { color?: ColorSlots }
+  }
+  return encoding?.color ?? {}
+}
 
 /**
  * What a right-click on the pileup resolved: the anchor, the hit and the read
@@ -1889,8 +1901,9 @@ function stateModelFactory(
            * A new unit restacks the whole pileup, so the scroll resets: the
            * `scrollableHeight` clamp catches only a shorter stack. Entering
            * the linked view writes no color, since `colorSetting` derives
-           * its fill. Leaving it drops a written `insertSizeAndOrientation`,
-           * which a session saved before ADR-292 carries from this toggle.
+           * its fill. Leaving it takes a written `insertSizeAndOrientation`,
+           * which a session saved before ADR-292 carries from this toggle,
+           * back to the color the track's config declares.
            */
           setUnit(unit: AlignmentsUnit) {
             const prev = self.unit
@@ -1903,7 +1916,15 @@ function stateModelFactory(
                 self.colorField === 'insertSizeAndOrientation' &&
                 !self.baseLayer
               ) {
-                self.colorByField(undefined)
+                const declared = declaredColorOf(self)
+                if (declared.field !== 'insertSizeAndOrientation') {
+                  const color = definedColor({
+                    ...declared,
+                    value: self.writtenColor.value ?? declared.value,
+                  })
+                  self.parkColor('color', self.writtenColor, color)
+                  setConf(self, ['encoding', 'color'], color)
+                }
               }
             }
             // No refetch: chain identity is joined on the main thread

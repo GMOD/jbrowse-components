@@ -1,3 +1,4 @@
+import { useExportFontFamily } from '@jbrowse/core/svg/constants'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { VERTICAL_SCROLLBAR_CLEARANCE } from '@jbrowse/core/ui/VerticalScrollbar'
 import { measureText } from '@jbrowse/core/util/measureText'
@@ -17,14 +18,19 @@ import type { YAxis } from './valueScale.ts'
 // The caption and its length, cut to an ellipsis where it is longer than
 // `room`, as a Vega-Lite axis title is cut at its `titleLimit`. The ellipsis
 // is one em.
-function fitCaption(caption: string, room: number) {
-  const whole = measureText(caption, AXIS_FONT_PX)
+function fitCaption(
+  caption: string,
+  room: number,
+  fontFamily: string | undefined,
+) {
+  const whole = measureText(caption, AXIS_FONT_PX, fontFamily)
   if (whole <= room) {
     return { text: caption, length: whole }
   }
   for (let end = caption.length - 1; end > 0; end--) {
     const length =
-      measureText(caption.slice(0, end), AXIS_FONT_PX) + AXIS_FONT_PX
+      measureText(caption.slice(0, end), AXIS_FONT_PX, fontFamily) +
+      AXIS_FONT_PX
     if (length <= room) {
       return { text: `${caption.slice(0, end)}…`, length }
     }
@@ -53,10 +59,11 @@ export default function AxisCaption({
   exported?: boolean
 }) {
   const palette = usePalette()
+  const fontFamily = useExportFontFamily()
   const x = numbersGrowRight(axis, exported)
     ? axisGutterWidth(axis) - CAPTION_INSET_PX
     : CAPTION_INSET_PX
-  const caption = fitCaption(axis.caption ?? '', height)
+  const caption = fitCaption(axis.caption ?? '', height, fontFamily)
   if (!caption) {
     return null
   }

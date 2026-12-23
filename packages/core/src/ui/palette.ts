@@ -28,7 +28,7 @@ import {
   getRed,
   newColor,
 } from '../util/color-bits/core.ts'
-import { parseCssColorOr } from '../util/cssColorParse.ts'
+import { isCssColor, parseCssColorOr } from '../util/cssColorParse.ts'
 
 /** A resolved color and the three shades MUI-shaped consumers expect. */
 export interface ColorQuad {
@@ -171,6 +171,8 @@ export function getContrastText(background: string) {
     : CONTRAST_LIGHT_TEXT
 }
 
+const mainShade = (entry: ShadeInput) => entry.main ?? entry[500]
+
 /**
  * Expand a color into its four shades. A shade map supplies `light`/`dark`
  * directly from its 300/700 entries, anything else derives them by tonal
@@ -178,7 +180,7 @@ export function getContrastText(background: string) {
  */
 export function augmentColor(input: ColorInput): ColorQuad {
   const entry: ShadeInput = typeof input === 'string' ? { main: input } : input
-  const main = entry.main ?? entry[500]
+  const main = mainShade(entry)
   if (!main) {
     throw new Error(
       `palette color needs a \`main\` or a \`500\` shade, got ${JSON.stringify(
@@ -970,6 +972,51 @@ function overlayDefined<T extends object>(base: T, input: Partial<T>) {
   return out
 }
 
+// The forms MUI's own color parser reads whatever they hold. It throws on most
+// others, taking down the app when a component lightens or fades one
+const MUI_COLOR = /^(#[\da-fA-F]+|(rgb|hsl)a?\([^,]+,.*\))$/
+
+// Read by the page's CSS alone for a background, which nothing lightens or fades
+const CSS_ONLY = /^(var|color-mix)\(/
+
+/**
+ * A supplied palette with every color in a form MUI reads. A color nothing can
+ * read is left out with a warning, so the stock one shows; an unreadable `main`
+ * leaves out its whole shade map, which derives from it.
+ */
+function readableColors<T extends object>(supplied: T, path: string): T {
+  const copy = Array.isArray(supplied) ? [...supplied] : { ...supplied }
+  const out = copy as Record<string, unknown>
+  for (const [key, value] of Object.entries(out)) {
+    if (typeof value === 'string' && key !== 'mode') {
+      if (path.endsWith('.background') && CSS_ONLY.test(value)) {
+        continue
+      }
+      if (!isCssColor(value)) {
+        console.warn(
+          `${path}.${key}: "${value}" is not a color JBrowse can read, so the stock color is used`,
+        )
+        delete out[key]
+      } else if (!MUI_COLOR.test(value)) {
+        const { r, g, b, a } = channels(value)
+        out[key] = recompose(r, g, b, a)
+      }
+    } else if (typeof value === 'object' && value !== null) {
+      const entry = readableColors(value, `${path}.${key}`)
+      if (
+        key !== 'grey' &&
+        mainShade(value) !== undefined &&
+        !mainShade(entry)
+      ) {
+        delete out[key]
+      } else {
+        out[key] = entry
+      }
+    }
+  }
+  return out as T
+}
+
 /**
  * Build the palette for a set of theme arguments.
  *
@@ -987,9 +1034,17 @@ export function resolvePalette(args: PaletteArgs = {}): JBrowsePalette {
   }
   const selection = resolveThemeSelection(args.themeName, args.mode, presets)
   const themeName = selection.themeName
-  const preset = presets[themeName] ?? presets.default ?? {}
+  const preset = readableColors(
+    presets[themeName] ?? presets.default ?? {},
+    `extraThemes.${themeName}.palette`,
+  )
   const declared: PaletteInput =
-    themeName === 'default' ? { ...preset, ...configTheme?.palette } : preset
+    themeName === 'default'
+      ? {
+          ...preset,
+          ...readableColors(configTheme?.palette ?? {}, 'theme.palette'),
+        }
+      : preset
 
   // A palette that declares a `mode` is pinned to it: an admin who registers a
   // dark `extraThemes` entry picked its colors for dark, and the light half

@@ -9,6 +9,7 @@ import {
   types,
 } from '@jbrowse/mobx-state-tree'
 
+import { resolveDisplayConf } from '../util/displayChoice.ts'
 import { getEnumerationValues } from '../util/mst-reflection.ts'
 import { getContainingTrack, getSession } from '../util/mstUtils.ts'
 import { isSessionWithEditableTrackConfig } from '../util/types/index.ts'
@@ -39,13 +40,13 @@ import {
 import type PluginManager from '../PluginManager.ts'
 import type { TrackConfigNode } from '../pluggableElementTypes/models/baseTrackConfig.ts'
 import type { FieldPresets } from '../util/colorScale.ts'
+import type { DisplayConfSnapshot } from '../util/displayChoice.ts'
 import type { IsAny } from '../util/types/isAny.ts'
 import type { ConfigSlotDefinition } from './configurationSlot.ts'
 import type { ConfigurationSchemaRequirement } from './requirements.ts'
 import type { ConfigurationSchemaMetadata } from './schemaRegistry.ts'
 import type { MisnamedTarget } from './snapshotPreprocess.ts'
 import type {
-  AnyConfigurationModel,
   AnyConfigurationSchemaType,
   ConfigNodeActions,
   ConfigNodeBrand,
@@ -816,36 +817,26 @@ function TrackConfigurationReference(schemaType: IAnyType) {
 
 /**
  * Reference to a display configuration in the containing track config's
- * `displays`, snapshotted as its displayId. An id that matches nothing falls
- * back to the display of the parent's type, which the track config always
- * holds a stub of: that is what reconnects a session saved before a display
- * type was renamed.
+ * `displays`, snapshotted as its displayId. An id that matches nothing, or none
+ * at all, resolves to the display of the parent's type: a track config holds
+ * one display for each type its adapter feeds, whether its `displays` or its
+ * `displayDefaults` styles it.
  */
 function DisplayConfigurationReference(schemaType: IAnyType) {
   const displayRef = types.reference(schemaType, {
     get(id, parent) {
-      const track = getContainingTrack(parent)
-      const displays: AnyConfigurationModel[] = track.configuration.displays
-      const displayType = (parent as { type?: string }).type
-      let ret = displays.find(d => d.displayId === id)
-      if (!ret && displayType) {
-        ret = displays.find(d => d.type === displayType)
-      }
-
-      if (!ret) {
-        const trackId = (track.configuration as { trackId?: string }).trackId
-        throw new Error(
-          `Display configuration "${id}" not found on track "${trackId}" (looked up by displayId, then by type "${displayType ?? '<no type on parent>'}")`,
-        )
-      }
-      return ret
+      return resolveDisplayConf<DisplayConfSnapshot>(
+        getContainingTrack(parent).configuration,
+        (parent as { type?: string }).type,
+        id,
+      )
     },
     set(value) {
       return value.displayId
     },
   })
 
-  return idOrSnapshotUnion(displayRef, schemaType)
+  return types.stripDefault(idOrSnapshotUnion(displayRef, schemaType), '')
 }
 
 // a concrete schema's single-branded instance, so reads narrow; `any` for a

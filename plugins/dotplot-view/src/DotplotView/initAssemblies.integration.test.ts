@@ -1,3 +1,4 @@
+import { getEnv } from '@jbrowse/core/util'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
@@ -71,4 +72,87 @@ test('both axes named launches the plot', async () => {
   await when(() => view.assemblyNames.length > 0)
   expect([...view.assemblyNames]).toEqual(['volvox', 'volvox'])
   expect(notify).not.toHaveBeenCalled()
+})
+
+// `never-configured` neither loads nor errors, so the apply parks on it
+test('returning to the import form while an assembly loads drops the rest of the launch', async () => {
+  const session = setup()
+  const notifyError = jest.spyOn(session, 'notifyError')
+  const view = (await session.launchView('DotplotView', {
+    views: [{ assembly: 'volvox' }, { assembly: 'never-configured' }],
+    highlight: ['ctgA:100-200'],
+  })) as DotplotViewModel
+  view.setWidth(800)
+  await when(() => view.assemblyNames.length > 0)
+  await new Promise(resolve => {
+    setTimeout(resolve, 100)
+  })
+
+  view.clearView()
+  await new Promise(resolve => {
+    setTimeout(resolve, 100)
+  })
+  expect(notifyError).not.toHaveBeenCalled()
+  expect(session.highlights).toHaveLength(0)
+})
+
+test('returning to the import form while the tracks are added leaves none behind', async () => {
+  const session = setup()
+  for (const trackId of ['syn1', 'syn2']) {
+    session.addSessionTrackConf({
+      type: 'SyntenyTrack',
+      trackId,
+      name: trackId,
+      assemblyNames: ['volvox', 'volvox'],
+      adapter: {
+        type: 'PAFAdapter',
+        pafLocation: { uri: 'x.paf', locationType: 'UriLocation' },
+        queryAssembly: 'volvox',
+        targetAssembly: 'volvox',
+      },
+    })
+  }
+  const view = (await session.launchView('DotplotView', {
+    views: [{ assembly: 'volvox' }, { assembly: 'volvox' }],
+    tracks: ['syn1', 'syn2'],
+  })) as DotplotViewModel
+  view.setWidth(800)
+  expect(view.assemblyNames).toHaveLength(2)
+
+  view.clearView()
+  await new Promise(resolve => {
+    setTimeout(resolve, 100)
+  })
+  expect(view.tracks).toHaveLength(0)
+})
+
+test('a launch whose display code fails to load still highlights, and reports the track', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  const session = setup()
+  session.addSessionTrackConf({
+    type: 'SyntenyTrack',
+    trackId: 'syn',
+    name: 'syn',
+    assemblyNames: ['volvox', 'volvox'],
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  const { pluginManager } = getEnv(session)
+  jest
+    .spyOn(
+      pluginManager.resolveDisplayTypeRecord('DotplotDisplay')!,
+      'loadStateModel',
+    )
+    .mockRejectedValue(new Error('chunk failed'))
+  const notifyError = jest
+    .spyOn(session, 'notifyError')
+    .mockImplementation(() => {})
+  const view = (await session.launchView('DotplotView', {
+    views: [{ assembly: 'volvox' }, { assembly: 'volvox' }],
+    tracks: ['syn'],
+    highlight: ['ctgA:100-200'],
+  })) as DotplotViewModel
+  view.setWidth(800)
+  await when(() => view.pendingLaunch === undefined)
+  expect(notifyError).toHaveBeenCalledTimes(1)
+  expect(session.highlights).toHaveLength(1)
 })

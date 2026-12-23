@@ -1,5 +1,3 @@
-import { Fragment } from 'react'
-
 import { OVERFLOW_GROUP_KEY } from '@jbrowse/core/util/groupKeys'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -10,6 +8,7 @@ import { moveSectionOnto } from './groupByMenu.ts'
 import { useGroupLabelStyles } from './groupLabelChipStyles.ts'
 import {
   groupChipTops,
+  groupDividerTops,
   groupSectionLabel,
   sectionKey,
 } from './groupLabelStyle.ts'
@@ -47,7 +46,8 @@ export interface GroupChipSection {
  * The section chips and the dividers between sections, in screen space, for
  * every display that stacks groups in one track. A chip pins to the canvas top
  * while its section scrolls past (`groupChipTop`, which the SVG twin shares),
- * and a divider marks each section's top edge after the first. The topmost
+ * and a divider marks each section's top edge after the first, thinned where
+ * they crowd (`groupDividerTops`). The topmost
  * chip on screen carries the way back from any hidden sections, after the
  * caller's `leading` chips: whatever heads the whole stack. With no chip on
  * screen, that way back stands alone at the top. Sections shorter
@@ -84,6 +84,7 @@ export const GroupLabelChips = observer(function GroupLabelChips({
   const hidden = host.hiddenGroups.size
   const drag = useSectionDrag(sections, sections.length > 1 ? move : undefined)
   const chipTops = groupChipTops(sections, canvasHeight)
+  const dividerTops = groupDividerTops(sections, canvasHeight)
   const topmost = chipTops.findIndex(t => t !== undefined)
   const dropLine = drag.dropLineTop
   const restore =
@@ -118,8 +119,18 @@ export const GroupLabelChips = observer(function GroupLabelChips({
           data-testid="group-drop-line"
         />
       ) : null}
+      {dividerTops.map((top, i) =>
+        top === undefined ? null : (
+          <div
+            key={sectionKey(sections[i]!.key)}
+            className={classes.divider}
+            style={{ top }}
+            data-testid="group-divider"
+          />
+        ),
+      )}
       {sections.map((section, i) => {
-        const { top, toggle, action } = section
+        const { toggle, action } = section
         const onHide = hideOf(section.key)
         const chipTop = chipTops[i]
         if (chipTop === undefined) {
@@ -127,71 +138,63 @@ export const GroupLabelChips = observer(function GroupLabelChips({
         }
         const label = groupSectionLabel(section.label)
         return (
-          <Fragment key={sectionKey(section.key)}>
-            {i > 0 && top >= 0 && top <= canvasHeight ? (
-              <div
-                className={classes.divider}
-                style={{ top }}
-                data-testid="group-divider"
-              />
-            ) : null}
+          <div
+            key={sectionKey(section.key)}
+            className={classes.controls}
+            style={{ top: chipTop + 1 }}
+            data-testid="group-label-chip"
+          >
+            {i === topmost ? leading : null}
+            {section.leading}
             <div
-              className={classes.controls}
-              style={{ top: chipTop + 1 }}
-              data-testid="group-label-chip"
+              className={cx(
+                classes.pill,
+                drag.enabled && classes.draggable,
+                drag.draggingKey === section.key && classes.dragging,
+              )}
+              {...drag.handlers(section.key)}
             >
-              {i === topmost ? leading : null}
-              {section.leading}
-              <div
-                className={cx(
-                  classes.pill,
-                  drag.enabled && classes.draggable,
-                  drag.draggingKey === section.key && classes.dragging,
-                )}
-                {...drag.handlers(section.key)}
-              >
-                {toggle ? (
-                  <button
-                    type="button"
-                    className={classes.toggle}
-                    onClick={toggle.onClick}
-                    title={toggle.title}
-                  >
-                    {toggle.collapsed ? (
-                      <ChevronRightIcon className={classes.icon} />
-                    ) : (
-                      <ExpandMoreIcon className={classes.icon} />
-                    )}
-                    <span data-testid="group-label-text">{label}</span>
-                  </button>
-                ) : (
-                  <span data-testid="group-label-text">{label}</span>
-                )}
-                {onHide ? (
-                  <button
-                    type="button"
-                    className={classes.hide}
-                    onClick={onHide}
-                    title={`Hide "${label}"`}
-                  >
-                    <HideGlyph className={classes.hideIcon} />
-                  </button>
-                ) : null}
-              </div>
-              {action ? (
+              {toggle ? (
                 <button
                   type="button"
-                  className={classes.pillButton}
-                  onClick={action.onClick}
-                  title={action.title}
+                  className={classes.toggle}
+                  onClick={toggle.onClick}
+                  title={toggle.title}
                 >
-                  <action.Icon className={classes.icon} />
-                  {action.text}
+                  {toggle.collapsed ? (
+                    <ChevronRightIcon className={classes.icon} />
+                  ) : (
+                    <ExpandMoreIcon className={classes.icon} />
+                  )}
+                  <span data-testid="group-label-text">{label}</span>
+                </button>
+              ) : (
+                <span data-testid="group-label-text">{label}</span>
+              )}
+              {onHide ? (
+                <button
+                  type="button"
+                  className={classes.hide}
+                  onClick={onHide}
+                  title={`Hide "${label}"`}
+                >
+                  <HideGlyph className={classes.hideIcon} />
                 </button>
               ) : null}
-              {i === topmost ? restore : null}
             </div>
-          </Fragment>
+            {action ? (
+              <button
+                type="button"
+                className={classes.pillButton}
+                onClick={action.onClick}
+                title={action.title}
+              >
+                <action.Icon className={classes.icon} />
+                {action.text}
+              </button>
+            ) : null}
+            {i === topmost ? restore : null}
+          </div>
         )
       })}
     </>

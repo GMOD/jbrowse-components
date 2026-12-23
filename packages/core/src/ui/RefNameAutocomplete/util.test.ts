@@ -72,6 +72,31 @@ describe('getRefNameOptions', () => {
   })
 })
 
+// UCSC's hg38 alias file names patch contigs the 2bit does not hold
+describe('alias names with no region behind them', () => {
+  const ghosts = Array.from({ length: 2000 }, (_, i) => `chr1_fix${i}`)
+  const assembly = {
+    regions: [{ refName: 'chr1' }, { refName: 'chrX' }],
+    allRefNames: ['chr1', ...ghosts, 'chrX'],
+    getCanonicalRefName: (n: string) => n,
+  }
+
+  it('do not use up the list', () => {
+    expect(getRefNameOptions(assembly, 'chr').map(getOptionLabel)).toEqual([
+      'chr1',
+      'chrX',
+    ])
+  })
+
+  it('do not use up the regions a glob may gather', () => {
+    expect(getRefNameOptions(assembly, 'chr*').map(getOptionLabel)).toEqual([
+      'Show all 2 regions matching chr*',
+      'chr1',
+      'chrX',
+    ])
+  })
+})
+
 describe('getRefNameOptions globs', () => {
   // an assembly with no aliases of its own. `allRefNames` still lists every
   // region, because buildRefNameMaps identity-maps each one — an assembly whose

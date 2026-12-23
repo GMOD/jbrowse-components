@@ -14,7 +14,7 @@ import LaunchBreakendPanel from './LaunchBreakendPanel.tsx'
 
 jest.mock('@jbrowse/sv-core', () => ({
   SHOW_BOTH_BREAKENDS: 'Show both breakends',
-  breakpointSplitViewId: () => 'split',
+  breakpointSplitViewId: (owner: string) => owner,
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
@@ -66,7 +66,11 @@ function widgetOnTrack() {
     .create(
       {
         tracks: [{ id: 'bnd_track', type: 'VariantTrack' }],
-        widget: { type: 'VariantFeatureWidget', track: 'bnd_track' },
+        widget: {
+          type: 'VariantFeatureWidget',
+          track: 'bnd_track',
+          trackId: 'calls',
+        },
       },
       { pluginManager },
     )
@@ -100,4 +104,19 @@ test('the split view follows a chain through the track the record came from, and
   expect(
     jest.mocked(launchBreakpointSplitView).mock.lastCall![0].findJunctionsNear,
   ).toBeUndefined()
+})
+
+test('a record with no linear view to copy tracks from opens its own track', () => {
+  const root = widgetOnTrack()
+  const { getByText } = render(
+    <LaunchBreakendPanel
+      model={root.widget}
+      feature={record}
+      locStrings={['ctgB:500']}
+    />,
+  )
+  fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
+  const args = jest.mocked(launchBreakpointSplitView).mock.lastCall![0]
+  expect(args.defaultTrackIds).toEqual(['calls'])
+  expect(args.stableViewId).toBe(`${root.widget.id}_calls`)
 })

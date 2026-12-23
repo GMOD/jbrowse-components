@@ -33,17 +33,16 @@ import { dtuSpecs } from './specs/dtu.ts'
 import { embeddedSpecs } from './specs/embedded.ts'
 import { featuresSpecs } from './specs/features.ts'
 import { geneDensitySpecs } from './specs/gene_density.ts'
+import { geneRowSpecs } from './specs/gene_rows.ts'
 import { genomesBasicsSpecs } from './specs/genomes_basics.ts'
 import { grantSpecs } from './specs/grant.ts'
 import { grantCalloutSizeSpecs } from './specs/grant_callout_sizes.ts'
 // the pangenome graph figures, split by organism — see specs/graph-fixtures.ts
-import { arabidopsisGraphSpecs } from './specs/graph-arabidopsis.ts'
-import { dogGraphSpecs } from './specs/graph-dog.ts'
 import { ecoliGraphSpecs } from './specs/graph-ecoli.ts'
 import { hprcGraphSpecs } from './specs/graph-hprc.ts'
 import { mouseCattleGraphSpecs } from './specs/graph-mouse-cattle.ts'
 import { graphReadingSpecs } from './specs/graph-reading.ts'
-import { flyThreadsSpecs, riceFlyGraphSpecs } from './specs/graph-rice-fly.ts'
+import { riceFlyGraphSpecs } from './specs/graph-rice-fly.ts'
 import { gwasSpecs } from './specs/gwas.ts'
 import { hg002HaplotypeSpecs } from './specs/hg002_haplotypes.ts'
 import { hicSpecs } from './specs/hic.ts'
@@ -91,6 +90,7 @@ import { qcSpecs } from './specs/qc.ts'
 import { qtlSpecs } from './specs/qtl.ts'
 import { readMarksSpecs } from './specs/read_marks.ts'
 import { riceGrainWidthSpecs } from './specs/rice_grain_width.ts'
+import { rnaseqSpecs } from './specs/rnaseq.ts'
 import { scatacSpecs } from './specs/scatac.ts'
 import { scrnaSpecs } from './specs/scrna.ts'
 import { soybeanRhg1Specs } from './specs/soybean_rhg1.ts'
@@ -119,6 +119,7 @@ export const specs: ScreenshotSpec[] = [
   ...variantInterpretationSpecs,
   ...dtuSpecs,
   ...circrnaSpecs,
+  ...rnaseqSpecs,
   ...bigwigSpecs,
   ...genomesBasicsSpecs,
   ...featuresSpecs,
@@ -187,13 +188,11 @@ export const specs: ScreenshotSpec[] = [
   ...ecoliGraphSpecs,
   ...hprcGraphSpecs,
   ...hprcHaplotypeSpecs,
+  ...geneRowSpecs,
   ...mouseCattleGraphSpecs,
   ...riceFlyGraphSpecs,
   ...pangenomeTomatoSpecs,
-  ...flyThreadsSpecs,
   ...graphReadingSpecs,
-  ...dogGraphSpecs,
-  ...arabidopsisGraphSpecs,
   ...cookbookSpecs,
   ...embeddedSpecs,
   ...jbrowseImgSpecs,

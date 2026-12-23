@@ -1321,6 +1321,26 @@ describe('ConfigurationReference', () => {
       )
     })
 
+    test('a display naming no configuration resolves by type', () => {
+      const { TrackState } = buildDisplayEnv()
+      const track = TrackState.create(
+        {
+          configuration: {
+            trackId: 't1',
+            displays: [
+              { type: 'TestDisplay', displayId: 'configured', foo: 'matched' },
+            ],
+          },
+          displays: [{ type: 'TestDisplay' }],
+        },
+        { pluginManager },
+      )
+      expect(track.displays[0]!.configuration).toBe(
+        track.configuration.displays[0],
+      )
+      expect(getSnapshot(track.displays[0]!)).toEqual({ type: 'TestDisplay' })
+    })
+
     test('throws when neither id nor type matches', () => {
       // Track has no displays entry, and DisplayState's type doesn't match
       // anything either. Used to auto-create a detached config silently; now

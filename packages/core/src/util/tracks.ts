@@ -10,7 +10,7 @@ export { getFileName } from './getFileName.ts'
 // configuration schemas this file pulls in out of the fetch harness's graph.
 export { getRpcSessionId } from './parentWalk.ts'
 export { localIndexNeed, makeIndex } from './formatGuessers.ts'
-export { pickDisplayForView } from './displayChoice.ts'
+export { pickDisplayForView, resolveDisplayConf } from './displayChoice.ts'
 export {
   clearFileFromCache,
   getFileFromCache,

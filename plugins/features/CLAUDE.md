@@ -30,7 +30,8 @@
   buffer, and build the squeeze floor on the shortest drawn box. A sibling part
   label is dropped by bp spans, not by the x it slides to, so a pan never drops
   a pinned one.
-- **A name's rows never reach back past a collapsed-intron seam**, or they
-  collide with what runs into it and cost a fitted track every non-gene name.
+- **The clearance before a name never reaches past a collapsed-intron seam**, or
+  it collides with what runs into it and costs a fitted track every non-gene
+  name.
 - An unset color slot lets the file speak and any set value wins; a UTR falls
   through to `encoding.color`.

@@ -144,7 +144,7 @@ export function listedNames(names: readonly string[]) {
 }
 
 /**
- * The row-side half of treeOfLeaves: the rows `kept` names, in the rows'
+ * The row-side half of `cutTree`: the rows `kept` names, in the rows'
  * order, so the dendrogram's leaves and the rows drawn beside it cannot
  * disagree about who survived. Every row, the input array itself, while it
  * names none, so callers can short-circuit on identity. A list naming no

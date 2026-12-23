@@ -150,8 +150,15 @@ export function isGraphAdapter(adapterType: string) {
   return currentAdapterType(adapterType) in GRAPH_ADAPTERS
 }
 
-export function graphFormChoice(trackType: string, adapterType: string) {
-  return graphForm(trackType, adapterType)?.choice
+const WALKS_CHOICE = 'Haplotype walks (.walks.gz)'
+
+export function graphFormChoice(
+  trackType: string,
+  adapterType: string,
+  readsWalks: boolean,
+) {
+  const choice = graphForm(trackType, adapterType)?.choice
+  return choice && readsWalks ? WALKS_CHOICE : choice
 }
 
 function uris(value: unknown, key?: string): string[] {

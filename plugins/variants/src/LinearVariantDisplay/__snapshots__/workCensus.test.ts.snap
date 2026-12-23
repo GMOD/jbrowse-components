@@ -8,7 +8,7 @@ drag reorder              arrange 1 (7 rows)  alias 7  shown 1  stacked 1  drawn
 focus                     arrange 0  alias 13  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  FetchVisibleRegions 2, SettingsInvalidate 1
 relabel                   arrange 1 (7 rows)  alias 20  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 0  -
 recolor                   arrange 1 (7 rows)  alias 32  shown 1  stacked 1  drawn 1  dealtValueColors 1  resolvedRowColors 1  -
-cluster run lands a tree  arrange 1 (7 rows)  alias 42  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 1  -
+cluster run lands a tree  arrange 1 (7 rows)  alias 43  shown 1  stacked 1  drawn 1  dealtValueColors 0  resolvedRowColors 1  -
 region arrival, arranged  arrange 0  alias 0  shown 0  stacked 0  drawn 0  dealtValueColors 0  resolvedRowColors 0  -
 reset                     arrange 1 (7 rows)  alias 0  shown 1  stacked 1  drawn 1  dealtValueColors 1  resolvedRowColors 1  FetchVisibleRegions 2, SettingsInvalidate 1"
 `;

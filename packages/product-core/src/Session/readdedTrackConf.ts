@@ -41,7 +41,7 @@ export function assertNotReaddedDifferently(
   )
   if (!same) {
     throw new Error(
-      `Track "${trackConf.trackId}" is already in this session with a different configuration, and adding it again would keep the old one. Delete it first (session.deleteTrackConf(session.getTrackById("${trackConf.trackId}"))), then add.`,
+      `Track "${trackConf.trackId}" is already in this session with a different configuration, and adding it again would keep the old one. Give the new one another trackId, or, for a track you added, delete it first (session.deleteTrackConf(session.getTrackById("${trackConf.trackId}"))), then add.`,
     )
   }
 }

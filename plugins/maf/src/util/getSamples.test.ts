@@ -109,6 +109,21 @@ test('a table column named assemblyConfigLocation leaves the samples entry its l
   ])
 })
 
+test.each([['((a,b),c));'], ['((a,b),c;'], ['<html>not found</html>']])(
+  'a tree file reading %s names itself as the problem',
+  async tree => {
+    await expect(
+      getSamplesFromConfig(
+        {
+          uri: `data:text/plain,${encodeURIComponent(tree)}`,
+          locationType: 'UriLocation',
+        },
+        [],
+      ),
+    ).rejects.toThrow('The guide tree (treeLocation) does not read as newick')
+  },
+)
+
 describe('collectLeafNames', () => {
   test('depth-first leaf order from a Newick tree', () => {
     const tree = parseNewick(

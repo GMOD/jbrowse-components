@@ -1,5 +1,10 @@
 import { bpRangeXTuple } from '../blockClipUtils.ts'
-import { bpProjection, getDpr, projectBp, spanLeft } from '../canvas2dUtils.ts'
+import {
+  backingScale,
+  bpProjection,
+  projectBp,
+  spanLeft,
+} from '../canvas2dUtils.ts'
 import { SPARSE_RECT_MIN_WIDTH_PX } from '../shaders/rowRect.generated.ts'
 import {
   drawnRowHeightPx,
@@ -26,7 +31,7 @@ import type { BpProjection } from '../canvas2dUtils.ts'
 import type { RenderBlock } from '../renderBlock.ts'
 import type { ColorChannel } from './markRamp.ts'
 import type { RowTable } from './rowTable.ts'
-import type { MarkColorScale, MarkShape } from './types.ts'
+import type { MarkColorScale, MarkFrame, MarkShape } from './types.ts'
 
 /**
  * The `span` shape's channels: a colored rectangle from `x` to `x2` on the
@@ -84,7 +89,11 @@ interface SpanFrame extends BpProjection {
   height: number
 }
 
-function spanFrame(block: RenderBlock, params: SpanParams): SpanFrame {
+function spanFrame(
+  block: RenderBlock,
+  { canvasHeight }: MarkFrame,
+  params: SpanParams,
+): SpanFrame {
   const { rowHeight, rowProportion } = params
   const { originPx, startBp, spanBp, signedSpanPx } = bpProjection(block)
   return {
@@ -98,7 +107,7 @@ function spanFrame(block: RenderBlock, params: SpanParams): SpanFrame {
     bandHeightPx: drawnRowHeightPx(rowHeight, rowProportion),
     minWidthPx: params.minWidthPx,
     table: params.rowTable,
-    dpr: getDpr(),
+    dpr: backingScale(canvasHeight),
     left: 0,
     top: 0,
     width: 0,
@@ -155,11 +164,11 @@ export const spanMark: MarkShape<SpanChannels, SpanParams> = {
 
   textures: rowTableTextures,
 
-  paintBlock(ctx, channels, block, _frame, params) {
+  paintBlock(ctx, channels, block, frame, params) {
     const { count, row } = channels
     const { seamPx } = params
     const color = paintColors(channels, count, params.colorScale)
-    const g = spanFrame(block, params)
+    const g = spanFrame(block, frame, params)
     const setFill = makeAbgrFill(ctx)
     for (let i = 0; i < count; i++) {
       if (placeSpan(channels, g, i, seamPx)) {
@@ -169,8 +178,8 @@ export const spanMark: MarkShape<SpanChannels, SpanParams> = {
     }
   },
 
-  ink(channels, block, _frame, params, i) {
-    const g = spanFrame(block, params)
+  ink(channels, block, frame, params, i) {
+    const g = spanFrame(block, frame, params)
     return placeSpan(channels, g, i)
       ? { left: g.left, top: g.top, width: g.width, height: g.height }
       : undefined

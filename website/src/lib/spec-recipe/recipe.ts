@@ -8,6 +8,7 @@ import {
 import {
   defaultDisplay,
   fileKind,
+  trackFileKind,
   lookupAssembly,
   lookupRawTrack,
   lookupTrack,
@@ -295,7 +296,7 @@ function addTrackTitle(
   repeat: boolean | undefined,
 ) {
   const graphChoice = info
-    ? graphFormChoice(info.type, info.adapterType)
+    ? graphFormChoice(info.type, info.adapterType, info.readsWalks)
     : undefined
   const pasted =
     info?.adapterType === 'FromConfigAdapter'
@@ -348,7 +349,7 @@ function trackStep(
 ): RecipeStep & { unmapped: string[]; ordinary: boolean } {
   const trackId = specTrackId(entry)
   const info = lookupTrack(config, trackId, sessionTracks)
-  const kind = info ? fileKind(info.adapterType) : undefined
+  const kind = info ? trackFileKind(info) : undefined
   const displayType =
     specDisplayType(entry) ??
     (viewType ? defaultDisplay(info, viewType) : undefined)

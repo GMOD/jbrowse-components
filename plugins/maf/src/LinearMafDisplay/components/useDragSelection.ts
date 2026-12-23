@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { eventPoint } from '@jbrowse/core/util/eventPoint'
 import { isFromPortal } from '@jbrowse/core/util/pressOwner'
@@ -28,7 +28,6 @@ export interface ContextCoord extends DragRect {
 interface DragState {
   drag?: DragRect
   isDragging: boolean
-  showSelectionBox: boolean
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -63,36 +62,26 @@ export function showsHoverAt(
   )
 }
 
-export function useDragSelection(
-  ref: React.RefObject<HTMLDivElement | null>,
-  {
-    model,
-    onClick,
-  }: {
-    /**
-     * Read at each event, never at render, since `sidebarBounds` changes on
-     * every frame of a tree-width drag: a press the sidebar covers neither
-     * clicks nor starts a selection, and a selection, a column over the rows,
-     * stays right of its edge from start to end, since the sidebar covers the
-     * bases under it.
-     */
-    model: { sidebarBounds: SidebarBounds }
-    onClick: (x: number, y: number) => void
-  },
-) {
+export function useDragSelection({
+  model,
+  onClick,
+}: {
+  /**
+   * Read at each event, never at render, since `sidebarBounds` changes on
+   * every frame of a tree-width drag: a press the sidebar covers neither
+   * clicks nor starts a selection, and a selection, a column over the rows,
+   * stays right of its edge from start to end, since the sidebar covers the
+   * bases under it.
+   */
+  model: { sidebarBounds: SidebarBounds }
+  onClick: (x: number, y: number) => void
+}) {
   const covered = (e: React.MouseEvent) => {
     const { x, y } = eventPoint(e)
     return sidebarCovers(model.sidebarBounds, x, y)
   }
-  const [state, setState] = useState<DragState>({
-    isDragging: false,
-    showSelectionBox: false,
-  })
+  const [state, setState] = useState<DragState>({ isDragging: false })
   const [contextCoord, setContextCoord] = useState<ContextCoord>()
-
-  function clearSelectionBox() {
-    setState(s => ({ ...s, drag: undefined, showSelectionBox: false }))
-  }
 
   // Don't start a selection when the press lands on a control that claimed it
   // (a resize handle, say), or on a right button, whose release opens the
@@ -127,7 +116,7 @@ export function useDragSelection(
   }
 
   function handlePointerCancel() {
-    setState(s => ({ ...s, isDragging: false, drag: undefined }))
+    setState({ isDragging: false })
   }
 
   function handleMouseDown(e: React.MouseEvent) {
@@ -138,7 +127,6 @@ export function useDragSelection(
         const { x, y } = pointInData(e, model.sidebarBounds.right)
         setState({
           isDragging: true,
-          showSelectionBox: false,
           drag: { startX: x, startY: y, endX: x, endY: y },
         })
       }
@@ -176,18 +164,13 @@ export function useDragSelection(
         endX: x,
         endY: y,
       })
-      setState(s => ({ ...s, isDragging: false, showSelectionBox: true }))
+      setState({ isDragging: false })
     } else if (isDragging) {
       // Only a release that this display saw the press for is a click:
       // `handleMouseDown` bails on resize handles and the tree sidebar.
       const { x, y } = pointInData(e, model.sidebarBounds.right)
       onClick(x, y)
-      setState(s => ({
-        ...s,
-        isDragging: false,
-        drag: undefined,
-        showSelectionBox: false,
-      }))
+      setState({ isDragging: false })
     }
   }
 
@@ -195,43 +178,16 @@ export function useDragSelection(
     setState(s => ({ ...s, isDragging: false }))
   }
 
-  useEffect(() => {
-    if (!state.showSelectionBox) {
-      return
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        clearSelectionBox()
-      }
-    }
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        ref.current &&
-        e.target instanceof Node &&
-        !ref.current.contains(e.target)
-      ) {
-        clearSelectionBox()
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    document.addEventListener('click', handleClickOutside)
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      document.removeEventListener('click', handleClickOutside)
-    }
-  }, [ref, state.showSelectionBox])
-
-  const { drag, isDragging, showSelectionBox } = state
+  const { drag, isDragging } = state
   const dragging = isDragging && drag !== undefined && movedFarEnough(drag)
 
   return {
     isDragging: dragging,
     /**
-     * The rubberband rect to draw, or undefined. This hook owns when a
-     * selection is live, and the corners are present or absent together.
+     * The rubberband rect to draw, or undefined: the live drag's, then the one
+     * the open menu acts on.
      */
-    selectionRect: dragging || showSelectionBox ? drag : undefined,
-    showSelectionBox,
+    selectionRect: dragging ? drag : contextCoord,
     contextCoord,
     setContextCoord,
     handlePointerDown,
@@ -240,6 +196,5 @@ export function useDragSelection(
     handleMouseMove,
     handleMouseUp,
     handleMouseLeave,
-    clearSelectionBox,
   }
 }

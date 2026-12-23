@@ -300,7 +300,7 @@ function isInitializing(v: ViewSelf) {
 }
 
 const INITIALIZING_REASON =
-  "the view waits for a measured width and its assembly's regions, and a hidden or minimized window never measures one"
+  "the view waits for a measured width and its assembly's regions, and a tab not showing or a hidden or minimized window never measures one"
 
 function viewPhase(v: ViewSelf) {
   if (v.error !== undefined) {
@@ -471,6 +471,7 @@ const READY_HOLD_MS = 1000
 interface SnackbarEntry {
   message: string
   level?: string
+  actions?: unknown[]
 }
 
 // An error toast stays up until a human dismisses it, and an info toast leaves
@@ -480,24 +481,36 @@ interface SnackbarEntry {
 // object it was pushed as, and removeSnackbarEntry relies on that too.
 const deliveredNotifications = new WeakMap<object, WeakSet<object>>()
 
-export function undeliveredNotifications(session: AbstractSessionModel) {
-  const entries =
-    'snackbarMessages' in session
-      ? (session.snackbarMessages as SnackbarEntry[])
-      : []
+function snackbarEntries(session: AbstractSessionModel) {
+  return 'snackbarMessages' in session
+    ? (session.snackbarMessages as SnackbarEntry[])
+    : []
+}
+
+export function undeliveredNotifications(
+  session: AbstractSessionModel,
+  entries: Iterable<SnackbarEntry> = snackbarEntries(session),
+) {
   const known = deliveredNotifications.get(session)
   const delivered = known ?? new WeakSet<object>()
   if (!known) {
     deliveredNotifications.set(session, delivered)
   }
-  const fresh = entries.filter(m => !delivered.has(m))
-  for (const m of fresh) {
-    delivered.add(m)
+  // The snackbar replaces a repeated plain or error toast with a new entry, so
+  // those are one by what they say; it stacks a repeat with an action of its own
+  const fresh = new Map<unknown, { level: string; message: string }>()
+  for (const m of entries) {
+    if (!delivered.has(m)) {
+      delivered.add(m)
+      const level = m.level ?? 'info'
+      const stacks = level !== 'error' && !!m.actions?.length
+      fresh.set(stacks ? m : `${level} ${m.message}`, {
+        level,
+        message: m.message,
+      })
+    }
   }
-  return fresh.map(m => ({
-    level: m.level ?? 'info',
-    message: m.message,
-  }))
+  return [...fresh.values()]
 }
 
 interface SettleScope {
@@ -516,8 +529,14 @@ export async function waitReady(
   const deadline = Date.now() + Math.max(timeoutMs, READY_HOLD_MS + 200)
   let readySince: number | undefined
   let outcome
+  // gathered on every poll, since an info toast leaves the snackbar after 5 s,
+  // and delivered only by a settle that answers
+  const toasts = new Set<SnackbarEntry>()
   while (outcome === undefined) {
     signal?.throwIfAborted()
+    for (const entry of session ? snackbarEntries(session) : []) {
+      toasts.add(entry)
+    }
     const ready =
       root.querySelector('[data-app-phase="ready"]') !== null &&
       root.querySelector('[data-testid="loading-overlay"]') === null &&
@@ -531,7 +550,7 @@ export async function waitReady(
       await delay(200)
     }
   }
-  const messages = session ? undeliveredNotifications(session) : []
+  const messages = session ? undeliveredNotifications(session, toasts) : []
   const notified = new Set(messages.map(m => m.message))
   // A display that refuses to draw — over the fetch-size gate, or errored —
   // replaces its own subtree instead of raising a snackbar, so notifications
@@ -1267,16 +1286,33 @@ async function trackAssembly(
   return { assembly, assemblyName }
 }
 
+// the "{hg38}" a locstring may lead with, spaces dropped as parseLocString does
+function locAssembly(loc: JbLoc) {
+  return typeof loc === 'string'
+    ? /^\{([^}]+)\}/.exec(loc.replaceAll(/\s/g, ''))?.[1]
+    : loc.assemblyName
+}
+
 async function locToRegion(
   session: AbstractSessionModel,
   conf: AnyTrackConfig,
   loc: JbLoc,
   assemblyArg: string | undefined,
 ): Promise<JbRegion> {
+  const locNames = locAssembly(loc)
+  if (
+    assemblyArg !== undefined &&
+    locNames !== undefined &&
+    !isSameAssemblyName(assemblyArg, locNames, session.assemblyManager)
+  ) {
+    throw new Error(
+      `the region is on "${locNames}" and assembly is "${assemblyArg}" — pass one of them`,
+    )
+  }
   const { assembly, assemblyName } = await trackAssembly(
     session,
     conf,
-    assemblyArg ?? (typeof loc === 'string' ? undefined : loc.assemblyName),
+    assemblyArg ?? locNames,
   )
   const parsed =
     typeof loc === 'string'

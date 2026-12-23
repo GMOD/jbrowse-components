@@ -10,7 +10,10 @@ import type {
 } from '../types.ts'
 import type { ExportTextStyle } from '@jbrowse/display-kit/types'
 
-/** What a display's export sidebar draws, from its settings and loaded rows. */
+/**
+ * What a display's sidebar draws left of its rows, from its settings and loaded
+ * rows: `RowLabelsOverlay` on screen, `SvgTreeSidebar` in the export.
+ */
 export interface SvgSidebarProps {
   showTree: boolean
   hierarchy: ClusterHierarchyNode | undefined

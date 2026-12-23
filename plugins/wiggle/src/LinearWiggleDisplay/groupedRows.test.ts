@@ -224,6 +224,16 @@ describe('rows: { field: "group" }', () => {
     expect(offersClustering(display)).toBe(false)
   })
 
+  // the chip advised re-clustering, which this layout's menu does not offer
+  it('says nothing of a tree another layout left in the config', () => {
+    const { display } = makeDisplay({
+      field: 'group',
+      tree: { newick: '((K562 Hap1,GM12878 Hap2),K562 Hap2);' },
+    })
+    expect(display.storedRowTree).toBeDefined()
+    expect(display.staleTreeHint).toBeUndefined()
+  })
+
   it('offers the grouping as a layout of its own in the Plot type menu', () => {
     const { display } = makeDisplay()
     const plotType = findMenuItem(display.trackMenuItems(), 'Plot type')

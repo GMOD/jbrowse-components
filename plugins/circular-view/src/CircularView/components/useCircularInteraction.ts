@@ -81,6 +81,7 @@ export function useCircularInteraction(model: CircularViewModel) {
       }
       frame.schedule(() => {
         const [ax, ay] = anchor
+        ringPointerRef.current?.leave()
         model.setHover(undefined)
         if (rotatePx) {
           model.rotate(wheelTurn(rotatePx, model.radiusPx))

@@ -420,6 +420,8 @@ picked last:
   locus gets the full width and a coverage scale to itself, for reading the
   bases at two breakends at once.
 
+<Figure caption="A COLO829 chain through chr3, chr10 and chr12 in one row: an arc per call, and under them the tumor's split reads, with an arc per junction and each read's pieces joined." src="/img/cancer_sv/one_row_chain.png" />
+
 ### Opening both breakends
 
 - **From the SV inspector**: click a feature in the circular overview, or the
@@ -432,7 +434,7 @@ picked last:
   elsewhere, or use the link in its feature details. A read split over more than
   two loci offers **Show all breakends**.
 - **From the circular genome view**: click a chord and use **Show both
-  breakends** in its Breakends section.
+  breakends** in its feature details.
 
 <Figure caption="Feature details for a TRA variant, with the Show both breakends link." src="/img/link_to_split_view.png" />
 
@@ -452,8 +454,9 @@ two loci, however many the rearrangement has. With **Follow further breakends at
 each end** ticked, JBrowse reads the rest from the callset: at each end of the
 chain it looks for another junction leaving from within a kilobase of the same
 place, and takes it when there is exactly one, adding a locus per hop up to
-four. Only the two launches that can read the callset offer it, a variant
-track's right-click menu and a click on a chord drawn from that same file.
+four. A variant track's right-click menu, a chord in the SV inspector, a table
+row and the **Breakends** section of the feature details offer it; the **Launch
+views** section a symbolic SV has instead does not.
 
 <Figure caption="The breakend's right-click menu, then the dialog with Stacked panels picked and Follow further breakends ticked; the three panels it opens are the figure above." src="/img/cancer_sv/split_view_from_breakend.png" />
 

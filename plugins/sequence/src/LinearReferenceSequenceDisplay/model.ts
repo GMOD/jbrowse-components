@@ -15,6 +15,7 @@ import {
   getDialogHost,
 } from '@jbrowse/core/util'
 import { basePaintedAt } from '@jbrowse/core/util/Base1DUtils'
+import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { getGeneticCode } from '@jbrowse/core/util/geneticCodes'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
@@ -279,10 +280,16 @@ export function modelFactory(
       },
     }))
     .actions(self => {
-      // a row toggle drops a manual resize, so the track refits its rows
+      // a row toggle drops a manual resize, so the track takes the height its
+      // config declares where the rows now shown fit it, else refits them
       function toggleRow(key: keyof RowVisibility) {
         setConf(self, [ROW_PART[key], 'show'], !self[key])
-        setConf(self, 'height', undefined)
+        const { height } = baseDisplayConfig(self) as { height?: number }
+        setConf(
+          self,
+          'height',
+          height && Math.max(height, self.numRows * ROW_HEIGHT_PX),
+        )
       }
       return {
         /**

@@ -1,4 +1,5 @@
 import { getPaletteHost } from '@jbrowse/core/util'
+import { installClearHoverOnSurfaceMove } from '@jbrowse/core/util/installClearHoverOnSurfaceMove'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import { getPreparedCanvas2D } from '@jbrowse/render-core/canvas2dUtils'
@@ -16,6 +17,16 @@ import type { TreeDrawingModel } from '../types.ts'
 // context is dpr-scaled so we draw in CSS pixels without blurring on Retina.
 
 export function setupTreeDrawingAutorun(self: TreeDrawingModel) {
+  // the hovered node is one of this layout's, so a new layout leaves it
+  // standing where the tree no longer is
+  installClearHoverOnSurfaceMove(self, {
+    transform: () => self.hierarchy,
+    clear: () => {
+      self.setHoveredTreeNode(undefined)
+    },
+    name: 'TreeClearHoverOnRelayout',
+  })
+
   addDisposer(
     self,
     autorun(

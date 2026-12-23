@@ -1,9 +1,9 @@
+import { parseNewick } from '@gmod/newick'
 import { TrackOverlayContext } from '@jbrowse/display-ui'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { observable, runInAction } from 'mobx'
 
 import { clusterLayout } from '../tree/hierarchy.ts'
-import { buildTree } from '../tree/newick.ts'
 import { buildSpatialIndex } from '../tree/spatialIndex.ts'
 import TreeSidebar from './TreeSidebar.tsx'
 import { SIDEBAR_HINT_LINE_PX } from './treeSidebarGeometry.ts'
@@ -26,13 +26,10 @@ function model(props: Partial<TreeSidebarModel> = {}): TreeSidebarModel {
     showTree: true,
     drawnRows: rows,
     hierarchy: { x: 0, y: 0 } as never,
-    root: buildTree('(a,b);'),
     treeAreaWidth: 80,
     height: 200,
     rowsTopOffset: 0,
     rowFocusLineHeight: 0,
-    rowBands: [],
-    treelessBandCount: 0,
     rowNarrowingClears: false,
     setTreeCanvasRef: () => {},
     setMouseoverCanvasRef: () => {},
@@ -92,7 +89,7 @@ describe('TreeSidebar', () => {
     const { getByTestId } = draw(
       {
         hierarchy: undefined,
-        root: buildTree('((a,b),c);'),
+        staleTreeHint: { text: 'Tree hidden', title: '' },
         rowsTopOffset: 85,
       },
       85,
@@ -120,7 +117,7 @@ describe('TreeSidebar', () => {
   })
 
   it('keeps the subtree menu open while the tree goes stale', () => {
-    const hierarchy = clusterLayout(buildTree('(a,b);'), 200, 80)
+    const hierarchy = clusterLayout(parseNewick('(a,b);'), 200, 80)
     const tree = observable.box<ClusterHierarchyNode | undefined>(hierarchy, {
       deep: false,
     })

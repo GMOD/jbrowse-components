@@ -1,5 +1,6 @@
 import { getSession } from '@jbrowse/core/util'
 import { findMenuItem, sequenceAssembly } from '@jbrowse/display-test-utils'
+import { applySnapshot } from '@jbrowse/mobx-state-tree'
 import {
   createTestSession,
   createTestSessionAsync,
@@ -553,6 +554,58 @@ test('the synteny view a dragged rect opens paints and filters as the plot does'
   expect(synteny.hideUnlabelled).toBe(true)
   expect(synteny.minLength).toBe(500)
   expect(synteny.resolution).toBe('coarse')
+})
+
+// a read-vs-ref plot's track carries its config itself (ADR-084)
+test('a track with an inline config goes along to the synteny view, and offers no circle', async () => {
+  const model = await setup()
+  model.setWidth(800)
+  const circle = 'Open in circular synteny view'
+  expect(findMenuItem(model.menuItems(), circle)).toBeDefined()
+  await model.launchTrack('inline', {
+    inlineConf: {
+      type: 'SyntenyTrack',
+      trackId: 'inline',
+      name: 'read vs ref',
+      assemblyNames: ['volvox', 'volvox'],
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    },
+  })
+  expect(findMenuItem(model.menuItems(), circle)).toBeUndefined()
+
+  const session = getSession(model) as any
+  model.launchLinearSyntenyView([100, 100], [300, 300])
+  await when(() => session.views.length === 2)
+  const [track] = session.views[1].levels[0].tracks
+  expect(track.configuration.trackId).toBe('inline')
+  expect(track.displays[0].configuration.displayId).toBe(
+    'inline-LinearSyntenyDisplay',
+  )
+})
+
+test('closing a view leaves a temporary assembly another open view is on', async () => {
+  const model = await setup()
+  const session = getSession(model) as any
+  session.addTemporaryAssembly(sequenceAssembly('read', { read: 100 }))
+  const names = () => session.temporaryAssemblies.map((a: any) => a.name)
+  const spec = { assemblyNames: ['volvox', 'read'] }
+  const first = await session.launchView('DotplotView', spec)
+  const second = await session.launchView('DotplotView', spec)
+  session.removeView(first)
+  expect(names()).toEqual(['read'])
+  session.removeView(second)
+  expect(names()).toEqual([])
+})
+
+test('clearing the session views together gives their temporary assembly back', async () => {
+  const model = await setup()
+  const session = getSession(model) as any
+  session.addTemporaryAssembly(sequenceAssembly('read', { read: 100 }))
+  const spec = { assemblyNames: ['volvox', 'read'] }
+  await session.launchView('DotplotView', spec)
+  await session.launchView('DotplotView', spec)
+  applySnapshot(session.views, [])
+  expect(session.temporaryAssemblies).toHaveLength(0)
 })
 
 test('hiding tick labels gives their margin back to the plot', async () => {

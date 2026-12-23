@@ -1,8 +1,11 @@
 import { setConf } from '@jbrowse/core/configuration'
-import { onPatch } from '@jbrowse/mobx-state-tree'
+import { getSnapshot, onPatch } from '@jbrowse/mobx-state-tree'
 
 import { writtenReadCategoryColors } from '../shared/alignmentsColor.ts'
-import { createTestAlignmentsDisplay } from './testUtils.ts'
+import {
+  bootAlignmentsDisplay,
+  createTestAlignmentsDisplay,
+} from './testUtils.ts'
 
 function createDisplay(displayConfig: Record<string, unknown> = {}) {
   return createTestAlignmentsDisplay({
@@ -129,5 +132,45 @@ describe('the Line width menu keeps the widening with support', () => {
     expect(display.readConnectionsStrokeScale).toEqual(defaults)
     display.setReadConnectionsStrokeWidth()
     expect(display.readConnectionsStrokeScale).toEqual(defaults)
+  })
+})
+
+describe('leaving the linked view, over the color the config declares', () => {
+  function createOverBase(color: Record<string, unknown>) {
+    const { baseSession, mount, trackConfig } = bootAlignmentsDisplay({
+      config: { encoding: { color } },
+    })
+    const declared = getSnapshot(trackConfig)
+    return mount(
+      baseSession
+        .volatile(() => ({ rpcManager: {} }))
+        .views(() => ({ baseTrackConfig: () => declared })),
+    ).display
+  }
+
+  test('a declared insertSizeAndOrientation stays', () => {
+    const display = createOverBase({ field: 'insertSizeAndOrientation' })
+    display.setUnit('chain')
+    expect(
+      patchesOf(display, () => {
+        display.setUnit('read')
+      }),
+    ).toEqual([expect.objectContaining({ path: '/unit' })])
+    expect(display.colorField).toBe('insertSizeAndOrientation')
+  })
+
+  test('one written over another declared field gives that field back', () => {
+    const color = {
+      field: 'tags.HP',
+      value: 'steelblue',
+      scale: { domain: ['1'], range: ['red'] },
+    }
+    const display = createOverBase(color)
+    setConf(display, ['encoding', 'color'], {
+      field: 'insertSizeAndOrientation',
+    })
+    display.setUnit('chain')
+    display.setUnit('read')
+    expect(display.writtenColor).toEqual(color)
   })
 })

@@ -8,7 +8,7 @@ import { createTestSessionAsync } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
 
 import { fitReport } from './fitReport.ts'
-import { createJbApi } from './jbApi.ts'
+import { createJbApi, undeliveredNotifications } from './jbApi.ts'
 import { drainPageErrors, watchPageErrors } from './pageErrors.ts'
 
 import type { JbApiOptions } from './jbApi.ts'
@@ -64,6 +64,26 @@ test('a call that skips its settle leaves page errors for the batch waitReady', 
   expect(drainPageErrors()).toMatchObject([
     { message: 'Error: a reaction died' },
   ])
+})
+
+test('a view spec whose id is already open says so, from jb.addView and from a session spec', async () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+  const jb = await jbOverVolvox()
+  const view = { type: 'LinearGenomeView', id: 'v1', assembly: 'volvox' }
+  await jb.addView(view, 0)
+  await expect(jb.addView(view, 0)).rejects.toThrow(
+    'a LinearGenomeView with the id "v1" is already open',
+  )
+
+  await jb.loadSessionSpec({ views: [view, view] }, 0)
+  expect(jb.session.views.map(v => v.id)).toEqual(['v1'])
+  expect(undeliveredNotifications(jb.session)).toMatchObject([
+    {
+      level: 'error',
+      message: expect.stringContaining('the id "v1" is already open'),
+    },
+  ])
+  error.mockRestore()
 })
 
 describe('the tree routes the agent docs name', () => {

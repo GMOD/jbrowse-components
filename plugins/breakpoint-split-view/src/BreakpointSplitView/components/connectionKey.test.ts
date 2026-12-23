@@ -1,14 +1,9 @@
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 
 import { exportedConnectionKey } from '../svgcomponents/pageSubject.ts'
-import { connectedVariantJunctions } from './connectedJunctions.ts'
 import { drawnConnectionKeySections } from './drawnConnectionKey.ts'
 
 import type { BreakpointViewModel } from '../model.ts'
-
-jest.mock('./connectedJunctions.ts', () => ({
-  connectedVariantJunctions: jest.fn(() => []),
-}))
 
 const theme = resolvePalette()
 const RED = '#ff0000'
@@ -24,6 +19,7 @@ interface FakeDrawn {
 function fakeModel({
   tooLarge = new Set<string>(),
   drawn = new Map<string, FakeDrawn[]>(),
+  drawsCall = false,
 }) {
   const tracks = ['reads', 'calls'].map(trackId => ({
     configuration: { trackId },
@@ -34,14 +30,11 @@ function fakeModel({
     views: [{ tracks }],
     overlayTracks: tracks,
     assemblies: [],
-    overlayMatches: new Map([
-      ['reads', { kind: 'alignment' }],
-      ['calls', { kind: 'variant' }],
-    ]),
     getMatchedTracks: (trackId: string) => [
       { displays: [{ regionTooLarge: tooLarge.has(trackId) }] },
     ],
     drawnConnectionsByTrack: drawn,
+    drawnVariantJunctionsByTrack: new Map([['calls', drawsCall ? [{}] : []]]),
     connectionStylerIn:
       () =>
       ({ color, label }: { color: string; label: string }) => ({
@@ -67,20 +60,6 @@ const drawn = new Map([
   ],
 ])
 
-function drawEveryCall() {
-  jest
-    .mocked(connectedVariantJunctions)
-    .mockImplementation(({ match }) =>
-      match.kind === 'variant'
-        ? ([{}] as ReturnType<typeof connectedVariantJunctions>)
-        : [],
-    )
-}
-
-afterEach(() => {
-  jest.mocked(connectedVariantJunctions).mockReturnValue([])
-})
-
 test('reads alone make one section, with no heading row', () => {
   const model = fakeModel({ drawn })
   const sections = drawnConnectionKeySections(model, theme, ['reads'])
@@ -99,8 +78,7 @@ test('an export of reads alone draws no heading row', () => {
 })
 
 test('a drawn call puts Calls before Reads, each under a heading in the export', () => {
-  drawEveryCall()
-  const model = fakeModel({ drawn })
+  const model = fakeModel({ drawn, drawsCall: true })
   expect(
     drawnConnectionKeySections(model, theme, ['reads', 'calls']).map(
       s => s.title,
@@ -119,8 +97,11 @@ test('a drawn call puts Calls before Reads, each under a heading in the export',
 })
 
 test('a track too zoomed out to draw adds nothing to the key', () => {
-  drawEveryCall()
-  const model = fakeModel({ drawn, tooLarge: new Set(['reads', 'calls']) })
+  const model = fakeModel({
+    drawn,
+    drawsCall: true,
+    tooLarge: new Set(['reads', 'calls']),
+  })
   expect(drawnConnectionKeySections(model, theme, ['reads', 'calls'])).toEqual(
     [],
   )

@@ -201,6 +201,30 @@ test('returning to the import form drops the tracks and the error', async () => 
   expect(view.menuItems()).toEqual([])
 })
 
+test('returning to the import form while a track is added leaves none behind', async () => {
+  const session = createTestSession()
+  addAssemblyConf(session, 'volvox', ['ctgA', 'ctgB'])
+  session.addSessionTrackConf({
+    trackId: 'sv',
+    type: 'VariantTrack',
+    assemblyNames: ['volvox'],
+    adapter: { type: 'FromConfigAdapter', features: [] },
+  })
+  const view = (await session.launchView('CircularView', {
+    assembly: 'volvox',
+    tracks: ['sv'],
+  })) as CircularViewModel
+  view.setWidth(800)
+  await when(() => view.displayedRegions.length > 0)
+  expect(view.tracks).toHaveLength(0)
+
+  view.clearView()
+  await new Promise(resolve => {
+    setTimeout(resolve, 500)
+  })
+  expect(view.tracks).toHaveLength(0)
+})
+
 test("a bacterium's circle keeps its plasmid and leaves out the unplaced scaffold", async () => {
   const session = createTestSession()
   session.addAssemblyConf({

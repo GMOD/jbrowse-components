@@ -18,20 +18,21 @@ import { rowNoticeViews } from './rows/rowNoticeViews.ts'
 import {
   hierarchyViews,
   rowSidebarViews,
-  listsInOrder,
   rowsContentHeightViews,
   treeSidebarAxisConfigViews,
   treeSidebarRowStages,
   treeSidebarRowsConfigViews,
 } from './rows/treeSidebarRowViews.ts'
 import { svgSidebarWidth } from './sidebar/svgSidebarWidth.ts'
-import { treeSidebarRightEdge } from './sidebar/treeSidebarGeometry.ts'
 import {
-  getLeafNames,
-  matchBandClades,
-  maxNodeHeight,
-} from './tree/hierarchy.ts'
-import { buildTree } from './tree/newick.ts'
+  STALE_RUN_HINT,
+  bandedTreeHint,
+  splitTreeHint,
+  unmatchedTreeHint,
+} from './sidebar/treeHints.ts'
+import { treeSidebarRightEdge } from './sidebar/treeSidebarGeometry.ts'
+import { matchBandClades } from './tree/hierarchy.ts'
+import { leafNames, lengthsOf } from './tree/newick.ts'
 import { buildSpatialIndex } from './tree/spatialIndex.ts'
 
 import type { ClusterProvenance } from './clustering/clusterProvenance.ts'
@@ -40,6 +41,7 @@ import type { ArrangementMember } from './rows/baseRows.ts'
 import type { RowSortSpec } from './rows/rowSort.ts'
 import type { TreeSidebarConfigModel } from './rows/treeSidebarRowViews.ts'
 import type { SvgSidebarProps } from './sidebar/svgSidebarWidth.ts'
+import type { SidebarHint } from './sidebar/treeHints.ts'
 import type { TreeSpatialIndex } from './tree/spatialIndex.ts'
 import type { HoveredTreeNode, Row } from './types.ts'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
@@ -86,28 +88,6 @@ export function orderOver(
   const named = rows.map(row => row.name)
   const shown = new Set(named)
   return [...named, ...current.filter(name => !shown.has(name))]
-}
-
-/**
- * True when ordering the rows as `next` would drop the cluster tree: the tree
- * describes the current order, so any membership or order change makes it
- * stale.
- */
-function orderDropsTree(
-  tree: string | undefined,
-  current: readonly string[],
-  next: readonly string[],
-) {
-  return (
-    !!tree &&
-    (current.length !== next.length ||
-      current.some((name, idx) => name !== next[idx]))
-  )
-}
-
-/** Whether some rotation of `newick` lists `order`'s names in its order. */
-function rotationLists(newick: string, order: readonly string[]) {
-  return listsInOrder(getLeafNames(buildTree(newick, order)), order)
 }
 
 /** A clustering run's result, landed beside the order it produced. */
@@ -207,7 +187,7 @@ export function TreeSidebarMixin<S extends Row = Row>() {
        * Overridable hook: what the sidebar says where the tree's leaves are
        * `finerRows`, which it hides.
        */
-      get finerTreeHint(): { text: string; title: string } {
+      get finerTreeHint(): SidebarHint {
         return {
           text: 'Tree hidden — clustered on finer rows than these',
           title:
@@ -253,36 +233,21 @@ export function TreeSidebarMixin<S extends Row = Row>() {
           )
         )
       },
-      /**
-       * #getter
-       * The tree a reorder rotates rather than drops, as newick: a supplied
-       * `rows.tree`, one with no provenance, else the guide tree while
-       * `guideTreeHonoursDomain`. A computed tree is never one, since its run
-       * rotated it already.
-       */
-      get rotatableRowTree(): string | undefined {
-        const tree = self.storedRowTree
-        return tree
-          ? self.rowTreeProvenance
-            ? undefined
-            : tree
-          : self.guideTreeHonoursDomain
-            ? self.guideTreeNewick
-            : undefined
-      },
     }))
     .views(self => ({
       /**
        * #method
-       * Whether ordering the rows as `order` drops the tree: one a reorder
-       * rotates drops only for an order no rotation of it lists, and any
-       * other drops for any change.
+       * Whether ordering the rows as `order` drops the tree: a clustering
+       * run's, which describes the order it was written with and no other. A
+       * supplied one turns towards the order, or hides under it
+       * (`parsedTree`).
        */
       orderDropsRowTree(order: readonly string[]) {
-        const rotatable = self.rotatableRowTree
-        return rotatable
-          ? !rotationLists(rotatable, order)
-          : orderDropsTree(self.rowTree, self.rowSort, order)
+        return (
+          !!self.rowTree &&
+          !self.treeIsSupplied &&
+          !compareStructural([...self.rowSort], [...order])
+        )
       },
     }))
     .views(self => ({
@@ -352,11 +317,13 @@ export function TreeSidebarMixin<S extends Row = Row>() {
        * bands.
        */
       get treelessBandCount(): number {
-        const { root, rowBands } = self
-        return root && rowBands.length
-          ? matchBandClades(root, self.stackedRows, rowBands).filter(
-              clade => !clade,
-            ).length
+        const { root, rowBands, stackedRows } = self
+        return self.rowTree
+          ? root
+            ? matchBandClades(root, stackedRows, rowBands).filter(
+                clade => !clade,
+              ).length
+            : rowBands.length
           : 0
       },
     }))
@@ -370,13 +337,13 @@ export function TreeSidebarMixin<S extends Row = Row>() {
        * hint says why (`finerTreeHint`).
        */
       get treeOnFinerRows(): boolean {
-        const tree = self.parsedTree
+        const { tree } = self.treeRead
         const alias = self.rowAlias
         const drawn = new Set(self.expandedRows.map(row => row.name))
         return (
           !!tree &&
           !!alias &&
-          getLeafNames(tree).some(leaf => {
+          leafNames(tree).some(leaf => {
             const onto = drawn.has(leaf) ? undefined : alias(leaf)
             return onto !== undefined && onto !== leaf && drawn.has(onto)
           })
@@ -384,11 +351,44 @@ export function TreeSidebarMixin<S extends Row = Row>() {
       },
       /**
        * #getter
-       * Whether the tree has merge heights, so a dendrogram layout differs
-       * from the cladogram; gates the "Show tree branch lengths" toggle.
+       * Whether the tree has lengths, so a layout by them differs from the
+       * cladogram; gates the "Show tree branch lengths" toggle.
        */
       get treeHasBranchLengths() {
-        return !!self.root && maxNodeHeight(self.root) > 0
+        return !!self.root && lengthsOf(self.root) !== undefined
+      },
+    }))
+    .views(self => ({
+      /**
+       * #getter
+       * Why the dendrogram is hidden where the display would draw one, which
+       * `StaleTreeHint` says at the head of the sidebar. Undefined while it
+       * draws, and while none is wanted (`showTree`, `drawsTree`).
+       */
+      get staleTreeHint(): SidebarHint | undefined {
+        const { drawnRows, parsedTree, rowBands, treelessBandCount } = self
+        const hidden =
+          !parsedTree ||
+          (rowBands.length ? treelessBandCount > 0 : !self.hierarchy)
+        return !self.showTree ||
+          !self.drawsTree ||
+          !self.rowTree ||
+          drawnRows.length < 2 ||
+          !hidden
+          ? undefined
+          : !parsedTree
+            ? splitTreeHint('row')
+            : self.treeOnFinerRows
+              ? self.finerTreeHint
+              : rowBands.length
+                ? bandedTreeHint(
+                    treelessBandCount,
+                    rowBands.length,
+                    self.treeIsSupplied,
+                  )
+                : self.treeIsSupplied
+                  ? unmatchedTreeHint(parsedTree, drawnRows)
+                  : STALE_RUN_HINT
       },
     }))
     .actions(self => ({
@@ -470,8 +470,8 @@ export function TreeSidebarMixin<S extends Row = Row>() {
          * Arrange the rows in `rows`' order, ahead of any name the current
          * order has that `rows` does not. A clustering run passes its
          * result, and the tree and its provenance land with the order; any
-         * other reorder that moves a row drops the tree, which no longer
-         * describes it.
+         * other reorder that moves a row drops a run's tree, which no longer
+         * describes it, and leaves a supplied one stored.
          */
         setRowOrder(rows: readonly { name: string }[], run?: ClusterRun) {
           writeOrder(rows, run)

@@ -36,6 +36,7 @@ test('lists the main and index locations by path, and writes through them', () =
     ['bamLocation'],
     ['index', 'location'],
   ])
+  expect(slots.map(s => s.label)).toEqual(['BAM file', 'Index file'])
   expect(slots.map(s => s.slot.value)).toEqual([
     { uri: 'reads.bam', locationType: 'UriLocation' },
     { uri: 'reads.bam.bai', locationType: 'UriLocation' },
@@ -51,7 +52,7 @@ test('lists the main and index locations by path, and writes through them', () =
   })
 })
 
-test('passes over a list of sub-schemas, which is no node to walk', () => {
+test('lists the files of each entry in a list of sub-schemas', () => {
   const schema = ConfigurationSchema('TestBlocksAdapter', {
     blocksLocation: {
       type: 'fileLocation',
@@ -59,15 +60,27 @@ test('passes over a list of sub-schemas, which is no node to walk', () => {
     },
     columns: types.array(
       ConfigurationSchema('TestBlocksColumn', {
-        name: { type: 'string', defaultValue: '' },
+        assemblyName: { type: 'string', defaultValue: '' },
+        bedLocation: {
+          type: 'fileLocation',
+          defaultValue: { uri: '/path/to/a.bed', locationType: 'UriLocation' },
+        },
       }),
     ),
   })
   const adapter = schema.create(
-    { columns: [{ name: 'grape' }] },
+    { columns: [{ assemblyName: 'grape' }, { assemblyName: 'peach' }] },
     { pluginManager },
   )
-  expect(fileLocationSlots(adapter).map(s => s.path)).toEqual([
+  const slots = fileLocationSlots(adapter)
+  expect(slots.map(s => s.path)).toEqual([
     ['blocksLocation'],
+    ['columns', '0', 'bedLocation'],
+    ['columns', '1', 'bedLocation'],
+  ])
+  expect(slots.map(s => s.label)).toEqual([
+    'Blocks file',
+    'BED file (grape)',
+    'BED file (peach)',
   ])
 })

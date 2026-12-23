@@ -1,4 +1,4 @@
-import { groupChipTops } from './groupLabelStyle.ts'
+import { groupChipTops, groupDividerTops } from './groupLabelStyle.ts'
 
 const stack = (n: number, height: number) =>
   Array.from({ length: n }, (_, i) => ({ top: i * height, height }))
@@ -73,6 +73,27 @@ test('counts from the topmost section on screen', () => {
     28,
     undefined,
     44,
+    undefined,
+  ])
+})
+
+test('dividers of sections thinner than their gap thin to one every 4 px, the same ones at any scroll', () => {
+  const thin = stack(200, 0.5)
+  const drawn = (scrollTop: number) =>
+    groupDividerTops(
+      thin.map(s => ({ top: s.top - scrollTop })),
+      100,
+    ).flatMap((top, i) => (top === undefined ? [] : [i]))
+  expect(drawn(0)).toHaveLength(25)
+  expect(drawn(0).slice(0, 3)).toEqual([1, 9, 17])
+  expect(drawn(3)).toEqual(drawn(0).filter(i => i * 0.5 >= 3))
+})
+
+test('sections with room keep every divider but the first, and an empty one adds none', () => {
+  expect(groupDividerTops(stackOf([50, 5, 0, 50]), 300)).toEqual([
+    undefined,
+    50,
+    55,
     undefined,
   ])
 })

@@ -65,8 +65,6 @@ export interface TreeSidebarModel
       | 'rowFocusLineHeight'
       | 'showTree'
       | 'drawnRows'
-      | 'rowBands'
-      | 'treelessBandCount'
       | 'rowNarrowingClears'
       | 'setTreeCanvasRef'
       | 'setMouseoverCanvasRef'
@@ -79,13 +77,8 @@ export interface TreeSidebarModel
       Pick<
         TreeSidebarMixinModel,
         | 'hierarchy'
-        | 'root'
-        | 'rowTreeProvenance'
-        | 'rowAnnotationColors'
         | 'rowColumnLabels'
-        | 'rowSubtitles'
-        | 'treeOnFinerRows'
-        | 'finerTreeHint'
+        | 'staleTreeHint'
         | 'rowFocus'
         | 'rowNarrowingHint'
         | 'hoveredTreeNode'
@@ -95,11 +88,6 @@ export interface TreeSidebarModel
   height: number
   scrollTop?: number
   setScrollTop: (scrollTop: number) => void
-  /**
-   * What `StaleTreeHint` says in place of its own words, for a display whose
-   * tree no clustering run computed.
-   */
-  staleTreeHint?: { text: string; title: string }
 }
 
 /**
@@ -114,7 +102,7 @@ export interface TreeDrawingModel
     IStateTreeNode,
     Pick<
       TreeSidebarMixinModel,
-      'treeAreaWidth' | 'rowsTopOffset' | 'drawnRows'
+      'treeAreaWidth' | 'rowsTopOffset' | 'drawnRows' | 'setHoveredTreeNode'
     >,
     Partial<
       Pick<

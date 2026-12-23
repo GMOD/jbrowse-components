@@ -9,7 +9,7 @@
 # It runs the page's commands on the files the page downloads.
 # scripts/build_new_genome_inputs.sh says how each of those files was made.
 #
-# Liftoff takes five to ten minutes and about 8 GB of memory.
+# Liftoff takes a few minutes and up to 8 GB of memory.
 #
 # Requires: samtools, bgzip + tabix (htslib), bedGraphToBigWig (UCSC), liftoff,
 #           bedtools, curl, awk and node (the JBrowse CLI is fetched via npx unless
@@ -85,7 +85,7 @@ jb add-track liftoff.sorted.gff3.gz --trackId liftoff \
 # ── Published genes that hold more than one Arabidopsis gene ────────────────
 gzip -dc genes.sorted.gff3.gz | awk '$3 == "gene"' >a.gff3
 gzip -dc liftoff.sorted.gff3.gz |
-  awk '$3 == "gene" && /gene_biotype=protein_coding/' >b.gff3
+  awk '$3 == "gene" && /biotype=protein_coding/' >b.gff3
 bedtools intersect -c -s -F 0.5 -a a.gff3 -b b.gff3 |
   awk -F'\t' '$NF > 1 { print $1 ":" $4 "-" $5, $NF }' >check.txt
 echo "check.txt lists $(wc -l <check.txt) genes to look at"

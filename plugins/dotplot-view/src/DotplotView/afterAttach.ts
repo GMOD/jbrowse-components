@@ -13,6 +13,7 @@ import { leadingEdgeAutorun } from '@jbrowse/core/util/leadingEdgeAutorun'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import {
   installClearHoverOnSurfaceMove,
+  preloadTrackDisplay,
   withDiagonalizeProgress,
 } from '@jbrowse/synteny-core'
 import { autorun, when } from 'mobx'
@@ -156,11 +157,19 @@ async function waitForInit(
   await when(() => superseded() || cond() || !!self.error)
 }
 
-async function applyInitTracks(self: DotplotViewModel, init: DotplotLaunch) {
+async function applyInitTracks(
+  self: DotplotViewModel,
+  init: DotplotLaunch,
+  superseded: () => boolean,
+) {
   // launchTrack surfaces its own failures via showTrackGeneric's notifyError,
   // and loads a lazily registered display's state model first
   if (init.tracks) {
     for (const trackId of init.tracks) {
+      await preloadTrackDisplay(self, trackId)
+      if (superseded()) {
+        return
+      }
       await self.launchTrack(trackId)
     }
   }
@@ -350,7 +359,10 @@ async function applyInit(
     // `initPending` term covers only the apply window below
     self.beginAutoDiagonalize(!!init.autoDiagonalize)
     self.setAssemblyNames(x, y)
-    await applyInitTracks(self, init)
+    await applyInitTracks(self, init, superseded)
+    if (superseded()) {
+      return
+    }
     // must land before autoDiagonalize: the reorder is computed over whatever
     // the axes currently display, so restricting afterwards would diagonalize
     // the full assembly and then throw most of it away
@@ -359,12 +371,18 @@ async function applyInit(
       // re-check rather than assume: the wait also returns on an assembly
       // failure, and restricting regions on an uninitialized view would write
       // over the empty axes initializeDisplayedRegions has yet to populate
-      if (isAlive(self) && self.initialized) {
+      if (superseded()) {
+        return
+      }
+      if (self.initialized) {
         applyInitDisplayedRegions(self, init)
       }
     }
     if (init.autoDiagonalize) {
       await runAutoDiagonalize(self, superseded)
+      if (superseded()) {
+        return
+      }
     }
     // highlights call isValidRefName, which throws until the assembly loads, so
     // they need assembliesInitialized. loc-nav additionally needs displayed
@@ -378,7 +396,7 @@ async function applyInit(
         () => (hasLoc ? self.initialized : self.assembliesInitialized),
         superseded,
       )
-      if (isAlive(self)) {
+      if (!superseded()) {
         if (hasHighlight && self.assembliesInitialized) {
           applyInitHighlights(self, init)
         }

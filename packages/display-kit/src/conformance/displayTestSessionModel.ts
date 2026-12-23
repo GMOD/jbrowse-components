@@ -33,7 +33,7 @@ export function displayTestSessionModel<VIEW extends IAnyModelType>({
   viewModel: VIEW
   rpcManager?: unknown
   assemblyManager: unknown
-  /** the harness's own track-config lookup, closed over its `trackConfig` */
+  /** the harness's own track-config lookup */
   getTrackById: (id: string) => unknown
   /**
    * The track config as the harness declared it, which stands for the

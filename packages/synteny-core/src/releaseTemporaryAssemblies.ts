@@ -1,6 +1,8 @@
 import { getSession } from '@jbrowse/core/util'
+import { isLiveModel } from '@jbrowse/display-ui'
 import { hasParent } from '@jbrowse/mobx-state-tree'
 
+import type { AbstractSessionModel } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 interface ComparativeViewSelf extends IStateTreeNode {
@@ -8,9 +10,32 @@ interface ComparativeViewSelf extends IStateTreeNode {
 }
 
 /**
+ * Removes the temporary assembly `name` unless an open view is on it.
+ * `closing` is a view on its way out, still listed in the session.
+ */
+export function removeUnshownTemporaryAssembly(
+  session: AbstractSessionModel,
+  name: string,
+  closing?: object,
+) {
+  const shown = session.views.some(
+    view =>
+      view !== closing &&
+      isLiveModel(view) &&
+      'assemblyNames' in view &&
+      Array.isArray(view.assemblyNames) &&
+      view.assemblyNames.includes(name),
+  )
+  if (!shown) {
+    session.removeTemporaryAssembly?.(name)
+  }
+}
+
+/**
  * Give back the temporary assemblies a comparative view brought into the
- * session — the read-vs-ref pair a dotplot or a synteny view synthesizes, which
- * nothing else owns and nothing else would remove.
+ * session — the read-vs-ref pair a dotplot or a synteny view synthesizes — except
+ * one another open view is on, as when a dotplot opened a synteny view of its
+ * read.
  *
  * **This reaches outside the view's tree, so WHEN it runs matters.** `session.removeView` detaches a view rather than
  * destroying it in place (ADR-069), so on the task that finally destroys it the
@@ -35,6 +60,6 @@ export function releaseTemporaryAssemblies(self: ComparativeViewSelf) {
   }
   const session = getSession(self)
   for (const name of self.assemblyNames) {
-    session.removeTemporaryAssembly?.(name)
+    removeUnshownTemporaryAssembly(session, name, self)
   }
 }

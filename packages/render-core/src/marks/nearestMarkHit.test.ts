@@ -97,6 +97,48 @@ describe('nearestMarkHit', () => {
     expect(hitAt(regions, 100, 50)?.block).toBe(left)
   })
 
+  test('ink running past its region answers from the column edge, never over the next region', () => {
+    const regions = [
+      { under: points([990], [5]) },
+      { under: points([0, 80], [5, 5]) },
+    ]
+    // left's disc is centred at x=99 and 20 px wide, so unclipped it covers
+    // every cursor below; right's stand at x=100 and x=108
+    const at = (xPx: number, held: (Region | undefined)[] = regions) =>
+      nearestMarkHit(
+        [
+          defineMark({
+            shape: pointMark,
+            channels: (r: Region) => r.under,
+            params: () => ({
+              domain: [0, 10] as [number, number],
+              diameterPx: 20,
+            }),
+          }),
+        ],
+        [left, right],
+        i => held[i],
+        frame,
+        xPx,
+        50,
+        { radiusPx: 8, candidates: everyInstance },
+      )
+    expect(at(99)?.block).toBe(left)
+    expect(at(100)?.block).toBe(right)
+    expect(at(103)?.block).toBe(right)
+    expect(at(103, [regions[0], undefined])).toMatchObject({
+      block: left,
+      distSq: 9,
+    })
+  })
+
+  test('ink short of the column edge is as far from a cursor past it as it is drawn', () => {
+    // bp 930 is x=93, its disc ending at x=95
+    const regions = [{ under: points([930], [5]) }]
+    expect(hitAt(regions, 102, 50)?.distSq).toBe(49)
+    expect(hitAt(regions, 104, 50)).toBeUndefined()
+  })
+
   test('on a tie the mark painted on top wins, and a nearer one underneath still does', () => {
     const tied = [{ under: points([500], [5]), over: points([500], [5]) }]
     expect(hitAt(tied, 50, 50)?.mark).toBe(1)

@@ -144,9 +144,7 @@ function fieldText(row: Row, field: string) {
 function reorder(display: RowArrangementDisplay, next: readonly Row[]) {
   const { sort, tree } = getSnapshot<RowsMembers>(display.configuration.rows)
   const before = { sort, tree }
-  const dropsTree =
-    !!display.rowTree &&
-    display.orderDropsRowTree(orderOver(display.rowSort, next))
+  const dropsTree = display.orderDropsRowTree(orderOver(display.rowSort, next))
   display.setRowOrder(next)
   if (dropsTree) {
     getSession(display).notify(

@@ -69,9 +69,8 @@ wrote `rows.sort` repeated `assemblyNames`.
   row display. The anchor draws first whatever the tree says, so the tree is
   turned to put it on top. A `sort` that conflicts with that alone bends to it:
   a drag writes every lane, and re-anchoring would otherwise hide the tree.
-- **A `sort` no rotation lists wins, and the tree hides with a note.** The slot is
-  not cleared, as `TreeSidebarMixin` clears a supplied tree: a lane drag is easy
-  to make by accident, and Reset lane order then returns the tree.
+- **A `sort` no rotation lists wins, and the tree hides with a note**, as a
+  supplied tree does on every row display (ADR-157). Reset lane order returns it.
 - **It draws beside the first run of lanes that follows its leaves.** A lane it
   does not name stacks below with no tip. So does one the window places nothing
   of, unless its leaf comes last.

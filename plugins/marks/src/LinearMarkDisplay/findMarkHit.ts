@@ -33,6 +33,8 @@ export interface MarkHitInfo {
   instance: number
   /** Which feature of the layer's list the worker encoded this instance from. */
   featureIndex: number
+  /** The request of the payload `instance` and `featureIndex` index. */
+  request?: MarkRegionData['request']
   /**
    * The fetched feature the instance draws whole or one block of, which
    * every instance of that feature shares, where the plot fans features out.
@@ -295,6 +297,7 @@ export function findMarkHit(
     regionIndex,
     instance: hit.index,
     featureIndex: featureIndexAt(layer, hit.index),
+    request: hit.region.request,
     ...(root === undefined ? {} : { root }),
     refName: own.refName,
     start,
@@ -320,10 +323,21 @@ export function findMarkHit(
   }
 }
 
+/** The hit, until its region holds another payload than the one it indexes. */
+export function currentMarkHit(
+  hit: MarkHitInfo | undefined,
+  regionData: ReadonlyMap<number, MarkRegionData>,
+) {
+  return hit && regionData.get(hit.regionIndex)?.request === hit.request
+    ? hit
+    : undefined
+}
+
 /** Whether two hits are one instance, or two instances of one feature. */
 export function sameMarkHit(a: MarkHitInfo, b: MarkHitInfo) {
   return (
     a.regionIndex === b.regionIndex &&
+    a.request === b.request &&
     (a.root !== undefined
       ? a.root === b.root
       : a.markIndex === b.markIndex && a.instance === b.instance)

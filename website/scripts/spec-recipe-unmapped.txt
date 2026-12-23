@@ -5,6 +5,7 @@
 #
 # Adding a name here is a coverage regression — prefer a verified click-path in
 # src/lib/spec-recipe/fields.ts. Removing one is the win.
+axis.show
 camera
 connectedView
 connectors.show
@@ -21,8 +22,6 @@ key
 labels
 laneTracks
 layers
-layout.engine
-layout.mode
 layoutEngine
 layoutMode
 legend

@@ -2,17 +2,12 @@ import { useState } from 'react'
 
 import { FileSelector } from '@jbrowse/core/ui'
 import Dialog from '@jbrowse/core/ui/Dialog'
-import {
-  isBlobLocation,
-  isFileHandleLocation,
-  isLocalPathLocation,
-  isUriLocation,
-} from '@jbrowse/core/util'
+import { isFileLocation } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { Button, DialogActions, DialogContent } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import type { SlotFacade } from '@jbrowse/core/configuration'
+import type { FileLocationSlot } from '@jbrowse/core/configuration'
 import type { FileLocation } from '@jbrowse/core/util'
 
 const useStyles = makeStyles()(theme => ({
@@ -23,83 +18,22 @@ const useStyles = makeStyles()(theme => ({
   },
 }))
 
-const INDEX_SLOTS = new Set([
-  'baiLocation',
-  'craiLocation',
-  'faiLocation',
-  'taiLocation',
-])
-
-const FORMAT_NAMES: Record<string, string> = {
-  bam: 'BAM',
-  cram: 'CRAM',
-  sam: 'SAM',
-  vcf: 'VCF',
-  vcfGz: 'VCF',
-  bigWig: 'BigWig',
-  bigBed: 'BigBed',
-  bed: 'BED',
-  bedGz: 'BED',
-  bedGraph: 'bedGraph',
-  bedGraphGz: 'bedGraph',
-  bedpe: 'BEDPE',
-  gff: 'GFF3',
-  gffGz: 'GFF3',
-  gtf: 'GTF',
-  gtfGz: 'GTF',
-  fasta: 'FASTA',
-  twoBit: '2bit',
-  hic: 'Hi-C',
-  paf: 'PAF',
-  pifGz: 'PIF',
-  delta: 'Delta',
-  chain: 'Chain',
-  mafGz: 'MAF',
-  tafGz: 'TAF',
-  chromSizes: 'Chrom sizes',
-  nh: 'Newick tree',
-}
-
-function sentenceCase(camel: string) {
-  const words = camel.replaceAll(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
-  return words.charAt(0).toUpperCase() + words.slice(1)
-}
-
-function fileLabel(path: string[]) {
-  const name = path.at(-1) ?? ''
-  const stem = name.replace(/Location$/, '')
-  return path.includes('index') || INDEX_SLOTS.has(name)
-    ? 'Index file'
-    : name === 'gziLocation'
-      ? 'Index file (.gzi)'
-      : `${FORMAT_NAMES[stem] ?? sentenceCase(stem)} file`
-}
-
-function storedLocation(value: unknown) {
-  return isUriLocation(value) ||
-    isLocalPathLocation(value) ||
-    isBlobLocation(value) ||
-    isFileHandleLocation(value)
-    ? value
-    : undefined
-}
-
 /**
  * The error bar's file fix: each file location of a failing track's adapter,
- * written back on Save as the settings form writes it. "All settings..."
- * opens the whole form for anything else.
+ * written back on Save as the settings form writes it. "Track settings..."
+ * opens that form for anything else.
  */
 const TrackFilesDialog = observer(function TrackFilesDialog({
   trackName,
   slots,
   onSave,
-  onAllSettings,
+  onTrackSettings,
   handleClose,
 }: {
   trackName: string
-  slots: { path: string[]; slot: SlotFacade }[]
+  slots: FileLocationSlot[]
   onSave: () => void
-  onAllSettings: () => void
+  onTrackSettings: () => void
   handleClose: () => void
 }) {
   const { classes } = useStyles()
@@ -131,13 +65,14 @@ const TrackFilesDialog = observer(function TrackFilesDialog({
       >
         <DialogContent>
           <div className={classes.files}>
-            {slots.map(({ path, slot }) => {
+            {slots.map(({ path, label, slot }) => {
               const key = path.join('.')
+              const stored = isFileLocation(slot.value) ? slot.value : undefined
               return (
                 <div key={key}>
                   <FileSelector
-                    name={fileLabel(path)}
-                    location={edits[key] ?? storedLocation(slot.value)}
+                    name={label}
+                    location={edits[key] ?? stored}
                     setLocation={location => {
                       setEdits(prev => ({ ...prev, [key]: location }))
                     }}
@@ -152,11 +87,11 @@ const TrackFilesDialog = observer(function TrackFilesDialog({
           <Button
             sx={{ mr: 'auto' }}
             onClick={() => {
-              onAllSettings()
+              onTrackSettings()
               handleClose()
             }}
           >
-            All settings...
+            Track settings...
           </Button>
           <Button onClick={handleClose}>Cancel</Button>
           <Button type="submit" variant="contained" disabled={!changed}>

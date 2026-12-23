@@ -52,7 +52,7 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
     annotations: [
-      arcCallout(READS, BACKSPLICE_APEX, 'back-splice: 31 reads', 28, 250, -45),
+      arcCallout(READS, BACKSPLICE_APEX, 'back-splice', 28, 250, -45),
     ],
   },
   {
@@ -70,46 +70,9 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
     annotations: [
-      arcCallout(READS, BACKSPLICE_APEX, 'back-splice stays', 22, -200, 95),
-      arcCallout(READS, LINEAR_OUT_APEX, 'linear splice: 2 reads', 5, 0, 80),
-      arcCallout(
-        CONTROL_READS,
-        LINEAR_OUT_APEX,
-        'untreated: 75 reads',
-        4,
-        0,
-        80,
-      ),
-    ],
-  },
-  {
-    mode: 'url',
-    name: 'circrna/cdr1as_isocirc',
-    url: lgvSession(CIRCRNA_CONFIG, {
-      assembly: 'hg38',
-      loc: 'chrX:140,782,800..140,785,000',
-      tracks: [
-        'ncbi_refseq_genes',
-        { trackId: 'hek293_isocirc_reads', height: 420 },
-      ],
-    }),
-    readySelector: displayPainted('pileup-display'),
-    viewportHeight: 800,
-    // The teal back-splice runs the whole exon, over the purple splices. Each
-    // exact span is its own arc, and the reads' ends scatter, so the apex
-    // prints several counts; the leader takes the arc's left shoulder, clear
-    // of them. The main span (140,783,152-140,784,660) counts 9 crossings,
-    // from 5 reads: one read crosses 3 times, two twice, two once
-    // (samtools view of SRR10612055.slice.bam, read-adjacent segments).
-    annotations: [
-      arcCallout(
-        'hek293_isocirc_reads',
-        'chrX:140,783,350',
-        'back-splice: 9 laps, from 5 reads',
-        33,
-        200,
-        90,
-      ),
+      arcCallout(READS, BACKSPLICE_APEX, 'back-splice', 22, -200, 142),
+      arcCallout(READS, LINEAR_OUT_APEX, 'linear splice', 5, 0, 80),
+      arcCallout(CONTROL_READS, LINEAR_OUT_APEX, 'linear splice', 4, 0, 80),
     ],
   },
 ]

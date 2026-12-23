@@ -242,10 +242,14 @@ which makes grouping a check on the reads:
 - **Transcript strand:** long-read cDNA reads are oriented to the transcript, so
   **Strand** splits them by transcript strand. On a strand-specific paired-end
   library group by **First-of-pair strand** instead, since there the transcript
-  strand is which mate the read is; the
-  [RNA-seq tutorial](/docs/tutorials/rnaseq#strand-specific-rna-seq) shows that.
+  strand is which mate the read is. In a dUTP library the second mate runs along
+  the transcript, so a plus-strand gene's reads are **First-of-pair reverse**,
+  and in a ligation library the first mate does, so they are **First-of-pair
+  forward**.
 
 <Figure caption="HSV-1 cDNA reads over two neighbouring genes, grouped and colored by strand." src="/img/alignments/strand_split_depth.png" />
+
+<Figure caption="NELFE and SKIV2L grouped by first-of-pair strand: the reads of SKIV2L, on the plus strand, fill the forward section, and those of NELFE, on the minus, the reverse." src="/img/rnaseq/strand_split_coverage.png" />
 
 <Figure caption="GIAB HG002 nanopore reads grouped by strand, each band's coverage from that strand's reads alone. The left box disagrees in the reverse band only, the right box in both." src="/img/alignments/strand_split_coverage.png" />
 
@@ -338,7 +342,9 @@ The track menu's **Filter by** has two kinds of filter.
   reads, SV evidence, and reads with no mate in view. These hide rows and leave
   the coverage counting every read. To see one category's depth, group by it.
 
-**Filter by → More filters...** lists them under those two headings.
+**Filter by → More filters...** lists them under those two headings. On RNA-seq,
+**Filter by → Spliced reads → Only spliced reads** leaves the reads that cross a
+junction, and **Hide spliced reads** leaves the rest.
 
 <Figure caption="The Filter options dialog with HP typed as the tag. A value of * keeps every read with the tag." src="/img/alignments/filter_dialog.png" />
 
@@ -369,8 +375,9 @@ One aggregate arc stands for every read with the same exact junction: an RNA
 splice, a deletion of 50 bp or more carried inside a read, or a split read's
 join. The arcs draw automatically over spliced alignments (`N` in the CIGAR), so
 RNA-seq and Iso-Seq junctions appear with no setup; on RNA-seq this layer is the
-sashimi plot. The [RNA-seq tutorial](/docs/tutorials/rnaseq) works them on real
-data. Each splice arc has a strand and a splice motif:
+sashimi plot. The [RNA-seq tutorial](/docs/tutorials/rnaseq) compares two
+tissues by them, and the [circular RNA tutorial](/docs/tutorials/circular_rna)
+finds a back-splice. Each splice arc has a strand and a splice motif:
 
 - **Strand:** from the aligner's strand tag. `XS` or `TS` give the transcript
   strand, and minimap2's `ts` is relative to the read and combined with the
@@ -449,6 +456,54 @@ While the arcs draw:
   visible when one junction peak dominates the coverage histogram.
 
 <Figure caption="Aggregate arcs over B2M RNA-seq with read-support labels on and coverage on a log scale." src="/img/alignments_track_arcs.png" />
+
+### Long RNA reads
+
+A short RNA-seq read crosses one or two junctions, so its arcs do not show which
+exons sit together in one transcript. A long read (PacBio Iso-Seq, nanopore)
+often covers a whole transcript, with one skip per intron, so one row of the
+pileup shows the exons of one molecule:
+
+```json addtrack loc=chr7:5,566,500-5,570,500
+{
+  "trackId": "alzheimers_isoseq",
+  "name": "IsoSeq high-quality isoforms",
+  "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/hg19/alzheimers_isoseq/hq_isoforms.fasta.bam",
+  "assemblyNames": ["hg19"]
+}
+```
+
+<Figure caption="IsoSeq reads over ACTB: each read runs the gene end to end, with a teal skip across every intron, so one molecule joins all six exons." src="/img/rnaseq/longread_isoseq.png" />
+
+A read that crosses one junction several times counts there each time. A
+nanopore read of a circular RNA copied by rolling-circle amplification does so,
+and the count on its back-splice is then higher than the number of reads.
+
+### Junction tables
+
+A junction table from an RNA-seq pipeline has counts for the whole library. It
+loads as a feature track with one arc per junction, once an `awk` command has
+turned it into BED. The
+[RNA-seq tutorial](/docs/tutorials/rnaseq#load-a-junction-table-from-star-or-regtools)
+has the command for STAR and for regtools, and the track config. For
+**portcullis**, whose header names the columns:
+
+```bash
+awk -F'\t' -v OFS='\t' '
+  # portcullis ends the file with an empty line
+  NF == 0 { next }
+  NR == 1 { for (i = 1; i <= NF; i++) c[$i] = i; next }
+  {
+    # start is 0-based and end is inclusive, so end moves forward one
+    print $c["refname"], $c["start"], $c["end"] + 1, "junc_" $c["index"],
+      $c["nb_raw_aln"], $c["consensus-strand"], $c["canonical_ss"]
+  }
+' 3-filt/portcullis_filtered.pass.junctions.tab > junctions.bed
+```
+
+Sort, index and load the file as the tutorial does. The seventh column is
+portcullis's verdict on the splice motif: `C` for canonical, `S` for
+semi-canonical and `N` for neither.
 
 ## Read connections
 

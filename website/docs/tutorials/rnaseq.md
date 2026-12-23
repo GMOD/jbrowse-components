@@ -1,264 +1,63 @@
 ---
-title: RNA-seq visualization
-description: Spliced reads, splice arcs, and strand-specific coverage in RNA-seq
+title: Compare splicing between two tissues in RNA-seq reads
+sidebar_label: RNA-seq (reads and splicing)
+description:
+  Coverage, splice arcs and junction counts from two RNA-seq BAM files, side by
+  side at an exon one tissue skips
 guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---
 
-An RNA-seq read mapped back to the genome spans the introns spliced out of the
-transcript as gaps, and the aligner writes each gap into the read's CIGAR
-string. In a stranded library the pair flags also mark which strand the
-transcript came from. JBrowse draws splice arcs and strand coloring from those
-two BAM fields. We:
+RNA-seq reads show which exons of a gene a tissue uses. Reads pile up over the
+exons, and a read that crosses a splice junction aligns in two pieces with the
+intron between them. We compare skeletal muscle with liver at _ATP5F1C_, a gene
+both tissues express, where muscle leaves out an exon that liver keeps.
 
-- load the stranded reads and RefSeq genes on hg19, and read coverage and splice
-  arcs over _ACTB_
-- sort and filter to the spliced reads, then load IsoSeq long reads over the
-  same gene
-- color and group the reads by first-of-pair strand where genes on opposite
-  strands sit close together
-- draw a circular RNA's back-splice from split reads, set RNase R-treated reads
-  beside untreated ones, and follow nanopore reads around a circle
-- load STAR, regtools and portcullis junction tables as arc tracks, then align
-  your own reads with STAR and load them the same way
+<Figure caption="The last exons of ATP5F1C: coverage and splice arcs for muscle above and liver below, each arc labeled with its read count. The box marks the exon muscle skips." src="/img/rnaseq/atp5f1c_muscle_vs_liver.png" />
 
 ## Prerequisites
 
 - a JBrowse instance: the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop)
-- for your own reads, a spliced aligner such as
-  [STAR](https://github.com/alexdobin/STAR), and samtools to index its output
+- for reads of your own, samtools to index the BAM, and regtools with htslib
+  (`bgzip`, `tabix`) for the junction table
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,regtools -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install samtools
+sudo apt install samtools tabix
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge samtools
+conda install -c bioconda -c conda-forge samtools htslib regtools
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,regtools -->
 
 ## The data
 
-The hg19 alignments, long reads, gene models and junction table behind the
-figures, and the hg38 circular RNA reads, hosted on jbrowse.org's demo bucket.
+Total RNA-seq from the gastrocnemius muscle and the liver of one ENCODE donor.
+Both libraries are paired-end, 2x101 bp and stranded, and ENCODE aligned both
+with STAR to GRCh38. The files below hold the reads around _ATP5F1C_.
 
 Nothing to download: the track configs below read these files by URL.
-[Load your own RNA-seq reads the same way](#load-your-own-rna-seq-reads-the-same-way)
-covers reads of your own.
+[Load your own RNA-seq reads](#load-your-own-rna-seq-reads) covers a BAM of
+yours.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                                                                                      | File                                                                                                                                                                                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The paired-end stranded RNA-seq alignments behind every short-read figure on this page, from the sample files listed at [RSeQC](https://rseqc.sourceforge.net/) | [Pairend_StrandSpecific_51mer_Human_hg19.bam](https://s3.amazonaws.com/jbrowse.org/genomes/hg19/paired_end_rnaseq/Pairend_StrandSpecific_51mer_Human_hg19.bam)                                                                                                                                                                                         |
-| The IsoSeq long-read alignments over _ACTB_                                                                                                                     | [hq_isoforms.fasta.bam](https://s3.amazonaws.com/jbrowse.org/genomes/hg19/alzheimers_isoseq/hq_isoforms.fasta.bam)                                                                                                                                                                                                                                     |
-| The regtools junction table built from the stranded BAM                                                                                                         | [rnaseq_junctions.bed.gz](https://jbrowse.org/demos/rnaseq/rnaseq_junctions.bed.gz)                                                                                                                                                                                                                                                                    |
-| The HeLa RNase R-treated and untreated reads, the HEK293 isoCirc reads and the back-splice table, on hg38                                                       | [SRR1636985.slice.bam](https://jbrowse.org/demos/circrna/SRR1636985.slice.bam)<br>[SRR1637089.slice.bam](https://jbrowse.org/demos/circrna/SRR1637089.slice.bam)<br>[SRR10612055.slice.bam](https://jbrowse.org/demos/circrna/SRR10612055.slice.bam)<br>[SRR1636985.backsplice.bed.gz](https://jbrowse.org/demos/circrna/SRR1636985.backsplice.bed.gz) |
+| What it is                                                                                        | File                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Skeletal muscle reads, from [ENCSR678TMV](https://www.encodeproject.org/experiments/ENCSR678TMV/) | [ENCFF118PSU.muscle.slice.bam](https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.slice.bam)                                                                                                                            |
+| Liver reads, from [ENCSR226KML](https://www.encodeproject.org/experiments/ENCSR226KML/)           | [ENCFF142RGB.liver.slice.bam](https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.slice.bam)                                                                                                                              |
+| The regtools junction table of each BAM                                                           | [ENCFF118PSU.muscle.junctions.bed.gz](https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.junctions.bed.gz)<br>[ENCFF142RGB.liver.junctions.bed.gz](https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.junctions.bed.gz) |
 
 </details>
 
-## Load the hg19 assembly, the stranded reads and RefSeq genes
+## Load the genes and both tissues' reads
 
-The alignments are against hg19, so we load that assembly with an alias file
-that maps the chromosome names in the BAM and the gene models to the assembly's.
-Then we add the stranded paired-end reads and the RefSeq gene models, each with
-its index beside it:
-
-```json addassembly genome=hg19
-{
-  "name": "hg19",
-  "uri": "https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz",
-  "refNameAliases": {
-    "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/hg19/hg19_aliases.txt"
-  },
-  "cytobands": "https://jbrowse.org/ucsc/hg19/cytoBandIdeo.bed.gz"
-}
-```
-
-```json addtrack loc=chr7:5,566,500-5,570,500
-{
-  "trackId": "rnaseq_paired_stranded",
-  "name": "Paired-end stranded RNA-seq (RSeQC sample)",
-  "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/hg19/paired_end_rnaseq/Pairend_StrandSpecific_51mer_Human_hg19.bam",
-  "assemblyNames": ["hg19"]
-}
-```
-
-```json addtrack
-{
-  "trackId": "ncbi_refseq_hg19",
-  "name": "NCBI RefSeq genes (hg19)",
-  "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz",
-  "assemblyNames": ["hg19"]
-}
-```
-
-## Read the splice arcs over ACTB
-
-Type `chr7:5,566,500-5,570,500` into the location box. The gene there is _ACTB_,
-a compact gene with deep read coverage.
-
-The thin teal lines spanning a gap are spliced alignments, where a read maps
-partly to one exon and partly to the next, skipping the intron between them.
-
-<Figure caption="RNA-seq reads over ACTB: each purple arc joins two exons (purple for the reverse strand, ACTB's), and the teal lines in the pileup are the introns the spliced reads skip." src="/img/rnaseq/basic.png" />
-
-A spliced aligner like [STAR](https://github.com/alexdobin/STAR) split-maps a
-read that crosses an intron and encodes the skip in its CIGAR string, the
-SAM/BAM field describing how a read aligns to the reference.
-
-A spliced read in the _ACTB_ pileup (reads here are 51 bp) has a CIGAR like
-this, spaced out for readability:
-
-```text
-18M 95N 33M
-```
-
-The CIGAR reads as 18 bp (`M`, match) aligned to one exon, a 95 bp skip (`N`)
-across the intron, and 33 bp (`M`) aligned to the next.
-
-JBrowse computes the arcs on the fly from the skips in the reads in view, and
-colors each arc by transcript strand, salmon for forward and purple for reverse.
-It finds the strand two ways:
-
-- **Tags.** `XS` and `TS` hold the strand directly. minimap2's `ts` is relative
-  to the read, so JBrowse combines it with the strand the read aligned to.
-- **Splice motif.** A BAM from STAR without `--outSAMstrandField intronMotif`
-  has no tags, so JBrowse reads the first and last two bases of the intron off
-  the reference: GT-AG on the forward strand reads as CT-AC on the reverse.
-
-A junction takes the strand most of its tagged reads have. JBrowse draws it in
-the neutral color on a tie, or when no read has a tag and the motif is none of
-GT-AG, GC-AG and AT-AC. Hovering an arc shows the motif beside the read count.
-
-## Pick out spliced reads in a deep pileup
-
-A deeply covered gene has more reads than the track shows at once. The histogram
-above the pileup counts the reads at each position, and **Read height →
-Compact** in the track menu packs more of the stack into view. In the compact
-_ACTB_ stack, reads with a skip sit among many more that have none. Three
-track-menu settings separate the splicing evidence from the rest.
-
-**Sort by → Spliced reads first** puts every read whose CIGAR has a skip in the
-first rows, so the junction-spanning reads sit together at the top of the
-pileup.
-
-**Filter by → Spliced reads → Only spliced reads** sets a `filter` that drops
-every read without a skip from the pileup, leaving the junction-spanning
-evidence alone. The coverage histogram still counts every read. **Hide spliced
-reads** in the same submenu is the complement.
-
-**Filter by → Non-canonical junctions → Hide non-canonical junctions** drops
-every arc whose intron does not begin and end with GT-AG, GC-AG or AT-AC on
-either strand. Raising **Min reads at a junction** in **Filter by → More
-filters...** also drops thin arcs, along with any real junction few reads
-support.
-
-<Figure caption="Every junction above; below, the filter has dropped the thin arcs of the non-canonical junctions. Those are salmon because their few reads are tagged forward, against ACTB's strand." src="/img/rnaseq/hide_non_canonical.png" links="All junctions=rnaseq/junctions_all,Canonical only=rnaseq/junctions_canonical_only" />
-
-## Follow whole transcripts in IsoSeq reads over ACTB
-
-A short read crosses at most one or two junctions, so the arcs alone do not show
-which exons sit together in one transcript. A long read (PacBio IsoSeq,
-Nanopore) often spans a whole transcript, aligning across every exon with one
-`N` skip per intron, and JBrowse draws the same arcs and connectors from those
-skips. The IsoSeq alignments are a second BAM on the same assembly:
-
-```json addtrack loc=chr7:5,566,500-5,570,500
-{
-  "trackId": "alzheimers_isoseq",
-  "name": "IsoSeq high-quality isoforms",
-  "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/hg19/alzheimers_isoseq/hq_isoforms.fasta.bam",
-  "assemblyNames": ["hg19"]
-}
-```
-
-<Figure caption="IsoSeq reads over ACTB: each read runs the gene end to end, with a teal skip across every intron, so one molecule joins all six exons." src="/img/rnaseq/longread_isoseq.png" />
-
-## Color and group reads by strand {#strand-specific-rna-seq}
-
-The arc colors give the transcript strand of the spliced reads, and an unspliced
-read has none. In a _strand-specific_ library, whether a read is the first or
-second mate of its pair gives the transcript strand, so every read has a strand.
-The read strands separate genes close together or overlapping on opposite
-strands. Kits differ in which mate runs along the transcript: in a dUTP library
-it is the second, so a plus-strand gene's reads are **First-of-pair reverse**,
-and in a ligation library it is the first, so they are forward.
-
-The surfeit locus is a tight cluster of genes on alternating strands (_RPL7A_,
-_SURF1_, _SURF2_, _SURF4_). Type `chr9:136,214,000-136,229,000` into the
-location box, then pick this path from the track menu:
-
-**Color by → First-of-pair strand**
-
-<Figure caption="The surfeit locus colored by first-of-pair strand: each gene's reads take its strand, pink for RPL7A on the plus strand and purple for SURF1 on the minus." src="/img/rnaseq/strand_specific.png" />
-
-To compare the strands over a whole gene, **Group by → First-of-pair strand**
-applies a `facet`, one section per strand, each with a coverage histogram drawn
-from that section's reads, forward and reverse on one autoscaled axis. To keep
-only the two histograms, untick **Show → Show pileup**.
-
-On chr6, _NELFE_ and _SKIV2L_ sit back to back on opposite strands. Type
-`chr6:31,920,500-31,933,000` into the location box:
-
-<Figure caption="NELFE and SKIV2L grouped by first-of-pair strand: the reads of SKIV2L, on the plus strand, fill the forward section, and those of NELFE, on the minus, the reverse." src="/img/rnaseq/strand_split_coverage.png" />
-
-## Draw a circular RNA's back-splice from split reads
-
-Every junction so far joins an exon to a downstream one. A circular RNA joins
-the end of an exon back to the start of an upstream one. A short read across
-that joint aligns in two pieces, and the aligner writes the second piece into
-the read's `SA` tag. JBrowse counts split-read junctions in the aggregate arcs
-beside the N-gap splices, one arc per junction, and colors each by its class. A
-back-splice is a duplication-type split, drawn in a paler teal than the one
-JBrowse uses for an RL pair (mates pointing away from each other). **Split-read
-junctions → Hide split-read junctions** in **Filter by → More filters...** turns
-them off.
-
-STAR writes `SA` tags in chimeric mode. With its defaults it soft-clips the
-joint, so no back-splice arc appears:
-
-```bash
-# WithinBAM writes each chimeric piece as a supplementary record with an SA tag;
-#   Junctions also writes Chimeric.out.junction, STAR's own back-splice table
-# chimSegmentMin: the shortest piece of a read that counts as its own segment
-STAR --genomeDir star_index --readFilesIn r1.fq.gz r2.fq.gz \
-  --readFilesCommand gzip -dc --outSAMtype BAM SortedByCoordinate \
-  --chimOutType WithinBAM SoftClip Junctions \
-  --chimSegmentMin 15 --chimJunctionOverhangMin 15
-```
-
-STAR's `Chimeric.out.junction` lists every chimeric read. A back-splice is a row
-on one chromosome and strand whose acceptor lies upstream of its donor. Columns
-2 and 5 give the intron base beside the junction on the donor and acceptor
-sides, so on the plus strand the circle runs from one base after column 5 to one
-base before column 2, and the minus strand mirrors that. The command below
-counts distinct reads per back-splice and keeps those with at least two:
-
-```bash
-awk -F'\t' -v OFS='\t' '$1 !~ /^#/ && $1 == $4 && $3 == $6 && $7 >= 0 &&
-  (($3 == "+" && $5 < $2) || ($3 == "-" && $5 > $2)) {
-    # 1-based intron bases to the circle as a 0-based half-open BED interval
-    s = $3 == "+" ? $5 : $2
-    e = $3 == "+" ? $2 - 1 : $5 - 1
-    k = $1 OFS s OFS e
-    # column 10 is the read name: a read counts once however many rows it has
-    if (!((k, $10) in seen)) { seen[k, $10] = 1; n[k]++ }
-  }
-  END { for (k in n) if (n[k] >= 2) print k, n[k] " reads", n[k], "." }' \
-  Chimeric.out.junction | sort -k1,1 -k2,2n | bgzip > backsplice.bed.gz
-tabix -p bed backsplice.bed.gz
-```
-
-The
-[circRNA demo](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/circrna/config.json)
-holds HeLa RNA-seq treated with RNase R, which digests linear RNA and leaves the
-circles, aligned that way on hg38, and STAR's own back-splice table beside it.
-The assembly is hg38:
+The reads are aligned to GRCh38, so we load that assembly, then the RefSeq genes
+and one alignments track per tissue:
 
 ```json addassembly genome=hg38
 {
@@ -271,205 +70,169 @@ The assembly is hg38:
 }
 ```
 
-The reads load as an alignments track with aggregate arc counts shown:
-
-```json addtrack loc=chr7:100,021,500-100,026,000
+```json addtrack loc=chr10:7,787,000-7,809,000
 {
-  "type": "AlignmentsTrack",
-  "trackId": "hela_rnaser_reads",
-  "name": "HeLa RNase R+ RNA-seq (SRR1636985)",
-  "assemblyNames": ["hg38"],
-  "uri": "https://jbrowse.org/demos/circrna/SRR1636985.slice.bam",
-  "displayDefaults": {
-    "height": 300,
-    "junctions": { "labels": { "show": true } },
-    "filter": [{ "field": "mapq", "gte": 1 }]
-  }
+  "trackId": "ncbi_refseq_genes",
+  "name": "NCBI RefSeq genes",
+  "uri": "https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz",
+  "assemblyNames": ["hg38"]
 }
 ```
 
-The back-splice table is a BED of junctions, drawn as arcs whose width scales
-with the read count:
-
-```json addtrack
+```json addtrack loc=chr10:7,787,000-7,809,000
 {
-  "type": "FeatureTrack",
-  "trackId": "hela_rnaser_backsplice",
-  "name": "HeLa RNase R+ back-splice junctions (STAR chimeric)",
-  "assemblyNames": ["hg38"],
-  "uri": "https://jbrowse.org/demos/circrna/SRR1636985.backsplice.bed.gz",
-  "displays": [
-    {
-      "type": "LinearMarkDisplay",
-      "marks": [
-        {
-          "mark": "link",
-          "encoding": {
-            "strokeWidth": {
-              "field": "score",
-              "scale": { "type": "log", "range": [1, 8] }
-            }
-          }
-        },
-        { "mark": "text", "encoding": { "text": "score" }, "maxBpPerPx": 50 }
-      ]
-    }
-  ]
+  "trackId": "muscle_reads",
+  "name": "Skeletal muscle RNA-seq (ENCSR678TMV)",
+  "uri": "https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.slice.bam",
+  "assemblyNames": ["hg38"]
 }
 ```
 
-Type `chr7:100,023,200-100,024,600` into the location box. At _ZKSCAN1_ the
-circle spans two exons:
-
-<Figure caption="ZKSCAN1: the reads' teal back-splice arc counts 31 reads, as STAR's table above does; the pink arc under it is the linear splice between the circle's two exons." src="/img/circrna/zkscan1_backsplice.png" links="Open this view=circrna/zkscan1_backsplice" />
-
-RNase R digests linear RNA and leaves the circles, so after treatment a circle's
-back-splice should keep its reads while the linear splices into and out of its
-exons lose theirs. The same HeLa RNA left untreated is the control:
-
-```json addtrack
+```json addtrack loc=chr10:7,787,000-7,809,000
 {
-  "type": "AlignmentsTrack",
-  "trackId": "hela_control_reads",
-  "name": "HeLa ribominus RNA-seq, no RNase R (SRR1637089)",
-  "assemblyNames": ["hg38"],
-  "uri": "https://jbrowse.org/demos/circrna/SRR1637089.slice.bam",
-  "displayDefaults": {
-    "height": 300,
-    "junctions": { "labels": { "show": true } },
-    "filter": [{ "field": "mapq", "gte": 1 }]
-  }
+  "trackId": "liver_reads",
+  "name": "Liver RNA-seq (ENCSR226KML)",
+  "uri": "https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.slice.bam",
+  "assemblyNames": ["hg38"]
 }
 ```
 
-<Figure caption="ZKSCAN1 with RNase R above and untreated below: the linear splices into and out of the circle fall away under RNase R, and the back-splice stays." src="/img/circrna/zkscan1_rnase_vs_control.png" links="Open this view=circrna/zkscan1_rnase_vs_control" />
+## Read coverage and splice arcs over ATP5F1C
 
-A nanopore read of a circle can run around it several times, and the aligner
-writes each lap as a separate piece. isoCirc enriches circles and copies each
-one round and round by rolling-circle amplification, so its reads are long runs
-of laps. The demo holds HEK293 isoCirc reads aligned with `minimap2 -ax splice`:
+Type `chr10:7,787,000-7,809,000` into the location box to see the whole gene.
+Then pick **Show → Show aggregate arc counts** in each reads track's menu, which
+prints a read count on every splice arc.
 
-```json addtrack loc=chrX:140,782,800-140,785,000
-{
-  "type": "AlignmentsTrack",
-  "trackId": "hek293_isocirc_reads",
-  "name": "HEK293 isoCirc nanopore reads (SRR10612055)",
-  "assemblyNames": ["hg38"],
-  "uri": "https://jbrowse.org/demos/circrna/SRR10612055.slice.bam",
-  "displayDefaults": {
-    "height": 300,
-    "junctions": { "labels": { "show": true } }
-  }
-}
-```
+<Figure caption="Muscle reads over ATP5F1C. Each arc joins two exons and is labeled with the reads that cross that junction, and the teal lines in the pileup are the introns those reads skip." src="/img/rnaseq/atp5f1c_gene.png" />
 
-_CDR1as_ is a single-exon circle antisense to _CDR1_. Type
-`chrX:140,782,800-140,785,000` into the location box. In the aggregate arcs,
-JBrowse counts every lap of every read as a crossing of the back-splice, and the
-pileup shows the pieces of each read stacked over the one exon:
+An alignments track has three parts:
 
-<Figure caption="CDR1as in HEK293 isoCirc reads: the teal back-splice arc spans the one exon, and its count is laps, not reads. The 9 on its main span comes from 5 reads, one of them crossing three times." src="/img/circrna/cdr1as_isocirc.png" links="Open this view=circrna/cdr1as_isocirc" />
+- **Coverage** is the number of reads over each base. It rises over the exons.
+  The few reads inside introns come mostly from RNA that was not spliced yet,
+  which a total RNA library includes.
+- **Splice arcs** each join the end of one exon to the start of the next. A
+  heavier arc has more reads. Salmon marks a transcript on the forward strand,
+  as _ATP5F1C_ is, and purple one on the reverse strand, as its neighbor _KIN_
+  is.
+- **The pileup** draws each read as a box, and a spliced read as boxes joined by
+  a thin teal line.
 
-## Load STAR, regtools and portcullis junction tables
+The line stands for a gap the aligner wrote into the read's CIGAR string, the
+field of a BAM record that says how the read aligns. Many muscle reads at the
+end of this gene have the CIGAR `31M4804N70M`: 31 bases in one exon, a
+4,804-base intron, and 70 bases in the next exon.
 
-The read counts on a reads track's aggregate arcs come from the reads in view. A
-junction table from an RNA-seq pipeline adds whole-library read counts, an
-annotated-or-novel flag and portcullis's filtering verdict. One `awk` line
-converts each table to BED, with the intron as the interval, the read count as
-the score, then the strand and the tool's own columns, and JBrowse draws the BED
-as arcs on a feature track. Sort and index all three the same way:
+## Find the exon that muscle skips
+
+Zoom to the end of the gene with `chr10:7,802,200-7,808,100`, and untick **Show
+→ Show pileup** in both tracks. Each track scales its coverage to its own
+deepest exon, so put them on one axis: open **Advanced → Coverage axis...** in
+the muscle track's menu and tick the liver track under **Share axis with**. The
+view is now the one at the top of the page.
+
+On a shared axis, equal heights are equal numbers of reads. The axis does not
+correct for sequencing depth, and the muscle library has 60.9 million read pairs
+to the liver's 41.2 million, so a taller exon in muscle does not by itself mean
+more RNA. Compare each exon with its neighbors in the same track instead. To
+compare a gene's expression between samples, load coverage bigWigs normalized
+for depth as [quantitative tracks](/docs/user_guides/quantitative_track).
+
+The gene has a 37-base exon just before its last one. In liver it has about as
+many reads as the last exon, and in muscle almost none. The arcs show how the
+reads join up around it:
+
+| Junction                                    | Muscle reads | Liver reads |
+| ------------------------------------------- | ------------ | ----------- |
+| Previous exon to the 37-base exon           | 10           | 216         |
+| 37-base exon to the last exon               | 11           | 441         |
+| Previous exon to the last exon, skipping it | 365          | 12          |
+| Transcripts that include the exon           | 3%           | 96%         |
+
+The last row is estimated from the other three. Two junctions lead into and out
+of the exon and one passes over it, so the share is _I_ / (_I_ + _S_), where _I_
+is the average of the first two counts and _S_ is the third.[^reads] Depth
+cancels out of this ratio, so it compares across libraries.
+
+The exon changes the end of the protein, which gains one last amino acid, an
+aspartate, when the exon is kept. RefSeq names the two forms after the liver (L)
+and the heart (H). [Hayakawa et al.](#citations) report the same pattern: heart
+and skeletal muscle leave the exon out.
+
+To see the reads themselves, zoom in on the exon with
+`chr10:7,806,700-7,807,900`, turn **Show → Show pileup** back on, and untick
+**Show → Show aggregate arcs**:
+
+<Figure caption="Reads at the boxed exon. In muscle, above, most of the teal intron lines run straight across it. In liver, below, the reads have a block in it." src="/img/rnaseq/atp5f1c_exon_reads.png" />
+
+RefSeq has transcripts of both kinds, with the exon and without it. One donor
+shows the pattern, and testing it takes replicates: the
+[transcript usage tutorial](/docs/tutorials/dtu) runs a test on four muscle and
+four liver samples and colors this gene's transcripts by the result.
+
+## Load a junction table from STAR or regtools
+
+A junction table lists every splice junction in a library with its read count.
+Drawing it needs no reads, so it stays quick over a whole chromosome. One `awk`
+command turns either tool's table into BED, with the intron as the interval and
+the read count as the score.
+
+**STAR** writes `SJ.out.tab` beside every BAM:
 
 ```bash
-sort -k1,1 -k2,2n junctions.bed | bgzip > junctions.bed.gz
-tabix -C -p bed junctions.bed.gz
-```
-
-**STAR** writes `SJ.out.tab` with the intron as 1-based inclusive coordinates,
-then the strand, the motif as a STAR code (0 is non-canonical), the annotated
-flag and the unique and multi-mapping read counts:
-
-```bash
+# column 4 is the strand: 1 = +, 2 = -, 0 = undetermined
+# BED starts count from 0, so the start moves back one
+# column 7 counts the uniquely mapped reads
 awk -v OFS='\t' '{
-  # column 4: 1 = +, 2 = -, 0 = undetermined
   s = $4 == 1 ? "+" : $4 == 2 ? "-" : "."
-  # BED is 0-based half-open, so the start moves back one
-  print $1, $2 - 1, $3, "junc" NR, $7, s, $5, $6
+  print $1, $2 - 1, $3, "junc" NR, $7, s
 }' SJ.out.tab > junctions.bed
 ```
 
-**regtools** reads the junctions straight out of the BAM, then annotates each
-against a GTF with its splice-site motif and whether an annotated transcript
-joins that donor to that acceptor. The annotated table has a header row and
-gives the last base of one exon and the first base of the next, so the intron
-ends one base before `end`:
+**regtools** counts the junctions in a BAM from any spliced aligner:
 
-<!-- from: scripts/build_rnaseq_junctions.sh -->
+<!-- from: scripts/build_rnaseq_tissues.sh -->
 
 ```bash
-# -s FR: a stranded library whose first read runs along the transcript;
-#   RF for a dUTP library
-regtools junctions extract -s FR rnaseq.bam -o regtools.bed
-# annotate reads a plain GTF, not a gzipped one
-regtools junctions annotate regtools.bed genome.fa genes.gtf -o annotated.tsv
-# column 7 is the motif, column 14 the known-junction flag
-awk -F'\t' -v OFS='\t' 'NR > 1 { print $1, $2, $3 - 1, $4, $5, $6, $7, $14 }' \
-  annotated.tsv > junctions.bed
+# -s RF: a dUTP library, whose first read runs against the transcript;
+#   FR for a ligation library, XS to use the aligner's strand tag
+# regtools leaves out introns under 70 bp; for a species with shorter ones, set
+#   the minimum with -m, as in -m 20
+regtools junctions extract -s RF rnaseq.bam -o regtools.bed
+# regtools starts and ends each row at the outermost read bases, so taking off
+#   the row's two blocks (column 11) leaves the intron
+awk -v OFS='\t' '{
+  split($11, block, ",")
+  print $1, $2 + block[1], $3 - block[2], $4, $5, $6
+}' regtools.bed > junctions.bed
 ```
 
-**portcullis** writes a header row naming its columns, so the recipe reads them
-by name. `nb_raw_aln` is the raw supporting-read count, `canonical_ss` is `C`,
-`S` or `N` for canonical, semi-canonical and non-canonical:
+If you do not know the library type, pick **Color by → First-of-pair strand** in
+the reads track and look at a gene on the plus strand. A dUTP library's reads
+turn purple (**First-of-pair reverse**), as these two libraries' do, and a
+ligation library's turn pink (**First-of-pair forward**).
+
+Sort, compress and index either BED:
 
 ```bash
-awk -F'\t' -v OFS='\t' '
-  NR == 1 { for (i = 1; i <= NF; i++) c[$i] = i; next }
-  {
-    # start is 0-based and end is inclusive, so end moves forward one
-    print $c["refname"], $c["start"], $c["end"] + 1, "junc_" $c["index"],
-      $c["nb_raw_aln"], $c["consensus-strand"], $c["canonical_ss"]
-  }
-' 3-filt/portcullis_filtered.pass.junctions.tab > junctions.bed
+sort -k1,1 -k2,2n junctions.bed | bgzip > junctions.bed.gz
+tabix -p bed junctions.bed.gz
 ```
 
-The config below loads the regtools file built from this page's BAM as a feature
-track. In [grammar-of-graphics](/docs/config_guides/mark_display) terms, the
-`link` mark is the shape drawn for each junction, `strokeWidth` scales with read
-count, `color` is a color scale on the known-junction flag against RefSeq, and
-`filter` drops records. `columnNames` names the extra columns so the color scale
-can read them:
+The track below draws one arc per junction and prints the read count on it. The
+arc is wider with more reads, and the `filter` drops junctions with fewer than
+five:
 
-```json addtrack loc=chr11:49,220,500-49,231,500
+```json addtrack loc=chr10:7,787,000-7,809,000
 {
   "type": "FeatureTrack",
-  "trackId": "rnaseq_junctions_hg19",
-  "name": "Splice junctions (regtools)",
-  "category": ["RNA-seq"],
-  "assemblyNames": ["hg19"],
-  "adapter": {
-    "type": "BedTabixAdapter",
-    "uri": "https://jbrowse.org/demos/rnaseq/rnaseq_junctions.bed.gz",
-    "csi": true,
-    "columnNames": [
-      "chrom",
-      "chromStart",
-      "chromEnd",
-      "name",
-      "score",
-      "strand",
-      "splice_site",
-      "known_junction"
-    ]
-  },
+  "trackId": "muscle_junctions",
+  "name": "Skeletal muscle splice junctions (regtools)",
+  "uri": "https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.junctions.bed.gz",
+  "assemblyNames": ["hg38"],
   "displays": [
     {
       "type": "LinearMarkDisplay",
-      "displayId": "rnaseq_junctions_hg19-LinearMarkDisplay",
-      "transform": [
-        {
-          "type": "filter",
-          "expr": "jexl:feature.score >= 3 && feature.splice_site in ['GT-AG', 'GC-AG', 'AT-AC']"
-        }
-      ],
+      "transform": [{ "type": "filter", "expr": "jexl:feature.score >= 5" }],
       "marks": [
         {
           "mark": "link",
@@ -477,16 +240,6 @@ can read them:
             "strokeWidth": {
               "field": "score",
               "scale": { "type": "log", "range": [1, 8] }
-            },
-            "color": {
-              "field": "known_junction",
-              "scale": {
-                "type": "ordinal",
-                "domain": ["1", "0"],
-                "range": ["#377eb8", "#e41a1c"],
-                "names": ["annotated", "novel"]
-              },
-              "legend": { "title": "RefSeq" }
             }
           }
         },
@@ -497,51 +250,34 @@ can read them:
 }
 ```
 
-The `filter` drops junctions with fewer than three reads and keeps the canonical
-motifs, which drops the duplicate of a junction that wrong-strand reads create
-on the opposite strand. If the track comes up nearly empty, `-s` was probably
-set for the other library type, which puts every junction on the wrong strand.
-The color's `scale.domain` lists the `known_junction` values as strings because
-the adapter reads extra columns as text.
+The liver track is the same config with the `trackId` `liver_junctions`, the
+`name` `Liver splice junctions (regtools)` and the liver table's `uri`.
 
-**Advanced → Edit plot...** in the track menu edits the same marks, colors and
-filter on an open track.
+Go back to `chr10:7,787,000-7,809,000`, and close the two reads tracks if they
+crowd the view:
 
-Type `chr11:49,220,500-49,231,500` into the location box, the 5' end of _FOLH1_,
-where the track gives the junctions RefSeq annotates a different color from
-those found in this library alone:
+<Figure caption="The regtools tables for both tissues over all of ATP5F1C. The box marks the exon muscle skips, and the arcs have the read counts the BAM tracks show." src="/img/rnaseq/atp5f1c_junction_table.png" />
 
-<Figure caption="FOLH1's 5' end: RefSeq transcripts above the library's junctions, blue where an annotated transcript joins the two ends and red where none does." src="/img/rnaseq/junction_track.png" links="Open this view=rnaseq/junction_track" />
+STAR's table also says which junctions its annotation already had. The
+[mark display examples](/docs/config_guides/mark_display_examples#splice-junctions-annotated-and-novel)
+keep that column and color annotated and novel junctions apart.
 
-To load the other tables:
+## Load your own RNA-seq reads
 
-- For the STAR file, the `columnNames` end in `motif` and `annotated`, the
-  color's `field` is `annotated`, and the `filter`'s `expr` is
-  `jexl:feature.score >= 3 && feature.motif != '0'`.
-- For the portcullis file, the `columnNames` end in `strand` and `canonical_ss`,
-  the color's `field` is `canonical_ss`, its `scale.domain` `["C", "S", "N"]`,
-  and its `scale.names` canonical, semi-canonical and non-canonical, with a
-  third color in `scale.range`. The `filter`'s `expr` is
-  `jexl:feature.score >= 3 && feature.canonical_ss != 'N'`.
-
-The `filter` looks columns up by name, and a column the file lacks is empty, so
-the config's `splice_site` test would hide every junction in either file.
-
-## Load your own RNA-seq reads the same way
-
-STAR aligns reads of your own into a sorted BAM.
-`--outSAMstrandField intronMotif` writes the `XS` strand tag that colors the
-splice arcs above:
+JBrowse draws the arcs from any coordinate-sorted BAM or CRAM made by a spliced
+aligner, such as STAR, HISAT2 or minimap2. With STAR:
 
 ```bash
+# star_index is built once per genome with STAR --runMode genomeGenerate
+# intronMotif writes the XS strand tag, which regtools reads with -s XS
 STAR --genomeDir star_index --readFilesIn R1.fq.gz R2.fq.gz \
   --readFilesCommand gzip -dc --outSAMtype BAM SortedByCoordinate \
   --outSAMstrandField intronMotif
 samtools index Aligned.sortedByCoord.out.bam
 ```
 
-The sorted, indexed BAM or CRAM loads as an `AlignmentsTrack` from one `uri`,
-and JBrowse finds the `.bai` or `.crai` beside the file:
+Each sample is one track. JBrowse finds the `.bai` beside the BAM, and
+`assemblyNames` is the assembly the reads were aligned to:
 
 ```json addtrack
 {
@@ -552,23 +288,43 @@ and JBrowse finds the `.bai` or `.crai` beside the file:
 }
 ```
 
-Two more things apply to your own reads:
+For an organism JBrowse does not host, load its FASTA first
+([assemblies guide](/docs/config_guides/assemblies)).
 
-- **Assembly.** `assemblyNames` must name an assembly already configured in
-  JBrowse, the one the reads were aligned to; see the
-  [assemblies configuration guide](/docs/config_guides/assemblies).
-- **Coverage signal.** A precomputed signal, such as a strand-specific BigWig
-  from the aligner, loads separately as a
-  [quantitative track](/docs/user_guides/quantitative_track).
+## Reproduce it end to end
+
+[`build_rnaseq_tissues.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rnaseq_tissues.sh)
+makes the four files the tracks read. The script:
+
+- Streams each tissue's BAM from ENCODE and keeps the reads around _ATP5F1C_.
+  ENCODE has no index for these files, so it reads each one from the start,
+  about 8 GB in all, and saves about 1 MB.
+- Counts each BAM's splice junctions with regtools.
+- Converts the counts to indexed BED.
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_rnaseq_tissues.sh
+bash build_rnaseq_tissues.sh rnaseq_tissues   # writes ./rnaseq_tissues/
+```
 
 ## See also
 
 - [](/docs/tutorials/dtu)
+- [](/docs/tutorials/circular_rna)
+- [](/docs/tutorials/protein_variants_met_exon14)
 - [](/docs/tutorials/scrna_pseudobulk)
-- [](/docs/tutorials/methylation)
 - [](/docs/tutorials/new_genome)
-- [](/docs/tutorials/alphagenome)
 - [](/docs/user_guides/alignments_track)
-- [](/docs/user_guides/quantitative_track)
 - [](/docs/user_guides/gene_track)
-- [](/docs/jbrowse_anywidget)
+
+## Citations
+
+- Hayakawa et al. (2002).
+  [Muscle-specific exonic splicing silencer for exon exclusion in human ATP synthase gamma-subunit pre-mRNA](https://doi.org/10.1074/jbc.M110138200),
+  which locates the sequence in this exon that makes muscle skip it.
+
+[^reads]:
+    The counts are alignments. A read the aligner placed in several ways counts
+    once for each placement, and two mates that both cross the junction count
+    twice. JBrowse and regtools count this way. Column 7 of STAR's table counts
+    a uniquely mapped pair once.

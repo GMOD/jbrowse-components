@@ -21,6 +21,10 @@ export interface HitWindow {
   valueMax: number
 }
 
+function clampToColumn(x: number, block: RenderBlock) {
+  return Math.min(Math.max(x, block.screenStartPx), block.screenEndPx)
+}
+
 const EVERY_VALUE: [number, number] = [-Infinity, Infinity]
 
 /** A {@link MarkHit}, with the mark, block and region it was found in. */
@@ -39,6 +43,11 @@ export interface NearestMarkHit<TRegion> extends MarkHit {
  * closed gate does. A mark spanning the view is asked first, over every region
  * in `regionKeys` (the blocks' own by default) with an unbounded bp reach,
  * since it paints over every block.
+ *
+ * Every other mark is clipped to its block's column, so a cursor past the
+ * column is measured from the column's edge and the gap is added back. Blocks
+ * are asked right to left: the pixel two columns share belongs to the right
+ * one, which then takes the tie.
  */
 export function nearestMarkHit<TRegion, TState extends MarkFrame>(
   marks: readonly Mark<TRegion, TState>[],
@@ -70,7 +79,9 @@ export function nearestMarkHit<TRegion, TState extends MarkFrame>(
     reach: Omit<HitWindow, 'block' | 'valueMin' | 'valueMax'>,
   ) => {
     const mark = marks[m]!
-    if (!mark.hitNearest) {
+    const nearX = clampToColumn(xPx, block)
+    const allowedDistSq = bestDistSq - (xPx - nearX) ** 2
+    if (!mark.hitNearest || allowedDistSq <= 0) {
       return
     }
     const values = mark.valueWindow
@@ -86,9 +97,14 @@ export function nearestMarkHit<TRegion, TState extends MarkFrame>(
       })
     const hit =
       asked &&
-      mark.hitNearest(region, block, state, xPx, yPx, asked, bestDistSq)
-    if (hit) {
-      bestDistSq = hit.distSq
+      mark.hitNearest(region, block, state, nearX, yPx, asked, allowedDistSq)
+    if (!hit) {
+      return
+    }
+    const inkX = clampToColumn(hit.x, block)
+    const distSq = hit.distSq + ((xPx - inkX) ** 2 - (nearX - inkX) ** 2)
+    if (distSq < bestDistSq) {
+      bestDistSq = distSq
       best = {
         mark: m,
         block,
@@ -96,7 +112,7 @@ export function nearestMarkHit<TRegion, TState extends MarkFrame>(
         index: hit.index,
         x: hit.x,
         y: hit.y,
-        distSq: hit.distSq,
+        distSq,
       }
     }
   }
@@ -114,7 +130,8 @@ export function nearestMarkHit<TRegion, TState extends MarkFrame>(
       }
     }
   }
-  for (const block of blocks) {
+  for (let b = blocks.length - 1; b >= 0; b--) {
+    const block = blocks[b]!
     const region = regionOf(block.displayedRegionIndex)
     const widthPx = block.screenEndPx - block.screenStartPx
     if (region === undefined || widthPx <= 0) {

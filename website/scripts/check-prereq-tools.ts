@@ -90,12 +90,32 @@ const PLUMBING = new Set([
 // reasons — that case is a fence to write.
 const ALLOWED = new Map([
   [
+    'sv_callset_review.md#rsvg-convert',
+    'jb2export runs it to write each PNG, and fails on every image without it',
+  ],
+  [
     'pangenome_hprc.md#minimap2',
     'hprc_gene_rows.py, which the page runs, aligns each pair of rows and the genes with it',
   ],
   [
     'ld_human.md#bedGraphToBigWig',
     'build_lct_ld.sh packs an Fst track with it; the page runs that script',
+  ],
+  [
+    'pangenome_arabidopsis.md#minimap2',
+    'assembly_gene_rows.py aligns each pair of rows and the genes with it',
+  ],
+  [
+    'pangenome_dog.md#minimap2',
+    'assembly_gene_rows.py aligns each pair of rows and the genes with it',
+  ],
+  [
+    'pangenome_fly.md#minimap2',
+    'assembly_gene_rows.py aligns each pair of rows and the genes with it',
+  ],
+  [
+    'pangenome_mouse.md#minimap2',
+    'assembly_gene_rows.py aligns each pair of rows and the genes with it',
   ],
   [
     'pangenome_tomato.md#hisat2',

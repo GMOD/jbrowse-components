@@ -187,6 +187,38 @@ test('a cluster run lands its tree turned towards the seed, and orders the rows'
   expect(display.rowTreeProvenance).toMatchSnapshot()
 })
 
+test('a cluster run landing after a reorder still names the rows it clustered', async () => {
+  const display = loaded({ rows: 'source' })
+  const [dad, mom, s2, s10] = display.arrangedRows
+  const wanted = ['s2', 'dad', 's10', 'mom']
+  const run = runMarkClustering({
+    model: display,
+    regions: [REGION],
+    rpcManager: {
+      call: (_sessionId, _method, { rows }) =>
+        Promise.resolve({
+          order: wanted.map(name => rows.indexOf(name)),
+          tree: '',
+        }),
+    },
+    sessionId: 'test',
+    signal: new AbortController().signal,
+    statusCallback: () => {},
+  })
+  display.setRowOrder([s10!, s2!, mom!, dad!])
+  await run
+  expect(display.rowSort).toEqual(wanted)
+})
+
+test('a cluster run landing after rows.field moved on writes nothing over the new rows', async () => {
+  const display = loaded({ rows: 'source' })
+  const run = clusterRun(display, '((dad,s2),(mom,s10));')
+  setConf(display, ['rows', 'field'], 'name')
+  await expect(run).rejects.toThrow(/aborted/)
+  expect(display.rowSort).toEqual([])
+  expect(display.rowTree).toBeUndefined()
+})
+
 // The tree outlives a switch to a facet, but with no rows drawn there are no
 // rows to position it against, so no sidebar is reserved at the left.
 test('a facet in the rows place keeps the tree but reserves no sidebar for it', async () => {
@@ -408,7 +440,8 @@ test('a listing over the field a flatten keyed the rows by names them, in its or
   display.setRowOrder(['dad', 's99', 's10', 'mom'].map(name => ({ name })))
   expect(display.rowTree).toBe(SPECIES_TREE)
   display.setRowOrder(['s10', 'dad', 'mom', 's99'].map(name => ({ name })))
-  expect(display.rowTree).toBeUndefined()
+  expect(display.hierarchy).toBeUndefined()
+  expect(display.staleTreeHint?.text).toMatch(/order splits its clades/)
 })
 
 // A samples table's columns and a subtrack's `group` reach the rows, where

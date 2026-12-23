@@ -38,7 +38,8 @@ Orientation and building:
   plus the summary. It **replaces the session**: a session you held is dead
   afterwards, and `jb.session` is the live one.
 - `jb.addView(spec, settleMs?)` opens one entry of a spec's `views` beside what
-  is open; an unknown key throws first. Returns `{ viewId }` plus the settle.
+  is open; an unknown key or an `id` already open throws. Returns `{ viewId }`
+  plus the settle.
 - The session is a model: edit it with its actions on `jb.session`, such as
   `setName(name)` and `closeView(view.id)`, the view's own close button, which
   also removes the tab or cell it empties; build with `jb.addView` and
@@ -97,12 +98,12 @@ Reading:
 - `jb.waitReady(timeoutMs?)` resolves when views and tracks finish loading and
   drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
   `settled` is `true` when rendering held still, and `false` with a `note` when
-  the timeout came first. Every helper that settles returns these same fields.
-  Beside `settled` it returns `notifications` (error toasts), `notReady` (views
-  failed or `initializing`, tracks settled without drawing (`phase`) or drawn
-  around config (`notices`), views working around a failed step (`notices`)),
-  `fit` (what a viewport screenshot does not show: views past the window, rows
-  scrolled inside a track, content left out, each with a `do` to paste),
+  the timeout came first. Every helper that settles returns these fields. Beside
+  `settled` it returns `notifications` (toasts raised during it or still
+  showing), `notReady` (views failed or `initializing`, tracks settled without
+  drawing (`phase`) or drawn around config (`notices`), views working around a
+  failed step (`notices`)), `fit` (what a screenshot does not show: views past
+  the window, rows scrolled inside a track, content left out, each with a `do`),
   `drawer` and `dialog`. Check this report, since these fields raise no toast.
 
 The foundations:
@@ -410,9 +411,10 @@ return {
   (`'ctgA:1-100'`); a region object, `view.visibleRegions` and a feature's
   `get('start')` and `get('end')` are 0-based half-open, so that locstring is
   `{ refName: 'ctgA', start: 0, end: 100 }`.
-- `assembly` is for a track that names none. A wrong one, or a visible region
-  from a view on another assembly, throws rather than reading the wrong
-  coordinates.
+- `assembly` is for a track that names none, or picks one of a track's several,
+  as does a locstring's prefix (`'{hg38}chr1:1-100'`) or a region object's
+  `assemblyName`. A wrong one, two that disagree, or a visible region from a
+  view on another assembly, throws rather than reading the wrong coordinates.
 - A region over the byte gate throws `region too large for jb.getFeatures`,
   naming the estimate and the limit, rather than returning a partial result.
   Narrow the region, or pass `byteLimit` for a read you mean to be that big.
@@ -579,10 +581,11 @@ return jb.waitReady(60000)
 - `addSessionTrackConf` is the destination for a track you stood up on the
   user's behalf; `jb.session.tracks` is the site's catalog.
 - **Recomputed the values? Delete, then re-add.** `addSessionTrackConf` refuses
-  a known trackId whose content differs (the same content is idempotent). The
-  adapter cache is keyed on the features themselves, so the re-added track reads
-  the new array. Leave `adapterId` unset: a hand-set one replaces that key, and
-  the same id with new features keeps returning the first array.
+  a known trackId whose content differs (the same content is idempotent); where
+  the site's catalog holds that trackId, pick another. The adapter cache is
+  keyed on the features themselves, so the re-added track reads the new array.
+  Leave `adapterId` unset: a hand-set one replaces that key, and the same id
+  with new features keeps returning the first array.
 - **Plan for a few thousand features, not more.** The array is part of the track
   config, so it is held in memory, written into the session snapshot, and
   re-serialized by every autosave. Above that, run the tool that does the job

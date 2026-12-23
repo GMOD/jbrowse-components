@@ -1,6 +1,6 @@
-import { launchOrReplaceView } from '@jbrowse/core/util'
+import { addOrReplaceView, getEnv } from '@jbrowse/core/util'
 import { whenViewSettled } from '@jbrowse/core/util/whenViewSettled'
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import type { BreakpointSplitView } from './types.ts'
 import type {
@@ -13,8 +13,8 @@ import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 /**
  * Open a launcher's default tracks on every panel of a view it just built (a
  * reused one would get back tracks the reader closed). A stale trackId is
- * logged, not fatal. `displayTypes` names the display a track opens in, where
- * that is not its first.
+ * logged, not fatal. `displaySettings` are what a track opens with, its display's
+ * `type` among them.
  */
 export async function openDefaultTracks(
   views: {
@@ -24,16 +24,12 @@ export async function openDefaultTracks(
     ) => Promise<unknown>
   }[],
   trackIds: string[] = [],
-  displayTypes: Record<string, string> = {},
+  displaySettings: Record<string, { type?: string }> = {},
 ) {
   for (const view of views) {
     for (const trackId of trackIds) {
       try {
-        const type = displayTypes[trackId]
-        await view.launchTrack(
-          trackId,
-          type === undefined ? {} : { settings: { type } },
-        )
+        await view.launchTrack(trackId, { settings: displaySettings[trackId] })
       } catch (e) {
         console.error(e)
       }
@@ -59,8 +55,8 @@ interface LaunchTarget {
   tracks?: TrackSnapshot[]
   /** opened on a view built with nothing named and nothing carried */
   defaultTrackIds?: string[]
-  /** by trackId, the display a default track opens in instead of its first */
-  displayTypes?: Record<string, string>
+  /** by trackId, what a default track opens with */
+  displaySettings?: Record<string, { type?: string }>
   /** what to build when reuse is declined; `id` is filled in from here */
   snapshot: (tracks: TrackSnapshot[]) => Record<string, unknown>
 }
@@ -87,7 +83,7 @@ async function openOrReuse<V extends AbstractViewModel>({
   stableViewId,
   tracks,
   defaultTrackIds,
-  displayTypes,
+  displaySettings,
   snapshot,
   typeName,
   isType,
@@ -99,6 +95,13 @@ async function openOrReuse<V extends AbstractViewModel>({
   panelsOf: (view: V) => LinearGenomeViewModel[]
   stillFits: (view: V) => boolean
 }): Promise<{ view: V; reused: boolean }> {
+  // awaited before the lookup, so that an overlapping launch finds the view this
+  // one adds; tracks carried over have their displays loaded already
+  if (isStateTreeNode(session)) {
+    await getEnv(session).pluginManager.preloadSessionTypes({
+      views: [{ ...snapshot(tracks ?? []), type: typeName }],
+    })
+  }
   const found = session.views.find(f => f.id === stableViewId)
   if (isType(found) && tracks === undefined && stillFits(found)) {
     return { view: found, reused: true }
@@ -113,7 +116,7 @@ async function openOrReuse<V extends AbstractViewModel>({
           : undefined
   const carried = panel && isType(found) ? getSnapshot(panel.tracks) : undefined
   const carriedIds = panel?.tracks.map(t => t.configuration.trackId)
-  const view = await launchOrReplaceView({
+  const view = addOrReplaceView({
     session,
     typeName,
     initialState: { ...snapshot(tracks ?? carried ?? []), id: stableViewId },
@@ -126,7 +129,7 @@ async function openOrReuse<V extends AbstractViewModel>({
     await openDefaultTracks(
       panelsOf(view),
       carriedIds ?? defaultTrackIds,
-      displayTypes,
+      displaySettings,
     )
   }
   return { view, reused: false }

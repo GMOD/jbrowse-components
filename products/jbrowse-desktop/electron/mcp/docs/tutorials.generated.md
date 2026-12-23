@@ -116,6 +116,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/chromhmm/
 - https://jbrowse.org/demos/chromhmm/wgEncodeBroadHmm.multirow.bb
 - https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz
 
+## Find a circular RNA by its back-splice
+
+Back-splice junctions from split RNA-seq reads, with and without RNase R, and a back-splice table from STAR
+
+Page: https://jbrowse.org/jb2/docs/tutorials/circular_rna/
+
+- https://jbrowse.org/demos/circrna/SRR1636985.backsplice.bed.gz
+- https://jbrowse.org/demos/circrna/SRR1636985.slice.bam
+- https://jbrowse.org/demos/circrna/SRR1637089.slice.bam
+- https://jbrowse.org/demos/circrna/config.json
+- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
+- https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
+
 ## Copy number in one tumor (Cancer GIAB)
 
 Read a tumor's losses, gains and copy-neutral loss of heterozygosity from read depth and allele frequency, and compare four published callsets
@@ -437,18 +450,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/orthofinder_synteny/
 - https://jbrowse.org/demos/orthofinder_wheat/config.json
 - https://jbrowse.org/demos/orthofinder_wheat/wheat.blocks.paf.gz
 
-## Pangenome (Arabidopsis)
+## Arabidopsis pangenome: find accessions that lost a resistance gene
 
-Load a Minigraph-Cactus graph of 26 Arabidopsis thaliana accessions on TAIR10, then find the accessions that lack the RPM1 and RPS5 disease resistance genes and follow them through the graph
+Stack the assemblies of Arabidopsis thaliana accessions at the disease resistance gene RPS5, find the 13 of 26 that lack it, and see why the length of the sequence does not show who lost the gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis/
 
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_arabidopsis.json
-- https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz
 - https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz
-- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.bubbles.bed.gz
-- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.gfa.gz
-- https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.joined.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/gene_rows/arabidopsis/config.json
+- https://jbrowse.org/demos/gene_rows/arabidopsis/rps5.fa.gz
 
 ## Synteny from gene ids shared between annotations (Arabidopsis accessions)
 
@@ -461,22 +471,17 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz
 - https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 
-## Pangenome (Minigraph-Cactus)
+## Build a pangenome from your own assemblies (Minigraph-Cactus)
 
-Build a Minigraph-Cactus pangenome graph and load its linear projections in JBrowse
+Align several assemblies into a pangenome with Minigraph-Cactus, stack them as rows with their genes in JBrowse, list their differences as variants, open the graph and map a new strain's reads through it
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz.csi
+- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.wave.vcf.gz
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.graph.bed.gz
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.maf.bed.gz
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_depth.bw
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_reads.bam
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
 
 ## Pangenome (cattle)
 
@@ -504,62 +509,55 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 - https://jbrowse.org/ucsc/bosTau9/config.json
 - https://jbrowse.org/ucsc/bosTau9/ncbiRefSeq.gff.gz
 
-## Pangenome (C. elegans)
+## Build a structural-variant pangenome with minigraph (C. elegans)
 
-Load a pangenome graph of wild C. elegans strains and a callset with one row per strain, then read two toxin-antidote elements, the transposon that stops N2 males plugging their mates and a deletion beside an anthelmintic resistance gene
+Check a panel of assemblies, build a graph of their structural variants with minigraph, list which strain has each variant, and compare the strains as rows with their genes in JBrowse
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_celegans.json
-- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam
-- https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz
-- https://jbrowse.org/demos/celegans_pangenome/vsref/DL238_vs_ce11.pif.gz
-- https://jbrowse.org/demos/celegans_pangenome/vsref/QX1211_vs_ce11.pif.gz
+- https://jbrowse.org/demos/celegans_pangenome/qc.dropped.tsv
+- https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz
 - https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 - https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
 
-## Pangenome (dog)
+## Dog pangenome: count copies of the amylase gene
 
-Load a Minigraph-Cactus graph of dog, wolf and dingo assemblies on canFam4, then count the amylase gene's copies in each haplotype and find the two FGF4 retrogene insertions behind short legs in the assemblies that have them
+Count the copies of AMY2B in dog, wolf and dingo assemblies from the genes found in each one, see where a longer row or a finished assembly gives the wrong count, and find the FGF4 copies that sit far from the gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_dog.json
-- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.bubbles.bed.gz
-- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.gfa.gz
-- https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.joined.fold10000.graph.bed.gz
+- https://jbrowse.org/demos/gene_rows/dog/config.json
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 
-## Pangenome (pggb)
+## Build a pangenome without a reference genome (pggb)
 
-Build a pggb pangenome graph of several strains and load its linear projections plus the graph itself in JBrowse
+Align every genome to every other with pggb, so that sequence which moved in one genome stays in the pangenome, and read the graph in JBrowse with odgi as rows, depth, alignments and variants
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_ecoli/
 
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
+- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus_depth.bw
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.maf.bed.gz
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
 
-## Pangenome (fly)
+## Fly pangenome: tell apart the duplicated alleles of one gene
 
-Load a Drosophila melanogaster pangenome graph and a callset with one row per assembly, then read the duplication alleles of a nicotine resistance gene, the transposon behind a classic wing mutant and a resistance allele the reference has
+Stack Drosophila melanogaster assemblies at the nicotine resistance gene Cyp28d1, where several strains have different duplications, sort 29 assemblies into their alleles, and draw the same picture from assemblies of your own
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_fly.json
-- https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.bubbles.bed.gz
-- https://jbrowse.org/demos/fly_pangenome/fly-dm6-minigraph.vcf.gz
+- https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/402/005/GCA_003402005.1_ASM340200v1/GCA_003402005.1_ASM340200v1_genomic.fna.gz
+- https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz
+- https://jbrowse.org/demos/gene_rows/fly/config.json
 - https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz
 
 ## Human pangenome (HPRC): compare a gene's structural versions
@@ -570,16 +568,13 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
 - https://jbrowse.org/demos/hprc_haplotypes/config.json
 
-## Pangenome (mouse)
+## Mouse pangenome: find a deletion in the reference strain
 
-Open the mouse strain pangenome and read the C57BL/6J Nnt deletion against a reference that is itself C57BL/6J
+Stack mouse strain assemblies at Nnt, where C57BL/6J and so the mm39 reference lack five exons that every other strain has, and at Myo5a, where one strain gained a provirus, to tell which genome changed
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit
-- https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_mouse.json
-- https://jbrowse.org/demos/mouse_pangenome/mouse-mm39-minigraph.bubbles.bed.gz
+- https://jbrowse.org/demos/gene_rows/mouse/config.json
 - https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz
 
 ## Pangenome (hosting your own graph)
@@ -588,10 +583,9 @@ gfa-to-tabix turns your pangenome graph's haplotype walks, segments and bubbles 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
 - https://jbrowse.org/demos/arabidopsis_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
 - https://jbrowse.org/demos/hprc/config.json
+- https://jbrowse.org/demos/hprc_haplotypes/cfhr_deletions.vcf
 - https://jbrowse.org/demos/hprc_multiway/config.json
 - https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes
 - https://jbrowse.org/pangenome/hprc-grch38/config.json
@@ -745,25 +739,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_sickle_cell/
 - https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz.tbi
 - https://jbrowse.org/ucsc/hg38/config.json
 
-## RNA-seq visualization
+## Compare splicing between two tissues in RNA-seq reads
 
-Spliced reads, splice arcs, and strand-specific coverage in RNA-seq
+Coverage, splice arcs and junction counts from two RNA-seq BAM files, side by side at an exon one tissue skips
 
 Page: https://jbrowse.org/jb2/docs/tutorials/rnaseq/
 
-- https://jbrowse.org/code/jb2/main/test_data/config_demo.json
-- https://jbrowse.org/demos/circrna/SRR10612055.slice.bam
-- https://jbrowse.org/demos/circrna/SRR1636985.backsplice.bed.gz
-- https://jbrowse.org/demos/circrna/SRR1636985.slice.bam
-- https://jbrowse.org/demos/circrna/SRR1637089.slice.bam
-- https://jbrowse.org/demos/circrna/config.json
-- https://jbrowse.org/demos/rnaseq/rnaseq_junctions.bed.gz
+- https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.junctions.bed.gz
+- https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.slice.bam
+- https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.junctions.bed.gz
+- https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.slice.bam
+- https://jbrowse.org/demos/rnaseq/config.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz
-- https://jbrowse.org/ucsc/hg19/cytoBandIdeo.bed.gz
-- https://s3.amazonaws.com/jbrowse.org/genomes/hg19/alzheimers_isoseq/hq_isoforms.fasta.bam
-- https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz
-- https://s3.amazonaws.com/jbrowse.org/genomes/hg19/paired_end_rnaseq/Pairend_StrandSpecific_51mer_Human_hg19.bam
+- https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
 - https://yourhost/rnaseq.bam
 
 ## Single-cell RNA and ATAC pseudobulk
@@ -774,12 +762,10 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 
 - https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k_atac_fragments.tsv.gz
 - https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_possorted_genome_bam.bam
+- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json
 - https://jbrowse.org/demos/alphagenome2_singlecell/config.json
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/B.predicted.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD8_T.predicted.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/NK.predicted.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.tsv
 - https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/fragments.bed.gz
 - https://jbrowse.org/demos/scatac_pbmc5k/CD8_Memory.bw
@@ -790,7 +776,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 - https://jbrowse.org/demos/scrna_pbmc5k/CD8_T.bw
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
-- https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
 
 ## Copy number at a resistance locus (soybean Rhg1)
 

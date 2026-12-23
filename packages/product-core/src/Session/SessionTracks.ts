@@ -141,6 +141,22 @@ function viewEntries(referring: ReferringNode[]) {
   })
 }
 
+interface TrackSnapshot {
+  configuration: unknown
+}
+
+// A view closed since has nothing to put back
+function isShownAgain({ tracks, snapshot }: DeletedTrack['shownIn'][number]) {
+  const { configuration } = snapshot as TrackSnapshot
+  return (
+    !isAlive(tracks) ||
+    tracks.some(
+      (track: IAnyStateTreeNode) =>
+        getSnapshot<TrackSnapshot>(track).configuration === configuration,
+    )
+  )
+}
+
 function withoutDelta(
   deltas: Record<string, PlainTrackConfig>,
   trackId: string,
@@ -654,13 +670,14 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         // lists in `aliases` is that track's too.
         const existing = self.getTrackById(trackId)
         if (existing) {
-          const entry = self.sessionTracks.find(t => t.trackId === trackId)
-          if (entry) {
-            assertNotReaddedDifferently(pluginManager, entry, {
-              ...trackConf,
-              trackId,
-              type,
-            })
+          // by its base, since the session's own edits do not make a track
+          // another one; an alias names a track by an id of its past
+          if (existing.trackId === trackId) {
+            assertNotReaddedDifferently(
+              pluginManager,
+              self.trackBaseById(trackId) ?? existing,
+              { ...trackConf, trackId, type },
+            )
           }
           return existing
         }
@@ -935,7 +952,18 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           self.notify(message, 'info', {
             name: 'Undo',
             onClick: () => {
-              if (!trackIds.some(id => self.trackBasesById.has(id))) {
+              // a hub track keeps its base through a delete, so what it lost,
+              // its edits and its places in views, is what says it is back
+              const isBack =
+                trackIds.some(id => self.trackBasesById.has(id)) ||
+                deleted.every(
+                  ({ configEntry, sessionEntry, delta, shownIn }) =>
+                    !configEntry &&
+                    !sessionEntry &&
+                    (!delta || delta.trackId in self.trackConfigDeltas) &&
+                    shownIn.every(isShownAgain),
+                )
+              if (!isBack) {
                 recordStep(self.root, { redo: restore, undo: remove })
               }
             },
@@ -946,7 +974,7 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
          * #action
          * Put back a track `deleteTrackConfWithUndo` deleted: its config at
          * its old place, its edits, and its entry in each view still open
-         * that showed it.
+         * that showed it and does not show it again already.
          */
         restoreTrackConf({
           configEntry,
@@ -971,9 +999,9 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           if (delta) {
             writeDelta(delta.trackId, delta)
           }
-          for (const { tracks, index, snapshot } of shownIn) {
-            if (isAlive(tracks)) {
-              tracks.splice(index, 0, snapshot)
+          for (const entry of shownIn) {
+            if (!isShownAgain(entry)) {
+              entry.tracks.splice(entry.index, 0, entry.snapshot)
             }
           }
         },

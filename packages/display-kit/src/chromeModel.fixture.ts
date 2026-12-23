@@ -55,23 +55,25 @@ export const TestChromeModel = types
       renderError: unknown
       loadingCondition: boolean
       fetchCanceled: boolean
+      paintSuperseded: boolean
     } => ({
       error: undefined,
       renderError: undefined,
       loadingCondition: false,
       fetchCanceled: false,
+      paintSuperseded: false,
     }),
   )
   .views(self => ({
     // mirrors RenderLifecycleMixin.painted rather than restating a boolean, so
-    // the chrome suites exercise the production rule — all three terms, with
+    // the chrome suites exercise the production rule, every term of it, with
     // `paintInert` filled the way both LGV fetch families fill it (`!!error`).
     // Dropping that term made the fixture disagree with every real display in
     // exactly the state it exists to cover: a fetch that failed before first
     // paint, whose canvas stays mounted so the raw flag can never flip.
     get painted(): boolean {
       return (
-        self.canvasDrawn ||
+        (self.canvasDrawn && !self.paintSuperseded) ||
         !self.rendersCanvas ||
         !!self.error ||
         self.fetchCanceled
@@ -121,6 +123,9 @@ export const TestChromeModel = types
     },
     setLoadingCondition(value: boolean) {
       self.loadingCondition = value
+    },
+    setPaintSuperseded(value: boolean) {
+      self.paintSuperseded = value
     },
     setFetchCanceled(value: boolean) {
       self.fetchCanceled = value

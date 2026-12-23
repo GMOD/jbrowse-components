@@ -188,6 +188,18 @@ maf2bed hg38 < file.maf | sort -k1,1 -k2,2n | bgzip > file.bed.gz
 tabix -p bed file.bed.gz
 ```
 
+The HAL file that Cactus or Minigraph-Cactus writes becomes a MAF with
+[`hal2maf`](https://github.com/ComparativeGenomicsToolkit/hal), which the cactus
+container includes:
+
+```bash
+# --refGenome: the genome to root every block on, as the HAL names it
+# --noAncestors: leave out the ancestral sequences Cactus infers
+hal2maf --refGenome K12 --noAncestors mc/ecoli.full.hal ecoli.maf
+maf2bed K12 < ecoli.maf | sort -k1,1 -k2,2n | bgzip > ecoli.maf.bed.gz
+tabix -p bed ecoli.maf.bed.gz
+```
+
 Every block has to be rooted on the assembly you name, which a MAF from
 `hal2maf --refGenome <name>` or from UCSC already is. A MAF whose blocks are
 rooted on different genomes, as `pggb -M` produces, needs re-rooting first

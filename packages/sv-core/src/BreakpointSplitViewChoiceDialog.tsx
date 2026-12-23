@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { Dialog, LabeledCheckbox } from '@jbrowse/core/ui'
+import { parseBpString } from '@jbrowse/core/util'
 import { useLocalStorage } from '@jbrowse/core/util/hooks'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import {
@@ -55,6 +56,18 @@ function stackedViews(count: number) {
   return `${count} stacked linear genome view${count === 1 ? '' : 's'}`
 }
 
+/**
+ * Scroll to a view the launch re-navigated, which the app does itself only for
+ * a new one. Its embedded and automated pages stay put, as they do there.
+ */
+function scrollToView(id: string) {
+  if (!navigator.webdriver && window.self === window.top) {
+    document
+      .querySelector(`[data-view-id="${CSS.escape(id)}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }
+}
+
 function lociInOneView(count: number) {
   return `one linear genome view with ${count} loci side by side`
 }
@@ -107,7 +120,9 @@ const BreakpointSplitViewChoiceDialog = observer(
       '5000',
     )
 
-    const windowSizeNum = Math.max(0, Number(windowSize) || 0)
+    const typedWindow = parseBpString(windowSize.replaceAll(' ', '')) ?? -1
+    const validWindow = typedWindow >= 0
+    const windowSizeNum = Math.max(0, typedWindow)
     // Given stops leave nothing to infer, and one locus is no row of them.
     const assembly = session.assemblyManager.get(assemblyName)
     const isPlaced = ({ refName }: { refName: string }) =>
@@ -182,6 +197,9 @@ const BreakpointSplitViewChoiceDialog = observer(
                 callset,
                 linkedReads,
               }))
+          if (stableViewId !== undefined) {
+            scrollToView(stableViewId)
+          }
         } catch (e) {
           console.error(e)
           session.notifyError(`${e}`, e)
@@ -326,11 +344,22 @@ const BreakpointSplitViewChoiceDialog = observer(
               setWindowSize(event.target.value)
             }}
             size="small"
+            error={!validWindow}
+            helperText={
+              validWindow
+                ? undefined
+                : 'Enter a number of bases, such as 5000 or 5kb'
+            }
             style={{ marginTop: 8, display: 'block' }}
           />
         </DialogContent>
         <DialogActions>
-          <Button variant="contained" color="primary" onClick={handleLaunch}>
+          <Button
+            variant="contained"
+            color="primary"
+            disabled={!validWindow}
+            onClick={handleLaunch}
+          >
             Open
           </Button>
           <Button variant="contained" color="secondary" onClick={handleClose}>

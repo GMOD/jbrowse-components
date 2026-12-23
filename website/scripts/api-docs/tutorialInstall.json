@@ -178,6 +178,11 @@
     "npmPrerelease": "next",
     "bins": ["jb2export"]
   },
+  "librsvg": {
+    "apt": "librsvg2-bin",
+    "conda": "librsvg",
+    "bins": ["rsvg-convert"]
+  },
   "hisat2": {
     "apt": "hisat2",
     "conda": "hisat2",
@@ -187,6 +192,11 @@
     "apt": "sra-toolkit",
     "conda": "sra-tools",
     "bins": ["prefetch", "fasterq-dump", "fastq-dump", "sam-dump"]
+  },
+  "star": {
+    "apt": "rna-star",
+    "conda": "star",
+    "bins": ["STAR"]
   },
   "regtools": {
     "conda": "regtools"

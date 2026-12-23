@@ -129,9 +129,8 @@ the clone. The BCnS database builds in about a minute on 16 cores:
 
 ```bash
 # odp refuses an LG_db directory whose name has '_', and a bare make also
-# unpacks BCnS_LGs, so build this database alone; seqtk and fainfo compile
-# from source, which needs a C compiler and the zlib headers
-make -C odp BCnSSimakov2022 seqtk fainfo
+# unpacks BCnS_LGs, so build this database alone
+make -C odp BCnSSimakov2022
 ```
 
 ```yaml

@@ -179,6 +179,11 @@ Publish the hit as `hoveredFeature`, `BaseDisplay`'s hook.
   any other way overrides. A volatile named `hoveredFeature` cannot instantiate
   over the base's computed.
 
+A payload landing also replaces what is under the cursor, and neither clear
+watches it. So a hit that stores an index keeps the payload or request it was
+read from (`MarkHitInfo.request`), and the highlight, menu and click resolve
+against that.
+
 The comparative displays (linear synteny, MultiWay, dotplot) keep their own hover
 and click state: their view picks one hit across many displays, and each resolves
 a different stored key (an instance index, an adapter id, a `RibbonRef`), so a

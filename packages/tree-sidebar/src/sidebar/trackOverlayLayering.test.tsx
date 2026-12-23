@@ -15,9 +15,13 @@ import { RowLabelsOverlay } from './RowLabelsOverlay.tsx'
  */
 describe('sidebar chrome escapes the display sandbox', () => {
   const props = {
-    rows: [{ name: 'a' }, { name: 'b' }],
-    rowHeight: 20,
-    labelOffset: 0,
+    sidebar: {
+      showTree: false,
+      hierarchy: undefined,
+      treeAreaWidth: 0,
+      rows: [{ name: 'a' }, { name: 'b' }],
+      rowHeight: 20,
+    },
     width: 400,
     height: 40,
     testId: 'labels',

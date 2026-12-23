@@ -81,9 +81,9 @@ export default function configSchemaF() {
       /**
        * #slot rows
        * The arrangement a reader gives the species rows, each member by row
-       * name. `sort` is the row order: the guide tree rotates to it while
-       * some rotation lists the species in that order; otherwise the listed
-       * species lead and the rest keep adapter order. `labels`, `tree` and
+       * name. `sort` is the row order: the guide tree turns to it while some
+       * rotation lists the species in that order; otherwise the tree hides,
+       * the listed species lead and the rest keep adapter order. `labels`, `tree` and
        * `kept` are what the arrangement drawer, a clustering run and a focus
        * write. The adapter's guide tree is never
        * written here. `rows.axis` is the guide down their left, the species

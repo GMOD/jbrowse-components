@@ -372,13 +372,17 @@ describe('annotation columns', () => {
     rowHeight => {
       const screen = render(
         <RowLabelsOverlay
-          rows={colored}
-          rowHeight={rowHeight}
-          labelOffset={0}
+          sidebar={{
+            showTree: false,
+            hierarchy: undefined,
+            treeAreaWidth: 0,
+            rows: colored,
+            rowHeight,
+            annotations: [population, sex],
+          }}
           width={400}
           height={200}
           testId="labels"
-          annotations={[population, sex]}
         />,
       ).getByTestId('labels')
       const exported = render(
@@ -426,9 +430,13 @@ describe('the label bar on screen and in the export', () => {
   function onScreen(rowHeight: number) {
     return render(
       <RowLabelsOverlay
-        rows={rows}
-        rowHeight={rowHeight}
-        labelOffset={0}
+        sidebar={{
+          showTree: false,
+          hierarchy: undefined,
+          treeAreaWidth: 0,
+          rows,
+          rowHeight,
+        }}
         width={400}
         height={200}
         testId="labels"
@@ -530,13 +538,17 @@ describe('row subtitles', () => {
   function onScreen(rowHeight: number) {
     return render(
       <RowLabelsOverlay
-        rows={trio}
-        rowHeight={rowHeight}
-        labelOffset={0}
+        sidebar={{
+          showTree: false,
+          hierarchy: undefined,
+          treeAreaWidth: 0,
+          rows: trio,
+          rowHeight,
+          subtitles,
+        }}
         width={400}
         height={200}
         testId="labels"
-        subtitles={subtitles}
       />,
     ).getByTestId('labels')
   }

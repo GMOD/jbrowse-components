@@ -15,6 +15,7 @@ import {
   pendingLaunch,
   withLaunchInput,
 } from '@jbrowse/core/util/withLaunchInput'
+import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityComputed'
 import { addDisposer, cast, detach, types } from '@jbrowse/mobx-state-tree'
 import {
   exportLaidOut,
@@ -33,6 +34,7 @@ import FolderOpenIcon from '@mui/icons-material/FolderOpen'
 import PhotoCamera from '@mui/icons-material/PhotoCamera'
 import { autorun } from 'mobx'
 
+import { drawnVariantJunctions } from './components/connectedJunctions.ts'
 import { breakpointSplitLaunchKeys } from './launchKeys.ts'
 import {
   buildReadChains,
@@ -58,6 +60,7 @@ import {
 } from './util.ts'
 import { getVariantJunctions } from './variantJunctions.ts'
 
+import type { VariantJunction } from './components/connectedJunctions.ts'
 import type { DrawnConnection, ReadChain } from './readChains.ts'
 import type {
   BreakpointSplitViewCommands,
@@ -693,6 +696,37 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         return result
       },
     }))
+    .views(self => {
+      const drawn = stableIdentityComputed(() => {
+        const result = new Map<string, VariantJunction[]>()
+        for (const [trackId, match] of self.overlayMatches) {
+          if (match.kind === 'variant') {
+            result.set(
+              trackId,
+              drawnVariantJunctions({
+                match,
+                views: self.views,
+                assemblies: self.assemblies,
+                ...self.getTrackOverlayData(trackId),
+              }),
+            )
+          }
+        }
+        return result
+      })
+      return {
+        /**
+         * #getter
+         * The variant junctions the overlay draws a connector for, keyed by
+         * trackId: what the overlay paints and the connection key lists. One
+         * map while a pan keeps the same ones, so the key renders only when
+         * they change.
+         */
+        get drawnVariantJunctionsByTrack(): Map<string, VariantJunction[]> {
+          return drawn.get()
+        },
+      }
+    })
     .actions(self => ({
       /**
        * #action

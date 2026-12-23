@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # A whole-library splice-junction table, the file behind the junction track in
-# website/docs/tutorials/rnaseq.md.
+# website/docs/config_guides/mark_display_examples.md.
 #
 # regtools reads every spliced alignment out of the BAM and counts the reads
 # per intron, then annotates each junction against RefSeq: the splice-site
@@ -9,7 +9,7 @@
 # that donor to that acceptor. One awk line turns the annotated table into a
 # BED of introns with those two columns after the six BED ones.
 #
-# With no arguments it runs on the tutorial's hg19 paired-end stranded
+# With no arguments it runs on an hg19 paired-end stranded
 # RNA-seq BAM (RSeQC's sample files), which it downloads, with UCSC's hg19
 # FASTA and RefSeq GTF. It needs about 6 GB of disk.
 #

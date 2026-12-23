@@ -50,10 +50,8 @@ the MAF display's model, and a per-adapter duck in the mark display's RPC.
   unread, as on every other adapter whose sheets begin with `name`.
 - **The guide tree is the mixin's.** `TreeSidebarMixin` gains
   `guideTreeNewick`, a hook a display overrides with its adapter's Newick,
-  and the rules the MAF display held move into the mixin: `rowTree` is
-  `rows.tree` or the guide tree while some rotation of it lists
-  `rows.domain` in order; a reorder no rotation produces hides it and a
-  reset brings it back; the guide tree never enters `rows.tree`, since the
+  and the rules the MAF display held move into the mixin, where they hold for
+  any supplied tree (ADR-157); the guide tree never enters `rows.tree`, since the
   adapter re-supplies it. The MAF display supplies the hook from its sample
   read; the mark display supplies it from the listing.
 

@@ -1,19 +1,25 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
 import { persistTrackConfigNow } from '@jbrowse/core/util'
 import { sameStrings } from '@jbrowse/core/util/sameStrings'
+import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import {
   buildSpatialIndex,
-  buildTree,
   computeClusterHierarchy,
-  getLeafNames,
-  maxNodeHeight,
-  renameNewickLeaves,
-  treeOfLeaves,
+  splitTreeHint,
   treeSidebarOffset,
   treeSidebarRightEdge,
-  writeNewick,
 } from '@jbrowse/tree-sidebar'
-import { listsInOrder } from '@jbrowse/tree-sidebar/treeSidebarRowViews'
+import {
+  cutTree,
+  leafNames,
+  leavesToRows,
+  lengthsOf,
+  newickNotice,
+  readNewick,
+  renameLeaves,
+  rotateTree,
+  treeLists,
+} from '@jbrowse/tree-sidebar/newick'
 
 import { laneGenome, readsCopies } from './copyLane.ts'
 
@@ -23,19 +29,16 @@ import type { LaneGeometry } from './laneStack.ts'
 import type {
   ClusterHierarchyNode,
   ClusterNodeData,
-  HierarchyNode,
   HoveredTreeNode,
-  RowBand,
+  SidebarHint,
   SvgSidebarProps,
   TreeSpatialIndex,
 } from '@jbrowse/tree-sidebar'
 
 // interfaces, so the package's declarations name these and not the newick
 // parser's types behind them
-export interface LaneTreeNode extends HierarchyNode<ClusterNodeData> {}
+export interface LaneTreeNode extends ClusterNodeData {}
 export interface LaneTreeLayout extends ClusterHierarchyNode {}
-
-const NO_BANDS: readonly RowBand[] = []
 
 interface LaneSelection {
   kept: readonly string[]
@@ -65,16 +68,10 @@ export function laneTreeState(): LaneTreeState {
   }
 }
 
-/** why a `rows.tree` cannot be read, or undefined where it can */
-export function newickProblem(newick: unknown) {
-  try {
-    if (typeof newick === 'string' && newick) {
-      buildTree(newick)
-    }
-    return undefined
-  } catch (error) {
-    return `rows.tree: ${error instanceof Error ? error.message : error}`
-  }
+/** the lines on a `rows.tree` that does not read as newick */
+export function laneTreeProblems(newick: string | undefined) {
+  const problem = newick ? readNewick(newick).problem : undefined
+  return problem ? [newickNotice('rows.tree', problem)] : []
 }
 
 export type LaneTreeOrderHost = ConfigSlotSelf & {
@@ -86,6 +83,7 @@ export type LaneTreeOrderHost = ConfigSlotSelf & {
 
 export function laneTreeOrderViews(self: LaneTreeOrderHost) {
   const genomeKey = (lane: string) => self.laneKey(laneGenome(lane))
+  const keepGenomes = sameAsLast<string[]>()
   return {
     /** #getter */
     get anchorKey(): string {
@@ -112,9 +110,11 @@ export function laneTreeOrderViews(self: LaneTreeOrderHost) {
       const genomes = self.domain
         .map(genomeKey)
         .filter(name => this.sortPlacesAnchor || name !== this.anchorKey)
-      return readsCopies(self.laneField)
-        ? genomes.filter((name, i) => name !== genomes[i - 1])
-        : [...new Set(genomes)]
+      return keepGenomes(
+        readsCopies(self.laneField)
+          ? genomes.filter((name, i) => name !== genomes[i - 1])
+          : [...new Set(genomes)],
+      )
     },
     /**
      * #getter
@@ -123,14 +123,16 @@ export function laneTreeOrderViews(self: LaneTreeOrderHost) {
      */
     get sortedLaneTree(): LaneTreeNode | undefined {
       const newick = getConf(self, ['rows', 'tree', 'newick'])
-      return newick && newickProblem(newick) === undefined
-        ? buildTree(
-            renameNewickLeaves(newick, name =>
-              name === undefined ? undefined : self.laneKey(name),
-            ),
-            this.sortedGenomes,
-          )
-        : undefined
+      const tree = newick ? readNewick(newick).tree : undefined
+      return (
+        tree &&
+        rotateTree(
+          renameLeaves(tree, name =>
+            name === undefined ? undefined : self.laneKey(name),
+          ),
+          this.sortedGenomes,
+        )
+      )
     },
     /**
      * #getter
@@ -140,16 +142,13 @@ export function laneTreeOrderViews(self: LaneTreeOrderHost) {
     get laneTree(): LaneTreeNode | undefined {
       const tree = this.sortedLaneTree
       return tree && !this.sortPlacesAnchor
-        ? buildTree(writeNewick(tree.data), [
-            this.anchorKey,
-            ...this.sortedGenomes,
-          ])
+        ? rotateTree(tree, [this.anchorKey, ...this.sortedGenomes])
         : tree
     },
     /** #getter */
     get treeNamesAnchor(): boolean {
       return (
-        !!this.laneTree && getLeafNames(this.laneTree).includes(this.anchorKey)
+        !!this.laneTree && leafNames(this.laneTree).includes(this.anchorKey)
       )
     },
     /**
@@ -164,7 +163,7 @@ export function laneTreeOrderViews(self: LaneTreeOrderHost) {
       return (
         !!tree &&
         new Set(genomes).size === genomes.length &&
-        listsInOrder(getLeafNames(tree), genomes) &&
+        treeLists(tree, genomes) &&
         (this.treeNamesAnchor ||
           !this.sortPlacesAnchor ||
           genomes[0] === this.anchorKey)
@@ -183,7 +182,7 @@ export function laneTreeOrderViews(self: LaneTreeOrderHost) {
         ? [
             ...new Set([
               ...(leads ? [this.anchorKey] : []),
-              ...getLeafNames(tree).flatMap(leaf => [
+              ...leafNames(tree).flatMap(leaf => [
                 ...self.domain.filter(lane => genomeKey(lane) === leaf),
                 leaf,
               ]),
@@ -239,6 +238,7 @@ export type LaneTreeSidebarHost = ConfigSlotSelf &
   }
 
 export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
+  const keepRows = sameAsLast<{ start: number; lanes: readonly string[] }>()
   return {
     /**
      * #getter
@@ -276,7 +276,7 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
     get treeRows(): { start: number; lanes: readonly string[] } {
       const tree = self.laneTreeHolds ? self.laneTree : undefined
       const leafAt = new Map(
-        tree ? getLeafNames(tree).map((name, i) => [name, i] as const) : [],
+        tree ? leafNames(tree).map((name, i) => [name, i] as const) : [],
       )
       const at = self.laneOrder.map(lane =>
         leafAt.get(self.laneKey(laneGenome(lane))),
@@ -288,7 +288,10 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
         last = i
         end++
       }
-      return { start, lanes: self.laneOrder.slice(Math.max(start, 0), end) }
+      return keepRows({
+        start,
+        lanes: self.laneOrder.slice(Math.max(start, 0), end),
+      })
     },
     /**
      * #getter
@@ -297,25 +300,12 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
      */
     get root(): LaneTreeNode | undefined {
       const tree = self.laneTree
-      if (!tree || !self.laneTreeHolds) {
-        return tree
-      }
       const { lanes } = this.treeRows
       const lanesOf = Map.groupBy(lanes, lane => self.laneKey(laneGenome(lane)))
-      return lanes.length > 1
-        ? treeOfLeaves(
-            buildTree(
-              renameNewickLeaves(writeNewick(tree.data), leaf => {
-                const held = leaf === undefined ? undefined : lanesOf.get(leaf)
-                return held?.length === 1 ? held[0] : leaf
-              }),
-              [],
-              leaf => {
-                const held = lanesOf.get(leaf)
-                return held && held.length > 1 ? held : undefined
-              },
-            ),
-            lanes,
+      return tree && lanes.length > 1
+        ? cutTree(
+            leavesToRows(tree, leaf => lanesOf.get(leaf) ?? []),
+            new Set(lanes),
           )
         : undefined
     },
@@ -345,7 +335,7 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
     },
     /** #getter */
     get treeHasBranchLengths(): boolean {
-      return !!self.laneTree && maxNodeHeight(self.laneTree) > 0
+      return !!self.laneTree && lengthsOf(self.laneTree) !== undefined
     },
     /** #getter */
     get rowTree(): string | undefined {
@@ -378,23 +368,21 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
     /**
      * #getter
      * said where the tree hides: for a `rows.sort` it cannot list, or leaves
-     * that do not name the lanes one to one
+     * that do not name the lanes one to one. Nothing while fewer than two lanes
+     * have a leaf, as before the lanes load
      */
-    get staleTreeHint(): { text: string; title: string } | undefined {
-      if (!self.laneTree || this.hierarchy) {
-        return undefined
-      }
-      return self.laneTreeHolds
-        ? {
-            text: 'Tree hidden: its leaves do not match the lanes',
-            title:
-              'A leaf of rows.tree has no name, or two leaves name one genome. Click to dismiss.',
-          }
-        : {
-            text: 'Tree hidden: lanes reordered',
-            title:
-              'This lane order splits a clade of the tree. Lanes > Reset lane order brings the tree back. Click to dismiss.',
-          }
+    get staleTreeHint(): SidebarHint | undefined {
+      return !self.showTree || !self.laneTree
+        ? undefined
+        : !self.laneTreeHolds
+          ? splitTreeHint('lane')
+          : this.root && !this.hierarchy
+            ? {
+                text: 'Tree hidden — its leaves do not match the lanes',
+                title:
+                  'Two leaves of rows.tree name one genome. Click to dismiss.',
+              }
+            : undefined
     },
     /**
      * #getter
@@ -406,14 +394,6 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
     },
     /** #getter */
     get rowFocusLineHeight(): number {
-      return 0
-    },
-    /** #getter */
-    get rowBands(): readonly RowBand[] {
-      return NO_BANDS
-    },
-    /** #getter */
-    get treelessBandCount(): number {
       return 0
     },
     /**

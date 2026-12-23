@@ -300,21 +300,11 @@ with `clusterRegion` beside `runClustering`, as the figure below does:
         "assembly": "UU_Cfam_GSD_1.0",
         "loc": "chr15:41,348,000-41,752,000",
         "tracks": [
+          "dog10k_igf1_fst",
           {
-            "type": "GWASTrack",
-            "configuration": "dog10k_igf1_fst"
-          },
-          {
-            "type": "VariantTrack",
-            "configuration": "dog10k_igf1_haplotype",
-            "displays": [
-              {
-                "type": "LinearVariantDisplay",
-                "configuration": "dog10k_igf1_haplotype-LinearVariantDisplay",
-                "runClustering": true,
-                "clusterRegion": "chr15:41,440,000-41,580,000"
-              }
-            ]
+            "trackId": "dog10k_igf1_haplotype",
+            "runClustering": true,
+            "clusterRegion": "chr15:41,440,000-41,580,000"
           }
         ]
       }

@@ -42,4 +42,4 @@ A setting written to it names members one by one: a member left out stays as it 
 | Slot | Description |
 | --- | --- |
 | <span id="slot-newick">**newick**</span><br>[`maybeString`](/docs/config_guides/slot_types#the-maybe-types) | The tree as newick, its leaves the row names. Writing `rows.tree: "(a,b);"` sets this slot. |
-| <span id="slot-provenance">**provenance**</span><br>[`maybeFrozen`](/docs/config_guides/slot_types#the-maybe-types) | The locus and settings a clustering run computed the tree from; unset for a tree that arrived as data, which rotates towards `rows.sort`. A write of another `newick` drops it unless it states one. |
+| <span id="slot-provenance">**provenance**</span><br>[`maybeFrozen`](/docs/config_guides/slot_types#the-maybe-types) | The locus and settings a clustering run computed the tree from; unset for a tree that arrived as data, which turns towards `rows.sort`. A write of another `newick` drops it unless it states one. |

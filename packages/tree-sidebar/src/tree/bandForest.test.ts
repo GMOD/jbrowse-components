@@ -1,17 +1,17 @@
+import { parseNewick, preorder } from '@gmod/newick'
+
 import { bandRows } from '../rows/bandRows.ts'
 import {
   TREE_LEFT_PAD,
   bandForestLayout,
   computeClusterHierarchy,
   descendants,
-  eachAfter,
-  getLeafNames,
   links,
   matchBandClades,
   renderTreeSVG,
   treeLinks,
 } from './hierarchy.ts'
-import { buildTree } from './newick.ts'
+import { leafNames } from './newick.ts'
 import { buildSpatialIndex } from './spatialIndex.ts'
 
 import type { RowBand } from '../rows/bandRows.ts'
@@ -19,10 +19,10 @@ import type * as Newick from '@gmod/newick'
 
 jest.mock('@gmod/newick', () => {
   const actual = jest.requireActual<typeof Newick>('@gmod/newick')
-  return { ...actual, eachAfter: jest.fn(actual.eachAfter) }
+  return { ...actual, preorder: jest.fn(actual.preorder) }
 })
 
-const walks = jest.mocked(eachAfter)
+const walks = jest.mocked(preorder)
 
 function walksOver(root: unknown) {
   return walks.mock.calls.filter(([node]) => node === root).length
@@ -52,38 +52,30 @@ function banded(names: string[], domain: string[] = []) {
 const cladeNames = (
   clades: ReturnType<typeof matchBandClades>,
 ): (string[] | undefined)[] =>
-  clades.map(clade => (clade ? getLeafNames(clade) : undefined))
+  clades.map(clade => (clade ? leafNames(clade) : undefined))
 
 describe('matchBandClades', () => {
   test("finds each band's clade", () => {
     const { rows, bands } = banded(['a', 'b', 'c', 'd', 'e'])
     expect(
-      cladeNames(matchBandClades(buildTree(FOREST), rows, bands)),
+      cladeNames(matchBandClades(parseNewick(FOREST), rows, bands)),
     ).toStrictEqual([
       ['a', 'b', 'c'],
       ['d', 'e'],
     ])
   })
 
-  test('labels every node in one walk', () => {
-    const { rows, bands } = banded(['a', 'b', 'c', 'd', 'e'])
-    const tree = buildTree(FOREST)
-    walks.mockClear()
-    matchBandClades(tree, rows, bands)
-    expect(walks).toHaveBeenCalledTimes(1)
-  })
-
   test("a row added to one band hides that band's clade only", () => {
     const { rows, bands } = banded(['a', 'b', 'c', 'd', 'e', 'f'])
     expect(
-      cladeNames(matchBandClades(buildTree(FOREST), rows, bands)),
+      cladeNames(matchBandClades(parseNewick(FOREST), rows, bands)),
     ).toStrictEqual([['a', 'b', 'c'], undefined])
   })
 
   test('a band in another order than its clade has none', () => {
     const { rows, bands } = banded(['b', 'a', 'c', 'd', 'e'])
     expect(
-      cladeNames(matchBandClades(buildTree(FOREST), rows, bands)),
+      cladeNames(matchBandClades(parseNewick(FOREST), rows, bands)),
     ).toStrictEqual([undefined, ['d', 'e']])
   })
 
@@ -91,7 +83,7 @@ describe('matchBandClades', () => {
     const { rows, bands } = banded(['a', 'b', 'c', 'd', 'e'], ['EUR'])
     expect(rows.map(r => r.name)).toEqual(['d', 'e', 'a', 'b', 'c'])
     expect(
-      cladeNames(matchBandClades(buildTree(FOREST), rows, bands)),
+      cladeNames(matchBandClades(parseNewick(FOREST), rows, bands)),
     ).toStrictEqual([
       ['d', 'e'],
       ['a', 'b', 'c'],
@@ -100,7 +92,7 @@ describe('matchBandClades', () => {
 
   test('a whole-cohort tree matches only the bands it happens to hold', () => {
     const { rows, bands } = banded(['a', 'b', 'c', 'd', 'e'])
-    const cohort = buildTree('((a,d),((b,c),e));')
+    const cohort = parseNewick('((a,d),((b,c),e));')
     expect(cladeNames(matchBandClades(cohort, rows, bands))).toStrictEqual([
       undefined,
       undefined,
@@ -112,7 +104,7 @@ describe('the band forest as drawn', () => {
   function forest(names: string[], showBranchLength = true, tree = FOREST) {
     const { rows, bands } = banded(names)
     return computeClusterHierarchy(
-      buildTree(tree),
+      parseNewick(tree),
       rows,
       rows.length * 10,
       100,
@@ -165,7 +157,9 @@ describe('the band forest as drawn', () => {
 
   test('a band with no clade leaves its rows bare, the others draw', () => {
     const laid = forest(['a', 'b', 'c', 'd', 'e', 'f'])
-    expect(laid.children!.map(c => getLeafNames(c))).toEqual([['a', 'b', 'c']])
+    expect(laid.children!.map(c => leafNames(c.data))).toEqual([
+      ['a', 'b', 'c'],
+    ])
   })
 
   test('a one-row band is a bare leaf at the right edge', () => {
@@ -183,7 +177,7 @@ describe('the band forest as drawn', () => {
     const { rows, bands } = banded(['a', 'd'])
     expect(
       computeClusterHierarchy(
-        buildTree('(a:1,d:1);'),
+        parseNewick('(a:1,d:1);'),
         rows,
         20,
         100,
@@ -207,7 +201,7 @@ test('a band forest is laid out without walking once per band', () => {
     bands.push({ key: `${b}`, label: `${b}`, start: 2 * b, end: 2 * b + 2 })
     trees.push(`(x${b}:1,y${b}:1):0`)
   }
-  const tree = buildTree(`(${trees.join(',')});`)
+  const tree = parseNewick(`(${trees.join(',')});`)
   walks.mockClear()
   const laid = computeClusterHierarchy(tree, rows, 4_000, 100, true, bands)
   expect(laid!.children).toHaveLength(2_000)

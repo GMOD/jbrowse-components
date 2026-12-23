@@ -181,7 +181,7 @@ test('a multi-row reorder lands in the session at once and undoes', async () => 
 
 // The MAF display's model type is not a published export either.
 interface MafDisplay extends MultiRowDisplay {
-  rowTree: string | undefined
+  hierarchy: object | undefined
 }
 
 function mafDisplay(view: LinearGenomeViewModel) {
@@ -204,7 +204,7 @@ test('a MAF reorder lands in the session at once and undoes', async () => {
   const display = mafDisplay(view)
   await waitFor(() => {
     expect(display.drawnRows.length).toBeGreaterThan(2)
-    expect(display.rowTree).toBeDefined()
+    expect(display.hierarchy).toBeDefined()
   }, delay)
   await sleep(700)
   const { displayId } = display.configuration
@@ -218,7 +218,7 @@ test('a MAF reorder lands in the session at once and undoes', async () => {
     parted,
   )
   expect(display.drawnRows.map(s => s.name)).toEqual(parted)
-  expect(display.rowTree).toBeUndefined()
+  expect(display.hierarchy).toBeUndefined()
 
   await sleep(350)
   expect(history.undoIdx).toBe(stepsBefore + 1)
@@ -232,7 +232,7 @@ test('a MAF reorder lands in the session at once and undoes', async () => {
   const undone = mafDisplay(view)
   expect(undone.rowSort).toEqual([])
   expect(undone.drawnRows.map(s => s.name)).toEqual(before)
-  expect(undone.rowTree).toBeDefined()
+  expect(undone.hierarchy).toBeDefined()
 }, 60000)
 
 // The same on the mark display, whose rows are a field's values split by the

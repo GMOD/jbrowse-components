@@ -159,6 +159,29 @@ function sessionWithThreeViews() {
   return session
 }
 
+test('addView refuses the id of a view already open', () => {
+  const session = createSession()
+  session.addView('FakeLinearView', { id: 'v1' })
+  expect(() => session.addView('FakeSyntenyView', { id: 'v1' })).toThrow(
+    'a FakeLinearView with the id "v1" is already open',
+  )
+  expect(session.views.map(v => v.type)).toEqual(['FakeLinearView'])
+})
+
+test('replaceView takes the id of the view it replaces, and of no other', () => {
+  const session = createSession()
+  const view = session.addView('FakeLinearView', { id: 'v1' })
+  session.addView('FakeLinearView', { id: 'v2' })
+  expect(() =>
+    session.replaceView(view, 'FakeSyntenyView', { id: 'v2' }),
+  ).toThrow('already open')
+  session.replaceView(view, 'FakeSyntenyView', { id: 'v1' })
+  expect(session.views.map(v => [v.id, v.type])).toEqual([
+    ['v1', 'FakeSyntenyView'],
+    ['v2', 'FakeLinearView'],
+  ])
+})
+
 // The point of the action over remove-then-add: the launched view lands where
 // the reader was looking, not at the bottom of a session that may be scrolled
 // well past it.

@@ -437,23 +437,7 @@ test('a hover on a mark after a text mark lights its own ink', () => {
     ]),
     REGION,
   )
-  display.setHoveredFeature({
-    markIndex: 1,
-    regionIndex: 0,
-    instance: 1,
-    featureIndex: 1,
-    refName: 'ctgA',
-    start: 100,
-    end: 150,
-    bp: 100,
-    y: undefined,
-    color: undefined,
-    colorValue: undefined,
-    glyph: undefined,
-    row: undefined,
-    screenX: 0,
-    screenY: 0,
-  })
+  display.setHoveredFeature(hitOn(display, 1, 1))
   const [box] = display.hoverInk
   expect(box!.height).toBe(display.renderState.canvasHeight / 2)
   expect(box!.top).toBeGreaterThan(display.renderState.canvasHeight / 2)
@@ -797,7 +781,7 @@ test.each([
     display.setRpcData(0, result([{ y: values }]), REGION)
     const [rule] = ruleMarksOf(display)
     values.forEach((value, i) => {
-      display.setHoveredFeature(hitOn(0, i))
+      display.setHoveredFeature(hitOn(display, 0, i))
       const [box] = display.hoverInk
       const [valueEnd, originEnd] =
         value > 0
@@ -1192,7 +1176,7 @@ test('rows deeper than the plot squash into it, and rows that fit keep whole px'
   const lastRowInk = (n: number) => {
     display.setRpcData(0, result([{ y: rows(n), row: rows(n) }]), WIDE_REGION)
     display.setHoveredFeature({
-      ...hitOn(0, n - 1),
+      ...hitOn(display, 0, n - 1),
       start: (n - 1) * 100,
       end: (n - 1) * 100 + 50,
     })
@@ -2008,23 +1992,7 @@ test('the hovered instance lights the box its mark painted, inset by the plot to
   const { display } = createDisplay()
   display.setRpcData(0, result([{ y: [0, 0], row: [0, 1] }]), REGION)
   expect(display.hoverInk).toEqual([])
-  display.setHoveredFeature({
-    markIndex: 0,
-    regionIndex: 0,
-    instance: 1,
-    featureIndex: 1,
-    refName: 'ctgA',
-    start: 100,
-    end: 150,
-    bp: 100,
-    y: undefined,
-    color: undefined,
-    colorValue: undefined,
-    glyph: undefined,
-    row: undefined,
-    screenX: 0,
-    screenY: 0,
-  })
+  display.setHoveredFeature(hitOn(display, 0, 1))
   const [box] = display.hoverInk
   const block = display.renderBlocks[0]!
   const pxPerBp = (block.screenEndPx - block.screenStartPx) / 10_000
@@ -2050,23 +2018,7 @@ test('a hovered point lights as a ring around its glyph', () => {
     { layers: points.layers.map(l => ({ ...l, glyph: new Uint8Array(2) })) },
     REGION,
   )
-  display.setHoveredFeature({
-    markIndex: 0,
-    regionIndex: 0,
-    instance: 1,
-    featureIndex: 1,
-    refName: 'ctgA',
-    start: 100,
-    end: 150,
-    bp: 100,
-    y: 8,
-    color: undefined,
-    colorValue: undefined,
-    glyph: undefined,
-    row: undefined,
-    screenX: 0,
-    screenY: 0,
-  })
+  display.setHoveredFeature(hitOn(display, 0, 1))
   expect(display.highlightStyle).toBe('ring')
   const [ring] = display.hoverInk
   expect(ring).toMatchObject({ width: 12, height: 12 })
@@ -2089,23 +2041,7 @@ test('a hovered rule lights a ring along its whole length', () => {
     },
     REGION,
   )
-  display.setHoveredFeature({
-    markIndex: 0,
-    regionIndex: 0,
-    instance: 0,
-    featureIndex: 0,
-    refName: 'ctgA',
-    start: 1000,
-    end: 9000,
-    bp: 5000,
-    y: 5,
-    color: undefined,
-    colorValue: undefined,
-    glyph: undefined,
-    row: undefined,
-    screenX: 0,
-    screenY: 0,
-  })
+  display.setHoveredFeature(hitOn(display, 0, 0))
   expect(display.highlightStyle).toBe('ring')
   const [ring] = display.hoverInk
   const block = display.renderBlocks[0]!
@@ -2151,8 +2087,13 @@ function callsOf(mock: jest.Mock, method: string) {
   return mock.mock.calls.filter(call => call[1] === method)
 }
 
-function hitOn(markIndex: number, featureIndex: number) {
+function hitOn(
+  display: LinearMarkDisplayModel,
+  markIndex: number,
+  featureIndex: number,
+) {
   return {
+    request: display.featurePayloads.get(0)?.request,
     markIndex,
     regionIndex: 0,
     instance: featureIndex,
@@ -2183,7 +2124,7 @@ test('a click asks the worker which feature the instance is, under the request i
   }
   await loadedThroughTheWorker(display, mockRpcCall, made)
   const [, , fetched] = callsOf(mockRpcCall, 'CoreGetEncodedLayers').at(-1)!
-  display.selectFeature(hitOn(1, 1))
+  display.selectFeature(hitOn(display, 1, 1))
   await waitFor(() => {
     expect(session.openedWidgets).toHaveLength(1)
   })
@@ -2200,6 +2141,46 @@ test('a click asks the worker which feature the instance is, under the request i
     featureIndex: 1,
   })
   expect(asked).not.toHaveProperty('byteLimit')
+})
+
+test('a refetch under an open context menu leaves its feature the one clicked', async () => {
+  const { createDisplay } = createTestEnvironment(DENSITY_MARKS)
+  const { display, view, mockRpcCall } = createDisplay()
+  const clicked = { uniqueId: 'a', refName: 'ctgA', start: 100, end: 150 }
+  await loadedThroughTheWorker(display, mockRpcCall, clicked)
+  const hit = hitOn(display, 0, 1)
+  display.openContextMenu({ clientX: 0, clientY: 0, hit })
+
+  view.zoomTo(view.bpPerPx / 2)
+  display.setRpcData(0, result([{ y: [5, 6, 7] }, { y: [3] }]), REGION)
+  expect(display.featurePayloads.get(0)!.request).not.toEqual(hit.request)
+  clickMenuItem(display.contextMenuItems(), 'Open feature details')
+  await waitFor(() => {
+    expect(callsOf(mockRpcCall, 'CoreGetEncodedFeature')).toHaveLength(1)
+  })
+  const [, , asked] = callsOf(mockRpcCall, 'CoreGetEncodedFeature')[0]!
+  expect(asked).toMatchObject({ ...hit.request, layer: 0, featureIndex: 1 })
+})
+
+test("a refetch drops the hover and the open menu's highlight, and the next move takes the instance now there", () => {
+  const { createDisplay } = createTestEnvironment([
+    { mark: 'bar', encoding: { y: 'score' } },
+  ])
+  const { display } = createDisplay()
+  display.setRpcData(0, result([{ y: [3, 8] }]), REGION)
+  const hit = hitOn(display, 0, 1)
+  display.setHoveredFeature(hit)
+  display.openContextMenu({ clientX: 0, clientY: 0, hit })
+  expect(display.hoverInk).toHaveLength(1)
+
+  display.setRpcData(0, result([{ y: [5, 3, 8] }]), REGION)
+  expect(display.hoveredFeature).toBeUndefined()
+  expect(display.hoverInk).toEqual([])
+  display.closeContextMenu()
+  const now = hitOn(display, 0, 1)
+  display.setHoveredFeature(now)
+  expect(display.hoveredFeature).toBe(now)
+  expect(display.hoverInk).toHaveLength(1)
 })
 
 test('a region staged with setRpcData is stored under the request a fetch sends, its zoom included', async () => {
@@ -2270,7 +2251,7 @@ async function widgetOpenedByAClickOn({
     end: 100,
     type: 'breakend',
   })
-  display.selectFeature(hitOn(0, 0))
+  display.selectFeature(hitOn(display, 0, 0))
   await waitFor(() => {
     expect(session.openedWidgets).toHaveLength(1)
   })

@@ -64,7 +64,7 @@ import { instanceDrawn } from './drawnScales.ts'
 import { drawnInPanels, exportedMarkFeatures } from './exportedFeatures.ts'
 import { instancesOfFeature } from './featureInstances.ts'
 import { fetchPlotFields, plotScanRegions } from './fetchPlotFields.ts'
-import { sameMarkHit } from './findMarkHit.ts'
+import { currentMarkHit, sameMarkHit } from './findMarkHit.ts'
 import { saysColor } from './inheritedColor.ts'
 import {
   markChannelViews,
@@ -519,10 +519,20 @@ export function stateModelFactory(
         },
         /**
          * #getter
+         * The instance under the pointer, until a refetch of its region lands.
+         */
+        get hoveredFeature(): MarkHitInfo | undefined {
+          return currentMarkHit(self.storedHoveredFeature, self.featurePayloads)
+        },
+        /**
+         * #getter
          * The mark the hover or the open context menu is on, or undefined.
          */
         get highlightedHit(): MarkHitInfo | undefined {
-          return self.hoveredFeature ?? self.contextMenuInfo?.hit
+          return (
+            this.hoveredFeature ??
+            currentMarkHit(self.contextMenuInfo?.hit, self.featurePayloads)
+          )
         },
         /**
          * #getter
@@ -1052,7 +1062,8 @@ export function stateModelFactory(
          * inside its facet section, through `selectEncodedFeature`.
          */
         selectFeature(hit: MarkHitInfo) {
-          const request = self.featurePayloads.get(hit.regionIndex)?.request
+          const request =
+            hit.request ?? self.featurePayloads.get(hit.regionIndex)?.request
           if (request) {
             selectEncodedFeature(self, self.detailsRotation, {
               ...request,

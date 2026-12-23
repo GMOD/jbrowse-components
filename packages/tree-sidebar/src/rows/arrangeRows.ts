@@ -135,13 +135,15 @@ function earliest(...ranks: (number | undefined)[]) {
   return min
 }
 
-function orderByRank<S extends { name: string }>(
+// `rows` with the ones `domain` places first, in its order, and how many it
+// places
+function rankRows<S extends { name: string }>(
   rows: S[],
   domain: readonly string[],
   alias: RowAlias | undefined,
-): S[] {
+): { ordered: S[]; listed: number } {
   if (!domain.length) {
-    return rows
+    return { ordered: rows, listed: 0 }
   }
   const rank = new Map<string, number>()
   for (let i = 0; i < domain.length; i++) {
@@ -168,7 +170,7 @@ function orderByRank<S extends { name: string }>(
     }
   }
   if (!listed) {
-    return rows
+    return { ordered: rows, listed }
   }
   for (let r = 1; r < starts.length; r++) {
     starts[r]! += starts[r - 1]!
@@ -182,7 +184,21 @@ function orderByRank<S extends { name: string }>(
     ordered[at] = rows[i]!
     moved ||= at !== i
   }
-  return moved ? ordered : rows
+  return { ordered: moved ? ordered : rows, listed }
+}
+
+/**
+ * The rows `domain` places, by name and in its order: what an order written
+ * against samples, or against the haplotypes of a sample row, says of the rows
+ * drawn (`rowAlias`), and so the order a supplied tree turns towards.
+ */
+export function placedRows(
+  rows: { name: string }[],
+  domain: readonly string[],
+  alias: RowAlias | undefined,
+) {
+  const { ordered, listed } = rankRows(rows, domain, alias)
+  return ordered.slice(0, listed).map(row => row.name)
 }
 
 function relabelRows<S extends Row>(
@@ -215,11 +231,9 @@ function relabelRows<S extends Row>(
  * (`rowParent`), so a label written against a sample reaches each of its
  * haplotypes as `Mother HP1`.
  *
- * **This is the no-tree half.** Where a tree describes the rows, the domain is
- * a preference the topology honours rather than a placement: the tree is
- * rotated towards it (`rotateNewickByDomain`) and the rows follow its leaves,
- * so the dendrogram keeps drawing. MAF passes those leaf names ahead of the
- * domain, which is how one function states both halves.
+ * **This is the no-tree half.** Where a supplied tree arranges the rows, the
+ * tree turns towards the domain (`rotateTree`) and its leaf names are passed
+ * ahead of it, which is how one function states both halves.
  *
  * Hands back `rows` itself whenever nothing moves or changes, so a consumer
  * keyed on identity sees no change.
@@ -233,5 +247,5 @@ export function arrangeRows<S extends Row>(
     Object.keys(labels).length > 0
       ? relabelRows(rows, labels, row => hooks.rowParent(row))
       : rows
-  return orderByRank(relabelled, domain, hooks.rowAlias)
+  return rankRows(relabelled, domain, hooks.rowAlias).ordered
 }

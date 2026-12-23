@@ -108,6 +108,41 @@ test("the drawer ⋮'s Reset to defaults returns Color by to the config's choice
   expect(widget.drawerMenuItems()).toEqual([])
 })
 
+// Haplotype rows, each answering to its sample's name, which no row bears
+const HaplotypeDisplay = types
+  .compose('HaplotypeDisplay', Display, types.model({}))
+  .views(() => ({
+    get discoveredRows() {
+      return ['S1 HP1', 'S1 HP2', 'S1 HP3', 'S2 HP1'].map(name => ({
+        name,
+        group: 'x',
+      }))
+    },
+    get rowAlias() {
+      return (name: string) => name.split(' ')[0]
+    },
+  }))
+
+test('a haplotype hidden by its own name and its sample shows on the first click', () => {
+  const { widget, display } = types
+    .model({
+      display: HaplotypeDisplay,
+      widget: widgetModelOver(HaplotypeDisplay),
+    })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .create({
+      display: {
+        id: 'd',
+        type: 'DrawerTestDisplay',
+        configuration: { rows: { hidden: ['S1', 'S1 HP1', 'S1 HP2'] } },
+      },
+      widget: { id: 'w', type: 'RowArrangementWidget', display: 'd' },
+    })
+  widget.toggleHidden('S1 HP1')
+  widget.flushHidden()
+  expect(display.rowHidden).toEqual(['S1 HP2', 'S1 HP3'])
+})
+
 // Two tracks and the session's one drawer slot, re-targeted as `openWidget`
 // does it: the map reconciles the same widget node onto the new display
 function setupTwo() {

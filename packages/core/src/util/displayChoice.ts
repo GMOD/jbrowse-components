@@ -127,3 +127,23 @@ export function chooseDisplay({
   })
   return { picked, candidates, viewDisplayTypes }
 }
+
+/**
+ * The entry of a track config's `displays` that configures a shown display: the
+ * one it names by displayId, else the one of its type.
+ */
+export function resolveDisplayConf<T extends DisplayConfSnapshot>(
+  { trackId, displays }: { trackId?: string; displays: readonly T[] },
+  type: string | undefined,
+  id?: unknown,
+) {
+  const conf =
+    displays.find(d => d.displayId === id) ??
+    displays.find(d => d.type === type)
+  if (!conf) {
+    throw new Error(
+      `Track "${trackId}" has no display of type "${type}"${id ? ` or displayId "${id}"` : ''}`,
+    )
+  }
+  return conf
+}

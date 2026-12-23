@@ -1,5 +1,3 @@
-import { Fragment } from 'react'
-
 import { useExportFontFamily } from '@jbrowse/core/svg/constants'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { measureText } from '@jbrowse/core/util'
@@ -13,6 +11,7 @@ import {
   GROUP_LABEL_RADIUS,
   GROUP_LABEL_TINT,
   groupChipTops,
+  groupDividerTops,
   groupSectionLabel,
   sectionKey,
 } from './groupLabelStyle.ts'
@@ -114,7 +113,7 @@ export default function GroupLabelBox({
 /**
  * The export's twin of `GroupLabelChips`: a name box per section and a rule
  * at each section's top after the first, placed and thinned by the same
- * `groupChipTops`.
+ * `groupChipTops` and `groupDividerTops`, the boxes over every rule.
  * Rendered last, so a group's name sits over what it labels. Without the rule
  * an exported stack ran together, the chip being the only other mark of where
  * one group ends.
@@ -133,30 +132,31 @@ export function GroupLabelBoxes({
 }) {
   const palette = usePalette()
   const chipTops = groupChipTops(sections, canvasHeight)
+  const dividerTops = groupDividerTops(sections, canvasHeight)
   return (
     <>
+      {dividerTops.map((top, i) =>
+        top === undefined ? null : (
+          <line
+            key={sectionKey(sections[i]!.key)}
+            x1={0}
+            x2={width}
+            y1={top}
+            y2={top}
+            stroke={palette.divider}
+            strokeWidth={1}
+          />
+        ),
+      )}
       {sections.map((section, i) => {
         const chipTop = chipTops[i]
-        return (
-          <Fragment key={sectionKey(section.key)}>
-            {i > 0 ? (
-              <line
-                x1={0}
-                x2={width}
-                y1={section.top}
-                y2={section.top}
-                stroke={palette.divider}
-                strokeWidth={1}
-              />
-            ) : null}
-            {chipTop === undefined ? null : (
-              <GroupLabelBox
-                x={left + GROUP_LABEL_INSET_X}
-                y={chipTop + 1}
-                text={groupSectionLabel(section.label)}
-              />
-            )}
-          </Fragment>
+        return chipTop === undefined ? null : (
+          <GroupLabelBox
+            key={sectionKey(section.key)}
+            x={left + GROUP_LABEL_INSET_X}
+            y={chipTop + 1}
+            text={groupSectionLabel(section.label)}
+          />
         )
       })}
     </>

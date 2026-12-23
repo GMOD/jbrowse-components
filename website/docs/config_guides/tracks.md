@@ -228,9 +228,10 @@ shows the encoding settings as text and applies edits live.
 
 - **Copy track** in the track menu copies the track's full config JSON; "Copy
   and open track" also opens the copy in the current view.
-- **Settings** in the same menu opens the configuration editor, where every
-  slot's current value can be read off. A non-admin's edits become a per-session
-  override of the shared `config.json`, and "Reset track settings" clears it.
+- **Settings** in the same menu, then **More settings → Edit as JSON...**, shows
+  the track's config as `config.json` writes it. A non-admin's edits become a
+  per-session override of the shared `config.json`, and "Reset track settings"
+  clears it.
 
 ## The "Zoom in to see more features" limits
 

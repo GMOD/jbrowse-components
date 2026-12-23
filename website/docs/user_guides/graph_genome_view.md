@@ -257,6 +257,8 @@ as you browse ([Route 1](#route-1-a-graph-track-browsable-by-locus)):
 The general **Add a track from file or URL** form opens the same three files as
 a graph track too, with no coarse tier and no sample name field.
 
+<Video src="/media/pangenome/pggb_subgraph_launch.mp4" caption="Adding a graph track to a session with File → Open track... → Add pangenome graph track." />
+
 Desktop autosaves the session, local paths included, so it reopens from the
 start screen with the graph as long as the files stay where they were.
 

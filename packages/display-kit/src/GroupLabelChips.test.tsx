@@ -1,9 +1,12 @@
+import { useState } from 'react'
+
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { OVERFLOW_GROUP_KEY } from '@jbrowse/core/util/groupKeys'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render } from '@testing-library/react'
 
 import { GroupLabelChips } from './GroupLabelChips.tsx'
+import { moveSectionOnto } from './groupByMenu.ts'
 
 import type React from 'react'
 
@@ -176,4 +179,65 @@ test("a host's lone section offers no hide, and with no field no reorder", () =>
   const pill = view.getAllByTestId('group-label-text')[0]!.parentElement!
   drag(pill, 5, 250)
   expect(view.queryByTestId('group-drop-line')).toBeNull()
+})
+
+test('a section too short for a chip still draws its divider', () => {
+  const { getAllByTestId } = renderWithHost(
+    hostOf(),
+    SECTIONS.map((s, i) => ({ ...s, top: i * 5, height: 5 })),
+  )
+  expect(getAllByTestId('group-label-text')).toHaveLength(1)
+  expect(getAllByTestId('group-divider').map(el => el.style.top)).toEqual([
+    '5px',
+    '10px',
+  ])
+})
+
+test('a chip that scrolls away mid-drag drops where released, and the next click is its own', () => {
+  const host = hostOf({ field: 'f' })
+  function Scrolled() {
+    const [scrollTop, setScrollTop] = useState(0)
+    return (
+      <>
+        <button
+          onClick={() => {
+            setScrollTop(120)
+          }}
+        >
+          scroll
+        </button>
+        <GroupLabelChips
+          canvasHeight={300}
+          host={host}
+          sections={SECTIONS.map(s => ({ ...s, top: s.top - scrollTop }))}
+        />
+      </>
+    )
+  }
+  const { getAllByTestId, getByText, getByTitle, queryByTestId, queryByTitle } =
+    render(
+      <ThemeProvider theme={createJBrowseTheme()}>
+        <Scrolled />
+      </ThemeProvider>,
+    )
+  drag(getAllByTestId('group-label-text')[0]!.parentElement!, 5, 150)
+  fireEvent.click(getByText('scroll'))
+  expect(queryByTitle('Hide "A"')).toBeNull()
+  fireEvent.pointerMove(document.body, { clientY: 150, pointerId: 1 })
+  fireEvent.pointerUp(document.body, { clientY: 150, pointerId: 1 })
+  expect(host.setFacetSort.mock.calls).toEqual([[['b', 'c', 'a']]])
+  expect(queryByTestId('group-drop-line')).toBeNull()
+
+  const hide = getByTitle('Hide "B"')
+  fireEvent.pointerDown(hide, { clientY: 5, button: 0, pointerId: 1 })
+  fireEvent.pointerUp(hide, { clientY: 5, pointerId: 1 })
+  fireEvent.click(hide)
+  expect(host.hideGroup).toHaveBeenCalledWith('b')
+  expect(host.setFacetSort).toHaveBeenCalledTimes(1)
+})
+
+test('a drop of a section that vanished mid-drag saves no order', () => {
+  const setDomain = jest.fn()
+  moveSectionOnto({ sections: SECTIONS, domain: [], setDomain }, 'gone', 'c')
+  expect(setDomain).not.toHaveBeenCalled()
 })

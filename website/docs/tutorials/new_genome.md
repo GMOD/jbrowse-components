@@ -24,8 +24,8 @@ a folder that you can open on your computer or put on your lab's site.
 - `bedGraphToBigWig` from the
   [UCSC utilities](https://hgdownload.soe.ucsc.edu/admin/exe/), which
   `jbrowse make-density` runs
-- `liftoff`, which places a relative's genes on your genome, and `bedtools`,
-  which compares the two sets of genes
+- `liftoff`, which places a relative's genes on your genome and comes from conda
+  only, and `bedtools`, which compares the two sets of genes
 - `node`, for the [JBrowse CLI](/docs/cli)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,bedGraphToBigWig,liftoff,bedtools,node,jbrowse-cli -->
@@ -84,26 +84,30 @@ without the rest of the genome:
 <!-- from: scripts/build_new_genome.sh -->
 
 ```bash
+# a genome compressed with plain gzip, as NCBI serves it, fails here; first run
+#   gzip -dc genome.fna.gz | bgzip > genome.fa.gz
 samtools faidx genome.fa.gz
 jbrowse add-assembly genome.fa.gz --name cardamine_amara --load copy --out jbrowse2
 ```
 
 ## Load the gene models
 
-BRAKER, Helixer, MAKER and EVidenceModeler all write GFF3, which we'll sort,
-compress and index:
+Gene finders such as Helixer, MAKER and BRAKER (run with `--gff3`) write GFF3,
+which we'll sort, compress and index:
 
 <!-- from: scripts/build_new_genome.sh -->
 
 ```bash
 gzip -dc genes.gff3.gz | jbrowse sort-gff | bgzip > genes.sorted.gff3.gz
+# a chromosome over 512 Mb needs tabix -C, and samtools index -c for a BAM
 tabix genes.sorted.gff3.gz
 jbrowse add-track genes.sorted.gff3.gz --trackId genes --name "Published genes" \
   --load copy --out jbrowse2
 ```
 
-Preview the folder with a small web server, and leave it running while you do
-the rest in a second terminal:
+To repeat an `add-` command later, give it `--force`. Preview the folder with a
+small web server, and leave it running while you do the rest in a second
+terminal:
 
 ```bash
 npx --yes serve jbrowse2
@@ -116,8 +120,9 @@ see one gene, `ACYSMY_006539`, with eleven exons.
 ## Check a gene against RNA-seq reads
 
 RNA-seq reads cover the exons of the genes a plant expresses, and a read across
-a splice junction joins two exons. A spliced aligner makes the BAM file from
-your reads, here HISAT2:
+a splice junction joins two exons. We made `rnaseq.bam` with HISAT2. Skip this
+fence to use that file; for your own reads, install `hisat2` from conda or apt
+and give it your uncompressed genome:
 
 <!-- from: scripts/build_new_genome_inputs.sh -->
 
@@ -149,10 +154,10 @@ support two genes, one on each side of it.
 
 ## Load the repeats
 
-RepeatMasker lists the repeats it finds in a `.out` file. This one used a
-library that RepeatModeler made from about a third of the genome, so it misses
-some repeats a full library would find. We'll convert it to BED, with a header
-line naming the columns:
+RepeatMasker lists the repeats it finds in a `.out` file. This one used a quick
+RepeatModeler library and masks 39% of the genome, where the authors' fuller
+library masks 68%, so the counts below are low. We'll convert it to BED, with a
+header line naming the columns:
 
 <!-- from: scripts/build_new_genome.sh -->
 
@@ -223,14 +228,17 @@ retrotransposons in the broad middle around the centromere, as in _Arabidopsis_.
 A long stretch with almost none of either is worth a look in a new assembly, and
 the last 8 Mb of `chr3` is one. Go to `chr3:28,000,000-28,060,000`, tick
 **Repeats** and click a repeat: its `repClass` is `rRNA`, because the stretch is
-an array of ribosomal RNA genes.
+an array of ribosomal RNA genes. The satellite array of a centromere looks the
+same in the two density tracks.
 
 ## Compare with a second annotation
 
 Liftoff aligns a relative's genes to your genome and writes a GFF3 of where they
 land, with the relative's gene names. _Arabidopsis_ is in the same family as _C.
 amara_, and about four in five of its protein-coding genes find a place. Liftoff
-takes under ten minutes here, on eight cores and 8 GB of memory:
+takes a few minutes here and up to 8 GB of memory. Afterwards you can delete its
+2 GB of working files (`*.mmi`, `*_db`, `intermediate_files` and
+`liftoff.gff3`):
 
 <!-- from: scripts/build_new_genome.sh -->
 
@@ -256,18 +264,30 @@ each published gene:
 
 ```bash
 gzip -dc genes.sorted.gff3.gz | awk '$3 == "gene"' > a.gff3
+# matches NCBI's gene_biotype= and Ensembl's biotype=; for a file with neither,
+#   such as Phytozome's, use $3 == "gene" alone
 gzip -dc liftoff.sorted.gff3.gz |
-  awk '$3 == "gene" && /gene_biotype=protein_coding/' > b.gff3
+  awk '$3 == "gene" && /biotype=protein_coding/' > b.gff3
 # -s: on the same strand; -F 0.5: at least half of the Arabidopsis gene inside
 bedtools intersect -c -s -F 0.5 -a a.gff3 -b b.gff3 |
   awk -F'\t' '$NF > 1 { print $1 ":" $4 "-" $5, $NF }' > check.txt
 ```
 
 Each line of `check.txt` is a locus to paste into the location box and the
-number of _Arabidopsis_ genes there. Some are one gene after all, with reads
-that join its two halves, so look at the reads before splitting a model. The
-sample `rnaseq.bam` has reads on `chr2:23,700,000-24,700,000` only; your own
-covers the whole genome.
+number of _Arabidopsis_ genes there. An empty file means that no model holds two
+genes only if `b.gff3` has genes in it. Look at the reads before splitting a
+model:
+
+- **Reads on both genes and none joining them**, as here, suggest two genes.
+  About two in five of the lines for this genome are like that.
+- **Too few reads on either gene** says nothing about the join.
+- **Copies of one gene family, and genes that overlap,** are listed too, and may
+  be right as they are.
+
+The sample `rnaseq.bam` has reads on `chr2:23,700,000-24,700,000` only. The
+[gene-review-portal](https://github.com/cmdcolin/gene-review-portal) makes a
+page of the models a second annotation disagrees with, with a picture and a
+JBrowse link for each.
 
 With no annotated relative, a second gene finder such as
 [Helixer](https://github.com/weberlab-hhu/Helixer) can take Liftoff's place.
@@ -311,7 +331,8 @@ first, save this as `session.json`:
 jbrowse set-default-session --session session.json --out jbrowse2
 ```
 
-Then share it one of these ways:
+Open the plain URL from `serve` to see it, since a reload keeps the session you
+had. Then share the folder one of these ways:
 
 - **On a web server:** copy the folder to your lab's site
   ([](/docs/quickstart_web#put-it-on-your-web-server)). It needs no database and
@@ -362,8 +383,6 @@ RepeatModeler and RepeatMasker.
 
 - [GCA_056512385.1 at NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_056512385.1/)
 - [ERR17338134 at ENA](https://www.ebi.ac.uk/ena/browser/view/ERR17338134)
-- [gene-review-portal](https://github.com/cmdcolin/gene-review-portal), which
-  makes a page of the genes where two annotations disagree
 
 ## Citations
 

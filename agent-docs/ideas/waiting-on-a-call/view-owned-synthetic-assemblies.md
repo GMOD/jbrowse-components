@@ -9,10 +9,14 @@ A read-vs-ref launch and a multi-way lane synthesize an assembly into
 `session.temporaryAssemblies`, which outlives its owner; hence
 `releaseTemporaryAssemblies` from both `beforeDetach` and `beforeDestroy`, the
 lane refcount in `laneHolders.ts`, `installLaneAssemblies` and
-`namesTemporaryAssembly`'s guards. Parked by Colin 2026-11-09 as a cleanup with
-no user-visible bug; since then `881edadc54` fixed one in `laneHolders.ts`, where
-hiding a multi-way track after a re-anchor onto a described lane released the
-assembly the new view stood on. Put a design before an adversarial reviewer
+`namesTemporaryAssembly`'s guards. Parked by Colin 2026-11-09 as a cleanup, and
+the list has had two user-visible bugs since, both a release that took an
+assembly another open view stood on: hiding a multi-way track after a re-anchor
+onto a described lane (`881edadc54`), and closing a read-vs-ref dotplot after
+opening a synteny view from it. Both releases now go through
+`removeUnshownTemporaryAssembly`. What remains is a leak: an assembly spared for
+a view that is not comparative, such as a linear genome view, stays in the
+session after that view closes. Put a design before an adversarial reviewer
 first.
 
 A replacement keeps all four of these:

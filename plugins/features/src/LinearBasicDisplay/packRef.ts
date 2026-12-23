@@ -1,10 +1,7 @@
 import GranularRectLayout from '@jbrowse/core/util/layouts/GranularRectLayout'
 import { originHeadId, originTailId } from '@jbrowse/core/util/originCut'
 
-import {
-  LABEL_LEAD_PX,
-  LABEL_TOP_GAP_PX,
-} from '../RenderFeatureDataRPC/constants.ts'
+import { LABEL_LEAD_PX } from '../RenderFeatureDataRPC/constants.ts'
 import { createMoreIsoformsLabel } from '../RenderFeatureDataRPC/floatingLabels.ts'
 import { ROOT_CHILD_ORDINAL } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import {
@@ -63,8 +60,8 @@ interface FeatureGeometry {
   readonly gene: boolean
   // A hidden stretch between regions cuts it, so less of it draws than it spans.
   readonly cut: boolean
-  // The nearest seams outside its drawn span, past which its name's rows never
-  // reach: the seam bar keeps them clear of what runs into it.
+  // The nearest seams outside its drawn span, past which the clearance before
+  // its name never reaches: the seam bar is that clearance.
   readonly seamBeforeBp: number
   readonly seamAfterBp: number
 }
@@ -75,7 +72,7 @@ interface PackedExtent {
   layoutStartBp: number
   layoutEndBp: number
   height: number
-  labelTopPx?: number
+  labeled: boolean
 }
 
 // The bp a part's label reaches from the part's own edge, as the label is
@@ -541,7 +538,7 @@ function decideLabelReservations(
       layoutStartBp,
       layoutEndBp,
       height: bodyPx + rowPadding + labelLines * labelFontPx,
-      labelTopPx: labelLines * labelFontPx > 0 ? bodyPx : undefined,
+      labeled: labelLines * labelFontPx > 0,
     })
   }
   return { packed, droppedNameIds, droppedDescriptionIds, reachBp }
@@ -604,13 +601,13 @@ function bookPileReservations(layout: GranularRectLayout, placed: PlacedRun) {
   }
 }
 
-// The box a feature claims, and the strip below its body its labels claim:
-// the whole row span under the text, since a label that fits inside its
-// feature slides along it with the viewport.
+// The box a feature claims, one width down its body and its labels. A label
+// keeps LABEL_LEAD_PX clear before its body's edge, and the whole box keeps it:
+// a gene refused on its name's rows alone would slide down part of a row.
 function reservedBoxPx(
   ext: PackedExtent,
   geom: FeatureGeometry,
-  { reversed }: Run,
+  { reversed, lowBp, highBp }: Run,
   bpPerPx: number,
 ) {
   // Through `renderedSpanPx`, so the packer and the density collapse agree
@@ -630,34 +627,18 @@ function reservedBoxPx(
   )
   const bodyLow = bodyLeftPx - arrowLeft
   const bodyHigh = bodyRightPx + arrowRight
-  const leftPx = Math.min(spanLeftPx, bodyLow)
-  const rightPx = Math.max(spanRightPx, bodyHigh)
-  // A name never starts before its body's edge, the right one in a flipped
-  // region, and its rows keep LABEL_LEAD_PX clear there. They start at the
-  // first grid row wholly below the text, so what sits beside the body can
-  // overlap the text box by at most ROW_PADDING - LABEL_TOP_GAP_PX. The rows
-  // never reach back past a seam: the seam bar is that clearance, and
-  // reaching it would collide with whatever runs into the seam from the other
-  // side.
-  const lower =
-    ext.labelTopPx === undefined
-      ? undefined
-      : {
-          top: ext.labelTopPx + LABEL_TOP_GAP_PX,
-          left: reversed
-            ? leftPx
-            : Math.max(
-                Math.min(leftPx, bodyLeftPx - LABEL_LEAD_PX),
-                geom.seamBeforeBp / bpPerPx + 1,
-              ),
-          right: reversed
-            ? Math.min(
-                Math.max(rightPx, bodyRightPx + LABEL_LEAD_PX),
-                geom.seamAfterBp / bpPerPx - 1,
-              )
-            : rightPx,
-        }
-  return { left: leftPx, right: rightPx, lower, bodyLow, bodyHigh }
+  let left = Math.min(spanLeftPx, bodyLow)
+  let right = Math.max(spanRightPx, bodyHigh)
+  // Never past a seam or the run's own edge, or it would collide with whatever
+  // ends there from the other side.
+  if (ext.labeled && reversed) {
+    const edgePx = Math.min(geom.seamAfterBp, highBp) / bpPerPx - 1
+    right = Math.max(right, Math.min(bodyRightPx + LABEL_LEAD_PX, edgePx))
+  } else if (ext.labeled) {
+    const edgePx = Math.max(geom.seamBeforeBp, lowBp) / bpPerPx + 1
+    left = Math.min(left, Math.max(bodyLeftPx - LABEL_LEAD_PX, edgePx))
+  }
+  return { left, right, bodyLow, bodyHigh }
 }
 
 export function decideRun(
@@ -756,9 +737,7 @@ function placeGroup(
 }
 
 // The box a feature claims beside other contigs: its body held inside its own,
-// as the view clips it, and its name as far as it runs. One width down the
-// whole box, since the clearance a name keeps would refuse a gene on its name's
-// rows alone and stack genes of one height part of a row apart.
+// as the view clips it, and its name as far as it runs.
 function clippedBox(
   { startPx, endPx }: PlacedRun,
   box: { left: number; right: number },
@@ -813,9 +792,9 @@ function fillRows(
       prep.run,
       bpPerPx,
     )
-    const { left, right, lower } = reserved
+    const { left, right } = reserved
     if (runs.length === 1) {
-      return { id, left, right, height: ext.height, lower }
+      return { id, left, right, height: ext.height }
     }
     const box = { left, right }
     const body = { left: reserved.bodyLow, right: reserved.bodyHigh }
@@ -825,7 +804,6 @@ function fillRows(
       id,
       height: ext.height,
       ...clippedBox(placed, box, body),
-      lower: undefined,
     }
   }
   // Piles go before the stacking pass, so a hotspot keeps the top rows whatever
@@ -834,9 +812,7 @@ function fillRows(
     bookPileReservations(layout, run)
   }
   for (const [index, run] of runs.entries()) {
-    for (const { leaderId, memberIds } of new Set(
-      run.prep.pileByMemberId.values(),
-    )) {
+    for (const { memberIds } of new Set(run.prep.pileByMemberId.values())) {
       const boxes = memberIds.map(id => boxOf(run, id))
       const left = Math.min(...boxes.map(box => box.left))
       const top = layout.addRect(
@@ -844,7 +820,6 @@ function fillRows(
         left,
         Math.max(...boxes.map(box => box.right)),
         Math.max(...boxes.map(box => box.height)),
-        boxOf(run, leaderId).lower,
       )
       for (const id of memberIds) {
         run.rows.set(id, top === null ? OFFSCREEN_Y : top)
@@ -887,8 +862,8 @@ function fillRows(
     // `maxHeight`, not the display's slot; `countTruncatedFeatures` owns up
     // to it.
     if (alone) {
-      const { left, right, height, lower } = boxOf(run, id)
-      const top = layout.addRect(id, left, right, height, lower)
+      const { left, right, height } = boxOf(run, id)
+      const top = layout.addRect(id, left, right, height)
       run.rows.set(id, top ?? OFFSCREEN_Y)
     } else {
       const parts = drawnParts(run, id)

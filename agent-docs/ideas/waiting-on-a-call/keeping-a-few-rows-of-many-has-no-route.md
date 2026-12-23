@@ -14,9 +14,7 @@ only by unchecking 36.
 
 Met on 2026-12-06 driving the C. elegans sup-35 steps: a figure kept CB4856,
 DL238 and QX1211 through the session spec, and a click-through probe found no
-way to reach it. The figure went back to all 39 rows. The fly tutorial's
-`flyThreadsSpec` figures keep rows the same way and are not reproducible
-either.
+way to reach it. The figure went back to all 39 rows.
 
 The call is which of ADR-298's rules gives:
 

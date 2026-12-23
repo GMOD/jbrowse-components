@@ -3259,20 +3259,6 @@
     "reviewedAt": "2026-09-17T22:02:18.983Z",
     "hash": "6fb390f774fb2d8eeeda7d44c29320acef5761ed"
   },
-  "pangenome/graph_mouse_dock2_pops": {
-    "name": "pangenome/graph_mouse_dock2_pops",
-    "status": "answered",
-    "note": "DELETED: two frames of popped graph with no linear view, restating what graph_kiv2_popped shows under its lanes. The nested tutorial keeps the prose and links to that figure.",
-    "reviewedAt": "2026-09-14T05:41:01.989Z",
-    "hash": "9c60ab50e64e1bc4014e1b0dee8e6b43e367f852"
-  },
-  "pangenome/graph_mouse_nnt_halos": {
-    "name": "pangenome/graph_mouse_nnt_halos",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T22:02:28.157Z",
-    "hash": "073f2cb1af74ac057ddcd00b23bf178927d5fd23"
-  },
   "pangenome/hprc_kiv2_gbz_walks": {
     "name": "pangenome/hprc_kiv2_gbz_walks",
     "status": "answered",

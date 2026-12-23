@@ -649,8 +649,9 @@ describe('the plot as a whole', () => {
     })
   })
 
-  it("shows the rows' order and writes a hand order as sort, dropping the tree", () => {
-    const rows = { field: 'strand', sort: ['-1', '1'], tree: '(-1,1);' }
+  it("shows the rows' order and writes a hand order as sort, dropping a run's tree", () => {
+    const tree = { newick: '(-1,1);', provenance: { regions: [] } }
+    const rows = { field: 'strand', sort: ['-1', '1'], tree }
     const { apply, written, writes } = setup({ ...BAR, rows })
     const order = screen.getByTestId('rows-order')
     expect(order).toHaveValue('-1, 1')

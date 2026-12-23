@@ -48,6 +48,7 @@ import {
   collectTrackWarnings,
   comparativeSurfacePhase,
   comparativeSurfaceSettled,
+  hasInlineConfig,
   liftSyntenyViewSettings,
   indelsDrawingOf,
   releaseTemporaryAssemblies,
@@ -1329,7 +1330,7 @@ export default function stateModelFactory(pm: PluginManager) {
                 ? [
                     {
                       type: trackConf.type,
-                      configuration: trackConf.trackId,
+                      configuration: getSnapshot(track).configuration,
                       displays: [
                         {
                           type: displayConf.type,
@@ -1526,6 +1527,7 @@ export default function stateModelFactory(pm: PluginManager) {
               },
             },
             ...(self.assemblyNames.length > 0 &&
+            !self.tracks.some(hasInlineConfig) &&
             pm.viewTypes.has('CircularView')
               ? [
                   {

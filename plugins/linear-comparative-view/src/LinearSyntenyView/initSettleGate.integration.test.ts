@@ -1,6 +1,8 @@
-import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { findMenuItem, sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { when } from 'mobx'
+
+import { syntenyFetchesLanded } from '../LinearSyntenyDisplay/testUtils.ts'
 
 import type { LinearSyntenyViewModel } from './model.ts'
 
@@ -158,4 +160,29 @@ test('returning to the import form while the rows are placed drops the rest of t
   })
   expect(notifyError).not.toHaveBeenCalled()
   expect(session.highlights).toHaveLength(0)
+})
+
+test('a band whose track carries its config offers no circle', async () => {
+  const session = setup()
+  const view = (await session.launchView('LinearSyntenyView', {
+    views,
+  })) as LinearSyntenyViewModel
+  view.setWidth(800)
+  await when(() => view.pendingLaunch === undefined)
+  const circle = 'Open in circular synteny view'
+  expect(findMenuItem(view.menuItems(), circle)).toBeDefined()
+
+  await view.launchTrack('inline', {
+    level: 0,
+    inlineConf: {
+      type: 'SyntenyTrack',
+      trackId: 'inline',
+      name: 'read vs ref',
+      assemblyNames: ['volvox', 'volvox2'],
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    },
+  })
+  expect(view.levels[0]!.tracks).toHaveLength(1)
+  expect(findMenuItem(view.menuItems(), circle)).toBeUndefined()
+  await syntenyFetchesLanded(view)
 })

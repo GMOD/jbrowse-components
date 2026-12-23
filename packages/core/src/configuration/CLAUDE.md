@@ -6,6 +6,9 @@
   slot.
 - **A `null` write resets a slot to its default**, because JSON cannot spell
   `undefined`.
+- **A write that drops one setting because another changed goes back to
+  `baseDisplayConfig`**, never to `undefined`, which saves a reset of the
+  author's value.
 - **Send a worker `fullConfSnapshot`, not `getSnapshot`** — a worker has no
   schema to refill omitted defaults.
 - **Write a settings bag (session spec, share link, agent call) through

@@ -802,6 +802,54 @@ describe('waitReady', () => {
     })
   })
 
+  it('delivers a repeat that stacks for its own action, and a repeated error once', async () => {
+    document.body.innerHTML = '<div data-app-phase="ready"></div>'
+    const deleted = () => ({
+      message: 'Deleted GC',
+      level: 'info',
+      actions: [{ name: 'Undo' }],
+    })
+    const failed = () => ({
+      message: 'failed',
+      level: 'error',
+      actions: [{ name: 'report' }],
+    })
+    const noisy = {
+      views: [],
+      snackbarMessages: [deleted(), deleted(), failed()],
+    } as unknown as AbstractSessionModel & { snackbarMessages: unknown[] }
+    const settle = waitReady(5000, noisy)
+    setTimeout(() => {
+      noisy.snackbarMessages[2] = failed()
+    }, 500)
+    expect((await drained(settle)).notifications).toEqual([
+      { level: 'info', message: 'Deleted GC' },
+      { level: 'info', message: 'Deleted GC' },
+      { level: 'error', message: 'failed' },
+    ])
+  })
+
+  it('delivers a toast that came and went during the settle, once', async () => {
+    const toasts: { message: string; level: string }[] = []
+    const noisy = {
+      views: [],
+      snackbarMessages: toasts,
+    } as unknown as AbstractSessionModel
+    const settle = waitReady(10_000, noisy)
+    setTimeout(() => toasts.push({ message: 'saved', level: 'info' }), 500)
+    // notified again, which replaces the entry
+    setTimeout(() => {
+      toasts[0] = { message: 'saved', level: 'info' }
+    }, 1500)
+    setTimeout(() => toasts.splice(0), 6500)
+    expect((await drained(settle)).notifications).toEqual([
+      { level: 'info', message: 'saved' },
+    ])
+    expect(await drained(waitReady(5000, noisy))).not.toHaveProperty(
+      'notifications',
+    )
+  })
+
   // react-app2 embeds the app in a host page, so a second mounted app must not
   // be able to answer for this one
   // the hold is a second, so a shorter timeout could never report an idle app
@@ -1424,6 +1472,42 @@ describe('getFeatures reads through the RPC', () => {
       assembly: 'vvx',
     })
     expect(calls).toHaveLength(2)
+  })
+
+  it('refuses a region on another assembly than the assembly option', async () => {
+    const both = /the region is on "hg38" and assembly is "volvox"/
+    await expect(
+      jb.getFeatures({
+        trackId: 'genes',
+        loc: '{hg38}ctgA:1-100',
+        assembly: 'volvox',
+      }),
+    ).rejects.toThrow(both)
+    await expect(
+      jb.getFeatures({
+        trackId: 'genes',
+        loc: { refName: 'ctgA', assemblyName: 'hg38' },
+        assembly: 'volvox',
+      }),
+    ).rejects.toThrow(both)
+    expect(calls).toHaveLength(0)
+    await jb.getFeatures({
+      trackId: 'genes',
+      loc: '{vvx}ctgA:1-100',
+      assembly: 'volvox',
+    })
+    expect(calls).toHaveLength(2)
+  })
+
+  it("reads a locstring's own assembly as it does a region object's", async () => {
+    await expect(
+      jb.getFeatures({ trackId: 'genes', loc: '{hg38}ctgA:1-100' }),
+    ).rejects.toThrow(/Track "genes" is on volvox, not "hg38"/)
+    expect(calls).toHaveLength(0)
+    await jb.getFeatures({ trackId: 'genes', loc: '{vvx}ctgA:1-100' })
+    expect(calls.at(-1)![2]).toMatchObject({
+      regions: [{ assemblyName: 'vvx', refName: 'ctgA', start: 0, end: 100 }],
+    })
   })
 })
 

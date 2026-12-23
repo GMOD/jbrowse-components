@@ -9,7 +9,6 @@ import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import { testsSomething } from '@jbrowse/core/util/fieldPredicate'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
-import { treeOfLeaves } from '@jbrowse/tree-sidebar'
 import { narrows } from '@jbrowse/tree-sidebar/narrowRows'
 
 import { copyParent, placeCopyRows } from '../util/sampleCopies.ts'
@@ -21,8 +20,6 @@ import type { MafRowNarrowing } from '../util/visibleRowTest.ts'
 import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type {
-  ClusterNodeData,
-  HierarchyNode,
   RowAlias,
   RowParent,
   SvgSidebarProps,
@@ -235,7 +232,6 @@ export interface MafDrawnRowHost {
   rowHidden: readonly string[]
   rowFilter: readonly FieldPredicate[]
   rowNarrowing: RowNarrowing
-  root: HierarchyNode<ClusterNodeData> | undefined
   rowSidebarProps: SvgSidebarProps
   showReferenceRow: boolean
   referenceSampleId: string | undefined
@@ -343,19 +339,6 @@ export function mafDrawnRowViews(self: MafDrawnRowHost) {
     get referenceRowIndex(): number {
       const refSrc = self.referenceSampleId
       return refSrc === undefined ? -1 : (this.rowIndexBySrc.get(refSrc) ?? -1)
-    },
-    /**
-     * #getter
-     * `TreeSidebarMixin`'s hook: `root` with a hidden reference row
-     * pruned, since `root` is already narrowed as the rows are.
-     */
-    get treeRoot() {
-      return self.root && !self.showReferenceRow
-        ? treeOfLeaves(
-            self.root,
-            this.drawnRows.map(s => s.name),
-          )
-        : self.root
     },
     /**
      * #getter

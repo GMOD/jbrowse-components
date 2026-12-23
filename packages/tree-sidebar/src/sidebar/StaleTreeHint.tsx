@@ -1,25 +1,18 @@
 import { observer } from 'mobx-react'
 
-import { treeDescribesRows } from '../tree/hierarchy.ts'
 import { SidebarHintChip } from './SidebarHintChip.tsx'
 
 import type { TreeSidebarModel } from '../types.ts'
 
 /**
- * Says why the dendrogram isn't there, when the reason is that it no longer
- * describes the rows.
- *
- * `computeClusterHierarchy` declines to position a tree whose leaves aren't the
- * rows on screen, which is the right answer — a
- * positioned stale tree labels every row with another row's name — but on its
- * own it is a tree that silently vanishes. Rendered by `TreeSidebar`, so every
- * display with a sidebar gets it without wiring anything up.
+ * Says why the dendrogram isn't there (`staleTreeHint`), so a tree that no
+ * longer describes the rows does not silently vanish. Rendered by
+ * `TreeSidebar`, so every display with a sidebar gets it without wiring
+ * anything up.
  *
  * Deliberately not a disabled control, a modal, or the centered `BlockMsg` the
- * blank-plot hints use: nothing is broken and nothing is lost — the rows are all
- * there, they are simply no longer in the order that was clustered, so the
- * message must not sit over the figure it is describing. Running clustering
- * again, or resetting the row order, brings a tree back.
+ * blank-plot hints use: nothing is broken and the rows are all there, so the
+ * message must not sit over the figure it is describing.
  *
  * Click-to-dismiss because it does overlap the first row's label. Dismissal is
  * local to the chip — it comes back on remount, since the condition genuinely
@@ -40,39 +33,11 @@ export const StaleTreeHint = observer(function StaleTreeHint({
   // its sibling in that gutter.
   top?: number
 }) {
-  const { root, drawnRows, showTree } = model
-  const bands = model.rowBands.length
-  const treeless = model.treelessBandCount
-  // `hierarchy` being undefined is not enough on its own — multi-wiggle's
-  // overlay modes drop it deliberately, having no row axis to align to.
-  const stale =
-    showTree &&
-    !!root &&
-    drawnRows.length > 0 &&
-    (bands
-      ? treeless > 0
-      : !model.hierarchy && !treeDescribesRows(root, drawnRows))
   return (
     <SidebarHintChip
       top={top}
       testId="stale_tree_hint"
-      hint={
-        stale
-          ? model.treeOnFinerRows && model.finerTreeHint
-            ? model.finerTreeHint
-            : bands
-              ? {
-                  title:
-                    'Re-run clustering to draw a tree in each band, or reset the row order. Click to dismiss.',
-                  text: `Tree hidden for ${treeless} of ${bands} bands — re-run clustering`,
-                }
-              : (model.staleTreeHint ?? {
-                  title:
-                    'Re-run clustering, or reset the row order, to bring the tree back. Click to dismiss.',
-                  text: 'Tree hidden — rows changed since clustering',
-                })
-          : undefined
-      }
+      hint={model.staleTreeHint}
     />
   )
 })

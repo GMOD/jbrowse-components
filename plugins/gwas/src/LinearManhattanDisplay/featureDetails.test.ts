@@ -17,6 +17,7 @@ import { LD_INDEX_COLOR, LD_MARKS } from './ldPlot.ts'
 import { manhattanFixture } from './manhattan.fixture.ts'
 import { createTestEnvironment } from './testEnv.ts'
 
+import type { LinearManhattanDisplayModel } from './stateModelFactory.ts'
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
 import type {
   CoreGetEncodedLayersArgs,
@@ -98,8 +99,9 @@ const REGION = {
 
 // A click on one of the fixture's points on the first region, as the hit test
 // resolves it.
-function hitOn(instance: number) {
+function hitOn(display: LinearManhattanDisplayModel, instance: number) {
   return {
+    request: display.featurePayloads.get(0)?.request,
     markIndex: 0,
     regionIndex: 0,
     instance,
@@ -152,7 +154,7 @@ test('a click asks the worker for the feature under the request its region came 
   const [, , fetched] = callsOf(mockRpcCall, 'CoreGetEncodedLayers').find(
     ([, , args]) => args.region.refName === 'ctgA',
   )!
-  display.selectFeature(hitOn(1))
+  display.selectFeature(hitOn(display, 1))
   await waitFor(() => {
     expect(session.openedWidgets).toHaveLength(1)
   })
@@ -175,7 +177,7 @@ test('a region no worker fetch produced holds no request, and a click on it asks
     layers: [manhattanFixture({ x: [100], y: [3] })],
   })
   mockRpcCall.mockClear()
-  display.selectFeature(hitOn(0))
+  display.selectFeature(hitOn(display, 0))
   expect(callsOf(mockRpcCall, 'CoreGetEncodedFeature')).toHaveLength(0)
 })
 

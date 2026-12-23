@@ -1,4 +1,3 @@
-import { connectedVariantJunctions } from './connectedJunctions.ts'
 import { connectionKeyRows } from './connectionStyle.ts'
 
 import type { BreakpointViewModel } from '../model.ts'
@@ -30,18 +29,9 @@ export function drawnConnectionKeySections(
       })
     }
   }
-  const drawsVariantCall = drawnTrackIds.some(trackId => {
-    const match = model.overlayMatches.get(trackId)
-    return (
-      !!match &&
-      connectedVariantJunctions({
-        match,
-        views: model.views,
-        assemblies: model.assemblies,
-        tracks: model.getMatchedTracks(trackId),
-      }).length > 0
-    )
-  })
+  const drawsVariantCall = drawnTrackIds.some(
+    trackId => !!model.drawnVariantJunctionsByTrack.get(trackId)?.length,
+  )
   return [
     {
       id: 'calls',

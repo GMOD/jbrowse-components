@@ -1,8 +1,10 @@
 import { setConf } from '@jbrowse/core/configuration'
-import { getLeafNames } from '@jbrowse/tree-sidebar'
+import { leafNames } from '@jbrowse/tree-sidebar'
 
 import { runGenotypeClustering } from '../shared/runGenotypeClustering.ts'
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
+
+import type { ClusterNodeData } from '@jbrowse/tree-sidebar'
 
 // Sample metadata as samplesTsv supplies it: `population` is what "Color by…"
 // and "Group by…" key on.
@@ -176,6 +178,23 @@ describe('the facet bands over the arranged order', () => {
   })
 })
 
+test("a reorder hides the config's own tree, and Reset row order returns both", () => {
+  const { display } = createTestEnvironment({
+    displayConfig: { ...RECORDS_BAND_OFF, rows: { tree: '((S0,S1),S2,S9);' } },
+  }).createDisplay()
+  display.setSources(SOURCES)
+  expect(rowNames(display)).toEqual(['S0', 'S1', 'S2'])
+  expect(display.hierarchy).toBeDefined()
+
+  display.setRowOrder([{ name: 'S0' }, { name: 'S2' }, { name: 'S1' }])
+  expect(rowNames(display)).toEqual(['S0', 'S2', 'S1'])
+  expect(display.hierarchy).toBeUndefined()
+
+  display.resetRowArrangement()
+  expect(rowNames(display)).toEqual(['S0', 'S1', 'S2'])
+  expect(display.hierarchy).toBeDefined()
+})
+
 describe('a tree per band', () => {
   const COHORT = [
     { name: 'S0', population: 'AFR' },
@@ -208,8 +227,8 @@ describe('a tree per band', () => {
   }
 
   const bandTrees = (display: { hierarchy?: { children: unknown } }) =>
-    (display.hierarchy?.children as { data: { children?: unknown } }[]).map(
-      clade => getLeafNames(clade as never),
+    (display.hierarchy?.children as { data: ClusterNodeData }[]).map(clade =>
+      leafNames(clade.data),
     )
 
   it('clusters each band apart and writes one order and one forest', async () => {
@@ -352,7 +371,7 @@ describe('a rows.field switch keeps the arrangement', () => {
     expect(display.rowTree).toBe(CLUSTERED_TREE)
     expect(rowNames(display)).toEqual(['S2 HP1', 'S2 HP2', 'S0 HP1', 'S0 HP2'])
     expect(display.hierarchy).toBeDefined()
-    expect(getLeafNames(display.root!)).toEqual(rowNames(display))
+    expect(leafNames(display.root!)).toEqual(rowNames(display))
     expect(display.treeOnFinerRows).toBe(false)
   })
 
@@ -477,7 +496,7 @@ describe('a rows.field switch keeps the arrangement', () => {
     ])
     expect(display.hierarchy).toBeUndefined()
     expect(display.treeOnFinerRows).toBe(true)
-    expect(display.finerTreeHint.text).toMatch(/clustered per haplotype/)
+    expect(display.staleTreeHint?.text).toMatch(/clustered per haplotype/)
 
     display.setRowsField('haplotype')
 

@@ -1,4 +1,4 @@
-import { getConf } from '@jbrowse/core/configuration'
+import { hydrateTrackConfig, readConfObject } from '@jbrowse/core/configuration'
 import { getEnv, getNotificationSink, stripTrackIds } from '@jbrowse/core/util'
 import { bpToOffset, compareBpOffsets } from '@jbrowse/core/util/Base1DUtils'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
@@ -15,7 +15,11 @@ import {
 } from './util.ts'
 
 import type { PanelStop, PlacedStop } from './navToMultiLevelBreak.ts'
-import type { AnyTrackConfig } from '@jbrowse/core/configuration'
+import type {
+  AnyConfigurationModel,
+  AnyTrackConfig,
+} from '@jbrowse/core/configuration'
+import type { DisplayConfigNode } from '@jbrowse/core/pluggableElementTypes/models'
 import type {
   AbstractViewContainer,
   AssemblyHost,
@@ -30,15 +34,30 @@ const PASSING_WINDOW_BP = 5000
 
 const LINK_DISPLAY = 'LinearMarkDisplay'
 
-// The link display's own default for records naming a mate, as its settings
-// hold it: the display saves the default it draws, so having marks is no sign
-// that somebody wrote them.
 const mate = [{ type: 'mate' }]
-const LINKS = [{ mark: { type: 'link' }, transform: mate }]
-const NAMED_LINKS = [
-  ...LINKS,
-  { mark: { type: 'text' }, encoding: { text: 'name' }, transform: mate },
-]
+const LINK = { mark: { type: 'link' }, transform: mate }
+const NAME = { mark: { type: 'text' }, transform: mate }
+
+interface SavedMark {
+  /** absent for a bar, the default type */
+  mark?: { type: string }
+  filter?: FieldPredicate[]
+}
+
+/**
+ * Whether a row may replace these marks: none, the default the display saves
+ * for a paired callset, or an earlier row's under any launcher's filter.
+ */
+function areReplaceable(marks: SavedMark[]) {
+  return (
+    marks.length === 0 ||
+    deepEqual(marks, [LINK]) ||
+    deepEqual(
+      marks.map(({ filter: _filter, ...mark }) => mark),
+      [LINK, NAME],
+    )
+  )
+}
 
 /** The callset a record came from, as a launcher names it. */
 export interface Callset {
@@ -46,7 +65,7 @@ export interface Callset {
   /**
    * The record predicates the callset was read through, none for a launcher
    * that read all of it, so the row links those records and no others. Left out
-   * by a launcher that cannot say, the link display keeps the filter it has.
+   * by a launcher that cannot say, the links keep the filter they have.
    */
   filters?: FieldPredicate[]
 }
@@ -187,27 +206,43 @@ interface TrackConfigHost {
 
 /**
  * The callset's link display, by the id a track gives a display it does not
- * write out. Undefined where the host has no such display for the track.
+ * write out, and the settings that draw it as named links. The launcher's
+ * filter goes on the marks, since the display's own is the reader's; marks
+ * somebody wrote stand. Undefined where the host has no such display for the
+ * track, or the reader made it a plot with no links in it.
  */
 function linkDisplayOf(
   session: AbstractViewContainer & TrackConfigHost,
-  trackId: string,
+  { trackId, filters }: Callset,
 ) {
-  const conf = isStateTreeNode(session)
+  const entry = isStateTreeNode(session)
     ? session.getTrackById?.(trackId)
     : undefined
-  const offered =
-    conf !== undefined &&
-    getEnv(session)
-      .pluginManager.getTrackType(conf.type)
-      .displayTypes.some(d => d.name === LINK_DISPLAY)
-  const written = (
-    conf?.displays as { type: string; displayId?: string }[] | undefined
-  )?.find(d => d.type === LINK_DISPLAY)
-  return offered
+  if (!entry) {
+    return undefined
+  }
+  const { pluginManager } = getEnv(session)
+  // a config.json track is its authored JSON, in whichever spelling it used
+  const conf = isStateTreeNode(entry)
+    ? entry
+    : hydrateTrackConfig(pluginManager, entry)
+  const written: DisplayConfigNode | undefined = conf?.displays.find(
+    (d: { type: string }) => d.type === LINK_DISPLAY,
+  )
+  const saved: unknown =
+    written && readConfObject(written as AnyConfigurationModel, 'marks')
+  const marks = (saved ?? []) as SavedMark[]
+  const replaceable = areReplaceable(marks)
+  const filter = filters ?? marks[0]?.filter ?? []
+  return written && (replaceable || marks.some(m => m.mark?.type === 'link'))
     ? {
-        type: LINK_DISPLAY,
-        displayId: written?.displayId ?? `${trackId}-${LINK_DISPLAY}`,
+        displayId: written.displayId,
+        settings: {
+          type: LINK_DISPLAY,
+          ...(replaceable && {
+            marks: [LINK, NAME].map(mark => ({ ...mark, filter })),
+          }),
+        },
       }
     : undefined
 }
@@ -220,41 +255,18 @@ function linkDisplayOf(
 function withDisplay(
   tracks: TrackSnapshot[],
   trackId: string,
-  { type, displayId }: { type: string; displayId: string },
+  displayId: string,
 ) {
   return tracks.map(t =>
     t.configuration === trackId
-      ? { ...t, displays: [{ id: displayId, type, configuration: displayId }] }
+      ? {
+          ...t,
+          displays: [
+            { id: displayId, type: LINK_DISPLAY, configuration: displayId },
+          ],
+        }
       : t,
   )
-}
-
-/**
- * Draw the callset as links, one curve per junction with a foot over the side
- * each end keeps, which the variant display does not draw. Which display a
- * track uses is this view's alone, so the callset stays as it is wherever else
- * it is open; the filter and names it takes are the link display's own
- * settings, and marks there other than its default stand. Left alone where the
- * row does not hold the track.
- */
-async function showCallsAsLinks(
-  view: LinearGenomeViewModel,
-  { trackId, filters }: Callset,
-) {
-  const shown = () =>
-    view.tracks.find(t => t.configuration.trackId === trackId)?.displays[0]
-  if (shown()) {
-    await view.launchTrack(trackId, {
-      settings: { type: LINK_DISPLAY, ...(filters && { filter: filters }) },
-    })
-    const display = shown()
-    if (display?.type === LINK_DISPLAY) {
-      const marks: unknown = getConf(display, 'marks')
-      if (deepEqual(marks, []) || deepEqual(marks, LINKS)) {
-        await view.launchTrack(trackId, { settings: { marks: NAMED_LINKS } })
-      }
-    }
-  }
 }
 
 /** The alignments display's read layout, met structurally: it imports this package. */
@@ -334,19 +346,19 @@ export async function navToSingleLevelBreak({
   const displayName = makeTitle(feature)
   const linkDisplay =
     callset && leavesJoinUndrawn(feature, stops)
-      ? linkDisplayOf(session, callset.trackId)
+      ? linkDisplayOf(session, callset)
       : undefined
   const { view, reused } = await openOrReuseRow({
     session,
     stableViewId,
     tracks:
       callset && linkDisplay && tracks
-        ? withDisplay(tracks, callset.trackId, linkDisplay)
+        ? withDisplay(tracks, callset.trackId, linkDisplay.displayId)
         : tracks,
     defaultTrackIds,
-    displayTypes:
+    displaySettings:
       callset && linkDisplay
-        ? { [callset.trackId]: linkDisplay.type }
+        ? { [callset.trackId]: linkDisplay.settings }
         : undefined,
     snapshot: built => ({
       type: 'LinearGenomeView',
@@ -367,8 +379,8 @@ export async function navToSingleLevelBreak({
     focusOnBreakends && windowSize === 0 ? defaultPad : windowSize,
   )
   // on a reused row too: the call before this one may have needed no links
-  if (callset && linkDisplay) {
-    await showCallsAsLinks(view, callset)
+  if (callset && linkDisplay && view.getTrack(callset.trackId)) {
+    await view.launchTrack(callset.trackId, { settings: linkDisplay.settings })
   }
   if (linkedReads) {
     linkReads(view)

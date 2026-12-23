@@ -1218,7 +1218,7 @@ export const uiSpecs: ScreenshotSpec[] = [
       {
         actions: [
           { type: 'click', text: 'Settings' },
-          { type: 'waitForText', text: 'Edit as JSON...' },
+          { type: 'waitForText', text: 'More settings' },
         ],
         annotations: [
           {

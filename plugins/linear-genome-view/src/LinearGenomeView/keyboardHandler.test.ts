@@ -56,6 +56,23 @@ test('ctrl+arrow zooms the focused view', async () => {
   expect(ctrlArrowUp().defaultPrevented).toBe(true)
 })
 
+// a tab switch leaves the focus on the view it hides, and unmounts it. Read off
+// the view, since views from the tests above still hear the document
+test.each([false, true])(
+  'a shortcut leaves a focused view alone while it is off screen, ruler only: %s',
+  async rulerOnly => {
+    const view = await focusedView()
+    view.setScalebarOnly(rulerOnly)
+    view.setBodyMounted(false)
+    ctrlKey('KeyD', true)
+    expect(view.highlights.length).toBe(0)
+
+    view.setBodyMounted(true)
+    ctrlKey('KeyD', true)
+    expect(view.highlights.length).toBe(1)
+  },
+)
+
 test('ctrl+arrow in a text field is left to the field', async () => {
   await focusedView()
   document.body.innerHTML = '<input />'

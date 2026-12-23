@@ -331,8 +331,9 @@ export function moveSectionOnto(
   key: string,
   ontoKey: string,
 ) {
+  const from = model.sections.findIndex(s => s.key === key)
   const to = model.sections.findIndex(s => s.key === ontoKey)
-  if (to >= 0 && key !== ontoKey) {
+  if (from >= 0 && to >= 0 && from !== to) {
     writeSectionMove(model, key, to)
   }
 }

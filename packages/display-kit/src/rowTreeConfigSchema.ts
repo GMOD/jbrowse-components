@@ -31,7 +31,7 @@ export const rowTreeConfigSchema = ConfigurationSchema(
     /**
      * #slot provenance
      * The locus and settings a clustering run computed the tree from; unset
-     * for a tree that arrived as data, which rotates towards `rows.sort`. A
+     * for a tree that arrived as data, which turns towards `rows.sort`. A
      * write of another `newick` drops it unless it states one.
      */
     provenance: {

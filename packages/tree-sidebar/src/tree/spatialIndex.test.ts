@@ -1,9 +1,10 @@
+import { parseNewick } from '@gmod/newick'
+
 import { clusterLayout } from './hierarchy.ts'
-import { buildTree } from './newick.ts'
 import { buildSpatialIndex, pickTreeNode } from './spatialIndex.ts'
 
 // 4 leaves, so rows sit at x = 12.5, 37.5, 62.5, 87.5 over a 100px row axis.
-const laid = clusterLayout(buildTree('((a,b),(c,d));'), 100, 80)
+const laid = clusterLayout(parseNewick('((a,b),(c,d));'), 100, 80)
 
 test('indexes internal nodes only', () => {
   // root + the two clades; the four leaves are not selectable subtrees
@@ -12,7 +13,7 @@ test('indexes internal nodes only', () => {
 
 test('undefined for a tree with no internal nodes', () => {
   expect(
-    buildSpatialIndex(clusterLayout(buildTree('a;'), 100, 80)),
+    buildSpatialIndex(clusterLayout(parseNewick('a;'), 100, 80)),
   ).toBeUndefined()
 })
 
@@ -34,7 +35,7 @@ test('picks the nearest node when hit boxes overlap', () => {
   // a squeezed sidebar (20px of rows, 10px of tree) packs the nodes inside one
   // 8px hit radius of each other, which is the case the distance sort exists
   // for -- a wide tree separates them and any pick would look right
-  const tight = clusterLayout(buildTree('((a,b),(c,d));'), 20, 10)
+  const tight = clusterLayout(parseNewick('((a,b),(c,d));'), 20, 10)
   const index = buildSpatialIndex(tight)!
   const root = tight
   const ab = tight.children![0]!

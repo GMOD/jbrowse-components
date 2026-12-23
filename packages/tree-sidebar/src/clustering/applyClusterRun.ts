@@ -1,10 +1,13 @@
+import { placedRows } from '../rows/arrangeRows.ts'
 import { rotateClusterRun } from './rotateClusterRun.ts'
 
+import type { RowAlias } from '../rows/arrangeRows.ts'
 import type { ClusterProvenance } from './clusterProvenance.ts'
 
 export interface ClusterRunModel<S extends { name: string }> {
   arrangedRows: S[]
   rowSort: string[]
+  rowAlias: RowAlias | undefined
   setRowOrder: (
     rows: S[],
     run?: { tree?: string; provenance?: ClusterProvenance },
@@ -19,7 +22,8 @@ export interface ClusterRunModel<S extends { name: string }> {
  * The run composes with the config `sort` rather than overwriting it:
  * `rotateClusterRun` turns the dendrogram towards the declared order and reads
  * the row order back off it, so a sort-seeded track keeps its leading rows as
- * early as the topology allows and still draws the tree.
+ * early as the topology allows and still draws the tree. A sort written against
+ * samples leads with their haplotype rows (`placedRows`).
  */
 export async function applyClusterRun<S extends { name: string }>({
   model,
@@ -32,10 +36,10 @@ export async function applyClusterRun<S extends { name: string }>({
   provenance: ClusterProvenance
   matrix: () => Promise<{ order: number[]; tree?: string }>
 }) {
-  const { arrangedRows, rowSort } = model
+  const { arrangedRows, rowAlias, rowSort } = model
   const { order, tree } = rotateClusterRun({
     rows,
-    domain: rowSort,
+    domain: placedRows(rows, rowSort, rowAlias),
     ...(await matrix()),
   })
   model.setRowOrder(clusteredCladeLayout({ rows, arrangedRows, order }), {

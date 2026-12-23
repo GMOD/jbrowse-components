@@ -1,0 +1,265 @@
+{
+  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+  "assemblies": [
+    {
+      "name": "dm6",
+      "uri": "https://jbrowse.org/ucsc/dm6/dm6.chrom.sizes"
+    },
+    {
+      "name": "KSA2",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "KSA2_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM010542.1",
+              "refName": "CM010542.1",
+              "start": 0,
+              "end": 23779421
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "RVC3_B4",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "RVC3_B4_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM010521.1",
+              "refName": "CM010521.1",
+              "start": 0,
+              "end": 23258036
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Canton-S_A1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "Canton-S_A1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM010535.1",
+              "refName": "CM010535.1",
+              "start": 0,
+              "end": 23533794
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "BOG1_A2",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "BOG1_A2_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM010556.1",
+              "refName": "CM010556.1",
+              "start": 0,
+              "end": 23548353
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "BER1_B1",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "BER1_B1_sequence",
+        "adapter": {
+          "type": "FromConfigRegionsAdapter",
+          "features": [
+            {
+              "uniqueId": "CM010584.1",
+              "refName": "CM010584.1",
+              "start": 0,
+              "end": 23375023
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "SyntenyTrack",
+      "trackId": "cyp28d1_rows",
+      "name": "Cyp28d1, one assembly per row",
+      "assemblyNames": [
+        "dm6",
+        "KSA2",
+        "RVC3_B4",
+        "Canton-S_A1",
+        "BOG1_A2",
+        "BER1_B1"
+      ],
+      "adapter": {
+        "type": "PAFAdapter",
+        "uri": "cyp28d1.paf",
+        "assemblyNames": [
+          "dm6",
+          "KSA2",
+          "RVC3_B4",
+          "Canton-S_A1",
+          "BOG1_A2",
+          "BER1_B1"
+        ],
+        "assemblyNameToPanSN": {
+          "dm6": "dm6",
+          "KSA2": "KSA2",
+          "RVC3_B4": "RVC3_B4",
+          "Canton-S_A1": "Canton-S_A1",
+          "BOG1_A2": "BOG1_A2",
+          "BER1_B1": "BER1_B1"
+        }
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "cyp28d1_rows-MultiWaySyntenyDisplay",
+          "height": 570,
+          "rows": {
+            "field": "assembly",
+            "kept": ["KSA2", "RVC3_B4", "Canton-S_A1", "BOG1_A2", "BER1_B1"],
+            "sort": ["KSA2", "RVC3_B4", "Canton-S_A1", "BOG1_A2", "BER1_B1"],
+            "labels": {
+              "dm6": "dm6",
+              "KSA2": "Founder A4",
+              "RVC3_B4": "Founder B4",
+              "Canton-S_A1": "Founder A1",
+              "BOG1_A2": "Founder A2",
+              "BER1_B1": "Founder B1"
+            },
+            "spans": {
+              "dm6": "chr2L:5197000-5222000",
+              "KSA2": "CM010542.1:5210748-5241042",
+              "RVC3_B4": "CM010521.1:5166335-5197424",
+              "Canton-S_A1": "CM010535.1:5200506-5236287",
+              "BOG1_A2": "CM010556.1:5230554-5271142",
+              "BER1_B1": "CM010584.1:5155909-5218914"
+            }
+          },
+          "laneGeneTracks": ["genes_{assembly}"],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["Cyp28d1", "Cyp28d2"],
+                "range": ["#d62728", "#1f77b4"],
+                "unknown": "#9a9a9a"
+              }
+            }
+          },
+          "axis": {
+            "show": false
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": [
+                    "Aligns in the same direction",
+                    "Aligns in the opposite direction"
+                  ]
+                }
+              }
+            },
+            "mark": {
+              "interpolate": "linear"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_dm6",
+      "name": "Genes (dm6)",
+      "assemblyNames": ["dm6"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_KSA2",
+      "name": "Genes (KSA2)",
+      "assemblyNames": ["KSA2"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_RVC3_B4",
+      "name": "Genes (RVC3_B4)",
+      "assemblyNames": ["RVC3_B4"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_Canton-S_A1",
+      "name": "Genes (Canton-S_A1)",
+      "assemblyNames": ["Canton-S_A1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_BOG1_A2",
+      "name": "Genes (BOG1_A2)",
+      "assemblyNames": ["BOG1_A2"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes_BER1_B1",
+      "name": "Genes (BER1_B1)",
+      "assemblyNames": ["BER1_B1"],
+      "adapter": {
+        "type": "BedAdapter",
+        "uri": "genes.bed"
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "Cyp28d1, one assembly per row",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "dm6",
+        "loc": "chr2L:5197000-5260005",
+        "tracks": ["cyp28d1_rows"]
+      }
+    ]
+  }
+}

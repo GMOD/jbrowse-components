@@ -796,41 +796,52 @@ describe('labels and trims across a seam between regions of one ref', () => {
   })
 
   // `blk` pushes `tail`, which runs into the hidden stretch and so ends on the
-  // seam, down a row. `head` starts beside `blk`, `startBp` past the seam, and
-  // its name hangs into the row `tail` ends in.
-  it.each([1000, 1002])(
-    'hangs a name starting at %i, past a seam, beside what ends there',
+  // seam, down a row.
+  const acrossSeam = (startBp: number) => {
+    const out = layout(
+      new Map([
+        [
+          0,
+          makeFeatureData({
+            features: [
+              { featureId: 'blk', startBp: 40, endBp: 90, height: 10 },
+              { featureId: 'tail', startBp: 50, endBp: 600, height: 10 },
+            ],
+            bounds: [0, 100],
+          }),
+        ],
+        [
+          1,
+          {
+            ...labeledFeatureData([
+              { featureId: 'head', startBp, endBp: 1300, height: 10 },
+            ]),
+            regionStart: 1000,
+            regionEnd: 1500,
+            drawnFromBp: 100,
+          },
+        ],
+      ]),
+      1,
+    )
+    return {
+      blk: topOf(out.get(0)!, 'blk'),
+      tail: topOf(out.get(0)!, 'tail'),
+      head: topOf(out.get(1)!, 'head'),
+    }
+  }
+
+  it('hangs a name starting just past a seam beside what ends there', () => {
+    const { blk, tail, head } = acrossSeam(1002)
+    expect(head).toBe(blk)
+    expect(tail).toBeGreaterThan(blk)
+  })
+
+  it.each([950, 1000])(
+    'stacks a named gene starting at %i, drawn from the seam, below what ends there',
     startBp => {
-      const out = layout(
-        new Map([
-          [
-            0,
-            makeFeatureData({
-              features: [
-                { featureId: 'blk', startBp: 40, endBp: 90, height: 10 },
-                { featureId: 'tail', startBp: 50, endBp: 600, height: 10 },
-              ],
-              bounds: [0, 100],
-            }),
-          ],
-          [
-            1,
-            {
-              ...labeledFeatureData([
-                { featureId: 'head', startBp, endBp: 1300, height: 10 },
-              ]),
-              regionStart: 1000,
-              regionEnd: 1500,
-              drawnFromBp: 100,
-            },
-          ],
-        ]),
-        1,
-      )
-      expect(topOf(out.get(1)!, 'head')).toBe(topOf(out.get(0)!, 'blk'))
-      expect(topOf(out.get(0)!, 'tail')).toBeGreaterThan(
-        topOf(out.get(0)!, 'blk'),
-      )
+      const { tail, head } = acrossSeam(startBp)
+      expect(head).toBeGreaterThan(tail)
     },
   )
 
@@ -1420,9 +1431,11 @@ describe.each([
     )
   })
 
-  it('still lets the bodies share a row when the neighbour is no taller', () => {
+  it('keeps its whole box clear of a neighbour no taller', () => {
     const { neighbour, named } = laidOut(10)
-    expect([neighbour.topPx, named.topPx]).toEqual([0, 0])
+    const [upper, lower] = [neighbour, named].sort((a, b) => a.topPx - b.topPx)
+    expect(upper!.topPx).toBe(0)
+    expect(lower!.topPx).toBeGreaterThanOrEqual(upper!.bottomPx)
   })
 })
 

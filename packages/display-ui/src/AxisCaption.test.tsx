@@ -1,3 +1,4 @@
+import { ExportFontFamilyContext } from '@jbrowse/core/svg/constants'
 import { measureText } from '@jbrowse/core/util/measureText'
 import { render } from '@testing-library/react'
 
@@ -80,6 +81,29 @@ test('a caption longer than its display is cut to fit it', () => {
   )
   expect(caption).toMatch(/^neg_.*…$/)
   expect(measureText(caption, AXIS_FONT_PX)).toBeLessThanOrEqual(40)
+})
+
+test('an export in monospace cuts a caption that fits only in Helvetica', () => {
+  const caption = 'illicit fill'
+  const height = 60
+  expect(measureText(caption, AXIS_FONT_PX)).toBeLessThan(height)
+  const { container } = render(
+    <svg>
+      <ExportFontFamilyContext value="monospace">
+        <AxisCaption
+          axis={axisLabelled(['0', '9'], caption)}
+          bandTops={[0]}
+          height={height}
+          exported
+        />
+      </ExportFontFamilyContext>
+    </svg>,
+  )
+  const text = container.querySelector('text')!.textContent
+  expect(text).toMatch(/^ill.*…$/)
+  expect(measureText(text, AXIS_FONT_PX, 'monospace')).toBeLessThanOrEqual(
+    height,
+  )
 })
 
 // `paint-order` is ignored by Skia and Qt, which then paint the background

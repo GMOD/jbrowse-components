@@ -122,6 +122,26 @@ function dropRefsInto(holder: IAnyStateTreeNode, view: IBaseViewModel) {
   return found
 }
 
+// Two views of one id share a React key and a tab seat, and every lookup by id
+// finds the first
+function assertViewIdFree(
+  views: readonly IBaseViewModel[],
+  initialState: unknown,
+) {
+  const id =
+    typeof initialState === 'object' &&
+    initialState !== null &&
+    'id' in initialState
+      ? initialState.id
+      : undefined
+  const open = id === undefined ? undefined : views.find(view => view.id === id)
+  if (open) {
+    throw new Error(
+      `a ${open.type} with the id "${open.id}" is already open: use another id, or leave id out`,
+    )
+  }
+}
+
 // A session snapshot's `views`, or undefined for anything that is not one
 function viewsOfSessionSnapshot(
   snapshot: unknown,
@@ -289,13 +309,15 @@ export function MultipleViewsSessionMixin(pluginManager: PluginManager) {
         /**
          * #action
          * Requires the view type's state model to be loaded; for a lazily
-         * registered type use `launchView`.
+         * registered type use `launchView`. Throws when `initialState` has the
+         * `id` of a view already open.
          */
         addView<N extends string>(
           typeName: N,
           initialState?: NoInfer<ViewSnapshotInput<N>>,
         ): ViewModelOf<N> {
           assertViewStateModelLoaded(typeName)
+          assertViewIdFree(self.views, initialState)
           const length = self.views.push({
             ...initialState,
             type: typeName,
@@ -338,6 +360,10 @@ export function MultipleViewsSessionMixin(pluginManager: PluginManager) {
           initialState?: NoInfer<ViewSnapshotInput<N>>,
         ) {
           assertViewStateModelLoaded(typeName)
+          assertViewIdFree(
+            self.views.filter(v => v !== view),
+            initialState,
+          )
           // read before the removal, which is what makes both stale
           const idx = self.views.indexOf(view)
           // `idx` first, so a view already gone from the session short-circuits

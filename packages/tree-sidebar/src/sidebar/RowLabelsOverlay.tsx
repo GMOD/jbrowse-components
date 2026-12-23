@@ -5,9 +5,9 @@ import { SvgBandLabels, bandLabelWidth } from './SvgBandLabels.tsx'
 import { SvgRowColumnLabels } from './SvgRowColumnLabels.tsx'
 import { SvgRowLabels } from './SvgRowLabels.tsx'
 import { rowColumnLabelsHeight } from './rowLabelsBoxWidth.ts'
+import { treeSidebarOffset } from './treeSidebarGeometry.ts'
 
-import type { RowBand } from '../rows/bandRows.ts'
-import type { RowAnnotationColumn, LabelledRow } from '../types.ts'
+import type { SvgSidebarProps } from './svgSidebarWidth.ts'
 
 /**
  * The on-screen half of the sidebar's row labels: `SvgRowLabels` in the overlay
@@ -63,29 +63,16 @@ import type { RowAnnotationColumn, LabelledRow } from '../types.ts'
  * scroll and no scrolled row draws into them.
  */
 export const RowLabelsOverlay = observer(function RowLabelsOverlay({
-  rows,
-  rowHeight,
-  labelOffset,
+  sidebar,
   width,
   height,
   top = 0,
   scrollTop,
   testId,
-  showLabels = true,
-  bands = [],
-  annotations,
-  columnLabels = [],
-  subtitles,
 }: {
-  // Resolved, never absent: every display's `drawnRows` getter answers `[]`
-  // before a fetch has landed, and "no rows yet" is its loading state to
-  // report, not a missing array to render around.
-  rows: LabelledRow[]
-  // Resolved px row height, never a fit-to-height sentinel — same contract as
-  // `TreeDrawingModel.effectiveRowHeight`.
-  rowHeight: number
-  // Px reserved on the left for the dendrogram; labels start after it.
-  labelOffset: number
+  // The same description the export's `SvgTreeSidebar` draws and
+  // `sidebarPanelWidth` measures.
+  sidebar: SvgSidebarProps
   width: number
   // Height of the rows viewport, which is what the labels are culled against.
   height: number
@@ -94,18 +81,17 @@ export const RowLabelsOverlay = observer(function RowLabelsOverlay({
   top?: number
   scrollTop?: number
   testId?: string
-  // Draw the names. False still renders the overlay element, see above.
-  showLabels?: boolean
-  // The bands' strip, drawn whatever `showLabels` says, the row labels beside
-  // it.
-  bands?: readonly RowBand[]
-  // The `rows.annotations` columns, the mixin's `rowAnnotationColors`.
-  annotations?: readonly RowAnnotationColumn[]
-  // The label over each color column, the mixin's `rowColumnLabels`.
-  columnLabels?: readonly string[]
-  // Each row's `rows.subtitle` value, the mixin's `rowSubtitles`.
-  subtitles?: ReadonlyMap<string, string>
 }) {
+  const {
+    rows,
+    rowHeight,
+    showLabels = true,
+    bands = [],
+    annotations,
+    columnLabels = [],
+    subtitles,
+  } = sidebar
+  const labelOffset = treeSidebarOffset(sidebar)
   const rowLabelOffset = labelOffset + (bands.length ? bandLabelWidth() : 0)
   const columnLabelsHeight = rowColumnLabelsHeight(columnLabels)
   return rows.length ? (

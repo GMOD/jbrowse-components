@@ -7,8 +7,6 @@ export {
   treeSidebarOffset,
   treeSidebarRightEdge,
 } from './sidebar/treeSidebarGeometry.ts'
-export { SvgRowLabels } from './sidebar/SvgRowLabels.tsx'
-export { SvgRowColumnLabels } from './sidebar/SvgRowColumnLabels.tsx'
 export { rowLabelsCarryText } from './sidebar/rowLabelsBoxWidth.ts'
 export { RowLabelsOverlay } from './sidebar/RowLabelsOverlay.tsx'
 export { RowsPanel } from './sidebar/RowsPanel.tsx'
@@ -48,17 +46,11 @@ export {
   sortRowsAtColumn,
 } from './rows/rowSort.ts'
 export type { LoadedRegionSpan } from './rows/rowSort.ts'
-export { treeOfLeaves, buildTree } from './tree/newick.ts'
 export {
   clusteredCladeLayout,
   parseClusterOrder,
 } from './clustering/applyClusterRun.ts'
-export {
-  computeClusterHierarchy,
-  getLeafNames,
-  maxNodeHeight,
-  treeDescribesRows,
-} from './tree/hierarchy.ts'
+export { computeClusterHierarchy, treeDescribesRows } from './tree/hierarchy.ts'
 export { keptRows } from './rows/narrowRows.ts'
 export { narrowRows } from './rows/narrowRows.ts'
 export { rowFieldValue } from './rows/rowFields.ts'
@@ -79,7 +71,9 @@ export type {
 export type { RowAlias, RowParent, RowParentOf } from './rows/arrangeRows.ts'
 export type { RowBand, RowBanding } from './rows/bandRows.ts'
 export { applyClusterRun } from './clustering/applyClusterRun.ts'
-export { renameNewickLeaves, writeNewick } from './tree/newick.ts'
+export { leafNames, renameNewickLeaves } from './tree/newick.ts'
+export { splitTreeHint } from './sidebar/treeHints.ts'
+export type { SidebarHint } from './sidebar/treeHints.ts'
 export type { ClusterRunModel } from './clustering/applyClusterRun.ts'
 export {
   generateClusterRScript,

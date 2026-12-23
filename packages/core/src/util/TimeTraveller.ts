@@ -19,9 +19,11 @@ import type {
 const MAX_HISTORY_LENGTH = 20
 
 // what looking around writes: a pan or zoom in the linear, dotplot and circular
-// views, and a click in another workspace panel
+// views, and a click in another workspace panel, a tab switch or a maximize
 const VIEWPORT_FIELDS = new Set([
   'activePanelId',
+  'activeTabId',
+  'maximizedPanelId',
   'windowStartBp',
   'windowWidthBp',
   'bpPerPx',

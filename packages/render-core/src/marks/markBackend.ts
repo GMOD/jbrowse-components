@@ -350,3 +350,23 @@ export function createMarkBackend<TRegion, TState extends FrameDimensions>(
     },
   )
 }
+
+const markListKeys = new WeakMap<object, number>()
+let markListCount = 0
+
+/**
+ * A React key per mark list, for the element holding the canvas of a display
+ * whose list changes. A new list builds a new backend, which needs a canvas
+ * that never held a context: on a shared element the old backend's `dispose()`
+ * races it (`useRenderingBackend`).
+ */
+export function markListKey(marks: object) {
+  const known = markListKeys.get(marks)
+  if (known === undefined) {
+    markListCount += 1
+    markListKeys.set(marks, markListCount)
+    return markListCount
+  } else {
+    return known
+  }
+}

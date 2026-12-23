@@ -130,6 +130,7 @@ export {
 } from './slotFacade.ts'
 export type { SlotFacade } from './slotFacade.ts'
 export { fileLocationSlots } from './fileLocationSlots.ts'
+export type { FileLocationSlot } from './fileLocationSlots.ts'
 export { fullConfSnapshot } from './fullConfSnapshot.ts'
 export {
   expressionList,

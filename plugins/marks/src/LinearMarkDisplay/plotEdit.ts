@@ -109,7 +109,8 @@ function rowsWithoutField(rows: MarkPlot['rows']) {
 
 /**
  * The plot with its `facet` or `rows` listing `text`'s values first. A rows
- * order typed by hand drops the tree, which the order no longer follows.
+ * order typed by hand drops a clustering run's tree, which describes the order
+ * it was written with; a supplied one turns towards the new order.
  */
 export function withSplitOrder(
   plot: MarkPlot,
@@ -117,13 +118,14 @@ export function withSplitOrder(
   text: string,
 ): MarkPlot {
   const held = channelObject(plot[key]) ?? {}
-  const { sort: _sort, ...rest } = key === 'rows' ? withoutTree(held) : held
+  const { sort: _sort, ...rest } = key === 'rows' ? withoutRunTree(held) : held
   const sort = listOfText(text)
   return { ...plot, [key]: sort ? { ...rest, sort } : rest }
 }
 
-function withoutTree({ tree: _tree, ...rest }: Snapshot) {
-  return rest
+function withoutRunTree(rows: Snapshot) {
+  const { tree, ...rest } = rows
+  return isRecord(tree) && tree.provenance ? rest : rows
 }
 
 /** The axis members the form edits, at the mark display's y paths. */

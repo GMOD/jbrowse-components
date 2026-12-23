@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import {
+  fileLocationSlots,
   getSlotDefinition,
   isConfigurationModel,
   isConfigurationSlot,
@@ -13,17 +14,31 @@ import { getEnv } from '@jbrowse/core/util'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { getIdentifier, getMembers } from '@jbrowse/mobx-state-tree'
 import DataObjectIcon from '@mui/icons-material/DataObject'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { Button, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import SettingsJsonDialog from './SettingsJsonDialog.tsx'
 import SlotEditor from './SlotEditor.tsx'
+import TrackBasics, { BASIC_SLOTS } from './TrackBasics.tsx'
+import TrackFiles from './TrackFiles.tsx'
 
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 
 const useStyles = makeStyles()(theme => ({
   root: {
     padding: theme.spacing(1),
+  },
+  track: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: theme.spacing(2),
+    padding: theme.spacing(2),
+  },
+  toggle: {
+    alignSelf: 'flex-start',
   },
   heading: {
     marginBlock: theme.spacing(2, 1),
@@ -55,6 +70,14 @@ function subSchemas(schema: AnyConfigurationModel) {
     const member: unknown = schema[name]
     return isConfigurationModel(member) ? [[name, member] as const] : []
   })
+}
+
+function fileSlotNames(schema: AnyConfigurationModel) {
+  return formSlots(schema).filter(name =>
+    ['fileLocation', 'maybeFileLocation'].includes(
+      getSlotDefinition(schema, name).type,
+    ),
+  )
 }
 
 const Slots = observer(function Slots({
@@ -113,28 +136,35 @@ function dataSources(
   })
 }
 
-// An adapter's slots and those of its sub-schemas (a BAM's `index`)
+// An adapter's slots and those of its sub-schemas (a BAM's `index`), without
+// the file locations where `TrackFiles` draws those
 const DataSection = observer(function DataSection({
   title,
   adapter,
   base,
+  omitFiles = false,
 }: {
   title: string
   adapter: AnyConfigurationModel
   base?: AnyConfigurationModel
+  omitFiles?: boolean
 }) {
-  return (
-    <Section title={title}>
-      <Slots schema={adapter} base={base} />
-      {subSchemas(adapter)
-        .filter(([, sub]) => formSlots(sub).length)
-        .map(([name, sub]) => (
-          <Section key={name} title={name} nested>
-            <Slots schema={sub} base={inBase(base, name)} />
-          </Section>
-        ))}
-    </Section>
+  const omitted = (schema: AnyConfigurationModel) =>
+    omitFiles ? fileSlotNames(schema) : []
+  const own = formSlots(adapter, omitted(adapter))
+  const subs = subSchemas(adapter).filter(
+    ([, sub]) => formSlots(sub, omitted(sub)).length,
   )
+  return own.length || subs.length ? (
+    <Section title={title}>
+      <Slots schema={adapter} base={base} omit={omitted(adapter)} />
+      {subs.map(([name, sub]) => (
+        <Section key={name} title={name} nested>
+          <Slots schema={sub} base={inBase(base, name)} omit={omitted(sub)} />
+        </Section>
+      ))}
+    </Section>
+  ) : null
 })
 
 // The display drawn in the view the editor was opened from. Its plot settings
@@ -182,36 +212,106 @@ function activeDisplay(
     : undefined
 }
 
-/**
- * A short form over the settings most edits touch: the config's own slots,
- * where its data comes from, and the displayed display's own slots. "Edit as
- * JSON..." holds the whole config, every nested and advanced setting included.
- * With a `base`, a slot's reset returns it to the base's value.
- */
-const ConfigurationEditor = observer(function ConfigurationEditor({
-  model,
+const JsonButton = observer(function JsonButton({
+  target,
 }: {
-  model: {
-    target?: AnyConfigurationModel
-    base?: AnyConfigurationModel
-    expandedDisplayId?: string
-  }
+  target: AnyConfigurationModel
+}) {
+  const [editing, setEditing] = useState(false)
+  return (
+    <>
+      <Button
+        variant="outlined"
+        startIcon={<DataObjectIcon />}
+        onClick={() => {
+          setEditing(true)
+        }}
+      >
+        Edit as JSON...
+      </Button>
+      {editing ? (
+        <SettingsJsonDialog
+          target={target}
+          handleClose={() => {
+            setEditing(false)
+          }}
+        />
+      ) : null}
+    </>
+  )
+})
+
+/**
+ * A track's name, description, category and files, with every other form
+ * field behind "More settings". A track with no file of its own (GC content,
+ * CRISPR guides) or whose files are inside another setting (a multi-bigWig's)
+ * is its adapter's settings, so those stay in view.
+ */
+const TrackEditor = observer(function TrackEditor({
+  target,
+  base,
+  display,
+  displayBase,
+}: {
+  target: AnyConfigurationModel
+  base?: AnyConfigurationModel
+  display?: AnyConfigurationModel
+  displayBase?: AnyConfigurationModel
 }) {
   const { classes } = useStyles()
-  const [editingJson, setEditingJson] = useState(false)
-  const { target, base } = model
-  if (!target) {
-    return <Typography>No configuration target</Typography>
-  }
-  const display = activeDisplay(target, model.expandedDisplayId)
+  const [more, setMore] = useState(false)
+  const adapter: unknown = target.adapter
+  const adapterBase = inBase(base, 'adapter')
+  const files = isConfigurationModel(adapter)
+    ? fileLocationSlots(adapter, adapterBase)
+    : []
+  const data = isConfigurationModel(adapter) ? (
+    <DataSection title="Data" adapter={adapter} base={adapterBase} omitFiles />
+  ) : null
+  const hasFile = files.some(({ slot }) => slot.type === 'fileLocation')
+  return (
+    <div className={classes.track} data-testid="configEditor">
+      <TrackBasics target={target} base={base} />
+      {isConfigurationModel(adapter) && files.length ? (
+        <TrackFiles adapter={adapter} files={files} />
+      ) : null}
+      {hasFile ? null : <div>{data}</div>}
+      <Button
+        className={classes.toggle}
+        aria-expanded={more}
+        endIcon={more ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        onClick={() => {
+          setMore(!more)
+        }}
+      >
+        More settings
+      </Button>
+      {more ? (
+        <div>
+          <Slots schema={target} base={base} omit={BASIC_SLOTS} />
+          {hasFile ? data : null}
+          {display ? (
+            <DisplaySection display={display} base={displayBase} />
+          ) : null}
+          <JsonButton target={target} />
+        </div>
+      ) : null}
+    </div>
+  )
+})
+
+// an assembly's or a connection's form
+const ConfigEditor = observer(function ConfigEditor({
+  target,
+  base,
+}: {
+  target: AnyConfigurationModel
+  base?: AnyConfigurationModel
+}) {
+  const { classes } = useStyles()
   const name = readConfObject(target, 'name') as string | undefined
   return (
-    <div
-      // remounts the fields for another track, which reuses this widget
-      key={getIdentifier(target) ?? undefined}
-      className={classes.root}
-      data-testid="configEditor"
-    >
+    <div className={classes.root} data-testid="configEditor">
       {name ? (
         <Typography variant="h5">
           <SanitizedHTML html={name} />
@@ -223,30 +323,41 @@ const ConfigurationEditor = observer(function ConfigurationEditor({
       {dataSources(target, base).map(source => (
         <DataSection key={source.title} {...source} />
       ))}
-      {display ? (
-        <DisplaySection
-          display={display}
-          base={activeDisplay(base, model.expandedDisplayId)}
-        />
-      ) : null}
-      <Button
-        variant="outlined"
-        startIcon={<DataObjectIcon />}
-        onClick={() => {
-          setEditingJson(true)
-        }}
-      >
-        Edit as JSON...
-      </Button>
-      {editingJson ? (
-        <SettingsJsonDialog
-          target={target}
-          handleClose={() => {
-            setEditingJson(false)
-          }}
-        />
-      ) : null}
+      <JsonButton target={target} />
     </div>
+  )
+})
+
+/**
+ * A short form over the settings most edits touch. "Edit as JSON..." holds the
+ * whole config, every nested and advanced setting included. With a `base`, a
+ * slot's reset returns it to the base's value.
+ */
+const ConfigurationEditor = observer(function ConfigurationEditor({
+  model,
+}: {
+  model: {
+    target?: AnyConfigurationModel
+    base?: AnyConfigurationModel
+    expandedDisplayId?: string
+  }
+}) {
+  const { target, base, expandedDisplayId } = model
+  if (!target) {
+    return <Typography>No configuration target</Typography>
+  }
+  // remounts the fields for another target, which reuses this widget
+  const key = getIdentifier(target) ?? undefined
+  return target.trackId === undefined ? (
+    <ConfigEditor key={key} target={target} base={base} />
+  ) : (
+    <TrackEditor
+      key={key}
+      target={target}
+      base={base}
+      display={activeDisplay(target, expandedDisplayId)}
+      displayBase={activeDisplay(base, expandedDisplayId)}
+    />
   )
 })
 

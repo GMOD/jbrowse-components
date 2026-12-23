@@ -4,10 +4,13 @@ import { getConf } from '@jbrowse/core/configuration'
 import { rowPaletteColorAt } from '@jbrowse/core/ui/colors'
 import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { exportedY } from '@jbrowse/display-kit/renderDisplaySvg'
-import { SIDEBAR_HINT_LINE_PX, sidebarPanelWidth } from '@jbrowse/tree-sidebar'
+import {
+  RowLabelsOverlay,
+  SIDEBAR_HINT_LINE_PX,
+  sidebarPanelWidth,
+} from '@jbrowse/tree-sidebar'
 import { render, waitFor } from '@testing-library/react'
 
-import WiggleRowLabels from './WiggleRowLabels.tsx'
 import { createTestEnvironment, makeSource } from './testEnv.ts'
 
 import type { LinearWiggleDisplayModel } from './model.ts'
@@ -174,14 +177,17 @@ test.each([[['group']], [['group', 'tissue']]])(
       rows: { field: 'source', annotations },
     })
     const { container } = render(
-      createElement(
-        'svg',
-        null,
-        createElement(WiggleRowLabels, { model: display, labelOffset: 0 }),
-      ),
+      createElement(RowLabelsOverlay, {
+        sidebar: display.sidebarPanel,
+        width: 800,
+        height: display.rowsHeight,
+        testId: 'labels',
+      }),
     )
     const box = /^M0 0h([\d.]+)v/.exec(
-      container.querySelector('path')!.getAttribute('d')!,
+      container
+        .querySelector('[data-testid="labels"] path')!
+        .getAttribute('d')!,
     )!
     const left = display.valueScales[0]!.left!
     expect(left).toBeCloseTo(

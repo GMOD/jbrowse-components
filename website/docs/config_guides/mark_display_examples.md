@@ -10,9 +10,10 @@ Each section below is one complete track config for `LinearMarkDisplay`, the
 picture it draws over a hosted file, and a link that opens the same view live.
 The first ten read one file, UCSC's RepeatMasker Alu rows for hg38, whose
 `milliDiv` column is a copy's divergence from its consensus; the rest read a BED
-of read pairs, a CRAM, a set of copy-number BigWigs and a PAF of genome
-alignments. Copy the config whose shape matches your file and change the field
-names. [](/docs/config_guides/mark_display) explains each slot.
+of read pairs, a table of splice junctions, a CRAM, a set of copy-number BigWigs
+and a PAF of genome alignments. Copy the config whose shape matches your file
+and change the field names. [](/docs/config_guides/mark_display) explains each
+slot.
 
 ## Bars from a column
 
@@ -454,6 +455,113 @@ writes this BED from a BAM or CRAM of yours.
 ```
 
 <Figure src="/img/mark_display_examples/links.png" caption="Pairs across a deletion, each an arc stroked by its mapping quality." />
+
+### Splice junctions, annotated and novel
+
+`regtools junctions annotate` adds two columns to a splice-junction table: the
+motif, and whether a transcript in the annotation joins those two splice sites.
+The arcs below are stroked by read count and colored by the second.
+`columnNames` names the extra columns, and the `filter` keeps canonical motifs
+with at least three reads.
+
+```json addtrack loc=chr11:49,220,500-49,231,500
+{
+  "type": "FeatureTrack",
+  "trackId": "rnaseq_junctions_hg19",
+  "name": "Splice junctions (regtools)",
+  "category": ["RNA-seq"],
+  "assemblyNames": ["hg19"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "https://jbrowse.org/demos/rnaseq/rnaseq_junctions.bed.gz",
+    "csi": true,
+    "columnNames": [
+      "chrom",
+      "chromStart",
+      "chromEnd",
+      "name",
+      "score",
+      "strand",
+      "splice_site",
+      "known_junction"
+    ]
+  },
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "displayId": "rnaseq_junctions_hg19-LinearMarkDisplay",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "jexl:feature.score >= 3 && feature.splice_site in ['GT-AG', 'GC-AG', 'AT-AC']"
+        }
+      ],
+      "marks": [
+        {
+          "mark": "link",
+          "encoding": {
+            "strokeWidth": {
+              "field": "score",
+              "scale": { "type": "log", "range": [1, 8] }
+            },
+            "color": {
+              "field": "known_junction",
+              "scale": {
+                "type": "ordinal",
+                "domain": ["1", "0"],
+                "range": ["#377eb8", "#e41a1c"],
+                "names": ["annotated", "novel"]
+              },
+              "legend": { "title": "RefSeq" }
+            }
+          }
+        },
+        { "mark": "text", "encoding": { "text": "score" }, "maxBpPerPx": 50 }
+      ]
+    }
+  ]
+}
+```
+
+<Figure caption="FOLH1's 5' end: RefSeq transcripts above the library's junctions, blue where an annotated transcript joins the two ends and red where none does." src="/img/rnaseq/junction_track.png" />
+
+[`build_rnaseq_junctions.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rnaseq_junctions.sh)
+makes this table from a BAM:
+
+<!-- from: scripts/build_rnaseq_junctions.sh -->
+
+```bash
+# -s FR: a stranded library whose first read runs along the transcript;
+#   RF for a dUTP library
+regtools junctions extract -s FR rnaseq.bam -o regtools.bed
+# annotate reads a plain GTF, not a gzipped one
+regtools junctions annotate regtools.bed genome.fa genes.gtf -o annotated.tsv
+# column 7 is the motif, column 14 the known-junction flag
+awk -F'\t' -v OFS='\t' 'NR > 1 { print $1, $2, $3 - 1, $4, $5, $6, $7, $14 }' \
+  annotated.tsv > junctions.bed
+```
+
+If the track comes up nearly empty, `-s` was probably set for the other library
+type. That puts every junction on the wrong strand, where its motif is not a
+canonical one, and the `filter` drops it.
+
+STAR's `SJ.out.tab` already has both columns, the motif as a number (0 is
+non-canonical) and the annotation flag:
+
+```bash
+# column 4 is the strand: 1 = +, 2 = -, 0 = undetermined
+awk -v OFS='\t' '{
+  s = $4 == 1 ? "+" : $4 == 2 ? "-" : "."
+  print $1, $2 - 1, $3, "junc" NR, $7, s, $5, $6
+}' SJ.out.tab > junctions.bed
+```
+
+To load STAR's table, change the config above in three places, since a `filter`
+on a column the file lacks hides every junction:
+
+- `columnNames` ends in `"motif", "annotated"`
+- the color's `field` is `annotated`
+- the `filter`'s `expr` is `jexl:feature.score >= 3 && feature.motif != '0'`
 
 ## Plots over reads
 

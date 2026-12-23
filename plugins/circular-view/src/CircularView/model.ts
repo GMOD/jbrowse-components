@@ -43,6 +43,7 @@ import {
   addDisposer,
   cast,
   destroy,
+  getSnapshot,
   isAlive,
   isStateTreeNode,
   types,
@@ -56,6 +57,7 @@ import {
   carriedSyntenySettings,
   colorByMenuItems,
   colorByMenuTargetFor,
+  hasInlineConfig,
   identityFadeMenuItem,
   installAutoFadeLatch,
   isSyntenyTrack,
@@ -1548,7 +1550,13 @@ function stateModelFactory(pluginManager: PluginManager) {
         void session.launchView('LinearSyntenyView', {
           views: [row(first), row(second)],
           tracks: [
-            self.syntenyTracks().map(track => track.configuration.trackId),
+            self
+              .syntenyTracks()
+              .map(track =>
+                hasInlineConfig(track)
+                  ? getSnapshot(track.configuration)
+                  : track.configuration.trackId,
+              ),
           ],
           autoDiagonalize: first !== second,
           ...carriedSyntenySettings(self),
@@ -1645,7 +1653,7 @@ function stateModelFactory(pluginManager: PluginManager) {
           ready: () => self.initialized,
           // once regions are on the circle, a later failure leaves the figure up
           materialized: () => self.displayedRegions.length > 0,
-          apply: init => applyInit(self, init),
+          apply: (init, ctx) => applyInit(self, init, ctx),
         })
       },
     }))

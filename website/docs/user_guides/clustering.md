@@ -85,6 +85,9 @@ display clusters on which bins each row covers at all.
   dendrogram per band, all on one depth scale. A tree run before the bands were
   set draws only in the bands that happen to be one of its clades, and the chip
   counts the bands left without one until clustering runs again.
+- Reordering the rows by hand drops a clustering run's tree, and the message
+  that says so has an **Undo**. A tree your config supplies stays: it turns to
+  follow the new order, or hides while the order splits one of its clades.
 
 ## Encoding a clustering result in a session URL
 
@@ -134,6 +137,9 @@ A multi-row feature track's `rows` names its partition `field` beside the same
 members, `{ "field": "sample", "sort": [...], "tree": "..." }`. A MAF track's
 rows are its species, so its `rows` takes the variant display's members, and a
 `tree` there replaces the adapter's guide tree.
+
+A `tree` can name more samples than the file holds: a leaf with no row is left
+out of the picture, so one tree serves a whole panel and any subset of it.
 
 The per-display field references are [](/docs/models/linearvariantdisplay) and
 [](/docs/config/linearwiggledisplay).

@@ -1,3 +1,4 @@
+import { makeAbortError } from '@jbrowse/core/util/aborting'
 import {
   applyClusterRun,
   clusterProvenanceFromRegions,
@@ -115,21 +116,28 @@ export async function runMarkClustering({
   signal: AbortSignal
   statusCallback: (status: RpcStatus) => void
 }) {
+  const { shownRows: rows, rowsField } = model
   const args = await markRowMatrixArgs(model, regions, signal)
   await applyClusterRun({
     model,
-    rows: model.shownRows,
+    rows,
     provenance: clusterProvenanceFromRegions(regions, [
-      { name: 'rows', value: model.rowsField },
+      { name: 'rows', value: rowsField },
       args.compare === 'y'
         ? { name: 'y', value: String(args.layer.encoding.y ?? '') }
         : { name: 'compared on', value: model.rowCompareLabel },
     ]),
-    matrix: () =>
-      rpcManager.call(sessionId, 'MarkClusterRows', {
+    matrix: async () => {
+      const result = await rpcManager.call(sessionId, 'MarkClusterRows', {
         ...args,
         signal,
         statusCallback,
-      }),
+      })
+      // The sort and tree name the values of the field the run started on
+      if (model.rowsField !== rowsField) {
+        throw makeAbortError()
+      }
+      return result
+    },
   })
 }

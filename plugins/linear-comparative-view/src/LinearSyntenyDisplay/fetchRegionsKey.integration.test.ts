@@ -146,3 +146,11 @@ test('a rewritten region list hides the held geometry and the mate marks until t
   d.setRpcData(payload, { instanceCount: 0 }, 'another layout')
   expect(d.geometryCurrent).toBe(false)
 })
+
+test('reversing two rows whose regions share names and lengths moves the key', async () => {
+  const { view, display } = await openSynteny()
+  const before = display.viewSignature
+  view.reverseRows()
+  expect(view.views.map(v => v.assemblyNames[0])).toEqual(['volvox2', 'volvox'])
+  expect(display.viewSignature).not.toBe(before)
+}, 20000)
