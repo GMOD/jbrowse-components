@@ -14,6 +14,7 @@ import {
   isUriLocation,
 } from '../types/index.ts'
 import { uriToLocalPath } from '../uriToLocalPath.ts'
+import { LocalFileWithRangeCache } from './LocalFileWithRangeCache.ts'
 import {
   CachedFilehandle,
   RemoteFileWithRangeCache,
@@ -78,10 +79,7 @@ export function openLocation(
       // Same range cache the remote path has always had. A local read is not
       // free — desktop re-read every byte of every pan — and the layer above
       // does not care where the bytes came from.
-      return new CachedFilehandle(
-        new LocalFile(location.localPath),
-        `file://${location.localPath}`,
-      )
+      return new LocalFileWithRangeCache(location.localPath)
     } else {
       throw new Error("can't use local files in the browser")
     }
