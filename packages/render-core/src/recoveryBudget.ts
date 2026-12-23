@@ -46,6 +46,11 @@ export class RecoveryBudget {
     return this.count > this.max ? 'give-up' : 'recover'
   }
 
+  /** Take back the last `record`, whose recovery was cancelled before it ran. */
+  refund() {
+    this.count = Math.max(0, this.count - 1)
+  }
+
   /** Which attempt the loss just recorded is — drives the backoff exponent. */
   get attempt() {
     return this.count
@@ -60,9 +65,10 @@ export class RecoveryBudget {
   }
 
   /**
-   * Back to a clean slate, for the two events that mean the trouble is over: a
-   * genuine `webglcontextrestored` and a manual Retry. A successful re-init is
-   * deliberately NOT one of them — every flap contains one.
+   * Back to a clean slate, for the events that mean the trouble is over: a
+   * genuine `webglcontextrestored`, a manual Retry, and an init that succeeds
+   * after a give-up. A successful re-init inside the budget is deliberately NOT
+   * one of them — every flap contains one.
    */
   reset() {
     this.count = 0

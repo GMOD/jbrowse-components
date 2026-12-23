@@ -8,7 +8,10 @@ import {
   openContextMenuFromEvent,
 } from '@jbrowse/display-kit/DisplayContextMenu'
 import { PointerLayer, axisPlotBox, sidebarCovers } from '@jbrowse/display-ui'
-import { createMarkBackend } from '@jbrowse/render-core/marks/backend'
+import {
+  createMarkBackend,
+  markListKey,
+} from '@jbrowse/render-core/marks/backend'
 import { observer } from 'mobx-react'
 
 import type {
@@ -144,6 +147,7 @@ export const ScorePlotChrome = observer(function ScorePlotChrome<
       {({ canvasRef, mouseTracker }) => (
         <ScorePlotBody
           model={model}
+          canvasKey={markListKey(marks)}
           canvasRef={canvasRef}
           mouseTracker={mouseTracker}
           width={width}
@@ -159,6 +163,7 @@ export const ScorePlotChrome = observer(function ScorePlotChrome<
 
 const ScorePlotBody = observer(function ScorePlotBody({
   model,
+  canvasKey,
   canvasRef,
   mouseTracker,
   width,
@@ -168,6 +173,7 @@ const ScorePlotBody = observer(function ScorePlotBody({
   indicators,
 }: {
   model: { scrollableHeight: number }
+  canvasKey: number
   canvasRef: (node: HTMLCanvasElement | null) => void
   mouseTracker: MouseTracker
   width: number
@@ -179,6 +185,7 @@ const ScorePlotBody = observer(function ScorePlotBody({
   return (
     <>
       <canvas
+        key={canvasKey}
         ref={canvasRef}
         style={{
           width,

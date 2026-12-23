@@ -54,6 +54,9 @@ export type ChromeModel = {
   // placeholder instead of a canvas has finished, and `canvasDrawn` can never
   // say so. See `RenderLifecycleMixin.painted`.
   painted: boolean
+  // The raw flag, for the one question `painted` does not answer: whether
+  // there are pixels up, stale ones included.
+  canvasDrawn?: boolean
   // Whether a display with a tree sidebar has its dendrogram positioned,
   // published as `data-clustered`. A boolean and not the tree, which is rebuilt
   // on every frame of a sidebar resize.
@@ -286,8 +289,9 @@ const DisplayChromeBase = observer(function DisplayChromeBase<
           model={model}
           Loading={Loading}
           visible={phase === 'loading' || phase === 'canceled'}
-          // nothing painted yet, so nothing for the indicator to flash over
-          immediate={!drawn}
+          // nothing on screen, so nothing for the indicator to flash over; data
+          // drawn under the previous settings is on screen and not `painted`
+          immediate={!drawn && !model.canvasDrawn}
         />
         {/* The bottom-right corner, shared by the status chip and the
             display's own control row, which portals in through the context

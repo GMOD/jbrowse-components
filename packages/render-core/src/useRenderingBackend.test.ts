@@ -1,9 +1,12 @@
+import { StrictMode } from 'react'
+
 import { act, renderHook } from '@testing-library/react'
 
 import { onDeviceLost } from './gpuDevice.ts'
 import { RECOVERY_WINDOW_MS } from './recoveryBudget.ts'
 import {
   CONTEXT_LOST_REPORT_GRACE_MS,
+  createGpuDeviceLostError,
   isGpuContextLostError,
   OFFSCREEN_RELEASE_BAND,
   useRenderingBackend,
@@ -375,6 +378,138 @@ describe('useRenderingBackend', () => {
       await wait(30_000)
     }
     expect(factory).toHaveBeenCalledTimes(3)
+  })
+
+  // Mount with a canvas and lose its context, up to the banner, whose render
+  // takes the canvas off the page.
+  async function mountAndLose(
+    factory: ReturnType<typeof createMockFactory>,
+    model: ReturnType<typeof createReactiveModel>,
+  ) {
+    const canvas = document.createElement('canvas')
+    const hook = renderHook(() => useRenderingBackend(factory, model))
+    act(() => {
+      hook.result.current.canvasRef(canvas)
+    })
+    await act(async () => {})
+    act(() => {
+      canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+    })
+    await wait(CONTEXT_LOST_REPORT_GRACE_MS)
+    expect(isGpuContextLostError(model.renderError)).toBe(true)
+    return { ...hook, canvas }
+  }
+
+  test('a loss reported before an unmount recovers on the next mount', async () => {
+    const factory = createMockFactory()
+    const model = createReactiveModel()
+    const { unmount } = await mountAndLose(factory, model)
+    unmount()
+
+    renderHook(() => useRenderingBackend(factory, model))
+    await wait(2000)
+    expect(model.renderError).toBeUndefined()
+  })
+
+  test('mounts too brief for the backoff to fire spend no attempt', async () => {
+    const factory = createMockFactory()
+    const model = createReactiveModel()
+    const { unmount } = await mountAndLose(factory, model)
+    unmount()
+    for (let i = 0; i < 5; i++) {
+      const brief = renderHook(() => useRenderingBackend(factory, model))
+      await wait(300)
+      brief.unmount()
+    }
+
+    renderHook(() => useRenderingBackend(factory, model), {
+      wrapper: StrictMode,
+    })
+    await wait(1000)
+    expect(model.renderError).toBeUndefined()
+  })
+
+  test('a canvas that initializes after a give-up answers the next loss', async () => {
+    const model = createReactiveModel()
+    const mount = async () => {
+      const factory = jest.fn(createMockFactory())
+      const hook = renderHook(() => useRenderingBackend(factory, model))
+      act(() => {
+        hook.result.current.canvasRef(document.createElement('canvas'))
+      })
+      await act(async () => {})
+      return { factory, hook }
+    }
+    const { hook } = await mount()
+    for (let i = 0; i < 3; i++) {
+      await act(async () => {
+        simulateDeviceLost()
+      })
+    }
+    expect(isGpuContextLostError(model.renderError)).toBe(true)
+    hook.unmount()
+
+    const { factory } = await mount()
+    expect(model.renderError).toBeUndefined()
+    await act(async () => {
+      simulateDeviceLost()
+    })
+    expect(factory).toHaveBeenCalledTimes(2)
+  })
+
+  test('a display that gave up stays given up across mounts', async () => {
+    const factory = jest.fn(createMockFactory())
+    const model = createReactiveModel()
+    const { canvas, rerender, unmount } = await mountAndLose(factory, model)
+    for (let i = 0; i < 2; i++) {
+      rerender()
+      await wait(2000)
+      expect(model.renderError).toBeUndefined()
+      act(() => {
+        canvas.dispatchEvent(
+          new Event('webglcontextlost', { cancelable: true }),
+        )
+      })
+      await wait(CONTEXT_LOST_REPORT_GRACE_MS)
+    }
+    rerender()
+    expect(factory).toHaveBeenCalledTimes(3)
+    unmount()
+
+    renderHook(() => useRenderingBackend(factory, model))
+    await wait(120_000)
+    expect(isGpuContextLostError(model.renderError)).toBe(true)
+    expect(factory).toHaveBeenCalledTimes(3)
+  })
+
+  test('a canvas kept through the error rebuilds once on the next mount', async () => {
+    const model = createReactiveModel()
+    const { unmount } = await mountAndLose(createMockFactory(), model)
+    unmount()
+
+    const factory = jest.fn(createMockFactory())
+    const { result } = renderHook(() => useRenderingBackend(factory, model))
+    act(() => {
+      result.current.canvasRef(document.createElement('canvas'))
+    })
+    await act(async () => {})
+    expect(model.renderError).toBeUndefined()
+
+    const unrelated = new Error('out of memory')
+    model.setRenderError(unrelated)
+    await wait(30_000)
+    expect(factory).toHaveBeenCalledTimes(1)
+    expect(model.renderError).toBe(unrelated)
+  })
+
+  test('a lost device held from before a mount waits for Retry', async () => {
+    const model = createReactiveModel()
+    const error = createGpuDeviceLostError()
+    model.setRenderError(error)
+    renderHook(() => useRenderingBackend(createMockFactory(), model))
+
+    await wait(30_000)
+    expect(model.renderError).toBe(error)
   })
 
   test('does not auto-recover a non-context render error', async () => {

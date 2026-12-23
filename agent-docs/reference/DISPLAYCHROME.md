@@ -119,8 +119,8 @@ return. Watch for destructuring a throwing getter beside the flag that gates it
 
 ### Wait signals
 
-**Do not** wait on `LoadingOverlay` text: it keeps the literal `"Loading"` in the
-DOM at `opacity:0`, so a `textContent` check is always true.
+**Do not** wait on `LoadingOverlay` text: it is the status message while one is
+set, it changes per phase, and an embedder's overlay set words its own.
 
 - `data-testid="loading-overlay"` **absent** → data finished **fetching**
   (`waitForLoadingToComplete`). `waitForDataLoaded` waits instead for

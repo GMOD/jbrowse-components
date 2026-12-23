@@ -92,6 +92,7 @@ const CHROME_OPTIONAL = [
   'advanceAnimation',
   'animating',
   'cancelFetchByUser',
+  'canvasDrawn',
   'clustered',
   'endAnimation',
   'fetchCanceled',

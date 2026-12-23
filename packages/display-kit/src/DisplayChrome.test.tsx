@@ -533,7 +533,7 @@ describe('context-lost Canvas2D escape hatch', () => {
   })
 })
 
-// The scrim's `immediate` is `!painted`, so it flips in the middle of a load
+// The scrim's `immediate` is "nothing on screen yet", so it flips in the middle of a load
 // that started before first paint — region 1 drawn, regions 2..n still fetching,
 // phase still `loading` throughout. `immediate` must BYPASS the 250ms anti-flash
 // delay, not restart it; `LoadingOverlay` used to feed `!immediate` into the
@@ -582,6 +582,24 @@ describe('the loading scrim spans one continuous load', () => {
     act(() => {
       model.setLoadingCondition(true)
     })
+    expect(queryByTestId('loading-overlay')).toBeNull()
+
+    act(() => {
+      jest.advanceTimersByTime(250)
+    })
+    expect(queryByTestId('loading-overlay')).not.toBeNull()
+  })
+
+  test('a settings refetch over the previous settings data waits it out too', () => {
+    const model = TestChromeModel.create({})
+    model.setCanvasDrawn(true)
+    const { getByTestId, queryByTestId } = renderChrome(model)
+
+    act(() => {
+      model.setPaintSuperseded(true)
+      model.setLoadingCondition(true)
+    })
+    expect(getByTestId('probe-display').dataset.displayDrawn).toBe('false')
     expect(queryByTestId('loading-overlay')).toBeNull()
 
     act(() => {
