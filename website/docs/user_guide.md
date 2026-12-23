@@ -160,6 +160,7 @@ How to drive JBrowse once it is running. New here? Start with the
 
 - [](/docs/tutorials/methylation)
 - [](/docs/tutorials/bisulfite)
+- [](/docs/tutorials/chipseq_peaks)
 - [](/docs/tutorials/chromhmm)
 - [](/docs/tutorials/scrna_pseudobulk)
 - [](/docs/tutorials/alphagenome)

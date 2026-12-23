@@ -104,6 +104,23 @@ Page: https://jbrowse.org/jb2/docs/tutorials/cancer_sv/
 - https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta
 - https://zenodo.org/api/records/4716169/files/truthset_somaticSVs_COLO829_hg38lifted.vcf
 
+## ChIP-seq, ATAC-seq and CUT&RUN signal and peaks
+
+Draw treatment and control signal on one axis with the called peaks under it, compare two conditions, and find a peak the control explains
+
+Page: https://jbrowse.org/jb2/docs/tutorials/chipseq_peaks/
+
+- https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb
+- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+- https://jbrowse.org/demos/chipseq_peaks/config.json
+- https://jbrowse.org/demos/chipseq_peaks/gr_dex.chr17.bw
+- https://jbrowse.org/demos/chipseq_peaks/gr_untreated.chr17.bw
+- https://jbrowse.org/demos/chipseq_peaks/input_dex.chr17.bw
+- https://jbrowse.org/demos/chipseq_peaks/input_untreated.chr17.bw
+- https://jbrowse.org/ucsc/hg38/hg38.cytoBand.txt.gz
+- https://jbrowse.org/ucsc/hg38/hg38.sequence_report.tsv
+- https://jbrowse.org/ucsc/hg38/ncbiRefSeqSelect.gff.gz
+
 ## Chromatin states across many cell types
 
 Merge one ChromHMM segmentation per cell type into a single track with a row per cell type, then narrow it to the cell types you want to compare

@@ -25,6 +25,19 @@ out to be background.
   bedtools, MACS3, `bedGraphToBigWig` and `node`.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,samtools,bedtools,macs3,bedGraphToBigWig,node -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install tabix samtools bedtools nodejs
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge htslib samtools bedtools macs3 \
+  ucsc-bedgraphtobigwig nodejs
+# or Linux x86_64 binaries for the tools apt lacks
+wget -P ~/.local/bin \
+  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig
+chmod +x ~/.local/bin/bedGraphToBigWig
+```
+
 <!-- END GENERATED TUTORIAL_INSTALL htslib,samtools,bedtools,macs3,bedGraphToBigWig,node -->
 
 ## The data

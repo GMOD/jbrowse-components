@@ -57,7 +57,10 @@ Named BED columns past `name`/`score`/`strand` (`itemRgb`, `thickStart`, ...)
 are only guaranteed for BED12 or a track with an `autoSql`/`columnNames`. For a
 BED7-BED11 file JBrowse cannot know what the extra columns mean, so it exposes
 them generically as `field6`, `field7`, ... and `feature.itemRgb` reads as
-`undefined` in a jexl callback. Set `columnNames` to refer to them by name.
+`undefined` in a jexl callback. Set `columnNames` to refer to them by name. A
+`.narrowPeak` or `.broadPeak` file needs neither: its columns are read as
+`signalValue`, `pValue`, `qValue` and `peak`, the summit's offset from the
+start.
 
 :::
 

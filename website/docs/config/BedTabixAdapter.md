@@ -1,13 +1,15 @@
 ---
 id: bedtabixadapter
 title: BedTabixAdapter
-description: "Reads bgzip-compressed, tabix-indexed BED files."
+description: "Reads bgzip-compressed, tabix-indexed BED files. A .narrowPeak.gz or .broadPeak.gz has its columns named signalValue, pValue, qValue and peak, the summit's offset from the start."
 sidebar_label: Adapter -> BedTabixAdapter
 ---
 
 Auto-generated from the config schema in the source. See the [config guide](/docs/config_guide) for concepts. Provided by the `bed` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/bed/src/BedTabixAdapter/configSchema.ts).
 
-Reads bgzip-compressed, tabix-indexed BED files.
+Reads bgzip-compressed, tabix-indexed BED files. A `.narrowPeak.gz` or
+`.broadPeak.gz` has its columns named `signalValue`, `pValue`, `qValue` and
+`peak`, the summit's offset from the start.
 
 ## Example usage
 
