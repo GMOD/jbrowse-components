@@ -1,8 +1,6 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
 import RpcMethodTypeWithRenameRegions from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegions'
 
-import { readSiteGenotypes } from '../shared/siteGenotypes.ts'
-
 import type { RowSite, SiteGenotypesRead } from '../shared/siteGenotypes.ts'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { Region } from '@jbrowse/core/util'
@@ -29,6 +27,7 @@ export class MultiSampleVariantGetSiteGenotypes extends RpcMethodTypeWithRenameR
       ...args,
       pluginManager: this.pluginManager,
     })
+    const { readSiteGenotypes } = await import('../shared/siteGenotypes.ts')
     return readSiteGenotypes(adapter, args.sites, args.regions, args)
   }
 }

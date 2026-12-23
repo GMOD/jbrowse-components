@@ -222,9 +222,8 @@ export const msaSpecs: ScreenshotSpec[] = [
               '[data-panel-id]:has([data-testid="msa_canvas"]) button[aria-label="Panel menu"]',
           },
           { type: 'click', text: 'Maximize panel' },
-          // A bare `Zoom` text would match the genome view's "Zoom on scroll".
-          { type: 'click', selector: '[data-testid="view_menu"]' },
-          { type: 'click', selector: '[role="menuitem"]::-p-text(Zoom)' },
+          { type: 'click', selector: 'button[aria-label="Menu"]' },
+          ...menuCascade(['View', 'Zoom', 'Fit width']),
           { type: 'click', text: 'Fit width' },
           // the domain key would cover the alignment's right-hand columns
           // (open, it lists ~30 entries whose colors repeat, so it names no

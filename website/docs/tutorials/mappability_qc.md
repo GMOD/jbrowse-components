@@ -355,7 +355,7 @@ The script measures a locus added to its `LOCI` list the same way.
 - [](/docs/tutorials/pangenome_hprc)
 - [](/docs/user_guides/alignments_track)
 - [](/docs/tutorials/genomes_synteny)
-- [](/docs/tutorials/read_marks)
+- [](/docs/config_guides/mark_display_examples)
 
 ## Citations
 

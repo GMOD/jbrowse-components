@@ -17,13 +17,9 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.22, 0.78],
   },
   quickstart_desktop: {
-    // The Desktop landing screen. Every other figure on the page is an empty
-    // volvox view or a dialog over one — the page walks through opening data, so
-    // its captures are mid-flow; the front door is the one frame that reads as
-    // "this is Desktop" on a card.
-    src: 'desktop-landing.png',
-    band: [0, 0.5],
-    position: 'center',
+    src: 'desktop-quickstart.png',
+    band: [0.2, 0.9],
+    position: 'left',
   },
   agent_synteny: {
     // The X region: two reverse blocks crossing, forward alignment red on both
@@ -36,30 +32,18 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   alphagenome: {
-    // TAL1's gene model over the four predicted accessibility rows on one
-    // axis: K562 dense, GM12878 nearly flat.
-    src: 'alphagenome/accessibility_shared_axis.png',
+    // the three difference rows under TAL1
+    src: 'alphagenome/variant_difference.png',
     caption:
-      "AlphaGenome's predicted ATAC and DNase accessibility at TAL1 in K562 and GM12878 cells.",
-    band: [0.19, 0.91],
+      "AlphaGenome's predicted effect of a leukemia insertion on open chromatin, RNA and H3K27ac at TAL1.",
+    band: [0.35, 0.99],
+    xband: [0.45, 1],
     position: 'center',
-  },
-  alphagenome2_singlecell: {
-    // The seven cell-type sections over ETS2, red in the two myeloid ones and
-    // white in the five lymphoid ones.
-    src: 'alphagenome2/ets2_expression_effects.png',
-    caption:
-      "AlphaGenome 2's predicted effect of an IBD variant on ETS2 in seven ileum immune cell types.",
-    band: [0.34, 0.56],
-    position: 'left',
-  },
-  display_settings: {
-    src: 'display_settings_url_snapshot.png',
-    band: [0.3, 1],
   },
   embed_linear_genome_view: {
     src: 'embed_linear_genome_view/final.png',
-    band: [0.06, 0.56],
+    band: [0.03, 0.7],
+    position: 'left',
   },
   analyze_trio: {
     // the haplotype rows and their framed pairs, starting at the connector
@@ -154,11 +138,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'left',
   },
   chromhmm: {
-    // the 127-epigenome state heatmap, not the gene lane above it
-    src: 'chromhmm.png',
+    // the six rows, not the gene lane above them
+    src: 'chromhmm_hoxa_fibroblasts.png',
     caption:
-      'ChromHMM chromatin states for the Roadmap epigenomes around PAX5.',
-    band: [0.32, 1],
+      'ChromHMM chromatin states over HOXA in lung fibroblasts, foreskin fibroblasts and stem cells.',
+    band: [0.62, 0.99],
     position: 'left',
   },
   scrna_pseudobulk: {
@@ -294,45 +278,22 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.22, 0.58],
     xband: [0.62, 0.97],
   },
-  tp53_structures: {
-    // The 1TUP canvas below its callout: p53 on the DNA with R248 and its
-    // contacts in magenta.
-    src: 'protein/tp53_hotspot.png',
-    band: [0.26, 0.75],
-    xband: [0.6, 0.975],
-    position: 'center',
-  },
   protein_variants_sickle_cell: {
-    src: 'protein/hbb_codon_hover.png',
+    // panel C: Val6 in the next molecule's pocket
+    src: 'protein/hbb_e6v.png',
     caption:
-      'The HBB sickle-cell codon in the gene, an ortholog alignment and the 2HBS structure.',
-    band: [0.33, 0.9],
-    xband: [0.6, 0.98],
+      'The HBB sickle codon above wild-type and sickle hemoglobin (PDB 2HHB and 2HBS).',
+    band: [0.5, 0.95],
+    xband: [0.55, 0.98],
     position: 'center',
   },
   protein_variants_dog_myelopathy: {
     src: 'protein/sod1_dog10k.png',
     caption:
-      'Dog10K genotypes at SOD1 E40K, with an ortholog alignment and the 7WX0 structure.',
-    band: [0.2, 0.7],
-    xband: [0.62, 0.98],
-    position: 'center',
-  },
-  protein_variants_kras: {
-    src: 'protein/kras_domains_three_views.png',
-    caption:
-      'KRAS codons 12, 13 and 61 in the gene, an ortholog alignment and the 6OIM structure.',
-    band: [0.4, 0.85],
-    xband: [0.62, 0.98],
-    position: 'center',
-  },
-  protein_variants_btg2: {
-    src: 'protein/btg2_v141m.png',
-    caption:
-      'BTG2 codons 80 and 141 in the gene, an ortholog alignment and the AlphaFold model.',
-    band: [0.4, 0.85],
-    xband: [0.62, 0.98],
-    position: 'center',
+      'Dog10K genotypes at SOD1 E40K, one row per wolf, village dog or breed dog.',
+    band: [0.19, 0.6],
+    xband: [0, 0.72],
+    position: 'left',
   },
   protein_variants_met_exon14: {
     // panel A's DNA reads and junction arcs, where the skip shows
@@ -449,16 +410,12 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0, 0.55],
   },
   pangenome_ecoli: {
-    // Per-strain presence/absence, the projection that replaced the genotype
-    // matrix on this card. Framed past the app chrome and
-    // coordinate ruler, row labels kept on the left. The source figure now
-    // carries the aggregate depth curve above those rows, and the band takes in
-    // the bottom of it: a dark curve over four blue rows is a card with a shape,
-    // where the rows alone were a flat blue rectangle.
-    src: 'pangenome/pav.png',
+    // the NCTC86 and IAI39 rows, with the inverted ribbon between them
+    src: 'pangenome/pggb_rows_yih.png',
     caption:
-      'E. coli K12 genes with the pggb pangenome depth of five strains and presence per strain.',
-    band: [0.29, 1],
+      'The yih genes in five E. coli strains, moved and inverted in one of them.',
+    band: [0.52, 0.96],
+    xband: [0.01, 0.75],
     position: 'left',
   },
   genomes_synteny: {
@@ -471,12 +428,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.28, 0.95],
   },
   genomes_basics: {
-    // phyloP bars over the top of the 470-way alignment they were scored from
-    src: 'genomes_basics/multiz_alignment.png',
+    // the two histone tracks' rows over the promoter
+    src: 'genomes_basics/promoter_regulation.png',
     caption:
-      'TP53 at single-base zoom, with the protein translation, phyloP and the 470-way mammal alignment.',
-    band: [0.27, 0.72],
-    xband: [0.05, 0.95],
+      'TP53 on hg38 with regulation tracks from the genomes.jbrowse.org catalog.',
+    band: [0.49, 0.88],
+    xband: [0.3, 0.98],
+    position: 'center',
   },
   pangenome_hprc: {
     // GRCh38 and the two haplotypes under it, with the ribbons between them,
@@ -548,22 +506,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0, 0.7],
   },
   pangenome_celegans: {
-    // peel-1 and zeel-1 over the callset's alleles without the element, row
-    // labels cut.
-    src: 'pangenome/worm_peel1.png',
-    band: [0.1, 0.45],
-    xband: [0.1, 0.9],
-    position: 'center',
+    // N2's row and CB4856's, which lacks the two colored genes
+    src: 'pangenome/worm_peel1_rows.png',
+    band: [0.28, 0.97],
+    position: 'left',
   },
-  // The HAL projected onto K12 as a MAF: the coverage band and one colored row
-  // per strain, under the K12 gene lane. It used to be this tutorial's variant
-  // matrix, deliberately echoing the pggb card — but the two cards then read as
-  // the same genotype grid, and the base-level MAF is the projection only the
-  // Cactus pipeline has. Frame the conservation band down through the strain
-  // rows, left half only so their labels stay in — NOT from the gene lane down,
-  // which is what [0.4, 0.98] did: three gene bars over a lot of white filled
-  // half the card, and the alignment rows the card is about were a thin strip at
-  // the bottom.
   pangenome_cattle: {
     // The KIT window from the variants track down: the breed-labelled genotype
     // matrix with its solid alt-allele block, over the graph's deletion arc and
@@ -575,11 +522,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'left',
   },
   pangenome_cactus: {
-    // The K12 genes over the graph's MAF rows, strain names kept, up to where
-    // the other four strains drop out.
-    src: 'pangenome_cactus/maf.png',
-    caption: 'Five E. coli strains aligned to K12 by Minigraph-Cactus.',
-    band: [0.33, 1],
+    // K12's row and CFT073's, the lac genes with a gap on either side
+    src: 'pangenome_cactus/rows_lac.png',
+    caption: 'The genes around the lac operon in two of five E. coli strains.',
+    band: [0.3, 0.75],
+    xband: [0.01, 0.95],
     position: 'left',
   },
   // The genome-wide TCGA-BRCA CNV cohort matrix with the recurrence track
@@ -617,21 +564,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     caption: 'Copy number for eight samples at the human amylase (AMY) genes.',
     band: [0.24, 1],
   },
-  // The partitioned track, which is the page's whole result, from its track
-  // header down. Anchored left because the class names down the gutter are the
-  // half that says what happened — the same window packed into one lane is the
-  // top part of the same figure.
-  //
-  // The band is into the COMPOSED figure, whose two equal-height parts are the
-  // colored form over the partitioned one, so the lower part starts at 0.5 and
-  // the 0.42 that used to skip the app header is 0.71 here.
-  repeatmasker_classes: {
-    src: 'cookbook_color_by_type_two_ways.png',
-    caption:
-      'RepeatMasker at human 17q21, as one row and as a row per repeat class.',
-    band: [0.71, 1],
-    position: 'left',
-  },
   gene_density: {
     // The four whole-chromosome bands, below the app header and the view's
     // toolbar: the gene and Alu bands sharing their peaks is the card.
@@ -651,22 +583,64 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.45, 0.97],
     xband: [0.415, 0.648],
   },
-  alu_age: {
-    // The binned frame below the app header and the view's toolbar: the grey
-    // count over the young share turning from red to blue is the card.
-    src: 'alu_age/binned.png',
+}
+
+export interface ExtraDemoSpec extends ThumbSpec {
+  title: string
+  caption: string
+}
+
+// Demos page figures no tutorial shows, under a section of their own.
+export const PROTEIN_DEMO_SPECS: Record<string, ExtraDemoSpec> = {
+  tp53_y220c: {
+    src: 'protein/tp53_y220c.png',
+    title: 'TP53 Y220C',
     caption:
-      'Alu copies along human chromosome 1, and the share of them in the AluY subfamily.',
-    band: [0.3, 0.98],
+      'The Y220C change opens a pocket in p53 that the drug rezatapopt fills.',
   },
-  read_marks: {
-    // The depth dip and the red and tan rows that span the deletion, with
-    // both callout pills in frame.
-    src: 'read_marks/depth.png',
+  kras_g12c: {
+    src: 'protein/kras_g12c.png',
+    title: 'KRAS G12C',
+    caption: 'Sotorasib bound to Cys12 of KRAS, beside the wild type.',
+  },
+  brca1_m1775r: {
+    src: 'protein/brca1_m1775r_pocket.png',
+    title: 'BRCA1 M1775R',
     caption:
-      "NA12878's reads at a one-copy deletion in EFCAB8: depth halves, and the pairs and split reads spanning it run across the gap.",
-    band: [0.38, 0.8],
-    xband: [0.28, 0.93],
-    position: 'center',
+      "BRCA1's peptide-binding pocket in wild type and M1775R, under function scores for each change.",
+  },
+  cftr_f508: {
+    src: 'protein/cftr_f508.png',
+    title: 'CFTR F508del',
+    caption:
+      'Phe508, the residue the common cystic fibrosis deletion removes, on the CFTR channel.',
+  },
+  apoe_e4: {
+    src: 'protein/apoe_e4.png',
+    title: 'APOE ε4',
+    caption:
+      "Alzheimer's disease association at APOE, above the ε3 and ε4 forms of the protein.",
+  },
+  f5_leiden: {
+    src: 'protein/f5_leiden.png',
+    title: 'Factor V Leiden',
+    caption:
+      'Venous thromboembolism association at F5, above Arg506 in the protease that cuts it.',
+  },
+  snca_e46k: {
+    src: 'protein/snca_e46k.png',
+    title: 'SNCA E46K',
+    caption: 'One layer of the α-synuclein fibril in wild type and E46K.',
+  },
+  ccr5_delta32: {
+    src: 'protein/ccr5_delta32.png',
+    title: 'CCR5 Δ32',
+    caption:
+      'Reads from people with two, one and no copies of Δ32, above what the deletion removes from CCR5.',
+  },
+  ccr5_delta32_gene: {
+    src: 'protein/ccr5_delta32_gene.png',
+    title: 'CCR5 Δ32 as its own assembly',
+    caption: 'The CCR5 gene on hg38 aligned to the Δ32 allele.',
   },
 }

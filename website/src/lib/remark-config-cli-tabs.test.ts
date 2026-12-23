@@ -73,7 +73,7 @@ function cliPanel(html: string) {
   return html.slice(start, html.indexOf('data-tab-kind=', start + 1))
 }
 
-const CLI_GUIDE = 'See [JBrowse CLI with Desktop](/docs/tutorials/cli_desktop/).'
+const CLI_GUIDE = 'See [JBrowse web quick start](/docs/quickstart_web/).'
 
 test('each CLI tab says which config.json the command edits', () => {
   expect(cliPanel(render('addtrack').html)).toContain(

@@ -9,19 +9,14 @@ guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---
 
-A gene finder run on a genome returns thousands of gene models, and most of them
-agree with the existing annotation. A person has to look at each model that
-disagrees, such as two genes predicted as one, a gene with different exons, or a
-gene where nothing was annotated. We compare the predictions of Tiberius, a
-deep-learning gene finder, with GENCODE on human chr22, and turn the
-disagreements into a review page that links each one back into JBrowse. We:
+A gene finder returns thousands of gene models, and most of them agree with the
+annotation a genome already has. The rest need a person to look: two genes
+predicted as one, a gene with different exons, or a gene where nothing was
+annotated. We compare the predictions of Tiberius, a deep-learning gene finder,
+with GENCODE on human chromosome 22, and build a review page with a picture and
+an **Open in JBrowse** link for each disagreement.
 
-- load the predictions and GENCODE as two gene tracks over a model that merges
-  two genes
-- sort every model against GENCODE into classes and build the static review
-  page, with a JBrowse capture and an **Open in JBrowse** link per model
-- review the cards, and read the Disagreements track the pipeline adds under
-  each prediction
+<Figure src="/img/gene_prediction_merge.png" caption="One Tiberius model spans IL17REL and TTLL8, which GENCODE annotates as two genes." />
 
 The pipeline is
 [cmdcolin/gene-review-portal](https://github.com/cmdcolin/gene-review-portal),
@@ -95,7 +90,8 @@ annotations. Each annotation is a GFF3
 ```
 
 GENCODE's GFF3 also has region features that would draw as a bar above the
-genes, so the `geneLike` filter keeps the genes and their transcripts:
+genes, so the `geneLike` filter keeps the genes and their transcripts. Its genes
+have a `gene_name` and no `Name`, so `labels.name` labels them by symbol:
 
 ```json addtrack loc=chr22:49,987,402-50,067,759
 {
@@ -103,15 +99,15 @@ genes, so the `geneLike` filter keeps the genes and their transcripts:
   "name": "Gencode v47",
   "uri": "https://jbrowse.org/genomes/GRCh38/gencode/gencode.v47.chr_patch_hapl_scaff.annotation.sorted.gff3.gz",
   "assemblyNames": ["hg38"],
-  "displayDefaults": { "filter": ["geneLike"] }
+  "displayDefaults": {
+    "filter": ["geneLike"],
+    "labels": { "name": "gene_name" }
+  }
 }
 ```
 
-Open the two annotations together at `chr22:49,987,402-50,067,759`. GENCODE's
-gene features have `gene_name` and no `Name`, so the track labels them by
-accession, `ENSG00000188263` for _IL17REL_ and `ENSG00000138892` for _TTLL8_.
-
-<Figure src="/img/gene_prediction_merge.png" caption="One Tiberius model spans IL17REL and TTLL8, which GENCODE annotates as two genes." />
+Open the two annotations together at `chr22:49,987,402-50,067,759` for the view
+at the top of the page.
 
 ## Build the review portal with make-portal.mjs
 

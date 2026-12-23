@@ -1,24 +1,21 @@
 ---
-title: AlphaGenome predictions
+title: Predict what a noncoding variant does with AlphaGenome
+sidebar_label: AlphaGenome predictions
 description:
-  Predict expression, accessibility, splicing and 3D contacts over a locus, then
-  score a variant against the reference
+  Ask AlphaGenome what a variant does to expression, open chromatin and splicing
+  in a cell type, and draw predictions from its API along the genome
 guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---
 
-AlphaGenome reads a megabase of DNA and predicts where it is transcribed, where
-the chromatin is open, how it splices, and how it folds. Given a window of
-reference sequence and a cell type, it predicts the RNA-seq, DNase, ATAC, CAGE,
-PRO-cap and ChIP-seq signal an experiment would produce there, plus splice
-junctions and a contact map. After one base changes, a second prediction differs
-from the first by the variant's predicted effect. At _TAL1_ we:
+Most variants fall outside protein-coding sequence, where it is hard to tell
+what they do. AlphaGenome is a model that reads a megabase of DNA and predicts
+the expression, open chromatin and splicing an experiment would measure there,
+so predicting twice, with and without a variant, shows what the variant changes.
+We ask it about a 12-base insertion found in Jurkat, a T-cell leukemia line, 7
+kb upstream of the oncogene _TAL1_.
 
-- install the AlphaGenome plugin and request predictions as tracks for two cell
-  lines
-- stack the prediction tracks that share units on one axis
-- view the predicted splice junctions and the contact map over the window
-- score a variant against the reference and view its predicted effect as tracks
+<Figure caption="The insertion's predicted effect in blood progenitor cells, changed minus reference. Open chromatin (DNase), TAL1 RNA and the active mark H3K27ac all rise." src="/img/alphagenome/variant_difference.png" />
 
 :::caution Experimental
 
@@ -29,63 +26,29 @@ model's output. We welcome your [feedback](/contact).
 
 ## Prerequisites
 
-- the AlphaGenome plugin, for the adapters these tracks use, the query panel and
-  the variant right-click item. In your own JBrowse,
-  [load it by URL](#install-the-alphagenome-plugin); the sessions below already
-  load it
+- the AlphaGenome plugin. The session links below already load it, and
+  [Use the plugin in your own JBrowse](#install-the-alphagenome-plugin) covers
+  yours
 
 ## The data
 
-We ran two predictions over the _TAL1_ locus against
-[AlphaGenome](https://www.alphagenomedocs.com/) and stored them under stable
-tokens, following the AlphaGenome team's
-[worked example](https://www.alphagenomedocs.com/colabs/example_analysis_workflow.html).
-The window is a megabase centered on _TAL1_, which is on in K562, an
-erythroleukemia line, and off in GM12878, a lymphoblastoid line.
-
-Nothing to download: the plugin reads both stored predictions by URL. To use
-your own variants, swap `uri` for a VCF or BED, as
-[Ask AlphaGenome for a prediction](#ask-alphagenome-for-a-prediction) shows, and
-the query panel requests a prediction for any hg38 locus you open.
+Nothing to download. We ran two predictions around _TAL1_ and stored them,
+following the AlphaGenome team's
+[worked example](https://www.alphagenomedocs.com/colabs/example_analysis_workflow.html),
+so the two requests below return at once when you enter them as written. To use
+your own variants, swap the variant track's `uri` for a VCF or BED.
 
 <details>
-<summary>The files</summary>
+<summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                                                               | File                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| The reference prediction over chr1:46,700,048..47,748,623, all output types, K562 and GM12878                                            | [demo-tal1-interval](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-interval)         |
-| The variant prediction over chr1:46,702,371..47,750,946, for the Jurkat insertion upstream of _TAL1_ in CD34+ common myeloid progenitors | [demo-tal1-variant-cd34](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-variant-cd34) |
+| What it is                                                                    | File                                                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| The variant prediction, for the insertion in CD34+ common myeloid progenitors | [demo-tal1-variant-cd34](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-variant-cd34) |
+| The reference prediction, all output types, for K562 and GM12878              | [demo-tal1-interval](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-interval)         |
 
 </details>
 
-## Install the AlphaGenome plugin
-
-The plugin is not in the [plugin store](/docs/user_guides/plugin_store) yet, so
-JBrowse loads it by URL from the `plugins` array in `config.json` (see
-[configuring plugins](/docs/config_guides/plugins)):
-
-```json
-{
-  "plugins": [
-    {
-      "name": "AlphaGenome",
-      "umdUrl": "https://jbrowse.org/demos/alphagenome-plugin/jbrowse-plugin-alphagenome.umd.js"
-    }
-  ]
-}
-```
-
-On [JBrowse Desktop](/docs/quickstart_desktop), add that URL as a
-[custom plugin](/docs/user_guides/plugin_store#a-plugin-not-in-the-store) named
-`AlphaGenome`.
-
-The plugin sends requests to a small service that holds the API key, runs the
-prediction and stores the arrays. The plugin uses the public instance by
-default. To use your own, the page or app that embeds JBrowse calls
-`setApiRoot`, a function the plugin module exports, with the service's root URL;
-`config.json` has no slot for it.[^license]
-
-## Ask AlphaGenome for a prediction
+## Load the genome, the genes and the variants
 
 AlphaGenome predicts from hg38 sequence, so we load that assembly, the RefSeq
 genes and the oncogenic _TAL1_ variants:
@@ -151,111 +114,289 @@ click, and opens the locus with no predictions yet.
 }
 ```
 
-**AlphaGenome predictions…** in the view menu opens the query panel, which takes
-four inputs:
+## Ask what the insertion does
 
-- **what to predict**: any output type, or a preset group
-- **which cell types and tissues**: a search over the biosample catalog. This
-  page uses K562 and GM12878 for the locus, and CD34+ progenitors for the
-  variant
-- **how wide a window**: 16 kb, 100 kb, 500 kb or 1 Mb, centered on the view
-- **a variant**: left empty, the panel predicts the reference
+The variant track holds variants reported in T-cell acute lymphoblastic leukemia
+by [Mansour et al. 2014](https://doi.org/10.1126/science.1259037) and three
+later studies. Right-click one and choose **Predict variant effect with
+AlphaGenome**, which opens the query panel with the variant loaded.
 
-A wide request takes minutes, and the browser polls until it finishes. The
-service keys each request by its content, so repeating a request this page
-already made returns at once.[^rounding]
+<Figure caption="Right-clicking a variant in the oncogenic TAL1 variants track. The last row opens the query panel." src="/img/alphagenome/predict_variant_menu.png" />
 
-The panel adds predictions as session tracks whose adapters read the stored
-arrays through presigned URLs that expire within the hour. A track config copied
-into another session stops loading once they expire, so to share a prediction,
-re-open the panel there and repeat the query, which returns the same stored
-arrays with fresh URLs.
+The Jurkat insertion is stacked under others in the track, so type it in. With
+the view still at `chr1:47,189,833-47,259,832`, where the session opened, fill
+in the panel:
 
-## Stack two cell lines' TAL1 expression on one axis
+- Under **What to predict**, click **Everything**.
+- Remove the K562 chip from the cell types and add "common myeloid progenitor,
+  CD34-positive".
+- Leave the window at **1 Mb**. It is centered on the view.
+- Click **type one in**, enter `chr1:47239296 C>CCGTTTCCTAACC` and click
+  **Use**. With several variants listed, the highlighted one is predicted.
+- Click **Predict variant effect**.
 
-Open the list of a finished prediction's tracks, often thousands, and stack two
-on one axis:
+That is the request we stored, so the result comes back at once. Any other
+choice of outputs, cell types, window or variant makes a live call, which takes
+minutes.[^rounding]
 
-- Type `polyA plus` into the list's filter.
-- Tick K562 and GM12878.
-- Click **Add 2 selected** to put both in one multi-wiggle track on a shared
-  y-axis.
+## Read the effect as difference rows
 
-The panel stacks any tracks in the same units this way. For one track per pick,
-untick **Stack on a shared scale**.
+Each assay comes back as two tracks: the reference and changed curves together,
+and a difference row, where positive is a gain from the insertion.[^mapping]
 
-<Figure caption="Predicted polyA plus RNA-seq on one y-axis: TAL1 is expressed in K562 and nearly silent in GM12878, while STIL, at the right, is expressed in both." src="/img/alphagenome/expression_two_cell_lines.png" />
+- Add the CD34+ DNase, polyA plus RNA-seq and H3K27ac tracks from the list.
+- Zoom to _TAL1_ and the insertion, and close the tracks with both curves, which
+  leaves the three difference rows.
+- Untick **Y axis... → Clip extreme outliers** on the DNase row, because the
+  default clipping flattens the gain at the insertion.
 
-## Compare accessibility in both cell lines
+These are the rows of the figure at the top of the page. The model predicts that
+the insertion opens a new regulatory site, and that _TAL1_ goes up with it.
 
-Add four accessibility rows to the prediction:
+The tracks read the stored results through URLs that expire within the hour. To
+share a prediction, repeat the query in the other session, which returns the
+same results with fresh URLs.
 
-- Type `DNase` into the track filter and tick K562 and GM12878.
-- Type `ATAC` and tick both again; the ticks stay set when the filter changes.
-- Click **Add 4 selected** to put all four in one track on one axis.
+## Compare cell types without a variant
 
-<Figure caption="Predicted ATAC and DNase on one shared y-axis: K562 (blue, green) is open across TAL1 and the region upstream of it, while GM12878 (orange, pink) barely opens." src="/img/alphagenome/accessibility_shared_axis.png" />
+A request with no variant shows how a gene differs between cell types. _TAL1_ is
+on in K562, an erythroleukemia line, and off in GM12878, a B-cell line.
 
-## Add each cell line's splice junctions as arcs
+- Close the tracks of the variant prediction, go back to
+  `chr1:47,189,833-47,259,832` and choose **AlphaGenome predictions…** in the
+  view menu.
+- Click **Everything**, add GM12878 beside K562, and keep the 1 Mb window. Click
+  **clear all** in the variant box, then **Predict this locus**. This is the
+  other request we stored.
+- Type `polyA plus` into the filter of the result list, tick K562 and GM12878,
+  and click **Add 2 selected**. Tracks in the same units stack in one track on
+  one axis.
 
-Splice junctions come back as arcs joining exons, as in a sashimi plot. Tick the
-K562 and GM12878 polyA junction rows in the track list, filtered as above, add
-them and zoom in to _TAL1_.[^junctions]
+<Figure caption="Predicted RNA-seq on one y-axis. K562 expresses TAL1 and GM12878 does not, while both express STIL, at the right." src="/img/alphagenome/expression_two_cell_lines.png" />
 
-<Figure caption="Predicted splice junctions over TAL1 as arcs joining exons. K562, which expresses TAL1, has junctions across the gene; GM12878, where TAL1 is nearly silent, has none." src="/img/alphagenome/splice_junctions.png" />
+Splice junctions come back as arcs joining exons.[^junctions] Tick both cell
+types' polyA junction rows and zoom in to _TAL1_.
 
-## Add the GM12878 contact map over the window
+<Figure caption="Predicted splice junctions over TAL1. K562 has arcs across the gene and GM12878 has none." src="/img/alphagenome/splice_junctions.png" />
 
-AlphaGenome predicts Hi-C-style contact maps for a set of cell lines, GM12878
-among them. Tick the GM12878 contact map in the track list, filtered as above,
-add it and zoom out to the whole predicted megabase.
+## Load predictions from the API
 
-## Score a TAL1 variant against the reference
+AlphaGenome's Python API returns predictions as arrays, which a script can write
+to files, and AlphaGenome 2 predicts single cell types. Our example is a SNP
+linked to inflammatory bowel disease, rs2836882, 289 kb from the gene _ETS2_,
+following DeepMind's
+[fine-mapping notebook](https://www.alphagenomedocs.com/colabs/v2/finemapping_ets2.html).
+`score_variants` returns one number per gene and cell type, the log fold change
+in expression with the alternate allele over the reference allele. At this SNP
+the alternate allele, A, is the one that protects against the disease, so a
+negative score means the protective allele lowers the gene:
 
-The variant track holds the variants reported in T-cell acute lymphoblastic
-leukemia patients and cell lines by
-[Mansour et al. 2014](https://doi.org/10.1126/science.1259037) and three later
-studies, most of them insertions at one site upstream of _TAL1_. The BED's
-`Study ID` column names the study.
+<!-- from: scripts/build_alphagenome2_singlecell.sh -->
 
-Right-click any variant and choose **Predict variant effect with AlphaGenome**.
-The query panel opens with the variant loaded, and running it predicts the
-window twice, once for the reference and once with the variant.
+```python
+scores = variant_scorers.tidy_scores(
+    model.score_variants(
+        intervals=intervals,
+        variants=variants,
+        variant_scorers=[variant_scorers.RECOMMENDED_VARIANT_SCORERS['SC_GENE_EXPRESSION']],
+        conditions=conds,
+    ),
+    filter_protein_coding=True,
+)
+```
 
-<Figure caption="Right-clicking a variant in the oncogenic TAL1 variants track. The menu's last row opens the query panel with that variant loaded." src="/img/alphagenome/predict_variant_menu.png" />
+Write the scores as a BED with a named header, one line per gene, SNP and cell
+type, and every column becomes a field JBrowse can filter, group and color by
+(tab-separated, shown space-aligned):
 
-The stored prediction is for the **Jurkat** insertion,
-`chr1:47239296 C>CCGTTTCCTAACC`, in CD34+ common myeloid progenitors. To reach
-it, replace K562 in the biosample box with "common myeloid progenitor,
-CD34-positive" and type the insertion into the variant box. Any other variant or
-biosample makes a live API call.
+```text
+#chrom  chromStart  chromEnd  name   score    strand  cell_type   snp
+chr21   38805182    38824955  ETS2   -0.2327  +       Macrophage  rs2836882
+chr21   38805182    38824955  ETS2   -0.2832  +       Monocyte    rs2836882
+chr21   38805182    38824955  ETS2   -0.0023  +       B cell      rs2836882
+```
 
-The panel warns when the variant falls outside the window. In variant mode
-AlphaGenome reports only the junctions the variant could affect, so clear the
-variant to get the whole locus back.
+Turn off the _TAL1_ tracks first, since they hold nothing on this chromosome.
+Then load the credible set, the SNPs that could be behind the association, as a
+variant track:
 
-## Read the Jurkat insertion's effect as difference rows
+```json addtrack loc=chr21:38,700,000..39,330,000
+{
+  "trackId": "ets2_ibd_credible_set",
+  "name": "IBD credible set at chr21q22",
+  "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/ets2/credible_set.vcf.gz",
+  "assemblyNames": ["hg38"]
+}
+```
 
-A variant prediction returns each assay as two tracks: the reference and
-alternate curves together, and a difference row (alternate minus reference)
-where positive is a gain from the insertion.[^mapping] To read the differences:
+The expression track keeps rs2836882's lines, makes a section per cell type and
+colors each gene by its score:
 
-- Add the CD34+ DNase, polyA plus RNA-seq and H3K27ac tracks.
-- Zoom to _TAL1_ and the insertion, and close the reference and alternate tracks
-  to keep the three difference rows.
-- Untick **Y axis... → Clip extreme outliers** on the DNase difference row,
-  because on a row this sparse the default clipping flattens the gain at the
-  insertion.
+```json addtrack loc=chr21:38,700,000..39,330,000
+{
+  "type": "FeatureTrack",
+  "trackId": "ag2_ets2_expression_by_cell_type",
+  "name": "rs2836882 predicted expression effect per gene, by ileum cell type",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "BedTabixAdapter",
+    "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/ets2/expression_effects.bed.gz"
+  },
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "displayId": "ag2_ets2_expression_by_cell_type-LinearMarkDisplay",
+      "height": 300,
+      "filter": [{ "field": "snp", "equal": "rs2836882" }],
+      "facet": {
+        "field": "cell_type",
+        "sort": [
+          "Macrophage",
+          "Monocyte",
+          "B cell",
+          "CD4 T",
+          "CD8 T",
+          "Treg",
+          "NK"
+        ],
+        "transform": [{ "type": "pileup" }]
+      },
+      "encoding": {
+        "color": {
+          "field": "score",
+          "scale": {
+            "type": "linear",
+            "scheme": "redblue",
+            "domainMin": -0.3,
+            "domainMax": 0.3,
+            "domainMid": 0
+          },
+          "legend": { "title": "log fold change" }
+        }
+      },
+      "marks": [{ "mark": "rect" }],
+      "tooltip": "name"
+    }
+  ]
+}
+```
 
-<Figure caption="The Jurkat insertion scored in CD34+ progenitors, alternate minus reference. Predicted accessibility rises at the insertion, TAL1 transcription rises, and H3K27ac rises across the locus. The variants track labels the site Patient_2, the top of the insertions stacked there." src="/img/alphagenome/variant_difference.png" />
+The genes loaded at the start go above it. The figure draws them from UCSC's
+smaller **NCBI RefSeq - RefSeq Curated** track.
+
+<Figure caption="The predicted effect of rs2836882 on each gene, one section per ileum immune cell type. The protective allele lowers ETS2 in macrophages and monocytes." src="/img/alphagenome2/ets2_expression_effects.png" />
+
+To compare the credible set's SNPs in one cell type instead, set `filter` to
+`cell_type` equal to `Macrophage` and `facet` to `snp`.
+
+The same API scores every possible base change in a window, which shows the
+bases the site depends on. The script writes one BigWig per base mutated to, and
+a heatmap stacks them:
+
+```json addtrack loc=chr21:39,094,602..39,094,686
+{
+  "type": "MultiQuantitativeTrack",
+  "trackId": "ag2_ets2_ism",
+  "name": "rs2836882 ISM, ETS2 expression in ileum macrophage, by base mutated to",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "MultiWiggleAdapter",
+    "subadapters": [
+      {
+        "type": "BigWigAdapter",
+        "name": "A",
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_A.bw"
+      },
+      {
+        "type": "BigWigAdapter",
+        "name": "C",
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_C.bw"
+      },
+      {
+        "type": "BigWigAdapter",
+        "name": "G",
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_G.bw"
+      },
+      {
+        "type": "BigWigAdapter",
+        "name": "T",
+        "uri": "https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_T.bw"
+      }
+    ]
+  },
+  "displayDefaults": {
+    "mark": "rect",
+    "height": 80,
+    "encoding": {
+      "y": { "scale": { "domainMin": -0.35, "domainMax": 0.35 } },
+      "color": {
+        "scale": { "type": "linear", "scheme": "redblue", "domainMid": 0 },
+        "legend": { "title": "log fold change" }
+      }
+    }
+  }
+}
+```
+
+Tick **Reference sequence** in the track selector to see which base each column
+stands on.
+
+<Figure caption="The predicted effect on ETS2 of each base change around rs2836882, one row per base mutated to. Changes in red lower ETS2." src="/img/alphagenome2/ets2_enhancer_ism.png" />
+
+[`build_alphagenome2_singlecell.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_alphagenome2_singlecell.sh)
+makes both tracks. It needs an
+[AlphaGenome API key](https://www.alphagenomedocs.com/installation.html) and
+Python 3.11 or later with `pip install "alphagenome==2.0.*" pyBigWig pysam`.
+
+- It scores the SNPs of the disease association against seven ileum immune cell
+  types and writes the BED.
+- It scores every base change around rs2836882 and writes the four BigWigs.
+- It writes a `config.json` over hg38 and the RefSeq genes.
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_alphagenome2_singlecell.sh
+# BASE=. writes track URIs relative to config.json, for a local copy
+ALPHAGENOME_API_KEY=your_key BASE=. bash build_alphagenome2_singlecell.sh
+```
+
+## Use the plugin in your own JBrowse {#install-the-alphagenome-plugin}
+
+The plugin is not in the [plugin store](/docs/user_guides/plugin_store) yet, so
+JBrowse loads it by URL from the `plugins` array in `config.json` (see
+[configuring plugins](/docs/config_guides/plugins)):
+
+```json
+{
+  "plugins": [
+    {
+      "name": "AlphaGenome",
+      "umdUrl": "https://jbrowse.org/demos/alphagenome-plugin/jbrowse-plugin-alphagenome.umd.js"
+    }
+  ]
+}
+```
+
+On [JBrowse Desktop](/docs/quickstart_desktop), add that URL as a
+[custom plugin](/docs/user_guides/plugin_store#a-plugin-not-in-the-store) named
+`AlphaGenome`.
+
+The plugin sends requests to a small service that holds the API key, runs the
+prediction and stores the arrays. The plugin uses the public instance by
+default. To use your own, the page or app that embeds JBrowse calls
+`setApiRoot`, a function the plugin module exports, with the service's root URL;
+`config.json` has no slot for it.[^license]
 
 ## See also
 
+- [](/docs/tutorials/scrna_pseudobulk)
 - [](/docs/tutorials/rnaseq)
 - [](/docs/tutorials/chromhmm)
-- [](/docs/tutorials/hic_structural_variants)
-- [](/docs/tutorials/tp53_structures)
 - [](/docs/config_guides/plugins)
+
+## External links
+
+- [AlphaGenome documentation](https://www.alphagenomedocs.com/)
+- [AlphaGenome 2 announcement](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/)
 
 ## Citations
 
@@ -263,6 +404,8 @@ where positive is a gain from the insertion.[^mapping] To read the differences:
   [Advancing regulatory variant effect prediction with AlphaGenome](https://doi.org/10.1038/s41586-025-10014-0)
 - Mansour et al. (2014).
   [An oncogenic super-enhancer formed through somatic mutation of a noncoding intergenic element](https://doi.org/10.1126/science.1259037)
+- Stankey et al. (2024).
+  [A disease-associated gene desert directs macrophage inflammation through ETS2](https://doi.org/10.1038/s41586-024-07501-1)
 
 [^license]:
     The plugin is Apache-2.0. AlphaGenome's API is

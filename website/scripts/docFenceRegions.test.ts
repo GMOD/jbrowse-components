@@ -251,7 +251,7 @@ test('generated trees and pages are exempt', () => {
 test('a hand-written page whose name starts with a generated dir is not exempt', () => {
   expect(isGeneratedDocPath('config_guides/jexl.md')).toBe(false)
   expect(isGeneratedDocPath('developer_guides/menus.md')).toBe(false)
-  expect(isGeneratedDocPath('tutorials/display_settings.md')).toBe(false)
+  expect(isGeneratedDocPath('tutorials/genomes_basics.md')).toBe(false)
   expect(isGeneratedDocPath('automating.md')).toBe(false)
 })
 

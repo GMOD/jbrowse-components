@@ -8,12 +8,8 @@ import type { VideoSpec } from '../video-spec-types.ts'
 const { rmskTrackId, twoDisplaySession } = repeatVideoFixtures
 
 export const repeatVideos: VideoSpec[] = [
-  // A RE-LAYOUT, and the page's own claim about it is the one thing two
-  // pictures cannot make: cookbook_color_by_type_two_ways stacks the packed
-  // lane over the lanes and its caption asserts "the same track and the same
-  // fetch". Nothing in either half shows that no file was prepared and no
-  // second track added, which is the whole of what repeatmasker_classes.md is
-  // for.
+  // Shows what multirow/rows_field_picker's two stills cannot: no file is
+  // prepared and no second track added between the packed row and the rows.
   //
   // The session's multi-row display states `rows: 'repClass'`, so one Display
   // types pick is the whole route; unstated, the display rows on `type`, which

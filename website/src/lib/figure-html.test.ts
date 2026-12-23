@@ -38,7 +38,7 @@ test('a snapshot-session figure opens through the button', () => {
 
 test('a figure linking a plain page keeps its own link', () => {
   const html = render(
-    '<Figure src="/img/genomes_basics/site_home.png" caption="Home" />',
+    '<Figure src="/img/genomes_basics/site_search.png" caption="Home" />',
   )
   expect(html).toContain('Open genomes.jbrowse.org ↗')
   expect(html).not.toContain('Open or rebuild this view')

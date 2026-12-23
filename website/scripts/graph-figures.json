@@ -1,27 +1,23 @@
 {
-  "media/pangenome_cactus/subgraph_launch": {
-    "loaded": "latest",
-    "version": "13.5.0"
-  },
   "media/pangenome/hprc_cluster_callset": {
     "loaded": "latest",
     "version": "13.24.1"
   },
   "media/pangenome/pggb_out_to_strain": {
     "loaded": "latest",
-    "version": "13.5.0"
+    "version": "13.25.0"
   },
   "media/pangenome/pggb_subgraph_launch": {
     "loaded": "latest",
-    "version": "13.5.0"
+    "version": "13.25.0"
   },
   "multiway_synteny/tomato_sb1_stack": {
     "loaded": "latest",
     "version": "13.24.1"
   },
-  "pangenome_cactus/graph_bubble": {
+  "pangenome_cactus/graph_lac": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.25.0"
   },
   "pangenome/bovine_bola": {
     "loaded": "latest",
@@ -49,11 +45,15 @@
   },
   "pangenome/pggb_bubble_tier": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.25.0"
   },
   "pangenome/pggb_locus_sample_rows": {
     "loaded": "latest",
     "version": "13.24.1"
+  },
+  "pangenome/prepare_graph_bubbles": {
+    "loaded": "latest",
+    "version": "13.25.0"
   },
   "pangenome/rgfa_hover_sync": {
     "loaded": "latest",
@@ -95,29 +95,13 @@
     "loaded": "latest",
     "version": "13.24.1"
   },
-  "pangenome/worm_glc1": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
   "pangenome/worm_peel1": {
     "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.25.0"
   },
-  "pangenome/worm_plg1": {
+  "pangenome/worm_peel1_rows": {
     "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/worm_plg1_reads": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/worm_sup35_lanes": {
-    "loaded": "latest",
-    "version": "13.2.1"
-  },
-  "pangenome/worm_sup35_threads": {
-    "loaded": "latest",
-    "version": "13.2.1"
+    "version": "13.25.0"
   },
   "paper/cohort_views": {
     "loaded": "10.6.0",

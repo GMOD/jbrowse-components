@@ -8,18 +8,13 @@ guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---
 
-A gene model shows where the exons are, and Pfam names the protein domains they
-encode, such as a kinase or a DNA-binding fold. Domain callers report each
-domain in residues along the protein, so the domains need placing back on the
-exons before JBrowse can draw them under the genes. The placement for every
-transcript shows which exons encode each domain and which isoforms lack one. We
-work through the honey bee RefSeq annotation and the _Su(var)3-9_ gene, whose
-isoforms encode two different proteins. We:
+A protein domain is a part with a job of its own, such as binding DNA, and Pfam
+is the catalog of them. Drawing a gene's domains over its exons shows which
+exons make each domain and which isoforms lose one. We call Pfam domains on a
+genome's own gene models and look at honey bee _Su(var)3-9_, a gene whose
+isoforms encode two different proteins.
 
-- translate the gene models and call Pfam domains on the proteins with `hmmscan`
-- place each domain on the exons that encode it with `domains2genome`
-- draw each transcript in a separate row of the multi-row feature display, with
-  its domains over its exons colored by Pfam family
+<Figure src="/img/protein_domains/suvar39.png" caption="Honey bee Su(var)3-9, one row per transcript, with Pfam domains over the exons that encode them. The gene reads right to left." />
 
 ## Prerequisites
 
@@ -236,11 +231,10 @@ For your own data, point `uri` at your `pfam.gff3.gz` and `assemblyNames` at
 your assembly. To follow along on genomes.jbrowse.org, open the honey bee
 genome, add the track above, and go to `NC_037653.1:4,839,300-4,850,050`.
 
-<Figure src="/img/protein_domains/suvar39.png" caption="Honey bee Su(var)3-9, on the minus strand. The two curated transcripts share their first three exons (right), then encode different proteins: SET and Chromo domains in one, the eIF2γ domains in the other." />
-
-Each row is one transcript. The transcripts include different exons, so the
-domains over their exons differ from row to row: the two curated transcripts
-(NM_) encode different proteins from the same first three exons.
+In the figure at the top of the page, the two curated transcripts (NM_) share
+their first three exons, at the right, and then encode different proteins: one
+has the SET and Chromo domains, and the other the domains of eIF2γ, which helps
+start translation.
 
 ## Reproduce it end to end
 
@@ -265,9 +259,8 @@ The script reads `genome.fa` and `genes.gff3` plain or gzipped, and
 ## See also
 
 - [](/docs/tutorials/genomes_proteins)
-- [](/docs/tutorials/protein_variants_kras)
+- [](/docs/user_guides/protein_views)
 - [](/docs/user_guides/multirow_feature_track)
-- [](/docs/tutorials/repeatmasker_classes)
 - [](/docs/cli)
 
 ## Citations

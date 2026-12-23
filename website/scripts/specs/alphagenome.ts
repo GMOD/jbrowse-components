@@ -171,22 +171,6 @@ export const alphagenomeSpecs: ScreenshotSpec[] = [
 
   // Ticks survive a filter change, so one Add after both picks puts all four
   // rows in one track; adding twice makes two tracks.
-  {
-    ...common,
-    name: 'alphagenome/accessibility_shared_axis',
-    actions: [
-      ...buildQuery,
-      ...predictCached,
-      ...pick('dnase', 'DNase'),
-      row('dnase', 'k562-dnase-seq'),
-      row('dnase', 'gm12878-dnase-seq'),
-      ...pick('atac', 'ATAC'),
-      row('atac', 'k562-atac-seq'),
-      row('atac', 'gm12878-atac-seq'),
-      ...addAndSettle('wiggle-display'),
-    ],
-    viewportHeight: 745,
-  },
 
   {
     ...common,

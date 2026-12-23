@@ -181,6 +181,37 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     ],
   },
 
+  // The same chain as Show both breakends lays it out with One row picked.
+  {
+    mode: 'url',
+    name: 'cancer_sv/one_row_chain',
+    viewportWidth: MULTIHOP_WIDTH,
+    viewportHeight: 642,
+    url: lgvSession(CONFIG, {
+      assembly: 'hg38',
+      loc: 'chr3:25,354,568-25,364,568 chr10:58,712,464-58,722,464 chr12:72,268,294-72,278,294[rev]',
+      tracks: [
+        {
+          trackId: SV,
+          type: 'LinearMarkDisplay',
+          height: 130,
+          marks: [
+            { mark: 'link', transform: [{ type: 'mate' }] },
+            { mark: 'text', transform: [{ type: 'mate' }] },
+          ],
+        },
+        {
+          trackId: TUMOUR,
+          ...DEEP_ONT,
+          ...SPLIT_READS_ONLY,
+          pileup: { mark: { height: 3 } },
+          height: 260,
+        },
+      ],
+    }),
+    readyTimeout: 300000,
+  },
+
   // The kilobase holding the junctions, against hg38 above and against the
   // allele below; it stands for the whole derivative section, so the 17 kb
   // overview and the side-by-side realigned pair were cut as repeats of it.

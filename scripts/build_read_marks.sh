@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # A deletion read off a BAM's fields alone, the dataset behind
-# website/docs/tutorials/read_marks.md.
+# website/docs/config_guides/mark_display_examples.md.
 #
 # One alignment file becomes two mark-display tracks. The reads themselves,
 # drawn by a display that plots a read's fields: depth as a coverage step,

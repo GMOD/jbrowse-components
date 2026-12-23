@@ -18,7 +18,7 @@ import type { SpecTrackEntry, SpecView } from './decode.ts'
 // reads the tracks figures name off `hostedConfigs.generated.ts`, which
 // `pnpm gen:hosted-configs` fetches, so the site build fetches nothing.
 
-interface RawAdapter {
+export interface RawAdapter {
   type?: string
   [field: string]: unknown
 }
@@ -62,6 +62,8 @@ export interface TrackInfo {
   declaredDisplayTypes: string[]
   // absent from a hosted config's snapshot
   assemblyNames?: string[]
+  // a graph track on a walk file (`walksUri`)
+  readsWalks: boolean
 }
 
 export interface AssemblyInfo {
@@ -196,6 +198,7 @@ export function lookupTrack(
         declaredDisplayTypes: (track.displays ?? [])
           .map(d => d.type)
           .filter(t => typeof t === 'string'),
+        readsWalks: typeof track.adapter?.walksUri === 'string',
         ...(track.assemblyNames ? { assemblyNames: track.assemblyNames } : {}),
       }
     : undefined
@@ -317,4 +320,10 @@ const FILE_KINDS: Record<string, string> = {
 
 export function fileKind(adapterType: string): string | undefined {
   return FILE_KINDS[currentAdapterType(adapterType)]
+}
+
+export function trackFileKind({ adapterType, readsWalks }: TrackInfo) {
+  return readsWalks
+    ? 'haplotype walks from gfa-to-tabix (.walks.gz + .idx)'
+    : fileKind(adapterType)
 }

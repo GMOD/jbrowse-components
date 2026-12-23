@@ -1,217 +1,124 @@
 ---
-title: Basic usage of genomes.jbrowse.org
+title: Look up a gene on genomes.jbrowse.org
 sidebar_label: genomes.jbrowse.org (basic usage)
 description:
-  Open a hosted genome, search a gene, and work through the UCSC track catalog
-  on hg38, from conservation at TP53 to filtering a variant catalog down to
-  something readable
+  Open a hosted genome, find a gene, add conservation and regulation tracks from
+  its catalog, filter a variant track, and put your own file beside them
 guide_category: Tutorials
 tutorial_category: Getting started
 ---
 
-A genome browser lays a genome's sequence out as a horizontal coordinate axis
-and stacks annotation files under it as tracks (genes, conservation scores,
-variant catalogs), so you can read them together at one locus and zoom from a
-whole chromosome down to single bases. genomes.jbrowse.org has a browser ready
-to open for every UCSC genome, each with that genome's UCSC track catalog. We
-read the human tumor suppressor gene _TP53_ on hg38, then look up the same gene
-on the axolotl. We:
+A genome browser lays a genome out as a horizontal line and stacks what is known
+about it underneath, such as genes, conservation, regulation and variants.
+genomes.jbrowse.org has one ready to open for the human genome and for tens of
+thousands of other genome assemblies, each with a catalog of tracks. We look up
+the human tumor suppressor gene _TP53_, see where it is switched on, and add a
+file of our own.
 
-- open hg38 from the site, search for _TP53_ in the location box and trim the
-  gene track's isoforms
-- tick the phyloP conservation track and its multiple alignment in the track
-  selector
-- turn on regulation tracks at the promoter and split the layered ones into a
-  row per cell line from **Plot type**
-- filter the gnomAD variant track to predicted loss of function from **Filter
-  by**
-- search for _TP53_ on a GenArk genome, the axolotl, then find the file a track
-  reads, to open it outside JBrowse
+<Figure src="/img/genomes_basics/promoter_regulation.png" caption="TP53 on hg38 with regulation tracks from the catalog. H3K4me3 and H3K27ac, marks of an active promoter, peak at the gene's start in every cell line." />
 
 ## Open a genome
 
-[genomes.jbrowse.org](https://genomes.jbrowse.org) hosts a JBrowse instance for
-every main UCSC database (hg19, hg38, hs1, mm39 and the rest) and for the UCSC
-GenArk assemblies, the track hubs UCSC builds for NCBI's plant, animal, fungal,
-bacterial and viral genomes. Three routes lead to one, each ending at an
-instance with a URL you can share:
+Type a species, a common name, an assembly name or an accession into the search
+box at the top of [genomes.jbrowse.org](https://genomes.jbrowse.org). For this
+page, open **hg38**.
 
-- The front page's table of main genomes, with the GenArk catalog below it
+<Figure src="/img/genomes_basics/site_search.png" caption="The site's search box, with UCSC's genomes and NCBI accessions in one list." />
 
-<Figure src="/img/genomes_basics/site_home.png" caption="The genomes.jbrowse.org front page: the main UCSC genomes in a table at the top, and the GenArk catalog below it." />
+## Search for TP53
 
-- The [/ucsc](https://genomes.jbrowse.org/ucsc) page, with a filter box over
-  every UCSC database's name, species and description
+The browser opens on one track, **NCBI RefSeq - RefSeq All**, with the catalog
+of the others down the right side. Type `TP53` into the location box at the top
+and press Enter. The box also takes a range such as `chr17:7,668,400-7,687,550`.
 
-<Figure src="/img/genomes_basics/site_ucsc_list.png" caption="The UCSC database listing, with a filter box over every database's name, species and description." />
+<Figure src="/img/genomes_basics/search_tp53.png" caption="TP53 typed into the location box, then the view it opens, with the two controls that trim its transcripts." />
 
-- The header search box, which takes a common name, a species, an assembly name
-  or an accession across both catalogs
+_TP53_ has more transcripts than fit in the track. Click the `Isoforms trimmed`
+chip and choose **Representative transcript** to draw one per gene, or **+N
+more** beside the gene's name to see them all.
 
-<Figure src="/img/genomes_basics/site_search.png" caption="The header search box, mid-query: UCSC databases (hg38) and GenArk accessions (GCF_, GCA_) in one list." />
+## Add a conservation track
 
-## Search for TP53 and trim its isoforms
+Every checkbox in the track selector is a track. Type `phyloP` into **Filter
+tracks** and tick **Basewise Conservation (phyloP) - 100-way vertebrate
+alignment**.
 
-From any of those routes, open hg38. The view starts with one track on, the
-**NCBI RefSeq - RefSeq All** gene track, and the track selector open down the
-right. The location box at the top of the view takes a gene symbol, because the
-hosted config ships a name index, or a coordinate range such as
-`chr17:7,668,400-7,687,550`:
+<Video src="/media/genomes_basics/find_a_track.mp4" caption="The track catalog narrowed by typing phyloP into Filter tracks, and the conservation track it adds." />
 
-- Type `TP53` into the location box and press Enter
+phyloP compares each base across a hundred vertebrates. Blue above the line is a
+base that changes more slowly than expected, usually because a change does harm,
+and red below it is one that changes faster. The blue stands over the coding
+exons.
 
-<Figure src="/img/genomes_basics/search_tp53.png" caption="Top: TP53 typed into the location box. Bottom: the view Enter opens, with the two controls that trim its transcripts." />
+## Turn on regulation tracks at the promoter
 
-The RefSeq All track has a row per transcript, and _TP53_ has more transcripts
-than fit in the track's height. Two controls trim them:
-
-- Click the **+N more** link beside the gene name to open that one gene
-- Click the `Isoforms trimmed` chip at the bottom right for **Auto / All
-  transcripts / Representative transcript**. The last collapses every gene to
-  one transcript, which the rest of this page uses
-
-<Figure src="/img/genomes_basics/isoform_control.png" caption="The popover the Isoforms trimmed chip opens. Representative transcript collapses every gene to one transcript." />
-
-## Find the phyloP conservation track in the catalog
-
-Every other track in the catalog is a checkbox in the track selector, the drawer
-down the right, which the button at the top left of the view header closes and
-reopens. The selector lists the catalog under UCSC's categories, and **Filter
-tracks** searches all of them.
-
-Type `phyloP` into **Filter tracks**. Under Comparative Genomics, tick
-**Basewise Conservation (phyloP) - 100-way vertebrate alignment**.
-
-<Video src="/media/genomes_basics/find_a_track.mp4" caption="The hg38 track catalog in the selector, narrowed by typing phyloP into Filter tracks, with the 100-way vertebrate alignment ticked under Comparative Genomics. The conservation track appears under the TP53 transcript." />
-
-## Read the phyloP track
-
-phyloP scores each base against the neutral rate the alignment implies. The
-score is signed: blue above the line marks a base that changes more slowly than
-neutral, and red below it one that changes faster.
-
-We'll zoom to single bases in exon 7, where the phyloP track has one bar per
-base:
-
-- Type `chr17:7,674,180-7,674,290` into the location box
-- Tick **Reference sequence**, which is off by default
-
-Hover a bar to read its score.
-
-## Add the multiple alignment behind the phyloP score
-
-The multiple alignment behind a phyloP track is a checkbox too. UCSC publishes
-no bigMaf (indexed alignment file) for the 100-way, so this section switches to
-the 470-way pair. Tick both, under Comparative Genomics:
-
-- **Multiz Alignments - 470-way Mammal Alignment (Hiller lab)**
-- **Basewise Conservation (phyloP) - 470 phyloP**
-
-<Figure src="/img/genomes_basics/multiz_alignment.png" caption="TP53's DNA binding domain at base zoom with phyloP and the 470-way multiz alignment. A base is drawn only where it differs from human: a column of one shared base scores just above the line, a column of mixed bases red below it." />
-
-In the alignment track, most columns are blank because every species matches
-human at those bases. phyloP counts substitution events on the tree, so a column
-where the species that differ from human share one base scores above the line,
-and one where they disagree with each other scores red.
-
-A MAF block has a row per species, so at gene-wide zoom JBrowse asks you to
-confirm before fetching the alignment.
-
-## Turn on regulation tracks at the TP53 promoter
-
-Zoom out to the whole gene, and tick five Regulation and Expression tracks:
+Clear the filter and tick these five, which are under **Regulation** and
+**Expression**:
 
 - **CpG Islands**
 - **ENCODE cCREs - ENCODE4 cCREs**
-- **Layered H3K4Me3 (hg19)**
-- **Layered H3K27Ac (hg19)**
+- **Layered H3K4Me3 (hg19)** and **Layered H3K27Ac (hg19)**, which are on hg38
+  coordinates in spite of their names
 - **EPDnew Promoters - EPDnew v6**
 
-The Layered H3K4Me3 and H3K27Ac tracks each hold several cell lines and open
-with all of them overlaid in one plot, UCSC's layered arrangement. Their names
-include hg19 from ENCODE3's release, but the config points at the hg38 files. To
-give each cell line a row:
+The two layered tracks draw seven cell lines on top of each other. Choose **Plot
+type → Multi-row → Bar plot** in each one's menu to give every cell line a row,
+as in the figure at the top of the page. _TP53_ reads right to left, so its
+start is at the right, where it meets the neighboring gene _WRAP53_.
 
-- Choose **Plot type → Multi-row → Bar plot** in each layered track's menu
+## Filter gnomAD to loss-of-function variants
 
-<Figure src="/img/genomes_basics/promoter_regulation.png" caption="TP53 with a row per cell line in each layered track: H3K4me3 and H3K27ac peak at TP53's promoter, at the right where it meets WRAP53's, in all seven lines." />
+**gnomAD v4.1.1 - Exomes**, under Variation and Repeats, holds so many variants
+that it draws as a solid block. A filter keeps the ones that match an
+expression:
 
-## Filter gnomAD's TP53 variants to loss of function
+- Choose **Filter by → Edit filters...** in the track menu. **Insert field…**
+  lists the columns the file has.
+- Type `feature.annot == 'pLoF'` to keep the variants predicted to break the
+  gene.
+- Add `feature.AF >= 0.001` on a second line to drop the rarest. A variant has
+  to pass every line.
 
-The **gnomAD v4.1.1 - Exomes** track, under Variation and Repeats, opens as a
-dense run of variant records over _TP53_, one block of color. A filter keeps the
-records that match an expression:
+<Figure src="/img/genomes_basics/gnomad_filter_menu.png" caption="Filter by → Edit filters... in the gnomAD track's menu, and the dialog it opens." />
 
-- Choose **Filter by → Edit filters...** in the track menu. The dialog takes one
-  [jexl](/docs/config_guides/jexl) expression per line, and a record has to pass
-  every line
-- **Insert field…** lists the file's columns with the description the file lists
-  for each, and writes the one you pick at the cursor
-- Type `feature.annot == 'pLoF'` to keep gnomAD's predicted loss-of-function
-  consequence class (the others are missense, synonymous and other)
-- Add `feature.AF >= 0.001` on a second line to drop the rarest variants
+<Video src="/media/genomes_basics/gnomad_filter.mp4" caption="gnomAD Exomes over TP53, filtered to one consequence class." />
 
-<Figure src="/img/genomes_basics/gnomad_filter_menu.png" caption="Top: the gnomAD track's menu with Filter by → Edit filters... boxed. Bottom: the dialog it opens, with the first filter line typed." />
+The same steps work on any track. On ClinVar, `feature.clinSign == 'Pathogenic'`
+keeps the pathogenic records.
 
-<Video src="/media/genomes_basics/gnomad_filter.mp4" caption="gnomAD Exomes over TP53, filtered to one consequence class from the track menu." />
+## Put your own file beside the hosted tracks
 
-Once a filter is in effect, the same submenu adds **Clear all filters**.
+Click **Add track** in the track selector and give it a file from your computer
+or a web address, such as a BAM, VCF, BED, GFF3 or bigWig aligned to hg38. Your
+track draws under the hosted ones, and the same menus filter and color it.
 
-The filter works on any column a BigBed has. ClinVar's clinical classification
-is the column `clinSign`, so `feature.clinSign == 'Pathogenic'` filters that
-catalog the same way.
+A BAM or a compressed VCF needs its index file too: the
+[web quickstart](/docs/quickstart_web#adding-tracks) lists the index for each
+format. [JBrowse Desktop](/docs/quickstart_desktop) does the same with files on
+your disk and saves the session.
 
-The **Filter by** menus also work on a file of your own, drawn beside the hosted
-catalog. Click **Add track** in the track selector and give it the file's URL,
-or pick it from disk; the [web quickstart](/docs/quickstart_web#adding-tracks)
-lists the index each format needs.
+## Look up the gene in another species
 
-## Search TP53 on a GenArk genome, the axolotl
-
-The GenArk configs have a smaller track set than the UCSC database configs, and
-their name indexes come from NCBI RefSeq annotation. A `GCF_` accession has gene
-tracks and resolves gene symbols, while a `GCA_` accession generally has neither
-and takes coordinates. An assembly released both ways appears under both
-accessions: the axolotl `Mex_15411` is `GCF_040938575.1` and `GCA_040938575.1`.
-
-Type `axolotl` into the site's header search, open `GCF_040938575.1`, and type
+Type `axolotl` into the site's search box, open `GCF_040938575.1`, and type
 `TP53` into its location box.
 
-<Figure src="/img/genomes_basics/genark_axolotl.png" caption="Axolotl TP53, reached by typing the symbol into the location box." />
+<Figure src="/img/genomes_basics/genark_axolotl.png" caption="Axolotl TP53, found by its symbol." />
 
-## Find where a track's data is read from
+Most species have a smaller catalog than human. Where an assembly is listed
+twice, pick the `GCF_` accession: it has gene tracks and finds genes by name,
+while a `GCA_` one usually takes only coordinates.
 
-Each genome's config is hosted on jbrowse.org, and JBrowse reads most UCSC track
-data from hgdownload by byte range. Back on hg38, **About track** in the phyloP
-track's menu prints the adapter and its file URL, which is where to look when a
-track is slow or missing.
-
-<Figure src="/img/genomes_basics/about_track.png" caption="About track on the phyloP track: adapter.bigWigLocation is the file JBrowse reads by range." />
-
-The URL is the file itself, and any program that reads a BigWig by range can
-open it, such as `rtracklayer` in R:
-
-```r
-library(rtracklayer)
-scores <- import(
-  "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw",
-  which = GRanges("chr17", IRanges(7668400, 7687550))
-)
-```
+To use a track's data outside JBrowse, choose **About track** in its menu, which
+shows the file's address.
 
 ## See also
 
 - [](/docs/tutorials/genomes_synteny)
 - [](/docs/tutorials/genomes_proteins)
-- [](/docs/tutorials/repeatmasker_classes)
-- [](/docs/quickstart_web)
-- [](/docs/quickstart_desktop)
-- [](/docs/tutorials/pangenome_hprc)
+- [](/docs/user_guides/basic_usage)
 - [](/docs/user_guides/gene_track)
-- [](/docs/user_guides/quantitative_track)
 - [](/docs/user_guides/hub_url)
 - [](/docs/agents_hosted_data)
-- [](/docs/config_guides/tracks#deep-reads-over-a-small-genome)
 
 ## External links
 

@@ -368,7 +368,7 @@ bash build_grape_peach_cacao_synteny.sh
 
 Open `grape_peach_cacao_build/config.json` in JBrowse Desktop with **File →
 Session → Open config.json or .jbrowse file...**, or serve the folder and
-[point a JBrowse Web at its config](/docs/tutorials/cli_desktop#serve-the-config-folder-on-the-web).
+[point a JBrowse Web at its config](/docs/config_guides/deploying#serve-a-config-apart-from-the-app).
 
 ## See also
 

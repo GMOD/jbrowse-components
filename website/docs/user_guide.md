@@ -23,6 +23,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/user_guides/r_export)
 - [](/docs/user_guides/highlights)
 - [](/docs/user_guides/plugin_store)
+- [](/docs/user_guides/desktop)
 - [](/docs/user_guides/hub_url)
 
 ## Track types
@@ -50,6 +51,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/user_guides/graph_genome_view)
 - [](/docs/user_guides/linear_synteny_view)
 - [](/docs/user_guides/multiway_synteny_display)
+- [](/docs/user_guides/protein_views)
 - [](/docs/user_guides/spreadsheet_view)
 - [](/docs/user_guides/sv_inspector_view)
 
@@ -75,7 +77,6 @@ How to drive JBrowse once it is running. New here? Start with the
 
 - [](/docs/quickstart_web)
 - [](/docs/quickstart_desktop)
-- [](/docs/tutorials/cli_desktop)
 - [](/docs/tutorials/genomes_basics)
 
 ### Synteny & comparative genomics
@@ -113,14 +114,14 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/pangenome_tomato)
 - [](/docs/tutorials/pangenome_dog)
 - [](/docs/tutorials/pangenome_arabidopsis)
-- [](/docs/tutorials/pangenome_celegans)
 - [](/docs/tutorials/pangenome_arabidopsis_genes)
 
 #### Building a graph
 
-- [](/docs/tutorials/pangenome_prepare_graph)
-- [](/docs/tutorials/pangenome_ecoli)
 - [](/docs/tutorials/pangenome_cactus)
+- [](/docs/tutorials/pangenome_celegans)
+- [](/docs/tutorials/pangenome_ecoli)
+- [](/docs/tutorials/pangenome_prepare_graph)
 
 ### Reviewing variant calls
 
@@ -162,38 +163,30 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/chromhmm)
 - [](/docs/tutorials/scrna_pseudobulk)
 - [](/docs/tutorials/alphagenome)
-- [](/docs/tutorials/alphagenome2_singlecell)
 
 ### Transcriptomics & proteins
 
 - [](/docs/tutorials/rnaseq)
 - [](/docs/tutorials/dtu)
+- [](/docs/tutorials/protein_variants_met_exon14)
 - [](/docs/tutorials/genomes_proteins)
-- [](/docs/tutorials/tp53_structures)
 
 #### Variants on protein structures
 
 - [](/docs/tutorials/protein_variants_sickle_cell)
 - [](/docs/tutorials/protein_variants_dog_myelopathy)
-- [](/docs/tutorials/protein_variants_kras)
-- [](/docs/tutorials/protein_variants_met_exon14)
-- [](/docs/tutorials/protein_variants_btg2)
 
 ### Genes & annotation
 
 - [](/docs/tutorials/gene_prediction_review)
 - [](/docs/tutorials/protein_domains)
 - [](/docs/tutorials/gene_density)
-- [](/docs/tutorials/repeatmasker_classes)
 - [](/docs/tutorials/organelle_map)
 - [](/docs/tutorials/prokka_genbank)
-- [](/docs/tutorials/alu_age)
 
 ### Configuration & embedding
 
-- [](/docs/tutorials/read_marks)
 - [](/docs/cookbook)
-- [](/docs/tutorials/display_settings)
 - [](/docs/tutorials/embed_linear_genome_view)
 
 ### Automation

@@ -67,15 +67,6 @@ const ECOLI_SEGMENTS_SESSION_TRACK = {
 const PGGB_GRAPH_TRACK = 'ecoli_pggb_walks'
 const PGGB_GRAPH_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_GRAPH_TRACK)
 
-const PGGB_CARRIAGE_TRACK = 'ecoli_pggb_carriage'
-const PGGB_CARRIAGE_SESSION_TRACK = ecoliPageTrack(
-  ECOLI_DOC,
-  PGGB_CARRIAGE_TRACK,
-)
-
-const PGGB_DEPTH_TRACK = 'ecoli_pggb_depth'
-const PGGB_DEPTH_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_DEPTH_TRACK)
-
 // The graph's own variants (`pggb -V`), one row per strain: what says which
 // strains take which path through a bubble the graph lane draws.
 const PGGB_VARIANTS_TRACK = 'ecoli_pggb_variants'
@@ -150,8 +141,13 @@ const PGGB_STRAIN_GRAPH = graphTrack(PGGB_GRAPH_TRACK, { height: 250 })
 
 // The five-assembly config: the node menu offers only assemblies the session
 // has, and its all-vs-all synteny is the track the CFT073 view turns on.
+const PGGB_ROWS_TRACK = 'ecoli_pggb_rows'
 const PGGB_STRAIN_LAUNCH = sessionSpec(ECOLI_PANGENOME_CONFIG, {
-  sessionTracks: [PGGB_GRAPH_SESSION_TRACK, PGGB_VARIANTS_SESSION_TRACK],
+  sessionTracks: [
+    PGGB_GRAPH_SESSION_TRACK,
+    PGGB_VARIANTS_SESSION_TRACK,
+    ecoliPageTrack(ECOLI_DOC, PGGB_ROWS_TRACK),
+  ],
   views: [
     {
       type: 'LinearGenomeView',
@@ -185,13 +181,6 @@ const K12_GENES_SESSION_TRACK = {
     uri: `${DATA}/K12.gff.gz`,
     csi: true,
   },
-}
-
-const K12_IS_TRACK = 'K12_insertion_sequences'
-const K12_IS_SESSION_TRACK = {
-  ...K12_GENES_SESSION_TRACK,
-  trackId: K12_IS_TRACK,
-  name: 'K12 insertion sequences',
 }
 
 // s1277 is the window's widest segment and its only one with a rank-2
@@ -581,6 +570,7 @@ export const pggbVideoFixtures = {
   strainLaunchNode: '416848+',
   strainLaunchSession: PGGB_STRAIN_LAUNCH,
   graphTrackId: PGGB_GRAPH_TRACK,
+  rowsTrackId: PGGB_ROWS_TRACK,
 }
 
 export const ecoliGraphSpecs: ScreenshotSpec[] = [
@@ -592,7 +582,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     url: sessionSpec(CONFIG, {
       sessionTracks: [
         K12_GENES_SESSION_TRACK,
-        K12_IS_SESSION_TRACK,
         PGGB_MAF_SESSION_TRACK,
         PGGB_GRAPH_SESSION_TRACK,
       ],
@@ -614,12 +603,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             },
           ],
           tracks: [
-            // The full gene lane leaves out insH21's label; this lane names it.
-            {
-              trackId: K12_IS_TRACK,
-              filter: ["jexl:startsWith(get(feature,'name') || '','ins')"],
-              height: 50,
-            },
+            { trackId: 'K12_genes', height: 90 },
             {
               trackId: PGGB_MAF_TRACK,
               rows: { sort: PGGB_STRAIN_ROWS },
@@ -630,7 +614,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
               ...pggbTierCut,
               genes: { data: { track: 'K12_genes' } },
               // the graph and its key fill ~170 px; 240 left a blank strip
-              height: 190,
+              height: 215,
             },
           ],
         },
@@ -639,7 +623,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readySelector: graphCutDrawn('coarse'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 670,
+    viewportHeight: 735,
     tooltip: 'hide',
     // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
     // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the
@@ -664,152 +648,12 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         fontSize: 14,
         anchor: {
           trackId: PGGB_MAF_TRACK,
-          loc: 'chr:1,294,900',
-          fracY: 0.45,
+          loc: 'chr:1,295,130',
+          fracY: 0.88,
         },
-        // in the insertion lane, under insZ's label and clear of insH21's
-        dx: 60,
-        dy: -100,
-      },
-    ],
-  },
-  // The depth lane is the carriage lane's control. Needs the fixture's plugin
-  // bundle at 0093d998d280 or later, or `sampleCount` is absent and the lane
-  // draws one color.
-  // pangenome_prepare_graph's haplotypes-per-segment fence, verbatim but for
-  // the hosted pggb index, so the figure draws the ramp the page configures.
-  {
-    mode: 'url',
-    name: 'pangenome/prepare_graph_haplotypes_per_segment',
-    url: sessionSpec(CONFIG, {
-      sessionTracks: [
-        K12_GENES_SESSION_TRACK,
-        {
-          type: 'FeatureTrack',
-          trackId: 'graph_haplotypes_per_segment',
-          name: 'graph: haplotypes per segment',
-          assemblyNames: ['K12'],
-          adapter: {
-            type: 'GfaTabixAdapter',
-            uri: 'https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb',
-            format: 2,
-          },
-          displayDefaults: {
-            encoding: {
-              color: {
-                field: 'sampleCount',
-                scale: {
-                  type: 'linear',
-                  domainMin: 1,
-                  range: ['#e31a1c', '#bdbdbd'],
-                },
-                legend: { title: 'Haplotypes' },
-              },
-            },
-          },
-        },
-      ],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'K12',
-          loc: 'chr:1,296,000-1,304,000',
-          tracks: [
-            {
-              trackId: 'K12_genes',
-              height: 70,
-              filter: [{ field: 'type', equal: 'gene' }],
-            },
-            {
-              trackId: 'graph_haplotypes_per_segment',
-              type: 'LinearBasicDisplay',
-              height: 175,
-            },
-          ],
-        },
-      ],
-    }),
-    readyTimeout: 120000,
-    viewportWidth: 1000,
-    viewportHeight: 500,
-    tooltip: 'hide',
-    // insH21's segment is the long red bar in the top layout row; the pill
-    // sits in the empty rows under it
-    annotations: [
-      {
-        type: 'text',
-        text: 'On one strain only',
-        leader: true,
-        fontSize: 16,
-        anchor: {
-          trackId: 'graph_haplotypes_per_segment',
-          loc: 'chr:1,300,100',
-          // the bar's top edge: a leader stops 14 px short of its target, and
-          // it comes in from below
-          fracY: 0.035,
-        },
-        dx: 60,
-        dy: 50,
-      },
-    ],
-  },
-  {
-    mode: 'url',
-    name: 'pangenome/pggb_carriage_lane',
-    url: sessionSpec(CONFIG, {
-      sessionTracks: [
-        K12_GENES_SESSION_TRACK,
-        PGGB_DEPTH_SESSION_TRACK,
-        PGGB_CARRIAGE_SESSION_TRACK,
-      ],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'K12',
-          loc: PGGB_LOCUS_WINDOW,
-          tracks: [
-            {
-              trackId: 'K12_genes',
-              height: 70,
-              // the IS5's nameless record drew its raw RefSeq ID; insH21 names
-              // the element
-              filter: [{ field: 'type', equal: 'gene' }],
-            },
-            {
-              trackId: PGGB_DEPTH_TRACK,
-              height: 100,
-            },
-            {
-              trackId: PGGB_CARRIAGE_TRACK,
-              type: 'LinearBasicDisplay',
-              // the callout and caption decode red; the five-row key needed
-              // a 150 px track over one 10 px strip
-              legend: { show: false },
-              height: 60,
-            },
-          ],
-        },
-      ],
-    }),
-    readyTimeout: 120000,
-    viewportWidth: 1000,
-    viewportHeight: 520,
-    tooltip: 'hide',
-    // The pill sits where its lane is empty. The depth lane's own "K12 alone"
-    // line names its step; the caption says why the step is early.
-    annotations: [
-      {
-        type: 'text' as const,
-        text: 'Only K12 has this segment',
-        fontSize: 15,
-        leader: true,
-        anchor: {
-          trackId: PGGB_CARRIAGE_TRACK,
-          loc: 'chr:1,299,900',
-          fracY: 0.2,
-        },
-        dx: 60,
-        dy: 35,
+        // in the blank over the graph, right of its track label
+        dx: 95,
+        dy: 102,
       },
     ],
   },

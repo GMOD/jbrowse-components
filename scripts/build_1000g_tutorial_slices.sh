@@ -1,12 +1,12 @@
 #!/bin/bash
 #
-# Slices the 1000 Genomes high-coverage CRAMs that read_marks.md,
-# mappability_qc.md, sv_multisamples.md, genomes_proteins.md and
-# variant_interpretation.md open, so the pages' read tracks load from jbrowse.org rather than from the whole-genome
-# files on 1000genomes S3:
+# Slices the 1000 Genomes high-coverage CRAMs that mark_display_examples.md,
+# mappability_qc.md, sv_multisamples.md, the Demos page and
+# variant_interpretation.md open, so the pages' read tracks load from
+# jbrowse.org rather than from the whole-genome files on 1000genomes S3:
 #
 #   demos/1000g_slices/NA12878.tutorial_windows.cram (+ .crai)
-#       chr20 EFCAB8 deletion and HGSV_90402 (read_marks.md), chr5 SMN1
+#       chr20 EFCAB8 deletion and HGSV_90402 (mark_display_examples.md), chr5 SMN1
 #   demos/1000g_slices/NA12878.chr5_SMN1_control.cram (+ .crai)  SMN1 and an
 #       ordinary window of the same width (mappability_qc.md)
 #   demos/1000g_slices/HG00113.chr1_RHD.cram (+ .crai)  the RHD deletion's
@@ -15,19 +15,19 @@
 #   demos/1000g_slices/HG02768.chr1_cpx.cram (+ .crai)  the complex call
 #   demos/1000g_slices/HG00137.chr3_CCR5.cram (+ .crai)  CCR5 delta32's three
 #   demos/1000g_slices/HG00101.chr3_CCR5.cram (+ .crai)  genotypes
-#   demos/1000g_slices/HG00096.chr3_CCR5.cram (+ .crai)  (genomes_proteins.md)
+#   demos/1000g_slices/HG00096.chr3_CCR5.cram (+ .crai)  (the Demos page)
 #   demos/1000g_slices/HG00108.chr13_BRCA2.cram (+ .crai)  BRCA2 K3326X
 #       (variant_interpretation.md)
 #
 # Each window is the page's view with 40 kb on both sides:
 #
-#   chr20:32,894,000-32,985,000   EFCAB8 intron        read_marks.md
-#   chr20:34,186,000-34,273,500   HGSV_90402           read_marks.md
+#   chr20:32,894,000-32,985,000   EFCAB8 intron        mark_display_examples.md
+#   chr20:34,186,000-34,273,500   HGSV_90402           mark_display_examples.md
 #   chr5:70,849,000-71,029,000    SMN1                 mappability_qc.md
 #   chr5:71,415,000-71,595,000    control for SMN1     mappability_qc.md
 #   chr1:25,160,000-25,510,000    RHD and RHCE         sv_multisamples.md
 #   chr1:39,618,000-39,702,000    HG02768's CPX call   sv_multisamples.md
-#   chr3:46,333,000-46,414,000    CCR5 delta32         genomes_proteins.md
+#   chr3:46,333,000-46,414,000    CCR5 delta32         the Demos page
 #   chr13:32,358,000-32,439,000   BRCA2's last exon    variant_interpretation.md
 #
 # samtools keeps every record overlapping a window, whole and unchanged, so a

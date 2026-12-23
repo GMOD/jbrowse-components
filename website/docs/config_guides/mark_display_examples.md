@@ -10,9 +10,9 @@ Each section below is one complete track config for `LinearMarkDisplay`, the
 picture it draws over a hosted file, and a link that opens the same view live.
 The first ten read one file, UCSC's RepeatMasker Alu rows for hg38, whose
 `milliDiv` column is a copy's divergence from its consensus; the rest read a BED
-of read pairs, a set of copy-number BigWigs and a PAF of genome alignments. Copy
-the config whose shape matches your file and change the field names.
-[](/docs/config_guides/mark_display) explains each slot.
+of read pairs, a CRAM, a set of copy-number BigWigs and a PAF of genome
+alignments. Copy the config whose shape matches your file and change the field
+names. [](/docs/config_guides/mark_display) explains each slot.
 
 ## Bars from a column
 
@@ -408,7 +408,10 @@ chosen values, and `title`, the caption beside the axis.
 
 A `link` draws a curve from `x` to `x2`. Over a BED of read pairs, each row
 running from the leftmost read to the far end of its insert, that is one arc per
-pair, stroked by its mapping quality.
+pair, stroked by its mapping quality. Pairs that map too far apart cluster at a
+deletion, so the track shows likely deletions with no variant caller.
+[`build_read_marks.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_read_marks.sh)
+writes this BED from a BAM or CRAM of yours.
 
 ```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,925,000-32,955,000
 {
@@ -451,6 +454,92 @@ pair, stroked by its mapping quality.
 ```
 
 <Figure src="/img/mark_display_examples/links.png" caption="Pairs across a deletion, each an arc stroked by its mapping quality." />
+
+## Plots over reads
+
+A BAM or CRAM takes the mark display too, with a read's fields in place of a
+file's columns. Both plots below read NA12878's 30x reads from the 1000 Genomes
+Project over a deletion in an _EFCAB8_ intron, and work on any indexed BAM by
+swapping `uri`.
+
+### Read depth
+
+A `coverage` step replaces the reads with how many overlap each position, and
+the bar plots that count.
+
+```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,934,000-32,945,000
+{
+  "type": "AlignmentsTrack",
+  "trackId": "na12878_coverage",
+  "name": "NA12878 depth (1000 Genomes, 30x)",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
+  "assemblyNames": ["hg38"],
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "encoding": { "y": { "axis": { "title": "Read depth" } } },
+      "marks": [
+        {
+          "mark": "bar",
+          "transform": [{ "type": "coverage" }],
+          "encoding": { "color": { "value": "#c8d8ee" } }
+        }
+      ]
+    }
+  ]
+}
+```
+
+<Figure src="/img/read_marks/depth.png" caption="Read depth over the deletion, above the reads. The depth halves where one of the two copies is lost." />
+
+### Insert size, one point per read pair
+
+`template_length` is how far apart a pair's two ends mapped. The filter keeps
+the leftmost mate, where it is positive, so each pair draws once, and `< 8000`
+drops the few pairs mapped far across the chromosome, which would stretch the
+axis until the rest lay flat.
+
+```json addtrack config=https://jbrowse.org/demos/read_marks/config.json loc=chr20:32,934,000-32,945,000
+{
+  "type": "AlignmentsTrack",
+  "trackId": "na12878_insert_size",
+  "name": "NA12878 insert size (1000 Genomes, 30x)",
+  "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram",
+  "assemblyNames": ["hg38"],
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "encoding": { "y": { "axis": { "title": "Insert size (bp)" } } },
+      "marks": [
+        {
+          "mark": "point",
+          "transform": [
+            {
+              "type": "filter",
+              "expr": "jexl:feature.template_length > 0 && feature.template_length < 8000"
+            }
+          ],
+          "encoding": {
+            "y": "template_length",
+            "color": {
+              "field": "score",
+              "scale": {
+                "type": "linear",
+                "domainMin": 0,
+                "domainMax": 60,
+                "range": ["#bdbdbd", "#1f4e9a"]
+              },
+              "legend": { "title": "Mapping quality" }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+<Figure src="/img/read_marks/insert_size.png" caption="The same window with insert size as height. Pairs that straddle the deletion stand far above the rest." />
 
 ## One row per file
 
@@ -597,8 +686,6 @@ itself:
 ## More
 
 [](/docs/config_guides/mark_display) shows a density and the raw features in one
-track across zooms and a facet over a BAM's haplotype tag;
-[](/docs/tutorials/alu_age) and [](/docs/tutorials/read_marks) each work through
-one file to answer one question. A
+track across zooms and a facet over a BAM's haplotype tag. A
 [lollipop plot](/docs/tutorials/tcga_cohort_mutations#count-the-tumors-per-mutation-as-a-lollipop)
 layers a `bar`, a `point` and a `text`.

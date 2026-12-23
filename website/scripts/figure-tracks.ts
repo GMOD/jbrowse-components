@@ -114,9 +114,10 @@ export function trackName(config: string, trackId: string, names: TrackNames) {
     : localConfigTracks(config).get(trackId)?.name
 }
 
-// An assembly's sequence track comes with the assembly the page loads.
+// An assembly's sequence track comes with the assembly the page loads. The
+// UCSC genome configs call theirs `<assembly>-refseq`.
 const isSequenceTrack = (config: string, trackId: string) =>
-  trackId.endsWith('-ReferenceSequenceTrack') ||
+  /-(ReferenceSequenceTrack|refseq)$/.test(trackId) ||
   (!isRemote(config) &&
     localConfigTracks(config).get(trackId)?.type === 'ReferenceSequenceTrack')
 

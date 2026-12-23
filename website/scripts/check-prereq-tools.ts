@@ -130,11 +130,11 @@ const ALLOWED = new Map([
     "build_tomato_fw32_depth.sh computes Lin 2014's per-group diversity with it; the page runs that script",
   ],
   [
-    'gene_density.md#bedGraphToBigWig',
-    'jbrowse make-density runs it internally; the page shows the make-density invocation',
+    'chromhmm.md#bedToBigBed',
+    'both build scripts convert their merge to a bigBed with it',
   ],
   [
-    'alu_age.md#bedGraphToBigWig',
+    'gene_density.md#bedGraphToBigWig',
     'jbrowse make-density runs it internally; the page shows the make-density invocation',
   ],
   [

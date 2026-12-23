@@ -1,7 +1,6 @@
 import { displayPainted } from '@jbrowse/browser-test-utils'
 
 import { sessionSpec } from '../screenshot-spec-helpers.ts'
-import { pageTrack } from './pageTrack.ts'
 
 import type {
   ScreenshotSpec,
@@ -16,17 +15,18 @@ const CONFIG = 'https://jbrowse.org/demos/read_marks/config.json'
 // 32,937,680-32,941,583. Depth inside it is about half the flanks' (273 reads
 // against 565 per 2 kb), so it is heterozygous.
 const DELETION = 'chr20:32,934,000-32,945,000'
-// The tallest pair-count bar off the centromere: HGSV_90402 in the same
-// callset, a 3,287 bp deletion (34,228,132-34,231,419) genotyped 1/1 in
-// NA12878. About 45 pairs of 3.6-4.1 kb span it. Inside the gap 4 reads have
-// MAPQ 20 or more against 519 in a flank of the same length, and 327 map there
-// at MAPQ 0 from repeat copies elsewhere; the panel filters those, as the BED
-// cut did, and hides the coverage, whose MAPQ-0 spike at 34,228.1 kb (6,500
-// reads) flattens the rest.
-const HOM_DELETION = 'chr20:34,226,000-34,233,500'
-
 const READS = 'na12878_reads'
-const READS_TRACK = pageTrack('tutorials/read_marks.md', READS)
+const READS_TRACK = {
+  type: 'AlignmentsTrack',
+  trackId: READS,
+  name: 'NA12878 reads (1000 Genomes, 30x)',
+  uri: 'https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram',
+  assemblyNames: ['hg38'],
+  displayDefaults: {
+    unit: 'chain',
+    encoding: { color: 'insertSizeAndOrientation' },
+  },
+}
 
 const geneTrack = {
   trackId: 'ncbi_refseq_hg38',
@@ -117,103 +117,6 @@ export const readMarksSpecs: ScreenshotSpec[] = [
         },
         dx: 60,
         dy: -10,
-      },
-    ],
-  },
-  {
-    mode: 'url',
-    name: 'read_marks/chromosome',
-    url: sessionSpec(CONFIG, {
-      sessionTracks: [READS_TRACK],
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr20',
-          tracks: [
-            {
-              trackId: 'na12878_chr20_pairs',
-              height: 160,
-            },
-            {
-              trackId: 'na12878_chr20_pair_counts',
-              height: 110,
-            },
-          ],
-        },
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: HOM_DELETION,
-          tracks: [
-            {
-              trackId: READS,
-              height: 200,
-              coverage: { show: false },
-              filter: [{ field: 'mapq', gte: 20 }],
-              pileup: { mark: { height: 2 } },
-            },
-          ],
-        },
-      ],
-    }),
-    readySelector: displayPainted('pileup-display'),
-    readyTimeout: 120000,
-    tooltip: 'hide',
-    viewportHeight: 900,
-    annotations: [
-      {
-        type: 'text',
-        text: 'centromere: pairs mis-mapped in repeats',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'na12878_chr20_pairs',
-          loc: 'chr20:26,300,000',
-          fracY: 0.5,
-        },
-        dx: -80,
-      },
-      // on EFCAB8's bar in the counts track, the "short bar" the caption names;
-      // the label sits centered over it, between the two tracks
-      {
-        type: 'text',
-        text: 'EFCAB8: one copy deleted',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'na12878_chr20_pair_counts',
-          loc: 'chr20:32,937,600',
-          fracY: 0.7,
-        },
-        dx: 0,
-        dy: -80,
-      },
-      {
-        type: 'text',
-        text: '34.2 Mb: over twice the pairs',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          trackId: 'na12878_chr20_pair_counts',
-          loc: 'chr20:34,229,000',
-          fracY: 0.3,
-        },
-        dx: 200,
-        dy: -5,
-      },
-      {
-        type: 'text',
-        text: 'only multi-mapped reads inside, filtered here',
-        fontSize: 18,
-        leader: true,
-        anchor: {
-          view: 1,
-          trackId: READS,
-          loc: 'chr20:34,229,700',
-          fracY: 0.58,
-        },
-        dx: 150,
       },
     ],
   },

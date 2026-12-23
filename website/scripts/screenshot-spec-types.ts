@@ -270,6 +270,9 @@ export interface EmbeddedSpec extends CommonSpecFields {
   // tracks / defaultSession / location). Must be plain JSON — it is serialized
   // into the harness page, so no functions / jexl callbacks.
   viewState: object
+  // text to draw around the component, as a host page would; without it the
+  // figure is the component alone
+  page?: { heading: string; before: string; after: string }
   readyText?: string // text to wait for before settle (e.g. a track label)
   readySelector?: string // CSS selector to wait for before settle
   readyTimeout?: number // ms override for the ready wait (default 30000)

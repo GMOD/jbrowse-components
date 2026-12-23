@@ -261,19 +261,33 @@ test('a read whose first junction leaves the assembly offers no single row', () 
   ).not.toBeNull()
 })
 
-test('a negative window opens the views with no window rather than one that excludes the breakend', async () => {
-  const { getByLabelText, getByText } = open()
-  fireEvent.change(getByLabelText('Window size (bp)'), {
-    target: { value: '-500' },
-  })
-  fireEvent.click(getByText('One row'))
-  fireEvent.click(getByText('Open'))
-  await waitFor(() => {
-    expect(navToSingleLevelBreak).toHaveBeenCalledWith(
-      expect.objectContaining({ windowSize: 0 }),
-    )
-  })
-})
+test.each(['5,000', '5kb', '5 kb', '5000 '])(
+  'a window written "%s" is 5000 bp',
+  async typed => {
+    const { getByLabelText, getByText } = open()
+    fireEvent.change(getByLabelText('Window size (bp)'), {
+      target: { value: typed },
+    })
+    fireEvent.click(getByText('One row'))
+    fireEvent.click(getByText('Open'))
+    await waitFor(() => {
+      expect(navToSingleLevelBreak).toHaveBeenLastCalledWith(
+        expect.objectContaining({ windowSize: 5000 }),
+      )
+    })
+  },
+)
+
+test.each(['-500', 'wide', ''])(
+  'a window written "%s" cannot be opened',
+  typed => {
+    const { getByLabelText, getByText } = open()
+    fireEvent.change(getByLabelText('Window size (bp)'), {
+      target: { value: typed },
+    })
+    expect(getByText('Open').closest('button')?.disabled).toBe(true)
+  },
+)
 
 const chr3Junction = {
   refName: 'chr9',
@@ -380,3 +394,23 @@ test('a launch opens one row until the reader picks panels, then panels', async 
     expect(navToMultiLevelBreak).toHaveBeenCalledTimes(1)
   })
 })
+
+test.each(['One row', 'Stacked panels'])(
+  '%s scrolls to the view it opened in, once it has loaded',
+  async shape => {
+    const view = document.createElement('div')
+    view.dataset.viewId = 'inspector_split'
+    view.scrollIntoView = jest.fn()
+    document.body.append(view)
+    const { getByText } = open(undefined, true, feature, {
+      stableViewId: 'inspector_split',
+    })
+    fireEvent.click(getByText(shape))
+    fireEvent.click(getByText('Open'))
+    expect(view.scrollIntoView).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(view.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    })
+    view.remove()
+  },
+)

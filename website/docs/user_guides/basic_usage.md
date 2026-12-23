@@ -307,9 +307,8 @@ grouping, filters) is under the track menu's **Advanced → Edit plot...**.
   track does not take is refused under the text.
 - **Reset track settings** in the track menu reverts to the underlying config.
 
-The [display settings tutorial](/docs/tutorials/display_settings) covers the
-same settings as persistent defaults in `config.json`, and as overrides in a URL
-or an embedded session.
+To write a change into `config.json` as the default for everyone, see
+[](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu).
 
 ## Rubberband selection
 

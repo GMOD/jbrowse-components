@@ -10,7 +10,7 @@ import LaunchSvPanel from './LaunchSvPanel.tsx'
 
 jest.mock('@jbrowse/sv-core', () => ({
   SHOW_BOTH_BREAKENDS: 'Show both breakends',
-  breakpointSplitViewId: () => 'split',
+  breakpointSplitViewId: (owner: string) => owner,
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
@@ -22,10 +22,10 @@ jest.mock('@jbrowse/core/util', () => ({
   getSession: () => ({}),
 }))
 
-test("a deletion's split view launches from a feature named for the record", () => {
+test("a deletion's split view launches from a feature named for the record, on its own track where no linear view has tracks to copy", () => {
   const pluginManager = new PluginManager([])
   const widget = stateModelFactory(pluginManager).create(
-    { type: 'VariantFeatureWidget' },
+    { type: 'VariantFeatureWidget', trackId: 'calls' },
     { pluginManager },
   )
   const { getByText } = render(
@@ -44,4 +44,6 @@ test("a deletion's split view launches from a feature named for the record", () 
   fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
   const args = jest.mocked(launchBreakpointSplitView).mock.calls[0]![0]
   expect(args.feature.get('name')).toBe('DEL_42')
+  expect(args.defaultTrackIds).toEqual(['calls'])
+  expect(args.stableViewId).toBe(`${widget.id}_calls`)
 })

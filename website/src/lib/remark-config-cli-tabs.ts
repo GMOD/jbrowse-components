@@ -213,8 +213,8 @@ function placement(
 
 function cliPlacement(parts: (string | { code: string })[]) {
   return placement(parts, {
-    title: 'JBrowse CLI with Desktop',
-    url: '/docs/tutorials/cli_desktop/',
+    title: 'JBrowse web quick start',
+    url: '/docs/quickstart_web/',
   })
 }
 

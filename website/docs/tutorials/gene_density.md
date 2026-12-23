@@ -8,15 +8,13 @@ guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---
 
-We look at where the genes sit along human chromosome 1 and which transposons
-sit near them. A whole chromosome holds more genes, and far more repeat copies,
-than a browser fetches at once. We:
+Genes are packed into some stretches of a chromosome and sparse in others, and
+repeats follow patterns of their own. A whole chromosome holds more features
+than a browser can fetch at once, so we count them per kilobase first and draw
+the counts. On human chromosome 1, Alu repeats crowd where the genes do, and L1
+repeats don't.
 
-- count each file's features per kilobase into a small bigWig with
-  `jbrowse make-density`
-- load the bigWigs as quantitative tracks of gene and repeat density along
-  chromosome 1
-- zoom in to 1q21 and add the genes as a feature track beside the counts
+<Figure src="/img/gene_density_chr1.png" caption="Features per kilobase along chromosome 1. Genes and Alu repeats peak together near 150 Mb, while L1 and simple repeats stay level. The blank is an assembly gap." />
 
 ## Prerequisites
 
@@ -120,32 +118,10 @@ zoomed-out pixel to the same height.
 
 ### Build a RepeatMasker BED
 
-The Alu, L1 and simple-repeat tracks start from a RepeatMasker BED. For a genome
-of your own, RepeatMasker's `.out` file lists class and family as one
-`class/family` field, and splitting it under a header that names the columns
-gives a BED with the same columns:
-
-<!-- from: scripts/build_repeatmasker_classes.sh -->
-
-```bash
-# the header names the columns, so a track or an awk filter can name repFamily
-{
-  printf '#genoName\tgenoStart\tgenoEnd\tname\tstrand\trepFamily\trepClass\tswScore\tmilliDiv\n'
-  awk 'BEGIN { OFS = "\t" }
-    # a data row is the one starting with a bare integer, its SW score
-    $1 ~ /^[0-9]+$/ {
-      # "LINE/L1" splits; "Simple_repeat" does not, and UCSC repeats the class
-      # as the family for exactly those rows. Positions are 1-based inclusive
-      # and the strand column spells minus "C".
-      n = split($11, cf, "/")
-      print $5, $6 - 1, $7, $10, ($9 == "C") ? "-" : "+", (n > 1) ? cf[2] : cf[1], cf[1], $1, int($2 * 10 + 0.5)
-    }' repeats.out
-} > rmsk.bed
-
-# `sort-bed` is `sort -k1,1 -k2,2n` under LC_ALL=C, header kept on top
-jbrowse sort-bed rmsk.bed | bgzip > rmsk.bed.gz
-tabix -f -C -p bed rmsk.bed.gz
-```
+The Alu, L1 and simple-repeat tracks start from a RepeatMasker BED whose header
+names its columns, as UCSC's table does. For a genome of your own,
+[convert RepeatMasker's `.out`](/docs/user_guides/multirow_feature_track#converting-repeatmaskers-out)
+into one.
 
 ### Cut one BED per family
 
@@ -196,31 +172,8 @@ The L1 track and the simple-repeat control follow, with the file names swapped:
 }
 ```
 
-Add the tracks above, then open chromosome 1 with all of them.
-
-<Figure src="/img/gene_density_chr1.png" caption="Chromosome 1, each track as features per kilobase on its own scale: Alu density rises where genes cluster, as near 150 Mb (1q21), while L1 and the simple-repeat control show no such peaks. The blank from 125 to 143 Mb is a gap: hg38 has no sequence for 1q12." />
-
-## Zoom in to 1q21 with the genes as features
-
-Add the gene file as a track, then type `chr1:150,000,000-160,000,000`, 10 Mb
-over 1q21 to 1q23. At this width the genes in view fit in one fetch, so JBrowse
-draws each gene:
-
-```json addtrack loc=chr1:150,000,000-160,000,000
-{
-  "type": "FeatureTrack",
-  "trackId": "hg38_genes",
-  "name": "RefSeq curated genes",
-  "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "Gff3TabixAdapter",
-    "uri": "https://jbrowse.org/demos/gene_density/genes.gff.gz",
-    "csi": true
-  }
-}
-```
-
-<Figure src="/img/gene_density_1q21.png" caption="chr1 from 150 to 160 Mb: the Alu hump from 153.5 to 156.5 Mb sits under a dense run of genes, while L1 counts stay low and even across the window." />
+Add the tracks above, then type `chr1` into the location box for the view at the
+top of the page.
 
 ## Reproduce it end to end
 
@@ -240,7 +193,7 @@ npx --yes serve gene_density_build/jbrowse2 # then open the printed URL
 
 ## See also
 
-- [](/docs/tutorials/repeatmasker_classes)
+- [](/docs/user_guides/multirow_feature_track)
 - [](/docs/user_guides/circular_view)
 - [](/docs/tutorials/organelle_map)
 - [](/docs/tutorials/gene_prediction_review)

@@ -313,6 +313,26 @@ it('stacks genes of one height in whole rows across contigs', () => {
   expect([...tops].filter(top => top % 30 !== 0)).toEqual([])
 })
 
+// Each gene starts within a name's clearance of where the last one ends.
+it('stacks genes of one height in whole rows in one contig', () => {
+  const genes = [gene('A', 0, 99), gene('B', 100, 199), gene('C', 200, 299)]
+  const shown = show([region('ctgA', 0, genes)])
+  expect(genes.map(g => topOf(shown, 0, g.featureId))).toEqual([0, 30, 0])
+})
+
+// LONG's name reaches ctgB, so both contigs share rows.
+it.each([0, 2])(
+  'a gene %i bp into a contig shares a row with one ending the last contig',
+  startBp => {
+    const shown = show([
+      region('ctgA', 0, [gene('END', 100, 300), gene(LONG, 250, 280)]),
+      region('ctgB', 0, [gene('START', startBp, 200)]),
+    ])
+    expect(topOf(shown, 0, LONG)).toBe(30)
+    expect(topOf(shown, 1, 'START')).toBe(topOf(shown, 0, 'END'))
+  },
+)
+
 describe('one feature drawn in two places', () => {
   it('keeps one row where its sequence is shown twice', () => {
     const genes = [gene('A', 0, 200), gene('B', 100, 290), gene(LONG, 250, 280)]

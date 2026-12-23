@@ -11,7 +11,7 @@ import {
 import {
   canonicalDisplayType,
   defaultDisplay,
-  fileKind,
+  trackFileKind,
   lookupTrack,
   viewTrackEntries,
 } from './configs.ts'
@@ -90,7 +90,7 @@ function trackLine(
       ? undefined
       : canonicalDisplayType(specDisplayType(entry))) ??
     (info && viewType ? defaultDisplay(info, viewType) : undefined)
-  const kind = info ? fileKind(info.adapterType) : undefined
+  const kind = info ? trackFileKind(info) : undefined
   return `- ${[
     info && info.name !== trackId ? `${info.name} (${trackId})` : trackId,
     info?.type,

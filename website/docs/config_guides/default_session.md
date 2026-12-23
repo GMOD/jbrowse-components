@@ -48,6 +48,17 @@ assembly) fails to open with no error in the browser; `jbrowse validate` reports
 it, which is why a pipeline that regenerates `config.json` must
 [keep trackIds stable](/docs/config_guides/deploying#keep-trackids-stable-for-reproducible-links).
 
+## Install a session with the CLI
+
+`jbrowse set-default-session` copies a session file into a config. Save the
+object above, without the `defaultSession` wrapper, as `session.json`:
+
+```bash
+# prints the trackIds a config defines, for the session's `tracks`
+jq '.tracks[].trackId' myproject/config.json
+jbrowse set-default-session --session session.json --out myproject
+```
+
 ## Sessions the app exports
 
 The app's export-session option writes a full state snapshot with every

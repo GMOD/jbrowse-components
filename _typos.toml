@@ -149,8 +149,8 @@ scroe = "scroe"
 # schemaValidate.test.ts: same fixture shape, `heightPreConfg` asserts the
 # schema validator reports the misspelled key
 Confg = "Confg"
-# FLAM and FRAM, the two fossil Alu monomers — website/docs/tutorials/alu_age.md
-# and website/scripts/specs/marks.ts
+# FLAM and FRAM, the two fossil Alu monomers — scripts/build_alu_age.sh
+# and test_data/alu_age/config.json
 FRAM = "FRAM"
 # generateConfigManifest.ts: `[sS]tringEnum` is a character-class regex
 # literal, and typos tokenizes the text after it, "tringEnum", into "tring"

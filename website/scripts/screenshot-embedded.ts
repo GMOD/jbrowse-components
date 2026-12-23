@@ -22,17 +22,25 @@ import type { Page } from 'puppeteer'
 // Self-contained harness page for an embedded-component capture: load the UMD
 // bundle and mount the LGV with the spec's createViewState arg, exactly the
 // script-tag setup the embed tutorial documents.
-function embeddedHarnessHtml(viewState: object) {
+function embeddedHarnessHtml({ viewState, page }: EmbeddedSpec) {
   return `<!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
     <style>
-      html, body, #root { margin: 0; padding: 0; }
+      html, body { margin: 0; padding: 0; }
+      .host { padding: 24px 40px; font: 17px/1.5 Georgia, serif; color: #222; }
+      .host h1 { font-size: 30px; margin: 0 0 12px; }
+      .host p { margin: 0 0 20px; }
+      .host p:last-child { margin: 20px 0 0; }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="figure"${page ? ' class="host"' : ''}>
+      ${page ? `<h1>${page.heading}</h1><p>${page.before}</p>` : ''}
+      <div id="root"></div>
+      ${page ? `<p>${page.after}</p>` : ''}
+    </div>
     <script src="/jbrowse.umd.js"></script>
     <script>
       const { createViewState, JBrowseLinearGenomeView, React, createRoot, setGpuOverride } =
@@ -99,8 +107,8 @@ function serveEmbeddedHarness(html: string, umdPath: string) {
 }
 
 // Render an embedded-component spec to a finished temp PNG: serve the harness,
-// drive the component to ready, then screenshot the component element (its full
-// height, even past the viewport) rather than the page.
+// drive the component to ready, then screenshot the component and any host page
+// text around it (full height, even past the viewport).
 export async function captureEmbeddedToTemp(
   page: Page,
   spec: EmbeddedSpec,
@@ -112,7 +120,7 @@ export async function captureEmbeddedToTemp(
     )
   }
   const { server, port } = await serveEmbeddedHarness(
-    embeddedHarnessHtml(spec.viewState),
+    embeddedHarnessHtml(spec),
     EMBED_UMD_PATH,
   )
   try {
@@ -141,9 +149,9 @@ export async function captureEmbeddedToTemp(
     await recordUnpainted(page, spec.name)
 
     const renderPath = tempPath('jb-final', spec.name, suffix)
-    const el = await page.$('#root')
+    const el = await page.$('#figure')
     if (!el) {
-      throw new Error('embedded harness #root not found')
+      throw new Error('embedded harness #figure not found')
     }
     await el.screenshot({ path: renderPath })
     optimizePng(renderPath)

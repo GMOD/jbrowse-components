@@ -40,3 +40,17 @@ test('one unresolvable id does not stop the rest', async () => {
   ).resolves.not.toThrow()
   expect(shown).toEqual(['calls'])
 })
+
+// a mark display opened with no marks scans for a default, and offers the plot
+// editor where it finds none
+test('a default track opens with all its settings at once', async () => {
+  const launchTrack = jest.fn(async () => {})
+  const settings = { type: 'LinearMarkDisplay', marks: [{ mark: 'link' }] }
+  await openDefaultTracks([{ launchTrack }], ['calls', 'genes'], {
+    calls: settings,
+  })
+  expect(launchTrack.mock.calls).toEqual([
+    ['calls', { settings }],
+    ['genes', { settings: undefined }],
+  ])
+})

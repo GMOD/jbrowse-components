@@ -54,7 +54,7 @@ import { ldSpecs } from './specs/ld.ts'
 import { linkageGroupsSpecs } from './specs/linkage_groups.ts'
 import { mafSpecs } from './specs/maf.ts'
 import { markDisplayExampleSpecs } from './specs/mark_display_examples.ts'
-import { aluAgeSpecs, marksSpecs } from './specs/marks.ts'
+import { marksSpecs } from './specs/marks.ts'
 import { methylationSpecs } from './specs/methylation.ts'
 import { msaSpecs } from './specs/msa.ts'
 import { organelleMapSpecs } from './specs/organelle_map.ts'
@@ -170,7 +170,6 @@ export const specs: ScreenshotSpec[] = [
   ...dog10kSpecs,
   ...mafSpecs,
   ...marksSpecs,
-  ...aluAgeSpecs,
   ...readMarksSpecs,
   ...markDisplayExampleSpecs,
   ...msaSpecs,

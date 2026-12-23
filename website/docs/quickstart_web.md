@@ -322,7 +322,6 @@ jbrowse upgrade jbrowse2 --tag v5.0.0-rc.2   # one version from that list
 - [Tutorials](/docs/tutorials)
 - [](/docs/config_guide)
 - [CLI reference](/docs/cli)
-- [](/docs/tutorials/cli_desktop)
 - [](/docs/embedded_components)
 - [](/docs/agents_authoring)
 - [](/docs/faq)

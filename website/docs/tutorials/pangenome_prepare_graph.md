@@ -9,13 +9,11 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Building a graph
 ---
 
-A pangenome graph of many genomes is too large to load whole, so JBrowse browses
-one from small indexed files, a window at a time, from a whole chromosome down
-to single nodes. `gfa-to-tabix` cuts a graph into those files: each haplotype's
-walk into a walk file, and the segments and bubbles into tabix indexes with the
-config that puts them on tracks. We run it on HPRC release 2's human graph, with
-_E. coli_ and _Arabidopsis_ graphs for the steps whose input the human graph
-lacks. We:
+If you have a finished pangenome graph, `gfa-to-tabix` turns it into tracks. A
+graph of many genomes is too large to load whole, so the tool cuts it into
+indexed files that JBrowse reads one window at a time, from a whole chromosome
+down to single nodes. We run it on HPRC release 2's human graph, with _E. coli_
+and _Arabidopsis_ graphs for the steps whose input the human graph lacks. We:
 
 - install the GraphGenomeView plugin
 - index the haplotypes' walks and load them as a graph track with one lane per
@@ -86,16 +84,11 @@ wget -c $C.gfa.gz
 
 </details>
 
-## Which graph builder to use {#which-graph-builder}
+## If you have no graph yet {#which-graph-builder}
 
 This page starts from a finished graph. To build one from your own assemblies,
-follow the page for the builder that fits:
-
-| You want                                                                                                          | Builder          | Page                                 |
-| ----------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------ |
-| Small and structural variants, on the coordinates of a chosen reference, with a VCF, a HAL and short-read indexes | Minigraph-Cactus | [](/docs/tutorials/pangenome_cactus) |
-| Small and structural variants, from every genome aligned to every other, with no genome as the backbone           | pggb             | [](/docs/tutorials/pangenome_ecoli)  |
-| Structural variants of 50 bp and up only, from a run light enough for many large genomes                          | minigraph        | [](/docs/tutorials/pangenome_fly)    |
+pick a builder in [](/docs/tutorials/pangenome_cactus#which-graph-builder) and
+follow its page, which makes these tracks too.
 
 ## Install the GraphGenomeView plugin
 
@@ -132,28 +125,20 @@ The sections that apply depend on the file you have:
 - **A base-level GFA with W lines** gives the walk files below, for the graph
   track and haplotype lanes, and [whole-genome synteny](#walks-as-paf).
 - **A GBZ** converts to that GFA with `vg convert -f`.
-- **An rGFA** gives walk files once
-  [its assemblies are mapped back onto it](#rgfa-walks), and
-  [`build`](#what-your-graph-can-produce) gives the bubbles and the coarse tier,
-  and with the assemblies,
+- **An rGFA**, from minigraph, gives walk files once its assemblies are mapped
+  back onto it, as
+  [the C. elegans page](/docs/tutorials/pangenome_celegans#make-the-walk-file)
+  does, and [`build`](#what-your-graph-can-produce) gives the bubbles and the
+  coarse tier, and with the assemblies,
   [each haplotype's allele at every bubble](#which-haplotypes-walk-each-segment).
 - **A plain GFA** gives the same `build` tracks from a snarl VCF, and
   [the haplotypes on each segment](#which-haplotypes-walk-each-segment) from its
   paths.
 
 A **walk** is one haplotype's route through the graph. `gfa-to-tabix --walks`
-writes every walk to one walk file per reference, which the graph track and the
-haplotype lanes read one range at a time:
-
-- each walk is cut into pieces, one for each stretch it spends in a 64 kb tile
-  of the reference, and each piece is filed under its tile
-- a tile holds the reference's path through it once, each distinct route a
-  haplotype takes off that path once, and every other walk's piece as the list
-  of routes it takes
-- a departure record gives each place a walk leaves the reference and rejoins it
-  in another piece, and is filed over the whole stretch between, so JBrowse
-  still reads the haplotype that skips a deletion when the window lies inside
-  that deletion
+writes every walk to one file per reference, cut into pieces by position on the
+reference, so JBrowse reads the pieces in view. A haplotype that skips a
+deletion is found from inside the deletion too.
 
 The base-level GFA holds each walk as a W line. Index the GRCh38 graph against
 GRCh38:[^walks-cost]
@@ -174,43 +159,11 @@ gfa-to-tabix hprc-v2.1-mc-chm13.gfa.gz --walks --refs CHM13 -o hprc-v2.1-mc-chm1
 `vg convert -f graph.gbz` writes the same GFA for a graph published only as a
 GBZ.
 
-The tool writes a walk file and its directory for each sample in `--refs`, named
-`<prefix>.<sample>.walks.gz` and `<prefix>.<sample>.walks.gz.idx`, so a track on
-GRCh38 reads files that cover GRCh38 alone:
-
-| file                                      | what it holds                                                                                             |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `hprc-v2.1-mc-grch38.GRCh38.walks.gz`     | a header, then for each GRCh38 sequence its tiles, its departure records and a table of their byte ranges |
-| `hprc-v2.1-mc-grch38.GRCh38.walks.gz.idx` | the byte range of the header and of each sequence's table                                                 |
-| `hprc-v2.1-mc-chm13.CHM13.walks.gz`       | the same for T2T-CHM13, with its own `.idx`                                                               |
-
-A browser reads the directory, then fetches the tiles and departure records over
-a window by range request. `gzip -dc` prints the whole file as text, header
-first:
-
-```bash
-gzip -dc hprc-v2.1-mc-grch38.GRCh38.walks.gz | head -4
-```
-
-```text output
-#walks	format:i:8	tile:i:65536	revisited:i:0	stay:i:311	abridge:i:1000000	abridgebytes:i:3000000	graph:Z:c9aa0d5f6907f27c	leftout:i:1698
-#reference	GRCh38
-#haplotype	CHM13#0
-#haplotype	HG00097#1
-```
-
-- **`#walks`** gives the file's format, the tile size, `revisited`, the number
-  of nodes the reference passes more than once (0 when every step is placed
-  exactly), and the `--stay` the tool ran with
-- **`abridge` and `abridgebytes`** are the `--abridge-steps` and
-  `--abridge-bytes` budgets. Where a tile's walks exceed those budgets, usually
-  in a satellite array, gfa-to-tabix moves the costliest walks to detail records
-  that a window read skips
-- **`graph` and `leftout`** give the hash of the graph the file was written
-  from, which the graph's index also contains, and the number of paths left out
-  because they have no step on a node of the reference
-- **`#reference` and `#haplotype`** list the reference sample, then every other
-  haplotype with rows in the file, the other reference included
+The tool writes two files for each sample in `--refs`,
+`<prefix>.<sample>.walks.gz` and its index, `<prefix>.<sample>.walks.gz.idx`.
+`gzip -dc` prints a walk file as text, and
+[the format's page](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/walks-format.md)
+explains its rows.
 
 A track's `walksUri` names one reference's walk file by its prefix,
 `<prefix>.<sample>`, and reads `<walksUri>.walks.gz` with the `.idx` beside it.
@@ -296,28 +249,6 @@ cluster:
   ]
 }
 ```
-
-### Make walks for an rGFA {#rgfa-walks}
-
-A minigraph rGFA has no W lines, so its walks come from mapping each assembly
-back onto the graph. `--vc` writes each alignment's path as segment ids, and
-`gfa-to-tabix from-gaf` turns each contig's alignments into W lines, which
-`--walks` then indexes:
-
-<!-- from: scripts/build_fly_pangenome.sh -->
-
-```bash
-# --vc: the path as segment ids, which from-gaf reads
-minigraph -cxasm --vc -t 8 fly.rgfa.gz KSA2.pansn.fa > KSA2.gaf
-# one GAF per assembly, the reference left out: its walk comes from the
-# rGFA's own tags
-gfa-to-tabix from-gaf fly.rgfa.gz KSA2.gaf QI2.gaf -o walks.gfa.gz
-# --walks: write fly.dm6.walks.gz and its index, in dm6's coordinates
-gfa-to-tabix walks.gfa.gz --walks --refs dm6 -o fly
-```
-
-The [fly page](/docs/tutorials/pangenome_fly#build-the-fly-graph) builds such a
-graph from assemblies, with a callset from `minigraph --call`.
 
 ### Add genes to the graph and the lanes {#genes}
 
@@ -471,11 +402,6 @@ output prefix and the assembly name your config uses. Its bubbles come from
 gfa-to-tabix build graph.rgfa.gz -o hprc --assembly hg38
 ```
 
-To build your own rGFA, give minigraph PanSN-named FASTA records
-(`sample#haplotype#contig`), since it takes each segment's stable name from the
-input headers. If every per-strain file names its contig `chr`, every segment
-gets the same `chr` name, and no query can tell the strains apart.
-
 A **plain GFA**, from pggb, odgi, vg or base-level Minigraph-Cactus, also needs
 the backbone sample. Its bubbles are optional and come from a snarl VCF (vg's
 word for a bubble is snarl); without one, `build` writes no bubble file:
@@ -490,9 +416,12 @@ word for a bubble is snarl); without one, `build` writes no bubble file:
   does:
 
 ```bash
+# RS: name K12 as the reference in the GFA's header line, since vg reads a PanSN
+# path as a haplotype's and calls no variants against one. The \t needs GNU sed
+sed '1s/$/\tRS:Z:K12/' graph.gfa > graph.ref.gfa
 # -P: the start of the reference's path names; the # keeps K12 from also
 # matching a strain named K12b, whose genotypes vg would then drop
-vg deconstruct -a -P 'K12#' graph.gfa > graph.snarls.vcf
+vg deconstruct -a -P 'K12#' graph.ref.gfa > graph.snarls.vcf
 printf 'K12#1#chr\tchr\n' > rename_chrs.tsv
 bcftools annotate --rename-chrs rename_chrs.tsv graph.snarls.vcf \
   | bcftools sort -Oz -o graph.snarls.vcf.gz
@@ -591,9 +520,15 @@ its bubble tracks into your own config, then run `jbrowse validate config.json`,
 which reports a misspelled or undeclared slot JBrowse otherwise ignores.
 
 The bubble tracks draw the bubbles as a row and each bubble's segment count as a
-bar. Turn them on above the graph track over C4, `chr6:31,980,000-32,050,000`:
+bar. Below, they are over the _CFHR3_ and _CFHR1_ genes, which many haplotypes
+lack, at `chr1:196,740,001-196,900,000`:
 
-<Figure caption="The bubble tracks over C4 on hg38, above the graph track. The long bubble, 18 segments and up to 21 paths, spans C4A to C4B; below, the graph draws its routes: a 32.7 kb arc for haplotypes lacking a C4 copy GRCh38 has, and loops of 26.4 to 32.9 kb, C4 copies GRCh38 lacks." src="/img/pangenome/host_your_own.png" />
+<Figure caption="The two bubble tracks, the haplotypes with a deletion of CFHR genes, and the graph, whose arc passes over the deleted genes." src="/img/pangenome/prepare_graph_bubbles.png" />
+
+A bubble says that haplotypes differ at a place, not which haplotypes. The
+genotype track between them does. Its calls are made from the assemblies, since
+[HPRC's own calls](/docs/tutorials/pangenome_hprc#limits) mix two deletions
+here.
 
 ## Record which haplotypes pass through each segment {#which-haplotypes-walk-each-segment}
 
@@ -654,12 +589,10 @@ under `TAIR10_genes`:
 
 <Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession. Across the large bubble in FLC's first intron, ET-86.4 and Tnz-1 take the deletion (dark grey) while the others carry the reference's sequence (light grey). Teal marks a substitution, magenta an insertion." src="/img/pangenome/prepare_graph_paths.png" />
 
-With a **plain GFA**, the command records the haplotypes whose paths pass
-through each segment while it reads the paths, as an `SB:H:` bitmask over the
-haplotypes the file's `#samples` header lists. The track below is written for a
-build like the
-[pggb graph of five _E. coli_ strains](/docs/tutorials/pangenome_ecoli#strains-per-segment-as-a-track),
-indexed against K12.
+With a **plain GFA**, such as pggb's, `build` records the haplotypes whose paths
+pass through each segment while it reads the paths, as an `SB:H:` bitmask over
+the haplotypes the file's `#samples` header lists. The track below is for such a
+build, indexed against K12.
 
 - The node panel lists them as `samples`; a track reads them as
   `feature.samples` and their count as `feature.sampleCount`.
@@ -698,8 +631,6 @@ indexed against K12.
 
 The count is per haplotype (`HG002.1`), so a diploid sample's two copies count
 separately.
-
-<Figure caption="Haplotypes per segment over the pggb E. coli graph, under the K12 genes at insH21. The IS5 element sits on one long segment only one strain has (red); grey segments are on all five. The track draws K12's segments alone, end to end, with neighbors in separate rows." src="/img/pangenome/prepare_graph_haplotypes_per_segment.png" />
 
 ## Reproduce it end to end
 

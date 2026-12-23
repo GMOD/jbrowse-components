@@ -39,6 +39,18 @@
       }
     },
     {
+      "name": "CB4852",
+      "displayName": "C. elegans CB4852",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "CB4852-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "ChromSizesAdapter",
+          "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/CB4852.chrom.sizes"
+        }
+      }
+    },
+    {
       "name": "DL238",
       "displayName": "C. elegans DL238",
       "sequence": {
@@ -141,7 +153,7 @@
           "type": "LinearVariantDisplay",
           "displayId": "celegans_pangenome_vcf-LinearVariantDisplay",
           "rows": {
-            "field": "haplotype"
+            "field": "sample"
           },
           "records": {
             "labels": {
@@ -149,6 +161,54 @@
                 "show": false
               },
               "description": "jexl:join(', ', feature.INFO.ALEN) + ' bp'"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "SyntenyTrack",
+      "trackId": "celegans_rows",
+      "name": "C. elegans strains as rows (minimap2)",
+      "assemblyNames": ["ce11", "CB4856", "CB4852", "DL238"],
+      "adapter": {
+        "type": "PIFAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz",
+        "csi": true,
+        "assemblyNames": ["ce11", "CB4856", "CB4852", "DL238"]
+      },
+      "displays": [
+        {
+          "type": "MultiWaySyntenyDisplay",
+          "displayId": "celegans_rows-MultiWaySyntenyDisplay",
+          "height": 380,
+          "laneGeneTracks": [
+            "ce11_ncbiRefSeq_ucsc",
+            "celegans_liftoff_{assembly}"
+          ],
+          "encoding": {
+            "color": {
+              "field": "name",
+              "scale": {
+                "domain": ["zeel-1", "peel-1"],
+                "range": ["#1f77b4", "#d62728"],
+                "unknown": "#9a9a9a"
+              },
+              "legend": {
+                "title": "Gene"
+              }
+            }
+          },
+          "ribbons": {
+            "encoding": {
+              "color": {
+                "field": "strand",
+                "scale": {
+                  "domain": ["1", "-1"],
+                  "range": ["#a8a8a8", "cornflowerblue"],
+                  "names": ["Same direction", "Opposite direction"]
+                }
+              }
             }
           }
         }
@@ -528,6 +588,17 @@
       "adapter": {
         "type": "Gff3TabixAdapter",
         "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/CB4856.liftoff.gff3.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "celegans_liftoff_CB4852",
+      "name": "CB4852 genes (ce11 RefSeq lifted over by Liftoff)",
+      "assemblyNames": ["CB4852"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/demos/celegans_pangenome/liftoff/CB4852.liftoff.gff3.gz",
         "csi": true
       }
     },

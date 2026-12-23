@@ -101,7 +101,6 @@ export const TUTORIAL_SUBCATEGORIES: Record<string, string[]> = {
 export const TUTORIAL_ORDER = [
   'quickstart_web',
   'quickstart_desktop',
-  'cli_desktop',
   'genomes_basics',
   'genomes_synteny',
   'synteny_visualization',
@@ -122,11 +121,11 @@ export const TUTORIAL_ORDER = [
   'pangenome_tomato',
   'pangenome_dog',
   'pangenome_arabidopsis',
-  'pangenome_celegans',
   'pangenome_arabidopsis_genes',
-  'pangenome_prepare_graph',
-  'pangenome_ecoli',
   'pangenome_cactus',
+  'pangenome_celegans',
+  'pangenome_ecoli',
+  'pangenome_prepare_graph',
   'variant_interpretation',
   'mappability_qc',
   'analyze_trio',
@@ -153,26 +152,18 @@ export const TUTORIAL_ORDER = [
   'chromhmm',
   'scrna_pseudobulk',
   'alphagenome',
-  'alphagenome2_singlecell',
   'rnaseq',
   'dtu',
+  'protein_variants_met_exon14',
   'genomes_proteins',
-  'tp53_structures',
   'protein_variants_sickle_cell',
   'protein_variants_dog_myelopathy',
-  'protein_variants_kras',
-  'protein_variants_met_exon14',
-  'protein_variants_btg2',
   'gene_prediction_review',
   'protein_domains',
   'gene_density',
-  'repeatmasker_classes',
   'organelle_map',
   'prokka_genbank',
-  'alu_age',
-  'read_marks',
   'cookbook',
-  'display_settings',
   'embed_linear_genome_view',
   'embedding_examples',
   'agent_synteny',
@@ -185,7 +176,6 @@ export const TUTORIAL_ORDER = [
 // why a page with no figure to derive from goes here rather than getting a
 // stand-in.
 //
-// - cli_desktop is the text-only CLI walkthrough.
 // - embedding_examples links out to the Storybook. Nothing in the repo is a
 //   capture of that site, and any doc figure would be a picture of something
 //   else.
@@ -201,7 +191,6 @@ export const TUTORIAL_ORDER = [
 // with no spec therefore linked a webp nobody had generated, and the first thing
 // to notice was the website link checker.
 export const TUTORIAL_NO_THUMB = new Set([
-  'cli_desktop',
   'embedding_examples',
   'pangenome_prepare_graph',
   'agents',

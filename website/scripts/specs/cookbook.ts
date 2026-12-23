@@ -171,15 +171,6 @@ export const cookbookSpecs: ScreenshotSpec[] = [
     viewportHeight: 465,
   },
 
-  // The parts share track, window and capture size, so only the display
-  // differs between them. The cookbook shows them separately, each under its
-  // config.
-  {
-    mode: 'compose',
-    name: 'cookbook_color_by_type_two_ways',
-    parts: ['cookbook_color_by_type_packed', 'cookbook_color_by_type_rows'],
-  },
-
   // The window reaches past the amylase CNV so the flat-2 flanks give every
   // trace a baseline; a window inside the CNV has none.
   {

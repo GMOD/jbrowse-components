@@ -1,5 +1,5 @@
 ---
-title: Differential transcript usage
+title: Isoforms that change between two tissues
 sidebar_label: RNA-seq (differential transcript usage)
 description:
   Build a GFF3 with a per-transcript statistic in its attribute column, and
@@ -8,14 +8,13 @@ guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---
 
-Differential transcript usage tests whether a gene changes which of its isoforms
-it expresses between two conditions, here skeletal muscle and liver. We:
+Most genes make several isoforms, and two tissues can use them in different
+proportions even when the gene's total expression is the same. Differential
+transcript usage is the test for that. We run it on skeletal muscle and liver,
+write each isoform's result into the gene annotation, and color the isoforms by
+it at _ATP5F1C_, where muscle leaves out an exon that liver includes.
 
-- write each transcript's usage statistic from satuRn, a Bioconductor package
-  run on ENCODE quantifications, into the GFF3 attribute column
-- load the GFF3 as a gene track and color each isoform by that attribute with a
-  threshold color scale
-- load muscle and liver RNA-seq coverage beside it on a shared y axis
+<Figure caption="ATP5F1C in muscle and liver. Muscle skips the boxed exon and uses more of ATP5F1C-201 (red), and liver includes it and uses more of ATP5F1C-202 (blue)." src="/img/dtu/dtu_colored_gene_glyph.png" />
 
 ## Prerequisites
 
@@ -57,20 +56,15 @@ with a sample table and a transcript-to-gene table.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                    | File                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The four coverage bigWigs the track configs load, one donor per tissue, plus and minus strand | [ENCFF007ZBY.bigWig](https://www.encodeproject.org/files/ENCFF007ZBY/@@download/ENCFF007ZBY.bigWig)<br>[ENCFF518WGP.bigWig](https://www.encodeproject.org/files/ENCFF518WGP/@@download/ENCFF518WGP.bigWig)<br>[ENCFF565QRM.bigWig](https://www.encodeproject.org/files/ENCFF565QRM/@@download/ENCFF565QRM.bigWig)<br>[ENCFF253OSP.bigWig](https://www.encodeproject.org/files/ENCFF253OSP/@@download/ENCFF253OSP.bigWig) |
+| What it is                                                                         | File                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The two coverage bigWigs the track configs load, one donor per tissue, plus strand | [ENCFF007ZBY.bigWig](https://www.encodeproject.org/files/ENCFF007ZBY/@@download/ENCFF007ZBY.bigWig)<br>[ENCFF565QRM.bigWig](https://www.encodeproject.org/files/ENCFF565QRM/@@download/ENCFF565QRM.bigWig) |
 
 </details>
 
 ## Build the GFF3
 
-The build takes the ENCODE quantifications to a colorable GFF3 in three steps,
-and one [script](#reproduce-it-end-to-end) runs all three.
-
-**Build the matrices.** The script downloads the RSEM tables listed above, with
-the accessions written into it, and writes a count matrix for the model and a
-TPM matrix for the effect size.
+The build has two steps, and one [script](#reproduce-it-end-to-end) runs both.
 
 **Test usage.** [satuRn](https://doi.org/10.12688/f1000research.51749.1) fits a
 quasi-binomial model to each transcript's share of its gene's reads and tests
@@ -82,7 +76,10 @@ that share between the two tissues. The code takes four inputs:
   `cnt`
 - `txinfo`, a table with an `isoform_id` and a `gene_id` for each transcript
 
-It runs the test and writes `results.tsv`:
+It writes `results.tsv`, one row per transcript:
+
+<details>
+<summary>The satuRn code</summary>
 
 <!-- from: scripts/build_dtu_demo.sh -->
 
@@ -132,6 +129,8 @@ res$dIF <- rowMeans(frac[, coldata$tissue == "muscle"], na.rm = TRUE) -
 
 write.table(res, "results.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 ```
+
+</details>
 
 `res` holds, per transcript, the p-value, the regular and empirical FDRs and the
 model estimates. `dIF`, the isoform-fraction change, comes from the TPM
@@ -261,11 +260,9 @@ GRCh38 assembly before either track.
 }
 ```
 
-In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-`encoding.color` is a color scale: its `field`, `dif_called` (a called
-transcript's isoform-fraction change), goes through the `threshold` cuts in
-`scale.domain` to the colors in `scale.range`, liver-preferred below zero and
-muscle-preferred above. A value on a cut falls in the interval above it.
+The track colors each isoform by `dif_called`, the change in its share of the
+gene's expression, cut into six steps: blue for isoforms liver uses more, red
+for isoforms muscle uses more, and grey for the rest.
 
 - The key lists every interval under the `legend.title`, plus a `(no value)` row
   for uncalled transcripts.
@@ -317,34 +314,18 @@ muscle-preferred above. A value on a cut falls in the interval above it.
 }
 ```
 
-Add the four coverage tracks below, then open `chr10:7,787,600-7,812,400` with
-the transcript track. That is the whole of _ATP5F1C_, an ATP synthase subunit on
-the plus strand, so the two plus-strand tracks hold its reads.
+_ATP5F1C_, a subunit of ATP synthase, is on the plus strand, so add each
+tissue's plus-strand coverage above it, then open `chr10:7,787,600-7,812,400`.
 
-By default each coverage track fits its y axis to the track's peak. To compare
-the tissues by height, choose **Y axis... → Share axis with** on one track and
-tick the other; the two then share one axis that follows the view. In a config,
-each track gives `encoding.y.scale.share` the same name:
+By default each coverage track fits its y axis to its own peak. To put both on
+one axis, choose **Y axis... → Share axis with** on one track and tick the
+other. In a config, each track gives `encoding.y.scale.share` the same name:
 
 ```json addtrack loc=chr10:7,787,600-7,812,400
 {
   "trackId": "liver_plus",
   "name": "Liver RNA-seq, + strand (ENCSR135IAL)",
   "uri": "https://jbrowse.org/demos/dtu/ENCFF565QRM.liver.plus.bigWig",
-  "assemblyNames": ["hg38"],
-  "displayDefaults": {
-    "encoding": { "y": { "scale": { "share": "coverage" } } }
-  }
-}
-```
-
-The other three tracks differ in their id, name and file:
-
-```json addtrack loc=chr10:7,787,600-7,812,400
-{
-  "trackId": "liver_minus",
-  "name": "Liver RNA-seq, - strand (ENCSR135IAL)",
-  "uri": "https://jbrowse.org/demos/dtu/ENCFF253OSP.liver.minus.bigWig",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "encoding": { "y": { "scale": { "share": "coverage" } } }
@@ -364,19 +345,12 @@ The other three tracks differ in their id, name and file:
 }
 ```
 
-```json addtrack loc=chr10:7,787,600-7,812,400
-{
-  "trackId": "muscle_minus",
-  "name": "Skeletal muscle RNA-seq, - strand (ENCSR609NZM)",
-  "uri": "https://jbrowse.org/demos/dtu/ENCFF518WGP.muscle.minus.bigWig",
-  "assemblyNames": ["hg38"],
-  "displayDefaults": {
-    "encoding": { "y": { "scale": { "share": "coverage" } } }
-  }
-}
-```
+That gives the view at the top of the page. The coverage shows the same change
+as the colors: the boxed exon has reads in liver and almost none in muscle.
 
-<Figure caption="ATP5F1C with muscle and liver RNA-seq coverage on a shared scale, over GENCODE transcripts colored by satuRn's isoform-fraction change. Muscle skips the boxed cassette exon and favours ATP5F1C-201 (red); liver keeps it and favours ATP5F1C-202 (blue)." src="/img/dtu/dtu_colored_gene_glyph.png" links="Open this view=dtu/dtu_colored_gene_glyph" />
+Read the coverage for which exons have reads, and don't compare the two tissues'
+heights. ENCODE sequenced this muscle sample from both ends of each fragment and
+the liver sample from one end, so a muscle fragment can count twice.
 
 ## Reproduce it end to end
 
@@ -400,6 +374,7 @@ the local copy to open your own run.
 
 ## See also
 
+- [](/docs/tutorials/protein_variants_met_exon14)
 - [](/docs/user_guides/gene_track)
 - [](/docs/config_guides/jexl)
 - [](/docs/tutorials/rnaseq)

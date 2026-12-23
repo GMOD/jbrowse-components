@@ -29,7 +29,7 @@ update:
 1. publish an unversioned name (`jbrowse-desktop-linux.AppImage`), which
    electron-updater then overwrites in place. The download page and the docs'
    glob `jbrowse-desktop-*-linux.AppImage` (`website/docs/quickstart_desktop.md`,
-   `website/docs/tutorials/cli_desktop.md`) change, and existing installs keep
+   `website/docs/user_guides/desktop.md`) change, and existing installs keep
    their versioned name until the user renames it; or
 2. keep the name and handle the event: rewrite what the app itself owns (the
    `.desktop` file, if that idea lands) and tell the user the file moved, since

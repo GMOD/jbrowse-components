@@ -41,7 +41,7 @@ the other end alone.
 <Figure src="/img/spreadsheet/feature_menu.png" caption="An SV callset in the spreadsheet view, with the feature menu open from the triangle beside the first row's location." />
 
 **Show both breakends** opens the row's two breakpoints, side by side or
-stacked, for a paired or breakend row.
+stacked, for a row whose record names another end.
 
 For long-range structural variants specifically, the
 [SV inspector](/docs/user_guides/sv_inspector_view) pairs this table with a

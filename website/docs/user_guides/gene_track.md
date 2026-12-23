@@ -280,12 +280,11 @@ protein, CDS, cDNA or genomic sequence. See
 
 ## Using gene tracks with the Protein3d plugin
 
-The [Protein3d plugin](/docs/tutorials/genomes_proteins) uses the same
+The [Protein3d plugin](/docs/user_guides/protein_views) uses the same
 transcript-to-protein mapping. Right click a gene and launch the protein
 structure viewer for an interactive 3D structure (an AlphaFold model, a PDB
 entry, or a file of your own) linked to the genome view: hovering a position
-highlights the residue, and vice versa. The tutorial covers launch routes and
-installation.
+highlights the residue, and vice versa.
 
 ## Gene density across a chromosome
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Build the AlphaGenome 2 tracks described in
-# website/docs/tutorials/alphagenome2_singlecell.md, and the PBMC Multiome
+# website/docs/tutorials/alphagenome.md, and the PBMC Multiome
 # scATAC rows, measured and predicted, that
 # website/docs/tutorials/scrna_pseudobulk.md lays one above the other. Every
 # AlphaGenome value is a model prediction; JBrowse only draws them.

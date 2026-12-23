@@ -16,52 +16,23 @@ Page: https://jbrowse.org/jb2/docs/tutorials/agent_synteny/
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz
 - https://jbrowse.org/demos/fly_agent_synteny/config.json
 
-## AlphaGenome predictions
+## Predict what a noncoding variant does with AlphaGenome
 
-Predict expression, accessibility, splicing and 3D contacts over a locus, then score a variant against the reference
+Ask AlphaGenome what a variant does to expression, open chromatin and splicing in a cell type, and draw predictions from its API along the genome
 
 Page: https://jbrowse.org/jb2/docs/tutorials/alphagenome/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
 - https://jbrowse.org/demos/alphagenome/config.json
-- https://jbrowse.org/demos/alphagenome_test.bed
-- https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
-
-## AlphaGenome 2 predictions by cell type
-
-View AlphaGenome 2's predicted effect of each IBD credible-set SNP at ETS2 separately for each immune cell type
-
-Page: https://jbrowse.org/jb2/docs/tutorials/alphagenome2_singlecell/
-
 - https://jbrowse.org/demos/alphagenome2_singlecell/config.json
-- https://jbrowse.org/demos/alphagenome2_singlecell/ets2/atac_change_B_cell.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/ets2/atac_change_Macrophage.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/ets2/atac_change_Monocyte.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/ets2/credible_set.vcf.gz
 - https://jbrowse.org/demos/alphagenome2_singlecell/ets2/expression_effects.bed.gz
-- https://jbrowse.org/demos/alphagenome2_singlecell/ets2/gradient_ETS2_Macrophage.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_A.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_C.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_G.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_T.bw
-- https://jbrowse.org/demos/scatac_pbmc5k/CD14_Mono.bw
-- https://jbrowse.org/demos/scatac_pbmc5k/CD16_Mono.bw
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
-
-## A grammar of graphics over a BED (RepeatMasker Alu age)
-
-Declare a BED column as the height of a bar and another as its color, count features per bin zoomed out, and count a whole chromosome into a bigWig
-
-Page: https://jbrowse.org/jb2/docs/tutorials/alu_age/
-
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
-- https://jbrowse.org/code/jb2/main/test_data/alu_age/Alu.young_share.bed.gz
-- https://jbrowse.org/code/jb2/main/test_data/alu_age/config.json
-- https://jbrowse.org/demos/gene_density/Alu.bed.density.bw
-- https://jbrowse.org/demos/gene_density/Alu.bed.gz
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/ucsc/hg38/rmsk.bed.gz
+- https://jbrowse.org/demos/alphagenome_test.bed
+- https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
 
 ## Check a trio's variant calls (1000 Genomes)
 
@@ -84,7 +55,6 @@ A WGBS/EM-seq pipeline from SRA reads to per-read CpG/CHG/CHH methylation colori
 
 Page: https://jbrowse.org/jb2/docs/tutorials/bisulfite/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/GCF_000001735.4.2bit
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.rmsk.bb
 - https://jbrowse.org/code/jb2/main/test_data/arabidopsis_methylation/config_emseq_bisulfite.json
 - https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.json
@@ -134,9 +104,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/cancer_sv/
 - https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta
 - https://zenodo.org/api/records/4716169/files/truthset_somaticSVs_COLO829_hg38lifted.vcf
 
-## ChromHMM chromatin states
+## Chromatin states across many cell types
 
-Paint many-cell-type ChromHMM states in one multi-row track
+Merge one ChromHMM segmentation per cell type into a single track with a row per cell type, then narrow it to the cell types you want to compare
 
 Page: https://jbrowse.org/jb2/docs/tutorials/chromhmm/
 
@@ -145,14 +115,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/chromhmm/
 - https://jbrowse.org/demos/chromhmm/roadmap_15state_127epigenomes.bb
 - https://jbrowse.org/demos/chromhmm/wgEncodeBroadHmm.multirow.bb
 - https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz
-
-## JBrowse CLI with Desktop
-
-Assemble a config.json with the jbrowse CLI and open it in JBrowse Desktop
-
-Page: https://jbrowse.org/jb2/docs/tutorials/cli_desktop/
-
-- http://localhost:3000/config.json
 
 ## Copy number in one tumor (Cancer GIAB)
 
@@ -175,14 +137,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/cnv_cgiab/
 - https://jbrowse.org/demos/cgiab/giab/HG008_HiFi_HiC_copynumbers_segments.bed
 - https://jbrowse.org/demos/cgiab/giab/dragen_4.2.4_HG008-mosaic_tumor.cnv.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb
-
-## Display settings
-
-Change a track's height, color and read pairing, then make the change stick in a link, a session file, or config.json
-
-Page: https://jbrowse.org/jb2/docs/tutorials/display_settings/
-
-- https://jbrowse.org/code/jb2/main/test_data/volvox/config.json
 
 ## Runs of homozygosity in dog breeds (Dog10K)
 
@@ -223,7 +177,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_svs/
 - https://kiddlabshare.med.umich.edu/dog10K/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz
 - https://zenodo.org/api/records/14968874/files/Dog10k_manta_paragraph.vcf.gz
 
-## Differential transcript usage
+## Isoforms that change between two tissues
 
 Build a GFF3 with a per-transcript statistic in its attribute column, and configure a gene track to paint it
 
@@ -231,8 +185,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dtu/
 
 - https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_29/gencode.v29.annotation.gff3.gz
 - https://jbrowse.org/demos/dtu/ENCFF007ZBY.muscle.plus.bigWig
-- https://jbrowse.org/demos/dtu/ENCFF253OSP.liver.minus.bigWig
-- https://jbrowse.org/demos/dtu/ENCFF518WGP.muscle.minus.bigWig
 - https://jbrowse.org/demos/dtu/ENCFF565QRM.liver.plus.bigWig
 - https://jbrowse.org/demos/dtu/config.json
 - https://jbrowse.org/demos/dtu/dtu_muscle_vs_liver.gff3.gz
@@ -240,27 +192,23 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dtu/
 - https://www.encodeproject.org/files/ENCFF007ZBY/@@download/ENCFF007ZBY.bigWig
 - https://www.encodeproject.org/files/ENCFF140GJI/@@download/ENCFF140GJI.tsv
 - https://www.encodeproject.org/files/ENCFF172SLW/@@download/ENCFF172SLW.tsv
-- https://www.encodeproject.org/files/ENCFF253OSP/@@download/ENCFF253OSP.bigWig
 - https://www.encodeproject.org/files/ENCFF353NZM/@@download/ENCFF353NZM.tsv
 - https://www.encodeproject.org/files/ENCFF383KWZ/@@download/ENCFF383KWZ.tsv
 - https://www.encodeproject.org/files/ENCFF392VYD/@@download/ENCFF392VYD.tsv
-- https://www.encodeproject.org/files/ENCFF518WGP/@@download/ENCFF518WGP.bigWig
 - https://www.encodeproject.org/files/ENCFF565QRM/@@download/ENCFF565QRM.bigWig
 - https://www.encodeproject.org/files/ENCFF576DOG/@@download/ENCFF576DOG.tsv
 - https://www.encodeproject.org/files/ENCFF641ADT/@@download/ENCFF641ADT.tsv
 - https://www.encodeproject.org/files/ENCFF996LRE/@@download/ENCFF996LRE.tsv
 
-## Embedding JBrowse
+## Put a genome browser in your web page
 
-Embed the linear genome view component in a custom web page
+Add JBrowse's linear genome view to an HTML page with one script tag, point it at your own files, and use the same component in a React app
 
 Page: https://jbrowse.org/jb2/docs/tutorials/embed_linear_genome_view/
 
-- https://hgdownload.soe.ucsc.edu/goldenpath/hg38/phyloP100way/hg38.phyloP100way.bw
 - https://jbrowse.org/genomes/GRCh38/alignments/NA12878/NA12878.alt_bwamem_GRCh38DH.20150826.CEU.exome.cram
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
-- https://jbrowse.org/genomes/GRCh38/repeats.bb
 - https://jbrowse.org/genomes/GRCh38/variants/ALL.wgs.shapeit2_integrated_snvindels_v2a.GRCh38.27022019.sites.vcf.gz
 
 ## Gene density and transposon density along a chromosome
@@ -275,7 +223,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/gene_density/
 - https://jbrowse.org/demos/gene_density/Simple_repeat.bed.density.bw
 - https://jbrowse.org/demos/gene_density/config.json
 - https://jbrowse.org/demos/gene_density/genes.gff.density.bw
-- https://jbrowse.org/demos/gene_density/genes.gff.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
 - https://jbrowse.org/ucsc/hg38/rmsk.bed.gz
@@ -291,27 +238,22 @@ Page: https://jbrowse.org/jb2/docs/tutorials/gene_prediction_review/
 - https://jbrowse.org/genomes/GRCh38/gencode/gencode.v47.chr_patch_hapl_scaff.annotation.sorted.gff3.gz
 - https://jbrowse.org/genomes/GRCh38/tiberius_grch38.gff.gz
 
-## Basic usage of genomes.jbrowse.org
+## Look up a gene on genomes.jbrowse.org
 
-Open a hosted genome, search a gene, and work through the UCSC track catalog on hg38, from conservation at TP53 to filtering a variant catalog down to something readable
+Open a hosted genome, find a gene, add conservation and regulation tracks from its catalog, filter a variant track, and put your own file beside them
 
 Page: https://jbrowse.org/jb2/docs/tutorials/genomes_basics/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw
 - https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json
 - https://jbrowse.org/ucsc/hg38/config.json
 
-## Proteins on genomes.jbrowse.org
+## See where a variant falls on a protein: TP53 R248
 
-Type a gene into the protein browser and open its exons, its 3D structure and a protein alignment as one linked JBrowse session, then launch the same views from a gene's right-click menu
+Open TP53 at a cancer hotspot codon with its 3D structure and an alignment of related proteins, linked residue by residue, then do the same for your gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/genomes_proteins/
 
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240118/HG00101.final.cram
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240143/HG00137.final.cram
 - https://jbrowse.org/code/jb2/main/test_data/protein3d_config.json
-- https://jbrowse.org/demos/ccr5/config.json
 - https://jbrowse.org/hubs/genark/GCF/030/704/535/GCF_030704535.1/config.json
 - https://jbrowse.org/ucsc/hg38/config.json
 
@@ -489,7 +431,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/odp_linkage_groups_synteny/
 - https://bitbucket.org/EphydatiaGenome/ephydatiagenome/downloads/Emu_genome_v1.fa.gz
 - https://jbrowse.org/demos/odp_linkage_groups/config.json
 
-## A map of the human mitochondrial genome
+## Circular map of an organelle or plasmid
 
 The human mitochondrial genome drawn as a circular map from NCBI's FASTA and GFF3, with its genes split by strand and the D-loop drawn across the origin
 
@@ -530,22 +472,17 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz
 - https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 
-## Pangenome (Minigraph-Cactus)
+## Build a pangenome from your own assemblies (Minigraph-Cactus)
 
-Build a Minigraph-Cactus pangenome graph and load its linear projections in JBrowse
+Align several assemblies into a pangenome with Minigraph-Cactus, stack them as rows with their genes in JBrowse, list their differences as variants, open the graph and map a new strain's reads through it
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz.csi
+- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.wave.vcf.gz
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.graph.bed.gz
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.maf.bed.gz
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_depth.bw
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_reads.bam
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
 
 ## Pangenome (cattle)
 
@@ -573,23 +510,21 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 - https://jbrowse.org/ucsc/bosTau9/config.json
 - https://jbrowse.org/ucsc/bosTau9/ncbiRefSeq.gff.gz
 
-## Pangenome (C. elegans)
+## Build a structural-variant pangenome with minigraph (C. elegans)
 
-Load a pangenome graph of wild C. elegans strains and a callset with one row per strain, then read two toxin-antidote elements, the transposon that stops N2 males plugging their mates and a deletion beside an anthelmintic resistance gene
+Check a panel of assemblies, build a graph of their structural variants with minigraph, list which strain has each variant, and compare the strains as rows with their genes in JBrowse
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_celegans.json
-- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam
-- https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz
-- https://jbrowse.org/demos/celegans_pangenome/vsref/DL238_vs_ce11.pif.gz
-- https://jbrowse.org/demos/celegans_pangenome/vsref/QX1211_vs_ce11.pif.gz
+- https://jbrowse.org/demos/celegans_pangenome/qc.dropped.tsv
+- https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz
 - https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 - https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
 
@@ -602,15 +537,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 - https://jbrowse.org/demos/gene_rows/dog/config.json
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 
-## Pangenome (pggb)
+## Build a pangenome without a reference genome (pggb)
 
-Build a pggb pangenome graph of several strains and load its linear projections plus the graph itself in JBrowse
+Align every genome to every other with pggb, so that sequence which moved in one genome stays in the pangenome, and read the graph in JBrowse with odgi as rows, depth, alignments and variants
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_ecoli/
 
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
+- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus_depth.bw
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.maf.bed.gz
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
@@ -649,10 +584,9 @@ gfa-to-tabix turns your pangenome graph's haplotype walks, segments and bubbles 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
 - https://jbrowse.org/demos/arabidopsis_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
 - https://jbrowse.org/demos/hprc/config.json
+- https://jbrowse.org/demos/hprc_haplotypes/cfhr_deletions.vcf
 - https://jbrowse.org/demos/hprc_multiway/config.json
 - https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes
 - https://jbrowse.org/pangenome/hprc-grch38/config.json
@@ -772,18 +706,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_domains/
 - https://jbrowse.org/demos/protein_domains/pfam.gff3.gz
 - https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json
 
-## Variants on protein structures part 5: a human disease allele that most mammals carry
+## A dog disease variant in its protein and in 1,900 dogs
 
-Open BTG2 on codon 141, where a human missense change reported in disease is the normal residue of most other mammals, and find the second residue that changed with it on the branch leading to monkeys and apes
-
-Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_btg2/
-
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
-- https://jbrowse.org/ucsc/hg38/config.json
-
-## Variants on protein structures part 2: degenerative myelopathy in dogs
-
-Open dog SOD1 on codon 40 beside a crystal structure of the E40K protein that causes degenerative myelopathy, then draw the Dog10K callset's genotypes under the gene, one row per animal
+Open the SOD1 variant behind degenerative myelopathy on its crystal structure and in an alignment of other species, then draw a cohort VCF under the gene with one row per animal
 
 Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_dog_myelopathy/
 
@@ -793,18 +718,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_dog_myelopathy/
 - https://jbrowse.org/ucsc/canFam4/config.json
 - https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
 
-## Variants on protein structures part 3: cancer hotspots in KRAS
+## An exon skipped in RNA-seq and the DNA change behind it
 
-Open KRAS on its cancer hotspot codons 12, 13 and 61 beside a crystal structure of KRAS G12C bound to sotorasib, read ClinVar's records at them, and read which of NCBI's conserved sites each codon falls in
-
-Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_kras/
-
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
-- https://jbrowse.org/ucsc/hg38/config.json
-
-## Variants on protein structures part 4: MET exon 14 skipping
-
-Find an exon skipped in RNA-seq reads, find the DNA change that causes it at the splice site, and follow the missing exon onto a crystal structure of the protein it would have bound, in MET from two lung cancer cell lines
+Find an exon that one cell line leaves out of its RNA, find the base change at the splice site that causes it, and see which part of the protein goes missing
 
 Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_met_exon14/
 
@@ -813,9 +729,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_met_exon14/
 - https://jbrowse.org/demos/metex14/NCI-H596_RNA.bam
 - https://jbrowse.org/ucsc/hg38/config.json
 
-## Variants on protein structures part 1: sickle cell from GWAS hit to hemoglobin S
+## Sickle cell disease: from one codon to hemoglobin S
 
-Follow the sickle cell allele of HBB from its GWAS Catalog associations and its 1000 Genomes genotypes to the residue it changes in the crystal structure of sickle hemoglobin
+Follow the sickle cell variant from its codon in HBB to the residue it changes in the crystal of sickle hemoglobin, and to the people who have it in the 1000 Genomes callset
 
 Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_sickle_cell/
 
@@ -823,32 +739,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_sickle_cell/
 - https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz
 - https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz.tbi
 - https://jbrowse.org/ucsc/hg38/config.json
-- https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz
-- https://jbrowse.org/ucsc/hg38/gwasCatalog.bed.gz.csi
-
-## A grammar of graphics over a BAM (NA12878 insert size)
-
-Declare a read's depth, insert size and mapping quality as the channels of a plot, with no variant caller in between, and scan a chromosome for a deletion
-
-Page: https://jbrowse.org/jb2/docs/tutorials/read_marks/
-
-- https://jbrowse.org/demos/1000g_slices/NA12878.tutorial_windows.cram
-- https://jbrowse.org/demos/read_marks/NA12878.chr20.discordant_pairs.bed.gz
-- https://jbrowse.org/demos/read_marks/config.json
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz.csi
-- https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram
-
-## RepeatMasker as one row per class
-
-Split a hub's RepeatMasker track into a labelled row per repeat class, without preparing any data
-
-Page: https://jbrowse.org/jb2/docs/tutorials/repeatmasker_classes/
-
-- https://jbrowse.org/code/jb2/main/test_data/config_demo.json
-- https://jbrowse.org/ucsc/hg38/rmsk.bed.gz
-- https://jbrowse.org/ucsc/hg38/rmsk.bed.gz.csi
 
 ## RNA-seq visualization
 
@@ -999,15 +889,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_mutations/
 - https://jbrowse.org/demos/tcga/tcga_brca_mutations.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/genomes/GRCh38/mane/MANE.GRCh38.v1.4.refseq.bb
-
-## TP53 from prediction to crystal
-
-Open an AlphaFold model, the DNA-bound core domain and the MDM2 complex of p53 in one view, all linked to the same transcript, and read a hotspot back to its codon
-
-Page: https://jbrowse.org/jb2/docs/tutorials/tp53_structures/
-
-- https://jbrowse.org/code/jb2/main/test_data/protein3d_config.json
-- https://rest.uniprot.org/uniprotkb/P04637.gff
 
 ## Does a new stop codon matter? (BRCA2)
 

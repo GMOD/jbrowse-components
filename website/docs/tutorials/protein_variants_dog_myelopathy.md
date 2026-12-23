@@ -1,32 +1,23 @@
 ---
-title: 'Variants on protein structures part 2: degenerative myelopathy in dogs'
-sidebar_label: Proteins (variants pt 2, dog SOD1)
+title: A dog disease variant in its protein and in 1,900 dogs
+sidebar_label: Proteins (dog SOD1)
 description:
-  Open dog SOD1 on codon 40 beside a crystal structure of the E40K protein that
-  causes degenerative myelopathy, then draw the Dog10K callset's genotypes under
-  the gene, one row per animal
+  Open the SOD1 variant behind degenerative myelopathy on its crystal structure
+  and in an alignment of other species, then draw a cohort VCF under the gene
+  with one row per animal
 guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 tutorial_subcategory: Variants on protein structures
 ---
 
 Degenerative myelopathy is a late-onset paralysis of dogs that resembles
-amyotrophic lateral sclerosis in people. A genome-wide association study found
-the risk allele in _SOD1_: c.118G>A changes glutamate 40 of superoxide dismutase
-to lysine (E40K), and most affected dogs are homozygous for it
-([Awano et al. 2009](https://doi.org/10.1073/pnas.0812297106)). We put the codon
-beside a crystal structure of the E40K protein itself, then read the allele
-across the Dog10K collection. We:
+amyotrophic lateral sclerosis in people. Most affected dogs have two copies of
+one change in _SOD1_, which turns glutamate 40 into lysine (E40K)
+([Awano et al. 2009](https://doi.org/10.1073/pnas.0812297106)). We look at that
+residue in the protein and in other species, then at which of the wolves,
+village dogs and breed dogs in the Dog10K collection have the change.
 
-- launch structure 7WX0 and an ortholog alignment from the _SOD1_ gene's
-  right-click menu on the canFam4 dog assembly, with **Launch → Protein
-  view...** and **Launch → MSA view...**
-- slice _SOD1_ out of the Dog10K SNV callset with `bcftools`, and write a sample
-  sheet of each animal's category
-- add the slice as a variant track, one row per animal, with the rows banded and
-  colored by category
-- open 7WX0 on the E40K record from a session spec, with the protein view's
-  `variant` key labeling the change on the gene and the structure
+<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per animal. Dogs from villages and breeds have E40K and no wolf or coyote does, while the intronic variant runs through every group." />
 
 ## Prerequisites
 
@@ -70,33 +61,43 @@ tabix-indexed VCF of your own slices the same way.
 
 </details>
 
-## Open SOD1 on codon 40 with the E40K structure
+## Open SOD1 on codon 40
 
-[Part 1](/docs/tutorials/protein_variants_sickle_cell) opened its gene from the
-protein browser, which opens dog genes on a Labrador assembly. Dog10K is called
-against canFam4, so here we launch the same three views from the gene's
-right-click menu on canFam4. Codon 40 of NM_001003035.1 sits in _SOD1_'s second
-coding exon, at chr31:27,123,057-27,123,059. Open the
-[canFam4 hub on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/canFam4/)
-and:
+Dog10K is called against the canFam4 genome. On its
+[page on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/canFam4/), click
+**JBrowse**, which opens it with the RefSeq genes on. Then launch the structure
+and an alignment from the gene's right-click menu:
 
 - type `chr31:27123013-27123103` into the location box
-- in the track selector, tick **NCBI RefSeq - RefSeq Curated**
 - right-click the _SOD1_ transcript and choose **Launch → Protein view...**.
-  Check 7WX0 in the list, uncheck the AlphaFold model, and press **Launch**
-- right-click the transcript again and choose **Launch → MSA view...**, which
-  opens on its **Orthologs** tab; press **Submit**
-- click **Reset Zoom**, the circular arrow at the top right of the structure, to
-  fit the whole structure
-- hover column 40 of the `dog_query` row in the alignment
+  7WX0, a crystal of the E40K protein, is already checked. Press **Launch**
+- right-click the transcript again and choose **Launch → MSA view...**. Type
+  `dog` as the **Query species**, untick **Open beside the genome view** so the
+  alignment opens under the gene, and press **Submit**, which aligns _SOD1_ from
+  other species
+- close the track selector, which leaves room for the gene's amino acid letters
+- drag along the scale bar over codon 40, the `E` at
+  `chr31:27,123,057-27,123,059`, and pick **Highlight region**
+- scroll the alignment right until the highlighted column is in view
 
-JBrowse lights the codon on the gene, the column in the alignment and the
-residue on the structure, and the protein view's header shows both letters:
-glutamate in the dog genome, lysine in the crystal.
+The highlight marks the codon, its column and the residue. Hover the codon and
+the protein view's header shows both letters: glutamate in the dog genome,
+lysine in the crystal.
 
-<Figure src="/img/protein/sod1_codon_hover.png" caption="Hovering column 40 lights codon 40, GAA for glutamate in the dog genome, and the lysine at that position in 7WX0, the E40K protein." />
+<Figure src="/img/protein/sod1_codon_hover.png" caption="Codon 40 on the gene, its column across species, and lysine 40 in the crystal of the E40K protein." />
 
-## Add the Dog10K genotypes under SOD1
+## Check whether another species has the change
+
+Read down the highlighted column. Most mammals have glutamate (`E`), as healthy
+dogs do. Horses and the donkey, the nine-banded armadillo and two bats have
+lysine (`K`), the residue that goes with disease in dogs. Most fish have proline
+(`P`), and birds and frogs have aspartate (`D`).
+
+A residue that is normal in one species can still do harm in another, because
+the rest of the protein differs too. Finding the variant's residue in another
+species therefore does not show that the variant is harmless.
+
+## Cut SOD1 out of a large callset
 
 `bcftools` reads _SOD1_ out of the tabix-indexed Dog10K callset over HTTP and
 writes a small VCF of its genotypes. Set `SNVS` to your own callset's path or
@@ -131,11 +132,14 @@ awk -F'\t' 'BEGIN { OFS = "\t"
   | (printf 'name\tcategory\tbreed\n'; cat) > samples.tsv
 ```
 
+## Draw one row per dog, grouped by category
+
 The track reads hosted copies of the slice and the sheet; for your own, point
 `vcfGzLocation` and `samplesTsvLocation` at the files the commands wrote.
-`rows.color` is the sheet column that sets each row's color, and `facet` bands
-the rows by it, in the order `sort` lists. A band tall enough for its name is
-labeled; the 4 coyotes and 18 mixed dogs are a sliver each:
+`rows.color` is the sheet column that colors the rows, and `facet` groups them
+by it, in the order `sort` lists. Close the structure and the alignment, choose
+**File → Open track... → Add track from pasted JSON**, paste this and press
+**Submit**:
 
 ```json addtrack
 {
@@ -172,46 +176,21 @@ labeled; the 4 coyotes and 18 mixed dogs are a sliver each:
 ```
 
 Type `chr31:27122805-27122834 chr31:27123013-27123103` into the location box,
-which puts an intronic SNV beside codon 40.
+which puts an intronic variant beside codon 40, and turn off **Highlights → Show
+highlights in all views** in the view's menu, since the band tints the
+genotypes. That gives the view in the figure at the top of the page.
 
-<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per canid, banded by category. No wolf or coyote carries E40K, which 198 of the 1,920 dogs do, while the intronic SNV runs through every band." />
-
-## Open the structure on the E40K record
-
-The first section's views open again from a session spec, which a link or a
-script can repeat. A VCF record names its change on the genome's forward strand,
-the spelling the protein view's `variant` key takes. E40K's record in the slice
-reads `chr31 27123057 . G A`, so a session spec opens 7WX0 on it. Swap the gene,
-the PDB id and the record for your own:
-
-```json live config=https://jbrowse.org/ucsc/canFam4/config.json
-{
-  "views": [
-    {
-      "type": "ProteinView",
-      "gene": "SOD1",
-      "pdbId": "7WX0",
-      "variant": "chr31:27123057 G>A",
-      "sideBySide": false,
-      "connectedView": { "loc": "chr31:27123013-27123103" }
-    }
-  ]
-}
-```
-
-Open it from the link under the spec. JBrowse finds the _SOD1_ transcript named
-in `gene` through the hub's search index and opens the genome view on codon 40,
-the region in `connectedView.loc`. It then translates the record on that
-transcript, labels the base with the protein change and frames residue 40 on the
-structure.
-
-<Figure src="/img/protein/sod1_e40k_variant.png" caption="SOD1 opened on the E40K record: the band on codon 40 carries the change's label, and 7WX0 marks lysine 40 in both chains of its dimer." />
+The intronic variant is in wolves, coyotes and every group of dogs. E40K is in
+198 of the 1,920 dogs, village dogs and breed dogs alike, and in none of the
+wolves or coyotes. Dark blue rows have two copies, the genotype most affected
+dogs have.
 
 ## See also
 
 - [](/docs/tutorials/protein_variants_sickle_cell)
-- [](/docs/tutorials/variant_interpretation)
 - [](/docs/tutorials/genomes_proteins)
+- [](/docs/user_guides/protein_views)
+- [](/docs/tutorials/variant_interpretation)
 
 ## External links
 

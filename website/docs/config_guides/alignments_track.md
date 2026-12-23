@@ -48,8 +48,8 @@ index resolves automatically. Coloring, height, and filtering are slots on the
   [`facet`](/docs/config/linearalignmentsdisplay/#slot-facet) stacks one
   labelled section per value of a read field (`pairOrientation`, `tags.HP`)
 
-[Applying display settings](/docs/tutorials/display_settings) opens a track in a
-given state from a link or an embedded view.
+To make a change from the track menu the default, see
+[](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu).
 
 ## See also
 
