@@ -217,19 +217,21 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
         const viaParent =
           parent !== undefined && parent !== name && hidden.includes(parent)
         const parentIsRow = rows.some(row => row.name === parent)
+        const others = hidden.filter(n => n !== parent && n !== name)
         self.editHidden(
           viaParent
             ? parentIsRow
-              ? hidden.filter(n => n !== parent && n !== name)
+              ? others
               : [
-                  ...hidden.filter(n => n !== parent),
+                  ...others,
                   ...rows
+                    .map(row => row.name)
                     .filter(
-                      row =>
-                        row.name !== name &&
-                        display?.rowAlias?.(row.name) === parent,
-                    )
-                    .map(row => row.name),
+                      n =>
+                        n !== name &&
+                        !others.includes(n) &&
+                        display?.rowAlias?.(n) === parent,
+                    ),
                 ]
             : hidden.includes(name)
               ? hidden.filter(n => n !== name)
