@@ -4,10 +4,10 @@
 // control points at mid-height — the classic S-connector. Its two components
 // are `sBlend` (= the bezier basis 3t²-2t³) and `yCurve`; see syntenyTypes.
 //
-// Geometry: CURVE_SEGMENTS trapezoids hugging the local bezier strip, padded so
-// the fragment can clip to the true curve. This keeps the rasterized fragment
-// count proportional to ribbon area + boundary AA — roughly the same budget as
-// a Canvas2D path fill — rather than the `corner_bbox × h` overdraw a
+// Geometry: a triangle strip of CURVE_SEGMENTS trapezoids hugging the bezier,
+// padded so the fragment can clip to the true curve. This keeps the rasterized
+// fragment count proportional to ribbon area + boundary AA — roughly the same
+// budget as a Canvas2D path fill — rather than the `corner_bbox × h` overdraw a
 // single-quad bound suffered for slanted ribbons.
 //
 // Fragment: invert y(t) for this row, then hand the bezier basis to the shared
@@ -19,13 +19,14 @@
 //   developer.nvidia.com/gpugems/gpugems3 chapter 25 (Loop-Blinn)
 //   drewcassidy.me/2020/06/26/sdf-antialiasing/  (SDF AA)
 //! targets: wgsl, glsl
+//! topology: triangle-strip
 //! coverage: analytic
 
 import syntenyTypes;
 
-// One trapezoid per curve segment, 6 verts each. The codegen resolves
-// CURVE_SEGMENTS through the import, so the count follows syntenyTypes.
-public static const uint VERTS_PER_INSTANCE = CURVE_SEGMENTS * 6u;
+// curveGeometry's rows, two vertices each. The codegen resolves CURVE_SEGMENTS
+// through the import, so the count follows syntenyTypes.
+public static const uint VERTS_PER_INSTANCE = (CURVE_SEGMENTS + 1u) * 2u;
 [[vk::binding(1, 0)]] ConstantBuffer<Uniforms> u;
 
 [shader("vertex")]

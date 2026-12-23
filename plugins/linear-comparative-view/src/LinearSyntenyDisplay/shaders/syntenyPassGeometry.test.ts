@@ -8,13 +8,6 @@
 // reinterpret those bytes. (Before the dedicated buffer, the outline pass read
 // the fill pass's buffer directly via `drawPass`'s `bufferPassId`; the same
 // agreement was load-bearing then too.)
-//
-// A third check used to live here: that the curve passes' VERTS_PER_INSTANCE
-// still equalled CURVE_SEGMENTS * 6. They spelled `48u` because the codegen
-// could not resolve an identifier from an imported module, so nothing but this
-// test would have noticed CURVE_SEGMENTS moving. It resolves imports now and
-// the shaders say `CURVE_SEGMENTS * 6u`, which is the same statement made by
-// construction.
 import * as edgeCurve from './syntenyEdgeCurve.iface.generated.ts'
 import * as edgeStraight from './syntenyEdgeStraight.iface.generated.ts'
 import * as fillCurve from './syntenyFillCurve.iface.generated.ts'
@@ -24,6 +17,13 @@ describe('synteny pass geometry', () => {
   test('straight passes emit one quad as a four-vertex strip', () => {
     for (const mod of [fillStraight, edgeStraight]) {
       expect(mod.VERTS_PER_INSTANCE).toBe(4)
+      expect(mod.TOPOLOGY).toBe('triangle-strip')
+    }
+  })
+
+  test('curve passes emit one strip', () => {
+    for (const mod of [fillCurve, edgeCurve]) {
+      expect(mod.VERTS_PER_INSTANCE).toBe(34)
       expect(mod.TOPOLOGY).toBe('triangle-strip')
     }
   })

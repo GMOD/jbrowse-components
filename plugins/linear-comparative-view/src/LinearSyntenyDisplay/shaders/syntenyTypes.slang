@@ -242,10 +242,10 @@ public float2 edgeSpan(float4 c, float s) {
 // two ends bound it everywhere between and no interior sample is needed.
 //
 // The blends are the CALLER'S, not 0 and 1, because a quad has to be padded for
-// the widths its own fragments see and no others. Straight mode's rows sit an AA
-// pixel beyond each end (s slightly outside [0,1]); a curve segment sees only
-// its own slice. Reading the whole ribbon for both under-padded the first and
-// over-padded the second.
+// the widths its own fragments see and no others. Straight mode's rows sit an
+// AA pixel beyond each end (s slightly outside [0,1]); a curve row pads only
+// the slice either side of it. Reading the whole ribbon for both under-padded
+// the first and over-padded the second.
 float2 ribbonWidths(float4 c, float s0, float s1) {
   float2 a = ribbonEdges(c, s0);
   float2 b = ribbonEdges(c, s1);
@@ -384,13 +384,13 @@ public float yCurveDeriv(float t) { return 1.5 - 3.0 * t + 3.0 * t * t; }
 
 // Recover the bezier parameter t from a fragment's vertical position. 2 Newton
 // iterations on the strictly-monotonic y(t) = h·(t³ − 1.5t² + 1.5t) converge to
-// sub-pixel accuracy from t₀ = yFrac (f' ≥ 0.75 on [0,1]). Measured: 1 iteration
-// leaves 5.8px of x error on a 3000px-run ribbon, 2 leaves 0.01px, 3 gains
-// nothing. Do NOT replace this with a t varying interpolated between the
-// segment's t0/t1 — t is nonlinear in screen y, and at 8 segments that is 17px
-// out. (`s = 3t − 2·yFrac` is an exact identity here, but feeding it the
-// approximate t triples the residual, where sBlend(t) only multiplies it by
-// sBlendDeriv ≤ 1.5.)
+// sub-pixel accuracy from t₀ = yFrac (f' ≥ 0.75 on [0,1]). Measured: 1
+// iteration leaves 5.8px of x error on a 3000px-run ribbon, 2 leaves 0.01px, 3
+// gains nothing. Do NOT replace this with a t varying interpolated between two
+// rows — t is nonlinear in screen y, and on that ribbon it is 2.6px out. (`s =
+// 3t − 2·yFrac` is an exact identity here, but feeding it the approximate t
+// triples the residual, where sBlend(t) only multiplies it by sBlendDeriv ≤
+// 1.5.)
 public float curveParamAtY(float yLocal, Uniforms u) {
   float yFrac = clamp(yLocal / u.height, 0.0, 1.0);
   float t = yFrac;
@@ -601,11 +601,10 @@ public static const float STROKE_ALPHA = 0.4;
 // exactly the whole-genome case it exists for — and the sides came out
 // hard-cut instead of antialiased.
 //
-// Bounded by the MINIMUM horizontal width over `[s0, s1]`, the X-blend range the
-// calling quad's own fragments span (see ribbonWidths, which is where the "only
-// the two ends matter" argument lives), so a ribbon wider than perpFactor px
-// gets no extra pad at all and the per-segment saving in syntenyFillCurve is
-// untouched.
+// Bounded by the MINIMUM horizontal width over `[s0, s1]`, the X-blend range of
+// the fragments the pad is for (see ribbonWidths, which is where the "only the
+// two ends matter" argument lives), so a ribbon wider than perpFactor px gets
+// no extra pad at all.
 // SYNC: mirrored by `padExtra` in syntenyFillPad.test.ts.
 public float thinRibbonPad(float perpFactor, float4 c, float s0, float s1) {
   float2 w = ribbonWidths(c, s0, s1);
@@ -630,7 +629,7 @@ public float thinRibbonPad(float perpFactor, float4 c, float s0, float s1) {
 static const float PAD_SLACK_PX = 0.25;
 
 // Everything the two fill passes share. They differ only in geometry — one quad
-// vs 8 tessellated bezier segments — so the varyings, the vertex prologue, and
+// vs a strip along the bezier — so the varyings, the vertex prologue, and
 // the whole fragment live here and each pass is left holding just its own
 // polygon. Mirrors the rowRect module's split (render-core).
 public struct FillVsOut {
@@ -720,8 +719,8 @@ public float4 fillFs(FillVsOut i, float s, float sd, float dydt, Uniforms u) {
 // Reparametrising the tessellation to cluster segments where |s''| peaks only
 // got that to 3.65px — the chords were the wrong primitive, not badly placed.
 //
-// Both edges in one pass over the ribbon geometry: no per-edge tessellation, no
-// chord normals, and 48 verts/instance in curve mode instead of 192.
+// Both edges in one pass over the ribbon geometry: no per-edge tessellation and
+// no chord normals.
 public float4 strokeFs(FillVsOut i, float s, float sd, float dydt, Uniforms u) {
   FillEdges e = fillEdges(i.corners, s, sd, dydt);
   // True perpendicular distance to each edge (see perpCoverage — dividing by
@@ -758,7 +757,7 @@ public float4 strokeFs(FillVsOut i, float s, float sd, float dydt, Uniforms u) {
 // the aaHalfPx that is all the fill pad guarantees OUTSIDE each edge.
 // ---------------------------------------------------------------------------
 
-public static const uint CURVE_SEGMENTS = 8u;
+public static const uint CURVE_SEGMENTS = 16u;
 
 // One quad as a 4-vert triangle strip: 0=TL, 1=TR, 2=BL, 3=BR.
 public void straightGeometry(inout FillVsOut o, float4 c, uint vid,
@@ -820,60 +819,53 @@ public void straightGeometry(inout FillVsOut o, float4 c, uint vid,
              u);
 }
 
-// CURVE_SEGMENTS trapezoids (6 verts each) hugging the local bezier strip. The
-// fragment clips to the true bezier analytically, so the visible edge is the
-// smooth curve regardless of the segment count — 8 is plenty. (An earlier
-// attempt drew indel tiles from the raw chord geometry to get MSAA seam-tiling,
-// but the chords visibly faceted slanted ribbons, so indels went back on the
-// analytic curve.) Halving to 4 makes the bulge term dominate the pad; doubling
-// to 16 gives diminishing returns.
+// One triangle strip hugging the bezier: CURVE_SEGMENTS + 1 rows of two
+// vertices, left then right. The fragment clips to the true bezier
+// analytically, so the visible edge is the smooth curve at any segment count,
+// and the count only sets how closely the strip hugs it. (An earlier attempt
+// drew indel tiles from the raw chord geometry to get MSAA seam-tiling, but the
+// chords visibly faceted slanted ribbons, so indels went back on the analytic
+// curve.)
 public void curveGeometry(inout FillVsOut o, float4 c, uint vid,
                           float extraPerpPx, Uniforms u) {
-  uint seg = vid / 6u;
-  uint vertInSeg = vid % 6u;
-  bool isTop = (vertInSeg == 0u || vertInSeg == 1u || vertInSeg == 4u);
-  bool isRight = (vertInSeg == 1u || vertInSeg == 4u || vertInSeg == 5u);
+  uint row = vid >> 1u;
+  bool isRight = (vid & 1u) == 1u;
 
   float invN = 1.0 / float(CURVE_SEGMENTS);
-  float t0 = float(seg) * invN;
-  float t1 = float(seg + 1u) * invN;
-  float t = isTop ? t0 : t1;
+  float t = float(row) * invN;
+  // A row bounds the segment above it and the one below, so its pad takes the
+  // worst of both.
+  float t0 = max(t - invN, 0.0);
+  float t1 = min(t + invN, 1.0);
 
-  float s0 = sBlend(t0);
-  float s1 = sBlend(t1);
-  float2 span = edgeSpan(c, isTop ? s0 : s1);
+  float2 span = edgeSpan(c, sBlend(t));
   float y = u.height * yCurve(t);
 
   // The straight pass extrapolates its rows' blend to match their AA offset;
   // this one does not, and does not need to. The x-curve is momentarily
-  // vertical at t=0 and t=1, so the first and last segment's rows barely move in
-  // x — the shear that costs straight mode a perpendicular pixel is under
-  // 0.26·Δ/h here against a pad of 0.28·Δ/h before the bulge term. Both are
-  // per output pixel: the row offset and term (1) scale by 1/dpr together. Undoing it
-  // would mean inverting yCurve per vertex, i.e. a Newton solve on all 48.
+  // vertical at t=0 and t=1, so the shear that costs straight mode a
+  // perpendicular pixel stays inside term (1) here. Both are per output pixel:
+  // the row offset and term (1) scale by 1/dpr together.
   //
   // Perpendicular pad (in horizontal pixels). Accommodates:
   //   (1) the AA ramp's perpendicular reach, half an OUTPUT pixel:
-  //       perpFactor·aaHalfPx, at THIS segment's steepest slope.
+  //       perpFactor·aaHalfPx, at the row's steepest slope over [t0, t1].
   //   (2) perpCoverage's sub-pixel `expand`, via thinRibbonPad — zero for any
   //       ribbon wider than perpFactor px, so it costs the common case nothing.
-  //   (3) the caller's extraPerpPx, projected onto x at this segment's slope.
-  //   (4) bezier bulge within the segment: max|s''|·dt²/8 in s-units, scaled
-  //       by max edge Δ.
+  //   (3) the caller's extraPerpPx, projected onto x at that slope.
+  //   (4) bezier bulge within a segment: max|s''|·dt²/8 in s-units, scaled by
+  //       max edge Δ.
   //
-  // Term (1) is per-segment. It used to use the ribbon-wide maximum, which
-  // over-pads every segment but the middle one: local dx/dy peaks at 2× the
-  // chord slope only near t=0.5, and falls to 0 at the ends where the x-curve
-  // is momentarily vertical. Bounding it per segment is exact: the ratio below
-  // is unimodal, so its max over the segment is a single evaluation.
+  // Term (1) is per row: the ribbon-wide maximum over-pads every row but the
+  // middle ones, since local dx/dy peaks at 2× the chord slope only near t=0.5
+  // and falls to 0 at the ends.
   //
-  // Term (4) is deliberately still the ribbon-wide bound. Do NOT try to make it
-  // per-segment via |s''(t)| = |6-12t| (which is 0 at t=0.5, so it looks like
-  // free savings): that bounds the curve's deviation from its chord in *t*, but
-  // this quad interpolates x linearly in *screen y*, and y(t) is itself
-  // nonlinear, so the y-reparameterization adds deviation the t-chord bound
-  // misses. It under-pads for real — corners (0, 300, 1400, 1500) at h=400
-  // clip the analytic edge by 0.27px. The test pins that counterexample.
+  // Term (4) is the ribbon-wide bound. Do NOT try to make it per row via
+  // |s''(t)| = |6-12t| (which is 0 at t=0.5, so it looks like free savings):
+  // that bounds the curve's deviation from its chord in *t*, but a segment
+  // interpolates x linearly in *screen y*, and y(t) is itself nonlinear, so the
+  // y-reparameterization adds deviation the t-chord bound misses.
+  // syntenyFillPad.test.ts pins a ribbon it crops.
   //
   // CIGAR indel tiles use the same pad as BASE — they clip to the smooth
   // analytic curve in the fragment, not to this trapezoid geometry.
@@ -884,21 +876,21 @@ public void curveGeometry(inout FillVsOut o, float4 c, uint vid,
   float2 d = ribbonEdgeDeltas(c);
   float maxEdgeDx = max(abs(d.x), abs(d.y));
   // dx/dy = (Δ/h)·sBlendDeriv(t)/yCurveDeriv(t). That ratio is unimodal with
-  // its peak of 2.0 at t=0.5, so its maximum over the segment is at whichever
+  // its peak of 2.0 at t=0.5, so its maximum over [t0, t1] is at whichever
   // in-range t sits closest to 0.5.
   float tPeak = clamp(0.5, t0, t1);
-  float segSlope = maxEdgeDx / u.height * sBlendDeriv(tPeak)
-                 / yCurveDeriv(tPeak);
-  float perpFactor = sqrt(1.0 + segSlope * segSlope);
+  float slope = maxEdgeDx / u.height * sBlendDeriv(tPeak)
+              / yCurveDeriv(tPeak);
+  float perpFactor = sqrt(1.0 + slope * slope);
   float bulgeX = maxEdgeDx * invN * invN * 0.75;
   float pad = perpFactor * (aaHalfPx(u.devicePixelRatio) + extraPerpPx)
-            + thinRibbonPad(perpFactor, c, s0, s1) + bulgeX + PAD_SLACK_PX;
+            + thinRibbonPad(perpFactor, c, sBlend(t0), sBlend(t1)) + bulgeX
+            + PAD_SLACK_PX;
 
-  // AA y-pad only at the first segment's top and last segment's bottom; the
-  // shared boundaries between adjacent segments must match exactly.
+  // AA y-pad on the first and last rows alone.
   float rowPad = aaPx(u.devicePixelRatio);
-  if (seg == 0u && isTop) { y -= rowPad; }
-  if (seg == CURVE_SEGMENTS - 1u && !isTop) { y += rowPad; }
+  if (row == 0u) { y -= rowPad; }
+  if (row == CURVE_SEGMENTS) { y += rowPad; }
 
   fillVsEmit(o, isRight ? span.y + pad : span.x - pad, y, u);
 }

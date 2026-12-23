@@ -7,15 +7,16 @@
 // this pass used to tessellate each edge into 16 chords and stroke those, which
 // sat up to 11.7px off the analytic bezier the fill draws (see strokeFs).
 // Sharing the fill's polygon and clipping analytically makes the outline exact
-// at any segment count — and costs 48 verts/instance instead of 192.
+// at any segment count.
 //! targets: wgsl, glsl
+//! topology: triangle-strip
 //! coverage: analytic
 
 import syntenyTypes;
 
-// One trapezoid per curve segment, 6 verts each. The codegen resolves
-// CURVE_SEGMENTS through the import, so the count follows syntenyTypes.
-public static const uint VERTS_PER_INSTANCE = CURVE_SEGMENTS * 6u;
+// curveGeometry's rows, two vertices each. The codegen resolves CURVE_SEGMENTS
+// through the import, so the count follows syntenyTypes.
+public static const uint VERTS_PER_INSTANCE = (CURVE_SEGMENTS + 1u) * 2u;
 [[vk::binding(1, 0)]] ConstantBuffer<Uniforms> u;
 
 [shader("vertex")]

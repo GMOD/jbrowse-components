@@ -108,12 +108,10 @@ export const syntenyInstanceCache = createInstanceCache(SYNTENY_INSTANCE_CACHE)
 // already-interleaved region buffer into a buffer of their own: the pass strokes
 // every record it is handed, so what is outlined is decided here.
 //
-// The edge pass used to be drawn against the fill pass's buffer, which meant
-// every instance in the region ran the vertex shader and all but the clicked
-// one early-outed to a degenerate vertex: on a 500k-instance whole-genome view,
-// 3M wasted vertex invocations per frame in straight mode and 24M in curve mode
-// (48 verts/instance), for one outline, for as long as the selection is live.
-// A base feature is one instance per region, so this makes the pass ~1.
+// Drawn against the fill pass's buffer, it would run the vertex shader over
+// every instance in the region, half a million on a whole-genome view, for one
+// outline, for as long as the selection is live. A base feature is one instance
+// per region, so this makes the pass ~1.
 //
 // Only a silhouette is outlined: never an indel wedge or a marker tick, which
 // lie inside it. A feature drawn as match tiles (`KIND_BASE_TILE`, see

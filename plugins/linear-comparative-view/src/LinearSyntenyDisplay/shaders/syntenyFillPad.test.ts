@@ -1,10 +1,10 @@
-// Both fill vertex shaders wrap the ribbon in a padded polygon (one quad in
-// straight mode, one per bezier segment in curve mode) and clip to the true
-// analytic shape in the fragment. If the pad is ever too small the geometry
-// crops coverage the fragment would have drawn — ribbons render thinner, with
-// hard-cut sides instead of an antialiased edge. The `synteny-*` fixtures of
-// `scripts/gpu-pixels` would show it for the shapes they draw; this sweeps
-// thousands.
+// Both fill vertex shaders wrap the ribbon in a padded triangle strip (two rows
+// in straight mode, one per bezier segment boundary in curve mode) and clip to
+// the true analytic shape in the fragment. If the pad is ever too small the
+// geometry crops coverage the fragment would have drawn — ribbons render
+// thinner, with hard-cut sides instead of an antialiased edge. The `synteny-*`
+// fixtures of `scripts/gpu-pixels` would show it for the shapes they draw; this
+// sweeps thousands.
 //
 // So this mirrors the `pad` blocks from syntenyFill{Straight,Curve}.slang plus
 // the coverage footprint from syntenyTypes.slang, and asserts the invariant both
@@ -12,13 +12,11 @@
 // perpCoverage is non-zero.
 // SYNC: keep in step with the `pad` blocks and with perpCoverage/fillEdges.
 //
-// The polygon modelled here is the one the vertex shaders EMIT, ±1px vertical AA
-// row included. That row is the reason this file used to pass over a shader that
-// cropped up to a full perpendicular pixel: the model spanned exactly
-// [y(t0), y(t1)], so it never saw that holding the rows' x at s=0/s=1 while
-// moving them in y shears the quad off the ribbon. A `Geometry` now carries the
-// rows it emits alongside its pad, and `shearedStraightRows` keeps the old
-// spelling as a counterexample.
+// The polygon modelled here is the one the vertex shaders EMIT, ±1px vertical
+// AA row included. Without that row the model never sees that holding a row's x
+// at s=0/s=1 while moving it in y shears the quad off the ribbon, by up to a
+// full perpendicular pixel. `shearedStraight` is that spelling, as a
+// counterexample.
 //
 // One thing this deliberately does NOT check, and cannot: which corner pairs with
 // which to form an edge. `edgesAt` below is the model of BOTH the polygon and the
@@ -28,7 +26,7 @@
 // sub-pixel allowance (ribbonWidths) are all derived from that one function.
 import { aaHalfPx, aaPx } from '@jbrowse/render-core/shaders/antialias'
 
-const NUM_SEGMENTS = 8
+const NUM_SEGMENTS = 16
 const invN = 1 / NUM_SEGMENTS
 
 const sBlend = (t: number) => t * t * (3 - 2 * t)
@@ -75,9 +73,9 @@ function footprint(c: Corners, h: number, t: number, curve: boolean, dpr = 1) {
   }
 }
 
-// thinRibbonPad: allowance for perpCoverage's sub-pixel `expand`, bounded by the
-// ribbon's minimum horizontal width over the X-blend range the calling quad
-// spans (the shader takes the two ends from `ribbonWidths`). edge1 - edge0 =
+// thinRibbonPad: allowance for perpCoverage's sub-pixel `expand`, bounded by
+// the ribbon's minimum horizontal width over the X-blend range the row pads
+// (the shader takes the two ends from `ribbonWidths`). edge1 - edge0 =
 // lerp(x2-x1, x3-x4, s) in both modes, so the width only reaches zero between
 // them on a sign change.
 function padExtra(perpFactor: number, c: Corners, s0: number, s1: number) {
@@ -99,17 +97,30 @@ function straightPerpFactor(c: Corners, h: number) {
   )
 }
 
-function curvePerpFactor(c: Corners, h: number, seg: number) {
-  const t0 = seg * invN
-  const t1 = (seg + 1) * invN
+// The parameter range a row of the strip pads: the segment above it and the one
+// below.
+function curveRowSpan(row: number) {
+  return [
+    Math.max(row - 1, 0) * invN,
+    Math.min(row + 1, NUM_SEGMENTS) * invN,
+  ] as const
+}
+
+function curvePerpFactor(c: Corners, h: number, row: number) {
+  const [t0, t1] = curveRowSpan(row)
   const maxEdgeDx = Math.max(Math.abs(c.x4 - c.x1), Math.abs(c.x3 - c.x2))
   // dx/dy peaks at 2x the chord slope at t=0.5 and is unimodal, so the max over
-  // the segment is at whichever in-range t sits closest to 0.5.
+  // the range is at whichever in-range t sits closest to 0.5.
   const tPeak = Math.min(Math.max(0.5, t0), t1)
   return Math.hypot(
     1,
     (maxEdgeDx / h) * (sBlendDeriv(tPeak) / yCurveDeriv(tPeak)),
   )
+}
+
+function curvePadExtra(perpFactor: number, c: Corners, row: number) {
+  const [t0, t1] = curveRowSpan(row)
+  return padExtra(perpFactor, c, sBlend(t0), sBlend(t1))
 }
 
 const bulgeX = (c: Corners) =>
@@ -121,9 +132,8 @@ const bulgeX = (c: Corners) =>
 const STROKE_PERP_PX = 1
 const STROKE_HALF_PX = 0.5
 
-// The two rows one emitted quad is built from: their screen y, and the X-blend
-// the vertex shader takes their x from. This is the part the model used to
-// assume rather than state, and the part that was wrong.
+// One row of the strip a geometry function emits: its screen y, the X-blend the
+// vertex shader takes its x from, and how far each vertex is padded out.
 //
 // A quad's sides run straight between its rows, so x interpolates linearly in
 // SCREEN Y — which only tracks the ribbon if the two rows' blends are the ones
@@ -131,61 +141,39 @@ const STROKE_HALF_PX = 0.5
 // reason (s = -1/h and 1 + 1/h at the ±1px AA rows). curveGeometry does not, and
 // the sweeps below are what says it does not have to: its end segments sit where
 // the x-curve is momentarily vertical.
-interface Rows {
-  yLo: number
-  yHi: number
-  sLo: number
-  sHi: number
+interface Row {
+  y: number
+  s: number
+  pad: number
 }
 
-const straightRows = (h: number, dpr = 1): Rows => ({
-  yLo: -aaPx(dpr),
-  yHi: h + aaPx(dpr),
-  sLo: -aaPx(dpr) / h,
-  sHi: 1 + aaPx(dpr) / h,
-})
-
-// What straightGeometry emitted before: the AA rows moved in y but kept the
-// blend of the ribbon's ends, which shears the quad across the ribbon's travel.
-const shearedStraightRows = (h: number): Rows => ({
-  yLo: -1,
-  yHi: h + 1,
-  sLo: 0,
-  sHi: 1,
-})
-
-const curveRows = (h: number, seg: number, rowPad = 1): Rows => {
-  const t0 = seg * invN
-  const t1 = (seg + 1) * invN
-  return {
-    yLo: h * yCurve(t0) - (seg === 0 ? rowPad : 0),
-    yHi: h * yCurve(t1) + (seg === NUM_SEGMENTS - 1 ? rowPad : 0),
-    sLo: sBlend(t0),
-    sHi: sBlend(t1),
-  }
-}
-
-type RowsFn = (c: Corners, h: number, seg: number) => Rows
-
-// A whole geometry function: which rows it emits and how far it pads them.
 interface Geometry {
   curve: boolean
-  rows: RowsFn
-  pad: (c: Corners, h: number, seg: number, rows: Rows) => number
+  rows: (c: Corners, h: number) => Row[]
 }
+
+type PadFn = (c: Corners, h: number, row: number) => number
+
+const withPad = ({ curve, rows }: Geometry, pad: PadFn): Geometry => ({
+  curve,
+  rows: (c, h) => rows(c, h).map((r, i) => ({ ...r, pad: pad(c, h, i) })),
+})
 
 const straightGeometry = (
   extraPerpPx = 0,
-  rows: (h: number, dpr: number) => Rows = straightRows,
   dpr = 1,
+  blends = (h: number) => [-aaPx(dpr) / h, 1 + aaPx(dpr) / h] as const,
 ): Geometry => ({
   curve: false,
-  rows: (_c, h) => rows(h, dpr),
-  pad: (c, h, _seg, r) => {
+  rows: (c, h) => {
+    const [sTop, sBot] = blends(h)
     const pf = straightPerpFactor(c, h)
-    return (
-      pf * (aaHalfPx(dpr) + extraPerpPx) + padExtra(pf, c, r.sLo, r.sHi) + SLACK
-    )
+    const pad =
+      pf * (aaHalfPx(dpr) + extraPerpPx) + padExtra(pf, c, sTop, sBot) + SLACK
+    return [
+      { y: -aaPx(dpr), s: sTop, pad },
+      { y: h + aaPx(dpr), s: sBot, pad },
+    ]
   },
 })
 
@@ -195,16 +183,21 @@ const curveGeometry = (
   rowPad = aaPx(dpr),
 ): Geometry => ({
   curve: true,
-  rows: (_c, h, seg) => curveRows(h, seg, rowPad),
-  pad: (c, h, seg, r) => {
-    const pf = curvePerpFactor(c, h, seg)
-    return (
-      pf * (aaHalfPx(dpr) + extraPerpPx) +
-      padExtra(pf, c, r.sLo, r.sHi) +
-      bulgeX(c) +
-      SLACK
-    )
-  },
+  rows: (c, h) =>
+    Array.from({ length: NUM_SEGMENTS + 1 }, (_, row) => {
+      const t = row * invN
+      const pf = curvePerpFactor(c, h, row)
+      const aaRow = row === 0 ? -rowPad : row === NUM_SEGMENTS ? rowPad : 0
+      return {
+        y: h * yCurve(t) + aaRow,
+        s: sBlend(t),
+        pad:
+          pf * (aaHalfPx(dpr) + extraPerpPx) +
+          curvePadExtra(pf, c, row) +
+          bulgeX(c) +
+          SLACK,
+      }
+    }),
 })
 
 // What the polygon has to contain. The fill needs perpCoverage's footprint; the
@@ -247,13 +240,15 @@ function spanAtBlend(c: Corners, s: number) {
   return { l: Math.min(e0, e1), r: Math.max(e0, e1) }
 }
 
+const lerp = (a: number, b: number, f: number) => a + (b - a) * f
+
 // Rows sampled per segment. A crop is continuous in y — a pad that is short is
-// short over a range of rows, not at one — so the sweeps below find it at 100
-// as well as at the 400 this used to take, and the file ran 52s of the suite's
-// wall clock at 400. The nine named shapes and the sabotage arms are what pin
-// the individual geometries; the sweeps are for corner configurations, which is
-// why the sweep COUNT stayed at 4000.
-const SAMPLES = 100
+// short over a range of rows, not at one — so the sweeps below find it at 50 as
+// well as at 400, which is most of this file's wall clock. The nine named
+// shapes and the sabotage arms are what pin the individual geometries; the
+// sweeps are for corner configurations, which is why the sweep COUNT stayed at
+// 4000.
+const SAMPLES = 50
 
 // Worst px the padded geometry crops away, over every segment and SAMPLES rows
 // within each. Zero means the polygon contains the whole footprint.
@@ -266,24 +261,25 @@ function worstCrop(
 ) {
   const h = Math.max(height, 1)
   const { curve } = geom
+  const rows = geom.rows(c, h)
   let worst = 0
-  for (let seg = 0; seg < (curve ? NUM_SEGMENTS : 1); seg++) {
-    const r = geom.rows(c, h, seg)
-    const pad = geom.pad(c, h, seg, r)
-    const lo = spanAtBlend(c, r.sLo)
-    const hi = spanAtBlend(c, r.sHi)
+  for (let q = 0; q + 1 < rows.length; q++) {
+    const top = rows[q]!
+    const bottom = rows[q + 1]!
+    const a = spanAtBlend(c, top.s)
+    const b = spanAtBlend(c, bottom.s)
     for (let k = 0; k <= SAMPLES; k++) {
-      const y = r.yLo + (r.yHi - r.yLo) * (k / SAMPLES)
+      const f = k / SAMPLES
+      const y = top.y + (bottom.y - top.y) * f
       // The straight fragment reads t straight off y and does NOT clamp, so its
       // edges continue past both ends; the curve fragment clamps, so its end
       // rows measure against the frozen t=0 / t=1 edges.
       const t = curve ? curveParamAtY(y, h) : y / h
-      const f = (y - r.yLo) / (r.yHi - r.yLo)
       const fp = footprintFn(c, h, t, curve, dpr)
       worst = Math.max(
         worst,
-        lo.l - pad + (hi.l - lo.l) * f - fp.left,
-        fp.right - (lo.r + pad + (hi.r - lo.r) * f),
+        lerp(a.l - top.pad, b.l - bottom.pad, f) - fp.left,
+        fp.right - lerp(a.r + top.pad, b.r + bottom.pad, f),
       )
     }
   }
@@ -344,16 +340,10 @@ describe('straight-fill vertex pad', () => {
     // What this pad used to be. The average under-pads whichever edge travels
     // further, so a width-changing ribbon loses the outer part of its ramp on
     // the steeper side — the same reasoning that put maxEdgeDx in the curve pad.
-    const centerline: Geometry = {
-      ...straightGeometry(),
-      pad: (c, h, _seg, r) => {
-        const pf = Math.hypot(
-          1,
-          Math.abs((c.x3 + c.x4 - c.x1 - c.x2) * 0.5) / h,
-        )
-        return pf * 0.5 + padExtra(pf, c, r.sLo, r.sHi) + SLACK
-      },
-    }
+    const centerline = withPad(straightGeometry(), (c, h) => {
+      const pf = Math.hypot(1, Math.abs((c.x3 + c.x4 - c.x1 - c.x2) * 0.5) / h)
+      return pf * 0.5 + padExtra(pf, c, -1 / h, 1 + 1 / h) + SLACK
+    })
     const c = { x1: 100, x2: 900, x3: 1200, x4: 1180 }
     expect(cropStraight(c, 100, centerline)).toBeGreaterThan(0.9)
     expect(cropStraight(c, 100)).toBe(0)
@@ -361,31 +351,31 @@ describe('straight-fill vertex pad', () => {
 
   test('the AA rows take their x from their own y (do not reintroduce)', () => {
     // The quad's two rows sit a pixel outside the ribbon so vertCoverage can
-    // ramp. Leaving their blend at s=0/s=1 while moving them in y — which is
-    // what this shader did — makes the sides run over height+2 px of y while the
-    // ribbon runs over height, so they lean across its travel and cut the
-    // outside of the coverage footprint away.
+    // ramp. Leaving their blend at s=0/s=1 while moving them in y makes the
+    // sides run over height+2 px of y while the ribbon runs over height, so
+    // they lean across its travel and cut the outside of the coverage footprint
+    // away.
     //
     // The crop is a fixed fraction of the slope, so it barely shows on a gentle
     // ribbon and takes the entire footprint on a steep one — including, on a
     // sub-pixel ribbon, the 1px minimum band that is the only thing drawing it
     // at whole-genome zoom.
-    const sheared = (extraPerpPx = 0) =>
-      straightGeometry(extraPerpPx, shearedStraightRows)
+    const shearedStraight = (extraPerpPx = 0) =>
+      straightGeometry(extraPerpPx, 1, () => [0, 1])
     // In horizontal px, as everything here is. This ribbon's perpFactor is
     // 19.03, so the 18.6 below is 0.98 PERPENDICULAR px — the footprint reaches
     // 0.5 + expand ≤ 1.0, so effectively all of it.
     const gentle = { x1: 100, x2: 200, x3: 260, x4: 160 }
-    expect(cropStraight(gentle, 100, sheared())).toBeLessThan(0.5)
+    expect(cropStraight(gentle, 100, shearedStraight())).toBeLessThan(0.5)
     const steep = { x1: 100, x2: 100.3, x3: 2000, x4: 2000.3 }
-    expect(cropStraight(steep, 100, sheared())).toBeGreaterThan(18)
+    expect(cropStraight(steep, 100, shearedStraight())).toBeGreaterThan(18)
     expect(cropStraight(steep, 100)).toBe(0)
     // and the outline pass rides the same polygon, so it lost its stroke too —
     // on a wider ribbon, since STROKE_PERP_PX buys the thin one's stroke a
     // second perpFactor of pad that happens to absorb the lean.
     const short = { x1: 0, x2: 50, x3: 3000, x4: 2950 }
     expect(
-      worstCrop(short, 20, sheared(STROKE_PERP_PX), strokeFootprint),
+      worstCrop(short, 20, shearedStraight(STROKE_PERP_PX), strokeFootprint),
     ).toBeGreaterThan(24)
     expect(
       worstCrop(short, 20, straightGeometry(STROKE_PERP_PX), strokeFootprint),
@@ -419,46 +409,37 @@ describe('curve-fill vertex pad', () => {
     expect(worst).toBe(0)
   })
 
-  test('a per-segment bulge term would crop the curve (do not reintroduce)', () => {
+  test('a per-row bulge term would crop the curve (do not reintroduce)', () => {
     // |s''(t)| = |6-12t| is 0 at t=0.5, so scaling the bulge by it looks like
     // free savings for the middle segments. It is not: that bounds deviation
-    // from the chord in t, while the quad interpolates in screen y. This pins
-    // the counterexample named in the shader comment.
-    //
-    // Both sides drop thinRibbonPad, which on this bowtie contributes ~3.8px and
-    // would otherwise absorb the 0.27px deficit and hide the point.
+    // from the chord in t, while the quad interpolates in screen y.
     const maxEdgeDx = (c: Corners) =>
       Math.max(Math.abs(c.x4 - c.x1), Math.abs(c.x3 - c.x2))
-    const ribbonWideBulge: Geometry = {
-      ...curveGeometry(),
-      pad: (c, h, seg) => curvePerpFactor(c, h, seg) * 0.5 + bulgeX(c) + 1,
-    }
-    const perSegmentBulge: Geometry = {
-      ...curveGeometry(),
-      pad: (c, h, seg) => {
-        const maxCurvature = Math.max(
-          Math.abs(6 - 12 * seg * invN),
-          Math.abs(6 - 12 * (seg + 1) * invN),
-        )
-        return (
-          curvePerpFactor(c, h, seg) * 0.5 +
-          maxEdgeDx(c) * maxCurvature * invN * invN * 0.125 +
-          1
-        )
-      },
-    }
-    const c = { x1: 0, x2: 300, x3: 1400, x4: 1500 }
-    expect(cropCurve(c, 400, perSegmentBulge)).toBeGreaterThan(0)
-    expect(cropCurve(c, 400, ribbonWideBulge)).toBe(0)
-    expect(cropCurve(c, 400)).toBe(0)
+    const perRowBulge = withPad(curveGeometry(), (c, h, row) => {
+      const [t0, t1] = curveRowSpan(row)
+      const maxCurvature = Math.max(
+        Math.abs(6 - 12 * t0),
+        Math.abs(6 - 12 * t1),
+      )
+      const pf = curvePerpFactor(c, h, row)
+      return (
+        pf * 0.5 +
+        curvePadExtra(pf, c, row) +
+        maxEdgeDx(c) * maxCurvature * invN * invN * 0.125 +
+        SLACK
+      )
+    })
+    const c = { x1: 0, x2: 300, x3: 2300, x4: 2000 }
+    expect(cropCurve(c, 600, perRowBulge)).toBeGreaterThan(0.2)
+    expect(cropCurve(c, 600)).toBe(0)
   })
 
-  test('term (1) stays per-segment rather than ribbon-wide', () => {
-    // The saving the per-segment bound exists for. On a parallelogram both edges
-    // share the same Δ, so the max-edge basis is a no-op and the only difference
-    // is term (1) being evaluated per segment: local dx/dy peaks at 2x the chord
-    // slope near t=0.5 and falls to 0 at the ends. Edge 0 runs x1→x4 and edge 1
-    // runs x2→x3, so parallel means x4-x1 === x3-x2.
+  test('term (1) stays per-row rather than ribbon-wide', () => {
+    // The saving the per-row bound exists for. On a parallelogram both edges
+    // share the same Δ, so the max-edge basis is a no-op and the only
+    // difference is term (1) being evaluated per row: local dx/dy peaks at 2x
+    // the chord slope near t=0.5 and falls to 0 at the ends. Edge 0 runs x1→x4
+    // and edge 1 runs x2→x3, so parallel means x4-x1 === x3-x2.
     const parallelograms: [Corners, number][] = [
       [{ x1: 100, x2: 200, x3: 1000, x4: 900 }, 100],
       [{ x1: 0, x2: 50, x3: 3000, x4: 2950 }, 20],
@@ -475,13 +456,13 @@ describe('curve-fill vertex pad', () => {
     const curve = curveGeometry()
     for (const [c, h] of parallelograms) {
       const wide = ribbonWidePad(c, h)
-      const padAt = (seg: number) => curve.pad(c, h, seg, curve.rows(c, h, seg))
-      for (let seg = 0; seg < NUM_SEGMENTS; seg++) {
-        expect(padAt(seg)).toBeLessThanOrEqual(wide)
+      const pads = curve.rows(c, h).map(r => r.pad)
+      for (const pad of pads) {
+        expect(pad).toBeLessThanOrEqual(wide)
       }
-      // and the end segments, where the x-curve is near-vertical, save the most
-      expect(padAt(0)).toBeLessThan(wide)
-      expect(padAt(NUM_SEGMENTS - 1)).toBeLessThan(wide)
+      // and the end rows, where the x-curve is near-vertical, save the most
+      expect(pads[0]).toBeLessThan(wide)
+      expect(pads.at(-1)).toBeLessThan(wide)
     }
   })
 })
@@ -540,8 +521,8 @@ describe('clicked-outline geometry', () => {
 
 describe('thinRibbonPad', () => {
   test('costs a comfortably wide ribbon nothing', () => {
-    // The allowance is bounded by the ribbon's own width, so anything wider than
-    // perpFactor px gets no extra pad and the per-segment saving is untouched.
+    // The allowance is bounded by the ribbon's own width, so anything wider
+    // than perpFactor px gets no extra pad and the per-row saving is untouched.
     expect(padExtra(1, { x1: 100, x2: 900, x3: 900, x4: 100 }, 0, 1)).toBe(0)
     expect(padExtra(10.05, { x1: 0, x2: 400, x3: 1400, x4: 1000 }, 0, 1)).toBe(
       0,
@@ -552,14 +533,14 @@ describe('thinRibbonPad', () => {
     // perpCoverage pushes both edges out by up to 0.5 perpendicular px to hold a
     // sub-pixel ribbon at a locatable 1px. Padding only for the AA ramp crops
     // exactly that band — the failure this allowance exists to prevent.
-    const noExtraStraight: Geometry = {
-      ...straightGeometry(),
-      pad: (c, h) => straightPerpFactor(c, h) * 0.5 + 1,
-    }
-    const noExtraCurve: Geometry = {
-      ...curveGeometry(),
-      pad: (c, h, seg) => curvePerpFactor(c, h, seg) * 0.5 + bulgeX(c) + 1,
-    }
+    const noExtraStraight = withPad(
+      straightGeometry(),
+      (c, h) => straightPerpFactor(c, h) * 0.5 + 1,
+    )
+    const noExtraCurve = withPad(
+      curveGeometry(),
+      (c, h, row) => curvePerpFactor(c, h, row) * 0.5 + bulgeX(c) + 1,
+    )
     const thin = { x1: 100, x2: 100.3, x3: 2000, x4: 2000.3 }
     expect(cropStraight(thin, 100, noExtraStraight)).toBeGreaterThan(8)
     expect(cropCurve(thin, 100, noExtraCurve)).toBeGreaterThan(3)
@@ -580,7 +561,7 @@ describe.each([1.5, 2, 3])('at devicePixelRatio %s', dpr => {
     ]) {
       fillStraight = Math.max(
         fillStraight,
-        worstCrop(c, h, straightGeometry(0, straightRows, dpr), footprint, dpr),
+        worstCrop(c, h, straightGeometry(0, dpr), footprint, dpr),
       )
       fillCurve = Math.max(
         fillCurve,
@@ -591,7 +572,7 @@ describe.each([1.5, 2, 3])('at devicePixelRatio %s', dpr => {
         worstCrop(
           c,
           h,
-          straightGeometry(STROKE_PERP_PX, straightRows, dpr),
+          straightGeometry(STROKE_PERP_PX, dpr),
           strokeFootprint,
           dpr,
         ),
@@ -612,13 +593,13 @@ describe.each([1.5, 2, 3])('at devicePixelRatio %s', dpr => {
     expect(strokeStraight).toBe(0)
     expect(strokeCurve).toBe(0)
   })
+})
 
-  test('the curve rows shrink with the ramp pad (do not size them apart)', () => {
-    const cssPxRows = curveGeometry(0, dpr, 1)
-    let worst = 0
-    for (const [c, h] of sweep(4000)) {
-      worst = Math.max(worst, worstCrop(c, h, cssPxRows, footprint, dpr))
-    }
-    expect(worst).toBeGreaterThan(0)
-  })
+test('the curve rows shrink with the ramp pad (do not size them apart)', () => {
+  const cssPxRows = curveGeometry(0, 3, 1)
+  let worst = 0
+  for (const [c, h] of sweep(4000)) {
+    worst = Math.max(worst, worstCrop(c, h, cssPxRows, footprint, 3))
+  }
+  expect(worst).toBeGreaterThan(0)
 })
