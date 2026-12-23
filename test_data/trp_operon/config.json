@@ -1,0 +1,42 @@
+{
+  "assemblies": [
+    {
+      "name": "K12",
+      "displayName": "E. coli K12",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "K12-ref",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "uri": "https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz"
+        }
+      }
+    }
+  ],
+  "configuration": {
+    "disableAnalytics": true
+  },
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "trp_operon_genes",
+      "name": "RefSeq genes with an operon row",
+      "assemblyNames": ["K12"],
+      "adapter": {
+        "type": "Gff3Adapter",
+        "uri": "trp_operon.gff3"
+      }
+    }
+  ],
+  "defaultSession": {
+    "name": "trp operon",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "K12",
+        "loc": "chr:1,314,900-1,325,000",
+        "tracks": ["trp_operon_genes"]
+      }
+    ]
+  }
+}

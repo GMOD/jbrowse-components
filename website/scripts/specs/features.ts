@@ -230,6 +230,20 @@ export const featuresSpecs: ScreenshotSpec[] = [
 
   {
     mode: 'url',
+    name: 'gene_track_operon',
+    url: lgvSession('test_data/trp_operon/config.json', {
+      assembly: 'K12',
+      loc: 'chr:1,314,900-1,325,000',
+      trackLabels: 'offset',
+      tracks: [{ trackId: 'trp_operon_genes', height: 150 }],
+    }),
+    readyText: 'trpLEDCBA',
+    readyTimeout: 30000,
+    viewportHeight: 355,
+  },
+
+  {
+    mode: 'url',
     name: 'gene_track_mature_peptides',
     url: lgvSession('test_data/enterovirus_d/config.json', {
       assembly: 'GCF_000861205.1',

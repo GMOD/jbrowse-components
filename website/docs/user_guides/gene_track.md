@@ -2,8 +2,8 @@
 title: Gene track
 description:
   Transcript display modes, collapsing introns, color by CDS reading frame,
-  coloring transcripts from a file attribute, peptide lettering, and mature
-  peptides on gene/transcript tracks
+  coloring transcripts from a file attribute, genes inside operons, peptide
+  lettering, and mature peptides on gene/transcript tracks
 guide_category: Track types
 ---
 
@@ -251,6 +251,30 @@ that straddle an exon boundary:
   (e.g. selenocysteine `U`)
 
 <Figure caption="GPX1 on hg19, its transl_except codon drawn as a highlighted U. The sequence track's six-frame translation above shows a stop there." src="/img/gene_track_selenocysteine.png" />
+
+## Genes inside operons
+
+A GFF3 file can put an `operon` row above its genes, each gene naming the operon
+as its `Parent`. The operon and its genes then draw as separate features, and a
+gene keeps its own name, color, filters and details:
+
+```text
+chr  .       operon  1316383  1323108  .  -  .  ID=operon-trp;Name=trpLEDCBA
+chr  RefSeq  gene    1316416  1317222  .  -  .  ID=gene-b1260;Parent=operon-trp;Name=trpA
+chr  RefSeq  CDS     1316416  1317222  .  -  0  ID=cds-NP_415776.1;Parent=gene-b1260
+```
+
+<Figure caption="The trp operon of E. coli K-12, with the operon and each of its genes drawn as separate features." src="/img/gene_track_operon.png" />
+
+- **A shared transcript**, an mRNA whose `Parent` lists several genes, draws
+  once, and each gene keeps the coding sequence inside it
+- **Short tracks** name the genes first. Drag the track taller to see the
+  operon's name too
+- **A file with an `operon` attribute and no operon row** has no operon to draw.
+  **Group by → Attribute...** packs one section per operon instead
+
+Many annotations do not mark operons at all, and JBrowse does not infer them
+from the spacing of genes.
 
 ## Mature peptides (polyproteins)
 

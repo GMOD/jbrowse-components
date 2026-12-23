@@ -1,0 +1,36 @@
+##gff-version 3
+chr	RefSeq	gene	1311848	1312246	.	-	.	ID=gene-b1253;Name=yciA;gene_biotype=protein_coding
+chr	RefSeq	CDS	1311848	1312246	.	-	0	ID=cds-NP_415769.1;Parent=gene-b1253;Name=NP_415769.1;product=acyl-CoA thioesterase YciA;protein_id=NP_415769.1
+chr	RefSeq	gene	1312351	1312890	.	-	.	ID=gene-b1254;Name=yciB;gene_biotype=protein_coding
+chr	RefSeq	CDS	1312351	1312890	.	-	0	ID=cds-NP_415770.1;Parent=gene-b1254;Name=NP_415770.1;product=inner membrane protein YciB;protein_id=NP_415770.1
+chr	RefSeq	gene	1312920	1313663	.	-	.	ID=gene-b1255;Name=yciC;gene_biotype=protein_coding
+chr	RefSeq	CDS	1312920	1313663	.	-	0	ID=cds-NP_415771.1;Parent=gene-b1255;Name=NP_415771.1;product=putative inner membrane protein;protein_id=NP_415771.1
+chr	RefSeq	gene	1314020	1314658	.	+	.	ID=gene-b1256;Name=ompW;gene_biotype=protein_coding
+chr	RefSeq	CDS	1314020	1314658	.	+	0	ID=cds-NP_415772.1;Parent=gene-b1256;Name=NP_415772.1;product=outer membrane protein W;protein_id=NP_415772.1
+chr	RefSeq	gene	1314718	1315224	.	-	.	ID=gene-b1257;Name=yciE;gene_biotype=protein_coding
+chr	RefSeq	CDS	1314718	1315224	.	-	0	ID=cds-NP_415773.1;Parent=gene-b1257;Name=NP_415773.1;product=DUF892 domain-containing protein YciE;protein_id=NP_415773.1
+chr	RefSeq	gene	1315270	1315770	.	-	.	ID=gene-b1258;Name=yciF;gene_biotype=protein_coding
+chr	RefSeq	CDS	1315270	1315770	.	-	0	ID=cds-NP_415774.1;Parent=gene-b1258;Name=NP_415774.1;product=DUF892 domain-containing protein YciF;protein_id=NP_415774.1
+chr	RefSeq	gene	1315856	1316035	.	-	.	ID=gene-b1259;Name=yciG;gene_biotype=protein_coding
+chr	RefSeq	CDS	1315856	1316035	.	-	0	ID=cds-NP_415775.4;Parent=gene-b1259;Name=NP_415775.4;product=stress-induced bacterial acidophilic repeat motifs-containing protein YciG;protein_id=NP_415775.4
+chr	.	operon	1316383	1323108	.	-	.	ID=operon-trp;Name=trpLEDCBA
+chr	RefSeq	gene	1316416	1317222	.	-	.	ID=gene-b1260;Parent=operon-trp;Name=trpA;gene_biotype=protein_coding
+chr	RefSeq	CDS	1316416	1317222	.	-	0	ID=cds-NP_415776.1;Parent=gene-b1260;Name=NP_415776.1;product=tryptophan synthase subunit alpha;protein_id=NP_415776.1
+chr	RefSeq	gene	1317222	1318415	.	-	.	ID=gene-b1261;Parent=operon-trp;Name=trpB;gene_biotype=protein_coding
+chr	RefSeq	CDS	1317222	1318415	.	-	0	ID=cds-NP_415777.1;Parent=gene-b1261;Name=NP_415777.1;product=tryptophan synthase subunit beta;protein_id=NP_415777.1
+chr	RefSeq	gene	1318427	1319788	.	-	.	ID=gene-b1262;Parent=operon-trp;Name=trpC;gene_biotype=protein_coding
+chr	RefSeq	CDS	1318427	1319788	.	-	0	ID=cds-NP_415778.3;Parent=gene-b1262;Name=NP_415778.3;product=fused indole-3-glycerol phosphate synthase/phosphoribosylanthranilate isomerase;protein_id=NP_415778.3
+chr	RefSeq	gene	1319789	1321384	.	-	.	ID=gene-b1263;Parent=operon-trp;Name=trpD;gene_biotype=protein_coding
+chr	RefSeq	CDS	1319789	1321384	.	-	0	ID=cds-NP_415779.1;Parent=gene-b1263;Name=NP_415779.1;product=anthranilate synthase subunit TrpD;protein_id=NP_415779.1
+chr	RefSeq	gene	1321384	1322946	.	-	.	ID=gene-b1264;Parent=operon-trp;Name=trpE;gene_biotype=protein_coding
+chr	RefSeq	CDS	1321384	1322946	.	-	0	ID=cds-NP_415780.1;Parent=gene-b1264;Name=NP_415780.1;product=anthranilate synthase subunit TrpE;protein_id=NP_415780.1
+chr	RefSeq	gene	1323038	1323082	.	-	.	ID=gene-b1265;Parent=operon-trp;Name=trpL;gene_biotype=protein_coding
+chr	RefSeq	CDS	1323038	1323082	.	-	0	ID=cds-NP_415781.1;Parent=gene-b1265;Name=NP_415781.1;product=trp operon leader peptide;protein_id=NP_415781.1
+chr	RefSeq	gene	1323220	1324101	.	+	.	ID=gene-b1266;Name=rnm;gene_biotype=protein_coding
+chr	RefSeq	CDS	1323220	1324101	.	+	0	ID=cds-NP_415782.1;Parent=gene-b1266;Name=NP_415782.1;product=RNase AM;protein_id=NP_415782.1
+chr	RefSeq	gene	1324098	1324718	.	+	.	ID=gene-b1267;Name=yciO;gene_biotype=protein_coding
+chr	RefSeq	CDS	1324098	1324718	.	+	0	ID=cds-NP_415783.6;Parent=gene-b1267;Name=NP_415783.6;product=putative RNA-binding protein YciO;protein_id=NP_415783.6
+chr	RefSeq	gene	1324746	1326641	.	+	.	ID=gene-b1268;Name=yciQ;gene_biotype=protein_coding
+chr	RefSeq	CDS	1324746	1326641	.	+	0	ID=cds-NP_415784.1;Parent=gene-b1268;Name=NP_415784.1;product=DUF2207 domain-containing protein YciQ;protein_id=NP_415784.1
+chr	RefSeq	gene	1326852	1327727	.	+	.	ID=gene-b1269;Name=rluB;gene_biotype=protein_coding
+chr	RefSeq	CDS	1326852	1327727	.	+	0	ID=cds-NP_415785.1;Parent=gene-b1269;Name=NP_415785.1;product=23S rRNA pseudouridine(2605) synthase;protein_id=NP_415785.1
