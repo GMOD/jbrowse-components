@@ -53,6 +53,10 @@ function listed(names: readonly string[]) {
     : names.join(', ')
 }
 
+function hold(rows: readonly string[]) {
+  return `${listed(rows)} ${rows.length === 1 ? 'holds' : 'hold'}`
+}
+
 function tally(field: string): AggregateStep {
   return {
     type: 'aggregate',
@@ -77,7 +81,7 @@ function readBack(table: FeatureTable, field: string, read: string) {
 function namedRows(claim: Claim) {
   const named =
     claim.type === 'presence'
-      ? [...claim.present, ...claim.absent]
+      ? [...claim.present, ...claim.absent, ...(claim.only ?? [])]
       : claim.groups.map(g => g.name)
   return [...new Set(named.flatMap(name => rowsOf(claim, name)))]
 }
@@ -143,6 +147,18 @@ export function checkClaim(
       claim.type === 'presence' ? COUNT : VALUE,
     ),
   }
+  const level = claim.type === 'presence' ? claim.level : undefined
+  if (level) {
+    derived.level = readBack(
+      run([
+        ...head,
+        ...where,
+        { type: 'aggregate', groupby: [field], ops: [{ ...level, as: VALUE }] },
+      ]),
+      field,
+      VALUE,
+    )
+  }
 
   if (observation.features.length === 0) {
     return {
@@ -156,6 +172,15 @@ export function checkClaim(
     return {
       verdict: 'not-checkable',
       reason: `no feature over ${observation.loc} carries ${field}, so the window names no rows`,
+      derived,
+    }
+  }
+  // The shifted window, for a claim that names its subject: the track answered
+  // over the locus and nothing in what it answered is what the claim is about.
+  if (Object.keys(derived.subject).length === 0) {
+    return {
+      verdict: 'not-checkable',
+      reason: `none of the ${observation.features.length} features over ${observation.loc} passes the claim's own filter, so its subject is not in this window`,
       derived,
     }
   }
@@ -173,7 +198,12 @@ export function checkClaim(
 }
 
 function presenceVerdict(claim: PresenceClaim, derived: Derived): Verdict {
-  if (claim.present.length === 0 && claim.absent.length === 0 && !claim.only) {
+  const only = claim.only ?? []
+  if (
+    claim.present.length === 0 &&
+    claim.absent.length === 0 &&
+    only.length === 0
+  ) {
     return {
       verdict: 'not-checkable',
       reason: 'the claim names no row as carrying or lacking the feature',
@@ -189,31 +219,50 @@ function presenceVerdict(claim: PresenceClaim, derived: Derived): Verdict {
     }
   }
   const carries = (row: string) => (derived.reduced[row] ?? 0) > 0
+  // A claim that only denies cannot be confirmed by a window where nothing
+  // holds the feature at all: that window cannot tell an absence from a read
+  // that found nothing, and "only" then confines nobody.
+  if (
+    claim.present.length === 0 &&
+    !Object.keys(derived.reduced).some(carries)
+  ) {
+    return {
+      verdict: 'not-checkable',
+      reason: `no row over ${derived.loc} holds the feature, so the window cannot tell the claimed absence from a read that found nothing`,
+      derived,
+    }
+  }
   const because: string[] = []
-  for (const name of claim.present) {
-    const empty = rowsOf(claim, name).filter(row => !carries(row))
-    if (empty.length > 0) {
-      because.push(
-        `${listed(empty)} hold nothing here, where the claim puts ${name} among the carriers`,
-      )
-    }
+  const empty = claim.present.filter(name =>
+    rowsOf(claim, name).some(row => !carries(row)),
+  )
+  if (empty.length > 0) {
+    const rows = empty.flatMap(name =>
+      rowsOf(claim, name).filter(row => !carries(row)),
+    )
+    because.push(
+      `${hold(rows)} nothing here, where the claim puts ${listed(empty)} among the carriers`,
+    )
   }
-  for (const name of claim.absent) {
-    const carrying = rowsOf(claim, name).filter(row => carries(row))
-    if (carrying.length > 0) {
-      because.push(
-        `${listed(carrying)} hold it, where the claim says ${name} lacks it`,
-      )
-    }
+  const carrying = claim.absent.filter(name =>
+    rowsOf(claim, name).some(row => carries(row)),
+  )
+  if (carrying.length > 0) {
+    const rows = carrying.flatMap(name =>
+      rowsOf(claim, name).filter(row => carries(row)),
+    )
+    because.push(
+      `${hold(rows)} it, where the claim says ${listed(carrying)} ${carrying.length === 1 ? 'lacks' : 'lack'} it`,
+    )
   }
-  if (claim.only) {
-    const inside = new Set(claim.present.flatMap(name => rowsOf(claim, name)))
+  if (only.length > 0) {
+    const inside = new Set(only.flatMap(name => rowsOf(claim, name)))
     const extra = Object.keys(derived.rows).filter(
       row => !inside.has(row) && carries(row),
     )
     if (extra.length > 0) {
       because.push(
-        `${listed(extra)} hold it too, where the claim says only ${listed(claim.present)} does`,
+        `${hold(extra)} it too, where the claim says only ${listed(only)} does`,
       )
     }
   }

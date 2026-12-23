@@ -63,7 +63,7 @@ test('presence contradicts a row the claim says lacks it but which carries', () 
   const out = check(presence, [pav('b1', 'present'), pav('t1', 'present')])
   expect(out).toMatchObject({ verdict: 'contradicted' })
   expect(out).toHaveProperty('because', [
-    't1 hold it, where the claim says t1 lacks it',
+    't1 holds it, where the claim says t1 lacks it',
   ])
 })
 
@@ -72,7 +72,7 @@ test('presence contradicts a carrier row that carries nothing', () => {
   expect(out).toMatchObject({
     verdict: 'contradicted',
     because: [
-      'b1 hold nothing here, where the claim puts b1 among the carriers',
+      'b1 holds nothing here, where the claim puts b1 among the carriers',
     ],
   })
 })
@@ -99,13 +99,13 @@ test('an empty read is not-checkable', () => {
 })
 
 test('only catches a carrier outside the claimed subset', () => {
-  const out = check({ ...presence, absent: [], only: true }, [
+  const out = check({ ...presence, absent: [], only: ['b1'] }, [
     pav('b1', 'present'),
     pav('t1', 'present'),
   ])
   expect(out).toMatchObject({
     verdict: 'contradicted',
-    because: ['t1 hold it too, where the claim says only b1 does'],
+    because: ['t1 holds it too, where the claim says only b1 does'],
   })
 })
 
@@ -120,7 +120,7 @@ test('members spread a group over its rows, and a member not in view stops the c
     },
     present: ['clade'],
     absent: [],
-    only: true,
+    only: ['clade'],
   }
   expect(
     check(clade, [
@@ -260,5 +260,79 @@ test('a contrast group the window leaves without a value is not-checkable', () =
   expect(out).toHaveProperty(
     'reason',
     expect.stringContaining('HP2 has no mean of score'),
+  )
+})
+
+// "Only Collie-clade dogs carry it" confines the carriers to the clade without
+// putting every member among them: 9 of the 23 Collie-clade rows are hom-ref in
+// the figure, so `present` would read the sentence as a stronger claim.
+test('only confines the carriers where present would demand every member', () => {
+  const clade: PresenceClaim = {
+    ...presence,
+    scope: {
+      ...presence.scope,
+      rows: { field: 'sample', members: { clade: ['b1', 'b2'] } },
+    },
+    present: [],
+    absent: [],
+    only: ['clade'],
+  }
+  const features = [
+    pav('b1', 'present'),
+    pav('b2', 'absent'),
+    pav('t1', 'absent'),
+  ]
+  expect(check(clade, features)).toMatchObject({ verdict: 'confirmed' })
+  expect(check({ ...clade, present: ['clade'] }, features)).toMatchObject({
+    verdict: 'contradicted',
+    because: [
+      'b2 holds nothing here, where the claim puts clade among the carriers',
+    ],
+  })
+})
+
+test('level reports a quantity per row and decides nothing', () => {
+  const open: PresenceClaim = {
+    ...presence,
+    where: [],
+    holds: [{ type: 'filter', expr: 'jexl:get(feature,"score") >= 2' }],
+    level: { op: 'max', field: 'score' },
+    present: ['b1'],
+    absent: ['t1'],
+  }
+  expect(
+    check(open, [
+      rowFeature({ sample: 'b1', score: 9 }),
+      rowFeature({ sample: 't1', score: 0.6 }),
+    ]),
+  ).toMatchObject({
+    verdict: 'confirmed',
+    derived: { level: { b1: 9, t1: 0.6 }, reduced: { b1: 1 } },
+  })
+})
+
+// Both halves of the shifted window, which "only" would otherwise pass
+// vacuously: the subject is not in the window, and nothing in it carries.
+test('a window holding none of the claim subject is not-checkable', () => {
+  const out = check(presence, [
+    pav('b1', 'present', 'g2'),
+    pav('t1', 'absent', 'g2'),
+  ])
+  expect(out).toMatchObject({ verdict: 'not-checkable' })
+  expect(out).toHaveProperty(
+    'reason',
+    "none of the 2 features over chr1:1-1000 passes the claim's own filter, so its subject is not in this window",
+  )
+})
+
+test('only is not confirmed by a window where nothing carries', () => {
+  const out = check({ ...presence, present: [], absent: [], only: ['b1'] }, [
+    pav('b1', 'absent'),
+    pav('t1', 'absent'),
+  ])
+  expect(out).toMatchObject({ verdict: 'not-checkable' })
+  expect(out).toHaveProperty(
+    'reason',
+    'no row over chr1:1-1000 holds the feature, so the window cannot tell the claimed absence from a read that found nothing',
   )
 })

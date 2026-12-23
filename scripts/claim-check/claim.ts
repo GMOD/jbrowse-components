@@ -69,10 +69,23 @@ export interface PresenceClaim extends ClaimBase {
   type: 'presence'
   /** What makes a row a carrier, over the features `where` kept. */
   holds: FilterStep[]
+  /**
+   * A quantity printed per row beside the verdict and read by no decision.
+   * Over a quantitative track `holds` is a threshold, and without the levels
+   * behind it neither a confirmation nor a refusal can be audited.
+   */
+  level?: AggregateOp
+  /** Every row of these carries it. */
   present: string[]
+  /** No row of these carries it. */
   absent: string[]
-  /** The sentence's "only": no row outside `present` carries it. */
-  only?: boolean
+  /**
+   * No row outside these carries it — the sentence's "only", which is a
+   * different assertion from `present`: "Only Collie-clade dogs carry it"
+   * confines the carriers to the clade without putting every member among
+   * them.
+   */
+  only?: string[]
 }
 
 export type Claim = ContrastClaim | PresenceClaim
@@ -100,6 +113,8 @@ export interface Derived {
   subject: Record<string, number>
   /** Each row after `holds` (a carrier count) or after the aggregate (the quantity). */
   reduced: Record<string, number>
+  /** A presence claim's `level` per row, where it names one. */
+  level?: Record<string, number>
 }
 
 export type Verdict =
