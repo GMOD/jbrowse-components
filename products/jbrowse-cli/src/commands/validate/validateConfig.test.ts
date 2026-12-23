@@ -789,6 +789,26 @@ describe('validateConfig', () => {
     )
   })
 
+  // Every jb2hubs config is this shape: its liftOver tracks name mates in other
+  // hubs, which the Hubs plugin supplies when a view asks for one.
+  it('warns on a mate assembly a declared plugin may supply', () => {
+    const config = baseConfig()
+    config.tracks[0]!.assemblyNames = ['hg38', 'mm39']
+    expect(errorsOf(config)[0]?.message).toContain('"mm39" is not defined')
+
+    const withPlugin = { ...config, plugins: [{ name: 'Hubs', url: 'h.js' }] }
+    expect(errorsOf(withPlugin)).toEqual([])
+    expect(warningsOf(withPlugin)[0]?.message).toContain(
+      '"mm39" is not defined',
+    )
+  })
+
+  it('still errors when a track names no assembly the config defines', () => {
+    const config = { ...baseConfig(), plugins: [{ name: 'Hubs', url: 'h.js' }] }
+    config.tracks[0]!.assemblyNames = ['hg83']
+    expect(errorsOf(config)[0]?.where).toBe('tracks[0].assemblyNames')
+  })
+
   // An unknown type is loud on load (MST throws), and is often a plugin's, so
   // it must never fail the run the way a silently-dropped slot does.
   it('warns rather than errors on an unrecognized type', () => {

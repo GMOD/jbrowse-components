@@ -330,15 +330,29 @@ function checkTrack(
       report.error(`${where}.assemblyNames`, 'missing "assemblyNames"')
     }
   } else {
+    // A synteny track's mate may live in another config: jb2hubs' hg38 names 240
+    // of them, which the Hubs plugin fetches when a view asks for one.
+    const mateFromPlugin =
+      ctx.declaresPlugins &&
+      names.some(n => typeof n === 'string' && ctx.assemblyNames.has(n))
     for (const name of names) {
       if (typeof name === 'string' && !ctx.assemblyNames.has(name)) {
+        const message = `assembly "${name}" is not defined in this config, and no connection here supplies one`
+        const guess = didYouMean(name, [...ctx.assemblyNames])
         // The connection caveat leads and the spelling guess trails: a
         // connection added at runtime can supply the assembly, and a guess
         // called a working config a typo.
-        report.error(
-          `${where}.assemblyNames`,
-          `assembly "${name}" is not defined in this config, and no connection here supplies one — though a connection added at runtime can${didYouMean(name, [...ctx.assemblyNames])}`,
-        )
+        if (mateFromPlugin) {
+          report.warn(
+            `${where}.assemblyNames`,
+            `${message} — a plugin it declares may${guess}`,
+          )
+        } else {
+          report.error(
+            `${where}.assemblyNames`,
+            `${message} — though a connection added at runtime can${guess}`,
+          )
+        }
       }
     }
   }
