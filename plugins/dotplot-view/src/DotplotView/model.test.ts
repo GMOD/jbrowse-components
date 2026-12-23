@@ -555,6 +555,33 @@ test('the synteny view a dragged rect opens paints and filters as the plot does'
   expect(synteny.resolution).toBe('coarse')
 })
 
+// a read-vs-ref plot's track carries its config itself (ADR-084)
+test('a track with an inline config goes along to the synteny view, and offers no circle', async () => {
+  const model = await setup()
+  model.setWidth(800)
+  const circle = 'Open in circular synteny view'
+  expect(findMenuItem(model.menuItems(), circle)).toBeDefined()
+  await model.launchTrack('inline', {
+    inlineConf: {
+      type: 'SyntenyTrack',
+      trackId: 'inline',
+      name: 'read vs ref',
+      assemblyNames: ['volvox', 'volvox'],
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    },
+  })
+  expect(findMenuItem(model.menuItems(), circle)).toBeUndefined()
+
+  const session = getSession(model) as any
+  model.launchLinearSyntenyView([100, 100], [300, 300])
+  await when(() => session.views.length === 2)
+  const [track] = session.views[1].levels[0].tracks
+  expect(track.configuration.trackId).toBe('inline')
+  expect(track.displays[0].configuration.displayId).toBe(
+    'inline-LinearSyntenyDisplay',
+  )
+})
+
 test('hiding tick labels gives their margin back to the plot', async () => {
   const region = {
     assemblyName: 'volvox',

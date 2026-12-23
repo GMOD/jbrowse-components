@@ -1329,7 +1329,7 @@ export default function stateModelFactory(pm: PluginManager) {
                 ? [
                     {
                       type: trackConf.type,
-                      configuration: trackConf.trackId,
+                      configuration: getSnapshot(track).configuration,
                       displays: [
                         {
                           type: displayConf.type,
@@ -1526,6 +1526,11 @@ export default function stateModelFactory(pm: PluginManager) {
               },
             },
             ...(self.assemblyNames.length > 0 &&
+            // the circular launch takes trackIds, and a config riding on its
+            // track (ADR-084) resolves from none
+            self.tracks.every(
+              track => typeof getSnapshot(track).configuration === 'string',
+            ) &&
             pm.viewTypes.has('CircularView')
               ? [
                   {
