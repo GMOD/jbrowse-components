@@ -151,6 +151,17 @@ describe('aminoAcidsBySegment', () => {
     expect(result.get('100-106')!.every(a => !a.isTranslExcept)).toBe(true)
   })
 
+  it('marks trailing bases that decide no residue, which the protein leaves out', () => {
+    const result = aminoAcidsBySegment([{ start: 100, end: 105 }], 'M', 1)
+    expect(result.get('100-105')![1]).toMatchObject({
+      aminoAcid: '&',
+      proteinIndex: 1,
+      startBp: 103,
+      endBp: 105,
+      isStopOrNonTriplet: true,
+    })
+  })
+
   it('phase>0 reserves protein index 0 for the leading partial codon', () => {
     // At phase 1 the leading base is the tail of an upstream codon, so index 0
     // is '&'.

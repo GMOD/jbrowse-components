@@ -133,8 +133,8 @@ main thread against a domain unioned over the loaded regions) is untouched, as
 are ADR-115's `pileup` step and its three track types.
 
 Two right-side axes ruling the same rows stand side by side
-(`rightAxisStackInsets`), as for the alignments coverage band under its up-mode
-read cloud. The mark display still declares one scale.
+(`rightAxisStackInsets`). No display in the tree declares two. The mark display
+still declares one scale.
 [GRAMMAR_OF_GRAPHICS.md](../reference/GRAMMAR_OF_GRAPHICS.md) is the operational
 doc.
 

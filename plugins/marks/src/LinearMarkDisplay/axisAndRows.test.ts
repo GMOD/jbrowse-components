@@ -1,4 +1,5 @@
 import { setConf } from '@jbrowse/core/configuration'
+import { bandChipRowWidth } from '@jbrowse/display-kit/groupLabelStyle'
 import { rowSlot } from '@jbrowse/render-core/marks'
 
 import {
@@ -171,5 +172,42 @@ describe('prefersOffset', () => {
       expect(before.offset).toBe(true)
       expect(after.offset).toBe(true)
     }
+  })
+})
+
+describe('where the value axis stands', () => {
+  function axisOf(config: Record<string, unknown>) {
+    const { display } = createLoadedDisplay({
+      config: {
+        marks: [{ mark: 'bar', encoding: { y: 'score', color: 'kind' } }],
+        ...config,
+      },
+      regions: [
+        {
+          ...REGION,
+          features: features([
+            { kind: 'a', start: 100, end: 900, score: 5 },
+            { kind: 'a longer name', start: 400, end: 600, score: 9 },
+          ]),
+        },
+      ],
+    })
+    return display.axes[0]!
+  }
+  const LONGEST = 'kind: a longer name'
+
+  test('is the left, past the widest section chip', () => {
+    const { side, left } = axisOf({ facet: 'kind' })
+    expect(side).toBeUndefined()
+    expect(left).toBe(bandChipRowWidth([LONGEST]))
+  })
+
+  test('clears the button that brings a hidden section back', () => {
+    const { left } = axisOf({ facet: { field: 'kind', hidden: ['a'] } })
+    expect(left).toBe(bandChipRowWidth([LONGEST, 'Show 1 hidden']))
+  })
+
+  test('is the left edge where no chip or panel shows', () => {
+    expect(axisOf({}).left).toBe(0)
   })
 })

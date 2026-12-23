@@ -1,4 +1,6 @@
 import { makeStyles } from '@jbrowse/core/util/tss-react'
+import { FixedChrome } from '@jbrowse/display-kit/FixedChrome'
+import { CHIP_Z_INDEX } from '@jbrowse/display-kit/groupLabelStyle'
 import { observer } from 'mobx-react'
 
 import { contentScreenY, sectionKey } from './sectionScreen.ts'
@@ -131,12 +133,14 @@ const PileupTruncationRule = observer(function PileupTruncationRule({
               className={classes.rule}
               style={{ top }}
             />
-            <div
-              className={classes.caption}
-              style={{ top: top + CAPTION_GAP_PX }}
-            >
-              Max height reached — deeper reads are not stacked
-            </div>
+            <FixedChrome zIndex={CHIP_Z_INDEX}>
+              <div
+                className={classes.caption}
+                style={{ top: top + CAPTION_GAP_PX }}
+              >
+                Max height reached — deeper reads are not stacked
+              </div>
+            </FixedChrome>
           </div>
         )
       })}

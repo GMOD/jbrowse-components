@@ -138,6 +138,7 @@ export {
   axisGutterLeft,
   axisGutterWidth,
   leftAxisGutterWidth,
+  plotTextRight,
   rightAxisStackInsets,
 } from './axisPlacement.ts'
 export { default as AxisGutter } from './AxisGutter.tsx'

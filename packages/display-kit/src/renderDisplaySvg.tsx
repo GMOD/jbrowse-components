@@ -22,6 +22,7 @@ import {
   ScoreRuleLines,
   axisDrawn,
   axisGutterLeft,
+  plotTextRight,
   rightAxisStackInsets,
 } from '@jbrowse/display-ui'
 import { buildRenderBlocks } from '@jbrowse/render-core/renderBlock'
@@ -227,36 +228,67 @@ export function SvgPinnedHighlight({ rects }: { rects: HighlightRect[] }) {
 }
 
 /**
- * The exported y axes of a display declaring value scales, drawn by the shell
- * off the same ticks the chrome draws on screen: for each scale, once per band
- * it rules, the cross-hatch guide lines across the band when the display
- * shows them, the scale's reference lines over those, and the axis in its
- * gutter; once per scale, its caption beside the bands. A left-side axis
+ * The exported guide lines of the scales that show them, drawn by the shell
+ * with the plot, under the region separators as on screen.
+ */
+function SvgAxisGrid({
+  model,
+  width,
+}: {
+  model: AxisHost & ControlsBox
+  width: number
+}) {
+  return model.axes.flatMap((axis, i) =>
+    axis.grid && axisDrawn(axis)
+      ? bandsOnScreen(axis, model.height).map(top => (
+          <CrossHatchLines
+            // eslint-disable-next-line @eslint-react/no-array-index-key -- the scales are declared in a fixed order
+            key={`${i}-${top}`}
+            ticks={axis.ticks}
+            width={width}
+            offsetY={exportedY(model, top)}
+          />
+        ))
+      : [],
+  )
+}
+
+/**
+ * The exported y axes of a display declaring value scales, off the same ticks
+ * the chrome draws on screen: for each scale, once per band it rules, its
+ * reference lines and the axis in its gutter; once per scale, its caption
+ * beside the bands. The exporting view draws it over its region separators, as
+ * it does the legend. A left-side axis
  * sits in the export margin, so the numbers land outside the plot. A scale
  * whose bands are too short for an axis is captioned `[min, max]` once at
  * the top-right, as on screen. Tick y-positions carry the plot box's inset,
- * so a band's `top` is the only translate.
+ * so a band's `top` is the only translate. Nothing for a display with no axes.
  */
 export function SvgYAxis({
   model,
   view,
   width,
 }: {
-  model: AxisHost & ControlsBox
+  model: object
   view: { offsetPx: number }
   width: number
 }) {
-  const { axes } = model
-  const height = exportedHeight(model)
+  if (!isAxisHost(model)) {
+    return null
+  }
+  const host: AxisHost & ControlsBox = model
+  const { axes } = host
+  const height = exportedHeight(host)
   const contentLeft = Math.max(-view.offsetPx, 0)
   const stackInsets = rightAxisStackInsets(axes)
+  const labelRight = plotTextRight(axes, width, AXIS_RIGHT_INSET_PX)
   return (
     <>
       {axes.map((axis, i) => {
         const fits = axisDrawn(axis)
         const { ruleMarks = [] } = axis
-        const bandTops = bandsOnScreen(axis, model.height).map(top =>
-          exportedY(model, top),
+        const bandTops = bandsOnScreen(axis, host.height).map(top =>
+          exportedY(host, top),
         )
         const gutterLeft = axisGutterLeft(
           axis,
@@ -269,17 +301,11 @@ export function SvgYAxis({
           <Fragment key={i}>
             {bandTops.map(top => (
               <Fragment key={top}>
-                {axis.grid && fits ? (
-                  <CrossHatchLines
-                    ticks={axis.ticks}
-                    width={width}
-                    offsetY={top}
-                  />
-                ) : null}
                 {ruleMarks.length > 0 ? (
                   <ScoreRuleLines
                     marks={ruleMarks}
                     width={width}
+                    labelRight={labelRight}
                     offsetY={top}
                   />
                 ) : null}
@@ -303,7 +329,7 @@ export function SvgYAxis({
           </Fragment>
         )
       })}
-      {captionedAxes(model).map((axis, i) => (
+      {captionedAxes(host).map((axis, i) => (
         <g
           // eslint-disable-next-line @eslint-react/no-array-index-key -- stacked in declaration order
           key={i}
@@ -325,9 +351,9 @@ export function SvgYAxis({
  * The async shell every LGV display's `renderSvg` opens with: await readiness,
  * resolve the view geometry once, mount the single terminal-state gate around
  * the display's own body, clip the body to its box under a model-scoped id,
- * draw the pinned highlight of a display that has one over the body inside that
- * clip, and append the axes of a display that has them outside it. The legend
- * is the exporting view's to place, beside the plot (`SvgLegend`).
+ * and draw the pinned highlight of a display that has one over the body inside
+ * that clip. The axes and the legend are the exporting view's to place, over its
+ * region separators and beside the plot (`SvgYAxis`, `SvgLegend`).
  *
  * A display that failed to load fails the whole export, in `awaitSvgReady`
  * itself. `regionTooLarge` is the other terminal and stays drawn: see
@@ -389,7 +415,7 @@ export async function renderDisplaySvg<M extends LgvSvgExportable>(
         ) : null}
       </SvgClipRect>
       {isAxisHost(model) && overlays ? (
-        <SvgYAxis model={model} view={view} width={view.width} />
+        <SvgAxisGrid model={model} width={view.width} />
       ) : null}
     </SvgChrome>
   )

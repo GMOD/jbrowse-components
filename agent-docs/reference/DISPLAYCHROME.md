@@ -29,6 +29,11 @@ re-encode it as `&& !error && !regionTooLarge`.
   `displayPhase`: an override restates every term and misses the next one added.
   `displayPhaseNotOverridden.test.ts` fails a plugin getter that wraps the LGV
   mapping.
+- **Text and controls at a fixed place on the track draw through `FixedChrome`**,
+  in the shared component that draws them (the axis, `GroupLabelChips`,
+  `BandChipRow`), never by a display: under the LGV's region separators they are
+  cut through, and only a view of several regions shows it. Marks placed by
+  genome position, guide lines included, stay under with the plot.
 
 ### The render prop is the chrome's render
 

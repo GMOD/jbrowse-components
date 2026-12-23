@@ -4,6 +4,8 @@ import {
 } from './convertCodingSequenceToPeptides.ts'
 import { getGeneticCode } from './geneticCodes.ts'
 
+import type { TranslExcept } from './geneticCodes.ts'
+
 const codonTable = getGeneticCode(1).codonTable
 
 // ATG AAA TGA TTT -> M K * F under the standard code; the TGA at position 6 is a
@@ -106,5 +108,31 @@ describe('convertCodingSequenceToPeptides start codons', () => {
         starts: bacterial.starts,
       }),
     ).toBe('&VKF')
+  })
+})
+
+describe('a CDS that ends inside a codon', () => {
+  const read = (sequence: string, translExcept?: TranslExcept[]) =>
+    convertCodingSequenceToPeptides({
+      cds: [{ start: 0, end: sequence.length }],
+      sequence,
+      codonTable: getGeneticCode(1).codonTable,
+      translExcept,
+    })
+
+  it('gives a residue where the bases it has decide one', () => {
+    expect([read('ATGCT'), read('ATGct')]).toEqual(['ML', 'ML'])
+  })
+
+  it('gives none where they do not', () => {
+    expect([read('ATGAT'), read('ATGC')]).toEqual(['M', 'M'])
+  })
+
+  it('still reads a whole codon it cannot resolve as X', () => {
+    expect(read('ATGATNAAA')).toBe('MXK')
+  })
+
+  it('keeps the stop a mitochondrial polyA tail completes', () => {
+    expect(read('ATGT', [{ start: 3, end: 4, aa: '*' }])).toBe('M*')
   })
 })

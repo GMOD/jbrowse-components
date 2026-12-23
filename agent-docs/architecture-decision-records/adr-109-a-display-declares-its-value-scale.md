@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A display declares its `valueScales` on `ScoreScaleMixin` and every axis derives from them: `DisplayChrome` places one per band on screen, `renderDisplaySvg` in the export, and no display places its own."
+summary: "A display declares its `valueScales` on `ScoreScaleMixin` and every axis derives from them: `DisplayChrome` places one per band on screen, `SvgYAxis` in the export, and no display places its own."
 ---
 
 # ADR-109: A display declares its value scale
@@ -35,7 +35,8 @@ forms.
   plot, with the spine on the display's edge or against the panel at `left`. In
   an export a left-side axis keeps its spine on the plot's edge and its numbers
   in the margin. A label never leaves its band. A band's chips come first and
-  its axis past them.
+  its axis past them, section chips included. `right` is for a second scale
+  ruling the same bands: a read cloud over the coverage.
 - **The axis primitives live in `@jbrowse/display-ui`**, which the chrome can
   reach.
 
@@ -58,5 +59,8 @@ forms.
   numbers.
 - **The coverage axis always on the right.** The left edge is where the eye
   starts.
+- **An axis on the right to clear section chips.** Grouped reads did this until
+  2026-12-22, and a faceted mark track was built to. Declined for the same
+  reason, though a long chip row puts the axis 300 px into the reads.
 - **The chrome working out `left` and `side`.** It would have to learn the tree
   sidebar and the group chips.

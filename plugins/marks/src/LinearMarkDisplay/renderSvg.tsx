@@ -81,7 +81,7 @@ function MarkSvgBody(props: LgvSvgBodyProps<RenderSvgModel>) {
   const { plotBox } = model
   const plotGeometry = { ...plotBox, yTop: exportedY(model, plotBox.yTop) }
   const { yTop, plotHeight } = plotGeometry
-  const { sections, rows } = model.facetLayout
+  const { sections } = model.facetLayout
   const rowHeight = model.effectiveRowHeight
   return (
     <ScorePlotSvgFrame
@@ -102,7 +102,7 @@ function MarkSvgBody(props: LgvSvgBodyProps<RenderSvgModel>) {
               fontFamily={opts?.fontFamily || undefined}
             />
           ) : null}
-          {!rows && sections.length > 0 ? (
+          {model.showsGroupLabels ? (
             <GroupLabelBoxes
               sections={sections.map(section => ({
                 key: section.key,

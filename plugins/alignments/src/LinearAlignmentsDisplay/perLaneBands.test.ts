@@ -1,10 +1,6 @@
 import { namesToBlock } from '@jbrowse/alignments-core'
 import { SAM_FLAG_PAIRED } from '@jbrowse/cigar-utils'
-import {
-  axisGutterLeft,
-  axisGutterWidth,
-  rightAxisStackInsets,
-} from '@jbrowse/display-ui'
+import { bandChipRowWidth } from '@jbrowse/display-kit/groupLabelStyle'
 import { SCALE_TYPE_LOG } from '@jbrowse/render-core/scoreScale'
 import { pointRowYPx, pointYPx } from '@jbrowse/render-core/shaders/pointMark'
 
@@ -252,7 +248,11 @@ describe('the read cloud rules every lane that reserves an arc band', () => {
       connectionsConfig('rule', 'above'),
     )
     expect(display.bandChips.heading.get(1)?.band).toBe('readConnections')
-    expect(tlen(display)?.side).toBe('right')
+    expect(tlen(display)?.side).toBe('left')
+    expect(tlen(display)?.left).toBe(display.laneChipsLeft)
+    expect(display.laneChipsLeft).toBeGreaterThan(
+      bandChipRowWidth(['Read cloud', 'Lane B']),
+    )
   })
 
   test('arc mode has no |TLEN| axis to rule', () => {
@@ -376,8 +376,9 @@ function withCoverage(data: WorkerPileupData): WorkerPileupData {
 }
 
 // Overlay mode draws the read cloud over the coverage histogram, so its TLEN axis
-// rules the coverage axis's rows, and the lane chips put both on the right.
-test('overlay-mode read cloud beside the lane chips draws its axis beside the coverage axis', () => {
+// rules the coverage axis's rows: it takes the right, and the coverage axis the
+// left past the lane chips.
+test('overlay-mode read cloud under lane chips draws its axis across from the coverage axis', () => {
   const display = laneDisplay(
     [
       { key: 'a', label: 'Lane A', data: withCoverage(oneRead(2000)) },
@@ -387,17 +388,11 @@ test('overlay-mode read cloud beside the lane chips draws its axis beside the co
   )
   const axes = display.axes
   expect(axes.map(a => [a.caption === 'TLEN', a.side])).toEqual([
-    [false, 'right'],
+    [false, undefined],
     [true, 'right'],
   ])
   expect(axes[0]!.bandTops).toEqual(axes[1]!.bandTops)
-  const insets = rightAxisStackInsets(axes)
-  const [coverageLeft, tlenLeft] = axes.map((a, i) =>
-    axisGutterLeft(a, 800, insets[i]!),
-  )
-  expect(tlenLeft! + axisGutterWidth(axes[1]!)).toBeLessThanOrEqual(
-    coverageLeft!,
-  )
+  expect(axes[0]!.left).toBe(display.laneChipsLeft)
 })
 
 // The read cloud's ruler marks the band that parts short, normal and long
