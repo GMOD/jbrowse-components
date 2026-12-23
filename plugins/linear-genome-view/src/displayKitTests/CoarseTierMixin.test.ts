@@ -49,6 +49,9 @@ interface Control {
   detailBytes: number | undefined
   threshold: number
   coarseHold: Promise<void> | undefined
+  detailHold: Promise<void> | undefined
+  coarseError: Error | undefined
+  detailError: Error | undefined
 }
 
 type CoarsePayload = { tag: string }
@@ -69,7 +72,25 @@ function makeStateModel(
         configuration: ConfigurationReference(configSchema),
       }),
     )
+    .volatile(() => ({
+      detailSetting: 0,
+      sharedSetting: 0,
+    }))
+    .actions(self => ({
+      setDetailSetting(n: number) {
+        self.detailSetting = n
+      },
+      setSharedSetting(n: number) {
+        self.sharedSetting = n
+      },
+    }))
     .views(self => ({
+      rpcProps() {
+        return { detail: self.detailSetting, shared: self.sharedSetting }
+      },
+      get coarseReadKey() {
+        return self.sharedSetting
+      },
       get gateEnabled() {
         return true
       },
@@ -86,17 +107,20 @@ function makeStateModel(
         control.detailCalls.push(needed)
         const byteLimit = self.resolvedByteLimit()
         return fetchEachRegion(self, needed, {
-          call: (): Promise<
+          call: async (): Promise<
             { tag: string; bytes?: number } | RegionTooLargeResult
           > => {
             const bytes = control.detailBytes
-            return Promise.resolve(
-              byteLimit !== undefined &&
-                bytes !== undefined &&
-                bytes > byteLimit
-                ? { regionTooLarge: true as const, bytes }
-                : { tag: 'detail', bytes },
-            )
+            const error = control.detailError
+            await control.detailHold
+            if (error) {
+              throw error
+            }
+            return byteLimit !== undefined &&
+              bytes !== undefined &&
+              bytes > byteLimit
+              ? { regionTooLarge: true as const, bytes }
+              : { tag: 'detail', bytes }
           },
           onResult: (_idx, result) => result.tag,
         })
@@ -108,7 +132,11 @@ function makeStateModel(
         control.coarseCalls.push(read)
         const bytes = control.coarseBytes
         const byteLimit = self.resolvedByteLimit()
+        const error = control.coarseError
         await control.coarseHold
+        if (error) {
+          throw error
+        }
         return byteLimit !== undefined &&
           bytes !== undefined &&
           bytes > byteLimit
@@ -142,6 +170,9 @@ function setup({
     detailBytes: undefined,
     threshold,
     coarseHold: undefined,
+    detailHold: undefined,
+    coarseError: undefined,
+    detailError: undefined,
   }
   const env = createDisplayTestEnvironment<TestDisplay>({
     trackType: 'FeatureTrack',
@@ -538,5 +569,33 @@ describe('the tier arm takes the shared activity terms', () => {
     expect(display.displayPhase).toBe('loading')
     display.markCanvasDrawn()
     expect(display.displayPhase).toBe('ready')
+  })
+})
+
+describe('painted under the tier', () => {
+  it('is not held pending by detail regions a setting left behind', async () => {
+    const { display, view } = setup()
+    view.zoomTo(1)
+    await settle(display)
+    view.zoomTo(100)
+    await settle(display)
+    display.markCanvasDrawn()
+    display.setDetailSetting(1)
+    await settle(display)
+    expect(display.staleSettingsDrawn).toBe(true)
+    expect(display.displayPhase).toBe('ready')
+    expect(display.painted).toBe(true)
+  })
+
+  it('is pending from a setting the summary reads until its re-read lands', async () => {
+    const { display, view, control } = setup()
+    view.zoomTo(100)
+    await settle(display)
+    display.markCanvasDrawn()
+    display.setSharedSetting(1)
+    expect(display.painted).toBe(false)
+    await settle(display)
+    expect(control.coarseCalls).toHaveLength(2)
+    expect(display.painted).toBe(true)
   })
 })

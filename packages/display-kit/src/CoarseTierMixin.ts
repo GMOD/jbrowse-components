@@ -46,6 +46,7 @@ export interface CoarseTierHost
     >,
     GateCommitHost {
   setError: (error?: unknown) => void
+  staleSettingsDrawn: boolean
   cancelFetchByUser: () => void
   isMinimized: boolean
   gateSkipsMeasuredViewport: boolean
@@ -250,6 +251,18 @@ export default function CoarseTierMixin<P extends object>() {
        */
       get svgReady(): boolean {
         return coarseTierSvgReady(phaseHost(self))
+      },
+      /**
+       * #getter
+       * `RenderLifecycleMixin`'s hook, asked of the tier on screen: a held
+       * detail region stays stale while its refetch is suspended, so with the
+       * tier up only a summary read under another key is superseded.
+       */
+      get paintSuperseded(): boolean {
+        return self.coarseTierStandsIn
+          ? self.coarseTierRead !== undefined &&
+              !isDataCurrent(self.coarseTierRead.key, self.coarseTierIssueKey)
+          : host(self).staleSettingsDrawn
       },
     }))
     .actions(self => ({
