@@ -120,6 +120,19 @@ export async function resolveColumnNames(
 // genoEnd), and `featureData` leaves them out of the feature's attributes.
 const COORDINATE_NAMES = ['chrom', 'chromStart', 'chromEnd']
 
+// A peak file's columns past the caller's own keep the names a plain BED gives
+// them, `field10` and up
+class PeakBED extends BED {
+  parseLine(line: string | string[], options?: { uniqueId?: string }) {
+    const feature = super.parseLine(line, options)
+    const columns = Array.isArray(line) ? line : line.split('\t')
+    for (let i = this.autoSql.fields.length; i < columns.length; i++) {
+      feature[`field${i}`] = columns[i]!
+    }
+    return feature
+  }
+}
+
 export function makeParser({
   autoSql,
   columnNames,
@@ -131,6 +144,7 @@ export function makeParser({
   fileName?: string
   coordinateColumns?: [ref: number, start: number, end: number]
 }) {
+  const type = autoSql ? undefined : bedSchemaOf(fileName)
   return columnNames?.length
     ? new BED({
         columnNames: columnNames.map((name, i) => {
@@ -138,7 +152,9 @@ export function makeParser({
           return coordinate === -1 ? name : COORDINATE_NAMES[coordinate]!
         }),
       })
-    : new BED(autoSql ? { autoSql } : { type: bedSchemaOf(fileName) })
+    : type
+      ? new PeakBED({ type })
+      : new BED({ autoSql })
 }
 
 // A lone position column (colStart === colEnd) is read 1-based, as GWAS,

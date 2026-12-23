@@ -545,6 +545,16 @@ children the promotion makes no coding claim: the sequence panel withholds CDS
 and protein, and HGVS stays `n.`. A BED12 file whose blocks are not exons opts
 out with `disableGeneHeuristic: true` on the adapter, as before.
 
+## A narrowPeak or broadPeak names its columns
+
+A BED track on a file ending in `.narrowPeak` or `.broadPeak`, gzipped or not,
+used to report the caller's columns as text named `field6` to `field9`. They are
+now numbers named `signalValue`, `pValue`, `qValue` and `peak`, the last absent
+from a broadPeak. A `scoreColumn: 'field6'` becomes
+`scoreColumn: 'signalValue'`, and a jexl expression that reads `feature.field8`
+reads `feature.qValue`. Columns past the tenth stay `field10` and up. A track
+that sets `columnNames` or `autoSql` keeps its names.
+
 ## Config models were flattened
 
 Config slots are no longer separate MST instances; one model holds many slots in

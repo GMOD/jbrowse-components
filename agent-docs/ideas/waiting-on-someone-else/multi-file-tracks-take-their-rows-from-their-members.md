@@ -51,8 +51,7 @@ when a user reports the edge it fixes.
   name at all matches.
 - **One combine function in add-track-core**, over a generated table (member
   track type → stacked track and display), since the CLI parses no TypeScript
-  and an extension point never reaches it. `.narrowPeak` and `.broadPeak` match
-  no regex in `add-track-core/src/formats.ts`.
+  and an extension point never reaches it.
 - **A member with rows of its own** (bedMethyl, a BED with a `sample` column):
   the member is the facet band and the inner value the row, with the qualified
   `member/inner` as `name`, since `bandRows` keys by name alone.

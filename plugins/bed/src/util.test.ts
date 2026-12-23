@@ -186,6 +186,13 @@ string other;      "Other"
     expect(parsed.peak).toBeUndefined()
   })
 
+  it('keeps a peak file’s columns past the tenth by number', () => {
+    const parsed = makeParser({ fileName: 'a.narrowPeak' }).parseLine(
+      'chr1\t1000\t1500\tpeak_1\t217\t.\t12.5\t24.1\t21.7\t230\tGENE1\t7',
+    )
+    expect(parsed).toMatchObject({ peak: 230, field10: 'GENE1', field11: '7' })
+  })
+
   it('leaves a peak file with configured columns to them', () => {
     const parsed = makeParser({
       fileName: 'a.narrowPeak',
