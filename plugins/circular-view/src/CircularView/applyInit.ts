@@ -3,8 +3,10 @@ import {
   isSameAssemblyName,
   normalizeTrackInit,
 } from '@jbrowse/core/util/tracks'
+import { preloadTrackDisplay } from '@jbrowse/synteny-core'
 
 import type { AssemblyRegions, CircularViewCommands } from './types.ts'
+import type { InitApplyContext } from '@jbrowse/core/util/installInitAutorun'
 import type { AssemblyNameResolver } from '@jbrowse/core/util/tracks'
 import type { Region } from '@jbrowse/core/util/types'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
@@ -12,6 +14,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 // duck-typed so `applyInit` can live outside the factory
 export interface CircularViewInitSelf extends IStateTreeNode {
+  type: string
   setDisplayedRegions: (regions: Region[]) => void
   launchTrack: (
     trackId: string,
@@ -66,6 +69,7 @@ function namesForAssembly(
 export async function applyInit(
   self: CircularViewInitSelf,
   init: LaunchInput<CircularViewCommands>,
+  { superseded }: InitApplyContext,
 ) {
   const session = getSession(self)
   const drawn: Region[] = []
@@ -113,10 +117,22 @@ export async function applyInit(
         'warning',
       )
     }
+    const requested = displaySnapshot.type
+    await preloadTrackDisplay(
+      self,
+      trackId,
+      typeof requested === 'string' ? requested : undefined,
+    )
+    if (superseded()) {
+      return
+    }
     await self.launchTrack(trackId, {
       trackSnapshot,
       settings: displaySnapshot,
     })
+  }
+  if (superseded()) {
+    return
   }
   // a default reorder with no ribbons to order by lowers the gate instead
   if (reorder && (init.autoDiagonalize || self.canDiagonalize)) {

@@ -1645,7 +1645,7 @@ function stateModelFactory(pluginManager: PluginManager) {
           ready: () => self.initialized,
           // once regions are on the circle, a later failure leaves the figure up
           materialized: () => self.displayedRegions.length > 0,
-          apply: init => applyInit(self, init),
+          apply: (init, ctx) => applyInit(self, init, ctx),
         })
       },
     }))

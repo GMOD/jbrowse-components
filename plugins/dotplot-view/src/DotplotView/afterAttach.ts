@@ -1,6 +1,5 @@
 import {
   canonicalRefNameOn,
-  getEnv,
   getNotificationSink,
   getSession,
   localStorageSetItem,
@@ -14,6 +13,7 @@ import { leadingEdgeAutorun } from '@jbrowse/core/util/leadingEdgeAutorun'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import {
   installClearHoverOnSurfaceMove,
+  preloadTrackDisplay,
   withDiagonalizeProgress,
 } from '@jbrowse/synteny-core'
 import { autorun, when } from 'mobx'
@@ -165,12 +165,8 @@ async function applyInitTracks(
   // launchTrack surfaces its own failures via showTrackGeneric's notifyError,
   // and loads a lazily registered display's state model first
   if (init.tracks) {
-    // ahead of the loop, or a launch withdrawn while the display's code loads
-    // inside `launchTrack` still adds its track
-    await getEnv(self)
-      .pluginManager.resolveDisplayTypeRecord('DotplotDisplay')
-      ?.loadStateModel()
     for (const trackId of init.tracks) {
+      await preloadTrackDisplay(self, trackId)
       if (superseded()) {
         return
       }
