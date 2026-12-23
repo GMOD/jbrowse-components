@@ -40,6 +40,7 @@ import {
 import type PluginManager from '../PluginManager.ts'
 import type { TrackConfigNode } from '../pluggableElementTypes/models/baseTrackConfig.ts'
 import type { FieldPresets } from '../util/colorScale.ts'
+import type { DisplayConfSnapshot } from '../util/displayChoice.ts'
 import type { IsAny } from '../util/types/isAny.ts'
 import type { ConfigSlotDefinition } from './configurationSlot.ts'
 import type { ConfigurationSchemaRequirement } from './requirements.ts'
@@ -824,7 +825,7 @@ function TrackConfigurationReference(schemaType: IAnyType) {
 function DisplayConfigurationReference(schemaType: IAnyType) {
   const displayRef = types.reference(schemaType, {
     get(id, parent) {
-      return resolveDisplayConf(
+      return resolveDisplayConf<DisplayConfSnapshot>(
         getContainingTrack(parent).configuration,
         (parent as { type?: string }).type,
         id,
