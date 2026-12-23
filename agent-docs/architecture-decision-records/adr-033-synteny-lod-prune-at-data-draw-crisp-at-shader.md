@@ -125,10 +125,11 @@ coordination once that work lands.
   part at full strength: a hairline over a third or more of the band's height
   in curve mode. The owner's call: an indel is interbase, between two things,
   and it is fine for it to vanish into nothing. `thinWidthFade` now gives a
-  CIGAR kind `min(perpW, 1)`, as it gives a match tile, on both backends; the
-  "stays solid" half of the Reasoning above no longer holds for them.
-  `scripts/gpu-pixels` fixture `synteny-indels-curve` scores it against the
-  ideal scene.
+  CIGAR kind `min(perpW, 1)`, as it gives a match tile, and Canvas2D and SVG
+  stroke a line at the wedge's mean width, since Chrome fills a wedge under a
+  pixel thick as a row of dots; the "stays solid" half of the
+  Reasoning above no longer holds for them. `scripts/gpu-pixels` fixture
+  `synteny-indels-curve` scores it against the ideal scene.
 
 ## Related
 

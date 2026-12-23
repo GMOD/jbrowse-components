@@ -265,11 +265,11 @@ export function drawSyntenyTrack(
     // The alpha fade is the shader's own `thinWidthFade`, handed the same kind
     // the fragment stage reads — a lone thin ribbon stays a faint locatable
     // line while a whole-genome tangle fades instead of stacking hard
-    // full-opacity lines, and an indel or a match tile fades by its own width,
-    // so a tiled feature's stack of 1px strokes adds up to the feature. What is
-    // NOT shared is `perpW` itself: perpCoverage measures a per-fragment width
-    // from the two edges' own foreshortenings, this measures the whole ribbon's
-    // from its corners, and each is right for the decision it feeds.
+    // full-opacity lines, and an indel or a match tile fades by its own width, so
+    // a tiled feature's stack of 1px strokes adds up to the feature. What is NOT shared
+    // is `perpW` itself: perpCoverage measures a per-fragment width from the two
+    // edges' own foreshortenings, this measures the whole ribbon's from its
+    // corners, and each is right for the decision it feeds.
     // Deliberate divergence: the clicked outline is drawn only on the fill
     // branch. The GPU edge pass has no thinness gate, but a sub-pixel ribbon's
     // two side edges coincide, so outlining one here would just overstrike the

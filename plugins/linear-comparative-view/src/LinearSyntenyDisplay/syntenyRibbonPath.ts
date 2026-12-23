@@ -284,13 +284,18 @@ function widestEdgePx(c: ProjectedCorners) {
 // chord model. A steep diagonal can span several px horizontally yet be
 // razor-thin perpendicular, so keying on horizontal span alone mis-measures it.
 //
-// Feeds the sub-pixel density fade (`thinWidthFade`) on the stroke branch, where
-// the shader's `perpCoverage` measures a width per fragment. It does NOT decide
-// fill vs stroke; see ribbonMaxPerpWidth for why those came apart.
+// Taken at the wider end. It is not the whole of fill vs stroke; see
+// ribbonMaxPerpWidth for why those came apart.
 export function ribbonPerpWidth(c: ProjectedCorners, height: number) {
-  const slope = (centerlineBottomX(c) - centerlineTopX(c)) / Math.max(height, 1)
-  const perpFactor = Math.sqrt(1 + slope * slope)
-  return widestEdgePx(c) / perpFactor
+  return widestEdgePx(c) / chordPerpFactor(c, height)
+}
+
+// How much the slope of the ribbon's centerline foreshortens a horizontal width.
+function chordPerpFactor(c: ProjectedCorners, height: number) {
+  return Math.hypot(
+    1,
+    (centerlineBottomX(c) - centerlineTopX(c)) / Math.max(height, 1),
+  )
 }
 
 // The widest the ribbon is perpendicular to itself ANYWHERE along its length,
@@ -323,7 +328,9 @@ export function ribbonMaxPerpWidth(
 
 // Whether the ribbon draws as a 1px centerline (`ribbonMaxPerpWidth` under a
 // pixel), and the alpha factor that centerline takes: the shader's own
-// `thinWidthFade` of its `ribbonPerpWidth`. A filled ribbon keeps its alpha.
+// `thinWidthFade` of its mean thickness, so an indel, a wedge narrowing to
+// nothing at one end, inks its area. A fill of one would taper, but Chrome's GPU
+// raster samples a sliver that thin as a row of dots.
 export function ribbonThinFade(
   c: ProjectedCorners,
   height: number,
@@ -332,9 +339,12 @@ export function ribbonThinFade(
   fadeThin: boolean,
 ) {
   const thin = ribbonMaxPerpWidth(c, height, isCurve) < 1
+  const meanWidth = (Math.abs(c.sx2 - c.sx1) + Math.abs(c.sx3 - c.sx4)) / 2
   return {
     thin,
-    fade: thin ? thinWidthFade(ribbonPerpWidth(c, height), kind, fadeThin) : 1,
+    fade: thin
+      ? thinWidthFade(meanWidth / chordPerpFactor(c, height), kind, fadeThin)
+      : 1,
   }
 }
 
