@@ -343,7 +343,7 @@ export default function CoarseTierMixin<P extends object>() {
             try {
               await work(ctx)
             } catch (e) {
-              if (ctx.isStale() || !self.coarseTierStandsIn) {
+              if (!self.coarseTierStandsIn) {
                 throw e
               }
             }
@@ -364,6 +364,15 @@ export default function CoarseTierMixin<P extends object>() {
           },
           'ClearCoarseTierOnNav',
         )
+        // judged against the same genomes `prepare` reads, or the other
+        // genome's blocks are never covered and every commit re-fetches
+        const coversScreen = ({ regions }: CoarseTierRead) => {
+          const onTrack = onTrackAssembly(self)
+          return coarseTierCovers(
+            regions,
+            view(self).visibleBlocks.filter(b => onTrack(b.assemblyName)),
+          )
+        }
         installFetch<
           CoarseTierRead,
           { result: CoarseTierResult<P>; gate: GateCommit }
@@ -391,11 +400,8 @@ export default function CoarseTierMixin<P extends object>() {
               ? { regions, key: self.coarseTierIssueKey }
               : undefined
           },
-          // judged against the same genomes `prepare` reads, or the other
-          // genome's blocks are never covered and every commit re-fetches
           heldAnswers: read => {
             const held = self.coarseTierRead
-            const onTrack = onTrackAssembly(self)
             return heldDataAnswers(
               host(self).regionTooLarge,
               () =>
@@ -406,16 +412,27 @@ export default function CoarseTierMixin<P extends object>() {
                   // eslint-disable-next-line no-restricted-syntax -- self-write: the read this body starts sets and clears it, so tracked, a failed read would go again
                   untracked(() => self.coarseTierLoading)) &&
                 isDataCurrent(held.key, read.key) &&
-                coarseTierCovers(
-                  held.regions,
-                  view(self).visibleBlocks.filter(b => onTrack(b.assemblyName)),
-                ),
+                coversScreen(held),
             )
           },
           run: async (read, ctx) => {
             // `run`'s synchronous prefix is the capture point every runner uses
             const gate = openGateCommit(host(self))
-            return { result: await self.fetchCoarseTier(read, ctx), gate }
+            try {
+              return { result: await self.fetchCoarseTier(read, ctx), gate }
+            } catch (e) {
+              // A read the tier, the key or the view has moved past says
+              // nothing about the screen, and its error would close the gate
+              // on the debounced read replacing it.
+              if (
+                self.coarseTierStandsIn &&
+                isDataCurrent(read.key, self.coarseTierIssueKey) &&
+                coversScreen(read)
+              ) {
+                throw e
+              }
+              return undefined
+            }
           },
           commit: ({ result, gate }, read) => {
             gate.commit(measurementOf(result))
@@ -424,11 +441,7 @@ export default function CoarseTierMixin<P extends object>() {
             }
           },
           setError: error => {
-            // a summary that fails once the detail is back on screen says
-            // nothing about it, and the next swap reads again
-            if (error === undefined || self.coarseTierStandsIn) {
-              host(self).setError(error)
-            }
+            host(self).setError(error)
           },
           onBegin: () => {
             self.setCoarseTierLoading(true)

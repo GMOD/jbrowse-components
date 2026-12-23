@@ -638,6 +638,45 @@ describe('a failed read', () => {
     expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
   })
 
+  it.each<[string, (d: TestDisplay, zoomTo: (n: number) => void) => void]>([
+    [
+      'setting',
+      display => {
+        display.setSharedSetting(1)
+      },
+    ],
+    [
+      'zoom',
+      (_display, zoomTo) => {
+        zoomTo(400)
+      },
+    ],
+  ])(
+    'of a summary a changed %s is about to replace does not stop the new read',
+    async (_name, change) => {
+      const { display, view, control } = setup()
+      control.coarseError = new Error('summary down')
+      const release = holdCoarseReads(control)
+      view.zoomTo(100)
+      await readInFlight(display, control)
+
+      control.coarseError = undefined
+      change(display, n => {
+        view.zoomTo(n)
+      })
+      release()
+      await waitFor(() => {
+        expect(display.coarseTierLoading).toBe(false)
+      })
+      expect(control.coarseCalls).toHaveLength(1)
+      expect(display.error).toBeUndefined()
+
+      await settle(display)
+      expect(control.coarseCalls).toHaveLength(2)
+      expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+    },
+  )
+
   it('of the detail leaves no error over the summary that replaced it', async () => {
     const { display, view, control } = setup()
     control.detailError = new Error('detail down')
