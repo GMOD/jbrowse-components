@@ -86,6 +86,37 @@ test('the too-large note is not struck through by the separators', () => {
   expect(separatorCount({ regionTooLarge: true })).toBe(0)
 })
 
+// the axis and its captions stand at the plot's edges, over whatever regions
+// end there
+test('the value axis draws over the separators', () => {
+  const container = drawTracks({
+    displays: [
+      {
+        canvasWidthPx: 798,
+        axes: [
+          {
+            domain: [0, 10],
+            scaleType: 'linear',
+            height: 40,
+            ticks: {
+              items: [{ value: 5, y: 9, label: '5' }],
+              yTop: 0,
+              yBottom: 40,
+            },
+          },
+        ],
+      },
+    ],
+  })
+  const separator = [...container.querySelectorAll('rect[width="3"]')].at(-1)!
+  const label = [...container.querySelectorAll('text')].find(
+    t => t.textContent === '5',
+  )!
+  expect(
+    separator.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+})
+
 test('a left track name right-aligns in the gutter, and goes offset above a track with a sidebar', () => {
   const container = drawTracks({
     trackLabels: 'left',

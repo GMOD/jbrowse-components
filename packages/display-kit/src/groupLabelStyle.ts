@@ -18,6 +18,8 @@ export const GROUP_LABEL_ICON_SIZE = 14
 
 // Left inset of the chip row from the content edge, on both paths.
 export const GROUP_LABEL_INSET_X = 4
+// over the axis and under the row labels, the error bar and the key
+export const CHIP_Z_INDEX = 1
 
 // A semibold label sets wider than `measureText`'s regular-weight table.
 const SEMIBOLD_WIDTH = 1.05
@@ -72,6 +74,27 @@ export function sectionKey(groupKey: string) {
  */
 export function groupSectionLabel(label: string) {
   return label || 'ungrouped'
+}
+
+/** The button beside the topmost chip that brings hidden sections back. */
+export function restoreSectionsLabel(hidden: number) {
+  return `Show ${hidden} hidden`
+}
+
+/**
+ * Px the widest section chip takes from the content edge, the topmost with its
+ * restore button, for an axis to stand past.
+ */
+export function sectionChipsWidth(labels: readonly string[], hidden: number) {
+  return Math.max(
+    0,
+    ...labels.map((label, i) =>
+      bandChipRowWidth([
+        groupSectionLabel(label),
+        ...(i === 0 && hidden > 0 ? [restoreSectionsLabel(hidden)] : []),
+      ]),
+    ),
+  )
 }
 
 /**

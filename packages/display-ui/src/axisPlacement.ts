@@ -179,3 +179,23 @@ export function axisGutterLeft(
     ? exportContentLeft - axisGutterWidth(axis)
     : (axis.left ?? 0) + ONSCREEN_LEFT_AXIS_INSET_PX
 }
+
+/**
+ * Where text set against the plot's right edge ends, short of the axes drawn
+ * there.
+ */
+export function plotTextRight(
+  axes: Parameters<typeof rightAxisStackInsets>[0],
+  width: number,
+  rightInset: number,
+) {
+  const stackInsets = rightAxisStackInsets(axes)
+  return Math.min(
+    width,
+    ...axes.map((axis, i) =>
+      axis.side === 'right' && axisDrawn(axis)
+        ? axisGutterLeft(axis, width, rightInset + stackInsets[i]!)
+        : width,
+    ),
+  )
+}

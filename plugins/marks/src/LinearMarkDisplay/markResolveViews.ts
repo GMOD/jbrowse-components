@@ -1,6 +1,7 @@
 import { categoricalField } from '@jbrowse/core/util/categoricalField'
 import { rampDomain } from '@jbrowse/core/util/colorRamp'
 import { FIT_ROWS, resolveRowHeight } from '@jbrowse/core/util/resolveRowHeight'
+import { sectionChipsWidth } from '@jbrowse/display-kit/groupLabelStyle'
 import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
 import { fieldHeading } from '@jbrowse/display-kit/sectionsHeading'
 import {
@@ -380,6 +381,14 @@ export function markRegionViews(self: MarkKeySpaceHost) {
      */
     get facetLayout(): FacetLayout {
       return layout.get()
+    },
+    /**
+     * #getter
+     * Whether a chip names each section, at the left over its first row.
+     */
+    get showsGroupLabels(): boolean {
+      const { rows, sections } = this.facetLayout
+      return !rows && sections.length > 0
     },
     /**
      * #getter
@@ -900,6 +909,23 @@ export function markScaleViews(self: MarkSidebarHost) {
   return {
     /**
      * #getter
+     * Px the value axis stands in from the left on screen, past the panel or
+     * the section chips there.
+     */
+    get axisLeft(): number {
+      const { sidebarPanel, showsGroupLabels, facetLayout } = self
+      return Math.max(
+        sidebarPanel ? sidebarPanelWidth(sidebarPanel) : 0,
+        showsGroupLabels
+          ? sectionChipsWidth(
+              facetLayout.sections.map(s => s.label),
+              self.hiddenGroups.size,
+            )
+          : 0,
+      )
+    },
+    /**
+     * #getter
      * The one y scale the chrome draws the axis from — `encoding.y` resolved:
      * its type, its domain autoscaled where it pins nothing, its title as
      * the caption and its rules. Every mark reads the same pair.
@@ -943,7 +969,7 @@ export function markScaleViews(self: MarkSidebarHost) {
           scaleType: self.scaleType,
           symlogConstant: self.symlogConstant,
           ...band,
-          left: self.sidebarPanel ? sidebarPanelWidth(self.sidebarPanel) : 0,
+          left: this.axisLeft,
           ...self.axisGuide,
         },
       ]

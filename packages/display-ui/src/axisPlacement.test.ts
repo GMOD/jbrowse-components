@@ -3,6 +3,7 @@ import {
   axisGutterWidth,
   leftAxisGutterWidth,
   numbersGrowRight,
+  plotTextRight,
   rightAxisStackInsets,
 } from './axisPlacement.ts'
 import { AXIS_GUTTER_WIDTH_PX } from './yScaleTicks.ts'
@@ -45,6 +46,14 @@ test('left-side and captioned axes take no room on the right', () => {
       axis('right', [0]),
     ]),
   ).toEqual([0, 0, 0])
+})
+
+test("text at the plot's right edge ends short of every axis drawn there", () => {
+  expect(plotTextRight([axis('left', [0])], 800, 4)).toBe(800)
+  expect(plotTextRight([axis('right', [0], 20)], 800, 4)).toBe(800)
+  expect(plotTextRight([axis('right', [0]), axis('right', [0])], 800, 4)).toBe(
+    800 - 4 - 2 * AXIS_GUTTER_WIDTH_PX,
+  )
 })
 
 test('every axis grows its numbers right on screen, and an exported left-side axis grows them left', () => {

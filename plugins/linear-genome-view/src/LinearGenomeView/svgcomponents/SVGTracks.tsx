@@ -2,6 +2,7 @@ import { SvgClipRect } from '@jbrowse/core/svg/SvgExport'
 import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import {
   SvgLegend,
+  SvgYAxis,
   exportedHeight,
 } from '@jbrowse/display-kit/renderDisplaySvg'
 
@@ -61,10 +62,13 @@ export function SVGTrackRows({
               <g transform={`translate(${trackLabelOffset} ${textOffset})`}>
                 {result}
                 {display.regionTooLarge ? null : (
-                  <SVGRegionSeparators
-                    model={view}
-                    height={exportedHeight(display)}
-                  />
+                  <>
+                    <SVGRegionSeparators
+                      model={view}
+                      height={exportedHeight(display)}
+                    />
+                    <SvgYAxis model={display} view={view} width={view.width} />
+                  </>
                 )}
               </g>
             </SvgClipRect>
