@@ -14,7 +14,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { createTheme } from '@mui/material'
+import { createTheme, alpha as muiAlpha } from '@mui/material'
 
 import { blend } from '../util/color-bits/functions.ts'
 import {
@@ -366,4 +366,143 @@ test('the palette entry reaches no React, MUI or emotion', () => {
 // pointed at the other entry.
 test('the walk would catch it (theme.ts, which re-exports these, fails)', () => {
   expect(toolkitReachedFrom('theme.ts')).toEqual(['@mui/material/styles'])
+})
+
+describe('a supplied color MUI cannot parse', () => {
+  let warn: jest.SpyInstance
+  beforeEach(() => {
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    warn.mockRestore()
+  })
+
+  // MUI's `alpha`, which a component calls on hover or press, throws on a form
+  // its parser does not know
+  function expectMuiReads(args: SerializableThemeArgs) {
+    const { text, divider, action, ...rest } = resolvePalette(args)
+    const quads = quadKeys.flatMap(k => Object.values(rest[k]))
+    for (const color of [text.primary, divider, action.active, ...quads]) {
+      expect(() => muiAlpha(color, 0.5)).not.toThrow()
+    }
+  }
+
+  test.each([
+    ['a name', 'green', 'rgb(0, 128, 0)'],
+    ['a name in capitals', 'Green', 'rgb(0, 128, 0)'],
+    ['transparent', 'transparent', 'rgba(0, 0, 0, 0)'],
+    ['a BED triple', '0,128,0', 'rgb(0, 128, 0)'],
+    ['a space-separated rgb()', 'rgb(0 128 0)', 'rgb(0, 128, 0)'],
+    ['hwb()', 'hwb(0 0% 0%)', 'rgb(255, 0, 0)'],
+  ])('%s becomes rgb()', (_name, color, rgb) => {
+    const args = {
+      configTheme: {
+        palette: {
+          primary: { main: color },
+          error: { main: color },
+          text: { primary: color },
+          divider: color,
+          action: { active: color },
+          dark: { secondary: { main: color } },
+        },
+      },
+    }
+    const resolved = resolvePalette(args)
+    expect(resolved.primary.main).toBe(rgb)
+    expect(resolved.error.main).toBe(rgb)
+    expect(resolved.text.primary).toBe(rgb)
+    expect(resolved.divider).toBe(rgb)
+    expect(resolved.action.active).toBe(rgb)
+    expect(resolvePalette({ ...args, mode: 'dark' }).secondary.main).toBe(rgb)
+    expectMuiReads(args)
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    '#0D233F',
+    '#abc',
+    '#0D233F80',
+    'rgb(137,137,137)',
+    'rgba(0, 0, 0, 0.87)',
+    'hsl(200, 50%, 40%)',
+  ])('%s is left as written', main => {
+    const { primary } = resolvePalette({
+      configTheme: { palette: { primary: { main } } },
+    })
+    expect(primary.main).toBe(main)
+  })
+
+  test('one nothing can read shows the stock color and is named', () => {
+    const stock = resolvePalette()
+    const resolved = resolvePalette({
+      configTheme: {
+        palette: {
+          primary: { main: '008000', light: '#fff' },
+          secondary: { main: '#123456', light: 'grene' },
+          text: { primary: 'blakc', secondary: '#222' },
+          divider: '#zzz',
+          grey: { 300: '#ccc', 500: 'gery' },
+          bases: { A: { main: 'grene' } },
+        },
+      },
+    })
+    expect(resolved.primary).toEqual(stock.primary)
+    expect(resolved.secondary).toEqual(augmentColor('#123456'))
+    expect(resolved.text).toEqual({ ...stock.text, secondary: '#222' })
+    expect(resolved.divider).toBe(stock.divider)
+    expect(resolved.grey).toEqual({ ...stock.grey, 300: '#ccc' })
+    expect(resolved.bases).toEqual(stock.bases)
+    expect(warn.mock.calls.flat()).toEqual(
+      [
+        'primary.main: "008000"',
+        'secondary.light: "grene"',
+        'text.primary: "blakc"',
+        'divider: "#zzz"',
+        'grey.500: "gery"',
+        'bases.A.main: "grene"',
+      ].map(
+        s =>
+          `theme.palette.${s} is not a color JBrowse can read, so the stock color is used`,
+      ),
+    )
+  })
+
+  test('an unreadable frame takes the stock frame', () => {
+    const stock = resolvePalette()
+    const { framesCDS } = resolvePalette({
+      configTheme: {
+        palette: {
+          framesCDS: [
+            null,
+            { main: 'notacolor' },
+            { main: 'red' },
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+          ],
+        },
+      },
+    })
+    expect(framesCDS[1]).toEqual(stock.framesCDS[1])
+    expect(framesCDS[2]!.main).toBe('rgb(255, 0, 0)')
+  })
+
+  test('an extraThemes entry is read the same way', () => {
+    const args = {
+      themeName: 'brand',
+      extraThemes: {
+        brand: {
+          palette: { primary: { main: 'green' }, secondary: { main: 'grene' } },
+        },
+      },
+    }
+    const { primary, secondary } = resolvePalette(args)
+    expect(primary.main).toBe('rgb(0, 128, 0)')
+    expect(secondary.main).toBe('#9c27b0')
+    expect(warn.mock.calls.flat()).toEqual([
+      'extraThemes.brand.palette.secondary.main: "grene" is not a color JBrowse can read, so the stock color is used',
+    ])
+    expectMuiReads(args)
+  })
 })
