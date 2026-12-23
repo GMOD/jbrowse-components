@@ -599,8 +599,10 @@ needs no color config:
 ```
 
 The arabidopsis pangenome config includes one such file as the track
-`arabidopsis_minigraph_paths`. Open it over _FLC_ at `Chr5:3,173,000-3,182,000`,
-under `TAIR10_genes`:
+`arabidopsis_minigraph_paths`, and the graph's bubbles as
+`arabidopsis_minigraph_bubbles`. The figure at the top of the page shows both at
+_RPS5_. Open the paths over _FLC_ at `Chr5:3,173,000-3,182,000`, under
+`TAIR10_genes`:
 
 <Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession. Across the large bubble in FLC's first intron, ET-86.4 and Tnz-1 take the deletion (dark grey) while the others carry the reference's sequence (light grey). Teal marks a substitution, magenta an insertion." src="/img/pangenome/prepare_graph_paths.png" />
 

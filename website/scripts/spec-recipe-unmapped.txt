@@ -9,6 +9,7 @@ axis.show
 camera
 connectedView
 connectors.show
+coverage.alleles
 data.limits
 encoding.color
 encoding.opacity
@@ -44,5 +45,6 @@ structures
 transcriptId
 transform
 uniprotId
+utrs
 zoomOf
 zoomToBaseLevel
