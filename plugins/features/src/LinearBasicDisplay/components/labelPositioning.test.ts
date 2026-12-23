@@ -24,6 +24,7 @@ import {
   labelStackHeightPx,
   labelsWithinEdges,
   forEachFittedLabel,
+  placeGeneBars,
   viewportBand,
 } from './labelPositioning.ts'
 
@@ -452,6 +453,162 @@ describe('forEachRenderedLabel', () => {
       { top: 200, bottom: 700 },
     )
     expect(result).toHaveLength(1)
+  })
+})
+
+describe('a stacked gene’s name moves up to the rows drawn over it', () => {
+  // Three rows, the lower two starting further right each time
+  const stackRows = [
+    { minX: 100, maxX: 400, bottomPx: 10, textWidth: 0 },
+    { minX: 300, maxX: 600, bottomPx: 22, textWidth: 0 },
+    { minX: 500, maxX: 900, bottomPx: 34, textWidth: 0 },
+  ]
+  const context = {
+    showLabels: true,
+    showDescriptions: true,
+    showSubfeatureLabels: true,
+    fontSize: 11,
+    colors: TEST_LABEL_COLORS,
+  }
+  const gene = (overrides: Partial<FeatureLabelData> = {}) =>
+    makeLabelData('g', {
+      minX: 100,
+      maxX: 900,
+      topY: 50,
+      featureHeight: 34,
+      nameLabel: makeLabel(),
+      stackRows,
+      ...overrides,
+    })
+  const nameY = (
+    labelData: FeatureLabelData,
+    region: BpRegionBounds = FULL_REGION,
+    geneBars = false,
+    showSubfeatureLabels = true,
+  ) => {
+    let y: number | undefined
+    forEachRenderedLabel(
+      makeData({ g: labelData }),
+      region,
+      { ...context, geneBars, showSubfeatureLabels },
+      (_id, labels) => {
+        y = labels[0]?.labelY
+      },
+    )
+    return y
+  }
+  const panned = (start: number) => ({
+    ...FULL_REGION,
+    start,
+    end: start + 1000,
+  })
+
+  test('to the first row at the gene’s start, and down a row as it slides under each', () => {
+    expect(nameY(gene())).toBe(62)
+    expect(nameY(gene(), panned(300))).toBe(74)
+    expect(nameY(gene(), panned(550))).toBe(86)
+  })
+
+  test('to the last row in a flipped region, where that row is over it', () => {
+    expect(nameY(gene(), { ...FULL_REGION, reversed: true })).toBe(86)
+  })
+
+  test('stays on the last line with a gene bar, or with no row over it', () => {
+    expect(nameY(gene(), FULL_REGION, true)).toBe(86)
+    expect(nameY(gene({ stackRows: stackRows.slice(1) }))).toBe(86)
+  })
+
+  test('stays on the last line under rows named underneath, while those names draw', () => {
+    const named = gene({
+      stackRows: stackRows.map(row => ({ ...row, namedBelow: true })),
+    })
+    expect(nameY(named)).toBe(86)
+    expect(nameY(named, FULL_REGION, false, false)).toBe(62)
+  })
+
+  test('clears a row whose own label or strand arrow reaches it', () => {
+    const labelled = { minX: 60, maxX: 70, bottomPx: 34, textWidth: 40 }
+    expect(nameY(gene({ stackRows: [stackRows[0]!, labelled] }))).toBe(86)
+    const arrowed = { minX: 60, maxX: 95, bottomPx: 34, textWidth: 0 }
+    expect(nameY(gene({ stackRows: [stackRows[0]!, arrowed] }))).toBe(86)
+  })
+
+  test('counts a description wider than the name', () => {
+    const descriptionLabel = makeLabel({ textWidth: 250 })
+    expect(nameY(gene({ descriptionLabel }))).toBe(74)
+  })
+
+  test('is placed again where the right edge moves it under other rows', () => {
+    const labelData = gene({
+      minX: 960,
+      maxX: 1400,
+      nameLabel: makeLabel({ text: 'LONGGENENAME', textWidth: 80 }),
+      stackRows: [
+        { minX: 960, maxX: 1400, bottomPx: 10, textWidth: 0 },
+        { minX: 920, maxX: 930, bottomPx: 22, textWidth: 0 },
+        { minX: 1200, maxX: 1400, bottomPx: 34, textWidth: 0 },
+      ],
+    })
+    const ys: number[] = []
+    forEachFittedLabel(
+      [{ ...FULL_REGION, displayedRegionIndex: 0 }],
+      new Map([
+        [
+          0,
+          makeFeatureData({ floatingLabelsData: new Map([['g', labelData]]) }),
+        ],
+      ]),
+      context,
+      { right: 1000, bottom: 500 },
+      undefined,
+      labels => {
+        ys.push(...labels.map(l => l.labelY))
+      },
+    )
+    expect(ys).toEqual([74])
+  })
+})
+
+describe('placeGeneBars', () => {
+  const stackRows = [
+    { minX: 100, maxX: 200, bottomPx: 10, textWidth: 0 },
+    { minX: 100, maxX: 200, bottomPx: 34, textWidth: 0 },
+  ]
+  const bars = (labelData: Partial<FeatureLabelData>, geneBars = true) =>
+    placeGeneBars(
+      [{ ...FULL_REGION, start: 150, end: 1150, displayedRegionIndex: 0 }],
+      new Map([
+        [
+          0,
+          makeFeatureData({
+            floatingLabelsData: new Map([
+              [
+                'g',
+                makeLabelData('g', { nameLabel: makeLabel(), ...labelData }),
+              ],
+            ]),
+          }),
+        ],
+      ]),
+      {
+        showLabels: true,
+        showDescriptions: true,
+        showSubfeatureLabels: true,
+        fontSize: 11,
+        geneBars,
+      },
+      { top: 0, bottom: 500 },
+    )
+
+  test('spans the visible part of a stacked gene on its name’s line', () => {
+    expect(bars({ stackRows, topY: 50, featureHeight: 34 })).toEqual([
+      expect.objectContaining({ left: 0, width: 50, top: 86, height: 11 }),
+    ])
+  })
+
+  test('draws none with the setting off, or for a gene of one row', () => {
+    expect(bars({ stackRows }, false)).toEqual([])
+    expect(bars({})).toEqual([])
   })
 })
 

@@ -132,6 +132,8 @@ const labelLanes = {
   subfeatureLabel: 'other',
   sharesLabelRow: 'other',
   childOrdinal: 'other',
+  // counted from `topY`, so a row move leaves it alone
+  stackRows: 'other',
 } satisfies Record<keyof FeatureLabelData, Lane>
 
 const aminoAcidLanes = {

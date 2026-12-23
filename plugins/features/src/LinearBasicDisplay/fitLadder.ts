@@ -266,12 +266,14 @@ export function renderedLabelContext(
   >,
   reservesBelowLabelRows: boolean,
   labelFontSize: number,
+  geneBars?: boolean,
 ): LabelPlacementContext {
   return {
     showLabels: stage.showLabels,
     showDescriptions: stage.showDescriptions,
     showSubfeatureLabels: showsSubfeatureLabels(stage, reservesBelowLabelRows),
     fontSize: stage.dropBelowLabelRows ? 0 : labelFontSize,
+    geneBars: geneBars || undefined,
   }
 }
 

@@ -142,6 +142,25 @@ export default function configSchemaFactory(pluginManager?: PluginManager) {
         { closed: true },
       ),
       /**
+       * #slot geneBars
+       * The bar a gene's name sits on, under its stacked transcripts.
+       */
+      geneBars: ConfigurationSchema(
+        'FeatureGeneBars',
+        {
+          /**
+           * #slot geneBars.show
+           */
+          show: {
+            type: 'boolean',
+            description:
+              'draw a bar as long as the gene behind its name, for a gene whose transcripts or cleavage products each take a row; drawn only where the name is',
+            defaultValue: false,
+          },
+        },
+        { closed: true },
+      ),
+      /**
        * #slot
        * How a gene's isoforms are read, ranked and drawn, a
        * [](/docs/config/featuretranscripts) object.

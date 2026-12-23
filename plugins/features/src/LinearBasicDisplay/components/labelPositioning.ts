@@ -4,12 +4,14 @@ import { makeBpMapper } from '@jbrowse/render-core/canvas2dUtils'
 
 import {
   LABEL_EDGE_GUTTER_PX,
+  LABEL_LEAD_PX,
   LABEL_PADDING_PX,
   LABEL_TOP_GAP_PX,
   MORE_ISOFORMS_FONT_SCALE,
   OVERLAY_LABEL_MIN_FONT_PX,
   renderedTextWidth,
 } from '../../RenderFeatureDataRPC/constants.ts'
+import { ARROW_LENGTH_PX } from '../passes/shaders/arrow.consts.generated.ts'
 import { isPlacedRow } from '../rowPlacement.ts'
 
 import type {
@@ -192,6 +194,8 @@ export interface LabelPlacementContext {
   showDescriptions: boolean
   showSubfeatureLabels: boolean
   fontSize: number
+  // Each stacked gene's name sits on a bar on its box's last line.
+  geneBars?: boolean
 }
 
 export interface LabelRenderContext extends LabelPlacementContext {
@@ -210,6 +214,63 @@ function plainLabelColor(
     : kind === 'desc'
       ? colors.description
       : colors.name
+}
+
+// Past a row's end, its strand arrow and a gap.
+const STACK_ROW_CLEARANCE_PX = ARROW_LENGTH_PX + LABEL_LEAD_PX
+
+/**
+ * How far a stacked feature's label lines, `left` to `right` on screen, move
+ * up from its box's last line to sit under the lowest row drawn over them: 0
+ * where that is the last row, or where no row is over them. Rows named
+ * underneath keep the gene's name on the last line, since under one of their
+ * names it reads as that row's second name.
+ */
+function stackRisePx(
+  { stackRows = [] }: FeatureLabelData,
+  toScreen: (bp: number) => number,
+  { fontSize, geneBars, showSubfeatureLabels }: LabelPlacementContext,
+  { left, right }: { left: number; right: number },
+  screenStartPx: number,
+) {
+  const staysLast =
+    geneBars || (showSubfeatureLabels && stackRows.some(row => row.namedBelow))
+  let last = 0
+  let over: number | undefined
+  for (const row of staysLast ? [] : stackRows) {
+    const px1 = toScreen(row.minX)
+    const px2 = toScreen(row.maxX)
+    const rowLeft = Math.min(px1, px2)
+    // A row's own label can run past the row's end, and draws only where its
+    // start is in view.
+    const labelWidth =
+      showSubfeatureLabels && rowLeft > screenStartPx - 0.5
+        ? renderedTextWidth(row.textWidth, fontSize)
+        : 0
+    const rowRight = Math.max(px1, px2, rowLeft + labelWidth)
+    last = Math.max(last, row.bottomPx)
+    if (
+      rowLeft - STACK_ROW_CLEARANCE_PX < right &&
+      rowRight + STACK_ROW_CLEARANCE_PX > left
+    ) {
+      over = Math.max(over ?? 0, row.bottomPx)
+    }
+  }
+  return over === undefined ? 0 : last - over
+}
+
+// How far `placeFeatureLabels` has already moved a feature's lines up.
+function risenPx(labelData: FeatureLabelData, labels: readonly PlacedLabel[]) {
+  const top = Math.min(...labels.map(placed => placed.labelY))
+  return labelData.topY + labelData.featureHeight + LABEL_TOP_GAP_PX - top
+}
+
+function labelSpan(labels: readonly PlacedLabel[], fontSize: number) {
+  const boxes = labels.map(placed => fittedLabelBox(placed, fontSize))
+  return {
+    left: Math.min(...boxes.map(box => box.left)),
+    right: Math.max(...boxes.map(box => box.right)),
+  }
 }
 
 /**
@@ -338,6 +399,19 @@ export function placeFeatureLabels(
     }
   } else if (subfeatureLabel) {
     add(subfeatureLabel, 0, 'sub')
+  }
+  if (labelData.stackRows && out.length > 0) {
+    const span = labelSpan(out, fontSize)
+    const rise = stackRisePx(
+      labelData,
+      toScreen,
+      context,
+      span,
+      vr.screenStartPx,
+    )
+    for (const placed of out) {
+      placed.labelY -= rise
+    }
   }
   return out
 }
@@ -616,8 +690,7 @@ export function forEachFittedLabel(
   const { fontSize } = context
   const drawn: {
     featureId: string
-    parentId: string | undefined
-    rowTop: number | undefined
+    labelData: FeatureLabelData | undefined
     labels: ResolvedLabel[]
     region: RegionWithData
     reachesEdge: boolean
@@ -645,8 +718,7 @@ export function forEachFittedLabel(
       }
       drawn.push({
         featureId,
-        parentId: labelData?.parentFeatureId,
-        rowTop: labelData?.topY,
+        labelData,
         labels,
         region,
         reachesEdge,
@@ -679,18 +751,36 @@ export function forEachFittedLabel(
       : []
   const fit = ({
     featureId,
-    parentId,
-    rowTop,
+    labelData,
     labels,
     region,
   }: (typeof drawn)[number]) => {
+    const parentId = labelData?.parentFeatureId
+    const rowTop = labelData?.topY
     let movedTo: PxBox | undefined
+    // Moved sideways, a stacked gene's name comes under other rows.
+    let dropPx = 0
     const kept = labelsWithinEdges(
       labels,
       { ...edges, left: region.screenStartPx + LABEL_EDGE_GUTTER_PX },
       fontSize,
       fontFamily,
-      box => {
+      movedBox => {
+        dropPx = labelData?.stackRows
+          ? risenPx(labelData, labels) -
+            stackRisePx(
+              labelData,
+              makeBpMapper(region),
+              context,
+              movedBox,
+              region.screenStartPx,
+            )
+          : 0
+        const box = {
+          ...movedBox,
+          top: movedBox.top + dropPx,
+          bottom: movedBox.bottom + dropPx,
+        }
         const fromRow = { ...box, top: Math.min(box.top, rowTop ?? box.top) }
         const free =
           !bodies.some(
@@ -706,7 +796,18 @@ export function forEachFittedLabel(
         return free
       },
     )
-    return { kept, movedTo }
+    return {
+      kept:
+        movedTo && dropPx !== 0
+          ? kept
+              .map(placed => ({ ...placed, labelY: placed.labelY + dropPx }))
+              .filter(
+                placed =>
+                  fittedLabelBox(placed, fontSize).bottom < edges.bottom + 0.5,
+              )
+          : kept,
+      movedTo,
+    }
   }
   const fitted = drawn.map(d => (d.reachesEdge ? fit(d) : undefined))
   const clashes = (i: number) => {
@@ -785,6 +886,59 @@ export function placeDisplayLabels(
   return out
 }
 
+export interface PlacedGeneBar {
+  featureId: string
+  displayedRegionIndex: number
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/**
+ * The bar behind each stacked gene's name, on the line the packer reserved for
+ * the name, so it takes no height. Placed in every region the gene reaches,
+ * where its name is placed in the first alone, and wherever the name renders,
+ * whether or not it slid out of view.
+ */
+export function placeGeneBars(
+  regions: readonly RegionWithData[],
+  dataMap: ReadonlyMap<number, FeatureDataResult>,
+  { showLabels, fontSize, geneBars }: LabelPlacementContext,
+  cullBand: LabelCullBand,
+) {
+  const out: PlacedGeneBar[] = []
+  for (const region of geneBars && showLabels ? regions : []) {
+    const toScreen = makeBpMapper(region)
+    const { displayedRegionIndex, screenStartPx, screenEndPx } = region
+    for (const [featureId, labelData] of dataMap.get(displayedRegionIndex)
+      ?.floatingLabelsData ?? []) {
+      if (labelData.stackRows && labelData.nameLabel) {
+        const px1 = toScreen(labelData.minX)
+        const px2 = toScreen(labelData.maxX)
+        const left = Math.max(Math.min(px1, px2), screenStartPx)
+        const right = Math.min(Math.max(px1, px2), screenEndPx)
+        const top = labelData.topY + labelData.featureHeight + LABEL_TOP_GAP_PX
+        if (
+          right > left &&
+          top + fontSize >= cullBand.top &&
+          top <= cullBand.bottom
+        ) {
+          out.push({
+            featureId,
+            displayedRegionIndex,
+            left,
+            top,
+            width: right - left,
+            height: fontSize,
+          })
+        }
+      }
+    }
+  }
+  return out
+}
+
 /** Placed labels in a palette's colors, the geometry untouched. */
 export function colorPlacedLabels(
   labels: readonly FittedLabel[],
@@ -813,7 +967,10 @@ export function placedInBand(
 }
 
 /** The box a placed label covers, in the px it was placed in. */
-export function fittedLabelBox(placed: FittedLabel, fontSize: number): PxBox {
+export function fittedLabelBox(
+  placed: PlacedLabel & { endX?: number },
+  fontSize: number,
+): PxBox {
   const size = placed.kind === 'more' ? fontSize : placed.fontSize
   const width = renderedTextWidth(placed.label.textWidth, size)
   const left = placed.endX === undefined ? placed.labelX : placed.endX - width

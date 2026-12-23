@@ -588,6 +588,7 @@ exports[`every registered schema slot default 1`] = `
     "facet.sort": "stringArray = []",
     "fetchSizeLimit": "number = 5000000",
     "forceLoad": "boolean = false",
+    "geneBars.show": "boolean = false",
     "growMaxHeight": "number = 800",
     "height": "number = 100",
     "heightMode": "stringEnum = "fit" of ["fixed","grow","fit"]",

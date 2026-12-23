@@ -332,6 +332,17 @@ export interface SubfeatureInfo extends HitItemBase {
   childOrdinal?: number
 }
 
+// How far everything drawn in one row of a stacked feature reaches, and the
+// width of the row's own label. `bottomPx` counts from the feature's top.
+export interface StackRow {
+  minX: number
+  maxX: number
+  bottomPx: number
+  textWidth: number
+  // Its label takes a line of its own under the row, not drawn over it.
+  namedBelow?: boolean
+}
+
 export interface FeatureLabelData {
   featureId: string
   labelRowsAbove?: number
@@ -339,6 +350,8 @@ export interface FeatureLabelData {
   // featureHeight`, so without the same term the hit box lands that many rows
   // up, inside its own stack.
   labelRows?: number
+  // Written by the main thread's layout for a feature drawn on several rows.
+  stackRows?: readonly StackRow[]
   minX: number
   maxX: number
   topY: number

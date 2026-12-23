@@ -5,6 +5,7 @@ import {
   applyDrawnLabelSpans,
   applyHeightScale,
   applyLayoutToRegion,
+  applyStackRows,
   cloneMutableFields,
 } from './applyLayout.ts'
 import { pileupFadeIds } from './densityCollapse.ts'
@@ -368,6 +369,7 @@ function layoutRuns(
         densityFadeIds,
         merged.pileByMemberId,
       )
+      applyStackRows(cloned, raw.regionStart, toDrawnBp)
       applySparseExonFlags(cloned, inputs.bpPerPx, toDrawnBp)
       output.set(n, cloned)
     }

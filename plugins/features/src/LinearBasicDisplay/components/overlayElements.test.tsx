@@ -60,6 +60,7 @@ function placed<
 >(model: M) {
   return {
     ...model,
+    geneBarPlacement: [],
     labelPlacement: placeDisplayLabels(
       [VR],
       model.renderDataMap,

@@ -1,5 +1,5 @@
 import { ConfigurationReference, setConf } from '@jbrowse/core/configuration'
-import { radioItems, toggleItem } from '@jbrowse/core/ui/menuItems'
+import { radioItems, toggleItem, withHint } from '@jbrowse/core/ui/menuItems'
 import { utrDefaultColor } from '@jbrowse/core/ui/palette'
 import { isGeneLikeType, pluralize } from '@jbrowse/core/util'
 import { predicatesOf, replaceField } from '@jbrowse/core/util/fieldPredicate'
@@ -219,6 +219,10 @@ export default function stateModelFactory(
         setConf(self, ['chevrons', 'show'], value)
       },
 
+      setShowGeneBars(value: boolean) {
+        setConf(self, ['geneBars', 'show'], value)
+      },
+
       setUtrColor(color?: string) {
         setConf(self, ['utrs', 'encoding', 'color', 'value'], color)
       },
@@ -289,6 +293,18 @@ export default function stateModelFactory(
             toggleItem('Show chevrons', self.showChevrons, show => {
               self.setShowChevrons(show)
             }),
+            toggleItem(
+              withHint(
+                'Show gene bars',
+                self.showGeneBars && !self.showLabels
+                  ? 'hidden with the names'
+                  : undefined,
+              ),
+              self.showGeneBars,
+              show => {
+                self.setShowGeneBars(show)
+              },
+            ),
           ]
         },
 

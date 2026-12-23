@@ -75,6 +75,7 @@ import {
   labelCullBand,
   labelScrollBucket,
   placeDisplayLabels,
+  placeGeneBars,
 } from './components/labelPositioning.ts'
 import { resolveRegionColors } from './components/resolveRegionColors.ts'
 import { featureColorScaleViews } from './derivedColorKey.ts'
@@ -136,7 +137,10 @@ import type {
 } from '../RenderFeatureDataRPC/rpcTypes.ts'
 import type { LinearFeatureBaseDisplayConfigModel } from './baseConfigSchema.ts'
 import type { FeatureRenderingBackend } from './components/featureRenderingBackendTypes.ts'
-import type { PlacedFeatureLabels } from './components/labelPositioning.ts'
+import type {
+  PlacedFeatureLabels,
+  PlacedGeneBar,
+} from './components/labelPositioning.ts'
 import type { FeatureContextMenuInfo } from './featureContextMenu.ts'
 import type { FeatureMatch } from './featureHighlightInk.ts'
 import type { IsoformPicks } from './isoformPicks.ts'
@@ -443,6 +447,15 @@ export default function baseStateModelFactory(
       get showChevrons(): boolean {
         return true
       },
+
+      /**
+       * #getter
+       * Overridable hook (default off): whether a gene drawn as several rows
+       * has a bar behind its name.
+       */
+      get showGeneBars(): boolean {
+        return false
+      },
     }))
     .views(self => featureRenderStateViews(self))
     .views(self => ({
@@ -684,6 +697,21 @@ export default function baseStateModelFactory(
           : []
       },
       /**
+       * #getter
+       * The bars the floating label layer draws behind gene names.
+       */
+      get geneBarPlacement(): PlacedGeneBar[] {
+        const view = containingLgv(self)
+        return view.initialized
+          ? placeGeneBars(
+              view.visibleBlocks,
+              self.renderDataMap,
+              self.renderedLabels,
+              labelCullBand(self.labelScrollBucket, self.height),
+            )
+          : []
+      },
+      /**
        * #method
        * The labels the floating label layer draws over the canvas, as records
        * in the display's own px, for a host that shows the canvas but not this
@@ -695,7 +723,11 @@ export default function baseStateModelFactory(
         forEachDisplayLabel(
           containingLgv(self).visibleBlocks,
           self.renderDataMap,
-          { ...self.renderedLabels, colors: labelColors(palette) },
+          {
+            ...self.renderedLabels,
+            geneBars: undefined,
+            colors: labelColors(palette),
+          },
           (featureId, resolved, region) => {
             for (const r of resolved) {
               if (r.kind !== 'more') {

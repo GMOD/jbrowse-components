@@ -7,6 +7,7 @@ import { observer } from 'mobx-react'
 
 import {
   LABEL_BASELINE_RATIO,
+  GENE_BAR_COLOR,
   MORE_ISOFORMS_FONT_SCALE,
 } from '../../RenderFeatureDataRPC/constants.ts'
 import PeptideCanvas from './PeptideCanvas.tsx'
@@ -34,6 +35,7 @@ import type {
   LabelPlacementContext,
   MoreResolvedLabel,
   PlacedFeatureLabels,
+  PlacedGeneBar,
   PlainResolvedLabel,
 } from './labelPositioning.ts'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
@@ -54,6 +56,7 @@ interface FloatingLabelsModel {
   featureIdIndex: ReadonlyMap<string, FlatbushItem>
   renderDataMap: ReadonlyMap<number, FeatureDataResult>
   labelPlacement: readonly PlacedFeatureLabels[]
+  geneBarPlacement: readonly PlacedGeneBar[]
   openContextMenu: (info: FeatureContextMenuInfo) => void
   selectFeatureById: (
     featureId: string,
@@ -204,6 +207,14 @@ const useStyles = makeStyles()(() => {
       fontStyle: 'italic',
       textDecoration: 'underline',
     },
+    // Behind the names, which follow it in the layer, and a click on it is a
+    // click on the gene.
+    geneBar: {
+      position: 'absolute',
+      background: GENE_BAR_COLOR,
+      pointerEvents: 'auto',
+      cursor: 'pointer',
+    },
     floatingLabelOverlay: {
       background: LABEL_OVERLAY_BACKGROUND,
     },
@@ -228,11 +239,12 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
   const palette = usePalette()
   const {
     renderedLabels,
-    height,
+    height: viewportHeight,
     labelScrollBucket,
     featureIdIndex,
     renderDataMap,
     labelPlacement,
+    geneBarPlacement,
     openContextMenu,
     selectFeatureById,
     toggleSoloFeature,
@@ -250,7 +262,7 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
       viewInitialized={viewInitialized}
       width={width}
       contentHeight={model.contentHeight}
-      viewportHeight={height}
+      viewportHeight={viewportHeight}
       scrollBucket={labelScrollBucket}
       bpPerPx={bpPerPx}
     />
@@ -262,7 +274,7 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
 
   const elements: React.ReactElement[] = []
   const colors = labelColors(palette)
-  const cullBand = labelCullBand(labelScrollBucket, height)
+  const cullBand = labelCullBand(labelScrollBucket, viewportHeight)
 
   // emotion's cx re-serializes and re-hashes the combined style on every call, and
   // only these four combinations exist, so they resolve once per render rather
@@ -283,6 +295,20 @@ export const FloatingLabelsLayer = observer(function FloatingLabelsLayer({
     },
   }
   const moreBadgeClass = classes.floatingLabelMore
+
+  for (const bar of geneBarPlacement) {
+    const { featureId, displayedRegionIndex, left, top, width, height } = bar
+    elements.push(
+      <div
+        key={`${displayedRegionIndex}-${featureId}-bar`}
+        data-testid={`gene-bar-${featureId}`}
+        data-feature-id={featureId}
+        data-region-index={displayedRegionIndex}
+        className={classes.geneBar}
+        style={{ left, top, width, height }}
+      />,
+    )
+  }
 
   for (const { featureId, displayedRegionIndex, labels } of labelPlacement) {
     if (placedInBand(labels, cullBand, renderedLabels.fontSize)) {

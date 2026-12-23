@@ -4,6 +4,7 @@ import {
 } from './components/sharedRendererConstants.ts'
 import { featureGroupSections, sectionIdsOf } from './facet.ts'
 import { bodyHeightPx } from './layoutInputs.ts'
+import { HEAD_HALF_H_PX } from './passes/shaders/arrow.consts.generated.ts'
 import { OFFSCREEN_Y, isPlacedRow } from './rowPlacement.ts'
 import { cloneDrawnYLanes, shiftYLanes } from './yLanes.ts'
 
@@ -196,6 +197,101 @@ export function applyDrawnLabelSpans(
   for (const labelData of data.floatingLabelsData.values()) {
     labelData.minX = toDrawnBp(labelData.minX) + shift
     labelData.maxX = toDrawnBp(labelData.maxX) + shift
+  }
+}
+
+interface DrawnRow {
+  startBp: number
+  endBp: number
+  topPx: number
+  bottomPx: number
+  textWidth: number
+  namedBelow: boolean
+}
+
+// Each feature drawn on several rows, by its index, with the rows top to
+// bottom. A row reaches as far as any box or arrow drawn in it: a polyprotein
+// draws its uncovered coding bases and its arrow in rows of products that end
+// short of them.
+function drawnStacks(data: FeatureDataResult) {
+  const byFeatureId = new Map<string, DrawnRow[]>()
+  for (const info of data.subfeatureInfos) {
+    const rows = byFeatureId.get(info.parentFeatureId) ?? []
+    const label = data.floatingLabelsData.get(info.featureId)?.subfeatureLabel
+    rows.push({
+      startBp: info.startBp,
+      endBp: info.endBp,
+      topPx: info.topPx,
+      bottomPx: info.bottomPx,
+      textWidth: label?.textWidth ?? 0,
+      namedBelow: label?.isOverlay === false,
+    })
+    byFeatureId.set(info.parentFeatureId, rows)
+  }
+  const stacks = data.flatbushItems.map(({ featureId }) => {
+    const rows = byFeatureId.get(featureId)
+    return rows?.some(row => row.bottomPx !== rows[0]!.bottomPx)
+      ? rows.sort((a, b) => a.topPx - b.topPx)
+      : undefined
+  })
+  // Boxes arrive row by row, so the search starts at the last one's row.
+  let at = 0
+  const reach = (index: number, y: number, startBp: number, endBp: number) => {
+    const rows = stacks[index]
+    if (rows) {
+      at = Math.min(at, rows.length - 1)
+      while (at > 0 && rows[at]!.topPx > y) {
+        at--
+      }
+      while (at + 1 < rows.length && rows[at + 1]!.topPx <= y) {
+        at++
+      }
+      const row = rows[at]!
+      row.startBp = Math.min(row.startBp, startBp)
+      row.endBp = Math.max(row.endBp, endBp)
+    }
+  }
+  const { rectFeatureIndices, rectPositions, rectYs, rectHeights } = data
+  for (let i = 0; i < rectFeatureIndices.length; i++) {
+    reach(
+      rectFeatureIndices[i]!,
+      rectYs[i]! + rectHeights[i]! / 2,
+      rectPositions[i * 2]!,
+      rectPositions[i * 2 + 1]!,
+    )
+  }
+  const { arrowFeatureIndices, arrowXs, arrowYs } = data
+  for (let i = 0; i < arrowFeatureIndices.length; i++) {
+    const x = arrowXs[i]!
+    reach(arrowFeatureIndices[i]!, arrowYs[i]! + HEAD_HALF_H_PX, x, x)
+  }
+  return stacks
+}
+
+// After every pass that moves a row, and in the frame `applyDrawnLabelSpans`
+// put the labels in.
+export function applyStackRows(
+  data: FeatureDataResult,
+  regionStart: number,
+  toDrawnBp: (bp: number) => number,
+) {
+  const shift = regionStart - toDrawnBp(regionStart)
+  for (const [i, rows] of drawnStacks(data).entries()) {
+    const labelData = data.floatingLabelsData.get(
+      data.flatbushItems[i]!.featureId,
+    )
+    if (rows && labelData) {
+      labelData.stackRows = rows
+        .map(row => ({
+          minX: toDrawnBp(row.startBp) + shift,
+          maxX: toDrawnBp(row.endBp) + shift,
+          bottomPx: row.bottomPx - labelData.topY,
+          textWidth: row.textWidth,
+          namedBelow: row.namedBelow,
+        }))
+        // none of a row inside a hidden stretch draws
+        .filter(row => row.maxX > row.minX)
+    }
   }
 }
 

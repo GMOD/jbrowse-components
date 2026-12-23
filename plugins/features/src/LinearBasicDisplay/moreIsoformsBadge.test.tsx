@@ -412,7 +412,7 @@ function renderLabelLayer(
   return render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <FloatingLabelsLayer
-        model={{ ...model, labelPlacement }}
+        model={{ ...model, labelPlacement, geneBarPlacement: [] }}
         view={VIEW}
         {...hover}
       />

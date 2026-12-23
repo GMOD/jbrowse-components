@@ -6,11 +6,13 @@ import { GroupLabelBoxes } from '@jbrowse/display-kit/GroupLabelBox'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 
+import { GENE_BAR_COLOR } from '../RenderFeatureDataRPC/constants.ts'
 import { shouldRenderPeptideText } from '../RenderFeatureDataRPC/zoomThresholds.ts'
 import { labelColors } from './components/labelColors.ts'
 import {
   exactCullBand,
   forEachFittedLabel,
+  placeGeneBars,
   viewportBand,
 } from './components/labelPositioning.ts'
 import { paintLabels } from './components/paintLabels.ts'
@@ -107,6 +109,15 @@ function FeaturesSvgBody({
             // Labels and peptides are laid out in absolute track px, so the
             // layer shifts up by scrollY.
             ctx.translate(0, -scrollY)
+            ctx.fillStyle = GENE_BAR_COLOR
+            for (const bar of placeGeneBars(
+              visibleBlocks,
+              model.laidOutDataMap,
+              model.renderedLabels,
+              labelBand,
+            )) {
+              ctx.fillRect(bar.left, bar.top, bar.width, bar.height)
+            }
             forEachFittedLabel(
               visibleBlocks,
               model.laidOutDataMap,

@@ -3997,6 +3997,18 @@ export const configManifest: ConfigManifest = {
           "writes": "members"
         },
         {
+          "name": "geneBars",
+          "type": "FeatureGeneBarsConfigurationSchema",
+          "subSlots": [
+            {
+              "name": "show",
+              "type": "boolean"
+            }
+          ],
+          "schema": "FeatureGeneBars",
+          "writes": "members"
+        },
+        {
           "name": "transcripts",
           "type": "FeatureTranscriptsConfigurationSchema",
           "subSlots": [

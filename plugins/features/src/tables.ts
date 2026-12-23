@@ -503,6 +503,7 @@ export function featureBandTables(
   const key = colorKeyTables(scales)
   const labels = {
     ...renderedLabels,
+    geneBars: undefined,
     colors: labelColors(palette),
   }
   const regionLabels = displayLabels(regions, resolved, labels, bpPerPx)

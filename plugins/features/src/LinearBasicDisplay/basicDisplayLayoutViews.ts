@@ -168,6 +168,14 @@ export function basicDisplayGlyphViews(self: BasicDisplayGlyphHost) {
 
     /**
      * #getter
+     * `geneBars.show`, over the base's hook.
+     */
+    get showGeneBars(): boolean {
+      return getConf(self, ['geneBars', 'show'])
+    },
+
+    /**
+     * #getter
      * `transcripts.mode`
      */
     get transcriptMode(): TranscriptMode {

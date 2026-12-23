@@ -77,6 +77,8 @@ Track-menu toggles:
   _Below_ or _Overlay_, or _Off_
 - **Show → Show chevrons:** strand chevrons along the intron lines (on by
   default)
+- **Show → Show gene bars:** a bar as long as the gene behind its name, for a
+  gene drawn as several rows (off by default)
 - **Filter by → Genes:** _Only genes_ hides non-gene features, and _Hide genes_
   hides the genes
 - **Group by:** _Strand_ packs the forward-strand features into one labelled

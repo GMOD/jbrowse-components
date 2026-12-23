@@ -115,6 +115,7 @@ export interface FeatureBandHost {
   // Past the ladder's last rung, leave unplaced what overflows
   // `fitTargetHeight` rather than squeeze the stack into it.
   hidesOverflow: boolean
+  showGeneBars?: boolean
 }
 
 interface HitIndexSource {
@@ -956,6 +957,7 @@ export function featureBandViews(self: FeatureBandHost) {
           this.fitStage,
           self.reservesBelowLabelRows,
           self.labelFontSize,
+          self.showGeneBars,
         ),
       )
     },

@@ -210,6 +210,7 @@ describe('feature track menu shape', () => {
       'Show descriptions',
       'Show arrows',
       'Show chevrons',
+      'Show gene bars',
     ])
     expect(
       subMenuOf(display.trackMenuItems(), 'Subfeature labels').map(labelOf),
@@ -231,6 +232,20 @@ describe('feature track menu shape', () => {
       subMenuOf(display.trackMenuItems(), 'Show'),
       'Show descriptions — hidden while collapsed',
     )
+  })
+
+  it('says so when the gene bars have no names to sit behind', () => {
+    const { createDisplay } = createTestEnvironment()
+    const { display } = createDisplay()
+    display.setShowGeneBars(true)
+    find(subMenuOf(display.trackMenuItems(), 'Show'), 'Show gene bars')
+
+    display.setShowNames(false)
+    const inert = find(
+      subMenuOf(display.trackMenuItems(), 'Show'),
+      'Show gene bars — hidden with the names',
+    )
+    expect(inert.type === 'checkbox' && inert.checked).toBe(true)
   })
 
   it('says so for the subfeature label rung too', () => {

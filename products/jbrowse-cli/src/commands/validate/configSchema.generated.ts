@@ -5780,6 +5780,27 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
+    "FeatureGeneBars": {
+      "title": "FeatureGeneBars",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "description": "draw a bar as long as the gene behind its name, for a gene whose transcripts or cleavage products each take a row; drawn only where the name is.",
+          "default": false,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "FeatureTranscripts": {
       "title": "FeatureTranscripts",
       "type": "object",
@@ -6068,6 +6089,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/FeatureChevrons"
+          }
+        },
+        "geneBars": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/FeatureGeneBars"
           }
         },
         "transcripts": {
@@ -19195,6 +19224,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "chevrons": {
               "$ref": "#/$defs/LinearBasicDisplaySlots/properties/chevrons"
+            },
+            "geneBars": {
+              "$ref": "#/$defs/LinearBasicDisplaySlots/properties/geneBars"
             },
             "transcripts": {
               "$ref": "#/$defs/LinearBasicDisplaySlots/properties/transcripts"
