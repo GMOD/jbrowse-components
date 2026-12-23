@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { act, fireEvent, render } from '@testing-library/react'
 
 import VerticalScrollbar from './VerticalScrollbar.tsx'
@@ -147,6 +149,54 @@ test('pointer-up flushes the resting position exactly', () => {
   fireEvent.pointerMove(track, { clientY: 40, pointerId: 1 })
   flushRaf()
   expect(setScrollTop).not.toHaveBeenCalled()
+})
+
+test('a drag whose scrollbar goes away mid-press ends at the release, so the next one scrolls', () => {
+  const capture = jest
+    .spyOn(Element.prototype, 'setPointerCapture')
+    .mockImplementation(() => {})
+  const setScrollTop = jest.fn()
+  function Panel() {
+    const [scrollableHeight, setScrollableHeight] = useState(300)
+    return (
+      <>
+        <button
+          onClick={() => {
+            setScrollableHeight(px => 300 - px)
+          }}
+        >
+          toggle overflow
+        </button>
+        <VerticalScrollbar
+          model={{
+            scrollTop: 0,
+            setScrollTop,
+            scrollViewportHeight: VIEWPORT,
+            scrollableHeight,
+          }}
+          controlsId="canvas"
+        />
+      </>
+    )
+  }
+  const { getByRole, getByTestId, queryByTestId } = render(<Panel />)
+  fireEvent.pointerDown(getByTestId('vertical-scrollbar'), {
+    clientY: 5,
+    pointerId: 1,
+    button: 0,
+  })
+  fireEvent.click(getByRole('button'))
+  expect(queryByTestId('vertical-scrollbar')).toBeNull()
+  fireEvent.pointerUp(document.body, { clientY: 5, pointerId: 1 })
+
+  // a finger's next touch is a new pointer
+  fireEvent.click(getByRole('button'))
+  const track = getByTestId('vertical-scrollbar')
+  fireEvent.pointerDown(track, { clientY: 5, pointerId: 2, button: 0 })
+  fireEvent.pointerMove(track, { clientY: 20, pointerId: 2 })
+  flushRaf()
+  capture.mockRestore()
+  expect(setScrollTop).toHaveBeenLastCalledWith(60)
 })
 
 // The track carries `data-gesture-owner`, which is how a display's panel wheel

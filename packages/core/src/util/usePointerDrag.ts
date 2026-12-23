@@ -1,15 +1,22 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 import { useEventCallback } from './useEventCallback.ts'
 
 import type React from 'react'
 
+type PointerRelease = Pick<
+  React.PointerEvent,
+  'type' | 'pointerId' | 'clientX' | 'clientY'
+>
+
 /**
  * Pointer-capture drag lifecycle shared by draggable UI (resize handles,
  * scrollbars, rubberbands, pan). On pointerdown it captures the pointer on the
  * event's element, so the returned `onPointerMove`/`onPointerUp` fire on that
- * same element even when the pointer leaves it — no window/document listeners,
- * and the capture auto-releases if the element unmounts mid-drag.
+ * same element even when the pointer leaves it. An element that unmounts
+ * mid-drag (a scrollbar whose content now fits) loses the capture and hears no
+ * release, so the end of the drag is also taken from the window, and
+ * `onDragEnd` gets whichever event ended it.
  *
  * `onDrag` gets the live React pointer event. React nulls `event.currentTarget`
  * after the handler returns, so snapshot `clientX`/`clientY` (and any target
@@ -47,21 +54,30 @@ export function usePointerDrag({
 }: {
   onDragStart?: (event: React.PointerEvent) => void
   onDrag: (event: React.PointerEvent) => void
-  onDragEnd?: (event: React.PointerEvent) => void
+  onDragEnd?: (event: PointerRelease) => void
 }) {
   const activePointerRef = useRef<number | undefined>(undefined)
+  const listenersRef = useRef<AbortController | undefined>(undefined)
   const startStable = useEventCallback((event: React.PointerEvent) => {
     onDragStart?.(event)
   })
   const dragStable = useEventCallback(onDrag)
-  const endStable = useEventCallback((event: React.PointerEvent) => {
+  const endStable = useEventCallback((event: PointerRelease) => {
     onDragEnd?.(event)
   })
 
+  useEffect(
+    () => () => {
+      listenersRef.current?.abort()
+    },
+    [],
+  )
+
   return useMemo(() => {
-    function stop(event: React.PointerEvent) {
+    function stop(event: PointerRelease) {
       if (activePointerRef.current === event.pointerId) {
         activePointerRef.current = undefined
+        listenersRef.current?.abort()
         endStable(event)
       }
     }
@@ -72,6 +88,11 @@ export function usePointerDrag({
         }
         activePointerRef.current = event.pointerId
         event.currentTarget.setPointerCapture(event.pointerId)
+        const listeners = new AbortController()
+        listenersRef.current = listeners
+        const { signal } = listeners
+        window.addEventListener('pointerup', stop, { signal })
+        window.addEventListener('pointercancel', stop, { signal })
         startStable(event)
       },
       onPointerMove: (event: React.PointerEvent) => {
