@@ -1,6 +1,6 @@
-import { launchOrReplaceView } from '@jbrowse/core/util'
+import { addOrReplaceView, getEnv } from '@jbrowse/core/util'
 import { whenViewSettled } from '@jbrowse/core/util/whenViewSettled'
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { getSnapshot, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 
 import type { BreakpointSplitView } from './types.ts'
 import type {
@@ -95,6 +95,13 @@ async function openOrReuse<V extends AbstractViewModel>({
   panelsOf: (view: V) => LinearGenomeViewModel[]
   stillFits: (view: V) => boolean
 }): Promise<{ view: V; reused: boolean }> {
+  // awaited before the lookup, so that an overlapping launch finds the view this
+  // one adds; tracks carried over have their displays loaded already
+  if (isStateTreeNode(session)) {
+    await getEnv(session).pluginManager.preloadSessionTypes({
+      views: [{ ...snapshot(tracks ?? []), type: typeName }],
+    })
+  }
   const found = session.views.find(f => f.id === stableViewId)
   if (isType(found) && tracks === undefined && stillFits(found)) {
     return { view: found, reused: true }
@@ -109,7 +116,7 @@ async function openOrReuse<V extends AbstractViewModel>({
           : undefined
   const carried = panel && isType(found) ? getSnapshot(panel.tracks) : undefined
   const carriedIds = panel?.tracks.map(t => t.configuration.trackId)
-  const view = await launchOrReplaceView({
+  const view = addOrReplaceView({
     session,
     typeName,
     initialState: { ...snapshot(tracks ?? carried ?? []), id: stableViewId },

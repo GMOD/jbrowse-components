@@ -464,6 +464,19 @@ test('a chain of a different length keeps the tracks the reader opened', async (
   await displaysSettled(session)
 })
 
+test('overlapping launches leave one view, showing the newer', async () => {
+  const session = setup()
+  const args = { ...stackedArgs(session), defaultTrackIds: [] }
+  await withWidth(session, () => {
+    // its view is replaced under it, so it is not waited for
+    void navToMultiLevelBreak({ ...args, stops: threeStops.slice(0, 2) })
+    return navToMultiLevelBreak({ ...args, stops: threeStops })
+  })
+
+  expect(session.views.map(v => v.id)).toEqual([STABLE_ID])
+  expect(panelTrackIds(splitViews(session)[0])).toHaveLength(3)
+})
+
 test('a default track the reader closed stays closed across a rebuild', async () => {
   const session = setup()
   const args = stackedArgs(session)
