@@ -37,6 +37,26 @@ venv() {
   export PATH=$PWD/venv/bin:$PATH
 }
 
+# A new conda environment holding these packages, for a tool the page has a
+# reader install on their own and tutorial-tools-env.ts leaves out
+tools() {
+  "${MAMBA_EXE:-micromamba}" create --yes --quiet --prefix "$PWD/tools" \
+    -c conda-forge -c bioconda "$@"
+  export PATH=$PWD/tools/bin:$PATH
+}
+
+# `padded <fasta> <chrom> <start> <end>` prints the chromosome up to end, with N
+# before start: a small genome whose coordinates are the real ones. jbrowse.org's
+# human FASTAs name chr1 as 1
+padded() {
+  echo ">$2"
+  {
+    head -c "$(($3 - 1))" /dev/zero | tr '\0' N
+    samtools faidx "$1" "${2#chr}:$3-$4" | tail -n +2 | tr -d '\n'
+  } | fold -w 60
+  echo
+}
+
 # `peaks <chrom> <start> <end> <bigwig>...` prints each file's highest value in
 # the window and its path, highest first. Needs pyBigWig and numpy in the venv.
 peaks() {
@@ -88,5 +108,5 @@ for check in "${!pids[@]}"; do
     tail -30 "$RUN_DIR/$check/log" | sed 's/^/       /'
   fi
 done
-rm -rf "$RUN_DIR"/check_*/venv
+rm -rf "$RUN_DIR"/check_*/{venv,tools}
 exit $failed
