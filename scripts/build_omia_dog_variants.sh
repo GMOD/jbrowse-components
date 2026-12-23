@@ -58,6 +58,8 @@ python3 "$HERE/omia_sql_to_bed.py" dog omia.sql.gz native.bed canFam3.bed varian
 
 ./liftOver canFam3.bed canFam3ToCanFam4.over.chain.gz lifted.bed unmapped.bed
 echo "liftOver: $(wc -l < lifted.bed) of $(wc -l < canFam3.bed) CanFam3.1 records reached canFam4"
+# liftOver writes a # line with the reason above each record it leaves out
+echo "liftOver: $(grep -vc '^#' unmapped.bed || true) had no place in the chain"
 
 # Merge the two coordinate sources back onto the records and write GFF3. The
 # feature detail popup is where a curated record earns its place -- phenotype,
