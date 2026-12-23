@@ -1,8 +1,15 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 
-import { getEndpoint, ribbonControlPoints } from './chordGeometry.ts'
+import {
+  getEndpoint,
+  ribbonControlPoints,
+  ribbonOutlines,
+} from './chordGeometry.ts'
 import { chordLabel } from './chordLabel.ts'
-import { chordControlPoint } from './shaders/chordStage.js.generated.ts'
+import {
+  chordControlPoint,
+  widenedSpan,
+} from './shaders/chordStage.js.generated.ts'
 
 test('falls back to the feature end on its own contig', () => {
   const feature = new SimpleFeature({
@@ -199,7 +206,8 @@ describe('ribbonControlPoints', () => {
   // circle and the other a little over, so their short ways run opposite
   test('an antipodal ribbon is no wider at the centre than at its ends', () => {
     const angles = { a1: 0, a2: 0.05, m1: Math.PI + 0.04, m2: Math.PI + 0.08 }
-    const { out, back } = ribbonControlPoints(angles, radius, bezierRadius)
+    const [band] = ribbonOutlines(angles, radius)
+    const { out, back } = ribbonControlPoints(band, radius, bezierRadius)
     const [lx, ly] = midpoint(angles.a2, out, angles.m1)
     const [qx, qy] = midpoint(angles.m2, back, angles.a1)
     const narrowerEnd = radius * 0.04
@@ -208,12 +216,55 @@ describe('ribbonControlPoints', () => {
 
   test('a ribbon between neighbours curves each way the short way', () => {
     const angles = { a1: 0, a2: 0.1, m1: 0.5, m2: 0.6 }
-    const { out, back } = ribbonControlPoints(angles, radius, bezierRadius)
+    const [band] = ribbonOutlines(angles, radius)
+    const { out, back } = ribbonControlPoints(band, radius, bezierRadius)
     const short = (startRadians: number, endRadians: number) =>
       chordControlPoint(startRadians, endRadians, radius, bezierRadius)
     expect(out).toEqual(short(angles.a2, angles.m1))
     back.forEach((v, i) => {
       expect(v).toBeCloseTo(short(angles.m2, angles.a1)[i]!)
     })
+  })
+})
+
+describe("a ribbon's neck", () => {
+  const R = 200
+  const twisted = (ownPx: number, matePx: number) => ({
+    a1: 1,
+    a2: 1 + ownPx / R,
+    m1: 3 + matePx / R,
+    m2: 3,
+  })
+  const widthPx = (ownPx: number, matePx: number) => {
+    const neck = ribbonOutlines(twisted(ownPx, matePx), R).at(-1)!
+    expect(neck.a2 - neck.a1).toBeCloseTo(neck.m2 - neck.m1)
+    expect((neck.a1 + neck.a2) / 2).toBeCloseTo(1 + ownPx / R / 2)
+    expect((neck.m1 + neck.m2) / 2).toBeCloseTo(3 + matePx / R / 2)
+    return (neck.a2 - neck.a1) * R
+  }
+
+  test('is as wide as a ribbon with both ends at the floor', () => {
+    expect(widthPx(2, 2)).toBeCloseTo(2)
+  })
+
+  test('is all there is to draw with both ends at the floor', () => {
+    // as the floor leaves them, rounding and all
+    const [a1, a2] = widenedSpan(1.3, 1.3001, R)
+    const [m2, m1] = widenedSpan(4.1, 4.1002, R)
+    expect(ribbonOutlines({ a1, a2, m1, m2 }, R)).toHaveLength(1)
+    expect(ribbonOutlines(twisted(2.01, 2), R)).toHaveLength(2)
+  })
+
+  test('narrows as the wider end grows, from no step at the floor', () => {
+    expect(widthPx(2.01, 2)).toBeCloseTo(1.99)
+    expect(widthPx(2, 4)).toBeCloseTo(1)
+    expect(widthPx(40, 2)).toBeCloseTo(0.1)
+  })
+
+  test('is absent from a ribbon whose curves do not cross', () => {
+    const outlines = (a1: number, a2: number, m1: number, m2: number) =>
+      ribbonOutlines({ a1, a2, m1, m2 }, R)
+    expect(outlines(1, 1.01, 3, 3.01)).toHaveLength(1)
+    expect(outlines(1.01, 1, 3.01, 3)).toHaveLength(1)
   })
 })

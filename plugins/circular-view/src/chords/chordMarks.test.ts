@@ -87,47 +87,53 @@ const frame: ChordLayerFrame = {
 // the svg arc's sweep and large-arc flags and the canvas arc's direction, read
 // off the same trace, so a flipped direction on either side fails here
 describe('one trace, two sinks', () => {
+  // a twisted ribbon is its outline and its neck, twice round
   test.each([
-    ['forward, short arcs', { a1: 0.1, a2: 0.4, m1: 3.4, m2: 3.1 }],
-    ['reverse strand', { a1: 0.1, a2: 0.4, m1: 3.1, m2: 3.4 }],
-    ['an arc longer than π', { a1: 0.5, a2: 4.5, m1: 5.2, m2: 5 }],
-  ])('%s: the svg flags and the canvas direction agree', (_name, angles) => {
-    const svg = svgPathSink()
-    traceRibbon(svg, angles, 200, 20)
-    const { ctx, ops } = recordingContext()
-    traceRibbon(canvasPathSink(ctx), angles, 200, 20)
-    const flags = [
-      ...svg.toString().matchAll(/A [\d.]+ [\d.]+ 0 (\d) (\d)/g),
-    ].map(m => ({ largeArc: m[1] === '1', sweep: m[2] === '1' }))
-    const arcs = ops.flatMap(o =>
-      o.op === 'arc'
-        ? [{ from: o.args[3], to: o.args[4], ccw: o.args[5] }]
-        : [],
-    )
-    expect(arcs).toHaveLength(2)
-    // the svg sink draws an arc past half a turn as two halves, so no flag
-    // ever needs largeArc
-    let next = 0
-    for (const arc of arcs) {
-      const pieces = Math.abs(arc.to - arc.from) > Math.PI ? 2 : 1
-      // a sweep of 1 is an increasing angle, which the canvas draws clockwise
-      expect(arc.ccw).toBe(arc.to < arc.from)
-      for (const flag of flags.slice(next, next + pieces)) {
-        expect(flag.sweep).toBe(arc.to > arc.from)
-        expect(flag.largeArc).toBe(false)
+    ['forward, short arcs', { a1: 0.1, a2: 0.4, m1: 3.4, m2: 3.1 }, 3],
+    ['reverse strand', { a1: 0.1, a2: 0.4, m1: 3.1, m2: 3.4 }, 1],
+    ['an arc longer than π', { a1: 0.5, a2: 4.5, m1: 5.2, m2: 5 }, 3],
+  ])(
+    '%s: the svg flags and the canvas direction agree',
+    (_name, angles, outlines) => {
+      const svg = svgPathSink()
+      traceRibbon(svg, angles, 200, 20)
+      const { ctx, ops } = recordingContext()
+      traceRibbon(canvasPathSink(ctx), angles, 200, 20)
+      const flags = [
+        ...svg.toString().matchAll(/A [\d.]+ [\d.]+ 0 (\d) (\d)/g),
+      ].map(m => ({ largeArc: m[1] === '1', sweep: m[2] === '1' }))
+      const arcs = ops.flatMap(o =>
+        o.op === 'arc'
+          ? [{ from: o.args[3], to: o.args[4], ccw: o.args[5] }]
+          : [],
+      )
+      expect(arcs).toHaveLength(2 * outlines)
+      // the svg sink draws an arc past half a turn as two halves, so no flag
+      // ever needs largeArc
+      let next = 0
+      for (const arc of arcs) {
+        const pieces = Math.abs(arc.to - arc.from) > Math.PI ? 2 : 1
+        // a sweep of 1 is an increasing angle, which the canvas draws clockwise
+        expect(arc.ccw).toBe(arc.to < arc.from)
+        for (const flag of flags.slice(next, next + pieces)) {
+          expect(flag.sweep).toBe(arc.to > arc.from)
+          expect(flag.largeArc).toBe(false)
+        }
+        next += pieces
       }
-      next += pieces
-    }
-    expect(next).toBe(flags.length)
-    expect(ops.map(o => o.op)).toEqual([
-      'moveTo',
-      'arc',
-      'bezierCurveTo',
-      'arc',
-      'bezierCurveTo',
-      'closePath',
-    ])
-  })
+      expect(next).toBe(flags.length)
+      expect(ops.map(o => o.op)).toEqual(
+        Array.from({ length: outlines }, () => [
+          'moveTo',
+          'arc',
+          'bezierCurveTo',
+          'arc',
+          'bezierCurveTo',
+          'closePath',
+        ]).flat(),
+      )
+    },
+  )
 
   // the canvas takes the curve as a cubic, which is the quadratic exactly
   test("the canvas's cubic passes through the svg quadratic's midpoint", () => {

@@ -169,6 +169,22 @@ function ribbonFixture(
   })
 }
 
+// four ribbons clear of each other, each twisted, from under the 2 px floor to
+// a few px wide at both ends
+const NECKS = [0.5, 1.9, 2.4, 5].map((endPx, i): Ribbon => {
+  const span = endPx / 110
+  const from = 0.4 + 0.3 * i
+  return { x: [from, from + span], y: [-from - span, -from], strand: 1 }
+})
+
+// 6 and 2 px ends all but opposite each other: the curves turn a hair under half
+// the circle, and the way between the ends' middles a hair over
+const ANTIPODAL_NECK: Ribbon = {
+  x: [1.6, 1.6 + 6 / 110],
+  y: [1.6 + Math.PI + 3 / 110, 1.6 + Math.PI + 5 / 110],
+  strand: 1,
+}
+
 const RING = { radius: 90, inner: 45, outer: 60, size: 140 }
 
 function ringFixture() {
@@ -221,6 +237,22 @@ export default [
     [{ x: [0.2, 0.6], y: [2.4, 2.8], strand: 1 }],
     { ...wholeCircle(110), alpha: 0.45 },
     { twice: 0, holes: 0, meanErr: 0.01 },
+    [1, 2],
+  ),
+  ribbonFixture(
+    'circular-ribbon-necks',
+    'twisted ribbons a few px wide at most, unbroken where their curves cross',
+    NECKS,
+    { ...wholeCircle(110), alpha: 0.45 },
+    { twice: 0, holes: 4, meanErr: 0.06 },
+    [1, 2],
+  ),
+  ribbonFixture(
+    'circular-ribbon-necks-antipodal',
+    'a twisted ribbon through the centre, its neck on the same side of it',
+    [ANTIPODAL_NECK],
+    { ...wholeCircle(110), alpha: 0.45 },
+    { twice: 0, meanErr: 0.03 },
     [1, 2],
   ),
   ribbonFixture(

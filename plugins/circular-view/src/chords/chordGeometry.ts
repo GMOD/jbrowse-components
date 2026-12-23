@@ -1,36 +1,77 @@
 import { junctionEnds } from '@jbrowse/sv-core'
 
+import { MIN_RIBBON_END_PX } from './shaders/chordStage.generated.ts'
 import {
   chordControlPoint,
   chordTurn,
-  ribbonReturnTurn,
+  neckHalfRadians,
   turnControlPoint,
+  turnNearest,
 } from './shaders/chordStage.js.generated.ts'
 
 import type { ChordEnds, RibbonAngles } from './chordStage.ts'
 import type { PathSink } from './pathSink.ts'
 import type { Feature } from '@jbrowse/core/util'
 
+// what rounding leaves on an end the floor widened
+const ROUNDING_PX = 1e-6
+
+/** One closed outline of a ribbon, and the turn its curve from `a2` to `m1` takes. */
+export interface RibbonOutline extends RibbonAngles {
+  outTurn: number
+}
+
 /**
- * The control points of a ribbon's two curves: out from `a2` to `m1` the
- * short way, and home from `m2` to `a1` the way nearest the reverse of that,
- * so the two bow to one side of the centre.
+ * The control points of an outline's two curves: out from `a2` to `m1`, and
+ * home from `m2` to `a1` the way nearest the reverse of that, so the two bow to
+ * one side of the centre.
  */
 export function ribbonControlPoints(
-  { a1, a2, m1, m2 }: RibbonAngles,
+  { a1, a2, m2, outTurn }: RibbonOutline,
   radius: number,
   bezierRadius: number,
 ) {
-  const outTurn = chordTurn(a2, m1)
   return {
     out: turnControlPoint(a2, outTurn, radius, bezierRadius),
     back: turnControlPoint(
       m2,
-      ribbonReturnTurn(outTurn, m2, a1),
+      turnNearest(-outTurn, m2, a1),
       radius,
       bezierRadius,
     ),
   }
+}
+
+/**
+ * The outlines a ribbon fills: its band, and for a twisted one its neck, the
+ * untwisted sliver down its middle that keeps it drawn where its two curves
+ * cross. The neck turns the way its band does: taken the short way, a
+ * near-antipodal one's can bow round the other side of the centre. With both
+ * ends at the floor the neck covers its band, so it is the one outline.
+ */
+export function ribbonOutlines(
+  angles: RibbonAngles,
+  radius: number,
+): [RibbonOutline, RibbonOutline?] {
+  const { a1, a2, m1, m2 } = angles
+  const band = { ...angles, outTurn: chordTurn(a2, m1) }
+  const ownTurn = a2 - a1
+  const mateTurn = m2 - m1
+  if (ownTurn < 0 === mateTurn < 0) {
+    return [band]
+  }
+  const own = (a1 + a2) / 2
+  const mate = (m1 + m2) / 2
+  const half = Math.sign(ownTurn) * neckHalfRadians(ownTurn, mateTurn, radius)
+  const neck = {
+    a1: own - half,
+    a2: own + half,
+    m1: mate - half,
+    m2: mate + half,
+    outTurn: turnNearest(band.outTurn, own + half, mate - half),
+  }
+  const widerEndPx = Math.max(Math.abs(ownTurn), Math.abs(mateTurn)) * radius
+  return widerEndPx < MIN_RIBBON_END_PX + ROUNDING_PX ? [neck] : [band, neck]
 }
 
 /**

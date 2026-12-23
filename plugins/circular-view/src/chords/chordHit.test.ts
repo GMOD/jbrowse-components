@@ -30,13 +30,13 @@ function mulberry32(seed: number) {
 
 // jsdom draws through @napi-rs/canvas, which takes isPointInPath's point in user
 // space: with the identity in place that is the canvas's own pixels
-function canvasFill(angles: RibbonAngles) {
+function canvasFill(angles: RibbonAngles, radius = RADIUS, bezier = BEZIER) {
   const ctx = document.createElement('canvas').getContext('2d')!
   ctx.canvas.width = SIZE
   ctx.canvas.height = SIZE
   ctx.translate(CENTRE, CENTRE)
   ctx.beginPath()
-  traceRibbon(canvasPathSink(ctx), angles, RADIUS, BEZIER)
+  traceRibbon(canvasPathSink(ctx), angles, radius, bezier)
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   return (x: number, y: number) => ctx.isPointInPath(CENTRE + x, CENTRE + y)
 }
@@ -103,6 +103,55 @@ test('a twisted ribbon covers both of its lobes', () => {
   expect(inFill(...nearMate)).toBe(true)
   expect(ribbonContains(...nearAnchor, angles, RADIUS, BEZIER)).toBe(true)
   expect(ribbonContains(...nearMate, angles, RADIUS, BEZIER)).toBe(true)
+})
+
+// both ends at the 2 px floor, so the two lobes are slivers and the neck is
+// what the pointer finds
+test('a twisted hairline is hit halfway along, as it is drawn', () => {
+  const half = 1 / RADIUS
+  const angles = { a1: -half, a2: half, m1: 2 + half, m2: 2 - half }
+  const inFill = canvasFill(angles)
+  const [cx, cy] = chordControlPoint(0, 2, RADIUS, BEZIER)
+  for (const t of [0.3, 0.45, 0.5, 0.55, 0.7]) {
+    const at = (p0: number, c: number, p1: number) =>
+      (1 - t) ** 2 * p0 + 2 * (1 - t) * t * c + t * t * p1
+    const point = [
+      at(RADIUS, cx, RADIUS * Math.cos(2)),
+      at(0, cy, RADIUS * Math.sin(2)),
+    ] as const
+    expect([t, inFill(...point)]).toEqual([t, true])
+    expect([t, ribbonContains(...point, angles, RADIUS, BEZIER)]).toEqual([
+      t,
+      true,
+    ])
+  }
+})
+
+// 6 and 2 px ends all but opposite each other: the band's curves turn just under
+// half the circle and the way between the ends' middles just over, so a neck
+// taking its own short way bows round the other side of the centre
+test('a near-antipodal twisted ribbon has nothing drawn beside it', () => {
+  const radius = 150
+  const bezier = 15
+  const a1 = 0.4
+  const a2 = a1 + 6 / radius
+  const m2 = a2 + 3.1216
+  const m1 = m2 + 2 / radius
+  const angles = { a1, a2, m1, m2 }
+  const inFill = canvasFill(angles, radius, bezier)
+  // every tenth of a px across the ribbon's middle, 20 px either way of the
+  // centre
+  const middle = (a1 + a2 + m1 + m2) / 4
+  const across = Array.from({ length: 401 }, (_, k) => {
+    const d = (k - 200) / 10
+    return [d * Math.cos(middle), d * Math.sin(middle)] as const
+  })
+  const inked = across.map(p => inFill(...p))
+  expect(inked).toContain(true)
+  expect(inked.lastIndexOf(true) - inked.indexOf(true)).toBeLessThan(20)
+  expect(across.map(p => ribbonContains(...p, angles, radius, bezier))).toEqual(
+    inked,
+  )
 })
 
 // a thousand bp to the radian, every foot on one slice

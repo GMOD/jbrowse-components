@@ -1,9 +1,10 @@
 import { polarToCartesian } from '@jbrowse/core/util'
 
-import { ribbonControlPoints } from './chordGeometry.ts'
+import { ribbonControlPoints, ribbonOutlines } from './chordGeometry.ts'
 import { chordEndsAt, ribbonAnglesAt } from './chordStage.ts'
 import { chordControlPoint } from './shaders/chordStage.js.generated.ts'
 
+import type { RibbonOutline } from './chordGeometry.ts'
 import type {
   ChordEnds,
   ChordLanes,
@@ -123,6 +124,8 @@ function quadWinding(
 }
 
 const OUTLINE = 12
+// each ribbon's own outline, and its neck's
+const RIBBON_OUTLINES = 2 * OUTLINE
 
 function writeRim(out: Float64Array, j: number, radius: number, a: number) {
   out[j] = radius * Math.cos(a)
@@ -139,13 +142,13 @@ function writePoint(out: Float64Array, j: number, [x, y]: [number, number]) {
 function writeOutline(
   out: Float64Array,
   j: number,
-  angles: RibbonAngles,
+  outline: RibbonOutline,
   radius: number,
   bezierRadius: number,
 ) {
-  const { a1, a2, m1, m2 } = angles
+  const { a1, a2, m1, m2 } = outline
   const { out: outControl, back } = ribbonControlPoints(
-    angles,
+    outline,
     radius,
     bezierRadius,
   )
@@ -192,10 +195,43 @@ function outlineWinding(
   )
 }
 
+// Writes a ribbon's outlines, and returns how much of the pair is written: one
+// that does not twist has no neck.
+function writeOutlines(
+  out: Float64Array,
+  j: number,
+  angles: RibbonAngles,
+  radius: number,
+  bezierRadius: number,
+) {
+  const [first, neck] = ribbonOutlines(angles, radius)
+  writeOutline(out, j, first, radius, bezierRadius)
+  if (neck) {
+    writeOutline(out, j + OUTLINE, neck, radius, bezierRadius)
+  }
+  return neck ? RIBBON_OUTLINES : OUTLINE
+}
+
+function outlinesContain(
+  px: number,
+  py: number,
+  angles: RibbonAngles,
+  radius: number,
+  o: Float64Array,
+  j: number,
+) {
+  const [first, neck] = ribbonOutlines(angles, radius)
+  return (
+    outlineWinding(px, py, first, radius, o, j) !== 0 ||
+    (neck !== undefined &&
+      outlineWinding(px, py, neck, radius, o, j + OUTLINE) !== 0)
+  )
+}
+
 /**
  * Whether a ribbon's fill covers a point, both in CSS px from the circle's
  * centre: the nonzero winding of its boundary, the rule the canvas fills it
- * by, so a twisted ribbon's two lobes both count.
+ * by, so a twisted ribbon's two lobes and its neck all count.
  */
 export function ribbonContains(
   px: number,
@@ -207,9 +243,9 @@ export function ribbonContains(
   if (px * px + py * py > radius * radius) {
     return false
   }
-  const outline = new Float64Array(OUTLINE)
-  writeOutline(outline, 0, angles, radius, bezierRadius)
-  return outlineWinding(px, py, angles, radius, outline, 0) !== 0
+  const outlines = new Float64Array(RIBBON_OUTLINES)
+  writeOutlines(outlines, 0, angles, radius, bezierRadius)
+  return outlinesContain(px, py, angles, radius, outlines, 0)
 }
 
 function segmentDistSq(
@@ -316,10 +352,10 @@ function growByArc(
 }
 
 /**
- * What `hitRibbon` reads of every lane on one stage: each ribbon's outline, and
- * its bounding box as `minX, minY, maxX, maxY`, which holds its arcs and each
- * curve's control triangle. A point outside the box winds zero times round the
- * ribbon.
+ * What `hitRibbon` reads of every lane on one stage: each ribbon's outline and
+ * its neck's, and their bounding box as `minX, minY, maxX, maxY`, which holds
+ * the arcs and each curve's control triangle. A point outside the box winds
+ * zero times round the ribbon.
  */
 export interface RibbonHitGeometry {
   boxes: Float64Array
@@ -333,15 +369,15 @@ export function ribbonHitGeometry(
   const { radiusPx: radius, bezierRadiusPx: bezierRadius } = stage
   const pad = BOX_PAD * radius
   const boxes = new Float64Array(4 * lanes.count)
-  const outlines = new Float64Array(OUTLINE * lanes.count)
+  const outlines = new Float64Array(RIBBON_OUTLINES * lanes.count)
   for (let i = 0; i < lanes.count; i++) {
     const angles = ribbonAnglesAt(lanes, i, stage)
     const b = 4 * i
-    const j = OUTLINE * i
-    writeOutline(outlines, j, angles, radius, bezierRadius)
+    const j = RIBBON_OUTLINES * i
+    const written = writeOutlines(outlines, j, angles, radius, bezierRadius)
     boxes[b] = boxes[b + 2] = outlines[j]!
     boxes[b + 1] = boxes[b + 3] = outlines[j + 1]!
-    for (let k = j + 2; k < j + OUTLINE; k += 2) {
+    for (let k = j + 2; k < j + written; k += 2) {
       growBox(boxes, b, outlines[k]!, outlines[k + 1]!)
     }
     growByArc(boxes, b, angles.a1, angles.a2, radius)
@@ -374,14 +410,14 @@ export function hitRibbon(
       py >= boxes[b + 1]! &&
       px <= boxes[b + 2]! &&
       py <= boxes[b + 3]! &&
-      outlineWinding(
+      outlinesContain(
         px,
         py,
         ribbonAnglesAt(lanes, i, stage),
         radius,
         outlines,
-        OUTLINE * i,
-      ) !== 0
+        RIBBON_OUTLINES * i,
+      )
     ) {
       return i
     }

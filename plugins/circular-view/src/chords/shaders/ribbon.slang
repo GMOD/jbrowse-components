@@ -9,18 +9,20 @@
 // The band's vertices pair the curves at one parameter and grow a device half
 // pixel outward across the band, and each fragment measures its distance from
 // both curves across it, so a ribbon thinner than a pixel draws as the fraction
-// it covers. A twisted ribbon's curves cross, and its band pinches to one
-// vertex there, each curve walking evenly to it, so no two of the strip's
-// triangles overlap and blend twice. A cap fans from the two corners of the
-// band's end rung, so the two share that edge and no vertex lies along it. Its
-// polygon circumscribes the arc and the rim's coverage is measured radially,
-// which also trims whatever of the band reaches past the rim.
+// it covers. A twisted ribbon's curves cross, and its band narrows to its neck
+// there, each curve walking evenly to the crossing and changing sides past it,
+// so the band does not fold over itself and blend twice. A cap fans from the two
+// corners of the band's end rung, so the two share that edge and no vertex lies
+// along it. The band can still reach over a cap, and blends twice there: past
+// about 160 degrees of end a curve can bow under the end's chord, and two ends on
+// overlapping arcs draw both caps over the overlap (ADR-177). A cap's polygon
+// circumscribes the arc and the rim's coverage is measured radially, which also
+// trims whatever of the band reaches past the rim.
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! blend: premultiplied
 //! coverage: analytic
-//! js-export: pinchedParam
-//! export-consts: RIBBON_BAND_SEGMENTS, RIBBON_CAP_SEGMENTS
+//! js-skip: pinchedParam — where the strip's vertices go along the curves, and the painter traces the curves themselves
 
 import antialias;
 import colorPack;
@@ -119,7 +121,7 @@ float2 capVertex(EndRung rung, float firstAngle, float secondAngle, uint i) {
 
 // The band's two bounding curves: the first leaves the span's end for the
 // mate, the second, walked backwards, leaves the span's start for the mate's
-// other end.
+// other end. The second turns as the reverse of the first's `outTurn` does.
 struct RibbonCurves {
   float2 p0;
   float2 c0;
@@ -129,16 +131,15 @@ struct RibbonCurves {
   float2 q1;
 };
 
-RibbonCurves ribbonCurves(float a1, float a2, float m1, float m2) {
+RibbonCurves ribbonCurves(float a1, float a2, float m1, float m2, float outTurn) {
   float r = u.radiusPx;
   float br = u.bezierRadiusPx;
-  float outTurn = chordTurn(a2, m1);
   RibbonCurves c;
   c.p0 = polarPoint(r, a2);
   c.c0 = turnControlPoint(a2, outTurn, r, br);
   c.p1 = polarPoint(r, m1);
   c.q0 = polarPoint(r, m2);
-  c.c1 = turnControlPoint(m2, ribbonReturnTurn(outTurn, m2, a1), r, br);
+  c.c1 = turnControlPoint(m2, turnNearest(-outTurn, m2, a1), r, br);
   c.q1 = polarPoint(r, a1);
   return c;
 }
@@ -161,6 +162,38 @@ float2 bandNormal(RibbonCurves c, float tl, float tq) {
   float2 sum = ul + dq / max(length(dq), 1.0e-6);
   float2 along = length(sum) > 1.0e-3 ? sum / length(sum) : ul;
   return float2(-along.y, along.x);
+}
+
+// One rung of the band, left to right.
+struct BandRung {
+  float2 left;
+  float2 right;
+  float2 dir;
+  float  widthPx;
+};
+
+BandRung bandRung(RibbonCurves c, float tl, float tq) {
+  BandRung r;
+  r.left = firstCurve(c, tl);
+  r.right = secondCurve(c, tq);
+  r.dir = bandNormal(c, tl, tq);
+  r.widthPx = dot(r.right - r.left, r.dir);
+  if (r.widthPx < 0.0) {
+    r.dir = -r.dir;
+    r.widthPx = -r.widthPx;
+  }
+  return r;
+}
+
+// A twisted ribbon's neck, as the two curves of an untwisted one that turns the
+// way the ribbon's own `outTurn` does.
+RibbonCurves neckCurves(float a1, float a2, float m1, float m2, float outTurn) {
+  float own = 0.5 * (a1 + a2);
+  float mate = 0.5 * (m1 + m2);
+  float half = neckHalfRadians(a2 - a1, m2 - m1, u.radiusPx) *
+               (a2 < a1 ? -1.0 : 1.0);
+  return ribbonCurves(own - half, own + half, mate - half, mate + half,
+                      turnNearest(outTurn, own + half, mate - half));
 }
 
 float bandWidthAt(RibbonCurves c, float t) {
@@ -279,52 +312,63 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
   }
   uint b = i - BAND_FIRST;
   uint k = b / 2u;
-  bool onFirst = (b & 1u) == 0u;
+  bool onLeft = (b & 1u) == 0u;
   float pad = aaHalfPx(u.devicePixelRatio);
-  if (k == 0u || k == RIBBON_BAND_SEGMENTS) {
-    EndRung rung = k == 0u ? own : mate;
-    return onFirst ? place(rung.first, -pad, rung.widthPx, inst.color, fade)
-                   : place(rung.second, rung.widthPx + pad, rung.widthPx,
-                           inst.color, fade);
+  if (k == 0u) {
+    return onLeft ? place(own.first, -pad, own.widthPx, inst.color, fade)
+                  : place(own.second, own.widthPx + pad, own.widthPx,
+                          inst.color, fade);
   }
-  RibbonCurves c = ribbonCurves(a1, a2, m1, m2);
-  float s = float(k) / float(RIBBON_BAND_SEGMENTS);
-  float tl = s;
-  float tq = s;
+  float outTurn = chordTurn(a2, m1);
+  RibbonCurves c = ribbonCurves(a1, a2, m1, m2, outTurn);
   float2 at;
   bool twisted = curvesCross(c, at);
+  if (k == RIBBON_BAND_SEGMENTS) {
+    float2 corner = onLeft == twisted ? mate.second : mate.first;
+    return place(corner, onLeft ? -pad : mate.widthPx + pad, mate.widthPx,
+                 inst.color, fade);
+  }
+  float s = float(k) / float(RIBBON_BAND_SEGMENTS);
+  float padL = pad;
+  float padR = pad;
+  BandRung rung;
   if (twisted) {
     uint pinch = clamp(uint(floor(float(RIBBON_BAND_SEGMENTS) * (at.x + at.y) * 0.5 + 0.5)),
                        1u, RIBBON_BAND_SEGMENTS - 1u);
-    if (k == pinch) {
-      float2 x = 0.5 * (firstCurve(c, at.x) + secondCurve(c, at.y));
-      return place(x, 0.0, 0.0, inst.color, fade);
-    }
     float sx = float(pinch) / float(RIBBON_BAND_SEGMENTS);
-    tl = pinchedParam(s, sx, at.x);
-    tq = pinchedParam(s, sx, at.y);
+    float sn = pinchedParam(s, sx, 0.5 * (at.x + at.y));
+    float2 x = 0.5 * (firstCurve(c, at.x) + secondCurve(c, at.y));
+    rung = bandRung(neckCurves(a1, a2, m1, m2, outTurn), sn, sn);
+    // so that a wide ribbon's lobes, which fan from the crossing, do not reach
+    // over each other there
+    padL = min(pad, rung.widthPx);
+    padR = padL;
+    if (k == pinch) {
+      rung.left = x - rung.dir * rung.widthPx * 0.5;
+      rung.right = x + rung.dir * rung.widthPx * 0.5;
+    } else {
+      BandRung lobe = bandRung(c, pinchedParam(s, sx, at.x), pinchedParam(s, sx, at.y));
+      if (lobe.widthPx > rung.widthPx) {
+        rung = lobe;
+        // the curves change sides at the crossing
+        if (k > pinch) {
+          rung.left = lobe.right;
+          rung.right = lobe.left;
+          rung.dir = -lobe.dir;
+        }
+        // a rung near the crossing grows no further than the crossing, or one
+        // lobe's outward half pixel reaches over the other's
+        padL = min(pad, length(rung.left - x));
+        padR = min(pad, length(rung.right - x));
+      }
+    }
+  } else {
+    rung = bandRung(c, s, s);
   }
-  float2 l = firstCurve(c, tl);
-  float2 q = secondCurve(c, tq);
-  float2 dir = bandNormal(c, tl, tq);
-  float signedWidth = dot(q - l, dir);
-  if (signedWidth < 0.0) {
-    dir = -dir;
-  }
-  float width = abs(signedWidth);
-  float padL = pad;
-  float padQ = pad;
-  // a vertex near the crossing grows no further than the crossing, or one
-  // lobe's outward half pixel reaches over the other's
-  if (twisted) {
-    float2 x = firstCurve(c, at.x);
-    padL = min(pad, length(l - x));
-    padQ = min(pad, length(q - x));
-  }
-  if (onFirst) {
-    return place(l - dir * padL, -padL, width, inst.color, fade);
-  }
-  return place(q + dir * padQ, width + padQ, width, inst.color, fade);
+  return onLeft ? place(rung.left - rung.dir * padL, -padL, rung.widthPx,
+                        inst.color, fade)
+                : place(rung.right + rung.dir * padR, rung.widthPx + padR,
+                        rung.widthPx, inst.color, fade);
 }
 
 [shader("fragment")]

@@ -26,9 +26,14 @@ s a fill, all of it the rasteriser's. WebGL2 instanced strips draw them in 26 ms
   a count of slice gaps, so scale and rotation are three uniforms and a zoom or
   rotation writes no buffer.
 - **The geometry is a strip and the coverage is measured** (`coverage:
-  analytic`). A twisted ribbon pinches to one vertex where its curves cross, its
+  analytic`). A twisted ribbon narrows to a neck where its curves cross, its
   search starting where the chords cross: bisecting every ribbon cost 13 ms a
-  frame, the chord start 3 ms.
+  frame, the chord start 3 ms. The neck (`neckHalfRadians`) is 2 px wide where
+  both ends draw at the 2 px floor and narrows as the wider end grows: without
+  it a small inversion's middle half drew at next to no ink, and untwisting only
+  the ribbons under the floor made each one's middle vanish as a zoom took it
+  past 2 px. The painter, the export and the hit test trace the same neck, alone
+  where both ends are at the floor, since it covers the band there.
 - **The hit test is geometry**, a winding number for a ribbon and 3 px for a
   chord. No pick canvas.
 - **`ChordPass`** owns the canvas; on screen SVG draws only the hovered and
@@ -63,3 +68,11 @@ ms a frame.
 Every held row crosses to the main thread before the length filter; a worker-side
 filter is the next lever. The Canvas2D rung repaints per frame, seconds at tens
 of thousands of ribbons.
+
+**A wide end can blend twice on the GPU.** A cap and its band share the chord
+across the end, and past about 160° of end a curve can bow under that chord into
+the cap. A 270° end with a 6° mate 8° past it doubles 1,718 px on a 150 px
+circle, and two one-contig genomes aligned whole, unmirrored, 2,043. Two ends on
+overlapping arcs draw both caps over the overlap: a one-contig genome's row
+against itself, a base off, doubles the whole disc. Canvas2D and the export fill
+one path, so neither darkens.

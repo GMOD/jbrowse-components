@@ -4,7 +4,7 @@
 // its middle — and the count of slice gaps before it. Its angle is affine in
 // the two, so a zoom writes `radiansPerBp` and `gapRadians`, a rotation writes
 // `offsetRadians`, and neither uploads a buffer.
-//! js-export: footRadians, chordTurn, ribbonReturnTurn, polarPoint, turnControlPoint, chordControlPoint, widenedSpan, chordIsSpeck, ribbonThinFade, focusAlpha
+//! js-export: footRadians, chordTurn, turnNearest, polarPoint, turnControlPoint, chordControlPoint, widenedSpan, neckHalfRadians, chordIsSpeck, ribbonThinFade, focusAlpha
 //! export-consts: MIN_RIBBON_END_PX, DIMMED_OPACITY
 //! js-skip: ribbonEndPad — reached as a private helper inside the generated widenedSpan, which is the only question a painter asks of it
 //! oracle-skip: chordControlPoint — the probe's ends sit hundreds of radians apart, where chordTurn's float32 range reduction leaves 1e-5 rad on the turn and the radius scales it past the tolerance; a stage's angles stay within a few turns, and turnControlPoint and chordTurn, which it composes, are each refereed
@@ -75,12 +75,12 @@ public float2 chordControlPoint(float from, float to, float radius, float bezier
   return turnControlPoint(from, chordTurn(from, to), radius, bezierRadius);
 }
 
-// The turn a ribbon's second curve takes from `from` to `to`: the way round
-// nearest the reverse of its first curve's `outTurn`. Each taken the short way,
-// an antipodal ribbon's curves turn opposite ways and bow either side of the
-// centre, so the ribbon swells in the middle.
-public float ribbonReturnTurn(float outTurn, float from, float to) {
-  return chordTurn(-outTurn, to - from) - outTurn;
+// The turn from `from` to `to` the way round nearest `near`, which is how a
+// ribbon's return curve and its neck follow its first curve. Each taken the
+// short way, near-antipodal curves turn opposite ways and bow either side of
+// the centre.
+public float turnNearest(float near, float from, float to) {
+  return near + chordTurn(near, to - from);
 }
 
 public float2 quadBezier(float2 p0, float2 c, float2 p1, float t) {
@@ -107,6 +107,16 @@ public float2 widenedSpan(float a, float b, float radius) {
   float pad = ribbonEndPad(a, b, radius, MIN_RIBBON_END_PX);
   float dir = b < a ? -1.0 : 1.0;
   return float2(a - dir * pad, b + dir * pad);
+}
+
+// Half the arc a twisted ribbon's neck spans at either rim. Its two curves cross
+// halfway, and a ribbon near the floor thins to nothing for much of its length
+// there, so the shape is its twisted band and a neck down the middle: as wide as
+// the band where both ends draw at the floor, and narrowing as the wider of them
+// grows. `ownTurn` and `mateTurn` are the ends' angles as drawn.
+public float neckHalfRadians(float ownTurn, float mateTurn, float radius) {
+  return 0.5 * MIN_RIBBON_END_PX * MIN_RIBBON_END_PX /
+         (radius * radius * max(abs(ownTurn), abs(mateTurn)));
 }
 
 // The alpha a ribbon keeps under the thin fade: its two ends' true width over
