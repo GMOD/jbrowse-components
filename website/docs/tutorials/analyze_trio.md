@@ -41,9 +41,8 @@ npm install -g @jbrowse/cli@next
 
 <!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,node,jbrowse-cli -->
 
-On Debian/Ubuntu, `apt install default-jre` installs Java. `hap-ibd.jar` is a
-single download from its
-[releases page](https://github.com/browning-lab/hap-ibd/releases).
+On Debian/Ubuntu, `apt install default-jre` installs Java. hap-ibd is one file,
+[hap-ibd.jar](https://faculty.washington.edu/browning/hap-ibd.jar).
 
 ## The data
 

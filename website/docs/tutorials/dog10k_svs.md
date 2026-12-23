@@ -233,7 +233,7 @@ build script lifts it to canFam4 with the UCSC chain:
 # holds OMIA's CanFam3.1 records, which the script writes from omia.sql.gz
 curl -fO https://hgdownload.soe.ucsc.edu/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz
 ./liftOver canFam3.bed canFam3ToCanFam4.over.chain.gz lifted.bed unmapped.bed
-wc -l < unmapped.bed   # records the chain could not place
+grep -vc "^#" unmapped.bed   # records the chain could not place
 ```
 
 ```json addtrack

@@ -43,8 +43,8 @@ npm install -g @jbrowse/cli@next
 
 <!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,node,jbrowse-cli -->
 
-`flare.jar` is a single download from FLARE's
-[releases page](https://github.com/browning-lab/flare/releases). The painted BED
+FLARE is one file,
+[flare.jar](https://faculty.washington.edu/browning/flare.jar). The painted BED
 is a local file, so [JBrowse Desktop](/docs/quickstart_desktop) opens it by
 path, while JBrowse Web needs it served.
 
@@ -210,9 +210,9 @@ CLUPRU000001    0.996   0.004
 SAAR000001      0.446   0.554
 CZEC000003      0.281   0.719
 SHIL000001      0.225   0.775
-THAI000009      0.08    0.92
 TMSK000001      0.033   0.967
 GRSD000002      0       1
+THAI000009      0.08    0.92
 ```
 
 ### Merge FLARE's calls into BED blocks
@@ -245,7 +245,7 @@ Each output line looks like this:
 
 ```text
 #chrom	chromStart	chromEnd	name	score	strand	thickStart	thickEnd	itemRgb	sample	ancestry
-chr1	49135137	57939751	Wolf	0	.	49135137	57939751	230,159,0	Czechoslovakian 3 hap1	Wolf
+chr1	49135137	57939751	Wolf	0	.	49135137	57939751	230,159,0	Czechoslovakian 1 hap1	Wolf
 ```
 
 The last two columns hold the block's row and its called ancestry, and the `#`
