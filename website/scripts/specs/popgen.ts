@@ -271,6 +271,7 @@ export const popgenSpecs: ScreenshotSpec[] = [
           trackId: 'dgrp_In2Lt_sv',
           loc: 'chr2L:12,700,000',
           row: 'In(2L)t',
+          genotype: '1/1',
         },
         dx: -360,
         dy: -110,

@@ -162,6 +162,8 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
           trackId: 'bovine_pangenome_vcf',
           row: 'Gaur',
           loc: 'chr5:98,600,000',
+          // the 17 kb deletion; allele 1 is Angus's insertion
+          genotype: '2',
         },
         dx: 260,
         dy: 80,

@@ -72,7 +72,7 @@ import {
   INTERNAL_SOURCE_KEYS,
   VARIANT_DISPLAY,
 } from '../shared/constants.ts'
-import { buildSampleIndex } from '../shared/genotypeCodec.ts'
+import { buildSampleIndex, decodeGenotype } from '../shared/genotypeCodec.ts'
 import {
   haplotypeNameCollisions,
   parseRowName,
@@ -80,6 +80,7 @@ import {
 } from '../shared/getSources.ts'
 import { CellSolidColorDialog } from '../shared/lazyDialogs.ts'
 import {
+  rowGenotypeClass,
   sortGenotypeClasses,
   withSiteGenotypes,
 } from '../shared/siteGenotypes.ts'
@@ -177,7 +178,7 @@ import type { Placed } from './placeVariantRows.ts'
 import type { SequenceHoverPosition } from '@jbrowse/core/BaseFeatureWidget'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { ColorScale } from '@jbrowse/core/ui/colorScale'
-import type { Feature } from '@jbrowse/core/util'
+import type { Feature, Region } from '@jbrowse/core/util'
 import type { AdapterRead } from '@jbrowse/core/util/installPrerequisiteFetch'
 import type { CanonicalTranscripts } from '@jbrowse/core/util/isoformRank'
 import type { JunctionRecord, JunctionSource } from '@jbrowse/core/util/svAlt'
@@ -1474,6 +1475,50 @@ export function stateModelFactory(
             }
           }
           return hit ? self.sortByGenotype(hit.id) : false
+        },
+      }))
+      .views(self => ({
+        /**
+         * #method
+         * The genotype each named row draws at a locus, as
+         * `groupRowsByGenotype` classes them (`0/1`, `no call`), one entry
+         * per row and record: the records starting at `start`, or where none
+         * does every one covering the span. A screenshot callout checks its
+         * claim against it.
+         */
+        rowGenotypesAt(
+          rowNames: readonly string[],
+          { refName, start, end }: Omit<Region, 'assemblyName'>,
+        ) {
+          const { cellData, genotypeSampleIndex } = self
+          const canonical = canonicalizeViewRefName(self, refName)
+          const covering = (cellData?.simplifiedFeatures ?? []).filter(
+            ({ data }) =>
+              Number(data.start) < Math.max(end, start + 1) &&
+              Number(data.end) > start &&
+              canonicalizeViewRefName(self, String(data.refName)) === canonical,
+          )
+          const starting = covering.filter(({ data }) => data.start === start)
+          const named = new Set(rowNames)
+          const rows = self.drawnRows.filter(row => named.has(row.name))
+          return (starting.length ? starting : covering).flatMap(({ id }) => {
+            const info = self.featureInfoById(id)
+            return info && cellData && genotypeSampleIndex
+              ? rows.map(row => ({
+                  row: row.name,
+                  record: info.name || id,
+                  genotype: rowGenotypeClass(
+                    decodeGenotype(
+                      cellData.genotypeDict,
+                      genotypeSampleIndex,
+                      info.genotypeCodes,
+                      row.sampleName,
+                    ) ?? '.',
+                    row.HP,
+                  ),
+                }))
+              : []
+          })
         },
       }))
       .views(self => matrixLayoutViews(self))

@@ -142,7 +142,8 @@ Each of these produces a plausible figure rather than an error:
   chord's feature id is parse order and drifts; its label does not. A `row` also
   names a faceted LinearMarkDisplay's panel by its chip, and its `loc` on a
   variant track in columns layout lands on the variant's column, not its
-  genomic x.
+  genomic x. A callout that says what a sample carries states it
+  (`genotype: '1/1'`), and the capture fails when the track draws another.
 - **A multi-way synteny lane is `{ trackId, lane: '<lane name or label>' }`**,
   a lane name being an assembly or a copy lane's `{grape}chr9`, not a `fracY`,
   which lands on another lane once the lane order or count changes. Its `loc`
