@@ -203,7 +203,8 @@ test('unmounting with no drag running ends nothing', () => {
 
 test('a release something under the pointer stops still ends the drag', () => {
   const { onDragEnd, result, target } = setup()
-  const stopper = document.body.appendChild(document.createElement('div'))
+  const stopper = document.createElement('div')
+  document.body.append(stopper)
   stopper.addEventListener('pointerup', event => {
     event.stopPropagation()
   })
