@@ -307,14 +307,16 @@ def lift(line, query, target):
     return '\t'.join([*first, f[4], *second, *f[9:12], *tags])
 
 
-def align(rows, out, shortest, preset='asm20'):
+def align(rows, out, shortest, preset='asm20', gap=None):
+    # a ribbon that may not cross a gap this long ends at each copy of a repeat
+    chaining = ['-g', str(gap), '-r', f'500,{gap}'] if gap else []
     lines = []
     for upper, lower in zip(rows, rows[1:]):
         query, target = sorted((upper, lower), key=lambda r: r['offset'] - r['stop'])
         # asm20 lets a chain run across diverged human gene copies; --secondary=no
         # drops the copies' alignments to each other
         paf = subprocess.run(
-            ['minimap2', '-c', '--eqx', '-x', preset, '--secondary=no', target['fasta'], query['fasta']],
+            ['minimap2', '-c', '--eqx', '-x', preset, *chaining, '--secondary=no', target['fasta'], query['fasta']],
             check=True, capture_output=True, text=True,
         ).stdout
         kept = [l for l in paf.splitlines() if int(l.split('\t')[10]) >= shortest]

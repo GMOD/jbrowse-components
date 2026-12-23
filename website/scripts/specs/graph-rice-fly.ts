@@ -238,18 +238,112 @@ const graphCallout = (
   dy,
 })
 
+const RICE_LANES = 'rice_lanes'
+
+// SD1 as rows, for the top of the page: the hosted lanes at one scale, with
+// Liftoff's gene models. IR64's exons 1 and 2 abut at chr1:39,848,689, where
+// 383 bp are gone from the middle of exon 1 to the start of exon 2. Mackill and
+// Khush (2018) give IR64 as a semi-dwarf by this allele; Hu et al. (2019)
+// measure Kasalath at 152 cm, and shorter once they knock its SD1 out.
+const sd1RowsSpec: ScreenshotSpec = {
+  mode: 'url',
+  name: 'pangenome/rice_rows_sd1',
+  url: sessionSpec(rice.config, {
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: rice.assembly,
+        loc: 'chr1:39,011,800-39,017,300',
+        trackLabels: 'hidden',
+        tracks: [
+          {
+            trackId: RICE_LANES,
+            height: 330,
+            rows: {
+              kept: ['IR64', 'Kasalath'],
+              sort: ['IR64', 'Kasalath'],
+              labels: {
+                [rice.assembly]: 'Nipponbare, the reference',
+                IR64: 'IR64, semi-dwarf',
+                Kasalath: 'Kasalath, tall',
+              },
+              spans: {
+                [rice.assembly]: 'chr1:39011800-39017300',
+                IR64: 'chr1:39847414-39852519',
+                Kasalath: 'chr1:39000387-39005877',
+              },
+            },
+            labels: {
+              name: {
+                field:
+                  "jexl:feature.name == 'LOC4325003' ? 'SD1' : feature.name",
+              },
+            },
+            encoding: {
+              color: {
+                field: 'name',
+                scale: {
+                  domain: ['LOC4325003'],
+                  range: ['#d62728'],
+                  names: ['SD1'],
+                  unknown: '#9a9a9a',
+                },
+              },
+            },
+            axis: { show: false },
+            ribbons: {
+              encoding: {
+                color: {
+                  field: 'strand',
+                  scale: {
+                    domain: ['1', '-1'],
+                    range: ['#a8a8a8', 'cornflowerblue'],
+                    names: [
+                      'Aligns in the same direction',
+                      'Aligns in the opposite direction',
+                    ],
+                  },
+                },
+              },
+              mark: { interpolate: 'linear' },
+            },
+          },
+        ],
+      },
+    ],
+  }),
+  readySelector: displaySettled('multiway-synteny-display'),
+  readyTimeout: 300000,
+  viewportWidth: 800,
+  viewportHeight: 510,
+  tooltip: 'hide',
+  annotations: [
+    // in the wedge under the reference, so that no exon is covered
+    {
+      type: 'text',
+      text: 'Missing in the semi-dwarf',
+      fontSize: 18,
+      leader: true,
+      strokeWidth: 3,
+      anchor: { trackId: RICE_LANES, loc: 'chr1:39,013,280', fracY: 0.24 },
+      dx: 130,
+      dy: 35,
+    },
+  ],
+}
+
 const SD1_RECORD = 'chr1:39,013,200'
 // Past the 147 kb Kasalath holds where IR64 holds 22 kb, so its lane draws the
 // insertion whole: a window narrower than the gap draws one flank and names
 // the other "also at"
 const PUP1_LOC = 'chr12:15,760,001-15,980,000'
-const RICE_LANES = 'rice_lanes'
 const QSW5_RECORD = 'chr5:5,380,100'
 const PEEL1_RECORD = 'chrI:2,348,000'
 
 // The segment ids below name the published minigraph builds. A rebuilt graph
 // renumbers them; `probe-graph-nodes.ts` prints a cut's ids.
 export const riceFlyGraphSpecs: ScreenshotSpec[] = [
+  sd1RowsSpec,
   // The 383 bp record is the sd1-d allele, from inside exon 1 into exon 2's
   // start on LOC4325003 (SD1): node 25454, which its carriers skip by
   // the 1 bp 362635.

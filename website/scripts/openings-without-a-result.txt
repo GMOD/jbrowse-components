@@ -1,2 +1,0 @@
-tutorials/pangenome_rice.md
-tutorials/pangenome_tomato.md
