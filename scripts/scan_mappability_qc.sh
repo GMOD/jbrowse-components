@@ -164,8 +164,9 @@ echo
 echo "== 4. Reads at each locus in NA12878 (30x GRCh38), by mapping quality"
 echo "$LOCI" | while IFS=: read -r chrom range label; do
   # required_fields skips sequence decoding, so no reference is needed to count.
-  reads=$(samtools view --input-fmt-option required_fields=0x87F -c "$CRAM" "$chrom:$range")
-  placed=$(samtools view --input-fmt-option required_fields=0x87F -c -q 1 "$CRAM" "$chrom:$range")
+  # In decimal: htslib 1.25 refuses the hex, 0x87F.
+  reads=$(samtools view --input-fmt-option required_fields=2175 -c "$CRAM" "$chrom:$range")
+  placed=$(samtools view --input-fmt-option required_fields=2175 -c -q 1 "$CRAM" "$chrom:$range")
   awk -v n="$label" -v r="$reads" -v p="$placed" \
     'BEGIN { printf "   %-22s %6d reads, %5.1f%% at MAPQ 0\n", n, r, 100*(r-p)/r }'
 done
