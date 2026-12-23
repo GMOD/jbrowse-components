@@ -9,6 +9,7 @@ import {
   viewIdsInSpec,
 } from './spec.ts'
 import {
+  activeTabIn,
   addTab,
   addViewToTab,
   closeView,
@@ -167,6 +168,20 @@ export function WorkspaceLayoutMixin() {
             p => p.id === self.maximizedPanelId,
           )
           return maximized ? { ...maximized, size: 1 } : self.tree
+        },
+      }))
+      .views(self => ({
+        /**
+         * Whether the view's tab is not the one showing, or another cell is
+         * maximized over it. A view no tab holds yet is not hidden.
+         */
+        isViewHidden(viewId: string) {
+          return (
+            self.tabContainingView(viewId) !== undefined &&
+            !panels(self.visibleTree).some(p =>
+              activeTabIn(p)?.viewIds.includes(viewId),
+            )
+          )
         },
       }))
       .actions(self => {
@@ -418,11 +433,14 @@ export function WorkspaceLayoutMixin() {
            * Arrange the workspace as a spec states, in the shape a session
            * spec's `layout` takes: a leaf's `views` names views by index into
            * `session.views` or by id. A malformed leaf, an index past the end or
-           * an unknown id throws.
+           * an unknown id throws. A view the spec leaves out joins the first
+           * cell.
            */
           applyLayoutSpec(spec: LayoutSpecNode) {
-            const resolved = resolveLayoutSpec(spec, sessionViewIds(self))
-            apply(treeFromSpec(resolved, nextId))
+            const ids = sessionViewIds(self)
+            const resolved = resolveLayoutSpec(spec, ids)
+            const tree = treeFromSpec(resolved, nextId)
+            apply(ids ? home(tree, ids) : tree)
             self.activePanelId = panels(self.tree)[0]?.id
             return viewIdsInSpec(resolved)
           },

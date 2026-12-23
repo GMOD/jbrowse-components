@@ -189,6 +189,8 @@ export interface AbstractSessionModel
   // the track whose records a selected feature's id names
   selectionTrackId?: string
   focusedViewId?: string
+  // whether a workspace tab or a maximized cell keeps the view off screen
+  isViewHidden?: (viewId: string) => boolean
   themeName?: string
   // `palette`, on PaletteHost, is what rendering reads: plain color strings, no
   // toolkit, and serializable. `theme` is the Material UI theme for the

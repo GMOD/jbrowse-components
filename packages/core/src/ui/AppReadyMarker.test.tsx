@@ -58,6 +58,26 @@ test('an uninitialized view is loading', () => {
   expect(phaseOf([{ initialized: false }])).toBe('loading')
 })
 
+// its tab has never been opened, so nothing has measured it
+test('a hidden view and its tracks do not hold the app at loading', () => {
+  const views = [
+    view({ initialized: true }),
+    view({
+      initialized: false,
+      tracks: [{ displays: [{ displayPhase: 'loading' }] }],
+    }),
+  ].map((v, i) => ({ ...v, id: `v${i}` }))
+  const phase = (isViewHidden: (id: string) => boolean) =>
+    render(
+      <AppReadyMarker
+        session={{ views, isViewHidden } as unknown as AbstractSessionModel}
+      />,
+    ).container.querySelector<HTMLElement>('[data-app-phase]')!.dataset.appPhase
+
+  expect(phase(id => id === 'v1')).toBe('ready')
+  expect(phase(() => false)).toBe('loading')
+})
+
 // A view whose assembly was never found stays uninitialized forever and paints
 // the error; finished, like a display's terminal phase, or the app never reads
 // ready again while it is open.

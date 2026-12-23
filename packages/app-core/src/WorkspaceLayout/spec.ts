@@ -28,10 +28,11 @@ export interface LayoutSpecNode<View = LayoutViewRef> {
 export type ResolvedLayoutSpecNode = LayoutSpecNode<string>
 
 const layoutNodeKeys = new Set(['views', 'direction', 'children', 'size'])
+const layoutDirections = new Set<unknown>(['horizontal', 'vertical', 'tabs'])
 
 /**
  * Resolve every view a spec names to an id against `allViewIds`, the list its
- * indexes count into. An unknown key, index or id throws, naming what was
+ * indexes count into. An unknown key, direction, index or id throws, naming what was
  * received, so an untyped caller writing `viewIds` for `views` hears about it.
  * A node with neither `views` nor `children` is a legal empty panel.
  *
@@ -76,6 +77,11 @@ export function resolveLayoutSpec(
     if (unknown.length > 0) {
       throw new Error(
         `Layout node has unrecognized key(s) ${unknown.map(describe).join(', ')}; a leaf names its views with "views" (view indexes or ids) and a container nests "children"`,
+      )
+    }
+    if (rest.direction !== undefined && !layoutDirections.has(rest.direction)) {
+      throw new Error(
+        `Layout "direction" is "horizontal", "vertical" or "tabs"; received ${describe(rest.direction)}`,
       )
     }
     if (views !== undefined && !Array.isArray(views)) {

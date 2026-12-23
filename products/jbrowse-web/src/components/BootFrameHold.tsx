@@ -35,9 +35,10 @@ const BootFrameHold = observer(function BootFrameHold({
     }
   }, [])
   const { views } = session
-  return holding && (views.length === 0 || views.some(viewLoading)) ? (
-    <Hold />
-  ) : null
+  const waiting = views.some(
+    v => !session.isViewHidden?.(v.id) && viewLoading(v),
+  )
+  return holding && (views.length === 0 || waiting) ? <Hold /> : null
 })
 
 export default BootFrameHold

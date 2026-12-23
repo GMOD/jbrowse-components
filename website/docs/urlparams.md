@@ -1144,8 +1144,9 @@ kinds of node:
   `"vertical"` or `"tabs"` (one tab group, one child visible at a time)
 
 Containers nest arbitrarily deep. An index past the end, or an id no view in the
-spec has, is reported and left out of the layout. The live session takes the
-same layout tree: `jb.session.applyLayoutSpec(layout)` (see
+spec has, is reported and left out of the layout. A view the layout never names
+joins the first panel. The live session takes the same layout tree:
+`jb.session.applyLayoutSpec(layout)` (see
 [the live model guide](/docs/agents_live_model)) counts a panel's indices into
 `jb.session.views` instead, and refuses a panel spelled any other way.
 

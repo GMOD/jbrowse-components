@@ -75,7 +75,13 @@ function takesShortcuts(self: LinearGenomeViewModel) {
         isSessionWithMultipleViews(session) &&
         session.views.length === 1 &&
         session.views[0]!.id === self.id
-    : focusedViewId === self.id
+    : focusedViewId === self.id && bodyOnScreen(self)
+}
+
+// The focus stays on a view whose tab was switched away from. A view collapsed
+// to its ruler draws no displays, so `effectiveBodyMounted` is false for it.
+function bodyOnScreen(self: LinearGenomeViewModel) {
+  return self.scalebarOnly ? self.bodyMounted : self.effectiveBodyMounted
 }
 
 export function setupKeyboardHandler(self: LinearGenomeViewModel) {

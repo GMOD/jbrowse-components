@@ -1,3 +1,4 @@
+import TimeTraveller from '@jbrowse/core/util/TimeTraveller'
 import { applySnapshot, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
@@ -602,6 +603,11 @@ test.each([
     /view id "nope".*ids: "v1", "v2", "v3"/,
   ],
   ['a non-array views', { views: 'v1' }, /"views" is an array.*received "v1"/],
+  [
+    'the tree’s own word for a direction',
+    { direction: 'column', children: [{ views: [0] }, { views: [1] }] },
+    /"direction" is "horizontal", "vertical" or "tabs"; received "column"/,
+  ],
 ])(
   'applyLayoutSpec refuses %s, naming what it received, and leaves the tree alone',
   (_, spec, message) => {
@@ -615,13 +621,23 @@ test.each([
   },
 )
 
-// the same empty panel `treeFromSpec` builds on the session-spec path
-test('a node stating neither views nor children is the empty panel', () => {
+test('a view the spec leaves out joins the first cell', () => {
   const session = createViewsSession()
 
-  expect(() => session.applyLayoutSpec({})).not.toThrow()
-  expect(session.panels).toHaveLength(1)
-  expect(session.tabs).toEqual([])
+  session.applyLayoutSpec({
+    direction: 'horizontal',
+    children: [{ views: [0] }, { views: [1] }],
+  })
+
+  expect(session.tabs.map(t => [...t.viewIds])).toEqual([['v1', 'v3'], ['v2']])
+})
+
+test('a node stating neither views nor children is one cell of every view', () => {
+  const session = createViewsSession()
+
+  session.applyLayoutSpec({})
+
+  expect(session.tabs.map(t => [...t.viewIds])).toEqual([['v1', 'v2', 'v3']])
 })
 
 test('an empty leaf beside a populated one costs only its own cell', () => {
@@ -786,6 +802,74 @@ function createClosingSession() {
   session.homeUnassignedViews(['v1', 'v2', 'v3'])
   return session
 }
+
+describe('isViewHidden', () => {
+  const hidden = (session: ReturnType<typeof createClosingSession>) =>
+    session.views.map(v => v.id).filter(id => session.isViewHidden(id))
+
+  test('a view in a tab that is not showing', () => {
+    const session = createClosingSession()
+    expect(hidden(session)).toEqual([])
+
+    session.moveViewToNewTab('v2')
+    expect(hidden(session)).toEqual(['v1', 'v3'])
+  })
+
+  test('a view in a cell another one is maximized over', () => {
+    const session = createClosingSession()
+    session.moveViewToSplit('v2', 'row')
+    expect(hidden(session)).toEqual([])
+
+    session.toggleMaximizedPanel(session.panels[0]!.id)
+    expect(hidden(session)).toEqual(['v2'])
+  })
+
+  test('not a view no tab holds yet', () => {
+    expect(createClosingSession().isViewHidden('v4')).toBe(false)
+  })
+})
+
+describe('undo after looking around the workspace', () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  test.each([
+    [
+      'tab switches',
+      (session: ReturnType<typeof createClosingSession>, i: number) => {
+        const [panel] = session.panels
+        session.setActiveTab(panel!.id, panel!.tabs[i % 2]!.id)
+      },
+    ],
+    [
+      'maximizing',
+      (session: ReturnType<typeof createClosingSession>) => {
+        session.toggleMaximizedPanel(session.panels[0]!.id)
+      },
+    ],
+  ])('%s leaves a closed view in reach', (_, look) => {
+    const session = createClosingSession()
+    session.moveViewToNewTab('v2')
+    const undo = TimeTraveller.create({}, { targetStore: session })
+    undo.initialize()
+    session.closeView('v3')
+    jest.advanceTimersByTime(300)
+
+    for (let i = 0; i < 25; i++) {
+      look(session, i)
+      jest.advanceTimersByTime(300)
+    }
+    while (undo.canUndo) {
+      undo.undo()
+    }
+
+    expect(session.views.map(v => v.id)).toEqual(['v1', 'v2', 'v3'])
+  })
+})
 
 describe('closeView', () => {
   test('takes the view out of the session and the cell it empties', () => {

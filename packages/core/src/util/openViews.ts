@@ -30,13 +30,15 @@ interface Declared {
  * view-shaped axis models the user never opened, and react-msaview's `tracks`
  * getter holds annotation rows that are not tracks.
  */
-export function openViews(session: AbstractSessionModel): AbstractViewModel[] {
+export function openViews(
+  session: Pick<AbstractSessionModel, 'views'>,
+): AbstractViewModel[] {
   return session.views.flatMap(viewAndNested)
 }
 
 /** Every track on every open view. */
 export function openTracks(
-  session: AbstractSessionModel,
+  session: Pick<AbstractSessionModel, 'views'>,
 ): AbstractTrackModel[] {
   return openViews(session).flatMap(v => (v as Declared).ownTracks ?? [])
 }
