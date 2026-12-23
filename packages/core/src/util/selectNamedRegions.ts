@@ -220,6 +220,20 @@ export interface RefNameMatchSource {
   getCanonicalRefName: (name: string) => string | undefined
 }
 
+// An alias file may name sequences the assembly has no region for, and those
+// can be neither listed nor opened. Kept per region list, since the box asks on
+// every keystroke.
+const regionNameSets = new WeakMap<object, Set<string>>()
+
+function regionNamesOf(regions: readonly { refName: string }[]) {
+  const known = regionNameSets.get(regions)
+  const names = known ?? new Set(regions.map(r => r.refName))
+  if (!known) {
+    regionNameSets.set(regions, names)
+  }
+  return names
+}
+
 /**
  * How many regions an INTERACTIVE glob will open at once. Displaying a few
  * hundred whole chromosomes is ordinary — GRCh38 with its alts and decoys is
@@ -266,12 +280,16 @@ export function matchRefNames(
   // getCanonicalRefName THROWS before aliases load, and is only ever reached
   // for a name that came out of this list, which is empty in that state
   const candidates = assembly?.allRefNames ?? []
+  const regionNames = regionNamesOf(regions)
   const hits = new Set<string>()
   for (const name of candidates) {
     if (name.toLowerCase().includes(query) || glob?.test(name)) {
-      hits.add(assembly?.getCanonicalRefName(name) ?? name)
-      if (hits.size > ceiling) {
-        break
+      const canonical = assembly?.getCanonicalRefName(name) ?? name
+      if (regionNames.has(canonical)) {
+        hits.add(canonical)
+        if (hits.size > ceiling) {
+          break
+        }
       }
     }
   }
@@ -323,6 +341,8 @@ export function rankRefNames(
   inputValue: string,
   limit: number,
 ) {
+  const regions = assembly?.regions ?? []
+  const regionNames = regionNamesOf(regions)
   const query = inputValue.toLowerCase()
   const candidates = assembly?.allRefNames ?? []
   const best = new Map<string, RefNameMatchTier>()
@@ -330,11 +350,10 @@ export function rankRefNames(
   const literal = candidates.length
     ? assembly?.getCanonicalRefName(inputValue)
     : undefined
-  if (literal !== undefined) {
+  if (literal !== undefined && regionNames.has(literal)) {
     best.set(literal, 'exact')
   }
-  // the literal is not counted: a name with no region behind it is dropped
-  // below, and the final slice bounds the list either way
+  // the literal is not counted: the final slice bounds the list either way
   let strong = 0
   for (const name of candidates) {
     if (strong >= limit) {
@@ -344,7 +363,10 @@ export function rankRefNames(
     if (tier) {
       const canonical = assembly?.getCanonicalRefName(name) ?? name
       const prev = best.get(canonical)
-      if (prev === undefined || tierRank[tier] < tierRank[prev]) {
+      if (
+        regionNames.has(canonical) &&
+        (prev === undefined || tierRank[tier] < tierRank[prev])
+      ) {
         if (
           tier !== 'substring' &&
           (prev === undefined || prev === 'substring')
@@ -362,7 +384,7 @@ export function rankRefNames(
     substring: [],
   }
   let placed = 0
-  for (const { refName } of assembly?.regions ?? []) {
+  for (const { refName } of regions) {
     const tier = best.get(refName)
     if (tier) {
       byTier[tier].push(refName)
