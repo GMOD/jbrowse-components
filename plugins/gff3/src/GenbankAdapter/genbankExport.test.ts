@@ -749,6 +749,22 @@ describe('SARS-CoV-2 NC_045512.2 ORF1ab, a gene with two CDS and no mRNA', () =>
     expect(shape(gene(reread))).toEqual(shape(gene(found)))
   })
 
+  test('a cleaved peptide is named for its product, and by the gene where it has none', async () => {
+    const name = async (record: string) =>
+      matPeptide(await readRecord(record, refName, 29903)).get('name')
+    expect(await name(text)).toBe('RNA-dependent RNA polymerase')
+    const exported = await exportRecord(await readRecord(text, refName, 29903))
+    expect(await name(exported)).toBe('RNA-dependent RNA polymerase')
+    expect(
+      await name(
+        text.replace(
+          '/product="RNA-dependent RNA polymerase"',
+          '/note="nsp12"',
+        ),
+      ),
+    ).toBe('ORF1ab')
+  })
+
   test('a mat_peptide over two spans is written once as their join, and reads back the same', async () => {
     const found = await readRecord(text, refName, 29903)
     expect(shape(matPeptide(found))).toEqual([

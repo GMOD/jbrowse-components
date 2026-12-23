@@ -14,7 +14,18 @@ const TRANSCRIPT_KEYS = new Set([
   'prim_transcript',
 ])
 
+// The INSDC keys for a piece cut from a longer protein
+const PEPTIDE_KEYS = new Set([
+  'mat_peptide',
+  'sig_peptide',
+  'transit_peptide',
+  'propeptide',
+  'proprotein',
+])
+
 const NAME_QUALIFIERS = ['label', 'gene', 'locus_tag', 'product']
+// `/gene` names every piece of a polyprotein alike: poliovirus's are all PVgp1
+const PEPTIDE_NAME_QUALIFIERS = ['label', 'product', 'gene', 'locus_tag']
 
 function escapeValue(value: string) {
   return value.replaceAll(
@@ -26,8 +37,8 @@ function escapeValue(value: string) {
 /** The qualifiers as a GFF3 column 9, led by a `Name` for the track label */
 function attributeString(
   qualifiers: Map<string, string[]>,
+  nameQualifiers: string[],
   extra: Record<string, string> = {},
-  nameQualifiers = NAME_QUALIFIERS,
 ) {
   const name = nameQualifiers.map(q => qualifiers.get(q)?.[0]).find(Boolean)
   const entries = new Map<string, string[]>(name ? [['Name', [name]]] : [])
@@ -116,7 +127,7 @@ function namedByProtein<T extends { placed: Placed }>(coding: T[]): T[] {
           ...c,
           placed: {
             ...c.placed,
-            attributes: attributeString(c.placed.entry.qualifiers, {}, [own]),
+            attributes: attributeString(c.placed.entry.qualifiers, [own]),
           },
         }
       : c
@@ -240,6 +251,9 @@ export function genbankFeatures(
         strand: spans.every(s => s.strand === -1) ? -1 : 1,
         attributes: attributeString(
           entry.qualifiers,
+          PEPTIDE_KEYS.has(entry.key)
+            ? PEPTIDE_NAME_QUALIFIERS
+            : NAME_QUALIFIERS,
           isSource
             ? {
                 gbkey: 'Src',
