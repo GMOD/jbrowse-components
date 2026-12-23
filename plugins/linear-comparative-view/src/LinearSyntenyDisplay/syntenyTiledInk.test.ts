@@ -1,9 +1,15 @@
 import { createCanvas } from '@napi-rs/canvas'
 
 import { buildSyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
-import { KIND_MARKER } from '../LinearSyntenyRPC/syntenyKinds.ts'
+import {
+  KIND_BASE_TILE,
+  KIND_MARKER,
+} from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { viewportWindow } from '../LinearSyntenyRPC/testUtils.ts'
 import { drawSyntenyTrack } from './drawSyntenyTrack.ts'
+import { ribbonThinFade } from './syntenyRibbonPath.ts'
+
+import type { CigarMode } from '../LinearSyntenyView/cigarModes.ts'
 
 // How much ink transparent-indel mode lays down against the colored-indel mode
 // it is otherwise the complement of, on a real rasterizer.
@@ -106,7 +112,7 @@ function render(
   return drawnInk(ctx)
 }
 
-function inkOf(matchesOnly: boolean, ribbon: Ribbon = {}) {
+function inkOf(cigarMode: CigarMode, ribbon: Ribbon = {}) {
   const {
     shearPx = 0,
     reps = 40,
@@ -125,7 +131,7 @@ function inkOf(matchesOnly: boolean, ribbon: Ribbon = {}) {
       queryGridAnchors: Float64Array.from([0]),
       strands: Int8Array.from([1]),
       parsedCigars: [cigar(reps, matchBp, deletionBp)],
-      cigarMode: matchesOnly ? 'matches' : 'full',
+      cigarMode,
       bpPerPx0: BP_PER_PX,
       bpPerPx1: BP_PER_PX,
       viewOff0: 0,
@@ -149,13 +155,13 @@ function inkOf(matchesOnly: boolean, ribbon: Ribbon = {}) {
 test.each([0, 300, 600, 900])(
   'transparent indels lay down no more ink than colored ones, sheared %ipx',
   shearPx => {
-    const colored = inkOf(false, { shearPx })
+    const colored = inkOf('full', { shearPx })
     // The tiles reach 0.22 perpendicular px at the widest shear here, which is
     // the regime the overlap lived in.
-    expect(inkOf(true, { shearPx })).toBeLessThan(colored * 1.1)
+    expect(inkOf('matches', { shearPx })).toBeLessThan(colored * 1.1)
     // And it is not the deletions doing the work: transparent mode still paints
     // most of the ribbon.
-    expect(inkOf(true, { shearPx })).toBeGreaterThan(colored * 0.5)
+    expect(inkOf('matches', { shearPx })).toBeGreaterThan(colored * 0.5)
   },
 )
 
@@ -167,13 +173,13 @@ test('how finely the CIGAR is cut does not change how much ink it takes', () => 
   // rather than let it fade toward invisible; applied to ~9 tiles per pixel it
   // just re-inflates the product the fade exists to keep flat, measured at 1.33x
   // the coarse cut.
-  const fine = inkOf(true, {
+  const fine = inkOf('matches', {
     shearPx: 900,
     reps: 40,
     matchBp: 2600,
     deletionBp: 3000,
   })
-  const coarse = inkOf(true, {
+  const coarse = inkOf('matches', {
     shearPx: 900,
     reps: 20,
     matchBp: 5200,
@@ -183,16 +189,49 @@ test('how finely the CIGAR is cut does not change how much ink it takes', () => 
   expect(fine).toBeLessThan(coarse * 1.1)
 })
 
-test('a tiled ribbon paints the same whether or not thin ribbons are faded', () => {
+test('a tiled ribbon over a pixel thick paints the same whether or not thin ribbons are faded', () => {
   // The toggle asks for each ALIGNMENT at full alpha. A tile is not an
   // alignment, so answering it per tile is what multiplied the ink — and the
   // fade a tile takes is arithmetic that both settings need.
   for (const shearPx of [0, 900]) {
-    expect(inkOf(true, { shearPx, fadeThinAlignments: false })).toBeCloseTo(
-      inkOf(true, { shearPx, fadeThinAlignments: true }),
-      5,
-    )
+    expect(
+      inkOf('matches', { shearPx, fadeThinAlignments: false }),
+    ).toBeCloseTo(inkOf('matches', { shearPx, fadeThinAlignments: true }), 5)
   }
+})
+
+test('cut into tiles, a ribbon under a pixel thick reads as it does whole', () => {
+  // 6 px wide and sheared to 0.55 of a pixel, with a 1 px deletion after each of
+  // its two 2 px matches, so its tiles are 0.8 of it.
+  const thin = { shearPx: 900, reps: 2 }
+  for (const fadeThinAlignments of [false, true]) {
+    const whole = inkOf('off', { ...thin, fadeThinAlignments })
+    const tiled = inkOf('matches', { ...thin, fadeThinAlignments })
+    expect(tiled).toBeGreaterThan(whole * 0.6)
+    expect(tiled).toBeLessThan(whole)
+  }
+})
+
+test('a tile keeps a share of its ribbon’s floor only where the whole ribbon is a line', () => {
+  const sheared = (width: number) => ({
+    sx1: 0,
+    sx2: width,
+    sx3: 900 + width,
+    sx4: 900,
+  })
+  const tileFade = (ribbonPx: number) =>
+    ribbonThinFade(
+      sheared(0.8),
+      HEIGHT,
+      true,
+      KIND_BASE_TILE,
+      false,
+      sheared(ribbonPx),
+    ).fade
+  const ownWidth = 0.8 / Math.hypot(1, 900 / HEIGHT)
+  expect(tileFade(0.9)).toBeCloseTo(0.8 / 0.9, 5)
+  // over a pixel wide at its ends, so the curve fills there and pinches between
+  expect(tileFade(5.4)).toBeCloseTo(ownWidth, 5)
 })
 
 test('the toggle still reaches an untiled thin ribbon', () => {

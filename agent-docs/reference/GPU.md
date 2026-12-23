@@ -120,18 +120,20 @@ is watertight while Canvas2D antialiases each primitive independently.
 
 - Canvas2D adds a sub-pixel *overdraw* to close seams (`CANVAS_SEAM_PX`, the
   variant-matrix `f2`) and swaps a thin fill for a 1px centerline stroke
-  (synteny sub-pixel ribbons); the shader scales coverage
-  alpha instead. Porting a Canvas2D fudge factor into a shader over-widens GPU
-  glyphs. Min-width floors, by contrast, are mirrored and must stay in step.
+  (synteny sub-pixel ribbons); the shader scales coverage alpha instead. Porting
+  a Canvas2D fudge factor into a shader over-widens GPU glyphs. Min-width floors,
+  by contrast, are mirrored and must stay in step.
 - A `band` on `defineMark` differs at the sub-device-pixel edge: the GPU scissor
   rounds each edge to a device row independently and skips the mark when both
   land on one, where Canvas2D's clip paints an antialiased sliver
   (`{top: 10.6, height: 0.3}` at dpr 1). Every other band edge agrees.
 - Synteny: `perpCoverage` measures a per-fragment width from the two edges'
   foreshortenings where `ribbonPerpWidth` measures the whole ribbon from its
-  corners, each right for its own decision. The clicked outline is **GPU-only as
-  a mark**: `drawSyntenyTrack` strokes it inside its own loop, so the
-  `edgeStraight`/`edgeCurve` marks paint nothing on Canvas2D.
+  corners, each right for its own decision. So a ribbon thin only part way,
+  sheared in curve mode or at an inversion's crossing, keeps its fade floor there
+  on the GPU and fills at its true width on Canvas2D. The clicked outline is
+  **GPU-only as a mark**: `drawSyntenyTrack` strokes it inside its own loop, so
+  the `edgeStraight`/`edgeCurve` marks paint nothing on Canvas2D.
 
 ## The HAL
 

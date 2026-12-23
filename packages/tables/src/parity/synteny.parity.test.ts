@@ -162,6 +162,7 @@ function syntenyParity(
                     params.drawCurves,
                     kind,
                     params.fadeThinAlignments,
+                    cullCorners(i),
                   ).fade,
               ]
             : [color, alpha]

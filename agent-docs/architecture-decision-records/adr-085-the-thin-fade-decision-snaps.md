@@ -127,14 +127,12 @@ docstring says as much.
   1.24x to 1.27x ink step over about 33 ribbons, on demand, mid-gesture, where the
   whole picture is already moving — smaller than the pan flips an ease was aimed
   at.
-- **`WIDTH_FADE_FLOOR` and the tile branch are untouched by any of this, and a
-  strength must never reach the tile branch.** `isTileKind` returns
-  `min(perpW, 1.0)` unconditionally and with no floor, because N tiles of width w
+- **A strength reaches a match tile only through its share.** N tiles of width w
   over one pixel composite back to just under a single band's alpha only if each
-  is faded by its own width, and the floor would re-inflate that product (2.75x,
-  measured in `syntenyTypes.slang`). `syntenyTiledInk.test.ts` pins tiles as
-  identical with the flag on and off, and should stay passing untouched by
-  anything reopened here.
+  is faded by its own width, and a whole floor each would re-inflate that product
+  (2.75x, measured in `syntenyTypes.slang`), so `thinWidthFade` gives a tile its
+  `ribbonShare` of the floor. `syntenyTiledInk.test.ts` pins the tiles of
+  a ribbon over a pixel wide as identical with the flag on and off.
 - **Every number here is arithmetic from the two files.** As in ADR-083, what is
   measured is the decision, not whether the faded hairball reads better than the
   unfaded one. Nobody has yet put the two pictures side by side, and that capture

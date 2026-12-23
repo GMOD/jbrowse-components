@@ -1,6 +1,10 @@
 import * as fillCurve from '../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/shaders/syntenyFillCurve.generated.ts'
 import * as fillStraight from '../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/shaders/syntenyFillStraight.generated.ts'
-import { sBlend } from '../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/shaders/syntenyTypes.js.generated.ts'
+import {
+  sBlend,
+  sBlendDeriv,
+  yCurveDeriv,
+} from '../../../plugins/linear-comparative-view/src/LinearSyntenyDisplay/shaders/syntenyTypes.js.generated.ts'
 import {
   KIND_BASE,
   KIND_BASE_TILE,
@@ -9,7 +13,7 @@ import {
 } from '../../../plugins/linear-comparative-view/src/LinearSyntenyRPC/syntenyKinds.ts'
 import { abgr, defineFixture, paintOver, rgba } from '../fixture.ts'
 
-import type { Shape } from '../fixture.ts'
+import type { Budget, Shape } from '../fixture.ts'
 
 const W = 240
 const H = 96
@@ -96,6 +100,52 @@ const overGround = (c: readonly [number, number, number], shade: number) =>
     number,
   ]
 
+// Ribbons 6 px wide crossing most of the frame in a short band, each cut into
+// three match tiles that meet edge to edge. In the middle of the band the first
+// is a third of a pixel thick, and the second, inverted, crosses there.
+const THIN_H = 24
+const thinRibbons: Ribbon[] = [
+  { top: [10, 16], bottom: [220, 226], kind: KIND_BASE, color: TOMATO },
+  { top: [150, 156], bottom: [96, 90], kind: KIND_BASE, color: BLUE },
+]
+const thirds = (r: Ribbon): Ribbon[] =>
+  [0, 1, 2].map(k => {
+    const cut = ([a, b]: Span): Span => [
+      a + ((b - a) * k) / 3,
+      a + ((b - a) * (k + 1)) / 3,
+    ]
+    return {
+      ...r,
+      top: cut(r.top),
+      bottom: cut(r.bottom),
+      kind: KIND_BASE_TILE,
+      cull: r,
+    }
+  })
+
+// A curved ribbon at full strength, with the thin fade off: its own shape, and
+// a 1 px band down its middle where it is thinner than that.
+function floored(r: Ribbon): Shape {
+  const run = (r.bottom[0] + r.bottom[1] - r.top[0] - r.top[1]) / 2
+  return {
+    color: rgba(r.color, DISPLAY_ALPHA),
+    inside: (x, y) => {
+      const t = curveParamAtY(y / THIN_H)
+      const s = sBlend(t)
+      const a = r.top[0] + (r.bottom[0] - r.top[0]) * s
+      const b = r.top[1] + (r.bottom[1] - r.top[1]) * s
+      const slope = (run * sBlendDeriv(t)) / (THIN_H * yCurveDeriv(t))
+      const half = Math.max(Math.abs(b - a), Math.hypot(1, slope)) / 2
+      return (
+        y >= 0 &&
+        y < THIN_H &&
+        x >= (a + b) / 2 - half &&
+        x < (a + b) / 2 + half
+      )
+    },
+  }
+}
+
 function shapeOf(r: Ribbon, curve: boolean): Shape {
   return {
     color:
@@ -120,8 +170,19 @@ function fixture(
   slang: string,
   mod: typeof fillCurve | typeof fillStraight,
   curve: boolean,
-  drawn: Ribbon[] = ribbons,
-  instances: Ribbon[] = drawn,
+  {
+    drawn = ribbons,
+    instances = drawn,
+    height = H,
+    scene = drawn.map(r => shapeOf(r, curve)),
+    budget = { max: 0.4, meanErr: 0.012 },
+  }: {
+    drawn?: Ribbon[]
+    instances?: Ribbon[]
+    height?: number
+    scene?: Shape[]
+    budget?: Budget
+  } = {},
 ) {
   return defineFixture({
     name,
@@ -129,7 +190,7 @@ function fixture(
     about,
     mod,
     width: W,
-    height: H,
+    height,
     count: instances.length,
     instances: {
       bp1: instances.map(r => r.top[0]),
@@ -145,8 +206,8 @@ function fixture(
       cullBp4: instances.map(r => (r.cull ?? r).bottom[0]),
     },
     uniforms: dpr => ({
-      resolution: [W, H] as [number, number],
-      height: H,
+      resolution: [W, height] as [number, number],
+      height,
       panPx0: 0,
       bpPerPxInv0: 1,
       panPx1: 0,
@@ -161,8 +222,8 @@ function fixture(
       ink: [0, 0, 0] as [number, number, number],
       hoveredStretch: [0, 0, 0, 0] as [number, number, number, number],
     }),
-    reference: paintOver(drawn.map(r => shapeOf(r, curve))),
-    budget: { max: 0.4, meanErr: 0.012 },
+    reference: paintOver(scene),
+    budget,
   })
 }
 
@@ -187,7 +248,19 @@ export default [
     'syntenyFillStraight.slang',
     fillStraight,
     false,
-    cullTiles.slice(0, 1),
-    cullTiles,
+    { drawn: cullTiles.slice(0, 1), instances: cullTiles },
+  ),
+  fixture(
+    'synteny-thin-tiled-curve',
+    'two 6 px ribbons cut into tiles, one slanted under a pixel thick and one inverted, with the thin fade off: each keeps a full-strength line through its middle',
+    'syntenyFillCurve.slang',
+    fillCurve,
+    true,
+    {
+      instances: thinRibbons.flatMap(thirds),
+      height: THIN_H,
+      scene: thinRibbons.map(floored),
+      budget: { max: 0.25, meanErr: 0.2 },
+    },
   ),
 ]

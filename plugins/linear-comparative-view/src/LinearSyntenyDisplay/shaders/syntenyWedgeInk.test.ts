@@ -45,7 +45,7 @@ function wedgeInk({ widthPx, shearPx, curve }: Wedge, taper: boolean) {
     const pfR = Math.hypot(1, (tip - x2) * slopeScale)
     const perpW = (xR - xL) / (0.5 * (pfL + pfR))
     const expand = Math.max(0.5 - 0.5 * perpW, 0)
-    const fade = taper ? thinWidthFade(perpW, KIND_CIGAR_D, false) : 1
+    const fade = taper ? thinWidthFade(perpW, KIND_CIGAR_D, 0, false) : 1
     for (let x = xL - 3 * pfL; x < xR + 3 * pfR; x += STEP) {
       drawn +=
         aaRamp((x - xL) / pfL + expand, 1) *

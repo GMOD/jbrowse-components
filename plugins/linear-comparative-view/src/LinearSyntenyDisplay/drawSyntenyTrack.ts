@@ -281,6 +281,7 @@ export function drawSyntenyTrack(
       drawCurves,
       kind,
       fadeThinAlignments,
+      cull,
     )
     if (thin) {
       style.stroke(ctx, r, g, b, fa * fade)

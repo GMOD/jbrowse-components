@@ -16,6 +16,7 @@ import {
   isInstanceInvisible,
   isMarkerKind,
   isTileKind,
+  ribbonShare,
   sBlend,
   thinWidthFade,
   yCurve,
@@ -168,7 +169,7 @@ function retiredWidthFade(perpW: number, applies: boolean) {
 test('thinWidthFade matches the max(perpW, floor) spelling it replaced', () => {
   for (const perpW of [0, 0.01, 0.14, 0.15, 0.16, 0.5, 0.999]) {
     for (const fadeThin of [false, true]) {
-      expect(thinWidthFade(perpW, KIND_BASE, fadeThin)).toBeCloseTo(
+      expect(thinWidthFade(perpW, KIND_BASE, 1, fadeThin)).toBeCloseTo(
         retiredWidthFade(perpW, fadeThin),
         7,
       )
@@ -179,48 +180,59 @@ test('thinWidthFade matches the max(perpW, floor) spelling it replaced', () => {
 test('the fade floors a hairline ribbon and caps at full opacity', () => {
   // Floor: a whole-genome PAF is almost entirely sub-pixel, and an unfloored
   // fade takes the whole view to nearly blank.
-  expect(thinWidthFade(0, KIND_BASE, true)).toBeCloseTo(0.15, 7)
-  expect(thinWidthFade(0.001, KIND_BASE, true)).toBeCloseTo(0.15, 7)
+  expect(thinWidthFade(0, KIND_BASE, 1, true)).toBeCloseTo(0.15, 7)
+  expect(thinWidthFade(0.001, KIND_BASE, 1, true)).toBeCloseTo(0.15, 7)
   // Cap: the shader calls this for wide ribbons too, where it must not brighten
   // them past 1. Canvas2D reaches it only below 1, so the cap is what lets the
   // two callers share one function.
-  expect(thinWidthFade(1, KIND_BASE, true)).toBe(1)
-  expect(thinWidthFade(50, KIND_BASE, true)).toBe(1)
+  expect(thinWidthFade(1, KIND_BASE, 1, true)).toBe(1)
+  expect(thinWidthFade(50, KIND_BASE, 1, true)).toBe(1)
 })
 
 test('a marker tick takes no fade at all', () => {
   for (const fadeThin of [false, true]) {
-    expect(thinWidthFade(0.01, KIND_MARKER, fadeThin)).toBe(1)
+    expect(thinWidthFade(0.01, KIND_MARKER, 1, fadeThin)).toBe(1)
+  }
+})
+
+// How much of a ribbon's floor each kind keeps. N tiles packed a perpendicular
+// width apart, every one of them drawn over a 1px minimum footprint, must
+// composite to no more ink than the one ribbon they partition.
+test('a share is a tile’s part of its feature’s width, all of an untiled ribbon and none of an indel', () => {
+  expect(ribbonShare(KIND_BASE_TILE, 2, 2, 8, 8)).toBe(0.25)
+  // Signed: an inverted feature's bottom row runs backwards.
+  expect(ribbonShare(KIND_BASE_TILE, 2, -2, 8, -8)).toBe(0.25)
+  // An alignment with no indel to draw is one tile.
+  expect(ribbonShare(KIND_BASE_TILE, 3, 3, 3, 3)).toBe(1)
+  // Float32 can take a far-off block's width to nothing.
+  expect(ribbonShare(KIND_BASE, 0, 0, 0, 0)).toBe(1)
+  for (const kind of [KIND_CIGAR_I, KIND_CIGAR_D, KIND_CIGAR_N]) {
+    expect(ribbonShare(kind, 2, 0, 8, 8)).toBe(0)
   }
 })
 
 test('an indel fades by its own width, unfloored and unswitchable', () => {
-  for (const kind of [KIND_CIGAR_I, KIND_CIGAR_D, KIND_CIGAR_N]) {
-    for (const fadeThin of [false, true]) {
-      expect(thinWidthFade(0.4, kind, fadeThin)).toBeCloseTo(0.4, 7)
-      expect(thinWidthFade(0.01, kind, fadeThin)).toBeCloseTo(0.01, 7)
-      expect(thinWidthFade(9, kind, fadeThin)).toBe(1)
-    }
+  for (const fadeThin of [false, true]) {
+    expect(thinWidthFade(0.4, KIND_CIGAR_D, 0, fadeThin)).toBeCloseTo(0.4, 7)
+    expect(thinWidthFade(0.01, KIND_CIGAR_D, 0, fadeThin)).toBeCloseTo(0.01, 7)
+    expect(thinWidthFade(9, KIND_CIGAR_D, 0, fadeThin)).toBe(1)
   }
 })
 
-// The three things that separate a match tile from the whole-span base it is
-// otherwise painted as. Each is what stops N tiles packed a perpendicular width
-// apart, every one of them drawn over a 1px minimum footprint, from compositing
-// to more ink than the one ribbon they partition.
-test('a match tile fades by its own width, unfloored and unswitchable', () => {
-  // Unswitchable: the display toggle is about whether each ALIGNMENT is drawn
-  // at full alpha, and a tile is not an alignment.
+test('a match tile fades by its own width, down to its share of the ribbon’s floor', () => {
   for (const fadeThin of [false, true]) {
-    expect(thinWidthFade(0.4, KIND_BASE_TILE, fadeThin)).toBeCloseTo(0.4, 7)
+    // One of 40 across a wide ribbon: its share is far under its width.
+    expect(thinWidthFade(0.4, KIND_BASE_TILE, 0.025, fadeThin)).toBeCloseTo(
+      0.4,
+      7,
+    )
+    expect(thinWidthFade(9, KIND_BASE_TILE, 0.5, fadeThin)).toBe(1)
+    // The tiles of a vanishing ribbon keep what the ribbon would.
+    expect(4 * thinWidthFade(0, KIND_BASE_TILE, 0.25, fadeThin)).toBeCloseTo(
+      thinWidthFade(0, KIND_BASE, 1, fadeThin),
+      7,
+    )
   }
-  // Unfloored: a whole-ribbon floor keeps a lone hairline locatable, and a tile
-  // is locatable through its neighbours. Floored, 20 of these per pixel would
-  // stack to 2.3x the ink of the ribbon they tile.
-  expect(thinWidthFade(0.05, KIND_BASE_TILE, true)).toBeCloseTo(0.05, 7)
-  // Capped like every other kind — a tile wide enough to fill a pixel is a
-  // plain fill, and must not be brightened past it.
-  expect(thinWidthFade(9, KIND_BASE_TILE, true)).toBe(1)
 })
 
 test('the tile kind is its own kind, not a CIGAR or marker one', () => {

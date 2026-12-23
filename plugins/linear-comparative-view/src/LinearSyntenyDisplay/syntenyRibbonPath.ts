@@ -2,6 +2,7 @@ import { instancePlacements } from '@jbrowse/synteny-core'
 
 import {
   markerTravelsTooFar,
+  ribbonShare,
   spanOutsideBand,
   thinWidthFade,
 } from './shaders/syntenyTypes.js.generated.ts'
@@ -317,7 +318,7 @@ function chordPerpFactor(c: ProjectedCorners, height: number) {
 // traces the true silhouette, pinch included, where the stroke branch replaces
 // the whole shape with a 1px line. The remaining gap is a curve's sub-pixel
 // pinch with the thin fade off: the fill inks its true width there, where the
-// GPU holds an untiled ribbon to a full-strength 1px band.
+// GPU holds the ribbon to a full-strength 1px band.
 export function ribbonMaxPerpWidth(
   c: ProjectedCorners,
   height: number,
@@ -331,19 +332,38 @@ export function ribbonMaxPerpWidth(
 // `thinWidthFade` of its mean thickness, so an indel, a wedge narrowing to
 // nothing at one end, inks its area. A fill of one would taper, but Chrome's GPU
 // raster samples a sliver that thin as a row of dots.
+// `cull` is the feature base a match tile is a share of (`projectCullCorners`).
+// A tile takes its share only where that base is a centerline too. A base a
+// pixel wide anywhere fills at its true width, so its tiles ink theirs.
 export function ribbonThinFade(
   c: ProjectedCorners,
   height: number,
   isCurve: boolean,
   kind: number,
   fadeThin: boolean,
+  cull = c,
 ) {
   const thin = ribbonMaxPerpWidth(c, height, isCurve) < 1
-  const meanWidth = (Math.abs(c.sx2 - c.sx1) + Math.abs(c.sx3 - c.sx4)) / 2
+  const wholeThin = ribbonMaxPerpWidth(cull, height, isCurve) < 1
+  const top = c.sx2 - c.sx1
+  const bottom = c.sx3 - c.sx4
   return {
     thin,
     fade: thin
-      ? thinWidthFade(meanWidth / chordPerpFactor(c, height), kind, fadeThin)
+      ? thinWidthFade(
+          (Math.abs(top) + Math.abs(bottom)) / 2 / chordPerpFactor(c, height),
+          kind,
+          wholeThin
+            ? ribbonShare(
+                kind,
+                top,
+                bottom,
+                cull.sx2 - cull.sx1,
+                cull.sx3 - cull.sx4,
+              )
+            : 0,
+          fadeThin,
+        )
       : 1,
   }
 }

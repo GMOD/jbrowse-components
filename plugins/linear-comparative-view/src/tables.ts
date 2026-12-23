@@ -639,7 +639,7 @@ export async function syntenyTables(
     drawn.add(instanceFeatureIdx[i]!)
     const { thin, fade } = marker
       ? { thin: true, fade: 1 }
-      : ribbonThinFade(corners, height, curves, kind, fadeThin)
+      : ribbonThinFade(corners, height, curves, kind, fadeThin, cull)
     const { r, g, b, a } = resolveInstanceFill(
       packed,
       isCigarKind(kind),

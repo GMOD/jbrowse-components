@@ -20,7 +20,7 @@
 // The kind predicates are pure scalar decisions the Canvas2D renderer and the
 // CPU pick engine must make identically; both import the generated twins rather
 // than re-spelling the thresholds (adr-051).
-//! js-export: hoverLevel, isInstanceInvisible, isCigarKind, isMarkerKind, isTileKind, spanOutsideBand, markerTravelsTooFar, fillShade, hoverDarken, thinWidthFade, sBlend, sBlendDeriv, yCurve, yCurveDeriv
+//! js-export: hoverLevel, isInstanceInvisible, isCigarKind, isMarkerKind, isTileKind, spanOutsideBand, markerTravelsTooFar, fillShade, hoverDarken, ribbonShare, thinWidthFade, sBlend, sBlendDeriv, yCurve, yCurveDeriv
 //! oracle-skip: perpCoverage — each pf is an edge's sqrt(1 + slope²), never under 1, and the probe's 0.25 beside -100.5 cancels in 0.5 * (pfL + pfR), so a 65536 px edge's float32 rounding is amplified past the slack; no twin is emitted for it (js-skip), so the skip costs only emitter coverage
 //! export-consts: KIND_CIGAR_MIN, KIND_MARKER, KIND_BASE_TILE, STROKE_ALPHA
 //! js-skip: vertCoverage — the top/bottom antialiasing ramp, measured per fragment; Canvas2D gets its edge AA from the rasterizer
@@ -79,12 +79,12 @@ public bool isMarkerKind(float kind) { return abs(kind - KIND_MARKER) < 0.5; }
 // One match segment of a TILED ribbon. Transparent-indel mode paints a feature
 // as one quad per match segment instead of one full-span base, so the indels
 // between them stay see-through — `cigarSegmentKind` in buildSyntenyGeometry.ts
-// is what emits these. Colored as KIND_BASE, but its width fade is a density
-// term rather than a display option (see thinWidthFade).
+// is what emits these. Colored as KIND_BASE, and fades as its share of one (see
+// thinWidthFade).
 public static const float KIND_BASE_TILE = 1.0;
 public bool isTileKind(float kind) { return abs(kind - KIND_BASE_TILE) < 0.5; }
 
-// Floor for the density-honest sub-pixel fade below (widthFade). Without a
+// Floor for the density-honest sub-pixel fade below (thinWidthFade). Without a
 // floor, a whole-genome view with no length filter (e.g. a raw
 // minimap2 PAF) is almost entirely sub-pixel-thin, so every ribbon fades
 // toward zero and overlap accumulation never catches up — the view goes
@@ -92,47 +92,46 @@ public bool isTileKind(float kind) { return abs(kind - KIND_BASE_TILE) < 0.5; }
 // faintly locatable; dense overlaps still read brighter via alpha blend.
 public static const float WIDTH_FADE_FLOOR = 0.15;
 
-// The fade curve itself, as both backends apply it: identity unless the ribbon
-// is a fadeable one, then its perpendicular width capped at 1.
+// How much of a whole ribbon an instance stands for: all of one drawn as a
+// single quad, a match tile's part of its feature's width, and none for an
+// indel. `top`/`bottom` are the instance's horizontal widths on the two rows,
+// `baseTop`/`baseBottom` its feature base's.
+public float ribbonShare(float kind, float top, float bottom, float baseTop,
+                         float baseBottom) {
+  float part = abs(top) + abs(bottom);
+  float whole = abs(baseTop) + abs(baseBottom);
+  return isCigarKind(kind) ? 0.0
+       : isTileKind(kind) && part < whole ? part / whole
+       : 1.0;
+}
+
+// The fade curve itself, as both backends apply it: a ribbon's perpendicular
+// width, held between a floor and 1. An untiled ribbon's floor is
+// WIDTH_FADE_FLOOR while thin alignments fade, and 1, no fade, while they do
+// not; an instance keeps its `share` of it (ribbonShare).
 //
-// A TILE fades unconditionally and with NO floor, and both differences are
-// arithmetic rather than taste. A sub-pixel ribbon paints a 1px band it does
-// not fill (perpCoverage's `expand`, and the Canvas2D centerline stroke that
-// stands in for it), so its alpha has to carry the width the band overstates —
-// that is what the fade is. For an untiled ribbon each feature lays down one
-// such band, so leaving the fade off just means "every alignment at full
-// alpha", which is a look someone can want. A tiled feature lays down one per
-// match segment, packed a perpendicular width apart, so the SAME 1px minimum
-// makes them overlap each other: at full alpha, N tiles per pixel composite to
-// 1-(1-a)^N instead of a. Measured on a ribbon sheared 9x its own height, that
-// was 2.75x the ink of the same feature in colored-indel mode, which reads as
-// the fans going dark on nothing but a change of CIGAR display mode.
+// A sub-pixel ribbon paints a 1px band it does not fill (perpCoverage's
+// `expand`, and the Canvas2D centerline stroke that stands in for it), so its
+// alpha has to carry the width the band overstates. An untiled feature lays
+// down one such band and a tiled one a band per match segment, packed a
+// perpendicular width apart, so at full alpha N TILES per pixel composite to
+// 1-(1-a)^N instead of a: 2.75x the ink of the same feature in colored-indel
+// mode, on a ribbon sheared 9x its own height. Faded by width, tiles over a
+// pixel add back up to just under `a`. Where the whole ribbon is under a pixel,
+// sheared or at an inversion's crossing, the shares add up to the matched part
+// of the floor an untiled one keeps: a gap takes its part out, and how finely a
+// CIGAR cuts the rest does not change how strongly it reads.
 //
-// Fading each tile by its own width is what makes them add back up: N tiles of
-// width w over one pixel composite to 1-(1-w*a)^(1/w), just under `a`, at any
-// w. The FLOOR is what would break that again — it is there so a lone thin
-// ribbon stays locatable rather than fading toward invisible, and a tile is
-// locatable through the ribbon its neighbours build, so below the floor it
-// would only re-inflate the same product (0.05px tiles: 20 per pixel at a
-// floored 0.15 each, 2.3x). So the floor stays a whole-ribbon affordance.
-//
-// AN INDEL FADES THE SAME WAY, for its own reason. An insertion or deletion is
-// interbase: a wedge between two things that narrows to nothing at one end, so
-// part of every one is under a pixel wide at any zoom. Held at full strength
-// that part is a hairline, over a third or more of the band's height in curve
-// mode where the width leaves zero quadratically. By its width it vanishes
-// into the tip, which is the coverage a path fill gives the same shape.
-//
-// The kind is passed rather than a precomputed bool because the two callers
-// otherwise reach these three cases by different routes — the fragment shader
-// has the kind it was handed, while Canvas2D has already `continue`d past
-// markers — and this is the decision, not the conversion (adr-051).
-public float thinWidthFade(float perpW, float kind, bool fadeThinAlignments) {
-  if (isTileKind(kind) || isCigarKind(kind)) {
-    return min(perpW, 1.0);
-  }
-  bool applies = !isMarkerKind(kind) && fadeThinAlignments;
-  return applies ? clamp(perpW, WIDTH_FADE_FLOOR, 1.0) : 1.0;
+// AN INDEL has no floor. An insertion or deletion is interbase: a wedge between
+// two things that narrows to nothing at one end, so part of every one is under
+// a pixel wide at any zoom. Held at full strength that part is a hairline, over
+// a third or more of the band's height in curve mode where the width leaves
+// zero quadratically. By its width it vanishes into the tip, which is the
+// coverage a path fill gives the same shape.
+public float thinWidthFade(float perpW, float kind, float share,
+                           bool fadeThinAlignments) {
+  float least = share * (fadeThinAlignments ? WIDTH_FADE_FLOOR : 1.0);
+  return clamp(perpW, isMarkerKind(kind) ? 1.0 : least, 1.0);
 }
 
 // Per-view `panPx` + `bpPerPxInv`. `panPx = (base - offsetPx*bpPerPx)/bpPerPx`
@@ -402,10 +401,10 @@ public float curveParamAtY(float yLocal, Uniforms u) {
 }
 
 // Perpendicular coverage for a fill fragment at screen X `x`. `edge0`/`edge1`
-// are the two ribbon edges at this y (screen X); `pf0`/`pf1` are EACH edge's own
-// slope foreshortening (sqrt(1+slope²) of that edge's tangent, not the
-// centerline's). `kind` and `fadeThin` are what thinWidthFade reads to decide
-// how much of a fade this fragment's ribbon takes.
+// are the two ribbon edges at this y (screen X); `pf0`/`pf1` are EACH edge's
+// own slope foreshortening (sqrt(1+slope²) of that edge's tangent, not the
+// centerline's). `kind`, `share` and `fadeThin` are what thinWidthFade reads to
+// decide how much of a fade this fragment's ribbon takes.
 //
 // Using per-edge slopes is the fix for boundary fuzz on curved ribbons: the old
 // model measured distance from the centerline with one shared perpFactor, but
@@ -415,7 +414,7 @@ public float curveParamAtY(float yLocal, Uniforms u) {
 // opaque base in colored mode). Measuring each edge's own signed perpendicular
 // distance keeps the transition ~1px on both edges regardless of curvature.
 float perpCoverage(float x, float edge0, float edge1, float pf0, float pf1,
-                   float kind, bool fadeThin, float dpr) {
+                   float kind, float share, bool fadeThin, float dpr) {
   float xL = min(edge0, edge1);
   float xR = max(edge0, edge1);
   float pfL = (edge0 <= edge1) ? pf0 : pf1;
@@ -435,7 +434,7 @@ float perpCoverage(float x, float edge0, float edge1, float pf0, float pf1,
   // here and the whole-ribbon one Canvas2D measures from the corners are
   // deliberately different quantities; the fade curve applied to them is not,
   // so only that is shared.
-  float widthFade = thinWidthFade(perpW, kind, fadeThin);
+  float widthFade = thinWidthFade(perpW, kind, share, fadeThin);
   // Per-edge AA, one output pixel each. dL/dR are
   // constructed as TRUE perpendicular distances — each divided by its own edge's
   // foreshortening — so the ramp width is a known constant at every slope rather
@@ -648,6 +647,8 @@ public struct FillVsOut {
   // The raw KIND tag, so the fragment calls isCigarKind/isMarkerKind instead of
   // each pass re-spelling them as separate float flags.
   public nointerpolation float kind : COLOR4;
+  // This instance's ribbonShare.
+  public nointerpolation float share : COLOR5;
 };
 
 // Vertex prologue: fills everything independent of the pass's geometry and
@@ -666,6 +667,7 @@ public bool fillVsBegin(Instance inst, Uniforms u, out FillVsOut o,
   o.corners = float4(0.0);
   o.localPos = float2(0.0);
   o.kind = inst.kind;
+  o.share = 1.0;
   c = computeCorners(float4(inst.bp1, inst.bp2, inst.bp3, inst.bp4), u);
   float4 cull = computeCorners(
     float4(inst.cullBp1, inst.cullBp2, inst.cullBp3, inst.cullBp4), u);
@@ -675,6 +677,8 @@ public bool fillVsBegin(Instance inst, Uniforms u, out FillVsOut o,
     return false;
   }
   o.corners = c;
+  o.share = ribbonShare(inst.kind, c.y - c.x, c.z - c.w, cull.y - cull.x,
+                        cull.z - cull.w);
   return true;
 }
 
@@ -700,7 +704,7 @@ public float4 fillFs(FillVsOut i, float s, float sd, float dydt, Uniforms u) {
   float dpr = u.devicePixelRatio;
   float coverage =
     perpCoverage(i.localPos.x, e.edge0, e.edge1, e.pf0, e.pf1, i.kind,
-                 u.fadeThinAlignments >= 0.5, dpr)
+                 i.share, u.fadeThinAlignments >= 0.5, dpr)
     * vertCoverage(i.localPos.y, u.height, dpr);
   if (coverage <= 0.0) {
     discard;

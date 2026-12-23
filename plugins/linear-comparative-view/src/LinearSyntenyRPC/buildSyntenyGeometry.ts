@@ -620,8 +620,8 @@ export function buildSyntenyGeometry({
   // A match tile is KIND_BASE_TILE rather than KIND_BASE, which paints the same
   // and fades differently: a tile is one of many packed a perpendicular width
   // apart, so the renderers' 1px minimum footprint makes them overlap unless
-  // each carries its own width in its alpha. thinWidthFade is where that is
-  // spelled out.
+  // each carries its part of the ribbon in its alpha. thinWidthFade is where
+  // that is spelled out.
   function cigarSegmentKind(op: number, tiled: boolean) {
     const isIndel = ((1 << op) & CIGAR_INDEL_MASK) !== 0
     return op === CIGAR_UNALIGNED
