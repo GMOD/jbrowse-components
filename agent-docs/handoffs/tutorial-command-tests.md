@@ -15,7 +15,7 @@ seconds.
 
 ## What is left
 
-A command with a `<!-- from: scripts/build_x.sh -->` marker has its tools and
+A command with a `<!-- from: scripts/build_<page>.sh -->` marker has its tools and
 flags checked against that script. One without has no check at all, so pages with
 many of those come first. List both counts, unmarked first:
 
