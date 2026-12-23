@@ -2658,6 +2658,16 @@ describe('TrackInit with display configuration', () => {
     model.setScrollPortExcess(-30)
     model.fitTracksToWindow()
     expect(model.trackHeights).toBe(before - 20)
+    // nor does it count as a height set by hand
+    expect(
+      model.tracks.map((t: any) => t.activeDisplay.heightHeld),
+    ).not.toContain(true)
+
+    const [first] = model.tracks
+    first!.setPinned(true)
+    expect(model.unpinnedTracksHeight).toBe(
+      model.trackHeightsWithChrome - model.stackHeight([first!]),
+    )
   })
 
   // A track already shown used to keep its settings: launching it again with

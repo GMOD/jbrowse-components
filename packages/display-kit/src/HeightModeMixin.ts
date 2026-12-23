@@ -89,6 +89,7 @@ export function fitTargetHeightViews(self: { allottedHeight: number }) {
  */
 export function grownHeightViews(self: {
   autoHeight: boolean
+  fitHeight?: number
   fitTargetHeight: number
   growMaxHeight: number
   growTargetHeight: number
@@ -119,7 +120,7 @@ export function grownHeightViews(self: {
      */
     get height(): number {
       return self.autoHeight && self.hostInitialized
-        ? this.grownHeight
+        ? Math.min(this.grownHeight, self.fitHeight ?? Infinity)
         : self.fitTargetHeight
     },
   }
@@ -159,6 +160,20 @@ export default function HeightModeMixin() {
   return types
     .compose('HeightModeMixin', TrackHeightMixin(), types.model({}))
     .views(self => heightModeViews(confNode(self)))
+    .views(self => ({
+      /**
+       * #getter
+       * Grow lays out as if the window fit were off and scrolls inside the cut
+       * height: a layout following the cut would change the height it asks
+       * for. Overrides `TrackHeightMixin.allottedHeight`.
+       */
+      get allottedHeight(): number {
+        const own = self.hostHeight ?? self.configuredHeight
+        return self.autoHeight || self.hostHeight !== undefined
+          ? own
+          : Math.min(own, self.fitHeight ?? Infinity)
+      },
+    }))
     .views(self => fitTargetHeightViews(self))
     .views(self => ({
       /**
@@ -187,6 +202,20 @@ export default function HeightModeMixin() {
       },
     }))
     .views(self => grownHeightViews(self))
+    .views(self => ({
+      /**
+       * #getter
+       * `grow` wants its content's height, the other modes the slot's.
+       * Overrides `TrackHeightMixin.unfittedHeight`.
+       */
+      get unfittedHeight(): number | undefined {
+        return self.hostHeight !== undefined
+          ? undefined
+          : self.autoHeight && self.hostInitialized
+            ? self.grownHeight
+            : self.configuredHeight
+      },
+    }))
     .actions(self => ({
       /**
        * #action
@@ -210,6 +239,8 @@ export default function HeightModeMixin() {
         // can fire (the reaction's exits are the ones that need the init guard).
         if (self.autoHeight && mode !== 'grow') {
           self.setHeight(self.grownHeight)
+          // a mode switch is not a height set by hand
+          self.releaseHeight()
         }
         setConf(confNode(self), 'heightMode', mode)
         if (mode !== 'fixed') {
@@ -229,9 +260,7 @@ export default function HeightModeMixin() {
        * Overrides `TrackHeightMixin.resizeHeight`.
        */
       resizeHeight(distance: number) {
-        const displayed = self.autoHeight
-          ? self.grownHeight
-          : self.fitTargetHeight
+        const displayed = self.height
         if (self.autoHeight) {
           self.setHeightMode('fixed')
         }
@@ -275,6 +304,7 @@ export function installGrowExitBake(
     grownHeight: number
     configuredHeight: number
     setHeight: (height: number) => number
+    releaseHeight: () => void
   },
 ): IReactionDisposer {
   const view = () => containingHost(self)
@@ -293,6 +323,7 @@ export function installGrowExitBake(
         curr.slot === prev.slot
       ) {
         self.setHeight(prev.grown)
+        self.releaseHeight()
       }
     },
     { name: 'GrowExitBake' },

@@ -154,6 +154,7 @@ export function drawnLaneViews(self: DrawnLaneHost) {
 /** What {@link sectionViews} reads: the lanes, their bands and the row pitch. */
 export interface SectionHost {
   drawnLanes: AlignmentLane[]
+  laneBandsInput: LaneBandsInput
   drawnLaneBandsInput: LaneBandsInput
   bandHeights: LaneBandHeights
   rowHeight: number
@@ -182,6 +183,19 @@ export function sectionViews(self: SectionHost) {
           : self.laneSlot,
         bandHeights: self.bandHeights,
       })
+    },
+
+    /**
+     * #getter
+     * How tall `sections` stacks with the pileup showing and no window fit,
+     * which is what `grow` asks for: read off the drawn stack, a cut would
+     * lower the height asked for and the next cut with it.
+     */
+    get unfittedContentHeight() {
+      return computeStackedSections(self.drawnLanes, self.laneBandsInput, {
+        rowHeight: self.rowHeight,
+        minSectionHeight: self.minSectionHeight,
+      }).contentHeight
     },
   }
 }

@@ -1159,6 +1159,9 @@ interface RecordsTrackHeightHost {
   hostInitialized: boolean
   grownHeight: number
   fitTargetHeight: number
+  fitHeight?: number
+  hostHeight?: number
+  configuredHeight: number
   topBands: RecordsLayout['topBands']
 }
 
@@ -1197,8 +1200,33 @@ export function recordsTrackHeightViews(self: RecordsTrackHeightHost) {
       return this.rowsHidden
         ? self.topBands.bottom
         : self.autoHeight && self.hostInitialized
-          ? self.grownHeight
+          ? Math.min(self.grownHeight, self.fitHeight ?? Infinity)
           : self.fitTargetHeight
+    },
+    /**
+     * #getter
+     * Undefined with the rows hidden, where the records band sizes the track.
+     * Overrides `HeightModeMixin.unfittedHeight`.
+     */
+    get unfittedHeight(): number | undefined {
+      return this.rowsHidden || self.hostHeight !== undefined
+        ? undefined
+        : self.recordsOnly && self.autoHeight && self.hostInitialized
+          ? self.grownHeight
+          : self.configuredHeight
+    },
+    /**
+     * #getter
+     * Over genotype rows `grow` keeps the slot's height, so the rows and the
+     * band divide the cut one as in the other modes. Overrides
+     * `HeightModeMixin.allottedHeight`.
+     */
+    get allottedHeight(): number {
+      const own = self.hostHeight ?? self.configuredHeight
+      return self.hostHeight !== undefined ||
+        (self.recordsOnly && self.autoHeight)
+        ? own
+        : Math.min(own, self.fitHeight ?? Infinity)
     },
   }
 }

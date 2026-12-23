@@ -602,3 +602,22 @@ describe('a picked color field', () => {
     expect(display.paintedDomain).toEqual([])
   })
 })
+
+test('the window fit sizes the track over its rows, not a hidden-rows band', () => {
+  const { display } = recordsDisplayAt(FEW, 10, {})
+  expect(display.unfittedHeight).toBe(display.configuredHeight)
+  display.setFitHeight(90)
+  expect(display.height).toBe(90)
+  // grow keeps the slot over rows, so it is cut and asks as the others do
+  display.setHeightMode('grow')
+  display.setFitHeight(90)
+  expect(display.height).toBe(90)
+  expect(display.fitTargetHeight).toBe(90)
+  expect(display.unfittedHeight).toBe(display.configuredHeight)
+
+  const { display: hidden } = recordsDisplayAt(FEW, 10, {}, true, {
+    genotypes: { show: false },
+  })
+  expect(hidden.rowsHidden).toBe(true)
+  expect(hidden.unfittedHeight).toBeUndefined()
+})

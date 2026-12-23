@@ -10,31 +10,24 @@ shrinking footprint beats making nested scroll nicer. Rank: everything fits;
 summarized until it fits; scroll, made clean. Plain wheel, zoom and horizontal
 pan are already separated (`wheelZoom.ts`, `scrollLatch.ts`), and per-track
 scroll is synthetic on purpose, since native overflow gave double, flickering
-scrollbars. The number it waits on: which nesting users actually hit.
+scrollbars. The number it waits on: which nesting users actually hit. A proxy,
+26 figure live links at 1440 x 789 (2026-12-22): 13 ran past the window, 8 of
+the 10 with four or more tracks, and 2 had a track scrolling its content.
 
-## Lever A: a view-level height allocator
+## Lever A: a height allocator
 
-Heights are bottom-up (`trackHeight(t)` in `LinearGenomeView/model.ts`); "Fit
-tracks to window" (`fitTracksToWindow`, `jb.fitToWindow`) shrinks the stack
-once, on request. Open is the reactive version: a budget split max-min fairly,
-so a 2-row gene track keeps its height and deep pileups share the deficit and
-scroll. `trackHeight()` becomes
-`allocations.get(track.id) ?? track.displays[0].height`, one view-level computed.
-
-- **The budget is opt-in.** An embedded view lives in a grow-to-content
-  container, so an unset budget keeps the bottom-up layout.
-- **Natural height must be the unconstrained content height**, never derived
-  from the allocated one, or a fit-scaling display oscillates. It arrives async.
-- **Every consumer reads one resolved getter**, SVG export included.
-- **A dragged height is a constraint**, compressed last or not at all.
-
-Cheapest de-risk: the computed behind an opt-in `viewHeight`, watched for
-settling. LGV only; dotplot and synteny are two genome axes.
+Built as `useFitTracks` in `packages/app-core/src/ui/App`, one split per scroll
+port. Left out: synteny bands, dotplots and circular views keep the height they
+store, since theirs has no unsaved counterpart.
 
 ## Lever B: reclaim chrome
 
 Label bars, headers, handles and gaps are paid per track with no information
-lost by thinning them.
+lost by thinning them. With the tracks fitted this is what is left to win: in a
+seven-track session on a 789 px window the tracks get 340 px, the labels 218 and
+the pinned headers 113. Candidates: fold the view title bar into the controls
+row when one view is open (28 px), and draw the offset label with a hairline in
+place of its shadow, which is what its 8 px bottom margin clears.
 
 ## Lever C: below `collapsed`
 

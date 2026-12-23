@@ -31,3 +31,22 @@ export function sessionOverflowInPage(): number {
   }
   return most
 }
+
+/**
+ * Turns off the fit that draws tracks shorter to keep them in the window, and
+ * says whether it was on. Serialized into the page, which may be a release
+ * without it.
+ */
+export function unfitTracksInPage(): boolean {
+  const { JBrowseSession: session } = window as unknown as {
+    JBrowseSession?: {
+      getPreference?: (key: string) => unknown
+      setPreferenceOverride?: (key: string, value: unknown) => void
+    }
+  }
+  const on = session?.getPreference?.('fitTracksToWindow') === true
+  if (on) {
+    session.setPreferenceOverride?.('fitTracksToWindow', false)
+  }
+  return on
+}

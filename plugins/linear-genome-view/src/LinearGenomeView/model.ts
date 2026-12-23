@@ -1029,6 +1029,22 @@ export function stateModelFactory(pluginManager: PluginManager) {
       },
 
       /**
+       * #method
+       * Rendered height of a run of tracks, their labels, gaps and handles
+       * included
+       */
+      stackHeight(tracks: readonly (typeof self.tracks)[number][]) {
+        return sum(
+          tracks.map(
+            t =>
+              this.trackHeight(t) +
+              this.trackLabelBand(t) +
+              this.trackChromeHeight,
+          ),
+        )
+      },
+
+      /**
        * #getter
        */
       get trackHeights() {
@@ -1039,11 +1055,15 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #getter
        */
       get trackHeightsWithChrome() {
-        return (
-          this.trackHeights +
-          self.tracks.length * this.trackChromeHeight +
-          sum(self.tracks.map(t => this.trackLabelBand(t)))
-        )
+        return this.stackHeight(self.tracks)
+      },
+
+      /**
+       * #getter
+       * What the unpinned tracks take below the pinned ones
+       */
+      get unpinnedTracksHeight() {
+        return this.stackHeight(self.unpinnedTracks)
       },
 
       /**
@@ -1550,6 +1570,9 @@ export function stateModelFactory(pluginManager: PluginManager) {
       fitTracksToWindow() {
         if (self.scrollPortExcess) {
           self.resizeTracks(-self.scrollPortExcess)
+          for (const track of self.tracks) {
+            track.activeDisplay.releaseHeight?.()
+          }
         }
       },
       /**

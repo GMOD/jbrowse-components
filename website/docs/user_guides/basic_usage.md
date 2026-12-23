@@ -53,6 +53,10 @@ Drag the six-dot handle on a track label up or down.
   gives or takes in proportion to its height, so tall tracks move the most.
   While the view is taller than the window, the bar stays at the bottom of the
   window.
+- **Kept fitted:** when the tracks would run past the bottom of the window, they
+  draw shorter so the page does not scroll, down to 40 px each. A track you
+  resize by hand keeps its size. To draw every track at its full height, turn
+  off **Keep tracks fitted to the window** under **Tools → Preferences**.
 - **Fit to the window:** double-click that bar, or pick **Fit tracks to window**
   in the view's hamburger menu, to size the tracks so the view fills the window.
 

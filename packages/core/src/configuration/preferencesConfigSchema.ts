@@ -51,6 +51,18 @@ export function PreferencesConfigSchemaFactory() {
         defaultValue: true,
       },
       /**
+       * #slot configuration.preferences.fitTracksToWindow
+       * when true (the default), tracks taller than the window has room for
+       * draw shorter, so the views fit without scrolling the page. A track
+       * keeps the height its config or session gives it, and draws at it again
+       * once there is room. No track draws below 40 px to fit, and one resized
+       * by hand keeps its size.
+       */
+      fitTracksToWindow: {
+        type: 'boolean',
+        defaultValue: true,
+      },
+      /**
        * #slot configuration.preferences.numberGrouping
        * when true (the default), numbers are displayed with thousand separators
        * (`chr1:1,234,567`). Turn it off to display them without separators, for

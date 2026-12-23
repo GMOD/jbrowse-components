@@ -231,3 +231,48 @@ const heightModePin: HostChecksSlotNames<HeightModeHost> = true
 test('both height mixins check the slot names they read', () => {
   expect([trackHeightPin, heightModePin]).toEqual([true, true])
 })
+
+test('the window fit caps the drawn height and leaves the slot', () => {
+  const m = create()
+  m.setFitHeight(60)
+  expect(m.height).toBe(60)
+  expect(m.unfittedHeight).toBe(100)
+  expect(m.configuration.height).toBe(100)
+  m.setFitHeight(400)
+  expect(m.height).toBe(100)
+})
+
+test('a height set by hand is held, starting from the fitted one', () => {
+  const m = create()
+  m.setFitHeight(60)
+  m.resizeHeight(10)
+  expect(m.height).toBe(70)
+  expect(m.heightHeld).toBe(true)
+  m.releaseHeight()
+  expect(m.heightHeld).toBe(false)
+})
+
+test('a display its host sizes is not the window fit’s to size', () => {
+  const m = create()
+  m.setHostHeight(80)
+  m.setFitHeight(60)
+  expect(m.height).toBe(80)
+  expect(m.unfittedHeight).toBeUndefined()
+})
+
+test('grow asks for its content height whatever the window fit gives it', () => {
+  const display = mount()
+  expect(display.unfittedHeight).toBe(300)
+  display.setFitHeight(120)
+  expect(display.height).toBe(120)
+  expect(display.unfittedHeight).toBe(300)
+  expect(display.fitTargetHeight).toBe(100)
+})
+
+test('leaving grow bakes the content height without holding it', () => {
+  const display = mount()
+  display.setFitHeight(120)
+  display.setHeightMode('fixed')
+  expect(display.configuration.height).toBe(300)
+  expect(display.heightHeld).toBe(false)
+})

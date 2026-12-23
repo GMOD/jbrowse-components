@@ -9,6 +9,7 @@ import { observer } from 'mobx-react'
 
 import ViewContainer from './ViewContainer.tsx'
 import ZoomConnector from './ZoomConnector.tsx'
+import { useFitTracks } from './useFitTracks.ts'
 
 import type { WorkspaceSessionType } from './types.ts'
 import type { AbstractViewModel } from '@jbrowse/core/util'
@@ -31,6 +32,11 @@ import type { AbstractViewModel } from '@jbrowse/core/util'
 const MAX_OVERSCROLL = 300
 
 const useStyles = makeStyles()({
+  // holds the first and last view's margins, so its height is what the views
+  // take of the port
+  views: {
+    display: 'flow-root',
+  },
   // trailing space so the last view can scroll up past the bottom of a
   // container that would otherwise clip its lower edge.
   //
@@ -54,6 +60,7 @@ const ViewStack = observer(function ViewStack({
   const { classes } = useStyles()
   const viewsRef = useRef<HTMLDivElement>(null)
   const scrollable = useScrollPortOverflow(viewsRef)
+  useFitTracks(viewsRef, views, session)
 
   // View ids present at first render: these arrived with the page (session
   // restore / initial load), so they must not steal scroll when they mount. A
@@ -62,7 +69,7 @@ const ViewStack = observer(function ViewStack({
 
   return (
     <>
-      <div ref={viewsRef}>
+      <div ref={viewsRef} className={classes.views}>
         {views.map((view, idx) => {
           const upper = views[idx - 1]
           return (

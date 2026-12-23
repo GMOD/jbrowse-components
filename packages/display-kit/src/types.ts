@@ -30,6 +30,11 @@ export interface LinearDisplayModel extends DisplayModel {
    */
   expandToContentHeight?: () => void
   /**
+   * Hand a height set by hand back to the window fit. Optional because a
+   * display outside `TrackHeightMixin` has no fitted height.
+   */
+  releaseHeight?: () => void
+  /**
    * In 'overlapping' track-label mode, true moves the label to its own row
    * above the display, for one whose settings put something at its top-left
    * that the label would hide: an axis, rows and their names, a section chip,
