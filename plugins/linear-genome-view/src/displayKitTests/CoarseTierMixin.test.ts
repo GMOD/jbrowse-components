@@ -657,4 +657,40 @@ describe('a failed read', () => {
     await settle(display)
     expect(display.regionPayloads.get(0)).toBe('detail')
   })
+
+  it('of the tier on screen shows its error, and reads again once a setting clears it', async () => {
+    const { display, view, control } = setup()
+    control.coarseError = new Error('summary down')
+    view.zoomTo(100)
+    await settle(display)
+    await settle(display)
+    expect(display.displayPhase).toBe('error')
+    expect(control.coarseCalls).toHaveLength(1)
+
+    control.coarseError = undefined
+    display.setDetailSetting(1)
+    await settle(display)
+    expect(control.coarseCalls).toHaveLength(2)
+    expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+  })
+})
+
+it('a detail fetch ending while the summary is being read starts no second read', async () => {
+  const { display, view, control } = setup()
+  const releaseDetail = holdDetailFetches(control)
+  view.zoomTo(1)
+  await waitFor(() => {
+    expect(control.detailCalls).toHaveLength(1)
+  })
+  const releaseCoarse = holdCoarseReads(control)
+  view.zoomTo(100)
+  await readInFlight(display, control)
+  releaseDetail()
+  await waitFor(() => {
+    expect(display.regionPayloads.get(0)).toBe('detail')
+  })
+  jest.advanceTimersByTime(700)
+  releaseCoarse()
+  await settle(display)
+  expect(control.coarseCalls).toHaveLength(1)
 })

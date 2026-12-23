@@ -45,6 +45,7 @@ export interface CoarseTierHost
       'coarseTierRead' | 'coarseTierLoading' | 'coarseTierStandsIn'
     >,
     GateCommitHost {
+  error: unknown
   setError: (error?: unknown) => void
   runFetch: (work: (ctx: FetchContext) => Promise<void>) => Promise<void>
   staleSettingsDrawn: boolean
@@ -370,8 +371,11 @@ export default function CoarseTierMixin<P extends object>() {
           name: 'FetchCoarseTier',
           delay: 300,
           rotation: self.coarseTierRotation,
+          // the error as the detail plan reads it: one standing holds the read,
+          // and whatever clears it (Retry, a move, a setting) wakes it
           gate: () =>
             self.coarseTierActive &&
+            !host(self).error &&
             !host(self).isMinimized &&
             !host(self).gateSkipsMeasuredViewport,
           prepare: () => {
