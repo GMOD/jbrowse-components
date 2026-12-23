@@ -35,8 +35,8 @@ forms.
   plot, with the spine on the display's edge or against the panel at `left`. In
   an export a left-side axis keeps its spine on the plot's edge and its numbers
   in the margin. A label never leaves its band. A band's chips come first and
-  its axis past them, section chips included; grouped reads, whose chip row runs
-  to 300 px, still put theirs on the right.
+  its axis past them, section chips included. `right` is for a second scale
+  ruling the same bands: a read cloud over the coverage.
 - **The axis primitives live in `@jbrowse/display-ui`**, which the chrome can
   reach.
 
@@ -59,7 +59,8 @@ forms.
   numbers.
 - **The coverage axis always on the right.** The left edge is where the eye
   starts.
-- **A faceted mark track's axis on the right**, clear of its section chips.
-  Built and declined 2026-12-22 for the same reason.
+- **An axis on the right to clear section chips.** Grouped reads did this until
+  2026-12-22, and a faceted mark track was built to. Declined for the same
+  reason, though a long chip row puts the axis 300 px into the reads.
 - **The chrome working out `left` and `side`.** It would have to learn the tree
   sidebar and the group chips.

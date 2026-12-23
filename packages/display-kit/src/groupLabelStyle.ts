@@ -25,10 +25,23 @@ export const CHIP_Z_INDEX = 1
 const SEMIBOLD_WIDTH = 1.05
 
 // The hide button's 12 px icon, less the 2 px it overlaps the pill's padding.
-const HIDE_BUTTON_PX = 10
+export const HIDE_BUTTON_PX = 10
+
+// The collapse chevron's icon, less the 3 px it overlaps the pill's padding.
+export const TOGGLE_PX = GROUP_LABEL_ICON_SIZE - 3
 
 // The gap between two chips in a row, and past the last before what follows.
 export const BAND_CHIP_GAP_PX = 3
+
+/** Px one chip and the gap past it take, `controls` px of buttons in it. */
+export function chipWidth(label: string, controls = HIDE_BUTTON_PX) {
+  return (
+    2 * GROUP_LABEL_PADDING_X +
+    measureText(label, GROUP_LABEL_FONT_SIZE) * SEMIBOLD_WIDTH +
+    controls +
+    BAND_CHIP_GAP_PX
+  )
+}
 
 /**
  * Px a row of band chips takes from the content edge, the inset and a gap
@@ -36,15 +49,9 @@ export const BAND_CHIP_GAP_PX = 3
  * rather than under it.
  */
 export function bandChipRowWidth(labels: readonly string[]) {
-  let width = GROUP_LABEL_INSET_X
-  for (const label of labels) {
-    width +=
-      2 * GROUP_LABEL_PADDING_X +
-      measureText(label, GROUP_LABEL_FONT_SIZE) * SEMIBOLD_WIDTH +
-      HIDE_BUTTON_PX +
-      BAND_CHIP_GAP_PX
-  }
-  return Math.ceil(width)
+  return Math.ceil(
+    labels.reduce((n, label) => n + chipWidth(label), GROUP_LABEL_INSET_X),
+  )
 }
 
 /**
