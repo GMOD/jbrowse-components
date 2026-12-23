@@ -4,8 +4,6 @@
 //
 // Colors are packed as u32 ABGR (one slot each, no std140 vec3 padding);
 // shaders read them with `unpackRGBA(u.colorX).xyz` (see colorPack.slang).
-// See hic/canvas/multi-synteny for the same pattern on the CPU side
-// (cssColorToABGR).
 // The sub-pixel frequency gate is a pure scalar decision both backends must
 // make identically; rendererTypes.ts imports the generated twin rather than
 // re-deriving it (adr-051).
@@ -130,11 +128,6 @@ public struct Uniforms {
 };
 
 // ---- Helper functions ---------------------------------------------------
-//
-// Palette colors live in the Uniforms struct as u32 ABGR (1 slot each, no
-// std140 vec3 padding). Call sites read them with `unpackRGBA(u.colorX).xyz`
-// from colorPack.slang — the same pattern multi-synteny and linear-synteny
-// use, so there's no per-plugin wrapper to learn.
 
 public float3 bpRange(Uniforms u) {
   return float3(u.bpHi, u.bpLo, u.bpLen);

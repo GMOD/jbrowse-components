@@ -23,11 +23,7 @@ import colorPack;
 public static const uint VERTS_PER_INSTANCE = 6u;
 
 // The glyph vocabulary the instance buffer's `shapeType` lane speaks, owned here
-// and generated into TS — the same way manhattan.slang owns GLYPH_POINT/
-// GLYPH_INSERTION/GLYPH_INDEX, wiggle owns RENDERING_TYPE_*, and syntenyTypes
-// owns its KIND_* boundary. This pair was the one still going the other way:
-// declared in `../variantShape.ts` and held against the shader by a "keep in
-// sync there" comment, with the fragment stage testing a bare `0u`.
+// and generated into TS.
 //
 // An inversion is symmetric — VCF sets no strand on a variant record — so one
 // triangle covers it and the vocabulary is two values rather than a left/right
@@ -79,13 +75,10 @@ float snappedCellWidthPx(float x1Px, float x2Px, float dpr) {
 // Which edge the widened cell hangs off: the record's START, always.
 //
 // This is `spanLeft`/`extendToMinWidthPx`'s pivot, the one every painter with a
-// min-width floor needs and the one that keeps being got wrong — the canvas rect
-// painter (2px), the multi-row painter (1px) and wiggle (1.5px) each had it
-// independently, and the cells here were the fourth. Anchoring the leftmost edge
-// and growing right is identical on a forward block and anchors the record's
-// *end* on a reversed one, sliding every sub-pixel cell a full floor-width
-// toward the block's end — off the ruler, and off the same VCF drawn in a
-// LinearVariantDisplay beside it, which pivots correctly.
+// min-width floor needs. Anchoring the leftmost edge and growing right is
+// identical on a forward block and anchors the record's *end* on a reversed one,
+// sliding every sub-pixel cell a full floor-width toward the block's end, off
+// the ruler.
 //
 // `widthPx` is passed rather than recomputed so the floor stays one expression.
 float snappedCellLeftPx(float x1Px, float x2Px, float widthPx, float dpr) {

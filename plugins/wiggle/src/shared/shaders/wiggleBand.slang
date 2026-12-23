@@ -80,7 +80,7 @@ VsOut vs_main(WiggleBandInstance inst, uint vid : SV_VertexID) {
     }
   }
 
-  float dxPx = (x1 - x0) * u.viewportWidth * 0.5;
+  float dxPx = clipLenToPx(x1 - x0, u.viewportWidth);
   float topPerp = edgePerp(top - top0, dxPx, u.devicePixelRatio);
   float bottomPerp = edgePerp(bottom - bottom0, dxPx, u.devicePixelRatio);
   float pad = aaHalfPx(u.devicePixelRatio);
@@ -92,7 +92,7 @@ VsOut vs_main(WiggleBandInstance inst, uint vid : SV_VertexID) {
   float y = lerp(bottomEdge + pad / bottomPerp, topEdge - pad / topPerp, q.y);
 
   VsOut o;
-  o.position = float4(x, 1.0 - y * 2.0 / u.canvasHeight, 0.0, 1.0);
+  o.position = float4(x, yPxToClipY(y, u.canvasHeight), 0.0, 1.0);
   o.posColor = float4(unpackRGBA(inst.posColor).rgb, 1.0);
   o.negColor = float4(unpackRGBA(inst.negColor).rgb, 1.0);
   o.inkPx = float2((y - topEdge) * topPerp, (bottomEdge - y) * bottomPerp);

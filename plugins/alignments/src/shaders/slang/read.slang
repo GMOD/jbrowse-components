@@ -271,7 +271,7 @@ VsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   float syTop = yy.x;
   float syBot = yy.y;
 
-  float featWPx = (sx2 - sx1) * u.canvasW * 0.5;
+  float featWPx = clipLenToPx(sx2 - sx1, u.canvasW);
   o.featWPx = featWPx;
 
   bool showChev = showChevron(
@@ -337,7 +337,7 @@ VsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   o.localPos = float2(lx, ly);
   o.edgeFlag = ef;
   o.position = float4(flipX(sx, u), sy, 0.0, 1.0);
-  float shade = flooredExonShade(abs(trueSx2 - sx1) * u.canvasW * 0.5, edgeFlags);
+  float shade = flooredExonShade(clipLenToPx(abs(trueSx2 - sx1), u.canvasW), edgeFlags);
   o.color = float4(getReadColor(category, inst.fillColor, u) * shade, 1.0);
   return o;
 }

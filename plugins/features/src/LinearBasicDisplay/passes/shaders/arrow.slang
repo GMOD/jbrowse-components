@@ -97,9 +97,6 @@ struct VsOut {
   nointerpolation float headHalfPx : TEXCOORD1;
 };
 
-// Off-clip vertex; the GPU culls any triangle that contains it.
-static const float4 OFFSCREEN = float4(2.0, 2.0, 0.0, 1.0);
-
 [shader("vertex")]
 VsOut vs_main(ArrowInstance inst, uint vid : SV_VertexID) {
   VsOut o;

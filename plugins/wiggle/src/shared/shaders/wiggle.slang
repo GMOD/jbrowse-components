@@ -62,11 +62,10 @@ VsOut slabVertex(WiggleFillInstance inst, uint vid, float topPx, float botPx) {
     sx1, bpToClipX(inst.startEnd.y, u), MIN_FILL_WIDTH_PX, u.viewportWidth);
   float2 q = quadLocal(vid);
   float vy = slabVertexYPx(topPx, botPx, q.y, u.devicePixelRatio);
-  float pxToClip = 2.0 / u.canvasHeight;
   VsOut o;
   o.position = float4(
     lerp(guardBandClipX(sx1, u.viewportWidth), guardBandClipX(sx2, u.viewportWidth), q.x),
-    1.0 - vy * pxToClip, 0.0, 1.0);
+    yPxToClipY(vy, u.canvasHeight), 0.0, 1.0);
   o.barInkPx = float2(vy - topPx, vy - botPx);
   return o;
 }

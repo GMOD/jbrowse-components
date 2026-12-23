@@ -1,4 +1,4 @@
-// Linked-read connecting line for `linkedReadBezier` mode. Per-instance
+// The straight connector between normal-orientation mates or split segments: a
 // 6-vertex quad with per-endpoint Y (mates can sit on different rows when
 // a column sort is in effect) and palette-indexed color: the arc palette,
 // indexed by the color type's slot (see `linkedReadColor*` in

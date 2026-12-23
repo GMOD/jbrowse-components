@@ -59,8 +59,10 @@ VsOut vs_main(ScoreInstance inst, uint vid : SV_VertexID) {
   // quadLocal maps the 6 vertices to the corners of a unit box: x/y each 0 or 1.
   float2 local = quadLocal(vid);
 
-  float x1 = bpToClipX(inst.x, u);
-  float x2 = bpToClipX(inst.x2, u);
+  // An end can lie 1e8 px off screen, where a corner interpolated from it rounds
+  // onto the visible edge, so both come in to the guard band first.
+  float x1 = guardBandClipX(bpToClipX(inst.x, u), u.viewportWidth);
+  float x2 = guardBandClipX(bpToClipX(inst.x2, u), u.viewportWidth);
   // reversal-safe: it is baked into bpRangeX's negated length, so x2 < x1 on a
   // reversed block and the widening grows the same way
   x2 = extendToMinWidthX(x1, x2, MIN_WIDTH_PX, u.viewportWidth);

@@ -42,9 +42,6 @@ struct VsOut {
   float4 local    : TEXCOORD0;
 };
 
-// Off-clip vertex; the GPU culls any triangle that contains it.
-static const float4 OFFSCREEN = float4(2.0, 2.0, 0.0, 1.0);
-
 // Which way a marker points. `edgeSide` is +1 at the right edge and -1 at the
 // left; `screenStrand` is the strand already flipped for a reversed block. A
 // strandless feature points out of the edge it ran past.

@@ -38,7 +38,6 @@ bool drawsDisc() {
 VsOut vs_main(WiggleFillInstance inst, uint vid : SV_VertexID) {
   float rowHeight = u.rowHeight;
   float rowTop = inst.rowIndex * rowHeight;
-  float pxToClip = 2.0 / u.canvasHeight;
   float midX = (bpToClipX(inst.startEnd.x, u) + bpToClipX(inst.startEnd.y, u)) * 0.5;
   float scoreYPx = rowScoreToYPx(inst.score, rowTop, rowHeight, u);
   float2 q = quadLocal(vid);
@@ -54,7 +53,7 @@ VsOut vs_main(WiggleFillInstance inst, uint vid : SV_VertexID) {
     float halfPx = radiusPx * expand;
     o.position = float4(
       midX + pxToClipLen(local.x * halfPx, u.viewportWidth),
-      (1.0 - scoreYPx * pxToClip) + local.y * halfPx * pxToClip,
+      yPxToClipY(scoreYPx - local.y * halfPx, u.canvasHeight),
       0.0, 1.0);
     o.localPos = local * expand;
   } else {

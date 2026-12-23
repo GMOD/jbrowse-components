@@ -8,7 +8,7 @@
 //
 // Draws off the `fill` pass's buffer: the record is `WiggleFillInstance`,
 // declared in wiggleCommon and shared with `wiggle.slang` and
-// `wiggleScatter.slang` the way canvas's chevron and line entry points share
+// `wiggleScatter.slang` the way the feature chevron and line entry points share
 // `LineInstance` (slangPass.ts §"no bufferStride override").
 //
 // Row edges are hard on purpose. Density's quad spans the whole row, so its

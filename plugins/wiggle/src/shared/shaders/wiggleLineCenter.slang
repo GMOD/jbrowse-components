@@ -17,6 +17,7 @@
 import antialias;
 import capsule;
 import colorPack;
+import hpmath;
 import wiggleCommon;
 
 public static const uint VERTS_PER_INSTANCE = 6u;
@@ -60,7 +61,6 @@ VsOut vs_main(WiggleLineCenterInstance inst, uint vid : SV_VertexID) {
 
   float rowHeight = u.rowHeight;
   float rowTop = inst.rowIndex * rowHeight;
-  float pxToClip = 2.0 / u.canvasHeight;
 
   bool hasPrev = inst.prevStartEnd.x != NO_PREV_START;
   float midCurrX = (sx1 + sx2) * 0.5;
@@ -80,7 +80,7 @@ VsOut vs_main(WiggleLineCenterInstance inst, uint vid : SV_VertexID) {
     u.viewportWidth, u.devicePixelRatio);
 
   VsOut o;
-  o.position = float4(c.clipX, 1.0 - c.yPx * pxToClip, 0.0, 1.0);
+  o.position = float4(c.clipX, yPxToClipY(c.yPx, u.canvasHeight), 0.0, 1.0);
   o.color = float4(unpackRGBA(inst.color).rgb, 1.0);
   o.negColor = float4(unpackRGBA(inst.negColor).rgb, 1.0);
   o.localPos = c.local;

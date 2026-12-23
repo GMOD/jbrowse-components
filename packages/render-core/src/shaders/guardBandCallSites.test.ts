@@ -5,6 +5,7 @@ import path from 'node:path'
 const root = path.resolve(__dirname, '../../../..')
 
 const CALLS_PER_SHADER = {
+  'example-plugins/score-example/src/LinearScoreDisplay/shaders/score': 2,
   'packages/render-core/src/shaders/barMark': 2,
   'packages/render-core/src/shaders/lineStepMark': 2,
   'packages/render-core/src/shaders/spanMark': 2,

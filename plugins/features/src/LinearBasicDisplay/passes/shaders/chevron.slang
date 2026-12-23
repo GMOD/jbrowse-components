@@ -41,9 +41,6 @@ struct VsOut {
   float4 local    : TEXCOORD0;
 };
 
-// Off-clip vertex; the GPU culls any triangle that contains it.
-static const float4 OFFSCREEN = float4(2.0, 2.0, 0.0, 1.0);
-
 // Chevron layout, js-exported so Canvas2D places chevrons where this shader
 // does (adr-051). Chevrons sit on one genome-wide grid rather than spread along
 // each line, so the isoforms of a gene stack theirs in columns, and a zoom

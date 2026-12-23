@@ -29,6 +29,9 @@ public struct FeatureGlyphUniforms {
   public float  devicePixelRatio;
 };
 
+// Off-clip vertex; the GPU culls any triangle that contains it.
+public static const float4 OFFSCREEN = float4(2.0, 2.0, 0.0, 1.0);
+
 // Call these rather than hpToClipX(hpSplitUint(...), u.bpRangeX, u.zero);
 // alignmentsUniforms.slang has the same wrappers.
 public float bpToClipX(uint bp, FeatureGlyphUniforms u) {
