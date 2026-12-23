@@ -3,13 +3,14 @@
 // bridge in `scripts/agent-evals/pageBridge.ts`, and `jb.getFeatures` for the
 // data.
 //
+// Every verdict prints every number behind it, confirmations included: a
+// confirmation is worth only as much as what it was derived from, which is why
+// there is no quiet mode.
+//
 // Prereqs: `pnpm --filter @jbrowse/web build`. The hosted fixtures read
 // jbrowse.org.
 //
-// Usage: node scripts/claim-check/run.ts [--build dir] [--filter id] [--derive]
-//
-//   --derive  prints every row the window held and every number read back,
-//             which is how a band in a claim gets written in the first place
+// Usage: node scripts/claim-check/run.ts [--build dir] [--filter id]
 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,7 +31,6 @@ function flag(name: string) {
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const build = flag('--build') ?? path.join(root, 'products/jbrowse-web/build')
 const filter = flag('--filter') ?? ''
-const showDerived = process.argv.includes('--derive')
 const fixtures = FIXTURES.filter(f => f.claim.id.includes(filter))
 if (fixtures.length === 0) {
   throw new Error(`no claim fixture has "${filter}" in its id`)
@@ -66,11 +66,8 @@ async function fresh(config: string, setup?: string) {
   }
 }
 
-function summary(verdict: Verdict) {
-  if (verdict.verdict === 'contradicted') {
-    return verdict.because.join('; ')
-  }
-  return verdict.verdict === 'not-checkable' ? verdict.reason : ''
+function lines(label: string, said: readonly string[]) {
+  return said.map(text => `      ${label}: ${text}`)
 }
 
 let wrong = 0
@@ -97,14 +94,20 @@ try {
     )
     console.log(`      says: ${claim.says}`)
     console.log(`      from: ${fixture.from}`)
+    if (fixture.note) {
+      console.log(`      note: ${fixture.note}`)
+    }
     if (failure) {
       console.log(`      threw: ${failure}`)
     }
-    const said = answer && summary(answer)
-    if (said) {
-      console.log(`      ${said}`)
+    for (const line of [
+      ...lines('because', answer?.because ?? []),
+      ...lines('cannot say', answer?.caveats ?? []),
+      ...lines('rests on', answer?.assumes ?? []),
+    ]) {
+      console.log(line)
     }
-    if (showDerived && answer?.derived) {
+    if (answer?.derived) {
       console.log(`      derived: ${JSON.stringify(answer.derived)}`)
     }
   }

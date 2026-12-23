@@ -6,6 +6,9 @@
 // `check.ts` is bundled into the body rather than reimplemented in it. Its
 // imports from core are type-only, so the bundle carries no second copy of the
 // grammar: `runTransforms` and the jexl instance come off `jb` at run time.
+//
+// No byteLimit. The track's own `fetchSizeLimit` is the gate its display drew
+// under, and a claim checked past that gate is not a claim about the figure.
 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,13 +32,42 @@ export async function claimCheckBundle() {
   return built.outputFiles[0]!.text
 }
 
-export function claimCheckBody(
-  claim: Claim,
-  bundle: string,
-  byteLimit = 80_000_000,
-) {
+// What `locToRegion` does inside jbApi.ts, which does not export it and does
+// not hand the region back from jb.getFeatures. The copy is here rather than in
+// check.ts so the one region the claim is judged against is the one the
+// assembly resolved, aliases and all.
+const RESOLVE_REGION = `
+async function resolveRegion(claim, features) {
+  const { parseLocString } = jb.require('@jbrowse/core/util')
+  const asm = await jb.session.assemblyManager.waitForAssembly(claim.scope.assembly)
+  if (!asm) {
+    return undefined
+  }
+  const parsed = parseLocString(claim.scope.loc, r => asm.isValidRefName(r))
+  const refName = asm.getCanonicalRefName(parsed.refName) ?? parsed.refName
+  const bounds = asm.regions?.find(r => r.refName === refName)
+  const start = parsed.start ?? bounds?.start
+  const end = parsed.end ?? bounds?.end
+  // Every spelling of this one sequence. A feature comes back under the FILE's
+  // refName — the RPC renames the region it sends, not the features it answers
+  // — so hg38's canonical 15 meets the file's chr15 and Col-0's Chr1 meets
+  // 6909_Chr1. The alias table is a Map, and a spelling it does not hold is
+  // taken off the features themselves, each one put through the assembly's own
+  // canonicalizer so a different sequence cannot join the set.
+  const aliased = asm.namesByCanonicalRefName?.get(refName) ?? [refName]
+  const answered = [...new Set(features.map(f => f.get('refName')))].filter(
+    r => typeof r === 'string' && (asm.getCanonicalRefName(r) ?? r) === refName,
+  )
+  const refNames = [...new Set([refName, ...aliased, ...answered])]
+  return start === undefined || end === undefined
+    ? undefined
+    : { refName, refNames, start, end, assemblyName: asm.name, resolved: true }
+}`
+
+export function claimCheckBody(claim: Claim, bundle: string) {
   return `
 ${bundle}
+${RESOLVE_REGION}
 const claim = ${JSON.stringify(claim)}
 await jb.ensureRequire()
 const grammar = {
@@ -44,14 +76,15 @@ const grammar = {
 }
 let observation
 try {
+  const features = await jb.getFeatures({
+    trackId: claim.scope.trackId,
+    loc: claim.scope.loc,
+    assembly: claim.scope.assembly,
+  })
   observation = {
     loc: claim.scope.loc,
-    features: await jb.getFeatures({
-      trackId: claim.scope.trackId,
-      loc: claim.scope.loc,
-      assembly: claim.scope.assembly,
-      byteLimit: ${byteLimit},
-    }),
+    region: await resolveRegion(claim, features),
+    features,
   }
 } catch (e) {
   observation = {

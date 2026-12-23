@@ -6,16 +6,28 @@
 // things about several windows it becomes several claims, since a claim carries
 // one scope: the SNRPN caption's three clauses are two windows.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import type { Claim } from './claim.ts'
 
-const docs = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../website/docs',
-)
+// Walked from the working directory rather than taken off `import.meta.url`:
+// babel compiles this file to CommonJS for jest, where `import.meta` does not
+// exist, and the corpus has to be loadable there or nothing holds its shape.
+function repoRoot() {
+  let dir = process.cwd()
+  for (let up = 0; up < 8; up++) {
+    if (existsSync(path.join(dir, 'pnpm-workspace.yaml'))) {
+      return dir
+    }
+    dir = path.dirname(dir)
+  }
+  throw new Error(
+    'run this from inside the jbrowse-components checkout: the fixtures read website/docs',
+  )
+}
+
+const docs = path.join(repoRoot(), 'website/docs')
 
 export interface ClaimFixture {
   claim: Claim
@@ -86,55 +98,23 @@ const CARRIES_ALT =
   'jexl:get(feature,"GT")[0] != "0/0" && get(feature,"GT")[0] != "0|0" && get(feature,"GT")[0] != "./." && get(feature,"GT")[0] != ".|."'
 const TWO_COPIES = 'jexl:get(feature,"GT")[0] == "1/1"'
 
-const DOG_CLADES = {
-  'Collie-clade dogs': [
-    'COLL000001',
-    'COLL000002',
-    'COLL000003',
-    'COLL000004',
-    'COLL000005',
-    'COLL000006',
-    'COLL000007',
-    'COLL000008',
-    'COLL000009',
-    'COLL000010',
-    'COLL000011',
-    'COLL000012',
-    'COLL000013',
-    'SSHP000001',
-    'SSHP000002',
-    'SSHP000003',
-    'SSHP000004',
-    'LANC000001',
-    'LANC000002',
-    'LANC000003',
-    'LANC000004',
-    'SKWH000001',
-    'SKWH000002',
-  ],
-  'the four dark rows': [
-    'COLL000001',
-    'COLL000003',
-    'COLL000004',
-    'COLL000013',
-  ],
+// Dog10K ids carry their breed: COLL Collie, SSHP Shetland Sheepdog, SKWH
+// Silken Windhound, LANC Lancashire Heeler, CLUPGR gray wolf. The clade is a
+// predicate over the row names the window answered, so a claim cannot smuggle a
+// Beagle into it. Which breeds the Collie clade holds is still the claim's.
+const DOG_GROUPS = {
+  'Collie-clade dogs': { match: '^(COLL|SSHP|SKWH|LANC)' },
+  Collies: { match: '^COLL' },
   // the figure's four Lancashire Heelers, the wrong four
-  'four Lancashire Heelers': [
-    'LANC000001',
-    'LANC000002',
-    'LANC000003',
-    'LANC000004',
-  ],
+  'four Lancashire Heelers': { match: '^LANC' },
+  // a breed the cohort does not hold, which only a list can name
+  Beagles: ['BEAG000001', 'BEAG000002'],
 }
 
-// `samples`, not `genotypes`: a VcfFeature answers both in the worker but
-// `toJSON` is what crosses the RPC, and it serializes `samples` — FORMAT per
-// sample, each field an array, hence `get(feature,"GT")[0]`. Flattening
-// `genotypes` here reads an empty row universe and says nothing about why.
 const nhej1Rows = {
   field: 'sample',
   flatten: 'samples',
-  members: DOG_CLADES,
+  members: DOG_GROUPS,
 }
 
 // RPS5 is AT1G12220 on Col-0; the 1001G+ pan-gene table calls its pan-gene
@@ -142,6 +122,18 @@ const nhej1Rows = {
 const RPS5_PANGENE = 'jexl:get(feature,"name") == "AT1Gr10000615"'
 const PAV_PRESENT = 'jexl:get(feature,"state") == "present"'
 const RPS5_LANES_WINDOW = 'Chr1:4,128,000-4,174,000'
+// The eight lanes the figure draws, carriers above the divider: the row range
+// the sentence quantifies over, which the PAV table's 27 accessions are not.
+const RPS5_LANES = [
+  'Sq-1',
+  'Fly2-2',
+  'Qar-8a',
+  'Tnz-1',
+  'KBS-Mac-74',
+  'Nyl-7',
+  'IP-Gra-0',
+  'Taz-0',
+]
 
 const SNRPN_ISLAND = 'chr15:24,954,888-24,955,907'
 const SNRPN_DOWNSTREAM = 'chr15:24,955,907-25,105,000'
@@ -154,6 +146,24 @@ const WEIGHTED_METHYLATION = {
 const methylationSetup = `jb.session.addSessionTrackConf(${JSON.stringify(
   addTrackFence('tutorials/methylation.md', 'HG002_imprinted_5mC_smoothed'),
 )})`
+
+// The twelve cell types the track declares, which is the row range both scATAC
+// sentences quantify over; a window holding no bin for one of them decides
+// nothing about it, and without the range the checker cannot know it existed.
+const PBMC5K_ROWS = [
+  'CD4 Naive',
+  'CD4 Memory',
+  'CD8 Naive',
+  'CD8 Memory',
+  'MAIT',
+  'NK',
+  'Naive B',
+  'Memory B',
+  'CD14 Mono',
+  'CD16 Mono',
+  'cDC',
+  'pDC',
+]
 
 const MS4A1_PROMOTER = 'chr11:60,455,000-60,456,500'
 const CD8A_THREE_PRIME = 'chr2:86,784,000-86,788,000'
@@ -190,8 +200,12 @@ export const FIXTURES: ClaimFixture[] = [
     from: 'tutorials/dog10k_svs.md, img/dog10k-nhej1-cea-deletion.png',
     config: DOG_CONFIG,
     expect: 'confirmed',
+    // Naming the four rows and then asking whether those four are hom-alt
+    // restates the definition: "the dark rows" ARE the hom-alt rows. What the
+    // sentence adds is "all Collies", so that is what the claim asserts.
+    note: 'the checkable half of the sentence: every row carrying two copies is a COLL id',
     claim: {
-      id: 'dog10k-nhej1-four-dark-rows',
+      id: 'dog10k-nhej1-two-copies-all-collies',
       says: 'the four dark rows, all Collies, carry two',
       type: 'presence',
       scope: {
@@ -202,9 +216,9 @@ export const FIXTURES: ClaimFixture[] = [
       },
       where: [{ type: 'filter', expr: NHEJ1_DELETION }],
       holds: [{ type: 'filter', expr: TWO_COPIES }],
-      present: ['the four dark rows'],
+      present: [],
       absent: [],
-      only: ['the four dark rows'],
+      only: ['Collies'],
     },
   },
   {
@@ -220,7 +234,7 @@ export const FIXTURES: ClaimFixture[] = [
         assembly: 'Col-0.6909',
         loc: RPS5_LANES_WINDOW,
         trackId: 'pangenes_pav',
-        rows: { field: 'sample' },
+        rows: { field: 'sample', covers: RPS5_LANES },
       },
       where: [{ type: 'filter', expr: RPS5_PANGENE }],
       holds: [{ type: 'filter', expr: PAV_PRESENT }],
@@ -276,8 +290,15 @@ export const FIXTURES: ClaimFixture[] = [
   {
     from: 'tutorials/scrna_pseudobulk.md, img/scatac/pbmc5k_marker_swap.png',
     config: DEMO_CONFIG,
-    expect: 'confirmed',
-    note: 'the B rows peak at 7.2 and 9.6; no other row passes 0.7',
+    // The levels are as clean as this corpus gets — Memory B 9.55 and Naive B
+    // 7.18 against 0.636 and below, an 11.3x step — and the claim still cannot
+    // be confirmed: CD4 Naive, CD16 Mono and pDC have no bin at the promoter,
+    // and a bigWig written from coverage omits its zeros, so nothing here
+    // separates "no fragments" from "not measured" for three of the twelve rows
+    // the figure draws. Refusing is the conservative read, and the alternative
+    // is an adapter-level fact this checker has no way to ask for.
+    expect: 'not-checkable',
+    note: 'the B rows peak at 9.55 and 7.18 and no other row passes 0.636, but three of the twelve rows hold no bin',
     claim: {
       id: 'scatac-ms4a1-b-rows-only',
       says: 'MS4A1 opens only in the B rows',
@@ -288,6 +309,7 @@ export const FIXTURES: ClaimFixture[] = [
         trackId: 'pbmc5k_scatac_pseudobulk_hg38',
         rows: {
           field: 'source',
+          covers: PBMC5K_ROWS,
           members: { 'the B rows': ['Naive B', 'Memory B'] },
         },
       },
@@ -299,23 +321,40 @@ export const FIXTURES: ClaimFixture[] = [
     },
   },
   {
-    from: 'tutorials/scrna_pseudobulk.md, img/scatac/pbmc5k_marker_swap.png',
+    from: 'tutorials/scrna_pseudobulk.md:443, img/scatac/pbmc5k_marker_swap.png',
     config: DEMO_CONFIG,
-    expect: 'confirmed',
-    note: "the caption's contrast at CD8A's 3' end, on two of the rows it names",
+    // The caption as written, over the rows it names. Over this window pDC
+    // reaches 2.466 against NK's 2.531, so the sentence is true only for a
+    // cutoff inside (2.466, 2.531] and the 2 both scATAC claims share admits
+    // pDC. The caption is wrong; fixing the tutorial is not this branch's job.
+    expect: 'contradicted',
+    note: 'per-row maxima: CD8 Memory 5.009, CD8 Naive 4.873, MAIT 4.612, NK 2.531, pDC 2.466, Naive B 1.414, Memory B 0.616, CD4 Memory 0.546, CD16 Mono 0.467, cDC 0.377, CD4 Naive 0.094, CD14 Mono 0.090',
     claim: {
-      id: 'scatac-cd8a-three-prime-cd8-over-cd4',
+      id: 'scatac-cd8a-three-prime-only-cd8-mait-nk',
       says: "its 3' end (left) opens only in the CD8, MAIT and NK rows",
-      type: 'contrast',
+      type: 'presence',
       scope: {
         assembly: 'hg38',
         loc: CD8A_THREE_PRIME,
         trackId: 'pbmc5k_scatac_pseudobulk_hg38',
-        rows: { field: 'source' },
+        rows: {
+          field: 'source',
+          covers: PBMC5K_ROWS,
+          members: {
+            'the CD8, MAIT and NK rows': [
+              'CD8 Naive',
+              'CD8 Memory',
+              'MAIT',
+              'NK',
+            ],
+          },
+        },
       },
-      value: { op: 'max', field: 'score' },
-      groups: [{ name: 'CD8 Memory' }, { name: 'CD4 Naive' }],
-      direction: 'greater',
+      holds: [{ type: 'filter', expr: ATAC_OPEN }],
+      level: { op: 'max', field: 'score' },
+      present: ['the CD8, MAIT and NK rows'],
+      absent: [],
+      only: ['the CD8, MAIT and NK rows'],
     },
   },
 
@@ -415,13 +454,7 @@ export const FIXTURES: ClaimFixture[] = [
         assembly: 'UU_Cfam_GSD_1.0',
         loc: NHEJ1_WINDOW,
         trackId: 'dog10k_nhej1_svs',
-        rows: {
-          ...nhej1Rows,
-          members: {
-            ...DOG_CLADES,
-            Beagles: ['BEAG000001', 'BEAG000002'],
-          },
-        },
+        rows: nhej1Rows,
       },
       where: [{ type: 'filter', expr: NHEJ1_DELETION }],
       holds: [{ type: 'filter', expr: CARRIES_ALT }],

@@ -16,27 +16,47 @@ import type {
 import type { Feature } from '../../packages/core/src/util/simpleFeature.ts'
 
 /**
+ * The rows a name covers: a list the claim carries, or `match`, a regular
+ * expression over the row names the window actually held.
+ *
+ * A list is an unchecked mapping — nothing in the data says who is in a clade —
+ * so every verdict resting on one says so. `match` is re-derived, which is why
+ * a breed prefix (`^COLL`) is preferred to the 23 names it expands to.
+ */
+export type MemberSpec = string[] | { match: string }
+
+/**
  * Which rows the claim is about, and where a row's name is read.
  *
  * `flatten` names a record-valued field fanned out before anything else, each
  * entry's key written to `field`, as the grammar's `flatten` step spells it —
  * a VCF record's `samples` becomes one row per sample.
  *
- * `members` maps a group the sentence names to the rows it covers, for a label
- * that is not a row value. A samplesTsv column (`clade`) is row metadata and
- * never reaches a feature, so a claim about a clade has to carry its members;
- * the checker then holds every one of them against the rows the data has.
+ * `covers` is the row range the sentence quantifies over, which is the figure's
+ * rows and not necessarily the window's: a row the figure drew and the window
+ * holds nothing for cannot be ruled in or out, and without `covers` the
+ * checker cannot know it existed. Omitted, the window's own rows are the range
+ * and the verdict says so.
  */
 export interface RowsSpec {
   field: string
   flatten?: string
-  members?: Record<string, string[]>
+  members?: Record<string, MemberSpec>
+  covers?: MemberSpec
 }
 
 export interface ClaimScope {
   assembly: string
   /** The window the claim applies to, as a locstring. Never the view's. */
   loc: string
+  /**
+   * One track, because the two claim types this slice implements read one.
+   * Nothing declines a second: a co-location claim is two `jb.getFeatures`
+   * calls and an interval test here, and the grammar's open
+   * `ideas/waiting-on-a-call/a-lookup-step-joins-another-source-onto-the-rows.md`
+   * is about a join inside a display, which this is not. Don't read the
+   * singular as a decision.
+   */
   trackId: string
   rows: RowsSpec
 }
@@ -50,7 +70,7 @@ interface ClaimBase {
   where?: FilterStep[]
 }
 
-/** The band a sentence puts a value in; `null` is an open end. */
+/** The band a sentence puts a value in; `null` is an open end, never both. */
 export type Band = [number | null, number | null]
 
 export interface ContrastGroup {
@@ -75,9 +95,10 @@ export interface PresenceClaim extends ClaimBase {
   /** What makes a row a carrier, over the features `where` kept. */
   holds: FilterStep[]
   /**
-   * A quantity printed per row beside the verdict and read by no decision.
-   * Over a quantitative track `holds` is a threshold, and without the levels
-   * behind it neither a confirmation nor a refusal can be audited.
+   * The quantity `holds` thresholds, required whenever it compares a number:
+   * a cutoff an author picked is sound where the rows it separates differ by
+   * an order of magnitude and circular where they differ by 3%, and the levels
+   * are what tell those apart.
    */
   level?: AggregateOp
   /** Every row of these carries it. */
@@ -95,13 +116,43 @@ export interface PresenceClaim extends ClaimBase {
 
 export type Claim = ContrastClaim | PresenceClaim
 
+/** The region the app resolved from a locstring and read. */
+export interface ClaimRegion {
+  refName: string
+  /**
+   * Every name the assembly has for that sequence. A feature comes back under
+   * the FILE's spelling — the RPC renames the region it sends, not the
+   * features it answers — so `Chr1` and `6909_Chr1` are one sequence and the
+   * overlap test has to know it.
+   */
+  refNames?: string[]
+  start: number
+  end: number
+  assemblyName?: string
+  /** False where `check.ts` parsed the locstring itself, with no assembly to alias against. */
+  resolved: boolean
+}
+
 /** What a read of the claim's own window answered. */
 export interface Observation {
-  /** The window the app resolved and read, which the checker prints back. */
+  /**
+   * The locstring read, which is the claim's own `scope.loc`: the page body
+   * passes that string to `jb.getFeatures` and nothing else may read a
+   * different window and hand the result to a claim.
+   */
   loc: string
+  /** What the app resolved it to. Absent, the checker parses `loc` itself. */
+  region?: ClaimRegion
   features: readonly Feature[]
   /** Why nothing could be read, where that is the answer. */
   refused?: string
+}
+
+/** How a row's subject features sit against the region that was read. */
+export interface WindowFit {
+  inside: number
+  overhanging: number
+  outside: number
 }
 
 /**
@@ -110,23 +161,57 @@ export interface Observation {
  */
 export interface Derived {
   loc: string
+  region?: ClaimRegion
   /** Features the window held, before any filter of the claim's. */
   features: number
   /** Every row the window holds, and how many features it holds, before `where`. */
   rows: Record<string, number>
-  /** Rows left after `where`: what the claim's subject filter kept. */
+  /** Features per row after `where`: what the claim's subject filter kept. */
   subject: Record<string, number>
   /** Each row after `holds` (a carrier count) or after the aggregate (the quantity). */
   reduced: Record<string, number>
-  /** A presence claim's `level` per row, where it names one. */
+  /** Subject features per row whose value and weight the reducing op could read. */
+  counted: Record<string, number>
+  /** A presence claim's `level` per row. */
   level?: Record<string, number>
+  window?: Record<string, WindowFit>
 }
 
-export type Verdict =
-  | { verdict: 'confirmed'; derived: Derived }
-  | { verdict: 'contradicted'; because: string[]; derived: Derived }
-  | { verdict: 'not-checkable'; reason: string; derived?: Derived }
+export interface Verdict {
+  verdict: 'confirmed' | 'contradicted' | 'not-checkable'
+  /** The caveats joined, for a caller that wants one line. */
+  reason?: string
+  /** What the data contradicts. */
+  because: string[]
+  /** What this window cannot decide. */
+  caveats: string[]
+  /** What the verdict rests on, printed whatever the verdict is. */
+  assumes: string[]
+  derived?: Derived
+}
 
-export function rowsOf(claim: Claim, name: string) {
-  return claim.scope.rows.members?.[name] ?? [name]
+/** A row the grammar filed under its missing-value catch-all, named so it is visible. */
+export function unnamedRow(field: string) {
+  return `(no ${field})`
+}
+
+export function rowsOf(
+  claim: Claim,
+  name: string,
+  universe: readonly string[],
+): string[] {
+  const spec = claim.scope.rows.members?.[name]
+  if (spec === undefined) {
+    return [name]
+  }
+  if (Array.isArray(spec)) {
+    return [...new Set(spec)]
+  }
+  const re = new RegExp(spec.match)
+  return universe.filter(row => re.test(row))
+}
+
+/** Names whose rows the claim carries rather than derives from the data. */
+export function listedGroups(claim: Claim, names: readonly string[]) {
+  return names.filter(name => Array.isArray(claim.scope.rows.members?.[name]))
 }
