@@ -461,6 +461,8 @@ in a band of their own:
 
 <Figure caption="The segment's end, left, beside its start, right. The sire's split reads stop at the end and restart at the start, the arc joining them, and his depth is higher inside the segment on both sides; the dam's and calf's reads run straight across both." src="/img/pangenome/bovine_polled_joins.png" />
 
+<Tour name="pangenome_cattle/duplication_joins" caption="Go from the whole segment to its two ends yourself, with each step pointed out in JBrowse." />
+
 This is Upadhyay et al.'s Fig. 3d, the sire's reads split across the
 duplication's junction.
 

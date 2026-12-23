@@ -32,6 +32,38 @@ const BLOCK_LETTERS = [
   ['U', 14.1],
 ] as const
 
+const chr4Stack = (autoDiagonalize: boolean) =>
+  sessionSpec(BRASSICA_CONFIG, {
+    views: [
+      {
+        type: 'LinearSyntenyView',
+        displayName: 'Arabidopsis chr4 over three Brassica rapa copies',
+        views: [
+          { assembly: ARABIDOPSIS, regions: ['chr4'] },
+          {
+            assembly: BRAPA,
+            regions: ['chrA01', 'chrA03', 'chrA08'],
+          },
+        ],
+        tracks: [['arabidopsis_brapa_ack']],
+        // at the default the blocks' ribbons read faint
+        encoding: { ...BY_BLOCK, opacity: 0.5 },
+        filter: HAS_BLOCK,
+        mark: { interpolate: 'bump' },
+        levelHeights: [420],
+        collapseEmptyRows: true,
+        autoDiagonalize,
+        offscreen: { show: false },
+      },
+    ],
+  })
+
+// What tour-specs.ts opens: stack_chr4 with the B. rapa chromosomes as the
+// assembly stores them.
+export const brassicaTourFixtures = {
+  unordered: chr4Stack(false),
+}
+
 export const brassicaAckSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -95,30 +127,7 @@ export const brassicaAckSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'brassica_ack/stack_chr4',
-    url: sessionSpec(BRASSICA_CONFIG, {
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          displayName: 'Arabidopsis chr4 over three Brassica rapa copies',
-          views: [
-            { assembly: ARABIDOPSIS, regions: ['chr4'] },
-            {
-              assembly: BRAPA,
-              regions: ['chrA01', 'chrA03', 'chrA08'],
-            },
-          ],
-          tracks: [['arabidopsis_brapa_ack']],
-          // at the default the blocks' ribbons read faint
-          encoding: { ...BY_BLOCK, opacity: 0.5 },
-          filter: HAS_BLOCK,
-          mark: { interpolate: 'bump' },
-          levelHeights: [420],
-          collapseEmptyRows: true,
-          autoDiagonalize: true,
-          offscreen: { show: false },
-        },
-      ],
-    }),
+    url: chr4Stack(true),
     readySelector: displayPainted('synteny_canvas'),
     readyTimeout: 120000,
     viewportWidth: 1400,

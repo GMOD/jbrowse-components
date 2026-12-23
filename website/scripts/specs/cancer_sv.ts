@@ -93,6 +93,28 @@ export const breakendChainFixtures = {
   }),
 }
 
+const BCR_ABL_WINDOWS =
+  'chr22:23,286,000-23,293,000 chr9:130,778,000-130,785,000 chr9:130,851,000-130,858,000'
+
+// What tour-specs.ts opens: k562_bcr_abl_split's windows with one read per row
+// and every read drawn.
+export const bcrAblTourFixtures = {
+  trackId: 'K562_isoseq',
+  unlinked: lgvSession(CONFIG, {
+    assembly: 'hg38',
+    loc: BCR_ABL_WINDOWS,
+    tracks: [
+      GENE_TRACK,
+      {
+        trackId: 'K562_isoseq',
+        height: 460,
+        junctions: { show: false },
+        pileup: SPLIT_READS,
+      },
+    ],
+  }),
+}
+
 export const cancerSvSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -572,7 +594,7 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     viewportHeight: 860,
     url: lgvSession(CONFIG, {
       assembly: 'hg38',
-      loc: 'chr22:23,286,000-23,293,000 chr9:130,778,000-130,785,000 chr9:130,851,000-130,858,000',
+      loc: BCR_ABL_WINDOWS,
       // No band on the middle panel: no caller reported that acceptor.
       highlight: [
         { refName: 'chr22', start: 23_290_313, end: 23_290_513 },

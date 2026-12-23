@@ -1,11 +1,15 @@
 // The tours with no clip: a page embeds one with `<Tour name="..." />`, and the
 // reader takes it in the app. video-specs.ts holds the filmed ones, which get
 // the same in-app tour from their own steps.
+import { brassicaTourFixtures } from './specs/brassica_ack.ts'
+import { bcrAblTourFixtures } from './specs/cancer_sv.ts'
 import { cnvTourFixtures } from './specs/cnv1000g.ts'
 import { genomesBasicsVideoFixtures } from './specs/genomes_basics.ts'
 import { lctTourFixtures } from './specs/ld.ts'
+import { cattleTourFixtures } from './specs/pangenome_cattle_polled.ts'
 import { sickleTourFixtures } from './specs/protein_variants.ts'
 import { qcTourFixtures } from './specs/qc.ts'
+import { riceTourFixtures } from './specs/rice_grain_width.ts'
 import { rnaseqTourFixtures } from './specs/rnaseq.ts'
 import { soybeanTourFixtures } from './specs/soybean_rhg1.ts'
 import { svCallsetReviewTourFixtures } from './specs/sv_callset_review.ts'
@@ -28,6 +32,99 @@ const leaveSubmenu: TourSpec['steps'] = [
 ]
 
 export const tourSpecs: TourSpec[] = [
+  {
+    name: 'brassica/reorder_chromosomes',
+    url: brassicaTourFixtures.unordered,
+    goal: 'Line up three Brassica rapa chromosomes under Arabidopsis chr4',
+    steps: [
+      {
+        type: 'click',
+        selector: '[aria-label="Zoom and layout options"]',
+        say: 'Order and turn the B. rapa chromosomes to follow chr4',
+      },
+      { type: 'click', text: 'Re-order chromosomes...' },
+      { type: 'click', selector: '[role="dialog"] button::-p-text(Start)' },
+      { type: 'click', selector: '[role="dialog"] button::-p-text(Close)' },
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'Each color is one ancestral block, and block U, the right half of chr4, has a copy on all three',
+      },
+    ],
+  },
+  {
+    name: 'pangenome_cattle/duplication_joins',
+    url: cattleTourFixtures.segment,
+    goal: "Find where the polled sire's 80 kb duplication joins",
+    steps: [
+      {
+        type: 'type',
+        selector: LOCATION_BOX,
+        value: cattleTourFixtures.joinsWindow,
+        say: "Put the segment's end beside its start",
+      },
+      { type: 'press', key: 'Enter' },
+      {
+        type: 'click',
+        selector: trackMenu(cattleTourFixtures.sireTrackId),
+        say: "Give the sire's split reads a band of their own",
+      },
+      { type: 'click', text: 'Group by' },
+      { type: 'click', text: 'Split reads' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: "The sire's split reads stop at the segment's end and go on at its start; the calf's reads run straight across both",
+      },
+    ],
+  },
+  {
+    name: 'pangenome_rice/sort_by_lead_snp',
+    url: riceTourFixtures.unsorted,
+    goal: 'Compare the seed width of rice with each allele at qSW5',
+    steps: [
+      {
+        type: 'rightclick',
+        anchor: riceTourFixtures.column,
+        say: 'Sort the accessions by their genotype at the lead SNP',
+      },
+      { type: 'click', text: SORT_BY_GENOTYPE },
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'The strip at the left is seed width: indica rows with the alt allele are mostly red, the wider seeds',
+      },
+    ],
+  },
+  {
+    name: 'k562_fusions/link_split_reads',
+    url: bcrAblTourFixtures.unlinked,
+    goal: 'Follow the reads that join BCR to ABL1',
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu(bcrAblTourFixtures.trackId),
+        say: 'Put the two pieces of each read on one row',
+      },
+      { type: 'click', text: 'Read connections' },
+      { type: 'click', text: 'View as pairs/link supplementary alignments' },
+      {
+        type: 'click',
+        text: 'Filter by',
+        say: 'Keep only the reads that align in more than one piece',
+      },
+      { type: 'click', text: 'Split reads' },
+      { type: 'click', text: 'Only split reads' },
+      { type: 'press', key: 'Escape' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: "Reads leave BCR, left, and go on in ABL1's intron 1 or at its exon 2, right",
+      },
+    ],
+  },
   {
     name: 'population_cnv/cluster_by_copy_number',
     url: cnvTourFixtures.unclustered,

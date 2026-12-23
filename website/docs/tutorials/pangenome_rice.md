@@ -371,6 +371,8 @@ their genotype there:
 
 <Figure caption="The indica scan's lead SNP at qSW5 over the 44K panel, one row per accession, banded by subpopulation, tinted by seed width at the left and sorted by genotype. Indica rows with the alt allele have the wider seeds, mostly red; those with the reference the narrower, yellow and orange." src="/img/pangenome/rice_qsw5_panel.png" />
 
+<Tour name="pangenome_rice/sort_by_lead_snp" caption="Sort the accessions yourself, with each step pointed out in JBrowse." />
+
 ## Color the 3K Rice Genomes by their qSW5 allele
 
 The 3K Rice Genomes resequenced 3,024 accessions, enough to call each one's

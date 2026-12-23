@@ -206,6 +206,27 @@ const SIRE_AND_CALF = Object.entries({
   name,
 }))
 
+// What tour-specs.ts opens: the sire over his calf across the whole segment.
+export const cattleTourFixtures = {
+  sireTrackId: SIRE,
+  joinsWindow: JOINS_WINDOW,
+  segment: sessionSpec(BOSTAU9_HUB, {
+    sessionTracks: SIRE_AND_CALF,
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'bosTau9',
+        loc: SEGMENT_WINDOW,
+        tracks: SIRE_AND_CALF.map(({ trackId }) => ({
+          trackId,
+          forceLoad: true,
+          height: trackId === SIRE ? 290 : 170,
+        })),
+      },
+    ],
+  }),
+}
+
 export const pangenomeCattlePolledSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

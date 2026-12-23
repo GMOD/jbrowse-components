@@ -58,6 +58,25 @@ const panel = pageTrack(DOC, 'rice_gwas_rdp1')
 const k3 = pageTrack(DOC, 'rice_gse5_3k')
 const ld = pageTrack(DOC, 'rice_gse5_ld')
 
+// What tour-specs.ts opens: rice_qsw5_panel before its rows are sorted.
+export const riceTourFixtures = {
+  column: { trackId: 'rice_gwas_rdp1', loc: LEAD_LOC, fracY: 0.5 },
+  unsorted: sessionSpec(CONFIG, {
+    sessionTracks: [panel],
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: ASSEMBLY,
+        loc: 'chr5:5,370,001-5,400,000',
+        tracks: [
+          { trackId: GENES, height: 60 },
+          { trackId: 'rice_gwas_rdp1', height: 460 },
+        ],
+      },
+    ],
+  }),
+}
+
 export const riceGrainWidthSpecs: ScreenshotSpec[] = [
   // The whole panel's lead sits 30 kb past GW5 and mostly tags temperate
   // japonica; the indica scan's lead is 656 bp before the gene.

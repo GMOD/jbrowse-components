@@ -260,6 +260,8 @@ above _B. rapa_. Then:
 
 <Figure caption="Arabidopsis chr4 over three B. rapa chromosomes, gene pairs colored by block. Block U (green) fans out to all three." src="/img/brassica_ack/stack_chr4.png" />
 
+<Tour name="brassica/reorder_chromosomes" caption="Re-order the chromosomes yourself, with the colors already set and each step pointed out in JBrowse." />
+
 ## Draw the copies as lanes
 
 Blocks T and U meet near 9.2 Mb on Arabidopsis chromosome 4. To see whether each

@@ -271,6 +271,8 @@ connections between chromosomes, with
 
 <Figure caption="BCR's split reads join ABL1 in two places: exon 2, and a stretch of intron 1 with no ABL1 exon. Each arc and the coverage count split reads only." src="/img/cancer_sv/k562_bcr_abl_split.png" />
 
+<Tour name="k562_fusions/link_split_reads" caption="Link and filter the reads yourself, with each menu pointed out in JBrowse." />
+
 ## Load the DNA breakpoints and copy number
 
 A fusion caller reports transcribed junctions, which sit on exon edges. Two DNA
