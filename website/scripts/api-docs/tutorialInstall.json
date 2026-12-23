@@ -33,6 +33,9 @@
     "conda": "last",
     "bins": ["lastal", "lastdb"]
   },
+  "macs3": {
+    "conda": "macs3"
+  },
   "minigraph": {
     "conda": "minigraph"
   },

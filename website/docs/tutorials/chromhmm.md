@@ -320,6 +320,7 @@ minutes and gigabytes of scratch space.
 - [](/docs/user_guides/clustering)
 - [](/docs/tutorials/scrna_pseudobulk)
 - [](/docs/tutorials/tcga_cohort_cnv)
+- [](/docs/tutorials/chipseq_peaks)
 
 ## Citations
 

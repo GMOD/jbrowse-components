@@ -356,6 +356,7 @@ The script measures a locus added to its `LOCI` list the same way.
 - [](/docs/user_guides/alignments_track)
 - [](/docs/tutorials/genomes_synteny)
 - [](/docs/config_guides/mark_display_examples)
+- [](/docs/tutorials/chipseq_peaks)
 
 ## Citations
 

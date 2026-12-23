@@ -1,0 +1,165 @@
+{
+  "assemblies": [
+    {
+      "name": "hg38",
+      "aliases": ["GRCh38"],
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "hg38-refseq",
+        "adapter": {
+          "type": "TwoBitAdapter",
+          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
+          "chromSizes": "https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "NcbiSequenceReportAliasAdapter",
+          "uri": "https://jbrowse.org/ucsc/hg38/hg38.sequence_report.tsv"
+        }
+      },
+      "cytobands": {
+        "adapter": {
+          "type": "CytobandAdapter",
+          "uri": "https://jbrowse.org/ucsc/hg38/hg38.cytoBand.txt.gz"
+        }
+      },
+      "geneticCodes": {
+        "chrM": 2
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "hg38-ncbiRefSeqSelect",
+      "name": "NCBI RefSeq Select genes",
+      "assemblyNames": ["hg38"],
+      "category": ["Genes"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/ucsc/hg38/ncbiRefSeqSelect.gff.gz",
+        "csi": true
+      }
+    },
+    {
+      "type": "MultiQuantitativeTrack",
+      "trackId": "gr_signal",
+      "name": "GR ChIP over input, fragments per million",
+      "assemblyNames": ["hg38"],
+      "category": ["GR ChIP-seq, A549"],
+      "adapter": {
+        "type": "MultiWiggleAdapter",
+        "subadapters": [
+          {
+            "type": "BigWigAdapter",
+            "source": "Dexamethasone GR ChIP",
+            "group": "Dexamethasone",
+            "color": "#c0392b",
+            "uri": "gr_dex.chr17.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "source": "Dexamethasone input",
+            "group": "Dexamethasone",
+            "color": "#7f8c8d",
+            "uri": "input_dex.chr17.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "source": "Untreated GR ChIP",
+            "group": "Untreated",
+            "color": "#c0392b",
+            "uri": "gr_untreated.chr17.bw"
+          },
+          {
+            "type": "BigWigAdapter",
+            "source": "Untreated input",
+            "group": "Untreated",
+            "color": "#7f8c8d",
+            "uri": "input_untreated.chr17.bw"
+          }
+        ]
+      },
+      "displayDefaults": {
+        "rows": {
+          "field": "group"
+        },
+        "encoding": {
+          "y": {
+            "scale": {
+              "fenceQuantile": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "gr_peaks",
+      "name": "GR peaks (MACS3)",
+      "assemblyNames": ["hg38"],
+      "category": ["GR ChIP-seq, A549"],
+      "adapter": {
+        "type": "MultiWiggleAdapter",
+        "subadapters": [
+          {
+            "type": "BedTabixAdapter",
+            "source": "Dexamethasone",
+            "uri": "gr_dex_peaks.narrowPeak.gz"
+          },
+          {
+            "type": "BedTabixAdapter",
+            "source": "Untreated",
+            "uri": "gr_untreated_peaks.narrowPeak.gz"
+          },
+          {
+            "type": "BedTabixAdapter",
+            "source": "Dex, no input",
+            "uri": "gr_dex_no_input_peaks.narrowPeak.gz"
+          }
+        ]
+      },
+      "displays": [
+        {
+          "type": "LinearMultiRowFeatureDisplay",
+          "rows": "source",
+          "height": 80,
+          "encoding": {
+            "color": {
+              "field": "signalValue",
+              "scale": {
+                "type": "linear",
+                "domainMin": 1,
+                "domainMax": 15,
+                "range": ["#f5c6a5", "#7b1e10"]
+              },
+              "legend": {
+                "title": "Fold over background"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "defaultSession": {
+    "name": "Glucocorticoid receptor at PER1",
+    "views": [
+      {
+        "id": "chipseq_peaks",
+        "type": "LinearGenomeView",
+        "assembly": "hg38",
+        "loc": "chr17:8,146,000-8,178,000",
+        "tracks": [
+          "hg38-ncbiRefSeqSelect",
+          {
+            "trackId": "gr_signal",
+            "height": 240
+          },
+          "gr_peaks"
+        ]
+      }
+    ]
+  }
+}

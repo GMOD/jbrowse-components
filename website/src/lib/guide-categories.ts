@@ -149,6 +149,7 @@ export const TUTORIAL_ORDER = [
   'local_ancestry',
   'methylation',
   'bisulfite',
+  'chipseq_peaks',
   'chromhmm',
   'scrna_pseudobulk',
   'alphagenome',

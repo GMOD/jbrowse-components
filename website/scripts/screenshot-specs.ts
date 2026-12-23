@@ -24,6 +24,7 @@ import { annotationSpecs } from './specs/annotation.ts'
 import { bigwigSpecs } from './specs/bigwig.ts'
 import { brassicaAckSpecs } from './specs/brassica_ack.ts'
 import { cancerSvSpecs } from './specs/cancer_sv.ts'
+import { chipseqPeaksSpecs } from './specs/chipseq_peaks.ts'
 import { circrnaSpecs } from './specs/circrna.ts'
 import { circularSpecs } from './specs/circular.ts'
 import { cnv1000gSpecs } from './specs/cnv1000g.ts'
@@ -118,6 +119,7 @@ export const specs: ScreenshotSpec[] = [
   ...annotationSpecs,
   ...variantsSpecs,
   ...variantInterpretationSpecs,
+  ...chipseqPeaksSpecs,
   ...dtuSpecs,
   ...circrnaSpecs,
   ...rnaseqSpecs,

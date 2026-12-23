@@ -148,6 +148,15 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.43, 0.96],
     position: 'left',
   },
+  chipseq_peaks: {
+    // the PER1 end of the two signal rows and the peaks under them
+    src: 'chipseq_peaks/per1_dex_vs_untreated.png',
+    caption:
+      'Glucocorticoid receptor ChIP-seq over input at PER1, with and without dexamethasone, and the called peaks.',
+    band: [0.42, 0.99],
+    xband: [0, 0.5],
+    position: 'left',
+  },
   chromhmm: {
     // the six rows, not the gene lane above them
     src: 'chromhmm_hoxa_fibroblasts.png',
