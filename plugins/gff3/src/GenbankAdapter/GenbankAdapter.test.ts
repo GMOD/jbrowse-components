@@ -511,10 +511,13 @@ describe('RSV, whose M2 mRNA is read as two proteins', () => {
       f => f.get('type') === 'gene',
     )
     const [mrna, ...proteins] = m2!.get('subfeatures')!
-    expect(shape(mrna!).slice(0, 3)).toEqual(['mRNA', 7608, 8568])
-    expect(
-      mrna!.get('subfeatures')!.filter(f => f.get('type') === 'CDS'),
-    ).toEqual([])
+    expect(shape(mrna!)).toEqual([
+      'mRNA',
+      7608,
+      8568,
+      1,
+      [['exon', 7608, 8568, 1]],
+    ])
     expect(proteins.map(p => shape(p).slice(0, 3))).toEqual([
       ['CDS', 7617, 8205],
       ['CDS', 8170, 8443],
