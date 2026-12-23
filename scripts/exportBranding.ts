@@ -6,6 +6,7 @@ import { Resvg } from '@resvg/resvg-js'
 // PNG widths in pixels to export for each SVG in branding/svg
 const iconSizes = [256, 512, 1024, 2048]
 const horizontalSizes = [700, 1400, 2800]
+const stackedSizes = [512, 1024, 2048]
 const exportSizes: Record<string, number[]> = {
   'jbrowse-logo': iconSizes,
   'jbrowse-logo-black': iconSizes,
@@ -16,6 +17,10 @@ const exportSizes: Record<string, number[]> = {
   'jbrowse-logo-horizontal-black': horizontalSizes,
   'jbrowse-logo-horizontal-grayscale': horizontalSizes,
   'jbrowse-logo-horizontal-light': horizontalSizes,
+  'jbrowse-logo-stacked': stackedSizes,
+  'jbrowse-logo-stacked-black': stackedSizes,
+  'jbrowse-logo-stacked-grayscale': stackedSizes,
+  'jbrowse-logo-stacked-light': stackedSizes,
 }
 
 const brandingDir = path.join(import.meta.dirname, '..', 'branding')

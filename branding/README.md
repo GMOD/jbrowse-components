@@ -11,6 +11,7 @@ Pick a layout:
 | ---------- | ------------------------------------------- | -------------------- |
 | Icon       | Places where the name "JBrowse" is nearby   | 256, 512, 1024, 2048 |
 | Horizontal | Page headers, READMEs and other wide spaces | 700, 1400, 2800      |
+| Stacked    | Slides, posters and other square spaces     | 512, 1024, 2048      |
 | Small icon | Icons 48 px and below, such as favicons     | 16, 32, 48           |
 
 Then pick a color:
@@ -19,6 +20,7 @@ Then pick a color:
 | ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | Icon       | [jbrowse-logo](svg/jbrowse-logo.svg)                       | [jbrowse-logo-light](svg/jbrowse-logo-light.svg)                       | [jbrowse-logo-grayscale](svg/jbrowse-logo-grayscale.svg)                       | [jbrowse-logo-black](svg/jbrowse-logo-black.svg)                       |
 | Horizontal | [jbrowse-logo-horizontal](svg/jbrowse-logo-horizontal.svg) | [jbrowse-logo-horizontal-light](svg/jbrowse-logo-horizontal-light.svg) | [jbrowse-logo-horizontal-grayscale](svg/jbrowse-logo-horizontal-grayscale.svg) | [jbrowse-logo-horizontal-black](svg/jbrowse-logo-horizontal-black.svg) |
+| Stacked    | [jbrowse-logo-stacked](svg/jbrowse-logo-stacked.svg)       | [jbrowse-logo-stacked-light](svg/jbrowse-logo-stacked-light.svg)       | [jbrowse-logo-stacked-grayscale](svg/jbrowse-logo-stacked-grayscale.svg)       | [jbrowse-logo-stacked-black](svg/jbrowse-logo-stacked-black.svg)       |
 | Small icon | [jbrowse-logo-small](svg/jbrowse-logo-small.svg)           |                                                                        |                                                                                |                                                                        |
 
 - **Color** is the default. Use it on white or light backgrounds.
@@ -40,8 +42,8 @@ with the logo in the same place, so you can swap colors without anything moving.
 
 ## Lettering
 
-The lettering in the horizontal logos is Optima Bold, converted to outlines, so
-it looks the same whether or not Optima is installed.
+The lettering in the horizontal and stacked logos is Optima Bold, converted to
+outlines, so it looks the same whether or not Optima is installed.
 
 ## Logo colors
 
