@@ -4,7 +4,10 @@ import {
   ribbonReturnTurn,
   turnControlPoint,
 } from './shaders/chordStage.js.generated.ts'
-import { RIBBON_BAND_SEGMENTS } from './shaders/ribbon.consts.generated.ts'
+import {
+  RIBBON_BAND_SEGMENTS,
+  RIBBON_CAP_SEGMENTS,
+} from './shaders/ribbon.consts.generated.ts'
 import { pinchedParam } from './shaders/ribbon.js.generated.ts'
 
 import type { RibbonAngles } from './chordStage.ts'
@@ -28,6 +31,36 @@ const quadBezier = (p0: Vec, c: Vec, p1: Vec, t: number) =>
   )
 const quadBezierTangent = (p0: Vec, c: Vec, p1: Vec, t: number) =>
   add(scale(sub(c, p0), 2 * (1 - t)), scale(sub(p1, c), 2 * t))
+
+interface Rung {
+  first: Vec
+  second: Vec
+}
+
+// ribbon.slang's `endRung`
+function endRung(firstAngle: number, secondAngle: number, r: number): Rung {
+  const l = polarPoint(r, firstAngle)
+  const q = polarPoint(r, secondAngle)
+  const across = sub(q, l)
+  const grow = scale(across, PAD / Math.max(len(across), 1e-6))
+  return { first: sub(l, grow), second: add(q, grow) }
+}
+
+// ribbon.slang's cap vertices
+function capStrip(
+  rung: Rung,
+  firstAngle: number,
+  secondAngle: number,
+  r: number,
+) {
+  const turn = secondAngle - firstAngle
+  const reach =
+    (r + PAD) / Math.cos((Math.abs(turn) / RIBBON_CAP_SEGMENTS) * 0.5)
+  return Array.from({ length: RIBBON_CAP_SEGMENTS + 1 }, (_, k) => [
+    k * 2 < RIBBON_CAP_SEGMENTS ? rung.first : rung.second,
+    polarPoint(reach, firstAngle + (turn * k) / RIBBON_CAP_SEGMENTS),
+  ]).flat()
+}
 
 // ribbon.slang's band vertices, step for step, so the strip's triangles can be
 // checked for the overlap a translucent ribbon would blend twice
@@ -105,6 +138,11 @@ function bandStrip({ a1, a2, m1, m2 }: RibbonAngles, r: number, br: number) {
   const at = curvesCross()
   const verts: Vec[] = []
   for (let k = 0; k <= N; k++) {
+    if (k === 0 || k === N) {
+      const rung = k === 0 ? endRung(a2, a1, r) : endRung(m1, m2, r)
+      verts.push(rung.first, rung.second)
+      continue
+    }
     const s = k / N
     let tl = s
     let tq = s
@@ -123,10 +161,7 @@ function bandStrip({ a1, a2, m1, m2 }: RibbonAngles, r: number, br: number) {
     }
     const l = first(tl)
     const q = second(tq)
-    let dir =
-      k === 0 || k === N
-        ? scale(sub(q, l), 1 / Math.max(len(sub(q, l)), 1e-6))
-        : bandNormal(tl, tq)
+    let dir = bandNormal(tl, tq)
     if (dot(sub(q, l), dir) < 0) {
       dir = scale(dir, -1)
     }
@@ -187,6 +222,21 @@ function overlapArea(verts: readonly Vec[]) {
   return total
 }
 
+function coversPoint(verts: readonly Vec[], p: Vec) {
+  return verts.slice(2).some((c, i) => {
+    const [a, b] = [verts[i]!, verts[i + 1]!]
+    const area = cross(sub(b, a), sub(c, a))
+    const sides = [
+      cross(sub(b, a), sub(p, a)),
+      cross(sub(c, b), sub(p, b)),
+      cross(sub(a, c), sub(p, c)),
+    ]
+    return (
+      Math.abs(area) > 1e-9 && sides.every(v => v * Math.sign(area) >= -1e-6)
+    )
+  })
+}
+
 function mulberry32(seed: number) {
   let a = seed
   return () => {
@@ -232,40 +282,42 @@ test.each(TWISTED)(
 )
 
 // ends a fraction of a pixel apart, so the crossing sits on the rim and every
-// rung fans from it; only the end rungs, laid along the caps' chords, fold
-// against their neighbours
+// rung fans from it; only the end rungs, which the caps share, fold against
+// their neighbours
 test('a twisted ribbon with abutting ends grows no further than its crossing', () => {
   const { verts, crossing } = bandStrip(ABUTTING, 200, 20)
   expect(crossing).toBeDefined()
   expect(overlapArea(verts.slice(2, -2))).toBeLessThan(1e-3)
 })
 
-// px from the cap's chord across the end's two angles, which the cap's inner
-// edge runs along
-function offChord(p: Vec, from: number, to: number, r: number) {
-  const a = polarPoint(r, from)
-  const chord = sub(polarPoint(r, to), a)
-  return Math.abs(cross(sub(p, a), chord)) / len(chord)
+const segmentDistance = (p: Vec, a: Vec, b: Vec) => {
+  const along = sub(b, a)
+  const t = dot(sub(p, a), along) / dot(along, along)
+  return len(sub(p, add(a, scale(along, Math.min(1, Math.max(0, t))))))
 }
 
+// A vertex along the edge a cap and its band share would snap to the raster's
+// grid off that edge, and leave the pixels between the two empty or blended
+// twice.
 test.each([
-  ...TWISTED,
-  ['abutting ends', ABUTTING, 200, 20] as const,
-  ['no twist', { a1: 0, a2: 0.4, m1: 2, m2: 2.05 }, 300, 30] as const,
-])(
-  'a ribbon with %s meets each cap along its chord, leaving no seam',
-  (_, angles, r, br) => {
-    const { a1, a2, m1, m2 } = angles
-    const { verts } = bandStrip(angles, r, br)
-    const last = verts.length - 1
-    expect([
-      offChord(verts[0]!, a1, a2, r),
-      offChord(verts[1]!, a1, a2, r),
-      offChord(verts[last - 1]!, m1, m2, r),
-      offChord(verts[last]!, m1, m2, r),
-    ]).toEqual(Array.from({ length: 4 }, () => expect.closeTo(0, 6)))
-  },
-)
+  ['an end', 0.4],
+  ['a sub-pixel end', 0.002],
+  ['an end past half the circle', 3.9],
+  ['an end over nearly all of it', 6.2],
+])("the cap of %s has no vertex along its band's edge", (_, span) => {
+  const r = 200
+  const rung = endRung(0.3, 0.3 + span, r)
+  const cap = capStrip(rung, 0.3, 0.3 + span, r)
+  for (const v of cap) {
+    if (v !== rung.first && v !== rung.second) {
+      expect(segmentDistance(v, rung.first, rung.second)).toBeGreaterThan(0.4)
+    }
+  }
+  expect(overlapArea(cap)).toBeLessThan(1e-3)
+  for (let k = 0; k <= 100; k++) {
+    expect(coversPoint(cap, polarPoint(r, 0.3 + (span * k) / 100))).toBe(true)
+  }
+})
 
 test('an untwisted ribbon keeps its band as it was', () => {
   const angles = { a1: 0, a2: 0.15, m1: 2.5, m2: 2.65 }

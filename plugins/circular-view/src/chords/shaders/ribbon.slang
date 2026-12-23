@@ -11,15 +11,16 @@
 // both curves across it, so a ribbon thinner than a pixel draws as the fraction
 // it covers. A twisted ribbon's curves cross, and its band pinches to one
 // vertex there, each curve walking evenly to it, so no two of the strip's
-// triangles overlap and blend twice. A cap's polygon circumscribes its arc and
-// the rim's coverage is measured radially, which also trims whatever of the
-// band reaches past the rim.
+// triangles overlap and blend twice. A cap fans from the two corners of the
+// band's end rung, so the two share that edge and no vertex lies along it. Its
+// polygon circumscribes the arc and the rim's coverage is measured radially,
+// which also trims whatever of the band reaches past the rim.
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! blend: premultiplied
 //! coverage: analytic
 //! js-export: pinchedParam
-//! export-consts: RIBBON_BAND_SEGMENTS
+//! export-consts: RIBBON_BAND_SEGMENTS, RIBBON_CAP_SEGMENTS
 
 import antialias;
 import colorPack;
@@ -82,17 +83,38 @@ float4 ribbonAngles(RibbonInstance inst, float4 feet) {
   return angles + u.offsetRadians;
 }
 
-// One cap vertex: pair `k` joins the chord across the arc's two ends to the
-// arc itself, pushed out past the rim by the ramp's reach.
-float2 capVertex(float from, float to, uint i) {
+// The rung across one end, grown along the end's chord by the ramp's reach:
+// `first` where the band's first curve meets the rim, `second` where its second
+// does.
+struct EndRung {
+  float2 first;
+  float2 second;
+  float widthPx;
+};
+
+EndRung endRung(float firstAngle, float secondAngle) {
+  float2 l = polarPoint(u.radiusPx, firstAngle);
+  float2 q = polarPoint(u.radiusPx, secondAngle);
+  EndRung r;
+  r.widthPx = length(q - l);
+  float2 grow = (q - l) / max(r.widthPx, 1.0e-6) * aaHalfPx(u.devicePixelRatio);
+  r.first = l - grow;
+  r.second = q + grow;
+  return r;
+}
+
+// One cap vertex: the nearer of its rung's corners, or a point out past the arc
+// by the ramp's reach.
+float2 capVertex(EndRung rung, float firstAngle, float secondAngle, uint i) {
   uint k = i / 2u;
-  float t = float(k) / float(RIBBON_CAP_SEGMENTS);
   if ((i & 1u) == 0u) {
-    return lerp(polarPoint(u.radiusPx, from), polarPoint(u.radiusPx, to), t);
+    return k * 2u < RIBBON_CAP_SEGMENTS ? rung.first : rung.second;
   }
-  float step = abs(to - from) / float(RIBBON_CAP_SEGMENTS);
-  float reach = (u.radiusPx + aaHalfPx(u.devicePixelRatio)) / cos(step * 0.5);
-  return polarPoint(reach, lerp(from, to, t));
+  float turn = secondAngle - firstAngle;
+  float t = float(k) / float(RIBBON_CAP_SEGMENTS);
+  float reach = (u.radiusPx + aaHalfPx(u.devicePixelRatio)) /
+                cos(abs(turn) / float(RIBBON_CAP_SEGMENTS) * 0.5);
+  return polarPoint(reach, firstAngle + turn * t);
 }
 
 // The band's two bounding curves: the first leaves the span's end for the
@@ -245,16 +267,26 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
   if (i == CAP2_FIRST - 2u) { i = CAP2_FIRST - 3u; }
   if (i == CAP2_FIRST - 1u) { i = CAP2_FIRST; }
 
+  EndRung own = endRung(a2, a1);
+  EndRung mate = endRung(m1, m2);
   if (i < CAP_VERTS) {
-    return place(capVertex(a1, a2, i), 0.5 * NO_BAND_PX, NO_BAND_PX,
+    return place(capVertex(own, a2, a1, i), 0.5 * NO_BAND_PX, NO_BAND_PX,
                  inst.color, fade);
   }
   if (i >= CAP2_FIRST) {
-    return place(capVertex(m1, m2, i - CAP2_FIRST), 0.5 * NO_BAND_PX, NO_BAND_PX,
-                 inst.color, fade);
+    return place(capVertex(mate, m1, m2, i - CAP2_FIRST), 0.5 * NO_BAND_PX,
+                 NO_BAND_PX, inst.color, fade);
   }
   uint b = i - BAND_FIRST;
   uint k = b / 2u;
+  bool onFirst = (b & 1u) == 0u;
+  float pad = aaHalfPx(u.devicePixelRatio);
+  if (k == 0u || k == RIBBON_BAND_SEGMENTS) {
+    EndRung rung = k == 0u ? own : mate;
+    return onFirst ? place(rung.first, -pad, rung.widthPx, inst.color, fade)
+                   : place(rung.second, rung.widthPx + pad, rung.widthPx,
+                           inst.color, fade);
+  }
   RibbonCurves c = ribbonCurves(a1, a2, m1, m2);
   float s = float(k) / float(RIBBON_BAND_SEGMENTS);
   float tl = s;
@@ -274,16 +306,12 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
   }
   float2 l = firstCurve(c, tl);
   float2 q = secondCurve(c, tq);
-  // an end's rung grows along its cap's chord, so the two meet edge to edge
-  float2 dir = k == 0u || k == RIBBON_BAND_SEGMENTS
-                   ? (q - l) / max(length(q - l), 1.0e-6)
-                   : bandNormal(c, tl, tq);
+  float2 dir = bandNormal(c, tl, tq);
   float signedWidth = dot(q - l, dir);
   if (signedWidth < 0.0) {
     dir = -dir;
   }
   float width = abs(signedWidth);
-  float pad = aaHalfPx(u.devicePixelRatio);
   float padL = pad;
   float padQ = pad;
   // a vertex near the crossing grows no further than the crossing, or one
@@ -293,7 +321,7 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
     padL = min(pad, length(l - x));
     padQ = min(pad, length(q - x));
   }
-  if ((b & 1u) == 0u) {
+  if (onFirst) {
     return place(l - dir * padL, -padL, width, inst.color, fade);
   }
   return place(q + dir * padQ, width + padQ, width, inst.color, fade);

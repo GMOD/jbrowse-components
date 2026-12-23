@@ -1,4 +1,5 @@
 import alignments from './alignments.ts'
+import circular from './circular.ts'
 import dotplot from './dotplot.ts'
 import farCorner from './farCorner.ts'
 import features from './features.ts'
@@ -16,6 +17,7 @@ export const FIXTURES: readonly PixelFixture[] = [
   ...synteny,
   ...wiggle,
   ...alignments,
+  ...circular,
   ...dotplot,
   ...farCorner,
 ]
