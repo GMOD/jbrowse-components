@@ -110,8 +110,11 @@ export function translateStitchedCDS({
     const codon = str.slice(i, i + 3)
     const isStart =
       codonIdx === 0 && phase === 0 && starts?.includes(codon.toUpperCase())
+    // A codon the table has no one residue for — `ATN` is isoleucine or
+    // methionine — is X, as the translation rows read it (`readCodon`), and
+    // not '&', which marks the phase pad and nothing else.
     protein +=
-      overrides.get(codonIdx) ?? (isStart ? 'M' : codonTable[codon]) ?? '&'
+      overrides.get(codonIdx) ?? (isStart ? 'M' : codonTable[codon]) ?? 'X'
   }
   return protein
 }

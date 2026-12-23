@@ -1,4 +1,4 @@
-import { IUPAC_BASES } from './iupac.ts'
+import { IUPAC_BASES, iupacReadings } from './iupac.ts'
 import { revlist } from './revlist.ts'
 
 // NCBI translation tables (genetic codes), parsed from NCBI's authoritative
@@ -434,43 +434,27 @@ const CODONS = Array.from(
 const ncbiCodeById = new Map(ncbiGeneticCodes.map(t => [t.id, t]))
 
 /**
- * The residue an ambiguous codon codes for, where every base its IUPAC codes
- * stand for gives the same one; undefined where they disagree, which is what
- * makes the codon ambiguous.
+ * Every IUPAC triplet `table` gives one value for, because each of the codons
+ * it stands for gives that same value: leucine's `CTN` and `YTR`, arginine's
+ * `MGR`, the third base of every fourfold-degenerate family. RefSeq writes
+ * them, since the residue is known where the base is not, and a file that
+ * resolved a codon is not drawn as a residue the reader has to look up. A
+ * triplet whose readings disagree is left out, which is what makes it
+ * ambiguous: `ATN` is isoleucine or methionine and belongs to neither.
+ *
+ * Read over a code's amino acids this gives its codon table, and over its start
+ * codons the triplets that start a protein however they are read.
  */
-function oneResidueOf(table: Record<string, string>, codon: string) {
-  let found: string | undefined
-  for (const a of IUPAC_BASES[codon[0]!]!) {
-    for (const b of IUPAC_BASES[codon[1]!]!) {
-      for (const c of IUPAC_BASES[codon[2]!]!) {
-        const aa = table[a + b + c]
-        if (aa === undefined || (found !== undefined && aa !== found)) {
-          return undefined
-        }
-        found = aa
-      }
-    }
-  }
-  return found
-}
-
-/**
- * The codons an IUPAC code leaves ambiguous and the genetic code does not:
- * leucine's `CTN` and `YTR`, arginine's `MGR`, and the third base of every
- * fourfold-degenerate family. RefSeq writes them, since the residue is known
- * where the base is not, and a file that resolved a codon is not drawn as a
- * residue the reader has to look up.
- */
-function ambiguousCodons(table: Record<string, string>) {
+function resolvedCodons(table: Record<string, string>) {
   const resolved: Record<string, string> = {}
   const codes = Object.keys(IUPAC_BASES)
   for (const a of codes) {
     for (const b of codes) {
       for (const c of codes) {
         const codon = a + b + c
-        const aa = table[codon] ?? oneResidueOf(table, codon)
-        if (aa !== undefined) {
-          resolved[codon] = aa
+        const [first, ...rest] = iupacReadings(codon).map(r => table[r])
+        if (first !== undefined && rest.every(aa => aa === first)) {
+          resolved[codon] = first
         }
       }
     }
@@ -482,11 +466,13 @@ function ambiguousCodons(table: Record<string, string>) {
  * Expand an uppercase codon -> amino acid map so every case combination of a
  * triplet ('atg', 'Atg', 'aTG', ...) resolves, which is what callers reading
  * raw sequence need, and so does every ambiguous codon that still names one
- * residue (`ambiguousCodons`).
+ * residue (`resolvedCodons`). The caller's own keys are kept whatever they
+ * spell, since this is a published export and a caller may pass RNA codons or
+ * a table of its own.
  */
 export function generateCodonTable(table: Record<string, string>) {
   const tempCodonTable: Record<string, string> = {}
-  const whole = ambiguousCodons(table)
+  const whole = { ...table, ...resolvedCodons(table) }
   for (const codon of Object.keys(whole)) {
     const aa = whole[codon]!
     const nucs: string[][] = []
@@ -527,14 +513,23 @@ function buildRawTable(id: number) {
     sncbieaa,
   } = def ?? ncbiCodeById.get(1)!
   const table: Record<string, string> = {}
-  const starts: string[] = []
+  const startTable: Record<string, string> = {}
   for (const [i, codon] of CODONS.entries()) {
     table[codon] = ncbieaa[i]!
     if (sncbieaa[i] === 'M') {
-      starts.push(codon)
+      startTable[codon] = 'M'
     }
   }
-  return { id: resolvedId, name, table, starts }
+  // An ambiguous start codon reads as a start where every codon it stands for
+  // is one: table 11's `ATH` is a start as ATT, ATC and ATA all are, and the
+  // protein begins on the M the file deposits. Read from the same codons as
+  // `table`, so the two cannot drift apart.
+  return {
+    id: resolvedId,
+    name,
+    table,
+    starts: Object.keys(resolvedCodons(startTable)),
+  }
 }
 
 function buildGeneticCode(id: number): GeneticCode {

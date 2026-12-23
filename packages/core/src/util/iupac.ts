@@ -5,7 +5,7 @@ import { revcom } from './seqUtils.ts'
  * reads them as character classes (`iupacToRegex`), and a genetic code reads
  * them as the codons a base might make (`generateCodonTable`).
  */
-export const IUPAC_BASES: Record<string, string> = {
+export const IUPAC_BASES = {
   A: 'A',
   C: 'C',
   G: 'G',
@@ -21,6 +21,20 @@ export const IUPAC_BASES: Record<string, string> = {
   H: 'ACT',
   V: 'ACG',
   N: 'ACGT',
+} as const satisfies Record<string, string>
+
+/**
+ * Every sequence the IUPAC codes in `s` stand for: one for a plain base, four
+ * for an `N`, 64 for `NNN`. A code the table does not hold stands for itself,
+ * so a gap or a space reads as a sequence no genetic code has an entry for.
+ */
+export function iupacReadings(s: string): string[] {
+  let out = ['']
+  for (const code of s) {
+    const bases = IUPAC_BASES[code as keyof typeof IUPAC_BASES] ?? code
+    out = out.flatMap(prefix => [...bases].map(base => prefix + base))
+  }
+  return out
 }
 
 // as character classes, for turning a motif like "NGG" or "GGTNACC" into a regex
@@ -31,7 +45,9 @@ const IUPAC_CODES: Record<string, string> = Object.fromEntries(
   ]),
 )
 
-export const IUPAC_MOTIF_REGEX = /^[ACGTRYSWKMBDHVN]+$/
+export const IUPAC_MOTIF_REGEX = new RegExp(
+  `^[${Object.keys(IUPAC_BASES).join('')}]+$`,
+)
 
 export function iupacToRegex(motif: string) {
   let out = ''
