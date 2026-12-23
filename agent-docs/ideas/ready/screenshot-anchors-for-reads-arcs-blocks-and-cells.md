@@ -26,5 +26,11 @@ capture's `resolveAnchor`.
 - **The dotplot drag** in `synteny_from_dotplot_view`: `dotplotAnchor.ts` takes
   `hLoc`/`vLoc` already.
 
+**`score` accepts any value within a twentieth of the axis** (`scoreAnchor.ts`),
+which can hold a neighbor: on `protein/tp53_y220c` that is 0.25, and Y220S
+(0.744) is 0.13 from Y220C (0.870), so with Y220C gone the callout would land on
+Y220S and pass. A tolerance on the anchor would settle it. The twentieth is also
+linear, so wrong on a log axis; no callout uses one yet.
+
 A fraction stays right at a step between two scores, a whole-track box, a pileup's extent, a
 ribbon, and a label parked in empty lane space.
