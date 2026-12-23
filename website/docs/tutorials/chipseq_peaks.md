@@ -15,7 +15,7 @@ steroid activates it, in lung cells before and one hour after dexamethasone. The
 drug brings it to _PER1_, a gene it switches on, and another call close by turns
 out to be background.
 
-<Figure src="/img/chipseq_peaks/per1_dex_vs_untreated.png" caption="GR ChIP (red) over input (grey) at PER1, with and without dexamethasone, on one axis. Below, one row per set of peaks, darker for a larger fold over background." />
+<Figure src="/img/chipseq_peaks/per1_dex_vs_untreated.png" caption="GR ChIP (red) at PER1 with its input (grey) drawn in front, so red shows only where the ChIP is higher. Below, a row per set of peaks, darker for a larger fold over background." />
 
 ## Prerequisites
 
@@ -32,8 +32,9 @@ out to be background.
 GR ChIP-seq in the A549 lung cell line, from a time course by Tim Reddy's lab in
 ENCODE ([McDowell et al. 2018](https://doi.org/10.1101/gr.233346.117)). Each
 condition has an input: chromatin from the same cells, sequenced without the
-antibody. You don't need these files to follow the page: the hosted tracks hold
-chromosome 17, with the replicates of each condition pooled.
+antibody. ENCODE aligned the treated pair and the lab the untreated pair, so
+each ChIP matches its input. You don't need these files to follow the page: the
+hosted tracks hold chromosome 17, with the replicates of each condition pooled.
 
 | What it is                         | File                                                                  |
 | ---------------------------------- | --------------------------------------------------------------------- |
@@ -72,8 +73,8 @@ Load hg38 and its RefSeq genes:
 ```
 
 Whether a ChIP signal is high depends on its control. This track reads four
-bigWigs. `group` puts each ChIP and its input in one row, and all rows share one
-y axis:
+bigWigs. `group` puts each ChIP and its input in one row, with the later file in
+front, and all rows share one y axis:
 
 ```json addtrack loc=chr17:8,146,000-8,178,000
 {
@@ -135,15 +136,13 @@ more than twice the depth of its ChIP, and raw counts would draw it higher
 everywhere. [Check the unit](#check-the-unit-of-your-bigwigs) of your own files
 before you overlay them.
 
-`fenceQuantile: 1` lets the axis reach the top of the tallest peak. By default a
-signal track cuts off spikes that would stretch its axis, and in these assays
-the spike is the peak.
-
 ## Put the called peaks under the signal
 
-MACS3 writes a `.narrowPeak` file for each sample. This track stacks three of
-them, one per row: the two conditions, each called against its input, and the
-dexamethasone sample called again with no input. The input is what `-c` names:
+MACS3 writes a `.narrowPeak` file for each sample, or a `.broadPeak` with
+`--broad`, which nf-core/chipseq and nf-core/atacseq use unless they are run
+with `--narrow_peak`. This track stacks three `.narrowPeak` files, one per row:
+the two conditions, each called against its input, and the dexamethasone sample
+called again with no input. MACS3 takes the input as `-c`:
 
 <!-- from: scripts/build_chipseq_peaks.sh -->
 
@@ -217,9 +216,12 @@ _PER1_. After dexamethasone, the ChIP stands far above its input at two sites,
 one just inside the gene and one upstream of it. Without the drug it is as low
 as the input, and MACS3 calls no peak.
 [Reddy et al. 2012](https://doi.org/10.1128/mcb.00062-12) traced the response of
-_PER1_ in these cells to a single GR binding site. The third peak, between the
-two, is weaker, but ENCODE's separate analysis of the same replicates calls it
-too.
+_PER1_ to a single GR binding site.
+
+Hold the small peak between them loosely. The ChIP is above its input there in
+each of the three replicates, but MACS3 calls it only when they are pooled. In
+ENCODE's analysis of the same replicates it is missing from the conservative
+set, which keeps the peaks that the replicates agree on.
 
 One locus is an example, not a test. To list the sites that differ across the
 genome, count each replicate's reads in the peaks and test the counts with
@@ -228,9 +230,9 @@ The list of sites loads here as a BED file.
 
 ## Find a peak the input explains
 
-With no input to compare against, MACS3 calls two more peaks in this window. Go
-to the one at _SNORD118_, `chr17:8,170,000-8,177,000`, 20 kb from the real
-sites.
+Look back at the row called with no input. It has the two strong peaks, loses
+the small one between them, and gains two others. Go to the one at _SNORD118_,
+`chr17:8,170,000-8,177,000`, 20 kb from the real sites.
 
 <Figure src="/img/chipseq_peaks/snord118_input_peak.png" caption="The same tracks over SNORD118. In the box, the input (grey) rises almost as high as the ChIP (red), and MACS3 calls a peak only when it is not given the input." />
 
@@ -240,36 +242,51 @@ the top of the axis is a small fraction of what it was at _PER1_. Open chromatin
 breaks more easily than the rest when it is sheared, so it is enriched in the
 input too ([Auerbach et al. 2009](https://doi.org/10.1073/pnas.0905443106)).
 
+The other new peak, at `chr17:8,164,300` upstream of _VAMP2_, is less clear. The
+ChIP there is somewhat above the input, but mostly in one replicate, and with
+the input MACS3 does not call it.
+
 Check any peak you plan to follow up:
 
 - **Is it in the control?** For CUT&RUN the control is IgG. ATAC-seq usually has
-  none, which leaves the other three checks.
-- **Is it in every replicate?** Add each replicate's bigWig to the track, with
-  the condition as its `group`.
+  none, so rely on the checks below.
+- **Is it in every replicate?** Give each replicate's bigWig a row. In one
+  shared row, the bars of one replicate hide those behind it.
 - **Is it in cells that lack the protein**, or where it is inactive? A peak that
   stays in a knockout is not your protein.
 - **Is it on ENCODE's blacklist**, the regions with high signal in every
   experiment? Open
   `https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb` as a
-  track. Both peaks MACS3 calls in the untreated cells on chromosome 17 are on
-  it.
+  track.
+- **Were the ChIP and its control aligned by one pipeline?** Where two aligners
+  place reads differently, the difference looks like enrichment.
 
 ## Load your own files
 
-**Signal.** Open **File → Open track...**, pick **Add multi-row track** at the
-top of the form, and paste one bigWig URL per line or drop the files in. Each
-file gets a row, and all rows share one axis. Then, in the track menu, open **Y
-axis...** and untick **Clip extreme outliers**.
+Start from **File → Open track...** and pick **Add multi-row track** at the top
+of the form.
 
-To overlay each sample on its control, paste the `subadapters` list above with
-your URLs into the same box, `[` and `]` included, and pick **Plot type → Rows
-by group → Bar plot** in the track menu.
+**A row per file.** Drop your bigWigs in, or paste one URL per line. All rows
+share one axis. In the track menu, open **Y axis...** and untick **Clip extreme
+outliers**, which would cut off the tallest peaks.
+
+**A sample over its control, from files on your computer.** Add a track with
+just those two files, the control second, and name the track after the sample.
+Pick **Plot type → Overlapping → Bar plot** in the track menu, and untick **Clip
+extreme outliers**. Make one such track per condition, then tick the other track
+under **Y axis... → Share axis with**.
+
+**Several samples over their controls in one track.** Each file needs a `group`,
+which the form has no field for. Paste the `subadapters` list above, `[` and `]`
+included, with your URLs and with the same `group` for a sample and its control.
+The track opens with a row per file. Pick **Plot type → Rows by group → Bar
+plot** to overlay them, and untick **Clip extreme outliers**.
 
 <Figure src="/img/chipseq_peaks/rows_by_group.png" caption="The signal track with a row per file. Rows by group in the Plot type menu lays each ChIP over its input." />
 
-**Peaks.** A `.narrowPeak` or `.broadPeak` file opens as it is. Pasting several
-into the **Add multi-row track** box stacks them, one row per file. To put a
-large one on a server, compress and index it:
+**Peaks.** A `.narrowPeak` or `.broadPeak` file opens as it is, and several in
+the multi-row form stack one row per file. To put a large one on a server,
+compress and index it:
 
 <!-- from: scripts/build_chipseq_peaks.sh -->
 
@@ -279,21 +296,28 @@ sort -k1,1 -k2,2n sample_peaks.narrowPeak | bgzip > sample_peaks.narrowPeak.gz
 tabix -p bed sample_peaks.narrowPeak.gz
 ```
 
-ENCODE's peak files are named `.bed.gz`. Rename one to `.narrowPeak.gz` and
-JBrowse names its columns too. The numbers come from another peak caller, so
-`signalValue` there is a score, and −1 marks a value the caller did not give.
+ENCODE's peak files are named `.bed.gz` and have no index. Unzip one under a
+`.narrowPeak` name, then open it or index it as above:
+
+```bash
+gunzip -c ENCFF395FIP.bed.gz > ENCFF395FIP.narrowPeak
+```
+
+ENCODE uses another peak caller, so its `signalValue` is a score, and −1 marks a
+value the caller did not give.
 
 ### Check the unit of your bigWigs {#check-the-unit-of-your-bigwigs}
 
 Two bigWigs belong on one axis only if they hold the same unit:
 
-| File                                           | What it holds                                   | Overlay with a control?                                             |
-| ---------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------- |
-| nf-core/chipseq and nf-core/atacseq bigWig     | Coverage per million mapped reads               | Yes                                                                 |
-| nf-core/cutandrun bigWig                       | Coverage scaled by the spike-in DNA, by default | Yes, within one run                                                 |
-| deepTools `bamCoverage`, no `--normalizeUsing` | Raw coverage                                    | No: deeper libraries draw higher                                    |
-| ENCODE "fold change over control"              | ChIP divided by control                         | No: the control is already in it                                    |
-| ENCODE "signal p-value"                        | −log10 p-value against control                  | No, and it grows with depth, so do not compare conditions by height |
+| File                                                     | What it holds                                                  | Overlay with a control?                                             |
+| -------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| nf-core/chipseq and nf-core/atacseq bigWig               | Coverage per million mapped reads                              | Yes                                                                 |
+| nf-core/cutandrun bigWig, spike-in scaling (its default) | Coverage scaled by the spike-in DNA                            | Yes, within one run                                                 |
+| nf-core/cutandrun bigWig, `--normalisation_mode CPM`     | Coverage per million mapped reads, with the IgG control halved | No: the control is drawn at half its height                         |
+| deepTools `bamCoverage`, no `--normalizeUsing`           | Raw coverage                                                   | No: deeper libraries draw higher                                    |
+| ENCODE "fold change over control"                        | Fold over the control                                          | No: the control is already in it                                    |
+| ENCODE "signal p-value"                                  | −log10 p-value against control                                 | No, and it grows with depth, so do not compare conditions by height |
 
 Scaling per million assumes that most of the genome did not change. After a
 treatment that raises or lowers binding everywhere, such as degrading the
@@ -317,7 +341,7 @@ bedGraphToBigWig sample.bedGraph hg38.chrom.sizes sample.bw
 [`build_chipseq_peaks.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_chipseq_peaks.sh)
 builds these tracks from ENCODE's alignments. It:
 
-- Downloads the alignments (7.5 GB) and pools the replicates of each condition.
+- Downloads the alignments (7.2 GB) and pools the replicates of each condition.
 - Calls peaks against the input, and once without it.
 - Writes each sample's coverage per million mapped reads as a bigWig.
 - Cuts the results to chromosome 17 and adds them to a JBrowse.

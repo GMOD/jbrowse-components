@@ -14,14 +14,16 @@
 # nf-core/chipseq does, and writes signal as nf-core does too: coverage by
 # 200 bp fragments, scaled to one million mapped reads.
 #
-# The BAMs are ENCODE's filtered alignments (duplicates and multi-mapping reads
-# removed). Peaks are called genome-wide, since MACS3 takes its background and
+# The BAMs are filtered alignments. ENCODE's own pipeline (bowtie2) never
+# processed the untreated ChIP, whose alignments are the Reddy lab's (bowtie 1),
+# so the untreated input is the lab's too: a ChIP and its input have to come from
+# one aligner, or MACS3 calls the repeats the two place differently. Peaks are called genome-wide, since MACS3 takes its background and
 # its q-values from the whole library, and are cut to chr17 afterwards. The
 # signal is scaled by the whole library's read count before it is cut.
 #
 # Requires: curl, samtools, bedtools, macs3, bedGraphToBigWig (UCSC), bgzip and
 #           tabix (htslib), and node (JBrowse CLI, fetched via npx unless
-#           `jbrowse` is on PATH). Downloads 7.5 GB and needs about 20 GB of
+#           `jbrowse` is on PATH). Downloads 7.2 GB and needs about 20 GB of
 #           disk and 15 GB of memory.
 # Usage:    bash scripts/build_chipseq_peaks.sh [outdir]
 set -euo pipefail
@@ -56,9 +58,9 @@ input_dex       ENCFF986PVH
 input_dex       ENCFF096JRY
 gr_untreated    ENCFF181HLP
 gr_untreated    ENCFF870WJP
-input_untreated ENCFF280NZG
-input_untreated ENCFF171OCE
-input_untreated ENCFF669AUD
+input_untreated ENCFF159VBZ
+input_untreated ENCFF813FWF
+input_untreated ENCFF236QYF
 "
 while read -r _ acc; do
   [ -z "$acc" ] ||
@@ -76,8 +78,9 @@ done
 
 # ── Peaks ────────────────────────────────────────────────────────────────────
 # -c is the control. The third call leaves it out, to show what the input
-# removes. MACS3 cannot model the fragment length of the untreated sample, whose
-# receptor is not on the DNA, and falls back to a default.
+# removes. MACS3 models the fragment length from strong peaks. The untreated
+# sample has none, and its model came out at the read length (49 bp), so that call
+# is given the treated sample's 231 bp.
 peaks() { # peaks <name> <macs3 arguments>
   local name=$1
   shift
@@ -85,7 +88,8 @@ peaks() { # peaks <name> <macs3 arguments>
     macs3 callpeak -f BAM -g hs -q 0.05 -n "$name" "$@" 2> "$name.macs3.log"
 }
 peaks gr_dex -t gr_dex.bam -c input_dex.bam
-peaks gr_untreated -t gr_untreated.bam -c input_untreated.bam
+peaks gr_untreated -t gr_untreated.bam -c input_untreated.bam \
+  --nomodel --extsize 231
 peaks gr_dex_no_input -t gr_dex.bam
 
 for name in gr_dex gr_untreated gr_dex_no_input; do
