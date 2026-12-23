@@ -1,12 +1,12 @@
 ---
 name: tutorial-command-tests
-description: 12 of the 62 tutorials with commands have tests that run each command as printed. Waiting on the pangenome pages (cactus, C. elegans, rice, E. coli, fly, tomato first), then the rest, and on the first monthly run of the tests.
+description: 25 of the 62 tutorials with commands, every pangenome page among them, have tests that run each command as printed. Waiting on the rest (organelle_map, hic_structural_variants, prokka_genbank first) and on the first monthly run of the tests.
 ---
 
 # Run every tutorial's commands as printed
 
 Colin asked for end-to-end tests of all tutorial commands (December 2026), and
-for a session of its own to take the pangenome pages and then the others. The
+for a session to take the pangenome pages, which it has, and then the others. The
 harness is `scripts/run-tutorial-fences.ts`; `reference/TEST_INFRASTRUCTURE.md`
 §"Tutorial commands" says how it works, and the helpers are in
 `scripts/tutorial-fences/lib.sh`. Read `pangenome_prepare_graph.sh` there first:
@@ -33,17 +33,10 @@ for (const f of readdirSync(dir).filter(f => f.endsWith(".md"))) {
 }' | sort -rn
 ```
 
-- **`pangenome_cactus`** (12 commands): most run in the cactus docker image.
-  lambda has no docker, apptainer or singularity; ada's was not checked. The page
-  gives a singularity form of its wrapper. Cut the five strains to a few hundred
-  kb, and `fasterq-dump` fetches a whole SRA run, so give it a stand-in
-- **`pangenome_celegans`** (15) and **`pangenome_rice`** (18): minigraph,
-  `mgutils.js` under `k8`, `bcftools`, Liftoff. One command holds a literal `...`
-  for more strains, which `run_fence`'s sed argument can take out
-- **`pangenome_ecoli`** (12), **`pangenome_fly`** (4), **`pangenome_tomato`** (7),
-  **`pangenome_cattle`** (13), then the one- to three-command pangenome pages
-- After those: `organelle_map`, `hic_structural_variants`, `prokka_genbank`,
+- `organelle_map`, `hic_structural_variants`, `prokka_genbank`,
   `protein_variants_dog_myelopathy`, and down the list
+
+Every pangenome page has its test, and none of their commands was wrong.
 
 Not done either:
 
@@ -52,8 +45,9 @@ Not done either:
   beside its other results, once main is pushed. Read the first one for a tool
   ada's environment lacks: `orthofinder_synteny`,
   `brassica_ancestral_blocks_synteny`, `homoeolog_synteny`,
-  `pangenome_prepare_graph` and `odp_linkage_groups_synteny` have run only on
-  lambda, in a hand-made environment
+  `odp_linkage_groups_synteny` and the pangenome pages have run only on lambda,
+  in a hand-made environment. `pangenome_ecoli` and `pangenome_cactus` pull a 0.5
+  and a 2.3 GB image there through a conda `apptainer`, which ada has not tried
 - `scrna_pseudobulk`'s AlphaGenome command skips without `ALPHAGENOME_API_KEY`,
   as it will in the monthly run
 
@@ -63,7 +57,10 @@ Not done either:
   environment is `~/scratch-fences/env`, with a repo copy beside it. Send
   `scripts/` and `website/docs/tutorials/` over with rsync, then
   `node scripts/run-tutorial-fences.ts --only <page> --env ~/scratch-fences/env --out ~/scratch-fences/out`,
-  with `MAMBA_ROOT_PREFIX=$HOME/micromamba` set. Delete `~/scratch-fences` when
+  with `MAMBA_ROOT_PREFIX=$HOME/micromamba` set. For the two pages
+  that run a container, put `~/scratch-fences/apptainer/bin` on `PATH` and set
+  `APPTAINER_CACHEDIR=$HOME/scratch-fences/apptainer-cache`, which holds both
+  images. Delete `~/scratch-fences` when
   the work ends
 - **ada** refused a connection on 2026-12-22 and was not retried. Ask Colin first
 
@@ -79,6 +76,12 @@ Not done either:
   numbers the page prints. "The file exists" let real errors through
 - **Plant an error in a copy of the page** and see the test fail. Leave the text
   `run_fence` looks a command up by alone, or it fails for that reason
+- **Cut real sequence at its own coordinates** (`at_own_place` in `lib.sh`), and
+  the output can be compared with the demo's published file for that stretch
+- **`! grep` never fails a check**: `set -e` ignores a negated command. Compare a
+  count with 0
+- **Give a slice of a remote BAM or tabix file another name.** htslib keeps the
+  remote file's index in the working directory and then reads the slice with it
 - **Suspect the input before the tool.** A reference shorter than the BAM header
   says hangs `modkit`; a read reaching past a cut genome aborts portcullis
 - A page's checks run at once, so share a download (`ncbi` in `lib.sh`): NCBI

@@ -31,7 +31,7 @@ export function runnableFences(markdown: string) {
     } else if (line.includes('END GENERATED')) {
       generated = false
     } else if (line.startsWith('## ')) {
-      reproduce = line === '## Reproduce it end to end'
+      reproduce = line.startsWith('## Reproduce it end to end')
     }
     const info = /^```(\S+.*)$/.exec(line)?.[1]
     if (info) {

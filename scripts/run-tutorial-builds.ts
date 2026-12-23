@@ -100,7 +100,7 @@ const BASH_LINE = /^bash\s+(\S+\.sh)\b(.*)$/
 
 function reproduceFenceLines(markdown: string) {
   const section =
-    /^## Reproduce it end to end\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(
+    /^## Reproduce it end to end.*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(
       markdown,
     )?.[1]
   return section
