@@ -165,8 +165,8 @@ const HIGHLIGHTS = [
 // in the pocket Phe85 and Leu88 make on chain B (ABCD). A session highlight
 // lands on every chain the filter draws that has its residue, so the filter
 // keeps H alone and stops at residue 84: the teal highlights would otherwise put
-// spheres on H's own Phe85 and Leu88, the wrong side of the contact. The rest
-// of H draws as one-residue cartoon marks, every other chain as a chain mark.
+// spheres on H's own Phe85 and Leu88, the wrong side of the contact. H's own
+// grey chain mark supplies the rest of it, as one does every other chain.
 const cartoon = (site: string, color: string) => ({
   site,
   mark: 'cartoon',
@@ -180,10 +180,7 @@ const sphere = (site: string, color: string) => ({
 const H_DRAWN = 84
 const MARKS = [
   ...['A', 'B', 'C', 'D'].map(chain => cartoon(`${chain}:*`, NEIGHBOR)),
-  ...['E', 'F', 'G'].map(chain => cartoon(`${chain}:*`, GREY)),
-  ...Array.from({ length: 146 - H_DRAWN }, (_, i) =>
-    cartoon(`H:${H_DRAWN + 1 + i}`, GREY),
-  ),
+  ...['E', 'F', 'G', 'H'].map(chain => cartoon(`${chain}:*`, GREY)),
   sphere('H:6', VAL6),
   sphere('B:85', POCKET),
   sphere('B:88', POCKET),

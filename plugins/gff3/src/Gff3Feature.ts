@@ -33,6 +33,19 @@ import type {
  */
 const BED_COLOR_TAG = /itemrgb|reserved|field8/i
 
+// NCBI can write a trans-spliced mRNA that starts a lap of the circle past its
+// first exon and so ends before it starts: nad1 in Arabidopsis's mitochondrion,
+// 367,808 bp around, from 450745 to 234132
+function overItsRows(row: OriginPiece): OriginPiece {
+  return row.end < row.start && row.subfeatures.length > 0
+    ? {
+        ...row,
+        start: Math.min(...row.subfeatures.map(sub => sub.start)),
+        end: Math.max(...row.subfeatures.map(sub => sub.end)),
+      }
+    : row
+}
+
 export class Gff3Feature implements Feature {
   private inflated?: Feature[]
 
@@ -169,7 +182,11 @@ export class Gff3Feature implements Feature {
   public children() {
     this.inflated ??= codingByProtein(this.data).map((f, i) => {
       const { childKey = i } = f
-      return new Gff3Feature(f, `${this.uniqueId}-${childKey}`, this)
+      return new Gff3Feature(
+        overItsRows(f),
+        `${this.uniqueId}-${childKey}`,
+        this,
+      )
     })
     return this.inflated
   }

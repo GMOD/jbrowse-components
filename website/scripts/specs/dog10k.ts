@@ -774,6 +774,8 @@ export const dog10kSpecs: ScreenshotSpec[] = [
     // allele on 80% of their copies (49 of 76 above 80%), giants on 15% (55 of
     // 79 below 20%). SHIH000002 is alternate at every one of those sites,
     // BRMD000002 at none.
+    // Both callouts point at the SNV of Fst 0.72 at 41,508,183: a base with no
+    // record has no column in this layout.
     annotations: [
       {
         type: 'text',
@@ -783,7 +785,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'dog10k_igf1_haplotype',
           row: 'SHIH000002',
-          loc: 'chr15:41,500,000',
+          loc: 'chr15:41,508,183',
         },
         dx: 330,
         dy: 0,
@@ -796,7 +798,7 @@ export const dog10kSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'dog10k_igf1_haplotype',
           row: 'BRMD000002',
-          loc: 'chr15:41,500,000',
+          loc: 'chr15:41,508,183',
         },
         dx: 330,
         dy: 0,

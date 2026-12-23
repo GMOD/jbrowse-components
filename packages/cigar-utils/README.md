@@ -232,7 +232,8 @@ function parseCigar(s?: string): string[]
 ### parseCigar2
 
 Parses a CIGAR string to a packed number array where each value is
-`(length << 4) | opIndex`.
+`(length << 4) | opIndex`. An op of 2^28 bp or more becomes several values that
+sum to it.
 
 ```ts
 import { parseCigar2 } from '@jbrowse/cigar-utils'
