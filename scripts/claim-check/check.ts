@@ -66,9 +66,8 @@ const SHOWN = 8
  * and the highest it refuses, below which the verdict is the author's cutoff
  * rather than the data. Under a doubling the two rows are the same order of
  * magnitude, which read depth in a pseudobulk of a few hundred cells explains
- * on its own; at the MS4A1 promoter the real step is 11.3x and at CD8A's 3'
- * end it is 1.03x, and a factor anywhere in between separates them. Ten would
- * refuse a 3x difference that is real.
+ * on its own; the real step is 11.3x at the MS4A1 promoter and 4.6x at CD8A's
+ * 3' end, which ten would refuse.
  */
 export const LEAST_SEPARATION = 2
 
@@ -618,9 +617,7 @@ function presenceParts(
 
 /**
  * A cutoff an author picked decides the claim, so the levels it separates are
- * printed and a step under `LEAST_SEPARATION` is refused: at the MS4A1
- * promoter the step is 11.3x and the verdict is the data's, at CD8A's 3' end
- * it is 1.03x and the verdict is the cutoff's.
+ * printed and a step under `LEAST_SEPARATION` is refused.
  */
 function checkThreshold(
   claim: PresenceClaim,

@@ -166,7 +166,9 @@ const PBMC5K_ROWS = [
 ]
 
 const MS4A1_PROMOTER = 'chr11:60,455,000-60,456,500'
-const CD8A_THREE_PRIME = 'chr2:86,784,000-86,788,000'
+// The peak the figure's callout names, at 86,786 kb. CD8A ends at 86,784,604.
+const CD8A_THREE_PRIME = 'chr2:86,785,000-86,787,500'
+const CD8A_PAST_ITS_END = 'chr2:86,784,000-86,788,000'
 // "Opens" has no units, so the claim states what counts as open and `level`
 // prints every row's own maximum beside the verdict. Over the MS4A1 promoter
 // the B rows reach 7.18 and 9.55; of the ten rows outside them seven run 0.015
@@ -334,12 +336,10 @@ export const FIXTURES: ClaimFixture[] = [
   {
     from: 'tutorials/scrna_pseudobulk.md:443, img/scatac/pbmc5k_marker_swap.png',
     config: DEMO_CONFIG,
-    // The caption as written, over the rows it names. Over this window pDC
-    // reaches 2.466 against NK's 2.531, so the sentence is true only for a
-    // cutoff inside (2.466, 2.531] and the 2 both scATAC claims share admits
-    // pDC. The caption is wrong; fixing the tutorial is not this branch's job.
-    expect: 'contradicted',
-    note: 'per-row maxima: CD8 Memory 5.009, CD8 Naive 4.873, MAIT 4.612, NK 2.531, pDC 2.466, Naive B 1.414, Memory B 0.616, CD4 Memory 0.546, CD16 Mono 0.467, cDC 0.377, CD4 Naive 0.094, CD14 Mono 0.090',
+    // True at the peak the caption means, and refused for the reason MS4A1 is:
+    // four of the twelve rows hold no bin there.
+    expect: 'not-checkable',
+    note: 'per-row maxima: CD8 Memory 5.009, CD8 Naive 4.873, MAIT 4.612, NK 2.531, CD4 Memory 0.546, CD4 Naive 0.094, CD14 Mono 0.067, cDC 0.060; Naive B, Memory B, CD16 Mono and pDC hold no bin',
     claim: {
       id: 'scatac-cd8a-three-prime-only-cd8-mait-nk',
       says: "its 3' end (left) opens only in the CD8, MAIT and NK rows",
@@ -369,7 +369,42 @@ export const FIXTURES: ClaimFixture[] = [
     },
   },
 
-  // The pilot's three shapes, each a true number on the wrong scope.
+  // The pilot's shapes, each a true number on the wrong scope.
+  {
+    from: "the CD8A claim with its window reaching 600 bp past the gene's end, onto another peak",
+    config: DEMO_CONFIG,
+    // pDC's 2.466 is at 86,784,050, 2.2 kb from NK's 2.531 and outside CD8A, so
+    // this contradicts the window and not the caption.
+    expect: 'contradicted',
+    note: 'pDC 2.466 and Naive B 1.414 both peak at 86,784,050; the CD8, MAIT and NK rows peak between 86,785,650 and 86,786,350',
+    claim: {
+      id: 'wrong-window-scatac-cd8a-past-its-end',
+      says: "its 3' end (left) opens only in the CD8, MAIT and NK rows",
+      type: 'presence',
+      scope: {
+        assembly: 'hg38',
+        loc: CD8A_PAST_ITS_END,
+        trackId: 'pbmc5k_scatac_pseudobulk_hg38',
+        rows: {
+          field: 'source',
+          covers: PBMC5K_ROWS,
+          members: {
+            'the CD8, MAIT and NK rows': [
+              'CD8 Naive',
+              'CD8 Memory',
+              'MAIT',
+              'NK',
+            ],
+          },
+        },
+      },
+      holds: [{ type: 'filter', expr: ATAC_OPEN }],
+      level: { op: 'max', field: 'score' },
+      present: ['the CD8, MAIT and NK rows'],
+      absent: [],
+      only: ['the CD8, MAIT and NK rows'],
+    },
+  },
   {
     from: 'the promoter claim with its window moved 150 kb downstream — the stretch the same caption says HP2 holds at 90% or more',
     config: DEMO_CONFIG,
