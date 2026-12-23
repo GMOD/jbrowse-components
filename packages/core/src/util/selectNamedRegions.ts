@@ -221,17 +221,9 @@ export interface RefNameMatchSource {
 }
 
 // An alias file may name sequences the assembly has no region for, and those
-// can be neither listed nor opened. Kept per region list, since the box asks on
-// every keystroke.
-const regionNameSets = new WeakMap<object, Set<string>>()
-
+// can be neither listed nor opened.
 function regionNamesOf(regions: readonly { refName: string }[]) {
-  const known = regionNameSets.get(regions)
-  const names = known ?? new Set(regions.map(r => r.refName))
-  if (!known) {
-    regionNameSets.set(regions, names)
-  }
-  return names
+  return new Set(regions.map(r => r.refName))
 }
 
 /**
