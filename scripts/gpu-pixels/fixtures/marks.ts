@@ -342,6 +342,11 @@ for (let row = 0; row < 10; row++) {
 
 // ---- step line ----
 
+const valueYPx = (v: number) =>
+  valueToYPxScaled(v, DOMAIN[0], DOMAIN[1], H, 0, 1)
+
+type Span3 = readonly [number, number, number]
+
 // [x px, x2 px, value]; a gap after the third run drops to the origin
 const WIDE_STEPS = [
   [5.4, 30.2, 20.3],
@@ -351,7 +356,7 @@ const WIDE_STEPS = [
   [120.1, 150.9, 70.4],
   [150.9, 160.2, 12.6],
   [160.2, 194.7, 88.3],
-] as const
+] as const satisfies readonly Span3[]
 const STEP_ALPHA = 0.6
 const ORIGIN = 0
 
@@ -363,60 +368,100 @@ function abuts(
 }
 
 // Bins 0.7 to 2.1 px wide, a joint in nearly every pixel column.
-function denseSteps(value: number) {
-  const steps: (readonly [number, number, number])[] = []
+function denseSteps(value: (i: number) => number) {
+  const steps: Span3[] = []
   let x = 4.2
   let i = 0
   while (x < W - 6) {
     const width = 0.7 + ((i * 7) % 5) * 0.35
-    steps.push([x, x + width, value])
+    steps.push([x, x + width, value(i)])
     x += width
     i++
   }
   return steps
 }
 
-function stepFixture(
+// Bins with a gap on both sides, most narrower than the stroke.
+const ISOLATED_STEPS = Array.from({ length: 18 }, (_, i): Span3 => {
+  const x = 6.3 + i * 10.7
+  return [x, x + 0.3 + (i % 7) * 0.28, 25 + ((i * 37) % 70)]
+})
+
+// The packer's neighbours: the value before where it abuts, and the instance's
+// own where the next one does, which rises from there itself.
+function stepNeighbours(steps: readonly Span3[]) {
+  return {
+    prevY: steps.map((s, i) =>
+      abuts(steps[i - 1], s) ? steps[i - 1]![2] : GAP_Y,
+    ),
+    nextY: steps.map((s, i) => (abuts(s, steps[i + 1]) ? s[2] : GAP_Y)),
+  }
+}
+
+// The step's one color over the union of its quads.
+function stepShape(
+  steps: readonly Span3[],
   lineWidth: number,
-  budget: Budget,
-  STEPS: readonly (readonly [number, number, number])[] = WIDE_STEPS,
-  name = `mark-step-${lineWidth}px`,
-) {
-  const yOf = (v: number) => valueToYPxScaled(v, DOMAIN[0], DOMAIN[1], H, 0, 1)
-  const prevY = STEPS.map((s, i) =>
-    abuts(STEPS[i - 1], s) ? STEPS[i - 1]![2] : GAP_Y,
-  )
-  const nextY = STEPS.map((s, i) => (abuts(s, STEPS[i + 1]) ? s[2] : GAP_Y))
+  color: Rgba,
+): Shape {
+  const { prevY, nextY } = stepNeighbours(steps)
   const hw = lineWidth / 2
   const pieces: Shape['inside'][] = []
-  STEPS.forEach(([x1v, x2v, v], i) => {
+  steps.forEach(([x1v, x2v, v], i) => {
     const x1 = px(bp(x1v))
     const x2 = px(bp(x2v))
-    const y = yOf(v)
-    const prev = yOf(prevY[i] === GAP_Y ? ORIGIN : prevY[i]!)
-    const next = yOf(nextY[i] === GAP_Y ? ORIGIN : nextY[i]!)
+    const y = valueYPx(v)
+    const prev = valueYPx(prevY[i] === GAP_Y ? ORIGIN : prevY[i]!)
+    const next = valueYPx(nextY[i] === GAP_Y ? ORIGIN : nextY[i]!)
     pieces.push(
       box(x1 - hw, Math.min(prev, y) - hw, x1 + hw, Math.max(prev, y) + hw),
       box(x1 - hw, y - hw, x2 + hw, y + hw),
       box(x2 - hw, Math.min(y, next) - hw, x2 + hw, Math.max(y, next) + hw),
     )
   })
+  return union(color, pieces)
+}
+
+interface StepSeries {
+  steps: readonly Span3[]
+  ink: readonly [number, number, number]
+}
+
+const WIDE_SERIES: StepSeries = { steps: WIDE_STEPS, ink: PALETTE[1] }
+
+function stepFixture({
+  name,
+  about,
+  lineWidth,
+  series = [WIDE_SERIES],
+  alpha = STEP_ALPHA,
+  budget,
+}: {
+  name: string
+  about: string
+  lineWidth: number
+  series?: readonly StepSeries[]
+  alpha?: number
+  budget?: Budget
+}) {
+  const steps = series.flatMap(s => s.steps)
+  const neighbours = series.map(s => stepNeighbours(s.steps))
   return defineFixture({
     name,
     slang: `${SHADERS}/lineStepMark.slang`,
-    about: `a ${lineWidth} px step line, translucent, its joints overlapping quads`,
+    about,
     mod: lineStep,
     width: W,
     height: H,
-    count: STEPS.length,
+    count: steps.length,
     instances: {
-      x: STEPS.map(s => bp(s[0])),
-      x2: STEPS.map(s => bp(s[1])),
-      y: STEPS.map(s => s[2]),
-      color: STEPS.map(() => abgr(PALETTE[1], STEP_ALPHA)),
-      row: STEPS.map(() => 0),
-      prevY,
-      nextY,
+      x: steps.map(s => bp(s[0])),
+      x2: steps.map(s => bp(s[1])),
+      y: steps.map(s => s[2]),
+      color: series.flatMap(s => s.steps.map(() => abgr(s.ink, alpha))),
+      row: steps.map(() => 0),
+      prevY: neighbours.flatMap(n => n.prevY),
+      nextY: neighbours.flatMap(n => n.nextY),
     },
     uniforms: dpr => ({
       bpRangeX: BP_RANGE,
@@ -437,18 +482,15 @@ function stepFixture(
       devicePixelRatio: dpr,
       rowTableKeys: -1,
     }),
-    translucent: STEP_ALPHA,
-    reference: paintOver([union(rgba(PALETTE[1], STEP_ALPHA), pieces)]),
+    translucent: alpha < 1 ? alpha : undefined,
+    reference: paintOver(
+      series.map(s => stepShape(s.steps, lineWidth, rgba(s.ink, alpha))),
+    ),
     budget,
   })
 }
 
 // ---- linear line over earlier marks ----
-
-const valueYPx = (v: number) =>
-  valueToYPxScaled(v, DOMAIN[0], DOMAIN[1], H, 0, 1)
-
-type Span3 = readonly [number, number, number]
 
 const BAR_FILL = [222, 222, 222] as const
 const LINE_INK = [40, 40, 40] as const
@@ -470,9 +512,7 @@ const LINE_ALPHA = 0.6
 
 // [x px, x2 px, value]: spans 0.7-2.1 px wide, a joint in nearly every pixel
 // column, the value swinging every few
-const DENSE_LINE_SPANS: readonly Span3[] = denseSteps(0).map(
-  ([x, x2], i) => [x, x2, 50 + 35 * Math.sin(i * 1.7)] as const,
-)
+const DENSE_LINE_SPANS = denseSteps(i => 50 + 35 * Math.sin(i * 1.7))
 
 const barShapes = UNDER_BARS.map(([x1, x2, v]) =>
   boxShape(px(bp(x1)), valueYPx(v), px(bp(x2)), H, rgba(BAR_FILL)),
@@ -894,11 +934,67 @@ export default [
     0,
     'device',
   ),
-  // No budgets: the step line draws flat quads at four samples, and its
-  // translucent joints blend twice either way (lineStepMark.slang's header).
-  stepFixture(1, {}),
-  stepFixture(2, {}),
-  stepFixture(1, {}, denseSteps(40.37), 'mark-step-dense-flat'),
+  stepFixture({
+    name: 'mark-step-1px',
+    about: 'a 1 px step line at alpha 0.6, where a joint blended twice shows',
+    lineWidth: 1,
+    budget: { twice: 0 },
+  }),
+  stepFixture({
+    name: 'mark-step-2px',
+    about: 'mark-step-1px at 2 px',
+    lineWidth: 2,
+    budget: { twice: 0 },
+  }),
+  stepFixture({
+    name: 'mark-step-dense-flat',
+    about: 'a level 1 px step line over bins 0.7-2.1 px wide, at alpha 0.6',
+    lineWidth: 1,
+    series: [{ steps: denseSteps(() => 40.37), ink: PALETTE[1] }],
+    budget: { twice: 0 },
+  }),
+  stepFixture({
+    name: 'mark-step-isolated',
+    about:
+      'bins 0.3-2 px wide standing apart, a 1.5 px stroke at alpha 0.6 up one side and down the other',
+    lineWidth: 1.5,
+    series: [{ steps: ISOLATED_STEPS, ink: PALETTE[1] }],
+    budget: { twice: 0 },
+  }),
+  // No budget: rises closer together than the stroke is wide blend twice.
+  stepFixture({
+    name: 'mark-step-dense',
+    about: 'mark-step-dense-flat with the value swinging at every bin',
+    lineWidth: 1,
+    series: [{ steps: DENSE_LINE_SPANS, ink: PALETTE[1] }],
+  }),
+  // Every level edge on a device pixel, so one sample is as good as four.
+  stepFixture({
+    name: 'mark-step-series',
+    about:
+      'two opaque series of one mark at the same value over half the width, the later one on top',
+    lineWidth: 4,
+    alpha: 1,
+    series: [
+      {
+        steps: [
+          [10, 70, 20],
+          [70, 130, 50],
+          [130, 190, 20],
+        ],
+        ink: PALETTE[1],
+      },
+      {
+        steps: [
+          [10, 70, 20],
+          [70, 130, 20],
+          [130, 190, 40],
+        ],
+        ink: PALETTE[0],
+      },
+    ],
+    budget: { meanErr: 0.05 },
+  }),
   linearLineFixture({
     name: 'mark-line-linear',
     about:

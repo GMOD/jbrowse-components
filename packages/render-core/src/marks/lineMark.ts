@@ -172,8 +172,7 @@ function packStep(c: LineChannels) {
   const nextY = new Float32Array(count)
   for (let i = 0; i < count; i++) {
     prevY[i] = abutsBefore(s, i) ? y[i - 1]! : GAP_Y
-    // a joined next collapses the third quad onto the corner the next
-    // instance's first quad draws, so the seam is stroked once
+    // no drop where the next one abuts, which draws the rise between them
     nextY[i] = i < count - 1 && abutsBefore(s, i + 1) ? y[i]! : GAP_Y
   }
   return stepShader.packInstances(
@@ -855,8 +854,8 @@ function inkOnRise(
 
 const nearer = (a: InkHit, b: InkHit) => (b.distSq < a.distSq ? b : a)
 
-// The step's three square-capped quads are its stroke whole, so the nearest
-// of their boxes is the nearest ink.
+// Three square-capped boxes cover the step's stroke whole, so the nearest of
+// them is the nearest ink.
 function stepHitNearest(
   c: LineChannels,
   block: RenderBlock,
@@ -966,7 +965,7 @@ function centerHitNearest(
   })
 }
 
-/** The step variant: three square-capped quads an instance, flat filled. */
+/** The step variant: three quads an instance meeting edge to edge, flat filled. */
 export const lineStepMark: MarkShape<LineChannels, LineParams> = {
   id: 'lineStep',
   pass: { ...slangPass({ id: 'lineStep', mod: stepShader }), pack: packStep },

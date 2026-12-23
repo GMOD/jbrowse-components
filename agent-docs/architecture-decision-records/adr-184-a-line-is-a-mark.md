@@ -33,12 +33,13 @@ picture a quantitative track is usually read as.
   read it: a hidden row's instances leave clip space, a color override paints
   the row, and a rowless caller draws on the canvas as one band.
 - **The step joins abutting spans on one row** (`x2[i-1] === x[i]`) and drops
-  to `origin` across a gap, its three quads flat-filled so their overlaps do
-  not double-blend. **The linear variant links an instance to the previous
-  one on its row within `gapBp`**, a channel the caller stamps per payload so
-  both backends break a run in the same place; absent, a row is one run. Its
-  capsules union under a max blend with analytic coverage, as wiggle's centre
-  line did.
+  to `origin` across a gap, its three quads flat-filled and meeting edge to
+  edge, so a translucent joint inks once. Two verticals still overlap, and
+  blend twice, where a joined bin or a gap is narrower than the stroke. **The
+  linear variant links an instance to the previous one on its row within
+  `gapBp`**, a channel the caller stamps per payload so both backends break a
+  run in the same place; absent, a row is one run. Its capsules union under a
+  max blend with analytic coverage, as wiggle's centre line did.
 - **`mark: 'line'` on the mark display**, `interpolate` a mark slot with the
   wiggle display's two values, `encoding.size` the stroke width defaulting to
   1 px, `y` required, color a constant, a categorical scale or a ramp.

@@ -1,27 +1,26 @@
 // The `line` mark shape's step variant: a stroke that holds each instance's
 // value across its span and steps to the next at the shared edge. Each
-// instance draws three square-capped quads — a vertical at `x` from the
-// previous instance's value to its own, a horizontal at its own value across
-// [x, x2), a vertical at `x2` to the next instance's value — so adjacent
-// instances join at a shared corner, and a gap drops to the `origin` and rises
-// again. A joined next collapses the third quad onto the corner the next
-// instance's first quad draws, so the seam is stroked once.
+// instance draws three quads: a rise at `x` from the previous instance's value
+// to its own, a level at its own value across [x, x2), and a drop at `x2` to the
+// `origin` where no next instance abuts it, which draws the rise there itself.
 //
-// The quads deliberately overlap and stay flat fills: per-fragment coverage on
-// an edge two quads both cover double-blends there, and the step line would
-// gain a lattice of darker joints. The variant that wants an antialiased stroke
-// is `lineCenterMark.slang`, whose capsules union under a max blend; max into
-// the frame is not valid over other marks, and a `union` layer (ADR-273) costs
-// a canvas-sized target per line, untried here. Inking each quad by area was
-// tried and reverted on 2026-10-30: over 0.7-2.1 px bins, where a joint is up
-// to four quads, the `mark-step-dense-flat` pixel fixture went from 39 / 45 /
-// 36% of its ink off at four samples to 79 / 62 / 62% at dpr 1 / 1.5 / 2.
+// The quads meet edge to edge, so a joint inks once at any alpha: a level runs
+// square-capped from its own rise to where the next one starts, a rise covers
+// the level it leaves and stops at the edge of its own, and a bin with a gap on
+// both sides starts its drop where its rise ends. Two verticals still overlap,
+// and blend twice, where a joined bin or a gap is narrower than the stroke.
+//
+// They stay flat fills at four samples, since two ramps on a shared edge
+// composite to less than full ink. A max blend, which would let them overlap and
+// ramp as `lineCenterMark.slang`'s capsules do, mixes per channel where two
+// series of one mark hold the same value, which steps do for long stretches.
 //
 // The band is the instance's `row`, read through the bound row table as
 // `barMark` reads it: a key resolved to its slot and color, or dropped off
 // clip space where the table hides it. A pass binding none (`rowTableKeys` −1)
 // draws `row` as the band.
 //! targets: wgsl, glsl
+//! js-skip: riseYPx — where one quad stops so that the next starts; the painter strokes a polyline and the hit test takes the quads' union, so neither has the cut
 
 import hpmath;
 import markColor;
@@ -66,6 +65,13 @@ float neighbourYPx(float neighbour, float bandTop) {
   return lineValueYPx(neighbour < GAP_Y * 0.5 ? u.origin : neighbour, bandTop, u);
 }
 
+// The y at `qy` of a rise from `fromPx` to its instance's own level: from the far
+// side of the one to the near side of the other.
+float riseYPx(float fromPx, float levelPx, float hw, float qy) {
+  float toward = levelPx < fromPx ? -hw : hw;
+  return lerp(fromPx - toward, levelPx - toward, qy);
+}
+
 [shader("vertex")]
 VsOut vs_main(LineStepInstance inst, uint vid : SV_VertexID) {
   VsOut o;
@@ -88,8 +94,11 @@ VsOut vs_main(LineStepInstance inst, uint vid : SV_VertexID) {
   float yPx = lineValueYPx(inst.y, bandTop, u);
   float prevPx = neighbourYPx(inst.prevY, bandTop);
   float nextPx = neighbourYPx(inst.nextY, bandTop);
+  bool risesFromOrigin = inst.prevY < GAP_Y * 0.5;
+  bool joined = inst.nextY > GAP_Y * 0.5;
   float hw = u.lineWidth * 0.5;
   float hwx = pxToClipLen(hw, u.viewportWidth);
+  float cap = sx2 < sx1 ? -hwx : hwx;
 
   uint seg = vid / STEP_LINE_QUAD_VERTS;
   float2 q = quadLocal(vid);
@@ -98,16 +107,19 @@ VsOut vs_main(LineStepInstance inst, uint vid : SV_VertexID) {
   float2 colorLine;
   if (seg == 0u) {
     sx = lerp(sx1 - hwx, sx1 + hwx, q.x);
-    sy = lerp(max(prevPx, yPx) + hw, min(prevPx, yPx) - hw, q.y);
+    sy = riseYPx(prevPx, yPx, hw, q.y);
     colorLine = float2(min(prevPx, yPx), max(prevPx, yPx));
   } else if (seg == 1u) {
-    sx = lerp(min(sx1, sx2) - hwx, max(sx1, sx2) + hwx, q.x);
+    sx = lerp(sx1 - cap, joined ? sx2 - cap : sx2 + cap, q.x);
     sy = lerp(yPx + hw, yPx - hw, q.y);
     float colorYPx = lineColorYPx(inst.y, bandTop, u);
     colorLine = float2(colorYPx, colorYPx);
   } else {
-    sx = lerp(sx2 - hwx, sx2 + hwx, q.x);
-    sy = lerp(max(yPx, nextPx) + hw, min(yPx, nextPx) - hw, q.y);
+    float riseEnd = sx1 + cap;
+    float from = sx2 - cap;
+    if (risesFromOrigin) { from = cap < 0.0 ? min(from, riseEnd) : max(from, riseEnd); }
+    sx = joined ? sx2 : lerp(from, sx2 + cap, q.x);
+    sy = riseYPx(nextPx, yPx, hw, q.y);
     colorLine = float2(min(yPx, nextPx), max(yPx, nextPx));
   }
   o.position = float4(sx, yPxToClipY(sy, u.canvasHeight), 0.0, 1.0);
@@ -125,12 +137,9 @@ VsOut vs_main(LineStepInstance inst, uint vid : SV_VertexID) {
   return o;
 }
 
-// The quads stay flat fills: a feature's three quads overlap at the joints so
-// corners fill with no gaps, and per-fragment coverage on an edge two quads
-// both cover would double-blend there. Under a threshold the color is read at
-// the fragment's own y along a rise, so a step across a cut changes color at
-// the cut, and at the value's y along a level run so a thick line lying on a
-// cut stays one color.
+// Under a threshold the color is read at the fragment's own y along a rise, so a
+// step across a cut changes color at the cut, and at the value's y along a level
+// so a thick line lying on a cut stays one color.
 [shader("fragment")]
 float4 fs_main(VsOut v) : SV_Target {
   float4 color = v.color;

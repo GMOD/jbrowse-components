@@ -47,8 +47,9 @@ dpr 1 / 1.5 / 2, against 8 / 11 / 17 for the line alone. The volvox
 - **`lineMarkOf(interpolate, overMarks)` gives the linear line `union` only
   where `buildMarkList` has built a per-block mark before it.** Text builds
   none, and a link spans the view and draws after every block. A line-only or
-  line-first display, a step line and the whole wiggle display keep the max
-  path: no layer, no second encoder, one command buffer a frame.
+  line-first display and the whole wiggle display keep the max path: no layer,
+  no second encoder, one command buffer a frame. A step line blends source-over
+  wherever it is declared, its quads meeting edge to edge.
 - **`layerOver` carries a one-field instance, the layer's size.** The codegen
   builds no vertex pass without an instance struct, and slangc's WGSL for
   `Load` on a combined sampler fails Tint, so the fragment samples its own
@@ -113,9 +114,10 @@ dpr 1 / 1.5 / 2, against 8 / 11 / 17 for the line alone. The volvox
   between consecutive segments; it needs 12 to 24 more bytes per instance and
   compounds wherever a pixel is within reach of two non-neighbours, which is
   the dense fixture. A translucent line then fails `twice: 0`.
-- **The step line's approach, flat quads at four samples.** A translucent line
-  double-blends at every joint, an all-analytic display is forced to 16 B per
-  px, and a 1 px diagonal gets five coverage levels.
+- **Flat quads at four samples, as the step line draws.** Quads at an angle
+  overlap at their joint, so a translucent line double-blends there, an
+  all-analytic display is forced to 16 B per px, and a 1 px diagonal gets five
+  coverage levels.
 - **Depth max-coverage** (a pre-pass writing 1 − coverage, then an
   equal-depth draw). Saturated capsule bodies tie on `equal`; every pipeline
   in the pass needs depth state; WebGL2 needs `depth: true` at context

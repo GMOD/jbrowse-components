@@ -109,7 +109,11 @@ Accepted (2026-10-30). Taken in three steps: the derivation (2d8a7fbe95,
   resolve avoids.
 - **Alignments at 1 on a whole dpr only**: the count is read at construction,
   and browser zoom reaches a fractional dpr afterwards.
-- **`lineStepMark` inking each quad by area**: a joint is up to four
-  overlapping quads, and a dense line's edge pixels compounded under src-over
-  (`mark-step-dense-flat` went from 39 / 45 / 36% off at four samples to 79 /
-  62 / 62%). Reverted; its header holds the numbers.
+- **`lineStepMark` inking each quad by area, at 1.** Under source-over a dense
+  line's edge pixels compounded (`mark-step-dense-flat` scored 79 / 62 / 62% at
+  dpr 1 / 1.5 / 2). Under a max blend, in a `union` layer where another mark
+  draws first, it scores 4.8 / 2.7 / 0.8%, but two series of one mark then mix
+  per channel wherever they hold the same value, which steps do for long
+  stretches: a red, a blue and a green series at one level drew pink, and a
+  layer costs 4 B per device px. At 4, its quads meeting edge to edge, it scores
+  4.1 / 8.2 / 6.9% and a later series covers an earlier one.

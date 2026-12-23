@@ -293,8 +293,8 @@ dilutes a mark rather than fattening it.
   varying set from the same screen y the vertex converts to clip is in this case.
 - **A distance in no known unit** (`pointGlyph`): `aaGradient`, as the full width.
 - **Tiled cells and marks that stack**: no per-quad AA, deliberately. Hi-C bins
-  share exact edges and antialiasing each makes seams; wiggle step-line quads and
-  the coverage band's segments stack.
+  and a step `line` mark's quads share exact edges and antialiasing each makes
+  seams; the coverage band's segments stack.
 
 ### What the coverage band cannot antialias
 
