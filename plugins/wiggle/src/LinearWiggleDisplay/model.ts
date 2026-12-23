@@ -9,6 +9,7 @@ import { BaseDisplay } from '@jbrowse/core/pluggableElementTypes/models'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
 import {
   assembleLocString,
+  canonicalizeViewRefName,
   getDialogHost,
   getEnv,
   openFeatureWidget,
@@ -51,6 +52,7 @@ import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import { renderingOf } from '../renderingTypes.ts'
 import { installWiggleRenderingBackend } from '../shared/installWiggleRenderingBackend.ts'
 import { clampResolution } from '../shared/resolution.ts'
+import { scoreMarksIn } from '../shared/scoreMarksAt.ts'
 import {
   UNCOLORED_ROW,
   wiggleColorProblems,
@@ -81,6 +83,7 @@ import { sourceWarnings } from './sourcesLogic.ts'
 
 import type { LineInterpolation, WiggleMark } from '../renderingTypes.ts'
 import type { SatisfiesComponentContract } from '../shared/componentContract.ts'
+import type { ScoreMark } from '../shared/scoreMarksAt.ts'
 import type { Source, WiggleHoveredFeature, WiggleMarkObject } from '../util.ts'
 import type { WiggleContextInfo } from './components/findHit.ts'
 import type { WiggleDisplayModel } from './components/wiggleDisplayTypes.ts'
@@ -403,6 +406,31 @@ export default function stateModelFactory(
         return (
           self.effectiveExtent === 'min-max' || self.summaryField !== 'score'
         )
+      },
+      /**
+       * #method
+       * Every value drawn at a locus, with its y in the display's own px: what
+       * a screenshot callout naming a score lands on. An empty span is the
+       * base after it.
+       */
+      scoreMarksAt({
+        refName,
+        start,
+        end,
+      }: Omit<Region, 'assemblyName'>): ScoreMark[] {
+        const canonical = canonicalizeViewRefName(self, refName)
+        const span = { start, end: Math.max(end, start + 1) }
+        return self.host.displayedRegions.flatMap((region, index) => {
+          const data = self.rpcDataMap.get(index)
+          return data && region.refName === canonical
+            ? scoreMarksIn(data, span, {
+                markSources: self.markSources,
+                summaryField: self.summaryField,
+                renderState: self.renderState,
+                yTop: self.plotGeometry.yTop,
+              })
+            : []
+        })
       },
     }))
     .views(self => ({

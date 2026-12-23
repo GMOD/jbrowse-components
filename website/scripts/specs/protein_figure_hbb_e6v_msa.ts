@@ -140,13 +140,8 @@ function msaView(feature: object) {
 // The other beta chain of each molecule's pair draws as a plain cartoon mark
 // too, so the session's E6V highlight and its label land on the marked chain
 // alone: Protein3d labels the copy nearest the viewer, which was out of frame.
-// Protein3d has no range site, so chain B draws residue by residue to carry
-// its own helix A, Thr4-Val18 in the PDB's numbering, in a darker orange: in
-// the zoom-out it lies against the Val6 chain's helix A, and one orange read
-// as one helix.
 const GREY = '#c9ced6'
 const NEIGHBOR = '#86cbc5'
-const NEIGHBOR_HELIX = '#a84a00'
 const POCKET = '#009696'
 const VAL6 = '#d1007a'
 const cartoon = (site: string, color: string) => ({
@@ -154,17 +149,8 @@ const cartoon = (site: string, color: string) => ({
   mark: 'cartoon',
   encoding: { color: { value: color } },
 })
-const neighborBeta = Array.from({ length: 146 }, (_, i) => i + 1).map(seq =>
-  cartoon(
-    `B:${seq}`,
-    seq >= HELIX_RESIDUES[0] - 1 && seq <= HELIX_RESIDUES[1] - 1
-      ? NEIGHBOR_HELIX
-      : NEIGHBOR,
-  ),
-)
 const neighborMarks = [
-  ...['A', 'C', 'D'].map(chain => cartoon(`${chain}:*`, NEIGHBOR)),
-  ...neighborBeta,
+  ...['A', 'B', 'C', 'D'].map(chain => cartoon(`${chain}:*`, NEIGHBOR)),
   cartoon('F:*', GREY),
   { site: 'H:6', mark: 'sphere', encoding: { color: { value: VAL6 } } },
   ...['B:85', 'B:88'].map(site => ({
@@ -202,7 +188,6 @@ function sickle(view: ViewJson, id: string, displayName: string) {
         { name: 'Val6', color: VAL6 },
         { name: 'neighboring hemoglobin', color: NEIGHBOR },
         HELIX,
-        { name: "neighbor's helix A", color: NEIGHBOR_HELIX },
       ],
       title: 'Color',
     }),

@@ -1,6 +1,6 @@
 ---
 name: screenshot-anchors-for-reads-arcs-blocks-and-cells
-description: Screenshot callouts and clicks still guess a fraction of a track for reads, arcs, synteny blocks, MSA cells, wiggle values and unlabelled VCF records, because no anchor names them (the `feature`, `row`, `lane`, `domain`, dotplot, graph and structure anchors exist).
+description: Screenshot callouts and clicks still guess a fraction of a track for reads, arcs, synteny blocks, MSA cells and unlabelled VCF records, because no anchor names them (the `feature`, `row`, `lane`, `domain`, dotplot, graph and structure anchors exist).
 ---
 
 # Anchors for what `feature` and `row` cannot name
@@ -22,7 +22,6 @@ capture's `resolveAnchor`.
   callouts pick it by `fracY`).
 - **An MSA cell** by row name and column (`domain` names a domain's block); `sod1_codon_hover` moved from dog to
   rabbit when a row above it left.
-- **A wiggle value** by locus and score (`dog10k.ts` copies the plot inset).
 - **An alignments group band**, by its chip's label.
 - **The dotplot drag** in `synteny_from_dotplot_view`: `dotplotAnchor.ts` takes
   `hLoc`/`vLoc` already.

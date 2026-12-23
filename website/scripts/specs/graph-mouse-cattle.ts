@@ -213,7 +213,7 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'bovine_bubble_score',
           loc: 'chr23:25,900,000',
-          fracY: 0.15,
+          score: 203,
         },
         dx: -100,
         dy: -10,

@@ -78,6 +78,12 @@ export interface AnnotationAnchor {
   // `trackId` draws another genotype, on any row of a band. Several, where any
   // of them bears the callout out.
   genotype?: string | string[]
+  // a value the `trackId` score display plots at the `loc`, on its axis: the
+  // callout lands on the drawn value nearest it, a point's centre or a bar's
+  // end, so it holds when the axis rescales, where a `fracY` drifts. A miss
+  // where none is within a twentieth of the axis. With a `row`, on that row.
+  // Resolved by the caller (`scoreAnchor.ts`).
+  score?: number
   // a lane of the `trackId` multi-way synteny track (the LGV synteny lanes
   // track), by its lane name (an assembly name, or a copy or piece lane's
   // `{grape}chr9`), an alias the display resolves to it, or the label its
@@ -651,6 +657,7 @@ export function drawAnnotationOverlay(
     const preResolved =
       anchor.graphNode !== undefined ||
       anchor.feature !== undefined ||
+      anchor.score !== undefined ||
       anchor.row !== undefined ||
       anchor.lane !== undefined ||
       anchor.hLoc !== undefined ||

@@ -279,7 +279,7 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
     viewportWidth: 1280,
     viewportHeight: 440,
     // chr18's highest Fst SNP (0.74), 9.5 kb past the repeat's right end;
-    // 1,661,901 inside the repeat and 1,680,675 and 1,689,159 past it follow.
+    // 1,661,902 inside the repeat and 1,680,676 and 1,689,160 past it follow.
     annotations: [
       {
         type: 'text',
@@ -287,8 +287,8 @@ export const soybeanRhg1Specs: ScreenshotSpec[] = [
         leader: true,
         anchor: {
           trackId: 'soybean_rhg1_chip_fst_typed',
-          loc: 'chr18:1,673,575',
-          fracY: 0.15,
+          loc: 'chr18:1,673,576',
+          score: 0.74,
         },
         dx: 120,
         dy: -10,

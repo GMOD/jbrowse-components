@@ -12,6 +12,7 @@ const ANCHOR_KEYS = new Set(
     feature: 0,
     row: 0,
     genotype: 0,
+    score: 0,
     lane: 0,
     hLoc: 0,
     vLoc: 0,
@@ -117,9 +118,23 @@ function anchorProblem({
   feature,
   row,
   genotype,
+  score,
+  fracY,
   lane,
   trackId,
 }: AnnotationAnchor) {
+  if (score !== undefined) {
+    const problem = !Number.isFinite(score)
+      ? `score ${JSON.stringify(score)} is not a number`
+      : trackId === undefined || loc === undefined
+        ? 'a score is looked up on a track at a loc, so it needs both'
+        : fracY === undefined
+          ? undefined
+          : 'a score already names a height, so it takes no fracY'
+    if (problem) {
+      return problem
+    }
+  }
   if (genotype !== undefined) {
     const problem =
       row === undefined || loc === undefined

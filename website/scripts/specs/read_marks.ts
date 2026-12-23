@@ -86,7 +86,7 @@ export const readMarksSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'na12878_read_depth',
           loc: 'chr20:32,939,600',
-          fracY: 0.75,
+          score: 25,
         },
         dx: 300,
         dy: -60,

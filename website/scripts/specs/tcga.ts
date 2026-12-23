@@ -306,7 +306,7 @@ export const tcgaSpecs: ScreenshotSpec[] = [
       anchor: {
         trackId: 'tcga_brca_cnv_recurrence',
         loc,
-        fracY: 0.5 - pct / 200,
+        score: pct,
       },
       dx,
       dy,

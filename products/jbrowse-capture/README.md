@@ -332,6 +332,10 @@ session, not pixel coordinates from an earlier capture:
   height. A `genotype` beside them (`"1/1"`, or a list of those that would do)
   fails the capture when a variant track draws another genotype there, so a
   callout reading "carries the deletion" cannot outlive its data.
+- `score`, with a `trackId` and a `loc`, points at a value a quantitative,
+  Manhattan or mark track plots there: the drawn point or bar end nearest it. It
+  follows the axis when it rescales, and fails the capture when nothing near
+  that value is drawn.
 - `lane`, with a `trackId`, names a lane of a multi-way synteny track by its
   lane name (an assembly, or a copy lane's `{grape}chr9`) or the label beside
   it. With a `loc` the callout points at that lane under that position of the

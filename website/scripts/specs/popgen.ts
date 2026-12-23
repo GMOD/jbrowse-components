@@ -208,10 +208,10 @@ export const popgenSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'tajd_all',
           loc: 'chr2R:12,165,000',
-          fracY: 0.78,
+          score: -0.7,
         },
         dx: 520,
-        dy: 15,
+        dy: 39,
       },
     ],
   },

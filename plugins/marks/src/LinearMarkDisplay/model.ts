@@ -10,6 +10,7 @@ import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import {
   assembleLocString,
   canonicalRefNameOn,
+  canonicalizeViewRefName,
   getDialogHost,
   getEnv,
   getSession,
@@ -592,6 +593,63 @@ export function stateModelFactory(
               width,
               height,
             }
+          })
+        },
+        /**
+         * #method
+         * Every value drawn at a locus, with its y in the display's own px: a
+         * bar's far end, any other mark's middle. What a screenshot callout
+         * naming a score lands on. An empty span is the base after it.
+         */
+        scoreMarksAt({ refName, start, end }: Omit<Region, 'assemblyName'>) {
+          const canonical = canonicalizeViewRefName(self, refName)
+          const to = Math.max(end, start + 1)
+          return self.host.displayedRegions.flatMap((shown, regionIndex) => {
+            const data = self.rpcDataMap.get(regionIndex)
+            return data && shown.refName === canonical
+              ? self.markList.flatMap(({ markIndex }, mark) => {
+                  const { x, x2, y } = data.layers[markIndex] ?? {}
+                  const isBar = self.markTypes[markIndex] === 'bar'
+                  return x && x2 && y
+                    ? Array.from(y).flatMap((score, index) => {
+                        const from = Math.min(x[index]!, x2[index]!)
+                        const till = Math.max(x[index]!, x2[index]!, from + 1)
+                        const [box] =
+                          from < to && till > start && !Number.isNaN(score)
+                            ? inkOfInstances(
+                                self.markList,
+                                self.renderBlocks,
+                                i => self.rpcDataMap.get(i),
+                                self.renderState,
+                                i =>
+                                  i === regionIndex
+                                    ? [{ mark, index }]
+                                    : undefined,
+                                [regionIndex],
+                              )
+                            : []
+                        const { origin } = self.renderState
+                        return box
+                          ? [
+                              {
+                                start: from,
+                                end: till,
+                                score,
+                                y:
+                                  self.rowsTopOffset +
+                                  box.top +
+                                  (isBar
+                                    ? score < origin
+                                      ? box.height
+                                      : 0
+                                    : box.height / 2),
+                              },
+                            ]
+                          : []
+                      })
+                    : []
+                })
+              : []
           })
         },
         /**

@@ -11,6 +11,7 @@ import { featureRect } from './featureAnchor.ts'
 import { graphNodeRect } from './graphAnchor.ts'
 import { laneRect } from './laneAnchor.ts'
 import { rowRect } from './rowAnchor.ts'
+import { scoreRect } from './scoreAnchor.ts'
 import { residueRect } from './structureAnchor.ts'
 
 import type {
@@ -56,17 +57,19 @@ async function withRegion(
       ? await graphNodeRect(page, anchor, fit)
       : anchor.feature
         ? await featureRect(page, resolved, anchor.feature)
-        : anchor.row
-          ? await rowRect(page, resolved, anchor.row)
-          : anchor.lane
-            ? await laneRect(page, resolved, anchor.lane)
-            : isDotplot
-              ? await dotplotAnchorRect(page, anchor, wrapBase)
-              : anchor.residue
-                ? await residueRect(page, anchor, anchor.residue, fit)
-                : anchor.domain
-                  ? await domainRect(page, anchor, anchor.domain)
-                  : undefined,
+        : anchor.score !== undefined
+          ? await scoreRect(page, resolved, anchor.score)
+          : anchor.row
+            ? await rowRect(page, resolved, anchor.row)
+            : anchor.lane
+              ? await laneRect(page, resolved, anchor.lane)
+              : isDotplot
+                ? await dotplotAnchorRect(page, anchor, wrapBase)
+                : anchor.residue
+                  ? await residueRect(page, anchor, anchor.residue, fit)
+                  : anchor.domain
+                    ? await domainRect(page, anchor, anchor.domain)
+                    : undefined,
   }
 }
 

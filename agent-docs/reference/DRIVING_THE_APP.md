@@ -144,6 +144,8 @@ Each of these produces a plausible figure rather than an error:
   variant track in columns layout lands on the variant's column, not its
   genomic x. A callout that says what a sample carries states it
   (`genotype: '1/1'`), and the capture fails when the track draws another.
+- **A plotted value is `{ trackId, loc, score }`**, the drawn point or bar end
+  nearest `score`, not a `fracY` worked out from the axis.
 - **A multi-way synteny lane is `{ trackId, lane: '<lane name or label>' }`**,
   a lane name being an assembly or a copy lane's `{grape}chr9`, not a `fracY`,
   which lands on another lane once the lane order or count changes. Its `loc`

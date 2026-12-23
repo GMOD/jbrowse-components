@@ -302,7 +302,7 @@ export const qcSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'hg38-gnomad3MeanCoverage',
           loc: 'chr5:70,050,000',
-          fracY: 0.75,
+          score: 8.2,
         },
         dx: 0,
         dy: 150,

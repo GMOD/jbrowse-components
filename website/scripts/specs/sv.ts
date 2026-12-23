@@ -1192,7 +1192,7 @@ export const svSpecs: ScreenshotSpec[] = [
         anchor: {
           trackId: 'hg008_depth',
           loc: 'chr17:18,000,000',
-          fracY: 0.62,
+          score: 58.7,
         },
       },
       {
@@ -1201,11 +1201,11 @@ export const svSpecs: ScreenshotSpec[] = [
         fontSize: 18,
         leader: true,
         dx: 0,
-        dy: 65,
+        dy: 48,
         anchor: {
           trackId: 'hg008_depth',
           loc: 'chr17:62,000,000',
-          fracY: 0.3,
+          score: 91.5,
         },
       },
     ],
