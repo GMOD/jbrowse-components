@@ -1,0 +1,153 @@
+{
+  "assemblies": [
+    {
+      "name": "hg38",
+      "aliases": ["GRCh38"],
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "hg38-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "uri": "https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz"
+        }
+      },
+      "refNameAliases": {
+        "adapter": {
+          "type": "RefNameAliasAdapter",
+          "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/hg38_aliases.txt"
+        }
+      },
+      "geneticCodes": {
+        "chrM": 2
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "ncbi_refseq_genes",
+      "name": "NCBI RefSeq genes",
+      "assemblyNames": ["hg38"],
+      "category": ["Genes"],
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "uri": "https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz"
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "muscle_reads",
+      "name": "Skeletal muscle RNA-seq (ENCSR678TMV)",
+      "assemblyNames": ["hg38"],
+      "category": ["RNA-seq reads"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.slice.bam"
+      }
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "liver_reads",
+      "name": "Liver RNA-seq (ENCSR226KML)",
+      "assemblyNames": ["hg38"],
+      "category": ["RNA-seq reads"],
+      "adapter": {
+        "type": "BamAdapter",
+        "uri": "https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.slice.bam"
+      }
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "muscle_junctions",
+      "name": "Skeletal muscle splice junctions (regtools)",
+      "assemblyNames": ["hg38"],
+      "category": ["Splice junctions"],
+      "adapter": {
+        "type": "BedTabixAdapter",
+        "uri": "https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.junctions.bed.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearMarkDisplay",
+          "displayId": "muscle_junctions-LinearMarkDisplay",
+          "transform": [
+            { "type": "filter", "expr": "jexl:feature.score >= 5" }
+          ],
+          "marks": [
+            {
+              "mark": "link",
+              "encoding": {
+                "strokeWidth": {
+                  "field": "score",
+                  "scale": {
+                    "type": "log",
+                    "range": [1, 8]
+                  }
+                }
+              }
+            },
+            {
+              "mark": "text",
+              "encoding": {
+                "text": "score"
+              },
+              "maxBpPerPx": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "liver_junctions",
+      "name": "Liver splice junctions (regtools)",
+      "assemblyNames": ["hg38"],
+      "category": ["Splice junctions"],
+      "adapter": {
+        "type": "BedTabixAdapter",
+        "uri": "https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.junctions.bed.gz"
+      },
+      "displays": [
+        {
+          "type": "LinearMarkDisplay",
+          "displayId": "liver_junctions-LinearMarkDisplay",
+          "transform": [
+            { "type": "filter", "expr": "jexl:feature.score >= 5" }
+          ],
+          "marks": [
+            {
+              "mark": "link",
+              "encoding": {
+                "strokeWidth": {
+                  "field": "score",
+                  "scale": {
+                    "type": "log",
+                    "range": [1, 8]
+                  }
+                }
+              }
+            },
+            {
+              "mark": "text",
+              "encoding": {
+                "text": "score"
+              },
+              "maxBpPerPx": 50
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "defaultSession": {
+    "name": "ATP5F1C in muscle and liver",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "hg38",
+        "loc": "chr10:7,787,000-7,809,000",
+        "tracks": ["ncbi_refseq_genes", "muscle_reads", "liver_reads"]
+      }
+    ]
+  }
+}
