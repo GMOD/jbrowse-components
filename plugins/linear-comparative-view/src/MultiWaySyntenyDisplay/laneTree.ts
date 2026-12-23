@@ -25,7 +25,6 @@ import type {
   ClusterNodeData,
   HierarchyNode,
   HoveredTreeNode,
-  RowBand,
   SvgSidebarProps,
   TreeSpatialIndex,
 } from '@jbrowse/tree-sidebar'
@@ -34,8 +33,6 @@ import type {
 // parser's types behind them
 export interface LaneTreeNode extends HierarchyNode<ClusterNodeData> {}
 export interface LaneTreeLayout extends ClusterHierarchyNode {}
-
-const NO_BANDS: readonly RowBand[] = []
 
 interface LaneSelection {
   kept: readonly string[]
@@ -381,7 +378,7 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
      * that do not name the lanes one to one
      */
     get staleTreeHint(): { text: string; title: string } | undefined {
-      if (!self.laneTree || this.hierarchy) {
+      if (!self.showTree || !self.laneTree || this.hierarchy) {
         return undefined
       }
       return self.laneTreeHolds
@@ -406,14 +403,6 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
     },
     /** #getter */
     get rowFocusLineHeight(): number {
-      return 0
-    },
-    /** #getter */
-    get rowBands(): readonly RowBand[] {
-      return NO_BANDS
-    },
-    /** #getter */
-    get treelessBandCount(): number {
       return 0
     },
     /**

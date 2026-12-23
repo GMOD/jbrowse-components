@@ -26,13 +26,10 @@ function model(props: Partial<TreeSidebarModel> = {}): TreeSidebarModel {
     showTree: true,
     drawnRows: rows,
     hierarchy: { x: 0, y: 0 } as never,
-    root: buildTree('(a,b);'),
     treeAreaWidth: 80,
     height: 200,
     rowsTopOffset: 0,
     rowFocusLineHeight: 0,
-    rowBands: [],
-    treelessBandCount: 0,
     rowNarrowingClears: false,
     setTreeCanvasRef: () => {},
     setMouseoverCanvasRef: () => {},
@@ -92,7 +89,7 @@ describe('TreeSidebar', () => {
     const { getByTestId } = draw(
       {
         hierarchy: undefined,
-        root: buildTree('((a,b),c);'),
+        staleTreeHint: { text: 'Tree hidden', title: '' },
         rowsTopOffset: 85,
       },
       85,

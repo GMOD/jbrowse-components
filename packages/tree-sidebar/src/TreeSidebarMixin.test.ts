@@ -1236,3 +1236,58 @@ describe('a choice switch', () => {
     expect(display.resolvedRowColors.get('a')).toBe('#123456')
   })
 })
+
+describe('staleTreeHint', () => {
+  function makeRows(
+    names: string[],
+    configuration: Record<string, unknown>,
+    drawsTree = true,
+  ) {
+    return types
+      .compose(
+        'StaleTreeDisplay',
+        TreeSidebarMixin(),
+        types.model({
+          type: types.literal('StaleTreeDisplay'),
+          configuration: configSchema,
+        }),
+      )
+      .views(() => ({
+        get discoveredRows() {
+          return names.map(name => ({ name }))
+        },
+        get drawsTree() {
+          return drawsTree
+        },
+      }))
+      .create({ type: 'StaleTreeDisplay', configuration })
+  }
+  const PROVENANCE = { regions: [{ refName: 'ctgA', start: 0, end: 100 }] }
+  const clustered = (newick: string, axis = {}) => ({
+    rows: { tree: { newick, provenance: PROVENANCE }, axis },
+  })
+  const rows = ['a', 'b', 'c']
+
+  it("says a clustering run's tree hid when the rows it named changed", () => {
+    expect(makeRows(rows, clustered('((c,a),b);')).staleTreeHint?.text).toMatch(
+      /rows changed since clustering/,
+    )
+  })
+
+  it.each([
+    ['the tree draws', rows, clustered('((a,b),c);'), true],
+    ['there is no tree', rows, {}, true],
+    [
+      'the reader hid the tree',
+      rows,
+      clustered('((c,a),b);', { tree: false }),
+      true,
+    ],
+    ['no row has loaded', [], clustered('((c,a),b);'), true],
+    ['the display draws no tree', rows, clustered('((c,a),b);'), false],
+  ])('stays silent while %s', (_, names, configuration, drawsTree) => {
+    expect(
+      makeRows(names, configuration, drawsTree).staleTreeHint,
+    ).toBeUndefined()
+  })
+})

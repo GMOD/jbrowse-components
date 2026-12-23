@@ -268,3 +268,21 @@ test('a band forest draws its band trees and not the root joining them', () => {
   expect(moveTos()).toHaveLength(8)
   expect(moveTos()).not.toContainEqual([root.y, root.x])
 })
+
+// A new layout stands its nodes elsewhere, and the hover is written only on a
+// pointer move, so the ring stayed where the old layout had the node.
+test('a relayout drops the hover mark until the pointer picks a node again', () => {
+  const { display } = createDisplay('view8').view
+  setupTreeDrawingAutorun(display)
+  display.setMouseoverCanvasRef(document.createElement('canvas'))
+  const hover = () => {
+    const node = display.hierarchy.children![0]!
+    display.setHoveredTreeNode({ node, descendantNames: getLeafNames(node) })
+  }
+  hover()
+  clearOps()
+  display.setHeight(80)
+  expect(display.hoveredTreeNode).toBeUndefined()
+  hover()
+  expect(fillRects()).toEqual([[0, 0, 800, 40]])
+})

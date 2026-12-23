@@ -139,7 +139,7 @@ const TreeSidebar = observer(function TreeSidebar({
 
   // What's left to apply here, on top of whatever `top` already carries:
   // nothing inside `RowsPanel`, the full `rowsTopOffset` for a caller passing
-  // none (wiggle, multi-row).
+  // none (wiggle).
   const innerTop = rowsTopOffset - top
 
   // Cursor → tree node. All this owns is the coordinate change: the hit box is

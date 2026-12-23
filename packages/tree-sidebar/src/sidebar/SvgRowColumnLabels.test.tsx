@@ -203,15 +203,19 @@ describe('the column labels on screen and in the export', () => {
     rowHeight => {
       const screen = render(
         <RowLabelsOverlay
-          rows={colored}
-          rowHeight={rowHeight}
-          labelOffset={0}
+          sidebar={{
+            showTree: false,
+            hierarchy: undefined,
+            treeAreaWidth: 0,
+            rows: colored,
+            rowHeight,
+            annotations,
+            columnLabels: labels,
+          }}
           width={400}
           height={200}
           top={90}
           testId="labels"
-          annotations={annotations}
-          columnLabels={labels}
         />,
       )
       const band = screen.getByTestId('row-column-labels')
@@ -266,14 +270,18 @@ describe('the column labels on screen and in the export', () => {
     const overlay = (columnLabels: string[], showLabels: boolean) =>
       render(
         <RowLabelsOverlay
-          rows={colored}
-          rowHeight={20}
-          labelOffset={0}
+          sidebar={{
+            showTree: false,
+            hierarchy: undefined,
+            treeAreaWidth: 0,
+            rows: colored,
+            rowHeight: 20,
+            annotations,
+            columnLabels,
+            showLabels,
+          }}
           width={400}
           height={200}
-          annotations={annotations}
-          columnLabels={columnLabels}
-          showLabels={showLabels}
         />,
       ).queryByTestId('row-column-labels')
     expect(overlay([], true)).toBeNull()

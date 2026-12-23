@@ -1,11 +1,10 @@
 import { DisplayCrosshairs } from '@jbrowse/display-ui'
-import { TreeSidebar, treeSidebarOffset } from '@jbrowse/tree-sidebar'
+import { RowLabelsOverlay, TreeSidebar } from '@jbrowse/tree-sidebar'
 import { ScorePlotChrome } from '@jbrowse/wiggle-core/ScorePlotChrome'
 import { observer } from 'mobx-react'
 
 import WiggleTooltip from '../../shared/WiggleTooltip.tsx'
 import { WIGGLE_MARKS } from '../../shared/wiggleMarks.ts'
-import WiggleRowLabels from '../WiggleRowLabels.tsx'
 import WiggleRowSeparators from '../WiggleRowSeparators.tsx'
 import { findWiggleContextHit, findWiggleHit } from './findHit.ts'
 
@@ -18,7 +17,7 @@ const WiggleOverlay = observer(function WiggleOverlay({
 }: {
   model: WiggleDisplayModel
 }) {
-  const { height, canvasWidthPx: width } = model
+  const { height, canvasWidthPx: width, rowsTopOffset } = model
   return (
     <>
       <svg
@@ -32,14 +31,17 @@ const WiggleOverlay = observer(function WiggleOverlay({
           width,
         }}
       >
-        <g transform={`translate(0,${model.rowsTopOffset})`}>
-          <WiggleRowLabels
-            model={model}
-            labelOffset={treeSidebarOffset(model)}
-          />
+        <g transform={`translate(0,${rowsTopOffset})`}>
           <WiggleRowSeparators model={model} width={width} />
         </g>
       </svg>
+      <RowLabelsOverlay
+        sidebar={model.sidebarPanel}
+        width={width}
+        height={height - rowsTopOffset}
+        top={rowsTopOffset}
+        testId="wiggle-row-labels"
+      />
       <TreeSidebar model={model} />
     </>
   )

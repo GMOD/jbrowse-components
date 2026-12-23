@@ -36,14 +36,18 @@ function exported(showLabels = true) {
 function onScreen(showLabels = true) {
   const { getByTestId } = render(
     <RowLabelsOverlay
-      rows={rows}
-      rowHeight={20}
-      labelOffset={0}
+      sidebar={{
+        showTree: false,
+        hierarchy: undefined,
+        treeAreaWidth: 0,
+        rows,
+        rowHeight: 20,
+        showLabels,
+        bands,
+      }}
       width={400}
       height={80}
       testId="labels"
-      showLabels={showLabels}
-      bands={bands}
     />,
   )
   return getByTestId('labels')

@@ -122,6 +122,24 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
     expect(display.hierarchy).toBeDefined()
   })
 
+  // the tree still holds the reference leaf, and nothing was ever clustered
+  it('says nothing of a hidden tree while the alignments are hidden', () => {
+    const { display } = createMafTestEnvironment({
+      assemblyAliases: { hg38: 'volvox' },
+    }).createDisplay()
+    display.setSamples({
+      samples: [sample('hg38'), sample('panTro4'), sample('mm10')],
+      treeNewick: TREE,
+      samplesCanonical: true,
+    })
+    display.setShowReferenceRow(false)
+    expect(rowNames(display)).toEqual(['panTro4', 'mm10'])
+    expect(display.hierarchy).toBeDefined()
+    display.setShowAlignments(false)
+    expect(display.hierarchy).toBeUndefined()
+    expect(display.staleTreeHint).toBeUndefined()
+  })
+
   it('keeps drawing after a reorder a rotation produces', () => {
     const display = treedDisplay()
     reorder(display, ['mm10', 'hg38', 'panTro4'])

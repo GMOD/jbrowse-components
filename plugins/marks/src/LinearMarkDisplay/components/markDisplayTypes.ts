@@ -60,7 +60,7 @@ export interface MarkDisplayModel
   scrollableHeight: number
   scrollViewportHeight: number
   setRowHeight: (n: number) => void
-  showRowLabels: boolean
+  rowSidebarProps: SvgSidebarProps
   showRowSeparators: boolean
   rowTreeProvenance?: ClusterProvenance
   showLegend: boolean

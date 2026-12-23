@@ -391,6 +391,41 @@ export function TreeSidebarMixin<S extends Row = Row>() {
         return !!self.root && maxNodeHeight(self.root) > 0
       },
     }))
+    .views(self => ({
+      /**
+       * #getter
+       * Why the dendrogram the display would draw is hidden, which
+       * `StaleTreeHint` says at the head of the sidebar: its leaves are not the
+       * rows drawn, or under bands, not some band's. Undefined while it draws,
+       * and while the display draws none (`showTree`, `drawsTree`).
+       */
+      get staleTreeHint(): { text: string; title: string } | undefined {
+        const { rowBands, treelessBandCount } = self
+        const wanted =
+          self.showTree &&
+          self.drawsTree &&
+          !!self.treeRoot &&
+          self.drawnRows.length > 0
+        const hidden = rowBands.length
+          ? treelessBandCount > 0
+          : self.hierarchy === undefined
+        return !wanted || !hidden
+          ? undefined
+          : self.treeOnFinerRows
+            ? self.finerTreeHint
+            : rowBands.length
+              ? {
+                  text: `Tree hidden for ${treelessBandCount} of ${rowBands.length} bands — re-run clustering`,
+                  title:
+                    'Re-run clustering to draw a tree in each band, or reset the row order. Click to dismiss.',
+                }
+              : {
+                  text: 'Tree hidden — rows changed since clustering',
+                  title:
+                    'Re-run clustering, or reset the row order, to bring the tree back. Click to dismiss.',
+                }
+      },
+    }))
     .actions(self => ({
       /**
        * #action

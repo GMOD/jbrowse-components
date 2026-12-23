@@ -4,7 +4,10 @@ import type { WigglePlotGeometry } from '../../shared/wiggleDisplayViews.ts'
 import type { WiggleHoveredFeature } from '../../util.ts'
 import type { WiggleContextInfo } from './findHit.ts'
 import type { ContextMenuAnchor, MenuItem } from '@jbrowse/core/ui'
-import type { LabelledRow, TreeSidebarMixinModel } from '@jbrowse/tree-sidebar'
+import type {
+  SvgSidebarProps,
+  TreeSidebarMixinModel,
+} from '@jbrowse/tree-sidebar'
 import type {
   ScaleType,
   WiggleDataResult,
@@ -24,13 +27,9 @@ export interface WiggleDisplayModel
       | 'hierarchy'
       | 'treeAreaWidth'
       | 'showTree'
-      | 'showRowLabels'
       | 'sidebarBounds'
-      | 'rowAnnotationColors'
-      | 'rowSubtitles'
       | 'rowColumnLabels'
-      | 'rowBands'
-      | 'treelessBandCount'
+      | 'staleTreeHint'
       | 'rowFocus'
       | 'rowNarrowingHint'
       | 'rowNarrowingClears'
@@ -51,7 +50,7 @@ export interface WiggleDisplayModel
   rpcDataMap: ReadonlyMap<number, WiggleDataResult>
   notices: readonly string[]
   markSources: MarkSource[]
-  labelledRows: LabelledRow[]
+  sidebarPanel: SvgSidebarProps
   rowsField: string
   domain: [number, number] | undefined
   scaleType: ScaleType
@@ -71,7 +70,6 @@ export interface WiggleDisplayModel
   scrollableHeight: number
   axes: YAxis[]
   showRowSeparators: boolean
-  drawsRowLabels: boolean
   hoveredFeature?: WiggleHoveredFeature
   setScrollTop: (scrollTop: number) => void
   setHoveredFeature: (feat?: WiggleHoveredFeature) => void
