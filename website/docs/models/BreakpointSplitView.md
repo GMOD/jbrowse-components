@@ -94,6 +94,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-readchainsbytrack">**readChainsByTrack**</span><br><code>Map&lt;string, ReadChain[]&gt;</code> | Each alignments track's split reads and discordant pairs, read off the displays in every row and resolved into connections, keyed by trackId. Reads no row, so a resize or a scroll leaves it alone. |
 | <span id="getter-overlaymatches">**overlayMatches**</span><br><code>Map&lt;string, OverlayMatch&gt;</code> | Every overlay track's connections with their layout rects, keyed by trackId. Cached, so scrolling within loaded data does not look a row up again. |
 | <span id="getter-drawnconnectionsbytrack">**drawnConnectionsByTrack**</span><br><code>Map&lt;string, DrawnConnection[]&gt;</code> | The alignment connectors the overlay draws, classified, keyed by trackId: what the overlay paints and the connection key lists. |
+| <span id="getter-drawnvariantjunctionsbytrack">**drawnVariantJunctionsByTrack**</span><br><code>Map&lt;string, VariantJunction[]&gt;</code> | The variant junctions the overlay draws a connector for, keyed by trackId: what the overlay paints and the connection key lists. One map while a pan keeps the same ones, so the key renders only when they change. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>3 inherited getters from one model</summary>
