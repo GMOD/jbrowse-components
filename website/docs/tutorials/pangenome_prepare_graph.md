@@ -42,7 +42,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for [the walks as PAF](#walks-as-paf): `python3` and the
   [JBrowse CLI](/docs/cli) for `make-pif`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.2.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.5.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -51,12 +51,12 @@ sudo apt install tabix bcftools
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
   vg
 # any platform
-# gfa-to-tabix 6.2.0 or later
+# gfa-to-tabix 6.5.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.2.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.5.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ## Download the data
 
@@ -449,7 +449,8 @@ The command writes these files beside the prefix:
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.graph.bed.gz`           | one row per segment and one per link, filed under reference coordinates for an rGFA and under the segment's coordinate on its source contig for a plain GFA; a link row has both ends in full |
 | `.bubbles.bed.gz`         | where haplotypes diverge and rejoin, with each bubble's shortest and longest allele                                                                                                           |
-| `.fold10000.graph.bed.gz` | the graph with variants under 10 kb folded into the reference, so a whole chromosome draws; a plain GFA folds under 50 bp, as `.fold50.graph.bed.gz`                                          |
+| `.<reference>.walks.gz`   | a plain GFA's walk file, with its `.idx`, which the graph track draws from up close                                                                                                           |
+| `.fold10000.graph.bed.gz` | the graph with variants under 10 kb folded into the reference, so a whole chromosome draws; under 50 bp, as `.fold50.graph.bed.gz`, for a pggb graph                                          |
 | `.contig.graph.bed.gz`    | an rGFA's segment and link rows under the segment's coordinate on its source contig                                                                                                           |
 | `.graph.json`             | a manifest naming the files above and the tier's fold size                                                                                                                                    |
 | `.config.json`            | the tracks below, with the plugin entry                                                                                                                                                       |
@@ -487,10 +488,10 @@ folded into the reference. It keeps each allele whose length, or the reference
 it replaces, reaches the threshold, and the way back to the reference from both
 of its ends. The graph track folds what it draws the same way at ten of the
 linear view's pixels, so zooming out onto the tier keeps every loop the fine cut
-drew. The threshold is in the file name, 10,000 bp by default for an rGFA;
-`--tier` sets it, and a plain GFA defaults to 50, since most of its variants are
-single bases. Without a tier, the graph track cuts at most 5 Mb of segments and
-asks you to zoom in past that.
+drew. The threshold is in the file name, 10,000 bp by default; `--tier` sets it.
+A pggb graph defaults to 50, since its reference passes some segments twice and
+the track can't fold the walks of such a graph. Without a tier, the graph track
+cuts at most 5 Mb of segments and asks you to zoom in past that.
 
 ## Add the tier and the bubbles to the graph track {#the-two-indexes-a-graph-track-reads}
 
