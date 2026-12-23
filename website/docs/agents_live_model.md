@@ -38,7 +38,8 @@ Orientation and building:
   plus the summary. It **replaces the session**: a session you held is dead
   afterwards, and `jb.session` is the live one.
 - `jb.addView(spec, settleMs?)` opens one entry of a spec's `views` beside what
-  is open; an unknown key throws first. Returns `{ viewId }` plus the settle.
+  is open; an unknown key, or the `id` of a view already open, throws. Returns
+  `{ viewId }` plus the settle.
 - The session is a model: edit it with its actions on `jb.session`, such as
   `setName(name)` and `closeView(view.id)`, the view's own close button, which
   also removes the tab or cell it empties; build with `jb.addView` and
