@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1221)
+# model members with no description (1222)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -580,6 +580,7 @@ LinearBasicDisplay.loadedIsoformStacks
 LinearBasicDisplay.setGenesFilter
 LinearBasicDisplay.setShowArrows
 LinearBasicDisplay.setShowChevrons
+LinearBasicDisplay.setShowGeneBars
 LinearBasicDisplay.setSubfeatureLabels
 LinearBasicDisplay.setTranscriptMode
 LinearBasicDisplay.setUtrColor

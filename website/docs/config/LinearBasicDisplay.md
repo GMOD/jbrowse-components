@@ -84,6 +84,8 @@ Display slots go on a display entry: `"displays": [{ "type": "LinearBasicDisplay
 | <span id="slot-arrowsshow">**arrows.show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | draw an arrow past the 3' end of a stranded feature, pointing the way it reads |
 | <span id="slot-chevrons">**chevrons**</span><br>[FeatureChevrons sub-schema](#slot-chevronsshow) | The arrows on a feature's intron lines. |
 | <span id="slot-chevronsshow">**chevrons.show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | draw chevrons on intron lines pointing the way the feature reads |
+| <span id="slot-genebars">**geneBars**</span><br>[FeatureGeneBars sub-schema](#slot-genebarsshow) | The bar a gene's name sits on, under its stacked transcripts. |
+| <span id="slot-genebarsshow">**geneBars.show**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | draw a bar as long as the gene behind its name, for a gene whose transcripts or cleavage products each take a row; drawn only where the name is |
 | <span id="slot-transcripts">**transcripts**</span><br>[FeatureTranscripts](../featuretranscripts) | How a gene's isoforms are read, ranked and drawn, a [](/docs/config/featuretranscripts) object. |
 | <span id="slot-containers">**containers**</span><br>[FeatureContainers](../featurecontainers) | The top-level types whose children each stack on a separate row, a [](/docs/config/featurecontainers) object. |
 | <span class="slot-group">Inherited from [LinearFeatureBaseDisplay](../linearfeaturebasedisplay)</span> | <span class="slot-group-count">10 slots</span> |
