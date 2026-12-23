@@ -167,6 +167,7 @@ How to drive JBrowse once it is running. New here? Start with the
 ### Transcriptomics & proteins
 
 - [](/docs/tutorials/rnaseq)
+- [](/docs/tutorials/circular_rna)
 - [](/docs/tutorials/dtu)
 - [](/docs/tutorials/protein_variants_met_exon14)
 - [](/docs/tutorials/genomes_proteins)

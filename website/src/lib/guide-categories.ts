@@ -153,6 +153,7 @@ export const TUTORIAL_ORDER = [
   'scrna_pseudobulk',
   'alphagenome',
   'rnaseq',
+  'circular_rna',
   'dtu',
   'protein_variants_met_exon14',
   'genomes_proteins',

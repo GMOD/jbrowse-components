@@ -90,6 +90,7 @@ import { qcSpecs } from './specs/qc.ts'
 import { qtlSpecs } from './specs/qtl.ts'
 import { readMarksSpecs } from './specs/read_marks.ts'
 import { riceGrainWidthSpecs } from './specs/rice_grain_width.ts'
+import { rnaseqSpecs } from './specs/rnaseq.ts'
 import { scatacSpecs } from './specs/scatac.ts'
 import { scrnaSpecs } from './specs/scrna.ts'
 import { soybeanRhg1Specs } from './specs/soybean_rhg1.ts'
@@ -119,6 +120,7 @@ export const specs: ScreenshotSpec[] = [
   ...variantInterpretationSpecs,
   ...dtuSpecs,
   ...circrnaSpecs,
+  ...rnaseqSpecs,
   ...bigwigSpecs,
   ...genomesBasicsSpecs,
   ...featuresSpecs,

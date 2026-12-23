@@ -104,10 +104,21 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'left',
   },
   rnaseq: {
-    // junction arcs over the junction reads
-    src: 'rnaseq/basic.png',
-    caption: 'Stranded paired-end RNA-seq over human ACTB.',
-    band: [0.3, 1],
+    // both tissues' coverage at the boxed exon and the last one
+    src: 'rnaseq/atp5f1c_muscle_vs_liver.png',
+    caption:
+      'Skeletal muscle and liver RNA-seq over the last exons of ATP5F1C, where muscle skips one.',
+    band: [0.4, 1],
+    xband: [0.48, 1],
+  },
+  circular_rna: {
+    // the RNase R track's arcs over its coverage and reads
+    src: 'circrna/zkscan1_rnase_vs_control.png',
+    caption:
+      'A back-splice at ZKSCAN1 in HeLa RNA-seq, with and without RNase R.',
+    band: [0.34, 0.95],
+    xband: [0, 0.6],
+    position: 'left',
   },
   dtu: {
     // the colored transcript stack under the liver coverage lane: the ramp is

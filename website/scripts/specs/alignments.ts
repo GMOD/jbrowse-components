@@ -99,69 +99,6 @@ const CTX_MENU_READ = {
   dy: 57,
 }
 
-// The surfeit locus: abutting genes on alternating strands (RPL7A +, SURF1 -,
-// SURF2 +).
-function strandSpecificSpec(): ScreenshotSpec {
-  const spec = (name: string, color: { field: string }): ScreenshotSpec => ({
-    mode: 'url',
-    name,
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg19',
-      loc: 'chr9:136,214,000-136,229,000',
-      trackLabels: 'offset',
-      tracks: [
-        // Reserves the strip the callouts sit in. Without `heightMode:
-        // 'fixed'` the display grows to its content and packs snoRNA rows under
-        // the callouts; hiding the descriptions drops their description lines.
-        {
-          trackId: 'ncbi_gff_hg19',
-          labels: { description: { show: false } },
-          heightMode: 'fixed',
-          height: 150,
-        },
-        {
-          trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-          encoding: { color },
-          coverage: {
-            // a log axis prints a tick per power of two; below 120 they overlap
-            height: 120,
-            // RPL7A runs ~100x the surfeit genes, which flatten on a linear axis
-            encoding: { y: { scale: { type: 'log' } } },
-          },
-          pileup: { maxLayoutHeight: 2000 },
-          filter: [{ field: 'junction.reads', gte: 3 }],
-          height: 330,
-        },
-      ],
-    }),
-    readyText: 'RPL7A',
-    readyTimeout: 60000,
-    viewportHeight: 718,
-    tooltip: 'hide',
-    // each callout sits in the strip under the gene rows, its leader on
-    // that gene's reads
-    annotations: (
-      [
-        ['RPL7A (+): pink reads', 'chr9:136,217,300'],
-        ['SURF1 (−): purple reads', 'chr9:136,220,600'],
-      ] as const
-    ).map(([text, loc]) => ({
-      type: 'text' as const,
-      text,
-      fontSize: 18,
-      leader: true,
-      anchor: {
-        trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-        loc,
-        fracY: 0.75,
-      },
-      dx: 40,
-      dy: -335,
-    })),
-  })
-  return spec('rnaseq/strand_specific', { field: 'firstOfPairStrand' })
-}
-
 export const alignmentsSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
@@ -1025,37 +962,16 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
   },
 
   // ────────────────────────────────────────────────────────────────────────
-  // RNA-seq tutorial
+  // RNA-seq in the alignments and mark display guides
   // ────────────────────────────────────────────────────────────────────────
-
-  {
-    mode: 'url',
-    name: 'rnaseq/basic',
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg19',
-      loc: 'chr7:5,566,500-5,570,500',
-      trackLabels: 'offset',
-      tracks: [
-        'ncbi_gff_hg19',
-        {
-          trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-          coverage: { height: 120 },
-          pileup: { maxLayoutHeight: 2000 },
-          filter: [{ field: 'junction.reads', gte: 3 }],
-          height: 460,
-        },
-      ],
-    }),
-    readyText: 'ACTB',
-    readyTimeout: 60000,
-    viewportHeight: 800,
-  },
 
   {
     mode: 'url',
     name: 'rnaseq/longread_isoseq',
     url: sessionSpec(DEMO_CONFIG, {
-      sessionTracks: [pageTrack('tutorials/rnaseq.md', 'alzheimers_isoseq')],
+      sessionTracks: [
+        pageTrack('user_guides/alignments_track.md', 'alzheimers_isoseq'),
+      ],
       views: [
         {
           type: 'LinearGenomeView',
@@ -1078,72 +994,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readyText: 'ACTB',
     readyTimeout: 60000,
     viewportHeight: 760,
-  },
-
-  // No `minReads` here: the support floor would remove most of what the motif
-  // filter removes.
-  ...(
-    [
-      {
-        suffix: 'all',
-        display: {},
-        // the thin arcs the canonical filter removes, salmon because their
-        // reads are tagged forward. All leave 5,567,407; their left legs rise
-        // clear of the purple 5,567,522-5,567,634 arc.
-        annotations: [
-          {
-            type: 'text',
-            text: 'non-canonical splices',
-            fontSize: 18,
-            leader: true,
-            anchor: {
-              trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-              loc: 'chr7:5,567,430',
-              fracY: 0,
-              dy: 55,
-            },
-            dx: 120,
-            dy: -40,
-          },
-        ],
-      },
-      {
-        suffix: 'canonical_only',
-        display: {
-          filter: [{ field: 'junction.canonical', equal: true }],
-        },
-        annotations: [],
-      },
-    ] as const
-  ).map(({ suffix, display, annotations }) => ({
-    mode: 'url' as const,
-    name: `rnaseq/junctions_${suffix}`,
-    url: lgvSession(DEMO_CONFIG, {
-      assembly: 'hg19',
-      loc: 'chr7:5,566,500-5,570,500',
-      trackLabels: 'offset' as const,
-      tracks: [
-        'ncbi_gff_hg19',
-        {
-          trackId: 'Pairend_StrandSpecific_51mer_Human_hg19',
-          pileup: { mark: { height: 3 }, maxLayoutHeight: 2000 },
-          coverage: { height: 160 },
-          height: 380,
-          ...display,
-        },
-      ],
-    }),
-    readyText: 'ACTB',
-    readyTimeout: 60000,
-    // 720 clips the bottom
-    viewportHeight: 732,
-    annotations: [...annotations],
-  })),
-
-  {
-    mode: 'compose',
-    name: 'rnaseq/hide_non_canonical',
-    parts: ['rnaseq/junctions_all', 'rnaseq/junctions_canonical_only'],
   },
 
   // Built by scripts/build_rnaseq_junctions.sh.
@@ -1177,8 +1027,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
       },
     ],
   },
-
-  strandSpecificSpec(),
 
   // NELFE(-) abutting SKIV2L(+). Rejected loci: surfeit (RPL7A dwarfs SURF1),
   // GAPDH (intronic spikes), HSPA1L/HSPA1B (long gap), C6orf47/GPANK1

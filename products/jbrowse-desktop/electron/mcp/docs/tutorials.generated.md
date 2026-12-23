@@ -116,6 +116,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/chromhmm/
 - https://jbrowse.org/demos/chromhmm/wgEncodeBroadHmm.multirow.bb
 - https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz
 
+## Find a circular RNA by its back-splice
+
+Back-splice junctions from split RNA-seq reads, with and without RNase R, and a back-splice table from STAR
+
+Page: https://jbrowse.org/jb2/docs/tutorials/circular_rna/
+
+- https://jbrowse.org/demos/circrna/SRR1636985.backsplice.bed.gz
+- https://jbrowse.org/demos/circrna/SRR1636985.slice.bam
+- https://jbrowse.org/demos/circrna/SRR1637089.slice.bam
+- https://jbrowse.org/demos/circrna/config.json
+- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
+- https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
+
 ## Copy number in one tumor (Cancer GIAB)
 
 Read a tumor's losses, gains and copy-neutral loss of heterozygosity from read depth and allele frequency, and compare four published callsets
@@ -740,25 +753,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_sickle_cell/
 - https://jbrowse.org/demos/hbb_1000g/1kGP_3202.chr11_HBB.vcf.gz.tbi
 - https://jbrowse.org/ucsc/hg38/config.json
 
-## RNA-seq visualization
+## Compare splicing between two tissues in RNA-seq reads
 
-Spliced reads, splice arcs, and strand-specific coverage in RNA-seq
+Coverage, splice arcs and junction counts from two RNA-seq BAM files, side by side at an exon one tissue skips
 
 Page: https://jbrowse.org/jb2/docs/tutorials/rnaseq/
 
-- https://jbrowse.org/code/jb2/main/test_data/config_demo.json
-- https://jbrowse.org/demos/circrna/SRR10612055.slice.bam
-- https://jbrowse.org/demos/circrna/SRR1636985.backsplice.bed.gz
-- https://jbrowse.org/demos/circrna/SRR1636985.slice.bam
-- https://jbrowse.org/demos/circrna/SRR1637089.slice.bam
-- https://jbrowse.org/demos/circrna/config.json
-- https://jbrowse.org/demos/rnaseq/rnaseq_junctions.bed.gz
+- https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.junctions.bed.gz
+- https://jbrowse.org/demos/rnaseq/ENCFF118PSU.muscle.slice.bam
+- https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.junctions.bed.gz
+- https://jbrowse.org/demos/rnaseq/ENCFF142RGB.liver.slice.bam
+- https://jbrowse.org/demos/rnaseq/config.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz
-- https://jbrowse.org/ucsc/hg19/cytoBandIdeo.bed.gz
-- https://s3.amazonaws.com/jbrowse.org/genomes/hg19/alzheimers_isoseq/hq_isoforms.fasta.bam
-- https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz
-- https://s3.amazonaws.com/jbrowse.org/genomes/hg19/paired_end_rnaseq/Pairend_StrandSpecific_51mer_Human_hg19.bam
+- https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
 - https://yourhost/rnaseq.bam
 
 ## Single-cell RNA and ATAC pseudobulk

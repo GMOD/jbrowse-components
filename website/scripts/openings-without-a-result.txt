@@ -3,5 +3,4 @@ tutorials/pangenome_cattle.md
 tutorials/pangenome_prepare_graph.md
 tutorials/pangenome_rice.md
 tutorials/pangenome_tomato.md
-tutorials/rnaseq.md
 tutorials/soybean_rhg1.md
