@@ -83,8 +83,10 @@ fi
 # floor0 exists for Fst alone: the Weir & Cockerham estimator goes slightly
 # negative at low-differentiation sites, which is an artifact rather than a
 # value to draw.
-clamped_bedgraph() { # column window-file [floor0] -> stdout
-  awk -F'\t' -v C="$1" -v FLOOR="${3:-}" 'NR==FNR{len[$1]=$2; next}
+clamped_bedgraph() { # column name, window-file [floor0] -> stdout
+  awk -F'\t' -v NAME="$1" -v FLOOR="${3:-}" 'NR==FNR{len[$1]=$2; next}
+       FNR==1 { for (i=1; i<=NF; i++) if ($i==NAME) C=i
+         if (!C) { print "no " NAME " column in " FILENAME > "/dev/stderr"; exit 1 } }
        FNR>1 && $C!="nan" && $C!="-nan" {
          v=$C+0; if (FLOOR!="" && v<0) v=0
          end=$3; if (end>len[$1]) end=len[$1]
@@ -93,24 +95,25 @@ clamped_bedgraph() { # column window-file [floor0] -> stdout
 }
 
 # ── Windowed Fst (In(2L)t vs standard) -> bigWig ─────────────────────────────
-# $5 is WEIGHTED_FST, the window's summed variance components divided, NOT the
-# $6 beside it: that is MEAN_FST, the average of the per-site ratios, which a
+# WEIGHTED_FST is the window's summed variance components divided, NOT the
+# column beside it: that is MEAN_FST, the average of the per-site ratios, which a
 # window's uninformative sites pull around. Both columns are plausible-looking
 # numbers on the same scale, so taking the wrong one is silent.
 vcftools --gzvcf "$VCF" \
   --weir-fst-pop In2Lt_INV.txt --weir-fst-pop In2Lt_STD.txt \
   --fst-window-size 2000 --fst-window-step 2000 --out fst_In2Lt
-clamped_bedgraph 5 fst_In2Lt.windowed.weir.fst floor0 > fst_In2Lt.bedgraph
+clamped_bedgraph WEIGHTED_FST fst_In2Lt.windowed.weir.fst floor0 > fst_In2Lt.bedgraph
 bedGraphToBigWig fst_In2Lt.bedgraph dm6.chrom.sizes fst_In2Lt.bw
 
 # ── Windowed diversity (pi): whole panel + each arrangement -> bigWig ─────────
 vcftools --gzvcf "$VCF" --window-pi 2000 --out pi_all
 vcftools --gzvcf "$VCF" --keep In2Lt_INV.txt --window-pi 2000 --out pi_INV
 vcftools --gzvcf "$VCF" --keep In2Lt_STD.txt --window-pi 2000 --out pi_STD
+# vcftools 0.1.17 puts N_MONOMORPHIC before PI, so the column is found by name.
 # Only the whole-panel pi becomes a track; the two arrangements are compared
 # through the log2 ratio below, which reads their bedGraphs rather than bigWigs.
 for g in all INV STD; do
-  clamped_bedgraph 5 pi_$g.windowed.pi > pi_$g.bedgraph
+  clamped_bedgraph PI pi_$g.windowed.pi > pi_$g.bedgraph
 done
 bedGraphToBigWig pi_all.bedgraph dm6.chrom.sizes pi_all.bw
 
@@ -133,11 +136,11 @@ awk -F'\t' -v OFS='\t' -v B=250000 '
 bedGraphToBigWig pi_ratio_In2Lt.bedgraph dm6.chrom.sizes pi_ratio_In2Lt.bw
 
 # ── Called variants per window -> bigWig ─────────────────────────────────────
-# Column 4 of the same table vcftools already wrote, so this costs no extra run.
+# A column of the same table vcftools already wrote, so this costs no extra run.
 # It is what separates the two readings of a diversity trough: pi falling with
 # the site count is a window that lost calls, pi falling much further than the
 # site count is a window whose remaining variants are rare, which is the sweep.
-clamped_bedgraph 4 pi_all.windowed.pi > sites_all.bedgraph
+clamped_bedgraph N_VARIANTS pi_all.windowed.pi > sites_all.bedgraph
 bedGraphToBigWig sites_all.bedgraph dm6.chrom.sizes sites_all.bw
 
 # ── Windowed Tajima's D (whole panel) -> bigWig ──────────────────────────────

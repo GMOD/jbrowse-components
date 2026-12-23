@@ -106,8 +106,10 @@ awk -F'\t' 'NR==FNR{len[$1]=$2; next}
 bedGraphToBigWig fst_In2Lt.bedgraph dm6.chrom.sizes fst_In2Lt.bw
 ```
 
-Diversity is the same three steps with `--window-pi 2000`, reading `$5` of
-`pi_all.windowed.pi`, with `--keep` restricting it to one arrangement:
+Diversity is the same three steps with `--window-pi 2000`, reading the last
+column, `$NF`, of `pi_all.windowed.pi`, with `--keep` restricting it to one
+arrangement. vcftools 0.1.17 added a column before it, so its number depends on
+your version:
 
 <!-- from: scripts/build_dgrp_popgen.sh -->
 
