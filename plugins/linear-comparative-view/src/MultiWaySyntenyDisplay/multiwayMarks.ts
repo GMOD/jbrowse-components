@@ -148,7 +148,9 @@ const LANE_MARK_LENS: MarkLens<MultiWayCell, MultiWayRenderState> = {
 export function multiwayMarkList(entries: readonly MarkEntry[]) {
   return [
     ...MULTIWAY_MARKS,
-    ...buildLensedMarkList(entries, LANE_MARK_LENS).filter(m => !m.spansView),
+    ...buildLensedMarkList(entries, LANE_MARK_LENS, MULTIWAY_MARKS).filter(
+      m => !m.spansView,
+    ),
   ]
 }
 

@@ -179,6 +179,15 @@ describe.each(KINDS)('a lane track %s', type => {
   })
 })
 
+// The stack's own marks draw the paper under every lane, which a line
+// max-blended into the frame would vanish against.
+test('the first lane track linear line unions over the paper', () => {
+  const entry: MarkEntry = { ...entryOf('line'), interpolate: 'linear' }
+  expect(multiwayMarkList([entry]).at(-1)!.pass.blendState).toEqual({
+    op: 'union',
+  })
+})
+
 const VALUE_UNIFORMS = {
   bar: bar.UNIFORM_OFFSET_F32,
   line: lineStep.UNIFORM_OFFSET_F32,

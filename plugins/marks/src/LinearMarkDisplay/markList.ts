@@ -430,18 +430,20 @@ export function buildMarkList(entries: readonly MarkEntry[]): DisplayMark[] {
 /**
  * {@link buildMarkList} over a host's own payload and render state, through
  * `lens`. Each mark's pass id carries its entry's index, so a host listing
- * several hosts' entries end to end indexes them flat.
+ * several hosts' entries end to end indexes them flat. `earlier` is what the
+ * host draws before the entries, which a line then lies over.
  */
 export function buildLensedMarkList<R, S extends MarkFrame>(
   entries: readonly MarkEntry[],
   lens: MarkLens<R, S>,
+  earlier: readonly Pick<Mark<R, S>, 'spansView'>[] = [],
 ) {
   const marks: LensedMark<R, S>[] = []
   for (const [i, entry] of entries.entries()) {
     const mark = shapeMark(
       entry,
       i,
-      marks.some(m => !m.spansView),
+      [...earlier, ...marks].some(m => !m.spansView),
       lens,
     )
     if (mark) {
