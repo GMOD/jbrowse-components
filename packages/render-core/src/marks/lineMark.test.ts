@@ -86,6 +86,14 @@ test('the step record carries each abutting neighbour and a gap sentinel otherwi
   expect(u32(buf, words, 1, step.INSTANCE_OFFSET_U32.color)).toBe(RED)
 })
 
+test('a step painted after a linear line keeps its own join and cap', () => {
+  const { ctx } = mockCtx()
+  lineCenterMark.paintBlock(ctx, stepped, block, frame, params)
+  expect([ctx.lineJoin, ctx.lineCap]).toEqual(['round', 'round'])
+  lineStepMark.paintBlock(ctx, stepped, block, frame, params)
+  expect([ctx.lineJoin, ctx.lineCap]).toEqual(['miter', 'butt'])
+})
+
 test('a row change breaks a step run even where the spans abut', () => {
   const buf = lineStepMark.pass.pack(
     channels([

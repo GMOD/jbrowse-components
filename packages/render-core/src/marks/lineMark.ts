@@ -701,6 +701,9 @@ function paintStep(
   const g = lineFrame(block, frame, params)
   const s = spansOf(c)
   ctx.lineWidth = params.lineWidth
+  // a linear line painted before this one on the context leaves both round
+  ctx.lineJoin = 'miter'
+  ctx.lineCap = 'butt'
   paintLine(
     ctx,
     c,
