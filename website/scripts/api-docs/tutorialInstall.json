@@ -188,6 +188,11 @@
     "conda": "sra-tools",
     "bins": ["prefetch", "fasterq-dump", "fastq-dump", "sam-dump"]
   },
+  "star": {
+    "apt": "rna-star",
+    "conda": "star",
+    "bins": ["STAR"]
+  },
   "regtools": {
     "conda": "regtools"
   },
