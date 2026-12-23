@@ -93,11 +93,24 @@ export const breakendChainFixtures = {
   }),
 }
 
-// What tour-specs.ts opens: the COLO829 config with no view, for the circular
-// guide.
+// What tour-specs.ts opens for the circular guide: hg38 and the COLO829 callset
+// alone, since a config with a synteny track opens the form on a pair of
+// genomes.
+const CALLSET_NAME = 'COLO829 somatic SVs (nanomonsv)'
 export const circularTourFixtures = {
-  empty: sessionSpec(CONFIG, { views: [] }),
-  callsetName: 'COLO829 somatic SVs (nanomonsv)',
+  empty: sessionSpec('test_data/hg38_only.json', {
+    sessionTracks: [
+      {
+        type: 'VariantTrack',
+        trackId: SV,
+        name: CALLSET_NAME,
+        assemblyNames: ['hg38'],
+        uri: `${CANCER_SV_BASE}/COLO829.somatic-sv.vcf.gz`,
+      },
+    ],
+    views: [],
+  }),
+  callsetName: CALLSET_NAME,
 }
 
 const BCR_ABL_WINDOWS =

@@ -88,7 +88,7 @@ export const tourSpecs: TourSpec[] = [
         type: 'type',
         selector: '[data-testid="spreadsheet-search"]',
         value: 'TRA 8:7',
-        say: 'Keep the translocations with an end in the 70 to 79 Mb stretch of chr8',
+        say: 'Keep the translocations (TRA) with 8:7 in either location',
       },
       {
         type: 'click',
@@ -115,7 +115,6 @@ export const tourSpecs: TourSpec[] = [
     steps: [
       { type: 'click', text: 'Add', say: 'Open the genome as a circle' },
       { type: 'click', text: 'Circular view' },
-      { type: 'click', selector: 'button::-p-text(Manual)' },
       { type: 'click', selector: 'button::-p-text(Launch)' },
       {
         type: 'click',
