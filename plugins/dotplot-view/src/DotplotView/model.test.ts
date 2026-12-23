@@ -1,5 +1,6 @@
 import { getSession } from '@jbrowse/core/util'
 import { findMenuItem, sequenceAssembly } from '@jbrowse/display-test-utils'
+import { applySnapshot } from '@jbrowse/mobx-state-tree'
 import {
   createTestSession,
   createTestSessionAsync,
@@ -594,6 +595,17 @@ test('closing a view leaves a temporary assembly another open view is on', async
   expect(names()).toEqual(['read'])
   session.removeView(second)
   expect(names()).toEqual([])
+})
+
+test('clearing the session views together gives their temporary assembly back', async () => {
+  const model = await setup()
+  const session = getSession(model) as any
+  session.addTemporaryAssembly(sequenceAssembly('read', { read: 100 }))
+  const spec = { assemblyNames: ['volvox', 'read'] }
+  await session.launchView('DotplotView', spec)
+  await session.launchView('DotplotView', spec)
+  applySnapshot(session.views, [])
+  expect(session.temporaryAssemblies).toHaveLength(0)
 })
 
 test('hiding tick labels gives their margin back to the plot', async () => {
