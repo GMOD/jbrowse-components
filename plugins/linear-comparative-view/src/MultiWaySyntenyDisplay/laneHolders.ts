@@ -1,4 +1,5 @@
 import { isAlive } from '@jbrowse/mobx-state-tree'
+import { removeUnshownTemporaryAssembly } from '@jbrowse/synteny-core'
 
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 
@@ -7,15 +8,6 @@ const heldByDisplay = new WeakMap<
   object,
   { session: AbstractSessionModel; names: Set<string> }
 >()
-
-function shownInAView(session: AbstractSessionModel, name: string) {
-  return session.views.some(
-    view =>
-      'assemblyNames' in view &&
-      Array.isArray(view.assemblyNames) &&
-      view.assemblyNames.includes(name),
-  )
-}
 
 /**
  * Counts `display` among the holders of the temporary assembly `name`. Two
@@ -47,8 +39,8 @@ export function releaseLaneAssembly(display: object, name: string) {
       holders.set(name, rest)
     } else {
       holders.delete(name)
-      if (isAlive(held.session) && !shownInAView(held.session, name)) {
-        held.session.removeTemporaryAssembly?.(name)
+      if (isAlive(held.session)) {
+        removeUnshownTemporaryAssembly(held.session, name)
       }
     }
   }

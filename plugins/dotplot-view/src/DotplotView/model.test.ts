@@ -582,6 +582,20 @@ test('a track with an inline config goes along to the synteny view, and offers n
   )
 })
 
+test('closing a view leaves a temporary assembly another open view is on', async () => {
+  const model = await setup()
+  const session = getSession(model) as any
+  session.addTemporaryAssembly(sequenceAssembly('read', { read: 100 }))
+  const names = () => session.temporaryAssemblies.map((a: any) => a.name)
+  const spec = { assemblyNames: ['volvox', 'read'] }
+  const first = await session.launchView('DotplotView', spec)
+  const second = await session.launchView('DotplotView', spec)
+  session.removeView(first)
+  expect(names()).toEqual(['read'])
+  session.removeView(second)
+  expect(names()).toEqual([])
+})
+
 test('hiding tick labels gives their margin back to the plot', async () => {
   const region = {
     assemblyName: 'volvox',
