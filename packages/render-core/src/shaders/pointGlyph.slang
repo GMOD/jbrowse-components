@@ -1,8 +1,6 @@
-// Shared scatter-point glyph math for the wiggle and Manhattan renderers, whose
-// point mode draws the same antialiased disc. Factored here so the disc SDF and
-// the "small point → crisp square" / AA-pad thresholds can't drift between the
-// two shaders (they previously redeclared identical consts with "must match"
-// comments pointing at each other).
+// The point glyph math `pointMark.slang` and `wiggleScatter.slang` share: the
+// disc's SDF, the diameter at which a disc becomes a crisp square, and the pad
+// each quad leaves for its ramp.
 //
 // The CPU side keeps no copy of either the threshold or the snap:
 // `export-consts` emits the constant and `js-export` emits the snap, both
@@ -52,13 +50,6 @@ public float discExpand(float radiusPx, float dpr) {
 // calls this for x and y rather than re-deriving the snap (adr-051).
 public float crispSquareTopLeftPx(float centerPx, float diameterPx) {
   return floor(centerPx - diameterPx * 0.5 + 0.5);
-}
-
-// The share of the output pixel at `p` that `box` (left, top, right, bottom,
-// CSS px) covers.
-public float boxInkCoverage(float2 p, float4 box, float dpr) {
-  return slabCoverage(p.x - box.x, p.x - box.z, dpr)
-       * slabCoverage(p.y - box.y, p.y - box.w, dpr);
 }
 
 // Corner `q` of the small-point square's quad, grown an output pixel past the

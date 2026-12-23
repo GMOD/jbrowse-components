@@ -8,12 +8,6 @@
 // The five entry-point shaders beside this file are the only copy of each pass,
 // so a change to a bar's height rule lands in both displays by construction.
 //
-// It shipped as the alignments plugin's own passes over its plugin-wide
-// `Uniforms` struct, with the MAF band on Canvas2D only. Lifting them here cost
-// the alignments renderer one extra UBO write per band per block (it already
-// does the same for its arc band) and bought a second consumer that cannot
-// drift: MAF's band is now the same five draws, not a second reading of them.
-//
 // Colors arrive as packed u32 ABGR (one slot each, no std140 vec3 padding) and
 // are read with `unpackRGBA(u.colorX).xyz` from colorPack.
 //! export-consts: TRIANGLE_HW, TRIANGLE_H

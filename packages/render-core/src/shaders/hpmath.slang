@@ -218,8 +218,7 @@ public float2 quadLocal(uint vid) {
 // Screen-space (CSS px, top-left origin) → clip space, with the Y flip. Shared
 // by the synteny/dotplot/hic renderers, whose 2D marks all map a screen-px
 // point onto the viewport this way; keeps the flip sign from drifting between
-// the plugins that previously open-coded it. (Appended after quadLocal on
-// purpose: inserting earlier reshuffles every importer's debug #line numbers.)
+// the plugins that previously open-coded it.
 public float4 screenToClip(float2 screen, float2 resolution) {
   float2 clip = screen / resolution * 2.0 - 1.0;
   return float4(clip.x, -clip.y, 0.0, 1.0);
@@ -235,7 +234,7 @@ public float4 screenToClip(float2 screen, float2 resolution) {
 // `pxToClipX(decide(clipXToPx(a), clipXToPx(b)), w)`. `snapToPixelX` above is
 // that sandwich with `floor(x + 0.5)` in the middle — the round trip is
 // arithmetic it was already doing internally, so spelling a decision this way
-// costs no precision. (Appended, per the note on screenToClip.)
+// costs no precision.
 public float clipXToPx(float clipX, float canvasWidth) {
   return (clipX + 1.0) * 0.5 * canvasWidth;
 }
@@ -254,7 +253,6 @@ public float pxToClipX(float xPx, float canvasWidth) {
 // reads as a full width while meaning a half one; and `TRIANGLE_HW * 2.0 * 2.0
 // / u.canvasW` (indicator.slang, before this existed) leaves a reader to work
 // out which 2.0 doubles the half-width and which one is the clip span.
-// (Appended, per the note on screenToClip.)
 public float pxToClipLen(float px, float size) {
   return px * 2.0 / size;
 }

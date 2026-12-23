@@ -123,11 +123,9 @@ export class MockHal extends GpuHalBase<MockBuffer> implements GpuHal {
    * and the ones that were then replaced or deleted before `endFrame`.
    *
    * That sequence is legal — `WebGPUHal` defers the `destroy()` past its submit
-   * precisely so it is — but it is the sequence that used to blank a frame, and
-   * it stays worth pinning per renderer: alignments re-uploads `OVERLAY_REGION`
-   * once per section inside its block loop, so a chain selection spanning two
-   * sections lands here, while a mid-frame release of an undrawn pass does
-   * not. A renderer test asserts on which of the two shapes it has.
+   * precisely so it is — but it is the sequence that used to blank a frame, so
+   * a renderer test can ask whether it lands here. A mid-frame release of an
+   * undrawn pass does not.
    */
   private frameOpen = false
   private drawnThisFrame = new Map<number, Set<string>>()

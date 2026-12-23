@@ -13,7 +13,7 @@ one-sample build.
 ## Context
 
 - On 2026-10-30 both variant passes declared `//! coverage: analytic` and
-  snapped row edges to the device grid (`rowSnap.slang`), so the display drew at
+  snapped row edges to the device grid (`rowSnap`), so the display drew at
   one sample and allocated no MSAA target. The handoff had named the trade:
   four samples blend up to four rows in a pixel, one sample shows one.
 - **Snapped rows blink on resize.** Where rows share a pixel (rows under one

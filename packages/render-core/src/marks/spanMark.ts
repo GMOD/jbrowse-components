@@ -5,16 +5,13 @@ import {
   projectBp,
   spanLeft,
 } from '../canvas2dUtils.ts'
+import { snappedRowBottomPx, snappedRowTopPx } from '../rowSnap.ts'
 import { SPARSE_RECT_MIN_WIDTH_PX } from '../shaders/rowRect.generated.ts'
 import {
   drawnRowHeightPx,
   rowBandOffsetPx,
   rowRectSpan,
 } from '../shaders/rowRect.js.generated.ts'
-import {
-  snappedRowBottomPx,
-  snappedRowTopPx,
-} from '../shaders/rowSnap.js.generated.ts'
 import * as shader from '../shaders/spanMark.generated.ts'
 import { slangPass } from '../slangPass.ts'
 import { makeAbgrFill } from './colorFill.ts'

@@ -28,10 +28,10 @@ let dprChange: IAtom | undefined
  *
  * Use this, never a bare `devicePixelRatio` read — the value has to agree
  * across the backing-store sizing (`syncCanvasSize` / `prepareCanvas`), the
- * scissor/viewport rects derived from it (`clipBlock`, alignments'
- * `computeBlockGeom`), and any shader uniform that reconstructs backing-store
- * dimensions from CSS ones. A call site that reads the global directly renders
- * geometry at a different scale than the canvas it lands on.
+ * scissor/viewport rects derived from it (`clipBlock`), and any shader uniform
+ * that reconstructs backing-store dimensions from CSS ones. A call site that
+ * reads the global directly renders geometry at a different scale than the
+ * canvas it lands on.
  *
  * Two places legitimately want something other than this and should keep saying
  * so explicitly: `createSvgRasterCanvas` rasterizes at 2x because export goes
@@ -222,7 +222,7 @@ export function getPreparedCanvas2D(
 // the frame) and opens 1px seams between adjacent spans. Edge-rounding pins the
 // right edge to `round(cssEnd*dpr)`, so one span's end always equals the next
 // span's start. The single source for every CSS→device-px scissor/viewport span
-// (`clipBlock` X, alignments `computeBlockGeom` X / `devBand` Y).
+// (`clipBlock` X, `devicePxBand` Y).
 export function devicePxSpan(cssStart: number, cssEnd: number, dpr: number) {
   const start = Math.round(cssStart * dpr)
   return { start, width: Math.round(cssEnd * dpr) - start }
@@ -637,7 +637,7 @@ export function makeCellLeftMapper(bounds: BpRegionBounds) {
  * cursor positions, chr1-scale starts, spans from 1bp to 3Mb, both
  * orientations, fractional block offsets) this form is exact on every one,
  * where the `frac` spelling it replaces named the wrong base 4202 times and
- * wiggle's independent `baseAtFraction` — which this now backs — 10992 times.
+ * wiggle's own spelling, since replaced by this one, 10992 times.
  * Those are all boundary pixels, which is exactly where a per-base tooltip is
  * read.
  *

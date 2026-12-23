@@ -43,9 +43,8 @@
 // A conversion either way is a factor of two, and dropping it compiles.
 //
 // The floor on `aaGradient` exists for an SDF that is a constant, such as
-// manhattan's SHAPE_BAR: zero gradient makes the ramp zero-wide and the
-// division 0/0. A degenerate ramp saturates to alpha 1, which is the solid fill
-// those shapes want.
+// pointMark's SHAPE_BAR: zero gradient makes the ramp zero-wide and the
+// division 0/0. A degenerate ramp saturates to alpha 1.
 // A test modelling a shader's geometry needs the ramp's reach and its shape, so
 // both go to JS. Not for a Canvas2D twin — that side's rasterizer does its own
 // edge AA — but because the alternative is every pad test re-spelling `0.5/dpr`
@@ -133,6 +132,13 @@ public float slabVertexYPx(float topPx, float botPx, float qy, float dpr) {
 // under one output pixel tall and over-inks it.
 public float slabCoverage(float belowTopPx, float belowBotPx, float dpr) {
   return edgeCoverage(belowTopPx, dpr) - edgeCoverage(belowBotPx, dpr);
+}
+
+// The share of the output pixel at `p` that `box` (left, top, right, bottom,
+// CSS px) covers.
+public float boxInkCoverage(float2 p, float4 box, float dpr) {
+  return slabCoverage(p.x - box.x, p.x - box.z, dpr)
+       * slabCoverage(p.y - box.y, p.y - box.w, dpr);
 }
 
 // A glyph SDF's edge, measured. `coverage` is positive inside and zero on the

@@ -217,13 +217,8 @@ export class WebGPUHal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
    * against when the draw was encoded: destroying a vertex buffer an already
    * encoded draw references makes `queue.submit` reject the whole frame, so one
    * region re-uploading a pass it drew earlier in the same frame blanks
-   * everything else drawn with it. Alignments does exactly that — a chain
-   * selection spanning two sections re-uploads `OVERLAY_REGION` once per
-   * section, inside the block loop.
-   *
-   * Deferring the destroy makes mid-frame replacement legal instead of merely
-   * warned about; synteny's `ensureUploaded` has always deleted a pass mid-frame
-   * that the open pass never referenced, and that case was never the bug.
+   * everything else drawn with it. Deferring the destroy makes mid-frame
+   * replacement legal.
    */
   private pendingDestroy: { destroy: () => void }[] = []
 
@@ -610,12 +605,9 @@ export class WebGPUHal extends GpuHalBase<RegionPassBuffer> implements GpuHal {
     }
     const existing = byName.get(binding.name)
     if (existing) {
-      // Same hazard as a buffer, and no longer a hypothetical one: every
-      // `uploadTexture` in tree is a color ramp, and since the ramp became a
-      // `defineMark` `texture` they are all written by `GpuMarkBackend`'s
-      // `bindRamp` from inside `drawRegion` — mid-frame, between an encoded
-      // draw and its submit. The deferral is what makes replacing one there
-      // safe.
+      // Same hazard as a buffer: a mark binds its textures inside `drawRegion`
+      // (`MarkTextureBinder`), between an encoded draw and its submit, so two
+      // regions with different color ramps replace one mid-frame.
       this.destroyWhenIdle(existing.texture)
     }
     const bytes = data instanceof Uint8Array

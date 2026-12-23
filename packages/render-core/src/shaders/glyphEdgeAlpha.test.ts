@@ -1,6 +1,6 @@
 // `glyphEdgeAlpha` (antialias.slang) sizes the antialiasing ramp on a glyph's
 // edge from the SDF's own gradient, so that one ramp covers one output pixel for
-// every shape the Manhattan and wiggle point modes draw. Two things have to hold
+// every shape `pointMark` and wiggle's scatter draw. Two things have to hold
 // for that, and neither is checked by the compiler:
 //
 //   1. The gradient really is what the reasoning assumes. Unit for the disc and
@@ -20,12 +20,12 @@
 // reason, as LinearSyntenyDisplay/shaders/syntenyFillPad.test.ts and
 // DotplotDisplay/shaders/dotplotCapsulePad.test.ts.
 // SYNC: keep in step with antialias.slang's glyphEdgeAlpha and with the SDFs
-// in manhattan.slang.
+// in pointMark.slang.
 import { aaHalfPx } from './antialias.js.generated.ts'
 
 const INV_SQRT5 = 1 / Math.sqrt(5)
 
-// The four SDFs manhattan.slang selects between, over quad-local `p`. Positive
+// The four SDFs pointMark.slang selects between, over quad-local `p`. Positive
 // inside, zero on the edge. SHAPE_BAR's constant 1 is the degenerate case the
 // ramp's floor exists for.
 const SDFS = {
@@ -110,7 +110,7 @@ describe('glyph SDF gradients', () => {
   test('the bar is constant, which is what the ramp floor is for', () => {
     expect(gradMag(SDFS.bar, 0.3, -0.4)).toBe(0)
     // max(0, 1e-5) is a positive ramp width, and a coverage of 1 over a ramp
-    // that narrow clamps to 1 — the solid fill SHAPE_BAR wants.
+    // that narrow clamps to 1.
     expect(Math.max(0, 1e-5)).toBeGreaterThan(0)
   })
 })

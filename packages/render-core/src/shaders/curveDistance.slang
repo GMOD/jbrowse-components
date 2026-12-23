@@ -1,8 +1,6 @@
-// Exact distances to the two curves a stroked arc is measured against - an
-// axis-aligned ellipse, and a circle whose radius dwarfs the band it is
-// clipped to - and the hull vertices that have to clear them. Shared by the
-// alignments arc band and the link mark, which draw the same half-ellipse and
-// degenerate it to the same circle.
+// Exact distances to the two curves a stroked `link` mark is measured against -
+// an axis-aligned ellipse, and a circle whose radius dwarfs the band it is
+// clipped to - and the hull vertices that have to clear them.
 //
 // The fragment ramps its alpha to zero at `halfWidth + aaHalfPx`, so the hull
 // has to cover everything nearer the curve than that. Both flanks of a hull
@@ -285,7 +283,8 @@ public float legSweepAngle(float radiusPx, float yReachPx) {
 // between the two tips is the seam the fragment discards.
 //
 // `segments` is at least 3; below that the left leg is a single pair and has no
-// span to spread. Both callers pass a compile-time 64.
+// span to spread. The link mark takes fewer only for a straight `line`, which
+// has no legs.
 public float2 wideCircleLeg(uint seg, uint segments, float legSweep) {
   uint half = segments / 2u;
   if (seg <= half) {

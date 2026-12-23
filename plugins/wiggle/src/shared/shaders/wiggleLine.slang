@@ -8,14 +8,14 @@
 // next scores, the center line the previous bin's span and score. One shared
 // record carried both pairs, 12 bytes a bin the step line never read.
 //
-// Each quad inks the area its box covers of the pixel (`slabCoverage` on both
-// axes), so the line draws at one sample. A joint is up to four overlapping
-// quads, so under src-over a partly covered edge pixel composited 1-(1-a)^4
-// and a dense line beaded (`wiggle-step-dense-flat` scored 44% of its ink off
-// at dpr 1). Premultiplied MAX blend unions them instead, as
-// `wiggleLineCenter.slang`'s capsules do, valid for the same reason: the lines
-// draw first into a target cleared to transparent black and the whiskers band
-// goes behind them afterwards.
+// Each quad inks the area its box covers of the pixel (`boxInkCoverage`), so the
+// line draws at one sample. A joint is up to four overlapping quads, so under
+// src-over a partly covered edge pixel composited 1-(1-a)^4 and a dense line
+// beaded (`wiggle-step-dense-flat` scored 44% of its ink off at dpr 1).
+// Premultiplied MAX blend unions them instead, as `wiggleLineCenter.slang`'s
+// capsules do, valid for the same reason: the lines draw first into a target
+// cleared to transparent black and the whiskers band goes behind them
+// afterwards.
 //! targets: wgsl, glsl
 //! blend: max
 //! coverage: analytic
@@ -119,9 +119,7 @@ VsOut vs_main(WiggleLineInstance inst, uint vid : SV_VertexID) {
 
 [shader("fragment")]
 float4 fs_main(VsOut fragIn) : SV_Target {
-  float dpr = u.devicePixelRatio;
-  float coverage = slabCoverage(fragIn.xPx - fragIn.box.x, fragIn.xPx - fragIn.box.z, dpr)
-                 * slabCoverage(fragIn.yPx - fragIn.box.y, fragIn.yPx - fragIn.box.w, dpr);
+  float coverage = boxInkCoverage(float2(fragIn.xPx, fragIn.yPx), fragIn.box, u.devicePixelRatio);
   if (coverage <= 0.0) {
     discard;
   }

@@ -55,7 +55,7 @@ export function RowSeparatorLines({
   // otherwise, of which a screenful is visible.
   scrollTop?: number
   viewportHeight?: number
-  // For a display whose rows snap to the device grid (`rowSnap.slang`): the
+  // For a display whose rows snap to the device grid (`rowSnap`): the
   // backing-store scale they snapped to. Each line then fills the whole device
   // pixels just below its row's snapped top.
   dpr?: number
