@@ -22,7 +22,7 @@ export const tourSpecs: TourSpec[] = [
       {
         type: 'rightclick',
         anchor: sortColumn,
-        say: 'The sort reads every row at this base, inside PLAC8',
+        say: 'Sort the rows by their copies at this base, inside PLAC8',
       },
       { type: 'click', text: sortItem },
       {
