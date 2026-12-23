@@ -120,8 +120,9 @@ const BreakpointSplitViewChoiceDialog = observer(
       '5000',
     )
 
-    const windowSizeNum = Math.max(0, parseBpString(windowSize) ?? 0)
-    const validWindow = (parseBpString(windowSize) ?? -1) >= 0
+    const typedWindow = parseBpString(windowSize.replaceAll(' ', '')) ?? -1
+    const validWindow = typedWindow >= 0
+    const windowSizeNum = Math.max(0, typedWindow)
     // Given stops leave nothing to infer, and one locus is no row of them.
     const assembly = session.assemblyManager.get(assemblyName)
     const isPlaced = ({ refName }: { refName: string }) =>

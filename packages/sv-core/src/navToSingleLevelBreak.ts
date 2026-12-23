@@ -38,7 +38,8 @@ const LINK = { mark: { type: 'link' }, transform: mate }
 const NAME = { mark: { type: 'text' }, transform: mate }
 
 interface SavedMark {
-  mark: { type: string }
+  /** absent for a bar, the default type */
+  mark?: { type: string }
   filter?: FieldPredicate[]
 }
 
@@ -230,7 +231,7 @@ function linkDisplayOf(
   const marks: SavedMark[] = written ? readConfObject(written, 'marks') : []
   const replaceable = areReplaceable(marks)
   const filter = filters ?? marks[0]?.filter ?? []
-  return written && (replaceable || marks.some(m => m.mark.type === 'link'))
+  return written && (replaceable || marks.some(m => m.mark?.type === 'link'))
     ? {
         displayId: written.displayId,
         settings: {

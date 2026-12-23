@@ -80,7 +80,12 @@ const LaunchBreakpointSplitViewPanel = observer(
             findJunctionsNear: track
               ? makeFindJunctionsNear(track, assemblyName)
               : undefined,
-            stableViewId: breakpointSplitViewId(model.id, assemblyName),
+            // with no view to copy tracks from, one view per callset, since a
+            // reused one keeps the tracks it opened with
+            stableViewId: breakpointSplitViewId(
+              view ? model.id : `${model.id}_${trackId}`,
+              assemblyName,
+            ),
             defaultTrackIds: trackId === undefined ? undefined : [trackId],
             callset: trackId === undefined ? undefined : { trackId, filters },
           })

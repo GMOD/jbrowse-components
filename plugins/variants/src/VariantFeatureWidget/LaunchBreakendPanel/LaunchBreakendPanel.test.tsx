@@ -14,7 +14,7 @@ import LaunchBreakendPanel from './LaunchBreakendPanel.tsx'
 
 jest.mock('@jbrowse/sv-core', () => ({
   SHOW_BOTH_BREAKENDS: 'Show both breakends',
-  breakpointSplitViewId: () => 'split',
+  breakpointSplitViewId: (owner: string) => owner,
   getAssemblyName: () => 'volvox',
   hasBreakpointSplitView: () => true,
   launchBreakpointSplitView: jest.fn(),
@@ -116,7 +116,7 @@ test('a record with no linear view to copy tracks from opens its own track', () 
     />,
   )
   fireEvent.click(getByText(SHOW_BOTH_BREAKENDS))
-  expect(
-    jest.mocked(launchBreakpointSplitView).mock.lastCall![0].defaultTrackIds,
-  ).toEqual(['calls'])
+  const args = jest.mocked(launchBreakpointSplitView).mock.lastCall![0]
+  expect(args.defaultTrackIds).toEqual(['calls'])
+  expect(args.stableViewId).toBe(`${root.widget.id}_calls`)
 })

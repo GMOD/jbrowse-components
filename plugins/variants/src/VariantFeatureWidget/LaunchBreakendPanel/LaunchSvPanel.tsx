@@ -36,6 +36,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
 }) {
   const assemblyName = getAssemblyName(model.view)
   const { trackId } = model
+  const view = linearGenomeViewOf(model.view)
   const { refName, start, end, name, type = 'variant' } = feature
   const length = end - start
   const locString = assembleLocString({ refName, start, end })
@@ -60,7 +61,7 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
               onClick={() => {
                 launchBreakpointSplitView({
                   session: getSession(model),
-                  view: linearGenomeViewOf(model.view),
+                  view,
                   assemblyName,
                   feature: new SimpleFeature({
                     uniqueId: 'sv',
@@ -70,7 +71,10 @@ const LaunchSvPanel = observer(function LaunchSvPanel({
                     end: start + 1,
                     mate: { refName, start: end, end: end + 1 },
                   }),
-                  stableViewId: breakpointSplitViewId(model.id, assemblyName),
+                  stableViewId: breakpointSplitViewId(
+                    view ? model.id : `${model.id}_${trackId}`,
+                    assemblyName,
+                  ),
                   defaultTrackIds:
                     trackId === undefined ? undefined : [trackId],
                 })

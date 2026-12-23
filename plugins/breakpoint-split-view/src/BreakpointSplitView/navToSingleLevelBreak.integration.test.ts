@@ -1098,6 +1098,13 @@ test.each([
     ],
   ],
   ['a scatter', [{ mark: 'point' }], 'LinearVariantDisplay', undefined],
+  ['bars', [{ mark: 'bar' }], 'LinearVariantDisplay', undefined],
+  [
+    'bars beside a link',
+    [{ mark: 'bar' }, styledLink],
+    'LinearMarkDisplay',
+    undefined,
+  ],
 ])(
   'a config.json track saved in short form as %s',
   async (_name, marks, type, drawn) => {

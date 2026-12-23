@@ -261,19 +261,22 @@ test('a read whose first junction leaves the assembly offers no single row', () 
   ).not.toBeNull()
 })
 
-test.each(['5,000', '5kb'])('a window written %s is 5000 bp', async typed => {
-  const { getByLabelText, getByText } = open()
-  fireEvent.change(getByLabelText('Window size (bp)'), {
-    target: { value: typed },
-  })
-  fireEvent.click(getByText('One row'))
-  fireEvent.click(getByText('Open'))
-  await waitFor(() => {
-    expect(navToSingleLevelBreak).toHaveBeenLastCalledWith(
-      expect.objectContaining({ windowSize: 5000 }),
-    )
-  })
-})
+test.each(['5,000', '5kb', '5 kb', '5000 '])(
+  'a window written "%s" is 5000 bp',
+  async typed => {
+    const { getByLabelText, getByText } = open()
+    fireEvent.change(getByLabelText('Window size (bp)'), {
+      target: { value: typed },
+    })
+    fireEvent.click(getByText('One row'))
+    fireEvent.click(getByText('Open'))
+    await waitFor(() => {
+      expect(navToSingleLevelBreak).toHaveBeenLastCalledWith(
+        expect.objectContaining({ windowSize: 5000 }),
+      )
+    })
+  },
+)
 
 test.each(['-500', 'wide', ''])(
   'a window written "%s" cannot be opened',
