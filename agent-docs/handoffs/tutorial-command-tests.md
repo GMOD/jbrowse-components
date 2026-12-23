@@ -21,11 +21,3 @@ environment its monthly job uses. That job runs them again on the 1st and writes
   `scrna_pseudobulk` skip them without `ALPHAGENOME_API_KEY`
 - **`dtu`'s satuRn step is an `r` fence**, which the runner does not cover. The
   test makes its `results.tsv` from the demo's statistics
-
-Found on the way, fixed and not yet live:
-
-- The TAIR10 hub's `config.json` on jbrowse.org gave two tracks garbled mates
-  such as `2.GCF_000001735.4_TAIR10.1`. Fixed in jb2hubs `a27f2940b14e`, live
-  after its next `./run.sh --configs-only`. `jbrowse validate` failed every hub
-  with a synteny track, hg38 included, on mates the Hubs plugin supplies, and
-  now warns
