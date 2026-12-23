@@ -2727,6 +2727,48 @@ export const syntenySpecs: ScreenshotSpec[] = [
   ...launchMenuStills(),
 ]
 
+// What tour-specs.ts opens: gamma_copies before its display is switched, and
+// hg38_vertebrates_chr2_copies with a lane per genome.
+export const syntenyTourFixtures = {
+  genePairs: {
+    trackId: 'grape_peach_anchors',
+    url: sessionSpec(GRAPE_PEACH_CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: PEACH,
+          loc: 'chrG7:18,290,000-18,660,000',
+          tracks: [{ trackId: 'grape_peach_anchors', height: 420 }],
+        },
+      ],
+    }),
+  },
+  apes: {
+    trackId: 'hg38_liftover_multiway',
+    url: sessionSpec('https://jbrowse.org/demos/hg38_vertebrates/config.json', {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'hg38',
+          loc: HG38_CHR2_FUSION,
+          highlight: HG38_CHR2_FUSION_HIGHLIGHT,
+          tracks: [
+            {
+              trackId: 'hg38_liftover_multiway',
+              ribbons: { encoding: { color: 'strand' } },
+              rows: {
+                kept: ['panTro6', 'gorGor6', 'ponAbe3'],
+                sort: ['panTro6', 'gorGor6', 'ponAbe3'],
+              },
+              height: 560,
+            },
+          ],
+        },
+      ],
+    }),
+  },
+}
+
 // Fixtures for videos/synteny.ts.
 export const syntenyVideoFixtures = {
   inversionDotplot: ECOLI_INVERSION_DOTPLOT,

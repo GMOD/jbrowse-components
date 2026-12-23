@@ -99,6 +99,56 @@ const CTX_MENU_READ = {
   dy: 57,
 }
 
+// What tour-specs.ts opens: hic/observed_expected as counts, and
+// strand_split_coverage with one coverage band and its reads.
+export const hicTourFixtures = {
+  counts: lgvSession(DEMO_CONFIG, {
+    assembly: 'hg19',
+    loc: 'chr8',
+    trackLabels: 'offset',
+    tracks: [{ trackId: 'hic', legend: { show: true } }],
+  }),
+}
+export const strandTourFixtures = {
+  trackId: 'hg002_nanopore_hp',
+  ungrouped: sessionSpec(DEMO_CONFIG, {
+    sessionTracks: [HG002_NANOPORE_HP_TRACK],
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'hg19',
+        loc: '1:55,705,588-55,705,838',
+        highlight: [
+          {
+            refName: '1',
+            assemblyName: 'hg19',
+            start: 55_705_710,
+            end: 55_705_711,
+            label: 'A',
+          },
+          {
+            refName: '1',
+            assemblyName: 'hg19',
+            start: 55_705_715,
+            end: 55_705_716,
+            label: 'B',
+          },
+        ],
+        tracks: [
+          {
+            trackId: 'hg002_nanopore_hp',
+            forceLoad: true,
+            encoding: { color: 'strand' },
+            pileup: { mismatches: HG002_NANOPORE_OPAQUE_MISMATCHES },
+            coverage: { height: 110 },
+            height: 400,
+          },
+        ],
+      },
+    ],
+  }),
+}
+
 export const alignmentsSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

@@ -40,6 +40,8 @@ slot):
   default blue above zero and red below, as in the
   [cumulative skew example](/docs/config/gccontenttrack).
 
+<Tour name="user_guides/cumulative_gc_skew" caption="Go from GC content to cumulative skew yourself, with each menu pointed out in JBrowse." />
+
 ## Adjusting the window
 
 The track menu's **GC parameters** submenu sets the sliding window:

@@ -202,6 +202,8 @@ the best match:
 
 <Figure caption="A stretch of peach chrG7 between two grape copies, the chr9 lane moved above it. The best match on chr11 pairs with far more of its genes than the older copy on chr9." src="/img/mcscan_synteny/gamma_copies.png" />
 
+<Tour name="mcscan_synteny/older_grape_copy" caption="Draw the lanes and move one yourself, with each menu pointed out in JBrowse." />
+
 ## Join three genomes into one table
 
 For more than two genomes, MCScan writes a `.blocks` table with a row per grape

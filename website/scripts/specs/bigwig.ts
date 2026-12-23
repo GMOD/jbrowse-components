@@ -52,6 +52,89 @@ const wigModeTrack = (rendering: string, name: string) => ({
   adapter: MICROARRAY_BW_ADAPTER,
 })
 
+const HPYLORI_GC_TRACK = {
+  type: 'GCContentTrack',
+  trackId: 'gc_content_hpylori',
+  name: 'GC content',
+  assemblyNames: ['GCF_000307795.1'],
+  adapter: {
+    type: 'GCContentAdapter',
+    sequenceAdapter: HPYLORI_26695_SEQ_ADAPTER,
+    op: 'content',
+    window: 2000,
+    step: 2000,
+  },
+}
+
+const HPYLORI_ORIGIN_TRACK = {
+  type: 'FeatureTrack',
+  trackId: 'hpylori_repl_origin',
+  name: 'Replication origin / terminus (from GC skew)',
+  assemblyNames: ['GCF_000307795.1'],
+  adapter: {
+    type: 'FromConfigAdapter',
+    features: [
+      {
+        refName: 'NC_018939v1',
+        uniqueId: 'oriC',
+        start: 1_598_000,
+        end: 1_618_000,
+        name: 'oriC (dnaA)',
+        color: '#1e8484',
+      },
+      {
+        refName: 'NC_018939v1',
+        uniqueId: 'terminus',
+        start: 804_000,
+        end: 824_000,
+        name: 'terminus',
+        color: '#d62828',
+      },
+    ],
+  },
+}
+
+const HPYLORI_LANDMARKS = [
+  {
+    refName: 'NC_018939v1',
+    start: 1_598_000,
+    end: 1_618_000,
+    assemblyName: 'GCF_000307795.1',
+    color: 'rgba(30,132,132,0.14)',
+  },
+  {
+    refName: 'NC_018939v1',
+    start: 804_000,
+    end: 824_000,
+    assemblyName: 'GCF_000307795.1',
+    color: 'rgba(214,40,40,0.12)',
+  },
+]
+
+// What tour-specs.ts opens: gc_content with the first of its three plots.
+export const gcTourFixtures = {
+  trackId: 'gc_content_hpylori',
+  content: sessionSpec(HPYLORI_CONFIG, {
+    sessionTracks: [HPYLORI_GC_TRACK, HPYLORI_ORIGIN_TRACK],
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'GCF_000307795.1',
+        loc: 'NC_018939v1',
+        highlight: HPYLORI_LANDMARKS,
+        tracks: [
+          {
+            trackId: 'hpylori_repl_origin',
+            height: 50,
+            encoding: { color: { value: "jexl:get(feature,'color')" } },
+          },
+          { trackId: 'gc_content_hpylori', height: 260 },
+        ],
+      },
+    ],
+  }),
+}
+
 export const bigwigSpecs: ScreenshotSpec[] = [
   // One BigWig drawn in every plot type.
   {
@@ -110,19 +193,7 @@ export const bigwigSpecs: ScreenshotSpec[] = [
     name: 'gc_content',
     url: sessionSpec(HPYLORI_CONFIG, {
       sessionTracks: [
-        {
-          type: 'GCContentTrack',
-          trackId: 'gc_content_hpylori',
-          name: 'GC content',
-          assemblyNames: ['GCF_000307795.1'],
-          adapter: {
-            type: 'GCContentAdapter',
-            sequenceAdapter: HPYLORI_26695_SEQ_ADAPTER,
-            op: 'content',
-            window: 2000,
-            step: 2000,
-          },
-        },
+        HPYLORI_GC_TRACK,
         {
           type: 'GCContentTrack',
           trackId: 'gc_skew_hpylori',
@@ -157,33 +228,7 @@ export const bigwigSpecs: ScreenshotSpec[] = [
         },
         // oriC centres on dnaA (NC_018939v1:1,607,647-1,609,020); both markers
         // span 20 kb so they show at whole-genome zoom.
-        {
-          type: 'FeatureTrack',
-          trackId: 'hpylori_repl_origin',
-          name: 'Replication origin / terminus (from GC skew)',
-          assemblyNames: ['GCF_000307795.1'],
-          adapter: {
-            type: 'FromConfigAdapter',
-            features: [
-              {
-                refName: 'NC_018939v1',
-                uniqueId: 'oriC',
-                start: 1_598_000,
-                end: 1_618_000,
-                name: 'oriC (dnaA)',
-                color: '#1e8484',
-              },
-              {
-                refName: 'NC_018939v1',
-                uniqueId: 'terminus',
-                start: 804_000,
-                end: 824_000,
-                name: 'terminus',
-                color: '#d62828',
-              },
-            ],
-          },
-        },
+        HPYLORI_ORIGIN_TRACK,
       ],
       views: [
         {
@@ -191,22 +236,7 @@ export const bigwigSpecs: ScreenshotSpec[] = [
           assembly: 'GCF_000307795.1',
           loc: 'NC_018939v1',
           // unlabeled: the origin track already names both landmarks
-          highlight: [
-            {
-              refName: 'NC_018939v1',
-              start: 1_598_000,
-              end: 1_618_000,
-              assemblyName: 'GCF_000307795.1',
-              color: 'rgba(30,132,132,0.14)',
-            },
-            {
-              refName: 'NC_018939v1',
-              start: 804_000,
-              end: 824_000,
-              assemblyName: 'GCF_000307795.1',
-              color: 'rgba(214,40,40,0.12)',
-            },
-          ],
+          highlight: HPYLORI_LANDMARKS,
           tracks: [
             {
               trackId: 'hpylori_repl_origin',

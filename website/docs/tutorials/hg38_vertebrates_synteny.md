@@ -221,6 +221,8 @@ per chromosome, and `rows.kept` picks the three apes:
 In the track menu, **Lanes → One lane per copy** makes the same split and
 **Lanes → Choose lanes...** picks the genomes.
 
+<Tour name="hg38_vertebrates/chr2_fusion_copies" caption="Split the apes into their chromosomes yourself, with each menu pointed out in JBrowse." />
+
 Every ribbon joins a lane to hg38, because each chain aligns hg38 to one other
 genome. The ribbons are red where the ape chromosome runs the same way as hg38
 and blue where it runs the other way. JBrowse draws a reversed lane flipped, so

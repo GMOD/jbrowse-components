@@ -17,6 +17,20 @@ const GENES = 'hg38-ncbiRefSeqSelect'
 // Called without the input at SNORD118, where ChIP and input are equal
 const FALSE_PEAK = 'chr17:8,173,133-8,173,740'
 
+// What tour-specs.ts opens: per1_dex_vs_untreated with a row per file.
+export const chipseqTourFixtures = {
+  trackId: 'gr_signal',
+  rowPerFile: lgvSession(CONFIG, {
+    assembly: 'hg38',
+    loc: 'chr17:8,146,000-8,178,000',
+    tracks: [
+      GENES,
+      { trackId: 'gr_signal', height: 300, rows: 'source' },
+      'gr_peaks',
+    ],
+  }),
+}
+
 export const chipseqPeaksSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

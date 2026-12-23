@@ -495,7 +495,7 @@ pileup. For large or inter-chromosomal SVs:
   normal. It loads at any scale and makes copy-number changes visible at
   chromosome scale.
 - Load the call set as a variant track for a compact overview, where clicking a
-  feature navigates to it.
+  call opens its details.
 - Open the breakpoint split view for the breakpoint loci themselves. Each panel
   is a local window around one end, so the distance between them does not
   matter.

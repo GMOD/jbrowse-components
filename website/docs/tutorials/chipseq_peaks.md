@@ -297,6 +297,8 @@ plot** to overlay them, and untick **Clip extreme outliers**.
 
 <Figure src="/img/chipseq_peaks/rows_by_group.png" caption="The signal track with a row per file. Rows by group in the Plot type menu lays each ChIP over its input." />
 
+<Tour name="chipseq_peaks/chip_over_input" caption="Overlay the rows yourself at PER1, with each menu pointed out in JBrowse." />
+
 **Peaks.** A `.narrowPeak` or `.broadPeak` file opens as it is, and several in
 the multi-row form stack one row per file. To put a large one on a server,
 compress and index it:

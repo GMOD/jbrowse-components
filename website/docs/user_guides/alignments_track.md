@@ -253,6 +253,8 @@ which makes grouping a check on the reads:
 
 <Figure caption="GIAB HG002 nanopore reads grouped by strand, each band's coverage from that strand's reads alone. The left box disagrees in the reverse band only, the right box in both." src="/img/alignments/strand_split_coverage.png" />
 
+<Tour name="user_guides/coverage_by_strand" caption="Split the coverage by strand yourself, with each menu pointed out in JBrowse." />
+
 **Presets → SV channels** in the track menu groups by **SV kind**, draws only
 the evidence reads, and swaps the aggregate arcs for per-read arcs, so each kind
 of SV evidence gets a separate coverage band, reads and arcs. See

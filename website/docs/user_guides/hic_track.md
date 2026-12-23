@@ -221,6 +221,8 @@ compartments.
 
 <Figure src="/img/hic/observed_expected.png" caption="Observed/expected over hg19 chr8, red where two regions contact more than their distance predicts." links="Open this view=hic/observed_expected" />
 
+<Tour name="user_guides/hic_observed_expected" caption="Switch the counts to observed/expected yourself, with each menu pointed out in JBrowse." />
+
 JBrowse draws no correlation matrix of those ratios; for the compartment call
 itself, ENCODE publishes two files per Hi-C experiment, both derived from the
 matrix:

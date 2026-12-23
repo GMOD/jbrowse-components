@@ -1,8 +1,11 @@
 // The tours with no clip: a page embeds one with `<Tour name="..." />`, and the
 // reader takes it in the app. video-specs.ts holds the filmed ones, which get
 // the same in-app tour from their own steps.
+import { hicTourFixtures, strandTourFixtures } from './specs/alignments.ts'
+import { gcTourFixtures } from './specs/bigwig.ts'
 import { brassicaTourFixtures } from './specs/brassica_ack.ts'
 import { bcrAblTourFixtures, circularTourFixtures } from './specs/cancer_sv.ts'
+import { chipseqTourFixtures } from './specs/chipseq_peaks.ts'
 import { cnvTourFixtures } from './specs/cnv1000g.ts'
 import { genomesBasicsVideoFixtures } from './specs/genomes_basics.ts'
 import { lctTourFixtures } from './specs/ld.ts'
@@ -14,6 +17,7 @@ import { rnaseqTourFixtures } from './specs/rnaseq.ts'
 import { soybeanTourFixtures } from './specs/soybean_rhg1.ts'
 import { spreadsheetTourFixtures } from './specs/sv.ts'
 import { svCallsetReviewTourFixtures } from './specs/sv_callset_review.ts'
+import { syntenyTourFixtures } from './specs/synteny.ts'
 import { SORT_BY_GENOTYPE } from './specs/ui.ts'
 import { connectionTourFixtures } from './specs/user_guides.ts'
 import { variantInterpretationTourFixtures } from './specs/variant_interpretation.ts'
@@ -37,6 +41,140 @@ const OPEN_TRACK_SELECTOR = 'button::-p-text(Open track selector)'
 const CLOSE_DRAWER = 'button[aria-label="Close drawer"]'
 
 export const tourSpecs: TourSpec[] = [
+  {
+    name: 'mcscan_synteny/older_grape_copy',
+    url: syntenyTourFixtures.genePairs.url,
+    goal: 'Compare a stretch of peach with both of its grape copies',
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu(syntenyTourFixtures.genePairs.trackId),
+        say: 'Draw a lane for each grape chromosome that pairs with this window',
+      },
+      { type: 'click', text: 'Display types' },
+      { type: 'click', text: 'Multi-way synteny display' },
+      {
+        type: 'click',
+        selector: trackMenu(syntenyTourFixtures.genePairs.trackId),
+        say: 'Move the chr9 lane above peach, so each copy sits beside it',
+      },
+      { type: 'click', text: 'Lanes' },
+      { type: 'click', text: 'grape chr9' },
+      { type: 'click', text: 'Move up' },
+      { type: 'click', text: 'Move up' },
+      { type: 'press', key: 'Escape' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'The older copy on chr9, above, pairs with 9 peach genes; the ortholog on chr11, below, with 50',
+      },
+    ],
+  },
+  {
+    name: 'hg38_vertebrates/chr2_fusion_copies',
+    url: syntenyTourFixtures.apes.url,
+    goal: 'See the two ape chromosomes that fused into human chr2',
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu(syntenyTourFixtures.apes.trackId),
+        say: 'Give each ape a lane for each chromosome that matches this window',
+      },
+      { type: 'click', text: 'Lanes' },
+      { type: 'click', text: 'One lane per copy' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'Each ape has one chromosome that matches left of the fusion and another that matches right of it',
+      },
+    ],
+  },
+  {
+    name: 'chipseq_peaks/chip_over_input',
+    url: chipseqTourFixtures.rowPerFile,
+    goal: 'Lay each ChIP over its input at PER1',
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu(chipseqTourFixtures.trackId),
+        say: 'Put each sample and its control on one row',
+      },
+      { type: 'click', text: 'Plot type' },
+      { type: 'click', text: 'Rows by group' },
+      { type: 'click', text: 'Bar plot' },
+      { type: 'press', key: 'Escape' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'The input, grey, is drawn in front, so red shows only where the ChIP is higher',
+      },
+    ],
+  },
+  {
+    name: 'user_guides/cumulative_gc_skew',
+    url: gcTourFixtures.content,
+    goal: "Find a bacterium's replication origin from its sequence",
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu(gcTourFixtures.trackId),
+        say: 'Plot G minus C, added up along the chromosome',
+      },
+      { type: 'click', text: 'GC parameters' },
+      { type: 'click', text: 'Cumulative GC skew' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'The curve is lowest at the replication origin and highest at the terminus',
+      },
+    ],
+  },
+  {
+    name: 'user_guides/hic_observed_expected',
+    url: hicTourFixtures.counts,
+    goal: 'Bring out the compartments of a chromosome in Hi-C',
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu('hic'),
+        say: 'Divide each count by the count expected at its distance',
+      },
+      { type: 'click', text: 'Values' },
+      { type: 'click', text: 'Observed/expected' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'Red blocks join two regions of the same compartment, and blue blocks opposite ones',
+      },
+    ],
+  },
+  {
+    name: 'user_guides/coverage_by_strand',
+    url: strandTourFixtures.ungrouped,
+    goal: 'Tell a basecalling error from a variant by strand',
+    steps: [
+      {
+        type: 'click',
+        selector: trackMenu(strandTourFixtures.trackId),
+        say: 'A and B both have many mismatches. Give each strand a coverage band',
+      },
+      { type: 'click', text: 'Group by' },
+      { type: 'click', text: 'Strand' },
+      { type: 'click', selector: cascade('submenu', 'Show') },
+      { type: 'click', text: 'Show pileup' },
+      ...leaveSubmenu,
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'A is colored in the reverse reads alone, a basecalling error; B in both strands, a real variant',
+      },
+    ],
+  },
   {
     name: 'user_guides/open_connection',
     url: connectionTourFixtures.bareGenome,
