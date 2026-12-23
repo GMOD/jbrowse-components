@@ -17,8 +17,8 @@ const MarkFacetChips = observer(function MarkFacetChips({
   const { sections, rows } = model.facetLayout
   const { yTop, plotHeight } = model.plotBox
   const rowHeight = model.effectiveRowHeight
-  return rows ||
-    (sections.length === 0 && model.hiddenGroups.size === 0) ? null : (
+  return !model.showsGroupLabels &&
+    (rows || model.hiddenGroups.size === 0) ? null : (
     <div
       data-testid="mark-facet-chips"
       style={{

@@ -74,6 +74,27 @@ export function groupSectionLabel(label: string) {
   return label || 'ungrouped'
 }
 
+/** The button beside the topmost chip that brings hidden sections back. */
+export function restoreSectionsLabel(hidden: number) {
+  return `Show ${hidden} hidden`
+}
+
+/**
+ * Px the widest section chip takes from the content edge, the topmost with its
+ * restore button, for an axis to stand past.
+ */
+export function sectionChipsWidth(labels: readonly string[], hidden: number) {
+  return Math.max(
+    0,
+    ...labels.map((label, i) =>
+      bandChipRowWidth([
+        groupSectionLabel(label),
+        ...(i === 0 && hidden > 0 ? [restoreSectionsLabel(hidden)] : []),
+      ]),
+    ),
+  )
+}
+
 /**
  * Where a section's chip draws, in screen px, or `undefined` when the section
  * is off screen. The chip is pinned to the top of the canvas while its section

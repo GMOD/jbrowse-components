@@ -10,6 +10,7 @@ import {
   groupChipTops,
   groupDividerTops,
   groupSectionLabel,
+  restoreSectionsLabel,
   sectionKey,
 } from './groupLabelStyle.ts'
 import { sectionSortOf } from './sectionHost.ts'
@@ -97,7 +98,7 @@ export const GroupLabelChips = observer(function GroupLabelChips({
         }}
         title={`Show ${hidden} hidden group${hidden > 1 ? 's' : ''}`}
       >
-        Show {hidden} hidden
+        {restoreSectionsLabel(hidden)}
       </button>
     ) : null
   return (
