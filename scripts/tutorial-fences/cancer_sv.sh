@@ -1,0 +1,37 @@
+# shellcheck shell=bash
+# The commands of tutorials/cancer_sv.md, on the demo's der(3) contig and the
+# three places it comes from, against the demo's alignment
+
+DEMO=https://jbrowse.org/demos/cancer_sv
+HG38=https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
+
+check_der3() {
+  npm_tools @jbrowse/cli@next
+  {
+    padded "$HG38" chr3 25300001 25380000
+    padded "$HG38" chr10 58690001 58740000
+    padded "$HG38" chr12 72250001 72300000
+  } >GRCh38.fa
+  curl -fsS "$DEMO/der3_RARB.derivative.fa.gz" | zcat >contigs.fa
+  run_fence 'minimap2 -cx asm5'
+  # each block with its CIGAR, both ways around, as the demo's file has it. That
+  # one names the length of the whole chromosome
+  blocks() {
+    zcat "$1" | awk -F'\t' -v OFS='\t' '/^[qt]/ { cigar = ""
+      for (i = 13; i <= NF; i++) if ($i ~ /^cg:/) cigar = $i
+      if ($1 ~ /^q/) $7 = "-"; else $2 = "-"
+      NF = 12; print $0, cigar }' | sort
+  }
+  curl -fsS "$DEMO/der3_RARB.vs_reference.pif.gz" -o published.pif.gz
+  blocks published.pif.gz >published
+  blocks der3.vs_reference.pif.gz | tee mine
+  [ "$(wc -l <published)" = 8 ]
+  cmp published mine
+  # the four the page prints
+  cut -f1-9 der3.vs_reference.paf | sort -n -k3,3 | while read -r _ _ from to strand chrom _ start end; do
+    LC_ALL=en_US.UTF-8 printf "    derivative %13s   %s -> %s:%'d-%'d\n" "$from-$to" "$strand" "$chrom" "$start" "$end"
+  done | tee table
+  grep -xFf table "$REPO/website/docs/tutorials/cancer_sv.md" | cmp - table
+  run_fence 'samtools faidx contigs.fa'
+  curl -fsS "$DEMO/der3_RARB.derivative.fa.gz.fai" | cmp - contigs.fa.fai
+}
