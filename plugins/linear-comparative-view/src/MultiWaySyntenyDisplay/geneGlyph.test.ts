@@ -757,6 +757,32 @@ test('laneGeneFeatures keeps what a feature track counts as a gene beside a gene
   ])
 })
 
+test('laneGeneFeatures gives a transcript that several genes share no row, and an operon’s own tRNA one', () => {
+  const row = (id: string, type: string, parent?: string | string[]) => ({
+    uniqueId: `${id}-row`,
+    id,
+    refName: 'chr1',
+    start: 0,
+    end: 10,
+    type,
+    parent,
+  })
+  const genes = [row('a', 'gene', 'o'), row('b', 'gene', 'o')]
+  const shared = row('t', 'mRNA', ['a', 'b'])
+  const ids = (...rows: SimpleFeatureSerialized[]) =>
+    laneGeneFeatures(
+      rows.map(r => new SimpleFeature(r)),
+      laneGeneSettings(),
+    ).map(g => g.feature.get('id'))
+  expect(ids(...genes, shared)).toEqual(['a', 'b'])
+  expect(
+    ids({
+      ...row('o', 'operon'),
+      subfeatures: [...genes, shared, row('r', 'tRNA', 'o')],
+    }),
+  ).toEqual(['a', 'b', 'r'])
+})
+
 test('lane genes arriving once per static block draw once', () => {
   const gene = (uniqueId: string) =>
     new SimpleFeature({

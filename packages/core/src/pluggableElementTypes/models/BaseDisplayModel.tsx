@@ -259,6 +259,15 @@ function stateModelFactory() {
 
       /**
        * #method
+       * The features this display draws the fetched ones as, before any filter,
+       * which `exportedFeatures` keeps some of: by default the fetched ones.
+       */
+      exportCandidates(features: Feature[]): Feature[] {
+        return features
+      },
+
+      /**
+       * #method
        * Of the features "Save track data" fetched, the ones this display
        * draws: by default all of them. A display with a filter overrides it,
        * so the file holds what the track shows.

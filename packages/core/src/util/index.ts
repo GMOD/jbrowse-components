@@ -517,7 +517,11 @@ export {
   withAbortCheck,
 } from './aborting.ts'
 export { linkify } from './linkify.ts'
-export { isGeneLikeType, isSequenceMatchType } from './featureTypes.ts'
+export {
+  isGeneLikeType,
+  isGeneRowType,
+  isSequenceMatchType,
+} from './featureTypes.ts'
 export { locStringsToRegions } from './locStringsToRegions.ts'
 export type { RefNameSource } from './locStringsToRegions.ts'
 export {

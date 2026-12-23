@@ -46,7 +46,8 @@ export default function baseConfigSchemaFactory(
        * field of the feature's own (`{ field: "score", gte: 100 }`), a `jexl:`
        * expression that must hold (`"jexl:feature.type == 'gene'"`), or
        * `geneLike`, true for every gene, transcript and RNA type, the
-       * `transcripts.types` and `containers.types`, and a top-level CDS.
+       * `transcripts.types` and `containers.types`, a top-level CDS, and a row
+       * that groups genes, as an operon does.
        */
       filter: fieldPredicateList({ expressions: true }),
       /**

@@ -1,3 +1,4 @@
+import { isGeneRowType } from '../../../util/featureTypes.ts'
 import {
   coreFeatureFields,
   formatAttributeValue,
@@ -44,15 +45,15 @@ function isNameFromTarget(f: Feature) {
 
 function formatAttributes(
   f: Feature,
-  { id, parentId }: { id?: string; parentId?: string },
+  { id, parents }: { id?: string; parents: string[] },
 ) {
   const attributes: string[] = []
 
   if (id) {
     attributes.push(`ID=${encodeGFF3Value(id)}`)
   }
-  if (parentId) {
-    attributes.push(`Parent=${encodeGFF3Value(parentId)}`)
+  if (parents.length > 0) {
+    attributes.push(`Parent=${parents.map(encodeGFF3Value).join(',')}`)
   }
 
   const nameFromTarget = isNameFromTarget(f)
@@ -98,13 +99,13 @@ function computeCdsPhases(subfeatures: Feature[], strand?: number) {
 function formatFeat({
   feature,
   id,
-  parentId,
+  parents,
   refName,
   cdsPhase,
 }: {
   feature: Feature
   id?: string
-  parentId?: string
+  parents: string[]
   refName?: string
   cdsPhase?: number
 }) {
@@ -119,18 +120,53 @@ function formatFeat({
     score ?? '.',
     formatStrand(feature.get('strand')),
     phase ?? '.',
-    formatAttributes(feature, { id, parentId }),
+    formatAttributes(feature, { id, parents }),
   ].join('\t')
+}
+
+function idsOf(features: Feature[], ids = new Set<unknown>()) {
+  for (const f of features) {
+    ids.add(f.get('id'))
+    idsOf(f.get('subfeatures') ?? [], ids)
+  }
+  return ids
+}
+
+/**
+ * The `Parent` of a row: the row it sits under, as a row of several parents is
+ * written under each. The GFF3 adapter puts a transcript in one place, whatever
+ * parents its file names, and lifts a CDS out of its transcript, so those name
+ * the parents the file gave them, of the rows saved.
+ */
+function parentsOf(
+  feature: Feature,
+  parentId: string | undefined,
+  savedIds: Set<unknown>,
+) {
+  const named = [feature.toJSON().parent]
+    .flat()
+    .filter((id): id is string => typeof id === 'string' && savedIds.has(id))
+  const type = feature.get('type')
+  const inOnePlace =
+    !!feature.get('subfeatures')?.length &&
+    !isGeneRowType(type) &&
+    type?.toLowerCase() !== 'cds'
+  return parentId &&
+    (named.length === 0 || (named.includes(parentId) && !inOnePlace))
+    ? [parentId]
+    : named
 }
 
 export function formatMultiLevelFeat({
   feature,
+  savedIds = idsOf([feature]),
   parentId,
   parentRef,
   cdsPhase,
   lineOf,
 }: {
   feature: Feature
+  savedIds?: Set<unknown>
   parentId?: string
   parentRef?: string
   cdsPhase?: number
@@ -166,10 +202,19 @@ export function formatMultiLevelFeat({
   return [
     ...(subfeatures?.some(isLine)
       ? []
-      : [formatFeat({ feature, id, parentId, refName, cdsPhase })]),
+      : [
+          formatFeat({
+            feature,
+            id,
+            parents: parentsOf(feature, parentId, savedIds),
+            refName,
+            cdsPhase,
+          }),
+        ]),
     ...(subfeatures?.map(sub =>
       formatMultiLevelFeat({
         feature: sub,
+        savedIds,
         ...(isLine(sub) ? { parentId, lineOf: id } : { parentId: id }),
         parentRef: refName,
         cdsPhase: childPhases?.get(sub),
@@ -221,9 +266,18 @@ export function stringifyGFF3({
   features: Feature[]
   circularLengths: Map<string, number>
 }) {
+  const savedIds = idsOf(features)
   return [
     '##gff-version 3',
     ...circularDeclarations({ features, circularLengths }),
-    ...features.map(f => formatMultiLevelFeat({ feature: f })),
+    ...features.map(feature => {
+      // a display saves an operon's genes beside it
+      const over = feature.parent?.()?.get('id')
+      return formatMultiLevelFeat({
+        feature,
+        savedIds,
+        parentId: savedIds.has(over) ? over : undefined,
+      })
+    }),
   ].join('\n')
 }

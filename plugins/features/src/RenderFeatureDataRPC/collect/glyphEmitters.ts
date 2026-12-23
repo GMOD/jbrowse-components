@@ -740,18 +740,15 @@ export function processFeatureRecord(
   collector: Collector,
 ) {
   const { feature } = layout
-  // A collapsed gene still carries a start/end spanning every hidden transcript,
-  // so the label and hit box anchor to what actually drew rather than floating
-  // over empty track.
-  const drawn = layout.isoformsCollapsed ? layout.children : undefined
+  // What drew: a collapsed gene's own span covers its hidden transcripts, and a
+  // transcript can run past its gene.
+  const drawn = layout.isoformsCollapsed
+    ? layout.children
+    : [layout, ...(layout.glyphType === 'Subfeatures' ? layout.children : [])]
   const wholeStart = feature.get('start')
   const wholeEnd = feature.get('end')
-  const featureStart = drawn
-    ? Math.min(...drawn.map(c => c.feature.get('start')))
-    : wholeStart
-  const featureEnd = drawn
-    ? Math.max(...drawn.map(c => c.feature.get('end')))
-    : wholeEnd
+  const featureStart = Math.min(...drawn.map(c => c.feature.get('start')))
+  const featureEnd = Math.max(...drawn.map(c => c.feature.get('end')))
   const strand = feature.get('strand') ?? 0
 
   const { name, description } = readFeatureLabels(ctx.config, feature, ctx.jexl)

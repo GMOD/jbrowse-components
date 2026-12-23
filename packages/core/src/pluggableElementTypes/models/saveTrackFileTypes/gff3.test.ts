@@ -529,6 +529,95 @@ describe('formatMultiLevelFeat', () => {
   })
 })
 
+describe('rows and the parents a file names for them', () => {
+  const saved = (...features: Record<string, unknown>[]) =>
+    stringifyGFF3({
+      ...noCircular,
+      features: features.map(
+        (data, i) =>
+          new SimpleFeature({
+            uniqueId: `f${i}`,
+            refName: 'c',
+            start: 0,
+            end: 900,
+            ...data,
+          }),
+      ),
+    })
+      .split('\n')
+      .slice(1)
+      .map(line => {
+        const [, , type, start, end, , , phase, attributes] = line.split('\t')
+        return [type, start, end, phase, attributes].join(' ')
+      })
+  const row = (type: string, start: number, end: number, more = {}) => ({
+    uniqueId: `${type}-${start}`,
+    type,
+    start,
+    end,
+    ...more,
+  })
+
+  it('writes a line the file repeats as often as the file does', () => {
+    const block = row('block', 9, 20)
+    expect(saved(block, block, row('block', 29, 40))).toEqual([
+      'block 10 20 . ',
+      'block 10 20 . ',
+      'block 30 40 . ',
+    ])
+  })
+
+  it('writes a row of several parents under each, but one an adapter moved, or a transcript, once', () => {
+    const exon = row('exon', 0, 90, { parent: ['t', 'u'] })
+    const mRNA = (id: string, more = {}) => row('mRNA', 0, 900, { id, ...more })
+    expect(
+      saved(
+        {
+          id: 'g',
+          type: 'gene',
+          subfeatures: [
+            mRNA('t', { subfeatures: [exon] }),
+            mRNA('u', { subfeatures: [exon] }),
+            row('CDS', 0, 60, { id: 'c', parent: 't', phase: 0 }),
+          ],
+        },
+        {
+          id: 'o',
+          type: 'operon',
+          subfeatures: [
+            mRNA('s', {
+              parent: ['o', 'g', 'unsaved'],
+              subfeatures: [row('exon', 0, 90, { parent: 's' })],
+            }),
+          ],
+        },
+      ),
+    ).toEqual([
+      'gene 1 900 . ID=g',
+      'mRNA 1 900 . ID=t;Parent=g',
+      'exon 1 90 . Parent=t',
+      'mRNA 1 900 . ID=u;Parent=g',
+      'exon 1 90 . Parent=u',
+      'CDS 1 60 0 ID=c;Parent=t',
+      'operon 1 900 . ID=o',
+      'mRNA 1 900 . ID=s;Parent=o,g',
+      'exon 1 90 . Parent=s',
+    ])
+  })
+
+  it('names no parent the save does not hold', () => {
+    expect(
+      saved({
+        type: 'transcript',
+        subfeatures: [row('exon', 0, 90, { parent: 't1' })],
+      }),
+    ).toEqual(['transcript 1 900 . ID=f0', 'exon 1 90 . Parent=f0'])
+    expect(saved({ id: 'b', type: 'gene', parent: 'operon' })).toEqual([
+      'gene 1 900 . ID=b',
+    ])
+  })
+})
+
 describe('a feature over several lines, which a reader gives a child per line', () => {
   const columns = (features: Feature[]) =>
     stringifyGFF3({ ...noCircular, features })

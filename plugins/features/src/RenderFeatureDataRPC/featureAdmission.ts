@@ -3,6 +3,7 @@ import { isGeneLikeType } from '@jbrowse/core/util'
 import { compilePredicates } from '@jbrowse/core/util/fieldPredicate'
 
 import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
+import { isGroupingRow } from './groupedGenes.ts'
 import { GENE_LIKE_FIELD } from './renderConfig.ts'
 import { featureType } from './util.ts'
 
@@ -60,7 +61,10 @@ export function buildFeatureAdmission({
   const passesGeneGate =
     compilePredicates<Feature>(
       config.filter.filter(p => p.field === GENE_LIKE_FIELD),
-      () => ({ kind: 'get', get: f => isGeneType(featureType(f)) }),
+      () => ({
+        kind: 'get',
+        get: f => isGroupingRow(f) || isGeneType(featureType(f)),
+      }),
     ) ?? (() => true)
 
   // An exact uniqueId-membership match, the lists naming a feature a circular

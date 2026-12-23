@@ -11,6 +11,7 @@ import {
   samplePreFetchDensity,
 } from './densityGate.ts'
 import { buildFeatureAdmission } from './featureAdmission.ts'
+import { drawnFeatures } from './groupedGenes.ts'
 import { fetchPeptideData } from './peptides/peptideUtils.ts'
 import { GENE_LIKE_FIELD } from './renderConfig.ts'
 
@@ -84,7 +85,7 @@ export async function executeRenderFeatureData({
       bpPerPx: requestedBpPerPx,
       maxFeatureDensity,
       bytes,
-      admit,
+      admit: row => drawnFeatures([row], region).some(admit),
       signal,
       statusCallback,
     })
@@ -95,12 +96,14 @@ export async function executeRenderFeatureData({
 
   // The adapter's own statusCallback + signal make a long fetch
   // interruptible mid-flight, not just once it settles.
-  const featuresArray = await updateStatus(
+  const rows = await updateStatus(
     'Downloading features',
     statusCallback,
     () => dataAdapter.getFeaturesArray(region, { statusCallback, signal }),
     signal,
   )
+
+  const featuresArray = drawnFeatures(rows, region)
 
   // Admission runs inside the dedup, ahead of density-gating, so filtered-out
   // features neither count toward density nor reach layout.

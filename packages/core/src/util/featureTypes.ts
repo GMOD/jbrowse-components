@@ -22,6 +22,14 @@ export function isGeneLikeType(type: string | undefined) {
   return type !== undefined && GENE_LIKE_TYPE.test(type.toLowerCase())
 }
 
+/**
+ * Whether the type names a gene or a V(D)J gene segment, over the transcripts
+ * and parts of one.
+ */
+export function isGeneRowType(type: string | null | undefined) {
+  return !!type && /gene(_segment)?$/i.test(type)
+}
+
 // SO `match` and every subtype of it is spelled `<something>_match`, so the
 // suffix is the family. `match_part`, the child, is excluded by the anchor.
 const SEQUENCE_MATCH_TYPE = /(^|_)match$/

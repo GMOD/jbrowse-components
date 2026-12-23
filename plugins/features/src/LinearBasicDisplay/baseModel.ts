@@ -54,6 +54,7 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import { themedColorTable } from '../RenderFeatureDataRPC/colorClasses.ts'
 import { renderedTextWidth } from '../RenderFeatureDataRPC/constants.ts'
 import { buildFeatureAdmission } from '../RenderFeatureDataRPC/featureAdmission.ts'
+import { drawnFeatures } from '../RenderFeatureDataRPC/groupedGenes.ts'
 import { GENE_GLYPH_DEFAULTS } from '../RenderFeatureDataRPC/renderConfig.ts'
 import FeatureGateMixin from '../shared/FeatureGateMixin.ts'
 import { featureColorViews } from '../shared/featureColorViews.ts'
@@ -525,6 +526,14 @@ export default function baseStateModelFactory(
       },
     }))
     .views(self => ({
+      /**
+       * #method
+       * The fetched features as the worker draws them (`drawnFeatures`). An
+       * operon partly on screen saves with all its genes.
+       */
+      exportCandidates(features: Feature[]) {
+        return drawnFeatures(features, { start: 0, end: Infinity })
+      },
       /**
        * #method
        * The fetched features the worker's admission lets through: the
@@ -1128,10 +1137,6 @@ export default function baseStateModelFactory(
       /**
        * #action
        */
-      // Always fetches `featureId`, the top-level id, not
-      // `subfeatureInfo.parentFeatureId`: GetBasicFeatureDetails searches
-      // top-level features only, and `findSubfeatureById` recurses from the
-      // root.
       selectFeatureById(
         featureId: string,
         subfeatureInfo: SubfeatureInfo | undefined,

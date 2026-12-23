@@ -83,3 +83,41 @@ test('a hidden section leaves out its features in a region nothing has loaded', 
   display.hideGroup('-1')
   expect(ids(await display.exportedFeatures(stranded))).toEqual(['s1'])
 })
+
+const gene = (id: string, start: number) => ({
+  uniqueId: id,
+  refName: 'ctgA',
+  type: 'gene',
+  name: id,
+  start,
+  end: start + 50,
+})
+const operon = new SimpleFeature({
+  uniqueId: 'O',
+  refName: 'ctgA',
+  start: 0,
+  end: 300,
+  type: 'operon',
+  name: 'O',
+  subfeatures: [gene('A', 10), gene('B', 200)],
+})
+
+test.each([
+  ['no filter', {}, [], ['O', 'A', 'B']],
+  ['geneLike', {}, [{ field: 'geneLike', equal: true }], ['O', 'A', 'B']],
+  ['a name', {}, [{ field: 'name', equal: 'B' }], ['B']],
+  ['Hide on B', { hiddenFeatureIds: ['B'] }, [], ['O', 'A']],
+  ['Show only on B', { soloFeatureIds: ['B'], soloApplied: true }, [], ['B']],
+])(
+  'an operon under %s exports what it draws',
+  async (_, snap, filter, drawn) => {
+    const { display } = createTestEnvironment().createDisplay(snap)
+    setConf(display.configuration, 'filter', filter)
+    const candidates = display.exportCandidates([operon])
+    const exported = await display.exportedFeatures(candidates)
+    expect(ids(exported)).toEqual(drawn)
+    // the operon's row leaves its genes to their own
+    expect(exported.flatMap(f => ids(f.get('subfeatures') ?? []))).toEqual([])
+    expect(ids(candidates)).toEqual(['O', 'A', 'B'])
+  },
+)

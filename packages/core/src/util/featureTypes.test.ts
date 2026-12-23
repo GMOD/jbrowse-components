@@ -1,4 +1,8 @@
-import { isGeneLikeType, isSequenceMatchType } from './featureTypes.ts'
+import {
+  isGeneLikeType,
+  isGeneRowType,
+  isSequenceMatchType,
+} from './featureTypes.ts'
 
 describe('isGeneLikeType', () => {
   it.each([
@@ -32,6 +36,20 @@ describe('isGeneLikeType', () => {
     undefined,
   ])('refuses %s', type => {
     expect(isGeneLikeType(type)).toBe(false)
+  })
+})
+
+describe('isGeneRowType', () => {
+  it.each([
+    ['gene', true],
+    ['ncRNA_gene', true],
+    ['pseudogene', true],
+    ['V_gene_segment', true],
+    ['mRNA', false],
+    ['intergenic_region', false],
+    [undefined, false],
+  ])('%s is %s', (type, expected) => {
+    expect(isGeneRowType(type)).toBe(expected)
   })
 })
 

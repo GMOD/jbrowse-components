@@ -260,9 +260,6 @@ function navigateItems({
             FeatureSequenceDialog,
             {
               model: self,
-              // `item.featureId`, never `subfeature.parentFeatureId`:
-              // GetBasicFeatureDetails resolves top-level features only, and
-              // the panel descends from the root.
               parentFeatureId: featureId,
               featureId: subfeature?.featureId ?? featureId,
               displayedRegionIndex,

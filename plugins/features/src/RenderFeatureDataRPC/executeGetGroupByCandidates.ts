@@ -5,6 +5,7 @@ import { summarizeGroupByCandidates } from '@jbrowse/core/util/groupByCandidates
 
 import { dedupeFeaturesById } from './dedupeFeatures.ts'
 import { buildFeatureAdmission } from './featureAdmission.ts'
+import { drawnFeatures } from './groupedGenes.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { RpcExecuteArgs } from '@jbrowse/core/rpc/RpcRegistry'
@@ -59,7 +60,10 @@ export async function executeGetGroupByCandidates({
       () => dataAdapter.getFeaturesArray(region, { signal, statusCallback }),
       signal,
     )
-    for (const feature of dedupeFeaturesById(fetched, admit).values()) {
+    for (const feature of dedupeFeaturesById(
+      drawnFeatures(fetched, region),
+      admit,
+    ).values()) {
       features.push(feature)
     }
   }

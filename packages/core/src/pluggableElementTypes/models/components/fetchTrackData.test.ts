@@ -83,11 +83,13 @@ let model: ExportableTrack
 function setup({
   exportsData = false,
   byteLimit = 5_000_000,
+  exportCandidates = (features: Feature[]) => features,
   exportedFeatures = (features: Feature[]) => features,
   fetchExportedFeatures,
 }: {
   exportsData?: boolean
   byteLimit?: number
+  exportCandidates?: ExportableTrack['activeDisplay']['exportCandidates']
   exportedFeatures?: ExportableTrack['activeDisplay']['exportedFeatures']
   fetchExportedFeatures?: (
     request: ExportedFeaturesRequest,
@@ -98,6 +100,7 @@ function setup({
     exportByteLimit: byteLimit,
     activeDisplay: {
       featureNoun: 'feature',
+      exportCandidates,
       exportedFeatures,
       fetchExportedFeatures,
     },
@@ -242,6 +245,17 @@ test('a format that writes a feature across a circular origin fetches it whole',
     { wholeAcrossOrigin: true },
     { wholeAcrossOrigin: undefined },
   ])
+})
+
+test('counts what the filter hides of the features the fetched ones draw as', async () => {
+  setup({
+    exportCandidates: () => ['operon', 'geneA', 'geneB'].map(feature),
+    exportedFeatures: features => features.filter(f => f.id() !== 'geneB'),
+  })
+  respond({ CoreGetFeatures: [feature('operon')] })
+  const res = await fetchTrackData({ model, regions, type: 'bed', options })
+  expect(res.filteredOut).toBe(1)
+  expect(writer.mock.calls[0]![0].features).toHaveLength(2)
 })
 
 test('a circular declaration the display filters out still reaches the writer', async () => {

@@ -1,0 +1,25 @@
+##gff-version 3
+ctgA	t	exon	901	6400	.	+	.	Parent=t
+ctgA	t	mRNA	901	6400	.	+	.	ID=t;Name=T;Parent=a,b,c
+ctgA	t	CDS	1001	2200	.	+	0	ID=ca;Parent=t;Derives_from=a
+ctgA	t	gene	1001	2200	.	+	.	ID=a;Name=A
+ctgA	t	CDS	3001	4200	.	+	0	ID=cb;Parent=t;Derives_from=b
+ctgA	t	gene	3001	4200	.	+	.	ID=b;Name=B
+ctgA	t	CDS	5001	6200	.	+	0	ID=cc;Parent=t;Derives_from=c
+ctgA	t	gene	5001	6200	.	+	.	ID=c;Name=C
+ctgB	t	region	201	9800	.	.	.	ID=cluster;Name=cluster
+ctgB	t	gene	501	1200	.	+	.	ID=g0;Name=G0;Parent=cluster
+ctgB	t	gene	1501	2200	.	+	.	ID=g1;Name=G1;Parent=cluster
+ctgB	t	gene	2501	3200	.	+	.	ID=g2;Name=G2;Parent=cluster
+ctgB	t	gene	3501	4200	.	+	.	ID=twice;Name=G3;Parent=cluster
+ctgB	t	gene	4501	5200	.	+	.	ID=twice;Name=G4;Parent=cluster
+ctgB	t	gene	5501	6200	.	+	.	ID=g5;Name=G5;Parent=cluster
+ctgB	t	gene	6501	7200	.	+	.	Name=G6;Parent=cluster
+ctgB	t	gene	7501	8200	.	+	.	Name=G7;Parent=cluster
+ctgB	t	gene	8501	9200	.	+	.	ID=g8;Name=G8;Parent=cluster
+ctgC	t	gene	301	2200	.	+	.	ID=a;Name=A
+ctgC	t	mRNA	901	4500	.	+	.	ID=t;Name=T;Parent=a,b
+ctgC	t	exon	901	4500	.	+	.	Parent=t
+ctgC	t	CDS	1001	2200	.	+	0	ID=ca;Parent=t;Derives_from=a
+ctgC	t	gene	3001	4300	.	+	.	ID=b;Name=B
+ctgC	t	CDS	3001	4200	.	+	0	ID=cb;Parent=t;Derives_from=b

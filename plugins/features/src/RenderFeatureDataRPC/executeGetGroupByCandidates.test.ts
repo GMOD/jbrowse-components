@@ -41,15 +41,17 @@ const features = [
 const getFeaturesArray = jest.fn()
 
 function run({
+  fetched = features,
   byteLimit,
   bytes = 1024,
   config,
 }: {
+  fetched?: SimpleFeature[]
   byteLimit?: number
   bytes?: number
   config?: MockDisplayConfigOverrides
 } = {}) {
-  getFeaturesArray.mockResolvedValue(features)
+  getFeaturesArray.mockResolvedValue(fetched)
   jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
     getFeaturesArray,
     getRegionByteSize: () => Promise.resolve(bytes),
@@ -82,6 +84,21 @@ test('the attributes in view come back with their sections', async () => {
       overflow: false,
     },
     { field: 'type', values: ['gene'], missing: false, overflow: false },
+  ])
+})
+
+test('the genes an operon holds offer their attributes', async () => {
+  const operon = new SimpleFeature({
+    uniqueId: 'o',
+    refName: 'ctgA',
+    start: 0,
+    end: 80,
+    type: 'operon',
+    subfeatures: features.map(f => f.toJSON()),
+  })
+  expect(await run({ fetched: [operon] })).toMatchObject([
+    { field: 'biotype', values: ['protein_coding', 'pseudogene'] },
+    { field: 'type', values: ['gene', 'operon'] },
   ])
 })
 

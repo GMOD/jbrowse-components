@@ -226,9 +226,6 @@ export function emitStrandArrow(
   }
 }
 
-// Keys off the feature's own parent linkage, not layout position, so a
-// top-level layout whose feature still links to a parent counts as nested and
-// lets its container carry the direction.
 export function emitTopLevelStrandArrow(
   layout: FeatureLayout,
   place: GlyphPlacement,
@@ -236,7 +233,7 @@ export function emitTopLevelStrandArrow(
   collector: Collector,
 ) {
   const { feature } = layout
-  if (!feature.parent?.()) {
+  if (place.isRoot) {
     emitStrandArrow(
       {
         feature,

@@ -12,6 +12,7 @@ import { readTabixLinesRedispatched } from '@jbrowse/core/util/tabix'
 
 import { Gff3Feature } from '../Gff3Feature.ts'
 import { circularLength, cutAtOrigin } from '../originSpanning.ts'
+import { rowKey, transcriptsOnce } from '../transcriptsOnce.ts'
 
 import type { Gff3TabixAdapterConfig } from './configSchema.ts'
 import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -145,14 +146,20 @@ export default class Gff3TabixAdapter extends BaseFeatureDataAdapter<Gff3TabixAd
           }),
         )
         // the byte offset stays on our own record and is used purely to mint
-        // a stable id, so it never pollutes the feature's data
+        // a stable id, so it never pollutes the feature's data; a transcript
+        // several genes share is no record's own feature
         const [lines, tail] = await Promise.all([read(query), tailRead])
-        const candidates = [lines, tail.lines].flatMap(group =>
-          parseRecordsLazy(group).map(({ feature, record }) => ({
-            feature,
-            uniqueId: `offset-${record.offset}`,
-          })),
-        )
+        const candidates = [lines, tail.lines].flatMap(group => {
+          const records = parseRecordsLazy(group)
+          return transcriptsOnce(records.map(r => r.feature)).map(
+            (feature, i) => ({
+              feature,
+              uniqueId: records[i]
+                ? `offset-${records[i].record.offset}`
+                : `shared-${rowKey(feature)}`,
+            }),
+          )
+        })
         for (const { feature, uniqueId } of cutAtOrigin(
           candidates,
           query,

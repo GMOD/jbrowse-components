@@ -3,6 +3,7 @@ import {
   dedupe,
   doesIntersect2,
   isGeneLikeType,
+  isGeneRowType,
 } from '@jbrowse/core/util'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import {
@@ -32,12 +33,8 @@ import type {
 // an NCBI-style GFF3's `region` row would otherwise paint the lane end to end
 const CONTAINER_TYPES = new Set(['region', 'chromosome', 'contig', 'scaffold'])
 
-/**
- * Whether a row is typed a gene or a V(D)J gene segment, over the transcripts
- * and parts of one.
- */
 export function isGeneRow(feature: Feature) {
-  return /gene(_segment)?$/i.test(featureType(feature))
+  return isGeneRowType(feature.get('type'))
 }
 
 /** The gene track's settings its genes are picked and drawn by. */
@@ -60,9 +57,16 @@ export function laneGeneFeatures(
       ? [f]
       : inside
   })
+  // a transcript that several of the genes share stands beside them
+  const geneIds = new Set<unknown>(
+    genes.filter(isGeneRow).flatMap(f => f.get('id') ?? []),
+  )
+  const isShared = (f: Feature) =>
+    !isGeneRow(f) && [f.toJSON().parent].flat().some(id => geneIds.has(id))
+  const lanes = geneIds.size > 0 ? genes.filter(f => !isShared(f)) : genes
   return (
-    genes.length
-      ? genes
+    lanes.length
+      ? lanes
       : unique.filter(f => !CONTAINER_TYPES.has(featureType(f).toLowerCase()))
   ).map(feature => new LaneGene(feature, settings))
 }

@@ -14,9 +14,8 @@ function mockFeature(opts: {
   end: number
   strand?: number
   subfeatures?: ReturnType<typeof mockFeature>[]
-  parentFeature?: Feature
 }): Feature {
-  const { type, start, end, strand = 1, subfeatures = [], parentFeature } = opts
+  const { type, start, end, strand = 1, subfeatures = [] } = opts
   const f = {
     get: (key: string) => {
       const map: Record<string, unknown> = {
@@ -30,7 +29,6 @@ function mockFeature(opts: {
       return map[key]
     },
     id: () => `${type}-${start}-${end}`,
-    parent: () => parentFeature,
   }
   return f as unknown as Feature
 }
@@ -128,30 +126,6 @@ describe('layoutSegments', () => {
 })
 
 describe('findGlyph', () => {
-  it('auto-detects isTopLevel from feature.parent()', () => {
-    const parent = mockFeature({ type: 'gene', start: 0, end: 1000 })
-    const nested = mockFeature({
-      type: 'region',
-      start: 0,
-      end: 1000,
-      parentFeature: parent,
-      subfeatures: [
-        mockFeature({
-          type: 'child',
-          start: 0,
-          end: 500,
-          subfeatures: [
-            mockFeature({ type: 'grandchild', start: 0, end: 100 }),
-          ],
-        }),
-      ],
-    })
-    const config = mockDisplayConfig()
-    expect(
-      findGlyph(nested, config)({ feature: nested, config }).glyphType,
-    ).toBe('Segments')
-  })
-
   it('containerTypes wins: top-level type in containerTypes → Subfeatures even without container children', () => {
     const feature = mockFeature({
       type: 'supercontig',
@@ -166,18 +140,16 @@ describe('findGlyph', () => {
   })
 
   it('containerTypes does not fire for non-top-level features', () => {
-    const parent = mockFeature({ type: 'gene', start: 0, end: 1000 })
     const feature = mockFeature({
       type: 'supercontig',
       start: 0,
       end: 1000,
-      parentFeature: parent,
       subfeatures: [mockFeature({ type: 'exon', start: 100, end: 900 })],
     })
     const config = mockDisplayConfig({ containerTypes: ['supercontig'] })
-    expect(findGlyph(feature, config)({ feature, config }).glyphType).toBe(
-      'Segments',
-    )
+    expect(
+      findGlyph(feature, config, false)({ feature, config }).glyphType,
+    ).toBe('Segments')
   })
 
   it('mRNA with CDS → ProcessedTranscript', () => {
@@ -240,12 +212,10 @@ describe('findGlyph', () => {
   })
 
   it('non-top-level feature with container children falls through to Segments', () => {
-    const parent = mockFeature({ type: 'gene', start: 0, end: 1000 })
     const feature = mockFeature({
       type: 'region',
       start: 0,
       end: 1000,
-      parentFeature: parent,
       subfeatures: [
         mockFeature({
           type: 'child',
@@ -258,9 +228,9 @@ describe('findGlyph', () => {
       ],
     })
     const config = mockDisplayConfig()
-    expect(findGlyph(feature, config)({ feature, config }).glyphType).toBe(
-      'Segments',
-    )
+    expect(
+      findGlyph(feature, config, false)({ feature, config }).glyphType,
+    ).toBe('Segments')
   })
 
   it('top-level with only leaf children → Segments', () => {

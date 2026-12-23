@@ -37,8 +37,12 @@ const GLYPH_NAMES = new Map([
   [layoutMatureProteinRegion, 'MatureProteinRegion'],
 ])
 
-function glyphType(feature: Feature, config = defaultConfig) {
-  return GLYPH_NAMES.get(findGlyph(feature, config))
+function glyphType(
+  feature: Feature,
+  config = defaultConfig,
+  isTopLevel = true,
+) {
+  return GLYPH_NAMES.get(findGlyph(feature, config, isTopLevel))
 }
 
 describe('findGlyph (glyph matching)', () => {
@@ -135,10 +139,8 @@ describe('findGlyph (glyph matching)', () => {
     })
 
     it('returns Segments glyph for non-top-level feature with nested subfeatures', () => {
-      const parentFeature = createMockFeature({ type: 'gene' })
       const feature = createMockFeature({
         type: 'region',
-        parent: () => parentFeature,
         subfeatures: [
           createMockFeature({
             type: 'child',
@@ -146,7 +148,7 @@ describe('findGlyph (glyph matching)', () => {
           }),
         ],
       })
-      expect(glyphType(feature)).toBe('Segments')
+      expect(glyphType(feature, defaultConfig, false)).toBe('Segments')
     })
 
     it('treats feature without parent() method as top-level', () => {

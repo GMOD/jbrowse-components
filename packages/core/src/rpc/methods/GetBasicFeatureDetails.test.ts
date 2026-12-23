@@ -20,10 +20,22 @@ function call(id: string, start: number, end: number) {
   })
 }
 
+const operon = new SimpleFeature({
+  uniqueId: 'operon',
+  refName: 'chr1',
+  start: 0,
+  end: 200,
+  type: 'operon',
+  subfeatures: [
+    { refName: 'chr1', start: 90, end: 150, type: 'gene', name: 'trpA' },
+  ],
+})
+
 const overlapping = [
   call('del', 0, 5_000_000),
   call('dup', 50, 2_000_000),
   call('snv', 99, 100),
+  operon,
 ]
 
 // read whole, the gene crossing the origin comes back under its own id; cut,
@@ -89,6 +101,11 @@ test('a piece past a circular origin answers the whole feature it was cut from',
     start: 16_000,
     end: 16_700,
   })
+})
+
+test('answers a gene its operon holds, which draws as a feature of its own', async () => {
+  const { feature } = await details('operon-0', 'chr1')
+  expect(feature).toMatchObject({ uniqueId: 'operon-0', name: 'trpA' })
 })
 
 test('answers nothing where the adapter holds no record with the id', async () => {

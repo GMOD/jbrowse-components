@@ -36,6 +36,7 @@ export interface ExportableTrack extends IStateTreeNode {
   saveTrackFileFormatOptions: () => Record<string, FileTypeExporter>
   activeDisplay: {
     featureNoun: string
+    exportCandidates: (features: Feature[]) => Feature[]
     exportedFeatures: (
       features: Feature[],
       reads: ExportReadOptions,
@@ -130,7 +131,7 @@ export interface TrackDataResult {
   str: string
   usedAdapterExport: boolean
   /**
-   * The fetched features the display's filter hides, and so the file leaves
+   * The features the display's filter hides, and so the file leaves
    * out. Always 0 for an adapter's own export, which writes the file's lines.
    */
   filteredOut: number
@@ -206,14 +207,15 @@ async function fetchedThenFiltered({
     ),
     f => f.id(),
   )
-  const features = await model.activeDisplay.exportedFeatures(fetched, {
+  const candidates = model.activeDisplay.exportCandidates(fetched)
+  const features = await model.activeDisplay.exportedFeatures(candidates, {
     wholeAcrossOrigin,
     signal,
     statusCallback,
   })
   return {
     features,
-    filteredOut: fetched.length - features.length,
+    filteredOut: candidates.length - features.length,
     circularLengths: circularLengths(model, regions[0]?.assemblyName, fetched),
     sourceRecords: sourceRecords(fetched),
   }

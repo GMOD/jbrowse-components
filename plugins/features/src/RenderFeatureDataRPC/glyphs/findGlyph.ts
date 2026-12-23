@@ -27,9 +27,8 @@ const TYPE_GLYPHS: Record<string, (args: LayoutArgs) => FeatureLayout> = {
 export function findGlyph(
   feature: Feature,
   config: DisplayConfig,
-  isTopLevel?: boolean,
+  isTopLevel = true,
 ): (args: LayoutArgs) => FeatureLayout {
-  isTopLevel ??= !feature.parent?.()
   const type = featureType(feature)
   const subfeatures = getSubfeatures(feature)
 
@@ -91,7 +90,7 @@ export function findGlyph(
 export function peptideTargets(
   feature: Feature,
   config: DisplayConfig,
-  isTopLevel?: boolean,
+  isTopLevel = true,
 ): Feature[] {
   const glyph = findGlyph(feature, config, isTopLevel)
   if (
