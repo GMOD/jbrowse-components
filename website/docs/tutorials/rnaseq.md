@@ -122,24 +122,20 @@ field of a BAM record that says how the read aligns. Many muscle reads at the
 end of this gene have the CIGAR `31M4804N70M`: 31 bases in one exon, a
 4,804-base intron, and 70 bases in the next exon.
 
-## Put both tissues on one coverage axis
-
-Each track scales its coverage to its own deepest exon, so equal heights in two
-tracks can stand for different depths. To give them one axis, open **Advanced →
-Coverage axis...** in the muscle track's menu and tick the liver track under
-**Share axis with**.
-
-The axis counts reads, and a library sequenced more deeply has taller coverage
-at every gene. These two libraries differ in depth, so compare which exons have
-reads, and how each exon compares with its neighbors in the same track. To
-compare a gene's expression between samples, load a coverage bigWig that was
-normalized for depth as a
-[quantitative track](/docs/user_guides/quantitative_track).
-
 ## Find the exon that muscle skips
 
 Zoom to the end of the gene with `chr10:7,802,200-7,808,100`, and untick **Show
-→ Show pileup** in both tracks. The view is now the one at the top of the page.
+→ Show pileup** in both tracks. Each track scales its coverage to its own
+deepest exon, so put them on one axis: open **Advanced → Coverage axis...** in
+the muscle track's menu and tick the liver track under **Share axis with**. The
+view is now the one at the top of the page.
+
+On a shared axis, equal heights are equal numbers of reads. The axis does not
+correct for sequencing depth, and the muscle library has 60.9 million read pairs
+to the liver's 41.2 million, so a taller exon in muscle does not by itself mean
+more RNA. Compare each exon with its neighbors in the same track instead. To
+compare a gene's expression between samples, load coverage bigWigs normalized
+for depth as [quantitative tracks](/docs/user_guides/quantitative_track).
 
 The gene has a 37-base exon just before its last one. In liver it has about as
 many reads as the last exon, and in muscle almost none. The arcs show how the
@@ -150,17 +146,23 @@ reads join up around it:
 | Previous exon to the 37-base exon           | 10           | 216         |
 | 37-base exon to the last exon               | 11           | 441         |
 | Previous exon to the last exon, skipping it | 365          | 12          |
+| Transcripts that include the exon           | 3%           | 96%         |
 
-Two junctions lead into and out of the exon and one passes over it. To estimate
-the share of transcripts that include the exon, average the first two and divide
-by that average plus the third.[^reads] Depth cancels out of this ratio, so it
-compares across libraries.
+The last row is estimated from the other three. Two junctions lead into and out
+of the exon and one passes over it, so the share is _I_ / (_I_ + _S_), where _I_
+is the average of the first two counts and _S_ is the third.[^reads] Depth
+cancels out of this ratio, so it compares across libraries.
+
+The exon changes the end of the protein, which gains one last amino acid, an
+aspartate, when the exon is kept. RefSeq names the two forms after the liver (L)
+and the heart (H). [Hayakawa et al.](#citations) report the same pattern: heart
+and skeletal muscle leave the exon out.
 
 To see the reads themselves, zoom in on the exon with
 `chr10:7,806,700-7,807,900`, turn **Show → Show pileup** back on, and untick
 **Show → Show aggregate arcs**:
 
-<Figure caption="Reads at the boxed exon. In muscle, above, the teal intron lines run straight across it. In liver, below, the reads have a block in it." src="/img/rnaseq/atp5f1c_exon_reads.png" />
+<Figure caption="Reads at the boxed exon. In muscle, above, most of the teal intron lines run straight across it. In liver, below, the reads have a block in it." src="/img/rnaseq/atp5f1c_exon_reads.png" />
 
 RefSeq has transcripts of both kinds, with the exon and without it. One donor
 shows the pattern, and testing it takes replicates: the
@@ -193,6 +195,8 @@ awk -v OFS='\t' '{
 ```bash
 # -s RF: a dUTP library, whose first read runs against the transcript;
 #   FR for a ligation library, XS to use the aligner's strand tag
+# regtools leaves out introns under 70 bp; for a species with shorter ones, set
+#   the minimum with -m, as in -m 20
 regtools junctions extract -s RF rnaseq.bam -o regtools.bed
 # regtools starts and ends each row at the outermost read bases, so taking off
 #   the row's two blocks (column 11) leaves the intron
@@ -228,7 +232,6 @@ five:
   "displays": [
     {
       "type": "LinearMarkDisplay",
-      "displayId": "muscle_junctions-LinearMarkDisplay",
       "transform": [{ "type": "filter", "expr": "jexl:feature.score >= 5" }],
       "marks": [
         {
@@ -247,17 +250,17 @@ five:
 }
 ```
 
-The liver track is the same config with the `trackId` `liver_junctions` and the
-liver table's `uri`.
+The liver track is the same config with the `trackId` `liver_junctions`, the
+`name` `Liver splice junctions (regtools)` and the liver table's `uri`.
 
 Go back to `chr10:7,787,000-7,809,000`, and close the two reads tracks if they
 crowd the view:
 
 <Figure caption="The regtools tables for both tissues over all of ATP5F1C. The box marks the exon muscle skips, and the arcs have the read counts the BAM tracks show." src="/img/rnaseq/atp5f1c_junction_table.png" />
 
-STAR's table also flags the junctions its annotation already had, and
-[the mark display examples](/docs/config_guides/mark_display_examples#splice-junctions-annotated-and-novel)
-color annotated and novel junctions apart.
+STAR's table also says which junctions its annotation already had. The
+[mark display examples](/docs/config_guides/mark_display_examples#splice-junctions-annotated-and-novel)
+keep that column and color annotated and novel junctions apart.
 
 ## Load your own RNA-seq reads
 
@@ -266,8 +269,7 @@ aligner, such as STAR, HISAT2 or minimap2. With STAR:
 
 ```bash
 # star_index is built once per genome with STAR --runMode genomeGenerate
-# intronMotif writes the XS strand tag, which colors the arcs of a library
-#   that is not stranded and is what regtools reads with -s XS
+# intronMotif writes the XS strand tag, which regtools reads with -s XS
 STAR --genomeDir star_index --readFilesIn R1.fq.gz R2.fq.gz \
   --readFilesCommand gzip -dc --outSAMtype BAM SortedByCoordinate \
   --outSAMstrandField intronMotif
@@ -314,7 +316,14 @@ bash build_rnaseq_tissues.sh rnaseq_tissues   # writes ./rnaseq_tissues/
 - [](/docs/user_guides/alignments_track)
 - [](/docs/user_guides/gene_track)
 
+## Citations
+
+- Hayakawa et al. (2002).
+  [Muscle-specific exonic splicing silencer for exon exclusion in human ATP synthase gamma-subunit pre-mRNA](https://doi.org/10.1074/jbc.M110138200),
+  which locates the sequence in this exon that makes muscle skip it.
+
 [^reads]:
-    The counts are reads, so a pair whose two mates both cross a junction counts
-    twice there. JBrowse and regtools count this way, and STAR's table counts
-    the pair once.
+    The counts are alignments. A read the aligner placed in several ways counts
+    once for each placement, and two mates that both cross the junction count
+    twice. JBrowse and regtools count this way. Column 7 of STAR's table counts
+    a uniquely mapped pair once.
