@@ -20,6 +20,7 @@ import {
   releaseTimestamp,
   renderReleasePost,
 } from './releaseBlog.ts'
+import { failedJobs, onlyMissedRunners } from './releaseCi.ts'
 import {
   isPrerelease,
   nextVersion,
@@ -154,7 +155,7 @@ function assertCiGreen(head: string) {
       `repos/${REPO}/commits/${head}/check-runs`,
       '--paginate',
       '--jq',
-      '.check_runs[] | "\\(.status)\\t\\(.conclusion // "")\\t\\(.name)"',
+      '.check_runs[] | "\\(.status)\\t\\(.conclusion // "")\\t\\(.name)\\t\\(.id)"',
     ])
   } catch {
     throw new Error(
@@ -165,8 +166,8 @@ function assertCiGreen(head: string) {
     .split('\n')
     .filter(Boolean)
     .map(line => {
-      const [status, conclusion = '', name = ''] = line.split('\t')
-      return { status, conclusion, name }
+      const [status, conclusion = '', name = '', id = ''] = line.split('\t')
+      return { status, conclusion, name, id }
     })
 
   if (checks.length === 0) {
@@ -174,11 +175,9 @@ function assertCiGreen(head: string) {
       `No CI checks found for ${head.slice(0, 9)}. Wait for CI to start, or pass --skip-ci-check.`,
     )
   }
-  const list = (cs: typeof checks, mark: string) =>
+  const list = (cs: { name: string }[], mark: string) =>
     cs.map(c => `  ${mark} ${c.name}`).join('\n')
-  const failed = checks.filter(
-    c => !['success', 'skipped', 'neutral', ''].includes(c.conclusion),
-  )
+  const failed = failedJobs(checks)
   if (failed.length > 0) {
     throw new Error(`CI is not green on main:\n${list(failed, '✗')}`)
   }
@@ -228,6 +227,21 @@ function latestPushRun(sha: string) {
   return { id, status, conclusion, url }
 }
 
+function jobsOfRun(id: string) {
+  return capture('gh', [
+    'api',
+    `repos/${REPO}/actions/runs/${id}/jobs`,
+    '--paginate',
+    '--jq',
+    '.jobs[] | "\\(.id)\t\\(.conclusion // "")\t\\(.name)"',
+  ])
+    .split('\n')
+    .map(line => {
+      const [id = '', conclusion = '', name = ''] = line.split('\t')
+      return { id, conclusion, name }
+    })
+}
+
 // A failed `git push` can still have landed: when the pre-push hook's fixers
 // change anything, it commits that on top and pushes it itself, and the outer
 // push then fails as a non-fast-forward. HEAD on origin/main is the test.
@@ -267,10 +281,13 @@ function waitForPushCi(sha: string, waitMs: number) {
     }
     const { id, status, conclusion, url } = latest
     if (status === 'completed') {
-      if (conclusion !== 'success') {
+      if (
+        conclusion !== 'success' &&
+        !(conclusion === 'failure' && id && onlyMissedRunners(jobsOfRun(id)))
+      ) {
         throw new Error(`Push concluded ${conclusion} on ${short}: ${url}`)
       }
-      console.log(`  ✓ Push is green on ${short}: ${url}`)
+      console.log(`  ✓ Push passed on ${short}: ${url}`)
       return
     }
     if (id && announced !== id) {
