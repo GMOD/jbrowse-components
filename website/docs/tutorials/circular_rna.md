@@ -202,9 +202,15 @@ An untreated HeLa library is the control:
 ```
 
 Close the back-splice table and type `chr7:100,021,500-100,031,000` into the
-location box, which gives the view at the top of the page. In the untreated
-reads, many cross the linear splice from exon 3 to exon 4. In the treated reads
-almost none do, and the back-splice is still there.
+location box, which gives the view at the top of the page. The read counts on
+the two arcs are:
+
+| Junction                        | RNase R | Untreated |
+| ------------------------------- | ------- | --------- |
+| Back-splice, exon 3 to exon 2   | 31      | 28        |
+| Linear splice, exon 3 to exon 4 | 2       | 75        |
+
+RNase R removes most of the linear splice's reads and leaves the back-splice's.
 
 The untreated library was sequenced about three times as deeply, so compare the
 back-splice with the linear splice inside each track, and not one track's count

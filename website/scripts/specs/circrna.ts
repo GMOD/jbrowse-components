@@ -52,7 +52,7 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
     annotations: [
-      arcCallout(READS, BACKSPLICE_APEX, 'back-splice: 31 reads', 28, 250, -45),
+      arcCallout(READS, BACKSPLICE_APEX, 'back-splice', 28, 250, -45),
     ],
   },
   {
@@ -70,16 +70,9 @@ export const circrnaSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     viewportHeight: 900,
     annotations: [
-      arcCallout(READS, BACKSPLICE_APEX, 'back-splice stays', 22, -200, 95),
-      arcCallout(READS, LINEAR_OUT_APEX, 'linear splice: 2 reads', 5, 0, 80),
-      arcCallout(
-        CONTROL_READS,
-        LINEAR_OUT_APEX,
-        'untreated: 75 reads',
-        4,
-        0,
-        80,
-      ),
+      arcCallout(READS, BACKSPLICE_APEX, 'back-splice', 22, -200, 142),
+      arcCallout(READS, LINEAR_OUT_APEX, 'linear splice', 5, 0, 80),
+      arcCallout(CONTROL_READS, LINEAR_OUT_APEX, 'linear splice', 4, 0, 80),
     ],
   },
 ]
