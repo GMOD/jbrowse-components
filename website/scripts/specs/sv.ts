@@ -1239,7 +1239,7 @@ export const svSpecs: ScreenshotSpec[] = [
     annotations: [
       {
         type: 'text',
-        text: 'Abnormal: one copy lost',
+        text: 'Loss: one copy left',
         fontSize: 18,
         leader: true,
         dx: 0,
@@ -1267,7 +1267,7 @@ export const svSpecs: ScreenshotSpec[] = [
       // fewest stray sites.
       {
         type: 'text',
-        text: 'Abnormal: same copy twice (copy-neutral LOH)',
+        text: 'Copy-neutral LOH:\nsame copy twice',
         fontSize: 18,
         maxWidth: 260,
         anchor: {
