@@ -173,6 +173,16 @@ const panel = (
   ],
 })
 
+// What tour-specs.ts opens: SMN1 beside its control with the reads drawn, before
+// smn1_mapq_coverage's grouping. No context tracks, so the bands fit a screen.
+export const qcTourFixtures = {
+  trackId: 'na12878_qc_reads',
+  ungrouped: sessionSpec(HG38_HUB, {
+    sessionTracks: [na12878Track],
+    views: [panel(`${SMN1_ZOOM_LOC} ${CONTROL_LOC}`, READS_BY_ROW, false, 440)],
+  }),
+}
+
 export const qcSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

@@ -128,6 +128,39 @@ const agKaryotypeTrack = (
   }
 }
 
+const LCT_CLUSTER_WINDOW = 'chr2:135,787,850-135,876,467'
+const LCT_WIDE_WINDOW = 'chr2:134,400,000-136,900,000'
+const LCT_GENES = {
+  trackId: 'hg38-ncbiRefSeqCurated',
+  height: 60,
+  filter: ['geneLike'],
+}
+
+// What tour-specs.ts opens: lct_haploblock's rows before they are clustered, at
+// the window they are clustered over.
+export const lctTourFixtures = {
+  trackId: 'kgp_lct_haplotypes',
+  wideWindow: LCT_WIDE_WINDOW,
+  unclustered: sessionSpec(HG38_HUB, {
+    sessionTracks: [pageTrack(LD_HUMAN_DOC, 'kgp_lct_haplotypes')],
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'hg38',
+        loc: LCT_CLUSTER_WINDOW,
+        tracks: [
+          LCT_GENES,
+          {
+            trackId: 'kgp_lct_haplotypes',
+            height: 460,
+            connectors: { height: 34 },
+          },
+        ],
+      },
+    ],
+  }),
+}
+
 export const ldSpecs: ScreenshotSpec[] = [
   // Per-site Weir & Cockerham Fst, the European panel against the other 2001
   // unrelated samples, from build_lct_ld.sh, which prints rs4988235's rank.
@@ -325,14 +358,10 @@ export const ldSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'hg38',
           // Wider than the block so the triangle above shows both edges.
-          loc: 'chr2:134,400,000-136,900,000',
+          loc: LCT_WIDE_WINDOW,
           highlight: LCT_HIGHLIGHT,
           tracks: [
-            {
-              trackId: 'hg38-ncbiRefSeqCurated',
-              height: 60,
-              filter: ['geneLike'],
-            },
+            LCT_GENES,
             {
               trackId: 'hg38-clinvarMain',
               height: 56,
@@ -350,7 +379,7 @@ export const ldSpecs: ScreenshotSpec[] = [
               connectors: { height: 34 },
               runClustering: true,
               // Clustering over the whole window mixes in unlinked flanks.
-              clusterRegion: 'chr2:135,787,850-135,876,467',
+              clusterRegion: LCT_CLUSTER_WINDOW,
             },
           ],
         },

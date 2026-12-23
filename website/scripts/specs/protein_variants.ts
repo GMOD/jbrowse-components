@@ -564,6 +564,27 @@ export const HBB_1000G_THREE_VIEWS: SessionUrlSpec = {
   annotations: kgCallouts(190),
 }
 
+// What tour-specs.ts opens: hbb_1000_genomes before its rows are sorted, at the
+// row height that fits them all in the track.
+export const sickleTourFixtures = {
+  trackId: KG,
+  variant: RS334,
+  unsorted: hbbSession({
+    tracks: [
+      HBB_GENE_TRACK,
+      {
+        trackId: KG,
+        type: 'LinearVariantDisplay',
+        height: 440,
+        legend: { show: false },
+      },
+    ],
+    sessionTracks: [KG_TRACK],
+    genomeOnly: true,
+    e6vBand: false,
+  }),
+}
+
 export const proteinVariantSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

@@ -133,6 +133,8 @@ Custom...** and enter `2`.
 
 <Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes sorted at the sickle variant, one row per person. Light blue is one copy, dark blue two." />
 
+<Tour name="protein_variants/sort_by_sickle_genotype" caption="Sort the genomes at the sickle variant yourself, with each menu pointed out in JBrowse." />
+
 Nearly everyone with the allele has one copy. The red bars above the genotypes
 are large deletions in the same callset.
 

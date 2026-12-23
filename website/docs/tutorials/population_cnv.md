@@ -244,6 +244,8 @@ Turn off the six-individual track, open `chr17:35,975,000-36,675,000`, and run
 individuals with similar copy number together. That is the figure at the top of
 the page.
 
+<Tour name="population_cnv/cluster_by_copy_number" caption="Cluster the 2,504 rows yourself, with each menu pointed out in JBrowse." />
+
 ## Sort the panel by which deletion alleles each person carries {#a-deletion-with-two-alleles-on-chr3-sorted-by-clustering}
 
 The Zarr store covers chr3:162.5-163.2 Mb, where one deletion has a long and a

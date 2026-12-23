@@ -83,6 +83,26 @@ export const CNV_CONFIG = 'test_data/1000g_cnv/config.json'
 // `regions` on this config are unprefixed (`1`, `10`), matching
 // the assembly's index; a chr-prefixed name launches a blank view.
 
+// What tour-specs.ts opens: zarr_cohort before its rows are clustered, shorter
+// so that the tour's card clears it.
+export const cnvTourFixtures = {
+  trackId: 'cnv_1000g_zarr',
+  unclustered: lgvSession(CNV_CONFIG, {
+    assembly: 'hg38',
+    loc: CCL3L1_CONTEXT_WINDOW,
+    tracks: [
+      { trackId: 'ncbi_refseq_hg38', compactness: 'compact', height: 80 },
+      {
+        ...CN_HEATMAP_SETTINGS,
+        trackId: 'cnv_1000g_zarr',
+        type: 'LinearWiggleDisplay',
+        height: 440,
+        rows: { axis: { tree: false, labels: false } },
+      },
+    ],
+  }),
+}
+
 export const cnv1000gSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

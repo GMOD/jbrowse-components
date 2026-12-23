@@ -278,6 +278,8 @@ number of reads, so the depth alone gives no warning. Over _SMN1_ about four in
 five are at MAPQ 0, and in the control about one in a hundred. Do not trust a
 short-read call at _SMN1_ without a method that separates the two copies.
 
+<Tour name="mappability_qc/depth_by_mapping_quality" caption="Group the reads by mapping quality and hide the pileup yourself, with each menu pointed out in JBrowse." />
+
 Longer reads help and a newer reference does not. In the nanopore reads of
 another 1000 Genomes sample, GM18501, 47% of the records over _SMN1_ are at MAPQ
 0, and the share is the same on T2T-CHM13, which is finished across this block.

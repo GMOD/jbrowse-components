@@ -296,6 +296,8 @@ and [`clusterRegion`](/docs/models/treesidebarmixin/) model properties:
 
 <Figure src="/img/ld/lct_haploblock.png" caption="Clustered by genotype, the lactase-persistence haplotype forms one uniform block of rows across LCT; every other haplotype is a mosaic. Grey lines tie each column to its position under the triangle."/>
 
+<Tour name="ld/cluster_lct_haplotypes" caption="Cluster the haplotypes over LCT and then widen the window, with each step pointed out in JBrowse." />
+
 ## Thin a whole chromosome arm to a grid
 
 A table has a row for every pair, so it grows with the square of the number of
