@@ -41,7 +41,6 @@ rows.axis.width
 showAlignment
 showProteinTracks
 sideBySide
-sort
 structures
 transcriptId
 transform
