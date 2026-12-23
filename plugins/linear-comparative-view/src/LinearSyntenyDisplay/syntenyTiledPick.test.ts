@@ -1,8 +1,13 @@
-import { CIGAR_D, CIGAR_M } from '@jbrowse/cigar-utils'
+import { CIGAR_D, CIGAR_I, CIGAR_M } from '@jbrowse/cigar-utils'
 
 import { buildSyntenyGeometry } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
+import {
+  KIND_BASE_TILE,
+  KIND_CIGAR_D,
+  KIND_MARKER,
+} from '../LinearSyntenyRPC/syntenyKinds.ts'
 import { viewportWindow } from '../LinearSyntenyRPC/testUtils.ts'
-import { KIND_BASE_TILE } from './shaders/syntenyTypes.generated.ts'
+import { getCigarOpsAt } from './components/util.ts'
 import { pickFeatureAtPoint } from './syntenyPickEngine.ts'
 import {
   buildFeaturePath,
@@ -55,11 +60,11 @@ function cigarSpans(cigar: number[]) {
   let target = 0
   for (const op of cigar) {
     const len = op >>> 4
-    if ((op & 0xf) === CIGAR_M) {
+    if ((op & 0xf) !== CIGAR_I) {
       query += len
+    }
+    if ((op & 0xf) !== CIGAR_D) {
       target += len
-    } else {
-      query += len
     }
   }
   return { query, target }
@@ -323,6 +328,81 @@ test('transparent indels answer a hover wherever colored indels do', () => {
       sweep(geometry([block], false), from, to),
     )
   }
+})
+
+// SHEARED_DENSE with one deletion meeting an insertion, 3px of each, halfway
+// along. Colored mode tiles a feature that has one (ADR-275), so its deletion
+// wedges sit between the tiles.
+const SHEARED_UNALIGNED: Block = {
+  ...SHEARED_DENSE,
+  cigar: SHEARED_DENSE.cigar.flatMap((op, i) =>
+    i === 99 ? [packed(300, CIGAR_D), packed(300, CIGAR_I)] : [op],
+  ),
+}
+
+test('one unaligned stretch leaves a colored ribbon hoverable all along', () => {
+  const colored = geometry([SHEARED_UNALIGNED], false)
+  expect([...new Set(colored.kinds)].sort()).toEqual([
+    KIND_BASE_TILE,
+    KIND_MARKER,
+    KIND_CIGAR_D,
+  ])
+  const { left, right } = midBandSpanPx(SHEARED_UNALIGNED)
+  const from = Math.max(1, Math.round(left) - 20)
+  const to = Math.round(right) + 20
+  const answers = sweep(colored, from, to)
+  expect(answers).toEqual(sweep(geometry([SHEARED_UNALIGNED], true), from, to))
+  expect(answers.filter(f => f === 0).length).toBeGreaterThan(290)
+})
+
+test('a colored wedge names its indel, and the unaligned stretch both sides', () => {
+  // 50px of match, a 20px deletion, match, 20px of each side unaligned, match
+  const colored = geometry(
+    [
+      {
+        cigar: [
+          packed(5000, CIGAR_M),
+          packed(2000, CIGAR_D),
+          packed(5000, CIGAR_M),
+          packed(2000, CIGAR_D),
+          packed(3000, CIGAR_I),
+          packed(5000, CIGAR_M),
+        ],
+        queryStart: 0,
+        targetStart: 0,
+      },
+    ],
+    false,
+  )
+  const opsAt = (x: number) => {
+    const hit = hitAt([colored], x)
+    return (
+      hit && getCigarOpsAt(colored, hit.instanceIndex, hit.within ?? 'instance')
+    )
+  }
+  expect(opsAt(20)).toEqual([])
+  expect(opsAt(55)).toEqual([{ op: 'D', length: 2000 }])
+  expect(opsAt(80)).toEqual([])
+  expect(opsAt(125)).toEqual([
+    { op: 'D', length: 2000 },
+    { op: 'I', length: 3000 },
+  ])
+})
+
+test('a sub-pixel wedge of a sheared ribbon names its indel', () => {
+  const colored = geometry([SHEARED_UNALIGNED], false)
+  const { left } = midBandSpanPx(SHEARED_UNALIGNED)
+  const named = new Set<string>()
+  for (let x = left; x < left + 40; x++) {
+    const hit = hitAt([colored], x + 0.5)!
+    const ops = getCigarOpsAt(
+      colored,
+      hit.instanceIndex,
+      hit.within ?? 'instance',
+    )
+    named.add(ops.map(o => `${o.length}${o.op}`).join(','))
+  }
+  expect([...named].sort()).toEqual(['', '200D'])
 })
 
 test('a body loses to a feature drawn over it', () => {

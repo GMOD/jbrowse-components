@@ -50,7 +50,8 @@ had given to something else.
 
 ## Consequences
 
-- A gap has no tooltip, as ADR-275's unaligned stretch has none.
+- A gap's tooltip names the indel left there, unless another alignment shows
+  through it and is hovered instead (ADR-019).
 - Every walked feature is tiled. A feature with N rendered indels draws about
   N+1 match tiles where colored mode drew one base and N wedges, so the
   instance count is unchanged. Since ADR-275, colored mode already tiled every

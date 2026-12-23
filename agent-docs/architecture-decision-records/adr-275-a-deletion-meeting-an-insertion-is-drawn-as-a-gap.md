@@ -56,5 +56,5 @@ alignment records one unaligned stretch.
 - Synteny shot on ada against the hg38→panTro6 chain at hg38 chr1:69,663,705 (an
   L1MA3/L1PA7 swap, 6,106 D beside 6,511 I) and chr1:91,000,680 (4,374 D
   beside 10,559 I).
-- A gap has no instance, so it shows no tooltip, as a transparent-mode indel
-  never has.
+- A gap has no instance, so the pick answers it off the tiles on either side:
+  the tooltip names the alignment and gives both unaligned lengths.

@@ -1,7 +1,7 @@
 import Flatbush from '@jbrowse/core/util/flatbush'
 import { instancePlacements, isInstanceInvisible } from '@jbrowse/synteny-core'
 
-import { KIND_BASE_TILE } from './shaders/syntenyTypes.generated.ts'
+import { isTileKind } from './shaders/syntenyTypes.js.generated.ts'
 import {
   buildFeaturePath,
   computeTransform,
@@ -126,12 +126,12 @@ const MAX_PAN_SKEW_PX = 2000
 // out here for free (both their edges are single points, so both deltas are 0),
 // which is why the query needs no marker arm of `isRibbonCulled`.
 //
-// SYNTHETIC FEATURE BODIES. A tiled feature — transparent-indels mode, where
+// SYNTHETIC FEATURE BODIES. A tiled feature — every one in transparent-indels
+// mode, and one with an unaligned stretch in colored mode, where
 // `buildSyntenyGeometry` replaces the full-span KIND_BASE quad with one
 // KIND_BASE_TILE per CIGAR match segment — has no instance covering it, so
 // everything above would be asked of the tiles alone. Two ways that loses the
-// feature, and colored-indel mode has neither because every feature there keeps
-// its full-span quad under the indel wedges:
+// feature:
 //
 //   - the see-through indels BETWEEN tiles answer no hover at all, and at a few
 //     px per indel the cursor spends much of the ribbon inside one.
@@ -144,9 +144,10 @@ const MAX_PAN_SKEW_PX = 2000
 // So a run of tiles carrying one feature also enters the index as ONE entry
 // spanning the run — the first tile's start edge joined to the last tile's end
 // edge, which is the quad the mode dropped, clipped to the tiles that were
-// emitted. Nothing draws it; it exists to be picked. Derived here rather than
-// emitted by the worker so that "pickable" needs no new instance kind for the
-// two shaders and three draw paths to learn to skip.
+// emitted. In colored mode the run steps over the feature's own indel wedges,
+// which sit between its tiles. Nothing draws it; it exists to be picked. Derived
+// here rather than emitted by the worker so that "pickable" needs no new
+// instance kind for the two shaders and three draw paths to learn to skip.
 //
 // Inserted immediately BEFORE its own first tile, which keeps position order
 // equal to DRAW order: a body loses to its own tiles and to every feature drawn
@@ -167,41 +168,20 @@ function buildPickIndex(
   const placements = instancePlacements(data)
   const { bpPerPxInv0, bpPerPxInv1 } = t
 
-  // The last tile of the run `i` starts, or `i` itself when `i` is not a tile
-  // or its feature has only this one. A run of one is not a body: its span IS
-  // the tile, already in the index on its own account.
+  // The last tile of the run that tile `i` starts, or `i` itself when its
+  // feature has only this one.
   function runEnd(i: number) {
     let last = i
-    if (kinds[i] === KIND_BASE_TILE) {
-      const placement = placements[i]
-      while (
-        last + 1 < instanceCount &&
-        kinds[last + 1] === KIND_BASE_TILE &&
-        placements[last + 1] === placement
-      ) {
-        last++
+    for (
+      let k = i + 1;
+      k < instanceCount && placements[k] === placements[i];
+      k++
+    ) {
+      if (isTileKind(kinds[k]!)) {
+        last = k
       }
     }
     return last
-  }
-
-  function startsRun(i: number) {
-    return (
-      kinds[i] === KIND_BASE_TILE &&
-      (i === 0 ||
-        kinds[i - 1] !== KIND_BASE_TILE ||
-        placements[i - 1] !== placements[i])
-    )
-  }
-
-  // Counted first, so the two staging lanes below are sized exactly rather than
-  // by a doubling guess. It is one scan of `kinds`, and in colored-indel
-  // geometry — where there are no tiles at all — it finds nothing.
-  let bodyCount = 0
-  for (let i = 0; i < instanceCount; i++) {
-    if (startsRun(i) && runEnd(i) > i) {
-      bodyCount++
-    }
   }
 
   // One pass to select, then one over the selection to project. The selection
@@ -209,9 +189,14 @@ function buildPickIndex(
   // the single projection pass it replaces, and the projection then runs only on
   // what is kept. The width test is the span's, so a body is admitted on the
   // whole feature's width where its tiles are each judged on their own.
-  const startAll = new Int32Array(instanceCount + bodyCount)
-  const endAll = new Int32Array(instanceCount + bodyCount)
+  //
+  // A body spans at least two tiles, which bounds how many there can be.
+  const capacity = instanceCount + (instanceCount >> 1)
+  const startAll = new Int32Array(capacity)
+  const endAll = new Int32Array(capacity)
   let kept = 0
+  let hasBodies = false
+  let runLast = -1
   function keep(first: number, last: number) {
     const wTop = Math.abs(bp2[last]! - bp1[first]!) * bpPerPxInv0
     const wBot = Math.abs(bp4[first]! - bp3[last]!) * bpPerPxInv1
@@ -222,10 +207,13 @@ function buildPickIndex(
     }
   }
   for (let i = 0; i < instanceCount; i++) {
-    if (startsRun(i)) {
-      const last = runEnd(i)
-      if (last > i) {
-        keep(i, last)
+    if (i > runLast && isTileKind(kinds[i]!)) {
+      runLast = runEnd(i)
+      // A run of one is not a body: its span IS the tile, which enters the index
+      // on its own account.
+      if (runLast > i) {
+        hasBodies = true
+        keep(i, runLast)
       }
     }
     keep(i, i)
@@ -237,11 +225,9 @@ function buildPickIndex(
   // One copy against a rebuild already measured in tens of ms.
   //
   // With no bodies the end lane IS the start lane, because every entry is then
-  // one instance and `entryEnd[p] === entryStart[p]` for all of them. That is
-  // every colored-indel region, i.e. the default, and it is what keeps this
-  // costing the same as the single lane it replaced there.
+  // one instance and `entryEnd[p] === entryStart[p]` for all of them.
   const entryStart = startAll.slice(0, kept)
-  const entryEnd = bodyCount === 0 ? entryStart : endAll.slice(0, kept)
+  const entryEnd = hasBodies ? endAll.slice(0, kept) : entryStart
   if (kept === 0) {
     return {
       flatbush: undefined,
@@ -341,9 +327,10 @@ function isGapTooThin(
 }
 
 // What of a hit entry the pointer is over. One instance is itself. A synthetic
-// feature body is asked for the tile under the pointer, topmost first, then for
-// the gap between two tiles, and answers as the whole run where neither holds
-// the point. The hull test keeps the path builds to the few tiles near `x`.
+// feature body is asked for the tile or indel wedge under the pointer, topmost
+// first, then for the gap between two of them, and answers as the whole run
+// where neither holds the point. The hull test keeps the path builds to the few
+// near `x`.
 function hitWithinRun({
   ctx,
   data,
@@ -367,8 +354,8 @@ function hitWithinRun({
   x: number
   localY: number
 }): Omit<SyntenyPickResult, 'key'> {
-  let tile = first === last ? first : -1
-  for (let i = last; tile < 0 && i >= first; i--) {
+  let inked = first === last ? first : -1
+  for (let i = last; inked < 0 && i >= first; i--) {
     if (
       cornersHold(
         ctx,
@@ -379,11 +366,11 @@ function hitWithinRun({
         localY,
       )
     ) {
-      tile = i
+      inked = i
     }
   }
   let gap = -1
-  for (let i = last - 1; tile < 0 && i >= first && gap < 0; i--) {
+  for (let i = last - 1; inked < 0 && i >= first && gap < 0; i--) {
     if (
       cornersHold(
         ctx,
@@ -397,8 +384,8 @@ function hitWithinRun({
       gap = i
     }
   }
-  return tile >= 0
-    ? { instanceIndex: tile }
+  return inked >= 0
+    ? { instanceIndex: inked }
     : gap >= 0
       ? { instanceIndex: gap, within: 'gap' }
       : { instanceIndex: first, within: 'run' }
