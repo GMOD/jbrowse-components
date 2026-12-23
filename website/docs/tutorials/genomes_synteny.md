@@ -2,9 +2,8 @@
 title: Synteny between published genomes (genomes.jbrowse.org)
 sidebar_label: genomes.jbrowse.org (synteny)
 description:
-  Launch synteny views from the UCSC liftOver tracks on genomes.jbrowse.org,
-  from one gene up to whole chromosomes, then stack many genomes as lanes under
-  one reference
+  Compare published genomes through the alignments UCSC hosts, from one gene up
+  to whole chromosomes, then stack many genomes under one reference
 guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 ---

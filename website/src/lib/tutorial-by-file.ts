@@ -1,6 +1,6 @@
-// The "You have / Tutorial" table of config_guides/synteny_track.md, which the
-// tutorials landing page repeats above the synteny cards. The guide holds the
-// only copy.
+// The "You have / Tutorial" table of config_guides/synteny_track.md, whose rows
+// the tutorials landing page puts on the synteny cards. The guide holds the only
+// copy.
 export interface TutorialByFile {
   // text at even indexes, code at odd ones
   have: string[]

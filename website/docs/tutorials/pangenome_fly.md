@@ -2,9 +2,8 @@
 title: 'Fly pangenome: tell apart the duplicated alleles of one gene'
 sidebar_label: Pangenome (fly)
 description:
-  Stack Drosophila melanogaster assemblies at the nicotine resistance gene
-  Cyp28d1, where several strains have different duplications, sort 29 assemblies
-  into their alleles, and draw the same picture from assemblies of your own
+  Stack assemblies at a nicotine resistance gene, tell apart strains whose
+  duplications differ, and draw the same picture from assemblies of your own
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species

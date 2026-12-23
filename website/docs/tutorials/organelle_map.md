@@ -2,8 +2,8 @@
 title: Circular map of an organelle or plasmid
 sidebar_label: Circular map (organelle or plasmid)
 description:
-  The human mitochondrial genome drawn as a circular map from NCBI's FASTA and
-  GFF3, with its genes split by strand and the D-loop drawn across the origin
+  Draw a small circular genome as a ring from its NCBI accession, with its genes
+  colored by type and split by strand
 guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---

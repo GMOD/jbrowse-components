@@ -2,8 +2,8 @@
 title: Find a circular RNA by its back-splice
 sidebar_label: RNA-seq (circular RNA)
 description:
-  Back-splice junctions from split RNA-seq reads, with and without RNase R, and
-  a back-splice table from STAR
+  Align reads so that back-splices are kept, draw one as an arc over its circle,
+  and check that it survives RNase R
 guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---

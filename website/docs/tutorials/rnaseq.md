@@ -2,8 +2,8 @@
 title: Compare splicing between two tissues in RNA-seq reads
 sidebar_label: RNA-seq (reads and splicing)
 description:
-  Coverage, splice arcs and junction counts from two RNA-seq BAM files, side by
-  side at an exon one tissue skips
+  Find an exon that one tissue skips from read coverage, splice arcs and
+  junction counts, then load RNA-seq reads of your own
 guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---

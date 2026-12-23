@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import sharp from 'sharp'
 
-import { TUTORIAL_NO_THUMB } from '../src/lib/guide-categories.ts'
+import { TUTORIAL_EXTERNAL_CARDS } from '../src/lib/guide-categories.ts'
 import {
   GUIDE_THUMB_OVERRIDES,
   type ThumbSpec,
@@ -26,9 +26,7 @@ import {
 // thumbs left. The ones
 // this replaced were full-window captures scaled to card size, which read as
 // unlegible app chrome, and one (pangenome_ecoli) was of a window no spec
-// renders any more, so nothing could regenerate it. A tutorial with no figure to
-// derive from gets the chromeless card instead (NO_THUMB in
-// docs/tutorials/index.astro), not a stand-in image.
+// renders any more, so nothing could regenerate it.
 //
 // The script regenerates exactly the keys listed there and leaves any other
 // on-disk thumb alone (reported as unmanaged). `dev`, `build` and `index` run
@@ -74,7 +72,11 @@ async function render(spec: ThumbSpec) {
         })()
       : input
   return pipeline
-    .resize(WIDTH, HEIGHT, { fit: 'cover', position: spec.position ?? 'top' })
+    .resize(WIDTH, HEIGHT, {
+      fit: spec.fit ?? 'cover',
+      position: spec.position ?? 'top',
+      background: '#fff',
+    })
     .webp({ quality: spec.quality ?? DEFAULT_QUALITY })
     .toBuffer()
 }
@@ -89,8 +91,8 @@ const managed = new Set<string>()
 //
 // A key is `docs/tutorials/<key>.md`, or `docs/<key>.md` for the handful of
 // root-level pages index.astro pulls onto the page (EXTRA_DOCS: the quickstarts
-// and the cookbook). Derived rather than listed, so adding one there needs no
-// edit here.
+// and the cookbook), or a card linking out of the site. Derived rather than
+// listed, so adding one there needs no edit here.
 const docsDir = join(here, '..', 'docs')
 const mdSlugs = async (dir: string) =>
   (await readdir(dir))
@@ -99,6 +101,7 @@ const mdSlugs = async (dir: string) =>
 const slugs = new Set([
   ...(await mdSlugs(join(docsDir, 'tutorials'))),
   ...(await mdSlugs(docsDir)),
+  ...TUTORIAL_EXTERNAL_CARDS.map(card => card.key),
 ])
 // Both directions are collected before either is reported: they are two halves
 // of one mismatch, and a page rename produces one of each — so exiting on the
@@ -113,19 +116,19 @@ if (orphans.length > 0) {
   )
 }
 
-// And the other direction. index.astro renders an <img> for every card key it
-// does not find in TUTORIAL_NO_THUMB, so a tutorial page with no spec here isn't
-// a missing card — it is a card pointing at a webp that does not exist, which
-// nothing reported until the website link checker found the 404 on a built site.
+// And the other direction. index.astro renders an <img> for every card, so a
+// tutorial page with no spec here isn't a missing card — it is a card pointing
+// at a webp that does not exist, which nothing reported until the website link
+// checker found the 404 on a built site.
 // Only tutorials/ is checked: the root-level pages index.astro also pulls onto
 // the landing page (EXTRA_DOCS) are a hand-picked few among all of docs/, so the
 // slug list alone can't tell which of those are cards.
 const uncarded = (await mdSlugs(join(docsDir, 'tutorials'))).filter(
-  s => !(s in TUTORIAL_THUMB_SPECS) && !TUTORIAL_NO_THUMB.has(s),
+  s => !(s in TUTORIAL_THUMB_SPECS),
 )
 if (uncarded.length > 0) {
   problems.push(
-    `✗ no thumbnail spec for: ${uncarded.join(', ')} — add one pointing at a figure the page embeds, or add the slug to TUTORIAL_NO_THUMB for the chromeless card`,
+    `✗ no thumbnail spec for: ${uncarded.join(', ')} — add one pointing at a figure the page embeds`,
   )
 }
 

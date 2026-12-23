@@ -2,7 +2,8 @@
 title: QTL mapping (BXD mice)
 sidebar_label: QTL mapping (BXD)
 description:
-  Chromosome-painting and a QTL Manhattan plot from GeneNetwork BXD data
+  Load a trait scan as a Manhattan plot, paint each strain's parental blocks
+  under it, and see which parent's copy goes with the coat color
 guide_category: Tutorials
 tutorial_category: Cohorts and populations
 ---

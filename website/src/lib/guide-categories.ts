@@ -171,31 +171,17 @@ export const TUTORIAL_ORDER = [
   'agents',
 ]
 
-// Tutorial cards that deliberately render the compact chromeless card instead
-// of a thumbnail. Every other card's thumb is derived from a figure its page
-// embeds (scripts/gen-tutorial-thumbs.ts); there are no hand-made ones, which is
-// why a page with no figure to derive from goes here rather than getting a
-// stand-in.
-//
-// - embedding_examples links out to the Storybook. Nothing in the repo is a
-//   capture of that site, and any doc figure would be a picture of something
-//   else.
-// - pangenome_prepare_graph is the build page behind the pangenome graph
-//   tracks: every picture of its output lives on the pages that read the files
-//   it writes, so a card here would crop one of theirs and name the wrong
-//   tutorial.
-//
-// Shared with the generator rather than kept next to the <img>, because the two
-// halves of "does this card have a thumbnail" have to be the same list. They
-// weren't: the landing page rendered an <img> for any key not listed here, while
-// the generator only checked that its own specs still had pages. A new tutorial
-// with no spec therefore linked a webp nobody had generated, and the first thing
-// to notice was the website link checker.
-export const TUTORIAL_NO_THUMB = new Set([
-  'embedding_examples',
-  'pangenome_prepare_graph',
-  'agents',
-])
+// Cards on the landing page that link out of the site.
+export const TUTORIAL_EXTERNAL_CARDS = [
+  {
+    key: 'embedding_examples',
+    href: 'https://jbrowse.org/storybook/lgv/',
+    title: 'Embedded component examples',
+    description:
+      'Copy the code behind working React examples: your own colors and theme, buttons that drive the view, gene search and saved sessions',
+    category: 'Configuration & embedding',
+  },
+]
 
 // Curated lead pages within a `guide_category`, by slug — the same idea as
 // TUTORIAL_ORDER above, for the same reason. A category sorted purely

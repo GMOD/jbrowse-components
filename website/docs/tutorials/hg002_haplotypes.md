@@ -2,9 +2,8 @@
 title: Synteny between two haplotypes of one genome (T2T-HG002)
 sidebar_label: Synteny (haplotypes, T2T-HG002)
 description:
-  Load T2T-HG002 v1.2 and the Q100 project's own chain between the haplotypes,
-  plot one haplotype against the other genome-wide, and look at the 8p23.1
-  inversion in a linear synteny view
+  Plot a person's maternal chromosomes against the paternal ones, then open an
+  inversion on chromosome 8 in a linear synteny view
 guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Whole-genome alignments

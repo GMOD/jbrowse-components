@@ -1,8 +1,8 @@
 ---
 title: Single-cell RNA and ATAC pseudobulk
 description:
-  Aggregate single-cell RNA and ATAC into per-cell-type coverage BigWigs, with a
-  row per cell underneath
+  Pool single-cell RNA and ATAC reads into one coverage row per cell type, and
+  check a pooled row against its own cells
 guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---

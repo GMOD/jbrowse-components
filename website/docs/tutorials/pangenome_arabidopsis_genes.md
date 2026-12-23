@@ -2,9 +2,8 @@
 title: Synteny from gene ids shared between annotations (Arabidopsis accessions)
 sidebar_label: Synteny (shared gene ids)
 description:
-  Join the gene annotations of 27 Arabidopsis accessions on the gene ids they
-  share, color each gene by how many accessions have it, and read the RPS5
-  presence/absence polymorphism as lanes and as a matrix
+  Join annotations that share gene ids into one synteny track, and see which of
+  27 accessions lack a disease resistance gene
 guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Ortholog tables

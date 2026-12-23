@@ -2,8 +2,8 @@
 title: Cookbook
 sidebar_label: Cookbook (config recipes)
 description:
-  'Copy-paste recipes for the most common JBrowse 2 configuration tasks: colors,
-  labels, tooltips, tracks, themes, and more'
+  Copy a config recipe that colors features, changes labels and tooltips,
+  overlays signals or sets a theme, and paste it into your own JBrowse
 ---
 
 Copy-paste recipes for the settings people reach for most. Each is a whole track

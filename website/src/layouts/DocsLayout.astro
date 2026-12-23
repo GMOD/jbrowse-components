@@ -19,9 +19,18 @@ interface Props {
   description?: string
   toc?: TocItem[]
   videos?: VideoRef[]
+  // room for a card grid of four columns
+  wide?: boolean
 }
 
-const { title, currentSlug, description, toc = [], videos = [] } = Astro.props
+const {
+  title,
+  currentSlug,
+  description,
+  toc = [],
+  videos = [],
+  wide = false,
+} = Astro.props
 
 const allDocs = await getCollection('docs')
 // Raw-Markdown alternate emitted by emit-raw-markdown.ts (introduction, whose
@@ -47,7 +56,7 @@ const tourCount = videos.filter(video => video.tourUrl).length
 >
   <DocsSidebarNav slot="nav" currentSlug={currentSlug} />
   <article
-    class:list={['docs-content', prose.prose, prose.quietLinks]}
+    class:list={['docs-content', { wide }, prose.prose, prose.quietLinks]}
     data-pagefind-body
   >
     <Breadcrumbs currentSlug={currentSlug} />
@@ -146,6 +155,9 @@ const tourCount = videos.filter(video => video.tourUrl).length
     min-width: 0;
     line-height: 1.7;
     overflow-wrap: break-word;
+  }
+  .docs-content.wide {
+    max-width: min(1320px, 100%);
   }
 
   /* Under the h1, where a reader deciding whether to read the page at all can

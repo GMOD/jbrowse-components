@@ -2,9 +2,8 @@
 title: A browser for a newly assembled genome
 sidebar_label: New genome (assembly to shared browser)
 description:
-  Put your own assembly, gene models, RNA-seq reads and repeats in one browser,
-  compare the genes with a second annotation, search them by name, and share the
-  result as a folder or a link
+  Build a browser for your own assembly, check its gene models against RNA-seq
+  reads and a relative's genes, and share it as a folder or a link
 guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---

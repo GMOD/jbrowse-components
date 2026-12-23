@@ -1,7 +1,8 @@
 ---
 title: Methylation (long-read)
 description:
-  Per-read, aggregate, and allele-specific 5mC from HG002 nanopore reads
+  Color nanopore reads by their methylation calls, split them by parental copy,
+  and see that only one copy of SNRPN is methylated
 guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---

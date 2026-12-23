@@ -2,10 +2,8 @@
 title: "Human pangenome (HPRC): compare a gene's structural versions"
 sidebar_label: Pangenome (HPRC)
 description:
-  Stack assembled human haplotypes from HPRC release 2 at the α-globin, CFHR,
-  GSTT1, FLNA/EMD and amylase genes to see deletions, extra copies and
-  inversions, find who has the CFHR3-CFHR1 deletion, and draw the same picture
-  for a gene of your own
+  See which genes are deleted, duplicated or inverted in assembled human
+  haplotypes, find who has a deletion, and draw a gene of your own
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: HPRC release 2

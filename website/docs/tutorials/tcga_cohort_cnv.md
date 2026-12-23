@@ -1,7 +1,8 @@
 ---
 title: CNV cohort (TCGA)
 description:
-  Plot somatic copy number across a cohort of tumors, one row per sample
+  Draw a cohort's copy number with one row per tumor, cluster the rows, and plot
+  how often each region is gained or lost in each subtype
 guide_category: Tutorials
 tutorial_category: Copy number
 ---

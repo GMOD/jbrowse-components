@@ -1,8 +1,8 @@
 ---
 title: Methylation (bisulfite)
 description:
-  A WGBS/EM-seq pipeline from SRA reads to per-read CpG/CHG/CHH methylation
-  coloring
+  Align bisulfite or EM-seq reads into a BAM, color them by CpG, CHG and CHH
+  methylation, and compare a gene with a silenced transposon
 guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---

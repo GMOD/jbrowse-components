@@ -1,8 +1,8 @@
 ---
 title: Mutation cohort (TCGA)
 description:
-  Read somatic point mutations across a cohort of tumors as a genotype matrix,
-  faceted by clinical annotation
+  Draw a cohort's mutations as a matrix with one row per tumor, group the rows
+  by histology or subtype, and count the tumors with each mutation
 guide_category: Tutorials
 tutorial_category: Cohorts and populations
 ---

@@ -5,7 +5,8 @@
 // so a card never points at a thumb the script did not write.
 
 export interface ThumbSpec {
-  // Source figure under static/img (the PNG the page embeds).
+  // Source figure under static/img (the PNG the page embeds), or a video's
+  // poster as ../media/<name>.jpg.
   src: string
   // Vertical slice of the source to frame, as [top, bottom] fractions of its
   // height (full width kept). Omit to cover-crop the whole figure.
@@ -14,6 +15,9 @@ export interface ThumbSpec {
   xband?: [number, number]
   // Cover-crop anchor when the framed region isn't already 5:3.
   position?: 'top' | 'left' | 'center'
+  // Shows the whole framed region on white, for a shape a cover-crop would cut,
+  // such as a ring.
+  fit?: 'contain'
   quality?: number
 }
 

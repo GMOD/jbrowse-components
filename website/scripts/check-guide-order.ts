@@ -21,11 +21,11 @@ import { join } from 'node:path'
 import {
   GUIDE_ORDER,
   TUTORIAL_CATEGORIES,
-  TUTORIAL_NO_THUMB,
+  TUTORIAL_EXTERNAL_CARDS,
   TUTORIAL_ORDER,
 } from '../src/lib/guide-categories.ts'
 import { docFiles, parseFrontmatter, reportProblems } from './check-utils.ts'
-import { docRelative, docsDir, websiteDir } from './paths.ts'
+import { docRelative, docsDir } from './paths.ts'
 
 // A page's slug is its filename, or the `slug:` its frontmatter declares. Only
 // the files directly in the directory count — docFiles walks down, and a nested
@@ -52,16 +52,8 @@ function slugsIn(dirName: string): Set<string> {
 
 // TUTORIAL_ORDER also ranks cards the tutorials landing page shows that are not
 // pages under docs/tutorials/: the quickstarts and the cookbook live at the
-// docs root, and an EXTERNAL_CARDS entry links out of the site entirely. Those
-// keys are read off the landing page rather than restated here, so retiring a
-// card is caught by this check instead of leaving a second stale slug behind.
-const landing = readFileSync(
-  join(websiteDir, 'src/pages/docs/tutorials/index.astro'),
-  'utf8',
-)
-const externalCards = new Set(
-  [...landing.matchAll(/key: '([^']+)'/g)].map(m => m[1]!),
-)
+// docs root, and a TUTORIAL_EXTERNAL_CARDS entry links out of the site entirely.
+const externalCards = new Set(TUTORIAL_EXTERNAL_CARDS.map(card => card.key))
 
 const errors: string[] = []
 let checked = 0
@@ -84,22 +76,6 @@ for (const slug of TUTORIAL_ORDER) {
       `and no page at the docs root. Its curated position ranks nothing — ` +
       `rename it to the page's current slug, or drop it.`,
   )
-}
-
-for (const slug of TUTORIAL_NO_THUMB) {
-  checked++
-  if (
-    !tutorialSlugs.has(slug) &&
-    !externalCards.has(slug) &&
-    !rootSlugs.has(slug)
-  ) {
-    errors.push(
-      `TUTORIAL_NO_THUMB lists '${slug}', which is no page under ` +
-        `docs/tutorials/ or the docs root. The landing page renders a thumbnail for any card ` +
-        `not in this set, so a stale entry means a card links a webp nobody ` +
-        `generated.`,
-    )
-  }
 }
 
 for (const [dirName, slugs] of Object.entries(GUIDE_ORDER)) {
@@ -128,5 +104,5 @@ if (leading.join('\n') !== LEADING_TUTORIAL_CATEGORIES.join('\n')) {
 
 reportProblems(
   errors,
-  `${checked} curated order slug(s) across TUTORIAL_ORDER, TUTORIAL_NO_THUMB and GUIDE_ORDER each name a page that exists.`,
+  `${checked} curated order slug(s) across TUTORIAL_ORDER and GUIDE_ORDER each name a page that exists.`,
 )

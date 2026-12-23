@@ -7,9 +7,9 @@ import { baseUrl } from '../../../lib/base-url.ts'
 import { entrySlug } from '../../../lib/docs-sidebar.ts'
 import {
   TUTORIAL_CATEGORIES,
+  TUTORIAL_EXTERNAL_CARDS,
   TUTORIAL_EXTRA_DOCS,
   TUTORIAL_FALLBACK,
-  TUTORIAL_NO_THUMB,
   TUTORIAL_ORDER,
   TUTORIAL_SUBCATEGORIES,
 } from '../../../lib/guide-categories.ts'
@@ -57,28 +57,16 @@ const cardFrom = (
   ...pageVideos(entry.body ?? ''),
 })
 
-const EXTERNAL_CARDS: TutorialCard[] = [
-  {
-    key: 'embedding_examples',
-    href: 'https://jbrowse.org/storybook/lgv/',
-    title: 'Embedded component examples',
-    description:
-      'Live, copy-paste examples for the embeddable React components: themes, per-feature colors, sessions, text search, and more.',
-    category: 'Configuration & embedding',
-    external: true,
-  },
-]
-
 const tutorialDocs = docs.filter(entry => entry.id.startsWith('tutorials/'))
 
-const tutorials = [
+const tutorials: TutorialCard[] = [
   ...docs
     .filter(entry => EXTRA_DOCS.has(entry.id))
     .map(entry => cardFrom(entry, EXTRA_DOCS.get(entry.id)!)),
   ...tutorialDocs.map(entry =>
     cardFrom(entry, entry.data.tutorial_category ?? FALLBACK),
   ),
-  ...EXTERNAL_CARDS,
+  ...TUTORIAL_EXTERNAL_CARDS.map(card => ({ ...card, external: true })),
 ].sort((a, b) => rank(a.key) - rank(b.key) || a.title.localeCompare(b.title))
 
 // A mistyped category or subcategory would silently move the page, so fail the
@@ -101,6 +89,24 @@ if (misfiled.length > 0) {
   )
 }
 
+// The synteny track guide's "which tutorial fits your file" table, a line per
+// card here. Code spans are the odd entries of `have`.
+const synteny = docs.find(entry => entry.id === 'config_guides/synteny_track')
+const haveByTutorial = new Map<string, string[]>()
+for (const { have, tutorial } of tutorialsByFile(synteny?.body ?? '')) {
+  if (!tutorialDocs.some(entry => entry.id === tutorial)) {
+    throw new Error(`config_guides/synteny_track names no page ${tutorial}`)
+  }
+  const [first = '', ...rest] = have
+  const before = haveByTutorial.get(tutorial)
+  haveByTutorial.set(
+    tutorial,
+    before
+      ? [...before.slice(0, -1), `${before.at(-1)}; ${first}`, ...rest]
+      : have,
+  )
+}
+
 const grouped = [...CATEGORY_ORDER, FALLBACK]
   .map(category => {
     const items = tutorials.filter(t =>
@@ -108,146 +114,107 @@ const grouped = [...CATEGORY_ORDER, FALLBACK]
         ? t.category === category
         : category === FALLBACK,
     )
-    const subsections = [undefined, ...(TUTORIAL_SUBCATEGORIES[category] ?? [])]
-      .map(subcategory => ({
-        subcategory,
-        items: items.filter(t => t.subcategory === subcategory),
-      }))
-      .filter(sub => sub.items.length > 0)
-    return { category, subsections }
+    const cards = [
+      undefined,
+      ...(TUTORIAL_SUBCATEGORIES[category] ?? []),
+    ].flatMap(subcategory =>
+      items
+        .filter(t => t.subcategory === subcategory)
+        .map((tutorial, i) => ({
+          ...tutorial,
+          have: haveByTutorial.get(`tutorials/${tutorial.key}`),
+          // the subsection's anchor sits on its first card
+          anchor:
+            subcategory && i === 0
+              ? slug(`${category} ${subcategory}`)
+              : undefined,
+        })),
+    )
+    return { category, id: slug(category), cards }
   })
-  .filter(group => group.subsections.length > 0)
-
-const SYNTENY = 'Synteny & comparative genomics'
-const byId = new Map(docs.map(entry => [entry.id, entry]))
-const byFile = tutorialsByFile(
-  byId.get('config_guides/synteny_track')?.body ?? '',
-).map(({ have, tutorial }) => {
-  const entry = byId.get(tutorial)
-  if (!entry) {
-    throw new Error(`config_guides/synteny_track names no page ${tutorial}`)
-  }
-  return {
-    have,
-    href: `${baseUrl}/docs/${entrySlug(entry.id)}/`,
-    title: entry.data.title,
-  }
-})
-
-const HAS_THUMB = new Set(
-  tutorials.map(t => t.key).filter(k => !TUTORIAL_NO_THUMB.has(k)),
-)
+  .filter(group => group.cards.length > 0)
 ---
 
 <DocsLayout
   title="Tutorials"
   currentSlug="tutorials"
   description="Step-by-step, data-driven walkthroughs of common JBrowse workflows."
+  wide
 >
   <p class="lead">Hands-on walkthroughs of common JBrowse workflows</p>
-  <p>
+  <p class="intro">
     Each figure's <strong>Open or rebuild this view</strong> button opens it in
     JBrowse, or rebuilds it on your own data. A <strong>Live tutorial</strong>{' '}
     badge marks a page where JBrowse points out each click as you follow along.
   </p>
+  <nav class="tut-jump" aria-label="Tutorial categories">
+    {grouped.map(group => (
+      <a href={`#${group.id}`}>{group.category}</a>
+    ))}
+  </nav>
   {grouped.map(group => (
     <section class="tut-section">
-      <h2 class="tut-heading" id={slug(group.category)}>
+      <h2 class="tut-heading" id={group.id}>
         {group.category}
         <a
           class="tut-anchor"
-          href={`#${slug(group.category)}`}
+          href={`#${group.id}`}
           aria-label={`Link to ${group.category}`}
         >
           #
         </a>
       </h2>
-      {group.category === SYNTENY && (
-        <table class="tut-by-file">
-          <thead>
-            <tr>
-              <th>You have</th>
-              <th>Tutorial</th>
-            </tr>
-          </thead>
-          <tbody>
-            {byFile.map(row => (
-              <tr>
-                <td>
-                  {row.have.map((text, i) =>
-                    i % 2 ? <code>{text}</code> : text,
-                  )}
-                </td>
-                <td>
-                  <a href={row.href}>{row.title}</a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {group.subsections.map(sub => (
-        <>
-          {sub.subcategory && (
-            <h3
-              class="tut-subheading"
-              id={slug(`${group.category} ${sub.subcategory}`)}
-            >
-              {sub.subcategory}
-              <a
-                class="tut-anchor"
-                href={`#${slug(`${group.category} ${sub.subcategory}`)}`}
-                aria-label={`Link to ${sub.subcategory}`}
-              >
-                #
-              </a>
-            </h3>
-          )}
-          <div class="doc-cards">
-            {sub.items.map(tutorial => (
-              <a
-                class="doc-card"
-                href={tutorial.href}
-                target={tutorial.external ? '_blank' : undefined}
-                rel={tutorial.external ? 'noopener' : undefined}
-              >
-                {HAS_THUMB.has(tutorial.key) ? (
-                  <img
-                    class="doc-card-thumb"
-                    src={`${baseUrl}/img/tutorial-thumbs/${tutorial.key}.webp`}
-                    loading="lazy"
-                    decoding="async"
-                    alt={`Preview of ${tutorial.title}`}
-                  />
-                ) : (
-                  <span class="doc-card-thumb doc-card-thumb-empty">
-                    {'JBrowse 2'}
-                  </span>
+      <div class="doc-cards tut-cards">
+        {group.cards.map(tutorial => (
+          <a
+            class="doc-card"
+            id={tutorial.anchor}
+            href={tutorial.href}
+            target={tutorial.external ? '_blank' : undefined}
+            rel={tutorial.external ? 'noopener' : undefined}
+          >
+            <img
+              class="doc-card-thumb"
+              src={`${baseUrl}/img/tutorial-thumbs/${tutorial.key}.webp`}
+              width="600"
+              height="360"
+              loading="lazy"
+              decoding="async"
+              alt={`Preview of ${tutorial.title}`}
+            />
+            <span class="doc-card-body">
+              {tutorial.subcategory && (
+                <span class="tut-sub">{tutorial.subcategory}</span>
+              )}
+              <span class="doc-card-title">
+                {tutorial.title}
+                {tutorial.external && (
+                  <span class="doc-card-ext">{'\u00A0↗'}</span>
                 )}
-                <span class="doc-card-body">
-                  <span class="doc-card-title">
-                    {tutorial.title}
-                    {tutorial.external && <span class="doc-card-ext"> ↗</span>}
-                  </span>
-                  {tutorial.video && (
-                    <span class="tut-badges">
-                      <span class="tut-badge">▶ Video</span>
-                      {tutorial.liveTour && (
-                        <span class="tut-badge tut-badge-live">
-                          Live tutorial
-                        </span>
-                      )}
-                    </span>
-                  )}
-                  {tutorial.description && (
-                    <span class="doc-card-desc">{tutorial.description}</span>
+              </span>
+              {tutorial.video && (
+                <span class="tut-badges">
+                  <span class="tut-badge">▶ Video</span>
+                  {tutorial.liveTour && (
+                    <span class="tut-badge tut-badge-live">Live tutorial</span>
                   )}
                 </span>
-              </a>
-            ))}
-          </div>
-        </>
-      ))}
+              )}
+              {tutorial.description && (
+                <span class="doc-card-desc">{tutorial.description}</span>
+              )}
+              {tutorial.have && (
+                <span class="tut-have">
+                  <strong>You have:</strong>{' '}
+                  {tutorial.have.map((text, i) =>
+                    i % 2 ? <code>{text}</code> : text,
+                  )}
+                </span>
+              )}
+            </span>
+          </a>
+        ))}
+      </div>
     </section>
   ))}
 </DocsLayout>
@@ -256,7 +223,28 @@ const HAS_THUMB = new Set(
   .lead {
     font-size: 1.05rem;
     color: var(--color-text-muted);
-    margin: 0 0 1.5rem;
+    margin: 0 0 1rem;
+  }
+  .intro {
+    max-width: 85ch;
+  }
+  .tut-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1.75rem;
+  }
+  .tut-jump a {
+    padding: 0.15rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .tut-jump a:hover {
+    border-color: var(--card-hover-border);
   }
   .tut-badges {
     display: flex;
@@ -278,6 +266,75 @@ const HAS_THUMB = new Set(
   }
   .tut-section {
     margin: 0 0 2rem;
+    container-type: inline-size;
+  }
+  .tut-sub {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-accent-dark);
+  }
+  .tut-have {
+    margin-top: auto;
+    padding-top: 0.2rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .tut-cards {
+    margin: 0;
+  }
+  .tut-cards .doc-card-body {
+    flex: 1;
+  }
+
+  /* Every row runs the full width: the cards left over from whole rows of three
+     or four go first, wider, and one left over from rows of four becomes rows of
+     two and three. A card too wide for its picture puts the text beside it. */
+  @container (min-width: 700px) and (max-width: 1039.9px) {
+    .tut-cards {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .doc-card {
+      grid-column: span 2;
+    }
+    .doc-card:nth-child(1):nth-last-child(3n + 2),
+    .doc-card:nth-child(2):nth-last-child(3n + 1) {
+      grid-column: span 3;
+    }
+    .doc-card:nth-child(1):nth-last-child(3n + 1) {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      .doc-card-thumb {
+        width: 32%;
+      }
+    }
+  }
+  @container (min-width: 1040px) {
+    .tut-cards {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .doc-card {
+      grid-column: span 3;
+    }
+    .doc-card:nth-child(1):nth-last-child(4n + 3),
+    .doc-card:nth-child(2):nth-last-child(4n + 2),
+    .doc-card:nth-child(3):nth-last-child(4n + 1),
+    .doc-card:nth-child(3):nth-last-child(4n + 3),
+    .doc-card:nth-child(4):nth-last-child(4n + 2),
+    .doc-card:nth-child(5):nth-last-child(4n + 1) {
+      grid-column: span 4;
+    }
+    .doc-card:nth-child(1):nth-last-child(4n + 2),
+    .doc-card:nth-child(2):nth-last-child(4n + 1),
+    .doc-card:nth-child(1):nth-last-child(4n + 1),
+    .doc-card:nth-child(2):nth-last-child(4n) {
+      grid-column: span 6;
+      flex-direction: row;
+      .doc-card-thumb {
+        width: 52%;
+      }
+    }
   }
   .tut-heading {
     font-size: 1.15rem;
@@ -285,18 +342,8 @@ const HAS_THUMB = new Set(
     padding-bottom: 0.35rem;
     border-bottom: 1px solid var(--color-border);
   }
-  .tut-by-file {
-    margin: 0 0 1.25rem;
-    font-size: 0.9rem;
-  }
-  .tut-subheading {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    margin: 1.25rem 0 0.6rem;
-  }
   .tut-heading,
-  .tut-subheading {
+  .tut-cards > .doc-card {
     scroll-margin-top: 5rem;
   }
   .tut-anchor {
@@ -307,7 +354,6 @@ const HAS_THUMB = new Set(
     opacity: 0;
   }
   .tut-heading:hover .tut-anchor,
-  .tut-subheading:hover .tut-anchor,
   .tut-anchor:focus {
     opacity: 1;
   }

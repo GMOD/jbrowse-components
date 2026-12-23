@@ -2,10 +2,8 @@
 title: Synteny from SyRI output (Arabidopsis accessions)
 sidebar_label: Synteny (SyRI rearrangement types)
 description:
-  Load the SyRI classification of the differences between assembled genomes, so
-  each syntenic, inverted, translocated or duplicated region is a ribbon colored
-  by its type, in a stack of Arabidopsis accessions and as lanes in the
-  reference coordinates
+  Run SyRI on two assemblies, find the inversion between them as a colored
+  ribbon, and compare more accessions to see which genome has it
 guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Whole-genome alignments

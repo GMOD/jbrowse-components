@@ -2,9 +2,8 @@
 title: A selected haplotype (Dog10K)
 sidebar_label: Dog10K (selected haplotype)
 description:
-  Scan Dog10K dogs and wolves for allele-frequency differences between breeds at
-  both ends of a trait, then slice one peak out of the SNV callset and cluster
-  its genotype matrix
+  Scan toy against giant breeds for allele-frequency differences, open the peak
+  at IGF1, and cluster the dogs there by genotype
 guide_category: Tutorials
 tutorial_category: Cohorts and populations
 tutorial_subcategory: Dog10K

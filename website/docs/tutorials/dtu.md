@@ -2,8 +2,8 @@
 title: Isoforms that change between two tissues
 sidebar_label: RNA-seq (differential transcript usage)
 description:
-  Build a GFF3 with a per-transcript statistic in its attribute column, and
-  configure a gene track to paint it
+  Test which isoforms two tissues use in different proportions, write the result
+  into a GFF3, and color each isoform by its change
 guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---

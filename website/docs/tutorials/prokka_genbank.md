@@ -2,9 +2,8 @@
 title: A bacterial genome annotated by Prokka
 sidebar_label: Bacterial genome (Prokka GenBank)
 description:
-  A bacterial assembly annotated by Prokka and opened from the one GenBank file
-  Prokka writes, with its chromosome and plasmids as rings, its genes searchable
-  by name and a plasmid saved back out as GenBank
+  Annotate a bacterial assembly with Prokka, open the GenBank file it writes,
+  look up a gene and its protein, and draw a plasmid as a ring
 guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---

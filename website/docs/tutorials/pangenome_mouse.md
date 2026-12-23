@@ -2,9 +2,8 @@
 title: 'Mouse pangenome: find a deletion in the reference strain'
 sidebar_label: Pangenome (mouse)
 description:
-  Stack mouse strain assemblies at Nnt, where C57BL/6J and so the mm39 reference
-  lack five exons that every other strain has, and at Myo5a, where one strain
-  gained a provirus, to tell which genome changed
+  Stack strain assemblies at Nnt, where the mm39 reference lacks five exons, to
+  tell whether a strain gained sequence or the reference lost it
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species

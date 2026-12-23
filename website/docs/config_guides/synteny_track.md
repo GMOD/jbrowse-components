@@ -31,7 +31,7 @@ minimap2 takes its inputs.
 
 ### Which tutorial fits your file {#tutorial-by-file}
 
-<!-- The tutorials landing page renders this table (src/lib/tutorial-by-file.ts) -->
+<!-- The tutorials landing page puts each row on its card (src/lib/tutorial-by-file.ts) -->
 
 | You have                                               | Tutorial                                              |
 | ------------------------------------------------------ | ----------------------------------------------------- |
@@ -44,6 +44,7 @@ minimap2 takes its inputs.
 | OrthoFinder results, or a protein FASTA per genome     | [](/docs/tutorials/orthofinder_synteny)               |
 | A list of matching genes from anywhere else            | [](/docs/tutorials/brassica_ancestral_blocks_synteny) |
 | RefSeq annotations and no alignment                    | [](/docs/tutorials/primate_orthologs_synteny)         |
+| Annotations that give a gene the same id               | [](/docs/tutorials/pangenome_arabidopsis_genes)       |
 | An odp `.rbh` table                                    | [](/docs/tutorials/odp_linkage_groups_synteny)        |
 | One polyploid genome                                   | [](/docs/tutorials/homoeolog_synteny)                 |
 | No file, and published genomes to compare              | [](/docs/tutorials/genomes_synteny)                   |

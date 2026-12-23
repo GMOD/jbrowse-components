@@ -2,8 +2,8 @@
 title: Selection scans (Drosophila DGRP)
 sidebar_label: Selection scans (DGRP)
 description:
-  Fst, diversity, and Tajima's D scans plus per-sample inversion genotypes from
-  one VCF
+  Compute Fst, diversity and Tajima's D from one VCF, find a recent sweep at an
+  insecticide resistance gene, and compare lines with and without an inversion
 guide_category: Tutorials
 tutorial_category: Cohorts and populations
 ---

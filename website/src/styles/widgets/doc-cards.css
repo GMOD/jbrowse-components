@@ -37,7 +37,11 @@
     object-fit: cover;
     object-position: top;
     display: block;
+    /* prose gives an img in the article a margin, border and rounded corners */
+    margin: 0;
+    border: 0;
     border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
     background: #fff;
   }
   .doc-card-thumb-empty {
