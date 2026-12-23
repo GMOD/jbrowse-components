@@ -19,6 +19,7 @@ import type {
   AnyConfigurationModel,
   AnyTrackConfig,
 } from '@jbrowse/core/configuration'
+import type { DisplayConfigNode } from '@jbrowse/core/pluggableElementTypes/models'
 import type {
   AbstractViewContainer,
   AssemblyHost,
@@ -225,10 +226,12 @@ function linkDisplayOf(
   const conf = isStateTreeNode(entry)
     ? entry
     : hydrateTrackConfig(pluginManager, entry)
-  const written: AnyConfigurationModel | undefined = conf?.displays.find(
+  const written: DisplayConfigNode | undefined = conf?.displays.find(
     (d: { type: string }) => d.type === LINK_DISPLAY,
   )
-  const marks: SavedMark[] = written ? readConfObject(written, 'marks') : []
+  const saved: unknown =
+    written && readConfObject(written as AnyConfigurationModel, 'marks')
+  const marks = (saved ?? []) as SavedMark[]
   const replaceable = areReplaceable(marks)
   const filter = filters ?? marks[0]?.filter ?? []
   return written && (replaceable || marks.some(m => m.mark?.type === 'link'))
