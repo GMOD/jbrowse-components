@@ -6,6 +6,9 @@
   slot.
 - **A `null` write resets a slot to its default**, because JSON cannot spell
   `undefined`.
+- **A write that drops one setting because another changed goes back to
+  `baseDisplayConfig`**, never to `undefined`, which saves a reset of the
+  author's value.
 - **Send a worker `fullConfSnapshot`, not `getSnapshot`** — a worker has no
   schema to refill omitted defaults.
 - **Write a settings bag (session spec, share link, agent call) through
@@ -24,6 +27,8 @@
   its default; snapshots are for re-creating and diffing.
 - **Forward a callback slot raw** (`self.conf.rows.field`), so the worker binds
   the feature: `readConfObject` evaluates it with no feature (ADR-066).
+- **Whoever declares a `frozen` slot validates it at load**, by the rules of
+  whatever finally reads it.
 - **A subclass adding config slots redeclares
   `configuration: ConfigurationReference(configSchema)`**, or `getConf` types
   against the base schema.
