@@ -31381,6 +31381,15 @@
             "type": "boolean"
           }
         },
+        "fitTracksToWindow": {
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
         "numberGrouping": {
           "default": true,
           "if": {
