@@ -1,9 +1,8 @@
 # gene_density fixture
 
-The session the
-[gene density tutorial](../../website/docs/tutorials/gene_density.md) opens on,
-and the live link under its figures
-(`config=https://jbrowse.org/demos/gene_density/config.json`).
+The session behind the density figure of the
+[gene track guide](../../website/docs/user_guides/gene_track.md) and its live
+link (`config=https://jbrowse.org/demos/gene_density/config.json`).
 
 Four hg38 feature tracks, each beside a QuantitativeTrack of its features per
 kilobase: UCSC's RefSeq curated genes as GFF3, and the Alu, L1 and simple-repeat

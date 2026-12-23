@@ -95,6 +95,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/mcscan_synteny_grape_peach)
 - [](/docs/tutorials/orthofinder_synteny)
 - [](/docs/tutorials/primate_orthologs_synteny)
+- [](/docs/tutorials/pangenome_arabidopsis_genes)
 - [](/docs/tutorials/odp_linkage_groups_synteny)
 - [](/docs/tutorials/brassica_ancestral_blocks_synteny)
 - [](/docs/tutorials/homoeolog_synteny)
@@ -115,7 +116,6 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/pangenome_dog)
 - [](/docs/tutorials/pangenome_arabidopsis)
 - [](/docs/tutorials/pangenome_celegans)
-- [](/docs/tutorials/pangenome_arabidopsis_genes)
 
 #### Building a graph
 
@@ -178,9 +178,8 @@ How to drive JBrowse once it is running. New here? Start with the
 
 ### Genes & annotation
 
-- [](/docs/tutorials/gene_prediction_review)
+- [](/docs/tutorials/new_genome)
 - [](/docs/tutorials/protein_domains)
-- [](/docs/tutorials/gene_density)
 - [](/docs/tutorials/organelle_map)
 - [](/docs/tutorials/prokka_genbank)
 

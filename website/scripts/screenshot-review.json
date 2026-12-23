@@ -3399,13 +3399,6 @@
     "reviewedAt": "2026-09-17T06:32:52.399Z",
     "hash": "0dc21d402ebef06fe602ccdde7d5f2933c10dde5"
   },
-  "gene_prediction_merge": {
-    "name": "gene_prediction_merge",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T06:35:22.407Z",
-    "hash": "001d028ba8ad5d3577f361443a23b8ff83529a99"
-  },
   "context_levels_menu": {
     "name": "context_levels_menu",
     "status": "good",

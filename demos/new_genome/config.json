@@ -1,0 +1,163 @@
+{
+  "assemblies": [
+    {
+      "name": "cardamine_amara",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "cardamine_amara-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "BgzipFastaAdapter",
+          "fastaLocation": {
+            "uri": "genome.fa.gz",
+            "locationType": "UriLocation"
+          },
+          "faiLocation": {
+            "uri": "genome.fa.gz.fai",
+            "locationType": "UriLocation"
+          },
+          "gziLocation": {
+            "uri": "genome.fa.gz.gzi",
+            "locationType": "UriLocation"
+          }
+        }
+      },
+      "displayName": "Cardamine amara (haplotype 1)"
+    }
+  ],
+  "configuration": {},
+  "connections": [],
+  "defaultSession": {
+    "name": "NdhO and ARR15",
+    "views": [
+      {
+        "type": "LinearGenomeView",
+        "assembly": "cardamine_amara",
+        "loc": "chr2:24,229,500-24,233,400",
+        "tracks": ["genes", "liftoff", "rnaseq", "repeats"]
+      }
+    ]
+  },
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "genes",
+      "name": "Published genes",
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "gffGzLocation": {
+          "uri": "genes.sorted.gff3.gz",
+          "locationType": "UriLocation"
+        },
+        "index": {
+          "location": {
+            "uri": "genes.sorted.gff3.gz.tbi",
+            "locationType": "UriLocation"
+          },
+          "indexType": "TBI"
+        }
+      },
+      "assemblyNames": ["cardamine_amara"]
+    },
+    {
+      "type": "AlignmentsTrack",
+      "trackId": "rnaseq",
+      "name": "RNA-seq",
+      "adapter": {
+        "type": "BamAdapter",
+        "bamLocation": {
+          "uri": "rnaseq.bam",
+          "locationType": "UriLocation"
+        },
+        "index": {
+          "location": {
+            "uri": "rnaseq.bam.bai",
+            "locationType": "UriLocation"
+          },
+          "indexType": "BAI"
+        }
+      },
+      "assemblyNames": ["cardamine_amara"]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "liftoff",
+      "name": "Arabidopsis genes (Liftoff)",
+      "adapter": {
+        "type": "Gff3TabixAdapter",
+        "gffGzLocation": {
+          "uri": "liftoff.sorted.gff3.gz",
+          "locationType": "UriLocation"
+        },
+        "index": {
+          "location": {
+            "uri": "liftoff.sorted.gff3.gz.tbi",
+            "locationType": "UriLocation"
+          },
+          "indexType": "TBI"
+        }
+      },
+      "assemblyNames": ["cardamine_amara"]
+    },
+    {
+      "type": "FeatureTrack",
+      "trackId": "repeats",
+      "name": "Repeats",
+      "adapter": {
+        "type": "BedTabixAdapter",
+        "bedGzLocation": {
+          "uri": "repeats.bed.gz",
+          "locationType": "UriLocation"
+        },
+        "index": {
+          "location": {
+            "uri": "repeats.bed.gz.tbi",
+            "locationType": "UriLocation"
+          },
+          "indexType": "TBI"
+        }
+      },
+      "assemblyNames": ["cardamine_amara"],
+      "displayDefaults": {
+        "encoding": {
+          "color": {
+            "field": "repClass"
+          }
+        }
+      }
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "genes_density",
+      "name": "Genes per 100 kb",
+      "adapter": {
+        "type": "BigWigAdapter",
+        "bigWigLocation": {
+          "uri": "genes.sorted.gff3.density.bw",
+          "locationType": "UriLocation"
+        }
+      },
+      "assemblyNames": ["cardamine_amara"]
+    },
+    {
+      "type": "QuantitativeTrack",
+      "trackId": "ltr_density",
+      "name": "LTR retrotransposons per 100 kb",
+      "adapter": {
+        "type": "BigWigAdapter",
+        "bigWigLocation": {
+          "uri": "ltr.bed.density.bw",
+          "locationType": "UriLocation"
+        }
+      },
+      "assemblyNames": ["cardamine_amara"]
+    }
+  ],
+  "aggregateTextSearchAdapters": [
+    {
+      "type": "TrixTextSearchAdapter",
+      "textSearchAdapterId": "cardamine_amara-index",
+      "uri": "trix/cardamine_amara.ix",
+      "assemblyNames": ["cardamine_amara"]
+    }
+  ]
+}

@@ -566,7 +566,7 @@ Two more things apply to your own reads:
 - [](/docs/tutorials/dtu)
 - [](/docs/tutorials/scrna_pseudobulk)
 - [](/docs/tutorials/methylation)
-- [](/docs/tutorials/gene_prediction_review)
+- [](/docs/tutorials/new_genome)
 - [](/docs/tutorials/alphagenome)
 - [](/docs/user_guides/alignments_track)
 - [](/docs/user_guides/quantitative_track)

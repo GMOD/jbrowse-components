@@ -20,7 +20,6 @@ import { agentSyntenySpecs } from './specs/agent_synteny.ts'
 import { alignmentsSpecs } from './specs/alignments.ts'
 import { alphagenomeSpecs } from './specs/alphagenome.ts'
 import { alphagenome2Specs } from './specs/alphagenome2.ts'
-import { annotationSpecs } from './specs/annotation.ts'
 import { bigwigSpecs } from './specs/bigwig.ts'
 import { brassicaAckSpecs } from './specs/brassica_ack.ts'
 import { cancerSvSpecs } from './specs/cancer_sv.ts'
@@ -58,6 +57,7 @@ import { markDisplayExampleSpecs } from './specs/mark_display_examples.ts'
 import { marksSpecs } from './specs/marks.ts'
 import { methylationSpecs } from './specs/methylation.ts'
 import { msaSpecs } from './specs/msa.ts'
+import { newGenomeSpecs } from './specs/new_genome.ts'
 import { organelleMapSpecs } from './specs/organelle_map.ts'
 import { pangenesSpecs } from './specs/pangenes.ts'
 import { pangenomeSpecs } from './specs/pangenome.ts'
@@ -115,7 +115,6 @@ export const specs: ScreenshotSpec[] = [
   ...alignmentsSpecs,
   ...alphagenomeSpecs,
   ...alphagenome2Specs,
-  ...annotationSpecs,
   ...variantsSpecs,
   ...variantInterpretationSpecs,
   ...dtuSpecs,
@@ -158,6 +157,7 @@ export const specs: ScreenshotSpec[] = [
   ...grantCalloutSizeSpecs,
   ...geneDensitySpecs,
   ...proteinDomainsSpecs,
+  ...newGenomeSpecs,
   ...organelleMapSpecs,
   ...prokkaGenbankSpecs,
   ...hg002HaplotypeSpecs,

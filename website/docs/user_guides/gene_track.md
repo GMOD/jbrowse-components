@@ -299,10 +299,15 @@ the genes are at any width.
 
 ```bash
 jbrowse make-density genes.gff3.gz --chrom-sizes hg38.chrom.sizes
-jbrowse add-track genes.gff3.density.bw --load copy
+# extent "none" draws each bin's mean alone; most kilobases hold no gene or one,
+# so the min-max band around it would fill every zoomed-out pixel
+jbrowse add-track genes.gff3.density.bw --load copy \
+  --displayDefaults '{"mark":{"extent":"none"}}'
 ```
 
-See the [gene density tutorial](/docs/tutorials/gene_density).
+A GFF3 counts one per gene however many transcripts and exons hang under it, and
+a BED or VCF counts every record. [](/docs/tutorials/new_genome) counts genes
+and repeats this way with a bin chosen for a smaller chromosome.
 
 ## See also
 

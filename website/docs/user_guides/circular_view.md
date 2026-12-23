@@ -128,7 +128,8 @@ The track below counts genes per 100 kb in both genomes with
 
 [`build_circular_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_circular_synteny.sh)
 does all of it for a pair of UCSC genomes, `TARGET` and `QUERY`, and
-[](/docs/tutorials/gene_density) builds a density ring's file for one genome.
+[`jbrowse make-density`](/docs/cli#jbrowse-make-density) writes a density ring's
+file for one genome.
 
 <Figure src="/img/circular_synteny/rings.png" caption="Human and mouse on one circle with a gene density ring inside the ideogram and liftOver blocks as ribbons." />
 
