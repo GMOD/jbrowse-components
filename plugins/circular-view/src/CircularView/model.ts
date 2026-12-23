@@ -43,6 +43,7 @@ import {
   addDisposer,
   cast,
   destroy,
+  getSnapshot,
   isAlive,
   isStateTreeNode,
   types,
