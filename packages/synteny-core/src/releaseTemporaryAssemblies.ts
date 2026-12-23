@@ -1,5 +1,6 @@
 import { getSession } from '@jbrowse/core/util'
-import { hasParent, isAlive } from '@jbrowse/mobx-state-tree'
+import { isLiveModel } from '@jbrowse/display-ui'
+import { hasParent } from '@jbrowse/mobx-state-tree'
 
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -20,7 +21,7 @@ export function removeUnshownTemporaryAssembly(
   const shown = session.views.some(
     view =>
       view !== closing &&
-      isAlive(view) &&
+      isLiveModel(view) &&
       'assemblyNames' in view &&
       Array.isArray(view.assemblyNames) &&
       view.assemblyNames.includes(name),

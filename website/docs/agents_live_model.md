@@ -38,8 +38,8 @@ Orientation and building:
   plus the summary. It **replaces the session**: a session you held is dead
   afterwards, and `jb.session` is the live one.
 - `jb.addView(spec, settleMs?)` opens one entry of a spec's `views` beside what
-  is open; an unknown key, or the `id` of a view already open, throws. Returns
-  `{ viewId }` plus the settle.
+  is open; an unknown key or an `id` already open throws. Returns `{ viewId }`
+  plus the settle.
 - The session is a model: edit it with its actions on `jb.session`, such as
   `setName(name)` and `closeView(view.id)`, the view's own close button, which
   also removes the tab or cell it empties; build with `jb.addView` and
@@ -98,13 +98,12 @@ Reading:
 - `jb.waitReady(timeoutMs?)` resolves when views and tracks finish loading and
   drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
   `settled` is `true` when rendering held still, and `false` with a `note` when
-  the timeout came first. Every helper that settles returns these same fields.
-  Beside `settled` it returns `notifications` (toasts raised during the settle
-  or still showing, each reported once), `notReady` (views failed or
-  `initializing`, tracks settled without drawing (`phase`) or drawn around
-  config (`notices`), views working around a failed step (`notices`)), `fit`
-  (what a viewport screenshot does not show: views past the window, rows
-  scrolled inside a track, content left out, each with a `do` to paste),
+  the timeout came first. Every helper that settles returns these fields. Beside
+  `settled` it returns `notifications` (toasts raised during it or still
+  showing), `notReady` (views failed or `initializing`, tracks settled without
+  drawing (`phase`) or drawn around config (`notices`), views working around a
+  failed step (`notices`)), `fit` (what a screenshot does not show: views past
+  the window, rows scrolled inside a track, content left out, each with a `do`),
   `drawer` and `dialog`. Check this report, since these fields raise no toast.
 
 The foundations:
