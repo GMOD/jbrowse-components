@@ -138,7 +138,7 @@ const ALLOWED = new Map([
     'both build scripts convert their merge to a bigBed with it',
   ],
   [
-    'gene_density.md#bedGraphToBigWig',
+    'new_genome.md#bedGraphToBigWig',
     'jbrowse make-density runs it internally; the page shows the make-density invocation',
   ],
   [

@@ -72,6 +72,7 @@ export async function renderSvg(
 
 function MafSvgBody({
   model,
+  view,
   canvasWidth: width,
   renderBlocks,
   overlays,
@@ -194,7 +195,12 @@ function MafSvgBody({
       {/* The same titles the display shows on screen (`MafBandLabels`), and for
         the same reason: with both bands drawn they are told apart only by
         their Y-axis units, and an exported figure can't be hovered. */}
-      {overlays ? <SvgMafBandLabels labels={model.bandLabels} /> : null}
+      {overlays ? (
+        <SvgMafBandLabels
+          labels={model.bandLabels}
+          contentLeft={Math.max(-view.offsetPx, 0)}
+        />
+      ) : null}
     </>
   )
 }

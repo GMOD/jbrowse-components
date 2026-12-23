@@ -185,7 +185,7 @@ const suite: TestSuite = {
       tracks: ['marks_facet'],
       config,
       snapshotSelector: withChrome,
-      readySelector: `${withChrome} [data-testid="group-label-chip"]`,
+      readySelector: '[data-testid="group-label-chip"]',
     }),
     // A MAF block is one feature with an `alignments` record per species; a
     // flatten with `key` fans it out into a row each (ADR-186), and a span

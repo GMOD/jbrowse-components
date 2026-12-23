@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Gene density against Alu and L1 density along hg38, the dataset behind
-# website/docs/tutorials/gene_density.md.
+# website/docs/user_guides/gene_track.md's density figure and the plots of
+# website/docs/config_guides/mark_display_examples.md.
 #
 # Every input is a hosted file. The RefSeq curated genes and UCSC's RepeatMasker
 # table are read from jbrowse.org's copies of the UCSC hg38 hub, the repeat

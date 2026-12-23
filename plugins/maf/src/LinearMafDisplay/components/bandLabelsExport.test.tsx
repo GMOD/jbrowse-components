@@ -1,5 +1,4 @@
 import { getSession } from '@jbrowse/core/util'
-import { AXIS_GUTTER_WIDTH_PX } from '@jbrowse/wiggle-core'
 import { fireEvent, render, screen } from '@testing-library/react'
 
 import { createMafTestEnvironment } from '../testEnv.ts'
@@ -10,10 +9,10 @@ import type { LinearMafDisplayModel } from '../stateModel.ts'
 const COVERAGE_HEIGHT = 45
 const CONSERVATION_HEIGHT = 40
 
-function draw(labels: { text: string; top: number }[]) {
+function draw(labels: { text: string; top: number }[], contentLeft = 0) {
   const { container } = render(
     <svg>
-      <SvgMafBandLabels labels={labels} />
+      <SvgMafBandLabels labels={labels} contentLeft={contentLeft} />
     </svg>,
   )
   return [...container.querySelectorAll('text')]
@@ -54,13 +53,13 @@ describe('band titles reach the SVG export', () => {
     )
   })
 
-  // The two bands share one Y-axis gutter, and a caption drawn over its tick
-  // labels is unreadable in exactly the figure it is meant to caption.
-  it('clears the Y-axis gutter the bands share', () => {
-    for (const t of draw(BOTH_BANDS)) {
-      expect(Number(t.getAttribute('x'))).toBeGreaterThanOrEqual(
-        AXIS_GUTTER_WIDTH_PX,
-      )
+  // The export parks the axis left of where the plot starts, which moves right
+  // over blank space before the sequence's own start.
+  it('starts right of the axis wherever the plot starts', () => {
+    for (const contentLeft of [0, 75]) {
+      for (const t of draw(BOTH_BANDS, contentLeft)) {
+        expect(Number(t.getAttribute('x'))).toBe(contentLeft + 4)
+      }
     }
   })
 

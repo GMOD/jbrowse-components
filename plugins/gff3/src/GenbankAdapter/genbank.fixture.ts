@@ -7,9 +7,10 @@ import sequenceConfigSchema from '../GenbankSequenceAdapter/configSchema.ts'
 import GenbankAdapter from './GenbankAdapter.ts'
 import configSchema from './configSchema.ts'
 
+import type Gff3Adapter from '../Gff3Adapter/Gff3Adapter.ts'
 import type { Feature } from '@jbrowse/core/util'
 
-function fixture(name: string) {
+export function fixture(name: string) {
   return {
     localPath: require.resolve(`../test_data/${name}`),
     locationType: 'LocalPathLocation' as const,
@@ -28,7 +29,7 @@ export function adapters(name: string) {
 }
 
 export async function fetch(
-  adapter: GenbankAdapter,
+  adapter: GenbankAdapter | Gff3Adapter,
   refName: string,
   start: number,
   end: number,

@@ -1,4 +1,3 @@
-tutorials/pangenome_arabidopsis_genes.md
 tutorials/pangenome_cattle.md
 tutorials/pangenome_prepare_graph.md
 tutorials/pangenome_rice.md

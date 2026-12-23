@@ -32,10 +32,13 @@ function labelY(y: number, offsetY: number) {
 export function ScoreRuleLines({
   marks,
   width,
+  labelRight = width,
   offsetY = 0,
 }: {
   marks: ScoreRuleMark[]
   width: number
+  // where the labels end, short of an axis on the right (`plotTextRight`)
+  labelRight?: number
   offsetY?: number
 }) {
   // A caption sits over the plot, not beside it, so it needs the halo the tick
@@ -63,10 +66,8 @@ export function ScoreRuleLines({
               strokeWidth={1}
             />
             {label ? (
-              // right-hand end: the left is where the y-axis and its tick
-              // labels already are
               <SvgHaloText
-                x={width - 4}
+                x={labelRight - 4}
                 y={labelY(y, offsetY)}
                 anchor="end"
                 fontSize={LABEL_FONT_SIZE}
@@ -92,11 +93,13 @@ export function ScoreRuleLines({
 const ScoreRules = observer(function ScoreRules({
   marks,
   width,
+  labelRight,
   height,
   bandTops,
 }: {
   marks: ScoreRuleMark[]
   width: number
+  labelRight?: number
   height: number
   bandTops: number[]
 }) {
@@ -112,7 +115,13 @@ const ScoreRules = observer(function ScoreRules({
       }}
     >
       {bandTops.map(top => (
-        <ScoreRuleLines key={top} marks={marks} width={width} offsetY={top} />
+        <ScoreRuleLines
+          key={top}
+          marks={marks}
+          width={width}
+          labelRight={labelRight}
+          offsetY={top}
+        />
       ))}
     </svg>
   )

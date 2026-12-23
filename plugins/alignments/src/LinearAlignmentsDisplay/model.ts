@@ -93,7 +93,7 @@ import {
   readPaletteViews,
 } from './alignmentsColorViews.ts'
 import { sortOf } from './alignmentsSortConfigSchema.ts'
-import { bandChipLabel, bandChipRowsOnScreen } from './bandChips.ts'
+import { bandChipRowsOnScreen, bandRowLabels } from './bandChips.ts'
 import {
   bandStackViews,
   dragStripHeight,
@@ -129,6 +129,7 @@ import { nextHover } from './hoverState.ts'
 import { computeInsertSizeTicks } from './insertSizeTicks.ts'
 import { junctionViews } from './junctionViews.ts'
 import { widenedExonsInWindows } from './keyWindows.ts'
+import { laneChipsWidth } from './laneChips.ts'
 import {
   drawnLaneViews,
   laneViews,
@@ -1286,9 +1287,32 @@ function stateModelFactory(
 
         /**
          * #getter
-         * The scales the chrome places the axes from, on the right wherever
-         * the group label chips take the left edge; a left-side axis stands
-         * past its band's chips. Coverage rules one band per section. The read
+         * Px the lanes' chip rows take from the left, 0 while no chip names a
+         * lane (`laneChipsWidth`).
+         */
+        get laneChipsLeft(): number {
+          const heading = bandChipsShown(self)
+            ? self.bandChips.heading
+            : undefined
+          return self.showsGroupLabels
+            ? laneChipsWidth(
+                self,
+                self.renderSections,
+                lane => {
+                  const row = heading?.get(lane)
+                  return row ? bandRowLabels(row, self.readConnectionsMark) : []
+                },
+                self.hiddenGroups.size,
+              )
+            : 0
+        },
+
+        /**
+         * #getter
+         * The scales the chrome places the axes from, on the left past the
+         * lanes' chips, or its band's own while no chip names a lane. A read
+         * cloud over the coverage has the right, the coverage axis having the
+         * left. Coverage rules one band per section. The read
          * cloud's insert-size scale rules each section's arc band, captioned
          * TLEN, with a line at each end of the insert-size band the pairs are
          * classed by (pinned, else the one the arcs pool). Each band projects
@@ -1300,17 +1324,12 @@ function stateModelFactory(
           const chipRows = bandChipsShown(self) ? self.bandChips.rows : []
           const chipsLeft = (band: BandChipKey) => {
             const row = chipRows.find(r => r.band === band)
-            return row
-              ? bandChipRowWidth(
-                  row.chips.map(key =>
-                    bandChipLabel(
-                      key,
-                      self.readConnectionsMark,
-                      row.junctionsSplit,
-                    ),
-                  ),
-                )
-              : 0
+            return Math.max(
+              this.laneChipsLeft,
+              row
+                ? bandChipRowWidth(bandRowLabels(row, self.readConnectionsMark))
+                : 0,
+            )
           }
           const scales: ValueScale[] = []
           if (self.coverageBandHeight > 0 && self.coverageDepthDomain) {
@@ -1319,7 +1338,6 @@ function stateModelFactory(
               scaleType: self.scaleType,
               height: self.coverageBandHeight,
               ticks: self.coverageTicks,
-              side: self.showsGroupLabels ? 'right' : 'left',
               left: chipsLeft('coverage'),
               symlogConstant: self.symlogConstant,
               ...self.axisGuide,
@@ -1346,7 +1364,6 @@ function stateModelFactory(
                 height: band.height,
                 ticks,
                 side:
-                  self.showsGroupLabels ||
                   self.readConnectionsPlacement === 'overlay'
                     ? 'right'
                     : 'left',

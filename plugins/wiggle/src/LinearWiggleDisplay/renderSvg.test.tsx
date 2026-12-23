@@ -2,7 +2,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { legendSpecOf } from '@jbrowse/core/ui/colorScale'
 import { resolvePalette } from '@jbrowse/core/ui/palette'
 import { getStrokeProps } from '@jbrowse/core/util/svgColorProps'
-import { SvgLegend } from '@jbrowse/display-kit/renderDisplaySvg'
+import { SvgLegend, SvgYAxis } from '@jbrowse/display-kit/renderDisplaySvg'
 import { leftAxisGutterWidth } from '@jbrowse/display-ui'
 import { clusterLayout } from '@jbrowse/tree-sidebar'
 import { ThemeProvider } from '@mui/material'
@@ -108,6 +108,16 @@ function makeHierarchy(): ClusterHierarchyNode {
     { name: '', children: [{ name: 'a' }, { name: 'b' }] },
     100,
     40,
+  )
+}
+
+// the display's own export with the axis the exporting view draws over it
+async function withAxis(model: RenderSvgModel) {
+  return (
+    <>
+      {await renderSvg(model)}
+      <SvgYAxis model={model} view={mockView} width={mockView.width} />
+    </>
   )
 }
 
@@ -270,14 +280,14 @@ describe('MultiLinearWiggleDisplay renderSvg', () => {
           /<g transform="translate\((-?\d+) \d+\)"><g transform="translate\((\d+) 0\)">/g,
         ),
       ].map(m => [Number(m[1]), Number(m[2])])
-    expect(gutters(render(await renderSvg(makeModel())))).toEqual([
+    expect(gutters(render(await withAxis(makeModel())))).toEqual([
       [-50, 50],
       [-50, 50],
     ])
     expect(
       gutters(
         render(
-          await renderSvg(
+          await withAxis(
             makeModel(
               { axes: axes({ left: 40 }) },
               { showTree: true, hierarchy: makeHierarchy() },
@@ -318,7 +328,7 @@ describe('MultiLinearWiggleDisplay renderSvg', () => {
   // plot, so the caption has the corner to itself.
   it('keeps the score caption in the corner and no key over it', async () => {
     const html = render(
-      await renderSvg(
+      await withAxis(
         makeModel({
           isDensityMode: true,
           axes: axes({ density: true }),

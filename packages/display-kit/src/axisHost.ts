@@ -8,7 +8,7 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
  * What the two chrome shells read to draw a display's y axes: `axes` as
  * `ScoreScaleMixin` derives it from the display's `valueScales`, or as a
  * display whose every ladder is its own answers it directly, named
- * structurally so `DisplayChrome` and `renderDisplaySvg` detect it on any model
+ * structurally so `DisplayChrome` and the SVG export detect it on any model
  * handed to them without importing the mixin. A host whose `axes` is empty
  * draws none.
  */

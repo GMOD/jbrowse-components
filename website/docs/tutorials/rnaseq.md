@@ -313,6 +313,7 @@ bash build_rnaseq_tissues.sh rnaseq_tissues   # writes ./rnaseq_tissues/
 - [](/docs/tutorials/circular_rna)
 - [](/docs/tutorials/protein_variants_met_exon14)
 - [](/docs/tutorials/scrna_pseudobulk)
+- [](/docs/tutorials/new_genome)
 - [](/docs/user_guides/alignments_track)
 - [](/docs/user_guides/gene_track)
 

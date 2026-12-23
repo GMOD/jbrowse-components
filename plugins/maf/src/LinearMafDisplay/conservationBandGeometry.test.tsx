@@ -1,19 +1,14 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { SvgYAxis } from '@jbrowse/display-kit/renderDisplaySvg'
 import { ThemeProvider } from '@mui/material'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 
 import MafBandHandles from './components/MafBandHandles.tsx'
 import { conservationTicks } from './components/conservationBand.ts'
-import { renderSvg } from './renderSvg.tsx'
 import { createMafTestEnvironment } from './testEnv.ts'
 
 import type React from 'react'
-
-jest.mock('@jbrowse/core/svg/svgReady', () => ({
-  ...jest.requireActual('@jbrowse/core/svg/svgReady'),
-  awaitSvgReady: () => Promise.resolve(),
-}))
 
 // The band is dragged tall while the track is tall, then the track is dragged
 // short — two ordinary drags, and `setConservationHeight` clamps against the
@@ -107,9 +102,11 @@ describe('the conservation band paints the height it reserved', () => {
     )
   })
 
-  it('exports the axis it drew on screen', async () => {
+  it('exports the axis it drew on screen', () => {
     const display = overStatedBand()
-    const svg = drawSvg(await renderSvg(display, {}))
+    const svg = drawSvg(
+      <SvgYAxis model={display} view={{ offsetPx: 0 }} width={800} />,
+    )
     expect(svg).toContain(
       midAxisTick(display.topBands.rects.conservation.height),
     )

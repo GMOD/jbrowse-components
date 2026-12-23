@@ -134,8 +134,8 @@ export function ScoreAxisMixin() {
        * #getter
        * Overridable hook (default none): the scales this display draws its y
        * through. A display that answers it gets an axis per band of each,
-       * with its cross-hatches, placed by `DisplayChrome` and
-       * `renderDisplaySvg`, and the ticks derived below.
+       * with its cross-hatches, placed by `DisplayChrome` and the SVG
+       * export, and the ticks derived below.
        */
       get valueScales(): ValueScale[] {
         return []

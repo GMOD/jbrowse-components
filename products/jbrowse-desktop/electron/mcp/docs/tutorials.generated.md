@@ -241,33 +241,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/embed_linear_genome_view/
 - https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
 - https://jbrowse.org/genomes/GRCh38/variants/ALL.wgs.shapeit2_integrated_snvindels_v2a.GRCh38.27022019.sites.vcf.gz
 
-## Gene density and transposon density along a chromosome
-
-Whole-chromosome tracks of genes and Alu copies per kilobase, from a bigWig `jbrowse make-density` counts once from each annotation file
-
-Page: https://jbrowse.org/jb2/docs/tutorials/gene_density/
-
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
-- https://jbrowse.org/demos/gene_density/Alu.bed.density.bw
-- https://jbrowse.org/demos/gene_density/L1.bed.density.bw
-- https://jbrowse.org/demos/gene_density/Simple_repeat.bed.density.bw
-- https://jbrowse.org/demos/gene_density/config.json
-- https://jbrowse.org/demos/gene_density/genes.gff.density.bw
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
-- https://jbrowse.org/ucsc/hg38/rmsk.bed.gz
-
-## Reviewing a gene prediction (Tiberius)
-
-Compare gene predictions with an existing annotation, sort the disagreements into classes, and build a static review page that links each one back into JBrowse
-
-Page: https://jbrowse.org/jb2/docs/tutorials/gene_prediction_review/
-
-- https://jbrowse.org/code/jb2/main/test_data/config_demo.json
-- https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
-- https://jbrowse.org/genomes/GRCh38/gencode/gencode.v47.chr_patch_hapl_scaff.annotation.sorted.gff3.gz
-- https://jbrowse.org/genomes/GRCh38/tiberius_grch38.gff.gz
-
 ## Look up a gene on genomes.jbrowse.org
 
 Open a hosted genome, find a gene, add conservation and regulation tracks from its catalog, filter a variant track, and put your own file beside them
@@ -452,6 +425,19 @@ Page: https://jbrowse.org/jb2/docs/tutorials/methylation/
 - https://ont-open-data.s3.amazonaws.com/giab_2025.01/analysis/wf-human-variation/sup/HG002/PAW70337/output/SAMPLE.wf_mods.2.bedmethyl.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
 
+## A browser for a newly assembled genome
+
+Put your own assembly, gene models, RNA-seq reads and repeats in one browser, compare the genes with a second annotation, search them by name, and share the result as a folder or a link
+
+Page: https://jbrowse.org/jb2/docs/tutorials/new_genome/
+
+- https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.fa.gz
+- https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz
+- https://jbrowse.org/demos/new_genome/config.json
+- https://jbrowse.org/demos/new_genome/genes.gff3.gz
+- https://jbrowse.org/demos/new_genome/genome.fa.gz
+- https://jbrowse.org/demos/new_genome/rnaseq.bam
+
 ## Synteny from an odp table (sponge, comb jelly, jellyfish)
 
 Load the ortholog tables odp colors by ancestral linkage group, sort each genome's chromosomes against the other's, and follow the groups across animal genomes
@@ -491,9 +477,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis/
 - https://jbrowse.org/demos/gene_rows/arabidopsis/config.json
 - https://jbrowse.org/demos/gene_rows/arabidopsis/rps5.fa.gz
 
-## Pan-genes (Arabidopsis)
+## Synteny from gene ids shared between annotations (Arabidopsis accessions)
 
-Join the gene annotations of 27 Arabidopsis accessions on their shared gene ids, color each gene core, dispensable or private, and read the RPS5 presence/absence polymorphism as lanes and as a matrix
+Join the gene annotations of 27 Arabidopsis accessions on the gene ids they share, color each gene by how many accessions have it, and read the RPS5 presence/absence polymorphism as lanes and as a matrix
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 

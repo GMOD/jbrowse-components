@@ -14,6 +14,7 @@ import {
 import { createGpuContextLostError } from '@jbrowse/render-core/useRenderingBackend'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 
+import { BandChip, BandChipRow } from './BandChips.tsx'
 import BottomRightIndicators from './BottomRightIndicators.tsx'
 import DisplayChrome from './DisplayChrome.tsx'
 import { TestChromeModel, stubFactory } from './chromeModel.fixture.ts'
@@ -92,6 +93,58 @@ test.each([
     expect(banner.closest('[data-track-overlay-node]')).not.toBeNull()
   },
 )
+
+// The masks cut through whatever a display draws at a fixed place under them.
+// The guide lines are the plot's, and stay under with it.
+test('the axis, its rule labels, the captions and the chips land above the region masks, the grid under them', async () => {
+  const scale = {
+    domain: [0, 10] as [number, number],
+    scaleType: 'linear' as const,
+    ticks: { items: [{ value: 5, y: 50, label: '5' }], yTop: 0, yBottom: 100 },
+  }
+  const axes: YAxis[] = [
+    {
+      ...scale,
+      height: 100,
+      grid: true,
+      caption: 'depth',
+      ruleMarks: [{ value: 7, y: 30, label: 'cutoff' }],
+    },
+    { ...scale, height: 10 },
+  ]
+  const model = TestChromeModel.views(() => ({
+    get axes() {
+      return axes
+    },
+    get canvasWidthPx() {
+      return 400
+    },
+  })).create({})
+  const { findByText, getAllByText, getByText, container } = render(
+    <TrackOverlaySlot zIndex={100}>
+      <DisplayChrome model={model} factory={stubFactory} testid="probe">
+        {() => (
+          <BandChipRow top={0}>
+            <BandChip label="Coverage" onHide={() => {}} />
+          </BandChipRow>
+        )}
+      </DisplayChrome>
+    </TrackOverlaySlot>,
+  )
+  await findByText('Coverage')
+  for (const text of [
+    getByText('Coverage'),
+    getAllByText('depth')[0]!,
+    getAllByText('5')[0]!,
+    getAllByText('cutoff')[0]!,
+    getAllByText(/\[0, 10\]/)[0]!,
+  ]) {
+    expect(text.closest('[data-track-overlay-node]')).not.toBeNull()
+  }
+  expect(
+    container.querySelectorAll('[data-testid="probe"] > svg line'),
+  ).toHaveLength(1)
+})
 
 test('renderError phase commits DisplayRenderErrorOverlay and replaces the canvas', async () => {
   const model = TestChromeModel.create({})

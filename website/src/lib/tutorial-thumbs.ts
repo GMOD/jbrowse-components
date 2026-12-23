@@ -94,14 +94,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     band: [0.21, 1],
     position: 'left',
   },
-  gene_prediction_review: {
-    // both annotation tracks, with the Tiberius model running unbroken over the
-    // two GENCODE genes the pills name
-    src: 'gene_prediction_merge.png',
+  new_genome: {
+    // the published model over NdhO and ARR15, and the reads' gap between them
+    src: 'new_genome/merged_gene.png',
     caption:
-      'Tiberius gene predictions against GENCODE on human chr22, at a model that joins IL17REL and TTLL8.',
-    band: [0.07, 1],
-    position: 'left',
+      'One published Cardamine amara gene over the two Arabidopsis genes NdhO and ARR15, with RNA-seq reads.',
+    band: [0.2, 1],
+    position: 'center',
   },
   rnaseq: {
     // both tissues' coverage at the boxed exon and the last one
@@ -583,17 +582,6 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     src: 'cookbook_multiwig.png',
     caption: 'Copy number for eight samples at the human amylase (AMY) genes.',
     band: [0.24, 1],
-  },
-  gene_density: {
-    // The four whole-chromosome bands, below the app header and the view's
-    // toolbar: the gene and Alu bands sharing their peaks is the card.
-    src: 'gene_density_chr1.png',
-    caption:
-      'Gene, Alu, L1 and simple-repeat density along human chromosome 1.',
-    band: [0.18, 0.8],
-    // the track labels and the 1p arm, where the gene and Alu peaks sit; a
-    // centred crop lands on the centromere gap
-    position: 'left',
   },
   protein_domains: {
     // the one exon, ending in SET on the top row and running into the eIF2

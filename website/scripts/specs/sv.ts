@@ -512,7 +512,7 @@ export const svSpecs: ScreenshotSpec[] = [
       {
         type: 'text',
         text: 'Haplotype 2',
-        anchor: { text: 'HP: 2', alignX: 'right', dx: 110, dy: 18 },
+        anchor: { text: 'HP: 2', alignX: 'right', dx: 183, dy: 18 },
       },
     ],
   },
@@ -862,7 +862,7 @@ export const svSpecs: ScreenshotSpec[] = [
         text: 'Reads without SA tag',
         fontSize: 18,
         maxWidth: 560,
-        anchor: { text: 'Not split', alignX: 'right', dx: 14, dy: 45 },
+        anchor: { text: 'Not split', alignX: 'right', dx: 180, dy: 45 },
       },
     ],
   },

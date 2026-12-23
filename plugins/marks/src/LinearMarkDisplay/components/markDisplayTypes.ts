@@ -47,6 +47,7 @@ export interface MarkDisplayModel
   cornerNotices: string[]
   openMarkPlotDialog: () => void
   facetLayout: FacetLayout
+  showsGroupLabels: boolean
   axes: YAxis[]
   drawsRows: boolean
   sidebarBounds: SidebarBounds

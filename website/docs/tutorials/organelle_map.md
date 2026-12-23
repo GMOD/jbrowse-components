@@ -233,7 +233,7 @@ npx --yes serve chloroplast_build/jbrowse2
 
 - [](/docs/user_guides/circular_view)
 - [](/docs/tutorials/prokka_genbank)
-- [](/docs/tutorials/gene_density)
+- [](/docs/tutorials/new_genome)
 - [](/docs/quickstart_web)
 
 ## External links

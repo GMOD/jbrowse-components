@@ -3,13 +3,16 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { observer } from 'mobx-react'
 
+import { FixedChrome } from './FixedChrome.tsx'
 import HideGlyph from './HideGlyph.tsx'
 import { moveSectionOnto } from './groupByMenu.ts'
 import { useGroupLabelStyles } from './groupLabelChipStyles.ts'
 import {
+  CHIP_Z_INDEX,
   groupChipTops,
   groupDividerTops,
   groupSectionLabel,
+  restoreSectionsLabel,
   sectionKey,
 } from './groupLabelStyle.ts'
 import { sectionSortOf } from './sectionHost.ts'
@@ -97,11 +100,11 @@ export const GroupLabelChips = observer(function GroupLabelChips({
         }}
         title={`Show ${hidden} hidden group${hidden > 1 ? 's' : ''}`}
       >
-        Show {hidden} hidden
+        {restoreSectionsLabel(hidden)}
       </button>
     ) : null
   return (
-    <>
+    <FixedChrome zIndex={CHIP_Z_INDEX}>
       {topmost === -1 && restore ? (
         <div
           className={classes.controls}
@@ -197,6 +200,6 @@ export const GroupLabelChips = observer(function GroupLabelChips({
           </div>
         )
       })}
-    </>
+    </FixedChrome>
   )
 })

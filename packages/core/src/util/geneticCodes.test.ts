@@ -1,4 +1,5 @@
 import {
+  generateCodonTable,
   getGeneticCode,
   ncbiGeneticCodes,
   parseTranslTable,
@@ -55,13 +56,84 @@ describe('getGeneticCode', () => {
     warn.mockRestore()
   })
 
+  it('reads an ambiguous codon whose readings give one residue', () => {
+    const { codonTable: t } = getGeneticCode(1)
+    // RefSeq writes these, since the residue is known where the base is not
+    expect([t.CTN, t.ctn, t.YTR, t.MGR, t.GGN, t.CGN]).toEqual([
+      'L',
+      'L',
+      'L',
+      'R',
+      'G',
+      'R',
+    ])
+    // a stop codon written ambiguously is a stop: TRA is TAA or TGA
+    expect(t.TRA).toBe('*')
+    // and these, whose readings disagree, stay unknown
+    expect([t.ATN, t.TAN, t.NNN, t.TRG]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
+    // each table reads them its own way: TGA is tryptophan in table 2, so TGR
+    // is one residue there and two under the standard code
+    expect([getGeneticCode(2).codonTable.TGR, t.TGR]).toEqual(['W', undefined])
+  })
+
+  it('resolves a split codon family per table, not once for all of them', () => {
+    // TAR is TAA or TAG. Both are glutamine in the ciliate code and both are
+    // stops under the standard one, so it resolves in each; table 14 reads TAA
+    // as tyrosine and TAG as a stop, so there it cannot.
+    expect(getGeneticCode(6).codonTable.TAR).toBe('Q')
+    expect(getGeneticCode(1).codonTable.TAR).toBe('*')
+    expect(getGeneticCode(14).codonTable.TAR).toBeUndefined()
+    // AGR is arginine under the standard code, a stop in table 2 and serine in
+    // table 5
+    expect([1, 2, 5].map(id => getGeneticCode(id).codonTable.AGR)).toEqual([
+      'R',
+      '*',
+      'S',
+    ])
+  })
+
+  it('reads an ambiguous start codon whose readings are all starts', () => {
+    // table 11 starts on ATT, ATC, ATA and ATG, so ATH starts a protein
+    // whichever base it holds and the file deposits its M
+    expect(getGeneticCode(11).starts).toEqual(
+      expect.arrayContaining(['ATH', 'ATY', 'ATW', 'ATM', 'ATG']),
+    )
+    // the standard code starts on ATG, TTG and CTG, so YTG is a start whichever
+    // it is, and TTR is not, since TTA is no start
+    expect(getGeneticCode(1).starts).toEqual(
+      expect.arrayContaining(['ATG', 'YTG']),
+    )
+    expect(getGeneticCode(1).starts).not.toContain('TTR')
+    // a start need not name a residue, which is why the two are read apart:
+    // every base ATN stands for starts table 11, so the protein begins on M,
+    // while as an inner codon it is isoleucine or methionine and reads as
+    // neither
+    expect(getGeneticCode(11).starts).toContain('ATN')
+    expect(getGeneticCode(11).codonTable.ATN).toBeUndefined()
+  })
+
+  it('keeps a caller its own codons, whatever they spell', () => {
+    // a published export: a caller may hand it RNA, or a table of its own, and
+    // expanding the IUPAC codons must not drop what it passed
+    const rna = generateCodonTable({ AUG: 'M', UUU: 'F' })
+    expect([rna.AUG, rna.aug, rna.UUU]).toEqual(['M', 'M', 'F'])
+    expect(generateCodonTable({ atg: 'M' }).ATG).toBe('M')
+  })
+
   it('every NCBI table has 64-codon strings', () => {
     for (const t of ncbiGeneticCodes) {
       expect(t.ncbieaa).toHaveLength(64)
       expect(t.sncbieaa).toHaveLength(64)
+      // 64 codons in eight cases apiece is 512, so past that is the ambiguous
+      // codons the table also resolves
       expect(
         Object.keys(getGeneticCode(t.id).codonTable).length,
-      ).toBeGreaterThan(0)
+      ).toBeGreaterThan(512)
     }
   })
 })

@@ -1,9 +1,10 @@
 import { getSession } from '@jbrowse/core/util/mstUtils'
 import { observer } from 'mobx-react'
 
+import { FixedChrome } from './FixedChrome.tsx'
 import HideGlyph from './HideGlyph.tsx'
 import { useGroupLabelStyles } from './groupLabelChipStyles.ts'
-import { GROUP_LABEL_INSET_X } from './groupLabelStyle.ts'
+import { CHIP_Z_INDEX, GROUP_LABEL_INSET_X } from './groupLabelStyle.ts'
 
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type React from 'react'
@@ -34,13 +35,15 @@ export const BandChipRow = observer(function BandChipRow({
 }) {
   const { classes } = useGroupLabelStyles()
   return (
-    <div
-      className={classes.controls}
-      style={{ top, left }}
-      data-testid={testid}
-    >
-      {children}
-    </div>
+    <FixedChrome zIndex={CHIP_Z_INDEX}>
+      <div
+        className={classes.controls}
+        style={{ top, left }}
+        data-testid={testid}
+      >
+        {children}
+      </div>
+    </FixedChrome>
   )
 })
 
