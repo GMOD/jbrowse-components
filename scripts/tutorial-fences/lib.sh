@@ -53,6 +53,62 @@ npm_tools() {
   export PATH=$PWD/tools/bin:$PATH
 }
 
+# `npx serve` never exits, so this puts a stand-in ahead of npx on PATH that
+# stops the real one once it has served its front page to served.html. Any other
+# npx command runs as it is
+stop_npx_serve() {
+  mkdir -p bin
+  cat >bin/npx <<SH
+#!/usr/bin/env bash
+[[ " \$* " == *' serve '* ]] || exec "$(command -v npx)" "\$@"
+export PORT=$((20000 + RANDOM % 10000))
+timeout 60 "$(command -v npx)" --yes "\$@" &
+until curl -fsSL "localhost:\$PORT" -o served.html; do
+  kill -0 \$! || exit 1
+  sleep 1
+done
+kill \$!
+SH
+  chmod +x bin/npx
+  export PATH=$PWD/bin:$PATH
+}
+
+# `ncbi <accession_name> <suffix>` prints a RefSeq assembly's file, unzipped. A
+# page's checks share one download, made one at a time: NCBI answers 503 to many
+ncbi() {
+  local gz=$RUN_DIR/ncbi/$1_$2.gz digits=${1:4:9}
+  mkdir -p "$RUN_DIR/ncbi"
+  (
+    flock 9
+    [ -f "$gz" ] || curl -fsS --retry 6 --retry-delay 5 -o "$gz" \
+      "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/${digits:0:3}/${digits:3:3}/${digits:6:3}/$1/$1_$2.gz"
+  ) 9>"$RUN_DIR/ncbi/lock"
+  zcat "$gz"
+}
+
+# `crucifer <thaliana|lyrata> <name> [chrom]` writes name.fa and name.gff3: the
+# top of chromosome 1, which the two species share gene for gene, under its
+# RefSeq accession or the name given
+crucifer() {
+  local acc seq end
+  case $1 in
+    thaliana) acc=GCF_000001735.4_TAIR10.1 seq=NC_003070.9 end=3000000 ;;
+    lyrata) acc=GCF_000004255.2_v.1.0 seq=NW_003302555.1 end=3700000 ;;
+  esac
+  local chrom=${3:-$seq}
+  ncbi "$acc" genomic.fna |
+    awk -v s=">$seq" '/^>/ { on = $1 == s } on' >"$2.whole.fa"
+  { echo ">$chrom"
+    samtools faidx "$2.whole.fa" "$seq:1-$end" | tail -n +2; } >"$2.fa"
+  # a gene past the end leaves with its transcripts, whose rows follow it
+  ncbi "$acc" genomic.gff |
+    awk -F'\t' -v OFS='\t' -v s="$seq" -v e="$end" -v c="$chrom" '
+      /^##gff-version/ { print; print "##sequence-region " c " 1 " e }
+      $1 != s || $3 == "region" { next }
+      $9 !~ /Parent=/ { on = $5 <= e }
+      on && ($7 == "+" || $7 == "-") { $1 = c; print }' >"$2.gff3"
+}
+
 # `padded <fasta> <chrom> <start> <end>` prints the chromosome up to end, with N
 # before start: a small genome whose coordinates are the real ones. jbrowse.org's
 # human FASTAs name chr1 as 1
@@ -116,5 +172,5 @@ for check in "${!pids[@]}"; do
     tail -30 "$RUN_DIR/$check/log" | sed 's/^/       /'
   fi
 done
-rm -rf "$RUN_DIR"/check_*/{venv,tools}
+rm -rf "$RUN_DIR"/check_*/{venv,tools} "$RUN_DIR/ncbi"
 exit $failed

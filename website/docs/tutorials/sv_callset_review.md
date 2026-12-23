@@ -21,17 +21,23 @@ whole file as a queue of images.
 
 - a JBrowse to open the calls in ([Web](/docs/quickstart_web) or
   [Desktop](/docs/quickstart_desktop))
-- [`@jbrowse/img`](/docs/jbrowse-img), which puts `jb2export` on your PATH
+- [`@jbrowse/img`](/docs/jbrowse-img), which puts `jb2export` on your PATH, and
+  `rsvg-convert`, which it writes PNGs with
 - [variant-review-portal](https://github.com/cmdcolin/variant-review-portal),
   which builds the review page and needs Node.js 23.6 or later
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL jbrowse-img -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL jbrowse-img,librsvg -->
 
 ```bash
+# Debian/Ubuntu
+sudo apt install librsvg2-bin
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge librsvg
+# any platform
 npm install -g @jbrowse/img@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL jbrowse-img -->
+<!-- END GENERATED TUTORIAL_INSTALL jbrowse-img,librsvg -->
 
 ```bash
 git clone https://github.com/cmdcolin/variant-review-portal

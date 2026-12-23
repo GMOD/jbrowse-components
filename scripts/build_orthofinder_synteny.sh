@@ -492,8 +492,9 @@ derive_proteome() {
   gffread --table @id,@geneid,@chr,@start,@end,@strand "$name.ann.gff3" \
     > "$name.genes.tsv.part"
   mv "$name.genes.tsv.part" "$name.genes.tsv"
-  # -y translates each CDS
-  gffread -y "$name.tx.faa" -g "$name.genome.fa" "$name.ann.gff3"
+  # -y translates each CDS. -S writes a stop inside one as *, since `diamond
+  # makedb` 2.2.9 never returns on the . gffread writes without it
+  gffread -S -y "$name.tx.faa" -g "$name.genome.fa" "$name.ann.gff3"
   cut -f1,2 "$name.genome.fa.fai" > "$name.lengths.tsv"
   python3 - "$name.tx.faa" "$name.genes.tsv" "$name.pep.fa.gz" <<'PY'
 import gzip

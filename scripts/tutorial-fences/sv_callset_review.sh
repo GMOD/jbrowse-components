@@ -1,36 +1,22 @@
 # shellcheck shell=bash
 # The commands of tutorials/sv_callset_review.md, on the page's COLO829 callset
 
-# Two stand-ins ahead of the real commands on PATH: jb2export draws the first
-# three records, by the page's own --limit, and `npx serve`, which never exits,
-# is stopped once it has served the page
-stand_ins() {
-  local jb2export npx
-  jb2export=$(command -v jb2export)
-  npx=$(command -v npx)
-  mkdir bin
+# A stand-in ahead of jb2export on PATH draws the first three records, by the
+# page's own --limit
+draw_three() {
+  mkdir -p bin
   cat >bin/jb2export <<SH
 #!/usr/bin/env bash
-exec "$jb2export" "\$@" --limit 3
+exec "$(command -v jb2export)" "\$@" --limit 3
 SH
-  cat >bin/npx <<SH
-#!/usr/bin/env bash
-export PORT=$((20000 + RANDOM % 10000))
-timeout 60 "$npx" --yes "\$@" &
-until curl -fsSL "localhost:\$PORT" -o served.html; do
-  kill -0 \$! || exit 1
-  sleep 1
-done
-kill \$!
-SH
-  chmod +x bin/*
+  chmod +x bin/jb2export
+  export PATH=$PWD/bin:$PATH
 }
 
 check_review() {
   npm_tools @jbrowse/img@next
-  local path=$PATH
-  stand_ins
-  export PATH=$PWD/bin:$PATH
+  stop_npx_serve
+  draw_three
   run_fence 'git clone'
   run_fence '--outDir reads --flank 600'
   [ "$(find reads -name '*.png' -size +20k | wc -l)" = 3 ]
@@ -42,7 +28,7 @@ check_review() {
   done
 
   # the callset's own caller filtered some records out
-  export PATH=$path
+  rm bin/jb2export
   cp COLO829.somatic-sv.vcf.gz calls.vcf.gz
   mkdir your
   curl -fsS https://jbrowse.org/demos/cancer_sv/config.json -o your/config.json

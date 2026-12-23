@@ -178,6 +178,11 @@
     "npmPrerelease": "next",
     "bins": ["jb2export"]
   },
+  "librsvg": {
+    "apt": "librsvg2-bin",
+    "conda": "librsvg",
+    "bins": ["rsvg-convert"]
+  },
   "hisat2": {
     "apt": "hisat2",
     "conda": "hisat2",
