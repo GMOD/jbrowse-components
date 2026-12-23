@@ -8,7 +8,9 @@ import { originTailId } from '@jbrowse/core/util/originCut'
 
 import GenbankSequenceAdapter from '../GenbankSequenceAdapter/GenbankSequenceAdapter.ts'
 import sequenceConfigSchema from '../GenbankSequenceAdapter/configSchema.ts'
-import { adapters, fetch, protein, shape } from './genbank.fixture.ts'
+import Gff3Adapter from '../Gff3Adapter/Gff3Adapter.ts'
+import gff3ConfigSchema from '../Gff3Adapter/configSchema.ts'
+import { adapters, fetch, fixture, protein, shape } from './genbank.fixture.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
@@ -492,33 +494,39 @@ describe('Prokka on a SPAdes contig, its name run into the LOCUS length', () => 
   })
 })
 
-describe('one mRNA read as two proteins, as RSV M2 and measles P/V/C are', () => {
-  const file = 'two_proteins_one_mrna.gbk'
-  const { features, sequence } = adapters(file)
+// RSV reads M2-1 and M2-2 off one mRNA in overlapping frames. NCBI's GFF3 of the
+// record parents both on the mRNA, as the GenBank path does.
+describe('RSV, whose M2 mRNA is read as two proteins', () => {
+  const refName = 'NC_001781.1'
+  const { features, sequence } = adapters('rsv_NC_001781.1.gb')
+  const gff3 = new Gff3Adapter(
+    gff3ConfigSchema.create({ gffLocation: fixture('rsv_NC_001781.1.gff3') }),
+  )
 
-  test('each protein is a CDS of its own under the gene, not one stitched run', async () => {
-    const [gene] = (await fetch(features, 'm2.1', 0, 300)).filter(
+  test.each([
+    ['GenBank', features],
+    ['GFF3', gff3],
+  ])('the %s adapter gives each protein its own CDS', async (_, adapter) => {
+    const [m2] = (await fetch(adapter, refName, 7700, 7701)).filter(
       f => f.get('type') === 'gene',
     )
-    expect(shape(gene!)).toEqual([
-      'gene',
-      90,
-      240,
-      1,
-      [
-        ['mRNA', 90, 240, 1, [['exon', 90, 240, 1]]],
-        ['CDS', 100, 160, 1, [['CDS', 100, 160, 1, 0]]],
-        ['CDS', 180, 222, 1, [['CDS', 180, 222, 1, 0]]],
-      ],
-    ])
-    const proteins = gene!
-      .get('subfeatures')!
-      .filter(f => f.get('type') === 'CDS')
+    const [mrna, ...proteins] = m2!.get('subfeatures')!
+    expect(shape(mrna!).slice(0, 3)).toEqual(['mRNA', 7608, 8568])
     expect(
-      await Promise.all(proteins.map(p => protein(sequence, 'm2.1', p, 300))),
-    ).toEqual([
-      fileTranslation(file, 'protein_id', 'FIRST.1'),
-      fileTranslation(file, 'protein_id', 'SECOND.1'),
+      mrna!.get('subfeatures')!.filter(f => f.get('type') === 'CDS'),
+    ).toEqual([])
+    expect(proteins.map(p => shape(p).slice(0, 3))).toEqual([
+      ['CDS', 7617, 8205],
+      ['CDS', 8170, 8443],
     ])
+    expect(
+      await Promise.all(
+        proteins.map(p => protein(sequence, refName, p, 15225)),
+      ),
+    ).toEqual(
+      ['NP_056864.1', 'NP_056865.3'].map(id =>
+        fileTranslation('rsv_NC_001781.1.gb', 'protein_id', id),
+      ),
+    )
   })
 })
