@@ -73,17 +73,21 @@ export const breakendChainFixtures = {
   callsetTrackId: SV,
   readsTrackId: TUMOUR,
   breakend: 'chr3:25,359,568',
+  // multihop_tumour_vs_normal's window: closer in, the clipped ends of both
+  // chr3 junctions fill the frame and no read is seen to stop. The unsplit
+  // reads are hidden, since a second section would double each panel's height.
   start: lgvSession(CONFIG, {
     assembly: 'hg38',
-    loc: 'chr3:25,359,318-25,359,818',
+    loc: 'chr3:25,357,600-25,361,000',
     tracks: [
       { trackId: SV, height: 60 },
       {
         trackId: TUMOUR,
         ...DEEP_ONT,
-        pileup: { ...SUPER_COMPACT, softclips: { show: true } },
-        facet: 'split',
-        height: 150,
+        pileup: { mark: { height: 2 }, softclips: { show: true } },
+        filter: SPLIT_READS_ONLY.filter,
+        facet: SPLIT_READS_ONLY.facet,
+        height: 130,
       },
     ],
   }),

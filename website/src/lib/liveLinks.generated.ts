@@ -3454,7 +3454,7 @@ export const videoLiveRefs: Record<string, string> = {
   "synteny/maf_row_synteny": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fecoli_pangenome%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22K12%22%2C%22loc%22%3A%22chr%3A800%2C100-804%2C300%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22K12_genes%22%2C%22filter%22%3A%5B%22geneLike%22%5D%2C%22compactness%22%3A%22compact%22%2C%22height%22%3A60%7D%2C%7B%22trackId%22%3A%22ecoli_pggb_maf%22%2C%22rows%22%3A%7B%22axis%22%3A%7B%22tree%22%3Atrue%7D%7D%2C%22height%22%3A150%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "sv/inspector_route": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%5D%7D&sessionName=Screenshot",
   "sv/multisample_sort": "?config=test_data%2F1000g_cnv%2Fconfig.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22VariantTrack%22%2C%22trackId%22%3A%22kgp_sv_matrix%22%2C%22name%22%3A%221KGP%20ensemble%20SV%20calls%2C%203202%20samples%22%2C%22assemblyNames%22%3A%5B%22hg38%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22VcfTabixAdapter%22%2C%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fdemos%2F1000g%2F1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz%22%7D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%221%3A25%2C200%2C000-25%2C400%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22kgp_sv_matrix%22%2C%22forceLoad%22%3Atrue%2C%22height%22%3A460%7D%2C%7B%22trackId%22%3A%22ncbi_refseq_hg38%22%2C%22height%22%3A120%2C%22labels%22%3A%7B%22description%22%3A%7B%22show%22%3Afalse%7D%7D%2C%22filter%22%3A%5B%22geneLike%22%5D%7D%5D%7D%5D%7D&sessionName=Screenshot",
-  "sv/breakend_chain": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fcancer_sv%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr3%3A25%2C359%2C318-25%2C359%2C818%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22COLO829_somatic_sv%22%2C%22height%22%3A60%7D%2C%7B%22trackId%22%3A%22COLO829_tumor_ont%22%2C%22forceLoad%22%3Atrue%2C%22pileup%22%3A%7B%22mark%22%3A%7B%22height%22%3A1%7D%2C%22softclips%22%3A%7B%22show%22%3Atrue%7D%7D%2C%22facet%22%3A%22split%22%2C%22height%22%3A150%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "sv/breakend_chain": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fcancer_sv%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr3%3A25%2C357%2C600-25%2C361%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22COLO829_somatic_sv%22%2C%22height%22%3A60%7D%2C%7B%22trackId%22%3A%22COLO829_tumor_ont%22%2C%22forceLoad%22%3Atrue%2C%22pileup%22%3A%7B%22mark%22%3A%7B%22height%22%3A2%7D%2C%22softclips%22%3A%7B%22show%22%3Atrue%7D%7D%2C%22filter%22%3A%5B%7B%22field%22%3A%22split%22%2C%22equal%22%3Atrue%7D%5D%2C%22facet%22%3A%7B%22field%22%3A%22split%22%2C%22hidden%22%3A%5B%22unsplit%22%5D%7D%2C%22height%22%3A130%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "ui/highlight_region": "?config=test_data%2Fconfig_demo.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr10%3A89%2C613%2C000-89%2C740%2C000%22%2C%22tracks%22%3A%5B%22ncbi_gff_hg19%22%5D%7D%5D%7D&sessionName=Screenshot",
   "ui/open_track_url": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20%2C000%22%2C%22tracks%22%3A%5B%22gff3tabix_genes%22%5D%7D%5D%7D&sessionName=Screenshot",
   "ui/feature_sequence_types": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A17200-23200%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22gff3tabix_genes%22%2C%22height%22%3A300%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -3824,6 +3824,7 @@ export const videoSteps: Record<string, string[]> = {
     "K-12 across, IAI39 up: a stretch running down to the right is inverted",
     "Drag a box over the inversion near the start of the axis",
     "The synteny view opened under the dotplot, so close the dotplot",
+    "Drag the bar under the band to make it taller",
     "The inverted stretch crosses over, between two that run straight"
   ],
   "synteny/dotplot_reorder": [
@@ -3877,7 +3878,7 @@ export const videoSteps: Record<string, string[]> = {
     "Three bands, top to bottom: both copies deleted, one, then neither"
   ],
   "sv/breakend_chain": [
-    "Tumor reads stop at this chr3 breakpoint, their clipped ends in color",
+    "Split tumor reads stop at two chr3 breakpoints, their clipped ends in color",
     "Right-click the call to open the other loci those reads visit",
     "Stacked panels gives each locus along the chain a panel",
     "Close the view it came from",

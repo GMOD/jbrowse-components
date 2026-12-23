@@ -156,6 +156,8 @@ const WORDMARK = '[aria-label="JBrowse"]'
 const panelArrow = (assembly: string, panel: number, dir: 'up' | 'down') =>
   `button[aria-label="Move ${assembly} (panel ${panel}) ${dir}"]`
 
+const SYNTENY_BAND_HANDLE = '[title="Drag to resize the synteny band"]'
+
 // The dotplot's shared canvas once it has painted AND no display is still
 // fetching -- `data-display-drawn` on this view means both (DotplotView model's
 // `settled`), so it is the gate a whole-genome chain read can be waited out on.
@@ -724,6 +726,17 @@ export const syntenyVideos: VideoSpec[] = [
         selector: CLOSE_VIEW,
         say: 'The synteny view opened under the dotplot, so close the dotplot',
         hold: 0,
+      },
+      { type: 'hover', selector: WORDMARK, hold: 0 },
+      { type: 'waitForAppSettled', timeout: 180000 },
+      // the band opens 100px tall, which flattens the crossing
+      {
+        type: 'drag',
+        fromAnchor: { selector: SYNTENY_BAND_HANDLE },
+        toAnchor: { selector: SYNTENY_BAND_HANDLE, dy: 330 },
+        say: 'Drag the bar under the band to make it taller',
+        dragMs: 1200,
+        hold: 400,
       },
       { type: 'hover', selector: WORDMARK, hold: 0 },
       { type: 'waitForAppSettled', timeout: 180000 },

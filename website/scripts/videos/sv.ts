@@ -203,7 +203,7 @@ export const svVideos: VideoSpec[] = [
       {
         type: 'delay',
         ms: 3500,
-        say: 'Tumor reads stop at this chr3 breakpoint, their clipped ends in color',
+        say: 'Split tumor reads stop at two chr3 breakpoints, their clipped ends in color',
       },
       // by locus rather than by feature, which the app's tour player cannot ring
       {
