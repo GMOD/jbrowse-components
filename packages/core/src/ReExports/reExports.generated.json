@@ -4383,6 +4383,7 @@
         "openAssemblyInLinearView",
         "openMateLabel",
         "pickDisplayForView",
+        "resolveDisplayConf",
         "restoreFileHandles",
         "restoreFileHandlesFromSnapshot",
         "setBlobMap",
@@ -5217,6 +5218,7 @@
         "bandChipRowWidth",
         "groupChipTop",
         "groupChipTops",
+        "groupDividerTops",
         "groupSectionLabel",
         "sectionKey"
       ],
@@ -6176,6 +6178,7 @@
         "createMarkBackend",
         "drawMarks",
         "drawPlannedPasses",
+        "markListKey",
         "uploadMarks"
       ],
       "worker": "real"

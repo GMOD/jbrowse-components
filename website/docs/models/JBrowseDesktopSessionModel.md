@@ -80,7 +80,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="getter-t
 ## Methods
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>28 inherited methods from 10 models</summary>
+<summary>29 inherited methods from 10 models</summary>
 
 From [DesktopSessionTrackMenuMixin](../desktopsessiontrackmenumixin): <span id="method-gettrackactions">[`getTrackActions`](../desktopsessiontrackmenumixin#method-gettrackactions)</span>
 
@@ -88,7 +88,7 @@ From [TrackMenuItemsSessionMixin](../trackmenuitemssessionmixin): <span id="meth
 
 From [ReferenceManagementSessionMixin](../referencemanagementsessionmixin): <span id="method-getreferringmultiple">[`getReferringMultiple`](../referencemanagementsessionmixin#method-getreferringmultiple)</span>, <span id="method-getreferring">[`getReferring`](../referencemanagementsessionmixin#method-getreferring)</span>
 
-From [WorkspaceLayoutMixin](../workspacelayoutmixin): <span id="method-haspanel">[`hasPanel`](../workspacelayoutmixin#method-haspanel)</span>, <span id="method-findtab">[`findTab`](../workspacelayoutmixin#method-findtab)</span>, <span id="method-tabcontainingview">[`tabContainingView`](../workspacelayoutmixin#method-tabcontainingview)</span>, <span id="method-panelcontainingview">[`panelContainingView`](../workspacelayoutmixin#method-panelcontainingview)</span>
+From [WorkspaceLayoutMixin](../workspacelayoutmixin): <span id="method-haspanel">[`hasPanel`](../workspacelayoutmixin#method-haspanel)</span>, <span id="method-findtab">[`findTab`](../workspacelayoutmixin#method-findtab)</span>, <span id="method-tabcontainingview">[`tabContainingView`](../workspacelayoutmixin#method-tabcontainingview)</span>, <span id="method-panelcontainingview">[`panelContainingView`](../workspacelayoutmixin#method-panelcontainingview)</span>, <span id="method-isviewhidden">[`isViewHidden`](../workspacelayoutmixin#method-isviewhidden)</span>
 
 From [AppSessionMixin](../appsessionmixin): <span id="method-menus">[`menus`](../appsessionmixin#method-menus)</span>
 

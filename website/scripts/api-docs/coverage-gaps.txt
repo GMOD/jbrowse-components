@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1223)
+# model members with no description (1221)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -1038,7 +1038,6 @@ MultiWaySyntenyDisplay.ribbonColorDomain
 MultiWaySyntenyDisplay.ribbonColorField
 MultiWaySyntenyDisplay.ribbonPaint
 MultiWaySyntenyDisplay.ribbonPickState
-MultiWaySyntenyDisplay.rowBands
 MultiWaySyntenyDisplay.rowFocusLineHeight
 MultiWaySyntenyDisplay.rowFrames
 MultiWaySyntenyDisplay.rowTree
@@ -1088,7 +1087,6 @@ MultiWaySyntenyDisplay.treeAreaWidth
 MultiWaySyntenyDisplay.treeCanvas
 MultiWaySyntenyDisplay.treeHasBranchLengths
 MultiWaySyntenyDisplay.treeNamesAnchor
-MultiWaySyntenyDisplay.treelessBandCount
 MultiWaySyntenyDisplay.unpinLaneFlip
 MultiWaySyntenyDisplay.viewSignature
 MultiWaySyntenyDisplay.zoomTo
@@ -1290,8 +1288,6 @@ packages/tree-sidebar/src/rows/treeSidebarRowViews.ts drawsTree
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts expandRows
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts expandedRows
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts finerRows
-packages/tree-sidebar/src/rows/treeSidebarRowViews.ts guideTree
-packages/tree-sidebar/src/rows/treeSidebarRowViews.ts guideTreeHonoursDomain
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts guideTreeNewick
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts internalRowFields
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts narrowRows
@@ -1316,7 +1312,6 @@ packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowColorSetting
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowColorTitle
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowColumnLabels
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowFocusLineHeight
-packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowForks
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowFoundAtSomeLoci
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowNarrowing
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowNarrowingShows
@@ -1331,12 +1326,15 @@ packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowsHeaderControlsHeight
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowsHeaderHeight
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowsLeadHeight
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowsListedUpFront
+packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowsOfLeaf
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts rowsTopOffset
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts sharesPanel
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts shownRows
+packages/tree-sidebar/src/rows/treeSidebarRowViews.ts sortedRowNames
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts stackedRows
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts svgControlsStrip
-packages/tree-sidebar/src/rows/treeSidebarRowViews.ts treeRoot
+packages/tree-sidebar/src/rows/treeSidebarRowViews.ts treeIsSupplied
+packages/tree-sidebar/src/rows/treeSidebarRowViews.ts treeRead
 plugins/gccontent/src/GCContentTrack/index.ts gcAdapter
 plugins/gccontent/src/GCContentTrack/index.ts op
 plugins/gccontent/src/GCContentTrack/index.ts setOp

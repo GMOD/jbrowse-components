@@ -1959,15 +1959,15 @@ const OTHER_VALUES_LABEL: 'Other'
 
 Parse raw (non-assembly-resolved) mate coordinates from a VCF SV feature+alt.
 Returns undefined when no mate coordinate info is found. `alleleIndex` is
-the alt's place in `ALT`, which a record repeating one symbolic allele with
-several lengths needs; it defaults to the first place `alt` appears.
+`allele`'s place in `ALT`, which a record repeating one symbolic allele with
+several lengths needs; it defaults to the first place it appears.
 
 ```ts
 import { parseSvAlt } from '@jbrowse/core/util/svAlt'
 
 function parseSvAlt(
   feature: Feature,
-  alt?: string,
+  allele?: string,
   alleleIndex?: number,
 ):
   | {

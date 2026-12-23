@@ -58,6 +58,7 @@ the read itself. Composed after `MultiRegionDisplayMixin`, so its
 | <span id="getter-fetchsuspended">**fetchSuspended**</span><br><code>boolean</code> | `MultiRegionDisplayMixin`'s hook: the coarse read is the measurement pass while the tier stands in, so the detail fetch has nothing to do. |
 | <span id="getter-displayphase">**displayPhase**</span><br><code>DisplayPhase</code> | The foundation's phase with the too-large banner swapped for the tier — see `coarseTierDisplayPhase`. |
 | <span id="getter-svgready">**svgReady**</span><br><code>boolean</code> | The export gate under the same swap — see `coarseTierSvgReady`. |
+| <span id="getter-paintsuperseded">**paintSuperseded**</span><br><code>boolean</code> | `RenderLifecycleMixin`'s hook, asked of the tier on screen: a held detail region stays stale while its refetch is suspended, so with the tier up only a summary read under another key is superseded. |
 
 ## Actions
 
@@ -70,3 +71,4 @@ the read itself. Composed after `MultiRegionDisplayMixin`, so its
 | <span id="action-cancelcoarsetier">**cancelCoarseTier**</span><br><code>() =&gt; void</code> | Stop the read in flight, if any. Its `onEnd` sees a stale run and leaves the loading flag alone, so this clears it. |
 | <span id="action-fetchcoarsetier">**fetchCoarseTier**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(_read: CoarseTierRead, _ctx: FetchContext) =&gt; Promise&lt;…&gt;</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(_read: CoarseTierRead, _ctx: FetchContext) =&gt; Promise&lt;CoarseTierResult&lt;P&gt;&gt;</code></pre></dialog></span> | Overridable hook (no-op base): the coarse read over `read.regions`, returning one payload per region it covered, or a refusal. `ctx` is the skeleton's — its `callRpc` passes the signal and the status slot, and `isStale` guards any write the read makes for itself before it returns. |
 | <span id="action-cancelfetchbyuser">**cancelFetchByUser**</span><br><code>() =&gt; void</code> | `FetchMixin`'s Cancel, reaching the coarse read too: while the tier stands in, that read is what the overlay is waiting on. |
+| <span id="action-runfetch">**runFetch**</span><br><code>(work: (ctx: FetchContext) =&gt; Promise&lt;void&gt;) =&gt; Promise&lt;void&gt;</code> | `FetchMixin.runFetch`, dropping the failure of a detail fetch the tier has since replaced on screen. Its regions stay unloaded, so zooming back in fetches them again. |
