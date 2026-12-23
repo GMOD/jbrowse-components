@@ -1,5 +1,5 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
-import { getLeafNames } from '@jbrowse/tree-sidebar'
+import { leafNames } from '@jbrowse/tree-sidebar'
 
 import { RECORDS_BAND_OFF, createTestEnvironment } from './testEnv.ts'
 
@@ -105,7 +105,7 @@ test('clustering, the tree, the chip and the fetch agree', () => {
     kept: ['S0', 'S1', 'S2'],
   })
   expect(namesOf(display.shownRows)).toEqual(['S0', 'S2'])
-  expect(getLeafNames(display.root!)).toEqual(['S0', 'S2'])
+  expect(leafNames(display.root!)).toEqual(['S0', 'S2'])
   expect(display.sampleFilter).toEqual(['S0', 'S2'])
   expect(display.rowNarrowingHint?.text).toBe('Showing 2 of 4 rows · Show all')
 })

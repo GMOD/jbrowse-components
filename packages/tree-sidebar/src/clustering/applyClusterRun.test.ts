@@ -9,6 +9,7 @@ test('lands the layout from the row lists the run started with', async () => {
   const model = {
     arrangedRows: [a, b, c],
     rowSort: [] as string[],
+    rowAlias: undefined,
     setRowOrder: jest.fn(),
   }
   await applyClusterRun({
@@ -36,6 +37,7 @@ test('rotates the run towards the config domain', async () => {
   const model = {
     arrangedRows: [a, b, c],
     rowSort: ['c'],
+    rowAlias: undefined,
     setRowOrder: jest.fn(),
   }
   await applyClusterRun({
@@ -50,6 +52,29 @@ test('rotates the run towards the config domain', async () => {
   const [rows, run] = model.setRowOrder.mock.calls[0]!
   expect(rows).toEqual([c, a, b])
   expect(run.tree).toBe('(c:2,(a:1,b:1):1);')
+})
+
+// a sort in sample names matched no haplotype leaf, so the run lost it
+test('rotates a run over haplotype rows towards a sort written in samples', async () => {
+  const rows = ['S0 HP1', 'S0 HP2', 'S1 HP1', 'S1 HP2'].map(row)
+  const model = {
+    arrangedRows: rows,
+    rowSort: ['S1', 'S0'],
+    rowAlias: (name: string) => name.split(' ')[0],
+    setRowOrder: jest.fn(),
+  }
+  await applyClusterRun({
+    model,
+    rows,
+    provenance: { regions: [], settings: [] },
+    matrix: async () => ({
+      order: [0, 1, 2, 3],
+      tree: '((S0 HP1:1,S0 HP2:1):1,(S1 HP1:1,S1 HP2:1):1);',
+    }),
+  })
+  expect(
+    model.setRowOrder.mock.calls[0]![0].map((r: { name: string }) => r.name),
+  ).toEqual(['S1 HP1', 'S1 HP2', 'S0 HP1', 'S0 HP2'])
 })
 
 test('clusteredCladeLayout reorders the rows it indexes', () => {

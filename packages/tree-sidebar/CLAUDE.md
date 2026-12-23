@@ -13,9 +13,12 @@
   `setRowOrder`, and `computeClusterHierarchy` takes `drawnRows` and
   `rowsContentHeight`, never the viewport, or a plausible dendrogram labels the
   wrong rows.
-- No provenance means the tree arrived as data, and only such a tree rotates at
-  parse. A computed one was rotated by its run. Write tree and provenance in one
+- No provenance means the tree was supplied: it turns towards `rows.sort`, hides
+  under an order it cannot list, and no write clears it. A run's tree was turned
+  as it was written, and a reorder drops it. Write tree and provenance in one
   action; names alone do not change on a pan.
+- Read a newick through `readNewick`, never `parseNewick`, which throws a
+  TypeError for one bracket and silently stops short for another.
 - Shared code reads the mixin's API (`rowSort`, `resolvedRowColors`), never the
   config behind it. A reset returns to the config.json, since empty writes a
   delta over an admin's order. Every writer flushes through

@@ -11,10 +11,8 @@ import type { TreeSidebarModel } from '../types.ts'
  * anything up.
  *
  * Deliberately not a disabled control, a modal, or the centered `BlockMsg` the
- * blank-plot hints use: nothing is broken and nothing is lost — the rows are all
- * there, they are simply no longer in the order that was clustered, so the
- * message must not sit over the figure it is describing. Running clustering
- * again, or resetting the row order, brings a tree back.
+ * blank-plot hints use: nothing is broken and the rows are all there, so the
+ * message must not sit over the figure it is describing.
  *
  * Click-to-dismiss because it does overlap the first row's label. Dismissal is
  * local to the chip — it comes back on remount, since the condition genuinely

@@ -111,11 +111,12 @@ export const rowArrangementConfigSchema = ConfigurationSchema(
      * #slot tree
      * The dendrogram beside the rows, a [RowTree](../rowtree): newick, or
      * `{ newick, provenance }` where a clustering run wrote it beside the
-     * order it produced. A reorder that moves a row drops it. Whether it
-     * draws is `rows.axis.tree`. The rows follow the tree's leaves, then
-     * `rows.sort` for any rows the tree lacks; a supplied tree rotates
-     * towards `rows.sort`, so a `sort` also decides which way each clade
-     * faces.
+     * order it produced, which a reorder that moves a row drops. Whether it
+     * draws is `rows.axis.tree`. The rows follow a supplied tree's leaves,
+     * then `rows.sort` for any rows the tree lacks, and the tree turns at its
+     * nodes towards `rows.sort`. A `sort` that splits a clade places the rows
+     * itself, and the tree hides until the order is reset. A leaf with no row
+     * is left out, and a sample's leaf forks over its haplotype rows.
      */
     tree: rowTreeConfigSchema,
     /**

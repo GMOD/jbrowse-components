@@ -1,365 +1,298 @@
 import { quoteName } from '@gmod/hclust'
-import { parseNewick } from '@gmod/newick'
+import { parseNewick, preorder } from '@gmod/newick'
 
-import {
-  eachAfter,
-  hasIncrementalBranchLengths,
-  hierarchy,
-} from './hierarchy.ts'
-
-import type { HierarchyNode } from './hierarchy.ts'
 import type { NewickNode } from '@gmod/newick'
 
+/** A newick string read once: its tree, or why it has none. */
+export type NewickRead =
+  | { tree: NewickNode; problem?: undefined }
+  | { tree?: undefined; problem: string }
+
+// The parser reads an unclosed tree as far as it goes and throws a TypeError
+// for a `)` too many, so the brackets are counted here, past the quoted names
+// and bracketed comments it skips.
+function bracketProblem(newick: string) {
+  const bare = newick.replaceAll(/'(?:[^']|'')*'|\[[^\]]*\]/g, '')
+  let depth = 0
+  for (const c of bare) {
+    depth += c === '(' ? 1 : c === ')' ? -1 : 0
+    if (depth < 0) {
+      return 'it closes a bracket it never opened'
+    }
+  }
+  return depth > 0
+    ? 'it opens a bracket it never closes'
+    : bare.includes("'")
+      ? 'it opens a quoted name it never closes'
+      : bare.includes('(') || bare.includes(';')
+        ? undefined
+        : 'it has no brackets, so it is a name or a path rather than a tree'
+}
+
 /**
- * Rotate a tree towards a declared leaf order, the way ggtree's `rotate` /
- * `flip` turn a clade without changing what it says: at every internal node the
- * children are ordered by the earliest `domain` index among their leaves, and
- * children holding no listed leaf keep the order they were written in.
+ * The tree `newick` spells, or what is wrong with it. Whatever takes a newick
+ * from a config or a file reads it through here, and rewrites the tree after.
+ */
+export function readNewick(newick: string): NewickRead {
+  const problem = bracketProblem(newick)
+  if (problem) {
+    return { problem }
+  }
+  const tree = parseNewick(newick)
+  // a number after a bracket that is no merge height is a support value, which
+  // the grammar has as the node's name
+  return {
+    tree: lengthsOf(tree)
+      ? tree
+      : parseNewick(newick, { postParenNumeric: 'name' }),
+  }
+}
+
+/** `problem` as a line naming what holds the newick, a setting or a file. */
+export function newickNotice(where: string, problem: string) {
+  return `${where} does not read as newick: ${problem}`
+}
+
+/**
+ * A value for `tree` built from its leaves up, which every rewrite of a tree
+ * is: `leaf` gives a leaf's, and `fork` a node's from its children's, in order.
+ * It changes nothing in `tree`, whose parse is cached.
+ *
+ * Iterative, as every walk here: a single-linkage dendrogram is a caterpillar
+ * as deep as it has leaves, and recursion throws past about 5000. A child's
+ * value is let go once its parent has it, since keeping every string
+ * `writeNewick` builds is quadratic.
+ */
+export function foldTree<T>(
+  tree: NewickNode,
+  leaf: (node: NewickNode) => T,
+  fork: (node: NewickNode, children: T[]) => T,
+): T {
+  const values = new Map<NewickNode, T>()
+  for (const node of preorder(tree).reverse()) {
+    values.set(
+      node,
+      node.children?.length
+        ? fork(
+            node,
+            node.children.map(child => {
+              const value = values.get(child)!
+              values.delete(child)
+              return value
+            }),
+          )
+        : leaf(node),
+    )
+  }
+  return values.get(tree)!
+}
+
+/** The leaves left to right, which is row order. */
+export function leavesOf(tree: NewickNode): NewickNode[] {
+  // `preorder` visits a node's last child first
+  return preorder(tree)
+    .filter(node => !node.children?.length)
+    .reverse()
+}
+
+/** The names of the leaves that have one, left to right. */
+export function leafNames(tree: NewickNode): string[] {
+  return leavesOf(tree).flatMap(({ name }) =>
+    name === undefined ? [] : [name],
+  )
+}
+
+/**
+ * How a tree's numbers read. Newick's `length` means two things depending on
+ * who wrote the tree, and the two need opposite layouts:
+ *
+ * - `branch`, `(A:0.1,B:0.2)`: a branch's length, summed from the root. What a
+ *   `.nh` carries, and `@gmod/hclust` from v5 on.
+ * - `height`, `(A,B)1.5`: a merge's height, counted down from the root. The
+ *   number sits in the node's label slot, which `@gmod/hclust` wrote through
+ *   v4, and a session saved back then still holds one.
+ *
+ * A leaf carrying a length is the tell, since the label slot follows a `)` and
+ * a leaf has none. Support values fill that slot too, and no merge stands
+ * higher than the one above it: `(((a,b)100,c)60,d)` is a topology with no
+ * lengths. Undefined for one of those, and for a tree of zeros.
+ */
+export function lengthsOf(tree: NewickNode): 'branch' | 'height' | undefined {
+  const nodes = preorder(tree)
+  // hclust v3 wrote four decimals, and could round a merge under the one below
+  const under = (child: number, height: number) => child <= height + 2e-4
+  return !nodes.some(node => (node.length ?? 0) > 0)
+    ? undefined
+    : nodes.some(node => !node.children?.length && node.length !== undefined)
+      ? 'branch'
+      : nodes.every(
+            ({ children, length }) =>
+              !children?.length ||
+              (length !== undefined &&
+                children.every(child => under(child.length ?? 0, length))),
+          )
+        ? 'height'
+        : undefined
+}
+
+/**
+ * `tree` turned towards `order`, the way ggtree's `rotate` and `flip` turn a
+ * clade without changing what it says: at every node the children are ordered
+ * by the earliest `order` index among their leaves, and children holding no
+ * listed leaf keep the order they were written in.
  *
  * A phylogeny fixes its leaf order only up to a rotation at each node, so the
- * result is the same tree drawn differently — never a reordering of the rows
- * against it. The domain is therefore a preference rather than a placement:
- * `['B','C','D']` on `((A,B),(C,D))` gives `B,A,C,D`, because A rides with B.
- *
- * Nothing is sorted in place. The parsed tree is cached per Newick string, so
- * an in-place sort would compound across domain changes and leave an unlisted
- * clade unable to return to file order. Every node on the path to a moved child
- * is rebuilt; the rest are shallow copies.
- *
- * Iterative, like every traversal beside it: a dendrogram can be a caterpillar
- * whose depth is its leaf count, and recursion throws past about 5000 tips.
+ * order is a preference rather than a placement: `['B','C','D']` on
+ * `((A,B),(C,D))` gives `B,A,C,D`, because A rides with B.
  */
-export function rotateNewickByDomain(
-  node: NewickNode,
-  domain: readonly string[],
+export function rotateTree(
+  tree: NewickNode,
+  order: readonly string[],
 ): NewickNode {
-  const rank = new Map<string, number>()
-  for (const [i, name] of domain.entries()) {
+  const rank = new Map<string | undefined, number>()
+  for (const [i, name] of order.entries()) {
     if (!rank.has(name)) {
       rank.set(name, i)
     }
   }
-  const unlisted = domain.length
-  const preorder = newickPreorder(node)
-  const rotated = new Map<NewickNode, NewickNode>()
-  const earliest = new Map<NewickNode, number>()
-  for (let i = preorder.length - 1; i >= 0; i--) {
-    const n = preorder[i]!
-    if (n.children?.length) {
-      const children = [...n.children].sort(
-        (a, b) => earliest.get(a)! - earliest.get(b)!,
-      )
-      earliest.set(n, earliest.get(children[0]!)!)
-      rotated.set(n, { ...n, children: children.map(c => rotated.get(c)!) })
-    } else {
-      earliest.set(
-        n,
-        (n.name === undefined ? undefined : rank.get(n.name)) ?? unlisted,
-      )
-      rotated.set(n, { ...n })
-    }
-  }
-  return rotated.get(node)!
-}
-
-/**
- * Every node under `node`, each before its descendants, so a walk backwards
- * meets every child before its parent and can build bottom-up. Iterative for
- * the reason {@link rotateNewickByDomain} is.
- */
-export function newickPreorder<N extends { children?: N[] }>(node: N) {
-  const preorder: N[] = []
-  const stack = [node]
-  while (stack.length > 0) {
-    const n = stack.pop()!
-    preorder.push(n)
-    if (n.children) {
-      for (const child of n.children) {
-        stack.push(child)
+  return foldTree(
+    tree,
+    node => ({ node, first: rank.get(node.name) ?? order.length }),
+    (node, children) => {
+      const turned = children.toSorted((a, b) => a.first - b.first)
+      return {
+        node: { ...node, children: turned.map(child => child.node) },
+        first: turned[0]!.first,
       }
-    }
-  }
-  return preorder
+    },
+  ).node
 }
 
 /**
- * Leaf names left to right, which is row order — so the traversal order is the
- * contract. Iterative for the reason {@link rotateNewickByDomain} is.
+ * Whether `tree` lists the names of `order` that it holds in `order`'s order.
+ * Asked of a tree `rotateTree` turned towards `order`, it is whether any
+ * rotation of the tree does.
  */
-export function newickLeafNames(node: NewickNode): string[] {
-  const names: string[] = []
-  const stack = [node]
-  while (stack.length > 0) {
-    const n = stack.pop()!
-    if (n.children?.length) {
-      for (let i = n.children.length - 1; i >= 0; i--) {
-        stack.push(n.children[i]!)
-      }
-    } else if (n.name !== undefined) {
-      names.push(n.name)
+export function treeLists(tree: NewickNode, order: readonly string[]) {
+  const place = new Map<string, number>()
+  for (const [i, name] of leafNames(tree).entries()) {
+    if (!place.has(name)) {
+      place.set(name, i)
     }
   }
-  return names
+  let last = -1
+  for (const name of new Set(order)) {
+    const at = place.get(name)
+    if (at !== undefined) {
+      if (at < last) {
+        return false
+      }
+      last = at
+    }
+  }
+  return true
+}
+
+/** `tree` with each leaf renamed; a leaf written bare has no name to hand. */
+export function renameLeaves(
+  tree: NewickNode,
+  rename: (name: string | undefined) => string | undefined,
+): NewickNode {
+  return foldTree<NewickNode>(
+    tree,
+    node => ({ ...node, name: rename(node.name) }),
+    (node, children) => ({ ...node, children }),
+  )
 }
 
 /**
- * Serialize a parsed tree back to Newick — the inverse of `parseNewick`, for
- * the one thing that rewrites a tree rather than reading it: rotating a
- * clustering run's dendrogram towards the config `domain` before it is stored.
+ * `tree` with each leaf standing for its rows, `rowsOf` its name: renamed to
+ * the one row, or a fork over the several, as a sample leaf stands for its
+ * haplotype rows and a species leaf for the species and its second copy. The
+ * rows join where the leaf did and split at no height. A row another leaf names
+ * is that leaf's own, and a leaf with no row stays as it is.
+ */
+export function leavesToRows(
+  tree: NewickNode,
+  rowsOf: (leaf: string) => readonly string[],
+): NewickNode {
+  const named = new Set(leafNames(tree))
+  const branches = leavesOf(tree).some(leaf => leaf.length !== undefined)
+  const rowsFor = (leaf: string) =>
+    rowsOf(leaf).filter(row => row === leaf || !named.has(row))
+  return foldTree<NewickNode>(
+    tree,
+    node => {
+      const rows = node.name === undefined ? [] : rowsFor(node.name)
+      return rows.length > 1
+        ? {
+            length: node.length ?? 0,
+            children: rows.map(name =>
+              branches ? { name, length: 0 } : { name },
+            ),
+          }
+        : { ...node, name: rows[0] ?? node.name }
+    },
+    (node, children) => ({ ...node, children }),
+  )
+}
+
+/**
+ * `tree` cut to the leaves `keep` names, the topology among them kept and a
+ * node left with one child collapsed into it; undefined where it keeps none.
+ *
+ * Only branch lengths add up as a node collapses. A merge height is the
+ * node's own, and adding it to a bare leaf would turn the whole tree into one
+ * with branch lengths (`lengthsOf`).
+ */
+export function cutTree(
+  tree: NewickNode,
+  keep: ReadonlySet<string>,
+): NewickNode | undefined {
+  const branches = lengthsOf(tree) === 'branch'
+  return foldTree<NewickNode | undefined>(
+    tree,
+    node => (node.name !== undefined && keep.has(node.name) ? node : undefined),
+    (node, cut) => {
+      const children = cut.filter(child => child !== undefined)
+      const [only] = children
+      return children.length > 1
+        ? { ...node, children }
+        : only && branches
+          ? { ...only, length: (only.length ?? 0) + (node.length ?? 0) }
+          : only
+    },
+  )
+}
+
+/**
+ * `tree` as newick, which `parseNewick` reads back to it.
  *
  * **Escaping is `quoteName`'s**, imported rather than restated. A leaf name is
  * an arbitrary string out of somebody's data file, and one holding a `(` or a
- * `,` written bare IS grammar — it parses back as a different tree, silently.
- * Two implementations of that rule are two chances to disagree with the parser.
+ * `,` written bare is grammar: it parses back as a different tree, silently.
  *
- * Both `length` encodings survive, because reading either as the other inverts
- * the tree. A leaf carrying a length is the tell for the incremental form
- * (`(A:0.1,B:0.2)`, what hclust writes from v5 and what a `.nh` carries), and
- * the absolute merge height hclust v4 wrote into the label slot (`(A,B)1.5`)
- * goes back there — writing it as `:1.5` would add the first `:` in the string
- * and flip the whole tree onto the cumulative layout.
- *
- * Iterative and dropping each subtree's string as it folds into its parent, for
- * the reasons `toNewick` states: a caterpillar is deep enough to overflow the
- * stack, and holding every intermediate string is quadratic.
+ * Both readings of `length` survive (`lengthsOf`): a merge height goes back in
+ * the label slot, since writing it as `:1.5` would add the first `:` in the
+ * string and turn the whole tree into one with branch lengths.
  */
-export function writeNewick(node: NewickNode): string {
-  const preorder = newickPreorder(node)
-  const incremental = preorder.some(
-    n => !n.children?.length && n.length !== undefined,
-  )
-  const rendered = new Map<NewickNode, string>()
-  for (let i = preorder.length - 1; i >= 0; i--) {
-    const n = preorder[i]!
-    const name = n.name === undefined ? '' : quoteName(n.name) || "''"
-    const length =
-      n.length === undefined ? '' : incremental ? `:${n.length}` : `${n.length}`
-    if (n.children?.length) {
-      const parts = n.children.map(c => {
-        const s = rendered.get(c)!
-        rendered.delete(c)
-        return s
-      })
-      rendered.set(n, `(${parts.join(',')})${name}${length}`)
-    } else {
-      rendered.set(n, `${name}${length}`)
-    }
-  }
-  return `${rendered.get(node)!};`
+export function writeNewick(tree: NewickNode): string {
+  const branches = leavesOf(tree).some(leaf => leaf.length !== undefined)
+  const label = ({ name, length }: NewickNode) =>
+    `${name === undefined ? '' : quoteName(name) || "''"}${
+      length === undefined ? '' : `${branches ? ':' : ''}${length}`
+    }`
+  return `${foldTree(
+    tree,
+    label,
+    (node, children) => `(${children.join(',')})${label(node)}`,
+  )};`
 }
 
-/**
- * `newick` with each leaf renamed by `rename`, its shape and its lengths, in
- * either encoding, kept. A leaf written bare has no name, and `rename` is
- * handed undefined for it.
- */
+/** `newick` with each leaf renamed, for a tree kept as text. */
 export function renameNewickLeaves(
   newick: string,
   rename: (name: string | undefined) => string | undefined,
 ) {
-  const root = parseNewick(newick)
-  for (const n of newickPreorder(root)) {
-    if (!n.children?.length) {
-      n.name = rename(n.name)
-    }
-  }
-  return writeNewick(root)
-}
-
-function findSubtree<T extends NewickNode>(
-  root: HierarchyNode<T>,
-  filterSet: Set<string>,
-): HierarchyNode<T> | undefined {
-  // Single post-order pass: at each node track (leaf-name count below,
-  // whether all those names are in filterSet). The first node whose count
-  // equals filterSet.size and is fully contained is the unique match
-  // (descendants have strictly fewer leaves).
-  //
-  // `eachAfter` rather than a recursive walk for the reason every traversal in
-  // this package is iterative: a single-linkage dendrogram is a caterpillar
-  // whose depth is its leaf count. It visits a node only after all of its
-  // descendants, so the first match is still the deepest one — which is what
-  // picks the clade itself over an ancestor that adds only unnamed leaves.
-  const below = new Map<HierarchyNode<T>, { count: number; allIn: boolean }>()
-  let found: HierarchyNode<T> | undefined
-  eachAfter(root, (n: HierarchyNode<T>) => {
-    if (n.children?.length) {
-      let count = 0
-      let allIn = true
-      for (const child of n.children) {
-        const r = below.get(child)!
-        count += r.count
-        if (!r.allIn) {
-          allIn = false
-        }
-      }
-      below.set(n, { count, allIn })
-      if (!found && allIn && count === filterSet.size) {
-        found = n
-      }
-    } else {
-      const { name } = n.data
-      below.set(
-        n,
-        name === undefined
-          ? { count: 0, allIn: true }
-          : { count: 1, allIn: filterSet.has(name) },
-      )
-    }
-  })
-  return found
-}
-
-// Parse a Newick string and build a hierarchy, without applying a filter.
-// Kept separate from treeOfLeaves so MST can cache them independently —
-// changing the focus re-runs only the traversal, not the parser.
-//
-// `domain` rotates the tree towards a declared leaf order
-// (`rotateNewickByDomain`); empty leaves it as written.
-//
-// `forksOf` names the rows a leaf stands for where none of them is the leaf
-// itself, as a sample leaf stands for its haplotype rows: the leaf becomes a
-// zero-length fork over them (`forkLeaves`), after the rotation, since the
-// domain names the leaf rather than the rows it forks into.
-export function buildTree(
-  newick: string,
-  domain: readonly string[] = [],
-  forksOf?: (leaf: string) => readonly string[] | undefined,
-): HierarchyNode<NewickNode> {
-  const rotated = rotateNewickByDomain(parseNewick(newick), domain)
-  return hierarchy<NewickNode>(
-    forksOf ? forkLeaves(rotated, forksOf) : rotated,
-    d => d.children,
-  )
-}
-
-function forkOf(
-  leaf: NewickNode,
-  rows: readonly string[],
-  incremental: boolean,
-): NewickNode {
-  return incremental
-    ? {
-        length: leaf.length ?? 0,
-        children: rows.map(name => ({ name, length: 0 })),
-      }
-    : { length: 0, children: rows.map(name => ({ name })) }
-}
-
-/**
- * `root` with each leaf `forksOf` names rows for replaced by a fork over those
- * rows, in the order given, at zero length: the rows join where the leaf did,
- * and split at no height. Iterative, as every traversal here, since a
- * single-linkage tree is as deep as it has leaves. Replaces nodes in place, so
- * it takes a tree no one else holds, as a fresh parse is.
- */
-function forkLeaves(
-  root: NewickNode,
-  forksOf: (leaf: string) => readonly string[] | undefined,
-): NewickNode {
-  const leafNodes: NewickNode[] = []
-  const stack = [root]
-  while (stack.length) {
-    const node = stack.pop()!
-    if (node.children?.length) {
-      stack.push(...node.children)
-    } else {
-      leafNodes.push(node)
-    }
-  }
-  const incremental = leafNodes.some(leaf => leaf.length !== undefined)
-  const forked = (node: NewickNode) => {
-    const rows =
-      node.children?.length || node.name === undefined
-        ? undefined
-        : forksOf(node.name)
-    return rows?.length ? forkOf(node, rows, incremental) : node
-  }
-  const walk = [root]
-  while (walk.length) {
-    const node = walk.pop()!
-    if (node.children) {
-      // walked before the forks go in: a fork may hold a row of its leaf's name
-      walk.push(...node.children)
-      node.children = node.children.map(forked)
-    }
-  }
-  return forked(root)
-}
-
-// Prune a Newick-shaped tree down to just the leaves in `keep`, preserving the
-// topology among them. Internal nodes left with a single child are collapsed
-// into that child so the result has no spurious unary nodes. Returns undefined
-// if no kept leaf is below `node`.
-//
-// Unlike `findSubtree` (which only matches a single monophyletic clade), this
-// works for any leaf set — e.g. a scattered hand-picked species selection — so
-// the rendered dendrogram always matches the visible rows rather than falling
-// back to the full tree.
-//
-// `incrementalLengths` says which of the two `length` encodings the tree uses
-// (see `hasIncrementalBranchLengths`). Only incremental lengths add up when a
-// node collapses. In the absolute form — a merge height, from hclust v4 and the
-// saved sessions that still carry it — summing invents a depth the child never
-// had, and because that form leaves leaves bare, handing one a `length` flips
-// the whole tree onto the cumulative phylogram layout.
-export function pruneNewickToLeaves(
-  node: NewickNode,
-  keep: Set<string>,
-  incrementalLengths = true,
-): NewickNode | undefined {
-  // Built bottom-up on the raw newick data rather than a HierarchyNode: each
-  // node's replacement only once every child's is known.
-  const order = newickPreorder(node)
-  const pruned = new Map<NewickNode, NewickNode | undefined>()
-  for (let i = order.length - 1; i >= 0; i--) {
-    const n = order[i]!
-    if (n.children?.length) {
-      const children = n.children.flatMap(c => {
-        const p = pruned.get(c)
-        return p ? [p] : []
-      })
-      pruned.set(
-        n,
-        children.length === 0
-          ? undefined
-          : children.length === 1
-            ? incrementalLengths
-              ? {
-                  ...children[0]!,
-                  length: (children[0]!.length ?? 0) + (n.length ?? 0),
-                }
-              : children[0]!
-            : { ...n, children },
-      )
-    } else {
-      pruned.set(n, n.name !== undefined && keep.has(n.name) ? n : undefined)
-    }
-  }
-  return pruned.get(node)
-}
-
-// Narrow a tree to the leaves named. A list that names exactly one
-// clade's leaves descends into that clade (the monophyletic case, e.g. clicking
-// an internal node); any other leaf set is pruned to those leaves with the
-// topology preserved. Returns the original root when none are named or no
-// kept leaf remains.
-export function treeOfLeaves(
-  root: HierarchyNode<NewickNode>,
-  names: readonly string[] | undefined,
-): HierarchyNode<NewickNode> {
-  if (!names?.length) {
-    return root
-  }
-  const filterSet = new Set(names)
-  const monophyletic = findSubtree(root, filterSet)
-  if (monophyletic) {
-    return monophyletic
-  }
-  const pruned = pruneNewickToLeaves(
-    root.data,
-    filterSet,
-    hasIncrementalBranchLengths(root),
-  )
-  return pruned ? hierarchy<NewickNode>(pruned, d => d.children) : root
+  return writeNewick(renameLeaves(parseNewick(newick), rename))
 }

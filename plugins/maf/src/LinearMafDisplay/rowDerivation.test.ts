@@ -1,4 +1,4 @@
-import { getLeafNames } from '@jbrowse/tree-sidebar'
+import { leafNames } from '@jbrowse/tree-sidebar'
 
 import { testWireRegionData } from '../LinearMafGetAlignmentDataRpc/mafWire.fixture.ts'
 import { emptyMafCoverage } from './components/coverage.fixture.ts'
@@ -89,7 +89,7 @@ function derived(display: Display) {
     drawnRows: display.drawnRows.map(row),
     arrangedRows: display.arrangedRows.map(row),
     rowTree: display.rowTree,
-    treeLeaves: display.root && getLeafNames(display.root),
+    treeLeaves: display.root && leafNames(display.root),
     treeDrawn: display.hierarchy !== undefined,
     rowNarrowingKey: display.rowNarrowingKey,
     rpcProps: display.rpcProps(),
@@ -116,7 +116,7 @@ test('a declared order leads with no tree', () => {
   expect(derived(loaded({ domain: ['mm10', 'panTro4'] }))).toMatchSnapshot()
 })
 
-test('a reorder no rotation of the supplied tree produces drops it, and a reset restores it', () => {
+test('a reorder no rotation of the supplied tree produces hides it, and a reset restores it', () => {
   const display = loaded({ tree: true, domain: ['mm10'] })
   const [mm10, hg38, panTro4] = display.arrangedRows
   display.setRowOrder([hg38!, mm10!, panTro4!])

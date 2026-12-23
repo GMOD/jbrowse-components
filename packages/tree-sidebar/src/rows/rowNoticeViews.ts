@@ -5,6 +5,7 @@ import {
 import { compareStructural } from 'mobx'
 
 import { rowAnnotationNotices } from '../color/rowAnnotationNotices.ts'
+import { newickNotice } from '../tree/newick.ts'
 import { baseRows, liveRows, present } from './baseRows.ts'
 import {
   filteredRows,
@@ -42,6 +43,8 @@ export interface RowNoticeHost<S extends Row> extends BaseRowsHost {
   rowAnnotationDeals: readonly RowAnnotationDeal[]
   rowColumnLabels: readonly string[]
   height: number
+  storedRowTree: string | undefined
+  treeRead: { problem?: string }
 }
 
 /**
@@ -175,12 +178,32 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
     },
     /**
      * #getter
+     * A line for a tree that does not read as newick, which then arranges
+     * nothing.
+     */
+    get rowTreeNotices(): string[] {
+      const { problem } = self.treeRead
+      return problem
+        ? [
+            newickNotice(
+              self.storedRowTree ? 'rows.tree' : 'The guide tree',
+              problem,
+            ),
+          ]
+        : []
+    },
+    /**
+     * #getter
      * The lines on what the rows settings leave, whatever draws them:
-     * `rowBandingNotices`, then `rowNarrowingNotices`. A tables export
-     * warns with these.
+     * `rowTreeNotices`, `rowBandingNotices`, then `rowNarrowingNotices`. A
+     * tables export warns with these.
      */
     get rowSettingNotices(): string[] {
-      return [...this.rowBandingNotices, ...this.rowNarrowingNotices]
+      return [
+        ...this.rowTreeNotices,
+        ...this.rowBandingNotices,
+        ...this.rowNarrowingNotices,
+      ]
     },
     /**
      * #getter

@@ -7,6 +7,8 @@ import {
 } from '@gmod/newick'
 import { alpha } from '@jbrowse/core/ui/palette'
 
+import { foldTree, leavesOf, lengthsOf } from './newick.ts'
+
 import type { RowBand } from '../rows/bandRows.ts'
 import type {
   HierarchyNode as CoreHierarchyNode,
@@ -66,8 +68,9 @@ export const TREE_LEFT_PAD = 2
 // Its traversals are iterative: a dendrogram out of single-linkage clustering is
 // a caterpillar, whose depth is its leaf count, and a recursive traversal
 // throws RangeError past about 5000 tips. Everything below this point is
-// dendrogram layout, which is ours.
-export { descendants, eachAfter, leaves, links }
+// dendrogram layout, which is ours: a tree is a `NewickNode`, and a hierarchy
+// is where one is drawn.
+export { descendants, leaves, links }
 
 // the shared node plus the coordinates clusterLayout writes onto it. The
 // traversals are generic over the node type, so they hand this one back rather
@@ -79,15 +82,6 @@ export interface HierarchyNode<T> extends CoreHierarchyNode<T> {
   y?: number
 }
 
-// declares the wider return type so the x/y writes below typecheck; every added
-// field is optional, so no cast is needed
-export function hierarchy<T>(
-  data: T,
-  childrenAccessor: (d: T) => T[] | undefined | null,
-): HierarchyNode<T> {
-  return coreHierarchy(data, childrenAccessor)
-}
-
 export interface PositionedHierarchyNode<T> extends HierarchyNode<T> {
   x: number
   y: number
@@ -97,29 +91,10 @@ export interface PositionedHierarchyNode<T> extends HierarchyNode<T> {
   forestRoot?: true
 }
 
-// Structural copy sharing `data` but with fresh node objects, so laying out a
-// clone never mutates the input tree. Iterative for the same reason the shared
-// traversals are: the copy is as deep as the tree it copies.
-function cloneHierarchy<T>(root: HierarchyNode<T>): HierarchyNode<T> {
-  const copyOf = (node: HierarchyNode<T>, parent: HierarchyNode<T> | null) => ({
-    data: node.data,
-    children: null,
-    parent,
-    depth: node.depth,
-    height: node.height,
-  })
-  const copiedRoot: HierarchyNode<T> = copyOf(root, null)
-  const stack = [{ source: root, copy: copiedRoot }]
-  while (stack.length > 0) {
-    const { source, copy } = stack.pop()!
-    if (source.children) {
-      copy.children = source.children.map(child => copyOf(child, copy))
-      for (const [i, child] of source.children.entries()) {
-        stack.push({ source: child, copy: copy.children[i]! })
-      }
-    }
-  }
-  return copiedRoot
+// Fresh nodes over `tree`, so laying one out writes on nothing a memoized getter
+// holds, and a relayout is a new object MobX sees.
+function hierarchyOf(tree: NewickNode): HierarchyNode<NewickNode> {
+  return coreHierarchy(tree, node => node.children)
 }
 
 function placeLeaves<T>(
@@ -141,26 +116,20 @@ function placeLeaves<T>(
   })
 }
 
-export function clusterLayout<T extends { length?: number }>(
-  root: HierarchyNode<T>,
+export function clusterLayout(
+  tree: NewickNode,
   sizeX: number,
   sizeY: number,
   showBranchLength = false,
   // the row the first leaf stands on, fractional where the rows start part way
   // down the box the tree draws in
   firstRow = 0,
-): PositionedHierarchyNode<T> {
-  // Lay out a fresh copy rather than mutating `root` in place. Callers derive
-  // `root` from a memoized tree (parsed once per newick), so mutating it both
-  // corrupts that cache and — because the returned reference then never changes
-  // — leaves MobX values derived from the layout stale when sizeX/sizeY change
-  // (the hit-test spatial index would keep the row height it was first built
-  // with, so hovering the tree misses after a shift+scroll row resize).
-  const laid = cloneHierarchy(root)
+): PositionedHierarchyNode<NewickNode> {
+  const laid = hierarchyOf(tree)
   const n = leaves(laid).length
   placeLeaves(laid, firstRow, n > 0 ? sizeX / n : 0)
   placeDepths([laid], sizeY, showBranchLength)
-  return laid as unknown as PositionedHierarchyNode<T>
+  return laid as PositionedHierarchyNode<NewickNode>
 }
 
 /**
@@ -172,7 +141,7 @@ export function clusterLayout<T extends { length?: number }>(
  * bands being bare leaves.
  */
 export function bandForestLayout(
-  clades: readonly { clade: HierarchyNode<NewickNode>; start: number }[],
+  clades: readonly { clade: NewickNode; start: number }[],
   rowHeight: number,
   sizeY: number,
   showBranchLength = false,
@@ -181,9 +150,9 @@ export function bandForestLayout(
     return undefined
   }
   const laid = clades.map(({ clade, start }) => {
-    const copy = cloneHierarchy(clade)
-    placeLeaves(copy, start, rowHeight)
-    return copy
+    const placed = hierarchyOf(clade)
+    placeLeaves(placed, start, rowHeight)
+    return placed
   })
   placeDepths(laid, sizeY, showBranchLength)
   const root: HierarchyNode<NewickNode> & { forestRoot: true } = {
@@ -209,38 +178,36 @@ export function bandForestLayout(
  * - Cladogram: by depth-to-leaf, `node.height`, root at the left inset and
  *   every leaf at the right edge regardless of balance, as ape::plot.phylo
  *   draws; depth-from-root would leave shallow leaves dangling short of the
- *   row labels. Also the fallback for a tree with no lengths at all, which has
- *   no phylogram to show.
- * - Incremental lengths (phylo): each node at its cumulative root distance,
- *   so leaves land at their true distance and the right edge is ragged. A
- *   root's own `length` is a stem up to an absent parent and counts for
- *   nothing.
- * - Absolute merge heights (hclust v4 and earlier): root at the left inset,
- *   leaves at the right edge, a merge at its height's fraction, as R's
- *   `plot.hclust` places it. A dendrogram written as `:` lengths lands on the
- *   same picture, because every leaf of one sits at the same distance from the
- *   root.
+ *   row labels. Also the fallback for a tree with no lengths at all
+ *   (`lengthsOf`), which has no phylogram to show.
+ * - Branch lengths (phylo): each node at its cumulative root distance, so
+ *   leaves land at their true distance and the right edge is ragged. A root's
+ *   own `length` is a stem up to an absent parent and counts for nothing.
+ * - Merge heights (hclust v4 and earlier): root at the left inset, leaves at
+ *   the right edge, a merge at its height's fraction, as R's `plot.hclust`
+ *   places it. A dendrogram written as `:` lengths lands on the same picture,
+ *   because every leaf of one sits at the same distance from the root.
  */
-function placeDepths<T extends { length?: number }>(
-  trees: readonly HierarchyNode<T>[],
+function placeDepths(
+  trees: readonly HierarchyNode<NewickNode>[],
   sizeY: number,
   showBranchLength: boolean,
 ) {
-  if (showBranchLength && trees.some(t => maxNodeHeight(t) > 0)) {
-    if (trees.some(t => hasIncrementalBranchLengths(t))) {
-      const dists = trees.map(rootDistances)
-      const spans = dists.map(dist => largest(dist.values()))
-      const max = largest(spans)
-      for (const [i, dist] of dists.entries()) {
-        for (const [n, d] of dist) {
-          n.y = insetY(max === 0 ? 1 : (max - spans[i]! + d) / max, sizeY)
-        }
+  const lengths = showBranchLength ? trees.map(t => lengthsOf(t.data)) : []
+  if (lengths.includes('branch')) {
+    const dists = trees.map(rootDistances)
+    const spans = dists.map(dist => largest(dist.values()))
+    const max = largest(spans)
+    for (const [i, dist] of dists.entries()) {
+      for (const [n, d] of dist) {
+        n.y = insetY(max === 0 ? 1 : (max - spans[i]! + d) / max, sizeY)
       }
-    } else {
-      const max = largest(trees.map(t => maxNodeHeight(t)))
-      for (const n of trees.flatMap(t => descendants(t))) {
-        n.y = insetY(max === 0 ? 1 : 1 - (n.data.length ?? 0) / max, sizeY)
-      }
+    }
+  } else if (lengths.includes('height')) {
+    const nodes = trees.flatMap(t => descendants(t))
+    const max = largest(nodes.map(n => n.data.length ?? 0))
+    for (const n of nodes) {
+      n.y = insetY(1 - (n.data.length ?? 0) / max, sizeY)
     }
   } else {
     const max = largest(trees.map(t => t.height))
@@ -273,47 +240,10 @@ function insetY(fraction: number, sizeY: number) {
   return TREE_LEFT_PAD + fraction * (sizeY - TREE_LEFT_PAD)
 }
 
-// Largest `length` in the subtree, which is the tree's overall scale under
-// either encoding below: the root's merge height in the absolute form, the
-// longest single branch in the incremental one. Only ever compared against 0
-// (does this tree carry lengths at all) or used to normalize the absolute form,
-// so the two readings do not need telling apart here. A subtree-filtered root
-// need not hold the max, hence the full traversal.
-export function maxNodeHeight<T extends { length?: number }>(
-  node: HierarchyNode<T>,
-): number {
-  let max = 0
-  for (const n of descendants(node)) {
-    max = Math.max(max, n.data.length ?? 0)
-  }
-  return max
-}
-
-// Newick's `length` field means two different things depending on who wrote the
-// tree, and the two need opposite layouts:
-//
-//   incremental  `(A:0.1,B:0.2)` — branch length, summed from the root
-//   absolute     `(A,B)1.5`      — merge height, counted down from the root
-//
-// The absolute form is a bare number in the internal node's *label* slot, which
-// only a dendrogram writer produces: `@gmod/hclust` wrote it through v4, and a
-// session saved back then still holds one. Everything else — a MAF guide tree,
-// and hclust from v5 on — writes `:` lengths.
-//
-// A leaf carrying a length is the tell, because the absolute form has no slot
-// to give one: its numbers sit after a `)`, and a leaf has no `)`. Reading
-// either form as the other inverts the tree, landing the root (which carries no
-// length of its own) at the leaf edge.
-export function hasIncrementalBranchLengths<T extends { length?: number }>(
-  node: HierarchyNode<T>,
-): boolean {
-  return leaves(node).some(l => l.data.length !== undefined)
-}
-
 // Each node's summed branch length below `node`, whose own stem counts for
 // nothing.
-function rootDistances<T extends { length?: number }>(node: HierarchyNode<T>) {
-  const dist = new Map<HierarchyNode<T>, number>()
+function rootDistances(node: HierarchyNode<NewickNode>) {
+  const dist = new Map<HierarchyNode<NewickNode>, number>()
   const stack = [{ node, acc: 0 }]
   while (stack.length > 0) {
     const { node: n, acc } = stack.pop()!
@@ -351,14 +281,6 @@ export function renderTreeSVG<T>(hierarchy: PositionedHierarchyNode<T>) {
   return parts.join('')
 }
 
-export function getLeafNames<T extends NewickNode>(
-  node: HierarchyNode<T>,
-): string[] {
-  return leaves(node)
-    .map(l => l.data.name)
-    .filter((n): n is string => n !== undefined)
-}
-
 // True when focusing this subtree would hide nothing: the node already contains
 // every row on screen. The root always does, and clicking it is a natural "show
 // me everything" gesture — which is exactly the click that must not go through,
@@ -381,7 +303,7 @@ export function subtreeCoversEveryRow(
   return leafNames.length === rowCount
 }
 
-// True when `root`'s leaves are exactly `rowNames`, in the same order — i.e.
+// True when `tree`'s leaves are exactly `rows`' names, in the same order — i.e.
 // the tree still describes the rows the display is drawing.
 //
 // `clusterLayout` spaces the tree's own leaves evenly across the row axis, so
@@ -397,13 +319,13 @@ export function subtreeCoversEveryRow(
 // positioned covers all of them, and covers whatever the next one turns out to
 // be; bands ask it of each band's clade (`matchBandClades`).
 export function treeDescribesRows(
-  root: HierarchyNode<NewickNode>,
+  tree: NewickNode,
   rows: readonly { name: string }[],
 ): boolean {
-  const leafNodes = leaves(root)
+  const leafNodes = leavesOf(tree)
   return (
     leafNodes.length === rows.length &&
-    leafNodes.every((leaf, i) => leaf.data.name === rows[i]!.name)
+    leafNodes.every((leaf, i) => leaf.name === rows[i]!.name)
   )
 }
 
@@ -433,7 +355,7 @@ export function treeDescribesRows(
 // order, if the tree holds one, laid out on its own rows under a root that
 // draws nothing, so a band whose rows changed loses only its own dendrogram.
 export function computeClusterHierarchy(
-  root: HierarchyNode<NewickNode> | undefined,
+  tree: NewickNode | undefined,
   rows: readonly { name: string }[] | undefined,
   rowsContentHeight: number,
   treeAreaWidth: number,
@@ -441,11 +363,12 @@ export function computeClusterHierarchy(
   bands: readonly RowBand[] = [],
   firstRow = 0,
 ) {
-  if (!root || !rows?.length) {
+  // a lone leaf has no branch to draw, and a panel for it would cover the plot
+  if (!tree?.children?.length || !rows?.length) {
     return undefined
   }
   if (bands.length) {
-    const clades = matchBandClades(root, rows, bands)
+    const clades = matchBandClades(tree, rows, bands)
     return bandForestLayout(
       bands.flatMap(({ start }, i) => {
         const clade = clades[i]
@@ -456,9 +379,9 @@ export function computeClusterHierarchy(
       showBranchLength,
     )
   }
-  return treeDescribesRows(root, rows)
+  return treeDescribesRows(tree, rows)
     ? clusterLayout(
-        root,
+        tree,
         rowsContentHeight,
         treeAreaWidth,
         showBranchLength,
@@ -475,47 +398,42 @@ const NO_BAND = -1
  * every node with the band its leaves share and how many there are, so the
  * whole match is linear in the tree.
  */
-export function matchBandClades<T extends NewickNode>(
-  root: HierarchyNode<T>,
+export function matchBandClades(
+  tree: NewickNode,
   rows: readonly { name: string }[],
   bands: readonly RowBand[],
-): (HierarchyNode<T> | undefined)[] {
-  const bandOfRow = new Map<string, number>()
+): (NewickNode | undefined)[] {
+  const bandOfRow = new Map<string | undefined, number>()
   for (const [b, { start, end }] of bands.entries()) {
     for (let i = start; i < end; i++) {
       bandOfRow.set(rows[i]!.name, b)
     }
   }
-  const band = new Map<HierarchyNode<T>, number>()
-  const count = new Map<HierarchyNode<T>, number>()
-  const clades = bands.map((): HierarchyNode<T> | undefined => undefined)
-  eachAfter(root, (node: HierarchyNode<T>) => {
-    let b: number
-    let n: number
-    if (node.children?.length) {
-      b = band.get(node.children[0]!)!
-      n = 0
-      for (const child of node.children) {
-        n += count.get(child)!
-        if (band.get(child) !== b) {
-          b = NO_BAND
-        }
-      }
-    } else {
-      const { name } = node.data
-      b = (name === undefined ? undefined : bandOfRow.get(name)) ?? NO_BAND
-      n = 1
+  const clades = bands.map((): NewickNode | undefined => undefined)
+  const labelled = (node: NewickNode, band: number, count: number) => {
+    const rowsOf = bands[band]
+    if (rowsOf && count === rowsOf.end - rowsOf.start) {
+      clades[band] = node
     }
-    band.set(node, b)
-    count.set(node, n)
-    if (b >= 0 && n === bands[b]!.end - bands[b]!.start) {
-      clades[b] = node
-    }
-  })
+    return { band, count }
+  }
+  foldTree(
+    tree,
+    leaf => labelled(leaf, bandOfRow.get(leaf.name) ?? NO_BAND, 1),
+    (node, children) => {
+      const [first] = children
+      return labelled(
+        node,
+        children.every(child => child.band === first!.band)
+          ? first!.band
+          : NO_BAND,
+        children.reduce((sum, child) => sum + child.count, 0),
+      )
+    },
+  )
   return clades.map((clade, b) => {
-    const { start } = bands[b]!
-    return clade &&
-      leaves(clade).every((leaf, i) => leaf.data.name === rows[start + i]!.name)
+    const { start, end } = bands[b]!
+    return clade && treeDescribesRows(clade, rows.slice(start, end))
       ? clade
       : undefined
   })

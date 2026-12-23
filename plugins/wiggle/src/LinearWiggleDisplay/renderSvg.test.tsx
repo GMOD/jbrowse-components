@@ -14,8 +14,6 @@ import { renderSvg } from './renderSvg.tsx'
 import type { RenderSvgModel } from './renderSvg.tsx'
 import type {
   ClusterHierarchyNode,
-  ClusterNodeData,
-  HierarchyNode,
   SvgSidebarProps,
 } from '@jbrowse/tree-sidebar'
 import type React from 'react'
@@ -106,25 +104,11 @@ function makeRegionData() {
 // A two-leaf dendrogram positioned by the real layout, so SvgTreePath exercises
 // the same geometry the on-screen tree does.
 function makeHierarchy(): ClusterHierarchyNode {
-  const leaf = (name: string): HierarchyNode<ClusterNodeData> => ({
-    data: { name },
-    children: null,
-    parent: null,
-    depth: 1,
-    height: 0,
-  })
-  const a = leaf('a')
-  const b = leaf('b')
-  const root: HierarchyNode<ClusterNodeData> = {
-    data: { name: '' },
-    children: [a, b],
-    parent: null,
-    depth: 0,
-    height: 1,
-  }
-  a.parent = root
-  b.parent = root
-  return clusterLayout(root, 100, 40)
+  return clusterLayout(
+    { name: '', children: [{ name: 'a' }, { name: 'b' }] },
+    100,
+    40,
+  )
 }
 
 function makeModel(

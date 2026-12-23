@@ -1,10 +1,6 @@
 import { parseNewick } from '@gmod/newick'
 
-import {
-  newickLeafNames,
-  rotateNewickByDomain,
-  writeNewick,
-} from '../tree/newick.ts'
+import { leafNames, rotateTree, writeNewick } from '../tree/newick.ts'
 
 /**
  * Compose a clustering run's result with the config `domain`: the dendrogram is
@@ -34,9 +30,9 @@ export function rotateClusterRun<S extends { name: string }>({
   if (!domain.length || !tree) {
     return { order, tree }
   }
-  const rotated = rotateNewickByDomain(parseNewick(tree), domain)
+  const rotated = rotateTree(parseNewick(tree), domain)
   const indexByName = new Map(rows.map((r, i) => [r.name, i]))
-  const names = newickLeafNames(rotated)
+  const names = leafNames(rotated)
   const next = names.flatMap(name => {
     const idx = indexByName.get(name)
     return idx === undefined ? [] : [idx]

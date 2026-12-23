@@ -1,9 +1,9 @@
+import { parseNewick } from '@gmod/newick'
 import { TrackOverlayContext } from '@jbrowse/display-ui'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { observable, runInAction } from 'mobx'
 
 import { clusterLayout } from '../tree/hierarchy.ts'
-import { buildTree } from '../tree/newick.ts'
 import { buildSpatialIndex } from '../tree/spatialIndex.ts'
 import TreeSidebar from './TreeSidebar.tsx'
 import { SIDEBAR_HINT_LINE_PX } from './treeSidebarGeometry.ts'
@@ -117,7 +117,7 @@ describe('TreeSidebar', () => {
   })
 
   it('keeps the subtree menu open while the tree goes stale', () => {
-    const hierarchy = clusterLayout(buildTree('(a,b);'), 200, 80)
+    const hierarchy = clusterLayout(parseNewick('(a,b);'), 200, 80)
     const tree = observable.box<ClusterHierarchyNode | undefined>(hierarchy, {
       deep: false,
     })

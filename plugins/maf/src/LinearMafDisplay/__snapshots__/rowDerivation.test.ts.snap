@@ -879,7 +879,7 @@ exports[`a recolor over an adapter color, in place 1`] = `
 }
 `;
 
-exports[`a reorder no rotation of the supplied tree produces drops it, and a reset restores it 1`] = `
+exports[`a reorder no rotation of the supplied tree produces hides it, and a reset restores it 1`] = `
 {
   "arrangedRows": [
     {
@@ -917,7 +917,7 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
   ],
   "rowArrangementIsCustom": true,
   "rowNarrowingKey": undefined,
-  "rowTree": undefined,
+  "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
       "count": {
@@ -940,7 +940,7 @@ exports[`a reorder no rotation of the supplied tree produces drops it, and a res
 }
 `;
 
-exports[`a reorder no rotation of the supplied tree produces drops it, and a reset restores it 2`] = `
+exports[`a reorder no rotation of the supplied tree produces hides it, and a reset restores it 2`] = `
 {
   "arrangedRows": [
     {
@@ -1314,7 +1314,6 @@ exports[`hiding the reference row prunes it from the rows and the tree 1`] = `
   },
   "treeDrawn": true,
   "treeLeaves": [
-    "hg38",
     "panTro4",
     "mm10",
   ],
@@ -1381,9 +1380,8 @@ exports[`hiding the reference row prunes it from the rows and the tree 2`] = `
       ],
     },
   },
-  "treeDrawn": true,
+  "treeDrawn": false,
   "treeLeaves": [
-    "hg38",
     "panTro4",
   ],
 }
@@ -1427,7 +1425,7 @@ exports[`sort at a column orders the rows by base and drops the supplied tree 1`
   ],
   "rowArrangementIsCustom": true,
   "rowNarrowingKey": undefined,
-  "rowTree": undefined,
+  "rowTree": "((hg38,panTro4),mm10);",
   "rpcProps": {
     "interbaseIndicators": {
       "count": {

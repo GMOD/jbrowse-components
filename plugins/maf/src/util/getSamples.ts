@@ -1,9 +1,13 @@
-import { parseNewick } from '@gmod/newick'
 import { readConfObject } from '@jbrowse/core/configuration'
 import { openLocation } from '@jbrowse/core/util/io'
 import { getSamplesTsvSources } from '@jbrowse/core/util/samplesTsv'
-import { writeNewick } from '@jbrowse/tree-sidebar'
-import { pruneNewickToLeaves } from '@jbrowse/tree-sidebar/newick'
+import {
+  cutTree,
+  leafNames,
+  newickNotice,
+  readNewick,
+  writeNewick,
+} from '@jbrowse/tree-sidebar/newick'
 
 import type { MafRow } from '../types.ts'
 import type { MafAdapterConfigModel } from './mafAdapterConfigSchemaFields.ts'
@@ -83,26 +87,11 @@ export function normalizeSamples(r: SampleConfig): MafRow[] {
  * Trimmed for the same reason config ids are: a leaf name is a sample id, and a
  * `.nh` written with a space after a comma carries it into the name, where it
  * matches no source token in the file.
- *
- * Iterative because the depth of a tree is not something a guide tree promises
- * to bound: recursion here threw RangeError past a few thousand tips, and it
- * threw during sample resolution, so it failed the whole track rather than one
- * drawing pass. Children are pushed in reverse so they pop left-first.
  */
 export function collectLeafNames(node: NewickNode) {
-  const acc: string[] = []
-  const stack = [node]
-  while (stack.length > 0) {
-    const n = stack.pop()!
-    if (n.children?.length) {
-      for (let i = n.children.length - 1; i >= 0; i--) {
-        stack.push(n.children[i]!)
-      }
-    } else if (n.name?.trim()) {
-      acc.push(n.name.trim())
-    }
-  }
-  return acc
+  return leafNames(node)
+    .map(name => name.trim())
+    .filter(name => name !== '')
 }
 
 /**
@@ -115,7 +104,7 @@ export function resolveSamplesFromTree(
   configSamples: MafRow[],
 ): MafRow[] {
   const overrides = new Map(configSamples.map(s => [s.name, s]))
-  return collectLeafNames(parseNewick(treeNewick)).map(
+  return collectLeafNames(readGuideTree(treeNewick)).map(
     name => overrides.get(name) ?? { name, label: name },
   )
 }
@@ -196,9 +185,17 @@ function mergeSamplesTsv(samples: MafRow[], rows: SamplesTsvRow[]): MafRow[] {
   })
 }
 
+function readGuideTree(treeNewick: string) {
+  const { tree, problem } = readNewick(treeNewick)
+  if (problem !== undefined) {
+    throw new Error(newickNotice('The guide tree (treeLocation)', problem))
+  }
+  return tree
+}
+
 function pruneTree(treeNewick: string, samples: MafRow[]) {
-  const pruned = pruneNewickToLeaves(
-    parseNewick(treeNewick),
+  const pruned = cutTree(
+    readGuideTree(treeNewick),
     new Set(samples.map(s => s.name)),
   )
   return pruned ? writeNewick(pruned) : undefined

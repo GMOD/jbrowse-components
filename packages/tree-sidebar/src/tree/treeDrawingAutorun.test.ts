@@ -1,15 +1,12 @@
+import { parseNewick } from '@gmod/newick'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   fillRectOps,
   recordingContext,
 } from '@jbrowse/render-core/marks/drawAgainstHit'
 
-import {
-  computeClusterHierarchy,
-  getLeafNames,
-  clusterLayout,
-} from './hierarchy.ts'
-import { buildTree } from './newick.ts'
+import { computeClusterHierarchy, clusterLayout } from './hierarchy.ts'
+import { leafNames } from './newick.ts'
 import { setupTreeDrawingAutorun } from './treeDrawingAutorun.ts'
 
 import type { ClusterHierarchyNode, HoveredTreeNode } from '../types.ts'
@@ -69,7 +66,7 @@ const Display = types
     get hierarchy(): ClusterHierarchyNode {
       return self.banded
         ? computeClusterHierarchy(
-            buildTree(nwk),
+            parseNewick(nwk),
             this.drawnRows,
             self.height,
             self.treeAreaWidth,
@@ -79,7 +76,7 @@ const Display = types
               { key: 'y', label: 'y', start: 2, end: 4 },
             ],
           )!
-        : clusterLayout(buildTree(nwk), self.height, self.treeAreaWidth)
+        : clusterLayout(parseNewick(nwk), self.height, self.treeAreaWidth)
     },
   }))
   .actions(self => ({
@@ -187,7 +184,7 @@ test('subtree hover highlights the rows as one rect at the resolved row height',
 
   // The root's first child is the (a,b) subtree: rows 0 and 1.
   const node = display.hierarchy.children![0]!
-  display.setHoveredTreeNode({ node, descendantNames: getLeafNames(node) })
+  display.setHoveredTreeNode({ node, descendantNames: leafNames(node.data) })
 
   expect(fillRects()).toEqual([[0, 0, 800, 20]])
 })
@@ -238,7 +235,7 @@ test('the hover mark follows the palette, and holds up in dark mode', () => {
 
   const node = display.hierarchy.children![0]!
   clearOps()
-  display.setHoveredTreeNode({ node, descendantNames: getLeafNames(node) })
+  display.setHoveredTreeNode({ node, descendantNames: leafNames(node.data) })
   const bandLight = lastBandFill()
 
   session.setMode('dark')
@@ -277,7 +274,7 @@ test('a relayout drops the hover mark until the pointer picks a node again', () 
   display.setMouseoverCanvasRef(document.createElement('canvas'))
   const hover = () => {
     const node = display.hierarchy.children![0]!
-    display.setHoveredTreeNode({ node, descendantNames: getLeafNames(node) })
+    display.setHoveredTreeNode({ node, descendantNames: leafNames(node.data) })
   }
   hover()
   clearOps()

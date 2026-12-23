@@ -10,7 +10,8 @@ import { Menu, MenuItem } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import { focusRows } from '../rows/focusRows.ts'
-import { getLeafNames, subtreeCoversEveryRow } from '../tree/hierarchy.ts'
+import { subtreeCoversEveryRow } from '../tree/hierarchy.ts'
+import { leafNames } from '../tree/newick.ts'
 import { pickTreeNode } from '../tree/spatialIndex.ts'
 import { RowFocusHint } from './RowFocusHint.tsx'
 import { StaleTreeHint } from './StaleTreeHint.tsx'
@@ -157,10 +158,10 @@ const TreeSidebar = observer(function TreeSidebar({
   }
 
   // Hover a node and answer with its leaf names, which the caller also needs.
-  // `getLeafNames` walks the whole subtree, so the two writes go through one
+  // `leafNames` walks the whole subtree, so the two writes go through one
   // place rather than each doing that walk for itself.
   function hoverNode(node: ClusterHierarchyNode) {
-    const names = getLeafNames(node)
+    const names = leafNames(node.data)
     model.setHoveredTreeNode({ node, descendantNames: names })
     return names
   }

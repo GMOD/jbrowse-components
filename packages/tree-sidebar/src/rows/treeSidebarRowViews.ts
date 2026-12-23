@@ -25,9 +25,16 @@ import {
 } from '../color/rowColors.ts'
 import { rowColumnLabelsHeight } from '../sidebar/rowLabelsBoxWidth.ts'
 import { SIDEBAR_HINT_LINE_PX } from '../sidebar/treeSidebarGeometry.ts'
-import { computeClusterHierarchy, getLeafNames } from '../tree/hierarchy.ts'
-import { buildTree, treeOfLeaves } from '../tree/newick.ts'
-import { arrangeRows, rowAliasOver } from './arrangeRows.ts'
+import { computeClusterHierarchy } from '../tree/hierarchy.ts'
+import {
+  cutTree,
+  leafNames,
+  leavesToRows,
+  readNewick,
+  rotateTree,
+  treeLists,
+} from '../tree/newick.ts'
+import { arrangeRows, placedRows, rowAliasOver } from './arrangeRows.ts'
 import { bandRows } from './bandRows.ts'
 import { narrowRows, narrows } from './narrowRows.ts'
 import { rowFieldValue } from './rowFields.ts'
@@ -42,7 +49,6 @@ import type { RowColorSnapshot } from '../color/rowColorChoice.ts'
 import type { RowColorKeyInputs } from '../color/rowColorKey.ts'
 import type { RowColorSetting } from '../color/rowColors.ts'
 import type { SvgSidebarProps } from '../sidebar/svgSidebarWidth.ts'
-import type { HierarchyNode } from '../tree/hierarchy.ts'
 import type {
   ClusterHierarchyNode,
   ClusterNodeData,
@@ -219,9 +225,9 @@ export function treeSidebarRowHookDefaults<S extends Row>() {
     /**
      * #getter
      * Overridable hook: the guide tree the display's adapter supplies, as
-     * newick, which `rowTree` draws while some rotation of it lists
-     * `rows.sort`. It never enters `rows.tree`, since the adapter
-     * re-supplies it on every load. `undefined` by default.
+     * newick, which arranges the rows where `rows.tree` stores none. It never
+     * enters `rows.tree`, since the adapter re-supplies it on every load.
+     * `undefined` by default.
      */
     get guideTreeNewick(): string | undefined {
       return undefined
@@ -411,90 +417,109 @@ export function rowArrangementInputViews<S extends Row>(
     },
     /**
      * #getter
-     * The rows refining each parent no row draws, in their order: what a
-     * tree leaf naming that parent forks into, as a sample leaf of a tree
-     * clustered per sample forks over its haplotype rows.
+     * The rows a tree leaf named `leaf` stands for: the row of that name, then
+     * the rows refining it (`rowParent`), as a sample leaf stands for its
+     * haplotype rows and a species leaf for the species and its copies; else
+     * the row that `leaf` refines, as a haplotype leaf stands for its sample's.
      */
-    get rowForks(): ReadonlyMap<string, readonly string[]> {
+    get rowsOfLeaf(): (leaf: string) => readonly string[] {
       const rows = this.expandedRows
+      const alias = this.rowAlias
       const drawn = new Set(rows.map(row => row.name))
-      const forks = new Map<string, string[]>()
-      for (const row of rows) {
-        const parent = self.rowParent(row)?.name
-        if (parent !== undefined && !drawn.has(parent)) {
-          const kids = forks.get(parent)
-          if (kids) {
-            kids.push(row.name)
-          } else {
-            forks.set(parent, [row.name])
-          }
-        }
+      const refining = Map.groupBy(rows, row => self.rowParent(row)?.name)
+      return leaf => {
+        const refined = (refining.get(leaf) ?? []).map(row => row.name)
+        const onto = alias?.(leaf)
+        return drawn.has(leaf)
+          ? [leaf, ...refined]
+          : refined.length > 0
+            ? refined
+            : onto !== undefined && drawn.has(onto)
+              ? [onto]
+              : []
       }
-      return forks
     },
     /**
      * #getter
-     * `guideTreeNewick` parsed and rotated towards `rows.sort`; undefined
-     * while the display supplies none.
+     * The tree the rows have, read once off its newick, or why it does not
+     * read, which `rowTreeNotices` says: `rows.tree`, else the adapter's guide
+     * tree.
      */
-    get guideTree(): HierarchyNode<ClusterNodeData> | undefined {
-      const newick = self.guideTreeNewick
-      return newick ? buildTree(newick, self.rowSort) : undefined
+    get treeRead(): {
+      newick?: string
+      tree?: ClusterNodeData
+      problem?: string
+    } {
+      const newick = self.storedRowTree ?? self.guideTreeNewick
+      return newick ? { newick, ...readNewick(newick) } : {}
     },
     /**
      * #getter
-     * Whether the rotated guide tree lists `rows.sort`'s names in
-     * `rows.sort`'s order, which holds exactly when some rotation of it
-     * does.
-     */
-    get guideTreeHonoursDomain(): boolean {
-      const { guideTree } = this
-      return !!guideTree && listsInOrder(getLeafNames(guideTree), self.rowSort)
-    },
-    /**
-     * #getter
-     * The tree that arranges the rows, as newick: `rows.tree`, else the
-     * guide tree while `guideTreeHonoursDomain`. A reorder no rotation
-     * produces hides the guide tree, and a reset brings it back.
+     * The newick of the tree the rows have, whether or not it draws: what
+     * the menus offer the tree's toggles on. Undefined for one that does not
+     * read.
      */
     get rowTree(): string | undefined {
-      return (
-        self.storedRowTree ??
-        (this.guideTreeHonoursDomain ? self.guideTreeNewick : undefined)
+      const { newick, tree } = this.treeRead
+      return tree && newick
+    },
+    /**
+     * #getter
+     * Whether the tree arrived as data, from the config or the adapter, rather
+     * than from a clustering run, which leaves a provenance. A supplied tree
+     * turns towards `rows.sort` and is never cleared by an order it cannot
+     * list; a run's was turned as it was written, and describes that order
+     * alone.
+     */
+    get treeIsSupplied(): boolean {
+      return !!this.rowTree && !self.rowTreeProvenance
+    },
+    /**
+     * #getter
+     * What `rows.sort` places, in its order: the rows, and the leaves no
+     * loaded row has, so a row coming into view neither turns the tree nor
+     * hides it.
+     */
+    get sortedRowNames(): readonly string[] {
+      const { tree } = this.treeRead
+      const absent = (tree ? leafNames(tree) : []).filter(
+        leaf => this.rowsOfLeaf(leaf).length === 0,
+      )
+      return placedRows(
+        [...this.expandedRows, ...absent.map(name => ({ name }))],
+        self.rowSort,
+        this.rowAlias,
       )
     },
     /**
      * #getter
-     * `rowTree` parsed. A run rotated its tree in the same write as the
-     * order it produced; a tree that arrived as data rotates towards
-     * `rows.sort` here, and the guide tree is `guideTree`'s parse.
+     * The tree that arranges the rows, over the rows its leaves stand for
+     * (`rowsOfLeaf`), a supplied one turned towards `rows.sort`. None while
+     * `rows.sort` holds an order no rotation of a supplied tree lists: the
+     * order places the rows and the tree hides, until an order keeps its
+     * clades together.
      */
-    get parsedTree(): HierarchyNode<ClusterNodeData> | undefined {
-      const tree = self.storedRowTree
-      if (tree) {
-        const forks = this.rowForks
-        return buildTree(
-          tree,
-          self.rowTreeProvenance ? [] : self.rowSort,
-          forks.size > 0 ? leaf => forks.get(leaf) : undefined,
-        )
+    get parsedTree(): ClusterNodeData | undefined {
+      const { tree } = this.treeRead
+      const overRows = tree && leavesToRows(tree, this.rowsOfLeaf)
+      if (!overRows || !this.treeIsSupplied) {
+        return overRows
       }
-      return this.guideTreeHonoursDomain ? this.guideTree : undefined
+      const turned = rotateTree(overRows, this.sortedRowNames)
+      return treeLists(turned, this.sortedRowNames) ? turned : undefined
     },
     /**
      * #getter
-     * Overridable hook: the row names in display order. A tree that
-     * arrived as data (a supplied `rows.tree` or a guide tree) leads with
-     * its leaves, then `rows.sort` for the rows it lacks. `rows.sort`
+     * Overridable hook: the row names in display order. A supplied tree leads
+     * with its leaves, then `rows.sort` for the rows it lacks. `rows.sort`
      * alone otherwise, since a computed tree's run wrote its leaf order
      * there and a later `rows.sort` write is the reader's.
      */
     get rowOrder(): readonly string[] {
       const { parsedTree } = this
-      const { rowSort, rowTreeProvenance } = self
-      return parsedTree && !rowTreeProvenance
-        ? [...getLeafNames(parsedTree), ...rowSort]
-        : rowSort
+      return parsedTree && this.treeIsSupplied
+        ? [...leafNames(parsedTree), ...self.rowSort]
+        : self.rowSort
     },
     /**
      * #getter
@@ -590,9 +615,9 @@ export function rowArrangementInputViews<S extends Row>(
 }
 
 /**
- * The rows arranged, colored and narrowed, the row color's key, and the tree
- * narrowed as the rows are, with the tree's hooks. A layer of its own because
- * `shownRows` is a hook, which banding reads through `self`.
+ * The rows arranged, colored and narrowed, the row color's key, and whether the
+ * tree draws. A layer of its own because `shownRows` is a hook, which banding
+ * reads through `self`.
  */
 export function arrangedRowViews<S extends Row>(
   self: ArrangementInputsHost<S>,
@@ -738,43 +763,6 @@ export function arrangedRowViews<S extends Row>(
     },
     /**
      * #getter
-     * The parsed tree narrowed by `rowNarrowing`, a leaf no row has
-     * reading as a row with no attributes; none where it keeps no leaf.
-     */
-    get root(): HierarchyNode<ClusterNodeData> | undefined {
-      const tree = self.parsedTree
-      const narrowing = this.rowNarrowing
-      // the rows' attributes, read only where a filter tests them, so a
-      // region arrival re-prunes no tree `kept` alone narrows
-      const rows = new Map<string, { name: string }>(
-        narrowing.filter.length > 0
-          ? self.expandedRows.map(row => [row.name, row])
-          : [],
-      )
-      const leaves =
-        tree && narrows(narrowing)
-          ? this.narrowRows(
-              getLeafNames(tree).map(name => rows.get(name) ?? { name }),
-            ).map(leaf => leaf.name)
-          : undefined
-      return tree && leaves
-        ? leaves.length > 0
-          ? treeOfLeaves(tree, leaves)
-          : undefined
-        : tree
-    },
-    /**
-     * #getter
-     * Overridable hook: the tree `hierarchy` positions, `root` by default.
-     * `computeClusterHierarchy` declines to position a tree whose leaves are
-     * no longer the rows drawn, so a display that hides a row prunes it from
-     * the tree here too, or the whole dendrogram goes with the row.
-     */
-    get treeRoot(): HierarchyNode<ClusterNodeData> | undefined {
-      return this.root
-    },
-    /**
-     * #getter
      * Overridable hook: whether the dendrogram draws at all, true by
      * default; off wherever the rows it would lay against are not drawn.
      * This is the single gate: the on-screen sidebar, the SVG export,
@@ -834,12 +822,23 @@ export function bandedRowViews<S extends Row>(self: ArrangedRowsHost<S>) {
 }
 
 /**
- * What reads the rows drawn: the `rows.annotations` columns beside them, the
+ * What reads the rows drawn: the tree and the `rows.annotations` columns beside them, the
  * row color keys, the labels over the color columns, and where the rows
  * start in the display's box.
  */
 export function drawnRowViews<S extends Row>(self: BandedRowsHost<S>) {
   return {
+    /**
+     * #getter
+     * The tree over the rows drawn: `parsedTree` cut to the leaves
+     * `drawnRows` has, so a leaf no loaded row has, a row a focus or a filter
+     * leaves out and one the display hides all go the one way. Undefined
+     * where it keeps no leaf.
+     */
+    get root(): ClusterNodeData | undefined {
+      const tree = self.parsedTree
+      return tree && cutTree(tree, new Set(self.drawnRows.map(row => row.name)))
+    },
     /**
      * #getter
      * The one decision of which `rows.annotations` columns draw: each
@@ -1007,7 +1006,7 @@ export function rowsContentHeightViews(self: {
 /** What {@link hierarchyViews} reads: the tree, the rows and the axis. */
 export interface HierarchyHost {
   drawsTree: boolean
-  treeRoot: HierarchyNode<ClusterNodeData> | undefined
+  root: ClusterNodeData | undefined
   drawnRows: readonly { name: string }[]
   rowsContentHeight: number
   treeAreaWidth: number
@@ -1030,7 +1029,7 @@ export function hierarchyViews(self: HierarchyHost) {
     get hierarchy(): ClusterHierarchyNode | undefined {
       return self.drawsTree
         ? computeClusterHierarchy(
-            self.treeRoot,
+            self.root,
             self.drawnRows,
             self.rowsContentHeight,
             self.treeAreaWidth,
@@ -1092,33 +1091,10 @@ export function rowSidebarViews(self: RowSidebarHost) {
 }
 
 /**
- * Whether the names of `order` that `leaves` holds appear in `leaves`' order.
- */
-export function listsInOrder(
-  leaves: readonly string[],
-  order: readonly string[],
-) {
-  const position = new Map(leaves.map((name, i) => [name, i]))
-  let last = -1
-  for (const name of order) {
-    const at = position.get(name)
-    if (at !== undefined) {
-      if (at < last) {
-        return false
-      }
-      last = at
-      position.delete(name)
-    }
-  }
-  return true
-}
-
-/**
  * Installs the row chain on `model` in its one order: the hook defaults, then
  * one layer per hook a later layer reads (`rowArrangementInputViews` declares
  * `rowAlias`, `rowOrder` and `rowBand`, `arrangedRowViews`
- * `shownRows`, `treeRoot` and `drawsTree`, `bandedRowViews`
- * `drawnRows`), then `drawnRowViews`. `TreeSidebarMixin` and each static host
+ * `shownRows` and `drawsTree`, `bandedRowViews` `drawnRows`), then `drawnRowViews`. `TreeSidebarMixin` and each static host
  * call it after the row config views, and install their hook overrides after
  * it.
  */

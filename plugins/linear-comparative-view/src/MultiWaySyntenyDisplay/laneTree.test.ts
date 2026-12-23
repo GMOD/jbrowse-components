@@ -1,7 +1,7 @@
 import { applyConfSettings, setConf } from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
-import { when } from 'mobx'
+import { autorun, when } from 'mobx'
 
 import { showSubMenuItems } from './menus.ts'
 import { createDisplayWithSession } from './testEnv.ts'
@@ -14,6 +14,19 @@ const TREE = '((a,(b,c)),((d,e),volvox));'
 
 const oneEach = (lanes: string[]) =>
   lanes.map((lane): [string, string] => [lane, 'c1'])
+
+const featuresAt = (places: [string, string][]) =>
+  places.map(
+    ([assemblyName, refName], i) =>
+      new SimpleFeature({
+        uniqueId: `${assemblyName}-${refName}-${i}`,
+        refName: 'ctgA',
+        start: 0,
+        end: 12_000,
+        strand: 1,
+        mate: { assemblyName, refName, start: 0, end: 12_000 },
+      }),
+  )
 
 async function displayWith(
   rows: Record<string, unknown>,
@@ -29,20 +42,7 @@ async function displayWith(
   })
   await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
   expect(applyConfSettings(display.configuration, { rows }).failed).toEqual([])
-  display.setFeatures(
-    places.map(
-      ([assemblyName, refName], i) =>
-        new SimpleFeature({
-          uniqueId: `${assemblyName}-${refName}-${i}`,
-          refName: 'ctgA',
-          start: 0,
-          end: 12_000,
-          strand: 1,
-          mate: { assemblyName, refName, start: 0, end: 12_000 },
-        }),
-    ),
-    'volvox',
-  )
+  display.setFeatures(featuresAt(places), 'volvox')
   return display
 }
 
@@ -71,6 +71,25 @@ test('lanes stack down the tree, turned to put the anchor first', async () => {
   const display = await displayWith({ tree: TREE })
   expect(display.laneOrder).toEqual(['volvox', 'd', 'e', 'a', 'b', 'c'])
   expect(tips(display)).toEqual(display.laneOrder)
+})
+
+test('says nothing of the tree while fewer than two lanes have a leaf', async () => {
+  const unplaced = await displayWith({ tree: TREE }, { places: [] })
+  expect(unplaced.hierarchy).toBeUndefined()
+  expect(unplaced.staleTreeHint).toBeUndefined()
+  const unnamed = await displayWith({ tree: TREE }, { places: oneEach(['x']) })
+  expect(unnamed.staleTreeHint).toBeUndefined()
+})
+
+// a new layout drops the hovered clade, so a refetch must not be one
+test('a refetch of the same lanes keeps the tree as laid out', async () => {
+  const display = await displayWith({ tree: TREE, sort: ['e'] })
+  const dispose = autorun(() => display.hierarchy)
+  const before = display.hierarchy
+  expect(before).toBeDefined()
+  display.setFeatures(featuresAt(oneEach(['a', 'b', 'c', 'd', 'e'])), 'volvox')
+  expect(display.hierarchy).toBe(before)
+  dispose()
 })
 
 test('with no tree the lanes keep the track order and no gutter opens', async () => {

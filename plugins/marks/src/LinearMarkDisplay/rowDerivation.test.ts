@@ -408,7 +408,8 @@ test('a listing over the field a flatten keyed the rows by names them, in its or
   display.setRowOrder(['dad', 's99', 's10', 'mom'].map(name => ({ name })))
   expect(display.rowTree).toBe(SPECIES_TREE)
   display.setRowOrder(['s10', 'dad', 'mom', 's99'].map(name => ({ name })))
-  expect(display.rowTree).toBeUndefined()
+  expect(display.hierarchy).toBeUndefined()
+  expect(display.staleTreeHint?.text).toMatch(/order splits its clades/)
 })
 
 // A samples table's columns and a subtrack's `group` reach the rows, where

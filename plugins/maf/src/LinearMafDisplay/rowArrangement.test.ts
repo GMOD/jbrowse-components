@@ -140,6 +140,19 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
     expect(display.staleTreeHint).toBeUndefined()
   })
 
+  // Cactus writes a second copy where a block aligns a species twice
+  it('forks a species over the copy a block aligns beside it', () => {
+    const { display } = createMafTestEnvironment().createDisplay()
+    display.setSamples({
+      samples: ['hg38', 'panTro4', 'mm10', 'mm10~2'].map(sample),
+      treeNewick: TREE,
+      samplesCanonical: true,
+    })
+    expect(rowNames(display)).toEqual(['hg38', 'panTro4', 'mm10', 'mm10~2'])
+    expect(display.hierarchy).toBeDefined()
+    expect(display.staleTreeHint).toBeUndefined()
+  })
+
   it('keeps drawing after a reorder a rotation produces', () => {
     const display = treedDisplay()
     reorder(display, ['mm10', 'hg38', 'panTro4'])
@@ -162,7 +175,7 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
     const display = treedDisplay()
     reorder(display, ['hg38', 'mm10', 'panTro4'])
 
-    expect(display.rowTree).toBeUndefined()
+    expect(display.staleTreeHint?.text).toMatch(/order splits its clades/)
     expect(display.hierarchy).toBeUndefined()
     expect(rowNames(display)).toEqual(['hg38', 'mm10', 'panTro4'])
   })
@@ -177,14 +190,6 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
     expect(display.rowLabels).toEqual({ hg38: 'Human' })
     expect(display.rowTree).toBe(TREE)
     expect(display.hierarchy).toBeDefined()
-  })
-
-  it('warns of a drop only for an order no rotation produces', () => {
-    const display = treedDisplay()
-
-    expect(display.orderDropsRowTree(['mm10', 'panTro4', 'hg38'])).toBe(false)
-    expect(display.orderDropsRowTree(['panTro4'])).toBe(false)
-    expect(display.orderDropsRowTree(['hg38', 'mm10', 'panTro4'])).toBe(true)
   })
 
   it('draws a run tree over the guide tree, and a reset returns to it', () => {
@@ -220,14 +225,14 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
 
   // The filter is a set of row names, valid with or without a tree, and its
   // "Show all rows" track-menu item is not gated on one.
-  it('keeps a subtree filter across a reorder that drops the tree', () => {
+  it('keeps a subtree filter across a reorder that hides the tree', () => {
     const display = treedDisplay()
     display.setRowFocus(['hg38', 'panTro4'])
     expect(rowNames(display)).toEqual(['hg38', 'panTro4'])
 
     reorder(display, ['panTro4', 'mm10', 'hg38'])
 
-    expect(display.rowTree).toBeUndefined()
+    expect(display.staleTreeHint?.text).toMatch(/order splits its clades/)
     expect(display.rowFocus).toEqual(['hg38', 'panTro4'])
     expect(rowNames(display)).toEqual(['panTro4', 'hg38'])
   })
@@ -303,7 +308,6 @@ describe('the declared `rows.sort` seeds the row order', () => {
   it('orders by a domain no rotation lists and hides the guide tree', () => {
     const display = domainDisplay(['hg38', 'mm10', 'panTro4'])
     expect(rowNames(display)).toEqual(['hg38', 'mm10', 'panTro4'])
-    expect(display.rowTree).toBeUndefined()
     expect(display.hierarchy).toBeUndefined()
   })
 

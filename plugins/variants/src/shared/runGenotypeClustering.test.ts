@@ -1,5 +1,6 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
-import { buildTree, treeDescribesRows } from '@jbrowse/tree-sidebar'
+import { treeDescribesRows } from '@jbrowse/tree-sidebar'
+import { readNewick } from '@jbrowse/tree-sidebar/newick'
 
 import { runGenotypeClustering } from './runGenotypeClustering.ts'
 
@@ -45,6 +46,7 @@ function makeModel(overrides: Partial<ReducedModel> = {}): ReducedModel {
     arrangedRows: THREE,
     adapterConfig,
     rowsField: 'sample',
+    rowAlias: undefined,
     rowSort: [],
     clusteringReady: true,
     hasClusterableRows: true,
@@ -117,7 +119,7 @@ describe('runGenotypeClustering', () => {
     const [order, run] = jest.mocked(model.setRowOrder).mock.calls[0]!
     const tree = run?.tree
     expect(order.map(s => s.name)).toEqual(['sampleB', 'sampleA', 'sampleC'])
-    expect(treeDescribesRows(buildTree(tree!), order)).toBe(true)
+    expect(treeDescribesRows(readNewick(tree!).tree!, order)).toBe(true)
   })
 
   it('passes through the display filter values', async () => {

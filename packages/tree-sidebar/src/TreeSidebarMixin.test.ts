@@ -16,7 +16,7 @@ import {
   SIDEBAR_HINT_LINE_PX,
   TREE_RESIZE_HANDLE_WIDTH,
 } from './sidebar/treeSidebarGeometry.ts'
-import { getLeafNames } from './tree/hierarchy.ts'
+import { leafNames } from './tree/newick.ts'
 
 import type { TreeSidebarHost } from './TreeSidebarMixin.ts'
 import type { HostChecksSlotNames } from '@jbrowse/core/configuration'
@@ -474,7 +474,7 @@ describe('rows.kept and rows.filter narrow the rows', () => {
       kept: ['a', 'b', 'd'],
     })
     expect(namesOf(display.shownRows)).toEqual(['a', 'b'])
-    expect(getLeafNames(display.root!)).toEqual(['a', 'b'])
+    expect(leafNames(display.root!)).toEqual(['a', 'b'])
     expect(display.rowNarrowingHint?.text).toBe(
       'Showing 2 of 4 rows · Show all',
     )
@@ -553,65 +553,216 @@ describe('rows.kept and rows.filter narrow the rows', () => {
 
 // `((a,b),c)` has four of the six orders of its leaves as rotations; a, c, b
 // parts the sister pair, so no rotation lists it.
-describe('a guide tree the display supplies', () => {
-  const GUIDE = '((a,b),c);'
-  const named = (names: string[]) => names.map(name => ({ name }))
+const SUPPLIED = '((a,b),c);'
+const namedRows = (names: string[]) => names.map(name => ({ name }))
 
-  function makeGuided() {
-    return types
-      .compose(
-        'GuidedTreeDisplay',
-        TreeSidebarMixin(),
-        types.model({
-          type: types.literal('GuidedTreeDisplay'),
-          configuration: configSchema,
-        }),
-      )
-      .views(() => ({
-        get discoveredRows() {
-          return named(['a', 'b', 'c'])
-        },
-        get guideTreeNewick() {
-          return GUIDE
-        },
-      }))
-      .create({ type: 'GuidedTreeDisplay', configuration: {} })
-  }
+function makeTreed({
+  rows = ['a', 'b', 'c'],
+  configuration = {},
+  guide,
+  parents = {},
+}: {
+  rows?: string[]
+  configuration?: Record<string, unknown>
+  guide?: string
+  parents?: Record<string, string>
+}) {
+  return types
+    .compose(
+      'TreedDisplay',
+      TreeSidebarMixin(),
+      types.model({
+        type: types.literal('TreedDisplay'),
+        configuration: configSchema,
+      }),
+    )
+    .volatile(() => ({ rows }))
+    .views(self => ({
+      get discoveredRows() {
+        return namedRows(self.rows)
+      },
+      get guideTreeNewick() {
+        return guide
+      },
+      rowParent(row: { name: string }) {
+        const name = parents[row.name]
+        return name === undefined ? undefined : { name, labelSuffix: '' }
+      },
+    }))
+    .actions(self => ({
+      setRows(next: string[]) {
+        self.rows = next
+      },
+    }))
+    .create({ type: 'TreedDisplay', configuration })
+}
 
-  it('draws while the domain honours a rotation of it', () => {
-    const display = makeGuided()
-    expect(display.rowTree).toBe(GUIDE)
-    expect(display.orderDropsRowTree(['c', 'b', 'a'])).toBe(false)
-    display.setRowOrder(named(['c', 'b', 'a']))
-    expect(display.rowTree).toBe(GUIDE)
-    expect(getLeafNames(display.parsedTree!)).toEqual(['c', 'b', 'a'])
+type Treed = ReturnType<typeof makeTreed>
+const drawn = (display: Treed) => display.drawnRows.map(row => row.name)
+const tips = (display: Treed) =>
+  display.hierarchy && leafNames(display.hierarchy.data)
+
+// One rule wherever the tree came from: the config's `rows.tree` or the
+// adapter's guide tree.
+describe.each([
+  ['`rows.tree`', (tree: string) => ({ configuration: { rows: { tree } } })],
+  ['a guide tree', (guide: string) => ({ guide })],
+])('a tree supplied by %s', (_, supply) => {
+  it('turns towards an order some rotation lists', () => {
+    const display = makeTreed(supply(SUPPLIED))
+    display.setRowOrder(namedRows(['c', 'b', 'a']))
+    expect(drawn(display)).toEqual(['c', 'b', 'a'])
+    expect(tips(display)).toEqual(['c', 'b', 'a'])
+    expect(display.staleTreeHint).toBeUndefined()
   })
 
-  it('hides under an order no rotation produces, and returns on reset', () => {
-    const display = makeGuided()
-    expect(display.orderDropsRowTree(['a', 'c', 'b'])).toBe(true)
-    display.setRowOrder(named(['a', 'c', 'b']))
-    expect(display.rowTree).toBeUndefined()
-    expect(display.parsedTree).toBeUndefined()
-    display.resetRowArrangement()
-    expect(display.rowTree).toBe(GUIDE)
-    expect(getLeafNames(display.parsedTree!)).toEqual(['a', 'b', 'c'])
+  it('hides under an order no rotation lists, says so, and is not cleared', () => {
+    const display = makeTreed(supply(SUPPLIED))
+    expect(display.orderDropsRowTree(['a', 'c', 'b'])).toBe(false)
+    display.setRowOrder(namedRows(['a', 'c', 'b']))
+    expect(drawn(display)).toEqual(['a', 'c', 'b'])
+    expect(tips(display)).toBeUndefined()
+    expect(display.rowTree).toBe(SUPPLIED)
+    expect(display.staleTreeHint?.text).toMatch(/row order splits its clades/)
+    display.setRowOrder(namedRows(['b', 'a', 'c']))
+    expect(tips(display)).toEqual(['b', 'a', 'c'])
   })
 
-  // The guide tree lists c, a, b too, so only the run's tree can be the one
-  // drawn, and any move drops it.
-  it("yields to a run's tree in `rows.tree`", () => {
-    const display = makeGuided()
-    const runTree = '(c,(a,b));'
-    display.setRowOrder(named(['c', 'a', 'b']), {
-      tree: runTree,
-      provenance: { regions: [{ refName: 'ctgA', start: 0, end: 100 }] },
+  // rows found per window come and go with a pan
+  it.each([
+    ['turned', '((a,c),(b,d));', ['c', 'b'], ['c', 'a', 'b', 'd']],
+    ['hidden', '((a,b),(c,d));', ['a', 'c', 'b', 'd'], ['a', 'c', 'b', 'd']],
+  ])(
+    'stays %s the same way as a row its order names comes into view',
+    (_state, tree, sort, order) => {
+      const { configuration, ...rest } = {
+        configuration: {},
+        ...supply(tree),
+      } as { configuration: { rows?: object }; guide?: string }
+      const display = makeTreed({
+        ...rest,
+        configuration: { rows: { ...configuration.rows, sort } },
+        rows: ['a', 'b', 'd'],
+      })
+      const drew = display.hierarchy !== undefined
+      expect(drawn(display)).toEqual(order.filter(name => name !== 'c'))
+      display.setRows(['a', 'b', 'c', 'd'])
+      expect(drawn(display)).toEqual(order)
+      expect(display.hierarchy !== undefined).toBe(drew)
+    },
+  )
+
+  it('leaves out a leaf no row has', () => {
+    const display = makeTreed({ ...supply('(((a,x),b),c,y);') })
+    expect(tips(display)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('names the rows it has no leaf for', () => {
+    const display = makeTreed({
+      ...supply(SUPPLIED),
+      rows: ['a', 'b', 'c', 'd'],
     })
-    expect(display.guideTreeHonoursDomain).toBe(true)
-    expect(display.rowTree).toBe(runTree)
+    expect(tips(display)).toBeUndefined()
+    expect(display.staleTreeHint?.title).toMatch(/no leaf for d\b/)
+    expect(display.staleTreeHint?.title).not.toMatch(/cluster/i)
+  })
+
+  // what Cactus writes, where one block aligns a species twice
+  it('forks a leaf over its row and the copies refining it', () => {
+    const display = makeTreed({
+      ...supply(SUPPLIED),
+      rows: ['a', 'b', 'c', 'c~2'],
+      parents: { 'c~2': 'c' },
+    })
+    expect(tips(display)).toEqual(['a', 'b', 'c', 'c~2'])
+  })
+
+  it.each([['((a,b),c));'], ['((a,b),c;'], ['tree.nwk']])(
+    'draws the rows without %s, and says why',
+    newick => {
+      const display = makeTreed(supply(newick))
+      expect(drawn(display)).toEqual(['a', 'b', 'c'])
+      expect(display.rowTree).toBeUndefined()
+      expect(display.staleTreeHint).toBeUndefined()
+      expect(display.rowNotices.join(' ')).toMatch(/does not read as newick/)
+    },
+  )
+})
+
+describe('a supplied tree whose leaves are samples, over haplotype rows', () => {
+  const samples = ['S0', 'S1', 'S2', 'S3']
+  const rows = samples.flatMap(s => [`${s} HP1`, `${s} HP2`])
+  const display = (sort?: string[]) =>
+    makeTreed({
+      rows,
+      parents: Object.fromEntries(rows.map(r => [r, r.split(' ')[0]!])),
+      configuration: { rows: { tree: '((S3,S1),(S2,S0));', sort } },
+    })
+
+  it('turns towards a sort of haplotypes, which used to move nothing', () => {
+    const treed = display()
+    const order = ['S0', 'S2', 'S1', 'S3'].flatMap(s => [
+      `${s} HP2`,
+      `${s} HP1`,
+    ])
+    treed.setRowOrder(namedRows(order))
+    expect(drawn(treed)).toEqual(order)
+    expect(tips(treed)).toEqual(order)
+  })
+
+  it('turns towards a sort of samples', () => {
+    const treed = display(['S0'])
+    expect(drawn(treed).slice(0, 4)).toEqual([
+      'S0 HP1',
+      'S0 HP2',
+      'S2 HP1',
+      'S2 HP2',
+    ])
+    expect(tips(treed)).toEqual(drawn(treed))
+  })
+
+  it("hides where the order parts one sample's haplotypes", () => {
+    const treed = display(['S0 HP1', 'S1 HP1', 'S0 HP2'])
+    expect(tips(treed)).toBeUndefined()
+    expect(drawn(treed).slice(0, 3)).toEqual(['S0 HP1', 'S1 HP1', 'S0 HP2'])
+  })
+})
+
+describe('the tree and the rows drawn', () => {
+  const PROVENANCE = { regions: [{ refName: 'ctgA', start: 0, end: 100 }] }
+  const run = { tree: SUPPLIED, provenance: PROVENANCE }
+
+  it('a clustered tree outlives a row the loaded window lacks, not a new one', () => {
+    const display = makeTreed({})
+    display.setRowOrder(namedRows(['a', 'b', 'c']), run)
+    display.setRows(['a', 'c'])
+    expect(tips(display)).toEqual(['a', 'c'])
+    display.setRows(['a', 'b', 'c', 'd'])
+    expect(tips(display)).toBeUndefined()
+    expect(display.staleTreeHint?.text).toMatch(/since clustering/)
+  })
+
+  // the panel for a tree with no branch covered the plot and took its pointer
+  it('one row draws no tree, reserves nothing for it and says nothing', () => {
+    const display = makeTreed({})
+    display.setRowOrder(namedRows(['a', 'b', 'c']), run)
+    display.showOnlyRow('a')
+    expect(drawn(display)).toEqual(['a'])
+    expect(display.sidebarBounds.right).toBe(0)
+    expect(display.staleTreeHint).toBeUndefined()
+  })
+
+  it("a run's tree replaces the guide tree until a reorder drops it", () => {
+    const display = makeTreed({ guide: SUPPLIED })
+    display.setRowOrder(namedRows(['c', 'a', 'b']), {
+      tree: '(c,(a,b));',
+      provenance: PROVENANCE,
+    })
+    expect(display.rowTree).toBe('(c,(a,b));')
     expect(display.orderDropsRowTree(['c', 'b', 'a'])).toBe(true)
-    display.resetRowArrangement()
-    expect(display.rowTree).toBe(GUIDE)
+    display.setRowOrder(namedRows(['c', 'b', 'a']))
+    expect(display.rowTree).toBe(SUPPLIED)
+    expect(tips(display)).toEqual(['c', 'b', 'a'])
   })
 })
 
@@ -637,7 +788,7 @@ describe('a clustering run in `rows.tree`', () => {
     const copy = makeDisplay(structuredClone(stored))
     expect(copy.rowTree).toBe(RUN_TREE)
     expect(copy.rowTreeProvenance).toEqual(PROVENANCE)
-    expect(getLeafNames(copy.parsedTree!)).toEqual(['c', 'a', 'b'])
+    expect(leafNames(copy.parsedTree!)).toEqual(['c', 'a', 'b'])
   })
 
   it("a newick unset and written again shows no run's provenance", () => {
@@ -669,57 +820,16 @@ describe('a clustering run in `rows.tree`', () => {
   })
 })
 
-describe('a tree the config supplies in `rows.tree`', () => {
-  const TREE = '((a,b),c);'
-  const named = (names: string[]) => names.map(name => ({ name }))
-
-  function makeSupplied() {
-    return types
-      .compose(
-        'SuppliedTreeDisplay',
-        TreeSidebarMixin(),
-        types.model({
-          type: types.literal('SuppliedTreeDisplay'),
-          configuration: configSchema,
-        }),
-      )
-      .views(() => ({
-        get discoveredRows() {
-          return named(['a', 'b', 'c'])
-        },
-      }))
-      .create({
-        type: 'SuppliedTreeDisplay',
-        configuration: { rows: { tree: TREE } },
-      })
-  }
-
-  it('rotates under an order some rotation lists', () => {
-    const display = makeSupplied()
-    expect(display.orderDropsRowTree(['c', 'b', 'a'])).toBe(false)
-    display.setRowOrder(named(['c', 'b', 'a']))
-    expect(display.rowTree).toBe(TREE)
-    expect(getLeafNames(display.parsedTree!)).toEqual(['c', 'b', 'a'])
-  })
-
-  it('drops under an order no rotation lists', () => {
-    const display = makeSupplied()
-    expect(display.orderDropsRowTree(['a', 'c', 'b'])).toBe(true)
-    display.setRowOrder(named(['a', 'c', 'b']))
-    expect(display.rowTree).toBeUndefined()
-  })
-
-  // the canvas runs under the sidebar, so `sidebarBounds.right` is where a pointer
-  // stops being over the dendrogram and its resize handle
-  it('starts the data area past the drawn tree, and at 0 with it off', () => {
-    const display = makeSupplied()
-    display.setTreeAreaWidth(60)
-    expect(display.hierarchy).toBeDefined()
-    expect(display.clustered).toBe(true)
-    expect(display.sidebarBounds.right).toBe(60 + TREE_RESIZE_HANDLE_WIDTH)
-    display.setShowTree(false)
-    expect(display.sidebarBounds.right).toBe(0)
-  })
+// the canvas runs under the sidebar, so `sidebarBounds.right` is where a
+// pointer stops being over the dendrogram and its resize handle
+test('the data area starts past the drawn tree, and at 0 with it off', () => {
+  const display = makeTreed({ guide: SUPPLIED })
+  display.setTreeAreaWidth(60)
+  expect(display.hierarchy).toBeDefined()
+  expect(display.clustered).toBe(true)
+  expect(display.sidebarBounds.right).toBe(60 + TREE_RESIZE_HANDLE_WIDTH)
+  display.setShowTree(false)
+  expect(display.sidebarBounds.right).toBe(0)
 })
 
 // A focus naming a sample keeps its haplotype rows (`keptRows`), so the tree
@@ -795,7 +905,7 @@ describe('a focus written against a row alias', () => {
         },
       })
     expect(display.drawnRows.map(r => r.name)).toEqual(['A HP1', 'A HP2'])
-    expect(getLeafNames(display.root!)).toEqual(['A HP1', 'A HP2'])
+    expect(leafNames(display.root!)).toEqual(['A HP1', 'A HP2'])
     expect(display.hierarchy).toBeDefined()
   })
 })
@@ -1272,6 +1382,40 @@ describe('staleTreeHint', () => {
     expect(makeRows(rows, clustered('((c,a),b);')).staleTreeHint?.text).toMatch(
       /rows changed since clustering/,
     )
+  })
+
+  it('counts the bands a tree holds no clade for', () => {
+    const banded = types
+      .compose(
+        'BandedTreeDisplay',
+        TreeSidebarMixin(),
+        types.model({
+          type: types.literal('BandedTreeDisplay'),
+          configuration: configSchema,
+        }),
+      )
+      .views(() => ({
+        get discoveredRows() {
+          return [
+            { name: 'a', pop: 'x' },
+            { name: 'b', pop: 'y' },
+            { name: 'c', pop: 'x' },
+          ]
+        },
+        get rowBanding() {
+          return { field: 'pop', sort: [] }
+        },
+      }))
+    const hintOf = (configuration: Record<string, unknown>) =>
+      banded.create({ type: 'BandedTreeDisplay', configuration }).staleTreeHint
+        ?.text
+    expect(hintOf(clustered('((a,b),c);'))).toBe(
+      'Tree hidden for 1 of 2 bands — re-run clustering',
+    )
+    expect(hintOf({ rows: { tree: '((a,b),c);' } })).toBe(
+      'Tree hidden for 1 of 2 bands',
+    )
+    expect(hintOf(clustered('((a,c),b);'))).toBeUndefined()
   })
 
   it.each([

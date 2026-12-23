@@ -39,7 +39,6 @@ export interface RowArrangementDisplay extends IStateTreeNode {
   narrowRows: (rows: Row[], narrowing?: RowNarrowing) => Row[]
   rowLabels: Readonly<Record<string, string>>
   rowSort: string[]
-  rowTree: string | undefined
   rowColorChoice: string
   rowColorFields: readonly string[]
   rowColorFieldsOffered: readonly string[]

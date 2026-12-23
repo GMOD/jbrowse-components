@@ -87,7 +87,7 @@ export interface RowSortColumnHost<S> {
  *
  * Declines twice, and neither is a no-op. A column no loaded region covers has
  * no value to sort by at all — see `loadedRegionIndexAt`. And fewer than two
- * rows has nothing to order, but `setRowOrder` drops the cluster tree whenever the
+ * rows has nothing to order, but `setRowOrder` drops a run's tree whenever the
  * row set changes, so an adapter that reported no rows for the loaded region
  * would trade a dendrogram for an empty layout. The right-click item is gated on
  * the same count already; the declarative `sortRowsBy` entry point is not, and

@@ -219,8 +219,9 @@ test('emptying the rows field in the box writes what the JSON text does', () => 
   expect(box).toEqual(arrangement)
 })
 
-test('the order box edits sort, and a rows order typed by hand drops the tree', () => {
-  const rows = { field: 'HP', sort: ['1', '2'], tree: '(1,2);', labels: {} }
+test("the order box edits sort, and a rows order typed by hand drops a run's tree and keeps a supplied one", () => {
+  const run = { newick: '(1,2);', provenance: { regions: [] } }
+  const rows = { field: 'HP', sort: ['1', '2'], tree: run, labels: {} }
   const plot: MarkPlot = {
     marks: [],
     rows,
@@ -231,6 +232,11 @@ test('the order box edits sort, and a rows order typed by hand drops the tree', 
     field: 'HP',
     sort: ['2', '1'],
     labels: {},
+  })
+  const supplied = { ...plot, rows: { ...rows, tree: '(1,2);' } }
+  expect(withSplitOrder(supplied, 'rows', '2, 1').rows).toEqual({
+    ...supplied.rows,
+    sort: ['2', '1'],
   })
   expect(withSplitOrder(plot, 'facet', '').facet).toEqual({ field: 'PS' })
 })

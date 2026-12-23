@@ -1,14 +1,17 @@
 import { quoteName } from '@gmod/hclust'
 import { parseNewick } from '@gmod/newick'
 
-import { clusterLayout, getLeafNames, hierarchy, leaves } from './hierarchy.ts'
+import { clusterLayout, leaves } from './hierarchy.ts'
 import {
-  buildTree,
-  newickLeafNames,
-  pruneNewickToLeaves,
+  cutTree,
+  leafNames,
+  leavesToRows,
+  lengthsOf,
+  readNewick,
   renameNewickLeaves,
-  rotateNewickByDomain,
-  treeOfLeaves,
+  rotateTree,
+  treeLists,
+  writeNewick,
 } from './newick.ts'
 
 import type { NewickNode } from '@gmod/newick'
@@ -19,22 +22,8 @@ import type { NewickNode } from '@gmod/newick'
 // and tree-sidebar relies on the default post-paren reading resolving to
 // hclust's merge height rather than to a bootstrap value.
 
-function leafNames(s: string) {
-  const out: (string | undefined)[] = []
-  ;(function walk(n: ReturnType<typeof parseNewick>) {
-    if (n.children?.length) {
-      for (const c of n.children) {
-        walk(c)
-      }
-    } else {
-      out.push(n.name)
-    }
-  })(parseNewick(s))
-  return out
-}
-
 function roundTrip(names: string[]) {
-  return leafNames(`(${names.map(quoteName).join(',')})1.2345;`)
+  return leafNames(parseNewick(`(${names.map(quoteName).join(',')})1.2345;`))
 }
 
 test('reads hclust serialization: numeric post-paren is a merge height', () => {
@@ -144,7 +133,7 @@ test('renameNewickLeaves hands a bare leaf undefined and keeps every length', ()
 const FOUR = '((A,B),(C,D));'
 
 function rotate(newick: string, domain: string[]) {
-  return newickLeafNames(rotateNewickByDomain(parseNewick(newick), domain))
+  return leafNames(rotateTree(parseNewick(newick), domain))
 }
 
 describe('a domain rotates the tree rather than reordering against it', () => {
@@ -190,7 +179,7 @@ describe('a domain rotates the tree rather than reordering against it', () => {
   // would pass an equality check and hide exactly that.
   it('never hands back the tree it was given', () => {
     const parsed = parseNewick(FOUR)
-    const rotated = rotateNewickByDomain(parsed, [])
+    const rotated = rotateTree(parsed, [])
     expect(rotated).toEqual(parsed)
     expect(rotated).not.toBe(parsed)
     expect(rotated.children![0]).not.toBe(parsed.children![0])
@@ -198,8 +187,8 @@ describe('a domain rotates the tree rather than reordering against it', () => {
 
   it('leaves the tree it was given unmutated', () => {
     const parsed = parseNewick(FOUR)
-    rotateNewickByDomain(parsed, ['D', 'B'])
-    expect(newickLeafNames(parsed)).toEqual(['A', 'B', 'C', 'D'])
+    rotateTree(parsed, ['D', 'B'])
+    expect(leafNames(parsed)).toEqual(['A', 'B', 'C', 'D'])
   })
 
   // The shape this package exists to draw: a single-linkage dendrogram is a
@@ -211,148 +200,143 @@ describe('a domain rotates the tree rather than reordering against it', () => {
     for (let i = 1; i < TIPS; i++) {
       deep = { name: `i${i}`, length: 1, children: [deep, { name: `l${i}` }] }
     }
-    const names = newickLeafNames(rotateNewickByDomain(deep, ['l0']))
+    const names = leafNames(rotateTree(deep, ['l0']))
     expect(names).toHaveLength(TIPS)
     expect(names[0]).toBe('l0')
   })
 })
 
-test('buildTree returns the full tree', () => {
-  const root = buildTree('((A:1,B:1):1,(C:1,D:1):1);')
-  expect(
-    leaves(root)
-      .map(l => l.data.name)
-      .sort(),
-  ).toEqual(['A', 'B', 'C', 'D'])
-})
-
-test('treeOfLeaves descends into the subtree matching the filter', () => {
-  const root = treeOfLeaves(buildTree('((A:1,B:1):1,(C:1,D:1):1);'), ['C', 'D'])
-  expect(
-    leaves(root)
-      .map(l => l.data.name)
-      .sort(),
-  ).toEqual(['C', 'D'])
-})
-
-test('treeOfLeaves filter matches nested clade', () => {
-  const root = treeOfLeaves(buildTree('((A:1,(B:1,C:1):1):1,(D:1,E:1):1);'), [
-    'B',
-    'C',
-  ])
-  expect(
-    leaves(root)
-      .map(l => l.data.name)
-      .sort(),
-  ).toEqual(['B', 'C'])
-})
-
-test('treeOfLeaves prunes to a scattered (non-monophyletic) leaf set', () => {
-  const root = treeOfLeaves(buildTree('((A:1,B:1):1,(C:1,D:1):1);'), ['A', 'C'])
-  expect(
-    leaves(root)
-      .map(l => l.data.name)
-      .sort(),
-  ).toEqual(['A', 'C'])
-})
-
-test('treeOfLeaves collapses unary nodes and preserves leaf order', () => {
-  // keep one leaf from each pair: the (X,Y) parents collapse to their kept leaf
-  const root = treeOfLeaves(buildTree('((A:1,B:1):2,(C:1,D:1):2);'), ['B', 'D'])
-  expect(leaves(root).map(l => l.data.name)).toEqual(['B', 'D'])
-  // both kept leaves sit directly under the root after the unary collapse
-  expect(root.children!.map(c => c.data.name)).toEqual(['B', 'D'])
-})
-
-test('pruneNewickToLeaves sums branch length when collapsing a unary node', () => {
-  // root -> (clade -> (B,C)); keep only C: clade collapses, C's branch absorbs it
-  const pruned = pruneNewickToLeaves(
-    {
-      children: [
-        { name: 'A', length: 1 },
-        {
-          length: 5,
-          children: [
-            { name: 'B', length: 1 },
-            { name: 'C', length: 2 },
-          ],
-        },
-      ],
-    },
-    new Set(['C']),
-  )
-  // root now has a single kept leaf C; its length is 2 (own) + 5 (collapsed clade)
-  expect(pruned?.name).toBe('C')
-  expect(pruned?.length).toBe(7)
-})
-
-test('treeOfLeaves returns whole tree for filter matching root leaves', () => {
-  const root = treeOfLeaves(buildTree('((A:1,B:1):1,(C:1,D:1):1);'), [
-    'A',
-    'B',
-    'C',
-    'D',
-  ])
-  expect(
-    leaves(root)
-      .map(l => l.data.name)
-      .sort(),
-  ).toEqual(['A', 'B', 'C', 'D'])
-})
-
-// hclust's `length` is an absolute merge height, so a collapsing unary node
-// must drop it rather than add it: summing invents a depth, and a bare hclust
-// leaf that gains a `length` flips the tree onto the cumulative phylogram
-// layout, stranding leaves mid-tree instead of flush against their row labels.
-test('pruneNewickToLeaves drops merge heights when collapsing a unary node', () => {
-  const root = treeOfLeaves(buildTree('((A,B)4,(C,D)1)5;'), ['A', 'C'])
-  expect(root.data).toEqual({
-    length: 5,
-    children: [{ name: 'A' }, { name: 'C' }],
+describe('readNewick', () => {
+  it.each([
+    ['((a,b),c);'],
+    ['((a,b),c)'],
+    ['a;'],
+    ["('a (x)','b''s',c);"],
+    ["(a[&&NHX:S=it's],b[)]);"],
+  ])('reads %s', newick => {
+    expect(readNewick(newick)).toEqual({ tree: parseNewick(newick) })
   })
-  const laid = clusterLayout(root, 100, 80, true)
-  // both leaves stay flush at the leaf edge, as they were before the filter
-  expect(leaves(laid).map(l => l.y)).toEqual([80, 80])
+
+  // cut to the clade under the 100, its numbers would pass for merge heights
+  it('reads support values as names, and merge heights as lengths', () => {
+    const { tree } = readNewick('(((a,b)60,c)100,d);')
+    expect(writeNewick(cutTree(tree!, new Set(['a', 'b', 'c']))!)).toBe(
+      '((a,b)60,c)100;',
+    )
+    expect(lengthsOf(cutTree(tree!, new Set(['a', 'b', 'c']))!)).toBeUndefined()
+    expect(lengthsOf(readNewick('((a,b)1.5,c)3;').tree!)).toBe('height')
+  })
+
+  // hclust v3, which JBrowse v4.2 shipped, rounded one merge under another
+  it('reads a merge rounded under the one below it as a height', () => {
+    expect(lengthsOf(readNewick('((a,b)990.0001,c)990.0000;').tree!)).toBe(
+      'height',
+    )
+  })
+
+  // the parser throws a TypeError for the first and reads the rest as far as
+  // they go, so each one drew nothing and said nothing
+  it.each([
+    ['((a,b),c));', /closes a bracket it never opened/],
+    ['((a,b),c;', /opens a bracket it never closes/],
+    ["(a,'b);", /quoted name it never closes|bracket it never closes/],
+    ['tree.nwk', /a name or a path rather than a tree/],
+  ])('says what is wrong with %s', (newick, problem) => {
+    expect(readNewick(newick).tree).toBeUndefined()
+    expect(readNewick(newick).problem).toMatch(problem)
+  })
 })
 
-// A single-linkage dendrogram is a caterpillar as deep as it has leaves, so
-// both halves of treeOfLeaves walk iteratively: a recursive walk throws
-// RangeError past about 5000 tips, and `rows.kept` is persisted, so a shared
-// session carrying a focus would throw on every load (hierarchy.test.ts lays
-// out a 50,000-tip caterpillar).
-describe('a caterpillar deeper than the call stack', () => {
+describe('treeLists', () => {
+  const lists = (newick: string, order: string[]) =>
+    treeLists(rotateTree(parseNewick(newick), order), order)
+
+  it('holds for an order some rotation lists, partial ones included', () => {
+    expect(lists(FOUR, ['D', 'C', 'B', 'A'])).toBe(true)
+    expect(lists(FOUR, ['B', 'C', 'D'])).toBe(true)
+    expect(lists(FOUR, [])).toBe(true)
+  })
+
+  it('fails for an order that parts a clade', () => {
+    expect(lists(FOUR, ['A', 'C', 'B'])).toBe(false)
+  })
+
+  it('reads past a name no leaf has', () => {
+    expect(lists(FOUR, ['rn6', 'D', 'A'])).toBe(true)
+  })
+})
+
+const cut = (newick: string, keep: string[]) => {
+  const tree = cutTree(parseNewick(newick), new Set(keep))
+  return tree && writeNewick(tree)
+}
+
+describe('cutTree', () => {
+  it('keeps a clade, and the topology among scattered leaves', () => {
+    const tree = '((A:1,(B:1,C:1):1):1,(D:1,E:1):1);'
+    expect(leafNames(parseNewick(cut(tree, ['B', 'C'])!))).toEqual(['B', 'C'])
+    expect(cut(tree, ['A', 'C', 'D'])).toBe('((A:1,C:2):1,D:2);')
+  })
+
+  it('collapses unary nodes and keeps the leaf order', () => {
+    expect(cut('((A:1,B:1):2,(C:1,D:1):2);', ['B', 'D'])).toBe('(B:3,D:3);')
+  })
+
+  it('leaves nothing where it keeps no leaf, and drops a leaf with no name', () => {
+    expect(cut('((A,B),C);', ['x'])).toBeUndefined()
+    expect(cut('((A,),C);', ['A', 'C'])).toBe('(A,C);')
+  })
+
+  // A merge height is absolute, so a collapsing node must drop its own rather
+  // than add it: summing invents a depth, and a bare leaf that gains a length
+  // turns the tree into one with branch lengths, stranding leaves mid-tree.
+  it('drops merge heights as it collapses a node', () => {
+    const tree = cutTree(parseNewick('((A,B)4,(C,D)1)5;'), new Set(['A', 'C']))!
+    expect(tree).toEqual({
+      length: 5,
+      children: [{ name: 'A' }, { name: 'C' }],
+    })
+    const laid = clusterLayout(tree, 100, 80, true)
+    expect(leaves(laid).map(l => l.y)).toEqual([80, 80])
+  })
+})
+
+describe('leavesToRows', () => {
+  const toRows = (newick: string, rows: Record<string, string[]>) =>
+    writeNewick(leavesToRows(parseNewick(newick), leaf => rows[leaf] ?? []))
+
+  it('forks a leaf over its rows, renames it to a lone one, and keeps the rest', () => {
+    expect(
+      toRows('((S0:1,S1:2):1,S2:3);', {
+        S0: ['S0 HP1', 'S0 HP2'],
+        S1: ['S1 HP1'],
+      }),
+    ).toBe('(((S0 HP1:0,S0 HP2:0):1,S1 HP1:2):1,S2:3);')
+  })
+
+  it('forks a leaf over itself and its copy', () => {
+    expect(toRows('((a,b),c);', { a: ['a', 'a~2'] })).toBe('(((a,a~2)0,b),c);')
+  })
+
+  it('leaves a row to the leaf that names it', () => {
+    const rows = { a: ['a', 'a~2'], 'a~2': ['a~2'] }
+    expect(toRows('((a,b),a~2);', rows)).toBe('((a,b),a~2);')
+  })
+})
+
+// A single-linkage dendrogram is a caterpillar as deep as it has leaves, and a
+// recursive walk throws RangeError past about 5000 tips. `rows.kept` is
+// persisted, so a shared session carrying a focus would throw on every load
+// (hierarchy.test.ts lays out a 50,000-tip caterpillar).
+test('a caterpillar deeper than the call stack cuts, forks and writes', () => {
   const DEPTH = 20_000
-  function caterpillar() {
-    let deep: NewickNode = { name: 'l0' }
-    for (let i = 1; i < DEPTH; i++) {
-      deep = { name: `i${i}`, length: 1, children: [deep, { name: `l${i}` }] }
-    }
-    return deep
+  let deep: NewickNode = { name: 'l0' }
+  for (let i = 1; i < DEPTH; i++) {
+    deep = { name: `i${i}`, length: 1, children: [deep, { name: `l${i}` }] }
   }
-
-  test('focusing a monophyletic clade descends into it', () => {
-    const root = hierarchy<NewickNode>(caterpillar(), d => d.children)
-    // every leaf below the second-deepest internal node: l0 and l1
-    const filtered = treeOfLeaves(root, ['l0', 'l1'])
-    expect(getLeafNames(filtered)).toEqual(['l0', 'l1'])
-  })
-
-  test('a scattered leaf set prunes to those leaves', () => {
-    const root = hierarchy<NewickNode>(caterpillar(), d => d.children)
-    const keep = ['l0', 'l500', 'l9000', `l${DEPTH - 1}`]
-    const filtered = treeOfLeaves(root, keep)
-    expect(getLeafNames(filtered).sort()).toEqual([...keep].sort())
-  })
-
-  test('a filter naming nothing present leaves the tree alone', () => {
-    const root = hierarchy<NewickNode>(caterpillar(), d => d.children)
-    expect(getLeafNames(treeOfLeaves(root, ['nope']))).toHaveLength(DEPTH)
-  })
-})
-
-test('a leaf forking into rows that include its own name forks once', () => {
-  const tree = buildTree('((a,b),c);', [], leaf =>
-    leaf === 'a' ? ['a', '{a}2'] : undefined,
-  )
-  expect(getLeafNames(tree)).toEqual(['a', '{a}2', 'b', 'c'])
+  const keep = ['l0', 'l500', 'l9000', `l${DEPTH - 1}`]
+  expect(leafNames(cutTree(deep, new Set(keep))!)).toEqual(keep)
+  const forked = leavesToRows(deep, leaf => [leaf, `${leaf}~2`])
+  expect(leafNames(forked)).toHaveLength(2 * DEPTH)
+  expect(leafNames(parseNewick(writeNewick(deep)))).toHaveLength(DEPTH)
 })

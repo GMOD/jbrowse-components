@@ -2530,7 +2530,7 @@ exports[`phased after a cluster run lands haplotype rows a focus on one haplotyp
   "sampleFilter": [
     "S1",
   ],
-  "treeDrawn": true,
+  "treeDrawn": false,
 }
 `;
 
@@ -2640,7 +2640,7 @@ exports[`phased after a cluster run lands haplotype rows a focus on one haplotyp
   "sampleFilter": [
     "S1",
   ],
-  "treeDrawn": true,
+  "treeDrawn": false,
 }
 `;
 

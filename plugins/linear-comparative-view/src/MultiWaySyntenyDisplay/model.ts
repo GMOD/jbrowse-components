@@ -234,7 +234,7 @@ import {
   laneTreeOrderViews,
   laneTreeSidebarViews,
   laneTreeState,
-  newickProblem,
+  laneTreeProblems,
 } from './laneTree.ts'
 import {
   anchorlessGroupsOf,
@@ -1344,13 +1344,12 @@ export function stateModelFactory(
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
           const anchor = self.laneKey(self.anchorAssemblyName)
-          const tree = newickProblem(
-            readConfObject(laneRowsOf(conf), ['tree', 'newick']),
-          )
           return [
             ...superConfigProblemsOf(conf),
             ...configJexlProblems(conf, getEnv(self).pluginManager.jexl),
-            ...(tree ? [tree] : []),
+            ...laneTreeProblems(
+              readConfObject(laneRowsOf(conf), ['tree', 'newick']),
+            ),
             ...rowSpanProblems(readRowSpans(conf), {
               isAnchor: lane => self.laneKey(lane) === anchor,
               laneKnown: lane => {
