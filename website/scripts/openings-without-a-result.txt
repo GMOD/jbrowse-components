@@ -1,5 +1,4 @@
 tutorials/pangenome_arabidopsis.md
-tutorials/pangenome_arabidopsis_genes.md
 tutorials/pangenome_cactus.md
 tutorials/pangenome_cattle.md
 tutorials/pangenome_celegans.md

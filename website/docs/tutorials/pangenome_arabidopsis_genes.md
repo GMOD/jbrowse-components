@@ -1,29 +1,22 @@
 ---
-title: Pan-genes (Arabidopsis)
-sidebar_label: Pangenome (Arabidopsis pan-genes)
+title: Synteny from gene ids shared between annotations (Arabidopsis accessions)
+sidebar_label: Synteny (shared gene ids)
 description:
-  Join the gene annotations of 27 Arabidopsis accessions on their shared gene
-  ids, color each gene core, dispensable or private, and read the RPS5
+  Join the gene annotations of 27 Arabidopsis accessions on the gene ids they
+  share, color each gene by how many accessions have it, and read the RPS5
   presence/absence polymorphism as lanes and as a matrix
 guide_category: Tutorials
-tutorial_category: Pangenomes
-tutorial_subcategory: Other species
+tutorial_category: Synteny & comparative genomics
+tutorial_subcategory: Ortholog tables
 ---
 
-Some genes are in every accession of a species and others in only a few.
-Igolkina et al. annotated the 27 _Arabidopsis thaliana_ accessions of the 1001
-Genomes Plus project on one pan-genome coordinate system, so a gene has the same
-id in every accession that has it. They found 13% of genes segregating among the
-27 (their Fig. 6b), more of them near the centromeres (Fig. 6f). The
-disease-resistance gene _RPS5_ is one, a presence/absence polymorphism Tian et
-al. found old and held by balancing selection. We:
+Some genes are in every accession of a species and others in only a few. Where
+every annotation gives a gene the same id, joining the annotations on that id
+lines the genomes up gene by gene and shows which genomes lack a gene. We join
+27 _Arabidopsis thaliana_ accessions and look at the disease-resistance gene
+_RPS5_, which some accessions have and others lack.
 
-- join the accessions' annotations on their gene ids with orthologs2jbrowse,
-  counting the accessions that have each gene
-- color each accession's genes core, dispensable or private, as lanes under
-  Col-0 at _RPS5_
-- draw a presence/absence matrix of every accession under Col-0's genes
-- stack four accessions along chromosome 5, keeping the dispensable genes
+<Figure caption="RPS5 (AT1G12220) on Col-0 with eight accessions as lanes, genes and ribbons colored core, dispensable or private. The lower four lanes lack RPS5." src="/img/pangenes/rps5_lanes.png" />
 
 ## Prerequisites
 
@@ -50,7 +43,10 @@ npm install -g @jbrowse/cli@next
 ## The data
 
 The consensus gene annotation of each accession, from the 1001 Genomes data
-centre. You don't need these files to follow the page, whose sessions read a
+centre. Igolkina et al. annotated the 27 on one pan-genome coordinate system, so
+a gene has the same id in every accession that has it. They found 13% of genes
+segregating among the 27 (their Fig. 6b), more of them near the centromeres
+(Fig. 6f). You don't need these files to follow the page, whose sessions read a
 hosted copy of what the commands below write; run them on a GFF3 per genome of
 your own.
 
@@ -237,7 +233,8 @@ The matrix is a feature track on the anchor, a row per `sample`:
 ## Color each accession's genes at RPS5
 
 We'll open Col-0 at _RPS5_ (AT1G12220) with the accessions as lanes under its
-genes:
+genes. Tian et al. found this presence/absence polymorphism old and held by
+balancing selection:
 
 - Navigate to `Chr1:4,128,000-4,174,000` on Col-0.6909 and turn on **Col-0.6909
   genes, by pan-gene class**.
@@ -291,7 +288,8 @@ genes:
 }
 ```
 
-<Figure caption="RPS5 (AT1G12220) on Col-0 with eight accessions as lanes, genes and ribbons colored core, dispensable or private. The lower four lanes lack RPS5, and the genes either side close up around the gap." src="/img/pangenes/rps5_lanes.png" />
+The view at the top of the page is this session: in the lanes without _RPS5_,
+the genes on either side of it sit next to each other.
 
 ## Draw every accession's presence or absence
 
