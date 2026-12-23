@@ -471,6 +471,7 @@ const READY_HOLD_MS = 1000
 interface SnackbarEntry {
   message: string
   level?: string
+  actions?: unknown[]
 }
 
 // An error toast stays up until a human dismisses it, and an info toast leaves
@@ -495,13 +496,18 @@ export function undeliveredNotifications(
   if (!known) {
     deliveredNotifications.set(session, delivered)
   }
-  // keyed by what it says: a repeated toast replaces its entry with a new one
-  const fresh = new Map<string, { level: string; message: string }>()
+  // The snackbar replaces a repeated plain or error toast with a new entry, so
+  // those are one by what they say; it stacks a repeat with an action of its own
+  const fresh = new Map<unknown, { level: string; message: string }>()
   for (const m of entries) {
     if (!delivered.has(m)) {
       delivered.add(m)
       const level = m.level ?? 'info'
-      fresh.set(`${level} ${m.message}`, { level, message: m.message })
+      const stacks = level !== 'error' && !!m.actions?.length
+      fresh.set(stacks ? m : `${level} ${m.message}`, {
+        level,
+        message: m.message,
+      })
     }
   }
   return [...fresh.values()]
@@ -1293,10 +1299,20 @@ async function locToRegion(
   loc: JbLoc,
   assemblyArg: string | undefined,
 ): Promise<JbRegion> {
+  const locNames = locAssembly(loc)
+  if (
+    assemblyArg !== undefined &&
+    locNames !== undefined &&
+    !isSameAssemblyName(assemblyArg, locNames, session.assemblyManager)
+  ) {
+    throw new Error(
+      `the region is on "${locNames}" and assembly is "${assemblyArg}" — pass one of them`,
+    )
+  }
   const { assembly, assemblyName } = await trackAssembly(
     session,
     conf,
-    assemblyArg ?? locAssembly(loc),
+    assemblyArg ?? locNames,
   )
   const parsed =
     typeof loc === 'string'

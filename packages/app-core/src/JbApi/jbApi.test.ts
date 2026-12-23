@@ -802,6 +802,31 @@ describe('waitReady', () => {
     })
   })
 
+  it('delivers a repeat that stacks for its own action, and a repeated error once', async () => {
+    document.body.innerHTML = '<div data-app-phase="ready"></div>'
+    const deleted = () => ({
+      message: 'Deleted GC',
+      level: 'info',
+      actions: [{ name: 'Undo' }],
+    })
+    const failed = () => ({
+      message: 'failed',
+      level: 'error',
+      actions: [{ name: 'report' }],
+    })
+    const noisy = {
+      views: [],
+      snackbarMessages: [deleted(), deleted(), failed()],
+    } as unknown as AbstractSessionModel & { snackbarMessages: unknown[] }
+    const settle = waitReady(5000, noisy)
+    setTimeout(() => noisy.snackbarMessages.splice(2, 1, failed()), 500)
+    expect((await drained(settle)).notifications).toEqual([
+      { level: 'info', message: 'Deleted GC' },
+      { level: 'info', message: 'Deleted GC' },
+      { level: 'error', message: 'failed' },
+    ])
+  })
+
   it('delivers a toast that came and went during the settle, once', async () => {
     const toasts: { message: string; level: string }[] = []
     const noisy = {
@@ -1444,6 +1469,31 @@ describe('getFeatures reads through the RPC', () => {
       trackId: 'genes',
       loc: 'ctgA:1-100',
       assembly: 'vvx',
+    })
+    expect(calls).toHaveLength(2)
+  })
+
+  it('refuses a region on another assembly than the assembly option', async () => {
+    const both = /the region is on "hg38" and assembly is "volvox"/
+    await expect(
+      jb.getFeatures({
+        trackId: 'genes',
+        loc: '{hg38}ctgA:1-100',
+        assembly: 'volvox',
+      }),
+    ).rejects.toThrow(both)
+    await expect(
+      jb.getFeatures({
+        trackId: 'genes',
+        loc: { refName: 'ctgA', assemblyName: 'hg38' },
+        assembly: 'volvox',
+      }),
+    ).rejects.toThrow(both)
+    expect(calls).toHaveLength(0)
+    await jb.getFeatures({
+      trackId: 'genes',
+      loc: '{vvx}ctgA:1-100',
+      assembly: 'volvox',
     })
     expect(calls).toHaveLength(2)
   })

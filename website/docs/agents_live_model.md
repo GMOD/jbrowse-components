@@ -99,11 +99,11 @@ Reading:
   drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
   `settled` is `true` when rendering held still, and `false` with a `note` when
   the timeout came first. Every helper that settles returns these same fields.
-  Beside `settled` it returns `notifications` (each toast raised since the last
-  settle, once, with those already gone from the screen), `notReady` (views
-  failed or `initializing`, tracks settled without drawing (`phase`) or drawn
-  around config (`notices`), views working around a failed step (`notices`)),
-  `fit` (what a viewport screenshot does not show: views past the window, rows
+  Beside `settled` it returns `notifications` (toasts raised during the settle
+  or still showing, each reported once), `notReady` (views failed or
+  `initializing`, tracks settled without drawing (`phase`) or drawn around
+  config (`notices`), views working around a failed step (`notices`)), `fit`
+  (what a viewport screenshot does not show: views past the window, rows
   scrolled inside a track, content left out, each with a `do` to paste),
   `drawer` and `dialog`. Check this report, since these fields raise no toast.
 
@@ -414,8 +414,8 @@ return {
   `{ refName: 'ctgA', start: 0, end: 100 }`.
 - `assembly` is for a track that names none, or picks one of a track's several,
   as does a locstring's prefix (`'{hg38}chr1:1-100'`) or a region object's
-  `assemblyName`. A wrong one, or a visible region from a view on another
-  assembly, throws rather than reading the wrong coordinates.
+  `assemblyName`. A wrong one, two that disagree, or a visible region from a
+  view on another assembly, throws rather than reading the wrong coordinates.
 - A region over the byte gate throws `region too large for jb.getFeatures`,
   naming the estimate and the limit, rather than returning a partial result.
   Narrow the region, or pass `byteLimit` for a read you mean to be that big.
