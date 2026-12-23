@@ -177,3 +177,15 @@ test("a host's lone section offers no hide, and with no field no reorder", () =>
   drag(pill, 5, 250)
   expect(view.queryByTestId('group-drop-line')).toBeNull()
 })
+
+test('a section too short for a chip still draws its divider', () => {
+  const { getAllByTestId } = renderWithHost(
+    hostOf(),
+    SECTIONS.map((s, i) => ({ ...s, top: i * 5, height: 5 })),
+  )
+  expect(getAllByTestId('group-label-text')).toHaveLength(1)
+  expect(getAllByTestId('group-divider').map(el => el.style.top)).toEqual([
+    '5px',
+    '10px',
+  ])
+})
