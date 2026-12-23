@@ -459,6 +459,17 @@ function holdCoarseReads(control: Control) {
   }
 }
 
+function holdDetailFetches(control: Control) {
+  let release = () => {}
+  control.detailHold = new Promise<void>(resolve => {
+    release = resolve
+  })
+  return () => {
+    control.detailHold = undefined
+    release()
+  }
+}
+
 async function readInFlight(display: TestDisplay, control: Control) {
   await waitFor(() => {
     expect(control.coarseCalls).toHaveLength(1)
@@ -597,5 +608,53 @@ describe('painted under the tier', () => {
     await settle(display)
     expect(control.coarseCalls).toHaveLength(2)
     expect(display.painted).toBe(true)
+  })
+})
+
+describe('a failed read', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('of the summary leaves no error over the detail that replaced it', async () => {
+    const { display, view, control } = setup()
+    control.coarseError = new Error('summary down')
+    const release = holdCoarseReads(control)
+    view.zoomTo(100)
+    await readInFlight(display, control)
+    view.zoomTo(1)
+    release()
+    await settle(display)
+    expect(display.coarseTierRead).toBeUndefined()
+    expect(display.error).toBeUndefined()
+
+    control.coarseError = undefined
+    view.zoomTo(100)
+    await settle(display)
+    expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+  })
+
+  it('of the detail leaves no error over the summary that replaced it', async () => {
+    const { display, view, control } = setup()
+    control.detailError = new Error('detail down')
+    const release = holdDetailFetches(control)
+    view.zoomTo(1)
+    await waitFor(() => {
+      expect(control.detailCalls).toHaveLength(1)
+    })
+    view.zoomTo(100)
+    release()
+    await settle(display)
+    expect(display.error).toBeUndefined()
+    expect(display.coarseTier.get(0)).toEqual({ tag: 'coarse' })
+
+    control.detailError = undefined
+    view.zoomTo(1)
+    await settle(display)
+    expect(display.regionPayloads.get(0)).toBe('detail')
   })
 })

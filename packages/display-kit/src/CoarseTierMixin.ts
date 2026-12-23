@@ -46,6 +46,7 @@ export interface CoarseTierHost
     >,
     GateCommitHost {
   setError: (error?: unknown) => void
+  runFetch: (work: (ctx: FetchContext) => Promise<void>) => Promise<void>
   staleSettingsDrawn: boolean
   cancelFetchByUser: () => void
   isMinimized: boolean
@@ -327,6 +328,28 @@ export default function CoarseTierMixin<P extends object>() {
         },
       }
     })
+    .actions(self => {
+      const superRunFetch = host(self).runFetch
+      return {
+        /**
+         * #action
+         * `FetchMixin.runFetch`, dropping the failure of a detail fetch the
+         * tier has since replaced on screen. Its regions stay unloaded, so
+         * zooming back in fetches them again.
+         */
+        runFetch(work: (ctx: FetchContext) => Promise<void>) {
+          return superRunFetch(async ctx => {
+            try {
+              await work(ctx)
+            } catch (e) {
+              if (ctx.isStale() || !self.coarseTierStandsIn) {
+                throw e
+              }
+            }
+          })
+        },
+      }
+    })
     .actions(self => ({
       afterAttach() {
         addDisposer(self, () => {
@@ -397,7 +420,11 @@ export default function CoarseTierMixin<P extends object>() {
             }
           },
           setError: error => {
-            host(self).setError(error)
+            // a summary that fails once the detail is back on screen says
+            // nothing about it, and the next swap reads again
+            if (error === undefined || self.coarseTierStandsIn) {
+              host(self).setError(error)
+            }
           },
           onBegin: () => {
             self.setCoarseTierLoading(true)
