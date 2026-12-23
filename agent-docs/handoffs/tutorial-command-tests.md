@@ -22,8 +22,10 @@ environment its monthly job uses. That job runs them again on the 1st and writes
 - **`dtu`'s satuRn step is an `r` fence**, which the runner does not cover. The
   test makes its `results.tsv` from the demo's statistics
 
-Found on the way and not fixed:
+Found on the way, fixed and not yet live:
 
-- The TAIR10 hub's `config.json` on jbrowse.org fails `jbrowse validate`: three
-  tracks name assemblies such as `2.GCF_000001735.4_TAIR10.1`, which looks like
-  jb2hubs splitting a name at the wrong underscore
+- The TAIR10 hub's `config.json` on jbrowse.org gave two tracks garbled mates
+  such as `2.GCF_000001735.4_TAIR10.1`. Fixed in jb2hubs `a27f2940b14e`, live
+  after its next `./run.sh --configs-only`. `jbrowse validate` failed every hub
+  with a synteny track, hg38 included, on mates the Hubs plugin supplies, and
+  now warns
