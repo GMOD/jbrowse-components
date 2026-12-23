@@ -51,7 +51,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/analyze_trio/
 
 ## Methylation (bisulfite)
 
-A WGBS/EM-seq pipeline from SRA reads to per-read CpG/CHG/CHH methylation coloring
+Align bisulfite or EM-seq reads into a BAM, color them by CpG, CHG and CHH methylation, and compare a gene with a silenced transposon
 
 Page: https://jbrowse.org/jb2/docs/tutorials/bisulfite/
 
@@ -69,7 +69,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/brassica_ancestral_blocks_synteny/
 
 ## QTL mapping (BXD mice)
 
-Chromosome-painting and a QTL Manhattan plot from GeneNetwork BXD data
+Load a trait scan as a Manhattan plot, paint each strain's parental blocks under it, and see which parent's copy goes with the coat color
 
 Page: https://jbrowse.org/jb2/docs/tutorials/bxd_qtl/
 
@@ -135,7 +135,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/chromhmm/
 
 ## Find a circular RNA by its back-splice
 
-Back-splice junctions from split RNA-seq reads, with and without RNase R, and a back-splice table from STAR
+Align reads so that back-splices are kept, draw one as an arc over its circle, and check that it survives RNase R
 
 Page: https://jbrowse.org/jb2/docs/tutorials/circular_rna/
 
@@ -182,7 +182,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_roh/
 
 ## A selected haplotype (Dog10K)
 
-Scan Dog10K dogs and wolves for allele-frequency differences between breeds at both ends of a trait, then slice one peak out of the SNV callset and cluster its genotype matrix
+Scan toy against giant breeds for allele-frequency differences, open the peak at IGF1, and cluster the dogs there by genotype
 
 Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_selection/
 
@@ -209,7 +209,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_svs/
 
 ## Isoforms that change between two tissues
 
-Build a GFF3 with a per-transcript statistic in its attribute column, and configure a gene track to paint it
+Test which isoforms two tissues use in different proportions, write the result into a GFF3, and color each isoform by its change
 
 Page: https://jbrowse.org/jb2/docs/tutorials/dtu/
 
@@ -262,7 +262,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/genomes_proteins/
 
 ## Synteny between published genomes (genomes.jbrowse.org)
 
-Launch synteny views from the UCSC liftOver tracks on genomes.jbrowse.org, from one gene up to whole chromosomes, then stack many genomes as lanes under one reference
+Compare published genomes through the alignments UCSC hosts, from one gene up to whole chromosomes, then stack many genomes under one reference
 
 Page: https://jbrowse.org/jb2/docs/tutorials/genomes_synteny/
 
@@ -273,7 +273,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/genomes_synteny/
 
 ## Synteny between two haplotypes of one genome (T2T-HG002)
 
-Load T2T-HG002 v1.2 and the Q100 project's own chain between the haplotypes, plot one haplotype against the other genome-wide, and look at the 8p23.1 inversion in a linear synteny view
+Plot a person's maternal chromosomes against the paternal ones, then open an inversion on chromosome 8 in a linear synteny view
 
 Page: https://jbrowse.org/jb2/docs/tutorials/hg002_haplotypes/
 
@@ -407,7 +407,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/mcscan_synteny_grape_peach/
 
 ## Methylation (long-read)
 
-Per-read, aggregate, and allele-specific 5mC from HG002 nanopore reads
+Color nanopore reads by their methylation calls, split them by parental copy, and see that only one copy of SNRPN is methylated
 
 Page: https://jbrowse.org/jb2/docs/tutorials/methylation/
 
@@ -427,7 +427,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/methylation/
 
 ## A browser for a newly assembled genome
 
-Put your own assembly, gene models, RNA-seq reads and repeats in one browser, compare the genes with a second annotation, search them by name, and share the result as a folder or a link
+Build a browser for your own assembly, check its gene models against RNA-seq reads and a relative's genes, and share it as a folder or a link
 
 Page: https://jbrowse.org/jb2/docs/tutorials/new_genome/
 
@@ -449,7 +449,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/odp_linkage_groups_synteny/
 
 ## Circular map of an organelle or plasmid
 
-The human mitochondrial genome drawn as a circular map from NCBI's FASTA and GFF3, with its genes split by strand and the D-loop drawn across the origin
+Draw a small circular genome as a ring from its NCBI accession, with its genes colored by type and split by strand
 
 Page: https://jbrowse.org/jb2/docs/tutorials/organelle_map/
 
@@ -479,7 +479,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis/
 
 ## Synteny from gene ids shared between annotations (Arabidopsis accessions)
 
-Join the gene annotations of 27 Arabidopsis accessions on the gene ids they share, color each gene by how many accessions have it, and read the RPS5 presence/absence polymorphism as lanes and as a matrix
+Join annotations that share gene ids into one synteny track, and see which of 27 accessions lack a disease resistance gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 
@@ -500,9 +500,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 - https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.wave.vcf.gz
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
 
-## Pangenome (cattle)
+## Cattle pangenome: find why a calf grew horns
 
-Open the bovine super-pangenome and its callset, stack its assemblies as lanes at published breed and species variants, and follow the POLLED locus from chip haplotypes to Nanopore reads
+Read published structural variants from a graph of cattle and their relatives, then follow the hornless allele from chip haplotypes to a trio's Nanopore reads
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 
@@ -568,7 +568,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_ecoli/
 
 ## Fly pangenome: tell apart the duplicated alleles of one gene
 
-Stack Drosophila melanogaster assemblies at the nicotine resistance gene Cyp28d1, where several strains have different duplications, sort 29 assemblies into their alleles, and draw the same picture from assemblies of your own
+Stack assemblies at a nicotine resistance gene, tell apart strains whose duplications differ, and draw the same picture from assemblies of your own
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 
@@ -579,7 +579,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 
 ## Human pangenome (HPRC): compare a gene's structural versions
 
-Stack assembled human haplotypes from HPRC release 2 at the α-globin, CFHR, GSTT1, FLNA/EMD and amylase genes to see deletions, extra copies and inversions, find who has the CFHR3-CFHR1 deletion, and draw the same picture for a gene of your own
+See which genes are deleted, duplicated or inverted in assembled human haplotypes, find who has a deletion, and draw a gene of your own
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
@@ -587,16 +587,16 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/
 
 ## Mouse pangenome: find a deletion in the reference strain
 
-Stack mouse strain assemblies at Nnt, where C57BL/6J and so the mm39 reference lack five exons that every other strain has, and at Myo5a, where one strain gained a provirus, to tell which genome changed
+Stack strain assemblies at Nnt, where the mm39 reference lacks five exons, to tell whether a strain gained sequence or the reference lost it
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
 - https://jbrowse.org/demos/gene_rows/mouse/config.json
 - https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz
 
-## Pangenome (hosting your own graph)
+## Turn your own pangenome graph into tracks
 
-gfa-to-tabix turns your pangenome graph's haplotype walks, segments and bubbles into the indexed files JBrowse browses by locus, plus the config that puts them on tracks
+Index a graph file you already have, so that JBrowse shows where its genomes differ and which genome has which version, from a whole chromosome down to one gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
@@ -609,9 +609,9 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 - https://jbrowse.org/pangenome/hprc-grch38/genes/HG00097.1.genes.bed.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
 
-## Pangenome (rice)
+## Rice pangenome: from a missing piece to a short plant
 
-Load a rice pangenome graph and a callset with one row per assembly, then read the Green Revolution semi-dwarf deletion, three grain-width alleles, a seed-width scan down to those alleles in two diversity panels, and the 90 kb Pup1 insertion as lanes, one per assembly
+Find the Green Revolution deletion in rice assemblies, trace a seed-width scan to three alleles of one gene, and open the insertion behind phosphorus tolerance
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 
@@ -633,15 +633,16 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.PI653432.genes.gff3.gz
 - https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz
 
-## Pangenome (tomato)
+## Tomato pangenome: count the gene copies behind big fruit
 
-Open a tomato pangenome graph at a fruit weight deletion in CSR, a fruit weight duplication of SlKLUH and the copy number of the branching gene STM3, stack the assemblies that carry them with each aligned to the next, and call the SlKLUH copies of 67 accessions from short-read depth beside the M9 promoter SNP
+Count copies of SlKLUH in assemblies and in the reads of 67 accessions, compare expression with and without the extra copies, and do the same at a branching gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_tomato/
 
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb
 - https://jbrowse.org/code/jb2/main/test_data/tomato_sv_loci/config.json
+- https://jbrowse.org/demos/gene_rows/tomato/config.json
 - https://jbrowse.org/demos/tomato/config.json
 - https://jbrowse.org/demos/tomato/depth/BGV006454.bw
 - https://jbrowse.org/demos/tomato/lin360_sweeps.bed
@@ -675,7 +676,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/population_cnv/
 
 ## Selection scans (Drosophila DGRP)
 
-Fst, diversity, and Tajima's D scans plus per-sample inversion genotypes from one VCF
+Compute Fst, diversity and Tajima's D from one VCF, find a recent sweep at an insecticide resistance gene, and compare lines with and without an inversion
 
 Page: https://jbrowse.org/jb2/docs/tutorials/population_genomics/
 
@@ -704,7 +705,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/primate_orthologs_synteny/
 
 ## A bacterial genome annotated by Prokka
 
-A bacterial assembly annotated by Prokka and opened from the one GenBank file Prokka writes, with its chromosome and plasmids as rings, its genes searchable by name and a plasmid saved back out as GenBank
+Annotate a bacterial assembly with Prokka, open the GenBank file it writes, look up a gene and its protein, and draw a plasmid as a ring
 
 Page: https://jbrowse.org/jb2/docs/tutorials/prokka_genbank/
 
@@ -758,7 +759,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/protein_variants_sickle_cell/
 
 ## Compare splicing between two tissues in RNA-seq reads
 
-Coverage, splice arcs and junction counts from two RNA-seq BAM files, side by side at an exon one tissue skips
+Find an exon that one tissue skips from read coverage, splice arcs and junction counts, then load RNA-seq reads of your own
 
 Page: https://jbrowse.org/jb2/docs/tutorials/rnaseq/
 
@@ -773,7 +774,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/rnaseq/
 
 ## Single-cell RNA and ATAC pseudobulk
 
-Aggregate single-cell RNA and ATAC into per-cell-type coverage BigWigs, with a row per cell underneath
+Pool single-cell RNA and ATAC reads into one coverage row per cell type, and check a pooled row against its own cells
 
 Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 
@@ -796,7 +797,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 
 ## Copy number at a resistance locus (soybean Rhg1)
 
-Stack three soybean assemblies over the Rhg1 repeat, sort 123 resequenced runs by their read-depth copy number, and set chip genotypes and Rhg4 beside them
+Count the copies of Rhg1 in 123 resequenced soybean runs from read depth, sort the rows by copy number, and see which lines pair it with the resistant Rhg4
 
 Page: https://jbrowse.org/jb2/docs/tutorials/soybean_rhg1/
 
@@ -865,7 +866,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/
 
 ## Synteny from SyRI output (Arabidopsis accessions)
 
-Load the SyRI classification of the differences between assembled genomes, so each syntenic, inverted, translocated or duplicated region is a ribbon colored by its type, in a stack of Arabidopsis accessions and as lanes in the reference coordinates
+Run SyRI on two assemblies, find the inversion between them as a colored ribbon, and compare more accessions to see which genome has it
 
 Page: https://jbrowse.org/jb2/docs/tutorials/syri_synteny/
 
@@ -874,7 +875,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/syri_synteny/
 
 ## CNV cohort (TCGA)
 
-Plot somatic copy number across a cohort of tumors, one row per sample
+Draw a cohort's copy number with one row per tumor, cluster the rows, and plot how often each region is gained or lost in each subtype
 
 Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_cnv/
 
@@ -886,7 +887,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_cnv/
 
 ## Mutation cohort (TCGA)
 
-Read somatic point mutations across a cohort of tumors as a genotype matrix, faceted by clinical annotation
+Draw a cohort's mutations as a matrix with one row per tumor, group the rows by histology or subtype, and count the tumors with each mutation
 
 Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_mutations/
 

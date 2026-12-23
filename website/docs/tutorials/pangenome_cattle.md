@@ -1,9 +1,10 @@
 ---
-title: Pangenome (cattle)
+title: 'Cattle pangenome: find why a calf grew horns'
+sidebar_label: Pangenome (cattle)
 description:
-  Open the bovine super-pangenome and its callset, stack its assemblies as lanes
-  at published breed and species variants, and follow the POLLED locus from chip
-  haplotypes to Nanopore reads
+  Read published structural variants from a graph of cattle and their relatives,
+  then follow the hornless allele from chip haplotypes to a trio's Nanopore
+  reads
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species

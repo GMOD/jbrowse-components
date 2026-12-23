@@ -471,10 +471,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   pangenome_rice: {
-    // GW5 over the callset's three grain-width alleles, row labels cut.
-    src: 'pangenome/rice_qsw5.png',
-    band: [0.1, 0.45],
-    xband: [0.3, 0.85],
+    // SD1 whole over SD1 with the piece missing
+    src: 'pangenome/rice_rows_sd1.png',
+    caption: 'SD1 in Nipponbare, a semi-dwarf rice and a tall one.',
+    band: [0.333, 0.921],
+    xband: [0.144, 0.769],
     position: 'center',
   },
   pangenome_arabidopsis_genes: {
@@ -486,19 +487,19 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   soybean_rhg1: {
-    // Jack's, Peking's and Williams 82's Rhg1 copies joined by synteny
-    // ribbons, three copies over one, from Jack's lane down to Williams 82's
-    // genes.
-    src: 'soybean/rhg1_assemblies.png',
-    band: [0.2, 0.76],
-    xband: [0, 0.55],
+    // six varieties' depth on one axis, with their names
+    src: 'soybean/rhg1_copies_by_variety.png',
+    caption: 'Copies of Rhg1 in soybean varieties that resist cyst nematode and two that do not.',
+    band: [0.33, 0.965],
+    xband: [0.02, 0.8],
     position: 'center',
   },
   pangenome_tomato: {
-    // fw3.2's lanes, ribbons fanning from SL4.0's one copy to the cultivated
-    // lanes' two and three.
-    src: 'pangenome/tomato_fw32_lanes.png',
-    band: [0.35, 0.95],
+    // one copy of the repeat widening to three down the rows
+    src: 'pangenome/tomato_rows_fw32.png',
+    caption: 'Copies of SlKLUH in two small-fruited and two big-fruited tomatoes.',
+    band: [0.288, 0.975],
+    xband: [0.081, 0.925],
     position: 'center',
   },
   pangenome_dog: {
@@ -525,21 +526,18 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   pangenome_cattle: {
-    // The KIT window from the variants track down: the breed-labelled genotype
-    // matrix with its solid alt-allele block, over the graph's deletion arc and
-    // its insertion loops. The xband drops both legends.
-    src: 'pangenome/bovine_kit.png',
-    caption: 'A deletion upstream of KIT in the bovine super-pangenome.',
-    band: [0.3, 0.97],
-    xband: [0, 0.8],
-    position: 'left',
+    // the two coverage tracks, the bull's depth doubled over the duplication
+    src: 'pangenome/bovine_polled_sire_calf.png',
+    caption: 'Nanopore reads of a hornless bull and his horned calf over the POLLED duplication.',
+    band: [0.26, 0.96],
+    xband: [0.15, 1],
+    position: 'center',
   },
   pangenome_prepare_graph: {
-    // the callset's carrier block, the haplotype colors and the graph with its
-    // deletion arc
-    src: 'pangenome/prepare_graph_bubbles.png',
-    band: [0.531, 0.953],
-    xband: [0.01, 0.76],
+    // RPS5 in red over its bubble and the accessions without it
+    src: 'pangenome/prepare_graph_rps5.png',
+    band: [0.21, 0.653],
+    xband: [0.31, 0.96],
     position: 'center',
   },
   pangenome_cactus: {

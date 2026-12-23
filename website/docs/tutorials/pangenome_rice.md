@@ -1,10 +1,10 @@
 ---
-title: Pangenome (rice)
+title: 'Rice pangenome: from a missing piece to a short plant'
+sidebar_label: Pangenome (rice)
 description:
-  Load a rice pangenome graph and a callset with one row per assembly, then read
-  the Green Revolution semi-dwarf deletion, three grain-width alleles, a
-  seed-width scan down to those alleles in two diversity panels, and the 90 kb
-  Pup1 insertion as lanes, one per assembly
+  Find the Green Revolution deletion in rice assemblies, trace a seed-width scan
+  to three alleles of one gene, and open the insertion behind phosphorus
+  tolerance
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species

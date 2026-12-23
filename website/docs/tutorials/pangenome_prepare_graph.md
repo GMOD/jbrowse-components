@@ -1,9 +1,10 @@
 ---
-title: Pangenome (hosting your own graph)
+title: 'Turn your own pangenome graph into tracks'
+sidebar_label: Pangenome (hosting your own graph)
 description:
-  gfa-to-tabix turns your pangenome graph's haplotype walks, segments and
-  bubbles into the indexed files JBrowse browses by locus, plus the config that
-  puts them on tracks
+  Index a graph file you already have, so that JBrowse shows where its genomes
+  differ and which genome has which version, from a whole chromosome down to one
+  gene
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Building a graph

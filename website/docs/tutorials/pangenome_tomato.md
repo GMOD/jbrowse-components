@@ -1,11 +1,10 @@
 ---
-title: Pangenome (tomato)
+title: 'Tomato pangenome: count the gene copies behind big fruit'
+sidebar_label: Pangenome (tomato)
 description:
-  Open a tomato pangenome graph at a fruit weight deletion in CSR, a fruit
-  weight duplication of SlKLUH and the copy number of the branching gene STM3,
-  stack the assemblies that carry them with each aligned to the next, and call
-  the SlKLUH copies of 67 accessions from short-read depth beside the M9
-  promoter SNP
+  Count copies of SlKLUH in assemblies and in the reads of 67 accessions,
+  compare expression with and without the extra copies, and do the same at a
+  branching gene
 guide_category: Tutorials
 tutorial_category: Pangenomes
 tutorial_subcategory: Other species

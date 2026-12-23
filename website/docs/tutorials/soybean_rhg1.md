@@ -2,8 +2,8 @@
 title: Copy number at a resistance locus (soybean Rhg1)
 sidebar_label: Copy number (soybean Rhg1)
 description:
-  Stack three soybean assemblies over the Rhg1 repeat, sort 123 resequenced runs
-  by their read-depth copy number, and set chip genotypes and Rhg4 beside them
+  Count the copies of Rhg1 in 123 resequenced soybean runs from read depth, sort
+  the rows by copy number, and see which lines pair it with the resistant Rhg4
 guide_category: Tutorials
 tutorial_category: Copy number
 ---
