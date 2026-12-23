@@ -6,6 +6,7 @@ import { ThemeProvider } from '@mui/material'
 import { fireEvent, render } from '@testing-library/react'
 
 import { GroupLabelChips } from './GroupLabelChips.tsx'
+import { moveSectionOnto } from './groupByMenu.ts'
 
 import type React from 'react'
 
@@ -233,4 +234,10 @@ test('a chip that scrolls away mid-drag drops where released, and the next click
   fireEvent.click(hide)
   expect(host.hideGroup).toHaveBeenCalledWith('b')
   expect(host.setFacetSort).toHaveBeenCalledTimes(1)
+})
+
+test('a drop of a section that vanished mid-drag saves no order', () => {
+  const setDomain = jest.fn()
+  moveSectionOnto({ sections: SECTIONS, domain: [], setDomain }, 'gone', 'c')
+  expect(setDomain).not.toHaveBeenCalled()
 })
