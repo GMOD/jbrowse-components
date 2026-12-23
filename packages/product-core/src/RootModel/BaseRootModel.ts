@@ -178,8 +178,10 @@ export function BaseRootModelFactory<
        * `pruneUnbuildableNodes`), then walks the resulting MST tree to drop open
        * tracks whose config can't hydrate so shared sessions still load when
        * referencing tracks that no longer exist. Both kinds of drop are surfaced
-       * to the user via a snackbar. If filtering throws, the previous session is
-       * restored.
+       * to the user via a snackbar. If the session is still refused, any view
+       * with a malformed value is removed and reported too, provided another
+       * view is left. If that does not help, the previous session is restored
+       * and the error is thrown.
        */
       setSession(sessionSnapshot?: SnapshotIn<IAnyType>) {
         replaceSession({

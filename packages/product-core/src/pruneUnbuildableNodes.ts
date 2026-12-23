@@ -71,8 +71,9 @@ import type { IAnyModelType, IAnyType } from '@jbrowse/mobx-state-tree'
  * `preProcessSnapshot` can rewrite the type literal, neither of which the
  * registry's names show. The
  * first is what keeps this from quietly swallowing a *malformed* snapshot of a
- * type this build does have: that still throws, exactly as before, because
- * holding it would hide a real bug behind a message about plugins.
+ * type this build does have: that still throws, because holding it would hide a
+ * real bug behind a message about plugins. `replaceSession` answers the throw
+ * by removing the malformed views (`dropMalformedViews`).
  */
 
 type Group = PluggableElementTypeGroup

@@ -140,7 +140,8 @@ test('swaps in a new session', () => {
 // The old session is detached before the assignment (ADR-069), so an assignment
 // that throws must put it back: otherwise the root is left with no session at
 // all and the old tree stays detached-and-alive, autoruns running and
-// `beforeDestroy` never fired.
+// `beforeDestroy` never fired. The only view is malformed, so there is nothing
+// to load without it.
 test('keeps the old session when the new snapshot fails to build', () => {
   const root = makeRoot()
   const oldSession = root.session
@@ -150,6 +151,62 @@ test('keeps the old session when the new snapshot fails to build', () => {
   expect(root.session).toBe(oldSession)
   expect(root.session!.name).toBe('old session')
   expect(isAlive(oldSession)).toBe(true)
+})
+
+describe('a malformed view beside one that loads', () => {
+  const secondView = { id: 'v2', type: 'TestView', bpPerPx: 2 }
+
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  function notificationsOf(root: ReturnType<typeof makeRoot>) {
+    return (root.session as unknown as { notifications: string[] })
+      .notifications
+  }
+
+  test('is removed, and the message names the bad value', () => {
+    const root = makeRoot()
+    root.setSession({ name: 'new session', views: [badView, secondView] })
+    expect(root.session!.name).toBe('new session')
+    expect(root.session!.views.map(v => v.id)).toEqual(['v2'])
+    expect(notificationsOf(root)).toEqual([
+      'Removed 1 view that could not be loaded: TestView (bpPerPx is "not a number")',
+    ])
+  })
+
+  test('is reported whatever is wrong with it', () => {
+    const root = makeRoot()
+    root.setSession({
+      name: 'new session',
+      views: [{ id: 'v1', type: 'TestView' }, null, secondView],
+    })
+    expect(root.session!.views.map(v => v.id)).toEqual(['v2'])
+    expect(notificationsOf(root)).toEqual([
+      'Removed 2 views that could not be loaded: TestView (bpPerPx is missing), unknown (not a view)',
+    ])
+  })
+
+  test('is not blamed when the session is refused for something else', () => {
+    const root = makeRoot()
+    const oldSession = root.session
+    expect(() => {
+      root.setSession({ name: 5, views: [badView, secondView] })
+    }).toThrow(/not assignable to type/)
+    expect(root.session).toBe(oldSession)
+    expect(notificationsOf(root)).toEqual([])
+  })
+
+  test('a session that loads whole reports nothing', () => {
+    const root = makeRoot()
+    root.setSession({ name: 'new session', views: [goodView, secondView] })
+    expect(root.session!.views).toHaveLength(2)
+    expect(notificationsOf(root)).toEqual([])
+    expect(console.error).not.toHaveBeenCalled()
+  })
 })
 
 test('does not destroy the restored session after the reaction flush', async () => {

@@ -1,6 +1,7 @@
 import { scheduleDetachedDestroy } from '@jbrowse/core/util'
 import { detach } from '@jbrowse/mobx-state-tree'
 
+import { dropMalformedViews } from '../dropMalformedViews.ts'
 import {
   describeUnbuildableNodes,
   pruneUnbuildableNodes,
@@ -53,8 +54,9 @@ export function reportDroppedNodes(
 
 /**
  * Swaps a root's optional `session` slot for a snapshot. `assign` writes the
- * slot and returns what is now in it; it is called again with the old session
- * if the new one throws.
+ * slot and returns what is now in it. If the new session throws, it is called
+ * again without the views that are malformed, and with the old session if that
+ * leaves nothing to load.
  */
 export function replaceSession({
   pluginManager,
@@ -74,6 +76,21 @@ export function replaceSession({
   const prepared = snapshot
     ? prepareSessionSnapshot(snapshot, pluginManager, sessionModelType)
     : undefined
+  const incoming = prepared && dropConfigCopies(prepared.snapshot, jbrowse)
+  const assignLoadable = () => {
+    try {
+      return assign(incoming)
+    } catch (error) {
+      const rest = incoming && dropMalformedViews(incoming, sessionModelType)
+      if (!rest) {
+        throw error
+      }
+      console.error(error)
+      const session = assign(rest.snapshot)
+      session?.notify(rest.message, 'warning')
+      return session
+    }
+  }
   // Detach first: assigning over it would destroy it inside this action, and
   // MobX runs the action's pending reactions afterwards, against the nodes it
   // just killed. ADR-069.
@@ -86,9 +103,7 @@ export function replaceSession({
   // roll an action back, so without this the root would be left with no
   // session at all and the old tree detached-and-alive forever.
   try {
-    const session = assign(
-      prepared && dropConfigCopies(prepared.snapshot, jbrowse),
-    )
+    const session = assignLoadable()
     if (session && prepared) {
       reportDroppedNodes(session, prepared.dropped)
     }
