@@ -59,9 +59,9 @@ check_graph() {
     END { for (pair in plus) if (plus[pair] < 90000) bad = 1
       exit bad || n != 2 || k != 1 || length(plus) != 3 }' direct ecoli_cactus_ava.paf
 
-  run_fence 'gfa-to-tabix mc/ecoli.gfa.gz --walks'
+  run_fence 'gfa-to-tabix build mc/ecoli.gfa.gz'
   haplotypes ecoli_cactus.K12.walks.gz CFT073,IAI39,NCTC86,Sakai
-  tabix ecoli_cactus.fold50.graph.bed.gz 'K12#0#chr:1-160000' | grep -c .
+  tabix ecoli_cactus.fold1000.graph.bed.gz 'K12#0#chr:1-160000' | grep -c .
   # every REF allele is K12's own sequence
   for vcf in mc/ecoli.vcf.gz mc/ecoli.wave.vcf.gz; do
     bcftools norm -c e -f K12.fa "$vcf" >normalized.vcf
