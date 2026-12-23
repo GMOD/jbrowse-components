@@ -8,6 +8,7 @@ import { moveSectionOnto } from './groupByMenu.ts'
 import { useGroupLabelStyles } from './groupLabelChipStyles.ts'
 import {
   groupChipTops,
+  groupDividerTops,
   groupSectionLabel,
   sectionKey,
 } from './groupLabelStyle.ts'
@@ -45,7 +46,8 @@ export interface GroupChipSection {
  * The section chips and the dividers between sections, in screen space, for
  * every display that stacks groups in one track. A chip pins to the canvas top
  * while its section scrolls past (`groupChipTop`, which the SVG twin shares),
- * and a divider marks each section's top edge after the first. The topmost
+ * and a divider marks each section's top edge after the first, thinned where
+ * they crowd (`groupDividerTops`). The topmost
  * chip on screen carries the way back from any hidden sections, after the
  * caller's `leading` chips: whatever heads the whole stack. With no chip on
  * screen, that way back stands alone at the top. Sections shorter
@@ -82,6 +84,7 @@ export const GroupLabelChips = observer(function GroupLabelChips({
   const hidden = host.hiddenGroups.size
   const drag = useSectionDrag(sections, sections.length > 1 ? move : undefined)
   const chipTops = groupChipTops(sections, canvasHeight)
+  const dividerTops = groupDividerTops(sections, canvasHeight)
   const topmost = chipTops.findIndex(t => t !== undefined)
   const dropLine = drag.dropLineTop
   const restore =
@@ -116,15 +119,15 @@ export const GroupLabelChips = observer(function GroupLabelChips({
           data-testid="group-drop-line"
         />
       ) : null}
-      {sections.map(({ key, top }, i) =>
-        i > 0 && top >= 0 && top <= canvasHeight ? (
+      {dividerTops.map((top, i) =>
+        top === undefined ? null : (
           <div
-            key={sectionKey(key)}
+            key={sectionKey(sections[i]!.key)}
             className={classes.divider}
             style={{ top }}
             data-testid="group-divider"
           />
-        ) : null,
+        ),
       )}
       {sections.map((section, i) => {
         const { toggle, action } = section

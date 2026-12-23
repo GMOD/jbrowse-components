@@ -144,3 +144,26 @@ export function groupChipTops(
     return chipTop
   })
 }
+
+// Closer than this, 1 px dividers wash the data grey.
+const MIN_DIVIDER_GAP_PX = 4
+
+/**
+ * Where the divider at each section's top draws, in screen px, or `undefined`
+ * for the first section, one off screen, and one too close under the last
+ * divider. Thinned over the whole stack rather than from the top of the
+ * screen, so a scroll moves the same dividers.
+ */
+export function groupDividerTops(
+  sections: readonly { top: number }[],
+  canvasHeight: number,
+) {
+  let last = Number.NEGATIVE_INFINITY
+  return sections.map(({ top }, i) => {
+    if (i === 0 || top < last + MIN_DIVIDER_GAP_PX) {
+      return undefined
+    }
+    last = top
+    return top >= 0 && top <= canvasHeight ? top : undefined
+  })
+}
