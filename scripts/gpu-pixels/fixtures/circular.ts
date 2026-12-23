@@ -185,6 +185,65 @@ const ANTIPODAL_NECK: Ribbon = {
   strand: 1,
 }
 
+// one self-alignment row to a picture, its two ends sharing some of the rim
+const OVERLAPS: [name: string, about: string, ribbon: Ribbon][] = [
+  [
+    'identity',
+    'a stretch on itself, which fills nothing',
+    { x: [0.5, 2.5], y: [0.5, 2.5], strand: 1 },
+  ],
+  [
+    'tandem',
+    'a stretch on itself a little further along, a lens at each end',
+    { x: [0.5, 2.5], y: [0.8, 2.8], strand: 1 },
+  ],
+  [
+    'tandem-reversed',
+    'the same two stretches inverted, two crossed lenses filled once',
+    { x: [0.5, 2.5], y: [0.8, 2.8], strand: -1 },
+  ],
+  [
+    'nested',
+    'a short stretch inside a long one',
+    { x: [0.5, 1.9], y: [0.9, 1.4], strand: 1 },
+  ],
+  [
+    'nested-reversed',
+    'a short stretch inverted inside a long one, one lens inside the other',
+    { x: [0.5, 1.9], y: [0.9, 1.4], strand: -1 },
+  ],
+  [
+    'touching',
+    'two stretches end to end',
+    { x: [0.5, 1], y: [1, 1.5], strand: 1 },
+  ],
+  [
+    'one-end-shared',
+    'a stretch and its first half, inverted',
+    { x: [0.5, 1.5], y: [0.5, 1], strand: -1 },
+  ],
+  [
+    'palindrome',
+    'a stretch on itself inverted, one lens',
+    { x: [0.5, 2.74], y: [0.5, 2.74], strand: -1 },
+  ],
+  [
+    'mirrored',
+    'a stretch and its inverted copy on a reversed slice',
+    { x: [0.5, 1.3], y: [1.6, 0.8], strand: -1 },
+  ],
+  [
+    'across-start',
+    'a stretch either side of where the axis starts',
+    { x: [-0.4, 0.4], y: [6.1, 6.9], strand: 1 },
+  ],
+  [
+    'past-half',
+    'two inverted stretches, each over half the circle and meeting at both ends',
+    { x: [0, 3.6], y: [3.2, 6.5], strand: -1 },
+  ],
+]
+
 const RING = { radius: 90, inner: 45, outer: 60, size: 140 }
 
 function ringFixture() {
@@ -262,6 +321,16 @@ export default [
     { ...wholeCircle(110), alpha: 0.45 },
     { twice: 0, holes: 0, meanErr: 0.01 },
     [1, 2],
+  ),
+  ...OVERLAPS.map(([name, about, ribbon]) =>
+    ribbonFixture(
+      `circular-overlap-${name}`,
+      about,
+      [ribbon],
+      { ...wholeCircle(60), alpha: 0.45 },
+      { max: 0.12, twice: 0, holes: 0 },
+      [1, 2],
+    ),
   ),
   ringFixture(),
 ]

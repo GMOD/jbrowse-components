@@ -14,10 +14,13 @@
 // so the band does not fold over itself and blend twice. A cap fans from the two
 // corners of the band's end rung, so the two share that edge and no vertex lies
 // along it. The band can still reach over a cap, and blends twice there: past
-// about 160 degrees of end a curve can bow under the end's chord, and two ends on
-// overlapping arcs draw both caps over the overlap (ADR-177). A cap's polygon
-// circumscribes the arc and the rim's coverage is measured radially, which also
-// trims whatever of the band reaches past the rim.
+// about 160 degrees of end a curve can bow under the end's chord (ADR-177). A
+// cap's polygon circumscribes the arc and the rim's coverage is measured radially,
+// which also trims whatever of the band reaches past the rim.
+//
+// Two ends that overlap, as a self-alignment's do, leave no band between two caps.
+// The strip is then a fan over the rim they cover, and each fragment works out
+// whether the ribbon's outline fills it.
 //! targets: wgsl, glsl
 //! topology: triangle-strip
 //! blend: premultiplied
@@ -40,6 +43,15 @@ static const uint CAP2_FIRST = BAND_FIRST + BAND_VERTS + 2u;
 public static const uint VERTS_PER_INSTANCE = CAP2_FIRST + CAP_VERTS;
 // what a cap reports as its band, so the band's coverage is 1 across it
 static const float NO_BAND_PX = 1.0e6;
+// what a ribbon whose ends overlap reports as its band: its fragments take the
+// coverage of its outlines instead
+static const float OVERLAP_BAND_PX = -1.0;
+static const uint FAN_SEGMENTS = VERTS_PER_INSTANCE / 2u - 1u;
+// the widest stretch of rim two overlapping ends cover whose curves all turn
+// inside it: past a quarter circle one can turn the other way round
+static const float MAX_FAN_RADIANS = 1.5;
+static const float PI = 3.141592653589793;
+static const float TWO_PI = 2.0 * PI;
 
 struct RibbonInstance {
   float x1      : ATTR0;
@@ -64,6 +76,8 @@ struct VsOut {
   float  bandPx     : TEXCOORD2;
   // the thin fade and the focus, one value per instance
   float  fade       : TEXCOORD3;
+  // the four angles the boundary visits, for a ribbon whose ends overlap
+  nointerpolation float4 ends : TEXCOORD4;
 };
 
 // Each end's two angles on the stage, before the floor widens them.
@@ -185,15 +199,19 @@ BandRung bandRung(RibbonCurves c, float tl, float tq) {
   return r;
 }
 
-// A twisted ribbon's neck, as the two curves of an untwisted one that turns the
-// way the ribbon's own `outTurn` does.
-RibbonCurves neckCurves(float a1, float a2, float m1, float m2, float outTurn) {
-  float own = 0.5 * (a1 + a2);
-  float mate = 0.5 * (m1 + m2);
-  float half = neckHalfRadians(a2 - a1, m2 - m1, u.radiusPx) *
-               (a2 < a1 ? -1.0 : 1.0);
-  return ribbonCurves(own - half, own + half, mate - half, mate + half,
-                      turnNearest(outTurn, own + half, mate - half));
+// A twisted ribbon's neck, as the four angles of an untwisted one.
+float4 neckAngles(float4 ends) {
+  float own = 0.5 * (ends.x + ends.y);
+  float mate = 0.5 * (ends.z + ends.w);
+  float half = neckHalfRadians(ends.y - ends.x, ends.w - ends.z, u.radiusPx) *
+               (ends.y < ends.x ? -1.0 : 1.0);
+  return float4(own - half, own + half, mate - half, mate + half);
+}
+
+// The neck's two curves, turning the way the ribbon's own `outTurn` does.
+RibbonCurves neckCurves(float4 ends, float outTurn) {
+  float4 n = neckAngles(ends);
+  return ribbonCurves(n.x, n.y, n.z, n.w, turnNearest(outTurn, n.y, n.z));
 }
 
 float bandWidthAt(RibbonCurves c, float t) {
@@ -269,8 +287,107 @@ float pinchedParam(float s, float pinchAt, float crossAt) {
                       : crossAt + (1.0 - crossAt) * (s - pinchAt) / (1.0 - pinchAt);
 }
 
+// The stretch of rim a ribbon's two ends cover together, as where it starts and
+// how far it runs; no run where a device pixel or more parts them.
+float2 overlapSpan(float4 ends) {
+  float ownStart = min(ends.x, ends.y);
+  float ownSpan = abs(ends.y - ends.x);
+  float mateSpan = abs(ends.w - ends.z);
+  float ahead = min(ends.z, ends.w) - ownStart;
+  ahead -= TWO_PI * floor(ahead / TWO_PI);
+  float touching = 2.0 * aaHalfPx(u.devicePixelRatio) / u.radiusPx;
+  bool mateStartsInOwn = ahead <= ownSpan + touching;
+  bool ownStartsInMate = ahead + mateSpan >= TWO_PI - touching;
+  if (!mateStartsInOwn && !ownStartsInMate) {
+    return float2(0.0);
+  }
+  float start = ownStartsInMate ? ahead - TWO_PI : 0.0;
+  float end = max(ownSpan, (mateStartsInOwn ? ahead : start) + mateSpan);
+  return float2(ownStart + start, end - start);
+}
+
+// One vertex of the fan that holds a ribbon with overlapping ends: from the
+// deeper of the control point and the chord of the widest curve the ends could
+// have, a little further in, out past the rim they cover, or the whole disc from
+// its centre.
+float2 fanVertex(float2 span, uint i) {
+  float r = u.radiusPx;
+  float pad = aaHalfPx(u.devicePixelRatio);
+  bool whole = span.y > MAX_FAN_RADIANS;
+  if ((i & 1u) == 1u) {
+    float half = span.y * 0.5;
+    float depth = max((r - u.bezierRadiusPx) * sin(half), r * (1.0 - cos(half)));
+    return whole ? float2(0.0)
+                 : polarPoint(r - depth - 2.0 * pad, span.x + half);
+  }
+  uint k = i / 2u;
+  float slack = whole ? 0.0 : 2.0 * pad / r;
+  float turn = whole ? TWO_PI : span.y + 2.0 * slack;
+  // the disc's last vertex is its first
+  float t = whole && k == FAN_SEGMENTS ? 0.0 : float(k) / float(FAN_SEGMENTS);
+  return polarPoint((r + pad) / cos(turn / float(FAN_SEGMENTS) * 0.5),
+                    span.x - slack + turn * t);
+}
+
+// How much of the pixel at `p` lies in the lens between the curve that leaves
+// `from` for `turn` and the rim it turns over. About its own bisector the curve
+// is a parabola: `drop` and `bow` are how far below the rim's top its ends and
+// its control point sit, and `half` how far to either side its ends are.
+float lensCoverage(float2 p, float from, float turn) {
+  float r = u.radiusPx;
+  float angle = abs(turn) * 0.5;
+  float2 up = polarPoint(1.0, from + turn * 0.5);
+  float half = max(r * sin(angle), 1.0e-4);
+  float drop = 2.0 * r * sin(angle * 0.5) * sin(angle * 0.5);
+  float bow = (r - u.bezierRadiusPx) * sin(angle);
+  float across = perpDot(up, p);
+  float x = across / half;
+  float curve = 0.5 * (drop + bow + (drop - bow) * x * x);
+  float slope = (drop - bow) * x / half;
+  float inside = edgeCoverage(
+      (curve - r + dot(up, p)) / sqrt(1.0 + slope * slope), u.devicePixelRatio);
+  // under half the circle the lens is no wider than its curve
+  return angle < PI * 0.5
+             ? min(inside, slabCoverage(across + half, across - half, u.devicePixelRatio))
+             : inside;
+}
+
+// How much of the pixel at `p` an outline fills by the nonzero rule. The outline
+// winds round every point `rounds` times, and once more or less round a point in
+// each curve's lens, against the way the curve turns. Within a pixel the two
+// lenses are taken as cut by parallel edges, on one side or facing each other.
+float outlineCoverage(float2 p, float4 ends, float outTurn) {
+  float backTurn = turnNearest(-outTurn, ends.w, ends.x);
+  float rounds = round((ends.y - ends.x + outTurn + ends.w - ends.z + backTurn) / TWO_PI);
+  float outWinds = -sign(outTurn);
+  float backWinds = -sign(backTurn);
+  float outLens = lensCoverage(p, ends.y, outTurn);
+  float backLens = lensCoverage(p, ends.w, backTurn);
+  bool sameSide = cos(ends.y + outTurn * 0.5 - ends.w - backTurn * 0.5) > 0.0;
+  float both = sameSide ? min(outLens, backLens) : max(outLens + backLens - 1.0, 0.0);
+  return (rounds + outWinds + backWinds != 0.0 ? both : 0.0) +
+         (rounds + outWinds != 0.0 ? outLens - both : 0.0) +
+         (rounds + backWinds != 0.0 ? backLens - both : 0.0) +
+         (rounds != 0.0 ? 1.0 - outLens - backLens + both : 0.0);
+}
+
+// A ribbon with overlapping ends, as the painter traces it: its band, and a
+// twisted one's neck.
+float overlapCoverage(float2 p, float4 ends) {
+  float outTurn = chordTurn(ends.y, ends.z);
+  float ownTurn = ends.y - ends.x;
+  float mateTurn = ends.w - ends.z;
+  float ink = outlineCoverage(p, ends, outTurn);
+  if ((ownTurn < 0.0) != (mateTurn < 0.0)) {
+    float4 neck = neckAngles(ends);
+    ink = max(ink, outlineCoverage(p, neck, turnNearest(outTurn, neck.y, neck.z)));
+  }
+  return ink;
+}
+
 VsOut place(float2 p, float across, float bandPx, uint color, float fade) {
   VsOut o;
+  o.ends = float4(0.0);
   float2 css = float2(u.centerX, u.centerY) + p;
   o.position = screenToClip(css, float2(u.canvasWidth, u.canvasHeight));
   o.color = unpackRGBA(color);
@@ -289,6 +406,12 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
                               MIN_RIBBON_END_PX, u.thinFadeFloor) *
                focusAlpha(float(inst.xGaps), float(inst.yGaps), u.focusGaps);
   float4 g = ribbonAngles(inst, feet);
+  float2 overlap = overlapSpan(g);
+  if (overlap.y > 0.0) {
+    VsOut o = place(fanVertex(overlap, vid), 0.0, OVERLAP_BAND_PX, inst.color, fade);
+    o.ends = g;
+    return o;
+  }
   float a1 = g.x;
   float a2 = g.y;
   float m1 = g.z;
@@ -338,7 +461,7 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
     float sx = float(pinch) / float(RIBBON_BAND_SEGMENTS);
     float sn = pinchedParam(s, sx, 0.5 * (at.x + at.y));
     float2 x = 0.5 * (firstCurve(c, at.x) + secondCurve(c, at.y));
-    rung = bandRung(neckCurves(a1, a2, m1, m2, outTurn), sn, sn);
+    rung = bandRung(neckCurves(g, outTurn), sn, sn);
     // so that a wide ribbon's lobes, which fan from the crossing, do not reach
     // over each other there
     padL = min(pad, rung.widthPx);
@@ -374,7 +497,8 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
 [shader("fragment")]
 float4 fs_main(VsOut v) : SV_Target {
   float dpr = u.devicePixelRatio;
-  float band = slabCoverage(v.across, v.across - v.bandPx, dpr);
+  float band = v.bandPx < 0.0 ? overlapCoverage(v.fromCenter, v.ends)
+                              : slabCoverage(v.across, v.across - v.bandPx, dpr);
   float rim = edgeCoverage(u.radiusPx - length(v.fromCenter), dpr);
   float a = v.color.a * u.alpha * v.fade * band * rim;
   if (a <= 0.0) discard;

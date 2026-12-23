@@ -34,6 +34,14 @@ s a fill, all of it the rasteriser's. WebGL2 instanced strips draw them in 26 ms
   the ribbons under the floor made each one's middle vanish as a zoom took it
   past 2 px. The painter, the export and the hit test trace the same neck, alone
   where both ends are at the floor, since it covers the band there.
+- **A ribbon whose ends overlap is filled by rule.** Every self-alignment has
+  them: a contig on itself, a tandem repeat, a palindrome. Caps and a band would
+  cover the shared rim twice, so the strip is one fan over that rim and each
+  fragment works out the outline's nonzero winding (`outlineCoverage`): a
+  constant, plus or minus one for each curve whose lens against the rim holds the
+  point. The GPU fills what `traceRibbon` does, each pixel once. An exact identity
+  row's outline encloses nothing, so it inks nothing on any renderer, but for the
+  speck under a px its neck leaves where the row is a few px wide or less.
 - **The hit test is geometry**, a winding number for a ribbon and 3 px for a
   chord. No pick canvas.
 - **`ChordPass`** owns the canvas; on screen SVG draws only the hovered and
@@ -72,7 +80,7 @@ of thousands of ribbons.
 **A wide end can blend twice on the GPU.** A cap and its band share the chord
 across the end, and past about 160° of end a curve can bow under that chord into
 the cap. A 270° end with a 6° mate 8° past it doubles 1,718 px on a 150 px
-circle, and two one-contig genomes aligned whole, unmirrored, 2,043. Two ends on
-overlapping arcs draw both caps over the overlap: a one-contig genome's row
-against itself, a base off, doubles the whole disc. Canvas2D and the export fill
-one path, so neither darkens.
+circle, and two one-contig genomes aligned whole, unmirrored, 2,043. Ends that
+stop 1 to 6 px apart double about 20 px where they near each other. Canvas2D and
+the export fill one path, so neither darkens. `outlineCoverage` draws all of them
+right, at the cost of a fragment's work over the whole disc.
