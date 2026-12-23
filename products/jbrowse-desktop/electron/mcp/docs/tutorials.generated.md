@@ -769,12 +769,10 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 
 - https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k_atac_fragments.tsv.gz
 - https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_possorted_genome_bam.bam
+- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json
 - https://jbrowse.org/demos/alphagenome2_singlecell/config.json
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/B.predicted.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/CD8_T.predicted.bw
-- https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/NK.predicted.bw
 - https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.tsv
 - https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/fragments.bed.gz
 - https://jbrowse.org/demos/scatac_pbmc5k/CD8_Memory.bw
@@ -785,7 +783,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 - https://jbrowse.org/demos/scrna_pbmc5k/CD8_T.bw
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
-- https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GRCh38_latest_genomic.sort.gff.gz
 
 ## Copy number at a resistance locus (soybean Rhg1)
 
