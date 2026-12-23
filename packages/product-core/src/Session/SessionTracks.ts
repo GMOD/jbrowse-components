@@ -935,7 +935,14 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
           self.notify(message, 'info', {
             name: 'Undo',
             onClick: () => {
-              if (!trackIds.some(id => self.trackBasesById.has(id))) {
+              // a hub track keeps its base through a delete, so a view
+              // showing it again is what says it is back
+              const isBack = trackIds.some(
+                id =>
+                  self.trackBasesById.has(id) ||
+                  self.getReferring(id).length > 0,
+              )
+              if (!isBack) {
                 recordStep(self.root, { redo: restore, undo: remove })
               }
             },

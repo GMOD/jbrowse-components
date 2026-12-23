@@ -215,6 +215,50 @@ test("the snackbar's Undo after Ctrl+Z already restored the track leaves it as i
   expect(shownIds(view)).toEqual([TRACK_ID])
 })
 
+async function openHubTrack() {
+  const { rootModel, session, view } = await getTestSession(undefined, true)
+  const { trackId: _, ...conf } = session.jbrowse.tracks.find(
+    t => t.trackId === TRACK_ID,
+  )!
+  const connection = session.addConnectionConf({
+    type: 'JB2TrackHubConnection',
+    connectionId: 'hub',
+    name: 'Hub',
+  })
+  // given tracks, so it does not fetch
+  session.makeConnection(connection, {
+    tracks: [{ ...conf, trackId: 'hub_gc', name: 'Hub GC' }],
+  })
+  await view.launchTrack('hub_gc')
+  rootModel.history.flushPendingRecord()
+  return { history: rootModel.history, session, view }
+}
+
+test("the snackbar's Undo puts back a deleted hub track, and leaves one Ctrl+Z restored as it is", async () => {
+  const { history, session, view } = await openHubTrack()
+
+  deleteFromMenu(session, view, 'hub_gc')
+  expect(shownIds(view)).toEqual([])
+  history.undo()
+  clickUndo(session, 'Deleted Hub GC')
+  expect(shownIds(view)).toEqual(['hub_gc'])
+
+  history.redo()
+  expect(shownIds(view)).toEqual([])
+  clickUndo(session, 'Deleted Hub GC')
+  expect(shownIds(view)).toEqual(['hub_gc'])
+})
+
+test("the snackbar's Undo leaves a hub track opened again by hand as it is", async () => {
+  const { session, view } = await openHubTrack()
+
+  deleteFromMenu(session, view, 'hub_gc')
+  await view.launchTrack('hub_gc')
+  clickUndo(session, 'Deleted Hub GC')
+
+  expect(shownIds(view)).toEqual(['hub_gc'])
+})
+
 const snapshotIds = (view: LinearGenomeViewModel) =>
   getSnapshot(view.tracks).map(t => t.configuration)
 
