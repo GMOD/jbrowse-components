@@ -426,8 +426,8 @@ test('a tour nothing embeds, or that the app cannot play, is a problem', () => {
   expect(tourProblems('prose')).toEqual([
     'topic/route: no doc embeds this tour',
   ])
-  expect(tourProblems(tourLine, false).join()).toMatch('cannot play')
-  expect(tourProblems(tourLine, true, ['topic/route']).join()).toMatch(
+  expect(tourProblems(tourLine, false).join('\n')).toMatch('cannot play')
+  expect(tourProblems(tourLine, true, ['topic/route']).join('\n')).toMatch(
     'shares this name',
   )
 })
