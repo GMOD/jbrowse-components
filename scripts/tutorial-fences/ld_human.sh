@@ -39,14 +39,14 @@ check_lct() {
 }
 
 check_haplotypes() {
-  # the hosted pooled slice is the page's pooled.vcf.gz, here for one gene
+  # the hosted pooled slice is the page's pooled.vcf.gz, here for LCT and MCM6
   bcftools view -r chr2:135787850-135876467 -Oz -o pooled.vcf.gz \
     "$POPGEN/lct_1kg38_chr2_pooled_wide.vcf.gz"
   bcftools query -l "$POPGEN/lct_1kg38_chr2_6pop.vcf.gz" >sub.samples
   # a name the slice lacks is what --force-samples is for
   echo NA00000 >>sub.samples
   run_fence 'bcftools view -S sub.samples'
-  # 25 people of each of six populations, as many as the figure has rows for
+  # 25 people of each of six populations, two rows each in the figure
   [ "$(bcftools query -l lct_1kg38_chr2_6pop.vcf.gz | wc -l)" = 150 ]
   bcftools view -H -r chr2:135787850-135876467 "$POPGEN/lct_1kg38_chr2_6pop.vcf.gz" |
     cmp - <(bcftools view -H lct_1kg38_chr2_6pop.vcf.gz)

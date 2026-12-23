@@ -4,19 +4,20 @@
 
 DOG=$REPO/test_data/dog10k
 
-# `genotypes <samples.tsv column> <record>` prints how many animals of each kind
-# in that column have each genotype
+# `genotypes <samples.tsv column> <POS> <vcf> <samples.tsv>` prints how many
+# animals of each kind in that column have each genotype
 genotypes() {
   bcftools query -i "POS=$2" -f '[%SAMPLE\t%GT\n]' "$3" |
     awk -F'\t' -v OFS='\t' -v c="$1" 'NR == FNR { kind[$1] = $c; next } { print kind[$1], $2 }' "$4" - |
     sort | uniq -c | sed -E 's/^ *([0-9]+) /\1\t/'
 }
 
+records() { zcat "$1" | grep -v '^##'; }
+
 check_nhej1() {
   sed 1d "$DOG/dog10k_nhej1_samples.tsv" | cut -f1 >sv.samples
   run_fence 'Dog10k_manta_paragraph.vcf.gz.tbi/content'
   [ -s dog10k_nhej1_svs.vcf.gz.csi ]
-  records() { zcat "$1" | grep -v '^##'; }
   cmp <(records dog10k_nhej1_svs.vcf.gz) <(records "$DOG/dog10k_nhej1_svs.vcf.gz")
   # the 7.8 kb deletion: only the Collie clade has it, and four dogs, all
   # Collies, have two copies
@@ -49,7 +50,6 @@ check_fgf4() {
   sed 1d "$DOG/dog10k_fgf4_samples.tsv" | cut -f1 >fgf4.samples
   run_fence 'force-samples: skip names in fgf4.samples'
   [ -s dog10k_fgf4_svs.vcf.gz.csi ]
-  records() { zcat "$1" | grep -v '^##'; }
   cmp <(records dog10k_fgf4_svs.vcf.gz) <(records "$DOG/dog10k_fgf4_svs.vcf.gz")
   # each record spans one of the gene's two introns, a base of slack either way
   tabix https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz chr18:48869400-48873400 |

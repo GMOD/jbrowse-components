@@ -23,6 +23,17 @@ wolf_fraction() {
     END { for (a in all) print a "\t" wolf[a] / all[a] }' "$1"
 }
 
+# `shares_agree <fractions> <table> <tolerance>` compares the table's Wolf column
+# with the fractions `wolf_fraction` printed, for all seven animals
+shares_agree() {
+  awk -v within="$3" 'FILENAME == "labels.tsv" { split($0, f, "\t"); label[f[1]] = f[2]; next }
+    NR == FNR { split($0, f, "\t"); of[f[1]] = f[2]; next }
+    FNR > 1 { n++; if (!(label[$1] in of)) { print "no " $1; bad = 1; next }
+      d = $2 - of[label[$1]]; print $1, $2, of[label[$1]]
+      if (d > within || d < -within || $2 + $3 < 0.99 || $2 + $3 > 1.01) bad = 1 }
+    END { exit bad || n != 7 }' "$1" labels.tsv "$2"
+}
+
 check_painting() {
   npm_tools @jbrowse/cli@next
   sample_lists
@@ -55,7 +66,7 @@ check_painting() {
       if ($3 > $2) print $10, $2, $3 }' | sort -k1,1 -k2,2n
   }
   bedtools jaccard -a <(wolf ancestry.chr1.bed.gz) -b <(wolf "$PAINTING") | tee jaccard
-  awk 'NR == 2 { exit !($3 > 0.8) }' jaccard
+  awk 'NR == 2 { ok = $3 > 0.8 } END { exit !ok }' jaccard
 
   # The summary on the page is of the whole chromosome, so here the animals and
   # their order are compared, and the numbers with the published painting's
@@ -65,15 +76,8 @@ check_painting() {
   diff <(sed -n 1p "$file.expected" | tr -s ' ' '\t') <(sed -n 1p summary)
   zcat "$PAINTING" >published.bed
   wolf_fraction published.bed >published
-  awk 'NR == FNR { split($0, f, "\t"); of[f[1]] = f[2]; next }
-    FILENAME == "labels.tsv" { split($0, f, "\t"); label[f[1]] = f[2]; next }
-    FNR > 1 { d = $2 - of[label[$1]]; print $1, $2, of[label[$1]]; n++
-      if (!(label[$1] in of) || d > 0.02 || d < -0.02 || $2 + $3 < 0.99 || $2 + $3 > 1.01) bad = 1 }
-    END { exit bad || n != 7 }' published labels.tsv "$file.expected"
+  shares_agree published "$file.expected" 0.02
   # and this run's numbers with its own painting
   wolf_fraction ancestry.chr1.bed >mine
-  awk 'NR == FNR { split($0, f, "\t"); of[f[1]] = f[2]; next }
-    FILENAME == "labels.tsv" { split($0, f, "\t"); label[f[1]] = f[2]; next }
-    FNR > 1 { d = $2 - of[label[$1]]; n++; if (d > 0.05 || d < -0.05) bad = 1 }
-    END { exit bad || n != 7 }' mine labels.tsv summary
+  shares_agree mine summary 0.05
 }

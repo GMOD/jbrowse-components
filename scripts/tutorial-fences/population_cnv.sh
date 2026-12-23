@@ -39,14 +39,13 @@ PEOPLE
 import array
 import gzip
 import json
-import urllib.request
+import subprocess
 
 HOSTED = 'https://jbrowse.org/demos/1000g/qm2_cn_1kb.zarr/'
 
 
 def hosted(path):
-    with urllib.request.urlopen(HOSTED + path) as fh:
-        return fh.read()
+    return subprocess.run(['curl', '-fsS', HOSTED + path], check=True, capture_output=True).stdout
 
 
 def mine(path):

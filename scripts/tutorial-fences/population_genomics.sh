@@ -54,6 +54,9 @@ check_diversity() {
   run_fence 'out pi_INV'
   run_fence 'out pi_INV' 's/INV/STD/g'
   local group
+  # which column of the table holds π, as the page puts it
+  tr '\n' ' ' <"$REPO/website/docs/tutorials/population_genomics.md" |
+    grep -o 'the last column, `$NF`, of `pi_all.windowed.pi`'
   for group in all INV STD; do
     scan_like_fst "pi_$group.windowed.pi" NF "pi_$group"
   done
@@ -73,7 +76,7 @@ check_tajima() {
   bcftools view -h dgrp2.vcf.gz | awk -F'[=,>]' '/^##contig/{print $3"\t"$5}' >dm6.chrom.sizes
   run_fence 'out tajimad_all'
   same_scan tajimad_all
-  # all of it lower inside the window the page shades than on either side
+  # lower on average inside the window the page shades than on either side
   awk '$1 == "2R" { in_it = $2 >= 12130000 && $3 <= 12200000; s[in_it] += $4; n[in_it]++ }
     END { print s[1] / n[1], s[0] / n[0]; exit !(s[1] / n[1] < s[0] / n[0] - 0.5) }' tajimad_all.bedgraph
 }

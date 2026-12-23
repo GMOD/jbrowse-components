@@ -5,8 +5,8 @@
 
 TCGA=https://jbrowse.org/demos/tcga
 
-# `printed_table <columns>` prints the table under a header that ends in these
-# columns, with tabs where the page lines them up with spaces
+# `printed_table <columns>` prints the table under a header of these columns,
+# with tabs where the page lines them up with spaces
 printed_table() {
   tr -s ' ' '\t' <"$REPO/website/docs/tutorials/tcga_cohort_cnv.md" |
     awk -v h="$1" '/^```/ { on = 0 } /^#chrom/ { gsub(/\t/, " "); on = $0 == h; gsub(/ /, "\t") } on'
@@ -26,7 +26,7 @@ check_subtypes() {
     END { printf "%.2f\n", 100 * gain / n }' tcga_brca_clinical.tsv - | tee counted
   awk -F'\t' '$1 == "#chrom" { for (i = 1; i <= NF; i++) if ($i == "HER2+ gain") c = i }
     $1 == "chr17" && $2 <= 39750000 && $3 > 39750000 { print $c }' by_subtype.bedGraph |
-    awk '{ getline mine <"counted"; exit !($1 - mine < 0.02 && mine - $1 < 0.02) }'
+    awk '{ getline mine <"counted"; ok = $1 - mine < 0.02 && mine - $1 < 0.02 } END { exit !(ok && NR == 1) }'
   # the segments and the frequencies the page prints
   printed_table '#chrom start end name sample segmean' | grep TCGA | tee segments
   [ "$(zcat tcga_brca_cnv.bed.gz | grep -cxFf segments)" = 2 ]

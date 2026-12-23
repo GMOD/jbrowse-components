@@ -45,8 +45,13 @@ check_depth() {
 
 check_baf() {
   tumor
-  bcftools view -r chr9:21930000-22000000 -Oz -o HG008-N-P.GRCh38.deepvariant.phased.vcf.gz \
-    "$HG008/PacBio_Revio_20240125/pacbio-wgs-wdl_germline_20240206/HG008-N-P.GRCh38.deepvariant.phased.vcf.gz"
+  # NCBI answers 503 now and then, which bcftools does not try again
+  for _ in 1 2 3; do
+    bcftools view -r chr9:21930000-22000000 -Oz -o HG008-N-P.GRCh38.deepvariant.phased.vcf.gz \
+      "$HG008/PacBio_Revio_20240125/pacbio-wgs-wdl_germline_20240206/HG008-N-P.GRCh38.deepvariant.phased.vcf.gz" && break
+    rm -f HG008-N-P.*
+    sleep 5
+  done
   run_fence 'het sites come from the normal'
   same_track HG008-T_baf.bcftools.bw "$CGIAB/HG008-T_baf.bcftools.bw" 8
   # one parental copy is left here, so every site is near 0 or 1
