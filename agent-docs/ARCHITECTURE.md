@@ -173,6 +173,7 @@ export reuses it, so the GPU path is an accelerator over it.
 | Tests and their harnesses, or whether a green suite covers a change | [TEST_INFRASTRUCTURE.md](reference/TEST_INFRASTRUCTURE.md) |
 | Rebasing, landing, pushing, removing a worktree, or whose red it is | [WORKTREES.md](reference/WORKTREES.md) |
 | Seeing, probing or capturing a change in the running app | [DRIVING_THE_APP.md](reference/DRIVING_THE_APP.md) |
+| The in-app guided tours (`&tour=`) | [TOURS.md](reference/TOURS.md) |
 | Measuring performance or bytes | [BENCHMARKING.md](reference/BENCHMARKING.md) |
 | What a host or plugin downloads before anything draws | [EAGER_BUNDLE.md](reference/EAGER_BUNDLE.md) |
 | A resource ceiling, or a symptom that looks like one | [ARCHITECTURAL_LIMITS.md](reference/ARCHITECTURAL_LIMITS.md) |
