@@ -65,7 +65,107 @@ const openSortMenu: ScreenshotAction[] = [
   { type: 'waitForText', text: SORT_ITEM },
 ]
 
+// Two lines of each type and two single copies, by row name in
+// soybean_rhg1_depth.bed.gz, highest copy number first. soybean_rhg1_rows.tsv
+// has each one's type and GRIN rating, and soybean_rhg1_copies.bed.gz its
+// copies: 11, 9, 3, 3, 1, 1. Essex is PI 548667.
+const VARIETIES = {
+  'Jack (PRJNA503613)': 'Jack',
+  'PI 88788 (Lee 2015)': 'PI 88788',
+  'Peking (Cook 2014)': 'Peking',
+  'PI 437654 (Cook 2014)': 'PI 437654',
+  'PI 548667 (Valliyodan 2016)': 'Essex',
+  'Williams 82 (PRJNA343259)': 'Williams 82',
+}
+
+const COPIES_TRACK = {
+  type: 'FeatureTrack',
+  trackId: 'rhg1_copies_by_variety',
+  name: 'Rhg1 copies from read depth, six varieties',
+  assemblyNames: [WM82],
+  adapter: DEPTH_TRACK.adapter,
+  displays: [
+    {
+      type: 'LinearMarkDisplay',
+      facet: { field: 'grin_scn_race3', sort: ['Resistant', 'Susceptible'] },
+      rows: {
+        field: 'sample',
+        kept: Object.keys(VARIETIES),
+        sort: Object.keys(VARIETIES),
+        labels: VARIETIES,
+        color: {
+          field: 'type',
+          scale: {
+            domain: ['PI 88788', 'Peking', 'single copy'],
+            range: ['#762a83', '#2166ac', '#8a8a8a'],
+          },
+        },
+      },
+      encoding: {
+        y: {
+          scale: { domainMin: 0, domainMax: 15 },
+          axis: { title: 'Copies' },
+        },
+      },
+      marks: [{ mark: 'bar', encoding: { y: 'cn' } }],
+    },
+  ],
+}
+
+// The facet's band names again, large enough to read in the docs column. The
+// page names the two colors; the key would also list the hidden rows' types.
+const ratingLabel = (row: string, text: string): Annotation => ({
+  type: 'text',
+  text,
+  fontSize: 18,
+  maxWidth: 130,
+  anchor: { trackId: COPIES_TRACK.trackId, row, loc: 'chr18:1,666,200' },
+  dx: 0,
+  dy: 25,
+})
+
+const DARK = { encoding: { color: { value: '#333' } } }
+
 export const soybeanRhg1Specs: ScreenshotSpec[] = [
+  {
+    mode: 'url',
+    name: 'soybean/rhg1_copies_by_variety',
+    url: sessionSpec(CONFIG, {
+      sessionTracks: [COPIES_TRACK],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: WM82,
+          // starts early enough that the row names sit left of the first bin
+          loc: 'chr18:1,620,500-1,676,000',
+          trackLabels: 'hidden',
+          tracks: [
+            {
+              trackId: 'soybean_rhg1_copies_Wm82',
+              height: 42,
+              filter: ["jexl:feature.type=='gene'"],
+              ...DARK,
+              utrs: DARK,
+            },
+            {
+              trackId: COPIES_TRACK.trackId,
+              height: 480,
+              legend: { show: false },
+            },
+          ],
+        },
+      ],
+    }),
+    readySelector: DEPTH_READY,
+    readyTimeout: 300000,
+    viewportWidth: 1000,
+    viewportHeight: 720,
+    annotations: [
+      ratingLabel('PI 88788 (Lee 2015)', 'Resistant: extra copies'),
+      ratingLabel('PI 548667 (Valliyodan 2016)', 'Susceptible: one copy'),
+    ],
+  },
+
   {
     mode: 'url',
     name: 'soybean/rhg1_assemblies',

@@ -9,11 +9,20 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Building a graph
 ---
 
-If you have a finished pangenome graph, `gfa-to-tabix` turns it into tracks. A
-graph of many genomes is too large to load whole, so the tool cuts it into
-indexed files that JBrowse reads one window at a time, from a whole chromosome
-down to single nodes. We run it on HPRC release 2's human graph, with _E. coli_
-and _Arabidopsis_ graphs for the steps whose input the human graph lacks. We:
+A pangenome graph file (GFA) holds the sequence of many genomes as segments and
+the links between them. `gfa-to-tabix` places it on a reference genome, where it
+shows which places differ between the genomes and which genome has which
+version. Below is a graph of 27 _Arabidopsis thaliana_ assemblies at the disease
+resistance gene _RPS5_, which about half of them lack.
+
+<Figure caption="Three tracks at RPS5, in red. The bubbles are the places where the graph's genomes differ, each with its shortest and longest version, and the rows give each accession's allele at every bubble." src="/img/pangenome/prepare_graph_rps5.png" />
+
+The bubbles come from the graph file, and the rows from the assemblies
+[mapped back onto it](#which-haplotypes-walk-each-segment). A graph of many
+genomes is too large to load whole, so the tool cuts it into indexed files that
+JBrowse reads one window at a time, from a whole chromosome down to single
+nodes. We run it on HPRC release 2's human graph, with _E. coli_ and
+_Arabidopsis_ graphs for the steps whose input the human graph lacks. We:
 
 - install the GraphGenomeView plugin
 - index the haplotypes' walks and load them as a graph track with one lane per
