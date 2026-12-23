@@ -103,34 +103,30 @@ function codingPieces(refName: string, placed: Placed) {
   )
 }
 
+// NCBI's /product for one of a gene's isoforms is the gene's description and a
+// number: "cyclin dependent kinase inhibitor 2A, transcript variant 5"
+const VARIANT_NUMBER = ', transcript variant '
+
 /**
- * A gene's CDS, each named for its protein where the gene has several: RSV's M2
- * makes the M2-1 protein and the M2-2 protein. A `/label` or `/product` that
- * another of them shares tells nothing apart, nor does a `/label` that is the
- * gene's symbol, which is what JBrowse's own export writes.
+ * The attributes of each of a gene's rows of one kind, named apart where
+ * `/gene` names them all alike: RSV's M2 makes the M2-1 protein and the M2-2
+ * protein. A `/label` or `/product` that another row shares tells nothing
+ * apart, nor does a `/label` that is the gene's symbol, which is what JBrowse's
+ * own export writes.
  */
-function namedByProtein<T extends { placed: Placed }>(coding: T[]): T[] {
-  const value = ({ placed }: T, q: string) =>
-    placed.entry.qualifiers.get(q)?.[0]
-  return coding.map(c => {
-    const others = coding.filter(o => o !== c)
+function namedApart(rows: Placed[]) {
+  const value = (row: Placed, q: string) => row.entry.qualifiers.get(q)?.[0]
+  return rows.map(row => {
     const own = ['label', 'product'].find(q => {
-      const name = value(c, q)
+      const name = value(row, q)
       return (
         name &&
-        name !== value(c, 'gene') &&
-        others.every(o => value(o, q) !== name)
+        name !== value(row, 'gene') &&
+        !name.includes(VARIANT_NUMBER) &&
+        rows.every(o => o === row || value(o, q) !== name)
       )
     })
-    return own && others.length > 0
-      ? {
-          ...c,
-          placed: {
-            ...c.placed,
-            attributes: attributeString(c.placed.entry.qualifiers, [own]),
-          },
-        }
-      : c
+    return own ? attributeString(row.entry.qualifiers, [own]) : row.attributes
   })
 }
 
@@ -231,7 +227,7 @@ export function genbankFeatures(
   const genes = new Map<string, LazyGffFeature[]>()
   const transcripts = new Map<
     LazyGffFeature,
-    { feature: LazyGffFeature; spans: Span[] }[]
+    { feature: LazyGffFeature; placed: Placed }[]
   >()
   const geneCoding = new Map<
     LazyGffFeature,
@@ -287,7 +283,7 @@ export function genbankFeatures(
             match.gene.subfeatures.push(rna)
             transcripts.set(match.gene, [
               ...(transcripts.get(match.gene) ?? []),
-              { feature: rna, spans: match.child.spans },
+              { feature: rna, placed: match.child },
             ])
           } else {
             top.push(transcript(refName, placed))
@@ -296,7 +292,9 @@ export function genbankFeatures(
           const { gene, child } = match
           const coding = geneCoding.get(gene) ?? []
           const fitting = (transcripts.get(gene) ?? []).filter(
-            t => t.feature.type === 'mRNA' && fitsExons(t.spans, child.spans),
+            t =>
+              t.feature.type === 'mRNA' &&
+              fitsExons(t.placed.spans, child.spans),
           )
           const mrna =
             fitting.find(t => !coding.some(c => c.mrna === t.feature))
@@ -310,11 +308,25 @@ export function genbankFeatures(
   }
   for (const [gene, coding] of geneCoding) {
     const own: Placed[] = []
-    for (const { placed, mrna } of namedByProtein(coding)) {
+    const names =
+      coding.length > 1 ? namedApart(coding.map(c => c.placed)) : undefined
+    for (const [i, { placed, mrna }] of coding.entries()) {
+      const cds = { ...placed, attributes: names?.[i] ?? placed.attributes }
       if (mrna) {
-        mrna.subfeatures.push(...codingPieces(refName, placed))
+        mrna.subfeatures.push(...codingPieces(refName, cds))
       } else {
-        own.push(placed)
+        own.push(cds)
+      }
+    }
+    if (names) {
+      // A transcript read as several proteins keeps the gene's name, since its
+      // `/product` is often only one of theirs
+      const rnas = transcripts.get(gene) ?? []
+      for (const [i, name] of namedApart(rnas.map(t => t.placed)).entries()) {
+        const { feature: rna } = rnas[i]!
+        if (coding.filter(c => c.mrna === rna).length === 1) {
+          rna.attributeString = name
+        }
       }
     }
     const [only] = own

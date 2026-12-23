@@ -224,6 +224,23 @@ describe.each(['+', '-'] as const)('a gene on the %s strand', strand => {
     ).toEqual(['MKDKK*', 'MKK*K*'])
   })
 
+  // West Nile's NS1', read by shifting frame, hangs on the gene beside the mRNA
+  // the polyprotein is on, NC_001563.2
+  test('reads one protein beside a transcript that holds another as one', () => {
+    const rows = (id: string, spans: Row[], parent: string) =>
+      protein(id, spans).map(([start, end, attrs]) =>
+        line('CDS', start, end, strand, `${attrs};Parent=${parent}`),
+      )
+    const [parsed] = parseLinesLazy([
+      line('gene', 100, 500, strand, 'ID=g;Name=g'),
+      line('mRNA', 100, 500, strand, 'ID=t;Name=t;Parent=g'),
+      ...rows('B', b, 't'),
+      ...rows('A', a, 'g'),
+    ])
+    const gene = new Gff3Feature(parsed!, 'g')
+    expect(proteinsOf(gene, genome)).toEqual({ t: 'MKK*K*', A: 'MKDKK*' })
+  })
+
   test.each(['', ';protein_id=A'])(
     'slipping a base over an ID per segment keeps one row%s',
     proteinId => {

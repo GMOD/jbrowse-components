@@ -230,6 +230,47 @@ describe('BED export', () => {
     ])
   })
 
+  it('writes one spliced protein beside a transcript as a row of its own, with its intron', () => {
+    const cds = (id: string, start: number, end: number, more = {}) => ({
+      id,
+      uniqueId: id,
+      type: 'CDS',
+      start,
+      end,
+      ...more,
+    })
+    const f = createFeature({
+      id: 'G',
+      refName: 'v',
+      start: 100,
+      end: 900,
+      strand: 1,
+      type: 'gene',
+      subfeatures: [
+        {
+          id: 'T',
+          uniqueId: 'T',
+          type: 'mRNA',
+          start: 100,
+          end: 900,
+          subfeatures: [
+            { uniqueId: 'e', type: 'exon', start: 100, end: 900 },
+            cds('A', 150, 250),
+          ],
+        },
+        cds('B', 300, 700, {
+          subfeatures: [cds('b0', 300, 400), cds('b1', 600, 700)],
+        }),
+      ],
+    })
+    expect(
+      rows(stringifyBED({ features: [f] })).map(r => [r[3], ...r.slice(9)]),
+    ).toEqual([
+      ['T', '1', '800,', '0,'],
+      ['B', '2', '100,100,', '0,300,'],
+    ])
+  })
+
   it('writes a gene holding several proteins as a row for each, over its own CDS rows', () => {
     const cds = (id: string, start: number, end: number, more = {}) => ({
       id,

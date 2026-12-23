@@ -44,7 +44,12 @@ export function codingByProtein(gene: LazyGffFeature): OriginPiece[] {
         ]
       : [child],
   )
-  if (proteinsNamed(children).size < 2) {
+  // One protein beside a transcript that holds another is still one of several,
+  // as West Nile's frameshifted NS1' is beside the mRNA its polyprotein is on
+  const beside = children.some(
+    child => !isCDS(child) && child.subfeatures.some(isCDS),
+  )
+  if (proteinsNamed(children).size < (beside ? 1 : 2)) {
     return children
   }
   const ids = children.map(child =>

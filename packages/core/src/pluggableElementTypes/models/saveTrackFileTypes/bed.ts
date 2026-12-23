@@ -42,12 +42,16 @@ function cdsChildren(feature: Feature) {
 // A gene arrives as gene -> mRNA -> exon/CDS, and BED has one line per
 // transcript rather than a nesting: descend to the level that owns segments
 // (or bare CDS), and emit that. A gene holding several proteins, each a CDS
-// over its own rows, has a line for each. A feature with no such children is its
-// own single block, which is what a flat BED/bigBed feature already was.
+// over its own rows or on a transcript beside them, has a line for each. A
+// feature with no such children is its own single block, which is what a flat
+// BED/bigBed feature already was.
 function collectRows(feature: Feature): BedRow[] {
   const subfeatures = feature.get('subfeatures') ?? []
   const cdsRows = cdsChildren(feature)
-  if (cdsRows.length > 1 && cdsRows.some(f => cdsChildren(f).length > 0)) {
+  const coding = subfeatures.filter(
+    f => cdsRows.includes(f) || cdsChildren(f).length > 0,
+  )
+  if (coding.length > 1 && cdsRows.some(f => cdsChildren(f).length > 0)) {
     return subfeatures
       .filter(f => cdsRows.includes(f) || f.get('subfeatures')?.length)
       .flatMap(f => collectRows(f))

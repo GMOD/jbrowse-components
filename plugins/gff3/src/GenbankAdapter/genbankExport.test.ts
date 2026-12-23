@@ -1015,3 +1015,61 @@ test('each of two mRNAs that both fit two CDS takes one of them', async () => {
     ['mRNA', ['ABC isoform 2']],
   ])
 })
+
+describe('Ebola NC_002549.1 GP, whose unedited mRNA makes one of its three proteins', () => {
+  const cds = (location: string, product: string, id: string) =>
+    entry('CDS', location, [
+      '/gene="GP"',
+      `/product="${product}"`,
+      `/protein_id="${id}"`,
+    ])
+  const names = async (mrna: string[], ...more: string[]) => {
+    const found = await readRecord(
+      genbank(
+        'LOCUS       NC_002549              18959 bp ss-RNA     linear   VRL 13-AUG-2018',
+        'NC_002549.1',
+        [
+          entry('gene', '5900..8305', ['/gene="GP"']),
+          entry('mRNA', '5900..8305', ['/gene="GP"', ...mrna]),
+          cds('join(6039..6923,6923..8068)', 'spike glycoprotein', 'P1'),
+          cds('6039..7133', 'small secreted glycoprotein', 'P2'),
+          ...more,
+        ],
+      ),
+      'NC_002549.1',
+      18959,
+    )
+    return found
+      .find(f => f.get('type') === 'gene')!
+      .get('subfeatures')!
+      .map(f => [f.get('type'), f.get('name')])
+  }
+
+  test('the transcript has the name the file gives it, and its protein stays on it', async () => {
+    expect(await names(['/product="sGP"'])).toEqual([
+      ['mRNA', 'sGP'],
+      ['CDS', 'spike glycoprotein'],
+    ])
+  })
+
+  test.each([
+    ['the file does not name', []],
+    [
+      'the file only numbers',
+      ['/product="envelope glycoprotein, transcript variant 2"'],
+    ],
+  ])('a transcript %s keeps the gene’s name', async (_, mrna) => {
+    expect((await names(mrna))[0]).toEqual(['mRNA', 'GP'])
+  })
+
+  test('a transcript read as two proteins keeps it too, whichever its /product names', async () => {
+    expect(
+      (
+        await names(
+          ['/product="small secreted glycoprotein"'],
+          cds('6100..6200', 'another', 'P3'),
+        )
+      )[0],
+    ).toEqual(['mRNA', 'GP'])
+  })
+})
