@@ -77,7 +77,7 @@ From [RenderLifecycleMixin](../renderlifecyclemixin): <span id="getter-rendersca
 | --- | --- |
 | <span id="method-displayfor">**displayFor**</span><br><code>(key: number) =&gt; <a href="../linearsyntenydisplay">LinearSyntenyDisplayModel</a> &#124; undefined</code> | The display a pick hit belongs to. |
 | <span id="method-offscreenmatedestination">**offscreenMateDestination**</span><br><code>(hit: OffscreenMateHit) =&gt; MateNavDestination &#124; undefined</code> | Where a click on a mark would send its row, which the hover prints as the click's promise; undefined for a row the stack no longer has. |
-| <span id="method-pickfeatureat">**pickFeatureAt**</span><br><code>(x: number, y: number) =&gt; SyntenyPickResult &#124; undefined</code> | The ribbon under a canvas-relative point, topmost first — the band's hover, click and context menu all ask this. CPU picking rather than a GPU id buffer: ADR-019. |
+| <span id="method-pickfeatureat">**pickFeatureAt**</span><br><code>(x: number, y: number) =&gt; SyntenyPickResult &#124; undefined</code> | The topmost ribbon painted at a canvas-relative point, or the indel gap there where none is — the band's hover, click and context menu all ask this. CPU picking rather than a GPU id buffer: ADR-019. |
 
 ## Actions
 

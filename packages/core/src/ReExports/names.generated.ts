@@ -313,7 +313,7 @@ const names: Record<string, string[]> = {
   '@jbrowse/core/util/copyText': ['copyText', 'copyTextWithSession'],
   '@jbrowse/core/util/copyToClipboard': ['default'],
   '@jbrowse/core/util/createAbortRotation': ['createAbortRotation', 'createStatusChannel'],
-  '@jbrowse/core/util/createSvgRasterCanvas': ['MAX_SVG_RASTER_AREA_PX', 'createSvgRasterCanvas', 'fittedRasterScale', 'svgRasterDataUrl'],
+  '@jbrowse/core/util/createSvgRasterCanvas': ['MAX_SVG_RASTER_AREA_PX', 'createSvgRasterCanvas', 'fittedRasterScale', 'svgRasterDataUrl', 'svgRasterScaleX'],
   '@jbrowse/core/util/cssColorParse': ['bedTriple', 'isCssColor', 'parseCssColorOr'],
   '@jbrowse/core/util/deepEqual': ['deepEqual'],
   '@jbrowse/core/util/deepMerge': ['deepMerge'],

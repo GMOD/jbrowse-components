@@ -13,16 +13,17 @@ Auto-generated from `#api` JSDoc tags in this package. Do not edit by hand.
 A dotplot as the display fetches, lays out and colors it, as tables:
 `alignments`, each block with its whole span on each axis, its strand, name and
 measurements, in the color the view's `encoding.color` paints it; `segments`,
-the lines the plot draws in paint order, one per block, or one per CIGAR step
-where a block is wide enough on screen for its CIGAR to show, each from
-(`xStart`, `yStart`) to (`xEnd`, `yEnd`) in genomic coordinates on the axis's
-region named by `xRegion` and `yRegion`; `legend`, the key, and `legendAlpha`,
-the alpha the view composites its chips at, `alpha` floored for legibility; and
-`config`, the view's settings with their defaults filled, `encoding.color` and
-`encoding.opacity` as config objects. `skipped` is the blocks the plot cannot
-place: `count` of the `total` fetched, each with no mate or on a contig an axis
-does not show, and those contigs, `xChroms` the x axis's and `yChroms` the y
-axis's. For a host that draws them itself, such as R through V8.
+the lines the plot draws in paint order, one per block, or where a block is wide
+enough on screen for its CIGAR to show, one per straight run of matches and one
+per indel, each from (`xStart`, `yStart`) to (`xEnd`, `yEnd`) in genomic
+coordinates on the axis's region named by `xRegion` and `yRegion`; `legend`, the
+key, and `legendAlpha`, the alpha the view composites its chips at, `alpha`
+floored for legibility; and `config`, the view's settings with their defaults
+filled, `encoding.color` and `encoding.opacity` as config objects. `skipped` is
+the blocks the plot cannot place: `count` of the `total` fetched, each with no
+mate or on a contig an axis does not show, and those contigs, `xChroms` the x
+axis's and `yChroms` the y axis's. For a host that draws them itself, such as R
+through V8.
 
 ```ts
 import { dotplotTables } from '@jbrowse/plugin-dotplot-view/tables'

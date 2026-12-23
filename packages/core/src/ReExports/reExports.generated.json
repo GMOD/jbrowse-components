@@ -3254,7 +3254,8 @@
         "MAX_SVG_RASTER_AREA_PX",
         "createSvgRasterCanvas",
         "fittedRasterScale",
-        "svgRasterDataUrl"
+        "svgRasterDataUrl",
+        "svgRasterScaleX"
       ],
       "worker": "real"
     },
