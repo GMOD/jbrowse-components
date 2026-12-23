@@ -169,6 +169,7 @@ const SequenceDisplay = observer(function SequenceDisplay({
         onScroll={e => {
           setScrollTop(e.currentTarget.scrollTop)
           setScrollLeft(e.currentTarget.scrollLeft)
+          handleLeave()
         }}
       >
         <div

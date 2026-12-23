@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-
 import { useMouseState } from '@jbrowse/core/ui'
 import { eventPoint } from '@jbrowse/core/util/eventPoint'
 import DisplayChrome from '@jbrowse/display-kit/DisplayChrome'
@@ -37,14 +35,12 @@ function rowUnder(model: LinearMafDisplayModel, x: number, y: number) {
   return row ? { name: row.name } : undefined
 }
 
-// Thin outer: owns the DisplayChrome and the drag-selection hook, which needs a
-// ref to the chrome container.
+// Thin outer: owns the DisplayChrome and the drag-selection hook.
 const LinearMafDisplay = observer(function LinearMafDisplay(props: {
   model: LinearMafDisplayModel
 }) {
   const { model } = props
-  const ref = useRef<HTMLDivElement>(null)
-  const drag = useDragSelection(ref, {
+  const drag = useDragSelection({
     model,
     onClick: (x, y) => {
       openInsertionWidgetOnClick(model, x, y)
@@ -80,7 +76,6 @@ const LinearMafDisplay = observer(function LinearMafDisplay(props: {
       model={model}
       factory={createMafBackend}
       testid="maf-display"
-      ref={ref}
       onPointerDown={e => {
         drag.handlePointerDown(e)
       }}
@@ -103,11 +98,6 @@ const LinearMafDisplay = observer(function LinearMafDisplay(props: {
       }}
       onContextMenu={e => {
         onContextMenu(e)
-      }}
-      onDoubleClick={() => {
-        if (drag.showSelectionBox) {
-          drag.clearSelectionBox()
-        }
       }}
       onMouseLeave={() => {
         drag.handleMouseLeave()

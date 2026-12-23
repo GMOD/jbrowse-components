@@ -159,6 +159,29 @@ test('a wheel gesture either rotates or zooms, not both', () => {
   expect(view.bpPerPx).not.toBe(beforeBpPerPx)
 })
 
+// a rotation moves neither the ring's zoom nor its offset, which are what its
+// display clears its own hover on
+test('a wheel rotation takes the pointer off the ring under it', () => {
+  const { view, root, svg } = setup()
+  const strip = document.createElement('div')
+  const canvas = document.createElement('canvas')
+  strip.append(canvas)
+  view.ringHost.stripElements.set('ring', strip)
+  jest
+    .spyOn(view.ringHost, 'ringHit')
+    .mockReturnValue({ ring: { display: { id: 'ring' } }, x: 0, y: 0 } as never)
+  const heard: string[] = []
+  for (const type of ['mousemove', 'mouseout']) {
+    canvas.addEventListener(type, () => heard.push(type))
+  }
+  const c = centerOf(view)
+  fireEvent.pointerMove(svg, { clientX: c.x + 10, clientY: c.y, buttons: 0 })
+  expect(heard).toEqual(['mousemove'])
+
+  wheelAt(view, root, [{ deltaX: 100, deltaY: 0 }])
+  expect(heard).toEqual(['mousemove', 'mouseout'])
+})
+
 // `deltaY` is only pixels when `deltaMode` says so. Firefox reports whole LINES
 // for a mouse wheel (mode 1, deltaY ±3) where Chrome reports pixels (mode 0,
 // deltaY ±100), so the raw number zoomed a Firefox notch 0.3% against Chrome's

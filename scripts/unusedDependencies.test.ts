@@ -26,7 +26,6 @@ const extraSources: Record<string, string[]> = {
 // consumer typechecking against it must resolve the dependency.
 const namedByDeclarations: Record<string, string[]> = {
   '@jbrowse/alignments-core': ['@jbrowse/mobx-state-tree'],
-  '@jbrowse/plugin-breakpoint-split-view': ['@jbrowse/display-kit'],
   '@jbrowse/plugin-config': ['rxjs'],
   '@jbrowse/plugin-gccontent': ['rxjs'],
   '@jbrowse/plugin-gff3': ['rxjs'],
