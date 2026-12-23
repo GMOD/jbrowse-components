@@ -81,8 +81,8 @@ function edgeTo(
 // boundary must have identical corner positions so their bezier curves
 // trace the same path and meet without whitespace gaps. Canvas2D path AA
 // renders thin/zero-width tips correctly without widening; the GPU keeps
-// sub-pixel ribbons visible instead via perpCoverage's `expand` term (a 1px
-// minimum footprint) and the `thinWidthFade` density fade, and the Canvas2D
+// sub-pixel ribbons visible instead via perpCoverage's `expand` term (a
+// minimum footprint, `minWidthPx`) and the `thinWidthFade` density fade, and the Canvas2D
 // draw loop's own perpW<1 centerline branch is the twin of that.
 export function buildFeaturePath(
   ctx: CanvasLike,

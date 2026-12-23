@@ -123,6 +123,24 @@ const thirds = (r: Ribbon): Ribbon[] =>
     }
   })
 
+// Match tiles 2 px wide with a 1.2 px deletion or insertion between each, across
+// a ribbon slanted until a tile is a little over half a pixel thick.
+const tileCuts = Array.from({ length: 22 }, (_, k) => ({
+  top: 10 + 2 * k + 1.2 * Math.ceil(k / 2),
+  bottom: 150 + 2 * k + 1.2 * Math.floor(k / 2),
+}))
+const tileBase = {
+  top: [10, tileCuts.at(-1)!.top + 2],
+  bottom: [150, tileCuts.at(-1)!.bottom + 2],
+} as const
+const slantedTiles: Ribbon[] = tileCuts.map(({ top, bottom }) => ({
+  top: [top, top + 2],
+  bottom: [bottom, bottom + 2],
+  kind: KIND_BASE_TILE,
+  color: TOMATO,
+  cull: tileBase,
+}))
+
 // A curved ribbon at full strength, with the thin fade off: its own shape, and
 // a 1 px band down its middle where it is thinner than that.
 function floored(r: Ribbon): Shape {
@@ -175,7 +193,7 @@ function fixture(
     instances = drawn,
     height = H,
     scene = drawn.map(r => shapeOf(r, curve)),
-    budget = { max: 0.4, meanErr: 0.012 },
+    budget = { max: 0.15, meanErr: 0.01 },
   }: {
     drawn?: Ribbon[]
     instances?: Ribbon[]
@@ -249,6 +267,14 @@ export default [
     fillStraight,
     false,
     { drawn: cullTiles.slice(0, 1), instances: cullTiles },
+  ),
+  fixture(
+    'synteny-tiles-curve',
+    'a slanted ribbon cut by 1.2 px indels into match tiles a little over half a pixel thick at the middle',
+    'syntenyFillCurve.slang',
+    fillCurve,
+    true,
+    { drawn: slantedTiles, budget: { max: 0.1, meanErr: 0.06 } },
   ),
   fixture(
     'synteny-thin-tiled-curve',

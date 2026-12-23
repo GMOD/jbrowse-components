@@ -20,7 +20,7 @@
 // The kind predicates are pure scalar decisions the Canvas2D renderer and the
 // CPU pick engine must make identically; both import the generated twins rather
 // than re-spelling the thresholds (adr-051).
-//! js-export: hoverLevel, isInstanceInvisible, isCigarKind, isMarkerKind, isTileKind, spanOutsideBand, markerTravelsTooFar, fillShade, hoverDarken, ribbonShare, thinWidthFade, sBlend, sBlendDeriv, yCurve, yCurveDeriv
+//! js-export: hoverLevel, isInstanceInvisible, isCigarKind, isMarkerKind, isTileKind, spanOutsideBand, markerTravelsTooFar, fillShade, hoverDarken, ribbonShare, thinWidthFade, minWidthPx, sBlend, sBlendDeriv, yCurve, yCurveDeriv
 //! oracle-skip: perpCoverage — each pf is an edge's sqrt(1 + slope²), never under 1, and the probe's 0.25 beside -100.5 cancels in 0.5 * (pfL + pfR), so a 65536 px edge's float32 rounding is amplified past the slack; no twin is emitted for it (js-skip), so the skip costs only emitter coverage
 //! export-consts: KIND_CIGAR_MIN, KIND_MARKER, KIND_BASE_TILE, STROKE_ALPHA
 //! js-skip: vertCoverage — the top/bottom antialiasing ramp, measured per fragment; Canvas2D gets its edge AA from the rasterizer
@@ -105,22 +105,22 @@ public float ribbonShare(float kind, float top, float bottom, float baseTop,
        : 1.0;
 }
 
-// The fade curve itself, as both backends apply it: a ribbon's perpendicular
-// width, held between a floor and 1. An untiled ribbon's floor is
-// WIDTH_FADE_FLOOR while thin alignments fade, and 1, no fade, while they do
-// not; an instance keeps its `share` of it (ribbonShare).
+// The fade curve itself, as both backends apply it: how much of the band it is
+// drawn as a ribbon fills, held between a floor and 1. An untiled ribbon's
+// floor is WIDTH_FADE_FLOOR while thin alignments fade, and 1, no fade, while
+// they do not; an instance keeps its `share` of it (ribbonShare).
 //
-// A sub-pixel ribbon paints a 1px band it does not fill (perpCoverage's
-// `expand`, and the Canvas2D centerline stroke that stands in for it), so its
-// alpha has to carry the width the band overstates. An untiled feature lays
-// down one such band and a tiled one a band per match segment, packed a
-// perpendicular width apart, so at full alpha N TILES per pixel composite to
-// 1-(1-a)^N instead of a: 2.75x the ink of the same feature in colored-indel
-// mode, on a ribbon sheared 9x its own height. Faded by width, tiles over a
-// pixel add back up to just under `a`. Where the whole ribbon is under a pixel,
-// sheared or at an inversion's crossing, the shares add up to the matched part
-// of the floor an untiled one keeps: a gap takes its part out, and how finely a
-// CIGAR cuts the rest does not change how strongly it reads.
+// A thin ribbon paints a band it does not fill (minWidthPx, and the 1px
+// centerline stroke that stands in for it on Canvas2D), so its alpha has to
+// carry the width the band overstates. An untiled feature lays down one such
+// band and a tiled one a band per match segment, packed a perpendicular width
+// apart, so at full alpha N TILES per pixel composite to 1-(1-a)^N instead of a:
+// 2.75x the ink of the same feature in colored-indel mode, on a ribbon sheared
+// 9x its own height. Faded by width, tiles over a pixel add back up to just
+// under `a`. Where the whole ribbon is under a pixel, sheared or at an
+// inversion's crossing, the shares add up to the matched part of the floor an
+// untiled one keeps: a gap takes its part out, and how finely a CIGAR cuts the
+// rest does not change how strongly it reads.
 //
 // AN INDEL has no floor. An insertion or deletion is interbase: a wedge between
 // two things that narrows to nothing at one end, so part of every one is under
@@ -128,10 +128,24 @@ public float ribbonShare(float kind, float top, float bottom, float baseTop,
 // a third or more of the band's height in curve mode where the width leaves
 // zero quadratically. By its width it vanishes into the tip, which is the
 // coverage a path fill gives the same shape.
-public float thinWidthFade(float perpW, float kind, float share,
+public float thinWidthFade(float filled, float kind, float share,
                            bool fadeThinAlignments) {
   float least = share * (fadeThinAlignments ? WIDTH_FADE_FLOOR : 1.0);
-  return clamp(perpW, isMarkerKind(kind) ? 1.0 : least, 1.0);
+  return clamp(filled, isMarkerKind(kind) ? 1.0 : least, 1.0);
+}
+
+// The least width, in CSS px, the shader draws an instance `perpW` px thick at.
+// While its whole ribbon, `perpW / share` thick, is under a CSS px, that is
+// 1 CSS px, a hairline a reader can find on any screen. As the ribbon thickens it
+// falls to one output pixel, the narrowest band the screen shows: a tile's alpha
+// carries its width, and a wider band would only soften it. It falls with the
+// ribbon's width, since a switch sharpened every tile in one step of a zoom. An
+// indel, which stands for none of a ribbon, takes the output pixel throughout.
+//
+// SVG and Canvas2D stroke 1 CSS px at every ratio, so an export does not depend
+// on the screen it was made on.
+public float minWidthPx(float perpW, float share, float dpr) {
+  return clamp(share / max(perpW, 1e-6), min(aaPx(dpr), 1.0), 1.0);
 }
 
 // Per-view `panPx` + `bpPerPxInv`. `panPx = (base - offsetPx*bpPerPx)/bpPerPx`
@@ -424,17 +438,17 @@ float perpCoverage(float x, float edge0, float edge1, float pf0, float pf1,
   float dR = (xR - x) / pfR;
   // Perpendicular (visual) width, averaging the two edge foreshortenings.
   float perpW = (xR - xL) / (0.5 * (pfL + pfR));
-  // 1px minimum footprint: push both edges outward for a sub-pixel-thin ribbon
-  // so it stays a locatable ~1px band rather than dropping between samples.
-  // Wide ribbons (perpW >= 1) are unaffected.
-  float expand = max(0.5 - 0.5 * perpW, 0.0);
+  // Minimum footprint: push both edges outward for a thin ribbon so it stays a
+  // band the screen can show rather than dropping between samples.
+  float minW = minWidthPx(perpW, share, dpr);
+  float expand = max(0.5 * minW - 0.5 * perpW, 0.0);
   dL += expand;
   dR += expand;
   // Density-honest sub-pixel fade — see thinWidthFade. The per-fragment perpW
   // here and the whole-ribbon one Canvas2D measures from the corners are
   // deliberately different quantities; the fade curve applied to them is not,
   // so only that is shared.
-  float widthFade = thinWidthFade(perpW, kind, share, fadeThin);
+  float widthFade = thinWidthFade(perpW / minW, kind, share, fadeThin);
   // Per-edge AA, one output pixel each. dL/dR are
   // constructed as TRUE perpendicular distances — each divided by its own edge's
   // foreshortening — so the ramp width is a known constant at every slope rather
@@ -444,10 +458,11 @@ float perpCoverage(float x, float edge0, float edge1, float pf0, float pf1,
   //
   // Measuring it with ddx/ddy (what this did before) is wrong in the two places
   // the derivative stops matching the analytic value. In the AA rows above and
-  // below a curved ribbon `t` clamps, freezing the edges, and the measured gradient collapses by a further 1/pf (0.05-0.32 of its correct
-  // value on slanted ribbons) — a near-hard side edge on the ribbon's top and
-  // bottom rows. At a bowtie's pinch the 2x2 quad straddles the edge-identity
-  // swap and reads 0.707. The analytic width is right in both.
+  // below a curved ribbon `t` clamps, freezing the edges, and the measured
+  // gradient collapses by a further 1/pf (0.05-0.32 of its correct value on
+  // slanted ribbons) — a near-hard side edge on the ribbon's top and bottom
+  // rows. At a bowtie's pinch the 2x2 quad straddles the edge-identity swap and
+  // reads 0.707. The analytic width is right in both.
   return edgeCoverage(dL, dpr) * edgeCoverage(dR, dpr) * widthFade;
 }
 
@@ -591,25 +606,22 @@ public static const float STROKE_PERP_PX = 1.0;
 // so only the alpha was left to drift.
 public static const float STROKE_ALPHA = 0.4;
 
-// Extra horizontal vertex pad (px) covering perpCoverage's `expand` term, which
-// pushes both edges outward by up to 0.5 PERPENDICULAR px — i.e. up to
-// perpFactor·0.5 horizontal px — to hold a sub-pixel-thin ribbon at a locatable
-// 1px. Both fill passes used to pad only for the AA ramp, so on a steep thin
-// ribbon the geometry cropped that very band: measured 8.4px of lost coverage in
-// straight mode and 90px in curve mode on a 3000px-run / 20px-tall ribbon. The
-// visible result was that the 1px floor silently didn't hold at steep slopes —
-// exactly the whole-genome case it exists for — and the sides came out
-// hard-cut instead of antialiased.
+// Extra horizontal vertex pad (px) covering perpCoverage's `expand` term, in
+// PERPENDICULAR px. Padded only for the AA ramp, a steep thin ribbon loses the
+// very band that term gives it: 8.4px of coverage in straight mode and 90px in
+// curve mode on a 3000px-run / 20px-tall ribbon.
 //
-// Bounded by the MINIMUM horizontal width over `[s0, s1]`, the X-blend range of
+// Taken at the MINIMUM horizontal width over `[s0, s1]`, the X-blend range of
 // the fragments the pad is for (see ribbonWidths, which is where the "only the
 // two ends matter" argument lives), so a ribbon wider than perpFactor px gets
 // no extra pad at all.
 // SYNC: mirrored by `padExtra` in syntenyFillPad.test.ts.
-public float thinRibbonPad(float perpFactor, float4 c, float s0, float s1) {
+public float thinRibbonPad(float perpFactor, float4 c, float s0, float s1,
+                           float share, float dpr) {
   float2 w = ribbonWidths(c, s0, s1);
   float wMin = w.x * w.y < 0.0 ? 0.0 : min(abs(w.x), abs(w.y));
-  return max(perpFactor * 0.5 - 0.5 * wMin, 0.0);
+  float minW = minWidthPx(wMin / perpFactor, share, dpr);
+  return max(perpFactor * 0.5 * minW - 0.5 * wMin, 0.0);
 }
 
 // Float32 headroom on both pads below, and nothing else.
@@ -799,8 +811,8 @@ public void straightGeometry(inout FillVsOut o, float4 c, uint vid,
   // Perpendicular pad (in horizontal pixels). Accommodates:
   //   (1) the AA ramp's perpendicular reach, half an OUTPUT pixel:
   //       perpFactor·aaHalfPx.
-  //   (2) perpCoverage's sub-pixel `expand`, via thinRibbonPad — zero for any
-  //       ribbon wider than perpFactor px.
+  //   (2) perpCoverage's `expand`, via thinRibbonPad — zero for any ribbon
+  //       wider than perpFactor px.
   //   (3) the caller's extraPerpPx, projected onto x at this slope.
   //
   // Term (1) scales with the slope of the STEEPER edge, not the centerline
@@ -816,7 +828,9 @@ public void straightGeometry(inout FillVsOut o, float4 c, uint vid,
   float slope = max(abs(d.x), abs(d.y)) / u.height;
   float perpFactor = sqrt(1.0 + slope * slope);
   float pad = perpFactor * (aaHalfPx(u.devicePixelRatio) + extraPerpPx)
-            + thinRibbonPad(perpFactor, c, sTop, sBot) + PAD_SLACK_PX;
+            + thinRibbonPad(perpFactor, c, sTop, sBot, o.share,
+                            u.devicePixelRatio)
+            + PAD_SLACK_PX;
 
   fillVsEmit(o,
              isRight ? span.y + pad : span.x - pad,
@@ -855,8 +869,8 @@ public void curveGeometry(inout FillVsOut o, float4 c, uint vid,
   // Perpendicular pad (in horizontal pixels). Accommodates:
   //   (1) the AA ramp's perpendicular reach, half an OUTPUT pixel:
   //       perpFactor·aaHalfPx, at the row's steepest slope over [t0, t1].
-  //   (2) perpCoverage's sub-pixel `expand`, via thinRibbonPad — zero for any
-  //       ribbon wider than perpFactor px, so it costs the common case nothing.
+  //   (2) perpCoverage's `expand`, via thinRibbonPad — zero for any ribbon
+  //       wider than perpFactor px, so it costs the common case nothing.
   //   (3) the caller's extraPerpPx, projected onto x at that slope.
   //   (4) bezier bulge within a segment: max|s''|·dt²/8 in s-units, scaled by
   //       max edge Δ.
@@ -889,8 +903,9 @@ public void curveGeometry(inout FillVsOut o, float4 c, uint vid,
   float perpFactor = sqrt(1.0 + slope * slope);
   float bulgeX = maxEdgeDx * invN * invN * 0.75;
   float pad = perpFactor * (aaHalfPx(u.devicePixelRatio) + extraPerpPx)
-            + thinRibbonPad(perpFactor, c, sBlend(t0), sBlend(t1)) + bulgeX
-            + PAD_SLACK_PX;
+            + thinRibbonPad(perpFactor, c, sBlend(t0), sBlend(t1), o.share,
+                            u.devicePixelRatio)
+            + bulgeX + PAD_SLACK_PX;
 
   // AA y-pad on the first and last rows alone.
   float rowPad = aaPx(u.devicePixelRatio);

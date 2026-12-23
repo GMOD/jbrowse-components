@@ -16,6 +16,7 @@ import {
   isInstanceInvisible,
   isMarkerKind,
   isTileKind,
+  minWidthPx,
   ribbonShare,
   sBlend,
   thinWidthFade,
@@ -233,6 +234,22 @@ test('a match tile fades by its own width, down to its share of the ribbon’s f
       7,
     )
   }
+})
+
+test('a tile or an indel is drawn an output pixel wide at least, and a ribbon a CSS px', () => {
+  for (const dpr of [0.5, 1]) {
+    for (const share of [0, 0.1, 1]) {
+      expect(minWidthPx(0.2, share, dpr)).toBe(1)
+    }
+  }
+  expect(minWidthPx(0.2, 0, 2)).toBe(0.5)
+  expect(minWidthPx(0.2, 1, 2)).toBe(1)
+  // A tile holding a quarter of a ribbon that is itself 0.8 px thick.
+  expect(minWidthPx(0.2, 0.25, 2)).toBe(1)
+  // The band narrows as that ribbon thickens past 1 CSS px, with no step.
+  expect(minWidthPx(0.2, 0.2, 2)).toBe(1)
+  expect(minWidthPx(0.2, 0.15, 2)).toBeCloseTo(0.75)
+  expect(minWidthPx(0.2, 0.1, 2)).toBeCloseTo(0.5)
 })
 
 test('the tile kind is its own kind, not a CIGAR or marker one', () => {

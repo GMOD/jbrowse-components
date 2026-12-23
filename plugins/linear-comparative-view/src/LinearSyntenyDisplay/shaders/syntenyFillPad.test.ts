@@ -26,6 +26,8 @@
 // sub-pixel allowance (ribbonWidths) are all derived from that one function.
 import { aaHalfPx, aaPx } from '@jbrowse/render-core/shaders/antialias'
 
+import { minWidthPx } from './syntenyTypes.js.generated.ts'
+
 const NUM_SEGMENTS = 16
 const invN = 1 / NUM_SEGMENTS
 
@@ -57,15 +59,23 @@ function edgesAt(c: Corners, h: number, t: number, curve: boolean) {
 
 // perpCoverage: the outermost x on each side where coverage is still non-zero.
 // dL = (x - xL)/pfL + expand must exceed -aaHalf, so the footprint reaches
-// pfL*(aaHalf + expand) past the edge.
-function footprint(c: Corners, h: number, t: number, curve: boolean, dpr = 1) {
+// pfL*(aaHalf + expand) past the edge. `share` is the shader's ribbonShare, 1
+// for a ribbon that is one quad.
+function footprint(
+  c: Corners,
+  h: number,
+  t: number,
+  curve: boolean,
+  dpr = 1,
+  share = 1,
+) {
   const { e0, e1, pf0, pf1 } = edgesAt(c, h, t, curve)
   const xL = Math.min(e0, e1)
   const xR = Math.max(e0, e1)
   const pfL = e0 <= e1 ? pf0 : pf1
   const pfR = e0 <= e1 ? pf1 : pf0
   const perpW = (xR - xL) / (0.5 * (pfL + pfR))
-  const expand = Math.max(0.5 - 0.5 * perpW, 0)
+  const expand = Math.max((minWidthPx(perpW, share, dpr) - perpW) / 2, 0)
   const aaHalf = aaHalfPx(dpr)
   return {
     left: xL - pfL * (aaHalf + expand),
@@ -78,13 +88,21 @@ function footprint(c: Corners, h: number, t: number, curve: boolean, dpr = 1) {
 // (the shader takes the two ends from `ribbonWidths`). edge1 - edge0 =
 // lerp(x2-x1, x3-x4, s) in both modes, so the width only reaches zero between
 // them on a sign change.
-function padExtra(perpFactor: number, c: Corners, s0: number, s1: number) {
+function padExtra(
+  perpFactor: number,
+  c: Corners,
+  s0: number,
+  s1: number,
+  dpr = 1,
+  share = 1,
+) {
   const dTop = c.x2 - c.x1
   const dBot = c.x3 - c.x4
   const wA = dTop + (dBot - dTop) * s0
   const wB = dTop + (dBot - dTop) * s1
   const wMin = wA * wB < 0 ? 0 : Math.min(Math.abs(wA), Math.abs(wB))
-  return Math.max(perpFactor * 0.5 - 0.5 * wMin, 0)
+  const minW = minWidthPx(wMin / perpFactor, share, dpr)
+  return Math.max(perpFactor * 0.5 * minW - 0.5 * wMin, 0)
 }
 
 // PAD_SLACK_PX: float32 headroom, not an AA term — see the shader.
@@ -118,9 +136,15 @@ function curvePerpFactor(c: Corners, h: number, row: number) {
   )
 }
 
-function curvePadExtra(perpFactor: number, c: Corners, row: number) {
+function curvePadExtra(
+  perpFactor: number,
+  c: Corners,
+  row: number,
+  dpr = 1,
+  share = 1,
+) {
   const [t0, t1] = curveRowSpan(row)
-  return padExtra(perpFactor, c, sBlend(t0), sBlend(t1))
+  return padExtra(perpFactor, c, sBlend(t0), sBlend(t1), dpr, share)
 }
 
 const bulgeX = (c: Corners) =>
@@ -163,13 +187,16 @@ const straightGeometry = (
   extraPerpPx = 0,
   dpr = 1,
   blends = (h: number) => [-aaPx(dpr) / h, 1 + aaPx(dpr) / h] as const,
+  share = 1,
 ): Geometry => ({
   curve: false,
   rows: (c, h) => {
     const [sTop, sBot] = blends(h)
     const pf = straightPerpFactor(c, h)
     const pad =
-      pf * (aaHalfPx(dpr) + extraPerpPx) + padExtra(pf, c, sTop, sBot) + SLACK
+      pf * (aaHalfPx(dpr) + extraPerpPx) +
+      padExtra(pf, c, sTop, sBot, dpr, share) +
+      SLACK
     return [
       { y: -aaPx(dpr), s: sTop, pad },
       { y: h + aaPx(dpr), s: sBot, pad },
@@ -181,6 +208,7 @@ const curveGeometry = (
   extraPerpPx = 0,
   dpr = 1,
   rowPad = aaPx(dpr),
+  share = 1,
 ): Geometry => ({
   curve: true,
   rows: (c, h) =>
@@ -193,7 +221,7 @@ const curveGeometry = (
         s: sBlend(t),
         pad:
           pf * (aaHalfPx(dpr) + extraPerpPx) +
-          curvePadExtra(pf, c, row) +
+          curvePadExtra(pf, c, row, dpr, share) +
           bulgeX(c) +
           SLACK,
       }
@@ -603,3 +631,30 @@ test('the curve rows shrink with the ramp pad (do not size them apart)', () => {
   }
   expect(worst).toBeGreaterThan(0)
 })
+
+// A tile and an indel are drawn at least one output pixel wide where an untiled
+// ribbon is at least 1 CSS px, so their pad and their footprint both move with
+// the ratio.
+test.each([0.5, 1.5, 2, 3])(
+  'a tile’s and an indel’s minimum band fits its pad at devicePixelRatio %s',
+  dpr => {
+    let worst = 0
+    for (const share of [0, 0.1, 0.6]) {
+      const fits: FootprintFn = (c, h, t, curve) =>
+        footprint(c, h, t, curve, dpr, share)
+      const straight = straightGeometry(0, dpr, undefined, share)
+      const curved = curveGeometry(0, dpr, undefined, share)
+      for (const [c, h] of [
+        ...shapes.map(([, c, h]): [Corners, number] => [c, h]),
+        ...sweep(1000),
+      ]) {
+        worst = Math.max(
+          worst,
+          worstCrop(c, h, straight, fits),
+          worstCrop(c, h, curved, fits),
+        )
+      }
+    }
+    expect(worst).toBe(0)
+  },
+)

@@ -131,9 +131,12 @@ is watertight while Canvas2D antialiases each primitive independently.
   foreshortenings where `ribbonPerpWidth` measures the whole ribbon from its
   corners, each right for its own decision. So a ribbon thin only part way,
   sheared in curve mode or at an inversion's crossing, keeps its fade floor there
-  on the GPU and fills at its true width on Canvas2D. The clicked outline is
-  **GPU-only as a mark**: `drawSyntenyTrack` strokes it inside its own loop, so
-  the `edgeStraight`/`edgeCurve` marks paint nothing on Canvas2D.
+  on the GPU and fills at its true width on Canvas2D. Above dpr 1 the shader draws
+  a thin match tile down to one output pixel wide (`minWidthPx`) where Canvas2D
+  strokes 1 CSS px at every ratio, which keeps an SVG export the same from any
+  screen. The clicked outline is **GPU-only as a mark**: `drawSyntenyTrack`
+  strokes it inside its own loop, so the `edgeStraight`/`edgeCurve` marks paint
+  nothing on Canvas2D.
 
 ## The HAL
 
