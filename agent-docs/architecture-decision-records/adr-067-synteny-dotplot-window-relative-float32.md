@@ -115,7 +115,7 @@ anyway, since a corner is cumBp rather than chromosome-local bp.
   The only hand-written twin is the final `bpRel * inv + panPx`: once in
   `projectCorners` (TS), once in `computeCorners` (Slang). That duplication is
   forced — ADR-051 caps the shader→JS codegen at scalar decisions, and
-  `computeCorners` takes structs and returns `float4` — so a SYNC comment is the
+  `computeCorners` takes a struct and returns `float4` — so a SYNC comment is the
   sanctioned mechanism here, not a shortcut.
 - The precision tests (`buildSyntenyGeometry.precision.test.ts`,
   `dotplotPrecision.test.ts`) verify the **scheme** — that a Float32

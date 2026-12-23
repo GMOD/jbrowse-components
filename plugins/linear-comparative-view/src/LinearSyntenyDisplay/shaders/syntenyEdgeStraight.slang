@@ -1,6 +1,6 @@
 // Linear-synteny clicked-outline pass — straight-line mode. Draws a 1px
-// antialiased outline on both edges of the currently-clicked alignment (every
-// other instance early-outs to a degenerate vertex).
+// antialiased outline on both edges of each record in its buffer, which
+// `packClickedOutlineInstances` fills with the clicked alignment alone.
 //
 // Same geometry as syntenyFillStraight, widened by STROKE_PERP_PX so the
 // stroke's outer half isn't cropped; only the fragment differs. Drawing the
@@ -19,7 +19,7 @@ public static const uint VERTS_PER_INSTANCE = 4u;
 FillVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   FillVsOut o;
   float4 c;
-  if (fillVsBegin(inst, u, o, c) && isClickedSilhouette(inst, u)) {
+  if (fillVsBegin(inst, u, o, c)) {
     straightGeometry(o, c, vid, STROKE_PERP_PX, u);
   }
   return o;

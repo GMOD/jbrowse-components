@@ -83,11 +83,8 @@ export interface SyntenyRibbonParams {
  * beside a ground that did not move with it is the bug that shipped the
  * off-screen-mate strip invisible: near-white marks at 0.35 alpha on white.
  *
- * What is STILL a light-ground assumption is the ribbon palettes themselves —
- * `defaultCigarColors` and the categorical ramps are fixed colors picked for a
- * white band, and at the 0.25 default alpha they are near invisible on a dark
- * one. Passing the ground through lets a band be dark; tuning the palettes is a
- * separate follow-up, in the `colorPairLRDark` mould.
+ * The app passes `bandGroundColor()`, light in every theme: the ribbon palettes
+ * are fixed colors picked for a white band.
  */
 export function syntenyGroundClear(groundColor: string): ClearColor {
   const [r, g, b] = cssColorToRgb(groundColor)
@@ -129,7 +126,6 @@ function writeRibbonUniforms(
     alpha: track.alpha,
     hoveredFeatureId: track.hoveredFeatureId,
     hoveredStretch: [...(track.hoveredStretch ?? WHOLE_FEATURE)],
-    clickedFeatureId: track.clickedFeatureId,
     yTop: track.yTop,
     fadeThinAlignments: track.fadeThinAlignments ? 1 : 0,
     // The shaders measure in CSS px but rasterize on the device-px grid, so

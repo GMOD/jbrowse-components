@@ -114,7 +114,7 @@ describe('interleaveInstances cull corners', () => {
 
 describe('packClickedOutlineInstances', () => {
   // One feature spread over a base instance, a CIGAR tile and a marker tick,
-  // plus a second feature — the four cases isClickedSilhouette distinguishes.
+  // plus a second feature.
   function makeKindData(): SyntenyInstanceData {
     const kinds = Uint8Array.from([
       KIND_BASE,
@@ -148,9 +148,8 @@ describe('packClickedOutlineInstances', () => {
 
   // The whole point of the dedicated buffer: the edge pass must be handed the
   // clicked feature's BASE instance only, not the region. A CIGAR tile would
-  // outline every indel and a marker tick is an interior line, so both are the
-  // shader's own exclusions (isClickedSilhouette), and a different feature's
-  // base is simply not the selection.
+  // outline every indel and a marker tick is an interior line, and a different
+  // feature's base is simply not the selection.
   test('keeps only the clicked feature base instance', () => {
     const data = makeKindData()
     const interleaved = interleaveInstances(data)

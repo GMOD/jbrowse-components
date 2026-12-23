@@ -17,14 +17,14 @@
 // there are no `isCurve` branches anywhere; each mode's mark declines the
 // block the other draws (`paintsBlock` on `drawCurves`), so one uploaded
 // buffer serves both. This module is mode-agnostic.
-// The two kind predicates are pure scalar decisions the Canvas2D renderer and
-// the CPU pick engine must make identically; both import the generated twins
-// rather than re-spelling the thresholds (adr-051).
+// The kind predicates are pure scalar decisions the Canvas2D renderer and the
+// CPU pick engine must make identically; both import the generated twins rather
+// than re-spelling the thresholds (adr-051).
 //! js-export: hoverLevel, isInstanceInvisible, isCigarKind, isMarkerKind, isTileKind, spanOutsideBand, markerTravelsTooFar, fillShade, hoverDarken, thinWidthFade, sBlend, sBlendDeriv, yCurve, yCurveDeriv
 //! oracle-skip: perpCoverage — each pf is an edge's sqrt(1 + slope²), never under 1, and the probe's 0.25 beside -100.5 cancels in 0.5 * (pfL + pfR), so a 65536 px edge's float32 rounding is amplified past the slack; no twin is emitted for it (js-skip), so the skip costs only emitter coverage
 //! export-consts: KIND_CIGAR_MIN, KIND_MARKER, KIND_BASE_TILE, STROKE_ALPHA
 //! js-skip: vertCoverage — the top/bottom antialiasing ramp, measured per fragment; Canvas2D gets its edge AA from the rasterizer
-//! js-skip: perpCoverage — measures perpendicular width per fragment from each edge own foreshortening, where Canvas2D measures it once for the whole ribbon (ribbonPerpWidth). Same quantity, deliberately different estimator — only the perpW < 1 boundary is shared, and that is a comparison, not a function
+//! js-skip: perpCoverage — measures perpendicular width per fragment from each edge own foreshortening, where Canvas2D measures it once for the whole ribbon (ribbonPerpWidth). Same quantity, deliberately different estimator
 module syntenyTypes;
 
 // Re-exported so every synteny pass gets `screenToClip` (and the rest of
@@ -46,9 +46,6 @@ public struct Instance {
   public uint  color             : ATTR4;
   public float featureId         : ATTR5;
   // Per-instance KIND tag (KIND_BASE/KIND_CIGAR_*/etc from syntenyKinds.ts).
-  // The fill fragment uses it only for shading: CIGAR indel tiles get the
-  // ground pre-blend in shadeFill and fade by their own width in fillFs.
-  // The coverage/AA path is identical to BASE, so indels aren't aliased.
   public float kind              : ATTR6;
   // The corners of this instance's FEATURE's full-span base, in the same
   // window-relative bp as bp1..bp4, which `isCulled` tests per edge. A base is
@@ -67,8 +64,8 @@ public struct Instance {
 // only the BASE-vs-CIGAR split, not the exact kind.
 public static const float KIND_CIGAR_MIN = 3.0;
 
-// Distinguishes indel tiles from whole-feature BASE instances for shading only
-// (ground pre-blend, fade by own width); both share the same edge AA.
+// Indel tiles pre-blend with the ground (shadeFill) and fade by their own width
+// (thinWidthFade); the edge AA is the one every kind takes.
 public bool isCigarKind(float kind) { return kind >= KIND_CIGAR_MIN; }
 
 // The "location marker" tick: a periodic zero-width vertical line emitted
@@ -80,10 +77,9 @@ public bool isMarkerKind(float kind) { return abs(kind - KIND_MARKER) < 0.5; }
 
 // One match segment of a TILED ribbon. Transparent-indel mode paints a feature
 // as one quad per match segment instead of one full-span base, so the indels
-// between them stay see-through — `isTiled` in buildSyntenyGeometry.ts is what
-// emits these. Colored and picked exactly as KIND_BASE; the only thing this tag
-// changes is the width fade, which for a tile is a density term rather than a
-// display option (see thinWidthFade).
+// between them stay see-through — `cigarSegmentKind` in buildSyntenyGeometry.ts
+// is what emits these. Colored as KIND_BASE, but its width fade is a density
+// term rather than a display option (see thinWidthFade).
 public static const float KIND_BASE_TILE = 1.0;
 public bool isTileKind(float kind) { return abs(kind - KIND_BASE_TILE) < 0.5; }
 
@@ -158,14 +154,13 @@ public struct Uniforms {
   public float  overdrawPx;
   public float  alpha;
   public float  hoveredFeatureId;
-  public float  clickedFeatureId;
   public float  yTop;
   public float  fadeThinAlignments;
   // getDpr() (capped at MAX_DPR), needed because these shaders measure in CSS
   // px but rasterize on the device-px grid — see antialias.slang.
   public float  devicePixelRatio;
   // The band's ground: whatever both backends just cleared the canvas to, as
-  // linear 0-1 rgb. shadeFill pre-blends an indel against it and writes opaque,
+  // sRGB-encoded 0-1 rgb. shadeFill pre-blends an indel against it and writes opaque,
   // which agrees with the base ribbon composited beside it only if the
   // destination really is this color — `syntenyGroundClear` is the
   // whole argument, and `writeSyntenyUniforms` is what keeps the two in step.
@@ -193,11 +188,68 @@ public struct Uniforms {
 // screenX = (cumBp - offsetPx*bpPerPx)/bpPerPx, with cumBp = bpRel + base folded
 // so only small magnitudes reach Float32: bpRel*inv (on-screen bpRel is small)
 // plus panPx = (base - offsetPx*bpPerPx)*inv.
-public float4 computeCorners(Instance inst, Uniforms u) {
-  return float4(inst.bp1 * u.bpPerPxInv0 + u.panPx0,
-                inst.bp2 * u.bpPerPxInv0 + u.panPx0,
-                inst.bp3 * u.bpPerPxInv1 + u.panPx1,
-                inst.bp4 * u.bpPerPxInv1 + u.panPx1);
+public float4 computeCorners(float4 bp, Uniforms u) {
+  return float4(bp.xy * u.bpPerPxInv0 + u.panPx0,
+                bp.zw * u.bpPerPxInv1 + u.panPx1);
+}
+
+// ---------------------------------------------------------------------------
+// Corners -> edges. The one statement of which corner belongs to which ribbon
+// edge, and the two quantities derived from it.
+// ---------------------------------------------------------------------------
+
+// The two ribbon edges at X-blend `s`, as (edge0, edge1) and NOT sorted — they
+// swap on a crossed "bowtie" ribbon, which is what edgeSpan's min/max is for.
+// Straight mode passes s=t, curve mode s=sBlend(t).
+//
+// Edge 0 runs x1 -> x4, edge 1 runs x2 -> x3. That pairing used to be written
+// twice — here for the vertex polygon and again inside fillEdges for the
+// fragment's analytic clip — and the two have to agree or the geometry crops the
+// shape the fragment draws. Nothing would have caught them diverging:
+// syntenyFillPad.test.ts builds its model polygon from its own copy of
+// fillEdges, so it assumes the agreement instead of checking it. Stating the
+// pairing once removes the question.
+//
+// The lerp loses x precision with a corner 1e7 px off screen, and that was
+// declined as invisible: the error lives only where the edge is near
+// horizontal, and the perpendicular coverage divides it by the slope. A real-GPU
+// capture of a separately weighted blend against this one differed by 1/255 in
+// a dozen pixels (ADR-067).
+float2 ribbonEdges(float4 c, float s) {
+  return float2(lerp(c.x, c.w, s), lerp(c.y, c.z, s));
+}
+
+// Each edge's total top-to-bottom travel in x: (x4-x1, x3-x2). Taken as the
+// difference of the two endpoints ribbonEdges itself reports, which is exact
+// (lerp at s=1 minus lerp at s=0) and keeps the pairing above the only place a
+// corner is matched to an edge.
+float2 ribbonEdgeDeltas(float4 c) {
+  return ribbonEdges(c, 1.0) - ribbonEdges(c, 0.0);
+}
+
+// The two ribbon edges at X-blend `s`, ordered left/right — they swap on a
+// crossed "bowtie" ribbon, which is why the geometry sorts them here rather than
+// assuming an order. Straight mode passes s=t, curve mode s=sBlend(t).
+public float2 edgeSpan(float4 c, float s) {
+  float2 e = ribbonEdges(c, s);
+  return float2(min(e.x, e.y), max(e.x, e.y));
+}
+
+// The ribbon's SIGNED horizontal width at two X-blend values, as (w(s0), w(s1)).
+// Signed on purpose — opposite signs mean the edges cross, so the width passes
+// through zero somewhere between, which is the bowtie case thinRibbonPad has to
+// pad for. Width is edge1 - edge0 = lerp(x2-x1, x3-x4, s), affine in s, so these
+// two ends bound it everywhere between and no interior sample is needed.
+//
+// The blends are the CALLER'S, not 0 and 1, because a quad has to be padded for
+// the widths its own fragments see and no others. Straight mode's rows sit an AA
+// pixel beyond each end (s slightly outside [0,1]); a curve segment sees only
+// its own slice. Reading the whole ribbon for both under-padded the first and
+// over-padded the second.
+float2 ribbonWidths(float4 c, float s0, float s1) {
+  float2 a = ribbonEdges(c, s0);
+  float2 b = ribbonEdges(c, s1);
+  return float2(a.y - a.x, b.y - b.x);
 }
 
 // Does [lo, hi] lie entirely outside the visible band, which is [0, w] widened
@@ -304,6 +356,15 @@ public bool isCulled(float4 c, float4 cull, float kind, Uniforms u) {
                                mOff));
 }
 
+// The floor below which an instance draws nothing, generated for synteny-core's
+// `isInstanceInvisible` to be pinned against (syntenyShaderParity.test.ts).
+// The vertex prologue culls under it too, so an indel can write opaque without a
+// hidden ribbon's wedge painting ground, and a faded-out ribbon draws no
+// clicked outline.
+public bool isInstanceInvisible(float colorAlpha, float displayAlpha) {
+  return colorAlpha * 255.0 * displayAlpha < 3.0;
+}
+
 // Ease-in-out ribbon basis (single source of truth). Curve mode traces y(t) =
 // height·yCurve(t) vertically and blends edge X by sBlend(t); the fill-curve
 // fragment inverts yCurve via Newton using yCurveDeriv. Keeping the cubic in
@@ -321,7 +382,25 @@ public float sBlendDeriv(float t) { return 6.0 * t * (1.0 - t); }
 public float yCurve(float t)      { return 1.5 * t * (1.0 - t) + t * t * t; }
 public float yCurveDeriv(float t) { return 1.5 - 3.0 * t + 3.0 * t * t; }
 
-// Perpendicular coverage cx for a fill fragment at screen X `x`. `edge0`/`edge1`
+// Recover the bezier parameter t from a fragment's vertical position. 2 Newton
+// iterations on the strictly-monotonic y(t) = h·(t³ − 1.5t² + 1.5t) converge to
+// sub-pixel accuracy from t₀ = yFrac (f' ≥ 0.75 on [0,1]). Measured: 1 iteration
+// leaves 5.8px of x error on a 3000px-run ribbon, 2 leaves 0.01px, 3 gains
+// nothing. Do NOT replace this with a t varying interpolated between the
+// segment's t0/t1 — t is nonlinear in screen y, and at 8 segments that is 17px
+// out. (`s = 3t − 2·yFrac` is an exact identity here, but feeding it the
+// approximate t triples the residual, where sBlend(t) only multiplies it by
+// sBlendDeriv ≤ 1.5.)
+public float curveParamAtY(float yLocal, Uniforms u) {
+  float yFrac = clamp(yLocal / u.height, 0.0, 1.0);
+  float t = yFrac;
+  for (int i = 0; i < 2; i++) {
+    t = t - (yCurve(t) - yFrac) / yCurveDeriv(t);
+  }
+  return clamp(t, 0.0, 1.0);
+}
+
+// Perpendicular coverage for a fill fragment at screen X `x`. `edge0`/`edge1`
 // are the two ribbon edges at this y (screen X); `pf0`/`pf1` are EACH edge's own
 // slope foreshortening (sqrt(1+slope²) of that edge's tangent, not the
 // centerline's). `kind` and `fadeThin` are what thinWidthFade reads to decide
@@ -365,12 +444,28 @@ float perpCoverage(float x, float edge0, float edge1, float pf0, float pf1,
   //
   // Measuring it with ddx/ddy (what this did before) is wrong in the two places
   // the derivative stops matching the analytic value. In the AA rows above and
-  // below the ribbon the caller's `t` clamps, freezing the edges, and the
-  // measured gradient collapses by a further 1/pf (0.05-0.32 of its correct
+  // below a curved ribbon `t` clamps, freezing the edges, and the measured gradient collapses by a further 1/pf (0.05-0.32 of its correct
   // value on slanted ribbons) — a near-hard side edge on the ribbon's top and
   // bottom rows. At a bowtie's pinch the 2x2 quad straddles the edge-identity
   // swap and reads 0.707. The analytic width is right in both.
   return edgeCoverage(dL, dpr) * edgeCoverage(dR, dpr) * widthFade;
+}
+
+// Coverage at the ribbon's top and bottom cuts: one output pixel of AA at each.
+// Both vertex shaders set localPos.y = screenY - u.yTop exactly, so localPos.y
+// is affine in screen y with unit slope — the ramp is one output pixel wide by
+// construction, no derivative to take.
+//
+// A band written as the difference of two ramps is exactly the area it covers at
+// every height with the LINEAR ramp, and only there: the cubic this used to call
+// paints a half-pixel-tall ribbon at 0.688 where 0.500 is the coverage, so a
+// ribbon thinner than one output pixel came out over-inked rather than faint.
+//
+// Shared by fillFs and strokeFs rather than spelled in both: the outline
+// has to end exactly where the fill does, and two copies of the same two ramps
+// is precisely the shape that drifts.
+public float vertCoverage(float yLocal, float h, float dpr) {
+  return slabCoverage(yLocal, yLocal - h, dpr);
 }
 
 // Ribbon edge X positions + per-edge slope foreshortening at a point along the
@@ -396,6 +491,20 @@ FillEdges fillEdges(float4 c, float s, float sd, float dydt) {
   o.pf0 = sqrt(1.0 + slope.x * slope.x);
   o.pf1 = sqrt(1.0 + slope.y * slope.y);
   return o;
+}
+
+// 0 for an instance of another feature, 1 for the hovered feature, 2 for the
+// part the pointer is on, the instances inside the hovered stretch. The feature
+// takes the alpha boost and the pointed-at part adds the darkening, so sweeping
+// along a ribbon never loses which feature it is.
+public float hoverLevel(float featureId, float hoveredFeatureId, float bp1,
+                        float bp2, float bp3, float bp4, float lo1, float hi1,
+                        float lo2, float hi2) {
+  bool isFeature = hoveredFeatureId > 0.0
+    && abs(featureId - hoveredFeatureId) < 0.5;
+  bool isInside = min(bp1, bp2) >= lo1 && max(bp1, bp2) <= hi1
+    && min(bp3, bp4) >= lo2 && max(bp3, bp4) <= hi2;
+  return !isFeature ? 0.0 : isInside ? 2.0 : 1.0;
 }
 
 // How far a fill is faded, and how much hover darkens it. These two scalars are
@@ -520,14 +629,6 @@ public float thinRibbonPad(float perpFactor, float4 c, float s0, float s1) {
 // at |x| ~ 4000px is ~1e-4.
 static const float PAD_SLACK_PX = 0.25;
 
-// The two ribbon edges at X-blend `s`, ordered left/right — they swap on a
-// crossed "bowtie" ribbon, which is why the geometry sorts them here rather than
-// assuming an order. Straight mode passes s=t, curve mode s=sBlend(t).
-public float2 edgeSpan(float4 c, float s) {
-  float2 e = ribbonEdges(c, s);
-  return float2(min(e.x, e.y), max(e.x, e.y));
-}
-
 // Everything the two fill passes share. They differ only in geometry — one quad
 // vs 8 tessellated bezier segments — so the varyings, the vertex prologue, and
 // the whole fragment live here and each pass is left holding just its own
@@ -565,8 +666,10 @@ public bool fillVsBegin(Instance inst, Uniforms u, out FillVsOut o,
   o.corners = float4(0.0);
   o.localPos = float2(0.0);
   o.kind = inst.kind;
-  c = computeCorners(inst, u);
-  if (isCulled(c, computeCullCorners(inst, u), inst.kind, u)
+  c = computeCorners(float4(inst.bp1, inst.bp2, inst.bp3, inst.bp4), u);
+  float4 cull = computeCorners(
+    float4(inst.cullBp1, inst.cullBp2, inst.cullBp3, inst.cullBp4), u);
+  if (isCulled(c, cull, inst.kind, u)
       || isInstanceInvisible(o.color.a,
                              isMarkerKind(inst.kind) ? 1.0 : u.alpha)) {
     return false;
@@ -591,8 +694,7 @@ public void fillVsEmit(inout FillVsOut o, float vx, float y, Uniforms u) {
 //
 // BASE ribbons and CIGAR indel tiles run the identical analytic per-edge AA, so
 // both trace the smooth bezier edges with antialiased rather than stair-stepped
-// sides. The ONLY thing the kind decides here is how much of the density
-// width-fade applies, which thinWidthFade answers inside perpCoverage.
+// sides.
 public float4 fillFs(FillVsOut i, float s, float sd, float dydt, Uniforms u) {
   FillEdges e = fillEdges(i.corners, s, sd, dydt);
   float dpr = u.devicePixelRatio;
@@ -606,7 +708,7 @@ public float4 fillFs(FillVsOut i, float s, float sd, float dydt, Uniforms u) {
   return shadeFill(i.color, i.hoverLevel, coverage, i.kind, u);
 }
 
-// Clicked-feature outline: a 1px antialiased black stroke on BOTH ribbon edges,
+// Clicked-feature outline: a 1px antialiased `u.ink` stroke on BOTH ribbon edges,
 // measured against the SAME analytic edges fillFs clips to, from the SAME
 // geometry. The outline therefore cannot drift from the shape it outlines.
 //
@@ -642,17 +744,6 @@ public float4 strokeFs(FillVsOut i, float s, float sd, float dydt, Uniforms u) {
     discard;
   }
   return float4(u.ink, alpha);
-}
-
-// Only the clicked feature's BASE silhouette is outlined — never the indel
-// tiles (kind >= KIND_CIGAR_MIN) nor KIND_MARKER context ticks (interior lines,
-// not part of the silhouette). A feature drawn as match tiles reaches here as
-// one hull record, which `packClickedOutlineInstances` packs for its tiles.
-public bool isClickedSilhouette(Instance inst, Uniforms u) {
-  return u.clickedFeatureId > 0.0
-    && abs(inst.featureId - u.clickedFeatureId) < 0.5
-    && !isCigarKind(inst.kind)
-    && !isMarkerKind(inst.kind);
 }
 
 // ---------------------------------------------------------------------------
@@ -773,10 +864,8 @@ public void curveGeometry(inout FillVsOut o, float4 c, uint vid,
   // Term (1) is per-segment. It used to use the ribbon-wide maximum, which
   // over-pads every segment but the middle one: local dx/dy peaks at 2× the
   // chord slope only near t=0.5, and falls to 0 at the ends where the x-curve
-  // is momentarily vertical. Bounding it per segment is exact (the ratio below
-  // is unimodal, so its max over the segment is a single evaluation) and cuts
-  // the rasterized-then-discarded area of a thin steep ribbon by a measured
-  // 10-17% (`syntenyFillPad.test.ts` computes both).
+  // is momentarily vertical. Bounding it per segment is exact: the ratio below
+  // is unimodal, so its max over the segment is a single evaluation.
   //
   // Term (4) is deliberately still the ribbon-wide bound. Do NOT try to make it
   // per-segment via |s''(t)| = |6-12t| (which is 0 at t=0.5, so it looks like
@@ -812,122 +901,4 @@ public void curveGeometry(inout FillVsOut o, float4 c, uint vid,
   if (seg == CURVE_SEGMENTS - 1u && !isTop) { y += rowPad; }
 
   fillVsEmit(o, isRight ? span.y + pad : span.x - pad, y, u);
-}
-
-// Recover the bezier parameter t from a fragment's vertical position. 2 Newton
-// iterations on the strictly-monotonic y(t) = h·(t³ − 1.5t² + 1.5t) converge to
-// sub-pixel accuracy from t₀ = yFrac (f' ≥ 0.75 on [0,1]). Measured: 1 iteration
-// leaves 5.8px of x error on a 3000px-run ribbon, 2 leaves 0.01px, 3 gains
-// nothing. Do NOT replace this with a t varying interpolated between the
-// segment's t0/t1 — t is nonlinear in screen y, and at 8 segments that is 17px
-// out. (`s = 3t − 2·yFrac` is an exact identity here, but feeding it the
-// approximate t triples the residual, where sBlend(t) only multiplies it by
-// sBlendDeriv ≤ 1.5.)
-public float curveParamAtY(float yLocal, Uniforms u) {
-  float yFrac = clamp(yLocal / u.height, 0.0, 1.0);
-  float t = yFrac;
-  for (int i = 0; i < 2; i++) {
-    t = t - (yCurve(t) - yFrac) / yCurveDeriv(t);
-  }
-  return clamp(t, 0.0, 1.0);
-}
-
-// Coverage at the ribbon's top and bottom cuts: one output pixel of AA at each.
-// Both vertex shaders set localPos.y = screenY - u.yTop exactly, so localPos.y
-// is affine in screen y with unit slope — the ramp is one output pixel wide by
-// construction, no derivative to take.
-//
-// A band written as the difference of two ramps is exactly the area it covers at
-// every height with the LINEAR ramp, and only there: the cubic this used to call
-// paints a half-pixel-tall ribbon at 0.688 where 0.500 is the coverage, so a
-// ribbon thinner than one output pixel came out over-inked rather than faint.
-//
-// Shared by fillFs and strokeFs rather than spelled in both: the outline
-// has to end exactly where the fill does, and two copies of the same two ramps
-// is precisely the shape that drifts.
-public float vertCoverage(float yLocal, float h, float dpr) {
-  return slabCoverage(yLocal, yLocal - h, dpr);
-}
-
-// ---------------------------------------------------------------------------
-// Corners -> edges. The one statement of which corner belongs to which ribbon
-// edge, and the two quantities derived from it.
-// ---------------------------------------------------------------------------
-
-// The two ribbon edges at X-blend `s`, as (edge0, edge1) and NOT sorted — they
-// swap on a crossed "bowtie" ribbon, which is what edgeSpan's min/max is for.
-// Straight mode passes s=t, curve mode s=sBlend(t).
-//
-// Edge 0 runs x1 -> x4, edge 1 runs x2 -> x3. That pairing used to be written
-// twice — here for the vertex polygon and again inside fillEdges for the
-// fragment's analytic clip — and the two have to agree or the geometry crops the
-// shape the fragment draws. Nothing would have caught them diverging:
-// syntenyFillPad.test.ts builds its model polygon from its own copy of
-// fillEdges, so it assumes the agreement instead of checking it. Stating the
-// pairing once removes the question.
-//
-// The lerp loses x precision with a corner 1e7 px off screen, and that was
-// declined as invisible: the error lives only where the edge is near
-// horizontal, and the perpendicular coverage divides it by the slope. A real-GPU
-// capture of a separately weighted blend against this one differed by 1/255 in
-// a dozen pixels (ADR-067).
-float2 ribbonEdges(float4 c, float s) {
-  return float2(lerp(c.x, c.w, s), lerp(c.y, c.z, s));
-}
-
-// Each edge's total top-to-bottom travel in x: (x4-x1, x3-x2). Taken as the
-// difference of the two endpoints ribbonEdges itself reports, which is exact
-// (lerp at s=1 minus lerp at s=0) and keeps the pairing above the only place a
-// corner is matched to an edge.
-float2 ribbonEdgeDeltas(float4 c) {
-  return ribbonEdges(c, 1.0) - ribbonEdges(c, 0.0);
-}
-
-// The ribbon's SIGNED horizontal width at two X-blend values, as (w(s0), w(s1)).
-// Signed on purpose — opposite signs mean the edges cross, so the width passes
-// through zero somewhere between, which is the bowtie case thinRibbonPad has to
-// pad for. Width is edge1 - edge0 = lerp(x2-x1, x3-x4, s), affine in s, so these
-// two ends bound it everywhere between and no interior sample is needed.
-//
-// The blends are the CALLER'S, not 0 and 1, because a quad has to be padded for
-// the widths its own fragments see and no others. Straight mode's rows sit an AA
-// pixel beyond each end (s slightly outside [0,1]); a curve segment sees only
-// its own slice. Reading the whole ribbon for both under-padded the first and
-// over-padded the second.
-float2 ribbonWidths(float4 c, float s0, float s1) {
-  float2 a = ribbonEdges(c, s0);
-  float2 b = ribbonEdges(c, s1);
-  return float2(a.y - a.x, b.y - b.x);
-}
-
-// The floor below which an instance draws nothing, generated for synteny-core's
-// `isInstanceInvisible` to be pinned against (syntenyShaderParity.test.ts).
-// The vertex prologue culls under it too, so an indel can write opaque without a
-// hidden ribbon's wedge painting ground, and a faded-out ribbon draws no
-// clicked outline.
-public bool isInstanceInvisible(float colorAlpha, float displayAlpha) {
-  return colorAlpha * 255.0 * displayAlpha < 3.0;
-}
-
-// 0 for an instance of another feature, 1 for the hovered feature, 2 for the
-// part the pointer is on, the instances inside the hovered stretch. The feature
-// takes the alpha boost and the pointed-at part adds the darkening, so sweeping
-// along a ribbon never loses which feature it is.
-public float hoverLevel(float featureId, float hoveredFeatureId, float bp1,
-                        float bp2, float bp3, float bp4, float lo1, float hi1,
-                        float lo2, float hi2) {
-  bool isFeature = hoveredFeatureId > 0.0
-    && abs(featureId - hoveredFeatureId) < 0.5;
-  bool isInside = min(bp1, bp2) >= lo1 && max(bp1, bp2) <= hi1
-    && min(bp3, bp4) >= lo2 && max(bp3, bp4) <= hi2;
-  return !isFeature ? 0.0 : isInside ? 2.0 : 1.0;
-}
-
-// The feature-base corners `isCulled` tests per edge, projected as
-// computeCorners projects the instance's own.
-public float4 computeCullCorners(Instance inst, Uniforms u) {
-  return float4(inst.cullBp1 * u.bpPerPxInv0 + u.panPx0,
-                inst.cullBp2 * u.bpPerPxInv0 + u.panPx0,
-                inst.cullBp3 * u.bpPerPxInv1 + u.panPx1,
-                inst.cullBp4 * u.bpPerPxInv1 + u.panPx1);
 }

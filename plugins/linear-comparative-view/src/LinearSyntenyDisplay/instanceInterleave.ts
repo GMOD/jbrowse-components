@@ -62,9 +62,9 @@ export function interleaveInstances(data: SyntenyInstanceData) {
     f[off + INSTANCE_OFFSET_F32.bp4] = bp4[i]!
     u32[off + INSTANCE_OFFSET_U32.color] = colors[i]!
     // featureId goes through the Float32 view (shader reads it as a float
-    // attribute + compares to the float hovered/clickedFeatureId uniforms), so
-    // it's exact only to 2^24 ~= 16.7M features. Past that, adjacent ids
-    // collide and hover/click highlights the wrong feature (visual only).
+    // attribute + compares to the float hoveredFeatureId uniform), so it's
+    // exact only to 2^24 ~= 16.7M features. Past that, adjacent ids collide and
+    // hover highlights the wrong feature (visual only).
     // Genome-size-independent; likeliest to surface on dense all-vs-all PAF.
     // Fix = make featureId a uint attribute+uniform. See
     // agent-docs/ideas/waiting-on-someone-else/synteny-hover-picks-the-wrong-feature-past-16-7m-instances.md
@@ -104,8 +104,9 @@ export const SYNTENY_INSTANCE_CACHE: InstanceCacheOpts<SyntenyInstanceData> = {
 // reads the same entry the fill filled, so a selection costs no interleave.
 export const syntenyInstanceCache = createInstanceCache(SYNTENY_INSTANCE_CACHE)
 
-// The instances the clicked-outline (edge) pass would actually paint, copied out
-// of an already-interleaved region buffer into a buffer of their own.
+// The instances the clicked-outline (edge) pass paints, copied out of an
+// already-interleaved region buffer into a buffer of their own: the pass strokes
+// every record it is handed, so what is outlined is decided here.
 //
 // The edge pass used to be drawn against the fill pass's buffer, which meant
 // every instance in the region ran the vertex shader and all but the clicked
@@ -114,18 +115,12 @@ export const syntenyInstanceCache = createInstanceCache(SYNTENY_INSTANCE_CACHE)
 // (48 verts/instance), for one outline, for as long as the selection is live.
 // A base feature is one instance per region, so this makes the pass ~1.
 //
-// A feature drawn as match tiles (`KIND_BASE_TILE`, see `cigarSegmentKind`) is
-// outlined once per place, as the hulls `clickedTileHulls` spans: its first
-// tile's record with the end edge of its last. Stroking each tile's own side edges put two
-// hairlines on every drawn indel, hundreds across a divergent alignment.
-//
-// The predicate is `isClickedSilhouette` in syntenyTypes.slang — the kind tests
-// here are that shader's own, generated (adr-051), so this is not a second
-// copy. The shader keeps evaluating it too, which is what makes this narrowing
-// safe: it can only ever remove instances the GPU would have discarded anyway.
-// A DELIBERATE divergence, in one direction only: the shader compares
-// featureIds as Float32 (`abs(diff) < 0.5`), which aliases neighbours past 2^24
-// features (see interleaveInstances), while the integer compare here cannot.
+// Only a silhouette is outlined: never an indel wedge or a marker tick, which
+// lie inside it. A feature drawn as match tiles (`KIND_BASE_TILE`, see
+// `cigarSegmentKind`) is outlined once per place, as the hulls
+// `clickedTileHulls` spans: its first tile's record with the end edge of its
+// last. Stroking each tile's own side edges put two hairlines on every drawn
+// indel, hundreds across a divergent alignment.
 export function packClickedOutlineInstances(
   data: SyntenyInstanceData,
   clickedFeatureId: number,

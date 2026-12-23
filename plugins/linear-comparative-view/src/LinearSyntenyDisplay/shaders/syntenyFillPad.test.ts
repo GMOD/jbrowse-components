@@ -2,8 +2,9 @@
 // straight mode, one per bezier segment in curve mode) and clip to the true
 // analytic shape in the fragment. If the pad is ever too small the geometry
 // crops coverage the fragment would have drawn — ribbons render thinner, with
-// hard-cut sides instead of an antialiased edge. Nothing else can catch that:
-// the shaders aren't unit-testable and no browser suite exercises either mode.
+// hard-cut sides instead of an antialiased edge. The `synteny-*` fixtures of
+// `scripts/gpu-pixels` would show it for the shapes they draw; this sweeps
+// thousands.
 //
 // So this mirrors the `pad` blocks from syntenyFill{Straight,Curve}.slang plus
 // the coverage footprint from syntenyTypes.slang, and asserts the invariant both
@@ -25,11 +26,6 @@
 // shader single-sources that pairing in `ribbonEdges` instead — the polygon
 // (edgeSpan), the clip (fillEdges), the slope pads (ribbonEdgeDeltas) and the
 // sub-pixel allowance (ribbonWidths) are all derived from that one function.
-
-// This file imports nothing on purpose — it is a model of the shader, not a
-// consumer of it — which without this line leaves `sBlend` and friends in the
-// GLOBAL scope, where tsc collides them with any sibling that mirrors the same
-// shader under the same names. `probe-synteny-thin-fade.ts` is one.
 import { aaHalfPx, aaPx } from '@jbrowse/render-core/shaders/antialias'
 
 const NUM_SEGMENTS = 8

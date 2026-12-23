@@ -1,6 +1,6 @@
 // Linear-synteny clicked-outline pass — curved (bezier ribbon) mode. Draws a
-// 1px antialiased outline on both edges of the currently-clicked alignment
-// (every other instance early-outs to a degenerate vertex).
+// 1px antialiased outline on both edges of each record in its buffer, which
+// `packClickedOutlineInstances` fills with the clicked alignment alone.
 //
 // Same geometry as syntenyFillCurve, widened by STROKE_PERP_PX so the stroke's
 // outer half isn't cropped; only the fragment differs. That is the whole point:
@@ -22,7 +22,7 @@ public static const uint VERTS_PER_INSTANCE = CURVE_SEGMENTS * 6u;
 FillVsOut vs_main(Instance inst, uint vid : SV_VertexID) {
   FillVsOut o;
   float4 c;
-  if (fillVsBegin(inst, u, o, c) && isClickedSilhouette(inst, u)) {
+  if (fillVsBegin(inst, u, o, c)) {
     curveGeometry(o, c, vid, STROKE_PERP_PX, u);
   }
   return o;

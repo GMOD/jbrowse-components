@@ -166,7 +166,7 @@ export interface MultiWayRenderState extends FrameDimensions {
    * absent row is settled
    */
   laneMaps: ReadonlyMap<number, LaneMap>
-  /** the band cells' `background.paper`, so a gutter matches the lane above */
+  /** `bandGroundColor()`, so a gutter matches the lane above */
   groundColor: string
   /** back to front, since the order is also the block order */
   layers: ReadonlyMap<number, MultiWayLayer>

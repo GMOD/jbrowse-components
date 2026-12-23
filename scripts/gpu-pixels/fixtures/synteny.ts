@@ -154,7 +154,6 @@ function fixture(
       overdrawPx: 100,
       alpha: DISPLAY_ALPHA,
       hoveredFeatureId: 0,
-      clickedFeatureId: 0,
       yTop: 0,
       fadeThinAlignments: 0,
       devicePixelRatio: dpr,

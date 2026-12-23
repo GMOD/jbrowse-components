@@ -352,8 +352,8 @@ export function buildSyntenyGeometry({
   // within a view width of a band the query row can show, and the query row
   // shows nothing outside `window0` before the fetch key rolls over. The
   // window is at least a pan buffer wider than the visible region on each side
-  // it is not clamped on, and the overdraw slider caps under that buffer, so
-  // the overdraw a hull can reach across is already inside it.
+  // it is not clamped on, and the default overdraw is narrower than that buffer,
+  // so the overdraw a hull can reach across is already inside it.
   //
   // WHAT THIS COUPLES, and the reason to read the paragraph above before
   // touching either end: a FETCH-time window is derived from a DRAW-time rule.
@@ -617,12 +617,6 @@ export function buildSyntenyGeometry({
   //                                  full-span base, or are tiled
   //   transparent (matchesOnly)  -> paint matches as base color; indels left
   //                                  unpainted (see-through)
-  // No seam results from tiling matches: KIND_BASE_HIDDEN was dropped because
-  // *seamless* coverage needed every quad to tile perfectly (sub-pixel FP gaps
-  // showed as stripes), whereas two match tiles meet either across a real
-  // indel, exactly where a gap is wanted, or at an edge both take from the same
-  // bp value.
-  //
   // A match tile is KIND_BASE_TILE rather than KIND_BASE, which paints the same
   // and fades differently: a tile is one of many packed a perpendicular width
   // apart, so the renderers' 1px minimum footprint makes them overlap unless

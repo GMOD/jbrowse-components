@@ -53,7 +53,7 @@ describe('isRibbonCulled', () => {
   // in which the hull rule and the travel cap below both have something to say: a
   // tick reaching past a band padded by a whole view width has already travelled
   // further than the cap allows, so at the 1000px default the hull rule's cases
-  // are the cap's cases. The overdraw slider goes well below the view width.
+  // are the cap's cases. A session can set `overdrawPx` well below that.
   const NARROW_OVERDRAW = 200
 
   test('a marker with one end outside the band is kept while the other is on screen', () => {

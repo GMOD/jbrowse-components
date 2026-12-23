@@ -238,8 +238,8 @@ export function projectSpanCorners(
 
 // The corners `isRibbonCulled` tests instance `i` per edge on: its feature's
 // full-span base, or its own corners where the geometry names no feature base.
-// SYNC: matches computeCullCorners in syntenyTypes.slang, which reads the same
-// values `interleaveInstances` packs.
+// SYNC: matches the `cull` corners fillVsBegin projects in syntenyTypes.slang,
+// which are the values `interleaveInstances` packs.
 export function projectCullCorners(
   data: SyntenyInstanceData,
   i: number,
@@ -284,11 +284,9 @@ function widestEdgePx(c: ProjectedCorners) {
 // chord model. A steep diagonal can span several px horizontally yet be
 // razor-thin perpendicular, so keying on horizontal span alone mis-measures it.
 //
-// Feeds the sub-pixel density fade (`thinWidthFade`) on the stroke branch, which
-// is where its divergence from the shader's per-fragment `perpCoverage` is
-// measured, accepted and parked — synteny's only cross-backend drift, see
-// CROSS_BACKEND_GATE.md. It does
-// NOT decide fill vs stroke; see ribbonMaxPerpWidth for why those came apart.
+// Feeds the sub-pixel density fade (`thinWidthFade`) on the stroke branch, where
+// the shader's `perpCoverage` measures a width per fragment. It does NOT decide
+// fill vs stroke; see ribbonMaxPerpWidth for why those came apart.
 export function ribbonPerpWidth(c: ProjectedCorners, height: number) {
   const slope = (centerlineBottomX(c) - centerlineTopX(c)) / Math.max(height, 1)
   const perpFactor = Math.sqrt(1 + slope * slope)
@@ -312,9 +310,9 @@ export function ribbonPerpWidth(c: ProjectedCorners, height: number) {
 //
 // Filling is the accurate branch once the ribbon clears a pixel anywhere: it
 // traces the true silhouette, pinch included, where the stroke branch replaces
-// the whole shape with a 1px line. The remaining gap — the fill does not fade
-// the pinch the way the GPU does — is the same accepted approximation
-// `ribbonPerpWidth` above carries, not a new one.
+// the whole shape with a 1px line. The remaining gap is a curve's sub-pixel
+// pinch with the thin fade off: the fill inks its true width there, where the
+// GPU holds an untiled ribbon to a full-strength 1px band.
 export function ribbonMaxPerpWidth(
   c: ProjectedCorners,
   height: number,

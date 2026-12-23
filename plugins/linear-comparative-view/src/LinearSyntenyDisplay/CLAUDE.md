@@ -3,9 +3,7 @@
 ## Shaders (`shaders/*.slang`)
 
 - **Put shared geometry in `syntenyTypes.slang`** (the instance layout,
-  `Uniforms`, `straightGeometry`, `curveGeometry`, the fill/edge prologue), and
-  **append new module functions at the END** — inserting mid-module shifts every
-  importer's generated `#line` numbers.
+  `Uniforms`, `straightGeometry`, `curveGeometry`, the fill/edge prologue).
 - **Match a corner to an edge only in `ribbonEdges`**, since
   `syntenyFillPad.test.ts` models both sides from one copy of `fillEdges` and
   can't catch a mismatch.
