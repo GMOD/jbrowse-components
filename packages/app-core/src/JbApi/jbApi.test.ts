@@ -802,6 +802,28 @@ describe('waitReady', () => {
     })
   })
 
+  it('delivers a toast that came and went during the settle, once', async () => {
+    const toasts: { message: string; level: string }[] = []
+    const noisy = {
+      views: [],
+      snackbarMessages: toasts,
+    } as unknown as AbstractSessionModel
+    const settle = waitReady(10_000, noisy)
+    setTimeout(() => toasts.push({ message: 'saved', level: 'info' }), 500)
+    // notified again, which replaces the entry
+    setTimeout(
+      () => toasts.splice(0, 1, { message: 'saved', level: 'info' }),
+      1500,
+    )
+    setTimeout(() => toasts.splice(0), 6500)
+    expect((await drained(settle)).notifications).toEqual([
+      { level: 'info', message: 'saved' },
+    ])
+    expect(await drained(waitReady(5000, noisy))).not.toHaveProperty(
+      'notifications',
+    )
+  })
+
   // react-app2 embeds the app in a host page, so a second mounted app must not
   // be able to answer for this one
   // the hold is a second, so a shorter timeout could never report an idle app

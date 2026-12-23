@@ -480,24 +480,31 @@ interface SnackbarEntry {
 // object it was pushed as, and removeSnackbarEntry relies on that too.
 const deliveredNotifications = new WeakMap<object, WeakSet<object>>()
 
-export function undeliveredNotifications(session: AbstractSessionModel) {
-  const entries =
-    'snackbarMessages' in session
-      ? (session.snackbarMessages as SnackbarEntry[])
-      : []
+function snackbarEntries(session: AbstractSessionModel) {
+  return 'snackbarMessages' in session
+    ? (session.snackbarMessages as SnackbarEntry[])
+    : []
+}
+
+export function undeliveredNotifications(
+  session: AbstractSessionModel,
+  entries: Iterable<SnackbarEntry> = snackbarEntries(session),
+) {
   const known = deliveredNotifications.get(session)
   const delivered = known ?? new WeakSet<object>()
   if (!known) {
     deliveredNotifications.set(session, delivered)
   }
-  const fresh = entries.filter(m => !delivered.has(m))
-  for (const m of fresh) {
-    delivered.add(m)
+  // keyed by what it says: a repeated toast replaces its entry with a new one
+  const fresh = new Map<string, { level: string; message: string }>()
+  for (const m of entries) {
+    if (!delivered.has(m)) {
+      delivered.add(m)
+      const level = m.level ?? 'info'
+      fresh.set(`${level} ${m.message}`, { level, message: m.message })
+    }
   }
-  return fresh.map(m => ({
-    level: m.level ?? 'info',
-    message: m.message,
-  }))
+  return [...fresh.values()]
 }
 
 interface SettleScope {
@@ -516,8 +523,14 @@ export async function waitReady(
   const deadline = Date.now() + Math.max(timeoutMs, READY_HOLD_MS + 200)
   let readySince: number | undefined
   let outcome
+  // gathered on every poll, since an info toast leaves the snackbar after 5 s,
+  // and delivered only by a settle that answers
+  const toasts = new Set<SnackbarEntry>()
   while (outcome === undefined) {
     signal?.throwIfAborted()
+    for (const entry of session ? snackbarEntries(session) : []) {
+      toasts.add(entry)
+    }
     const ready =
       root.querySelector('[data-app-phase="ready"]') !== null &&
       root.querySelector('[data-testid="loading-overlay"]') === null &&
@@ -531,7 +544,7 @@ export async function waitReady(
       await delay(200)
     }
   }
-  const messages = session ? undeliveredNotifications(session) : []
+  const messages = session ? undeliveredNotifications(session, toasts) : []
   const notified = new Set(messages.map(m => m.message))
   // A display that refuses to draw — over the fetch-size gate, or errored —
   // replaces its own subtree instead of raising a snackbar, so notifications

@@ -99,7 +99,8 @@ Reading:
   drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
   `settled` is `true` when rendering held still, and `false` with a `note` when
   the timeout came first. Every helper that settles returns these same fields.
-  Beside `settled` it returns `notifications` (error toasts), `notReady` (views
+  Beside `settled` it returns `notifications` (each toast raised since the last
+  settle, once, with those already gone from the screen), `notReady` (views
   failed or `initializing`, tracks settled without drawing (`phase`) or drawn
   around config (`notices`), views working around a failed step (`notices`)),
   `fit` (what a viewport screenshot does not show: views past the window, rows
