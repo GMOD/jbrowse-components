@@ -530,7 +530,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 ## Dog pangenome: count copies of the amylase gene
 
-Count the copies of AMY2B in dog, wolf and dingo assemblies from the genes found in each one, see where a longer row or a finished assembly gives the wrong count, and find an FGF4 copy that sits on another chromosome
+Count the copies of AMY2B in dog, wolf and dingo assemblies from the genes found in each one, see where a longer row or a finished assembly gives the wrong count, and find the FGF4 copies that sit far from the gene
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 

@@ -525,8 +525,13 @@ lack, at `chr1:196,740,001-196,900,000`:
 
 <Figure caption="The two bubble tracks, the haplotypes with a deletion of CFHR genes, and the graph, whose arc passes over the deleted genes." src="/img/pangenome/prepare_graph_bubbles.png" />
 
-A bubble says that haplotypes differ at a place, not which haplotypes. The
-genotype track between them does. Its calls are made from the assemblies, since
+To open it, click **Open or rebuild this view** under the figure, then **Open in
+JBrowse Web**. The bubble tracks there are **HPRC release 2 bubbles** and **HPRC
+release 2 graph: variability (segments per bubble)**.
+
+A bubble says that haplotypes differ at a place, not which haplotypes. The track
+**CFHR deletions in 464 haplotypes, called from the assemblies** says which. Its
+calls are not the graph's, since
 [HPRC's own calls](/docs/tutorials/pangenome_hprc#limits) mix two deletions
 here.
 
