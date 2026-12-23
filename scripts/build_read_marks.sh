@@ -80,7 +80,7 @@ APP=jbrowse2
 # sequence, which is most of the decode. The header line names the columns,
 # so `tlen` and `score` (the mapping quality) are field names the track reads.
 PAIRS="$SAMPLE.$CHROM.discordant_pairs.bed.gz"
-samtools view -q 20 -F 0x904 --input-fmt-option required_fields=0x1DF "$READS" "$CHROM" |
+samtools view -q 20 -F 0x904 --input-fmt-option required_fields=479 "$READS" "$CHROM" |
   awk 'BEGIN { OFS = "\t"; print "#chrom", "chromStart", "chromEnd", "name", "score", "strand", "tlen" }
     $7 == "=" && $9 > 1000 { print $3, $4 - 1, $4 - 1 + $9, $1, $5, "+", $9 }' |
   bgzip >"$PAIRS"

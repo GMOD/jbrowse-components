@@ -36,7 +36,7 @@ URLS = {
 }
 
 # FLAG(0x2) RNAME(0x4) POS(0x8) RNEXT(0x40) PNEXT(0x80); no SEQ, so no reference
-REQUIRED_FIELDS = 'required_fields=0xCE'
+REQUIRED_FIELDS = 'required_fields=206'
 
 
 def classify(url):
