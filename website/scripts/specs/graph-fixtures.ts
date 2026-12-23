@@ -19,9 +19,7 @@ import type { ScreenshotAction } from '../screenshot-spec-types.ts'
 
 const HOSTED_DEMO = 'https://jbrowse.org/demos/ecoli_pangenome'
 
-// The paa island of pangenome/rgfa_paa_bubble; only NCTC86's path
-// walks s502. A file-loaded graph has no `loadedRegion`, so its ramp needs this
-// span stated or it spans the whole file.
+// The paa island; only NCTC86's path walks s502.
 export const PAA_RAMP_DOMAIN = { start: 1445000, end: 1474500 }
 
 // Every fixture names the plugin's unversioned npm url, so a plugin publish
@@ -66,6 +64,22 @@ export const graphAndLanesDrawn = (trackId: string, alsoDrawn: string[] = []) =>
 export function cutNear(window: number | { start: number; end: number }) {
   const span = typeof window === 'number' ? window : window.end - window.start
   return Math.ceil(span * 1.1)
+}
+
+// Node colors for a figure whose colored genes tell the story: the reference
+// light, and what it lacks dark.
+export function notInReference(assembly: string) {
+  return {
+    field: 'rank',
+    scale: {
+      type: 'threshold',
+      domain: [1],
+      range: ['#c9ced6', '#3b3f46'],
+      names: [assembly, `not in ${assembly}`],
+      invalid: '#3b3f46',
+    },
+    legend: { invalid: `not in ${assembly}` },
+  }
 }
 
 // A radio or checkbox row leaves its menu open; follow with `closeMenusAfter`.

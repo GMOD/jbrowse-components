@@ -207,35 +207,9 @@ const PAA_REGION = {
   ...PAA_RAMP_DOMAIN,
 }
 
-// Each strain's whole island, from where Sakai's chain to K12 breaks
-// (1,419,704-1,474,096) carried through Sakai's two offsets.
-const PAA_K12_ISLAND_HIGHLIGHT = {
-  refName: 'chr',
-  start: 1419704,
-  end: 1474096,
-  label: 'K-12 island: paa operon',
-  color: 'rgba(214,137,16,0.13)',
-}
-const PAA_SAKAI_ISLAND_HIGHLIGHT = {
-  refName: 'chr',
-  start: 1920861,
-  end: 1990065,
-  label: 'Sakai island: nleG effectors',
-  color: 'rgba(214,137,16,0.13)',
-}
-
 // The window must be the cut's own region, or the lane's ramp and the graph's
 // run over different spans.
 const PAA_WINDOW = `chr:${PAA_RAMP_DOMAIN.start}-${PAA_RAMP_DOMAIN.end}`
-
-// Every strain's flanking blocks rejoin K12 inside this window; narrower, a row
-// opens on white with no flank
-// (`tabix ecoli_pggb_ava.pif.gz 'qK12#1#chr:1330000-1560000'`).
-const PAA_SYNTENY_WINDOW = 'chr:1,400,000-1,545,000'
-// K12's window carried through each partner's left and right block offsets
-// (NCTC86 +286,393 / +263,409, Sakai +501,157 / +515,969).
-const PAA_NCTC86_WINDOW = 'chr:1,686,000-1,808,500'
-const PAA_SAKAI_WINDOW = 'chr:1,901,000-2,061,000'
 
 // Compact and genes only: three of these sit over two ribbon bands.
 function strainGeneLane(trackId: string) {
@@ -315,7 +289,7 @@ function ecoliHoverSession() {
           { trackId: 'K12_genes', height: 70 },
           {
             trackId: PGGB_MAF_TRACK,
-            rows: { sort: PGGB_STRAIN_ROWS },
+            rows: PGGB_MAF_ROWS,
             height: 130,
           },
           // The halos and exon bars hid the reference nodes' hues.
@@ -342,8 +316,11 @@ function ecoliHoverSession() {
 }
 
 // The graph's sample-row order, which the MAF lanes pin to so a strain's row
-// reads straight down both stacks.
-const PGGB_STRAIN_ROWS = ['K12', 'CFT073', 'IAI39', 'NCTC86', 'Sakai']
+// reads straight down both stacks. No tree: that order splits its clades.
+const PGGB_MAF_ROWS = {
+  sort: ['K12', 'CFT073', 'IAI39', 'NCTC86', 'Sakai'],
+  axis: { tree: false },
+}
 
 const PGGB_MAF_TRACK = 'ecoli_pggb_maf'
 const PGGB_MAF_SESSION_TRACK = ecoliPageTrack(ECOLI_DOC, PGGB_MAF_TRACK)
@@ -400,7 +377,7 @@ function pggbLocusSession(
             ? [
                 {
                   trackId: PGGB_MAF_TRACK,
-                  rows: { sort: PGGB_STRAIN_ROWS, axis: { tree: true } },
+                  rows: PGGB_MAF_ROWS,
                   height: 150,
                 },
               ]
@@ -606,7 +583,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
             { trackId: 'K12_genes', height: 90 },
             {
               trackId: PGGB_MAF_TRACK,
-              rows: { sort: PGGB_STRAIN_ROWS },
+              rows: PGGB_MAF_ROWS,
               coverage: { show: false },
               height: 110,
             },
@@ -784,121 +761,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
         anchor: { view: 1, graphNode: 's2272' },
         dx: 90,
         dy: 40,
-      },
-    ],
-  },
-  // Force-directed: an anchored layout draws the loop flat against the backbone
-  // it replaces.
-  {
-    mode: 'url',
-    name: 'pangenome/rgfa_paa_bubble',
-    url: sessionSpec(ECOLI_PANGENOME_CONFIG, {
-      sessionTracks: [ECOLI_SEGMENTS_SESSION_TRACK],
-      views: [
-        {
-          type: 'LinearSyntenyView',
-          // ribbons draw between neighbouring rows only, so K12 sits in the
-          // middle
-          tracks: [ECOLI_AVA_TRACK],
-          mark: { interpolate: 'bump' },
-          // 70 is the floor: lower, the top band's unbroken run and the bottom
-          // band's left edge stop being separable.
-          levelHeights: [70, 70],
-          views: [
-            {
-              assembly: 'NCTC86',
-              loc: PAA_NCTC86_WINDOW,
-              tracks: [strainGeneLane('NCTC86_genes')],
-            },
-            {
-              assembly: 'K12',
-              loc: PAA_SYNTENY_WINDOW,
-              highlight: [PAA_K12_ISLAND_HIGHLIGHT],
-              tracks: [
-                strainGeneLane('K12_genes'),
-                {
-                  trackId: ECOLI_SEGMENTS_TRACK,
-                  type: 'LinearBasicDisplay',
-                  encoding: {
-                    color: { value: referencePositionColor(PAA_RAMP_DOMAIN) },
-                  },
-                  height: 50,
-                },
-              ],
-            },
-            {
-              assembly: 'Sakai',
-              loc: PAA_SAKAI_WINDOW,
-              // Unmarked, Sakai's side reads as a deletion.
-              highlight: [PAA_SAKAI_ISLAND_HIGHLIGHT],
-              tracks: [strainGeneLane('Sakai_genes')],
-            },
-          ],
-        },
-        {
-          type: 'GraphGenomeView',
-          // A file: `gfatools view -R … -r 1` walks the graph, where a track's
-          // cut walks coordinate intervals and brings flanking backbone too.
-          // scripts/build_ecoli_pangenome_graph.sh writes it.
-          gfaLocation: { uri: `${DATA}/ecoli_paa_subgraph.gfa` },
-          spec: {
-            ...THREADS,
-            layout: { mode: 'force' },
-            nodes: {
-              encoding: {
-                color: {
-                  field: 'position',
-                  scale: {
-                    domainMin: PAA_RAMP_DOMAIN.start,
-                    domainMax: PAA_RAMP_DOMAIN.end,
-                  },
-                },
-              },
-            },
-            // `height` scales the drawing, where a shorter viewport clips the
-            // bubble. Below 340 the per-node bp labels collide.
-            height: 340,
-            // the halo label named the island a second time, from K12's side
-            // only
-            bubbles: { show: false },
-          },
-        },
-      ],
-    }),
-    readySelector: GRAPH_VIEW_READY,
-    readyTimeout: 120000,
-    allowUnsettled: true,
-    viewportWidth: 1000,
-    // follows the spec's `height`: shortening the capture alone clips the bubble
-    viewportHeight: 1190,
-    tooltip: 'hide',
-    annotations: [
-      {
-        type: 'circle',
-        anchor: {
-          view: [0, 1],
-          trackId: ECOLI_SEGMENTS_TRACK,
-          feature: 's502',
-        },
-        // a ring sized to the whole ~150px block swallows its neighbours
-        radius: 34,
-      },
-      {
-        type: 'circle',
-        anchor: { view: 1, graphNode: 's502' },
-        // resolves to a point ON the node's polyline rather than its bounding
-        // box, which for a node bent into an arc is the empty space inside it
-        radius: 40,
-      },
-      // s1613 is off-reference (SR:i:1), so the K12 ramp paints it charcoal.
-      {
-        type: 'text',
-        text: 'charcoal: the routes past the island',
-        fontSize: 18,
-        leader: true,
-        anchor: { view: 1, graphNode: 's1613' },
-        dx: 150,
-        dy: 100,
       },
     ],
   },

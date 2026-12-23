@@ -534,7 +534,7 @@ The bubble tracks draw the bubbles as a row and each bubble's segment count as a
 bar. Below, they are over the _CFHR3_ and _CFHR1_ genes, which many haplotypes
 lack, at `chr1:196,740,001-196,900,000`:
 
-<Figure caption="The two bubble tracks, the haplotypes with a deletion of CFHR genes, and the graph, whose arc passes over the deleted genes." src="/img/pangenome/prepare_graph_bubbles.png" />
+<Figure caption="The two bubble tracks, the haplotypes with a deletion of CFHR genes, and the graph, whose arc passes over the deleted genes, CFHR3 (blue) and CFHR1 (red)." src="/img/pangenome/prepare_graph_bubbles.png" />
 
 To open it, click **Open or rebuild this view** under the figure, then **Open in
 JBrowse Web**. The bubble tracks there are **HPRC release 2 bubbles** and **HPRC

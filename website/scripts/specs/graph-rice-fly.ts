@@ -1,7 +1,13 @@
 import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
-import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
+import {
+  GRAPH_DRAWN,
+  cutNear,
+  graphTrack,
+  local,
+  notInReference,
+} from './graph-fixtures.ts'
 
 import type { Annotation, ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -55,6 +61,8 @@ interface Locus {
   // the callouts or the caption name the rows' colors where the key would
   // cover the labels of the records at the window's right edge
   hideKey?: boolean
+  // colors the genes by, on the gene track and so on a graph of grey nodes
+  geneColor?: Record<string, unknown>
   viewportWidth?: number
 }
 
@@ -73,6 +81,7 @@ function locusSpec({
   highlight,
   rowsPerSample,
   hideKey,
+  geneColor,
   viewportWidth = 1400,
 }: Locus): ScreenshotSpec {
   const refName = loc.split(':')[0]!
@@ -87,7 +96,20 @@ function locusSpec({
           assembly: species.assembly,
           loc,
           tracks: [
-            ...(genes ? [{ trackId: species.genes, height: geneHeight }] : []),
+            ...(genes
+              ? [
+                  {
+                    trackId: species.genes,
+                    height: geneHeight,
+                    ...(geneColor
+                      ? {
+                          encoding: { color: geneColor },
+                          legend: { show: false },
+                        }
+                      : {}),
+                  },
+                ]
+              : []),
             {
               trackId: species.vcf,
               height: species.vcfHeight,
@@ -99,7 +121,13 @@ function locusSpec({
               ? [
                   graphTrack(species.graph, {
                     layout: { mode: 'force', spread: 'compress' },
-                    nodes: { encoding: { color: { field: 'position' } } },
+                    nodes: {
+                      encoding: {
+                        color: geneColor
+                          ? notInReference(species.assembly)
+                          : { field: 'position' },
+                      },
+                    },
                     height: graphHeight,
                     data: { limits: { bp: cutNear(graphSpan) } },
                   }),
@@ -444,6 +472,16 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     name: 'pangenome/worm_peel1',
     species: worm,
     rowsPerSample: true,
+    // the rows figure's, which the graph takes off the gene track; its
+    // transcripts are named by accession
+    geneColor: {
+      field: 'gene_name',
+      scale: {
+        domain: ['zeel-1', 'peel-1'],
+        range: ['#1f77b4', '#d62728'],
+        unknown: '#9a9a9a',
+      },
+    },
     // ends before the records past the element, which the key would cover
     loc: 'chrI:2,334,601-2,358,800',
     sortAt: 2_348_000,
@@ -452,7 +490,15 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     annotations: [
       rowCallout(worm, PEEL1_RECORD, 'CB4856', 'strains without it', 300),
       rowCallout(worm, PEEL1_RECORD, 'AB1', "strains with N2's element", 300),
-      graphCallout(worm, '3558~221733+', "N2's 19 kb element", -140, -75),
+      graphCallout(
+        worm,
+        '3558~221733+',
+        "N2's 19 kb element",
+        -86,
+        -75,
+        // the bare stretch before zeel-1, clear of its exons
+        { dx: -54 },
+      ),
       graphCallout(
         worm,
         'ins:3557:1242:3559+',

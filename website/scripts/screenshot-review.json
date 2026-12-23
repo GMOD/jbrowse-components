@@ -2085,13 +2085,6 @@
     "reviewedAt": "2026-08-24T05:43:08.933Z",
     "hash": "1e67657f8f56d143ffff116ecebbb918ce3c9a76"
   },
-  "pangenome/rgfa_paa_bubble": {
-    "name": "pangenome/rgfa_paa_bubble",
-    "status": "good",
-    "note": "",
-    "reviewedAt": "2026-09-17T16:35:02.801Z",
-    "hash": "cf854aaa9e3377ad5a052d3f5903b9efb61944bf"
-  },
   "pangenome/hprc_cfhr_deletion": {
     "name": "pangenome/hprc_cfhr_deletion",
     "status": "good",

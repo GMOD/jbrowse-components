@@ -163,7 +163,7 @@ test('a vertical arrow that is genuinely off frame still reports', () => {
 // clip deliberate rather than a bug, so an element flush against the edge must
 // not report — this is the case a "mostly visible" threshold would fire on.
 // A pill is not clamped the way a box is, so a label hanging past the edge is
-// cut text: pangenome/rgfa_paa_bubble shipped reading "ey: the routes past the
+// cut text: a figure shipped reading "ey: the routes past the
 // island" once its node moved left. The getBBox stub above stands in for the
 // measured text.
 function pillAt(x: number): PayloadAnnotation {

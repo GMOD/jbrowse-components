@@ -9,6 +9,7 @@ import {
   cutNear,
   graphTrack,
   local,
+  notInReference,
   referencePositionColor,
 } from './graph-fixtures.ts'
 
@@ -459,6 +460,19 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
             graphTrack(SEGMENTS_TRACK, {
               height: 330,
               data: { limits: { bp: cutNear(160_000) } },
+              nodes: { encoding: { color: notInReference('hg38') } },
+              genes: {
+                encoding: {
+                  color: {
+                    field: 'gene',
+                    scale: {
+                      domain: ['CFHR3', 'CFHR1'],
+                      range: ['#1f77b4', '#d62728'],
+                      unknown: '#9a9a9a',
+                    },
+                  },
+                },
+              },
             }),
           ],
         },

@@ -321,13 +321,14 @@ carry the toxin PEEL-1, and an embryo without a copy of _zeel-1_ has no antidote
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so that long and short segments both fit.
 
-<Figure caption="The callset sorted at the variant over peel-1 and zeel-1, one row per strain, above the graph. Blue rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
+<Figure caption="The callset sorted at the variant over zeel-1 (blue) and peel-1 (red), one row per strain, above the graph. Teal rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
 
 N2 is the reference, so sequence that only some strains have can appear here as
 a deletion in the others. Sixteen of the 39 strains lack the two genes. The
 minimap2 alignments and the lifted genes below agree with the graph for every
-strain. The graph draws the genes on ce11's line and the routes of the sixteen
-below it, 1 to 4 kb long in place of N2's 19 kb.
+strain. The graph draws the genes on ce11's gray line, in the gene track's
+colors, and the routes of the sixteen below it in black, 1 to 4 kb long in place
+of N2's 19 kb.
 
 ## Stack the strains as rows
 
