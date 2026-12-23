@@ -4,7 +4,7 @@
 // launch dialog's split button are both readable.
 import { deflateSync } from 'node:zlib'
 
-import { UCSC_HG38_CONFIG } from '../screenshot-spec-helpers.ts'
+import { UCSC_HG38_CONFIG, menuCascade } from '../screenshot-spec-helpers.ts'
 import { proteinLaunchFixtures } from '../specs/features.ts'
 import { proteinTourFixtures } from '../specs/msa.ts'
 import { readSession } from '../specs/protein_variants.ts'
@@ -25,6 +25,10 @@ const hoverAt = (locus: string, hold: number, say?: string): VideoStep => ({
   hold,
   ...(say ? { say } : {}),
 })
+
+// the alignment view's one menu, in its own toolbar
+const MSA_MENU_BUTTON =
+  '[data-testid^="view-container-"]:has([data-testid="msa_canvas"]) button[aria-label="Menu"]'
 
 const R248_LOCUS = 'chr17:7,674,220'
 
@@ -268,12 +272,12 @@ export const proteinVideos: VideoSpec[] = [
       // the aligner queue; the toolbar mounts once `orthologParams` clears
       {
         type: 'waitForSelector',
-        selector: '[data-testid="view_menu"]',
+        selector: MSA_MENU_BUTTON,
         timeout: 300000,
         cut: true,
       },
-      { type: 'click', selector: '[data-testid="view_menu"]' },
-      { type: 'click', selector: '[role="menuitem"]::-p-text(Zoom)' },
+      { type: 'click', selector: MSA_MENU_BUTTON },
+      ...menuCascade(['View', 'Zoom', 'Fit width']),
       { type: 'click', text: 'Fit width' },
       { type: 'delay', ms: 1500 },
       {
