@@ -48,6 +48,7 @@ import {
   collectTrackWarnings,
   comparativeSurfacePhase,
   comparativeSurfaceSettled,
+  hasInlineConfig,
   liftSyntenyViewSettings,
   indelsDrawingOf,
   releaseTemporaryAssemblies,
@@ -1526,11 +1527,7 @@ export default function stateModelFactory(pm: PluginManager) {
               },
             },
             ...(self.assemblyNames.length > 0 &&
-            // the circular launch takes trackIds, and a config riding on its
-            // track (ADR-084) resolves from none
-            self.tracks.every(
-              track => typeof getSnapshot(track).configuration === 'string',
-            ) &&
+            !self.tracks.some(hasInlineConfig) &&
             pm.viewTypes.has('CircularView')
               ? [
                   {

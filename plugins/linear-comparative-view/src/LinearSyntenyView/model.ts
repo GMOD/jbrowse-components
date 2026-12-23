@@ -50,6 +50,7 @@ import {
   carriedSyntenySettings,
   collectTrackWarnings,
   getSyntenyTracks,
+  hasInlineConfig,
   indelsDrawingOf,
   indelsOfDrawing,
   releaseTemporaryAssemblies,
@@ -1354,7 +1355,9 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         },
       }
       const circularMenuItems = () =>
-        self.views.length === 2 && pluginManager.viewTypes.has('CircularView')
+        self.views.length === 2 &&
+        !self.levels.some(level => level.tracks.some(hasInlineConfig)) &&
+        pluginManager.viewTypes.has('CircularView')
           ? [
               {
                 label: 'Open in circular synteny view',
