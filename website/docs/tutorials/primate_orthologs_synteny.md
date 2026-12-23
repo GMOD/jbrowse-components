@@ -97,8 +97,8 @@ Each GFF3 unpacks to `ncbi_dataset/data/<accession>/genomic.gff`. Compress one
 per genome under the name its column will take:
 
 ```bash
-# NC_ keeps the assembled chromosomes; human's alternate loci repeat genes such
-# as HLA-A, which would turn one gene into several rows or drop it
+# NC_ keeps the assembled chromosomes; human's alternate loci repeat genes, which
+# would give IRF7 two rows and drop VPS52, a gene with six more copies there
 awk '/^#/ || /^NC_/' ncbi_dataset/data/GCF_000001405.40/genomic.gff | gzip > human.gff.gz
 ```
 
