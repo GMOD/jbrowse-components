@@ -126,7 +126,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-contextmenuitems">**contextMenuItems**</span><br><code>() =&gt; MenuItem[]</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>26 inherited methods from 6 models</summary>
+<summary>27 inherited methods from 6 models</summary>
 
 From [LinearMarkDisplay](../linearmarkdisplay): <span id="method-expandrows">[`expandRows`](../linearmarkdisplay#method-expandrows)</span>, <span id="method-plotrequest">[`plotRequest`](../linearmarkdisplay#method-plotrequest)</span>, <span id="method-canonicalrefname">[`canonicalRefName`](../linearmarkdisplay#method-canonicalrefname)</span>, <span id="method-sameassemblyname">[`sameAssemblyName`](../linearmarkdisplay#method-sameassemblyname)</span>, <span id="method-istrackassembly">[`isTrackAssembly`](../linearmarkdisplay#method-istrackassembly)</span>, <span id="method-regionhasdata">[`regionHasData`](../linearmarkdisplay#method-regionhasdata)</span>, <span id="method-rpcprops">[`rpcProps`](../linearmarkdisplay#method-rpcprops)</span>, <span id="method-floatinglabels">[`floatingLabels`](../linearmarkdisplay#method-floatinglabels)</span>, <span id="method-configproblemsof">[`configProblemsOf`](../linearmarkdisplay#method-configproblemsof)</span>, <span id="method-liftmarkplot">[`liftMarkPlot`](../linearmarkdisplay#method-liftmarkplot)</span>, <span id="method-fetchargs">[`fetchArgs`](../linearmarkdisplay#method-fetchargs)</span>, <span id="method-exportedfeatures">[`exportedFeatures`](../linearmarkdisplay#method-exportedfeatures)</span>
 
@@ -138,7 +138,7 @@ From [MultiRegionDisplayMixin](../multiregiondisplaymixin): <span id="method-isc
 
 From [RegionTooLargeMixin](../regiontoolargemixin): <span id="method-gatefetchstate">[`gateFetchState`](../regiontoolargemixin#method-gatefetchstate)</span>, <span id="method-resolvedbytelimit">[`resolvedByteLimit`](../regiontoolargemixin#method-resolvedbytelimit)</span>
 
-From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`renderingProps`](../basedisplay#method-renderingprops)</span>, <span id="method-liftplot">[`liftPlot`](../basedisplay#method-liftplot)</span>, <span id="method-plotproblems">[`plotProblems`](../basedisplay#method-plotproblems)</span>, <span id="method-plotwrites">[`plotWrites`](../basedisplay#method-plotwrites)</span>
+From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`renderingProps`](../basedisplay#method-renderingprops)</span>, <span id="method-exportcandidates">[`exportCandidates`](../basedisplay#method-exportcandidates)</span>, <span id="method-liftplot">[`liftPlot`](../basedisplay#method-liftplot)</span>, <span id="method-plotproblems">[`plotProblems`](../basedisplay#method-plotproblems)</span>, <span id="method-plotwrites">[`plotWrites`](../basedisplay#method-plotwrites)</span>
 
 </details>
 

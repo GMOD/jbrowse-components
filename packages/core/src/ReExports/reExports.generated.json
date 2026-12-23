@@ -2677,6 +2677,7 @@
         "isFileLocation",
         "isFileSystemAccessSupported",
         "isGeneLikeType",
+        "isGeneRowType",
         "isGzip",
         "isLocalPathLocation",
         "isLooseTrackConfig",
