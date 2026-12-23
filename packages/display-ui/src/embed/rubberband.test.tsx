@@ -48,3 +48,18 @@ test('the range clamps to the view, and a click selects nothing', () => {
   drag(200, 202)
   expect(onSelect).not.toHaveBeenCalled()
 })
+
+test('a strip that unmounts mid-drag, or a cancelled drag, selects nothing', () => {
+  const onSelect = jest.fn()
+  const { unmount } = render(<Strip onSelect={onSelect} />)
+  const strip = screen.getByTestId('strip')
+  strip.setPointerCapture = () => {}
+  fireEvent.pointerDown(strip, { button: 0, pointerId: 1, clientX: 100 })
+  fireEvent.pointerMove(strip, { pointerId: 1, clientX: 300 })
+  fireEvent.pointerCancel(strip, { pointerId: 1, clientX: 300 })
+  expect(strip.textContent).toBe('idle')
+  fireEvent.pointerDown(strip, { button: 0, pointerId: 1, clientX: 100 })
+  fireEvent.pointerMove(strip, { pointerId: 1, clientX: 300 })
+  unmount()
+  expect(onSelect).not.toHaveBeenCalled()
+})

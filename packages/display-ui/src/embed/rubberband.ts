@@ -13,7 +13,7 @@ const MIN_DRAG_PX = 4
 /**
  * Drag across an element to select an interval of the view, as JBrowse's own
  * scalebar does. `range` is the selection in px from the view's left edge
- * while the drag runs; on release a selection wider than a few pixels goes to
+ * while the drag runs; on release, not on a cancelled drag, a selection wider than a few pixels goes to
  * `onSelect`, which zooms to it by default. Spread `props` onto the element,
  * and give it `touch-action: none`.
  */
@@ -41,7 +41,7 @@ export function useRubberband<Offset>(
     onDragEnd(event) {
       const { left, right } = span(event.clientX)
       setRange(undefined)
-      if (right - left >= MIN_DRAG_PX) {
+      if (event.type === 'pointerup' && right - left >= MIN_DRAG_PX) {
         onSelect(view.pxToBp(left), view.pxToBp(right))
       }
     },

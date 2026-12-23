@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, fireEvent, renderHook } from '@testing-library/react'
 
 import { usePointerDrag } from './usePointerDrag.ts'
 
@@ -41,10 +41,17 @@ function setup() {
   const onDragStart = jest.fn()
   const onDrag = jest.fn()
   const onDragEnd = jest.fn()
-  const { result } = renderHook(() =>
+  const { result, unmount } = renderHook(() =>
     usePointerDrag({ onDragStart, onDrag, onDragEnd }),
   )
-  return { onDragStart, onDrag, onDragEnd, result, target: pointerTarget() }
+  return {
+    onDragStart,
+    onDrag,
+    onDragEnd,
+    result,
+    unmount,
+    target: pointerTarget(),
+  }
 }
 
 test('a primary press captures the pointer and reports every move', () => {
@@ -171,4 +178,39 @@ test('a fresh press after a cancelled drag works', () => {
 
   expect(onDragStart).toHaveBeenCalledTimes(2)
   expect(onDrag.mock.calls.map(([e]) => e.clientX)).toEqual([240])
+})
+
+test('a component unmounting mid-drag ends the drag once, as a cancel where the pointer last was', () => {
+  const { onDragEnd, result, unmount, target } = setup()
+  act(() => {
+    result.current.onPointerDown(pointerEvent(100, target))
+  })
+  act(() => {
+    result.current.onPointerMove(pointerEvent(120, target))
+  })
+  unmount()
+  fireEvent.pointerUp(document.body, { pointerId: 1 })
+  expect(onDragEnd.mock.calls).toEqual([
+    [expect.objectContaining({ type: 'pointercancel', clientX: 120 })],
+  ])
+})
+
+test('unmounting with no drag running ends nothing', () => {
+  const { onDragEnd, unmount } = setup()
+  unmount()
+  expect(onDragEnd).not.toHaveBeenCalled()
+})
+
+test('a release something under the pointer stops still ends the drag', () => {
+  const { onDragEnd, result, target } = setup()
+  const stopper = document.body.appendChild(document.createElement('div'))
+  stopper.addEventListener('pointerup', event => {
+    event.stopPropagation()
+  })
+  act(() => {
+    result.current.onPointerDown(pointerEvent(100, target))
+  })
+  fireEvent.pointerUp(stopper, { pointerId: 1 })
+  stopper.remove()
+  expect(onDragEnd).toHaveBeenCalledTimes(1)
 })
