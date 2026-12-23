@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-display-fetch-and-export-readiness
-description: "Display-kit faults: exports and waitReady sample too early, a pan waits on an abandoned fetch, three displays still wait a full debounce when idle, and the testing-library mock remounts on rerender."
+description: "Display-kit faults: exports and waitReady sample too early, a pan waits on an abandoned fetch, three displays still wait a full debounce when idle, the testing-library mock remounts on rerender, and leaving grow can ignore a stated height."
 ---
 
 # Small fixes in display fetching and export readiness
@@ -58,6 +58,16 @@ prop, such as `RefNameAutocomplete.test.tsx`, can pass falsely. Reproduced with
 a test. Pass the providers through the `wrapper` option, composed with a
 caller's own, run the files that call `rerender`, and delete the bullet on this
 in [TEST_INFRASTRUCTURE.md](../../reference/TEST_INFRASTRUCTURE.md).
+
+## Leaving grow for the height already stored keeps the grown height
+
+On a growing track whose `height` slot holds 100,
+`applyDisplaySettings({ heightMode: 'fixed', height: 100 })` reports both
+applied and the track stays at its grown height. Reproduced. In
+`HeightModeMixin.ts`, `installGrowExitBake` takes a caller to have set a height
+only when the slot's value changed, and writing the same value changes nothing.
+Set a flag when the settings name a height, which the bake honours once; the
+bake on an exit that names none is deliberate.
 
 ## Ruled out
 
