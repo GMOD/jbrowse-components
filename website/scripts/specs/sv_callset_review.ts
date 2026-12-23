@@ -10,11 +10,39 @@ import type {
 const CONFIG = `${CANCER_SV_BASE}/config.json`
 const REVIEW = 'https://jbrowse.org/demos/colo829_review/'
 
+const TUMOR = 'COLO829_tumor_ont'
+
 const READS = {
   forceLoad: true,
   unit: 'chain',
   readConnections: { show: true, ordinaryPairs: { show: false } },
   sort: 'svSignal',
+}
+
+const callReads = (tumor: object) =>
+  sessionSpec(CONFIG, {
+    views: [
+      {
+        type: 'LinearGenomeView',
+        assembly: 'hg38',
+        loc: 'chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473',
+        tracks: [
+          { trackId: 'COLO829_somatic_sv', height: 70 },
+          { trackId: TUMOR, ...tumor, height: 300 },
+          { trackId: 'COLO829BL_normal_ont', ...READS, height: 230 },
+        ],
+      },
+    ],
+  })
+
+// What tour-specs.ts opens: call_reads with the tumor still one read per row,
+// in the order the reads start.
+export const svCallsetReviewTourFixtures = {
+  tumorTrackId: TUMOR,
+  start: callReads({
+    forceLoad: READS.forceLoad,
+    readConnections: READS.readConnections,
+  }),
 }
 
 const card = (
@@ -80,20 +108,7 @@ export const svCallsetReviewSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',
     name: 'sv_callset_review/call_reads',
-    url: sessionSpec(CONFIG, {
-      views: [
-        {
-          type: 'LinearGenomeView',
-          assembly: 'hg38',
-          loc: 'chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473',
-          tracks: [
-            { trackId: 'COLO829_somatic_sv', height: 70 },
-            { trackId: 'COLO829_tumor_ont', ...READS, height: 300 },
-            { trackId: 'COLO829BL_normal_ont', ...READS, height: 230 },
-          ],
-        },
-      ],
-    }),
+    url: callReads(READS),
     readyTimeout: 240000,
     viewportHeight: 892,
   },

@@ -11,10 +11,6 @@ Colin's preference: tutorials before user guides. A clip retires no figure
 the prose it would cut. Filming: `website/scripts/videos/CLAUDE.md`.
 Harness gaps have their own files in `ready/`.
 
-- **`sv_callset_review`**: an SV inspector row, **Show both breakends**, **One
-  row**. The same dialog as `sv/breakend_chain`, so a `<Tour>` rather than a clip.
-- **`rnaseq`** (and `dtu`): **Share axis with** in the coverage axis drawer. The
-  skipped exon may read as well without it; look before writing one.
 - **`local_ancestry/cluster_painting`**: **Cluster rows by similarity...** on the
   ancestry painting. The 243-animal painting does not fit the frame (2,610 px)
   and the 64-row one barely reorders; waits on a hosted per-clade cut.

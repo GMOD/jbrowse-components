@@ -97,6 +97,8 @@ row, and choose **Sort by → SV evidence first**.
 
 <Figure caption="The two ends of r_56_1 side by side. Tumor reads (top) stop at one breakpoint and continue at the other. Normal reads (bottom) run straight through both." src="/img/sv_callset_review/call_reads.png" />
 
+<Tour name="sv_callset_review/supporting_reads_first" caption="Link and sort the tumor reads yourself, with the normal reads already set and each menu pointed out in JBrowse." />
+
 This call is somatic: about half of the tumor's reads cross from chr7 to chr15,
 the depth steps at both ends, and no normal read does either.
 

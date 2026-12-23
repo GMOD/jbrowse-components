@@ -56,6 +56,25 @@ const exonLabel = (trackId: string, text: string) => ({
   dx: -14,
 })
 
+// What tour-specs.ts opens: the exon window as the page's prose reaches it, the
+// pileups still drawn and each track on its own axis.
+const unshared = (trackId: string) => ({
+  trackId,
+  height: 190,
+  junctions: { labels: { show: true } },
+})
+
+export const rnaseqTourFixtures = {
+  muscleTrackId: 'muscle_reads',
+  liverTrackId: 'liver_reads',
+  liverName: 'Liver RNA-seq',
+  start: lgvSession(CONFIG, {
+    assembly: 'hg38',
+    loc: EXON_WINDOW,
+    tracks: [GENES, unshared('muscle_reads'), unshared('liver_reads')],
+  }),
+}
+
 export const rnaseqSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

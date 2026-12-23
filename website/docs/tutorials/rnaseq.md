@@ -130,6 +130,8 @@ deepest exon, so put them on one axis: open **Advanced → Coverage axis...** in
 the muscle track's menu and tick the liver track under **Share axis with**. The
 view is now the one at the top of the page.
 
+<Tour name="rnaseq/share_coverage_axis" caption="Hide both pileups and share the axis yourself, with each menu pointed out in JBrowse." />
+
 On a shared axis, equal heights are equal numbers of reads. The axis does not
 correct for sequencing depth, and the muscle library has 60.9 million read pairs
 to the liver's 41.2 million, so a taller exon in muscle does not by itself mean
