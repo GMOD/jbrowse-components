@@ -291,6 +291,37 @@ export const svVideoFixtures = {
   assembly: 'hg19',
 }
 
+// What tour-specs.ts opens. A row click moves the view whose id is the sheet's
+// plus the assembly, so this one arrives with the split reads already open.
+export const spreadsheetTourFixtures = {
+  sheetAndReads: sessionSpec(DEMO_CONFIG, {
+    views: [
+      {
+        type: 'SpreadsheetView',
+        id: 'skbr3',
+        displayName: 'SK-BR-3 Sniffles SV calls',
+        assembly: 'hg19',
+        uri: SKBR3_SNIFFLES_VCF,
+        height: 230,
+      },
+      {
+        type: 'LinearGenomeView',
+        id: 'skbr3_hg19',
+        assembly: 'hg19',
+        loc: '8:70,000,000-70,001,000',
+        tracks: [
+          {
+            trackId: 'ngmlr_splitters',
+            unit: 'chain',
+            forceLoad: true,
+            height: 260,
+          },
+        ],
+      },
+    ],
+  }),
+}
+
 // The chord track arrives last; the 'CHROM' column header paints before the
 // sheet has rows.
 const CHORDS_DRAWN =

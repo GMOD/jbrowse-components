@@ -40,6 +40,8 @@ Choose the connection type, then replace the example location with the hub URL
 newly added connection loads right away, and one whose hub cannot be read is not
 kept.
 
+<Tour name="user_guides/open_connection" caption="Connect to a hosted set of human tracks yourself, with each step pointed out in JBrowse." />
+
 ## Connections and saved sessions
 
 The session stores the tracks you opened from a connection, and only those, so

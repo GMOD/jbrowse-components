@@ -93,6 +93,13 @@ export const breakendChainFixtures = {
   }),
 }
 
+// What tour-specs.ts opens: the COLO829 config with no view, for the circular
+// guide.
+export const circularTourFixtures = {
+  empty: sessionSpec(CONFIG, { views: [] }),
+  callsetName: 'COLO829 somatic SVs (nanomonsv)',
+}
+
 const BCR_ABL_WINDOWS =
   'chr22:23,286,000-23,293,000 chr9:130,778,000-130,785,000 chr9:130,851,000-130,858,000'
 

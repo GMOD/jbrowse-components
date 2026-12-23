@@ -28,6 +28,8 @@ The view reads standard VCF/VCF.gz variant tracks. Chords are drawn from
 long-range records (`SVTYPE=BND` breakends and translocations). Single-locus
 deletions and duplications load but don't produce an informative chord.
 
+<Tour name="user_guides/circular_chords" caption="Draw a circle and its chords yourself, with each step pointed out in JBrowse." />
+
 ## Moving around the circle
 
 - **Zoom** with the wheel or a trackpad pinch, which keep the ring or chromosome

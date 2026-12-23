@@ -14,14 +14,8 @@ Harness gaps have their own files in `ready/`.
 - **`local_ancestry/cluster_painting`**: **Cluster rows by similarity...** on the
   ancestry painting. The 243-animal painting does not fit the frame (2,610 px)
   and the 64-row one barely reorders; waits on a hosted per-clade cut.
-- **`ui/open_connection_hub`** (`connections.md`): from
-  `test_data/hg38_only.json`, expanding a category is what fetches.
-- **`ui/spreadsheet_row_launch`** (`spreadsheet_view.md`): half the steps are in
-  `videos/sv.ts`.
 - **`synteny/launch_from_lgv`** (`linear_synteny_view.md`): a dataset field that
   refetches, a panel list and a neighbours rule.
-- **`ui/circular_chords`** (`circular_view.md`): an empty ring, chords on a tick,
-  a chord click opening a second view.
 - **`desktop/open_a_local_file`**, for every page whose build ends on
   `npx --yes serve`. It needs a recorder: Desktop figures are Selenium over
   Electron, which has no `page.screencast`. `ffmpeg -f x11grab` on the

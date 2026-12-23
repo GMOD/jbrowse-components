@@ -40,6 +40,17 @@ const CLUSTERED_SAMPLES = {
   NA18526: 'CHB NA18526',
 }
 
+// What tour-specs.ts opens: hg38 with no tracks of its own.
+export const connectionTourFixtures = {
+  bareGenome: lgvSession('test_data/hg38_only.json', {
+    assembly: 'hg38',
+    loc: 'chr17:7,668,400-7,677,600',
+    tracks: [],
+  }),
+  hubUrl: 'https://jbrowse.org/ucsc/hg38/config.json',
+  trackName: 'NCBI RefSeq - RefSeq Select and MANE',
+}
+
 export const userGuideSpecs: ScreenshotSpec[] = [
   {
     mode: 'url',

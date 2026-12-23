@@ -2,7 +2,7 @@
 // reader takes it in the app. video-specs.ts holds the filmed ones, which get
 // the same in-app tour from their own steps.
 import { brassicaTourFixtures } from './specs/brassica_ack.ts'
-import { bcrAblTourFixtures } from './specs/cancer_sv.ts'
+import { bcrAblTourFixtures, circularTourFixtures } from './specs/cancer_sv.ts'
 import { cnvTourFixtures } from './specs/cnv1000g.ts'
 import { genomesBasicsVideoFixtures } from './specs/genomes_basics.ts'
 import { lctTourFixtures } from './specs/ld.ts'
@@ -12,8 +12,10 @@ import { qcTourFixtures } from './specs/qc.ts'
 import { riceTourFixtures } from './specs/rice_grain_width.ts'
 import { rnaseqTourFixtures } from './specs/rnaseq.ts'
 import { soybeanTourFixtures } from './specs/soybean_rhg1.ts'
+import { spreadsheetTourFixtures } from './specs/sv.ts'
 import { svCallsetReviewTourFixtures } from './specs/sv_callset_review.ts'
 import { SORT_BY_GENOTYPE } from './specs/ui.ts'
+import { connectionTourFixtures } from './specs/user_guides.ts'
 import { variantInterpretationTourFixtures } from './specs/variant_interpretation.ts'
 import { LOCATION_BOX, cascade, trackMenu } from './videos/shared.ts'
 
@@ -31,7 +33,104 @@ const leaveSubmenu: TourSpec['steps'] = [
   { type: 'press', key: 'Escape' },
 ]
 
+const OPEN_TRACK_SELECTOR = 'button::-p-text(Open track selector)'
+const CLOSE_DRAWER = 'button[aria-label="Close drawer"]'
+
 export const tourSpecs: TourSpec[] = [
+  {
+    name: 'user_guides/open_connection',
+    url: connectionTourFixtures.bareGenome,
+    goal: "Open another JBrowse's tracks in your own",
+    steps: [
+      {
+        type: 'click',
+        text: 'File',
+        say: 'Connect to a config.json that lists several hundred hg38 tracks',
+      },
+      { type: 'click', text: 'Open connection...' },
+      { type: 'click', selector: '.MuiStepContent-root [role="combobox"]' },
+      { type: 'click', text: 'JB2 Track Hub' },
+      { type: 'click', selector: '[data-testid="addConnectionNext"]' },
+      {
+        type: 'type',
+        selector:
+          '.MuiStepContent-root input[type="text"]:not([data-testid="urlInput"])',
+        value: 'UCSC hg38',
+        say: 'Name it, and give its address',
+      },
+      {
+        type: 'type',
+        selector: '[data-testid="urlInput"]',
+        value: connectionTourFixtures.hubUrl,
+      },
+      { type: 'click', selector: '[data-testid="addConnectionNext"]' },
+      {
+        type: 'click',
+        selector: OPEN_TRACK_SELECTOR,
+        say: 'Its tracks are now in the track selector, under its name',
+      },
+      { type: 'type', text: 'Filter tracks', value: 'MANE' },
+      { type: 'click', text: connectionTourFixtures.trackName },
+      { type: 'click', selector: CLOSE_DRAWER },
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'The session keeps the tracks you opened, and does not read the hub again to show them',
+      },
+    ],
+  },
+  {
+    name: 'user_guides/step_through_calls',
+    url: spreadsheetTourFixtures.sheetAndReads,
+    goal: 'Check translocation calls one after another in the reads',
+    steps: [
+      {
+        type: 'type',
+        selector: '[data-testid="spreadsheet-search"]',
+        value: 'TRA 8:7',
+        say: 'Keep the translocations with an end in the 70 to 79 Mb stretch of chr8',
+      },
+      {
+        type: 'click',
+        selector:
+          '[data-testid="spreadsheet-view-data-grid"] tbody td:nth-child(6)',
+        say: "Open a call's two ends side by side",
+      },
+      {
+        type: 'press',
+        key: 'ArrowDown',
+        say: 'Move to the next call, with the same reads',
+      },
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'A line joins the pieces of one read, so lines across the middle support the call',
+      },
+    ],
+  },
+  {
+    name: 'user_guides/circular_chords',
+    url: circularTourFixtures.empty,
+    goal: "Draw a tumor's structural variants on one circle",
+    steps: [
+      { type: 'click', text: 'Add', say: 'Open the genome as a circle' },
+      { type: 'click', text: 'Circular view' },
+      { type: 'click', selector: 'button::-p-text(Manual)' },
+      { type: 'click', selector: 'button::-p-text(Launch)' },
+      {
+        type: 'click',
+        selector: '[data-testid="circular_track_select"]',
+        say: 'Turn on a track of structural variant calls',
+      },
+      { type: 'click', text: circularTourFixtures.callsetName },
+      { type: 'click', selector: CLOSE_DRAWER },
+      {
+        type: 'delay',
+        ms: 0,
+        say: 'Each chord joins the two ends of a call: one across the circle is a translocation. Click a chord for its details',
+      },
+    ],
+  },
   {
     name: 'brassica/reorder_chromosomes',
     url: brassicaTourFixtures.unordered,

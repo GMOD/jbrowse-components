@@ -38,6 +38,8 @@ window either side of each, side by side; zoom out to see more. The link in its
 **Location** column opens the record's whole span, and the one in **Mate** opens
 the other end alone.
 
+<Tour name="user_guides/step_through_calls" caption="Step through a cancer cell line's translocation calls yourself, with the reads beside the table." />
+
 <Figure src="/img/spreadsheet/feature_menu.png" caption="An SV callset in the spreadsheet view, with the feature menu open from the triangle beside the first row's location." />
 
 **Show both breakends** opens the row's two breakpoints, side by side or
