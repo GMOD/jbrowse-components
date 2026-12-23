@@ -213,6 +213,27 @@ A missing global (`window`, `document`) is the plugin reading the DOM at module
 scope, which only the plugin can fix; `does not serve` is a module this build
 stopped serving, the same break as a `module` line.
 
+## Names removed from `mobx-state-tree`
+
+The host serves `@jbrowse/mobx-state-tree` 7.0 to plugins, under that name and
+under `mobx-state-tree`, and to user scripts as `jb.mst`. No plugin in the store
+reads a name it removed:
+
+| Removed                                                                         | Use instead                                                                                                                                                |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `types.lazy`, `extendInstance`                                                  | `types.union({ members: () => [...] })`, or a [lazy state model](#a-state-model-is-a-lazy-loader-so-extending-one-is-asynchronous) for a display or a view |
+| `types.resilient`                                                               | `type.is(snapshot)` before creating                                                                                                                        |
+| `types.custom`                                                                  | the serialized value in the model, and a getter that builds the object from it                                                                             |
+| `decorate`, `createActionTrackingMiddleware`, `createActionTrackingMiddleware2` | `addMiddleware`                                                                                                                                            |
+| `recordActions`, `applyAction`                                                  | `onAction` to record, `recordPatches` to record and replay                                                                                                 |
+
+A `types.snapshotProcessor`'s `postProcessor` now receives the snapshot alone.
+The second parameter, the instance, is gone, and it was `undefined` for a node
+nothing had read. The library's
+[upgrade notes](https://github.com/GMOD/mobx-state-tree#upgrading-to-70) have
+the rest, including which member a union picks in the RPC worker, where type
+checking is off.
+
 ## The `@material-ui/*` aliases are gone
 
 The host no longer serves `@material-ui/core`, `@material-ui/core/<Component>`,
