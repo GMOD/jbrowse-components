@@ -475,22 +475,17 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz
 - https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 
-## Pangenome (Minigraph-Cactus)
+## Build a pangenome from your own assemblies (Minigraph-Cactus)
 
-Build a Minigraph-Cactus pangenome graph and load its linear projections in JBrowse
+Align several assemblies into a pangenome with Minigraph-Cactus, stack them as rows with their genes in JBrowse, list their differences as variants, open the graph and map a new strain's reads through it
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz.csi
+- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.wave.vcf.gz
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.graph.bed.gz
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus.maf.bed.gz
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_depth.bw
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_reads.bam
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
 
 ## Pangenome (cattle)
 
@@ -518,23 +513,21 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 - https://jbrowse.org/ucsc/bosTau9/config.json
 - https://jbrowse.org/ucsc/bosTau9/ncbiRefSeq.gff.gz
 
-## Pangenome (C. elegans)
+## Build a structural-variant pangenome with minigraph (C. elegans)
 
-Load a pangenome graph of wild C. elegans strains and a callset with one row per strain, then read two toxin-antidote elements, the transposon that stops N2 males plugging their mates and a deletion beside an anthelmintic resistance gene
+Check a panel of assemblies, build a graph of their structural variants with minigraph, list which strain has each variant, and compare the strains as rows with their genes in JBrowse
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_celegans.json
-- https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.bubbles.bed.gz
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam
 - https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam
-- https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz
-- https://jbrowse.org/demos/celegans_pangenome/vsref/DL238_vs_ce11.pif.gz
-- https://jbrowse.org/demos/celegans_pangenome/vsref/QX1211_vs_ce11.pif.gz
+- https://jbrowse.org/demos/celegans_pangenome/qc.dropped.tsv
+- https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz
 - https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 - https://jbrowse.org/ucsc/ce11/ncbiRefSeq.gff.gz
 
@@ -551,15 +544,15 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 - https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.joined.fold10000.graph.bed.gz
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 
-## Pangenome (pggb)
+## Build a pangenome without a reference genome (pggb)
 
-Build a pggb pangenome graph of several strains and load its linear projections plus the graph itself in JBrowse
+Align every genome to every other with pggb, so that sequence which moved in one genome stays in the pangenome, and read the graph in JBrowse with odgi as rows, depth, alignments and variants
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_ecoli/
 
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
+- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus_depth.bw
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.maf.bed.gz
 - https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb_depth.bw
@@ -602,10 +595,9 @@ gfa-to-tabix turns your pangenome graph's haplotype walks, segments and bubbles 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/
 
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
 - https://jbrowse.org/demos/arabidopsis_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
 - https://jbrowse.org/demos/hprc/config.json
+- https://jbrowse.org/demos/hprc_haplotypes/cfhr_deletions.vcf
 - https://jbrowse.org/demos/hprc_multiway/config.json
 - https://jbrowse.org/pangenome/hprc-grch38/HG00097.1.chrom.sizes
 - https://jbrowse.org/pangenome/hprc-grch38/config.json
