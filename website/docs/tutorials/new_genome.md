@@ -24,8 +24,8 @@ a folder that you can open on your computer or put on your lab's site.
 - `bedGraphToBigWig` from the
   [UCSC utilities](https://hgdownload.soe.ucsc.edu/admin/exe/), which
   `jbrowse make-density` runs
-- `liftoff`, which places a relative's genes on your genome and comes from conda
-  only, and `bedtools`, which compares the two sets of genes
+- `liftoff`, which places a relative's genes on your genome and comes from
+  conda, not apt, and `bedtools`, which compares the two sets of genes
 - `node`, for the [JBrowse CLI](/docs/cli)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,bedGraphToBigWig,liftoff,bedtools,node,jbrowse-cli -->

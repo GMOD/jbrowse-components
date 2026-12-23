@@ -15,7 +15,7 @@ check_browser() {
   grep -q '<html' served.html
   run_fence '--trackId rnaseq'
 
-  run_fence "printf '#genoName"
+  run_fence 'genoStart'
   run_fence '--trackId repeats '
   run_fence '--trackId genes_density'
   run_fence '--trackId ltr_density'
