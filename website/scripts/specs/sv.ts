@@ -593,7 +593,7 @@ export const svSpecs: ScreenshotSpec[] = [
         type: 'click',
         anchor: {
           trackId: '1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf',
-          feature: 'HGSV_2721 <CPX> 1.29Kbp',
+          feature: 'HGSV_2721 <CPX> INVdup 1.29Kbp',
         },
       },
       { type: 'waitForText', text: 'CPX_TYPE' },
