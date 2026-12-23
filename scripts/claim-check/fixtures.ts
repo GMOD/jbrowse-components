@@ -35,6 +35,20 @@ export interface ClaimFixture {
  * page no longer declares. The same read `website/scripts/specs/pageTrack.ts`
  * does for a figure spec.
  */
+function relativeUris(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap(v => relativeUris(v))
+  }
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, v]) =>
+      key === 'uri' && typeof v === 'string' && !/^[a-z]+:/i.test(v)
+        ? [v]
+        : relativeUris(v),
+    )
+  }
+  return []
+}
+
 function addTrackFence(doc: string, trackId: string) {
   const text = readFileSync(path.join(docs, doc), 'utf8')
   for (const [, body] of text.matchAll(
@@ -42,11 +56,13 @@ function addTrackFence(doc: string, trackId: string) {
   )) {
     const conf = JSON.parse(body!) as { trackId: string }
     if (conf.trackId === trackId) {
-      if (
-        JSON.stringify(conf).includes('"uri": "') &&
-        !JSON.stringify(conf).includes('://')
-      ) {
-        throw new Error(`${doc} declares ${trackId} with a relative uri`)
+      // The page resolves a relative uri against its own base; nothing here
+      // would, and the track would read the served build instead.
+      const relative = relativeUris(conf)
+      if (relative.length > 0) {
+        throw new Error(
+          `${doc} declares ${trackId} with the relative uri ${relative.join(', ')}`,
+        )
       }
       return conf
     }
@@ -64,9 +80,6 @@ const PANGENES_CONFIG =
 const NHEJ1_DELETION = 'jexl:get(feature,"start") == 25574004'
 const NHEJ1_WINDOW = 'chr37:25,560,000-25,592,000'
 
-// A VCF record reaches the agent surface as `samples`, FORMAT per sample, each
-// field an array: `toJSON` is what crosses the RPC and it serializes `samples`,
-// not the `genotypes` a VcfFeature answers in the worker.
 // Called and not homozygous reference. This jexl has no regex operator, so the
 // no-call and hom-ref spellings are named.
 const CARRIES_ALT =
@@ -114,6 +127,10 @@ const DOG_CLADES = {
   ],
 }
 
+// `samples`, not `genotypes`: a VcfFeature answers both in the worker but
+// `toJSON` is what crosses the RPC, and it serializes `samples` — FORMAT per
+// sample, each field an array, hence `get(feature,"GT")[0]`. Flattening
+// `genotypes` here reads an empty row universe and says nothing about why.
 const nhej1Rows = {
   field: 'sample',
   flatten: 'samples',
