@@ -670,13 +670,14 @@ export function SessionTracksManagerSessionMixin(pluginManager: PluginManager) {
         // lists in `aliases` is that track's too.
         const existing = self.getTrackById(trackId)
         if (existing) {
-          const entry = self.sessionTracks.find(t => t.trackId === trackId)
-          if (entry) {
-            assertNotReaddedDifferently(pluginManager, entry, {
-              ...trackConf,
-              trackId,
-              type,
-            })
+          // by its base, since the session's own edits do not make a track
+          // another one; an alias names a track by an id of its past
+          if (existing.trackId === trackId) {
+            assertNotReaddedDifferently(
+              pluginManager,
+              self.trackBaseById(trackId) ?? existing,
+              { ...trackConf, trackId, type },
+            )
           }
           return existing
         }

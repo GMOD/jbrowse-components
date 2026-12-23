@@ -275,14 +275,36 @@ test('addSessionTrackConf does not shadow an existing catalog track into session
   const session = rootModel.session!
   const base = session.jbrowse.tracks.find(t => t.trackId === TRACK_ID)!
 
-  const returned = session.addSessionTrackConf({ ...base, name: 'Re-added' })
+  const returned = session.addSessionTrackConf({ ...base })
 
   // nothing pushed into sessionTracks; the catalog stays the source of truth
   expect(session.sessionTracks.some(t => t.trackId === TRACK_ID)).toBe(false)
   // returns the already-resolvable config rather than a fresh shadow
   expect(returned).toBe(session.getTrackById(TRACK_ID))
-  // and the catalog config is unchanged (the re-add's edited name is ignored)
+})
+
+test('addSessionTrackConf refuses a catalog trackId with a different config', async () => {
+  const { rootModel } = await getPluginManager(undefined, false)
+  const session = rootModel.session!
+  const base = session.jbrowse.tracks.find(t => t.trackId === TRACK_ID)!
+
+  expect(() =>
+    session.addSessionTrackConf({ ...base, name: 'Different' }),
+  ).toThrow(/another trackId/)
+  expect(session.sessionTracks.some(t => t.trackId === TRACK_ID)).toBe(false)
   expect(session.getTrackById(TRACK_ID)!.name).toBe(base.name)
+})
+
+test('re-adding a catalog track the session has edited keeps the edit', async () => {
+  const { rootModel } = await getPluginManager(undefined, false)
+  const session = rootModel.session!
+  const base = session.jbrowse.tracks.find(t => t.trackId === TRACK_ID)!
+  session.updateTrackConfiguration(editedSnapshot(session))
+
+  expect(session.addSessionTrackConf({ ...base })).toBe(
+    session.getTrackById(TRACK_ID),
+  )
+  expect(session.isTrackOverride(TRACK_ID)).toBe(true)
 })
 
 test('re-adding a catalog trackId with the same config returns the entry', async () => {

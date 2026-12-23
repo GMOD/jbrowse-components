@@ -581,10 +581,11 @@ return jb.waitReady(60000)
 - `addSessionTrackConf` is the destination for a track you stood up on the
   user's behalf; `jb.session.tracks` is the site's catalog.
 - **Recomputed the values? Delete, then re-add.** `addSessionTrackConf` refuses
-  a known trackId whose content differs (the same content is idempotent). The
-  adapter cache is keyed on the features themselves, so the re-added track reads
-  the new array. Leave `adapterId` unset: a hand-set one replaces that key, and
-  the same id with new features keeps returning the first array.
+  a known trackId whose content differs (the same content is idempotent); where
+  the site's catalog holds that trackId, pick another. The adapter cache is
+  keyed on the features themselves, so the re-added track reads the new array.
+  Leave `adapterId` unset: a hand-set one replaces that key, and the same id
+  with new features keeps returning the first array.
 - **Plan for a few thousand features, not more.** The array is part of the track
   config, so it is held in memory, written into the session snapshot, and
   re-serialized by every autosave. Above that, run the tool that does the job
