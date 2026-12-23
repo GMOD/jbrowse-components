@@ -236,7 +236,7 @@ export const qcSpecs: ScreenshotSpec[] = [
           loc: 'chr5:70,940,000',
           fracY: 0.88,
         },
-        dx: 0,
+        dx: 24,
         dy: -110,
       },
       {
