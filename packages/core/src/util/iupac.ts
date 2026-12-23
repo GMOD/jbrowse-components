@@ -29,10 +29,11 @@ export const IUPAC_BASES = {
  * so a gap or a space reads as a sequence no genetic code has an entry for.
  */
 export function iupacReadings(s: string): string[] {
+  const basesOf: Partial<Record<string, string>> = IUPAC_BASES
   let out = ['']
   for (const code of s) {
-    const bases = IUPAC_BASES[code as keyof typeof IUPAC_BASES] ?? code
-    out = out.flatMap(prefix => [...bases].map(base => prefix + base))
+    const bases = (basesOf[code] ?? code).split('')
+    out = out.flatMap(prefix => bases.map(base => prefix + base))
   }
   return out
 }

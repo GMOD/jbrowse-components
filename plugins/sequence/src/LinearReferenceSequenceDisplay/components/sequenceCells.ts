@@ -132,7 +132,8 @@ function codonKinds(codonTable: Record<string, string>) {
           const i = codonIndex(a, b, c)
           for (const [r, reversed] of kinds.entries()) {
             const { kind } = readCodon(x + y + z, 0, r ? -1 : 1, codonTable)
-            reversed[i] = kind === 'start' ? START : kind === 'stop' ? STOP : NORMAL
+            reversed[i] =
+              kind === 'start' ? START : kind === 'stop' ? STOP : NORMAL
           }
         }
       }
