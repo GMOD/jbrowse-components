@@ -191,10 +191,6 @@ export function genbankFeatures(
     { feature: LazyGffFeature; spans: Span[] }[]
   >()
   const geneCoding = new Map<LazyGffFeature, Placed[]>()
-  const mrnaCoding = new Map<
-    LazyGffFeature,
-    { gene: LazyGffFeature; coding: Placed[] }
-  >()
   for (const entry of parseFeatureTable(lines)) {
     const spans = featureSpans(entry, refName, length, circular)
     if (spans.length > 0) {
@@ -253,15 +249,11 @@ export function genbankFeatures(
             t => t.feature.type === 'mRNA' && fitsExons(t.spans, child.spans),
           )
           const mrna =
-            fitting.find(t => !mrnaCoding.has(t.feature))?.feature ??
-            fitting[0]?.feature
+            fitting.find(
+              t => !t.feature.subfeatures.some(f => f.type === 'CDS'),
+            )?.feature ?? fitting[0]?.feature
           if (mrna) {
-            const held = mrnaCoding.get(mrna)
-            if (held) {
-              held.coding.push(child)
-            } else {
-              mrnaCoding.set(mrna, { gene, coding: [child] })
-            }
+            mrna.subfeatures.push(...codingPieces(refName, child))
           } else {
             geneCoding.set(gene, [...(geneCoding.get(gene) ?? []), child])
           }
@@ -269,20 +261,6 @@ export function genbankFeatures(
           top.push(folded(refName, placed))
         }
       }
-    }
-  }
-  // An mRNA read as two proteins — RSV's M2-1 and M2-2, measles P/V/C, any
-  // CDS a ribosome reaches by reinitiating or by shifting frame — holds CDS
-  // rows that belong to neither protein whole. Those go under the gene, a CDS
-  // per protein over its own rows, as the GFF3 adapter does with a gene's
-  // (`codingByProtein`): stitched together instead, their bases read as one
-  // protein that does not exist.
-  for (const [mrna, { gene, coding }] of mrnaCoding) {
-    const [only] = coding
-    if (only && coding.length === 1) {
-      mrna.subfeatures.push(...codingPieces(refName, only))
-    } else {
-      geneCoding.set(gene, [...(geneCoding.get(gene) ?? []), ...coding])
     }
   }
   for (const [gene, coding] of geneCoding) {
