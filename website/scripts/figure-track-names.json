@@ -1,25 +1,19 @@
 {
   "https://jbrowse.org/demos/1000g/config.json": {
-    "1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf": "1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf",
     "HG00096.final": "HG00096.final",
     "HG00097.final": "HG00097.final",
     "HG00113.final": "HG00113.final",
-    "HG02768.final": "HG02768_father",
     "MANE.GRCh38.v1.4.refseq": "MANE 1.4 (w/ RefSeq IDs)",
     "ncbi_refseq_109_hg38": "NCBI RefSeq analysis set (GFF3Tabix)"
   },
   "https://jbrowse.org/demos/alphagenome2_singlecell/config.json": {
-    "ag2_ets2_atac_change": "Predicted scATAC change, protective minus risk (imputed: no ileum scATAC in training)",
-    "ag2_ets2_atac_reference": "Predicted scATAC, risk allele (imputed: no ileum scATAC in training)",
     "ag2_ets2_expression_by_cell_type": "rs2836882 predicted expression effect per gene, by ileum cell type",
-    "ag2_ets2_gradient": "Input gradient of ETS2 expression in ileum macrophage",
     "ag2_ets2_ism": "rs2836882 ISM, ETS2 expression in ileum macrophage, by base mutated to",
-    "ag2_ets2_macrophage_by_snp": "Macrophage predicted expression effect per gene, by credible-set SNP",
     "ets2_ibd_credible_set": "IBD credible set at chr21q22",
     "hg38-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated",
+    "pbmc_multiome_fragments": "Single-cell ATAC fragments, a row per cell (10x PBMC Multiome 3k, marker loci)",
     "pbmc_multiome_scatac_measured": "Single-cell ATAC by RNA label, measured (10x PBMC Multiome 3k, marker loci)",
-    "pbmc_multiome_scatac_predicted": "AlphaGenome 2 scATAC imputed from each RNA label's cells (10x PBMC Multiome 3k, marker loci)",
-    "pbmc5k_scatac_monocytes_hg38": "Single-cell ATAC pseudobulk, blood monocytes (10x 5k PBMC, SnapATAC2)"
+    "pbmc_multiome_scatac_predicted": "AlphaGenome 2 scATAC imputed from each RNA label's cells (10x PBMC Multiome 3k, marker loci)"
   },
   "https://jbrowse.org/demos/arabidopsis_pangenes/config.json": {
     "Col-0.6909_pangenes": "Col-0.6909 genes, by pan-gene class",
@@ -48,9 +42,6 @@
     "reads_vs_der3": "Spanning reads realigned to the derivative"
   },
   "https://jbrowse.org/demos/cgiab/config.json": {
-    "grch38_cytobands": "Cytobands (UCSC hg38)",
-    "HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3": "HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3",
-    "HG008-T_PacBio-HiFi-Revio_20240125_116x_HG008T_v3.2": "HG008-T PacBio HiFi reads on the HG008T v3.2 assembly",
     "hg008t_benchmark_sv": "HG008-T V0.5 draft benchmark somatic SVs",
     "hg008t_somatic_cnv": "HG008-T somatic CNV",
     "HG008T_v3.2_pif": "HG008T v3.2",
@@ -63,10 +54,6 @@
     "hela_rnaser_reads": "HeLa RNase R+ RNA-seq (SRR1636985)",
     "ncbi_refseq_genes": "NCBI RefSeq genes"
   },
-  "https://jbrowse.org/demos/circular_synteny/config.json": {
-    "hg38ToMm39_gene_density": "Genes per 100 kb",
-    "hg38ToMm39_liftover": "hg38 to mm39 liftOver chain"
-  },
   "https://jbrowse.org/demos/dtu/config.json": {
     "dtu_muscle_vs_liver": "Transcript usage: skeletal muscle vs liver (satuRn)",
     "liver_plus": "Liver RNA-seq, + strand (ENCSR135IAL)",
@@ -77,72 +64,39 @@
   },
   "https://jbrowse.org/demos/ecoli_pangenome/config.json": {
     "ecoli_ava": "E. coli pangenome (all-vs-all PAF)",
-    "ecoli_cactus_ava": "MC graph: all-vs-all synteny (halSynteny)",
-    "ecoli_cactus_maf": "MC graph: whole-genome alignment (MAF, vs K12)",
-    "ecoli_pggb_ava": "pggb graph: all-vs-all synteny (wfmash)",
-    "ecoli_pggb_depth": "pggb graph: pangenome depth (paths over K12)",
+    "ecoli_cactus_kta004_reads": "KTa004 reads mapped through the graph (vs K12)",
+    "ecoli_cactus_rows": "MC graph: strains as rows (halSynteny)",
     "ecoli_pggb_maf": "pggb graph: whole-genome alignment (MAF, vs K12)",
     "ecoli_pggb_pav": "pggb graph: per-strain presence (odgi pav, vs K12)",
     "ecoli_pggb_untangle": "pggb graph: synteny from the graph (odgi untangle)",
     "ecoli_pggb_untangle_rows": "pggb graph: untangle per strain (orientation, vs K12)",
     "ecoli_pggb_variants": "pggb graph: pangenome variants (vs K12)",
+    "ecoli_pggb_yih": "Strains as rows at the yih genes (pggb)",
+    "ecoli_strains_by_builder": "Strains aligned to K12, by builder (odgi depth)",
     "IAI39_genes": "IAI39 genes",
     "K12_genes": "K12 genes",
     "Sakai_genes": "Sakai genes"
   },
   "https://jbrowse.org/demos/fly_agent_synteny/config.json": {
-    "GCF_004382145.1-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
-    "GCF_016746395.2-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
     "sim_vs_mau": "D. simulans vs D. mauritiana (minimap2 asm20)"
   },
   "https://jbrowse.org/demos/gene_density/config.json": {
     "hg38_Alu_density": "Alu per kb",
-    "hg38_genes": "RefSeq curated genes",
     "hg38_genes_density": "RefSeq genes per kb",
     "hg38_L1_density": "L1 per kb",
     "hg38_Simple_repeat_density": "Simple repeats per kb"
   },
   "https://jbrowse.org/demos/gene_rows/arabidopsis/config.json": {
-    "genes_Col-0.6909": "Genes (Col-0.6909)",
-    "genes_KBS-Mac-74": "Genes (KBS-Mac-74)",
-    "genes_Nyl-7": "Genes (Nyl-7)",
-    "genes_TAIR10": "Genes (TAIR10)",
-    "genes_TueWa1-2": "Genes (TueWa1-2)",
     "rps5_rows": "RPS5, one assembly per row"
   },
   "https://jbrowse.org/demos/gene_rows/dog/config.json": {
     "amy2b_rows": "AMY2B copies on one chromosome of each animal",
-    "fgf4_12_rows": "FGF4 on chromosome 12, one assembly per row",
-    "fgf4_18_rows": "FGF4 on chromosome 18, one assembly per row",
-    "genes_Alfie.1": "Genes (Alfie.1)",
-    "genes_Basenji_China.1": "Genes (Basenji_China.1)",
-    "genes_Beagle_D2023-6-2.1": "Genes (Beagle_D2023-6-2.1)",
-    "genes_Cairn_CA611.1": "Genes (Cairn_CA611.1)",
-    "genes_Labrador_ROS1.1": "Genes (Labrador_ROS1.1)",
-    "genes_MexicanWolf.1": "Genes (MexicanWolf.1)",
-    "genes_canFam4": "Genes (canFam4)",
-    "units_Alfie.1": "AMY2B repeats (Alfie.1)",
-    "units_Basenji_China.1": "AMY2B repeats (Basenji_China.1)",
-    "units_Beagle_D2023-6-2.1": "AMY2B repeats (Beagle_D2023-6-2.1)",
-    "units_Labrador_ROS1.1": "AMY2B repeats (Labrador_ROS1.1)",
-    "units_MexicanWolf.1": "AMY2B repeats (MexicanWolf.1)",
-    "units_canFam4": "AMY2B repeats (canFam4)"
+    "fgf4_18_rows": "FGF4 on chromosome 18, one assembly per row"
   },
   "https://jbrowse.org/demos/gene_rows/fly/config.json": {
-    "cyp28d1_rows": "Cyp28d1, one assembly per row",
-    "genes_BER1_B1": "Genes (BER1_B1)",
-    "genes_BOG1_A2": "Genes (BOG1_A2)",
-    "genes_Canton-S_A1": "Genes (Canton-S_A1)",
-    "genes_KSA2": "Genes (KSA2)",
-    "genes_RVC3_B4": "Genes (RVC3_B4)",
-    "genes_dm6": "Genes (dm6)"
+    "cyp28d1_rows": "Cyp28d1, one assembly per row"
   },
   "https://jbrowse.org/demos/gene_rows/mouse/config.json": {
-    "genes_C57BL_6J_T2T": "Genes (C57BL_6J_T2T)",
-    "genes_C57BL_6NJ": "Genes (C57BL_6NJ)",
-    "genes_CAST_EiJ": "Genes (CAST_EiJ)",
-    "genes_DBA_2J": "Genes (DBA_2J)",
-    "genes_mm39": "Genes (mm39)",
     "myo5a_rows": "Myo5a, one assembly per row",
     "nnt_rows": "Nnt, one assembly per row"
   },
@@ -161,38 +115,14 @@
     "hg38_liftover_multiway": "hg38 vs 8 UCSC genomes (liftOver chains)",
     "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All"
   },
-  "https://jbrowse.org/demos/hprc/config.json": {
-    "hprc_kiv2_copies_all": "LPA KIV-2 copies by unit, all HPRC haplotypes"
-  },
   "https://jbrowse.org/demos/hprc_haplotypes/config.json": {
     "amy_rows": "AMY1, one haplotype per row",
     "cfhr_deletions": "CFHR deletions in 464 haplotypes, called from the assemblies",
     "cfhr_rows": "CFHR3 and CFHR1, one haplotype per row",
     "flna_rows": "FLNA and EMD, one haplotype per row",
-    "genes_HG00097.1": "Genes (HG00097.1)",
-    "genes_HG00126.2": "Genes (HG00126.2)",
-    "genes_HG00128.2": "Genes (HG00128.2)",
-    "genes_HG00133.1": "Genes (HG00133.1)",
-    "genes_HG00232.1": "Genes (HG00232.1)",
-    "genes_HG00642.2": "Genes (HG00642.2)",
-    "genes_HG00735.1": "Genes (HG00735.1)",
-    "genes_HG01361.1": "Genes (HG01361.1)",
-    "genes_HG01934.1": "Genes (HG01934.1)",
-    "genes_HG03195.1": "Genes (HG03195.1)",
-    "genes_HG04115.2": "Genes (HG04115.2)",
-    "genes_NA19700.1": "Genes (NA19700.1)",
     "genes_hg38": "Genes (GRCh38)",
     "gstt_rows": "GSTT1, one haplotype per row",
-    "hba_rows": "HBA1 and HBA2, one haplotype per row",
-    "hprc_variants": "HPRC release 2 structural variants, by ancestry"
-  },
-  "https://jbrowse.org/demos/hpylori/config.json": {
-    "26695_vs_chc155": "26695 vs CHC155",
-    "26695_vs_j99": "26695 vs J99",
-    "chc155_vs_j99": "CHC155 vs J99",
-    "GCF_000307795.1-ncbiGff": "NCBI RefSeq - RefSeq All (GFF)",
-    "GCF_000982695.1-ncbiGff": "NCBI RefSeq - RefSeq All (GFF)",
-    "GCF_025998455.1-ncbiGff": "NCBI RefSeq - RefSeq All (GFF)"
+    "hba_rows": "HBA1 and HBA2, one haplotype per row"
   },
   "https://jbrowse.org/demos/oat_homoeologs/config.json": {
     "oat_homoeologs": "Oat homoeologs (dN/dS)"
@@ -205,28 +135,12 @@
     "RES_EMU": "RES vs EMU orthologs, colored by BCnS linkage group",
     "RES_HCA": "RES vs HCA orthologs, colored by BCnS linkage group"
   },
-  "https://jbrowse.org/demos/orthofinder_drosophila/config.json": {
-    "drosophila_orthogroups": "Drosophila orthogroups (OrthoFinder)"
-  },
-  "https://jbrowse.org/demos/orthofinder_grasses/config.json": {
-    "grasses_orthogroups": "Grasses orthogroups (OrthoFinder)",
-    "maize_genes": "maize genes",
-    "rice_genes": "rice genes",
-    "sorghum_genes": "sorghum genes"
-  },
   "https://jbrowse.org/demos/orthofinder_wheat/config.json": {
     "wheat_blocks": "Wheat collinear blocks (MCScanX)",
     "wheat_orthogroups": "Wheat orthogroups (OrthoFinder)"
   },
   "https://jbrowse.org/demos/primate_orthologs/config.json": {
     "primate_orthologs": "Primate orthologs by gene symbol (8 genomes, RefSeq)"
-  },
-  "https://jbrowse.org/demos/read_marks/config.json": {
-    "na12878_chr20_pair_counts": "NA12878 chr20, pairs of 2 to 10 kb per bin",
-    "na12878_chr20_pairs": "NA12878 chr20, pairs over 1 kb",
-    "na12878_read_depth": "NA12878 depth (1000 Genomes, 30x)",
-    "na12878_read_marks": "NA12878 insert size (1000 Genomes, 30x)",
-    "ncbi_refseq_hg38": "NCBI RefSeq genes"
   },
   "https://jbrowse.org/demos/soybean/config.json": {
     "soybean_rhg1_chip_fst_typed": "Fst per SNP, single- vs multi-copy: 103 lines typed by read depth here, 76 more by Lee et al. 2015 Table S1",
@@ -255,21 +169,17 @@
   "https://jbrowse.org/hubs/genark/GCF/003/254/395/GCF_003254395.2/config.json": {},
   "https://jbrowse.org/hubs/genark/GCF/040/938/575/GCF_040938575.1/config.json": {},
   "https://jbrowse.org/pangenome/hprc-grch38/config.json": {
-    "hg38_ncbiRefSeq_ucsc": "NCBI RefSeq genes (hg38)",
     "hprc_bubble_score": "HPRC release 2 graph: variability (segments per bubble)",
     "hprc_minigraph_bubbles": "HPRC release 2 bubbles",
-    "hprc_minigraph_segments": "HPRC release 2 graph, read from the haplotype walk files",
-    "hprc_v2_1_walk_lanes": "HPRC release 2 haplotypes, read from the haplotype walk files"
+    "hprc_minigraph_segments": "HPRC release 2 graph, read from the haplotype walk files"
   },
   "https://jbrowse.org/ucsc/anoGam3/config.json": {},
   "https://jbrowse.org/ucsc/bosTau9/config.json": {},
-  "https://jbrowse.org/ucsc/canFam4/config.json": {},
   "https://jbrowse.org/ucsc/dm6/config.json": {
     "dm6-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated"
   },
   "https://jbrowse.org/ucsc/hg38/config-staging.json": {
-    "hg38_liftOver_multiway": "hg38 vs 242 genomes (liftOver, multi-way)",
-    "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All"
+    "hg38_liftOver_multiway": "hg38 vs 242 genomes (liftOver, multi-way)"
   },
   "https://jbrowse.org/ucsc/hg38/config.json": {
     "hg38-alllowmapandsegdupregions": "GIAB Problematic Regions - LowMap+SegDup",
@@ -279,12 +189,8 @@
     "hg38-epdNewPromoter": "EPDnew Promoters - EPDnew v6",
     "hg38-gnomad3MeanCoverage": "gnomAD v3 Genome Coverage - Mean Coverage",
     "hg38-gnomadExomesVariantsV4_1": "gnomAD v4.1.1 - Exomes",
-    "hg38-multiz470way": "Multiz Alignments - 470-way Mammal Alignment (Hiller lab)",
     "hg38-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
     "hg38-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated",
-    "hg38-phyloP100way": "Basewise Conservation (phyloP) - 100-way vertebrate alignment",
-    "hg38-phyloP470wayBW": "Basewise Conservation (phyloP) - 470 phyloP",
-    "hg38-unipDomain": "UniProt - Domains",
     "hg38-unipInterest": "UniProt - Interest",
     "hg38-wgEncodeRegMarkH3k27ac": "Layered H3K27Ac (hg19)",
     "hg38-wgEncodeRegMarkH3k4me3": "Layered H3K4Me3 (hg19)"
