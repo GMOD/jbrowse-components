@@ -4,9 +4,14 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
 import { variantPaths } from './Variants.tsx'
+import { drawnVariantJunctions } from './connectedJunctions.ts'
 
 import type { OverlayContext } from './overlayUtils.tsx'
 import type { Feature } from '@jbrowse/core/util'
+
+function pathsOf(ctx: OverlayContext) {
+  return variantPaths(drawnVariantJunctions(ctx), ctx)
+}
 
 const deletion = new SimpleFeature({
   uniqueId: 'del',
@@ -68,7 +73,7 @@ test('a call whose glyph reaches its mate end draws no curve in its row', () => 
     ALT: ['<DEL>'],
     INFO: { END: [500] },
   })
-  expect(variantPaths(oneRowContext(spanning, [99, 10, 500, 20]))).toEqual([])
+  expect(pathsOf(oneRowContext(spanning, [99, 10, 500, 20]))).toEqual([])
 })
 
 test('a breakend whose mate lies in the same row is drawn', () => {
@@ -79,16 +84,14 @@ test('a breakend whose mate lies in the same row is drawn', () => {
     end: 100,
     ALT: ['N[chr1:500['],
   })
-  expect(variantPaths(oneRowContext(breakend, [99, 10, 100, 20]))).toHaveLength(
-    1,
-  )
+  expect(pathsOf(oneRowContext(breakend, [99, 10, 100, 20]))).toHaveLength(1)
 })
 
 // A deletion's start keeps the sequence to its left, so its tick points left
 // on a forward row and right on a reversed one.
 test('a tick takes the orientation of the region its end is placed in', () => {
-  const forward = variantPaths(context(false))[0]!.path
-  const reversed = variantPaths(context(true))[0]!.path
+  const forward = pathsOf(context(false))[0]!.path
+  const reversed = pathsOf(context(true))[0]!.path
   expect(forward.startsWith('M 79 20')).toBe(true)
   expect(reversed.startsWith('M 119 20')).toBe(true)
 })
@@ -134,12 +137,12 @@ function pathYs(path: string) {
 // The labels hang under the glyph, so a connector meeting the box's middle ran
 // through them: the line leaves a breakend at the box edge facing its mate.
 test('a connector to a row below leaves from under the labels', () => {
-  const [path] = variantPaths(twoRowContext(0))
+  const [path] = pathsOf(twoRowContext(0))
   expect(pathYs(path!.path).slice(0, 2)).toEqual([40, 40])
 })
 
 test('a connector to a row above leaves from the glyph top', () => {
-  const [path] = variantPaths(twoRowContext(1))
+  const [path] = pathsOf(twoRowContext(1))
   expect(pathYs(path!.path).slice(0, 2)).toEqual([110, 110])
 })
 
@@ -259,7 +262,7 @@ test.each([
   async (_name, idMiss, Display) => {
     const { session, opened } = sessionWith(Display, idMiss)
     const { track } = session.view
-    const [spec] = variantPaths({
+    const [spec] = pathsOf({
       ...context(),
       tracks: [{ minimized: false, displays: [track.display] }],
     } as unknown as OverlayContext)
@@ -329,15 +332,15 @@ describe('a connector with an end on screen', () => {
   }
 
   test('is drawn when both ends are in view', () => {
-    expect(variantPaths(ctxAt(300, 600))).toHaveLength(1)
+    expect(pathsOf(ctxAt(300, 600))).toHaveLength(1)
   })
 
   test('is drawn when one end is off screen', () => {
-    expect(variantPaths(ctxAt(300, 5000))).toHaveLength(1)
-    expect(variantPaths(ctxAt(-4000, 600))).toHaveLength(1)
+    expect(pathsOf(ctxAt(300, 5000))).toHaveLength(1)
+    expect(pathsOf(ctxAt(-4000, 600))).toHaveLength(1)
   })
 
   test('is not drawn when both ends are off screen, even across the view', () => {
-    expect(variantPaths(ctxAt(-4000, 5000))).toEqual([])
+    expect(pathsOf(ctxAt(-4000, 5000))).toEqual([])
   })
 })

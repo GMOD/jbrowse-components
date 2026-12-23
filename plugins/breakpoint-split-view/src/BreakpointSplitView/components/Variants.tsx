@@ -3,8 +3,7 @@ import { assembleLocString } from '@jbrowse/core/util'
 import { breakendTickPx } from '@jbrowse/sv-core'
 import { observer } from 'mobx-react'
 
-import { computeOverlayX } from '../util.ts'
-import { connectedVariantJunctions } from './connectedJunctions.ts'
+import { placeJunctionEnd } from './connectedJunctions.ts'
 import {
   OverlayPaths,
   buildJunctionPath,
@@ -13,6 +12,7 @@ import {
 } from './overlayUtils.tsx'
 
 import type { LayoutRecord } from '../types.ts'
+import type { VariantJunction } from './connectedJunctions.ts'
 import type {
   JunctionPoint,
   OverlayContext,
@@ -21,16 +21,13 @@ import type {
 } from './overlayUtils.tsx'
 import type { JunctionEnd } from '@jbrowse/core/util/svAlt'
 
-// The far end of a junction whose own record no panel shows has no row
-// in the pileup, so its y snaps to the track top (getY reads slots 1 and 3).
-const NO_LAYOUT: LayoutRecord = [0, 0, 0, 0]
-
 // One connector per junction, for every kind of variant record: a VCF breakend, a
 // symbolic SV with INFO.CHR2/END, or a paired adapter's row. They used to be
 // three overlays behind a per-track classification, which drew a mixed callset
 // as whichever kind it saw first and gave a symbolic DEL/DUP/INV no curve at
 // all. junctionEnds answers for all of them, so what is left is geometry.
 const Variants = observer(function Variants(props: OverlayProps) {
+  const { model, trackId } = props
   const palette = usePalette()
   return (
     <OverlayPaths
@@ -39,38 +36,31 @@ const Variants = observer(function Variants(props: OverlayProps) {
       stroke={palette.variantCall}
       strokeWidth={5}
       hoverStrokeWidth={10}
-      render={variantPaths}
+      render={ctx =>
+        variantPaths(model.drawnVariantJunctionsByTrack.get(trackId) ?? [], ctx)
+      }
     />
   )
 })
 
 export default Variants
 
-export function variantPaths({
-  match,
-  views,
-  tracks,
-  layouts,
-  getX,
-  getY,
-  assemblies,
-}: OverlayContext) {
-  // per ROW: the rows are independently assembly-picked, so one shared
-  // resolver would drop every contig of the rows it does not answer for
-  const canon = (level: number, refName: string) =>
-    assemblies[level]?.getCanonicalRefName2(refName) ?? refName
+export function variantPaths(
+  junctions: readonly VariantJunction[],
+  ctx: OverlayContext,
+) {
+  const { tracks, getY } = ctx
   const place = (
     end: JunctionEnd,
     level: number,
     layout: LayoutRecord,
     y: number,
   ): JunctionPoint | undefined => {
-    const placed = getX(level, canon(level, end.refName), end.pos)
+    const placed = placeJunctionEnd(ctx, level, end, layout)
     if (!placed) {
       return undefined
     }
-    const { reversed } = placed
-    const x = computeOverlayX(placed.x, layouts[level]!.width, layout)
+    const { x, reversed } = placed
     return {
       x,
       y,
@@ -79,13 +69,8 @@ export function variantPaths({
       reversed,
     }
   }
-  return connectedVariantJunctions({
-    match,
-    views,
-    tracks,
-    assemblies,
-  }).flatMap<PathSpec>(({ near, far, mateEnd, farLevel }) => {
-    const farLayout = far?.layout ?? NO_LAYOUT
+  return junctions.flatMap<PathSpec>(junction => {
+    const { near, far, mateEnd, farLevel, farLayout } = junction
     // Each end meets its feature on the side facing the other end, so the
     // connector stays clear of the labels a feature draws under its glyph; a
     // pair at one height bows over the top of both.
@@ -103,16 +88,7 @@ export function variantPaths({
       farLayout,
       getY(farLevel, farLayout, mid2 < mid1 ? 1 : 0),
     )
-    // A panel keeps its whole contig as displayed regions, so another call on
-    // the contig is placed in both rows, kilobases to either side of the
-    // window. A line between two such ends crosses the view and marks nothing
-    // the reader is looking at.
-    if (
-      !p1 ||
-      !p2 ||
-      (!onRow(p1.x, layouts[near.level]!.width) &&
-        !onRow(p2.x, layouts[farLevel]!.width))
-    ) {
+    if (!p1 || !p2) {
       return []
     }
     return [
@@ -136,8 +112,4 @@ export function variantPaths({
       },
     ]
   })
-}
-
-function onRow(x: number, width: number) {
-  return x >= 0 && x <= width
 }
