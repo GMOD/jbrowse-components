@@ -13,7 +13,8 @@ the `&tour=` URL param, whose JSON format is in
 [urlparams.md](../../website/docs/urlparams.md) §"&tour=".
 
 "Tour" also means the filmed clip in much of `website/scripts/`. The two share a
-source: an in-app tour is generated from a video spec, never written by hand.
+source: an in-app tour is generated from a video spec, or from a spec in
+[tour-specs.ts](../../website/scripts/tour-specs.ts) for a route with no clip.
 Filming is covered in
 [videos/CLAUDE.md](../../website/scripts/videos/CLAUDE.md).
 
@@ -26,7 +27,9 @@ Filming is covered in
 2. [gen-live-links.ts](../../website/scripts/gen-live-links.ts) writes the
    result to `videoTours` in `liveLinks.generated.ts`.
 3. [remark-video.ts](../../website/src/lib/remark-video.ts) adds the **Try it
-   live** link under the video: the session it starts in, plus `&tour=`.
+   live** link under the video: the session it starts in, plus `&tour=`. A tour
+   with no clip is embedded as `<Tour name="..." caption="..." />`, which
+   renders that link and the steps dialog alone.
 4. [JBrowse.tsx](../../products/jbrowse-web/src/components/JBrowse.tsx) reads the
    param once and removes it from the address bar, so a reload ends the tour.
 5. [TourPlayer.tsx](../../products/jbrowse-web/src/tour/TourPlayer.tsx) draws the

@@ -50,6 +50,10 @@ path spelling and caption length; this doc is the rest.
   The payoff line reads the result off the last frame in the data's terms, never
   the renderer's ("the track re-fits").
 - A clip retires no figure; what a clip can shorten is prose.
+- **A short menu route whose figures already show both ends gets a `<Tour>`**,
+  not a clip: the reader takes it in the app, and nothing is filmed or stored.
+  Film the route where a view launches or a gesture is the subject. Specs are in
+  `website/scripts/tour-specs.ts`.
 - Filming a tour: [website/scripts/videos/CLAUDE.md](../../website/scripts/videos/CLAUDE.md).
 
 ## Hand-written doc pages
