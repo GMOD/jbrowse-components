@@ -223,6 +223,16 @@ const OVERLAPS: [name: string, about: string, ribbon: Ribbon][] = [
     { x: [0.5, 1.5], y: [0.5, 1], strand: -1 },
   ],
   [
+    'near',
+    'two stretches 2 px apart, whose curves bow into each other',
+    { x: [0.49, 1.1], y: [1.13, 2.98], strand: 1 },
+  ],
+  [
+    'thin-tandem',
+    'a tandem 3 px wide, a neck down its middle',
+    { x: [0.5, 0.55], y: [0.53, 0.58], strand: 1 },
+  ],
+  [
     'palindrome',
     'a stretch on itself inverted, one lens',
     { x: [0.5, 2.74], y: [0.5, 2.74], strand: -1 },
@@ -235,14 +245,23 @@ const OVERLAPS: [name: string, about: string, ribbon: Ribbon][] = [
   [
     'across-start',
     'a stretch either side of where the axis starts',
-    { x: [-0.4, 0.4], y: [6.1, 6.9], strand: 1 },
+    { x: [6.1, 6.9], y: [-0.4, 0.4], strand: 1 },
   ],
   [
     'past-half',
     'two inverted stretches, each over half the circle and meeting at both ends',
     { x: [0, 3.6], y: [3.2, 6.5], strand: -1 },
   ],
+  [
+    'back-to-back',
+    'two inverted stretches of two thirds of the circle, their curves back to back',
+    { x: [1.35, 5.65], y: [1.7, 5.95], strand: -1 },
+  ],
 ]
+
+// two ends under a px apart that make half the circle between them: one curve
+// runs to the middle and back beside itself, and the rim past the middle is whole
+const FOLDED: Ribbon = { x: [3.21, 4.77], y: [1.63, 3.22], strand: -1 }
 
 const RING = { radius: 90, inner: 45, outer: 60, size: 140 }
 
@@ -331,6 +350,14 @@ export default [
       { max: 0.12, twice: 0, holes: 0 },
       [1, 2],
     ),
+  ),
+  ribbonFixture(
+    'circular-overlap-folded',
+    'a curve that comes back beside itself, with no line on past its turn',
+    [FOLDED],
+    { ...wholeCircle(60), alpha: 0.45 },
+    { max: 0.15, twice: 0, holes: 0 },
+    [1, 2],
   ),
   ringFixture(),
 ]

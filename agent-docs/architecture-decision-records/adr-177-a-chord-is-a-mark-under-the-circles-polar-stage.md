@@ -39,9 +39,13 @@ s a fill, all of it the rasteriser's. WebGL2 instanced strips draw them in 26 ms
   cover the shared rim twice, so the strip is one fan over that rim and each
   fragment works out the outline's nonzero winding (`outlineCoverage`): a
   constant, plus or minus one for each curve whose lens against the rim holds the
-  point. The GPU fills what `traceRibbon` does, each pixel once. An exact identity
-  row's outline encloses nothing, so it inks nothing on any renderer, but for the
-  speck under a px its neck leaves where the row is a few px wide or less.
+  point. The GPU fills what `traceRibbon` does, each pixel once. Ends up to 12
+  device px apart go the same way, since their curves bow into each other's caps.
+  The fan grows to the whole disc only where a curve can turn the long way round,
+  and the neck is skipped under 1/64 px: a hundred tandems of 1.6 radians took
+  349 ms with a disc and a neck each, and take 46 on an Intel UHD 630. An exact
+  identity row's outline encloses nothing, so it inks nothing on any renderer, but
+  for the speck under a px its neck leaves where the row is a few px wide or less.
 - **The hit test is geometry**, a winding number for a ribbon and 3 px for a
   chord. No pick canvas.
 - **`ChordPass`** owns the canvas; on screen SVG draws only the hovered and
@@ -80,7 +84,6 @@ of thousands of ribbons.
 **A wide end can blend twice on the GPU.** A cap and its band share the chord
 across the end, and past about 160° of end a curve can bow under that chord into
 the cap. A 270° end with a 6° mate 8° past it doubles 1,718 px on a 150 px
-circle, and two one-contig genomes aligned whole, unmirrored, 2,043. Ends that
-stop 1 to 6 px apart double about 20 px where they near each other. Canvas2D and
-the export fill one path, so neither darkens. `outlineCoverage` draws all of them
-right, at the cost of a fragment's work over the whole disc.
+circle, and two one-contig genomes aligned whole, unmirrored, 2,043. Canvas2D and
+the export fill one path, so neither darkens. `outlineCoverage` would draw these
+right too, at the cost of a fragment's work over the whole disc.

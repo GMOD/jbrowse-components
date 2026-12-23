@@ -47,9 +47,13 @@ static const float NO_BAND_PX = 1.0e6;
 // coverage of its outlines instead
 static const float OVERLAP_BAND_PX = -1.0;
 static const uint FAN_SEGMENTS = VERTS_PER_INSTANCE / 2u - 1u;
-// the widest stretch of rim two overlapping ends cover whose curves all turn
-// inside it: past a quarter circle one can turn the other way round
-static const float MAX_FAN_RADIANS = 1.5;
+// a little under half the circle: both curves turn inside the rim two ends cover
+// while that rim, and the ends' own turns together, stay under half
+static const float MAX_FAN_RADIANS = 3.1;
+// how near two ends' caps come before the curves bow into each other's
+static const float TOUCHING_DEVICE_PX = 12.0;
+// a neck thinner than this inks nothing an eye could find
+static const float MIN_NECK_PX = 1.0 / 64.0;
 static const float PI = 3.141592653589793;
 static const float TWO_PI = 2.0 * PI;
 
@@ -288,14 +292,14 @@ float pinchedParam(float s, float pinchAt, float crossAt) {
 }
 
 // The stretch of rim a ribbon's two ends cover together, as where it starts and
-// how far it runs; no run where a device pixel or more parts them.
+// how far it runs; no run where more than TOUCHING_DEVICE_PX parts them.
 float2 overlapSpan(float4 ends) {
   float ownStart = min(ends.x, ends.y);
   float ownSpan = abs(ends.y - ends.x);
   float mateSpan = abs(ends.w - ends.z);
   float ahead = min(ends.z, ends.w) - ownStart;
   ahead -= TWO_PI * floor(ahead / TWO_PI);
-  float touching = 2.0 * aaHalfPx(u.devicePixelRatio) / u.radiusPx;
+  float touching = TOUCHING_DEVICE_PX * aaPx(u.devicePixelRatio) / u.radiusPx;
   bool mateStartsInOwn = ahead <= ownSpan + touching;
   bool ownStartsInMate = ahead + mateSpan >= TWO_PI - touching;
   if (!mateStartsInOwn && !ownStartsInMate) {
@@ -309,11 +313,11 @@ float2 overlapSpan(float4 ends) {
 // One vertex of the fan that holds a ribbon with overlapping ends: from the
 // deeper of the control point and the chord of the widest curve the ends could
 // have, a little further in, out past the rim they cover, or the whole disc from
-// its centre.
-float2 fanVertex(float2 span, uint i) {
+// its centre. `turned` is the two ends' turns together.
+float2 fanVertex(float2 span, float turned, uint i) {
   float r = u.radiusPx;
   float pad = aaHalfPx(u.devicePixelRatio);
-  bool whole = span.y > MAX_FAN_RADIANS;
+  bool whole = max(span.y, abs(turned)) > MAX_FAN_RADIANS;
   if ((i & 1u) == 1u) {
     float half = span.y * 0.5;
     float depth = max((r - u.bezierRadiusPx) * sin(half), r * (1.0 - cos(half)));
@@ -346,10 +350,13 @@ float lensCoverage(float2 p, float from, float turn) {
   float slope = (drop - bow) * x / half;
   float inside = edgeCoverage(
       (curve - r + dot(up, p)) / sqrt(1.0 + slope * slope), u.devicePixelRatio);
-  // under half the circle the lens is no wider than its curve
+  // under half the circle the lens is no wider than its curve; past it the lens
+  // holds all that lies over the curve's middle, which a curve folded onto its
+  // bisector would cut in two
   return angle < PI * 0.5
              ? min(inside, slabCoverage(across + half, across - half, u.devicePixelRatio))
-             : inside;
+             : max(inside, edgeCoverage(0.5 * (drop + bow) - r + dot(up, p),
+                                        u.devicePixelRatio));
 }
 
 // How much of the pixel at `p` an outline fills by the nonzero rule. The outline
@@ -378,7 +385,8 @@ float overlapCoverage(float2 p, float4 ends) {
   float ownTurn = ends.y - ends.x;
   float mateTurn = ends.w - ends.z;
   float ink = outlineCoverage(p, ends, outTurn);
-  if ((ownTurn < 0.0) != (mateTurn < 0.0)) {
+  float neckPx = 2.0 * neckHalfRadians(ownTurn, mateTurn, u.radiusPx) * u.radiusPx;
+  if ((ownTurn < 0.0) != (mateTurn < 0.0) && neckPx > MIN_NECK_PX) {
     float4 neck = neckAngles(ends);
     ink = max(ink, outlineCoverage(p, neck, turnNearest(outTurn, neck.y, neck.z)));
   }
@@ -408,7 +416,8 @@ VsOut vs_main(RibbonInstance inst, uint vid : SV_VertexID) {
   float4 g = ribbonAngles(inst, feet);
   float2 overlap = overlapSpan(g);
   if (overlap.y > 0.0) {
-    VsOut o = place(fanVertex(overlap, vid), 0.0, OVERLAP_BAND_PX, inst.color, fade);
+    VsOut o = place(fanVertex(overlap, g.y - g.x + g.w - g.z, vid), 0.0,
+                    OVERLAP_BAND_PX, inst.color, fade);
     o.ends = g;
     return o;
   }
