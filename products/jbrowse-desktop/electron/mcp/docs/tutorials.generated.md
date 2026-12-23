@@ -494,11 +494,11 @@ Align several assemblies into a pangenome with Minigraph-Cactus, stack them as r
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 
-- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/config.json
+- https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/ecoli_pangenome.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
-- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.wave.vcf.gz
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
+- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_ava.pif.gz
 
 ## Cattle pangenome: find why a calf grew horns
 

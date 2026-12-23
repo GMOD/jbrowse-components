@@ -182,12 +182,13 @@ if command -v bedGraphToBigWig >/dev/null 2>&1; then
 fi
 
 # ── The graph itself, browsable by locus ─────────────────────────────────────
-# `--walks` files every strain's path by its place on $REF. `build` writes the
-# coarse tier with variants under 50 bp folded (ecoli_cactus.fold50), which the
-# track draws zoomed out. Host-side, no container.
+# `build` (gfa-to-tabix 6.5.0 or later) writes the walk file, every strain's path
+# filed by its place on $REF, and the coarse tier, which the track draws zoomed
+# out. --tier 1000 has the tier take over at 100 bp per pixel, not at the default
+# 10000's 1,000: these strains differ so much that a megabase of their walks takes
+# about ten seconds to draw. Host-side, no container.
 GRAPH_GFA=mc/ecoli.gfa.gz
-gfa-to-tabix "$GRAPH_GFA" --walks --refs "$REF" -o ecoli_cactus
-gfa-to-tabix build "$GRAPH_GFA" -o ecoli_cactus --reference "$REF" --tier 50
+gfa-to-tabix build "$GRAPH_GFA" -o ecoli_cactus --reference "$REF" --tier 1000
 
 # ── Map a new isolate's short reads through the graph ────────────
 # --giraffe made vg giraffe's indexes (mc/ecoli.d2.gbz + .dist/.min/.zipcodes).
@@ -335,11 +336,11 @@ jb add-track ecoli_cactus_reads.bam --trackId ecoli_cactus_kta004_reads \
   --name "KTa004 reads mapped through the graph (vs K12)" -a K12 --load copy --force --out "$APP"
 
 # the graph itself, read from the walk file and drawing from the coarse tier
-# past five bp per pixel. Cactus numbers the reference's haplotype 0, so the K12
+# past 100 bp per pixel. Cactus numbers the reference's haplotype 0, so the K12
 # assembly maps to `K12#0`. Needs the files beside config.json, since
 # add-track-json copies nothing.
 cp ecoli_cactus."$REF".walks.gz ecoli_cactus."$REF".walks.gz.idx "$APP/"
-cp ecoli_cactus.fold50.graph.bed.gz ecoli_cactus.fold50.graph.bed.gz.tbi "$APP/"
+cp ecoli_cactus.fold1000.graph.bed.gz ecoli_cactus.fold1000.graph.bed.gz.tbi "$APP/"
 cat > segments_track.json <<JSON
 {
   "type": "GraphTrack",
@@ -349,9 +350,42 @@ cat > segments_track.json <<JSON
   "adapter": {
     "type": "GfaTabixAdapter",
     "walksUri": "ecoli_cactus.$REF",
-    "coarse": { "uri": "ecoli_cactus.fold50", "format": 2, "aboveBpPerPx": 5 },
+    "coarse": { "uri": "ecoli_cactus.fold1000", "format": 2, "foldBelowBp": 1000 },
     "assemblyNameToPanSN": { "$REF": "$REF#0" }
-  }
+  },
+  "displays": [
+    {
+      "type": "LinearGraphDisplay",
+      "nodes": {
+        "encoding": {
+          "color": {
+            "field": "rank",
+            "scale": {
+              "type": "threshold",
+              "domain": [1],
+              "range": ["#c9ced6", "#3b3f46"],
+              "names": ["$REF", "not in $REF"],
+              "invalid": "#3b3f46"
+            },
+            "legend": { "invalid": "not in $REF" }
+          }
+        }
+      },
+      "genes": {
+        "encoding": {
+          "color": {
+            "field": "jexl:substring(feature.name || '', 0, 3)",
+            "scale": {
+              "domain": ["cyn", "lac", "mhp"],
+              "range": ["#ff7f0e", "#d62728", "#1f77b4"],
+              "unknown": "#9a9a9a"
+            },
+            "legend": { "title": "Gene name" }
+          }
+        }
+      }
+    }
+  ]
 }
 JSON
 jb add-track-json segments_track.json --update --out "$APP"

@@ -2,7 +2,12 @@ import { displayPainted, displaySettled } from '@jbrowse/browser-test-utils'
 
 import { PARK_CURSOR, sessionSpec } from '../screenshot-spec-helpers.ts'
 import { ECOLI_DEMO_BASE, ecoliPageTrack } from './demoBase.ts'
-import { GRAPH_DRAWN, cutNear, graphTrack, local } from './graph-fixtures.ts'
+import {
+  cutNear,
+  graphAndLanesDrawn,
+  graphTrack,
+  local,
+} from './graph-fixtures.ts'
 
 import type { ScreenshotSpec } from '../screenshot-spec-types.ts'
 
@@ -12,41 +17,24 @@ const CONFIG = `${ECOLI_DEMO_BASE}/config.json`
 // The graph figure loads a same-origin fixture, so no plugin-trust dialog comes
 // up. After a demo redeploy, render it once with CONFIG and no session tracks to
 // check the reader's path.
-const GRAPH_CONFIG = local('test_data/graphgenomeview/config.json')
+const GRAPH_CONFIG = local('test_data/graphgenomeview/ecoli_pangenome.json')
 
 const CACTUS_DOC = 'tutorials/pangenome_cactus.md'
 const MC_GRAPH_TRACK = 'ecoli_cactus_graph'
-
-// Written out rather than read off the page, whose fence names the build's
-// `mc/ecoli.wave.vcf.gz`.
+const MC_ROWS_TRACK = 'ecoli_cactus_rows'
 const MC_VARIANTS_TRACK = 'ecoli_cactus_variants_50bp'
-const MC_VARIANTS_SESSION_TRACK = {
-  type: 'VariantTrack',
-  trackId: MC_VARIANTS_TRACK,
-  name: 'MC graph: variants of 50 bp and up (vs K12)',
-  assemblyNames: ['K12'],
-  adapter: {
-    type: 'VcfTabixAdapter',
-    uri: `${ECOLI_DEMO_BASE}/cactus/ecoli_cactus.wave.vcf.gz`,
-    csi: true,
-  },
-  displayDefaults: {
-    rows: 'haplotype',
-    filter: ['jexl:alleleLength(feature)>=50'],
-    records: { labels: { name: { show: false } } },
-  },
-}
 
-const K12_GENES_SESSION_TRACK = {
-  type: 'FeatureTrack',
-  trackId: 'K12_genes',
-  name: 'K12 genes',
-  assemblyNames: ['K12'],
-  adapter: {
-    type: 'Gff3TabixAdapter',
-    uri: `${ECOLI_DEMO_BASE}/K12.gff.gz`,
-    csi: true,
+const LAC_WINDOW = 'chr:354,901-379,900'
+
+// The rows' gene colors
+const LAC_GENE_COLOR = {
+  field: "jexl:substring(feature.name || '', 0, 3)",
+  scale: {
+    domain: ['cyn', 'lac', 'mhp'],
+    range: ['#ff7f0e', '#d62728', '#1f77b4'],
+    unknown: '#9a9a9a',
   },
+  legend: { title: 'Gene name' },
 }
 
 export const pangenomeCactusSpecs: ScreenshotSpec[] = [
@@ -80,25 +68,39 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     tooltip: 'hide',
   },
 
-  // One record per strain's difference (--vcfwave), above the graph whose arc
-  // and side path CFT073 takes past the genes it lacks.
+  // The page's two tracks. The rows name which strain takes each route, which
+  // the graph alone does not.
   {
     mode: 'url',
     name: 'pangenome_cactus/graph_lac',
     url: sessionSpec(GRAPH_CONFIG, {
       sessionTracks: [
-        K12_GENES_SESSION_TRACK,
-        MC_VARIANTS_SESSION_TRACK,
+        ecoliPageTrack(CACTUS_DOC, MC_ROWS_TRACK),
         ecoliPageTrack(CACTUS_DOC, MC_GRAPH_TRACK),
       ],
       views: [
         {
           type: 'LinearGenomeView',
           assembly: 'K12',
-          loc: 'chr:354,901-379,900',
+          loc: LAC_WINDOW,
+          highlight: [
+            {
+              refName: 'chr',
+              start: 361248,
+              end: 366305,
+              assemblyName: 'K12',
+              label: 'lac operon (lacZYA)',
+              color: 'rgba(214,39,40,0.10)',
+            },
+          ],
           tracks: [
-            { trackId: 'K12_genes', height: 90 },
-            { trackId: MC_VARIANTS_TRACK, height: 230 },
+            {
+              trackId: MC_ROWS_TRACK,
+              legend: { show: false },
+              axis: { show: false },
+              rows: { kept: ['CFT073', 'Sakai'], sort: ['CFT073', 'Sakai'] },
+              height: 330,
+            },
             graphTrack(MC_GRAPH_TRACK, {
               height: 300,
               data: { limits: { bp: cutNear(25_000) } },
@@ -107,11 +109,63 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
         },
       ],
     }),
-    readySelector: GRAPH_DRAWN,
+    readySelector: graphAndLanesDrawn(MC_ROWS_TRACK),
+    readyTimeout: 120000,
+    viewportWidth: 1200,
+    viewportHeight: 945,
+    tooltip: 'hide',
+  },
+
+  // One record per strain's difference (--vcfwave).
+  {
+    mode: 'url',
+    name: 'pangenome_cactus/variants_lac',
+    url: sessionSpec(CONFIG, {
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'K12',
+          loc: LAC_WINDOW,
+          tracks: [
+            {
+              trackId: 'K12_genes',
+              height: 90,
+              encoding: { color: LAC_GENE_COLOR },
+              legend: { show: false },
+            },
+            { trackId: MC_VARIANTS_TRACK, height: 240 },
+          ],
+        },
+      ],
+    }),
+    readySelector: displayPainted('variant-display'),
     readyTimeout: 120000,
     viewportWidth: 1000,
-    viewportHeight: 915,
+    viewportHeight: 575,
     tooltip: 'hide',
+    // in the grey between each row's two bars
+    annotations: [
+      {
+        type: 'text',
+        anchor: {
+          trackId: MC_VARIANTS_TRACK,
+          loc: 'chr:361,800',
+          row: 'CFT073',
+        },
+        fontSize: 15,
+        text: 'cyn and mhp genes lost',
+      },
+      {
+        type: 'text',
+        anchor: {
+          trackId: MC_VARIANTS_TRACK,
+          loc: 'chr:361,800',
+          row: 'Sakai',
+        },
+        fontSize: 15,
+        text: 'two extra genes, none lost',
+      },
+    ],
   },
 
   // KTa004's surjected reads across K12's prophage near intD, which KTa004

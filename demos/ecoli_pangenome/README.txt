@@ -24,8 +24,11 @@ in config.json opens; they stay for saved sessions that name them.
   ecoli_cactus_ava.pif.gz (+ .csi)          halSynteny blocks of every pair
   ecoli_cactus.wave.vcf.gz (+ .csi)         variants on K12
   ecoli_cactus.K12.walks.gz (+ .idx)        each strain's route through the graph
-  ecoli_cactus.fold50.graph.bed.gz (+ .tbi) the graph with variants under 50 bp
+  ecoli_cactus.fold1000.graph.bed.gz (+ .tbi)
+                                            the graph with variants under 1,000 bp
                                             folded, for zoomed-out views
+  ecoli_cactus.fold50.graph.bed.gz (+ .tbi) the same under 50 bp, which the
+                                            2026-12-22 website still names
   ecoli_cactus_depth.bw                     odgi depth in 500 bp windows of K12
   ecoli_cactus_kta004.bam (+ .bai)          150,000 read pairs of KTa004
                                             (DRR063408) mapped with vg giraffe

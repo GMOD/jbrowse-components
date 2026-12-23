@@ -56,7 +56,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for [the reads](#map-a-new-isolate-through-the-graph): `fasterq-dump`
   (sra-tools)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix@6.5.0+ -->
 
 ```bash
 # Debian/Ubuntu
@@ -70,12 +70,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.5.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,datasets,sra-tools,gfa-to-tabix@6.5.0+ -->
 
 ## The data
 
@@ -318,7 +318,9 @@ hides those under 50 bp, which are most of them:
 The track draws one row per strain, colored where the strain differs from K12.
 Open the track selector with the list button at the top left of the view. Turn
 off the rows, type `chr:354,901-379,900`, and turn on **K12 genes** and this
-track. They are the top two tracks of [the figure below](#open-the-graph).
+track.
+
+<Figure caption="Variants of 50 bp and up around the lac operon, one row per strain, under K12's genes. Each bar covers the stretch of K12 its record covers." src="/img/pangenome_cactus/variants_lac.png" />
 
 - CFT073's first bar is the deletion of the _cyn_ genes, and its second that of
   the _mhp_ genes.
@@ -338,16 +340,16 @@ on K12:
 <!-- from: scripts/build_ecoli_pangenome_cactus.sh -->
 
 ```bash
-# --walks: each strain's route through the graph, for zoomed-in views
-gfa-to-tabix mc/ecoli.gfa.gz --walks --refs K12 -o ecoli_cactus
-# build: the same graph without variants under 50 bp, for zoomed-out views
-gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12 --tier 50
+# each strain's route through the graph, for zoomed-in views, and the same graph
+# without variants under 1,000 bp, for zoomed-out views
+gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12 --tier 1000
 ```
 
 `walksUri` and `coarse` take the two files without their endings. A relative
 `walksUri` is read from the folder of JBrowse's `index.html`, not from
 `config.json`. `assemblyNameToPanSN` gives K12's name in the graph, where Cactus
-numbers the reference's haplotype 0:
+numbers the reference's haplotype 0. The two colors paint K12's sequence light
+and the rest dark, and the genes as the rows above do:
 
 ```json addtrack loc=chr:354,901-379,900
 {
@@ -359,27 +361,66 @@ numbers the reference's haplotype 0:
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.K12",
     "coarse": {
-      "uri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.fold50",
+      "uri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.fold1000",
       "format": 2,
-      "aboveBpPerPx": 5
+      "foldBelowBp": 1000
     },
-    "assemblyNameToPanSN": { "K12": "K12#0" }
-  }
+    "assemblyNameToPanSN": {
+      "K12": "K12#0"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearGraphDisplay",
+      "nodes": {
+        "encoding": {
+          "color": {
+            "field": "rank",
+            "scale": {
+              "type": "threshold",
+              "domain": [1],
+              "range": ["#c9ced6", "#3b3f46"],
+              "names": ["K12", "not in K12"],
+              "invalid": "#3b3f46"
+            },
+            "legend": { "invalid": "not in K12" }
+          }
+        }
+      },
+      "genes": {
+        "encoding": {
+          "color": {
+            "field": "jexl:substring(feature.name || '', 0, 3)",
+            "scale": {
+              "domain": ["cyn", "lac", "mhp"],
+              "range": ["#ff7f0e", "#d62728", "#1f77b4"],
+              "unknown": "#9a9a9a"
+            },
+            "legend": {
+              "title": "Gene name"
+            }
+          }
+        }
+      }
+    }
+  ]
 }
 ```
 
-Turn on **Minigraph-Cactus graph (by locus)** below the variants.
+Turn off the genes and the variants, turn the rows back on, and turn on
+**Minigraph-Cactus graph (by locus)** below them. **Hide lane**, in the ⋮ menu
+beside a row's name, takes a row out; we keep CFT073 and Sakai.
 
-<Figure caption="The lac operon on K12: its genes, each strain's variants, and the graph. Colored segments are K12's sequence, and dark ones are sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
+<Figure caption="K12, CFT073 and Sakai as rows, above the graph of all five strains, with the genes in the same colors. An arc skips part of K12, and a dark loop is sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
 
-The graph runs past both ends of the window, so its genes do not line up with
-the track above. The 8.1 kb loop on the right is outside the window.
+Each arc is labeled with how much of K12 it skips. CFT073 takes the 3.7 kb arc
+past the _cyn_ genes and the 9.1 kb arc past the _mhp_ genes, the same genes its
+row lacks. The _lac_ genes between them have no way around, so every strain has
+them.
 
-The arc over the _cyn_ genes is the route of a strain without them, which the
-genotypes above name as CFT073. The dark segments under the _mhp_ genes are the
-other two alleles there. The longer one is Sakai's two extra genes, whose route
-leads back to K12's _mhp_ genes. The short one is the only sequence CFT073 has
-in place of them.
+The dark loop between _lacI_ and _mhpR_ is Sakai's two extra genes, 1.8 kb, and
+the one between _codA_ and _cynR_ is 1.5 kb of IAI39's. The one that leaves the
+frame at the right is 8.1 kb of Sakai's.
 
 ## Map a new strain's reads through the graph {#map-a-new-isolate-through-the-graph}
 

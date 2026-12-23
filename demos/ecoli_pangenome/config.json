@@ -395,14 +395,50 @@
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus.K12",
         "coarse": {
-          "uri": "cactus/ecoli_cactus.fold50",
+          "uri": "cactus/ecoli_cactus.fold1000",
           "format": 2,
-          "aboveBpPerPx": 5
+          "foldBelowBp": 1000
         },
         "assemblyNameToPanSN": {
           "K12": "K12#0"
         }
-      }
+      },
+      "displays": [
+        {
+          "type": "LinearGraphDisplay",
+          "displayId": "ecoli_cactus_graph-LinearGraphDisplay",
+          "nodes": {
+            "encoding": {
+              "color": {
+                "field": "rank",
+                "scale": {
+                  "type": "threshold",
+                  "domain": [1],
+                  "range": ["#c9ced6", "#3b3f46"],
+                  "names": ["K12", "not in K12"],
+                  "invalid": "#3b3f46"
+                },
+                "legend": { "invalid": "not in K12" }
+              }
+            }
+          },
+          "genes": {
+            "encoding": {
+              "color": {
+                "field": "jexl:substring(feature.name || '', 0, 3)",
+                "scale": {
+                  "domain": ["cyn", "lac", "mhp"],
+                  "range": ["#ff7f0e", "#d62728", "#1f77b4"],
+                  "unknown": "#9a9a9a"
+                },
+                "legend": {
+                  "title": "Gene name"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "trackId": "ecoli_cactus_kta004_reads",
@@ -505,8 +541,8 @@
           },
           "rows": {
             "labels": {
-              "CFT073": "yihO to yihT and the frv genes absent · CFT073",
-              "IAI39": "Every gene present, moved and inverted · IAI39"
+              "CFT073": "yihO to yihT and the frv genes absent \u00b7 CFT073",
+              "IAI39": "Every gene present, moved and inverted \u00b7 IAI39"
             },
             "spans": {
               "K12": "chr:4058101-4097700",
