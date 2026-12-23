@@ -187,7 +187,7 @@ fi
 # track draws zoomed out. Host-side, no container.
 GRAPH_GFA=mc/ecoli.gfa.gz
 gfa-to-tabix "$GRAPH_GFA" --walks --refs "$REF" -o ecoli_cactus
-gfa-to-tabix build "$GRAPH_GFA" -o ecoli_cactus --reference "$REF"
+gfa-to-tabix build "$GRAPH_GFA" -o ecoli_cactus --reference "$REF" --tier 50
 
 # ── Map a new isolate's short reads through the graph ────────────
 # --giraffe made vg giraffe's indexes (mc/ecoli.d2.gbz + .dist/.min/.zipcodes).

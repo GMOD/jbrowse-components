@@ -341,7 +341,7 @@ on K12:
 # --walks: each strain's route through the graph, for zoomed-in views
 gfa-to-tabix mc/ecoli.gfa.gz --walks --refs K12 -o ecoli_cactus
 # build: the same graph without variants under 50 bp, for zoomed-out views
-gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12
+gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12 --tier 50
 ```
 
 `walksUri` and `coarse` take the two files without their endings. A relative
