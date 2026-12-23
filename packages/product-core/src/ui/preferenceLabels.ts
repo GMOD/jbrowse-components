@@ -6,6 +6,7 @@ export const PREFERENCE_LABELS = {
   animationMode: 'Animations',
   numberGrouping: 'Thousand separators in numbers',
   scrollZoom: SCROLL_ZOOM_LABEL,
+  fitTracksToWindow: 'Keep tracks fitted to the window',
   stickyViewHeaders: 'Keep view header visible',
   showBandChips: 'Name the bands inside a track',
 } as const

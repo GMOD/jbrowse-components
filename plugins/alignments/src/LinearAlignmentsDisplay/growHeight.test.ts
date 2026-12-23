@@ -131,6 +131,24 @@ describe('alignments grow-mode reactive height', () => {
     expect(display.height).toBe(grown)
   })
 
+  it('draws its bands and reads inside a window fit, and asks for the same height', () => {
+    const { display } = createEnvWithPileup(20)
+    display.setHeightMode('grow')
+    const grown = display.grownHeight
+    const uncutBands = display.stickyBandHeight
+
+    const cut = uncutBands + 10
+    display.setFitHeight(cut)
+    expect(display.height).toBe(cut)
+    expect(display.stickyBandHeight).toBeLessThan(uncutBands)
+    expect(display.scrollViewportHeight).toBeGreaterThanOrEqual(20)
+    expect(display.unfittedHeight).toBe(grown)
+
+    display.setFitHeight(undefined)
+    expect(display.height).toBe(grown)
+    expect(display.stickyBandHeight).toBe(uncutBands)
+  })
+
   // A slot reset flips a grow track out of grow mode WITHOUT setHeightMode. The
   // bake is a reaction on the resolved mode, so that exit bakes too, instead of
   // snapping to the stale slot.

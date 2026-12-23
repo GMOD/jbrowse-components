@@ -113,6 +113,7 @@ export interface BandStackHost {
   autoHeight: boolean
   fitTargetHeight: number
   growMaxHeight: number
+  fitHeight?: number
   groupOrder: readonly unknown[]
 }
 
@@ -172,7 +173,15 @@ export function bandStackViews(self: BandStackHost) {
      * included, in whole px, so the stack never outgrows the track.
      */
     get laneSlot() {
-      return laneSlotHeight(pileupHiddenHeight(self), self.groupOrder.length)
+      return laneSlotHeight(this.drawnHiddenHeight, self.groupOrder.length)
+    },
+
+    /**
+     * #getter
+     * `pileupHiddenHeight`, no taller than the window fit allows.
+     */
+    get drawnHiddenHeight() {
+      return Math.min(pileupHiddenHeight(self), self.fitHeight ?? Infinity)
     },
 
     /**
@@ -185,17 +194,36 @@ export function bandStackViews(self: BandStackHost) {
      * rows.
      */
     get pileupHiddenBandsInput() {
-      return pileupHiddenBands(this.statedLaneBands, pileupHiddenHeight(self))
+      return pileupHiddenBands(this.statedLaneBands, this.drawnHiddenHeight)
+    },
+
+    /**
+     * #getter
+     * `statedBandHeights` as a pileup on screen draws them: in `grow` a track
+     * the window fit cut binds its bands within the cut, so they shrink rather
+     * than run off its foot. The other modes' `bandPlot` is cut already. The
+     * row budget and the height `grow` asks for keep the uncut stack.
+     */
+    get shownBandHeights() {
+      const { bandPlot, fitHeight } = self
+      return fitHeight !== undefined && fitHeight < bandPlot.height
+        ? boundLaneBandHeights(this.statedLaneBands, {
+            ...bandPlot,
+            height: fitHeight,
+          })
+        : this.statedBandHeights
     },
 
     /**
      * #getter
      * The band settings each lane reserves its strips from:
-     * `laneBandsInput` while the pileup shows,
+     * the stated ones at `shownBandHeights` while the pileup shows,
      * `pileupHiddenBandsInput` while it is hidden.
      */
     get drawnLaneBandsInput() {
-      return self.showPileup ? this.laneBandsInput : this.pileupHiddenBandsInput
+      return self.showPileup
+        ? { ...this.statedLaneBands, ...this.shownBandHeights }
+        : this.pileupHiddenBandsInput
     },
 
     /**
@@ -208,7 +236,7 @@ export function bandStackViews(self: BandStackHost) {
      */
     get bandHeights() {
       return self.showPileup
-        ? this.statedBandHeights
+        ? this.shownBandHeights
         : fittedLaneBandHeights(this.pileupHiddenBandsInput, this.laneSlot)
     },
   }

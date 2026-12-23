@@ -1005,7 +1005,7 @@ function stateModelFactory(
         get growTargetHeight() {
           return self.showPileup
             ? self.layoutReady
-              ? self.sections.contentHeight
+              ? self.unfittedContentHeight
               : self.fitTargetHeight
             : pileupHiddenHeight(self)
         },

@@ -15,7 +15,7 @@ import {
   savedSnapshot,
   trackIdsFromSession,
 } from './session.ts'
-import { sessionOverflowInPage } from './sessionOverflow.ts'
+import { sessionOverflowInPage, unfitTracksInPage } from './sessionOverflow.ts'
 import { sessionSummaryInPage } from './sessionSummary.ts'
 import { PUBLIC_INSTANCE, jbrowseUrl, trackIdOf } from './url.ts'
 
@@ -241,6 +241,10 @@ async function shoot(
   { out, fullPage = false, annotations, ...openOptions }: CaptureOptions,
 ) {
   let report = opened
+  // the image grows to the tracks here, so they keep the heights they ask for
+  if (fullPage && (await page.evaluate(unfitTracksInPage))) {
+    report = await waitForFrame(page, openOptions)
+  }
   const overflow = await page.evaluate(sessionOverflowInPage)
   const viewport = page.viewport()
   if (fullPage && viewport && overflow > 0) {

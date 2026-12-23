@@ -32,6 +32,14 @@ const ViewPreferencesTab = observer(function ViewPreferencesTab({
         }}
       />
       <PreferenceCheckbox
+        checked={session.getPreference('fitTracksToWindow') !== false}
+        label={PREFERENCE_LABELS.fitTracksToWindow}
+        help="Tracks draw shorter when they would run past the bottom of the window. One you resize by hand keeps its size."
+        onChange={checked => {
+          session.setPreferenceOverride('fitTracksToWindow', checked)
+        }}
+      />
+      <PreferenceCheckbox
         checked={session.stickyViewHeaders}
         label={PREFERENCE_LABELS.stickyViewHeaders}
         help="The view header stays at the top of the page while its tracks scroll under it."

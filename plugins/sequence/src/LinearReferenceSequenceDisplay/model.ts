@@ -258,6 +258,13 @@ export function modelFactory(
       },
       /**
        * #getter
+       * undefined: the shown rows size the track, so the window fit skips it
+       */
+      get unfittedHeight(): number | undefined {
+        return undefined
+      },
+      /**
+       * #getter
        * the track height split evenly across the shown rows
        */
       get rowHeight() {

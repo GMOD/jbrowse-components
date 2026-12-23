@@ -14509,6 +14509,10 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             },
             {
+              "name": "fitTracksToWindow",
+              "type": "boolean"
+            },
+            {
               "name": "numberGrouping",
               "type": "boolean"
             },

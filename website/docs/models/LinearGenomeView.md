@@ -155,6 +155,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-headerheight">**headerHeight**</span><br><code>number</code> |  |
 | <span id="getter-trackheights">**trackHeights**</span><br><code>number</code> |  |
 | <span id="getter-trackheightswithchrome">**trackHeightsWithChrome**</span><br><code>number</code> |  |
+| <span id="getter-unpinnedtracksheight">**unpinnedTracksHeight**</span><br><code>number</code> | What the unpinned tracks take below the pinned ones |
 | <span id="getter-height">**height**</span><br><code>number</code> |  |
 | <span id="getter-resizabletrackheights">**resizableTrackHeights**</span><br><code>Map&lt;string, number&gt;</code> | The display height of each track a whole-stack resize moves, by track instance id: every shown track that is not minimized. |
 | <span id="getter-trackyoffsets">**trackYOffsets**</span><br><code>Map&lt;string, number&gt;</code> | `getTrackYOffset` for every shown track, by trackId, from one walk |
@@ -216,6 +217,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-effectivebodymounted">[
 | --- | --- |
 | <span id="method-trackheight">**trackHeight**</span><br><code>(track: TrackModelOf&lt;LinearDisplayModel&gt;) =&gt; number</code> | rendered height of a single track, using a fixed height when minimized |
 | <span id="method-tracklabelband">**trackLabelBand**</span><br><code>(track: TrackModelOf&lt;LinearDisplayModel&gt;) =&gt; number</code> | the measured in-flow label band above a track's rendering container, 0 until TrackContainer has measured one or when no label is in flow |
+| <span id="method-stackheight">**stackHeight**</span><br><code>(tracks: readonly TrackModelOf&lt;LinearDisplayModel&gt;[]) =&gt; number</code> | Rendered height of a run of tracks, their labels, gaps and handles included |
 | <span id="method-gettrackyoffset">**getTrackYOffset**</span><br><code>(trackId: string) =&gt; number &#124; undefined</code> | Y offset in pixels from the top of the view where a track's rendering container starts, including measured label bands. Returns `undefined` if the track is not present. |
 | <span id="method-tracksection">**trackSection**</span><br><code>(id: string) =&gt; TrackModelOf&lt;LinearDisplayModel&gt;[]</code> | the pinned or unpinned sibling list a track renders within; move up/down/top/bottom reorder inside this section |
 | <span id="method-gettrack">**getTrack**</span><br><code>(id: string) =&gt; TrackModelOf&lt;LinearDisplayModel&gt; &#124; undefined</code> |  |

@@ -32573,6 +32573,15 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "boolean"
           }
         },
+        "fitTracksToWindow": {
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
         "numberGrouping": {
           "default": true,
           "if": {

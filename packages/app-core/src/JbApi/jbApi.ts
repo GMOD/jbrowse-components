@@ -46,6 +46,7 @@ import {
   loadSessionSpec,
   viewTypeProblem,
 } from '../SessionSpec/index.ts'
+import { MIN_FIT_HEIGHT } from '../ui/App/fitTracks.ts'
 import { drawnViews, fitReport } from './fitReport.ts'
 import { JB_HELP, jbDocs } from './jbDocs.ts'
 
@@ -790,10 +791,6 @@ function overflow(root: ParentNode, heights?: ModelHeights) {
     )
 }
 
-// What a shrink can leave a display, a synteny band or a dotplot at: enough to
-// still read a track's name and see that it drew.
-const MIN_HEIGHT_PX = 40
-
 interface Shrinkable {
   what: string
   height: number
@@ -866,6 +863,7 @@ function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
           | (Record<string, unknown> & {
               setHeight?: (px: number) => void
               resizeHeight?: (distance: number) => void
+              releaseHeight?: () => void
             })
           | undefined
         const { setHeight, resizeHeight } = d ?? {}
@@ -880,6 +878,7 @@ function shrinkables(views: AbstractViewModel[]): Shrinkable[] {
                   } else {
                     setHeight?.(px)
                   }
+                  d.releaseHeight?.()
                 },
                 read: () => d.height as number,
                 viewId,
@@ -973,7 +972,7 @@ async function fitToWindow(
     }
     const items = shrinkables(views)
     const heights = items.map(i => i.height)
-    const next = scaleBandHeights(heights, -portExcess, MIN_HEIGHT_PX)
+    const next = scaleBandHeights(heights, -portExcess, MIN_FIT_HEIGHT)
     const shrunk = items.flatMap((item, i) => {
       const asked = next[i]!
       if (asked >= item.height) {
@@ -1030,7 +1029,7 @@ async function fitToWindow(
     ...(left > 0
       ? {
           note: atFloor
-            ? `everything shrinkable is at its floor (${MIN_HEIGHT_PX} px, or a view's own where it keeps more) — hide a track or a view, or screenshot with fullPage: true`
+            ? `everything shrinkable is at its floor (${MIN_FIT_HEIGHT} px, or a view's own where it keeps more) — hide a track or a view, or screenshot with fullPage: true`
             : 'still taller than the window after the settle — call jb.fitToWindow() again',
         }
       : {}),

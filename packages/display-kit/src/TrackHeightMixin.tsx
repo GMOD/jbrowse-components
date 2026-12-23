@@ -36,18 +36,37 @@ const SUBPIXEL_OVERFLOW = 0.5
 export default function TrackHeightMixin() {
   return types
     .model({})
-    .volatile((): { scrollTop: number; hostHeight: number | undefined } => ({
-      /**
-       * #volatile
-       */
-      scrollTop: 0,
-      /**
-       * #volatile
-       * The height a host draws the display at where it is not the slot's: a
-       * ring of the circular view sets its band. Never persisted.
-       */
-      hostHeight: undefined,
-    }))
+    .volatile(
+      (): {
+        scrollTop: number
+        hostHeight: number | undefined
+        fitHeight: number | undefined
+        heightHeld: boolean
+      } => ({
+        /**
+         * #volatile
+         */
+        scrollTop: 0,
+        /**
+         * #volatile
+         * The height a host draws the display at where it is not the slot's: a
+         * ring of the circular view sets its band. Never persisted.
+         */
+        hostHeight: undefined,
+        /**
+         * #volatile
+         * The most the window fit lets the display draw at, unset while its own
+         * height fits. Never persisted, so the slot keeps the height it asks for.
+         */
+        fitHeight: undefined,
+        /**
+         * #volatile
+         * A height set by hand since the display opened, which the window fit
+         * leaves alone.
+         */
+        heightHeld: false,
+      }),
+    )
     .views(self => ({
       /**
        * #getter
@@ -61,10 +80,23 @@ export default function TrackHeightMixin() {
       /**
        * #getter
        * The height the display lays itself out in: its host's where one sets
-       * it, else the slot's.
+       * it, else the slot's, no taller than the window fit allows.
        */
       get allottedHeight(): number {
-        return self.hostHeight ?? self.configuredHeight
+        return (
+          self.hostHeight ??
+          Math.min(self.configuredHeight, self.fitHeight ?? Infinity)
+        )
+      },
+      /**
+       * #getter
+       * Overridable hook: the height the display draws at with no window fit.
+       * Undefined for one that sizes itself or that a host sizes, which the
+       * fit then leaves alone. It must not read `fitHeight`, or the fit feeds
+       * back on itself.
+       */
+      get unfittedHeight(): number | undefined {
+        return self.hostHeight === undefined ? self.configuredHeight : undefined
       },
     }))
     .views(self => ({
@@ -133,10 +165,27 @@ export default function TrackHeightMixin() {
       },
       /**
        * #action
+       * Set by the view stack's window fit; undefined draws at the display's
+       * own height.
+       */
+      setFitHeight(height: number | undefined) {
+        self.fitHeight = height
+      },
+      /**
+       * #action
+       * Hand a height set by hand back to the window fit.
+       */
+      releaseHeight() {
+        self.heightHeld = false
+      },
+      /**
+       * #action
        */
       setHeight(displayHeight: number) {
         const height = Math.max(displayHeight, MIN_DISPLAY_HEIGHT)
         setConf(confNode(self), 'height', height)
+        self.heightHeld = true
+        self.fitHeight = undefined
         return height
       },
       /**
@@ -146,6 +195,8 @@ export default function TrackHeightMixin() {
         const oldHeight = self.height
         const newHeight = Math.max(oldHeight + distance, MIN_DISPLAY_HEIGHT)
         setConf(confNode(self), 'height', newHeight)
+        self.heightHeld = true
+        self.fitHeight = undefined
         return newHeight - oldHeight
       },
     }))
