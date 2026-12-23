@@ -59,7 +59,8 @@ export const tourSpecs: TourSpec[] = [
         say: 'Move the chr9 lane above peach, so each copy sits beside it',
       },
       { type: 'click', text: 'Lanes' },
-      { type: 'click', text: 'grape chr9' },
+      // by row, since the lane's own header reads the same
+      { type: 'click', selector: cascade('submenu', 'grape chr9') },
       { type: 'click', text: 'Move up' },
       { type: 'click', text: 'Move up' },
       { type: 'press', key: 'Escape' },
@@ -83,6 +84,8 @@ export const tourSpecs: TourSpec[] = [
       },
       { type: 'click', text: 'Lanes' },
       { type: 'click', text: 'One lane per copy' },
+      // the menu grows, which puts a lane's submenu under the pointer
+      { type: 'press', key: 'Escape' },
       ...leaveSubmenu,
       {
         type: 'delay',
