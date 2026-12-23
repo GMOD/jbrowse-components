@@ -101,7 +101,7 @@ Two haplotypes of your own need:
   and `_PATERNAL`, as above), compressed with `bgzip` and indexed with
   `samtools faidx` so the `.fai` and `.gzi` sit beside it
 - **One alignment** of the file against itself, as below, where `-X` leaves out
-  the self-alignments
+  the match of each contig to itself
 - **One synteny track** over it, with a `PAFAdapter` in place of the
   `ChainAdapter` and `assemblyNames` naming that one assembly twice
 
