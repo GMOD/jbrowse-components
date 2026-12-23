@@ -170,12 +170,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   ld_human: {
-    // The European block, which is the lower of the two lanes, right of its callout.
-    // The left third of the window is the pale flank.
+    // both lanes at LCT, each with its callout whole
     src: 'ld/lct_pooled_vs_panel.png',
     caption: 'Linkage disequilibrium around LCT for all 1000 Genomes populations and the European panel.',
-    band: [0.728, 0.954],
-    xband: [0.377, 0.603],
+    band: [0.445, 0.948],
+    xband: [0.148, 0.651],
     position: 'center',
   },
   bxd_qtl: {
@@ -252,12 +251,11 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   hic_structural_variants: {
-    // the K562 fusion wedge and the arrow into it, clear of the pills on the
-    // left
+    // the K562 fusion wedge with its callout whole
     src: 'hic/bcr_abl1_translocation.png',
     caption: 'GM12878 and K562 Hi-C at ABL1 and BCR.',
-    band: [0.6, 1],
-    xband: [0.31, 0.75],
+    band: [0.588, 0.99],
+    xband: [0.09, 0.59],
     position: 'center',
   },
   variant_interpretation: {
@@ -278,13 +276,13 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     position: 'center',
   },
   genomes_proteins: {
-    // The structure itself, the Mol* canvas right of the genome and alignment:
-    // the folded ribbon is the one card in the set that isn't a genome browser.
+    // the structure with its callout whole, beside a strip of the genome and
+    // alignment it is linked to
     src: 'protein/protein_browser_tp53.png',
     caption:
       'TP53 residue R248 in the genomes.jbrowse.org protein browser, with a P53 family alignment and the 3KMD structure.',
-    band: [0.22, 0.58],
-    xband: [0.62, 0.97],
+    band: [0.255, 0.745],
+    xband: [0.455, 0.985],
   },
   protein_variants_sickle_cell: {
     // panel C: Val6 in the next molecule's pocket
