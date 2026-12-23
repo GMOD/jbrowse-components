@@ -130,6 +130,29 @@ test('the circle and the linear synteny view open each other with their color', 
   expect(back.colorField).toBe('strand')
 }, 60000)
 
+test('a ribbon track with an inline config goes along to the linear synteny view', async () => {
+  const session = sessionWithTracks()
+  const view = await circle(session, { autoDiagonalize: false })
+  await view.launchTrack('inline', {
+    inlineConf: {
+      type: 'SyntenyTrack',
+      trackId: 'inline',
+      name: 'inline',
+      assemblyNames: ['B', 'A'],
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    },
+  })
+  view.openInLinearSyntenyView()
+  const linear = await viewOfType(session, 'LinearSyntenyView')
+  linear.setWidth(800)
+  await when(() => linear.views.length === 2 && !linear.pendingLaunch, {
+    timeout: 30000,
+  })
+  expect(
+    linear.levels[0].tracks.map((t: any) => t.configuration.trackId),
+  ).toEqual(['inline'])
+}, 60000)
+
 test('the dotplot opens a circle of its two genomes with its color', async () => {
   const session = sessionWithTracks()
   const dotplot = await session.launchView('DotplotView', {
@@ -138,7 +161,7 @@ test('the dotplot opens a circle of its two genomes with its color', async () =>
     encoding: { color: 'target' },
   })
   dotplot.setWidth(800)
-  await when(() => dotplot.assemblyNames.length === 2, { timeout: 30000 })
+  await when(() => dotplot.tracks.length === 1, { timeout: 30000 })
   dotplot.openInCircularSyntenyView()
   const view = (await viewOfType(session, 'CircularView')) as CircularViewModel
   view.setWidth(800)
@@ -155,7 +178,7 @@ test('a dotplot on its default color opens a circle by chromosome', async () => 
     tracks: ['aln'],
   })
   dotplot.setWidth(800)
-  await when(() => dotplot.assemblyNames.length === 2, { timeout: 30000 })
+  await when(() => dotplot.tracks.length === 1, { timeout: 30000 })
   dotplot.openInCircularSyntenyView()
   const view = (await viewOfType(session, 'CircularView')) as CircularViewModel
   expect(view.colorField).toBe('query')

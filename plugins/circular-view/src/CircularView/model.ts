@@ -56,6 +56,7 @@ import {
   carriedSyntenySettings,
   colorByMenuItems,
   colorByMenuTargetFor,
+  hasInlineConfig,
   identityFadeMenuItem,
   installAutoFadeLatch,
   isSyntenyTrack,
@@ -1548,7 +1549,13 @@ function stateModelFactory(pluginManager: PluginManager) {
         void session.launchView('LinearSyntenyView', {
           views: [row(first), row(second)],
           tracks: [
-            self.syntenyTracks().map(track => track.configuration.trackId),
+            self
+              .syntenyTracks()
+              .map(track =>
+                hasInlineConfig(track)
+                  ? getSnapshot(track.configuration)
+                  : track.configuration.trackId,
+              ),
           ],
           autoDiagonalize: first !== second,
           ...carriedSyntenySettings(self),
