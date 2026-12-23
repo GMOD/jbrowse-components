@@ -298,14 +298,20 @@ session stores each edit as an override of the track's config:
 
 <Figure caption="Track actions → Settings in the track menu." src="/img/edit_track_settings.png" />
 
-The form shows the track's name, description, category and data files, and the
-settings of the display this view draws. What the display draws (color,
-grouping, filters) is under the track menu's **Advanced → Edit plot...**.
+The panel opens on the track's name, description, category and files. A name,
+description or category changes the track as you edit it, and a changed file
+waits for **Apply**, so a data file and its index change together.
 
 - **Reset button:** returns a field to the track's config.
-- **Edit as JSON...** edits every setting as `config.json` writes it. A key the
-  track does not take is refused under the text.
-- **Reset track settings** in the track menu reverts to the underlying config.
+- **More settings** holds the track's other settings, such as the column names
+  of a BED file, and those of the display this view draws, such as its height.
+- **Edit as JSON...**, at the end of **More settings**, edits every setting as
+  `config.json` writes it. A key the track does not take is refused under the
+  text.
+
+What the display draws (color, grouping, filters) is under the track menu's
+**Advanced → Edit plot...**. **Reset track settings** in the track menu reverts
+every edit to the underlying config.
 
 To write a change into `config.json` as the default for everyone, see
 [](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu).

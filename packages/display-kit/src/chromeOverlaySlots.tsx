@@ -11,7 +11,7 @@ import type { DisplayChromeOverlays } from '@jbrowse/display-ui'
 export interface ErrorSource {
   error: unknown
   reload: () => void
-  /** the display whose settings section "All settings..." opens expanded */
+  /** the display whose settings "Track settings..." offers */
   configuration?: { displayId: string }
 }
 

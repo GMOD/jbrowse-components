@@ -81,7 +81,7 @@ export function fileFixAction(model: ErrorSource) {
                     model.reload()
                   }
                 },
-                onAllSettings: openSettings,
+                onTrackSettings: openSettings,
                 handleClose,
               },
             ])

@@ -98,10 +98,10 @@ the supported formats and index types. Plugins add further formats; see the
 ### Editing a track
 
 In a Linear Genome View, click "Select tracks". Each track's three-dot (...)
-menu has a "Settings" button that opens the configuration editor. Edits apply
-live and are held in your session, where undo and **Reset track settings** reach
-them. **Admin → Save track settings to config** writes them into the config file
-every visitor is served.
+menu has a "Settings" button that opens the track's name, category, files and
+other settings. Edits are held in your session, where undo and **Reset track
+settings** reach them. **Admin → Save track settings to config** writes them
+into the config file every visitor is served.
 
 ## Setting a default session
 

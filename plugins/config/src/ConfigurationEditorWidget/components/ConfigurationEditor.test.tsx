@@ -6,7 +6,7 @@ import {
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { types } from '@jbrowse/mobx-state-tree'
 import { ThemeProvider } from '@mui/material'
-import { fireEvent, render, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 
 import ConfigurationEditor from './ConfigurationEditor.tsx'
 
@@ -237,11 +237,17 @@ function renderEditor(
   )
 }
 
-test('the form holds the track, its data and the displayed display, and no more', () => {
-  const { queryByLabelText, getByText } = renderEditor(trackConfig(), 't1-a')
-  expect(queryByLabelText('name')).toBeTruthy()
-  expect(getByText('Data')).toBeTruthy()
-  expect(getByText('index')).toBeTruthy()
+test('a track opens on its name and files, with the rest behind More settings', () => {
+  const { queryByLabelText, queryByText, getByText } = renderEditor(
+    trackConfig(),
+    't1-a',
+  )
+  expect(queryByLabelText('Name')).toBeTruthy()
+  expect(getByText('Index file')).toBeTruthy()
+  expect(queryByText('Display: TestDisplay')).toBeNull()
+  expect(queryByText('Edit as JSON...')).toBeNull()
+
+  fireEvent.click(getByText('More settings'))
   expect(getByText('Display: TestDisplay')).toBeTruthy()
   expect(queryByLabelText('height')).toBeTruthy()
   // advanced, nested outside the adapter, a plot setting, another display
@@ -251,13 +257,146 @@ test('the form holds the track, its data and the displayed display, and no more'
   expect(queryByLabelText('rowHeight')).toBeNull()
 })
 
+test("a track's files change together, on Apply", () => {
+  const target = trackConfig()
+  const { getAllByTestId, getByText, queryByText } = renderEditor(target)
+  const urls = () =>
+    getAllByTestId('urlInput').map(i => (i as HTMLInputElement).value)
+  const edit = (i: number, value: string) => {
+    fireEvent.change(getAllByTestId('urlInput')[i]!, { target: { value } })
+  }
+  const stored = () => [
+    target.adapter.location,
+    target.adapter.index.indexLocation,
+  ]
+  expect(queryByText('Apply')).toBeNull()
+  edit(0, '/y.bam')
+  fireEvent.click(getByText('Cancel'))
+  expect(urls()).toEqual(['/x.bam', '/x.bam.bai'])
+
+  edit(0, '/y.bam')
+  edit(1, '/y.bam.bai')
+  expect(stored()).toMatchObject([{ uri: '/x.bam' }, { uri: '/x.bam.bai' }])
+  fireEvent.click(getByText('Apply'))
+  expect(stored()).toMatchObject([{ uri: '/y.bam' }, { uri: '/y.bam.bai' }])
+  expect(queryByText('Apply')).toBeNull()
+})
+
+test('a track with no file keeps its data settings in view', () => {
+  const NoFileTrack = ConfigurationSchema(
+    'NoFileTrack',
+    {
+      adapter: ConfigurationSchema('WindowAdapter', {
+        window: { type: 'number', defaultValue: 100 },
+      }),
+    },
+    { explicitIdentifier: 'trackId', closed: true },
+  )
+  const { getByLabelText } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <ConfigurationEditor
+        model={{
+          target: NoFileTrack.create({ trackId: 'gc' }, { pluginManager }),
+        }}
+      />
+    </ThemeProvider>,
+  )
+  expect(getByLabelText('window')).toBeTruthy()
+})
+
+// a track in `Variants`, in a session whose other tracks use `inUse`
+function renderCategory(inUse: string[][] = []) {
+  const manager = new PluginManager([]).createPluggableElements()
+  manager.configure()
+  const target = ConfigurationSchema(
+    'CategoryTrack',
+    { category: { type: 'stringArray', defaultValue: ['Variants'] } },
+    { explicitIdentifier: 'trackId', closed: true },
+  ).create({ trackId: 'c' }, { pluginManager: manager })
+  manager.rootModel = {
+    session: { tracks: [target, ...inUse.map(category => ({ category }))] },
+  } as unknown as typeof manager.rootModel
+  const { getByLabelText, getByRole } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <ConfigurationEditor model={{ target }} />
+    </ThemeProvider>,
+  )
+  const field = getByLabelText('Category') as HTMLInputElement
+  act(() => {
+    field.focus()
+  })
+  return {
+    field,
+    stored: () => [...readConfObject(target, 'category')],
+    type: (value: string) => {
+      fireEvent.change(field, { target: { value } })
+    },
+    pick: (label: string) => {
+      // an accessible name is trimmed
+      fireEvent.click(getByRole('option', { name: label.trim() }))
+    },
+    leave: () => {
+      act(() => {
+        field.blur()
+      })
+    },
+  }
+}
+
+test('a category is written whole, when the field is left', () => {
+  const { type, leave, stored } = renderCategory()
+  type('Alignments > RNA-seq')
+  expect(stored()).toEqual(['Variants'])
+  leave()
+  expect(stored()).toEqual(['Alignments', 'RNA-seq'])
+})
+
+test('picking the category the track already has drops what was typed', () => {
+  const { field, type, pick, leave, stored } = renderCategory()
+  type('V')
+  pick('Variants')
+  expect(field.value).toBe('Variants')
+  leave()
+  expect(stored()).toEqual(['Variants'])
+})
+
+test('Escape drops what was typed in the category', () => {
+  const { field, type, leave, stored } = renderCategory()
+  type('V')
+  fireEvent.keyDown(field, { key: 'Escape' })
+  expect(field.value).toBe('Variants')
+  leave()
+  expect(stored()).toEqual(['Variants'])
+})
+
+test('a picked category is written as the other track spells it', () => {
+  const inUse = [[' Pinned'], ['Signal > noise', 'RNA']]
+  for (const [i, typed] of ['Pin', 'noise'].entries()) {
+    const { type, pick, stored } = renderCategory(inUse)
+    type(typed)
+    pick(inUse[i]!.join(' > '))
+    expect(stored()).toEqual(inUse[i])
+    cleanup()
+  }
+})
+
+test('an emptied category is written when the field is left', () => {
+  const { type, leave, stored } = renderCategory()
+  type('')
+  expect(stored()).toEqual(['Variants'])
+  leave()
+  expect(stored()).toEqual([])
+})
+
 test('opened from no view, the form shows no display', () => {
-  const { queryByText } = renderEditor(trackConfig())
+  const { queryByText, getByText } = renderEditor(trackConfig())
+  fireEvent.click(getByText('More settings'))
   expect(queryByText(/^Display:/)).toBeNull()
 })
 
 function openJson(target: ReturnType<typeof trackConfig>) {
   const result = renderEditor(target, 't1-a')
+  fireEvent.click(result.getByText('More settings'))
   fireEvent.click(result.getByText('Edit as JSON...'))
   const field = result.getByTestId('settingsJson') as HTMLTextAreaElement
   const apply = within(result.getByRole('dialog')).getByText('Apply')
@@ -294,17 +433,18 @@ test('the JSON editor refuses an undeclared key and a new trackId', () => {
 test("with a base, a slot's reset returns to the base's value, not the default", () => {
   const base = trackConfig()
   const target = trackConfig()
-  const { getByLabelText, queryAllByLabelText } = render(
+  const { getByLabelText, getByText, queryAllByLabelText } = render(
     <ThemeProvider theme={createJBrowseTheme()}>
       <ConfigurationEditor
         model={{ target, base, expandedDisplayId: 't1-a' }}
       />
     </ThemeProvider>,
   )
+  fireEvent.click(getByText('More settings'))
   // "Reads" differs from the schema default but is what the base holds
   const reset = "Reset to the track's config"
   expect(queryAllByLabelText(reset)).toHaveLength(0)
-  fireEvent.change(getByLabelText('name'), { target: { value: 'Edited' } })
+  fireEvent.change(getByLabelText('Name'), { target: { value: 'Edited' } })
   fireEvent.change(getByLabelText('height'), { target: { value: '300' } })
   expect(queryAllByLabelText(reset)).toHaveLength(2)
   fireEvent.click(queryAllByLabelText(reset)[0]!)
@@ -355,6 +495,7 @@ test('the JSON leaves out a display the track fills in, and keeps one it would n
       <ConfigurationEditor model={{ target }} />
     </ThemeProvider>,
   )
+  fireEvent.click(getByText('More settings'))
   fireEvent.click(getByText('Edit as JSON...'))
   const printed = JSON.parse(
     (getByTestId('settingsJson') as HTMLTextAreaElement).value,

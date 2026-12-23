@@ -84,7 +84,7 @@ test("a field's reset returns it to the track's config.json entry", async () => 
   const reset = "Reset to the track's config"
   expect(queryAllByLabelText(editor, reset)).toHaveLength(0)
 
-  fireEvent.change(getByLabelText(editor, 'name'), {
+  fireEvent.change(getByLabelText(editor, 'Name'), {
     target: { value: 'Edited name' },
   })
   await waitFor(() => {
@@ -92,7 +92,7 @@ test("a field's reset returns it to the track's config.json entry", async () => 
   }, delay)
 
   fireEvent.click(getByLabelText(editor, reset))
-  expect(getByLabelText(editor, 'name')).toHaveValue('GFF3Tabix genes')
+  expect(getByLabelText(editor, 'Name')).toHaveValue('GFF3Tabix genes')
   expect(queryAllByLabelText(editor, reset)).toHaveLength(0)
   await waitFor(() => {
     expect(session.trackConfigDeltas.gff3tabix_genes?.name).toBeUndefined()
