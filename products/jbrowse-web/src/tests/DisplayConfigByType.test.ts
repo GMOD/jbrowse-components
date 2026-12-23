@@ -92,3 +92,35 @@ test('an edit over displayDefaults is kept in the session', async () => {
     },
   })
 })
+
+test.each([
+  ['no display', []],
+  ['a display its config lacks', [{ type: 'LinearBasicDisplay' }]],
+  [
+    'an unknown id on a display its config lacks',
+    [{ type: 'LinearBasicDisplay', configuration: 'nope' }],
+  ],
+  [
+    'a second display its config lacks',
+    [{ type }, { type: 'LinearBasicDisplay' }],
+  ],
+])(
+  'a track opened with %s is dropped with a notice',
+  async (_name, displays) => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const { session, view } = await openTrack(byDefaults, { displays })
+    expect(view.tracks).toHaveLength(0)
+    expect(session.snackbarMessages.map(m => m.message)).toEqual([
+      `Removed 1 track that could not be loaded: ${trackId}`,
+    ])
+    error.mockRestore()
+  },
+)
+
+test('a display carrying its config inline is kept', async () => {
+  const inlineConf = { type: 'LinearBasicDisplay', displayId: 'placeholderId' }
+  const { view } = await openTrack(byDefaults, {
+    displays: [{ type: 'LinearBasicDisplay', configuration: inlineConf }],
+  })
+  expect(view.tracks).toHaveLength(1)
+})

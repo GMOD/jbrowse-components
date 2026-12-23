@@ -1,5 +1,6 @@
 import { getContainingView, getEnv, getSession } from '@jbrowse/core/util'
 import {
+  resolveDisplayConf,
   shownTrackSnapshot,
   toTrackConfigEntry,
   trackDisplayChoice,
@@ -20,6 +21,7 @@ import {
 } from '@jbrowse/mobx-state-tree'
 import { runInAction } from 'mobx'
 
+import type { TrackConfigNode } from '@jbrowse/core/pluggableElementTypes/models'
 import type {
   IAnyStateTreeNode,
   IAnyType,
@@ -249,12 +251,12 @@ function retypedTrack(
 }
 
 // Cleans a freshly-loaded session in place by dropping any array/map element
-// that can't be hydrated — e.g. an open track whose `configuration` reference
-// resolves to a dangling id or a structurally-invalid config and throws when
-// read. Dropping keeps the invariant that the open set only ever holds usable
-// tracks (matching the open/add paths, which refuse invalid configs), so
-// downstream code never has to defend against a track whose config access
-// throws. Returns the dropped nodes so the caller can tell the user which
+// that can't be hydrated or drawn — e.g. an open track whose `configuration`
+// reference resolves to a dangling id or a structurally-invalid config and
+// throws when read. Dropping keeps the invariant that the open set only ever
+// holds usable tracks (matching the open/add paths, which refuse invalid
+// configs), so downstream code never has to defend against a track whose config
+// access throws. Returns the dropped nodes so the caller can tell the user which
 // tracks went missing. Given `retyped`, a dropped track whose config changed
 // type goes there instead, for the caller to put back.
 //
@@ -332,11 +334,16 @@ export function filterSessionInPlace(
       // the track itself, and recursing past it would eagerly instantiate child
       // state models (displays) and run their afterAttach before the view is
       // measured. That throws on view.width and would be misread as an invalid
-      // node, dropping a valid track. Display configs resolve through their own
-      // safety net (the track config's preProcessSnapshot injects a stub
-      // display per registered type).
+      // node, dropping a valid track. So its displays are checked off the
+      // snapshot.
       if ('configuration' in properties) {
-        void node.configuration
+        const { configuration } = node
+        if ('displays' in properties) {
+          assertDisplaysResolve(
+            configuration as TrackConfigNode,
+            getSnapshot<{ displays: ShownDisplaySnapshot[] }>(node).displays,
+          )
+        }
       } else {
         for (const [pname, ptype] of Object.entries(properties)) {
           filterSessionInPlace(node[pname], ptype, dropped, retyped)
@@ -345,6 +352,27 @@ export function filterSessionInPlace(
     }
   }
   return dropped
+}
+
+interface ShownDisplaySnapshot {
+  type: string
+  configuration?: unknown
+}
+
+// A display that finds no config throws while rendering, and so does a linear
+// view reading a track that has no display.
+function assertDisplaysResolve(
+  conf: TrackConfigNode,
+  shown: ShownDisplaySnapshot[],
+) {
+  if (shown.length === 0) {
+    throw new Error(`Track "${conf.trackId}" lists no displays`)
+  }
+  for (const { type, configuration } of shown) {
+    if (typeof configuration !== 'object') {
+      resolveDisplayConf(conf, type, configuration)
+    }
+  }
 }
 
 function retypedTrackOrLog(
