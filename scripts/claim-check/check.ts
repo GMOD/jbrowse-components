@@ -78,12 +78,14 @@ function readBack(table: FeatureTable, field: string, read: string) {
   return out
 }
 
+function namedGroups(claim: Claim) {
+  return claim.type === 'presence'
+    ? [...claim.present, ...claim.absent, ...(claim.only ?? [])]
+    : claim.groups.map(g => g.name)
+}
+
 function namedRows(claim: Claim) {
-  const named =
-    claim.type === 'presence'
-      ? [...claim.present, ...claim.absent, ...(claim.only ?? [])]
-      : claim.groups.map(g => g.name)
-  return [...new Set(named.flatMap(name => rowsOf(claim, name)))]
+  return [...new Set(namedGroups(claim).flatMap(name => rowsOf(claim, name)))]
 }
 
 function round(value: number) {
@@ -114,6 +116,17 @@ export function checkClaim(
 ): Verdict {
   if (observation.refused !== undefined) {
     return { verdict: 'not-checkable', reason: observation.refused }
+  }
+  // An empty member list passes every test below without naming a row, which
+  // is a claim that asserts nothing while reading as one that does.
+  const unpeopled = namedGroups(claim).filter(
+    name => rowsOf(claim, name).length === 0,
+  )
+  if (unpeopled.length > 0) {
+    return {
+      verdict: 'not-checkable',
+      reason: `the claim names ${listed(unpeopled)} and gives the group no rows`,
+    }
   }
   const { field, flatten } = claim.scope.rows
   const head: TransformStep[] = flatten

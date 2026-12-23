@@ -19,8 +19,8 @@ import type { Feature } from '../../packages/core/src/util/simpleFeature.ts'
  * Which rows the claim is about, and where a row's name is read.
  *
  * `flatten` names a record-valued field fanned out before anything else, each
- * entry's key written to `field` — a VCF record's `genotypes` becomes one row
- * per sample, as the grammar's `flatten` step spells it.
+ * entry's key written to `field`, as the grammar's `flatten` step spells it —
+ * a VCF record's `samples` becomes one row per sample.
  *
  * `members` maps a group the sentence names to the rows it covers, for a label
  * that is not a row value. A samplesTsv column (`clade`) is row metadata and

@@ -336,3 +336,22 @@ test('only is not confirmed by a window where nothing carries', () => {
     'no row over chr1:1-1000 holds the feature, so the window cannot tell the claimed absence from a read that found nothing',
   )
 })
+
+test('a group given no rows is not-checkable', () => {
+  const out = check(
+    {
+      ...presence,
+      scope: {
+        ...presence.scope,
+        rows: { field: 'sample', members: { clade: [] } },
+      },
+      present: ['clade'],
+      absent: [],
+    },
+    [pav('b1', 'present')],
+  )
+  expect(out).toMatchObject({
+    verdict: 'not-checkable',
+    reason: 'the claim names clade and gives the group no rows',
+  })
+})
