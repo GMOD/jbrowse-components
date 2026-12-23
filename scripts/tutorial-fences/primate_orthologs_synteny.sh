@@ -13,17 +13,6 @@ bornean GCF_028885625.2
 siamang GCF_028878055.3
 macaque GCF_049350105.2'
 
-# `mostly_same <mine> <published>` passes when 19 in 20 rows of each table are in
-# the other. NCBI has annotated some of the genomes again since the demo's build
-mostly_same() {
-  local shared
-  shared=$(comm -12 <(sort "$1") <(sort "$2") | wc -l)
-  wc -l "$1" "$2"
-  echo "$shared shared"
-  [ $((shared * 20)) -ge $(($(wc -l <"$1") * 19)) ]
-  [ $((shared * 20)) -ge $(($(wc -l <"$2") * 19)) ]
-}
-
 check_primates() {
   local name acc gff
   cut -d' ' -f2 <<<"$PRIMATES" >accessions.txt
@@ -44,9 +33,10 @@ check_primates() {
   [ "$(cat printed)" = "$(cut -d' ' -f1 <<<"$PRIMATES" | paste -sd' ')" ]
   curl -fsS "$DEMO/primate_orthologs/primates.blocks.gz" | zcat >published.blocks
   zcat primates.blocks.gz >mine.blocks
-  mostly_same mine.blocks published.blocks
-  # human's alternate loci, which NC_ leaves out, would give IRF7 a second row and
-  # VPS52, with a copy on six of them, none
+  # NCBI has annotated some of the genomes again since the demo's build
+  mostly_same mine.blocks published.blocks 95
+  # human's alternate loci, which NC_ leaves out, would give IRF7 a second row and,
+  # with six more copies of VPS52, leave human out of its row
   for name in TP53 IRF7 VPS52; do
     grep "^$name"$'\t' mine.blocks
     diff <(grep -P "\b$name\b" published.blocks) <(grep -P "\b$name\b" mine.blocks)
@@ -101,10 +91,10 @@ check_ecoli() {
     const at = "MG1655 Sakai CFT073 Sflexneri_301".split(" ").map(s => names.indexOf(s) + 1)
     assert.ok(at.every((c, i) => c > (at[i - 1] ?? 0)))
     console.log(at.join())')
-  curl -fsS "$DEMO/ecoli_orthologs/ecoli.blocks.gz" | zcat | cut -f"$columns" >published.blocks
+  curl -fsS "$DEMO/ecoli_orthologs/ecoli.blocks.gz" | zcat | cut -f"$columns" |
+    awk -F'\t' '{ n = 0; for (i = 1; i <= NF; i++) n += $i != "." } n > 1' >published.blocks
   # with 40 more strains to go through, --merge-cited joins a few more there
-  comm -12 <(sort -u ecoli.blocks) <(sort -u published.blocks) | wc -l | tee shared
-  [ $(($(cat shared) * 10)) -ge $(($(sort -u ecoli.blocks | wc -l) * 9)) ]
+  mostly_same ecoli.blocks published.blocks 90
   # --merge-cited: the gene K-12 calls gnd is gndA in CFT073
   grep -xP 'gnd\tgnd\tgndA\tgnd' ecoli.blocks
   # --pseudogenes keeps wbbL, and --unnamed keeps the locus tags out of the table

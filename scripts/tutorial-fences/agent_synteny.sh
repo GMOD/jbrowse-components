@@ -2,26 +2,17 @@
 # The commands of tutorials/agent_synteny.md, on the 2R and X regions the page
 # opens. The two whole genomes take minutes and 9 GB of memory to align
 
-# `arms <accession> <name:start-end>...` writes those stretches of a GenArk
-# genome, with N before each, so its coordinates are the whole arm's
-arms() {
-  local at name start end
-  for at in "${@:2}"; do
-    name=${at%:*} start=${at#*:} end=${at#*-}
-    start=${start%-*}
-    twoBitToFa "https://hgdownload.soe.ucsc.edu/hubs/${1:0:3}/${1:4:3}/${1:7:3}/${1:10:3}/$1/$1.2bit:$name:$((start - 1))-$end" "$name.stretch"
-    echo ">$name"
-    { head -c "$((start - 1))" /dev/zero | tr '\0' N
-      tail -n +2 "$name.stretch" | tr -d '\n'; } | fold -w 60
-    echo
-  done
-}
-
 check_align() {
   npm_tools @jbrowse/cli@next
-  # the windows of the two figures
-  arms GCF_016746395.2 NC_052521.2:1-1800000 NC_052525.2:8100000-8950000 | gzip >sim.fa.gz
-  arms GCF_004382145.1 NC_046668.1:1600000-3700000 NC_046672.1:8330000-9180000 | gzip >mau.fa.gz
+  # the windows of the two figures, simulans' and mauritiana's
+  {
+    at_own_place NC_052521.2 NC_052521.2 1 1800000
+    at_own_place NC_052525.2 NC_052525.2 8100000 8950000
+  } | gzip >sim.fa.gz
+  {
+    at_own_place NC_046668.1 NC_046668.1 1600000 3700000
+    at_own_place NC_046672.1 NC_046672.1 8330000 9180000
+  } | gzip >mau.fa.gz
   run_fence 'minimap2 -t 8 -cx asm20'
   run_fence 'jbrowse make-pif sim_vs_mau.paf'
   # simulans is the query, whose alignments the index finds under its own names

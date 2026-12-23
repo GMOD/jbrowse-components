@@ -21,7 +21,7 @@ check_align() {
   # 19 in 20 reads lie where the hosted BAM has them, gaps and all
   places() {
     samtools view -F 0x904 "$1" | awk -v OFS='\t' -v paired="$2" '{ n = $1
-      if (paired) n = n (and($2, 64) ? "/1" : "/2")
+      if (paired) n = n (int($2 / 64) % 2 ? "/1" : "/2")
       print n, $3, $4, $6 }' | sort
   }
   places rna.bam 1 >mine

@@ -18,7 +18,8 @@ check_vep() {
   [ -s stops.vcf.gz.tbi ]
   bcftools query -f '%POS\t%REF\t%ALT\n' stops.vcf.gz >mine
   with_stop CSQ calls.vcf.gz | cmp - mine
-  # the page's two, p.Tyr3308Ter from either base and p.Lys3326Ter
+  # the page's two: p.Tyr3308Ter, by the G of a record that lists a synonymous T
+  # as well, and p.Lys3326Ter
   grep -xP '32972574\tC\tG,T' mine
   grep -xP '32972626\tA\tT' mine
 }

@@ -8,12 +8,7 @@ GRAPE=https://jbrowse.org/demos/grape_peach_cacao
 # `species <name> <assembly> <chrom> <start> <end>` writes name.fa, with N before
 # the stretch, and name.gff3
 species() {
-  local acc=${2:0:15}
-  twoBitToFa "https://hgdownload.soe.ucsc.edu/hubs/${acc:0:3}/${acc:4:3}/${acc:7:3}/${acc:10:3}/$acc/$acc.2bit:$3:$(($4 - 1))-$5" "$1.stretch"
-  { echo ">$3"
-    { head -c "$(($4 - 1))" /dev/zero | tr '\0' N
-      tail -n +2 "$1.stretch" | tr -d '\n'; } | fold -w 60
-    echo; } >"$1.fa"
+  at_own_place "$3" "$3" "$4" "$5" >"$1.fa"
   # a gene past either end leaves with its transcripts, whose rows follow it
   ncbi "$2" genomic.gff | awk -F'\t' -v c="$3" -v s="$4" -v e="$5" '
     /^##gff-version/ { print }
@@ -46,18 +41,16 @@ check_mcscan() {
   done
 
   run_fence 'jcvi.compara.synteny screen'
-  # both ways, 19 in 20 gene pairs are the published ones: a gene's best match
-  # can lie outside the stretch
+  # nearly the published gene pairs, since a gene's best match can lie outside
+  # the stretch
   pairs() {
     awk 'FILENAME ~ /bed$/ { mine[$4] = 1; next } $1 in mine && $2 in mine { print $1, $2 }' \
       grape.bed peach.bed "$1" | sort -u
   }
   pairs grape.peach.anchors >mine
   pairs published.anchors >published
-  wc -l mine published
-  comm -12 mine published | wc -l | tee shared
-  [ "$(cat shared)" -gt 400 ]
-  [ $(($(cat shared) * 20)) -ge $(($(wc -l <published) * 19)) ]
+  [ "$(wc -l <published)" -gt 400 ]
+  mostly_same mine published 95
   # so are the ends, size and strand of the two blocks that lie inside it whole
   comm -12 <(sort grape.peach.anchors.simple) <(sort published.simple) | tee blocks
   [ "$(wc -l <blocks)" -ge 2 ]

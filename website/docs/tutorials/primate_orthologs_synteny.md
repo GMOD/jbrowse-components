@@ -98,7 +98,8 @@ per genome under the name its column will take:
 
 ```bash
 # NC_ keeps the assembled chromosomes; human's alternate loci repeat genes, which
-# would give IRF7 two rows and drop VPS52, a gene with six more copies there
+# would give IRF7 two rows and leave human out of the row of VPS52, a gene with
+# six more copies there
 awk '/^#/ || /^NC_/' ncbi_dataset/data/GCF_000001405.40/genomic.gff | gzip > human.gff.gz
 ```
 

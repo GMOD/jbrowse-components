@@ -258,6 +258,15 @@ same_changes() {
   done
 }
 
+# `mostly_same <mine> <published> <percent>` passes when that share of each file's
+# different lines is in the other
+mostly_same() {
+  comm <(sort -u "$1") <(sort -u "$2") | awk -F'\t' -v pct="$3" '
+    { if ($1 != "") mine++; else if ($2 != "") published++; else both++ }
+    END { print both + 0, "in both,", mine + 0, "in one and", published + 0, "in the other"
+      exit !(both && 100 * both >= pct * (both + mine) && 100 * both >= pct * (both + published)) }'
+}
+
 # `gene_rows <locus> <assembly> <file>` writes an assembly's stretch of a locus of
 # build_species_gene_rows.sh, whose header keeps the stretch's place on the contig
 gene_rows() {
