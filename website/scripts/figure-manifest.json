@@ -587,7 +587,7 @@
   },
   "desktop-quickstart": {
     "name": "desktop-quickstart",
-    "type": "manual",
+    "type": "desktop",
     "docs": ["docs/quickstart_desktop.md"]
   },
   "display_autoruns": {
