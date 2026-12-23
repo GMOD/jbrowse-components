@@ -21,16 +21,17 @@ const EXTENSIONS: Record<string, string> = {
 export function runnableFences(markdown: string) {
   const lines = markdown.split('\n')
   const fences: TutorialFence[] = []
-  let excluded = false
+  let generated = false
+  let reproduce = false
   let previous: { fence: TutorialFence; end: number } | undefined
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!
     if (line.includes('BEGIN GENERATED')) {
-      excluded = true
+      generated = true
     } else if (line.includes('END GENERATED')) {
-      excluded = false
+      generated = false
     } else if (line.startsWith('## ')) {
-      excluded = line === '## Reproduce it end to end'
+      reproduce = line === '## Reproduce it end to end'
     }
     const info = /^```(\S+.*)$/.exec(line)?.[1]
     if (info) {
@@ -40,7 +41,7 @@ export function runnableFences(markdown: string) {
       }
       const code = `${lines.slice(start + 1, i).join('\n')}\n`
       const ext = EXTENSIONS[info.split(' ')[0]!]
-      if (ext && !excluded) {
+      if (ext && !generated && !reproduce) {
         const fence = {
           id: `${start + 1}.${ext}`,
           line: start + 1,

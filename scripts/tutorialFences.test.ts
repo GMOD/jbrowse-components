@@ -26,6 +26,8 @@ count
 go()
 \`\`\`
 ## Reproduce it end to end
+<!-- BEGIN GENERATED CUTS -->
+<!-- END GENERATED CUTS -->
 \`\`\`bash
 bash build.sh
 \`\`\`
