@@ -16,11 +16,13 @@ fence() {
 }
 
 # Runs a shell fence, stopping at its first failed command or pipe stage. Under
-# a `text output` fence, what it prints must match, runs of spaces aside.
+# a `text output` fence, what it prints must match, runs of spaces aside. A sed
+# script after the text fills in a fence's <placeholders>.
 run_fence() {
   local file
   file=$(fence "$1")
-  bash -euo pipefail "$file" | tee printed
+  sed "${2:-}" "$file" >run.sh
+  bash -euo pipefail run.sh | tee printed
   [ ! -f "$file.expected" ] || diff -b "$file.expected" printed
 }
 
@@ -42,6 +44,12 @@ venv() {
 tools() {
   "${MAMBA_EXE:-micromamba}" create --yes --quiet --prefix "$PWD/tools" \
     -c conda-forge -c bioconda "$@"
+  export PATH=$PWD/tools/bin:$PATH
+}
+
+# npm packages a page has a reader install with -g
+npm_tools() {
+  npm install --global --silent --prefix "$PWD/tools" "$@"
   export PATH=$PWD/tools/bin:$PATH
 }
 
