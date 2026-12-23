@@ -21,6 +21,9 @@ tomato can also be big without them: Heinz 1706 has one copy.
 
 <Figure caption="SlKLUH, in red, in four tomato assemblies. An orange bar marks each copy of the repeat that holds it, and a gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/tomato_rows_fw32.png" />
 
+**Open or rebuild this view**, under the figure, opens it as the track **SlKLUH
+at fw3.2**.
+
 M82's assemblies disagree on the count, so short reads settle it. Alonge et al.
 found the duplication absent in wild _S. pimpinellifolium_, present in some
 cherry tomatoes and most big-fruited ones, and expressed about twice as high in
