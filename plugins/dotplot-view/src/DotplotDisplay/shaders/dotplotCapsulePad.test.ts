@@ -2,10 +2,9 @@
 // quad around the segment, and the fragment clips that quad to a capsule with an
 // antialiased edge. If the quad is smaller than the region the fragment would
 // shade, the rasterizer crops the AA ramp and the line ends on a hard edge —
-// aliased, and narrower than lineWidth asked for. Nothing else can catch that:
-// the shader isn't unit-testable and no browser suite exercises the GPU path.
+// aliased, and narrower than lineWidth asked for.
 //
-// So this mirrors vs_main's quad and fs_main's capsule SDF and asserts the
+// This mirrors vs_main's quad and fs_main's capsule SDF and asserts the
 // invariant the pair relies on: every point the fragment would give non-zero
 // coverage lies inside the polygon the vertex stage emitted.
 // SYNC: keep in step with capsule.slang's `capsuleCorner` pad and fs_main's ramp.

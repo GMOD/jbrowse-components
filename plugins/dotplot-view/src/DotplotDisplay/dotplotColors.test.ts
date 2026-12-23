@@ -144,13 +144,14 @@ describe('createDotplotColorFunction', () => {
 // CIGAR expansion, where one feature owns many segments.
 describe('computeDotplotColors', () => {
   const M = (len: number) => (len << 4) | 0
+  const D = (len: number) => (len << 4) | 2
 
   function twoFeatures(): DotplotRpcData {
     return fakeRpcData({
       p11: new Float64Array([0, 10_000]),
       p12: new Float64Array([300, 10_300]),
       p21: new Float64Array([0, 10_000]),
-      p22: new Float64Array([300, 10_300]),
+      p22: new Float64Array([200, 10_300]),
       strands: new Int8Array([1, -1]),
       starts: new Uint32Array(2),
       ends: new Uint32Array([300, 300]),
@@ -163,7 +164,7 @@ describe('computeDotplotColors', () => {
       refNameIds: new Uint32Array([0, 1]),
       mateRefNameDict: ['ctg1', 'ctg2'],
       mateRefNameIds: new Uint32Array([0, 1]),
-      cigarData: new Uint32Array([M(100), M(100), M(100), M(300)]),
+      cigarData: new Uint32Array([M(100), D(100), M(100), M(300)]),
       cigarOffsets: new Uint32Array([0, 3, 4]),
       totalFeatureCount: 2,
       skippedFeatureCount: 0,

@@ -6,11 +6,11 @@ import {
   cigarWalkBp2,
   cigarWalkRev1,
   cigarWalkRev2,
-  visitCigarPairedIndelSegments,
 } from '@jbrowse/cigar-utils'
 import { instanceLanesOf } from '@jbrowse/synteny-core'
 
 import { MIN_CIGAR_PX_WIDTH } from './dotplotCigarDetail.ts'
+import { visitStraightSegments } from './visitStraightSegments.ts'
 
 import type { DotplotInstanceData } from './dotplotRenderingBackendTypes.ts'
 import type { DotplotRpcData } from './types.ts'
@@ -97,8 +97,9 @@ function trimToCount(
 // how many ops it carries — the same pair of bounds `buildSyntenyGeometry`'s
 // `cigarBudget` takes the min of. Counting ops alone reserved a slot per op: one
 // 40Mb block with a 1M-op CIGAR across a 1400px axis asked for 1,000,001 slots
-// (37MB over the six lanes) to emit 1,399 segments, and a liftOver chain block
-// is exactly that shape.
+// (37MB over the six lanes) for a walk that closes 1,399, and a liftOver chain
+// block is exactly that shape. `visitStraightSegments` only joins what the walk
+// closes, so the bound holds for it too.
 //
 // Summed per feature rather than as one min over the totals, because that is the
 // tighter of the two and costs a loop over `count` reading lanes already in
@@ -203,7 +204,7 @@ export function buildLineSegments(
       // not above it: at whole-genome zoom nearly every feature takes the flat
       // branch below and has no CIGAR to start.
       const strand = strands[feature]!
-      visitCigarPairedIndelSegments(
+      visitStraightSegments(
         // a view, not a copy — the walk takes ArrayLike
         cigarData.subarray(cigarStart, cigarEnd),
         cigarWalkBp1(x1, x2, strand),

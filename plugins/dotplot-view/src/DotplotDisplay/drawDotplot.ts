@@ -65,14 +65,13 @@ export function drawDotplotInstances(
   const { x1, y1, x2, y2, colors, instanceCount } = geometry
 
   // Batch consecutive same-color segments into one path, flushing only when the
-  // packed color changes (same shape as Canvas2DManhattanRenderer). Runs are
-  // long in practice: every CIGAR segment of one alignment carries that
-  // alignment's color, and the common color-by modes resolve to a handful of
-  // distinct colors. Worth it twice over — on the Canvas2D fallback the
-  // per-segment strokeStyle write plus beginPath/stroke pair is the dominant
-  // cost at 10^5+ segments, and in vector SVG export SvgCanvas emits one <path>
-  // element per stroke() call, so batching divides the element count by the
-  // average run length.
+  // packed color changes. Runs are long in practice: every segment of one
+  // alignment carries that alignment's color, and the common color-by modes
+  // resolve to a handful of distinct colors. Worth it twice over — on the
+  // Canvas2D fallback the per-segment strokeStyle write plus beginPath/stroke
+  // pair is the dominant cost at 10^5+ segments, and in vector SVG export
+  // SvgCanvas emits one <path> element per stroke() call, so batching divides
+  // the element count by the average run length.
   //
   // Segments outside the plot are dropped: the fetch window is snapped and
   // padded well past the viewport, so most of a fetch is offscreen (87% on the
@@ -87,8 +86,8 @@ export function drawDotplotInstances(
   // LUT entries and every segment used to allocate its own
   // `rgba(...)`. A ramp is a 256-entry LUT, so this cache holds a few hundred
   // strings at most; per call rather than module-level, because the STRING (not
-  // the packed color, which is always opaque) carries `alpha` — keyed on abgr
-  // alone across calls it would hand back the previous slider stop's opacity.
+  // the packed color) carries the plot-wide `alpha`: keyed on abgr alone across
+  // calls it would hand back the previous slider stop's opacity.
   const cssByAbgr = new Map<number, string>()
   let currentAbgr: number | undefined
   const path = new CappedPath(ctx, 'stroke')

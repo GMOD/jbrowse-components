@@ -24,8 +24,8 @@ import type {
 //
 // What is dotplot's is below: the unpainted default (its conventional flat
 // black point rather than the ribbon's red match block) and the per-SEGMENT
-// expansion, since dotplot geometry is one line per CIGAR step where synteny's
-// is one instance per drawn tile.
+// expansion, since dotplot geometry is a line per straight run of matches and
+// per indel where synteny's is one instance per drawn tile.
 
 // Dotplot's own default, the one thing the shared switch takes as a parameter.
 const POINT_COLOR = cssColorToABGR(colorSchemes.default.pointColor)

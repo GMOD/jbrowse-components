@@ -67,10 +67,10 @@ export function segmentCigarOp(data: SegmentData, segmentIdx: number) {
 // how many of them have nothing more of the alignment drawn past them, or
 // undefined on an indel, whose hover names the operator instead.
 //
-// A segment is not that stretch on its own: the walk closes one every pixel, so
-// an alignment with no drawn indel at all is still a line of them. The stretch
-// is the run of match segments meeting end to start, which stops wherever the
-// walk drew an indel, or left one out and the next segment starts elsewhere.
+// A segment is not that stretch on its own: matches are one segment only as far
+// as they run straight (`visitStraightSegments`). The stretch is the run of
+// match segments meeting end to start, which stops wherever the walk drew an
+// indel, or left one out and the next segment starts elsewhere.
 interface SegmentData extends InstanceLanes {
   segmentOps: Uint8Array
   x1: Float64Array

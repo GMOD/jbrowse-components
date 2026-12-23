@@ -127,6 +127,9 @@ is watertight while Canvas2D antialiases each primitive independently.
   rounds each edge to a device row independently and skips the mark when both
   land on one, where Canvas2D's clip paints an antialiased sliver
   (`{top: 10.6, height: 0.3}` at dpr 1). Every other band edge agrees.
+- Dotplot: `drawDotplotInstances` strokes a run of same-colored alignments as
+  one path, so a crossing within the run draws at one alignment's opacity on
+  Canvas2D and in the export. The GPU blends each alignment, so it darkens there.
 - Synteny: `perpCoverage` measures a per-fragment width from the two edges'
   foreshortenings where `ribbonPerpWidth` measures the whole ribbon from its
   corners, each right for its own decision. So a ribbon thin only part way,

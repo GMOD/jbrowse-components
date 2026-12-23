@@ -7,8 +7,8 @@
 // The segment draws as render-core's `capsule`, matching Canvas2D's
 // lineCap:'round', so short alignments render as dots.
 //
-// Colors are pre-packed opaque ABGR; the plot-wide opacity slider is the
-// `alpha` uniform (DotplotDisplay/CLAUDE.md).
+// Colors are packed ABGR, each with its own alpha; the plot-wide opacity slider
+// is the `alpha` uniform.
 //! targets: wgsl, glsl
 //! coverage: analytic
 //! blend: premultiplied

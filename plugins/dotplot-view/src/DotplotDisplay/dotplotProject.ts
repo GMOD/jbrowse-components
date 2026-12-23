@@ -6,14 +6,14 @@
 // inverted, so a multiply), and on the vertical axis flip through the plot
 // height, because that axis lays out bottom-up.
 //
-// **The flip is the whole reason these are functions.** Three callers project
-// the same coordinates — `drawDotplotInstances`, `pickDotplotFeature`'s exact
-// test, and `DotplotDisplay.hoveredFeatureHighlight` — and the first two MUST
-// agree pixel for pixel, or the cursor picks an alignment other than the one it
-// is pointing at. An axis-typed name cannot forget to flip; a hand-written
-// `viewHeight - (…)` can, and can be written on the wrong axis. Same reason
-// `syntenyRibbonPath.ts` exists on the synteny side, so that "drawn" and
-// "pickable" cannot answer differently.
+// **The flip is the whole reason these are functions.** Everything that puts
+// these coordinates on screen projects through them: the Canvas2D painter, the
+// mark's uniforms and its hit test, the hover restroke and `dotplotTables`.
+// Drawing and picking MUST agree pixel for pixel, or the cursor picks an
+// alignment other than the one it is pointing at. An axis-typed name cannot
+// forget to flip; a hand-written `viewHeight - (…)` can, and can be written on
+// the wrong axis. Same reason `syntenyRibbonPath.ts` exists on the synteny side,
+// so that "drawn" and "pickable" cannot answer differently.
 //
 // Primitives, not a transform object, and that is measured rather than assumed:
 // `benches/cumBpProjection.bench.ts` A/Bs this shape against the two that read

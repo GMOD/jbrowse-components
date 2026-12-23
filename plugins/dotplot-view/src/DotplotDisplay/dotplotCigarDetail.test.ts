@@ -64,8 +64,8 @@ describe('buildLineSegments over flat cigar buffers', () => {
 
   it('walks each feature only over its own slice', () => {
     const segs = buildLineSegments(makeData(), true, 0, 1, 1, 0, 0)
-    // 3 ops + 1 flat (no cigar) + 2 ops
-    expect(segs.instanceCount).toBe(6)
+    // 3 ops + 1 flat (no cigar) + 2 matches on one line
+    expect(segs.instanceCount).toBe(5)
     // feature 0's walk stays inside its own span
     expect(segs.x1[0]).toBe(0)
     expect(segs.x2[2]).toBeCloseTo(100)
@@ -74,12 +74,12 @@ describe('buildLineSegments over flat cigar buffers', () => {
     expect(segs.x2[3]).toBe(10_100)
     // feature 2 resumes at its own start, not wherever feature 0 left off
     expect(segs.x1[4]).toBe(20_000)
-    expect(segs.x2[5]).toBeCloseTo(20_100)
+    expect(segs.x2[4]).toBeCloseTo(20_100)
   })
 
   it('leaves each indel a gap when asked', () => {
     const segs = buildLineSegments(makeData(), true, 0, 1, 1, 0, 0, true)
-    expect([...segs.segmentOps]).toEqual([0, 0, 0, 0, 0])
+    expect([...segs.segmentOps]).toEqual([0, 0, 0, 0])
   })
 
   it('emits one flat segment per feature when drawCigar is off', () => {
@@ -91,9 +91,9 @@ describe('buildLineSegments over flat cigar buffers', () => {
   // cannot answer — a deletion and a skip both advance the h axis alone.
   it('records the operator each segment was drawn as', () => {
     const segs = buildLineSegments(makeData(), true, 0, 1, 1, 0, 0)
-    // feature 0 is M, D(20), M; the flat middle feature and feature 1's two Ms
-    // are all CIGAR_M
-    expect([...segs.segmentOps]).toEqual([0, 2, 0, 0, 0, 0])
+    // feature 0 is M, D(20), M; the flat middle feature and the last one's
+    // matches are CIGAR_M
+    expect([...segs.segmentOps]).toEqual([0, 2, 0, 0, 0])
   })
 
   it('leaves a flat feature as CIGAR_M, which reports no operator', () => {

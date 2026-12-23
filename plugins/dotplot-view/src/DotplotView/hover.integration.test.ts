@@ -283,13 +283,15 @@ test('the palette and the level-of-detail gate read the plot tracks', async () =
 
 // packed as parseCigar2Typed emits: len << 4 | op
 const M = (len: number) => (len << 4) | 0
+const I = (len: number) => (len << 4) | 1
 const D = (len: number) => (len << 4) | 2
 
 test('the stretch under the pointer restrokes alone, and moving along it keeps the alignment restroke', async () => {
   const { view, a } = await setup()
-  // M300 M200 D200 M500: two stretches either side of a deletion the view
-  // draws, the first walked as two segments
-  commit(a, view, [1000, 2200], [1000, 2000], [M(300), M(200), D(200), M(500)])
+  // M300 I10 M200 D200 M500: two stretches either side of a deletion the view
+  // draws, the first bent into two segments by an insertion it does not
+  const cigar = [M(300), I(10), M(200), D(200), M(500)]
+  commit(a, view, [1000, 2200], [1000, 2010], cigar)
   const stop = autorun(() => [view.hoveredHighlight, view.hoveredStretchPath])
 
   view.setHoveredFeature(pickAtBp(view, 1200, 1200))
@@ -308,4 +310,20 @@ test('the stretch under the pointer restrokes alone, and moving along it keeps t
   expect(view.hoveredStretchPath).toBeDefined()
   expect(view.hoveredStretchPath).not.toBe(firstStretch)
   stop()
+}, 20000)
+
+// A run of matches is joined where its bends draw under a fraction of a px, and
+// zooming in is what makes a bend visible.
+test('a zoom rejoins the matches for the new scale, with no refetch', async () => {
+  const { view, a } = await setup()
+  const cigar = [M(3000), I(10), M(3000)]
+  commit(a, view, [1000, 7000], [1000, 7010], cigar)
+  const { rpcData } = a
+  expect(a.instanceData?.instanceCount).toBe(1)
+
+  // the insertion still draws under a pixel
+  view.hview.zoomTo(12)
+  view.vview.zoomTo(12)
+  expect(a.rpcData).toBe(rpcData)
+  expect(a.instanceData?.instanceCount).toBe(2)
 }, 20000)
