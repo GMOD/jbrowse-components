@@ -60,7 +60,9 @@ const ld = pageTrack(DOC, 'rice_gse5_ld')
 
 // What tour-specs.ts opens: rice_qsw5_panel before its rows are sorted.
 export const riceTourFixtures = {
-  column: { trackId: 'rice_gwas_rdp1', loc: LEAD_LOC, fracY: 0.5 },
+  // the matrix centers its one column in the view, 50 px wide, off the SNP's
+  // own locus
+  column: { trackId: 'rice_gwas_rdp1', loc: 'chr5:5,385,300', fracY: 0.5 },
   unsorted: sessionSpec(CONFIG, {
     sessionTracks: [panel],
     views: [

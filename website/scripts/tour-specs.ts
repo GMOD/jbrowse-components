@@ -121,7 +121,7 @@ export const tourSpecs: TourSpec[] = [
       {
         type: 'delay',
         ms: 0,
-        say: "Reads leave BCR, left, and go on in ABL1's intron 1 or at its exon 2, right",
+        say: "Reads leave BCR, left, and go on in ABL1's intron 1, middle, or at its exon 2, right",
       },
     ],
   },
