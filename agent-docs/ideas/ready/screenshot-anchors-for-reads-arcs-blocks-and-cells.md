@@ -26,5 +26,5 @@ capture's `resolveAnchor`.
 - **The dotplot drag** in `synteny_from_dotplot_view`: `dotplotAnchor.ts` takes
   `hLoc`/`vLoc` already.
 
-A fraction stays right on a score axis, a whole-track box, a pileup's extent, a
+A fraction stays right at a step between two scores, a whole-track box, a pileup's extent, a
 ribbon, and a label parked in empty lane space.
