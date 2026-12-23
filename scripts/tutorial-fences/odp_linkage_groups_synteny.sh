@@ -17,7 +17,7 @@ conda() {
 genome() {
   ncbi "$2" genomic.fna >whole.fa
   samtools faidx whole.fa
-  cut -f1 whole.fa.fai | grep '^NC_' | head -3 >chromosomes
+  cut -f1 whole.fa.fai | grep '^NC_' | sed -n 1,3p >chromosomes
   samtools faidx -r chromosomes whole.fa >"$1.fa"
   ncbi "$2" genomic.gff |
     awk -F'\t' 'NR == FNR { keep[$1]; next } $1 in keep' chromosomes - >genomic.gff

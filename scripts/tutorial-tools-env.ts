@@ -51,9 +51,9 @@ function condaFrontend() {
   return found
 }
 
-function run(cmd: string, args: string[]) {
+function run(cmd: string, args: string[], env = process.env) {
   console.log(`$ ${[cmd, ...args].join(' ')}`)
-  execFileSync(cmd, args, { stdio: 'inherit' })
+  execFileSync(cmd, args, { stdio: 'inherit', env })
 }
 
 function create(prefix: string) {
@@ -72,12 +72,12 @@ function create(prefix: string) {
     'pip',
     ...condaPackages,
   ])
-  run(path.join(prefix, 'bin', 'python'), [
-    '-m',
-    'pip',
-    'install',
-    ...pipPackages,
-  ])
+  const bin = path.join(prefix, 'bin')
+  // jcvi's build calls plain `python`, which has to be this one
+  run(path.join(bin, 'python'), ['-m', 'pip', 'install', ...pipPackages], {
+    ...process.env,
+    PATH: `${bin}:${process.env.PATH}`,
+  })
 }
 
 function check(prefix: string) {

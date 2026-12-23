@@ -73,7 +73,7 @@ check_paf() {
   [ -s starts ]
   while read -r query at strand target to; do
     samtools faidx all.fa "$query:$((at + 1))-$((at + 3000))" >start.fa
-    minimap2 -cx asm20 reference.fa start.fa 2>/dev/null | sort -k10,10nr | head -1 |
+    minimap2 -cx asm20 reference.fa start.fa 2>/dev/null | sort -k10,10nr | sed -n 1p |
       awk -v s="$strand" -v t="$target" -v to="$to" '
         { off = (s == "+" ? $8 - $3 : $9 + $3) - to }
         END { print t, to, s, off; exit !($5 == s && off < 3000 && off > -3000) }'
@@ -113,7 +113,7 @@ check_plain_gfa() {
   minigraph -cxggs K12.fa Sakai.fa >graph.rgfa
   # a plain GFA has walks and no rGFA tags: the reference's walk is its rank-0
   # segments, and Sakai's is the path minigraph aligns it to
-  minigraph -cxasm --vc graph.rgfa Sakai.fa | sort -k11,11nr | head -1 >Sakai.gaf
+  minigraph -cxasm --vc graph.rgfa Sakai.fa | sort -k11,11nr | sed -n 1p >Sakai.gaf
   {
     printf 'H\tVN:Z:1.1\n'
     grep '^S' graph.rgfa | cut -f1-3

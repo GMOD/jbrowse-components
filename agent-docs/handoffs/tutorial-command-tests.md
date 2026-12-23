@@ -1,6 +1,6 @@
 ---
 name: tutorial-command-tests
-description: 25 of the 62 tutorials with commands, every pangenome page among them, have tests that run each command as printed. Waiting on the rest (organelle_map, hic_structural_variants, prokka_genbank first) and on the first monthly run of the tests.
+description: 29 of the 62 tutorials with commands, every pangenome page among them, have tests that run each command as printed. Waiting on the rest (primate_orthologs_synteny, local_ancestry, bisulfite first) and on the first monthly run of the tests.
 ---
 
 # Run every tutorial's commands as printed
@@ -33,20 +33,25 @@ for (const f of readdirSync(dir).filter(f => f.endsWith(".md"))) {
 }' | sort -rn
 ```
 
-- `organelle_map`, `hic_structural_variants`, `prokka_genbank`,
-  `protein_variants_dog_myelopathy`, and down the list
+- `primate_orthologs_synteny`, `local_ancestry`, `bisulfite`,
+  `hg38_vertebrates_synteny`, and down the list
 
 Every pangenome page has its test, and none of their commands was wrong.
 
 Not done either:
 
+- **`prokka_genbank`'s track, pasted from the page, is not indexed** by
+  `jbrowse text-index` 5.0.0-rc.2, which skips a `uri` with no `adapter`. Fixed in
+  `b139378cde`, published with the next release candidate. The test loads the
+  track with `jbrowse add-track` until then
 - **The monthly run has not run these yet.** ada's
   `~/.local/bin/tutorial-runs-scheduled` calls the runner and writes `fences.log`
   beside its other results, once main is pushed. Read the first one for a tool
   ada's environment lacks: `orthofinder_synteny`,
   `brassica_ancestral_blocks_synteny`, `homoeolog_synteny`,
-  `odp_linkage_groups_synteny` and the pangenome pages have run only on lambda,
-  in a hand-made environment. `pangenome_ecoli` and `pangenome_cactus` pull a 0.5
+  `odp_linkage_groups_synteny`, `prokka_genbank`, `organelle_map`,
+  `hic_structural_variants`, `protein_variants_dog_myelopathy` and the pangenome
+  pages have run only on lambda. `pangenome_ecoli` and `pangenome_cactus` pull a 0.5
   and a 2.3 GB image there through a conda `apptainer`, which ada has not tried
 - `scrna_pseudobulk`'s AlphaGenome command skips without `ALPHAGENOME_API_KEY`,
   as it will in the monthly run
@@ -80,6 +85,8 @@ Not done either:
   the output can be compared with the demo's published file for that stretch
 - **`! grep` never fails a check**: `set -e` ignores a negated command. Compare a
   count with 0
+- **`| head -1` fails now and then**: it stops reading, and `pipefail` counts the
+  command that was still writing. Use `sed -n 1p`
 - **Give a slice of a remote BAM or tabix file another name.** htslib keeps the
   remote file's index in the working directory and then reads the slice with it
 - **Suspect the input before the tool.** A reference shorter than the BAM header

@@ -50,7 +50,7 @@ check_pggb() {
   bcftools norm -c e -f chr.fa ecoli_pggb.vcf.gz >normalized.vcf
   [ "$(grep -vc '^#' normalized.vcf)" -gt 1000 ]
   [ "$(bcftools query -l ecoli_pggb.vcf.gz | paste -sd,)" = CFT073,IAI39,NCTC86,Sakai ]
-  [ -n "$(bcftools view -H -r chr:1-160000 ecoli_pggb.vcf.gz | head -1 || true)" ]
+  bcftools view -H -r chr:1-160000 ecoli_pggb.vcf.gz | grep -c .
 
   run_fence 'python3 reroot_maf.py'
   run_fence 'python3 maf_to_bed.py'

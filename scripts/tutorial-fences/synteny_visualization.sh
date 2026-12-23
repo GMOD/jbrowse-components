@@ -45,7 +45,7 @@ check_strains() {
     assert.ok(tracks.every(t => t.adapter.type === "Gff3TabixAdapter"))
   ' $STRAINS
   for strain in $STRAINS; do
-    [ "$(tabix "$strain.gff.gz" "$(tabix -l "$strain.gff.gz" | head -1)" | wc -l)" -gt 5000 ]
+    [ "$(tabix "$strain.gff.gz" "$(tabix -l "$strain.gff.gz" | sed -n 1p)" | wc -l)" -gt 5000 ]
   done
 
   run_fence 'jbrowse make-pif'

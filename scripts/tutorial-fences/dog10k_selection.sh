@@ -11,7 +11,7 @@ check_scan() {
   [ "$(zcat $bed | awk '$3 - $2 != 20000' | wc -l)" = 0 ]
   [ "$(zcat $bed | wc -l)" -gt 80 ]
   # the highest bin is in the window the page then slices around IGF1
-  zcat $bed | sort -k5,5gr | head -1 | tee top
+  zcat $bed | sort -k5,5gr | sed -n 1p | tee top
   awk '{ exit !($2 >= 41350000 && $3 <= 41750000) }' top
 }
 
