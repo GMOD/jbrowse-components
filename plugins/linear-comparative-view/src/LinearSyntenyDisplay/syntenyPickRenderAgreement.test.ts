@@ -12,8 +12,9 @@ import type {
 // The `perpW < 1` boundary is written twice: once in `drawSyntenyTrack`
 // (fill the silhouette, or stroke a 1px centerline) and once in
 // syntenyPickEngine (pick the ribbon, or skip it). Both call the same
-// `ribbonPerpWidth`, so what can drift is the *threshold* — and the renderer's
-// own comment states the invariant the two together are supposed to guarantee:
+// `ribbonMaxPerpWidth`, so what can drift is the *threshold* — and the
+// renderer's own comment states the invariant the two together are supposed to
+// guarantee:
 //
 //   "a ribbon is clickable exactly when it's drawn as a solid fill"
 //

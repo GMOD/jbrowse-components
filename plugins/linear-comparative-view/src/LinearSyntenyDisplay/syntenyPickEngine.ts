@@ -12,6 +12,7 @@ import {
   projectGapCorners,
   projectSpanCorners,
   ribbonMaxPerpWidth,
+  ribbonPerpWidth,
 } from './syntenyRibbonPath.ts'
 
 import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeometry.ts'
@@ -31,7 +32,7 @@ export interface PickCanvasLike extends CanvasLike {
 
 // The 2D context the pick path evaluates `isPointInPath` in. 1x1 and offscreen:
 // the path is rebuilt per candidate and never composited, so size doesn't
-// matter. Lazily created by each backend on its first pick.
+// matter. Lazily created on the first pick (createSyntenyPicker).
 //
 // **It must never be a context that draws.** `isPointInPath` takes its point in
 // the canvas coordinate space *unaffected by the current transformation*, while
@@ -155,9 +156,9 @@ const MAX_PAN_SKEW_PX = 2000
 // ahead from its first tile.
 //
 // `syntenyTiledPick.test.ts` states the whole of this as one requirement: sweep
-// a hover across a feature in both cigar modes and get the same answer at every
-// position, because which mode shades indels is not a question about what is
-// hoverable. agent-docs/reference/SYNTENY_LOD.md carries the rest.
+// a hover across a lone feature in both cigar modes and get the same answer at
+// every position, because which mode shades indels is not a question about what
+// is hoverable. agent-docs/reference/SYNTENY_LOD.md carries the rest.
 function buildPickIndex(
   data: SyntenyInstanceData,
   t: ComputedTransform,
@@ -325,6 +326,20 @@ function cornersHold(
   return inHull && ctx.isPointInPath(x, localY)
 }
 
+// A gap under a pixel wide is too thin to aim at, so it counts as ink and a
+// hover along a dense sheared ribbon keeps to it. Measured on the chord in curve
+// mode too: a curved gap is wide only at its ends, where its edges stand upright.
+function isGapTooThin(
+  data: SyntenyInstanceData,
+  before: number,
+  transform: ComputedTransform,
+  scratch: ProjectedCorners,
+  height: number,
+) {
+  const c = projectGapCorners(data, before, before + 1, transform, scratch)
+  return ribbonPerpWidth(c, height) < 1
+}
+
 // What of a hit entry the pointer is over. One instance is itself. A synthetic
 // feature body is asked for the tile under the pointer, topmost first, then for
 // the gap between two tiles, and answers as the whole run where neither holds
@@ -389,12 +404,16 @@ function hitWithinRun({
       : { instanceIndex: first, within: 'run' }
 }
 
+// The topmost ribbon painted at the point. A see-through gap paints nothing, so
+// it answers only where the walk finds no ink below it, in its own track or in
+// one underneath.
 export function pickFeatureAtPoint(
   pc: PickContext,
 ): SyntenyPickResult | undefined {
   const { ctx, state, regions, pickIndices, canvasLogicalWidth, x, y } = pc
   const scratch = makeCornerScratch()
   const cullScratch = makeCornerScratch()
+  let gapHit: SyntenyPickResult | undefined
 
   // Iterate tracks in reverse draw order so top-most wins.
   const entries = [...regions]
@@ -489,7 +508,7 @@ export function pickFeatureAtPoint(
       // Path built in track-local space (yTop=0) to match localY below.
       buildFeaturePath(ctx, c, 0, height, params.drawCurves)
       if (ctx.isPointInPath(x, localY)) {
-        return {
+        const hit = {
           key,
           ...hitWithinRun({
             ctx,
@@ -504,10 +523,17 @@ export function pickFeatureAtPoint(
             localY,
           }),
         }
+        if (
+          hit.within !== 'gap' ||
+          isGapTooThin(data, hit.instanceIndex, transform, scratch, height)
+        ) {
+          return hit
+        }
+        gapHit ??= hit
       }
     }
   }
-  return undefined
+  return gapHit
 }
 
 /**

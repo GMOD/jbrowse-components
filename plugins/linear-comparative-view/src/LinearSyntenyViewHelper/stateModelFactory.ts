@@ -500,9 +500,9 @@ export function linearSyntenyViewHelperModelFactory(
       return {
         /**
          * #method
-         * The ribbon under a canvas-relative point, topmost first — the band's
-         * hover, click and context menu all ask this. CPU picking rather than a
-         * GPU id buffer: ADR-019.
+         * The topmost ribbon painted at a canvas-relative point, or the indel
+         * gap there where none is — the band's hover, click and context menu
+         * all ask this. CPU picking rather than a GPU id buffer: ADR-019.
          */
         pickFeatureAt(x: number, y: number) {
           return pick(

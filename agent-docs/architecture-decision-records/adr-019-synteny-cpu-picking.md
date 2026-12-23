@@ -96,6 +96,11 @@ per query against 0.33 ms at none. Skew accrues only while one view pans alone,
 with the pointer over that view, so the rebuild lands at most once on the next
 hover.
 
+Ink beats a gap. The walk goes from the top ribbon down, and a see-through indel
+of a tiled ribbon is kept as the answer only until a painted ribbon is found
+below it, in the same track or one underneath. A gap under a pixel wide is too
+thin to aim at, so it counts as ink.
+
 The viewport cull and the sub-pixel `perpW < 1` test run in the candidate loop,
 since both depend on the live pan, and baking them in would break "pickable ⟺
 drawn as a solid fill". `ComputedTransform` carries `panPx0`/`panPx1`, the four

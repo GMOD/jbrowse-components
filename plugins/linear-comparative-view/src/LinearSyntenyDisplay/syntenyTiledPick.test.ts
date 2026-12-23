@@ -27,9 +27,11 @@ import type {
 // them so the overlap adds back up to the feature — and the hover has to agree
 // with that, which is what `buildPickIndex`'s synthetic feature bodies are for.
 //
-// Every assertion here is stated against colored-indel mode over the same
-// alignment: cigarMode says how indels are SHADED, so it must not decide what is
-// hoverable, and colored mode is where that was already true.
+// A lone feature is asserted against colored-indel mode over the same alignment:
+// cigarMode says how indels are SHADED, so it must not decide what is hoverable,
+// and colored mode is where that was already true. With another ribbon showing
+// through a gap the modes do differ, because then the gap paints nothing and the
+// ribbon does.
 
 const BP_PER_PX = 100
 const HEIGHT = 100
@@ -113,28 +115,39 @@ const params: SyntenyTrackRenderParams = {
   drawCurves: false,
 }
 
-// The feature a hover at `x` answers, mid-band, or undefined for a miss.
-function pickedFeatureAt(
-  data: SyntenyInstanceData,
+// What a hover at `x` answers, mid-band, over tracks drawn in array order.
+function hitAt(
+  tracks: SyntenyInstanceData[],
   x: number,
   pickIndices = new WeakMap<Float32Array, PickIndex>(),
+  drawCurves = false,
 ) {
   const state: SyntenyRenderState = {
     canvasWidth: VIEW_WIDTH,
     canvasHeight: HEIGHT,
     overdrawPx: 1000,
     groundColor: '#fff',
-    perTrack: new Map([[0, params]]),
+    perTrack: new Map(tracks.map((_, key) => [key, { ...params, drawCurves }])),
   }
-  const hit = pickFeatureAtPoint({
+  return pickFeatureAtPoint({
     ctx: createGeometricPickCtx(),
     state,
-    regions: new Map([[0, data]]),
+    regions: new Map(tracks.entries()),
     pickIndices,
     canvasLogicalWidth: VIEW_WIDTH,
     x,
     y: HEIGHT / 2,
   })
+}
+
+// The feature a hover at `x` answers, or undefined for a miss.
+function pickedFeatureAt(
+  data: SyntenyInstanceData,
+  x: number,
+  pickIndices?: WeakMap<Float32Array, PickIndex>,
+  drawCurves?: boolean,
+) {
+  const hit = hitAt([data], x, pickIndices, drawCurves)
   return hit ? data.instanceFeatureIdx[hit.instanceIndex] : undefined
 }
 
@@ -151,11 +164,16 @@ function midBandSpanPx(block: Block) {
 
 // One index for the whole sweep, as a real hover has: rebuilding per position
 // would make this hundreds of index builds and say nothing extra.
-function sweep(data: SyntenyInstanceData, from: number, to: number) {
+function sweep(
+  data: SyntenyInstanceData,
+  from: number,
+  to: number,
+  drawCurves?: boolean,
+) {
   const pickIndices = new WeakMap<Float32Array, PickIndex>()
   const out: (number | undefined)[] = []
   for (let x = from; x <= to; x++) {
-    out.push(pickedFeatureAt(data, x, pickIndices))
+    out.push(pickedFeatureAt(data, x, pickIndices, drawCurves))
   }
   return out
 }
@@ -233,26 +251,54 @@ test('a hover over a see-through indel answers the feature it belongs to', () =>
 
 test('a hover says whether it is over a tile or the indel after one', () => {
   const tiled = geometry([GAPPED], true)
-  const state: SyntenyRenderState = {
-    canvasWidth: VIEW_WIDTH,
-    canvasHeight: HEIGHT,
-    overdrawPx: 1000,
-    groundColor: '#fff',
-    perTrack: new Map([[0, params]]),
-  }
-  const hitAt = (x: number) =>
-    pickFeatureAtPoint({
-      ctx: createGeometricPickCtx(),
-      state,
-      regions: new Map([[0, tiled]]),
-      pickIndices: new WeakMap<Float32Array, PickIndex>(),
-      canvasLogicalWidth: VIEW_WIDTH,
-      x,
-      y: HEIGHT / 2,
-    })
-  expect(hitAt(20)).toEqual({ key: 0, instanceIndex: 0 })
-  expect(hitAt(55)).toEqual({ key: 0, instanceIndex: 0, within: 'gap' })
-  expect(hitAt(90)).toEqual({ key: 0, instanceIndex: 1 })
+  expect(hitAt([tiled], 20)).toEqual({ key: 0, instanceIndex: 0 })
+  expect(hitAt([tiled], 55)).toEqual({
+    key: 0,
+    instanceIndex: 0,
+    within: 'gap',
+  })
+  expect(hitAt([tiled], 90)).toEqual({ key: 0, instanceIndex: 1 })
+})
+
+// 600px of match, and a ribbon to draw over it whose 300px deletion runs from
+// 580 to 730 mid-band, across the end of the first
+const UNDER: Block = {
+  cigar: [packed(60_000, CIGAR_M)],
+  queryStart: 0,
+  targetStart: 0,
+}
+const OVER: Block = {
+  cigar: [
+    packed(8000, CIGAR_M),
+    packed(30_000, CIGAR_D),
+    packed(8000, CIGAR_M),
+  ],
+  queryStart: 50_000,
+  targetStart: 50_000,
+}
+
+test('a ribbon visible through a gap takes the hover from it', () => {
+  const both = geometry([UNDER, OVER], true)
+  const at = (x: number) => pickedFeatureAt(both, x)
+  // left of the gap both are inked and the top one answers, in the gap the one
+  // that is inked does, and past that one's end the gap answers for its own
+  expect([at(550), at(590), at(700), at(750)]).toEqual([1, 0, 1, 1])
+  expect(hitAt([both], 700)?.within).toBe('gap')
+})
+
+test('a ribbon of a track underneath takes the hover from a gap too', () => {
+  const tracks = [geometry([UNDER], true), geometry([OVER], true)]
+  const keyAt = (x: number) => hitAt(tracks, x)?.key
+  expect([keyAt(550), keyAt(590), keyAt(700), keyAt(750)]).toEqual([1, 0, 1, 1])
+})
+
+test('gaps too narrow to see through keep the hover over a ribbon underneath', () => {
+  // SHEARED_DENSE is painted as one solid band, its 0.3px gaps under the 1px
+  // that each tile beside them paints
+  const both = geometry([UNDER, SHEARED_DENSE], true)
+  expect(new Set(sweep(both, 310, 590))).toEqual(new Set([1]))
+  // curved, each gap is its full 2px at one end and thinner still mid-band
+  expect(new Set(sweep(both, 310, 590, true))).toEqual(new Set([1]))
 })
 
 test('a feature whose tiles are each sub-pixel is still hoverable', () => {

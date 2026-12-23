@@ -21,8 +21,9 @@ named one piece while every piece lit up.
 - **Two levels.** The hovered alignment takes `fillShade`'s alpha boost; the
   stretch under the pointer, or a colored indel wedge, also takes
   `hoverDarken`. A pointer on a see-through gap or a sub-pixel run lights the
-  alignment and darkens no part of it. An alignment drawn as one block darkens
-  whole, as before.
+  alignment and darkens no part of it, unless another alignment shows through
+  the gap, which is then the hovered one (ADR-019). An alignment drawn as one
+  block darkens whole, as before.
 - **The vertex stage decides.** `hoverLevel` in `syntenyTypes.slang` compares
   each instance's bp lanes against the hovered stretch's bounds on both axes
   (uniform `hoveredStretch`) and hands the fragment a level in the slot that
