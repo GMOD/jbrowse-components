@@ -27,8 +27,9 @@ function escapeValue(value: string) {
 function attributeString(
   qualifiers: Map<string, string[]>,
   extra: Record<string, string> = {},
+  nameQualifiers = NAME_QUALIFIERS,
 ) {
-  const name = NAME_QUALIFIERS.map(q => qualifiers.get(q)?.[0]).find(Boolean)
+  const name = nameQualifiers.map(q => qualifiers.get(q)?.[0]).find(Boolean)
   const entries = new Map<string, string[]>(name ? [['Name', [name]]] : [])
   for (const [key, value] of Object.entries(extra)) {
     entries.set(key, [value])
@@ -89,6 +90,37 @@ function codingPieces(refName: string, placed: Placed) {
   return placed.spans.map((s, i) =>
     feature(refName, 'CDS', s, placed.attributes, [], phases[i]),
   )
+}
+
+/**
+ * A gene's CDS, each named for its protein where the gene has several: RSV's M2
+ * makes the M2-1 protein and the M2-2 protein. A `/label` or `/product` that
+ * another of them shares tells nothing apart, nor does a `/label` that is the
+ * gene's symbol, which is what JBrowse's own export writes.
+ */
+function namedByProtein<T extends { placed: Placed }>(coding: T[]): T[] {
+  const value = ({ placed }: T, q: string) =>
+    placed.entry.qualifiers.get(q)?.[0]
+  return coding.map(c => {
+    const others = coding.filter(o => o !== c)
+    const own = ['label', 'product'].find(q => {
+      const name = value(c, q)
+      return (
+        name &&
+        name !== value(c, 'gene') &&
+        others.every(o => value(o, q) !== name)
+      )
+    })
+    return own && others.length > 0
+      ? {
+          ...c,
+          placed: {
+            ...c.placed,
+            attributes: attributeString(c.placed.entry.qualifiers, {}, [own]),
+          },
+        }
+      : c
+  })
 }
 
 /** A CDS beside other CDS of its gene keeps its own pieces under it */
@@ -190,7 +222,10 @@ export function genbankFeatures(
     LazyGffFeature,
     { feature: LazyGffFeature; spans: Span[] }[]
   >()
-  const geneCoding = new Map<LazyGffFeature, Placed[]>()
+  const geneCoding = new Map<
+    LazyGffFeature,
+    { placed: Placed; mrna?: LazyGffFeature }[]
+  >()
   for (const entry of parseFeatureTable(lines)) {
     const spans = featureSpans(entry, refName, length, circular)
     if (spans.length > 0) {
@@ -245,18 +280,14 @@ export function genbankFeatures(
           }
         } else if (entry.key === 'CDS' && match) {
           const { gene, child } = match
+          const coding = geneCoding.get(gene) ?? []
           const fitting = (transcripts.get(gene) ?? []).filter(
             t => t.feature.type === 'mRNA' && fitsExons(t.spans, child.spans),
           )
           const mrna =
-            fitting.find(
-              t => !t.feature.subfeatures.some(f => f.type === 'CDS'),
-            )?.feature ?? fitting[0]?.feature
-          if (mrna) {
-            mrna.subfeatures.push(...codingPieces(refName, child))
-          } else {
-            geneCoding.set(gene, [...(geneCoding.get(gene) ?? []), child])
-          }
+            fitting.find(t => !coding.some(c => c.mrna === t.feature))
+              ?.feature ?? fitting[0]?.feature
+          geneCoding.set(gene, [...coding, { placed: child, mrna }])
         } else {
           top.push(folded(refName, placed))
         }
@@ -264,11 +295,19 @@ export function genbankFeatures(
     }
   }
   for (const [gene, coding] of geneCoding) {
-    const [only] = coding
+    const own: Placed[] = []
+    for (const { placed, mrna } of namedByProtein(coding)) {
+      if (mrna) {
+        mrna.subfeatures.push(...codingPieces(refName, placed))
+      } else {
+        own.push(placed)
+      }
+    }
+    const [only] = own
     gene.subfeatures.push(
-      ...(only && coding.length === 1
+      ...(only && own.length === 1
         ? codingPieces(refName, only)
-        : coding.map(c => ownCoding(refName, c))),
+        : own.map(c => ownCoding(refName, c))),
     )
   }
   return top.map((f, i) => ({

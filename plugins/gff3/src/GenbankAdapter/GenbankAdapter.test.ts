@@ -532,4 +532,24 @@ describe('RSV, whose M2 mRNA is read as two proteins', () => {
       ),
     )
   })
+
+  test('the GenBank rows are named for their proteins, and the L gene’s one CDS for its gene', async () => {
+    const found = await fetch(features, refName, 0, 15225)
+    const parts = (name: string) =>
+      found
+        .find(f => f.get('type') === 'gene' && f.get('name') === name)!
+        .get('subfeatures')!
+    expect(parts('M2').map(f => f.get('name'))).toEqual([
+      'M2',
+      'M2-1 protein',
+      'M2-2 protein',
+    ])
+    const [mrna] = parts('L')
+    expect(
+      mrna!
+        .get('subfeatures')!
+        .filter(f => f.get('type') === 'CDS')
+        .map(f => f.get('name')),
+    ).toEqual(['L'])
+  })
 })
