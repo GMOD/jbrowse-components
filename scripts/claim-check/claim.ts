@@ -3,6 +3,11 @@
 // (~/src/grant-work/pilot-1b) found the errors are not invented numbers: they
 // are right numbers attached to the wrong scope, so `scope` is the load-bearing
 // member and every field of it is re-read rather than trusted.
+//
+// `says` holds the sentence verbatim and `Derived` holds what the data
+// answered, which is the pair
+// `agent-docs/ideas/ready/check-quoted-figures-reads-the-tutorials.md` wants
+// for a quoted figure in prose. Nothing here reads a page yet.
 
 import type {
   AggregateOp,
