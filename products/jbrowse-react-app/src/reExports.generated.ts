@@ -41,124 +41,125 @@ import * as m35 from '@jbrowse/display-kit/fetchEachRegion'
 import * as m36 from '@jbrowse/display-kit/fetchInputs'
 import * as m37 from '@jbrowse/display-kit/FetchMixin'
 import * as m38 from '@jbrowse/display-kit/fieldPredicateConfigSchema'
-import * as m39 from '@jbrowse/display-kit/floatingLabelHost'
-import * as m40 from '@jbrowse/display-kit/foundationDisplayPhase'
-import * as m41 from '@jbrowse/display-kit/foundationSvgReady'
-import * as m42 from '@jbrowse/display-kit/foundationView'
-import * as m43 from '@jbrowse/display-kit/gateCommit'
-import * as m44 from '@jbrowse/display-kit/GlobalFetchMixin'
-import * as m45 from '@jbrowse/display-kit/GroupByDialog'
-import * as m46 from '@jbrowse/display-kit/groupByMenu'
-import * as m47 from '@jbrowse/display-kit/GroupLabelBox'
-import * as m48 from '@jbrowse/display-kit/GroupLabelChips'
-import * as m49 from '@jbrowse/display-kit/groupLabelStyle'
-import * as m50 from '@jbrowse/display-kit/heightMode'
-import * as m51 from '@jbrowse/display-kit/heightModeConfigSchemaFields'
-import * as m52 from '@jbrowse/display-kit/heightModeMenu'
-import * as m53 from '@jbrowse/display-kit/HeightModeMixin'
-import * as m54 from '@jbrowse/display-kit/heldColorSlots'
-import * as m55 from '@jbrowse/display-kit/HiddenGroupsMixin'
-import * as m56 from '@jbrowse/display-kit/hiddenLegendConfigSchema'
-import * as m57 from '@jbrowse/display-kit/highlightHost'
-import * as m58 from '@jbrowse/display-kit/installGlobalFetchAutorun'
-import * as m59 from '@jbrowse/display-kit/KeyedFetchMixin'
-import * as m60 from '@jbrowse/display-kit/keyWindows'
-import * as m61 from '@jbrowse/display-kit/legendConfigSchema'
-import * as m62 from '@jbrowse/display-kit/legendHost'
-import * as m63 from '@jbrowse/display-kit/LegendMixin'
-import * as m64 from '@jbrowse/display-kit/MarkSvgLayer'
-import * as m65 from '@jbrowse/display-kit/MatrixRampMixin'
-import * as m66 from '@jbrowse/display-kit/MultiRegionDisplayMixin'
-import * as m67 from '@jbrowse/display-kit/ParkedColorMixin'
-import * as m68 from '@jbrowse/display-kit/planRegionFetch'
-import * as m69 from '@jbrowse/display-kit/PlotDialog'
-import * as m70 from '@jbrowse/display-kit/plotMenu'
-import * as m71 from '@jbrowse/display-kit/PointerHoverMixin'
-import * as m72 from '@jbrowse/display-kit/regionCommit'
-import * as m73 from '@jbrowse/display-kit/regionHost'
-import * as m74 from '@jbrowse/display-kit/regionTooLargeConfigSchemaFields'
-import * as m75 from '@jbrowse/display-kit/RegionTooLargeMixin'
-import * as m76 from '@jbrowse/display-kit/regionTooLargeUtils'
-import * as m77 from '@jbrowse/display-kit/regionTooLargeViews'
-import * as m78 from '@jbrowse/display-kit/renderDisplaySvg'
-import * as m79 from '@jbrowse/display-kit/retiredSettings'
-import * as m80 from '@jbrowse/display-kit/rowAnnotationConfigSchema'
-import * as m81 from '@jbrowse/display-kit/rowArrangementConfigSchema'
-import * as m82 from '@jbrowse/display-kit/rowAxisConfigSchema'
-import * as m83 from '@jbrowse/display-kit/rowAxisWithGridConfigSchema'
-import * as m84 from '@jbrowse/display-kit/rowColorConfigSchema'
-import * as m85 from '@jbrowse/display-kit/rowPredicateConfigSchema'
-import * as m86 from '@jbrowse/display-kit/rowsConfigSchema'
-import * as m87 from '@jbrowse/display-kit/rowsWithStepConfigSchema'
-import * as m88 from '@jbrowse/display-kit/rowTreeConfigSchema'
-import * as m89 from '@jbrowse/display-kit/rpcArgs'
-import * as m90 from '@jbrowse/display-kit/sectionFacetConfigSchema'
-import * as m91 from '@jbrowse/display-kit/sectionHost'
-import * as m92 from '@jbrowse/display-kit/sectionsHeading'
-import * as m93 from '@jbrowse/display-kit/sectionsMenu'
-import * as m94 from '@jbrowse/display-kit/SkippedFeaturesIndicator'
-import * as m95 from '@jbrowse/display-kit/SolidColorDialog'
-import * as m96 from '@jbrowse/display-kit/stableIdentityComputed'
-import * as m97 from '@jbrowse/display-kit/StoredHoverMixin'
-import * as m98 from '@jbrowse/display-kit/subPixelBinBp'
-import * as m99 from '@jbrowse/display-kit/TooLargeMessage'
-import * as m100 from '@jbrowse/display-kit/TrackControl'
-import * as m101 from '@jbrowse/display-kit/trackHeightConfigSchemaFields'
-import * as m102 from '@jbrowse/display-kit/TrackHeightIndicator'
-import * as m103 from '@jbrowse/display-kit/TrackHeightMixin'
-import * as m104 from '@jbrowse/display-kit/TriangleMatrixMixin'
-import * as m105 from '@jbrowse/display-kit/TriangleMatrixSvgLayer'
-import * as m106 from '@jbrowse/display-kit/triangleTransform'
-import * as m107 from '@jbrowse/display-kit/types'
-import * as m108 from '@jbrowse/display-kit/valueRamp'
-import * as m109 from '@jbrowse/display-kit/viewRegionTable'
-import * as m110 from '@jbrowse/display-ui'
-import * as m111 from '@jbrowse/display-ui/axisPlacement'
-import * as m112 from '@jbrowse/display-ui/embed'
-import * as m113 from '@jbrowse/display-ui/yAxisConstants'
-import * as m114 from '@jbrowse/display-ui/yScaleTicks'
-import * as m115 from '@jbrowse/render-core/blockClipUtils'
-import * as m116 from '@jbrowse/render-core/canvas2dUtils'
-import * as m117 from '@jbrowse/render-core/canvasContext'
-import * as m118 from '@jbrowse/render-core/colorRampLut'
-import * as m119 from '@jbrowse/render-core/computePipeline'
-import * as m120 from '@jbrowse/render-core/contractReports'
-import * as m121 from '@jbrowse/render-core/coverageBand'
-import * as m122 from '@jbrowse/render-core/coverageBandBuffers'
-import * as m123 from '@jbrowse/render-core/createRenderingBackend'
-import * as m124 from '@jbrowse/render-core/displayPhase'
-import * as m125 from '@jbrowse/render-core/encodeMemo'
-import * as m126 from '@jbrowse/render-core/gpuDevice'
-import * as m127 from '@jbrowse/render-core/graphicsCapabilities'
-import * as m128 from '@jbrowse/render-core/hal'
-import * as m129 from '@jbrowse/render-core/installUpload'
-import * as m130 from '@jbrowse/render-core/instanceCache'
-import * as m131 from '@jbrowse/render-core/instancePass'
-import * as m132 from '@jbrowse/render-core/linkFeet'
-import * as m133 from '@jbrowse/render-core/marks'
-import * as m134 from '@jbrowse/render-core/marks/backend'
-import * as m135 from '@jbrowse/render-core/marks/colorFill'
-import * as m136 from '@jbrowse/render-core/marks/connectorPlacement'
-import * as m137 from '@jbrowse/render-core/marks/drawAgainstHit'
-import * as m138 from '@jbrowse/render-core/marks/ellipseDistance'
-import * as m139 from '@jbrowse/render-core/marks/glyphPaint'
-import * as m140 from '@jbrowse/render-core/marks/hit'
-import * as m141 from '@jbrowse/render-core/marks/sparseSpans'
-import * as m142 from '@jbrowse/render-core/namedReactions'
-import * as m143 from '@jbrowse/render-core/OverlayCanvas'
-import * as m144 from '@jbrowse/render-core/perRegionRenderingBackend'
-import * as m145 from '@jbrowse/render-core/regionDataMap'
-import * as m146 from '@jbrowse/render-core/renderBlock'
-import * as m147 from '@jbrowse/render-core/RenderCanvas'
-import * as m148 from '@jbrowse/render-core/renderingBackendBase'
-import * as m149 from '@jbrowse/render-core/RenderLifecycleMixin'
-import * as m150 from '@jbrowse/render-core/scoreScale'
-import * as m151 from '@jbrowse/render-core/ScrollLockedOverlay'
-import * as m152 from '@jbrowse/render-core/sharedBackendKey'
-import * as m153 from '@jbrowse/render-core/slangPass'
-import * as m154 from '@jbrowse/render-core/useGraphicsCapabilities'
-import * as m155 from '@jbrowse/render-core/useRenderingBackend'
-import * as m156 from '@jbrowse/render-core/useTabVisibilityRerender'
+import * as m39 from '@jbrowse/display-kit/FixedChrome'
+import * as m40 from '@jbrowse/display-kit/floatingLabelHost'
+import * as m41 from '@jbrowse/display-kit/foundationDisplayPhase'
+import * as m42 from '@jbrowse/display-kit/foundationSvgReady'
+import * as m43 from '@jbrowse/display-kit/foundationView'
+import * as m44 from '@jbrowse/display-kit/gateCommit'
+import * as m45 from '@jbrowse/display-kit/GlobalFetchMixin'
+import * as m46 from '@jbrowse/display-kit/GroupByDialog'
+import * as m47 from '@jbrowse/display-kit/groupByMenu'
+import * as m48 from '@jbrowse/display-kit/GroupLabelBox'
+import * as m49 from '@jbrowse/display-kit/GroupLabelChips'
+import * as m50 from '@jbrowse/display-kit/groupLabelStyle'
+import * as m51 from '@jbrowse/display-kit/heightMode'
+import * as m52 from '@jbrowse/display-kit/heightModeConfigSchemaFields'
+import * as m53 from '@jbrowse/display-kit/heightModeMenu'
+import * as m54 from '@jbrowse/display-kit/HeightModeMixin'
+import * as m55 from '@jbrowse/display-kit/heldColorSlots'
+import * as m56 from '@jbrowse/display-kit/HiddenGroupsMixin'
+import * as m57 from '@jbrowse/display-kit/hiddenLegendConfigSchema'
+import * as m58 from '@jbrowse/display-kit/highlightHost'
+import * as m59 from '@jbrowse/display-kit/installGlobalFetchAutorun'
+import * as m60 from '@jbrowse/display-kit/KeyedFetchMixin'
+import * as m61 from '@jbrowse/display-kit/keyWindows'
+import * as m62 from '@jbrowse/display-kit/legendConfigSchema'
+import * as m63 from '@jbrowse/display-kit/legendHost'
+import * as m64 from '@jbrowse/display-kit/LegendMixin'
+import * as m65 from '@jbrowse/display-kit/MarkSvgLayer'
+import * as m66 from '@jbrowse/display-kit/MatrixRampMixin'
+import * as m67 from '@jbrowse/display-kit/MultiRegionDisplayMixin'
+import * as m68 from '@jbrowse/display-kit/ParkedColorMixin'
+import * as m69 from '@jbrowse/display-kit/planRegionFetch'
+import * as m70 from '@jbrowse/display-kit/PlotDialog'
+import * as m71 from '@jbrowse/display-kit/plotMenu'
+import * as m72 from '@jbrowse/display-kit/PointerHoverMixin'
+import * as m73 from '@jbrowse/display-kit/regionCommit'
+import * as m74 from '@jbrowse/display-kit/regionHost'
+import * as m75 from '@jbrowse/display-kit/regionTooLargeConfigSchemaFields'
+import * as m76 from '@jbrowse/display-kit/RegionTooLargeMixin'
+import * as m77 from '@jbrowse/display-kit/regionTooLargeUtils'
+import * as m78 from '@jbrowse/display-kit/regionTooLargeViews'
+import * as m79 from '@jbrowse/display-kit/renderDisplaySvg'
+import * as m80 from '@jbrowse/display-kit/retiredSettings'
+import * as m81 from '@jbrowse/display-kit/rowAnnotationConfigSchema'
+import * as m82 from '@jbrowse/display-kit/rowArrangementConfigSchema'
+import * as m83 from '@jbrowse/display-kit/rowAxisConfigSchema'
+import * as m84 from '@jbrowse/display-kit/rowAxisWithGridConfigSchema'
+import * as m85 from '@jbrowse/display-kit/rowColorConfigSchema'
+import * as m86 from '@jbrowse/display-kit/rowPredicateConfigSchema'
+import * as m87 from '@jbrowse/display-kit/rowsConfigSchema'
+import * as m88 from '@jbrowse/display-kit/rowsWithStepConfigSchema'
+import * as m89 from '@jbrowse/display-kit/rowTreeConfigSchema'
+import * as m90 from '@jbrowse/display-kit/rpcArgs'
+import * as m91 from '@jbrowse/display-kit/sectionFacetConfigSchema'
+import * as m92 from '@jbrowse/display-kit/sectionHost'
+import * as m93 from '@jbrowse/display-kit/sectionsHeading'
+import * as m94 from '@jbrowse/display-kit/sectionsMenu'
+import * as m95 from '@jbrowse/display-kit/SkippedFeaturesIndicator'
+import * as m96 from '@jbrowse/display-kit/SolidColorDialog'
+import * as m97 from '@jbrowse/display-kit/stableIdentityComputed'
+import * as m98 from '@jbrowse/display-kit/StoredHoverMixin'
+import * as m99 from '@jbrowse/display-kit/subPixelBinBp'
+import * as m100 from '@jbrowse/display-kit/TooLargeMessage'
+import * as m101 from '@jbrowse/display-kit/TrackControl'
+import * as m102 from '@jbrowse/display-kit/trackHeightConfigSchemaFields'
+import * as m103 from '@jbrowse/display-kit/TrackHeightIndicator'
+import * as m104 from '@jbrowse/display-kit/TrackHeightMixin'
+import * as m105 from '@jbrowse/display-kit/TriangleMatrixMixin'
+import * as m106 from '@jbrowse/display-kit/TriangleMatrixSvgLayer'
+import * as m107 from '@jbrowse/display-kit/triangleTransform'
+import * as m108 from '@jbrowse/display-kit/types'
+import * as m109 from '@jbrowse/display-kit/valueRamp'
+import * as m110 from '@jbrowse/display-kit/viewRegionTable'
+import * as m111 from '@jbrowse/display-ui'
+import * as m112 from '@jbrowse/display-ui/axisPlacement'
+import * as m113 from '@jbrowse/display-ui/embed'
+import * as m114 from '@jbrowse/display-ui/yAxisConstants'
+import * as m115 from '@jbrowse/display-ui/yScaleTicks'
+import * as m116 from '@jbrowse/render-core/blockClipUtils'
+import * as m117 from '@jbrowse/render-core/canvas2dUtils'
+import * as m118 from '@jbrowse/render-core/canvasContext'
+import * as m119 from '@jbrowse/render-core/colorRampLut'
+import * as m120 from '@jbrowse/render-core/computePipeline'
+import * as m121 from '@jbrowse/render-core/contractReports'
+import * as m122 from '@jbrowse/render-core/coverageBand'
+import * as m123 from '@jbrowse/render-core/coverageBandBuffers'
+import * as m124 from '@jbrowse/render-core/createRenderingBackend'
+import * as m125 from '@jbrowse/render-core/displayPhase'
+import * as m126 from '@jbrowse/render-core/encodeMemo'
+import * as m127 from '@jbrowse/render-core/gpuDevice'
+import * as m128 from '@jbrowse/render-core/graphicsCapabilities'
+import * as m129 from '@jbrowse/render-core/hal'
+import * as m130 from '@jbrowse/render-core/installUpload'
+import * as m131 from '@jbrowse/render-core/instanceCache'
+import * as m132 from '@jbrowse/render-core/instancePass'
+import * as m133 from '@jbrowse/render-core/linkFeet'
+import * as m134 from '@jbrowse/render-core/marks'
+import * as m135 from '@jbrowse/render-core/marks/backend'
+import * as m136 from '@jbrowse/render-core/marks/colorFill'
+import * as m137 from '@jbrowse/render-core/marks/connectorPlacement'
+import * as m138 from '@jbrowse/render-core/marks/drawAgainstHit'
+import * as m139 from '@jbrowse/render-core/marks/ellipseDistance'
+import * as m140 from '@jbrowse/render-core/marks/glyphPaint'
+import * as m141 from '@jbrowse/render-core/marks/hit'
+import * as m142 from '@jbrowse/render-core/marks/sparseSpans'
+import * as m143 from '@jbrowse/render-core/namedReactions'
+import * as m144 from '@jbrowse/render-core/OverlayCanvas'
+import * as m145 from '@jbrowse/render-core/perRegionRenderingBackend'
+import * as m146 from '@jbrowse/render-core/regionDataMap'
+import * as m147 from '@jbrowse/render-core/renderBlock'
+import * as m148 from '@jbrowse/render-core/RenderCanvas'
+import * as m149 from '@jbrowse/render-core/renderingBackendBase'
+import * as m150 from '@jbrowse/render-core/RenderLifecycleMixin'
+import * as m151 from '@jbrowse/render-core/scoreScale'
+import * as m152 from '@jbrowse/render-core/ScrollLockedOverlay'
+import * as m153 from '@jbrowse/render-core/sharedBackendKey'
+import * as m154 from '@jbrowse/render-core/slangPass'
+import * as m155 from '@jbrowse/render-core/useGraphicsCapabilities'
+import * as m156 from '@jbrowse/render-core/useRenderingBackend'
+import * as m157 from '@jbrowse/render-core/useTabVisibilityRerender'
 
 const libs: Record<string, unknown> = {
   ...coreLibs,
@@ -201,124 +202,125 @@ const libs: Record<string, unknown> = {
   '@jbrowse/display-kit/fetchInputs': m36,
   '@jbrowse/display-kit/FetchMixin': { ...m37, __esModule: true },
   '@jbrowse/display-kit/fieldPredicateConfigSchema': m38,
-  '@jbrowse/display-kit/floatingLabelHost': m39,
-  '@jbrowse/display-kit/foundationDisplayPhase': m40,
-  '@jbrowse/display-kit/foundationSvgReady': m41,
-  '@jbrowse/display-kit/foundationView': m42,
-  '@jbrowse/display-kit/gateCommit': m43,
-  '@jbrowse/display-kit/GlobalFetchMixin': { ...m44, __esModule: true },
-  '@jbrowse/display-kit/GroupByDialog': m45.default,
-  '@jbrowse/display-kit/groupByMenu': m46,
-  '@jbrowse/display-kit/GroupLabelBox': { ...m47, __esModule: true },
-  '@jbrowse/display-kit/GroupLabelChips': m48,
-  '@jbrowse/display-kit/groupLabelStyle': m49,
-  '@jbrowse/display-kit/heightMode': m50,
-  '@jbrowse/display-kit/heightModeConfigSchemaFields': m51,
-  '@jbrowse/display-kit/heightModeMenu': m52,
-  '@jbrowse/display-kit/HeightModeMixin': { ...m53, __esModule: true },
-  '@jbrowse/display-kit/heldColorSlots': m54,
-  '@jbrowse/display-kit/HiddenGroupsMixin': { ...m55, __esModule: true },
-  '@jbrowse/display-kit/hiddenLegendConfigSchema': m56,
-  '@jbrowse/display-kit/highlightHost': m57,
-  '@jbrowse/display-kit/installGlobalFetchAutorun': m58,
-  '@jbrowse/display-kit/KeyedFetchMixin': m59.default,
-  '@jbrowse/display-kit/keyWindows': m60,
-  '@jbrowse/display-kit/legendConfigSchema': m61,
-  '@jbrowse/display-kit/legendHost': m62,
-  '@jbrowse/display-kit/LegendMixin': { ...m63, __esModule: true },
-  '@jbrowse/display-kit/MarkSvgLayer': m64.default,
-  '@jbrowse/display-kit/MatrixRampMixin': { ...m65, __esModule: true },
-  '@jbrowse/display-kit/MultiRegionDisplayMixin': { ...m66, __esModule: true },
-  '@jbrowse/display-kit/ParkedColorMixin': m67.default,
-  '@jbrowse/display-kit/planRegionFetch': m68,
-  '@jbrowse/display-kit/PlotDialog': m69.default,
-  '@jbrowse/display-kit/plotMenu': m70,
-  '@jbrowse/display-kit/PointerHoverMixin': m71.default,
-  '@jbrowse/display-kit/regionCommit': m72,
-  '@jbrowse/display-kit/regionHost': m73,
-  '@jbrowse/display-kit/regionTooLargeConfigSchemaFields': m74,
-  '@jbrowse/display-kit/RegionTooLargeMixin': m75.default,
-  '@jbrowse/display-kit/regionTooLargeUtils': m76,
-  '@jbrowse/display-kit/regionTooLargeViews': m77,
-  '@jbrowse/display-kit/renderDisplaySvg': m78,
-  '@jbrowse/display-kit/retiredSettings': m79,
-  '@jbrowse/display-kit/rowAnnotationConfigSchema': m80,
-  '@jbrowse/display-kit/rowArrangementConfigSchema': m81,
-  '@jbrowse/display-kit/rowAxisConfigSchema': m82,
-  '@jbrowse/display-kit/rowAxisWithGridConfigSchema': m83,
-  '@jbrowse/display-kit/rowColorConfigSchema': m84,
-  '@jbrowse/display-kit/rowPredicateConfigSchema': m85,
-  '@jbrowse/display-kit/rowsConfigSchema': m86,
-  '@jbrowse/display-kit/rowsWithStepConfigSchema': m87,
-  '@jbrowse/display-kit/rowTreeConfigSchema': m88,
-  '@jbrowse/display-kit/rpcArgs': m89,
-  '@jbrowse/display-kit/sectionFacetConfigSchema': m90,
-  '@jbrowse/display-kit/sectionHost': m91,
-  '@jbrowse/display-kit/sectionsHeading': m92,
-  '@jbrowse/display-kit/sectionsMenu': m93,
-  '@jbrowse/display-kit/SkippedFeaturesIndicator': { ...m94, __esModule: true },
-  '@jbrowse/display-kit/SolidColorDialog': { ...m95, __esModule: true },
-  '@jbrowse/display-kit/stableIdentityComputed': m96,
-  '@jbrowse/display-kit/StoredHoverMixin': m97.default,
-  '@jbrowse/display-kit/subPixelBinBp': m98,
-  '@jbrowse/display-kit/TooLargeMessage': m99.default,
-  '@jbrowse/display-kit/TrackControl': m100.default,
-  '@jbrowse/display-kit/trackHeightConfigSchemaFields': m101,
-  '@jbrowse/display-kit/TrackHeightIndicator': m102.default,
-  '@jbrowse/display-kit/TrackHeightMixin': m103.default,
-  '@jbrowse/display-kit/TriangleMatrixMixin': { ...m104, __esModule: true },
-  '@jbrowse/display-kit/TriangleMatrixSvgLayer': m105.default,
-  '@jbrowse/display-kit/triangleTransform': m106,
-  '@jbrowse/display-kit/types': m107,
-  '@jbrowse/display-kit/valueRamp': m108,
-  '@jbrowse/display-kit/viewRegionTable': m109,
-  '@jbrowse/display-ui': m110,
-  '@jbrowse/display-ui/axisPlacement': m111,
-  '@jbrowse/display-ui/embed': m112,
-  '@jbrowse/display-ui/yAxisConstants': m113,
-  '@jbrowse/display-ui/yScaleTicks': m114,
-  '@jbrowse/render-core/blockClipUtils': m115,
-  '@jbrowse/render-core/canvas2dUtils': m116,
-  '@jbrowse/render-core/canvasContext': m117,
-  '@jbrowse/render-core/colorRampLut': m118,
-  '@jbrowse/render-core/computePipeline': m119,
-  '@jbrowse/render-core/contractReports': m120,
-  '@jbrowse/render-core/coverageBand': m121,
-  '@jbrowse/render-core/coverageBandBuffers': m122,
-  '@jbrowse/render-core/createRenderingBackend': m123,
-  '@jbrowse/render-core/displayPhase': m124,
-  '@jbrowse/render-core/encodeMemo': m125,
-  '@jbrowse/render-core/gpuDevice': m126,
-  '@jbrowse/render-core/graphicsCapabilities': m127,
-  '@jbrowse/render-core/hal': m128,
-  '@jbrowse/render-core/installUpload': m129,
-  '@jbrowse/render-core/instanceCache': m130,
-  '@jbrowse/render-core/instancePass': m131,
-  '@jbrowse/render-core/linkFeet': m132,
-  '@jbrowse/render-core/marks': m133,
-  '@jbrowse/render-core/marks/backend': m134,
-  '@jbrowse/render-core/marks/colorFill': m135,
-  '@jbrowse/render-core/marks/connectorPlacement': m136,
-  '@jbrowse/render-core/marks/drawAgainstHit': m137,
-  '@jbrowse/render-core/marks/ellipseDistance': m138,
-  '@jbrowse/render-core/marks/glyphPaint': m139,
-  '@jbrowse/render-core/marks/hit': m140,
-  '@jbrowse/render-core/marks/sparseSpans': m141,
-  '@jbrowse/render-core/namedReactions': m142,
-  '@jbrowse/render-core/OverlayCanvas': { ...m143, __esModule: true },
-  '@jbrowse/render-core/perRegionRenderingBackend': m144,
-  '@jbrowse/render-core/regionDataMap': m145,
-  '@jbrowse/render-core/renderBlock': m146,
-  '@jbrowse/render-core/RenderCanvas': m147.default,
-  '@jbrowse/render-core/renderingBackendBase': m148,
-  '@jbrowse/render-core/RenderLifecycleMixin': m149,
-  '@jbrowse/render-core/scoreScale': m150,
-  '@jbrowse/render-core/ScrollLockedOverlay': m151,
-  '@jbrowse/render-core/sharedBackendKey': m152,
-  '@jbrowse/render-core/slangPass': m153,
-  '@jbrowse/render-core/useGraphicsCapabilities': m154,
-  '@jbrowse/render-core/useRenderingBackend': m155,
-  '@jbrowse/render-core/useTabVisibilityRerender': m156,
+  '@jbrowse/display-kit/FixedChrome': m39,
+  '@jbrowse/display-kit/floatingLabelHost': m40,
+  '@jbrowse/display-kit/foundationDisplayPhase': m41,
+  '@jbrowse/display-kit/foundationSvgReady': m42,
+  '@jbrowse/display-kit/foundationView': m43,
+  '@jbrowse/display-kit/gateCommit': m44,
+  '@jbrowse/display-kit/GlobalFetchMixin': { ...m45, __esModule: true },
+  '@jbrowse/display-kit/GroupByDialog': m46.default,
+  '@jbrowse/display-kit/groupByMenu': m47,
+  '@jbrowse/display-kit/GroupLabelBox': { ...m48, __esModule: true },
+  '@jbrowse/display-kit/GroupLabelChips': m49,
+  '@jbrowse/display-kit/groupLabelStyle': m50,
+  '@jbrowse/display-kit/heightMode': m51,
+  '@jbrowse/display-kit/heightModeConfigSchemaFields': m52,
+  '@jbrowse/display-kit/heightModeMenu': m53,
+  '@jbrowse/display-kit/HeightModeMixin': { ...m54, __esModule: true },
+  '@jbrowse/display-kit/heldColorSlots': m55,
+  '@jbrowse/display-kit/HiddenGroupsMixin': { ...m56, __esModule: true },
+  '@jbrowse/display-kit/hiddenLegendConfigSchema': m57,
+  '@jbrowse/display-kit/highlightHost': m58,
+  '@jbrowse/display-kit/installGlobalFetchAutorun': m59,
+  '@jbrowse/display-kit/KeyedFetchMixin': m60.default,
+  '@jbrowse/display-kit/keyWindows': m61,
+  '@jbrowse/display-kit/legendConfigSchema': m62,
+  '@jbrowse/display-kit/legendHost': m63,
+  '@jbrowse/display-kit/LegendMixin': { ...m64, __esModule: true },
+  '@jbrowse/display-kit/MarkSvgLayer': m65.default,
+  '@jbrowse/display-kit/MatrixRampMixin': { ...m66, __esModule: true },
+  '@jbrowse/display-kit/MultiRegionDisplayMixin': { ...m67, __esModule: true },
+  '@jbrowse/display-kit/ParkedColorMixin': m68.default,
+  '@jbrowse/display-kit/planRegionFetch': m69,
+  '@jbrowse/display-kit/PlotDialog': m70.default,
+  '@jbrowse/display-kit/plotMenu': m71,
+  '@jbrowse/display-kit/PointerHoverMixin': m72.default,
+  '@jbrowse/display-kit/regionCommit': m73,
+  '@jbrowse/display-kit/regionHost': m74,
+  '@jbrowse/display-kit/regionTooLargeConfigSchemaFields': m75,
+  '@jbrowse/display-kit/RegionTooLargeMixin': m76.default,
+  '@jbrowse/display-kit/regionTooLargeUtils': m77,
+  '@jbrowse/display-kit/regionTooLargeViews': m78,
+  '@jbrowse/display-kit/renderDisplaySvg': m79,
+  '@jbrowse/display-kit/retiredSettings': m80,
+  '@jbrowse/display-kit/rowAnnotationConfigSchema': m81,
+  '@jbrowse/display-kit/rowArrangementConfigSchema': m82,
+  '@jbrowse/display-kit/rowAxisConfigSchema': m83,
+  '@jbrowse/display-kit/rowAxisWithGridConfigSchema': m84,
+  '@jbrowse/display-kit/rowColorConfigSchema': m85,
+  '@jbrowse/display-kit/rowPredicateConfigSchema': m86,
+  '@jbrowse/display-kit/rowsConfigSchema': m87,
+  '@jbrowse/display-kit/rowsWithStepConfigSchema': m88,
+  '@jbrowse/display-kit/rowTreeConfigSchema': m89,
+  '@jbrowse/display-kit/rpcArgs': m90,
+  '@jbrowse/display-kit/sectionFacetConfigSchema': m91,
+  '@jbrowse/display-kit/sectionHost': m92,
+  '@jbrowse/display-kit/sectionsHeading': m93,
+  '@jbrowse/display-kit/sectionsMenu': m94,
+  '@jbrowse/display-kit/SkippedFeaturesIndicator': { ...m95, __esModule: true },
+  '@jbrowse/display-kit/SolidColorDialog': { ...m96, __esModule: true },
+  '@jbrowse/display-kit/stableIdentityComputed': m97,
+  '@jbrowse/display-kit/StoredHoverMixin': m98.default,
+  '@jbrowse/display-kit/subPixelBinBp': m99,
+  '@jbrowse/display-kit/TooLargeMessage': m100.default,
+  '@jbrowse/display-kit/TrackControl': m101.default,
+  '@jbrowse/display-kit/trackHeightConfigSchemaFields': m102,
+  '@jbrowse/display-kit/TrackHeightIndicator': m103.default,
+  '@jbrowse/display-kit/TrackHeightMixin': m104.default,
+  '@jbrowse/display-kit/TriangleMatrixMixin': { ...m105, __esModule: true },
+  '@jbrowse/display-kit/TriangleMatrixSvgLayer': m106.default,
+  '@jbrowse/display-kit/triangleTransform': m107,
+  '@jbrowse/display-kit/types': m108,
+  '@jbrowse/display-kit/valueRamp': m109,
+  '@jbrowse/display-kit/viewRegionTable': m110,
+  '@jbrowse/display-ui': m111,
+  '@jbrowse/display-ui/axisPlacement': m112,
+  '@jbrowse/display-ui/embed': m113,
+  '@jbrowse/display-ui/yAxisConstants': m114,
+  '@jbrowse/display-ui/yScaleTicks': m115,
+  '@jbrowse/render-core/blockClipUtils': m116,
+  '@jbrowse/render-core/canvas2dUtils': m117,
+  '@jbrowse/render-core/canvasContext': m118,
+  '@jbrowse/render-core/colorRampLut': m119,
+  '@jbrowse/render-core/computePipeline': m120,
+  '@jbrowse/render-core/contractReports': m121,
+  '@jbrowse/render-core/coverageBand': m122,
+  '@jbrowse/render-core/coverageBandBuffers': m123,
+  '@jbrowse/render-core/createRenderingBackend': m124,
+  '@jbrowse/render-core/displayPhase': m125,
+  '@jbrowse/render-core/encodeMemo': m126,
+  '@jbrowse/render-core/gpuDevice': m127,
+  '@jbrowse/render-core/graphicsCapabilities': m128,
+  '@jbrowse/render-core/hal': m129,
+  '@jbrowse/render-core/installUpload': m130,
+  '@jbrowse/render-core/instanceCache': m131,
+  '@jbrowse/render-core/instancePass': m132,
+  '@jbrowse/render-core/linkFeet': m133,
+  '@jbrowse/render-core/marks': m134,
+  '@jbrowse/render-core/marks/backend': m135,
+  '@jbrowse/render-core/marks/colorFill': m136,
+  '@jbrowse/render-core/marks/connectorPlacement': m137,
+  '@jbrowse/render-core/marks/drawAgainstHit': m138,
+  '@jbrowse/render-core/marks/ellipseDistance': m139,
+  '@jbrowse/render-core/marks/glyphPaint': m140,
+  '@jbrowse/render-core/marks/hit': m141,
+  '@jbrowse/render-core/marks/sparseSpans': m142,
+  '@jbrowse/render-core/namedReactions': m143,
+  '@jbrowse/render-core/OverlayCanvas': { ...m144, __esModule: true },
+  '@jbrowse/render-core/perRegionRenderingBackend': m145,
+  '@jbrowse/render-core/regionDataMap': m146,
+  '@jbrowse/render-core/renderBlock': m147,
+  '@jbrowse/render-core/RenderCanvas': m148.default,
+  '@jbrowse/render-core/renderingBackendBase': m149,
+  '@jbrowse/render-core/RenderLifecycleMixin': m150,
+  '@jbrowse/render-core/scoreScale': m151,
+  '@jbrowse/render-core/ScrollLockedOverlay': m152,
+  '@jbrowse/render-core/sharedBackendKey': m153,
+  '@jbrowse/render-core/slangPass': m154,
+  '@jbrowse/render-core/useGraphicsCapabilities': m155,
+  '@jbrowse/render-core/useRenderingBackend': m156,
+  '@jbrowse/render-core/useTabVisibilityRerender': m157,
 }
 
 export default libs

@@ -399,14 +399,14 @@ display's own scroll; the chrome drops the ones off screen. `[]` is a scale
 the display maps to color rather than to y (density rows, one color per
 row), which gets the `[min, max]` caption and no axis, as a scale whose
 bands are too short for one does. `side` and `left` are which of the band's
-edges the display's own panels leave clear for a gutter: `right` where a
-group label chip takes the left, `left: n` where a dendrogram and row
-labels take the first `n` px. `caption` is what the scale measures (`TLEN`), as a color
-scale's `field` is; the chrome draws it once for the scale, beside the
-bands on screen, however many it rules. `rules` are the reference lines the
-scale declares and `grid` a line at every tick, both drawn across every
-band. `showAxis: false` is the config's `axis.show`: no axis, caption or
-grid, the rules still drawn.
+edges the display's own panels leave clear for a gutter: `left: n` where a
+dendrogram, row labels or chips take the first `n` px, `right` for a second
+scale ruling the same bands. `caption` is what the scale measures (`TLEN`),
+as a color scale's `field` is; the chrome draws it once for the scale, beside
+the bands on screen, however many it rules.
+`rules` are the reference lines the scale declares and `grid` a line at every
+tick, both drawn across every band. `showAxis: false` is the config's
+`axis.show`: no axis, caption or grid, the rules still drawn.
 
 Past whether the axis draws at all, a member describes the scale or the band
 it rules, never the axis — not an orientation, a form, a gutter width or a

@@ -45,6 +45,7 @@ const loaders: ReExportLoaders = {
   '@jbrowse/display-kit/fetchInputs': () => import('@jbrowse/display-kit/fetchInputs'),
   '@jbrowse/display-kit/FetchMixin': () => import('@jbrowse/display-kit/FetchMixin').then(ns => ({ ...ns, __esModule: true })),
   '@jbrowse/display-kit/fieldPredicateConfigSchema': () => import('@jbrowse/display-kit/fieldPredicateConfigSchema'),
+  '@jbrowse/display-kit/FixedChrome': () => import('@jbrowse/display-kit/FixedChrome'),
   '@jbrowse/display-kit/floatingLabelHost': () => import('@jbrowse/display-kit/floatingLabelHost'),
   '@jbrowse/display-kit/foundationDisplayPhase': () => import('@jbrowse/display-kit/foundationDisplayPhase'),
   '@jbrowse/display-kit/foundationSvgReady': () => import('@jbrowse/display-kit/foundationSvgReady'),

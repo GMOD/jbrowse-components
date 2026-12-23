@@ -2510,6 +2510,7 @@
         "CUBIC_APEX_RATIO",
         "DEFAULT_SHARE_URL",
         "ENCODED_PREFIX",
+        "IUPAC_BASES",
         "IUPAC_MOTIF_REGEX",
         "IntervalTree",
         "JSON_PREFIX",
@@ -4710,7 +4711,10 @@
         "BandChipRow",
         "bandChipsShown"
       ],
-      "worker": "real"
+      "worker": "stub",
+      "uiVia": [
+        "react-dom"
+      ]
     },
     "@jbrowse/display-kit/BandSeamHandle": {
       "package": "@jbrowse/display-kit",
@@ -5107,6 +5111,16 @@
       ],
       "worker": "real"
     },
+    "@jbrowse/display-kit/FixedChrome": {
+      "package": "@jbrowse/display-kit",
+      "names": [
+        "FixedChrome"
+      ],
+      "worker": "stub",
+      "uiVia": [
+        "react-dom"
+      ]
+    },
     "@jbrowse/display-kit/floatingLabelHost": {
       "package": "@jbrowse/display-kit",
       "names": [
@@ -5200,13 +5214,17 @@
       "names": [
         "GroupLabelChips"
       ],
-      "worker": "real"
+      "worker": "stub",
+      "uiVia": [
+        "react-dom"
+      ]
     },
     "@jbrowse/display-kit/groupLabelStyle": {
       "package": "@jbrowse/display-kit",
       "names": [
         "BAND_CHIP_GAP_PX",
         "CHIPLESS_SECTION_GAP_PX",
+        "CHIP_Z_INDEX",
         "GROUP_LABEL_FONT_SIZE",
         "GROUP_LABEL_FONT_WEIGHT",
         "GROUP_LABEL_HEIGHT",
@@ -5215,11 +5233,16 @@
         "GROUP_LABEL_PADDING_X",
         "GROUP_LABEL_RADIUS",
         "GROUP_LABEL_TINT",
+        "HIDE_BUTTON_PX",
+        "TOGGLE_PX",
         "bandChipRowWidth",
+        "chipWidth",
         "groupChipTop",
         "groupChipTops",
         "groupDividerTops",
         "groupSectionLabel",
+        "restoreSectionsLabel",
+        "sectionChipsWidth",
         "sectionKey"
       ],
       "worker": "real"
@@ -5810,6 +5833,7 @@
         "leftAxisGutterWidth",
         "plainChromeOverlays",
         "plainTrackControl",
+        "plotTextRight",
         "rightAxisStackInsets",
         "scoreToAxisY",
         "sidebarCovers",
@@ -5839,6 +5863,7 @@
         "axisShown",
         "leftAxisGutterWidth",
         "numbersGrowRight",
+        "plotTextRight",
         "rightAxisStackInsets",
         "rulesABand"
       ],

@@ -479,6 +479,7 @@ export default [
   '@jbrowse/display-kit/fetchInputs',
   '@jbrowse/display-kit/FetchMixin',
   '@jbrowse/display-kit/fieldPredicateConfigSchema',
+  '@jbrowse/display-kit/FixedChrome',
   '@jbrowse/display-kit/floatingLabelHost',
   '@jbrowse/display-kit/foundationDisplayPhase',
   '@jbrowse/display-kit/foundationSvgReady',
