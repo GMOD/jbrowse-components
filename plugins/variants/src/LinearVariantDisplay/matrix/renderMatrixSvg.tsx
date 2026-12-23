@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { svgRasterScaleX } from '@jbrowse/core/util/createSvgRasterCanvas'
 import MarkSvgLayer from '@jbrowse/display-kit/MarkSvgLayer'
 import { renderDisplaySvg } from '@jbrowse/display-kit/renderDisplaySvg'
 
@@ -49,6 +50,7 @@ function VariantMatrixSvgBody({
   // `canvasWidth` only frames the overlay. The connector lines need no
   // transform: their coords are viewport-relative already.
   const { renderState } = model
+  const { canvasWidth: width, canvasHeight: height } = renderState
   const { left } = model.columnGeometry
   return (
     <SvgVariantOverlay
@@ -71,9 +73,15 @@ function VariantMatrixSvgBody({
           marks={VARIANT_MATRIX_MARKS}
           regions={model.paintedRegionRows}
           blocks={model.matrixBlocks}
-          state={{ ...renderState, snapScale: 1 }}
-          width={renderState.canvasWidth}
-          height={renderState.canvasHeight}
+          // Columns share ink on the raster's px. A vector layer has none and
+          // takes the same grid, so both forms of an export shade alike.
+          state={{
+            ...renderState,
+            snapScale: 1,
+            columnScale: svgRasterScaleX(width, height, opts),
+          }}
+          width={width}
+          height={height}
           opts={opts}
         />
       </g>

@@ -23,6 +23,12 @@ export interface VariantRenderState {
    * any whole scale lands every row on a pixel.
    */
   snapScale?: number
+  /**
+   * Device px per CSS px across the columns layout, whose narrower columns
+   * share a pixel's ink; the canvas's `backingScale` when unset. The SVG export
+   * gives its raster's.
+   */
+  columnScale?: number
 }
 
 export type VariantRenderingBackend = PerRegionRenderingBackend<

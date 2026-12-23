@@ -35,7 +35,13 @@ one-sample build.
 - **Both passes drop `//! coverage: analytic`** and draw on the 4x target. Rows
   sit at `row * rowHeight - scrollTop`, `drawnCellHeightPx` tall.
 - **x stays on the device grid** (`snapCellEdgePx`, `matrixCell`'s pixel-centre
-  columns); only rows changed.
+  columns); only rows changed. Where matrix columns outnumber device px, each
+  pixel takes a column's ink by how much of it the column covers
+  (`denseColumnInk`), the density fade's rule at genomic positions, so a crowded
+  row does not stripe and shades by the share of its columns that are alt. Rows
+  under a px stack their inks past that, since each keeps the height that shows a
+  lone carrier: at 12.5 rows a px, columns 10% alt ink a pixel 0.87 and 30% alt
+  ink it 1.00, against 0.21 and 0.50 for one row.
 - **Canvas2D, the SVG export and both hit tests keep `rowSnap`.** Canvas2D has
   no samples to blend, and its `fillRect` at fractional y seams every row
   boundary. A GPU row top sits within half a device px of the snapped one the

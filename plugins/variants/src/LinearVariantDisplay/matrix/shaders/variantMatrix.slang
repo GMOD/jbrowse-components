@@ -1,27 +1,38 @@
 // Multi-variant matrix renderer: one instance per cell (variant × sample).
 // Each cell is a column by a row strip at fractional y, which the HAL's four
-// samples blend where rows share a pixel (see variant.slang). A column at least 1px
-// wide paints its pixels fully opaque (crisp seams, one pure cell color per
-// pixel). A sub-pixel column (more variants than screen pixels) is still widened
-// to MIN_COL_PX so it covers a pixel center and paints, but its alpha is scaled
-// by its TRUE width fraction so dense regions blend lighter via the
-// premultiplied-OVER blend — reproducing the canvas2d-in-worker sub-pixel AA on
-// origin/main (a solid 1px-per-column fill looked noticeably darker). Overlapping
-// widened columns accumulate OVER in feature order, the same as sequential
-// canvas2d fillRects. Color is per-cell (not from a ramp) — the upstream worker
-// picks an RGBA value per cell based on genotype/quality.
+// samples blend where rows share a pixel (see variant.slang). A column at least
+// a device px wide paints the pixels whose centers it covers, fully opaque, so
+// each pixel is one pure cell color and seams stay crisp. Narrower columns,
+// more variants than device px, lay ink on each pixel by how much of it they
+// cover (`denseColumnInk`), so a row's shade is the share of its columns that
+// are alt, wherever the columns' edges fall. Rows under a px stack their inks
+// and come out darker. Color is per cell, not from a ramp: the upload carries an
+// RGBA value picked by genotype.
 //! targets: wgsl, glsl
 //! blend: premultiplied
-//! js-export: drawnCellHeightPx
+//! export-consts: DENSE_OPACITY
+//! js-export: drawnCellHeightPx, denseInk, denseColumnInk
 
 import colorPack;
 import hpmath;
 
 public static const uint VERTS_PER_INSTANCE = 6u;
 
-// Minimum drawn column width in physical px, so sub-pixel columns (more variants
-// than screen pixels) still cover a pixel center and paint.
-static const float MIN_COL_PX = 1.0;
+// How opaque a pixel draws where everything sharing it is alt for the row.
+static const float DENSE_OPACITY = 0.9;
+
+// Ink of a mark holding `share` of a pixel. Inks composite by multiplying what
+// they leave clear, so the shares filling a pixel reach DENSE_OPACITY however
+// many marks they come in.
+float denseInk(float share) {
+  return 1.0 - pow(1.0 - DENSE_OPACITY, share);
+}
+
+// Ink of a column from `x1` to `x2` on the pixel from `pixel` to `pixel + 1`,
+// all in device px.
+float denseColumnInk(float x1, float x2, float pixel) {
+  return denseInk(max(0.0, min(x2, pixel + 1.0) - max(x1, pixel)));
+}
 
 // The painted cell height. The floor avoids GPU-culled zero-height geometry at
 // sub-pixel rows, where it also makes several rows share one drawn pixel.
@@ -54,10 +65,9 @@ struct Uniforms {
 [[vk::binding(1, 0)]] ConstantBuffer<Uniforms> u;
 
 struct VsOut {
-  float4 position   : SV_Position;
-  float4 color      : COLOR0;
-  nointerpolation float2 xspan      : COLOR1;
-  nointerpolation float  colWidthPx : COLOR2;
+  float4 position : SV_Position;
+  float4 color    : COLOR0;
+  nointerpolation float2 xspan : COLOR1;
 };
 
 [shader("vertex")]
@@ -75,25 +85,9 @@ VsOut vs_main(CellInstance inst, uint vid : SV_VertexID) {
   float x1px = col / u.numFeatures * widthPx;
   float x2px = (col + 1.0) / u.numFeatures * widthPx;
 
-  // True (pre-widening) column width in physical px. The fragment scales alpha
-  // by clamp(this, 0, 1) so sub-pixel columns blend lighter (canvas2d-AA parity)
-  // instead of painting a solid 1px column; >=1px columns stay fully opaque.
-  float colWidthPx = x2px - x1px;
-
-  // Widen sub-pixel columns to MIN_COL_PX about their true center so they still
-  // cover a pixel center and paint. Wider columns keep true edges. The rule is
-  // hpmath's, shared with the alignments coverage/gap/insertion passes; the
-  // floor and the unit (physical px, see widthPx) are this shader's.
-  float2 span = expandToMinWidthPx(x1px, x2px, MIN_COL_PX);
-  x1px = span.x;
-  x2px = span.y;
-
-  // Expand the drawn quad out to whole physical pixels so every pixel whose
-  // center falls in the span is rasterized; the fragment then keeps only the
-  // pixel(s) whose center is actually inside the span (crisp opaque columns).
-  float ex1 = floor(x1px);
-  float ex2 = max(ceil(x2px), ex1 + 1.0);
-  float clipX = pxToClipX(lerp(ex1, ex2, lx), widthPx);
+  // The quad runs out to whole device px, so it covers the center of every pixel
+  // the column touches, and the fragment decides what each one takes.
+  float clipX = pxToClipX(lerp(floor(x1px), ceil(x2px), lx), widthPx);
 
   float yTop = float(inst.row) * u.rowHeight - u.scrollTop;
   float yBot = yTop + drawnCellHeightPx(u.rowHeight);
@@ -104,22 +98,19 @@ VsOut vs_main(CellInstance inst, uint vid : SV_VertexID) {
   o.position = float4(clipX, clipY, 0.0, 1.0);
   o.color = unpackRGBA(inst.color);
   o.xspan = float2(x1px, x2px);
-  o.colWidthPx = colWidthPx;
   return o;
 }
 
 [shader("fragment")]
 float4 fs_main(VsOut fragIn) : SV_Target {
-  // Crisp opaque columns: this pixel is painted only if its center falls inside
-  // the column's span, so each pixel is a single pure cell color (no neighbor
-  // blending). The floor+0.5 names the pixel centre whatever the sample count,
-  // and the viewport's left takes it from the framebuffer's frame into the
+  // The viewport's left takes the pixel from the framebuffer's frame into the
   // span's; both are whole device px, so the difference is exact.
-  float center = floor(fragIn.position.x) - u.viewportDeviceLeft + 0.5;
-  float inside = (center >= fragIn.xspan.x && center < fragIn.xspan.y) ? 1.0 : 0.0;
-  // Sub-pixel columns contribute proportional coverage so dense regions blend
-  // lighter (matches canvas2d AA); >=1px columns stay fully opaque.
-  float cov = clamp(fragIn.colWidthPx, 0.0, 1.0);
-  float a = fragIn.color.a * inside * cov;
+  float pixel = floor(fragIn.position.x) - u.viewportDeviceLeft;
+  float center = pixel + 0.5;
+  float2 x = fragIn.xspan;
+  float ink = u.numFeatures > u.viewportDeviceWidth
+    ? denseColumnInk(x.x, x.y, pixel)
+    : (center >= x.x && center < x.y) ? 1.0 : 0.0;
+  float a = fragIn.color.a * ink;
   return float4(fragIn.color.rgb * a, a);
 }

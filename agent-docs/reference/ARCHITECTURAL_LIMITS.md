@@ -102,7 +102,8 @@ grows a track to its whole content.
   CSS px on windows past ~4050 CSS px.
 - **Every device-px rect derives from the reported scale** (`clipBlock`,
   `devicePxBand`, `clip.pxW`, `clip.scaleX`), and Canvas2D painters and hit tests
-  snap to `backingScale`. SVG export snaps to whole CSS px. A shader that rebuilds
+  snap to `backingScale`. SVG export snaps to whole CSS px, but for the variant
+  matrix's columns, which share ink on its raster's px. A shader that rebuilds
   device px from the dpr breaks this; the variant matrix did, and painted 0.2% of
   its columns on a shrunk buffer.
 - A DOM overlay lands on the device grid when its offset from the canvas is whole

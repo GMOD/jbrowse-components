@@ -1,8 +1,5 @@
-import {
-  DENSE_OPACITY,
-  fadeCellColors,
-  recordDensityAlpha,
-} from './densityFade.ts'
+import { fadeCellColors, recordDensityAlpha } from './densityFade.ts'
+import { DENSE_OPACITY } from './matrix/shaders/variantMatrix.consts.generated.ts'
 
 // n records stacked on the same pixels: every pixel holds all of them
 const stacked = (n: number) =>

@@ -1,10 +1,9 @@
+import { denseInk } from './matrix/shaders/variantMatrix.js.generated.ts'
+
 /** The power of two `bpPerPx` rounds to, so a zoom re-fades once per doubling */
 export function densityRung(bpPerPx: number) {
   return 2 ** Math.round(Math.log2(bpPerPx))
 }
-
-// How opaque a pixel draws when every record over it is alt for the row
-export const DENSE_OPACITY = 0.9
 
 // Past this many pixel columns the records are too sparse to share a pixel
 const MAX_COLUMNS = 1 << 20
@@ -17,10 +16,10 @@ const FLOOR_PX = 2
  * Each record's alpha factor where records too short to see share pixels on
  * screen, or undefined where none do. A record shorter than the 2 px a cell
  * draws, over pixels that hold at most `n` such records, draws at
- * `1 - (1 - DENSE_OPACITY) ** (1 / n)`, so a row's pixel over which every
- * record is alt reaches `DENSE_OPACITY`, and one over which a share of them are
- * reaches `1 - (1 - DENSE_OPACITY) ** share`: the shade tracks the share of alt
- * records under the pixel instead of whether any is. A record longer than the
+ * `denseInk(1 / n)`, so a row's pixel over which every record is alt reaches
+ * `DENSE_OPACITY`, and one over which a share of them are reaches
+ * `denseInk(share)`: the shade tracks the share of alt records under the pixel
+ * instead of whether any is. A record longer than the
  * floor covers its pixels on its own, so it draws at full strength and joins
  * no pixel's count: a deletion spanning a crowd of SNPs is not one of them.
  */
@@ -68,7 +67,6 @@ export function recordDensityAlpha(
     return undefined
   }
   const alpha = new Float32Array(n)
-  const clear = 1 - DENSE_OPACITY
   for (let f = 0; f < n; f++) {
     let most = 1
     if (floored(f)) {
@@ -77,7 +75,7 @@ export function recordDensityAlpha(
         most = Math.max(most, cover[x]!)
       }
     }
-    alpha[f] = most > 1 ? 1 - clear ** (1 / most) : 1
+    alpha[f] = most > 1 ? denseInk(1 / most) : 1
   }
   return alpha
 }
@@ -103,6 +101,15 @@ export function sameRegionRecordAlpha(
   )
 }
 
+/** `abgr` with its alpha scaled by `factor` */
+export function fadeAbgr(abgr: number, factor: number) {
+  return (
+    (((Math.round((abgr >>> 24) * factor) & 0xff) << 24) |
+      (abgr & 0xffffff)) >>>
+    0
+  )
+}
+
 /**
  * `colors` with each cell's alpha scaled by its record's factor; the same
  * array when there is none
@@ -120,9 +127,7 @@ export function fadeCellColors(
   for (let i = 0; i < numCells; i++) {
     const a = alpha[cellFeatureIndices[i]!]!
     if (a < 1) {
-      const c = out[i]!
-      out[i] =
-        (((Math.round((c >>> 24) * a) & 0xff) << 24) | (c & 0xffffff)) >>> 0
+      out[i] = fadeAbgr(out[i]!, a)
     }
   }
   return out

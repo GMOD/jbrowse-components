@@ -19,6 +19,7 @@ export const VARIANT_MATRIX_MARKS = [
       rowHeight: s.rowHeight,
       scrollTop: s.scrollTop,
       snapScale: s.snapScale,
+      columnScale: s.columnScale,
     }),
   }),
 ]

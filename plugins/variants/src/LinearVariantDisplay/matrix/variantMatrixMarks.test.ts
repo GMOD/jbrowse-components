@@ -2,13 +2,16 @@ import { clipBlock } from '@jbrowse/render-core/blockClipUtils'
 import { MockHal } from '@jbrowse/render-core/hal'
 import { defineMark, paintMarkBlocks } from '@jbrowse/render-core/marks'
 import {
+  fillRectOps,
   recordingContext,
   sweepMarkAgainstHit,
 } from '@jbrowse/render-core/marks/drawAgainstHit'
 
 import { featureInfoOf } from '../../shared/cellData.fixture.ts'
 import { matrixCellMark } from './matrixCellMark.ts'
+import { DENSE_OPACITY } from './shaders/variantMatrix.consts.generated.ts'
 import * as shader from './shaders/variantMatrix.iface.generated.ts'
+import { denseInk } from './shaders/variantMatrix.js.generated.ts'
 import { VARIANT_MATRIX_MARKS } from './variantMatrixMarks.ts'
 
 import type { VariantRenderState } from '../components/variantRenderingBackendTypes.ts'
@@ -190,6 +193,79 @@ describe('painter', () => {
   })
 })
 
+// One row of `n` columns, those `isAlt` picks painted alone, composited as a
+// canvas `cssWidth` px across does: each rect's alpha by its cover of the
+// pixel, source over.
+describe('more columns than pixels', () => {
+  const width = 200
+  afterEach(() => {
+    window.devicePixelRatio = 1
+  })
+  function inkByPixel(
+    n: number,
+    isAlt: (column: number) => boolean,
+    cssWidth = width,
+  ) {
+    const alts = Array.from({ length: n }, (_, i) => i).filter(isAlt)
+    const { ctx, ops } = recordingContext()
+    const data = makeData({
+      cellFeatureIndices: Uint32Array.from(alts),
+      cellRowIndices: new Uint32Array(alts.length),
+      cellColors: new Uint32Array(alts.length).fill(0xffc86040),
+      numCells: alts.length,
+      featureInfo: columns(n),
+    })
+    const state = { ...STATE, canvasWidth: cssWidth }
+    paintMarkBlocks(
+      ctx,
+      VARIANT_MATRIX_MARKS,
+      new Map([[0, data]]),
+      [block(data, state)],
+      state,
+    )
+    const ink = new Float64Array(Math.round(cssWidth * devicePixelRatio))
+    for (const { x, w, fillStyle } of fillRectOps(ops)) {
+      const alpha = Number(/,([\d.]+)\)$/.exec(String(fillStyle))![1])
+      const x1 = x * devicePixelRatio
+      const x2 = (x + w) * devicePixelRatio
+      const from = Math.max(0, Math.floor(x1))
+      for (let p = from; p < Math.min(ink.length, x2); p++) {
+        const cover = Math.min(x2, p + 1) - Math.max(x1, p)
+        ink[p] = 1 - (1 - ink[p]!) * (1 - alpha * cover)
+      }
+    }
+    return [...ink]
+  }
+
+  test.each([201, 272, 345, 500, 1000, 4000])(
+    '%i columns all alt shade every pixel alike',
+    n => {
+      const ink = inkByPixel(n, () => true)
+      expect(Math.min(...ink)).toBeGreaterThan(DENSE_OPACITY - 0.02)
+      expect(Math.max(...ink)).toBeLessThan(DENSE_OPACITY + 0.02)
+    },
+  )
+
+  test('a pixel shades by the share of its columns that are alt', () => {
+    const ink = inkByPixel(4000, i => i % 10 === 0)
+    for (const v of ink) {
+      expect(v).toBeCloseTo(denseInk(0.1), 1)
+    }
+  })
+
+  // 1002 CSS px at 125% is 1252.5 device px, which the store rounds to 1253
+  test('the last pixel of a store rounded up shades like the rest', () => {
+    window.devicePixelRatio = 1.25
+    const ink = inkByPixel(2506, () => true, 1002)
+    expect(ink).toHaveLength(1253)
+    expect(ink.at(-1)).toBeCloseTo(DENSE_OPACITY, 1)
+  })
+
+  test('as many columns as pixels each fill one whole', () => {
+    expect(Math.min(...inkByPixel(width, () => true))).toBe(1)
+  })
+})
+
 // Four cells over three columns, two of them stacked on one column, walked at
 // a 10px row and again at the 1px floor, where the sub-pixel rows share a
 // drawn pixel and the last-painted one has to answer. The matrix has no hit
@@ -230,6 +306,29 @@ describe('draw against hit', () => {
       })
     }
   }
+
+  test('a column narrower than a px answers the px it inks', () => {
+    const crowded: MatrixCellChannels = {
+      featureIndex: Uint32Array.of(0, 3, 7, 8),
+      row: Uint32Array.of(0, 0, 1, 1),
+      color: Uint32Array.of(0xff0000ff, 0xff00ff00, 0xffff0000, 0xff0000ff),
+      count: 4,
+    }
+    const narrow = { canvasWidth: 7, canvasHeight: 30 }
+    expect(
+      sweepMarkAgainstHit(
+        defineMark({
+          shape: matrixCellMark,
+          channels: (c: MatrixCellChannels) => c,
+          params: () => ({ numFeatures: 10, rowHeight: 10, scrollTop: 0 }),
+        }),
+        crowded,
+        { ...wholeCanvas(), end: 10, screenEndPx: 7 },
+        narrow,
+        { sliceOne: sliceCell },
+      ),
+    ).toEqual([])
+  })
 
   // Scrolled so row 0 is above the canvas: `paintBlock` skips its two cells,
   // which positional attribution would read as the survivors, so the sweep

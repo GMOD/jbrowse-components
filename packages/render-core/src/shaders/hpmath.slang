@@ -173,17 +173,14 @@ public float extendToMinWidthX(
 
 // The other min-width rule: widen a [x1, x2] span about its MIDPOINT, so both
 // edges move. For a span with no anchored edge — a coverage bin, a gap, an
-// insertion bar, a variant-matrix column — where growing off one side would
-// slide the mark away from the coordinate it reports.
+// insertion bar — where growing off one side would slide the mark away from the
+// coordinate it reports.
 //
 // Not orientation-preserving, and deliberately not: the callers here hand it an
 // already-ordered span. `x2 - x1 < minWidth` rather than `abs(...)` means a
 // span given backwards is always widened and comes back forwards.
 //
-// Same px-core/clip-wrapper split as `extendToMinWidthPx` above, and here it is
-// what lets the alignments passes (clip space, a 1 CSS px floor) and the variant
-// matrix (physical px, its own MIN_COL_PX) run one rule instead of two spellings
-// of it.
+// Same px-core/clip-wrapper split as `extendToMinWidthPx` above.
 // The two edges as scalars, which is what the Canvas2D twins export: a
 // `float2` twin comes back as a tuple, and the pileup walk allocating one per
 // span measured 0.85x against 0.78x of its hand painter

@@ -49,6 +49,36 @@ export function fittedRasterScale(
   )
 }
 
+function rasterStore(
+  width: number,
+  height: number,
+  opts: SvgRasterCanvasOpts | undefined,
+  maxAreaPx?: number,
+) {
+  const scale = fittedRasterScale(
+    width,
+    height,
+    opts?.rasterScale ?? SVG_RASTER_DPR,
+    maxAreaPx,
+  )
+  return {
+    backingW: Math.max(1, Math.floor(width * scale)),
+    backingH: Math.max(1, Math.floor(height * scale)),
+  }
+}
+
+/**
+ * The backing px per CSS px across the raster `createSvgRasterCanvas` makes
+ * for a layer, for a painter that shades by the px a mark covers.
+ */
+export function svgRasterScaleX(
+  width: number,
+  height: number,
+  opts: SvgRasterCanvasOpts | undefined,
+) {
+  return rasterStore(width, height, opts).backingW / width
+}
+
 /**
  * A canvas for one rasterized export layer of `width`x`height` CSS px, drawn in
  * CSS px. Its backing store is 2× where that fits under `maxAreaPx` and the
@@ -59,16 +89,9 @@ export function createSvgRasterCanvas(
   width: number,
   height: number,
   opts: SvgRasterCanvasOpts | undefined,
-  maxAreaPx = MAX_SVG_RASTER_AREA_PX,
+  maxAreaPx?: number,
 ) {
-  const scale = fittedRasterScale(
-    width,
-    height,
-    opts?.rasterScale ?? SVG_RASTER_DPR,
-    maxAreaPx,
-  )
-  const backingW = Math.max(1, Math.floor(width * scale))
-  const backingH = Math.max(1, Math.floor(height * scale))
+  const { backingW, backingH } = rasterStore(width, height, opts, maxAreaPx)
   const canvas = opts?.createCanvas
     ? opts.createCanvas(backingW, backingH)
     : document.createElement('canvas')
