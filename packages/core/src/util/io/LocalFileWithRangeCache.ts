@@ -50,21 +50,20 @@ export class LocalFileWithRangeCache implements GenericFilehandle {
     return cached.read(length, position, opts)
   }
 
+  // a whole-file read bypasses the range cache, as CachedFilehandle's does
   readFile(options?: ReadFileOptions): Promise<Uint8Array<ArrayBuffer>>
   readFile(options: ReadFileTextOptions): Promise<string>
-  async readFile(
+  readFile(
     options?: ReadFileOptions | ReadFileTextOptions,
   ): Promise<Uint8Array<ArrayBuffer> | string> {
-    const cached = await this.cached()
     return typeof options === 'string'
-      ? cached.readFile(options)
-      : cached.readFile(options)
+      ? this.file.readFile(options)
+      : this.file.readFile(options)
   }
 
-  async stat(): Promise<Stats> {
-    const cached = await this.cached()
+  stat(): Promise<Stats> {
     // eslint-disable-next-line no-restricted-syntax -- a file on disk
-    return cached.stat()
+    return this.file.stat()
   }
 
   close() {
