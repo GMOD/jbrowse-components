@@ -69,6 +69,39 @@ test('a start-screen launch that lands after a session opened is dropped', async
   expect(jest.mocked(destroyPluginManager).mock.calls).toEqual([[hub]])
 })
 
+test('reopening the open file reads the edits its autosave had not written', async () => {
+  const path = '/home/me/my.jbrowse'
+  let disk = 'saved'
+  const open = fakePluginManager('open')
+  const rootModel = open.rootModel as unknown as {
+    sessionPath: string
+    flushSession: () => Promise<boolean>
+    setOpenNewSessionCallback: jest.Mock<
+      void,
+      [(path: string) => Promise<void>]
+    >
+  }
+  rootModel.sessionPath = path
+  rootModel.flushSession = async () => {
+    disk = 'edited'
+    return true
+  }
+  jest
+    .mocked(loadPluginManager)
+    .mockImplementation(async () => fakePluginManager(disk))
+  render(<Loader />)
+  await screen.findByText('start screen')
+  act(() => {
+    setPluginManager(open)
+  })
+
+  const [openNewSession] = rootModel.setOpenNewSessionCallback.mock.calls[0]!
+  await act(() => openNewSession(path))
+
+  expect(screen.getByText('session edited')).toBeTruthy()
+  jest.mocked(loadPluginManager).mockReset()
+})
+
 describe('what the MCP bridge is told about an open it asked for', () => {
   function lastAnnouncement() {
     const [, phase, , request] =
