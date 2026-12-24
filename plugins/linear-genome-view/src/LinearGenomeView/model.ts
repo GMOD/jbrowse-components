@@ -2219,10 +2219,13 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * reference base, which only a display that has inserted bases draws into
          */
         get visibleInsertions() {
+          // an edge a float error short of its last column drops that base's letter
+          const snap = (bp: number) =>
+            Math.abs(bp - Math.round(bp)) < 1e-3 ? Math.round(bp) : bp
           return visibleBlocksOf(
             this.dynamicBlocks.insertionBlocks,
             self.offsetPx,
-          )
+          ).map(b => ({ ...b, start: snap(b.start), end: snap(b.end) }))
         },
         /**
          * #getter
