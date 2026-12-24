@@ -451,6 +451,16 @@ test('a y the steps do not write names what they leave', () => {
       },
     ]),
   ).toEqual(['error unwritten-y mark 0 encoding.y'])
+  // a rect reads no y, so the one it still names is unread and no more
+  expect(
+    found([
+      {
+        mark: 'rect',
+        transform: [{ type: 'coverage' }],
+        encoding: { y: 'score' },
+      },
+    ]),
+  ).toEqual(['warning unread-channel mark 0 encoding.y'])
   // A bin behind the step that made the features writes its edges too.
   expect(
     found([
@@ -1131,6 +1141,9 @@ test('a facet or rows field the display steps leave unwritten is named', () => {
     'warning unwritten-field mark undefined facet.field',
   ])
   expect(found(bar, 'start', steps)).toEqual([])
+  const computed = 'jexl:feature.count > 5'
+  expect(found(bar, computed, steps)).toEqual([])
+  expect(found(bar, undefined, steps, computed)).toEqual([])
   expect(found(bar, undefined, steps, 'strand')).toEqual([
     'warning unwritten-field mark undefined rows.field',
   ])

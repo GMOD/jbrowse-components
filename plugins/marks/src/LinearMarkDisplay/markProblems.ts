@@ -1076,7 +1076,7 @@ function ownProblems(
   }
   const fields = madeFields([...display, ...section, ...stepsOf(mark)], split)
   if (fields) {
-    if (y && !isJexl(y) && !holdsField(fields, y)) {
+    if (y && channels.has('y') && !isJexl(y) && !holdsField(fields, y)) {
       problems.push(
         found('unwritten-y', 'encoding.y', unwrittenText(y, fields)),
       )
@@ -1226,7 +1226,10 @@ export function markProblems({
     ...filterProblems(filter, 'filter'),
     ...filterProblems(rows?.filter, 'rows.filter'),
     ...stepProblems(transform),
-    ...(split && madeBeforeSplit && !holdsField(madeBeforeSplit, split)
+    ...(split &&
+    !isJexl(split) &&
+    madeBeforeSplit &&
+    !holdsField(madeBeforeSplit, split)
       ? [
           found(
             'unwritten-field',
