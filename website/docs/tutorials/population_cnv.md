@@ -366,13 +366,11 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 npm install @gmod/bbi generic-filehandle2
 ```
 
-The converter reads BigWigs by URL and fails on a file path. For files on your
-own disk, leave `npx http-server -p 8080` running in their folder, and list them
-as `name` and `url` columns:
+List your BigWigs with a name and a path, or a URL, in two columns:
 
 ```bash
 for bw in *.bw; do
-  printf '%s\thttp://localhost:8080/%s\n' "${bw%%.*}" "$bw"
+  printf '%s\t%s\n' "${bw%%.*}" "$bw"
 done >samples.tsv
 ```
 

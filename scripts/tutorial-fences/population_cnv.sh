@@ -22,12 +22,16 @@ check_bigwig() {
   cat chr10.bedGraph chr2.bedGraph | cmp - back.bedGraph
   # the converter's table, over the bigWig just made
   run_fence 'for bw in *.bw'
-  printf 'sample\thttp://localhost:8080/sample.qm2.CN.1k.bw\n' | cmp - samples.tsv
+  printf 'sample\tsample.qm2.CN.1k.bw\n' | cmp - samples.tsv
 }
 
 check_store() {
+  # one from disk and the rest by URL, as the converter takes both
+  curl -fsSO "$PANEL/PUR/HG01177.qm2.CN.1k.bw"
   while read -r name group; do
-    printf '%s\t%s\t%s\n' "$name" "$group" "$PANEL/$group/$name.qm2.CN.1k.bw"
+    local bw=$name.qm2.CN.1k.bw
+    [ -f "$bw" ] || bw=$PANEL/$group/$bw
+    printf '%s\t%s\t%s\n' "$name" "$group" "$bw"
   done >samples.tsv <<'PEOPLE'
 HG01177 PUR
 HG00553 PUR

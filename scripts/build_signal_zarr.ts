@@ -10,7 +10,8 @@
 //
 // Usage:
 //   node scripts/build_signal_zarr.ts \
-//     --samples samples.tsv \            # name<TAB>url, or name<TAB>group<TAB>url
+//     --samples samples.tsv \            # name<TAB>url, or name<TAB>group<TAB>url;
+//                                        # a url can be a file path
 //     --out cohort.zarr \
 //     --region chr17:36000000-36400000 \ # repeatable; omit for whole genome
 //     --levels 1000,10000 \
@@ -64,7 +65,8 @@ const { values } = parseArgs({
 const USAGE = `usage: node scripts/build_signal_zarr.ts --out <dir.zarr> [options]
 
 input, one of:
-  --samples <tsv>       one BigWig per sample; name<TAB>url, or name<TAB>group<TAB>url
+  --samples <tsv>       one BigWig per sample; name<TAB>url, or name<TAB>group<TAB>url.
+                        A url can be a file path.
   --bed <file[.gz]>     one interval BED holding every sample's calls, with a
                         #-prefixed header naming the columns past end. Pair with
                         --samples as a name<TAB>group table to fix row order and
@@ -287,13 +289,17 @@ if (samples.length === 0) {
 const readers = intervals
   ? []
   : await (async () => {
-      const [{ BigWig }, { RemoteFile }] = await Promise.all([
+      const [{ BigWig }, { LocalFile, RemoteFile }] = await Promise.all([
         import('@gmod/bbi'),
         import('generic-filehandle2'),
       ])
       return samples.map(s => ({
         ...s,
-        bw: new BigWig({ filehandle: new RemoteFile(s.url!) }),
+        bw: new BigWig({
+          filehandle: /^https?:/.test(s.url!)
+            ? new RemoteFile(s.url!)
+            : new LocalFile(s.url!),
+        }),
       }))
     })()
 
