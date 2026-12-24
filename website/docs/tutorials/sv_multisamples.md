@@ -23,13 +23,25 @@ it, and check three people's genotypes against their reads.
 - a multi-sample SV VCF, bgzip-compressed and tabix-indexed, with a `.tbi` or
   `.csi` beside it
 - CRAMs aligned to the same assembly, each with its `.crai` beside it
+- `samtools`, to cut a slice from a CRAM of your own
+
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install samtools
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge samtools
+```
+
+<!-- END GENERATED TUTORIAL_INSTALL samtools -->
 
 ## The data
 
 The page reads the 1000 Genomes 2022 high-coverage ensemble SV callset
 ([Byrska-Bishop et al., 2022](https://doi.org/10.1016/j.cell.2022.08.004))
-against the CRAMs of the samples below and QuicK-mer2 copy number for the whole
-cohort.
+against reads cut from the CRAMs of three samples and QuicK-mer2 copy number for
+the whole cohort.
 
 Nothing to download: the track configs below read these files by URL. Your own
 VCF and CRAM swap in by `uri`, as _Load the callset, the reads and the
@@ -41,9 +53,9 @@ copy-number store_ shows.
 | What it is                                                                                                                                                                                                 | File                                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | The ensemble SV callset, 3202 samples. EBI publishes it with no mirror, so the demo reads a byte-for-byte copy on jbrowse.org[^ebi]                                                                        | [1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz](https://jbrowse.org/demos/1000g/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz) |
-| HG00113 (homozygous alt) high-coverage CRAM                                                                                                                                                                | [HG00113.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram)                       |
-| HG00096 (heterozygous) high-coverage CRAM                                                                                                                                                                  | [HG00096.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram)                       |
-| HG00097 (homozygous reference) high-coverage CRAM                                                                                                                                                          | [HG00097.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240115/HG00097.final.cram)                       |
+| HG00113 (homozygous alt) reads around RHD, cut from [HG00113.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram)                                 | [HG00113.chr1_RHD.cram](https://jbrowse.org/demos/1000g_slices/HG00113.chr1_RHD.cram)                                                        |
+| HG00096 (heterozygous) reads around RHD, cut from [HG00096.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram)                                   | [HG00096.chr1_RHD.cram](https://jbrowse.org/demos/1000g_slices/HG00096.chr1_RHD.cram)                                                        |
+| HG00097 (homozygous reference) reads around RHD, cut from [HG00097.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240115/HG00097.final.cram)                           | [HG00097.chr1_RHD.cram](https://jbrowse.org/demos/1000g_slices/HG00097.chr1_RHD.cram)                                                        |
 | QuicK-mer2 copy number for the cohort, the store the [copy-number tutorial](/docs/tutorials/population_cnv) also reads. A directory of chunks that 404s at its root, and the adapter takes it as its `uri` | [qm2_cn_1kb.zarr](https://jbrowse.org/demos/1000g/qm2_cn_1kb.zarr)                                                                           |
 
 </details>
@@ -51,8 +63,8 @@ copy-number store_ shows.
 ## Load the callset, the reads and the copy-number store
 
 JBrowse decodes the CRAMs against the assembly's sequence, so it must be the
-GRCh38 sequence the reads were aligned to, with the chromosome names the VCF
-uses.
+GRCh38 sequence the reads were aligned to. This FASTA names the chromosome `1`
+and the VCF and CRAMs name it `chr1`, which the alias file maps:
 
 ```json addassembly genome=hg38
 {
@@ -99,7 +111,9 @@ beside it. Each slice is one `samtools` call over the sample's CRAM:
 <!-- from: scripts/build_1000g_tutorial_slices.sh -->
 
 ```bash
-# -C writes CRAM; -T is the GRCh38 reference the 1000 Genomes CRAMs use
+# -C writes CRAM; -T is the GRCh38 reference the 1000 Genomes CRAMs use, saved
+# as GRCh38.fa (3.3 GB). UCSC's hg38 fails the CRAM's checksum. Download it from
+# https://1000genomes.s3.amazonaws.com/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa
 samtools view -C -T GRCh38.fa -o HG00113.chr1_RHD.cram \
   https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram \
   chr1:25160000-25510000
@@ -164,11 +178,16 @@ a row at the variant's genomic span, so `HGSV_1821`, the _RHD_ deletion, is a
 wide block, and rows start in the callset's order:
 
 - Click the deletion to open the feature details panel, whose **SAMPLES**
-  section lists every sample's genotype, read depth and other fields.
+  section lists every sample's genotype (`GT`), the copy number estimated from
+  read depth (`RD_CN`) and other fields.
 - Right-click the deletion and pick **Sort rows by genotype here** to order rows
   by genotype at that call, then by how far each keeps matching its neighbours.
 - **Clustering → Cluster rows by genotype...** in the track menu clusters rows
   by genotypes across the whole window instead, with a dendrogram.
+- On the copy-number track, run **Clustering → Cluster rows by score...**, then
+  **Run clustering**, to group its rows as in the figure.
+
+If a track says there is too much data to show, click **Force load**.
 
 The records band above the rows shows each call with its id, class and size, and
 **Color by → SV type** shows the class in the cells too, as the
@@ -181,9 +200,10 @@ figure draws both tracks over the hosted config's **NCBI RefSeq genes**.
 
 ## Check the RHD genotypes against read coverage
 
-Open three samples' alignments, one per genotype: HG00113 homozygous alt,
-HG00096 heterozygous, HG00097 homozygous reference. Two settings make them
-comparable:
+Navigate to `chr1:25,200,000-25,470,000`, which also takes in the neighbouring
+gene _RHCE_. Open three samples' alignments, one per genotype: HG00113
+homozygous alt, HG00096 heterozygous, HG00097 homozygous reference. Two settings
+make them comparable:
 
 - Set **Read height → Super-compact** in the track menu, so the pileup fits at
   this width.
@@ -192,9 +212,9 @@ comparable:
 
 That is the figure at the top of the page.
 
-Coverage over the deleted span in the top row sits just above zero. The
-neighbouring gene _RHCE_, just right of _RHD_, is nearly identical, so some
-_RHCE_ reads map to the empty _RHD_ footprint.
+HG00113's coverage over the deleted span is near zero apart from a few patches.
+_RHCE_ is nearly identical to _RHD_, so some _RHCE_ reads map to the empty _RHD_
+footprint.
 
 ## On your own files
 
@@ -202,10 +222,10 @@ A multi-sample VCF from any SV caller loads the same way. Check the genotypes of
 a call you intend to use, in one sample of each class:
 
 - a deletion or a duplication changes the read depth, as here
-- an inversion or a complex call leaves the depth alone and changes the
-  orientation of the read pairs. The reads track's SV channels preset splits
-  those out, as the [SV guide](/docs/user_guides/sv_visualization#sv-channels)
-  shows on another call from this callset
+- an inversion leaves the depth alone and changes the orientation of the read
+  pairs, and a complex call can change both. The reads track's
+  [SV channels preset](/docs/user_guides/sv_visualization#sv-channels) puts each
+  kind of evidence in its own band
 - a gene with a near-identical copy elsewhere, such as _RHCE_ here, collects
   that copy's reads. [](/docs/tutorials/mappability_qc) has the check
 
@@ -224,6 +244,5 @@ a call you intend to use, in one sample of each class:
 [^ebi]:
     The file EBI publishes is at
     https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20210124.SV_Illumina_Integration/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz
-    and the jbrowse.org copy is byte-for-byte that. The CRAM urls above are the
-    Registry of Open Data mirror of the same 1000 Genomes ftp tree, which
-    answers a range request in a fraction of the time EBI takes.
+    and the jbrowse.org copy is byte-for-byte that. The `final.cram` URLs are
+    the Registry of Open Data mirror of the same 1000 Genomes ftp tree.
