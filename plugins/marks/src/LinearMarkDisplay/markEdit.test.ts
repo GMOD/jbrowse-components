@@ -258,6 +258,21 @@ describe('withChannel', () => {
       })
     })
 
+    it('keeps a ramp whose type is unwritten, writing it where the new field implies another', () => {
+      const score = {
+        encoding: {
+          color: {
+            field: 'score',
+            scale: { scheme: 'viridis', domainMax: 1000 },
+          },
+        },
+      }
+      const { scale } = score.encoding.color
+      expect(withChannel(score, 'color', 'INFO.DP', FIELDS).encoding).toEqual({
+        color: { field: 'INFO.DP', scale: { type: 'linear', ...scale } },
+      })
+    })
+
     // `reads` passes through `red`, a CSS color, on its way; written against
     // the channel as the edit began, the ramp survives the detour.
     it('keeps the ramp through a constant typed on the way to a field', () => {

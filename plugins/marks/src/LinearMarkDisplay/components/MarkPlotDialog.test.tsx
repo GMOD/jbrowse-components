@@ -4,6 +4,7 @@ import { liftPlot, plotOf, plotWrites } from '@jbrowse/core/configuration'
 import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { ThemeProvider } from '@mui/material'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 import { configSchemaFactory as multiRowConfigSchemaFactory } from '../../LinearMultiRowFeatureDisplay/configSchema.ts'
 import { configSchemaFactory } from '../configSchema.ts'
@@ -291,6 +292,24 @@ describe('a color or shape typed into its picker', () => {
       field: 'reads',
       scale: { type: 'log', scheme: 'viridis' },
     })
+  })
+
+  it.each([
+    {
+      field: 'score',
+      scale: { type: 'ordinal', domain: ['1', '2'], range: ['red', 'blue'] },
+    },
+    { field: 'score', scale: { scheme: 'viridis', domainMax: 1000 } },
+    'score',
+  ])('writes nothing for a field typed back to itself: %j', async color => {
+    const user = userEvent.setup()
+    const { channel, apply, written } = setup({
+      marks: [{ mark: 'point', encoding: { y: 'score', color } }],
+    })
+    await user.type(channel('color'), 'x{Backspace}')
+    expect(channel('color')).toHaveValue('score')
+    fireEvent.click(apply())
+    expect(written).toHaveBeenCalledWith({})
   })
 })
 

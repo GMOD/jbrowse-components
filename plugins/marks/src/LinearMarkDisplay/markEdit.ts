@@ -487,7 +487,7 @@ function keepsConstant(
  *
  * `base` is the channel as declared before the edit began, so a value typed
  * through a constant on its way to a field (`red` on the way to `reads`) keeps
- * what the channel held.
+ * what the channel held, and one typed back to where it began is `base` itself.
  */
 export function withChannel(
   mark: DraftMark,
@@ -498,6 +498,9 @@ export function withChannel(
 ): DraftMark {
   if (value === '') {
     return withoutChannel(mark, channel)
+  }
+  if (value === editOf(base).value) {
+    return { ...mark, encoding: { ...mark.encoding, [channel]: base } }
   }
   const held = liftChannel(base)
   const heldScale = objectOf(held?.scale)
@@ -510,7 +513,6 @@ export function withChannel(
     return writeChannel(mark, channel, { ...held, value })
   }
   if (channel === 'color' || channel === 'shape') {
-    const heldField = typeof held?.field === 'string' && held.field !== ''
     if (implied === undefined && spellsConstant(channel, value)) {
       return writeChannel(mark, channel, { value })
     }
@@ -521,11 +523,22 @@ export function withChannel(
         scale: { ...heldScale, type: 'ordinal' },
       })
     }
-    return (heldScale?.type === IDENTITY_SCALE && !heldField) ||
+    const heldField = paintedField(held)
+    const heldType =
+      heldScale?.type ??
+      (heldField ? presetScale(channel, heldField) : undefined)
+    return (heldType === IDENTITY_SCALE && !heldField) ||
       (heldField &&
         (implied === undefined ||
-          readsNumbers(implied) === readsNumbers(heldScale?.type)))
-      ? writeChannel(mark, channel, { ...held, field: value })
+          readsNumbers(implied) === readsNumbers(heldType)))
+      ? writeChannel(mark, channel, {
+          ...held,
+          field: value,
+          scale:
+            heldType === presetScale(channel, value)
+              ? heldScale
+              : { ...heldScale, type: heldType },
+        })
       : writeChannel(mark, channel, {
           value: held?.value,
           field: value,
