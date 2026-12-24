@@ -68,11 +68,14 @@ function optNum(name: string, raw: string | undefined) {
   return n
 }
 
-const { headed, filter, exact, force, check, firefox, affected, cover, since } =
-  values
-export { headed, exact, check, firefox, affected, cover, since }
+const { headed, filter, exact, force, check, firefox, cover, since } = values
+export { headed, exact, check, firefox, cover, since }
 // the changed-file list --affected reads instead of asking git
 export const changedFrom = values['changed-from']
+// Naming what to compare against asks for the comparison: `--since main` alone
+// used to be ignored, and rendered the whole corpus.
+export const affected =
+  values.affected || since !== undefined || changedFrom !== undefined
 // A stale local build is rebuilt before capturing, since a figure drawn by last
 // week's app is wrong in ways no diff gate sees. --allow-stale skips the
 // rebuild; --strict-build exits instead, for an app behind --port that this
@@ -136,14 +139,16 @@ Options:
                           moved (see screenshot-impact.ts). Narrows; does NOT
                           imply --force, and intersects with --filter
       --cover             Only render the smallest set of specs that still puts
-                          every declared type on screen (~22 of 329). A
+                          every declared type on screen. A
                           correctness gate, not a staleness check: it proves
                           every type still launches and paints, and says nothing
                           about whether a figure is out of date
       --since <ref>       Git ref --affected diffs the working tree against
-                          (default: HEAD, i.e. uncommitted work)
+                          (default: HEAD, i.e. uncommitted work). Implies
+                          --affected
       --changed-from <f>  Read --affected's changed-file list from a file (one
-                          path per line) instead of asking git
+                          path per line) instead of asking git. Implies
+                          --affected
       --port <n>          Proxy to an app server already running on this port
                           instead of serving products/jbrowse-web/build
       --localport <n>     Port to serve/proxy on (default: ${DEFAULT_LOCAL_PORT})

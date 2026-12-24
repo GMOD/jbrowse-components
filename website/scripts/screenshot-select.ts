@@ -90,20 +90,14 @@ export async function selectSpecsToRender(): Promise<
   }
 
   // `--cover` narrows to the smallest set that still puts every declared type on
-  // screen. It answers a different question from --affected: not "which figures
-  // could have moved" but "does every type still launch, paint and settle" — the
-  // half of the corpus's value that does not need 329 renders. Composes with the
-  // others by intersection, like --filter.
+  // screen: not "which figures could have moved" but "does every type still
+  // launch, paint and settle".
   if (cover) {
-    const { names, uncovered } = selectCover()
+    const names = selectCover()
     const before = selected.length
     selected = selected.filter(s => names.has(s.name))
-    const gap =
-      uncovered.length > 0
-        ? `\n  (${uncovered.length} type(s) only an unresolved spec declares, so no spec here reaches them: ${uncovered.join(', ')})`
-        : ''
     console.log(
-      `--cover: ${before} -> ${selected.length} spec(s) covering every declared type${gap}`,
+      `--cover: ${before} -> ${selected.length} spec(s) covering every declared type`,
     )
   }
 

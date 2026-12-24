@@ -15,6 +15,7 @@ import {
 } from '../src/lib/spec-recipe/decode.ts'
 import { specs } from './screenshot-specs.ts'
 
+import type { DecodedSpec } from '../src/lib/spec-recipe/decode.ts'
 import type { ScreenshotSpec } from './screenshot-spec-types.ts'
 
 // Which screenshot specs can a set of changed files possibly have moved?
@@ -42,14 +43,9 @@ import type { ScreenshotSpec } from './screenshot-spec-types.ts'
 // wiggle-core change select the 14 plugins that use it.
 //
 // This is an APPROXIMATION and is meant to be used as one. It answers "which
-// specs are worth re-rendering right now", not "which specs are still correct" —
-// the unfiltered sweep is the only thing that answers that, and because it only
-// rewrites a PNG whose capture actually changed, it doubles as the oracle for
-// this file: run it nightly and anything it rewrites that --affected would not
-// have selected is a bug HERE. The cases most likely to produce one are called
-// out below on FOUNDATIONAL_PLUGINS (a shared renderer no session names) and on
-// SpecFingerprint.unresolved (a spec whose types could not be read, which is
-// therefore always selected rather than guessed at).
+// specs are worth re-rendering right now", not "which specs are still correct";
+// the unfiltered sweep answers that. A spec whose types could not be read
+// (SpecFingerprint.unresolved) is always selected rather than guessed at.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(__dirname, '..', '..')
@@ -79,15 +75,6 @@ export function localConfigPath(
   return config.startsWith('http') ? undefined : { root: webRoot, rel: config }
 }
 
-// Plugins every figure is drawn through regardless of what its session names, so
-// a change in them can't be narrowed by type. plugin-features is the shared
-// renderer, and it also owns the DEFAULT display of track types whose config
-// omits `displays` (a bare FeatureTrack renders a canvas LinearBasicDisplay that
-// no session or config file ever mentions) — without this, a canvas change would
-// miss exactly those specs. plugin-linear-genome-view needs no entry: 17 plugins
-// depend on it, so the reverse closure already fans it out.
-const FOUNDATIONAL_PLUGINS = new Set(['canvas'])
-
 // Workspace packages that are only reachable from the app shell, never from a
 // plugin, so the closure below yields no plugins and no types. They still draw
 // every figure's chrome, so they mean "everything".
@@ -95,6 +82,13 @@ const APP_SHELL_PACKAGES = new Set([
   '@jbrowse/web',
   '@jbrowse/app-core',
   '@jbrowse/product-core',
+])
+
+// The products that draw a spec mode of their own, outside the app: a change in
+// one, or in a package it depends on, selects that mode's specs.
+const MODE_PRODUCTS = new Map<string, ScreenshotSpec['mode']>([
+  ['@jbrowse/img', 'cli'],
+  ['@jbrowse/react-linear-genome-view2', 'embedded'],
 ])
 
 export type Selection =
@@ -216,70 +210,40 @@ function allKnownTypes(workspace: Map<string, WorkspacePackage>): Set<string> {
 interface SpecFingerprint {
   name: string
   mode: ScreenshotSpec['mode']
-  // registered type names this spec's session (and its resolved config tracks)
-  // put on screen
+  // registered type names this spec's sessions (and their resolved config
+  // tracks) put on screen
   types: Set<string>
-  // repo-relative path of the `?config=` file, when it is one this repo ships
-  configPath?: string
-  // the spec declares trackIds this run could not resolve to types, so its type
-  // set is incomplete and it has to be treated as always-affected
+  // repo-relative paths of the `?config=` files it loads, of those this repo
+  // ships
+  configPaths: Set<string>
+  // the type set is known to be incomplete, so the spec is always affected
   unresolved: boolean
   // spec drives the UI with actions/stages, so it also renders chrome its
   // session never names
   hasActions: boolean
-  // website/scripts/specs/<f>.ts that exports it
-  specFile?: string
 }
 
-function decodeSession(url: string): { config?: string; session?: unknown } {
-  const q = url.indexOf('?')
-  if (q === -1) {
-    return {}
-  }
-  const params = new URLSearchParams(url.slice(q + 1))
-  const config = params.get('config') ?? undefined
-  const session = params.get('session')
-  if (!session?.startsWith('spec-')) {
-    return { config }
-  }
-  const raw = session.slice('spec-'.length)
-  // Specs build these two ways — helpers that encodeURIComponent the JSON and
-  // helpers that inline it raw. Parse either rather than making it the caller's
-  // problem; a spec whose session won't parse is reported as unresolved, not
-  // silently fingerprinted as empty.
-  for (const decode of [(s: string) => s, decodeURIComponent]) {
-    try {
-      return { config, session: JSON.parse(decode(raw)) as unknown }
-    } catch {
-      // decodeURIComponent throws on a raw '%' as readily as JSON.parse throws
-      // on an undecoded one, so both live under the same catch
-    }
-  }
-  return { config }
+function configOf(url: string) {
+  const config = new URLSearchParams(url.slice(url.indexOf('?') + 1)).get(
+    'config',
+  )
+  return config && config !== 'none' ? config : undefined
 }
 
 // The display each track entry opens as, named or the app's default: a spec
 // that leaves the choice to the app names no display type in its session.
-function openedDisplays(url: string) {
-  const decoded = decodeSpecUrl(url)
-  return decoded
-    ? viewTrackEntries(decoded.spec.views).flatMap(({ entry, viewType }) => {
-        const named = specDisplayType(entry)
-        const opened =
-          named ??
-          (viewType
-            ? defaultDisplay(
-                lookupTrack(
-                  decoded.config,
-                  specTrackId(entry),
-                  decoded.spec.sessionTracks,
-                ),
-                viewType,
-              )
-            : undefined)
-        return opened ? [opened] : []
-      })
-    : []
+function openedDisplays({ config, spec }: DecodedSpec) {
+  return viewTrackEntries(spec.views).flatMap(({ entry, viewType }) => {
+    const opened =
+      specDisplayType(entry) ??
+      (viewType
+        ? defaultDisplay(
+            lookupTrack(config, specTrackId(entry), spec.sessionTracks),
+            viewType,
+          )
+        : undefined)
+    return opened ? [opened] : []
+  })
 }
 
 function walk(
@@ -364,87 +328,80 @@ function buildFingerprints(): SpecFingerprint[] {
 
   return specs.map(spec => {
     const types = new Set<string>()
-    const trackRefs = new Set<string>()
+    const configPaths = new Set<string>()
     let unresolved = false
-    let configPath: string | undefined
+
+    // One session's types, and those of the config tracks it names by id.
+    const addSession = (
+      session: unknown,
+      index: Map<string, string[]> | undefined,
+    ) => {
+      walk(
+        session,
+        t => types.add(t),
+        id => {
+          const resolved = index?.get(id)
+          if (resolved) {
+            for (const t of resolved) {
+              types.add(t)
+            }
+          } else {
+            unresolved = true
+          }
+        },
+      )
+    }
 
     if (spec.mode === 'url') {
-      const { config, session } = decodeSession(spec.url)
-      if (session === undefined) {
-        // a landing-page spec with no session (config_not_found, top_level_menus)
-        // has nothing to fingerprint, and a config the app fails to load has no
-        // tracks — either way there is no type set to narrow by
-        unresolved = true
-      } else {
-        walk(
-          session,
-          t => types.add(t),
-          id => trackRefs.add(id),
-        )
-        for (const t of openedDisplays(spec.url)) {
-          types.add(t)
+      const stageUrls = (spec.stages ?? []).flatMap(s => (s.url ? [s.url] : []))
+      for (const url of [spec.url, ...stageUrls]) {
+        const config = configOf(url)
+        const local = config ? localConfigPath(config) : undefined
+        if (local) {
+          configPaths.add(local.rel)
         }
-      }
-      const local =
-        config && config !== 'none' ? localConfigPath(config) : undefined
-      if (local) {
-        configPath = local.rel
-        const index = readConfig(local.root, local.rel)
-        if (index) {
-          for (const id of trackRefs) {
-            const resolved = index.get(id)
-            if (resolved) {
-              for (const t of resolved) {
-                types.add(t)
-              }
-            } else {
-              unresolved = true
-            }
+        const decoded = decodeSpecUrl(url)
+        if (decoded) {
+          addSession(
+            decoded.spec,
+            local ? readConfig(local.root, local.rel) : undefined,
+          )
+          for (const t of openedDisplays(decoded)) {
+            types.add(t)
           }
         } else {
-          unresolved = unresolved || trackRefs.size > 0
+          // a landing page, a config the app fails to load, or a session that
+          // is not a spec: no type set to narrow by
+          unresolved = true
         }
-      } else if (trackRefs.size > 0) {
-        unresolved = true
       }
     } else if (spec.mode === 'embedded') {
-      walk(
-        spec.viewState,
-        t => types.add(t),
-        id => trackRefs.add(id),
-      )
-      unresolved = trackRefs.size > 0
+      addSession(spec.viewState, undefined)
     } else if (spec.mode === 'cli') {
-      // jb2export renders through the plugins too, but from CLI args rather than
-      // a session, so there is nothing to narrow by. They cost no browser, so
-      // treating all 20 as always-affected is cheap.
+      // jb2export renders from CLI args, so there is no session to narrow by
       unresolved = true
     }
-    // compose specs are handled by main() (it already pulls in any compose spec
-    // whose parts a run touches), so their own type set is deliberately empty
 
     const hasActions =
-      (spec.mode === 'url' && (spec.actions?.length ?? 0) > 0) ||
-      ((spec.mode === 'url' || spec.mode === 'embedded') &&
-        (spec.stages?.length ?? 0) > 0)
-
+      spec.mode === 'url' &&
+      ((spec.actions?.length ?? 0) > 0 || (spec.stages?.length ?? 0) > 0)
     const registered = new Set([...types].filter(t => known.has(t)))
 
     return {
       name: spec.name,
       mode: spec.mode,
       types: registered,
-      configPath,
-      // A spec that renders SOMETHING but resolved to no in-repo type is not
-      // narrowable, it is unexplained: the import forms, the assembly manager,
-      // the add-track flow, and anything driven by an out-of-repo plugin all
-      // land here. Left as-is they would be the one thing worse than a slow
-      // sweep — figures no source change ever selects. compose specs are the
-      // deliberate exception: they own no session, and main() already pulls one
-      // in whenever a run touches its parts.
-      unresolved:
-        unresolved || (spec.mode !== 'compose' && registered.size === 0),
+      configPaths,
       hasActions,
+      // Two kinds of spec draw something their session does not name: one that
+      // resolved to no in-repo type at all (an import form, the assembly
+      // manager, an out-of-repo plugin), and one whose session is bare views
+      // that its clicks then open tracks in. compose specs own no session;
+      // screenshot-select.ts pulls one in with its parts.
+      unresolved:
+        unresolved ||
+        (spec.mode !== 'compose' && registered.size === 0) ||
+        (hasActions && [...registered].every(t => t.endsWith('View'))),
     }
   })
 }
@@ -509,45 +466,49 @@ export async function specFileOwners(): Promise<Map<string, string>> {
   return out
 }
 
-// Every spec whose own module imports `basename` from beside it. Read off the
-// source text rather than the module graph: these are all `./<name>.ts`
-// specifiers in one directory, so a substring match is exact enough, and it
-// costs a readFileSync per spec module against booting an import graph.
-function specsImporting(basename: string, owners: Map<string, string>) {
-  const needle = `'./${basename}'`
-  const importers = new Set(
-    [...new Set(owners.values())].filter(rel =>
-      fs.readFileSync(path.join(repoRoot, rel), 'utf8').includes(needle),
-    ),
+// Every spec a file under specs/ can move: those of the module itself, of the
+// modules that read it (a fixture, a session .json, a data file), and of the
+// modules that import those in turn. Read off the source text, since a data file
+// is named in a readFileSync or built from its stem rather than imported.
+function specsReading(file: string, owners: Map<string, string>) {
+  const specsDir = 'website/scripts/specs/'
+  const sources = new Map(
+    fs
+      .readdirSync(path.join(repoRoot, specsDir))
+      .filter(f => f.endsWith('.ts'))
+      .map(f => [
+        `${specsDir}${f}`,
+        fs.readFileSync(path.join(repoRoot, specsDir, f), 'utf8'),
+      ]),
   )
-  return [...owners].filter(([, f]) => importers.has(f)).map(([n]) => n)
+  const base = path.basename(file)
+  const reached = new Set(
+    file.endsWith('.ts')
+      ? [file]
+      : [...sources]
+          .filter(([, text]) => text.includes(base.split('.')[0]!))
+          .map(([rel]) => rel),
+  )
+  for (const module of reached) {
+    const needle = `'./${path.basename(module)}'`
+    for (const [rel, text] of sources) {
+      if (text.includes(needle)) {
+        reached.add(rel)
+      }
+    }
+  }
+  return [...owners].filter(([, rel]) => reached.has(rel)).map(([name]) => name)
 }
 
 // ---------------------------------------------------------------------------
 // the rule table
 // ---------------------------------------------------------------------------
 
-// Files that change how EVERY capture is produced rather than what any one of
-// them shows: the generator, the shared action/annotation/image vocabulary, the
-// spec helpers every session is built with, and the browser harness.
-// Matched as PREFIXES, so a trailing '/' names a directory, a trailing '-'
-// names a module family, and a full filename still matches only itself.
+// Modules that change how EVERY capture is produced rather than what any one of
+// them shows. Matched as prefixes: `screenshot-` takes in the generator's whole
+// module family, so a module split out of it is covered the day it lands.
 const GLOBAL_TRIGGERS = [
   'website/scripts/generate-screenshots.ts',
-  // The generator's modules (options, ready, asserts, page, report, embedded,
-  // impact, specs, spec-types, spec-helpers) as one prefix rather than ten
-  // filenames. The list form claimed in its own comment to be a prefix and was
-  // not, so the rule lived in website/CLAUDE.md instead ("a new screenshot-*
-  // module must be added to GLOBAL_TRIGGERS") and depended on somebody reading
-  // it at the moment they split a file out. A missed entry is silent and
-  // one-directional: --affected renders too little, the sweep it is measured
-  // against renders everything, and the gap only shows up as a figure that
-  // stayed stale.
-  //
-  // It over-selects on the two review-only modules that happen to share the
-  // prefix (screenshot-review-lib, screenshot-impact itself). That is the safe
-  // direction for a tool whose only job is to narrow, and --affected already
-  // answers "all" about half the time.
   'website/scripts/screenshot-',
   'website/scripts/actions.ts',
   'website/scripts/tooltips.ts',
@@ -555,11 +516,31 @@ const GLOBAL_TRIGGERS = [
   'website/scripts/chordAnchor.ts',
   'website/scripts/image-pipeline.ts',
   'packages/browser-test-utils/',
-  // the readiness gates every capture waits on, and the callout overlay with
-  // its graph-node and dotplot anchors
+  // the readiness gates every capture waits on, and the callout overlay
   'products/jbrowse-capture/src/',
   'config/webpack/',
 ]
+
+// The family's `.json` and `.md` files are review verdicts and notes, and its
+// review modules serve the review page.
+function changesEveryCapture(file: string) {
+  return (
+    GLOBAL_TRIGGERS.some(t => file.startsWith(t)) &&
+    !/^website\/scripts\/screenshot-(review.*|.*\.(json|md))$/.test(file)
+  )
+}
+
+// A config, or a data file beside one, selects the specs that load the config.
+// `test_data/` is how git spells the directory jbrowse-web links to.
+function readsData(configPath: string, file: string) {
+  const dir = path.dirname(configPath)
+  return (
+    file === configPath ||
+    (dir !== 'test_data' &&
+      file.startsWith(`${dir}/`) &&
+      !file.endsWith('.json'))
+  )
+}
 
 export async function selectAffected(
   changedFiles: string[],
@@ -569,9 +550,7 @@ export async function selectAffected(
   const owners = await specFileOwners()
   const reasons: string[] = []
 
-  const global = changedFiles.filter(f =>
-    GLOBAL_TRIGGERS.some(t => f.startsWith(t)),
-  )
+  const global = changedFiles.filter(changesEveryCapture)
   if (global.length > 0) {
     return {
       kind: 'all',
@@ -587,45 +566,29 @@ export async function selectAffected(
   const selected = new Set<string>()
   const affectedTypes = new Set<string>()
   const changedPlugins = new Set<string>()
-  const touchedConfigs = new Set<string>()
+  const affectedModes = new Set<ScreenshotSpec['mode']>()
 
   for (const file of changedFiles) {
-    // 1. a spec file selects exactly the specs it exports — or, for one that
-    // exports none, the specs of the sibling modules that import it.
-    //
-    // That second case is a SHARED module inside specs/ (graph-fixtures.ts is
-    // the one today: the graph figures' ready gates, their color ramp and the
-    // fixture configs both organisms load). It owns no spec of its own, so
-    // without this it selected nothing at all — which is the worst answer a
-    // narrowing tool can give, since "nothing to re-render" is indistinguishable
-    // from a clean run. One hop is enough because that is the only relationship
-    // specs/ has: a module either declares figures or is read by ones that do.
+    // 1. a file under specs/ selects the specs written from it
     if (file.startsWith('website/scripts/specs/')) {
-      const owned = [...owners].filter(([, f]) => f === file).map(([n]) => n)
-      const from =
-        owned.length > 0 ? owned : specsImporting(path.basename(file), owners)
+      const from = specsReading(file, owners)
       for (const n of from) {
         selected.add(n)
       }
-      reasons.push(
-        owned.length > 0
-          ? `${file} -> ${from.length} spec(s) it exports`
-          : `${file} exports no spec -> ${from.length} spec(s) of the sibling modules that import it`,
-      )
+      reasons.push(`${file} -> ${from.length} spec(s) written from it`)
       continue
     }
 
-    // 2. a config the specs load selects the specs that load it — both the
-    // repo-served test_data ones and the demos/ files that deploy to the hosted
-    // URLs the other specs point at
-    if (file.startsWith('products/jbrowse-web/test_data/')) {
-      touchedConfigs.add(file.slice('products/jbrowse-web/'.length))
-      reasons.push(`${file} -> specs whose ?config= names it`)
-      continue
-    }
-    if (file.startsWith('demos/') && file.endsWith('/config.json')) {
-      touchedConfigs.add(file)
-      reasons.push(`${file} -> specs on the demo it deploys to`)
+    // 2. a config the specs load, or its data, selects the specs that load it:
+    // the fixtures, and the demos/ files that deploy to the hosted urls
+    if (file.startsWith('test_data/') || file.startsWith('demos/')) {
+      const from = fingerprints.filter(fp =>
+        [...fp.configPaths].some(c => readsData(c, file)),
+      )
+      for (const fp of from) {
+        selected.add(fp.name)
+      }
+      reasons.push(`${file} -> ${from.length} spec(s) whose config loads it`)
       continue
     }
 
@@ -649,23 +612,24 @@ export async function selectAffected(
       .map(n => workspace.get(n)!.dir)
       .filter(d => d.startsWith('plugins/'))
 
+    const modes = [...MODE_PRODUCTS]
+      .filter(([name]) => dependents.has(name))
+      .map(([, mode]) => mode)
+    for (const mode of modes) {
+      affectedModes.add(mode)
+    }
+
     if (pluginDirs.length === 0) {
-      // a package no plugin depends on (jbrowse-cli, desktop, text-indexing)
-      // renders nothing, unless it is jbrowse-img, whose CLI specs are already
-      // always-affected
-      reasons.push(`${file} (${pkg.name}) renders no figure`)
+      reasons.push(
+        modes.length > 0
+          ? `${file} (${pkg.name}) -> the ${modes.join(' and ')} specs`
+          : `${file} (${pkg.name}) renders no figure`,
+      )
       continue
     }
 
     for (const d of pluginDirs) {
-      const name = d.slice('plugins/'.length)
-      changedPlugins.add(name)
-      if (FOUNDATIONAL_PLUGINS.has(name)) {
-        return {
-          kind: 'all',
-          reasons: [`${file} reaches plugin-${name}, which draws every figure`],
-        }
-      }
+      changedPlugins.add(d.slice('plugins/'.length))
     }
     for (const t of typesOwnedBy(pluginDirs)) {
       affectedTypes.add(t)
@@ -677,11 +641,7 @@ export async function selectAffected(
 
   let typeMatched = 0
   for (const fp of fingerprints) {
-    if (
-      touchedConfigs.size > 0 &&
-      fp.configPath &&
-      touchedConfigs.has(fp.configPath)
-    ) {
+    if (affectedModes.has(fp.mode)) {
       selected.add(fp.name)
     }
     if (affectedTypes.size === 0) {
@@ -725,35 +685,15 @@ export async function selectAffected(
   return { kind: 'some', names: selected, reasons }
 }
 
-// ---------------------------------------------------------------------------
-// git
-// ---------------------------------------------------------------------------
-
-// Changed files as `git diff <ref>` sees them: committed since <ref> AND
-// uncommitted, plus untracked files. Deliberately reads the WORKING TREE rather
 // The smallest set of specs that still puts every declared type on screen.
 //
-// This exists because `--affected` degrades to "all" on about half of real
-// commits, and honestly so: a change under packages/core can move any figure, so
-// the map cannot narrow it. But "which figures moved" and "is the app still
-// working" are different questions, and only the first one needs 329 renders.
-// Every view, display, adapter and renderer type in the corpus appearing at
-// least once is enough to answer the second — a type that no longer launches,
-// paints or settles fails its assertions here exactly as it would in the sweep.
+// `--affected` answers "which figures could have moved", which for a change under
+// packages/core is most of them. This answers "is the app still working": a type
+// that no longer launches, paints or settles fails its assertions here exactly
+// as it would in the sweep. It says nothing about whether a figure is stale.
 //
-// So this is a correctness gate, NOT a staleness check. It cannot tell you a
-// figure went out of date; the unfiltered sweep is still the only thing that
-// does (and is still the oracle for selectAffected above). Measured at 22 specs
-// for 53 of 56 types — ~7% of the corpus.
-//
-// Greedy, and ties break toward a spec whose `?config=` this repo ships, so the
-// gate leans on local test_data rather than on jbrowse.org being up.
-//
-// The three types it cannot reach (GCContentTrack, GCContentAdapter,
-// IndexedFastaAdapter) are declared only by specs whose own type set could not
-// be resolved, which are `unresolved` and therefore excluded from the pool —
-// they are always selected by `--affected` anyway, so nothing is unwatched.
-export function selectCover(): { names: Set<string>; uncovered: string[] } {
+// Greedy, and ties break toward a spec whose app is the local build.
+export function selectCover() {
   const fingerprints = buildFingerprints()
   const local = new Set(
     specs
@@ -761,12 +701,11 @@ export function selectCover(): { names: Set<string>; uncovered: string[] } {
       .map(s => s.name),
   )
   const remaining = new Set(fingerprints.flatMap(f => [...f.types]))
-  const pool = fingerprints.filter(f => !f.unresolved && f.types.size > 0)
   const names = new Set<string>()
   for (;;) {
     let best: SpecFingerprint | undefined
     let bestScore = 0
-    for (const f of pool) {
+    for (const f of fingerprints) {
       if (names.has(f.name)) {
         continue
       }
@@ -785,10 +724,11 @@ export function selectCover(): { names: Set<string>; uncovered: string[] } {
       remaining.delete(t)
     }
   }
-  return { names, uncovered: [...remaining].sort() }
+  return names
 }
 
-// than the index — this repo's worktree is shared between agents, and the
+// Changed files as `git diff <ref>` sees them: committed since <ref>,
+// uncommitted, and untracked. The WORKING TREE rather than the index, since the
 // question "what should I re-render" is about the files on disk.
 export function changedFilesFromGit(ref: string): string[] {
   const run = (args: string[]) =>
