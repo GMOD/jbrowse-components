@@ -48,13 +48,17 @@ chmod +x ~/.local/bin/twoBitToFa
 <!-- END GENERATED TUTORIAL_INSTALL samtools,bcftools,htslib,minimap2,twoBitToFa -->
 
 The scripts write local files, which [JBrowse Desktop](/docs/quickstart_desktop)
-opens by path and JBrowse Web takes through **Add track**.
+opens by path and JBrowse Web opens through **File → Open track...**.
 
 ## The data
 
-Two Dog10K structural-variant callsets from Schall & Kidd
-([2025](https://doi.org/10.1093/gbe/evaf173)), read directly over HTTP, plus
-supporting UCSC and OMIA tracks and two sequenced retrocopies from GenBank.
+Two structural-variant callsets over the same 1,879 dogs and wolves, read
+directly over HTTP, plus supporting UCSC and OMIA tracks and two sequenced
+retrocopies from GenBank:
+
+- the Paragraph callset of Schall & Kidd
+  ([2025](https://doi.org/10.1093/gbe/evaf173))
+- the Dog10K Consortium's earlier Manta callset
 
 The tracks below read local files that the
 [build script](#reproduce-it-end-to-end) writes from these, so run it first, or
@@ -63,7 +67,7 @@ slice any tabix-indexed SV VCF of your own the same way.
 | What it is                                                                                                                                                                                                                                 | File                                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The Zenodo Paragraph callset, 5.9 GB, with the _NHEJ1_ deletion                                                                                                                                                                            | [content](https://zenodo.org/api/records/14968874/files/Dog10k_manta_paragraph.vcf.gz/content)                                                                  |
-| The Michigan Manta aggregate callset, 1.08 GB, with the _FGF4_ intron records                                                                                                                                                              | [SV-genotype-v2.merge.agg_only.08032022.vcf.gz](https://kiddlabshare.med.umich.edu/dog10K/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz)    |
+| The Dog10K Consortium's Manta callset, 1.08 GB, with the _FGF4_ intron records                                                                                                                                                             | [SV-genotype-v2.merge.agg_only.08032022.vcf.gz](https://kiddlabshare.med.umich.edu/dog10K/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz)    |
 | The sample table, breed and category per animal, behind every figure on this page                                                                                                                                                          | [dog10K-alignment-sample-table.2022-02-23-v7.txt](https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt) |
 | OMIA's database dump, with the Collie eye anomaly record OMIA curates independently of either callset                                                                                                                                      | [omia.sql.gz](https://omia.org/static/omia.sql.gz)                                                                                                              |
 | The canFam3-to-canFam4 chain that lifts OMIA's coordinates                                                                                                                                                                                 | [canFam3ToCanFam4.over.chain.gz](https://hgdownload.soe.ucsc.edu/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz)                                    |
@@ -71,7 +75,7 @@ slice any tabix-indexed SV VCF of your own the same way.
 | The CFA18 retrocopy, MF040222, fetched from GenBank                                                                                                                                                                                        | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040222&rettype=fasta&retmode=text)                                      |
 | The CFA12 retrocopy, MF040221, fetched from GenBank                                                                                                                                                                                        | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040221&rettype=fasta&retmode=text)                                      |
 | The _FGF4_ parent-locus sequence the two retrocopies are aligned against, over UCSC's canFam4 REST API                                                                                                                                     | [sequence](https://api.genome.ucsc.edu/getData/sequence?genome=canFam4;chrom=chr18;start=48865000;end=48876000)                                                 |
-| The published CRAMs of fifteen Dog10K dogs, from which the build script slices reads at _FGF4_ into small BAMs on jbrowse.org                                                                                                              | [cram-share/](https://kiddlabshare.med.umich.edu/dog10K/cram-share/)                                                                                            |
+| The published CRAMs of fifteen Dog10K dogs, two of which the build script slices at _FGF4_                                                                                                                                                 | [cram-share/](https://kiddlabshare.med.umich.edu/dog10K/cram-share/)                                                                                            |
 
 ## Load the UU_Cfam_GSD_1.0 dog assembly
 
@@ -120,17 +124,17 @@ The figures also show NCBI's RefSeq genes as a track:
 
 ## Slice the NHEJ1 locus out of the Paragraph callset
 
-Schall and Kidd genotyped long-read-discovered structural variants across the
-Dog10K collection and flagged those whose allele frequencies track breed clades
-(groups of related breeds). One is a 7.8 kb deletion in an intron of _NHEJ1_,
-the variant [Parker et al. (2007)](https://doi.org/10.1101/gr.6772807) tied to
-Collie eye anomaly.
+Schall and Kidd took structural variants found in long and short reads,
+genotyped them across the Dog10K collection with Illumina's Paragraph, and
+flagged those whose allele frequencies track breed clades (groups of related
+breeds). One is a 7.8 kb deletion in an intron of _NHEJ1_, the variant
+[Parker et al. (2007)](https://doi.org/10.1101/gr.6772807) tied to Collie eye
+anomaly.
 
-The Paragraph callset (Manta's structural variant calls, genotyped in every
-sample with Illumina's Paragraph) is a large VCF across dogs and wolves,
-published on [Zenodo](https://doi.org/10.5281/zenodo.14968873) with a tabix
-index, so `bcftools` fetches only the locus. Zenodo serves the data and index
-from separate URLs, so the index is named explicitly:
+The Paragraph callset is a large VCF across dogs and wolves, published on
+[Zenodo](https://doi.org/10.5281/zenodo.14968873) with a tabix index, so
+`bcftools` fetches only the locus. Zenodo serves the data and index from
+separate URLs, so the index is named explicitly:
 
 <!-- from: scripts/build_dog10k_nhej1_sv.sh -->
 
@@ -148,8 +152,9 @@ tabix -C -p vcf dog10k_nhej1_svs.vcf.gz
 
 - every Collie, Shetland Sheepdog and Silken Windhound in the analysis set
 - four Lancashire Heelers, a breed where Collie eye anomaly is reported
-- Australian Shepherds, German Shepherds and Labrador Retrievers, breeds with no
-  reported association
+- three Australian Shepherds, a breed where Collie eye anomaly is reported too,
+  though none of these three has the deletion
+- German Shepherds and Labrador Retrievers
 - four Greek gray wolves, the outgroup
 
 ## Load the NHEJ1 slice with breed labels
@@ -274,7 +279,7 @@ therefore lists the retrogene as intron deletions that look like real ones.
 
 The _NHEJ1_ and OMIA tracks hold one locus each, so close them before moving on.
 
-The _FGF4_ records come from the Michigan aggregate Manta callset, which has
+The _FGF4_ records come from the Dog10K Consortium's Manta callset, which has
 `DUP` and `INV` records too. Select on `POS` to keep the two intron records:
 
 <!-- from: scripts/build_dog10k_fgf4_retrogene.sh -->
@@ -358,8 +363,18 @@ intron 48870419-48870952: called as a DEL of 534 bp at 48870418-48870951
 Brown et al. deposited Sanger sequences of both retrocopies:
 [MF040222](https://www.ncbi.nlm.nih.gov/nuccore/MF040222) for the CFA18
 insertion and [MF040221](https://www.ncbi.nlm.nih.gov/nuccore/MF040221) for the
-CFA12 one. Align each against the parent locus, fetched as a separate FASTA from
-UCSC's REST API:
+CFA12 one. Download each and index it. This is the CFA12 copy; for the CFA18 one
+use `MF040222` and `FGF4retro-CFA18`:
+
+```bash
+# sed names the sequence after the element, in place of its GenBank title
+curl -fsS 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040221&rettype=fasta&retmode=text' |
+  sed '1s/.*/>FGF4retro-CFA12/' > FGF4retro-CFA12.fa
+samtools faidx FGF4retro-CFA12.fa
+```
+
+Align each against the parent locus, fetched as a separate FASTA from UCSC's
+REST API:
 
 <!-- from: scripts/build_dog10k_fgf4_synteny.sh -->
 
@@ -368,7 +383,6 @@ UCSC's REST API:
 curl -fsS 'https://api.genome.ucsc.edu/getData/sequence?genome=canFam4;chrom=chr18;start=48865000;end=48876000' |
   python3 -c "import json,sys; print('>window\n' + json.load(sys.stdin)['dna'])" > parent.fa
 # -x splice aligns across the parent's introns; -c writes the base-level CIGAR
-samtools faidx parent.fa
 minimap2 -x splice -c parent.fa FGF4retro-CFA12.fa > FGF4retro-CFA12.paf
 ```
 
@@ -476,7 +490,7 @@ Shepherd or wolf does.
 
 Two of the dogs with published CRAMs, both Chihuahuas, carry the two intron
 records, and a Greenland Dog has neither. The build script slices both dogs'
-reads over _FGF4_, as `dog10k_fgf4_reads_chih` and `dog10k_fgf4_reads_gree`:
+reads over _FGF4_ into small BAMs, which are also hosted on jbrowse.org:
 
 ```json addtrack
 {
@@ -533,9 +547,9 @@ directory. The tools are under [Prerequisites](#prerequisites). The scripts:
 - `build_dog10k_fgf4_synteny.sh` aligns the two _FGF4_ retrocopies to their
   parent gene. It exits non-zero unless every gap in both alignments is in an
   annotated _FGF4_ intron and each deposited CDS is a single interval.
-- `build_dog10k_sv_reads.sh` slices the published CRAMs over _FGF4_ into small
+- `build_dog10k_sv_reads.sh` slices two published CRAMs over _FGF4_ into small
   BAMs, after checking the reference it decodes them with against the CRAM
-  header.
+  header. It also slices _AMY2B_ and _CYP1A2_, which are not used here.
 
 ```bash
 BASE=https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts

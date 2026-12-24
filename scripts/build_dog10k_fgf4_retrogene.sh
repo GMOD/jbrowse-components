@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Reproducibly build the tracks that
-# website/docs/tutorials/dog10k_retrogene.md follows along in.
+# website/docs/tutorials/dog10k_svs.md follows along in.
 #
 # Parker et al. (2009) tied breed-defining short legs to an expressed FGF4
 # retrogene: a processed copy of the FGF4 mRNA inserted elsewhere in the genome.
@@ -255,4 +255,4 @@ echo
 echo "Wrote $(pwd):"
 echo "  dog10k_fgf4_svs.vcf.gz + dog10k_fgf4_samples.tsv        (named panel)"
 echo "  dog10k_fgf4_cohort_svs.vcf.gz + dog10k_fgf4_cohort_samples.tsv"
-echo "Load them with the track JSON in the retrogene tutorial."
+echo "Load them with the track JSON in the tutorial."

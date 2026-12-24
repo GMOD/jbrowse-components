@@ -69,8 +69,14 @@ check_fgf4() {
 }
 
 check_retrocopies() {
-  cp "$DOG"/FGF4retro-CFA1?.fa .
   for cfa in CFA12 CFA18; do
+    # the CFA18 copy is the accession after the CFA12 one
+    accession=MF040221
+    [ "$cfa" = CFA12 ] || accession=MF040222
+    run_fence 'samtools faidx FGF4retro' "s/CFA12/$cfa/g; s/MF040221/$accession/"
+    [ -s "FGF4retro-$cfa.fa.fai" ]
+    [ "$(head -1 "FGF4retro-$cfa.fa")" = ">FGF4retro-$cfa" ]
+    cmp <(sed 1d "FGF4retro-$cfa.fa" | tr -d '\n') <(sed 1d "$DOG/FGF4retro-$cfa.fa" | tr -d '\n')
     run_fence '-x splice aligns across the parent' "s/CFA12/$cfa/g"
     # the published row, off the window's start and with an N where it has a D
     awk -v OFS='\t' '{ $6 = "window"; $7 = 11000; $8 -= 48865000; $9 -= 48865000; gsub(/D/, "N", $NF); print }' \

@@ -8,7 +8,7 @@
 # breed clades. One of them is a 7.8 kb deletion inside an intron of NHEJ1, the
 # variant associated with Collie eye anomaly. This script slices that locus out
 # of their public genotype VCF for a set of Collie-clade breeds, three
-# unaffected breeds, and four gray wolves.
+# other breeds, and four gray wolves.
 #
 # Requires: bcftools (>= 1.17, with libcurl support), htslib (tabix), curl,
 #           python3.
