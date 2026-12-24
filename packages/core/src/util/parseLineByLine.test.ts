@@ -355,6 +355,16 @@ describe('groupLinesByRef', () => {
     },
   )
 
+  it('keeps a first BEDPE row whose end is unplaced', () => {
+    const { headerLines, linesByRef } = groupLinesByRef(
+      new TextEncoder().encode('.\t.\t.\tchr5\t10\t20\tbnd1\n'),
+      undefined,
+      { startColumn: 1 },
+    )
+    expect(headerLines).toEqual([])
+    expect(Object.keys(linesByRef)).toEqual(['.'])
+  })
+
   it('takes only the first data line as a header with no #', () => {
     const { headerLines, linesByRef } = groupLinesByRef(
       new TextEncoder().encode(

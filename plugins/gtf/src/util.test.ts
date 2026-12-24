@@ -539,3 +539,15 @@ test.each(['mRNA', 'ncRNA', 'tRNA', 'miRNA', 'pseudogene'])(
     }
   },
 )
+
+test('an miRNA line inside an explicit transcript stays its child', () => {
+  const attrs = 'gene_id "G1"; transcript_id "t1";'
+  const [gene] = genes([
+    `chr1\tx\ttranscript\t100\t900\t.\t+\t.\t${attrs}`,
+    `chr1\tx\texon\t100\t900\t.\t+\t.\t${attrs}`,
+    `chr1\tx\tmiRNA\t200\t220\t.\t+\t.\t${attrs}`,
+  ])
+  const [transcript] = gene!.subfeatures!
+  expect(transcript!.type).toBe('transcript')
+  expect(transcript!.subfeatures!.map(f => f.type)).toEqual(['exon', 'miRNA'])
+})

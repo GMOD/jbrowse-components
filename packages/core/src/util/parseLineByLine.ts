@@ -27,11 +27,11 @@ export function isUcscDirective(line: string) {
 
 /**
  * Whether a file's first data line is instead a row of column names with no
- * `#`: its start column holds no number.
+ * `#`: its start column holds no number, nor the `.` of an unplaced end.
  */
 export function isBareHeader(line: string, startColumn: number) {
   const start = line.split('\t', startColumn + 1)[startColumn]
-  return start !== undefined && Number.isNaN(Number(start))
+  return start !== undefined && start !== '.' && Number.isNaN(Number(start))
 }
 
 /**

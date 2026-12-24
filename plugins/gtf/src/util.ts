@@ -359,7 +359,11 @@ export function parseGtf<R extends GtfLineRecord>(
     const transcriptId = feature.attributes.transcript_id?.[0]
     if (transcriptId === undefined || feature.featureType === 'gene') {
       topLevel.push({ feature, record })
-    } else if (isGeneLikeType(feature.featureType ?? undefined)) {
+    } else if (
+      feature.featureType === 'transcript' ||
+      (isGeneLikeType(feature.featureType ?? undefined) &&
+        (!byTranscript.has(transcriptId) || synthesized.has(transcriptId)))
+    ) {
       const existing = byTranscript.get(transcriptId)
       if (existing) {
         // explicit transcript line seen after its children: keep the

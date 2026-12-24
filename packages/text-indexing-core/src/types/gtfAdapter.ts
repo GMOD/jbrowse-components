@@ -136,7 +136,7 @@ export async function* indexGtf({
     fetcher,
   })) {
     if (line.trim() && !line.startsWith('#')) {
-      const [seq_id, , , start, end, , , , col9] = line.split('\t')
+      const [seq_id, , type, start, end, , , , col9] = line.split('\t')
 
       if (
         seq_id !== undefined &&
@@ -146,7 +146,9 @@ export async function* indexGtf({
       ) {
         const parsed = parseGtfAttributes(col9)
         const geneId = parsed.gene_id?.[0]
-        const transcriptId = parsed.transcript_id?.[0]
+        // GENCODE v19 repeats the gene's id as the transcript_id of its gene line
+        const transcriptId =
+          type === 'gene' ? undefined : parsed.transcript_id?.[0]
         const s = Number(start)
         const e = Number(end)
 
