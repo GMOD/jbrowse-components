@@ -6,10 +6,17 @@ import WigglePlugin from '@jbrowse/plugin-wiggle'
 import { waitFor } from '@testing-library/react'
 
 import { configSchemaFactory } from './configSchema.ts'
-import { holdsWholeBins, toBinEdges, windowPadBp } from './markRequest.ts'
+import {
+  binnedFetchRegions,
+  holdsWholeBins,
+  toBinEdges,
+  windowPadBp,
+} from './markRequest.ts'
 import { stateModelFactory } from './model.ts'
+import { features, workerResult } from './testEnv.ts'
 
 import type { LinearMarkDisplayModel } from './model.ts'
+import type { Region } from '@jbrowse/core/util'
 
 const REGION = {
   refName: 'ctgA',
@@ -164,19 +171,118 @@ test('a binned mark zoomed into range refetches a region that cuts its bins', as
   expect(display.regionHasData(0)).toBe(true)
 })
 
-test.each([0.3, 0.8, 1.2, 333.3, 1000])(
-  'a span widened to the edges of a %s bp bin holds whole bins',
-  step => {
-    for (let start = 1; start < 4_000; start += 7) {
-      const loaded = toBinEdges(
-        { ...REGION, start, end: start + 801 },
-        step,
-        REGION,
-      )
-      expect(holdsWholeBins(loaded, step, REGION)).toBe(true)
+const countBy = (step: number | string) => ({
+  mark: 'bar',
+  transform: [
+    { type: 'bin', step },
+    { type: 'aggregate', ops: [{ op: 'count' }] },
+  ],
+  encoding: { y: 'count' },
+})
+
+test('bins of two widths each count whole across the edge a region loads to', async () => {
+  const { display, view, mockRpcCall } = await setup([
+    countBy(500),
+    countBy(300),
+  ])
+  view.zoomTo(1)
+  view.scrollTo(5_000)
+  const everyTen = features(
+    Array.from({ length: 950 }, (_, i) => ({ start: i * 10, end: i * 10 + 1 })),
+  )
+  mockRpcCall.mockImplementation(
+    (_id: string, _method: string, { region }: { region: Region }) =>
+      Promise.resolve(
+        workerResult(
+          display,
+          everyTen.filter(
+            f => f.get('start') >= region.start && f.get('end') <= region.end,
+          ),
+        ),
+      ),
+  )
+
+  display.fetchNeeded([
+    { region: { ...REGION, start: 3_700, end: 8_000 }, displayedRegionIndex: 0 },
+  ])
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({
+      start: 3_600,
+      end: 8_000,
+    })
+  })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_500, end: 8_100 })
+  const countsInside = display.rpcDataMap.get(0)!.layers.map(({ x, x2, y }) => [
+    ...new Set([...y!].filter((_, i) => x2[i]! > 3_600 && x[i]! < 8_000)),
+  ])
+  expect(countsInside).toEqual([[50], [30]])
+})
+
+test.each([
+  ['two widths', [countBy(500), countBy(300)]],
+  ['a fraction beside a whole width', [countBy(333.3), countBy(1000)]],
+  ['two fractions', [countBy(1.1), countBy(0.3)]],
+  ['an automatic width', [countBy('auto'), countBy(700)]],
+  ['a width past the region', [countBy(20_000), countBy(300)]],
+])('a region fetched under %s is not fetched again', async (_, marks) => {
+  const { display, view } = await setup(marks)
+  view.zoomTo(1)
+  view.scrollTo(4_000)
+  await waitFor(() => {
+    expect(display.isLoading).toBe(false)
+  })
+
+  for (const start of [0, 1, 3_300, 3_333, 3_987]) {
+    const region = { ...REGION, start, end: 9_377 }
+    display.dropLoadedRegion(0)
+    display.fetchNeeded([{ region, displayedRegionIndex: 0 }])
+    await waitFor(() => {
+      expect(display.loadedRegions.get(0)).toBeDefined()
+    })
+    expect(display.isCacheValid(0)).toBe(true)
+    expect(display.loadedRegions.get(0)!.start).toBeLessThanOrEqual(start)
+    expect(display.loadedRegions.get(0)!.end).toBeGreaterThanOrEqual(9_377)
+  }
+})
+
+test.each([
+  [[0.3]],
+  [[0.8]],
+  [[1.1]],
+  [[333.3]],
+  [[1000]],
+  [[500, 300]],
+  [[1.1, 0.3]],
+  [[333.3, 1000, 70]],
+])('a fetch under %s bp bins reads whole every bin it loads', steps => {
+  const whole = (bp: number, step: number) =>
+    Math.abs(Math.round(bp / step) * step - bp) < 1e-3
+  for (let start = 1; start < 4_000; start += 7) {
+    const asked = { ...REGION, start, end: start + 801 }
+    const loaded = binnedFetchRegions(
+      [{ region: asked, displayedRegionIndex: 0 }],
+      steps,
+      [REGION],
+    )[0]!.region
+    const read = toBinEdges(loaded, steps, REGION)
+    expect(loaded.start).toBeLessThanOrEqual(asked.start)
+    expect(loaded.end).toBeGreaterThanOrEqual(asked.end)
+    expect(holdsWholeBins(read, loaded, steps, REGION)).toBe(true)
+    if (steps.length === 1) {
+      expect(read).toEqual(loaded)
+      expect(whole(read.start, steps[0]!)).toBe(true)
+      expect(whole(read.end, steps[0]!)).toBe(true)
+    } else {
+      for (const step of steps) {
+        const first = Math.floor(loaded.start / step + 1e-6) * step
+        const last = Math.ceil(loaded.end / step - 1e-6) * step
+        expect(read.start).toBeLessThanOrEqual(first + 1e-3)
+        expect(read.end).toBeGreaterThanOrEqual(last - 1e-3)
+      }
     }
-  },
-)
+  }
+})
 
 const SMOOTHED = [
   {

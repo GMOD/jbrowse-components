@@ -7,16 +7,6 @@ description: "Mark display faults left by the 2026-12-24 review: bins of two wid
 
 Each was reproduced with a probe on 2026-12-24 and left for the reason given.
 
-## Bins of two widths are cut at the fetch edge
-
-`binnedFetchRegions` (`markRequest.ts`) widens a fetch to the edges of the widest
-bin drawn, so a second mark whose width does not divide it counts short in the
-bin across that edge: 500 and 300 bp bins, a fetch from 3,700, a bar of 10 where
-30 is right. A pan inside the loaded span shows it. Read out to every drawn
-step's edges and keep the loaded span as asked, the way `windowPadBp` pads a
-line's, and test whole bins against the span read. Two such widths drawn at once
-are rare.
-
 ## A smoothed line breaks where its data does not
 
 Behind a `window` with `frame: [-1, 1]` and no `gapBp`, 77 of 499 segments of an

@@ -481,39 +481,52 @@ export function withRootLane<
     : request
 }
 
-/** The widest bin any step of a request writes, in bp; 0 with none. */
-export function widestBinStep(steps: readonly TransformStep[]) {
-  let widest = 0
-  for (const step of steps) {
-    if (step.type === 'bin' && step.step > widest) {
-      widest = step.step
-    }
-  }
-  return widest
-}
-
-/** A region widened to the bin edges around it, inside its assembly region. */
-export function toBinEdges(region: Region, step: number, bounds: Region) {
-  return {
-    ...region,
-    start: Math.max(bounds.start, Math.floor(region.start / step) * step),
-    end: Math.min(bounds.end, Math.ceil(region.end / step) * step),
-  }
+// The bin edge at `bp`, else the next one `toward` picks. A fractional width's
+// edge read back divides to just off a whole number, so a position within a
+// rounding error of an edge is on it.
+function binEdge(bp: number, step: number, toward: (n: number) => number) {
+  const nearest = Math.round(bp / step) * step
+  return Math.abs(nearest - bp) < 1e-3 ? nearest : toward(bp / step) * step
 }
 
 /**
- * Whether a loaded span cuts no bin. A fractional step's edges don't survive a
- * second `toBinEdges`, whose floor can land a whole bin out, so an end counts
- * as on an edge within a rounding error of one.
+ * A region widened to the edges of the bins of each width in `steps` around
+ * it, inside its displayed region: the span whose features fill every bin the
+ * region touches.
  */
-export function holdsWholeBins(loaded: Region, step: number, bounds: Region) {
-  const onEdge = (bp: number) =>
-    Math.abs(Math.round(bp / step) * step - bp) < 1e-3
-  return (
-    step <= 0 ||
-    ((loaded.start <= bounds.start || onEdge(loaded.start)) &&
-      (loaded.end >= bounds.end || onEdge(loaded.end)))
-  )
+export function toBinEdges(
+  region: Region,
+  steps: readonly number[],
+  bounds: Region,
+) {
+  return {
+    ...region,
+    start: Math.max(
+      bounds.start,
+      Math.min(
+        region.start,
+        ...steps.map(step => binEdge(region.start, step, Math.floor)),
+      ),
+    ),
+    end: Math.min(
+      bounds.end,
+      Math.max(
+        region.end,
+        ...steps.map(step => binEdge(region.end, step, Math.ceil)),
+      ),
+    ),
+  }
+}
+
+/** Whether what was `read` for a `loaded` span fills every bin it touches. */
+export function holdsWholeBins(
+  read: Region,
+  loaded: Region,
+  steps: readonly number[],
+  bounds: Region,
+) {
+  const { start, end } = toBinEdges(loaded, steps, bounds)
+  return read.start <= start && read.end >= end
 }
 
 /** A region with `pad` bp more on each side, inside its displayed region. */
@@ -593,41 +606,52 @@ export function runsSteps({ transform, facet, layers }: SteppedRequest) {
   )
 }
 
-export function drawnBinStep(
+/** Each width, in bp, that a drawn mark's steps bin by. */
+export function drawnBinSteps(
   request: SteppedRequest,
   visible: readonly boolean[],
 ) {
-  return widestBinStep([
+  const steps = [
     ...request.transform,
     ...(request.facet?.transform ?? []),
     ...request.layers.flatMap((layer, i) =>
       visible[i] ? (layer.transform ?? []) : [],
     ),
-  ])
+  ]
+  return [
+    ...new Set(
+      steps.flatMap(step =>
+        step.type === 'bin' && step.step > 0 ? [step.step] : [],
+      ),
+    ),
+  ]
 }
 
 /**
- * The regions a fetch asks for: each widened to the edges of the widest bin
- * a drawn mark's steps run, inside its displayed region, so a bin at a
- * window's edge counts every feature it spans.
+ * The regions a fetch loads: each widened, inside its displayed region, as far
+ * as a bin of every width in `steps` reaches, so a pan across a bin wider than
+ * the view refetches nothing.
  */
 export function binnedFetchRegions<
   N extends { region: Region; displayedRegionIndex: number },
 >(
   needed: N[],
-  request: SteppedRequest,
-  visible: readonly boolean[],
+  steps: readonly number[],
   displayedRegions: readonly Region[],
 ) {
-  const step = drawnBinStep(request, visible)
-  return step > 0
-    ? needed.map(n => ({
-        ...n,
-        region: toBinEdges(
-          n.region,
-          step,
-          displayedRegions[n.displayedRegionIndex]!,
-        ),
-      }))
-    : needed
+  return needed.map(n => {
+    const widened = steps.map(step =>
+      toBinEdges(n.region, [step], displayedRegions[n.displayedRegionIndex]!),
+    )
+    return widened.length > 0
+      ? {
+          ...n,
+          region: {
+            ...n.region,
+            start: Math.max(...widened.map(w => w.start)),
+            end: Math.min(...widened.map(w => w.end)),
+          },
+        }
+      : n
+  })
 }

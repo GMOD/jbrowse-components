@@ -84,11 +84,12 @@ import { markPlotSettingsOf } from './markPlot.ts'
 import { markProblems, problemText } from './markProblems.ts'
 import {
   binnedFetchRegions,
-  drawnBinStep,
+  drawnBinSteps,
   holdsWholeBins,
   padRegion,
   positionSource,
   runsSteps,
+  toBinEdges,
   windowPadBp,
 } from './markRequest.ts'
 import {
@@ -460,20 +461,24 @@ export function stateModelFactory(
         return {
           /**
            * #method
-           * Also whether each bin a drawn mark cuts lies whole inside what the
-           * region holds, so a binned mark zoomed into range refetches a
-           * region fetched while it was out of range.
+           * Also whether the region's fetch read each bin a drawn mark cuts
+           * whole, so a binned mark zoomed into range refetches a region
+           * fetched while it was out of range.
            */
           regionHasData(displayedRegionIndex: number): boolean {
             const loaded = self.loadedRegions.get(displayedRegionIndex)
+            const read =
+              self.featurePayloads.get(displayedRegionIndex)?.request?.region
             const bounds = self.host.displayedRegions[displayedRegionIndex]
             return (
               superRegionHasData(displayedRegionIndex) &&
               (!loaded ||
+                !read ||
                 !bounds ||
                 holdsWholeBins(
+                  read,
                   loaded,
-                  drawnBinStep(self.plotRequest(), self.markView.visible),
+                  drawnBinSteps(self.plotRequest(), self.markView.visible),
                   bounds,
                 ))
             )
@@ -1396,39 +1401,42 @@ export function stateModelFactory(
       .actions(self => ({
         /**
          * #action
-         * Fetch each needed region widened to the edges of the widest bin a
-         * shared step or a mark drawing at this zoom cuts, so no bin a drawn
-         * mark plots is cut at the fetch edge. Under a line the worker reads
-         * further, by the frame its `window` spans in the rows that region
-         * holds (`windowPadBp`), while the region loads as the span asked for,
-         * so the rows whose frame the read cuts stand outside it. The pad is
-         * read here and never through `rpcProps`, so it refetches nothing.
+         * Fetch each needed region widened by the bins a shared step or a mark
+         * drawing at this zoom cuts (`binnedFetchRegions`). The worker reads
+         * past the span a region loads as, out to the edges of every such bin
+         * (`toBinEdges`) and, under a line, by the frame its `window` spans in
+         * the rows the region holds (`windowPadBp`), so a bin or a frame the
+         * read cuts stands outside it. The pad is read here and never through
+         * `rpcProps`, so it refetches nothing.
          */
         fetchNeeded(needed: IndexedRegion[]) {
-          const regions = binnedFetchRegions(
-            needed,
-            self.rpcProps(),
-            self.markView.visible,
-            self.host.displayedRegions,
-          )
           const { byteLimit, opts, ...request } = self.fetchArgs()
           const { visible } = self.markView
-          // Rows held from another zoom tier are spaced as that tier is.
-          const pads = new Map(
-            [...self.featurePayloads].map(([idx, held]) => [
-              idx,
-              payloadServesZoom(held, request.bpPerPx)
-                ? windowPadBp(request, visible, held)
-                : 0,
-            ]),
+          const binSteps = drawnBinSteps(request, visible)
+          const regions = binnedFetchRegions(
+            needed,
+            binSteps,
+            self.host.displayedRegions,
+          )
+          const payloads = self.featurePayloads
+          const reads = new Map(
+            regions.map(({ region, displayedRegionIndex }) => {
+              const bounds = self.host.displayedRegions[displayedRegionIndex]!
+              const held = payloads.get(displayedRegionIndex)
+              // Rows held from another zoom tier are spaced as that tier is.
+              const pad =
+                held && payloadServesZoom(held, request.bpPerPx)
+                  ? windowPadBp(request, visible, held)
+                  : 0
+              return [
+                displayedRegionIndex,
+                padRegion(toBinEdges(region, binSteps, bounds), pad, bounds),
+              ]
+            }),
           )
           return fetchEachRegion(self, regions, {
-            call: async (loaded, ctx, displayedRegionIndex) => {
-              const region = padRegion(
-                loaded,
-                pads.get(displayedRegionIndex) ?? 0,
-                self.host.displayedRegions[displayedRegionIndex]!,
-              )
+            call: async (_loaded, ctx, displayedRegionIndex) => {
+              const region = reads.get(displayedRegionIndex)!
               const resolved =
                 opts &&
                 (await self.resolveAdapterOptions(opts, region, ctx.signal))
