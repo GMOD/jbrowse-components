@@ -116,7 +116,9 @@ tabix -f -p bed pangenes.pav.bed.gz
 Then each genome's BED and annotated GFF3:
 
 ```bash
-for f in *.pangenes.gff3; do bgzip "$f" && tabix -p gff "$f.gz"; done
+for f in *.pangenes.gff3; do
+  jbrowse sort-gff "$f" | bgzip > "$f.gz" && tabix -f -p gff "$f.gz"
+done
 gzip *.bed
 ```
 

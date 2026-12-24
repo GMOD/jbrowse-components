@@ -166,7 +166,8 @@ explains the settings and builds a store from your own BigWigs:
 
 ## Sort the cohort by genotype at the RHD deletion
 
-Navigate to `chr1:25,200,000-25,400,000`. The records band on top shows each
+Turn on the callset, the copy-number track and the genes, and navigate to
+`chr1:25,200,000-25,400,000`. In the callset, the records band on top shows each
 call with its id, class and size. Below it, each sample is a row, in the
 callset's order. `HGSV_1821`, the _RHD_ deletion, is the wide block.
 
@@ -194,8 +195,8 @@ Two other settings suit a window with many calls:
 
 1. Navigate to `chr1:25,200,000-25,470,000`, which takes in the neighbouring
    gene _RHCE_.
-2. Open the three alignments tracks: HG00113 (homozygous alt), HG00096
-   (heterozygous) and HG00097 (homozygous reference).
+2. Turn on the genes and the three alignments tracks: HG00113 (homozygous alt),
+   HG00096 (heterozygous) and HG00097 (homozygous reference).
 3. Set **Read height → Super-compact** in each track menu, so the pileups fit.
 4. In one track's menu, open **Advanced → Coverage axis... → Share axis with**
    and tick the other two, so coverage heights compare across samples.

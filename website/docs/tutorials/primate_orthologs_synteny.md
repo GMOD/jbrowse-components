@@ -351,8 +351,8 @@ done < strains.txt
 ```
 
 RefSeq's Prokaryotic Genome Annotation Pipeline (PGAP) writes a gene's locus tag
-into its `Name` when it has no symbol. Some annotations have locus tags alone
-and join nothing, so count a strain's named genes first:
+into its `Name` when it has no symbol, and those genes join nothing. Count a
+strain's named genes first, since an annotation with few of them joins little:
 
 <!-- from: scripts/build_ecoli_orthologs.sh -->
 
