@@ -120,6 +120,24 @@ test('url regions replace the location of the pending launch', () => {
   ])
 })
 
+test('a pending launch naming no assembly is for the one the view shows', () => {
+  const applied: InitState[] = []
+  const { session } = makeSession()
+  const view = {
+    type: 'LinearGenomeView',
+    assemblyNames: ['volvox'],
+    pendingLaunch: { tracks: ['genes'] },
+    setLaunch: (arg: InitState) => applied.push(arg),
+  }
+
+  applyDefaultSessionViewInit(
+    { ...session, views: [view] },
+    { tracks: ['reads'] },
+  )
+
+  expect(applied).toEqual([{ assembly: 'volvox', tracks: ['genes', 'reads'] }])
+})
+
 test('no resolvable assembly applies nothing, and says so', () => {
   const { session, applied, notices } = makeSession()
 

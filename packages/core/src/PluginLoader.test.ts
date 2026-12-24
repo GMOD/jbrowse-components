@@ -367,7 +367,10 @@ test('load names the plugin that failed, not just what it threw', async () => {
         ),
     },
   )
-  await expect(loader.load()).rejects.toThrow(/plugin Reactome /)
+  await expect(loader.load()).rejects.toMatchObject({
+    message: expect.stringMatching(/plugin Reactome /),
+    cause: expect.any(TypeError),
+  })
 })
 
 // A plugin url resolves against the JBrowse instance, never against the config

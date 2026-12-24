@@ -15,6 +15,7 @@ import {
   markPermanentPluginLoadFinished,
 } from './permanentPlugins.ts'
 import { configKey, resolveConfigPath } from './resolveConfigPath.ts'
+import { FROM_ANOTHER_CONFIG, copyNotice, namedAsCopy } from './sessionCopy.ts'
 import {
   fetchRemoteConfig,
   loadPluginRecords,
@@ -172,10 +173,10 @@ async function resolveSession(
   const { link, sessionSource, previouslyLoadedPlugins, password } = request
   const origin =
     previouslyLoadedPlugins || link.type === 'local' ? 'own' : 'session'
-  const loadSnapshot = (snapshot: SessionSnap) =>
+  const loadSnapshot = (snapshot: SessionSnap, notice?: string) =>
     loadSessionSnapshot(
       snapshot,
-      { origin, runtimePlugins, previouslyLoadedPlugins },
+      { origin, runtimePlugins, previouslyLoadedPlugins, notice },
       ask,
     )
   try {
@@ -195,12 +196,17 @@ async function resolveSession(
       return await loadSnapshot(withFreshId(session))
     } else if (link.type === 'local') {
       const crashed = readCrashedSession()
-      return crashed?.id === link.id &&
+      if (
+        crashed?.id === link.id &&
         !(await reopensCrashedSession(crashed, request.configPath, ask))
-        ? { sessionSource: { type: 'default' } }
-        : await loadSnapshot(
-            await readLocalSession(link.id, configKey(request.configPath)),
-          )
+      ) {
+        return { sessionSource: { type: 'default' } }
+      }
+      const { snapshot, notice } = await readLocalSession(
+        link.id,
+        configKey(request.configPath),
+      )
+      return await loadSnapshot(snapshot, notice)
     } else {
       return { sessionSource: link }
     }
@@ -232,10 +238,12 @@ async function loadSessionSnapshot(
     origin,
     runtimePlugins,
     previouslyLoadedPlugins = [],
+    notice,
   }: {
     origin: 'session' | 'own'
     runtimePlugins: PluginRecord[]
     previouslyLoadedPlugins?: PluginDefinition[]
+    notice?: string
   },
   ask: Ask,
 ): Promise<LoadedSession> {
@@ -261,7 +269,7 @@ async function loadSessionSnapshot(
     trusted ? plugins : plugins.filter(d => !untrusted.includes(d)),
   )
   return {
-    sessionSource: { type: 'snapshot', snapshot },
+    sessionSource: { type: 'snapshot', snapshot, notice },
     sessionPlugins: records.map(record => ({ ...record, home: 'session' })),
     pluginLoadFailures: failures,
   }
@@ -283,6 +291,9 @@ function loadsFromAnyOf(
  * recorded under a relative path that could be, opens under a fresh id, since
  * autosaving over it would lose the tracks this config does not have.
  *
+ * That copy is named and announced as one, since each visit to a bookmark of
+ * the original makes another.
+ *
  * It also takes a fresh id when another live tab holds that id's lock
  * (sessionLock.ts). A duplicated tab copies sessionStorage, and a copied URL
  * finds the row in IndexedDB; when the original tab is still open, a fresh id
@@ -294,7 +305,7 @@ function loadsFromAnyOf(
 async function readLocalSession(
   id: string,
   pageConfig: string,
-): Promise<SessionSnap> {
+): Promise<{ snapshot: SessionSnap; notice?: string }> {
   const fromStorage = readSessionFromStorage(id)
   const snapshot = fromStorage ?? (await readSessionFromIDB(id))
   if (!snapshot) {
@@ -303,12 +314,18 @@ async function readLocalSession(
   const savedWith = await readSessionConfigKey(id)
   const unsavedInThisTab = fromStorage && savedWith === undefined
   if (savedWith !== pageConfig && !unsavedInThisTab) {
-    return withFreshId(snapshot)
+    return {
+      snapshot: withFreshId(namedAsCopy(snapshot)),
+      notice: copyNotice(FROM_ANOTHER_CONFIG),
+    }
   }
   const claim = await claimSessionId(id, { waitMs: RELOAD_LOCK_WAIT_MS })
-  return claim === 'claimed' || (claim === 'unsupported' && fromStorage)
-    ? { ...snapshot, id }
-    : withFreshId(snapshot)
+  return {
+    snapshot:
+      claim === 'claimed' || (claim === 'unsupported' && fromStorage)
+        ? { ...snapshot, id }
+        : withFreshId(snapshot),
+  }
 }
 
 /**

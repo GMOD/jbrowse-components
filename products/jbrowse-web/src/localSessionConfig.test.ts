@@ -13,11 +13,11 @@ jest.mock('./sessionLock.ts', () => ({
 
 const saved = { id: 'abc', name: 'Mine' }
 
-function saveRow(configPath: string) {
+function saveRow(configPath: string, session = saved) {
   const { sessions, metadata, db } = makeTestSessionDB()
-  sessions.set(saved.id, saved)
-  metadata.set(saved.id, {
-    ...saved,
+  sessions.set(session.id, session)
+  metadata.set(session.id, {
+    ...session,
     configPath,
     favorite: false,
     createdAt: new Date(),
@@ -25,20 +25,27 @@ function saveRow(configPath: string) {
   jest.mocked(getSessionDB).mockResolvedValue(db)
 }
 
-function mirrorInThisTab() {
-  sessionStorage.setItem('current', JSON.stringify({ session: saved }))
+function mirrorInThisTab(session: Record<string, unknown> = saved) {
+  sessionStorage.setItem('current', JSON.stringify({ session }))
 }
 
-async function openLocalLink(configPath?: string) {
+async function openLocalSource(configPath?: string, id = saved.id) {
   const { sessionSource } = await loadBoot(
     {
       configPath,
       configSnapshot: {},
-      link: { type: 'local', id: saved.id },
+      link: { type: 'local', id },
     },
     async () => true,
   )
-  return sessionSource.type === 'snapshot' ? sessionSource.snapshot : undefined
+  if (sessionSource.type !== 'snapshot') {
+    throw new Error(`opened a ${sessionSource.type} session`)
+  }
+  return sessionSource
+}
+
+async function openLocalLink(configPath?: string) {
+  return (await openLocalSource(configPath)).snapshot
 }
 
 beforeEach(() => {
@@ -64,9 +71,12 @@ test.each([
       if (mirrored) {
         mirrorInThisTab()
       }
-      const opened = await openLocalLink(configPath)
-      expect(opened?.name).toBe('Mine')
-      expect(opened?.id).not.toBe('abc')
+      const { snapshot, notice } = await openLocalSource(configPath)
+      expect(snapshot.name).toBe('Mine (copy)')
+      expect(snapshot.id).not.toBe('abc')
+      expect(notice).toBe(
+        'That session may have been saved with another config, so a copy was opened here',
+      )
     }
     expect(claimSessionId).not.toHaveBeenCalled()
   },
@@ -75,4 +85,34 @@ test.each([
 test('a reload before the first autosave landed keeps the id', async () => {
   mirrorInThisTab()
   expect(await openLocalLink()).toEqual(saved)
+})
+
+test('a copy of a copy is named as one copy', async () => {
+  saveRow('', { ...saved, name: 'Mine (copy)' })
+  expect((await openLocalLink()).name).toBe('Mine (copy)')
+})
+
+test('a reload keeps the copy’s id, before and after its first autosave', async () => {
+  saveRow('')
+  const { snapshot: copy } = await openLocalSource()
+  const id = String(copy.id)
+  mirrorInThisTab(copy)
+  expect(await openLocalSource(undefined, id)).toEqual({
+    type: 'snapshot',
+    snapshot: copy,
+  })
+  saveRow('http://localhost/config.json', { id, name: String(copy.name) })
+  expect(await openLocalSource(undefined, id)).toEqual({
+    type: 'snapshot',
+    snapshot: copy,
+  })
+})
+
+test('a session open in another tab forks with no notice', async () => {
+  saveRow('http://localhost/config.json')
+  jest.mocked(claimSessionId).mockResolvedValueOnce('held-elsewhere')
+  const { snapshot, notice } = await openLocalSource()
+  expect(snapshot.name).toBe('Mine')
+  expect(snapshot.id).not.toBe('abc')
+  expect(notice).toBeUndefined()
 })

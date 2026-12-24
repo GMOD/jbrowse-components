@@ -12,7 +12,8 @@ import type { InitState } from '@jbrowse/plugin-linear-genome-view'
 interface LinearGenomeViewLike {
   type: string
   assemblyNames: string[]
-  pendingLaunch?: InitState
+  // a snapshot can leave the assembly to the regions it shows
+  pendingLaunch?: Partial<InitState>
   setLaunch: (launch: InitState) => void
 }
 
@@ -81,7 +82,11 @@ export function applyDefaultSessionViewInit(
   // the defaultSession's tracks away without a diagnostic.
   const base: Partial<InitState> =
     pending &&
-    isSameAssemblyName(pending.assembly, assembly, session.assemblyManager)
+    isSameAssemblyName(
+      pending.assembly ?? view.assemblyNames[0],
+      assembly,
+      session.assemblyManager,
+    )
       ? init.loc || init.regions
         ? withoutLocation(pending)
         : pending
@@ -103,7 +108,7 @@ function withoutLocation({
   grow: _grow,
   regions: _regions,
   ...rest
-}: InitState): Partial<InitState> {
+}: Partial<InitState>): Partial<InitState> {
   return rest
 }
 

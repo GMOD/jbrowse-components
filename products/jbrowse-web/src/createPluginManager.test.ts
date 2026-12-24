@@ -230,6 +230,32 @@ test('only a link with view params navigates the default view', async () => {
   })
 })
 
+test('a copy of a saved session opens with its notice', async () => {
+  const pluginManager = await createPluginManager(
+    {
+      configSnapshot: {
+        configuration: {
+          rpc: { defaultDriver: 'MainThreadRpcDriver' },
+          disableAnalytics: true,
+        },
+      },
+      sessionSource: {
+        type: 'snapshot',
+        snapshot: { name: 'Mine (copy)' },
+        notice: 'a copy was opened here',
+      },
+      initialTimestamp: 0,
+    },
+    () => {},
+  )
+  expect(pluginManager.rootModel!.session).toMatchObject({
+    name: 'Mine (copy)',
+    snackbarMessages: [
+      expect.objectContaining({ message: 'a copy was opened here' }),
+    ],
+  })
+})
+
 test('an extending link says when the default session has no view to navigate', async () => {
   const pluginManager = await createPluginManager(
     {

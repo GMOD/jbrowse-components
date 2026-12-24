@@ -245,6 +245,9 @@ function initSession(
       throw sessionSource.error
     } else if (sessionSource?.type === 'snapshot') {
       rootModel.setSession(sessionSource.snapshot)
+      if (sessionSource.notice) {
+        rootModel.session?.notify(sessionSource.notice, 'info')
+      }
     } else if (sessionSource?.type === 'spec') {
       void loadLinkSpec({ ...sessionSource, sessionName }, pluginManager)
     } else {

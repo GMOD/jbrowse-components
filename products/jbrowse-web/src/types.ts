@@ -41,7 +41,8 @@ export interface SessionSnap {
  * session as read, or the snapshot fetched or decoded for one that needs it.
  */
 export type SessionSource =
-  | { type: 'snapshot'; snapshot: Snap }
+  // `notice` is shown on the session it opens
+  | { type: 'snapshot'; snapshot: Snap; notice?: string }
   | Exclude<LinkSession, { type: 'imported' | 'local' }>
 
 export { type SessionMetadata } from '@jbrowse/app-core'

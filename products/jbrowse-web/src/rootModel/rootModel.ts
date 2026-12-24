@@ -40,6 +40,7 @@ import jbrowseWebFactory from '../jbrowseModel.ts'
 import makeWorkerInstance from '../makeWorkerInstance.ts'
 import { takeWorker } from '../prewarmedWorker.ts'
 import { configKey } from '../resolveConfigPath.ts'
+import { FROM_ANOTHER_CONFIG, copyNotice, namedAsCopy } from '../sessionCopy.ts'
 import { getSessionDB } from '../sessionDB.ts'
 import {
   deleteSessionRows,
@@ -382,18 +383,15 @@ export default function RootModel({
               // overwrite each other (sessionLock.ts)
               const copyBecause =
                 meta?.configPath !== configKey(self.configPath)
-                  ? 'may have been saved with another config'
+                  ? FROM_ANOTHER_CONFIG
                   : (await claimSessionId(id)) === 'held-elsewhere'
                     ? 'is open in another tab'
                     : undefined
               if (latestActivation.get(self) === activation) {
                 if (copyBecause) {
                   const { id: _id, ...copy } = ret
-                  self.setSession({ ...copy, name: `${ret.name} (copy)` })
-                  self.session?.notify(
-                    `That session ${copyBecause}, so a copy was opened here`,
-                    'info',
-                  )
+                  self.setSession(namedAsCopy(copy))
+                  self.session?.notify(copyNotice(copyBecause), 'info')
                 } else {
                   self.setSession(ret)
                 }
