@@ -98,6 +98,7 @@ import {
   markRowListingViews,
   markDomainViews,
   markDrawnKeyViews,
+  markKeyViews,
   markRegionViews,
   markRowKeySpaceViews,
   markRowTableViews,
@@ -450,6 +451,7 @@ export function stateModelFactory(
       .views(self => markStatsViews(self))
       .views(self => markAutoscaleViews(self))
       .views(self => markDomainViews(self))
+      .views(self => markKeyViews(self))
       .views(self => markSidebarViews(self))
       .views(self => markScaleViews(self))
       .views(self => markSvgSidebarViews(self))

@@ -25,12 +25,6 @@ region is dropped where a rect draws in both. Keying a foot by the region it
 places in also has to answer a record fetched into a region its near foot is
 outside of, which would then draw a curve from off that region's edge.
 
-## An arc over the screen from two regions off it is missing from the key
-
-`scanChunk` (`keyOnScreen.ts`) keys a link across regions by its feet, so one
-crossing the screen with both feet off it keys nothing and its hover names no
-category.
-
 ## A smoothed line breaks where its data does not
 
 Behind a `window` with `frame: [-1, 1]` and no `gapBp`, 77 of 499 segments of an

@@ -14,8 +14,9 @@ import {
   leftAxisGutterWidth,
 } from '@jbrowse/display-ui'
 import { createEncodeMemo } from '@jbrowse/render-core/encodeMemo'
-import { RowKeys } from '@jbrowse/render-core/marks'
+import { RowKeys, linksOnCanvas } from '@jbrowse/render-core/marks'
 import { leavesRoom } from '@jbrowse/render-core/marks/sparseSpans'
+import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 import { sidebarPanelWidth } from '@jbrowse/tree-sidebar'
 import {
   autoscaleDomainFromSpans,
@@ -52,7 +53,13 @@ import {
 } from './linkOwners.ts'
 import { baselineReached, layerSpans, valueInsetPxOf } from './markAutoscale.ts'
 import { withMarkColors } from './markColor.ts'
-import { MIN_MARK_WIDTH_PX, highestRow, markRowHeightPx } from './markList.ts'
+import {
+  MIN_MARK_WIDTH_PX,
+  highestRow,
+  linkChannelsOf,
+  linkParamsOf,
+  markRowHeightPx,
+} from './markList.ts'
 import { withRowColors } from './rowColors.ts'
 import {
   MAX_STACK_ROWS,
@@ -70,6 +77,7 @@ import {
 import { rowGapsOf, rowQuartileGaps } from './sparseRows.ts'
 
 import type { FacetLayout } from './facet.ts'
+import type { LinksOnScreen } from './keyOnScreen.ts'
 import type { MarkLegendSection } from './legend.ts'
 import type { MateRegion, OwnerRegion } from './linkOwners.ts'
 import type { RegionLayer } from './markAutoscale.ts'
@@ -720,7 +728,7 @@ export type MarkStatsHost = MarkDrawnHost &
     axisReachesZero: boolean
   }
 
-/** The y range in view, the rows' height to fit, and the key. */
+/** The y range in view, and the rows' height to fit. */
 export function markAutoscaleViews(self: MarkStatsHost) {
   return {
     /**
@@ -772,40 +780,16 @@ export function markAutoscaleViews(self: MarkStatsHost) {
         ? plotHeight / Math.max(1, self.rowCount)
         : markRowHeightPx(plotHeight, self.rowCount)
     },
-    /**
-     * #getter
-     * the color keys for the loaded regions, one per scale the marks
-     * drawing at the view's zoom resolve through, each headed with its
-     * channel's `title`; a categorical or shape key lists the values on
-     * screen, a ramp's domain stays over every loaded region
-     */
-    get legendSections(): MarkLegendSection[] {
-      const { visible } = self.markView
-      const { marks, encoding } = self.configuration
-      return buildMarkLegend(
-        regionsKeyOnScreen(self.scaleDataMap, self.keyWindows),
-        i => !!visible[i],
-        (i, channel) =>
-          keySettingOf(
-            marks[i],
-            channel,
-            self.hiddenCategories,
-            encoding.color,
-          ),
-      )
-    },
   }
 }
 
-/** What {@link markDomainViews} reads beside the range and the key. */
+/** What {@link markDomainViews} reads beside the range. */
 export type MarkAutoscaleHost = MarkStatsHost &
   ReturnType<typeof markAutoscaleViews> & {
     autoscaledDomain: [number, number] | undefined
-    arrangedRows: Row[]
-    rowColorScales: ColorScale[]
   }
 
-/** The domain drawn, the resolved row height and the color scales. */
+/** The domain drawn and the resolved row height. */
 export function markDomainViews(self: MarkAutoscaleHost) {
   return {
     /**
@@ -822,6 +806,127 @@ export function markDomainViews(self: MarkAutoscaleHost) {
     get effectiveRowHeight(): number {
       return resolveRowHeight(self.drawnRowStep, self.autoRowHeight)
     },
+  }
+}
+
+/** What {@link markKeyViews} reads beside the domain. */
+export type MarkDomainHost = MarkAutoscaleHost &
+  ReturnType<typeof markDomainViews> & {
+    symlogConstant: number
+    canvasWidthPx: number
+    arrangedRows: Row[]
+    rowColorScales: ColorScale[]
+  }
+
+/**
+ * The state the marks draw under, but for what `frame` says: how far the view
+ * and the rows are scrolled, and the color scales, which the key resolves.
+ */
+function plotStateOf(
+  self: MarkDomainHost,
+  frame: Pick<
+    MarkRenderState,
+    'bpPerPx' | 'colorScales' | 'linkRegions' | 'scrollTop'
+  >,
+): MarkRenderState {
+  return resolveRenderState(self.domain, domainY => ({
+    domainY,
+    scaleTypeY: self.scaleType,
+    symlogConstantY: resolveSymlogConstant(
+      domainY[0],
+      domainY[1],
+      self.symlogConstant,
+    ),
+    colorsFromY: self.markColors.map(
+      color => color.kind === 'numbers' && color.fromY,
+    ),
+    canvasWidth: self.canvasWidthPx,
+    canvasHeight: self.plotBox.plotHeight,
+    origin: self.origin,
+    minWidthPx: MIN_MARK_WIDTH_PX,
+    markSizes: self.markSizes,
+    sizeScales: self.sizeScales,
+    valueInsetPx: self.valueInsetPx,
+    rowHeight: self.effectiveRowHeight,
+    rowProportions: self.markRowProportions,
+    rowTable: self.drawnRowTable,
+    ...frame,
+  }))
+}
+
+/** The key and the color scales. */
+export function markKeyViews(self: MarkDomainHost) {
+  // Where a link's feet stand once a pan settles, so the key reads no frame.
+  const settled = stableIdentityComputed(() => {
+    const { host } = self
+    const blocks = host.initialized ? host.settledDynamicBlocks : []
+    const first = blocks[0]
+    const last = blocks.at(-1)
+    if (!first || !last) {
+      return undefined
+    }
+    const bpPerPx = (first.end - first.start) / first.widthPx
+    return {
+      bpPerPx,
+      linkRegions: viewRegionTable({
+        displayedRegions: host.displayedRegions,
+        displayedRegionOffsetsPx: host.displayedRegionOffsetsPx,
+        bpPerPx,
+        offsetPx: first.offsetPx,
+      }),
+      shownPx: last.offsetPx + last.widthPx - first.offsetPx,
+    }
+  })
+  const linkPlot = computed(() => {
+    const at = self.hasLinkMark ? settled.get() : undefined
+    return (
+      at && {
+        shownPx: at.shownPx,
+        state: plotStateOf(self, {
+          bpPerPx: at.bpPerPx,
+          linkRegions: at.linkRegions,
+          colorScales: [],
+          scrollTop: 0,
+        }),
+      }
+    )
+  })
+  const linksOnScreen: LinksOnScreen = (region, regionIndex, i) => {
+    const plot = linkPlot.get()
+    const links = linkChannelsOf(region, i)
+    return plot && links
+      ? linksOnCanvas(
+          links,
+          canvasWideBlock(regionIndex, plot.state.canvasWidth),
+          plot.state,
+          linkParamsOf(self.markEntries[i]!, i, plot.state, region),
+          plot.shownPx,
+        )
+      : () => false
+  }
+  return {
+    /**
+     * #getter
+     * the color keys for the loaded regions, one per scale the marks
+     * drawing at the view's zoom resolve through, each headed with its
+     * channel's `title`; a categorical or shape key lists the values on
+     * screen, a ramp's domain stays over every loaded region
+     */
+    get legendSections(): MarkLegendSection[] {
+      const { visible } = self.markView
+      const { marks, encoding } = self.configuration
+      return buildMarkLegend(
+        regionsKeyOnScreen(self.scaleDataMap, self.keyWindows, linksOnScreen),
+        i => !!visible[i],
+        (i, channel) =>
+          keySettingOf(
+            marks[i],
+            channel,
+            self.hiddenCategories,
+            encoding.color,
+          ),
+      )
+    },
     /**
      * #getter
      * The color scale each mark paints through where its color is
@@ -832,7 +937,7 @@ export function markDomainViews(self: MarkAutoscaleHost) {
      * bytes and no table.
      */
     get paintScales(): (MarkColorScale | undefined)[] {
-      const sections = self.legendSections
+      const sections = this.legendSections
       return self.configuration.marks.map((_, i) =>
         paintScaleOf(colorSection(sections, i)?.scale),
       )
@@ -846,7 +951,7 @@ export function markDomainViews(self: MarkAutoscaleHost) {
     get colorScales(): ColorScale[] {
       return [
         ...markColorScales(
-          self.legendSections,
+          this.legendSections,
           self.facet
             ? categoricalField(self.facet.field, { domain: self.facet.sort })
             : self.drawsRows
@@ -867,14 +972,14 @@ export function markDomainViews(self: MarkAutoscaleHost) {
   }
 }
 
-/** What {@link markSidebarViews} reads beside the domain. */
-export type MarkDomainHost = MarkAutoscaleHost &
-  ReturnType<typeof markDomainViews> & {
+/** What {@link markSidebarViews} reads beside the key. */
+export type MarkKeyHost = MarkDomainHost &
+  ReturnType<typeof markKeyViews> & {
     rowSidebarProps: SvgSidebarProps
   }
 
 /** The rows' sidebar. */
-export function markSidebarViews(self: MarkDomainHost) {
+export function markSidebarViews(self: MarkKeyHost) {
   return {
     /**
      * #getter
@@ -889,11 +994,9 @@ export function markSidebarViews(self: MarkDomainHost) {
 }
 
 /** What {@link markScaleViews} reads beside the sidebar. */
-export type MarkSidebarHost = MarkDomainHost &
+export type MarkSidebarHost = MarkKeyHost &
   ReturnType<typeof markSidebarViews> & {
     scrollTop: number
-    symlogConstant: number
-    canvasWidthPx: number
     axisGuide: Pick<ValueScale, 'caption' | 'rules' | 'grid' | 'showAxis'>
   }
 
@@ -973,35 +1076,12 @@ export function markScaleViews(self: MarkSidebarHost) {
      * measures in
      */
     get renderState(): MarkRenderState {
-      const canvasWidth = self.canvasWidthPx
-      const canvasHeight = self.plotBox.plotHeight
-      const { scaleType, paintScales: colorScales } = self
-      return resolveRenderState(self.domain, domainY => ({
-        domainY,
-        scaleTypeY: scaleType,
-        symlogConstantY: resolveSymlogConstant(
-          domainY[0],
-          domainY[1],
-          self.symlogConstant,
-        ),
-        colorScales,
-        colorsFromY: self.markColors.map(
-          color => color.kind === 'numbers' && color.fromY,
-        ),
-        canvasWidth,
-        canvasHeight,
+      return plotStateOf(self, {
         bpPerPx: self.host.bpPerPx,
-        origin: self.origin,
-        minWidthPx: MIN_MARK_WIDTH_PX,
-        markSizes: self.markSizes,
-        sizeScales: self.sizeScales,
+        colorScales: self.paintScales,
         linkRegions: self.linkRegions,
-        valueInsetPx: self.valueInsetPx,
-        rowHeight: self.effectiveRowHeight,
-        rowProportions: self.markRowProportions,
         scrollTop: self.scrollTop,
-        rowTable: self.drawnRowTable,
-      }))
+      })
     },
   }
 }

@@ -517,6 +517,64 @@ export function linkApex(
   return linkApexes(c, block, frame, params)(i)
 }
 
+// How far a half-ellipse or an arch rises off its baseline at canvas `x`.
+function riseAt(g: LinkFrame, x: number) {
+  const left = (g.xPx + g.x2Px) / 2 - g.half
+  const inward = linkArchInwardPx(x - left, g.half, g.rx)
+  return g.ry * Math.sqrt(Math.max(1 - (inward / g.rx - 1) ** 2, 0))
+}
+
+// Whether the placed instance inks the canvas between 0 and `toPx`: a far
+// circle by its two legs, and a curve with neither foot there by what of it has
+// not risen off the canvas.
+function inksTo(g: LinkFrame, toPx: number, canvasHeight: number) {
+  const pad = g.strokePx / 2
+  const meets = (a: number, b: number) =>
+    Math.max(a, b) + pad >= 0 && Math.min(a, b) - pad <= toPx
+  if (footSegments(g).some(({ from, to }) => meets(from, to))) {
+    return true
+  }
+  const left = Math.min(g.xPx, g.x2Px)
+  const right = Math.max(g.xPx, g.x2Px)
+  if (g.kind === KIND_CIRCLE) {
+    const lean = 2 * g.rx * Math.sin(g.legSweep / 2) ** 2
+    return meets(left, left + lean) || meets(right - lean, right)
+  }
+  if (g.kind === KIND_LINE) {
+    return meets(lineStart(g), lineStart(g) + g.rx)
+  }
+  if (g.kind === KIND_ELLIPSE && left < 0 && right > toPx) {
+    const room = g.reverse ? canvasHeight - g.baseY : g.baseY
+    return Math.min(riseAt(g, 0), riseAt(g, toPx)) - pad <= room
+  }
+  return g.kind !== KIND_NONE && meets(left, right)
+}
+
+/**
+ * Which instances put ink on the canvas left of `toPx`, as the painter places
+ * them: a curve over it with both feet off it included, and a far pair whose
+ * legs both stand off it left out.
+ */
+export function linksOnCanvas(
+  c: LinkChannels,
+  block: RenderBlock,
+  frame: MarkFrame,
+  params: LinkParams,
+  toPx = frame.canvasWidth,
+): (i: number) => boolean {
+  if (!paintsOwnRegion(block, frame, params)) {
+    return () => false
+  }
+  const g = linkFrame(block, frame, params)
+  return i => {
+    if (!reachesX(c, g, i, 0, toPx)) {
+      return false
+    }
+    placeLink(c, g, i)
+    return inksTo(g, toPx, frame.canvasHeight)
+  }
+}
+
 /**
  * Where a label of instance `i` stands: its apex, held for an arch up to a
  * quarter of the canvas inside the stretch the canvas shows, so a view inside
@@ -543,8 +601,7 @@ export function linkLabelAnchor(
   }
   const inset = Math.min(g.half - g.rx, (to - from) / 2, g.screenW / 4)
   const x = Math.min(Math.max(apex.x, from + inset), to - inset)
-  const inward = linkArchInwardPx(x - (apex.x - g.half), g.half, g.rx)
-  const rise = g.ry * Math.sqrt(Math.max(1 - (inward / g.rx - 1) ** 2, 0))
+  const rise = riseAt(g, x)
   return { ...apex, x, y: yAt(g, rise), rise }
 }
 

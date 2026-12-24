@@ -4,12 +4,7 @@ import {
 } from '@jbrowse/core/util/markEncoding'
 import { SHAPE_CODES } from '@jbrowse/core/util/shapeNames'
 import { touchesAny, windowsByRegion } from '@jbrowse/display-kit/keyWindows'
-import {
-  LINK_ELSEWHERE,
-  LINK_NO_REGION,
-  RAMP_NO_VALUE_BITS,
-  rampValueBits,
-} from '@jbrowse/render-core/marks'
+import { RAMP_NO_VALUE_BITS, rampValueBits } from '@jbrowse/render-core/marks'
 
 import type { MarkRegionData, StoredLayer } from './markList.ts'
 import type { KeyWindow } from '@jbrowse/display-kit/keyWindows'
@@ -18,10 +13,22 @@ type Spans = readonly { start: number; end: number }[]
 
 const NO_SPANS: Spans = []
 
+/** Whether instance `i` of a layer is on screen. */
+type OnScreen = (i: number) => boolean
+
+/**
+ * What tells a link layer's instances on screen, mark `markIndex`'s in region
+ * `regionIndex`: a link draws outside its region, so the windows cannot.
+ */
+export type LinksOnScreen = (
+  region: MarkRegionData,
+  regionIndex: number,
+  markIndex: number,
+) => OnScreen
+
 interface KeyLanes {
   x: Uint32Array
   x2: Uint32Array
-  x2Region: Uint32Array | undefined
   color: Uint32Array | undefined
   glyph: Uint8Array | undefined
   /** The values a ramp or threshold paints, and their bits, which tell its two NaNs apart. */
@@ -64,19 +71,17 @@ class KeyScan {
 // deopts at its exit on every call.
 const SCAN_CHUNK = 4096
 
-// An instance keys when its drawn extent touches a window: its span, or for
-// a link whose far foot lies on another displayed region, either foot. A
-// link another region draws keys there.
+// An instance keys when it is on screen: a link by `linkShown`, any other when
+// its span touches a window.
 function scanChunk(
   scan: KeyScan,
   lanes: KeyLanes,
   spans: Spans,
-  regionIndex: number,
-  byRegion: ReadonlyMap<number, Spans>,
+  linkShown: OnScreen | undefined,
   from: number,
   to: number,
 ) {
-  const { x, x2, x2Region, color, glyph, ramp, rampBits } = lanes
+  const { x, x2, color, glyph, ramp, rampBits } = lanes
   const { colors, glyphs, askedColors, askedGlyphs } = scan
   let lastColor = -1
   let lastGlyph = -1
@@ -85,14 +90,9 @@ function scanChunk(
     const b = x2[i]!
     const lo = a < b ? a : b
     const hi = a < b ? b : a
-    const far = x2Region ? x2Region[i]! : regionIndex
-    const shown =
-      far === regionIndex
-        ? touchesAny(spans, lo, hi > lo ? hi : lo + 1)
-        : far !== LINK_ELSEWHERE &&
-          (touchesAny(spans, a, a + 1) ||
-            (far !== LINK_NO_REGION &&
-              touchesAny(byRegion.get(far) ?? NO_SPANS, b, b + 1)))
+    const shown = linkShown
+      ? linkShown(i)
+      : touchesAny(spans, lo, hi > lo ? hi : lo + 1)
     if (shown) {
       if (color && color[i] !== lastColor) {
         lastColor = color[i]!
@@ -127,8 +127,8 @@ function scanChunk(
  */
 function layerKeyOnScreen(
   layer: StoredLayer,
-  regionIndex: number,
-  byRegion: ReadonlyMap<number, Spans>,
+  spans: Spans,
+  linkShown: OnScreen | undefined,
 ): StoredLayer {
   const { scale, shapeScale, color, glyph, count } = layer
   const numbers =
@@ -167,20 +167,17 @@ function layerKeyOnScreen(
   const lanes: KeyLanes = {
     x: layer.x,
     x2: layer.x2,
-    x2Region: layer.x2Region,
     color: askedColors.size > 0 ? colorLane : undefined,
     glyph: askedGlyphs.size > 0 ? glyph : undefined,
     ramp: rampMissing || rampNotNumber ? ramp : undefined,
     rampBits: ramp && rampMissing ? rampValueBits(ramp) : undefined,
   }
-  const spans = byRegion.get(regionIndex) ?? NO_SPANS
   for (let from = 0; from < count && !scan.done; from += SCAN_CHUNK) {
     scanChunk(
       scan,
       lanes,
       spans,
-      regionIndex,
-      byRegion,
+      linkShown,
       from,
       Math.min(from + SCAN_CHUNK, count),
     )
@@ -227,12 +224,17 @@ function layerKeyOnScreen(
 export function regionsKeyOnScreen(
   regions: ReadonlyMap<number, MarkRegionData>,
   windows: readonly KeyWindow[],
+  linksOnScreen: LinksOnScreen,
 ) {
   const byRegion = windowsByRegion(windows)
   return [...regions].map(([regionIndex, region]) => ({
     ...region,
-    layers: region.layers.map(layer =>
-      layerKeyOnScreen(layer, regionIndex, byRegion),
+    layers: region.layers.map((layer, i) =>
+      layerKeyOnScreen(
+        layer,
+        byRegion.get(regionIndex) ?? NO_SPANS,
+        layer.x2Region && linksOnScreen(region, regionIndex, i),
+      ),
     ),
   }))
 }

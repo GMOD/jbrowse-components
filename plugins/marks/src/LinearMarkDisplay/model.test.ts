@@ -40,6 +40,7 @@ import { autorun } from 'mobx'
 
 import MarkFacetChips from './components/MarkFacetChips.tsx'
 import { configSchemaFactory } from './configSchema.ts'
+import { findMarkHit } from './findMarkHit.ts'
 import { markTransformStep } from './markTransformConfigSchema.ts'
 import { stateModelFactory } from './model.ts'
 import { defaultPlot } from './plotDefault.ts'
@@ -3365,6 +3366,150 @@ test('the link regions place a bp where the view does, and are empty without a l
     { mark: 'bar', encoding: { y: 'score' } },
   ]).createDisplay().display
   expect(bars.linkRegions).toEqual([])
+})
+
+// A display over `regions` of links colored by class, every region holding the
+// records that overlap it, with the classes its key lists and the ones a hover
+// finds ink of.
+function classedLinks(
+  regions: (typeof REGION & { reversed?: boolean })[],
+  links: { x: number; x2: number; ref?: string; ref2?: string; cls: string }[],
+  extra: Record<string, unknown>[] = [],
+) {
+  const env = createTestEnvironment(
+    [
+      { ...LINK, encoding: { ...LINK.encoding, color: { field: 'cls' } } },
+      ...extra,
+    ],
+    regions,
+  ).createDisplay()
+  const { display } = env
+  display.setHeight(200)
+  const colorOf = (cls: string) => cssColorToABGR(cls)
+  const classes = [...new Set(links.map(l => l.cls))]
+  regions.forEach((region, index) => {
+    const mine = links.filter(({ x, x2, ref = 'ctgA', ref2 }) => {
+      const far = ref2 === undefined ? x2 : x + 1
+      return (
+        ref === region.refName &&
+        Math.min(x, far) < region.end &&
+        Math.max(x, far) > region.start
+      )
+    })
+    const refs = [...new Set(mine.map(l => l.ref2 ?? 'ctgA'))]
+    const layer = {
+      ...linkLayer(
+        mine.map(l => l.x),
+        mine.map(l => l.x2),
+        mine.map(l => refs.indexOf(l.ref2 ?? 'ctgA')),
+        refs,
+      ),
+      color: Uint32Array.from(mine, l => colorOf(l.cls)),
+      scale: {
+        kind: 'categorical' as const,
+        field: 'cls',
+        domain: [],
+        entries: classes.map(value => ({ value, color: colorOf(value) })),
+      },
+    }
+    const label = {
+      ...layer,
+      x2Ref: undefined,
+      x2RefNames: undefined,
+      text: mine.map(l => l.cls),
+    }
+    display.setRpcData(
+      index,
+      { layers: [layer, ...extra.map(() => label)] },
+      region,
+    )
+  })
+  const key = () =>
+    display.legendSections.flatMap(s =>
+      s.scale.kind === 'categorical' ? s.scale.entries.map(e => e.value) : [],
+    )
+  const hovered = () => {
+    const found = new Set<string>()
+    const { renderState, host } = display
+    for (let px = 0; px < renderState.canvasWidth; px += 4) {
+      for (let py = 0; py < renderState.canvasHeight; py += 4) {
+        const hit = findMarkHit(
+          px,
+          py,
+          display.renderBlocks,
+          display.rpcDataMap,
+          display.markList,
+          renderState,
+          host.displayedRegions,
+          (a, b) => a === b,
+        )
+        const inkAt = hit && Math.hypot(hit.screenX - px, hit.screenY - py)
+        if (hit && inkAt! < 1) {
+          found.add(classes.find(c => colorOf(c) === hit.color)!)
+        }
+      }
+    }
+    return classes.filter(c => found.has(c))
+  }
+  return { ...env, key, hovered }
+}
+
+test('an arc over the screen keys with both feet off it, and a far pair by a leg on it', () => {
+  const contig = (refName: string) => ({ ...REGION, refName })
+  const { view, key, hovered } = classedLinks(
+    [contig('ctgA'), contig('ctgB'), contig('ctgC')],
+    [
+      { x: 9500, x2: 500, ref2: 'ctgC', cls: 'red' },
+      { x: 9000, x2: 9400, cls: 'green' },
+      { x: 100, x2: 9900, ref2: 'ctgC', cls: 'blue' },
+      { x: 9900, x2: 9950, ref: 'ctgB', ref2: 'ctgC', cls: 'orange' },
+    ],
+  )
+  // ctgB alone on screen: red crosses it from both sides, and so does blue,
+  // short of three screens; green stands off its left
+  view.navTo({ refName: 'ctgB', start: 0, end: 10_000 })
+  expect(key()).toEqual(['red', 'blue', 'orange'])
+  expect(hovered()).toEqual(key())
+  // the middle of ctgB: red is short of three screens still, blue is two legs
+  view.navTo({ refName: 'ctgB', start: 3000, end: 7000 })
+  expect(key()).toEqual(['red'])
+  expect(hovered()).toEqual(key())
+  view.navTo({ refName: 'ctgB', start: 4500, end: 5500 })
+  expect(key()).toEqual([])
+  expect(hovered()).toEqual([])
+})
+
+test('an arc over the screen from one region keys, and a far one there does not', () => {
+  const { view, key, hovered } = classedLinks(
+    [REGION],
+    [
+      { x: 4000, x2: 6000, cls: 'red' },
+      { x: 100, x2: 9900, cls: 'blue' },
+    ],
+  )
+  view.navTo({ refName: 'ctgA', start: 4500, end: 5500 })
+  expect(key()).toEqual(['red'])
+  expect(hovered()).toEqual(['red'])
+})
+
+test("a pan's frames rebuild no key over a link", () => {
+  const { display, view } = classedLinks(
+    [REGION],
+    [{ x: 4000, x2: 6000, cls: 'red' }],
+  )
+  view.navTo({ refName: 'ctgA', start: 4500, end: 5500 })
+  let keys = 0
+  const stop = autorun(() => {
+    void display.legendSections
+    keys++
+  })
+  const before = display.renderState.linkRegions
+  for (let k = 0; k < 5; k++) {
+    view.horizontalScroll(3)
+  }
+  expect(display.renderState.linkRegions).not.toEqual(before)
+  expect(keys).toBe(1)
+  stop()
 })
 
 test('a size scale unions its open end over the regions and keeps the pinned one', () => {
