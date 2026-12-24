@@ -53,13 +53,14 @@ JBrowse decompresses BGZF itself and seeks by offsets from
 block", or random gaps. Serve these files as opaque binary with no
 `Content-Encoding`:
 
-- **Apache:** disable `mod_mime_magic`, or unset the header for genomic
-  extensions:
+- **Apache:** put a `.htaccess` file in the data folder (the server needs
+  `AllowOverride FileInfo` for that folder). The first line cancels an
+  `AddEncoding` for `.gz` in the server config, and the second gives each
+  extension a type, so `mod_mime_magic` does not guess one:
 
   ```apache
-  <FilesMatch "\.(bam|bai|cram|crai|vcf\.gz|tbi|csi|gff\.gz|bed\.gz|fa\.gz|gzi|fai)$">
-    Header unset Content-Encoding
-  </FilesMatch>
+  RemoveEncoding .gz
+  AddType application/octet-stream .bam .bai .cram .crai .gz .tbi .csi .gzi
   ```
 
 - **Nginx:** keep `gzip_types` to text types; never add
