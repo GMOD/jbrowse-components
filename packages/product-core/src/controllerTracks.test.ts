@@ -66,6 +66,15 @@ function sessionWithShorthandAdapter() {
       },
       getTrackById: () => undefined,
       addSessionTrackConf: () => {},
+      deleteTrackConf: () => {},
+      restoreTrackConf: () => {},
+      trackBaseById: () => undefined,
+      get sessionTracks() {
+        return []
+      },
+      get jbrowse() {
+        return { tracks: [] }
+      },
     }))
     .create({}, { pluginManager })
 }

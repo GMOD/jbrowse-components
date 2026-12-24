@@ -4,6 +4,7 @@ import {
   ConfigurationSchema,
   hydrateTrackConfig,
   readConfObject,
+  setConf,
 } from '@jbrowse/core/configuration'
 import { extendViewType } from '@jbrowse/core/pluggableElementTypes'
 import TextSearchAdapterType from '@jbrowse/core/pluggableElementTypes/TextSearchAdapterType'
@@ -127,6 +128,70 @@ test('update({ tracks }) opens what it names and closes what it omits', async ()
   expect(shownIds(view)).toEqual([])
   controller.destroy()
 })
+
+test.each(['at build', 'later'])(
+  'a track stated %s, restated with other features under its id is replaced in its place',
+  async when => {
+    const tracks = [featureTrack('t1'), featureTrack('t2')]
+    const controller = createLinearGenomeView(document.createElement('div'), {
+      assembly,
+      tracks: when === 'later' ? [] : tracks,
+    })
+    const { session } = await controller.whenReady()
+    await controller.update({ tracks })
+    const [first, second] = session.view.tracks
+    const features = [{ refName: 'ctgA', uniqueId: 'f', start: 1, end: 5 }]
+
+    await controller.update({
+      tracks: [
+        {
+          ...featureTrack('t1'),
+          adapter: { type: 'FromConfigAdapter', features },
+        },
+        featureTrack('t2'),
+      ],
+    })
+
+    expect(session.view.tracks.map(t => t.configuration.trackId)).toEqual([
+      't1',
+      't2',
+    ])
+    expect(session.view.tracks[0]).not.toBe(first)
+    expect(session.view.tracks[1]).toBe(second)
+    expect(
+      readConfObject(session.view.tracks[0]!.configuration, [
+        'adapter',
+        'features',
+      ]),
+    ).toEqual(features)
+    controller.destroy()
+  },
+)
+
+test.each(['at build', 'later'])(
+  'restating a track stated %s keeps the edits the reader made to it',
+  async when => {
+    const tracks = [featureTrack('t1'), shorthandLocalTrack]
+    const controller = createLinearGenomeView(document.createElement('div'), {
+      assembly,
+      tracks: when === 'later' ? [] : tracks,
+      localFiles: peakFiles,
+    })
+    const { session } = await controller.whenReady()
+    await controller.update({ tracks })
+    const shown = [...session.view.tracks]
+    setConf(shown[0]!.configuration, 'name', 'Edited')
+    session.savePendingTrackEdits()
+
+    await controller.update({ tracks: structuredClone(tracks) })
+
+    expect(session.view.tracks).toHaveLength(2)
+    expect(session.view.tracks[0]).toBe(shown[0])
+    expect(session.view.tracks[1]).toBe(shown[1])
+    expect(readConfObject(shown[0]!.configuration, 'name')).toBe('Edited')
+    controller.destroy()
+  },
+)
 
 // A field the host leaves out of an update is left alone. Without this a host
 // that only knows where it wants to look — the common case for a location

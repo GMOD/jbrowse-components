@@ -24,6 +24,17 @@ function resolvedTrackConf(
     : hydratedTrackForm(pluginManager)(conf)
 }
 
+export function isSameTrackConf(
+  pluginManager: PluginManager,
+  a: AnyConfigurationModel | TrackConfInput,
+  b: AnyConfigurationModel | TrackConfInput,
+) {
+  return compareStructural(
+    resolvedTrackConf(pluginManager, a),
+    resolvedTrackConf(pluginManager, b),
+  )
+}
+
 // Re-adding a trackId the session already holds returns the existing config,
 // which is what keeps a content-hashed trackId idempotent. It is also the trap
 // a recomputed track walks into: the new features arrive under the old id, the
@@ -35,11 +46,7 @@ export function assertNotReaddedDifferently(
   existing: AnyConfigurationModel | TrackConfInput,
   trackConf: TrackConfInput,
 ) {
-  const same = compareStructural(
-    resolvedTrackConf(pluginManager, existing),
-    resolvedTrackConf(pluginManager, trackConf),
-  )
-  if (!same) {
+  if (!isSameTrackConf(pluginManager, existing, trackConf)) {
     throw new Error(
       `Track "${trackConf.trackId}" is already in this session with a different configuration, and adding it again would keep the old one. Give the new one another trackId, or, for a track you added, delete it first (session.deleteTrackConf(session.getTrackById("${trackConf.trackId}"))), then add.`,
     )

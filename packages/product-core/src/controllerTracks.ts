@@ -4,14 +4,22 @@ import {
   guessTrackConf,
   isLooseTrackConfig,
 } from '@jbrowse/core/util/tracks'
-import { isAlive } from '@jbrowse/mobx-state-tree'
+import { getSnapshot, isAlive } from '@jbrowse/mobx-state-tree'
+import { compareStructural } from 'mobx'
 
+import { isSameTrackConf } from './Session/readdedTrackConf.ts'
 import { resolveLocalConfig } from './localFiles.ts'
 
+import type { DeletedTrack } from './Session/index.ts'
+import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { BlobLocation } from '@jbrowse/core/util'
 import type { LooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
 import type { LooseTrackInput } from '@jbrowse/core/util/tracks'
-import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
+import type {
+  IAnyType,
+  IMSTArray,
+  IStateTreeNode,
+} from '@jbrowse/mobx-state-tree'
 
 // The track half of an imperative controller: turning what a non-JSX host hands
 // over into configs, and opening exactly those. Shared rather than written per
@@ -44,6 +52,15 @@ export interface ControllerSession extends IStateTreeNode {
   getTrackById: (trackId: string) => unknown
   canonicalTrackId?: (trackId: string) => string
   addSessionTrackConf: (conf: TrackConf) => unknown
+  deleteTrackConf: (conf: { trackId: string }) => unknown
+  restoreTrackConf: (deleted: DeletedTrack) => unknown
+  trackBaseById: (trackId: string) => TrackConfigEntry | undefined
+  sessionTracks: { trackId: string }[]
+  jbrowse: { tracks: { trackId: string }[] }
+}
+
+interface EmbeddedConfig {
+  updateTrackConf: (conf: TrackConfigEntry) => void
 }
 
 export function isLooseTrack(
@@ -94,12 +111,68 @@ export function resolveTracks(
   })
 }
 
+function isStatedDifferently(session: ControllerSession, conf: TrackConf) {
+  const base = session.trackBaseById(conf.trackId as string)
+  return (
+    base !== undefined &&
+    conf.type !== undefined &&
+    !compareStructural(base, conf) &&
+    !isSameTrackConf(
+      getEnv(session).pluginManager,
+      base,
+      conf as TrackConfigEntry,
+    )
+  )
+}
+
+function replaceTrackConf(session: ControllerSession, conf: TrackConf) {
+  const { jbrowse, sessionTracks } = session
+  const trackId = conf.trackId as string
+  const inCatalog = jbrowse.tracks.some(t => t.trackId === trackId)
+  if (inCatalog || sessionTracks.some(t => t.trackId === trackId)) {
+    session.deleteTrackConf({ trackId })
+  }
+  if (inCatalog) {
+    ;(jbrowse as unknown as EmbeddedConfig).updateTrackConf(
+      conf as TrackConfigEntry,
+    )
+  } else {
+    session.addSessionTrackConf(conf)
+  }
+}
+
+function shownIndex(view: ControllerView, trackId: string) {
+  return view.tracks.findIndex(t => t.configuration.trackId === trackId)
+}
+
+function moveShownTrack(
+  session: ControllerSession,
+  trackId: string,
+  index: number,
+) {
+  const { view } = session
+  const from = shownIndex(view, trackId)
+  if (from !== -1 && from !== index) {
+    const snapshot = getSnapshot(view.tracks[from] as unknown as IStateTreeNode)
+    view.hideTrack(trackId)
+    session.restoreTrackConf({
+      shownIn: [
+        {
+          tracks: view.tracks as unknown as IMSTArray<IAnyType>,
+          index,
+          snapshot,
+        },
+      ],
+    })
+  }
+}
+
 /**
- * Register each track config only if the session cannot already resolve it, then
- * show it. `getTrackById` resolves catalog + connection + session tracks, so a
- * config already seeded into the catalog is left alone rather than shadowed by a
- * duplicate in `sessionTracks` — which is also what `addSessionTrackConf`
- * dedupes on, so this states the intent rather than supplying it.
+ * Register each track config the session cannot already resolve, then show it.
+ * `getTrackById` resolves catalog + connection + session tracks, so a config
+ * already seeded into the catalog is left alone rather than shadowed by a
+ * duplicate in `sessionTracks`. One stated with other content than the session
+ * holds, the user's own edits aside, replaces it and reopens in its place.
  *
  * Session-scoped: these are the host's declared tracks for one embed, not a
  * catalog an admin curates.
@@ -119,10 +192,17 @@ export async function openTracks(
       return
     }
     const trackId = conf.trackId as string
+    let place = -1
     if (!session.getTrackById(trackId)) {
       session.addSessionTrackConf(conf)
+    } else if (isStatedDifferently(session, conf)) {
+      place = shownIndex(session.view, trackId)
+      replaceTrackConf(session, conf)
     }
     await session.view.launchTrack(trackId)
+    if (place !== -1 && isAlive(session.view)) {
+      moveShownTrack(session, trackId, place)
+    }
   }
 }
 

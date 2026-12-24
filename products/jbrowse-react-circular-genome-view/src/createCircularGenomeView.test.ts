@@ -1,4 +1,5 @@
 import Plugin from '@jbrowse/core/Plugin'
+import { readConfObject } from '@jbrowse/core/configuration'
 import { extendViewType } from '@jbrowse/core/pluggableElementTypes'
 import { suppressTeardownNoise } from '@jbrowse/display-test-utils'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -130,6 +131,45 @@ test('update({ tracks }) opens what it names and closes what it omits', async ()
   expect(shownIds(view)).toEqual([])
   controller.destroy()
 })
+
+test.each(['at build', 'later'])(
+  'a track stated %s, restated with other features under its id is replaced in its place',
+  async when => {
+    const tracks = [variantTrack('t1'), variantTrack('t2')]
+    const controller = createCircularGenomeView(document.createElement('div'), {
+      assembly,
+      tracks: when === 'later' ? [] : tracks,
+    })
+    const { session } = await controller.whenReady()
+    await controller.update({ tracks })
+    const [first, second] = session.view.tracks
+    const features = [{ refName: 'ctgA', uniqueId: 'f', start: 1, end: 5 }]
+
+    await controller.update({
+      tracks: [
+        {
+          ...variantTrack('t1'),
+          adapter: { type: 'FromConfigAdapter', features },
+        },
+        variantTrack('t2'),
+      ],
+    })
+
+    expect(session.view.tracks.map(t => t.configuration.trackId)).toEqual([
+      't1',
+      't2',
+    ])
+    expect(session.view.tracks[0]).not.toBe(first)
+    expect(session.view.tracks[1]).toBe(second)
+    expect(
+      readConfObject(session.view.tracks[0]!.configuration, [
+        'adapter',
+        'features',
+      ]),
+    ).toEqual(features)
+    controller.destroy()
+  },
+)
 
 // A field the host leaves out of an update is left alone — otherwise a host
 // that only re-states its region names would close every track by saying

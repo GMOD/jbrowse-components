@@ -118,6 +118,11 @@ export function createConfigModel(
         },
       }))
       .actions(self => ({
+        updateTrackConf(trackConf: { trackId: string }) {
+          self.tracks = self.tracks.map(t =>
+            t.trackId === trackConf.trackId ? { ...trackConf } : t,
+          )
+        },
         addConnectionConf(connectionConf: AnyConfiguration) {
           const { connectionId, type } = connectionConf
           if (!type) {
