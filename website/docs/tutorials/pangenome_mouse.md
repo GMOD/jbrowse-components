@@ -63,7 +63,7 @@ at the same place and share one scale.
 
 The first two rows match from end to end. The second row is a separate
 telomere-to-telomere assembly of C57BL/6J, so the missing exons are not a
-mistake in mm39. The gap below it opens toward C57BL/6NJ, which has 16.5 kb that
+mistake in mm39. The gap below it opens toward C57BL/6NJ, which has 16.4 kb that
 C57BL/6J lacks, with five exons inside. Click _Nnt_ in a row to count its coding
 exons: under **Subfeatures**, the details list 16 CDS parts on the C57BL/6J rows
 and 21 on the others.
@@ -74,8 +74,8 @@ place on mm39's copy of the gene to align.
 
 ## Decide which genome changed {#which-changed}
 
-The two rows alone cannot answer that, because 16.5 kb lost from C57BL/6J and
-16.5 kb gained by C57BL/6NJ would draw the same ribbons. Ask two more questions
+The two rows alone cannot answer that, because 16.4 kb lost from C57BL/6J and
+16.4 kb gained by C57BL/6NJ would draw the same ribbons. Ask two more questions
 of the other strains.
 
 - **Who else has the sequence.** All 16 other strains in the panel have it, and
@@ -126,10 +126,10 @@ question.
 The [mouse graph page](https://genomes.jbrowse.org/pangenomes/mouse/) draws the
 panel as a pangenome graph on mm39. Open
 [_Nnt_ there](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13%3A119%2C460%2C000-119%2C560%2C000):
-its rows are the strains grouped by how they differ from mm39, and the groups
-named "intact Nnt" have a purple mark, "longer sequence here", inside the gene.
-The mark is the 16.5 kb you saw above. The page's other examples are read the
-same way, starting from the question of which strains share a row.
+its rows are the strains grouped by how they differ from mm39. Both groups whose
+name starts "intact Nnt" have a light purple mark, "longer sequence here", at
+119.51 Mb. That mark is the 16.4 kb you saw above. The page's other examples are
+read the same way, starting from the question of which strains share a row.
 
 The page's **Open in JBrowse** button opens the graph itself, and its **Files**
 fold lists the files behind it. To load a graph like it in your own JBrowse, see
@@ -138,12 +138,29 @@ fold lists the files behind it. To load a graph like it in your own JBrowse, see
 ## Try your own assemblies
 
 [Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies) in
-the fly tutorial makes this picture from any set of FASTA files and a
-reference's genes. Where the reference has lost exons, its annotation has lost
-them too, so give the script a full transcript as well. Its header names the
-gene and where the coding sequence starts and ends, here `>Nnt CDS=162-3422`.
-Write that header yourself, from the CDS line of the transcript's GenBank
-record:
+the fly tutorial makes this picture from any set of FASTA files, and gives the
+two scripts to download. Where the reference has lost exons, its annotation has
+lost them too, so the script also needs a full transcript.
+
+This command downloads the one for _Nnt_ and names it. The two numbers are where
+the coding sequence starts and ends, from the CDS line of its GenBank record:
+
+```bash
+curl -f "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NM_008710.3&rettype=fasta" |
+  sed '1s/.*/>Nnt CDS=162-3422/' > Nnt.fa
+```
+
+The other inputs, with each genome unpacked by `gunzip`:
+
+- `mm39.fa`, from
+  [UCSC](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)
+  (871 MB)
+- `genes.gff3.gz`, the mm39 genes under [The data](#the-data), renamed
+- `C57BL_6NJ.fa` and `CAST_EiJ.fa`, two of the strains, from UCSC's copies of
+  [GCA_921999865.2](https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz)
+  (820 MB) and
+  [GCA_921999005.2](https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz)
+  (817 MB)
 
 <!-- from: scripts/build_species_gene_rows.sh -->
 
@@ -152,6 +169,8 @@ record:
 python3 assembly_gene_rows.py chr13:119,462,000-119,556,000 C57BL_6NJ.fa CAST_EiJ.fa \
   --reference mm39.fa --genes genes.gff3.gz --transcripts Nnt.fa --out nnt
 ```
+
+Open `nnt/config.json` in JBrowse Desktop, as the fly tutorial shows.
 
 ## Reproduce it end to end {#reproduce}
 
