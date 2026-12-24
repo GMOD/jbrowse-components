@@ -45,6 +45,7 @@ import { mouseCattleGraphSpecs } from './specs/graph-mouse-cattle.ts'
 import { graphReadingSpecs } from './specs/graph-reading.ts'
 import { riceFlyGraphSpecs } from './specs/graph-rice-fly.ts'
 import { gwasSpecs } from './specs/gwas.ts'
+import { hepatitisBSpecs } from './specs/hepatitis_b.ts'
 import { hg002HaplotypeSpecs } from './specs/hg002_haplotypes.ts'
 import { hicSpecs } from './specs/hic.ts'
 import { hprcHaplotypeSpecs } from './specs/hprc_haplotypes.ts'
@@ -161,6 +162,7 @@ export const specs: ScreenshotSpec[] = [
   ...geneDensitySpecs,
   ...proteinDomainsSpecs,
   ...newGenomeSpecs,
+  ...hepatitisBSpecs,
   ...organelleMapSpecs,
   ...prokkaGenbankSpecs,
   ...hg002HaplotypeSpecs,

@@ -195,6 +195,7 @@ npx --yes serve chloroplast_build/jbrowse2
 ## See also
 
 - [](/docs/user_guides/circular_view)
+- [](/docs/tutorials/hepatitis_b)
 - [](/docs/tutorials/prokka_genbank)
 - [](/docs/tutorials/new_genome)
 - [](/docs/quickstart_web)

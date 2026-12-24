@@ -374,6 +374,14 @@ export const TUTORIAL_THUMB_SPECS: Record<string, TutorialThumbSpec> = {
     xband: [0.01, 0.99],
     fit: 'contain',
   },
+  hepatitis_b: {
+    // the whole ring with its overlapping genes
+    src: 'hepatitis_b/ring.png',
+    caption: 'The hepatitis B virus genome, NC_003977.2, colored by gene.',
+    band: [0.125, 0.98],
+    xband: [0.01, 0.99],
+    fit: 'contain',
+  },
   prokka_genbank: {
     // the whole plasmid ring with its gene labels
     src: 'prokka_genbank/po157_ring.png',

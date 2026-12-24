@@ -1,0 +1,43 @@
+{
+  "assemblies": [
+    {
+      "name": "hbv",
+      "displayName": "Hepatitis B virus (NC_003977.2)",
+      "sequence": {
+        "type": "ReferenceSequenceTrack",
+        "trackId": "hbv-ReferenceSequenceTrack",
+        "adapter": {
+          "type": "GenbankSequenceAdapter",
+          "genbankLocation": {
+            "uri": "genome.gb.gz",
+            "locationType": "UriLocation"
+          }
+        }
+      }
+    }
+  ],
+  "configuration": {
+    "disableAnalytics": true
+  },
+  "tracks": [
+    {
+      "type": "FeatureTrack",
+      "trackId": "hbv_genes",
+      "name": "NCBI genes",
+      "assemblyNames": ["hbv"],
+      "adapter": {
+        "type": "GenbankAdapter",
+        "genbankLocation": {
+          "uri": "genome.gb.gz",
+          "locationType": "UriLocation"
+        }
+      },
+      "displayDefaults": {
+        "filter": ["geneLike"],
+        "encoding": { "color": "gene" },
+        "legend": { "show": false },
+        "height": 250
+      }
+    }
+  ]
+}

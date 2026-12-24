@@ -116,6 +116,7 @@ interface DemoConfig {
     name?: unknown
     circularRefNames?: string[]
     geneticCodes?: Record<string, number>
+    sequence?: { trackId?: unknown }
   }[]
   tracks?: { trackId?: unknown }[]
 }
@@ -298,7 +299,11 @@ for (const { file, text } of docsMatching(docsDir, LIVE_FENCE)) {
       session as { sessionTracks?: { trackId?: string }[] }
     ).sessionTracks
     const haveTracks = new Set(
-      [...(config.tracks ?? []), ...(sessionTracks ?? [])]
+      [
+        ...(config.tracks ?? []),
+        ...(config.assemblies ?? []).flatMap(a => a.sequence ?? []),
+        ...(sessionTracks ?? []),
+      ]
         .map(t => t.trackId)
         .filter(id => id !== undefined),
     )

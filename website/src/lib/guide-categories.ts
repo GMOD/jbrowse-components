@@ -163,6 +163,7 @@ export const TUTORIAL_ORDER = [
   'new_genome',
   'protein_domains',
   'organelle_map',
+  'hepatitis_b',
   'prokka_genbank',
   'cookbook',
   'embed_linear_genome_view',
