@@ -10,18 +10,19 @@ tutorial_subcategory: Whole-genome alignments
 ---
 
 Two assemblies of one species mostly line up from end to end, and the breaks
-show where they differ: a stretch that flipped, or genes only one strain has. We
-align the laboratory strain _E. coli_ K-12 to a clinical strain, IAI39, and find
-the stretches that run backwards. Then we add three more strains and look at the
-Shiga toxin genes that one of them, Sakai, has and K-12 lacks.
+show where they differ. We align the laboratory strain _E. coli_ K-12 to a
+clinical strain, IAI39, and find the stretches that run backwards. Then we add
+three more strains and look at the Shiga toxin genes that Sakai has and K-12
+lacks.
 
-<Figure caption="K-12 (x) against IAI39 (y), colored by strand. Red runs along the diagonal line up in both strains; blue runs are inverted." src="/img/align_assemblies/dotplot.png" />
+<Figure caption="K-12 (x) against IAI39 (y), colored by strand. Blue runs are inverted." src="/img/align_assemblies/dotplot.png" />
 
-The same commands work on any assemblies close enough to align as DNA. If you
-already have a PAF, start at
-[Load the assemblies and the alignment](#load-the-assemblies-and-the-alignment).
-For distant species, pair their genes instead
-([which tutorial fits your file](/docs/config_guides/synteny_track#tutorial-by-file)).
+The same commands work on any assemblies close enough to align as DNA.
+
+- If you already have a PAF, start at
+  [Load the assemblies and the alignment](#load-the-assemblies-and-the-alignment).
+- For distant species, pair their genes instead
+  ([which tutorial fits your file](/docs/config_guides/synteny_track#tutorial-by-file)).
 
 ## Prerequisites
 
@@ -56,12 +57,9 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-Five _E. coli_ RefSeq assemblies, each fetched by accession with the `datasets`
-CLI.
-
-The sessions read a hosted copy, so you need no files to follow them. The
-commands run on assemblies of your own, and the
-[build script](#reproduce-it-end-to-end) runs them on these.
+The sessions read a hosted copy of these five RefSeq assemblies. To run the
+commands, use your own assemblies, or fetch these with the
+[build script](#reproduce-it-end-to-end).
 
 | What it is | File                                                                                                                  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -85,9 +83,8 @@ minimap2 -c -x asm20 --eqx K12.fa IAI39.fa > K12_vs_IAI39.paf
 
 ## Load the assemblies and the alignment
 
-Each FASTA becomes an assembly. JBrowse reads a bgzipped copy with its index
-files beside it, and the sequence names have to be the ones in the PAF. Do this
-for K-12, then the same for IAI39:
+Compress and index each FASTA, here K-12 and then IAI39. Its sequence names have
+to be the ones in the PAF:
 
 ```bash
 # -k keeps the plain FASTA, which a later step reads
@@ -122,20 +119,21 @@ The alignment goes on as a synteny track that names both assemblies:
 
 `assemblyNames` lists the query first, the reverse of the minimap2 command. If
 the band between two genomes stays empty and a warning icon appears in the view
-header, the two names are probably swapped.
+header, the names are probably swapped.
 
 JBrowse also loads [MUMmer](https://github.com/mummer4/mummer) `.delta` files,
 and [](/docs/tutorials/hg38_vertebrates_synteny) loads `.chain` files.
 
 ## Find the inversions in a dotplot
 
-**Add → Dotplot view** opens the import form in **Quick start**. With the track
-above, click **Launch**, and K-12 is on the horizontal axis. The hosted track
-holds five strains, so there switch to **Manual** and pick `K12` for the X axis
-and `IAI39` for the Y axis before you launch.
+1. Choose **Add → Dotplot view**.
+2. With the track above, click **Launch** in **Quick start**, which puts K-12 on
+   the horizontal axis. The hosted track holds five strains, so there switch to
+   **Manual**, pick `K12` for the X axis and `IAI39` for the Y axis, and launch.
+3. Pick **Strand** from the palette button in the plot's header.
+4. Raise **Min length** under the sliders button to drop short repeats.
 
-On the plot's header buttons, pick **Strand** from the palette, and raise **Min
-length** on the sliders to drop short repeats. The session below has both set:
+The session has both settings:
 
 ```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
 {
@@ -154,21 +152,24 @@ length** on the sliders to drop short repeats. The session below has both set:
 }
 ```
 
-A stretch in the same order in both strains runs along the diagonal, and an
-inverted one runs across it. The largest inversion here surrounds the point
-where the chromosome finishes replicating, as large inversions in bacteria often
-do ([Eisen et al. 2000](https://doi.org/10.1186/gb-2000-1-6-research0011)), and
-a piece in its middle has flipped back. The one near the start of the axis has
-uninverted sequence on both sides, so we open that one next.
+Stretches in the same order in both strains run along the diagonal, and inverted
+ones run across it. The largest inversion surrounds the point where the
+chromosome finishes replicating, as large inversions in bacteria often do
+([Eisen et al. 2000](https://doi.org/10.1186/gb-2000-1-6-research0011)), and a
+piece in its middle has flipped back. We open the simpler one near the start of
+the axis, which has uninverted sequence on both sides.
 
 ## Open one inversion with its genes
 
-Drag a box over the inversion and choose **Linear synteny view** from the menu
-that appears. Then turn on the gene track in each row
-([loading your own](#open-the-shiga-toxin-island) comes later), and pick **Color
-by → Attribute...** in its menu with `gene` as the field to give each gene
-symbol one color in both strains. Hundreds of genes fit in this window, so the
-session below colors four of them, by naming them in the color scale's `domain`:
+1. Drag a box over the inversion and choose **Linear synteny view** from the
+   menu that appears.
+2. Turn on the gene track in each row
+   ([loading your own](#open-the-shiga-toxin-island) comes later).
+3. In each gene track's menu, pick **Color by → Attribute...** and enter `gene`,
+   which gives a gene symbol one color in both strains.
+
+Hundreds of genes fit in this window, so the session colors only the four named
+in the color scale's `domain`:
 
 ```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
 {
@@ -236,9 +237,9 @@ session below colors four of them, by naming them in the color scale's `domain`:
 ## Align every strain in one run
 
 One minimap2 run can align every strain against every other, and the strains can
-then be stacked in any order from the one file. JBrowse tells the strains apart
-by a [PanSN](https://github.com/pangenome/PanSN-spec) prefix on each sequence
-name, `strain#haplotype#contig`, so the combined FASTA gets those names:
+then be stacked in any order. JBrowse tells them apart by a
+[PanSN](https://github.com/pangenome/PanSN-spec) prefix on each sequence name,
+`strain#haplotype#contig`, so the combined FASTA gets those names:
 
 <!-- from: scripts/build_ecoli_pangenome_synteny.sh -->
 
@@ -253,7 +254,7 @@ done > all.fa
 minimap2 -c -x asm20 -X all.fa all.fa > all_vs_all.paf
 ```
 
-The assemblies keep the plain names, so load each strain's own FASTA as before:
+The assemblies keep the plain names, so load each strain's own FASTA:
 
 <!-- from: scripts/build_ecoli_pangenome_synteny.sh -->
 
@@ -290,7 +291,7 @@ Without it JBrowse reads the file as an ordinary pair, and the band is empty.
 ## Stack the strains {#stacking-the-genomes}
 
 In **Add → Linear synteny view**, choose the track, tick the strains to stack
-and click **Launch**. As a session:
+and click **Launch**:
 
 ```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
 {
@@ -317,23 +318,26 @@ and click **Launch**. As a session:
 
 <Figure caption="Five E. coli strains stacked from one all-vs-all PAF. White gaps have no long alignment between the two neighbouring strains." src="/img/multiway_synteny/ecoli_pangenome.png" />
 
-To stack the strains at one locus, open the same track in a linear genome view
-of any strain, drag across the scale bar and choose **Launch → Linear synteny
-view...**. The dialog lists the strains that align there, and its arrows set
-their order:
+To stack the strains at one locus:
+
+1. Open the same track in a linear genome view of any strain.
+2. Drag across the scale bar and choose **Launch → Linear synteny view...**.
+3. Set the order of the strains with the dialog's arrows. It lists the strains
+   that align there.
 
 <Video src="/media/synteny/allvsall_launch_from_selection.mp4" caption="One locus selected on K-12, IAI39 moved up under it in the dialog, and the five-strain stack that opens." />
 
 A stack compares each strain with its neighbours. To read K-12 against all the
-others, open a second view of K-12 over IAI39: in **Add → Linear synteny view**,
-tick `IAI39`, untick `Sakai` and click **Launch**. Then:
+others, open a second view of K-12 over IAI39:
 
-- open the track selector of the K-12 row and turn the same track on
-- in that track's menu, pick **Group by → Mate assembly**, then **Group by →
-  Hide self-alignment lane**
-- pick **Strand** from the palette button in the view header
+1. In **Add → Linear synteny view**, tick `IAI39`, untick `Sakai` and click
+   **Launch**.
+2. Open the track selector of the K-12 row and turn the same track on.
+3. In that track's menu, pick **Group by → Mate assembly**, then **Group by →
+   Hide self-alignment lane**.
+4. Pick **Strand** from the palette button in the view header.
 
-<Figure caption="K-12 against each other strain, one lane per strain, above the band to IAI39. Blue stretches in the IAI39 lane are the inversions the band shows crossing." src="/img/multiway_synteny/ecoli_one_vs_all_whole_genome.png" />
+<Figure caption="K-12 against each other strain, one lane per strain, above the band to IAI39. Blue is inverted." src="/img/multiway_synteny/ecoli_one_vs_all_whole_genome.png" />
 
 ## Open the Shiga toxin island
 
@@ -349,22 +353,26 @@ for strain in K12 Sakai CFT073 NCTC86 IAI39; do
 done
 ```
 
-Open a third view, of K-12 over Sakai, which are the two strains **Add → Linear
-synteny view** starts with ticked. Turn on the gene track in both rows, and type
-`chr:1,026,000-1,146,000` into the K-12 row's location box and
-`chr:1,205,000-1,325,000` into the Sakai row's. The gap in the ribbons on Sakai
-holds _stx2A_ and _stx2B_, the subunits of a Shiga toxin, on one of the Sakai
-prophages (viruses integrated in the chromosome) that
+Then open K-12 over Sakai:
+
+1. In **Add → Linear synteny view**, click **Launch**. K-12 and Sakai start out
+   ticked.
+2. Turn on the gene track in both rows.
+3. Type `chr:1,026,000-1,146,000` into the K-12 row's location box and
+   `chr:1,205,000-1,325,000` into the Sakai row's.
+
+The gap in the ribbons on Sakai holds _stx2A_ and _stx2B_, the subunits of a
+Shiga toxin. They sit on a prophage, a virus integrated in the chromosome, that
 [Hayashi et al. (2001)](https://doi.org/10.1093/dnares/8.1.11) found absent from
 K-12.
 
-<Figure caption="K-12 above Sakai. The shared sequence breaks off at the left ribbon and resumes at the right one, with the Shiga toxin genes in between." src="/img/multiway_synteny/ecoli_stx_island.png" />
+<Figure caption="K-12 above Sakai. The shaded stretch of Sakai, with the Shiga toxin genes, has no ribbon to K-12." src="/img/multiway_synteny/ecoli_stx_island.png" />
 
 ## Index a large alignment
 
 `PAFAdapter` reads the whole file before it draws, which suits bacteria. For
-larger genomes, `make-pif` writes an indexed copy, and JBrowse then fetches only
-the region in view:
+larger genomes, `make-pif` writes an indexed copy, so JBrowse fetches only the
+region in view:
 
 ```bash
 # produces all_vs_all.pif.gz and all_vs_all.pif.gz.tbi, and prints the
@@ -380,13 +388,11 @@ In the track, change the adapter's `type` to `PIFAdapter` and its `uri` to the
 [`build_ecoli_pangenome_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_ecoli_pangenome_synteny.sh)
 builds the five-strain set:
 
-- download the assemblies with their annotation, and keep each chromosome under
-  the name `chr`, without the plasmids
+- download the assemblies and annotation, and keep each chromosome, without the
+  plasmids, under the name `chr`
 - concatenate the strains under PanSN names and align them with `minimap2 -X`
-- rename each annotation's sequences to `chr`, so the genes load on that
-  strain's row
-- write the config with the assemblies, the gene tracks, the alignment and the
-  stacked session
+- rename each annotation's sequences to `chr`, to match the assemblies
+- write the config with the assemblies, the tracks and the stacked session
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_ecoli_pangenome_synteny.sh
