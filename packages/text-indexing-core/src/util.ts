@@ -4,6 +4,7 @@ import type { TextSearch } from '@jbrowse/add-track-core'
 
 export interface UriLocation {
   uri: string
+  baseUri?: string
   locationType: 'UriLocation'
 }
 
