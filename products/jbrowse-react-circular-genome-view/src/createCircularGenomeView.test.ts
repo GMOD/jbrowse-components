@@ -85,6 +85,27 @@ test('regions restricts the ring at build time', async () => {
   controller.destroy()
 })
 
+test('hiding a chromosome reports the session', async () => {
+  const onSessionChange = jest.fn()
+  const controller = createCircularGenomeView(document.createElement('div'), {
+    assembly,
+    onSessionChange,
+  })
+  const { session } = await controller.whenReady()
+  const { view } = session
+  view.setWidth(800)
+  await waitFor(() => {
+    expect(regionNames(view)).toEqual(['ctgA', 'ctgB'])
+  })
+  onSessionChange.mockClear()
+
+  view.setDisplayedRegions(view.displayedRegions.slice(1))
+
+  expect(onSessionChange).toHaveBeenCalledTimes(1)
+  expect(regionNames(onSessionChange.mock.calls[0][0].view)).toEqual(['ctgB'])
+  controller.destroy()
+})
+
 // Re-stating the region names redraws the ring. It goes through the view's own
 // `view` field rather than a setDisplayedRegions written here, so the alias and
 // glob resolution is the one the URL and session-spec launches use.

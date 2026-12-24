@@ -265,6 +265,36 @@ test('a field an update omits is untouched', async () => {
   controller.destroy()
 })
 
+test('a height drag reports one session holding the new height, and no location', async () => {
+  const sessions: unknown[] = []
+  const onLocationChange = jest.fn()
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+    tracks: [featureTrack('t1')],
+    onSessionChange: session => sessions.push(session),
+    onLocationChange,
+  })
+  const { session } = await controller.whenReady()
+  sessions.length = 0
+  onLocationChange.mockClear()
+
+  const display = session.view.tracks[0]!.displays[0] as unknown as {
+    height: number
+    resizeHeight: (distance: number) => number
+  }
+  for (let i = 0; i < 5; i++) {
+    display.resizeHeight(10)
+  }
+  expect(sessions).toHaveLength(0)
+
+  await waitFor(() => {
+    expect(sessions).toHaveLength(1)
+  })
+  expect(JSON.stringify(sessions[0])).toContain(`"height":${display.height}`)
+  expect(onLocationChange).not.toHaveBeenCalled()
+  controller.destroy()
+})
+
 // The engine being built is not the assembly being loaded, and a host sets a
 // location as soon as it has a widget. A bare navToLocString there resolves
 // refNames against an assembly that has none yet and throws into an unhandled
