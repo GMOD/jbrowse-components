@@ -1,7 +1,7 @@
 ---
 id: yscale
 title: YScale
-description: "A YChannel's scale: its type, its pinned ends, the outlier fence an unpinned end follows, and the tracks it shares an axis with. An end left unset autoscales over the loaded regions."
+description: "A YChannel's scale: its type, its pinned ends, the outlier fence an unpinned end follows, and the tracks it shares an axis with. An end left unset autoscales to the values on screen."
 sidebar_label: Display setting -> YScale
 ---
 
@@ -9,7 +9,7 @@ Auto-generated from the config schema in the source. See the [config guide](/doc
 
 A [YChannel](../ychannel)'s `scale`: its type, its pinned ends, the outlier
 fence an unpinned end follows, and the tracks it shares an axis with. An end
-left unset autoscales over the loaded regions.
+left unset autoscales to the values on screen.
 
 ## Example usage
 
@@ -39,7 +39,7 @@ A setting written to it names members one by one: a member left out stays as it 
 | Slot | Description |
 | --- | --- |
 | <span id="slot-type">**type**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('linear', 'log', 'symlog') = <code>'linear'</code> | The axis's scale type, which sets the ticks, the cross-hatches and the renderer's placement. `log` cannot represent 0 or negative values and floors the domain above them; `symlog` is log-like away from zero and linear through it. |
-| <span id="slot-domainmin">**domainMin**</span><br>[`maybeNumber`](/docs/config_guides/slot_types#the-maybe-types) | The bottom of the axis. Unset autoscales that end to the loaded regions. The axis panel's Min field writes here. |
+| <span id="slot-domainmin">**domainMin**</span><br>[`maybeNumber`](/docs/config_guides/slot_types#the-maybe-types) | The bottom of the axis. Unset autoscales that end to the values on screen. The axis panel's Min field writes here. |
 | <span id="slot-domainmax">**domainMax**</span><br>[`maybeNumber`](/docs/config_guides/slot_types#the-maybe-types) | The top of the axis. Unset autoscales that end. |
 | <span id="slot-zero">**zero**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>true</code> | Whether an autoscaled linear or symlog axis reaches 0 whatever the loaded values span, Vega-Lite's `zero`. A pinned end is unmoved either way, and a log axis has no 0. The axis panel's "Include 0" toggles it. |
 | <span id="slot-fencequantile">**fenceQuantile**</span><br>[`number`](/docs/config_guides/slot_types#number) = per display | The fence for an unpinned end's outliers. Below `1`, an extreme that would stretch the axis past twice the span this quantile of the values draws stops at that fence, and the bars past it show the red clip strip. Each end's quantile is measured among the values on its side of 0. The wiggle display starts at `0.99`, fencing a spike, and the mark display and coverage band at `1`, the extremes. A color ramp's `domainQuantile` clips at the quantile itself instead. The axis panel's "Clip extreme outliers" toggles it. |

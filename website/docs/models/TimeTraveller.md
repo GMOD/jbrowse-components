@@ -47,6 +47,7 @@ changes and exposes canUndo/canRedo with undo/redo actions.
 | <span id="action-resumetrackingundo">**resumeTrackingUndo**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-addundostate">**addUndoState**</span><br><code>(snapshot: unknown, change?: HistoryChange) =&gt; void</code> |  |
 | <span id="action-record">**record**</span><br><code>(step: HistoryStep) =&gt; void</code> | Make `step`'s change now, as one history entry of its own, whose undo and redo replay the step before applying the target's snapshot. |
+| <span id="action-amend">**amend**</span><br><code>(write: () =&gt; void) =&gt; void</code> | Make `write` part of the state the history already holds, or of the edit about to be recorded, and never an entry of its own. |
 | <span id="action-initialize">**initialize**</span><br><code>() =&gt; void</code> | Start recording history for the target store. Runs again whenever the root replaces the session node, so it must be idempotent: it disposes the previous registration and resets the history, because `history` is volatile while `undoIdx` is a persisted prop, and old session snapshots kept would let undo apply them to the new session. |
 | <span id="action-undo">**undo**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-redo">**redo**</span><br><code>() =&gt; void</code> |  |

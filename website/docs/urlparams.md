@@ -1005,7 +1005,6 @@ every setting the view's menu offers:
 | --- | --- |
 | [`displayName`](/docs/models/baseviewmodel#property-displayname) | displayName is displayed in the header of the view, or assembly names being used if none is specified |
 | [`header`](/docs/models/breakpointsplitview#property-header) | the view's own header bar, above the panels' own, a [](/docs/config/viewpart) object: `{ show: false }` drops it |
-| [`interactiveOverlay`](/docs/models/breakpointsplitview#property-interactiveoverlay) | let the connection and junction curves drawn between the panels respond to hover and click; off, they are a static overlay |
 | [`linkViews`](/docs/models/breakpointsplitview#property-linkviews) | sync scroll and zoom across the panels, so panning one pans them all |
 | [`minimized`](/docs/models/baseviewmodel#property-minimized) | collapse the view to its header bar and keep it in the session |
 

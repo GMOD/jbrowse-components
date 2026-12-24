@@ -22,11 +22,9 @@ Every BaseLinearDisplay has a unique `displayId`, a required top-level field tha
 
 ## Related links
 
-- **Extended by:** [BaseLinearAlignmentsDisplay](../baselinearalignmentsdisplay)
 - **Extended by:** [LinearFeatureBaseDisplay](../linearfeaturebasedisplay)
 - **Extended by:** [LinearMafDisplay](../linearmafdisplay)
 - **Extended by:** [LinearVariantDisplay](../linearvariantdisplay)
-- **Extended by:** [MultiWaySyntenyDisplay](../multiwaysyntenydisplay)
 
 ## Config slots
 
@@ -36,5 +34,5 @@ Every BaseLinearDisplay has a unique `displayId`, a required top-level field tha
 | Slot | Description |
 | --- | --- |
 | <span id="slot-height">**height**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>100</code> | default height for the track |
-| <span id="slot-fetchsizelimit">**fetchSizeLimit**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>1000000</code> | bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this<br>_advanced_ |
+| <span id="slot-fetchsizelimit">**fetchSizeLimit**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>1000000</code> | bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one<br>_advanced_ |
 | <span id="slot-forceload">**forceLoad**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Declarative equivalent of the "Force load" button on the "too much data" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.<br>_advanced_ |

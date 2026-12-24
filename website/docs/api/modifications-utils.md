@@ -311,7 +311,9 @@ position. `idx` is the position's index within the mod's stored `positions`
 array; we recover its MM-tag order (reverse-strand reads store positions in
 descending order) and step into ML by `probStart + mmOrder * probStride`.
 `probStride` is >1 for combined codes (e.g. 'C+mh'), where ML values are
-interleaved per position.
+interleaved per position. ML is optional, and MM lists modifications, so with
+no ML a call is taken as made: 1. A call past the end of an ML that is there
+is 0, since the two should be one length.
 
 ```ts
 import { modProbAt } from '@jbrowse/modifications-utils'

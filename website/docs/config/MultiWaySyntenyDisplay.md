@@ -74,6 +74,12 @@ cluster, and ribbons colored by percent identity:
 }
 ```
 
+## Overview
+
+### MultiWaySyntenyDisplay - Identifier
+
+Every MultiWaySyntenyDisplay has a unique `displayId`, a required top-level field that identifies it (not one of the config slots below).
+
 ## Related links
 
 - **Adapter:** [BlastTabularAdapter](../blasttabularadapter)
@@ -87,7 +93,6 @@ cluster, and ribbons colored by percent identity:
 - **Adapter:** [PAFAdapter](../pafadapter)
 - **Adapter:** [PIFAdapter](../pifadapter)
 - **State model:** [runtime API](../../models/multiwaysyntenydisplay)
-- **Base config:** [BaseLinearDisplay](../baselineardisplay)
 
 ## Color channels
 
@@ -100,7 +105,7 @@ cluster, and ribbons colored by percent identity:
 
 ## Config slots
 
-Display slots go on a display entry: `"displays": [{ "type": "MultiWaySyntenyDisplay", ... }]`, or in the track's [`displayDefaults`](/docs/config_guides/tracks#configuring-displays), which routes each setting to every display of the track whose slot takes it. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types). Slots a base configuration contributes are listed here too, so this table is the whole surface.
+Display slots go on a display entry: `"displays": [{ "type": "MultiWaySyntenyDisplay", ... }]`, or in the track's [`displayDefaults`](/docs/config_guides/tracks#configuring-displays), which routes each setting to every display of the track whose slot takes it. Slot types (`fileLocation`, `frozen`, ...) are explained in the [config slot types reference](/docs/config_guides/slot_types).
 
 <!-- prettier-ignore -->
 | Slot | Description |
@@ -120,18 +125,3 @@ Display slots go on a display entry: `"displays": [{ "type": "MultiWaySyntenyDis
 | <span id="slot-labelslanesplacement">**labels.lanes.placement**</span><br>[`stringEnum`](/docs/config_guides/slot_types#stringenum) ('above', 'overlay') = <code>'above'</code> | `above` prints each genome's header on a line over its genes: its name, loci and badges, and the window's span on the anchor's; `overlay` prints it over the gene row instead and leaves out the loci, keeping a lane's strand, `reversed vs` the anchor, and `drawn opposite to` the anchor, which fits 12 px more per lane |
 | <span id="slot-lanetracks">**laneTracks**</span><br>[list of MultiWayLaneTrack entries](../multiwaylanetrack) | Strips of data every lane draws above its genes, top to bottom, each from that genome's own track or computed from its sequence: GC content as bars, repeats as a band of intervals, methylation as a line. Their marks are `LinearMarkDisplay`'s, drawn on one scale shared by every lane; experimental in v5 and may change. |
 | <span id="slot-height">**height**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>240</code> | default height for the track |
-| <span class="slot-group">Inherited from [BaseLinearDisplay](../baselineardisplay)</span> | <span class="slot-group-count">2 slots</span> |
-| <span id="slot-fetchsizelimit">**fetchSizeLimit**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>1000000</code> | bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this<br>_advanced_ |
-| <span id="slot-forceload">**forceLoad**</span><br>[`boolean`](/docs/config_guides/slot_types#boolean) = <code>false</code> | Declarative equivalent of the "Force load" button on the "too much data" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.<br>_advanced_ |
-
-## Retired keys
-
-An older config may still write these. Each loads without an error, and `jbrowse validate` reports it as stale.
-
-<!-- prettier-ignore -->
-| Key | On load |
-| --- | --- |
-| `maxFeatureScreenDensity` | ignored |
-| `maxDisplayedBpPerPx` | ignored |
-| `mouseover` | ignored |
-| `jexlFilters` | ignored |

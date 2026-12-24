@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1225)
+# model members with no description (1223)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -254,12 +254,10 @@ BaseWebSessionModel.setSession
 BaseWebSessionModel.shareURL
 BreakpointAlignmentsWidget.read1
 BreakpointAlignmentsWidget.read2
-BreakpointSplitView.getMatchedFeaturesInLayout
 BreakpointSplitView.hasSomethingToShow
 BreakpointSplitView.menuItems
 BreakpointSplitView.reverseViewOrder
 BreakpointSplitView.rubberBandMenuItems
-BreakpointSplitView.setInteractiveOverlay
 BreakpointSplitView.setLaunch
 BreakpointSplitView.setLinkViews
 BreakpointSplitView.setScrollZoom
@@ -365,7 +363,6 @@ DotplotView.setLineWidth
 DotplotView.setRatio
 DotplotView.setWidth
 DotplotView.showAllRegions
-DotplotView.squareViewProportional
 DotplotView.startRenderingBackend
 DotplotView.toggleTrack
 DotplotView.tracks
@@ -787,6 +784,7 @@ LinearMafDisplay.yField
 LinearManhattanDisplay.contextMenuItems
 LinearManhattanDisplay.setIndexSnp
 LinearManhattanDisplay.trackMenuItems
+LinearMarkDisplay.applyPlot
 LinearMarkDisplay.contextMenuItems
 LinearMarkDisplay.detailsRotation
 LinearMarkDisplay.domain
@@ -1279,7 +1277,7 @@ WorkspaceLayoutMixin.tabs
 # members the structural pass cannot see (0)
 # fix: add #getter/#method/#action to the local declaration the shorthand returns
 
-# member tags in a file that documents no #stateModel (104)
+# member tags in a file that documents no #stateModel (105)
 # fix: give the file a #stateModel, reach the block from one via .views(name), or drop the tags
 packages/tree-sidebar/src/color/rowColorViews.ts rowColorFields
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts arrangedRows
@@ -1339,6 +1337,7 @@ packages/tree-sidebar/src/rows/treeSidebarRowViews.ts stackedRows
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts svgControlsStrip
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts treeIsSupplied
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts treeRead
+packages/tree-sidebar/src/rows/treeSidebarRowViews.ts withHiddenInClades
 plugins/gccontent/src/GCContentTrack/index.ts gcAdapter
 plugins/gccontent/src/GCContentTrack/index.ts op
 plugins/gccontent/src/GCContentTrack/index.ts setOp

@@ -165,7 +165,6 @@ import type { Band } from '@jbrowse/core/util/bandLayout'
 interface Band {
   active: boolean
   height: number
-  bounds?: BandBounds
 }
 ```
 
@@ -181,23 +180,6 @@ same tops and heights its painter drew at.
 import { bandAt } from '@jbrowse/core/util/bandLayout'
 
 function bandAt<K extends string>(stack: BandStack<K>, y: number): K | undefined
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/bandLayout.ts)
-
-### bandDragBounds
-
-The legal range for a drag of band `key` in a stack folded from
-boundStackedBands.
-
-```ts
-import { bandDragBounds } from '@jbrowse/core/util/bandLayout'
-
-function bandDragBounds<K extends string>(
-  stack: BandStack<K>,
-  key: K,
-  plot: BandPlot,
-): { max: number }
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/bandLayout.ts)
@@ -2305,8 +2287,9 @@ function layerRootRows(
 A layered request's rows: the shared steps, the facet's split where it names
 one, and each layer's own steps, with the row each layer's rows stand in — the
 field it names, or under a facet each row's stacked row. The split comes as
-early as it can: after the last shared step that must see every row, so the
-steps that follow it read the rows already in section order.
+early as it can: after the last shared step that must see every row or may leave
+a value none, so the steps that follow it read the rows already in section
+order.
 
 `clip` names the fetched region: an interval bin fused with its aggregate in a
 layer's own steps, where every later step of that layer reads one row at a time
@@ -3389,18 +3372,6 @@ function runTransforms(
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/featureTransforms.ts)
-
-### safeParseBreakend
-
-Deprecated: use `parseBreakend` from `@gmod/vcf`.
-
-```ts
-import { safeParseBreakend } from '@jbrowse/core/util/svAlt'
-
-function safeParseBreakend(alt: string): Breakend | undefined
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
 
 ### sampleColorRamp
 

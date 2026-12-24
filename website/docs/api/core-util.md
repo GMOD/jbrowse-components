@@ -71,7 +71,6 @@ import type { Band } from '@jbrowse/core/util/bandLayout'
 interface Band {
   active: boolean
   height: number
-  bounds?: BandBounds
 }
 ```
 
@@ -87,23 +86,6 @@ reads the same tops and heights its painter drew at.
 import { bandAt } from '@jbrowse/core/util/bandLayout'
 
 function bandAt<K extends string>(stack: BandStack<K>, y: number): K | undefined
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/bandLayout.ts)
-
-## bandDragBounds
-
-The legal range for a drag of band `key` in a stack folded from
-boundStackedBands.
-
-```ts
-import { bandDragBounds } from '@jbrowse/core/util/bandLayout'
-
-function bandDragBounds<K extends string>(
-  stack: BandStack<K>,
-  key: K,
-  plot: BandPlot,
-): { max: number }
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/bandLayout.ts)

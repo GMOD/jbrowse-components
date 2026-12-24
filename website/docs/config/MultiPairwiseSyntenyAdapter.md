@@ -35,7 +35,7 @@ are chosen.
   assemblyNames: ['panTro6', 'hg38', 'gorGor6'],
   adapter: {
     type: 'MultiPairwiseSyntenyAdapter',
-    adapters: [
+    subadapters: [
       {
         type: 'PIFAdapter',
         uri: 'https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz',
@@ -70,6 +70,6 @@ Adapter slots go inside the track's `adapter`: `"adapter": { "type": "MultiPairw
 <!-- prettier-ignore -->
 | Slot | Description |
 | --- | --- |
-| <span id="slot-adapters">**adapters**</span><br>[`frozen`](/docs/config_guides/slot_types#frozen) = <code>[]</code> | the pairwise adapter configs, each naming its pair in `assemblyNames` (or `queryAssembly`/`targetAssembly`); exactly one assembly must be common to all of them |
+| <span id="slot-subadapters">**subadapters**</span><br>[`frozen`](/docs/config_guides/slot_types#frozen) = <code>[]</code> | the pairwise adapter configs, each naming its pair in `assemblyNames` (or `queryAssembly`/`targetAssembly`); exactly one assembly must be common to all of them |
 | <span id="slot-coarsebpperpxthreshold">**coarseBpPerPxThreshold**</span><br>[`number`](/docs/config_guides/slot_types#number) = <code>10000</code> | bpPerPx threshold at which a view on "Level of detail: automatic" switches the children from their fine tier to their coarse tier. The coarse tier is offered only when every child carries one, and the threshold is raised to the largest `--coarse` bound any child's `#pif` header states.<br>_advanced_ |
 | <span id="slot-lanes">**lanes**</span><br>[`frozen`](/docs/config_guides/slot_types#frozen) = <code>[]</code> | The lane picker's name and heading for each mate, and the color of its lane's label bar, `[{ name, label, group, color }]` by assembly name; a mate not listed is offered under its name. A genome the session holds is named the way the session names it |

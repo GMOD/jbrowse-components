@@ -38,14 +38,18 @@ paint order, a trapezoid from a span on its upper lane to a span on its lower
 one, with its color and the alpha it composites at; `alignments`, the records
 the ribbons draw; `legend`, the key, and `legendAlpha`, the alpha the display
 draws its chips at; and `config`, the display's config with its defaults filled.
-Positions are genomic on each lane, and px across the view's `width`, where a
-lane's own frame puts them. A segment's and a block's `region`, and a ribbon
-foot's `upperRegion` and `lowerRegion`, is the 0-based index of the anchor's
-region it is drawn on, read from its px; 0 on a mate lane, whose frame is one
-stretch of one contig. Heights are px down from the stack's top as the display
-lays it out over `display.height`: `height` is the whole stack, each lane's
-`yTop` and `yBottom` bound its gene boxes, and each ribbon's bound its gutter,
-the height its `thin` flag and fade are measured at.
+With `laneGenes`, `genes` has each gene drawn on each lane, with the px it
+spans, its sub-row and its color, `geneParts` the boxes and introns of each, by
+its row in `genes`, and `genesMissing` the lanes whose gene file lacks their
+contig; a lane holding a gene draws a hairline and no hole box, as the display's
+does. Positions are genomic on each lane, and px across the view's `width`,
+where a lane's own frame puts them. A segment's and a block's `region`, and a
+ribbon foot's `upperRegion` and `lowerRegion`, is the 0-based index of the
+anchor's region it is drawn on, read from its px; 0 on a mate lane, whose frame
+is one stretch of one contig. Heights are px down from the stack's top as the
+display lays it out over `display.height`: `height` is the whole stack, each
+lane's `yTop` and `yBottom` bound its gene boxes, and each ribbon's bound its
+gutter, the height its `thin` flag and fade are measured at.
 
 ```ts
 import { multiwayTables } from '@jbrowse/plugin-linear-comparative-view/tables'
@@ -70,6 +74,7 @@ function multiwayTables(
     id: string
     title: string
   }[]
+  genesMissing: string[]
   ribbons: {
     alignment: number[]
     group: string[]
@@ -110,6 +115,24 @@ function multiwayTables(
     mateStart: (number | null)[]
     mateEnd: (number | null)[]
   }
+  genes: {
+    lane: number[]
+    region: number[]
+    name: (string | null)[]
+    type: (string | null)[]
+    chrom: string[]
+    start: number[]
+    end: number[]
+    strand: number[]
+    dir: number[]
+    x1: number[]
+    x2: number[]
+    yTop: number[]
+    yBottom: number[]
+    color: string[]
+    utrColor: string[]
+  }
+  geneParts: { gene: number[]; part: string[]; x1: number[]; x2: number[] }
   blocks: {
     lane: number[]
     region: number[]

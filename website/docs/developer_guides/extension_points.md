@@ -507,8 +507,6 @@ plugin before you put there.
 | `Desktop-StartScreenLaunchPanel` | sync | ComponentSlot | Replace or wrap the "Launch new session" panel |
 | `Desktop-StartScreenMenuItems` | sync | list | Add items to the start screen's Tools menu |
 | `Desktop-StartScreenRecentSessionsPanel` | sync | ComponentSlot | Replace or wrap the recent sessions panel |
-| `DotplotView-OverlayHTMLComponent` | sync | ElementList | Add an HTML overlay component to the dotplot view |
-| `DotplotView-OverlaySVGComponent` | sync | ElementList | Add an SVG overlay component to the dotplot view |
 | `LaunchView-BreakpointSplitView` | async | single | Programmatically launch a breakpoint split view |
 | `LaunchView-CircularView` | async | single | Programmatically launch a circular view |
 | `LaunchView-DotplotView` | async | single | Programmatically launch a dotplot view |
@@ -518,7 +516,6 @@ plugin before you put there.
 | `LaunchView-SvInspectorView` | async | single | Programmatically launch the SV inspector view |
 | `LinearGenomeView-HighlightSVGComponent` | sync | ElementList | Add an SVG highlight overlay in the LGV SVG export |
 | `LinearGenomeView-OverviewScalebarComponent` | sync | ElementList | Add a component to the overview scalebar |
-| `LinearGenomeView-ScalebarHighlightComponent` | sync | ElementList | Add a highlight component to the scalebar |
 | `LinearGenomeView-searchResultSelected` | async | notify | Invoked when a search result is selected |
 | `LinearGenomeView-TracksContainerComponent` | sync | ElementList | Add a component into the LGV tracks container |
 | `SyntenyImportForm-FileFormats` | sync | list | Add synteny file formats to the "New track" panel of every synteny import form |

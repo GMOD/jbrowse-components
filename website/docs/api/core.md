@@ -1565,7 +1565,8 @@ A layered request's rows: the shared steps, the facet's split where it
 names one, and each layer's own steps, with the row each layer's rows stand
 in — the field it names, or under a facet each row's stacked row. The split
 comes as early as it can: after the last shared step that must see every
-row, so the steps that follow it read the rows already in section order.
+row or may leave a value none, so the steps that follow it read the rows
+already in section order.
 
 `clip` names the fetched region: an interval bin fused with its aggregate
 in a layer's own steps, where every later step of that layer reads one row
@@ -2351,18 +2352,6 @@ function runTransforms(
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/featureTransforms.ts)
-
-## safeParseBreakend
-
-Deprecated: use `parseBreakend` from `@gmod/vcf`.
-
-```ts
-import { safeParseBreakend } from '@jbrowse/core/util/svAlt'
-
-function safeParseBreakend(alt: string): Breakend | undefined
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
 
 ## sampleColorRamp
 
