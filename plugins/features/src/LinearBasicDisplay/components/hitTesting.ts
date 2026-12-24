@@ -7,6 +7,7 @@ import {
 
 import { strandArrowReachPx } from '../marks/strandArrow.ts'
 import { featureLabelAt } from './labelPositioning.ts'
+import { MIN_RECT_WIDTH_PX } from './sharedRendererConstants.ts'
 
 import type {
   AminoAcidOverlayItem,
@@ -68,17 +69,23 @@ export function labelHit(
   }
 }
 
-// The bp a body and its strand arrow cover, reaching at least `padPx` past each
-// end.
+// The bp a body and its strand arrow paint over, reaching at least `padPx` past
+// each end. A body under MIN_RECT_WIDTH_PX widens off its start, and a point
+// about it, as rect.slang paints them.
 function bodyExtent(item: FlatbushItem, bpPerPx: number, padPx: number) {
   const arrow = strandArrowReachPx(
     item.hideArrow ? 0 : item.strand,
     (item.endBp - item.startBp) / bpPerPx,
     !!item.gene,
   )
+  const isPoint = item.startBp === item.endBp
+  const pointPx = isPoint ? MIN_RECT_WIDTH_PX / 2 : 0
   return {
-    left: item.startBp - Math.max(padPx, arrow.left) * bpPerPx,
-    right: item.endBp + Math.max(padPx, arrow.right) * bpPerPx,
+    left: item.startBp - Math.max(padPx, arrow.left, pointPx) * bpPerPx,
+    right: Math.max(
+      item.endBp + Math.max(padPx, arrow.right, pointPx) * bpPerPx,
+      isPoint ? 0 : item.startBp + MIN_RECT_WIDTH_PX * bpPerPx,
+    ),
   }
 }
 
@@ -128,8 +135,7 @@ function topmostMatch(indices: number[], eligible: (index: number) => boolean) {
   return top
 }
 
-// The match whose body is nearest the cursor, the topmost of those holding it,
-// so a neighbour's padding never beats the feature under the cursor.
+// The match whose body is nearest the cursor, the topmost of those holding it.
 function nearestMatch(
   indices: number[],
   items: FlatbushItem[],
@@ -151,6 +157,27 @@ function nearestMatch(
     }
   }
   return nearest
+}
+
+// The nearest body, so a neighbour's padding never beats the feature under the
+// cursor, except that a feature painted over it and within its span keeps the
+// padding: a small one on a long one would otherwise be 2px to aim at.
+function featureAt(
+  indices: number[],
+  items: FlatbushItem[],
+  x: number,
+  bpPerPx: number,
+) {
+  const nearest = nearestMatch(indices, items, x, bpPerPx)
+  if (nearest === undefined) {
+    return undefined
+  }
+  const { startBp, endBp } = items[nearest]!
+  const over = indices.filter(
+    i =>
+      i > nearest && items[i]!.startBp >= startBp && items[i]!.endBp <= endBp,
+  )
+  return nearestMatch(over, items, x, bpPerPx) ?? nearest
 }
 
 // Gated to codons the hit feature owns: pad and label overhang widen a feature's
@@ -213,7 +240,7 @@ function bodyHit(
     if (data && indexes?.feature) {
       const x = bpAtPxExact(mouseXPx, vr)
       const bpPerPx = regionBpPerPx(vr)
-      const idx = nearestMatch(
+      const idx = featureAt(
         indexes.feature.search(x, yPos, x, yPos),
         data.flatbushItems,
         x,

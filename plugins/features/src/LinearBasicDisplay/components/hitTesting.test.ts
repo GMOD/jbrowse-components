@@ -645,3 +645,44 @@ test("a feature under the cursor beats its neighbours' padding", () => {
   expect(hitAt(111.2)).toBe('t3')
   expect(hitAt(111.8)).toBe('t4')
 })
+
+const TOP_ROW_Y = 10
+
+function hitIds(items: FlatbushItem[], region: VisibleBlock, xs: number[]) {
+  const data = new Map([[0, makeData(items)]])
+  return xs.map(x => hit(data, [region], x, TOP_ROW_Y)?.feature.featureId)
+}
+
+// 100 bp/px: `small` starts at px 300 and paints 2px, 4px of padding round it.
+test.each([false, true])(
+  'a small feature painted over a long one keeps its padding, reversed %s',
+  reversed => {
+    const long = makeItem('long', 10000, 60000, 0, 20)
+    const small = makeItem('small', 30001, 30002, 0, 20)
+    const region = makeRegion(0, 0, 100000, 0, 1000, reversed)
+    const at = (items: FlatbushItem[], px: number[]) =>
+      hitIds(
+        items,
+        region,
+        px.map(x => (reversed ? 1000 - x : x)),
+      )
+    expect(at([long, small], [297, 300, 301, 303, 304])).toEqual(
+      Array.from({ length: 5 }, () => 'small'),
+    )
+    expect(at([long, small], [290, 310])).toEqual(['long', 'long'])
+    // painted under it, the small one shows nothing to aim at
+    expect(at([small, long], [297, 301, 304])).toEqual(['long', 'long', 'long'])
+  },
+)
+
+test('small features over a long one each answer their own ink', () => {
+  const long = makeItem('long', 0, 100000, 0, 20)
+  const small = Array.from({ length: 5 }, (_, i) =>
+    makeItem(`s${i}`, 30000 + i * 300, 30010 + i * 300, 0, 20),
+  )
+  const region = makeRegion(0, 0, 100000, 0, 1000)
+  const xs = small.flatMap((_, i) => [300.5 + i * 3, 301.5 + i * 3])
+  const ids = small.flatMap((_, i) => [`s${i}`, `s${i}`])
+  expect(hitIds(small, region, xs)).toEqual(ids)
+  expect(hitIds([long, ...small], region, xs)).toEqual(ids)
+})

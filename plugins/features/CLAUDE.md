@@ -33,5 +33,5 @@
 - **The clearance before a name never reaches past a collapsed-intron seam**, or
   it collides with what runs into it and costs a fitted track every non-gene
   name.
-- An unset color slot lets the file speak and any set value wins; a UTR falls
-  through to `encoding.color`.
+- An unset color slot lets the file speak, a set `value` beats the file and a
+  written `field` beats both; a UTR falls through to `encoding.color`.

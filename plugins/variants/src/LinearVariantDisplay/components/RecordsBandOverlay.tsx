@@ -31,9 +31,9 @@ interface RecordHit {
 }
 
 /**
- * The record under the cursor, through plugin-features's own hit test, which
- * resolves overlap by paint order off the indexes built from the stack the
- * band painted. `mouseY` is relative to the band, which starts at the
+ * The record under the cursor, through plugin-features's own hit test over the
+ * indexes built from the stack the band painted: the nearest body, the one
+ * painted on top where bodies overlap. `mouseY` is relative to the band, which starts at the
  * display's top and does not scroll.
  */
 function getHoveredRecord(
