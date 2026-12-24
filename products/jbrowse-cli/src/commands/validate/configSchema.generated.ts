@@ -30846,6 +30846,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "unevaluatedProperties": false
         },
         {
+          "$ref": "#/$defs/LooseTrack"
+        },
+        {
           "$ref": "#/$defs/TrackSnapshot"
         },
         {
@@ -31251,6 +31254,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "unevaluatedProperties": false
         },
         {
+          "$ref": "#/$defs/LooseTrack"
+        },
+        {
           "$ref": "#/$defs/TrackSnapshot"
         },
         {
@@ -31622,6 +31628,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "^_+comment": {}
           },
           "unevaluatedProperties": false
+        },
+        {
+          "$ref": "#/$defs/LooseTrack"
         },
         {
           "$ref": "#/$defs/TrackSnapshot"
@@ -32419,6 +32428,45 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       },
       "additionalProperties": false
     },
+    "SessionLayout": {
+      "title": "SessionLayout",
+      "description": "How a session's views are arranged: a leaf stacks \`views\`, and a container divides its space among \`children\` along \`direction\`.",
+      "type": "object",
+      "properties": {
+        "views": {
+          "type": "array",
+          "description": "Each view by its index in the session's \`views\`, or by its \`id\`.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical",
+            "tabs"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SessionLayout"
+          }
+        },
+        "size": {
+          "type": "number",
+          "description": "The share of the parent's space, as a percentage."
+        }
+      },
+      "additionalProperties": false
+    },
     "Session": {
       "title": "Session",
       "description": "A session: the views to open, written as launch arguments (\`assembly\`, \`loc\`, \`tracks\`) rather than as state snapshots.",
@@ -32499,6 +32547,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "layout": {
           "anyOf": [
+            {
+              "$ref": "#/$defs/SessionLayout"
+            },
             {
               "type": "object",
               "properties": {

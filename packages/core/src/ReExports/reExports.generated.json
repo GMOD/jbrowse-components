@@ -4628,6 +4628,7 @@
     "@jbrowse/core/util/viewStatus": {
       "package": "@jbrowse/core",
       "names": [
+        "assembliesNotFoundMessage",
         "assemblyErrorMessage",
         "computeViewStatus",
         "viewLoading"

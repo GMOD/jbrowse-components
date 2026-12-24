@@ -1486,7 +1486,7 @@ Options:
   --showGridlines   Show genomic coordinate gridlines in the output [default: false]
   --trackLabels     Track label position: offset, overlapping, left, or hidden
   --refseq          Show the reference sequence track [default: false]
-  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) describing the view, as a batch manifest's spec column or a &session=spec- URL writes it; see urlparams.md
+  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) holding one view, as a batch manifest's spec column or a &session=spec- URL writes it, and any sessionTracks and sessionAssemblies it opens; see urlparams.md
   --help            Show help
   --version         Print version
 
@@ -1529,7 +1529,7 @@ Options:
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
-  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) describing the view, as a batch manifest's spec column or a &session=spec- URL writes it; see urlparams.md
+  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) holding one view, as a batch manifest's spec column or a &session=spec- URL writes it, and any sessionTracks and sessionAssemblies it opens; see urlparams.md
 
 Examples:
   jb2export dotplot --fasta a.fa --fasta b.fa --paf a_vs_b.paf --out out.svg
@@ -1566,7 +1566,7 @@ Options:
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
   --showGridlines   Show genomic coordinate gridlines in the output [default: false]
   --trackLabels     Track label position: offset, overlapping, left, or hidden
-  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) describing the view, as a batch manifest's spec column or a &session=spec- URL writes it; see urlparams.md
+  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) holding one view, as a batch manifest's spec column or a &session=spec- URL writes it, and any sessionTracks and sessionAssemblies it opens; see urlparams.md
 
 Examples:
   jb2export dotplot --fasta a.fa --fasta b.fa --paf a_vs_b.paf --out out.svg
@@ -1601,7 +1601,7 @@ Options:
   --themeName       Palette for rendering: default, stock, or minimal
   --themeMode       Draw that palette light or dark
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
-  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) describing the view, as a batch manifest's spec column or a &session=spec- URL writes it; see urlparams.md
+  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) holding one view, as a batch manifest's spec column or a &session=spec- URL writes it, and any sessionTracks and sessionAssemblies it opens; see urlparams.md
 
 Examples:
   jb2export circular ref.fa sv.vcf.gz --out out.svg
@@ -1633,7 +1633,7 @@ Options:
   --fontFamily      Font family for all text (serif, sans-serif, monospace, or a named family) [default: serif]
   --showGridlines   Show genomic coordinate gridlines in the output [default: false]
   --trackLabels     Track label position: offset, overlapping, left, or hidden
-  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) describing the view, as a batch manifest's spec column or a &session=spec- URL writes it; see urlparams.md
+  --spec            Session-spec JSON (inline, path to .json, or "-" for stdin) holding one view, as a batch manifest's spec column or a &session=spec- URL writes it, and any sessionTracks and sessionAssemblies it opens; see urlparams.md
 
 Examples:
   jb2export breakpoint --fasta ref.fa --bam tumor.bam --loc chr1:1,000,000-1,001,000 --loc chr5:2,000,000-2,001,000 --out sv.png
