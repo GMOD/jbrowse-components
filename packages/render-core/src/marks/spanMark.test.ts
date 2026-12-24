@@ -10,7 +10,7 @@ import {
 } from '../shaders/rowRect.js.generated.ts'
 import { SPARSE_ROW_ALPHA } from '../shaders/rowTable.generated.ts'
 import * as shader from '../shaders/spanMark.iface.generated.ts'
-import { abgrToCssRgba, makeAbgrFill } from './colorFill.ts'
+import { abgrToCssRgba, makeAbgrFill, seamPxFor } from './colorFill.ts'
 import { recordingContext as mockCtx } from './drawAgainstHit.ts'
 import { shapeHitNearest } from './markHit.ts'
 import { HIDDEN_ROW, NO_ROW_COLOR, buildRowTable } from './rowTable.ts'
@@ -258,7 +258,7 @@ const retiredSpan: Required<
   paintBlock(ctx, channels, block, _frame, params) {
     const { x, x2, row, count } = channels
     const color = channels.color as Uint32Array
-    const { rowHeight, rowProportion, minWidthPx, seamPx, scrollTop } = params
+    const { rowHeight, rowProportion, minWidthPx, scrollTop } = params
     const h = drawnRowHeightPx(rowHeight, rowProportion)
     const offset = rowBandOffsetPx(rowHeight, rowProportion)
     const bpToPx = makeBpMapper(block)
@@ -268,6 +268,7 @@ const retiredSpan: Required<
       const xb = bpToPx(x2[i]!)
       const width = Math.max(minWidthPx, Math.abs(xb - xa))
       setFill(color[i]!)
+      const seamPx = seamPxFor(color[i]!, params.seamPx)
       const top = offset + rowHeight * row[i]! - scrollTop
       ctx.fillRect(
         x[i] === x2[i] ? xa - width / 2 : spanLeft(xa, xb, width + seamPx),

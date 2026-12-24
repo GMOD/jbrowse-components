@@ -12,6 +12,14 @@ export function abgrToCssRgba(c: number) {
 }
 
 /**
+ * The seam pad a rect of color `abgr` takes: none on a translucent one, whose
+ * overlap with its neighbour would paint as a dark stripe at the join.
+ */
+export function seamPxFor(abgr: number, seamPx: number) {
+  return abgr >>> 24 === 255 ? seamPx : 0
+}
+
+/**
  * A fill-style setter that only touches `ctx.fillStyle` when the color
  * changes. Most of a painting is runs of one color, and both the string
  * allocation and the context write cost more than the comparison.

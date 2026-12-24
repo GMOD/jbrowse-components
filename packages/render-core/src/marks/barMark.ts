@@ -9,7 +9,7 @@ import { clipSide, clipStripTopPx } from '../shaders/clipStrip.js.generated.ts'
 import { valueToYPxScaled } from '../shaders/pointMark.js.generated.ts'
 import { rowBandTopPx } from '../shaders/rowTable.js.generated.ts'
 import { slangPass } from '../slangPass.ts'
-import { makeAbgrFill } from './colorFill.ts'
+import { makeAbgrFill, seamPxFor } from './colorFill.ts'
 import { colorBits, paintColors, rampUniforms } from './markRamp.ts'
 import { valueWindow } from './nearestMarkHit.ts'
 import {
@@ -179,8 +179,6 @@ export const barMark: MarkShape<BarChannels, BarParams> = {
     const yScale = valueScaleUniforms(params)
     const table = params.rowTable
     const [domainMin, domainMax] = params.domain
-    const { seamPx } = params
-    const seamLeft = block.reversed ? seamPx : 0
     let clipped = false
     for (let i = 0; i < count; i++) {
       const slot = rowSlot(row, i, table)
@@ -190,8 +188,15 @@ export const barMark: MarkShape<BarChannels, BarParams> = {
       const { top, band } = barBand(params, frame.canvasHeight, slot)
       const r = barRect(bpToPx, x[i]!, x2[i]!, y[i]!, top, band, params, yScale)
       if (r) {
-        setFill(rowColor(color[i]!, row, i, table))
-        ctx.fillRect(r.left - seamLeft, r.top, r.width + seamPx, r.height)
+        const abgr = rowColor(color[i]!, row, i, table)
+        const seamPx = seamPxFor(abgr, params.seamPx)
+        setFill(abgr)
+        ctx.fillRect(
+          block.reversed ? r.left - seamPx : r.left,
+          r.top,
+          r.width + seamPx,
+          r.height,
+        )
       }
       clipped ||=
         clipSide(y[i]!, domainMin, domainMax, yScale.valueScaleType) !== 0
@@ -202,6 +207,8 @@ export const barMark: MarkShape<BarChannels, BarParams> = {
     // The strips go on after every bar, as the shader's second quad does, so
     // a neighbour widened to the min-width floor cannot paint over one.
     setFill(CLIP_STRIP_COLOR)
+    const { seamPx } = params
+    const seamLeft = block.reversed ? seamPx : 0
     for (let i = 0; i < count; i++) {
       const slot = rowSlot(row, i, table)
       if (slot === undefined) {

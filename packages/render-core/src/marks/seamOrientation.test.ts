@@ -202,3 +202,56 @@ test.each(ZOOMS)(
     ).toBeLessThan(0.5)
   },
 )
+
+// Abutting translucent rects of one color read as one tone: an overlap at a
+// join would composite twice and stand out as a stripe.
+const HALF = 0x80
+const TILES = 50
+
+const tiles = {
+  x: Uint32Array.from({ length: TILES }, (_, i) => i),
+  x2: Uint32Array.from({ length: TILES }, (_, i) => i + 1),
+  color: new Uint32Array(TILES).fill(0x80_22_88_ff),
+  count: TILES,
+}
+
+function darkestAlpha(fn: (ctx: Ctx) => void) {
+  const img = paint(fn)
+  let darkest = 0
+  for (let px = 0; px < W; px++) {
+    darkest = Math.max(darkest, img[((H >> 1) * W + px) * 4 + 3]!)
+  }
+  return darkest
+}
+
+test.each([false, true])(
+  'translucent spans join without a stripe, reversed %s',
+  reversed => {
+    const darkest = darkestAlpha(ctx => {
+      spanMark.paintBlock(
+        ctx,
+        { ...tiles, row: new Uint32Array(TILES) },
+        block(TILES, reversed),
+        frame,
+        spanParams,
+      )
+    })
+    expect(darkest).toBeLessThanOrEqual(HALF + 1)
+  },
+)
+
+test.each([false, true])(
+  'translucent bars join without a stripe, reversed %s',
+  reversed => {
+    const darkest = darkestAlpha(ctx => {
+      barMark.paintBlock(
+        ctx,
+        { ...tiles, y: new Float32Array(TILES).fill(1) },
+        block(TILES, reversed),
+        frame,
+        barParams,
+      )
+    })
+    expect(darkest).toBeLessThanOrEqual(HALF + 1)
+  },
+)

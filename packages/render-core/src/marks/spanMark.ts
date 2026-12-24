@@ -14,7 +14,7 @@ import {
 } from '../shaders/rowRect.js.generated.ts'
 import * as shader from '../shaders/spanMark.generated.ts'
 import { slangPass } from '../slangPass.ts'
-import { makeAbgrFill } from './colorFill.ts'
+import { makeAbgrFill, seamPxFor } from './colorFill.ts'
 import { colorBits, paintColors, rampUniforms } from './markRamp.ts'
 import {
   rowColor,
@@ -60,7 +60,8 @@ export interface SpanParams {
    * CSS px the **painter alone** adds to each span's edge facing the next span
    * painted — the left edge on a reversed block — closing the hairline two
    * antialiased `fillRect`s leave where tiling runs meet on a fractional pixel.
-   * The GPU pass needs none, and the ink excludes it.
+   * A translucent span takes none (`seamPxFor`), the GPU pass needs none, and
+   * the ink excludes it.
    */
   seamPx: number
   /** Rows-area scroll offset in CSS px; 0 for a canvas sized to its content. */
@@ -163,13 +164,14 @@ export const spanMark: MarkShape<SpanChannels, SpanParams> = {
 
   paintBlock(ctx, channels, block, frame, params) {
     const { count, row } = channels
-    const { seamPx } = params
     const color = paintColors(channels, count, params.colorScale)
     const g = spanFrame(block, frame, params)
     const setFill = makeAbgrFill(ctx)
     for (let i = 0; i < count; i++) {
+      const abgr = rowColor(color[i]!, row, i, g.table)
+      const seamPx = seamPxFor(abgr, params.seamPx)
       if (placeSpan(channels, g, i, seamPx)) {
-        setFill(rowColor(color[i]!, row, i, g.table))
+        setFill(abgr)
         ctx.fillRect(g.left, g.top, g.width + seamPx, g.height)
       }
     }
