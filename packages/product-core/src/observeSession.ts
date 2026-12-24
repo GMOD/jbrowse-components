@@ -33,6 +33,7 @@ export interface ObservedSession {
   selection?: unknown
   selectionTrackId?: string
   trackConfigDeltas?: unknown
+  connectionTextSearchAdapters?: unknown
 }
 
 // `session` is a `types.maybe` on every root model, so this is the shape a
@@ -117,6 +118,7 @@ function layoutSignal(views: ObservedView[]) {
 
 function savedSettingsSignal(session: ObservedSession) {
   void session.trackConfigDeltas
+  void session.connectionTextSearchAdapters
   for (const view of session.views) {
     if (typeof view.coarseVisibleLocStrings !== 'string') {
       void view.displayedRegions
