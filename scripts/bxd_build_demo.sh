@@ -9,8 +9,8 @@
 # It downloads the BXD consensus genotypes, the coat-color scores and the scan
 # from their copies on jbrowse.org (GeneNetwork's API needs a token), builds the
 # painting BED with one Python helper, downloads JBrowse, and writes a config.json
-# with mm10 (from jbrowse.org), the Manhattan track, the painting, and a default
-# session on chr4.
+# with mm10 and its RefSeq genes (from jbrowse.org), the Manhattan track, the
+# painting, and a default session on chr4.
 #
 # Requires: curl, jq (the coat-color row groups), python3 (the painting's
 #           run-length encoding), bgzip/tabix (htslib), sort, and node (JBrowse CLI,
@@ -72,7 +72,8 @@ curl -fsSL -o "$APP/bxd_gwas_coatcolor.tsv.gz.tbi" https://jbrowse.org/demos/bxd
 # ── Coat-color scores per strain, as rows.groups and a rows.color by group ───
 # One rows.groups entry per score, and a rows.color pairing each with its color.
 # GeneNetwork's 11280 scale: black 4, grey 3, brown 2, DBA/2's dilute brown 1.
-# A strain scored between two steps matches no entry and bands on its own.
+# A strain with no score, or one between two steps, matches no entry and falls in
+# the unnamed band at the bottom.
 [ -f bxd_pheno.csv ] || curl -fsSL -o bxd_pheno.csv https://jbrowse.org/demos/bxd/bxd_pheno.csv
 jq -Rn --arg trait 11280 '
   { "4": ["black", "rgb(30,30,30)"], "3": ["grey", "rgb(150,150,160)"],
@@ -117,6 +118,18 @@ cat > "$APP"/config.json <<'JSON'
   ],
   "tracks": [
     {
+      "type": "FeatureTrack",
+      "trackId": "mm10_ncbi_refseq",
+      "name": "NCBI RefSeq genes (mm10)",
+      "assemblyNames": ["mm10"],
+      "category": ["Genes"],
+      "adapter": {
+        "type": "GtfTabixAdapter",
+        "gtfGzLocation": { "uri": "https://jbrowse.org/demos/bxd/mm10.ncbiRefSeq.sorted.gtf.gz" },
+        "index": { "location": { "uri": "https://jbrowse.org/demos/bxd/mm10.ncbiRefSeq.sorted.gtf.gz.tbi" } }
+      }
+    },
+    {
       "type": "GWASTrack",
       "trackId": "bxd_gwas_coatcolor_mm10",
       "name": "BXD QTL: coat color (GEMMA)",
@@ -130,7 +143,8 @@ cat > "$APP"/config.json <<'JSON'
       "displays": [
         {
           "type": "LinearManhattanDisplay",
-          "displayId": "bxd_gwas_coatcolor_mm10-LinearManhattanDisplay"
+          "displayId": "bxd_gwas_coatcolor_mm10-LinearManhattanDisplay",
+          "encoding": { "y": { "axis": { "title": "LOD" } } }
         }
       ]
     },
@@ -142,7 +156,6 @@ cat > "$APP"/config.json <<'JSON'
       "category": ["GeneNetwork / BXD"],
       "adapter": {
         "type": "BedTabixAdapter",
-        "disableGeneHeuristic": true,
         "bedGzLocation": { "uri": "bxd_painting.bed.gz" },
         "index": { "location": { "uri": "bxd_painting.bed.gz.tbi" } }
       },
@@ -188,7 +201,7 @@ jq --slurpfile coat coatColor.json \
   "$APP"/config.json > config.tmp.json && mv config.tmp.json "$APP"/config.json
 
 echo
-echo "Built $APP/config.json with mm10, the 198-strain chromosome painting"
+echo "Built $APP/config.json with mm10, its genes, the 198-strain chromosome painting"
 echo "banded by coat color, and GeneNetwork's GEMMA scan for coat color. It opens"
 echo "on chr4, where the black and grey bands are B under the Tyrp1 peak and the"
 echo "brown bands D; chr9 splits them the other way at Myo5a. Serve it:"

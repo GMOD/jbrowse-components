@@ -158,7 +158,6 @@ swap `uri` for the bgzipped, tabix-indexed BED your conversion wrote.
   "assemblyNames": ["mm10"],
   "adapter": {
     "type": "BedTabixAdapter",
-    "disableGeneHeuristic": true,
     "uri": "https://jbrowse.org/demos/bxd/bxd_painting.bed.gz"
   },
   "displays": [
@@ -185,8 +184,6 @@ swap `uri` for the bgzipped, tabix-indexed BED your conversion wrote.
   `itemRgb` colors, and its `scale.names` name the genotype each `scale.domain`
   color stands for. The same entries fill the **Categories** toggles in the
   track menu, so hiding `H` isolates the B/D contrast.
-- `disableGeneHeuristic: true` stops the BED adapter from reading each block as
-  a gene, which the `thickStart`/`thickEnd` columns would otherwise trigger.
 
 ## Load the coat-color QTL scan as a Manhattan track
 
@@ -257,19 +254,21 @@ jq -Rn --arg trait 11280 '
   bxd_pheno.csv > coatColor.json
 ```
 
-Put `groups` and `color` inside the painting's `rows`, and add `facet: "group"`
-beside it. This `jq` call prints the keys in the shape the display entry takes,
-ready to paste into **Advanced → Edit plot...** in the painting's track menu,
-which shows the display's keys as text and applies edits live:
+This `jq` call prints the two display settings that use them, `facet` and
+`rows`:
 
 ```bash
 jq '{ facet: "group", rows: ({ field: "sample" } + .) }' coatColor.json
 ```
 
+In the painting's track menu, choose **Advanced → Edit plot...**, replace the
+`rows` line with the two printed settings, and press **Apply**. Keep `encoding`,
+since a setting deleted from the text returns to its default.
+
 - `rows.groups` tags each strain with its coat color as its `group`.
 - `facet: "group"` splits the display into one section per `group`, black at the
-  top. The few strains scored between two steps match no entry and form a
-  section at the bottom.
+  top. The six strains with no score, or one between two steps, match no entry
+  and form an unnamed section at the bottom.
 - `rows.color` by `group` is a color scale on each row's label bar, showing the
   strain's coat color. The blocks keep their genotype colors, and the unscored
   strains, with no group, get no color.
@@ -281,10 +280,12 @@ With the coat-color sections in place:
 
 - Filter the RefSeq gene track to _Tyrp1_ with **Filter by...** in its track
   menu (`jexl:feature.name=='Tyrp1'`).
-- Open chr4 with the genes, the scan and the painting.
+- Open chr4 with the genes, the scan and the painting. If a track says there is
+  too much data to show, click **Force load**.
 
-That is the figure at the top of the page. Under the peak, the brown and dilute
-brown strains have the D2 copy, and the black and grey strains have B6.
+That is the figure at the top of the page. Under the peak, nearly all the brown
+and dilute brown strains have the D2 copy, and nearly all the black and grey
+strains have B6.
 
 ## Repeat the coat-color facets at the chr9 peak
 
@@ -303,8 +304,8 @@ runs every step above. It:
 - builds the painting with
   [`bxd_geno_to_painting_bed.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/bxd_geno_to_painting_bed.py)
 - groups the strains by their coat-color score
-- writes a `config.json` that opens on mm10 chr4 with the scan over the painting
-  banded by coat color
+- writes a `config.json` with the gene track, which opens on mm10 chr4 with the
+  scan over the painting banded by coat color
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/bxd_build_demo.sh
