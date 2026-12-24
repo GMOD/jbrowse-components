@@ -93,8 +93,11 @@ export MC_ROOT=${MC_ROOT:-$OUT/cactus}
 # In(2L)t and In(3R)Payne, which the graph has no link for and the hosted coarse
 # tier adds
 export TIER_LIST=$OUT/fly-dm6-mc3.tier-list.tsv
-curl -fsSL --retry 3 -o "$TIER_LIST" \
-  https://raw.githubusercontent.com/GMOD/gfa-to-tabix/v6.4.1/scripts/coarse-tier-lists/fly-dm6-mc3.tsv
+if [ ! -s "$TIER_LIST" ]; then
+  curl -fsSL --retry 3 -o "$TIER_LIST.part" \
+    https://raw.githubusercontent.com/GMOD/gfa-to-tabix/v6.4.1/scripts/coarse-tier-lists/fly-dm6-mc3.tsv
+  mv "$TIER_LIST.part" "$TIER_LIST"
+fi
 bash "$SCRIPTS/build_minigraph_cactus.sh" "$NAME" "$REF" seqfile.cactus.txt \
   "chr2L chr2R chr3L chr3R chr4 chrX chrY chrM" "${MEM_GB:-90}" "${CORES:-20}"
 
