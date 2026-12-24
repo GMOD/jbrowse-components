@@ -8,11 +8,10 @@ guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---
 
-A missense variant swaps one amino acid for another, and its effect depends on
-what that residue does in the folded protein. Arginine 248 of p53 is one of the
-residues most often mutated in human cancer. We open its codon beside a crystal
-structure of p53 on DNA and an alignment of related proteins, and find that this
-arginine touches the DNA.
+The effect of a missense variant depends on what its residue does in the folded
+protein. Arginine 248 of p53, one of the residues most often mutated in human
+cancer, touches the DNA that p53 binds. We open its codon beside a crystal
+structure and an alignment of related proteins.
 
 <Figure caption="TP53 codon 248 on the gene over ClinVar (red: pathogenic) and AlphaMissense, in an alignment of p53 relatives, and in magenta on a crystal of p53 bound to DNA." src="/img/protein/protein_browser_tp53.png" />
 
@@ -42,26 +41,27 @@ Nothing to download: the page fetches each gene's data when you open it.
 
 ## Open TP53 at residue 248
 
-Open the [protein browser](https://genomes.jbrowse.org/protein-browser/) and
-click the **TP53** chip. The page draws the protein end to end with its domains
-and marks R248 on the ruler.
-
-- Tick **Advanced**. The **Structure** box shows the entry the chip picked,
-  3KMD, the DNA-binding core of p53 on DNA.
-- Set **Color** to **AlphaMissense pathogenicity**, which colors each residue by
-  how damaging AlphaMissense predicts a change there to be.
-- Click **Open in JBrowse ↗**.
+1. Open the [protein browser](https://genomes.jbrowse.org/protein-browser/) and
+   click the **TP53** chip. A map of the protein's domains appears, with R248
+   marked on the ruler.
+2. Tick **Advanced**. The **Structure** box shows 3KMD, the DNA-binding core of
+   p53 on DNA.
+3. Set **Color** to **AlphaMissense pathogenicity**, the predicted damage from a
+   change at each residue.
+4. Click **Open in JBrowse ↗**.
 
 <Figure caption="The protein browser focused on R248, with Advanced ticked to show the structure and coloring boxes." src="/img/protein/protein_browser_page.png" />
 
-A new tab opens with three linked views of one transcript: its coding exons with
-the introns cut out, the alignment of its Pfam family around R248, and the
-structure with R248 selected.
+A new tab opens with three linked views:
+
+- the coding exons of one transcript, with the introns cut out
+- the alignment of its Pfam family around R248
+- the structure, with R248 selected
 
 ## Follow codon 248 onto the structure
 
-Hover the marked codon on the gene. Its residue lights up on the structure and
-its column in the alignment, and hovering either of those lights up the codon.
+Hover the marked codon on the gene: its residue lights up on the structure, and
+its column in the alignment. Hovering either of those lights up the codon.
 
 - **On the structure**, Arg248 reaches into the DNA, so a change here removes a
   contact p53 uses to bind its target genes.
@@ -73,60 +73,68 @@ its column in the alignment, and hovering either of those lights up the codon.
 
 ## Open p53 bound to another protein
 
-A crystal often holds more than one protein. Open
-[the protein browser with entry 1YCR chosen](https://genomes.jbrowse.org/protein-browser/?gene=TP53&ref=9606&structure=1ycr)
-and click **Open in JBrowse ↗**. The entry holds MDM2, which marks p53 for
-destruction, and the short piece of p53 it grips.
+PDB entry 1YCR holds MDM2, which marks p53 for destruction, and the piece of p53
+it grips.
 
-The chain picker in the structure's header lists both. JBrowse starts on the
-chain that aligns to the transcript, so hovering a codon finds the right
-protein. Pick **Mapped chain** in the palette menu to color that chain apart
-from the rest.
+1. Open
+   [the protein browser with 1YCR chosen](https://genomes.jbrowse.org/protein-browser/?gene=TP53&ref=9606&structure=1ycr)
+   and click **Open in JBrowse ↗**.
+2. Open the chain picker in the structure's header. It lists both proteins and
+   starts on p53, the one that aligns to the transcript.
+3. Pick **Mapped chain** in the palette menu to color p53 apart from MDM2.
 
-The entry opens from the gene too, as in the figure: on hg38, right-click _TP53_
-in **NCBI RefSeq - RefSeq All**, choose **Launch → Protein view...**, type
-`1YCR` into **Add PDB ID**, press Enter and then **Launch**.
+Or open it from the gene, as in the figure:
+
+1. On hg38, right-click _TP53_ in **NCBI RefSeq - RefSeq All** and choose
+   **Launch → Protein view...**.
+2. Type `1YCR` into **Add PDB ID**, press Enter and click **Launch**.
 
 <Figure src="/img/protein/tp53_mapped_chain.png" caption="The chain picker on 1YCR: the p53 peptide (blue) is mapped to the gene, and MDM2 stays gray." />
 
 ## Compare a mutant structure with the wild type
 
-Some mutants have been crystallized too. Residue 273 is another p53 hotspot that
-touches DNA. The PDB has p53 on DNA with arginine there (5MG7) and with the
-cancer change, histidine (7B49, crystallized with a compound that helps the
-mutant bind DNA). To see both from one camera angle, click **Open or rebuild
-this view** under the figure and pick **Open in JBrowse Web**. The gene above
-them is at `chr17:7,673,757-7,673,847`.
+Residue 273 is another p53 hotspot that touches DNA. The PDB has both forms on
+DNA:
+
+- **5MG7**: wild type, with arginine.
+- **7B49**: the cancer change, histidine, crystallized with a compound that
+  helps the mutant bind DNA.
+
+To see both from one camera angle, click **Open or rebuild this view** under the
+figure and pick **Open in JBrowse Web**. The gene above them is at
+`chr17:7,673,757-7,673,847`.
 
 <Figure src="/img/protein/tp53_r273h.png" caption="TP53 codon 273 in a CRISPR scan, above p53 on DNA in wild type and R273H. The shorter histidine stops farther from the DNA." />
 
 ## Open a gene of your own {#an-alphafold-model-colored-by-plddt}
 
-Type a gene into the protein browser's search box. Under **Advanced**, the
+Type a gene into the protein browser's search box and tick **Advanced**. The
 species box takes any species genomes.jbrowse.org hosts with NCBI gene
-annotation.
+annotation. Then choose what the session opens on:
 
-- Click a domain on the map to open the session on it. For one residue, type its
-  position into the **Residue** box and click **Focus**. If the page is already
-  focused somewhere, click **Clear** first. With no focus, the session opens on
-  the whole gene.
-- **Partners...** and **Ligands...** list the proteins and small molecules that
-  PDB entries show touching this one, with a red mark where each does. Click a
-  mark to choose that complex.
-- The structure defaults to a PDB entry where the residue touches DNA, a ligand
-  or another protein, and otherwise to the AlphaFold model.
+- **The whole gene**: click **Clear** if the page already has a focus.
+- **A domain**: click it on the map.
+- **One residue**: type its position into the **Residue** box and click
+  **Focus**. If the box is missing, click **Clear** first.
+- **A complex**: click **Partners...** or **Ligands...** to list what touches
+  this protein in the PDB, then click a red mark, which shows where.
 
-Many proteins have no experimental structure. _VviAGL11_ is a grapevine gene in
-which one change, arginine 197 to leucine, is linked to seedless grapes; NCBI
-and the browser call it _MADS5_
-([Royo et al. 2018](https://doi.org/10.1104/pp.18.00259)).
-[Focus the protein browser on residue 197](https://genomes.jbrowse.org/protein-browser/?gene=AGL11&ref=29760&residue=197)
-and click **Open in JBrowse ↗**. The alignment opens at its first column, so
-drag the shaded box in the strip above it to the right end to reach the
-highlighted residue 197. The model opens colored by AlphaFold's confidence: dark
-blue is very high, light blue confident, yellow low and orange very low. The
-yellow and orange parts have no reliable shape, so a residue's position there
-means little.
+The structure defaults to the AlphaFold model. A focused residue that touches
+DNA, a ligand or another protein in the PDB opens that entry instead.
+
+Many proteins have no experimental structure. One is grapevine _VviAGL11_, where
+a change from arginine 197 to leucine is linked to seedless grapes
+([Royo et al. 2018](https://doi.org/10.1104/pp.18.00259)). NCBI and the browser
+call the gene _MADS5_.
+
+1. [Focus the protein browser on residue 197](https://genomes.jbrowse.org/protein-browser/?gene=AGL11&ref=29760&residue=197)
+   and click **Open in JBrowse ↗**.
+2. The alignment opens at its first column. Drag the shaded box in the strip
+   above it to the right end to reach residue 197, which is highlighted.
+
+The model is colored by AlphaFold's confidence: dark blue is very high, light
+blue confident, yellow low and orange very low. A residue's position in the
+yellow and orange parts means little.
 
 <Figure src="/img/protein/agl11_codon_hover.png" caption="VviAGL11 codon 197 on the gene, in its alignment, and on the AlphaFold model, where confidence falls from blue to orange." />
 
