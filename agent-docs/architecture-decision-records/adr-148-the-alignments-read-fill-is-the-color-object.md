@@ -40,7 +40,7 @@ change and touches neither the fetch nor the layout.
 
 **`color` is the display-kit color object** (`AlignmentsColor`,
 `alignmentsColorConfigSchema.ts`): `value`, and `field`, `scale`, `domain` from
-`colorChannelSlots` with ~~`colorPaletteSlot` and `colorRampSlot`~~
+`colorFieldSlot` and `colorScaleTypeSlot` with ~~`colorPaletteSlot` and `colorRampSlot`~~
 `colorDomainSlot`, `colorRangeSlot`, `colorRampSlots` and `colorDomainEndsSlots`
 (ADR-151), `closed`, a string lifting into `value`.
 

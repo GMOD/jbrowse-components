@@ -30,9 +30,9 @@ The drift was live, not hypothetical, when this landed:
   height, an `undefined` object, and a `> 0` test.
 - Alignments shipped `showCoverage` next to the raw `coverageHeight` slot in
   its render state and hit-test options, and five consumers re-derived the gate.
-- The same getter name meant two things two plugins apart:
-  `coverageDisplayHeight` is the coverage band's reserved height in MAF and the
-  whole reserved stack above the pileup in alignments — a hazard that produced
+- One getter name, since removed, meant two things two plugins apart: the
+  coverage band's reserved height in MAF and the whole reserved stack above the
+  pileup in alignments — a hazard that produced
   a real bug during this very conversion (the coverage hit test claimed the
   down-mode arc strip) and was caught by `arcGestureGuard.test.ts`.
 

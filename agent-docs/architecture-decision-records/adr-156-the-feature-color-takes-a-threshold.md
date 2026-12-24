@@ -80,8 +80,7 @@ that is not one color per interval surface there.
 - **`categoricalColorField` answering a threshold too.** It is plugin ABI, and
   its callers in the facet and Group by mean a categorical scale.
 - **Keying only the painted bins**, the categorical rule. A locus showing two
-  bins keyed two rows of the ramp, and one painted color dropped the key
-  (`legendIsReadable`).
+  bins keyed two rows of the ramp, and one painted color dropped the key.
 - **`linear` and `log` on this display.** An unpinned ramp needs its domain
   unioned across the loaded regions, which the quantitative displays hold as a
   uniform; this display packed finished colors in the worker and had none.

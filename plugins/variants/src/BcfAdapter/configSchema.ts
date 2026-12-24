@@ -1,7 +1,6 @@
 import {
   ConfigurationSchema,
-  fillLocations,
-  siblingUri,
+  expandSidecarShorthand,
 } from '@jbrowse/core/configuration'
 import { samplesTsvAdapterConfigSchemaFields } from '@jbrowse/core/util/samplesTsv'
 
@@ -10,15 +9,7 @@ import { pedigreeAdapterConfigSchemaFields } from '../shared/pedigreeAdapterConf
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 export function normalizeSnapshot(snap: Record<string, unknown>) {
-  return snap.uri
-    ? fillLocations(snap, {
-        bcfLocation: {
-          uri: snap.uri,
-          baseUri: snap.baseUri,
-        },
-        csiLocation: siblingUri(snap, '.csi'),
-      })
-    : snap
+  return expandSidecarShorthand(snap, 'bcfLocation', { csiLocation: '.csi' })
 }
 
 /**

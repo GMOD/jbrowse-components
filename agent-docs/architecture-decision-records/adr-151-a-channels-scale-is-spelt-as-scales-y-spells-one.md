@@ -39,7 +39,7 @@ one below was reproduced before this change:
 **One vocabulary.** A color object's members are `value`, `field`, `scale`,
 `domain`, `domainMin`, `domainMax`, `domainMid`, `range`, `scheme` and
 `reverse`, of which each display declares the ones it paints by spreading
-display-kit's pieces: `colorChannelSlots` (`field`, `scale`), `colorDomainSlot`,
+display-kit's pieces: `colorFieldSlot`, `colorScaleTypeSlot`, `colorDomainSlot`,
 `colorRangeSlot`, `colorRampSlots` (`scheme`, `reverse`, `domainMid`) and
 `colorDomainEndsSlots`. Each is a fixed table or a one-parameter prose
 factory, because the config docs generator recovers slots only from those.

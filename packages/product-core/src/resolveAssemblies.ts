@@ -167,6 +167,9 @@ export function genomesOf<T>({
   assembly?: T
   assemblies?: T[]
 }) {
+  if (Array.isArray(assembly)) {
+    throw new Error('assembly takes one genome: pass a list as assemblies')
+  }
   const genomes = assemblies ?? (assembly ? [assembly] : [])
   if ((assembly && assemblies) || !genomes.length) {
     throw new Error(ONE_GENOME_SOURCE)

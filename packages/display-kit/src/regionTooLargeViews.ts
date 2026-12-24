@@ -1,5 +1,8 @@
-import { getConf } from '@jbrowse/core/configuration'
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import {
+  getConf,
+  getConfigurationSchemaMetadata,
+} from '@jbrowse/core/configuration'
+import { isObject } from '@jbrowse/core/util'
 
 import {
   AUTO_FORCE_LOAD_BP,
@@ -41,8 +44,10 @@ export function regionTooLargeConfigViews(self: RegionTooLargeConfigHost) {
      * writing the default's own number reads as writing nothing.
      */
     get writtenFetchSizeLimit(): number | undefined {
-      return getSnapshot<{ fetchSizeLimit?: number }>(self.configuration)
-        .fetchSizeLimit
+      const limit: number | undefined = getConf(self, 'fetchSizeLimit')
+      const slot = getConfigurationSchemaMetadata(self.configuration)
+        ?.definition.fetchSizeLimit
+      return isObject(slot) && slot.defaultValue === limit ? undefined : limit
     },
     /**
      * #getter

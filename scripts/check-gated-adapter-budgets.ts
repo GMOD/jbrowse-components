@@ -5,12 +5,13 @@
 //
 // The budget comes from `resolveByteLimit`: with nothing written on the display,
 // the adapter's own `fetchSizeLimit` slot if it declares one, otherwise the
-// default of the *display* it lands under. Inheriting is a legitimate choice; inheriting *by accident* is how
-// all three known gaps happened — `SplitVcfTabixAdapter` gated five times tighter
-// than the single-file VCF beside it, multi-row sat on the base 1 Mb while
-// `LinearBasicDisplay` read the same files at 5 Mb, and `LinearMafDisplay` sat
-// there with no adapter declaring one and no density axis behind it. None is
-// visible without reading two schemas together, which is what this automates.
+// default of the *display* it lands under. Inheriting is a legitimate choice;
+// inheriting *by accident* is how all three known gaps happened —
+// `SplitVcfTabixAdapter` gated five times tighter than the single-file VCF
+// beside it, multi-row sat on the base 1 Mb while `LinearBasicDisplay` read the
+// same files at 5 Mb, and `LinearMafDisplay` sat there with no adapter declaring
+// one and no density axis behind it. None is visible without reading two schemas
+// together, which is what this automates.
 //
 // Two halves, because the third gap got past the first one: the adapter half
 // accepts "inherits the display's" as an answer, and until 2026-08-14 nothing

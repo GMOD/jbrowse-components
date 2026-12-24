@@ -58,8 +58,8 @@ each display declares the members it paints. RibbonColor still declares `none`
 alone and no `range`, since a label's color there is its position in
 synteny-core's palette and nothing configures it.
 
-**One factory.** `colorChannelSlots({ scales, scaleName, field, scale, domain
-})` in `@jbrowse/display-kit/colorConfigSchema` declares the mapping half —
+**One factory**, since split into `colorFieldSlot`, `colorScaleTypeSlot` and
+`colorDomainSlot`, in `@jbrowse/display-kit/colorConfigSchema` declares the mapping half —
 `field`, `scale`, `domain` — beside ~~`colorPaletteSlot`, `colorRampSlot`~~
 (ADR-151's `colorRangeSlot`, `colorRampSlots` and `colorDomainEndsSlots`) and
 `colorChannelOptions(name)` (`shorthand: 'value'`, `closed`,

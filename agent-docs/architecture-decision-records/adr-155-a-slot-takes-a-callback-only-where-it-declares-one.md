@@ -42,7 +42,7 @@ construction, because nothing calls it with one. The field references are
 mark glyph's `field`, `partitionField`, `clusterField`, and the `field` of
 FeatureColor, ManhattanColor and MarkColor. The wiggle, alignments, synteny and
 ribbon colors' `field` names one of the display's own dimensions and stays a
-plain string, through `colorChannelSlots`' required `fieldType`.
+plain string, through `colorFieldSlot`'s required `fieldType`.
 
 **Every surface refuses the same thing.** The slot's MST type, the snapshot
 preprocessor (for a realm where MST's type check is off, as a production

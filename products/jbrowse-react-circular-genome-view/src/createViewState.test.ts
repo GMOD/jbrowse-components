@@ -52,6 +52,9 @@ test('one of assembly and assemblies is required, and both are refused', async (
     createViewState({ assembly, assemblies: [assembly] }),
   ).rejects.toThrow(oneSource)
   await expect(createViewState({})).rejects.toThrow(oneSource)
+  await expect(createViewState({ assembly: [assembly] })).rejects.toThrow(
+    'pass a list as assemblies',
+  )
 })
 
 // The RPC worker resolves a bare relative uri against its own script's url, so

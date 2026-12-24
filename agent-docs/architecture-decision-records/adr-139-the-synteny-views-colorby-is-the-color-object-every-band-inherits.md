@@ -35,7 +35,7 @@ place but the work of changing it.
 **`TrackColorsMixin.colorBy` is the `SyntenyColor` config object**
 (`packages/synteny-core/src/syntenyColorConfigSchema.ts`): `value`
 (`maybeColor`), `field`, `scale` (`none` alone) and `domain` from
-`colorChannelSlots`, with `colorChannelOptions('colorBy')` for the `value`
+display-kit's slot factories, with `colorChannelOptions('colorBy')` for the `value`
 shorthand, `closed` and `normalizeChannel`. The schema is the MST property,
 not a frozen snapshot: a config sub-model in a view runs its own
 `preProcessSnapshot` on `create`, `applySnapshot`, a launch spec and the

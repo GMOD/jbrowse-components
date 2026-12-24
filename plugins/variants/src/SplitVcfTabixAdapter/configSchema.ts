@@ -70,8 +70,9 @@ const SplitVcfTabixAdapter = ConfigurationSchema(
      * The same 5 MB `VcfTabixAdapter` declares, for the same reason: this
      * adapter implements `getRegionByteSize`, so its reads are byte-gated, and
      * without a limit on the adapter the gate falls back to the display config's
-     * default of 1 MB (`resolveByteLimit`). That gated a split VCF five times tighter than the single-file VCF beside it, on a
-     * block-granular tabix estimate that already over-quotes small regions.
+     * default of 1 MB (`resolveByteLimit`). That gated a split VCF five times
+     * tighter than the single-file VCF beside it, on a block-granular tabix
+     * estimate that already over-quotes small regions.
      */
     fetchSizeLimit: {
       type: 'number',

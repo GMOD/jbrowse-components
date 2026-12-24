@@ -27,8 +27,8 @@ ranked by how many samples carry them, `randomColor` past the palette's end).
 ## Decision
 
 **`rowColor` is display-kit's `RowColor`**:
-`field | { field, scale, domain, range }`, from `colorChannelSlots` over
-`none | categorical` with `field` defaulting to `name`, `colorDomainSlot` and
+`field | { field, scale, domain, range }`, from `colorFieldSlot` and
+`colorScaleTypeSlot` over `none | categorical` with `field` defaulting to `name`, `colorDomainSlot` and
 `colorRangeSlot`, `shorthand: 'field'`, `closed`, and the `normalizeChannel`
 check. It has no `value` and no `scheme`: a categorical scale takes `range`
 alone (ADR-151). `field` names a row attribute: `name` is the row itself, and
