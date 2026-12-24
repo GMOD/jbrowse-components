@@ -53,7 +53,7 @@ test.each(['LinearSyntenyView', 'DotplotView'])(
       expect.stringContaining('trackId "nope" is not defined'),
     ])
     expect(problems(type, [{ trackId: 'syn', bogus: 1 }])).toEqual([
-      expect.stringContaining('"bogus":1'),
+      expect.stringContaining('bogus'),
     ])
   },
 )

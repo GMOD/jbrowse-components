@@ -424,7 +424,11 @@ export function createSchemaValidator(
         return tagged
       }
       const untagged = branches.findIndex(b => 'not' in resolve(b))
-      if (untagged >= 0 && !('locationType' in data)) {
+      if (
+        untagged >= 0 &&
+        !('locationType' in data) &&
+        branches.some(b => locationTypeOf(resolve(b)))
+      ) {
         return untagged
       }
     }
@@ -464,11 +468,14 @@ export function createSchemaValidator(
     return { missing, refused: own.length - missing }
   }
 
-  function admitsLocation(schema: Schema, locationType: string) {
-    const prop = (schema.properties as Schema | undefined)?.locationType as
+  function locationTypeOf(schema: Schema) {
+    return (schema.properties as Schema | undefined)?.locationType as
       | Schema
       | undefined
-    return prop?.const === locationType
+  }
+
+  function admitsLocation(schema: Schema, locationType: string) {
+    return locationTypeOf(schema)?.const === locationType
   }
 
   // A schema's `requires` entry, which the generator writes as an `if`/`then`
