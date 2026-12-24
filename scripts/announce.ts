@@ -18,12 +18,14 @@ import path from 'node:path'
 import { composeAnnouncement, linkFacets } from './announceFormat.ts'
 import {
   REPO,
+  anchorsToPost,
   releaseBlogUrl,
-  releaseSummary,
+  splitReleaseBody,
   stripImages,
 } from './releaseBlog.ts'
 import { loadReleasePost } from './releaseCli.ts'
 import { unknownFlags } from './releaseVersion.ts'
+import { waitForPage } from './waitForPage.ts'
 
 const MASTODON_INSTANCE =
   process.env.MASTODON_INSTANCE ?? 'https://genomic.social'
@@ -49,10 +51,10 @@ const { file, body, title, tag } = loadReleasePost(args)
 
 // Summary only (before "## Downloads"), not the full changelog, and prose only
 // — mdToHtml has no image case, so a figure would go out as literal markdown.
-const notes = stripImages(releaseSummary(body))
+const blogUrl = releaseBlogUrl(file)
+const notes = anchorsToPost(stripImages(splitReleaseBody(body).notes), blogUrl)
 
 const releaseUrl = `https://github.com/${REPO}/releases/tag/${tag}`
-const blogUrl = releaseBlogUrl(file)
 
 const { socialText, subject, htmlBody, textBody } = composeAnnouncement({
   tag,
@@ -192,6 +194,19 @@ async function channel(
   } catch (e) {
     console.error(`  ✗ ${name}: ${e instanceof Error ? e.message : e}`)
     failures.push(name)
+  }
+}
+
+// Publishing a release starts the site deploy and this together, and what goes
+// out links to the post. The deploy may take 20 minutes, and can queue first.
+if (!dryRun) {
+  try {
+    await waitForPage(blogUrl, { timeoutMs: 40 * 60_000, intervalMs: 30_000 })
+  } catch (e) {
+    console.error(
+      `Nothing was sent: ${e instanceof Error ? e.message : e}. Check the "Upload website" run, then send with \`pnpm announce:dispatch -- -f dry_run=false -f tag=${tag}\`.`,
+    )
+    process.exit(1)
   }
 }
 
