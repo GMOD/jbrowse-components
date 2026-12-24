@@ -80,8 +80,8 @@ fi
 {
   printf '#chrom\tchromStart\tchromEnd\tname\tscore\tstrand\tthickStart\tthickEnd\titemRgb\tcellType\n'
   for entry in "${CELL_TYPES[@]}"; do
-    gzip -dc "$(bed_file "$entry")" \
-      | awk -v c="${entry##*:}" 'BEGIN{OFS="\t"} {print $0, c}'
+    gzip -dcf "$(bed_file "$entry")" \
+      | awk -v c="${entry##*:}" 'BEGIN{OFS="\t"} !/^track/ {print $0, c}'
   done
 } > wgEncodeBroadHmm.multirow.bed
 jb sort-bed wgEncodeBroadHmm.multirow.bed > wgEncodeBroadHmm.multirow.sorted.bed

@@ -65,10 +65,10 @@ these files to follow the page. The merge step takes your own ChromHMM output.
 
 ## Merge one BED per cell type into one file
 
-[ChromHMM](https://compbio.mit.edu/ChromHMM/) writes one BED per cell type, with
-the state in the `name` column and its color in `itemRgb`. Adding a last column
-with the cell type lets them share one file, which JBrowse then splits into a
-row per cell type:
+[ChromHMM](https://compbio.mit.edu/ChromHMM/) writes one `_dense.bed` file per
+cell type, with the state in the `name` column and its color in `itemRgb`.
+Adding a last column with the cell type lets them share one file, which JBrowse
+then splits into a row per cell type:
 
 ```text
 #chrom  chromStart  chromEnd  name               score  strand  thickStart  thickEnd  itemRgb      cellType
@@ -85,7 +85,7 @@ done
 ```
 
 The first line, starting with `#`, names the columns. For your own files, change
-the list and the file name:
+the list and the file name; they can be gzipped or not:
 
 <!-- from: scripts/build_chromhmm_multirow.sh -->
 
@@ -103,12 +103,13 @@ CELL_TYPES=(
   Nhlf:NHLF
 )
 
-# awk appends the label to every segment of its file
+# awk appends the label to every segment of its file, and drops the `track` line
+# that ChromHMM puts at the top. gzip -f passes an uncompressed file through
 {
   printf '#chrom\tchromStart\tchromEnd\tname\tscore\tstrand\tthickStart\tthickEnd\titemRgb\tcellType\n'
   for entry in "${CELL_TYPES[@]}"; do
-    gzip -dc "wgEncodeBroadHmm${entry%%:*}HMM.bed.gz" |
-      awk -v c="${entry##*:}" 'BEGIN{OFS="\t"} {print $0, c}'
+    gzip -dcf "wgEncodeBroadHmm${entry%%:*}HMM.bed.gz" |
+      awk -v c="${entry##*:}" 'BEGIN{OFS="\t"} !/^track/ {print $0, c}'
   done
 } > multirow.bed
 
@@ -229,6 +230,7 @@ and two lines of embryonic stem cells over the _HOXA_ cluster:
         "assembly": "hg19",
         "loc": "chr7:27,110,000-27,265,000",
         "tracks": [
+          "ncbi_gff_hg19",
           {
             "trackId": "roadmap_chromhmm_multirow_hg19",
             "rows": {
@@ -259,13 +261,13 @@ and two lines of embryonic stem cells over the _HOXA_ cluster:
 }
 ```
 
-That is the figure at the top of the page. The rows agree with what
-[Rinn et al. 2007](https://doi.org/10.1016/j.cell.2007.05.022) mapped in
-fibroblasts from different parts of the body: lung cells keep _HOXA1_ to _HOXA7_
-active, foreskin cells _HOXA9_ to _HOXA13_, and stem cells neither.
+That is the figure at the top of the page. Lung fibroblasts keep _HOXA1_ to
+_HOXA7_ active and foreskin fibroblasts _HOXA9_ to _HOXA13_, the same boundary
+[Rinn et al. 2007](https://doi.org/10.1016/j.cell.2007.05.022) mapped. The stem
+cells keep neither active.
 
-In the app, open **Edit colors/arrangement...** in the track menu to hide, show
-and drag rows.
+In the app, **Edit colors/arrangement...** in the track menu opens a table that
+hides, shows, sorts and moves rows.
 
 ## Filter the states and cluster the rows {#the-legend-filtering-and-row-order}
 
