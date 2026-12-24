@@ -122,9 +122,11 @@ export interface ViewStateOptions extends CreateViewStateBaseOptions {
  * sequence, chromosome sizes, refName aliases and track catalog. `tracks` and
  * `aggregateTextSearchAdapters` add to the hubs' and win on a shared id.
  */
-export type AsyncViewStateOptions =
-  | (ViewStateOptions & { jbrowseHub?: never })
-  | (Omit<ViewStateOptions, 'assembly'> & {
+export type AsyncViewStateOptions = WithJBrowseHub<ViewStateOptions>
+
+export type WithJBrowseHub<T extends CreateViewStateBaseOptions> =
+  | (T & { jbrowseHub?: never })
+  | (Omit<T, 'assembly'> & {
       jbrowseHub: string | string[]
       assembly?: never
     })

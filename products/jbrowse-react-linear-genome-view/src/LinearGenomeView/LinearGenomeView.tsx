@@ -7,17 +7,21 @@ import JBrowseLinearGenomeView from '../JBrowseLinearGenomeView/index.ts'
 import { createViewStateAsync } from '../createViewState.ts'
 
 import type { ViewModel } from '../createModel/createModel.ts'
-import type { CreateViewStateBaseOptions } from '../createViewState.ts'
+import type {
+  CreateViewStateBaseOptions,
+  WithJBrowseHub,
+} from '../createViewState.ts'
 import type { Ref } from 'react'
 
-export interface LinearGenomeViewProps extends CreateViewStateBaseOptions {
-  // ref to the live engine, for imperative control after launch
-  // (navToLocString, showTrack, ...). Good for firing an action from an event
-  // handler; a host that has to *read* the engine while rendering — to disable
-  // its own button until the view is up, to show what is on screen — gets it a
-  // render too late, and should build the engine with useCreateViewState
-  ref?: Ref<ViewModel | undefined>
-}
+export type LinearGenomeViewProps =
+  WithJBrowseHub<CreateViewStateBaseOptions> & {
+    // ref to the live engine, for imperative control after launch
+    // (navToLocString, showTrack, ...). Good for firing an action from an event
+    // handler; a host that has to *read* the engine while rendering — to disable
+    // its own button until the view is up, to show what is on screen — gets it a
+    // render too late, and should build the engine with useCreateViewState
+    ref?: Ref<ViewModel | undefined>
+  }
 
 /**
  * Uncontrolled, prop-driven wrapper around the `viewState`-based

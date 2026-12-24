@@ -1,5 +1,6 @@
 import { Suspense, createRef } from 'react'
 
+import { fetchHub } from '@jbrowse/core/util/fetchHub'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { render, waitFor } from '@testing-library/react'
@@ -7,6 +8,8 @@ import { render, waitFor } from '@testing-library/react'
 import CircularGenomeView from './CircularGenomeView.tsx'
 
 import type { ViewModel } from '../createModel/createModel.ts'
+
+jest.mock('@jbrowse/core/util/fetchHub', () => ({ fetchHub: jest.fn() }))
 
 const assembly = sequenceAssembly('volvox', {
   ctgA: 'cattgttgcggagttgaacaACGGCATTAGGAACACTTCCGTCTCtcacttttatacgattatgattggttctttagccttggtttagattggtagtagtagcggcgctaatgctacctg',
@@ -58,4 +61,14 @@ test('swapping <CircularGenomeView /> by key destroys the engine it replaces', a
   })
   expect(isAlive(first)).toBe(false)
   expect(isAlive(built.at(-1)!)).toBe(true)
+})
+
+test('<CircularGenomeView /> takes a jbrowseHub in place of an assembly', async () => {
+  jest.mocked(fetchHub).mockResolvedValue({ assemblies: [assembly] })
+  const ref = createRef<ViewModel | undefined>()
+  render(<CircularGenomeView ref={ref} jbrowseHub="volvox" />)
+
+  await waitFor(() => {
+    expect(ref.current?.session.assemblyNames).toEqual(['volvox'])
+  })
 })

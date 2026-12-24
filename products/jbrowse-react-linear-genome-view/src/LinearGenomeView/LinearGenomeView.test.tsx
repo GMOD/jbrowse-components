@@ -1,5 +1,6 @@
 import { createRef } from 'react'
 
+import { fetchHub } from '@jbrowse/core/util/fetchHub'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { render, waitFor } from '@testing-library/react'
@@ -10,6 +11,8 @@ import LinearGenomeView from './LinearGenomeView.tsx'
 import type { ViewModel } from '../createModel/createModel.ts'
 
 jest.mock('../makeWorkerInstance', () => () => {})
+
+jest.mock('@jbrowse/core/util/fetchHub', () => ({ fetchHub: jest.fn() }))
 
 const timeout = 30000
 
@@ -77,4 +80,14 @@ test('swapping <LinearGenomeView /> by key destroys the engine it replaces', asy
   })
   expect(isAlive(first)).toBe(false)
   expect(isAlive(built.at(-1)!)).toBe(true)
+})
+
+test('<LinearGenomeView /> takes a jbrowseHub in place of an assembly', async () => {
+  jest.mocked(fetchHub).mockResolvedValue({ assemblies: [assembly] })
+  const ref = createRef<ViewModel | undefined>()
+  render(<LinearGenomeView ref={ref} jbrowseHub="volvox" />)
+
+  await waitFor(() => {
+    expect(ref.current?.session.assemblyNames).toEqual(['volvox'])
+  })
 })

@@ -99,10 +99,10 @@ const state = createViewState({
   aliases, track catalog and gene-name search, so `view: { loc: 'BRCA1' }` works
   and `tracks` adds your own files beside the hosted ones. Any UCSC database
   name or GenArk accession resolves. It is fetched, so it goes to
-  `useCreateViewState` or `createViewStateAsync`; the imperative
-  `createLinearGenomeView` takes the same name as its `assembly`. The circular
-  view takes a list, `jbrowseHub: ['hg38', 'mm39']`, for two genomes on one
-  circle.
+  `<LinearGenomeView>`, `useCreateViewState` or `createViewStateAsync`; the
+  imperative `createLinearGenomeView` takes the same name as its `assembly`. The
+  circular view takes a list, `jbrowseHub: ['hg38', 'mm39']`, for two genomes on
+  one circle.
 - **`assemblies: [...]`** in place of `assembly` loads several genomes into the
   linear view, for a track that spans them, such as a multi-way synteny track.
   The view opens on `view.assembly`, else the first.
