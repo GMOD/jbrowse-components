@@ -19,6 +19,7 @@
 set -euo pipefail
 
 OUTDIR="${1:-organelle_map_build}"
+# ACC needs its version (.1), which NCBI puts in the sequence's name.
 # NC_012920.1 is the human mitochondrion; table 2 is NCBI's vertebrate
 # mitochondrial code (11 for a plastid or a bacterial plasmid)
 ACC="${ACC:-NC_012920.1}"
@@ -68,7 +69,7 @@ jb add-assembly genome.fa --name "$NAME" --displayName "$DISPLAY_NAME" \
   --config "{\"circularRefNames\":[\"$ACC\"],\"geneticCodes\":{\"$ACC\":$GENETIC_CODE}}"
 jb add-track genes.gff.gz --trackId mito_genes --name "NCBI genes" \
   --assemblyNames "$NAME" --load copy --out "$APP" --force \
-  --displayDefaults '{"labels":{"name":"jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id"},"facet":{"field":"strand"},"encoding":{"color":"type"},"height":250}'
+  --displayDefaults '{"labels":{"name":"jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id","subfeatures":{"field":"jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id"}},"facet":{"field":"strand"},"encoding":{"color":"type"},"height":250}'
 jb set-default-session --out "$APP" --session - <<EOF
 {
   "name": "$ACC as a circle",

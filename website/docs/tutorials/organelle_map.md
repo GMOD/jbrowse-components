@@ -53,7 +53,8 @@ NCBI, and every step after them runs on those copies.
 
 We'll start from a GenBank accession, which is all NCBI needs to hand back the
 sequence and its annotation. Set it once, so the same commands fetch your own
-organelle or plasmid:
+organelle or plasmid. Include the version (`.1`), which is part of the
+sequence's name in both files:
 
 ```bash
 ACC=NC_012920.1
@@ -196,7 +197,7 @@ sequence's name and length in the middle:
 The config sets the track's facet and color, and the track menu offers both too,
 under the circular view menu's **Tracks** item:
 
-- **Group by** with `strand` splits the ring into a section per strand
+- **Strand** under **Group by** splits the ring into a section per strand
 - **Color by → Attribute...** with `type` colors each feature by its GFF3 type
 
 The track's `height` sets how much of the circle's radius the track takes, and
