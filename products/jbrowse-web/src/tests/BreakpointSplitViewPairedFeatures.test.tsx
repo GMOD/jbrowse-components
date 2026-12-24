@@ -3,6 +3,7 @@ import { waitFor } from '@testing-library/react'
 import { utilizeFetchMockForTest, volvoxGetFile } from './generateReadBuffer.ts'
 import { getPluginManager, setup } from './util.tsx'
 
+import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 import type { BreakpointViewModel } from '@jbrowse/plugin-breakpoint-split-view'
 
 setup()
@@ -18,8 +19,9 @@ utilizeFetchMockForTest(volvoxGetFile)
 
 // The two halves of a paired record arrive as separate features, one per row,
 // so these drive the real flow (adapter -> each row's display -> its
-// junctionRecords -> overlayMatches) to assert the view rejoins them into a
-// drawable connection, rather than only checking the helper in isolation.
+// junctionRecords -> drawnVariantJunctionsByTrack) to assert the view rejoins
+// them into a drawable connection, rather than only checking the helper in
+// isolation.
 async function createBreakpointView(trackId: string, locs: [string, string]) {
   const { rootModel } = await getPluginManager()
   rootModel.setDefaultSession()
@@ -31,27 +33,24 @@ async function createBreakpointView(trackId: string, locs: [string, string]) {
   return view
 }
 
-type LayoutMatch = Extract<
-  ReturnType<BreakpointViewModel['overlayMatches']['get']>,
-  { kind: 'variant' }
->['layoutMatches'][number][number]
+type Junction = NonNullable<
+  ReturnType<BreakpointViewModel['drawnVariantJunctionsByTrack']['get']>
+>[number]
 
-// the junction holding the record `which` names, once both rows' displays
-// hold both of its halves
+// the drawn junction holding the record `which` names, once both rows'
+// displays hold both of its halves
 async function waitForPair(
   view: BreakpointViewModel,
   trackId: string,
-  which: (m: LayoutMatch) => boolean,
+  which: (record: JunctionRecord) => boolean,
 ) {
-  let pair: LayoutMatch[] | undefined
+  let pair: Junction | undefined
   await waitFor(
     () => {
-      const match = view.overlayMatches.get(trackId)
-      pair =
-        match?.kind === 'variant'
-          ? match.layoutMatches.find(chunk => chunk.some(which))
-          : undefined
-      expect(pair).toHaveLength(2)
+      pair = view.drawnVariantJunctionsByTrack
+        .get(trackId)
+        ?.find(({ near, far }) => which(near.record) || (far && which(far)))
+      expect(pair?.far).toBeTruthy()
     },
     { timeout: 30000 },
   )
@@ -67,14 +66,17 @@ test('pairs the two halves of an interchromosomal bedpe record', async () => {
   const pair = await waitForPair(
     view,
     'volvox_bedpe',
-    m => m.record.start === 21681,
+    record => record.start === 21681,
   )
 
   // the halves must land on different rows, and be the two ends of one record.
   // refNames stay as the adapter emitted them ('A'/'B'); canonicalization to
   // ctgA/ctgB happens where they're resolved against a view, not on the feature
-  expect(pair.map(m => m.level).sort()).toEqual([0, 1])
-  expect(pair.map(m => m.record.refName).sort()).toEqual(['A', 'B'])
+  expect([pair.near.level, pair.farLevel].sort()).toEqual([0, 1])
+  expect([pair.near.record.refName, pair.far?.refName].sort()).toEqual([
+    'A',
+    'B',
+  ])
 }, 40000)
 
 test('pairs the two halves of an interchromosomal STAR-Fusion record', async () => {
@@ -87,7 +89,7 @@ test('pairs the two halves of an interchromosomal STAR-Fusion record', async () 
   const pair = await waitForPair(
     view,
     'volvox_star_fusion',
-    m => m.record.name === 'EDEN--IPKMT2',
+    record => record.name === 'EDEN--IPKMT2',
   )
-  expect(pair.map(m => m.level).sort()).toEqual([0, 1])
+  expect([pair.near.level, pair.farLevel].sort()).toEqual([0, 1])
 }, 40000)

@@ -300,33 +300,59 @@ export function computeOverlayRect({
   return undefined
 }
 
-// Find which row (level) of the breakpoint split view a feature "belongs to"
-// by checking which view's `displayedRegions` contain the feature's position.
-// Assumption: `view.bpToPx({ refName, coord })` returns truthy iff the coord
-// falls inside one of that view's displayedRegions — i.e., the level is
-// determined by region membership, NOT by current scroll/zoom. The feature
-// may still be horizontally off-screen within the chosen level.
-//
-// `refName` arrives in the file's spelling and `displayedRegions` holds the
-// assembly's, so it is resolved once per level against THAT row's assembly:
-// the rows are independently assembly-picked, and one shared resolver answers
-// for one of them and drops every contig belonging to the rest.
-export function findFeatureViewLevel(
-  views: {
-    bpToPx: (a: { refName: string; coord: number }) => unknown
-  }[],
-  assemblies: (RefNameCanonicalizer | undefined)[],
-  refName: string,
-  coord: number,
-) {
-  for (let level = 0; level < views.length; level++) {
-    const canonical =
-      assemblies[level]?.getCanonicalRefName2(refName) ?? refName
-    if (views[level]!.bpToPx({ refName: canonical, coord })) {
-      return level
+/** Where one end of a connector would land in a row, in px from its left edge. */
+export interface RowEnd {
+  level: number
+  x: number
+  /** the row's width */
+  width: number
+}
+
+/** How far outside its row's window an end lies, in px, 0 for one it shows. */
+export function offPanel({ x, width }: RowEnd) {
+  return Math.max(0, -x, x - width)
+}
+
+function offCenter({ x, width }: RowEnd) {
+  return x - width / 2
+}
+
+function rowPairCost(a: RowEnd, b: RowEnd) {
+  return [
+    offPanel(a) + offPanel(b),
+    a.level === b.level ? 1 : 0,
+    Math.hypot(offCenter(a), offCenter(b)),
+    a.level < b.level === a.x <= b.x ? 0 : 1,
+  ]
+}
+
+/**
+ * The rows a connector's two ends are drawn in, out of the rows that hold
+ * each. An end goes to a row that shows it, or where none does to the row
+ * whose window is nearest it. Where rows show both ends, each end gets a row of
+ * its own, the one it is nearest the middle of; two rows on one window put the
+ * left end in the upper.
+ */
+export function pickRowPair<A extends RowEnd, B extends RowEnd>(
+  ends1: A[],
+  ends2: B[],
+): [A, B] | undefined {
+  let pair: [A, B] | undefined
+  let least: number[] = []
+  for (const a of ends1) {
+    for (const b of ends2) {
+      const cost = rowPairCost(a, b)
+      // under half a pixel is rounding between two linked windows
+      const difference = least
+        .map((c, i) => cost[i]! - c)
+        .find(d => Math.abs(d) > 0.5)
+      if (!pair || (difference !== undefined && difference < 0)) {
+        pair = [a, b]
+        least = cost
+      }
     }
   }
-  return undefined
+  return pair
 }
 
 // `configuration.trackId` is `any` through the config model's index signature;

@@ -65,8 +65,8 @@ export interface ConnectorRow {
 
 export interface LayoutMatch {
   record: JunctionRecord
-  layout: LayoutRecord
-  level: number
+  /** its rect in each row, `undefined` in a row whose display has no layout yet */
+  layouts: (LayoutRecord | undefined)[]
 }
 
 /**

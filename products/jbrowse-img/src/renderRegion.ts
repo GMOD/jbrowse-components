@@ -776,20 +776,17 @@ const renderBreakpoint: ModeRenderer = async ctx => {
   return {
     svg,
     spec,
-    links: [...view.overlayMatches.values()].flatMap(match =>
-      match.kind === 'alignment'
-        ? [
-            match.chains.filter(({ connections }) =>
-              connections.some(
-                ({ e1, e2 }) =>
-                  (e1.level !== e2.level ||
-                    e1.displayedRegionIndex !== e2.displayedRegionIndex) &&
-                  match.layouts.has(e1) &&
-                  match.layouts.has(e2),
-              ),
-            ).length,
-          ]
-        : [],
+    links: [...view.placedConnectionsByTrack.values()].map(
+      placed =>
+        new Set(
+          placed
+            .filter(
+              ({ connection: { e1, e2 } }) =>
+                e1.level !== e2.level ||
+                e1.displayedRegionIndex !== e2.displayedRegionIndex,
+            )
+            .map(c => c.chainIndex),
+        ).size,
     ),
   }
 }

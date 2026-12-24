@@ -1,27 +1,21 @@
 import {
   computeOverlayX,
-  findFeatureViewLevel,
   isLevelPairMinimized,
+  offPanel,
+  pickRowPair,
 } from '../util.ts'
 
-import type { LayoutRecord, OverlayMatch } from '../types.ts'
-import type { OverlayTrack, RefNameCanonicalizer, placeOnRow } from '../util.ts'
-import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
+import type { RowPlacer } from '../readChains.ts'
+import type { LayoutMatch, LayoutRecord, OverlayMatch } from '../types.ts'
+import type { OverlayTrack, RefNameCanonicalizer } from '../util.ts'
 import type { JunctionEnd, JunctionRecord } from '@jbrowse/core/util/svAlt'
 
-interface PlacedRows {
-  layouts: ViewLayout[]
+interface PlacedRows extends RowPlacer {
   assemblies: (RefNameCanonicalizer | undefined)[]
-  getX: (
-    level: number,
-    refName: string,
-    coord: number,
-  ) => ReturnType<typeof placeOnRow>
 }
 
 interface JunctionRows extends PlacedRows {
   match: OverlayMatch
-  views: Parameters<typeof findFeatureViewLevel>[0]
   tracks: Pick<OverlayTrack, 'minimized'>[]
 }
 
@@ -39,89 +33,97 @@ function spansMate(record: JunctionRecord, mate: JunctionEnd) {
   )
 }
 
-// The junctions of a variant track that could get a connector: both ends land
-// in a row, the record's glyph does not already span them, and neither row has
-// the track minimized.
-function connectedVariantJunctions({
-  match,
-  views,
-  tracks,
-  assemblies,
-}: JunctionRows) {
-  return match.kind === 'variant'
-    ? match.layoutMatches.flatMap(([near, far]) => {
-        // the far record's own end where a panel shows it, so the position
-        // and the kept side are both in the spelling that record's row
-        // resolves
-        const mateEnd = near && (far?.record.own ?? near.record.mate)
-        const farLevel =
-          mateEnd &&
-          (far?.level ??
-            findFeatureViewLevel(
-              views,
-              assemblies,
-              mateEnd.refName,
-              mateEnd.pos,
-            ))
-        return near &&
-          mateEnd &&
-          farLevel !== undefined &&
-          !(farLevel === near.level && spansMate(near.record, mateEnd)) &&
-          !isLevelPairMinimized(tracks, near.level, farLevel)
-          ? [
-              {
-                near,
-                far,
-                mateEnd,
-                farLevel,
-                farLayout: far?.layout ?? NO_LAYOUT,
-              },
-            ]
-          : []
-      })
-    : []
-}
-
-export type VariantJunction = ReturnType<
-  typeof connectedVariantJunctions
->[number]
-
 // per ROW: the rows are independently assembly-picked, so one shared
 // resolver would drop every contig of the rows it does not answer for
-export function placeJunctionEnd(
-  { getX, layouts, assemblies }: PlacedRows,
+function placeOnLevel(
+  { getX, assemblies }: PlacedRows,
   level: number,
   { refName, pos }: JunctionEnd,
-  layout: LayoutRecord,
 ) {
-  const placed = getX(
+  return getX(
     level,
     assemblies[level]?.getCanonicalRefName2(refName) ?? refName,
     pos,
   )
+}
+
+// each row that holds `end`, with the rect the end meets there
+function rowsHolding(
+  rows: PlacedRows,
+  end: JunctionEnd,
+  layouts: LayoutMatch['layouts'],
+) {
+  return layouts.flatMap((layout, level) => {
+    const placed = placeOnLevel(rows, level, end)
+    return layout && placed
+      ? [{ level, layout, x: placed.x, width: rows.layouts[level]!.width }]
+      : []
+  })
+}
+
+// The junctions of a variant track that get a connector: both ends land in a
+// row and at least one inside its window, the record's glyph does not already
+// span them, and neither row has the track minimized. A panel keeps its whole
+// contig as displayed regions, so another call on the contig is placed in both
+// rows, kilobases to either side of the window, and a line between two such
+// ends would cross the view and mark nothing the reader is looking at.
+export function drawnVariantJunctions(rows: JunctionRows) {
+  const { match, tracks } = rows
+  return match.kind === 'variant'
+    ? match.layoutMatches.flatMap(([near, far]) => {
+        if (!near) {
+          return []
+        }
+        const { record } = near
+        // the far record's own end where a panel shows it, so the position
+        // and the kept side are both in the spelling that record's row
+        // resolves
+        const mateEnd = far?.record.own ?? record.mate
+        const spans = spansMate(record, mateEnd)
+        const pair = pickRowPair(
+          rowsHolding(rows, record.own, near.layouts),
+          rowsHolding(
+            rows,
+            mateEnd,
+            (far ?? (spans ? near : undefined))?.layouts ??
+              near.layouts.map(() => NO_LAYOUT),
+          ),
+        )
+        if (!pair) {
+          return []
+        }
+        const [ownRow, mateRow] = pair
+        return (spans && ownRow.level === mateRow.level) ||
+          (offPanel(ownRow) > 0 && offPanel(mateRow) > 0) ||
+          isLevelPairMinimized(tracks, ownRow.level, mateRow.level)
+          ? []
+          : [
+              {
+                near: { record, level: ownRow.level, layout: ownRow.layout },
+                far: far?.record,
+                mateEnd,
+                farLevel: mateRow.level,
+                farLayout: mateRow.layout,
+              },
+            ]
+      })
+    : []
+}
+
+export type VariantJunction = ReturnType<typeof drawnVariantJunctions>[number]
+
+export function placeJunctionEnd(
+  rows: PlacedRows,
+  level: number,
+  end: JunctionEnd,
+  layout: LayoutRecord,
+) {
+  const placed = placeOnLevel(rows, level, end)
   if (!placed) {
     return undefined
   }
-  const { width } = layouts[level]!
-  const x = computeOverlayX(placed.x, width, layout)
-  return { x, reversed: placed.reversed, onRow: x >= 0 && x <= width }
-}
-
-// A panel keeps its whole contig as displayed regions, so another call on
-// the contig is placed in both rows, kilobases to either side of the
-// window. A line between two such ends crosses the view and marks nothing
-// the reader is looking at.
-export function drawnVariantJunctions(rows: JunctionRows): VariantJunction[] {
-  return connectedVariantJunctions(rows).filter(
-    ({ near, mateEnd, farLevel, farLayout }) => {
-      const p1 = placeJunctionEnd(
-        rows,
-        near.level,
-        near.record.own,
-        near.layout,
-      )
-      const p2 = placeJunctionEnd(rows, farLevel, mateEnd, farLayout)
-      return p1 && p2 && (p1.onRow || p2.onRow)
-    },
-  )
+  return {
+    x: computeOverlayX(placed.x, rows.layouts[level]!.width, layout),
+    reversed: placed.reversed,
+  }
 }

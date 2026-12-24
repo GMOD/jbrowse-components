@@ -2,12 +2,12 @@ import {
   OFFSCREEN_Y_SENTINEL,
   computeOverlayX,
   computeOverlayY,
-  findFeatureViewLevel,
   isOffscreenLayout,
   layoutUnknown,
   linksOwnReads,
   overlayLevel,
   makeOffscreenLayout,
+  pickRowPair,
   placeOnRow,
   inEveryRow,
 } from './util.ts'
@@ -172,42 +172,43 @@ describe('computeOverlayY', () => {
   })
 })
 
-describe('findFeatureViewLevel', () => {
-  // Stub views: bpToPx returns truthy only for refNames it owns.
-  const make = (refs: string[]) => ({
-    bpToPx: ({ refName }: { refName: string; coord: number }) =>
-      refs.includes(refName) ? { offsetPx: 0 } : undefined,
-  })
-  // rows that spell contigs the way the file does
-  const noAliases = [undefined, undefined]
+describe('pickRowPair', () => {
+  // each row's window by the bp at its left edge, at 1 bp per px
+  function rowsFor(lefts: number[], a: number, b: number) {
+    const ends = (bp: number) =>
+      lefts.map((left, level) => ({ level, x: bp - left, width: 1000 }))
+    return pickRowPair(ends(a), ends(b))?.map(end => end.level)
+  }
 
-  test('returns the first level whose view contains the feature refName', () => {
-    const views = [make(['chr1']), make(['chr2'])]
-    expect(findFeatureViewLevel(views, noAliases, 'chr2', 500)).toBe(1)
-  })
-
-  test('returns the lower index when both views contain the refName', () => {
-    const views = [make(['chr1', 'chr2']), make(['chr2'])]
-    expect(findFeatureViewLevel(views, noAliases, 'chr2', 500)).toBe(0)
+  test('an end goes to the row that shows it', () => {
+    expect(rowsFor([0, 50_000], 500, 50_500)).toEqual([0, 1])
+    expect(rowsFor([50_000, 0], 500, 50_500)).toEqual([1, 0])
+    expect(rowsFor([0, 20_000, 50_000], 500, 50_500)).toEqual([0, 2])
   })
 
-  test('returns undefined when no view contains the refName', () => {
-    const views = [make(['chr1']), make(['chr2'])]
-    expect(findFeatureViewLevel(views, noAliases, 'chrUn', 0)).toBeUndefined()
+  test('two rows on one window take an end each, the left one above', () => {
+    expect(rowsFor([0, 0], 300, 700)).toEqual([0, 1])
+    expect(rowsFor([0, 0], 700, 300)).toEqual([1, 0])
+    expect(rowsFor([0, 1e-7], 700, 300)).toEqual([1, 0])
+    expect(rowsFor([0, 0, 0], 300, 700)).toEqual([0, 1])
   })
 
-  // The rows are independently assembly-picked, so the file's spelling resolves
-  // differently on each. One shared resolver — row 0's, which is what this used
-  // to be handed — renames the name into row 0's namespace and then asks every
-  // other row about a contig it has never heard of.
-  test('each level resolves the refName against its own assembly', () => {
-    const views = [make(['chr1']), make(['sampleCtg'])]
-    const assemblies = [
-      { getCanonicalRefName2: (r: string) => (r === '1' ? 'chr1' : r) },
-      { getCanonicalRefName2: (r: string) => (r === '1' ? 'sampleCtg' : r) },
-    ]
-    expect(findFeatureViewLevel([views[1]!], [assemblies[1]!], '1', 0)).toBe(0)
-    expect(findFeatureViewLevel(views, assemblies, '1', 0)).toBe(0)
+  test('overlapping windows take the end nearer their middle', () => {
+    expect(rowsFor([0, 200], 500, 700)).toEqual([0, 1])
+    expect(rowsFor([200, 0], 500, 700)).toEqual([1, 0])
+  })
+
+  test('both ends stay in the one row that shows both', () => {
+    expect(rowsFor([0, 50_000], 300, 700)).toEqual([0, 0])
+  })
+
+  test('an end no row shows goes to the nearest window', () => {
+    expect(rowsFor([0, 50_000], 500, 3000)).toEqual([0, 0])
+    expect(rowsFor([0, 50_000], 500, 48_000)).toEqual([0, 1])
+  })
+
+  test('an end no row holds picks nothing', () => {
+    expect(pickRowPair([{ level: 0, x: 5, width: 1000 }], [])).toBeUndefined()
   })
 })
 

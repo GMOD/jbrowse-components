@@ -389,6 +389,11 @@ A spline takes the color its arc takes in the alignments track. The right end of
 the header, and the top of an SVG export, list the colors the view is drawing,
 the variant call under **Calls** and the splines under **Reads**.
 
+Each end is drawn from the panel that shows it. Where two panels both show both
+ends, as with a deletion or inversion inside one chromosome, each end takes its
+own panel and the connector crosses between them. An end outside every window
+goes to the panel nearest it.
+
 Inside one panel, a call whose glyph already spans both of its ends gets no
 curve, and neither do the reads of an alignments track with **View as pairs/link
 supplementary alignments** on.

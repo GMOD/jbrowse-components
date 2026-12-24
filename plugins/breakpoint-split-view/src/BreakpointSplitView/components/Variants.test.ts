@@ -3,6 +3,7 @@ import { junctionRecordOf } from '@jbrowse/core/util/svAlt'
 import { types } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
+import { makeOffscreenLayout } from '../util.ts'
 import { variantPaths } from './Variants.tsx'
 import { drawnVariantJunctions } from './connectedJunctions.ts'
 
@@ -31,14 +32,11 @@ function context(reversed = false) {
         [
           {
             record: junctionRecordOf(deletion),
-            level: 0,
-            layout: [99, 10, 100, 20],
-            clipLengthAtStartOfRead: 0,
+            layouts: [[99, 10, 100, 20]],
           },
         ],
       ],
     },
-    views: [{ bpToPx: ({ coord }: { coord: number }) => coord < 1000 }],
     tracks: [{ minimized: false, displays: [{}] }],
     layouts: [{ width: 1000 }],
     getX: (_level: number, _refName: string, coord: number) => ({
@@ -56,7 +54,7 @@ function oneRowContext(feature: SimpleFeature, layout: number[]) {
     match: {
       kind: 'variant',
       layoutMatches: [
-        [{ record: junctionRecordOf(feature), level: 0, layout }],
+        [{ record: junctionRecordOf(feature), layouts: [layout] }],
       ],
     },
   } as unknown as OverlayContext
@@ -109,16 +107,18 @@ function twoRowContext(nearLevel: number) {
         [
           {
             record: junctionRecordOf(deletion),
-            level: nearLevel,
-            layout: [99, 10, 100, 40],
+            layouts: [
+              [99, 10, 100, 40],
+              [99, 10, 100, 40],
+            ],
           },
         ],
       ],
     },
-    views: [0, 1].map(level => ({
-      bpToPx: ({ coord }: { coord: number }) =>
-        (coord < 300 ? nearLevel : 1 - nearLevel) === level,
-    })),
+    getX: (level: number, _refName: string, coord: number) =>
+      (coord < 300 ? nearLevel : 1 - nearLevel) === level
+        ? { x: coord, reversed: false }
+        : undefined,
     tracks: [
       { minimized: false, displays: [{}] },
       { minimized: false, displays: [{}] },
@@ -304,6 +304,12 @@ describe('a connector with an end on screen', () => {
     )
   const near = call('b', 1000, 'N]chr1:51001]')
   const far = call('m', 51_000, 'N]chr1:1001]')
+  const BOXES = [
+    [0, 10, 1, 40],
+    [0, 10, 1, 40],
+  ]
+  // the near end is in the upper row's window or beside it, the far end in the
+  // lower one's, and the other window lies far off either
   function ctxAt(nearX: number, farX: number) {
     return {
       ...context(),
@@ -311,19 +317,19 @@ describe('a connector with an end on screen', () => {
         kind: 'variant',
         layoutMatches: [
           [
-            { record: near, level: 0, layout: [0, 10, 1, 40] },
-            { record: far, level: 1, layout: [0, 10, 1, 40] },
+            { record: near, layouts: BOXES },
+            { record: far, layouts: BOXES },
           ],
         ],
       },
-      views: [0, 1].map(() => ({ bpToPx: () => true })),
       tracks: [
         { minimized: false, displays: [{}] },
         { minimized: false, displays: [{}] },
       ],
       layouts: [{ width: 1000 }, { width: 1000 }],
-      getX: (level: number) => ({
-        x: level === 0 ? nearX : farX,
+      getX: (level: number, _refName: string, coord: number) => ({
+        x:
+          coord < 10_000 ? nearX - level * 50_000 : farX + (1 - level) * 50_000,
         reversed: false,
       }),
       getY: (level: number) => level * 100,
@@ -342,5 +348,24 @@ describe('a connector with an end on screen', () => {
 
   test('is not drawn when both ends are off screen, even across the view', () => {
     expect(pathsOf(ctxAt(-4000, 5000))).toEqual([])
+  })
+
+  test('is not drawn when both ends are off screen in a display with no layout', () => {
+    const ctx = ctxAt(-4000, 5000)
+    const offscreen = makeOffscreenLayout(0, 1)
+    expect(
+      pathsOf({
+        ...ctx,
+        match: {
+          kind: 'variant',
+          layoutMatches: [
+            [
+              { record: near, layouts: [offscreen, offscreen] },
+              { record: far, layouts: [offscreen, offscreen] },
+            ],
+          ],
+        },
+      } as unknown as OverlayContext),
+    ).toEqual([])
   })
 })

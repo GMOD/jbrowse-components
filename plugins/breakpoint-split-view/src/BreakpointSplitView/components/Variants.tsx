@@ -98,7 +98,7 @@ export function variantPaths(
         tooltip: () =>
           buildPairTooltip(
             near.record,
-            far?.record ??
+            far ??
               assembleLocString({
                 refName: mateEnd.refName,
                 start: mateEnd.pos,

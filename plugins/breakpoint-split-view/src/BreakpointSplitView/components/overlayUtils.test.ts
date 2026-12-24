@@ -3,14 +3,18 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { types } from '@jbrowse/mobx-state-tree'
 import { waitFor } from '@testing-library/react'
 
-import { drawnConnections } from '../readChains.ts'
+import {
+  isOverlayConnection,
+  pickConnectionEntries,
+  placeConnections,
+} from '../readChains.ts'
 import {
   alignmentWidgetOpener,
   buildJunctionPath,
   chainHighlightRects,
 } from './overlayUtils.tsx'
 
-import type { ReadEntry } from '../readChains.ts'
+import type { ReadChain, ReadEntry } from '../readChains.ts'
 import type { ConnectorRow, LayoutRecord, OverlayLevel } from '../types.ts'
 import type { Feature } from '@jbrowse/core/util'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
@@ -104,7 +108,21 @@ describe('chainHighlightRects', () => {
   })
 })
 
-describe('drawnConnections', () => {
+describe('isOverlayConnection', () => {
+  function drawnConnections(
+    chains: ReadChain[],
+    entryLayouts: ReadonlyMap<ReadEntry, LayoutRecord>,
+    rows: ConnectorRow[],
+  ) {
+    const picks = pickConnectionEntries(chains, entryLayouts, {
+      layouts: rows.map(() => ({ width: 1000 })),
+      getX: (_level, _refName, x) => ({ x, reversed: false }),
+    })
+    return placeConnections(chains, entryLayouts, picks).filter(c =>
+      isOverlayConnection(c, rows),
+    )
+  }
+  let reads = 0
   const entry = (
     refName: string,
     strand: number,
@@ -117,7 +135,7 @@ describe('drawnConnections', () => {
     displayedRegionIndex: 0,
     refName,
     data: {
-      readKeys: [refName],
+      readKeys: [`read${reads++}`],
       readPositions: Uint32Array.from([100, 200]),
       readFlags: Uint16Array.from([0]),
       readStrands: Int8Array.from([strand]),
@@ -132,18 +150,14 @@ describe('drawnConnections', () => {
     isSplit = true,
     drawnRows = rows,
   ) =>
-    [
-      ...drawnConnections({
-        chains: pairs.map(([e1, e2]) => ({
-          entries: [e1, e2],
-          connections: [{ e1, e2, isSplit }],
-        })),
-        entryLayouts: new Map(
-          pairs.flat().map(e => [e, [0, 0, 0, 0] as LayoutRecord]),
-        ),
-        rows: drawnRows,
-      }),
-    ].map(c => c.kind)
+    drawnConnections(
+      pairs.map(([e1, e2]) => ({
+        entries: [e1, e2],
+        connections: [{ e1, e2, isSplit }],
+      })),
+      new Map(pairs.flat().map(e => [e, [0, 0, 0, 0] as LayoutRecord])),
+      drawnRows,
+    ).map(c => c.kind)
 
   test('a split junction takes its strands, on any pair of chromosomes', () => {
     expect(
@@ -193,15 +207,13 @@ describe('drawnConnections', () => {
   test('a read laid out in no row draws nothing', () => {
     const e1 = entry('chr1', 1, 0)
     const e2 = entry('chr2', 1, 1)
-    expect([
-      ...drawnConnections({
-        chains: [
-          { entries: [e1, e2], connections: [{ e1, e2, isSplit: true }] },
-        ],
-        entryLayouts: new Map([[e1, [0, 0, 0, 0] as LayoutRecord]]),
+    expect(
+      drawnConnections(
+        [{ entries: [e1, e2], connections: [{ e1, e2, isSplit: true }] }],
+        new Map([[e1, [0, 0, 0, 0] as LayoutRecord]]),
         rows,
-      }),
-    ]).toEqual([])
+      ),
+    ).toEqual([])
   })
 })
 

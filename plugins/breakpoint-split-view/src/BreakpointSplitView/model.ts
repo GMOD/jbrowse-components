@@ -41,15 +41,16 @@ import { drawnVariantJunctions } from './components/connectedJunctions.ts'
 import { breakpointSplitLaunchKeys } from './launchKeys.ts'
 import {
   buildReadChains,
-  drawnConnections,
+  isOverlayConnection,
   layoutReadChains,
+  pickConnectionEntries,
+  placeConnections,
   throughHiddenStyle,
 } from './readChains.ts'
 import { breakpointPageSubject } from './svgcomponents/pageSubject.ts'
 import {
   VIEW_DIVIDER_HEIGHT,
   computeOverlayY,
-  findFeatureViewLevel,
   layoutUnknown,
   linksOwnReads,
   featureLayoutIn,
@@ -64,12 +65,13 @@ import {
 import { getVariantJunctions } from './variantJunctions.ts'
 
 import type { VariantJunction } from './components/connectedJunctions.ts'
-import type { DrawnConnection, ReadChain } from './readChains.ts'
+import type { PlacedConnection, ReadChain } from './readChains.ts'
 import type {
   BreakpointSplitViewCommands,
   BreakpointSplitViewInitView,
   ConnectorRow,
   ExportSvgOptions,
+  LayoutMatch,
   LayoutRecord,
   OverlayLevel,
   OverlayHover,
@@ -499,7 +501,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         )
         return ({
           connection: { e1, e2, isSplit, hiddenSegmentsBetween },
-        }: DrawnConnection) =>
+        }: PlacedConnection) =>
           throughHiddenStyle(
             stylers[e1.level]!(e1, e2, isSplit, e1.refName !== e2.refName),
             hiddenSegmentsBetween,
@@ -574,39 +576,28 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         return { tracks, levels, layouts, getX, getY }
       },
 
+      /**
+       * #method
+       * Each junction's records with their rect in every row. A display that
+       * lays a record out nowhere gives it the off-screen rect, so its
+       * connector still draws, to the track's bottom edge.
+       */
       getMatchedFeaturesInLayout(
         trackConfigId: string,
         junctions: JunctionRecord[][],
-      ) {
+      ): LayoutMatch[][] {
         const tracks = this.getMatchedTracks(trackConfigId)
-        const { views } = self
-        return junctions.map(c =>
-          c
-            .map(record => {
-              for (const [level, track] of tracks.entries()) {
-                const layout = featureLayoutIn(track, record.id)
-                if (layout) {
-                  return { record, layout, level }
-                }
-              }
-              // No row in any track's layout: the display keeps none, so an
-              // off-display record lets the connection still draw to the bottom
-              // edge. bpToPx matches displayedRegions by exact refName, so the
-              // adapter's refName is canonicalized against each row's own
-              // assembly, or an aliased one (bedpe 'A' vs the view's 'ctgA')
-              // resolves to no level.
-              const { refName, start, end } = record
-              const level = findFeatureViewLevel(
-                views,
-                self.assemblies,
-                refName,
-                start,
-              )
-              return level === undefined || tracks.some(layoutUnknown)
-                ? undefined
-                : { record, layout: makeOffscreenLayout(start, end), level }
-            })
-            .filter(notEmpty),
+        return junctions.map(junction =>
+          junction.map(record => ({
+            record,
+            layouts: tracks.map(
+              track =>
+                featureLayoutIn(track, record.id) ??
+                (layoutUnknown(track)
+                  ? undefined
+                  : makeOffscreenLayout(record.start, record.end)),
+            ),
+          })),
         )
       },
 
@@ -685,29 +676,27 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         }
         return result
       },
-
-      /**
-       * #getter
-       * The alignment connectors the overlay draws, classified, keyed by
-       * trackId: what the overlay paints and the connection key lists.
-       */
-      get drawnConnectionsByTrack(): Map<string, DrawnConnection[]> {
-        const result = new Map<string, DrawnConnection[]>()
-        for (const [trackId, match] of this.overlayMatches) {
+    }))
+    .views(self => {
+      const connectionEntries = stableIdentityComputed(() => {
+        const result = new Map<
+          string,
+          ReturnType<typeof pickConnectionEntries>
+        >()
+        for (const [trackId, match] of self.overlayMatches) {
           if (match.kind === 'alignment') {
-            result.set(trackId, [
-              ...drawnConnections({
-                chains: match.chains,
-                entryLayouts: match.layouts,
-                rows: this.connectorRows(trackId),
-              }),
-            ])
+            result.set(
+              trackId,
+              pickConnectionEntries(
+                match.chains,
+                match.layouts,
+                self.getTrackOverlayData(trackId),
+              ),
+            )
           }
         }
         return result
-      },
-    }))
-    .views(self => {
+      })
       const drawn = stableIdentityComputed(() => {
         const result = new Map<string, VariantJunction[]>()
         for (const [trackId, match] of self.overlayMatches) {
@@ -716,7 +705,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
               trackId,
               drawnVariantJunctions({
                 match,
-                views: self.views,
                 assemblies: self.assemblies,
                 ...self.getTrackOverlayData(trackId),
               }),
@@ -726,6 +714,42 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         return result
       })
       return {
+        /**
+         * #getter
+         * Every alignment connection with both ends laid out in a row,
+         * classified, each end in the row it is drawn from, keyed by trackId.
+         */
+        get placedConnectionsByTrack(): Map<string, PlacedConnection[]> {
+          const result = new Map<string, PlacedConnection[]>()
+          for (const [trackId, picks] of connectionEntries.get()) {
+            const match = self.overlayMatches.get(trackId)
+            if (match?.kind === 'alignment') {
+              result.set(
+                trackId,
+                placeConnections(match.chains, match.layouts, picks),
+              )
+            }
+          }
+          return result
+        },
+
+        /**
+         * #getter
+         * The alignment connectors the overlay draws, keyed by trackId: what
+         * the overlay paints and the connection key lists.
+         */
+        get drawnConnectionsByTrack(): Map<string, PlacedConnection[]> {
+          const result = new Map<string, PlacedConnection[]>()
+          for (const [trackId, placed] of this.placedConnectionsByTrack) {
+            const rows = self.connectorRows(trackId)
+            result.set(
+              trackId,
+              placed.filter(c => isOverlayConnection(c, rows)),
+            )
+          }
+          return result
+        },
+
         /**
          * #getter
          * The variant junctions the overlay draws a connector for, keyed by
