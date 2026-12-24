@@ -9,12 +9,11 @@ tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Whole-genome alignments
 ---
 
-SyRI sorts the differences between two assembled genomes into types: inverted,
-translocated and duplicated regions, beside the ones that kept their order. The
-Columbia and Landsberg accessions of _Arabidopsis thaliana_ differ by an
-inversion of more than a megabase on chromosome 4, first seen under the
-microscope. We find it again with SyRI, then compare four more accessions to see
-which genome has it.
+SyRI compares two assembled genomes and labels each region as syntenic,
+inverted, translocated or duplicated. The Columbia and Landsberg accessions of
+_Arabidopsis thaliana_ differ by an inversion of more than a megabase on
+chromosome 4, first seen under the microscope. We find it with SyRI, then
+compare four more accessions to see which genome has it.
 
 <Figure caption="Chromosome 4 in Col-0 above and Ler below, SyRI regions colored by type. The crossed ribbon is the inversion." src="/img/syri/col_ler_chr4.png" />
 
@@ -54,9 +53,9 @@ pip install git+https://github.com/cmdcolin/syri2jbrowse
 
 TAIR10 for Columbia, and the chromosome-level assemblies of five more accessions
 from [Jiao and Schneeberger 2020](https://doi.org/10.1038/s41467-020-14779-y).
-The sessions below read a hosted copy of the SyRI results. To make your own
-copy, run the [build script](#reproduce-it-end-to-end), or follow the same
-commands on genomes of your own.
+The sessions below read a hosted copy of the SyRI results. The
+[build script](#reproduce-it-end-to-end) runs every step on these assemblies, or
+on yours.
 
 | What it is             | File                                                                                                                                                |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,8 +68,8 @@ commands on genomes of your own.
 
 ## Align a pair and run SyRI
 
-SyRI reads a whole-genome alignment of two chromosome-level assemblies whose
-homologous chromosomes share a name. For each pair:
+SyRI needs two chromosome-level assemblies whose homologous chromosomes share a
+name. For each pair:
 
 <!-- from: scripts/build_syri_synteny.sh -->
 
@@ -84,14 +83,18 @@ minimap2 -cx asm5 --eqx Col-0.fa Ler.fa >Col-0_Ler.aln.paf
 syri -c Col-0_Ler.aln.paf -r Col-0.fa -q Ler.fa -F P --prefix Col-0_Ler. --nc 5
 ```
 
-We run it on each accession against the one above it, the pairs plotsr stacks,
-and on each accession against Col-0.
+Run both on each accession against the one above it in the stack, and against
+Col-0.
 
 ## Turn SyRI's output into a JBrowse config
 
-syri2jbrowse takes plotsr's inputs: a genomes file listing each FASTA and its
-name in stack order, and one `--sr` per neighbouring pair. Each `--pair` adds an
-accession against Col-0:
+syri2jbrowse takes the inputs of
+[plotsr](https://github.com/schneebergerlab/plotsr), SyRI's plotting tool:
+
+- `--genomes`: each FASTA and its name, tab-separated, in stack order
+- `--sr`: one per neighbouring pair
+
+`--pair` adds an accession against Col-0.
 
 ```text title="genomes.txt"
 Col-0.fa	Col-0
@@ -112,15 +115,13 @@ syri2jbrowse --genomes genomes.txt -o . \
   --pair Col-0 Kyo Col-0_Kyo.syri.out --pair Col-0 Sha Col-0_Sha.syri.out
 ```
 
-syri2jbrowse writes `config.json`, the two files its tracks read, and a
-`.chrom.sizes` per accession. Open `config.json` in JBrowse Desktop with **File
-→ Session → Open config.json or .jbrowse file...**, or serve the folder and
+The output `config.json` already holds all six assemblies and the two tracks
+below. Open it in JBrowse Desktop with **File → Session → Open config.json or
+.jbrowse file...**, or serve the folder and
 [point a JBrowse Web at its config](/docs/config_guides/deploying#serve-a-config-apart-from-the-app).
-All six assemblies and both tracks below are already in it.
 
-The first track holds every region as a PAF record whose `syri` tag is its type
-and `color` tag plotsr's color for it. `attributeColumns` offers both on the
-palette button, and the `MultiWaySyntenyDisplay` entry sets up the
+The first track draws the ribbons. Its PAF has a region's type in the `syri` tag
+and plotsr's color in the `color` tag. `MultiWaySyntenyDisplay` sets up the
 [lanes](#every-accession-in-columbia-coordinates):
 
 ```json addtrack
@@ -154,11 +155,11 @@ palette button, and the `MultiWaySyntenyDisplay` entry sets up the
 }
 ```
 
-The second track places each accession's regions on Col-0, a BED row per region
-whose `name` is its type and whose `query` column names the accession. `rows`
-gives each accession a row, `encoding.color` maps the type to plotsr's colors in
-plotsr's order, and `disableGeneHeuristic` keeps the lanes from drawing it as
-Col-0's genes:
+The second track places each accession's regions on Col-0:
+
+- The BED file's `query` column is the accession, and `name` is the type.
+- `disableGeneHeuristic` keeps the lanes from drawing the regions as Col-0's
+  genes.
 
 ```json addtrack
 {
@@ -250,18 +251,19 @@ The session has these settings:
 }
 ```
 
-The session draws the figure at the top of the page. The grey marks along the
-edges of the band are regions whose other end is out of view, labelled with the
-chromosome it is on where there is room. `INVTR` and `INVDP` take the `TRANS`
-and `DUP` colors, as in plotsr, and types that share a color share a legend row.
+This is the figure at the top of the page.
+
+- Grey marks along the edges are regions whose other end is out of view, some
+  labelled with its chromosome.
+- `INVTR` (inverted translocation) and `INVDP` (inverted duplication) take the
+  `TRANS` and `DUP` colors, as in plotsr.
 
 ## Stack the accessions, one SyRI run per band
 
-The config opens on every accession stacked, each band drawing the SyRI run
-between the two genomes it joins. Like plotsr, `filter` hides regions under 10
-kb; the `length` filter also hides short syntenic regions, which plotsr keeps.
-Regions joining two chromosomes, which plotsr hides unless given `--itx`, stay
-as the long ribbons:
+The config opens on this stack, which differs from plotsr's in two ways:
+
+- `filter` hides every region under 10 kb. plotsr keeps the short syntenic ones.
+- The long ribbons join two chromosomes. plotsr hides them unless given `--itx`.
 
 ```json session config=test_data/syri/config.json
 {
@@ -303,9 +305,11 @@ as the long ribbons:
 
 ## Draw every accession as a lane under Columbia {#every-accession-in-columbia-coordinates}
 
-The `--pair` runs place every accession on Col-0. Open a linear genome view on
-Col-0 at `Chr4:1-6,000,000` and turn on **SyRI regions on Col-0, by genome** and
-**SyRI regions**, which opens as lanes:
+The `--pair` runs place every accession on Col-0:
+
+1. Open a linear genome view on Col-0 at `Chr4:1-6,000,000`.
+2. Turn on **SyRI regions on Col-0, by genome**.
+3. Turn on **SyRI regions**, which opens as lanes.
 
 ```json session config=test_data/syri/config.json
 {
@@ -334,29 +338,28 @@ Col-0 at `Chr4:1-6,000,000` and turn on **SyRI regions on Col-0, by genome** and
 }
 ```
 
-JBrowse places each lane by that accession's run against Col-0, and draws the
-band between two lanes from the run between those two accessions.
+A lane's position comes from its run against Col-0, and the band between two
+lanes from the run between those two accessions.
 
 <Figure caption="Col-0 chromosome 4, with a row of SyRI regions per accession above and the accessions as lanes below. Every row is orange (inverted) over the same stretch." src="/img/syri/col0_lanes.png" />
 
-Every accession is inverted against Col-0 over that stretch, so Col-0 is the one
-with the inversion.
+All five accessions are inverted against Col-0 there and not against each other,
+so Col-0 is the one with the inversion.
 
 ## Scale up to the 1001 Genomes Plus accessions
 
 The
 [Arabidopsis pangenome page](https://genomes.jbrowse.org/pangenomes/arabidopsis/)
-has SyRI regions for the 1001 Genomes Plus accessions on TAIR10. Open it, pick
-**Chr4 knob** from its **Examples**, and press **Open in JBrowse** for the rows
-over the chromosome 4 inversion. They are the **SyRI regions on TAIR10, one row
-per accession** track of the hosted
+has the same rows for the 1001 Genomes Plus accessions. Pick **Chr4 knob** from
+its **Examples** and press **Open in JBrowse**. The track is **SyRI regions on
+TAIR10, one row per accession**, from the hosted
 [Arabidopsis pangenome config](https://jbrowse.org/demos/arabidopsis_pangenome/config.json):
 
 <Figure caption="TAIR10 (Col-0) chromosome 4 with a row of SyRI regions per 1001 Genomes Plus accession. Almost every row is orange over the inversion." src="/img/syri/tair10_1001g.png" />
 
 ## Reproduce it end to end
 
-The script needs the tools under [Prerequisites](#prerequisites):
+The steps of the script:
 
 - Fetch the assemblies and keep the nuclear chromosomes, named `Chr1` to `Chr5`,
   since SyRI pairs chromosomes by name.
@@ -369,8 +372,8 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 bash build_syri_synteny.sh
 ```
 
-For genomes of your own, pass a rows file after the output directory, one
-`<name> [accession]` line per genome in stack order, the reference first. A
+For your own genomes, pass an output directory and a file with one
+`<name> [accession]` line per genome, in stack order, the reference first. A
 chromosome-level `<name>.fa` already in the output directory needs no accession.
 
 ```bash
