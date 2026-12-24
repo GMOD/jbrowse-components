@@ -73,10 +73,13 @@ npm install -g @jbrowse/cli@next
 
 The five RefSeq assemblies are those
 [listed in the Minigraph-Cactus tutorial](/docs/tutorials/pangenome_cactus#the-data).
-Download them, keep each chromosome as a FASTA with one sequence named `chr`,
-and load the strains and their genes into JBrowse
-[as described there](/docs/tutorials/pangenome_cactus#load-the-strains-and-their-genes).
-[The build script](#reproduce-it-end-to-end) does this too.
+Two steps of that page prepare them, and
+[the build script](#reproduce-it-end-to-end) does both:
+
+1. [Download each assembly](/docs/tutorials/pangenome_cactus#build-the-pangenome)
+   and keep its chromosome as `$strain.fa`, with the sequence named `chr`.
+2. [Load the strains and their genes](/docs/tutorials/pangenome_cactus#load-the-strains-and-their-genes)
+   into JBrowse.
 
 ## Build the graph
 
@@ -101,7 +104,7 @@ in_pggb() {
 }
 
 # -n: haplotype count
-# -c: mappings kept per segment; raise it along with -n
+# -c: mappings kept per segment, one fewer than -n
 # -p: minimum identity; -s: segment length
 # -V K12:10000: a VCF against the K12 path; -M: a MAF
 in_pggb pggb -i /data/all.fa.gz -o /data/pggb \
@@ -239,9 +242,19 @@ for strain in Sakai CFT073 NCTC86 IAI39; do
 done
 ```
 
-Run the first command on Minigraph-Cactus's graph too, which `cactus-pangenome`
-writes as `mc/ecoli.full.og` with `--odgi`, using its name for K12's sequence,
-`K12#0#chr`. One track then draws both:
+Measure the depth of Minigraph-Cactus's graph too, which `cactus-pangenome`
+writes as `mc/ecoli.full.og` when you add `--odgi`:
+
+```bash
+# K12#0#chr: the name of K12's sequence in that graph
+sed 's/^K12#1#chr/K12#0#chr/' depth_windows.bed > mc_windows.bed
+in_pggb odgi depth -i /data/mc/ecoli.full.og -b /data/mc_windows.bed |
+  awk -v OFS='\t' '$1 == "K12#0#chr" && $4 + 0 == $4 { print "chr", $2, $3, $4 }' |
+  sort -k1,1 -k2,2n > ecoli_cactus_depth.bedgraph
+bedGraphToBigWig ecoli_cactus_depth.bedgraph chrom.sizes ecoli_cactus_depth.bw
+```
+
+One track draws both graphs. It reads our hosted copies of the two files:
 
 ```json addtrack loc=chr:3,850,001-4,250,000
 {
@@ -314,8 +327,8 @@ pav, vs K12)**.
 Across the shaded 240 kb, pggb's graph has all five strains and
 Minigraph-Cactus's has four. The dips in both, near 4,070,000 and 4,090,000, are
 the genes _yihO_ to _yihT_ and the _frv_ genes, which CFT073 lacks. pggb's two
-peaks are _rrnC_ and _rrnB_, two copies of the ribosomal RNA genes, which it
-laid on top of each other.
+peaks run past the top of the axis, to 10. They are _rrnC_ and _rrnB_, two
+copies of the ribosomal RNA genes, which it laid on top of each other.
 
 ## Find every inversion with odgi untangle {#the-same-picture-read-out-of-the-graph}
 
@@ -394,15 +407,19 @@ tabix -C -p bed ecoli_pggb_untangle_rows.bed.gz
 
 Turn off the depth and presence, type `chr:1-4,641,652`, and turn on **pggb
 graph: untangle per strain (orientation, vs K12)**. For the lower panel, choose
-**Add → Dotplot view**, click **Manual**, set the X axis to K12 and the Y axis
-to IAI39, pick **pggb graph: synteny from the graph (odgi untangle)**, and click
-**Launch**.
+**Add → Dotplot view**, click **Manual**, set **X-axis assembly** to K12 and
+**Y-axis assembly** to IAI39, pick **pggb graph: synteny from the graph (odgi
+untangle)**, and click **Launch**.
 
 <Figure caption="Each strain's direction against K12 over the whole chromosome, and IAI39 against K12 as a dotplot. Each box color marks one stretch in both panels." src="/img/pangenome/pggb_untangle_inversion.png" links="Rows=pangenome/pggb_untangle_rows,Dotplot=pangenome/pggb_untangle_dotplot" />
 
 IAI39 has long inverted stretches, which the boxes mark, and the other strains
-have none. The one with the _yih_ genes, on the right, also moved: in the
-dotplot it is off the line that its neighbors are on.
+have none. In the dotplot:
+
+- **The green stretch turned around in place.** Its line fills the gap between
+  its neighbors.
+- **The purple, blue and teal stretches also moved.** They are off the line that
+  their neighbors are on. The teal one has the _yih_ genes.
 
 ## Load the variants and the alignment {#whole-genome-alignment-maf-projection}
 
@@ -527,6 +544,10 @@ gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
 }
 ```
 
+The config reads our hosted copy. For your own files, give `walksUri` in full,
+without `.walks.gz`: a relative one is read from the folder of JBrowse's
+`index.html`, not from that of `config.json`.
+
 Turn off the variants, type `chr:1,291,500-1,306,500`, and turn on **pggb graph
 (whole graph, by locus)** under the alignment.
 
@@ -541,8 +562,8 @@ has it, so you can leave K12's coordinates:
   to _ycbF_, and pick **Show → Show small sites** in the graph track's menu.
 - Right-click CFT073's 93 bp segment on the arc and pick **Open in CFT073**.
 - In the view that opens, turn on **pggb graph: strains as rows (wfmash)**.
-  CFT073 is now the top row, and each strain below it has the seven genes that
-  it lacks.
+  CFT073 is now the top row, and each strain below it has the seven genes,
+  _elfA_ to _ycbF_, that CFT073 lacks.
 
 <Video src="/media/pangenome/pggb_out_to_strain.mp4" caption="A segment of the graph opened on CFT073, and the other strains as rows below it." />
 
@@ -551,7 +572,7 @@ has it, so you can leave K12's coordinates:
 [`build_ecoli_pangenome_graph.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_ecoli_pangenome_graph.sh)
 runs every step above on pggb's graph, in about 20 minutes. It:
 
-- downloads the assemblies and builds the graph
+- downloads the assemblies and builds the graph, and a second one with minigraph
 - makes the rows, depth, presence, untangle, variant, alignment and graph tracks
 - downloads JBrowse and writes a `config.json` with these tracks, which opens on
   the _yih_ genes

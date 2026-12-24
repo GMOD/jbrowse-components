@@ -25,7 +25,7 @@ check_pggb() {
   # wfmash aligned every pair of strains
   [ "$(awk '{ print ($1 < $6 ? $1 " " $6 : $6 " " $1) }' ecoli_pggb_ava.paf | sort -u | wc -l)" = 10 ]
 
-  run_fence 'odgi depth -i'
+  run_fence '> ecoli_pggb_depth.bedgraph'
   run_fence 'odgi pav -i'
   # the whole genomes' published tracks, away from the cut ends
   for track in depth pav_Sakai pav_CFT073 pav_NCTC86; do
@@ -34,6 +34,15 @@ check_pggb() {
     awk -v t="$track" '{ n++; d = $1 - $2; if (d < 0.15 && d > -0.15) same++ }
       END { print t, n, same / n; exit !(n == 280 && same / n > 0.9) }' "$track.both"
   done
+
+  # this graph under Cactus's name for K12, in the Cactus image's odgi format
+  mkdir -p mc
+  sed 's/K12#1#chr/K12#0#chr/' pggb/*.smooth.final.gfa >mc/ecoli.full.gfa
+  docker run --rm -u "$(id -u):$(id -g)" -w /data -v "$PWD":/data \
+    quay.io/comparative-genomics-toolkit/cactus:v4.0.0 \
+    odgi build -g /data/mc/ecoli.full.gfa -o /data/mc/ecoli.full.og
+  run_fence 'mc/ecoli.full.og'
+  cmp ecoli_cactus_depth.bedgraph ecoli_pggb_depth.bedgraph
 
   run_fence 'odgi untangle -i'
   # IAI39 is reversed on the turned stretch, and no strain is anywhere else
