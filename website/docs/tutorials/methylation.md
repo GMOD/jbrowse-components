@@ -27,13 +27,13 @@ one person's reads show both states, here in the reference individual HG002.
   tally the calls and compare samples
 - [WhatsHap](https://whatshap.readthedocs.io/), for reads without an `HP` tag
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL whatshap -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,whatshap -->
 
 ```bash
 pip install whatshap
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL whatshap -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,whatshap -->
 
 ## The data
 
