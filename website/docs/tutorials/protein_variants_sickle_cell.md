@@ -11,11 +11,12 @@ tutorial_subcategory: Variants on protein structures
 ---
 
 Sickle cell disease comes from one base change in _HBB_, the gene for the β
-chain of hemoglobin. It turns a glutamate on the protein's surface into a
-valine. Once the hemoglobin gives up its oxygen, that valine sticks to the next
-molecule, and the molecules line up into fibers that bend red blood cells. We
-open the codon beside the crystal of sickle hemoglobin, then see which of 3,202
-sequenced people have the change.
+chain of hemoglobin, which turns a surface glutamate into a valine. Once the
+hemoglobin gives up its oxygen, that valine sticks to the next molecule, and the
+molecules line up into fibers that bend red blood cells.
+
+We open the codon beside the crystal, then see which of 3,202 sequenced people
+have the change.
 
 <Figure src="/img/protein/hbb_e6v.png" caption="The sickle codon above wild-type and sickle hemoglobin. Val6 (magenta) sits in a pocket of the next molecule (teal); wild-type Glu6 has no partner." />
 
@@ -27,9 +28,8 @@ sequenced people have the change.
 
 ## The data
 
-Nothing to download: the browser reads these files by URL.
-[Run the same steps on your own gene](#run-the-same-steps-on-your-own-gene)
-covers a gene and a callset of your own.
+For a gene and callset of your own, see
+[Run the same steps on your own gene](#run-the-same-steps-on-your-own-gene).
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -46,45 +46,49 @@ covers a gene and a callset of your own.
 ## Open HBB on the sickle codon
 
 The protein browser opens a gene, a structure and an alignment of related
-proteins as one linked session. Open it on _HBB_ residue 7 with structure 2HBS:
+proteins as linked views.
 
-- open
-  [genomes.jbrowse.org/protein-browser/?gene=HBB&ref=9606&residue=7&structure=2hbs](https://genomes.jbrowse.org/protein-browser/?gene=HBB&ref=9606&residue=7&structure=2hbs)
-  and click **Open in JBrowse ↗**
-- close the ClinVar and AlphaMissense tracks with the × on each track's label
-- type `chr11:5226956-5227046[rev]` into the location box. `[rev]` reads the
-  minus-strand gene left to right
-- click **Reset Zoom**, the circular arrow at the top right of the structure
-- pick **Use as reference row** on the `human_query` tip of the alignment's
-  tree, so a residue matching human draws as a dot
-- drag across codon 7, an `E`, in the genome view's ruler and pick **Highlight
-  region**. Click the link chip at the top of the band, pick **Edit label...**
-  and type `E6V`
+1. Open
+   [_HBB_ residue 7 with structure 2HBS](https://genomes.jbrowse.org/protein-browser/?gene=HBB&ref=9606&residue=7&structure=2hbs)
+   and click **Open in JBrowse ↗**.
+2. Close the ClinVar and AlphaMissense tracks with the × on each track's label.
+3. Type `chr11:5226956-5227046[rev]` into the location box. `[rev]` reads the
+   minus-strand gene left to right.
+4. Click **Reset Zoom**, the circular arrow at the top right of the structure.
+5. Click `human_query` in the alignment's tree and pick **Use as reference
+   row**. A residue matching human now draws as a dot.
+6. Drag across codon 7, an `E`, in the genome view's ruler and pick **Highlight
+   region**.
+7. Click the link chip at the top of the band, pick **Edit label...** and type
+   `E6V`.
 
-The transcript counts the first methionine, which the finished protein loses, so
-its residue 7 is the literature's Glu6. The highlight appears in all three
-views, labeled E6V on the gene and in the alignment and Val6 on the crystal.
-Hovering the codon shows both letters in the protein view's header: glutamate in
-the genome, valine in the crystal.
+Codon 7 is the literature's Glu6: the transcript counts the first methionine,
+which the finished protein loses.
+
+The highlight appears in all three views. Hover the codon, and the protein
+view's header shows E in the transcript and V in the crystal.
 
 <Figure src="/img/protein/hbb_codon_hover.png" caption="The sickle codon in three views: codon 7 on the gene, column 7 of the alignment, and Val6 in the crystal of hemoglobin S." />
 
 ## Find the pocket valine 6 fills
 
-The crystal holds two hemoglobin molecules, which shows how sickle fibers form.
-In the protein view's menu, pick **Assembly → Deposited model (every chain)** to
-draw both, then click **Reset Zoom**.
+The crystal holds two hemoglobin molecules. Their contact shows how sickle
+fibers form.
 
-Every β chain has a valine 6, so the label's residue appears several times. Look
-for the one where the two molecules touch: valine 6 of chain H fills a pocket
-between Phe85 and Leu88 of chain B, as panel C of the first figure shows.
-Glutamate carries a charge and does not fit there, so wild-type hemoglobin stays
+1. In the protein view's menu, pick **Assembly → Deposited model (every
+   chain)**, then click **Reset Zoom**.
+2. Every β chain has a valine 6. Find the one where the two molecules touch:
+   valine 6 of chain H, in a pocket between Phe85 and Leu88 of chain B (panel C
+   of the first figure).
+
+Glutamate is charged and does not fit the pocket, so wild-type hemoglobin stays
 apart.
 
 ## See who has the variant
 
 The 1000 Genomes callset is a VCF with a column per person, which JBrowse draws
-as a row per person. We cut a slice of it around _HBB_:
+as a row per person. We cut a slice around _HBB_ and host it, so you can skip
+this command:
 
 <!-- from: scripts/build_hbb_1000g_slice.sh -->
 
@@ -124,16 +128,18 @@ from pasted JSON**, paste this and press **Submit**:
 }
 ```
 
-The sickle variant is the T>A record at `chr11:5,227,002`, under codon 7. Turn
-off **Highlights → Show highlights in all views** in the genome view's menu,
-since the band tints the genotypes. Right-click the variant's record, above the
-genotypes, and pick **Sort rows by genotype here**, which gathers the people who
-have it. At 3,202 rows the block is a few pixels tall, so in the track menu pick
-**Row height → Custom...** and enter `2`.
+The sickle variant is the T>A record at `chr11:5,227,002`, under codon 7.
+
+1. In the genome view's menu, turn off **Highlights → Show highlights in all
+   views**, since the band tints the genotypes.
+2. Right-click the variant's record, above the genotypes, and pick **Sort rows
+   by genotype here**. The people who have it move to the top.
+3. In the track menu, pick **Row height → Custom...** and enter `2`. With all
+   3,202 rows fitted to the track, the sorted block is a few pixels tall.
 
 <Figure src="/img/protein/hbb_1000_genomes.png" caption="1000 Genomes genotypes sorted at the sickle variant, one row per person. Light blue is one copy, dark blue two." />
 
-<Tour name="protein_variants/sort_by_sickle_genotype" caption="Sort the genomes at the sickle variant yourself, with each menu pointed out in JBrowse." />
+<Tour name="protein_variants/sort_by_sickle_genotype" caption="Sort the genomes at the sickle variant in JBrowse, with each menu pointed out." />
 
 Nearly everyone with the allele has one copy. The red bars above the genotypes
 are large deletions in the same callset.
@@ -141,12 +147,12 @@ are large deletions in the same callset.
 ## Run the same steps on your own gene
 
 - The protein browser opens any gene of a species genomes.jbrowse.org hosts with
-  NCBI annotation. [](/docs/tutorials/genomes_proteins) covers its options.
+  NCBI annotation: [](/docs/tutorials/genomes_proteins).
 - **Protein view...** under **Launch** in a gene's right-click menu takes a PDB
   or mmCIF file of your own on its **Your file or URL** tab.
 - Any multi-sample VCF, bgzipped and tabix-indexed, loads like the 1000 Genomes
-  track above. [](/docs/tutorials/protein_variants_dog_myelopathy) slices one
-  gene out of a large callset and groups the rows by a sample sheet.
+  track. [](/docs/tutorials/protein_variants_dog_myelopathy) also groups the
+  rows by a sample sheet.
 
 ## See also
 
