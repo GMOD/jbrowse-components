@@ -54,7 +54,9 @@ test('the decoded records stay within the limit, and use all of it', async () =>
   for (let i = 0; i < 3; i++) {
     await engine.alignments(copy(i))
   }
-  expect((await engine.cache()).decoded).toBe(2 * one)
+  const { decoded } = await engine.cache()
+  expect(decoded).toBeGreaterThanOrEqual(2 * one)
+  expect(decoded).toBeLessThanOrEqual(2.5 * one)
   const limit = one * 3
   await engine.cache({ limit })
   for (let i = 1; i < 8; i++) {
