@@ -3263,7 +3263,7 @@ test('a link mark sends its far foot as a locus, its stroke width as the size sc
       x2: { refName: 'mate.refName', pos: 'mate.start' },
       size: { field: 'score', scale: 'log', range: [1, 8] },
     },
-    lanes: ['row', 'size', 'x2Ref', 'index'],
+    lanes: ['row', 'size', 'x2Ref'],
     transform: [{ type: 'mate' }],
   })
   expect(display.markList.map(m => m.pass.id)).toEqual(['link#0'])
@@ -3274,7 +3274,7 @@ test('a link mark sends its far foot as a locus, its stroke width as the size sc
   ]).createDisplay().display
   expect(plain.rpcProps().layers[0]).toMatchObject({
     encoding: { x2: 'mate.start' },
-    lanes: ['row', 'x2Ref', 'index'],
+    lanes: ['row', 'x2Ref'],
   })
   expect(plain.markSizes).toEqual([3])
   expect(plain.markEntries[0]).toMatchObject({

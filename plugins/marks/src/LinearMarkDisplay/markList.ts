@@ -166,9 +166,9 @@ export interface MarkRenderState extends MarkFrame {
 export interface LensedMark<R, S extends MarkFrame> extends Mark<R, S> {
   markIndex: number
   /**
-   * How the mark answers a hover: its layer's hit index, its rows, or for a
-   * linear line its rows and the segment each instance draws back to the one
-   * before it, which may cross a gap no instance's span meets.
+   * How the mark answers a hover: its layer's hit index, its rows, every
+   * instance, or for a linear line its rows and the segment each instance draws
+   * back to the one before it, which may cross a gap no instance's span meets.
    */
   hitBy: MarkSpec['hit'] | 'segments'
 }

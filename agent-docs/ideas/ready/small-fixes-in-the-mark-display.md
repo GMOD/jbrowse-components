@@ -25,14 +25,6 @@ region is dropped where a rect draws in both. Keying a foot by the region it
 places in also has to answer a record fetched into a region its near foot is
 outside of, which would then draw a curve from off that region's edge.
 
-## A link's hover searches every loaded link
-
-A link spans the view, so `nearestMarkHit` asks its Flatbush with no bp bound and
-gets every instance back to sort: 14.8 ms a pointer move at 100,000 links, where
-asking each instance in turn takes 2.7 ms. The index costs the worker 7.9 ms and
-3.84 MB a fetch. A `hit` kind in `MARK_SPECS` that walks the instances drops the
-`index` lane from the link, which ADR-196 kept without measuring it.
-
 ## An arc over the screen from two regions off it is missing from the key
 
 `scanChunk` (`keyOnScreen.ts`) keys a link across regions by its feet, so one

@@ -65,12 +65,13 @@ export interface MarkSpec {
   /**
    * How the mark answers a hover: `index` searches a spatial index the worker
    * builds over its instances, `rows` finds them by the row they stand in and
-   * their bp, and `false` answers none. Only `index` asks the worker for a
-   * lane. A mark standing between `x` and `x2` in one row answers by rows; a
-   * point keeps the index, since a scatter crowds a bp window with values the
-   * index prunes, and a link spans rows.
+   * their bp, `every` asks each instance, and `false` answers none. Only
+   * `index` asks the worker for a lane. A mark standing between `x` and `x2` in
+   * one row answers by rows; a point keeps the index, since a scatter crowds a
+   * bp window with values the index prunes; a link draws over the whole view,
+   * so no bp window prunes one.
    */
-  readonly hit: 'index' | 'rows' | false
+  readonly hit: 'index' | 'rows' | 'every' | false
   /**
    * Whether the mark's `x2` may lie on another sequence, and so asks for the
    * lane naming which.
@@ -150,7 +151,7 @@ export const MARK_SPECS = {
   link: {
     channels: ['y', 'row', 'color', 'strokeWidth'],
     value: 'optional',
-    hit: 'index',
+    hit: 'every',
     farFoot: true,
     px: 'strokeWidth',
     defaultPx: DEFAULT_LINK_STROKE_PX,
