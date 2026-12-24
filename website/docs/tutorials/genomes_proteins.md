@@ -29,12 +29,14 @@ Nothing to download: the page fetches each gene's data when you open it.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                           | File                                                                                                                                                                                   |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The p53 DNA-binding core on DNA, PDB 3KMD            | [3KMD.cif](https://files.rcsb.org/download/3KMD.cif)                                                                                                                                   |
-| A p53 peptide bound to MDM2, PDB 1YCR                | [1YCR.cif](https://files.rcsb.org/download/1YCR.cif)                                                                                                                                   |
-| The core on DNA, wild type (5MG7) and R273H (7B49)   | [5MG7.cif](https://files.rcsb.org/download/5MG7.cif)<br>[7B49.cif](https://files.rcsb.org/download/7B49.cif)                                                                           |
-| Predicted structures, protein families and orthologs | [AlphaFold DB](https://alphafold.ebi.ac.uk/)<br>[InterPro](https://www.ebi.ac.uk/interpro/)<br>[NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/rest-api/) |
+| What it is                                                    | File                                                                                                                                                                                   |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The p53 DNA-binding core on DNA, PDB 3KMD                     | [3KMD.cif](https://files.rcsb.org/download/3KMD.cif)                                                                                                                                   |
+| A p53 peptide bound to MDM2, PDB 1YCR                         | [1YCR.cif](https://files.rcsb.org/download/1YCR.cif)                                                                                                                                   |
+| The core on DNA, wild type (5MG7) and R273H (7B49)            | [5MG7.cif](https://files.rcsb.org/download/5MG7.cif)<br>[7B49.cif](https://files.rcsb.org/download/7B49.cif)                                                                           |
+| The p53 core without DNA, PDB 2XWR                            | [2XWR.cif](https://files.rcsb.org/download/2XWR.cif)                                                                                                                                   |
+| CRISPR scan of _TP53_ missense changes, from Funk et al. 2025 | [TP53.sge.missense.bedGraph.gz](https://jbrowse.org/demos/tp53_sge/TP53.sge.missense.bedGraph.gz)                                                                                      |
+| Predicted structures, protein families and orthologs          | [AlphaFold DB](https://alphafold.ebi.ac.uk/)<br>[InterPro](https://www.ebi.ac.uk/interpro/)<br>[NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/rest-api/) |
 
 </details>
 
@@ -63,11 +65,11 @@ its column in the alignment, and hovering either of those lights up the codon.
 
 - **On the structure**, Arg248 reaches into the DNA, so a change here removes a
   contact p53 uses to bind its target genes.
-- **In the alignment**, nearly every relative has arginine in that column.
+- **In the alignment**, most relatives have arginine in that column.
 - **On the gene**, ClinVar's pathogenic records crowd the exons that encode the
   DNA-binding core and thin out at both ends.
 
-<Video src="/media/proteins/variant_to_residue.mp4" caption="The single-base missense changes at codon 248 beside the p53 core. Hovering the codon marks residue 248 in the fold." />
+<Video src="/media/proteins/variant_to_residue.mp4" caption="The single-base missense changes at codon 248 beside the p53 core without DNA (PDB 2XWR). Hovering the codon marks residue 248 in the fold." />
 
 ## Open p53 bound to another protein
 
@@ -119,10 +121,12 @@ which one change, arginine 197 to leucine, is linked to seedless grapes; NCBI
 and the browser call it _MADS5_
 ([Royo et al. 2018](https://doi.org/10.1104/pp.18.00259)).
 [Focus the protein browser on residue 197](https://genomes.jbrowse.org/protein-browser/?gene=AGL11&ref=29760&residue=197)
-and click **Open in JBrowse ↗**. The model opens colored by AlphaFold's
-confidence: dark blue is very high, light blue confident, yellow low and orange
-very low. The yellow and orange parts have no reliable shape, so a residue's
-position there means little.
+and click **Open in JBrowse ↗**. The alignment opens at its first column, so
+drag the shaded box in the strip above it to the right end to reach the
+highlighted residue 197. The model opens colored by AlphaFold's confidence: dark
+blue is very high, light blue confident, yellow low and orange very low. The
+yellow and orange parts have no reliable shape, so a residue's position there
+means little.
 
 <Figure src="/img/protein/agl11_codon_hover.png" caption="VviAGL11 codon 197 on the gene, in its alignment, and on the AlphaFold model, where confidence falls from blue to orange." />
 
@@ -146,8 +150,10 @@ Sultanina, while the reference genome, Pinot Noir, codes arginine.
 
 ## Citations
 
-- [_Proteins in the Genome Browser_](https://doi.org/10.1016/j.jmb.2026.169645)
-  (_Journal of Molecular Biology_, 2026)
+- Diesh et al. (2026).
+  [Proteins in the Genome Browser: Integration of Phylogenies, Alignments, and Structures With Nucleotide-level Evidence in JBrowse 2](https://doi.org/10.1016/j.jmb.2026.169645)
+- Funk et al. (2025).
+  [Deep CRISPR mutagenesis characterizes the functional diversity of TP53 mutations](https://doi.org/10.1038/s41588-024-02039-4)
 - Kussie et al. (1996).
   [Structure of the MDM2 oncoprotein bound to the p53 tumor suppressor transactivation domain](https://doi.org/10.1126/science.274.5289.948)
 - Royo et al. (2018).
