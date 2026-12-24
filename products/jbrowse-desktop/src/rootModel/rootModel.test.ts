@@ -206,8 +206,32 @@ test('flushSession reports a failed save rather than rejecting', async () => {
   mockInvokeIpc.mockRejectedValue(new Error('no space left on device'))
   const root = createRootModel()
 
-  await expect(root.flushSession()).resolves.toBeUndefined()
+  await expect(root.flushSession()).resolves.toBe(false)
   expect(root.session!.snackbarMessages.length).toBe(1)
+})
+
+test('Return to start screen stays in a session it could not save', async () => {
+  const root = createRootModel()
+  const goToStartScreen = jest.fn()
+  root.setReturnToStartScreenCallback(goToStartScreen)
+  const item = root
+    .menus()
+    .find(m => m.label === 'File')!
+    .menuItems()
+    .find(m => 'label' in m && m.label === 'Return to start screen')
+  if (!item || !('onClick' in item)) {
+    throw new Error('no clickable Return to start screen item')
+  }
+
+  mockInvokeIpc.mockRejectedValue(new Error('no space left on device'))
+  item.onClick()
+  await jest.advanceTimersByTimeAsync(0)
+  expect(goToStartScreen).not.toHaveBeenCalled()
+
+  mockInvokeIpc.mockResolvedValue(undefined)
+  item.onClick()
+  await jest.advanceTimersByTimeAsync(0)
+  expect(goToStartScreen).toHaveBeenCalledTimes(1)
 })
 
 // The native Help menu is macOS-only, so on Windows and Linux this menu is the
