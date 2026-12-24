@@ -41,7 +41,7 @@ Each chain block can open the pair of genomes it aligns:
   window. Unticked, both panels frame the whole block, here all of chromosome 11
 - click **Replace current view**
 - in the hs1 panel, which opens empty, click **Open track selector** and turn on
-  **NCBI RefSeq - RefSeq All**
+  **NCBI RefSeq - RefSeq All**, first clearing any text left in the filter box
 
 <Video src="/media/synteny/liftover_launch.mp4" caption="Launching from a chain block on the hg38 to hs1 liftOver track at TNNT3: the right-click menu, the framing dialog, and Replace current view." />
 
@@ -136,7 +136,7 @@ they share it:
 
 - open
   [hg38 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/hg38/)
-  and, under **Pairwise alignments**, turn on **hg38 vs 242 genomes (liftOver,
+  and, under **Pairwise alignments**, turn on **hg38 vs 243 genomes (liftOver,
   multi-way)**
 - type `chr11:1,822,626-2,024,102` into the location box
 - in the track menu, pick **Lanes → Choose lanes...** and click **Untick shown**
@@ -172,9 +172,9 @@ track includes other laboratory and wild-derived strains:
   _Nnt_
 - in **Lanes → Choose lanes...**, click **Untick shown**, type `mouse` into the
   filter box and click **Tick shown**
-- untick mm9 and mm10, which are older C57BL/6J references, and the extra
-  assemblies of 129S1, NOD and the Southeastern Asian mouse, then click **Draw
-  these lanes**
+- untick mm9 and mm10 (older C57BL/6J references), the 2016 assemblies of 129S1
+  and NOD, and the 2016 and T2T assemblies of the Southeastern Asian mouse
+- click **Draw these lanes**, then drag the **C57BL_6J T2T** lane to the top
 - turn off **Show → Show gene labels**, since the RefSeq track above names the
   gene
 
