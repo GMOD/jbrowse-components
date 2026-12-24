@@ -29,12 +29,14 @@ export async function fetchTrackDbFile(
   trackDbLoc: HubLocation,
   pluginManager: PluginManager,
 ) {
-  const { text, unreadIncludes } = await expandIncludes(
-    await openLocation(trackDbLoc, pluginManager).readFile('utf8'),
-    hubBaseUrl(trackDbLoc),
+  const text = await openLocation(trackDbLoc, pluginManager).readFile('utf8')
+  const { parsed, unreadIncludes } = await parseWithIncludes(
+    text,
+    trackDbLoc,
     pluginManager,
+    expanded => new TrackDbFile(expanded),
   )
-  return { trackDb: new TrackDbFile(text), unreadIncludes }
+  return { trackDb: parsed, unreadIncludes }
 }
 
 export interface UnreadInclude {
@@ -42,35 +44,85 @@ export interface UnreadInclude {
   error: unknown
 }
 
+interface ExpandedLine {
+  line: string
+  // set on an include line that was read
+  include?: { path: string; text: string }
+  unreadIncludes: UnreadInclude[]
+}
+
+function joinLines(
+  lines: ExpandedLine[],
+  isKept: (line: ExpandedLine) => boolean = () => true,
+) {
+  return lines
+    .map(l => (l.include && isKept(l) ? l.include.text : l.line))
+    .join('\n')
+}
+
 /**
- * A trackDb's text with each `include` line replaced by the file it names, as
+ * Parses a hub file with its includes expanded. When the whole does not parse,
+ * the includes are added one at a time to the text without them, and those that
+ * stop it parsing are left out and reported with the unread ones. Throws only
+ * when the text does not parse without its includes.
+ */
+export async function parseWithIncludes<T>(
+  text: string,
+  loc: HubLocation,
+  pluginManager: PluginManager,
+  parse: (text: string) => T,
+): Promise<{ parsed: T; unreadIncludes: UnreadInclude[] }> {
+  const url = hubBaseUrl(loc)
+  const lines = await expandLines(text, url, pluginManager, new Set([url]))
+  const unreadIncludes = lines.flatMap(l => l.unreadIncludes)
+  try {
+    return { parsed: parse(joinLines(lines)), unreadIncludes }
+  } catch {
+    const kept = new Set<ExpandedLine>()
+    let parsed = parse(joinLines(lines, l => kept.has(l)))
+    for (const line of lines) {
+      if (line.include) {
+        kept.add(line)
+        try {
+          parsed = parse(joinLines(lines, l => kept.has(l)))
+        } catch (error) {
+          kept.delete(line)
+          unreadIncludes.push({ path: line.include.path, error })
+        }
+      }
+    }
+    return { parsed, unreadIncludes }
+  }
+}
+
+/**
+ * A trackDb's lines, each `include` with the text of the file it names, as
  * UCSC's trackDbFromOpenRa reads them: the path is relative to the file holding
  * the line, and a line inside a track stanza is not an include. The included
  * tracks' own files stay relative to the trackDb the genome names. A file is
  * read once however many lines name it, which also ends a cycle.
  */
-export async function expandIncludes(
+async function expandLines(
   text: string,
   fileUrl: string,
   pluginManager: PluginManager,
-  seen = new Set([fileUrl]),
-): Promise<{ text: string; unreadIncludes: UnreadInclude[] }> {
+  seen: Set<string>,
+): Promise<ExpandedLine[]> {
   let inTrack = false
-  const parts = await Promise.all(
+  return Promise.all(
     text.split(/\r?\n/).map(async line => {
       inTrack = line.trim() !== '' && (inTrack || /^\s*track\s/.test(line))
       const path = inTrack
         ? undefined
         : /^\s*include\s+(["']?)(.+?)\1(?:\s|$)/.exec(line)?.[2]
       return path === undefined
-        ? { text: line, unreadIncludes: [] }
-        : await readInclude(path, fileUrl, pluginManager, seen)
+        ? { line, unreadIncludes: [] }
+        : {
+            line,
+            ...(await readInclude(path, fileUrl, pluginManager, seen)),
+          }
     }),
   )
-  return {
-    text: parts.map(part => part.text).join('\n'),
-    unreadIncludes: parts.flatMap(part => part.unreadIncludes),
-  }
 }
 
 async function readInclude(
@@ -83,18 +135,21 @@ async function readInclude(
     const loc = makeLocFromUri(path, parentUrl)
     const url = hubBaseUrl(loc)
     if (seen.has(url)) {
-      return { text: '', unreadIncludes: [] }
+      return { unreadIncludes: [] }
     }
     seen.add(url)
-    const included = await expandIncludes(
+    const lines = await expandLines(
       await openLocation(loc, pluginManager).readFile('utf8'),
       url,
       pluginManager,
       seen,
     )
-    return { ...included, text: `\n${included.text}\n` }
+    return {
+      include: { path, text: `\n${joinLines(lines)}\n` },
+      unreadIncludes: lines.flatMap(l => l.unreadIncludes),
+    }
   } catch (error) {
-    return { text: '', unreadIncludes: [{ path, error }] }
+    return { unreadIncludes: [{ path, error }] }
   }
 }
 

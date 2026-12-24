@@ -545,6 +545,10 @@ describe("a JBrowse 2 hub's gene search", () => {
       hits: ['a'],
       indexCount: 1,
     })
+    expect(await search(session, 'asmB')).toEqual({
+      hits: ['b'],
+      indexCount: 1,
+    })
   })
 
   it('answers from its other indexes when one has a type this site lacks', async () => {
@@ -650,6 +654,56 @@ describe('a UCSC hub', () => {
           'Loaded data from these assemblies: good (1 track). Could not read these included files: missing.txt, file:///etc/hosts',
         level: 'warning',
       }),
+    ])
+  })
+
+  const htmlPage =
+    '<!DOCTYPE html>\n<html>\n\n<body class="x">\nNot found\n</body>\n</html>'
+
+  it('leaves out an include that stops its genome parsing and loads the rest', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    serveUcscHub(
+      'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
+    )
+    files[`${HUB}good/trackDb.txt`] =
+      `include page.txt\ninclude first.txt\ninclude repeat.txt\ninclude last.txt\n\n${trackDb('own')}`
+    files[`${HUB}good/page.txt`] = htmlPage
+    files[`${HUB}good/first.txt`] = trackDb('first')
+    files[`${HUB}good/repeat.txt`] = trackDb('own')
+    files[`${HUB}good/last.txt`] = trackDb('last')
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([
+      `${HUB}good/first.bb`,
+      `${HUB}good/last.bb`,
+      `${HUB}good/own.bb`,
+    ])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (3 tracks). Could not read these included files: page.txt, repeat.txt',
+    ])
+    expect(mockReads).toHaveLength(new Set(mockReads).size)
+  })
+
+  it('leaves an include that does not parse out of a single-file hub', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    files[`${HUB}hub.txt`] = [
+      'hub myHub\nshortLabel My Hub\nlongLabel x\nuseOneFile on\nemail hub@example.com',
+      'genome good\ntwoBitPath good.2bit',
+      'include page.txt',
+      trackDb('own'),
+    ].join('\n\n')
+    files[`${HUB}page.txt`] = htmlPage
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session), { silent: true })
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([`${HUB}own.bb`])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (1 track). Could not read these included files: page.txt',
     ])
   })
 

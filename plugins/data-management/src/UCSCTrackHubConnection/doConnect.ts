@@ -13,12 +13,12 @@ import { isAlive } from '@jbrowse/mobx-state-tree'
 import { generateAssembly } from './generateAssembly.ts'
 import { generateTracks } from './ucscTrackHub.ts'
 import {
-  expandIncludes,
   fetchGenomesFile,
   fetchTrackDbFile,
   formatHubLoadSummary,
   hubBaseUrl,
   makeLocFromUri,
+  parseWithIncludes,
 } from './util.ts'
 
 import type { ConnectionDoConnectArg } from '../lazyConnect.ts'
@@ -102,15 +102,16 @@ async function connectSingleFileHub(
 ) {
   const { pluginManager } = getEnv(self)
   const session = getSession(self)
-  const { text, unreadIncludes } = await expandIncludes(
+  const { parsed, unreadIncludes } = await parseWithIncludes(
     hubFileText,
-    hubBaseUrl(hubFileLocation),
+    hubFileLocation,
     pluginManager,
+    text => new SingleFileHub(text),
   )
   if (!isAlive(self)) {
     return
   }
-  const { genome, tracks: trackDb } = new SingleFileHub(text)
+  const { genome, tracks: trackDb } = parsed
   const genomeName = genome.name!
   if (!canAttach(session, genome, genomeName)) {
     // the hub's single genome isn't present and can't be added, so its tracks
