@@ -14,7 +14,7 @@ genes, with nothing to convert. We annotate _Escherichia coli_ O157:H7 Sakai, an
 outbreak strain whose toxin genes sit partly on its chromosome and partly on a
 plasmid, then look up a gene, check its protein, and draw the plasmid as a ring.
 
-<Figure src="/img/prokka_genbank/po157_ring.png" caption="Plasmid pO157 with Prokka's genes. The enterohemolysin operon, hlyC to hlyD, is at about three o'clock." />
+<Figure src="/img/prokka_genbank/po157_ring.png" caption="Plasmid pO157 with Prokka's genes. The enterohemolysin operon, hlyC to hlyD, runs from two to three o'clock." />
 
 ## Prerequisites
 
@@ -102,7 +102,9 @@ are rings, here the chromosome and both plasmids, since Prokka writes every
 record as linear. On your own assembly, Flye's `assembly_info.txt` marks each
 circular contig `Y`. The add-genome form has no field for `circularRefNames`, so
 in JBrowse Desktop the assembly loads from a
-[CLI-built config.json](/docs/user_guides/desktop#open-a-folder-the-jbrowse-cli-built):
+[CLI-built config.json](/docs/user_guides/desktop#open-a-folder-the-jbrowse-cli-built),
+and JBrowse Web opens the same folder
+[from a web server](/docs/config_guides/deploying#serve-a-config-apart-from-the-app):
 
 ```json addassembly
 {
@@ -201,10 +203,10 @@ program or a collaborator. Type `NC_002128.1` into a linear view's location box
 to show the whole plasmid, then choose **Save track data...** in the gene
 track's menu and pick **GenBank**. The file holds one record over the plasmid,
 written circular because the assembly lists it in `circularRefNames`, with the
-`source` feature and each CDS's qualifiers as Prokka wrote them. The `LOCUS`
-date is a fixed placeholder, and `Genus species` and `strain` are Prokka's
-placeholders; its `--genus`, `--species` and `--strain` options fill them in.
-The file begins:
+`source` feature and each CDS's qualifiers as Prokka wrote them, plus a `/label`
+JBrowse adds from the feature's name. The `LOCUS` date is a fixed placeholder,
+and `Genus species` and `strain` are Prokka's placeholders; its `--genus`,
+`--species` and `--strain` options fill them in. The file begins:
 
 ```text
 LOCUS       NC_002128.1            92721 bp    DNA     circular UNK 10-JAN-1970
