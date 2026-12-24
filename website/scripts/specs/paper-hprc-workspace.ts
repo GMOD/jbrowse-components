@@ -97,7 +97,6 @@ const session = (
 const gates = {
   readySelector: BOTH_READY,
   readyTimeout: 240000,
-  tooltip: 'hide',
 } as const
 
 const CALLOUT_FONT = 18

@@ -155,7 +155,6 @@ export const paperCohortSpecs: ScreenshotSpec[] = [
       '[data-testid="show_genotypes_chip"]',
       '[data-testid="graph-layout-switch"]',
     ],
-    tooltip: 'hide',
     diffThreshold: 0.02,
     annotations: [
       panelLabel(SV_TRACK.trackId, 0.55, 'a'),

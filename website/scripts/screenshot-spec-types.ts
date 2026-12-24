@@ -154,8 +154,7 @@ export interface FrameLayout {
   trim?: number
 }
 
-// Fields every spec shares, whatever produces its PNG; CommonSpecFields is
-// browser-only.
+// Fields every spec shares, whatever produces its PNG.
 export interface BaseSpecFields {
   name: string
   // whether the LIVE session a reader opens is slow, overriding the timeouts
@@ -170,7 +169,8 @@ export interface BaseSpecFields {
 
 export const DEFAULT_VIEWPORT = { width: 1500, height: 800 }
 
-export interface CommonSpecFields extends BaseSpecFields, FrameLayout {
+// What every browser capture reads.
+export interface BrowserSpecFields extends BaseSpecFields {
   // capture-viewport height in CSS px (DEFAULT_VIEWPORT otherwise); raise it
   // for tall multi-row pileups so the track isn't clipped
   viewportHeight?: number
@@ -180,27 +180,7 @@ export interface CommonSpecFields extends BaseSpecFields, FrameLayout {
   // multiple of the run's device scale factor, for a compose part that must
   // match a taller neighbour's pixel height without resampling
   scale?: number
-  // callouts drawn over the page before capture (arrows/boxes/text/circles);
-  // with `stages`, over the arranged frames as on a compose spec, each frame
-  // anchorable as `[data-part="N"]`
-  annotations?: Annotation[]
-  // multi-stage figure: each stage is captured and the frames arranged by the
-  // spec's FrameLayout. A per-stage `viewportHeight` is how a grid trims the
-  // blank under its shorter row.
-  stages?: ScreenshotStage[]
-  // A tooltip on screen at capture is reported unless the spec says what it
-  // wants: 'hide' removes one a menu click left lingering, 'expect' says the
-  // figure is about one and reports its absence.
-  tooltip?: 'hide' | 'expect'
-  // CSS selectors for transient chrome to hide just before capture (e.g. a MUI
-  // snackbar toast or the hover tooltip left over from driving a menu):
-  // `['.MuiSnackbar-root', '.MuiTooltip-popper']`. Each matched element is
-  // `display:none`'d. Use for UI that a click sequence necessarily triggers but
-  // shouldn't appear in the final frame.
-  hideSelectors?: string[]
-  // crop the capture to this CSS-px rect (ignored by embedded specs, which
-  // screenshot the component element directly)
-  crop?: { x: number; y: number; width: number; height: number }
+  readyTimeout?: number // ms override for the ready wait (default 30000)
   // substrings of browser console errors this spec is EXPECTED to emit, for a
   // spec whose subject IS an error or empty state; anything unlisted surfaces
   expectedConsole?: string[]
@@ -212,9 +192,25 @@ export interface CommonSpecFields extends BaseSpecFields, FrameLayout {
 
 // Navigate to a session spec URL, built with the helpers in
 // screenshot-spec-helpers.ts.
-export interface SessionUrlSpec extends CommonSpecFields {
+export interface SessionUrlSpec extends BrowserSpecFields, FrameLayout {
   mode: 'url'
   url: string // full query string starting with '?' or a full URL
+  // callouts drawn over the page before capture (arrows/boxes/text/circles);
+  // with `stages`, over the arranged frames as on a compose spec, each frame
+  // anchorable as `[data-part="N"]`
+  annotations?: Annotation[]
+  // multi-stage figure: each stage is captured and the frames arranged by the
+  // spec's FrameLayout. A per-stage `viewportHeight` is how a grid trims the
+  // blank under its shorter row.
+  stages?: ScreenshotStage[]
+  // The figure is about a tooltip, so one is kept and its absence reported. Any
+  // other figure has the tooltip its last click or hover left up hidden.
+  showsTooltip?: boolean
+  // CSS selectors for transient chrome to hide just before capture, such as a
+  // snackbar (`['.MuiSnackbar-root']`) a click sequence necessarily triggers
+  hideSelectors?: string[]
+  // crop the capture to this CSS-px rect
+  crop?: { x: number; y: number; width: number; height: number }
   // what the figure's live link is called, when "Open this view in JBrowse" is
   // not what clicking it does. Only an absolute-url spec can need this: a
   // session spec always opens a view, but a capture of a plain web page (the
@@ -231,8 +227,6 @@ export interface SessionUrlSpec extends CommonSpecFields {
   formAssembly?: boolean
   readyText?: string // text to wait for before settle
   readySelector?: string // CSS selector to wait for before settle
-  readyTimeout?: number // ms override for the ready wait (default 30000)
-  waitUntil?: 'networkidle0' | 'domcontentloaded' // override goto waitUntil
   actions?: ScreenshotAction[]
   // What the `actions` open over the view for the figure to show, as the noun
   // phrase the recipe dialog completes "The figure's clicks open …" with: "the
@@ -261,10 +255,7 @@ export interface CliSpec extends BaseSpecFields {
 // Render the embedded `@jbrowse/react-linear-genome-view2` component from its
 // prebuilt UMD bundle, mounted the way the embed tutorial documents, and
 // screenshot its element.
-//
-// NOTE: this mode does not run the url mode's `shoot`, so annotations, crop,
-// hideSelectors, tooltip and stages are ignored here.
-export interface EmbeddedSpec extends CommonSpecFields {
+export interface EmbeddedSpec extends BrowserSpecFields {
   mode: 'embedded'
   // the object passed verbatim to the UMD's `createViewState(...)` (assembly /
   // tracks / defaultSession / location). Must be plain JSON — it is serialized
@@ -275,7 +266,6 @@ export interface EmbeddedSpec extends CommonSpecFields {
   page?: { heading: string; before: string; after: string }
   readyText?: string // text to wait for before settle (e.g. a track label)
   readySelector?: string // CSS selector to wait for before settle
-  readyTimeout?: number // ms override for the ready wait (default 30000)
 }
 
 // Run a doc page's python fence in a Jupyter kernel under JupyterLab and
@@ -284,10 +274,7 @@ export interface EmbeddedSpec extends CommonSpecFields {
 // above it, standing in for what the reader already holds (their AnnData).
 // check-specs fails when the fence, setup, requirements or click no longer
 // match the run that drew the committed figure (notebook-figures.json).
-//
-// NOTE: like `embedded`, this mode does not run the url mode's `shoot`, so
-// annotations, crop, hideSelectors, tooltip and stages are ignored here.
-export interface NotebookSpec extends CommonSpecFields {
+export interface NotebookSpec extends BrowserSpecFields {
   mode: 'notebook'
   // the page under website/docs, and the `## ` heading its fence sits under
   doc: string
@@ -298,7 +285,6 @@ export interface NotebookSpec extends CommonSpecFields {
   // a click on the output, in CSS px from its top left; the capture fails
   // unless the output's images change in answer
   click?: { x: number; y: number }
-  readyTimeout?: number
 }
 
 // Arrange already-rendered PNGs into one figure. Each `parts` entry is another

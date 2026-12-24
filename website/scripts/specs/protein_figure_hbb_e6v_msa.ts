@@ -320,7 +320,6 @@ export const proteinHbbE6vMsaSpecs: ScreenshotSpec[] = [
       `[data-testid="view-container-${PANELS[1].id}"] [data-testid="protein-view-highlight-labels"]`,
       '[data-testid="view-container-msa-HBB"] .MuiPaper-root:has(> button[title="Expand key"])',
     ],
-    tooltip: 'hide',
     viewportWidth: VIEW_WIDTH,
     viewportHeight: 1560,
     actions: [

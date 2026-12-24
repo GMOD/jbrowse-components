@@ -55,6 +55,10 @@
     "loaded": "latest",
     "version": "14.2.0"
   },
+  "pangenome/prepare_graph_rps5": {
+    "loaded": "latest",
+    "version": "14.2.0"
+  },
   "pangenome/rgfa_hover_sync": {
     "loaded": "latest",
     "version": "14.2.0"
@@ -118,9 +122,5 @@
   "paper/hprc_rows_graph_vs_minimap2": {
     "loaded": "store",
     "version": "13.2.1"
-  },
-  "pangenome/prepare_graph_rps5": {
-    "loaded": "latest",
-    "version": "14.2.0"
   }
 }

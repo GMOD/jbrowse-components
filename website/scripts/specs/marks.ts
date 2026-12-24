@@ -185,8 +185,6 @@ export const marksSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('mark-display'),
     readyTimeout: 90000,
     viewportHeight: 1000,
-    hideSelectors: ['.MuiTooltip-popper'],
-    tooltip: 'hide',
     actions: [
       trackMenuIcon('alu_edit_plot'),
       { type: 'waitForText', text: 'Edit marks...' },

@@ -228,7 +228,6 @@ export const cancerSvSpecs: ScreenshotSpec[] = [
     }),
     readySelector: `[data-testid="${TUMOUR}-loaded"]`,
     readyTimeout: 300000,
-    tooltip: 'hide',
     // The chr10 split band: the curves from chr3 arrive at its left junction
     // and leave for chr12 from its right, ~200 bp on. The pill sits right of
     // them, over the band's empty end.

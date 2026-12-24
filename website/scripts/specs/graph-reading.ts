@@ -98,7 +98,6 @@ const kiv2WalksSpec: ScreenshotSpec = {
   readyTimeout: 240000,
   viewportWidth: 1400,
   viewportHeight: 930,
-  tooltip: 'hide',
   actions: [
     { type: 'waitForSelector', selector: WALK_READOUT },
     { type: 'waitForAppSettled', timeout: 180000 },

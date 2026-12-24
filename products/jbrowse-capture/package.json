@@ -19,7 +19,8 @@
     ".": "./src/index.ts",
     "./annotationOverlay": "./src/annotationOverlay.ts",
     "./graphAnchor": "./src/graphAnchor.ts",
-    "./featureAnchor": "./src/featureAnchor.ts"
+    "./featureAnchor": "./src/featureAnchor.ts",
+    "./calloutFont": "./src/calloutFont.ts"
   },
   "author": "JBrowse Team",
   "license": "Apache-2.0",
@@ -30,7 +31,8 @@
     "jb2capture": "./esm/bin.js"
   },
   "files": [
-    "esm"
+    "esm",
+    "OFL.txt"
   ],
   "sideEffects": false,
   "scripts": {
@@ -54,7 +56,8 @@
       ".": "./esm/index.js",
       "./annotationOverlay": "./esm/annotationOverlay.js",
       "./graphAnchor": "./esm/graphAnchor.js",
-      "./featureAnchor": "./esm/featureAnchor.js"
+      "./featureAnchor": "./esm/featureAnchor.js",
+      "./calloutFont": "./esm/calloutFont.js"
     }
   }
 }

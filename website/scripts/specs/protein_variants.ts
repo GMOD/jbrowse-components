@@ -186,7 +186,6 @@ const READY = {
     'body:has([data-testid="protein-view-ready"]):has([data-testid="msa_canvas"])',
   readyTimeout: 300000,
   hideSelectors: ['.msp-background-tasks', '.msp-highlight-info'],
-  tooltip: 'hide',
   viewportWidth: 2000,
   viewportHeight: 1050,
 } satisfies Partial<SessionUrlSpec>
@@ -194,7 +193,6 @@ const READY = {
 // A figure of the genome view alone, for a step that only adds its tracks
 const READY_GENOME = {
   readyTimeout: 300000,
-  tooltip: 'hide',
   viewportWidth: 1500,
 } satisfies Partial<SessionUrlSpec>
 

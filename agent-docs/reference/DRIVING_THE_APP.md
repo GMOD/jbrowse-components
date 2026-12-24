@@ -250,11 +250,11 @@ labels, so an arrowhead on one of those still needs a look at the PNG.
   and drop any another session declined; a diff gate says a figure changed, not
   that it is right.
 
-### A lost WebGL context commits a blank canvas, and the run says nothing
+### A lost WebGL context
 
-- **A run that logs a context loss is not a run whose figures you may commit.**
-  Grep the log for `context LOST` before `figures:push` and re-shoot the specs it
-  names ([ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md) §"The WebGL2 context budget").
+- **A figure whose page logs a context loss is shot again, then fails**, and a
+  tour fails at once, since the frame may hold a blank canvas
+  ([ARCHITECTURAL_LIMITS.md](ARCHITECTURAL_LIMITS.md) §"The WebGL2 context budget").
 - **Concurrency is the lever.** A sweep runs several browsers at once
   (`--concurrency`), each with its own contexts, so a figure stacking GPU
   displays loses them under a sweep and keeps them alone. Run such a spec on its

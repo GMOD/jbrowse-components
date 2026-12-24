@@ -7,6 +7,7 @@ import {
   drawAnnotations,
   resolveAnchor,
 } from './annotations.ts'
+import { CALLOUT_FONT_FAMILY } from './calloutFont.ts'
 
 import type { Page } from 'puppeteer'
 
@@ -41,8 +42,20 @@ const boxes = () =>
     ['x', 'y', 'width', 'height'].map(k => Number(r.getAttribute(k))),
   )
 
+const pageFonts = new Set<{ family: string }>()
+
+// jsdom has no font loading
+class FakeFontFace {
+  constructor(readonly family: string) {}
+  load() {
+    return Promise.resolve(this)
+  }
+}
+
 beforeAll(() => {
   ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
+  Object.assign(globalThis, { FontFace: FakeFontFace })
+  Object.defineProperty(document, 'fonts', { value: pageFonts })
 })
 
 beforeEach(() => {
@@ -236,4 +249,15 @@ test("fracY collapses any anchor's rect to a line, before its nudge", async () =
     y: 56,
     rect: { left: 100, top: 56, width: 40, height: 0 },
   })
+})
+
+test('the callout font is loaded once however often callouts are drawn', async () => {
+  element(document.body, 'button', { left: 9, top: 9, width: 40, height: 20 })
+  const annotations = [
+    { type: 'box' as const, anchor: { selector: '[data-testid="button"]' } },
+  ]
+  pageFonts.clear()
+  await drawAnnotations(fakePage(), annotations)
+  await drawAnnotations(fakePage(), annotations)
+  expect([...pageFonts].map(font => font.family)).toEqual([CALLOUT_FONT_FAMILY])
 })

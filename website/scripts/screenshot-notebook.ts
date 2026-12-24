@@ -14,6 +14,7 @@ import { waitForSession } from '@jbrowse/browser-test-utils'
 
 import { optimizePng } from './image-pipeline.ts'
 import { notebookFence } from './notebook-figure-keys.ts'
+import { assertRenderSettled } from './screenshot-asserts.ts'
 import { tempPath } from './screenshot-options.ts'
 import { waitForSpecFrame } from './screenshot-ready.ts'
 
@@ -217,6 +218,9 @@ export async function captureNotebookToTemp(
     await waitForSpecFrame(page, spec)
     if (spec.click) {
       await clickAndWaitForAnswer(page, spec, spec.click)
+    }
+    if (!spec.allowUnsettled) {
+      await assertRenderSettled(page, spec)
     }
     const renderPath = tempPath('jb-final', spec.name, suffix)
     const output = await page.$(`${FIGURE_CELL} .jp-OutputArea-output`)

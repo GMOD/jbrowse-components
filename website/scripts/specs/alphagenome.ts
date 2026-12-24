@@ -143,13 +143,10 @@ const addAndSettle = (display: string): ScreenshotAction[] => [
 ]
 
 // A readyText of `TAL1` times out: `waitForVisible` cannot see canvas labels.
-// `tooltip: 'hide'` drops the view menu icon's tooltip, which the first click
-// leaves standing.
 const common = {
   mode: 'url' as const,
   url: `?config=${CONFIG}`,
   readyTimeout: 120000,
-  tooltip: 'hide',
 } satisfies Partial<SessionUrlSpec>
 
 export const alphagenomeSpecs: ScreenshotSpec[] = [

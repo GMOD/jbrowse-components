@@ -23,6 +23,7 @@ export {
   waitForJBrowseReady,
   waitForSelectorAttributed,
   waitForSession,
+  withPageErrors,
 } from '@jbrowse/capture'
 export {
   ANNOTATION_OVERLAY_ID,
@@ -30,6 +31,11 @@ export {
   drawAnnotationOverlay,
   parseAnnotationLocus,
 } from '@jbrowse/capture/annotationOverlay'
+export {
+  CALLOUT_FONT,
+  CALLOUT_FONT_FAMILY,
+  loadCalloutFontInPage,
+} from '@jbrowse/capture/calloutFont'
 export { graphNodePoint, locateGraphPane } from '@jbrowse/capture/graphAnchor'
 
 export {

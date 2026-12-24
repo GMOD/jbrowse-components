@@ -138,13 +138,12 @@ export const mafSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 640,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
   },
   {
     mode: 'url',
     name: 'maf_codon_tooltip',
-    tooltip: 'expect',
+    showsTooltip: true,
     url: sessionSpec(CE_MAF_FRAMES, {
       sessionTracks: [CE11_GENE_TRACK],
       views: [
@@ -221,7 +220,6 @@ export const mafSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 640,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
   },
   {
@@ -258,7 +256,6 @@ export const mafSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1100,
     viewportHeight: 940,
-    tooltip: 'hide',
   },
   {
     mode: 'url',
@@ -297,7 +294,6 @@ export const mafSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 765,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
   },
 
@@ -351,7 +347,6 @@ export const mafSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 780,
     viewportHeight: 745,
-    tooltip: 'hide',
     annotations: [
       {
         type: 'text' as const,

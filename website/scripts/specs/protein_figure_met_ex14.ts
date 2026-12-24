@@ -33,7 +33,6 @@ export const proteinMetEx14Specs: ScreenshotSpec[] = [
       '.msp-background-tasks',
       '.msp-highlight-info',
     ],
-    tooltip: 'hide',
     viewportWidth: 1600,
     viewportHeight: 1125,
     actions: [

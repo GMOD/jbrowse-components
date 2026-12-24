@@ -282,7 +282,6 @@ export const featuresSpecs: ScreenshotSpec[] = [
     readyText: 'NCBI RefSeq',
     readyTimeout: 90000,
     viewportHeight: 520,
-    tooltip: 'hide',
     // the second chip appears once the layout has stacked both sections
     actions: [{ type: 'waitForText', text: 'Reverse strand' }],
   },
@@ -329,7 +328,6 @@ export const featuresSpecs: ScreenshotSpec[] = [
     readyText: 'NCBI RefSeq',
     readyTimeout: 90000,
     viewportHeight: 602,
-    tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled' }],
     stages: [
       {
@@ -544,7 +542,6 @@ export const featuresSpecs: ScreenshotSpec[] = [
       { type: 'scroll', selector: NES_MOTIF },
       { type: 'click', selector: NES_MOTIF },
     ],
-    tooltip: 'hide',
     annotations: [
       {
         type: 'text',

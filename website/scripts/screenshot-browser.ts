@@ -4,6 +4,7 @@ import {
   BASE_CHROME_ARGS,
   findChromeExecutable,
   isBrowserConsoleNoise,
+  withPageErrors,
 } from '@jbrowse/browser-test-utils'
 import { launch } from 'puppeteer'
 
@@ -11,6 +12,7 @@ import { DEVICE_SCALE_FACTOR, firefox, headed } from './screenshot-options.ts'
 import {
   describeNetwork,
   freezeAnimations,
+  isContextLoss,
   isFatalConsole,
   serveUrlOverrides,
   trackNetwork,
@@ -30,7 +32,13 @@ const defaultViewport = {
   deviceScaleFactor: DEVICE_SCALE_FACTOR,
 }
 
-class FatalConsoleError extends Error {}
+// What the page said while it was captured.
+interface PageLog {
+  // the first line that means the frame is wrong however it looks
+  fatal?: string
+  errors: Set<string>
+  contextLost: boolean
+}
 
 // Chrome leans on swiftshader for headless WebGL; Firefox needs WebGL forced
 // on past the headless GL caveat so molstar's canvas renders at all.
@@ -78,15 +86,19 @@ async function openPage(browser: Browser, spec: BrowserScreenshotSpec) {
         : {}),
     })
   }
-  let fatal: string | undefined
+  const log: PageLog = { errors: new Set(), contextLost: false }
   const report = (kind: string, text: string) => {
     const expected = spec.expectedConsole?.some(s => text.includes(s))
     if (!isBrowserConsoleNoise(text) && !expected) {
       const line = `browser[${kind}]: ${text.substring(0, 300)}`
       console.error(`    [${spec.name}] ${line}`)
-      if ((kind === 'pageerror' || isFatalConsole(text)) && !fatal) {
-        fatal = line
+      if (kind === 'pageerror' || isFatalConsole(text)) {
+        log.fatal ??= line
       }
+      if (kind === 'error') {
+        log.errors.add(text)
+      }
+      log.contextLost ||= isContextLoss(text)
     }
   }
   page.on('console', msg => {
@@ -95,7 +107,7 @@ async function openPage(browser: Browser, spec: BrowserScreenshotSpec) {
   page.on('pageerror', (err: unknown) => {
     report('pageerror', err instanceof Error ? err.message : String(err))
   })
-  return { page, net: trackNetwork(page), fatal: () => fatal }
+  return { page, net: trackNetwork(page), log }
 }
 
 // Puppeteer's `error` event is the renderer crashing. Racing it ends the
@@ -130,10 +142,10 @@ async function isAlive(page: Page) {
 }
 
 // Run `body` on a page in a fresh browser (no service-worker cache carried
-// between navigations). A page that died mid-capture, by crash or by failing
-// the liveness probe, is retried once in a new browser: a dead renderer's
-// selector timeout reads exactly like a display that never painted, so on a
-// loaded machine it is most of what a long run would otherwise report.
+// between navigations). A page that broke under the capture is retried once in a
+// new browser: one that died, by crash or by failing the liveness probe, whose
+// selector timeout reads exactly like a display that never painted, and one that
+// lost a WebGL context, whose frame may hold a blank canvas.
 export async function withFreshPage<T>(
   spec: BrowserScreenshotSpec,
   body: (page: Page) => Promise<T>,
@@ -141,30 +153,39 @@ export async function withFreshPage<T>(
   for (let attempt = 0; ; attempt++) {
     const browser = await launch(launchOptions())
     try {
-      const { page, net, fatal } = await openPage(browser, spec)
+      const { page, net, log } = await openPage(browser, spec)
       const outcome = await raceCrash(page, body(page))
-      if (outcome.ok) {
-        const message = fatal()
-        if (message !== undefined) {
-          throw new FatalConsoleError(message)
-        }
-        return outcome.result
-      }
-      const { error, crashed } = outcome
-      const alive = !crashed && (await isAlive(page))
-      if (!alive && attempt === 0) {
+      const broke = log.contextLost
+        ? 'lost a WebGL context'
+        : !outcome.ok && outcome.crashed
+          ? 'renderer crashed'
+          : !outcome.ok && !(await isAlive(page))
+            ? 'page died'
+            : undefined
+      if (broke && attempt === 0) {
         console.error(
-          `    [${spec.name}] ${crashed ? 'renderer crashed' : 'page died'} mid-capture, retrying once in a fresh browser`,
+          `    [${spec.name}] ${broke} mid-capture, retrying once in a fresh browser`,
         )
         continue
       }
+      if (outcome.ok) {
+        const wrong = log.fatal ?? broke
+        if (wrong !== undefined) {
+          throw new Error(wrong)
+        }
+        return outcome.result
+      }
       // On the error itself, so the diagnosis reaches the FAILURE SUMMARY, the
       // only part of a long concurrent run anyone reads.
-      const died = alive ? '' : '\n  the page was gone when this was reported'
+      const error = withPageErrors(
+        outcome.error,
+        new Set([...(log.fatal ? [log.fatal] : []), ...log.errors]),
+      )
       throw error instanceof Error
-        ? new Error(`${error.message}${describeNetwork(net)}${died}`, {
-            cause: error,
-          })
+        ? new Error(
+            `${error.message}${describeNetwork(net)}${broke ? `\n  ${broke} mid-capture` : ''}`,
+            { cause: error },
+          )
         : error
     } finally {
       await browser.close()

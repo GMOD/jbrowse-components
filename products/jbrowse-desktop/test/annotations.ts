@@ -1,8 +1,11 @@
 import {
   ANNOTATION_OVERLAY_ID,
+  CALLOUT_FONT,
+  CALLOUT_FONT_FAMILY,
   assertOverlayDrawn,
   assertValidAnnotations,
   drawAnnotationOverlay,
+  loadCalloutFontInPage,
   parseAnnotationLocus,
 } from '@jbrowse/browser-test-utils'
 
@@ -55,6 +58,11 @@ export async function drawAnnotations(
 ): Promise<void> {
   assertValidAnnotations(annotations)
   await clearAnnotations(driver)
+  await driver.executeScript(
+    loadCalloutFontInPage,
+    CALLOUT_FONT_FAMILY,
+    CALLOUT_FONT,
+  )
   const items: PayloadAnnotation[] = annotations.map(a => ({
     ...a,
     anchor: resolveAnchor(a.anchor),

@@ -70,6 +70,7 @@ import { startJpegScreencast } from './jpeg-screencast.ts'
 import { debugDump } from './screenshot-asserts.ts'
 import {
   describeNetwork,
+  isContextLoss,
   isFatalConsole,
   trackNetwork,
   trustCapturePlugins,
@@ -1094,7 +1095,7 @@ async function main() {
           fatal ??= `page error: ${message}`
         })
         page.on('console', msg => {
-          if (isFatalConsole(msg.text())) {
+          if (isFatalConsole(msg.text()) || isContextLoss(msg.text())) {
             fatal ??= msg.text()
           }
         })
@@ -1121,10 +1122,8 @@ async function main() {
             ? spec.url
             : `http://localhost:${PORT}/${spec.url}`
           await page.goto(pinRenderer(url), {
-            waitUntil: spec.url.startsWith('http')
-              ? 'domcontentloaded'
-              : 'networkidle0',
-            timeout: Math.max(60000, spec.readyTimeout ?? 0),
+            waitUntil: 'domcontentloaded',
+            timeout: 60000,
           })
           // The whole readiness stack the stills use, so a tour opens on the
           // same settled app a figure is captured from. Everything it waits out

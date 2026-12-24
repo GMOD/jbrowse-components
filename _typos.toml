@@ -158,6 +158,8 @@ tring = "tring"
 
 [files]
 extend-exclude = [
+  # a base64 font
+  "products/jbrowse-capture/src/calloutFont.ts",
   # Lin 2014's accession table as published, place names and its own spellings
   "scripts/tomato_lin360_groups.tsv",
   # generated: `pnpm gendocs` writes these from source

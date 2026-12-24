@@ -1240,7 +1240,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
     readySelector: displaySettled('multiway-synteny-display'),
     readyTimeout: 180000,
     viewportHeight: 833,
-    tooltip: 'hide',
     annotations: [
       {
         type: 'text',
@@ -2512,7 +2511,6 @@ export const syntenySpecs: ScreenshotSpec[] = [
       { type: 'waitForText', text: 'Linear synteny view' },
     ],
     // PARK_CURSOR would drop the rubberband and its menu along with the readout
-    tooltip: 'hide',
     stages: [
       {},
       // the first close_view button is the dotplot's, views[0]
@@ -2900,7 +2898,6 @@ function launchMenuStills(): ScreenshotSpec[] {
       readySelector: displayPainted('pileup-display'),
       readyTimeout: 120000,
       viewportHeight: 440,
-      tooltip: 'hide',
       clicksOpen: "an alignment's context menu at its Launch submenu",
       actions: [
         // canvas-drawn lanes take only a locus and a depth
@@ -2951,7 +2948,6 @@ function launchMenuStills(): ScreenshotSpec[] {
       readySelector: displaySettled('multiway-synteny-display'),
       readyTimeout: 120000,
       viewportHeight: 520,
-      tooltip: 'hide',
       clicksOpen: "a lane's context menu",
       actions: [
         {
@@ -2973,7 +2969,6 @@ function launchMenuStills(): ScreenshotSpec[] {
       readySelector: displayPainted('maf-display'),
       readyTimeout: 180000,
       viewportHeight: 560,
-      tooltip: 'hide',
       actions: [
         // ends short of the tour's span so the menu opens inside the frame
         {

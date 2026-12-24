@@ -42,7 +42,6 @@ export const proteinKrasG12cSpecs: ScreenshotSpec[] = [
       '.msp-highlight-info',
       '[data-testid="header-alignment-quality"]',
     ],
-    tooltip: 'hide',
     viewportWidth: 1800,
     viewportHeight: 1150,
     actions: [

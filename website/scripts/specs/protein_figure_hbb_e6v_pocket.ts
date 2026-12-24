@@ -488,7 +488,6 @@ export const proteinHbbE6vPocketSpecs: ScreenshotSpec[] = [
       `[aria-label="${HBS} track menu"]`,
       '[data-testid="view-container-msa-HBB"] .MuiPaper-root:has(> button[title="Expand key"])',
     ],
-    tooltip: 'hide',
     viewportWidth: FRAME_WIDTH,
     viewportHeight: VIEWPORT_HEIGHT,
     actions: [

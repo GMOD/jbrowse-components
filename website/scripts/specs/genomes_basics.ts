@@ -274,7 +274,6 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     viewportWidth: 1100,
     viewportHeight: 940,
     diffThreshold: 0.02,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
   },
 
@@ -301,7 +300,6 @@ export const genomesBasicsSpecs: ScreenshotSpec[] = [
     viewportHeight: 590,
     diffThreshold: 0.02,
     // clicking leaves the track's hover tooltip over the menu
-    tooltip: 'hide',
     stages: [
       {
         // Hover Filter by, so its own submenu is the one open: a bare click

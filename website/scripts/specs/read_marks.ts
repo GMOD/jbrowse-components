@@ -69,7 +69,6 @@ function readsSpec(
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     hideSelectors: ['.MuiChip-root'],
-    tooltip: 'hide',
     viewportHeight: marks.reduce((a, [, h]) => a + h, 0) + readsHeight + 330,
   }
 }
