@@ -73,8 +73,9 @@ by copy number, and not by ancestry.
 - **[rev]** marks the Mexican wolf's contig, which runs the other way. Its row
   is turned round to match canFam4's.
 
-Count the orange bars, from one in canFam4 to six in Alfie, a Labrador. The
-other Labrador is the assembly ROS_Cfam_1.0.
+Count the orange bars: one in canFam4 and the Mexican wolf, two in the Basenji,
+three in the beagle, four in the Labrador of the assembly ROS_Cfam_1.0 and six
+in Alfie, another Labrador.
 
 - **These are copies on one chromosome.** A dog has two of chromosome 6, so its
   copy number is the sum of two haplotypes. Alfie's other haplotype has four,

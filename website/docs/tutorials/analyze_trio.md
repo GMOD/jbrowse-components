@@ -318,8 +318,9 @@ and type `chr1` in the location box:
 
 <Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a candidate crossover." src="/img/trio-hapibd-painting.png"/>
 
-A step is only a candidate crossover, because the painting steps in the same way
-where the phasing swaps a parent's two copies.
+Each of the child's chromosomes should follow one row at a time. A step to the
+parent's other row is only a candidate crossover, because the painting steps in
+the same way where the phasing swaps a parent's two copies.
 
 - **Count the steps.** A father passes on chr1 with about two crossovers and a
   mother with three or four. This painting has more, so some are phasing swaps.

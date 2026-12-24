@@ -233,8 +233,9 @@ repeats:
 - **First junction:** its chrX end is in an old repeat whose copies have
   diverged, so short reads can be placed there.
 
-If the flanks of a disputed call are unique, look for another reason, such as
-too few supporting reads or a caller's filter.
+A repeat at a flank is the usual reason for a call that only long-read callers
+make. If the flanks of a disputed call are unique, look for another reason, such
+as too few supporting reads or a caller's filter.
 
 ## Confirm both junctions on the tumor assembly
 

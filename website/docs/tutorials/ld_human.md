@@ -321,8 +321,8 @@ Our example is the 21 Mb inversion 2La of the malaria mosquito _Anopheles
 gambiae_. Crossing over between its two arrangements is suppressed, so it is one
 block of LD wherever both are common.
 
-`common` is a PLINK fileset of the common variants on arm 2L from the
-_Anopheles_ 1000 Genomes project
+`common` is a PLINK fileset of common variants on arm 2L, at most one per 4 kb,
+from the _Anopheles_ 1000 Genomes project
 ([2020](https://doi.org/10.1101/gr.262790.120)). Fetch it and list the Cameroon
 samples:
 

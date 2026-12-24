@@ -10,8 +10,8 @@ tutorial_category: Reviewing variant calls
 
 A fusion caller finds genes joined in the RNA. The chromosome itself broke in
 the introns around that joint, so the DNA break has different coordinates. We
-check fusion calls from the K562 leukemia cell line against long RNA reads, then
-find the DNA breaks behind _BCR_-_ABL1_, which drives the disease.
+check short-read fusion calls from the K562 leukemia cell line against long RNA
+reads, then find the DNA breaks behind _BCR_-_ABL1_, which drives the disease.
 
 <Figure caption="The fusion calls, the DNA breakpoints and the copy number from ABL1 to past NUP214. Shaded bands mark the three DNA breaks. The copy number steps up at the first and back down at the last." src="/img/cancer_sv/k562_amplicon_dna.png" />
 

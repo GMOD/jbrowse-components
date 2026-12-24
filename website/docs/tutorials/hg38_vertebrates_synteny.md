@@ -178,10 +178,10 @@ One `SyntenyTrack` holds an indexed chain per genome, in a
 To add a genome of your own:
 
 - Add its name to the track's `assemblyNames`.
-- Add an entry to `adapters` with your `.pif.gz` as the `uri`. `assemblyNames`
-  there is the query, then the target: `["genomeB", "genomeA"]` for a chain
-  named as UCSC names them, `["genomeA", "genomeB"]` for the `cactus-hal2chains`
-  command above.
+- Add an entry to `adapters` with your `.pif.gz` as the `uri` and `"csi": true`,
+  for the index that `--csi` wrote. `assemblyNames` there is the query, then the
+  target: `["genomeB", "genomeA"]` for a chain named as UCSC names them,
+  `["genomeA", "genomeB"]` for the `cactus-hal2chains` command above.
 - Load its FASTA, compressed with `bgzip` and indexed with `samtools faidx`:
 
 ```json addassembly

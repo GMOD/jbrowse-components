@@ -328,7 +328,8 @@ off and turn the block track on: <!-- menu-path-ok -->
 ## Run OrthoFinder on your own genomes {#your-own-genomes}
 
 Start from each genome's proteins and GFF3, which NCBI names `protein.faa` and
-`genomic.gff`. Keep the longest protein of each gene:
+`genomic.gff`. Rename them after the genome, as `speciesA.faa` and
+`speciesA.gff3`. Keep the longest protein of each gene:
 
 ```bash
 # a coding row names its gene by locus_tag, or by gene where it has no locus_tag

@@ -64,9 +64,10 @@ Clear the filter and tick these five, which are under **Regulation** and
   coordinates in spite of their names
 - **EPDnew Promoters - EPDnew v6**
 
-The figure at the top of the page shows all five, with a row per cell line in
-the layered tracks. _TP53_ reads right to left, so its start is at the right,
-beside the neighboring gene _WRAP53_.
+The two layered tracks draw seven cell lines on top of each other. Choose **Plot
+type → Multi-row → Bar plot** in each one's menu to give every cell line a row,
+as in the figure at the top of the page. _TP53_ reads right to left, so its
+start is at the right, beside the neighboring gene _WRAP53_.
 
 ## Filter gnomAD to loss-of-function variants
 
@@ -100,7 +101,7 @@ your computer or a web address:
   [web quickstart](/docs/quickstart_web#adding-tracks) lists the index for each
   format.
 
-Your track draws under the hosted ones.
+Your track draws under the hosted ones, and the same menus filter and color it.
 [JBrowse Desktop](/docs/quickstart_desktop) does the same and saves the session.
 
 ## Look up the gene in another species

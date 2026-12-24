@@ -204,8 +204,9 @@ or pass the files to
 [`jbrowse add-track --multiwig`](/docs/cli#jbrowse-add-track).
 
 To open the marker genes side by side, as in the first figure, paste these
-positions into the location box. Each window sits on a gene's 3' end, the end
-that 10x 3' kits sequence:
+positions into the location box. They are _CD40LG_, _LINC02446_, _SPON2_,
+_CD22_, _S100A12_, _HES4_, _ENHO_, _LRRC26_ and _GNG11_. Each window sits on a
+gene's 3' end, the end that 10x 3' kits sequence:
 
 ```text
 chrX:136,654,390-136,662,390 chr12:10,556,794-10,560,794 chr4:1,164,931-1,168,931 chr19:35,345,361-35,349,361 chr1:153,371,710-153,375,710 chr1:996,963-1,000,963 chr9:34,519,042-34,523,042 chr9:137,166,757-137,170,757 chr7:93,926,610-93,930,610
@@ -264,7 +265,7 @@ JBrowse reads the store through a plugin. Install `Zarr` from the
 The store covers one short window on each of seven chromosomes, which keeps it
 small. Open the 3' end of _LYZ_ at `chr12:69,353,000-69,354,500`:
 
-<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. Reads cover the window in the monocyte and cDC rows." src="/img/scrna/percell_lyz.png" />
+<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. Reads cover the window in the monocyte and cDC rows, and mostly LYZ's 3' end in the others." src="/img/scrna/percell_lyz.png" />
 
 ## Color the UMAP by a clicked gene in a notebook
 
@@ -431,7 +432,7 @@ Open a T-cell and a B-cell marker, _CD8A_ and _MS4A1_, side by side:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="Pooled ATAC, one row per cell type, over CD8A and MS4A1. CD8A is on the minus strand, so its 3' end is on the left. That end opens only in the CD8, MAIT and NK rows, and MS4A1 only in the B rows." src="/img/scatac/pbmc5k_marker_swap.png" />
+<Figure caption="Pooled ATAC, one row per cell type, over CD8A and MS4A1. CD8A is on the minus strand, so its 3' end is on the left. That end opens only in the CD8, MAIT and NK rows, while the peak by its promoter (right) shows in most rows. MS4A1 opens only in the B rows." src="/img/scatac/pbmc5k_marker_swap.png" />
 
 A row that is taller than the others everywhere was usually left unnormalized,
 since its height then follows its cell count.
@@ -536,9 +537,9 @@ Where an experiment has RNA alone, AlphaGenome 2 can predict (impute) the scATAC
 of a label from its cells' RNA counts. The Multiome cells have both, so we can
 compare the two.
 
-The [build script](#reproduce-it-end-to-end) clusters and labels the Multiome
-RNA with the same marker panels as the 5k RNA, then predicts each label's scATAC
-at the marker loci:
+[`build_alphagenome2_singlecell.sh`](#reproduce-it-end-to-end) clusters and
+labels the Multiome RNA with the same marker panels as the 5k RNA, then predicts
+each label's scATAC at the marker loci:
 
 <!-- from: scripts/build_alphagenome2_singlecell.sh -->
 
@@ -660,8 +661,8 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 ALPHAGENOME_API_KEY=your_key BASE=. bash build_alphagenome2_singlecell.sh
 ```
 
-Open `alphagenome2_singlecell_build/config.json` in JBrowse Desktop with **File
-→ Open config.json or .jbrowse file...**.
+Open `alphagenome2_singlecell_build/config.json` from JBrowse Desktop's start
+screen with **File → Open config.json or .jbrowse file...**.
 
 ## See also
 

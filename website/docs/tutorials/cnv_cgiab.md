@@ -53,7 +53,8 @@ Bottle project
 ([Wagner et al. 2026](https://doi.org/10.64898/2026.05.01.722316)).
 
 The tracks below load from jbrowse.org. The commands under
-[On your own files](#on-your-own-files) start from these files:
+[On your own files](#on-your-own-files) start from these files, and from the
+[tumor BAM's index](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3.bam.bai):
 
 | What it is                                                                             | File                                                                                                                                                                                                                                                  |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

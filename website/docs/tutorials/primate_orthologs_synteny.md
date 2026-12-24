@@ -212,6 +212,10 @@ hub's NCBI RefSeq track:
 }
 ```
 
+For your own annotation, load a GFF3 that is
+[sorted and indexed with tabix](/docs/quickstart_web#adding-tracks) and uses the
+assembly's sequence names.
+
 ## Load the multi-genome ortholog track
 
 One `SyntenyTrack` lists every assembly. `genomeColumns` gives each table

@@ -245,15 +245,16 @@ Hold the small peak between them loosely:
   calls it only when they are pooled.
 - ENCODE's conservative set, the peaks that the replicates agree on, lacks it.
 
-To list the sites that differ across the genome, count each replicate's reads in
-the peaks and test the counts with DiffBind or DESeq2. nf-core/chipseq and
-nf-core/atacseq write that count table. The list of sites loads here as a BED
-file.
+One locus is an example, not a test. To list the sites that differ across the
+genome, count each replicate's reads in the peaks and test the counts with
+DiffBind or DESeq2. nf-core/chipseq and nf-core/atacseq write that count table.
+The list of sites loads here as a BED file.
 
 ## Find a peak the input explains
 
-The "Dex, no input" row has two peaks that the Dexamethasone row lacks. Go to
-the one at _SNORD118_, `chr17:8,170,000-8,177,000`, 20 kb from the real sites.
+The "Dex, no input" row lacks the small peak at _PER1_, and has two peaks that
+the Dexamethasone row lacks. Go to the one at _SNORD118_,
+`chr17:8,170,000-8,177,000`, 20 kb from the real sites.
 
 <Figure src="/img/chipseq_peaks/snord118_input_peak.png" caption="The same tracks over SNORD118. In the box, the input (grey) rises almost as high as the ChIP (red), and MACS3 calls a peak only when it is not given the input." />
 

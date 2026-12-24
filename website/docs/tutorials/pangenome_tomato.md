@@ -582,8 +582,9 @@ found two kinds of sweep:
   pimpinellifolium_
 - **improvement**, where big-fruited tomatoes lost the diversity of cherry ones
 
-Open their sweeps over chromosome 3, with a diversity ratio we computed from
-their genotypes in 100 kb windows. Both are lifted from SL2.40 to SL4.0:
+Open their sweeps (Supplementary Tables 7 and 8) over chromosome 3, with a
+diversity ratio we computed from their genotypes in 100 kb windows. Both are
+lifted from SL2.40 to SL4.0:
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -612,7 +613,8 @@ accession.
 - The chart compares carriers (two copies or more) with non-carriers, leaving
   out replicates of under a million reads.
 
-Draw it from the depth build's folder, `tomato_fw32_depth`:
+Draw it from the depth build's output folder, `tomato_fw32_depth`, which the
+script takes as its first argument:
 
 ```bash
 python3 tomato_fw32_expression_chart.py tomato_fw32_depth expression_chart.png

@@ -336,8 +336,8 @@ opens that view, with `clusterRegion` as the region to cluster on:
 <Figure caption="Rows clustered by genotype. Toy and small dogs (purple swatch) mostly have two copies of the alternate allele (dark blue), and giants (orange) mostly have the reference (grey). Wolves are red." src="/img/dog10k-igf1-haplotype.png" />
 
 Sloped lines tie each matrix column to its position. Each column has one point
-in the Fst track, except sites with more than one alternate allele, which are
-not scored.
+in the Fst track, except sites the script does not score, such as those with
+more than one alternate allele.
 
 ## On your own files
 

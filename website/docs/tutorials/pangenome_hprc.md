@@ -212,7 +212,8 @@ sequence at both ends, so they are longer than in the list. Most genes take
 under a minute.
 
 On JBrowse Desktop's start screen, choose **File → Open config.json or .jbrowse
-file...** and pick `CFHR1/config.json`.
+file...** and pick `CFHR1/config.json`. The view opens with GRCh38 on top and
+your haplotypes below it in the order you gave them.
 
 - **To see more of the panel**, add `--sample 150` to the first command. Each
   haplotype is a 2 MB download, kept in `hprc_cache` for the next gene.
@@ -222,9 +223,12 @@ file...** and pick `CFHR1/config.json`.
   ancestry** in the track selector. It draws HPRC's own calls, which
   [have limits](#limits).
 
-We drew 26 clinically common genes. Most read as clearly as the figures here,
-including _CYP2D6_, _C4A_, _RHD_, _GSTM1_, _UGT2B17_, _HP_ and _F8_. Four need
-care:
+We drew 26 clinically common genes, and counted the copies of each a second way,
+by how often short stretches of it recur in the assembly. The two counts agreed
+in every row.
+
+Of the 26, 22 read as clearly as the figures here, including _CYP2D6_, _C4A_,
+_RHD_, _GSTM1_, _UGT2B17_, _HP_ and _F8_. Four need care:
 
 - _SMN1_ and _MAPT_: repeats around each gene crowd the rows with ribbons.
 - _HLA-DRB5_: alleles very different from GRCh38's, such as many of _HLA-DRB1_,

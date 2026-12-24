@@ -479,9 +479,9 @@ samtools index ecoli_cactus_reads.bam
 
 <Figure caption="KTa004's short reads, mapped through the graph and placed on K12. The shaded stretch is a prophage of K12's with few reads on it." src="/img/pangenome_cactus/reads.png" />
 
-KTa004 lacks the prophage, so few reads align there. Reads from sequence that
-K12 lacks are left out. To find such sequence, assemble the strain and add it to
-the seqFile.
+KTa004 lacks the prophage, so few reads align from _intD_ to its far end. Reads
+from sequence that K12 lacks are left out. To find such sequence, assemble the
+strain and add it to the seqFile.
 
 Giraffe rewrites the `.dist` file as it runs, and then refuses indexes older
 than it. Before you map more reads, update their times:

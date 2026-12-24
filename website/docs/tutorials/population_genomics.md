@@ -122,7 +122,7 @@ vcftools --gzvcf dgrp2.vcf.gz --keep In2Lt_STD.txt --window-pi 2000 --out pi_STD
 ```
 
 Convert each table with the `awk` and `bedGraphToBigWig` steps above, changing
-the column:
+the column and naming the outputs `pi_all`, `pi_INV`, `pi_STD` and `sites_all`:
 
 - π is the last column, `$NF`, of `pi_all.windowed.pi`. Its number depends on
   your version, since vcftools 0.1.17 added a column before it.
@@ -352,7 +352,8 @@ its side of zero with a `threshold` scale, and pins the y scale to ±1.5:
 }
 ```
 
-To change the scales live, open **Advanced → Edit plot...** in the track menu.
+To change the scales, open **Advanced → Edit plot...** in the track menu, edit
+them and press **Apply**.
 
 Open `chr2L` alone, with the π ratio track under Fst:
 

@@ -156,7 +156,7 @@ Dog10K sample table:
 - four Lancashire Heelers, a breed where Collie eye anomaly is reported
 - three Australian Shepherds, where it is reported too, though these three lack
   the deletion
-- German Shepherds and Labrador Retrievers
+- German Shepherds and Labrador Retrievers, breeds with no reported association
 - four Greek gray wolves, the outgroup
 
 ## Load the NHEJ1 slice with breed labels

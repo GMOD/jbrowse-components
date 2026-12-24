@@ -244,7 +244,8 @@ With this track above the reads, the view matches the figure at the top of the
 page.
 
 For reads without an `HP` tag, `whatshap haplotag` writes one from a phased VCF.
-If your variant calls are not phased yet, phase them from the same reads:
+If your variant calls are not phased yet, phase them from the same reads, adding
+`--ignore-read-groups` if the BAM has no read group naming the VCF's sample:
 
 ```bash
 whatshap phase --reference reference.fa -o phased.vcf.gz calls.vcf.gz reads.bam
@@ -357,9 +358,10 @@ The settings that shape it:
   out
 
 Turn off the reads and the other methylation tracks, which cover only part of
-this window, then type `chr15:24,800,000-25,200,000` into the location box:
+this window, then type `chr15:24,800,000-25,200,000` into the location box to
+see the _SNRPN_ promoter and the stretch of _SNHG14_ downstream of it:
 
-<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average. HP2 drops at the SNRPN promoter, then stays high for some 150 kb downstream, where HP1 is lower." src="/img/methylation/hg002_imprinted_smoothed.png" />
+<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average. HP2 drops to 0 at the SNRPN promoter, then stays at about 90% or more for some 150 kb downstream, where HP1 sits near 50%." src="/img/methylation/hg002_imprinted_smoothed.png" />
 
 ## Compare the methylation of two samples
 

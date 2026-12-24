@@ -14,8 +14,9 @@ In _Drosophila melanogaster_, the second largest effect on nicotine resistance
 maps to two detoxification genes, _Cyp28d1_ and _Cyp28d2_ (Marriage et al.
 2014). Chakraborty et al. (2019) found several different duplications there.
 
-We line up their assemblies at `chr2L:5,197,000-5,260,005` of the reference dm6,
-and tell the alleles apart by which genes repeat and where each repeat ends.
+We line up the assemblies of the strains they studied at
+`chr2L:5,197,000-5,260,005` of the reference dm6, and tell the alleles apart by
+which genes repeat and where each repeat ends.
 
 <Figure caption="Cyp28d1, in red, and Cyp28d2, in blue, on dm6 and five strains. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/fly_rows_cyp28d1.png" />
 

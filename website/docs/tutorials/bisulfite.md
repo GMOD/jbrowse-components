@@ -14,13 +14,13 @@ each aligned read with the genome to find the methylated sites.
 Plants use methylation to silence transposons. In _Arabidopsis_, we compare a
 gene with the transposon beside it.
 
-<Figure caption="An Arabidopsis gene (left) and an LTR transposon (right), with methylation per site in three rows and red in the reads. The gene is methylated at CpG only." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
+<Figure caption="An Arabidopsis gene (left) and an LTR transposon (right), with methylation per site in three rows and red in the reads. The gene is methylated at CpG only, and the transposon in all three contexts." src="/img/methylation/arabidopsis_wgbs_contexts.png" />
 
 ## Prerequisites
 
 - the NCBI
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/)
-  CLI and `unzip`
+  CLI, `unzip` and `curl`
 - [Trim Galore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/)
   (with cutadapt), [bwameth](https://github.com/brentp/bwa-meth) and
   [samtools](http://www.htslib.org/)
@@ -29,7 +29,7 @@ gene with the transposon beside it.
   [conversion-rate check](#check-the-bisulfite-conversion-rate) and the optional
   aggregate track
 - UCSC's `bedGraphToBigWig`, for the aggregate track only
-- `wget`, `curl` and `python3`, for the build script
+- `wget` and `python3`, for the build script
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,trim-galore,bwameth,methyldackel -->
 

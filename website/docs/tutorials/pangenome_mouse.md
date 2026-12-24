@@ -23,7 +23,8 @@ strains to see which genome changed, at `chr13:119,462,000-119,572,512` of mm39.
 
 The figures need only a browser. To [run the build script](#reproduce) or draw
 [your own assemblies](#try-your-own-assemblies) you need `python3`, `samtools`
-and `minimap2`.
+and `minimap2`. Your own assemblies open in
+[JBrowse Desktop](/docs/quickstart_desktop), version 5.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,minimap2,python -->
 

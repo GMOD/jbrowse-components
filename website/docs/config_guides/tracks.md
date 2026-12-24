@@ -222,7 +222,7 @@ a time, so a visitor can still change the track:
 | `displayDefaults` in `config.json` | the config file     | everyone, every session |
 
 [**Advanced → Edit plot...**](/docs/user_guides/edit_plot) in the track menu
-shows the encoding settings as text and applies edits live.
+shows the encoding settings as text. Edit them and press **Apply**.
 
 ## Copying a track's config out of the app
 

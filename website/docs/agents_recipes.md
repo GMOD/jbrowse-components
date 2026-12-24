@@ -550,7 +550,7 @@ const [sim, mau] = await Promise.all(
     ),
   ),
 )
-// the query is minimap2's second argument, sim.fa.gz here
+// the query is minimap2's second argument, here the D. simulans FASTA
 const query = sim.assemblies[0].name
 const target = mau.assemblies[0].name
 return jb.loadSessionSpec({

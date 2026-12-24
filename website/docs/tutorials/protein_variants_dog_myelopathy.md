@@ -10,9 +10,10 @@ tutorial_category: Transcriptomics & proteins
 tutorial_subcategory: Variants on protein structures
 ---
 
-Degenerative myelopathy is a late-onset paralysis of dogs. Most affected dogs
-have two copies of one change in _SOD1_, which turns glutamate 40 into lysine
-(E40K) ([Awano et al. 2009](https://doi.org/10.1073/pnas.0812297106)).
+Degenerative myelopathy is a late-onset paralysis of dogs that resembles
+amyotrophic lateral sclerosis in people. Most affected dogs have two copies of
+one change in _SOD1_, which turns glutamate 40 into lysine (E40K)
+([Awano et al. 2009](https://doi.org/10.1073/pnas.0812297106)).
 
 We look at that residue in the protein and in other species, then at which
 wolves, village dogs and breed dogs in the Dog10K collection have the change.

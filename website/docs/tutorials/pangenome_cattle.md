@@ -135,7 +135,7 @@ segment holds _HSPA1B_, a near-identical copy of the gene (Leonard et al. 2022).
 - On the portal page, type `chr23:27,508,000-27,536,000` into the region box and
   press **Open in JBrowse**. The graph draws the segment as a loop off the
   reference, with the callset below.
-- For the lanes, use the link under the figure, or
+- For the lanes, here and at the loci below, use the link under each figure, or
   [load them as a track](#align-the-assemblies-as-lanes).
 
 Each lane is an assembly aligned to the lane above it, with bosTau9's RefSeq
@@ -162,7 +162,7 @@ color-headed assemblies they built have only part of one copy.
 On the portal page, open `chr6:70,050,000-70,260,000`. The lanes are Simmental
 and Angus.
 
-<Figure caption="Upstream of KIT with the graph over Simmental and Angus as lanes. The graph's 14.3 kb loop is one repeat copy. The white wedge above Angus is the stretch of Simmental's repeat that Angus lacks." src="/img/pangenome/bovine_kit.png" />
+<Figure caption="Upstream of KIT with the graph over Simmental and Angus as lanes. The graph's 14.3 kb loop is one repeat copy. The white wedge above Angus is the stretch of Simmental's repeat that Angus lacks. The lanes' headers count a 14 kb insertion in Simmental and a 21 kb deletion in Angus against ARS-UCD1.2." src="/img/pangenome/bovine_kit.png" />
 
 ### Open the TAS2R46 deletion in gaur
 
@@ -433,7 +433,7 @@ Each animal's reads load as an `AlignmentsTrack`. The config:
 ```
 
 Add the dam and the calf the same way, with their IDs in place of `HF964` in the
-`name` and `uri` too:
+`trackId`, `name` and `uri`:
 
 - `bovine_polled_ont_HF963`, with `(dam, p/p)` in the `name`
 - `bovine_polled_ont_HF962`, with `(horned calf, p/p)`
@@ -443,7 +443,7 @@ Then open `chr1:2,590,001-2,750,000` with the OMIA track above them:
 <Figure caption="The sire, dam and calf across the Friesian duplication, coverage over reads. The sire's depth about doubles across the segment, and an arc joins its two ends. The dam's and calf's depth stays flat. The dam has about half the sire's depth over the flanks." src="/img/pangenome/bovine_polled_trio.png" />
 
 The sire's depth fits a duplication on both his chromosomes. The calf's flat
-depth shows that the chromosome he passed on lacks it.[^hf963]
+depth shows that the chromosome the sire passed on lacks it.[^hf963]
 
 ### Open the duplication's two ends side by side
 

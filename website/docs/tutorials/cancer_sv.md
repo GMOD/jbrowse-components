@@ -51,7 +51,8 @@ npm install -g @jbrowse/cli@next
 
 All but the last file come from the ONT COLO829 open-data release and its
 `wf-somatic-variation` run; the last is the multi-platform truth set
-([Valle-Inclán et al. 2022](https://doi.org/10.1016/j.xgen.2022.100139)).
+([Valle-Inclán et al. 2022](https://doi.org/10.1016/j.xgen.2022.100139)), from
+[Zenodo](https://zenodo.org/records/4716169).
 
 The tracks below read copies and slices of these files on jbrowse.org. The only
 large download is the GRCh38 FASTA (3.1 GB), which `minimap2` aligns to.

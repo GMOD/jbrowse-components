@@ -47,9 +47,9 @@ We:
   draws the figure above
 - load the tracks in your own JBrowse, and build them from the NCBI assemblies
 
-The rice graph page on
-[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice) launches the
-JBrowse 5 development build until JBrowse 5 ships.
+The first four start from the rice graph page on
+[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice), which
+launches the JBrowse 5 development build until JBrowse 5 ships.
 
 :::caution Experimental
 
@@ -605,7 +605,7 @@ To open the insertion:
   above** in the track selector, and turn off the graph and gene tracks: the
   lanes' top row carries AGIS-1.0's genes.
 
-<Figure caption="Pup1 with IR64, Kasalath and PI653432 as lanes under AGIS-1.0. PSTOL1 is in the Kasalath and PI653432 lanes, inside a stretch of Kasalath with almost no ribbons to IR64." src="/img/pangenome/rice_pup1.png" />
+<Figure caption="Pup1 with IR64, Kasalath and PI653432 as lanes under AGIS-1.0. PSTOL1 is in the Kasalath and PI653432 lanes, inside a stretch of Kasalath with almost no ribbons to IR64. IR64 and AGIS-1.0 lack the gene." src="/img/pangenome/rice_pup1.png" />
 
 ## Load the genome, the graph and the bubbles in your own JBrowse
 

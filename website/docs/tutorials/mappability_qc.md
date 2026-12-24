@@ -231,8 +231,8 @@ Then open two views:
 <Figure src="/img/qc/smn_block_and_reads.png" caption="Top: gnomAD coverage drops across the block around SMN2 and SMN1, which GIAB flags; the red band marks the window below. Bottom: 100 kb around SMN1, one read per row, mostly dark blue (MAPQ 0)." links="Open the wide view=qc/smn_problematic_regions,Open the zoomed view=qc/smn1_evidence" />
 
 Dark blue is MAPQ 0, and yellow is MAPQ 30 and above. **Advanced → Edit
-plot...** on the reads track shows this `encoding.color` as text and applies
-edits live.
+plot...** on the reads track shows this `encoding.color` as text. Edit it and
+press **Apply**.
 
 ### Coverage split by mapping quality
 

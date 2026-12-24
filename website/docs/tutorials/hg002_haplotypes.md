@@ -222,5 +222,5 @@ into the top panel's search box.
   [Nucleotide, cytogenetic and expression impact of the human chromosome 8p23.1 inversion polymorphism](https://doi.org/10.1371/journal.pone.0008269)
 
 [^from-dotplot]:
-    The dotplot can open the same view on a region: drag a box around the blue
-    segment and pick **Linear synteny view**.
+    The dotplot can open the same view on a region: in the chromosome 8 dotplot,
+    drag a box around the blue segment and pick **Linear synteny view**.

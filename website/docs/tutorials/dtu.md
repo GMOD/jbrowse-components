@@ -13,7 +13,7 @@ total expression is the same. Differential transcript usage tests for that. We
 run it on skeletal muscle and liver, then color each isoform by the result at
 _ATP5F1C_, where muscle skips an exon that liver includes.
 
-<Figure caption="RNA-seq coverage in muscle and liver over the isoforms of ATP5F1C. Muscle uses more of the red isoform, which skips the boxed exon, and liver more of the blue one, which includes it." src="/img/dtu/dtu_colored_gene_glyph.png" />
+<Figure caption="RNA-seq coverage in muscle and liver over the isoforms of ATP5F1C. Muscle uses more of ATP5F1C-201 (red), which skips the boxed exon, and liver more of ATP5F1C-202 (blue), which includes it." src="/img/dtu/dtu_colored_gene_glyph.png" />
 
 ## Prerequisites
 

@@ -331,7 +331,7 @@ first. For your own animals, list the order you want, or omit `sort` and cluster
 the rows.
 
 **Advanced → Edit plot...** in the track menu shows `rows` and `encoding` as
-text and applies edits live.
+text. Edit them and press **Apply**.
 
 ## Read the wolf blocks along chr1
 

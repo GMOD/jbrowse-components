@@ -197,7 +197,8 @@ Type `chr38` in the location box to get the figure at the top of the page.
   population can.
 
 Dogs of one breed differ a lot, so one chromosome does not rank the breeds. The
-usual measure is the share of all the autosomes in long runs (F_ROH).
+usual measure is the share of all the autosomes in long runs (F_ROH), which
+takes the same commands on every autosome.
 
 ## Check the edge of a run against the genotypes
 
@@ -236,7 +237,7 @@ Go to `chr38:20,650,000-20,750,000`, the right end of that run. To show only
 three Collies in the runs track, open **Advanced → Edit plot...** in its track
 menu and add `"kept": ["Collie 2", "Collie 3", "Collie 4"]` to `rows`.
 
-<Figure caption="The right end of Collie 3's long run. Inside the run its alt genotypes are homozygous (dark); past the end, many are heterozygous (light). Collie 1, in no run here, is heterozygous on both sides." src="/img/dog10k-roh-edge.png" />
+<Figure caption="The right end of Collie 3's long run, at 20.70 Mb. Inside the run its alt genotypes are homozygous (dark); past the end, many are heterozygous (light). Collie 1, in no run here, is heterozygous on both sides." src="/img/dog10k-roh-edge.png" />
 
 In your own data:
 

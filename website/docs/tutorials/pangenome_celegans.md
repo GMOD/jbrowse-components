@@ -339,8 +339,8 @@ the antidote (Seidel et al. 2011).
 
 <Figure caption="The callset sorted at the variant over zeel-1 (blue) and peel-1 (red), one row per strain, above the graph. Teal rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
 
-- Sixteen of the 39 strains lack the two genes. The lifted genes
-  [below](#lane-genes) agree for every strain.
+- Sixteen of the 39 strains lack the two genes. The minimap2 alignments and the
+  lifted genes [below](#lane-genes) agree for every strain.
 - In the graph, the genes are on ce11's gray line. The routes of the sixteen
   strains are below it in black, 1 to 4 kb long in place of N2's 19 kb.
 - Every variant is relative to N2, so sequence that N2 has and others lack
@@ -431,6 +431,7 @@ Turn off the callset and the graph, type `chrI:2,330,601-2,366,000`, and turn on
 
 The rows follow ce11 to any other location. A row that is blue from end to end
 may not be an inversion, because a contig can be stored in either direction.
+Look at the size of the alignment first.
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 

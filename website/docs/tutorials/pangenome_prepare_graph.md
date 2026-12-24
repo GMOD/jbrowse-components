@@ -418,7 +418,9 @@ vg's word for bubbles:
   the snarl tree. `pggb -V` writes the same file. `build` keeps the `LV=0`
   records, so the tag has to be there.
 - The VCF's CHROM must be the assembly's refName, so `bcftools` renames the
-  PanSN path (`sample#haplotype#contig`).
+  PanSN path (`sample#haplotype#contig`), as the
+  [pggb tutorial](/docs/tutorials/pangenome_ecoli#whole-genome-alignment-maf-projection)
+  does.
 
 ```bash
 # RS: name K12 as the reference in the GFA's header line, since vg reads a PanSN
@@ -603,12 +605,13 @@ column colors each block by class, so the track needs no color config:
 }
 ```
 
-The figure at the top of the page draws such a file at _RPS5_, as the track
-`arabidopsis_minigraph_paths`, with the bubbles as
-`arabidopsis_minigraph_bubbles`. At _FLC_, `Chr5:3,173,000-3,182,000`, under
+The arabidopsis pangenome config has such a file as the track
+`arabidopsis_minigraph_paths`, and the bubbles as
+`arabidopsis_minigraph_bubbles`. The figure at the top of the page shows both at
+_RPS5_. Open the paths over _FLC_ at `Chr5:3,173,000-3,182,000`, under
 `TAIR10_genes`:
 
-<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession: the reference's sequence in light grey, deletions in dark grey, substitutions in teal and insertions in magenta. The large bubble is in FLC's first intron." src="/img/pangenome/prepare_graph_paths.png" />
+<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession: the reference's sequence in light grey, deletions in dark grey, substitutions in teal and insertions in magenta. The large bubble is in FLC's first intron, where ET-86.4 and Tnz-1 have the deletion." src="/img/pangenome/prepare_graph_paths.png" />
 
 ### From a plain GFA's paths {#haplotypes-from-paths}
 

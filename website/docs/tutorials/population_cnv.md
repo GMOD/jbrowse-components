@@ -297,7 +297,7 @@ Add HG00554, who has the short allele on one copy, the same way from
 `https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram`, as **HG00554 high
 coverage**:
 
-<Figure caption="HGSVC3 calls, two individuals' reads and every individual's copy number, clustered. Wide blue blocks are the long allele, narrow ones the short." src="/img/cnv1000g/two_allele_reads.png" />
+<Figure caption="HGSVC3 calls, two individuals' reads and every individual's copy number, clustered. HG00637 has no reads across the long allele, and HG00554's depth halves over the short one. Wide blue blocks are the long allele, narrow ones the short." src="/img/cnv1000g/two_allele_reads.png" />
 
 ## On your own files {#your-own-samples}
 

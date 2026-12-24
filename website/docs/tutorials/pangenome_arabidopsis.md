@@ -12,7 +12,8 @@ tutorial_subcategory: Other species
 
 The gene _RPS5_ lets _Arabidopsis thaliana_ recognize a protein that the
 bacterium _Pseudomonas syringae_ injects into its cells. Some wild accessions
-have lost the whole gene, and both forms are old (Tian et al. 2002).
+have the gene and others have lost it whole, and both forms are old (Tian et al.
+2002).
 
 We look for _RPS5_ in 26 accessions' own assemblies, at
 `Chr1:4,136,000-4,153,000` of the reference TAIR10. The length of the sequence
@@ -68,7 +69,8 @@ In KBS-Mac-74 the ribbons close where _RPS5_ stands in TAIR10. The gene is gone,
 but its neighbors _RFL1_ (blue, a close relative of _RPS5_) and AT1G12230 are
 there. If the whole row ended there, the assembly could be to blame.
 
-The bottom row, a second assembly of Col-0, has every gene TAIR10 has.
+The bottom row, a second assembly of Col-0, has every gene TAIR10 has, so the
+difference is between accessions and not between assemblies.
 
 The deletion starts 0.5 kb before _RPS5_ and takes all the coding sequence of
 two genes: _RPS5_ and AT1G12211, the gray gene under _RFL1_ on the other strand.
@@ -151,7 +153,13 @@ KBS-Mac-74  1741_Chr1:4115123-4128306   13.2 kb  FMO
 Nyl-7       6069_Chr1:4126795-4143610   16.8 kb  FMO AT1G12230
 ```
 
-The gene annotation made for each accession has the same 13 without _RPS5_.
+Two more checks agree that _RPS5_ is lost:
+
+- We searched the five chromosomes of each assembly for 2,640 stretches of 31
+  bases from its coding sequence. None of the 13 has more than 19 of them, and
+  every other accession has at least 2,390.
+- The gene annotation made for each accession has the same 13 without it.
+
 [](/docs/tutorials/pangenome_arabidopsis_genes) draws every gene of every
 accession as a table of what is there.
 

@@ -276,8 +276,10 @@ npx --yes serve my_build/jbrowse2              # then open the printed URL
     contigs, which then match neither.
 
 [^gff]:
-    To index the genes instead, use `sakai.fna` as the assembly and `sakai.gff`
-    for the track: `jbrowse sort-gff sakai.gff | bgzip > sakai.gff.gz`, then
+    Prokka also writes the sequence as `sakai.fna` and the genes as `sakai.gff`.
+    To load indexed files in place of the GenBank file, use `sakai.fna` as the
+    assembly and `sakai.gff` for the track:
+    `jbrowse sort-gff sakai.gff | bgzip > sakai.gff.gz`, then
     `tabix -p gff sakai.gff.gz`. `sort-gff` drops the sequence Prokka appends.
     Bakta's GenBank file (Schwengers et al. 2021), `<prefix>.gbff`, loads like
     Prokka's. Bakta renamed these contigs `contig_1` to `contig_3` and marked

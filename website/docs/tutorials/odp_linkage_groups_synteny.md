@@ -302,7 +302,8 @@ We'll draw those two chromosomes and the four they pair with:
 
 - `regions` lists the chromosomes on each axis, in the order drawn. Leaving out
   `autoDiagonalize` keeps that order.
-- `filter` keeps the orthologs that have a group.
+- `filter` keeps the orthologs that have a group, so the legend names only the
+  four drawn.
 
 ```json session config=https://jbrowse.org/demos/odp_linkage_groups/config.json
 {
