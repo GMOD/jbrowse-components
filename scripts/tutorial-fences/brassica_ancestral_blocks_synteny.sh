@@ -39,4 +39,11 @@ check_table() {
   run_fence 'groups.tsv pairs.tsv > pairs.blocks'
   zcat pairs.blocks.gz | sort | cmp - published.blocks
   [ -s genomeA.bed.gz ] && [ -s genomeB.bed.gz ]
+
+  # the FASTA of each genome names its sequences as the BED does
+  ncbi GCF_000001735.4_TAIR10.1 genomic.fna >myGenome.fa
+  run_fence 'samtools faidx myGenome.fa'
+  cut -f1 genomeA.bed | sort -u >bed.names
+  cut -f1 myGenome.fa.fai | sort | comm -13 - bed.names >unnamed
+  [ ! -s unnamed ]
 }

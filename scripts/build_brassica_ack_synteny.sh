@@ -42,7 +42,7 @@ case $# in
   0 | 1) ;;
   3) ACCESSION="$3" ;;
   4) ACCESSION='' FASTA="$(realpath "$3")" GFF="$(realpath "$4")" ;;
-  *) sed -n '21,25p' "${BASH_SOURCE[0]}" >&2; exit 1 ;;
+  *) sed -n '20,21p' "${BASH_SOURCE[0]}" >&2; exit 1 ;;
 esac
 ARABIDOPSIS=GCF_000001735.4
 KIM2014_URL='https://static-content.springer.com/esm/art%3A10.1186%2F1471-2164-15-606/MediaObjects/12864_2014_6302_MOESM1_ESM.xlsx'

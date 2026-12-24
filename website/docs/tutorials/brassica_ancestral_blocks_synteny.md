@@ -27,6 +27,17 @@ from a published table, and follow block U to its three copies in _B. rapa_.
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools -->
+
+```bash
+# Debian/Ubuntu
+sudo apt install samtools
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge samtools
+```
+
+<!-- END GENERATED TUTORIAL_INSTALL samtools -->
+
 ## The data
 
 The Arabidopsis (TAIR10.1) and _B. rapa_ (Chiifu v3.01) RefSeq assemblies and
@@ -34,7 +45,9 @@ annotations, and the block of each Arabidopsis gene from Additional file 1 of
 [Kim et al. 2014](https://doi.org/10.1186/1471-2164-15-606) (CC BY 4.0).
 
 The figures and sessions read a hosted copy, so you need no files to follow
-them. The steps run on a table of your own, and the
+them. To follow the click paths, open
+[our config in JBrowse](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/brassica_ack/config.json).
+The commands run on a table of your own, and the
 [build script](#reproduce-it-end-to-end) makes ours from these.
 
 | What it is                                          | File                                                                                                                                                     |
@@ -62,7 +75,8 @@ genomes has a column for each, with `.` where a genome has no match.
 ## Write a BED of gene positions for each genome
 
 The table holds no coordinates, so JBrowse looks each gene up by its id in the
-fourth column of a BED. This writes one from a GFF3:
+fourth column of a BED. This writes one from an unzipped GFF3. Run it for each
+genome, with the `key` that holds that genome's ids:
 
 ```bash
 # key: the GFF3 attribute that holds the ids your table uses, such as ID, Name,
@@ -79,9 +93,10 @@ NC_003070.9	3630	5899	AT1G01010	0	+
 NC_003070.9	6787	9130	AT1G01020	0	-
 ```
 
-If your table names transcripts, change `gene` to `mRNA`. Then count the rows
-whose first gene is missing from its BED, and do the same for the second column
-with the other genome's:
+If your table names transcripts, change `gene` to `mRNA`. Ours names them by the
+GFF3's `ID`, such as `rna-NM_100868.3`, so its `key` is `ID`. Then count the
+rows whose first gene is missing from its BED, and do the same for the second
+column with the other genome's:
 
 ```bash
 awk -F'\t' 'NR == FNR {seen[$4]; next} !($1 in seen)' genomeA.bed pairs.tsv | wc -l
@@ -97,7 +112,8 @@ A second table can give each gene a group, such as its family, its cluster or,
 as here, its ancestral block. The relatives of Arabidopsis share 24 blocks of
 genes, named A to X, that descend from the chromosomes of a common ancestor
 ([Schranz et al. 2006](https://doi.org/10.1016/j.tplants.2006.09.002)). A third
-column can fix each group's color:
+column can fix each group's color. The ids have to be the ones in the first
+column of `pairs.tsv`:
 
 ```text
 AT1G01010	A	#4e79a7
@@ -116,8 +132,13 @@ gzip -kf pairs.blocks genomeA.bed genomeB.bed
 
 ## Load the genomes and the table
 
-Each genome loads from its FASTA, with a `.fai` from `samtools faidx` beside it.
-Its sequence names have to be the ones in the BED:
+Each genome loads from its FASTA and an index beside it:
+
+```bash
+samtools faidx myGenome.fa   # writes myGenome.fa.fai
+```
+
+The FASTA's sequence names have to be the ones in the BED:
 
 ```json addassembly
 { "name": "myGenome", "uri": "myGenome.fa" }
@@ -126,8 +147,10 @@ Its sequence names have to be the ones in the BED:
 Our two assemblies come from their hubs on
 [genomes.jbrowse.org](https://genomes.jbrowse.org), which name them by
 accession. In the track, `genomeColumns` names each gene column's genome and BED
-in the table's order, and `attributeColumns` names the columns after them.
-JBrowse paints each group in the CSS color that a column named `color` holds:
+in the table's order, and `attributeColumns` names the columns after them. For
+your own table, put `pairs.blocks.gz`, `genomeA.bed.gz` and `genomeB.bed.gz` in
+place of our files. JBrowse paints each group in the CSS color that a column
+named `color` holds:
 
 ```json addtrack
 {
