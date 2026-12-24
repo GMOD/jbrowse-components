@@ -8,12 +8,12 @@ guide_category: Tutorials
 tutorial_category: Reviewing variant calls
 ---
 
-A somatic structural-variant caller hands back a VCF with a hundred records or
-more, and some of them are not somatic or not real. A real somatic call shows in
-the tumor's reads and not in the matched normal's: reads that split at the
-breakpoint, or an insertion or deletion inside the reads themselves. We review
-the calls from the COLO829 melanoma cell line, first one by hand and then the
-whole file as a queue of images.
+Some of the records in a somatic structural-variant VCF are not somatic, or not
+real. A real somatic call has split reads at the breakpoint, or an insertion or
+deletion inside the reads, in the tumor and not in the matched normal.
+
+We review the calls from the COLO829 melanoma cell line, one by hand and then
+the whole file as a queue of images.
 
 <Figure caption="Two cards of the finished review page. Reads join chr7 to chr15 in the tumor alone (top). At the chr1 to chr19 call, the normal's reads split in the same place (bottom)." src="/img/sv_callset_review/two_cards.png" />
 
@@ -48,8 +48,7 @@ git clone https://github.com/cmdcolin/variant-review-portal
 ## The data
 
 The calls and the reads come from Oxford Nanopore's open-data release of COLO829
-and COLO829BL, the normal cell line from the same person. The commands download
-the VCF and read the rest by URL.
+and COLO829BL, the normal cell line from the same person.
 
 | What it is                                  | File                                                                                       |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -78,42 +77,46 @@ https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz
 
 Each row is a record, and each curve on the circle joins the two ends of a call.
 Type `PASS` into **Search rows** to keep the calls that passed the caller's
-filters, and click a column heading to sort by it.
+filters. Click a column heading to sort by it.
 
 <Figure caption="The SV inspector on the COLO829 callset, with the rows narrowed to PASS. The circle draws the same rows." src="/img/sv_callset_review/inspector.png" />
 
 ## Check one call in the tumor and normal reads
 
-Take `r_56_1`, which joins chr7 to chr15. In a linear genome view, type both of
-its ends into the location box, separated by a space:
+The call `r_56_1` joins chr7 to chr15. In a linear genome view, type both ends
+into the location box:
 
 ```text
 chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
 ```
 
-Turn on the callset (**COLO829 somatic SVs (nanomonsv)**) and the tumor and the
-normal reads. In each reads track's menu, tick **Read connections → View as
-pairs/link supplementary alignments**, which puts the pieces of one read on one
-row, the split reads at the top.
+1. Turn on **COLO829 somatic SVs (nanomonsv)** and the tumor and normal reads.
+2. In each reads track's menu, tick **Read connections → View as pairs/link
+   supplementary alignments**. The pieces of one read then share a row, with the
+   split reads at the top.
 
 <Figure caption="The two ends of r_56_1 side by side. Tumor reads (top) stop at one breakpoint and continue at the other. Normal reads (bottom) run straight through both." src="/img/sv_callset_review/call_reads.png" />
 
-<Tour name="sv_callset_review/link_split_reads" caption="Link the tumor reads yourself, with the normal reads already set and each menu pointed out in JBrowse." />
+<Tour name="sv_callset_review/link_split_reads" caption="Link the tumor reads yourself. The normal reads are already linked." />
 
-This call is somatic: about half of the tumor's reads cross from chr7 to chr15,
-the depth steps at both ends, and no normal read does either.
+This call is somatic. About half of the tumor's reads cross from chr7 to chr15
+and its depth steps at both ends. The normal has neither.
 
-The rows of the SV inspector lead to the same windows: click the arrow at the
-start of a row, choose **Show both breakends** and pick **One row**, then turn
-on the two reads tracks in the view it opens and link their reads as above.
-**Stacked panels** opens the two ends as a
+The SV inspector also opens a call's two ends:
+
+1. Click the arrow at the start of a row and choose **Show both breakends**.
+2. Pick **One row**.
+3. Turn on the two reads tracks in the view it opens, and link their reads as
+   above.
+
+**Stacked panels** opens a
 [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
 instead.
 
 ## Render every call as an image
 
-Opening a hundred calls by hand is slow. `jb2export batch` draws the same view
-for every record, tumor and normal in one image:
+`jb2export batch` draws the same view for every call, tumor and normal in one
+image:
 
 ```bash
 curl -fO https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz
@@ -127,12 +130,12 @@ jb2export batch --sites COLO829.somatic-sv.vcf.gz \
   --outDir reads --flank 600 --width 1100 --manifest
 ```
 
-Add `--limit 10` to try the first ten records.
+The run takes a few minutes, and the two breakend records of one call share an
+image. Add `--limit 10` to try the first ten calls.
 
 ## Work through the calls as a queue
 
-The review page makes a card of each image, with the record's fields and the
-caller's read counts:
+Build a review page with a card for each image:
 
 ```bash
 # --images: the samples in each image, the one under review first
@@ -147,29 +150,29 @@ npx serve portal
 ```
 
 The [hosted COLO829 review page](https://jbrowse.org/demos/colo829_review/) was
-built this way, with the genes and repeats drawn as well. A card counts split
-reads for a call with two ends, and reads with the insertion or deletion for a
-short one, since a read holds a short event whole and does not split. On either
-one:
+built this way, with the genes and repeats drawn as well. On either page:
 
 - press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to mark a card real, needing
-  a look, or an artifact, and <kbd>j</kbd> and <kbd>k</kbd> to move between
-  cards
+  a look, or an artifact
+- press <kbd>j</kbd> and <kbd>k</kbd> to move between cards
 - change **Any support** to **Support in a control too** to see only the calls
   most likely to be germline or noise
 - click **Export** for a TSV of the verdicts
 
+A card counts the split reads joining a call's two ends and, for a short
+insertion or deletion, the reads that hold it whole.
+
 ## Open a doubtful call in JBrowse
 
-The chr1 to chr19 call, `r_2_0`, shows why the normal is there. Four tumor reads
-support it. Search the page for `r_2_0`, or open its two ends in JBrowse:
+Four tumor reads support the chr1 to chr19 call, `r_2_0`, which the caller
+filtered as `Too_low_VAF`. Search the review page for `r_2_0`, or open its two
+ends in JBrowse:
 
 ```text
 chr1:168,054,850-168,055,850 chr19:23,849,882-23,850,882
 ```
 
-The caller had already filtered it as `Too_low_VAF`, and the reads say why. The
-two windows show three things, each in both samples:
+Both samples show the same three things:
 
 - on chr19, every read that crosses the breakpoint has an insertion of about
   1,150 bases, the purple triangle above the coverage
@@ -179,12 +182,11 @@ two windows show three things, each in both samples:
   them on chr1
 
 The inserted sequence resembles the stretch missing from chr1, which holds the
-pseudogene _GCSHP5_. That is why the aligner sent those read ends there. The
-person inherited both the insertion and the deletion, and there is no
-translocation.
+pseudogene _GCSHP5_, so the aligner sent those read ends there. The person
+inherited both the insertion and the deletion, and there is no translocation.
 
 **Open in JBrowse** on a card opens the same windows with every track of the
-demo at hand.
+demo available.
 
 These patterns cover most doubtful calls:
 
