@@ -226,3 +226,10 @@ const FATAL_CONSOLE = [/^Dropping display of unknown type/]
 export function isFatalConsole(text: string) {
   return FATAL_CONSOLE.some(re => re.test(text))
 }
+
+// The app redraws after a lost WebGL context, but on its own schedule, so the
+// frame taken around one may hold a blank canvas. Closing a page or leaving it
+// logs none: teardown drops the listener first.
+export function isContextLoss(text: string) {
+  return text.includes('context LOST')
+}

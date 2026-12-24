@@ -23,6 +23,7 @@ export {
   waitForJBrowseReady,
   waitForSelectorAttributed,
   waitForSession,
+  withPageErrors,
 } from '@jbrowse/capture'
 export {
   ANNOTATION_OVERLAY_ID,

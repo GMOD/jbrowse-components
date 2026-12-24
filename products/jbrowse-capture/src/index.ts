@@ -5,6 +5,7 @@ export {
   drawAnnotations,
   resolveAnchor,
 } from './annotations.ts'
+export { withPageErrors } from './pageErrors.ts'
 export { delay } from './poll.ts'
 export { waitForFrame, waitForJBrowseReady } from './ready.ts'
 export {

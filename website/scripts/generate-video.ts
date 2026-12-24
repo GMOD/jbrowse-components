@@ -70,6 +70,7 @@ import { startJpegScreencast } from './jpeg-screencast.ts'
 import { debugDump } from './screenshot-asserts.ts'
 import {
   describeNetwork,
+  isContextLoss,
   isFatalConsole,
   trackNetwork,
   trustCapturePlugins,
@@ -1094,7 +1095,7 @@ async function main() {
           fatal ??= `page error: ${message}`
         })
         page.on('console', msg => {
-          if (isFatalConsole(msg.text())) {
+          if (isFatalConsole(msg.text()) || isContextLoss(msg.text())) {
             fatal ??= msg.text()
           }
         })
