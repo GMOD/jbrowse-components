@@ -163,6 +163,8 @@ called again with no input. MACS3 takes the input as `-c`:
 # writes sample_peaks.narrowPeak. -g hs is the human genome size, and -q the
 # false discovery rate
 macs3 callpeak -t chip.bam -c input.bam -f BAM -g hs -q 0.05 -n sample
+# MACS3 learns the fragment length from strong peaks. The untreated sample has
+# none, so its call adds --nomodel --extsize 231, the treated sample's length
 ```
 
 ```json addtrack loc=chr17:8,146,000-8,178,000
@@ -256,8 +258,8 @@ breaks more easily than the rest when it is sheared, so it is enriched in the
 input too ([Auerbach et al. 2009](https://doi.org/10.1073/pnas.0905443106)).
 
 The other new peak, at `chr17:8,164,300` upstream of _VAMP2_, is less clear. The
-ChIP there is somewhat above the input, but mostly in one replicate, and with
-the input MACS3 does not call it.
+ChIP there is somewhat above the input in all three replicates, but on few
+reads, and with the input MACS3 does not call it.
 
 Check any peak you plan to follow up:
 
@@ -356,7 +358,8 @@ bedGraphToBigWig sample.bedGraph hg38.chrom.sizes sample.bw
 [`build_chipseq_peaks.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_chipseq_peaks.sh)
 builds these tracks from ENCODE's alignments. It:
 
-- Downloads the alignments (7.2 GB) and pools the replicates of each condition.
+- Downloads the alignments (7.2 GB; the build needs about 20 GB of disk and 15
+  GB of memory) and pools the replicates of each condition.
 - Calls peaks against the input, and once without it.
 - Writes each sample's coverage per million mapped reads as a bigWig.
 - Cuts the results to chromosome 17 and adds them to a JBrowse.
