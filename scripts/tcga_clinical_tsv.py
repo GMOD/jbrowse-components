@@ -8,15 +8,16 @@ track's `samplesTsvLocation` and a multi-row track's row names key on:
     TCGA-3C-AAAU-01A  lobular    positive  positive  negative  HR+/HER2-  X
 
 `histology` and `stage` come from the GDC cases API (`primary_diagnosis` and
-`ajcc_pathologic_stage`), which are harmonized fields available for every TCGA
-project. `er`/`pr`/`her2` are breast specific and are not harmonized, so they are
+`ajcc_pathologic_stage`). The histology labels are breast cancer's, so another
+project is nearly all `other`, and a project with no AJCC stage, such as TCGA-OV
+or TCGA-GBM, is all `unknown`. `er`/`pr`/`her2` are breast specific too, and are
 read from each case's open-access **Clinical Supplement** XML
 (`breast_carcinoma_estrogen_receptor_status` and its PR and HER2-IHC siblings);
 `subtype` is derived from those three the way a clinical report reads them, and
 is the only computed column here.
 
 For a non-breast project the receptor columns come back `unknown` and only
-`histology` and `stage` are useful, which is why `--no-receptors` skips their
+`stage` is useful, which is why `--no-receptors` skips their
 1100-file download entirely.
 
 Usage: tcga_clinical_tsv.py PROJECT OUT.tsv [--no-receptors]
@@ -115,8 +116,8 @@ def cases(project):
             and not s["submitter_id"].endswith("Z")
         )
         out.append((hit["submitter_id"], barcodes,
-                    histology(dx.get("primary_diagnosis", "")),
-                    stage(dx.get("ajcc_pathologic_stage", ""))))
+                    histology(dx.get("primary_diagnosis") or ""),
+                    stage(dx.get("ajcc_pathologic_stage") or "")))
     return sorted(out)
 
 
