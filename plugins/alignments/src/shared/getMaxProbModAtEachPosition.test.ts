@@ -169,6 +169,12 @@ describe('a combined code sharing one positions array by identity', () => {
     )
   })
 
+  test('a call past the end of a short ML reads as unlikely, not as made', () => {
+    expect(collect(mods, new Uint8Array([200]), M100)).toEqual([
+      { ref: 5, type: 'm', base: 'C', prob: 200.5 / 256 },
+    ])
+  })
+
   test('with no ML tag every call reads as made and the first type wins', () => {
     expect(collect(mods, undefined, M100)).toEqual([
       { ref: 5, type: 'm', base: 'C', prob: 1 },

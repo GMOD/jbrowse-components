@@ -3,10 +3,6 @@ import { getNextRefPos } from '@jbrowse/cigar-utils'
 import type { ReadWindow } from '@jbrowse/cigar-utils'
 import type { ModWithPositions } from '@jbrowse/modifications-utils'
 
-// ML is optional, and MM lists modifications: a call with no probability is
-// taken as made, as `modProbAt` takes it.
-const NO_ML_BYTE = 255
-
 /**
  * Walk one read's modification calls and hand the caller the single most likely
  * one at each reference position, in ascending position order.
@@ -84,6 +80,8 @@ export function forEachMaxProbMod(
   let firstRef = -1
   let lastRef = -1
 
+  // with no ML tag a listed call is taken as made, as `modProbAt` takes it
+  const missing = mlBytes ? 0 : 255
   const nMods = modifications.length
   for (let m = 0; m < nMods;) {
     const mod = modifications[m]!
@@ -109,7 +107,7 @@ export function forEachMaxProbMod(
         (ref, idx) => {
           const at = ref - refStart
           const mmOrder = isReverse ? posLen - 1 - idx : idx
-          const byte = mlBytes?.[probStart + mmOrder * probStride] ?? NO_ML_BYTE
+          const byte = mlBytes?.[probStart + mmOrder * probStride] ?? missing
           const prev = best[at]!
           if (prev === 0 || (prev & 0xff) < byte) {
             best[at] = tag | byte
@@ -140,7 +138,7 @@ export function forEachMaxProbMod(
           for (let k = groupStart; k < groupEnd; k++) {
             const g = modifications[k]!
             const byte =
-              mlBytes?.[g.probStart + mmOrder * g.probStride] ?? NO_ML_BYTE
+              mlBytes?.[g.probStart + mmOrder * g.probStride] ?? missing
             if (byte > bestByte) {
               bestByte = byte
               bestIdx = k

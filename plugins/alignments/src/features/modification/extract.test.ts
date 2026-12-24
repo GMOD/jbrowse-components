@@ -373,6 +373,25 @@ describe('a read with MM calls and no ML tag', () => {
   })
 })
 
+test.each([false, true])(
+  'an ML one short of its MM leaves the call without a value the unlikely one, 2-color %s',
+  unmodified => {
+    const read = new SimpleFeature({
+      uniqueId: 'shortMl',
+      refName: 'ctgA',
+      start: 100,
+      end: 102,
+      strand: 1,
+      CIGAR: '2M',
+      seq: 'CG',
+      tags: { MM: 'C+m?,0;C+h?,0;', ML: [200] },
+    })
+    const out = runFill(read, { field: 'modifications', unmodified })
+    expect(out.map(m => [m.modType, m.noMod])).toEqual([['m', false]])
+    expect(out[0]!.prob).toBeCloseTo(200.5 / 256, 5)
+  },
+)
+
 describe('the fill view honours the modification-type filter', () => {
   test('every type ticked draws the same marks as no filter at all', () => {
     const unfiltered = runFill(makeMethFeature(), {
