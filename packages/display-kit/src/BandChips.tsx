@@ -10,11 +10,11 @@ import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type React from 'react'
 
 /**
- * Whether the viewer wants band chips drawn on screen, the `showBandChips`
+ * Whether the viewer wants band chips drawn on screen, the `bandChips`
  * preference. An SVG export titles its bands either way.
  */
 export function bandChipsShown(node: IAnyStateTreeNode) {
-  return getSession(node).getPreference('showBandChips') !== false
+  return getSession(node).getPreference('bandChips') !== false
 }
 
 /**

@@ -219,9 +219,9 @@ test.each(uriAdapters)(
     const sent = (await mainThread
       .getRpcMethodType('CoreGetRefNames')
       .serializeArguments({
-        adapterConfig: { adapters: [{ type, uri: `${base}file` }] },
-      })) as { adapterConfig: { adapters: Record<string, unknown>[] } }
-    const [snap] = sent.adapterConfig.adapters
+        adapterConfig: { subadapters: [{ type, uri: `${base}file` }] },
+      })) as { adapterConfig: { subadapters: Record<string, unknown>[] } }
+    const [snap] = sent.adapterConfig.subadapters
     const built = worker
       .getAdapterType(type)
       .configSchema.create(snap, { pluginManager: worker })

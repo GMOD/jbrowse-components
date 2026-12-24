@@ -751,7 +751,7 @@
       ],
       "adapter": {
         "type": "MultiPairwiseSyntenyAdapter",
-        "adapters": [
+        "subadapters": [
           {
             "type": "PIFAdapter",
             "uri": "https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz",

@@ -55,7 +55,7 @@ test('a star answers what its children name, the anchor they share first', () =>
   expect(
     adapterAssemblyNames({
       type: 'MultiPairwiseSyntenyAdapter',
-      adapters: [
+      subadapters: [
         { type: 'PAFAdapter', assemblyNames: ['panTro6', 'hg38'] },
         { type: 'ChainAdapter', queryAssembly: 'hg38', targetAssembly: 'mm39' },
         { type: 'PAFAdapter', assemblyNames: ['gorGor6', 'hg38'] },

@@ -102,7 +102,7 @@ describe('band chips on screen', () => {
   it('draws no chips once the viewer turns band chips off', () => {
     screenChips(d => {
       d.setShowConservation(true)
-      getSession(d).setPreferenceOverride('showBandChips', false)
+      getSession(d).setPreferenceOverride('bandChips', false)
     })
     expect(screen.queryByTestId('band_chips_coverage')).toBeNull()
     expect(screen.queryByTestId('band_chips_conservation')).toBeNull()

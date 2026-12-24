@@ -196,7 +196,7 @@ test('under a facet the coverage chip leads the topmost group chip', () => {
 
 test('with band chips turned off, no band or group chip carries one', () => {
   const display = facetedWithArcs()
-  getSession(display).setPreferenceOverride('showBandChips', false)
+  getSession(display).setPreferenceOverride('bandChips', false)
   renderOverlays(display)
   const [firstGroupChip] = screen.getAllByTestId('group-label-chip')
   expect(within(firstGroupChip!).queryByTitle('Hide coverage')).toBeNull()

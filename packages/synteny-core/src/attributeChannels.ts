@@ -59,8 +59,8 @@ export function declaredAttributes(adapterConfig: unknown): string[] {
       ? adapterConfig.attributeColumns.filter(x => typeof x === 'string')
       : []
   const children =
-    'adapters' in adapterConfig && Array.isArray(adapterConfig.adapters)
-      ? adapterConfig.adapters.flatMap(child => declaredAttributes(child))
+    'subadapters' in adapterConfig && Array.isArray(adapterConfig.subadapters)
+      ? adapterConfig.subadapters.flatMap(child => declaredAttributes(child))
       : []
   return [...new Set([...builtIn, ...own, ...children])]
 }

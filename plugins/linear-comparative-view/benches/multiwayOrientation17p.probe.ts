@@ -69,7 +69,7 @@ const MATES = [
 ]
 const adapterConfig = {
   type: 'MultiPairwiseSyntenyAdapter',
-  adapters: MATES.map(mate => ({
+  subadapters: MATES.map(mate => ({
     type: 'PIFAdapter',
     uri: `https://jbrowse.org/ucsc/hg38/liftOver/hg38To${mate[0]!.toUpperCase()}${mate.slice(1)}.over.pif.gz`,
     csi: true,

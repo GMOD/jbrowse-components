@@ -383,7 +383,7 @@ reference:
   "assemblyNames": ["grape", "peach", "cacao"],
   "adapter": {
     "type": "MultiPairwiseSyntenyAdapter",
-    "adapters": [
+    "subadapters": [
       {
         "type": "PAFAdapter",
         "uri": "peach_on_grape.paf",

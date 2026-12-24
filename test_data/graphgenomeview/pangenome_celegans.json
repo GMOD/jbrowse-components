@@ -221,7 +221,7 @@
       "assemblyNames": ["ce11", "CB4856", "DL238", "QX1211"],
       "adapter": {
         "type": "MultiPairwiseSyntenyAdapter",
-        "adapters": [
+        "subadapters": [
           {
             "type": "PIFAdapter",
             "uri": "https://jbrowse.org/demos/celegans_pangenome/vsref/CB4856_vs_ce11.pif.gz",

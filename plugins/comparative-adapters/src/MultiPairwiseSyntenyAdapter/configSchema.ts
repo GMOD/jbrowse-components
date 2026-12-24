@@ -28,7 +28,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * ```js
  * {
  *   type: 'MultiPairwiseSyntenyAdapter',
- *   adapters: [
+ *   subadapters: [
  *     {
  *       type: 'PIFAdapter',
  *       uri: 'https://jbrowse.org/ucsc/hg38/liftOver/hg38ToPanTro6.over.pif.gz',
@@ -54,7 +54,7 @@ const MultiPairwiseSyntenyAdapter = ConfigurationSchema(
      * `assemblyNames` (or `queryAssembly`/`targetAssembly`); exactly one
      * assembly must be common to all of them
      */
-    adapters: {
+    subadapters: {
       type: 'frozen',
       holds: 'adapter',
       defaultValue: [],
@@ -87,7 +87,11 @@ const MultiPairwiseSyntenyAdapter = ConfigurationSchema(
         'per mate assembly, the label and group the multiway lane picker offers it under, and the color its lane label bar draws',
     },
   },
-  { explicitlyTyped: true, closed: true },
+  {
+    explicitlyTyped: true,
+    closed: true,
+    misnamed: { adapters: 'subadapters' },
+  },
 )
 
 export type MultiPairwiseSyntenyAdapterConfig = Instance<

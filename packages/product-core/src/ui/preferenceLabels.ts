@@ -7,7 +7,7 @@ export const PREFERENCE_LABELS = {
   numberGrouping: 'Thousand separators in numbers',
   scrollZoom: SCROLL_ZOOM_LABEL,
   stickyViewHeaders: 'Keep view header visible',
-  showBandChips: 'Name the bands inside a track',
+  bandChips: 'Name the bands inside a track',
 } as const
 
 const LABEL_BY_KEY = new Map<string, string>(Object.entries(PREFERENCE_LABELS))

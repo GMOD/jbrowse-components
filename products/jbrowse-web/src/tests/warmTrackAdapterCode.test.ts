@@ -78,7 +78,7 @@ test('a pending track whose source declares its lanes loads its code and reads n
           assemblyNames: ['volvox', 'volvox_random', 'volvox_del'],
           adapter: {
             type: 'MultiPairwiseSyntenyAdapter',
-            adapters: [
+            subadapters: [
               {
                 type: 'PAFAdapter',
                 pafLocation: { localPath: '/nonexistent/a.paf' },

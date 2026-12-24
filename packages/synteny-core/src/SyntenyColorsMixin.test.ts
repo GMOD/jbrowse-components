@@ -152,7 +152,9 @@ test("the color modes are the columns the tracks' adapters declare", () => {
       trackId: 'star',
       adapter: {
         type: 'MultiPairwiseSyntenyAdapter',
-        adapters: [{ type: 'PAFAdapter', attributeColumns: ['syri', 'color'] }],
+        subadapters: [
+          { type: 'PAFAdapter', attributeColumns: ['syri', 'color'] },
+        ],
       },
     }),
   ].map(configuration => ({ configuration }))

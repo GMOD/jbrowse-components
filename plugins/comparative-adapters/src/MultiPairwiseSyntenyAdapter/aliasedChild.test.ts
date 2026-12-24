@@ -23,7 +23,7 @@ test('a child spelling PairwiseIndexedPAFAdapter is built as PIFAdapter', async 
     'aliasedChild',
     {
       type: 'MultiPairwiseSyntenyAdapter',
-      adapters: [
+      subadapters: [
         {
           type: 'PairwiseIndexedPAFAdapter',
           pifGzLocation: loc('./test_data/b_vs_anchor.pif.gz'),

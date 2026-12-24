@@ -259,9 +259,9 @@ exports[`every registered schema slot default 1`] = `
     "sequenceAdapter": "maybeFrozen = undefined",
   },
   "adapter: MultiPairwiseSyntenyAdapter": {
-    "adapters": "frozen = []",
     "coarseBpPerPxThreshold": "number = 10000",
     "lanes": "frozen = []",
+    "subadapters": "frozen = []",
   },
   "adapter: MultiWiggleAdapter": {
     "baseUri": "string = """,

@@ -143,7 +143,7 @@ test('a multi-pairwise track whose children name the anchor by an alias answers 
     ]),
     {
       type: 'MultiPairwiseSyntenyAdapter',
-      adapters: [
+      subadapters: [
         {
           type: 'PAFAdapter',
           pafLocation: local(`${STAR}/b_vs_anchor.paf`),

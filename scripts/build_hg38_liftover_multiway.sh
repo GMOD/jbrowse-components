@@ -123,7 +123,7 @@ tracks.append({
     'assemblyNames': ['hg38', *genomes],
     'adapter': {
         'type': 'MultiPairwiseSyntenyAdapter',
-        'adapters': [{
+        'subadapters': [{
             'type': 'PIFAdapter',
             'uri': f'{hub}/hg38/liftOver/hg38To{g[0].upper()}{g[1:]}.over.pif.gz',
             'csi': True,

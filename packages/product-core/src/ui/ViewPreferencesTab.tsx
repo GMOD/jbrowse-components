@@ -40,11 +40,11 @@ const ViewPreferencesTab = observer(function ViewPreferencesTab({
         }}
       />
       <PreferenceCheckbox
-        checked={session.getPreference('showBandChips') !== false}
-        label={PREFERENCE_LABELS.showBandChips}
+        checked={session.getPreference('bandChips') !== false}
+        label={PREFERENCE_LABELS.bandChips}
         help="Chips such as Coverage × and Pileup × over the top-left of each band of an alignments or MAF track. The track menu shows and hides bands either way."
         onChange={checked => {
-          session.setPreferenceOverride('showBandChips', checked)
+          session.setPreferenceOverride('bandChips', checked)
         }}
       />
     </FormGroup>

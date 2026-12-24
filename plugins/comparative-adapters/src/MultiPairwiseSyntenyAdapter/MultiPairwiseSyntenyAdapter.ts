@@ -159,13 +159,13 @@ function isAdapterConf(
 function readChildConfs(conf: unknown) {
   if (!Array.isArray(conf) || conf.length === 0) {
     throw new Error(
-      'MultiPairwiseSyntenyAdapter needs `adapters`: a non-empty array of pairwise synteny adapter configs',
+      'MultiPairwiseSyntenyAdapter needs `subadapters`: a non-empty array of pairwise synteny adapter configs',
     )
   }
   return conf.map((child: unknown, i) => {
     if (!isAdapterConf(child)) {
       throw new Error(
-        `MultiPairwiseSyntenyAdapter adapters[${i}] is not an adapter config with a \`type\``,
+        `MultiPairwiseSyntenyAdapter subadapters[${i}] is not an adapter config with a \`type\``,
       )
     }
     return child
@@ -200,13 +200,13 @@ export default class MultiPairwiseSyntenyAdapter extends ComparativeAdapterBase<
       if (getSubAdapter === undefined) {
         throw new Error('no getSubAdapter available')
       }
-      const confs = readChildConfs(this.getConf('adapters'))
+      const confs = readChildConfs(this.getConf('subadapters'))
       const children = await Promise.all(
         confs.map(async (conf, index): Promise<StarChild> => {
           const { dataAdapter } = await getSubAdapter(conf)
           if (!isFeatureAdapter(dataAdapter)) {
             throw new Error(
-              `MultiPairwiseSyntenyAdapter adapters[${index}] (${conf.type}) does not serve features`,
+              `MultiPairwiseSyntenyAdapter subadapters[${index}] (${conf.type}) does not serve features`,
             )
           }
           return {

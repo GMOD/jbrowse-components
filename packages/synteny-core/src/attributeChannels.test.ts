@@ -13,7 +13,7 @@ test("a composed adapter declares its children's columns once each", () => {
   expect(
     declaredAttributes({
       type: 'MultiPairwiseSyntenyAdapter',
-      adapters: [
+      subadapters: [
         { type: 'PAFAdapter', attributeColumns: ['syri', 'color'] },
         { type: 'PAFAdapter', attributeColumns: ['syri', 'color'] },
         { type: 'PAFAdapter' },
@@ -32,7 +32,7 @@ test('an .anchors adapter declares its block columns with none configured', () =
   expect(
     declaredAttributes({
       type: 'MultiPairwiseSyntenyAdapter',
-      adapters: [
+      subadapters: [
         { type: 'MCScanAnchorsAdapter' },
         { type: 'PAFAdapter', attributeColumns: ['syri'] },
       ],

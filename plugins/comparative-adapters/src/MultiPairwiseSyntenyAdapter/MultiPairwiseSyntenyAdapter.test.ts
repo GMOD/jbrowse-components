@@ -49,8 +49,8 @@ function paf(stem: string, assemblyNames: string[]) {
   }
 }
 
-function makeAdapter(adapters: Record<string, unknown>[]) {
-  return new Adapter(configSchema.create({ adapters }), conf =>
+function makeAdapter(subadapters: Record<string, unknown>[]) {
+  return new Adapter(configSchema.create({ subadapters }), conf =>
     Promise.resolve({
       dataAdapter: (conf?.type === 'PAFAdapter'
         ? new PAFAdapter(PAFConfigSchema.create(conf))
@@ -179,7 +179,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
 
   it('emits in child order whichever child answers first', async () => {
     const firstChildLast = new Adapter(
-      configSchema.create({ adapters: STAR }),
+      configSchema.create({ subadapters: STAR }),
       conf => {
         const child = new PIFAdapter(PIFConfigSchema.create(conf))
         const getFeatures = child.getFeatures.bind(child)
@@ -216,7 +216,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
   it('declares a lane with the label and group its config gives it', async () => {
     const adapter = new Adapter(
       configSchema.create({
-        adapters: STAR,
+        subadapters: STAR,
         lanes: [
           { name: 'genomeC', label: 'Species C', group: 'Clade 1' },
           { name: 'elsewhere', label: 'not a mate' },
@@ -234,7 +234,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
   it('reads only the children for the lanes asked for', async () => {
     const opened: string[] = []
     const adapter = new Adapter(
-      configSchema.create({ adapters: STAR }),
+      configSchema.create({ subadapters: STAR }),
       conf => {
         const child = new PIFAdapter(PIFConfigSchema.create(conf))
         const getFeatures = child.getFeatures.bind(child)
@@ -341,7 +341,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
     ).rejects.toThrow(/share no assembly/)
   })
 
-  it('refuses an empty adapters list', async () => {
+  it('refuses an empty subadapters list', async () => {
     await expect(
       fetch(makeAdapter([]), {
         assemblyName: 'anchor',
@@ -349,7 +349,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
         start: 0,
         end: 100,
       }),
-    ).rejects.toThrow(/needs `adapters`/)
+    ).rejects.toThrow(/needs `subadapters`/)
   })
 
   it('reports refNames per assembly as the union over the children naming it', async () => {
@@ -509,7 +509,7 @@ describe('MultiPairwiseSyntenyAdapter', () => {
       assemblyNames: ['grape', mate],
     })
     const star = new Adapter(
-      configSchema.create({ adapters: [mcscan('peach'), mcscan('peachB')] }),
+      configSchema.create({ subadapters: [mcscan('peach'), mcscan('peachB')] }),
       conf =>
         Promise.resolve({
           dataAdapter: new MCScanAnchorsAdapter(

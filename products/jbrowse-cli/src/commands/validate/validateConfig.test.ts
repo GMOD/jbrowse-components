@@ -320,20 +320,35 @@ describe('validateConfig', () => {
     ])
   })
 
-  it("checks each of a multi-pairwise synteny adapter's adapters", () => {
+  it("checks each of a multi-pairwise synteny adapter's subadapters", () => {
     const config = baseConfig()
     Object.assign(config.tracks[0]!, {
       type: 'SyntenyTrack',
       adapter: {
         type: 'MultiPairwiseSyntenyAdapter',
-        adapters: [
+        subadapters: [
           { type: 'PAFAdapter', uri: 'a.paf', assemblyNames: ['hg38', 'hg38'] },
           { type: 'PAFAdapter', uri: 'b.paf', assemblyName: ['hg38'] },
         ],
       },
     })
     expect(errorsOf(config).map(p => p.where)).toEqual([
-      'tracks[0].adapter.adapters[1].assemblyName',
+      'tracks[0].adapter.subadapters[1].assemblyName',
+    ])
+  })
+
+  it('names subadapters and bandChips for the words a v5 beta took', () => {
+    const config = baseConfig()
+    Object.assign(config, {
+      configuration: { preferences: { showBandChips: false } },
+    })
+    Object.assign(config.tracks[0]!, {
+      type: 'SyntenyTrack',
+      adapter: { type: 'MultiPairwiseSyntenyAdapter', adapters: [] },
+    })
+    expect(errorsOf(config).map(p => p.message)).toEqual([
+      expect.stringContaining('did you mean "bandChips"?'),
+      expect.stringContaining('did you mean "subadapters"?'),
     ])
   })
 

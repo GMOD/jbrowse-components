@@ -42,7 +42,7 @@ function sharedNamesFirst(childNames: string[][]) {
  * - `assemblyNames`, which most comparative adapters declare
  * - else the pairwise `queryAssembly`/`targetAssembly` pair, in that order
  * - else an MCScan blocks table's `genomeColumns`, each column's genome once
- * - else what the child configs in `adapters` name, the one every child shares
+ * - else what the child configs in `subadapters` name, the one every child shares
  *   (a star's anchor) first
  *
  * A config naming no assembly answers `[]`. It reads the config snapshot, so
@@ -51,10 +51,10 @@ function sharedNamesFirst(childNames: string[][]) {
  */
 export function adapterAssemblyNames(adapterConfig: Record<string, unknown>) {
   const own = ownAssemblyNames(adapterConfig)
-  const { adapters } = adapterConfig
-  return own.length > 0 || !Array.isArray(adapters)
+  const { subadapters } = adapterConfig
+  return own.length > 0 || !Array.isArray(subadapters)
     ? own
-    : sharedNamesFirst(adapters.filter(isPlainObject).map(ownAssemblyNames))
+    : sharedNamesFirst(subadapters.filter(isPlainObject).map(ownAssemblyNames))
 }
 
 /**

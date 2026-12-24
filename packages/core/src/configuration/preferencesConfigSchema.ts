@@ -39,14 +39,14 @@ export function PreferencesConfigSchemaFactory() {
         defaultValue: false,
       },
       /**
-       * #slot configuration.preferences.showBandChips
+       * #slot configuration.preferences.bandChips
        * when true (the default), a track drawing several bands (an alignments
        * track's coverage, junctions and reads, a MAF track's conservation)
        * names each band with a chip over its top-left corner, whose × hides the
        * band. Turn it off to draw the bands without chips; the track menu still
        * shows and hides them. An SVG export titles its bands either way.
        */
-      showBandChips: {
+      bandChips: {
         type: 'boolean',
         defaultValue: true,
       },

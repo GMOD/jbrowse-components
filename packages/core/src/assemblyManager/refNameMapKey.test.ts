@@ -1,7 +1,7 @@
 import { adapterConfigCacheKey } from '../data_adapters/dataAdapterCache.ts'
 import { refNameMapKey } from './refNameMapKey.ts'
 
-const conf = { type: 'MultiPairwiseSyntenyAdapter', adapters: [] }
+const conf = { type: 'MultiPairwiseSyntenyAdapter', subadapters: [] }
 
 // a selection loads its own map, and the same selection in another order
 // finds it; the adapter alone is the key it always was

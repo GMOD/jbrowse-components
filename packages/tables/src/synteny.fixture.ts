@@ -108,7 +108,7 @@ export const GENE_BLOCKS: MultiWayTablesArgs = {
 export const STAR: MultiWayTablesArgs = {
   adapterConfig: {
     type: 'MultiPairwiseSyntenyAdapter',
-    adapters: ['volvox_ins', 'volvox_del'].map(name => ({
+    subadapters: ['volvox_ins', 'volvox_del'].map(name => ({
       type: 'PAFAdapter',
       pafLocation: uri(`${name}_cs.paf`),
       assemblyNames: [name, 'volvox'],
