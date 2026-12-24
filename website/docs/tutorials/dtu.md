@@ -8,19 +8,17 @@ guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---
 
-Most genes make several isoforms, and two tissues can use them in different
-proportions even when the gene's total expression is the same. Differential
-transcript usage is the test for that. We run it on skeletal muscle and liver,
-write each isoform's result into the gene annotation, and color the isoforms by
-it at _ATP5F1C_, where muscle leaves out an exon that liver includes.
+Two tissues can use a gene's isoforms in different proportions even when its
+total expression is the same. Differential transcript usage tests for that. We
+run it on skeletal muscle and liver, then color each isoform by the result at
+_ATP5F1C_, where muscle skips an exon that liver includes.
 
-<Figure caption="ATP5F1C in muscle and liver. Muscle skips the boxed exon and uses more of ATP5F1C-201 (red), and liver includes it and uses more of ATP5F1C-202 (blue)." src="/img/dtu/dtu_colored_gene_glyph.png" />
+<Figure caption="RNA-seq coverage in muscle and liver over the isoforms of ATP5F1C. Muscle uses more of the red isoform, which skips the boxed exon, and liver more of the blue one, which includes it." src="/img/dtu/dtu_colored_gene_glyph.png" />
 
 ## Prerequisites
 
-- a JBrowse to open the finished GFF3 and coverage tracks in:
-  [Desktop](/docs/quickstart_desktop) takes a local file by path,
-  [Web](/docs/quickstart_web) through **Add track**
+- JBrowse [Desktop](/docs/quickstart_desktop), which opens a local file by path,
+  or [Web](/docs/quickstart_web), which opens one through **Add track**
 - `curl`
 - `python3`
 - htslib (`bgzip`, `tabix`)
@@ -43,10 +41,9 @@ conda install -c bioconda -c conda-forge htslib r-base bioconductor-saturn \
 ENCODE's ENTEx panel, skeletal-muscle and liver donors, quantified with RSEM
 against GENCODE v29.
 
-You don't need these files to follow the page: the track configs below read the
-hosted results. The [build script](#reproduce-it-end-to-end) fetches them to
-rebuild those results. The test step takes any transcript-by-sample count matrix
-with a sample table and a transcript-to-gene table.
+The track configs below read hosted results, so you only need these files to
+rebuild them, and the [build script](#reproduce-it-end-to-end) fetches them. To
+use your own data, start at [Build the GFF3](#build-the-gff3).
 
 | What it is                                                                             | File                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,8 +61,6 @@ with a sample table and a transcript-to-gene table.
 
 ## Build the GFF3
 
-The build has two steps, and one [script](#reproduce-it-end-to-end) runs both.
-
 **Test usage.** [satuRn](https://doi.org/10.12688/f1000research.51749.1) fits a
 quasi-binomial model to each transcript's share of its gene's reads and tests
 that share between the two tissues. The code takes four inputs:
@@ -75,8 +70,6 @@ that share between the two tissues. The code takes four inputs:
 - `coldata`, a table with one `tissue` row per sample, in the column order of
   `cnt`
 - `txinfo`, a table with an `isoform_id` and a `gene_id` for each transcript
-
-It writes `results.tsv`, one row per transcript:
 
 <details>
 <summary>The satuRn code</summary>
@@ -132,35 +125,19 @@ write.table(res, "results.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 
 </details>
 
-`res` holds, per transcript, the p-value, the regular and empirical FDRs and the
-model estimates. `dIF`, the isoform-fraction change, comes from the TPM
-matrix.[^tpm]
+The code writes `results.tsv`, one row per transcript, with satuRn's estimates,
+p-values and FDRs. Its `dIF` column (ΔIF) is the change in isoform fraction,
+muscle minus liver, taken from TPM.[^tpm]
 
-**Write the statistics into GENCODE.** The annotation has to be the release the
-quantifications were made against:
+**Write the statistics into GENCODE.** Use the GENCODE release the
+quantifications were made against. Transcript ids include a version
+(`ENST00000356708.11`) that GENCODE raises with each revision, so a later
+release drops every revised transcript from the join with no error. ENCODE lists
+the release on each file's page as its genome annotation (`V29` here).
 
-- RSEM names each transcript with its version (`ENST00000356708.11`), and
-  GENCODE raises that version whenever it revises the transcript.
-- Joining against a later release drops every transcript revised since, with no
-  error.
-- ENCODE lists the release on each quantification's file page as its genome
-  annotation (`V29` for all of them here).
-
-A transcript is called when its regular FDR and its |ΔIF| pass the cutoffs in
-the code below. The script keeps each gene with a called transcript whose mean
-TPMs in the two tissues add up to 5 or more, since a fraction can swing widely
-on a handful of reads, and appends each transcript's numbers to its attribute
-column in the GENCODE v29 GFF3.
-
-To do the same join over your own results, start from `results.tsv`, one row per
-transcript with the columns `isoform_id`, `regular_FDR` and `dIF`. This version
-keeps every GENCODE row and appends:
-
-- `dif`, `fdr`, `dtu` and `dif_called` to each transcript row
-- `dtu_transcripts` and `dtu_top_dif` to the gene row of each gene with a called
-  transcript
-
-The track reads those keys:
+This code reads the `isoform_id`, `regular_FDR` and `dIF` columns of
+`results.tsv`. It calls a transcript at FDR < 0.05 and |ΔIF| > 0.1, and adds the
+numbers to the attribute column:
 
 <!-- from: scripts/build_dtu_demo.sh -->
 
@@ -208,7 +185,7 @@ with open('dtu_muscle_vs_liver.gff3', 'w') as out:
         out.write('\t'.join(cols) + '\n')
 ```
 
-The rows come out in coordinate order, so indexing is the ordinary pair:
+The rows are already in coordinate order, so compress and index the file:
 
 <!-- from: scripts/build_dtu_demo.sh -->
 
@@ -219,8 +196,8 @@ tabix -f -C -p gff dtu_muscle_vs_liver.gff3.gz
 
 ### Read the statistics from the attribute column
 
-The track reads each transcript's statistics from the attribute column. A
-transcript row from the finished file, wrapped:
+A transcript row from the hosted file, wrapped. The build script also adds the
+`if_` and `tpm_` keys, each tissue's mean isoform fraction and TPM:
 
 ```text
 chr10  HAVANA  transcript  7788129  7807815  .  +  .
@@ -230,24 +207,20 @@ chr10  HAVANA  transcript  7788129  7807815  .  +  .
   tpm_muscle=10.03;tpm_liver=28.88;dtu=liver;dif_called=-0.299
 ```
 
-The transcript statistics sit on the transcript row, and the track applies the
-transcript's value to its exons, CDS and UTRs. The track's `tooltip` reads two
-keys from the gene row:
+- `dtu` is the tissue that uses the transcript more, or `ns` if it was not
+  called.
+- `dif_called` repeats `dif` on called transcripts only, so the rest have no
+  value to color and stay grey.
+- On the gene row, `dtu_transcripts` counts the called isoforms and
+  `dtu_top_dif` is the largest ΔIF among them. The track's `tooltip` reads both.
 
-- `dtu_transcripts`, the count of called isoforms
-- `dtu_top_dif`, the largest ΔIF among them
-
-The keys are lowercase because the GFF parser lowercases them, so JBrowse finds
-no value for a color field named `dIF` and paints every transcript grey.
-
-`dtu` is `muscle`, `liver` or `ns`, as the script above calls it. `dif_called`
-is `dif` on the called transcripts and absent on the rest, so a transcript the
-test could not separate has no value to color and stays grey.
+The track applies a transcript's value to its exons, CDS and UTRs. Write color
+fields in lowercase: the GFF parser lowercases attribute names, so a field named
+`dIF` finds no value and paints every transcript grey.
 
 ## Color each isoform by its usage change
 
-GENCODE v29 is a GRCh38 annotation and the coverage is on GRCh38, so we load the
-GRCh38 assembly before either track.
+The annotation and the coverage are both on GRCh38, so load that assembly first.
 
 ```json addassembly genome=hg38
 {
@@ -260,16 +233,13 @@ GRCh38 assembly before either track.
 }
 ```
 
-The track colors each isoform by `dif_called`, the change in its share of the
-gene's expression, cut into six steps: blue for isoforms liver uses more, red
-for isoforms muscle uses more, and grey for the rest.
+The track colors each isoform by `dif_called` in six steps, blue where liver
+uses it more and red where muscle does. Uncalled isoforms are grey, the key's
+`(no value)` row.
 
-- The key lists every interval under the `legend.title`, plus a `(no value)` row
-  for uncalled transcripts.
-- A UTR follows `encoding.color` unless `utrs.encoding.color` is set.
+- `labels` names the gene by `gene_name` and each isoform by `transcript_name`.
+- UTRs take the same color unless `utrs.encoding.color` is set.
 - Clicking an isoform opens its numbers in the details panel.
-- `labels.name` names the gene by its `gene_name`, and `labels.subfeatures`
-  names each isoform under its row by its `transcript_name`.
 
 ```json addtrack loc=chr10:7,787,600-7,812,400
 {
@@ -345,32 +315,32 @@ other. In a config, each track gives `encoding.y.scale.share` the same name:
 }
 ```
 
-That gives the view at the top of the page. The coverage shows the same change
-as the colors: the boxed exon has reads in liver and almost none in muscle.
+The view now matches the figure at the top of the page. The boxed exon has reads
+in liver and almost none in muscle, which agrees with the colors.
 
-Read the coverage for which exons have reads, and don't compare the two tissues'
-heights. ENCODE sequenced this muscle sample from both ends of each fragment and
-the liver sample from one end, so a muscle fragment can count twice.
+Don't compare the two tissues' heights. ENCODE sequenced this muscle sample from
+both ends of each fragment and the liver sample from one end, so a muscle
+fragment can count twice.
 
 ## Reproduce it end to end
 
 [`build_dtu_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dtu_demo.sh)
-wraps every step above. The script:
+runs every step above:
 
-- Downloads the ENTEx muscle and liver RSEM quantifications and GENCODE v29.
-- Tests differential transcript usage with satuRn and computes each transcript's
-  isoform-fraction change from TPM.
-- Writes the statistics into the GENCODE GFF3, then bgzips and indexes it.
+- Downloads the RSEM quantifications, the coverage and GENCODE v29.
+- Tests usage with satuRn and computes each transcript's ΔIF from TPM.
+- Writes the statistics into the GENCODE GFF3 and indexes it. It keeps only
+  genes with a called transcript whose mean TPMs in the two tissues add up to 5
+  or more, since a fraction can swing widely on a handful of reads.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_dtu_demo.sh
 bash build_dtu_demo.sh dtu_build   # writes ./dtu_build/
 ```
 
-The script needs the [Prerequisites](#prerequisites) on your `PATH` and writes
-`dtu_muscle_vs_liver.gff3.gz` with its `.csi` index, a local build of the file
-the track configuration above loads from jbrowse.org. Point the track's `uri` at
-the local copy to open your own run.
+The script needs the [Prerequisites](#prerequisites) on your `PATH`. To open
+your own run, point the track's `uri` at the `dtu_muscle_vs_liver.gff3.gz` it
+writes, with the `.csi` index beside it.
 
 The FDRs in a rebuild can differ slightly from the hosted file's, so a
 transcript near the 0.05 cutoff may be called in one and grey in the other.
@@ -397,7 +367,7 @@ transcript near the 0.05 cutoff may be called in one and grey in the other.
   the quantifier ENCODE ran.
 
 [^tpm]:
-    The script takes the isoform fraction from TPM, because read counts scale
-    with effective length and bias a count-based fraction toward long isoforms.
-    It gates on satuRn's regular FDR, because the empirical FDR assumes most
-    tests are null and this contrast breaks that assumption.
+    Read counts grow with transcript length, so a fraction taken from counts
+    would favor long isoforms. We call on satuRn's regular FDR because its
+    empirical FDR assumes most isoforms do not change, which is not true between
+    these two tissues.
