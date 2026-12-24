@@ -217,12 +217,13 @@ test('the linear painter joins midpoints on a row and dots a run start', () => {
     [149, 39, 102, 42], // to the second midpoint at 250, 40
     [649, 19, 2, 2], // past the gap, a new run's dot
   ])
+  // an instance's ink is the half segments meeting at it
   expect(lineCenterMark.ink!(c, block, frame, params, 1)).toEqual({
-    left: 149,
+    left: 199,
     top: 39,
-    width: 102,
-    height: 42,
-    stroke: { d: 'M150 80L250 40', widthPx: 2, originX: 0, originY: 0 },
+    width: 52,
+    height: 22,
+    stroke: { d: 'M200 60L250 40', widthPx: 2, originX: 0, originY: 0 },
   })
   // a path of no length strokes nothing, so the dot is lit as its box
   const dot = lineCenterMark.ink!(c, block, frame, params, 2)!
@@ -294,15 +295,19 @@ describe('a hover where two series cross answers the stroke under the cursor', (
       { x: 10, x2: 20, y: 9 },
       { x: 40, x2: 50, y: 1 },
     ])
-    expect(hitAt(lineCenterMark, c, reversed, 225, 70)).toMatchObject({
-      index: 1,
-      distSq: 0,
-    })
-    expect(hitAt(lineCenterMark, c, reversed, 225, 30)).toMatchObject({
-      index: 3,
-      distSq: 0,
-    })
-    expect(hitAt(lineCenterMark, c, reversed, 225, 75)?.index).toBe(1)
+    // each half of a segment answers the instance at its own end
+    for (const [x, y, index] of [
+      [225, 70, 0],
+      [375, 30, 1],
+      [225, 30, 2],
+      [375, 70, 3],
+    ] as const) {
+      expect(hitAt(lineCenterMark, c, reversed, x, y)).toMatchObject({
+        index,
+        distSq: 0,
+      })
+    }
+    expect(hitAt(lineCenterMark, c, reversed, 225, 75)?.index).toBe(0)
   })
 
   // the first steps up at x 200 to a top at y 20, the second down to y 80

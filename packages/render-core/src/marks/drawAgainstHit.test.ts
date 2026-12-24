@@ -1,4 +1,5 @@
 import { canvasWideBlock } from '../renderBlock.ts'
+import { SCALE_TYPE_LINEAR } from '../scoreScale.ts'
 import {
   GLYPH_DIAMOND,
   GLYPH_DISC,
@@ -8,7 +9,12 @@ import {
 import { barMark } from './barMark.ts'
 import { abgrToCssRgba } from './colorFill.ts'
 import { recordingContext, sweepMarkAgainstHit } from './drawAgainstHit.ts'
-import { lineCenterMark, lineStepMark } from './lineMark.ts'
+import {
+  lineCenterMark,
+  lineStepMark,
+  rowLineFrame,
+  traceCenter,
+} from './lineMark.ts'
 import {
   LINK_ELSEWHERE,
   LINK_NO_REGION,
@@ -746,7 +752,58 @@ describe('line: every stroke answers its own hit, in both orientations', () => {
     ).toEqual([])
   })
 
+  // A segment answers the instance at its nearer end, where the painter gives
+  // it whole to its later one, so the record is traced a half at a time.
+  const halved: MarkShape<LineChannels, LineParams> = {
+    ...lineCenterMark,
+    paintBlock(ctx, c, b, f, p) {
+      let at = { i: 0, x: 0, y: 0 }
+      let i = 0
+      const half = (
+        owner: number,
+        from: { x: number; y: number },
+        to: { x: number; y: number },
+      ) => {
+        ctx.beginPath()
+        ctx.lineWidth = p.lineWidth
+        ctx.strokeStyle = lineCss[owner]!
+        ctx.moveTo(from.x, from.y)
+        ctx.lineTo(to.x, to.y)
+        ctx.stroke()
+      }
+      traceCenter(
+        {
+          instance(next) {
+            i = next
+          },
+          moveTo(x, y) {
+            at = { i, x, y }
+          },
+          lineTo(x, y) {
+            const mid = { x: (at.x + x) / 2, y: (at.y + y) / 2 }
+            half(at.i, at, mid)
+            half(i, mid, { x, y })
+            at = { i, x, y }
+          },
+          recolor() {},
+          endRun() {},
+          end() {},
+        },
+        { ...c, stride: 1, row: c.row, series: c.series, gapBp: c.gapBp },
+        rowLineFrame({
+          block: b,
+          rowTop: 0,
+          rowHeight: f.canvasHeight,
+          domain: p.domain,
+          scaleType: SCALE_TYPE_LINEAR,
+          symlogConstant: 1,
+        }),
+        undefined,
+      )
+    },
+  }
+
   test.each([false, true])('linear, reversed %s', reversed => {
-    expect(sweepLine(lineCenterMark, reversed, { maxDistSq: 400 })).toEqual([])
+    expect(sweepLine(halved, reversed, { maxDistSq: 400 })).toEqual([])
   })
 })

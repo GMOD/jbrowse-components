@@ -44,8 +44,9 @@ picture a quantitative track is usually read as.
   wiggle display's two values, `encoding.size` the stroke width defaulting to
   1 px, `y` required, color a constant, a categorical scale or a ramp.
 - **Ink is the instance's own strokes**: the step's rise, top and drop, the
-  linear variant's segment from the previous midpoint or its dot. The hit
-  test derives from it (ADR-110).
+  linear variant's two half segments meeting at its midpoint, or its dot. The
+  hit test answers the same instance (ADR-110), so a hover on a segment names
+  its nearer end.
 
 ## Consequences
 

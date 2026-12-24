@@ -378,7 +378,7 @@ function linearLine() {
   return buildMarkList([{ ...entries('line')[0]!, interpolate: 'linear' }])
 }
 
-test('a linear segment across a gap between sparse instances answers the instance it draws back from', () => {
+test('a linear segment across a gap between sparse instances answers the instance at its nearer end', () => {
   const layer: StoredLayer = {
     count: 3,
     skipped: 0,
@@ -405,8 +405,11 @@ test('a linear segment across a gap between sparse instances answers the instanc
           sameAssembly,
         ),
       ).filter(h => h !== undefined)
-    expect(new Set(column(150).map(h => h.instance))).toEqual(new Set([1]))
-    expect(new Set(column(450).map(h => h.instance))).toEqual(new Set([2]))
+    const answered = (bp: number) => new Set(column(bp).map(h => h.instance))
+    expect(answered(100)).toEqual(new Set([0]))
+    expect(answered(200)).toEqual(new Set([1]))
+    expect(answered(400)).toEqual(new Set([1]))
+    expect(answered(500)).toEqual(new Set([2]))
   }
 })
 

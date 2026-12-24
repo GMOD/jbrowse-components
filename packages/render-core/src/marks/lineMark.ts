@@ -9,7 +9,13 @@ import { rowBandTopPx } from '../shaders/rowTable.js.generated.ts'
 import { denormalizeScore } from '../shaders/scoreScale.js.generated.ts'
 import { slangPass } from '../slangPass.ts'
 import { abgrToCssRgba } from './colorFill.ts'
-import { inkOnRect, inkOnStroke, nearSegment, nearestInk } from './markHit.ts'
+import {
+  inkAtPoint,
+  inkOnRect,
+  inkOnStroke,
+  nearSegment,
+  nearestInk,
+} from './markHit.ts'
 import { svgNumber } from './markInk.ts'
 import {
   colorBits,
@@ -924,6 +930,8 @@ function centerStroke(
   return undefined
 }
 
+// The two half segments meeting at the instance's midpoint, which are what
+// `centerHitNearest` answers it for.
 function centerInk(
   c: LineChannels,
   block: RenderBlock,
@@ -931,11 +939,30 @@ function centerInk(
   params: LineParams,
   i: number,
 ): InkRect | undefined {
-  const st = centerStroke(c, lineFrame(block, frame, params), i)
-  return st && polylineInk([st.fromX, st.fromY, st.x, st.y], params.lineWidth)
+  const g = lineFrame(block, frame, params)
+  const st = centerStroke(c, g, i)
+  if (!st) {
+    return undefined
+  }
+  const { fromX, fromY, x, y } = st
+  const next =
+    i < c.count - 1 && linksBefore(spansOf(c), i + 1)
+      ? centerStroke(c, g, i + 1)
+      : undefined
+  return polylineInk(
+    [
+      (fromX + x) / 2,
+      (fromY + y) / 2,
+      x,
+      y,
+      ...(next ? [(x + next.x) / 2, (y + next.y) / 2] : []),
+    ],
+    params.lineWidth,
+  )
 }
 
 // A round-capped capsule: the segment's nearest point, half the stroke out.
+// The segment answers the instance at its nearer end.
 function centerHitNearest(
   c: LineChannels,
   block: RenderBlock,
@@ -947,7 +974,7 @@ function centerHitNearest(
   maxDistSq: number,
 ) {
   const g = lineFrame(block, frame, params)
-  return nearestInk(candidates, maxDistSq, i => {
+  const hit = nearestInk(candidates, maxDistSq, i => {
     const st = centerStroke(c, g, i)
     if (st) {
       const near = { x: st.x, y: st.y, distSq: Infinity }
@@ -963,6 +990,17 @@ function centerHitNearest(
     }
     return undefined
   })
+  if (hit) {
+    const st = centerStroke(c, g, hit.index)
+    if (
+      st &&
+      inkAtPoint(xPx, yPx, st.fromX, st.fromY).distSq <
+        inkAtPoint(xPx, yPx, st.x, st.y).distSq
+    ) {
+      return { ...hit, index: hit.index - 1 }
+    }
+  }
+  return hit
 }
 
 /** The step variant: three quads an instance meeting edge to edge, flat filled. */
