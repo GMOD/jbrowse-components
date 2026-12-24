@@ -152,15 +152,9 @@ export interface ViewStateOptions extends CreateViewStateBaseOptions {
  * its sequence, refName aliases, track catalog and gene-name search. `tracks`
  * and `aggregateTextSearchAdapters` add to the hub's and win on a shared id.
  */
-export type AsyncViewStateOptions = WithJBrowseHub<ViewStateOptions>
-
-export type WithJBrowseHub<T extends CreateViewStateBaseOptions> =
-  | (T & { jbrowseHub?: never })
-  | (Omit<T, 'assembly' | 'assemblies'> & {
-      jbrowseHub: string
-      assembly?: never
-      assemblies?: never
-    })
+export interface AsyncViewStateOptions extends ViewStateOptions {
+  jbrowseHub?: string
+}
 
 const ONE_GENOME_SOURCE =
   'pass exactly one of assembly, assemblies and jbrowseHub'
@@ -168,13 +162,13 @@ const ONE_GENOME_SOURCE =
 async function resolveJBrowseHub(
   opts: AsyncViewStateOptions,
 ): Promise<ViewStateOptions> {
-  if (opts.jbrowseHub === undefined) {
-    return opts
+  const { jbrowseHub, ...rest } = opts
+  if (jbrowseHub === undefined) {
+    return rest
   }
-  if ('assembly' in opts || 'assemblies' in opts) {
+  if (rest.assembly || rest.assemblies) {
     throw new Error(ONE_GENOME_SOURCE)
   }
-  const { jbrowseHub, ...rest } = opts
   const hub = await resolveAssemblies([jbrowseHub], {
     tracks: rest.tracks ?? [],
     aggregateTextSearchAdapters: rest.aggregateTextSearchAdapters,

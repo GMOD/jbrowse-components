@@ -9,6 +9,7 @@ import { renderToString } from 'react-dom/server'
 import LinearGenomeView from './LinearGenomeView.tsx'
 
 import type { ViewModel } from '../createModel/createModel.ts'
+import type { LinearGenomeViewProps } from './LinearGenomeView.tsx'
 
 jest.mock('../makeWorkerInstance', () => () => {})
 
@@ -82,10 +83,15 @@ test('swapping <LinearGenomeView /> by key destroys the engine it replaces', asy
   expect(isAlive(built.at(-1)!)).toBe(true)
 })
 
+interface HostProps extends LinearGenomeViewProps {
+  title: string
+}
+
 test('<LinearGenomeView /> takes a jbrowseHub in place of an assembly', async () => {
   jest.mocked(fetchHub).mockResolvedValue({ assemblies: [assembly] })
   const ref = createRef<ViewModel | undefined>()
-  render(<LinearGenomeView ref={ref} jbrowseHub="volvox" />)
+  const { title, ...props }: HostProps = { title: 'x', jbrowseHub: 'volvox' }
+  render(<LinearGenomeView ref={ref} {...props} />)
 
   await waitFor(() => {
     expect(ref.current?.session.assemblyNames).toEqual(['volvox'])

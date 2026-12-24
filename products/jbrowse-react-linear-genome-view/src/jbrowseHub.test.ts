@@ -104,8 +104,7 @@ test('the synchronous creator names the two that can fetch', () => {
 
 test('an assembly beside a jbrowseHub is refused', async () => {
   const both = { jbrowseHub: 'hg38', assembly: hub.assemblies[0]! }
-  await expect(
-    // @ts-expect-error a hub is a whole genome, so it excludes `assembly`
-    createViewStateAsync(both),
-  ).rejects.toThrow('pass exactly one of assembly, assemblies and jbrowseHub')
+  await expect(createViewStateAsync(both)).rejects.toThrow(
+    'pass exactly one of assembly, assemblies and jbrowseHub',
+  )
 })

@@ -37,7 +37,9 @@ export type CircularGenomeViewProps =
  *
  * React owns the engine: it is destroyed, with its RPC worker threads and
  * autoruns, when the component unmounts or its `key` changes. A model taken
- * from the `ref` must not be used after that.
+ * from the `ref` must not be used after that. Hiding the component inside
+ * React's `<Activity>` destroys the engine too, and showing it again does not
+ * rebuild it.
  */
 const CircularGenomeView = observer(function CircularGenomeView({
   ref,
