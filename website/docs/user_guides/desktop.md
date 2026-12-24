@@ -116,7 +116,8 @@ opened sessions". The **File → Session** menu handles named sessions:
 
 - **Save session as...** writes a `.jbrowse` file you can reopen or share.
 - **Open config.json or .jbrowse file...** reopens one. The start screen's
-  **File** menu has it too.
+  **File** menu has it too. Changes to a read-only file are autosaved
+  separately, leaving the file as it was.
 - **Export session to web...** produces a shareable URL for someone running
   JBrowse Web.
 

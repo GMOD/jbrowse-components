@@ -209,6 +209,15 @@ describe('a config file is read but never saved back over', () => {
     )
   })
 
+  test('a read-only .jbrowse gets an autosave of its own', async () => {
+    const sessionPath = writeSession('shared.jbrowse')
+    fs.chmodSync(sessionPath, 0o444)
+
+    const loaded = await invoke('loadSession', sessionPath)
+
+    expect(loaded.sessionPath.startsWith(paths.autosaveDir)).toBe(true)
+  })
+
   test('an autosave saves in place, whatever its extension', async () => {
     fs.mkdirSync(paths.autosaveDir, { recursive: true })
     const autosavePath = path.join(paths.autosaveDir, '1-0.json')

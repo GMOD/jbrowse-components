@@ -116,6 +116,25 @@ function loadTarget(win: BrowserWindow, target: LaunchTarget) {
     .catch(logError)
 }
 
+// The close guard's question when the session it held the window for did not
+// reach the disk
+async function confirmDiscard(parent: BrowserWindow) {
+  if (parent.isMinimized()) {
+    parent.restore()
+  }
+  const { response } = await dialog.showMessageBox(parent, {
+    type: 'warning',
+    buttons: ['Keep open', 'Close without saving'],
+    defaultId: 0,
+    cancelId: 0,
+    title: 'Session not saved',
+    message: 'Your latest changes could not be saved',
+    detail:
+      'To keep them, stay here and use File → Session → Save session as... to save somewhere else.',
+  })
+  return response === 1
+}
+
 // A jbrowse:// link is handed to us by whatever web page wanted it opened, and
 // acting on one replaces the open session with the one the link describes. So
 // confirm the destination first, the way the paste-a-link dialog does in-app:
@@ -322,6 +341,7 @@ function runApp() {
     quitApp: () => {
       app.quit()
     },
+    confirmDiscard,
   })
   const wm = createWindowManager(closeGuard)
 

@@ -234,8 +234,12 @@ async function updateConfig({
           writeJsonFile(validation.configPath, config),
         )
         sendText(res, 200, 'Config updated successfully')
-      } catch {
-        sendText(res, 500, 'Error: Failed to update config')
+      } catch (error) {
+        sendText(
+          res,
+          500,
+          `Error: Failed to update config: ${error instanceof Error ? error.message : String(error)}`,
+        )
       }
     }
   } else {

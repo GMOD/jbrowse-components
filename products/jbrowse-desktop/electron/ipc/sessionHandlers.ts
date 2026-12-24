@@ -23,7 +23,7 @@ import { relativeUrisToLocalPaths } from './relativeUrisToLocalPaths.ts'
 import type { AppPaths } from '../paths.ts'
 import type { RecentSession, SessionSnap } from './channelTypes.ts'
 
-const { unlink, readFile, writeFile, rename } = fs.promises
+const { access, unlink, readFile, writeFile, rename } = fs.promises
 const THUMBNAIL_WIDTH = 500
 
 // `instanceof Error` is deliberately not part of this. A Node error that crosses
@@ -32,6 +32,13 @@ const THUMBNAIL_WIDTH = 500
 // testing, and testing it is what makes these paths reachable from a test at all.
 function isNotFound(e: unknown) {
   return (e as NodeJS.ErrnoException | null)?.code === 'ENOENT'
+}
+
+function isWritable(filePath: string) {
+  return access(filePath, fs.constants.W_OK).then(
+    () => true,
+    () => false,
+  )
 }
 
 // A session that was never saved with a window up has no thumbnail, and a file
@@ -223,10 +230,12 @@ export function registerSessionHandlers(
       // config.json with a session snapshot that no other machine, and no
       // jbrowse-web, can read. It is the same burn-in renameSession avoids, and
       // it happened a second after opening, unprompted. So a config is read and
-      // left alone; the session it starts gets an autosave of its own.
-      sessionPath: isSessionFile(paths, filePath)
-        ? filePath
-        : newAutosavePath(paths),
+      // left alone; the session it starts gets an autosave of its own. So does
+      // one from a read-only session file, which every save would fail against.
+      sessionPath:
+        isSessionFile(paths, filePath) && (await isWritable(filePath))
+          ? filePath
+          : newAutosavePath(paths),
     }
   })
 

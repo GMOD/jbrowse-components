@@ -85,6 +85,7 @@ function makeQuitSource<E extends string>() {
 
 function setup() {
   const quitApp = jest.fn()
+  const confirmDiscard = jest.fn(async () => false)
   const app = makeQuitSource<'before-quit'>()
   const updater = makeQuitSource<'before-quit-for-update'>()
   let guard!: CloseGuard
@@ -92,6 +93,7 @@ function setup() {
     guard = createCloseGuard({
       onQuitting: subscribeQuitSignals(app.source, updater.source),
       quitApp,
+      confirmDiscard,
     })
   })
   const win = makeWindow()
@@ -99,6 +101,7 @@ function setup() {
   return {
     invoke,
     quitApp,
+    confirmDiscard,
     win,
     guard,
     beforeQuit: app.emit,
@@ -130,10 +133,29 @@ test('the flush reply closes the window', async () => {
   await invoke('setSessionOpen', true)
   win.close()
 
-  await invoke('sessionFlushed')
+  await invoke('sessionFlushed', true)
 
   expect(win.isDestroyed()).toBe(true)
   // this close was not part of a quit, so nothing should re-issue one
+  expect(quitApp).not.toHaveBeenCalled()
+})
+
+test('a failed save keeps the window open, quit and all, until the user gives it up', async () => {
+  const { invoke, win, quitApp, confirmDiscard, beforeQuit } = setup()
+  await invoke('setSessionOpen', true)
+  beforeQuit()
+  win.close()
+
+  await invoke('sessionFlushed', false)
+  expect(win.isDestroyed()).toBe(false)
+  expect(quitApp).not.toHaveBeenCalled()
+
+  // the next close flushes again rather than passing as a second attempt
+  expect(win.close()).toBe(true)
+  confirmDiscard.mockResolvedValue(true)
+  await invoke('sessionFlushed', false)
+  expect(win.isDestroyed()).toBe(true)
+  // and is a close of its own, the quit having been called off
   expect(quitApp).not.toHaveBeenCalled()
 })
 
@@ -146,7 +168,7 @@ test('a quit that was held is re-issued once the flush lands', async () => {
   beforeQuit()
   win.close()
 
-  await invoke('sessionFlushed')
+  await invoke('sessionFlushed', true)
 
   expect(win.isDestroyed()).toBe(true)
   expect(quitApp).toHaveBeenCalledTimes(1)
@@ -164,7 +186,7 @@ test('an update install that was held is re-issued once the flush lands', async 
   beforeQuitForUpdate()
   expect(win.close()).toBe(true)
 
-  await invoke('sessionFlushed')
+  await invoke('sessionFlushed', true)
 
   expect(win.isDestroyed()).toBe(true)
   expect(quitApp).toHaveBeenCalledTimes(1)
@@ -208,7 +230,7 @@ test('a close held through a hang still closes when the flush lands', async () =
 
   win.emit('unresponsive')
   win.emit('responsive')
-  await invoke('sessionFlushed')
+  await invoke('sessionFlushed', true)
 
   expect(win.isDestroyed()).toBe(true)
 })

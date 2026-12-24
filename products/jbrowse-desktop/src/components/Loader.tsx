@@ -109,11 +109,13 @@ const LoaderContents = observer(function LoaderContents() {
   // completes.
   useIpc('flushSessionForClose', () => {
     const rootModel = desktopRootModel(installedRef.current)
-    Promise.resolve(rootModel?.flushSession())
-      .catch(console.error)
-      .finally(() => {
-        invokeIpc('sessionFlushed').catch(console.error)
+    Promise.resolve(rootModel?.flushSession() ?? true)
+      .catch((e: unknown) => {
+        console.error(e)
+        return false
       })
+      .then(saved => invokeIpc('sessionFlushed', saved))
+      .catch(console.error)
   })
 
   // the open session's own file is behind it by up to the autosave's throttle

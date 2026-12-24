@@ -48,15 +48,96 @@ test('a rename Windows refuses for a moment is retried', async () => {
   expect(fs.readdirSync(dir)).toEqual(['session.json'])
 })
 
-test('elsewhere the same codes fail at once and leave no temp file', async () => {
+test('elsewhere a full disk fails at once, leaving the old file and no temp file', async () => {
   Object.defineProperty(process, 'platform', { value: 'linux' })
-  const rename = failRenames(1, 'EACCES')
+  const rename = failRenames(1, 'ENOSPC')
   const file = path.join(dir, 'session.json')
+  fs.writeFileSync(file, 'old')
 
-  await expect(writeFileAtomic(file, '{}')).rejects.toThrow('EACCES')
+  await expect(writeFileAtomic(file, '{}')).rejects.toThrow('ENOSPC')
 
   expect(rename).toHaveBeenCalledTimes(1)
-  expect(fs.readdirSync(dir)).toEqual([])
+  expect(fs.readdirSync(dir)).toEqual(['session.json'])
+  expect(fs.readFileSync(file, 'utf8')).toBe('old')
+})
+
+describe('a file its folder will not let be replaced is written in place', () => {
+  let file: string
+  let inode: number
+
+  beforeEach(() => {
+    Object.defineProperty(process, 'platform', { value: 'linux' })
+    file = path.join(dir, 'config.json')
+    fs.writeFileSync(file, 'the longer old contents')
+    fs.chmodSync(file, 0o660)
+    inode = fs.statSync(file).ino
+  })
+
+  afterEach(() => {
+    fs.chmodSync(dir, 0o755)
+  })
+
+  function expectWrittenInPlace() {
+    expect(fs.readFileSync(file, 'utf8')).toBe('new')
+    expect(fs.statSync(file).ino).toBe(inode)
+    expect(fs.statSync(file).mode & 0o777).toBe(0o660)
+    expect(fs.readdirSync(dir)).toEqual(['config.json'])
+  }
+
+  test.each(['EACCES', 'EPERM', 'EBUSY', 'EROFS'])(
+    'a rename refused with %s',
+    async code => {
+      failRenames(1, code)
+      await writeFileAtomic(file, 'new')
+      expectWrittenInPlace()
+    },
+  )
+
+  test('a folder that takes no new file', async () => {
+    fs.chmodSync(dir, 0o555)
+    await writeFileAtomic(file, 'new')
+    expectWrittenInPlace()
+  })
+
+  test.each(['chown', 'chmod'] as const)(
+    'an owner and mode %s cannot keep',
+    async call => {
+      if (call === 'chown') {
+        // as if a colleague's: the copy is ours, the file is theirs
+        const { stat } = fs.promises
+        jest
+          .spyOn(fs.promises, 'stat')
+          .mockImplementation(async p =>
+            Object.assign(await stat(p), p === file ? { uid: 12345 } : {}),
+          )
+      }
+      jest
+        .spyOn(fs.promises, call)
+        .mockRejectedValue(Object.assign(new Error('EPERM'), { code: 'EPERM' }))
+      await writeFileAtomic(file, 'new')
+      expectWrittenInPlace()
+    },
+  )
+
+  test('a write in place that fails names the copy it leaves', async () => {
+    failRenames(1, 'EBUSY')
+    const { open } = fs.promises
+    jest.spyOn(fs.promises, 'open').mockImplementation(async (p, ...rest) => {
+      if (p === file) {
+        throw Object.assign(new Error('ENOSPC: write'), { code: 'ENOSPC' })
+      }
+      return open(p, ...rest)
+    })
+
+    const error: unknown = await writeFileAtomic(file, 'new').catch(
+      (e: unknown) => e,
+    )
+
+    const copy = fs.readdirSync(dir).find(name => name.endsWith('.tmp'))!
+    expect(String(error)).toContain('ENOSPC')
+    expect(String(error)).toContain(path.join(dir, copy))
+    expect(fs.readFileSync(path.join(dir, copy), 'utf8')).toBe('new')
+  })
 })
 
 test('a link stays a link, and the file it points to is the one written', async () => {

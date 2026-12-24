@@ -18,6 +18,8 @@ import { ipcHandle, ipcSend } from './ipc/channels.ts'
  * - **Held once.** A second close attempt always closes. If the renderer never
  *   answers, clicking the X again gets you out, with no timer deciding how long
  *   "too long" is.
+ * - **A failed save asks.** The renderer answers whether the session reached the
+ *   disk; where it did not, the user chooses between staying and losing it.
  * - **A dead renderer un-gates itself.** Neither a crashed nor a hung renderer
  *   can flush, and the worst case is the behavior we had before this existed.
  *   A hung one that recovers still has its session, so `responsive` gates the
@@ -82,6 +84,7 @@ export function subscribeQuitSignals(
 export function createCloseGuard({
   onQuitting,
   quitApp,
+  confirmDiscard,
 }: {
   /**
    * subscribe to the quit signals (see subscribeQuitSignals); called with the
@@ -92,6 +95,10 @@ export function createCloseGuard({
    * re-issue the quit the held close interrupted
    */
   quitApp: () => void
+  /**
+   * ask whether to close over a session that could not be saved
+   */
+  confirmDiscard: (window: Electron.BrowserWindow) => Promise<boolean>
 }): CloseGuard {
   // what the renderer last reported, and whether it can act on that now: a
   // renderer that hangs and recovers still holds its session
@@ -110,12 +117,22 @@ export function createCloseGuard({
     reported = open
   })
 
-  ipcHandle('sessionFlushed', () => {
+  ipcHandle('sessionFlushed', async (_, saved) => {
     const window = holding
+    // still holding while it asks, so a second close gets out
+    if (
+      window &&
+      !saved &&
+      !(await confirmDiscard(window)) &&
+      !window.isDestroyed()
+    ) {
+      holding = null
+      quitting = false
+      return
+    }
     holding = null
     if (window && !window.isDestroyed()) {
-      // destroy, not close: close would re-enter the handler below, and the
-      // session has already been written
+      // destroy, not close: close would re-enter the handler below
       window.destroy()
     }
     if (quitting) {

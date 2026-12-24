@@ -258,9 +258,9 @@ export interface IpcChannels extends ElectronMainChannels {
   // (the start screen) there is nothing to wait for and the window closes at
   // once, which is also the state it falls back to if the renderer dies.
   setSessionOpen: { args: [open: boolean]; return: void }
-  // The renderer's answer to a flushSessionForClose push: the session has been
-  // written (or failed to write), so the close may proceed.
-  sessionFlushed: { args: []; return: void }
+  // The renderer's answer to a flushSessionForClose push: whether the session
+  // has been written. The close proceeds if so, and asks first if not.
+  sessionFlushed: { args: [saved: boolean]; return: void }
   loadThumbnail: { args: [name: string]; return: string | undefined }
   reset: { args: []; return: void }
   listQuickstarts: { args: []; return: string[] }

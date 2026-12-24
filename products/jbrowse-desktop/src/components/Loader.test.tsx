@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 
+import { invokeIpc, onIpc } from '../ipc.ts'
 import { useMcpRequests } from '../mcp/useMcpRequests.ts'
 import Loader from './Loader.tsx'
 import { destroyPluginManager, loadPluginManager } from './StartScreen/util.tsx'
@@ -130,6 +131,28 @@ test('reopening the open file keeps the session when its save fails', async () =
   expect(screen.getByText('session open')).toBeTruthy()
   jest.mocked(loadPluginManager).mockReset()
 })
+
+test.each([true, false])(
+  'a close is told whether the session was saved: %s',
+  async saved => {
+    const open = fakePluginManager('open')
+    Object.assign(open.rootModel!, { flushSession: async () => saved })
+    render(<Loader />)
+    await screen.findByText('start screen')
+    act(() => {
+      setPluginManager(open)
+    })
+    const flush = jest
+      .mocked(onIpc)
+      .mock.calls.findLast(([channel]) => channel === 'flushSessionForClose')
+
+    await act(async () => {
+      flush![1]()
+    })
+
+    expect(jest.mocked(invokeIpc)).toHaveBeenCalledWith('sessionFlushed', saved)
+  },
+)
 
 describe('what the MCP bridge is told about an open it asked for', () => {
   function lastAnnouncement() {

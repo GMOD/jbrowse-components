@@ -47,5 +47,9 @@ export { indexGtf } from './types/gtfAdapter.ts'
 export { indexVcf } from './types/vcfAdapter.ts'
 export { indexingLocation, indexingSource } from './indexFiles.ts'
 export type { TrackIndexProgress } from './indexFiles.ts'
-export { renameWithRetry, writeFileAtomic } from './writeFileAtomic.ts'
+export {
+  isRefusal,
+  renameWithRetry,
+  writeFileAtomic,
+} from './writeFileAtomic.ts'
 export { writeTrixIndex } from './writeTrixIndex.ts'

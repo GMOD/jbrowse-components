@@ -1,18 +1,36 @@
 import fs from 'node:fs'
 
-// A lock is held for one read and one write of the config, so one this old was
-// left by a run that was killed while it held it
+import { isRefusal } from '@jbrowse/text-indexing-core'
+
+// A lock is held for one read and one write of the config, so one that stays
+// this long was left by a run that was killed while it held it
 const STALE_MS = 10_000
 
-async function tryLock(lock: string) {
-  try {
-    await fs.promises.writeFile(lock, '', { flag: 'wx' })
-    return true
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
-      return false
+// Whether `lock` was made, once no other run holds it: a folder that takes no
+// new file has none, and the save goes ahead without
+async function acquire(lock: string) {
+  let seen: number | undefined
+  let since = Date.now()
+  for (;;) {
+    try {
+      await fs.promises.writeFile(lock, '', { flag: 'wx' })
+      return true
+    } catch (error) {
+      if (isRefusal(error)) {
+        return false
+      }
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+        throw error
+      }
     }
-    throw error
+    const made = fs.statSync(lock, { throwIfNoEntry: false })?.mtimeMs
+    if (made !== seen) {
+      seen = made
+      since = Date.now()
+    } else if (Date.now() - since > STALE_MS) {
+      fs.rmSync(lock, { force: true })
+    }
+    await new Promise(resolve => setTimeout(resolve, 10 + Math.random() * 30))
   }
 }
 
@@ -28,17 +46,12 @@ export async function withConfigLock<T>(
 ) {
   const target = await fs.promises.realpath(location).catch(() => location)
   const lock = `${target}.lock`
-  while (!(await tryLock(lock))) {
-    const held = fs.statSync(lock, { throwIfNoEntry: false })
-    // either way from now, since a network disk's clock can run ahead
-    if (held && Math.abs(Date.now() - held.mtimeMs) > STALE_MS) {
-      fs.rmSync(lock, { force: true })
-    }
-    await new Promise(resolve => setTimeout(resolve, 10 + Math.random() * 30))
-  }
+  const locked = await acquire(lock)
   try {
     return await fn()
   } finally {
-    await fs.promises.rm(lock, { force: true })
+    if (locked) {
+      await fs.promises.rm(lock, { force: true })
+    }
   }
 }

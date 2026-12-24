@@ -40,15 +40,51 @@ test('a lock left by a killed run does not block the next one', async () => {
   await runInTmpDir(async ctx => {
     fs.copyFileSync(dataDir('test_config.json'), 'config.json')
     fs.writeFileSync('config.json.lock', '')
-    const minuteAgo = Date.now() / 1000 - 60
-    fs.utimesSync('config.json.lock', minuteAgo, minuteAgo)
+    let clock = Date.now()
+    const now = jest.spyOn(Date, 'now').mockImplementation(() => {
+      clock += 6000
+      return clock
+    })
     const { error } = await runCommand([
       'add-track-json',
       JSON.stringify(track('added')),
     ])
+    now.mockRestore()
     expect(error).toBeUndefined()
     expect(readConf(ctx).tracks).toContainEqual(track('added'))
     expect(fs.existsSync('config.json.lock')).toBe(false)
+  })
+})
+
+test('a lock is waited for however old its clock says it is', async () => {
+  await runInTmpDir(async ctx => {
+    fs.writeFileSync('config.json', '{"tracks":[]}')
+    fs.writeFileSync('config.json.lock', '')
+    fs.utimesSync('config.json.lock', 0, 0)
+    const saved = updateConfigFile('config.json', config => ({
+      ...config,
+      tracks: [track('added')],
+    }))
+    await new Promise(resolve => setTimeout(resolve, 200))
+    expect(readConf(ctx).tracks).toEqual([])
+    fs.rmSync('config.json.lock')
+    await saved
+    expect(readConf(ctx).tracks).toEqual([track('added')])
+  })
+})
+
+test('a folder that takes no lock still has its config saved', async () => {
+  await runInTmpDir(async ctx => {
+    fs.copyFileSync(dataDir('test_config.json'), 'config.json')
+    fs.chmodSync(ctx.dir, 0o555)
+    const { error } = await runCommand([
+      'add-track-json',
+      JSON.stringify(track('added')),
+    ])
+    fs.chmodSync(ctx.dir, 0o755)
+    expect(error).toBeUndefined()
+    expect(readConf(ctx).tracks).toContainEqual(track('added'))
+    expect(fs.readdirSync(ctx.dir)).toEqual(['config.json'])
   })
 })
 

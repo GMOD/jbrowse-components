@@ -1,6 +1,13 @@
 import fs from 'node:fs'
 
-const { access, open, realpath, stat, unlink } = fs.promises
+import type { Stats } from 'node:fs'
+
+const REFUSAL_CODES = new Set(['EACCES', 'EPERM', 'EBUSY', 'EROFS'])
+
+/** Whether the file system would not allow it, rather than failing partway. */
+export function isRefusal(e: unknown) {
+  return REFUSAL_CODES.has((e as NodeJS.ErrnoException).code ?? '')
+}
 
 // The files written here are rewritten whole: a config.json on every CLI edit,
 // Desktop's session files and recent_sessions.json once a second for as long as
@@ -42,6 +49,32 @@ export async function renameWithRetry(from: string, to: string) {
   }
 }
 
+async function writeAndSync(filePath: string, data: string, mode?: number) {
+  const handle = await fs.promises.open(filePath, 'w', mode)
+  try {
+    await handle.writeFile(data, 'utf8')
+    await handle.sync()
+  } finally {
+    await handle.close()
+  }
+}
+
+// Whether the file at `filePath` now has the owner and mode of `like`
+async function takeOwnership(filePath: string, like: Stats) {
+  try {
+    const { uid, gid, mode } = await fs.promises.stat(filePath)
+    if (uid !== like.uid || gid !== like.gid) {
+      await fs.promises.chown(filePath, like.uid, like.gid)
+    }
+    if (mode !== like.mode) {
+      await fs.promises.chmod(filePath, like.mode & 0o7777)
+    }
+    return true
+  } catch {
+    return false
+  }
+}
+
 // The rename makes the swap atomic against a *reader*, which is a different
 // guarantee from surviving a crash: the temp file's bytes may still be in the
 // page cache when the rename lands, so a power loss can leave the new name
@@ -49,32 +82,44 @@ export async function renameWithRetry(from: string, to: string) {
 // was added to prevent, just through a narrower window. Flushing the data before
 // the rename is what closes it, and it is cheap next to the write itself.
 //
-// What a write in place would have kept is kept: a link still points at its
-// file, the file keeps its mode and owner, and a read-only one is refused.
+// A link still points at its file, the file keeps its mode and owner, and a
+// read-only one is refused. The file is written in place where its folder takes
+// no new file, the rename is refused (a file bind-mounted alone), or the new
+// file cannot be given the old one's owner. Any other failure, a full disk
+// above all, leaves the old file whole.
 export async function writeFileAtomic(filePath: string, data: string) {
-  const target = await realpath(filePath).catch(() => filePath)
-  const existing = await stat(target).catch(() => undefined)
+  const target = await fs.promises.realpath(filePath).catch(() => filePath)
+  const existing = await fs.promises.stat(target).catch(() => undefined)
   if (existing) {
-    await access(target, fs.constants.W_OK)
+    await fs.promises.access(target, fs.constants.W_OK)
   }
   const tmpPath = `${target}.${process.pid}.${tmpFileCounter++}.tmp`
+  let copied = false
   try {
-    const handle = await open(tmpPath, 'w')
-    try {
-      if (existing) {
-        await handle.chown(existing.uid, existing.gid).catch(() => {})
-        await handle.chmod(existing.mode & 0o7777)
-      }
-      await handle.writeFile(data, 'utf8')
-      await handle.sync()
-    } finally {
-      await handle.close()
+    // private until it takes the mode of the file it replaces
+    await writeAndSync(tmpPath, data, existing ? 0o600 : undefined)
+    copied = true
+    if (!existing || (await takeOwnership(tmpPath, existing))) {
+      await renameWithRetry(tmpPath, target)
+      return
     }
-    await renameWithRetry(tmpPath, target)
   } catch (e) {
-    // the write failed or never landed; don't leave the fragment next to the
-    // file it was going to replace
-    await unlink(tmpPath).catch(() => {})
-    throw e
+    if (!copied || !isRefusal(e)) {
+      await fs.promises.unlink(tmpPath).catch(() => {})
+    }
+    if (!isRefusal(e)) {
+      throw e
+    }
   }
+  try {
+    await writeAndSync(target, data)
+  } catch (e) {
+    throw copied
+      ? new Error(
+          `${e instanceof Error ? e.message : String(e)}. What was being saved is in ${tmpPath}`,
+          { cause: e },
+        )
+      : e
+  }
+  await fs.promises.unlink(tmpPath).catch(() => {})
 }
