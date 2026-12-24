@@ -57,6 +57,14 @@ step makes a BAM and a back-splice table from reads of your own.
 
 ## Align reads so that a back-splice is kept
 
+STAR aligns against an index, built once per genome from its FASTA and gene
+annotation:
+
+```bash
+STAR --runMode genomeGenerate --genomeDir star_index \
+  --genomeFastaFiles genome.fa --sjdbGTFfile genes.gtf
+```
+
 With its default settings, STAR aligns one side of a back-splice read and
 soft-clips the other, so no back-splice arc appears. In chimeric mode it aligns
 both pieces and names each one's partner in the read's `SA` tag, which JBrowse
@@ -70,6 +78,7 @@ STAR --genomeDir star_index --readFilesIn r1.fq.gz r2.fq.gz \
   --readFilesCommand gzip -dc --outSAMtype BAM SortedByCoordinate \
   --chimOutType WithinBAM SoftClip Junctions \
   --chimSegmentMin 15 --chimJunctionOverhangMin 15
+samtools index Aligned.sortedByCoord.out.bam
 ```
 
 STAR also writes `Chimeric.out.junction`, which lists every chimeric read. A
@@ -83,6 +92,7 @@ least two:
 ```bash
 awk -F'\t' -v OFS='\t' '$1 !~ /^#/ && $1 == $4 && $3 == $6 && $7 >= 0 &&
   (($3 == "+" && $5 < $2) || ($3 == "-" && $5 > $2)) {
+    # column 7 is -1 when the joint falls between the two mates, unread
     # 1-based intron bases to the circle as a 0-based half-open BED interval
     s = $3 == "+" ? $5 : $2
     e = $3 == "+" ? $2 - 1 : $5 - 1
@@ -94,6 +104,9 @@ awk -F'\t' -v OFS='\t' '$1 !~ /^#/ && $1 == $4 && $3 == $6 && $7 >= 0 &&
   Chimeric.out.junction | sort -k1,1 -k2,2n | bgzip > backsplice.bed.gz
 tabix -p bed backsplice.bed.gz
 ```
+
+To view your own reads, put the URLs of `Aligned.sortedByCoord.out.bam` and
+`backsplice.bed.gz` in the track configs below.
 
 ## Draw the back-splice over ZKSCAN1
 
@@ -120,8 +133,7 @@ The reads were aligned to hg38, so we load that assembly and the RefSeq genes:
 ```
 
 The RNase R-treated reads load as an alignments track. `junctions.labels` prints
-a read count on each arc, and the `filter` drops reads the aligner placed
-equally well elsewhere:
+a read count on each arc:
 
 ```json addtrack loc=chr7:100,021,500-100,026,000
 {
@@ -132,8 +144,7 @@ equally well elsewhere:
   "uri": "https://jbrowse.org/demos/circrna/SRR1636985.slice.bam",
   "displayDefaults": {
     "height": 300,
-    "junctions": { "labels": { "show": true } },
-    "filter": [{ "field": "mapq", "gte": 1 }]
+    "junctions": { "labels": { "show": true } }
   }
 }
 ```
@@ -170,13 +181,14 @@ more reads:
 
 Type `chr7:100,023,200-100,024,600` into the location box:
 
-<Figure caption="ZKSCAN1's circle: the back-splice in STAR's table (blue) and in the reads (teal). The pink arc under the teal one is the ordinary splice between the circle's two exons." src="/img/circrna/zkscan1_backsplice.png" />
+<Figure caption="ZKSCAN1's circle: the back-splice in STAR's table (blue) and in the reads (teal). The thick pink arc under the teal one is the ordinary splice between the circle's two exons." src="/img/circrna/zkscan1_backsplice.png" />
 
 The teal arc runs from the end of exon 3 back to the start of exon 2, and the
 reads under it are clipped at both of those ends, where each one's other piece
-begins. The arc and the table count the same reads. JBrowse colors a back-splice
-as a duplication-type join, since the read's pieces are ordered as they are
-across a tandem duplication in DNA.
+begins. The arc and the table count the same reads. The thin teal arc that
+leaves the view on the left is a second back-splice, from exon 3 to an exon
+further upstream. JBrowse colors a back-splice as a duplication-type join, since
+the read's pieces are ordered as they are across a tandem duplication in DNA.
 
 ## Compare with untreated RNA
 
@@ -195,8 +207,7 @@ An untreated HeLa library is the control:
   "uri": "https://jbrowse.org/demos/circrna/SRR1637089.slice.bam",
   "displayDefaults": {
     "height": 300,
-    "junctions": { "labels": { "show": true } },
-    "filter": [{ "field": "mapq", "gte": 1 }]
+    "junctions": { "labels": { "show": true } }
   }
 }
 ```
