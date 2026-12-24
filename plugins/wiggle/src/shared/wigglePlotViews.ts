@@ -11,6 +11,7 @@ import { wiggleAutoscaleRange } from './wiggleResolveViews.ts'
 import type { WigglePlotGeometry } from './wiggleDisplayViews.ts'
 import type {
   Extent,
+  ScaleType,
   SettledBlocksView,
   SummaryField,
   WiggleDataResult,
@@ -194,6 +195,7 @@ export interface WiggleAutoscaleHost {
   fenceQuantile: number
   axisReachesZero: boolean
   scoreRuleValues: number[]
+  scaleType: ScaleType
 }
 
 /**
@@ -216,6 +218,7 @@ export function wiggleAutoscaleViews(self: WiggleAutoscaleHost) {
         field: self.summaryField,
         extent: self.effectiveExtent,
         ruleValues: self.scoreRuleValues,
+        scaleType: self.scaleType,
       })
     },
   }

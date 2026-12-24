@@ -118,13 +118,19 @@ export function visibleLayersDomain(
     quantile,
     zero,
     reached,
-  }: { quantile: number; zero: boolean; reached: readonly number[] },
+    scaleType,
+  }: {
+    quantile: number
+    zero: boolean
+    reached: readonly number[]
+    scaleType: ScaleType
+  },
 ) {
   const spans = layerSpans(entries, undefined)
   const stats = computeSpanStats(spans)
   return stats
     ? widenRangeToRules(
-        autoscaleDomainFromSpans({ stats, quantile, zero, spans }),
+        autoscaleDomainFromSpans({ stats, quantile, zero, spans, scaleType }),
         reached,
       )
     : undefined

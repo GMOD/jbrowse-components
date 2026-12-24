@@ -18,6 +18,7 @@ import type { ColorSetting } from '@jbrowse/display-kit/colorConfigSchema'
 import type {
   Dataset,
   Extent,
+  ScaleType,
   ScoreStats,
   SummaryField,
 } from '@jbrowse/wiggle-core'
@@ -216,12 +217,14 @@ export function wiggleAutoscaleRange(
     field,
     extent,
     ruleValues,
+    scaleType,
   }: {
     quantile: number
     zero: boolean
     field: SummaryField
     extent: Extent
     ruleValues: number[]
+    scaleType: ScaleType
   },
 ) {
   return walked
@@ -233,6 +236,7 @@ export function wiggleAutoscaleRange(
           field,
           extent,
           visibleEntries: walked.entries,
+          scaleType,
         }),
         ruleValues,
       )

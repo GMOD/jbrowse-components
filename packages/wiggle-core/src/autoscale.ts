@@ -6,6 +6,7 @@ import {
 } from '@jbrowse/core/util/quantileExtent'
 
 import type { Extent, SummaryField } from './summaryFields.ts'
+import type { ScaleType } from '@jbrowse/display-ui/yAxisConstants'
 
 export interface FeatureArrays {
   featurePositions: Uint32Array
@@ -210,11 +211,12 @@ export function computeScoreStats(
   return computeSpanStats(datasets.map(d => datasetSpan(d, field, extent)))
 }
 
-// The visible instances' values at one end, without the zeros where `dropZeros`.
+// The visible instances' values at one end, without the zeros where
+// `dropZeros`, and the positive ones alone where `positiveOnly`.
 function visibleValues(
   spans: ScoreSpan[],
   end: 'low' | 'high',
-  dropZeros: boolean,
+  { dropZeros = false, positiveOnly = false },
 ) {
   const ranges = spans.map(span => ({ span, ...visibleIndexRange(span) }))
   const values = new Float32Array(
@@ -225,7 +227,11 @@ function visibleValues(
     const lane = span[end]
     for (let i = from; i < to; i++) {
       const v = lane[i]!
-      if (!(dropZeros && v === 0) && spanOverlaps(span, i)) {
+      if (
+        !(dropZeros && v === 0) &&
+        !(positiveOnly && v <= 0) &&
+        spanOverlaps(span, i)
+      ) {
         values[count++] = v
       }
     }
@@ -274,6 +280,22 @@ function fenceClears(
   )
 }
 
+// Where a log axis's top stops: as far above the positive values' upper
+// quantile, in log2, as their lower one lies below it. A linear fence at twice
+// the quantile is one doubling, which cuts the peaks a log axis is picked to
+// show. Read off the values and not the drawn bottom, which one empty bin puts
+// at 1, above most of a p-value or CPM track.
+function logTopFence(spans: ScoreSpan[], quantile: number) {
+  const quantileAt = (end: 'low' | 'high') => {
+    const { values, count } = visibleValues(spans, end, { positiveOnly: true })
+    const [low, high] = quantileExtent(values, count, quantile)
+    return Math.log2(end === 'low' ? low : high)
+  }
+  const high = quantileAt('high')
+  const low = Math.min(high, quantileAt('low'))
+  return 2 ** (high + (high - low || 1))
+}
+
 /**
  * #api
  * The domain the visible instances autoscale to: at a `quantile` of 1 their
@@ -281,19 +303,28 @@ function fenceClears(
  * ends (`fenceOutliers`), the bottom read off the `low`s and the top off the
  * `high`s less the zeros where any is positive, so whiskers open to their
  * spread, a sparse window's empty bins lower no top, and a window of nothing
- * above 0 keeps the top it has.
+ * above 0 keeps the top it has. On a log scale the top's fence is measured in
+ * log2 over the positive values (`logTopFence`) and the bottom is not fenced.
  */
 export function autoscaleDomainFromSpans({
   stats,
   quantile,
   zero,
   spans,
+  scaleType = 'linear',
 }: {
   stats: ScoreStats
   quantile: number
   zero: boolean
   spans: ScoreSpan[]
+  scaleType?: ScaleType
 }): [number, number] {
+  if (scaleType === 'log' && quantile < 1 && stats.scoreMax > 0) {
+    return [
+      stats.scoreMin,
+      Math.min(stats.scoreMax, logTopFence(spans, quantile)),
+    ]
+  }
   if (quantile >= 1 || (zero && fenceClears(spans, stats, quantile))) {
     return [stats.scoreMin, stats.scoreMax]
   }
@@ -301,11 +332,9 @@ export function autoscaleDomainFromSpans({
   // a selection that is slow over a cohort's scores.
   const { scoreMin, scoreMax } = stats
   const quantileAt = (end: 'low' | 'high') => {
-    const { values, count } = visibleValues(
-      spans,
-      end,
-      end === 'high' && scoreMax > 0,
-    )
+    const { values, count } = visibleValues(spans, end, {
+      dropZeros: end === 'high' && scoreMax > 0,
+    })
     const [low, high] = quantileExtent(values, count, quantile)
     const at = end === 'low' ? low : high
     return Number.isFinite(at) ? at : 0
@@ -328,6 +357,7 @@ export function autoscaleDomainFromStats({
   field,
   extent,
   visibleEntries,
+  scaleType,
 }: {
   stats: ScoreStats
   quantile: number
@@ -335,11 +365,13 @@ export function autoscaleDomainFromStats({
   field: SummaryField
   extent: Extent
   visibleEntries: Dataset[]
+  scaleType?: ScaleType
 }): [number, number] {
   return autoscaleDomainFromSpans({
     stats,
     quantile,
     zero,
     spans: visibleEntries.map(d => datasetSpan(d, field, extent)),
+    scaleType,
   })
 }

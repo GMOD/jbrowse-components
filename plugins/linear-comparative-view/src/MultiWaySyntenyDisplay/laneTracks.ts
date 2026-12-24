@@ -520,6 +520,7 @@ export function laneTrackScalesOf(inputs: LaneTrackScaleInputs) {
     const range = visibleLayersDomain(spans[layer]!, {
       quantile: setting.fenceQuantile,
       zero,
+      scaleType: type,
       reached:
         types.includes('bar') && baselineReached(origin, type) ? [origin] : [],
     })

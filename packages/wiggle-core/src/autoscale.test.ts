@@ -6,7 +6,7 @@ import {
 } from './autoscale.ts'
 import { getNiceDomain } from './scale.ts'
 
-import type { Dataset, FeatureArrays } from './autoscale.ts'
+import type { Dataset, FeatureArrays, ScoreSpan } from './autoscale.ts'
 import type { Extent, SummaryField } from './summaryFields.ts'
 
 function wiggleAutoscaleDomain(
@@ -424,5 +424,51 @@ describe('a min-max extent', () => {
     )
     expect(result![0]).toBeLessThanOrEqual(-8)
     expect(result![1]).toBeGreaterThanOrEqual(12)
+  })
+})
+
+describe('the outlier fence of a log axis', () => {
+  const logDomain = (values: number[], quantile = 0.99) => {
+    const spans: ScoreSpan[] = [
+      {
+        count: values.length,
+        starts: Uint32Array.from(values, (_, i) => i),
+        ends: Uint32Array.from(values, (_, i) => i + 1),
+        stride: 1,
+        endOffset: 0,
+        low: Float32Array.from(values),
+        high: Float32Array.from(values),
+        sortedBins: true,
+      },
+    ]
+    return autoscaleDomainFromSpans({
+      stats: computeSpanStats(spans)!,
+      quantile,
+      zero: true,
+      spans,
+      scaleType: 'log',
+    })
+  }
+  const bulk = Array.from({ length: 999 }, (_, i) => 1 + (i % 10))
+
+  it('stops a spike as far above the rest, in log2, as the rest spans', () => {
+    const [min, max] = logDomain([...bulk, 5000])
+    expect(min).toBe(1)
+    expect(max).toBeCloseTo(100)
+  })
+
+  it('leaves a value inside that, and every value at a quantile of 1', () => {
+    expect(logDomain([...bulk, 60])).toEqual([1, 60])
+    expect(logDomain([...bulk, 5000], 1)).toEqual([1, 5000])
+  })
+
+  it('measures the positive values, and leaves the bottom where it was', () => {
+    const [min, max] = logDomain([0, ...bulk, 5000])
+    expect(min).toBe(0)
+    expect(max).toBeCloseTo(100)
+  })
+
+  it('gives values that are all alike one doubling', () => {
+    expect(logDomain([...bulk.map(() => 8), 5000])[1]).toBeCloseTo(16)
   })
 })

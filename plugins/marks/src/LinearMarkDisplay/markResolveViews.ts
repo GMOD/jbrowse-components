@@ -745,6 +745,7 @@ export function markAutoscaleViews(self: MarkStatsHost) {
               quantile: fenceQuantile,
               zero: self.axisReachesZero,
               spans: layerSpans(walked.entries, drawnKeys),
+              scaleType,
             }),
             reached,
           )
