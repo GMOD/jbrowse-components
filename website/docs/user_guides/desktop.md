@@ -71,9 +71,9 @@ A hosted genome comes with [](/docs/user_guides/blat) under **Tools**.
 
 ## Add tracks
 
-Choose **File → Open track...**, use the track selector's **Add track** button,
-or drop files on an open view. Desktop reads the same formats as JBrowse Web
-([](/docs/config_guides/file_types)).
+Choose **File → Open track...**, choose **Add track...** in the track selector's
+☰ menu, or drop files on an open view. Desktop reads the same formats as
+JBrowse Web ([](/docs/config_guides/file_types)).
 
 - **One file:** set the **Main file** as a path or URL, and leave the **Index
   file** blank to have it inferred.

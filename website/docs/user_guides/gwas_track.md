@@ -131,8 +131,8 @@ first intron. Load `clumps.bed` through a
 
 ## Adding a GWAS track
 
-Open the track selector, click **Add track**, and give the GWAS file, plus its
-tabix index unless it sits at `<file>.tbi`.
+Open the track selector, choose **Add track...** in its ☰ menu, and give the
+GWAS file, plus its tabix index unless it sits at `<file>.tbi`.
 
 - A `.txt.gz` or `.txt.bgz` opens as a GWAS track. For a `.bed.gz` or `.tsv.gz`,
   choose **GWAS adapter** under **Adapter type**, which offers it below the
