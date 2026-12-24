@@ -65,6 +65,7 @@ export async function writeTrixIndex({
         checkAbort,
         fetcherFor,
       }),
+      scratch,
     ),
   )
   if (onSort) {
