@@ -5,16 +5,16 @@ import { observable } from 'mobx'
 
 import { Notifications } from './notifications.tsx'
 
+import type { SnackbarMessage } from '@jbrowse/core/ui/SnackbarModel'
+
 function fakeSession() {
   const session = observable({
-    snackbarMessages: [] as {
-      message: string
-      level?: string
-      actions?: { name: string; onClick: () => void }[]
-    }[],
+    snackbarMessages: observable.array<SnackbarMessage>(),
     queueOfDialogs: [] as unknown[],
-    popSnackbarMessage() {
-      session.snackbarMessages.pop()
+    removeSnackbarEntry(entry: SnackbarMessage | undefined) {
+      if (entry) {
+        session.snackbarMessages.remove(entry)
+      }
     },
     removeActiveDialog() {
       session.queueOfDialogs.shift()
@@ -91,4 +91,24 @@ test("a notification takes the provider's mode, not the page's color scheme", ()
   const dark = drawnIn('dark')
   expect([light.colorScheme, dark.colorScheme]).toEqual(['light', 'dark'])
   expect(dark.background).not.toBe(light.background)
+})
+
+test('an action takes down its own message, not one it raised', () => {
+  const session = fakeSession()
+  session.snackbarMessages.push({
+    message: 'Track deleted',
+    actions: [
+      {
+        name: 'Undo',
+        onClick: () => {
+          session.snackbarMessages.push({ message: 'Could not undo' })
+        },
+      },
+    ],
+  })
+  render(<Notifications session={session} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(session.snackbarMessages.map(m => m.message)).toEqual([
+    'Could not undo',
+  ])
 })

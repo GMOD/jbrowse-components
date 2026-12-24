@@ -12,7 +12,7 @@ const ErrorMessageStackTraceDialog = lazy(
 
 interface SnackbarSession extends AbstractSessionModel {
   snackbarMessages: SnackbarMessage[]
-  popSnackbarMessage: () => void
+  removeSnackbarEntry: (entry: SnackbarMessage | undefined) => void
   errorDialog: ErrorDialogState | undefined
   setErrorDialog: (state: ErrorDialogState | undefined) => void
 }
@@ -32,7 +32,7 @@ const Snackbar = observer(function Snackbar({
           <SnackbarContents
             onClose={(_event, reason) => {
               if (reason !== 'clickaway') {
-                session.popSnackbarMessage()
+                session.removeSnackbarEntry(latestMessage)
               }
             }}
             contents={latestMessage}

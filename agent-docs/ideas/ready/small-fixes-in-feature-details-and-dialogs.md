@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-feature-details-and-dialogs
-description: "Feature details and shared UI: flanks stop at a circular origin, a file's length column replaces the span, text in angle brackets is dropped, expanding a long array is slow, unnamed buttons, and a snackbar action dismisses the wrong toast."
+description: "Feature details and shared UI: flanks stop at a circular origin, a file's length column replaces the span, text in angle brackets is dropped, expanding a long array is slow, and unnamed buttons."
 ---
 
 # Small fixes in feature details and dialogs
@@ -56,15 +56,6 @@ Its 9 preset swatches are unnamed buttons (reproduced with a test), and the
 palette select and color text box have no label (from reading). In
 `ui/ColorPicker.tsx`, use the color string as each swatch's `aria-label` and
 label the two controls.
-
-## A toast raised by a snackbar action is dismissed unseen
-
-An Undo whose handler calls `notify('Could not undo')` leaves the old message up
-and removes the new warning. The mechanism was reproduced with a test; no
-in-repo action notifies synchronously, so only a plugin reaches it.
-`Snackbar.tsx` and `display-ui/src/embed/notifications.tsx` call
-`popSnackbarMessage`; call `removeSnackbarEntry(latestMessage)` and keep the
-former exported.
 
 ## Ruled out
 
