@@ -30,14 +30,14 @@ wheat's 4A.
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse,datasets,htslib,node -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse,datasets,htslib,node,gffread -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix nodejs
+sudo apt install tabix nodejs gffread
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge mcscanx orthofinder \
-  ncbi-datasets-cli htslib nodejs
+  ncbi-datasets-cli htslib nodejs gffread
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
@@ -47,7 +47,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 pip install git+https://github.com/cmdcolin/orthologs2jbrowse
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse,datasets,htslib,node -->
+<!-- END GENERATED TUTORIAL_INSTALL mcscanx,orthofinder,orthologs2jbrowse,datasets,htslib,node,gffread -->
 
 ## The data
 
