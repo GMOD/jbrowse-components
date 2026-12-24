@@ -9,8 +9,8 @@ tutorial_category: Cohorts and populations
 
 A cohort's mutations fit in one matrix, with a column per mutation and a row per
 tumor. Grouping the rows by a clinical label shows which mutations go with it.
-We build the matrix from the TCGA breast cancers' somatic mutation calls, and
-read it at _CDH1_, which lobular tumors lose, and at _PIK3CA_.
+We draw TCGA's breast cancers at _CDH1_, which lobular tumors lose, and at
+_PIK3CA_.
 
 <Figure caption="CDH1's exons with one row per tumor, grouped by histology. Each colored cell is a mutation, colored by its predicted impact." src="/img/tcga/mutations_cdh1_histology.png" />
 
@@ -39,10 +39,9 @@ npm install -g @jbrowse/cli@next
 TCGA-BRCA open-access somatic mutation calls from the GDC
 ([TCGA 2012](https://doi.org/10.1038/nature11412)).
 
-You don't need these files to follow the page: the track configs below read the
-hosted results. The [build script](#reproduce-it-end-to-end) fetches them to
-rebuild those results. [Use your own cohort](#use-your-own-cohort) covers your
-own calls.
+The track configs below read hosted results. The
+[build script](#reproduce-it-end-to-end) rebuilds them from the files here, and
+[Use your own cohort](#use-your-own-cohort) covers your calls.
 
 | What it is                                                                                                              | File                                      |
 | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
@@ -51,9 +50,8 @@ own calls.
 
 ## Load the cohort VCF into JBrowse
 
-We'll start by adding the assembly. The hosted FASTA names its contigs bare
-(`1`) while the VCF uses `chr1`, so we pass the alias file to map one onto the
-other.
+Add the assembly first. Its FASTA names contigs `1` where the VCF has `chr1`,
+and the alias file maps one to the other.
 
 ```json addassembly genome=hg38
 {
@@ -66,8 +64,7 @@ other.
 }
 ```
 
-The figures put NCBI's MANE transcripts above the matrix, one per gene, labelled
-by gene symbol:
+NCBI's MANE transcripts, one per gene, go above the matrix:
 
 ```json addtrack
 {
@@ -89,17 +86,14 @@ multi-sample file, one column per tumor:
 chr3   179234297 rs121913279 A   G   ... ...GENE=PIK3CA;HGVSP=p.H1047R;... GT:AD:DP 0/1:31,21:52     0/0
 ```
 
-Three conventions affect how to read the matrix:
+Three things affect how to read the matrix:
 
-- `0/0` marks a site the caller did not call, since a MAF has no coverage record
-  for one
+- `0/0` means no call, since a MAF has no coverage record for other sites
 - every somatic call is written het, because a MAF gives no ploidy
-- the GDC's open mutation calls cover the exome only, so the matrix reads at
-  gene scale
+- the calls cover the exome only, so read the matrix at gene scale
 
-Read counts are kept in `AD`/`DP`. `INFO/CSQ` holds the VEP columns from the
-MAF, re-encoded (`Consequence`, `IMPACT`, `HGVSp_Short`, SIFT, PolyPhen), so the
-track can color cells by consequence impact without running an annotator.
+`AD` and `DP` hold the read counts. `INFO/CSQ` holds the MAF's VEP columns,
+which the track reads to color cells by consequence impact.
 
 The clinical TSV is one row per tumor barcode and one column per attribute:
 
@@ -110,15 +104,13 @@ TCGA-3C-AAAU-01A  lobular    positive  positive  negative  HR+/HER2-  unknown
 
 Its columns come from three places:
 
-- `histology` and `stage` are grouped from the GDC's harmonized case fields, so
-  stage IIIA reads `III`
-- `er`/`pr`/`her2` are read from each case's clinical XML, with in-situ
-  hybridization taking precedence over immunohistochemistry for HER2
-- `subtype` is derived from those three; a tumor whose receptor calls do not
-  resolve it stays `unknown`
+- `histology` and `stage`: the GDC's harmonized case fields, with substages
+  merged (IIIA is `III`)
+- `er`, `pr` and `her2`: each case's clinical XML, where in-situ hybridization
+  overrides immunohistochemistry for HER2
+- `subtype`: derived from those three, or `unknown` where they do not resolve it
 
-The cohort is a `VariantTrack` whose adapter reads the clinical TSV, shown in
-the multi-sample matrix display:
+The cohort track reads both files and draws the matrix:
 
 ```json addtrack
 {
@@ -146,23 +138,25 @@ the multi-sample matrix display:
 }
 ```
 
-[`samplesTsvLocation`](/docs/config/vcftabixadapter/#slot-samplestsvlocation)
-makes the clinical columns available to facet and color rows by.
-
-The display divides [`height`](/docs/config/linearvariantdisplay/#slot-height)
-among the rows, so each row is about a pixel tall and a band's mutation density
-shows as its darkness.
+- [`samplesTsvLocation`](/docs/config/vcftabixadapter/#slot-samplestsvlocation)
+  makes the clinical columns available to facet and color rows by.
+- [`height`](/docs/config/linearvariantdisplay/#slot-height) is divided among
+  the rows, so each row is about a pixel tall and a band with more mutations
+  looks darker.
 
 ## Facet the rows by histology over CDH1's exons {#facet-the-rows-by-clinical-annotation}
 
-In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-[`facet`](/docs/config/linearvariantdisplay/#slot-facet) splits the display into
-stacked sections, one per value of a samples TSV column, sorted, and
-`facet.sort` pins the sections you want first.
-[`rows.color`](/docs/config/variantrows/#slot-color) is a color scale on each
-row's label bar, so the gutter shows the matching color strip.
+Two keys group the rows, in
+[grammar-of-graphics](/docs/config_guides/mark_display) terms:
 
-**Group by** and **Color by → Samples** in the track menu set the same two keys.
+- [`facet`](/docs/config/linearvariantdisplay/#slot-facet) splits the display
+  into a section per value of a clinical column. `facet.sort` lists the sections
+  to put first.
+- [`rows.color`](/docs/config/variantrows/#slot-color) colors the strip beside
+  the rows.
+
+**Group by** and the **Samples** entries under **Color by** in the track menu
+set the same two keys.
 
 ```json addtrack loc=chr16:68,730,000-68,842,000
 {
@@ -193,20 +187,19 @@ row's label bar, so the gutter shows the matching color strip.
 }
 ```
 
-We open the matrix over _CDH1_'s exons (see [](/docs/user_guides/gene_track)):
+To draw only _CDH1_'s exons (see [](/docs/user_guides/gene_track)):
 
 - Right-click _CDH1_ in the MANE track.
 - Choose **Collapse introns...**, then **Replace current view**.
 
 <Video src="/media/tcga/mutations_collapse_introns.mp4" caption="The CDH1 transcript reshaped to its exons from the gene's menu, and the tumor matrix redrawn over it." />
 
-That is the figure at the top of the page. The mutations crowd the small lobular
-section, and the ductal section above it is mostly grey.
+The result is the figure at the top of the page. The mutations crowd the small
+lobular section, and the ductal section above it is mostly grey.
 
 ## Facet rows by receptor subtype
 
-With `facet` and `rows.color` set to `subtype` instead, the rows form bands by
-receptor status, with the HR+/HER2- band first in `sort`:
+Set `facet` and `rows.color` to `subtype` to band the rows by receptor status:
 
 ```json addtrack loc=chr3:179,148,000-179,240,500
 {
@@ -240,19 +233,19 @@ receptor status, with the HR+/HER2- band first in `sort`:
 }
 ```
 
-The bottom band is the tumors whose receptor calls do not resolve a subtype.
-
-Collapse _PIK3CA_'s introns the same way.
+The bottom band holds the tumors with an `unknown` subtype. Collapse _PIK3CA_'s
+introns the same way.
 
 <Figure caption="PIK3CA's exons, rows banded and colored by receptor subtype. Each connector leads from a mutation to its column. The E545K and H1047R columns have the fewest marks in the triple-negative band." src="/img/tcga/mutations_pik3ca_grouped.png" />
 
 ## Count the tumors per mutation as a lollipop
 
-A column of the matrix shows which tumors carry a mutation, and a lollipop plot
-shows how many do. `INFO/NTUMOR` in the VCF holds that count, so three
-[marks](/docs/config_guides/mark_display) reading it draw the plot: a `bar` for
-the stem, a `point` for the head, and a `text` naming the mutations found in ten
-or more tumors.
+A lollipop plot shows how many tumors have each mutation, from the VCF's
+`INFO/NTUMOR`. It takes three [marks](/docs/config_guides/mark_display):
+
+- a `bar` for the stem
+- a `point` for the head
+- a `text` naming the mutations found in ten or more tumors
 
 ```json addtrack loc=chr3:179,198,000-179,235,500
 {
@@ -323,14 +316,14 @@ or more tumors.
 }
 ```
 
-- `"x2": "start"` stands each mark on the record's first base, so a stem stays a
-  thin line at any zoom and over a long deletion.
-- `domainMin` starts the axis below zero, so a head at one tumor draws whole.
-  `domainMax` leaves room for the labels and the color key above the tallest
-  head; raise it for a gene with a more common mutation.
+- `"x2": "start"` puts each mark on the record's first base, so a stem stays
+  thin at any zoom and over a long deletion.
+- `domainMin` is below zero so that a head at one tumor draws whole.
+- `domainMax` leaves room for the labels and the color key. Raise it for a gene
+  with a more common mutation.
 
-UniProt's domains, which UCSC places on the genome, go above it, filtered to
-_PIK3CA_'s reviewed protein record:
+UniProt's domains go above it, from UCSC's copy and filtered to _PIK3CA_'s
+reviewed protein record:
 
 ```json addtrack
 {
@@ -349,21 +342,21 @@ _PIK3CA_'s reviewed protein record:
 }
 ```
 
-Collapse the introns as before, then drag along the ruler over the coding exons
+Collapse the introns as before. Then drag along the ruler over the coding exons
 and choose **Zoom to region**, which leaves out the long 3′ UTR.
 
 <Figure caption="Tumors per mutation over PIK3CA's coding exons, under the protein's domains." src="/img/tcga/mutations_pik3ca_lollipop.png" />
 
-E542K and E545K stand in the helical domain, and H1047R in the catalytic domain.
-Each head counts one change to the DNA. H1047R and H1047L change the same base,
-so they are two heads at one position, where a plot by codon would add them.
+E542K and E545K are in the helical domain, and H1047R is in the catalytic
+domain. Each head counts one DNA change, so H1047R and H1047L are two heads at
+one base, where a plot by codon would add them.
 
 ## Add a track of mutation frequency per gene
 
 The bands above differ in height, so their darkness does not compare as a rate.
 [`mutation_recurrence.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/mutation_recurrence.py)
-writes one interval per gene, valued as the percent of each group with a
-mutation. It takes a `SAMPLES.tsv:COLUMN` group spec:
+writes one interval per gene, valued as the percent of each group's tumors with
+a mutation:
 
 <!-- from: scripts/build_tcga_cohort_mutations.sh -->
 
@@ -381,9 +374,8 @@ chr3    179199065  179234302  41.11      31.95  11.19            31.5
 chr17   7670683    7676564    20         40.83  81.82            33.07
 ```
 
-`BedGraphTabixAdapter` takes every column past `end` as a separate signal, and a
-[`MultiQuantitativeTrack`](/docs/config_guides/quantitative_track) draws one row
-per group.
+A [`MultiQuantitativeTrack`](/docs/config_guides/quantitative_track) draws one
+row per group, from the columns past `end`:
 
 ```json addtrack
 {
@@ -407,17 +399,16 @@ per group.
 
 <Figure caption="Mutation rate per gene across the genome, one row per receptor subtype. PIK3CA is the tallest spike in the HR+/HER2- row and TP53 in the triple-negative row." src="/img/tcga/mutation_recurrence_genome.png" />
 
-Open the track above the matrix to read each band's rate over it.
+Open the track above the matrix to read each band's rate. On your own data:
 
-`--impact` sets what counts as a hit, defaulting to the HIGH and MODERATE tiers
-of the consequence impact that colors the matrix. A long gene such as _TTN_
-collects more hits.
+- `--impact` sets what counts as a hit. The default is the HIGH and MODERATE
+  tiers that color the matrix.
+- `--min-tumors` drops genes mutated in fewer than two tumors.
+- `--min-group` drops groups of fewer than 20 tumors, so lower it for a small
+  cohort.
+- A long gene such as _TTN_ has a higher rate because it collects more hits.
 
-The script leaves out genes mutated in fewer than two tumors (`--min-tumors`)
-and groups of fewer than 20 (`--min-group`), so lower the second for a small
-cohort.
-
-On the matrix:
+Two track menu items reorder or thin the matrix:
 
 - **Clustering → Cluster rows by genotype...** puts tumors with similar
   mutations next to each other (see [](/docs/user_guides/clustering)).
@@ -438,42 +429,43 @@ python3 maf_to_vcf.py mafs/ cohort.vcf --sample-types 01
 bgzip cohort.vcf && tabix -f -C -p vcf cohort.vcf.gz
 ```
 
-Each MAF row needs `Chromosome` (`chr17`, not `17`), `Start_Position`,
-`Reference_Allele`, `Tumor_Seq_Allele2`, `Hugo_Symbol`,
-`Variant_Classification`, `Tumor_Sample_Barcode` and `CONTEXT`, the reference
-bases around the call. The GDC writes `CONTEXT`;
-[vcf2maf](https://github.com/mskcc/vcf2maf) and cBioPortal downloads do not, and
-the script drops every row that lacks it. The script reads
-`Tumor_Sample_Barcode` as a TCGA sample barcode, whose 14th and 15th characters
-give the sample type that `--sample-types` keeps, so name your tumors in that
-form. A cohort with no such MAF needs a multi-sample somatic VCF, one column per
-tumor. For faceting, any TSV whose first column matches the VCF's sample names
-works as `samplesTsvLocation`.
+Each MAF row needs these columns:
+
+- `Chromosome` (`chr17`, not `17`) and `Start_Position`
+- `Reference_Allele` and `Tumor_Seq_Allele2`
+- `Hugo_Symbol` and `Variant_Classification`
+- `Tumor_Sample_Barcode`, in the form of a TCGA sample barcode, because its 14th
+  and 15th characters give the sample type that `--sample-types` keeps
+- `CONTEXT`, the reference bases around the call. The GDC writes it, but
+  [vcf2maf](https://github.com/mskcc/vcf2maf) and cBioPortal downloads do not,
+  and the script drops every row without it.
+
+With no such MAF, start from a multi-sample somatic VCF, one column per tumor.
+The lollipop and the per-gene rates also read its `INFO` fields `NTUMOR`,
+`HGVSP`, `CLASS`, `GENE` and `CSQ`.
+
+To facet, point `samplesTsvLocation` at any TSV whose first column has the VCF's
+sample names. The track draws only the tumors the TSV lists.
 
 ## Reproduce it end to end
 
-One script builds every file above for any project id,
-[`build_tcga_cohort_mutations.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_tcga_cohort_mutations.sh):
+[`build_tcga_cohort_mutations.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_tcga_cohort_mutations.sh)
+builds every file above for any project id:
 
-- Downloads every open-access **Masked Somatic Mutation** MAF in the project,
-  the GDC's aliquot-merged ensemble calls with germline sites masked out, which
-  need no dbGaP application.
-- [`maf_to_vcf.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/maf_to_vcf.py)
-  merges them into one VCF, a column per tumor. A GDC file query also returns
-  metastasis MAFs, so the merge keeps primary tumors (sample-type code `01` in
-  each MAF's barcode), the tumors the
-  [copy-number cohort](/docs/tutorials/tcga_cohort_cnv) draws. It keeps one
-  aliquot per tumor, names each column by sample barcode as the copy-number rows
-  are named, and reads each deletion's anchor base from the MAF's `CONTEXT`
-  column, so it needs no reference FASTA.
-- [`tcga_clinical_tsv.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/tcga_clinical_tsv.py)
-  builds the [clinical table](#load-the-cohort-vcf-into-jbrowse).
-- [`mutation_recurrence.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/mutation_recurrence.py)
-  writes, per gene and group, the share of tumors with at least one call in the
-  `--impact` tiers. A tumor counts once however many calls it has in the gene.
+- Downloads the project's open-access **Masked Somatic Mutation** MAFs, which
+  have germline sites masked out and need no dbGaP application.
+- Merges them into one VCF with
+  [`maf_to_vcf.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/maf_to_vcf.py),
+  keeping primary tumors and one aliquot per tumor. Its columns have the same
+  names as the rows of the
+  [copy-number cohort](/docs/tutorials/tcga_cohort_cnv).
+- Builds the [clinical table](#load-the-cohort-vcf-into-jbrowse) with
+  [`tcga_clinical_tsv.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/tcga_clinical_tsv.py).
+- Tallies each gene's mutation rate per group with `mutation_recurrence.py`,
+  counting a tumor once however many calls it has in the gene.
 
-The scripts need `curl`, `python3`, `node`, and `bgzip` + `tabix` from
-[htslib](http://www.htslib.org/), which on Debian/Ubuntu is
+The scripts need `curl`, `python3`, `node`, and `bgzip` and `tabix` from
+[htslib](http://www.htslib.org/). On Debian/Ubuntu, run
 `apt install curl python3 nodejs tabix`.
 
 ```bash
@@ -486,10 +478,9 @@ npx --yes serve jbrowse2                         # then open the printed URL
 The script writes a `jbrowse2/` opening on _PIK3CA_ with the recurrence rows
 over the matrix.
 
-Swap in any other project id (`TCGA-LUAD`, `TCGA-COAD`, ...) for a different
-cohort. The receptor and histology columns are breast only, so the recurrence
-track splits any other project by `stage`. A third argument names another
-clinical column.
+For another cohort, swap in its project id (`TCGA-LUAD`, `TCGA-COAD`, ...). The
+receptor and histology columns are breast only, so the recurrence track splits
+any other project by `stage`. A third argument names another clinical column.
 
 ## See also
 
