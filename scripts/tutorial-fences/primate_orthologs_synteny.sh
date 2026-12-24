@@ -15,6 +15,7 @@ macaque GCF_049350105.2'
 
 check_primates() {
   local name acc gff
+  run_fence '> accessions.txt'
   run_fence '--filename genomes.zip'
   diff genomes.txt <(echo "$PRIMATES")
   rm genomes.zip
@@ -81,6 +82,7 @@ check_hub() {
 
 check_ecoli() {
   local strain columns
+  run_fence '> strain_accessions.txt'
   run_fence '--filename strains.zip'
   run_fence '| bgzip > $name.gff.gz'
   # each strain's chromosome is the one the demo's build picked
