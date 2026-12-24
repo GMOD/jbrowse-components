@@ -7,14 +7,12 @@ guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---
 
-Clustering a single-cell experiment sorts its cells into types, and pooling the
-reads of each type (pseudobulking) shows where along the genome that type has
-signal. We ask which types of blood cell use a marker gene, first from RNA reads
-and then from open chromatin (ATAC), using 10x Genomics' public experiments on
-peripheral blood cells (PBMC). Drawing the same genes one cell at a time then
-shows whether the cells behind a pooled row agree.
+Pooling the reads of each cell type in a single-cell experiment (pseudobulking)
+shows where along the genome that type has signal. We look for the blood cell
+types that use each marker gene, first in RNA and then in open chromatin (ATAC),
+and check a pooled row against its own cells.
 
-<Figure caption="Pooled RNA coverage, one row per cell type, at nine marker genes in the order of the rows they mark. The tallest peaks run down a diagonal, from CD40LG in the CD4 T row to GNG11 in the platelet row, where few cells give a thin grey spike." src="/img/scrna/marker_panel.png" />
+<Figure caption="Pooled RNA coverage, one row per cell type, at nine marker genes in the order of the rows they mark. The tallest peaks run down a diagonal. The platelet row pools few cells, so its peak is a thin spike." src="/img/scrna/marker_panel.png" />
 
 ## Prerequisites
 
@@ -23,10 +21,12 @@ shows whether the cells behind a pooled row agree.
 - for RNA, the barcoded BAM the counts came from (Cell Ranger's
   `possorted_genome_bam.bam`, or any BAM with a corrected cell-barcode tag),
   `samtools` and `pip install deeptools`
-- for ATAC, one of a fragments file, which needs `bedtools` and
-  [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/); an
-  `AnnData`, which needs `pip install snapatac2`; an `ArchRProject`; or a
-  barcoded BAM
+- for ATAC, one of:
+  - a fragments file, with `bedtools` and
+    [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/)
+  - an `AnnData`, with `pip install snapatac2`
+  - an `ArchRProject`
+  - a barcoded BAM
 - a JBrowse instance to load the results into (see the
   [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
@@ -53,14 +53,15 @@ chmod +x ~/.local/bin/bedGraphToBigWig
 
 ## The data
 
-You don't need these files to follow the page: every track reads a hosted copy
-of what the commands below write. To use your own cells, start at
+The figures read hosted copies, so you can follow along without these files. To
+use your own cells, start at
 [Pool the RNA reads](#pool-the-rna-reads-into-one-bigwig-per-cell-type) or
 [Pool the ATAC fragments](#pool-the-atac-fragments-and-load-the-rows).
 
-The RNA and the ATAC come from two separate 5k PBMC experiments, and the last
-two analyses use a third, 3k PBMC Multiome, which read both from the same cells.
-The [build scripts](#reproduce-it-end-to-end) fetch these files.
+All are 10x Genomics' public blood cell (PBMC) data. The RNA and the ATAC come
+from two separate 5k experiments. The last two analyses use a 3k Multiome, which
+read both from the same cells. The [build scripts](#reproduce-it-end-to-end)
+fetch these files.
 
 | What it is                                                                                           | File                                                                                                                                                                                              |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -72,10 +73,9 @@ The [build scripts](#reproduce-it-end-to-end) fetch these files.
 
 ## Load the GRCh38 assembly
 
-The reads and fragments were aligned to GRCh38, and the hosted BigWigs use its
-`chr1`-style chromosome names. JBrowse draws a BigWig empty when its names
-differ from the assembly's, such as Ensembl's `1` against `chr1`, unless the
-assembly has a name-alias table, as this one does:
+The data is aligned to GRCh38, and the hosted BigWigs use `chr1`-style names.
+The alias table below lets files with Ensembl's `1`-style names load too.
+Without the table, JBrowse draws those files empty:
 
 ```json addassembly genome=hg38
 {
@@ -106,11 +106,10 @@ Genes from NCBI RefSeq show which gene the reads fall in:
 
 ## Pool the RNA reads into one BigWig per cell type
 
-Pooling takes the BAM and a table that gives each cell barcode its label, and
-writes one coverage file per label. `samtools` splits the BAM by label and
-deepTools'
+From the BAM and a table that labels each cell barcode, `samtools` splits the
+reads by label and deepTools'
 [`bamCoverage`](https://deeptools.readthedocs.io/en/develop/content/tools/bamCoverage.html)
-counts each part:
+writes one coverage file per label:
 
 ```bash
 # barcodes.tsv is two tab-separated columns, cell barcode and cell-type label,
@@ -136,16 +135,15 @@ done
 ```
 
 The loop reads the BAM once per label and writes a second copy of it to disk.
-The [RNA build script](#reproduce-it-end-to-end) behind the figures applies the
-same filters and scaling while it reads the BAM over HTTPS, with no split.
+The [RNA build script](#reproduce-it-end-to-end) skips the split and reads the
+BAM over HTTPS.
 
 ## Load the RNA rows and open the marker genes
 
-One `MultiQuantitativeTrack` stacks the BigWigs as rows on a shared axis. The
-config lists each file with the row's `name`, `color` and `group`. Here are
-three of the figure's rows, and the hosted config,
-https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json, has them
-all as `pbmc5k_scrna_pseudobulk_hg38`. Swap each `uri` for one of your BigWigs:
+One `MultiQuantitativeTrack` stacks the BigWigs as rows on a shared axis. Here
+are three of the figure's rows; swap each `uri` for one of your BigWigs. The
+[hosted config](https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json)
+has them all as `pbmc5k_scrna_pseudobulk_hg38`:
 
 ```json addtrack
 {
@@ -193,23 +191,21 @@ all as `pbmc5k_scrna_pseudobulk_hg38`. Swap each `uri` for one of your BigWigs:
 }
 ```
 
-- **Order:** JBrowse draws the rows in the order given, so list related cell
-  types together.
+- **Order:** rows draw in the order given, so list related cell types together.
 - **`color`:** copy the cluster colors of your UMAP.
 - **`group`:** adds a **Rows by group** layout to **Plot type** in the track
   menu, which overlays the rows of each group.
 - **Axis:** the `log` scale, floored at 1 CPM by `domainMin`, keeps a dim row
-  readable beside a bright one such as _LYZ_ in monocytes.
+  readable beside a bright one.
 
 For rows with no colors or groups, give the adapter a
 [plain list of BigWigs](/docs/config_guides/quantitative_track#many-signals-in-one-track),
 or pass the files to
 [`jbrowse add-track --multiwig`](/docs/cli#jbrowse-add-track).
 
-Now paste the marker genes' positions into the location box to open them side by
-side, as in the figure at the top of the page. They are _CD40LG_, _LINC02446_,
-_SPON2_, _CD22_, _S100A12_, _HES4_, _ENHO_, _LRRC26_ and _GNG11_. 10x 3' kits
-sequence the 3' end of each transcript, so each window sits on a 3' end:
+To open the marker genes side by side, as in the first figure, paste these
+positions into the location box. Each window sits on a gene's 3' end, the end
+that 10x 3' kits sequence:
 
 ```text
 chrX:136,654,390-136,662,390 chr12:10,556,794-10,560,794 chr4:1,164,931-1,168,931 chr19:35,345,361-35,349,361 chr1:153,371,710-153,375,710 chr1:996,963-1,000,963 chr9:34,519,042-34,523,042 chr9:137,166,757-137,170,757 chr7:93,926,610-93,930,610
@@ -217,10 +213,9 @@ chrX:136,654,390-136,662,390 chr12:10,556,794-10,560,794 chr4:1,164,931-1,168,93
 
 ## Add one row per cell from a Zarr store {#per-cell-coverage-rows-from-a-zarr-store}
 
-A pooled row can sum thousands of cells. Drawing the cells as rows under it
-shows whether the signal comes from most of them or a few. A Zarr store, a
-directory that holds one cells-by-bins coverage matrix, keeps that to a single
-track.
+Drawing the cells as rows shows whether a pooled row's signal comes from most of
+them or a few. A Zarr store, a directory with one cells-by-bins coverage matrix,
+holds thousands of cells in one track.
 
 JBrowse reads the store through a plugin. Install `Zarr` from the
 [plugin store](/docs/user_guides/plugin_store), or name it in `config.json`:
@@ -253,32 +248,29 @@ JBrowse reads the store through a plugin. Install `Zarr` from the
 }
 ```
 
-The `uri` resolves against `config.json`, so serve the store beside it. The
-figure reads a hosted copy, https://jbrowse.org/demos/scrna_pbmc5k/percell.zarr,
-which 404s at its root but loads as a `uri`. The RNA build script writes this
-store, and the plugin's
-[store format](https://github.com/cmdcolin/jbrowse-plugin-zarr/blob/main/docs/store-format.md)
-gives the layout for yours.
-
-- **Rows:** thousands of rows in a few hundred pixels are each under a pixel
-  tall, so a cell type is visible only where its cells are adjacent. JBrowse
-  keeps the store's order, so write the cells sorted by type.
+- **Your store:** serve it beside `config.json`, which the `uri` resolves
+  against. The RNA build script writes one, and the plugin documents the
+  [store format](https://github.com/cmdcolin/jbrowse-plugin-zarr/blob/main/docs/store-format.md).
+- **Our store:** use https://jbrowse.org/demos/scrna_pbmc5k/percell.zarr as the
+  `uri`. The address gives a 404 in a browser tab but loads in the track.
+- **Rows:** each is under a pixel tall, so a cell type is visible only where its
+  cells are adjacent. JBrowse keeps the store's order, so write the cells sorted
+  by type.
 - **Score axis:** a low `domainMax` keeps a cell with one UMI visible. Without
   it, the tallest single cell in view sets the maximum.
 - **Color:** `source` fades each row from white to its cell type's color as its
   count rises.
 
 The store covers one short window on each of seven chromosomes, which keeps it
-small. Type `chr12:69,353,000-69,354,500` into the location box for the 3' end
-of _LYZ_:
+small. Open the 3' end of _LYZ_ at `chr12:69,353,000-69,354,500`:
 
-<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. Reads cover the window in the monocyte and cDC rows, and mostly LYZ's 3' end in the others." src="/img/scrna/percell_lyz.png" />
+<Figure caption="The pseudobulk rows at LYZ above the cells they sum, ordered by cell type and colored to match. Reads cover the window in the monocyte and cDC rows." src="/img/scrna/percell_lyz.png" />
 
 ## Color the UMAP by a clicked gene in a notebook
 
-In a Jupyter notebook that holds the labeled cells, [](/docs/jbrowse_anywidget)
-draws the pooled rows under their UMAP. A click on a gene in the view returns
-that gene to Python, which colors the UMAP by its expression:
+In a Jupyter notebook, [](/docs/jbrowse_anywidget) draws the pooled rows under
+the cells' UMAP. A click on a gene in the view returns that gene to Python,
+which colors the UMAP by its expression:
 
 ```python
 import json
@@ -330,23 +322,21 @@ VBox([umap, view])
 
 Click _MS4A1_ in the gene track:
 
-<Figure caption="The scanpy UMAP colored by MS4A1 after a click on its transcript (outlined). The ring-shaped cluster at the left lights up, the B cells, whose pooled row is the only one with MS4A1 peaks." src="/img/scrna/umap_notebook.png" />
+<Figure caption="The scanpy UMAP colored by MS4A1 after a click on its transcript (outlined). The bright ring at the left is the B cells, whose pooled row is the only one with MS4A1 peaks." src="/img/scrna/umap_notebook.png" />
 
-In R, [](/docs/jbrowser) opens the same tracks. A web page can link the UMAP and
-the view in both directions. The
+In R, [](/docs/jbrowser) opens the same tracks. For a web page, the
 [single-cell UMAP example](https://jbrowse.org/storybook/lgv/single-cell-umap/)
-also narrows the pooled rows to the clusters you click, and is
+links the UMAP and the view in both directions, and is
 [one file](https://github.com/GMOD/jbrowse-components/blob/main/products/jbrowse-react-linear-genome-view/examples-site/src/examples/SingleCellUmap.tsx)
 to copy from.
 
 ## Pool the ATAC fragments and load the rows
 
-ATAC reads mark open chromatin, so the same rows show where each cell type's
-promoters and enhancers are accessible. One cell has a few thousand fragments
-across the genome, too few to show peaks until a cluster's cells are pooled.
+ATAC reads mark open chromatin, such as active promoters and enhancers. One cell
+has too few fragments to show peaks, so pool each cluster's cells.
 
 From an `AnnData` with fragments imported, SnapATAC2 writes one normalized
-BigWig per label in a single call:
+BigWig per label:
 
 <!-- from: scripts/build_scatac_pseudobulk.sh -->
 
@@ -388,16 +378,16 @@ bedGraphToBigWig B.bg hg38.chrom.sizes B.bw
 
 Two other starting points give the same files:
 
-- **An `ArchRProject`**: `getGroupBW(groupBy = "CellType", tileSize = 25)`
-  writes one BigWig per group, normalized by reads in transcription start sites
+- **An `ArchRProject`**: `getGroupBW(groupBy = "CellType", tileSize = 25)`,
+  which normalizes by reads in transcription start sites
   (`normMethod = "ReadsInTSS"`)
 - **A barcoded ATAC BAM**: split it by label as for RNA, then run `bamCoverage`
   with `--binSize 25 --normalizeUsing CPM --extendReads`
 
-The rows load as a second track. Here are three of them; the hosted demo config,
-https://jbrowse.org/code/jb2/main/test_data/config_demo.json, has the whole list
-as `pbmc5k_scatac_pseudobulk_hg38`, beside the gene track the figure shows, NCBI
-RefSeq (GFF3Tabix):
+The rows load as a second track. Here are three of them; the
+[hosted demo config](https://jbrowse.org/code/jb2/main/test_data/config_demo.json)
+has all twelve as `pbmc5k_scatac_pseudobulk_hg38`, beside the figure's gene
+track, NCBI RefSeq (GFF3Tabix):
 
 ```json addtrack
 {
@@ -441,10 +431,10 @@ Open a T-cell and a B-cell marker, _CD8A_ and _MS4A1_, side by side:
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="The per-cell-type ATAC BigWigs as one MultiQuantitativeTrack over CD8A and MS4A1 side by side. CD8A is on the minus strand: its 3' end (left) opens only in the CD8, MAIT and NK rows, while the peak by its promoter (right) shows in most rows. MS4A1 opens only in the B rows." src="/img/scatac/pbmc5k_marker_swap.png" />
+<Figure caption="Pooled ATAC, one row per cell type, over CD8A and MS4A1. CD8A is on the minus strand, so its 3' end is on the left. That end opens only in the CD8, MAIT and NK rows, and MS4A1 only in the B rows." src="/img/scatac/pbmc5k_marker_swap.png" />
 
-A row that is taller than the others everywhere usually means the normalization
-was skipped, since an unnormalized row's height follows its cell count.
+A row that is taller than the others everywhere was usually left unnormalized,
+since its height then follows its cell count.
 
 To compare with a published atlas, [CATlas](https://www.catlas.org/) serves
 [hg38 BigWigs per cell type](https://decoder-genetics.wustl.edu/catlasv1/humanenhancer/data/bw/)
@@ -452,10 +442,9 @@ whose URLs go into the same list.
 
 ## Check a label against its own cells
 
-A pooled row hides which cells its fragments came from. Drawing the fragments
-themselves, a row per cell, shows whether the clusters under one label agree. In
-10x's Multiome experiment the RNA and the ATAC come from the same cells, so the
-labels come from the RNA and the fragments test them.
+Drawing the ATAC fragments with a row per cell shows whether the clusters under
+one label agree. The labels here come from the Multiome RNA, and the ATAC
+fragments of the same cells test them.
 
 The track reads two files: the fragments, with a header that names a `barcode`
 column, and a table with a line per cell:
@@ -499,22 +488,26 @@ AAACAGCCAGGAACTG-1  CD14 Mono  1
 }
 ```
 
-Cell Ranger's own fragments file names no columns, so for yours set the
-adapter's [`columnNames`](/docs/config/bedtabixadapter/#slot-columnnames) to
-`["chrom", "chromStart", "chromEnd", "barcode", "count"]`, and drop the barcodes
-that your table leaves out.
+To load your own Cell Ranger fragments file:
 
-To band the same rows by cluster, choose **Group by → Cluster** in the track
-menu. A label that covers two kinds of cell shows as clusters that disagree. The
-figure's last track, "T cell clusters, colored by a CD4 T panel with IL7R, TCF7
-and CCR7", shows such a label. We filtered it to the T cell clusters and colored
-them by hand as that panel labels them: clusters 5, 6 and 10 CD4 T (blue),
-cluster 4 CD8 T (green).
+- set the adapter's
+  [`columnNames`](/docs/config/bedtabixadapter/#slot-columnnames) to
+  `["chrom", "chromStart", "chromEnd", "barcode", "count"]`, since the file
+  names no columns
+- drop the barcodes that your table leaves out
 
-<Figure caption="CD8A in the 10x PBMC Multiome: measured ATAC per RNA label (top), its fragments with a row per cell, banded by label (middle), and the T cell clusters alone, blue for CD4 T and green for CD8 T (bottom)." src="/img/scatac/pbmc_multiome_fragments.png" />
+To band the rows by cluster, choose **Group by → Cluster** in the track menu. A
+label that covers two kinds of cell shows as clusters that disagree.
+
+The figure's last track, "T cell clusters, colored by a CD4 T panel with IL7R,
+TCF7 and CCR7", shows such a label. We filtered it to the T cell clusters and
+colored them as that panel labels them: 5, 6 and 10 CD4 T (blue), 4 CD8 T
+(green).
+
+<Figure caption="CD8A in the 10x PBMC Multiome: ATAC pooled by RNA label (top), a row per cell banded by label (middle), and the T cell clusters alone, blue for CD4 T and green for CD8 T (bottom)." src="/img/scatac/pbmc_multiome_fragments.png" />
 
 A cell with no fragment in view has no row, so compare a band's height with its
-cluster's cell count, which the table gives:
+cluster's cell count:
 
 ```bash
 curl -s https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.tsv |
@@ -528,25 +521,24 @@ curl -s https://jbrowse.org/demos/alphagenome2_singlecell/pbmc_multiome/cells.ts
     179 CD8 T	4
 ```
 
-Cluster 10 has fewer cells than cluster 5 or 6 but far more rows. Most of its
-cells have a fragment toward the 3' end of _CD8A_ (chr2:86,785,500-86,792,000),
-as cluster 4's do, while few of the cells in clusters 5 and 6 have one. Cluster
-10 is naive CD8 T cells, which express _IL7R_, _TCF7_ and _CCR7_ as naive CD4 T
-cells do. The build script's CD4 T panel leaves those genes out, so the table
-and the tracks above label cluster 10 CD8 T.
-
-One cell yields few fragments, so an empty stretch of a row does not mean closed
-chromatin.
+- **Cluster 10 looks like CD8 T:** it has fewer cells than cluster 5 or 6 but
+  far more rows. Most of its cells have a fragment toward the 3' end of _CD8A_
+  (chr2:86,785,500-86,792,000), as cluster 4's do. Few in clusters 5 and 6 do.
+- **Why the panel missed it:** cluster 10 is naive CD8 T cells, which express
+  _IL7R_, _TCF7_ and _CCR7_ as naive CD4 T cells do. The build script's CD4 T
+  panel leaves those genes out, so our table labels cluster 10 CD8 T.
+- **Empty stretches:** one cell yields few fragments, so a gap in its row does
+  not mean closed chromatin.
 
 ## Predict each label's ATAC from its RNA with AlphaGenome 2
 
-Where an experiment has RNA alone, AlphaGenome 2 can predict the ATAC: it takes
-the RNA counts of a label's cells and imputes their scATAC. The Multiome cells
-have both, so the prediction can be compared with the measurement.
+Where an experiment has RNA alone, AlphaGenome 2 can predict (impute) the scATAC
+of a label from its cells' RNA counts. The Multiome cells have both, so we can
+compare the two.
 
-The build script on [](/docs/tutorials/alphagenome) clusters the Multiome RNA,
-labels the clusters with the marker panels the RNA build script uses, and
-predicts each label's scATAC at the PBMC marker loci:
+The [build script](#reproduce-it-end-to-end) clusters and labels the Multiome
+RNA with the same marker panels as the 5k RNA, then predicts each label's scATAC
+at the marker loci:
 
 <!-- from: scripts/build_alphagenome2_singlecell.sh -->
 
@@ -588,25 +580,29 @@ outputs = model.predict_intervals(
 )
 ```
 
-The script writes each label's prediction to a BigWig in 200 bp bins, and the
-measured fragments of the same cells to another, as Tn5 cuts per cell. They load
-like the rows of the earlier steps. The hosted config,
-https://jbrowse.org/demos/alphagenome2_singlecell/config.json, has both tracks,
-`pbmc_multiome_scatac_measured` and `pbmc_multiome_scatac_predicted`, with its
-NCBI RefSeq - RefSeq Curated genes. They cover the marker loci only, and are
-empty elsewhere. Open _CD8A_ and _MS4A1_ again:
+The script writes two BigWigs per label in 200 bp bins. The
+[hosted config](https://jbrowse.org/demos/alphagenome2_singlecell/config.json)
+has them as two tracks, empty outside the marker loci:
+
+- `pbmc_multiome_scatac_predicted`, the prediction
+- `pbmc_multiome_scatac_measured`, the Tn5 cuts per cell
+
+Open _CD8A_ and _MS4A1_ again, with the NCBI RefSeq - RefSeq Curated genes:
 
 ```text
 chr2:86,780,000-86,820,000 chr11:60,450,000-60,490,000
 ```
 
-<Figure caption="Measured Multiome ATAC per RNA label (top) above AlphaGenome 2's ATAC predicted from each label's cells (bottom), over CD8A and MS4A1. Grey bands mark CD8A's 3' end and the MS4A1 promoter." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
+<Figure caption="Measured Multiome ATAC per RNA label (top) and AlphaGenome 2's prediction (bottom), over CD8A and MS4A1. Grey bands mark CD8A's 3' end and the MS4A1 promoter." src="/img/scatac/pbmc_multiome_predicted_vs_measured.png" />
 
-Toward the 3' end of _CD8A_ the measured CD8 T row is taller than NK, and the
-prediction reverses them. The predicted _CD8A_ promoter is open in every row,
-the myeloid rows included, where the measured myeloid rows are weaker. At the
-_MS4A1_ promoter the prediction gives both T cell rows, NK and pDC a peak below
-B's; among the measured rows, only B peaks there.
+The prediction and the measurement differ in three places:
+
+- **_CD8A_, 3' end:** CD8 T is taller than NK in the measured rows, and NK is
+  taller in the predicted ones.
+- **_CD8A_ promoter:** every predicted row is open, though the measured myeloid
+  rows are weak.
+- **_MS4A1_ promoter:** both predicted T cell rows, NK and pDC have a peak below
+  B's. Among the measured rows, only B peaks there.
 
 ## Reproduce it end to end
 
@@ -616,10 +612,9 @@ minutes, most of it streaming the BAM, and 6 GB of disk. It:
 
 - clusters the cells with scanpy
 - names each cluster after the marker panel it scores highest on, and prints the
-  scores so each call can be checked. A cluster that scores weakly against every
-  panel stays unassigned
-- pools each cell type's reads into one row, and writes the per-cell store over
-  the marker windows
+  scores so you can check each call. A weak score against every panel leaves the
+  cluster unassigned
+- pools each cell type's reads into one row, and writes the per-cell store
 - writes the labeled `AnnData`, the UMAP example's data files, and a JBrowse
   instance with the pooled track
 
@@ -630,11 +625,11 @@ npx --yes serve scrna_pseudobulk_build/jbrowse2
 ```
 
 [`build_scatac_pseudobulk.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_scatac_pseudobulk.sh)
-starts from SnapATAC2's annotated release of the 10x 5k PBMC ATAC experiment
-(about 800 MB, ten minutes), already clustered and labeled by its
+starts from SnapATAC2's annotated copy of the 10x 5k PBMC ATAC experiment (about
+800 MB, ten minutes). SnapATAC2's
 [standard pipeline](https://scverse.org/SnapATAC2/tutorials/pbmc.html) and
 [cell-type annotation](https://scverse.org/SnapATAC2/tutorials/annotation.html)
-tutorials. It:
+tutorials show how it was clustered and labeled. The script:
 
 - pools each cell type's fragments into one BigWig, as above
 - orders the rows by lineage from a map written into the script, which you
@@ -649,17 +644,15 @@ npx --yes serve scatac_pseudobulk_build/jbrowse2
 ```
 
 [`build_alphagenome2_singlecell.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_alphagenome2_singlecell.sh)
-starts from 10x's 3k PBMC Multiome count matrix and fragments file. Beside the
-tracks of [](/docs/tutorials/alphagenome), it:
+starts from 10x's 3k PBMC Multiome count matrix and fragments file, and also
+makes the tracks of [](/docs/tutorials/alphagenome). For this page, it:
 
-- clusters and labels the RNA cells with the same marker panels as the RNA
-  script
-- predicts each label's scATAC at six marker loci, conditioned on up to 128 of
-  its cells' RNA counts
-- counts each label's Tn5 cuts per cell over the same windows, reading the
-  fragments by region
-- writes the labeled cells' fragments over those windows as a BED, and each
-  cell's label and cluster as a table
+- clusters and labels the RNA cells with the RNA script's marker panels
+- predicts each label's scATAC at six marker loci, from the RNA counts of up to
+  128 of its cells
+- counts each label's Tn5 cuts per cell over the same windows
+- writes the cells' fragments over those windows as a BED, and each cell's label
+  and cluster as a table
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_alphagenome2_singlecell.sh
