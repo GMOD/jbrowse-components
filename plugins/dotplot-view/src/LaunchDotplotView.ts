@@ -13,7 +13,7 @@ export interface LaunchDotplotViewArgs extends SyntenyViewSharedInit {
   // optional: the extension point receives untrusted runtime spec data, so a
   // malformed spec can omit it — the handler guards and reports a clear error
   views?: DotplotViewCommands['views']
-  tracks?: string[]
+  tracks?: DotplotViewCommands['tracks']
   // loc-strings or URL-encoded HighlightType JSON, forwarded to the view's
   // declarative init (see DotplotView init autorun)
   highlight?: string[]

@@ -570,10 +570,21 @@ function checkSessionViewTracks(
   }
 }
 
+// The views whose own `filter` tests synteny alignments, which computes no
+// `jexl:` entry. A view's state is no config schema, so the manifest has no
+// slot of theirs to say so. A `tracks` entry of theirs may also be a whole track
+// config.
+const COMPARATIVE_VIEWS = new Set<unknown>([
+  'CircularView',
+  'DotplotView',
+  'LinearSyntenyView',
+])
+
 // The ids a view names, which nothing validates at load: a trackId that does not
 // exist simply fails to open, which reads as a rendering bug rather than a typo.
 function checkViewReferences(
   view: Record<string, unknown>,
+  viewType: unknown,
   where: string,
   report: Report,
   ctx: Ctx,
@@ -598,6 +609,13 @@ function checkViewReferences(
     if (isRecord(entry) && !('trackId' in entry)) {
       continue
     }
+    if (
+      isRecord(entry) &&
+      COMPARATIVE_VIEWS.has(viewType) &&
+      ('adapter' in entry || isLooseTrackConfig(entry))
+    ) {
+      continue
+    }
     const trackId = isRecord(entry) ? entry.trackId : entry
     if (
       typeof trackId === 'string' &&
@@ -617,15 +635,6 @@ function checkViewReferences(
     }
   }
 }
-
-// The views whose own `filter` tests synteny alignments, which computes no
-// `jexl:` entry. A view's state is no config schema, so the manifest has no
-// slot of theirs to say so.
-const COMPARATIVE_VIEWS = new Set([
-  'CircularView',
-  'DotplotView',
-  'LinearSyntenyView',
-])
 
 // What a predicate list whose display computes no `jexl:` entry refuses one
 // with, which hides every record. Copied from display-kit's
@@ -784,7 +793,7 @@ function checkSessionView(
   if (!entry) {
     return
   }
-  checkViewReferences(view, where, report, ctx)
+  checkViewReferences(view, view.type, where, report, ctx)
   if (typeof view.type === 'string' && COMPARATIVE_VIEWS.has(view.type)) {
     checkExpressionEntries(view.filter, `${where}.filter`, report)
   }
@@ -821,7 +830,7 @@ function checkSessionView(
     )
     if (isRecord(view.init)) {
       checkRespelledKeys(view.init, entry, `${where}.init`, report)
-      checkViewReferences(view.init, `${where}.init`, report, ctx)
+      checkViewReferences(view.init, view.type, `${where}.init`, report, ctx)
     }
     // v4's breakpoint split view wrote its rows as the bare `init`
     const [rows, at] = Array.isArray(view.init)
@@ -847,7 +856,7 @@ function checkSessionView(
       if (typeof row.type === 'string') {
         checkSessionView(row, manifest, `${where}.views[${i}]`, report, ctx)
       } else {
-        checkViewReferences(row, `${where}.views[${i}]`, report, ctx)
+        checkViewReferences(row, row.type, `${where}.views[${i}]`, report, ctx)
         checkStackedRow(
           row,
           view.type,

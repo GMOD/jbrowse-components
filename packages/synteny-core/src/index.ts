@@ -110,7 +110,7 @@ export type {
 } from './syntenyLaneSchema.ts'
 export type { SyntenyFeatureLanes } from './syntenyFeatureLanes.generated.ts'
 export { hasInlineConfig } from './hasInlineConfig.ts'
-export { preloadTrackDisplay } from './preloadTrackDisplay.ts'
+export { inlineTrackConf, launchTrackEntries } from './launchTrackEntries.ts'
 export { getCanonicalRefNameFn } from './getCanonicalRefNameFn.ts'
 export { installComparativeFetchAutorun } from './installComparativeFetchAutorun.ts'
 export {

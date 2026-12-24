@@ -13,7 +13,7 @@ import { leadingEdgeAutorun } from '@jbrowse/core/util/leadingEdgeAutorun'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import {
   installClearHoverOnSurfaceMove,
-  preloadTrackDisplay,
+  launchTrackEntries,
   withDiagonalizeProgress,
 } from '@jbrowse/synteny-core'
 import { autorun, when } from 'mobx'
@@ -155,24 +155,6 @@ async function waitForInit(
   superseded: () => boolean,
 ) {
   await when(() => superseded() || cond() || !!self.error)
-}
-
-async function applyInitTracks(
-  self: DotplotViewModel,
-  init: DotplotLaunch,
-  superseded: () => boolean,
-) {
-  // launchTrack surfaces its own failures via showTrackGeneric's notifyError,
-  // and loads a lazily registered display's state model first
-  if (init.tracks) {
-    for (const trackId of init.tracks) {
-      await preloadTrackDisplay(self, trackId)
-      if (superseded()) {
-        return
-      }
-      await self.launchTrack(trackId)
-    }
-  }
 }
 
 function applyInitHighlights(self: DotplotViewModel, init: DotplotLaunch) {
@@ -359,7 +341,12 @@ async function applyInit(
     // `initPending` term covers only the apply window below
     self.beginAutoDiagonalize(!!init.autoDiagonalize)
     self.setAssemblyNames(x, y)
-    await applyInitTracks(self, init, superseded)
+    await launchTrackEntries(
+      self,
+      init.tracks ?? [],
+      superseded,
+      (trackId, options) => self.launchTrack(trackId, options),
+    )
     if (superseded()) {
       return
     }

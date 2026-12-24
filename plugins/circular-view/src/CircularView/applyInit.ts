@@ -1,13 +1,13 @@
 import { getSession, resolveNamedRegions } from '@jbrowse/core/util'
-import {
-  isSameAssemblyName,
-  normalizeTrackInit,
-} from '@jbrowse/core/util/tracks'
-import { preloadTrackDisplay } from '@jbrowse/synteny-core'
+import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
+import { launchTrackEntries } from '@jbrowse/synteny-core'
 
 import type { AssemblyRegions, CircularViewCommands } from './types.ts'
 import type { InitApplyContext } from '@jbrowse/core/util/installInitAutorun'
-import type { AssemblyNameResolver } from '@jbrowse/core/util/tracks'
+import type {
+  AssemblyNameResolver,
+  LaunchTrackOptions,
+} from '@jbrowse/core/util/tracks'
 import type { Region } from '@jbrowse/core/util/types'
 import type { LaunchInput } from '@jbrowse/core/util/withLaunchInput'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -18,10 +18,7 @@ export interface CircularViewInitSelf extends IStateTreeNode {
   setDisplayedRegions: (regions: Region[]) => void
   launchTrack: (
     trackId: string,
-    options?: {
-      trackSnapshot?: Record<string, unknown>
-      settings?: Record<string, unknown>
-    },
+    options?: LaunchTrackOptions,
   ) => Promise<unknown>
   beginAutoDiagonalize: (requested: boolean) => void
   finishAutoDiagonalize: () => void
@@ -108,29 +105,12 @@ export async function applyInit(
   // raised before any ribbon can paint; only the reorder lowers it
   self.beginAutoDiagonalize(reorder)
   self.setDisplayedRegions(drawn)
-  for (const t of init.tracks ?? []) {
-    const { trackId, trackSnapshot, displaySnapshot, modifiers } =
-      normalizeTrackInit(t)
-    if (modifiers.length) {
-      session.notify(
-        `"${trackId}" ${modifiers.join(' ')}: track options apply in a linear genome view, not a circular one`,
-        'warning',
-      )
-    }
-    const requested = displaySnapshot.type
-    await preloadTrackDisplay(
-      self,
-      trackId,
-      typeof requested === 'string' ? requested : undefined,
-    )
-    if (superseded()) {
-      return
-    }
-    await self.launchTrack(trackId, {
-      trackSnapshot,
-      settings: displaySnapshot,
-    })
-  }
+  await launchTrackEntries(
+    self,
+    init.tracks ?? [],
+    superseded,
+    (trackId, options) => self.launchTrack(trackId, options),
+  )
   if (superseded()) {
     return
   }

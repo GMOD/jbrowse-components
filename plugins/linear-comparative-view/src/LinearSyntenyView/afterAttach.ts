@@ -6,7 +6,10 @@ import {
 } from '@jbrowse/core/util'
 import { boundBandHeight } from '@jbrowse/core/util/bandHeight'
 import { installInitAutorun } from '@jbrowse/core/util/installInitAutorun'
-import { getConfAssemblyNamesOrNone } from '@jbrowse/core/util/tracks'
+import {
+  getConfAssemblyNamesOrNone,
+  normalizeTrackInit,
+} from '@jbrowse/core/util/tracks'
 import { whenViewsSettled } from '@jbrowse/core/util/whenViewSettled'
 import { snapshotSettings } from '@jbrowse/core/util/withLaunchInput'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -17,7 +20,9 @@ import {
   showInitTracks,
 } from '@jbrowse/plugin-linear-genome-view'
 import {
+  inlineTrackConf,
   installAutoFadeLatch,
+  launchTrackEntries,
   withDiagonalizeProgress,
 } from '@jbrowse/synteny-core'
 
@@ -213,10 +218,12 @@ async function applyInitSyntenyTracks(
     tracks: init.tracks,
     rows: init.views.map(v => v.assembly),
     assemblyNamesOf: entry => {
-      if (typeof entry !== 'string') {
-        return (entry.assemblyNames as string[] | undefined) ?? []
+      const inlineConf = inlineTrackConf(entry)
+      if (inlineConf) {
+        return (inlineConf.assemblyNames as string[] | undefined) ?? []
       }
-      const conf = session.getTrackById(entry)
+      const { trackId } = normalizeTrackInit(entry)
+      const conf = session.getTrackById(trackId)
       return conf
         ? getConfAssemblyNamesOrNone(conf, session.assemblyManager)
         : undefined
@@ -232,16 +239,9 @@ async function applyInitSyntenyTracks(
     }
   }
   for (const [i, entries] of levels.entries()) {
-    for (const entry of entries) {
-      if (superseded()) {
-        return
-      }
-      if (typeof entry === 'string') {
-        await self.launchTrack(entry, { level: i })
-      } else {
-        await self.launchTrack(entry.trackId, { level: i, inlineConf: entry })
-      }
-    }
+    await launchTrackEntries(self, entries, superseded, (trackId, options) =>
+      self.launchTrack(trackId, { ...options, level: i }),
+    )
   }
 }
 

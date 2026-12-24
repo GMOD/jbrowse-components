@@ -1,6 +1,6 @@
 import { placeSyntenyTracks } from './initHelpers.ts'
 
-import type { SyntenyTrackInit } from '../types.ts'
+import type { TrackInit } from '@jbrowse/core/util/tracks'
 
 const configured: Record<string, string[]> = {
   a_b: ['a', 'b'],
@@ -15,10 +15,7 @@ const assemblyManager = {
   getCanonicalAssemblyName: (name: string) => (name === 'A' ? 'a' : name),
 }
 
-function place(
-  tracks: SyntenyTrackInit[] | SyntenyTrackInit[][],
-  rows: string[],
-) {
+function place(tracks: TrackInit[] | TrackInit[][], rows: string[]) {
   return placeSyntenyTracks({
     tracks,
     rows,
@@ -125,7 +122,7 @@ test('a band no flat entry covers is warned about', () => {
 
 test('a mixed list is refused whole', () => {
   const { levels, problems } = place(
-    ['all', ['a_b']] as unknown as SyntenyTrackInit[],
+    ['all', ['a_b']] as unknown as TrackInit[],
     ['a', 'b', 'c'],
   )
   expect(levels).toEqual([[], []])

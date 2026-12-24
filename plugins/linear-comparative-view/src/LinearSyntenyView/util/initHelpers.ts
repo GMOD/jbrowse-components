@@ -1,14 +1,13 @@
 import { coversAssemblies } from '@jbrowse/synteny-core'
 
-import type { SyntenyTrackInit } from '../types.ts'
-import type { AssemblyNameResolver } from '@jbrowse/core/util/tracks'
+import type { AssemblyNameResolver, TrackInit } from '@jbrowse/core/util/tracks'
 
 export interface TrackPlacementProblem {
   level: 'error' | 'warning'
   message: string
 }
 
-function entryId(entry: SyntenyTrackInit) {
+function entryId(entry: TrackInit) {
   return typeof entry === 'string' ? entry : entry.trackId
 }
 
@@ -27,23 +26,23 @@ export function placeSyntenyTracks({
   assemblyNamesOf,
   assemblyManager,
 }: {
-  tracks: SyntenyTrackInit[] | SyntenyTrackInit[][]
+  tracks: TrackInit[] | TrackInit[][]
   rows: string[]
-  assemblyNamesOf: (entry: SyntenyTrackInit) => string[] | undefined
+  assemblyNamesOf: (entry: TrackInit) => string[] | undefined
   assemblyManager: AssemblyNameResolver
 }) {
-  const entries: (SyntenyTrackInit | SyntenyTrackInit[])[] = tracks
-  const nested = entries.filter((entry): entry is SyntenyTrackInit[] =>
+  const entries: (TrackInit | TrackInit[])[] = tracks
+  const nested = entries.filter((entry): entry is TrackInit[] =>
     Array.isArray(entry),
   )
   const flat = entries.filter(
-    (entry): entry is SyntenyTrackInit => !Array.isArray(entry),
+    (entry): entry is TrackInit => !Array.isArray(entry),
   )
   if (flat.length === 0) {
     return { levels: nested, problems: [] }
   }
   const bands = rows.slice(1).map((row, i) => [rows[i]!, row])
-  const levels = bands.map((): SyntenyTrackInit[] => [])
+  const levels = bands.map((): TrackInit[] => [])
   const problems: TrackPlacementProblem[] = []
   if (nested.length > 0) {
     problems.push({

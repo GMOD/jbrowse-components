@@ -1,5 +1,6 @@
 import type { DotplotViewStateModel } from './model.ts'
 import type { HighlightInput } from '@jbrowse/core/util/highlights'
+import type { TrackInit } from '@jbrowse/core/util/tracks'
 import type { ViewInit } from '@jbrowse/core/util/withLaunchInput'
 import type { SyntenyViewSharedCommands } from '@jbrowse/synteny-core'
 
@@ -60,7 +61,9 @@ export interface DotplotViewCommands extends SyntenyViewSharedCommands {
     // the reorder runs over the restricted set.
     regions?: string[]
   }[]
-  tracks?: string[]
+  // The synteny tracks to plot, each a trackId, an object adding settings to
+  // one, or an inline track config with its assemblyNames
+  tracks?: TrackInit[]
   // loc-strings ("chr1:100-200"), JSON strings or objects, mirroring the
   // linear genome view's `highlight`
   highlight?: (string | HighlightInput)[]

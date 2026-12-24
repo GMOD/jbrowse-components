@@ -189,6 +189,70 @@ test('an unknown trackId is reported, and the view still settles', async () => {
   ])
 })
 
+interface OpenTrack {
+  pinned: boolean
+  displays: { hiddenFeatureKeys: string[] }[]
+}
+
+test.each([
+  ['flat', (a: unknown, b: unknown) => [b, a]],
+  ['per-band', (a: unknown, b: unknown) => [[a], [b]]],
+])(
+  'a %s object entry opens its catalog track with its settings',
+  async (_name, tracksOf) => {
+    const { session, view } = await openIn({
+      views: threeRows,
+      tracks: tracksOf(
+        { trackId: 'vol_synteny', trackSnapshot: { pinned: true } },
+        { trackId: 'vol_2_3', hiddenFeatureKeys: ['k'] },
+      ),
+      levelHeights: 77,
+    })
+    await when(() => view.levels.every(l => l.height === 77), { timeout: 5000 })
+    expect(levelTrackIds(view)).toEqual([['vol_synteny'], ['vol_2_3']])
+    const [first, second] = view.levels.flatMap(l => l.tracks as OpenTrack[])
+    expect(first!.pinned).toBe(true)
+    expect(second!.displays[0]!.hiddenFeatureKeys).toEqual(['k'])
+    expect(session.snackbarMessages).toEqual([])
+  },
+)
+
+test('an object entry reports an unknown trackId, setting and modifier', async () => {
+  const { session, view } = await openIn({
+    views,
+    tracks: [
+      { trackId: 'nope', height: 5 },
+      { trackId: 'vol_synteny', bogus: 1, modifiers: ['color:strand'] },
+    ],
+    levelHeights: 77,
+  })
+  await when(() => view.levels.every(l => l.height === 77), { timeout: 5000 })
+  expect(levelTrackIds(view)).toEqual([['vol_synteny']])
+  expect(session.snackbarMessages.map(m => m.message)).toEqual([
+    expect.stringContaining('Could not resolve identifier "nope"'),
+    expect.stringContaining('"vol_synteny" color:strand: track options apply'),
+    expect.stringContaining('bogus'),
+  ])
+})
+
+test.each([
+  ['a whole config', pafTrack('mine', ['volvox', 'volvox2'])],
+  [
+    'a bare uri',
+    { trackId: 'mine', uri: 'all.paf', assemblyNames: ['volvox', 'volvox2'] },
+  ],
+])('%s in `tracks` opens without joining the session', async (_name, conf) => {
+  const { session, view } = await openIn({
+    views,
+    tracks: [conf],
+    levelHeights: 77,
+  })
+  await when(() => view.levels.every(l => l.height === 77), { timeout: 5000 })
+  expect(levelTrackIds(view)).toEqual([['mine']])
+  expect(session.getTrackById('mine')).toBeUndefined()
+  expect(session.snackbarMessages).toEqual([])
+})
+
 // A session written before levels held their tracks lists the built tracks on
 // the view itself, which v4.3.0 opened on level 0 and the demo configs still
 // write.

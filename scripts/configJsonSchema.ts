@@ -1564,6 +1564,13 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
     allOf: dispatch(snapshotTracks, t => `${t.name}Snapshot`),
   }
 
+  // The views whose `tracks` also take a whole track config
+  const INLINE_CONFIG_VIEWS = new Set([
+    'CircularView',
+    'DotplotView',
+    'LinearSyntenyView',
+  ])
+
   // A track entry in a view's `tracks`: the trackId, or an object whose other
   // keys are one display's config slots and state written inline.
   function trackEntryDef(view: ElementEntry) {
@@ -1610,6 +1617,7 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
             'A one-element tuple naming a trackId (the synteny levels form).',
         },
         ...displays.map(entry),
+        ...(INLINE_CONFIG_VIEWS.has(view.name) ? [ref('LooseTrack')] : []),
         ref('TrackSnapshot'),
         {
           type: 'object',

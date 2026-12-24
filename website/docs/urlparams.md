@@ -960,6 +960,9 @@ and one multi-genome track covers the whole stack:
 - A list of lists names each band's tracks instead, `tracks[i]` between rows `i`
   and `i + 1`. Use it to give a band a different track than its coverage picks,
   or none.
+- An entry can also be [an object](#advanced-track-configuration), here and on
+  the dotplot, or a whole track config with its `assemblyNames`, for a track the
+  config file does not list.
 
 ### Breakpoint split view
 

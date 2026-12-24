@@ -1,19 +1,11 @@
 import type { LinearSyntenyViewStateModel } from './model.ts'
+import type { TrackInit } from '@jbrowse/core/util/tracks'
 import type { ViewInit } from '@jbrowse/core/util/withLaunchInput'
 import type { LinearGenomeViewPanelInit } from '@jbrowse/plugin-linear-genome-view'
 import type { SyntenyViewSharedCommands } from '@jbrowse/synteny-core'
 
 export type { ImportFormSyntenyTrack } from '@jbrowse/synteny-core'
 export type { CigarMode } from './cigarModes.ts'
-
-// A band track: a session trackId, or the whole config of a track no session
-// list holds ({ trackId, type, assemblyNames, adapter, … }). The config lives
-// on the track node, so a launcher that builds its band from data it has in
-// hand (the MAF row launch) leaves nothing in the track selector behind the
-// view.
-export type SyntenyTrackInit =
-  | string
-  | ({ trackId: string } & Record<string, unknown>)
 
 /**
  * The launch keys `LinearSyntenyView` writes code for — things to DO rather
@@ -41,10 +33,10 @@ export interface LinearSyntenyViewCommands extends SyntenyViewSharedCommands {
   views?: LinearGenomeViewPanelInit[]
   // The synteny tracks. A flat list puts each track on every band whose two
   // rows its assemblyNames cover; a list of lists names each band's tracks,
-  // tracks[i] between views[i] and views[i+1]. An entry is a trackId, or an
-  // inline track config, with its assemblyNames, for a band no session list
-  // holds
-  tracks?: SyntenyTrackInit[] | SyntenyTrackInit[][]
+  // tracks[i] between views[i] and views[i+1]. An entry is a trackId, an
+  // object adding settings to one, or an inline track config, with its
+  // assemblyNames, for a band no session list holds
+  tracks?: TrackInit[] | TrackInit[][]
   // Pixel height of each synteny strip, one entry per level, or one number for
   // every level. Useful for whole-genome views where the default ~100px is too
   // cramped for the ribbon detail to be readable.
