@@ -187,12 +187,13 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
         {
           trackId: 'volvox-long-reads-sv-bam',
           pileup: { softclips: { show: true } },
+          height: 330,
         },
       ],
     }),
     readyText: 'ctgA',
     viewportWidth: 900,
-    viewportHeight: 450,
+    viewportHeight: 530,
     // the soft-clip overhang's dense base letters jitter ~1.5% between runs
     diffThreshold: 0.02,
   },

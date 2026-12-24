@@ -578,7 +578,7 @@ export const uiSpecs: ScreenshotSpec[] = [
     }),
     readyText: '1KGP',
     readyTimeout: 90000,
-    viewportHeight: 920,
+    viewportHeight: 820,
   },
 
   {
@@ -611,8 +611,7 @@ export const uiSpecs: ScreenshotSpec[] = [
     }),
     readyText: '1KGP',
     readyTimeout: 90000,
-    // below 920 the RefSeq lane clips
-    viewportHeight: 920,
+    viewportHeight: 820,
   },
 
   // No RHD highlight: its tint would recolor the genotype and copy-number cells

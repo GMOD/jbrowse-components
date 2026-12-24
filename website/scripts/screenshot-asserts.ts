@@ -132,7 +132,8 @@ export async function assertViewsRendered(page: Page, name: string) {
 }
 
 // What a frame can still show after `waitForFrame` passed: a "too much data"
-// banner, which the gate reports without failing over, and bare status text
+// banner, which the gate reports without failing over; a multi-way lane or gutter
+// reading "Failed to load" in a display that drew the rest; and bare status text
 // ("Loading...") that carries no `data-busy`, so the gate cannot see it. A page
 // with no session has no gate at all, and this is its only check. Errors,
 // overlays and unpainted displays are the gate's. Opt out with `allowUnsettled`
@@ -142,6 +143,10 @@ export async function assertRenderSettled(
   spec: BrowserScreenshotSpec,
 ) {
   const { tooLarge } = await page.evaluate(displayCensusInPage)
+  const failedLanes = await page.$$eval(
+    '[data-testid^="multiway-lane-failed-"][title], [data-testid="multiway-gutter-failed"]',
+    lanes => lanes.map(lane => lane.getAttribute('title') ?? 'a lane pair'),
+  )
   const statusTexts = await page.evaluate(() => {
     // the whole own text, so a menu row ("Rendering mode") cannot match
     const status =
@@ -167,6 +172,7 @@ export async function assertRenderSettled(
   })
   const problems = [
     ...tooLarge.map(d => `"too much data" banner on ${d.name}`),
+    ...failedLanes.map(why => `lane failed to load: ${why}`),
     ...statusTexts.map(text => `status text "${text}"`),
   ]
   if (problems.length > 0) {
