@@ -72,8 +72,8 @@ maps it to the `chr1` of the VCF and CRAMs:
 }
 ```
 
-The figures also show NCBI's RefSeq genes. The cohort figure uses a similar
-track, **NCBI RefSeq genes**, from its hosted config:
+The cohort figure's genes are **NCBI RefSeq genes**, a track in its hosted
+config. This one is similar:
 
 ```json addtrack
 {
