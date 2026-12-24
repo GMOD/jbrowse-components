@@ -70,3 +70,22 @@ test('a first row of column names with no # names the subtracks', async () => {
     ['normal', 7],
   ])
 })
+
+test('an empty cell has no score, as NA has none', async () => {
+  const features = await firstValueFrom(
+    makeAdapter('./test_data/blank.bg')
+      .getFeatures({
+        assemblyName: 'volvox',
+        refName: 'chr1',
+        start: 0,
+        end: 1000,
+      })
+      .pipe(toArray()),
+  )
+  expect(
+    features.map(f => [f.get('source'), f.get('start'), f.get('score')]),
+  ).toEqual([
+    ['normal', 100, 7],
+    ['normal', 200, 0],
+  ])
+})
