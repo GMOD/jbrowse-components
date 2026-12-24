@@ -8,11 +8,10 @@ guide_category: Tutorials
 tutorial_category: Cohorts and populations
 ---
 
-When a new mutation is strongly favored, it rises in frequency so fast that the
-sequence around it rises with it, and the population is left with almost no
-variation there. A scan of diversity along the genome finds such places. In
-about 200 inbred lines of _Drosophila melanogaster_, we scan for one at
-_Cyp6g1_, a gene that gives resistance to insecticides
+A strongly favored new mutation rises in frequency so fast that the sequence
+around it rises too, leaving the population with almost no variation there. We
+scan about 200 inbred lines of _Drosophila melanogaster_ for such a sweep at
+_Cyp6g1_, an insecticide resistance gene
 ([Daborn et al. 2002](https://doi.org/10.1126/science.1074170)), starting from
 one VCF.
 
@@ -20,11 +19,10 @@ one VCF.
 
 ## Prerequisites
 
-- a JBrowse to open them in: [Desktop](/docs/quickstart_desktop) takes a local
-  file by path, [Web](/docs/quickstart_web) through **Add track**
+- JBrowse [Desktop](/docs/quickstart_desktop) or [Web](/docs/quickstart_web)
 - `curl`
 - `node`, for the [JBrowse CLI](/docs/cli)
-- [vcftools](https://vcftools.github.io/), for the windowed statistics
+- [vcftools](https://vcftools.github.io/), for the windowed scans
 - [bcftools](https://samtools.github.io/bcftools/), to read the VCF header and
   sample list
 - [`bedGraphToBigWig`](https://hgdownload.soe.ucsc.edu/admin/exe/), to pack a
@@ -52,12 +50,14 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-The [Drosophila Genetic Reference Panel](https://dgrpool.epfl.ch/) (DGRP) has
-inbred lines ([Mackay et al. 2012](https://doi.org/10.1038/nature10811)), lifted
-to dm6. You don't need these files to follow the page: the track configs below
-read the hosted results. The [build script](#reproduce-it-end-to-end) fetches
-them to rebuild those results. The vcftools steps take your own VCF and two
-sample lists.
+The [Drosophila Genetic Reference Panel](https://dgrpool.epfl.ch/) (DGRP) is a
+set of inbred lines ([Mackay et al. 2012](https://doi.org/10.1038/nature10811)),
+here with calls lifted to dm6.
+
+- **To follow along**, download nothing: the track configs read hosted results.
+- **To rebuild the results**, the [build script](#reproduce-it-end-to-end)
+  fetches the files below.
+- **To scan your own data**, bring a VCF and two sample lists.
 
 | What it is                                                                       | File                                                                                                                                             |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -66,17 +66,22 @@ sample lists.
 
 ## Build Fst, π and Tajima's D bigWigs with vcftools
 
-DGRPool lists each line's `In(2L)t` arrangement
-([Gardeux et al. 2023](https://doi.org/10.7554/eLife.88981)), harmonizing the
-typing of [Huang et al. 2015](https://doi.org/10.1534/g3.115.019554): `0` for
-standard homozygotes, `2` for inverted and `1` for heterozygotes.
+Fst compares two groups of lines: those with the `In(2L)t` inversion and those
+with the standard arrangement. DGRPool
+([Gardeux et al. 2023](https://doi.org/10.7554/eLife.88981)) lists each line's
+type, harmonized from
+[Huang et al. 2015](https://doi.org/10.1534/g3.115.019554):
+
+- `0`: standard homozygote
+- `1`: heterozygote, which we drop
+- `2`: inverted homozygote
+
 [`build_dgrp_popgen.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dgrp_popgen.sh)
-drops the heterozygotes and writes the two sample lists, one name per line, that
-[vcftools](https://vcftools.github.io/) takes for `--weir-fst-pop` and `--keep`.
-It also renames DGRPool's `DGRP_021` to the VCF's `DGRP-021`.
+writes the two sample lists, one name per line, and renames DGRPool's `DGRP_021`
+to the VCF's `DGRP-021`.
 
 Each scan is a vcftools run, an `awk` step that turns its table into a bedGraph,
-and a `bedGraphToBigWig` pack. Fst uses the Weir & Cockerham estimator[^hudson]
+and `bedGraphToBigWig`. Fst uses the Weir & Cockerham estimator[^hudson]
 ([Weir & Cockerham 1984](https://doi.org/10.2307/2408641)):
 
 <!-- from: scripts/build_dgrp_popgen.sh -->
@@ -106,10 +111,7 @@ awk -F'\t' 'NR==FNR{len[$1]=$2; next}
 bedGraphToBigWig fst_In2Lt.bedgraph dm6.chrom.sizes fst_In2Lt.bw
 ```
 
-Diversity is the same three steps with `--window-pi 2000`, reading the last
-column, `$NF`, of `pi_all.windowed.pi`, with `--keep` restricting it to one
-arrangement. vcftools 0.1.17 added a column before it, so its number depends on
-your version:
+For diversity (π), run `--window-pi` on the whole panel and on each arrangement:
 
 <!-- from: scripts/build_dgrp_popgen.sh -->
 
@@ -119,13 +121,19 @@ vcftools --gzvcf dgrp2.vcf.gz --keep In2Lt_INV.txt --window-pi 2000 --out pi_INV
 vcftools --gzvcf dgrp2.vcf.gz --keep In2Lt_STD.txt --window-pi 2000 --out pi_STD
 ```
 
-`$4` of the same table is the called-variant count that the figure below shows
-under π, packed into a bigWig by the same `awk` and `bedGraphToBigWig` pair.
+Convert each table with the `awk` and `bedGraphToBigWig` steps above, changing
+the column:
 
-The vcftools Tajima's D table
-([Tajima 1989](https://doi.org/10.1093/genetics/123.3.585)) reports `BIN_START`
-0-based, so there is no `-1` shift, and has no `BIN_END`, so the `awk` builds
-the window end before the clamp:
+- π is the last column, `$NF`, of `pi_all.windowed.pi`. Its number depends on
+  your version, since vcftools 0.1.17 added a column before it.
+- The called-variant count is `$4` of the same table.
+
+The VCF holds variant sites only, so `--window-pi` counts every missing position
+as invariant. A window that lost sites to filtering therefore shows low
+diversity.[^pixy]
+
+Tajima's D ([Tajima 1989](https://doi.org/10.1093/genetics/123.3.585)) has a
+different table layout, so it needs its own `awk`:
 
 <!-- from: scripts/build_dgrp_popgen.sh -->
 
@@ -145,20 +153,12 @@ bedGraphToBigWig tajimad_all.bedgraph dm6.chrom.sizes tajimad_all.bw
 2 kb windows resolve a single-gene sweep like _Cyp6g1_; widen toward 5-10 kb for
 genome-wide overviews.
 
-The bigWigs take contig names from the VCF header (`2L`, `2R`, `X`, FlyBase
-style) while UCSC dm6 writes `chr2L`, and
-[refname aliasing](/docs/developer_guides/refname_aliasing) maps one to the
-other. With a mismatch and no alias, JBrowse draws an empty track with a warning
-icon on its label.
-
-The DGRP VCF holds variant sites only, so `--window-pi` counts every position
-missing from the file as invariant and callable, and a window that lost sites to
-filtering shows low diversity.[^pixy]
-
 ## Load the scans in JBrowse
 
-We load dm6 from UCSC, with the alias file that maps its `chr2L` arm names to
-the bare `2L` the scans use:
+The bigWigs use the VCF's FlyBase-style names (`2L`), while UCSC's dm6 writes
+`chr2L`. The assembly's alias file
+[maps one to the other](/docs/developer_guides/refname_aliasing); without it,
+JBrowse draws an empty track with a warning icon on its label.
 
 ```json addassembly genome=dm6
 {
@@ -199,9 +199,8 @@ The gene track is UCSC's curated RefSeq annotation of dm6:
 }
 ```
 
-Each scan is a quantitative track over its bigWig. To load your own, swap `uri`
-for the bigWig your build wrote, whose contig names must match the assembly or
-its aliases.
+Each scan is a quantitative track over its bigWig. To load your own, change
+`uri` to your file, whose contig names must match the assembly or its aliases:
 
 ```json addtrack
 {
@@ -218,10 +217,9 @@ its aliases.
 
 ## Add Tajima's D, π and variant counts at Cyp6g1
 
-Turn off the Fst track, go to `chr2R:12,000,000-12,400,000`, which has _Cyp6g1_
-in the middle, and add three `QuantitativeTrack`s shaped like the Fst track,
-each over all the lines: Tajima's D, π, and the called-variant count per window
-(column 4 of the table π comes from).
+Turn off the Fst track and go to `chr2R:12,000,000-12,400,000`, which has
+_Cyp6g1_ in the middle. Add three tracks, each computed over all the lines:
+Tajima's D, π and the called-variant count per window.
 
 ```json addtrack loc=chr2R:12,000,000-12,400,000
 {
@@ -263,7 +261,7 @@ each over all the lines: Tajima's D, π, and the called-variant count per window
 ```
 
 To band the swept window, drag across `chr2R:12,130,000-12,200,000` on the
-scalebar and pick **Highlight region**. That is the figure at the top of the
+scalebar and pick **Highlight region**. This is the figure at the top of the
 page.
 
 ## Compare In(2L)t genome-wide and within each arrangement {#the-inversion-genome-wide-and-within-each-arrangement}
@@ -276,8 +274,7 @@ out side by side:
 chr2L chr2R chr3L chr3R chr4 chrX
 ```
 
-A track above Fst marks the published extent of the inversion with one inline
-feature:
+Mark the published extent of the inversion with a one-feature track above Fst:
 
 ```json addtrack
 {
@@ -301,9 +298,8 @@ feature:
 }
 ```
 
-To compare π between the arrangements, pool it into 250 kb bins and take log2 of
-inverted over standard, a track that sits at zero where the arrangements have
-equal diversity. An `awk` step writes it from the two π bedGraphs:
+To compare π between the arrangements, pool the two π bedGraphs into 250 kb bins
+and take log2 of inverted over standard. Zero means equal diversity:
 
 <!-- from: scripts/build_dgrp_popgen.sh -->
 
@@ -323,10 +319,8 @@ awk -F'\t' -v OFS='\t' -v B=250000 '
 bedGraphToBigWig pi_ratio_In2Lt.bedgraph dm6.chrom.sizes pi_ratio_In2Lt.bw
 ```
 
-In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-`encoding.color` is a color scale: the score mapped through `scale.domain` to a
-`scale.range` of colors. Here a `threshold` scale colors each bin by its side of
-zero, and `encoding.y` pins the y scale to ±1.5:
+The track's [`encoding`](/docs/config_guides/mark_display) colors each bin by
+its side of zero with a `threshold` scale, and pins the y scale to ±1.5:
 
 ```json addtrack
 {
@@ -358,25 +352,22 @@ zero, and `encoding.y` pins the y scale to ±1.5:
 }
 ```
 
-**Advanced → Edit plot...** in the track menu shows `encoding`, the y and color
-scales included, as text and applies edits live.
+To change the scales live, open **Advanced → Edit plot...** in the track menu.
 
 Open `chr2L` alone, with the π ratio track under Fst:
 
-<Figure src="/img/popgen/in2lt_pi_ratio.png" caption="Fst between In(2L)t and standard lines is high on 2L over the inversion and low on every other arm (top; the pale tops are each pixel's highest window). Inside the inversion the inverted lines carry less diversity: the π ratio is below zero (orange) in most bins." links="Six arms=popgen/fst_in2lt_2L"/>
+<Figure src="/img/popgen/in2lt_pi_ratio.png" caption="Top: Fst between In(2L)t and standard lines is high over the inversion and low on the other arms. Pale tops are each pixel's highest window. Bottom: inside the inversion, the π ratio is below zero (orange) in most bins, so the inverted lines have less diversity." links="Six arms=popgen/fst_in2lt_2L"/>
 
 ## Reproduce it end to end
 
 [`build_dgrp_popgen.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dgrp_popgen.sh)
-wraps every step above. The script:
+runs every step above:
 
 - downloads the DGRP2 dm6 SNP VCF and the `In(2L)t` karyotypes
-- splits the lines into inverted and standard groups, and writes Fst, π, their
-  inverted-over-standard ratio and Tajima's D as bigWigs over windows with
-  vcftools
-- builds the one-record inversion VCF, with a genotype for every line
-- downloads JBrowse and writes a `config.json` with dm6 and every track, opening
-  on `In(2L)t`
+- splits the lines into inverted and standard groups, and writes each scan as a
+  bigWig
+- builds a one-record VCF of the inversion, with a genotype for every line
+- downloads JBrowse and writes a `config.json` with dm6 and every track
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_dgrp_popgen.sh
@@ -384,8 +375,8 @@ bash build_dgrp_popgen.sh                  # builds ./dgrp_popgen_build/jbrowse2
 npx --yes serve dgrp_popgen_build/jbrowse2 # then open the printed URL
 ```
 
-The config opens on In(2L)t across arm 2L. The `.bw` and `.vcf.gz` files are
-written next to it, to host elsewhere or
+The config opens on arm 2L. The `.bw` and `.vcf.gz` files are next to it, to
+host elsewhere or
 [open as local track files](/docs/user_guides/basic_usage#opening-tracks) in
 JBrowse Desktop.
 
@@ -430,13 +421,12 @@ JBrowse Desktop.
 
 [^pixy]:
     [pixy](https://pixy.readthedocs.io/)
-    ([Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326)) takes an
-    allSites VCF and reports π, dxy and Fst per window without that bias, and
-    its output packs into a bigWig the same way.
+    ([Korunes & Samuk 2021](https://doi.org/10.1111/1755-0998.13326)) avoids
+    this bias by reading an all-sites VCF. It reports π, dxy and Fst per window,
+    and its output packs into a bigWig the same way.
 
 [^hudson]:
-    The inverted and standard groups are very unequal in size, since the
-    inverted arrangement is the rarer one. Hudson's estimator is the usual
-    recommendation where groups differ this much
+    The inverted group is much smaller than the standard one. Hudson's estimator
+    is the usual recommendation for such unequal groups
     ([Bhatia et al. 2013](https://doi.org/10.1101/gr.154831.113));
-    [](/docs/tutorials/dog10k_selection) scans with that one.
+    [](/docs/tutorials/dog10k_selection) scans with it.
