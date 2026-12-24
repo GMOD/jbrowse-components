@@ -550,8 +550,9 @@ const [sim, mau] = await Promise.all(
     ),
   ),
 )
-const target = sim.assemblies[0].name
-const query = mau.assemblies[0].name
+// the query is minimap2's second argument, sim.fa.gz here
+const query = sim.assemblies[0].name
+const target = mau.assemblies[0].name
 return jb.loadSessionSpec({
   sessionAssemblies: [sim.assemblies[0], mau.assemblies[0]],
   sessionTracks: [
@@ -572,14 +573,14 @@ return jb.loadSessionSpec({
     {
       type: 'LinearSyntenyView',
       views: [
-        { assembly: target, loc: 'chr2R' },
         { assembly: query, loc: 'chr2R' },
+        { assembly: target, loc: 'chr2R' },
       ],
       tracks: ['sim_vs_mau'],
     },
     {
       type: 'DotplotView',
-      views: [{ assembly: target }, { assembly: query }],
+      views: [{ assembly: query }, { assembly: target }],
       tracks: ['sim_vs_mau'],
     },
   ],
@@ -590,7 +591,7 @@ return jb.loadSessionSpec({
   `chr2R` resolves to the `NC_` names the FASTA used.
 - `sessionTracks` takes each config's gene track too; leave out any trackId the
   open session already has, which the notifications name.
-- Take the GenArk gene track as `<assembly>-ncbiGene`, a bigGenePred whose
+- Take the GenArk gene track as `<assembly>-ncbiRefSeq`, a bigGenePred whose
   labels are gene symbols. `-ncbiGff` labels a gene with its locus tag wherever
   RefSeq has no symbol for it.
 - Keep the step that makes each `uri` absolute. Lifted out of a fetched config,
