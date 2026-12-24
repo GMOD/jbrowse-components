@@ -8,19 +8,17 @@ guide_category: Tutorials
 tutorial_category: Configuration & embedding
 ---
 
-A genome browser can sit inside a page of your own, such as a lab site, a data
-portal or a report, with your genome and your tracks beside the rest of the
-text. JBrowse's linear genome view loads from one `<script>` tag with no build
-step, and takes three objects: the genome, the tracks, and the place to open.
+You can put a genome browser inside a web page of your own, such as a lab site,
+a data portal or a report. JBrowse's linear genome view loads from one
+`<script>` tag, and you give it a genome, your tracks and the place to open.
 
 <Figure caption="JBrowse inside an ordinary web page: BRCA1's largest exon with exome reads and known variants." src="/img/embed_linear_genome_view/final.png" />
 
 ## Prerequisites
 
 - a text editor
-- a local HTTP server, because the page fetches its data over HTTP.
-  `npx serve -S` in the folder works (`-S` resolves symlinks, so a data file you
-  symlink in still loads)
+- a local HTTP server, because the page fetches its data over HTTP. This page
+  uses `npx serve`, which needs [Node.js](https://nodejs.org)
 
 ## Embed a linear genome view with one script tag {#quick-start}
 
@@ -79,48 +77,46 @@ Save this page as `index.html`:
 </html>
 ```
 
-A `tracks` entry's shortest form is `{ trackId, uri }`: type and adapter come
-from the file's extension, `assemblyNames` from the one `assembly` above (see
-[the shortest track](/docs/config_guides/tracks#the-shortest-track)).
+Serve the folder. `-S` lets it follow symlinks to data files:
 
 ```bash
 npx serve -S .
 ```
 
-Open the URL `serve` prints. The page shows its heading with the browser under
-it, open on _BRCA1_.
+Open the URL `serve` prints. The browser opens on _BRCA1_, under the heading.
 
-The `@next` tag points at the newest v5 prerelease, which the `assembly` and
-`tracks` shorthand above needs. For production, pin the version you tested
-against in place of `@next` (`@jbrowse/react-linear-genome-view2@<version>`).
-For other view types, a different bundler, or working demo repos, see
-[](/docs/embedded_components).
+- **Tracks**: `{ trackId, uri }` is enough for a track. JBrowse works out the
+  rest from the file's extension and the page's one `assembly`
+  ([the shortest track](/docs/config_guides/tracks#the-shortest-track)).
+- **Version**: `@next` is the newest v5 prerelease, which these short `assembly`
+  and `tracks` forms need. For production, pin the version you tested
+  (`@jbrowse/react-linear-genome-view2@<version>`).
+- **Other views, bundlers and demo repos**: see [](/docs/embedded_components).
 
 ## Point the view at your own data files
 
-The browser fetches each file itself, so each must be reachable and indexed:
+The visitor's browser fetches each file itself:
 
-- A relative `uri` such as `uri: 'sample.bam'` resolves against the page, so
-  with `npx serve -S .` a file beside `index.html` loads. Use a full URL for a
-  file hosted elsewhere.
-- A BAM, CRAM, VCF or GFF is indexed (`.bai`, `.crai`, `.tbi`) with the index
-  beside the file under the same name plus its suffix. A `.csi` index also needs
-  `csi: true` beside `uri`. A VCF or GFF is bgzipped; a FASTA has its `.fai`,
-  and a bgzipped one its `.gzi`.
-- A file on another origin needs CORS headers allowing the page's origin and
-  `Range` requests, because the browser reads slices.
-- Sequence names in tracks match the assembly's, or the assembly's
-  `refNameAliases` map them.
+- A relative `uri` such as `uri: 'sample.bam'` loads a file beside `index.html`.
+  Use a full URL for a file hosted elsewhere.
+- Index each BAM, CRAM, VCF, GFF and FASTA, and bgzip the VCF and GFF. Keep the
+  index beside its file, named with the added suffix (`sample.bam.bai`). A
+  bgzipped FASTA needs both `.fai` and `.gzi`.
+- For a `.csi` index, add `csi: true` beside `uri`. For an index kept elsewhere,
+  add `index` with its URL.
+- A server on another origin must send CORS headers that allow your page and
+  `Range` requests, because the browser reads slices of each file.
+- Sequence names in a track must match the assembly's, or be mapped by its
+  `refNameAliases`.
 
-Prep your own data files with the
-[web quickstart](/docs/quickstart_web#adding-tracks) recipes.
+The [web quickstart](/docs/quickstart_web#adding-tracks) has the commands that
+prepare each track format.
 
 ## Add reads, variants and gene-name search {#more-complete-example}
 
 Each track is another entry in `tracks`, and `view.tracks` lists the ones that
-open. These three objects take the place of the smaller ones above and draw the
-browser in the first figure, whose page has a paragraph of text on each side of
-it:
+open. Replace the three objects in `index.html` with these to get the browser in
+the first figure:
 
 ```js
 const assembly = {
@@ -168,10 +164,8 @@ const view = {
 }
 ```
 
-- JBrowse looks for each index next to its data file. Add `index` beside `uri`
-  for one kept elsewhere.
-- `textSearch` lets a visitor type a gene name into the location box. To index
-  the gene names in your own file:
+`textSearch` lets a visitor type a gene name into the location box. To index the
+gene names in your own file:
 
 ```bash
 # --fileId is the track's trackId, so a search opens that track
@@ -198,7 +192,7 @@ Install the package in an app on React 19 or newer:
 npm install @jbrowse/react-linear-genome-view2@next
 ```
 
-In a React app, pass the same `assembly`, `tracks`, and `view` as props:
+Pass the same `assembly`, `tracks` and `view` as props:
 
 ```jsx
 import { LinearGenomeView } from '@jbrowse/react-linear-genome-view2'
@@ -208,13 +202,12 @@ function GenomeBrowser() {
 }
 ```
 
-The component reads its props once, on mount. To navigate or show a track from
-code afterwards, take a `ref` or use `useCreateViewState`, which builds the same
-view state as a hook.
+The component reads its props once, on mount. To switch genomes, change its
+React `key`, which destroys the old view and mounts a new one. Unmounting also
+destroys the view.
 
-Both destroy the view when the component unmounts, and a changed React `key`
-swaps in a new one. The hook returns `undefined` until it has built the view, so
-render nothing until then. It takes the same options:
+To move the view from your own code, build its state with `useCreateViewState`,
+which takes the same options. It returns `undefined` until the view is built:
 
 ```jsx
 import {
@@ -238,6 +231,9 @@ function GenomeBrowser() {
   ) : null
 }
 ```
+
+A `ref` on `<LinearGenomeView>` gives event handlers the same `state`, as
+`ref.current`.
 
 ## See also
 
