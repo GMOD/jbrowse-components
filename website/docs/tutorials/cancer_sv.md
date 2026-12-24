@@ -26,7 +26,9 @@ rebuilt chromosome against the reads.
 - `bedGraphToBigWig` from the
   [UCSC utilities](https://hgdownload.soe.ucsc.edu/admin/exe/)
 - `python3`
-- a GRCh38 FASTA, and roughly 40 GB of free disk
+- a GRCh38 FASTA, from [the table below](#the-data)
+- roughly 40 GB of free disk if you run the
+  [build script](#reproduce-it-end-to-end)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,minimap2,node,jbrowse-cli,bedGraphToBigWig -->
 
@@ -52,10 +54,8 @@ All but the last file come from the ONT COLO829 open-data release and its
 `wf-somatic-variation` run; the last is the multi-platform truth set
 ([Valle-Inclán et al. 2022](https://doi.org/10.1016/j.xgen.2022.100139)).
 
-The read and SV call tracks read these files by URL. The derivative-allele
-tracks read local files that the [build script](#reproduce-it-end-to-end)
-writes, so run it first, or swap the `uri` for your own sample's reads and
-follow _Assemble the der(3) allele_ to assemble a contig from them.
+The tracks below read copies and slices of these files on jbrowse.org. To follow
+the page you download the GRCh38 FASTA (3.1 GB), which `minimap2` aligns to.
 
 | What it is                                                                                           | File                                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@ follow _Assemble the der(3) allele_ to assemble a contig from them.
 | Mosdepth coverage regions, tumor                                                                     | [COLO829_tumor.regions.bed.gz](https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829/qc/coverage/COLO829_tumor.regions.bed.gz)                       |
 | Mosdepth coverage regions, normal                                                                    | [COLO829_normal.regions.bed.gz](https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829/qc/coverage/COLO829_normal.regions.bed.gz)                     |
 | The GRCh38 build the CRAM decodes against, and the der(3) (derivative chromosome 3) contig aligns to | [GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta](https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta) |
-| The COLO829 somatic SV truth set, lifted to GRCh38                                                   | [content](https://zenodo.org/api/records/4716169/files/truthset_somaticSVs_COLO829_hg38lifted.vcf/content)                                                                             |
+| The COLO829 somatic SV truth set, lifted to GRCh38                                                   | [truthset_somaticSVs_COLO829_hg38lifted.vcf](https://jbrowse.org/demos/cancer_sv/truthset_somaticSVs_COLO829_hg38lifted.vcf)                                                           |
 
 ## Load tumor and normal reads at the chr3 breakpoints
 
@@ -129,9 +129,9 @@ beside them:
 ```
 
 Open the SV calls and the tumor and normal read tracks at
-`chr3:25,357,600-25,361,000`. Every tumor read crossing the junction continues
-on another chromosome, so its end here is soft clipping, a stretch the aligner
-left unaligned. In each read track's menu:
+`chr3:25,357,600-25,361,000`. A tumor read from the rearranged copy continues on
+another chromosome, so its end here is soft clipping, a stretch the aligner left
+unaligned. Reads from the intact copies run through. In each read track's menu:
 
 - **Show → Show soft clipping** draws the clipped ends, which are off by
   default.
@@ -179,16 +179,23 @@ every base of it from those reads; the cancer SV demo config,
 https://jbrowse.org/demos/cancer_sv/config.json, includes the published one.
 
 To build one from your own data, pull the reads crossing the loci with
-`samtools view`, assemble them with
+`samtools view` and assemble them into `contigs.fa` with
 [Flye](https://github.com/mikolmogorov/Flye),
 [Shasta](https://github.com/paoloshasta/shasta) or
-[hifiasm](https://github.com/chhylp123/hifiasm), and align the contigs to the
-reference:
+[hifiasm](https://github.com/chhylp123/hifiasm). To follow along with COLO829,
+download the published contig instead:
+
+```bash
+curl -fsSL https://jbrowse.org/demos/cancer_sv/der3_RARB.derivative.fa.gz |
+  gzip -dc > contigs.fa
+```
+
+Align the contig to the reference:
 
 ```bash
 # asm5: same-species preset; -c: base-level CIGAR, to draw junctions at base scale
 # -s 50: asm5 keeps only chains scoring 200 or more, which drops the 199 bp
-# chr10 and 184 bp chr12 inserts
+# chr10 and 183 bp chr12 inserts
 minimap2 -cx asm5 -s 50 GRCh38.fa contigs.fa > der3.vs_reference.paf
 jbrowse make-pif der3.vs_reference.paf
 ```
@@ -216,9 +223,9 @@ samtools faidx contigs.fa
 }
 ```
 
-The track lists the query assembly (the contig) first and the target (GRCh38)
-second, the reverse of the minimap2 argument order. Reversed, the view opens
-empty and reports no error:
+`assemblyNames` lists the query (the contig) first and the target (GRCh38)
+second, the reverse of the minimap2 arguments. If the view opens with no ribbons
+and a warning icon in its header, the two are probably swapped.
 
 ```json addtrack
 {
@@ -250,27 +257,37 @@ Add the multi-platform truth set:
 }
 ```
 
-The assembly, synteny track and truth set above reproduce the ribbons and arcs
-on your own contig. The build script also writes a BED labelling each segment of
-the derivative with its reference interval, and the spanning reads realigned to
-it:
+Two more tracks sit on the contig. The first labels each segment with its
+reference interval:
 
 ```json addtrack
 {
   "trackId": "der3_segments",
   "name": "Where each segment came from",
-  "uri": "der3_RARB.derivative_segments.bed.gz",
+  "uri": "https://jbrowse.org/demos/cancer_sv/der3_RARB.derivative_segments.bed.gz",
   "assemblyNames": ["der3_RARB_BICC1_TRHDE"]
 }
 ```
+
+The second is the reads the contig was assembled from, realigned to it:
 
 ```json addtrack
 {
   "trackId": "reads_vs_der3",
   "name": "Spanning reads realigned to the derivative",
-  "uri": "der3_RARB.reads_vs_derivative.bam",
+  "uri": "https://jbrowse.org/demos/cancer_sv/der3_RARB.reads_vs_derivative.bam",
   "assemblyNames": ["der3_RARB_BICC1_TRHDE"]
 }
+```
+
+For your own contig, realign the reads you gave the assembler and point the
+track at the result:
+
+```bash
+# map-ont: preset for ONT reads
+minimap2 -ax map-ont contigs.fa spanning_reads.fa |
+  samtools sort -o reads_vs_contig.bam
+samtools index reads_vs_contig.bam
 ```
 
 On the hg38 row, the figures show UCSC's RefSeq genes:
@@ -296,39 +313,42 @@ On the hg38 row, the figures show UCSC's RefSeq genes:
 }
 ```
 
-Open **Add → Linear synteny view** with hg38 on the top row and
-`der3_RARB_BICC1_TRHDE` below, and pick **der3 contig vs hg38** as the synteny
-track. Pick **Reference** under the palette button and, in the hg38 row's read
-track menu, turn on **Read connections → View as pairs/link supplementary
-alignments** and **Read connections → Per-read arcs**. The view shows:
+To lay the contig under the reference:
 
-- ribbons colored by the reference chromosome each segment came from
-- a BED track on the derivative labelling each segment with its reference
-  interval, which the gene track cannot do because a segment usually sits inside
-  one large intron
-- the tumor's split reads under the reference row, one row per molecule and
-  colored by strand, with the truth set's validated calls above them. A molecule
-  that folds back over itself takes two rows, its forward-strand arm in light
-  red and its reverse-strand arm in blue. The reads are grouped by **Split
-  reads** with the Not split group hidden by the hide button on its label chip,
-  so the coverage counts the split reads alone
-- each junction as an arc between the two loci it joins, one aggregate arc above
-  the coverage and the per-read arcs below it
+1. Open **Add → Linear synteny view** with hg38 on the top row and
+   `der3_RARB_BICC1_TRHDE` below, and pick **der3 contig vs hg38** as the
+   synteny track.
+2. Pick **Reference** under the palette button, which colors each ribbon by the
+   chromosome its segment came from.
+3. Open the genes, truth set and tumor reads on the hg38 row, and the segments
+   and realigned reads on the contig's row.
+4. In the tumor read track's menu, turn on **Read connections → View as
+   pairs/link supplementary alignments** and **Read connections → Per-read
+   arcs**.
+5. Choose **Group by → Split reads** in the same menu, then click the × on the
+   **Not split** chip, so the pileup and coverage hold split reads alone.
 
 ## Check the der(3) contig against reads and truth set
 
-Zoom the synteny view to the kilobase holding the junctions, where the two
-inserts have separate ribbons:
+Zoom each row to the kilobase holding the junctions, by pasting these into the
+location boxes:
 
-- Read the pileup against hg38, where the split reads stop at each junction and
-  the truth set has a validated call at each place they stop.
-- Read it against the derivative, where most of the same reads cross all three
-  junctions in one alignment.
-- The read track shows split alignments only, grouped by **Split reads** with
-  the Not split group hidden by the hide button on its label chip, so its
-  coverage counts only reads that cross a junction.
+```text
+hg38         chr3:25,358,500-25,360,100 chr10:58,717,200-58,717,920 chr12:72,272,880-72,273,520
+derivative   der3_RARB_BICC1_TRHDE:32,300-33,400
+```
 
-That is the figure at the top of the page.
+The view is now the figure at the top of the page:
+
+- **On hg38**, the split reads stop at each junction, and the truth set has a
+  validated call at each place they stop.
+- **On the contig**, most of the same reads cross all three junctions in one
+  alignment.
+- **Arcs** join the two loci of each junction: one aggregate arc above the
+  coverage, and one arc per read below it.
+- **Each row of the hg38 pileup** is one molecule, colored by strand. A molecule
+  that folds back over itself takes two rows, light red for its forward-strand
+  arm and blue for its reverse-strand arm.
 
 ## Reproduce it end to end
 
@@ -340,6 +360,8 @@ builds the views above, apart from the truth-set VCF, into
 - adds the tumor and normal reads as tracks streamed from ONT's bucket
 - downloads the published der(3) contig with its alignment to GRCh38, its
   segment labels and the spanning reads realigned to it
+- builds the K562 tracks of [](/docs/tutorials/k562_fusions), which share this
+  demo
 
 The coverage bigWigs give a chromosome-wide look at where the tumor gained and
 lost. They are the `wf-somatic-variation` run's `mosdepth` output in 50 kb
@@ -349,6 +371,7 @@ track:
 <!-- from: scripts/build_cancer_sv_demo.sh -->
 
 ```bash
+curl -O https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829/qc/coverage/COLO829_tumor.regions.bed.gz
 curl -O https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
 # awk keeps the contigs in hg38.chrom.sizes; bedGraphToBigWig fails on any other
 gzip -dc COLO829_tumor.regions.bed.gz | sort -k1,1 -k2,2n |

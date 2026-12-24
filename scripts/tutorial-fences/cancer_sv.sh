@@ -12,7 +12,7 @@ check_der3() {
     padded "$HG38" chr10 58690001 58740000
     padded "$HG38" chr12 72250001 72300000
   } >GRCh38.fa
-  curl -fsS "$DEMO/der3_RARB.derivative.fa.gz" | zcat >contigs.fa
+  run_fence 'curl -fsSL https://jbrowse.org/demos/cancer_sv/der3_RARB.derivative.fa.gz'
   run_fence 'minimap2 -cx asm5'
   # each block with its CIGAR, both ways around, as the demo's file has it. That
   # one names the length of the whole chromosome
@@ -35,4 +35,12 @@ check_der3() {
   grep -xFf table "$REPO/website/docs/tutorials/cancer_sv.md" | cmp - table
   run_fence 'samtools faidx contigs.fa'
   curl -fsS "$DEMO/der3_RARB.derivative.fa.gz.fai" | cmp - contigs.fa.fai
+  # the reads realigned to the contig, where the demo's BAM has them
+  curl -fsSO "$DEMO/der3_RARB.reads_vs_derivative.bam"
+  samtools fasta -F 0x900 der3_RARB.reads_vs_derivative.bam >spanning_reads.fa
+  run_fence 'minimap2 -ax map-ont contigs.fa'
+  crossing() { samtools view -F 0x904 "$1" | cut -f1-4 | sort; }
+  crossing der3_RARB.reads_vs_derivative.bam >published_reads
+  [ "$(wc -l <published_reads)" = 29 ]
+  crossing reads_vs_contig.bam | cmp published_reads -
 }
