@@ -57,8 +57,9 @@ this locus.
 
 ## Load the five callsets {#the-benchmark-sv-and-cnv-calls}
 
-The calls are on C-GIAB's build of GRCh38. The hosted demo has it, and any other
-JBrowse can load it by URL:
+The calls are on C-GIAB's build of GRCh38. The hosted demo already has this
+assembly and the benchmark track, so skip those two there. Any other JBrowse can
+load them by URL:
 
 ```json addassembly
 {
@@ -169,8 +170,9 @@ chr18:28,479,400-28,484,600 chrX:95,808,900-95,814,900
 
 All five callsets have the left junction, between chr18:28,481,423 and
 chrX:95,812,869. The benchmark, Severus and minda have the right one as well,
-between chr18:28,482,566 and chrX:95,810,797. (minda writes each junction once,
-so its marks are on chr18 alone.)
+between chr18:28,482,566 and chrX:95,810,797. These are the benchmark's
+positions, and the other callsets' are within 5 bp. (minda writes each junction
+once, so its marks are on chr18 alone.)
 
 ## Read the junctions in the tumor and the normal
 
@@ -232,16 +234,17 @@ long enough to reach unique sequence on the far side. The first junction's chrX
 end is in an old repeat whose copies have diverged, so short reads place there
 and all five callsets have it.
 
-This is the usual reason for a call that only long-read callers make. When the
-flanks of a disputed call are unique, look for another: too few supporting
-reads, or a caller's filter.
+Look for a repeat first when only long-read callers make a call. When the flanks
+of a disputed call are unique, look for another: too few supporting reads, or a
+caller's filter.
 
 ## Confirm both junctions on the tumor assembly
 
 The two readings of this locus differ. With the first junction alone, chr18
 would be joined to chrX and the rest of 18q lost. With both, the chromosomes
 exchanged arms, and the tumor should have two joined chromosomes. The tumor
-assembly shows which:
+assembly shows which. The hosted demo already has the assembly and the synteny
+track:
 
 ```json addassembly
 {
@@ -344,7 +347,7 @@ caller's records in order, use the
 [`build_demo_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_demo_slices.sh)
 and
 [`build_cgiab_reads_on_assembly.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cgiab_reads_on_assembly.sh)
-write the read files above. They:
+write the read files above, along with slices that other pages use. They:
 
 - cut the tumor and normal reads out of C-GIAB's BAMs at both ends of the
   exchange
