@@ -7,6 +7,7 @@ import {
 } from '@jbrowse/core/util/colorScale'
 import { isCssColor } from '@jbrowse/core/util/cssColorParse'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
+import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { SHAPE_NAMES } from '@jbrowse/core/util/shapeNames'
 
 import { MARK_SPECS, isPxChannel } from './markSpecs.ts'
@@ -60,6 +61,9 @@ export interface ChannelEdit {
    */
   beyond: boolean
 }
+
+/** What a read-only control says beneath the value it holds. */
+export const BEYOND_CONTROL = 'says more than this control can — edit as text'
 
 const UNSET: ChannelEdit = { value: '', beyond: false }
 
@@ -407,14 +411,78 @@ export function withScaleMember(
   return withMember(mark, channel, member, held)
 }
 
+// The items of comma-separated text, a comma inside parentheses staying in its
+// item, as `rgb(255, 0, 0)` writes one.
+function splitItems(text: string) {
+  const items = ['']
+  let depth = 0
+  for (const char of text) {
+    if (char === ',' && depth === 0) {
+      items.push('')
+    } else {
+      items[items.length - 1] += char
+      if (char === '(') {
+        depth++
+      } else if (char === ')' && depth > 0) {
+        depth--
+      }
+    }
+  }
+  return items.map(item => item.trim())
+}
+
+/** Comma-separated text as a list, blanks dropped. */
+export function listOfText(text: string): string[] {
+  return splitItems(text).filter(Boolean)
+}
+
+/** A list as the comma-separated text a control holds. */
+export function textOfList(list: unknown): string {
+  return Array.isArray(list) ? list.join(', ') : ''
+}
+
+/**
+ * Whether a list says more than its text, which reads back as `items`: an
+ * entry holding a comma of its own reads as two, so the control is read-only.
+ */
+export function listBeyond(
+  list: unknown,
+  items: readonly string[] = listOfText(textOfList(list)),
+): boolean {
+  return Array.isArray(list) && !sameStrings(items, list.map(String))
+}
+
+function memberItems(
+  mark: DraftMark,
+  channel: EditChannel,
+  member: ListMember,
+  text: string,
+) {
+  const items = splitItems(text)
+  return member === 'names' && isRampScale(channelScale(mark, channel))
+    ? items.slice(0, items.findLastIndex(Boolean) + 1)
+    : items.filter(Boolean)
+}
+
 /** A list member as the comma-separated text its control holds. */
 export function listMember(
   mark: DraftMark,
   channel: EditChannel,
   member: ListMember,
 ): string {
-  const held = memberOf(mark, channel, member)
-  return Array.isArray(held) ? held.join(', ') : ''
+  return textOfList(memberOf(mark, channel, member))
+}
+
+/** Whether a list member says more than its text, as {@link listBeyond}. */
+export function listMemberBeyond(
+  mark: DraftMark,
+  channel: EditChannel,
+  member: ListMember,
+): boolean {
+  return listBeyond(
+    memberOf(mark, channel, member),
+    memberItems(mark, channel, member, listMember(mark, channel, member)),
+  )
 }
 
 /**
@@ -429,11 +497,7 @@ export function withListMember(
   member: ListMember,
   text: string,
 ): DraftMark {
-  const trimmed = text.split(',').map(item => item.trim())
-  const items =
-    member === 'names' && isRampScale(channelScale(mark, channel))
-      ? trimmed.slice(0, trimmed.findLastIndex(Boolean) + 1)
-      : trimmed.filter(Boolean)
+  const items = memberItems(mark, channel, member, text)
   const held =
     items.length === 0
       ? undefined

@@ -1,6 +1,7 @@
 import { Autocomplete, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import { BEYOND_CONTROL } from '../markEdit.ts'
 import { MarkSlotProblems } from './MarkProblems.tsx'
 
 import type { ChannelEdit, EditChannel } from '../markEdit.ts'
@@ -61,11 +62,7 @@ const MarkFieldPicker = observer(function MarkFieldPicker({
             {...params}
             label={channel}
             fullWidth
-            helperText={
-              edit.beyond
-                ? 'says more than this control can — edit as text'
-                : undefined
-            }
+            helperText={edit.beyond ? BEYOND_CONTROL : undefined}
             slotProps={{
               ...slotProps,
               htmlInput: {

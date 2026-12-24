@@ -11,6 +11,7 @@ import { rowsForField } from '@jbrowse/display-kit/rowsConfigSchema'
 import { rowFilterText } from '@jbrowse/tree-sidebar/narrowRows'
 
 import { AUTO_BIN } from './autoBin.ts'
+import { listBeyond, listOfText, textOfList } from './markEdit.ts'
 import {
   AGGREGATE_OPS,
   DEFAULT_AGGREGATE_OP,
@@ -39,20 +40,6 @@ type Snapshot = Record<string, unknown>
 const isRecord = (v: unknown): v is Snapshot =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-/** Comma-separated text as a list, blanks dropped; nothing written is unset. */
-export function listOfText(text: string): string[] | undefined {
-  const items = text
-    .split(',')
-    .map(item => item.trim())
-    .filter(Boolean)
-  return items.length > 0 ? items : undefined
-}
-
-/** A list as the comma-separated text a control holds. */
-export function textOfList(list: unknown): string {
-  return Array.isArray(list) ? list.join(', ') : ''
-}
-
 // A `facet` or `rows` as written: the string shorthand, or the object.
 function channelObject(setting: unknown): Snapshot | undefined {
   return typeof setting === 'string'
@@ -71,6 +58,14 @@ export function splitField(plot: MarkPlot, key: 'facet' | 'rows'): string {
 /** The order a plot's `facet` or `rows` lists its values in, as text. */
 export function splitOrder(plot: MarkPlot, key: 'facet' | 'rows'): string {
   return textOfList(channelObject(plot[key])?.sort)
+}
+
+/** Whether that order says more than its text, as {@link listBeyond}. */
+export function splitOrderBeyond(
+  plot: MarkPlot,
+  key: 'facet' | 'rows',
+): boolean {
+  return listBeyond(channelObject(plot[key])?.sort)
 }
 
 /**
@@ -120,7 +115,7 @@ export function withSplitOrder(
   const held = channelObject(plot[key]) ?? {}
   const { sort: _sort, ...rest } = key === 'rows' ? withoutRunTree(held) : held
   const sort = listOfText(text)
-  return { ...plot, [key]: sort ? { ...rest, sort } : rest }
+  return { ...plot, [key]: sort.length > 0 ? { ...rest, sort } : rest }
 }
 
 function withoutRunTree(rows: Snapshot) {

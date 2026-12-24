@@ -577,6 +577,56 @@ describe('a scale beside its field', () => {
     )
   })
 
+  it("holds a color's commas inside its parentheses", () => {
+    const { apply, written } = setup({
+      marks: [
+        {
+          mark: 'rect',
+          encoding: {
+            color: {
+              scale: {
+                type: 'identity',
+                domain: ['rgb(255,0,0)', 'rgb(0,128,0)'],
+              },
+            },
+          },
+        },
+      ],
+    })
+    const colors = screen.getByTestId('domain-color')
+    expect(colors).toHaveValue('rgb(255,0,0), rgb(0,128,0)')
+    fireEvent.change(colors, {
+      target: { value: 'rgb(255,0,0), rgb(0, 128, 0), rgba(0,0,255,0.5)' },
+    })
+    fireEvent.click(apply())
+    expect(
+      written.mock.calls[0]![0].marks[0].encoding.color.scale.domain,
+    ).toEqual(['rgb(255,0,0)', 'rgb(0, 128, 0)', 'rgba(0,0,255,0.5)'])
+  })
+
+  it('shows a list read-only where an entry holds a comma of its own', () => {
+    setup({
+      ...BAR,
+      facet: { field: 'strand', sort: ['Smith, J', 'c'] },
+      marks: [
+        {
+          mark: 'rect',
+          encoding: {
+            color: {
+              field: 'strand',
+              scale: { domain: ['1', '2'], names: ['Hap, one', 'Hap two'] },
+            },
+          },
+        },
+      ],
+    })
+    expect(screen.getByTestId('names-color')).toHaveValue('Hap, one, Hap two')
+    expect(screen.getByTestId('names-color')).toBeDisabled()
+    expect(screen.getByTestId('facet-order')).toBeDisabled()
+    expect(screen.getByTestId('domain-color')).toBeEnabled()
+    expect(screen.getAllByText(/edit as text/)).toHaveLength(2)
+  })
+
   it("offers a link's width its own ramps, and no color's stops", () => {
     const { apply, written } = setup({
       marks: [

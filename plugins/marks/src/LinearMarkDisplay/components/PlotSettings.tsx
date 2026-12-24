@@ -4,10 +4,12 @@ import { LabeledCheckbox } from '@jbrowse/core/ui'
 import { Autocomplete, TextField, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
+import { BEYOND_CONTROL } from '../markEdit.ts'
 import {
   axisMember,
   splitField,
   splitOrder,
+  splitOrderBeyond,
   withAxisMember,
   withSplitField,
   withSplitOrder,
@@ -48,6 +50,7 @@ const SplitControls = observer(function SplitControls({
     setTypedTo(written)
     setOrder(written)
   }
+  const beyond = splitOrderBeyond(plot, kind)
   const field = splitField(plot, kind)
   const base = useRef<MarkPlot | undefined>(undefined)
   return (
@@ -84,6 +87,8 @@ const SplitControls = observer(function SplitControls({
         <TextField
           style={{ flex: 1 }}
           label="order (values first, comma-separated)"
+          disabled={beyond}
+          helperText={beyond ? BEYOND_CONTROL : undefined}
           value={order}
           onChange={event => {
             const next = withSplitOrder(plot, kind, event.target.value)

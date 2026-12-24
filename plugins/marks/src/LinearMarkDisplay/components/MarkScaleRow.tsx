@@ -11,9 +11,11 @@ import { TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import {
+  BEYOND_CONTROL,
   RAMP_ENDS,
   channelScale,
   listMember,
+  listMemberBeyond,
   scaleMember,
 } from '../markEdit.ts'
 
@@ -111,11 +113,13 @@ const MemberField = observer(function MemberField({
 const ListField = observer(function ListField({
   label,
   initial,
+  beyond,
   testId,
   onList,
 }: {
   label: string
   initial: string
+  beyond: boolean
   testId: string
   onList: (text: string) => void
 }) {
@@ -123,6 +127,8 @@ const ListField = observer(function ListField({
   return (
     <TextField
       label={label}
+      disabled={beyond}
+      helperText={beyond ? BEYOND_CONTROL : undefined}
       value={text}
       onChange={event => {
         setText(event.target.value)
@@ -260,6 +266,7 @@ const MarkScaleRow = observer(function MarkScaleRow({
           key={`${scale}-${member}`}
           label={listLabel(channel, scale, member)}
           initial={listMember(mark, channel, member)}
+          beyond={listMemberBeyond(mark, channel, member)}
           testId={`${member}-${channel}`}
           onList={text => {
             onList(member, text)
