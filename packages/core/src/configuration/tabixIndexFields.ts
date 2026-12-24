@@ -47,7 +47,7 @@ export const tabixIndexFields = {
       locationType: 'UriLocation',
     },
     description:
-      'location of the tabix index. Only needed when it is not named `<file>.tbi`, which is what the `uri` shorthand assumes — a `.csi` beside the file is reached with `csi: true` rather than by spelling this out.',
+      'location of the tabix index. Only needed when it is not named `<file>.tbi` — a `.csi` beside the file is reached with `csi: true` rather than by spelling this out.',
   },
 } as const
 

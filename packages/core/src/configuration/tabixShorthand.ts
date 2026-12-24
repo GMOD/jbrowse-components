@@ -1,5 +1,10 @@
 import { isPlainObject } from '../util/objectUtils.ts'
-import { fillLocations, siblingUri, writtenOver } from './fillLocations.ts'
+import {
+  dataFileOf,
+  fillLocations,
+  siblingOf,
+  writtenOver,
+} from './fillLocations.ts'
 import { indexSuffix, isCsiLocation } from './indexType.ts'
 
 import type { IndexType, SiblingIndexType } from './indexType.ts'
@@ -35,31 +40,37 @@ export function requestedIndexType(
  * member: naming a location keeps the derived type, naming a type keeps the
  * derived location. An `index` that is no object, or an `indexType` the
  * enumeration does not have, reaches the schema to be refused rather than being
- * quietly read as the sibling format.
+ * quietly read as the sibling format. The index is beside `file`, the `uri` one
+ * unless given.
  */
 export function indexSnapshot(
   snap: Record<string, unknown>,
   fallback: SiblingIndexType,
+  file: Record<string, unknown> = { uri: snap.uri, baseUri: snap.baseUri },
 ): unknown {
   const index = snap.index ?? {}
   const indexType = requestedIndexType(snap, fallback)
   return isPlainObject(index)
     ? writtenOver(
-        { indexType, location: siblingUri(snap, indexSuffix(indexType)) },
+        { indexType, location: siblingOf(file, indexSuffix(indexType)) },
         index,
       )
     : index
 }
 
 /** {@link indexSnapshot} for the tabix family, whose sibling format is TBI. */
-export function tabixIndexSnapshot(snap: Record<string, unknown>) {
-  return indexSnapshot(snap, 'TBI')
+export function tabixIndexSnapshot(
+  snap: Record<string, unknown>,
+  file?: Record<string, unknown>,
+) {
+  return indexSnapshot(snap, 'TBI', file)
 }
 
 /**
- * Expand a tabix adapter's one-line shorthand — `{ uri: 'x.gff.gz' }`, plus
- * optional `csi` — into the full `{ <locationKey>, index }` snapshot, or pass a
- * snapshot already in full form through untouched.
+ * Expand an indexed adapter's one-line shorthand — `{ uri: 'x.gff.gz' }`, plus
+ * optional `csi` — into the full `{ <locationKey>, index }` snapshot. A snapshot
+ * writing out `<locationKey>` and no index gets the index beside that file too,
+ * where the slot's default would open a placeholder path.
  *
  * `locationKey` is the only thing that differs between adapters
  * (`gffGzLocation`, `vcfGzLocation`, `bedGzLocation`, `pifGzLocation`, …). An
@@ -75,15 +86,13 @@ export function tabixIndexSnapshot(snap: Record<string, unknown>) {
 export function expandTabixShorthand(
   snap: Record<string, unknown>,
   locationKey: string,
+  fallback: SiblingIndexType = 'TBI',
 ) {
-  return snap.uri
+  const file = dataFileOf(snap, locationKey)
+  return file
     ? {
-        ...fillLocations(
-          snap,
-          { [locationKey]: { uri: snap.uri, baseUri: snap.baseUri } },
-          ['csi'],
-        ),
-        index: tabixIndexSnapshot(snap),
+        ...fillLocations(snap, { [locationKey]: file }, ['csi']),
+        index: indexSnapshot(snap, fallback, file),
       }
     : snap
 }

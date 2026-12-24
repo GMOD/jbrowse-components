@@ -24,12 +24,16 @@ describe('Gff3TabixAdapter normalizeSnapshot', () => {
     })
   })
 
-  test('passes through a fully-specified snapshot unchanged', () => {
+  test('leaves a fully-specified snapshot as written', () => {
     const snap = {
       type: 'Gff3TabixAdapter',
       gffGzLocation: { uri: 'my.gff.gz', locationType: 'UriLocation' },
+      index: {
+        indexType: 'TBI',
+        location: { uri: 'other.tbi', locationType: 'UriLocation' },
+      },
     }
-    expect(normalizeSnapshot(snap)).toBe(snap)
+    expect(normalizeSnapshot(snap)).toEqual(snap)
   })
 })
 

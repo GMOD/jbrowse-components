@@ -1,21 +1,14 @@
 import {
   ConfigurationSchema,
-  fillLocations,
-  siblingUri,
+  expandSidecarShorthand,
 } from '@jbrowse/core/configuration'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 export function normalizeSnapshot(snap: Record<string, unknown>) {
-  return snap.uri
-    ? fillLocations(snap, {
-        cramLocation: {
-          uri: snap.uri,
-          baseUri: snap.baseUri,
-        },
-        craiLocation: siblingUri(snap, '.crai'),
-      })
-    : snap
+  return expandSidecarShorthand(snap, 'cramLocation', {
+    craiLocation: '.crai',
+  })
 }
 
 /**

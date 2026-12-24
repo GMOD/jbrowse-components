@@ -31,9 +31,13 @@ describe('normalizeSnapshot uri shorthand', () => {
     })
   })
 
-  it('leaves explicit file paths untouched when no uri given', () => {
-    const snap = { type: 'TrixTextSearchAdapter', ixLocation: { uri: 'a.ix' } }
-    expect(normalizeSnapshot(snap)).toBe(snap)
+  it('leaves explicit file paths as written', () => {
+    const snap = {
+      type: 'TrixTextSearchAdapter',
+      ixLocation: { uri: 'a.ix' },
+      ixxLocation: { uri: 'b.ixx' },
+    }
+    expect(normalizeSnapshot(snap)).toEqual(snap)
   })
 })
 

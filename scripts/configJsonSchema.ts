@@ -227,6 +227,9 @@ const MEANING = 'x-meaning'
 // snapshot: `useWorkspaces: false` drops the layout (WorkspaceLayout/model.ts).
 const LEGACY_SESSION_KEYS = ['useWorkspaces']
 
+// Session keys v4 saved and nothing reads, which MST drops on load
+const DROPPED_SESSION_KEYS = ['margin']
+
 const COMMENT_KEYS = { '^_+comment': {} }
 const FROZEN_NOTE =
   'Any JSON value: the slot is `frozen`, so its shape is not checked here.'
@@ -1091,6 +1094,7 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
     group: string,
     entries: ElementEntry[],
     unionName: string,
+    { requiresId = false } = {},
   ) {
     for (const entry of entries) {
       if (entry.configSchema && deps.metadataOf(entry.configSchema)) {
@@ -1116,14 +1120,18 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
       }
       defs[`${entry.name}Slots`] = { type: 'object', properties: slots }
       const identity = identityOf(meta, entry.name)
+      const idName = meta.options.explicitIdentifier
       if (entry.aliases?.length) {
         identity.type = { enum: [entry.name, ...entry.aliases] }
       }
       defs[entry.name] = {
         title: entry.name,
-        ...composed([`${entry.name}Slots`], identity, ['type'], {
-          ...(meta.options.closed ? { [CLOSED]: true } : {}),
-        }),
+        ...composed(
+          [`${entry.name}Slots`],
+          identity,
+          ['type', ...(requiresId && idName ? [idName] : [])],
+          meta.options.closed ? { [CLOSED]: true } : {},
+        ),
       }
     }
   }
@@ -1222,11 +1230,15 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
     'TextSearchAdapter',
   )
   registerConfigDefs('track', deps.elements.tracks, 'Track')
-  registerConfigDefs('connection', deps.elements.connections, 'Connection')
+  // nothing fills in the id of either, as it is for a track or a display
+  registerConfigDefs('connection', deps.elements.connections, 'Connection', {
+    requiresId: true,
+  })
   registerConfigDefs(
     'internet account',
     deps.elements.internetAccounts,
     'InternetAccount',
+    { requiresId: true },
   )
 
   defs.UntypedAdapter = {
@@ -1799,6 +1811,9 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
             "Legacy key the session's own preProcessSnapshot converts.",
         },
       ]),
+    ),
+    ...Object.fromEntries(
+      DROPPED_SESSION_KEYS.map(key => [key, legacyKeySchema(true)]),
     ),
     ...sessionStateProperties,
     layout: { anyOf: [ref('SessionLayout'), ...savedLayouts] },

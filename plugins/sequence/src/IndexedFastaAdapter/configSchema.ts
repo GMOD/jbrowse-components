@@ -1,13 +1,14 @@
-import { ConfigurationSchema, fillLocations } from '@jbrowse/core/configuration'
-
-import { deriveFastaLocations } from '../fastaUtils.ts'
+import {
+  ConfigurationSchema,
+  expandSidecarShorthand,
+} from '@jbrowse/core/configuration'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 export function normalizeSnapshot(snap: Record<string, unknown>) {
-  return snap.uri
-    ? fillLocations(snap, deriveFastaLocations(snap, ['fai']))
-    : snap
+  return expandSidecarShorthand(snap, 'fastaLocation', {
+    faiLocation: '.fai',
+  })
 }
 
 /**

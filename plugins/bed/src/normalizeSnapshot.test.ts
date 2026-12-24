@@ -43,12 +43,16 @@ describe('BedTabixAdapter normalizeSnapshot', () => {
     })
   })
 
-  test('passes through a fully-specified snapshot unchanged', () => {
+  test('leaves a fully-specified snapshot as written', () => {
     const snap = {
       type: 'BedTabixAdapter',
       bedGzLocation: { uri: 'my.bed.gz', locationType: 'UriLocation' },
+      index: {
+        indexType: 'TBI',
+        location: { uri: 'other.tbi', locationType: 'UriLocation' },
+      },
     }
-    expect(normalizeBedTabixSnapshot(snap)).toBe(snap)
+    expect(normalizeBedTabixSnapshot(snap)).toEqual(snap)
   })
 })
 

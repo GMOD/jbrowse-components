@@ -1,5 +1,7 @@
 import { withSuffix } from '@jbrowse/add-track-core'
 
+import { isPlainObject } from '../util/objectUtils.ts'
+
 /**
  * A shorthand snapshot with its location slots filled in: `derived` supplies
  * what the shorthand implies, and any key the config spells out for itself
@@ -35,6 +37,30 @@ export function writtenOver(
     out[key] = written[key] ?? derived[key]
   }
   return out
+}
+
+/**
+ * The file an adapter snapshot names, by its `uri` shorthand or by the location
+ * it writes out at `locationKey`, for the files beside it to be named from.
+ * Undefined where it names none, or one picked in the browser.
+ */
+export function dataFileOf(
+  snap: Record<string, unknown>,
+  locationKey: string,
+): Record<string, unknown> | undefined {
+  const written = snap[locationKey]
+  return snap.uri
+    ? { uri: snap.uri, baseUri: snap.baseUri }
+    : isPlainObject(written) && (written.uri || written.localPath)
+      ? written
+      : undefined
+}
+
+/** The location beside `file`, named by appending `suffix`. */
+export function siblingOf(file: Record<string, unknown>, suffix: string) {
+  return file.uri
+    ? { ...file, uri: withSuffix(String(file.uri), suffix) }
+    : { ...file, localPath: `${String(file.localPath)}${suffix}` }
 }
 
 /**

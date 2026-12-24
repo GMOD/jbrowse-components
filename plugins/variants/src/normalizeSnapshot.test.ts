@@ -45,12 +45,16 @@ describe('VcfTabixAdapter normalizeSnapshot', () => {
     })
   })
 
-  test('passes through a fully-specified snapshot unchanged', () => {
+  test('leaves a fully-specified snapshot as written', () => {
     const snap = {
       type: 'VcfTabixAdapter',
       vcfGzLocation: { uri: 'my.vcf.gz', locationType: 'UriLocation' },
+      index: {
+        indexType: 'TBI',
+        location: { uri: 'other.tbi', locationType: 'UriLocation' },
+      },
     }
-    expect(normalizeVcfTabixSnapshot(snap)).toBe(snap)
+    expect(normalizeVcfTabixSnapshot(snap)).toEqual(snap)
   })
 })
 

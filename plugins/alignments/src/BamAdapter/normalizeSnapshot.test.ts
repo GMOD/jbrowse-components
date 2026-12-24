@@ -65,12 +65,16 @@ describe('BamAdapter normalizeSnapshot', () => {
     })
   })
 
-  test('passes through a fully-specified snapshot unchanged', () => {
+  test('leaves a fully-specified snapshot as written', () => {
     const snap = {
       type: 'BamAdapter',
       bamLocation: { uri: 'my.bam', locationType: 'UriLocation' },
+      index: {
+        indexType: 'BAI',
+        location: { uri: 'other.bai', locationType: 'UriLocation' },
+      },
     }
-    expect(normalizeSnapshot(snap)).toBe(snap)
+    expect(normalizeSnapshot(snap)).toEqual(snap)
   })
 })
 

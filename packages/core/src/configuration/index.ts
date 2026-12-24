@@ -90,7 +90,12 @@ export {
   keyedInForce,
   staleKeyedMembers,
 } from '@jbrowse/add-track-core'
-export { fillLocations, siblingUri } from './fillLocations.ts'
+export {
+  dataFileOf,
+  fillLocations,
+  siblingOf,
+  siblingUri,
+} from './fillLocations.ts'
 export {
   applyRetiredSpellings,
   canonicalSpelling,
@@ -114,7 +119,7 @@ export {
   requestedIndexType,
   tabixIndexSnapshot,
 } from './tabixShorthand.ts'
-export { expandUriShorthand } from './uriShorthand.ts'
+export { expandSidecarShorthand, expandUriShorthand } from './uriShorthand.ts'
 export { bamIndexFields, bamIndexSchema } from './bamIndexFields.ts'
 export { tabixIndexFields, tabixIndexSchema } from './tabixIndexFields.ts'
 export { fillIndexType, indexSuffix, isCsiLocation } from './indexType.ts'

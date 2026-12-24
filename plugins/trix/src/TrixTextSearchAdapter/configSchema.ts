@@ -1,23 +1,12 @@
 import {
   ConfigurationSchema,
-  fillLocations,
-  siblingUri,
+  expandSidecarShorthand,
 } from '@jbrowse/core/configuration'
 
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
 export function normalizeSnapshot(snap: Record<string, unknown>) {
-  return typeof snap.uri === 'string'
-    ? fillLocations(snap, {
-        // `uri` points at the `.ix` file and the `.ixx` sits beside it (the
-        // `jbrowse text-index` naming convention), so derive the pair
-        ixLocation: {
-          uri: snap.uri,
-          baseUri: snap.baseUri,
-        },
-        ixxLocation: siblingUri(snap, 'x'),
-      })
-    : snap
+  return expandSidecarShorthand(snap, 'ixLocation', { ixxLocation: 'x' })
 }
 
 /**

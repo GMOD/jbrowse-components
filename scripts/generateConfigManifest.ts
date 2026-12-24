@@ -968,7 +968,7 @@ function collect(group, getType) {
       ...(droppedKeys.length ? { droppedKeys } : {}),
       ...(Object.keys(legacyValues).length ? { legacyValues } : {}),
       ...misnamedOf(entry.configSchema),
-      ...(group === 'adapter' || group === 'text search adapter'
+      ...(['adapter', 'text search adapter', 'connection'].includes(group)
         ? { shorthandKeys: shorthandKeysOf(entry) }
         : {}),
       // what an adapter declares it does, which a slot's capability asks of it

@@ -27,7 +27,7 @@ export const bamIndexFields = {
       locationType: 'UriLocation',
     },
     description:
-      'location of the index. Only needed when it is not named `<file>.bam.bai` (or `.bam.csi`), the names the `uri` shorthand assumes.',
+      'location of the index. Only needed when it is not `<file>.bam.bai`, or `<file>.bam.csi` where `csi` or `indexType` asks for a CSI.',
   },
 } as const
 

@@ -443,6 +443,12 @@ describe('the schema', () => {
     expect(schemaProblems(alignments)).toEqual([])
   })
 
+  it('accepts the margin a v4 session carries', () => {
+    const config = baseConfig()
+    Object.assign(config.defaultSession, { margin: 0 })
+    expect(schemaProblems(config)).toEqual([])
+  })
+
   it('accepts the useWorkspaces a v4 session carries', () => {
     const config = baseConfig()
     Object.assign(config.defaultSession, { useWorkspaces: false })
@@ -648,6 +654,35 @@ describe('the schema', () => {
         uri: 'trix/mytrack.ix',
         assemblyNames: ['hg38'],
       },
+    }
+    expect(schemaProblems(config)).toEqual([])
+  })
+
+  it('requires the id of a connection and an internet account', () => {
+    const config = {
+      ...baseConfig(),
+      connections: [{ type: 'UCSCTrackHubConnection', uri: 'hub.txt' }],
+      internetAccounts: [{ type: 'HTTPBasicInternetAccount', name: 'a' }],
+    }
+    const problems = schemaProblems(config)
+    expect(problems.map(p => [p.where, p.level])).toEqual([
+      ['internetAccounts[0]', 'error'],
+      ['connections[0]', 'error'],
+    ])
+    expect(problems[0]!.message).toContain('internetAccountId')
+    expect(problems[1]!.message).toContain('connectionId')
+  })
+
+  it.each([
+    ['UCSCTrackHubConnection', 'https://x.org/hub.txt'],
+    ['JB2TrackHubConnection', 'config.json'],
+    ['JBrowse1Connection', 'https://x.org/data/'],
+  ])('accepts the uri shorthand on a %s', (type, uri) => {
+    const config = {
+      ...baseConfig(),
+      connections: [
+        { type, connectionId: 'c', uri, baseUri: 'https://x.org/' },
+      ],
     }
     expect(schemaProblems(config)).toEqual([])
   })
