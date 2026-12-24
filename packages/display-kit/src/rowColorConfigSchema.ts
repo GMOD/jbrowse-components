@@ -64,7 +64,9 @@ export function rowColorScaleConfigSchema({
  * labels identify them. A `scale.unknown` color goes to every row instead,
  * and `''` to none. Under `name` a row's own color from its file wins over
  * both. A color pinned on one row is `rows.colors`, which wins over this, so
- * under `name` this takes no `scale.domain`. A string is the field.
+ * under `name` this takes no `scale.domain` and no `colors`. A string is the
+ * field. `domain` and `range` are the palette its author designed; `colors`
+ * changes one value and leaves the rest, the key's order included, as they are.
  *
  * Each display paints a row's color on the element that identifies a row: the
  * quantitative display's plot, or the tint beside its label while a score
@@ -134,6 +136,19 @@ export const rowColorConfigSchema = ConfigurationSchema(
       unknown:
         '"" colors no row but those rows.colors pins: the menu\'s None. A color: every row the scale leaves out takes it. Unset: under name each row takes a palette color where the rows share one panel, and under an attribute each value takes the next palette color; a row left without one keeps the color its file gives it',
     }),
+    /**
+     * #slot colors
+     * The color of one value, by value, over what `scale` gives it, as
+     * `rows.colors` is one row's: ggplot2's
+     * `scale_*_manual(values = c(EUR = ...))`. The arrangement drawer's value
+     * swatches write it. None under `name`.
+     */
+    colors: {
+      type: 'stringMap',
+      defaultValue: {},
+      description:
+        "a color set on one value of the field, { EUR: 'red' }, over the color scale gives it, moving and recoloring no other value; none under name, where a row's own color is rows.colors",
+    },
   },
   {
     shorthand: 'field',
@@ -146,9 +161,9 @@ export const rowColorConfigSchema = ConfigurationSchema(
       {
         id: 'row-colors-by-name',
         when: { field: ['name', ''] },
-        slots: ['scale.domain'],
+        slots: ['scale.domain', 'colors'],
         message:
-          "under field name a row's own color is rows.colors, the map beside rows.color, so scale.domain pairs only an attribute's values",
+          "under field name a row's own color is rows.colors, the map beside rows.color, so scale.domain and colors take only an attribute's values",
       },
     ],
   },

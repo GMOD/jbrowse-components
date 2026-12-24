@@ -5,11 +5,10 @@ import { capitalizeFirst } from '@jbrowse/core/util'
 import { NO_VALUE_LABEL } from '@jbrowse/core/util/categoricalField'
 import { useLiveDraft } from '@jbrowse/core/util/hooks'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { MenuItem, TextField, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import { withPair, withoutPair } from '../color/rowColorChoice.ts'
+import { withValueColor, withoutValueColor } from '../color/rowColorChoice.ts'
 import { firstSeenValues, swatchShape, uncoloredSwatch } from './rowShowing.ts'
 
 import type { RowColorSetting } from '../color/rowColors.ts'
@@ -58,7 +57,7 @@ const ValueLine = observer(function ValueLine({
     },
   })
   const setting = picks.draft ?? display.rowColorChannel
-  const pairs = pairedColorsOf(setting.scale)
+  const picked = new Map(Object.entries(setting.colors))
   const dealt = display.dealtValueColors
   const values = firstSeenValues(display.expandedRows, field)
   const unlisted = values.length - MAX_VALUES_LISTED
@@ -67,20 +66,20 @@ const ValueLine = observer(function ValueLine({
       {values.slice(0, MAX_VALUES_LISTED).map(value => {
         const label = value || NO_VALUE_LABEL
         const color =
-          pairs.get(value) ?? dealt.get(value) ?? uncoloredSwatch(display)
+          picked.get(value) ?? dealt.get(value) ?? uncoloredSwatch(display)
         return (
           <span key={value} className={classes.value}>
             <PopoverPicker
               label={`Color of ${label}`}
               color={color ?? 'auto'}
-              unset={!pairs.has(value)}
+              unset={!picked.has(value)}
               shape={swatchShape(display)}
               tooltip=""
               onChange={next => {
-                picks.edit(withPair(setting, value, next))
+                picks.edit(withValueColor(setting, value, next))
               }}
               onUnset={() => {
-                picks.edit(withoutPair(setting, value))
+                picks.edit(withoutValueColor(setting, value))
                 picks.flush()
               }}
             />

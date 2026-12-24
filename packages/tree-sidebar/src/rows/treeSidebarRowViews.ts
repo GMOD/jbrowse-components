@@ -3,7 +3,6 @@ import { annotationPaletteColorAt } from '@jbrowse/core/ui/colors'
 import { capitalizeFirst } from '@jbrowse/core/util'
 import { predicatesOf } from '@jbrowse/core/util/fieldPredicate'
 import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
-import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 
 import {
   annotationColumn,
@@ -19,6 +18,7 @@ import { ROW_COLOR_SCALE_ID, rowColorKeyEntries } from '../color/rowColorKey.ts'
 import { rowColorFieldViews } from '../color/rowColorViews.ts'
 import {
   dealValueColors,
+  namedValueColors,
   resolveRowColors,
   withPinnedColors,
   withRowColors,
@@ -583,7 +583,7 @@ export function rowArrangementInputViews<S extends Row>(
     /**
      * #getter
      * The color each value of the config's `rows.color` field takes,
-     * listed pairs first and then in the order dealt.
+     * in the order dealt.
      */
     get dealtValueColors(): ReadonlyMap<string, string> {
       return this.dealtValueColorsFor(this.rowColorSetting)
@@ -699,7 +699,7 @@ export function arrangedRowViews<S extends Row>(
       const setting = self.rowColorSetting
       return {
         setting,
-        pairs: pairedColorsOf(setting.scale),
+        named: namedValueColors(setting),
         dealt: self.dealtValueColors,
         resolved: this.resolvedRowColors,
         pinned: self.rowColorPins,

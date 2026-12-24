@@ -196,9 +196,10 @@ any attribute you supply. These slots configure it:
 - `rows.color` on the display takes one of those column names and tints the
   per-sample rows by that attribute, over any color the TSV gives a row. A
   sample's swatch in the **Edit colors/arrangement...** drawer pins that row's
-  color (`rows.colors`) over both. **None** in its **Color by** clears the
-  attribute and restores the TSV's colors, keeping pinned colors; **Reset row
-  order** clears the pins.
+  color (`rows.colors`) over both, and a swatch beside a value, such as one
+  population, recolors that value alone (`rows.color.colors`). **None** in its
+  **Color by** clears the attribute and restores the TSV's colors, keeping
+  pinned colors; **Reset row order** clears the pins.
 - `facet` bands the rows so each value of a column is contiguous: the column's
   name, or `{ "field": …, "sort": [...] }` with the band order. Each band's name
   runs up a strip beside the dendrogram. The bands override your arranged order,

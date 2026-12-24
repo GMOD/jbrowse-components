@@ -4,14 +4,13 @@ import {
   setConf,
 } from '@jbrowse/core/configuration'
 import { rowPaletteColorAt } from '@jbrowse/core/ui/colors'
-import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { rowFilterList } from '@jbrowse/display-kit/rowPredicateConfigSchema'
 import { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
 import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
 import { TreeSidebarMixin } from './TreeSidebarMixin.ts'
-import { liftRowColor, withPair } from './color/rowColorChoice.ts'
+import { liftRowColor, withValueColor } from './color/rowColorChoice.ts'
 import {
   SIDEBAR_HINT_LINE_PX,
   TREE_RESIZE_HANDLE_WIDTH,
@@ -1250,9 +1249,7 @@ describe('a write of the row colors', () => {
     display.setRowColorChannel(liftRowColor({ field: 'name' }))
     display.setRowColorPins(new Map([['b', '#123456']]))
     expect(display.rowColorChoice).toBe('name')
-    expect(
-      Object.fromEntries(pairedColorsOf(display.rowColorSetting.scale)),
-    ).toEqual({ b: '#123456' })
+    expect(display.rowColorSetting.colors).toEqual({ b: '#123456' })
     expect(getConf(display, ['rows', 'colors'])).toEqual({ b: '#123456' })
     expect(getConf(display, ['rows', 'color', 'scale', 'domain'])).toEqual([])
   })
@@ -1311,7 +1308,7 @@ describe('a write of the row colors', () => {
     expect(display.rowColorIsCustom).toBe(false)
     expect(display.rowArrangementIsCustom).toBe(true)
     display.resetRowArrangement()
-    expect(pairedColorsOf(display.rowColorSetting.scale).size).toBe(0)
+    expect(display.rowColorSetting.colors).toEqual({})
     expect(display.resolvedRowColors.size).toBe(3)
   })
 
@@ -1334,7 +1331,7 @@ describe('a choice switch', () => {
   it("returns to an attribute with the config's value colors, the pin standing throughout", () => {
     const display = makeRowDisplay({ rows: { color: 'group' } })
     display.setRowColorChannel(
-      withPair(display.rowColorChannel, 'y', '#abcdef'),
+      withValueColor(display.rowColorChannel, 'y', '#abcdef'),
     )
     display.setRowColorPins(new Map([['a', '#123456']]))
     display.setRowColorChoice('letter')

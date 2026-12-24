@@ -6,6 +6,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import { compareStructural } from 'mobx'
 
 import {
+  liftRowColor,
   rowColorMembers,
   rowColorResetTarget,
   sameRowColor,
@@ -36,6 +37,7 @@ import { leafNames, lengthsOf } from './tree/newick.ts'
 import { buildSpatialIndex } from './tree/spatialIndex.ts'
 
 import type { ClusterProvenance } from './clustering/clusterProvenance.ts'
+import type { RowColorSnapshot } from './color/rowColorChoice.ts'
 import type { RowColorSetting } from './color/rowColors.ts'
 import type { ArrangementMember } from './rows/baseRows.ts'
 import type { RowSortSpec } from './rows/rowSort.ts'
@@ -575,9 +577,10 @@ export function TreeSidebarMixin<S extends Row = Row>() {
          * #action
          * The whole `rows.color` object, as the drawer edits it live.
          */
-        setRowColorChannel(setting: RowColorSetting) {
-          if (!sameRowColor(setting, self.rowColorChannel)) {
-            writeRowColor(setting)
+        setRowColorChannel(setting: RowColorSnapshot) {
+          const next = liftRowColor(setting)
+          if (!sameRowColor(next, self.rowColorChannel)) {
+            writeRowColor(next)
             persist()
           }
         },

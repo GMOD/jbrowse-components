@@ -2,7 +2,6 @@ import { createElement } from 'react'
 
 import { getConf } from '@jbrowse/core/configuration'
 import { rowPaletteColorAt } from '@jbrowse/core/ui/colors'
-import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { exportedY } from '@jbrowse/display-kit/renderDisplaySvg'
 import {
   RowLabelsOverlay,
@@ -341,9 +340,7 @@ test('overlay, density: a dialog edit is kept and paints no strip', async () => 
     color: undefined,
     row: 0,
   })
-  expect(pairedColorsOf(display.rowColorSetting.scale).get('Grain1')).toBe(
-    '#00f',
-  )
+  expect(display.rowColorSetting.colors.Grain1).toBe('#00f')
   expect(display.liveNotices.join('\n')).toContain('one strip')
 })
 

@@ -3,7 +3,7 @@ import { rowsConfigSchema } from '@jbrowse/display-kit/rowsConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { TreeSidebarMixin } from '../TreeSidebarMixin.ts'
-import { liftRowColor } from './rowColorChoice.ts'
+import { liftRowColor, withValueColor } from './rowColorChoice.ts'
 
 // A bare model has no track and so no base; the base is what a reset returns
 // to, so this file stands one in.
@@ -48,10 +48,9 @@ test("one reset returns a value recolor to the base's grey", () => {
     rows: { color: { field: 'group', scale: { unknown: '#ccc' } } },
   })
   expect(display.rowColorIsCustom).toBe(false)
-  display.setRowColorChannel({
-    field: 'group',
-    scale: { domain: ['y'], range: ['#abcdef'], unknown: '#ccc' },
-  })
+  display.setRowColorChannel(
+    withValueColor(display.rowColorChannel, 'y', '#abcdef'),
+  )
   expect(display.rowColorIsCustom).toBe(true)
   expect(colorsOf(display)).toEqual({ a: '#ccc', b: '#abcdef', c: '#ccc' })
 
@@ -59,6 +58,17 @@ test("one reset returns a value recolor to the base's grey", () => {
 
   expect(display.rowColorSetting.scale.unknown).toBe('#ccc')
   expect(colorsOf(display)).toEqual({ a: '#ccc', b: '#ccc', c: '#ccc' })
+  expect(display.rowColorIsCustom).toBe(false)
+})
+
+test('a key order lost from scale.domain is custom, and a reset returns it', () => {
+  const display = makeDisplay({
+    rows: { color: { field: 'group', scale: { domain: ['y', 'x'] } } },
+  })
+  display.setRowColorChannel(liftRowColor('group'))
+  expect(display.rowColorIsCustom).toBe(true)
+  display.resetRowArrangement()
+  expect(display.rowColorChannel.scale.domain).toEqual(['y', 'x'])
   expect(display.rowColorIsCustom).toBe(false)
 })
 

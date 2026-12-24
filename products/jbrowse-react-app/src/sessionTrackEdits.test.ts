@@ -112,7 +112,8 @@ test('a row display on a session track resets to the arrangement it was added wi
   expect(getConf(display, ['rows', 'field'])).toBe('source')
   expect(display.baseRowColorSetting).toEqual({
     field: 'name',
-    scale: { domain: ['a'], range: ['red'] },
+    scale: { domain: [], range: [] },
+    colors: { a: 'red' },
   })
   expect(display.rowArrangementIsCustom).toBe(false)
 

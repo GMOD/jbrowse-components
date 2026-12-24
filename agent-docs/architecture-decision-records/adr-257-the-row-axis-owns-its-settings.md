@@ -23,7 +23,8 @@ so `rows: "source"` would have reset anything folded in.
 Everything about the rows is a member of `rows`: `field`, `sort`, `labels`,
 `colors`, `color`, `kept`, `filter`, `groups`, `step`, `tree`, `axis`.
 
-- **Names.** A plural map is keyed by row name (`labels`, `colors`), a plural
+- **Names.** A plural map is keyed by row name (`labels`, `colors`), or by the
+  channel's values inside one (`color.colors`), a plural
   list is ordered entries (`groups`, `annotations`, `kept`), a singular member
   is a channel or setting, and `axis.*` holds drawing toggles. Same-word pairs
   name each other, and a refused shape points at its sibling.

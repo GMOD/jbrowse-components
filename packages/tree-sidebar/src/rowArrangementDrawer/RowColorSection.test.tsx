@@ -71,18 +71,27 @@ function valueNames() {
     .map(button => button.getAttribute('aria-label'))
 }
 
-test("a value's Automatic removes its pair, moving and recoloring no other value", () => {
+test("a value's Automatic removes its own color, moving and recoloring no other value", () => {
   const display = setup({
-    color: { field: 'group', scale: { domain: ['g2'], range: ['#abcdef'] } },
+    color: { field: 'group', colors: { g2: '#abcdef' } },
   })
   const before = new Map(display.dealtValueColors)
   expect(valueNames()).toEqual(['Color of g1', 'Color of g2', 'Color of g3'])
   fireEvent.click(screen.getByRole('button', { name: 'Color of g2' }))
   fireEvent.click(screen.getByRole('button', { name: 'Automatic' }))
-  expect(display.rowColorChannel.scale.domain).toEqual([])
+  expect(display.rowColorChannel.colors).toEqual({})
   expect(valueNames()).toEqual(['Color of g1', 'Color of g2', 'Color of g3'])
   expect(display.dealtValueColors.get('g1')).toBe(before.get('g1'))
   expect(display.dealtValueColors.get('g3')).toBe(before.get('g3'))
+})
+
+test("a value the config's scale colors offers no Automatic until picked over", () => {
+  const display = setup({
+    color: { field: 'group', scale: { domain: ['g2'], range: ['#abcdef'] } },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Color of g2' }))
+  expect(screen.queryByRole('button', { name: 'Automatic' })).toBeNull()
+  expect(display.dealtValueColors.get('g2')).toBe('#abcdef')
 })
 
 test('the value line names each value once, with no counts and no hand-picked line', () => {

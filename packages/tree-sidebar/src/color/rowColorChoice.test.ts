@@ -4,7 +4,8 @@ import {
   rowColorMembers,
   rowColorResetTarget,
   startingRowColor,
-  withPair,
+  withValueColor,
+  withoutValueColor,
 } from './rowColorChoice.ts'
 
 const lift = liftRowColor
@@ -16,6 +17,7 @@ describe('liftRowColor', () => {
     expect(lift(undefined)).toEqual({
       field: 'name',
       scale: { domain: [], range: [] },
+      colors: {},
     })
   })
 
@@ -23,6 +25,7 @@ describe('liftRowColor', () => {
     expect(lift({ scale: { domain: [1, 2], unknown: null } })).toEqual({
       field: 'name',
       scale: { domain: ['1', '2'], range: [] },
+      colors: {},
     })
   })
 
@@ -55,31 +58,22 @@ describe('rowColorChoiceOf', () => {
   })
 })
 
-describe('withPair', () => {
-  it('replaces a pair in place and appends a new one', () => {
-    const two = lift({
-      field: 'group',
-      scale: { domain: ['a', 'b'], range: ['#f00', '#0f0'] },
-    })
-    expect(withPair(two, 'a', '#00f').scale).toMatchObject({
-      domain: ['a', 'b'],
-      range: ['#00f', '#0f0'],
-    })
-    expect(withPair(two, 'c', '#00f').scale).toMatchObject({
-      domain: ['a', 'b', 'c'],
-      range: ['#f00', '#0f0', '#00f'],
-    })
+describe('withValueColor', () => {
+  const written = lift({
+    field: 'group',
+    scale: { domain: ['b', 'a'], range: ['#f00', '#0f0', '#00f'] },
   })
 
-  it('keeps the spare range entries the unpaired values take', () => {
-    const spares = lift({
-      field: 'population',
-      scale: { range: ['red', 'blue', 'green'] },
-    })
-    expect(withPair(spares, 'EAS', 'black').scale).toMatchObject({
-      domain: ['EAS'],
-      range: ['black', 'red', 'blue', 'green'],
-    })
+  it('sets a value beside the scale, which stays as written', () => {
+    const picked = withValueColor(written, 'c', '#abc')
+    expect(picked).toEqual({ ...written, colors: { c: '#abc' } })
+    expect(withValueColor(picked, 'c', '#def').colors).toEqual({ c: '#def' })
+  })
+
+  it('is undone whole by withoutValueColor', () => {
+    expect(
+      withoutValueColor(withValueColor(written, 'a', '#abc'), 'a'),
+    ).toEqual(written)
   })
 })
 
@@ -194,7 +188,8 @@ describe('rowColorResetTarget', () => {
     expect(settled(base, base)).toBeUndefined()
   })
 
-  it('reads pairs listed in another order as the same', () => {
+  // scale.domain orders the key too, so another order shows.
+  it("returns the base's order of the same pairs", () => {
     const base = {
       field: 'group',
       scale: { domain: ['a', 'b'], range: ['#f00', '#00f'] },
@@ -207,6 +202,14 @@ describe('rowColorResetTarget', () => {
         },
         base,
       ),
-    ).toBeUndefined()
+    ).toEqual(base)
+  })
+
+  it("clears a value's picked color and returns one the base sets", () => {
+    const base = { field: 'group', colors: { a: '#f00' } }
+    expect(
+      settled({ ...base, colors: { a: '#00f', b: '#0f0' } }, base),
+    ).toEqual(base)
+    expect(settled(base, base)).toBeUndefined()
   })
 })

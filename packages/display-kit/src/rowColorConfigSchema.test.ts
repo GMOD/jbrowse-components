@@ -32,6 +32,20 @@ test('rows.color under name refuses scale.domain on a write, pointing at rows.co
   ])
 })
 
+test('rows.color takes colors by value under an attribute, and none under name', () => {
+  const conf = display.create({ displayId: 'colors' })
+  setConf(conf, ['rows', 'color'], { field: 'group', colors: { a: 'red' } })
+  expect(readConfObject(conf, ['rows', 'color', 'colors'])).toEqual({
+    a: 'red',
+  })
+  // the values belong to the field, so another field's write leaves none
+  setConf(conf, ['rows', 'color'], 'tissue')
+  expect(readConfObject(conf, ['rows', 'color', 'colors'])).toEqual({})
+  expect(() => {
+    setConf(conf, ['rows', 'color'], { colors: { a: 'red' } })
+  }).toThrow(/^rows\.color\.colors: .*rows\.colors/)
+})
+
 test('rows.color under name loads without a scale.domain, naming it', () => {
   const spy = jest.spyOn(console, 'warn').mockImplementation(() => {})
   const conf = display.create({

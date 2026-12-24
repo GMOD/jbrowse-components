@@ -84,7 +84,7 @@ export function rowAnnotationScales(
       rows,
       {
         setting,
-        pairs: pairedColorsOf(setting.scale),
+        named: pairedColorsOf(setting.scale),
         dealt,
         resolved: colors,
         pinned: NONE,

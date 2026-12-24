@@ -11,6 +11,7 @@ import { autorun } from 'mobx'
 import { TreeSidebarMixin } from '../TreeSidebarMixin.ts'
 import { ROW_COLUMN_LABEL_LINE_HEIGHT } from '../sidebar/rowLabelsBoxWidth.ts'
 import { SIDEBAR_HINT_LINE_PX } from '../sidebar/treeSidebarGeometry.ts'
+import { withValueColor, withoutValueColor } from './rowColorChoice.ts'
 import { dealValueColors } from './rowColors.ts'
 
 import type { RowBanding } from '../rows/bandRows.ts'
@@ -138,6 +139,73 @@ describe('the entries', () => {
       { value: 'y', label: 'y', color: '#00f' },
       { value: 'x', label: 'x', color: p(0) },
     ])
+  })
+
+  // ADR-298: a pick moves no value in the key and recolors no other.
+  it.each([
+    ['no scale', {}],
+    ['an order', { scale: { domain: ['d', 'c', 'b', 'a'] } }],
+    [
+      'a partly paired order',
+      { scale: { domain: ['d', 'c'], range: ['red'] } },
+    ],
+    [
+      'every value paired',
+      {
+        scale: {
+          domain: ['d', 'c', 'b', 'a'],
+          range: ['red', 'blue', 'green', 'pink'],
+        },
+      },
+    ],
+    ['a palette', { scale: { range: ['red', 'blue'] } }],
+    ['an unknown color', { scale: { domain: ['d'], unknown: '#ccc' } }],
+  ])(
+    'keep their order and colors through a pick over %s, and Automatic',
+    (_, color) => {
+      const display = makeDisplay(
+        { rows: { color: { field: 'group', ...color } } },
+        {
+          rows: ['a', 'b', 'c', 'd'].map(group => ({
+            name: `r${group}`,
+            group,
+          })),
+        },
+      )
+      const before = entriesOf(display).filter(e => e.label !== 'Other')
+      const written = display.rowColorChannel
+      display.setRowColorChannel(withValueColor(written, 'c', '#abcdef'))
+      expect(
+        entriesOf(display).filter(e => e.label !== 'Other' && e.value !== 'c'),
+      ).toEqual(before.filter(e => e.value !== 'c'))
+      expect(entriesOf(display).find(e => e.value === 'c')?.color).toBe(
+        '#abcdef',
+      )
+      const values = entriesOf(display).map(e => e.value)
+      expect(values.filter(v => before.some(e => e.value === v))).toEqual(
+        before.map(e => e.value),
+      )
+      display.setRowColorChannel(
+        withoutValueColor(display.rowColorChannel, 'c'),
+      )
+      expect(display.rowColorChannel).toEqual(written)
+      expect(entriesOf(display).filter(e => e.label !== 'Other')).toEqual(
+        before,
+      )
+    },
+  )
+
+  it('list a value picked in the unknown color by name, not under Other', () => {
+    const display = makeDisplay({
+      rows: {
+        color: {
+          field: 'group',
+          scale: { unknown: '#ccc' },
+          colors: { y: '#ccc' },
+        },
+      },
+    })
+    expect(entriesOf(display).map(e => e.label)).toEqual(['y', 'Other'])
   })
 
   it('list the values sorted, numbers by value, where scale.domain names none', () => {
@@ -762,7 +830,11 @@ describe('a click on an entry', () => {
 test("dealValueColors reads no row by name under unknown: ''", () => {
   const rowsOf = jest.fn(() => [{ name: 'a' }, { name: 'b' }])
   const dealt = dealValueColors(
-    { field: 'name', scale: { domain: ['a'], range: ['#f00'], unknown: '' } },
+    {
+      field: 'name',
+      scale: { domain: [], range: [], unknown: '' },
+      colors: { a: '#f00' },
+    },
     rowsOf,
     true,
   )

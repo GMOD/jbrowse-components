@@ -17,11 +17,12 @@ const PINNED_VALUE = '\u0000pinned:'
 
 /**
  * What the row color key reads: the setting (`rows.color` with the pins
- * folded in under `name`), the pins themselves, and the colors it resolved.
+ * folded in under `name`), the values it names a color for
+ * (`namedValueColors`), the pins themselves, and the colors it resolved.
  */
 export interface RowColorKeyInputs {
   setting: RowColorSetting
-  pairs: ReadonlyMap<string, string>
+  named: ReadonlyMap<string, string>
   dealt: ReadonlyMap<string, string>
   resolved: ReadonlyMap<string, string>
   pinned: ReadonlyMap<string, string>
@@ -60,7 +61,7 @@ export function rowColorKeyValue(row: Row, key: RowColorKeyInputs) {
       ? undefined
       : value === ''
         ? NO_VALUE
-        : color === unknown && !key.pairs.has(value)
+        : color === unknown && !key.named.has(value)
           ? OTHER_VALUE
           : value
 }

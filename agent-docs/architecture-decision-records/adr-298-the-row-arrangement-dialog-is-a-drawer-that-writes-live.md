@@ -188,7 +188,9 @@ The section answers each confusion the reviews found:
   hand-picked, its picker's Automatic unpins it, and Reset clears every pin.
   ADR-257 stands.
 - **`PopoverPicker` offers Automatic on a set color**: on a row swatch it
-  unpins the row, on a value swatch it drops the pair. The row ⋮ menu's
+  unpins the row, on a value swatch it drops the value's `rows.color.colors`
+  entry, so the value returns to what the scale gives it, a config's own pair
+  included. The row ⋮ menu's
   "Automatic color", both Clear buttons and the hint lines go. Amends
   [ADR-164](adr-164-the-arrangement-dialog-shows-the-row-color-object.md)
   for the Clear buttons.
@@ -201,10 +203,17 @@ The section answers each confusion the reviews found:
   its rows draw in (the wiggle's `uncoloredRowColor`: the grey beside dealt
   colors in a shared panel, else the plot color), so its picker opens on that
   color. Amends ADR-209 and ADR-164 for Other None.
-- **Values keep the order the source first lists them**, and the deal cursor
-  counts a paired value's turn too (`dealRowColors`), so a pick neither moves
-  a value nor recolors the others, in the list, the key or a pinned row under
-  the subtrack option. Amends
+- **A value's pick is an entry of `rows.color.colors`, beside the scale**, as a
+  row's is one of `rows.colors`. It was first written as a `scale.domain` and
+  `range` pair, but `domain` also orders the key, so a pick moved its value to
+  the front and dropped the config's order. The scale stays as its author wrote
+  it, and "Reset to defaults" compares it whole, `domain` order included. Not
+  on `rows.annotations`, which no control edits.
+- **The value list keeps the order the source first lists them**, the key runs
+  by `scale.domain` and then sorted, and the deal cursor counts a named value's
+  turn too (`dealValueColors`), so a pick neither moves a value nor recolors
+  the others, in the list, the key or a pinned row under the subtrack option.
+  Amends
   [ADR-160](adr-160-a-rows-color-is-one-categorical-channel-on-the-row-axis.md).
 - **The wiggle plot color is stated, both ways.** Where subtrack colors paint,
   the Plot line still shows, says "row colors paint the plot; a pick here
@@ -238,5 +247,7 @@ The section answers each confusion the reviews found:
 | Facet chips over the table for value filters (ADR-271's shape) | A filter on the column header sits apart from Color by, so it is never stranded under None |
 | A Revert button | A snapshot retaken on every re-target meant nothing stable; Reset to defaults and Ctrl+Z cover it |
 | A per-choice memory of value colors | Invisible state that undo left stale; switching back and forth is rare enough for Ctrl+Z |
+| A value's pick with dealt colors written ahead of it, or `''` holding their places in `range` | Automatic would leave the dealt colors behind, and a color list refuses `''` |
+| `rows.color.colors` as the one way to color a value, `scale.range` a palette alone | Every config that pairs would recolor, and `encoding.color.scale` still pairs |
 | Keeping the confirm before a reorder drops a cluster tree | The right-click sort drops it silently; a snackbar with Undo says so everywhere |
 | Drag to reorder rows | Sort by, Move to top and Move to bottom cover it in a table that also filters |

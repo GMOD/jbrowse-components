@@ -1,8 +1,10 @@
-import { dealRowColors } from '@jbrowse/display-kit/colorConfigSchema'
+import {
+  dealRowColors,
+  pairedColorsOf,
+} from '@jbrowse/display-kit/colorConfigSchema'
 
 import { otherName } from '../rows/arrangeRows.ts'
 import { rowFieldValue } from '../rows/rowFields.ts'
-import { withPairs } from './rowColorChoice.ts'
 
 import type { RowAlias } from '../rows/arrangeRows.ts'
 import type { Row } from '../types.ts'
@@ -16,26 +18,35 @@ export interface RowColorScaleSetting {
 
 /**
  * The `rows.color` object as read: the row field whose values take the
- * colors, `name` for the rows themselves, and its `scale`. Under `name`,
- * `withPinnedColors` folds `rows.colors` in as the scale's pairs, which is
- * the one shape every rule here reads.
+ * colors, `name` for the rows themselves, its `scale`, and `colors`, the
+ * color set on a value over whatever the scale gives it. Under `name`,
+ * `withPinnedColors` folds `rows.colors` in as `colors`, which is the one
+ * shape every rule here reads.
  */
 export interface RowColorSetting {
   field: string
   scale: RowColorScaleSetting
+  colors: Readonly<Record<string, string>>
+}
+
+/** The values `setting` names a color for: the scale's pairs, `colors` over them. */
+export function namedValueColors({
+  scale,
+  colors,
+}: RowColorSetting): ReadonlyMap<string, string> {
+  return new Map([...pairedColorsOf(scale), ...Object.entries(colors)])
 }
 
 /**
- * `channel`, `rows.color`, with `pinned`, `rows.colors`, as its pairs under
- * `name`, ahead of the palette `scale.range` deals the other rows; under an
- * attribute the pins sit on top (`resolveRowColors`) and `channel` stands.
+ * `channel`, `rows.color`, with `pinned`, `rows.colors`, as its `colors` under
+ * `name`, over the palette `scale.range` deals the rows; under an attribute the pins sit on top (`resolveRowColors`) and `channel` stands.
  */
 export function withPinnedColors(
   channel: RowColorSetting,
   pinned: ReadonlyMap<string, string>,
 ): RowColorSetting {
   return channel.field === 'name' && pinned.size > 0
-    ? withPairs(channel, pinned)
+    ? { ...channel, colors: Object.fromEntries(pinned) }
     : channel
 }
 
@@ -73,13 +84,14 @@ const NONE: ReadonlyMap<string, string> = new Map()
 
 /**
  * The color `setting` gives each value of its field over `rowsOf()`, the
- * rows in source order: its pairs, and the row palette dealt over the
- * rest by `dealRowColors`. A field's values deal always, first seen
- * first, except the empty value, which takes a color only from a pair: a row
+ * rows in source order: its `colors`, then its scale's pairs, and the row
+ * palette dealt over the rest by `dealRowColors`, where a value `colors` names
+ * still spends its turn, so setting one recolors no other. A field's values deal always, first seen
+ * first, except the empty value, which takes a color only by name: a row
  * with no value is missing, not a category, as ggplot's `na.value`. A row name
  * deals only while `namesDeal` or a `scale.unknown` stands in for the palette, and
  * a row with its own color takes no turn. None for a field no row
- * carries. Reads no row where only the pairs paint, so a reorder deals nothing
+ * carries. Reads no row where only named colors paint, so a reorder deals nothing
  * again. `declared` lists values of a field the config states, which
  * take their turns first, loaded or not. `deck` deals in the row palette's
  * place.
@@ -91,27 +103,33 @@ export function dealValueColors(
   declared: readonly string[] = [],
   deck?: (position: number) => string,
 ): ReadonlyMap<string, string> {
-  const { field, scale } = setting
+  const { field, scale, colors } = setting
   const { unknown } = scale
+  const withColors = (dealt: ReadonlyMap<string, string>) =>
+    new Map([...dealt, ...Object.entries(colors)])
   if (field === 'name') {
-    return dealRowColors(
-      unknown !== '' && (namesDeal || unknown !== undefined)
-        ? rowsOf()
-            .filter(row => row.color === undefined)
-            .map(row => row.name)
-        : [],
-      scale,
-      deck,
+    return withColors(
+      dealRowColors(
+        unknown !== '' && (namesDeal || unknown !== undefined)
+          ? rowsOf()
+              .filter(row => row.color === undefined)
+              .map(row => row.name)
+          : [],
+        scale,
+        deck,
+      ),
     )
   }
   const rows = rowsOf()
   return rows.some(row => Object.hasOwn(row, field))
-    ? dealRowColors(
-        [...declared, ...rows.map(row => rowFieldValue(row, field))].filter(
-          value => value !== '',
+    ? withColors(
+        dealRowColors(
+          [...declared, ...rows.map(row => rowFieldValue(row, field))].filter(
+            value => value !== '',
+          ),
+          scale,
+          deck,
         ),
-        scale,
-        deck,
       )
     : NONE
 }
