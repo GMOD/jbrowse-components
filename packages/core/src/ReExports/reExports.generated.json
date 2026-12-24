@@ -4319,6 +4319,7 @@
     "@jbrowse/core/util/TimeTraveller": {
       "package": "@jbrowse/core",
       "names": [
+        "amendStep",
         "default",
         "recordStep"
       ],
@@ -6177,6 +6178,7 @@
         "lineMarkOf",
         "lineStepMark",
         "linkApex",
+        "linkApexes",
         "linkFeet",
         "linkInstance",
         "linkLabelAnchor",
