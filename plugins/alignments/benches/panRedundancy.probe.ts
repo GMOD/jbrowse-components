@@ -2,9 +2,10 @@
 //
 //   node --experimental-transform-types plugins/alignments/benches/panRedundancy.probe.ts --only=1000x.shortread.bam
 //
-// @gmod/bam keys its parsed-chunk cache on the MERGED chunk's virtual-offset
-// span, and the merge is query-dependent, so two overlapping queries over the
-// same bytes can parse them twice (@gmod/bam ADR 0019).
+// Before 10.3.2, @gmod/bam keyed its parsed-chunk cache on the MERGED chunk's
+// virtual-offset span, and the merge is query-dependent, so two overlapping
+// queries over the same bytes could parse them twice (@gmod/bam ADR 0019). It
+// now keys on a fixed partition of the index (ADR 0024).
 //
 // This measures it from the consumer side, with no library patch: step a window
 // across the contig the way a user pans, and instrument the FileHandle so every
