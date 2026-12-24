@@ -74,3 +74,41 @@ test('a first row of column names with no # is the header, not a row', () => {
     parseBedBuffer(enc(bed)).rowSet.rows.map(r => r.cellData),
   ).toMatchObject([{ refName: 'chr1', start: 100, sample: 'tumor' }])
 })
+
+test("columns 4 to 6 take the header's names, and the feature keeps BED's", () => {
+  const bed = [
+    '#chrom\tstart\tend\tgene\tpvalue\tstrand\ttissue',
+    'chr1\t100\t250\tBRCA1\t0.5\t-\tbreast',
+  ].join('\n')
+  expect(columnNames(bed)).toEqual([
+    'refName',
+    'start',
+    'end',
+    'gene',
+    'pvalue',
+    'strand',
+    'tissue',
+  ])
+  const { cellData, feature } = firstRow(bed)
+  expect(cellData).toEqual({
+    refName: 'chr1',
+    start: 100,
+    end: 250,
+    gene: 'BRCA1',
+    pvalue: 0.5,
+    strand: '-',
+    tissue: 'breast',
+  })
+  expect(feature).toMatchObject({ name: 'BRCA1', score: 0.5, strand: -1 })
+})
+
+test('a fourth column headed score is that number', () => {
+  const bed = '#chrom\tstart\tend\tscore\nchr1\t100\t250\t7\n'
+  expect(columnNames(bed)).toEqual(['refName', 'start', 'end', 'score'])
+  expect(firstRow(bed).cellData).toMatchObject({ score: 7 })
+})
+
+test('a header naming two columns alike leaves columns 4 to 6 as BED names them', () => {
+  const bed = ['#chrom\tstart\tend\tid\tid', 'chr1\t100\t250\tf1\t7'].join('\n')
+  expect(columnNames(bed).slice(3)).toEqual(['name', 'score'])
+})

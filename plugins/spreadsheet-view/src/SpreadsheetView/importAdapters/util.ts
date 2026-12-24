@@ -6,18 +6,13 @@ import {
 import { isNumber } from './isNumber.ts'
 
 function parseExtraColNames(
-  lastHeaderLine: string | undefined,
+  headerNames: string[],
   coreColCount: number,
   numExtraColumns: number,
 ) {
   // field_N names whatever the header leaves unnamed: a leading provenance
   // comment can pass for a header that names none
-  const named =
-    lastHeaderLine
-      ?.replace(/^#/, '')
-      .split('\t')
-      .slice(coreColCount)
-      .map(t => t.trim()) ?? []
+  const named = headerNames.slice(coreColCount)
   return Array.from(
     { length: Math.max(numExtraColumns, named.length) },
     (_v, i) => named[i] || `field_${i}`,
@@ -74,13 +69,23 @@ export function computeBedColumns(lines: string[], coreColumns: string[]) {
     lines
       .slice(0, firstDataLine === -1 ? lines.length : firstDataLine)
       .findLast(line => line.startsWith('#'))
+  const headerNames =
+    lastHeaderLine
+      ?.replace(/^#/, '')
+      .split('\t')
+      .map(t => t.trim()) ?? []
   const fieldCount = rest[0]?.split('\t').length
   const numExtraColumns = Math.max(0, (fieldCount ?? 0) - coreColumns.length)
   const extraNames = parseExtraColNames(
-    lastHeaderLine,
+    headerNames,
     coreColumns.length,
     numExtraColumns,
   )
   const names = [...coreColumns.slice(0, fieldCount), ...extraNames]
-  return { rest, extraNames, columns: names.map(name => ({ name })) }
+  return {
+    rest,
+    extraNames,
+    headerNames,
+    columns: names.map(name => ({ name })),
+  }
 }
