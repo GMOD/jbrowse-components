@@ -3802,7 +3802,7 @@ describe('showsWholeChromosome', () => {
     expect(makeView(volvoxDisplayedRegions).showsWholeChromosome).toBe(false)
   })
 
-  test('cytobands show only on a chromosome the file has bands for', () => {
+  test('cytobands show only on a chromosome the file has a stained band for', () => {
     const { Session, LinearGenomeModel } = initialize()
     const session = Session.create({ configuration: {} })
     const model = session.setView(
@@ -3810,9 +3810,10 @@ describe('showsWholeChromosome', () => {
     )
     model.setWidth(800)
     model.setDisplayedRegions([volvoxDisplayedRegions[0]!])
-    session.assemblyManager
-      .get('volvox')!
-      .setCytobands([{ refName: 'ctgB', start: 0, end: 6079, stain: 'gneg' }])
+    session.assemblyManager.get('volvox')!.setCytobands([
+      { refName: 'ctgA', start: 0, end: 50001, stain: 'gneg' },
+      { refName: 'ctgB', start: 0, end: 6079, stain: 'gpos50' },
+    ])
     model.setShowCytobands(true)
     expect(model.canShowCytobands).toBe(false)
     expect(model.cytobandOffset).toBe(0)

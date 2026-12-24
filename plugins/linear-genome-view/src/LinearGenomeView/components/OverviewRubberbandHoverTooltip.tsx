@@ -36,9 +36,7 @@ const OverviewRubberbandHoverTooltip = observer(
         viewWidth={overview.width}
         stickyTop={undefined}
       >
-        {[stringify(bp), cytoband?.name, cytoband?.stain]
-          .filter(Boolean)
-          .join(' ')}
+        {[stringify(bp), cytoband?.name].filter(Boolean).join(' ')}
       </GuideLabel>
     )
   },

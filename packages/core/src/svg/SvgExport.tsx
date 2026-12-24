@@ -160,6 +160,7 @@ export function SvgClipRect({
   y = 0,
   width,
   height,
+  rx,
   children,
 }: {
   // may contain config data (a trackId, a refName-bearing block key). Pass it
@@ -175,6 +176,8 @@ export function SvgClipRect({
   y?: number
   width: number
   height: number
+  // corner radius
+  rx?: number
   children: React.ReactNode
 }) {
   const safeId = svgSafeId(id)
@@ -182,7 +185,7 @@ export function SvgClipRect({
     <>
       <defs>
         <clipPath id={safeId}>
-          <rect x={x} y={y} width={width} height={height} />
+          <rect x={x} y={y} width={width} height={height} rx={rx} />
         </clipPath>
       </defs>
       <g clipPath={`url(#${safeId})`}>{children}</g>

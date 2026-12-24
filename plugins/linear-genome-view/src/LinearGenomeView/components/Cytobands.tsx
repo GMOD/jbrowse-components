@@ -1,3 +1,6 @@
+import { useId } from 'react'
+
+import { SvgClipRect } from '@jbrowse/core/svg/SvgExport'
 import { getFillProps } from '@jbrowse/core/util'
 import { layoutBpToPx } from '@jbrowse/core/util/Base1DUtils'
 import { UNIVERSAL_FIELD_PRESETS } from '@jbrowse/core/util/colorScale'
@@ -8,26 +11,6 @@ import { HEADER_OVERVIEW_HEIGHT } from '../consts.ts'
 import type { Cytoband } from '@jbrowse/core/assemblyManager/assembly'
 import type { ViewLayout } from '@jbrowse/core/util/Base1DUtils'
 import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
-
-function rightRoundedRect(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  return `M${x},${y}h${width - radius}a${radius},${radius} 0 0 1 ${radius},${radius}v${height - 2 * radius}a${radius},${radius} 0 0 1 ${-radius},${radius}h${radius - width}z`
-}
-
-function leftRoundedRect(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  return `M${x + radius},${y}h${width - radius}v${height}h${radius - width}a${radius},${radius} 0 0 1 ${-radius},${-radius}v${2 * radius - height}a${radius},${radius} 0 0 1 ${radius},${-radius}z`
-}
 
 function triangleRight(x: number, y: number, width: number, height: number) {
   return [
@@ -42,6 +25,16 @@ function triangleLeft(x: number, y: number, width: number, height: number) {
     [x, y + height / 2],
     [x + width, y],
     [x + width, y + height],
+  ].toString()
+}
+
+// a centromere given as one row, not a row per arm
+function hourglass(x: number, y: number, width: number, height: number) {
+  return [
+    [x, y],
+    [x + width, y + height],
+    [x + width, y],
+    [x, y + height],
   ].toString()
 }
 
@@ -75,6 +68,8 @@ function layoutBands(
 ) {
   const { displayedRegionIndex, reversed } = block
   const firstAcenIdx = cytobands.findIndex(({ stain }) => stain === 'acen')
+  const oneAcen =
+    cytobands.findLastIndex(({ stain }) => stain === 'acen') === firstAcenIdx
   const colors = bandColors(cytobands)
   return cytobands
     .map((band, index) => {
@@ -91,9 +86,15 @@ function layoutBands(
             color: colors[index]!,
             left: Math.min(s, e),
             width: Math.abs(e - s),
-            isAcen: stain === 'acen',
-            // eslint-disable-next-line unicorn/no-chained-comparison -- parenthesised XOR, not `a === b !== c`
-            pointsRight: (index === firstAcenIdx) !== reversed,
+            acenShape:
+              stain === 'acen'
+                ? oneAcen
+                  ? hourglass
+                  : // eslint-disable-next-line unicorn/no-chained-comparison -- parenthesised XOR, not `a === b !== c`
+                    (index === firstAcenIdx) !== reversed
+                    ? triangleRight
+                    : triangleLeft
+                : undefined,
           }
         : undefined
     })
@@ -101,56 +102,55 @@ function layoutBands(
 }
 
 const Cytobands = observer(function Cytobands({
+  id,
   overview,
   block,
   cytobands,
 }: {
+  // names the clip that rounds the chromosome's ends. An export passes the
+  // view's `svgNodeId` so it saves the same bytes each time; on screen that
+  // repeats between embedded views, and the React id does not
+  id?: string
   overview: ViewLayout
   cytobands: Cytoband[]
   block: ContentBlock
 }) {
-  const { offsetPx, reversed } = block
+  const reactId = useId()
   const h = HEADER_OVERVIEW_HEIGHT
   const bands = layoutBands(cytobands, overview, block)
-  const lcap = reversed ? bands.length - 1 : 0
-  const rcap = reversed ? 0 : bands.length - 1
+  const left = Math.min(...bands.map(b => b.left))
+  const right = Math.max(...bands.map(b => b.left + b.width))
 
-  return (
-    <g transform={`translate(-${offsetPx})`}>
-      {bands.map(({ key, color, left, width, isAcen, pointsRight }, index) => {
-        if (isAcen) {
-          const triangle = pointsRight ? triangleRight : triangleLeft
-          return (
+  return bands.length ? (
+    <g transform={`translate(-${block.offsetPx})`}>
+      <SvgClipRect
+        id={id ?? reactId}
+        x={left}
+        width={right - left}
+        height={h}
+        rx={8}
+      >
+        {bands.map(({ key, color, left, width, acenShape }) =>
+          acenShape ? (
             <polygon
               key={key}
-              points={triangle(left, 0, width, h)}
+              points={acenShape(left, 0, width, h)}
               {...getFillProps(color)}
             />
-          )
-        }
-        if (index === lcap || index === rcap) {
-          const rect = index === lcap ? leftRoundedRect : rightRoundedRect
-          return (
-            <path
+          ) : (
+            <rect
               key={key}
-              d={rect(left, 0, width, h, 8)}
+              x={left}
+              y={0}
+              width={width}
+              height={h}
               {...getFillProps(color)}
             />
-          )
-        }
-        return (
-          <rect
-            key={key}
-            x={left}
-            y={0}
-            width={width}
-            height={h}
-            {...getFillProps(color)}
-          />
-        )
-      })}
+          ),
+        )}
+      </SvgClipRect>
     </g>
-  )
+  ) : null
 })
 
 export default Cytobands

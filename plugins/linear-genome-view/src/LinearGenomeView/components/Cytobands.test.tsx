@@ -99,3 +99,78 @@ test('bands are clipped to their own block, not drawn in every block', () => {
     ]),
   ).toEqual([[{ apex: 480, dir: '>' }], []])
 })
+
+function renderChromosome(bands: Omit<Cytoband, 'refName'>[], end: number) {
+  const region = {
+    assemblyName: 'a',
+    refName: '1',
+    start: 0,
+    end,
+    reversed: false,
+  }
+  return render(
+    <svg>
+      <Cytobands
+        overview={createOverviewLayout({
+          displayedRegions: [region],
+          width: 800,
+        })}
+        cytobands={bands.map(b => ({ refName: '1', ...b }))}
+        block={{
+          ...region,
+          type: 'ContentBlock',
+          key: '0',
+          displayedRegionIndex: 0,
+          offsetPx: 0,
+          widthPx: 800,
+        }}
+      />
+    </svg>,
+  ).container
+}
+
+test('a centromere given as one row draws both halves', () => {
+  const container = renderChromosome(
+    [
+      { start: 0, end: 400, stain: 'gneg' },
+      { start: 400, end: 500, stain: 'acen' },
+      { start: 500, end: 1000, stain: 'gneg' },
+    ],
+    1000,
+  )
+  expect(
+    [...container.querySelectorAll('polygon')].map(p =>
+      p.getAttribute('points'),
+    ),
+  ).toEqual(['320,0,400,20,400,0,320,20'])
+})
+
+test('the rounded ends span the bands, whatever order the file lists them in', () => {
+  const container = renderChromosome(
+    [
+      { start: 20, end: 900, stain: 'gpos50' },
+      { start: 900, end: 950, stain: 'gneg' },
+      { start: 10, end: 20, stain: 'gneg' },
+    ],
+    1000,
+  )
+  const clip = container.querySelector('clipPath rect')!
+  expect(
+    ['x', 'width', 'rx'].map(name => Number(clip.getAttribute(name))),
+  ).toEqual([8, 752, 8])
+})
+
+test('two strips on one page each clip to their own ends', () => {
+  const clips = [500, 1000].map(end => {
+    const container = renderChromosome(
+      [{ start: 0, end, stain: 'gpos50' }],
+      1000,
+    )
+    const id = container.querySelector('clipPath')!.id
+    expect(
+      container.querySelector('g[clip-path]')!.getAttribute('clip-path'),
+    ).toBe(`url(#${id})`)
+    return id
+  })
+  expect(new Set(clips).size).toBe(2)
+})

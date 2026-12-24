@@ -1,4 +1,5 @@
 import {
+  UNIVERSAL_FIELD_PRESETS,
   colorNotices,
   colorProblems,
   fieldScaleOf,
@@ -101,6 +102,12 @@ test("strand's universal preset sits under every display's own table", () => {
   ).toEqual([])
   const own = { strand: { scale: { type: 'ordinal' } } } as const
   expect(withPreset({ field: 'strand' }, own)).toEqual({ field: 'strand' })
+})
+
+test("rat's bare gpos stain is as black as gpos100", () => {
+  const { domain, range } = UNIVERSAL_FIELD_PRESETS.gieStain.scale
+  expect(range).toHaveLength(domain.length)
+  expect(range[domain.indexOf('gpos')]).toBe(range[domain.indexOf('gpos100')])
 })
 
 test("a written domain takes none of an ordinal preset's range or names", () => {

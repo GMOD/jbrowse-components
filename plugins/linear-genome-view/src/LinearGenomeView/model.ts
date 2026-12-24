@@ -1920,7 +1920,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #getter
-       * an ideogram only reads correctly against an entire chromosome that has bands
+       * an ideogram only reads correctly against an entire chromosome that has
+       * bands; UCSC files give every other sequence one placeholder `gneg` row
        */
       get canShowCytobands() {
         const region = self.displayedRegions[0]
@@ -1930,7 +1931,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
           cytobandsFor(
             getSession(self).assemblyManager.get(region.assemblyName),
             region.refName,
-          ).length > 0
+          ).some(({ stain }) => stain !== 'gneg')
         )
       },
       /**

@@ -1,3 +1,4 @@
+import { svgNodeId } from '@jbrowse/core/svg/svgId'
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { getSession, stripAlpha } from '@jbrowse/core/util'
 import {
@@ -39,6 +40,7 @@ export function CytobandOverview({
   return block && span ? (
     <g transform={`translate(0 ${y})`}>
       <Cytobands
+        id={`cytobands-${svgNodeId(model)}`}
         overview={overview}
         cytobands={cytobandsFor(
           getSession(model).assemblyManager.get(block.assemblyName),
