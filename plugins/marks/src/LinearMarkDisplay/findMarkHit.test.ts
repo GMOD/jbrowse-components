@@ -787,7 +787,7 @@ test("a far foot off screen on another assembly's displayed contig prints that a
   expect(hit).toMatchObject({ refName: 'ctgA', x2RefName: 'scaffold1' })
 })
 
-test('a block of a spliced feature answers as the feature, the same hit across its blocks', () => {
+test('a block of a spliced feature answers as the feature, a hit of its own on each block', () => {
   const span = (x: number[], x2: number[], root: number[]): StoredLayer => ({
     count: x.length,
     skipped: 0,
@@ -824,8 +824,11 @@ test('a block of a spliced feature answers as the feature, the same hit across i
     )!
   const first = at(50)
   expect(first).toMatchObject({ markIndex: 1, root: 5, start: 0, end: 400 })
-  expect(sameMarkHit(first, at(350))).toBe(true)
-  expect(sameMarkHit(first, at(550))).toBe(false)
+  // the box reads its color and value rows off the block, so a stored hover
+  // moves with the pointer
+  expect(at(350)).toMatchObject({ root: 5, start: 0, end: 400 })
+  expect(sameMarkHit(first, at(350))).toBe(false)
+  expect(sameMarkHit(first, at(60))).toBe(true)
   expect(at(750)).toMatchObject({ start: 700, end: 800 })
   expect(at(750).root).toBeUndefined()
 })

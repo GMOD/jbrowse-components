@@ -1,7 +1,11 @@
 import { NO_VALUE_ABGR } from '@jbrowse/core/util/markEncoding'
 import { SHAPE_CODES } from '@jbrowse/core/util/shapeNames'
 import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
-import { LINK_ELSEWHERE, LINK_NO_REGION } from '@jbrowse/render-core/marks'
+import {
+  LINK_ELSEWHERE,
+  LINK_NO_REGION,
+  RAMP_NO_VALUE_BITS,
+} from '@jbrowse/render-core/marks'
 
 import { regionsKeyOnScreen } from './keyOnScreen.ts'
 
@@ -129,6 +133,42 @@ test("a shape's entries key by the glyph drawn on screen", () => {
   expect(region!.layers[0]!.shapeScale!.entries.map(e => e.value)).toEqual([
     '1',
   ])
+})
+
+test('a number lane keys its no-value and not-a-number rows only where they show', () => {
+  const bits = (n: number) => new Float32Array(Uint32Array.of(n).buffer)[0]!
+  const missing = bits(RAMP_NO_VALUE_BITS)
+  const data = (values: number[]) =>
+    layer(
+      [
+        [1500, 1600],
+        [100, 200],
+      ],
+      [],
+      {
+        color: undefined,
+        colorValue: Float32Array.from(values),
+        scale: {
+          kind: 'threshold',
+          field: 'score',
+          domain: ['5'],
+          missing: true,
+          notNumber: true,
+        },
+      },
+    )
+  const keyOf = (values: number[]) =>
+    regionsKeyOnScreen(new Map([[0, { layers: [data(values)] }]]), windows)[0]!
+      .layers[0]!.scale
+  expect(keyOf([3, missing])).toMatchObject({
+    missing: false,
+    notNumber: false,
+  })
+  expect(keyOf([missing, 3])).toMatchObject({ missing: true, notNumber: false })
+  expect(keyOf([Number.NaN, missing])).toMatchObject({
+    missing: false,
+    notNumber: true,
+  })
 })
 
 test('a ramp keeps its extent, and its no-value row only where it shows', () => {

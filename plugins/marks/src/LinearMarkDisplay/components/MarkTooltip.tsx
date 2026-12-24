@@ -83,7 +83,7 @@ function colorRow(
             : categoryLabel(section, color)
           : Number.isNaN(colorValue)
             ? row?.label
-            : `${toP(colorValue, 4)}${row ? ` (${row.label})` : ''}`,
+            : `${toP(colorValue)}${row ? ` (${row.label})` : ''}`,
       swatch: row?.color ? { color: row.color } : swatch,
     }
   }
@@ -136,7 +136,7 @@ function strokeWidthRow(
     : {
         channel: 'strokeWidth',
         field: channelName(field),
-        value: Number.isNaN(size) ? NO_VALUE_LABEL : toP(size, 4),
+        value: Number.isNaN(size) ? NO_VALUE_LABEL : toP(size),
       }
 }
 
@@ -186,7 +186,7 @@ function markTooltipRows(
       ? {
           channel: 'y',
           field: channelName(encoding.y),
-          value: toP(y, 4),
+          value: toP(y),
         }
       : undefined,
     colorRow(hit, encoding, sections),

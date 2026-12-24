@@ -912,16 +912,21 @@ export function stateModelFactory(
         },
         /**
          * #action
-         * Hide a key row's categories, or show them all again where any is
-         * hidden: `field` the color's, `''` under an identity color.
+         * Hide a key row's categories, or show them again where every one is
+         * hidden, as the key strikes the row through: `field` the color's,
+         * `''` under an identity color.
          */
         toggleCategory(field: string, values: readonly string[]) {
           const hidden = self.hiddenCategories ?? []
-          const named = (h: HiddenCategory) =>
-            h.field === field && values.includes(h.value)
-          const next = hidden.some(named)
-            ? hidden.filter(h => !named(h))
-            : [...hidden, ...values.map(value => ({ field, value }))]
+          const own = new Set(
+            hidden.filter(h => h.field === field).map(h => h.value),
+          )
+          const rest = hidden.filter(
+            h => h.field !== field || !values.includes(h.value),
+          )
+          const next = values.every(value => own.has(value))
+            ? rest
+            : [...rest, ...values.map(value => ({ field, value }))]
           self.hiddenCategories = next.length > 0 ? next : undefined
         },
         /**

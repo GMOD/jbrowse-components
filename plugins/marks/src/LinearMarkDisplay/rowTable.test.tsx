@@ -555,6 +555,19 @@ test('hiding a key category drops its spans from the plot and the hover, and fet
   expect(display.hiddenCategories).toBeUndefined()
 })
 
+// A row naming several values, `unknown`'s Other, gains one as a region loads.
+test('a key row with some of its categories hidden hides the rest, then shows them all', () => {
+  const display = loaded({ rows: 'source' }, TISSUE_RECTS)
+  const hidden = () => display.hiddenCategories?.map(h => h.value)
+  display.toggleCategory('tissue', ['liver'])
+
+  display.toggleCategory('tissue', ['liver', 'brain'])
+  expect(hidden()).toEqual(['liver', 'brain'])
+
+  display.toggleCategory('tissue', ['liver', 'brain'])
+  expect(hidden()).toBeUndefined()
+})
+
 test('a hidden category leaves the matrix the rows cluster on', async () => {
   const display = loaded({ rows: 'source' }, TISSUE_RECTS)
   const hidden = async () =>

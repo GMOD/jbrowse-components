@@ -333,13 +333,12 @@ export function currentMarkHit(
     : undefined
 }
 
-/** Whether two hits are one instance, or two instances of one feature. */
+/** Whether two hits are one instance, whose values the hover box prints. */
 export function sameMarkHit(a: MarkHitInfo, b: MarkHitInfo) {
   return (
     a.regionIndex === b.regionIndex &&
     a.request === b.request &&
-    (a.root !== undefined
-      ? a.root === b.root
-      : a.markIndex === b.markIndex && a.instance === b.instance)
+    a.markIndex === b.markIndex &&
+    a.instance === b.instance
   )
 }
