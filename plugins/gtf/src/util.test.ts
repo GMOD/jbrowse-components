@@ -502,3 +502,40 @@ test('a gene takes the attributes of its gene line', () => {
   })
   expect(gene!.subfeatures).toHaveLength(2)
 })
+
+test('a gene line carrying a transcript_id is the gene, not a transcript of it', () => {
+  // GENCODE v19 and vM1
+  const [gene, ...rest] = genes([
+    'chr1\tHAVANA\tgene\t100\t900\t.\t+\t.\tgene_id "G1"; transcript_id "G1"; gene_name "ABC"; level 2;',
+    'chr1\tHAVANA\ttranscript\t100\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t1"; gene_name "ABC";',
+    'chr1\tHAVANA\texon\t100\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t1"; gene_name "ABC";',
+  ])
+  expect(rest).toEqual([])
+  expect(gene).toMatchObject({ name: 'ABC', level: '2', start: 99, end: 900 })
+  expect(gene!.subfeatures!.map(f => f.name)).toEqual(['t1'])
+})
+
+test.each(['mRNA', 'ncRNA', 'tRNA', 'miRNA', 'pseudogene'])(
+  "FlyBase's %s line is the transcript, wherever it sorts among its exons",
+  type => {
+    const attrs = 'gene_id "FBgn1"; transcript_id "FBtr1";'
+    const row = `chr1\tFlyBase\t${type}\t100\t900\t.\t+\t.\t${attrs}`
+    const exons = [
+      `chr1\tFlyBase\texon\t100\t200\t.\t+\t.\t${attrs}`,
+      `chr1\tFlyBase\texon\t800\t900\t.\t+\t.\t${attrs}`,
+    ]
+    for (const lines of [
+      [row, ...exons],
+      [...exons, row],
+    ]) {
+      const [gene, ...rest] = genes(lines)
+      expect(rest).toEqual([])
+      expect(gene!.type).toBe('gene')
+      expect(gene!.subfeatures!.map(f => f.type)).toEqual([type])
+      expect(gene!.subfeatures![0]!.subfeatures!.map(f => f.type)).toEqual([
+        'exon',
+        'exon',
+      ])
+    }
+  },
+)

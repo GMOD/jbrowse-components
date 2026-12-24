@@ -1,3 +1,4 @@
+import { isGeneLikeType } from '@jbrowse/core/util'
 import { doesIntersect2, overlappingRuns } from '@jbrowse/core/util/range'
 
 import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
@@ -317,10 +318,11 @@ export interface ParsedGtfRecord<R extends GtfLineRecord = GtfLineRecord> {
 /**
  * Parse an array of records wrapping raw GTF lines into top-level features.
  * Lines sharing a `transcript_id` are grouped under a transcript feature
- * (synthesized if the file has no explicit `transcript` line, per the
+ * (synthesized if the file has no explicit transcript line, per the
  * Cufflinks/StringTie convention); the transcript is spanned to cover its
- * children. Lines without a `transcript_id` (e.g. a `gene` line) pass through
- * as standalone features. Each top-level feature is returned paired with the
+ * children. FlyBase types that line `mRNA`, `ncRNA`, `pseudogene` and so on.
+ * Lines without a `transcript_id` pass through as standalone features, as does
+ * a `gene` line, which GENCODE v19 gives its gene_id as a `transcript_id`. Each top-level feature is returned paired with the
  * record that defined it (the explicit line, or a synthesized transcript's
  * first child), so callers can attach a stable id.
  */
@@ -355,9 +357,9 @@ export function parseGtf<R extends GtfLineRecord>(
       continue
     }
     const transcriptId = feature.attributes.transcript_id?.[0]
-    if (transcriptId === undefined) {
+    if (transcriptId === undefined || feature.featureType === 'gene') {
       topLevel.push({ feature, record })
-    } else if (feature.featureType === 'transcript') {
+    } else if (isGeneLikeType(feature.featureType ?? undefined)) {
       const existing = byTranscript.get(transcriptId)
       if (existing) {
         // explicit transcript line seen after its children: keep the
