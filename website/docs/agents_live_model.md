@@ -99,12 +99,11 @@ Reading:
   drawing (default 30000, at least 1.2 seconds). It never throws on the timeout:
   `settled` is `true` when rendering held still, and `false` with a `note` when
   the timeout came first. Every helper that settles returns these fields. Beside
-  `settled` it returns `notifications` (toasts raised during it or still
-  showing), `notReady` (views failed or `initializing`, tracks settled without
-  drawing (`phase`), drawn around config, or read from a file whose sequence
-  names or lengths do not match the assembly (`notices`), views working around a
-  failed step (`notices`)), `fit` (what a screenshot does not show: views past
-  the window, rows scrolled inside a track, content left out, each with a `do`),
+  `settled` it returns `notifications` (toasts raised during it or still up),
+  `notReady` (views failed or `initializing`, tracks settled without drawing
+  (`phase`), and `notices` of config drawn around, a file from another build or
+  a view's failed step), `fit` (what a screenshot does not show: views past the
+  window, rows scrolled inside a track, content left out, each with a `do`),
   `drawer` and `dialog`. Check this report, since these fields raise no toast.
 
 The foundations:

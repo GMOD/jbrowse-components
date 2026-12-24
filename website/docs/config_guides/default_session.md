@@ -46,7 +46,7 @@ Views stack down the page. A `layout` beside them arranges them into panels, by
 their positions in `views`, in the same shape a session spec takes
 ([](/docs/urlparams#tiled-views--workspaces)):
 
-```json
+```json session
 {
   "defaultSession": {
     "name": "Two loci",
