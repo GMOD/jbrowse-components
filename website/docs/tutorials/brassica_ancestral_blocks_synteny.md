@@ -105,6 +105,7 @@ JBrowse leaves out a row it cannot place. A large count means one of:
 
 - `key` is the wrong attribute
 - the ids differ by a version or isoform suffix such as `.1`
+- the table has Windows line endings, which `sed -i 's/\r$//' table.tsv` removes
 
 ## Add a column to color by
 

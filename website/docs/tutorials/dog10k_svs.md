@@ -129,7 +129,9 @@ genotyped them across the Dog10K collection with Illumina's Paragraph.
 One whose frequency tracks a breed clade (a group of related breeds) is a 7.8 kb
 deletion in an intron of _NHEJ1_.
 [Parker et al. (2007)](https://doi.org/10.1101/gr.6772807) tied it to Collie eye
-anomaly.
+anomaly. It may be a marker near the cause rather than the cause, since it does
+not predict the disease in Danish Rough Collies
+([Fredholm et al. 2016](https://doi.org/10.1111/age.12405)).
 
 The callset is on [Zenodo](https://doi.org/10.5281/zenodo.14968873) with a tabix
 index, so `bcftools` fetches only the locus. Zenodo serves the data and index
@@ -577,6 +579,8 @@ bash build_dog10k_sv_reads.sh
   [Integrative genotyping and analysis of canine structural variation using long-read and short-read data](https://doi.org/10.1093/gbe/evaf173)
 - Parker et al. (2007).
   [Breed relationships facilitate fine-mapping studies: a 7.8-kb deletion cosegregates with Collie eye anomaly across multiple dog breeds](https://doi.org/10.1101/gr.6772807)
+- Fredholm et al. (2016).
+  [Discrepancy in compliance between the clinical and genetic diagnosis of choroidal hypoplasia in Danish Rough Collies and Shetland Sheepdogs](https://doi.org/10.1111/age.12405)
 - Parker et al. (2009).
   [An expressed fgf4 retrogene is associated with breed-defining chondrodysplasia in domestic dogs](https://doi.org/10.1126/science.1173275)
 - Batcher et al. (2020).
