@@ -48,7 +48,13 @@ fi
 # a .part name keeps an interrupted download from passing for a finished one
 for r in 1 2; do
   f=DRR029742_$r.fastq.gz
-  [ -f "$f" ] || { wget -q --continue -O "$f.part" "${FQ}_$r.fastq.gz" && mv "$f.part" "$f"; }
+  if [ ! -f "$f" ]; then
+    wget -nv --continue -O "$f.part" "${FQ}_$r.fastq.gz" || {
+      echo "error: could not download ${FQ}_$r.fastq.gz; run this script again to resume" >&2
+      exit 1
+    }
+    mv "$f.part" "$f"
+  fi
 done
 [ -f DRR029742_1_val_1.fq.gz ] || trim_galore --paired DRR029742_1.fastq.gz DRR029742_2.fastq.gz
 if [ ! -f arabidopsis_wgbs.bam ]; then
@@ -107,7 +113,10 @@ fi
 [ -f jbrowse2/index.html ] || jb create jbrowse2 --branch main
 
 HUB=https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4
-[ -s hub_config.json ] || curl -fsS -o hub_config.json "$HUB/config.json"
+if [ ! -s hub_config.json ]; then
+  curl -fsS -o hub_config.json.part "$HUB/config.json"
+  mv hub_config.json.part hub_config.json
+fi
 
 # The hub's assembly entry, NCBI RefSeq gene track and RepeatMasker track,
 # verbatim, with `tair10` as an alias so a session can still name the assembly
