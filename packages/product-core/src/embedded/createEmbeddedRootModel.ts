@@ -130,15 +130,15 @@ export function createEmbeddedRootModel<
            * mismatch, leaving the old session in place.
            */
           restoreSession(sessionSnapshot: SessionSnapshot) {
-            const { snapshot, dropped } = prepareSessionSnapshot(
+            const prepared = prepareSessionSnapshot(
               sessionSnapshot,
               pluginManager,
               sessionModelType,
             )
             // assigned over rather than detached first, as the app root does:
             // this slot is required, so it cannot stand empty in between
-            self.session = cast(snapshot as SnapshotIn<SESSION>)
-            reportDroppedNodes(self.session, dropped)
+            self.session = cast(prepared.snapshot as SnapshotIn<SESSION>)
+            reportDroppedNodes(self.session, prepared)
           },
           /**
            * #action

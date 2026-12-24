@@ -74,3 +74,15 @@ test('a decoded session can be restored via the session option', async () => {
   expect(second.session.name).toBe('declarative')
   expect(second.session.views).toHaveLength(0)
 })
+
+test("a single-view embed's session opens its view", () => {
+  const state = createViewState({
+    config,
+    session: {
+      name: 'from an embed',
+      view: { id: 'embedded', type: 'LinearGenomeView' },
+    },
+  })
+
+  expect(state.session.views.map(v => v.id)).toEqual(['embedded'])
+})

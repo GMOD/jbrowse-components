@@ -52,3 +52,37 @@ test('the encoded form is url-safe and carries jbrowse-web`s prefix', async () =
 test('decodeSession rejects something that is not a session', async () => {
   await expect(decodeSession('encoded-@@@not-base64@@@')).rejects.toThrow()
 })
+
+test('an app session opens its first LinearGenomeView, and names the views left out', async () => {
+  const state = createViewState({
+    assembly,
+    session: {
+      name: 'from the app',
+      views: [
+        { id: 'other', type: 'SomeOtherView' },
+        { id: 'first', type: 'LinearGenomeView' },
+        { id: 'second', type: 'LinearGenomeView' },
+      ],
+    },
+  })
+
+  expect(state.session.view.id).toBe('first')
+  expect(state.session.snackbarMessages.map(m => m.message)).toEqual([
+    'This page shows one view, so it left out 2 others in this session: SomeOtherView, LinearGenomeView',
+  ])
+})
+
+test('an app session with no LinearGenomeView is refused by name', async () => {
+  await expect(
+    (async () =>
+      createViewState({
+        assembly,
+        session: {
+          name: 'from the app',
+          views: [{ id: 'other', type: 'SomeOtherView' }],
+        },
+      }))(),
+  ).rejects.toThrow(
+    'This session has no LinearGenomeView, the only view this page can show. It has: SomeOtherView',
+  )
+})

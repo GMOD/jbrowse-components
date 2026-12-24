@@ -2,6 +2,7 @@ import { scheduleDetachedDestroy } from '@jbrowse/core/util'
 import { detach } from '@jbrowse/mobx-state-tree'
 
 import { dropMalformedViews } from '../dropMalformedViews.ts'
+import { fitSessionViews } from '../fitSessionViews.ts'
 import {
   describeUnbuildableNodes,
   pruneUnbuildableNodes,
@@ -19,8 +20,8 @@ import type {
 import type { IAnyStateTreeNode, IAnyType } from '@jbrowse/mobx-state-tree'
 
 /**
- * A session snapshot made loadable by this build: retired display types
- * remapped, and nodes whose pluggable type no plugin registers dropped. The
+ * A session snapshot made loadable by this build: its views in the shape this
+ * session holds them (`fitSessionViews`), retired display types remapped, and nodes whose pluggable type no plugin registers dropped. The
  * drop has to happen before the assignment, because such a type is a union
  * failure that fails the whole session.
  */
@@ -29,12 +30,16 @@ export function prepareSessionSnapshot(
   pluginManager: PluginManager,
   sessionModelType: IAnyType,
 ) {
-  pluginManager.assertSessionTypesLoaded(snapshot)
-  return pruneUnbuildableNodes(
-    migrateSessionSnapshot(snapshot, pluginManager),
-    pluginManager,
-    sessionModelType,
-  )
+  const fitted = fitSessionViews(snapshot, sessionModelType)
+  pluginManager.assertSessionTypesLoaded(fitted.snapshot)
+  return {
+    ...pruneUnbuildableNodes(
+      migrateSessionSnapshot(fitted.snapshot, pluginManager),
+      pluginManager,
+      sessionModelType,
+    ),
+    leftOut: fitted.message,
+  }
 }
 
 /**
@@ -43,11 +48,12 @@ export function prepareSessionSnapshot(
  */
 export function reportDroppedNodes(
   session: Parameters<typeof dropUnloadableTracks>[0],
-  dropped: UnbuildableNode[],
+  { dropped, leftOut }: { dropped: UnbuildableNode[]; leftOut?: string },
 ) {
-  const message = describeUnbuildableNodes(dropped)
-  if (message) {
-    session.notify?.(message, 'warning')
+  for (const message of [leftOut, describeUnbuildableNodes(dropped)]) {
+    if (message) {
+      session.notify?.(message, 'warning')
+    }
   }
   dropUnloadableTracks(session)
 }
@@ -105,7 +111,7 @@ export function replaceSession({
   try {
     const session = assignLoadable()
     if (session && prepared) {
-      reportDroppedNodes(session, prepared.dropped)
+      reportDroppedNodes(session, prepared)
     }
   } catch (error) {
     // the one path where the old session goes on being the live one, so no
