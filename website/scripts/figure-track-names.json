@@ -21,6 +21,7 @@
     "pangenes_pav": "Pan-gene presence/absence on Col-0, one row per accession"
   },
   "https://jbrowse.org/demos/arabidopsis_pangenome/config.json": {
+    "arabidopsis_minigraph_bubbles": "1001G+ minigraph pangenome bubbles",
     "arabidopsis_minigraph_paths": "1001G+ minigraph pangenome: each accession's allele at every bubble",
     "syri_regions_on_TAIR10": "SyRI regions on TAIR10, one row per accession",
     "TAIR10_genes": "TAIR10 genes (NCBI RefSeq)"
@@ -47,8 +48,12 @@
     "HG008T_v3.2_pif": "HG008T v3.2",
     "hg38_ncbiRefSeq_ucsc": "NCBI RefSeq genes (hg38)"
   },
+  "https://jbrowse.org/demos/chipseq_peaks/config.json": {
+    "gr_peaks": "GR peaks (MACS3)",
+    "gr_signal": "GR ChIP over input, fragments per million",
+    "hg38-ncbiRefSeqSelect": "NCBI RefSeq Select genes"
+  },
   "https://jbrowse.org/demos/circrna/config.json": {
-    "hek293_isocirc_reads": "HEK293 isoCirc nanopore reads (SRR10612055)",
     "hela_control_reads": "HeLa ribominus RNA-seq, no RNase R (SRR1637089)",
     "hela_rnaser_backsplice": "HeLa RNase R+ back-splice junctions (STAR chimeric)",
     "hela_rnaser_reads": "HeLa RNase R+ RNA-seq (SRR1636985)",
@@ -66,6 +71,7 @@
     "ecoli_ava": "E. coli pangenome (all-vs-all PAF)",
     "ecoli_cactus_kta004_reads": "KTa004 reads mapped through the graph (vs K12)",
     "ecoli_cactus_rows": "MC graph: strains as rows (halSynteny)",
+    "ecoli_cactus_variants_50bp": "MC graph: variants of 50 bp and up (vs K12)",
     "ecoli_pggb_maf": "pggb graph: whole-genome alignment (MAF, vs K12)",
     "ecoli_pggb_pav": "pggb graph: per-strain presence (odgi pav, vs K12)",
     "ecoli_pggb_untangle": "pggb graph: synteny from the graph (odgi untangle)",
@@ -80,12 +86,6 @@
   "https://jbrowse.org/demos/fly_agent_synteny/config.json": {
     "sim_vs_mau": "D. simulans vs D. mauritiana (minimap2 asm20)"
   },
-  "https://jbrowse.org/demos/gene_density/config.json": {
-    "hg38_Alu_density": "Alu per kb",
-    "hg38_genes_density": "RefSeq genes per kb",
-    "hg38_L1_density": "L1 per kb",
-    "hg38_Simple_repeat_density": "Simple repeats per kb"
-  },
   "https://jbrowse.org/demos/gene_rows/arabidopsis/config.json": {
     "rps5_rows": "RPS5, one assembly per row"
   },
@@ -99,6 +99,9 @@
   "https://jbrowse.org/demos/gene_rows/mouse/config.json": {
     "myo5a_rows": "Myo5a, one assembly per row",
     "nnt_rows": "Nnt, one assembly per row"
+  },
+  "https://jbrowse.org/demos/gene_rows/tomato/config.json": {
+    "fw32_rows": "SlKLUH at fw3.2, one assembly per row"
   },
   "https://jbrowse.org/demos/grape_peach_cacao/config.json": {
     "GCF_000208745.1-ncbiRefSeq": "NCBI RefSeq - RefSeq All",
@@ -124,6 +127,13 @@
     "gstt_rows": "GSTT1, one haplotype per row",
     "hba_rows": "HBA1 and HBA2, one haplotype per row"
   },
+  "https://jbrowse.org/demos/new_genome/config.json": {
+    "genes": "Published genes",
+    "genes_density": "Genes per 100 kb",
+    "liftoff": "Arabidopsis genes (Liftoff)",
+    "ltr_density": "LTR retrotransposons per 100 kb",
+    "rnaseq": "RNA-seq"
+  },
   "https://jbrowse.org/demos/oat_homoeologs/config.json": {
     "oat_homoeologs": "Oat homoeologs (dN/dS)"
   },
@@ -141,6 +151,13 @@
   },
   "https://jbrowse.org/demos/primate_orthologs/config.json": {
     "primate_orthologs": "Primate orthologs by gene symbol (8 genomes, RefSeq)"
+  },
+  "https://jbrowse.org/demos/rnaseq/config.json": {
+    "liver_junctions": "Liver splice junctions (regtools)",
+    "liver_reads": "Liver RNA-seq (ENCSR226KML)",
+    "muscle_junctions": "Skeletal muscle splice junctions (regtools)",
+    "muscle_reads": "Skeletal muscle RNA-seq (ENCSR678TMV)",
+    "ncbi_refseq_genes": "NCBI RefSeq genes"
   },
   "https://jbrowse.org/demos/soybean/config.json": {
     "soybean_rhg1_chip_fst_typed": "Fst per SNP, single- vs multi-copy: 103 lines typed by read depth here, 76 more by Lee et al. 2015 Table S1",
@@ -179,7 +196,7 @@
     "dm6-ncbiRefSeqCurated": "NCBI RefSeq - RefSeq Curated"
   },
   "https://jbrowse.org/ucsc/hg38/config-staging.json": {
-    "hg38_liftOver_multiway": "hg38 vs 242 genomes (liftOver, multi-way)"
+    "hg38_liftOver_multiway": "hg38 vs 243 genomes (liftOver, multi-way)"
   },
   "https://jbrowse.org/ucsc/hg38/config.json": {
     "hg38-alllowmapandsegdupregions": "GIAB Problematic Regions - LowMap+SegDup",
