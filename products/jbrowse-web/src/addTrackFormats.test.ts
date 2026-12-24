@@ -33,6 +33,7 @@ const samples: Record<string, string[]> = {
   GtfAdapter: ['volvox.gtf'],
   VcfTabixAdapter: ['volvox.vcf.gz', 'volvox.vcf.bgz'],
   VcfAdapter: ['volvox.vcf'],
+  BcfAdapter: ['volvox.bcf'],
   PlinkLDTabixAdapter: [
     'volvox.ld.gz',
     'volvox.ld.bgz',

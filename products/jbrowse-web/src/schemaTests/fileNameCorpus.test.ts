@@ -355,6 +355,12 @@ const predicates: Record<string, Predicate> = {
         ] as const
       ).find(([re]) => re.test(file))?.[1],
     now: indexWriterOf,
+    intended: [
+      {
+        reason: 'tabix cannot index a BCF, whose `.csi` bcftools writes',
+        when: name => /\.bcf\.csi$/i.test(name),
+      },
+    ],
   },
   'selection pairs an index': {
     old: name => {

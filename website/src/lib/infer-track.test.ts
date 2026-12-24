@@ -15,6 +15,7 @@ const SAMPLES = [
   'genes.gtf',
   'calls.vcf.gz',
   'calls.vcf',
+  'calls.bcf',
   'pairs.ld.gz',
   'pairs.ld',
   'svs.bedpe.gz',

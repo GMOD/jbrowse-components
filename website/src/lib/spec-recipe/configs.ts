@@ -273,6 +273,7 @@ const FILE_KINDS: Record<string, string> = {
   CramAdapter: 'a CRAM file (.cram + .crai)',
   VcfTabixAdapter: 'a bgzip-compressed, tabix-indexed VCF (.vcf.gz + .tbi)',
   VcfAdapter: 'a VCF file (.vcf)',
+  BcfAdapter: 'a BCF file (.bcf + .csi)',
   Gff3TabixAdapter: 'a bgzip-compressed, tabix-indexed GFF3 (.gff.gz + .tbi)',
   Gff3Adapter: 'a GFF3 file (.gff3)',
   GtfAdapter: 'a GTF file (.gtf)',
