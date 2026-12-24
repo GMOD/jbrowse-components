@@ -199,3 +199,13 @@ it('encoding.y.axis.show: false draws no axis or gutter, and keeps the rules', (
   expect(leftAxisGutterWidth(display.axes)).toBe(0)
   expect(ruleMarksOf(display)).toHaveLength(2)
 })
+
+it('a rule at 0, which a log axis has no place for, leaves its domain alone', () => {
+  const display = makeDisplay([], {}, [source('default', 0.3)])
+  display.setScaleType('log')
+  const before = display.domain
+  expect(before![0]).toBeLessThan(1)
+  display.setScoreRules([0])
+  expect(display.domain).toEqual(before)
+  expect(ruleMarksOf(display)).toEqual([])
+})

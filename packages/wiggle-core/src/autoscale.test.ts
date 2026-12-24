@@ -428,7 +428,7 @@ describe('a min-max extent', () => {
 })
 
 describe('the outlier fence of a log axis', () => {
-  const logDomain = (values: number[], quantile = 0.99) => {
+  const logDomain = (values: number[], quantile = 0.99, minima = values) => {
     const spans: ScoreSpan[] = [
       {
         count: values.length,
@@ -436,7 +436,7 @@ describe('the outlier fence of a log axis', () => {
         ends: Uint32Array.from(values, (_, i) => i + 1),
         stride: 1,
         endOffset: 0,
-        low: Float32Array.from(values),
+        low: Float32Array.from(minima),
         high: Float32Array.from(values),
         sortedBins: true,
       },
@@ -468,7 +468,30 @@ describe('the outlier fence of a log axis', () => {
     expect(max).toBeCloseTo(100)
   })
 
-  it('gives values that are all alike one doubling', () => {
-    expect(logDomain([...bulk.map(() => 8), 5000])[1]).toBeCloseTo(16)
+  it('never stops under one doubling, however narrow the rest', () => {
+    const narrow = bulk.map((_, i) => 100 + (i % 11))
+    expect(logDomain([...narrow, 150])[1]).toBe(150)
+    expect(logDomain([...narrow, 5000])[1]).toBeCloseTo(220)
+  })
+
+  it('reads the span off the maxima where the stored minima are 0', () => {
+    const maxima = [...bulk, 5000]
+    const zeros = maxima.map(() => 0)
+    expect(logDomain(maxima, 0.99, zeros)[1]).toBeCloseTo(100)
+    const mostlyZero = maxima.map((_, i) => (i % 10 === 9 ? 8 : 0))
+    expect(logDomain(maxima, 0.99, mostlyZero)[1]).toBeCloseTo(100)
+  })
+
+  it('holds values under 1 beside an empty bin off a floor of 1', () => {
+    const small = bulk.map(v => v / 20)
+    const [min, max] = logDomain([0, ...small, 460])
+    expect(max).toBe(1)
+    const drawn = getNiceDomain({
+      scaleType: 'log',
+      domain: [min, max],
+      bounds: [undefined, undefined],
+      zero: true,
+    })
+    expect(drawn[0]).toBeLessThan(0.05)
   })
 })

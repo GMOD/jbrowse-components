@@ -281,19 +281,30 @@ function fenceClears(
 }
 
 // Where a log axis's top stops: as far above the positive values' upper
-// quantile, in log2, as their lower one lies below it. A linear fence at twice
-// the quantile is one doubling, which cuts the peaks a log axis is picked to
-// show. Read off the values and not the drawn bottom, which one empty bin puts
-// at 1, above most of a p-value or CPM track.
-function logTopFence(spans: ScoreSpan[], quantile: number) {
-  const quantileAt = (end: 'low' | 'high') => {
-    const { values, count } = visibleValues(spans, end, { positiveOnly: true })
-    const [low, high] = quantileExtent(values, count, quantile)
-    return Math.log2(end === 'low' ? low : high)
+// quantile, in log2, as their lower one lies below it, and never under the one
+// doubling a linear axis allows. A bin's stored minimum is often 0, so the
+// lower quantile is read off the maxima too. Measured on the values and not
+// the drawn bottom, which one empty bin puts at 1, above most of a p-value or
+// CPM track. Beside such a bin, values under 1 hold the top at 1: past it
+// `getNiceDomain` floors the axis at 1 and draws them all flat.
+function logTop(spans: ScoreSpan[], stats: ScoreStats, quantile: number) {
+  const { scoreMin, scoreMax } = stats
+  if (quantileReachesHalf(spans, 'high', scoreMax, quantile)) {
+    return scoreMax
   }
-  const high = quantileAt('high')
-  const low = Math.min(high, quantileAt('low'))
-  return 2 ** (high + (high - low || 1))
+  const quantilesAt = (end: 'low' | 'high') => {
+    const { values, count } = visibleValues(spans, end, { positiveOnly: true })
+    return quantileExtent(values, count, quantile)
+  }
+  const [lowest, high] = quantilesAt('high')
+  const low = spans.some(span => span.low !== span.high)
+    ? Math.min(lowest, quantilesAt('low')[0])
+    : lowest
+  const fence = high * Math.max(2, high / low)
+  return Math.min(
+    scoreMax,
+    scoreMin <= 0 && high < 1 ? Math.min(1, fence) : fence,
+  )
 }
 
 /**
@@ -304,7 +315,7 @@ function logTopFence(spans: ScoreSpan[], quantile: number) {
  * `high`s less the zeros where any is positive, so whiskers open to their
  * spread, a sparse window's empty bins lower no top, and a window of nothing
  * above 0 keeps the top it has. On a log scale the top's fence is measured in
- * log2 over the positive values (`logTopFence`) and the bottom is not fenced.
+ * log2 over the positive values (`logTop`) and the bottom is not fenced.
  */
 export function autoscaleDomainFromSpans({
   stats,
@@ -320,10 +331,7 @@ export function autoscaleDomainFromSpans({
   scaleType?: ScaleType
 }): [number, number] {
   if (scaleType === 'log' && quantile < 1 && stats.scoreMax > 0) {
-    return [
-      stats.scoreMin,
-      Math.min(stats.scoreMax, logTopFence(spans, quantile)),
-    ]
+    return [stats.scoreMin, logTop(spans, stats, quantile)]
   }
   if (quantile >= 1 || (zero && fenceClears(spans, stats, quantile))) {
     return [stats.scoreMin, stats.scoreMax]

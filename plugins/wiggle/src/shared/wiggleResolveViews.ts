@@ -42,6 +42,7 @@ export interface WiggleResolveHost {
   rowPaletteDeals: boolean
   resolvedRowColors: ReadonlyMap<string, string>
   scoreRules: readonly { value: number }[]
+  scaleType: ScaleType
 }
 
 /**
@@ -151,10 +152,12 @@ export function wiggleResolveViews(self: WiggleResolveHost) {
      * Scores the axis must reach whatever the data does, so a rule drawn at
      * one stays on it. Empty in density, where no rule is drawn: the domain
      * is spent on the color ramp there, so widening it stretches the ramp
-     * over a range nothing on screen reaches.
+     * over a range nothing on screen reaches. A log axis reaches no rule at or
+     * below 0, which would floor it at 1.
      */
     get scoreRuleValues(): number[] {
-      return self.isDensityMode ? [] : self.scoreRules.map(r => r.value)
+      const values = self.isDensityMode ? [] : self.scoreRules.map(r => r.value)
+      return self.scaleType === 'log' ? values.filter(v => v > 0) : values
     },
 
     /**

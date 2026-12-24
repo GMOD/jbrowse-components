@@ -48,11 +48,12 @@ itself: a saturated color hides nothing its key does not say, where a cut bar
 loses its height and wears red, and Hi-C's 0.95 wants the saturation.
 
 **On a log axis the top's fence is measured in log2** (2026-12-24,
-`logTopFence`): as far above the positive values' upper quantile as their lower
-one lies below it. Twice the quantile is one doubling there, which cut ENCODE's
+`logTop`): as far above the positive values' upper quantile as their lower
+one lies below it, and never under one doubling. Twice the quantile is one doubling there, which cut ENCODE's
 BRCA1 ChIP peak of 460 at 16. The span is the values' own, not the drawn axis's,
 since one empty bin puts the bottom at 1, above most of a p-value track. The
-bottom is not fenced. The coverage band's opt-in clip keeps the linear fence.
+bottom is not fenced. A signed log axis and the coverage band's opt-in clip keep
+the linear fence.
 
 **One row, one drawer widget, one config object.** Every control in the old
 submenu wrote `scales.y`, so one row, Y axis..., opens `ScoreAxisWidget` in the
