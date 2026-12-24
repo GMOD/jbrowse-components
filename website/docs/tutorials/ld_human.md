@@ -130,7 +130,8 @@ awk 'NR==1{$1=$1; print "#" $0; next} {$1=$1; print}' OFS='\t' \
 tabix -C -s 1 -b 2 -e 2 -f lct_1kg38_chr2_eur.ld.gz
 ```
 
-Run both steps again on `pooled.vcf.gz` for the pooled table.
+For the pooled table, run both steps again with `panel` changed to `pooled` and
+`eur` to `pooled` in the file names.
 
 ## Draw the triangle
 
@@ -234,8 +235,8 @@ The second triangle is the same region in all the populations together:
 }
 ```
 
-Open `chr2:134,000,000-137,150,000`, the window of the figure at the top of the
-page:
+Turn on the genes, the recombination rate and both triangles, and open
+`chr2:134,000,000-137,150,000`, the window of the figure at the top of the page:
 
 - In Europeans, one block covers _LCT_ and its neighbours. It stops at a peak in
   the recombination rate on each side
@@ -297,7 +298,8 @@ has no column. UCSC's ClinVar track marks it, filtered to lactase persistence:
 Clustering orders the rows by the variants in view, so run it over a narrow
 window at _LCT_:
 
-1. Turn off the pooled triangle and the recombination rate
+1. Turn off the pooled triangle and the recombination rate, and turn on the
+   haplotypes and ClinVar
 2. Go to _LCT_ and its neighbour _MCM6_ at `chr2:135,787,850-135,876,467`
 3. In the haplotype track's menu, choose **Clustering → Cluster rows by
    genotype...** and click **Run clustering**
@@ -340,10 +342,10 @@ Then thin the variants to a grid and correlate what is left:
 ```bash
 # the display uploads n(n-1)/2 cells, and a thinned grid across an arm already
 # reaches screen resolution, so keep roughly one variant per 50 kb
-# the awk reads the position from variant ids shaped like 2L_<pos>
+# the awk reads the position from the end of variant ids shaped like 2L_<pos>
 plink2 --bfile common --allow-extra-chr --keep keep.CMgam.txt --maf 0.2 \
   --chr 2L --write-snplist --out sel
-awk -F'_' -v g=50000 '{p=$2+0; if (p >= nxt) {print $0; nxt = p + g}}' \
+awk -F'_' -v g=50000 '{p=$NF+0; if (p >= nxt) {print $0; nxt = p + g}}' \
   sel.snplist > grid.snplist
 
 # --r2-phased estimates r2 from haplotype frequencies, the statistic the
@@ -367,7 +369,8 @@ tabix -C -s 1 -b 2 -e 2 -f ag1000g_2L_CMgam.vcor.gz
 
 The track goes on the mosquito genome, which genomes.jbrowse.org hosts as
 [anoGam3](https://genomes.jbrowse.org/ucsc/anoGam3/). Open it there, or run
-`jbrowse add-assembly --genome anoGam3` to add this entry to your own config:
+`jbrowse add-assembly --genome anoGam3` to add this entry, plus some metadata,
+to your own config:
 
 ```json
 {
@@ -375,7 +378,7 @@ The track goes on the mosquito genome, which genomes.jbrowse.org hosts as
   "displayName": "A. gambiae (anoGam3)",
   "sequence": {
     "type": "ReferenceSequenceTrack",
-    "trackId": "anoGam3-refseq",
+    "trackId": "anoGam3-ReferenceSequenceTrack",
     "adapter": {
       "type": "TwoBitAdapter",
       "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/anoGam3/bigZips/anoGam3.2bit",
@@ -499,7 +502,7 @@ it:
   of either PLINK. Swap `uri` for your indexed table, with its `.csi` beside it
 
 ```bash
-# names each variant <chromosome>_<position>, which the grid's awk splits on _
+# names each variant <chromosome>_<position>, the shape the grid's awk reads
 plink2 --vcf calls.snvs.vcf.gz --double-id --allow-extra-chr \
   --set-all-var-ids @_# --make-bed --out common
 ```

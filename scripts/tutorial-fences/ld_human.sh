@@ -65,6 +65,12 @@ check_own_vcf() {
     bcftools annotate -x ID -Oz -o calls.snvs.vcf.gz
   run_fence 'names each variant <chromosome>_<position>'
   plink2 --bfile common --allow-extra-chr --maf 0.2 --write-snplist --out sel
-  awk -F_ -v g=50000 '{ p = $2 + 0; if (p >= nxt) { print; nxt = p + g } }' sel.snplist >grid.snplist
+  awk -F_ -v g=50000 '{ p = $NF + 0; if (p >= nxt) { print; nxt = p + g } }' sel.snplist >grid.snplist
+  [ "$(wc -l <grid.snplist)" = 4 ]
+  # the page's own awk, on a chromosome name that holds a _
+  sed 's/^[^_]*_/NC_004354.4_/' sel.snplist >sel.nc && mv sel.nc sel.snplist
+  sed -n "/^awk -F'_'/,/grid.snplist$/p" "$(fence 'grid.snplist')" >grid.sh
+  [ "$(wc -l <grid.sh)" = 2 ]
+  bash grid.sh
   [ "$(wc -l <grid.snplist)" = 4 ]
 }

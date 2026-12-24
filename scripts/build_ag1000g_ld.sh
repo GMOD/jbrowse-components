@@ -251,7 +251,7 @@ done
 build_track() { # pop minmaf grid tag
   "$PLINK" --bfile common --allow-extra-chr --keep "keep.$1.txt" --maf "$2" \
     --chr $CHROM --write-snplist --out "sel.$4" >/dev/null 2>&1
-  awk -v g="$3" -F'_' '{p=$2+0; if (p >= nxt) {print $0; nxt = p + g}}' \
+  awk -v g="$3" -F'_' '{p=$NF+0; if (p >= nxt) {print $0; nxt = p + g}}' \
     "sel.$4.snplist" > "grid.$4.snplist"
   "$PLINK" --bfile common --allow-extra-chr --keep "keep.$1.txt" \
     --extract "grid.$4.snplist" "${LD_FLAGS[@]}" \
