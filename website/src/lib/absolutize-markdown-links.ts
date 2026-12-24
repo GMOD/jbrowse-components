@@ -11,11 +11,11 @@ export function absolutizeMarkdownLinks(
   pagePath: string,
 ) {
   const resolve = (href: string) => {
-    const { pathname, hash } = new URL(
+    const { pathname, search, hash } = new URL(
       href,
       `https://localhost${pagePath.replace(/\/*$/, '/')}`,
     )
-    return `${origin}${pathname}${hash}`
+    return `${origin}${pathname}${search}${hash}`
   }
   const rewrite = (_: string, before: string, href: string) =>
     `${before}${href.startsWith('/') ? `${origin}${href}` : resolve(href)}`
