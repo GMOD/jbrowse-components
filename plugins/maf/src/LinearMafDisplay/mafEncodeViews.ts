@@ -20,7 +20,7 @@ import { perRowRefNameRanks } from './components/refNameRanks.ts'
 import { basesFieldOf } from './configSlotViews.ts'
 import { EMPTY_MAF_COVERAGE, encodeMafRows } from './encodeMafRows.ts'
 import { keepEntries } from './keepEntries.ts'
-import { basePaintsOf, resolveRowPlan } from './rowPlan.ts'
+import { resolveRowPlan } from './rowPlan.ts'
 
 import type {
   MafGPURenderState,
@@ -204,7 +204,6 @@ export function mafRowPlanViews(self: MafRowPlanHost) {
         },
         rowHeight: self.effectiveRowHeight,
         rowProportion: self.rowProportion,
-        everyBase: basePaintsOf(this.rowPlan).everyBase,
       }
     },
   }

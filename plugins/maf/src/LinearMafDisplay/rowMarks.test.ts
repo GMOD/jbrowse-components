@@ -300,15 +300,6 @@ describe('identity is a row mark', () => {
     expect(display.encodedUpload.get(0)!.identity).toBe(before)
     dispose()
   })
-
-  it('tells the painters when every base paints its own color', () => {
-    const { display, view } = createMafTestEnvironment().createDisplay()
-    seedRegion(display)
-    zoomPastBaseLevel(view)
-    expect(display.renderState.everyBase).toBe(false)
-    display.setBasesField('base')
-    expect(display.renderState.everyBase).toBe(true)
-  })
 })
 
 describe('a plan or rank that comes out the same re-encodes nothing', () => {

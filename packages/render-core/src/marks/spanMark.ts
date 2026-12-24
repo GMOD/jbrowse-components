@@ -14,7 +14,7 @@ import {
 } from '../shaders/rowRect.js.generated.ts'
 import * as shader from '../shaders/spanMark.generated.ts'
 import { slangPass } from '../slangPass.ts'
-import { makeAbgrFill, seamPxFor } from './colorFill.ts'
+import { makeAbgrFill } from './colorFill.ts'
 import { colorBits, paintColors, rampUniforms } from './markRamp.ts'
 import {
   rowColor,
@@ -22,6 +22,7 @@ import {
   rowSparse,
   rowTableKeys,
   rowTableTextures,
+  seamedInstances,
 } from './rowLane.ts'
 
 import type { BpProjection } from '../canvas2dUtils.ts'
@@ -57,11 +58,11 @@ export interface SpanParams {
    */
   minWidthPx: number
   /**
-   * CSS px the **painter alone** adds to each span's edge facing the next span
+   * CSS px the **painter alone** adds to a span's edge facing the next span
    * painted — the left edge on a reversed block — closing the hairline two
    * antialiased `fillRect`s leave where tiling runs meet on a fractional pixel.
-   * A translucent span takes none (`seamPxFor`), the GPU pass needs none, and
-   * the ink excludes it.
+   * Only a span the next one covers takes it (`seamedInstances`), the GPU pass
+   * needs none, and the ink excludes it.
    */
   seamPx: number
   /** Rows-area scroll offset in CSS px; 0 for a canvas sized to its content. */
@@ -166,12 +167,12 @@ export const spanMark: MarkShape<SpanChannels, SpanParams> = {
     const { count, row } = channels
     const color = paintColors(channels, count, params.colorScale)
     const g = spanFrame(block, frame, params)
+    const seamed = seamedInstances(channels, color, g.table, params.seamPx)
     const setFill = makeAbgrFill(ctx)
     for (let i = 0; i < count; i++) {
-      const abgr = rowColor(color[i]!, row, i, g.table)
-      const seamPx = seamPxFor(abgr, params.seamPx)
+      const seamPx = seamed?.[i] ? params.seamPx : 0
       if (placeSpan(channels, g, i, seamPx)) {
-        setFill(abgr)
+        setFill(rowColor(color[i]!, row, i, g.table))
         ctx.fillRect(g.left, g.top, g.width + seamPx, g.height)
       }
     }

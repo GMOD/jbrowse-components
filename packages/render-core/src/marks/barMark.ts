@@ -9,7 +9,7 @@ import { clipSide, clipStripTopPx } from '../shaders/clipStrip.js.generated.ts'
 import { valueToYPxScaled } from '../shaders/pointMark.js.generated.ts'
 import { rowBandTopPx } from '../shaders/rowTable.js.generated.ts'
 import { slangPass } from '../slangPass.ts'
-import { makeAbgrFill, seamPxFor } from './colorFill.ts'
+import { makeAbgrFill } from './colorFill.ts'
 import { colorBits, paintColors, rampUniforms } from './markRamp.ts'
 import { valueWindow } from './nearestMarkHit.ts'
 import {
@@ -19,6 +19,7 @@ import {
   rowSlot,
   rowTableKeys,
   rowTableTextures,
+  seamedInstances,
 } from './rowLane.ts'
 import { valueScaleUniforms } from './valueScale.ts'
 
@@ -179,6 +180,7 @@ export const barMark: MarkShape<BarChannels, BarParams> = {
     const yScale = valueScaleUniforms(params)
     const table = params.rowTable
     const [domainMin, domainMax] = params.domain
+    const seamed = seamedInstances(channels, color, table, params.seamPx)
     let clipped = false
     for (let i = 0; i < count; i++) {
       const slot = rowSlot(row, i, table)
@@ -188,9 +190,8 @@ export const barMark: MarkShape<BarChannels, BarParams> = {
       const { top, band } = barBand(params, frame.canvasHeight, slot)
       const r = barRect(bpToPx, x[i]!, x2[i]!, y[i]!, top, band, params, yScale)
       if (r) {
-        const abgr = rowColor(color[i]!, row, i, table)
-        const seamPx = seamPxFor(abgr, params.seamPx)
-        setFill(abgr)
+        const seamPx = seamed?.[i] ? params.seamPx : 0
+        setFill(rowColor(color[i]!, row, i, table))
         ctx.fillRect(
           block.reversed ? r.left - seamPx : r.left,
           r.top,
@@ -207,8 +208,6 @@ export const barMark: MarkShape<BarChannels, BarParams> = {
     // The strips go on after every bar, as the shader's second quad does, so
     // a neighbour widened to the min-width floor cannot paint over one.
     setFill(CLIP_STRIP_COLOR)
-    const { seamPx } = params
-    const seamLeft = block.reversed ? seamPx : 0
     for (let i = 0; i < count; i++) {
       const slot = rowSlot(row, i, table)
       if (slot === undefined) {
@@ -226,7 +225,13 @@ export const barMark: MarkShape<BarChannels, BarParams> = {
         yScale,
       )
       if (s) {
-        ctx.fillRect(s.left - seamLeft, s.top, s.width + seamPx, s.height)
+        const seamPx = seamed?.[i] ? params.seamPx : 0
+        ctx.fillRect(
+          block.reversed ? s.left - seamPx : s.left,
+          s.top,
+          s.width + seamPx,
+          s.height,
+        )
       }
     }
   },

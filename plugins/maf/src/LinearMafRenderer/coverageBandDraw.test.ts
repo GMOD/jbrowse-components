@@ -63,7 +63,6 @@ function state(coverage: CoverageBandState): MafGPURenderState {
     conservation: { top: 0, height: 0, domain: [0, 1] },
     rowHeight: 10,
     rowProportion: 1,
-    everyBase: false,
   }
 }
 

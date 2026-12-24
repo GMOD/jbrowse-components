@@ -9,8 +9,8 @@ import { measuredFont } from '@jbrowse/core/util'
 // written down.
 export const LABEL_FONT = measuredFont(10, 'Courier New,monospace', 'bold')
 export const CHAR_SIZE_WIDTH = 10
-// The `seamPx` of the MAF marks whose fills are opaque and tile: neighbours
-// overlap by a sub-pixel so no hairline shows between them.
+// The `seamPx` of the MAF marks that tile their row: neighbours overlap by a
+// sub-pixel so no hairline shows between them.
 export const GAP_STROKE_OFFSET = 0.4
 
 /** The text members the MAF letter, codon and deletion-count painters use. */

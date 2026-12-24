@@ -119,8 +119,9 @@ export. Preserve whichever of these the display uses:
 is watertight while Canvas2D antialiases each primitive independently.
 
 - Canvas2D adds a sub-pixel *overdraw* to close seams (`CANVAS_SEAM_PX`, the
-  variant-matrix `f2`), only where the next cell is opaque and covers it: beside
-  a translucent fill it doubles a sub-pixel mark's ink. It also swaps a thin
+  variant-matrix `f2`). The mark shapes add it only where the next cell in the
+  row abuts and is opaque, so covers it (`seamedInstances`): beside a
+  translucent fill it doubles a sub-pixel mark's ink. Canvas2D also swaps a thin
   fill for a 1px centerline stroke (synteny sub-pixel ribbons); the shader
   scales coverage alpha instead. Porting a Canvas2D fudge factor into a shader
   over-widens GPU glyphs. Min-width floors, by contrast, are mirrored and must

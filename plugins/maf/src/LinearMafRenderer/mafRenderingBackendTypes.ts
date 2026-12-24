@@ -36,8 +36,6 @@ export interface MafGPURenderState {
   conservation: { top: number; height: number; domain: [number, number] }
   rowHeight: number
   rowProportion: number
-  /** Every base paints its own opaque color, so the cells tile the row. */
-  everyBase: boolean
 }
 
 // One MAF "block" is a single ungapped alignment stanza emitted by the

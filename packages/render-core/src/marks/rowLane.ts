@@ -100,3 +100,45 @@ export function rowColor(
 ) {
   return rowColorOverride(row, i, table) ?? color
 }
+
+/**
+ * Which instances a painter widens by its seam: 1 where the next instance of
+ * the same row, painted later, abuts it in an opaque color and so covers the
+ * overlap. Anywhere else the overlap would show, as a stripe at a translucent
+ * join or as ink past a run's end. Undefined where there is no seam to add.
+ */
+export function seamedInstances(
+  {
+    x,
+    x2,
+    row,
+    count,
+  }: RowChannel & { x: Uint32Array; x2: Uint32Array; count: number },
+  color: Uint32Array,
+  table: RowTable | undefined,
+  seamPx: number,
+) {
+  if (seamPx === 0) {
+    return undefined
+  }
+  const seamed = new Uint8Array(count)
+  // the first instance of each row's nearest later run, looked up only where
+  // the row changes
+  const later = new Map<number, number>()
+  for (let i = count - 1; i >= 0; i--) {
+    const key = rowKey(row, i)
+    const next =
+      i + 1 < count && rowKey(row, i + 1) === key ? i + 1 : later.get(key)
+    if (
+      next !== undefined &&
+      x[next] === x2[i] &&
+      rowColor(color[next]!, row, next, table) >>> 24 === 255
+    ) {
+      seamed[i] = 1
+    }
+    if (i === 0 || rowKey(row, i - 1) !== key) {
+      later.set(key, i)
+    }
+  }
+  return seamed
+}

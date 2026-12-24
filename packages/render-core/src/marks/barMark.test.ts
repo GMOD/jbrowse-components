@@ -12,14 +12,14 @@ const params: BarParams = {
   seamPx: 0.8,
 }
 
-// Clipped above the domain, so the bar paints its clip strip too.
+// Clipped above the domain, so each bar paints its clip strip too.
 const clippedBar: BarChannels = {
-  x: Uint32Array.from([10]),
-  x2: Uint32Array.from([40]),
-  y: Float32Array.from([2]),
-  color: Uint32Array.from([0xff0000ff]),
-  row: Uint32Array.from([0]),
-  count: 1,
+  x: Uint32Array.from([10, 40]),
+  x2: Uint32Array.from([40, 60]),
+  y: Float32Array.from([2, 2]),
+  color: Uint32Array.from([0xff0000ff, 0xff0000ff]),
+  row: Uint32Array.from([0, 0]),
+  count: 2,
 }
 
 function paintedXs(reversed: boolean) {
@@ -46,10 +46,14 @@ function paintedXs(reversed: boolean) {
 test('the seam pad on a bar and its clip strip reaches toward the next bar painted', () => {
   expect(paintedXs(false)).toEqual([
     [100, 300.8],
+    [400, 200],
     [100, 300.8],
+    [400, 200],
   ])
   expect(paintedXs(true)).toEqual([
     [599.2, 300.8],
+    [400, 200],
     [599.2, 300.8],
+    [400, 200],
   ])
 })

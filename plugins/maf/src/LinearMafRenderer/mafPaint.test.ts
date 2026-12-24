@@ -112,7 +112,6 @@ function state(binBp: number) {
     conservation: { top: 0, height: 0, domain: [0, 1] as [number, number] },
     rowHeight: 10,
     rowProportion: 1,
-    everyBase: false,
     palette,
   }
 }
@@ -144,6 +143,8 @@ function draw(reversed: boolean, n: number, binBp = 1, aln?: string) {
 
 // 20 px/bp, so a one-base error is 20px.
 const PX_PER_BP = BLOCK_WIDTH / (END - START)
+// a cell reaches this far under the opaque one it abuts
+const SEAM = GAP_STROKE_OFFSET
 
 // MAF paints one rect per run of same-colored reference bases, so it needs the
 // same reversed-block pivot as the alignments pileup: `makeBpMapper(bp)` is a
@@ -182,15 +183,16 @@ describe('the MAF rows mark, binned cells', () => {
     expect(rects).toHaveLength(2)
     expect(rects[0]!.x).toBeCloseTo(0)
     expect(rects[1]!.x).toBeCloseTo(BIN * PX_PER_BP)
-    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP)
+    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP + SEAM)
+    expect(rects[1]!.w).toBeCloseTo(BIN * PX_PER_BP)
   })
 
   test('reversed block: a bin covers its own span, not the one after it', () => {
     const rects = draw(true, N, BIN, TWO_BINS)
     expect(rects).toHaveLength(2)
-    expect(rects[0]!.x).toBeCloseTo(BLOCK_WIDTH - BIN * PX_PER_BP)
+    expect(rects[0]!.x).toBeCloseTo(BLOCK_WIDTH - BIN * PX_PER_BP - SEAM)
     expect(rects[1]!.x).toBeCloseTo(BLOCK_WIDTH - 2 * BIN * PX_PER_BP)
-    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP)
+    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP + SEAM)
   })
 
   test('reversing mirrors the bins about the block, base for base', () => {
@@ -237,7 +239,7 @@ describe('the MAF rows mark, runs', () => {
   test('a color change ends the run', () => {
     const rects = draw(false, 5, 1, 'AACAA')
     expect(rects.map(r => r.x)).toEqual([0, 2 * PX_PER_BP, 3 * PX_PER_BP])
-    expect(rects[0]!.w).toBeCloseTo(2 * PX_PER_BP)
+    expect(rects[0]!.w).toBeCloseTo(2 * PX_PER_BP + SEAM)
   })
 })
 
@@ -302,31 +304,30 @@ test('the mismatches paint over a field fill', () => {
   expect(last?.w).toBeCloseTo(PX_PER_BP)
 })
 
-test('the cells overlap by the seam only where every base is opaque', () => {
-  const { ctx, rects } = recordingCtx()
-  const cells = buildMafChannels({
-    blocks: regionData(1).blocks,
-    palette,
-    matchColor: palette.matchColor,
-    paints: { mismatches: false, everyBase: true },
-    binBp: 1,
-  })
-  const s = { ...state(1), everyBase: true }
-  MAF_ROW_MARK.paintBlock(ctx, { cells }, block(false), s)
-  expect(rects[0]!.w).toBeCloseTo(PX_PER_BP + GAP_STROKE_OFFSET)
-})
+const TRANSLUCENT = 'rgba(0,0,0,0.12)'
+const OPAQUE = '#d3d3d3'
 
-// Mean blueness of the rows band drawn `scale` times as wide; a scale putting
-// every base over whole pixels gives the true ink.
-function mismatchInk(scale: number) {
-  const n = 640
+// Mean blueness of a row with a mismatch at `divergence` of its bases, drawn
+// `scale` times as wide; 32 puts every base over whole pixels, the true ink.
+function mismatchInk(divergence: number, matchColor: string, scale: number) {
+  const n = 600
   const width = 200 * scale
+  let seed = 7
+  const aln = Array.from({ length: n }, () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    return seed / 2147483648 < divergence ? 'CGT'[seed % 3] : 'A'
+  }).join('')
   const canvas = createCanvas(width, 10)
   const ctx = canvas.getContext('2d') as unknown as CanvasRenderingContext2D
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, width, 10)
   const cells = buildMafChannels({
-    blocks: regionData(n, 'AAAAAAAAAC'.repeat(n / 10)).blocks,
-    palette: { ...palette, colorForBase: { c: 'blue' } },
-    matchColor: 'rgba(0,0,0,0.12)',
+    blocks: regionData(n, aln).blocks,
+    palette: {
+      ...palette,
+      colorForBase: { c: '#0000ff', g: '#0000fe', t: '#0000fd' },
+    },
+    matchColor,
     paints: { mismatches: true, everyBase: false },
     binBp: 1,
   })
@@ -339,13 +340,23 @@ function mismatchInk(scale: number) {
   const { data } = ctx.getImageData(0, 5, width, 1)
   let ink = 0
   for (let i = 0; i < data.length; i += 4) {
-    ink += ((data[i + 2]! - data[i]!) * data[i + 3]!) / 255
+    ink += data[i + 2]! - data[i]!
   }
   return ink / width
 }
 
-test('sub-pixel mismatches among translucent matches paint their true ink', () => {
-  const ratio = mismatchInk(1) / mismatchInk(16)
-  expect(ratio).toBeGreaterThan(0.9)
-  expect(ratio).toBeLessThan(1.1)
-})
+test.each([
+  [0.1, TRANSLUCENT],
+  [0.5, TRANSLUCENT],
+  [0.1, OPAQUE],
+  [0.5, OPAQUE],
+])(
+  'sub-pixel mismatches, %s of the bases, paint their true ink over %s',
+  (divergence, matchColor) => {
+    const ratio =
+      mismatchInk(divergence, matchColor, 1) /
+      mismatchInk(divergence, matchColor, 32)
+    expect(ratio).toBeGreaterThan(0.92)
+    expect(ratio).toBeLessThan(1.08)
+  },
+)

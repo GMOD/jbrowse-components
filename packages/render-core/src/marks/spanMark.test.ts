@@ -10,9 +10,10 @@ import {
 } from '../shaders/rowRect.js.generated.ts'
 import { SPARSE_ROW_ALPHA } from '../shaders/rowTable.generated.ts'
 import * as shader from '../shaders/spanMark.iface.generated.ts'
-import { abgrToCssRgba, makeAbgrFill, seamPxFor } from './colorFill.ts'
+import { abgrToCssRgba, makeAbgrFill } from './colorFill.ts'
 import { recordingContext as mockCtx } from './drawAgainstHit.ts'
 import { shapeHitNearest } from './markHit.ts'
+import { seamedInstances } from './rowLane.ts'
 import { HIDDEN_ROW, NO_ROW_COLOR, buildRowTable } from './rowTable.ts'
 import { spanMark } from './spanMark.ts'
 
@@ -155,27 +156,46 @@ test('paints nothing past the channels count', () => {
 
 // Instances paint in ascending bp, so the seam goes past the bp-end edge onto
 // the next span painted: right on a forward block, left on a reversed one.
-test('the seam pad reaches toward the next span painted', () => {
+describe('the seam pad', () => {
   const seamed: SpanParams = { ...params, minWidthPx: 0, seamPx: 0.4 }
-  const forward = mockCtx()
-  spanMark.paintBlock(
-    forward.ctx,
-    channels([10], [20], [0], [RED]),
-    block,
-    frame,
-    seamed,
-  )
-  expect(forward.calls[0]).toMatchObject({ x: 100, w: 100.4 })
+  const painted = (c: SpanChannels, reversed = false) => {
+    const { ctx, calls } = mockCtx()
+    spanMark.paintBlock(ctx, c, { ...block, reversed }, frame, seamed)
+    return calls.map(({ x, w }) => [x, w])
+  }
+  const abutting = channels([10, 20], [20, 30], [0, 0], [RED, BLUE])
 
-  const back = mockCtx()
-  spanMark.paintBlock(
-    back.ctx,
-    channels([10], [20], [0], [RED]),
-    { ...block, reversed: true },
-    frame,
-    seamed,
-  )
-  expect(back.calls[0]).toMatchObject({ x: 799.6, w: 100.4 })
+  test('reaches toward the next span painted', () => {
+    expect(painted(abutting)).toEqual([
+      [100, 100.4],
+      [200, 100],
+    ])
+    expect(painted(abutting, true)).toEqual([
+      [799.6, 100.4],
+      [700, 100],
+    ])
+  })
+
+  test('is left off where the next span would not cover it', () => {
+    const translucent = 0x80ff0000
+    for (const c of [
+      channels([10, 20], [20, 30], [0, 0], [RED, translucent]),
+      channels([10, 21], [20, 30], [0, 0], [RED, BLUE]),
+      channels([10, 20], [20, 30], [0, 1], [RED, BLUE]),
+    ]) {
+      expect(painted(c)[0]).toEqual([100, 100])
+    }
+  })
+
+  test('finds the abutting span of its own row among interleaved rows', () => {
+    const c = channels(
+      [10, 10, 20, 20, 30],
+      [20, 20, 30, 30, 40],
+      [0, 1, 0, 1, 0],
+      [RED, RED, BLUE, 0x80ff0000, RED],
+    )
+    expect(painted(c).map(([, w]) => w)).toEqual([100.4, 100, 100.4, 100, 100])
+  })
 })
 
 // The channels pack straight through: a lane is the struct field of the same
@@ -259,6 +279,7 @@ const retiredSpan: Required<
     const { x, x2, row, count } = channels
     const color = channels.color as Uint32Array
     const { rowHeight, rowProportion, minWidthPx, scrollTop } = params
+    const seamed = seamedInstances(channels, color, undefined, params.seamPx)
     const h = drawnRowHeightPx(rowHeight, rowProportion)
     const offset = rowBandOffsetPx(rowHeight, rowProportion)
     const bpToPx = makeBpMapper(block)
@@ -268,7 +289,7 @@ const retiredSpan: Required<
       const xb = bpToPx(x2[i]!)
       const width = Math.max(minWidthPx, Math.abs(xb - xa))
       setFill(color[i]!)
-      const seamPx = seamPxFor(color[i]!, params.seamPx)
+      const seamPx = seamed?.[i] ? params.seamPx : 0
       const top = offset + rowHeight * row[i]! - scrollTop
       ctx.fillRect(
         x[i] === x2[i] ? xa - width / 2 : spanLeft(xa, xb, width + seamPx),
