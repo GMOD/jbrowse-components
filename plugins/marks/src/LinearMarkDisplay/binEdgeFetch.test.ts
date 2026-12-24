@@ -6,11 +6,7 @@ import WigglePlugin from '@jbrowse/plugin-wiggle'
 import { waitFor } from '@testing-library/react'
 
 import { configSchemaFactory } from './configSchema.ts'
-import {
-  holdsWholeBins,
-  toBinEdges,
-  windowPadBp,
-} from './markRequest.ts'
+import { holdsWholeBins, toBinEdges, windowPadBp } from './markRequest.ts'
 import { stateModelFactory } from './model.ts'
 import { features, workerResult } from './testEnv.ts'
 
@@ -289,9 +285,7 @@ test.each([
       const first = Math.floor(loaded.start / step + 1e-6) * step
       const last = Math.ceil(loaded.end / step - 1e-6) * step
       expect(read.start).toBeLessThanOrEqual(first + 1e-3)
-      expect(read.end).toBeGreaterThanOrEqual(
-        Math.min(REGION.end, last - 1e-3),
-      )
+      expect(read.end).toBeGreaterThanOrEqual(Math.min(REGION.end, last - 1e-3))
     }
   }
 })
@@ -443,7 +437,11 @@ test('a zoom that rebins another mark keeps the pad of a line over raw rows', as
 test.each([
   ['the same request', {}, 700],
   ['another y', { layers: [{ encoding: { y: 'other' }, path: {} }] }, 700],
-  ['another gapBp', { layers: [{ encoding: { y: 'score' }, path: { gapBp: 5 } }] }, 700],
+  [
+    'another gapBp',
+    { layers: [{ encoding: { y: 'score' }, path: { gapBp: 5 } }] },
+    700,
+  ],
   ['no row', { layers: [{ encoding: { y: 'score' }, path: {} }] }, 0],
   ['another adapter setting', { adapterConfig: { step: 10 } }, 0],
 ])('rows held under %s measure the pad or not', (name, change, pad) => {

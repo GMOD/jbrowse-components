@@ -309,10 +309,7 @@ function curvesOver(
       const far = x2Region![i]!
       if (far !== LINK_ELSEWHERE) {
         curves.push(
-          [
-            `${index}:${x[i]}`,
-            `${far === LINK_NO_REGION ? '-' : far}:${x2[i]}`,
-          ]
+          [`${index}:${x[i]}`, `${far === LINK_NO_REGION ? '-' : far}:${x2[i]}`]
             .sort()
             .join(' '),
         )
