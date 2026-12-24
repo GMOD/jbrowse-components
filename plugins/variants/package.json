@@ -32,7 +32,7 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
-    "@gmod/bcf": "^1.0.0",
+    "@gmod/bcf": "^2.0.0",
     "@gmod/tabix": "^3.13.2",
     "@gmod/vcf": "^7.4.1",
     "@jbrowse/add-track-core": "workspace:^",

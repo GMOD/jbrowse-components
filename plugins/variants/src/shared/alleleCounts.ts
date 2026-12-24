@@ -1,4 +1,5 @@
 import { GENOTYPE_SPLITTER } from './constants.ts'
+import { genotypeCodesOf } from './hasProcessGenotypes.ts'
 
 import type { VCFFeatureLike } from './hasProcessGenotypes.ts'
 
@@ -165,13 +166,19 @@ function buildAlleleCounts(
 export function calculateAlleleCountsFast(
   feature: VCFFeatureLike,
 ): Record<string, number> {
-  const b: AlleleBuckets = {
-    count0: 0,
-    count1: 0,
-    count2: 0,
-    count3: 0,
-    countDot: 0,
-    otherCounts: {},
+  const b = newAlleleBuckets()
+
+  const coded = genotypeCodesOf(feature)
+  if (coded) {
+    const { codes, genotypes } = coded
+    const samples = new Uint32Array(genotypes.length)
+    for (let i = 0; i < codes.length; i++) {
+      samples[codes[i]!]!++
+    }
+    for (const [g, genotype] of genotypes.entries()) {
+      countGenotypeAlleles(genotype, 0, genotype.length, samples[g]!, b)
+    }
+    return alleleBucketCounts(b)
   }
 
   feature.processGenotypes((str, start, end) => {

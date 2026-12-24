@@ -152,6 +152,12 @@ export default class VCFFeature implements Feature {
     return 800 + 100 * Object.keys(variant.INFO).length + bytes
   }
 
+  /** See `genotypeCodesOf`, which is how to ask a feature for these. */
+  genotypeCodes() {
+    const { variant } = this
+    return 'genotypeCodes' in variant ? variant.genotypeCodes() : undefined
+  }
+
   processGenotypes(callback: GenotypeCallback) {
     this.variant.processGenotypes(callback)
   }

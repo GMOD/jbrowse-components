@@ -156,6 +156,21 @@ describe('analyzeVariants genotype codes', () => {
     expect(decodedFor(result, 'fb')).toEqual({ S1: '1|1', S2: '0|1' })
   })
 
+  // a BCF record hands its genotypes over as codes in its own header's order
+  it('places coded genotypes by sample where two headers disagree', () => {
+    const fa = makeFeature('fa', ['S1', 'S2', 'S3'], ['0|0', '1|1', '1'])
+    const fb = makeFeature('fb', ['S3', 'S1'], [])
+    Object.assign(fb.feature, {
+      genotypeCodes: () => ({
+        codes: Uint32Array.of(1, 0),
+        genotypes: ['0|1|1', './.'],
+      }),
+    })
+    const result = analyzeFiltered([fa, fb])
+    expect(decodedFor(result, 'fb')).toEqual({ S1: '0|1|1', S3: './.' })
+    expect(result.samplePloidy).toEqual({ S1: 3, S2: 2, S3: 1 })
+  })
+
   // Ploidy is per sample, so a header mismatch that swapped the columns would
   // also file the wrong ploidy against the wrong sample.
   it('records ploidy against the sample that actually carries it', () => {

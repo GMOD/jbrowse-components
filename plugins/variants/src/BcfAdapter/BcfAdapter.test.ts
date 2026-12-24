@@ -4,6 +4,11 @@ import { toArray } from 'rxjs/operators'
 import { analyzeVariants } from '../VariantRPC/analyzeVariants.ts'
 import VcfTabixAdapter from '../VcfTabixAdapter/VcfTabixAdapter.ts'
 import vcfConfigSchema from '../VcfTabixAdapter/configSchema.ts'
+import { calculateAlleleCountsFast } from '../shared/alleleCounts.ts'
+import {
+  genotypeCodesOf,
+  hasProcessGenotypes,
+} from '../shared/hasProcessGenotypes.ts'
 import BcfAdapter from './BcfAdapter.ts'
 import configSchema, { normalizeSnapshot } from './configSchema.ts'
 
@@ -99,6 +104,15 @@ describe.each(cases)('$name', ({ bcf, vcf, refName }) => {
     // the filter has something to do, so its count is compared too
     expect(fromVcf.dropped).toBeGreaterThan(0)
     expect(fromBcf).toEqual(fromVcf)
+  })
+
+  test('a site read by code counts what one read by text does', async () => {
+    const counts = async (adapter: BaseFeatureDataAdapter, coded: boolean) =>
+      (await featuresOf(adapter, refName)).map(f => {
+        expect(genotypeCodesOf(f) !== undefined).toBe(coded)
+        return hasProcessGenotypes(f) ? calculateAlleleCountsFast(f) : undefined
+      })
+    expect(await counts(bcf(), true)).toEqual(await counts(vcf(), false))
   })
 
   test('refNames, sources and contigs agree', async () => {

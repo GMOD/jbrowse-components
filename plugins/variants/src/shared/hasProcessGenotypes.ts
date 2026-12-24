@@ -1,3 +1,4 @@
+import type { GenotypeCodes } from '@gmod/bcf'
 import type { FormatFieldsCallback, GenotypeCallback } from '@gmod/vcf'
 import type { Feature } from '@jbrowse/core/util'
 
@@ -43,6 +44,22 @@ export function hasProcessFormatFields(
     typeof (f as Partial<FormatFieldFeatureLike>).processFormatFields ===
     'function'
   )
+}
+
+interface GenotypeCodesFeatureLike extends Feature {
+  genotypeCodes(): GenotypeCodes | undefined
+}
+
+/**
+ * Each sample's genotype as an index into the site's distinct ones, where the
+ * file stores them so that this costs less than `processGenotypes`: a BCF. The
+ * codes are indexed as `processGenotypes`' `sampleIdx` is. Undefined for a VCF,
+ * and for a record with no GT, both of which a caller reads by
+ * `processGenotypes`.
+ */
+export function genotypeCodesOf(f: Feature) {
+  const { genotypeCodes } = f as Partial<GenotypeCodesFeatureLike>
+  return typeof genotypeCodes === 'function' ? genotypeCodes.call(f) : undefined
 }
 
 // The allocation-free genotype iteration VcfFeature offers: no genotypes

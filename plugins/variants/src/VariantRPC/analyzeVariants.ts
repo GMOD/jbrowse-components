@@ -8,7 +8,10 @@ import {
 } from '../shared/alleleCounts.ts'
 import { buildSampleIndex, internGenotype } from '../shared/genotypeCodec.ts'
 import { featureHasPhaseSet } from '../shared/getPhasedColor.ts'
-import { hasProcessGenotypes } from '../shared/hasProcessGenotypes.ts'
+import {
+  genotypeCodesOf,
+  hasProcessGenotypes,
+} from '../shared/hasProcessGenotypes.ts'
 import {
   compileSiteFilter,
   filterVariant,
@@ -80,6 +83,29 @@ function ploidyRank(ploidy: number, called: boolean) {
 
 function ploidyOfRank(rank: number) {
   return rank < 256 ? rank : rank >> 8
+}
+
+// What a genotype says of the sample carrying it. Scanned once per distinct
+// genotype of a site, not per sample.
+function readGenotype(str: string, start: number, end: number) {
+  let ploidy = 1
+  let called = false
+  let unphased = false
+  for (let i = start; i < end; i++) {
+    const c = str.charCodeAt(i)
+    if (c === 124 /* | */) {
+      ploidy++
+    } else if (c === 47 /* / */) {
+      ploidy++
+      unphased = true
+    } else if (c !== 46 /* . */) {
+      called = true
+    }
+  }
+  return {
+    rank: ploidyRank(ploidy, called),
+    phasedOrHaploid: called && !unphased,
+  }
 }
 
 function accumulatePloidy(
@@ -318,110 +344,128 @@ export function analyzeVariants({
       // `sampleIdx` counts against the feature's own header, `codes` against
       // the canonical union (see `buildHeaderRemap`)
       const remap = headerRemapOf(feature)
-      // genotypes past a full memo are counted as they come
-      const overflow = newAlleleBuckets()
-      let memoN = 0
-      let memoStr = ''
-      feature.processGenotypes((str, start, end, sampleIdx) => {
-        const column = remap === undefined ? sampleIdx : remap[sampleIdx]!
-        if (column < 0 || column >= numSamples) {
-          return
-        }
-        const len = end - start
-        // memo offsets index one string; a new one flushes what they counted
-        if (str !== memoStr) {
-          for (let m = 0; m < memoN; m++) {
-            countGenotypeAlleles(
-              memoStr,
-              memoStart[m]!,
-              memoStart[m]! + memoLen[m]!,
-              memoCount[m]!,
-              overflow,
-            )
+      const buckets = newAlleleBuckets()
+      const coded = genotypeCodesOf(feature)
+      if (coded) {
+        // the file has the site's distinct genotypes already apart, so each is
+        // read once and a sample costs two lookups
+        const { codes: genotypeOf, genotypes } = coded
+        const samplesWith = new Uint32Array(genotypes.length)
+        const read = genotypes.map(g => readGenotype(g, 0, g.length))
+        const rankOf = Int32Array.from(read, r => r.rank)
+        const codeOf = Uint32Array.from(genotypes, g =>
+          internGenotype(g, genotypeDict, genotypeDictIndex),
+        )
+        hasPhasedOrHaploid ||= read.some(r => r.phasedOrHaploid)
+        for (let i = 0; i < genotypeOf.length; i++) {
+          const column = remap === undefined ? i : remap[i]!
+          const g = genotypeOf[i]!
+          siteCodes[column] = codeOf[g]!
+          samplesWith[g]!++
+          if (rankOf[g]! > ploidyRankByColumn[column]!) {
+            ploidyRankByColumn[column] = rankOf[g]!
           }
-          memoStr = str
-          memoN = 0
         }
-        const key = packGenotypeKey(str, start, end)
-        for (let m = 0; m < memoN; m++) {
-          let eq: boolean
-          if (key !== 0) {
-            eq = memoKey[m] === key
-          } else if (memoKey[m] === 0 && memoLen[m] === len) {
-            const ms = memoStart[m]!
-            eq = true
-            for (let k = 0; k < len; k++) {
-              if (str.charCodeAt(ms + k) !== str.charCodeAt(start + k)) {
-                eq = false
-                break
-              }
-            }
-          } else {
-            eq = false
-          }
-          if (eq) {
-            siteCodes[column] = memoCode[m]!
-            memoCount[m]!++
-            if (memoPloidyRank[m]! > ploidyRankByColumn[column]!) {
-              ploidyRankByColumn[column] = memoPloidyRank[m]!
-            }
+        for (const [g, genotype] of genotypes.entries()) {
+          countGenotypeAlleles(
+            genotype,
+            0,
+            genotype.length,
+            samplesWith[g]!,
+            buckets,
+          )
+        }
+      } else {
+        let memoN = 0
+        let memoStr = ''
+        feature.processGenotypes((str, start, end, sampleIdx) => {
+          const column = remap === undefined ? sampleIdx : remap[sampleIdx]!
+          if (column < 0 || column >= numSamples) {
             return
           }
-        }
-
-        let ploidy = 1
-        let called = false
-        let unphased = false
-        for (let i = start; i < end; i++) {
-          const c = str.charCodeAt(i)
-          if (c === 124 /* | */) {
-            ploidy++
-          } else if (c === 47 /* / */) {
-            ploidy++
-            unphased = true
-          } else if (c !== 46 /* . */) {
-            called = true
-          }
-        }
-        hasPhasedOrHaploid ||= called && !unphased
-        const rank = ploidyRank(ploidy, called)
-        if (rank > ploidyRankByColumn[column]!) {
-          ploidyRankByColumn[column] = rank
-        }
-
-        // an empty range is a sample whose FORMAT fields stop before GT: code
-        // 0, counted as one no-call allele
-        const code =
-          len === 0
-            ? 0
-            : internGenotype(
-                str.slice(start, end),
-                genotypeDict,
-                genotypeDictIndex,
+          const len = end - start
+          // memo offsets index one string; a new one flushes what they counted
+          if (str !== memoStr) {
+            for (let m = 0; m < memoN; m++) {
+              countGenotypeAlleles(
+                memoStr,
+                memoStart[m]!,
+                memoStart[m]! + memoLen[m]!,
+                memoCount[m]!,
+                buckets,
               )
-        if (memoN < SITE_GENOTYPE_MEMO_SIZE) {
-          memoKey[memoN] = key
-          memoStart[memoN] = start
-          memoLen[memoN] = len
-          memoCode[memoN] = code
-          memoPloidyRank[memoN] = rank
-          memoCount[memoN] = 1
-          memoN++
-        } else {
-          countGenotypeAlleles(str, start, end, 1, overflow)
+            }
+            memoStr = str
+            memoN = 0
+          }
+          const key = packGenotypeKey(str, start, end)
+          for (let m = 0; m < memoN; m++) {
+            let eq: boolean
+            if (key !== 0) {
+              eq = memoKey[m] === key
+            } else if (memoKey[m] === 0 && memoLen[m] === len) {
+              const ms = memoStart[m]!
+              eq = true
+              for (let k = 0; k < len; k++) {
+                if (str.charCodeAt(ms + k) !== str.charCodeAt(start + k)) {
+                  eq = false
+                  break
+                }
+              }
+            } else {
+              eq = false
+            }
+            if (eq) {
+              siteCodes[column] = memoCode[m]!
+              memoCount[m]!++
+              if (memoPloidyRank[m]! > ploidyRankByColumn[column]!) {
+                ploidyRankByColumn[column] = memoPloidyRank[m]!
+              }
+              return
+            }
+          }
+
+          const { rank, phasedOrHaploid } = readGenotype(str, start, end)
+          hasPhasedOrHaploid ||= phasedOrHaploid
+          if (rank > ploidyRankByColumn[column]!) {
+            ploidyRankByColumn[column] = rank
+          }
+
+          // an empty range is a sample whose FORMAT fields stop before GT: code
+          // 0, counted as one no-call allele
+          const code =
+            len === 0
+              ? 0
+              : internGenotype(
+                  str.slice(start, end),
+                  genotypeDict,
+                  genotypeDictIndex,
+                )
+          if (memoN < SITE_GENOTYPE_MEMO_SIZE) {
+            memoKey[memoN] = key
+            memoStart[memoN] = start
+            memoLen[memoN] = len
+            memoCode[memoN] = code
+            memoPloidyRank[memoN] = rank
+            memoCount[memoN] = 1
+            memoN++
+          } else {
+            // past a full memo, counted as they come
+            countGenotypeAlleles(str, start, end, 1, buckets)
+          }
+          siteCodes[column] = code
+        })
+        for (let m = 0; m < memoN; m++) {
+          countGenotypeAlleles(
+            memoStr,
+            memoStart[m]!,
+            memoStart[m]! + memoLen[m]!,
+            memoCount[m]!,
+            buckets,
+          )
         }
-        siteCodes[column] = code
-      })
-      for (let m = 0; m < memoN; m++) {
-        countGenotypeAlleles(
-          memoStr,
-          memoStart[m]!,
-          memoStart[m]! + memoLen[m]!,
-          memoCount[m]!,
-          overflow,
-        )
       }
-      alleleCounts = alleleBucketCounts(overflow)
+      alleleCounts = alleleBucketCounts(buckets)
     } else {
       // A sites-only VCF has no genotypes field at all
       record = readGenotypes
@@ -430,22 +474,9 @@ export function analyzeVariants({
         : {}
       for (const key in record) {
         const val = record[key]!
-        let ploidy = 1
-        let called = false
-        let unphased = false
-        for (let i = 0, l = val.length; i < l; i++) {
-          const c = val.charCodeAt(i)
-          if (c === 124 /* | */) {
-            ploidy++
-          } else if (c === 47 /* / */) {
-            ploidy++
-            unphased = true
-          } else if (c !== 46 /* . */) {
-            called = true
-          }
-        }
-        hasPhasedOrHaploid ||= called && !unphased
-        accumulatePloidy(ploidyRanks, key, ploidyRank(ploidy, called))
+        const { rank, phasedOrHaploid } = readGenotype(val, 0, val.length)
+        hasPhasedOrHaploid ||= phasedOrHaploid
+        accumulatePloidy(ploidyRanks, key, rank)
       }
       alleleCounts = calculateAlleleCounts(record)
     }
