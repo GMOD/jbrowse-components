@@ -31,7 +31,7 @@ The browser opens on one track, **NCBI RefSeq - RefSeq All**, with the catalog
 of the others down the right side. Type `TP53` into the location box at the top
 and press Enter. The box also takes a range such as `chr17:7,668,400-7,687,550`.
 
-<Figure src="/img/genomes_basics/search_tp53.png" caption="TP53 typed into the location box, then the view it opens, with the two controls that trim its transcripts." />
+<Figure src="/img/genomes_basics/search_tp53.png" caption="TP53 typed into the location box, then part of the gene, with the two controls that trim its transcripts." />
 
 _TP53_ has more transcripts than fit in the track. Click the `Isoforms trimmed`
 chip and choose **Representative transcript** to draw one per gene, or **+N
@@ -61,36 +61,37 @@ Clear the filter and tick these five, which are under **Regulation** and
   coordinates in spite of their names
 - **EPDnew Promoters - EPDnew v6**
 
-The two layered tracks draw seven cell lines on top of each other. Choose **Plot
-type → Multi-row → Bar plot** in each one's menu to give every cell line a row,
-as in the figure at the top of the page. _TP53_ reads right to left, so its
-start is at the right, where it meets the neighboring gene _WRAP53_.
+The two layered tracks have a row for each of seven cell lines. The figure at
+the top of the page shows all five. _TP53_ reads right to left, so its start is
+at the right, where it meets the neighboring gene _WRAP53_.
 
 ## Filter gnomAD to loss-of-function variants
 
-**gnomAD v4.1.1 - Exomes**, under Variation and Repeats, holds so many variants
-that it draws as a solid block. A filter keeps the ones that match an
-expression:
+**gnomAD v4.1.1 - Exomes**, under Variation and Repeats, holds far more variants
+than fit in the track. A filter keeps the ones that match an expression:
 
 - Choose **Filter by → Edit filters...** in the track menu. **Insert field…**
   lists the columns the file has.
 - Type `feature.annot == 'pLoF'` to keep the variants predicted to break the
   gene.
-- Add `feature.AF >= 0.001` on a second line to drop the rarest. A variant has
-  to pass every line.
+- Add `feature.AF >= 0.00001` on a second line to drop the rarest. A variant has
+  to pass every line. Loss of function in _TP53_ is so rare that a cutoff of
+  0.001 leaves an empty track.
 
 <Figure src="/img/genomes_basics/gnomad_filter_menu.png" caption="Filter by → Edit filters... in the gnomAD track's menu, and the dialog it opens." />
 
 <Video src="/media/genomes_basics/gnomad_filter.mp4" caption="gnomAD Exomes over TP53, filtered to one consequence class." />
 
-The same steps work on any track. On ClinVar, `feature.clinSign == 'Pathogenic'`
-keeps the pathogenic records.
+The same steps work on other variant and gene tracks. On **ClinVar Variants -
+ClinVar SNVs**, `feature.clinSign == 'Pathogenic'` keeps the records with
+exactly that classification, so "Likely pathogenic" ones are dropped.
 
 ## Put your own file beside the hosted tracks
 
-Click **Add track** in the track selector and give it a file from your computer
-or a web address, such as a BAM, VCF, BED, GFF3 or bigWig aligned to hg38. Your
-track draws under the hosted ones, and the same menus filter and color it.
+Choose **Add track...** in the track selector's ☰ menu and give it a file from
+your computer or a web address, such as a BAM, VCF, BED, GFF3 or bigWig aligned
+to hg38. Your track draws under the hosted ones, and the same menus filter and
+color it.
 
 A BAM or a compressed VCF needs its index file too: the
 [web quickstart](/docs/quickstart_web#adding-tracks) lists the index for each
@@ -105,8 +106,8 @@ Type `axolotl` into the site's search box, open `GCF_040938575.1`, and type
 <Figure src="/img/genomes_basics/genark_axolotl.png" caption="Axolotl TP53, found by its symbol." />
 
 Most species have a smaller catalog than human. Where an assembly is listed
-twice, pick the `GCF_` accession: it has gene tracks and finds genes by name,
-while a `GCA_` one usually takes only coordinates.
+twice, pick the `GCF_` accession: it has NCBI's RefSeq genes, which the `GCA_`
+one lacks.
 
 To use a track's data outside JBrowse, choose **About track** in its menu, which
 shows the file's address.
