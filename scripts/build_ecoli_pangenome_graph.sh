@@ -658,7 +658,8 @@ cat > rgfa_track.json <<JSON
   "assemblyNames": ["$REF"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "ecoli_minigraph.$REF",
+    "walksLocation": { "uri": "ecoli_minigraph.$REF.walks.gz" },
+    "walksIndex": { "uri": "ecoli_minigraph.$REF.walks.gz.idx" },
     "assemblyNameToPanSN": { "$REF": "$REF#1" }
   }
 }
@@ -681,7 +682,8 @@ cat > pggb_walks_track.json <<JSON
   "assemblyNames": ["$REF"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "ecoli_pggb.$REF",
+    "walksLocation": { "uri": "ecoli_pggb.$REF.walks.gz" },
+    "walksIndex": { "uri": "ecoli_pggb.$REF.walks.gz.idx" },
     "coarse": { "uri": "ecoli_pggb.fold50", "format": 2, "aboveBpPerPx": 5 },
     "assemblyNameToPanSN": { "$REF": "$REF#1" }
   }

@@ -142,6 +142,10 @@ Each lane is an assembly aligned to the lane above it, with bosTau9's RefSeq
 genes placed on it. Here they are Angus, gaur, bison and yak, whose stretch is
 on an unplaced contig.
 
+The callset gives yak the reference's allele here, though its lane has the
+segment: the graph was built one chromosome at a time, and this contig is not
+placed on yak's chromosome 23.
+
 <Figure caption="HSPA1A with the graph over four assemblies as lanes. The graph's loop is the 11 kb segment ARS-UCD1.2 lacks. Each lane has it between HSPA1A and HSPA1L, and its header counts an 11 kb insertion." src="/img/pangenome/bovine_bola.png" />
 
 ## Open published variants
@@ -768,7 +772,8 @@ gfa-to-tabix walks.gfa.gz --walks --refs bosTau9 -o bovine-arsucd12-minigraph
 The bubbles and the coarse tier are made from an rGFA, whose tags give each
 segment's contig, offset and rank.
 [`gfa_paths_to_rgfa.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/gfa_paths_to_rgfa.py)
-recovers those tags from the P lines.
+recovers those tags from the P lines and writes
+`bovine-arsucd12-minigraph.rgfa.gz`.
 
 <!-- from: scripts/build_bovine_pangenome.sh -->
 

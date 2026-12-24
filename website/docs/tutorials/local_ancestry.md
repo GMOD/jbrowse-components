@@ -99,10 +99,12 @@ FLARE paints, are:
 - **Saarloos and Czechoslovakian Wolfdogs**, 20th-century crosses between German
   Shepherd Dogs and captive gray wolves, bred back to dogs afterwards. We expect
   wolf blocks on a dog background, and almost none in a German Shepherd.
-- **The Shiloh Shepherd**, which shares more of its doubleton sites (alleles
-  present on only two chromosomes) with wolves than any other breed dog in the
-  Dog10K paper.
-- **The Tamaskan**, a wolf-lookalike bred from ordinary sled and herding dogs.
+- **The Shiloh Shepherd**. In the Dog10K paper it shares 78% of its doubleton
+  sites (variants found in only two animals) with wolves, the highest share of
+  any breed dog, yet a second test finds no excess over German Shepherds.
+- **The Tamaskan**, a wolf-lookalike with a wolf or wolf-hybrid in its reported
+  ancestry. The paper finds it shares more alleles with wolves than German
+  Shepherds do.
 - **German, Old German and White Swiss Shepherds**, the breed the wolfdogs were
   crossed from and its relatives.
 - **European wolves**, held out of the wolf panel.

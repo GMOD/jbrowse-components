@@ -10,8 +10,8 @@ tutorial_category: Copy number
 
 Soybean cyst nematode is a root parasite, and most varieties that resist it
 carry extra copies of _Rhg1_, a 31 kb segment of chromosome 18 with four genes.
-Susceptible varieties and the Williams 82 reference have one copy, so a
-variety's reads pile up there in proportion to its copies.
+Most susceptible varieties have one copy, as does the Williams 82 reference, so
+a variety's reads pile up there in proportion to its copies.
 
 <Figure caption="Read depth across Rhg1 in four varieties rated resistant and two rated susceptible, in copies of the Williams 82 segment. The depth steps up where the repeat starts and back down where it ends." src="/img/soybean/rhg1_copies_by_variety.png" />
 

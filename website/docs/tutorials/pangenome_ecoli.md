@@ -548,9 +548,9 @@ gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
 }
 ```
 
-The config reads our hosted copy. For your own files, give `walksUri` in full,
-without `.walks.gz`: a relative one is read from the folder of JBrowse's
-`index.html`.
+The config reads our hosted copy. For your own files beside `config.json`,
+replace `walksUri` with `"walksLocation": { "uri": "ecoli_pggb.K12.walks.gz" }`
+and `"walksIndex": { "uri": "ecoli_pggb.K12.walks.gz.idx" }`.
 
 Turn off the variants, type `chr:1,291,500-1,306,500`, and turn on **pggb graph
 (whole graph, by locus)** under the alignment.

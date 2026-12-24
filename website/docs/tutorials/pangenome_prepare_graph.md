@@ -170,8 +170,9 @@ The track below opens as one lane per haplotype, with the graph as a second
 display:
 
 - **`walksUri`** is the walk file's address without `.walks.gz`. Give it in
-  full: a relative one is read from the folder of JBrowse's `index.html`, not
-  from `config.json`.
+  full, since JBrowse does not resolve a relative one against `config.json`. For
+  a file beside `config.json`, use `walksLocation` and `walksIndex` instead, as
+  `{ "uri": "my_graph.GRCh38.walks.gz" }` and the same name with `.idx`.
 - **`assemblyNames`** lists the reference, then an assembly for each haplotype,
   with its `sample#haplotype` name as an alias
   ([how to declare one](/docs/user_guides/graph_genome_view#from-a-node-back-to-a-genome)).

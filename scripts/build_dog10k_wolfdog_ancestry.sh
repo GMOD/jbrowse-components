@@ -79,8 +79,8 @@ awk -F'\t' '$3=="Wolf" && ($2=="Greece"||$2=="Sweden"||$2=="Russia"||
 #                    (which shares 78% of its F2 sites with wolves in the Dog10K
 #                    paper, the highest of any breed dog, though D-statistics
 #                    there find no significant excess over German Shepherds) and
-#                    the Tamaskan, both bred to LOOK wolfish out of ordinary
-#                    sled and herding dogs; and the German Shepherd lineage the
+#                    the Tamaskan, a wolf-lookalike with a wolf or wolf-hybrid
+#                    in its reported ancestry; and the German Shepherd lineage the
 #                    crosses were made with, three ways (the modern breed, the
 #                    Old German Shepherd, the White Swiss Shepherd).
 #   the breed sweep  one dog from every breed the collection sequenced at least

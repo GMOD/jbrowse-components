@@ -142,8 +142,8 @@ Open the [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) and pick
 CSR-D underlies the fruit weight locus FW11.3. It is a 1,406 bp deletion with a
 22 bp insertion at the 3' end of _CSR_, and it truncates the protein.
 
-- The first row holds the assemblies within 50 bp of Micro-Tom's length at every
-  site.
+- In the page's map, the row under the genes holds the assemblies within 50 bp
+  of Micro-Tom's length at every site.
 - Each row under it is a form found in other assemblies.
 - Pink marks sequence shorter than Micro-Tom's, and purple marks longer.
 
