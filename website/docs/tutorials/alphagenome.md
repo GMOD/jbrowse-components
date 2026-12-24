@@ -12,6 +12,7 @@ Most variants fall outside protein-coding sequence, where it is hard to tell
 what they do. AlphaGenome is a model that reads a megabase of DNA and predicts
 the expression, open chromatin and splicing an experiment would measure there,
 so predicting twice, with and without a variant, shows what the variant changes.
+
 We ask it about a 12-base insertion found in Jurkat, a T-cell leukemia line, 7
 kb upstream of the oncogene _TAL1_.
 
@@ -32,19 +33,24 @@ model's output. We welcome your [feedback](/contact).
 
 ## The data
 
-Nothing to download. We ran two predictions around _TAL1_ and stored them,
-following the AlphaGenome team's
+We ran two predictions around _TAL1_ and stored them, following the AlphaGenome
+team's
 [worked example](https://www.alphagenomedocs.com/colabs/example_analysis_workflow.html),
-so the two requests below return at once when you enter them as written. To use
-your own variants, swap the variant track's `uri` for a VCF or BED.
+so the two requests below return at once when you enter them as written. The
+last two sections read files
+[`build_alphagenome2_singlecell.sh`](#load-predictions-from-the-api) wrote from
+the API.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                    | File                                                                                                                     |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| The variant prediction, for the insertion in CD34+ common myeloid progenitors | [demo-tal1-variant-cd34](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-variant-cd34) |
-| The reference prediction, all output types, for K562 and GM12878              | [demo-tal1-interval](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-interval)         |
+| What it is                                                                    | File                                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The variant prediction, for the insertion in CD34+ common myeloid progenitors | [demo-tal1-variant-cd34](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-variant-cd34)                                                                                                                                                                                           |
+| The reference prediction, all output types, for K562 and GM12878              | [demo-tal1-interval](https://0t0e9nn6bj.execute-api.us-east-2.amazonaws.com/Prod/api/predict/demo-tal1-interval)                                                                                                                                                                                                   |
+| The seven fine-mapped IBD SNPs at chr21q22                                    | [credible_set.vcf.gz](https://jbrowse.org/demos/alphagenome2_singlecell/ets2/credible_set.vcf.gz)                                                                                                                                                                                                                  |
+| Each SNP's predicted expression effect per gene and ileum cell type           | [expression_effects.bed.gz](https://jbrowse.org/demos/alphagenome2_singlecell/ets2/expression_effects.bed.gz)                                                                                                                                                                                                      |
+| The ISM scores around rs2836882, one file per base mutated to                 | [ism_A.bw](https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_A.bw), [ism_C.bw](https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_C.bw), [ism_G.bw](https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_G.bw), [ism_T.bw](https://jbrowse.org/demos/alphagenome2_singlecell/ets2/ism_T.bw) |
 
 </details>
 
@@ -130,7 +136,7 @@ in the panel:
 - Under **What to predict**, click **Everything**.
 - Remove the K562 chip from the cell types and add "common myeloid progenitor,
   CD34-positive".
-- Leave the window at **1 Mb**. It is centered on the view.
+- Leave the window at **1 Mb**, centered on the view.
 - Click **type one in**, enter `chr1:47239296 C>CCGTTTCCTAACC` and click
   **Use**. With several variants listed, the highlighted one is predicted.
 - Click **Predict variant effect**.
@@ -144,7 +150,8 @@ minutes.[^rounding]
 Each assay comes back as two tracks: the reference and changed curves together,
 and a difference row, where positive is a gain from the insertion.[^mapping]
 
-- Add the CD34+ DNase, polyA plus RNA-seq and H3K27ac tracks from the list.
+- Tick the CD34+ DNase, polyA plus RNA-seq and H3K27ac rows in the track list,
+  then click **Add 3 selected**.
 - Zoom to _TAL1_ and the insertion, and close the tracks with both curves, which
   leaves the three difference rows.
 - Untick **Y axis... → Clip extreme outliers** on the DNase row, because the
@@ -153,9 +160,9 @@ and a difference row, where positive is a gain from the insertion.[^mapping]
 These are the rows of the figure at the top of the page. The model predicts that
 the insertion opens a new regulatory site, and that _TAL1_ goes up with it.
 
-The tracks read the stored results through URLs that expire within the hour. To
-share a prediction, repeat the query in the other session, which returns the
-same results with fresh URLs.
+The tracks read the stored results through URLs that expire within the hour, so
+a saved session stops drawing them. Repeating the query returns the same stored
+result with fresh URLs.
 
 ## Compare cell types without a variant
 
@@ -169,13 +176,14 @@ on in K562, an erythroleukemia line, and off in GM12878, a B-cell line.
   **clear all** in the variant box, then **Predict this locus**. This is the
   other request we stored.
 - Type `polyA plus` into the filter of the result list, tick K562 and GM12878,
-  and click **Add 2 selected**. Tracks in the same units stack in one track on
-  one axis.
+  and click **Add 2 selected**. Tracks in the same units go into one track whose
+  rows share a scale.
 
-<Figure caption="Predicted RNA-seq on one y-axis. K562 expresses TAL1 and GM12878 does not, while both express STIL, at the right." src="/img/alphagenome/expression_two_cell_lines.png" />
+<Figure caption="Predicted RNA-seq for two cell lines, in one track on a shared scale. K562 expresses TAL1 and GM12878 does not, while both express STIL, at the right." src="/img/alphagenome/expression_two_cell_lines.png" />
 
-Splice junctions come back as arcs joining exons.[^junctions] Tick both cell
-types' polyA junction rows and zoom in to _TAL1_.
+Splice junctions come back as arcs joining exons.[^junctions] Click the **Splice
+junctions (sashimi)** chip, tick both cell types' polyA rows, add them and zoom
+in to _TAL1_.
 
 <Figure caption="Predicted splice junctions over TAL1. K562 has arcs across the gene and GM12878 has none." src="/img/alphagenome/splice_junctions.png" />
 
@@ -186,10 +194,11 @@ to files, and AlphaGenome 2 predicts single cell types. Our example is a SNP
 linked to inflammatory bowel disease, rs2836882, 289 kb from the gene _ETS2_,
 following DeepMind's
 [fine-mapping notebook](https://www.alphagenomedocs.com/colabs/v2/finemapping_ets2.html).
-`score_variants` returns one number per gene and cell type, the log fold change
-in expression with the alternate allele over the reference allele. At this SNP
-the alternate allele, A, is the one that protects against the disease, so a
-negative score means the protective allele lowers the gene:
+
+`score_variants` returns one number per gene and cell type: the log fold change
+in expression with the alternate allele over the reference allele. The alternate
+allele here, A, is the one that protects against the disease, so a negative
+score means the protective allele lowers the gene:
 
 <!-- from: scripts/build_alphagenome2_singlecell.sh -->
 
@@ -289,9 +298,9 @@ smaller **NCBI RefSeq - RefSeq Curated** track.
 To compare the credible set's SNPs in one cell type instead, set `filter` to
 `cell_type` equal to `Macrophage` and `facet` to `snp`.
 
-The same API scores every possible base change in a window, which shows the
-bases the site depends on. The script writes one BigWig per base mutated to, and
-a heatmap stacks them:
+`score_ism_variants` scores every possible base change in a window, which shows
+which bases the site depends on. The script writes one BigWig per base mutated
+to, and a heatmap stacks them:
 
 ```json addtrack loc=chr21:39,094,602..39,094,686
 {
@@ -344,14 +353,17 @@ stands on.
 <Figure caption="The predicted effect on ETS2 of each base change around rs2836882, one row per base mutated to. Changes in red lower ETS2." src="/img/alphagenome2/ets2_enhancer_ism.png" />
 
 [`build_alphagenome2_singlecell.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_alphagenome2_singlecell.sh)
-makes both tracks. It needs an
+makes the three tracks above. It needs an
 [AlphaGenome API key](https://www.alphagenomedocs.com/installation.html) and
-Python 3.11 or later with `pip install "alphagenome==2.0.*" pyBigWig pysam`.
+Python 3.11 or later, and installs `alphagenome` 2.0 and the rest into a
+virtualenv of its own.
 
-- It scores the SNPs of the disease association against seven ileum immune cell
-  types and writes the BED.
+- It writes the seven fine-mapped SNPs of the association as the credible set
+  VCF.
+- It scores them against seven ileum immune cell types and writes the BED.
 - It scores every base change around rs2836882 and writes the four BigWigs.
-- It writes a `config.json` over hg38 and the RefSeq genes.
+- It writes a `config.json` over hg38 and the RefSeq genes, then goes on to
+  predict the single-cell ATAC rows of the scRNA/scATAC page from the same key.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_alphagenome2_singlecell.sh
@@ -380,11 +392,12 @@ On [JBrowse Desktop](/docs/quickstart_desktop), add that URL as a
 [custom plugin](/docs/user_guides/plugin_store#a-plugin-not-in-the-store) named
 `AlphaGenome`.
 
-The plugin sends requests to a small service that holds the API key, runs the
-prediction and stores the arrays. The plugin uses the public instance by
-default. To use your own, the page or app that embeds JBrowse calls
-`setApiRoot`, a function the plugin module exports, with the service's root URL;
-`config.json` has no slot for it.[^license]
+Predictions come from a small service that holds the API key, runs the model and
+stores the arrays. The plugin uses the public instance by default.
+
+To use your own, the page or app that embeds JBrowse calls `setApiRoot`, a
+function the plugin exports, with the service's root URL; `config.json` has no
+slot for it.[^license]
 
 ## See also
 
@@ -414,11 +427,10 @@ default. To use your own, the page or app that embeds JBrowse calls
     with your own key.
 
 [^rounding]:
-    The service rounds the window to 4 kb before keying the request, because
-    browser windows of different widths ask about the same locus in coordinates
-    tens of bases apart. A cached result can therefore cover a window up to
-    about 2 kb off the one asked for, and the track list names the interval
-    returned.
+    The service rounds the window to 4 kb before keying the request, because the
+    same locus arrives in coordinates tens of bases apart at different browser
+    widths. A cached result can cover a window up to about 2 kb off the one
+    asked for, and the track list names the interval returned.
 
 [^junctions]:
     AlphaGenome returns tens of thousands of junctions for a megabase. The
