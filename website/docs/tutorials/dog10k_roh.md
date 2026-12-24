@@ -11,9 +11,10 @@ tutorial_subcategory: Dog10K
 
 When an animal's parents share a recent ancestor, it can inherit the same
 stretch of chromosome from both sides, and every site in it is then homozygous.
-The more recent the ancestor, the longer the stretch. We call these runs with
-`bcftools roh` on one chromosome of 35 breed dogs, eight village dogs and eight
-gray wolves, and check the edge of one against its genotypes.
+The more recent the ancestor, the longer the stretch.
+
+We call these runs with `bcftools roh` on one chromosome of 35 breed dogs, eight
+village dogs and eight gray wolves, then check one against its genotypes.
 
 <Figure caption="Runs of homozygosity on chr38, one row per animal, colored by length and grouped into breed dogs, village dogs and wolves." src="/img/dog10k-roh.png" />
 
@@ -61,9 +62,8 @@ BOXR000002	Boxer 2	Boxer
 
 ## Load the UU_Cfam_GSD_1.0 dog assembly
 
-The panel is on `UU_Cfam_GSD_1.0`, which UCSC calls canFam4. We load it from
-UCSC's 2bit, with the alias file that maps the `chr` names to GenBank
-accessions:
+The panel is on `UU_Cfam_GSD_1.0`, which UCSC calls canFam4. The alias file maps
+its `chr` names to GenBank accessions:
 
 ```json addassembly
 {
@@ -83,9 +83,9 @@ accessions:
 
 ## Call the runs with bcftools roh
 
-`bcftools roh` walks along each animal's genotypes and marks where heterozygous
-sites stop appearing. It weighs each site by its allele frequency, since being
-homozygous for a common allele says little:
+`bcftools roh` finds the stretches where an animal has no heterozygous sites. It
+uses each site's allele frequency, since being homozygous for a common allele
+says little:
 
 <!-- from: scripts/build_dog10k_roh.sh -->
 
@@ -108,14 +108,13 @@ RG	BOXR000001	chr38	159352	399547	240196	4139	93.2
 RG	BOXR000001	chr38	534760	9299499	8764740	131533	98.8
 ```
 
-The same command takes any multi-sample VCF of a diploid. Give it autosomes
-only: an animal with one X (a male mammal) reads as homozygous along all of it.
+The command takes any multi-sample VCF of a diploid. Give it autosomes only: an
+animal with one X (a male mammal) reads as homozygous along all of it.
 
 ## Convert the runs to BED
 
-One `awk` turns the `RG` lines into BED, with the row label from the samples
-table and the length as extra columns. The `#` header names the columns, so the
-track config can refer to them:
+Turn the `RG` lines into BED, with each animal's label from the samples table.
+The track config refers to the columns by the names in the `#` header:
 
 <!-- from: scripts/build_dog10k_roh.sh -->
 
@@ -137,8 +136,7 @@ tabix -C -p bed dog10k_roh.chr38.bed.gz
 
 ## Paint one row per animal
 
-The multi-row feature display (`LinearMultiRowFeatureDisplay`) draws a row per
-`sample`:
+`LinearMultiRowFeatureDisplay` draws a row per `sample`:
 
 - `encoding.color` cuts `lengthBp` at 1 Mb and 5 Mb
 - `rows.groups` puts each row in a group by matching its name
@@ -190,23 +188,24 @@ The `uri` is relative to `config.json`, so put the BED and its `.csi` beside it:
 }
 ```
 
-Type `chr38` in the location box to see the whole chromosome, as in the figure
-at the top of the page.
+Type `chr38` in the location box to get the figure at the top of the page.
 
-The long runs are mostly in the breed dogs: 27 of the 35 have one over 1 Mb, and
-9 have one over 5 Mb. The village dogs, which breed freely, have only short
-runs, from ancestors much further back. Five of the eight wolves have a run over
-1 Mb, as animals from a small population can.
+- **Breed dogs**: 27 of the 35 have a run over 1 Mb, and 9 have one over 5 Mb.
+- **Village dogs**, which breed freely, have only short runs, from ancestors
+  much further back.
+- **Wolves**: five of the eight have a run over 1 Mb, as animals from a small
+  population can.
 
 Dogs of one breed differ a lot, so one chromosome does not rank the breeds. The
-usual summary is the share of all the autosomes in long runs (often written
-F_ROH), which takes the same commands on every autosome.
+usual measure is the share of all the autosomes in long runs (F_ROH).
 
 ## Check the edge of a run against the genotypes
 
-Collie 3 has the longest run, 15.1 Mb. The VCF loads as a variant track with a
-row per animal. `rows.filter` keeps the Collies, and `filter` drops sites where
-the minor allele is rare among the 51 animals:
+Collie 3 has the longest run, 15.1 Mb. Load the VCF as a variant track with a
+row per animal:
+
+- `rows.filter` keeps the Collies
+- `filter` drops sites where the minor allele is under 5% in the 51 animals
 
 ```json addtrack
 {
@@ -233,20 +232,22 @@ the minor allele is rare among the 51 animals:
 }
 ```
 
-Go to `chr38:20,650,000-20,750,000`, the right end of that run. To cut the runs
-track down to match, add `"kept": ["Collie 2", "Collie 3", "Collie 4"]` to its
-`rows`, through **Advanced → Edit plot...** in the track menu.
+Go to `chr38:20,650,000-20,750,000`, the right end of that run. To show only
+three Collies in the runs track, open **Advanced → Edit plot...** in its track
+menu and add `"kept": ["Collie 2", "Collie 3", "Collie 4"]` to `rows`.
 
-<Figure caption="The right end of Collie 3's 15.1 Mb run. Left of 20.70 Mb its alt genotypes are all homozygous (dark); right of it, where the run stops, many are heterozygous (light). Collie 1, in no run here, is heterozygous on both sides." src="/img/dog10k-roh-edge.png" />
+<Figure caption="The right end of Collie 3's long run. Inside the run its alt genotypes are homozygous (dark); past the end, many are heterozygous (light). Collie 1, in no run here, is heterozygous on both sides." src="/img/dog10k-roh-edge.png" />
 
-A run that is real looks like this one. Scattered light cells inside a run are
-genotyping errors, and a run with few sites in it may be a gap in the callset or
-a deletion on one copy, where the only allele left reads as homozygous.
+In your own data:
+
+- a few scattered light cells inside a run are likely genotyping errors
+- a run with few sites may be a gap in the callset, or a deletion on one copy,
+  where the only allele left reads as homozygous
 
 ## Reproduce it end to end
 
 [`build_dog10k_roh.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_roh.sh)
-runs every step above. It:
+does the steps above:
 
 - writes the samples table and downloads the chr38 genotypes, or cuts another
   autosome from the full panel
