@@ -163,7 +163,12 @@ export async function getAssembly({
 
   const uri = (p: string) =>
     ({
-      uri: mapLocationForFiles(p, runFlags.load),
+      uri: mapLocationForFiles({
+        p,
+        load: runFlags.load,
+        configDir: destDir,
+        dataFile: argsSequence,
+      }),
       locationType: 'UriLocation',
     }) as const
 
@@ -234,6 +239,7 @@ function makeSequence(name: string, adapter: Sequence['adapter']): Sequence {
 async function resolveRefNameAliasAdapter(
   refNameAliases: string,
   runFlags: AssemblyFlags,
+  configDir: string,
 ) {
   if (runFlags.refNameAliasesType === 'custom') {
     const config = await readInlineOrFileJson<{ type: string }>(refNameAliases)
@@ -245,7 +251,11 @@ async function resolveRefNameAliasAdapter(
     debug(`Adding custom refNameAliases config: ${JSON.stringify(config)}`)
     return config
   }
-  const location = mapLocationForFiles(refNameAliases, runFlags.load)
+  const location = mapLocationForFiles({
+    p: refNameAliases,
+    load: runFlags.load,
+    configDir,
+  })
   debug(`refName aliases file location: ${location}`)
   return {
     type: 'RefNameAliasAdapter',
@@ -279,6 +289,7 @@ function applyExtraConfig(assembly: Assembly, config?: string): Assembly {
 export async function enhanceAssembly(
   assembly: Assembly,
   runFlags: AssemblyFlags,
+  configDir: string,
 ): Promise<{ assembly: Assembly; filesToLoad: string[] }> {
   const { refNameAliases, refNameAliasesType } = runFlags
 
@@ -303,7 +314,11 @@ export async function enhanceAssembly(
       ...(runFlags.displayName && { displayName: runFlags.displayName }),
       ...(refNameAliases && {
         refNameAliases: {
-          adapter: await resolveRefNameAliasAdapter(refNameAliases, runFlags),
+          adapter: await resolveRefNameAliasAdapter(
+            refNameAliases,
+            runFlags,
+            configDir,
+          ),
         },
       }),
     },

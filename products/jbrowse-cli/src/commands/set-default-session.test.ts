@@ -145,3 +145,33 @@ test.each(['null', '{"session":null}'])(
     })
   },
 )
+
+test('takes the defaultSession out of a whole config', async () => {
+  await runInTmpDir(async ctx => {
+    await copyFile(testConfig, ctxDir(ctx, 'config.json'))
+    const defaultSession = { name: 'theirs', views: [] }
+    fs.writeFileSync(
+      'other.json',
+      JSON.stringify({ assemblies: [], tracks: [], defaultSession }),
+    )
+    await runCommand(['set-default-session', '--session', 'other.json'])
+    expect(readConf(ctx).defaultSession).toEqual(defaultSession)
+  })
+})
+
+test('refuses a whole config that has no defaultSession', async () => {
+  await runInTmpDir(async ctx => {
+    await copyFile(testConfig, ctxDir(ctx, 'config.json'))
+    const before = readConf(ctx)
+    fs.writeFileSync('other.json', '{"assemblies":[],"tracks":[]}')
+    const { error } = await runCommand([
+      'set-default-session',
+      '--session',
+      'other.json',
+    ])
+    expect(error?.message).toContain(
+      'other.json is a JBrowse config with no defaultSession',
+    )
+    expect(readConf(ctx)).toEqual(before)
+  })
+})

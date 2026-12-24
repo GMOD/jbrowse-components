@@ -140,7 +140,8 @@ const description = 'Add a track to a JBrowse 2 configuration'
 const notes =
   '--load controls how the data file is placed relative to config.json: ' +
   'copy, move, or symlink it into the install directory, or inPlace to ' +
-  'reference a pre-staged local file where it already sits. Omit --load ' +
+  'reference a pre-staged local file where it already sits, by its path from ' +
+  'config.json. Omit --load ' +
   'when every file is a URL. For a local file the matching index is whichever ' +
   'conventional spelling is actually beside it — <file>.bai/.crai/.tbi, a ' +
   '<file>.csi, or the reads.bai form Picard writes beside reads.bam. A URL ' +
@@ -229,9 +230,19 @@ export async function run(args?: string[]) {
         )
       }
 
+      const targetConfigPath = await resolveConfigPath(target, out)
+      const configDir = path.dirname(targetConfigPath)
       const wrap = makeLocationProtocol(protocol)
       const mapLocation = (p: string) =>
-        wrap(mapLocationForFiles(p, load, subDir))
+        wrap(
+          mapLocationForFiles({
+            p,
+            load,
+            subDir,
+            configDir,
+            dataFile: location,
+          }),
+        )
 
       // build the adapter (and the set of files to load) up front, so the track-arg
       // and load validation runs before we touch the config on disk
@@ -269,9 +280,6 @@ export async function run(args?: string[]) {
       const configObj = displayDefaults
         ? { ...baseConfigObj, displayDefaults }
         : baseConfigObj
-
-      const targetConfigPath = await resolveConfigPath(target, out)
-      const configDir = path.dirname(targetConfigPath)
 
       const configContents: Config = await readConfigFile(targetConfigPath)
       validateAssemblies(configContents, flags.assemblyNames)

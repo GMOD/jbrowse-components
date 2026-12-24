@@ -36,7 +36,7 @@ const options = {
     type: 'string',
     short: 's',
     description:
-      'set path to a file containing session in json format, or "-" to read it from stdin (required, unless using delete/currentSession flags)',
+      'set path to a file containing session in json format, or a config.json to take the defaultSession of, or "-" to read it from stdin (required, unless using delete/currentSession flags)',
   },
   name: {
     type: 'string',
@@ -104,16 +104,27 @@ export async function run(args: string[]) {
 
 async function readDefaultSessionFile(defaultSessionFile: string) {
   const contents = await readJsonFile<unknown>(defaultSessionFile)
-  // unwrap the top-level "session" if it exists, such as in files created by
-  // "File -> Export session"
-  const isWrapped = isRecord(contents) && 'session' in contents
-  const session = isWrapped ? contents.session : contents
+  // "File -> Export session" wraps the session under "session", and a config
+  // holds its own under "defaultSession"
+  const wrapper = isRecord(contents)
+    ? ['session', 'defaultSession'].find(key => key in contents)
+    : undefined
+  if (
+    isRecord(contents) &&
+    !wrapper &&
+    ('assemblies' in contents || 'tracks' in contents)
+  ) {
+    throw new Error(
+      `${defaultSessionFile} is a JBrowse config with no defaultSession`,
+    )
+  }
+  const session = isRecord(contents) && wrapper ? contents[wrapper] : contents
   // spreading a string or an array here silently wrote a defaultSession of
   // numeric keys, so say what is wrong with the file instead
   if (!isRecord(session)) {
     throw new Error(
       `${defaultSessionFile} does not contain a session object${
-        isWrapped ? ' under its "session" key' : ''
+        wrapper ? ` under its "${wrapper}" key` : ''
       }`,
     )
   }

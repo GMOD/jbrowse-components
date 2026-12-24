@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 
 import { syntenyAdapterTypes } from '@jbrowse/launch-args'
@@ -15,16 +16,39 @@ import { parseJsonFlag } from './validators.ts'
 
 import type { Track } from '../../base.ts'
 
-// where the config finds `p`: beside itself once a load mode puts it there, and
-// otherwise wherever the user pointed
-export function mapLocationForFiles(
-  p: string,
-  load?: string,
-  subDir?: string,
-): string {
-  return !p || !load || isURL(p) || load === 'inPlace'
+// where the config in `configDir` finds `p`: beside itself once a load mode puts
+// it there, and otherwise wherever the user pointed. An index not written yet
+// goes where its `dataFile` does.
+export function mapLocationForFiles({
+  p,
+  load,
+  subDir = '',
+  configDir,
+  dataFile = p,
+}: {
+  p: string
+  load?: string
+  subDir?: string
+  configDir: string
+  dataFile?: string
+}) {
+  return !p || !load || isURL(p)
     ? p
-    : path.posix.join(subDir || '', path.basename(p))
+    : load === 'inPlace'
+      ? inPlaceLocation(p, configDir, existsSync(p) ? p : dataFile)
+      : path.posix.join(subDir, path.basename(p))
+}
+
+// A relative path naming a file from the working directory, respelt from
+// `configDir`. One the config's folder already resolves is kept.
+function inPlaceLocation(p: string, configDir: string, file: string) {
+  const respell =
+    !path.isAbsolute(p) &&
+    existsSync(file) &&
+    !existsSync(path.resolve(configDir, file))
+  return respell
+    ? path.relative(configDir, p).split(path.sep).join(path.posix.sep)
+    : p
 }
 
 type Json = Record<string, unknown>

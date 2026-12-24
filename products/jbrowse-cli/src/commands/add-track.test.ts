@@ -1280,6 +1280,48 @@ test('--load copy names the tool for a missing index, before copying', async () 
   })
 })
 
+test('--load inPlace names the files by their path from another --out folder', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    fs.mkdirSync('jb')
+    fs.mkdirSync('data')
+    fs.renameSync('config.json', path.join('jb', 'config.json'))
+    fs.copyFileSync(simpleBam, path.join('data', 'simple.bam'))
+    const { error } = await runCommand([
+      'add-track',
+      path.join('data', 'simple.bam'),
+      '--load',
+      'inPlace',
+      '--out',
+      'jb',
+    ])
+    expect(error).toBeUndefined()
+    const { adapter } = readConf(ctx, 'jb').tracks[0]
+    expect(adapter.bamLocation.uri).toBe('../data/simple.bam')
+    expect(adapter.index.location.uri).toBe('../data/simple.bam.bai')
+  })
+})
+
+test('--load inPlace keeps a path that already resolves from --out', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    fs.mkdirSync('jb')
+    fs.renameSync('config.json', path.join('jb', 'config.json'))
+    fs.copyFileSync(simpleBam, path.join('jb', 'simple.bam'))
+    await runCommand([
+      'add-track',
+      'simple.bam',
+      '--load',
+      'inPlace',
+      '--out',
+      'jb',
+    ])
+    expect(readConf(ctx, 'jb').tracks[0].adapter.bamLocation.uri).toBe(
+      'simple.bam',
+    )
+  })
+})
+
 test('--load inPlace accepts a missing index', async () => {
   await runInTmpDir(async ctx => {
     await initctx(ctx)

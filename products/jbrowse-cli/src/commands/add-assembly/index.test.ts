@@ -572,6 +572,23 @@ test('relative path', async () => {
   })
 })
 
+test('--load inPlace names the files by their path from another --out folder', async () => {
+  await runInTmpDir(async ctx => {
+    await copyFile(dataDir('simple.fasta'), ctxDir(ctx, 'simple.fasta'))
+    await runCommand([
+      'add-assembly',
+      'simple.fasta',
+      '--load',
+      'inPlace',
+      '--out',
+      'jb',
+    ])
+    const { adapter } = readConf(ctx, 'jb').assemblies[0].sequence
+    expect(adapter.fastaLocation.uri).toBe('../simple.fasta')
+    expect(adapter.faiLocation.uri).toBe('../simple.fasta.fai')
+  })
+})
+
 test('adds an assembly from a URL', async () => {
   await runInTmpDir(async ctx => {
     mockFetch({})

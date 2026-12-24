@@ -196,6 +196,7 @@ export async function run(args?: string[]) {
       const { assembly, filesToLoad: aliasFiles } = await enhanceAssembly(
         baseAssembly,
         flags,
+        destDir,
       )
 
       const configContents = await loadOrCreateConfig(target)
