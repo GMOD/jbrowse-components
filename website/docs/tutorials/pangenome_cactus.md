@@ -105,7 +105,7 @@ awk '/^>/{n++; if (n == 1) print ">chr"; next} n == 1' \
   "$strain"/ncbi_dataset/data/*/*.fna > "$strain.fa"
 ```
 
-The seqFile lists the assemblies, one `name<TAB>path` line each. Name the two
+The seqFile lists the assemblies, a name and a path per line. Name the two
 haplotypes of a diploid sample `sample.1` and `sample.2`.
 
 ```bash
@@ -148,7 +148,9 @@ in_cactus cactus-pangenome /data/js /data/seqfile.txt \
 
 ## Load the strains and their genes
 
-Each strain is an assembly in JBrowse, from a bgzipped and indexed FASTA:
+Each strain is an assembly in JBrowse, from a bgzipped and indexed FASTA. A
+`jbrowse.org` address in a config here is our copy of the file. To load yours,
+put it and its index beside `config.json` and give its name instead.
 
 ```bash
 bgzip -k "$strain.fa"
@@ -241,7 +243,7 @@ its name, which genes of one pathway share in _E. coli_:
   "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"],
   "adapter": {
     "type": "PIFAdapter",
-    "uri": "ecoli_cactus_ava.pif.gz",
+    "uri": "https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus_ava.pif.gz",
     "csi": true,
     "assemblyNames": ["K12", "CFT073", "Sakai", "NCTC86", "IAI39"]
   },
@@ -480,7 +482,7 @@ samtools index ecoli_cactus_reads.bam
 Turn off the variants and the graph, type `chr:555,000-595,000`, and turn on
 **KTa004 reads mapped through the graph (vs K12)**.
 
-<Figure caption="KTa004's short reads, mapped through the graph and placed on K12. The shaded stretch is a prophage of K12's with almost no reads on it." src="/img/pangenome_cactus/reads.png" />
+<Figure caption="KTa004's short reads, mapped through the graph and placed on K12. The shaded stretch is a prophage of K12's with few reads on it." src="/img/pangenome_cactus/reads.png" />
 
 KTa004 lacks the prophage, so few reads align from _intD_ to its far end. A read
 from sequence that K12 lacks has no place here and is left out, so to find such
