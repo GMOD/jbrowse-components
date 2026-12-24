@@ -488,7 +488,13 @@ derive_proteome() {
     exit 1
   }
   gzip -dc "$name.genome.fa.gz" > "$name.genome.fa"
-  gzip -dc "$name.gff3.gz" > "$name.ann.gff3"
+  # gffread stops at the rows NCBI writes for organelle genes: a trans-spliced
+  # gene on strand `?` or with its end before its start, and one crossing the
+  # origin of a circular sequence, whose end is past the sequence's length
+  gzip -dc "$name.gff3.gz" | awk -F'\t' '
+    /^##sequence-region/ { split($0, region, " "); size[region[2]] = region[4] }
+    /^#/ || ($7 != "?" && $5 + 0 >= $4 + 0 &&
+      (!($1 in size) || $5 + 0 <= size[$1] + 0))' > "$name.ann.gff3"
   gffread --table @id,@geneid,@chr,@start,@end,@strand "$name.ann.gff3" \
     > "$name.genes.tsv.part"
   mv "$name.genes.tsv.part" "$name.genes.tsv"
@@ -1014,7 +1020,9 @@ for name in $NAMES; do
   # GFF3 is the longest step after OrthoFinder itself, and a re-run redoing it
   # is what "picks up where it stopped" is supposed to avoid
   if [ ! -f "$name.sorted.gff3.gz.csi" ]; then
-    gunzip -c "$name.gff3.gz" | jb sort-gff \
+    # tabix refuses a row whose end is before its start
+    gunzip -c "$name.gff3.gz" | awk -F'\t' '/^#/ || $5 + 0 >= $4 + 0' \
+      | jb sort-gff \
       | bgzip > "$name.sorted.gff3.gz"
     tabix -f -C -p gff "$name.sorted.gff3.gz"
   fi

@@ -6,11 +6,9 @@
 WHEAT=https://jbrowse.org/demos/orthofinder_wheat
 
 check_wheat() {
-  curl -fsS "$WHEAT/orthofinder/Orthogroups/Orthogroups.tsv" -o Orthogroups.tsv
-  for name in tauschii wheat urartu durum emmer; do
-    curl -fsS "$WHEAT/$name.bed.gz" | zcat >"$name.bed"
-  done
-  curl -fsSO "$WHEAT/wheat.chrom.sizes" -O "$WHEAT/durum.chrom.sizes"
+  run_fence 'wget -c $wheat/$name.bed.gz'
+  # chromosome 7's length in the assembly report
+  grep -xP '7\t652241541' tauschii.chrom.sizes
   # the published columns run durum, emmer, tauschii, urartu, wheat
   curl -fsS "$WHEAT/tauschii.blocks.gz" | zcat |
     awk -F'\t' -v OFS='\t' '{ print $3, $5, $4, $1, $2 }' | sort >published.blocks
@@ -38,20 +36,24 @@ check_bed() {
   # one row for each protein
   grep -oP '\tCDS\t.*[\t;]protein_id=\K[^;]+' speciesA.gff3 | sort -u >proteins
   cut -f4 speciesA.bed | sort | cmp - proteins
+  run_fence '> speciesA.chrom.sizes'
+  printf 'NC_003070.9\t3000000\n' | cmp - speciesA.chrom.sizes
 }
 
 check_orthofinder() {
   crucifer thaliana thaliana &
   crucifer lyrata lyrata
   wait $!
-  mkdir proteomes
+  ncbi GCF_000001735.4_TAIR10.1 protein.faa >thaliana.faa
+  ncbi GCF_000004255.2_v.1.0 protein.faa >lyrata.faa
   for name in thaliana lyrata; do
-    # the longest protein of each gene
-    gffread "$name.gff3" -g "$name.fa" -S -y - --table @geneid |
-      awk '/^>/ { gene = $2; seq = ""; next }
-        { seq = seq $0; if (length(seq) > length(best[gene])) best[gene] = seq }
-        END { for (g in best) print ">" g "\n" best[g] }' >"proteomes/$name.fa"
+    run_fence '> proteomes/speciesA.fa' "s/speciesA/$name/g"
+    # one protein for each coding gene, by the gene's database id
+    grep -oP '\tCDS\t.*GeneID:\K\d+' "$name.gff3" | sort -u | wc -l >genes
+    grep -c '^>' "proteomes/$name.fa" | cmp - genes
   done
+  # AT1G01020's longest of six isoforms, 245 residues
+  grep '^>NP_001318899.1' proteomes/thaliana.fa
   run_fence 'orthofinder -f proteomes'
   # most genes of one species sit alone in a group with one of the other
   awk -F'\t' '{ sub(/\r$/, "") }
@@ -68,6 +70,10 @@ check_manifest() {
   crucifer thaliana data/speciesA &
   crucifer lyrata host/B
   wait $!
+  # the organelle rows of an NCBI GFF3 that gffread and tabix stop at
+  printf 'NC_003070.9\tRefSeq\tgene\t%s\t.\t%s\t.\tID=gene-%s\n' \
+    $'100\t200' '?' trans $'900\t300' + turned $'2999000\t3000400' + origin \
+    >>data/speciesA.gff3
   gzip data/speciesA.{fa,gff3} host/B.{fa,gff3}
   cp "$REPO/scripts/build_orthofinder_synteny.sh" .
   local port=$((30000 + RANDOM % 10000)) server

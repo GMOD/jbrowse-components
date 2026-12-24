@@ -58,8 +58,20 @@ sequence report. Bread wheat has three subgenomes, A, B and D, from three wild
 grasses.
 
 The sessions read a hosted copy, so you need no files to follow them. The steps
-run on OrthoFinder results of your own, and the
-[build script](#reproduce-it-end-to-end) makes ours.
+run on OrthoFinder results of your own, or on ours (about 12 MB):
+
+```bash
+wheat=https://jbrowse.org/demos/orthofinder_wheat
+wget -c $wheat/orthofinder/Orthogroups/Orthogroups.tsv
+for name in tauschii wheat urartu durum emmer; do
+  wget -c $wheat/$name.bed.gz
+done
+gunzip -kf ./*.bed.gz
+wget -c $wheat/{wheat,urartu,durum,emmer}.chrom.sizes
+wget -qO- $wheat/tauschii.fa.gz.fai | cut -f1,2 > tauschii.chrom.sizes
+```
+
+The [build script](#reproduce-it-end-to-end) made them from these assemblies:
 
 | What it is                                        | File                                                                             |
 | ------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -133,8 +145,15 @@ BED and the table use different ids.
 ## Load the genomes and the table
 
 This view needs only sequence names and lengths, so an assembly loads from a
-`.chrom.sizes` file, which is the first two columns of the FASTA's `.fai`. A
-FASTA works too. Load one per genome, under the name the track uses:
+`.chrom.sizes` file. The header of an NCBI GFF3 has them:
+
+```bash
+awk -v OFS='\t' '$1 == "##sequence-region" { print $2, $4 }' \
+  speciesA.gff3 > speciesA.chrom.sizes
+```
+
+Without that header, take the first two columns of the FASTA's `.fai`, or load
+the FASTA itself. Load one assembly per genome, under the name the track uses:
 
 ```json addassembly
 { "name": "wheat", "uri": "wheat.chrom.sizes" }
@@ -297,9 +316,36 @@ orthogroup track off and turn this one on: <!-- menu-path-ok -->
 
 ## Run OrthoFinder on your own genomes {#your-own-genomes}
 
-With no results yet, put one protein FASTA per genome in a folder, keeping one
-protein per gene, and run OrthoFinder on it. The file names become the table's
-column names:
+With no results yet, start from each genome's proteins and GFF3, which NCBI
+names `protein.faa` and `genomic.gff`. Keep the longest protein of each gene:
+
+```bash
+# a coding row names its gene by locus_tag, or by gene where it has no locus_tag
+mkdir -p proteomes
+awk -F'\t' '
+  function attr(name) {
+    if (!match(";" $9, ";" name "=[^;]+")) return ""
+    return substr(";" $9, RSTART + length(name) + 2, RLENGTH - length(name) - 2)
+  }
+  FNR == NR {
+    if ($3 == "CDS") {
+      id = attr("protein_id")
+      gene[id] = attr("locus_tag")
+      if (gene[id] == "") gene[id] = attr("gene")
+      len[id] += $5 - $4 + 1
+    }
+    next
+  }
+  FNR == 1 {
+    for (id in gene) if (len[id] > len[best[gene[id]]]) best[gene[id]] = id
+  }
+  /^>/ { split($0, word, /[> ]/); keep = best[gene[word[2]]] == word[2] }
+  keep
+' speciesA.gff3 speciesA.faa > proteomes/speciesA.fa
+```
+
+Then run OrthoFinder on the folder. The file names become the table's column
+names:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
@@ -311,8 +357,8 @@ orthofinder -f proteomes -og -S diamond -t "$(getconf _NPROCESSORS_ONLN)"
 ```
 
 The build script also does every step on this page from a genome and an
-annotation each. It takes a manifest with one line per genome, whose files are
-local paths or URLs:
+annotation each, and needs `gffread` to translate the genes. It takes a manifest
+with one line per genome, whose files are local paths or URLs:
 
 ```bash
 cat > my_genomes.tsv <<'EOF'
