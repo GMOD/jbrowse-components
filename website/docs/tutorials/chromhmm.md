@@ -8,21 +8,19 @@ guide_category: Tutorials
 tutorial_category: Epigenomics & single cell
 ---
 
-ChromHMM reads histone-mark data and labels every stretch of the genome with a
-state, such as promoter, enhancer or repressed, once per cell type. Stacking the
-cell types shows which ones switch a region on. We compare fibroblasts from the
-lung and from the foreskin at the _HOXA_ genes, which tell cells where in the
-body they are, using the 127 cell types and tissues of the Roadmap Epigenomics
-project.
+From histone marks, ChromHMM labels each stretch of a cell type's genome with a
+state, such as promoter, enhancer or repressed. Stacking cell types shows which
+ones switch a region on. We compare lung and foreskin fibroblasts at the _HOXA_
+genes, which tell cells where in the body they are.
 
-<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Chromatin states over HOXA. Lung fibroblasts keep the left end of the cluster active (red, green), foreskin fibroblasts the right end, and stem cells keep it repressed (grey, olive)." />
+<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Chromatin states over HOXA. Lung fibroblasts are active (red, green) at the left end of the cluster and foreskin fibroblasts at the right; stem cells are repressed (grey, olive)." />
 
 ## Prerequisites
 
-- A web browser, to follow along: the tracks read hosted files.
-- To merge files of your own: `wget`, htslib (`bgzip`, `tabix`), and `node` for
-  the [JBrowse CLI](/docs/cli).
-- For the build scripts: also `curl`, `python3` and `bedToBigBed`.
+- To follow along: a web browser, since the tracks read hosted files.
+- To merge your own files: `wget`, htslib (`bgzip`, `tabix`), and `node` for the
+  [JBrowse CLI](/docs/cli).
+- To run the build scripts: also `curl`, `python3` and `bedToBigBed`.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,node,jbrowse-cli,bedToBigBed -->
 
@@ -43,9 +41,12 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-Two sets of 15-state segmentations on hg19: ENCODE's nine cell lines, which show
-the merge, and Roadmap's 127 epigenomes, which the figure draws. You don't need
-these files to follow the page. The merge step takes your own ChromHMM output.
+The page uses two sets of 15-state segmentations on hg19:
+
+- **ENCODE**, nine cell types, for the merge step, which also takes your own
+  ChromHMM output.
+- **Roadmap Epigenomics**, 127 cell types and tissues (epigenomes), for the
+  figure.
 
 | What it is                                                                                      | File                                                                                                                                                              |
 | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,8 +68,7 @@ these files to follow the page. The merge step takes your own ChromHMM output.
 
 [ChromHMM](https://compbio.mit.edu/ChromHMM/) writes one `_dense.bed` file per
 cell type, with the state in the `name` column and its color in `itemRgb`.
-Adding a last column with the cell type lets them share one file, which JBrowse
-then splits into a row per cell type:
+Adding a last column with the cell type lets them share one file:
 
 ```text
 #chrom  chromStart  chromEnd  name               score  strand  thickStart  thickEnd  itemRgb      cellType
@@ -121,7 +121,7 @@ tabix -f -C -p bed multirow.bed.gz
 
 ## Load the merged file with a row per cell type
 
-Both sets are on hg19, so load that genome and its genes:
+Load hg19 and its genes:
 
 ```json addassembly genome=hg19
 {
@@ -146,10 +146,11 @@ Both sets are on hg19, so load that genome and its genes:
 }
 ```
 
-Roadmap's epigenomes merge the same way, and the result is hosted. `rows` names
-the column that splits the track into rows. The colors come from the file, and
-`scale.names` gives each one its name in the key, since a BED holds a color
-without saying what it means:
+Then load Roadmap's epigenomes, merged the same way and hosted:
+
+- `rows` names the column that splits the track into rows.
+- `"type": "identity"` paints each state in the color the file gives it.
+- `domain` and `names` pair each color with its name in the key.
 
 ```json addtrack loc=chr7:27,110,000-27,265,000
 {
@@ -211,14 +212,17 @@ without saying what it means:
 }
 ```
 
-For your own merge, set `uri` to `multirow.bed.gz`, add `"csi": true`, which
-finds the index beside it, and list your model's colors.
+For your own merge:
+
+- Set `uri` to `multirow.bed.gz` and add `"csi": true`, which finds the index
+  beside it.
+- List your model's `itemRgb` colors in `domain` and their states in `names`.
 
 ## Narrow the rows to the cell types you are comparing
 
 With 127 rows, each is a few pixels tall. `rows.kept` picks a subset and
-`rows.sort` sets its order, here two lung fibroblasts, two foreskin fibroblasts
-and two lines of embryonic stem cells over the _HOXA_ cluster:
+`rows.sort` orders it, here two lung fibroblasts, two foreskin fibroblasts and
+two embryonic stem cell lines:
 
 ```json session
 {
@@ -271,17 +275,17 @@ hides, shows, sorts and moves rows.
 
 ## Filter the states and cluster the rows {#the-legend-filtering-and-row-order}
 
-Most of any cell type is quiet, so the interesting states can be hard to see:
+Most of any cell type is quiet, so filter or reorder to see the active states:
 
-- The **Categories** submenu of the track menu has a checkbox per state. Uncheck
-  the quiescent and repressed ones to leave promoters, enhancers and
-  transcription.
-- **Clustering → Cluster rows by similarity...** puts cell types with similar
-  states in view next to each other and draws a tree beside them.
-- Right-click a state and pick **Sort rows by color here** to order the rows by
-  the state each has at that base.
+- **Hide states:** the track menu's **Categories** submenu has a checkbox per
+  state. Uncheck the quiescent and repressed ones to leave promoters, enhancers
+  and transcription.
+- **Cluster rows:** **Clustering → Cluster rows by similarity...** groups cell
+  types with similar states in view and draws a tree beside them.
+- **Sort rows:** right-click a state and pick **Sort rows by color here** to
+  order the rows by their state at that base.
 
-<Video src="/media/epigenomics/chromhmm_cluster.mp4" caption="Cluster rows by similarity on the Roadmap epigenome track, which redraws the rows in blocks with a dendrogram." />
+<Video src="/media/epigenomics/chromhmm_cluster.mp4" caption="Clustering the Roadmap track by similarity redraws its rows in blocks beside a tree." />
 
 To band the rows by tissue, see
 [the multi-row guide](/docs/user_guides/multirow_feature_track#ordering-and-clustering-rows).
@@ -289,7 +293,7 @@ To band the rows by tissue, see
 ## Reproduce it end to end
 
 [`build_chromhmm_multirow.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_chromhmm_multirow.sh)
-builds the ENCODE track. It:
+builds the ENCODE track:
 
 - Downloads the segmentation BEDs, merges them and indexes the result.
 - Converts the merge to a bigBed.
@@ -303,8 +307,8 @@ npx --yes serve chromhmm_build/jbrowse2 # then open the printed URL
 
 [`build_chromhmm_roadmap.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_chromhmm_roadmap.sh)
 builds the Roadmap track by the same merge. Roadmap's files have no colors, so
-the script adds each state's color from the project's color table, and names
-each row from its metadata table.
+the script takes them from the project's color table, and the row names from its
+metadata table.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_chromhmm_roadmap.sh
@@ -312,8 +316,8 @@ EIDS=E003,E116,E123,E127 bash build_chromhmm_roadmap.sh
 npx --yes serve chromhmm_roadmap_build/jbrowse2
 ```
 
-`EIDS` picks a subset. Leave it out for every epigenome, which takes tens of
-minutes and gigabytes of scratch space.
+`EIDS` picks a subset. Leave it out for all 127, which takes about 25 minutes
+and 17 GB of disk.
 
 ## See also
 
