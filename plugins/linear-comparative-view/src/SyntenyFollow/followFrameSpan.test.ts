@@ -1,4 +1,7 @@
+import { parseCigar2Typed } from '@jbrowse/cigar-utils'
+
 import { packSyntenyFeatureData } from '../LinearSyntenyDisplay/testUtils.ts'
+import { buildCigarMap } from '../LinearSyntenyRPC/buildCigarMap.ts'
 import { followFrameSpan } from './followFrameSpan.ts'
 
 import type { FeatPos } from '../LinearSyntenyDisplay/model.ts'
@@ -178,4 +181,71 @@ test('a transform measured on another contig falls back to the block', () => {
       },
     }),
   ).toEqual({ refName: 'Pp01', start: 1_102_000, end: 1_103_000 })
+})
+
+// Inside a deletion the walk brings both edges of the window onto one base. The
+// transform and the interpolation both have an answer there, a straight line
+// off the last settle, and the row slid along sequence nothing aligns.
+describe('a window inside a gap of the block holds the row', () => {
+  const mate = { ...feat.mate, end: 1_106_000 }
+  const transform = {
+    refName: 'chr1',
+    a0: 100_000,
+    a1: 101_000,
+    targetRefName: 'Pp01',
+    b0: 1_100_000,
+    b1: 1_101_000,
+  }
+  const frameIn = (strand: number, toMate: boolean, window: FollowWindow) =>
+    followFrameSpan({
+      feat: { ...feat, strand, mate },
+      data,
+      window,
+      toMate,
+      transform,
+      map: {
+        ...buildCigarMap(parseCigar2Typed('3000=4000D3000=')),
+        start: feat.start,
+        end: feat.end,
+        mateStart: mate.start,
+        mateEnd: mate.end,
+        strand,
+      },
+    })
+
+  test.each([1, -1])('a deletion, strand %i', strand => {
+    expect(frameIn(strand, true, win(104_000, 105_000))).toBeUndefined()
+    // and the row is where it stopped as the window leaves the gap
+    expect(frameIn(strand, true, win(106_500, 107_100))).toEqual({
+      refName: 'Pp01',
+      start: strand === 1 ? 1_103_000 : 1_102_900,
+      end: strand === 1 ? 1_103_100 : 1_103_000,
+    })
+  })
+
+  test.each([1, -1])('an insertion, strand %i', strand => {
+    const inserted = { ...feat, strand, end: 106_000 }
+    const onMate = (start: number, end: number) =>
+      followFrameSpan({
+        feat: inserted,
+        data,
+        window: { refName: 'Pp01', start, end },
+        toMate: false,
+        transform: { ...transform, refName: 'Pp01', targetRefName: 'chr1' },
+        map: {
+          ...buildCigarMap(parseCigar2Typed('3000=4000I3000=')),
+          start: inserted.start,
+          end: inserted.end,
+          mateStart: inserted.mate.start,
+          mateEnd: inserted.mate.end,
+          strand,
+        },
+      })
+    expect(onMate(1_104_000, 1_105_000)).toBeUndefined()
+    expect(onMate(1_106_500, 1_107_100)).toEqual({
+      refName: 'chr1',
+      start: strand === 1 ? 103_000 : 102_900,
+      end: strand === 1 ? 103_100 : 103_000,
+    })
+  })
 })

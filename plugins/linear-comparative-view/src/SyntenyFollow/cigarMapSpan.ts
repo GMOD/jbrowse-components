@@ -29,10 +29,31 @@ function readAt(from: Uint32Array, into: Uint32Array, x: number) {
 }
 
 /**
- * The window mapped through one alignment's CIGAR map, within `toleranceBp` of
- * the walk the settle would do. It keeps `resolveAlignmentSpan`'s conventions,
- * checked against it in `cigarMapSpan.test.ts`. `undefined` when the map is not
- * this block's. Fractional bp, like the rest of the frame pass.
+ * The CIGAR map where it was built off this block, which a map answered under
+ * another tier or orientation was not.
+ */
+export function mapOfBlock(
+  feat: FeatPos,
+  map: SyntenyCigarMapResult | undefined,
+) {
+  const { mate } = feat
+  return map?.start === feat.start &&
+    map.end === feat.end &&
+    map.mateStart === mate.start &&
+    map.mateEnd === mate.end &&
+    map.strand === feat.strand &&
+    map.featOffsets.length > 1
+    ? map
+    : undefined
+}
+
+/**
+ * The window mapped through its block's own CIGAR map (`mapOfBlock`), within
+ * `toleranceBp` of the walk the settle would do. It keeps
+ * `resolveAlignmentSpan`'s conventions, checked against it in
+ * `cigarMapSpan.test.ts`. `undefined` when the window lies inside a gap, which
+ * aligns to one base: that is the block's answer, and nothing coarser has a
+ * better one. Fractional bp, like the rest of the frame pass.
  */
 export function cigarMapSpan({
   feat,
@@ -46,19 +67,7 @@ export function cigarMapSpan({
   toMate: boolean
 }): ResolvedSpan | undefined {
   const { mate } = feat
-  if (
-    map.start !== feat.start ||
-    map.end !== feat.end ||
-    map.mateStart !== mate.start ||
-    map.mateEnd !== mate.end ||
-    map.strand !== feat.strand
-  ) {
-    return undefined
-  }
   const { featOffsets, mateOffsets } = map
-  if (featOffsets.length < 2) {
-    return undefined
-  }
   const clamp = (x: number, lo: number, hi: number) =>
     Math.min(Math.max(x, lo), hi)
   const flipped = feat.strand === -1

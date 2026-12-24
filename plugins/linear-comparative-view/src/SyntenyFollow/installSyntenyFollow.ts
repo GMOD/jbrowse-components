@@ -8,6 +8,7 @@ import { autorun, untracked } from 'mobx'
 
 import { navToResolvedSpan } from '../LinearSyntenyDisplay/moveMatchingPanel.ts'
 import { alreadyShowing } from './alreadyShowing.ts'
+import { cigarMapSpan, mapOfBlock } from './cigarMapSpan.ts'
 import {
   followAnchorWindow,
   followAnchorWindows,
@@ -156,7 +157,9 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
     // a walk collapsed to a point is not a place, nor is one past the contig:
     // the row holds, and the frame pass with it
     if (span.end - span.start <= 0 || isPastContig(movingView, span)) {
-      state.pick = undefined
+      if (!frameHoldsInGap(state, step)) {
+        state.pick = undefined
+      }
       self.setFollowReport({ unaligned: true })
       return
     }
@@ -206,6 +209,23 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
         await navToResolvedSpan(movingView, span)
       }
     }
+  }
+
+  // Whether the pick's own CIGAR map holds this window too. The pick is then
+  // kept, so the frame pass picks the row up again as the anchor leaves the gap
+  // rather than at the settle after it.
+  function frameHoldsInGap(
+    { pick, map }: FollowLevelState,
+    { display, feat, window, toMate }: FollowStep,
+  ) {
+    const block = blockOf(display, feat)
+    const own =
+      pick &&
+      sameBlock(blockOf(pick.display, pick.feat), block) &&
+      sameBlock(map, block)
+        ? mapOfBlock(feat, map?.value)
+        : undefined
+    return !!own && !cigarMapSpan({ feat, map: own, window, toMate })
   }
 
   // Rung 3's placement: one `moveTo` across the union, leaving the row's regions

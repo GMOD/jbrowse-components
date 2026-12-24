@@ -3,7 +3,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 
 import { buildCigarMap } from '../LinearSyntenyRPC/buildCigarMap.ts'
 import { resolveAlignmentSpan } from '../LinearSyntenyRPC/resolveAlignmentSpan.ts'
-import { cigarMapSpan } from './cigarMapSpan.ts'
+import { cigarMapSpan, mapOfBlock } from './cigarMapSpan.ts'
 
 import type { FeatPos } from '../LinearSyntenyDisplay/model.ts'
 import type { SyntenyCigarMapResult } from '../LinearSyntenyRPC/SyntenyGetCigarMap.ts'
@@ -125,27 +125,11 @@ test('a window wider than the block lands on the block, not past it', () => {
   ).toEqual({ refName: 'ctgA', start: 5000, end: 6000 })
 })
 
-test('a map for another block is refused rather than read off the wrong start', () => {
-  const stale = { ...mapFor(CIGAR), start: 9000 }
-  expect(
-    cigarMapSpan({
-      feat: feat(),
-      map: stale,
-      window: { refName: 'chr1', start: 1700, end: 1800 },
-      toMate: true,
-    }),
-  ).toBeUndefined()
-})
-
-test('a map whose strand disagrees is refused too', () => {
-  expect(
-    cigarMapSpan({
-      feat: feat(1),
-      map: mapFor(CIGAR, -1),
-      window: { refName: 'chr1', start: 1700, end: 1800 },
-      toMate: true,
-    }),
-  ).toBeUndefined()
+test("a map for another block, or the other strand, is not this block's", () => {
+  const map = mapFor(CIGAR)
+  expect(mapOfBlock(feat(), map)).toBe(map)
+  expect(mapOfBlock(feat(), { ...map, start: 9000 })).toBeUndefined()
+  expect(mapOfBlock(feat(), mapFor(CIGAR, -1))).toBeUndefined()
 })
 
 test('a window collapsing onto one coordinate is no answer', () => {

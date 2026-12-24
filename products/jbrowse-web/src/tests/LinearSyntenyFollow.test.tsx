@@ -702,10 +702,9 @@ test('a row the exact pass holds is not still steered by the frame pass', async 
     expect(windowOf(target!).start).toBeGreaterThan(29500)
   }, timeout)
 
-  // A block whose axes are not what the plan thought brings both ends of the
-  // walk back onto one coordinate. The shipped way in is a swapped-assembly
-  // track, where EVERY answer collapses and so no pick is ever set — this is
-  // the same collapse arriving after one good answer has set one.
+  // a walk that brings both ends of the window back onto one coordinate where
+  // the block's CIGAR map does not, arriving after one good answer has set a
+  // pick
   jest
     .spyOn(rpcManager, 'call')
     .mockImplementation(async (sessionId, functionName, args) => {
@@ -726,6 +725,74 @@ test('a row the exact pass holds is not still steered by the frame pass', async 
 
   expect(windowOf(target!)).toEqual(held)
 }, 60000)
+
+// volvox_del lacks volvox's 28,498-33,358 (28498M 4860D 16643M), so an anchor
+// window in there aligns to one base. The frame pass read that as no answer from
+// the map and slid the row along a straight line off the last settle.
+test.each([
+  ['into the gap from the left', 27_500, 1],
+  ['into the gap from the right', 33_700, -1],
+])(
+  'a pan %s holds the row there, and picks it up on the far side',
+  async (_name, start, direction) => {
+    const { session } = await getTestSession()
+    const view = (await session.launchView('LinearSyntenyView', {
+      views: [{ assembly: 'volvox' }, { assembly: 'volvox_del' }],
+      tracks: ['volvox_del.paf'],
+    })) as unknown as SyntenyView
+    view.setWidth(800)
+    await waitFor(() => {
+      expect(view.initialized).toBe(true)
+      expect(
+        view.levels[0]!.linearSyntenyDisplays[0]!.featureData,
+      ).toBeDefined()
+    }, timeout)
+    const [anchor, row] = view.views
+    view.setFollowSynteny(true)
+    await anchor!.navToLocString(`ctgA:${start}..${start + 800}`, 'volvox')
+    await followSettled(view.views)
+
+    const middle = () => {
+      const { start, end } = windowOf(row!)
+      return (start + end) / 2
+    }
+    const inGap = () => {
+      const { start, end } = windowOf(anchor!)
+      return start >= 28_498 && end <= 33_358
+    }
+    // 100bp of the anchor a step, with nothing debounced run between them
+    const pan = (steps: number) => {
+      const path = [middle()]
+      for (let i = 0; i < steps; i++) {
+        anchor!.horizontalScroll(100 * direction)
+        path.push(middle())
+      }
+      return path
+    }
+    const strides = (path: number[]) =>
+      path.slice(1).map((x, i) => (x - path[i]!) * direction)
+
+    const entering = pan(25)
+    expect(inGap()).toBe(true)
+    expect(Math.abs(middle() - 28_498)).toBeLessThan(120)
+    await followSettled(view.views)
+    expect(view.followReport.unaligned).toBe(true)
+    expect(middle()).toBe(entering.at(-1))
+
+    const leaving = pan(40)
+    expect(inGap()).toBe(false)
+    expect((leaving.at(-1)! - 28_498) * direction).toBeGreaterThan(500)
+    for (const stride of [...strides(entering), ...strides(leaving)]) {
+      expect(stride).toBeGreaterThan(-1)
+      expect(stride).toBeLessThan(150)
+    }
+    const beforeSettle = middle()
+    await followSettled(view.views)
+    expect(Math.abs(middle() - beforeSettle)).toBeLessThan(2)
+    expect(view.followReport.unaligned).toBe(false)
+  },
+  60000,
+)
 
 test('anchoring the bottom row reverses which row moves', async () => {
   const view = await openSyntenyView()
@@ -984,19 +1051,16 @@ test('a level that can never resolve reports itself once, not once a settle', as
 // resident, indefinitely, and jest's own timeout never fired because the loop
 // starves the timer queue.
 //
-// `volvox_del.paf` declares rows ["volvox", "volvox_del"] while its adapter
-// declares queryAssembly volvox_del / targetAssembly volvox, so the level's top
-// row is the adapter's TARGET — the swapped-assemblies case the codebase warns
-// about elsewhere, and a config someone can legitimately write. The walk then
-// clamps the anchor window to a block whose axes are not what the plan thought
-// and brings both ends back on ONE coordinate.
+// The anchor opens inside the deletion volvox_del carries (volvox
+// 28,498-33,358), so the walk brings both ends of its window back on ONE
+// coordinate.
 //
 // Two things made that a loop rather than a bad placement. A view cannot show a
 // zero-width span: `navToResolvedSpan` widens it to a base and the view's zoom
 // floor widens it to sixteen, so `alreadyShowing` compared a 16bp window
 // against a 0bp answer with 1bp of slack, said no, and renavigated — which
 // flushed the row's coarse blocks and woke the pass that had just run.
-test('a swapped-assembly track holds the row rather than spinning', async () => {
+test('an anchor opened inside a gap holds the row rather than spinning', async () => {
   const { session } = await getTestSession()
   const view = (await session.launchView('LinearSyntenyView', {
     views: [{ assembly: 'volvox' }, { assembly: 'volvox_del' }],
@@ -1038,7 +1102,7 @@ test('a swapped-assembly track holds the row rather than spinning', async () => 
 // `navToLocString` replaces the row's `displayedRegions` whether or not it
 // moves the row, and that invalidates `followPairs`, which is the first thing
 // the exact pass reads — so the pass wakes on its own navigation with nothing
-// else about the row having changed. Measured on the swapped track: coarse
+// else about the row having changed. Measured there: coarse
 // blocks, featureData and width all stable across fourteen consecutive passes.
 // Nothing damps that, so an `alreadyShowing` that says no while the row has
 // stopped moving is a locked tab rather than a misplacement, and the two

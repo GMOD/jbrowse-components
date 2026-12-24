@@ -1,4 +1,4 @@
-import { cigarMapSpan } from './cigarMapSpan.ts'
+import { cigarMapSpan, mapOfBlock } from './cigarMapSpan.ts'
 import { applyFollowTransform } from './followTransform.ts'
 import { followWindowMapping } from './followWindowMapping.ts'
 import { interpolateFollowSpan } from './interpolateFollowSpan.ts'
@@ -15,8 +15,9 @@ import type { FollowTransform } from './followTransform.ts'
 
 /**
  * Where the followed row belongs on one frame, against the live window and the
- * block the last settle chose: the CIGAR map, else the settle's transform, else
- * an interpolation across the block. `undefined` holds the row.
+ * block the last settle chose: the block's CIGAR map, or without one the
+ * settle's transform, else an interpolation across the block. `undefined` holds
+ * the row.
  *
  * Fractional bp, so it feeds `positionViewOnSpan` and never `navToResolvedSpan`:
  * rounding quantizes the row's motion to whole bases.
@@ -40,15 +41,18 @@ export function followFrameSpan({
   map?: SyntenyCigarMapResult
   incumbent?: ResolvedSpan
 }): ResolvedSpan | undefined {
-  return windowInsideFeat(feat, window, toMate)
-    ? ((map ? cigarMapSpan({ feat, map, window, toMate }) : undefined) ??
-        (transform ? applyFollowTransform(transform, window) : undefined) ??
+  if (!windowInsideFeat(feat, window, toMate)) {
+    return followWindowMapping({
+      data,
+      window,
+      toMate,
+      mateAssembly,
+      incumbent,
+    })?.span
+  }
+  const own = mapOfBlock(feat, map)
+  return own
+    ? cigarMapSpan({ feat, map: own, window, toMate })
+    : ((transform ? applyFollowTransform(transform, window) : undefined) ??
         interpolateFollowSpan({ feat, window, toMate }))
-    : followWindowMapping({
-        data,
-        window,
-        toMate,
-        mateAssembly,
-        incumbent,
-      })?.span
 }
