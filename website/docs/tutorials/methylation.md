@@ -22,6 +22,8 @@ individual HG002, then separate the two copies.
 - for your own data, long reads in a BAM or CRAM with `MM`/`ML` modification
   tags. Dorado writes them when the basecalling command names a modified-base
   model, such as `sup,5mCG_5hmCG`
+- [samtools](http://www.htslib.org/) and htslib (`bgzip`, `tabix`), for the
+  commands on your own reads
 - [modkit](https://github.com/nanoporetech/modkit/releases) 0.6 or later, Oxford
   Nanopore's single-binary tool for tallying per-read calls into per-CpG
   methylation fractions, for the aggregate and two-sample sections
@@ -148,6 +150,8 @@ holding the fraction of reads that were modified. The file is much smaller than
 the reads.
 
 ```bash
+# modkit reads the reference through its .fai index
+samtools faidx reference.fa
 # --cpg: count at CpG sites only
 # --combine-strands: one row per CpG, the two strands summed
 # --combine-mods with --modified-bases C: 5mC and 5hmC summed into one fraction
@@ -166,18 +170,23 @@ Two `modkit pileup` options set the output:
   dataset uses it
 
 With `--phased` the output argument is a directory, which gets `hp1.bedmethyl`,
-`hp2.bedmethyl` and `combined.bedmethyl`; compress and index each as above:
+`hp2.bedmethyl` and `combined.bedmethyl`:
 
 ```bash
 modkit pileup sample.bam hp_bedmethyl/ --ref reference.fa \
   --cpg --combine-strands --combine-mods --modified-bases C --phased
+for f in hp_bedmethyl/*.bedmethyl; do
+  bgzip "$f"
+  tabix -p bed "$f.gz"
+done
 ```
 
 bedMethyl is a BED file with a numeric score column, so it loads as a
 `MultiQuantitativeTrack` (see the
 [multi-quantitative track config guide](/docs/config_guides/quantitative_track)).
-JBrowse reads the modification type from the `name` column and draws one
-subtrack per type, with a vertical bar per CpG on a percent-methylation axis:
+JBrowse reads the modification type from the `name` column (`C` after
+`--combine-mods`) and draws one subtrack per type, with a vertical bar per CpG
+on a percent-methylation axis:
 
 ```json addtrack loc=chr15:24,948,000-24,962,000
 {
@@ -251,6 +260,14 @@ share one scale, so an unmethylated row stays flat:
 With both tracks open, the view matches the figure at the top of the page.
 
 For reads without an `HP` tag, `whatshap haplotag` writes one from a phased VCF.
+If your variant calls are not phased yet, `whatshap phase` phases them from the
+same reads:
+
+```bash
+whatshap phase --reference reference.fa -o phased.vcf.gz calls.vcf.gz reads.bam
+tabix -p vcf phased.vcf.gz
+```
+
 The [alignments track guide](/docs/user_guides/alignments_track#grouping-reads)
 covers the Group-by dialog:
 
@@ -361,11 +378,11 @@ Three more settings configure the track:
 - **`fetchSizeLimit`**, raised, lets JBrowse read the whole slice when zoomed
   out
 
-Turn off the reads and the other methylation tracks, which cover only the
-island, then type `chr15:24,800,000-25,200,000` into the location box to see the
-_SNRPN_ promoter and the stretch of _SNHG14_ downstream of it:
+Turn off the reads and the other methylation tracks, which cover only part of
+this window, then type `chr15:24,800,000-25,200,000` into the location box to
+see the _SNRPN_ promoter and the stretch of _SNHG14_ downstream of it:
 
-<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average: at the SNRPN promoter HP2 drops to 0, then stays at about 90% or more for some 150 kb downstream, while HP1 sits near 50%." src="/img/methylation/hg002_imprinted_smoothed.png" />
+<Figure caption="HG002 5mC by haplotype, each CpG in grey under its moving average. HP2 drops at the SNRPN promoter, then stays high for some 150 kb downstream, where HP1 is lower." src="/img/methylation/hg002_imprinted_smoothed.png" />
 
 ## Compare the methylation of two samples
 
@@ -374,6 +391,16 @@ two samples, such as a tumor and normal tissue. `modkit dmr pair` takes one
 bedMethyl file per sample and a BED of regions to test, such as CpG islands or
 promoters. Give it the files `modkit pileup` wrote, unedited: it rejects ones
 cut to the 5mC rows, as the hosted slices on this page are.
+
+For CpG islands on hg38, cut UCSC's table to its first four columns, since
+modkit cannot parse the rest:
+
+```bash
+curl -s https://jbrowse.org/ucsc/hg38/cpgIslandExt.bed.gz | gzip -dc |
+  grep -v '^#' | cut -f1-4 > regions.bed
+```
+
+Then score each region:
 
 ```bash
 # -a and -b: each sample's bedMethyl, bgzipped with its .tbi beside it; repeat

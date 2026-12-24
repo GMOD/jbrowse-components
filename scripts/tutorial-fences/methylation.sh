@@ -11,7 +11,6 @@ slice_reads() {
   samtools view -b -o sample.bam "$READS" "$SLICE"
   samtools index sample.bam
   padded "$HG38" chr15 1 101991189 >reference.fa
-  samtools faidx reference.fa
 }
 
 # The mean percent methylated a bedMethyl file gives an interval
@@ -31,42 +30,43 @@ check_modkit() {
   both=$(percent all.bed $IMPRINTED)
 
   run_fence '--modified-bases C --phased'
+  zcat hp_bedmethyl/hp1.bedmethyl.gz >hp1.bed
+  zcat hp_bedmethyl/hp2.bedmethyl.gz >hp2.bed
   # shellcheck disable=SC2086
-  hp1=$(percent hp_bedmethyl/hp1.bedmethyl $IMPRINTED)
+  hp1=$(percent hp1.bed $IMPRINTED)
   # shellcheck disable=SC2086
-  hp2=$(percent hp_bedmethyl/hp2.bedmethyl $IMPRINTED)
-  [ -s hp_bedmethyl/combined.bedmethyl ]
+  hp2=$(percent hp2.bed $IMPRINTED)
+  [ -s hp_bedmethyl/combined.bedmethyl.gz.tbi ]
   echo "imprinted region: both $both, hp1 $hp1, hp2 $hp2"
   awk -v a="$hp1" -v b="$hp2" -v m="$both" \
     'BEGIN { d = a > b ? a - b : b - a; exit !(d > 50 && m > 25 && m < 75) }'
 
   # the two haplotypes stand in for two samples
-  bgzip -c hp_bedmethyl/hp1.bedmethyl >normal.bedmethyl.gz
-  bgzip -c hp_bedmethyl/hp2.bedmethyl >tumor.bedmethyl.gz
-  tabix -p bed normal.bedmethyl.gz
-  tabix -p bed tumor.bedmethyl.gz
-  {
-    printf 'chr15\t24910000\t24912000\tflank1\n'
-    printf '%s\timprinted\n' "${IMPRINTED// /$'\t'}"
-    printf 'chr15\t24980000\t24982000\tflank2\n'
-  } >regions.bed
+  for ext in gz gz.tbi; do
+    cp "hp_bedmethyl/hp1.bedmethyl.$ext" "normal.bedmethyl.$ext"
+    cp "hp_bedmethyl/hp2.bedmethyl.$ext" "tumor.bedmethyl.$ext"
+  done
+  run_fence 'cpgIslandExt.bed.gz'
+  # beside the CpG islands, two regions that are not imprinted
+  printf 'chr15\t24910000\t24912000\tflank1\nchr15\t24980000\t24982000\tflank2\n' >>regions.bed
   run_fence 'modkit dmr pair'
   run_fence 'sort -k5,5gr dmr.bed'
-  [ "$(head -1 printed | cut -f2)" = 24954857 ]
+  grep -q flank2 dmr.bed
+  # shellcheck disable=SC2086
+  set -- $IMPRINTED
+  head -1 printed | awk -v s="$2" -v e="$3" '{ exit !($2 >= s && $3 <= e) }'
 }
 
 check_haplotag() {
   slice_reads
-  # reads with no HP tag, in a read group naming the sample, and SNPs called and
-  # phased from them
+  # reads with no HP tag, in a read group naming the sample, and SNPs called from them
   samtools view -u -x HP -x PS sample.bam |
     samtools addreplacerg -r ID:HG002 -r SM:HG002 -o reads.bam -
   samtools index reads.bam
   bcftools mpileup -X ont -d 200 -f reference.fa -r "$SLICE" reads.bam |
-    bcftools call -mv -V indels | bcftools view -i 'QUAL > 50 && GT = "het"' -Oz -o called.vcf.gz
-  tabix -p vcf called.vcf.gz
-  whatshap phase --reference reference.fa -o phased.vcf.gz called.vcf.gz reads.bam
-  tabix -p vcf phased.vcf.gz
+    bcftools call -mv -V indels | bcftools view -i 'QUAL > 50 && GT = "het"' -Oz -o calls.vcf.gz
+  tabix -p vcf calls.vcf.gz
+  run_fence 'whatshap phase'
   run_fence 'whatshap haplotag'
   # the same two groups of reads the published HP tags give, whichever is 1
   for bam in sample haplotagged; do
