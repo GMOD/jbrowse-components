@@ -5,23 +5,37 @@
 
 GRAPE=https://jbrowse.org/demos/grape_peach_cacao
 
-# `species <name> <assembly> <chrom> <start> <end>` writes name.fa, with N before
-# the stretch, and name.gff3
-species() {
-  at_own_place "$3" "$3" "$4" "$5" >"$1.fa"
+# `stretch <name> <chrom> <start> <end>` cuts the downloaded name.fa to the
+# stretch, with N before it, and name.ncbi.gff to the genes inside. The organelle
+# rows stay in for the page's awk to drop, since gffread fails on some of them
+stretch() {
+  samtools faidx "$1.fa"
+  {
+    echo ">$2"
+    {
+      head -c "$(($3 - 1))" /dev/zero | tr '\0' N
+      samtools faidx "$1.fa" "$2:$3-$4" | tail -n +2 | tr -d '\n'
+    } | fold -w 60
+    echo
+  } >"$1.cut.fa"
   # a gene past either end leaves with its transcripts, whose rows follow it
-  ncbi "$2" genomic.gff | awk -F'\t' -v c="$3" -v s="$4" -v e="$5" '
+  awk -F'\t' -v c="$2" -v s="$3" -v e="$4" '
     /^##gff-version/ { print }
+    $3 == "region" && /genome=(chloroplast|mitochondrion)/ { organelle[$1] }
+    $1 in organelle { print; next }
     $1 != c || $3 == "region" { next }
     $9 !~ /Parent=/ { on = $4 >= s && $5 <= e }
-    on && ($7 == "+" || $7 == "-")' >"$1.gff3"
+    on && ($7 == "+" || $7 == "-")' "$1.ncbi.gff" >"$1.cut.gff"
+  rm "$1.fa.fai"
+  mv "$1.cut.fa" "$1.fa"
+  mv "$1.cut.gff" "$1.ncbi.gff"
 }
 
 check_mcscan() {
-  species grape GCF_030704535.1_ASM3070453v1 NC_081815.1 1 6000000 &
-  species peach GCF_000346465.2_Prunus_persica_NCBIv2 NC_034015.1 18000000 22300000 &
-  species cacao GCF_000208745.1_Criollo_cocoa_genome_V2 NC_030858.1 3200000 7700000 &
-  wait
+  run_fence 'datasets download genome accession'
+  stretch grape NC_081815.1 1 6000000
+  stretch peach NC_034015.1 18000000 22300000
+  stretch cacao NC_030858.1 3200000 7700000
   local sp
   for sp in grape peach cacao; do
     curl -fsS "$GRAPE/$sp.bed.gz" | zcat >"published.$sp.bed"
@@ -31,6 +45,9 @@ check_mcscan() {
   curl -fsS "$GRAPE/grape.blocks.gz" | zcat | cut -f1-3 >published.blocks
 
   run_fence 'for sp in grape peach cacao'
+  # the chloroplast went in and did not come out
+  [ "$(grep -c 'genome=chloroplast' peach.ncbi.gff)" = 1 ]
+  [ "$(grep -c 'genome=chloroplast' peach.gff3)" = 0 ]
   # the published gene places, in the stretch
   for sp in grape peach cacao; do
     awk -F'\t' 'NR == FNR { mine[$4] = 1; next } $4 in mine' "$sp.bed" "published.$sp.bed" | cmp - "$sp.bed"
@@ -41,6 +58,8 @@ check_mcscan() {
   done
 
   run_fence 'jcvi.compara.synteny screen'
+  zcat grape.peach.anchors.gz | cmp - grape.peach.anchors
+  zcat grape.peach.anchors.simple.gz | cmp - grape.peach.anchors.simple
   # nearly the published gene pairs, since a gene's best match can lie outside
   # the stretch
   pairs() {

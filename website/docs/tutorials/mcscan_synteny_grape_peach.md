@@ -25,7 +25,7 @@ all three genomes to a gene that grape has several copies of.
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/)
   CLI
 - [gffread](https://github.com/gpertea/gffread)
-- `samtools`
+- `samtools` and `unzip`
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 
@@ -57,10 +57,30 @@ RefSeq assemblies and annotations, one per species, each fetched by accession
 with the `datasets` CLI. The grape is the telomere-to-telomere PN40024 assembly
 ([Shi et al. 2023](https://doi.org/10.1093/hr/uhad061)).
 
-The figures and sessions read a hosted build, so you need no files to follow
-them. The track configs name local files that the
-[build script](#reproduce-it-end-to-end) writes. For your own genomes, start
-from a GFF3 and a FASTA each.
+- **To follow along**, open a session below or the link under a figure. Both
+  read a hosted build of the files.
+- **To make the files yourself**, run the commands below, or the
+  [build script](#reproduce-it-end-to-end) for all seven genomes.
+- **For your own genomes**, start from a GFF3 and a FASTA each.
+
+This downloads grape, peach and cacao, about 340 MB zipped:
+
+```bash
+while read -r sp acc; do
+  datasets download genome accession "$acc" --include genome,gff3 \
+    --filename "$sp.zip"
+  unzip -o "$sp.zip" -d "$sp"
+  mv "$sp/ncbi_dataset/data/$acc"/*_genomic.fna "$sp.fa"
+  mv "$sp/ncbi_dataset/data/$acc/genomic.gff" "$sp.ncbi.gff"
+done <<EOF
+grape GCF_030704535.1
+peach GCF_000346465.2
+cacao GCF_000208745.1
+EOF
+```
+
+The other four genomes in the table are extra lanes
+[at the end](#each-genome-in-its-own-coordinates).
 
 | What it is  | File                                                                                                                                          |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,6 +101,10 @@ sits:
 
 ```bash
 for sp in grape peach cacao; do
+  # drop chloroplast and mitochondrial genes: gffread stops on a trans-spliced
+  # one, whose strand NCBI writes as ?, and leaves an empty CDS file
+  awk -F'\t' '$3 == "region" && /genome=(chloroplast|mitochondrion)/ {skip[$1]}
+    !($1 in skip)' "$sp.ncbi.gff" > "$sp.gff3"
   gffread "$sp.gff3" -g "$sp.fa" -x "$sp.cds.fa"
   # --key=ID writes each mRNA's GFF3 ID into BED column 4, the name gffread gave
   # its CDS; --primary_only keeps one transcript per gene
@@ -116,6 +140,7 @@ python -m jcvi.compara.catalog ortholog --no_strip_names --no_dotplot grape peac
 # --minspan=30 keeps blocks of 30 genes or more
 python -m jcvi.compara.synteny screen --minspan=30 --simple \
   grape.peach.anchors grape.peach.anchors.new
+gzip -kf grape.peach.anchors grape.peach.anchors.simple grape.bed peach.bed
 ```
 
 ## Load the gene pairs and the blocks {#loading-both-tracks}
@@ -128,7 +153,11 @@ beside it:
 ```
 
 We take each assembly and its RefSeq genes from the genome's hub on
-[genomes.jbrowse.org](https://genomes.jbrowse.org), which names it by accession.
+[genomes.jbrowse.org](https://genomes.jbrowse.org). The hub names the assembly
+by accession and its chromosomes `chr9` or `chrG3`, and its alias table matches
+the `NC_` names in the BEDs. An assembly loaded from the NCBI FASTA keeps the
+`NC_` names, so type those in a location box instead.
+
 The track lists the genomes in the order of the anchor columns, grape first. The
 files load plain, or gzipped as here:
 
@@ -182,8 +211,8 @@ block or filtered by block size
 
 ## Find older copies in a dotplot
 
-In **Add → Dotplot view**, choose either track and click **Launch**. A gene pair
-is one point and a block is a run of them, and JBrowse orders the grape
+In **Add → Dotplot view**, choose the gene-pair track and click **Launch**. Each
+gene pair is one point, and a block is a run of points. JBrowse orders the grape
 chromosomes to follow the peach ones.
 
 <Figure caption="Peach (x) against grape (y). The main diagonal is each stretch's best match, and the shorter runs off it are older copies of the same stretch." src="/img/mcscan_synteny/dotplot.png" />
@@ -223,7 +252,7 @@ done
 # the join repeats the grape column for each pair; cut keeps it once
 python -m jcvi.formats.base join grape.peach.i1.blocks grape.cacao.i1.blocks \
   --noheader | cut -f1,2,4 > grape.blocks
-gzip -kf grape.blocks grape.bed peach.bed cacao.bed
+gzip -kf grape.blocks cacao.bed
 ```
 
 A `.` marks a genome with no ortholog. The table has no header, so
@@ -249,9 +278,10 @@ A `.` marks a genome with no ortholog. The table has no header, so
 
 ## Stack grape, peach and cacao
 
-In **Add → Linear synteny view**, choose the blocks track under **Quick start**
-and click **Launch** to stack its three genomes. The session below orders the
-rows and colors each ribbon by its cacao chromosome:
+In **Add → Linear synteny view**, choose the blocks track (**Grape vs peach,
+cacao, ...** in the hosted build) under **Quick start** and click **Launch** to
+stack its three genomes. The session below orders the rows and colors each
+ribbon by its cacao chromosome:
 
 ```json session config=https://jbrowse.org/demos/grape_peach_cacao/config.json
 {
