@@ -14,8 +14,8 @@ The gene _RPS5_ lets _Arabidopsis thaliana_ recognize a protein that the
 bacterium _Pseudomonas syringae_ injects into its cells. Some wild accessions
 have the gene and others have lost it whole, and both forms are old (Tian et al.
 2002). We look for the gene in each accession's own assembly, at
-`Chr1:4,136,000-4,160,672` of the reference TAIR10, and compare the result with
-what the length of the sequence suggests, which is wrong for some accessions.
+`Chr1:4,136,000-4,153,000` of the reference TAIR10, and compare the result with
+what the length of the sequence suggests, which is wrong for one of them.
 
 <Figure caption="RPS5, in red, on TAIR10 and four accessions, two of which lack it. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/arabidopsis_rows_rps5.png" />
 
@@ -81,8 +81,8 @@ a broken chromosome joined end to end.
 ## Compare the gene with the row's length {#length}
 
 Each row's length is at its right edge. Losing _RPS5_ takes away 3.8 kb, so
-KBS-Mac-74's row is 13.2 kb where TAIR10's is 17.0 kb. Length finds that one,
-and goes wrong in the two rows below it:
+KBS-Mac-74's row is 13.2 kb where TAIR10's is 17.0 kb. In the two rows below it,
+length and gene do not go together:
 
 - **TueWa1-2** is the longest at 24.7 kb and has _RPS5_. Its extra sequence is
   in three genes: in _FMO_, inside _RFL1_'s coding sequence, and from the last
@@ -118,10 +118,23 @@ _RPS5_, _RFL1_ differs from TAIR10's at 3 to 4 bases in 100, against fewer than
 (2002) found such a divided stretch around the deletion and took it as the mark
 of two old forms kept side by side by selection. A search that asks for 97%
 identity misses _RFL1_ in the 13 without _RPS5_. The rows here ask for 90%,
-which finds _RFL1_ in every accession and still finds no _RPS5_ in the 13. The
-script in
-[Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies)
-takes the limit as an option:
+which finds _RFL1_ in every accession and still finds no _RPS5_ in the 13.
+
+To see the limit at work, fetch the script from
+[Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies),
+the genes, and the stretch from each assembly:
+
+```bash
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/assembly_gene_rows.py
+curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/hprc_gene_rows.py
+curl -f -o genes.gff3.gz https://jbrowse.org/demos/arabidopsis_pangenome/TAIR10.genes.gff.gz
+# write one FASTA per assembly, such as Nyl-7.fa, from records named ACCESSION#CONTIG:START-END
+curl -f https://jbrowse.org/demos/gene_rows/arabidopsis/rps5.fa.gz | gunzip -c |
+  awk '/^>/ { split(substr($1, 2), name, "#"); file = name[1] ".fa"; print ">" name[2], $2 >file; next }
+    { print >file }'
+```
+
+Then list the genes at a limit of 97%:
 
 <!-- from: scripts/build_species_gene_rows.sh -->
 
@@ -153,8 +166,8 @@ The
 [Arabidopsis graph page](https://genomes.jbrowse.org/pangenomes/arabidopsis/)
 draws the same accessions as a pangenome graph on TAIR10. Open
 [_RPS5_ there](https://genomes.jbrowse.org/pangenomes/arabidopsis/?region=Chr1%3A4%2C132%2C000-4%2C157%2C000).
-Its rows group the accessions by their changes: one row has "4 kb replaced by
-~190 bp", and Nyl-7's row has that and 3.6 kb more to the left.
+Its rows group the accessions by their changes: one row is labeled "RPS5
+deletion", and Nyl-7's is "RPS5 deletion, 12 bp replaced by 3.6 kb".
 
 The page opens on _RPM1_, another resistance gene that some accessions lost
 whole (Grant et al. 1998). We looked for it the same way, and KBS-Mac-74 and
