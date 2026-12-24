@@ -5,11 +5,12 @@
 Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
 
 1. **Write** `website/release_announcement_drafts/v<version>.md`. It becomes the
-   summary of both the blog post and the GitHub release body; `pnpm release`
-   aborts without it. Write the body only — `scripts/blog_template.txt` supplies
-   the frontmatter, the `## Downloads` block, and the generated changelog, so a
+   summary of the blog post, and everything above its first heading becomes the
+   GitHub release body, followed by a link to the post; `pnpm release` aborts
+   without it. Write the body only — `scripts/blog_template.txt` supplies the
+   frontmatter, the `## Downloads` block, and the generated changelog, so a
    draft that carries its own will end up with two of each. Everything you write
-   lands above `## Downloads`, which is the cut `splitReleaseBody` uses to
+   lands above `## Downloads`, which is the cut `releaseSummary` uses to
    separate your summary from the changelog. See
    [Figures in a draft](#figures-in-a-draft) if the post has screenshots.
 
@@ -82,10 +83,8 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    generated changelog for that one release. `pnpm release` uses it verbatim in
    place of `generate-changelog.sh` and consumes it the same way as the draft,
    so it is per-release rather than a permanent fork of the generator. It has to
-   start with a `## Changes since …` heading — `splitReleaseBody` keys the
-   section off that, and without it the changelog silently vanishes from the
-   GitHub release body and the newsletter, which is why `check-release-drafts`
-   checks it.
+   start with a `## Changes since …` heading, which the template does not
+   supply, and `check-release-drafts` checks it.
 
    Reach for this when the generated list would misrepresent the release. The
    generator lists merged PRs, so it is only as complete as the workflow that
@@ -144,12 +143,10 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
      the harness's CSV.
 
    **A figure in the changelog file needs an absolute URL.** `release.ts` drops
-   that file in verbatim: only the notes get their image paths rewritten, by
-   `prepareDraftNotes` for the blog and `absolutizeImages` for the GitHub
-   release body. So `/img/...` renders on the site and 404s on GitHub, and
-   `../static/img/...` misses both. Write `https://jbrowse.org/jb2/img/...` —
-   `check-release-drafts` validates figure paths in the notes and does not look
-   at the changelog.
+   that file verbatim into the post and into `CHANGELOG.md`, which GitHub
+   renders, so `/img/...` renders on the site alone and `../static/img/...` on
+   neither. Write `https://jbrowse.org/jb2/img/...` — `check-release-drafts`
+   validates figure paths in the notes and does not look at the changelog.
 
 2. **Look first** — `pnpm release <patch|minor|major> --dry-run`.
 
@@ -215,8 +212,9 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
 
 5. **Publish the draft** once the desktop binaries have landed in it. That click
    is the go/no-go gate: it fires both the announcements below and the website
-   deploy, so the blog post goes live exactly when the release assets it links
-   to become public.
+   deploy, so the blog post goes live once the release assets it links to are
+   public. The release body links to the post, and that link 404s until the
+   deploy finishes, up to 20 minutes after the click.
 
    Click it soon after npm's `latest` moves. A stable CLI installs only a
    published, non-prerelease GitHub release of its own major, so between the npm
@@ -241,9 +239,12 @@ Steps 1-3 and 5 are yours; step 4 is CI running unattended off the tag.
    published tarball.
 
 `pnpm releasenotes [--tag v4.3.1]` prints the body `release.yml` generates, to
-eyeball locally. A release whose Windows build is release-signed adds one line
-under it — the code signing attribution SignPath's terms ask for on any page the
-binaries are downloaded from.
+eyeball locally: the notes above their first heading and a link to the post.
+GitHub refuses a body over 125,000 characters, so the changelog stays on the
+post, and `check-release-drafts` fails on a draft whose body would pass the
+limit. A release whose Windows build is release-signed adds one line under it —
+the code signing attribution SignPath's terms ask for on any page the binaries
+are downloaded from.
 
 ## Figures in a draft
 
@@ -336,8 +337,8 @@ version bump moves it to the new release candidate. The assets are public only
 once the draft is published, so `update-docs.yml` refuses to deploy before then;
 push `update docs` afterwards to put the candidate on the site.
 
-The draft release body will be empty, with a `::warning::` in the run log saying
-why — there is no blog post for `releasenotes.ts` to read.
+The draft release body is a stub pointing at the coming stable release, since
+there is no blog post for `releasenotes.ts` to read.
 
 **It is not free.** `publish.yml` really does publish every package to npm under
 `next`, and npm only allows unpublishing for 72 hours. Pick a version number

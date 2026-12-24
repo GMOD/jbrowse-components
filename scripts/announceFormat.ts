@@ -112,7 +112,7 @@ export function composeAnnouncement({
     subject: `JBrowse ${tag} released`,
     htmlBody: `<h1>JBrowse ${tag}</h1>
 ${mdToHtml(notes)}
-<p><a href="${releaseUrl}">Full release notes and downloads →</a></p>`,
-    textBody: `${notes}\n\nFull release notes and downloads: ${releaseUrl}`,
+<p><a href="${releaseUrl}">Release notes and downloads →</a></p>`,
+    textBody: `${notes}\n\nRelease notes and downloads: ${releaseUrl}`,
   }
 }

@@ -19,9 +19,13 @@ import {
   CHANGELOG_HEADING,
   CHANGELOG_STALE_AT,
   DRAFTS_DIR,
+  GITHUB_BODY_LIMIT,
   RELEASE_STAT_NAMES,
   changelogThrough,
+  githubReleaseBody,
   prepareDraftNotes,
+  releaseBlogUrl,
+  releasePostFilename,
 } from '../../scripts/releaseBlog.ts'
 import { reportProblems } from './check-utils.ts'
 import { repoRoot } from './paths.ts'
@@ -55,9 +59,9 @@ const figureExists = (repoPath: string) =>
 
 // The template supplies the frontmatter, the `## Downloads` block and the
 // generated changelog. A draft carrying its own gets two of each — and for
-// Downloads that is worse than cosmetic, since splitReleaseBody cuts the human
+// Downloads that is worse than cosmetic, since releaseSummary cuts the human
 // summary at the FIRST one, so everything the author wrote after theirs is
-// dropped from the GitHub release body and the newsletter.
+// dropped from the newsletter.
 const BANNED = [
   {
     re: /^---\s*$/m,
@@ -208,7 +212,8 @@ const drafts = existsSync(DRAFTS)
 for (const file of drafts) {
   const flag = (msg: string) => problems.push(`  ${file}: ${msg}`)
   // The changelog override is prose release.ts drops in verbatim, so the only
-  // thing that can be wrong with it is the heading splitReleaseBody keys on.
+  // thing that can be wrong with it is the heading, which the template leaves
+  // to it.
   if (CHANGELOG_NAME.test(file)) {
     const body = readFileSync(join(DRAFTS, file), 'utf8').trim()
     for (const name of unresolvedNames(body, prepareDraftNotes(body))) {
@@ -218,7 +223,7 @@ for (const file of drafts) {
     }
     if (!CHANGELOG_HEADING.test(body)) {
       flag(
-        'must start with a `## Changes since …` heading, or the section is dropped from the GitHub release body and the newsletter',
+        'must start with a `## Changes since …` heading, or the post runs it into the Downloads section',
       )
     }
     const tag = file.replace(/\.changelog\.md$/, '')
@@ -286,6 +291,17 @@ for (const file of drafts) {
   const rendered = prepareDraftNotes(source)
   if (rendered === '') {
     flag('is empty once comments are stripped')
+  }
+  const tag = file.replace(/\.md$/, '')
+  const { length } = githubReleaseBody({
+    tag,
+    notes: rendered,
+    blogUrl: releaseBlogUrl(releasePostFilename(tag, '2000-01-01')),
+  })
+  if (length > GITHUB_BODY_LIMIT) {
+    flag(
+      `makes a GitHub release body of ${length} characters, over the limit of ${GITHUB_BODY_LIMIT}. The body is everything above the first heading, so add a \`##\` heading or shorten the opening`,
+    )
   }
   for (const { re, what } of BANNED) {
     if (re.test(rendered)) {

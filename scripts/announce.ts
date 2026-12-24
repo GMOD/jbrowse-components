@@ -16,7 +16,12 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { composeAnnouncement, linkFacets } from './announceFormat.ts'
-import { REPO, splitReleaseBody, stripImages } from './releaseBlog.ts'
+import {
+  REPO,
+  releaseBlogUrl,
+  releaseSummary,
+  stripImages,
+} from './releaseBlog.ts'
 import { loadReleasePost } from './releaseCli.ts'
 import { unknownFlags } from './releaseVersion.ts'
 
@@ -40,14 +45,14 @@ const dryRun = args.includes('--dry-run')
 
 // One post supplies the notes, the date parts and the tag, so the prose and
 // every URL below describe the same release rather than two adjacent ones.
-const { body, title, y, m, d, slug, tag } = loadReleasePost(args)
+const { file, body, title, tag } = loadReleasePost(args)
 
 // Summary only (before "## Downloads"), not the full changelog, and prose only
 // — mdToHtml has no image case, so a figure would go out as literal markdown.
-const notes = stripImages(splitReleaseBody(body).notes)
+const notes = stripImages(releaseSummary(body))
 
 const releaseUrl = `https://github.com/${REPO}/releases/tag/${tag}`
-const blogUrl = `https://jbrowse.org/jb2/blog/${y}/${m}/${d}/${slug}/`
+const blogUrl = releaseBlogUrl(file)
 
 const { socialText, subject, htmlBody, textBody } = composeAnnouncement({
   tag,

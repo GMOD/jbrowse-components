@@ -9,13 +9,16 @@ import {
   formatDiffstat,
   parseReleaseFilename,
   parseReleasePost,
+  GITHUB_BODY_LIMIT,
+  githubReleaseBody,
+  releaseBlogUrl,
   releasePostFilename,
+  releaseSummary,
   releaseTimestamp,
   renderReleasePost,
   DRAFTS_DIR,
   CHANGELOG_HEADING,
   releaseDraftPaths,
-  splitReleaseBody,
   stripImages,
 } from './releaseBlog.ts'
 
@@ -36,7 +39,7 @@ const render = (tag: string, date: string) =>
 // release.yml fills the GitHub release body by parsing the post release.ts
 // wrote, falling back to a placeholder if that throws. Without this, editing
 // blog_template.txt would silently blank the release body.
-test('a rendered post parses back into the same notes and changelog', () => {
+test('a rendered post parses back into the same notes', () => {
   const post = render('v4.4.0', '2026-07-22')
   expect(post).not.toMatch(/\$\{/)
 
@@ -51,7 +54,51 @@ test('a rendered post parses back into the same notes and changelog', () => {
 
   const { title, body } = parseReleasePost(post, file)
   expect(title).toBe('v4.4.0 Release')
-  expect(splitReleaseBody(body)).toEqual({ notes, changelog })
+  expect(releaseSummary(body)).toBe(notes)
+  expect(body).toContain(changelog)
+})
+
+// GitHub refuses a body over 125,000 characters, and the v5.0.0 changelog alone
+// is 209k.
+test('the GitHub body is the opening and a link to the post', () => {
+  const file = releasePostFilename('v5.0.0', '2027-01-05')
+  const post = renderReleasePost({
+    template,
+    tag: 'v5.0.0',
+    date: '2027-01-05 10:11:12',
+    notes: [
+      'Opening, see [Breaking](#breaking-changes).',
+      '![a](../static/img/a.png)',
+      '- one',
+      '## Highlights',
+      'x'.repeat(GITHUB_BODY_LIMIT),
+    ].join('\n\n'),
+    changelog: `${changelog}\n${'- a change\n'.repeat(GITHUB_BODY_LIMIT)}`,
+  })
+  const blogUrl = releaseBlogUrl(file)
+  expect(blogUrl).toBe(
+    'https://jbrowse.org/jb2/blog/2027/01/05/v5.0.0-release/',
+  )
+  expect(
+    githubReleaseBody({
+      tag: 'v5.0.0',
+      notes: releaseSummary(parseReleasePost(post, file).body),
+      blogUrl,
+    }),
+  ).toBe(`Opening, see [Breaking](${blogUrl}#breaking-changes).
+
+![a](https://jbrowse.org/jb2/img/a.png)
+
+- one
+
+**[Full v5.0.0 release notes and list of changes](${blogUrl})**
+`)
+})
+
+test('notes with no sections go to GitHub whole', () => {
+  expect(
+    githubReleaseBody({ tag: 'v5.0.1', notes, blogUrl: 'https://x/' }),
+  ).toContain(notes)
 })
 
 // getMonth() is 0-based, and a release runs once a month with no dry run: an
@@ -157,19 +204,10 @@ test('findReleasePost selects by tag, not recency', () => {
   expect(() => findReleasePost('v9.9.9', dir)).toThrow('no release blog post')
 })
 
-// check-release-drafts.ts gates a hand-written changelog override on
-// CHANGELOG_HEADING, but what the section has to survive is splitReleaseBody's
-// own regex. Two regexes for one heading, in two files, is exactly the pair
-// that drifts — and the failure is silent: the override renders into the post
-// and then vanishes from the GitHub release body and the newsletter.
-test('CHANGELOG_HEADING accepts what splitReleaseBody finds, and no more', () => {
+test('CHANGELOG_HEADING takes a heading and not the words alone', () => {
   const accepted = ['## Changes since v4.3.0 (2026-05-21)', '### Changes since']
   for (const heading of accepted) {
     expect(CHANGELOG_HEADING.test(heading)).toBe(true)
-    expect(
-      splitReleaseBody(`prose\n\n## Downloads\n\nlinks\n\n${heading}\n\n- a`)
-        .changelog,
-    ).toBe(`${heading}\n\n- a`)
   }
   for (const heading of [
     'Changes since v4.3.0',
@@ -177,10 +215,6 @@ test('CHANGELOG_HEADING accepts what splitReleaseBody finds, and no more', () =>
     '## Changes',
   ]) {
     expect(CHANGELOG_HEADING.test(heading)).toBe(false)
-    expect(
-      splitReleaseBody(`prose\n\n## Downloads\n\nlinks\n\n${heading}\n\n- a`)
-        .changelog,
-    ).toBe('')
   }
 })
 
