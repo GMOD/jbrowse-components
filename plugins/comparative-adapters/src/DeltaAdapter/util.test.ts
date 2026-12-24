@@ -16,6 +16,20 @@ const alignmentColumns = (cigar: string) =>
 const REAL = require.resolve('../test_data/yeast.delta')
 
 describe('paf_delta2paf', () => {
+  test('a promer delta, whose offsets count amino acids, is refused', () => {
+    expect(() =>
+      paf_delta2paf(
+        enc(`/data/ref.fa /data/qry.fa
+PROMER
+>refA qryA 1000 1000
+1 300 1 297 5 5 0
+20
+0
+`),
+      ),
+    ).toThrow('only nucmer delta files are supported')
+  })
+
   test('converts 1-based inclusive coordinates to half-open', () => {
     const [r] = paf_delta2paf(
       enc(`${HEAD}>refA qryA 1000 1000
