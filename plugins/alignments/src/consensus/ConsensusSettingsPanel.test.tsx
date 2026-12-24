@@ -17,7 +17,7 @@ function Panel() {
 
 test('the read depth can be cleared and retyped', () => {
   const { getByDisplayValue, getByTestId } = render(<Panel />)
-  const input = getByDisplayValue<HTMLInputElement>('1')
+  const input = getByDisplayValue('1') as HTMLInputElement
   const type = (value: string) => {
     fireEvent.change(input, { target: { value } })
   }
