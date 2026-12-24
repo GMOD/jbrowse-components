@@ -144,7 +144,7 @@ PY
 fi
 cut -f1,2 sl4/SL4.0.fa.fai >sl4/SL4.0.chrom.sizes
 [ -s sl4/SL4.0.1.ht2 ] || hisat2-build -p "$THREADS" sl4/SL4.0.fa sl4/SL4.0 >sl4/hisat2-build.log 2>&1
-[ -s sl4/ITAG4.0_gene_models.gff ] || { curl -fsSL -o sl4/ITAG4.0_gene_models.gff.part "$ITAG" && mv sl4/ITAG4.0_gene_models.gff.part sl4/ITAG4.0_gene_models.gff; }
+[ -s sl4/ITAG4.0_gene_models.gff ] || { curl -fsSL -o sl4/ITAG4.0_gene_models.gff.part "$ITAG"; mv sl4/ITAG4.0_gene_models.gff.part sl4/ITAG4.0_gene_models.gff; }
 
 echo "== the paper's apex 3' RNA-seq, each run aligned to SL4.0"
 curl -fsSL "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA557253&result=read_run&fields=run_accession,sample_alias&format=tsv" |

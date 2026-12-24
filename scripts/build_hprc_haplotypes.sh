@@ -35,7 +35,7 @@ RAW=https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts
 # they are already there.
 HELPERS=(hprc_gene_rows.py hprc_cfhr_deletions.py)
 for h in "${HELPERS[@]}"; do
-  [ -f "$HERE/$h" ] || { curl -fsSL -o "$HERE/$h.part" "$RAW/$h" && mv "$HERE/$h.part" "$HERE/$h"; }
+  [ -f "$HERE/$h" ] || { curl -fsSL -o "$HERE/$h.part" "$RAW/$h"; mv "$HERE/$h.part" "$HERE/$h"; }
 done
 
 mkdir -p "$OUT"

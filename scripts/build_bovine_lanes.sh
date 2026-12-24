@@ -70,7 +70,7 @@ if [ ! -s asm/bosTau9.fa.gz.fai ]; then
   samtools faidx asm/bosTau9.fa.gz
 fi
 for f in ncbiRefSeq.gff.gz ncbiRefSeq.gff.gz.csi; do
-  [ -s "bosTau9.$f" ] || { curl -fsSL -o "bosTau9.$f.part" "https://jbrowse.org/ucsc/bosTau9/$f" && mv "bosTau9.$f.part" "bosTau9.$f"; }
+  [ -s "bosTau9.$f" ] || { curl -fsSL -o "bosTau9.$f.part" "https://jbrowse.org/ucsc/bosTau9/$f"; mv "bosTau9.$f.part" "bosTau9.$f"; }
 done
 
 echo "== the assemblies"

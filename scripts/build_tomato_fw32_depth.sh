@@ -145,7 +145,7 @@ fi
 cut -f1,2 sl4/SL4.0.fa.fai >sl4/SL4.0.chrom.sizes
 [ -s sl4/stretch.fa ] || samtools faidx sl4/SL4.0.fa "$STRETCH" >sl4/stretch.fa
 [ -s sl4/SL4.0.sr.mmi ] || minimap2 -x sr -t "$THREADS" -d sl4/SL4.0.sr.mmi sl4/SL4.0.fa 2>/dev/null
-[ -s sl4/ITAG4.0_gene_models.gff ] || { curl -fsSL -o sl4/ITAG4.0_gene_models.gff.part "$ITAG" && mv sl4/ITAG4.0_gene_models.gff.part sl4/ITAG4.0_gene_models.gff; }
+[ -s sl4/ITAG4.0_gene_models.gff ] || { curl -fsSL -o sl4/ITAG4.0_gene_models.gff.part "$ITAG"; mv sl4/ITAG4.0_gene_models.gff.part sl4/ITAG4.0_gene_models.gff; }
 [ -s ITAG4.0.gff3.gz ] || {
   awk -F'\t' '$1 ~ /^SL4\.0ch(0[1-9]|1[0-2])$/' sl4/ITAG4.0_gene_models.gff |
     LC_ALL=C sort -t$'\t' -k1,1 -k4,4n | bgzip >ITAG4.0.gff3.gz
@@ -458,7 +458,7 @@ echo "== Lin 2014's 360 accessions, on SL2.40 chromosome 3 and lifted to SL4.0: 
 mkdir -p lin360
 cd lin360
 for f in ch03.final.genotype.gz 360_individual.list; do
-  [ -s "$f" ] || { curl -fsSL -o "$f.part" "$LIN/$f" && mv "$f.part" "$f"; }
+  [ -s "$f" ] || { curl -fsSL -o "$f.part" "$LIN/$f"; mv "$f.part" "$f"; }
 done
 [ -s SL2.40ch03.fa.fai ] || {
   curl -fsSL "$EFETCH?db=nuccore&id=CM001066.1&rettype=fasta" | sed '1s/.*/>SL2.40ch03/' >SL2.40ch03.fa.part
