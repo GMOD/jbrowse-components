@@ -426,7 +426,7 @@ bash build_soybean_rhg4.sh soybean_cn_locus
 - Lee et al. (2015).
   [Evolution and selection of Rhg1, a copy-number variant nematode-resistance locus](https://doi.org/10.1111/mec.13138)
 - Bayless et al. (2019).
-  [An atypical N-ethylmaleimide sensitive factor enables the viability of nematode-resistant Rhg1 soybeans](https://doi.org/10.1002/pld3.164)
+  [The rhg1-a (Rhg1 low-copy) nematode resistance source harbors a copia-family retrotransposon within the Rhg1-encoded alpha-SNAP gene](https://doi.org/10.1002/pld3.164)
 - Patil et al. (2019).
   [Whole-genome re-sequencing reveals the impact of the interaction of copy number variants of the rhg1 and Rhg4 genes on broad-based resistance to soybean cyst nematode](https://doi.org/10.1111/pbi.13086)
 - Liu et al. (2012).
