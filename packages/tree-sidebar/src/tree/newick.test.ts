@@ -130,6 +130,11 @@ test('renameNewickLeaves hands a bare leaf undefined and keeps every length', ()
   expect(renamed).toBe('((A:1,blank:2):0.5,B:3);')
 })
 
+test('renameNewickLeaves hands back text that is no tree', () => {
+  const newick = '(a,b));'
+  expect(renameNewickLeaves(newick, () => 'x')).toBe(newick)
+})
+
 const FOUR = '((A,B),(C,D));'
 
 function rotate(newick: string, domain: string[]) {
@@ -244,6 +249,11 @@ describe('readNewick', () => {
   ])('says what is wrong with %s', (newick, problem) => {
     expect(readNewick(newick).tree).toBeUndefined()
     expect(readNewick(newick).problem).toMatch(problem)
+  })
+
+  // @gmod/newick 1.1.0 reads this as `b`, and later versions throw on it
+  it('does not throw on a comma outside the brackets', () => {
+    expect(() => readNewick('a,b;')).not.toThrow()
   })
 })
 

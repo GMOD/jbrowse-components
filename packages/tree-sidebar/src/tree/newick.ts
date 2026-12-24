@@ -38,13 +38,17 @@ export function readNewick(newick: string): NewickRead {
   if (problem) {
     return { problem }
   }
-  const tree = parseNewick(newick)
-  // a number after a bracket that is no merge height is a support value, which
-  // the grammar has as the node's name
-  return {
-    tree: lengthsOf(tree)
-      ? tree
-      : parseNewick(newick, { postParenNumeric: 'name' }),
+  try {
+    const tree = parseNewick(newick)
+    // a number after a bracket that is no merge height is a support value,
+    // which the grammar has as the node's name
+    return {
+      tree: lengthsOf(tree)
+        ? tree
+        : parseNewick(newick, { postParenNumeric: 'name' }),
+    }
+  } catch (error) {
+    return { problem: `${error}` }
   }
 }
 
@@ -289,10 +293,17 @@ export function writeNewick(tree: NewickNode): string {
   )};`
 }
 
-/** `newick` with each leaf renamed, for a tree kept as text. */
+/**
+ * `newick` with each leaf renamed, for a tree kept as text. Text that is no
+ * tree comes back as it is, so a saved session holding it still loads.
+ */
 export function renameNewickLeaves(
   newick: string,
   rename: (name: string | undefined) => string | undefined,
 ) {
-  return writeNewick(renameLeaves(parseNewick(newick), rename))
+  try {
+    return writeNewick(renameLeaves(parseNewick(newick), rename))
+  } catch {
+    return newick
+  }
 }
