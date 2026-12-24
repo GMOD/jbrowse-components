@@ -58,7 +58,7 @@ export function parseSamplesTsv(
   const duplicates = new Set<string>()
   const metadataLines = lines
     .slice(1)
-    .filter(Boolean)
+    .filter(line => line.trim())
     .map(line => {
       const [name, ...rest] = line.split('\t')
       return {

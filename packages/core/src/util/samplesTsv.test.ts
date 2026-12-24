@@ -110,3 +110,9 @@ test('an unset location returns the bare names', async () => {
     }),
   ).toEqual({ sources: [{ name: 'a' }, { name: 'b' }], warnings: [] })
 })
+
+test('a line of only tabs is not a sample', () => {
+  const { sources, warnings } = parse(`${tsv}\n\t\t\n\t\t\n`, undefined)
+  expect(sources.map(r => r.name)).toEqual(['NA12878', 'NA19240', 'UNKNOWN'])
+  expect(warnings).toEqual([])
+})
