@@ -1,7 +1,7 @@
 import { getEnv } from '@jbrowse/core/util'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
-import { when } from 'mobx'
+import { autorun, when } from 'mobx'
 
 import type { DotplotViewModel } from './model.ts'
 
@@ -74,12 +74,66 @@ test('both axes named launches the plot', async () => {
   expect(notify).not.toHaveBeenCalled()
 })
 
-// `never-configured` neither loads nor errors, so the apply parks on it
+test('an axis naming an assembly the session lacks is reported', async () => {
+  const session = setup()
+  const view = await launch(session, [
+    { assembly: 'volvox' },
+    { assembly: 'volvix' },
+  ])
+
+  await when(() => !!view.error)
+  expect(view.error).toBe('Assemblies volvix not found')
+  expect(view.showLoading).toBe(false)
+
+  session.addAssemblyConf(sequenceAssembly('volvix', { ctgA: 16000 }))
+  expect(view.error).toBeUndefined()
+  await when(() => view.initialized)
+})
+
+test('an assembly still being supplied is waited for, and the launch finishes', async () => {
+  const session = setup()
+  let finish = () => {}
+  const supplied = new Promise<void>(resolve => {
+    finish = resolve
+  })
+  getEnv(session).pluginManager.listenToExtensionPoint(
+    'Core-handleUnrecognizedAssembly',
+    ({ assemblyName }) =>
+      assemblyName === 'supplied-late' ? supplied : undefined,
+  )
+  const view = (await session.launchView('DotplotView', {
+    views: [
+      { assembly: 'volvox', loc: 'ctgA:1-1000' },
+      { assembly: 'supplied-late' },
+    ],
+  })) as DotplotViewModel
+  const errors: unknown[] = []
+  autorun(() => {
+    errors.push(view.error)
+  })
+  view.setWidth(800)
+  await new Promise(resolve => {
+    setTimeout(resolve, 100)
+  })
+  expect(view.showLoading).toBe(true)
+
+  session.addAssemblyConf(sequenceAssembly('supplied-late', { ctgA: 16000 }))
+  finish()
+  await when(() => view.pendingLaunch === undefined)
+  expect(view.hview.bpPerPx).toBeLessThan(view.vview.bpPerPx)
+  expect(errors).toEqual([undefined])
+})
+
 test('returning to the import form while an assembly loads drops the rest of the launch', async () => {
   const session = setup()
   const notifyError = jest.spyOn(session, 'notifyError')
+  getEnv(session).pluginManager.listenToExtensionPoint(
+    'Core-handleUnrecognizedAssembly',
+    ({ assemblyName }) =>
+      assemblyName === 'never-supplied' ? new Promise(() => {}) : undefined,
+  )
   const view = (await session.launchView('DotplotView', {
-    views: [{ assembly: 'volvox' }, { assembly: 'never-configured' }],
+    views: [{ assembly: 'volvox' }, { assembly: 'never-supplied' }],
     highlight: ['ctgA:100-200'],
   })) as DotplotViewModel
   view.setWidth(800)

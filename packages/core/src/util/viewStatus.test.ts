@@ -1,4 +1,5 @@
 import {
+  assembliesNotFoundMessage,
   assemblyErrorMessage,
   computeViewStatus,
   viewLoading,
@@ -138,4 +139,12 @@ test('an assembly the manager cannot resolve is not a failure of its own', () =>
   expect(assemblyErrorMessage({ get: () => undefined }, ['volvox'])).toBe(
     undefined,
   )
+})
+
+test('the names the session has no assembly for are listed', () => {
+  const manager = { has: (name: string) => name === 'volvox' }
+  expect(
+    assembliesNotFoundMessage(manager, ['volvox', 'volvix', 'volvux']),
+  ).toBe('Assemblies volvix,volvux not found')
+  expect(assembliesNotFoundMessage(manager, ['volvox'])).toBeUndefined()
 })

@@ -121,3 +121,17 @@ export function assemblyErrorMessage(
     .filter(e => !!e)
   return errors.length > 0 ? errors.join(', ') : undefined
 }
+
+/**
+ * The `assemblyNames` the session has no assembly for, or `undefined` when it
+ * has them all. A name still being supplied counts as missing here.
+ */
+export function assembliesNotFoundMessage(
+  assemblyManager: { has: (name: string) => boolean },
+  assemblyNames: string[],
+) {
+  const missing = assemblyNames.filter(name => !assemblyManager.has(name))
+  return missing.length > 0
+    ? `Assemblies ${missing.join(',')} not found`
+    : undefined
+}

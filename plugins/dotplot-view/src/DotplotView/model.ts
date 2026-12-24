@@ -28,6 +28,7 @@ import {
 import { ElementId } from '@jbrowse/core/util/types/mst'
 import { highlightsOnAssemblies } from '@jbrowse/core/util/viewHighlights'
 import {
+  assembliesNotFoundMessage,
   assemblyErrorMessage,
   computeViewStatus,
   viewLoading,
@@ -331,6 +332,12 @@ export default function stateModelFactory(pm: PluginManager) {
 
         /**
          * #volatile
+         * the names every handler and connection finished without supplying
+         */
+        unsuppliedAssemblyNames: [] as string[],
+
+        /**
+         * #volatile
          * these are 'personal preferences', stored in volatile and
          * loaded/written to localStorage
          */
@@ -393,6 +400,20 @@ export default function stateModelFactory(pm: PluginManager) {
         },
         /**
          * #getter
+         * Waits until nothing is still supplying a name, since a launch gives
+         * up its remaining steps on `error`.
+         */
+        get assembliesNotFound() {
+          const { assemblyManager } = getSession(self)
+          return assembliesNotFoundMessage(
+            assemblyManager,
+            self.assemblyNames.filter(name =>
+              self.unsuppliedAssemblyNames.includes(name),
+            ),
+          )
+        },
+        /**
+         * #getter
          * the session's highlights on either axis' assembly
          */
         get highlights() {
@@ -440,13 +461,16 @@ export default function stateModelFactory(pm: PluginManager) {
          * #getter
          * The view's terminal state: whatever the import form's submit threw,
          * else a pair of axes that cannot lay out, else whatever the assemblies
-         * did. Declared here so every reader below uses the same expression;
+         * did, a missing one included. Declared here so every reader below uses the same expression;
          * re-spelling it in `showImportForm` and `showLoading` would mean adding
          * a third source of error in three places.
          */
         get error(): unknown {
           return (
-            self.volatileError ?? this.axisAssemblyError ?? this.assemblyErrors
+            self.volatileError ??
+            this.axisAssemblyError ??
+            this.assemblyErrors ??
+            this.assembliesNotFound
           )
         },
       }))
@@ -1071,6 +1095,15 @@ export default function stateModelFactory(pm: PluginManager) {
          */
         setError(e: unknown) {
           self.volatileError = e
+        },
+
+        /**
+         * #action
+         */
+        addUnsuppliedAssemblyNames(names: string[]) {
+          self.unsuppliedAssemblyNames = [
+            ...new Set([...self.unsuppliedAssemblyNames, ...names]),
+          ]
         },
 
         /**

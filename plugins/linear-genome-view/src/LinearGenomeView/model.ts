@@ -47,6 +47,7 @@ import {
 import { ElementId } from '@jbrowse/core/util/types/mst'
 import { highlightsOnAssemblies } from '@jbrowse/core/util/viewHighlights'
 import {
+  assembliesNotFoundMessage,
   assemblyErrorMessage,
   computeViewStatus,
   viewLoading,
@@ -843,10 +844,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        */
       get assembliesNotFound() {
         const { assemblyManager } = getSession(self)
-        const r0 = self.assemblyNames
-          .filter(a => !assemblyManager.has(a))
-          .join(',')
-        return r0 ? `Assemblies ${r0} not found` : undefined
+        return assembliesNotFoundMessage(assemblyManager, self.assemblyNames)
       },
 
       /**

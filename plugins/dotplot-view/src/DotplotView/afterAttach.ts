@@ -447,6 +447,32 @@ function setupRegionsAutorun(self: DotplotViewModel) {
   )
 }
 
+function setupMissingAssembliesAutorun(self: DotplotViewModel) {
+  addDisposer(
+    self,
+    autorun(
+      async function dotplotMissingAssembliesAutorun() {
+        const { assemblyManager } = getSession(self)
+        const missing = self.assemblyNames.filter(
+          name => !assemblyManager.has(name),
+        )
+        if (missing.length) {
+          // a failed load is reported through assemblyErrors
+          await Promise.allSettled(
+            missing.map(name => assemblyManager.waitForAssembly(name)),
+          )
+          if (isAlive(self)) {
+            self.addUnsuppliedAssemblyNames(
+              missing.filter(name => !assemblyManager.has(name)),
+            )
+          }
+        }
+      },
+      { name: 'DotplotMissingAssemblies' },
+    ),
+  )
+}
+
 function setupAspectLockAutorun(self: DotplotViewModel) {
   addDisposer(
     self,
@@ -495,6 +521,7 @@ export function doAfterAttach(self: DotplotViewModel) {
   setupInitAutorun(self)
   setupLocalStorageAutorun(self)
   setupRegionsAutorun(self)
+  setupMissingAssembliesAutorun(self)
   setupAspectLockAutorun(self)
   setupClearHoverOnPlotMove(self)
 }
