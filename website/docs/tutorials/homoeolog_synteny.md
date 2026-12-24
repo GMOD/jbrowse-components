@@ -10,10 +10,9 @@ tutorial_subcategory: Ortholog tables
 ---
 
 Oat has three near-complete copies of its genome, A, C and D, one from each
-grass that hybridized to make it, so most of its genes exist three times. How
-far the copies of a gene have diverged shows which of the three ancestors were
-most closely related. We pair up the copies, measure the divergence of every
-pair, and draw oat against itself with each pair colored by it.
+grass that hybridized to make it. How far the copies of a gene have diverged
+shows which of those ancestors were most closely related. We draw oat against
+itself, with each pair of copies colored by its divergence.
 
 <Figure caption="Oat against itself over chromosome groups 4, 5 and 7, each gene pair colored by silent-site divergence (dS). Pairs between A and D are darker than pairs with C." src="/img/homoeolog_synteny/oat_ds.png" links="Open this view=homoeolog_synteny/oat_ds" />
 
@@ -43,22 +42,21 @@ npm install -g @jbrowse/cli@next
 
 <!-- END GENERATED TUTORIAL_INSTALL gffread,diamond,node,jbrowse-cli,jcvi,biopython,python,orthologs2jbrowse -->
 
-jcvi compiles C extensions as it installs, which fails on some Python versions.
-If `pip install jcvi` fails, `uv venv --python 3.12` followed by
-`uv pip install jcvi biopython` gives an interpreter it builds on.
+If `pip install jcvi` fails to compile on your Python version, run
+`uv venv --python 3.12` and then `uv pip install jcvi biopython`.
 
 ## The data
 
-Oat cultivar Williams
+We use oat cultivar Williams
 ([GCA_951802345.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_951802345.1/)),
 assembled and annotated by the PanOat consortium
-([Avni et al. 2025](https://doi.org/10.1038/s41586-025-09676-7)), from its
-release on [GrainGenes](https://graingenes.org/GG3/PanOat).
+([Avni et al. 2025](https://doi.org/10.1038/s41586-025-09676-7)) and released on
+[GrainGenes](https://graingenes.org/GG3/PanOat).
 
-The session reads a hosted copy, so you need no files to follow it. The track
-configs name local files that the [build script](#reproduce-it-end-to-end)
-writes from about 3.3 GB of downloads. For your own genome, start from a GFF3
-and a FASTA.
+- **To follow along**, open the session below, which reads a hosted copy.
+- **To build the oat files**, run the [build script](#reproduce-it-end-to-end),
+  which downloads about 3.3 GB.
+- **For your own genome**, start from a GFF3 and a FASTA.
 
 | What it is                                                   | File                                                                                                                                                                                         |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -93,8 +91,8 @@ awk -F'\t' '$1 ~ /^[1-7][ACD]$/ {print $1 "\t" $2}' oat.fa.fai > oat.chrom.sizes
 
 ## Pair the copies with a protein self-alignment
 
-DIAMOND aligns every oat protein against every other, and jcvi keeps a pair only
-where its neighbours pair up in the same order. That removes most hits between
+DIAMOND aligns every oat protein against every other. jcvi keeps a pair only
+where its neighbours pair up in the same order, which removes most hits between
 members of a gene family:
 
 <!-- from: scripts/build_oat_homoeologs.sh -->
@@ -112,13 +110,13 @@ python -m jcvi.compara.catalog ortholog --no_strip_names --dbtype prot \
   --align_soft diamond_blastp --self_remove 100 --no_dotplot oat oat
 ```
 
-A self-comparison also pairs duplicates within one subgenome, so we keep the
-pairs whose chromosomes end in different subgenome letters. Adapt that test to
-your chromosome names:
+A self-comparison also pairs duplicates within one subgenome. We keep the pairs
+whose chromosomes end in different subgenome letters:
 
 ```bash
 # oat.bed maps each gene id (column 4) to its chromosome (column 1); the ###
-# lines between blocks are skipped, and so are genes off the chromosomes
+# lines between blocks are skipped, and so are genes off the chromosomes.
+# substr takes the subgenome letter; adapt it to your chromosome names
 awk 'NR == FNR {chrom[$4] = $1; next}
   !/^#/ && ($1 in chrom) && ($2 in chrom) &&
   substr(chrom[$1], length(chrom[$1])) != substr(chrom[$2], length(chrom[$2])) {
@@ -126,23 +124,21 @@ awk 'NR == FNR {chrom[$4] = $1; next}
   }' oat.bed oat.oat.anchors > oat.pairs.tsv
 ```
 
-Read `oat.oat.anchors` here. jcvi adds looser pairs to `oat.oat.lifted.anchors`,
-many of them older duplicates.
+Read `oat.oat.anchors`, since the pairs jcvi adds in `oat.oat.lifted.anchors`
+are looser, and many are older duplicates.
 
 ## Measure dN and dS on each pair {#dn-and-ds}
 
-A substitution in a coding sequence is synonymous when the codon changes and the
-amino acid does not.
-
-- **dS**, the rate at synonymous sites, is close to the mutation rate, so it
+- **dS** is the rate of substitutions that leave the amino acid unchanged. It
   grows with the time since two copies split.
-- **dN**, the rate at sites that change the protein, depends on selection too.
-- **dN/dS** below 1 means that selection has removed protein changes, as it does
-  in most genes. A ratio above 1 suggests selection for change, but a short or
-  conserved gene can pass 1 by chance.
+- **dN** is the rate of substitutions that change the protein, and depends on
+  selection too.
+- **dN/dS** is below 1 in most genes, where selection has removed protein
+  changes. Above 1 suggests selection for change, or chance in a short or
+  conserved gene.
 
-`orthologs2jbrowse kaks` aligns each pair as protein, turns the alignment back
-into codons, and counts both rates by the Nei-Gojobori method:
+`orthologs2jbrowse kaks` aligns each pair codon by codon and counts both rates
+by the Nei-Gojobori method:
 
 <!-- from: scripts/build_oat_homoeologs.sh -->
 
@@ -155,23 +151,21 @@ orthologs2jbrowse kaks oat.pairs.tsv oat.cds.fa.gz \
 gzip -kf oat.homoeologs.blocks oat.bed
 ```
 
-Each row of the table holds two gene ids, dN, dS, the synonymous substitution
-count, and the p-value of a Fisher exact test on dN against dS. Read a high
-dN/dS together with its p-value: almost none of the oat pairs above 1 have a
-p-value below 0.05.
+Each row has two gene ids, dN, dS, the synonymous substitution count, and the
+p-value of a Fisher exact test on dN against dS. Check that p-value before
+trusting a high dN/dS: almost none of the oat pairs above 1 have one below 0.05.
 
 ## Load the pairs as a track
 
-The view needs only sequence names and lengths, so the assembly loads from a
-file with a name and a length per line:
+The view needs only sequence names and lengths, so the assembly loads from
+`oat.chrom.sizes`:
 
 ```json addassembly
 { "name": "oat", "uri": "oat.chrom.sizes" }
 ```
 
-Both gene columns are oat, so the track names one assembly twice, in
-`genomeColumns` and in `assemblyNames`. `attributeColumns` names the columns
-after the two gene ids:
+Both gene columns are oat, so `genomeColumns` and `assemblyNames` each name it
+twice. `attributeColumns` names the columns after the two gene ids:
 
 ```json addtrack
 {
@@ -193,12 +187,13 @@ after the two gene ids:
 
 ## Color the dotplot by dS {#coloring-by-ds}
 
-Open **Add → Dotplot view**, choose the oat track under **Quick start** and
-click **Launch**, which puts oat on both axes. **Color by value → ds**
-<!-- menu-path-ok --> on the palette button then colors each pair by dS.
+1. Open **Add → Dotplot view**.
+2. Choose the oat track under **Quick start** and click **Launch**, which puts
+   oat on both axes.
+3. Choose **Color by value → ds** <!-- menu-path-ok --> on the palette button.
 
-The session below also fixes the two ends of the color ramp, so a color means
-the same dS at every zoom:
+The session below also fixes the ends of the color ramp, so a color means the
+same dS at every zoom:
 
 ```json session config=https://jbrowse.org/demos/oat_homoeologs/config.json
 {
@@ -231,21 +226,21 @@ the same dS at every zoom:
 }
 ```
 
-The session draws the figure at the top of the page. The A and D copies of a
-gene have a lower dS than either has with the C copy, so the A and D ancestors
-split more recently. Many segments sit away from the diagonal of their group,
-more often in pairs with C, where a piece of one chromosome has moved to
-another.
+The session draws the figure at the top of the page:
+
+- The A and D copies of a gene have a lower dS than either has with the C copy,
+  so the A and D ancestors split more recently.
+- Many segments sit away from the diagonal of their group, where a piece of one
+  chromosome has moved to another. More of them are in pairs with C.
 
 **dN/dS** in the same submenu colors each pair by the ratio, and hovering over a
 pair shows its dN, dS, substitution count and p-value.
 
 ## Compare two species the same way
 
-For the ratio between two species, make a BED, CDS and proteins for each as
-above, then give DIAMOND and jcvi one proteome and one BED each. The query is
-the first species jcvi names, and reversing them ends the run with
-`A total of 0 anchor was found`:
+Make a BED, CDS and proteins for each species as above, then align one proteome
+to the other. The DIAMOND query must be the first species jcvi names, or the run
+ends with `A total of 0 anchor was found`:
 
 ```bash
 diamond makedb --in genomeB.pep -d genomeB.pep
@@ -263,7 +258,7 @@ gzip -kf genomeA_genomeB.blocks genomeA.bed genomeB.bed
 ```
 
 Load an assembly for each genome, from its FASTA or its chromosome sizes, then
-the table as a track whose columns name the two:
+the table as a track, and open it in a dotplot as above:
 
 ```json addtrack
 {
@@ -283,10 +278,12 @@ the table as a track whose columns name the two:
 }
 ```
 
-NCBI names the sequences of its CDS FASTA by protein accession (`XP_`, `NP_`)
-and a BED from its GFF3 uses transcripts (`XM_`, `NM_`), so cut the CDS from the
-genome with gffread as above. Two species need enough divergence to measure: for
-human against chimpanzee, dS is near zero in most genes.
+For your own pair of species:
+
+- Cut the CDS with gffread. NCBI's CDS FASTA is named by protein (`XP_`, `NP_`),
+  but a BED from its GFF3 has transcripts (`XM_`, `NM_`).
+- Choose species that have diverged enough to measure. Between human and
+  chimpanzee, dS is near zero in most genes.
 
 ## Reproduce it end to end
 
@@ -294,13 +291,11 @@ human against chimpanzee, dS is near zero in most genes.
 runs everything above and writes a `config.json` with the assembly, the track
 and a dotplot session of all 21 chromosomes, colored by dN/dS:
 
-- Cut each transcript's CDS out of the genome (in Python, where the page uses
-  gffread), turn the GFF3 into a BED of one transcript per gene on the 21
-  chromosomes, and translate the CDS.
-- Align the proteome against itself with DIAMOND and chain the hits with jcvi,
-  with `--self_remove 100` so the A-D copies are kept.
-- Keep the pairs whose two genes sit on different subgenomes, and measure dN and
-  dS on each.
+- Cut each transcript's CDS out of the genome, with Python in place of gffread,
+  and translate it.
+- Turn the GFF3 into a BED of one transcript per gene on the 21 chromosomes.
+- Align the proteome against itself with DIAMOND, and chain the hits with jcvi.
+- Keep the pairs on different subgenomes, and measure dN and dS on each.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_oat_homoeologs.sh

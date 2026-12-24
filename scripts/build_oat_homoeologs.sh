@@ -28,9 +28,9 @@
 # rate is measured on the exact pair the synteny was called on.
 #
 # The control is dS. Oat's A and D subgenomes come from closely related
-# diploids and its C subgenome from a more distant one, so A-D pairs have to come out at a lower synonymous divergence than A-C or C-D.
-# If all three land together, the numbers are measuring the pipeline rather than
-# the polyploidy.
+# diploids and its C subgenome from a more distant one, so A-D pairs have to
+# come out at a lower synonymous divergence than A-C or C-D. If all three land
+# together, the numbers are measuring the pipeline rather than the polyploidy.
 #
 # The release carries a GFF3 and proteins but no CDS, and the rates need CDS,
 # so the genome is downloaded once and each CDS cut out of it. The JBrowse
