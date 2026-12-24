@@ -135,6 +135,34 @@ test('a setting the app loads without is a notice', async () => {
   expect(result).toMatchObject({ ok: true, notices: [line] })
 })
 
+test("a view's or track's own notice is a notice of the capture", async () => {
+  const wrongBuild =
+    "This track's file looks to be from a different genome build"
+  const summary = {
+    views: [
+      {
+        type: 'LinearSyntenyView',
+        notices: ['a step failed'],
+        views: [
+          {
+            type: 'LinearGenomeView',
+            tracks: [
+              { trackId: 'genes' },
+              { trackId: 'reads', notices: [wrongBuild] },
+            ],
+          },
+        ],
+      },
+    ],
+  }
+  launch.mockReset().mockResolvedValue(fakeBrowser({ summary }))
+  const [result] = await captureBatch(captures.slice(0, 1))
+  expect(result).toMatchObject({
+    ok: true,
+    notices: ['LinearSyntenyView: a step failed', `reads: ${wrongBuild}`],
+  })
+})
+
 test('a session taller than the image is a notice, unless the image grows to it', async () => {
   launch.mockReset().mockResolvedValue(fakeBrowser({ overflow: 569 }))
   const [cut, full] = await captureBatch([

@@ -4,6 +4,10 @@ import {
   setReExportRegistry,
 } from '@jbrowse/core/ReExports/registry'
 import {
+  contigLengthMismatchMessage,
+  refNameMismatchMessage,
+} from '@jbrowse/core/assemblyManager/assembly'
+import {
   getConf,
   getConfigurationSchemaDefinition,
   getConfigurationSchemaMetadata,
@@ -53,6 +57,10 @@ import type { ViewSpec } from '../SessionSpec/index.ts'
 import type { PageError } from './pageErrors.ts'
 import type { ReExportRegistryLoader } from '@jbrowse/core/PluginLoader'
 import type PluginManager from '@jbrowse/core/PluginManager'
+import type {
+  ContigLengthMismatch,
+  RefNameMismatch,
+} from '@jbrowse/core/assemblyManager/assembly'
 import type {
   AnyConfigurationModel,
   AnyTrackConfig,
@@ -112,6 +120,8 @@ interface TrackSelf extends IStateTreeNode {
   activeDisplay?: Record<string, unknown> & DisplaySelf
   // a minimized track draws as its label bar whatever its display's height
   minimized?: boolean
+  refNameMismatch?: RefNameMismatch
+  contigLengthMismatch?: ContigLengthMismatch
 }
 
 interface ViewSelf {
@@ -156,18 +166,42 @@ function allTracks(session: AbstractSessionModel): TrackSelf[] {
   return openTracks(session) as unknown as TrackSelf[]
 }
 
+// What the track label's warning triangle says
+function mismatchNotices(
+  { refNameMismatch, contigLengthMismatch }: TrackSelf,
+  session: AbstractSessionModel,
+) {
+  return [
+    ...(refNameMismatch
+      ? [
+          refNameMismatchMessage(
+            refNameMismatch,
+            session.canEditAssembly?.(refNameMismatch.assemblyName),
+          ),
+        ]
+      : []),
+    ...(contigLengthMismatch
+      ? [contigLengthMismatchMessage(contigLengthMismatch)]
+      : []),
+  ]
+}
+
 // The drawn display's on-screen state. `displayPhase` is the tree's own
 // single-sourced vocabulary (render-core/displayPhase.ts) and the same one
 // AppReadyMarker reads; `tooLarge` and `renderError` replace the display
 // subtree rather than raising a snackbar, so a settle reporting only
 // notifications calls them ready.
-function displayState(track: TrackSelf) {
+function displayState(track: TrackSelf, session: AbstractSessionModel) {
   const display = track.activeDisplay
   if (!display) {
     return {}
   }
   try {
     const phase = display.displayPhase
+    const notices = [
+      ...(display.notices ?? []),
+      ...mismatchNotices(track, session),
+    ]
     return {
       display: display.type,
       // "make it all fit in the window" is a normal thing to be asked, and
@@ -181,7 +215,7 @@ function displayState(track: TrackSelf) {
       ...(display.renderError
         ? { renderError: String(display.renderError) }
         : {}),
-      ...(display.notices?.length ? { notices: [...display.notices] } : {}),
+      ...(notices.length ? { notices } : {}),
     }
   } catch (e) {
     return { display: display.type, error: String(e) }
@@ -334,7 +368,10 @@ function viewState(v: ViewSelf, notified: ReadonlySet<string> = new Set()) {
   }
 }
 
-function viewSummary(view: AbstractViewModel): Record<string, unknown> {
+function viewSummary(
+  view: AbstractViewModel,
+  session: AbstractSessionModel,
+): Record<string, unknown> {
   const v = viewSelf(view)
   return {
     id: v.id,
@@ -353,12 +390,12 @@ function viewSummary(view: AbstractViewModel): Record<string, unknown> {
           tracks: viewTracks(view).map(t => ({
             trackId: t.configuration.trackId,
             trackType: t.type,
-            ...displayState(t),
+            ...displayState(t, session),
           })),
         }
       : {}),
     ...(view.ownViews.length
-      ? { views: view.ownViews.map(sub => viewSummary(sub)) }
+      ? { views: view.ownViews.map(sub => viewSummary(sub, session)) }
       : {}),
   }
 }
@@ -368,7 +405,7 @@ function sessionSummary(session: AbstractSessionModel) {
     name: session.name,
     assemblyNames: session.assemblyNames,
     ...sessionChrome(session),
-    views: session.views.map(v => viewSummary(v)),
+    views: session.views.map(v => viewSummary(v, session)),
   }
 }
 
@@ -568,7 +605,10 @@ export async function waitReady(
               'phase' in v || 'error' in v || 'notices' in v || 'problems' in v,
           ),
         ...allTracks(session)
-          .map(t => ({ trackId: t.configuration.trackId, ...displayState(t) }))
+          .map(t => ({
+            trackId: t.configuration.trackId,
+            ...displayState(t, session),
+          }))
           .filter(t => 'phase' in t || 'error' in t || 'notices' in t),
       ]
     : []

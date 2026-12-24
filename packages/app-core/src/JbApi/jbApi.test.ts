@@ -418,6 +418,78 @@ describe('waitReady', () => {
     })
   })
 
+  // The track label's warning triangle is the only other place this is said
+  it('names a track whose file is from another genome build', async () => {
+    document.body.innerHTML = '<div data-app-phase="ready"></div>'
+    const track = (trackId: string, mismatch: object) => ({
+      type: 'AlignmentsTrack',
+      configuration: { trackId },
+      activeDisplay: {
+        type: 'LinearAlignmentsDisplay',
+        displayPhase: 'ready',
+      },
+      ...mismatch,
+    })
+    const session = {
+      views: [
+        {
+          id: 'v1',
+          type: 'LinearGenomeView',
+          initialized: true,
+          ownViews: [],
+          ownTracks: [
+            track('matching', {}),
+            track('renamed', {
+              refNameMismatch: {
+                assemblyName: 'volvox',
+                adapter: { names: ['Chr1'], total: 1 },
+                assembly: { names: ['ctgA', 'ctgB'], total: 2 },
+              },
+            }),
+            track('volvox_bam', {
+              contigLengthMismatch: {
+                assemblyName: 'volvox_del',
+                differences: [
+                  { refName: 'ctgA', fileLength: 50001, assemblyLength: 45141 },
+                ],
+              },
+            }),
+          ],
+        },
+      ],
+      snackbarMessages: [],
+      canEditAssembly: () => false,
+    } as unknown as AbstractSessionModel
+    const tracks = [
+      {
+        trackId: 'renamed',
+        notices: [
+          expect.stringMatching(
+            /the file uses Chr1, the assembly uses ctgA, ctgB\. .*the site admin can add a refNameAliases entry/,
+          ),
+        ],
+      },
+      {
+        trackId: 'volvox_bam',
+        notices: [
+          expect.stringContaining(
+            'ctgA is 50,001 bp in the file, 45,141 bp in the assembly',
+          ),
+        ],
+      },
+    ]
+    expect(await drained(waitReady(5000, session))).toMatchObject({
+      settled: true,
+      notReady: tracks,
+    })
+    const jb = createJbApi({
+      rootModel: { session },
+    } as unknown as PluginManager)
+    expect(jb.sessionSummary().views).toMatchObject([
+      { tracks: [{ trackId: 'matching' }, ...tracks] },
+    ])
+  })
+
   // AppReadyMarker counts a view's showLoading, the one term a plugin view such
   // as an MSA running a BLAST search has; without it here a settle that timed
   // out there answered false with an empty notReady.

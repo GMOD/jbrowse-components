@@ -144,7 +144,8 @@ import {
 } from '@jbrowse/capture'
 
 // launch, wait, shoot, close
-// notices: warning toasts on screen and WebGL context losses, not failures
+// notices: warning toasts, a track's own (a file from another genome build) and
+// WebGL context losses, not failures
 const { unsettled, tooLarge, notices } = await captureJBrowse({
   genome: 'hg38',
   loc: 'BRCA1',

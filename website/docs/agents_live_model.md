@@ -101,7 +101,8 @@ Reading:
   the timeout came first. Every helper that settles returns these fields. Beside
   `settled` it returns `notifications` (toasts raised during it or still
   showing), `notReady` (views failed or `initializing`, tracks settled without
-  drawing (`phase`) or drawn around config (`notices`), views working around a
+  drawing (`phase`), drawn around config, or read from a file whose sequence
+  names or lengths do not match the assembly (`notices`), views working around a
   failed step (`notices`)), `fit` (what a screenshot does not show: views past
   the window, rows scrolled inside a track, content left out, each with a `do`),
   `drawer` and `dialog`. Check this report, since these fields raise no toast.

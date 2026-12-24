@@ -31,9 +31,10 @@ export interface ReadyReport {
   /**
    * The app's standing warnings, such as a location search that matched
    * nothing or a track setting its display lacks; the image shows the newest
-   * over the view. A capture adds each setting the app loaded without, how
-   * much of the session is below the image, and each WebGL context loss the
-   * page logged after it was ready and up to the screenshot. Not a failure.
+   * over the view. A capture adds each setting the app loaded without, each
+   * view's and track's own notices, such as a file from another genome build,
+   * how much of the session is below the image, and each WebGL context loss
+   * the page logged after it was ready and up to the screenshot. Not a failure.
    */
   notices: string[]
 }

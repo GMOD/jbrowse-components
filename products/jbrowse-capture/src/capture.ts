@@ -16,7 +16,7 @@ import {
   trackIdsFromSession,
 } from './session.ts'
 import { sessionOverflowInPage } from './sessionOverflow.ts'
-import { sessionSummaryInPage } from './sessionSummary.ts'
+import { sessionNotices, sessionSummaryInPage } from './sessionSummary.ts'
 import { PUBLIC_INSTANCE, jbrowseUrl, trackIdOf } from './url.ts'
 
 import type { Annotation } from './annotationOverlay.ts'
@@ -260,7 +260,11 @@ async function shoot(
     session,
     ...report,
     notices: [
-      ...new Set([...opened.notices, ...report.notices]),
+      ...new Set([
+        ...opened.notices,
+        ...report.notices,
+        ...sessionNotices(session),
+      ]),
       ...(!fullPage && overflow > 0
         ? [
             `${overflow}px of the session is below the image: pass fullPage (--fullPage) or a greater height to show it`,
