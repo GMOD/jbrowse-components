@@ -54,16 +54,30 @@ GRCh38. You don't need these files to follow the page: the track configs below
 read the hosted results. The [build script](#reproduce-it-end-to-end) fetches
 them to rebuild those results.
 
-| What it is                                                                                                                      | File                                                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phased chromosome 2                                                                                                             | [1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz) |
-| The release's own unrelated set, whose SAMPLE_NAME column is `unrelated.samples`                                                | [1000G_2504_high_coverage.sequence.index](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index)                                                                                                                 |
-| Populations and superpopulations, narrowed to that unrelated set for `panel.samples` (EUR) and `rest.samples` (everything else) | [20130606_g1k_3202_samples_ped_population.txt](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/20130606_g1k_3202_samples_ped_population.txt)                                                                                                       |
+| What it is                                    | File                                                                                                                                                                                                                                                                                    |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phased chromosome 2                           | [1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz) |
+| The 2,504 unrelated samples                   | [1000G_2504_high_coverage.sequence.index](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index)                                                                                                                 |
+| Population and superpopulation of each sample | [20130606_g1k_3202_samples_ped_population.txt](https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/20130606_g1k_3202_samples_ped_population.txt)                                                                                                       |
 
 ## Cut the region out of the VCF
 
+List the unrelated samples, and the Europeans among them:
+
+```bash
+# one sample ID per line; a few SAMPLE_NAME cells (column 10) end in a space,
+# and bcftools skips an ID that keeps it
+curl -f https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index |
+  awk -F'\t' '!/^#/ {sub(/ +$/, "", $10); print $10}' |
+  sort -u > unrelated.samples
+
+curl -f https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/20130606_g1k_3202_samples_ped_population.txt |
+  awk 'NR == FNR {ok[$1]; next} $7 == "EUR" && ($2 in ok) {print $2}' \
+    unrelated.samples - | sort > panel.samples
+```
+
 Cut the region twice: over the whole release, and over its European samples (the
-panel, where the sweep happened). `*.samples` files list one ID per line.
+panel, where the sweep happened).
 
 <!-- from: scripts/build_lct_ld.sh -->
 
@@ -263,7 +277,10 @@ equal-width columns, one row per chromosome:
 ```
 
 A subsample of the same size per population keeps each haplotype row visible.
-One `bcftools` call over a list of sample IDs, one per line, makes it:
+`sub.samples` lists the first 25 unrelated sample IDs in each of six
+populations, which
+[`build_lct_haploblock.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_haploblock.sh)
+picks:
 
 <!-- from: scripts/build_lct_haploblock.sh -->
 
@@ -306,11 +323,21 @@ variants. For a block that is tens of megabases long, keep about one variant per
 long, and crossing over between its two arrangements is suppressed, so it is one
 block of LD wherever both are common.
 
-These commands thin the variants of the _Anopheles_ 1000 Genomes project
-([2020](https://doi.org/10.1101/gr.262790.120)) in Cameroon to such a grid, and
-correlate what is left. `common` is the project's VCF as a PLINK fileset
-(`plink2 --vcf calls.vcf.gz --double-id --make-bed --out common`), and
-`keep.CMgam.txt` lists the Cameroon samples, each ID twice on its line:
+`common` is a PLINK fileset of the common variants on arm 2L from the
+_Anopheles_ 1000 Genomes project
+([2020](https://doi.org/10.1101/gr.262790.120)). Fetch it and list the Cameroon
+samples:
+
+```bash
+# 3 MB; the build script made it from the project's phased haplotypes
+for f in common.bed common.bim common.fam samples.meta.txt; do
+  curl -fO https://jbrowse.org/demos/ag1000g/$f
+done
+# plink's --keep takes family and sample ID, here the same
+awk -F'\t' '$3 == "CMgam" {print $1 "\t" $1}' samples.meta.txt > keep.CMgam.txt
+```
+
+Then thin the variants to a grid and correlate what is left:
 
 <!-- from: scripts/build_ag1000g_ld.sh -->
 
@@ -343,7 +370,8 @@ tabix -C -s 1 -b 2 -e 2 -f ag1000g_2L_CMgam.vcor.gz
 ```
 
 The track goes on the mosquito genome, which genomes.jbrowse.org hosts as
-[anoGam3](https://genomes.jbrowse.org/ucsc/anoGam3/). Its config:
+[anoGam3](https://genomes.jbrowse.org/ucsc/anoGam3/). Open it there, or run
+`jbrowse add-assembly --genome anoGam3` to add this entry to your own config:
 
 ```json
 {
@@ -360,8 +388,8 @@ The track goes on the mosquito genome, which genomes.jbrowse.org hosts as
   },
   "refNameAliases": {
     "adapter": {
-      "type": "RefNameAliasAdapter",
-      "uri": "https://jbrowse.org/ucsc/anoGam3/anoGam3.chromAlias.txt"
+      "type": "NcbiSequenceReportAliasAdapter",
+      "uri": "https://jbrowse.org/ucsc/anoGam3/anoGam3.sequence_report.tsv"
     }
   },
   "circularRefNames": ["chrM"],
@@ -470,9 +498,16 @@ it:
   haplotypes whether or not anything was selected
 - For a region of a few megabases, use the commands for _LCT_ and lower `--maf`
   until the triangle has as much detail as you need
-- For a chromosome or an inversion, use the grid
+- For a chromosome or an inversion, reduce your VCF to `calls.snvs.vcf.gz` as
+  for _LCT_, convert it with the command below, and use the grid
 - The [`PlinkLDTabixAdapter`](/docs/config/plinkldtabixadapter) reads the output
   of either PLINK. Swap `uri` for your indexed table, with its `.csi` beside it
+
+```bash
+# names each variant <chromosome>_<position>, which the grid's awk splits on _
+plink2 --vcf calls.snvs.vcf.gz --double-id --allow-extra-chr \
+  --set-all-var-ids @_# --make-bed --out common
+```
 
 ## Reproduce it end to end
 
@@ -484,6 +519,8 @@ builds the two _LCT_ triangles and writes a ready-to-serve config. It:
 - cuts a region wide enough to reach past both edges of the block, and prints
   mean r² against the lactase-persistence variant along it
 - correlates the variants common in each group with PLINK
+- adds a track of Fst, the allele frequency difference at each variant between
+  the Europeans and everyone else
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_lct_ld.sh

@@ -184,10 +184,8 @@ if [ ! -f "$FST_BW" ]; then
 fi
 echo "wrote $FST_BW"
 
-# The most differentiated variants in the frame, which is the figure's claim.
-# The RANK is the claim, so the rank is what prints beside the table: the page
-# says rs4988235 is the most differentiated variant in the frame, and a run that
-# no longer put it first would be the thing to notice.
+# The most differentiated variants in the frame.
+# rs4988235 should rank first, so its rank prints beside the table.
 if [ -f fst_site.PANEL.REST.fst.var ]; then
   echo
   echo "top per-site Fst ($PANEL_CODE vs rest); rs4988235 is $CAUSAL:"
@@ -467,11 +465,13 @@ order it is a plaid at any row count. Serve it, e.g.:
 or open $(pwd)/$APP/config.json in JBrowse Desktop via
 File -> Session -> Open config.json or .jbrowse file...
 
-Maintainers: the hosted figure reads $OUT, so a change to what this builds needs
-it and its .csi uploaded beside the other popgen demo assets. The bucket has no
+Maintainers: the hosted figures read the two .ld.gz tables, so a change to what
+this builds needs them and their .csi uploaded beside the other popgen demo assets. The bucket has no
 versioning, so an overwrite is not recoverable. deploy-demo.sh also invalidates
 each CloudFront path.
 
-  scripts/deploy-demo.sh $(pwd)/$OUT popgen/$OUT
-  scripts/deploy-demo.sh $(pwd)/$OUT.csi popgen/$OUT.csi
+  scripts/deploy-demo.sh $(pwd)/$PANEL_LD popgen/$PANEL_LD
+  scripts/deploy-demo.sh $(pwd)/$PANEL_LD.csi popgen/$PANEL_LD.csi
+  scripts/deploy-demo.sh $(pwd)/$POOLED_LD popgen/$POOLED_LD
+  scripts/deploy-demo.sh $(pwd)/$POOLED_LD.csi popgen/$POOLED_LD.csi
 EOF
