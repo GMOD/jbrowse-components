@@ -10,20 +10,17 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Building a graph
 ---
 
-Structural variants, which add, remove or move 50 bp or more of sequence, can
-take whole genes with them. With assemblies of many strains you can find these
-variants and see who has them. We use 39 wild strains of the nematode
+Structural variants add, remove or move 50 bp or more of sequence, and can take
+whole genes with them. We find them in 39 wild strains of the nematode
 _Caenorhabditis elegans_. Below are _peel-1_ and _zeel-1_, a poison and its
 antidote, which the reference strain N2 has and some wild strains lack.
 
 <Figure caption="peel-1 and zeel-1 in N2 (ce11) and three wild strains of C. elegans, one strain per row. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/worm_peel1_rows.png" />
 
-`minigraph` builds the pangenome. It looks for structural variants alone and is
-one program to install, so it suits a panel you cannot give Minigraph-Cactus the
-computing time for, or a question that needs no single-base variants
-([comparison](/docs/tutorials/pangenome_cactus#which-graph-builder)). We check
-the assemblies, build the graph, list each strain's variants, look at them in
-JBrowse, and compare one with the strain's reads.
+We build the pangenome with `minigraph`, which looks for structural variants
+alone. It takes less computing time than Minigraph-Cactus, which also finds
+single-base variants
+([comparison](/docs/tutorials/pangenome_cactus#which-graph-builder)).
 
 :::caution Experimental
 
@@ -67,14 +64,17 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-The reference is ce11, the N2 genome. The 39 assemblies are long-read GenBank
-records, one per isotype (CaeNDR's grouping of strains that share a genome),
-from Lee et al. (2021), Konan University, the Wellcome Sanger Institute and
-three single submissions. The
-[README](https://jbrowse.org/demos/celegans_pangenome/README.txt) lists their
-accessions. The commands use your own FASTA files, with
-[ce11.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz)
-from UCSC unzipped as `ce11.fa`, and the tracks read our finished files by URL.
+The commands take FASTA files of your own, and the tracks read our finished
+files by URL.
+
+- **Reference:** ce11, the N2 genome. Unzip UCSC's
+  [ce11.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz)
+  as `ce11.fa`.
+- **Strains:** 39 long-read assemblies from GenBank, one per isotype (CaeNDR's
+  grouping of strains that share a genome). They come from Lee et al. (2021),
+  Konan University, the Wellcome Sanger Institute and three single submissions.
+  The [README](https://jbrowse.org/demos/celegans_pangenome/README.txt) lists
+  the accessions.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -93,8 +93,8 @@ from UCSC unzipped as `ce11.fa`, and the tracks read our finished files by URL.
 
 ## Check the assemblies before building the graph
 
-A mistake in an assembly becomes a variant in the graph, so look for three kinds
-first. Align each assembly to the reference:
+A mistake in an assembly becomes a variant in the graph. Align each assembly to
+the reference and look for three kinds of mistake:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -104,14 +104,13 @@ first. Align each assembly to the reference:
 minimap2 -t 8 -cx asm20 --secondary=no ce11.fa asm.fa > asm.vsref.paf
 ```
 
-- **Regions assembled twice.** If an assembly is longer than the others and
-  covers parts of the reference with two contigs, both copies of a region may
-  have been kept. JU310 was 114 Mb, where most of the panel is near 103 Mb, and
-  covered 8 Mb twice. [purge_dups](https://github.com/dfguan/purge_dups) removes
-  such copies by the depth of the reads the assembly was made from.
+- **Regions assembled twice.** The assembly is longer than the others, and two
+  contigs cover the same part of the reference. JU310 was 114 Mb, where most of
+  the panel is near 103 Mb, and covered 8 Mb twice.
+  [purge_dups](https://github.com/dfguan/purge_dups) removes the copies, given
+  the assembly's own reads.
 - **Contigs that are no part of the genome.** Drop contigs under 5% or over 95%
-  GC, which some PacBio assemblies contain, and mitochondrial contigs unless
-  every assembly has one.
+  GC, and mitochondrial contigs unless every assembly has one.
 - **Contigs inside other contigs.** Align the short contigs to the whole
   assembly, and drop those that lie in a longer contig at 97% identity or more.
 
@@ -122,16 +121,16 @@ Neither minigraph nor these checks need masked repeats.
 
 ## Build the C. elegans graph
 
-Put the strain in front of each sequence name, as `sample#haplotype#contig`, so
-the graph's parts can be traced to a strain. Do this for ce11 and every strain:
+Name each sequence `sample#haplotype#contig`, in ce11 and in every strain, so
+the graph's parts can be traced to a strain:
 
 ```bash
 sed 's/^>/>CB4856#1#/' CB4856.fa > CB4856.pansn.fa
 ```
 
-The reference's names without that prefix (`chrI`) must be the ones JBrowse uses
-for its chromosomes. Give minigraph the reference first, then the most complete
-assemblies, since it adds them to the graph in that order:
+- The reference's names after the prefix (`chrI`) must be the ones JBrowse uses.
+- Give minigraph the reference first, then the most complete assemblies, since
+  it adds them to the graph in that order.
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -146,8 +145,8 @@ The 40 genomes took an hour on 16 threads.
 
 ## Make the callset
 
-The graph holds every variant but not which strain has it. To find that out, map
-each assembly back to the graph, the reference too:
+The graph does not say which strain has a variant. To find out, map each
+assembly back to the graph, the reference too:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -223,8 +222,8 @@ A strain with no contig across a variant has no call there.
 
 ## Make the walk file
 
-The graph track reads each strain's route through the graph from a walk file,
-which takes one more mapping:
+The graph track reads each strain's route through the graph from a walk file.
+Map each strain once more to make it:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -321,35 +320,34 @@ In the graph track:
 ## Find the strains without peel-1 and zeel-1 {#peel-1}
 
 In crosses between N2 and the Hawaiian strain CB4856, some embryos die (Seidel
-et al. 2008). The cause is a pair of genes that N2 has and CB4856 lacks: N2's
-sperm carry the toxin PEEL-1, and an embryo without a copy of _zeel-1_ has no
-antidote (Seidel et al. 2011).
+et al. 2008). N2's sperm carry the toxin PEEL-1, and an embryo without a copy of
+_zeel-1_ has no antidote (Seidel et al. 2011). CB4856 lacks both genes.
 
-- Click **Open or rebuild this view** under the figure at the top, then **Open
-  in JBrowse Web**. Open the track selector at the top left and turn off **C.
-  elegans strains as rows (minimap2)**.
-- Type `chrI:2,334,601-2,358,800` in the location box and turn on **NCBI RefSeq
-  genes (ce11)**, **C. elegans pangenome callset** and **C. elegans pangenome,
-  read from the walk file**.
-- Right-click the long black bar under the two genes and pick **Sort rows by
-  genotype here**.
-- In the graph track's menu, open **Graph settings...** and set **Bubble
-  spread** to **Compress lengths**, so that long and short segments both fit.
+1. Click **Open or rebuild this view** under the figure at the top, then **Open
+   in JBrowse Web**.
+2. Open the track selector at the top left and turn off **C. elegans strains as
+   rows (minimap2)**.
+3. Type `chrI:2,334,601-2,358,800` in the location box.
+4. Turn on **NCBI RefSeq genes (ce11)**, **C. elegans pangenome callset** and
+   **C. elegans pangenome, read from the walk file**.
+5. Right-click the long black bar under the two genes and pick **Sort rows by
+   genotype here**.
+6. In the graph track's menu, open **Graph settings...** and set **Bubble
+   spread** to **Compress lengths**, so that long and short segments both fit.
 
 <Figure caption="The callset sorted at the variant over zeel-1 (blue) and peel-1 (red), one row per strain, above the graph. Teal rows lack the genes, and gray rows have them." src="/img/pangenome/worm_peel1.png" />
 
-N2 is the reference, so sequence that only some strains have can appear here as
-a deletion in the others. Sixteen of the 39 strains lack the two genes. The
-minimap2 alignments and the lifted genes below agree with the graph for every
-strain. The graph draws the genes on ce11's gray line, in the gene track's
-colors, and the routes of the sixteen below it in black, 1 to 4 kb long in place
-of N2's 19 kb.
+- Sixteen of the 39 strains lack the two genes. The lifted genes
+  [below](#lane-genes) agree for every strain.
+- In the graph, the genes are on ce11's gray line. The routes of the sixteen
+  strains are below it in black, 1 to 4 kb long in place of N2's 19 kb.
+- Every variant is relative to N2, so sequence that N2 has and others lack
+  appears as a deletion, even if N2 gained it.
 
 ## Stack the strains as rows
 
-To see which genes a variant takes and what is in its place, align the
-assemblies to each other and stack them. Pick a few strains, with and without
-the variant, and align every pair:
+Stacked rows show which genes a variant removes and what is in their place. Pick
+a few strains, with and without the variant, and align every pair:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -365,10 +363,13 @@ minimap2 -t 8 -cx asm20 --secondary=no ce11.pansn.fa CB4856.pansn.fa >> celegans
 jbrowse make-pif celegans_rows.paf --csi
 ```
 
-Each pair took about two minutes on 12 threads. `assemblyNames` gives the order
-of the rows. Put a strain with the genes between two without them, because a
-ribbon compares a row with its neighbors only. Each strain must also be loaded
-as an assembly, as [the next section](#lane-genes) does:
+Each pair took about two minutes on 12 threads. In the track:
+
+- `assemblyNames` gives the order of the rows. Put a strain with the genes
+  between two without them, because a ribbon compares a row with its neighbors
+  only.
+- Each strain must also be loaded as an assembly, as
+  [the next section](#lane-genes) does.
 
 ```json addtrack loc=chrI:2,330,601-2,366,000
 {
@@ -418,24 +419,23 @@ as an assembly, as [the next section](#lane-genes) does:
 Turn off the callset and the graph, type `chrI:2,330,601-2,366,000`, and turn on
 **C. elegans strains as rows (minimap2)**.
 
-- CB4856 and DL238 have _ugt-31_ and _nekl-1_, the genes on either side, and a
-  gap in place of the two genes. The label at the right end of the row gives
-  what is there instead: 2.6 kb in CB4856 for N2's 19 kb.
+- CB4856 and DL238 have the genes on either side, _ugt-31_ and _nekl-1_, and a
+  gap between them.
+- The label at the right end of a row gives what is in the gap: 2.6 kb in CB4856
+  for N2's 19 kb.
 - CB4852 has both genes, as N2 does.
 - The ribbons over _ugt-31_ are in pieces because the sequence there differs
   between strains with and without the genes.
 
-The rows follow ce11 to any other location. If a whole row is blue elsewhere,
-look at the size of the alignment before calling it an inversion: a contig can
-be stored in either direction, and its row is then blue from end to end.
+The rows follow ce11 to any other location. A row that is blue from end to end
+may not be an inversion, because a contig can be stored in either direction.
 
 ### Lift ce11's genes onto each strain {#lane-genes}
 
-A row draws the genes annotated on its own assembly. NCBI has no annotation for
-these strains, so we place ce11's genes on them.
+NCBI has no gene annotation for these strains, so we place ce11's genes on them.
 [Liftoff](https://github.com/agshumate/Liftoff) aligns each reference gene to
-the other assembly and writes the genes it finds as GFF3. `DL238.fa` has the
-contig names without the `DL238#1#` prefix:
+the strain and writes the genes it finds as GFF3. Use the FASTA without the
+`DL238#1#` prefix:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -451,8 +451,8 @@ jbrowse sort-gff DL238.liftoff.gff3 | bgzip > DL238.liftoff.gff3.gz
 tabix -C -p gff DL238.liftoff.gff3.gz
 ```
 
-Load the strain as an assembly, from the contig lengths in the index that
-Liftoff leaves behind, with its genes as a track:
+Take the contig lengths from the index that Liftoff leaves behind, then load the
+strain as an assembly and its genes as a track:
 
 ```bash
 cut -f1,2 DL238.fa.fai > DL238.chrom.sizes
@@ -485,11 +485,12 @@ ribbons before you say a strain lacks it.
 
 ## Check a variant against the strain's reads
 
-An assembly can be wrong where a repeat is long, so look at the reads before you
-rely on one variant. The gene _plg-1_ is such a place. N2 has a retrotransposon
-in it, Cer1, 8.9 kb long, and N2 males do not leave the plug on their mates that
-many wild males do (Palopoli et al. 2008). The callset has MY2693 without the
-Cer1.
+An assembly can be wrong at a long repeat, so look at the reads before you rely
+on one variant.
+
+In N2, the gene _plg-1_ has an 8.9 kb retrotransposon in it, Cer1. N2 males do
+not leave the plug on their mates that many wild males do (Palopoli et al.
+2008). In the callset, MY2693 lacks this Cer1.
 
 Align MY2693's reads to all of ce11, since Cer1 has other copies in the genome
 that a read may belong to:
@@ -546,17 +547,17 @@ Illumina reads (CaeNDR)** and **MY2693 PacBio HiFi reads**.
 
 <Figure caption="MY2693's Illumina and PacBio HiFi reads over N2's Cer1, which is shaded. Arcs join read pairs and split reads across it." src="/img/pangenome/worm_plg1_reads.png" />
 
-The depth falls to near zero at one end of the Cer1 and returns at the other,
-and the arcs go from end to end. MY2693 lacks the Cer1, as the callset says.
+The depth is near zero across the Cer1, and the arcs go from end to end, so the
+reads agree with the callset.
 
 ## Reproduce it end to end
 
 [`build_celegans_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_celegans_pangenome.sh)
-builds everything except the reads. It runs on Linux and takes about four hours
-with `THREADS=16`, and downloads 12 GB of PacBio reads for the check on repeated
-regions. It:
+builds everything except the read tracks. It runs on Linux in about four hours
+with `THREADS=16`. It:
 
-- downloads ce11 and the 39 assemblies from NCBI and checks them
+- downloads ce11 and the 39 assemblies from NCBI
+- checks them, with 12 GB of PacBio reads for the regions assembled twice
 - builds the graph, the callset and the walk file
 - aligns the rows and lifts ce11's genes onto every strain
 
