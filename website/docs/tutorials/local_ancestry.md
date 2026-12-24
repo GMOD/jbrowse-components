@@ -23,7 +23,7 @@ beside other breeds and wolves kept out of the panels.
   [canFam4 hub on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/canFam4/)
   is a config that loads it with its gene and repeat tracks, and the
   [assemblies guide](/docs/config_guides/assemblies) builds one by hand.
-- Java 8+, for FLARE
+- Java 11+, for FLARE
 - `bcftools` built with libcurl
 - `curl`
 - `python3`
@@ -43,10 +43,8 @@ npm install -g @jbrowse/cli@next
 
 <!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,node,jbrowse-cli -->
 
-FLARE is one file,
-[flare.jar](https://faculty.washington.edu/browning/flare.jar). The painted BED
-is a local file, so [JBrowse Desktop](/docs/quickstart_desktop) opens it by
-path, while JBrowse Web needs it served.
+The painted BED is a local file, so [JBrowse Desktop](/docs/quickstart_desktop)
+opens it by path, while JBrowse Web needs it served.
 
 ## The data
 
@@ -131,7 +129,20 @@ Each animal is painted against panels that exclude it:
 - every other breed dog comes out of the dog panel while another dog of its
   breed stays in, so a Chow Chow is painted against a different Chow Chow
 
-FLARE reads the two lists as one `ref-panel` file:
+Write the three lists as text files with one sample per line: `wolves.txt`,
+`dogs.txt` and `targets.txt`. The build script writes the Dog10K ones into
+`dog10k_wolfdog_build/`. Two more files are made from them, `refpanel.txt` for
+FLARE and `all.txt` for the download:
+
+<!-- from: scripts/build_dog10k_wolfdog_ancestry.sh -->
+
+```bash
+awk '{print $1"\tWolf"}' wolves.txt > refpanel.txt
+awk '{print $1"\tDog"}' dogs.txt >> refpanel.txt
+cat wolves.txt dogs.txt targets.txt | sort -u > all.txt
+```
+
+`refpanel.txt` gives the panel of each reference animal:
 
 ```text
 CLUPGR000001	Wolf
@@ -158,9 +169,15 @@ bcftools view -S <(cat wolves.txt dogs.txt) --force-samples \
 bcftools view -S targets.txt --force-samples -Oz -o chr1.gt.vcf.gz chr1.subset.vcf.gz
 ```
 
-`all.txt`, `wolves.txt`, `dogs.txt` and `targets.txt` list one sample per line.
-
 ### Reshape the Campbell genetic map for FLARE
+
+Download and unpack the map, one file per chromosome:
+
+```bash
+curl -fL -o campbell_sex_average_canFam4.tar.gz \
+  "https://zenodo.org/records/17095604/files/campbell_sex_average_canFam4.tar.gz?download=1"
+tar xzf campbell_sex_average_canFam4.tar.gz
+```
 
 FLARE requires a genetic map in four PLINK columns: chromosome, marker ID,
 genetic position in cM and base-pair position. The build script reshapes the
@@ -179,6 +196,12 @@ With no map for your organism, write one at a constant rate per megabase from
 the assembly's `chrom.sizes`; segment edges are then approximate.
 
 ### Run FLARE
+
+FLARE is one file:
+
+```bash
+curl -fO https://faculty.washington.edu/browning/flare.jar
+```
 
 FLARE takes the two panel VCFs, the `ref-panel` file and the map, and writes
 `wolfdog_chr1.anc.vcf.gz` plus a summary:
@@ -223,8 +246,7 @@ FLARE writes per-marker calls into the `AN1`/`AN2` `FORMAT` fields of
 merges each haplotype's run of identical calls into one line (BED9 plus `sample`
 and `ancestry`) and colors by ancestry via `itemRgb`. `labels.tsv` has two
 tab-separated columns, a sample name and a row label. Each listed sample gets
-the rows `<label> hap1` and `<label> hap2`, in file order, and an unlisted
-sample is skipped:
+the rows `<label> hap1` and `<label> hap2`, and an unlisted sample is skipped:
 
 <!-- from: scripts/build_dog10k_wolfdog_ancestry.sh -->
 
@@ -310,15 +332,15 @@ the key.
 **Advanced → Edit plot...** in the track menu shows `rows` and `encoding` as
 text and applies edits live.
 
-`rows.sort` is abbreviated here; the build script writes every row in descending
-order of chr1 wolf fraction from FLARE's summary. For your own animals, omit
-`sort` and cluster the rows, or list the animals in the order you want.
+`rows.sort` is abbreviated here; the build script's `named.tsv` lists the
+animals in descending order of chr1 wolf fraction from FLARE's summary. Rows
+that `sort` leaves out follow in name order. For your own animals, omit `sort`
+and cluster the rows, or list the animals in the order you want.
 
 ## Read the wolf blocks along chr1
 
-Open the whole of chr1 with the named-animals track:
-
-That is the figure at the top of the page. The Saarloos and three of the four
+Open the named-animals track and enter `chr1` in the location box for the view
+in the figure at the top of the page. The Saarloos and three of the four
 Czechoslovakian Wolfdogs have long wolf blocks, and most other breeds have only
 short ones.
 
@@ -383,9 +405,9 @@ runs every step above. It:
 - writes both painted BEDs
   ([`flare_anc_to_bed.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/flare_anc_to_bed.py))
   plus indexes
-- prints each target's wolf-block count, median and longest, and, for each
-  painted block edge, how many ancestry-informative markers each haplotype has
-  on either side
+- prints each target's wolf-block count, median and longest
+- on chr1, counts wolf alleles on either side of each block edge between 112.0
+  and 113.5 Mb
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_dog10k_wolfdog_ancestry.sh

@@ -5,14 +5,17 @@
 
 PAINTING=$REPO/test_data/dog10k/dog10k_wolfdog_ancestry.chr1.bed.gz
 
-# `sample_lists` writes all.txt, wolves.txt, dogs.txt, targets.txt, refpanel.txt
-# and labels.tsv, as the build script picks the animals
+# `sample_lists` writes the lists a reader chooses, wolves.txt, dogs.txt,
+# targets.txt and labels.tsv, as the build script picks the animals. The page
+# makes refpanel.txt and all.txt, so the script's are moved aside
 sample_lists() {
   cp "$REPO/test_data/dog10k/dog10k_sample_table.tsv" samples.txt
   sed -n '/^# Column 12 is/,/^cp targets.tsv labels.tsv/p' \
     "$REPO/scripts/build_dog10k_wolfdog_ancestry.sh" >lists.sh
   bash -euo pipefail lists.sh
   [ "$(cat all.txt wolves.txt dogs.txt targets.txt | wc -l)" = 1180 ]
+  mv refpanel.txt script.refpanel.txt
+  mv all.txt script.all.txt
 }
 
 # `wolf_fraction <bed>` prints each animal's share painted wolf
@@ -37,15 +40,20 @@ shares_agree() {
 check_painting() {
   npm_tools @jbrowse/cli@next
   sample_lists
+  run_fence 'cat wolves.txt dogs.txt targets.txt'
+  cmp refpanel.txt script.refpanel.txt
+  # the script's all.txt also has the few animals of its marker check
+  [ "$(wc -l <all.txt)" = 589 ]
+  [ -z "$(LC_ALL=C comm -23 <(LC_ALL=C sort all.txt) <(LC_ALL=C sort script.all.txt))" ]
   run_fence 'PANEL=https://kiddlabshare' 's/-r chr1 /-r chr1:48000000-59000000 /'
   [ "$(bcftools query -l chr1.ref.vcf.gz)" = "$(cat wolves.txt dogs.txt)" ]
   [ "$(bcftools query -l chr1.gt.vcf.gz)" = "$(cat targets.txt)" ]
-  curl -fsSL 'https://zenodo.org/records/17095604/files/campbell_sex_average_canFam4.tar.gz?download=1' | tar xz
+  run_fence 'tar xzf campbell_sex_average_canFam4.tar.gz'
   run_fence 'skip the header and keep numeric rows'
   # chr1 is 123.6 Mb, and both the positions and the cM only go up
   awk '$1 != "chr1" || NF != 4 || $4 <= bp || $3 < cm { exit 1 } { bp = $4; cm = $3 }' chr1.map
   [ "$(tail -n 1 chr1.map | cut -f4)" = 123192752 ]
-  curl -fsSO https://faculty.washington.edu/browning/flare.jar
+  run_fence 'curl -fO https://faculty.washington.edu/browning/flare.jar'
   run_fence 'java -Xmx12g -jar flare.jar'
   # it lists 486 rows' counts
   run_fence 'python3 flare_anc_to_bed.py' >/dev/null

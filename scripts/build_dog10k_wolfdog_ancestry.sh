@@ -10,8 +10,8 @@
 # assembly UCSC calls canFam4), runs FLARE with a European gray wolf panel and a
 # breed-dog panel, and writes one painted BED9 row per haplotype.
 #
-# The eight wolfdogs are painted alongside twenty-one other animals that pin
-# both ends of the answer: four European gray wolves held out of the wolf panel
+# The eight wolfdogs are painted alongside 235 other animals that pin both ends
+# of the answer: eight European gray wolves held out of the wolf panel
 # (which should paint solid wolf), the German Shepherd lineage the crosses were
 # made with, and the northern and "ancient"-cluster breeds a reader expects to
 # be wolfish (which should paint solid dog, because local ancestry measures a
@@ -21,7 +21,7 @@
 # reproduces the same painting.
 #
 # Requires: bcftools (>= 1.17, with libcurl support), htslib (bgzip, tabix),
-#           java 8+, python3, curl, awk, sort, tar, gzip.
+#           java 11+, python3, curl, awk, sort, tar, gzip.
 # Usage:    bash scripts/build_dog10k_wolfdog_ancestry.sh [chrom] [outdir]
 #           chrom defaults to chr1; pass another (chr1..chr38) to paint it
 #           instead.
@@ -66,8 +66,7 @@ awk -F'\t' 'NR>1 && $12=="YES" && $17=="TRUE" {print $1"\t"$2"\t"$3}' \
 awk -F'\t' '$3=="Wolf" && ($2=="Greece"||$2=="Sweden"||$2=="Russia"||
   $2=="Portugal"||$2=="Europe"||$2=="Eurasia"){print $1}' keep.tsv > wolves.txt
 
-# Targets, chosen before the dog panel so the panel can exclude them, and
-# written in the order the painted track stacks them. The figure is a spectrum,
+# Targets, chosen before the dog panel so the panel can exclude them. The figure is a spectrum,
 # not a portrait of the wolfdogs alone, so the subject is painted between two
 # groups that pin the ends and one that is the rest of the dog world:
 #
@@ -175,8 +174,7 @@ cat wolves.txt dogs.txt targets.txt greek.txt gsdref.txt \
 awk '{print $1"\tWolf"}' wolves.txt > refpanel.txt
 awk '{print $1"\tDog"}' dogs.txt >> refpanel.txt
 
-# Row labels for the painted track, in the order the display stacks them —
-# the same table the targets were taken from.
+# Row labels for the painted track, the same table the targets were taken from.
 cp targets.tsv labels.tsv
 
 printf 'panel: %s wolves, %s dogs; %s targets (%s haplotype rows)\n' \

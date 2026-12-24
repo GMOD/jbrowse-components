@@ -7,7 +7,8 @@ Usage: flare_anc_to_bed.py <flare.anc.vcf.gz> <labels.tsv> <out.bed>
 
 labels.tsv is two columns, "<sampleName><TAB><row label>". Every sample listed
 gets two rows, "<label> hap1" and "<label> hap2"; samples not listed are
-skipped, and the file's order sets the track's row order.
+skipped. The output is sorted by row label, so the track's `rows.sort` sets the
+row order.
 
 Output columns, named by the `#`-header line the BedTabixAdapter reads, so the
 track config does not have to repeat them as `columnNames`:
