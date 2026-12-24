@@ -1,8 +1,5 @@
-import {
-  parseCommaSeparatedString,
-  readConfigFile,
-  writeJsonFile,
-} from '../../utils.ts'
+import { parseCommaSeparatedString } from '../../utils.ts'
+import { updateConfigFile } from '../shared/config-operations.ts'
 import { createTrixAdapter, indexFileOf } from './adapter-utils.ts'
 import {
   formatDryRun,
@@ -13,7 +10,7 @@ import {
 } from './config-utils.ts'
 import { indexDriver } from './indexing-utils.ts'
 
-import type { Config, TrixTextSearchAdapter } from '../../base.ts'
+import type { TrixTextSearchAdapter } from '../../base.ts'
 import type { TextIndexFlags } from './index.ts'
 
 export async function aggregateIndex(flags: TextIndexFlags): Promise<void> {
@@ -92,10 +89,7 @@ export async function aggregateIndex(flags: TextIndexFlags): Promise<void> {
     }
   } finally {
     if (written.length > 0) {
-      // read again, since indexing takes long enough for an edit or an add-track
-      // to have changed the config meanwhile
-      const latest = await readConfigFile<Config>(configPath)
-      await writeJsonFile(configPath, {
+      await updateConfigFile(configPath, latest => ({
         ...latest,
         // upsert by index file: a Map keyed on it keeps the first occurrence's
         // position while the last value wins, so re-indexing an assembly replaces
@@ -107,7 +101,7 @@ export async function aggregateIndex(flags: TextIndexFlags): Promise<void> {
             ),
           ).values(),
         ],
-      })
+      }))
     }
   }
 }

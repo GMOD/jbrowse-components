@@ -74,7 +74,7 @@ export async function run(args?: string[]) {
           config,
           target,
           collection: 'tracks',
-          items: config.tracks ?? [],
+          itemsOf: c => c.tracks,
           entry: parsed,
           idField: 'trackId',
           itemType: 'track',

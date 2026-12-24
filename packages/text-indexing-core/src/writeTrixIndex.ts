@@ -8,26 +8,10 @@ import { indexFiles } from './indexFiles.ts'
 import { TRIX_DIR, trixFileNames } from './trixPaths.ts'
 import { defaultFeatureTypesToExclude, trackIndexingPolicy } from './util.ts'
 import { withWordTails } from './wordTails.ts'
+import { renameWithRetry } from './writeFileAtomic.ts'
 
 import type { TrackIndexProgress } from './indexFiles.ts'
 import type { Fetcher, IndexingPolicy, Track } from './util.ts'
-
-// Windows refuses to rename a file or directory while a virus scanner or the
-// search indexer still holds what was just written, and lets go moments later
-export async function renameWithRetry(from: string, to: string) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await fs.promises.rename(from, to)
-      return
-    } catch (e) {
-      const code = e instanceof Error && 'code' in e ? e.code : undefined
-      if (attempt >= 5 || (code !== 'EPERM' && code !== 'EBUSY')) {
-        throw e
-      }
-      await new Promise(resolve => setTimeout(resolve, 200 * attempt))
-    }
-  }
-}
 
 /**
  * Index `tracks` into `<outDir>/trix/<name>.ix`, `.ixx` and `_meta.json`.

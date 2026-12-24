@@ -4,8 +4,8 @@ import {
   readConfigFile,
   requirePositional,
   resolveConfigPath,
-  writeJsonFile,
 } from '../utils.ts'
+import { updateConfigFile } from './shared/config-operations.ts'
 
 import type { Config } from '../base.ts'
 
@@ -34,14 +34,14 @@ export async function run(args?: string[]) {
 
       const config: Config = await readConfigFile(target)
 
-      const tracks = config.tracks ?? []
-      const remaining = tracks.filter(track => track.trackId !== trackId)
-
-      if (remaining.length === tracks.length) {
-        console.log(`No track found with trackId: ${trackId}`)
-      } else {
-        await writeJsonFile(target, { ...config, tracks: remaining })
+      if (config.tracks?.some(track => track.trackId === trackId)) {
+        await updateConfigFile(target, current => ({
+          ...current,
+          tracks: current.tracks?.filter(track => track.trackId !== trackId),
+        }))
         console.log(`Removed track with trackId: ${trackId} from ${target}`)
+      } else {
+        console.log(`No track found with trackId: ${trackId}`)
       }
     },
   })

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { writeFileAtomic } from '@jbrowse/text-indexing-core/writeFileAtomic'
 import { shell } from 'electron'
 
 import {
@@ -15,7 +16,6 @@ import {
 } from '../paths.ts'
 import { readRecentSessions } from '../recentSessions.ts'
 import { createQueue, logError } from '../util.ts'
-import { writeFileAtomic } from '../writeFileAtomic.ts'
 import { ipcHandle } from './channels.ts'
 import { writeGlobalPlugins } from './globalPluginHandlers.ts'
 import { relativeUrisToLocalPaths } from './relativeUrisToLocalPaths.ts'

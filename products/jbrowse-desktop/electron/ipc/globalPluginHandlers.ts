@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 
+import { writeFileAtomic } from '@jbrowse/text-indexing-core/writeFileAtomic'
+
 import { ENCODING, stringify } from '../paths.ts'
-import { writeFileAtomic } from '../writeFileAtomic.ts'
 import { ipcHandle } from './channels.ts'
 
 import type { AppPaths } from '../paths.ts'

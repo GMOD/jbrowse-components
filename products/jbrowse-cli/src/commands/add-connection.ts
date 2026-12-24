@@ -170,7 +170,7 @@ export async function run(args?: string[]) {
         config: configContents,
         target,
         collection: 'connections',
-        items: configContents.connections ?? [],
+        itemsOf: c => c.connections,
         entry: connectionConfig,
         idField: 'connectionId',
         itemType: 'connection',

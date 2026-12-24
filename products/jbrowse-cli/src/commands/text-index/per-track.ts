@@ -4,11 +4,8 @@ import {
   withCurrentTextSearch,
 } from '@jbrowse/text-indexing-core'
 
-import {
-  parseCommaSeparatedString,
-  readConfigFile,
-  writeJsonFile,
-} from '../../utils.ts'
+import { parseCommaSeparatedString } from '../../utils.ts'
+import { updateConfigFile } from '../shared/config-operations.ts'
 import { createTrixAdapter, indexFileOf } from './adapter-utils.ts'
 import {
   canonicalAssemblyName,
@@ -23,7 +20,6 @@ import {
   validateTrackConfigs,
 } from './validators.ts'
 
-import type { Config } from '../../base.ts'
 import type { PlacedTrack } from './config-utils.ts'
 import type { TextIndexFlags } from './index.ts'
 
@@ -104,10 +100,7 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
       }),
     )
     if (newAdapters.size > 0) {
-      // read again, since indexing takes long enough for an edit or an add-track
-      // to have changed the config meanwhile
-      const latest = await readConfigFile<Config>(configPath)
-      await writeJsonFile(configPath, {
+      await updateConfigFile(configPath, latest => ({
         ...latest,
         tracks: latest.tracks?.map(track => {
           const adapter = newAdapters.get(track.trackId)
@@ -118,7 +111,7 @@ export async function perTrackIndex(flags: TextIndexFlags): Promise<void> {
               }
             : track
         }),
-      })
+      }))
     }
   }
 }

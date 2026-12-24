@@ -1,4 +1,5 @@
-import { debug, writeJsonFile } from '../../utils.ts'
+import { withConfigLock } from '../../configLock.ts'
+import { debug, readConfigFile, writeJsonFile } from '../../utils.ts'
 
 import type { Config } from '../../base.ts'
 
@@ -37,9 +38,21 @@ function findAndUpdateOrAdd<I extends string, T extends Record<I, string>>({
   }
 }
 
+// replaces the config at `target` with what `update` makes of it, reading it
+// again so another command's save since this one started is kept
+export async function updateConfigFile(
+  target: string,
+  update: (config: Config) => Config,
+  read: (target: string) => Promise<Config> = readConfigFile,
+) {
+  await withConfigLock(target, async () => {
+    await writeJsonFile(target, update(await read(target)))
+  })
+}
+
 // adds `entry` to the config's `collection` (or replaces the one with its id
-// under force), runs `beforeSave` once a duplicate can no longer throw, then
-// writes the config and says what happened
+// under force), runs `beforeSave` once `config` is known to hold no duplicate,
+// then writes the config and says what happened
 export async function upsertConfigEntry<
   I extends string,
   T extends Record<I, string>,
@@ -47,7 +60,7 @@ export async function upsertConfigEntry<
   config,
   target,
   collection,
-  items,
+  itemsOf,
   entry,
   idField,
   itemType,
@@ -55,11 +68,12 @@ export async function upsertConfigEntry<
   force = false,
   duplicateAdvice,
   beforeSave,
+  read,
 }: {
   config: Config
   target: string
   collection: 'tracks' | 'connections' | 'assemblies'
-  items: T[]
+  itemsOf: (config: Config) => T[] | undefined
   entry: T
   idField: I
   itemType: string
@@ -67,19 +81,26 @@ export async function upsertConfigEntry<
   force?: boolean
   duplicateAdvice?: string
   beforeSave?: () => Promise<void>
+  read?: (target: string) => Promise<Config>
 }) {
-  const { updatedItems, wasOverwritten } = findAndUpdateOrAdd({
-    items,
-    newItem: entry,
-    idField,
-    force,
-    itemType,
-    duplicateAdvice,
-  })
+  const upsert = (current: Config) =>
+    findAndUpdateOrAdd({
+      items: itemsOf(current) ?? [],
+      newItem: entry,
+      idField,
+      force,
+      itemType,
+      duplicateAdvice,
+    })
+  const { wasOverwritten } = upsert(config)
   await beforeSave?.()
 
   debug(`Writing configuration to file ${target}`)
-  await writeJsonFile(target, { ...config, [collection]: updatedItems })
+  await updateConfigFile(
+    target,
+    current => ({ ...current, [collection]: upsert(current).updatedItems }),
+    read,
+  )
 
   console.log(
     `${wasOverwritten ? 'Overwrote' : 'Added'} ${itemType} with name "${itemName}" and ${itemType}Id "${entry[idField]}" ${

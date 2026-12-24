@@ -5,8 +5,8 @@ import {
   readConfigFile,
   readJsonFile,
   resolveConfigPath,
-  writeJsonFile,
 } from '../utils.ts'
+import { updateConfigFile } from './shared/config-operations.ts'
 
 import type { Config } from '../base.ts'
 
@@ -74,8 +74,10 @@ export async function run(args: string[]) {
       const configContents: Config = await readConfigFile(target)
 
       if (deleteDefaultSession) {
-        configContents.defaultSession = undefined
-        await writeJsonFile(target, configContents)
+        await updateConfigFile(target, config => ({
+          ...config,
+          defaultSession: undefined,
+        }))
       } else if (currentSession) {
         console.log(
           `The current default session is ${JSON.stringify(
@@ -86,15 +88,15 @@ export async function run(args: string[]) {
         throw new Error('Please provide a --session file')
       } else {
         const fileSession = await readDefaultSessionFile(session)
-        await writeJsonFile(target, {
-          ...configContents,
+        await updateConfigFile(target, config => ({
+          ...config,
           // precedence: explicit --name > the session file's own name > fallback
           defaultSession: {
             name: 'New Default Session',
             ...fileSession,
             ...(name !== undefined ? { name } : {}),
           },
-        })
+        }))
       }
     },
   })

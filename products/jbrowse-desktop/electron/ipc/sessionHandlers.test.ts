@@ -9,8 +9,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { writeFileAtomic } from '@jbrowse/text-indexing-core/writeFileAtomic'
+
 import { getLegacyThumbnailPath, getThumbnailPath } from '../paths.ts'
-import { writeFileAtomic } from '../writeFileAtomic.ts'
 import { registerSessionHandlers } from './sessionHandlers.ts'
 import { captureHandlers, makeTestPaths } from './testUtil.ts'
 
@@ -21,10 +22,10 @@ jest.mock('electron', () => ({
   ipcMain: { handle: jest.fn() },
   shell: { showItemInFolder: jest.fn() },
 }))
-jest.mock('../writeFileAtomic.ts', () => {
+jest.mock('@jbrowse/text-indexing-core/writeFileAtomic', () => {
   const actual = jest.requireActual<{
     writeFileAtomic: typeof writeFileAtomic
-  }>('../writeFileAtomic.ts')
+  }>('@jbrowse/text-indexing-core/writeFileAtomic')
   return { writeFileAtomic: jest.fn(actual.writeFileAtomic) }
 })
 
@@ -500,7 +501,7 @@ test('two saves in flight land in the order they arrived', async () => {
   const sessionPath = path.join(dir, 'ordered.jbrowse')
   const actual = jest.requireActual<{
     writeFileAtomic: typeof writeFileAtomic
-  }>('../writeFileAtomic.ts').writeFileAtomic
+  }>('@jbrowse/text-indexing-core/writeFileAtomic').writeFileAtomic
   let release = () => {}
   const held = new Promise<void>(resolve => {
     release = resolve
@@ -536,7 +537,7 @@ test('a save of bytes still being written waits for that write', async () => {
   const sessionPath = path.join(dir, 'joined.jbrowse')
   const actual = jest.requireActual<{
     writeFileAtomic: typeof writeFileAtomic
-  }>('../writeFileAtomic.ts').writeFileAtomic
+  }>('@jbrowse/text-indexing-core/writeFileAtomic').writeFileAtomic
   let release = () => {}
   const held = new Promise<void>(resolve => {
     release = resolve

@@ -7,8 +7,6 @@ import path from 'node:path'
 
 import { writeFileAtomic } from './writeFileAtomic.ts'
 
-jest.mock('electron', () => ({ app: {} }))
-
 let dir: string
 const platform = process.platform
 
@@ -59,4 +57,36 @@ test('elsewhere the same codes fail at once and leave no temp file', async () =>
 
   expect(rename).toHaveBeenCalledTimes(1)
   expect(fs.readdirSync(dir)).toEqual([])
+})
+
+test('a link stays a link, and the file it points to is the one written', async () => {
+  const file = path.join(dir, 'real.json')
+  const link = path.join(dir, 'config.json')
+  fs.writeFileSync(file, '{}')
+  fs.symlinkSync('real.json', link)
+
+  await writeFileAtomic(link, '{"a":1}')
+
+  expect(fs.readlinkSync(link)).toBe('real.json')
+  expect(fs.readFileSync(file, 'utf8')).toBe('{"a":1}')
+})
+
+test('the file keeps its mode', async () => {
+  const file = path.join(dir, 'config.json')
+  fs.writeFileSync(file, '{}')
+  fs.chmodSync(file, 0o660)
+
+  await writeFileAtomic(file, '{"a":1}')
+
+  expect(fs.statSync(file).mode & 0o777).toBe(0o660)
+})
+
+test('a read-only file is refused rather than replaced', async () => {
+  const file = path.join(dir, 'config.json')
+  fs.writeFileSync(file, '{}')
+  fs.chmodSync(file, 0o444)
+
+  await expect(writeFileAtomic(file, '{"a":1}')).rejects.toThrow('EACCES')
+
+  expect(fs.readFileSync(file, 'utf8')).toBe('{}')
 })

@@ -296,7 +296,7 @@ export async function run(args?: string[]) {
         config: configContents,
         target: targetConfigPath,
         collection: 'tracks',
-        items: configContents.tracks ?? [],
+        itemsOf: c => c.tracks,
         entry: trackConfig,
         idField: 'trackId',
         itemType: 'track',

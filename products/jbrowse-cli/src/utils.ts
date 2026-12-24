@@ -3,6 +3,8 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import zlib from 'node:zlib'
 
+import { writeFileAtomic } from '@jbrowse/text-indexing-core'
+
 import fetch from './cliFetch.ts'
 import { version } from './version.ts'
 
@@ -115,7 +117,7 @@ export async function readConfigFile<T>(location: string): Promise<T> {
 
 export async function writeJsonFile(location: string, contents: unknown) {
   debug(`Writing JSON file to ${process.cwd()} ${location}`)
-  return fsPromises.writeFile(location, JSON.stringify(contents, null, 2))
+  return writeFileAtomic(location, JSON.stringify(contents, null, 2))
 }
 
 export async function readInlineOrFileJson<T>(inlineOrFileName: string) {

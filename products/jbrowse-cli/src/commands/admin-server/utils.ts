@@ -4,6 +4,7 @@ import path from 'node:path'
 
 import handler from 'serve-handler'
 
+import { withConfigLock } from '../../configLock.ts'
 import { isRecord } from '../../isRecord.ts'
 import { debug, resolveConfigPath, writeJsonFile } from '../../utils.ts'
 import { createDefaultConfig } from '../add-assembly/utils.ts'
@@ -199,7 +200,7 @@ function applyCorsHeaders(res: http.ServerResponse) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
 }
 
-function updateConfig({
+async function updateConfig({
   res,
   body,
   query,
@@ -229,7 +230,9 @@ function updateConfig({
       sendText(res, 400, 'Error: Missing config in request body')
     } else {
       try {
-        fs.writeFileSync(validation.configPath, JSON.stringify(config, null, 2))
+        await withConfigLock(validation.configPath, () =>
+          writeJsonFile(validation.configPath, config),
+        )
         sendText(res, 200, 'Config updated successfully')
       } catch {
         sendText(res, 500, 'Error: Failed to update config')
@@ -308,7 +311,7 @@ export function createRequestHandler({
         res.writeHead(204)
         res.end()
       } else if (route === 'POST /updateConfig') {
-        updateConfig({
+        await updateConfig({
           res,
           body: requestBody(await readJsonBody(req, bodySizeLimit)),
           query: url.searchParams,

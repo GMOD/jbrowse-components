@@ -21,7 +21,8 @@
   "author": "JBrowse Team",
   "main": "src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./writeFileAtomic": "./src/writeFileAtomic.ts"
   },
   "files": [
     "esm"
@@ -43,7 +44,8 @@
     "main": "esm/index.js",
     "types": "esm/index.d.ts",
     "exports": {
-      ".": "./esm/index.js"
+      ".": "./esm/index.js",
+      "./writeFileAtomic": "./esm/writeFileAtomic.js"
     }
   },
   "sideEffects": false
