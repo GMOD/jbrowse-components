@@ -1,4 +1,7 @@
-import { isUcscDirective } from '@jbrowse/core/util/parseLineByLine'
+import {
+  isBareHeader,
+  isUcscDirective,
+} from '@jbrowse/core/util/parseLineByLine'
 
 import { isNumber } from './isNumber.ts'
 
@@ -11,7 +14,7 @@ function parseExtraColNames(
   // comment can pass for a header that names none
   const named =
     lastHeaderLine
-      ?.slice(1)
+      ?.replace(/^#/, '')
       .split('\t')
       .slice(coreColCount)
       .map(t => t.trim()) ?? []
@@ -57,13 +60,20 @@ export function filterBedHeaderLines(lines: string[]) {
 }
 
 // a BED-like file's data lines and columns: the core columns its first data
-// line has, then extras named by its last leading `#` line
+// line has, then extras named by its last leading `#` line, or by a first row of
+// column names with no `#`
 export function computeBedColumns(lines: string[], coreColumns: string[]) {
-  const rest = filterBedHeaderLines(lines)
+  const dataLines = filterBedHeaderLines(lines)
+  const first = dataLines[0]
+  const bareHeader =
+    first !== undefined && isBareHeader(first, 1) ? first : undefined
+  const rest = bareHeader === undefined ? dataLines : dataLines.slice(1)
   const firstDataLine = lines.findIndex(line => !isBedHeaderLine(line))
-  const lastHeaderLine = lines
-    .slice(0, firstDataLine === -1 ? lines.length : firstDataLine)
-    .findLast(line => line.startsWith('#'))
+  const lastHeaderLine =
+    bareHeader ??
+    lines
+      .slice(0, firstDataLine === -1 ? lines.length : firstDataLine)
+      .findLast(line => line.startsWith('#'))
   const fieldCount = rest[0]?.split('\t').length
   const numExtraColumns = Math.max(0, (fieldCount ?? 0) - coreColumns.length)
   const extraNames = parseExtraColNames(

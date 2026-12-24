@@ -341,6 +341,18 @@ describe('groupLinesByRef', () => {
     )
     expect(Object.keys(linesByRef)).toEqual(['track1', 'browser_2'])
   })
+
+  it('takes only the first data line as a header with no #', () => {
+    const { headerLines, linesByRef } = groupLinesByRef(
+      new TextEncoder().encode(
+        '#made by x\nchrom\tstart\tend\nchr1\t1\t2\nbad\tx\ty\n',
+      ),
+      undefined,
+      { startColumn: 1 },
+    )
+    expect(headerLines).toEqual(['#made by x', 'chrom\tstart\tend'])
+    expect(Object.keys(linesByRef)).toEqual(['chr1', 'bad'])
+  })
 })
 
 describe('makeFeatureIntervalTreeMap', () => {

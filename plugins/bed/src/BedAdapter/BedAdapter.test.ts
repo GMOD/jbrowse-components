@@ -259,3 +259,29 @@ test("a narrowPeak file's columns are named and numeric", async () => {
     },
   ])
 })
+
+test('a first row of column names with no # is the header', async () => {
+  const adapter = new BedAdapter(
+    MyConfigSchema.create({
+      bedLocation: {
+        localPath: require.resolve('./test_data/bare-header.bed'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  expect(await adapter.getRefNames()).toEqual(['chr1'])
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({
+        refName: 'chr1',
+        start: 0,
+        end: 1000,
+        assemblyName: 'volvox',
+      })
+      .pipe(toArray()),
+  )
+  expect(features.map(f => [f.get('start'), f.get('sample')])).toEqual([
+    [100, 'tumor'],
+    [300, 'normal'],
+  ])
+})

@@ -258,3 +258,26 @@ test('returns empty array for non-existent reference', async () => {
   )
   expect(features).toHaveLength(0)
 })
+
+test('a first row of column names with no # is the header', async () => {
+  const adapter = new BedpeAdapter(
+    configSchema.create({
+      bedpeLocation: {
+        localPath: require.resolve('./test_data/bare-header.bedpe'),
+        locationType: 'LocalPathLocation',
+      },
+    }),
+  )
+  expect(await adapter.getRefNames()).toEqual(['chr1', 'chr2'])
+  const [feature] = await firstValueFrom(
+    adapter
+      .getFeatures({
+        assemblyName: 'volvox',
+        refName: 'chr1',
+        start: 0,
+        end: 1000,
+      })
+      .pipe(toArray()),
+  )
+  expect(feature!.get('sample')).toBe('tumor')
+})

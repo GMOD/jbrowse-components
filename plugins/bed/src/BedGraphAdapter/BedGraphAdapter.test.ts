@@ -51,3 +51,22 @@ test('basic', async () => {
 
   expect(features).toMatchSnapshot()
 })
+
+test('a first row of column names with no # names the subtracks', async () => {
+  const adapter = makeAdapter('./test_data/bare-header.bg')
+  expect(await adapter.getRefNames()).toEqual(['chr1'])
+  const features = await firstValueFrom(
+    adapter
+      .getFeatures({
+        assemblyName: 'volvox',
+        refName: 'chr1',
+        start: 0,
+        end: 1000,
+      })
+      .pipe(toArray()),
+  )
+  expect(features.map(f => [f.get('source'), f.get('score')])).toEqual([
+    ['tumor', 4],
+    ['normal', 7],
+  ])
+})

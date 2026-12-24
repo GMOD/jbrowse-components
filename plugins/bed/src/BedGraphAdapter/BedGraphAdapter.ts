@@ -75,7 +75,7 @@ export default class BedGraphAdapter extends BaseFeatureDataAdapter<BedGraphAdap
     const { headerLines, linesByRef } = groupLinesByRef(
       buffer,
       opts.statusCallback,
-      { skipUcscDirectives: true },
+      { startColumn: 1, skipUcscDirectives: true },
     )
     return { header: headerLines.join('\n'), features: linesByRef }
   }

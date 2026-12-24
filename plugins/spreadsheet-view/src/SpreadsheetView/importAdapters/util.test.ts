@@ -63,3 +63,14 @@ test('real directive lines are still dropped', () => {
   ].join('\n')
   expect(parseBedBuffer(enc(bed)).rowSet.rows).toHaveLength(1)
 })
+
+test('a first row of column names with no # is the header, not a row', () => {
+  const bed = [
+    'chrom\tstart\tend\tname\tscore\tstrand\tsample',
+    'chr1\t100\t250\tf1\t0\t+\ttumor',
+  ].join('\n')
+  expect(columnNames(bed).slice(6)).toEqual(['sample'])
+  expect(
+    parseBedBuffer(enc(bed)).rowSet.rows.map(r => r.cellData),
+  ).toMatchObject([{ refName: 'chr1', start: 100, sample: 'tumor' }])
+})

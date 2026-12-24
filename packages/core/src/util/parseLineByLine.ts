@@ -25,12 +25,23 @@ export function isUcscDirective(line: string) {
 }
 
 /**
+ * Whether a file's first data line is instead a row of column names with no
+ * `#`: its start column holds no number.
+ */
+export function isBareHeader(line: string, startColumn: number) {
+  const start = line.split('\t', startColumn + 1)[startColumn]
+  return start !== undefined && Number.isNaN(Number(start))
+}
+
+/**
  * Scan a tab-delimited genomic flat file (GFF3, GTF, BED, …), grouping
  * feature lines by reference name (the `refColumn`th tab-delimited column,
  * the first by default). Stops at an embedded FASTA section (`>`). The
  * header is the `#` lines ahead of the first feature line, as tabix reads it, so
  * a GFF3's `###` after every gene is not in it. `skipUcscDirectives` drops
- * BED's `track` and `browser` lines, which are neither header nor data.
+ * BED's `track` and `browser` lines, which are neither header nor data. Given
+ * a `startColumn`, a bare row of column names ahead of the data joins the
+ * header, as `tabix -S 1` has it.
  */
 export function groupLinesByRef(
   buffer: Uint8Array,
@@ -38,7 +49,12 @@ export function groupLinesByRef(
   {
     refColumn = 0,
     skipUcscDirectives = false,
-  }: { refColumn?: number; skipUcscDirectives?: boolean } = {},
+    startColumn,
+  }: {
+    refColumn?: number
+    skipUcscDirectives?: boolean
+    startColumn?: number
+  } = {},
 ): { headerLines: string[]; linesByRef: Record<string, string[]> } {
   const headerLines: string[] = []
   const linesByRef = refNameRecord<string[]>()
@@ -63,8 +79,16 @@ export function groupLinesByRef(
               ? line.slice(0, tab)
               : line.split('\t', refColumn + 1)[refColumn]
           if (refName !== undefined) {
+            if (
+              inHeader &&
+              startColumn !== undefined &&
+              isBareHeader(line, startColumn)
+            ) {
+              headerLines.push(line)
+            } else {
+              ;(linesByRef[refName] ??= []).push(line)
+            }
             inHeader = false
-            ;(linesByRef[refName] ??= []).push(line)
           }
         }
       }

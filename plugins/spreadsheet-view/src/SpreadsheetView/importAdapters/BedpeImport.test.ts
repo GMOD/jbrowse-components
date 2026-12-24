@@ -51,3 +51,18 @@ test('a row whose first end is unmapped is located at its mapped end, with no ma
     },
   ])
 })
+
+test('a first row of column names with no # is the header, not a row', () => {
+  const { columns, rowSet } = parseBedPEBuffer(
+    stringToUint8Array(
+      [
+        'chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsample',
+        'chr1\t100\t200\tchr2\t300\t400\tsv1\t5\t+\t-\ttumor',
+      ].join('\n'),
+    ),
+  )
+  expect(columns.at(-1)).toEqual({ name: 'sample' })
+  expect(rowSet.rows.map(r => r.cellData)).toMatchObject([
+    { refName: 'chr1', mateRefName: 'chr2', sample: 'tumor' },
+  ])
+})
