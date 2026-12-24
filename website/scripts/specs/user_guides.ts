@@ -62,7 +62,6 @@ export const userGuideSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'ctgA',
     viewportHeight: 850,
-    tooltip: 'hide',
     actions: [
       trackMenuIcon('gff3tabix_genes_jexl_color_and_label'),
       ...menuCascade(['Advanced', 'Edit plot...']),
@@ -92,7 +91,6 @@ export const userGuideSpecs: ScreenshotSpec[] = [
     readyText: 'HG002',
     readyTimeout: 60000,
     viewportHeight: 800,
-    tooltip: 'hide',
     actions: [
       trackMenuIcon('illumina_hg002'),
       ...menuCascade([
@@ -224,7 +222,6 @@ export const userGuideSpecs: ScreenshotSpec[] = [
     readyText: 'chr1',
     readyTimeout: 120000,
     viewportHeight: 760,
-    tooltip: 'hide',
     actions: [
       trackMenuIcon(KG_TRACK),
       {
@@ -262,7 +259,6 @@ export const userGuideSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'ctgA',
     viewportHeight: 600,
-    tooltip: 'hide',
     actions: [
       trackMenuIcon('volvox_microarray'),
       { type: 'waitForText', text: 'Y axis...' },

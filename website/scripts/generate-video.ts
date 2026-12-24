@@ -1122,10 +1122,8 @@ async function main() {
             ? spec.url
             : `http://localhost:${PORT}/${spec.url}`
           await page.goto(pinRenderer(url), {
-            waitUntil: spec.url.startsWith('http')
-              ? 'domcontentloaded'
-              : 'networkidle0',
-            timeout: Math.max(60000, spec.readyTimeout ?? 0),
+            waitUntil: 'domcontentloaded',
+            timeout: 60000,
           })
           // The whole readiness stack the stills use, so a tour opens on the
           // same settled app a figure is captured from. Everything it waits out

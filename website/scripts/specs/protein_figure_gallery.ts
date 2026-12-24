@@ -63,7 +63,6 @@ function gallerySpec({
       '[data-testid="header-alignment-quality"]',
       ...hide,
     ],
-    tooltip: 'hide',
     viewportWidth,
     viewportHeight,
     actions: [

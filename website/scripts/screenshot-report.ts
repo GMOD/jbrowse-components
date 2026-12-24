@@ -74,28 +74,16 @@ async function overflowPx(page: Page) {
 }
 
 const clippedPx = new Map<string, number>()
-// spec name -> the tooltip texts seen across all of its frames, since a staged
-// spec's stray tooltip on any stage is in the published figure. An empty array
-// is "shot, no tooltip", distinct from an absent key, "never shot".
-const tooltipSeen = new Map<string, string[]>()
+// spec name -> whether a figure about a tooltip had one in any of its frames
+const tooltipSeen = new Map<string, boolean>()
 // spec name -> displays that had not painted when its frame was taken
 const unpaintedDisplays = new Map<string, string[]>()
 
-// Called for a spec that did not set tooltip: 'hide', to report a tooltip
-// nobody asked for and one a tooltip figure lost.
+// Called for a spec that sets showsTooltip.
 export async function recordTooltip(page: Page, name: string) {
-  const text = await visibleTooltipText(page)
-  const seen = tooltipSeen.get(name) ?? []
-  tooltipSeen.set(
-    name,
-    text !== undefined && !seen.includes(text) ? [...seen, text] : seen,
-  )
+  const shown = (await visibleTooltipText(page)) !== undefined
+  tooltipSeen.set(name, shown || tooltipSeen.get(name) === true)
 }
-
-// Specs that declare a tooltip belongs in their frame.
-const tooltipExpected = new Set(
-  specs.filter(s => 'tooltip' in s && s.tooltip === 'expect').map(s => s.name),
-)
 
 // How old the app the figures came from is, printed twice on purpose: once
 // before a sweep that runs for half an hour, so it can be stopped and the build
@@ -183,24 +171,10 @@ export function printSummary(totals: RunTotals) {
       ),
     )
   }
-  const strayTooltips = [...tooltipSeen].filter(
-    ([name, texts]) => texts.length > 0 && !tooltipExpected.has(name),
-  )
-  if (strayTooltips.length > 0) {
-    printReport(
-      `TOOLTIP LEFT IN THE CAPTURE (${strayTooltips.length}) — a hover the actions ended on; park the cursor or set tooltip: 'hide', or tooltip: 'expect' if the figure is about it`,
-      strayTooltips.map(
-        ([name, texts]) =>
-          `• ${name}.png: ${texts.map(t => `"${t}"`).join(', ')}`,
-      ),
-    )
-  }
-  const missingTooltips = [...tooltipSeen].filter(
-    ([name, texts]) => texts.length === 0 && tooltipExpected.has(name),
-  )
+  const missingTooltips = [...tooltipSeen].filter(([, shown]) => !shown)
   if (missingTooltips.length > 0) {
     printReport(
-      `EXPECTED TOOLTIP MISSING (${missingTooltips.length}) — the spec sets tooltip: 'expect' but nothing was on screen`,
+      `EXPECTED TOOLTIP MISSING (${missingTooltips.length}) — the spec sets showsTooltip but nothing was on screen`,
       missingTooltips.map(([name]) => `• ${name}.png`),
     )
   }

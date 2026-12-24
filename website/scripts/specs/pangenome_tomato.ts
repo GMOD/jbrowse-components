@@ -91,7 +91,6 @@ const csrGraphSpec: ScreenshotSpec = {
   readyTimeout: 300000,
   viewportWidth: 1400,
   viewportHeight: GRAPH_HEIGHT + 440,
-  tooltip: 'hide',
   annotations: [
     csrGraphCallout(
       CSR_ARC_NODE,

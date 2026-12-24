@@ -166,7 +166,6 @@ export const msaSpecs: ScreenshotSpec[] = [
     readyTimeout: 300000,
     // the ClinVar key sat on the variants; the caption names the colors
     hideSelectors: ['.msp-background-tasks', '[data-testid="floating-legend"]'],
-    tooltip: 'hide',
     viewportWidth: 2000,
     viewportHeight: 1300,
     annotations: [
@@ -242,7 +241,6 @@ export const msaSpecs: ScreenshotSpec[] = [
         viewportHeight: 700,
       },
     ],
-    tooltip: 'hide',
     viewportHeight: 900,
     readyTimeout: 120000,
   },
@@ -277,7 +275,6 @@ export const msaSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'UniProt - Domains',
     readyTimeout: 120000,
-    tooltip: 'hide',
     viewportHeight: 405,
   },
 ]

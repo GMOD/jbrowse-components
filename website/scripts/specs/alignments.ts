@@ -174,7 +174,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     viewportWidth: 1100,
     viewportHeight: 400,
     readyText: 'ctgA',
-    tooltip: 'hide',
     actions: openTrackSelector(),
   },
 
@@ -327,7 +326,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 120000,
     viewportHeight: 1015,
-    tooltip: 'hide',
   },
 
   // Each strand's band carries its own mismatch coloring. ONT mismatches make
@@ -366,7 +364,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 90000,
     viewportHeight: 690,
-    tooltip: 'hide',
     // The boxes take no `fracY`, so each wraps both bands and both pileups.
     // The pills sit in the track's label row, the only empty strip in frame;
     // above fontSize 15 they spill over the Forward strand divider.
@@ -421,7 +418,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
       tracks: ['volvox_sv_cram'],
     }),
     readyText: 'ctgA',
-    tooltip: 'hide',
     actions: [
       { type: 'rightclick', anchor: CTX_MENU_READ },
       { type: 'waitForText', text: 'Open feature details' },
@@ -482,7 +478,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     viewportWidth: 1100,
     // below 500 the context menu clips at the frame edge
     crop: { x: 0, y: 0, width: 1100, height: 500 },
-    tooltip: 'hide',
     stages: [
       {
         actions: [
@@ -759,7 +754,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'CpG',
     readyTimeout: 60000,
-    tooltip: 'hide',
     viewportWidth: 2000,
     viewportHeight: 890,
     annotations: [
@@ -844,7 +838,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 90000,
     viewportHeight: 550,
-    tooltip: 'hide',
     stages: [
       {
         actions: [
@@ -945,7 +938,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 90000,
     viewportHeight: 565,
-    tooltip: 'hide',
   },
 
   {
@@ -988,7 +980,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     viewportHeight: 600,
     // A `.MuiTooltip-popper` hideSelector hides the hovered button's tooltip
     // from the capture but not from the run's tooltip check.
-    tooltip: 'hide',
     stages: [
       {
         actions: [
@@ -1105,6 +1096,5 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readySelector: displayPainted('pileup-display'),
     readyTimeout: 90000,
     viewportHeight: 890,
-    tooltip: 'hide',
   },
 ]

@@ -56,7 +56,6 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 730,
-    tooltip: 'hide',
   },
   // odgi pav picks this window: all four strains are 29-40% absent in it.
   {
@@ -91,7 +90,6 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 745,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
     // every non-K12 MAF row breaks across mcrBC-hsdRMS, ~4,571-4,590 kb; the
     // pill sits in that empty stretch
@@ -131,7 +129,6 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 450,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
     // No `fracY`, so each box spans all four rows and the grey control rows
     // sit inside it.
@@ -208,7 +205,6 @@ export const pangenomeSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 660,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
   },
 ]

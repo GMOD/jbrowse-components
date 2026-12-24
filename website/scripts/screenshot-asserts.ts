@@ -11,6 +11,7 @@ import path from 'node:path'
 
 import { displayCensusInPage } from '@jbrowse/browser-test-utils'
 
+import { decodeSpecUrl } from '../src/lib/spec-recipe/decode.ts'
 import { debugDir } from './paths.ts'
 
 import type { BrowserScreenshotSpec } from './screenshot-specs.ts'
@@ -41,23 +42,8 @@ function declaredSubviews(views: unknown): DeclaredView[] {
 }
 
 // A share link, an encoded snapshot or a bare config declares no session.
-export function declaredSession(
-  spec: BrowserScreenshotSpec,
-): { views?: unknown } | undefined {
-  if (spec.mode !== 'url') {
-    return undefined
-  }
-  const query = spec.url.slice(spec.url.indexOf('?') + 1)
-  const session = new URLSearchParams(query).get('session')
-  if (!session?.startsWith('spec-')) {
-    return undefined
-  }
-  try {
-    const parsed: unknown = JSON.parse(session.slice('spec-'.length))
-    return typeof parsed === 'object' && parsed !== null ? parsed : undefined
-  } catch {
-    return undefined
-  }
+export function declaredSession(spec: BrowserScreenshotSpec) {
+  return spec.mode === 'url' ? decodeSpecUrl(spec.url)?.spec : undefined
 }
 
 function declaredViews(spec: BrowserScreenshotSpec): DeclaredView[] {

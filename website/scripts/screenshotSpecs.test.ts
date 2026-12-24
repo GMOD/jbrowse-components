@@ -65,21 +65,6 @@ test('a compose part that is a compose declared after it', () => {
   ).toBe('')
 })
 
-test('fields an embedded capture ignores', () => {
-  const found = problem([
-    {
-      mode: 'embedded',
-      name: 'a',
-      viewState: {},
-      tooltip: 'hide',
-      crop: { x: 0, y: 0, width: 1, height: 1 },
-    },
-  ])
-  expect(found).toMatch('embedded specs ignore')
-  expect(found).toMatch('tooltip')
-  expect(found).toMatch('crop')
-})
-
 test('a staged figure draws its top-level annotations over the frames', () => {
   expect(
     problem([

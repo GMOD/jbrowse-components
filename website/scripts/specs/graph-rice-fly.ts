@@ -145,7 +145,6 @@ function locusSpec({
       (genes ? 260 + geneHeight : 250) +
       species.vcfHeight +
       (graphSpan ? graphHeight + 80 : 0),
-    tooltip: 'hide',
     ...(annotations ? { annotations } : {}),
   }
 }
@@ -190,7 +189,6 @@ function riceLanesSpec({
     readyTimeout: 300000,
     viewportWidth: 1400,
     viewportHeight: 240 + laneHeight * (lanes.length + 1),
-    tooltip: 'hide',
     ...(annotations ? { annotations } : {}),
   }
 }
@@ -344,7 +342,6 @@ const sd1RowsSpec: ScreenshotSpec = {
   readyTimeout: 300000,
   viewportWidth: 800,
   viewportHeight: 510,
-  tooltip: 'hide',
   annotations: [
     // in the wedge under the reference, so that no exon is covered
     {
@@ -585,7 +582,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 640,
-    tooltip: 'hide',
   },
   // MY2693, a strain the callset puts without the Cer1, whose contig 12 joins
   // its flanks with no gap: its reads aligned to all of ce11
@@ -622,7 +618,6 @@ export const riceFlyGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 240000,
     viewportWidth: 1000,
     viewportHeight: 690,
-    tooltip: 'hide',
     actions: [{ type: 'waitForAppSettled', timeout: 180000 }, PARK_CURSOR],
   },
 ]

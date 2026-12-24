@@ -45,10 +45,10 @@ async function shoot(
   if (!spec.allowUnsettled) {
     await assertRenderSettled(page, spec)
   }
-  if (spec.tooltip === 'hide') {
-    await hideLingeringTooltip(page)
-  } else {
+  if (spec.showsTooltip) {
     await recordTooltip(page, spec.name)
+  } else {
+    await hideLingeringTooltip(page)
   }
   if (spec.hideSelectors && spec.hideSelectors.length > 0) {
     await page.evaluate(selectors => {

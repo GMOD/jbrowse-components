@@ -478,7 +478,6 @@ function graphContextPartSpecs(): ScreenshotSpec[] {
     viewportWidth: 750,
     // the key sets this; re-measure at the reshoot
     viewportHeight: 572,
-    tooltip: 'hide',
     annotations: [
       ...(
         [
@@ -601,7 +600,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 735,
-    tooltip: 'hide',
     // The MAF's blocks 1340 and 1341 hold K12's 1,299,498-1,300,697 only:
     // every other strain aligns 188 of block 1340's 1,088 bp. 75955 is the
     // tier's 1,199 bp insH21 segment (probe-graph-nodes.ts). Block
@@ -654,7 +652,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 780,
-    tooltip: 'hide',
     // The bar's own anchor is its polyline midpoint, thousands of px off the
     // left edge, so the pointer goes in from the graph's second row label,
     // CFT073's. A `text` anchor finds the MAF lane's label first.
@@ -729,7 +726,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     // re-measure at the reshoot
     viewportHeight: 1090,
-    tooltip: 'hide',
     // s1278 is 5.8 kb of K12 and s2272 CFT073's 8.6 kb allele of it.
     annotations: [
       {
@@ -794,7 +790,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     // enough for the linear view plus the open track menu
     viewportHeight: 670,
-    tooltip: 'hide',
     actions: [
       trackMenuIcon(ECOLI_SEGMENTS_TRACK),
       ...menuCascade(['Display types', 'Graph']),
@@ -853,7 +848,7 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     // the gene and MAF lanes over the 420 graph pane; re-measure at the reshoot
     viewportHeight: 920,
-    // `tooltip: 'hide'` hides only core's BaseTooltip, not the graph's own.
+    // The generator hides core's BaseTooltip, not the graph's own.
     actions: [
       { type: 'delay', ms: 3000 },
       { type: 'hover', anchor: { graphNode: HOVERED_ALLELE } },
@@ -935,7 +930,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     // at 1000 px the gene lane loses the labels the caption reads
     viewportWidth: 1400,
     viewportHeight: 612,
-    tooltip: 'hide',
     annotations: [
       {
         type: 'text',
@@ -974,7 +968,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     viewportWidth: 1000,
     viewportHeight: 580,
-    tooltip: 'hide',
     stages: [
       {
         viewportHeight: 580,
@@ -1078,7 +1071,6 @@ export const ecoliGraphSpecs: ScreenshotSpec[] = [
     viewportWidth: 1000,
     // the force drawing plus the node menu; re-measure at the reshoot
     viewportHeight: 820,
-    tooltip: 'hide',
     stages: [
       {
         // This is also the height stage two ACTS at (a stage resizes after its

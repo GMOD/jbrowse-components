@@ -641,8 +641,7 @@ export const svSpecs: ScreenshotSpec[] = [
     // The feature-details drawer runs to the bottom of any frame, so neither
     // size report can set this; 1075 is where the app frame ends.
     viewportHeight: 1075,
-    // PARK_CURSOR clears the hover wash the display draws; `tooltip: 'hide'`
-    // cannot reach it.
+    // PARK_CURSOR clears the hover wash the display draws.
     actions: [
       {
         type: 'click',
@@ -893,7 +892,6 @@ export const svSpecs: ScreenshotSpec[] = [
     viewportWidth: 1400,
     // Holds the whole grouped track, the "Not split" reads included.
     viewportHeight: 1206,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
     // The section pills anchor on the divider labels with `alignX: 'right'`;
     // `dy` drops each onto its 70 px coverage lane, since a pill centred on the

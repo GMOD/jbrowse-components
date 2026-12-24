@@ -579,7 +579,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyText: '1KGP',
     readyTimeout: 90000,
     viewportHeight: 920,
-    tooltip: 'hide',
   },
 
   {
@@ -614,7 +613,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyTimeout: 90000,
     // below 920 the RefSeq lane clips
     viewportHeight: 920,
-    tooltip: 'hide',
   },
 
   // No RHD highlight: its tint would recolor the genotype and copy-number cells
@@ -626,7 +624,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyText: '1KGP',
     readyTimeout: 300000,
     viewportHeight: 1240,
-    tooltip: 'hide',
     actions: [
       {
         type: 'waitForSelector',
@@ -945,7 +942,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     }),
     readyText: 'SKBR3',
     readyTimeout: 60000,
-    tooltip: 'hide',
     viewportHeight: 820,
     actions: [
       // Depth 56px is the second read row: 45px of coverage, then 8px rows.
@@ -1852,7 +1848,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyText: 'Tools',
     viewportWidth: 1000,
     viewportHeight: 540,
-    tooltip: 'hide',
     actions: openAssemblyManager(),
   },
 
@@ -1863,7 +1858,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyText: 'Tools',
     viewportWidth: 1000,
     viewportHeight: 540,
-    tooltip: 'hide',
     actions: openAssemblyManager(),
   },
 
@@ -1874,7 +1868,6 @@ export const uiSpecs: ScreenshotSpec[] = [
     readyText: 'Tools',
     viewportWidth: 1000,
     viewportHeight: 480,
-    tooltip: 'hide',
     stages: [
       {
         actions: [

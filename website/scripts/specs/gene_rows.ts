@@ -121,7 +121,6 @@ export const geneRowSpecs: ScreenshotSpec[] = STACKS.map(
     readySelector: displaySettled('multiway-synteny-display'),
     viewportWidth,
     viewportHeight,
-    tooltip: 'hide',
     ...(annotations ? { annotations } : {}),
   }),
 )

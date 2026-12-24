@@ -151,7 +151,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportWidth: 1000,
     viewportHeight: 1170,
-    tooltip: 'hide',
     annotations: [
       // the walk file's widest folded loop, 110.9 kb; the leader comes in
       // level, under the array's chip
@@ -199,7 +198,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     viewportHeight: 1010,
     // the card alone, as hprc_abca7_tandem_repeat_alleles crops it
     crop: { x: 1016, y: 48, width: 384, height: 884 },
-    tooltip: 'hide',
     clicksChange: "open the record's Tandem repeat card, by haplotype",
     actions: [
       { type: 'waitForAppSettled', timeout: 120000 },
@@ -254,7 +252,6 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     viewportHeight: 1010,
     // the card alone: the record's view was one 40px row over a blank frame
     crop: { x: 1016, y: 48, width: 384, height: 862 },
-    tooltip: 'hide',
     clicksChange: "open the record's Tandem repeat card",
     actions: [
       { type: 'waitForAppSettled', timeout: 120000 },
@@ -482,6 +479,5 @@ export const hprcGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 180000,
     viewportWidth: 1000,
     viewportHeight: 1065,
-    tooltip: 'hide',
   },
 ]

@@ -5,7 +5,7 @@ export type {
   BaseSpecFields,
   BrowserScreenshotSpec,
   CliSpec,
-  CommonSpecFields,
+  BrowserSpecFields,
   ComposeSpec,
   EmbeddedSpec,
   NotebookSpec,

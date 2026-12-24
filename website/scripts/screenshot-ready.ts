@@ -81,12 +81,17 @@ export async function waitForReady(
     spec.readyText ? textSelector(spec.readyText) : undefined,
     spec.readySelector,
   ].filter((s): s is string => s !== undefined)
-  if ('noSession' in spec && spec.noSession) {
-    await waitForPlainPage(page, spec, readySelectors)
-    return
+  const noSession = 'noSession' in spec && spec.noSession
+  if (noSession && readySelectors.length === 0) {
+    throw new Error(
+      `${spec.name}: a noSession spec needs readyText or readySelector, ` +
+        'which is the only positive signal such a page has',
+    )
   }
   try {
-    await waitForSession(page, { ...sessionExpectations(spec), timeout })
+    if (!noSession) {
+      await waitForSession(page, { ...sessionExpectations(spec), timeout })
+    }
     for (const selector of readySelectors) {
       await waitForVisible(page, selector, { timeout })
     }
@@ -95,29 +100,6 @@ export async function waitForReady(
     throw e
   }
   await waitForSpecFrame(page, spec)
-}
-
-async function waitForPlainPage(
-  page: Page,
-  spec: SessionUrlSpec,
-  readySelectors: string[],
-) {
-  const timeout = readyTimeoutOf(spec)
-  try {
-    if (readySelectors.length === 0) {
-      throw new Error(
-        `${spec.name}: a noSession spec needs readyText or readySelector, ` +
-          'which is the only positive signal such a page has',
-      )
-    }
-    for (const selector of readySelectors) {
-      await waitForVisible(page, selector, { timeout })
-    }
-    await page.waitForNetworkIdle({ idleTime: 500, timeout })
-  } catch (e) {
-    await debugDump(page, spec.name)
-    throw e
-  }
 }
 
 /**
@@ -143,15 +125,13 @@ export async function captureUrl(
   const fullUrl = spec.url.startsWith('http')
     ? spec.url
     : `http://localhost:${port}/${spec.url}`
+  // The session gate says the app is up, so navigation waits on nothing more: a
+  // page streaming track data or building a structure may not go idle for
+  // minutes. A noSession page waits for idle in `waitForSpecFrame`.
   await page.goto(pinRenderer(fullUrl), {
-    waitUntil:
-      spec.waitUntil ??
-      (spec.url.startsWith('http') ? 'domcontentloaded' : 'networkidle0'),
-    // networkidle0 waits out streaming data, so a spec that needs longer to be
-    // ready gets the same room to navigate
-    timeout: Math.max(60000, spec.readyTimeout ?? 0),
+    waitUntil: 'domcontentloaded',
+    timeout: 60000,
   })
-
   await waitForReady(page, spec)
   await markPageAlive(page)
 }

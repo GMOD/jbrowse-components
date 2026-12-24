@@ -44,7 +44,6 @@ export const hprcHaplotypeSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight,
-    tooltip: 'hide',
   })),
   {
     mode: 'url',
@@ -70,6 +69,5 @@ export const hprcHaplotypeSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 884,
-    tooltip: 'hide',
   },
 ]

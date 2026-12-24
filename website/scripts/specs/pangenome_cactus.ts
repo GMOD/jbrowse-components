@@ -65,7 +65,6 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 730,
-    tooltip: 'hide',
   },
 
   // The page's two tracks. The rows name which strain takes each route, which
@@ -113,7 +112,6 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1200,
     viewportHeight: 945,
-    tooltip: 'hide',
   },
 
   // One record per strain's difference (--vcfwave).
@@ -142,7 +140,6 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 575,
-    tooltip: 'hide',
     // in the grey between each row's two bars
     annotations: [
       {
@@ -205,7 +202,6 @@ export const pangenomeCactusSpecs: ScreenshotSpec[] = [
     readyTimeout: 120000,
     viewportWidth: 1000,
     viewportHeight: 615,
-    tooltip: 'hide',
     actions: [PARK_CURSOR],
   },
 ]

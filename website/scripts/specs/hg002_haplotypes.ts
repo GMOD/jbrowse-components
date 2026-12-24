@@ -332,7 +332,6 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
     url: DRIFTED_PANELS,
     viewportHeight: 454,
     // Stacked: two 1400px frames side by side are too wide for the page.
-    tooltip: 'hide',
     hideSelectors: ['[data-testid="floating-legend"]'],
     stages: [
       {
@@ -405,7 +404,6 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
     // MUI drops the ~390 px settings menu below its trigger only while it fits;
     // shorter, it shifts up over the circled button.
     viewportHeight: 560,
-    tooltip: 'hide',
     actions: [
       { type: 'click', selector: '[aria-label="Synteny display settings"]' },
       { type: 'waitForText', text: 'Gridlines' },

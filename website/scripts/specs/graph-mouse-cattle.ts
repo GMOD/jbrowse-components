@@ -63,7 +63,6 @@ function bovineLocusSpec(
     readyTimeout: 300000,
     viewportWidth: 1400,
     viewportHeight,
-    tooltip: 'hide',
   }
 }
 
@@ -203,7 +202,6 @@ export const mouseCattleGraphSpecs: ScreenshotSpec[] = [
     readyTimeout: 300000,
     viewportWidth: 1400,
     viewportHeight: 880,
-    tooltip: 'hide',
     annotations: [
       {
         type: 'text',

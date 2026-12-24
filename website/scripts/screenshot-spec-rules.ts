@@ -58,9 +58,6 @@ export function pageActions(actions: ScreenshotAction[] | undefined) {
 //   missing-file check, which cannot fire after a RENAME: the old part's PNG is
 //   still on disk, so the stack keeps being built from an image nothing renders
 //   any more
-// - the fields an embedded capture ignores (it screenshots the component
-//   element, bypassing the shoot path) do nothing at all when set, and nothing
-//   said so
 // - a field a spec sets that the shape it chose then discards: a frame layout
 //   on a single-frame spec, a side margin on a row, a stage's `readySelector`
 //   when that stage does not navigate. Each reads as a gap that never opened,
@@ -105,23 +102,6 @@ export function validateSpecs(list: ScreenshotSpec[]) {
           )
         }
       }
-    } else if (spec.mode === 'embedded') {
-      const ignored = (
-        [
-          ['annotations', spec.annotations?.length],
-          ['stages', spec.stages?.length],
-          ['crop', spec.crop],
-          ['hideSelectors', spec.hideSelectors?.length],
-          ['tooltip', spec.tooltip],
-        ] as const
-      )
-        .filter(([, set]) => set)
-        .map(([field]) => field)
-      if (ignored.length > 0) {
-        problems.push(
-          `${spec.name}: embedded specs ignore ${ignored.join(', ')} (they screenshot the component element, not the page)`,
-        )
-      }
     }
     if (
       spec.mode === 'url' &&
@@ -133,8 +113,8 @@ export function validateSpecs(list: ScreenshotSpec[]) {
       )
     }
     problems.push(...frameLayoutProblems(spec))
-    if ('stages' in spec && spec.stages?.length) {
-      for (const [s, stage] of spec.stages.entries()) {
+    if (spec.mode === 'url') {
+      for (const [s, stage] of (spec.stages ?? []).entries()) {
         if (stage.readySelector && !stage.url) {
           problems.push(
             `${spec.name} stage ${s}: readySelector without url — only a stage that navigates is readied`,
@@ -147,10 +127,10 @@ export function validateSpecs(list: ScreenshotSpec[]) {
 }
 
 function frameLayoutProblems(spec: ScreenshotSpec) {
-  if (spec.mode === 'cli') {
+  if (spec.mode !== 'compose' && spec.mode !== 'url') {
     return []
   }
-  if (spec.mode !== 'compose' && !spec.stages?.length) {
+  if (spec.mode === 'url' && !spec.stages?.length) {
     const set = (
       ['columns', 'gutter', 'sideMargin', 'labelMargin', 'trim'] as const
     ).filter(field => spec[field] !== undefined)
@@ -271,14 +251,14 @@ export function countRawCallouts(list: ScreenshotSpec[]) {
     }
   }
   for (const spec of list) {
-    if (spec.mode === 'cli') {
+    if (spec.mode !== 'url' && spec.mode !== 'compose') {
       continue
     }
     annotations(spec.name, spec.annotations)
     if (spec.mode === 'compose') {
       continue
     }
-    actions(spec.name, spec.mode === 'url' ? spec.actions : undefined)
+    actions(spec.name, spec.actions)
     for (const [i, stage] of (spec.stages ?? []).entries()) {
       annotations(`${spec.name} stage ${i}`, stage.annotations)
       actions(`${spec.name} stage ${i}`, stage.actions)
@@ -380,7 +360,7 @@ export function countDetachableLabels(list: ScreenshotSpec[]) {
     }
   }
   for (const spec of list) {
-    if (spec.mode === 'cli') {
+    if (spec.mode !== 'url' && spec.mode !== 'compose') {
       continue
     }
     annotations(spec.name, spec.annotations)

@@ -127,7 +127,6 @@ export const paperHprcMinimap2Specs: ScreenshotSpec[] = [
     viewportHeight: 748,
     readySelector: BOTH_SETTLED,
     readyTimeout: 240000,
-    tooltip: 'hide',
     annotations: callouts,
   },
 ]

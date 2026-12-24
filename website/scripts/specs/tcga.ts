@@ -287,9 +287,6 @@ export const tcgaSpecs: ScreenshotSpec[] = [
       ],
     }),
     readySelector: CLUSTERED,
-    // networkidle0 cannot land within puppeteer's 60s navigation timeout while
-    // the 5.7MB BED streams
-    waitUntil: 'domcontentloaded',
     // SwiftShader's passes over the 1104-row canvas take minutes;
     // `--headed` uses the real GPU.
     readyTimeout: 900000,
