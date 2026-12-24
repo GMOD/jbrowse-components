@@ -61,22 +61,35 @@ export async function* indexGenbank({
         attribute => qualifiers.get(qualifierFor(attribute)) ?? [],
       )
       if (key !== 'source' && spans.length > 0 && values.length > 0) {
-        const start = Math.min(...spans.map(s => s.start)) + 1
-        const end = Math.max(...spans.map(s => s.end))
+        const from = Math.min(...spans.map(s => s.start)) + 1
+        const to = Math.max(...spans.map(s => s.end))
         const locusTag = qualifiers.get('locus_tag')?.[0]
-        const id = locusTag ?? qualifiers.get('gene')?.[0] ?? `${key}:${start}`
+        const id = locusTag ?? qualifiers.get('gene')?.[0] ?? `${key}:${from}`
         const sharing = groups.get(id) ?? []
-        const group = locusTag
-          ? sharing[0]
-          : sharing.find(g => start <= g.end + 1 && g.start <= end + 1)
+        // past the origin of a circular record, a CDS is numbered a lap from
+        // the gene it is in
+        const laps = circular ? [0, length, -length] : [0]
+        const beside = sharing
+          .flatMap(group => laps.map(lap => ({ group, lap })))
+          .find(
+            ({ group, lap }) =>
+              from + lap <= group.end + 1 && group.start <= to + lap + 1,
+          )
+        const { group, lap } = beside ?? {
+          group: locusTag ? sharing[0] : undefined,
+          lap: 0,
+        }
         if (group) {
-          group.start = Math.min(group.start, start)
-          group.end = Math.max(group.end, end)
+          group.start = Math.min(group.start, from + lap)
+          group.end = Math.max(group.end, to + lap)
           for (const value of values) {
             group.values.add(value)
           }
         } else {
-          groups.set(id, [...sharing, { start, end, values: new Set(values) }])
+          groups.set(id, [
+            ...sharing,
+            { start: from, end: to, values: new Set(values) },
+          ])
         }
       }
     }
