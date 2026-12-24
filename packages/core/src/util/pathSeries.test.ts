@@ -168,6 +168,19 @@ test('evenly spaced rows break as soon as the frame reaches across no more', () 
   expect(breaks(missing(20), [-10, 10])).toEqual([1])
 })
 
+test.each([30, 60, 600])(
+  'each of many holes in %s evenly spaced rows breaks',
+  n => {
+    // 40 rows' width missing after every 9th row
+    const rows = Array.from({ length: n }, (_, i) =>
+      feature((i + 40 * Math.floor(i / 9)) * 1000),
+    )
+    const holes = Math.floor((n - 1) / 9)
+    expect(breaks(rows, [-1, 1])).toEqual([holes])
+    expect(breaks(rows, [-10, 10])).toEqual([holes])
+  },
+)
+
 test.each(FRAMES)(
   'each series breaks at its own spacing under a frame of %s to %s',
   (...frame) => {

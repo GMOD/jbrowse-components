@@ -481,14 +481,6 @@ export function withRootLane<
     : request
 }
 
-// The bin edge at `bp`, else the next one `toward` picks. A fractional width's
-// edge read back divides to just off a whole number, so a position within a
-// rounding error of an edge is on it.
-function binEdge(bp: number, step: number, toward: (n: number) => number) {
-  const nearest = Math.round(bp / step) * step
-  return Math.abs(nearest - bp) < 1e-3 ? nearest : toward(bp / step) * step
-}
-
 /**
  * A region widened to the edges of the bins of each width in `steps` around
  * it, inside its displayed region: the span whose features fill every bin the
@@ -505,14 +497,14 @@ export function toBinEdges(
       bounds.start,
       Math.min(
         region.start,
-        ...steps.map(step => binEdge(region.start, step, Math.floor)),
+        ...steps.map(step => Math.floor(region.start / step) * step),
       ),
     ),
     end: Math.min(
       bounds.end,
       Math.max(
         region.end,
-        ...steps.map(step => binEdge(region.end, step, Math.ceil)),
+        ...steps.map(step => Math.ceil(region.end / step) * step),
       ),
     ),
   }
@@ -551,7 +543,8 @@ interface PathRequest {
   }[]
 }
 
-// What decides layer `i`'s rows and series, and so how far apart they stand.
+// What decides layer `i`'s rows and series, and so how far apart they stand;
+// where its line breaks does not.
 function rowsOf(request: PathRequest, i: number) {
   const { adapterConfig, transform, facet, layers } = request
   const layer = layers[i]
@@ -560,7 +553,7 @@ function rowsOf(request: PathRequest, i: number) {
     transform,
     facet,
     steps: layer?.transform,
-    path: layer?.path,
+    by: layer?.path?.by,
     row: layer?.encoding.row,
   }
 }
@@ -623,29 +616,4 @@ export function drawnBinSteps(
       ),
     ),
   ]
-}
-
-/**
- * The regions a fetch loads: each widened, inside its displayed region, as far
- * as a bin of every width in `steps` reaches, so a pan across a bin wider than
- * the view refetches nothing.
- */
-export function binnedFetchRegions<
-  N extends { region: Region; displayedRegionIndex: number },
->(needed: N[], steps: readonly number[], displayedRegions: readonly Region[]) {
-  return needed.map(n => {
-    const widened = steps.map(step =>
-      toBinEdges(n.region, [step], displayedRegions[n.displayedRegionIndex]!),
-    )
-    return widened.length > 0
-      ? {
-          ...n,
-          region: {
-            ...n.region,
-            start: Math.max(...widened.map(w => w.start)),
-            end: Math.min(...widened.map(w => w.end)),
-          },
-        }
-      : n
-  })
 }

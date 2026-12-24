@@ -84,7 +84,6 @@ import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
 import { markPlotSettingsOf } from './markPlot.ts'
 import { markProblems, problemText } from './markProblems.ts'
 import {
-  binnedFetchRegions,
   drawnBinSteps,
   holdsWholeBins,
   padRegion,
@@ -1401,10 +1400,11 @@ export function stateModelFactory(
       .actions(self => ({
         /**
          * #action
-         * Fetch each needed region widened by the bins a shared step or a mark
-         * drawing at this zoom cuts (`binnedFetchRegions`). The worker reads
-         * past the span a region loads as, out to the edges of every such bin
-         * (`toBinEdges`) and, under a line, by the frame its `window` spans in
+         * Fetch each needed region widened to the edges of every bin a shared
+         * step or a mark drawing at this zoom cuts (`toBinEdges`), so a pan
+         * across a bin wider than the view refetches nothing. The worker reads
+         * past the span a region loads as, out to the edges of the bins that
+         * span touches and, under a line, by the frame its `window` spans in
          * the rows the region holds (`windowPadBp`), so a bin or a frame the
          * read cuts stands outside it. The pad is read here and never through
          * `rpcProps`, so it refetches nothing.
@@ -1413,15 +1413,19 @@ export function stateModelFactory(
           const { byteLimit, opts, ...request } = self.fetchArgs()
           const { visible } = self.markView
           const binSteps = drawnBinSteps(request, visible)
-          const regions = binnedFetchRegions(
-            needed,
-            binSteps,
-            self.host.displayedRegions,
-          )
+          const { displayedRegions } = self.host
+          const regions = needed.map(n => ({
+            ...n,
+            region: toBinEdges(
+              n.region,
+              binSteps,
+              displayedRegions[n.displayedRegionIndex]!,
+            ),
+          }))
           const payloads = self.featurePayloads
           const reads = new Map(
             regions.map(({ region, displayedRegionIndex }) => {
-              const bounds = self.host.displayedRegions[displayedRegionIndex]!
+              const bounds = displayedRegions[displayedRegionIndex]!
               const held = payloads.get(displayedRegionIndex)
               // Rows held from another zoom tier are spaced as that tier is.
               const pad =

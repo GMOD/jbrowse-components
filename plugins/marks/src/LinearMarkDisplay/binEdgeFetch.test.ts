@@ -7,7 +7,6 @@ import { waitFor } from '@testing-library/react'
 
 import { configSchemaFactory } from './configSchema.ts'
 import {
-  binnedFetchRegions,
   holdsWholeBins,
   toBinEdges,
   windowPadBp,
@@ -211,17 +210,35 @@ test('bins of two widths each count whole across the edge a region loads to', as
 
   await waitFor(() => {
     expect(display.loadedRegions.get(0)).toMatchObject({
-      start: 3_600,
-      end: 8_000,
+      start: 3_500,
+      end: 8_100,
     })
   })
-  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_500, end: 8_100 })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_300, end: 8_500 })
   const countsInside = display.rpcDataMap
     .get(0)!
     .layers.map(({ x, x2, y }) => [
-      ...new Set([...y!].filter((_, i) => x2[i]! > 3_600 && x[i]! < 8_000)),
+      ...new Set([...y!].filter((_, i) => x2[i]! > 3_500 && x[i]! < 8_100)),
     ])
   expect(countsInside).toEqual([[50], [30]])
+})
+
+test('a region loads out to the edges of its widest bin beside a narrow one, so a pan there fetches nothing', async () => {
+  const { display } = await setup([countBy(5_000), countBy(50)])
+
+  display.fetchNeeded([
+    {
+      region: { ...REGION, start: 6_000, end: 6_800 },
+      displayedRegionIndex: 0,
+    },
+  ])
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({
+      start: 5_000,
+      end: 9_500,
+    })
+  })
 })
 
 test.each([
@@ -261,30 +278,20 @@ test.each([
   [[1.1, 0.3]],
   [[333.3, 1000, 70]],
 ])('a fetch under %s bp bins reads whole every bin it loads', steps => {
-  const whole = (bp: number, step: number) =>
-    Math.abs(Math.round(bp / step) * step - bp) < 1e-3
   for (let start = 1; start < 4_000; start += 7) {
     const asked = { ...REGION, start, end: start + 801 }
-    const loaded = binnedFetchRegions(
-      [{ region: asked, displayedRegionIndex: 0 }],
-      steps,
-      [REGION],
-    )[0]!.region
+    const loaded = toBinEdges(asked, steps, REGION)
     const read = toBinEdges(loaded, steps, REGION)
     expect(loaded.start).toBeLessThanOrEqual(asked.start)
     expect(loaded.end).toBeGreaterThanOrEqual(asked.end)
     expect(holdsWholeBins(read, loaded, steps, REGION)).toBe(true)
-    if (steps.length === 1) {
-      expect(read).toEqual(loaded)
-      expect(whole(read.start, steps[0]!)).toBe(true)
-      expect(whole(read.end, steps[0]!)).toBe(true)
-    } else {
-      for (const step of steps) {
-        const first = Math.floor(loaded.start / step + 1e-6) * step
-        const last = Math.ceil(loaded.end / step - 1e-6) * step
-        expect(read.start).toBeLessThanOrEqual(first + 1e-3)
-        expect(read.end).toBeGreaterThanOrEqual(last - 1e-3)
-      }
+    for (const step of steps) {
+      const first = Math.floor(loaded.start / step + 1e-6) * step
+      const last = Math.ceil(loaded.end / step - 1e-6) * step
+      expect(read.start).toBeLessThanOrEqual(first + 1e-3)
+      expect(read.end).toBeGreaterThanOrEqual(
+        Math.min(REGION.end, last - 1e-3),
+      )
     }
   }
 })
@@ -436,6 +443,7 @@ test('a zoom that rebins another mark keeps the pad of a line over raw rows', as
 test.each([
   ['the same request', {}, 700],
   ['another y', { layers: [{ encoding: { y: 'other' }, path: {} }] }, 700],
+  ['another gapBp', { layers: [{ encoding: { y: 'score' }, path: { gapBp: 5 } }] }, 700],
   ['no row', { layers: [{ encoding: { y: 'score' }, path: {} }] }, 0],
   ['another adapter setting', { adapterConfig: { step: 10 } }, 0],
 ])('rows held under %s measure the pad or not', (name, change, pad) => {

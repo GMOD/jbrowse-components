@@ -84,13 +84,11 @@ function frameSpanBp(
   return n === 0 ? undefined : spans.subarray(0, n).sort()[n >> 1]
 }
 
-// A gap is rarer among a series' spacings than one a frame, or than one in
-// this many under a narrower frame.
-const SPACINGS_A_GAP = 20
-// Fewer spacings than this say nothing about which of them is a gap.
-const MIN_SPACINGS = 6
+// One in this many of a series' spacings may be a gap; the rest are its usual
+// ones, so fewer than this many say nothing about which of them is.
+const SPACINGS_A_GAP = 5
 // How many times the spread of the usual spacings a gap stands past them.
-const SPREADS_TO_A_GAP = 6
+const SPREADS_TO_A_GAP = 18
 
 /**
  * The stretch past which one series breaks: further than its frame reaches at
@@ -104,11 +102,7 @@ function seriesGapBp(spacings: Float64Array, rows: number) {
   if (tied === -1) {
     return Infinity
   }
-  const apart = spacings.length - tied
-  const gaps = Math.min(
-    Math.ceil(apart / Math.max(rows, SPACINGS_A_GAP)),
-    Math.floor(apart / MIN_SPACINGS),
-  )
+  const gaps = Math.floor((spacings.length - tied) / SPACINGS_A_GAP)
   const usual = spacings.subarray(0, spacings.length - gaps)
   const widest = usual.at(-1)!
   const mean = usual.reduce((sum, d) => sum + d, 0) / usual.length
