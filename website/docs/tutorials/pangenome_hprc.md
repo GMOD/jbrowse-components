@@ -249,8 +249,9 @@ care:
   which 87 of the 464 haplotypes have.
 - **Names of near-identical copies are a best guess.** The transcripts of _SMN1_
   and _SMN2_ differ by two bases. Copies that match several alike take the first
-  name: every _AMY1_ copy on a haplotype is labelled _AMY1A_, and only the
-  GRCh38 row has _AMY1B_ and _AMY1C_.
+  name: in a drawing of your own, every _AMY1_ copy on a haplotype is labelled
+  _AMY1A_, and only the GRCh38 row has _AMY1B_ and _AMY1C_. The figure above
+  calls them all _AMY1_.
 - **A deletion in an antibody gene cluster can be the cell line's.** Nearly
   every assembly comes from a
   [B-cell line](https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/sample/hprc_release2_sample_metadata.csv),

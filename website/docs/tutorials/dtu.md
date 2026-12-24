@@ -18,7 +18,8 @@ _ATP5F1C_, where muscle skips an exon that liver includes.
 ## Prerequisites
 
 - JBrowse [Desktop](/docs/quickstart_desktop), which opens a local file by path,
-  or [Web](/docs/quickstart_web), which opens one through **Add track**
+  or [Web](/docs/quickstart_web), which opens one through **File → Open
+  track...**
 - `curl`
 - `python3`
 - htslib (`bgzip`, `tabix`)
@@ -137,7 +138,8 @@ the release on each file's page as its genome annotation (`V29` here).
 
 This code reads the `isoform_id`, `regular_FDR` and `dIF` columns of
 `results.tsv`. It calls a transcript at FDR < 0.05 and |ΔIF| > 0.1, and adds the
-numbers to the attribute column:
+numbers to the attribute column. It has no expression cutoff, so check the TPM
+of a called gene: a fraction can swing widely on a handful of reads.
 
 <!-- from: scripts/build_dtu_demo.sh -->
 

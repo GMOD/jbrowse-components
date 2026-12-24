@@ -111,8 +111,8 @@ Type `axolotl` into the site's search box, open `GCF_040938575.1`, and type
 <Figure src="/img/genomes_basics/genark_axolotl.png" caption="Axolotl TP53, found by its symbol." />
 
 Most species have fewer tracks than human. Where an assembly is listed twice,
-pick the `GCF_` accession, which has NCBI's RefSeq genes. The `GCA_` one lacks
-them.
+pick the `GCF_` accession, which has NCBI's RefSeq genes and finds them by name.
+A `GCA_` one usually takes only coordinates.
 
 ## See also
 

@@ -83,8 +83,8 @@ minimap2 -c -x asm20 --eqx K12.fa IAI39.fa > K12_vs_IAI39.paf
 
 ## Load the assemblies and the alignment
 
-Compress and index each FASTA, here K-12 and then IAI39. Its sequence names have
-to be the ones in the PAF:
+Compress and index each FASTA and add it as an assembly, first K-12 and then
+IAI39. The sequence names have to be the ones in the PAF:
 
 ```bash
 # -k keeps the plain FASTA, which a later step reads
