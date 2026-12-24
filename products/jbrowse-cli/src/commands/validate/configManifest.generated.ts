@@ -7795,6 +7795,10 @@ export const configManifest: ConfigManifest = {
                   ],
                   "schema": "RowColorScale",
                   "writes": "members"
+                },
+                {
+                  "name": "colors",
+                  "type": "Map<string, string>"
                 }
               ],
               "schema": "RowColor",
@@ -8795,6 +8799,10 @@ export const configManifest: ConfigManifest = {
                   ],
                   "schema": "RowColorScale",
                   "writes": "members"
+                },
+                {
+                  "name": "colors",
+                  "type": "Map<string, string>"
                 }
               ],
               "schema": "RowColor",
@@ -9524,6 +9532,10 @@ export const configManifest: ConfigManifest = {
                   ],
                   "schema": "RowColorScale",
                   "writes": "members"
+                },
+                {
+                  "name": "colors",
+                  "type": "Map<string, string>"
                 }
               ],
               "schema": "RowColor",
@@ -10938,6 +10950,10 @@ export const configManifest: ConfigManifest = {
                   ],
                   "schema": "RowColorScale",
                   "writes": "members"
+                },
+                {
+                  "name": "colors",
+                  "type": "Map<string, string>"
                 }
               ],
               "schema": "RowColor",
@@ -12044,6 +12060,10 @@ export const configManifest: ConfigManifest = {
                   ],
                   "schema": "RowColorScale",
                   "writes": "members"
+                },
+                {
+                  "name": "colors",
+                  "type": "Map<string, string>"
                 }
               ],
               "schema": "RowColor",
@@ -13162,6 +13182,10 @@ export const configManifest: ConfigManifest = {
                   ],
                   "schema": "RowColorScale",
                   "writes": "members"
+                },
+                {
+                  "name": "colors",
+                  "type": "Map<string, string>"
                 }
               ],
               "schema": "RowColor",

@@ -20,7 +20,9 @@ own value. Overlaid rows, as in a wiggle overlay, each take a palette color
 labels identify them. A `scale.unknown` color goes to every row instead,
 and `''` to none. Under `name` a row's own color from its file wins over
 both. A color pinned on one row is `rows.colors`, which wins over this, so
-under `name` this takes no `scale.domain`. A string is the field.
+under `name` this takes no `scale.domain` and no `colors`. A string is the
+field. `domain` and `range` are the palette its author designed; `colors`
+changes one value and leaves the rest, the key's order included, as they are.
 
 Each display paints a row's color on the element that identifies a row: the
 quantitative display's plot, or the tint beside its label while a score
@@ -79,3 +81,4 @@ A setting written to it replaces it whole: a member left out returns to its defa
 | <span id="slot-scale">**scale**</span><br>[RowColorScale sub-schema](#slot-scaleunknown) | Which color each value of the field takes. Under `name` it takes no `domain`: a row's own color is `rows.colors`. |
 | <span id="slot-scaledomain">**scale.domain**</span><br>[`stringArray`](/docs/config_guides/slot_types#stringarray) of strings or numbers = <code>[]</code> | The field's values that get a color, in order; none under `name`. |
 | <span id="slot-scalerange">**scale.range**</span><br>[`colorArray`](/docs/config_guides/slot_types#colorarray) = <code>[]</code> | The CSS color each value in `domain` takes, in the same order; past them, the palette colors the other values take. |
+| <span id="slot-colors">**colors**</span><br>[`stringMap`](/docs/config_guides/slot_types#stringmap) = <code>{}</code> | The color of one value, by value, over what `scale` gives it, as `rows.colors` is one row's; every other value keeps its color. The arrangement drawer's value swatches write it. None under `name`. |

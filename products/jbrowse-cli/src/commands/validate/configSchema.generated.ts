@@ -12796,7 +12796,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     },
     "RowColor": {
       "title": "RowColor",
-      "x-meaning": "the rows colored by an attribute, 'population' or { field, scale }; a color pinned on a row by name is rows.colors, { HG002: 'red' }",
+      "x-meaning": "the rows colored by an attribute, 'population' or { field, scale, colors }; a color pinned on a row by name is rows.colors, { HG002: 'red' }",
       "anyOf": [
         {
           "description": "Shorthand for \`{ \\"field\\": ... }\`.",
@@ -12852,7 +12852,45 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   }
                 }
               },
-              "errorMessage": "under field name a row's own color is rows.colors, the map beside rows.color, so scale.domain pairs only an attribute's values"
+              "errorMessage": "under field name a row's own color is rows.colors, the map beside rows.color, so scale.domain and colors take only an attribute's values"
+            },
+            {
+              "x-requirement": {
+                "id": "row-colors-by-name",
+                "slot": "colors"
+              },
+              "if": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "enum": [
+                      "name",
+                      ""
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "colors"
+                  ],
+                  "properties": {
+                    "colors": {
+                      "not": {
+                        "enum": [
+                          null,
+                          "",
+                          [],
+                          {}
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "errorMessage": "under field name a row's own color is rows.colors, the map beside rows.color, so scale.domain and colors take only an attribute's values"
             }
           ],
           "x-closed": true,
@@ -12873,6 +12911,18 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               },
               "else": {
                 "$ref": "#/$defs/RowColorScale"
+              }
+            },
+            "colors": {
+              "description": "a color set on one value of the field, { EUR: 'red' }, over the color scale gives it, moving and recoloring no other value; none under name, where a row's own color is rows.colors.",
+              "if": {
+                "type": "null"
+              },
+              "else": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
               }
             }
           },

@@ -2674,6 +2674,7 @@ field: string = "name"
 scale.domain: list of (string or number)
 scale.range: list of color
 scale.unknown: color
+colors: map of string
 ```
 
 ### RowPredicate
