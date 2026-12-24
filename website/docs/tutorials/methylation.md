@@ -30,6 +30,11 @@ one person's reads show both states, here in the reference individual HG002.
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,whatshap -->
 
 ```bash
+# Debian/Ubuntu
+sudo apt install samtools tabix
+# or conda, which has every tool above
+conda install -c bioconda -c conda-forge samtools htslib
+# any platform
 pip install whatshap
 ```
 
