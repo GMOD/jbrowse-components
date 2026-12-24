@@ -12,10 +12,11 @@ tutorial_subcategory: Other species
 
 Most dogs have extra copies of _AMY2B_, the gene for the pancreatic enzyme that
 digests starch, and wolves have one on each chromosome (Axelsson et al. 2013).
-The copies stand in a row and are nearly identical, so short reads stack up on
-one place and show the copies only as depth. In an assembly each copy has its
-own place, and we can count the genes. A count can still be wrong, and we look
-at how to tell, at `chr6:47,361,678-47,478,786` of the reference canFam4.
+The copies stand in a row and are nearly identical, so short reads show them
+only as extra depth over one gene.
+
+In an assembly each copy has its own place, so we can count the genes. We do so
+at `chr6:47,361,678-47,478,786` of the reference canFam4.
 
 <Figure caption="AMY2B in six dog and wolf assemblies. Orange is the repeat that holds the gene and gray the sequence on either side, each joined to the row above." src="/img/pangenome/dog_rows_amy2b.png" />
 
@@ -37,12 +38,15 @@ conda install -c bioconda -c conda-forge samtools minimap2 python
 
 ## The data
 
-The haplotypes are the 25 of the
+The page uses the 25 haplotypes of the
 [dog pangenome graph](https://genomes.jbrowse.org/pangenomes/dog/) on
-genomes.jbrowse.org: 16 dogs, two wolves and two dingoes, five of them with both
-haplotypes assembled. The reference is canFam4, a German Shepherd. You don't
-need the files to follow the page, and the build script reads the stretch it
-needs of each from GenBank.
+genomes.jbrowse.org:
+
+- They come from 16 dogs, two wolves and two dingoes, five of them with both
+  haplotypes assembled.
+- The reference is canFam4, a German Shepherd.
+- You don't need the files to follow the page. The build script reads only the
+  stretch it needs of each from GenBank.
 
 | What it is                                        | File                                                                                                                                                                                                                   |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,30 +62,28 @@ animal**. All rows start at the same place and share one scale. They are sorted
 by copy number, and not by ancestry.
 
 - **An orange bar** is one copy of the repeat that holds _AMY2B_, 14.9 kb long.
-  The bars are drawn 120 bp short at each end so that neighbors do not touch.
-- **Each gene** is found by aligning canFam4's _AMY2B_ to that copy. NCBI calls
-  the gene LOC607460 on canFam4.
-- **A pale ribbon** compares a row with the row above it. It is orange between
-  two copies of the repeat, and gray between the sequence on either side.
+  It is drawn 120 bp short at each end so that neighbors do not touch.
+- **Each gene** is found by aligning canFam4's _AMY2B_, which NCBI calls
+  LOC607460, to that copy.
+- **A pale ribbon** joins a row to the row above it: orange between two copies
+  of the repeat, gray between the sequence on either side.
 - **A ribbon that widens** goes from the last copy in one row to all the further
-  copies in the row below. The copies match each other about equally, so the
-  ribbons do not show which copies were added.
-- **[rev]** marks a contig that runs the other way, the Mexican wolf's. Its row
+  copies below. The copies match each other about equally, so it does not show
+  which ones were added.
+- **[rev]** marks the Mexican wolf's contig, which runs the other way. Its row
   is turned round to match canFam4's.
 
-Count the orange bars: one in canFam4 and the Mexican wolf, two in the Basenji,
-three in the beagle, four in the Labrador of the assembly ROS_Cfam_1.0 and six
-in Alfie, another Labrador. These are the copies in each assembly, on one of the
-animal's two chromosomes, and [the count can be too low](#collapsed).
+Count the orange bars, from one in canFam4 to six in Alfie, a Labrador. The
+other Labrador is the assembly ROS_Cfam_1.0.
 
-A drawn copy need not be a working gene. In ROS_Cfam_1.0 the fourth copy's
-reading frame is broken by three small insertions. They are probably sequencing
-errors, since all four copies in this assembly have 17 to 37 small insertions
-and deletions against canFam4, and the other dogs' copies in the figure have at
-most 6.
-
-A dog has two of chromosome 6, so its copy number is the sum of two haplotypes.
-Alfie's other haplotype has four, which makes ten.
+- **These are copies on one chromosome.** A dog has two of chromosome 6, so its
+  copy number is the sum of two haplotypes. Alfie's other haplotype has four,
+  which makes ten.
+- **[The count can be too low](#collapsed)** where the assembly is wrong.
+- **A drawn copy need not be a working gene.** In ROS_Cfam_1.0, three small
+  insertions break the fourth copy's reading frame. They are probably sequencing
+  errors: this assembly's copies each have 17 to 37 small insertions and
+  deletions against canFam4, and the other dogs' in the figure at most 6.
 
 ## Check a count against the row's length {#length}
 
@@ -103,15 +105,14 @@ kb, and most rows do agree:
 | Labrador Alfie (the other)                                                   | 129.2 kb         | 6                    | 6                   |
 
 The cattle dog's other haplotype is left out, because its three copies are in
-two places about 1 Mb apart. Three of the rows show why the genes, and not the
-length, are the thing to count:
+two places about 1 Mb apart. Three rows show why to count genes and not length:
 
-- **The Greenland wolf**, which is not in the figure, is 5.5 kb longer than
-  canFam4 and has no second gene. The extra sequence lies beside the gene and is
-  not a copy of it.
-- **The Great Dane** is as long as canFam4 and has no gene. Its assembly has 19
-  kb of unknown bases (N) there, so the gene is missing from the assembly, which
-  says nothing about the dog.
+- **The Greenland wolf** (not in the figure) is 5.5 kb longer than canFam4 but
+  has no second gene. The extra sequence lies beside the gene and is not a copy
+  of it.
+- **The Great Dane** is about as long as canFam4 and has no gene. Its assembly
+  has 19 kb of unknown bases (N) there, so the gene is missing from the assembly
+  and may not be missing from the dog.
 - **The mixed breed** has five whole genes and part of a sixth, which ends at a
   gap in the assembly.
 
@@ -137,28 +138,29 @@ python3 assembly_gene_rows.py --list chr6:47,355,000-47,410,000 dog1.fa dog2.fa 
 
 ## Ask whether the assembly holds every copy {#collapsed}
 
-An assembler can merge copies this alike, or stop among them. Besides the Great
-Dane, four haplotypes in the table have a gap in the repeat: the Cairn terrier,
-Yella and the mixed breed just past their last _AMY2B_, and one Bernese where
-the repeat starts. Their counts are the fewest the haplotype can have.
+An assembler can merge copies this alike, or stop among them. Check three things
+before you trust a count:
 
-A row with no gap can also be short. The Basenji, China, has two copies in the
-assembly, but each has almost three times the read depth of single-copy
-sequence, about six copies in all (Edwards et al. 2021). A row also shows one
-haplotype only. Tasha, the boxer, has one _AMY2B_ in the assembly and 12 in the
-genome by read depth, spread over three versions of the locus. At least one of
-the three has a single copy, so the row may be right for that one (Jagannathan
-et al. 2021).
+- **Gaps.** Besides the Great Dane, four haplotypes in the table have a gap in
+  the repeat: the Cairn terrier, Yella and the mixed breed just past their last
+  whole _AMY2B_, and one Bernese where the repeat starts. Their counts are the
+  fewest the haplotype can have.
+- **Read depth.** The Basenji, China, has two copies in the assembly and no gap.
+  Each has almost three times the depth of single-copy sequence, about six
+  copies in all (Edwards et al. 2021).
+- **Known copy numbers.** German Shepherds had 15.8 copies per dog on average,
+  by digital PCR (Arendt et al. 2014), and canFam4, a German Shepherd, has one.
+  The low counts for wolves and dingoes do fit: 49 of 51 wolves and 22 of 25
+  dingoes had two in all, as one per chromosome gives (Arendt et al. 2016).
 
-Known copy numbers for a breed are a check too. German Shepherds had 15.8 copies
-per dog on average, by digital PCR (Arendt et al. 2014), and canFam4, a German
-Shepherd, has one. The low counts for dingoes and wolves do fit: 49 of 51 wolves
-and 22 of 25 dingoes had two copies in all, as one per chromosome gives (Arendt
-et al. 2016).
+A low count can also be right for the one haplotype in the row. Tasha, the
+boxer, has one _AMY2B_ in the assembly and 12 in the genome by read depth,
+spread over three versions of the locus. At least one version has a single copy
+(Jagannathan et al. 2021).
 
-To count copies in one dog, take the depth of its reads over the gene against
-the depth beside it. [](/docs/tutorials/population_cnv) shows copy numbers
-counted from depth in human genomes, and how to
+To count copies in one dog, compare the depth of its reads over the gene with
+the depth beside it. [](/docs/tutorials/population_cnv) does this for human
+genomes, and shows how to
 [count them in your own](/docs/tutorials/population_cnv#your-own-samples).
 
 ## Find a copy far from the gene {#fgf4}
@@ -167,17 +169,18 @@ Not every extra copy stands beside the first. Dachshunds, corgis and basset
 hounds have short legs from a copy of _FGF4_ inserted elsewhere on chromosome
 18, 28 Mb from the gene itself (Parker et al. 2009).
 
-Open the track selector with the button at the top left of the view. Untick
-**AMY2B copies on one chromosome of each animal**, because a track draws nothing
-away from its own genes, and tick **FGF4 on chromosome 18, one assembly per
-row**. Then type `chr18:20,719,000-20,731,878` in the location box.
+1. Open the track selector with the button at the top left of the view.
+2. Untick **AMY2B copies on one chromosome of each animal**, because a track
+   draws nothing away from its own genes.
+3. Tick **FGF4 on chromosome 18, one assembly per row**.
+4. Type `chr18:20,719,000-20,731,878` in the location box.
 
 <Figure caption="The site of the FGF4 copy on chromosome 18, in canFam4, a Cairn terrier and a Labrador. The copy is one unbroken block." src="/img/pangenome/dog_rows_fgf4_18.png" />
 
 The Cairn terrier has 2.7 kb that the rows above and below it lack, with _FGF4_
-inside. The gene has three exons where it normally sits, at `chr18:48,869,443`,
-and here it is one block, because the copy was made from the gene's spliced
-mRNA. Of the 25 haplotypes, the mixed breed is the only other one with it.
+inside. The gene has three exons where it normally sits, at `chr18:48,869,443`.
+Here it is one block, because the copy was made from the gene's spliced mRNA. Of
+the 25 haplotypes, only the mixed breed also has it.
 
 A second such copy, on chromosome 12, goes with short legs and disc disease
 (Brown et al. 2017). To see it, swap tracks again, to **FGF4 on chromosome 12,
@@ -188,13 +191,15 @@ it.
 
 The [dog graph page](https://genomes.jbrowse.org/pangenomes/dog/) draws the same
 haplotypes as a pangenome graph, and its examples include these three loci. It
-groups haplotypes by how their sequence differs from canFam4, not by gene. At
-[_AMY2B_](https://genomes.jbrowse.org/pangenomes/dog/?region=chr6%3A47%2C370%2C000-47%2C402%2C000)
-a graph can write extra copies as an insertion, or as part of the gene replaced
-by something longer, which looks like a loss. The page leaves four haplotypes
-out here, the Great Dane among them, and its **Method** fold says so. Take copy
-numbers from the rows here. A single insertion, such as either _FGF4_ copy,
-reads the same in both.
+groups haplotypes by how their sequence differs from canFam4, not by gene.
+
+- **Take _AMY2B_ copy numbers from the rows here.** At
+  [_AMY2B_](https://genomes.jbrowse.org/pangenomes/dog/?region=chr6%3A47%2C370%2C000-47%2C402%2C000)
+  a graph can write extra copies as an insertion, or as part of the gene
+  replaced by something longer, which looks like a loss.
+- **Four haplotypes are left out at _AMY2B_**, the Great Dane among them. The
+  page's **Method** fold gives the number.
+- **A single insertion**, such as either _FGF4_ copy, reads the same in both.
 
 The page's **Open in JBrowse** button opens the graph, and its **Files** fold
 lists the files behind it. To load a graph like it in your own JBrowse, see
