@@ -53,6 +53,7 @@ your own.
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Col-0's consensus annotation (one per accession, by id) | [genes_v05_6909.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz)   |
 | Sq-1's, accession 6966                                  | [genes_v05_6966.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz)   |
+| Nyl-7's, accession 6069                                 | [genes_v05_6069.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6069.gff.gz)   |
 | Tnz-1's, accession 10024                                | [genes_v05_10024.gff.gz](https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10024.gff.gz) |
 
 ## Join the annotations on their gene ids
@@ -65,11 +66,18 @@ annotation gave it in every accession:
 6909_Chr1  Consensus  gene  4148358  4151027  .  +  .  ID=AT1Gr10000615;Name=AT1G12220
 ```
 
-The consensus annotation reconciles the accessions' gene models by majority
-vote, so a gene one pipeline split or missed still has one id; for assemblies of
-your own, lifting one annotation onto each with
-[Liftoff](https://github.com/agshumate/Liftoff) does the same for the genes that
-annotation has, and leaves out a gene the annotated genome lacks.
+Where the accessions' gene models disagreed, the authors settled them by
+majority vote. For assemblies of your own,
+[Liftoff](https://github.com/agshumate/Liftoff) copies one annotation onto each
+and keeps its ids. A gene that annotation lacks is then missing from the table.
+
+Download the four annotations, about 2.6 MB each:
+
+```bash
+for id in 6909 6966 6069 10024; do
+  curl -fO "https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_$id.gff.gz"
+done
+```
 
 `orthologs2jbrowse pangenes` takes one `name=GFF3` per genome:
 
@@ -79,7 +87,7 @@ annotation has, and leaves out a gene the annotated genome lacks.
 # stdout lists the table's genome columns in order
 orthologs2jbrowse pangenes --anchor Col-0.6909 --key ID -o pangenes.blocks \
   Col-0.6909=genes_v05_6909.gff.gz Sq-1=genes_v05_6966.gff.gz \
-  Tnz-1=genes_v05_10024.gff.gz >columns.txt
+  Nyl-7=genes_v05_6069.gff.gz Tnz-1=genes_v05_10024.gff.gz >columns.txt
 ```
 
 It writes:
@@ -90,8 +98,12 @@ It writes:
 - `<name>.bed`, placing each genome's genes by id
 - `<name>.pangenes.gff3`, each GFF3 with `presence=` and `pangene=` added to its
   gene lines, `private` for a gene in that genome alone
-- `pangenes.pav.bed`, a line per anchor gene per genome, with a `sample` and a
-  `state` of `present` or `absent`
+- `pangenes.pav.bed`, the presence/absence matrix: a line per anchor gene per
+  genome, with a `sample` and a `state` of `present` or `absent`. A gene the
+  anchor lacks is not in it.
+
+The classes count only the genomes you join. _RPS5_ is `dispensable` among these
+four because Nyl-7 lacks it; without Nyl-7 it would be `core`.
 
 Compress the table and index the matrix:
 
@@ -112,11 +124,24 @@ gzip *.bed
 
 ## Load the gene tracks and the pan-gene table
 
-Each genome is an assembly named as in the command above, such as
-`jbrowse add-assembly sq1.fa.gz --name Sq-1 --load copy`. The 1001G+ files name
-Col-0's chromosomes `6909_Chr1` to `6909_Chr5`; the build script loads them as
-`Chr1` to `Chr5` with the prefixed names as aliases. We'll load each accession's
-annotated GFF3 as a gene track colored by its `pangene` attribute, here Col-0's:
+Add each genome as an assembly, named as in the command above. The files call
+Col-0's chromosomes `6909_Chr1` to `6909_Chr5`, so an alias file lets you type
+`Chr1`:
+
+```bash
+assemblies=https://1001genomes.org/data/1001Gp/27genomes/releases/current/assemblies
+for genome in 6909:Col-0.6909 6966:Sq-1 6069:Nyl-7 10024:Tnz-1; do
+  id=${genome%%:*} name=${genome##*:}
+  fasta="$assemblies/$id.scaffolds_corrected.v2.1.fasta.gz"
+  # each line pairs a name in the FASTA with its alias: 6909_Chr1, Chr1
+  curl -f "$fasta.fai" | awk '{ print $1 "\t" substr($1, index($1, "_") + 1) }' >"$name.aliases.txt"
+  # the sequence is read from its URL
+  jbrowse add-assembly "$fasta" --name "$name" --refNameAliases "$name.aliases.txt"
+done
+```
+
+Load each accession's annotated GFF3 as a gene track colored by its `pangene`
+attribute, here Col-0's:
 
 ```json addtrack
 {
@@ -157,13 +182,14 @@ all 27 columns:
   "type": "SyntenyTrack",
   "trackId": "pangenes_1001g",
   "name": "Pan-genes, 1001G+ consensus annotation",
-  "assemblyNames": ["Col-0.6909", "Sq-1", "Tnz-1"],
+  "assemblyNames": ["Col-0.6909", "Sq-1", "Nyl-7", "Tnz-1"],
   "adapter": {
     "type": "MCScanBlocksAdapter",
     "uri": "pangenes.blocks.gz",
     "genomeColumns": [
       { "assemblyName": "Col-0.6909", "bedLocation": "Col-0.6909.bed.gz" },
       { "assemblyName": "Sq-1", "bedLocation": "Sq-1.bed.gz" },
+      { "assemblyName": "Nyl-7", "bedLocation": "Nyl-7.bed.gz" },
       { "assemblyName": "Tnz-1", "bedLocation": "Tnz-1.bed.gz" }
     ],
     "attributeColumns": ["presence", "pangene"]
@@ -237,10 +263,9 @@ balancing selection:
 
 - Navigate to `Chr1:4,128,000-4,174,000` on Col-0.6909 and turn on **Col-0.6909
   genes, by pan-gene class**.
-- Turn on **Pan-genes, 1001G+ consensus annotation** and pick **Display types →
-  Multi-way synteny display**.
-- Pick the lanes from the **Lanes** menu, the accessions with _RPS5_ above those
-  without it.
+- Turn on **Pan-genes, 1001G+ consensus annotation**, which opens as lanes.
+- In its track menu, pick the accessions under **Lanes → Choose lanes...**. The
+  session below puts those with _RPS5_ above those without it, with `rows.sort`.
 
 ```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 {
@@ -353,17 +378,21 @@ left:
 }
 ```
 
-<Figure caption="Col-0's genes around RPS5 above a row per 1001 Genomes Plus accession, dark where the accession has the gene. The lower rows lack both RPS5 and the small AT1G12211 beside it." src="/img/pangenes/rps5_matrix.png" />
+<Figure caption="Col-0's genes around RPS5 above a row per accession, dark where the accession has the gene. The lower rows lack both RPS5 and the small AT1G12211 beside it." src="/img/pangenes/rps5_matrix.png" />
+
+The 13 rows without _RPS5_ are the 13 accessions whose assemblies lack it in
+[](/docs/tutorials/pangenome_arabidopsis).
 
 ## Stack four accessions along chromosome 5
 
 We'll stack Col-0 and three accessions in a linear synteny view, keeping only
 the ribbons of dispensable genes:
 
-- **Add → Linear synteny view**, choose `pangenes_1001g` and pick Col-0.6909,
-  Sq-1, Nyl-7 and Tnz-1 as the rows.
+- Open **Add → Linear synteny view** and choose **Pan-genes, 1001G+ consensus
+  annotation** under **Quick start**.
+- Check Col-0.6909, Sq-1, Nyl-7 and Tnz-1, and click **Launch**.
 - Navigate every row to `Chr5`.
-- Keep only the dispensable ribbons, as the session's `filter` writes.
+- The session's `filter` keeps only the dispensable genes' ribbons.
 
 ```json session config=https://jbrowse.org/demos/arabidopsis_pangenes/config.json
 {
