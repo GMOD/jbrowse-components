@@ -393,7 +393,7 @@ Each row of the output BED is a region, and column 5 is its score, higher where
 the samples differ more. List the top regions:
 
 ```bash
-sort -k5,5gr dmr.bed | head
+sort -t$'\t' -k5,5gr dmr.bed | head
 ```
 
 Add `dmr.bed` with **File → Open track...** above the two samples' bedMethyl

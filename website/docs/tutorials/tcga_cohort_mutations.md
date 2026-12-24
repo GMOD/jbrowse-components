@@ -434,6 +434,8 @@ Each MAF row needs these columns:
 - `Chromosome` (`chr17`, not `17`) and `Start_Position`
 - `Reference_Allele` and `Tumor_Seq_Allele2`
 - `Hugo_Symbol` and `Variant_Classification`
+- `IMPACT` and `Consequence`, which color the matrix and decide what the
+  per-gene rates count, and `HGVSp_Short`, which labels the lollipop
 - `Tumor_Sample_Barcode`, in the form of a TCGA sample barcode, because its 14th
   and 15th characters give the sample type that `--sample-types` keeps
 - `CONTEXT`, the reference bases around the call. The GDC writes it, but

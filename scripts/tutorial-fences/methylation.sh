@@ -50,7 +50,9 @@ check_modkit() {
   # beside the CpG islands, two regions that are not imprinted
   printf 'chr15\t24910000\t24912000\tflank1\nchr15\t24980000\t24982000\tflank2\n' >>regions.bed
   run_fence 'modkit dmr pair'
-  run_fence 'sort -k5,5gr dmr.bed'
+  run_fence '-k5,5gr dmr.bed'
+  # island names have a space, so a sort on blanks reads the wrong column
+  cut -f5 printed | sort -gr | cmp - <(cut -f5 printed)
   grep -q flank2 dmr.bed
   # shellcheck disable=SC2086
   set -- $IMPRINTED

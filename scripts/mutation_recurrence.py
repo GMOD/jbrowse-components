@@ -24,7 +24,7 @@ its own column, which a BedGraphTabixAdapter exposes as one signal per column
 and a MultiQuantitativeTrack draws as one row per signal:
 
     #chrom  start    end      HR+/HER2-  HER2+  triple-negative  unknown
-    chr17   7670607  7676593  20         40.83  82.52            33.07
+    chr17   7670683  7676564  20         40.83  81.82            33.07
 
 The denominator is every sample in the VCF (or in the group), not the samples
 with a call: a MAF records no coverage for sites its caller did not call, so

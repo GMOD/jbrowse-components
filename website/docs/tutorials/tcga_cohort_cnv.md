@@ -328,8 +328,11 @@ Concatenate the per-sample files with the sample name added as a column:
   column to use as `segmean`.
 - ASCAT and
   [PURPLE](https://github.com/hartwigmedical/hmftools/tree/master/purple) report
-  absolute copy number, so write log2(copy number / 2), with a fixed low value
-  such as -5 for zero copies.
+  absolute copy number, so write log2(copy number / ploidy), with the ploidy the
+  caller gives that tumor. Dividing by 2 would draw a genome-doubled tumor as
+  gained throughout. Use -5 for any value below it, zero copies included.
+- In a diploid tumor, losing one copy gives about -1, right on the "Deep loss"
+  cut. Lower that cut to -1.5 in `domain` and `names` to keep it a "Loss".
 - BED starts are 0-based, so subtract 1 from a caller's 1-based starts.
 
 Sort, compress and index the result:
