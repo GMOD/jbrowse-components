@@ -46,6 +46,7 @@ function findRepoRoot() {
 export const repoRoot = findRepoRoot()
 export const websiteDir = join(repoRoot, 'website')
 export const docsDir = join(websiteDir, 'docs')
+export const pagesDir = join(websiteDir, 'src/pages')
 // The pending release announcement drafts. A draft is a public page that has
 // not been published yet, so the generators that keep a doc's figures honest
 // have to reach it: by the time `pnpm release` renders one it is committed,

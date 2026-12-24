@@ -79,7 +79,7 @@ For the complete track-to-display mapping, see the
 
 - **Sequence** - [reference sequence](/docs/user_guides/feature_sequence) with
   six-frame translation, GC content, and GC-skew
-- **Genes and features** - GFF3, GTF, BED, and BigBed with gene glyphs,
+- **Genes and features** - GFF3, GTF, GenBank, BED, and BigBed with gene glyphs,
   subfeatures, collapse-introns, and automatic `itemRgb` / bigBed coloring
 - **Alignments** - [BAM, CRAM, and htsget](/docs/user_guides/alignments_track)
   in pileup, coverage, and paired/arc modes, with sorting, grouping by
@@ -91,9 +91,10 @@ For the complete track-to-display mapping, see the
 - **Quantitative signal** - BigWig and bedGraph as XY, line, density, or scatter
   plots, with multi-wiggle overlays, hierarchical-clustering group-by, and local
   or global autoscaling
-- **Variants** - [VCF variant tracks](/docs/user_guides/multivariant_track),
-  structural variants, and population-scale multi-sample variant matrices with
-  virtual scrolling
+- **Variants** -
+  [VCF and BCF variant tracks](/docs/user_guides/multivariant_track), structural
+  variants, and population-scale multi-sample variant matrices with virtual
+  scrolling
 - **GWAS / Manhattan** -
   [genome-wide association results](/docs/user_guides/gwas_track) as a Manhattan
   plot
@@ -156,14 +157,26 @@ For the complete track-to-display mapping, see the
 
 ## Supported data formats
 
-JBrowse reads common genomics formats directly in the browser: sequence (FASTA,
-2bit), alignments (BAM, CRAM, htsget), features (GFF3, GTF, BED, BigBed),
-quantitative signal (BigWig, bedGraph), variants (VCF), Hi-C (`.hic`), synteny
-(PAF, chain, delta, PIF, MCScan), multiple alignment (MAF), linkage
-disequilibrium (PLINK `.ld`), and tabular data (CSV, TSV, BEDPE). It also
-connects to UCSC track hubs, and plugins add more.
+JBrowse reads these formats directly in the browser:
 
-For the complete list, every format and the adapter it maps to, see
+<!-- BEGIN GENERATED FILE_FORMAT_LIST -->
+
+- **Sequence** - Bgzipped FASTA, chrom.sizes, GenBank, Indexed FASTA, Plain
+  FASTA, UCSC 2bit
+- **Alignments** - BAM, CRAM, Htsget BAM, SAM
+- **Genes and features** - BED, BigBed, GenBank, GFF3, GTF
+- **Quantitative signal** - BedGraph, BigWig
+- **Variants** - BCF, BEDPE, Split VCF, STAR-Fusion, VCF
+- **Synteny** - BLAST tabular, Chain, Delta, Indexed PAF, MashMap, MCScan
+  anchors, MCScan blocks, MCScan simple anchors, PAF
+- **Multiple alignment** - BigMaf, Indexed MAF, MAF, TAF
+- **Hi-C** - .hic contact matrix
+- **GWAS and LD** - GWAS results, PLINK LD
+
+<!-- END GENERATED FILE_FORMAT_LIST -->
+
+JBrowse also connects to UCSC track hubs, and plugins add more formats. For the
+adapter that reads each one, see
 [supported file types](/docs/config_guides/file_types).
 
 ## Sharing and export

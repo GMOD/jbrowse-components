@@ -33,8 +33,11 @@ import type { SourceCorpus } from './sourceCorpus.ts'
 //   <!-- END GENERATED FILE_TYPES variants -->
 //
 // Editing between the markers is pointless — it is overwritten on regen.
+//
+// The same tags render the short list a page shows instead of the tables, one
+// line per group, under `<!-- BEGIN GENERATED FILE_FORMAT_LIST -->`.
 
-interface Row {
+export interface Row {
   format: string
   adapter: string
   trackType: string
@@ -108,6 +111,51 @@ function renderTable(rows: Row[]) {
   )
 }
 
+// The groups the short list names, in reading order, and the ones it leaves out
+// because they are not a format somebody has data in.
+const LIST_HEADINGS: Record<string, string> = {
+  sequence: 'Sequence',
+  alignments: 'Alignments',
+  feature: 'Genes and features',
+  quantitative: 'Quantitative signal',
+  variants: 'Variants',
+  synteny: 'Synteny',
+  maf: 'Multiple alignment',
+  hic: 'Hi-C',
+  gwas: 'GWAS and LD',
+}
+const UNLISTED_GROUPS = new Set(['textsearch', 'inline'])
+
+// Adapters that compute from, or combine, files another adapter already lists.
+const UNLISTED_ADAPTERS = new Set([
+  'GCContentAdapter',
+  'HicViewpointAdapter',
+  'MultiPairwiseSyntenyAdapter',
+  'MultiWiggleAdapter',
+])
+
+// "BED (plain)" and "BED (tabix)" are both BED to someone asking whether their
+// file opens, so a label drops its parenthetical and repeats collapse.
+export function renderFormatList(groups: Record<string, Row[]>) {
+  const unplaced = Object.keys(groups).filter(
+    group => !(group in LIST_HEADINGS) && !UNLISTED_GROUPS.has(group),
+  )
+  if (unplaced.length > 0) {
+    throw new Error(
+      `#fileFormat group(s) ${unplaced.join(', ')} have no heading in LIST_HEADINGS, so the short format list would leave them out`,
+    )
+  }
+  return Object.entries(LIST_HEADINGS)
+    .map(([group, heading]) => {
+      const names = (groups[group] ?? [])
+        .filter(row => !UNLISTED_ADAPTERS.has(row.adapter))
+        .map(row => row.format.replace(/\s*\([^)]*\)$/, ''))
+        .sort((a, b) => a.localeCompare(b, 'en'))
+      return `- **${heading}** - ${[...new Set(names)].join(', ')}`
+    })
+    .join('\n')
+}
+
 export function writeFileTypeDocs(corpus: SourceCorpus) {
   const groups: Record<string, Row[]> = {}
   collectFormats(corpus, groups)
@@ -133,7 +181,10 @@ export function writeFileTypeDocs(corpus: SourceCorpus) {
       )
     }
   }
-  return changed
+  return [
+    ...changed,
+    ...rewriteMarkerBlock('FILE_FORMAT_LIST', renderFormatList(groups)),
+  ]
 }
 
 // The track -> display table in the tracks guide, from the same

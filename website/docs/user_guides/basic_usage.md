@@ -114,8 +114,9 @@ The form takes a URL or a local file. The index each format needs:
 
 - **BAM** - BAI or CSI
 - **CRAM** - CRAI
+- **BCF** - CSI
 - **Tabix-indexed VCF/GFF/BED** - TBI or CSI
-- **BigWig/BigBed** - no index
+- **BigWig/BigBed/GenBank** - no index
 
 For remote files the index is inferred from conventional names (`file.bam` →
 `file.bam.bai`). Local files and non-standard names need it supplied by hand.
@@ -156,12 +157,25 @@ per line, or a set of local files dropped on it.
 
 ## File format support
 
-Core JBrowse 2 reads BAM/CRAM, tabix-indexed VCF/GFF3/GTF/BED, BigWig/BigBed,
-BedGraph, BEDPE, `.hic`, MAF/BigMaf/TAF, PLINK LD, and the whole-genome
-alignment formats (PAF, MUMmer `.delta`, UCSC `.chain`, MCScan `.anchors`,
-MashMap, BLAST tabular), on assemblies stored as indexed FASTA, bgzip-indexed
-FASTA, or 2bit. The [supported file types](/docs/config_guides/file_types) table
-is the full list, generated from the adapters themselves.
+Core JBrowse 2 reads:
+
+<!-- BEGIN GENERATED FILE_FORMAT_LIST -->
+
+- **Sequence** - Bgzipped FASTA, chrom.sizes, GenBank, Indexed FASTA, Plain
+  FASTA, UCSC 2bit
+- **Alignments** - BAM, CRAM, Htsget BAM, SAM
+- **Genes and features** - BED, BigBed, GenBank, GFF3, GTF
+- **Quantitative signal** - BedGraph, BigWig
+- **Variants** - BCF, BEDPE, Split VCF, STAR-Fusion, VCF
+- **Synteny** - BLAST tabular, Chain, Delta, Indexed PAF, MashMap, MCScan
+  anchors, MCScan blocks, MCScan simple anchors, PAF
+- **Multiple alignment** - BigMaf, Indexed MAF, MAF, TAF
+- **Hi-C** - .hic contact matrix
+- **GWAS and LD** - GWAS results, PLINK LD
+
+<!-- END GENERATED FILE_FORMAT_LIST -->
+
+[](/docs/config_guides/file_types) gives the adapter and track type for each.
 
 Plugins add further formats; see the
 [plugin store](/docs/user_guides/plugin_store).

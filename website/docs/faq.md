@@ -22,8 +22,8 @@ testing happens in Chrome.
 
 ### What file formats can JBrowse 2 read
 
-BAM, CRAM, VCF, GFF3, BED, bigWig, bigBed, PAF, MAF, `.hic`, and many others.
-[](/docs/config_guides/file_types)
+BAM, CRAM, VCF, BCF, GFF3, GenBank, BED, bigWig, bigBed, PAF, MAF, `.hic`, and
+many others. [](/docs/config_guides/file_types)
 
 ### Does JBrowse 2 collect usage data
 

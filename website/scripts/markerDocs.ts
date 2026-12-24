@@ -22,6 +22,7 @@ const MARKER_DOC_ROOTS = [
   'agent-docs/',
   'website/diagrams/',
   'website/release_announcement_drafts/',
+  'website/src/pages/',
 ]
 
 function markerDocs() {
