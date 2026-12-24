@@ -10,12 +10,13 @@ tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Ortholog tables
 ---
 
-Certain sets of genes have stayed on the same chromosome together since before
-animals existed; they are called ancestral linkage groups. The program
+Ancestral linkage groups are sets of genes that have stayed together on a
+chromosome since before animals existed. The program
 [odp](https://github.com/conchoecia/odp) pairs the genes of two genomes and
-writes the group each pair belongs to. We load its tables for six animals, and
-compare a jellyfish and a sponge, which keep nearly every group on a single
-chromosome, with the comb jellies, which have the groups mixed.
+writes the group each pair belongs to.
+
+We load its tables for six animals. A jellyfish and a sponge keep nearly every
+group on a single chromosome, and the comb jellies have the groups mixed.
 
 <Figure caption="Six animal genomes, ribbons colored by linkage group. Most groups run as one bundle from the jellyfish down, and each comb jelly chromosome mixes many." src="/img/linkage_groups/alg_stack.png" />
 
@@ -48,12 +49,12 @@ npm install -g @jbrowse/cli@next
 
 ## Download the data
 
-The genomes and the ortholog tables are the Dryad deposit behind Schultz et al.
-2023, released CC0.
+The genomes and ortholog tables are the CC0 Dryad deposit behind Schultz et
+al. 2023.
 
-Dryad has no direct download URL, so download the two tarballs by hand, 2.6 GB
-and 5.7 GB. The [build script](#reproduce-it-end-to-end) extracts only the
-genomes and tables the page uses, and fetches the _Ephydatia_ assembly.
+Dryad has no direct download URL, so download the two tarballs in a browser, 2.6
+GB and 5.7 GB. The [build script](#reproduce-it-end-to-end) extracts what the
+page uses and fetches the _Ephydatia_ assembly.
 
 | What it is                                                                             | File                                                                                                       |
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -62,12 +63,9 @@ genomes and tables the page uses, and fetches the _Ephydatia_ assembly.
 
 ## Produce the ortholog table with odp
 
-Simakov et al. 2022 named a set of gene families the BCnS linkage groups. A gene
-belongs to one group or to none. odp searches every proteome it is given against
-a database of the groups' protein models and writes the group each ortholog was
-assigned as a column beside it, which a synteny track can read.
-
-The dotplot uses two genomes and the stack at the end adds more:
+Simakov et al. 2022 named a set of gene families the BCnS linkage groups. odp
+searches each proteome against protein models of those families, then writes
+each ortholog's group, or `None`, in a column a synteny track can read.
 
 | Code   | Species                                | Used in           |
 | ------ | -------------------------------------- | ----------------- |
@@ -80,11 +78,11 @@ The dotplot uses two genomes and the stack at the end adds more:
 
 The deposit's group database was built from five genomes, three of them on this
 page: the jellyfish, _Ephydatia_ and amphioxus. The comb jellies and the
-cladorhizid are not in it. odp compares genomes two at a time, so the deposit
-holds one table per pair, each listing every reciprocal best protein hit between
-its two genomes.
+cladorhizid are not in it.
 
-A table's row is the gene pair, the group, where each gene sits, and the color:
+The deposit has one table per pair of genomes, listing every reciprocal best
+protein hit. A row has the gene pair, its group, where each gene sits, and a
+color:
 
 ```text
 rbh                    EMU_gene      RES_gene       gene_group  EMU_scaf  EMU_pos  RES_scaf  RES_pos   ...  color
@@ -94,14 +92,16 @@ rbh2way_EMU_RES_4123   Em0019g57a    mRNA.RE14076   None        EMU19     290216
 
 ### Run odp on your own genomes
 
-The deposit holds odp's output for the page's genomes. For your own, odp takes a
-protein FASTA, a genome FASTA and a `.chrom` file per genome. A `.chrom` line is
-a protein id, the scaffold it sits on, the strand, and the least and greatest
-CDS coordinates, tab-separated. Name each genome by a short code, which becomes
-its assembly name in JBrowse.
+For your own genomes, odp takes three files per genome:
 
-odp runs under snakemake 7 or 8 and pandas 2, which conda does not pick by
-default in a fresh environment:
+- a protein FASTA
+- a genome FASTA
+- a `.chrom` file, tab-separated: protein id, scaffold, strand, and the least
+  and greatest CDS coordinates
+
+Name each genome by a short code, which becomes its assembly name in JBrowse.
+
+odp needs older versions of snakemake and pandas than conda picks by default:
 
 ```bash
 # odp breaks under pandas 3 and snakemake 9; diamond, blast and hmmer are the
@@ -111,7 +111,7 @@ conda create -n odp -c conda-forge -c bioconda python=3.11 \
   seaborn biopython pyyaml diamond blast hmmer
 ```
 
-odp runs from a directory beside its clone, the one holding `config.yaml`:
+Clone odp into the directory that will hold `config.yaml`:
 
 ```bash
 conda activate odp
@@ -125,14 +125,16 @@ For an NCBI genome, the protein FASTA is `protein.faa`, the genome FASTA is
 python3 odp/scripts/NCBIgff2chrom.py genomic.gff > SP.chrom
 ```
 
-odp writes the colored tables only when a linkage-group database is unpacked in
-the clone. The BCnS database builds in about a minute on 16 cores:
+odp writes the colored tables only when the clone has a linkage-group database
+unpacked. The BCnS database builds in about a minute on 16 cores:
 
 ```bash
 # odp refuses an LG_db directory whose name has '_', and a bare make also
 # unpacks BCnS_LGs, so build this database alone
 make -C odp BCnSSimakov2022
 ```
+
+List the genomes in `config.yaml`:
 
 ```yaml
 # config.yaml; plot_LGs adds the gene_group and color columns from each
@@ -156,26 +158,29 @@ odp/bin/odp run --config config.yaml
 ```
 
 Two RefSeq genomes, _Nematostella_ and amphioxus, took about 20 minutes on 16
-cores. odp writes the colored tables under
-`odp/step2-figures/synteny_coloredby_BCnSSimakov2022/`, one per pair. An older
-odp made the deposit, with a database named `BCnS_LGs` and the tables under
-`synteny_analysis/`, and the conversion below reads both layouts. The group
-names are the same, and the palette in `color` differs.
+cores. The colored tables, one per pair, are in
+`odp/step2-figures/synteny_coloredby_BCnSSimakov2022/`.
+
+An older odp made the deposit, so its tables are under `synteny_analysis/` and
+have `BCnS_LGs` in their names. The group names are the same, the `color`
+palette differs, and the conversion below reads both.
 
 ### Convert a table to a `.blocks` file
 
-Gene intervals come from odp's `.chrom` files, since the table's position column
-holds one coordinate per gene and would make every feature one base long. In the
-deposit, the table is under `synteny_coloredby_BCnS_LGs/` in
-`supplementary_information.tar.gz`, and the `.chrom` files are under
-`for_odp/rhopilema_li/` and `for_odp/ephydatia/` in `genomes.tar.gz`. A table
-from your own run has `BCnSSimakov2022` in its name in place of `BCnS_LGs`.
+The command takes a table, yours from the last step or the deposit's, and the
+two `.chrom` files. The deposit keeps them in:
+
+- `supplementary_information.tar.gz`: the table, under
+  `synteny_coloredby_BCnS_LGs/`
+- `genomes.tar.gz`: the `.chrom` files, under `for_odp/rhopilema_li/` and
+  `for_odp/ephydatia/`
 
 <!-- from: scripts/build_odp_linkage_groups_synteny.sh -->
 
 ```bash
 # --species sets the column order, anchor first, which the track then follows
-# --chrom gives each species' genes their real start and stop
+# --chrom gives each species' genes their real start and stop, since the table
+#   has one coordinate per gene
 # --attributes names the columns that pass through after the gene ids
 orthologs2jbrowse odp EMU_RES_xy_reciprocal_best_hits.coloredby_BCnS_LGs.plotted.rbh \
   -o RES_EMU.blocks --bed-dir RES_EMU \
@@ -183,12 +188,10 @@ orthologs2jbrowse odp EMU_RES_xy_reciprocal_best_hits.coloredby_BCnS_LGs.plotted
   --attributes gene_group color break_FET
 ```
 
-`orthologs2jbrowse odp` prints how many of each genome's gene ids it found in
-the `.chrom` file. An ortholog from outside the BCnS families gets `.` in the
-group column, which JBrowse draws in grey.
+The command prints how many of each genome's gene ids it found in the `.chrom`
+file. An ortholog in no group gets `.`, which JBrowse draws in grey.
 
-A `.blocks` row is the gene ids across the two genomes, then the attribute
-columns:
+A `.blocks` row is the two gene ids, then the attribute columns:
 
 ```text
 mRNA.RE04286  Em0019g38a  A1a  #C23D51  4.1411820197020265e-230
@@ -201,10 +204,9 @@ mRNA.RE14076  Em0019g57a  .    #000000  524.9999053847149
 Dryad copies rename every sequence, so hub tracks would not line up, and RES
 and BIN are different assemblies from the portal's. -->
 
-We'll set up the two genomes of the dotplot. The genome FASTA needs a `.fai`
-beside it (`samtools faidx`), and its sequence names must match the table's
-scaffold columns. The stack adds four more assemblies the same way, one block
-each.
+The dotplot needs two assemblies. Each genome FASTA needs a `.fai` beside it
+(`samtools faidx`), and its sequence names must match the table's scaffold
+columns. The stack adds four more assemblies the same way.
 
 ```json addassembly
 {
@@ -226,11 +228,11 @@ each.
 
 `attributeColumns` exposes the last three columns of the `.blocks` file:
 
-- `gene_group` becomes a color-by mode named after it.
-- `color` holds the color odp chose for each group. The `gene_group` mode colors
-  each group with it, so `color` has no separate mode.
-- `break_FET` holds odp's test of the row's chromosome pair, and the stack below
-  sets opacity from it.
+- `gene_group` becomes a color-by mode of that name.
+- `color` is the color odp chose for each group, which the `gene_group` mode
+  uses.
+- `break_FET` is odp's test of the row's chromosome pair, which sets opacity in
+  the stack below.
 
 ```json addtrack
 {
@@ -254,17 +256,19 @@ The build script adds one such track per pair.
 
 ## Open jellyfish against sponge as a dotplot
 
-We'll open the jellyfish-against-sponge table as a dotplot, then:
+To open the table as a dotplot from the menus:
 
+- Choose **Add → Dotplot view**, pick the two assemblies and the table's track,
+  and launch.
 - Pick **gene_group** under **Color by value** on the palette button in the view
   header, which also opens the legend.
-- Choose **Re-order chromosomes...** in the header's ⋮ menu to sort the vertical
-  genome's chromosomes by where their orthologs lie along the horizontal one,
-  which turns one block per group into a diagonal.
+- Choose **Re-order chromosomes...** in the header's ⋮ menu. It sorts the
+  vertical genome's chromosomes to follow the horizontal one, so the blocks fall
+  on a diagonal.
 
-As a session, the same dotplot with the sponge's unplaced scaffolds left off its
-axis. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-`encoding.color` maps the `gene_group` field to colors:
+The session below does the same and leaves the sponge's unplaced scaffolds off
+its axis. Its `encoding.color` maps the `gene_group` field to colors, in
+[grammar-of-graphics](/docs/config_guides/mark_display) terms:
 
 ```json session config=https://jbrowse.org/demos/odp_linkage_groups/config.json
 {
@@ -294,11 +298,11 @@ axis. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 ## Narrow the dotplot to two fusions
 
 The jellyfish's RES10 holds J1 and Qa, and the sponge's EMU23 holds J2 and K.
-We'll draw those two chromosomes and the four they pair with.
+We'll draw those two chromosomes and the four they pair with:
 
-`regions` lists the chromosomes on each axis, in the order drawn, and the
-session leaves `autoDiagonalize` off so that order holds. `filter` keeps the
-orthologs that have a group, so the legend names only the four drawn:
+- `regions` lists the chromosomes on each axis, in the order drawn. Leaving out
+  `autoDiagonalize` keeps that order.
+- `filter` keeps the orthologs that have a group.
 
 ```json session config=https://jbrowse.org/demos/odp_linkage_groups/config.json
 {
@@ -333,37 +337,36 @@ orthologs that have a group, so the legend names only the four drawn:
 
 ## Stack the genomes, ribbons colored by linkage group
 
-A linear synteny view stacks the same tables, one row per genome, with ribbons
-between neighbours colored by group and one pair's track per band. The build
-script loads the pairs in one order, two comb jellies over the jellyfish,
-amphioxus and two sponges, and the session below sets what the stack needs.
+A linear synteny view stacks the same tables, one row per genome, with one
+pair's track in each band between rows. The rows are two comb jellies, the
+jellyfish, amphioxus and two sponges.
 
-odp tests each pair of chromosomes for more shared orthologs than chance
-(Fisher's exact test in the `break_FET` column, multiplied by the number of
-chromosome pairs, so a value can pass 1). The stack draws orthologs on a
-chromosome pair under 0.05 at opacity 0.8 and the rest at 0.15. That is an
-`encoding.opacity` scale, which maps the `break_FET` field, cut at 0.05, to a
-`scale.range` of two opacities.
+The stack fades orthologs on chromosome pairs that share no more of them than
+chance would give:
+
+- `break_FET` is a Fisher's exact test of each chromosome pair, multiplied by
+  the number of pairs, so a value can pass 1.
+- `encoding.opacity` cuts `break_FET` at 0.05, and draws orthologs below it at
+  opacity 0.8 and the rest at 0.15.
 
 Each setting in the session has a menu route except `render` and the
 `encoding.opacity` mapping:
 
-- `autoDiagonalize` sorts each row against its neighbour, working outward from
-  `diagonalizeAnchorRow`. Rows count from 0, so 2 is the jellyfish, where each
-  group sits on one chromosome. **Re-order chromosomes...** in the header's ⋮
-  menu runs the same sort and asks for that row.
-- `filter` drops the alignments with no `gene_group`, which **Hide unlabelled
-  rows** on the palette menu writes.
+- `autoDiagonalize` sorts each row against its neighbour, outward from
+  `diagonalizeAnchorRow`. Rows count from 0, so 2 is the jellyfish. **Re-order
+  chromosomes...** in the header's ⋮ menu runs the same sort and asks for that
+  row.
+- `filter` drops alignments with no `gene_group`, as **Hide unlabelled rows** on
+  the palette menu does.
 - `mark` is **Curved lines** on the sliders button.
-- `render.antialias` turns off the fade a whole-genome view applies to sub-pixel
-  ribbons, since the figure shows the ribbons' colors.
-- `encoding.opacity` is the scale above. **Opacity** on the sliders button
+- `render.antialias` turns off the fade on sub-pixel ribbons, so their colors
+  show at whole-genome scale.
+- `encoding.opacity` is the mapping above. **Opacity** on the sliders button
   scales both opacities together.
-- `levelHeights` is each band's height, and dragging the bar under a band
-  resizes every band together.
-- `collapseEmptyRows` draws each genome row that has no track as a bare scale
-  bar. **Rows → Show ruler only in all rows** on the header's ⋮ menu does the
-  same.
+- `levelHeights` is each band's height. Dragging the bar under a band resizes
+  every band together.
+- `collapseEmptyRows` draws a genome row that has no track as a bare scale bar,
+  as **Rows → Show ruler only in all rows** on the header's ⋮ menu does.
 
 ```json session config=https://jbrowse.org/demos/odp_linkage_groups/config.json
 {
@@ -412,26 +415,23 @@ Each setting in the session has a menu route except `render` and the
 }
 ```
 
-The session draws the figure at the top of the page. From the jellyfish down
-through amphioxus and both sponges, most groups run as one solid bundle between
-single chromosomes, and in the two comb jellies every chromosome has a mix of
-groups.
+The session draws the figure at the top of the page. From the jellyfish down,
+most groups run as one solid bundle between single chromosomes. In the two comb
+jellies, every chromosome has a mix of groups.
 
 ## Reproduce it end to end
 
 Download `genomes.tar.gz` and `supplementary_information.tar.gz` from
 [the Dryad page](https://datadryad.org/dataset/doi:10.5061/dryad.dncjsxm47) into
-`~/Downloads` first, since Dryad has no direct download URL. The script needs
-the tools under [Prerequisites](#prerequisites) and works in three steps:
+`~/Downloads` first. The script needs the tools under
+[Prerequisites](#prerequisites) and works in three steps:
 
-- Unpack the genomes and pair tables the page uses from the two tarballs, and
-  fetch the _Ephydatia_ assembly, which the deposit does not redistribute, from
-  its original host.
-- Convert each pair's odp table into a `.blocks` table and two BEDs, taking each
-  gene's extent from the `.chrom` files and keeping the group, color and
-  `break_FET` columns.
-- Write the assemblies, one track per pair, and a session holding the dotplot
-  and the stack.
+- Unpack the genomes and pair tables from the tarballs, and fetch the
+  _Ephydatia_ assembly, which the deposit does not redistribute, from its
+  original host.
+- Convert each pair's table into a `.blocks` table and two BEDs.
+- Write the assemblies, one track per pair, and a session with the dotplot and
+  the stack.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_odp_linkage_groups_synteny.sh
