@@ -74,8 +74,14 @@ track, not something typed from scratch:
 ```bash
 S=https://jbrowse.org/hubs/genark/GCF/016/746/395/GCF_016746395.2/config.json
 M=https://jbrowse.org/hubs/genark/GCF/004/382/145/GCF_004382145.1/config.json
-jq -n --slurpfile s <(curl -s $S) --slurpfile m <(curl -s $M) --arg pif "$PWD/sim_vs_mau.pif.gz" '
-  ($s[0]) as $s | ($m[0]) as $m |
+jq -n --slurpfile s <(curl -s $S) --slurpfile m <(curl -s $M) --arg pif "$PWD/sim_vs_mau.pif.gz" \
+  --arg sUrl "$S" --arg mUrl "$M" '
+  # a hub names some files relative to its own config.json
+  def absolute($hub): walk(if type == "object" then with_entries(
+    if (.key == "uri" or .key == "chromSizes")
+      and (.value | type == "string" and (contains("://") | not))
+    then .value = ($hub | rtrimstr("config.json")) + .value else . end) else . end);
+  ($s[0] | absolute($sUrl)) as $s | ($m[0] | absolute($mUrl)) as $m |
   {
     assemblies: ($s.assemblies + $m.assemblies),
     plugins: $s.plugins,

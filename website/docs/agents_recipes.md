@@ -540,9 +540,14 @@ PIF from the recipe above, as a synteny view over a whole-genome dotplot:
 ```js
 const hub = acc =>
   `https://jbrowse.org/hubs/genark/GCF/${acc.slice(4, 7)}/${acc.slice(7, 10)}/${acc.slice(10, 13)}/${acc}/config.json`
+// a hub names some files relative to its own config.json
 const [sim, mau] = await Promise.all(
   ['GCF_016746395.2', 'GCF_004382145.1'].map(async acc =>
-    (await fetch(hub(acc))).json(),
+    JSON.parse(await (await fetch(hub(acc))).text(), (key, value) =>
+      ['uri', 'chromSizes'].includes(key) && typeof value === 'string'
+        ? new URL(value, hub(acc)).href
+        : value,
+    ),
   ),
 )
 const target = sim.assemblies[0].name
@@ -587,9 +592,9 @@ return jb.loadSessionSpec({
   open session already has, which the notifications name.
 - Take the GenArk gene track as `<assembly>-ncbiGene`, a bigGenePred whose
   labels are gene symbols. `-ncbiGff` labels a gene with its locus tag wherever
-  RefSeq has no symbol for it, and its `uri` is relative to the hub — lifted out
-  of a fetched config it resolves against whatever config is open instead, and
-  the track 404s.
+  RefSeq has no symbol for it.
+- Keep the step that makes each `uri` absolute. Lifted out of a fetched config,
+  a relative one resolves against whatever config is open instead, and 404s.
 - A gene track at whole-chromosome zoom reports `tooLarge` in `notReady`. Add it
   to a row once the view is on a region.
 
