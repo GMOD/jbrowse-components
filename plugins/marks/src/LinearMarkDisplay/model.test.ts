@@ -334,6 +334,7 @@ test('a text mark beside points keeps the points where they were', () => {
 
 test.each([
   ['rect', pointInsetPx(6)],
+  ['line', pointInsetPx(6)],
   ['link', 0],
   ['bar', 0],
 ])('points beside a %s get %d px at the axis ends', (mark, inset) => {
@@ -2470,6 +2471,37 @@ test("a point mark's size is its own, the axis insets by the largest, and the me
   display.setPointSize()
   expect(display.markSizes).toEqual([4, 4, 9])
 })
+
+// The axis's end is the canvas's edge, which cut a line lying on it in half.
+test.each(['step', 'linear'])(
+  'a %s line lying on either end of the axis strokes at its whole width, where the axis says',
+  interpolate => {
+    const { createDisplay } = createTestEnvironment([
+      {
+        mark: { type: 'line', interpolate },
+        encoding: { y: 'score', strokeWidth: 6 },
+      },
+    ])
+    const { display } = createDisplay()
+    display.setRpcData(0, result([{ y: [0, 100, 100] }]), REGION)
+    const [axis] = display.axes
+    expect(display.domain).toEqual([0, 100])
+    expect(display.renderState.valueInsetPx).toBe(3)
+    const { plotHeight } = display.plotBox
+    const inks = [0, 1, 2].flatMap(
+      i =>
+        display.markList[0]!.ink?.(
+          display.rpcDataMap.get(0)!,
+          display.renderBlocks[0]!,
+          display.renderState,
+          i,
+        ) ?? [],
+    )
+    expect(Math.min(...inks.map(r => r.top))).toBe(0)
+    expect(Math.max(...inks.map(r => r.top + r.height))).toBeCloseTo(plotHeight)
+    expect(axis!.ticks.yTop).toBe(YSCALEBAR_LABEL_OFFSET + 3)
+  },
+)
 
 test('a bar sharing the axis keeps it on the plot box, where a bar top is drawn', () => {
   const { createDisplay } = createTestEnvironment([

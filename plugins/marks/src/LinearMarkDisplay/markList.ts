@@ -361,6 +361,17 @@ function valuedParams(s: MarkRenderState, d: MarkRegionData, i: number) {
   }
 }
 
+// The band a line's values run over: its row less the inset at each end, as
+// `insetValueYPx` places a point's. A color read back off a y divides by it,
+// so a row the inset uses up keeps a sliver.
+function insetBand({ rowHeight, valueInsetPx, scrollTop }: MarkRenderState) {
+  const inset = Math.min(valueInsetPx, rowHeight / 2)
+  return {
+    rowOffsetPx: inset - scrollTop,
+    rowBandPx: Math.max(rowHeight - 2 * inset, 1e-3),
+  }
+}
+
 const movedRegions = new WeakMap<
   readonly LinkRegion[],
   Map<number, readonly LinkRegion[]>
@@ -552,6 +563,7 @@ function shapeMark<R, S extends MarkFrame>(
         d => withLanes(d.layers[i], MARK_VALUE_LANES.line),
         (s, d) => ({
           ...valuedParams(s, d, i),
+          ...insetBand(s),
           colorFromY: s.colorsFromY[i]!,
           origin: s.origin,
           lineWidth: s.markSizes[i]!,

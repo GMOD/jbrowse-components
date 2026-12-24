@@ -604,9 +604,9 @@ export function markStatsViews(self: MarkDrawnHost) {
      * #getter
      * The px the y scale stands in from both ends of its band, one number
      * for the axis and every mark: room for the largest glyph or half the
-     * thickest rule, and none beside a bar, whose top edge is its datum
-     * and wants the plot box itself, a line, or a link, whose feet stand
-     * on the box's bottom. A rect reads no axis and a text mark labels
+     * thickest rule or line, and none beside a bar, whose top edge is its
+     * datum and wants the plot box itself, or a link, whose feet stand on
+     * the box's bottom. A rect reads no axis and a text mark labels
      * what is drawn, so neither moves anything.
      */
     get valueInsetPx(): number {

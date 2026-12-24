@@ -134,15 +134,13 @@ function canvasOps(type: Kind) {
   return ops
 }
 
-// the y extent of each in-domain instance's ink, as the hit test reads it,
-// less half a line's stroke where the line meets its baseline
+// the y extent of each in-domain instance's ink, as the hit test reads it
 function inkYs(type: Kind) {
   const { marks, cells, state, blocks } = sceneOf(type)
   const mark = marks.find(m => m.pass.id.endsWith('#0'))!
   return [0, 1].flatMap(i => {
     const r = mark.ink?.(cells.get(KEY)!, blocks[0]!, state, i)
-    const stroke = type === 'line' ? state.laneTracks.markSizes[0]! / 2 : 0
-    return r ? [r.top + stroke, r.top + r.height - stroke] : []
+    return r ? [r.top, r.top + r.height] : []
   })
 }
 
@@ -200,8 +198,13 @@ test.each(VALUED)(
   type => {
     const { u } = gpuDraw(type)
     const at = VALUE_UNIFORMS[type]
-    expect(u[at.rowOffsetPx]).toBe(STRIP.top)
+    // a line's band is the strip less half its 4 px stroke at each end
+    const inset = type === 'line' ? 2 : 0
+    expect(u[at.rowOffsetPx]).toBe(STRIP.top + inset)
     expect(u[at.rowHeight]).toBe(STRIP.height)
+    if (type === 'line') {
+      expect(u[lineStep.UNIFORM_OFFSET_F32.rowBandPx]).toBe(STRIP.height - 4)
+    }
     expect([u[at.domainMin], u[at.domainMax]]).toEqual([0, 4])
   },
 )
