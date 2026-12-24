@@ -3,7 +3,8 @@
 # over SMN1 and the page's control window
 
 check_mapq() {
-  export CRAM=https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram
+  # the page sets the same CRAM in its fence
+  CRAM=https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram
   # `expected <region>` counts the reads by the quality in their fifth column.
   # Reading no sequence, it needs no reference
   expected() {
@@ -12,8 +13,8 @@ check_mapq() {
   }
   run_fence 'samtools view -c "$CRAM"'
   cp printed smn1
-  expected chr5:70,900,000-71,000,000 | cmp - smn1
-  run_fence 'samtools view -c "$CRAM"' 's/70,900,000-71,000,000/71,455,000-71,555,000/'
+  expected chr5:70,889,000-70,989,000 | cmp - smn1
+  run_fence 'samtools view -c "$CRAM"' 's/70,889,000-70,989,000/71,455,000-71,555,000/'
   cp printed control
   expected chr5:71,455,000-71,555,000 | cmp - control
   # as many reads, of which four in five and one in a hundred are at MAPQ 0

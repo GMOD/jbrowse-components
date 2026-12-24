@@ -7,7 +7,7 @@
 # locus — over the SMN1/SMN2 pair and two ordinary control genes:
 #
 #   1. Umap k100 multi-read mappability (the annotation)
-#   2. gnomAD v3 mean genome coverage over 76k samples (an aggregate outcome)
+#   2. gnomAD v3 mean genome coverage over 72k samples (an aggregate outcome)
 #   3. which problematic-region tracks flag the locus (three groups' opinions)
 #   4. MAPQ 0 fraction in one 30x short-read sample (the reads themselves)
 #   6. the same, for LONG reads, against GRCh38 AND against T2T-CHM13 — the two
@@ -30,7 +30,7 @@ GBDB=https://hgdownload.soe.ucsc.edu/gbdb/hg38
 # is the strongest of the three numbers reported per locus.
 UMAP=$GBDB/hoffmanMappability/k100.Umap.MultiTrackMappability.bw
 
-# gnomAD v3 genome coverage, averaged over its 76,156 samples. gnomAD drops
+# gnomAD v3 genome coverage, averaged over its 71,702 samples. gnomAD drops
 # non-uniquely-placed reads before computing it, so this is what the Umap
 # annotation predicts, measured on real data by someone else.
 GNOMAD=$GBDB/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw
@@ -43,9 +43,9 @@ CRAM=https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR32393
 # The same question asked of LONG reads, and asked twice: once against GRCh38 and
 # once against T2T-CHM13. Section 6 below.
 #
-# GM18501 from the 1000 Genomes ONT release (Gustafson et al. 2024) — the same
-# project as the 1kgOnt SV callset sections 5 and 5b count, and one of the
-# samples that release aligned to BOTH references with the same minimap2
+# GM18501 from the 1000 Genomes ONT release (Gustafson et al. 2024), a separate
+# project from the 1kgOnt SV callset section 5 counts (Schloissnig et al. 2025),
+# and one of the samples that release aligned to BOTH references with the same minimap2
 # pipeline, which is what makes the pair a controlled comparison rather than two
 # datasets. NOT NA12878: that sample has no long reads in this release, so the
 # short-read lanes above and these two are different individuals. That is fine
@@ -88,7 +88,10 @@ cd "$OUTDIR"
 # have it. Reading the bigBeds from a local copy sidesteps the difference, and
 # makes a re-run free.
 fetch() {
-  [ -f "$2" ] || curl -fsSL -o "$2" "$1"
+  if [ ! -f "$2" ]; then
+    curl -fsSL -o "$2.part" "$1"
+    mv "$2.part" "$2"
+  fi
 }
 
 # A bigBed's rows in a chr5 window. Current kent bigBedToBed fails on a chrom
@@ -119,7 +122,7 @@ echo "$LOCI" | while IFS=: read -r chrom range label; do
 done
 
 echo
-echo "== 2. gnomAD v3 mean genome coverage (76,156 samples)"
+echo "== 2. gnomAD v3 mean genome coverage (71,702 samples)"
 echo "$LOCI" | while IFS=: read -r chrom range label; do
   start=${range%-*}
   end=${range#*-}

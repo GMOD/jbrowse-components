@@ -100,10 +100,10 @@ The tracks:
   - In the 2.5 Mb frame, at about a kilobase per pixel, even the **Minimum**
     line is at 0 everywhere, so read this track in the zoomed view
 - **gnomAD v3 Genome Coverage - Mean Coverage**, averaged over the gnomAD
-  genomes. gnomAD drops reads that do not place uniquely before averaging, so
-  this track is low wherever the Umap track is blank.
-- **GIAB Problematic Regions - LowMap+SegDup**, the sequence GIAB leaves out of
-  its benchmark.
+  genomes. The depths come from gnomAD's variant caller, which skips reads with
+  a low mapping quality, so this track is low where the Umap track is blank.
+- **GIAB Problematic Regions - LowMap+SegDup**, the hard-to-map and duplicated
+  sequence where GIAB scores variant calls separately.
 - **Long-read SVs - 1KG Vienna ONT SVs**, the long-read callset.
 - **NCBI RefSeq - RefSeq Curated**, the gene track in the figures.
 
@@ -134,27 +134,19 @@ The Umap config holds the **Minimum** score mode and the 0 to 1 axis:
 
 ```json addtrack
 {
-  "type": "QuantitativeTrack",
   "trackId": "hg38-umap100Quantitative",
   "name": "Multi-read mappability - Umap M100",
+  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw",
   "assemblyNames": ["hg38"],
-  "adapter": {
-    "type": "BigWigAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw"
-  },
-  "displays": [
-    {
-      "type": "LinearWiggleDisplay",
-      "displayId": "hg38-umap100Quantitative-LinearWiggleDisplay",
-      "mark": { "extent": "none" },
-      "encoding": {
-        "y": {
-          "field": "minScore",
-          "scale": { "domainMin": 0, "domainMax": 1 }
-        }
+  "displayDefaults": {
+    "mark": { "extent": "none" },
+    "encoding": {
+      "y": {
+        "field": "minScore",
+        "scale": { "domainMin": 0, "domainMax": 1 }
       }
     }
-  ]
+  }
 }
 ```
 
@@ -250,8 +242,8 @@ config that is a `facet` on the `mapq` field:
 
 ```json addtrack loc=chr5:70,889,000-70,989,000
 {
-  "trackId": "na12878_qc_reads",
-  "name": "NA12878, 30x Illumina (1000 Genomes)",
+  "trackId": "na12878_qc_depth",
+  "name": "NA12878, coverage by mapping quality",
   "uri": "https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
@@ -301,9 +293,10 @@ minimum MAPQ:
 <!-- from: scripts/scan_mappability_qc.sh -->
 
 ```bash
-samtools view -c "$CRAM" chr5:70,900,000-71,000,000            # every read
-samtools view -c -q 1 "$CRAM" chr5:70,900,000-71,000,000       # placed at all
-samtools view -c -q 60 "$CRAM" chr5:70,900,000-71,000,000      # placed uniquely
+CRAM=https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram
+samtools view -c "$CRAM" chr5:70,889,000-70,989,000        # every read
+samtools view -c -q 1 "$CRAM" chr5:70,889,000-70,989,000   # MAPQ above 0
+samtools view -c -q 60 "$CRAM" chr5:70,889,000-70,989,000  # MAPQ 60, the highest bwa mem gives
 ```
 
 The Umap track's value over _SMN1_ is one command, which reads the same bigWig
@@ -375,5 +368,7 @@ The script measures a locus added to its `LOCI` list the same way.
   the source of the k100 mappability track.
 - Gustafson et al. (2024).
   [High-coverage nanopore sequencing of samples from the 1000 Genomes Project to build a comprehensive catalog of human genetic variation](https://doi.org/10.1101/gr.279273.124),
-  the source of both the long-read SV callset in the wide figure and the long
-  reads the script counts on GRCh38 and T2T-CHM13.
+  the source of the long reads the script counts on GRCh38 and T2T-CHM13.
+- Schloissnig et al. (2025).
+  [Structural variation in 1,019 diverse humans based on long-read sequencing](https://doi.org/10.1038/s41586-025-09290-7),
+  the source of the long-read SV callset in the wide figure.
