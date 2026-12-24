@@ -9,12 +9,11 @@ guide_category: Tutorials
 tutorial_category: Cohorts and populations
 ---
 
-Variants that sit close together on a chromosome are often inherited together,
-which is called linkage disequilibrium (LD). In Europeans, the mutation that
-lets adults digest milk became common so fast that everything around it came
-along, leaving one long block of LD at the lactase gene _LCT_. We draw that
-block from the genotypes of the 1000 Genomes participants and find where it
-ends.
+Variants close together on a chromosome are often inherited together, which is
+called linkage disequilibrium (LD). In Europeans, the mutation that lets adults
+digest milk spread fast and its neighbours spread with it, leaving a long block
+of LD at the lactase gene _LCT_. We draw that block from 1000 Genomes data and
+find its edges.
 
 <Figure src="/img/ld/lct_pooled_vs_panel.png" caption="LD across LCT in Europeans (bottom triangle) and in all populations together (top triangle), under the genes and the recombination rate. Each cell is one pair of variants, and red is a strong correlation."/>
 
@@ -50,9 +49,8 @@ npm install -g @jbrowse/cli@next
 
 The 1000 Genomes 30x release from NYGC
 ([Byrska-Bishop et al. 2022](https://doi.org/10.1016/j.cell.2022.08.004)), on
-GRCh38. You don't need these files to follow the page: the track configs below
-read the hosted results. The [build script](#reproduce-it-end-to-end) fetches
-them to rebuild those results.
+GRCh38. The tracks below read hosted results, so you need these files only to
+rebuild them.
 
 | What it is                                    | File                                                                                                                                                                                                                                                                                    |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,8 +74,8 @@ curl -f https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_h
     unrelated.samples - | sort > panel.samples
 ```
 
-Cut the region twice: over the whole release, and over its European samples (the
-panel, where the sweep happened).
+Cut the region for all the unrelated samples, then for the Europeans (the
+panel):
 
 <!-- from: scripts/build_lct_ld.sh -->
 
@@ -96,8 +94,8 @@ tabix -f -C -p vcf panel.vcf.gz
 
 ## Correlate every pair of variants with PLINK
 
-PLINK correlates allele indicators, so we first reduce each slice to biallelic
-SNVs, one record per position, with the IDs dropped:
+First reduce each slice to biallelic SNVs, one record per position, with the IDs
+dropped:
 
 <!-- from: scripts/build_lct_ld.sh -->
 
@@ -106,10 +104,8 @@ bcftools view -m2 -M2 -v snps panel.vcf.gz | bcftools norm -d both |
   bcftools annotate -x ID -Oz -o panel.snvs.vcf.gz
 ```
 
-Then we pick common variants per cohort and correlate every pair. PLINK's table
-has one row per pair, so we apply a minor allele frequency (MAF) floor to keep
-it small enough for a browser to draw. The same reduction on `pooled.vcf.gz`
-gives `pooled.snvs.vcf.gz` for the pooled table.
+Then pick the common variants and correlate every pair. The table has one row
+per pair, so a minor allele frequency (MAF) floor keeps it small enough to draw.
 
 <!-- from: scripts/build_lct_ld.sh -->
 
@@ -134,6 +130,8 @@ awk 'NR==1{$1=$1; print "#" $0; next} {$1=$1; print}' OFS='\t' \
 tabix -C -s 1 -b 2 -e 2 -f lct_1kg38_chr2_eur.ld.gz
 ```
 
+Run both steps again on `pooled.vcf.gz` for the pooled table.
+
 ## Draw the triangle
 
 The tables are on GRCh38, so the tracks go on that assembly:
@@ -149,12 +147,9 @@ The tables are on GRCh38, so the tracks go on that assembly:
 }
 ```
 
-In the triangle, red means two variants are inherited together and white means
-independent. The triangle is a matrix turned on its corner, so the vertical axis
-is the distance between the two variants.
-
-Point an [`LDTrack`](/docs/config/ldtrack) at the r² table (squared correlation
-per variant pair) PLINK wrote:
+An [`LDTrack`](/docs/config/ldtrack) draws the r² (squared correlation) of each
+pair of variants. Red pairs are inherited together, white pairs are independent,
+and a cell further from the top edge is a pair further apart:
 
 ```json addtrack loc=chr2:134,400,000-136,900,000
 {
@@ -175,12 +170,9 @@ per variant pair) PLINK wrote:
 }
 ```
 
-In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-`encoding.color` is a color scale, and
-[`encoding.color.field`](/docs/config/ldcolor/#slot-field), set under the
-track's `displayDefaults`, sets its input to r² or D' (a second LD measure),
-which this table both holds. For your own table, swap `uri` for the `.ld.gz`
-that `tabix` indexed, with its `.csi` beside it.
+The table also holds D', a second LD measure. To color by it, set
+[`encoding.color.field`](/docs/config/ldcolor/#slot-field) to `dprime` under
+`displayDefaults`.
 
 ## Find the edges of the block
 
@@ -221,8 +213,7 @@ counted from crossovers in families and so does not depend on LD:
 }
 ```
 
-The second triangle is the same region in all the populations together, from the
-table PLINK wrote for `pooled.snvs.vcf.gz`:
+The second triangle is the same region in all the populations together:
 
 ```json addtrack
 {
@@ -244,16 +235,18 @@ table PLINK wrote for `pooled.snvs.vcf.gz`:
 ```
 
 Open `chr2:134,000,000-137,150,000`, the window of the figure at the top of the
-page. In Europeans one block covers _LCT_ and its neighbours, and it stops at a
-peak in the recombination rate on each side. Pooled with everyone else, the
-block breaks up over _LCT_, because the other populations have other haplotypes
-there. Compute LD in one population at a time.
+page:
+
+- In Europeans, one block covers _LCT_ and its neighbours. It stops at a peak in
+  the recombination rate on each side
+- In all populations together, the block breaks up over _LCT_, because the other
+  populations have other haplotypes there. Compute LD in one population at a
+  time
 
 ## See the haplotypes under the block {#clustering-lct-haplotypes-by-genotype}
 
-The triangle summarises haplotypes, the variants on each chromosome along the
-block. A variant track over the multi-population VCF shows them below it in
-equal-width columns, one row per chromosome:
+A haplotype is the run of alleles on one chromosome. A variant track draws one
+haplotype per row and one variant per equal-width column:
 
 ```json addtrack loc=chr2:134,400,000-136,900,000
 {
@@ -276,11 +269,9 @@ equal-width columns, one row per chromosome:
 }
 ```
 
-A subsample of the same size per population keeps each haplotype row visible.
-`sub.samples` lists the first 25 unrelated sample IDs in each of six
-populations, which
-[`build_lct_haploblock.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_haploblock.sh)
-picks:
+That VCF holds 150 people, few enough that each row stays visible. `sub.samples`
+lists the first 25 unrelated sample IDs in each of six populations, picked by
+[`build_lct_haploblock.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_haploblock.sh):
 
 <!-- from: scripts/build_lct_haploblock.sh -->
 
@@ -288,9 +279,8 @@ picks:
 bcftools view -S sub.samples --force-samples -Oz -o lct_1kg38_chr2_6pop.vcf.gz pooled.vcf.gz
 ```
 
-The lactase-persistence variant, `rs4988235`, falls below the matrix's frequency
-floor, so the figure marks it with UCSC's ClinVar track, filtered to the records
-whose phenotype is lactase persistence:
+The lactase-persistence variant, `rs4988235`, is below the frequency floor and
+has no column. UCSC's ClinVar track marks it, filtered to lactase persistence:
 
 ```json addtrack
 {
@@ -304,12 +294,17 @@ whose phenotype is lactase persistence:
 }
 ```
 
-Turn off the pooled triangle and the recombination rate. **Clustering → Cluster
-rows by genotype...** in the track menu orders the rows by the variants in view,
-so go to _LCT_ and its neighbour at `chr2:135,787,850-135,876,467`, run it
-there, and then open `chr2:134,400,000-136,900,000`, which keeps the order. A
-session does the same with the [`runClustering`](/docs/models/treesidebarmixin/)
-and [`clusterRegion`](/docs/models/treesidebarmixin/) model properties:
+Clustering orders the rows by the variants in view, so run it over a narrow
+window at _LCT_:
+
+1. Turn off the pooled triangle and the recombination rate
+2. Go to _LCT_ and its neighbour _MCM6_ at `chr2:135,787,850-135,876,467`
+3. In the haplotype track's menu, choose **Clustering → Cluster rows by
+   genotype...** and click **Run clustering**
+4. Open `chr2:134,400,000-136,900,000`, which keeps the row order
+
+A session does the same with
+[`runClustering` and `clusterRegion`](/docs/models/treesidebarmixin/).
 
 <Figure src="/img/ld/lct_haploblock.png" caption="Clustered by genotype, the lactase-persistence haplotype forms one uniform block of rows across LCT; every other haplotype is a mosaic. Grey lines tie each column to its position under the triangle."/>
 
@@ -317,10 +312,11 @@ and [`clusterRegion`](/docs/models/treesidebarmixin/) model properties:
 
 ## Thin a whole chromosome arm to a grid
 
-A table has a row for every pair, so it grows with the square of the number of
-variants. For a block that is tens of megabases long, keep about one variant per
-50 kb. The 2La inversion of the malaria mosquito _Anopheles gambiae_ is 21 Mb
-long, and crossing over between its two arrangements is suppressed, so it is one
+The table grows with the square of the number of variants, so for a block tens
+of megabases long, keep about one variant per 50 kb.
+
+Our example is the 21 Mb inversion 2La of the malaria mosquito _Anopheles
+gambiae_. Crossing over between its two arrangements is suppressed, so it is one
 block of LD wherever both are common.
 
 `common` is a PLINK fileset of the common variants on arm 2L from the
@@ -421,8 +417,8 @@ The track goes on the mosquito genome, which genomes.jbrowse.org hosts as
 ```
 
 To see which mosquitoes have the inversion, load it as one `<INV>` record with a
-genotype per mosquito. A sample sheet gives each one's karyotype, and `facet`
-splits the rows by it:
+genotype per mosquito. `facet` splits the rows by the karyotype in the sample
+sheet:
 
 ```json addtrack
 {
@@ -451,10 +447,9 @@ splits the rows by it:
 }
 ```
 
-Gabon's two tracks are the same configs with `CMgam` replaced by `GAgam` in the
-trackIds and file names (`ag1000g_2l_gagam` and `ag1000g_2la_karyotype_gagam`).
-One more track marks the inversion and the insecticide-target gene _Vgsc_, with
-both features written in the config:
+For Gabon's two tracks (`ag1000g_2l_gagam` and `ag1000g_2la_karyotype_gagam`),
+replace `CMgam` with `GAgam` in the file names. One more track marks the
+inversion and the insecticide-target gene _Vgsc_:
 
 ```json addtrack
 {
@@ -512,7 +507,7 @@ plink2 --vcf calls.snvs.vcf.gz --double-id --allow-extra-chr \
 ## Reproduce it end to end
 
 [`build_lct_ld.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_lct_ld.sh)
-builds the two _LCT_ triangles and writes a ready-to-serve config. It:
+builds the two _LCT_ triangles and a config that opens them. It:
 
 - keeps the release's unrelated samples and splits them into Europeans and
   everyone else
@@ -562,8 +557,5 @@ bash build_ag1000g_ld.sh              # writes ./ag1000g_ld_build/jbrowse2
   [Characterizing mutagenic effects of recombination through a sequence-level genetic map](https://doi.org/10.1126/science.aau1043)
 
 [^plink19]:
-    PLINK 1.9 and PLINK 2.0 are separate programs, and the page runs both.
-    plink2 gained `--r2-phased` in its a6 alphas, so on earlier builds the r²
-    step needs PLINK 1.9. The
-    [`PlinkLDTabixAdapter`](/docs/config/plinkldtabixadapter) reads the column
-    names of either program from the header, so output from either loads.
+    The page runs both programs. plink2 gained `--r2-phased` in its a6 alphas,
+    so on earlier builds use PLINK 1.9 for r².
