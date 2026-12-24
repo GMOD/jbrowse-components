@@ -978,8 +978,6 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     readyText: 'ctgA',
     // room for the "Read connections" submenu
     viewportHeight: 600,
-    // A `.MuiTooltip-popper` hideSelector hides the hovered button's tooltip
-    // from the capture but not from the run's tooltip check.
     stages: [
       {
         actions: [

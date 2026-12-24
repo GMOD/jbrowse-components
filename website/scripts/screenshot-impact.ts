@@ -214,8 +214,8 @@ interface SpecFingerprint {
   // tracks) put on screen
   types: Set<string>
   // repo-relative paths of the `?config=` files it loads, of those this repo
-  // ships
-  configPaths: Set<string>
+  // ships, and of the data files those configs name
+  files: Set<string>
   // the type set is known to be incomplete, so the spec is always affected
   unresolved: boolean
   // spec drives the UI with actions/stages, so it also renders chrome its
@@ -275,10 +275,30 @@ function walk(
   }
 }
 
-// trackId -> the type names that track puts on screen, read out of a config file
-function indexConfig(configPath: string): Map<string, string[]> {
+interface ConfigIndex {
+  // trackId -> the type names that track puts on screen
+  tracks: Map<string, string[]>
+  // repo-relative paths of the local files the config names
+  data: string[]
+}
+
+// `test_data/` is how git spells the directory jbrowse-web links to, and how a
+// spec's `?config=` spells it too.
+function indexConfig(root: string, rel: string): ConfigIndex {
   const out = new Map<string, string[]>()
-  const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8')) as {
+  const data: string[] = []
+  const text = fs.readFileSync(path.join(root, rel), 'utf8')
+  // a location's `uri`, and the plugins' `walksUri` and the like
+  const parsed = JSON.parse(text, (key, value: unknown) => {
+    if (
+      /uri$/i.test(key) &&
+      typeof value === 'string' &&
+      !/^[a-z]+:/i.test(value)
+    ) {
+      data.push(path.join(path.dirname(rel), value))
+    }
+    return value
+  }) as {
     tracks?: Record<string, unknown>[]
     assemblies?: { sequence?: Record<string, unknown> }[]
   }
@@ -307,18 +327,18 @@ function indexConfig(configPath: string): Map<string, string[]> {
       add(assembly.sequence)
     }
   }
-  return out
+  return { tracks: out, data }
 }
 
 function buildFingerprints(): SpecFingerprint[] {
   const workspace = readWorkspace()
   const known = allKnownTypes(workspace)
-  const configCache = new Map<string, Map<string, string[]> | undefined>()
+  const configCache = new Map<string, ConfigIndex | undefined>()
 
   const readConfig = (root: string, rel: string) => {
     if (!configCache.has(rel)) {
       try {
-        configCache.set(rel, indexConfig(path.join(root, rel)))
+        configCache.set(rel, indexConfig(root, rel))
       } catch {
         configCache.set(rel, undefined)
       }
@@ -328,7 +348,7 @@ function buildFingerprints(): SpecFingerprint[] {
 
   return specs.map(spec => {
     const types = new Set<string>()
-    const configPaths = new Set<string>()
+    const files = new Set<string>()
     let unresolved = false
 
     // One session's types, and those of the config tracks it names by id.
@@ -357,15 +377,13 @@ function buildFingerprints(): SpecFingerprint[] {
       for (const url of [spec.url, ...stageUrls]) {
         const config = configOf(url)
         const local = config ? localConfigPath(config) : undefined
-        if (local) {
-          configPaths.add(local.rel)
+        const index = local ? readConfig(local.root, local.rel) : undefined
+        for (const file of local ? [local.rel, ...(index?.data ?? [])] : []) {
+          files.add(file)
         }
         const decoded = decodeSpecUrl(url)
         if (decoded) {
-          addSession(
-            decoded.spec,
-            local ? readConfig(local.root, local.rel) : undefined,
-          )
+          addSession(decoded.spec, index?.tracks)
           for (const t of openedDisplays(decoded)) {
             types.add(t)
           }
@@ -391,7 +409,7 @@ function buildFingerprints(): SpecFingerprint[] {
       name: spec.name,
       mode: spec.mode,
       types: registered,
-      configPaths,
+      files,
       hasActions,
       // Two kinds of spec draw something their session does not name: one that
       // resolved to no in-repo type at all (an import form, the assembly
@@ -482,12 +500,15 @@ function specsReading(file: string, owners: Map<string, string>) {
       ]),
   )
   const base = path.basename(file)
+  const naming = (needle: string) =>
+    [...sources].filter(([, text]) => text.includes(needle)).map(([rel]) => rel)
+  const byName = naming(base)
   const reached = new Set(
     file.endsWith('.ts')
       ? [file]
-      : [...sources]
-          .filter(([, text]) => text.includes(base.split('.')[0]!))
-          .map(([rel]) => rel),
+      : byName.length > 0
+        ? byName
+        : naming(base.split('.')[0]!),
   )
   for (const module of reached) {
     const needle = `'./${path.basename(module)}'`
@@ -527,18 +548,6 @@ function changesEveryCapture(file: string) {
   return (
     GLOBAL_TRIGGERS.some(t => file.startsWith(t)) &&
     !/^website\/scripts\/screenshot-(review.*|.*\.(json|md))$/.test(file)
-  )
-}
-
-// A config, or a data file beside one, selects the specs that load the config.
-// `test_data/` is how git spells the directory jbrowse-web links to.
-function readsData(configPath: string, file: string) {
-  const dir = path.dirname(configPath)
-  return (
-    file === configPath ||
-    (dir !== 'test_data' &&
-      file.startsWith(`${dir}/`) &&
-      !file.endsWith('.json'))
   )
 }
 
@@ -582,8 +591,10 @@ export async function selectAffected(
     // 2. a config the specs load, or its data, selects the specs that load it:
     // the fixtures, and the demos/ files that deploy to the hosted urls
     if (file.startsWith('test_data/') || file.startsWith('demos/')) {
+      // by prefix, for an index (`x.bam.bai`), a zarr directory, or an adapter
+      // that takes the stem its files share
       const from = fingerprints.filter(fp =>
-        [...fp.configPaths].some(c => readsData(c, file)),
+        [...fp.files].some(f => file.startsWith(f)),
       )
       for (const fp of from) {
         selected.add(fp.name)
@@ -738,7 +749,8 @@ export function changedFilesFromGit(ref: string): string[] {
       .filter(Boolean)
   return [
     ...new Set([
-      ...run(['diff', '--name-only', ref]),
+      // both ends of a rename, since the figures that read the old path moved too
+      ...run(['diff', '--name-only', '--no-renames', ref]),
       ...run(['ls-files', '--others', '--exclude-standard']),
     ]),
   ]

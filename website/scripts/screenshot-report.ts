@@ -21,7 +21,7 @@ import {
 } from './screenshot-options.ts'
 import { type RunReport, runReportPath } from './screenshot-run-report.ts'
 import { specs } from './screenshot-specs.ts'
-import { visibleTooltipText } from './tooltips.ts'
+import { tooltipShown } from './tooltips.ts'
 
 import type { StalenessReport } from './build-staleness.ts'
 import type { CommitResult } from './image-pipeline.ts'
@@ -81,7 +81,7 @@ const unpaintedDisplays = new Map<string, string[]>()
 
 // Called for a spec that sets showsTooltip.
 export async function recordTooltip(page: Page, name: string) {
-  const shown = (await visibleTooltipText(page)) !== undefined
+  const shown = await tooltipShown(page)
   tooltipSeen.set(name, shown || tooltipSeen.get(name) === true)
 }
 

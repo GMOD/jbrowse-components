@@ -95,7 +95,7 @@ async function openPage(browser: Browser, spec: BrowserScreenshotSpec) {
       if (kind === 'pageerror' || isFatalConsole(text)) {
         log.fatal ??= line
       }
-      if (kind === 'pageerror' || kind === 'error') {
+      if (kind === 'error') {
         log.errors.add(text)
       }
       log.contextLost ||= isContextLoss(text)
@@ -177,10 +177,13 @@ export async function withFreshPage<T>(
       }
       // On the error itself, so the diagnosis reaches the FAILURE SUMMARY, the
       // only part of a long concurrent run anyone reads.
-      const error = withPageErrors(outcome.error, log.errors)
+      const error = withPageErrors(
+        outcome.error,
+        new Set([...(log.fatal ? [log.fatal] : []), ...log.errors]),
+      )
       throw error instanceof Error
         ? new Error(
-            `${error.message}${describeNetwork(net)}${broke ? `\n  ${broke}, twice` : ''}`,
+            `${error.message}${describeNetwork(net)}${broke ? `\n  ${broke} mid-capture` : ''}`,
             { cause: error },
           )
         : error

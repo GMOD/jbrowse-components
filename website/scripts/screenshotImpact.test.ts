@@ -9,6 +9,8 @@ import path from 'node:path'
 const cases = {
   fixtureConfig: 'test_data/volvox/config.json',
   fixtureData: 'test_data/volvox/volvox-sorted.bam',
+  fixtureIndex: 'test_data/volvox/volvox-sorted.bam.bai',
+  sharedData: 'test_data/ce11.26way.nh',
   demoConfig: 'demos/cgiab/config.json',
   jb2export: 'products/jbrowse-img/src/bin.ts',
   embedded: 'products/jbrowse-react-linear-genome-view/src/index.ts',
@@ -35,7 +37,7 @@ const { out, modes, cover } = JSON.parse(
   execFileSync('node', ['--input-type=module', '-e', script], {
     cwd: path.resolve('website/scripts'),
     encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
+    stdio: ['ignore', 'pipe', 'inherit'],
   }),
 ) as {
   out: Record<keyof typeof cases, { kind: string; names: string[] }>
@@ -46,11 +48,12 @@ const { out, modes, cover } = JSON.parse(
 const ofMode = (mode: string) =>
   Object.keys(modes).filter(name => modes[name] === mode)
 
-test('a fixture config, by the path git gives it, and the data beside it', () => {
+test('a fixture config, by the path git gives it, and the data it names', () => {
   expect(out.fixtureConfig.names.length).toBeGreaterThan(20)
-  expect(out.fixtureData.names).toEqual(
-    expect.arrayContaining(out.fixtureConfig.names),
-  )
+  for (const { names } of [out.fixtureData, out.fixtureIndex]) {
+    expect(names).toEqual(expect.arrayContaining(out.fixtureConfig.names))
+  }
+  expect(out.sharedData.names.length).toBeGreaterThan(0)
 })
 
 test('a hosted demo config', () => {
