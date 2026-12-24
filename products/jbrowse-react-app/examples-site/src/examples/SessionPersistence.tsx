@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 
-import { getSnapshot, onSnapshot } from '@jbrowse/mobx-state-tree'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import {
   JBrowseApp,
   createViewStateAsync,
   useCreateViewState,
 } from '@jbrowse/react-app2'
+import { autorun } from 'mobx'
 
 const STORAGE_KEY = 'jbrowse-app-example-session'
 
@@ -55,11 +56,12 @@ export default function SessionPersistence() {
 
   useEffect(() => {
     if (state) {
-      const save = (snap: unknown) => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(snap))
-      }
-      save(getSnapshot(state.session))
-      return onSnapshot(state.session, save)
+      return autorun(() => {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(getSnapshot(state.session)),
+        )
+      })
     }
     return undefined
   }, [state])

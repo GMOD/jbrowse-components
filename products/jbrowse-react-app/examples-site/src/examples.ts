@@ -34,7 +34,7 @@ export const pages: ExamplePage[] = [
   {
     slug: 'session-persistence',
     title: 'Persist & restore the session',
-    description: 'onSnapshot out, session back in.',
+    description: 'getSnapshot out, session back in.',
     group: 'Sessions',
   },
   {
