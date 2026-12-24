@@ -27,8 +27,9 @@
 //     fetches for every default config (src/lib/default-configs.ts) with all of
 //     its trackIds.
 //
-// An addtrack fence with `loc=` and no `config=` links to its first assembly's
-// default config, and is checked against that config like an explicit one.
+// An addtrack fence with `loc=` and no `config=` links to the default config of
+// its assembly (the first, or the one `assembly=` names), and is checked against
+// that config like an explicit one.
 //
 // Tracked-in-git is asked here, per fence (isTracked below), so the half of
 // "is it published" that is decidable offline is covered by construction.
@@ -54,7 +55,11 @@ import {
   sessionConfigUrl,
 } from '../src/lib/derive-session-url.ts'
 import { defaultSessionObject } from '../src/lib/derive-set-default-session.ts'
-import { trackConfigUrl } from '../src/lib/derive-track-url.ts'
+import {
+  trackAssembly,
+  trackConfigUrl,
+  trackLocation,
+} from '../src/lib/derive-track-url.ts'
 import { isAddtrack, isSession } from '../src/lib/remark-config-cli-tabs.ts'
 import { hostedConfigs } from '../src/lib/spec-recipe/hostedConfigs.generated.ts'
 import { docsMatching, reportProblems } from './check-utils.ts'
@@ -107,7 +112,11 @@ function isTracked(path: string) {
 }
 
 interface DemoConfig {
-  assemblies?: { name?: unknown }[]
+  assemblies?: {
+    name?: unknown
+    circularRefNames?: string[]
+    geneticCodes?: Record<string, number>
+  }[]
   tracks?: { trackId?: unknown }[]
 }
 
@@ -132,6 +141,19 @@ let checked = 0
 // lang and meta come from — so nothing this skips could have matched.
 const LIVE_FENCE = /^\s*(?:```|~~~)json\b[^\n]*\b(session|addtrack)\b/m
 
+// The two slots list some of an assembly's sequences, so a locus is known to be
+// on the wrong genome only when its sequence is listed under other assemblies
+// alone. Strains that share a sequence name (`chr`) pass unchecked.
+function assembliesListing(config: DemoConfig, refName: string) {
+  return (config.assemblies ?? [])
+    .filter(
+      a =>
+        a.circularRefNames?.includes(refName) ||
+        Object.hasOwn(a.geneticCodes ?? {}, refName),
+    )
+    .map(a => a.name)
+}
+
 // An addtrack fence's link registers the fence's track as a session track on
 // the config's assembly, so the assembly has to be there and the trackId must
 // not already be.
@@ -140,12 +162,21 @@ function checkTrackFence(
   configUrl: string,
   config: DemoConfig,
   track: TrackFence,
+  meta: string | null | undefined,
 ) {
   checked++
   const assemblies = new Set((config.assemblies ?? []).map(a => a.name))
-  const [assembly] = Array.isArray(track.assemblyNames)
-    ? track.assemblyNames
-    : []
+  const assembly = trackAssembly(meta, track)
+  const refName = trackLocation(meta)?.split(':')[0]
+  const listing = refName ? assembliesListing(config, refName) : []
+  if (listing.length > 0 && !listing.includes(assembly)) {
+    problems.push(
+      `  ${where}`,
+      `    → loc= is on "${refName}", which ${configUrl} lists under`,
+      `      ${listing.join(', ')}, but the live link opens "${assembly}". Name the`,
+      `      genome the locus is on with \`assembly=<name>\`.\n`,
+    )
+  }
   if (!assemblies.has(assembly)) {
     problems.push(
       `  ${where}`,
@@ -167,12 +198,10 @@ for (const { file, text } of docsMatching(docsDir, LIVE_FENCE)) {
   const rel = docRelative(file)
   visit(parser.parse(text), 'code', node => {
     const track = isAddtrack(node) ? parseTrackFence(node.value) : undefined
-    const [assembly] = Array.isArray(track?.assemblyNames)
-      ? (track.assemblyNames as unknown[])
-      : []
     const configUrl = isSession(node)
       ? sessionConfigUrl(node.meta)
-      : track && trackConfigUrl(node.meta, String(assembly))
+      : track &&
+        trackConfigUrl(node.meta, String(trackAssembly(node.meta, track)))
     if (configUrl === undefined) {
       return
     }
@@ -188,6 +217,7 @@ for (const { file, text } of docsMatching(docsDir, LIVE_FENCE)) {
           tracks: hosted.allTrackIds.map(trackId => ({ trackId })),
         },
         track,
+        node.meta,
       )
       return
     }
@@ -235,7 +265,7 @@ for (const { file, text } of docsMatching(docsDir, LIVE_FENCE)) {
       return
     }
     if (track) {
-      checkTrackFence(where, configUrl, config, track)
+      checkTrackFence(where, configUrl, config, track, node.meta)
       return
     }
     let session: unknown

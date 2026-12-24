@@ -4,7 +4,11 @@ import { deriveAddTrack, deriveAddTrackJson } from './derive-add-track.ts'
 import { asRecord } from './derive-cli-command.ts'
 import { fenceMeta, sessionConfigUrl } from './derive-session-url.ts'
 import { deriveSetDefaultSession } from './derive-set-default-session.ts'
-import { trackConfigUrl, trackLocation } from './derive-track-url.ts'
+import {
+  trackAssembly,
+  trackConfigUrl,
+  trackLocation,
+} from './derive-track-url.ts'
 import { figureLiveTargets, videoLiveRef } from './figure-live-links.ts'
 import { hostedGenome, hostedGenomeLines } from './hosted-genome.ts'
 import { parseAttrs } from './inline-html.ts'
@@ -82,13 +86,10 @@ function isTagged(node: Code) {
 function fenceLines(node: Code, parsed: unknown) {
   const config = asRecord(parsed)
   if (isAddtrack(node)) {
-    const { assemblyNames } = config
-    const assembly = Array.isArray(assemblyNames) ? assemblyNames[0] : undefined
+    const assembly = trackAssembly(node.meta, config)
     return cliLines(
       deriveAddTrack(config) ?? deriveAddTrackJson(node.value),
-      typeof assembly === 'string'
-        ? trackConfigUrl(node.meta, assembly)
-        : undefined,
+      assembly === undefined ? undefined : trackConfigUrl(node.meta, assembly),
       trackLocation(node.meta),
     )
   } else if (isAddassembly(node)) {

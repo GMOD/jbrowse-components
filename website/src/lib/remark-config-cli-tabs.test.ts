@@ -137,6 +137,28 @@ test('config= on an addtrack fence opens the track as a session track', () => {
   expect(new URL(desktop).searchParams.get('url')).toBe(web)
 })
 
+test('assembly= opens the view on another of the track assemblies', () => {
+  const pair = { ...TRACK, assemblyNames: ['mm39', 'hg38'] }
+  const { hrefs, messages } = render(
+    'addtrack assembly=hg38 loc=chr1:1-100',
+    pair,
+  )
+  expect(messages).toEqual([])
+  const { searchParams } = new URL(hrefs.find(h => h.startsWith(CODE_BASE))!)
+  expect(searchParams.get('config')).toBe(defaultConfigs.hg38)
+  expect(
+    JSON.parse(searchParams.get('session')!.slice('spec-'.length)),
+  ).toMatchObject({ views: [{ assembly: 'hg38' }] })
+})
+
+test('assembly= outside assemblyNames warns and gets no link', () => {
+  const { kinds, messages } = render('addtrack assembly=mm39 loc=chr1:1-100')
+  expect(kinds).toEqual(['config', 'cli', 'desktop'])
+  expect(messages).toEqual([
+    "addtrack block carries assembly=mm39, which is not in the track's assemblyNames",
+  ])
+})
+
 function configParam(html: string) {
   const web = [...html.matchAll(/href="([^"]+)"/g)]
     .map(m => m[1]!.replaceAll('&amp;', '&'))

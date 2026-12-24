@@ -707,7 +707,7 @@ Stretches with no rule are where nothing aligned. Coloring each rule by the same
 value separates short alignments that overlap, and `legend.show` is off because
 the axis already reads the color.
 
-```json addtrack config=https://jbrowse.org/demos/hpylori/config.json loc=NC_018939.1:330,000-560,000
+```json addtrack config=https://jbrowse.org/demos/hpylori/config.json assembly=GCF_000307795.1 loc=NC_018939.1:330,000-560,000
 {
   "type": "SyntenyTrack",
   "trackId": "hpylori_identity",
