@@ -8,11 +8,11 @@ guide_category: Tutorials
 tutorial_category: Cohorts and populations
 ---
 
-BXD mice are inbred strains bred down from two parents, B6 and D2, so each
-strain's genome is a mosaic of blocks from one or the other. A scan for a trait
-finds the region where the strains with one parent's block differ from the rest.
-We follow a coat-color scan to its peak on chr4, at _Tyrp1_, and see which
-strains have which parent's copy.
+BXD mice are inbred strains descended from two parents, B6 and D2, so each
+strain's genome is a mosaic of B6 and D2 blocks. A trait scan finds where
+strains with one parent's block differ from the rest. We follow a coat-color
+scan to its peak on chr4, at _Tyrp1_, and see which strains have which parent's
+copy.
 
 <Figure caption="The coat-color scan over chr4, above one row per strain, B6 blocks in blue and D2 blocks in red. Rows are grouped by coat color." src="/img/qtl/bxd_tyrp1_locus.png" />
 
@@ -42,28 +42,21 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-BXD consensus genotypes, phenotypes and a QTL scan from GeneNetwork
-([Wang et al. 2016](https://doi.org/10.1038/ncomms10464)). GeneNetwork's own API
-needs a token, so these are copies hosted on jbrowse.org. The genotypes are the
-release GeneNetwork served in October 2026, and the phenotypes come from
-[R/qtl2's BXD dataset](https://github.com/rqtl/qtl2data/tree/main/BXD).
+GeneNetwork's API needs a token, so these are copies on jbrowse.org. The tracks
+read hosted results too, so you can follow along without running the commands.
 
-The page's commands build the painting and the row groups from these. The tracks
-read hosted copies of the results, so you can follow along without running them.
-
-| What it is                                                        | File                                                                                 |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| The BXD consensus genotypes, 11 MB                                | [BXD.geno](https://jbrowse.org/demos/bxd/BXD.geno)                                   |
-| The phenotypes, one row per strain and one column per trait, 5 MB | [bxd_pheno.csv](https://jbrowse.org/demos/bxd/bxd_pheno.csv)                         |
-| GeneNetwork's GEMMA scan of coat color (trait 11280)              | [bxd_gwas_coatcolor.tsv.gz](https://jbrowse.org/demos/bxd/bxd_gwas_coatcolor.tsv.gz) |
+| What it is                                                                                                                                 | File                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Consensus genotypes, 11 MB, as GeneNetwork served them in October 2026 ([Wang et al. 2016](https://doi.org/10.1038/ncomms10464))           | [BXD.geno](https://jbrowse.org/demos/bxd/BXD.geno)                                   |
+| Phenotypes, one row per strain and one column per trait, 5 MB, from [R/qtl2's BXD dataset](https://github.com/rqtl/qtl2data/tree/main/BXD) | [bxd_pheno.csv](https://jbrowse.org/demos/bxd/bxd_pheno.csv)                         |
+| GeneNetwork's GEMMA scan of coat color (trait 11280)                                                                                       | [bxd_gwas_coatcolor.tsv.gz](https://jbrowse.org/demos/bxd/bxd_gwas_coatcolor.tsv.gz) |
 
 ## Paint each strain's B and D blocks
 
-The painting has one row per strain, each block colored by genotype. GeneNetwork
-distributes the consensus BXD genotypes as a plain-text `.geno` file. Each row
-is a marker with a `cM` genetic-map position and an mm10 `Mb` physical position,
-and the painting uses `Mb`. Each column is a strain, with a one-letter genotype,
-`B`, `D`, `H` (heterozygous) or `U` (unknown):
+The painting has one row per strain, each block colored by genotype. In the
+`.geno` file each row is a marker, with its mm10 position in `Mb`, and each
+column is a strain. Genotypes are `B` (B6), `D` (D2), `H` (heterozygous) or `U`
+(unknown):
 
 ```text
 @name:BXD
@@ -74,13 +67,10 @@ Chr  Locus         cM    Mb        BXD1  BXD2  BXD5  ...
 1    rs6269442     0.21  3.492195  B     B     D     ...
 ```
 
-The painting skips the F1 columns, since an F1 (a B by D hybrid) is heterozygous
-at every marker and GeneNetwork computes the scan over the strains.
-
 [`bxd_geno_to_painting_bed.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/bxd_geno_to_painting_bed.py)
-reads the markers of each strain in order along every chromosome and writes one
-BED interval per run of consecutive same-genotype markers (run-length encoding),
-coloring `B`/`D`/`H` and writing the strain name into an extra `sample` column:
+writes one colored BED interval per run of markers with the same genotype, with
+the strain in a `sample` column. It leaves `U` blank and skips the F1 hybrids,
+which are not part of the scan:
 
 ```text
 #chrom  chromStart  chromEnd   name  score strand thickStart thickEnd itemRgb      sample  genotype
@@ -89,7 +79,7 @@ chr1    20291558    53451539   D     0     .      20291558   53451539 220,60,50 
 chr1    53451539    69355875   B     0     .      53451539   69355875 65,105,225   BXD1    B
 ```
 
-Run it on the `.geno`, then sort, `bgzip` and `tabix` the result:
+Run it, then sort, compress and index the result:
 
 <!-- from: scripts/bxd_build_demo.sh -->
 
@@ -101,14 +91,12 @@ jbrowse sort-bed bxd_painting.bed | bgzip > bxd_painting.bed.gz
 tabix -p bed bxd_painting.bed.gz
 ```
 
-[`sort-bed`](/docs/cli#jbrowse-sort-bed) keeps the `#` header on top and sorts
-the rest under `LC_ALL=C`, so the adapter reads the column names off the file
-whatever your locale.
+[`sort-bed`](/docs/cli#jbrowse-sort-bed) keeps the `#` header on top, where the
+adapter reads the column names.
 
 ## Load the mm10 assembly
 
-The painting and Manhattan tracks both use the `mm10` assembly, whose chromosome
-names the marker positions follow:
+The marker positions are on `mm10`:
 
 ```json addassembly genome=mm10
 {
@@ -144,11 +132,9 @@ The figures also show NCBI's RefSeq genes as a track:
 }
 ```
 
-The painting track is a `FeatureTrack` with a
-[`LinearMultiRowFeatureDisplay`](/docs/user_guides/multirow_feature_track). In
-[grammar-of-graphics](/docs/config_guides/mark_display) terms, `rows` assigns
-one row per `sample` and `encoding.color` is a color scale. For your own panel,
-swap `uri` for the bgzipped, tabix-indexed BED your conversion wrote.
+The painting track uses a
+[`LinearMultiRowFeatureDisplay`](/docs/user_guides/multirow_feature_track), with
+one row per `sample`. For your own strains, change `uri` to your indexed BED.
 
 ```json addtrack loc=chr4
 {
@@ -179,33 +165,29 @@ swap `uri` for the bgzipped, tabix-indexed BED your conversion wrote.
 }
 ```
 
-- `scale.type: "identity"` on
-  [`encoding.color`](/docs/config/featureencoding/#slot-color) keeps the
-  `itemRgb` colors, and its `scale.names` name the genotype each `scale.domain`
-  color stands for. The same entries fill the **Categories** toggles in the
-  track menu, so hiding `H` isolates the B/D contrast.
+[`encoding.color`](/docs/config/featureencoding/#slot-color) here is an
+`identity` scale: it keeps the file's `itemRgb` colors, and `names` says which
+genotype each one is. To see only B against D, hide `H` under **Categories** in
+the track menu.
 
 ## Load the coat-color QTL scan as a Manhattan track
 
-GeneNetwork maps these traits itself with GEMMA, a mixed model that accounts for
-how related the strains are. The hosted scan is its result for coat color, a
-bgzipped, tabix-indexed BED-like table with one line per marker and its LOD
-score (log odds of linkage):
+GeneNetwork ran this scan with GEMMA, a mixed model that accounts for how
+related the strains are. The file is an indexed table with one line per marker
+and its LOD score (log odds of linkage):
 
 ```text
 #chrom  start     end       name        score strand lod
 chr4    81304223  81304224  rs3708061   .     .      48.1126
 ```
 
-A `GWASTrack` with a `GWASAdapter` reads one column of that file as the
-Manhattan score ([GWAS track guide](/docs/config_guides/gwas_track)):
+A `GWASTrack` plots one column of that file
+([GWAS track guide](/docs/config_guides/gwas_track)):
 
 - [`scoreColumn`](/docs/config/gwasadapter/#slot-scorecolumn) names the column.
-  The default is a pre-computed `-log10(p)` called `neg_log_pvalue`, so a LOD
-  column needs it set.
-- [`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) stays at its
-  default, since a LOD is already on the scale the plot draws. A raw or
-  natural-log p-value column would need it.
+  The default is `neg_log_pvalue`, a pre-computed `-log10(p)`.
+- [`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) is left out,
+  since a LOD is plotted as is. Set it for a raw or natural-log p-value.
 
 ```json addtrack
 {
@@ -226,16 +208,13 @@ Manhattan score ([GWAS track guide](/docs/config_guides/gwas_track)):
 
 ## Facet the strains by coat color at Tyrp1
 
-GeneNetwork scores coat color on a four-step scale: black is 4, grey 3, brown 2
-and DBA/2's dilute brown 1. We'll fetch each strain's score and turn the four
-values into four sections of painting rows, so the rows are ordered by
-phenotype.
+GeneNetwork scores coat color as black 4, grey 3, brown 2 and dilute brown 1, in
+the phenotype file's `11280` column. This `jq` call turns the scores into:
 
-The phenotype file holds the scores in its `11280` column. `jq` turns them into
-one [`rows.groups`](/docs/config/markrows/#slot-groups) entry per score, a regex
-matching that score's strains, and a
-[`rows.color`](/docs/config/markrows/#slot-color) that pairs each group with its
-coat color:
+- [`rows.groups`](/docs/config/markrows/#slot-groups), one entry per score, with
+  a regex matching its strains
+- [`rows.color`](/docs/config/markrows/#slot-color), which pairs each group with
+  its coat color
 
 <!-- from: scripts/bxd_build_demo.sh -->
 
@@ -254,58 +233,54 @@ jq -Rn --arg trait 11280 '
   bxd_pheno.csv > coatColor.json
 ```
 
-This `jq` call prints the two display settings that use them, `facet` and
-`rows`:
+Print them as the painting's `facet` and `rows` settings:
 
 ```bash
 jq '{ facet: "group", rows: ({ field: "sample" } + .) }' coatColor.json
 ```
 
-In the painting's track menu, choose **Advanced → Edit plot...**, replace the
-`rows` line with the two printed settings, and press **Apply**. Keep `encoding`,
-since a setting deleted from the text returns to its default.
+Then apply them:
 
-- `rows.groups` tags each strain with its coat color as its `group`.
-- `facet: "group"` splits the display into one section per `group`, black at the
-  top. The six strains with no score, or one between two steps, match no entry
-  and form an unnamed section at the bottom.
-- `rows.color` by `group` is a color scale on each row's label bar, showing the
-  strain's coat color. The blocks keep their genotype colors, and the unscored
-  strains, with no group, get no color.
+1. Choose **Advanced → Edit plot...** in the painting's track menu.
+2. Replace the `rows` setting with the two printed ones, without their outer
+   braces. Keep `encoding`, since a setting deleted from the text returns to its
+   default.
+3. Press **Apply**.
 
-`https://jbrowse.org/code/jb2/main/test_data/config_bxd.json` holds the whole
-track, as `bxd_chromosome_painting_mm10`.
+The painting splits into one section per coat color, black at the top, with the
+coat color in a bar at the left of each row. The six strains with no score, or
+one between two steps, form an unnamed section at the bottom.
 
-With the coat-color sections in place:
+[config_bxd.json](https://jbrowse.org/code/jb2/main/test_data/config_bxd.json)
+has the finished track, as `bxd_chromosome_painting_mm10`.
 
-- Filter the RefSeq gene track to _Tyrp1_ with **Filter by...** in its track
-  menu (`jexl:feature.name=='Tyrp1'`).
-- Open chr4 with the genes, the scan and the painting. If a track says there is
-  too much data to show, click **Force load**.
+To get the figure at the top of the page:
 
-That is the figure at the top of the page. Under the peak, nearly all the brown
-and dilute brown strains have the D2 copy, and nearly all the black and grey
-strains have B6.
+1. Open chr4 with the genes, the scan and the painting. If a track says there is
+   too much data to show, click **Force load**.
+2. Choose **Filter by...** in the gene track's menu and enter
+   `jexl:feature.name=='Tyrp1'`.
+
+Under the peak, nearly all the brown and dilute brown strains have the D2 copy,
+and nearly all the black and grey strains have B6.
 
 ## Repeat the coat-color facets at the chr9 peak
 
-The chr9 peak falls on _Myo5a_, the dilute locus (its mutation lightens coat
-color). Open chr9 with the same grouped painting, and filter the gene track to
-_Myo5a_ the same way:
+The chr9 peak is at _Myo5a_, the dilute locus, whose mutation lightens coat
+color. Open chr9 with the same tracks and filter the genes to _Myo5a_:
 
-<Figure src="/img/qtl/bxd_myo5a_locus.png" caption="chr9, banded the same way. At Myo5a the grey and dilute brown sections carry D, so grey strains are dilute black."/>
+<Figure src="/img/qtl/bxd_myo5a_locus.png" caption="chr9, with the same sections. At Myo5a the grey and dilute brown strains have D, so grey is dilute black."/>
 
 ## Reproduce it end to end
 
 [`bxd_build_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/bxd_build_demo.sh)
-runs every step above. It:
+builds the whole demo. It:
 
 - downloads JBrowse, the consensus genotypes, the phenotypes and the scan
-- builds the painting with
-  [`bxd_geno_to_painting_bed.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/bxd_geno_to_painting_bed.py)
+- builds the painting
 - groups the strains by their coat-color score
-- writes a `config.json` with the gene track, which opens on mm10 chr4 with the
-  scan over the painting banded by coat color
+- writes a `config.json` with the genes, scan and grouped painting, opening on
+  chr4
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/bxd_build_demo.sh
@@ -313,10 +288,9 @@ bash bxd_build_demo.sh            # builds ./bxd_demo/jbrowse2
 npx --yes serve bxd_demo/jbrowse2 # then open the printed URL
 ```
 
-`bxd_pheno.csv` has a column per GeneNetwork trait id, and
-[`bxd_phenocovar.csv`](https://github.com/rqtl/qtl2data/blob/main/BXD/bxd_phenocovar.csv)
-describes each one. To group the strains by another trait, change the `jq`
-call's `trait` and its score-to-color table.
+To group the strains by another trait, find its id in
+[`bxd_phenocovar.csv`](https://github.com/rqtl/qtl2data/blob/main/BXD/bxd_phenocovar.csv),
+then change the `jq` call's `trait` and its score-to-color table.
 
 ## See also
 
