@@ -209,7 +209,7 @@ The second junction is therefore real and somatic.
 
 The gap in the tumor's reads also means that no intact copy of this part of
 chr18 is left. In the copy-number benchmark, the other parent's copy is lost
-from 28,449,940, 31 kb to the left, to the end of the arm.
+from 28,449,940, 31 kb left of the first junction, to the end of the arm.
 [](/docs/tutorials/cnv_cgiab) follows that loss to _SMAD4_.
 
 ## See why the short-read callers missed it
