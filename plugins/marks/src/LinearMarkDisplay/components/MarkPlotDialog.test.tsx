@@ -176,6 +176,11 @@ it('takes a fractional zoom bound', () => {
   expect(written.mock.calls[0]![0].marks[0].minBpPerPx).toBe(0.5)
 })
 
+it('says why a mark whose zoom bounds cross never draws', () => {
+  setup({ marks: [{ mark: 'rect', minBpPerPx: 100, maxBpPerPx: 50 }] })
+  expect(screen.getByText(/never draws/)).toBeInTheDocument()
+})
+
 // The form never silently drops a slot: a channel the new type stopped
 // reading stays, named, with the rule that says what it costs.
 it('keeps a channel a type change stopped reading, and clears it on request', () => {

@@ -298,7 +298,6 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
             </div>
             <MarkProblemList
               problems={problems.except(at, [
-                'minBpPerPx',
                 ...editChannels(markTypeOf(mark)).map(
                   channel => `encoding.${channel}`,
                 ),
