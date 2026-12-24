@@ -20,14 +20,18 @@ const views = [{ assembly: 'volvox' }, { assembly: 'volvox' }]
 // between must hand the gate to its replacement rather than leave it raised.
 // Left raised, `settled` is false forever and a screenshot or browser test
 // hangs instead of failing.
-// Parks deterministically rather than racing the reorder: an assembly that is
-// never configured neither initializes nor errors, so the reorder's wait for
+// Parks deterministically rather than racing the reorder: an assembly whose
+// load never ends neither initializes nor errors, so the reorder's wait for
 // `initialized` cannot resolve on its own and the RPC can never run. The only
 // thing that frees it is the supersede — which is also what this is testing.
-const stalled = [{ assembly: 'volvox' }, { assembly: 'never-configured' }]
+const stalled = [{ assembly: 'volvox' }, { assembly: 'stalled' }]
 
 test('an init superseded before its reorder hands the gate to its replacement', async () => {
   const session = setup()
+  session.addAssemblyConf(sequenceAssembly('stalled', { ctgA: 16000 }))
+  jest
+    .spyOn(session.assemblyManager.get('stalled')!, 'load')
+    .mockReturnValue(new Promise(() => {}))
   const view = (await session.launchView('DotplotView', {
     views: stalled,
     autoDiagonalize: true,

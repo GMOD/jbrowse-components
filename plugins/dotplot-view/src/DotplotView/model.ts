@@ -332,12 +332,6 @@ export default function stateModelFactory(pm: PluginManager) {
 
         /**
          * #volatile
-         * the names every handler and connection finished without supplying
-         */
-        unsuppliedAssemblyNames: [] as string[],
-
-        /**
-         * #volatile
          * these are 'personal preferences', stored in volatile and
          * loaded/written to localStorage
          */
@@ -393,23 +387,30 @@ export default function stateModelFactory(pm: PluginManager) {
         },
         /**
          * #getter
+         * the pair a pending launch names, else the pair on the axes
          */
-        get assemblyErrors() {
-          const { assemblyManager } = getSession(self)
-          return assemblyErrorMessage(assemblyManager, self.assemblyNames)
+        get requestedAssemblyNames(): string[] {
+          const [x, y] = this.pendingLaunch?.views?.map(v => v.assembly) ?? []
+          return x && y ? [x, y] : self.assemblyNames
         },
         /**
          * #getter
-         * Waits until nothing is still supplying a name, since a launch gives
-         * up its remaining steps on `error`.
+         */
+        get assemblyErrors() {
+          const { assemblyManager } = getSession(self)
+          return assemblyErrorMessage(
+            assemblyManager,
+            this.requestedAssemblyNames,
+          )
+        },
+        /**
+         * #getter
          */
         get assembliesNotFound() {
           const { assemblyManager } = getSession(self)
           return assembliesNotFoundMessage(
             assemblyManager,
-            self.assemblyNames.filter(name =>
-              self.unsuppliedAssemblyNames.includes(name),
-            ),
+            this.requestedAssemblyNames,
           )
         },
         /**
@@ -461,9 +462,10 @@ export default function stateModelFactory(pm: PluginManager) {
          * #getter
          * The view's terminal state: whatever the import form's submit threw,
          * else a pair of axes that cannot lay out, else whatever the assemblies
-         * did, a missing one included. Declared here so every reader below uses the same expression;
-         * re-spelling it in `showImportForm` and `showLoading` would mean adding
-         * a third source of error in three places.
+         * did, a missing one included. Declared here so every reader below uses
+         * the same expression; re-spelling it in `showImportForm` and
+         * `showLoading` would mean adding a third source of error in three
+         * places.
          */
         get error(): unknown {
           return (
@@ -528,16 +530,11 @@ export default function stateModelFactory(pm: PluginManager) {
         },
         /**
          * #getter
-         * The assembly whose load the spinner is waiting on. `init` names them
-         * before assemblyNames is materialized, so it is the source until then.
+         * The assembly whose load the spinner is waiting on.
          */
         get loadingAssembly() {
           const { assemblyManager } = getSession(self)
-          return assemblyManager.loadingAssembly(
-            self.assemblyNames.length > 0
-              ? self.assemblyNames
-              : (self.pendingLaunch?.views?.map(v => v.assembly) ?? []),
-          )
+          return assemblyManager.loadingAssembly(self.requestedAssemblyNames)
         },
         /**
          * #getter
@@ -1095,15 +1092,6 @@ export default function stateModelFactory(pm: PluginManager) {
          */
         setError(e: unknown) {
           self.volatileError = e
-        },
-
-        /**
-         * #action
-         */
-        addUnsuppliedAssemblyNames(names: string[]) {
-          self.unsuppliedAssemblyNames = [
-            ...new Set([...self.unsuppliedAssemblyNames, ...names]),
-          ]
         },
 
         /**

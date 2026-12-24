@@ -398,7 +398,15 @@ async function applyInit(
 function setupInitAutorun(self: DotplotViewModel) {
   installInitAutorun(self, {
     name: 'DotplotInit',
-    ready: () => self.volatileWidth !== undefined,
+    // held while an assembly is missing: the steps after the first wait on
+    // `initialized` and give up on `error`
+    ready: () => {
+      const { assemblyManager } = getSession(self)
+      const assemblies = self.requestedAssemblyNames.map(name =>
+        assemblyManager.get(name),
+      )
+      return self.volatileWidth !== undefined && assemblies.every(asm => !!asm)
+    },
     // setAssemblyNames is the first materializing step: before it lands there
     // are no axes, and postProcessSnapshot keys off the same thing to decide
     // whether `init` is still worth persisting
@@ -444,32 +452,6 @@ function setupRegionsAutorun(self: DotplotViewModel) {
       return false
     },
     { name: 'DotplotRegions', delay: 1000 },
-  )
-}
-
-function setupMissingAssembliesAutorun(self: DotplotViewModel) {
-  addDisposer(
-    self,
-    autorun(
-      async function dotplotMissingAssembliesAutorun() {
-        const { assemblyManager } = getSession(self)
-        const missing = self.assemblyNames.filter(
-          name => !assemblyManager.has(name),
-        )
-        if (missing.length) {
-          // a failed load is reported through assemblyErrors
-          await Promise.allSettled(
-            missing.map(name => assemblyManager.waitForAssembly(name)),
-          )
-          if (isAlive(self)) {
-            self.addUnsuppliedAssemblyNames(
-              missing.filter(name => !assemblyManager.has(name)),
-            )
-          }
-        }
-      },
-      { name: 'DotplotMissingAssemblies' },
-    ),
   )
 }
 
@@ -521,7 +503,6 @@ export function doAfterAttach(self: DotplotViewModel) {
   setupInitAutorun(self)
   setupLocalStorageAutorun(self)
   setupRegionsAutorun(self)
-  setupMissingAssembliesAutorun(self)
   setupAspectLockAutorun(self)
   setupClearHoverOnPlotMove(self)
 }
