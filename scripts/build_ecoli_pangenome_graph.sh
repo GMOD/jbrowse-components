@@ -28,7 +28,7 @@
 #
 # Requires: docker, apptainer or singularity (the pggb image, which also carries odgi for
 #           the depth projection, and the cactus image for minigraph/gfatools),
-#           gfa-to-tabix 5.3.0 or later, the NCBI `datasets` CLI, samtools,
+#           gfa-to-tabix 6.4.1 or later, the NCBI `datasets` CLI, samtools,
 #           bedGraphToBigWig (UCSC kentUtils), python3, bgzip/tabix (htslib), unzip,
 #           curl, awk, sort, and node (JBrowse CLI, via npx unless `jbrowse` is
 #           on PATH).
@@ -64,8 +64,8 @@ fi
 
 # Checked up front, since the graph track is built after pggb has run.
 G2T_VERSION=$(gfa-to-tabix --version 2>/dev/null | awk '{print $2}')
-if [ "$(printf '5.3.0\n%s\n' "$G2T_VERSION" | sort -V | head -1)" != 5.3.0 ]; then
-  echo "need gfa-to-tabix 5.3.0 or later, found '${G2T_VERSION:-none}' on PATH: cargo install gfa-to-tabix," >&2
+if [ "$(printf '6.4.1\n%s\n' "$G2T_VERSION" | sort -V | head -1)" != 6.4.1 ]; then
+  echo "need gfa-to-tabix 6.4.1 or later, found '${G2T_VERSION:-none}' on PATH: cargo install gfa-to-tabix," >&2
   echo "or a binary from https://github.com/GMOD/gfa-to-tabix/releases" >&2
   exit 1
 fi

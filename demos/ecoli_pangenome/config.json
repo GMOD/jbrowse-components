@@ -269,7 +269,7 @@
         "type": "GfaTabixAdapter",
         "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.K12",
         "coarse": {
-          "uri": "ecoli_pggb.fold50",
+          "uri": "ecoli_pggb.joined.fold50",
           "format": 2,
           "aboveBpPerPx": 5
         },

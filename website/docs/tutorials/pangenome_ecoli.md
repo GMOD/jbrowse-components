@@ -61,7 +61,7 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.4.1 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
@@ -539,7 +539,7 @@ gfa-to-tabix build pggb/*.smooth.final.gfa -o ecoli_pggb --reference K12
     "type": "GfaTabixAdapter",
     "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.K12",
     "coarse": {
-      "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.fold50",
+      "uri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_pggb.joined.fold50",
       "format": 2,
       "aboveBpPerPx": 5
     },
