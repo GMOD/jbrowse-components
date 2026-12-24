@@ -249,10 +249,12 @@ instead of replacing it:
 ?loc=chr1:100000-200000&extendSession=true
 ```
 
-`&loc=`, `&tracks=`, `&highlight=`, `&nav=` and `&tracklist=` then apply to the
-first linear genome view of that session, whose assembly is used, so
-`&assembly=` is not needed. `&sessionTracks=` adds its track configs to that
-session, and `&tracks=` can name them.
+`&loc=`, `&regions=`, `&tracks=`, `&highlight=`, `&nav=` and `&tracklist=` then
+apply to the first linear genome view of that session, whose assembly is used,
+so `&assembly=` is not needed. `&tracks=` and `&highlight=` add to the ones the
+session opens with. `&sessionTracks=` adds its track configs to that session,
+and `&tracks=` can name them. With no linear genome view in the session, a
+notice names the parameters that were not applied.
 
 ## Launch precedence
 
@@ -263,7 +265,8 @@ decides what opens and the rest are layered onto it or dropped. Highest first:
   `local-`). A value matching none of those prefixes is an error.
 - **`&hubURL=`**. A link with both a hub and `&loc=` navigates inside the hub,
   `&extendSession=true` or not.
-- **`&extendSession=true`** beside `&loc=`/`&assembly=`, which navigates the
+- **`&extendSession=true`** beside any of the parameters it
+  [takes](#navigating-within-the-default-session), which then apply to the
   config's `defaultSession`.
 - **`&loc=`/`&assembly=`** alone open a fresh single linear genome view.
 - A link with none of these opens the config's `defaultSession`.

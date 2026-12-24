@@ -8,11 +8,18 @@ import type { InitState } from '@jbrowse/plugin-linear-genome-view'
 function makeSession(
   pendingLaunch?: InitState,
   aliases: Record<string, string> = {},
+  assemblyNames = ['volvox', 'volvox2'],
 ) {
   const applied: InitState[] = []
+  const notices: string[] = []
   return {
     applied,
+    notices,
     session: {
+      assemblyNames,
+      notify: (message: string) => {
+        notices.push(message)
+      },
       assemblyManager: {
         getCanonicalAssemblyName: (asmName: string) => aliases[asmName],
       },
@@ -72,12 +79,77 @@ test('a url that switches assemblies drops the pending launch', () => {
   expect(applied).toEqual([{ assembly: 'volvox2' }])
 })
 
-test('no resolvable assembly applies nothing', () => {
-  const { session, applied } = makeSession()
+test('url tracks join the pending launch’s tracks, each once', () => {
+  const genes = { trackId: 'genes', height: 200 }
+  const { session, applied } = makeSession({
+    assembly: 'volvox',
+    loc: 'ctgA:1-100',
+    tracks: [genes, 'reads'],
+    highlight: ['ctgA:1-10'],
+  })
+
+  applyDefaultSessionViewInit(session, {
+    tracks: ['variants', 'genes'],
+    highlight: ['ctgA:20-30'],
+  })
+
+  expect(applied).toEqual([
+    {
+      assembly: 'volvox',
+      loc: 'ctgA:1-100',
+      tracks: [genes, 'reads', 'variants'],
+      highlight: ['ctgA:1-10', 'ctgA:20-30'],
+    },
+  ])
+})
+
+// a view ignores `regions` beside a `loc`, so the config's own `loc` made the
+// link's `&regions=` do nothing
+test('url regions replace the location of the pending launch', () => {
+  const { session, applied } = makeSession({
+    assembly: 'volvox',
+    loc: 'ctgA:1-100',
+    grow: 0.2,
+    tracks: ['genes'],
+  })
+
+  applyDefaultSessionViewInit(session, { regions: ['ctgB'] })
+
+  expect(applied).toEqual([
+    { assembly: 'volvox', regions: ['ctgB'], tracks: ['genes'] },
+  ])
+})
+
+test('no resolvable assembly applies nothing, and says so', () => {
+  const { session, applied, notices } = makeSession()
+
+  applyDefaultSessionViewInit(session, { loc: 'ctgB:1-100', tracks: ['a'] })
+
+  expect(applied).toEqual([])
+  expect(notices).toEqual([
+    '&loc=, &tracks= in this link was not applied: the default session shows no assembly, so the link needs &assembly=.',
+  ])
+})
+
+test('the only assembly there is needs no naming', () => {
+  const { session, applied } = makeSession(undefined, {}, ['volvox'])
 
   applyDefaultSessionViewInit(session, { loc: 'ctgB:1-100' })
 
-  expect(applied).toEqual([])
+  expect(applied).toEqual([{ assembly: 'volvox', loc: 'ctgB:1-100' }])
+})
+
+test('a default session with no linear genome view says what it left out', () => {
+  const { session, notices } = makeSession()
+
+  applyDefaultSessionViewInit(
+    { ...session, views: [{ type: 'DotplotView' }] },
+    { loc: 'ctgB:1-100' },
+  )
+
+  expect(notices).toEqual([
+    '&loc= in this link was not applied: the default session has no linear genome view.',
+  ])
 })
 
 // an alias is the same assembly, so &assembly=hg38 over a defaultSession naming

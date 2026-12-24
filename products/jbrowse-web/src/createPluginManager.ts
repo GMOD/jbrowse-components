@@ -252,7 +252,7 @@ function initSession(
       if (sessionSource?.type === 'extend') {
         const { init, sessionTracks = [] } = sessionSource
         addSessionTracks(rootModel.session, sessionTracks)
-        if (Object.keys(init).length) {
+        if (rootModel.session && Object.keys(init).length) {
           applyDefaultSessionViewInit(rootModel.session, init)
         }
       }

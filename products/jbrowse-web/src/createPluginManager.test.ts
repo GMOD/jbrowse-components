@@ -230,6 +230,35 @@ test('only a link with view params navigates the default view', async () => {
   })
 })
 
+test('an extending link says when the default session has no view to navigate', async () => {
+  const pluginManager = await createPluginManager(
+    {
+      configSnapshot: {
+        configuration: {
+          rpc: { defaultDriver: 'MainThreadRpcDriver' },
+          disableAnalytics: true,
+        },
+        assemblies: [volvoxAssembly],
+        defaultSession: {
+          name: 'Curated',
+          views: [{ type: 'SpreadsheetView' }],
+        },
+      },
+      sessionSource: { type: 'extend', init: { loc: 'ctgA:1-10' } },
+      initialTimestamp: 0,
+    },
+    () => {},
+  )
+  expect(pluginManager.rootModel!.session).toMatchObject({
+    snackbarMessages: [
+      expect.objectContaining({
+        message:
+          '&loc= in this link was not applied: the default session has no linear genome view.',
+      }),
+    ],
+  })
+})
+
 describe('a new session', () => {
   test('opens a linear genome view when the config has an assembly', async () => {
     expect(
