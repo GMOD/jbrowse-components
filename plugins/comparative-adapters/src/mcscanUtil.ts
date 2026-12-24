@@ -117,7 +117,7 @@ function checkAnyRowsJoined(rows: BlockRow[], sourceRows: number) {
 // instead leaves the BED's own score in place, which is the same call parseBed
 // already makes for the BED's score column.
 export function anchorScore(raw: string | undefined) {
-  const value = Number(raw)
+  const value = Number(raw?.replace(/L$/, ''))
   return Number.isFinite(value) ? value : undefined
 }
 
