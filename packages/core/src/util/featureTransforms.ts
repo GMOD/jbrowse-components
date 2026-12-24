@@ -1756,7 +1756,7 @@ function sectionKeyReader(
  * depth exports the reads it counts (ADR-259). Each layer's `table` holds its
  * rows as the cut chain leaves them; `inputRow` maps one to the row of
  * `input` it came out of, and under a facet `section` names its section's
- * key.
+ * key. `whole` says no step was cut, so the rows are the ones the layer draws.
  */
 export function layerRootRows(
   input: readonly Feature[] | FeatureTable,
@@ -1790,8 +1790,11 @@ export function layerRootRows(
     jexl,
   )
   const { sections } = cut
-  return cut.layers.map(({ table, row }) => ({
+  return cut.layers.map(({ table, row }, l) => ({
     table,
+    whole: ![transform, facet?.transform, layers[l]!.transform].some(steps =>
+      steps?.some(replacesRows),
+    ),
     inputRow: (i: number) => sourceRowOf(table, i, root),
     section:
       sections && row instanceof Uint32Array

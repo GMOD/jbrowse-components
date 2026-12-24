@@ -46,6 +46,8 @@ import type {
   EncodedChannels,
   FieldRef,
   IdentityRef,
+  LaneName,
+  LayerRequest,
   LocusRef,
   MarkColorEncoding,
   ShapeEncoding,
@@ -55,7 +57,6 @@ import type {
   SizeRef,
   SizeScaleTable,
   ThresholdRef,
-  LaneName,
 } from './markEncodingTypes.ts'
 import type { ProgressReporter } from './progress.ts'
 import type { Feature } from './simpleFeature.ts'
@@ -421,6 +422,43 @@ function fillNumbers(
       out[k] = values[index[k]!]!
     }
   }
+}
+
+// What a row must read finite in to place: its two ends, and its `y` where the
+// mark has one.
+function placingSources(
+  table: FeatureTable,
+  { x = 'start', x2 = 'end', y }: MarkEncodingInput,
+  readsY: boolean,
+  jexl: JexlInstance | undefined,
+) {
+  return {
+    x: numberSource(table, x, jexl),
+    x2: numberSource(table, typeof x2 === 'object' ? x2.pos : x2, jexl),
+    y: readsY && y !== undefined ? numberSource(table, y, jexl) : undefined,
+  }
+}
+
+/**
+ * #api
+ * Whether {@link encodeFeatures} makes an instance of a row of `table`: it
+ * reads a number at both ends, and in `y` where the layer draws one.
+ */
+export function rowPlaces(
+  table: FeatureTable,
+  { encoding, lanes }: Pick<LayerRequest, 'encoding' | 'lanes'>,
+  jexl?: JexlInstance,
+) {
+  const { x, x2, y } = placingSources(
+    table,
+    encoding,
+    lanes.includes('y'),
+    jexl,
+  )
+  return (i: number) =>
+    Number.isFinite(x.read(i)) &&
+    Number.isFinite(x2.read(i)) &&
+    (!y || Number.isFinite(y.read(i)))
 }
 
 // The rows that place, and their `x`, `x2` and `y` written: every row where
@@ -1261,30 +1299,18 @@ export function encodeFeatures<L extends LaneName>(
   const has = (lane: LaneName) => (lanes as readonly LaneName[]).includes(lane)
   const {
     x2: x2Encoding,
-    y: yEncoding,
     row: rowEncoding,
     text: textEncoding,
     size: sizeEncoding,
     shape: shapeEncoding,
   } = encoding
   const x2Locus = typeof x2Encoding === 'object' ? x2Encoding : undefined
-  const ySource =
-    has('y') && yEncoding !== undefined
-      ? numberSource(table, yEncoding, jexl)
-      : undefined
+  const sources = placingSources(table, encoding, has('y'), jexl)
   const xs = new Uint32Array(n)
   const x2s = new Uint32Array(n)
   const ys = has('y') ? new Float32Array(n) : undefined
   const { kept, count, skippedPosition } = admit(
-    {
-      x: numberSource(table, encoding.x ?? 'start', jexl),
-      x2: numberSource(
-        table,
-        typeof x2Encoding === 'object' ? x2Encoding.pos : (x2Encoding ?? 'end'),
-        jexl,
-      ),
-      y: ySource,
-    },
+    sources,
     { x: xs, x2: x2s, y: ys },
     n,
     report,
@@ -1296,7 +1322,7 @@ export function encodeFeatures<L extends LaneName>(
   const sourceChannels = has('source')
     ? sourceLane(walk, root ?? table)
     : undefined
-  const { yMin, yMax } = yExtentOf(ySource ? y : undefined)
+  const { yMin, yMax } = yExtentOf(sources.y ? y : undefined)
   const x2RefChannels = has('x2Ref') ? x2RefLane(walk, x2Locus) : undefined
   const feet =
     x2RefChannels && x2Locus
@@ -1323,7 +1349,7 @@ export function encodeFeatures<L extends LaneName>(
       colorValue: has('colorValue'),
       colorKey: has('colorKey'),
     },
-    { y, field: typeof yEncoding === 'string' ? yEncoding : undefined },
+    { y, field: typeof encoding.y === 'string' ? encoding.y : undefined },
   )
 
   const x = xs.subarray(0, count)

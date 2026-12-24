@@ -175,3 +175,41 @@ test('undoing a track open is no worse than closing the track', async () => {
   expect(viaSnapshot.deadReads.length).toBeGreaterThan(0)
   expect(onlyDisplayScalars(viaSnapshot.deadReads)).toBe(true)
 }, 60000)
+
+// The apply fills the widgets before the views, so the panel's references had
+// nothing to resolve to and emptied.
+test('undoing the close of a view brings its feature panel back with its view and track', async () => {
+  const { view, session, history } = await sessionWithTrack()
+  const track = view.tracks[0]!
+  act(() => {
+    session.openWidget('BaseFeatureWidget', 'baseFeature', {
+      view: view.id,
+      track: track.id,
+      featureData: { uniqueId: 'f1', refName: 'ctgA', start: 1, end: 2 },
+    })
+  })
+  await recorded(
+    history,
+    s => 'widgets' in s && JSON.stringify(s.widgets).includes('f1'),
+  )
+
+  act(() => {
+    session.removeView(view)
+  })
+  expect(session.visibleWidget).toBeUndefined()
+  await recorded(history, s => s.views.length === 0)
+  act(() => {
+    history.undo()
+  })
+
+  const restored = session.views[0] as LinearGenomeViewModel
+  const widget = session.visibleWidget as unknown as {
+    view?: unknown
+    track?: unknown
+    featureData?: { uniqueId: string }
+  }
+  expect(widget.featureData?.uniqueId).toBe('f1')
+  expect(widget.view).toBe(restored)
+  expect(widget.track).toBe(restored.tracks[0])
+  expect(history.canRedo).toBe(true)
+}, 60000)

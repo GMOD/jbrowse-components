@@ -5,8 +5,9 @@ import {
   localStorageSetItem,
   scheduleDetachedDestroy,
 } from '@jbrowse/core/util'
+import { sameItems } from '@jbrowse/core/util/sameStrings'
 import { getEditableTrackConfigById } from '@jbrowse/core/util/types'
-import { detach, isAlive, types } from '@jbrowse/mobx-state-tree'
+import { applySnapshot, detach, isAlive, types } from '@jbrowse/mobx-state-tree'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
@@ -54,6 +55,12 @@ function withoutDrawerPosition<S extends { drawerPosition?: unknown }>({
 function clampDrawerWidth(width: number, availableWidth: number) {
   const max = availableWidth - minMainWidth
   return Math.max(minDrawerWidth, Math.min(Math.round(width), max))
+}
+
+// the part of a session snapshot `restoreWidgets` reads, each absent when empty
+interface DrawerSnapshot {
+  widgets?: Record<string, unknown>
+  activeWidgets?: Record<string, unknown>
 }
 
 // what `editConfiguration` calls on the config plugin's editor widget
@@ -279,6 +286,23 @@ export function DrawerWidgetSessionMixin(pluginManager: PluginManager) {
           ) {
             detach(widget)
             scheduleDetachedDestroy(widget)
+          }
+        },
+
+        /**
+         * #action
+         * Put the widgets back as a session snapshot just applied has them.
+         * The apply fills them before the views, so a reference into a view it
+         * brings back empties, and it keeps the order of the widgets already
+         * open, the last of which is the one showing.
+         */
+        restoreWidgets(snapshot: DrawerSnapshot) {
+          const { widgets = {}, activeWidgets = {} } = snapshot
+          applySnapshot(self.widgets, widgets)
+          const open = Object.keys(activeWidgets)
+          if (!sameItems(open, [...self.activeWidgets.keys()])) {
+            self.activeWidgets.clear()
+            applySnapshot(self.activeWidgets, activeWidgets)
           }
         },
 

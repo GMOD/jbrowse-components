@@ -1,4 +1,5 @@
 import { layerRootRows } from '@jbrowse/core/util/featureTransforms'
+import { rowPlaces } from '@jbrowse/core/util/markEncoding'
 
 import { shownByKey } from './keyHides.ts'
 
@@ -30,7 +31,8 @@ export interface DrawnPlot {
 /**
  * The rows of `input` a mark display draws: each one a mark drawing at this
  * zoom reaches through the steps the worker runs (`layerRootRows`), in a
- * section or row shown, outside the categories its color's key hides.
+ * section or row shown, outside the categories its color's key hides, and with
+ * a value where the mark plots one.
  */
 export function drawnFeatureRows(
   input: readonly Feature[] | FeatureTable,
@@ -52,7 +54,11 @@ export function drawnFeatureRows(
   const kept = rows && new Set(rows)
   const drawn = new Uint8Array(input.length)
   for (const l of drawing) {
-    const { table, inputRow, section } = layers[l]!
+    const { table, inputRow, section, whole } = layers[l]!
+    // a bin's or a depth's value is not a field of the rows it is made of
+    const places = whole
+      ? rowPlaces(table, request.layers[l]!, jexl)
+      : undefined
     const shown = shownByKey(
       table,
       request.layers[l]!.encoding.color,
@@ -63,7 +69,8 @@ export function drawnFeatureRows(
       const key = section?.(i)
       if (
         (key === undefined || (!hidden.has(key) && (kept?.has(key) ?? true))) &&
-        (shown?.(i) ?? true)
+        (shown?.(i) ?? true) &&
+        (places?.(i) ?? true)
       ) {
         const row = inputRow(i)
         if (row !== undefined) {

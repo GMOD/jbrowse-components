@@ -14,6 +14,7 @@ import {
   getDialogHost,
   getEnv,
   getSession,
+  isInSession,
   pluralize,
 } from '@jbrowse/core/util'
 import { amendStep } from '@jbrowse/core/util/TimeTraveller'
@@ -347,8 +348,7 @@ export function stateModelFactory(
          * failed.
          */
         sourceListing: undefined as
-          | AdapterRead<RowSourceListing | null>
-          | undefined,
+          AdapterRead<RowSourceListing | null> | undefined,
         /**
          * #volatile
          * Why the `sourceListing` read failed, beside it.
@@ -1501,6 +1501,7 @@ export function stateModelFactory(
           }
           if (
             !isAlive(self) ||
+            !isInSession(self) ||
             fields.empty ||
             self.plotDefaultChecked ||
             self.conf.marks.length > 0

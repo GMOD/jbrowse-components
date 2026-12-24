@@ -107,8 +107,7 @@ test('the index SNP a Manhattan plot picks is part of the step that opened it', 
   fireEvent.click(await findByTestId(hts('volvox_gwas'), {}, delay))
   await waitFor(() => {
     const display = view.tracks[0]?.displays[0] as
-      | Instance<LinearManhattanDisplayStateModel>
-      | undefined
+      Instance<LinearManhattanDisplayStateModel> | undefined
     expect(display?.indexSnp).toBeDefined()
   }, delay)
   await sleep(RECORDED_MS)
@@ -166,8 +165,7 @@ test('undo of opening a view drops the plot its mark display picked, and keeps r
   })
   await waitFor(() => {
     const display = second.tracks[0]?.displays[0] as
-      | LinearMarkDisplayModel
-      | undefined
+      LinearMarkDisplayModel | undefined
     expect(display?.conf.marks).toHaveLength(1)
   }, delay)
   await sleep(RECORDED_MS)
@@ -197,8 +195,7 @@ test('undo of opening a view asks nothing for a display it takes out', async () 
   })
   await waitFor(() => {
     const display = second.tracks[0]?.displays[0] as
-      | { featuresCarryRowsField?: boolean }
-      | undefined
+      { featuresCarryRowsField?: boolean } | undefined
     expect(display?.featuresCarryRowsField).toBe(true)
   }, delay)
   await sleep(RECORDED_MS)
@@ -242,4 +239,54 @@ test('undo of a pan made before the features decided a plot keeps the plot', asy
   await sleep(RECORDED_MS)
   expect(history.undoIdx).toBe(panned - 1)
   expect(history.canRedo).toBe(true)
+}, 60000)
+
+test('undo of opening a view opens no plot dialog for a scan that answers after it', async () => {
+  const opened = await createView(volvoxConfigWithTracks(['gff3tabix_genes']))
+  const { session } = opened
+  const { rpcManager } = session
+  const history = historyOf(opened)
+  await sleep(RECORDED_MS)
+  const before = history.undoIdx
+
+  let release = () => {}
+  const held = new Promise<void>(resolve => {
+    release = resolve
+  })
+  let scanned = false
+  const call = rpcManager.call.bind(rpcManager)
+  jest
+    .spyOn(rpcManager, 'call')
+    .mockImplementation(async (...args: Parameters<typeof call>) => {
+      const answer = await call(...args)
+      if (args[1] === 'MarkScanPlotFields') {
+        scanned = true
+        await held
+      }
+      return answer
+    })
+  const launch = () =>
+    session.launchView('LinearGenomeView', {
+      assembly: 'volvox',
+      loc: 'ctgA:1..8000',
+      tracks: [{ trackId: 'gff3tabix_genes', type: 'LinearMarkDisplay' }],
+    })
+  await launch()
+  await waitFor(() => {
+    expect(scanned).toBe(true)
+  }, delay)
+  await sleep(RECORDED_MS)
+  expect(history.undoIdx).toBe(before + 1)
+
+  // answered within the task the detached view lives on for
+  history.undo()
+  release()
+  await sleep(RECORDED_MS)
+  expect(session.queueOfDialogs).toHaveLength(0)
+
+  // and the same scan in a view still open does ask
+  await launch()
+  await waitFor(() => {
+    expect(session.queueOfDialogs).toHaveLength(1)
+  }, delay)
 }, 60000)

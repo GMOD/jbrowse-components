@@ -651,3 +651,51 @@ test('focusing a container leaves the focus on the row inside it', () => {
   focusView(session, other)
   expect(session.focusedViewId).toBe(other.id)
 })
+
+// Undo as `TimeTraveller` makes it over a whole session.
+function undoTo(session: ReturnType<typeof createSession>, snapshot: object) {
+  session.takeOutViewsMissingFrom(snapshot)
+  applySnapshot(session, snapshot)
+  session.restoreWidgets(snapshot)
+}
+
+test('undoing the close of a view points its widget back at it', () => {
+  const session = sessionWithThreeViews()
+  const { id } = session.views[1]!
+  session.openWidget('FakeViewWidget', 'w1', { view: id })
+  const before = getSnapshot<object>(session)
+
+  session.removeView(session.views[1]!)
+  expect(session.visibleWidget).toBeUndefined()
+  undoTo(session, before)
+
+  const widget = session.visibleWidget as unknown as { view?: IBaseViewModel }
+  expect(widget.view).toBe(session.views[1])
+  expect(widget.view?.id).toBe(id)
+  expect(getSnapshot(session)).toEqual(before)
+})
+
+test('undo and redo bring the widget that was showing back to the front', () => {
+  const session = createSession()
+  const first = session.openWidget('FakeViewWidget', 'w1')
+  session.openWidget('FakeViewWidget', 'w2')
+  const before = getSnapshot<object>(session)
+  session.showWidget(first)
+  const after = getSnapshot<object>(session)
+  expect(session.visibleWidget?.id).toBe('w1')
+
+  undoTo(session, before)
+  expect(session.visibleWidget?.id).toBe('w2')
+  undoTo(session, after)
+  expect(session.visibleWidget?.id).toBe('w1')
+  expect(session.visibleWidget).toBe(first)
+})
+
+test('undo to a session with no widget open closes them all', () => {
+  const session = createSession()
+  const before = getSnapshot<object>(session)
+  session.openWidget('FakeViewWidget', 'w1')
+  undoTo(session, before)
+  expect(session.widgets.size).toBe(0)
+  expect(session.activeWidgets.size).toBe(0)
+})

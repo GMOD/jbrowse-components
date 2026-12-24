@@ -289,3 +289,66 @@ test("a step runs over the span the display's fetch read, not the one it loads",
   expect(await exported()).toEqual(['pastTheLoad'])
   expect(reads()[0].region).toEqual(REGION)
 })
+
+const SOME_UNSCORED = features([
+  { name: 'scored', start: 100, end: 200, score: 5 },
+  { name: 'unscored', start: 300, end: 400 },
+])
+
+test.each([
+  ['no steps', {}],
+  ['a step', { transform: [{ type: 'pileup' }] }],
+])(
+  'a feature with no y value is drawn by no mark and left out, with %s',
+  async (_, steps) => {
+    const { display, exported } = loaded(
+      { ...steps, marks: [{ mark: 'point', encoding: { y: 'score' } }] },
+      SOME_UNSCORED,
+    )
+    expect(display.rpcDataMap.get(0)!.layers[0]!.count).toBe(1)
+    expect(await exported()).toEqual(['scored'])
+  },
+)
+
+test('a mark plotting no y, or a depth over the rows, keeps a feature with no score', async () => {
+  const rect = loaded({ marks: [{ mark: 'rect' }] }, SOME_UNSCORED)
+  expect(await rect.exported()).toEqual(['scored', 'unscored'])
+
+  const depth = loaded(
+    {
+      marks: [
+        {
+          mark: 'bar',
+          transform: [{ type: 'coverage', as: 'depth' }],
+          encoding: { y: 'depth' },
+        },
+      ],
+    },
+    SOME_UNSCORED,
+  )
+  expect(await depth.exported()).toEqual(['scored', 'unscored'])
+})
+
+// the bin and the pileup each run over the same rows, one replacing them
+test('a pileup beside a bin saves what either draws', async () => {
+  const { exported } = loaded(
+    {
+      marks: [
+        {
+          mark: 'bar',
+          transform: [
+            { type: 'bin', step: 1000 },
+            { type: 'aggregate', ops: [{ op: 'count' }] },
+          ],
+          encoding: { y: 'count' },
+        },
+        TOP_ROW.marks[0],
+      ],
+    },
+    features([
+      { name: 'top', start: 100, end: 300 },
+      { name: 'under', start: 150, end: 250 },
+    ]),
+  )
+  expect(await exported()).toEqual(['top', 'under'])
+})
