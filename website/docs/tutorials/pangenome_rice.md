@@ -205,12 +205,13 @@ found that the allele from the Taiwanese variety Dee-geo-woo-gen, sd1-d, is a
 names _SD1_ by its gene ID, LOC4325003, and typing `sd1` on the rice graph page
 opens that gene, at `chr1:39,002,696-39,025,818`:
 
+- Type `chr1:39,008,001-39,020,000` into the location box.
 - Right-click the 383 bp record in the callset and pick **Sort rows by genotype
   here**, which moves the assemblies with the deletion to the top.
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1: the assemblies with the sd1-d deletion sort to the top, blue. The tall blue column at the left is a 237 bp record most assemblies carry. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1: the assemblies with the sd1-d deletion sort to the top, blue. The tall blue column at the left is a 237 bp deletion in most of the assemblies. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
@@ -855,9 +856,9 @@ for chrom in chr{1..12}; do
 done > IR64.Kasalath.paf
 ```
 
-Do the same for each other pair of lanes that can sit side by side, five in all
-here. `jbrowse make-pif` indexes the pairs, each one under both of its
-assemblies:
+Do the same for AGIS-1.0 against each lane, and for each lane against the one
+above it, five pairs in all here. `jbrowse make-pif` indexes the pairs, each one
+under both of its assemblies:
 
 ```bash
 cat Nipponbare.IR64.paf Nipponbare.Kasalath.paf IR64.Kasalath.paf \
@@ -914,11 +915,11 @@ tabix -C -p gff Kasalath.genes.gff3.gz
 ## Reproduce it end to end
 
 [`build_rice_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_pangenome.sh)
-runs every step on this page. It runs on Linux, since it needs GNU tools, and
-takes most of a day: the graph took 5.5 hours of `minigraph` time on 8 threads,
-and each assembly's call loads the graph's index, 16 to 19 GB of RAM.
-`CALL_MAX_GB` (24 by default) caps each call's memory, so a call that outgrows
-it stops the script with an error. The script:
+builds the graph, callset, walk file and lanes. It runs on Linux, since it needs
+GNU tools, and takes most of a day: the graph took 5.5 hours of `minigraph` time
+on 8 threads, and each assembly's call loads the graph's index, 16 to 19 GB of
+RAM. `CALL_MAX_GB` (24 by default) caps each call's memory, so a call that
+outgrows it stops the script with an error. The script:
 
 - downloads AGIS-1.0 and the assemblies from NCBI with their sequence reports,
   and keeps each assembly's chromosomes, renamed to PanSN
@@ -926,7 +927,7 @@ it stops the script with an error. The script:
 - builds the graph and stops if a segment has an `SN` tag naming no kept
   chromosome, if a segment id repeats, or if the rank-0 segments are not
   AGIS-1.0's chromosomes at their full length
-- writes the bubbles and the overview
+- writes the bubbles
 - maps each assembly back onto the graph and merges the calls into the callset
 - maps each assembly onto the graph once more and writes the walk file
 - aligns each lane's assembly to AGIS-1.0 and to the one above it, and places
