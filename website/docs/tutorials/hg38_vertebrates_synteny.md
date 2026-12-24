@@ -12,10 +12,11 @@ tutorial_subcategory: Whole-genome alignments
 Human chromosome 2 formed when two ancestral chromosomes fused end to end, and
 the other great apes still have them as two
 ([IJdo et al. 1991](https://doi.org/10.1073/pnas.88.20.9051)). We look at the
-fusion site through whole-genome alignments that are already published: UCSC has
-a chain file, which lists the stretches two genomes share, for human against
-more than 200 other genomes. A chain of your own loads the same way, whether it
-came from UCSC's tools or from a Cactus alignment.
+fusion site through published whole-genome alignments.
+
+UCSC has a chain file, which lists the stretches two genomes share, for human
+against more than 200 other genomes. A chain of your own, from UCSC's tools or a
+Cactus alignment, loads the same way.
 
 <Figure caption="The chromosome 2 fusion site on hg38, with a lane for each ape chromosome that aligns there. Chromosome 2A lies left of the fusion site and 2B right of it." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
 
@@ -42,14 +43,13 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-UCSC's pairwise liftOver chains from hg38 (Kent et al. 2003), and the chains the
-authors of the telomere-to-telomere ape genomes (Yoo et al. 2025) publish from
-their Progressive Cactus alignment (Armstrong et al. 2020). The assemblies and
-gene tracks come from each genome's hub on
-[genomes.jbrowse.org](https://genomes.jbrowse.org).
+We use UCSC's liftOver chains from hg38 (Kent et al. 2003), and chains from the
+Progressive Cactus alignment (Armstrong et al. 2020) of the telomere-to-telomere
+ape genomes (Yoo et al. 2025). Assemblies and gene tracks come from each
+genome's hub on [genomes.jbrowse.org](https://genomes.jbrowse.org).
 
-You don't need to download these files to follow the page, because the track
-configs read copies we have already indexed.
+You don't need to download these files, because the track configs read copies we
+have indexed.
 
 | What it is                                                                                          | File                                                                              |
 | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -83,9 +83,8 @@ configs read copies we have already indexed.
 
 ## Load one chain
 
-JBrowse opens a chain file without converting it. In a chain from UCSC, the
-genome named first in the file name is the target and the other is the query,
-which the adapter names. `assemblyNames` lists the query first:
+JBrowse opens a chain file without converting it. A UCSC file name gives the
+target genome first and the query second. `assemblyNames` lists the query first:
 
 ```json addtrack
 {
@@ -105,7 +104,7 @@ which the adapter names. `assemblyNames` lists the query first:
 The track opens in a
 [linear synteny view](/docs/user_guides/linear_synteny_view) or a
 [dotplot](/docs/user_guides/dotplot_view). JBrowse reads the whole chain before
-it draws, so index a large one, or one you will stack with others.
+it draws, so index a large one, or one you will stack.
 
 ## Index a chain of your own
 
@@ -131,9 +130,8 @@ cactus-hal2chains ./js alignment.hal chains-dir --queryGenomes genomeA
 
 ## Stack many genomes under one reference {#composing-the-chains-into-one-track}
 
-One `SyntenyTrack` names hg38 and every genome under it, and its
-`MultiPairwiseSyntenyAdapter` holds one indexed chain per genome. The config
-below has the three great apes of the eight genomes in the
+One `SyntenyTrack` holds an indexed chain per genome, in a
+`MultiPairwiseSyntenyAdapter`. This config has three of the eight genomes in the
 [hosted config](https://jbrowse.org/demos/hg38_vertebrates/config.json):
 
 ```json addtrack
@@ -174,15 +172,14 @@ below has the three great apes of the eight genomes in the
 }
 ```
 
-For a genome of your own, add an entry to `adapters` with your `.pif.gz` as the
-`uri`. `assemblyNames` is the chain's query, then its target:
+To add a genome of your own:
 
-- `["genomeB", "genomeA"]` for a chain named as UCSC names them
-- `["genomeA", "genomeB"]` for the `cactus-hal2chains` command above, whose
-  query is `genomeA`
-
-Add the genome's name to the track's `assemblyNames` too. The genome itself
-loads from a FASTA compressed with `bgzip` and indexed with `samtools faidx`:
+- Add its name to the track's `assemblyNames`.
+- Add an entry to `adapters` with your `.pif.gz` as the `uri`. `assemblyNames`
+  there is the query, then the target: `["genomeB", "genomeA"]` for a chain
+  named as UCSC names them, `["genomeA", "genomeB"]` for the `cactus-hal2chains`
+  command above.
+- Load its FASTA, compressed with `bgzip` and indexed with `samtools faidx`:
 
 ```json addassembly
 {
@@ -194,9 +191,11 @@ loads from a FASTA compressed with `bgzip` and indexed with `samtools faidx`:
 ## Open the stack at the chromosome 2 fusion
 
 We open the track on hg38 across the fusion site. JBrowse draws a lane per
-genome under the human axis, each fitted to the stretch its chain matches to the
-window. A lane shows one chromosome, so `rows.field` splits each ape into a lane
-per chromosome, and `rows.kept` picks the three apes:
+genome under the human axis, fitted to the stretch that aligns to the window.
+
+- `rows.field` splits each ape into a lane per chromosome, since a lane shows
+  one chromosome
+- `rows.kept` picks the three apes
 
 ```json session config=https://jbrowse.org/demos/hg38_vertebrates/config.json
 {
@@ -231,23 +230,21 @@ In the track menu, **Lanes → One lane per copy** makes the same split and
 
 <Tour name="hg38_vertebrates/chr2_fusion_copies" caption="Split the apes into their chromosomes yourself, with each menu pointed out in JBrowse." />
 
-Every ribbon joins a lane to hg38, because each chain aligns hg38 to one other
-genome. The ribbons are red where the ape chromosome runs the same way as hg38
-and blue where it runs the other way. JBrowse draws a reversed lane flipped, so
-its ribbons stay straight
+Every ribbon joins a lane to hg38, red where the ape chromosome runs the same
+way and blue where it runs the other way. JBrowse draws a reversed lane flipped,
+so its ribbons stay straight
 ([reading a lane header](/docs/user_guides/multiway_synteny_display#reading-a-lane-header)).
 
 ## Stack each genome against its neighbour
 
-Chains against human alone cannot show which two apes differ from each other. A
-Cactus alignment holds every pair of genomes, so each lane can be compared with
-the lane above it. We put human against each ape, and each ape against the next
-one down the family tree, into one file.
+Chains against human alone cannot show where two apes differ from each other. A
+Cactus alignment holds every pair, so each lane can be compared with the lane
+above it. We put human against each ape, and each ape against the next one down
+the family tree, into one file.
 
 JBrowse tells the genomes apart by a PanSN prefix on each sequence name
-(`genome#haplotype#contig`), which we add as each chain is converted.
-`chain2paf` writes the chain's query (`genomeB`) first and its target
-(`genomeA`) second:
+(`genome#haplotype#contig`), which we add as we convert each chain. `chain2paf`
+writes the query (`genomeB`) first and the target (`genomeA`) second:
 
 <!-- from: scripts/build_t2t_apes_cactus_multiway.sh -->
 
@@ -319,13 +316,7 @@ in tree order:
 
 We open the track at _MAPT_ on 17q21.31, a region that has flipped more than
 once during great ape evolution
-([Zody et al. 2008](https://doi.org/10.1038/ng.193)). A blue ribbon here means
-that a lane runs against the lane above it. Strand is read from the assemblies,
-so flipping a lane does not change its colors. This window lies inside a larger
-inversion, about 41 Mb of chr17 that chimpanzee and bonobo carry reversed
-against human, which makes human's ribbons to chimpanzee blue on both sides of
-_MAPT_ and red over it. A wide block colored unlike its flanks is inverted
-against them, and the thin crossing ribbons join duplicated copies:
+([Zody et al. 2008](https://doi.org/10.1038/ng.193)):
 
 ```json session config=https://jbrowse.org/demos/t2t_apes_cactus/config.json
 {
@@ -352,6 +343,15 @@ against them, and the thin crossing ribbons join duplicated copies:
 
 <Figure caption="MAPT on hg38 over the T2T ape lanes, each compared with the lane above. The block over MAPT changes color against its flanks at chimpanzee and again at siamang." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
+- **Blue ribbon:** the lane runs against the lane above it. Flipping a lane does
+  not change its colors.
+- **Wide block colored unlike its flanks:** an inversion against them.
+- **Thin crossing ribbons:** duplicated copies.
+
+This window lies inside a larger inversion, about 41 Mb of chr17 that chimpanzee
+and bonobo have reversed against human. So human's ribbons to chimpanzee are
+blue on both sides of _MAPT_ and red over it.
+
 Compared with human, the lanes from chimpanzee to Bornean orangutan have _MAPT_
 inverted within its flanks, and siamang has it the human way round.
 
@@ -359,10 +359,8 @@ inverted within its flanks, and siamang has it the human way round.
 
 The first script writes the config for the stack under hg38:
 
-- check which of the listed genomes have both a hub config and an indexed chain
-  on jbrowse.org, and drop the rest
-- write each kept genome's hub entry and gene track, and one track with a chain
-  per genome
+- drop any genome without a hub config and an indexed chain on jbrowse.org
+- write the assemblies, their gene tracks, and one track with a chain per genome
 
 `GENOMES`, a space-separated list of UCSC genome names, selects a different set:
 
