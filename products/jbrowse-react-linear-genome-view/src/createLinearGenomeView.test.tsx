@@ -254,6 +254,37 @@ test('the later of two overlapping updates decides which tracks are open', async
   controller.destroy()
 })
 
+test('a location applies while a track update never finishes opening', async () => {
+  class StuckTrack extends Plugin {
+    name = 'StuckTrack'
+    install(pluginManager: PluginManager) {
+      extendViewType(pluginManager, 'LinearGenomeView', stateModel =>
+        stateModel.actions(() => ({
+          launchTrack() {
+            return new Promise<undefined>(() => {})
+          },
+        })),
+      )
+    }
+  }
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+    plugins: [StuckTrack],
+  })
+  const { session } = await controller.whenReady()
+  const setLaunch = jest.spyOn(session.view, 'setLaunch')
+
+  void controller.update({ tracks: [featureTrack('t1')] })
+  void controller.update({ location: 'ctgA:1-5' })
+
+  await waitFor(() => {
+    expect(setLaunch).toHaveBeenCalledWith(
+      expect.objectContaining({ loc: 'ctgA:1-5' }),
+    )
+  })
+  controller.destroy()
+})
+
 test('an update that fails rejects for its caller and leaves the next to run', async () => {
   const controller = createLinearGenomeView(document.createElement('div'), {
     assembly,

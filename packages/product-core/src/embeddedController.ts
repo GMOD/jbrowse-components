@@ -177,9 +177,14 @@ export function createEmbeddedController<
         localFiles = mergeLocalFiles(localFiles, stated.localFiles)
       }
       wanted = restate(wanted, stated)
-      const applying = applied.then(() => ready).then(() => apply(stated))
-      applied = applying.catch(() => {})
-      await applying
+      if (stated.tracks) {
+        const applying = applied.then(() => ready).then(() => apply(stated))
+        applied = applying.catch(() => {})
+        await applying
+      } else {
+        await ready
+        await apply(stated)
+      }
     },
     destroy() {
       destroyed = true
