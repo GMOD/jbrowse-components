@@ -3,7 +3,7 @@ import {
   coverageBandConfigSchema,
 } from '@jbrowse/alignments-core/coverageBandConfigSchema'
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
-import baseLinearDisplayConfigSchema from '@jbrowse/display-kit/configSchema'
+import { retiredBaseDisplaySpellings } from '@jbrowse/display-kit/configSchema'
 import { fieldPredicateList } from '@jbrowse/display-kit/fieldPredicateConfigSchema'
 import { heightModeConfigSchemaFields } from '@jbrowse/display-kit/heightModeConfigSchemaFields'
 import { hiddenLegendConfigSchema } from '@jbrowse/display-kit/hiddenLegendConfigSchema'
@@ -28,8 +28,9 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * pileup and read connection bands, and the `filter`, `unit`, `facet`, `sort`,
  * `encoding` and `legend` every band reads. LinearAlignmentsDisplay adds the
  * junctions band, the `junction` filter fields and `pileup.bases`, which
- * apply only to reads; a synteny block has no introns,
- * basecaller tags or qualities.
+ * apply only to reads, a synteny block having no introns, basecaller tags or
+ * qualities, and the byte gate's `fetchSizeLimit` and `forceLoad`, a synteny
+ * display having no gate (ADR-299).
  */
 export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
   'BaseLinearAlignmentsDisplay',
@@ -171,10 +172,10 @@ export const baseLinearAlignmentsDisplayConfigSchema = ConfigurationSchema(
   },
   {
     /**
-     * #baseConfiguration
+     * #identifier
      */
-    baseConfiguration: baseLinearDisplayConfigSchema,
-    retired: retiredConfigSpellings,
+    explicitIdentifier: 'displayId',
+    retired: { ...retiredBaseDisplaySpellings, ...retiredConfigSpellings },
     preProcessSnapshot: liftV4Filter,
   },
 )

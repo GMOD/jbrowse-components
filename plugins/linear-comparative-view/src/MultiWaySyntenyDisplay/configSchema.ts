@@ -1,7 +1,7 @@
 import { ConfigurationSchema, plotList } from '@jbrowse/core/configuration'
-import baseLinearDisplayConfigSchema from '@jbrowse/display-kit/configSchema'
 import { featureUtrsConfigSchema } from '@jbrowse/display-kit/featureUtrsConfigSchema'
 import { legendConfigSchema } from '@jbrowse/display-kit/legendConfigSchema'
+import { trackHeightConfigSchemaFields } from '@jbrowse/display-kit/trackHeightConfigSchemaFields'
 import { types } from '@jbrowse/mobx-state-tree'
 import { featureNameLabelConfigSchema } from '@jbrowse/plugin-features'
 import { syntenyDataConfigSchema } from '@jbrowse/synteny-core'
@@ -204,20 +204,13 @@ export function configSchemaFactory() {
        * shared by every lane; experimental in v5 and may change.
        */
       laneTracks: plotList(types.array(laneTrackConfigSchema)),
-      /**
-       * #slot
-       */
-      height: {
-        type: 'number',
-        description: 'default height for the track',
-        defaultValue: 240,
-      },
+      ...trackHeightConfigSchemaFields({ defaultHeight: 240 }),
     },
     {
       /**
-       * #baseConfiguration
+       * #identifier
        */
-      baseConfiguration: baseLinearDisplayConfigSchema,
+      explicitIdentifier: 'displayId',
       explicitlyTyped: true,
       misnamed: { lanes: ['rows.sort', 'rows.kept'] },
     },

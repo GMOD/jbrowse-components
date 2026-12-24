@@ -111,6 +111,14 @@ function stateModelFactory(schema: LGVSyntenyDisplayConfigModel) {
 
       /**
        * #getter
+       * Off, where the alignments display gates: ADR-299.
+       */
+      get gateEnabled() {
+        return false
+      },
+
+      /**
+       * #getter
        * A row is a genome alignment, so one of them carrying a mark is the
        * whole answer at depth 1; the reads pileup's two-read floor would drop
        * every mark a single alignment draws.

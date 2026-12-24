@@ -20,6 +20,15 @@ test('the schema declares no junctions, pileup.bases or modifications', () => {
   expect(partOf('pileup')).toHaveProperty('mismatches')
 })
 
+// ADR-299: a synteny display draws what it is asked for
+test('has no byte gate, and no slot that would set one', () => {
+  const definition = getConfigurationSchemaDefinition(configSchemaF())!
+  expect(definition).not.toHaveProperty('fetchSizeLimit')
+  expect(definition).not.toHaveProperty('forceLoad')
+  expect(definition).toHaveProperty('height')
+  expect(createDisplay().gateEnabled).toBe(false)
+})
+
 // The filter list is the alignments display's, so a junction field is a
 // config the display cannot apply, and it says so
 test('a junction field in the filter is a config problem', () => {

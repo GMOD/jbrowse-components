@@ -18,6 +18,14 @@ function make(snapshot: Record<string, unknown> = {}) {
   })
 }
 
+test('publishes no byte gate slot, which it never reads', () => {
+  const { definition } = getConfigurationSchemaMetadata(schema)!
+  expect(definition).not.toHaveProperty('fetchSizeLimit')
+  expect(definition).not.toHaveProperty('forceLoad')
+  expect(make().displayId).toBe('labels')
+  expect(readConfObject(make(), 'height')).toBe(240)
+})
+
 test('gene labels read the name, else the ID, and show by default', () => {
   const config = make()
   expect(readConfObject(config, ['labels', 'name', 'field'])).toBe(

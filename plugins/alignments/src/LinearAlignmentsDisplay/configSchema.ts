@@ -1,4 +1,5 @@
 import { ConfigurationSchema } from '@jbrowse/core/configuration'
+import { regionTooLargeConfigSchemaFields } from '@jbrowse/display-kit/regionTooLargeConfigSchemaFields'
 
 import { baseLinearAlignmentsDisplayConfigSchema } from './baseConfigSchema.ts'
 import { junctionsConfigSchema } from './junctionsConfigSchema.ts'
@@ -100,6 +101,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 export const linearAlignmentsDisplayConfigSchema = ConfigurationSchema(
   'LinearAlignmentsDisplay',
   {
+    ...regionTooLargeConfigSchemaFields,
     /**
      * #slot pileup
      * The stacked reads, with the per-base layer drawn over them,

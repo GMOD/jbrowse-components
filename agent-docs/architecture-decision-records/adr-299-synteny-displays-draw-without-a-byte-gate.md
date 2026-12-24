@@ -7,7 +7,8 @@ summary: "Synteny displays draw without a byte gate; no comparative adapter impl
 
 ## Status
 
-Rejected (2026-12-20). Declines `ideas/ready/synteny-byte-gate`.
+Rejected (2026-12-20). Declines `ideas/ready/synteny-byte-gate`. The gate's
+settings came off the displays on 2026-12-24.
 
 ## Context
 
@@ -20,6 +21,10 @@ the fetch reads, and size a `fetchSizeLimit` from SYNTENY_LOD's cost model.
 
 Leave it unimplemented. A synteny view plots what it is asked for. The coarse
 tier is what keeps whole-genome overviews cheap, not a banner.
+
+`LGVSyntenyDisplay` answers `gateEnabled` false, and neither it nor
+`MultiWaySyntenyDisplay` declares `fetchSizeLimit` or `forceLoad`, which set a
+gate that never fired (2026-12-24).
 
 ## Rationale
 
@@ -48,5 +53,4 @@ bytes, 2026-12-20):
   unplaced contigs take the hg38ToMm39 index figure to 91 MB. That is something
   to power through, not refuse.
 
-Do not add `getRegionByteSize` to a comparative adapter: it would make the
-inherited gate live.
+Do not add `getRegionByteSize` to a comparative adapter: nothing would read it.
