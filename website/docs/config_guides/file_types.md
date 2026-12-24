@@ -223,6 +223,7 @@ and sample rows).
 <!-- prettier-ignore -->
 | Format | Adapter | Track type | Notes |
 | --- | --- | --- | --- |
+| BCF | [](/docs/config/bcfadapter) | [](/docs/config/varianttrack) |  |
 | BEDPE | [](/docs/config/bedpeadapter) | [](/docs/config/varianttrack) | Paired/breakend records, e.g. SV calls or Hi-C loops |
 | Split VCF (one file per refName) | [](/docs/config/splitvcftabixadapter) | [](/docs/config/varianttrack) |  |
 | STAR-Fusion | [](/docs/config/starfusionadapter) | [](/docs/config/varianttrack) |  |

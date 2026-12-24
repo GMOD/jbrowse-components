@@ -94,6 +94,7 @@ separate at their positions:
 
 ## Related links
 
+- **Adapter:** [BcfAdapter](../bcfadapter)
 - **Adapter:** [BedpeAdapter](../bedpeadapter)
 - **Adapter:** [SplitVcfTabixAdapter](../splitvcftabixadapter)
 - **Adapter:** [StarFusionAdapter](../starfusionadapter)

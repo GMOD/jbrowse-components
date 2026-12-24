@@ -127,6 +127,8 @@ explicit location slot, and derive the index location from it.
   uri, baseUri
 - [VcfTabixAdapter](https://jbrowse.org/jb2/docs/config/vcftabixadapter.md) —
   shorthands: uri, baseUri, csi
+- [BcfAdapter](https://jbrowse.org/jb2/docs/config/bcfadapter.md) — shorthands:
+  uri, baseUri
 - [SplitVcfTabixAdapter](https://jbrowse.org/jb2/docs/config/splitvcftabixadapter.md)
 - [PlinkLDAdapter](https://jbrowse.org/jb2/docs/config/plinkldadapter.md) —
   shorthands: uri, baseUri

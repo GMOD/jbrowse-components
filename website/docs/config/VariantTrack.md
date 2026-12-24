@@ -61,6 +61,7 @@ feature:
 - **Display:** [ChordVariantDisplay](../chordvariantdisplay) ([state model](../../models/chordvariantdisplay))
 - **Display:** [LinearMarkDisplay](../linearmarkdisplay) ([state model](../../models/linearmarkdisplay))
 - **Display:** [LinearVariantDisplay](../linearvariantdisplay) ([state model](../../models/linearvariantdisplay))
+- **Adapter:** [BcfAdapter](../bcfadapter)
 - **Adapter:** [BedpeAdapter](../bedpeadapter)
 - **Adapter:** [SplitVcfTabixAdapter](../splitvcftabixadapter)
 - **Adapter:** [StarFusionAdapter](../starfusionadapter)
