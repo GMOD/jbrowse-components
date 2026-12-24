@@ -30,6 +30,7 @@ shows whether the cells behind a pooled row agree.
 - a JBrowse instance to load the results into (see the
   [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
+- for the notebook step, `scanpy` and [](/docs/jbrowse_anywidget)
 - for the predicted ATAC in the last step, Python 3.11 or later and an
   AlphaGenome API key
   ([free for non-commercial use](https://www.alphagenomedocs.com/installation.html))
@@ -71,7 +72,7 @@ The [build scripts](#reproduce-it-end-to-end) fetch these files.
 
 ## Load the GRCh38 assembly
 
-The reads and fragments were aligned to GRCh38, and the BigWigs use its
+The reads and fragments were aligned to GRCh38, and the hosted BigWigs use its
 `chr1`-style chromosome names. JBrowse draws a BigWig empty when its names
 differ from the assembly's, such as Ensembl's `1` against `chr1`, unless the
 assembly has a name-alias table, as this one does:
@@ -195,8 +196,8 @@ all as `pbmc5k_scrna_pseudobulk_hg38`. Swap each `uri` for one of your BigWigs:
 - **Order:** JBrowse draws the rows in the order given, so list related cell
   types together.
 - **`color`:** copy the cluster colors of your UMAP.
-- **`group`:** the sidebar tree branches on it, and
-  [](/docs/user_guides/clustering) clusters rows within each group.
+- **`group`:** adds a **Rows by group** layout to **Plot type** in the track
+  menu, which overlays the rows of each group.
 - **Axis:** the `log` scale, floored at 1 CPM by `domainMin`, keeps a dim row
   readable beside a bright one such as _LYZ_ in monocytes.
 
@@ -256,18 +257,18 @@ The `uri` resolves against `config.json`, so serve the store beside it. The
 figure reads a hosted copy, https://jbrowse.org/demos/scrna_pbmc5k/percell.zarr,
 which 404s at its root but loads as a `uri`. The RNA build script writes this
 store, and the plugin's
-[store format](https://github.com/cmdcolin/jbrowse-plugin-zarr#store-format)
+[store format](https://github.com/cmdcolin/jbrowse-plugin-zarr/blob/main/docs/store-format.md)
 gives the layout for yours.
 
 - **Rows:** thousands of rows in a few hundred pixels are each under a pixel
-  tall, so a cell type is visible only where its cells are adjacent. The `group`
-  each cell has in the store sets that order.
+  tall, so a cell type is visible only where its cells are adjacent. JBrowse
+  keeps the store's order, so write the cells sorted by type.
 - **Score axis:** a low `domainMax` keeps a cell with one UMI visible. Without
   it, the tallest single cell in view sets the maximum.
 - **Color:** `source` fades each row from white to its cell type's color as its
   count rises.
 
-The store covers a window around one marker per chromosome, which keeps it
+The store covers one short window on each of seven chromosomes, which keeps it
 small. Type `chr12:69,353,000-69,354,500` into the location box for the 3' end
 of _LYZ_:
 
@@ -447,8 +448,7 @@ was skipped, since an unnormalized row's height follows its cell count.
 
 To compare with a published atlas, [CATlas](https://www.catlas.org/) serves
 [hg38 BigWigs per cell type](https://decoder-genetics.wustl.edu/catlasv1/humanenhancer/data/bw/)
-whose URLs go into the same list. Percent-encode the `+` in a file name
-(`T_lymphocyte_2_CD4%2B.bw`), or the row loads with no data.
+whose URLs go into the same list.
 
 ## Check a label against its own cells
 
@@ -666,6 +666,9 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 # BASE=. writes track URIs relative to config.json, for a local copy
 ALPHAGENOME_API_KEY=your_key BASE=. bash build_alphagenome2_singlecell.sh
 ```
+
+Open `alphagenome2_singlecell_build/config.json` in JBrowse Desktop with **File
+→ Open config.json or .jbrowse file...**.
 
 ## See also
 
