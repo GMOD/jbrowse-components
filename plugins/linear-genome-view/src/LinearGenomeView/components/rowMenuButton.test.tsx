@@ -12,7 +12,7 @@ import type { LinearGenomeViewModel } from '../model.ts'
 
 jest.mock('@jbrowse/web/makeWorkerInstance', () => () => {})
 
-async function renderRow({ hideHeader = true, scalebarOnly = false }) {
+async function renderRow({ showHeader = false, scalebarOnly = false }) {
   const session = createTestSession()
   session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 10_000 }))
   const stack = (await session.launchView('BreakpointSplitView', {
@@ -29,7 +29,7 @@ async function renderRow({ hideHeader = true, scalebarOnly = false }) {
     expect(stack.views[0]?.hasDisplayedRegions).toBe(true)
   })
   const row = stack.views[0]!
-  row.setHideHeader(hideHeader)
+  row.setShowHeader(showHeader)
   row.setScalebarOnly(scalebarOnly)
   render(
     <ThemeProvider theme={createJBrowseTheme()}>
@@ -40,7 +40,7 @@ async function renderRow({ hideHeader = true, scalebarOnly = false }) {
 }
 
 test('a row showing its header keeps its menu, which hides the header again', async () => {
-  const row = await renderRow({ hideHeader: false })
+  const row = await renderRow({ showHeader: true })
   expect(screen.queryByTestId('lgv-mini-controls')).toBeNull()
 
   fireEvent.click(screen.getByRole('button', { name: 'Row menu' }))
@@ -48,7 +48,7 @@ test('a row showing its header keeps its menu, which hides the header again', as
   fireEvent.click(screen.getByText('Show'))
   fireEvent.click(await screen.findByText('Show header'))
 
-  expect(row.hideHeader).toBe(true)
+  expect(row.showHeader).toBe(false)
   expect(await screen.findByTestId('lgv-mini-controls')).toBeInTheDocument()
   expect(
     screen.getAllByRole('button', { name: 'Row menu', hidden: true }),

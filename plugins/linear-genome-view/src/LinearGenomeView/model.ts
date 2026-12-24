@@ -1,5 +1,6 @@
 import { canonicalLocString } from '@jbrowse/core/TextSearch/places'
-import { readConfObject } from '@jbrowse/core/configuration'
+import { readConfObject, setConf } from '@jbrowse/core/configuration'
+import { viewPartConfigSchema } from '@jbrowse/core/configuration/viewPartConfigSchema'
 import { BaseViewModel } from '@jbrowse/core/pluggableElementTypes/models'
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
 import { highlightListMenuItems } from '@jbrowse/core/ui/menuItems'
@@ -11,7 +12,6 @@ import {
   getEnv,
   getNotificationSink,
   getSession,
-  isObject,
   isSessionModelWithWidgets,
   localStorageSetBoolean,
   localStorageSetItem,
@@ -94,6 +94,7 @@ import {
   TRACK_TOP_GAP,
 } from './consts.ts'
 import { planFlight } from './flyTo.ts'
+import { linearGenomeViewHeaderConfigSchema } from './headerConfigSchema.ts'
 import { setupKeyboardHandler } from './keyboardHandler.ts'
 import { lgvLaunchKeys } from './launchKeys.ts'
 import {
@@ -104,6 +105,11 @@ import {
 } from './menuItems.ts'
 import { sharedScaleContainerOf } from './sharedScaleContainer.ts'
 import { showFiles } from './showFiles.ts'
+import {
+  centerLineModel,
+  cytobandsModel,
+  trackOutlinesModel,
+} from './storedParts.ts'
 import { translationModel } from './translation.ts'
 import {
   calculateVisibleLocStrings,
@@ -119,11 +125,7 @@ import {
   sequenceBp,
   setDisplayedRegionsKeepingCenter,
 } from './util.ts'
-import {
-  sessionTrackLabels,
-  storedToggle,
-  storedTrackLabels,
-} from './viewPreferences.ts'
+import { sessionTrackLabels, storedTrackLabels } from './viewPreferences.ts'
 import { visibleBlocksOf } from './visibleBlocks.ts'
 import { isZoomLinkable, visibleEdges, zoomMarker } from './zoomOf.ts'
 
@@ -376,7 +378,7 @@ function isTrackSelectorVisible(self: IAnyStateTreeNode & { id: string }) {
  * ```
  * `assembly`, `loc`, `tracks`, `tracklist`, `nav` and `highlight` need
  * on-attach resolution and are captured into the `launch` property below;
- * `translation`, `showCenterLine` and `trackLabels` are plain
+ * `translation`, `header` and `trackLabels` are plain
  * view props MST restores natively. Both are written the same way.
  * At runtime the same model is driven imperatively — every property and action
  * below is reachable on `viewState.session.views[0]`:
@@ -447,10 +449,12 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #property
-         * drop the header bar entirely — location box, navigation buttons and
-         * overview
+         * the bar above the tracks — location box, navigation buttons — and
+         * the overview strip below it, a
+         * [](/docs/config/lineargenomeviewheader) object: `{ show: false }`
+         * drops both, `{ overview: { show: false } }` the strip alone
          */
-        hideHeader: types.stripDefault(types.boolean, false),
+        header: types.stripDefault(linearGenomeViewHeaderConfigSchema, {}),
 
         /**
          * #property
@@ -462,35 +466,28 @@ export function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #property
-         * keep the header, drop the whole-chromosome overview strip below it
+         * the "No tracks active" placeholder, a [](/docs/config/viewpart)
+         * object: `{ show: false }` suits an embed that opens with no tracks
+         * on purpose
          */
-        hideHeaderOverview: types.stripDefault(types.boolean, false),
+        emptyMessage: types.stripDefault(viewPartConfigSchema, {}),
 
         /**
          * #property
-         * suppress the "No tracks active" placeholder, for an embed that opens
-         * with no tracks on purpose
+         * the line down the middle of the view, drawn under `{ show: true }`. A
+         * config or a link can set it, and a session saved from the app leaves
+         * it out; its default is this browser's last choice.
          */
-        hideNoTracksActive: types.stripDefault(types.boolean, false),
+        centerLine: types.optional(centerLineModel, {}, [undefined, null]),
 
         /**
          * #property
-         * show the "center line". A personal preference, never in a session
-         * snapshot; its default is this browser's last choice.
+         * the ideogram bands in the overview, left out under `{ show: false }`;
+         * the default is this browser's last choice. The `effectiveShowCytobands`
+         * getter is whether they draw, which also takes an assembly that has
+         * them.
          */
-        showCenterLine: types.optional(types.boolean, () =>
-          storedToggle('lgv-showCenterLine'),
-        ),
-
-        /**
-         * #property
-         * whether to show the "cytobands" in the overview scale bar (the
-         * resolved, capability-gated value is the `effectiveShowCytobands`
-         * getter)
-         */
-        showCytobands: types.optional(types.boolean, () =>
-          storedToggle('lgv-showCytobands'),
-        ),
+        cytobands: types.optional(cytobandsModel, {}, [undefined, null]),
 
         /**
          * #property
@@ -515,15 +512,17 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * how coding features show their translation: `{ frame: true }`
          * colors CDS segments by reading frame
          */
-        translation: types.optional(translationModel, {}),
+        translation: types.optional(translationModel, {}, [undefined, null]),
 
         /**
          * #property
-         * show the track outlines
+         * the border around each track, left out under `{ show: false }`; the
+         * default is this browser's last choice
          */
-        showTrackOutlines: types.optional(types.boolean, () =>
-          storedToggle('lgv-showTrackOutlines'),
-        ),
+        trackOutlines: types.optional(trackOutlinesModel, {}, [
+          undefined,
+          null,
+        ]),
 
         /**
          * #property
@@ -625,6 +624,69 @@ export function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #getter
+       * `header.show`
+       */
+      get showHeader(): boolean {
+        return readConfObject(self.header, 'show')
+      },
+      /**
+       * #getter
+       * `header.overview.show`, which draws only while the header does
+       */
+      get showHeaderOverview(): boolean {
+        return readConfObject(self.header, ['overview', 'show'])
+      },
+      /**
+       * #getter
+       * `emptyMessage.show`
+       */
+      get showEmptyMessage(): boolean {
+        return readConfObject(self.emptyMessage, 'show')
+      },
+      /**
+       * #getter
+       * `centerLine.show`
+       */
+      get showCenterLine() {
+        return self.centerLine.show
+      },
+      /**
+       * #getter
+       * `cytobands.show`
+       */
+      get showCytobands() {
+        return self.cytobands.show
+      },
+      /**
+       * #getter
+       * `trackOutlines.show`
+       */
+      get showTrackOutlines() {
+        return self.trackOutlines.show
+      },
+      /**
+       * #getter
+       * v4's name, which plugins read; use `showHeader`
+       */
+      get hideHeader() {
+        return !this.showHeader
+      },
+      /**
+       * #getter
+       * v4's name, which plugins read; use `showHeaderOverview`
+       */
+      get hideHeaderOverview() {
+        return !this.showHeaderOverview
+      },
+      /**
+       * #getter
+       * v4's name, which plugins read; use `showEmptyMessage`
+       */
+      get hideNoTracksActive() {
+        return !this.showEmptyMessage
+      },
+      /**
+       * #getter
        * the launch state that still has something to apply
        */
       get pendingLaunch() {
@@ -701,7 +763,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * width minus track outline borders (1px each side when shown)
        */
       get trackWidthPx(): number {
-        return this.width - (self.showTrackOutlines ? 2 : 0)
+        return this.width - (this.showTrackOutlines ? 2 : 0)
       },
       /**
        * #getter
@@ -1000,9 +1062,9 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #getter
        */
       get headerHeight() {
-        if (self.hideHeader) {
+        if (!self.showHeader) {
           return 0
-        } else if (self.hideHeaderOverview) {
+        } else if (!self.showHeaderOverview) {
           return HEADER_BAR_HEIGHT
         } else {
           return HEADER_BAR_HEIGHT + HEADER_OVERVIEW_HEIGHT
@@ -1258,7 +1320,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       setShowTrackOutlines(arg: boolean) {
-        self.showTrackOutlines = arg
+        self.trackOutlines.show = arg
         localStorageSetBoolean('lgv-showTrackOutlines', arg)
       },
       /**
@@ -1285,7 +1347,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       setShowCytobands(flag: boolean) {
-        self.showCytobands = flag
+        self.cytobands.show = flag
         localStorageSetBoolean('lgv-showCytobands', flag)
       },
       /**
@@ -1355,26 +1417,47 @@ export function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        */
-      setHideHeader(b: boolean) {
-        self.hideHeader = b
+      setShowHeader(show: boolean) {
+        setConf(self.header, 'show', show)
       },
       /**
        * #action
        */
-      setHideHeaderOverview(b: boolean) {
-        self.hideHeaderOverview = b
+      setShowHeaderOverview(show: boolean) {
+        setConf(self.header, ['overview', 'show'], show)
+      },
+      /**
+       * #action
+       */
+      setShowEmptyMessage(show: boolean) {
+        setConf(self.emptyMessage, 'show', show)
+      },
+      /**
+       * #action
+       * v4's name, which plugins call; use `setShowHeader`
+       */
+      setHideHeader(hide: boolean) {
+        this.setShowHeader(!hide)
+      },
+      /**
+       * #action
+       * v4's name, which plugins call; use `setShowHeaderOverview`
+       */
+      setHideHeaderOverview(hide: boolean) {
+        this.setShowHeaderOverview(!hide)
+      },
+      /**
+       * #action
+       * v4's name, which plugins call; use `setShowEmptyMessage`
+       */
+      setHideNoTracksActive(hide: boolean) {
+        this.setShowEmptyMessage(!hide)
       },
       /**
        * #action
        */
       setScalebarOnly(b: boolean) {
         self.scalebarOnly = b
-      },
-      /**
-       * #action
-       */
-      setHideNoTracksActive(b: boolean) {
-        self.hideNoTracksActive = b
       },
       /**
        * #action
@@ -1704,7 +1787,7 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       setShowCenterLine(b: boolean) {
-        self.showCenterLine = b
+        self.centerLine.show = b
         localStorageSetBoolean('lgv-showCenterLine', b)
       },
 
@@ -1861,8 +1944,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
         return (
           this.canShowCytobands &&
           self.showCytobands &&
-          !self.hideHeader &&
-          !self.hideHeaderOverview
+          self.showHeader &&
+          self.showHeaderOverview
         )
       },
       /**
@@ -3097,10 +3180,6 @@ export function stateModelFactory(pluginManager: PluginManager) {
       }
       // migrates keys that older saved sessions wrote
       const {
-        showCytobandsSetting,
-        colorByCDS,
-        translation,
-        showGridlines,
         offsetPx,
         bpPerPx,
         trackSelectorType,
@@ -3109,13 +3188,6 @@ export function stateModelFactory(pluginManager: PluginManager) {
         ...rest
       } = snap
       return {
-        ...(showCytobandsSetting !== undefined
-          ? { showCytobands: showCytobandsSetting }
-          : {}),
-        ...liftTranslation(translation, colorByCDS),
-        ...(typeof showGridlines === 'boolean' && rest.axis === undefined
-          ? { axis: { grid: showGridlines } }
-          : {}),
         // pre-window snapshots: the offset converts to bp now, bpPerPx waits for the first measure
         ...(typeof bpPerPx === 'number' &&
         bpPerPx > 0 &&
@@ -3130,19 +3202,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
       }
     })
     .postProcessSnapshot(snap => {
-      // showCenterLine stays out of the session; other localStorage-seeded settings
+      // centerLine stays out of the session; other localStorage-seeded settings
       // are always written so a share link keeps the author's
-      const { showCenterLine, ...rest } = snap
+      const { centerLine, ...rest } = snap
       return rest
     })
-}
-
-function liftTranslation(translation: unknown, frame: unknown) {
-  const lifted = {
-    ...(frame !== undefined ? { frame } : {}),
-    ...(isObject(translation) ? translation : {}),
-  }
-  return Object.keys(lifted).length ? { translation: lifted } : {}
 }
 
 export interface LinearGenomeViewStateModel extends ReturnType<

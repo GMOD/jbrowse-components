@@ -520,17 +520,16 @@ restores natively:
 | Property | What it does |
 | --- | --- |
 | [`axis`](/docs/models/lineargenomeview#property-axis) | The ruler's guide, a [](/docs/config/lineargenomeviewaxis) object: `{ grid: false }` stops its ticks running down through the tracks. |
+| [`centerLine`](/docs/models/lineargenomeview#property-centerline) | the line down the middle of the view, drawn under `{ show: true }`. A config or a link can set it, and a session saved from the app leaves it out; its default is this browser's last choice. |
+| [`cytobands`](/docs/models/lineargenomeview#property-cytobands) | the ideogram bands in the overview, left out under `{ show: false }`; the default is this browser's last choice. The `effectiveShowCytobands` getter is whether they draw, which also takes an assembly that has them. |
 | [`displayedRegions`](/docs/models/lineargenomeview#property-displayedregions) | currently displayed regions, can be a single chromosome, arbitrary subsections, or the entire set of chromosomes in the genome. The entire set is not advised if your assembly is very fragmented |
 | [`displayName`](/docs/models/baseviewmodel#property-displayname) | displayName is displayed in the header of the view, or assembly names being used if none is specified |
-| [`hideHeader`](/docs/models/lineargenomeview#property-hideheader) | drop the header bar entirely — location box, navigation buttons and overview |
-| [`hideHeaderOverview`](/docs/models/lineargenomeview#property-hideheaderoverview) | keep the header, drop the whole-chromosome overview strip below it |
-| [`hideNoTracksActive`](/docs/models/lineargenomeview#property-hidenotracksactive) | suppress the "No tracks active" placeholder, for an embed that opens with no tracks on purpose |
+| [`emptyMessage`](/docs/models/lineargenomeview#property-emptymessage) | the "No tracks active" placeholder, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that opens with no tracks on purpose |
+| [`header`](/docs/models/lineargenomeview#property-header) | the bar above the tracks — location box, navigation buttons — and the overview strip below it, a [](/docs/config/lineargenomeviewheader) object: `{ show: false }` drops both, `{ overview: { show: false } }` the strip alone |
 | [`minimized`](/docs/models/baseviewmodel#property-minimized) | collapse the view to its header bar and keep it in the session |
 | [`scalebarOnly`](/docs/models/lineargenomeview#property-scalebaronly) | when true, only the header and coordinate scalebar are rendered |
-| [`showCenterLine`](/docs/models/lineargenomeview#property-showcenterline) | show the "center line". A personal preference, never in a session snapshot; its default is this browser's last choice. |
-| [`showCytobands`](/docs/models/lineargenomeview#property-showcytobands) | whether to show the "cytobands" in the overview scale bar (the resolved, capability-gated value is the `effectiveShowCytobands` getter) |
-| [`showTrackOutlines`](/docs/models/lineargenomeview#property-showtrackoutlines) | show the track outlines |
 | [`trackLabels`](/docs/models/lineargenomeview#property-tracklabels) | how to display the track labels: "overlapping", "offset", "hidden", or "" for the LinearGenomeViewPlugin config default (see `effectiveTrackLabels` and https://jbrowse.org/jb2/docs/config/lineargenomeviewconfigschema/) |
+| [`trackOutlines`](/docs/models/lineargenomeview#property-trackoutlines) | the border around each track, left out under `{ show: false }`; the default is this browser's last choice |
 | [`translation`](/docs/models/lineargenomeview#property-translation) | how coding features show their translation: `{ frame: true }` colors CDS segments by reading frame |
 | [`windowStartBp`](/docs/models/lineargenomeview#property-windowstartbp) | Left edge of the viewport in linearized bp (the concatenated `displayedRegions`, without padding). May be negative when scrolled past the left end. |
 | [`windowWidthBp`](/docs/models/lineargenomeview#property-windowwidthbp) | Width of the viewport in bp; zero until a width has been measured. `bpPerPx` is `windowWidthBp / width`. |
@@ -549,14 +548,24 @@ restores natively:
 - `displayedRegions` gives the regions the view lays out as full
   `{refName, start, end, assemblyName}` objects, which is the form for showing
   part of a chromosome; `regions` names whole ones.
-- `showCytobands` and `showTrackOutlines` default to the visitor's stored
-  preference, so set them explicitly in a link that has to look the same for
-  everyone.
-- `showCytobandsSetting` is the old name of `showCytobands`. It is not a
-  declared property, but the view converts it on the way in, so a v4 link or
-  saved spec naming it still works; write `showCytobands` in a new one.
-- `colorByCDS` is the old name of `translation.frame`, converted the same way.
-- `showGridlines` is the old name of `axis.grid`, converted the same way.
+- `centerLine` (off), `cytobands` (on), `trackOutlines` (on), `translation` and
+  `trackLabels` start from the visitor's last choice, so write them in a link
+  that has to look the same for everyone.
+- A link or saved spec written for v4 still works: the view converts each of
+  v4's names below to the member that replaced it, and the new name wins where a
+  link writes both.
+
+  | v4                         | Now                                     |
+  | -------------------------- | --------------------------------------- |
+  | `hideHeader: true`         | `header: { show: false }`               |
+  | `hideHeaderOverview: true` | `header: { overview: { show: false } }` |
+  | `hideNoTracksActive: true` | `emptyMessage: { show: false }`         |
+  | `showCenterLine`           | `centerLine: { show }`                  |
+  | `showCytobandsSetting`     | `cytobands: { show }`                   |
+  | `showTrackOutlines`        | `trackOutlines: { show }`               |
+  | `showGridlines`            | `axis: { grid }`                        |
+  | `colorByCDS`               | `translation: { frame }`                |
+
 - `highlightsVisible` and `labelsVisible` were v4's per-view highlight toggles,
   which are session-wide now. The view accepts and drops them.
 - `trackSelectorType` is a key every v2.10–v4.3.0 view saved and nothing read.
@@ -700,13 +709,11 @@ restores natively:
 <!-- prettier-ignore -->
 | Property | What it does |
 | --- | --- |
-| [`disableImportForm`](/docs/models/circularview#property-disableimportform) | never show the import form, even on an error, for an embed that picks the assembly itself (the SV inspector) |
 | [`displayName`](/docs/models/baseviewmodel#property-displayname) | displayName is displayed in the header of the view, or assembly names being used if none is specified |
 | [`encoding`](/docs/models/trackcolorsmixin#property-encoding) | The channels every track in the view paints with, a [](/docs/config/syntenyencoding) object. Its `color` is a [](/docs/config/syntenycolor) channel: `"strand"`, `"query"`, `"reference"`, `"track"`, a measurement (`identity`, `mapq`, `dnds`) or a column the tracks declare, with `scale.domain` ordering a text column's labels, `scale.range` coloring them and `scale.names` naming them in the key, `scale.range` or `scale.scheme`, `scale.reverse` and pinned ends reshaping a ramp, `scale.type: 'threshold'` binning a number at `scale.domain`'s cuts, and `scale.type: 'ordinal'` painting a column's numbers one color each; `{ value }` paints every alignment. Unset, the view's default paints: `query` on the circular view, the default scheme elsewhere. Its `opacity` is a [](/docs/config/syntenyopacity) channel. |
 | [`filter`](/docs/models/syntenyfiltermixin#property-filter) | The alignments drawn, a list of [](/docs/config/fieldpredicate) entries an alignment must all pass. A field is any field `color` takes, or `length`, the alignment's bp on its own axis: `[{ field: 'length', gte: 10000 }]` clears a whole-genome hairball. A filter edit recolors and refetches nothing. |
 | [`height`](/docs/models/circularview#property-height) | the figure's height in px, which sizes the fitted circle; the strip of controls above it is not counted. Left at its default in a multi-view session, the view opens square to its width |
-| [`hideTrackSelectorButton`](/docs/models/circularview#property-hidetrackselectorbutton) | chrome switch, for an embed that drives the view itself |
-| [`hideVerticalResizeHandle`](/docs/models/circularview#property-hideverticalresizehandle) | chrome switch, for an embed that drives the view itself |
+| [`importForm`](/docs/models/circularview#property-importform) | the form a view with nothing to show opens on, a [](/docs/config/viewpart) object: `{ show: false }` never shows it, even on an error, for an embed that picks the assembly itself (the SV inspector) |
 | [`legend`](/docs/models/circularview#property-legend) | the key naming each track's ring, chords or ribbons in the corner, a [](/docs/config/hiddenlegend) object: `{ show: true }` draws it |
 | [`minimized`](/docs/models/baseviewmodel#property-minimized) | collapse the view to its header bar and keep it in the session |
 | [`minimumRadiusPx`](/docs/models/circularview#property-minimumradiuspx) | how far out the circle may zoom, as the smallest radius it shrinks to; it caps bpPerPx |
@@ -717,8 +724,10 @@ restores natively:
 | [`panY`](/docs/models/circularview#property-pany) | `panX` downward |
 | [`parkedColors`](/docs/models/parkedcolormixin#property-parkedcolors) | By color object, the field the last write away from one left, with its members |
 | [`render`](/docs/models/syntenyfademixin#property-render) | How the ribbons rasterize, a [](/docs/config/syntenyrender) object: `antialias` fades a sub-pixel ribbon by its on-screen width, so an unfiltered whole-genome view doesn't read as a full-opacity hairball. Unset, it fades once sub-pixel ribbons dominate a display and leaves a sparse comparison at full alpha; `true` and `false` fix it. Resolved view-wide by `fadeThinAlignments`. |
+| [`resizeHandle`](/docs/models/circularview#property-resizehandle) | the handle on the bottom edge, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that sizes the view itself |
 | [`spacingPx`](/docs/models/circularview#property-spacingpx) | the gap drawn between adjacent chromosome arcs |
 | [`trackColors`](/docs/models/trackcolorsmixin#property-trackcolors) | trackId -> explicit color under `encoding.color: 'track'`. Absent means the track takes an automatic slot from the palette. |
+| [`trackSelectorButton`](/docs/models/circularview#property-trackselectorbutton) | the track selector button in the controls strip, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that picks the tracks itself |
 | [`zoomedBpPerPx`](/docs/models/circularview#property-zoomedbpperpx) | the base-pairs per pixel a zoom left the circle at, capped by `minimumRadiusPx`. Unset, the circle fits its box at every size; Reset view and new regions unset it |
 
 <!-- END GENERATED SPEC_KEYS CircularView -->
@@ -986,10 +995,10 @@ every setting the view's menu offers:
 | Property | What it does |
 | --- | --- |
 | [`displayName`](/docs/models/baseviewmodel#property-displayname) | displayName is displayed in the header of the view, or assembly names being used if none is specified |
+| [`header`](/docs/models/breakpointsplitview#property-header) | the view's own header bar, above the panels' own, a [](/docs/config/viewpart) object: `{ show: false }` drops it |
 | [`interactiveOverlay`](/docs/models/breakpointsplitview#property-interactiveoverlay) | let the connection and junction curves drawn between the panels respond to hover and click; off, they are a static overlay |
 | [`linkViews`](/docs/models/breakpointsplitview#property-linkviews) | sync scroll and zoom across the panels, so panning one pans them all |
 | [`minimized`](/docs/models/baseviewmodel#property-minimized) | collapse the view to its header bar and keep it in the session |
-| [`showHeader`](/docs/models/breakpointsplitview#property-showheader) | show the view's own header bar, above the panels' own |
 
 <!-- END GENERATED SPEC_KEYS BreakpointSplitView -->
 
@@ -1031,8 +1040,8 @@ restores natively:
 | [`displayName`](/docs/models/baseviewmodel#property-displayname) | displayName is displayed in the header of the view, or assembly names being used if none is specified |
 | [`drilldownTracks`](/docs/models/spreadsheetview#property-drilldowntracks) | trackIds the views a row opens start with, beside the loaded file's own track: the tumor and normal alignments, a coverage track, an assembly's synteny track |
 | [`height`](/docs/models/spreadsheetview#property-height) | the height of the sheet in pixels |
-| [`hideVerticalResizeHandle`](/docs/models/spreadsheetview#property-hideverticalresizehandle) | chrome switch, for an embed that sizes the view itself |
 | [`minimized`](/docs/models/baseviewmodel#property-minimized) | collapse the view to its header bar and keep it in the session |
+| [`resizeHandle`](/docs/models/spreadsheetview#property-resizehandle) | the handle on the bottom edge, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that sizes the view itself |
 
 <!-- END GENERATED SPEC_KEYS SpreadsheetView -->
 

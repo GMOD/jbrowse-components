@@ -14,5 +14,15 @@ export const circularLaunchKeys = defineLaunchKeys<CircularViewCommands>()(
     tracks: { kind: 'trackEntries' },
     autoDiagonalize: { kind: 'launch' },
   },
-  { passThrough: ['trackSelectorType', 'bpPerPx', 'autoFit'] },
+  {
+    passThrough: ['trackSelectorType', 'bpPerPx', 'autoFit'],
+    respelled: {
+      hideVerticalResizeHandle: { to: 'resizeHandle.show', inverted: true },
+      hideTrackSelectorButton: {
+        to: 'trackSelectorButton.show',
+        inverted: true,
+      },
+      disableImportForm: { to: 'importForm.show', inverted: true },
+    },
+  },
 )

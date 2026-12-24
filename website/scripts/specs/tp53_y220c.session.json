@@ -5,7 +5,7 @@
       "id": "lgv-TP53",
       "type": "LinearGenomeView",
       "translation": { "frame": false },
-      "hideHeaderOverview": true,
+      "header": { "overview": { "show": false } },
       "axis": {
         "grid": true
       },

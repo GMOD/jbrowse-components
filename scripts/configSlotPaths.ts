@@ -120,6 +120,7 @@ export function slotPathsByType(schema: JsonSchema, { live = false } = {}) {
 interface ViewKeys {
   launchKeys: string[]
   passThrough?: string[]
+  respelled?: Record<string, unknown>
 }
 
 export function sessionKeyPaths(
@@ -133,9 +134,11 @@ export function sessionKeyPaths(
       key => `Session.${key}`,
     ),
     ...Object.entries(views).flatMap(([view, keys]) =>
-      [...keys.launchKeys, ...(keys.passThrough ?? [])].map(
-        key => `${view}.${key}`,
-      ),
+      [
+        ...keys.launchKeys,
+        ...(keys.passThrough ?? []),
+        ...Object.keys(keys.respelled ?? {}),
+      ].map(key => `${view}.${key}`),
     ),
   ].sort()
 }

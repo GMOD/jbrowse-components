@@ -23,6 +23,9 @@ exports[`export session with alignments and gff tracks 1`] = `
     "sessionPlugins": [],
     "views": [
       {
+        "cytobands": {
+          "show": true,
+        },
         "displayedRegions": [
           {
             "assemblyName": "volvox",
@@ -32,9 +35,10 @@ exports[`export session with alignments and gff tracks 1`] = `
           },
         ],
         "id": "integration_test",
-        "showCytobands": true,
-        "showTrackOutlines": true,
         "trackLabels": "",
+        "trackOutlines": {
+          "show": true,
+        },
         "tracks": [
           {
             "configuration": "volvox_alignments_pileup_coverage",

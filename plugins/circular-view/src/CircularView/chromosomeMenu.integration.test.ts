@@ -119,7 +119,7 @@ test('a chromosome drawn twice is not hidden down to an empty circle', async () 
 // hidden chromosome straight back
 test('a circle whose host picks the regions offers none of them', async () => {
   const { view } = await circle(['A'], {
-    disableImportForm: true,
+    importForm: { show: false },
     regions: ['a1', 'a2'],
   })
   expect(labels(menuOn(view, 'a1'))).toEqual(['Open in linear genome view'])

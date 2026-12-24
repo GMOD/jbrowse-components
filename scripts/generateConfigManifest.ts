@@ -416,6 +416,7 @@ function collectViews() {
       ...(registration?.passThrough?.length
         ? { passThrough: [...registration.passThrough].sort() }
         : {}),
+      ...(registration?.respelled ? { respelled: registration.respelled } : {}),
       ...(entry.aliases?.length ? { aliases: entry.aliases } : {}),
       ...(builtTracksAt ? { builtTracksAt } : {}),
     }

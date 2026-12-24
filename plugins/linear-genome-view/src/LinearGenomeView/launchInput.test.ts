@@ -123,10 +123,10 @@ test('a plain view prop stays on the snapshot', () => {
     type: 'LinearGenomeView',
     assembly: 'hg38',
     translation: { frame: true },
-    hideHeader: true,
+    header: { show: false },
   })
   expect(view.translation.frame).toBe(true)
-  expect(view.hideHeader).toBe(true)
+  expect(view.showHeader).toBe(false)
   expect(view.launch).toEqual({ assembly: 'hg38' })
 })
 

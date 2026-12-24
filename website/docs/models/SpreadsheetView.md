@@ -35,7 +35,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | --- | --- |
 | <span id="property-type">**type**</span><br><code>"SpreadsheetView"</code> | Always `"SpreadsheetView"`, the name a snapshot selects this model by. |
 | <span id="property-height">**height**</span><br><code>number</code> · default <code>440</code> | the height of the sheet in pixels |
-| <span id="property-hideverticalresizehandle">**hideVerticalResizeHandle**</span><br><code>boolean</code> · default <code>false</code> | chrome switch, for an embed that sizes the view itself |
+| <span id="property-resizehandle">**resizeHandle**</span><br><code><a href="../../config/viewpart">ViewPartConfig</a></code> · default <code>{}</code> | the handle on the bottom edge, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that sizes the view itself |
 | <span id="property-drilldowntracks">**drilldownTracks**</span><br><code>string[]</code> · default <code>[]</code> | trackIds the views a row opens start with, beside the loaded file's own track: the tumor and normal alignments, a coverage track, an assembly's synteny track |
 | <span id="property-importwizard">**importWizard**</span><br><code>SpreadsheetImportWizard</code> · default <code>ImportWizardModel.create()</code> |  |
 | <span id="property-spreadsheet">**spreadsheet**</span><br><code>SpreadsheetViewSpreadsheet &#124; undefined</code> |  |
@@ -70,6 +70,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | --- | --- |
 | <span id="getter-pendinglaunch">**pendingLaunch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>LaunchInput&lt;SpreadsheetViewCommands &amp; {…}&gt; &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>LaunchInput&lt;SpreadsheetViewCommands &amp; { unknown?: Record&lt;string, unknown&gt;; malformed?: Record&lt;string, unknown&gt;; legacyInit?: boolean; }&gt; &#124; undefined</code></pre></dialog></span> | the launch keys still waiting to be applied |
 | <span id="getter-shownfile">**shownFile**</span><br><code>FileLocation &#124; undefined</code> | the file the sheet's rows were read from |
+| <span id="getter-showresizehandle">**showResizeHandle**</span><br><code>boolean</code> | `resizeHandle.show` |
 | <span id="getter-showloading">**showLoading**</span><br><code>boolean</code> | true while the file loads, which `ViewContainer` publishes as `data-view-phase`; the import form stays on screen under a spinner |
 | <span id="getter-filename">**fileName**</span><br><code>string &#124; undefined</code> | the name of the file the rows came from, or of the one loading while there are none, which titles the view |
 | <span id="getter-callset">**callset**</span><br><code>{ trackId: string; filters: never[]; } &#124; undefined</code> | the track the sheet's rows were read from, where it is one, with no filter, since the sheet reads every record of the file |

@@ -986,6 +986,13 @@
       ],
       "worker": "real"
     },
+    "@jbrowse/core/configuration/viewPartConfigSchema": {
+      "package": "@jbrowse/core",
+      "names": [
+        "viewPartConfigSchema"
+      ],
+      "worker": "real"
+    },
     "@jbrowse/core/data_adapters/adapterSessionRefcount": {
       "package": "@jbrowse/core",
       "names": [
@@ -4669,6 +4676,7 @@
         "defineLaunchKeys",
         "isTrackRecipe",
         "legacyInitMessage",
+        "liftRespelled",
         "pendingLaunch",
         "snapshotSettings",
         "unknownKeysMessage",

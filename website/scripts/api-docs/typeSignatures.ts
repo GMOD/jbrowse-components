@@ -536,6 +536,14 @@ function mstConstant(
     ? checker.getSymbolAtLocation(node)
     : undefined
   const decl = symbol && aliasTarget(checker, symbol).valueDeclaration
+  const comment = decl && getOwnJSDocText(decl)
+  // by its own tag, since two schemas of one shape print the same text
+  if (comment && startsWithTag(comment, 'config')) {
+    const { name } = parseTaggedComment(comment, 'config', '')
+    if (name) {
+      return { type: configNodeName(name) }
+    }
+  }
   const init =
     decl &&
     ts.isVariableDeclaration(decl) &&

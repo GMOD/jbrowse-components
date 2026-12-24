@@ -75,7 +75,7 @@ in both realms.
 <!-- prettier-ignore -->
 | Package | What it provides | Subpaths | Real in the RPC worker |
 | --- | --- | --- | --- |
-| [`@jbrowse/core`](/docs/api/core) | JBrowse 2 core libraries used by plugins | 311 | 260 of 311 subpaths; the rest stubbed |
+| [`@jbrowse/core`](/docs/api/core) | JBrowse 2 core libraries used by plugins | 312 | 261 of 312 subpaths; the rest stubbed |
 | `@jbrowse/display-kit` | The display integration layer a track type is built on: the fetch foundations, the byte gate, the display chrome, SVG export, and the RegionHost view contract | 111 | 86 of 111 subpaths; the rest stubbed |
 | [`@jbrowse/display-ui`](/docs/api/display-ui) | The UI a display draws that is not data: the swappable chrome contract, its toolkit-free implementations, and the track overlay layer | 5 | 3 of 5 subpaths; the rest stubbed |
 | `@jbrowse/render-core` | GPU/Canvas2D rendering primitives for JBrowse displays: the HAL, the draw-lifecycle mixin, per-region/global backend bases, and the React backend hooks | 42 | all of it |

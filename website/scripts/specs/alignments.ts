@@ -472,7 +472,7 @@ export const alignmentsSpecs: ScreenshotSpec[] = [
     url: lgvSession(VOLVOX, {
       assembly: 'volvox',
       loc: 'ctgA:14470-14500',
-      showCenterLine: true,
+      centerLine: { show: true },
       tracks: ['volvox_bam'],
     }),
     readyText: 'ctgA',

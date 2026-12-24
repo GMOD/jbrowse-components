@@ -183,3 +183,35 @@ test('the launch state is not persisted once the circle has regions', async () =
   })
   expect(getSnapshot(drawn).launch).toBeUndefined()
 })
+
+describe('the parts an embed turns off', () => {
+  const parts = (view: CircularViewModel) => [
+    view.showResizeHandle,
+    view.showTrackSelectorButton,
+    view.offersImportForm,
+  ]
+
+  test.each([
+    [{}, [true, true, true]],
+    [{ hideVerticalResizeHandle: true }, [false, true, true]],
+    [{ hideTrackSelectorButton: true }, [true, false, true]],
+    [{ disableImportForm: true }, [true, true, false]],
+    [{ disableImportForm: false }, [true, true, true]],
+    [{ resizeHandle: { show: false } }, [false, true, true]],
+    [
+      {
+        hideVerticalResizeHandle: true,
+        hideTrackSelectorButton: true,
+        disableImportForm: true,
+        resizeHandle: { show: true },
+        trackSelectorButton: { show: true },
+        importForm: { show: true },
+      },
+      [true, true, true],
+    ],
+  ])('%j', async (snap, shown) => {
+    const view = await open({ assembly: 'volvox', ...snap })
+    expect(parts(view)).toEqual(shown)
+    expect(warnings()).toEqual([])
+  })
+})

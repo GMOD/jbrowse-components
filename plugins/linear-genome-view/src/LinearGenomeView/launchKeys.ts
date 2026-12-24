@@ -23,12 +23,20 @@ export const lgvLaunchKeys = defineLaunchKeys<InitState>()(
     passThrough: [
       'bpPerPx',
       'offsetPx',
-      'showCytobandsSetting',
-      'colorByCDS',
-      'showGridlines',
       'highlightsVisible',
       'labelsVisible',
       'trackSelectorType',
     ],
+    respelled: {
+      hideHeader: { to: 'header.show', inverted: true },
+      hideHeaderOverview: { to: 'header.overview.show', inverted: true },
+      hideNoTracksActive: { to: 'emptyMessage.show', inverted: true },
+      showCenterLine: { to: 'centerLine.show' },
+      showCytobands: { to: 'cytobands.show', prerelease: true },
+      showCytobandsSetting: { to: 'cytobands.show' },
+      showTrackOutlines: { to: 'trackOutlines.show' },
+      showGridlines: { to: 'axis.grid' },
+      colorByCDS: { to: 'translation.frame' },
+    },
   },
 )

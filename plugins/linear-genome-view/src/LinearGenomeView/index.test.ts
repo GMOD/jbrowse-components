@@ -3199,7 +3199,7 @@ describe('getTrackOrderSubMenu gates items by track count and view level', () =>
         : undefined
     }
     expect(why('Show header overview')).toBeUndefined()
-    view.setHideHeader(true)
+    view.setShowHeader(false)
     expect(why('Show header overview')).toBe('Needs Show header')
   })
 
@@ -3541,12 +3541,12 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
       nav: false,
     })
     await waitFor(() => {
-      expect(model.hideHeader).toBe(true)
+      expect(model.showHeader).toBe(false)
     })
   })
 
-  test('showCenterLine restores from an input snapshot but is stripped from getSnapshot', async () => {
-    // showCenterLine is a direct view prop, not an init key — MST restores it
+  test('centerLine restores from an input snapshot but is stripped from getSnapshot', async () => {
+    // centerLine is a direct view prop, not an init key — MST restores it
     // natively from the view snapshot (LaunchView forwards it as a sibling of
     // init, never inside it). It's purely a localStorage-backed preference
     // though, so postProcessSnapshot strips it back out of session saves.
@@ -3554,7 +3554,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     const model = Session.create({ configuration: {} }).setView(
       LinearGenomeModel.create({
         type: 'LinearGenomeView',
-        showCenterLine: true,
+        centerLine: { show: true },
         assembly: 'volvox',
         loc: 'ctgA:1-1000',
       }),
@@ -3563,7 +3563,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     await waitFor(() => {
       expect(model.showCenterLine).toBe(true)
     })
-    expect(getSnapshot(model)).not.toHaveProperty('showCenterLine')
+    expect(getSnapshot(model)).not.toHaveProperty('centerLine')
   })
 
   function storedEntries() {
@@ -3578,10 +3578,10 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     Session.create({ configuration: {} }).setView(
       LinearGenomeModel.create({
         type: 'LinearGenomeView',
-        showCytobands: false,
+        cytobands: { show: false },
         trackLabels: 'hidden',
         translation: { frame: true, aminoAcids: false },
-        showTrackOutlines: false,
+        trackOutlines: { show: false },
       }),
     )
     expect(storedEntries()).toEqual({})
@@ -3594,7 +3594,7 @@ describe('declarative launch: highlight, nav, unknown keys', () => {
     const a = session.setView(
       LinearGenomeModel.create({
         type: 'LinearGenomeView',
-        showCytobands: false,
+        cytobands: { show: false },
       }),
     )
     a.setTranslationFrame(true)

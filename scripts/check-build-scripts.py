@@ -54,7 +54,8 @@ _manifest = open(MANIFEST).read()
 _manifest_json = json.loads(_manifest[_manifest.index("= {") + 2:])
 VIEW_KEYS = {
     name: (set(entry["stateModelProps"]) | set(entry["launchKeys"])
-           | set(entry.get("passThrough", [])) | {"init"})
+           | set(entry.get("passThrough", [])) | set(entry.get("respelled", []))
+           | {"init"})
     for name, entry in _manifest_json["views"].items()
 }
 

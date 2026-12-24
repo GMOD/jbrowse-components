@@ -147,6 +147,7 @@ export default [
   '@jbrowse/core/configuration',
   '@jbrowse/core/configuration/configurationSchema',
   '@jbrowse/core/configuration/rootConfigSchema',
+  '@jbrowse/core/configuration/viewPartConfigSchema',
   '@jbrowse/core/data_adapters/adapterSessionRefcount',
   '@jbrowse/core/data_adapters/BaseAdapter',
   '@jbrowse/core/data_adapters/BaseAdapter/getAdapterId',

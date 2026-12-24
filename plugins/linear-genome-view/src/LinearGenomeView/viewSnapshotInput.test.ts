@@ -15,7 +15,8 @@ function launches(session: AbstractViewContainer) {
     assembly: 'volvox',
     loc: 'ctgA:1-100',
     tracks: ['genes', { trackId: 'reads', type: 'LinearAlignmentsDisplay' }],
-    hideHeader: true,
+    header: { show: false },
+    hideHeaderOverview: true,
     bpPerPx: 10,
   })
   // @ts-expect-error a misspelled launch key
@@ -23,6 +24,8 @@ function launches(session: AbstractViewContainer) {
   // @ts-expect-error a misspelled declared property
   session.addView('LinearGenomeView', { hideHeaders: true })
   // @ts-expect-error the wrong type for a declared property
+  session.addView('LinearGenomeView', { scalebarOnly: 'yes' })
+  // @ts-expect-error the wrong type for an old spelling
   session.addView('LinearGenomeView', { hideHeader: 'yes' })
   // @ts-expect-error `type` is the name addView writes
   session.addView('LinearGenomeView', { type: 'DotplotView' })

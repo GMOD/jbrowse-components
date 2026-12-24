@@ -117,7 +117,7 @@ export interface CreateViewStateBaseOptions {
    * The view to open, written flat the way a session spec or a config's view is
    * (ADR-099): where to navigate (`loc`), which tracks to show (`tracks`),
    * `highlight`, `tracklist`, and any of the view's own settings beside them
-   * (`hideHeader`, `axis`, `trackLabels`). `type` is filled in, and so is
+   * (`header`, `axis`, `trackLabels`). `type` is filled in, and so is
    * `assembly`, with the first of the engine's genomes.
    *
    * It is the default session's view, so it is read once at create, excludes

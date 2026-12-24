@@ -76,9 +76,8 @@ export interface InitState {
 // and the view's identity. Nothing is listed, so a property is settable from a
 // spec — and type-checked — from the line that declares it.
 //
-// That includes `hideHeader`, `hideHeaderOverview`, `hideNoTracksActive`,
-// `scalebarOnly`, `showCytobands`, `axis` and
-// `showTrackOutlines`, which are settable from the menu and are most of what a
+// That includes `header`, `emptyMessage`, `scalebarOnly`, `cytobands`, `axis`
+// and `trackOutlines`, which are settable from the menu and are most of what a
 // figure or an embed wants to say. The partition reads the same set off the
 // model at wrap time.
 export type LinearGenomeViewLaunchProps = Partial<

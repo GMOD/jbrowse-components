@@ -217,18 +217,31 @@ a file, and fails on a key it does not know.
 |  | `summaryScoreMode` (session) | `encoding.y.field`, `mark.extent` |
 | `MultiLinearWiggleDisplay` | `defaultRendering` | `mark.interpolate`, `mark.type`, `rows.field` on `LinearWiggleDisplay` |
 | Every internet account but `ExternalTokenInternetAccount`, `HTTPBasicInternetAccount` | `state` | dropped |
-| `CircularView` | `trackSelectorType` (session) | dropped |
+| `BreakpointSplitView` | `showHeader` (session) | `header.show` |
+| `CircularView` | `disableImportForm: true` (session) | `importForm.show: false` |
+|  | `hideTrackSelectorButton: true` (session) | `trackSelectorButton.show: false` |
+|  | `hideVerticalResizeHandle: true` (session) | `resizeHandle.show: false` |
+|  | `trackSelectorType` (session) | dropped |
 | `DotplotView` | `alpha` (session) | `encoding.opacity` |
 |  | `colorBy` (session) | `encoding.color.field` |
 |  | `drawCigar` (session) | `indels.show` |
 |  | `viewTrackConfigs` (session) | `tracks[].configuration` |
 |  | `trackSelectorType` (session) | dropped |
-| `LinearGenomeView` | `trackSelectorType` (session) | dropped |
+| `LinearGenomeView` | `colorByCDS` (session) | `translation.frame` |
+|  | `hideHeader: true` (session) | `header.show: false` |
+|  | `hideHeaderOverview: true` (session) | `header.overview.show: false` |
+|  | `hideNoTracksActive: true` (session) | `emptyMessage.show: false` |
+|  | `showCenterLine` (session) | `centerLine.show` |
+|  | `showCytobandsSetting` (session) | `cytobands.show` |
+|  | `showGridlines` (session) | `axis.grid` |
+|  | `showTrackOutlines` (session) | `trackOutlines.show` |
+|  | `trackSelectorType` (session) | dropped |
 | `LinearSyntenyView` | `alpha` (session) | `encoding.opacity` |
 |  | `colorBy` (session) | `encoding.color.field` |
 |  | `drawCigar` (session) | `indels.show` |
 |  | `tracks` (session) | `levels[0].tracks` |
 |  | `viewTrackConfigs` (session) | `tracks[].configuration` |
 |  | `trackSelectorType` (session) | dropped |
+| `SpreadsheetView` | `hideVerticalResizeHandle: true` (session) | `resizeHandle.show: false` |
 
 <!-- END GENERATED V4_CONFIG_MIGRATION -->

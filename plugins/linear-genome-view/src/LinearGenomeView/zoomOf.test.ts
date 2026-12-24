@@ -13,7 +13,7 @@ const region = {
 
 function addLgv(
   session: ReturnType<typeof createTestSession>,
-  snapshot: { id: string; zoomOf?: string; hideHeader?: boolean },
+  snapshot: { id: string; zoomOf?: string; header?: { show: boolean } },
   end = region.end,
 ): LinearGenomeViewModel {
   const view = session.addView('LinearGenomeView', {
@@ -26,7 +26,7 @@ function addLgv(
 
 function setup({
   zoomOf = 'overview',
-  hideHeader = false,
+  showHeader = true,
   sourceEnd = region.end,
   windowBp = 10_000,
   windowStart = 500_000,
@@ -47,7 +47,11 @@ function setup({
   })
   const overview = addLgv(session, { id: 'overview' }, sourceEnd)
   overview.showAllRegions()
-  const closeUp = addLgv(session, { id: 'closeUp', zoomOf, hideHeader })
+  const closeUp = addLgv(session, {
+    id: 'closeUp',
+    zoomOf,
+    header: { show: showHeader },
+  })
   closeUp.setWindow(windowBp, windowStart)
   return { overview, closeUp }
 }
@@ -74,7 +78,7 @@ test('the close-up connects its marker to its full width', () => {
 })
 
 test('the link adds nothing to the header', () => {
-  const { closeUp } = setup({ hideHeader: true })
+  const { closeUp } = setup({ showHeader: false })
   expect(closeUp.headerHeight).toBe(0)
 })
 

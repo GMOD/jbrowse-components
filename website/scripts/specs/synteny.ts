@@ -680,12 +680,12 @@ function peachGrapeSynteny({
             {
               assembly: 'GCF_000346465.2',
               loc: peachLoc,
-              hideNoTracksActive: true,
+              emptyMessage: { show: false },
             },
             {
               assembly: 'GCF_030704535.1',
               loc: grapeLoc,
-              hideNoTracksActive: true,
+              emptyMessage: { show: false },
             },
           ],
           tracks: [['grape_peach_cacao_blocks']],
@@ -2424,12 +2424,12 @@ export const syntenySpecs: ScreenshotSpec[] = [
             {
               assembly: 'GCF_016772045.2',
               regions: ['chr1', 'chr2', 'chr3'],
-              hideNoTracksActive: true,
+              emptyMessage: { show: false },
             },
             {
               assembly: 'bosTau9',
               regions: ['chr3', 'chr1', 'chr8', 'chr2', 'chr11', 'chr5'],
-              hideNoTracksActive: true,
+              emptyMessage: { show: false },
             },
           ],
         },

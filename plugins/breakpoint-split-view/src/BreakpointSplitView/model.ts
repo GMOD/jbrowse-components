@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 
+import { readConfObject, setConf } from '@jbrowse/core/configuration'
+import { viewPartConfigSchema } from '@jbrowse/core/configuration/viewPartConfigSchema'
 import { BaseViewModel } from '@jbrowse/core/pluggableElementTypes/models'
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
 import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
@@ -19,6 +21,7 @@ import { stableIdentityComputed } from '@jbrowse/display-kit/stableIdentityCompu
 import { addDisposer, cast, detach, types } from '@jbrowse/mobx-state-tree'
 import {
   exportLaidOut,
+  headerless,
   installLinkedViewSync,
   multiLevelRowClickMenuItems,
   multiLevelRowMenuItems,
@@ -134,9 +137,10 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         interactiveOverlay: types.stripDefault(types.boolean, true),
         /**
          * #property
-         * show the view's own header bar, above the panels' own
+         * the view's own header bar, above the panels' own, a
+         * [](/docs/config/viewpart) object: `{ show: false }` drops it
          */
-        showHeader: types.stripDefault(types.boolean, true),
+        header: types.stripDefault(viewPartConfigSchema, {}),
         /**
          * #property
          */
@@ -194,6 +198,13 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        */
       get readsJunctionRecords() {
         return true
+      },
+      /**
+       * #getter
+       * `header.show`
+       */
+      get showHeader(): boolean {
+        return readConfObject(self.header, 'show')
       },
       /**
        * #getter
@@ -769,7 +780,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
        * #action
        */
       setShowHeader(arg: boolean) {
-        self.showHeader = arg
+        setConf(self.header, 'show', arg)
       },
 
       /**
@@ -810,8 +821,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         self.views = cast(
           viewInits.map(init => ({
             type: 'LinearGenomeView' as const,
-            hideHeader: true,
-            ...init,
+            ...headerless(init),
           })),
         )
       },

@@ -64,16 +64,15 @@
             ]
           }
         ],
-        "hideHeader": false,
-        "hideHeaderOverview": false,
-        "hideNoTracksActive": false,
-        "showCenterLine": false,
-        "showCytobands": true,
+        "header": { "show": true, "overview": { "show": true } },
+        "emptyMessage": { "show": true },
+        "centerLine": { "show": false },
+        "cytobands": { "show": true },
         "trackLabels": "offset",
         "axis": { "grid": true },
         "highlight": [],
         "translation": { "frame": false },
-        "showTrackOutlines": true
+        "trackOutlines": { "show": true }
       }
     ],
     "stickyViewHeaders": true,

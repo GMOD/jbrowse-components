@@ -12,6 +12,7 @@ import { snapshotSettings } from '@jbrowse/core/util/withLaunchInput'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import {
   applyInitHighlights,
+  headerless,
   navToInitLoc,
   showInitTracks,
 } from '@jbrowse/plugin-linear-genome-view'
@@ -100,7 +101,6 @@ async function buildViews(
         const v = init.views[idx]!
         return {
           type: 'LinearGenomeView' as const,
-          hideHeader: true,
           // A row init gives no tracks opens collapsed to its ruler when asked
           // for (the launch dialog's checkbox), never by default: an authored
           // session means what it wrote. Only the row's own emptiness is decided
@@ -116,7 +116,7 @@ async function buildViews(
           // onto its snapshot, minus the launch keys this file applies itself.
           // The LGV's own partition then takes every property it declares and
           // reports a typo, with no list here to keep in step.
-          ...snapshotSettings(v, rowLaunchKeys),
+          ...headerless(snapshotSettings(v, rowLaunchKeys)),
         }
       }),
     )

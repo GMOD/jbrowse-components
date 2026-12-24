@@ -55,7 +55,7 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
     headerHeight,
     tracks,
     unpinnedTracks,
-    hideHeader,
+    showHeader,
   } = model
   const stickyTops = stickyChromeTops({ stickyViewHeaders, headerHeight })
   const headerRef = useRef<HTMLDivElement>(null)
@@ -97,7 +97,7 @@ const LinearGenomeViewContainer = observer(function LinearGenomeViewContainer({
           style={{ position: stickyViewHeaders ? 'sticky' : undefined }}
         >
           <Header model={model} />
-          {hideHeader ? <MiniControls model={model} /> : null}
+          {showHeader ? null : <MiniControls model={model} />}
         </div>
         <div ref={tracksRef}>
           {model.scalebarOnly ? (

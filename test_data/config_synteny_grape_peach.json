@@ -74,11 +74,10 @@
               }
             ],
             "tracks": [],
-            "hideHeader": true,
-            "hideHeaderOverview": false,
+            "header": { "show": false, "overview": { "show": true } },
             "trackLabels": "overlapping",
-            "showCenterLine": false,
-            "showCytobands": true
+            "centerLine": { "show": false },
+            "cytobands": { "show": true }
           },
           {
             "id": "test1_2",
@@ -95,11 +94,10 @@
               }
             ],
             "tracks": [],
-            "hideHeader": true,
-            "hideHeaderOverview": false,
+            "header": { "show": false, "overview": { "show": true } },
             "trackLabels": "overlapping",
-            "showCenterLine": false,
-            "showCytobands": true
+            "centerLine": { "show": false },
+            "cytobands": { "show": true }
           }
         ],
         "levels": [
@@ -1471,11 +1469,10 @@
               }
             ],
             "tracks": [],
-            "hideHeader": true,
-            "hideHeaderOverview": false,
+            "header": { "show": false, "overview": { "show": true } },
             "trackLabels": "overlapping",
-            "showCenterLine": false,
-            "showCytobands": true
+            "centerLine": { "show": false },
+            "cytobands": { "show": true }
           },
           {
             "id": "yE3sMpbNtJ",
@@ -1716,11 +1713,10 @@
               }
             ],
             "tracks": [],
-            "hideHeader": true,
-            "hideHeaderOverview": false,
+            "header": { "show": false, "overview": { "show": true } },
             "trackLabels": "overlapping",
-            "showCenterLine": false,
-            "showCytobands": true
+            "centerLine": { "show": false },
+            "cytobands": { "show": true }
           }
         ],
         "levels": [

@@ -86,14 +86,14 @@ const LinearGenomeViewHeader = observer(function LinearGenomeViewHeader({
 }: {
   model: LinearGenomeViewModel
 }) {
-  const { hideHeader, hideHeaderOverview } = model
-  return !hideHeader ? (
-    hideHeaderOverview ? (
-      <Controls model={model} />
-    ) : (
+  const { showHeader, showHeaderOverview } = model
+  return showHeader ? (
+    showHeaderOverview ? (
       <OverviewScalebar model={model}>
         <Controls model={model} />
       </OverviewScalebar>
+    ) : (
+      <Controls model={model} />
     )
   ) : null
 })

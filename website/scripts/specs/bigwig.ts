@@ -360,7 +360,7 @@ export const bigwigSpecs: ScreenshotSpec[] = [
           assembly: 'GCF_000009045.1',
           zoomOf: 'overview',
           loc: 'NC_000964.3:1,860,001-2,040,000',
-          hideHeader: true,
+          header: { show: false },
           tracks: [
             { trackId: 'gc_skew_bsub', height: 80 },
             {

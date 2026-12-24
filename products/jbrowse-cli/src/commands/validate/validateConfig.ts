@@ -55,6 +55,7 @@ import type {
   SlotEntry,
   TypeGroup,
   ValidationResult,
+  ViewEntry,
 } from './types.ts'
 
 class Report {
@@ -680,6 +681,78 @@ function checkFilterExpressions(
   walk(lifted, slots, where)
 }
 
+// A warning: the view lifts each old key onto the member that replaced it,
+// which wins where a config writes both, then the earlier old key does. The
+// advice is the whole part as the view reads it, since two old keys may land in
+// one part and JSON keeps only the last of a repeated key. The schema reports a
+// value that is no boolean, which the view drops.
+function checkRespelledKeys(
+  view: Record<string, unknown>,
+  { respelled = {} }: ViewEntry,
+  where: string,
+  report: Report,
+) {
+  let lifted = view
+  const old = Object.entries(respelled)
+    .filter(([key]) => typeof view[key] === 'boolean')
+    .map(([key, { to, inverted }]) => {
+      const path = to.split('.')
+      const unused = memberAt(lifted, path) !== undefined
+      if (!unused) {
+        lifted = withMember(lifted, path, view[key] !== !!inverted)
+      }
+      return { key, to, part: path[0]!, unused }
+    })
+  for (const { key, to, part, unused } of old) {
+    report.warn(
+      `${where}.${key}`,
+      unused
+        ? `"${key}" is an old spelling of "${to}", which this view already sets, so it does nothing: delete it`
+        : `"${key}" is an old spelling of "${to}", which still loads: delete it and write "${part}": ${JSON.stringify(lifted[part])}`,
+    )
+  }
+}
+
+// The views whose rows are linear genome views, so a row written with no `type`
+// takes that view's settings
+const STACKED_VIEWS = new Set(['BreakpointSplitView', 'LinearSyntenyView'])
+
+function checkStackedRow(
+  row: unknown,
+  parent: unknown,
+  { views: { LinearGenomeView } }: ConfigManifest,
+  where: string,
+  report: Report,
+) {
+  if (
+    isRecord(row) &&
+    LinearGenomeView &&
+    typeof parent === 'string' &&
+    STACKED_VIEWS.has(parent)
+  ) {
+    checkRespelledKeys(row, LinearGenomeView, where, report)
+  }
+}
+
+function memberAt(node: unknown, path: readonly string[]) {
+  return path.reduce<unknown>(
+    (at, key) => (isRecord(at) ? at[key] : undefined),
+    node,
+  )
+}
+
+function withMember(
+  node: unknown,
+  [head = '', ...rest]: readonly string[],
+  value: unknown,
+): Record<string, unknown> {
+  const members = isRecord(node) ? node : {}
+  return {
+    ...members,
+    [head]: rest.length ? withMember(members[head], rest, value) : value,
+  }
+}
+
 function checkSessionView(
   view: Record<string, unknown>,
   manifest: ConfigManifest,
@@ -712,6 +785,19 @@ function checkSessionView(
     )
   }
 
+  checkRespelledKeys(view, entry, where, report)
+  // the SV inspector's two panes, each a view snapshot of its own
+  for (const key of ['spreadsheetView', 'circularView']) {
+    const pane = view[key]
+    const paneEntry =
+      isRecord(pane) && typeof pane.type === 'string'
+        ? manifest.views[pane.type]
+        : undefined
+    if (isRecord(pane) && paneEntry) {
+      checkRespelledKeys(pane, paneEntry, `${where}.${key}`, report)
+    }
+  }
+
   // A warning, not an error: v5 unwraps the nesting on the way in, so the
   // settings do arrive.
   if (view.init !== undefined) {
@@ -720,7 +806,15 @@ function checkSessionView(
       'settings nested under "init", which is deprecated: write every setting directly on the view object',
     )
     if (isRecord(view.init)) {
+      checkRespelledKeys(view.init, entry, `${where}.init`, report)
       checkViewReferences(view.init, `${where}.init`, report, ctx)
+    }
+    // v4's breakpoint split view wrote its rows as the bare `init`
+    const [rows, at] = Array.isArray(view.init)
+      ? [view.init, 'init']
+      : [isRecord(view.init) ? view.init.views : undefined, 'init.views']
+    for (const [i, row] of listOf(rows).entries()) {
+      checkStackedRow(row, view.type, manifest, `${where}.${at}[${i}]`, report)
     }
   }
 
@@ -733,6 +827,13 @@ function checkSessionView(
         checkSessionView(row, manifest, `${where}.views[${i}]`, report, ctx)
       } else {
         checkViewReferences(row, `${where}.views[${i}]`, report, ctx)
+        checkStackedRow(
+          row,
+          view.type,
+          manifest,
+          `${where}.views[${i}]`,
+          report,
+        )
       }
     }
   }

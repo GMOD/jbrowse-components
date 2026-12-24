@@ -4,7 +4,7 @@
     {
       "id": "lgv-APOE",
       "type": "LinearGenomeView",
-      "hideHeaderOverview": true,
+      "header": { "overview": { "show": false } },
       "assembly": "hg38",
       "loc": "chr19:44750000-45070000",
       "tracks": [

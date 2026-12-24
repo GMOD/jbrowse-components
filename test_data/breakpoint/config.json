@@ -137,7 +137,7 @@
                 ]
               }
             ],
-            "hideHeader": true
+            "header": { "show": false }
           },
           {
             "id": "0Q9aAu1h7g",
@@ -180,7 +180,7 @@
                 ]
               }
             ],
-            "hideHeader": true
+            "header": { "show": false }
           }
         ]
       }

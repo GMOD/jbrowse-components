@@ -1100,6 +1100,25 @@ names what to use instead.
   linear genome view's `colorByCDS` / `setColorByCDS` are `translation.frame` /
   `setTranslationFrame`. The old getters read `undefined` and the old setters
   throw.
+- **A view's part turns off through `show`**, as `header: { show: false }` where
+  v4 wrote `hideHeader: true`. The view converts v4's keys in a snapshot, a spec
+  or an `addView` call, and [](/docs/config_guides/v4_config_migration) lists
+  them. On a live view:
+  - A linear genome view still answers `hideHeader`, `hideHeaderOverview`,
+    `hideNoTracksActive`, `showCenterLine` and `showTrackOutlines`, and their
+    setters. `showCytobands` is now the setting; for whether the bands draw,
+    which v4's returned, use `effectiveShowCytobands`. `showCytobandsSetting`
+    and `showGridlines` read `undefined`: use `showCytobands` and `axisGrid`,
+    with `setAxisGrid` for `setShowGridlines`. A breakpoint split view still
+    answers `showHeader` and `setShowHeader`.
+  - A circular view's `hideVerticalResizeHandle`, `hideTrackSelectorButton` and
+    `disableImportForm` read `undefined`. Use `showResizeHandle`,
+    `showTrackSelectorButton` and `offersImportForm`. A spreadsheet view's
+    `hideVerticalResizeHandle` is `showResizeHandle` too.
+  - A breakpoint split view shows its own header unless the snapshot writes
+    `header: { show: false }`. v4 hid it unless `showHeader` was on.
+  - `getSnapshot(view)` holds the new keys, so code reading `hideHeader` off a
+    snapshot or a saved session finds `header.show` instead.
 - **A feature id is unique within its track, not across tracks**: adapters no
   longer prefix ids with `BaseAdapter.id`. A display matching
   `session.selection.id()` highlights another track's feature, and

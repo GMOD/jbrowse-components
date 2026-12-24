@@ -112,6 +112,7 @@ export interface ElementEntry {
   launchKeys?: {
     keys: Record<string, { kind: string }>
     passThrough: readonly string[]
+    respelled?: Readonly<Record<string, { to: string; inverted?: boolean }>>
   }
 }
 
@@ -1700,6 +1701,15 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
         deprecated: true,
         description:
           "Legacy spelling the view's own preProcessSnapshot converts.",
+      }
+    }
+    for (const [key, { to, inverted }] of Object.entries(
+      registration?.respelled ?? {},
+    )) {
+      properties[key] ??= {
+        type: 'boolean',
+        deprecated: true,
+        description: `Old spelling of \`${to}\`${inverted ? ', inverted' : ''}.`,
       }
     }
     const { type: identity = {}, ...keys } = properties

@@ -1227,7 +1227,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         const level = self.views.length - 1
         self.addView({
           type: 'LinearGenomeView',
-          hideHeader: true,
+          header: { show: false },
           assembly,
           loc,
         })

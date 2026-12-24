@@ -155,6 +155,14 @@ export interface ViewEntry {
   launchKeys: string[]
   /** legacy spellings the view's own preProcessSnapshot converts */
   passThrough?: string[]
+  /**
+   * Booleans that moved into a part: each old key to the member it is written
+   * as now, `inverted` where the old name negated it.
+   */
+  respelled?: Record<
+    string,
+    { to: string; inverted?: boolean; prerelease?: boolean }
+  >
   /** Old type names this view still answers to. */
   aliases?: string[]
   /**

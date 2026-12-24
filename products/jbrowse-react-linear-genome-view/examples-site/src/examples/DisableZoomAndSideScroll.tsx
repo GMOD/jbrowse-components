@@ -38,7 +38,7 @@ export default function DisableZoomAndSideScroll() {
       ]}
       plugins={[MyPlugin]}
       view={{
-        hideHeader: true,
+        header: { show: false },
         displayedRegions: [
           { assemblyName: 'volvox', refName: 'ctgA', start: 0, end: 50001 },
         ],

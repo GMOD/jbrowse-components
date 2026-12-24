@@ -288,7 +288,7 @@ function pocketSession() {
     {
       ...lgv,
       loc: LOC,
-      hideHeader: true,
+      header: { show: false },
       tracks: [
         {
           trackId: 'hbb-mane',

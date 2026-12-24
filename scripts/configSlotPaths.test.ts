@@ -111,5 +111,6 @@ test('the session half lists session keys, launch keys and the legacy spellings 
   const paths = sessionKeyPaths(configJsonSchema, configManifest.views)
   expect(paths).toContain('Session.useWorkspaces')
   expect(paths).toContain('LinearGenomeView.loc')
-  expect(paths).not.toContain('LinearGenomeView.hideHeader')
+  expect(paths).toContain('LinearGenomeView.hideHeader')
+  expect(paths).not.toContain('LinearGenomeView.header')
 })

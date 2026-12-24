@@ -30,13 +30,13 @@ const assemblyConf = {
   },
 }
 
-async function renderView(scalebarOnly: boolean, hideHeader = false) {
+async function renderView(scalebarOnly: boolean, showHeader = true) {
   const session = createTestSession()
   session.addAssemblyConf(assemblyConf)
   session.addView('LinearGenomeView', {
     id: `lgv-${scalebarOnly}`,
     scalebarOnly,
-    hideHeader,
+    header: { show: showHeader },
     displayedRegions: [
       { refName: 'ctgA', start: 0, end: 10_000, assemblyName: 'volMyt1' },
     ],
@@ -105,6 +105,6 @@ test('the view carries its own id in the DOM', async () => {
 })
 
 test('a top-level ruler-only view with no header is as tall as its ruler', async () => {
-  const { model } = await renderView(true, true)
+  const { model } = await renderView(true, false)
   expect(model.height).toBe(SCALE_BAR_HEIGHT)
 })

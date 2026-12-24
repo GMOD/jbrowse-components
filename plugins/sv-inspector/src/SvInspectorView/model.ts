@@ -135,7 +135,7 @@ function SvInspectorViewF(pluginManager: PluginManager) {
         spreadsheetView: types.optional(SpreadsheetModel, () =>
           SpreadsheetModel.create({
             type: 'SpreadsheetView',
-            hideVerticalResizeHandle: true,
+            resizeHandle: { show: false },
           }),
         ),
         /**
@@ -144,8 +144,8 @@ function SvInspectorViewF(pluginManager: PluginManager) {
         circularView: types.optional(CircularModel, () =>
           CircularModel.create({
             type: 'CircularView',
-            hideVerticalResizeHandle: true,
-            disableImportForm: true,
+            resizeHandle: { show: false },
+            importForm: { show: false },
           }),
         ),
         /**

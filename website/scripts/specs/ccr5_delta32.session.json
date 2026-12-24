@@ -5,7 +5,7 @@
       "id": "lgv-CCR5",
       "type": "LinearGenomeView",
       "translation": { "frame": false },
-      "hideHeaderOverview": true,
+      "header": { "overview": { "show": false } },
       "assembly": "hg38",
       "loc": "chr3:46373391-46373606",
       "tracks": [

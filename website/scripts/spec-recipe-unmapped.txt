@@ -18,8 +18,8 @@ frame
 genes.data
 genes.encoding.color
 genotypes.show
+header
 height
-hideHeader
 key
 labels
 laneTracks

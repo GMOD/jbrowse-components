@@ -20,15 +20,20 @@ export const translationModel = types.model('LinearGenomeViewTranslation', {
    * #property
    * color CDS segments by reading frame; off by default
    */
-  frame: types.optional(types.boolean, () => storedToggle('lgv-colorByFrame')),
+  frame: types.optional(types.boolean, () => storedToggle('lgv-colorByFrame'), [
+    undefined,
+    null,
+  ]),
   /**
    * #property
    * draw translated codons on coding features once zoomed in far enough: per-codon
    * shading, plus amino acid letters at base-level zoom; on by default.
    * Independent of `frame`.
    */
-  aminoAcids: types.optional(types.boolean, () =>
-    storedToggle('lgv-showAminoAcids'),
+  aminoAcids: types.optional(
+    types.boolean,
+    () => storedToggle('lgv-showAminoAcids'),
+    [undefined, null],
   ),
 })
 

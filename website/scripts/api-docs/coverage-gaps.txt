@@ -707,9 +707,6 @@ LinearGenomeView.setAxisGrid
 LinearGenomeView.setCoarseDynamicBlocks
 LinearGenomeView.setDraggingTrackId
 LinearGenomeView.setError
-LinearGenomeView.setHideHeader
-LinearGenomeView.setHideHeaderOverview
-LinearGenomeView.setHideNoTracksActive
 LinearGenomeView.setIsScalebarRefNameMenuOpen
 LinearGenomeView.setLaunch
 LinearGenomeView.setScalebarOnly
@@ -717,6 +714,9 @@ LinearGenomeView.setScrollPortExcess
 LinearGenomeView.setScrollZoom
 LinearGenomeView.setShowCenterLine
 LinearGenomeView.setShowCytobands
+LinearGenomeView.setShowEmptyMessage
+LinearGenomeView.setShowHeader
+LinearGenomeView.setShowHeaderOverview
 LinearGenomeView.setShowTrackOutlines
 LinearGenomeView.setTrackLabelBand
 LinearGenomeView.setTrackLabels

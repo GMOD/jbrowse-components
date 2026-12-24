@@ -131,3 +131,48 @@ test('the launch state is never persisted', async () => {
   }
   expect(snap.launch).toBeUndefined()
 })
+
+describe('the panes the inspector sizes itself', () => {
+  const parts = ({ spreadsheetView, circularView }: SvInspectorViewModel) => [
+    spreadsheetView.showResizeHandle,
+    circularView.showResizeHandle,
+    circularView.showTrackSelectorButton,
+    circularView.offersImportForm,
+  ]
+
+  test('come up with no handle and no import form', async () => {
+    expect(parts(await open({}))).toEqual([false, false, true, false])
+  })
+
+  // the pane keys every v4.3.0 inspector session saved
+  test('restore from a v4.3.0 session', async () => {
+    const view = await open({
+      spreadsheetView: {
+        type: 'SpreadsheetView',
+        hideVerticalResizeHandle: true,
+      },
+      circularView: {
+        type: 'CircularView',
+        hideVerticalResizeHandle: true,
+        hideTrackSelectorButton: true,
+        disableImportForm: true,
+      },
+    })
+    expect(parts(view)).toEqual([false, false, false, false])
+    expect(warnings()).toEqual([])
+    const snap = JSON.stringify(getSnapshot(view))
+    expect(snap).not.toMatch(/hideVertical|hideTrackSelector|disableImport/)
+    expect(parts(await open(JSON.parse(snap)))).toEqual(parts(view))
+  })
+
+  test('a new spelling in a pane wins over the old one beside it', async () => {
+    const view = await open({
+      circularView: {
+        type: 'CircularView',
+        disableImportForm: true,
+        importForm: { show: true },
+      },
+    })
+    expect(view.circularView.offersImportForm).toBe(true)
+  })
+})

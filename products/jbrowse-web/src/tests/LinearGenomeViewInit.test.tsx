@@ -154,7 +154,7 @@ test('LinearGenomeView initializes with tracklist and nav options', async () => 
     { timeout: 30000 },
   )
 
-  expect(view.hideHeader).toBe(true)
+  expect(view.showHeader).toBe(false)
 }, 40000)
 
 test('LinearGenomeView showImportForm is false when a launch is pending', async () => {

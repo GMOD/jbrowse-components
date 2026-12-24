@@ -178,10 +178,14 @@ test("a view's own settings sit beside where it opens, and both reach the view",
   const state = createViewState({
     assembly,
     tracks,
-    view: { loc: 'ctgA:1..100', hideHeader: true, axis: { grid: false } },
+    view: {
+      loc: 'ctgA:1..100',
+      header: { show: false },
+      axis: { grid: false },
+    },
   })
   const { view } = state.session
-  expect(view.hideHeader).toBe(true)
+  expect(view.showHeader).toBe(false)
   expect(view.axisGrid).toBe(false)
   expect(view.pendingLaunch).toMatchObject({
     assembly: 'volvox',
