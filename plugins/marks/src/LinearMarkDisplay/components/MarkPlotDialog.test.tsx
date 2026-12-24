@@ -536,6 +536,34 @@ describe('a scale beside its field', () => {
     )
   })
 
+  it('keeps each key name on its value past one left blank', () => {
+    const { apply, written } = setup({
+      marks: [
+        {
+          mark: 'rect',
+          encoding: {
+            color: {
+              field: 'strand',
+              scale: {
+                type: 'ordinal',
+                domain: ['a', 'b', 'c'],
+                names: ['', 'Bee', 'Cee'],
+              },
+            },
+          },
+        },
+      ],
+    })
+    const names = screen.getByTestId('names-color')
+    expect(names).toBeEnabled()
+    expect(names).toHaveValue(', Bee, Cee')
+    fireEvent.change(names, { target: { value: ', Bee, Sea' } })
+    fireEvent.click(apply())
+    expect(
+      written.mock.calls[0]![0].marks[0].encoding.color.scale.names,
+    ).toEqual(['', 'Bee', 'Sea'])
+  })
+
   it('cuts a threshold at the points typed, with a color for each interval', () => {
     const { apply, written, writes } = setup({
       marks: [

@@ -496,7 +496,7 @@ describe('the scale beside a field', () => {
     )
   })
 
-  it("keeps a blank before a ramp's high-end name, and the names across ramps", () => {
+  it('keeps a blank before a later key name, and the names across ramps', () => {
     const high = withListMember(ramp, 'color', 'names', ', Pathogenic, ')
     expect(high.encoding!.color).toMatchObject({
       scale: { names: ['', 'Pathogenic'] },
@@ -511,7 +511,7 @@ describe('the scale beside a field', () => {
     const other = { encoding: { color: { field: 'type' } } }
     expect(
       withListMember(other, 'color', 'names', ', b').encoding!.color,
-    ).toMatchObject({ scale: { names: ['b'] } })
+    ).toMatchObject({ scale: { names: ['', 'b'] } })
   })
 
   it('writes an end as a number and a reverse as a boolean', () => {

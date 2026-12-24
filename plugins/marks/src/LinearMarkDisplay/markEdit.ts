@@ -452,14 +452,9 @@ export function listBeyond(
   return Array.isArray(list) && !sameStrings(items, list.map(String))
 }
 
-function memberItems(
-  mark: DraftMark,
-  channel: EditChannel,
-  member: ListMember,
-  text: string,
-) {
+function memberItems(member: ListMember, text: string) {
   const items = splitItems(text)
-  return member === 'names' && isRampScale(channelScale(mark, channel))
+  return member === 'names'
     ? items.slice(0, items.findLastIndex(Boolean) + 1)
     : items.filter(Boolean)
 }
@@ -481,15 +476,15 @@ export function listMemberBeyond(
 ): boolean {
   return listBeyond(
     memberOf(mark, channel, member),
-    memberItems(mark, channel, member, listMember(mark, channel, member)),
+    memberItems(member, listMember(mark, channel, member)),
   )
 }
 
 /**
  * The mark with one list member written from comma-separated text, blanks
- * dropped, except that a ramp's `names` keeps a blank before a name, so
- * ", High" names the high end alone; text naming nothing clears it. A
- * width's `scale.range` is two px numbers.
+ * dropped, except that `names` keeps a blank before a name, so ", High" names
+ * the second value alone; text naming nothing clears it. A width's
+ * `scale.range` is two px numbers.
  */
 export function withListMember(
   mark: DraftMark,
@@ -497,7 +492,7 @@ export function withListMember(
   member: ListMember,
   text: string,
 ): DraftMark {
-  const items = memberItems(mark, channel, member, text)
+  const items = memberItems(member, text)
   const held =
     items.length === 0
       ? undefined
