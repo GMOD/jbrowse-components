@@ -116,6 +116,7 @@ your version:
 ```bash
 vcftools --gzvcf dgrp2.vcf.gz --window-pi 2000 --out pi_all
 vcftools --gzvcf dgrp2.vcf.gz --keep In2Lt_INV.txt --window-pi 2000 --out pi_INV
+vcftools --gzvcf dgrp2.vcf.gz --keep In2Lt_STD.txt --window-pi 2000 --out pi_STD
 ```
 
 `$4` of the same table is the called-variant count that the figure below shows
@@ -147,8 +148,8 @@ genome-wide overviews.
 The bigWigs take contig names from the VCF header (`2L`, `2R`, `X`, FlyBase
 style) while UCSC dm6 writes `chr2L`, and
 [refname aliasing](/docs/developer_guides/refname_aliasing) maps one to the
-other. With a mismatch and no alias, JBrowse draws an empty track and raises no
-error.
+other. With a mismatch and no alias, JBrowse draws an empty track with a warning
+icon on its label.
 
 The DGRP VCF holds variant sites only, so `--window-pi` counts every position
 missing from the file as invariant and callable, and a window that lost sites to
@@ -267,10 +268,16 @@ page.
 
 ## Compare In(2L)t genome-wide and within each arrangement {#the-inversion-genome-wide-and-within-each-arrangement}
 
-Turn off the genes and the three scans, turn the `In(2L)t` Fst track back on,
-and choose **Show whole genome** in the view menu to lay the arms out side by
-side. A track above Fst marks the published extent of the inversion with one
-inline feature:
+Turn off the genes and the three scans, and turn the `In(2L)t` Fst track back
+on. Type the six arms into the location box, separated by spaces, to lay them
+out side by side:
+
+```text
+chr2L chr2R chr3L chr3R chr4 chrX
+```
+
+A track above Fst marks the published extent of the inversion with one inline
+feature:
 
 ```json addtrack
 {

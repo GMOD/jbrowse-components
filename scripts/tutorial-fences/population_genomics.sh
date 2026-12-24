@@ -52,7 +52,6 @@ check_fst() {
 check_diversity() {
   panel
   run_fence 'out pi_INV'
-  run_fence 'out pi_INV' 's/INV/STD/g'
   local group
   # which column of the table holds π, as the page puts it
   tr '\n' ' ' <"$REPO/website/docs/tutorials/population_genomics.md" |
