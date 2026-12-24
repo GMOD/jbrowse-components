@@ -244,8 +244,8 @@ row under it with `minimap2`, so every ribbon between two rows is a real
 pairwise alignment.
 
 `build_tomato_sv_loci.sh` cuts Micro-Tom's window, finds where each other
-assembly's chromosome aligns to it, and cuts that stretch. Each row is then
-aligned to the next:
+assembly's chromosome aligns to it, and cuts that stretch, writing files such as
+`pieces/csr.M82.fa` (`M82.fa` below). Each row is then aligned to the next:
 
 <!-- from: scripts/build_tomato_sv_loci.sh -->
 
@@ -259,7 +259,8 @@ minimap2 -c --eqx -x asm20 --secondary=no M82.fa Heinz1706.fa > adjacent.paf
 
 NCBI holds no annotation for these assemblies, so each row's genes are
 Micro-Tom's RefSeq genes, lifted over with
-[Liftoff](https://github.com/agshumate/Liftoff):
+[Liftoff](https://github.com/agshumate/Liftoff). The script writes Micro-Tom's
+genes in the window as `lift/csr.MicroTom.gff3` (`MicroTom.gff3` below):
 
 <!-- from: scripts/build_tomato_sv_loci.sh omits: -u -->
 
@@ -366,10 +367,10 @@ and _ej2_<sup>W</sup>. We take _STM3_ to be RefSeq's LOC101259089, the SOC1-like
 MADS-box gene next to _TM3_ (LOC544075), whose copies sit 22.5 kb apart in the
 M82 assembly, as Alonge et al. report for _STM3_.
 
-On the graph, at `chr1:81,276,001-81,316,000`, two walks of about 45 kb leave
-Micro-Tom's path through sequence it lacks. The session below stacks Micro-Tom
-over TS-60, M82 and Heinz1706, with each assembly's copies of _STM3_ as gene
-models on its row:
+On the graph, at `chr1:81,276,001-81,316,000`, the extra copies are long walks
+through sequence Micro-Tom lacks. The session below stacks Micro-Tom over TS-60,
+M82 and Heinz1706, with each assembly's copies of _STM3_ as gene models on its
+row:
 
 ```json session config=test_data/tomato_sv_loci/config.json
 {
@@ -420,8 +421,18 @@ models on its row:
 
 A homozygous line with two copies draws twice its flanks' reads over the
 duplication, so each accession's depth there, over its own flanks, reads as its
-copies per haplotype. Align its reads to SL4.0, keeping primary alignments at
-MAPQ 20 or more:
+copies per haplotype.
+
+Download [SL4.0.fa.gz](https://jbrowse.org/demos/tomato/SL4.0.fa.gz) (248 MB),
+decompress it, and list its chromosome sizes for the bigWig step:
+
+```bash
+samtools faidx SL4.0.fa
+cut -f1,2 SL4.0.fa.fai >SL4.0.chrom.sizes
+```
+
+Align the accession's reads to it, keeping primary alignments at MAPQ 20 or
+more:
 
 <!-- from: scripts/build_tomato_fw32_depth.sh -->
 
@@ -651,8 +662,9 @@ Micro-Tom's window and the rows top to bottom, Micro-Tom first.
 
 `build_tomato_fw32_depth.sh` builds the depth rows, on Linux:
 
-- streams the first 4 million read pairs of each accession's SRA run, keeps the
-  pairs that seed near fw3.2 and aligns them to all of SL4.0
+- streams the first 4 million read pairs of 48 SRA runs, and only the reads near
+  fw3.2 of the 22 runs SRA holds sorted by position
+- keeps the reads that seed near fw3.2 and aligns them to all of SL4.0
 - writes each row's depth bigWig and its call, and counts its reads over M9
 - tallies M9 and diversity from Lin 2014's chromosome 3 genotypes, lifted to
   SL4.0, and lifts their sweeps

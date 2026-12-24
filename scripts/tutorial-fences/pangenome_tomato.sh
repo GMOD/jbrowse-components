@@ -41,8 +41,7 @@ check_depth() {
   wait $!
   run_fence 'minimap2 -ax sr --secondary=no'
   run_fence 'samtools view sample.bam SL4.0ch03:58700001-59760000'
-  samtools faidx SL4.0.fa
-  cut -f1,2 SL4.0.fa.fai >SL4.0.chrom.sizes
+  run_fence 'cut -f1,2 SL4.0.fa.fai'
   run_fence 'bedGraphToBigWig sample.bedGraph'
   bigWigToBedGraph sample.bw back.bedGraph
   awk '{ if ($2 >= 59206418 && $3 <= 59256861) { d += $4; n++ } else if ($3 < 59186418 || $2 > 59276861) { f += $4; m++ } }
