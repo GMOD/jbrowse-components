@@ -43,7 +43,8 @@ moved since the bank.
 - **The re-export registry is not confined by `import()`**: a host whose bundle
   holds it keeps every export of every served module. The map serves
   `PluginLoader`, so a product's entry files stay the only importers of a
-  generated map. Quote sizes from `scripts/registryBundleSizes.json`.
+  generated map. Quote sizes from `scripts/registryBundleSizes.json`, which CI
+  holds to within 2% of the measured ones.
 - **Menu builders come from `@jbrowse/core/ui/menuItems`**, the React-free entry,
   and components from `@jbrowse/core/ui`.
 - **A model names its dialog through `lazyDialogs.ts`** (LGV, variants) or

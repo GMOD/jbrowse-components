@@ -169,8 +169,15 @@ const GATES: Gate[] = [
         ? ['pnpm', '--dir', join(root, 'website'), 'typecheck']
         : undefined,
   },
-  // Whole-tree, a type-aware oxlint run of its own, so it waits for --full.
-  { name: 'unsafe any', argv: pnpm('check-unsafe-any'), slow: true },
+  // Counts over the whole tree, ~7s.
+  {
+    name: 'unsafe any',
+    argv: scoped(pnpm('check-unsafe-any'), files =>
+      files.some(f => /^(packages|plugins|products)\/.*\.tsx?$/.test(f))
+        ? pnpm('check-unsafe-any')
+        : undefined,
+    ),
+  },
   { name: 'docs', argv: pnpm('check-docs'), slow: true },
   // Last: `build:esm` is the only thing that compiles what we PUBLISH — each
   // package's own tsconfig, without node types and without the React compiler

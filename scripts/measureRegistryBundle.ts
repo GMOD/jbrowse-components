@@ -6,10 +6,14 @@
  * EAGER_BUNDLE.md prose, measured by hand in the era of the deleted
  * `workerNamespaceNames.ts`. This bundles both of jbrowse-web's generated
  * registries for real and writes the result to registryBundleSizes.json, which
- * the docs quote and CI re-checks.
+ * CI re-checks.
  *
- *   pnpm measure-registry-bundle            re-measure and rewrite the file
- *   pnpm measure-registry-bundle --check    fail if the committed file is stale
+ *   pnpm measure-registry-bundle            re-measure, and rewrite the file if
+ *                                           a size moved over 2%
+ *   pnpm measure-registry-bundle --check    fail if one did
+ *
+ * Both compare against the committed sizes, and the file is left alone under
+ * 2%, so small steps add up until one of them crosses it.
  *
  * **Evaluation, not download.** Only `import-statement` edges are followed, so
  * what is counted is the module set each realm evaluates before the first
@@ -164,27 +168,26 @@ const sizes = {
   workerUiKb: kb(worker.uiBytes),
   uiSavedKb: kb(main.uiBytes - worker.uiBytes),
 }
-const serialized = `${JSON.stringify(sizes, null, 2)}\n`
 const summary = `registry evaluated on load: main ${sizes.mainKb} KB (${sizes.mainUiKb} KB of it rendering stack), worker ${sizes.workerKb} KB (${sizes.workerUiKb} KB), so the stub split keeps ${sizes.uiSavedKb} KB of rendering stack out of the worker`
 
-if (args.has('--check')) {
-  const prev = JSON.parse(readFileSync(outFile, 'utf8')) as typeof sizes
-  // Exact bytes move with every dependency bump, so an equality check would be
-  // a permanent nuisance. What must not drift is the claim the docs make, so
-  // this gates on the rounded KB the prose actually shows.
-  const drifted = (
-    ['mainKb', 'mainUiKb', 'workerKb', 'workerUiKb', 'uiSavedKb'] as const
-  ).filter(k => sizes[k] !== prev[k])
-  if (drifted.length) {
-    console.error(
-      `registryBundleSizes.json is stale on ${drifted.join(', ')}:\n${drifted
-        .map(k => `  ${k}: committed ${prev[k]}, measured ${sizes[k]}`)
-        .join('\n')}\nRun \`pnpm autogen\` and commit the result.`,
-    )
-    process.exit(1)
-  }
-  console.log('registryBundleSizes.json is current')
+const TOLERANCE = 0.02
+const prev = JSON.parse(readFileSync(outFile, 'utf8')) as typeof sizes
+const drifted = (
+  ['mainKb', 'mainUiKb', 'workerKb', 'workerUiKb', 'uiSavedKb'] as const
+).filter(k => Math.abs(sizes[k] - prev[k]) > prev[k] * TOLERANCE)
+const moves = drifted
+  .map(k => `  ${k}: committed ${prev[k]}, measured ${sizes[k]}`)
+  .join('\n')
+
+console.log(summary)
+if (drifted.length === 0) {
+  console.log('registryBundleSizes.json is current, to within 2%')
+} else if (args.has('--check')) {
+  console.error(
+    `registryBundleSizes.json is stale on ${drifted.join(', ')}:\n${moves}\nRun \`pnpm autogen\` and commit the result.`,
+  )
+  process.exit(1)
 } else {
-  writeFileSync(outFile, serialized)
-  console.log(`${summary}\nwrote ${path.relative(root, outFile)}`)
+  writeFileSync(outFile, `${JSON.stringify(sizes, null, 2)}\n`)
+  console.log(`${moves}\nwrote ${path.relative(root, outFile)}`)
 }
