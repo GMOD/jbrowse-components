@@ -628,3 +628,20 @@ test('a hidden label is not hit', () => {
   )
   expect(result).toBeUndefined()
 })
+
+// 20bp features every 30bp at 10 bp/px: each paints 2px with 1px between, so
+// every pad covers its neighbours.
+test("a feature under the cursor beats its neighbours' padding", () => {
+  const items = Array.from({ length: 10 }, (_, i) =>
+    makeItem(`t${i}`, 1000 + i * 30, 1020 + i * 30, 0, 20),
+  )
+  const region = makeRegion(0, 0, 10000, 0, 1000)
+  const hitAt = (x: number) =>
+    hit(new Map([[0, makeData(items)]]), [region], x, 10)?.feature.featureId
+  items.forEach((item, i) => {
+    expect(hitAt((item.startBp + 10) / 10)).toBe(`t${i}`)
+  })
+  // the gap after t3 runs from 111 to 112px
+  expect(hitAt(111.2)).toBe('t3')
+  expect(hitAt(111.8)).toBe('t4')
+})

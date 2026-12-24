@@ -68,6 +68,20 @@ export function labelHit(
   }
 }
 
+// The bp a body and its strand arrow cover, reaching at least `padPx` past each
+// end.
+function bodyExtent(item: FlatbushItem, bpPerPx: number, padPx: number) {
+  const arrow = strandArrowReachPx(
+    item.hideArrow ? 0 : item.strand,
+    (item.endBp - item.startBp) / bpPerPx,
+    !!item.gene,
+  )
+  return {
+    left: item.startBp - Math.max(padPx, arrow.left) * bpPerPx,
+    right: item.endBp + Math.max(padPx, arrow.right) * bpPerPx,
+  }
+}
+
 // A body and its strand arrow, padded: a label is hit where it is placed,
 // through `performMultiRegionHitDetection`'s placement, never here.
 export function buildFeatureFlatbushIndex(
@@ -79,18 +93,8 @@ export function buildFeatureFlatbushIndex(
   }
   const index = new Flatbush(items.length)
   for (const item of items) {
-    const featureWidthPx = (item.endBp - item.startBp) / bpPerPx
-    const arrow = strandArrowReachPx(
-      item.hideArrow ? 0 : item.strand,
-      featureWidthPx,
-      !!item.gene,
-    )
-    index.add(
-      item.startBp - Math.max(HIT_PAD_PX, arrow.left) * bpPerPx,
-      item.topPx,
-      item.endBp + Math.max(HIT_PAD_PX, arrow.right) * bpPerPx,
-      item.bottomPx,
-    )
+    const { left, right } = bodyExtent(item, bpPerPx, HIT_PAD_PX)
+    index.add(left, item.topPx, right, item.bottomPx)
   }
   index.finish()
   return index
@@ -114,10 +118,7 @@ export function buildSubfeatureFlatbushIndex(
 // in paint order, so the largest matching index is the one on top. `eligible`
 // narrows the candidates before the topmost is chosen: filtering afterwards
 // would discard an eligible match sitting under a neighbour's.
-function topmostMatch(
-  indices: number[],
-  eligible: (index: number) => boolean = () => true,
-) {
+function topmostMatch(indices: number[], eligible: (index: number) => boolean) {
   let top: number | undefined
   for (const i of indices) {
     if ((top === undefined || i > top) && eligible(i)) {
@@ -125,6 +126,31 @@ function topmostMatch(
     }
   }
   return top
+}
+
+// The match whose body is nearest the cursor, the topmost of those holding it,
+// so a neighbour's padding never beats the feature under the cursor.
+function nearestMatch(
+  indices: number[],
+  items: FlatbushItem[],
+  x: number,
+  bpPerPx: number,
+) {
+  let nearest: number | undefined
+  let nearestBp = Infinity
+  for (const i of indices) {
+    const { left, right } = bodyExtent(items[i]!, bpPerPx, 0)
+    const distBp = Math.max(left - x, x - right, 0)
+    if (
+      nearest === undefined ||
+      distBp < nearestBp ||
+      (distBp === nearestBp && i > nearest)
+    ) {
+      nearest = i
+      nearestBp = distBp
+    }
+  }
+  return nearest
 }
 
 // Gated to codons the hit feature owns: pad and label overhang widen a feature's
@@ -186,7 +212,13 @@ function bodyHit(
     const indexes = flatbushIndexes.get(vr.displayedRegionIndex)
     if (data && indexes?.feature) {
       const x = bpAtPxExact(mouseXPx, vr)
-      const idx = topmostMatch(indexes.feature.search(x, yPos, x, yPos))
+      const bpPerPx = regionBpPerPx(vr)
+      const idx = nearestMatch(
+        indexes.feature.search(x, yPos, x, yPos),
+        data.flatbushItems,
+        x,
+        bpPerPx,
+      )
       if (idx !== undefined) {
         const feature = data.flatbushItems[idx]!
         return {
@@ -194,7 +226,7 @@ function bodyHit(
           subfeature: resolveSubfeature(data, indexes, x, yPos, feature),
           peptide: findPeptideAt(data, x, yPos, idx),
           bpPos: bpAtPx(mouseXPx, vr),
-          bpPerPx: regionBpPerPx(vr),
+          bpPerPx,
           displayedRegionIndex: vr.displayedRegionIndex,
         }
       }
