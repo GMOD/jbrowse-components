@@ -94,19 +94,23 @@ assemblies are both `hg002v1.2`, since the two haplotypes are contigs of one:
 }
 ```
 
-Two haplotypes of your own need:
-
-- **One FASTA** holds both, with contig names that tell them apart (`_MATERNAL`
-  and `_PATERNAL`, as above), compressed with `bgzip` and indexed with
-  `samtools faidx` so the `.fai` and `.gzi` sit beside it
-- **One alignment** of the file against itself, as below, where `-X` leaves out
-  the match of each contig to itself
-- **One synteny track** over it, with a `PAFAdapter` in place of the
-  `ChainAdapter` and `assemblyNames` naming that one assembly twice
+For two haplotypes of your own, put both in one FASTA. Their contig names must
+tell them apart, as `_MATERNAL` and `_PATERNAL` do here:
 
 ```bash
+cat maternal.fa paternal.fa | bgzip > hap.fa.gz
+samtools faidx hap.fa.gz   # writes the .fai and .gzi JBrowse needs
+```
+
+Align that file against itself:
+
+```bash
+# -X: leave out each contig's match to itself
 minimap2 -cx asm5 --eqx -X hap.fa.gz hap.fa.gz > hap.paf
 ```
+
+Load `hap.paf` with a synteny track like the one above, with a `PAFAdapter` in
+place of the `ChainAdapter`.
 
 ## Plot maternal against paternal genome-wide
 
@@ -144,8 +148,8 @@ maternal and paternal copies of that arm run in opposite directions. A linear
 synteny view lays the two copies against each other, with each haplotype's
 tracks beside the ribbons.
 
-Open **Add → Linear synteny view**. In **Quick start**, choose `hg002v1.2` for
-both rows and `Maternal vs paternal (Q100 chain)` as the track. Press
+Open **Add → Linear synteny view**. **Quick start** offers
+`Maternal vs paternal (Q100 chain)` and puts `hg002v1.2` on both rows. Press
 **Launch**, and both panels open on the whole assembly.[^from-dotplot]
 
 Tick **Follow** in the header. With follow on, the view places the panel below

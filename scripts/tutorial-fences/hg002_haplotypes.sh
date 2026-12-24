@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# The command of tutorials/hg002_haplotypes.md, on the 8p23.1 inversion in the two
+# The commands of tutorials/hg002_haplotypes.md, on the 8p23.1 inversion in the two
 # haplotypes, against the chain the page's track loads
 
 HG002=https://jbrowse.org/demos/hg002/t2t
@@ -27,7 +27,10 @@ chr8_PATERNAL 7860001-11630000
 chr8_PATERNAL 12850001-13850000
 STRETCHES
     echo
-  } | sed 1d | bgzip >hap.fa.gz
+  } | sed 1d >both.fa
+  awk '/^>/ { out = /_MATERNAL$/ ? "maternal.fa" : "paternal.fa" } { print >out }' both.fa
+  run_fence 'cat maternal.fa paternal.fa'
+  [ "$(cut -f1 hap.fa.gz.fai | tr '\n' ' ')" = 'chr8_MATERNAL chr8_PATERNAL ' ] && [ -s hap.fa.gz.gzi ]
   run_fence 'hap.fa.gz > hap.paf'
   # neither haplotype lined up against itself, though repeats within it stay, and
   # the pair stated once
