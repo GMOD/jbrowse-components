@@ -144,7 +144,7 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
          * another source, a config track or another hub's, stays open.
          */
         teardownConnection(configuration: AnyConfigurationModel) {
-          const { connectionId } = configuration
+          const connectionId = configuration.connectionId as string
           const connection = self.connectionInstances.find(
             c => c.connectionId === connectionId,
           )

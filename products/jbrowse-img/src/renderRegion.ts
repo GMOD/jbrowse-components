@@ -114,8 +114,11 @@ type Model = Awaited<ReturnType<typeof createModel>>
 function declineDialogs(session: Model['session']) {
   return autorun(() => {
     for (const [, props] of session.queueOfDialogs) {
-      if (typeof props.handleClose === 'function') {
-        const { accountName, handleClose } = props
+      const { accountName, handleClose } = props as {
+        accountName?: string
+        handleClose?: () => void
+      }
+      if (handleClose) {
         console.error(
           `A file needs a login${accountName ? ` (${accountName})` : ''}, which jb2export cannot ask for`,
         )

@@ -26,8 +26,12 @@ import type {
   BaseTextSearchAdapter,
   BaseTextSearchArgs,
 } from '../data_adapters/BaseAdapter/index.ts'
-import type { TextSearchAdapterConfig } from '../util/expandLooseSearchIndex.ts'
+import type {
+  LooseSearchIndex,
+  TextSearchAdapterConfig,
+} from '../util/expandLooseSearchIndex.ts'
 import type BaseResult from './BaseResults.ts'
+import type { IAnyType } from '@jbrowse/mobx-state-tree'
 
 // A misconfigured or unreachable index (a 404 .ix, a names index given a local
 // path) must not take down search as a whole: the remaining indexes, and
@@ -146,7 +150,7 @@ export default class TextSearchManager {
         .flatMap(index => this.hydrateIndex(index) ?? []),
     ]) {
       const key = searchIndexKey(
-        isStateTreeNode(conf) ? getSnapshot(conf) : conf,
+        isStateTreeNode(conf) ? getSnapshot<LooseSearchIndex>(conf) : conf,
       )
       if (!aggregates.has(key)) {
         aggregates.set(key, conf)
@@ -168,9 +172,8 @@ export default class TextSearchManager {
   ): AnyConfigurationModel | undefined {
     const { pluginManager } = this
     try {
-      const { configSchema } = pluginManager.getTextSearchAdapterType(
-        index.type,
-      )
+      const configSchema = pluginManager.getTextSearchAdapterType(index.type)
+        .configSchema as IAnyType
       return pluginManager.hydratedTrackConfig(configSchema, index, () =>
         configSchema.create(index, { pluginManager }),
       ) as AnyConfigurationModel
