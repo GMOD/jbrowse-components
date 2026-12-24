@@ -32,7 +32,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (6.2.0 or later, for from-gaf)
+#           gfatools, gfa-to-tabix (6.4.1 or later)
 # Usage:    bash scripts/build_tomato_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_tomato_pangenome.sh /mnt/sdb/tomato
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops

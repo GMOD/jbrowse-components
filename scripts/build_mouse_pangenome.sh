@@ -34,7 +34,7 @@
 #
 # Requires: curl, gzip, samtools, bgzip + tabix (htslib), minigraph, gfatools,
 #           gawk (as `awk`), sort, flock, xargs, perl, python3, node (npx) and
-#           gfa-to-tabix 6.1.0 or later
+#           gfa-to-tabix 6.6.0 or later, seqtk
 # Usage:    bash scripts/build_mouse_pangenome.sh [outdir]
 #           THREADS=8 JOBS=2 MEM_FLOOR_GB=30 bash scripts/build_mouse_pangenome.sh
 #
@@ -56,6 +56,7 @@ for tool in curl awk gzip bgzip samtools minigraph gfatools sort flock xargs gfa
   }
 done
 
+[ -z "${TIER_LIST:-}" ] || TIER_LIST=$(realpath "$TIER_LIST")
 mkdir -p "$OUTDIR"
 cd "$OUTDIR"
 
@@ -303,8 +304,11 @@ fi
 [ -f "$PREFIX.bubbles.bed.gz.csi" ] || tabix -f -C -p bed "$PREFIX.bubbles.bed.gz"
 
 echo "=== coarse tier: variants under 10 kb folded into the reference ==="
+# TIER_LIST names large changes to add, as gfa-to-tabix fold --add reads them: the hosted
+# tier's is gfa-to-tabix's scripts/coarse-tier-lists/mouse-mm39-minigraph.tsv
 [ -s "$PREFIX.fold10000.graph.bed.gz" ] ||
-  gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout anchored --drop-n-skips -o "$PREFIX.fold10000"
+  gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout anchored --drop-n-skips \
+    ${TIER_LIST:+--add "$TIER_LIST"} -o "$PREFIX.fold10000"
 
 echo "=== walks: map each strain onto its chromosome's graph once more, as segment ids ==="
 # minigraph's rGFA has no W lines, so --vc writes each alignment's path as
@@ -339,7 +343,12 @@ for s in "${ORDER[@]:1}"; do
   mv "$out.tmp" "$out"
 done
 if [ ! -s "$PREFIX.mm39.walks.gz" ]; then
-  gfa-to-tabix from-gaf "$PREFIX.rgfa.gz" "${GAFS[@]}" -o walks/walks.gfa.gz
+  # these are scaffolds: an indel beside a run of N is the assembler's guess, so the
+  # walk stops there
+  for fa in chrom/*/*.chr*.fa; do
+    case "$fa" in */mm39.*) ;; *) seqtk gap -l 10 "$fa" ;; esac
+  done >walks/gaps.bed
+  gfa-to-tabix from-gaf "$PREFIX.rgfa.gz" "${GAFS[@]}" --gaps walks/gaps.bed -o walks/walks.gfa.gz
   gfa-to-tabix walks/walks.gfa.gz --walks --refs mm39 -o "$PREFIX"
 fi
 
