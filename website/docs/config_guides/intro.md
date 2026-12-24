@@ -47,9 +47,23 @@ optional fields each have a guide:
 
 Every slot of every track, display and adapter type is in the generated
 [config reference](/docs/config), one page per type. On jbrowse-desktop a saved
-session is this same format in a `.jbrowse` file, and embedded components take
-the same object at runtime, with one assembly:
-`createViewState({ ...config, assembly: config.assemblies[0] })`.
+session is this same format in a `.jbrowse` file.
+
+The [embedded components](/docs/embedded_components) take the config at runtime.
+`@jbrowse/react-app2` takes the whole object:
+
+```js
+const state = await createViewStateAsync({ config })
+```
+
+`@jbrowse/react-linear-genome-view2` takes the parts of it that one view needs:
+
+```js
+const state = createViewState({
+  assemblies: config.assemblies,
+  tracks: config.tracks,
+})
+```
 
 ## Checking a config with jbrowse validate
 
