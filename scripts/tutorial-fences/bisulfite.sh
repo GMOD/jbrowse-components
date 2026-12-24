@@ -18,6 +18,15 @@ percent() {
     END { if (m + u == 0) exit 1; printf "%d\n", 100 * m / (m + u) }' "$1"
 }
 
+# the whole of TAIR10.1: five chromosomes, the mitochondrion and the chloroplast
+check_reference() {
+  run_fence 'datasets download genome'
+  grep '^>' tair10.fa | cut -d' ' -f1 >names
+  cat names
+  [ "$(wc -l <names)" = 7 ]
+  [ "$(grep -cxE '>NC_003070.9|>NC_000932.1' names)" = 2 ]
+}
+
 check_wgbs() {
   demo_reads demo.bam
   at_own_place NC_000932.1 NC_000932.1 1 154478 >>tair10.fa
@@ -50,6 +59,7 @@ check_wgbs() {
   missed=$(percent conversion_CHH.bedGraph 0 154478)
   echo "unconverted: $missed%"
   [ "$missed" -lt 2 ]
+  awk '/% converted$/ { ok = $1 + 0 > 98 && $1 + 0 <= 100 } END { exit !ok }' printed
 
   run_fence 'MethylDackel extract --CHG --CHH -o arabidopsis_wgbs'
   for ctx in CpG CHG CHH; do

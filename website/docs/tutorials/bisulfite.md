@@ -65,7 +65,7 @@ the BAM, supply your own bisulfite FASTQ and reference.
 | What it is                                                                            | File                                                                                                            |
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | The TAIR10 reference the reads align to, fetched by accession with the `datasets` CLI | [GCF_000001735.4_TAIR10.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/) |
-| The WGBS run's paired-end reads                                                       | [DRR029742/](https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR029/DRR029742/)                                            |
+| The WGBS run's paired-end reads (3.3 GB)                                              | [DRR029742/](https://ftp.sra.ebi.ac.uk/vol1/fastq/DRR029/DRR029742/)                                            |
 
 ## Align the reads into a BAM
 
@@ -74,8 +74,20 @@ The [reproduce script](#reproduce-it-end-to-end) trims the reads of
 and aligns them with [bwameth](https://github.com/brentp/bwa-meth), which C→T
 converts reads and reference in silico and runs `bwa mem`. The BAM holds the
 original read sequences, so the C→T changes are still there for JBrowse to find;
-Bismark BAMs work the same way. Trimming and alignment, on any pair of WGBS or
-EM-seq FASTQs:
+Bismark BAMs of a directional library work the same way.
+
+Fetch the reference:
+
+<!-- from: scripts/build_arabidopsis_wgbs.sh -->
+
+```bash
+datasets download genome accession GCF_000001735.4 --include genome --filename tair10.zip
+unzip -o tair10.zip -d tair10_ncbi
+cp tair10_ncbi/ncbi_dataset/data/*/*.fna tair10.fa
+```
+
+Then trim and align. `R1.fastq.gz` and `R2.fastq.gz` are any pair of WGBS or
+EM-seq FASTQs, such as the two files of `DRR029742`:
 
 <!-- from: scripts/build_arabidopsis_wgbs.sh -->
 
@@ -103,6 +115,9 @@ makes it the control:
 ```bash
 MethylDackel extract --CHH -r NC_000932.1 -o conversion \
   tair10.fa arabidopsis_wgbs.bam
+# columns 5 and 6 count the methylated and unmethylated calls at each cytosine
+awk 'NR > 1 { m += $5; u += $6 }
+  END { printf "%.2f%% converted\n", 100 * u / (m + u) }' conversion_CHH.bedGraph
 ```
 
 Column 4 of `conversion_CHH.bedGraph` is the methylated percentage at each
@@ -139,8 +154,8 @@ jbrowse add-track arabidopsis_wgbs.bam --assemblyNames GCF_000001735.4 \
   --name "Arabidopsis WGBS (bwameth)" --load copy
 ```
 
-The `displayDefaults` in the alignments track config set the contexts the track
-opens on, and the track menu switches them afterwards:
+A track added this way opens uncolored. This config, in place of the command,
+opens the track on its methylated cytosines in every context:
 
 ```json addtrack
 {
@@ -256,25 +271,15 @@ Plants methylate genes and transposons in different contexts:
 | Gene body methylation (gbM)     | yes | no  | no  |
 | Transposon and repeat silencing | yes | yes | yes |
 
+Open `config.json` in JBrowse Desktop with **File → Session → Open config.json
+or .jbrowse file...**, or serve the folder and
+[point a JBrowse Web at its config](/docs/config_guides/deploying#serve-a-config-apart-from-the-app).
+
 Type `chr1:4,398,000-4,412,000` into the location box for a window containing
 one of each: the gene _AT1G12930_ on the left, and a transposon on the right.
 
-To identify the element on the right, add the RepeatMasker track from the TAIR10
-genome hub. RepeatMasker labels the element `META1_LTR#LTR/Copia`, an LTR
-retrotransposon:
-
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "tair10_repeatmasker",
-  "name": "RepeatMasker",
-  "assemblyNames": ["GCF_000001735.4"],
-  "adapter": {
-    "type": "BigBedAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.rmsk.bb"
-  }
-}
-```
+To identify the element on the right, turn on the hub's **RepeatMasker** track.
+It labels the element `META1_LTR#LTR/Copia`, an LTR retrotransposon.
 
 **Filter by...** in the RepeatMasker track menu takes a `filter`. Enter
 `jexl:feature.end-feature.start>1000` to keep repeats longer than 1 kb. The
@@ -282,8 +287,8 @@ short simple repeats in the window drop out and the LTR element stays.
 
 With **All cytosines** picked as the cytosine context, one pileup draws every
 context, and the per-context rows above it show which. That is the figure at the
-top of the page: the expressed gene is methylated in the CpG row only, and the
-silenced transposon in all three.
+top of the page: the gene is methylated in the CpG row only, and the silenced
+transposon in all three.
 
 <Video src="/media/epigenomics/bisulfite_contexts.mp4" caption="One WGBS pileup recolored CpG, then CHG, then CHH from the track menu." />
 
@@ -296,8 +301,8 @@ It:
 - downloads the TAIR10 reference and the DRR029742 WGBS run, then trims and
   aligns them with bwameth
 - downloads JBrowse and writes a `config.json` with the hub's TAIR10 assembly
-  and RefSeq genes and the pileup pre-colored Bisulfite / CpG, opening on the
-  window above
+  and its RefSeq gene and RepeatMasker tracks and the pileup pre-colored
+  Bisulfite / CpG, opening on the window above
 - with MethylDackel on `PATH`, prints the conversion rate and the per-context
   fractions
 
