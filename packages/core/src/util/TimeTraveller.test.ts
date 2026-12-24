@@ -395,3 +395,70 @@ test('moving the focus is no edit, so pans keep an edit in reach and redo surviv
   undo.undo()
   expect(target.focusedViewId).toBe('other')
 })
+
+// what a display picks off its loaded data: as an entry of its own, an undo
+// clears it, the display picks again, and no undo gets past it
+describe('a write that amends the history', () => {
+  test('joins the entry before it, so undo goes past both', () => {
+    const { target, undo } = makeStores()
+    target.setValue(1)
+    flushDebounce()
+
+    undo.amend(() => {
+      target.setValue(2)
+    })
+    flushDebounce()
+
+    expect(undo.history).toHaveLength(2)
+    undo.undo()
+    expect(target.value).toBe(0)
+    undo.redo()
+    expect(target.value).toBe(2)
+  })
+
+  test('joins an edit still waiting to be recorded', () => {
+    const { target, undo } = makeStores()
+    target.setValue(1)
+    undo.amend(() => {
+      target.setValue(2)
+    })
+    flushDebounce()
+
+    expect(undo.history).toHaveLength(2)
+    undo.undo()
+    expect(target.value).toBe(0)
+  })
+
+  test('leaves redo in reach', () => {
+    const { target, undo } = makeStores()
+    target.setValue(1)
+    flushDebounce()
+    target.setValue(2)
+    flushDebounce()
+    undo.undo()
+
+    undo.amend(() => {
+      target.setValue(10)
+    })
+    flushDebounce()
+
+    expect(undo.canRedo).toBe(true)
+    undo.redo()
+    expect(target.value).toBe(2)
+    undo.undo()
+    expect(target.value).toBe(10)
+  })
+
+  test('records the next edit as usual', () => {
+    const { target, undo } = makeStores()
+    undo.amend(() => {
+      target.setValue(1)
+    })
+    target.setValue(2)
+    flushDebounce()
+
+    expect(undo.history).toHaveLength(2)
+    undo.undo()
+    expect(target.value).toBe(1)
+  })
+})

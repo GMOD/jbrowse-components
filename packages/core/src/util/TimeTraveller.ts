@@ -237,6 +237,30 @@ const TimeTraveller = types
           this.addUndoState(getSnapshot(targetStore), { step })
         }
       },
+      /**
+       * Make `write` part of the state the history already holds, or of the
+       * edit about to be recorded, and never an entry of its own.
+       */
+      amend(write: () => void) {
+        // an edit the reader made still gets an entry, which `write` then joins
+        targetStore?.savePendingTrackEdits?.()
+        const joinsPending = self.hasPendingRecord
+        skipNextUndoState = !joinsPending
+        try {
+          write()
+          targetStore?.savePendingTrackEdits?.()
+        } finally {
+          skipNextUndoState = false
+        }
+        if (
+          targetStore &&
+          !joinsPending &&
+          !self.notTrackingUndo &&
+          self.undoIdx >= 0
+        ) {
+          self.history[self.undoIdx] = getSnapshot(targetStore)
+        }
+      },
 
       beforeDestroy() {
         // initialize() only runs once a session exists, so a root torn down
@@ -357,16 +381,35 @@ function isTimeTraveller(
   return isStateTreeNode(thing) && getType(thing) === TimeTraveller
 }
 
+function historyOf(root: object) {
+  const history = 'history' in root ? root.history : undefined
+  return isTimeTraveller(history) ? history : undefined
+}
+
 /**
  * Make `step`'s change, recorded as one undoable entry when `root` keeps a
  * history; a root without one (the embedded products) just makes it.
  */
 export function recordStep(root: object, step: HistoryStep) {
-  const history = 'history' in root ? root.history : undefined
-  if (isTimeTraveller(history)) {
+  const history = historyOf(root)
+  if (history) {
     history.record(step)
   } else {
     step.redo()
+  }
+}
+
+/**
+ * Make a write a display decides on by itself, from the data it loaded, with no
+ * undoable entry of its own. Recorded as one, it is an undo the display answers
+ * by writing it again, which no undo gets past.
+ */
+export function amendStep(root: object, write: () => void) {
+  const history = historyOf(root)
+  if (history) {
+    history.amend(write)
+  } else {
+    write()
   }
 }
 

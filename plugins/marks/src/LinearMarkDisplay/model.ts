@@ -17,6 +17,7 @@ import {
   pluralize,
 } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
+import { amendStep } from '@jbrowse/core/util/TimeTraveller'
 import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import { unreadInEveryRegion } from '@jbrowse/core/util/fieldPredicate'
@@ -46,6 +47,7 @@ import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import {
   addDisposer,
   findParent,
+  getRoot,
   isAlive,
   types,
 } from '@jbrowse/mobx-state-tree'
@@ -1473,7 +1475,9 @@ export function stateModelFactory(
           self.setPlotDefaultChecked()
           const plot = defaultPlot(fields)
           if (plot) {
-            self.applyDefaultPlot(plot)
+            amendStep(getRoot(self), () => {
+              self.applyDefaultPlot(plot)
+            })
           } else {
             self.openMarkPlotDialog()
           }
