@@ -3,9 +3,9 @@
 // implementing `getRegionByteSize`, or a display overriding `gateEnabled`. See
 // agent-docs/reference/REGION_TOO_LARGE.md.
 //
-// The budget comes from `resolveByteLimit`: the adapter's own `fetchSizeLimit`
-// slot if it declares one, otherwise whatever the *display* it lands under
-// configures. Inheriting is a legitimate choice; inheriting *by accident* is how
+// The budget comes from `resolveByteLimit`: with nothing written on the display,
+// the adapter's own `fetchSizeLimit` slot if it declares one, otherwise the
+// default of the *display* it lands under. Inheriting is a legitimate choice; inheriting *by accident* is how
 // all three known gaps happened — `SplitVcfTabixAdapter` gated five times tighter
 // than the single-file VCF beside it, multi-row sat on the base 1 Mb while
 // `LinearBasicDisplay` read the same files at 5 Mb, and `LinearMafDisplay` sat

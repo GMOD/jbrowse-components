@@ -273,12 +273,12 @@ get gateEnabled() {
 
 ...and one argument at the fetch: pass `byteLimit: self.resolvedByteLimit()` in
 your RPC's args. The worker's first await then reads the adapter's index
-estimate. When the estimate exceeds the byte limit (the adapter's
-`fetchSizeLimit`, else the display config's), the worker returns a
-`RegionTooLargeResult` in place of a payload and downloads nothing. The fan-out
-helpers commit that measurement and skip the store and `loadedRegions` for the
-refused region. `DisplayChrome` then shows the too-large banner with a "Force
-load" button.
+estimate. When the estimate exceeds the byte limit (the `fetchSizeLimit` written
+on the display, else the adapter's, else the display's default), the worker
+returns a `RegionTooLargeResult` in place of a payload and downloads nothing.
+The fan-out helpers commit that measurement and skip the store and
+`loadedRegions` for the refused region. `DisplayChrome` then shows the too-large
+banner with a "Force load" button.
 
 The byte gate has two consequences:
 

@@ -30,15 +30,16 @@ export const regionTooLargeConfigSchemaFields = {
    * #slot
    */
   // Conservative 1MB floor for the base display; the byte gate prefers an
-  // adapter-declared fetchSizeLimit over this (resolveByteLimit), so it only
-  // bites adapters that declare none. LinearBasicDisplay raises it to 5MB for
-  // feature tracks. The literal stays here — `scripts/gatedBudgets.ts` reads the
-  // number out of this source, and `BASE_FETCH_SIZE_LIMIT` is pinned to it.
+  // adapter-declared fetchSizeLimit over this default (resolveByteLimit), so
+  // it only bites adapters that declare none. LinearBasicDisplay raises it to
+  // 5MB for feature tracks. The literal stays here — `scripts/gatedBudgets.ts`
+  // reads the number out of this source, and `BASE_FETCH_SIZE_LIMIT` is pinned
+  // to it.
   fetchSizeLimit: {
     type: 'number',
     defaultValue: 1_000_000,
     description:
-      'bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this',
+      "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one",
     advanced: true,
   },
   /**

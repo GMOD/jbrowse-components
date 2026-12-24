@@ -19,11 +19,8 @@ import type { Page } from 'puppeteer'
 // so the GPU re-init is only covered here.
 //
 // volvox.sv.vcf.gz is tiny (~66Kb estimate) so the gate never trips on its own,
-// and the trigger has to sit on the ADAPTER: `resolveByteLimit` prefers an
-// adapter-declared `fetchSizeLimit` over the display config, so a display-level
-// limit can't lower a VcfTabixAdapter's 5MB default. Hence a `sessionTracks`
-// clone of the track carrying `fetchSizeLimit: 1`, rather than anything routed
-// through `displaySnapshot`.
+// so the trigger is a `sessionTracks` clone of the track whose adapter carries
+// `fetchSizeLimit: 1`.
 //
 // (The previous `displaySnapshot: { userByteLimit: 1 }` could never have worked:
 // `showTrackGeneric` keeps a displaySnapshot key only if it is a real MST prop or

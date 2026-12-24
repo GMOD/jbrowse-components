@@ -104,7 +104,7 @@ function configSchemaF(_pluginManager: PluginManager) {
       fetchSizeLimit: {
         ...regionTooLargeConfigSchemaFields.fetchSizeLimit,
         description:
-          'bytes the whole circle may fetch, every displayed region at once, before the display asks first; an adapter that sets its own limit takes precedence over this',
+          "bytes the whole circle may fetch, every displayed region at once, before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one",
       },
     },
     {

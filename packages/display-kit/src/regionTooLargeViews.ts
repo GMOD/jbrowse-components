@@ -1,4 +1,5 @@
 import { getConf } from '@jbrowse/core/configuration'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import {
   AUTO_FORCE_LOAD_BP,
@@ -35,6 +36,16 @@ export function regionTooLargeConfigViews(self: RegionTooLargeConfigHost) {
     },
     /**
      * #getter
+     * The `fetchSizeLimit` written on the display, undefined where the slot is
+     * at its default: a config snapshot omits a slot at its default, so
+     * writing the default's own number reads as writing nothing.
+     */
+    get writtenFetchSizeLimit(): number | undefined {
+      return getSnapshot<{ fetchSizeLimit?: number }>(self.configuration)
+        .fetchSizeLimit
+    },
+    /**
+     * #getter
      * The declarative `forceLoad` slot.
      */
     get configForceLoad(): boolean {
@@ -51,8 +62,9 @@ export function regionTooLargeConfigViews(self: RegionTooLargeConfigHost) {
  *
  * - `gateEnabled` and `densityTooLarge`: the display's hooks, installed as
  *   the display installs them.
- * - `configForceLoad` and `configuredFetchSizeLimit`:
- *   `regionTooLargeConfigViews` over the display's config.
+ * - `configForceLoad`, `configuredFetchSizeLimit` and
+ *   `writtenFetchSizeLimit`: `regionTooLargeConfigViews` over the display's
+ *   config.
  * - `adapterFetchSizeLimit`: the measured adapter's own `fetchSizeLimit`,
  *   read with its schema's default.
  * - `forceLoadTrack`: the banner button's approval, false where there is no
@@ -66,6 +78,7 @@ export interface RegionTooLargeGateHost {
   readonly densityTooLarge: boolean
   readonly configForceLoad: boolean
   readonly configuredFetchSizeLimit: number | undefined
+  readonly writtenFetchSizeLimit: number | undefined
   readonly adapterFetchSizeLimit: number | undefined
   readonly forceLoadTrack: boolean
   readonly gateViewportSpanBp: number | undefined
@@ -107,11 +120,13 @@ export function regionTooLargeBudgetViews(self: GateFloorHost) {
   return {
     /**
      * #getter
-     * The byte budget: the adapter's limit, else the display's, doubled below
-     * `AUTO_FORCE_LOAD_BP`. Read only through `resolvedByteLimit()`.
+     * The byte budget: the limit written on the display, else the adapter's,
+     * else the display's default, doubled below `AUTO_FORCE_LOAD_BP`. Read
+     * only through `resolvedByteLimit()`.
      */
     get gateByteLimit() {
       return resolveByteLimit({
+        writtenFetchSizeLimit: self.writtenFetchSizeLimit,
         adapterFetchSizeLimit: self.adapterFetchSizeLimit,
         configFetchSizeLimit: self.configuredFetchSizeLimit,
         belowForceLoadFloor: !self.aboveForceLoadFloor,

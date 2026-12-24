@@ -276,8 +276,8 @@ loads the region regardless.
 ### Raising the byte limit
 
 [`fetchSizeLimit`](/docs/config/baselineardisplay/#slot-fetchsizelimit) is a
-byte count. The BAM, CRAM and VCF adapters have a `fetchSizeLimit` slot, which
-takes priority over the display's, so for those formats set it on the adapter:
+byte count. The BAM, CRAM and VCF adapters have a `fetchSizeLimit` slot too,
+which applies to every display of the track that sets no limit of its own:
 
 ```json addtrack
 {

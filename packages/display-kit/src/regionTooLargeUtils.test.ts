@@ -13,7 +13,17 @@ import {
 } from './regionTooLargeUtils.ts'
 
 describe('resolveByteLimit', () => {
-  it('prefers the adapter limit over the display config', () => {
+  it('prefers a limit written on the display over the adapter', () => {
+    const limits = {
+      adapterFetchSizeLimit: 20,
+      configFetchSizeLimit: 10,
+      belowForceLoadFloor: false,
+    }
+    expect(resolveByteLimit({ ...limits, writtenFetchSizeLimit: 10 })).toBe(10)
+    expect(resolveByteLimit({ ...limits, writtenFetchSizeLimit: 0 })).toBe(20)
+  })
+
+  it('prefers the adapter limit over the display default', () => {
     expect(
       resolveByteLimit({
         adapterFetchSizeLimit: 20,
@@ -437,6 +447,9 @@ describe('a gating display whose schema declares no budget', () => {
       },
       /** what `getConf` answers for a slot the schema never declared */
       get configuredFetchSizeLimit() {
+        return undefined
+      },
+      get writtenFetchSizeLimit() {
         return undefined
       },
       get adapterFetchSizeLimit() {

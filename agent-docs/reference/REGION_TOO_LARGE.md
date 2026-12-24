@@ -91,9 +91,12 @@ display, because the circle holds every region's records at once.
 `MultiRegionDisplayMixin()`; `no-restricted-syntax` fails the other order, whose
 cost is a silently off gate.
 
-**The budget.** `resolveByteLimit` prefers the adapter's declared
-`fetchSizeLimit` at `byteGateAdapterPath` over the display's slot and doubles it
-below the floor. Consumers read `resolvedByteLimit()`.
+**The budget.** `resolveByteLimit` takes the `fetchSizeLimit` written on the
+display (`writtenFetchSizeLimit`), else the adapter's at `byteGateAdapterPath`,
+else the display's default, and doubles it below the floor. A config snapshot
+omits a slot at its default, so writing a display's default number reads as
+writing nothing and the adapter's limit applies. Consumers read
+`resolvedByteLimit()`. The table below is what applies with nothing written.
 
 <!-- BEGIN GENERATED GATED_BUDGETS -->
 

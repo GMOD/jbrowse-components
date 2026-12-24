@@ -66,6 +66,9 @@ const TruthTableDisplay = types
     get configuredFetchSizeLimit() {
       return self.inConfigLimit
     },
+    get writtenFetchSizeLimit() {
+      return undefined
+    },
     get adapterFetchSizeLimit() {
       return self.inAdapterLimit
     },

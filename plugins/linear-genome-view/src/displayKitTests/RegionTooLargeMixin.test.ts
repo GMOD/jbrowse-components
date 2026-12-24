@@ -1,3 +1,4 @@
+import { setConf } from '@jbrowse/core/configuration'
 import {
   AUTO_FORCE_LOAD_BP,
   SUB_FLOOR_BYTE_BUDGET_FACTOR,
@@ -225,6 +226,30 @@ describe('gateByteLimit', () => {
     zoomTo(view, WIDE)
     expect(display.adapterFetchSizeLimit).toBe(4242)
     expect(display.gateByteLimit).toBe(4242)
+  })
+
+  it('takes a limit written on the display over the adapter, until it is reset', () => {
+    const env = createPerRegionTestEnvironment({
+      gate: { gateEnabled: true },
+      assemblyEnd: ASSEMBLY_END,
+      adapter: {
+        name: 'TestAdapter',
+        slots: { fetchSizeLimit: { type: 'number', defaultValue: 5_000_000 } },
+        config: { type: 'TestAdapter' },
+      },
+    })
+    const { display, view } = env.createDisplay() as {
+      display: PerRegionTestDisplay
+      view: LinearGenomeViewModel
+    }
+    zoomTo(view, WIDE)
+    expect(display.gateByteLimit).toBe(5_000_000)
+    setConf(display, 'fetchSizeLimit', 40_000_000)
+    expect(display.gateByteLimit).toBe(40_000_000)
+    setConf(display, 'fetchSizeLimit', 2000)
+    expect(display.gateByteLimit).toBe(2000)
+    setConf(display, 'fetchSizeLimit', null)
+    expect(display.gateByteLimit).toBe(5_000_000)
   })
 })
 

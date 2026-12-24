@@ -196,10 +196,11 @@ export function bytesTooLargeReason(bytes: number) {
 }
 
 /**
- * The gate's byte budget: the adapter's declared limit (a non-positive one
- * means no opinion), else the display's, else {@link BASE_FETCH_SIZE_LIMIT},
- * times {@link SUB_FLOOR_BYTE_BUDGET_FACTOR} below the floor. Force-load is not
- * a tier here; it bypasses the comparison.
+ * The gate's byte budget: the limit written on the display, else the adapter's,
+ * else the display's default, else {@link BASE_FETCH_SIZE_LIMIT}, times
+ * {@link SUB_FLOOR_BYTE_BUDGET_FACTOR} below the floor. A non-positive limit
+ * means no opinion at every tier. Force-load is not a tier here; it bypasses
+ * the comparison.
  *
  * **A budget nobody declared falls back closed.** `configFetchSizeLimit` comes
  * from `getConf`, which answers `undefined` for a slot the composing display's
@@ -212,10 +213,12 @@ export function bytesTooLargeReason(bytes: number) {
  * up far from the author.
  */
 export function resolveByteLimit({
+  writtenFetchSizeLimit,
   adapterFetchSizeLimit,
   configFetchSizeLimit,
   belowForceLoadFloor,
 }: {
+  writtenFetchSizeLimit?: number
   adapterFetchSizeLimit?: number
   configFetchSizeLimit: number | undefined
   belowForceLoadFloor: boolean
@@ -224,7 +227,10 @@ export function resolveByteLimit({
     configFetchSizeLimit,
     BASE_FETCH_SIZE_LIMIT,
   )
-  const base = adapterByteLimit(adapterFetchSizeLimit, configured)
+  const base = adapterByteLimit(
+    writtenFetchSizeLimit,
+    adapterByteLimit(adapterFetchSizeLimit, configured),
+  )
   return belowForceLoadFloor ? base * SUB_FLOOR_BYTE_BUDGET_FACTOR : base
 }
 
