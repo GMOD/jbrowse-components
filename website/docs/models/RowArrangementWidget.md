@@ -34,7 +34,7 @@ track empties the drawer rather than leaving it writing to a dead node.
 | Member | Description |
 | --- | --- |
 | <span id="method-livedisplay">**liveDisplay**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>() =&gt; (STNValue&lt;…&gt; &amp; RowArrangementDisplay) &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>() =&gt; (STNValue&lt;T["TypeWithoutSTN"], IMaybe&lt;IReferenceType&lt;T&gt;&gt;&gt; &amp; RowArrangementDisplay) &#124; undefined</code></pre></dialog></span> | The display, where it is alive and one the drawer edits; a method, so a display dying mid-action is never answered from a cache. |
-| <span id="method-drawermenuitems">**drawerMenuItems**</span><br><code>() =&gt; { label: string; onClick: () =&gt; void; }[]</code> | The drawer header ⋮ menu's own rows: "Reset to defaults" while the rows differ from the config's, and "Edit plot..." where the display has a plot dialog. |
+| <span id="method-drawermenuitems">**drawerMenuItems**</span><br><code>() =&gt; { label: string; onClick: () =&gt; void; }[]</code> | The drawer header ⋮ menu's own rows: "Reset to defaults" while the rows, or a lone plot's color, differ from the config's, and "Edit plot..." where the display has a plot dialog. |
 
 ## Actions
 
@@ -47,4 +47,4 @@ track empties the drawer rather than leaving it writing to a dead node.
 | <span id="action-showall">**showAll**</span><br><code>() =&gt; void</code> | "Show all": the pending hides go, then the display's `showAllRows`. |
 | <span id="action-showonly">**showOnly**</span><br><code>(name: string) =&gt; void</code> | The row's "Show only this row", after the pending hides land. |
 | <span id="action-togglehidden">**toggleHidden**</span><br><code>(name: string) =&gt; void</code> | Show or hide one row, by name. A row hidden through the row it answers to shows by that name giving way: to its other rows' own where it names no row (a haplotype under its sample's name), and to nothing where it does (a MAF copy row under its species'), so the whole species shows. |
-| <span id="action-reset">**reset**</span><br><code>() =&gt; void</code> | "Reset to defaults": the pending hides go, then every `rows` member returns to the config's, pins and the Color by choice included. |
+| <span id="action-reset">**reset**</span><br><code>() =&gt; void</code> | "Reset to defaults": the pending hides go, then every `rows` member returns to the config's, pins and the Color by choice included, or the plot color where the drawer shows that alone. |

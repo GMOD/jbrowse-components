@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1221)
+# model members with no description (1225)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -346,6 +346,7 @@ DotplotDisplay.setInstanceData
 DotplotDisplay.trackId
 DotplotView.activateTrackSelector
 DotplotView.assembliesInitialized
+DotplotView.assembliesNotFound
 DotplotView.assemblyErrors
 DotplotView.hasSomethingToShow
 DotplotView.hideTrack
@@ -538,6 +539,7 @@ LinearAlignmentsDisplay.readConnectionsPlacement
 LinearAlignmentsDisplay.readIdIndexMap
 LinearAlignmentsDisplay.renderState
 LinearAlignmentsDisplay.renderSvg
+LinearAlignmentsDisplay.scoreAxisLabel
 LinearAlignmentsDisplay.selectFeature
 LinearAlignmentsDisplay.selectFeatureById
 LinearAlignmentsDisplay.setConnectionFilter
@@ -756,6 +758,7 @@ LinearMafDisplay.coverageMinAlleleFraction
 LinearMafDisplay.coverageScaleType
 LinearMafDisplay.fetchCoarseTier
 LinearMafDisplay.rowProportion
+LinearMafDisplay.scoreAxisLabel
 LinearMafDisplay.scrollViewportHeight
 LinearMafDisplay.setConservationUnit
 LinearMafDisplay.setCoverageMinAlleleFraction
@@ -1256,6 +1259,7 @@ WebSessionManagementMixin.openSessionCopy
 WebSessionManagementMixin.renameSavedSession
 WebSessionManagementMixin.savedSessionMetadata
 WebSessionManagementMixin.setSavedSessionFavorite
+WiggleScoreConfigMixin.scoreAxisLabel
 WorkspaceLayoutMixin.activePanelId
 WorkspaceLayoutMixin.addViewToTab
 WorkspaceLayoutMixin.findTab
@@ -1275,7 +1279,7 @@ WorkspaceLayoutMixin.tabs
 # members the structural pass cannot see (0)
 # fix: add #getter/#method/#action to the local declaration the shorthand returns
 
-# member tags in a file that documents no #stateModel (105)
+# member tags in a file that documents no #stateModel (104)
 # fix: give the file a #stateModel, reach the block from one via .views(name), or drop the tags
 packages/tree-sidebar/src/color/rowColorViews.ts rowColorFields
 packages/tree-sidebar/src/rows/treeSidebarRowViews.ts arrangedRows
@@ -1360,7 +1364,6 @@ plugins/wiggle/src/shared/wigglePlotViews.ts plotGeometry
 plugins/wiggle/src/shared/wigglePlotViews.ts rowsHeight
 plugins/wiggle/src/shared/wigglePlotViews.ts scoreRampReplacesAxis
 plugins/wiggle/src/shared/wigglePlotViews.ts statsInView
-plugins/wiggle/src/shared/wigglePlotViews.ts valuesInView
 plugins/wiggle/src/shared/wiggleResolveViews.ts autoscaleSourceNames
 plugins/wiggle/src/shared/wiggleResolveViews.ts colorEncoding
 plugins/wiggle/src/shared/wiggleResolveViews.ts effectiveColor

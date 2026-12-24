@@ -37,3 +37,4 @@ The field the last write took off a color object, with its domain, range and key
 | Member | Description |
 | --- | --- |
 | <span id="action-parkcolor">**parkColor**</span><br><code>(name: string, written: ColorSlots, next: unknown) =&gt; void</code> | Hold `written`'s field and its members under `name` where `next`, the write about to replace it, names another field; a string `next` is a constant. |
+| <span id="action-unparkcolor">**unparkColor**</span><br><code>(name: string) =&gt; void</code> | Forget what `name` parked, for a reset, which leaves nothing to return to. |

@@ -290,12 +290,14 @@ The fields on a successful capture, printed by `--json`:
 - **`notices`** — the app's standing warnings, the newest of which the image
   shows over the view, such as a track setting its display does not support, or
   a location that did not resolve in one of several views. A setting the app
-  could not read and loaded without is listed. A session taller than the image
-  is listed too, with how many pixels are below it, unless you passed
-  `fullPage`. Each WebGL context loss the page logged between the session
-  becoming ready and the screenshot is listed too, as `the page logged "…"`,
-  since a display that lost its context then may have drawn blank. The capture
-  still succeeds, and the CLI prints each one as a warning.
+  could not read and loaded without is listed. A view's or track's own `notices`
+  are listed behind its type or trackId, such as a file whose sequence names or
+  lengths do not match the assembly. A session taller than the image is listed
+  too, with how many pixels are below it, unless you passed `fullPage`. Each
+  WebGL context loss the page logged between the session becoming ready and the
+  screenshot is listed too, as `the page logged "…"`, since a display that lost
+  its context then may have drawn blank. The capture still succeeds, and the CLI
+  prints each one as a warning.
 
 ## Callouts
 

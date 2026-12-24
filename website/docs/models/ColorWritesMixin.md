@@ -56,8 +56,8 @@ From [ParkedColorMixin](../parkedcolormixin): <span id="method-parkedcolorof">[`
 | <span id="action-picksolidcolor">**pickSolidColor**</span><br><code>() =&gt; void</code> | Color by's Solid color...: paints the constant kept beside a painting field, where there is one, and opens the display's picker. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>1 inherited action from one model</summary>
+<summary>2 inherited actions from one model</summary>
 
-From [ParkedColorMixin](../parkedcolormixin): <span id="action-parkcolor">[`parkColor`](../parkedcolormixin#action-parkcolor)</span>
+From [ParkedColorMixin](../parkedcolormixin): <span id="action-parkcolor">[`parkColor`](../parkedcolormixin#action-parkcolor)</span>, <span id="action-unparkcolor">[`unparkColor`](../parkedcolormixin#action-unparkcolor)</span>
 
 </details>

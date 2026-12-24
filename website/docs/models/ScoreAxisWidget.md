@@ -19,4 +19,3 @@ than leaving the widget writing to a dead node.
 | <span id="property-id">**id**</span><br><code>string</code> · default <code>createElementId()</code> | The identifier references to this node resolve through. A snapshot that leaves it out gets a generated one. |
 | <span id="property-type">**type**</span><br><code>"ScoreAxisWidget"</code> | Always `"ScoreAxisWidget"`, the name a snapshot selects this model by. |
 | <span id="property-display">**display**</span><br><code>DisplayModel &#124; undefined</code> |  |
-| <span id="property-label">**label**</span><br><code>string</code> · default <code>'Y axis'</code> | The name of the menu row that opened the widget, "Y axis" or "Coverage axis"; the heading shows the same name. |
