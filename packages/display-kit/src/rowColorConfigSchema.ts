@@ -139,9 +139,8 @@ export const rowColorConfigSchema = ConfigurationSchema(
     /**
      * #slot colors
      * The color of one value, by value, over what `scale` gives it, as
-     * `rows.colors` is one row's: ggplot2's
-     * `scale_*_manual(values = c(EUR = ...))`. The arrangement drawer's value
-     * swatches write it. None under `name`.
+     * `rows.colors` is one row's; every other value keeps its color. The
+     * arrangement drawer's value swatches write it. None under `name`.
      */
     colors: {
       type: 'stringMap',
@@ -156,7 +155,7 @@ export const rowColorConfigSchema = ConfigurationSchema(
     plot: true,
     closed: true,
     description:
-      "the rows colored by an attribute, 'population' or { field, scale }; a color pinned on a row by name is rows.colors, { HG002: 'red' }",
+      "the rows colored by an attribute, 'population' or { field, scale, colors }; a color pinned on a row by name is rows.colors, { HG002: 'red' }",
     refuses: [
       {
         id: 'row-colors-by-name',

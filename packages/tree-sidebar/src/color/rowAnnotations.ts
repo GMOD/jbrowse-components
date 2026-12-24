@@ -1,8 +1,8 @@
 import { groupKeyComparator } from '@jbrowse/core/util/groupKeys'
-import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 
 import { rowFieldValue } from '../rows/rowFields.ts'
 import { rowColorKeyEntries } from './rowColorKey.ts'
+import { namedValueColors } from './rowColors.ts'
 
 import type { RowAnnotationColumn, Row } from '../types.ts'
 import type { RowColorSetting } from './rowColors.ts'
@@ -84,7 +84,7 @@ export function rowAnnotationScales(
       rows,
       {
         setting,
-        named: pairedColorsOf(setting.scale),
+        named: namedValueColors(setting),
         dealt,
         resolved: colors,
         pinned: NONE,

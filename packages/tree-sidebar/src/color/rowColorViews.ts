@@ -77,8 +77,8 @@ export function rowColorViews(self: RowColorHost) {
     },
     /**
      * #getter
-     * Whether `rows.color` gives its field's values colors the config does
-     * not, so "Reset row order" is offered for a recolor too: whether
+     * Whether `rows.color` gives its field's values colors, or a key order,
+     * the config does not, so "Reset row order" is offered for a recolor too: whether
      * `rowColorResetTarget` has anything to write. A choice of row color
      * source is no arrangement, so it is never custom. The pins are an
      * arrangement member.

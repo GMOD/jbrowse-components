@@ -199,7 +199,8 @@ any attribute you supply. These slots configure it:
   color (`rows.colors`) over both, and a swatch beside a value, such as one
   population, recolors that value alone (`rows.color.colors`). **None** in its
   **Color by** clears the attribute and restores the TSV's colors, keeping
-  pinned colors; **Reset row order** clears the pins.
+  pinned colors; **Reset row order** clears the pins and returns the values to
+  the config's colors.
 - `facet` bands the rows so each value of a column is contiguous: the column's
   name, or `{ "field": …, "sort": [...] }` with the band order. Each band's name
   runs up a strip beside the dendrogram. The bands override your arranged order,

@@ -357,8 +357,8 @@ A row with a color draws a bar of it at the left of its label:
   pins, or that [`rows.color`](/docs/config/markrows/#slot-color) colors by an
   attribute such as its group
 - **No value:** a row with no value of that attribute, such as one no
-  `rows.groups` entry matches, takes no color unless `rows.color`'s
-  `scale.domain` pairs `""` with one
+  `rows.groups` entry matches, takes no color unless `rows.color`'s `colors` or
+  `scale.domain` gives `""` one
 - **Per-feature colors:** on a track colored per feature (an `itemRgb` painting,
   a jexl `encoding.color`) the bar is the only place a row's color shows
 

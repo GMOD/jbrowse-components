@@ -116,8 +116,9 @@ applies the channel object of ADR-131 and ADR-135 to the row axis; it amends
 ADR-153's color-per-source sentence and ADR-157's "pairs, which the palette
 still beats".
 
-Values keep the order the source first lists them, and `dealRowColors` counts a
-paired value's turn too, so a pick neither moves a value nor recolors the others
+The deal runs in the order the source first lists the values and counts a named
+value's turn too, and a pick is an entry of `rows.color.colors`, so it neither
+moves a value nor recolors the others
 ([ADR-298](adr-298-the-row-arrangement-dialog-is-a-drawer-that-writes-live.md)).
 
 ## Consequences

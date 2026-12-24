@@ -39,7 +39,8 @@ export function namedValueColors({
 
 /**
  * `channel`, `rows.color`, with `pinned`, `rows.colors`, as its `colors` under
- * `name`, over the palette `scale.range` deals the rows; under an attribute the pins sit on top (`resolveRowColors`) and `channel` stands.
+ * `name`, over the palette `scale.range` deals the rows; under an attribute
+ * the pins sit on top (`resolveRowColors`) and `channel` stands.
  */
 export function withPinnedColors(
   channel: RowColorSetting,
@@ -86,15 +87,15 @@ const NONE: ReadonlyMap<string, string> = new Map()
  * The color `setting` gives each value of its field over `rowsOf()`, the
  * rows in source order: its `colors`, then its scale's pairs, and the row
  * palette dealt over the rest by `dealRowColors`, where a value `colors` names
- * still spends its turn, so setting one recolors no other. A field's values deal always, first seen
- * first, except the empty value, which takes a color only by name: a row
- * with no value is missing, not a category, as ggplot's `na.value`. A row name
- * deals only while `namesDeal` or a `scale.unknown` stands in for the palette, and
- * a row with its own color takes no turn. None for a field no row
- * carries. Reads no row where only named colors paint, so a reorder deals nothing
- * again. `declared` lists values of a field the config states, which
- * take their turns first, loaded or not. `deck` deals in the row palette's
- * place.
+ * still spends its turn, so setting one recolors no other. A field's values
+ * deal always, first seen first, except the empty value, which takes a color
+ * only by name: a row with no value is missing, not a category, as ggplot's
+ * `na.value`. A row name deals only while `namesDeal` or a `scale.unknown`
+ * stands in for the palette, and a row with its own color takes no turn. None
+ * for a field no row carries. Reads no row where only named colors paint, so a
+ * reorder deals nothing again. `declared` lists values of a field the config
+ * states, which take their turns first, loaded or not. `deck` deals in the row
+ * palette's place.
  */
 export function dealValueColors(
   setting: RowColorSetting,
