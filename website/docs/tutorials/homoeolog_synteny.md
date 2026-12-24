@@ -238,9 +238,10 @@ pair shows its dN, dS, substitution count and p-value.
 
 ## Compare two species the same way
 
-Make a BED, CDS and proteins for each species as above, then align one proteome
-to the other. The DIAMOND query must be the first species jcvi names, or the run
-ends with `A total of 0 anchor was found`:
+Make a BED, CDS and proteins for each species as above, but leave the CDS
+uncompressed. Then align one proteome to the other. The DIAMOND query must be
+the first species jcvi names, or the run ends with
+`A total of 0 anchor was found`:
 
 ```bash
 diamond makedb --in genomeB.pep -d genomeB.pep
