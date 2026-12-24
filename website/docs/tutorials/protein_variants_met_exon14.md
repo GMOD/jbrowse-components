@@ -81,7 +81,7 @@ for each splice junction, labeled with the number of reads that cross it.
 An RNA-seq read that crosses an intron aligns in two pieces, and the arc joins
 them. In EBC-1, one arc joins exon 13 to exon 14 and another joins exon 14 to
 exon 15. In NCI-H596, nearly every read jumps from exon 13 to exon 15, and the
-coverage over exon 14 is close to zero.
+coverage over exon 14 is far below that of the exons beside it.
 
 ## Find the DNA change at the splice site
 
@@ -90,8 +90,8 @@ find the end of the exon before it. Look for a change there in the DNA reads:
 
 - add `https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam` with **File → Open
   track...**, as before
-- pick **Copy or move view → Copy view** in the view's menu. The copy opens
-  under the first view. Close its two RNA-seq tracks, which leaves the DNA reads
+- pick **Copy view** in the view's menu. The copy opens under the first view.
+  Close its two RNA-seq tracks, which leaves the DNA reads
 - type `chr7:116771975-116772005`, the end of exon 14, into the copy's location
   box
 - right-click a read at chr7:116,771,990 and pick **Sort by → Base**
@@ -104,7 +104,7 @@ normal copy of this splice site.
 The enzyme CBL holds on to tyrosine 1003 in exon 14 to mark the receptor for
 destruction
 ([Kong-Beltran et al. 2006](https://doi.org/10.1158/0008-5472.CAN-05-2749)).
-Without the exon, the receptor stays on.
+Without the exon, the receptor is destroyed more slowly and keeps signaling.
 
 - In the first view, drag across exon 14 on the scale bar and pick **Highlight
   region**. A highlight appears in every linked view.
