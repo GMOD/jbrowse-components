@@ -31,7 +31,7 @@ done
 HELPERS=(igf1_site_fst.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$HERE/$h" ] || { curl -fsSL -o "$HERE/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$HERE/$h.part" "$HERE/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$HERE/$h.part" "$HERE/$h"; }
 done
 
 SHARE=https://kiddlabshare.med.umich.edu/dog10K

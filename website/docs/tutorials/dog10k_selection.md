@@ -43,18 +43,21 @@ conda install -c bioconda -c conda-forge bcftools htslib plink2
 <!-- END GENERATED TUTORIAL_INSTALL bcftools,htslib,plink2 -->
 
 The scripts write local files, which [JBrowse Desktop](/docs/quickstart_desktop)
-opens by path and JBrowse Web takes through **Add track**.
+opens by path and JBrowse Web opens through **File → Open track...**.
 
 ## The data
 
-The Dog10K consortium's public share
-([Meadows et al. 2023](https://doi.org/10.1186/s13059-023-03023-7)), read
-directly over HTTP with no local copy of either callset.
+The files come from the Dog10K consortium's public share
+([Meadows et al. 2023](https://doi.org/10.1186/s13059-023-03023-7)). The two
+callsets are streamed and never downloaded. The genome-wide scan reads the whole
+6.4 GB imputation panel.
 
 The tracks below read local files that the
 [build script](#reproduce-it-end-to-end) writes from these, so run it first, or
 rerun the scan and the slice with groups and regions of your own, as
-[On your own files](#on-your-own-files) lists.
+[On your own files](#on-your-own-files) lists. It writes them to
+`dog10k_size_fst_build/` and `dog10k_igf1_build/`. Each `uri` below is relative
+to `config.json`, so copy the files next to yours.
 
 | What it is                                                                             | File                                                                                                                                                            |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,11 +112,11 @@ The figures also show NCBI's RefSeq genes as a track:
 
 ## Scan the genome for toy-versus-giant Fst peaks {#scanning-the-genome-for-toy-versus-giant-fst-peaks}
 
-Body size is the trait, so the two groups are the breeds at its extremes: every
-animal of the toy and small breeds against every animal of the giant breeds.
-Hudson Fst ([Hudson et al. 1992](https://doi.org/10.1093/genetics/132.2.583))
-scores how far apart the two groups' allele frequencies sit, computed per window
-over the Dog10K phased imputation panel as a ratio of averages
+Body size is the trait, so the two groups are breeds from its extremes: every
+animal of 14 toy or small breeds against every animal of 11 giant breeds. Hudson
+Fst ([Hudson et al. 1992](https://doi.org/10.1093/genetics/132.2.583)) scores
+how far apart the two groups' allele frequencies sit, computed per window over
+the Dog10K phased imputation panel as a ratio of averages
 ([Bhatia et al. 2013](https://doi.org/10.1101/gr.154831.113)).
 [`build_dog10k_size_fst.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_size_fst.sh)
 writes one BED line per window.
@@ -176,8 +179,10 @@ WINDOW=20000 REGIONS=chr15:40600000-42600000 \
   bash build_dog10k_size_fst.sh
 ```
 
-Load the new file with the config above, under a `trackId` and `uri` of its own.
-Turn on that track and the genes, and go to `chr15:40,600,000-42,600,000`.
+The output is `dog10k_size_fst_build/dog10k_size_fst_igf1_20kb.bed.gz`. Load it
+with the config above, under a `trackId` and `uri` of its own and without
+`rules`. Turn on that track and the genes, and go to
+`chr15:40,600,000-42,600,000`.
 
 Fst has no p-value, so the cutoff is a
 [reference line](/docs/config/ychannel/#slot-rules) at the 99.9th percentile of
@@ -190,9 +195,17 @@ needs a new one.
 Small breeds share a haplotype at _IGF1_ that large breeds largely lack
 ([Sutter et al. 2007](https://doi.org/10.1126/science.1137045)). The samples are
 the two groups the scan compared plus the Greek gray wolves, taken from the
-Dog10K sample table by breed name. The SNV callset is a single large VCF over
-every sequenced canid with a tabix index beside it, and `bcftools` reads only
-the window:
+Dog10K sample table by breed name.
+
+`igf1.samples` lists one sample name per line, the first column of the samples
+TSV that the build script writes, without its header:
+
+```bash
+tail -n +2 dog10k_igf1_samples.tsv | cut -f1 > igf1.samples
+```
+
+The SNV callset is a single large VCF over every sequenced canid with a tabix
+index beside it, and `bcftools` reads only the window:
 
 <!-- from: scripts/build_dog10k_igf1.sh -->
 
@@ -207,13 +220,6 @@ bcftools view -r chr15:41350000-41750000 -S igf1.samples --force-samples \
   -f PASS "$SNVS" \
   | bcftools view -q 0.05:minor -Oz -o dog10k_igf1.vcf.gz
 tabix -C -p vcf dog10k_igf1.vcf.gz
-```
-
-`igf1.samples` lists one sample name per line, the first column of the samples
-TSV below without its header:
-
-```bash
-tail -n +2 dog10k_igf1_samples.tsv | cut -f1 > igf1.samples
 ```
 
 A site that is reference in every animal is drawn as an empty column, so the
@@ -278,41 +284,18 @@ so they start out grouped by breed. Clustering reads the region on screen, and
 over the whole window the undifferentiated sites dilute the separating columns,
 so we cluster the core first:
 
+- In the track menu choose **Layout → Genotype matrix**, which gives each
+  variant a column of equal width.
 - Zoom to the core, `chr15:41,440,000-41,580,000`.
-- Choose **Clustering → Cluster rows by genotype...** in the track menu, then
-  **Run clustering**. The rows reorder by genotype similarity and a dendrogram
-  appears in the sidebar.
+- Choose **Clustering → Cluster rows by genotype...**, then **Run clustering**.
+  The rows reorder by genotype similarity and a dendrogram appears in the
+  sidebar.
 - Widen back out to see how far the block runs.
 
 The display applies the size-class color from the sample table after clustering,
-so the order comes from genotypes alone. A session can set the region directly
-with `clusterRegion` beside `runClustering`, as the figure below does:
+so the order comes from genotypes alone.
 
-```json session
-{
-  "defaultSession": {
-    "name": "IGF1 haplotypes",
-    "views": [
-      {
-        "id": "igf1_lgv",
-        "type": "LinearGenomeView",
-        "assembly": "UU_Cfam_GSD_1.0",
-        "loc": "chr15:41,348,000-41,752,000",
-        "tracks": [
-          "dog10k_igf1_fst",
-          {
-            "trackId": "dog10k_igf1_haplotype",
-            "runClustering": true,
-            "clusterRegion": "chr15:41,440,000-41,580,000"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-<Video src="/media/dog10k/igf1_cluster_route.mp4" caption="Clustering the rows from the track menu over the peak's core." />
+<Video src="/media/dog10k/igf1_cluster_route.mp4" caption="Clustering the rows from the track menu over the peak's core. In this clip toy and small dogs are blue and giants orange." />
 
 ## Add per-site Fst above the clustered rows
 
@@ -349,16 +332,41 @@ loads like the genome scan:
 }
 ```
 
-Put that Fst track above the clustered variant track, as the session above does.
-In the variant track's menu choose **Layout → Genotype matrix**, which gives
-each variant a column of equal width, and zoom to `chr15:41,478,000-41,572,000`,
-the stretch where Fst stays high:
+Put that Fst track above the clustered variant track and zoom to
+`chr15:41,478,000-41,572,000`, the stretch where Fst stays high. This session
+opens that view, and `clusterRegion` sets the region `runClustering` reads:
+
+```json session
+{
+  "defaultSession": {
+    "name": "IGF1 haplotypes",
+    "views": [
+      {
+        "id": "igf1_lgv",
+        "type": "LinearGenomeView",
+        "assembly": "UU_Cfam_GSD_1.0",
+        "loc": "chr15:41,478,000-41,572,000",
+        "tracks": [
+          "canFam4_ncbi_refseq",
+          "dog10k_igf1_fst",
+          {
+            "trackId": "dog10k_igf1_haplotype",
+            "variantLayout": "columns",
+            "runClustering": true,
+            "clusterRegion": "chr15:41,440,000-41,580,000"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
 <Figure caption="Clustered by genotype, the toy and small dogs (purple swatch) carry the alternate allele across the high-Fst stretch of IGF1, most on both copies (dark blue); the giants (orange) mostly carry the reference (grey). Wolves are red." src="/img/dog10k-igf1-haplotype.png" />
 
-The Fst track has one point per matrix column. The matrix gives each record
-equal width and the Fst track keeps genomic spacing, so sloped lines tie each
-column to its coordinate.
+The Fst track has one point per matrix column with a single alternate allele.
+The matrix gives each record equal width and the Fst track keeps genomic
+spacing, so sloped lines tie each column to its coordinate.
 
 ## On your own files
 
@@ -373,8 +381,8 @@ plink2 scores Fst per variant between any two groups in a VCF. It takes
   awk '{print $1"\t"$1"\tB"}' groupB.samples; } > fst_groups.txt
 # --dog: 38 autosomes; plink2 assumes a human and rejects chr23 and up as
 # autosomes without it. Other species have a flag too, or take --autosome-num
-# method=wc is Weir and Cockerham; the plink2 default, Hudson, gives a
-# different number
+# method=wc is Weir and Cockerham; leave it out for Hudson, plink2's default and
+# the estimator of the scan above. The two give different numbers
 plink2 --dog --vcf calls.vcf.gz --double-id --output-chr chrM \
   --pheno fst_groups.txt \
   --fst GROUP method=wc report-variants vcols=chrom,pos,fst --out fst_site
@@ -388,11 +396,24 @@ chr15	41350031	.	0.211164
 chr15	41350853	.	0.00290534
 ```
 
+To load them as a track, write a BED with an `fst` column and index it. Scores
+below zero are estimator noise, so this sets them to zero:
+
+```bash
+awk 'BEGIN { OFS = "\t" }
+  NR > 1 && $4 != "nan" { print $1, $2 - 1, $2, $3, ($4 < 0 ? 0 : $4) }' \
+  fst_site.A.B.fst.var | bgzip > fst_site.bed.gz
+tabix -C -p bed fst_site.bed.gz
+```
+
+The [per-site Fst config](#add-per-site-fst-above-the-clustered-rows) loads it,
+with `columnNames` ending at `fst`.
+
 The Dog10K scripts below also take other groups and regions:
 
 - To scan another trait, edit the `SMALL` and `GIANT` breed lists in the scan
   script's panel step.
-- To slice a new peak, change `REGIONS` and run the `bcftools` command above.
+- To slice a new peak, change the `-r` region in the `bcftools` command above.
 - Add a column to the samples TSV to color the rows by.
 
 ## Reproduce it end to end
@@ -400,9 +421,9 @@ The Dog10K scripts below also take other groups and regions:
 Two scripts, in order:
 
 - [`build_dog10k_size_fst.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_size_fst.sh)
-  runs the scan. It corrects each class's allele frequency for that class's
-  sample size, so the unequal classes do not tilt the score, skips windows with
-  too few sites to score, and prints the percentiles behind the reference line.
+  runs the scan. It corrects Fst for each class's sample size, so the unequal
+  classes do not tilt the score, skips windows with too few sites to score, and
+  prints the percentiles behind the reference line.
 - [`build_dog10k_igf1.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_dog10k_igf1.sh)
   slices the _IGF1_ window for those samples and scores each site with the
   scan's estimator.

@@ -40,4 +40,8 @@ check_slice() {
   grep -A3 '^#CHROM.*WC_FST' "$REPO/website/docs/tutorials/dog10k_selection.md" |
     sed '/^```/,$d' >page
   head -"$(wc -l <page)" fst_site.A.B.fst.var | diff page -
+
+  run_fence 'bgzip > fst_site.bed.gz'
+  [ "$(zcat fst_site.bed.gz | awk 'NF != 5 || $5 < 0 || $3 != $2 + 1' | wc -l)" = 0 ]
+  [ "$(tabix fst_site.bed.gz chr15:41478001-41572000 | wc -l)" -gt 50 ]
 }
