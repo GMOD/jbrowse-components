@@ -130,7 +130,7 @@ Each mark's `encoding` maps feature fields to the channels its type reads:
 | `shape`       | `point`                                | `circle`, `triangle-down`, `diamond` or `square`, a jexl callback returning one, or a categorical scale (below)                                                                                                                                               |
 | `size`        | `point`                                | a number of px, the point's diameter                                                                                                                                                                                                                          |
 | `strokeWidth` | `rule`, `line`, `link`                 | a number of px, a rule's thickness, a line's width or a link's stroke; or, on a link, a field read through a linear or log scale into a px range (below)                                                                                                      |
-| `text`        | `text`                                 | the field printed, `name` by default, written bare or as `{ field }`; a feature with nothing there prints nothing. `{ value }` prints one text at every instance                                                                                              |
+| `text`        | `text`                                 | the field printed, `name` by default, written bare or as `{ field }`; a feature with nothing there prints nothing. `{ value }`, with no `field`, prints one text at every instance                                                                            |
 
 A field name is read directly from the feature (`score`, `strand`, or any column
 a BED `columnNames` or a GFF attribute names). A `jexl:` expression over
@@ -1047,7 +1047,7 @@ each reported under its id:
 | `name-beside-field` | warning | A color's `name` beside a `field`, whose scale's key names its values. |
 | `name-without-constant` | warning | A mark's color `name` where the mark paints no constant: a jexl `value`, or nothing of its own under a display color mapping a field. |
 | `name-two-colors` | warning | Two marks whose colors share a `name` and paint different constants, which the key's one entry shows in the first one's color. |
-| `value-beside-field` | warning | A text channel writing both a constant `value` and a `field`, which the value leaves unread. |
+| `value-beside-field` | warning | A text channel writing both a constant `value` and a `field`, which leaves the value unread. |
 | `equal-and-oneof` | warning | A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. |
 | `window-frame` | warning | A `window`'s `frame` other than two whole row offsets or `null`, the first not past the second, so the step reads its default. |
 | `step-pair` | warning | A `bin`'s `as` or `fields`, or a `pileup`'s `fields`, naming other than two fields, so the step reads its defaults. |

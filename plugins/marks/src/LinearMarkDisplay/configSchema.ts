@@ -20,7 +20,7 @@ import { markRowsConfigSchema } from './markRowsConfigSchema.ts'
 import { markSizeSchema } from './markSizeConfigSchema.ts'
 import { markTooltipConfigSchema } from './markTooltipConfigSchema.ts'
 import { markTransformStep } from './markTransformConfigSchema.ts'
-import { DEFAULT_TEXT_FIELD, MARK_TYPES, markTypeOf } from './markVocabulary.ts'
+import { MARK_TYPES, markTypeOf } from './markVocabulary.ts'
 import { MARK_Y_PATHS } from './markYPaths.ts'
 
 import type { MarkDefSnapshot } from './markVocabulary.ts'
@@ -175,7 +175,7 @@ const markTextSchema = ConfigurationSchema(
   {
     /**
      * #slot marks.encoding.text.value
-     * The text every instance prints, in place of a field's.
+     * The text every instance prints, while no `field` is written.
      */
     value: {
       type: 'maybeString',
@@ -184,12 +184,13 @@ const markTextSchema = ConfigurationSchema(
     /**
      * #slot marks.encoding.text.field
      * The feature field, or jexl expression over `feature`, each instance
-     * prints, `name` unset. A feature with nothing there prints nothing.
+     * prints; empty with no `value` reads `name`. A feature with nothing
+     * there prints nothing.
      */
     field: {
       type: 'featureField',
-      defaultValue: DEFAULT_TEXT_FIELD,
-      description: 'text field, or jexl expression',
+      defaultValue: '',
+      description: 'text field, or jexl expression; empty reads name',
     },
   },
   { shorthand: 'field', writes: 'whole', closed: true },

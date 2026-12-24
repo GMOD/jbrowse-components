@@ -4,6 +4,7 @@
  * a slot left at its default and one written at it are one fetch.
  */
 import { aggregateFieldName } from '@jbrowse/core/util/aggregateFieldName'
+import { withImpliedField } from '@jbrowse/core/util/colorScale'
 import {
   isExpressionEntry,
   predicatesOf,
@@ -32,6 +33,7 @@ import {
   DEFAULT_FORMULA_AS,
   DEFAULT_PILEUP_AS,
   DEFAULT_PILEUP_FIELDS,
+  DEFAULT_TEXT_FIELD,
   DEFAULT_WINDOW_FRAME,
   DEFAULT_X2,
   isWindowFrame,
@@ -64,7 +66,11 @@ export function encodingOf(
   inherited?: MarkColorConfig,
   unset?: ColorSource,
 ): MarkEncoding {
-  const { x, shape, text, strokeWidth } = mark.encoding
+  const { x, shape, strokeWidth } = mark.encoding
+  const text = withImpliedField(
+    { value: mark.encoding.text.value, field: mark.encoding.text.field },
+    DEFAULT_TEXT_FIELD,
+  )
   const y = mark.encoding.y || filled.y
   const row = mark.encoding.row || filled.row
   const spec: MarkSpec = MARK_SPECS[mark.mark.type]
@@ -108,10 +114,10 @@ export function encodingOf(
       markColorOf(mark, filled, undefined, [], inherited, unset),
     ),
     ...(reads('shape') ? { shape: shapeEncoding } : {}),
-    ...(reads('text') && text.value !== undefined
-      ? { text: { value: text.value } }
-      : reads('text') && text.field
-        ? { text: text.field }
+    ...(reads('text') && text.field
+      ? { text: text.field }
+      : reads('text') && text.value !== undefined
+        ? { text: { value: text.value } }
         : {}),
     // A link's stroke width crosses as the worker's `size`, the lane it
     // fills.

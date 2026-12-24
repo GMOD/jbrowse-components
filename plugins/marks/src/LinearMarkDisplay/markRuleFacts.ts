@@ -31,6 +31,7 @@ export {
   paintedScale,
   scaleEndProblems,
   universalPresetOf,
+  withImpliedField,
 } from '@jbrowse/core/util/colorScale'
 export type { ColorSlots, ScaleEnds } from '@jbrowse/core/util/colorScale'
 export { SHAPE_NAMES } from '@jbrowse/core/util/shapeNameList'

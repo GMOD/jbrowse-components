@@ -743,7 +743,7 @@ describe('a marks list in a config file', () => {
         { mark: 'text', encoding: { text: 'id' } },
       ]),
     ).toEqual([
-      `warning value-beside-field ${DISPLAY}.marks[0].encoding.text.field`,
+      `warning value-beside-field ${DISPLAY}.marks[0].encoding.text.value`,
     ])
   })
 

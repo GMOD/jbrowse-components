@@ -92,6 +92,11 @@ test('a text mark prints its field, written bare or as an object, or a constant 
     encoding: { value: 'site' },
     text: ['site', 'site'],
   })
+  // a written field wins, `name` too, and an empty one is unwritten
+  for (const field of ['name', 'uniqueId']) {
+    expect(printed({ value: 'site', field }).encoding).toBe(field)
+  }
+  expect(printed('').encoding).toBe('name')
 })
 
 test('a line asks for its series, split by a categorical color, and a stated gap', () => {

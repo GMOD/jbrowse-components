@@ -212,7 +212,7 @@ test('a text channel takes a field or a constant value, and names the pair', () 
     found([
       { mark: 'text', encoding: { text: { value: 'VHL', field: 'id' } } },
     ]),
-  ).toEqual(['warning value-beside-field mark 0 encoding.text.field'])
+  ).toEqual(['warning value-beside-field mark 0 encoding.text.value'])
   expect(
     found([{ mark: 'bar', encoding: { y: 'score', text: { value: 'VHL' } } }]),
   ).toEqual(['warning unread-channel mark 0 encoding.text'])
