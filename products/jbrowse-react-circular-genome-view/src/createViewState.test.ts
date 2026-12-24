@@ -34,6 +34,26 @@ test('localFiles reach a loose { trackId, uri } track, index sibling and all', a
   expect(adapter.index.location.locationType).toBe('BlobLocation')
 })
 
+test('assemblies puts several genomes on the circle, in their order', async () => {
+  const other = {
+    name: 'volvox2',
+    sequence: {
+      ...assembly.sequence,
+      trackId: 'volvox2_refseq',
+    },
+  }
+  const state = await createViewState({ assemblies: [other, assembly] })
+  expect(state.session.assemblyNames).toEqual(['volvox2', 'volvox'])
+})
+
+test('one of assembly and assemblies is required, and both are refused', async () => {
+  const oneSource = 'pass exactly one of assembly, assemblies and jbrowseHub'
+  await expect(
+    createViewState({ assembly, assemblies: [assembly] }),
+  ).rejects.toThrow(oneSource)
+  await expect(createViewState({})).rejects.toThrow(oneSource)
+})
+
 // The RPC worker resolves a bare relative uri against its own script's url, so
 // a track written relative to the host page has to carry the page as its base
 test('a relative track uri resolves against the host page', async () => {

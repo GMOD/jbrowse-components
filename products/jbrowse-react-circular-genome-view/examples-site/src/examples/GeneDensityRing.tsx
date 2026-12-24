@@ -1,6 +1,6 @@
 import { CircularGenomeView } from '@jbrowse/react-circular-genome-view2'
 
-const assembly = [
+const assemblies = [
   { name: 'hg38', displayName: 'Human (hg38)' },
   { name: 'mm39', displayName: 'Mouse (mm39)' },
 ].map(({ name, displayName }) => ({
@@ -80,7 +80,7 @@ const tracks = [
 export default function GeneDensityRing() {
   return (
     <CircularGenomeView
-      assembly={assembly}
+      assemblies={assemblies}
       tracks={tracks}
       view={{
         height: 700,

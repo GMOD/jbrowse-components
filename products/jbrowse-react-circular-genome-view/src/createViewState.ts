@@ -2,7 +2,9 @@ import { expandAssemblyShorthand } from '@jbrowse/core/assemblyManager/assemblyC
 import { withPageBaseUri } from '@jbrowse/core/util/addRelativeUris'
 import { expandLooseTrackConfig } from '@jbrowse/core/util/tracks'
 import {
+  ONE_GENOME_SOURCE,
   destroyViewState,
+  genomesOf,
   notifyPluginLoadFailures,
   registerLocalFiles,
   resolveAssemblies,
@@ -44,13 +46,14 @@ type AggregateTextSearchAdapters = ConfigSnapshot['aggregateTextSearchAdapters']
 // engine-construction inputs shared by the imperative createViewState and the
 // declarative <CircularGenomeView> component
 export interface CreateViewStateBaseOptions {
+  /** the genome the circle is drawn from. Pass this or `assemblies` */
+  assembly?: Assembly
   /**
-   * The genome the circle is drawn from, or several, in the order their arcs
-   * are laid out. A synteny ribbon plot needs both ends of its alignments on
-   * the circle, so `['hg38', 'mm39']`-style pairs are the case the list is for;
-   * `assemblyNames` on a track then says which of them the track is on.
+   * Several genomes, in the order their arcs are laid out, such as the two a
+   * synteny track's ribbons join; `assemblyNames` on a track says which of them
+   * it is on. Pass this or `assembly`
    */
-  assembly: Assembly
+  assemblies?: Assembly[]
   tracks?: Tracks
   internetAccounts?: InternetAccounts
   aggregateTextSearchAdapters?: AggregateTextSearchAdapters
@@ -122,32 +125,27 @@ export interface ViewStateOptions extends CreateViewStateBaseOptions {
  * sequence, chromosome sizes, refName aliases and track catalog. `tracks` and
  * `aggregateTextSearchAdapters` add to the hubs' and win on a shared id.
  */
-export type AsyncViewStateOptions = WithJBrowseHub<ViewStateOptions>
-
-export type WithJBrowseHub<T extends CreateViewStateBaseOptions> =
-  | (T & { jbrowseHub?: never })
-  | (Omit<T, 'assembly'> & {
-      jbrowseHub: string | string[]
-      assembly?: never
-    })
+export interface AsyncViewStateOptions extends ViewStateOptions {
+  jbrowseHub?: string | string[]
+}
 
 async function resolveJBrowseHub(
   opts: AsyncViewStateOptions,
 ): Promise<ViewStateOptions> {
-  if (opts.jbrowseHub === undefined) {
-    return opts
-  }
-  if ('assembly' in opts) {
-    throw new Error('pass assembly or jbrowseHub, not both')
-  }
   const { jbrowseHub, ...rest } = opts
+  if (jbrowseHub === undefined) {
+    return rest
+  }
+  if (rest.assembly || rest.assemblies) {
+    throw new Error(ONE_GENOME_SOURCE)
+  }
   const hubs = await resolveAssemblies([jbrowseHub].flat(), {
     tracks: rest.tracks ?? [],
     aggregateTextSearchAdapters: rest.aggregateTextSearchAdapters,
   })
   return {
     ...rest,
-    assembly: hubs.assemblies,
+    assemblies: hubs.assemblies,
     tracks: hubs.tracks,
     aggregateTextSearchAdapters: hubs.aggregateTextSearchAdapters,
   }
@@ -162,7 +160,6 @@ export default async function createViewState(
 ): Promise<ViewModel> {
   const opts = await resolveJBrowseHub(input)
   const {
-    assembly,
     tracks,
     internetAccounts,
     configuration,
@@ -173,7 +170,7 @@ export default async function createViewState(
     regions,
     localFiles,
   } = opts
-  const assemblies = [assembly].flat()
+  const assemblies = genomesOf(opts)
   if (authored && opts.defaultSession) {
     throw new Error(
       "pass view or defaultSession, not both: view is the default session's view",

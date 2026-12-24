@@ -107,9 +107,9 @@ const state = createViewState({
   imperative `createLinearGenomeView` takes the same name as its `assembly`. The
   circular view takes a list, `jbrowseHub: ['hg38', 'mm39']`, for two genomes on
   one circle.
-- **`assemblies: [...]`** in place of `assembly` loads several genomes into the
-  linear view, for a track that spans them, such as a multi-way synteny track.
-  The view opens on `view.assembly`, else the first.
+- **`assemblies: [...]`** in place of `assembly` loads several genomes, for a
+  track that spans them, such as a synteny track. The linear view opens on
+  `view.assembly`, else the first; the circular view draws them all, in order.
 - **`localFiles`**, a `name -> bytes` map, serves a host whose data is in a
   process, not at a URL: a notebook kernel, an R session, anywhere with no web
   server and no CORS. `tracks` then refers to a registered name as if it were a

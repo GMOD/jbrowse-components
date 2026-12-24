@@ -2,7 +2,9 @@ import { expandAssemblyShorthand } from '@jbrowse/core/assemblyManager/assemblyC
 import { assembleLocString, expandLooseTrackConfig } from '@jbrowse/core/util'
 import { withPageBaseUri } from '@jbrowse/core/util/addRelativeUris'
 import {
+  ONE_GENOME_SOURCE,
   destroyViewState,
+  genomesOf,
   notifyPluginLoadFailures,
   registerLocalFiles,
   resolveAssemblies,
@@ -156,9 +158,6 @@ export interface AsyncViewStateOptions extends ViewStateOptions {
   jbrowseHub?: string
 }
 
-const ONE_GENOME_SOURCE =
-  'pass exactly one of assembly, assemblies and jbrowseHub'
-
 async function resolveJBrowseHub(
   opts: AsyncViewStateOptions,
 ): Promise<ViewStateOptions> {
@@ -206,14 +205,6 @@ export async function createViewStateAsync(input: AsyncViewStateOptions) {
   await engine.pluginManager.preloadSessionTypes(opts.defaultSession)
   await engine.pluginManager.preloadSessionTypes(opts.session)
   return finishCreateViewState(opts, engine)
-}
-
-function genomesOf({ assembly, assemblies }: ViewStateOptions) {
-  const genomes = assemblies ?? (assembly ? [assembly] : [])
-  if ((assembly && assemblies) || !genomes.length) {
-    throw new Error(ONE_GENOME_SOURCE)
-  }
-  return genomes
 }
 
 function finishCreateViewState(

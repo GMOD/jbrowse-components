@@ -7,21 +7,19 @@ import JBrowseCircularGenomeView from '../JBrowseCircularGenomeView/index.ts'
 import createViewState from '../createViewState.ts'
 
 import type { ViewModel } from '../createModel/createModel.ts'
-import type {
-  CreateViewStateBaseOptions,
-  WithJBrowseHub,
-} from '../createViewState.ts'
+import type { CreateViewStateBaseOptions } from '../createViewState.ts'
 import type { Ref } from 'react'
 
-export type CircularGenomeViewProps =
-  WithJBrowseHub<CreateViewStateBaseOptions> & {
-    // ref to the live engine, for imperative control after launch (showTrack,
-    // ...). Good for firing an action from an event handler; a host that has to
-    // *read* the engine while rendering — to disable its own button until the
-    // view is up, to show what is on the ring — gets it a render too late, and
-    // should build the engine with useCreateViewState
-    ref?: Ref<ViewModel | undefined>
-  }
+export interface CircularGenomeViewProps extends CreateViewStateBaseOptions {
+  /** a genome hosted at genomes.jbrowse.org, or several, in place of `assembly` */
+  jbrowseHub?: string | string[]
+  // ref to the live engine, for imperative control after launch (showTrack,
+  // ...). Good for firing an action from an event handler; a host that has to
+  // *read* the engine while rendering — to disable its own button until the
+  // view is up, to show what is on the ring — gets it a render too late, and
+  // should build the engine with useCreateViewState
+  ref?: Ref<ViewModel | undefined>
+}
 
 /**
  * Uncontrolled, prop-driven wrapper around the `viewState`-based

@@ -125,7 +125,12 @@ export type { TrackInput } from './controllerTracks.ts'
 export { createEmbeddedController } from './embeddedController.ts'
 // hub names, sequence URIs and hub configs -> assembly configs, so every
 // product takes the same assembly vocabulary
-export { resolveAssemblies, resolveAssembly } from './resolveAssemblies.ts'
+export {
+  ONE_GENOME_SOURCE,
+  genomesOf,
+  resolveAssemblies,
+  resolveAssembly,
+} from './resolveAssemblies.ts'
 export type { AssemblyInput, ResolvedAssemblies } from './resolveAssemblies.ts'
 // engine teardown, for a host that builds and discards engines — React unmount
 // alone leaves the RPC workers and autoruns running

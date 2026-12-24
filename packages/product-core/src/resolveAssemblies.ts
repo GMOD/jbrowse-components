@@ -155,3 +155,21 @@ export async function resolveAssemblies<
     ...(adapters.length ? { aggregateTextSearchAdapters: adapters } : {}),
   }
 }
+
+export const ONE_GENOME_SOURCE =
+  'pass exactly one of assembly, assemblies and jbrowseHub'
+
+/** The genomes an embedded view is built over, from its `assembly` or `assemblies`. */
+export function genomesOf<T>({
+  assembly,
+  assemblies,
+}: {
+  assembly?: T
+  assemblies?: T[]
+}) {
+  const genomes = assemblies ?? (assembly ? [assembly] : [])
+  if ((assembly && assemblies) || !genomes.length) {
+    throw new Error(ONE_GENOME_SOURCE)
+  }
+  return genomes
+}

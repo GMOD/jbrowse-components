@@ -43,8 +43,7 @@ test('jbrowseHub takes a list, and the circle holds each genome and its catalog 
 
 test('an assembly beside a jbrowseHub is refused', async () => {
   const both = { jbrowseHub: 'volvox', assembly: hub('volvox').assemblies[0]! }
-  await expect(
-    // @ts-expect-error a hub is a whole genome, so it excludes `assembly`
-    createViewState(both),
-  ).rejects.toThrow('pass assembly or jbrowseHub, not both')
+  await expect(createViewState(both)).rejects.toThrow(
+    'pass exactly one of assembly, assemblies and jbrowseHub',
+  )
 })
