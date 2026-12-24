@@ -63,12 +63,14 @@ import {
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun } from 'mobx'
 
+import { drawnFeatureRows } from './drawnFeatureRows.ts'
 import { instanceDrawn } from './drawnScales.ts'
-import { drawnInPanels, exportedMarkFeatures } from './exportedFeatures.ts'
+import { drawnInPanels } from './exportedFeatures.ts'
 import { instancesOfFeature } from './featureInstances.ts'
 import { fetchPlotFields, plotScanRegions } from './fetchPlotFields.ts'
 import { currentMarkHit, sameMarkHit } from './findMarkHit.ts'
 import { saysColor } from './inheritedColor.ts'
+import { hiddenEntriesOf } from './keyHides.ts'
 import {
   markChannelViews,
   markConfigViews,
@@ -124,6 +126,7 @@ import type {
   LinearMarkDisplayConfig,
   LinearMarkDisplayConfigModel,
 } from './configSchema.ts'
+import type { DrawnPlot } from './drawnFeatureRows.ts'
 import type { MarkHitInfo } from './findMarkHit.ts'
 import type { ColorSource, HiddenCategory } from './markColor.ts'
 import type { MarkRegionData, MarkRenderState } from './markList.ts'
@@ -957,29 +960,27 @@ export function stateModelFactory(
         },
         /**
          * #method
-         * The exported features this display draws: those a mark drawing at
-         * this zoom reaches through the worker's steps, run over each
-         * panel's own fetch where there are any, in a section or row shown,
-         * outside the categories the key hides.
+         * The exported features this display draws (`drawnFeatureRows`): the
+         * worker says which over each panel's own read where the plot runs a
+         * step or joins a field.
          */
         exportedFeatures(features: Feature[], reads: ExportReadOptions = {}) {
-          const hidden = self.hiddenGroups
-          const rows = self.drawsRows
-            ? new Set(self.drawnRows.map(row => row.name))
-            : undefined
-          const plot = {
+          const plot: DrawnPlot = {
             request: self.plotRequest(),
             drawing: self.drawingMarkIndices,
-            colors: self.markColors,
-            sectionShown: (key: string) =>
-              !hidden.has(key) && (rows?.has(key) ?? true),
-            jexl: getEnv(self).pluginManager.jexl,
+            hiddenEntries: self.markColors.map(hiddenEntriesOf),
+            hiddenSections: [...self.hiddenGroups],
+            ...(self.drawsRows
+              ? { rows: self.drawnRows.map(row => row.name) }
+              : {}),
           }
-          const drawnOf = (list: Feature[]) =>
-            exportedMarkFeatures({ ...plot, features: list })
           return self.adapterOptions || runsSteps(plot.request)
-            ? drawnInPanels(self, features, drawnOf, reads)
-            : drawnOf(features)
+            ? drawnInPanels(self, features, plot, reads)
+            : drawnFeatureRows(
+                features,
+                plot,
+                getEnv(self).pluginManager.jexl,
+              ).map(i => features[i]!)
         },
       }))
       .views(

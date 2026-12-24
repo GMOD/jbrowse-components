@@ -11,7 +11,8 @@ import createJexlInstance from './jexl.ts'
 import { placeRect } from './layouts/placeRect.ts'
 import SimpleFeature from './simpleFeature.ts'
 
-import type { Column, FeatureTable } from './featureTable.ts'
+import type { Column, FeatureTable, NumberLane } from './featureTable.ts'
+import type { TransformStep } from './markEncodingTypes.ts'
 import type { Feature } from './simpleFeature.ts'
 
 function feature(
@@ -1656,6 +1657,85 @@ test('unreadStepFields names a leading filter field no row holds, and none a for
       jexl,
     ),
   ).toEqual(['scroe'])
+})
+
+// A cut is what a reader typed and a float32 lane what a file kept of it, so
+// the lane's own rounding of the cut is the value it meant. Any other column
+// holds its values as written.
+describe('a filter reads its column alike behind another filter', () => {
+  const HALVES = 2 ** 24
+  const positions = [HALVES - 1, HALVES, HALVES + 1, HALVES + 2, HALVES + 3]
+  const all = { type: 'filter' as const, predicates: [{ field: 'k', gte: 0 }] }
+  const keptOf = (values: NumberLane, ahead: boolean, step: TransformStep) => {
+    const lane = (values: NumberLane): Column => ({
+      kind: 'number',
+      values,
+      at: undefined,
+    })
+    const table = new ColumnTable(
+      values.length,
+      new Map([
+        ['v', lane(values)],
+        ['k', lane(new Uint8Array(values.length))],
+      ]),
+      i => `${i}`,
+    )
+    return runTransforms(table, ahead ? [all, step] : [step], jexl).map(
+      f => +f.id(),
+    )
+  }
+  const both = (op: string, cut: number): TransformStep[] => {
+    const name = { '>=': 'gte', '>': 'gt', '<=': 'lte', '<': 'lt' }[op]
+    return [
+      {
+        type: 'filter',
+        predicates: [{ field: 'v', [name ?? 'equal']: cut }],
+      },
+      { type: 'filter', expr: `jexl:feature.v ${op} ${cut}` },
+    ]
+  }
+
+  test.each([false, true])('a float32 lane, another ahead %s', ahead => {
+    const scores = Float32Array.of(0.3, 0.7, 0.9)
+    for (const step of both('>=', 0.7)) {
+      expect(keptOf(scores, ahead, step)).toEqual([1, 2])
+    }
+    for (const step of both('==', 0.7)) {
+      expect(keptOf(scores, ahead, step)).toEqual([1])
+    }
+  })
+
+  test.each([false, true])(
+    'a float64 or an integer lane past 2^24, another ahead %s',
+    ahead => {
+      const holds: Record<string, (v: number, cut: number) => boolean> = {
+        '>=': (v, cut) => v >= cut,
+        '>': (v, cut) => v > cut,
+        '<=': (v, cut) => v <= cut,
+        '<': (v, cut) => v < cut,
+        '==': (v, cut) => v === cut,
+      }
+      for (const [op, test] of Object.entries(holds)) {
+        for (const [values, cuts] of [
+          [Uint32Array.from(positions), [...positions, HALVES + 0.5]],
+          [Float64Array.from(positions), [...positions, HALVES + 0.5]],
+          [
+            Float64Array.of(Math.fround(0.7), 0.7, 0.70000001),
+            [0.7, Math.fround(0.7)],
+          ],
+        ] as const) {
+          for (const cut of cuts) {
+            const expected = [...values.keys()].filter(i =>
+              test(values[i]!, cut),
+            )
+            for (const step of both(op, cut)) {
+              expect(keptOf(values, ahead, step)).toEqual(expected)
+            }
+          }
+        }
+      }
+    },
+  )
 })
 
 describe('layerRootRows', () => {

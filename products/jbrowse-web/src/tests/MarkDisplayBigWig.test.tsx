@@ -1,3 +1,4 @@
+import { getConf, setConf } from '@jbrowse/core/configuration'
 import { fireEvent, waitFor } from '@testing-library/react'
 
 import {
@@ -8,6 +9,9 @@ import {
   setup,
   volvoxConfigWithTracks,
 } from './util.tsx'
+
+import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
+import type { Feature } from '@jbrowse/core/util'
 
 setup()
 
@@ -169,3 +173,53 @@ test('a mark display and a wiggle display hold the same synthetic-tier bins', as
   // dense coverage, so a row starts where its bin does
   expect(onBinEdge / layer.count).toBeGreaterThan(0.95)
 }, 40000)
+
+// A file's 0.7 reads back as the float32 nearest it, below the 0.7 a filter
+// names, so an export testing the double it became dropped the record drawn.
+test.each([
+  ['a field test', (cut: number) => ({ field: 'score', gte: cut })],
+  ['a jexl expression', (cut: number) => `jexl:feature.score >= ${cut}`],
+])(
+  'a BigWig record on the cut of %s is saved as it is drawn',
+  async (_, filterAt) => {
+    const { view, session, findByTestId } = await createView(
+      config('volvox_microarray_posneg_frac.bw'),
+    )
+    view.setNewView(5, 0)
+    fireEvent.click(
+      await findByTestId(hts('microarray_marks'), {}, { timeout }),
+    )
+    await findDisplayPainted('mark-display', { timeout })
+    const track = view.tracks[0]!
+    const marks = track.displays[0] as unknown as MarkProbe & {
+      configuration: AnyConfigurationModel
+      exportedFeatures: (features: Feature[]) => Promise<Feature[]>
+    }
+    const scores = () => [...marks.rpcDataMap.get(0)!.layers[0]!.y]
+    const cutOf = (score: number) => +score.toPrecision(6)
+    const all = scores()
+    const onCut = all.find(
+      score => cutOf(score) > score && Math.fround(cutOf(score)) === score,
+    )!
+    expect(onCut).toBeDefined()
+
+    setConf(marks.configuration, 'filter', [filterAt(cutOf(onCut))])
+    await waitFor(
+      () => {
+        expect(scores().length).toBeLessThan(all.length)
+      },
+      { timeout },
+    )
+    const read = await session.rpcManager.call('test', 'CoreGetFeatures', {
+      adapterConfig: getConf(track, ['adapter']),
+      regions: view.visibleRegions,
+    })
+    const saved = await marks.exportedFeatures(read)
+    const { start, end } = view.visibleRegions[0]!
+    const { x, x2, y } = marks.rpcDataMap.get(0)!.layers[0]!
+    const drawn = [...y].filter((_, i) => x2[i]! > start && x[i]! < end)
+    expect(saved.map(f => f.get('score'))).toEqual(drawn)
+    expect(drawn).toContain(onCut)
+  },
+  40000,
+)

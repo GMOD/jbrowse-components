@@ -1,3 +1,8 @@
+import PluginManager from '@jbrowse/core/PluginManager'
+import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
+import { ColumnTable, asTable } from '@jbrowse/core/util/featureTable'
+
+import MarkGetDrawnFeatureIds from '../MarkGetDrawnFeatureIds.ts'
 import {
   REGION,
   createTestEnvironment,
@@ -6,6 +11,9 @@ import {
 } from './testEnv.ts'
 
 import type { Feature, Region } from '@jbrowse/core/util'
+import type { Column, FeatureTable } from '@jbrowse/core/util/featureTable'
+
+jest.mock('@jbrowse/core/data_adapters/getFeatureAdapter')
 
 const names = (list: Feature[]) => list.map(f => f.get('name'))
 
@@ -23,18 +31,23 @@ function loaded(
   config: Record<string, unknown>,
   feats: Feature[],
   regions = [REGION],
+  tableOf: (read: Feature[]) => FeatureTable = asTable,
 ) {
   const env = createTestEnvironment(config, regions)
+  jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+    getFeatureTable: async (region: Region) => tableOf(within(feats, [region])),
+  } as never)
+  const drawn = new MarkGetDrawnFeatureIds(new PluginManager().configure())
   env.mockRpcCall.mockImplementation((_sessionId, method, args) =>
-    method === 'CoreGetFeatures'
-      ? Promise.resolve(within(feats, args.regions))
+    method === 'MarkGetDrawnFeatureIds'
+      ? drawn.execute(args)
       : new Promise(() => {}),
   )
   const { display, view } = env.createDisplay()
   for (const [i, region] of regions.entries()) {
     display.setRpcData(
       i,
-      workerResult(display, within(feats, [region])),
+      workerResult(display, tableOf(within(feats, [region]))),
       region,
     )
   }
@@ -49,7 +62,7 @@ function loaded(
       ),
     reads: () =>
       env.mockRpcCall.mock.calls
-        .filter(([, method]) => method === 'CoreGetFeatures')
+        .filter(([, method]) => method === 'MarkGetDrawnFeatureIds')
         .map(([, , args]) => args),
   }
 }
@@ -178,7 +191,7 @@ test('a feature loaded off screen packs in the export, and is not written', asyn
   expect(await exported()).toEqual(['topRow'])
   expect(reads()).toEqual([
     expect.objectContaining({
-      regions: [REGION],
+      region: REGION,
       opts: { wholeAcrossOrigin: true },
     }),
   ])
@@ -204,5 +217,75 @@ test('a region the display holds nothing for is read as itself', async () => {
   view.scrollTo(5000)
 
   expect(await exported()).toEqual(['only'])
-  expect(reads()[0].regions).toEqual([{ ...REGION, start: 5000, end: 5800 }])
+  expect(reads()[0].region).toEqual({ ...REGION, start: 5000, end: 5800 })
+})
+
+// A bigWig's rows as its adapter hands them to the plot, over lanes, and as
+// they cross the wire to the export, each float32 score a double.
+function bigWigRows(scores: number[]) {
+  const values = Float32Array.from(scores)
+  const feats = features(
+    [...values].map((score, i) => ({
+      name: `${scores[i]}`,
+      start: i * 10,
+      end: i * 10 + 10,
+      score,
+    })),
+  )
+  const lane = (lane: Uint32Array | Float32Array): Column => ({
+    kind: 'number',
+    values: lane,
+    at: undefined,
+  })
+  const tableOf = (read: Feature[]) =>
+    new ColumnTable(
+      read.length,
+      new Map<string, Column>([
+        ['start', lane(Uint32Array.from(read, f => f.get('start')))],
+        ['end', lane(Uint32Array.from(read, f => f.get('end')))],
+        ['score', lane(Float32Array.from(read, f => f.get('score')!))],
+      ]),
+      i => read[i]!.id(),
+    )
+  return { feats, tableOf }
+}
+
+test.each([
+  ['a field test', { field: 'score', gte: 0.7 }, ['0.7', '0.9']],
+  ['a jexl expression', 'jexl:feature.score >= 0.7', ['0.7', '0.9']],
+  ['an open bound', { field: 'score', gt: 0.7 }, ['0.9']],
+  ['an upper bound', { field: 'score', lte: 0.3 }, ['0.1', '0.3']],
+  ['an equality', { field: 'score', equal: 0.3 }, ['0.3']],
+])(
+  'a bigWig record on the cut of %s is saved where it is drawn',
+  async (_, entry, kept) => {
+    const { feats, tableOf } = bigWigRows([0.1, 0.3, 0.5, 0.7, 0.9])
+    const { display, exported } = loaded(
+      { marks: [{ mark: 'bar', encoding: { y: 'score' } }], filter: [entry] },
+      feats,
+      [REGION],
+      tableOf,
+    )
+    expect(await exported()).toEqual(kept)
+    expect([...display.rpcDataMap.get(0)!.layers[0]!.y!]).toEqual(
+      kept.map(score => Math.fround(+score)),
+    )
+  },
+)
+
+test("a step runs over the span the display's fetch read, not the one it loads", async () => {
+  const { display, view, exported, reads } = loaded(
+    TOP_ROW,
+    features([
+      { name: 'pastTheLoad', start: 4000, end: 5400 },
+      { name: 'secondRow', start: 5300, end: 5600 },
+    ]),
+  )
+  view.zoomTo(1)
+  view.scrollTo(5000)
+  const payload = display.rpcDataMap.get(0)!
+  display.setLoadedRegion(0, { ...REGION, start: 4900, end: 9000 }, payload)
+
+  expect(await exported()).toEqual(['pastTheLoad'])
+  expect(reads()[0].region).toEqual(REGION)
 })

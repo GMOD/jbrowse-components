@@ -25,10 +25,18 @@ export type { FieldPredicate } from './fieldPredicateType.ts'
  * - `bits`: a boolean that is one bit of a word, such as a SAM flag. Every
  *   `equal` test on bits of one `word` reader fuses into one mask compare,
  *   so a flag filter costs one read and two ANDs however many flags it names
+ *
+ * `at` is the entry each record reads, where the records were picked out of
+ * the lane's.
  */
 export type PredicateLane<T = number> =
-  | { kind: 'number'; values: ArrayLike<number> }
-  | { kind: 'labels'; ids: ArrayLike<number>; labels: readonly string[] }
+  | { kind: 'number'; values: ArrayLike<number>; at?: ArrayLike<number> }
+  | {
+      kind: 'labels'
+      ids: ArrayLike<number>
+      labels: readonly string[]
+      at?: ArrayLike<number>
+    }
   | {
       kind: 'sets'
       ids: ArrayLike<number>
@@ -396,6 +404,10 @@ function allOf<T>(tests: Test<T>[]): Test<T> {
   }
 }
 
+function throughRows(test: Test, at: ArrayLike<number> | undefined): Test {
+  return at ? index => test(at[index]!) : test
+}
+
 function compileOne<T>(
   p: FieldPredicate,
   lane: PredicateLane<T> | undefined,
@@ -406,9 +418,12 @@ function compileOne<T>(
   }
   // a typed lane is read by index, so its item is the record index
   return lane.kind === 'number'
-    ? (numberTest(p, lane.values) as Test<unknown>)
+    ? (throughRows(numberTest(p, lane.values), lane.at) as Test<unknown>)
     : lane.kind === 'labels'
-      ? (labelsTest(p, lane.ids, lane.labels) as Test<unknown>)
+      ? (throughRows(
+          labelsTest(p, lane.ids, lane.labels),
+          lane.at,
+        ) as Test<unknown>)
       : lane.kind === 'sets'
         ? (setsTest(p, lane.ids, lane.sets) as Test<unknown>)
         : lane.kind === 'bits'

@@ -1,5 +1,6 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
+import { runTransforms } from '@jbrowse/core/util/featureTransforms'
 import { colorAt, featureIndexAt } from '@jbrowse/core/util/markEncoding'
 import {
   GLYPH_DIAMOND,
@@ -234,11 +235,18 @@ describe('the LD join a fetch asks for', () => {
             ...(joined ? { r2 } : {}),
           }),
       )
-    mockRpcCall.mockImplementation((_sessionId, method, { opts }) =>
-      method === 'CoreGetFeatures'
-        ? Promise.resolve(snps(opts.ld !== undefined))
-        : new Promise(() => {}),
-    )
+    mockRpcCall.mockImplementation((_sessionId, method, { opts, plot }) => {
+      if (method !== 'MarkGetDrawnFeatureIds') {
+        return new Promise(() => {})
+      }
+      const kept = runTransforms(
+        snps(opts.ld !== undefined),
+        plot.request.layers[0].transform,
+      )
+      return Promise.resolve(
+        Array.from({ length: kept.length }, (_, i) => kept.row(i).id()),
+      )
+    })
     const { display } = createDisplay({
       displaySnapshot: { indexSnp: 'ctgA:501' },
     })
@@ -249,10 +257,9 @@ describe('the LD join a fetch asks for', () => {
     expect(exported.map(f => [f.id(), f.get('r2')])).toEqual([
       ['rs0', undefined],
     ])
-    expect(callsOf(mockRpcCall, 'CoreGetFeatures')[0]![2].opts.ld).toEqual({
-      start: 500,
-      refNames: ['ctgA', 'chra'],
-    })
+    expect(
+      callsOf(mockRpcCall, 'MarkGetDrawnFeatureIds')[0]![2].opts.ld,
+    ).toEqual({ start: 500, refNames: ['ctgA', 'chra'] })
   })
 
   it('joins nothing to an index that is no chr:bp', async () => {
