@@ -155,12 +155,7 @@ function layerKeyOnScreen(
       ? shapeScale.entries.map(e => SHAPE_CODES[e.shape])
       : [],
   )
-  const scan = new KeyScan(
-    askedColors,
-    askedGlyphs,
-    rampMissing,
-    rampNotNumber,
-  )
+  const scan = new KeyScan(askedColors, askedGlyphs, rampMissing, rampNotNumber)
   if (scan.done) {
     return layer
   }

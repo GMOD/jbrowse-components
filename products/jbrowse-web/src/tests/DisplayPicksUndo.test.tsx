@@ -85,7 +85,8 @@ test('the index SNP a Manhattan plot picks is part of the step that opened it', 
   fireEvent.click(await findByTestId(hts('volvox_gwas'), {}, delay))
   await waitFor(() => {
     const display = view.tracks[0]?.displays[0] as
-      Instance<LinearManhattanDisplayStateModel> | undefined
+      | Instance<LinearManhattanDisplayStateModel>
+      | undefined
     expect(display?.indexSnp).toBeDefined()
   }, delay)
   await sleep(RECORDED_MS)

@@ -317,11 +317,7 @@ export function placeTextMarks(
           : shown
               .find(({ block }) => mid >= block.start && mid < block.end)
               ?.bpToPx(mid)
-        if (
-          centre === undefined ||
-          centre < 0 ||
-          centre > state.canvasWidth
-        ) {
+        if (centre === undefined || centre < 0 || centre > state.canvasWidth) {
           continue
         }
         const slot = rowSlot(row, i, state.rowTable)

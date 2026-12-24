@@ -5,6 +5,7 @@ import {
   LINK_ELSEWHERE,
   LINK_NO_REGION,
   RAMP_NO_VALUE_BITS,
+  rampValueBits,
 } from '@jbrowse/render-core/marks'
 
 import { regionsKeyOnScreen } from './keyOnScreen.ts'
@@ -136,8 +137,18 @@ test("a shape's entries key by the glyph drawn on screen", () => {
 })
 
 test('a number lane keys its no-value and not-a-number rows only where they show', () => {
-  const bits = (n: number) => new Float32Array(Uint32Array.of(n).buffer)[0]!
-  const missing = bits(RAMP_NO_VALUE_BITS)
+  // MISSING stands for the no-value bits, which no number spells
+  const MISSING = -1
+  const lane = (values: number[]) => {
+    const out = Float32Array.from(values)
+    const bits = rampValueBits(out)
+    values.forEach((v, i) => {
+      if (v === MISSING) {
+        bits[i] = RAMP_NO_VALUE_BITS
+      }
+    })
+    return out
+  }
   const data = (values: number[]) =>
     layer(
       [
@@ -147,7 +158,7 @@ test('a number lane keys its no-value and not-a-number rows only where they show
       [],
       {
         color: undefined,
-        colorValue: Float32Array.from(values),
+        colorValue: lane(values),
         scale: {
           kind: 'threshold',
           field: 'score',
@@ -160,12 +171,12 @@ test('a number lane keys its no-value and not-a-number rows only where they show
   const keyOf = (values: number[]) =>
     regionsKeyOnScreen(new Map([[0, { layers: [data(values)] }]]), windows)[0]!
       .layers[0]!.scale
-  expect(keyOf([3, missing])).toMatchObject({
+  expect(keyOf([3, MISSING])).toMatchObject({
     missing: false,
     notNumber: false,
   })
-  expect(keyOf([missing, 3])).toMatchObject({ missing: true, notNumber: false })
-  expect(keyOf([Number.NaN, missing])).toMatchObject({
+  expect(keyOf([MISSING, 3])).toMatchObject({ missing: true, notNumber: false })
+  expect(keyOf([Number.NaN, MISSING])).toMatchObject({
     missing: false,
     notNumber: true,
   })

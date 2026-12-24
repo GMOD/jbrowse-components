@@ -16,8 +16,8 @@ import {
   getSession,
   pluralize,
 } from '@jbrowse/core/util'
-import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { amendStep } from '@jbrowse/core/util/TimeTraveller'
+import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import { deepEqual } from '@jbrowse/core/util/deepEqual'
 import { unreadInEveryRegion } from '@jbrowse/core/util/fieldPredicate'
