@@ -10,6 +10,7 @@ import {
   rowColor,
   rowSlot,
 } from '@jbrowse/render-core/marks'
+import { canvasWideBlock } from '@jbrowse/render-core/renderBlock'
 import { scaleTypeCode } from '@jbrowse/render-core/scoreScale'
 import { pointYPx } from '@jbrowse/render-core/shaders/pointMark'
 
@@ -26,7 +27,11 @@ import type {
   StoredLayer,
   TextMarkEntry,
 } from './markList.ts'
-import type { LinkApex } from '@jbrowse/render-core/marks'
+import type {
+  LinkApex,
+  LinkChannels,
+  LinkParams,
+} from '@jbrowse/render-core/marks'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 /** The size a text mark prints at, the feature labels' own. */
@@ -155,59 +160,90 @@ function footKey(x: number, x2: number, row: number) {
   return `${x}:${x2}:${row}`
 }
 
-const linkInstances = new WeakMap<StoredLayer, Map<string, number>>()
+const NO_CURVE = -1
 
-// Each curve's instance by its two feet and its row, the one this payload
-// draws where a copy is drawn elsewhere. Kept per layer, which a fetch
-// replaces, so a pan builds nothing.
-function linkInstanceByFeet(layer: StoredLayer) {
-  let byFeet = linkInstances.get(layer)
-  if (!byFeet) {
-    byFeet = new Map()
-    const { x, x2, row, x2Region } = layer
-    for (let i = 0; i < layer.count; i++) {
-      const key = footKey(x[i]!, x2[i]!, row?.[i] ?? 0)
+const curvesByLabels = new WeakMap<
+  StoredLayer,
+  WeakMap<StoredLayer, Int32Array>
+>()
+
+// For each label, the instance of `link` on the same two feet in the same row,
+// the one this payload draws where a copy is drawn elsewhere, or NO_CURVE. Kept
+// per pair of layers, which a fetch replaces, so a pan builds nothing.
+function curvesUnder(labels: StoredLayer, link: StoredLayer) {
+  const byLink =
+    curvesByLabels.get(labels) ?? new WeakMap<StoredLayer, Int32Array>()
+  curvesByLabels.set(labels, byLink)
+  let curves = byLink.get(link)
+  if (!curves) {
+    const byFeet = new Map<string, number>()
+    for (let i = 0; i < link.count; i++) {
+      const key = footKey(link.x[i]!, link.x2[i]!, link.row?.[i] ?? 0)
       const had = byFeet.get(key)
-      if (had === undefined || x2Region?.[had] === LINK_ELSEWHERE) {
+      if (had === undefined || link.x2Region?.[had] === LINK_ELSEWHERE) {
         byFeet.set(key, i)
       }
     }
-    linkInstances.set(layer, byFeet)
+    curves = Int32Array.from(
+      { length: labels.count },
+      (_, i) =>
+        byFeet.get(
+          footKey(labels.x[i]!, labels.x2[i]!, labels.row?.[i] ?? 0),
+        ) ?? NO_CURVE,
+    )
+    byLink.set(link, curves)
   }
-  return byFeet
+  return curves
 }
 
-/**
- * The apex of the curve a link mark drawing at this zoom puts on the same two
- * feet in the same row; null where one does but draws no apex there, and
- * undefined where none does.
- */
-function apexOver(
+/** A link mark's curves in one region, and which of them each label counts. */
+interface LabelledLink {
+  channels: LinkChannels
+  params: LinkParams
+  curves: Int32Array
+}
+
+// The link marks drawing at this zoom that a mark's labels, naming no `y`, may
+// stand on.
+function linksUnder(
   entries: readonly TextMarkEntry[],
   region: MarkRegionData,
-  block: RenderBlock,
   state: MarkRenderState,
-  key: string,
-): LinkApex | null | undefined {
-  for (const [markIndex, entry] of entries.entries()) {
+  labels: StoredLayer,
+): LabelledLink[] {
+  return entries.flatMap((entry, markIndex) => {
     const channels =
       entry.type === 'link' && markDrawsAt(entry, state.bpPerPx)
         ? linkChannelsOf(region, markIndex)
         : undefined
-    const instance = channels && linkInstanceByFeet(channels).get(key)
-    if (channels && instance !== undefined) {
-      return (
-        linkApex(
-          channels,
-          block,
-          state,
-          linkParamsOf(entry, markIndex, state, region),
-          instance,
-        ) ?? null
-      )
-    }
-  }
-  return undefined
+    return channels
+      ? [
+          {
+            channels,
+            params: linkParamsOf(entry, markIndex, state, region),
+            curves: curvesUnder(labels, channels),
+          },
+        ]
+      : []
+  })
+}
+
+/**
+ * The apex of the curve label `i` counts; null where a link draws the curve but
+ * no apex on the band, and undefined where none draws one.
+ */
+function apexOver(
+  links: readonly LabelledLink[],
+  block: RenderBlock,
+  state: MarkRenderState,
+  i: number,
+): LinkApex | null | undefined {
+  const link = links.find(({ curves }) => curves[i] !== NO_CURVE)
+  return (
+    link &&
+    (linkApex(link.channels, block, state, link.params, link.curves[i]!) ??
+      null)
+  )
 }
 
 /**
@@ -219,7 +255,9 @@ function apexOver(
  * no apex on the band, and in the middle of its row band where no link draws
  * one. It prints in the
  * mark's color, or in `defaultColor` where the config leaves it at the mark
- * default. Labels are kept left to right, and one whose glyphs would meet a
+ * default. A curve draws over the whole canvas from any loaded region, so its
+ * label stands wherever the apex lands, a region's edge or another region
+ * between the feet included; every other label stands in its region's own block. Labels are kept left to right, and one whose glyphs would meet a
  * kept label's halo or leave the plot is left out, so the labels read as
  * ggplot2's `check_overlap` leaves them for data in screen order. One rule for
  * the screen and the export, which differ only in how they emit its answer.
@@ -239,12 +277,11 @@ export function placeTextMarks(
   const ascent = font.size * TEXT_BASELINE_RATIO
   const descent = font.size - ascent
   const clearPx = valueClearPx(entries, state)
-  for (const block of blocks) {
-    const region = regions.get(block.displayedRegionIndex)
-    if (!region) {
-      continue
-    }
-    const bpToPx = makeBpMapper(block)
+  for (const [regionIndex, region] of regions) {
+    const canvas = canvasWideBlock(regionIndex, state.canvasWidth)
+    const shown = blocks
+      .filter(block => block.displayedRegionIndex === regionIndex)
+      .map(block => ({ block, bpToPx: makeBpMapper(block) }))
     for (const [markIndex, entry] of entries.entries()) {
       const layer = region.layers[markIndex]
       const text = layer?.text
@@ -258,29 +295,36 @@ export function placeTextMarks(
       }
       const { x, x2, y, row, count } = layer
       const values = entry.valued ? y : undefined
+      const links = entry.valued
+        ? []
+        : linksUnder(entries, region, state, layer)
       const colors = entry.ownColor
         ? paintColors(layer, count, regionColorScale(state, region, markIndex))
         : undefined
       for (let i = 0; i < count; i++) {
         const label = text[i]
+        if (!label) {
+          continue
+        }
+        const apex = apexOver(links, canvas, state, i)
+        if (apex === null) {
+          continue
+        }
         const mid = (x[i]! + x2[i]!) / 2
-        if (!label || mid < block.start || mid >= block.end) {
+        const centre = apex
+          ? apex.x
+          : shown
+              .find(({ block }) => mid >= block.start && mid < block.end)
+              ?.bpToPx(mid)
+        if (
+          centre === undefined ||
+          centre < 0 ||
+          centre > state.canvasWidth
+        ) {
           continue
         }
         const slot = rowSlot(row, i, state.rowTable)
         if (slot === undefined) {
-          continue
-        }
-        const apex = entry.valued
-          ? undefined
-          : apexOver(
-              entries,
-              region,
-              block,
-              state,
-              footKey(x[i]!, x2[i]!, row?.[i] ?? 0),
-            )
-        if (apex === null) {
           continue
         }
         const width = measureText(label, font.size, font.family)
@@ -306,11 +350,10 @@ export function placeTextMarks(
                 font.size,
               )
             : centredTop(bandTop, band, font.size, state.canvasHeight) + ascent
-        const centre = apex ? apex.x : bpToPx(mid)
         const own = colors?.[i]
         candidates.push({
           markIndex,
-          regionIndex: block.displayedRegionIndex,
+          regionIndex,
           instance: i,
           text: label,
           x: centre,

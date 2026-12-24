@@ -1,7 +1,7 @@
 import { abgrToCssRgba, cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { measureText } from '@jbrowse/core/util/measureText'
 import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
-import { pointInsetPx } from '@jbrowse/render-core/marks'
+import { LINK_ELSEWHERE, pointInsetPx } from '@jbrowse/render-core/marks'
 import { pointYPx } from '@jbrowse/render-core/shaders/pointMark'
 
 import { buildMarkList } from './markList.ts'
@@ -513,6 +513,55 @@ describe('a count beside a link mark stands at the apex of the arc on its feet',
       ['valued', valuePx(50) - 2],
       ['lone', 50 + FONT.size * (TEXT_BASELINE_RATIO - 0.5)],
     ])
+  })
+
+  // region 0 shows bp 0-400 at px 0-400 and region 1 bp 5000-5400 at px
+  // 600-1000, the intron between them collapsed
+  describe('across two displayed regions', () => {
+    const split: MarkRenderState = {
+      ...linkState,
+      linkRegions: [
+        { anchorPx: 0, anchorBp: 0, signedPxPerBp: 1 },
+        { anchorPx: 600, anchorBp: 5000, signedPxPerBp: 1 },
+      ],
+    }
+    const blocks: RenderBlock[] = [
+      { ...BLOCK, end: 400, screenEndPx: 400 },
+      {
+        ...BLOCK,
+        displayedRegionIndex: 1,
+        start: 5000,
+        end: 5400,
+        screenStartPx: 600,
+      },
+    ]
+    const spans: [number, number][] = [[300, 5100]]
+    const over = (x2Region: number) => ({
+      layers: [
+        linkLayer(spans, { x2Region: Uint32Array.of(x2Region) }),
+        textLayer(spans, ['7']),
+      ],
+    })
+    const placeOver = (data: Map<number, MarkRegionData>, at = blocks) =>
+      placeTextMarks([linkEntry, countEntry], data, at, split, FONT, TEXT_COLOR)
+
+    test('a junction over a collapsed intron holds its count at its apex, once', () => {
+      const labels = placeOver(
+        new Map([
+          [0, over(1)],
+          [1, over(LINK_ELSEWHERE)],
+        ]),
+      )
+      expect(labels.map(l => [l.regionIndex, l.text, l.x])).toEqual([
+        [0, '7', (300 + 700) / 2],
+      ])
+    })
+
+    test('a curve whose own region is off screen still holds its count', () => {
+      expect(
+        placeOver(new Map([[0, over(1)]]), blocks.slice(1)).map(l => l.x),
+      ).toEqual([500])
+    })
   })
 
   test('a curve hanging from its band s top holds its count above the apex, toward the baseline', () => {
