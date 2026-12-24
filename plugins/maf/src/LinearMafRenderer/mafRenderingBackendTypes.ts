@@ -36,11 +36,8 @@ export interface MafGPURenderState {
   conservation: { top: number; height: number; domain: [number, number] }
   rowHeight: number
   rowProportion: number
-  /**
-   * The cells carry the row's fill, a constant, so they tile it; under a
-   * field's fill they are only the bases painting over it.
-   */
-  cellsFill: boolean
+  /** Every base paints its own opaque color, so the cells tile the row. */
+  everyBase: boolean
 }
 
 // One MAF "block" is a single ungapped alignment stanza emitted by the

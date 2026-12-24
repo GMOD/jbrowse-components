@@ -119,10 +119,12 @@ export. Preserve whichever of these the display uses:
 is watertight while Canvas2D antialiases each primitive independently.
 
 - Canvas2D adds a sub-pixel *overdraw* to close seams (`CANVAS_SEAM_PX`, the
-  variant-matrix `f2`) and swaps a thin fill for a 1px centerline stroke
-  (synteny sub-pixel ribbons); the shader scales coverage alpha instead. Porting
-  a Canvas2D fudge factor into a shader over-widens GPU glyphs. Min-width floors,
-  by contrast, are mirrored and must stay in step.
+  variant-matrix `f2`), only where the next cell is opaque and covers it: beside
+  a translucent fill it doubles a sub-pixel mark's ink. It also swaps a thin
+  fill for a 1px centerline stroke (synteny sub-pixel ribbons); the shader
+  scales coverage alpha instead. Porting a Canvas2D fudge factor into a shader
+  over-widens GPU glyphs. Min-width floors, by contrast, are mirrored and must
+  stay in step.
 - A `band` on `defineMark` differs at the sub-device-pixel edge: the GPU scissor
   rounds each edge to a device row independently and skips the mark when both
   land on one, where Canvas2D's clip paints an antialiased sliver

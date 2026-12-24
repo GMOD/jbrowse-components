@@ -1,3 +1,5 @@
+import { createCanvas } from '@napi-rs/canvas'
+
 import { buildMafChannels } from './mafChannels.ts'
 import { MAF_ROWS_MARKS, MAF_ROW_MARK } from './mafMarks.ts'
 import { GAP_STROKE_OFFSET } from './rendering/types.ts'
@@ -110,7 +112,7 @@ function state(binBp: number) {
     conservation: { top: 0, height: 0, domain: [0, 1] as [number, number] },
     rowHeight: 10,
     rowProportion: 1,
-    cellsFill: true,
+    everyBase: false,
     palette,
   }
 }
@@ -142,7 +144,6 @@ function draw(reversed: boolean, n: number, binBp = 1, aln?: string) {
 
 // 20 px/bp, so a one-base error is 20px.
 const PX_PER_BP = BLOCK_WIDTH / (END - START)
-const SEAM = GAP_STROKE_OFFSET
 
 // MAF paints one rect per run of same-colored reference bases, so it needs the
 // same reversed-block pivot as the alignments pileup: `makeBpMapper(bp)` is a
@@ -161,10 +162,9 @@ describe('the MAF rows mark, cell geometry', () => {
 
   test('reversed block: cell covers its own base, not the neighbour', () => {
     // Reversed, START is the RIGHTMOST base: it spans [180,200], so its left
-    // edge is 180, less the seam reaching toward the next base painted. A
-    // painter using the bare bp→px mapper would put it at 200 — off the block
-    // entirely, and one base wide of the truth.
-    expect(cellFor(true).x).toBeCloseTo(BLOCK_WIDTH - PX_PER_BP - SEAM)
+    // edge is 180. A painter using the bare bp→px mapper would put it at 200 —
+    // off the block entirely, and one base wide of the truth.
+    expect(cellFor(true).x).toBeCloseTo(BLOCK_WIDTH - PX_PER_BP)
   })
 })
 
@@ -182,29 +182,24 @@ describe('the MAF rows mark, binned cells', () => {
     expect(rects).toHaveLength(2)
     expect(rects[0]!.x).toBeCloseTo(0)
     expect(rects[1]!.x).toBeCloseTo(BIN * PX_PER_BP)
-    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP + SEAM)
+    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP)
   })
 
   test('reversed block: a bin covers its own span, not the one after it', () => {
     const rects = draw(true, N, BIN, TWO_BINS)
     expect(rects).toHaveLength(2)
-    expect(rects[0]!.x).toBeCloseTo(BLOCK_WIDTH - BIN * PX_PER_BP - SEAM)
-    expect(rects[1]!.x).toBeCloseTo(BLOCK_WIDTH - 2 * BIN * PX_PER_BP - SEAM)
-    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP + SEAM)
+    expect(rects[0]!.x).toBeCloseTo(BLOCK_WIDTH - BIN * PX_PER_BP)
+    expect(rects[1]!.x).toBeCloseTo(BLOCK_WIDTH - 2 * BIN * PX_PER_BP)
+    expect(rects[0]!.w).toBeCloseTo(BIN * PX_PER_BP)
   })
 
   test('reversing mirrors the bins about the block, base for base', () => {
     // Not "the same screen span": reversed puts the lowest bp on the RIGHT, so
     // the 8 drawn bases move from the block's left 160px to its right 160px.
-    // Dropping the seam pad, which faces the next bin painted, leaves spans
-    // that are exact mirrors — the strongest statement that no bin drifted.
+    // Exact mirrors are the strongest statement that no bin drifted.
     const spans = (reversed: boolean) =>
       draw(reversed, N, BIN, TWO_BINS)
-        .map(r =>
-          reversed
-            ? ([r.x + SEAM, r.x + r.w] as const)
-            : ([r.x, r.x + r.w - SEAM] as const),
-        )
+        .map(r => [r.x, r.x + r.w] as const)
         .sort((a, b) => a[0] - b[0])
 
     const mirrored = spans(false)
@@ -220,33 +215,29 @@ describe('the MAF rows mark, binned cells', () => {
   test('a trailing partial bin clamps to the block end', () => {
     const rects = draw(false, 6, BIN, 'AAAACC')
     expect(rects).toHaveLength(2)
-    expect(rects[1]!.w).toBeCloseTo(2 * PX_PER_BP + SEAM)
+    expect(rects[1]!.w).toBeCloseTo(2 * PX_PER_BP)
   })
 })
 
-// Same-color neighbours are one rect. The match tone is translucent, so a rect
-// per cell — each padded by the seam — stacked it more than twice deep at
-// sub-pixel cell pitch and the Canvas2D rows band came out darker than the
-// GPU's, which merges runs into one quad.
 describe('the MAF rows mark, runs', () => {
-  test('a run of one color is one rect, padded once', () => {
+  test('a run of one color is one rect', () => {
     const rects = draw(false, 5, 1, 'AAAAA')
     expect(rects).toHaveLength(1)
     expect(rects[0]!.x).toBeCloseTo(0)
-    expect(rects[0]!.w).toBeCloseTo(5 * PX_PER_BP + SEAM)
+    expect(rects[0]!.w).toBeCloseTo(5 * PX_PER_BP)
   })
 
   test('a reversed run spans the same bases from the other end', () => {
     const rects = draw(true, 5, 1, 'AAAAA')
     expect(rects).toHaveLength(1)
-    expect(rects[0]!.x).toBeCloseTo(BLOCK_WIDTH - 5 * PX_PER_BP - SEAM)
-    expect(rects[0]!.w).toBeCloseTo(5 * PX_PER_BP + SEAM)
+    expect(rects[0]!.x).toBeCloseTo(BLOCK_WIDTH - 5 * PX_PER_BP)
+    expect(rects[0]!.w).toBeCloseTo(5 * PX_PER_BP)
   })
 
   test('a color change ends the run', () => {
     const rects = draw(false, 5, 1, 'AACAA')
     expect(rects.map(r => r.x)).toEqual([0, 2 * PX_PER_BP, 3 * PX_PER_BP])
-    expect(rects[0]!.w).toBeCloseTo(2 * PX_PER_BP + SEAM)
+    expect(rects[0]!.w).toBeCloseTo(2 * PX_PER_BP)
   })
 })
 
@@ -298,7 +289,7 @@ test('the mismatches paint over a field fill', () => {
     color: Uint32Array.of(0xff00ff00),
     count: 1,
   }
-  const s = { ...state(1), cellsFill: false }
+  const s = state(1)
   for (const mark of MAF_ROWS_MARKS) {
     mark.paintBlock(ctx, { cells, identity: fill }, block(false), s)
   }
@@ -308,6 +299,53 @@ test('the mismatches paint over a field fill', () => {
   )
   expect(last?.color).not.toBe(painted[0]!.color)
   expect(painted[0]!.w).toBeGreaterThan(BLOCK_WIDTH / 2)
-  // no seam: the base abuts no run, and the GPU draws it its column wide
   expect(last?.w).toBeCloseTo(PX_PER_BP)
+})
+
+test('the cells overlap by the seam only where every base is opaque', () => {
+  const { ctx, rects } = recordingCtx()
+  const cells = buildMafChannels({
+    blocks: regionData(1).blocks,
+    palette,
+    matchColor: palette.matchColor,
+    paints: { mismatches: false, everyBase: true },
+    binBp: 1,
+  })
+  const s = { ...state(1), everyBase: true }
+  MAF_ROW_MARK.paintBlock(ctx, { cells }, block(false), s)
+  expect(rects[0]!.w).toBeCloseTo(PX_PER_BP + GAP_STROKE_OFFSET)
+})
+
+// Mean blueness of the rows band drawn `scale` times as wide; a scale putting
+// every base over whole pixels gives the true ink.
+function mismatchInk(scale: number) {
+  const n = 640
+  const width = 200 * scale
+  const canvas = createCanvas(width, 10)
+  const ctx = canvas.getContext('2d') as unknown as CanvasRenderingContext2D
+  const cells = buildMafChannels({
+    blocks: regionData(n, 'AAAAAAAAAC'.repeat(n / 10)).blocks,
+    palette: { ...palette, colorForBase: { c: 'blue' } },
+    matchColor: 'rgba(0,0,0,0.12)',
+    paints: { mismatches: true, everyBase: false },
+    binBp: 1,
+  })
+  MAF_ROW_MARK.paintBlock(
+    ctx,
+    { cells },
+    { ...block(false), end: START + n, screenEndPx: width },
+    { ...state(1), canvasWidth: width },
+  )
+  const { data } = ctx.getImageData(0, 5, width, 1)
+  let ink = 0
+  for (let i = 0; i < data.length; i += 4) {
+    ink += ((data[i + 2]! - data[i]!) * data[i + 3]!) / 255
+  }
+  return ink / width
+}
+
+test('sub-pixel mismatches among translucent matches paint their true ink', () => {
+  const ratio = mismatchInk(1) / mismatchInk(16)
+  expect(ratio).toBeGreaterThan(0.9)
+  expect(ratio).toBeLessThan(1.1)
 })

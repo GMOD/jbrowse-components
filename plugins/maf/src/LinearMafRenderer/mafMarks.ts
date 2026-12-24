@@ -38,7 +38,7 @@ const cellSpanParams = (s: MafGPURenderState) => ({
   rowHeight: s.rowHeight,
   rowProportion: s.rowProportion,
   minWidthPx: 0,
-  seamPx: GAP_STROKE_OFFSET,
+  seamPx: 0,
   scrollTop: -s.rowsTop,
 })
 
@@ -50,7 +50,6 @@ const cellSpanParams = (s: MafGPURenderState) => ({
 const blockSpanParams = (s: MafGPURenderState) => ({
   ...cellSpanParams(s),
   minWidthPx: 1,
-  seamPx: 0,
 })
 
 /** Where a row's drawn band starts within its slot, on the canvas, and its height. */
@@ -69,11 +68,11 @@ function rowBandPx(s: MafGPURenderState) {
 export const MAF_ROW_MARK = defineMark({
   shape: spanMark,
   channels: (d: MafRowsPayload) => d.cells,
-  // a base painting over a field's fill abuts no run, so a seam would only
-  // widen it past its column on Canvas2D
+  // The match fill is translucent, so a mismatch widened into it shows through
+  // and doubles its ink; only cells that are every one opaque take the seam.
   params: (s: MafGPURenderState) => ({
     ...cellSpanParams(s),
-    seamPx: s.cellsFill ? GAP_STROKE_OFFSET : 0,
+    seamPx: s.everyBase ? GAP_STROKE_OFFSET : 0,
   }),
   band: rowsBand,
 })
@@ -87,7 +86,10 @@ function passOf<C, P>(shape: MarkShape<C, P>, id: string): MarkShape<C, P> {
 const MAF_IDENTITY_MARK = defineMark({
   shape: passOf(spanMark, 'mafIdentity'),
   channels: (d: MafRowsPayload) => d.identity,
-  params: cellSpanParams,
+  params: (s: MafGPURenderState) => ({
+    ...cellSpanParams(s),
+    seamPx: GAP_STROKE_OFFSET,
+  }),
   band: rowsBand,
 })
 

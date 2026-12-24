@@ -301,13 +301,13 @@ describe('identity is a row mark', () => {
     dispose()
   })
 
-  it('tells the painters the cells carry the fill only under a constant', () => {
+  it('tells the painters when every base paints its own color', () => {
     const { display, view } = createMafTestEnvironment().createDisplay()
     seedRegion(display)
     zoomPastBaseLevel(view)
-    expect(display.renderState.cellsFill).toBe(true)
-    display.colorByField('refNameRank')
-    expect(display.renderState.cellsFill).toBe(false)
+    expect(display.renderState.everyBase).toBe(false)
+    display.setBasesField('base')
+    expect(display.renderState.everyBase).toBe(true)
   })
 })
 
