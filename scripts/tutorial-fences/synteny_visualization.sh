@@ -35,6 +35,11 @@ check_strains() {
   [ "$(wc -l <pairs)" = 10 ]
   [ "$(awk '{ print $1 < $2 ? $1 $2 : $2 $1 }' pairs | sort -u | wc -l)" = 10 ]
 
+  # a reader who followed the two-strain steps has K12 loaded already
+  bgzip -k K12.fa
+  samtools faidx K12.fa.gz
+  jbrowse add-assembly K12.fa.gz --name K12 --load copy
+
   run_fence 'jbrowse add-assembly'
   run_fence 'jbrowse sort-gff'
   node -e '

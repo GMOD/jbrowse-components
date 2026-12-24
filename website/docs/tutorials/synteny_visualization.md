@@ -86,7 +86,8 @@ minimap2 -c -x asm20 --eqx K12.fa IAI39.fa > K12_vs_IAI39.paf
 ## Load the assemblies and the alignment
 
 Each FASTA becomes an assembly. JBrowse reads a bgzipped copy with its index
-files beside it, and the sequence names have to be the ones in the PAF:
+files beside it, and the sequence names have to be the ones in the PAF. Do this
+for K-12, then the same for IAI39:
 
 ```bash
 # -k keeps the plain FASTA, which a later step reads
@@ -163,10 +164,11 @@ uninverted sequence on both sides, so we open that one next.
 ## Open one inversion with its genes
 
 Drag a box over the inversion and choose **Linear synteny view** from the menu
-that appears. Then turn on the gene track in each row, and pick **Color by →
-Attribute...** in its menu with `gene` as the field to give each gene symbol one
-color in both strains. Hundreds of genes fit in this window, so the session
-below colors four of them, by naming them in the color scale's `domain`:
+that appears. Then turn on the gene track in each row
+([loading your own](#open-the-shiga-toxin-island) comes later), and pick **Color
+by → Attribute...** in its menu with `gene` as the field to give each gene
+symbol one color in both strains. Hundreds of genes fit in this window, so the
+session below colors four of them, by naming them in the color scale's `domain`:
 
 ```json session config=https://jbrowse.org/demos/ecoli_pangenome/config.json
 {
@@ -259,7 +261,8 @@ The assemblies keep the plain names, so load each strain's own FASTA as before:
 for strain in K12 Sakai CFT073 NCTC86 IAI39; do
   bgzip -f "$strain.fa"
   samtools faidx "$strain.fa.gz"   # writes the .fai and .gzi JBrowse needs
-  jbrowse add-assembly "$strain.fa.gz" --name "$strain" --load copy
+  # --force: replace K12 and IAI39 if you loaded them above
+  jbrowse add-assembly "$strain.fa.gz" --name "$strain" --load copy --force
 done
 ```
 
@@ -312,12 +315,12 @@ and click **Launch**. As a session:
 }
 ```
 
-<Figure caption="Five E. coli strains stacked from one all-vs-all PAF. White gaps are DNA one of two neighbouring strains lacks." src="/img/multiway_synteny/ecoli_pangenome.png" />
+<Figure caption="Five E. coli strains stacked from one all-vs-all PAF. White gaps have no long alignment between the two neighbouring strains." src="/img/multiway_synteny/ecoli_pangenome.png" />
 
 To stack the strains at one locus, open the same track in a linear genome view
 of any strain, drag across the scale bar and choose **Launch → Linear synteny
-view**. The dialog lists the strains that align there, and its arrows set their
-order:
+view...**. The dialog lists the strains that align there, and its arrows set
+their order:
 
 <Video src="/media/synteny/allvsall_launch_from_selection.mp4" caption="One locus selected on K-12, IAI39 moved up under it in the dialog, and the five-strain stack that opens." />
 
@@ -349,7 +352,7 @@ done
 Open a third view, of K-12 over Sakai, which are the two strains **Add → Linear
 synteny view** starts with ticked. Turn on the gene track in both rows, and type
 `chr:1,026,000-1,146,000` into the K-12 row's location box and
-`chr:1,205,000-1,325,000` into the Sakai row's. The gap between the two ribbons
+`chr:1,205,000-1,325,000` into the Sakai row's. The gap in the ribbons on Sakai
 holds _stx2A_ and _stx2B_, the subunits of a Shiga toxin, on one of the Sakai
 prophages (viruses integrated in the chromosome) that
 [Hayashi et al. (2001)](https://doi.org/10.1093/dnares/8.1.11) found absent from
