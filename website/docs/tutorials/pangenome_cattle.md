@@ -201,8 +201,8 @@ the calf on the same axis. Where each falls short is said in its step.
 ### Phase the panel's haplotypes around POLLED
 
 The panel is 306 animals from the Swiss Comparative Bovine Resequencing panels:
-every Pc or Pf carrier, and ten non-carriers per breed. Calling SNPs jointly
-over the 2 Mb around the locus gives one multi-sample VCF:
+every Pc or Pf carrier, and up to ten non-carriers per breed. Calling SNPs
+jointly over the 2 Mb around the locus gives one multi-sample VCF:
 
 <!-- from: scripts/build_bovine_polled_reads.sh -->
 
@@ -545,8 +545,8 @@ along the reference's path and pins each gene's name beside it.
 The callset has a genotype for each assembly but the reference, one record per
 bubble ([Deconstruct the callset](#deconstruct-the-callset)). Its sample names
 are the three-letter codes on each assembly's path, and the sample table's first
-column has to match them. On a mismatch JBrowse leaves the row unlabelled and
-raises no error:
+column has to match them. JBrowse leaves out a sample the table doesn't list,
+with a warning on the track, and draws no rows if none match:
 
 ```text
 name	breed	lineage
@@ -865,17 +865,19 @@ builds the POLLED files. It:
   downloads
 - calls Pc and Pf per animal from the reads crossing each allele's junctions,
   and copy number from depth
-- phases the carriers and ten non-carriers per breed with Beagle, and writes the
-  haplotypes at the chip's markers and at every SNP
+- phases the carriers and up to ten non-carriers per breed with Beagle, and
+  writes the haplotypes at the chip's markers and at every SNP
 - streams the two Nanopore trios past the locus, keeps the hits, realigns them
   and prints each animal's depth over the segment
 
-The trio step streams whole Nanopore runs and takes hours; `STEPS` picks steps
-(`STEPS=long`) and `SAMPLES` animals (`SAMPLES="HF964 HF962"`).
+The trio step streams whole Nanopore runs and takes hours. `STEPS` picks steps
+(`STEPS=long`) and `SAMPLES` animals (`SAMPLES="HF964 HF962"`). `LONG_PARTIAL=1`
+keeps the reads before a stream's error, as HF963's needs;[^hf963] without it
+the build stops there.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_bovine_polled_reads.sh
-bash build_bovine_polled_reads.sh   # writes ./bovine_polled_reads
+LONG_PARTIAL=1 bash build_bovine_polled_reads.sh   # writes ./bovine_polled_reads
 ```
 
 A [README.txt](https://jbrowse.org/demos/bovine_pangenome/README.txt) beside the
