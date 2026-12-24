@@ -55,7 +55,6 @@ Align bisulfite or EM-seq reads into a BAM, color them by CpG, CHG and CHH methy
 
 Page: https://jbrowse.org/jb2/docs/tutorials/bisulfite/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1.rmsk.bb
 - https://jbrowse.org/code/jb2/main/test_data/arabidopsis_methylation/config_emseq_bisulfite.json
 - https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.json
 
@@ -87,13 +86,17 @@ Follow a three-chromosome rearrangement across a breakpoint split view, then ali
 
 Page: https://jbrowse.org/jb2/docs/tutorials/cancer_sv/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
 - https://jbrowse.org/demos/cancer_sv/COLO829.somatic-sv.vcf.gz
 - https://jbrowse.org/demos/cancer_sv/COLO829BL_normal.multihop.bam
+- https://jbrowse.org/demos/cancer_sv/COLO829_tumor.coverage.bw
 - https://jbrowse.org/demos/cancer_sv/COLO829_tumor.ht.multihop.bam
 - https://jbrowse.org/demos/cancer_sv/config.json
+- https://jbrowse.org/demos/cancer_sv/der3_RARB.derivative.fa.gz
+- https://jbrowse.org/demos/cancer_sv/der3_RARB.derivative_segments.bed.gz
+- https://jbrowse.org/demos/cancer_sv/der3_RARB.reads_vs_derivative.bam
 - https://jbrowse.org/demos/cancer_sv/truthset_somaticSVs_COLO829_hg38lifted.vcf
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
+- https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz.csi
 - https://ont-open-data.s3.amazonaws.com/colo829_2024.03/basecalls/colo829bl/sup/PAU59807.d052sup4305mCG_5hmCGvHg38.bam
@@ -102,7 +105,6 @@ Page: https://jbrowse.org/jb2/docs/tutorials/cancer_sv/
 - https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829/qc/coverage/COLO829_tumor.regions.bed.gz
 - https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829_tumor.ht.cram
 - https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta
-- https://zenodo.org/api/records/4716169/files/truthset_somaticSVs_COLO829_hg38lifted.vcf
 
 ## ChIP-seq, ATAC-seq and CUT&RUN signal and peaks
 
@@ -152,8 +154,10 @@ Read a tumor's losses, gains and copy-neutral loss of heterozygosity from read d
 
 Page: https://jbrowse.org/jb2/docs/tutorials/cnv_cgiab/
 
+- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3.bam
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Wakhan-CNA_20240308/vcf_inputs/merge_output_tumor.vcf.gz
 - https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/PacBio_Revio_20240125/pacbio-wgs-wdl_germline_20240206/HG008-N-P.GRCh38.deepvariant.phased.vcf.gz
+- https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz
 - https://jbrowse.org/demos/cgiab/GRCh38_GIABv3.fa.gz
 - https://jbrowse.org/demos/cgiab/HG008-N-P_PacBio-HiFi-Revio_35x.demo_slices.bam
 - https://jbrowse.org/demos/cgiab/HG008-T.hificnv.depth.bw
@@ -329,10 +333,10 @@ Triage a fusion caller's short-read calls against long RNA reads from the same c
 
 Page: https://jbrowse.org/jb2/docs/tutorials/k562_fusions/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
 - https://jbrowse.org/demos/cancer_sv/K562.star-fusion.tsv
 - https://jbrowse.org/demos/cancer_sv/config.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
+- https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz.csi
 - https://www.encodeproject.org/files/ENCFF092NLB/@@download/ENCFF092NLB.bam
@@ -358,6 +362,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/ld_human/
 - https://jbrowse.org/demos/popgen/lct_1kg38_chr2_6pop.vcf.gz
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://jbrowse.org/ucsc/anoGam3/anoGam3.chrom.sizes
+- https://jbrowse.org/ucsc/anoGam3/anoGam3.sequence_report.tsv
 - https://jbrowse.org/ucsc/anoGam3/config.json
 - https://jbrowse.org/ucsc/hg38/config.json
 - https://jbrowse.org/ucsc/hg38/ncbiRefSeqCurated.gff.gz
@@ -483,7 +488,9 @@ Join annotations that share gene ids into one synteny track, and see which of 27
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_arabidopsis_genes/
 
+- https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_$id.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_10024.gff.gz
+- https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6069.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6909.gff.gz
 - https://1001genomes.org/data/1001Gp/27genomes/releases/current/annotations/genes_v05_6966.gff.gz
 - https://jbrowse.org/demos/arabidopsis_pangenes/config.json
@@ -497,8 +504,8 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cactus/
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/ecoli_pangenome.json
 - https://jbrowse.org/demos/ecoli_pangenome/K12.fa.gz
 - https://jbrowse.org/demos/ecoli_pangenome/K12.gff.gz
+- https://jbrowse.org/demos/ecoli_pangenome/cactus/ecoli_cactus_ava.pif.gz
 - https://jbrowse.org/demos/ecoli_pangenome/config.json
-- https://jbrowse.org/demos/ecoli_pangenome/ecoli_cactus_ava.pif.gz
 
 ## Cattle pangenome: find why a calf grew horns
 
@@ -533,6 +540,7 @@ Check a panel of assemblies, build a graph of their structural variants with min
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
 - https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
+- https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_celegans.json
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
@@ -550,6 +558,7 @@ Count the copies of AMY2B in dog, wolf and dingo assemblies from the genes found
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 
+- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.fa.gz
 - https://jbrowse.org/demos/gene_rows/dog/config.json
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 
@@ -591,6 +600,9 @@ Stack strain assemblies at Nnt, where the mm39 reference lacks five exons, to te
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
+- https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz
+- https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz
+- https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz
 - https://jbrowse.org/demos/gene_rows/mouse/config.json
 - https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz
 
@@ -643,6 +655,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_tomato/
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb
 - https://jbrowse.org/code/jb2/main/test_data/tomato_sv_loci/config.json
 - https://jbrowse.org/demos/gene_rows/tomato/config.json
+- https://jbrowse.org/demos/tomato/SL4.0.fa.gz
 - https://jbrowse.org/demos/tomato/config.json
 - https://jbrowse.org/demos/tomato/depth/BGV006454.bw
 - https://jbrowse.org/demos/tomato/lin360_sweeps.bed
@@ -656,8 +669,6 @@ Read k-mer depth copy number for every individual in the 1000 Genomes panel, and
 
 Page: https://jbrowse.org/jb2/docs/tutorials/population_cnv/
 
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram
 - https://jbrowse.org/code/jb2/main/test_data/1000g_cnv/config.json
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram
@@ -698,6 +709,7 @@ Stack the great apes, a gibbon and a macaque under a human locus by joining thei
 Page: https://jbrowse.org/jb2/docs/tutorials/primate_orthologs_synteny/
 
 - https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit
+- https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb
 - https://jbrowse.org/demos/ecoli_orthologs/config.json
 - https://jbrowse.org/demos/primate_orthologs/config.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
@@ -827,10 +839,13 @@ Page: https://jbrowse.org/jb2/docs/tutorials/sv_multisamples/
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240114/HG00096.final.cram
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240115/HG00097.final.cram
 - https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240129/HG00113.final.cram
+- https://1000genomes.s3.amazonaws.com/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa
 - https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20210124.SV_Illumina_Integration/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz
 - https://jbrowse.org/code/jb2/main/test_data/1000g_cnv/config.json
 - https://jbrowse.org/demos/1000g/1KGP_3202.Illumina_ensemble_callset.freeze_V1.vcf.gz
 - https://jbrowse.org/demos/1000g/config.json
+- https://jbrowse.org/demos/1000g_slices/HG00096.chr1_RHD.cram
+- https://jbrowse.org/demos/1000g_slices/HG00097.chr1_RHD.cram
 - https://jbrowse.org/demos/1000g_slices/HG00113.chr1_RHD.cram
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 - https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz
@@ -904,7 +919,6 @@ Compare two stop codons near the end of BRCA2, one pathogenic and one benign, ag
 
 Page: https://jbrowse.org/jb2/docs/tutorials/variant_interpretation/
 
-- https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
 - https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb
 - https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram

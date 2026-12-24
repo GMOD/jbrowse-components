@@ -172,17 +172,8 @@ gene names in your own file:
 npx @jbrowse/cli@next text-index --file genes.gff3.gz --fileId genes --out .
 ```
 
-The track then names the index:
-
-```js
-const tracks = [
-  {
-    trackId: 'genes',
-    uri: 'genes.gff3.gz',
-    textSearch: { adapter: { uri: 'trix/genes.gff3.gz.ix' } },
-  },
-]
-```
+Then add the index to the track with `trackId` `genes`, as in the example above:
+`textSearch: { adapter: { uri: 'trix/genes.gff3.gz.ix' } }`.
 
 ## Use the component in a React app
 

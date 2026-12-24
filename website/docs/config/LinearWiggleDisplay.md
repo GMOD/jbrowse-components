@@ -12,8 +12,8 @@ for one source or many; `rows: 'source'` draws each source in a separate row.
 
 Per-source metadata (a `name`, `color` and `group` for each) is preloaded on
 the *adapter* rather than here — see `MultiWiggleAdapter`'s `subadapters`
-slot, where `group` drives the sidebar clustering tree and `color` sets each
-source's line or fill.
+slot, where `group` adds a "Rows by group" layout to the Plot type menu and
+`color` sets each source's line or fill.
 
 These are display-level slots: set them inside a track's `displays` to
 change its defaults (setting them at the track top level has no effect).
