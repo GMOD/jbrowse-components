@@ -1,6 +1,6 @@
 ---
 name: small-fixes-in-the-mark-grammar
-description: "Value-reading faults in mark transforms and jexl colors: a dotted filter hides every row after flatten or mate, a numeric facet field turns to text, a missing field fails the layer under alpha, randomColor paints numbers alike, mate and aggregate grouping rules."
+description: "Value-reading faults in mark transforms and jexl colors: a dotted filter hides every row after flatten or mate, a missing field fails the layer under alpha, randomColor paints numbers alike, mate and aggregate grouping rules."
 ---
 
 # Small fixes in the mark grammar
@@ -16,15 +16,6 @@ A mark `filter` on `INFO.AF>=0.1` after `flatten` of `samples`, or on
 path. In `predicateLane` (`featureTransforms.ts`), read a dotted or `jexl:`
 field with `fieldReader(field, jexl)` over `table.row(i)` and drop the two
 special branches.
-
-## A numeric facet field turns into text after `coverage` or `aggregate`
-
-With `facet: 'strand'`, a `coverage` and a formula testing `feature.strand ==
--1`, both sections come out positive, so a mirrored plot is silently wrong;
-`feature.HP + 1` likewise gives nothing. Reproduced with a test. In
-`SectionTable.own` (`featureTransforms.ts`), answer the section's first raw
-value whenever `values` exists, keeping the label path for category columns, and
-change the expectation of `'1'` and `'2'` in `featureTransforms.test.ts`.
 
 ## One feature missing a field fails the layer under `alpha`
 
@@ -61,6 +52,10 @@ two groups, where the facet and color key see one. Reproduced with a test. In
 `groupKey` (`stepTables.ts`), return `undefined` when `isMissing(value)`, use
 `valueText` for longer lists, route `''` through it in `groupRows`, and keep `1`
 and `'1'` apart as the config docs state.
+
+An `aggregate` also joins a list it groups by into text, so with
+`groupby: ['FILTER']` a later `oneOf: ['s50']` finds nothing on a record holding
+`['q10', 's50']`, where the same filter ahead of it matches.
 
 ## Unused color code beside a second packed layout
 

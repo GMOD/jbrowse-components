@@ -151,7 +151,7 @@ test('a number lane keys its no-value and not-a-number rows only where they show
         scale: {
           kind: 'threshold',
           field: 'score',
-          domain: ['5'],
+          domain: [5],
           missing: true,
           notNumber: true,
         },

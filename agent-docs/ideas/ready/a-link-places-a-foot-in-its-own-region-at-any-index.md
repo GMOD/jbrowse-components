@@ -8,9 +8,8 @@ description: In a view of more than 256 displayed regions, a link arc in region 
 `linkMark.slang` places the far foot through `regionTable[x2Region]`, which holds
 `LINK_MAX_REGIONS` (256) entries, so in a view of more regions a pair whose far
 foot is in its OWN region 256 or later draws a stem. `linkMark.ts` repeats the
-test in `placeCurve` and `reachesX`; `connectorMark.slang` hides the connector,
-while its twin `placeConnector` has no test, so Canvas2D and hits disagree with
-the GPU. Reached by a draft assembly shown whole and a search for a late
+test in `placeCurve` and `reachesX`; `connectorMark.slang` and its twin
+`placeConnector` both hide the connector. Reached by a draft assembly shown whole and a search for a late
 scaffold (ADR-170, ADR-222).
 
 Window the table on the drawing block: `viewRegionUniforms` gains a base near the

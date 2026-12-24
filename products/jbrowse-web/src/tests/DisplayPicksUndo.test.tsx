@@ -9,7 +9,8 @@ import {
 } from './util.tsx'
 
 import type { WebRootModel } from '../rootModel/rootModel.ts'
-import type { LinearManhattanDisplayModel } from '@jbrowse/plugin-gwas'
+import type { Instance } from '@jbrowse/mobx-state-tree'
+import type { LinearManhattanDisplayStateModel } from '@jbrowse/plugin-gwas'
 import type { LinearMarkDisplayModel } from '@jbrowse/plugin-marks/LinearMarkDisplay/stateModel'
 
 setup()
@@ -84,7 +85,7 @@ test('the index SNP a Manhattan plot picks is part of the step that opened it', 
   fireEvent.click(await findByTestId(hts('volvox_gwas'), {}, delay))
   await waitFor(() => {
     const display = view.tracks[0]?.displays[0] as
-      LinearManhattanDisplayModel | undefined
+      Instance<LinearManhattanDisplayStateModel> | undefined
     expect(display?.indexSnp).toBeDefined()
   }, delay)
   await sleep(RECORDED_MS)
