@@ -73,9 +73,8 @@ export default class SplitVcfTabixAdapter extends BaseFeatureDataAdapter<SplitVc
     const derived =
       'uri' in vcfGzLocation
         ? {
-            locationType: 'UriLocation' as const,
+            ...vcfGzLocation,
             uri: withSuffix(vcfGzLocation.uri, indexSuffix(indexType)),
-            baseUri: vcfGzLocation.baseUri,
           }
         : undefined
     const indexLocation = named ?? derived
