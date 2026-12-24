@@ -29,6 +29,8 @@ crypto. Not release-blocking.
   `findAppropriateInternetAccount` also calls `createEphemeralInternetAccount`,
   for a shared session naming a `<TypeName>-<rest>` id, and the URL-prefix
   branch of `uriMatchesDomains` is a documented feature, so neither dies here.
+  The retry has two callers, `RpcManager.runOnDriver` and the assembly load
+  (whose adapters run on the main thread), both through `rpc/ensureAuthFor.ts`.
 
 ## Apollo3 decides what can break
 

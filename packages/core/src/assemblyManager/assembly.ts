@@ -9,6 +9,7 @@ import {
 } from 'mobx'
 
 import { readConfObject } from '../configuration/index.ts'
+import { ensureAuthFor } from '../rpc/ensureAuthFor.ts'
 import {
   createStatusFanOut,
   createStatusWindow,
@@ -480,8 +481,8 @@ export class Assembly {
       // both regions and aliases, it just doesn't need them to arrive in
       // order. Any one of them failing fails the load, except a cytoband file
       // that cannot be read (see getCytobands).
-      const [regions, refNameAliasCollection, cytobands, geneticCodes] =
-        await Promise.all([
+      const loadFiles = () =>
+        Promise.all([
           getAssemblyRegions({
             config: conf.sequence.adapter,
             pluginManager: this.pluginManager,
@@ -503,6 +504,13 @@ export class Assembly {
             opts: optsFor(),
           }),
         ])
+      const [regions, refNameAliasCollection, cytobands, geneticCodes] =
+        await loadFiles().catch((e: unknown) => {
+          if (ensureAuthFor(e, this.pluginManager)) {
+            return loadFiles()
+          }
+          throw e
+        })
 
       for (const r of regions) {
         checkRefName(r.refName)
