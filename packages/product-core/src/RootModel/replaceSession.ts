@@ -1,6 +1,7 @@
 import { scheduleDetachedDestroy } from '@jbrowse/core/util'
 import { detach } from '@jbrowse/mobx-state-tree'
 
+import { openAuthoredLayout, takeAuthoredLayout } from '../authoredLayout.ts'
 import { dropMalformedViews } from '../dropMalformedViews.ts'
 import { fitSessionViews } from '../fitSessionViews.ts'
 import {
@@ -21,9 +22,11 @@ import type { IAnyStateTreeNode, IAnyType } from '@jbrowse/mobx-state-tree'
 
 /**
  * A session snapshot made loadable by this build: its views in the shape this
- * session holds them (`fitSessionViews`), retired display types remapped, and nodes whose pluggable type no plugin registers dropped. The
- * drop has to happen before the assignment, because such a type is a union
- * failure that fails the whole session.
+ * session holds them (`fitSessionViews`), a hand-written layout set aside
+ * (`takeAuthoredLayout`), retired display types remapped, and nodes whose
+ * pluggable type no plugin registers dropped. The drop has to happen before the
+ * assignment, because such a type is a union failure that fails the whole
+ * session.
  */
 export function prepareSessionSnapshot(
   snapshot: Record<string, unknown>,
@@ -31,14 +34,16 @@ export function prepareSessionSnapshot(
   sessionModelType: IAnyType,
 ) {
   const fitted = fitSessionViews(snapshot, sessionModelType)
-  pluginManager.assertSessionTypesLoaded(fitted.snapshot)
+  const taken = takeAuthoredLayout(fitted.snapshot)
+  pluginManager.assertSessionTypesLoaded(taken.snapshot)
   return {
     ...pruneUnbuildableNodes(
-      migrateSessionSnapshot(fitted.snapshot, pluginManager),
+      migrateSessionSnapshot(taken.snapshot, pluginManager),
       pluginManager,
       sessionModelType,
     ),
     leftOut: fitted.message,
+    authoredLayout: taken.authoredLayout,
   }
 }
 
@@ -112,6 +117,9 @@ export function replaceSession({
     const session = assignLoadable()
     if (session && prepared) {
       reportDroppedNodes(session, prepared)
+      if (prepared.authoredLayout) {
+        openAuthoredLayout(session, prepared.authoredLayout)
+      }
     }
   } catch (error) {
     // the one path where the old session goes on being the live one, so no

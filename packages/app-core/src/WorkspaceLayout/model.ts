@@ -2,6 +2,7 @@ import { createElementId } from '@jbrowse/core/util/types/mst'
 import { addDisposer, cast, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
+import { arrangeAuthoredLayout } from './arrangeAuthoredLayout.ts'
 import {
   resolveLayoutSpec,
   tileLayoutSpec,
@@ -561,6 +562,21 @@ export function WorkspaceLayoutMixin() {
         },
       }))
       .actions(self => ({
+        /**
+         * #action
+         * Arrange the session as a `layout` written in a session spec's shape
+         * states, as a config's `defaultSession` may. `viewIds[i]` is what the
+         * document's i-th view was given for ids; one that did not open is left
+         * out of the arrangement.
+         */
+        arrangeAuthoredLayout(layout: LayoutSpecNode, viewIds: string[][]) {
+          const open = new Set(sessionViewIds(self))
+          arrangeAuthoredLayout(
+            self,
+            layout,
+            viewIds.map(ids => ids.filter(id => open.has(id))),
+          )
+        },
         afterAttach() {
           addDisposer(
             self,

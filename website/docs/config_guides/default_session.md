@@ -40,6 +40,31 @@ the config's `tracks` array already showing:
   `{ "trackId": "volvox_genes", "height": 200 }` opens the track at that height,
   and any slot the display defines works there.
 
+## Arranging several views
+
+Views stack down the page. A `layout` beside them arranges them into panels, by
+their positions in `views`, in the same shape a session spec takes
+([](/docs/urlparams#tiled-views--workspaces)):
+
+```json
+{
+  "defaultSession": {
+    "name": "Two loci",
+    "views": [
+      { "type": "LinearGenomeView", "assembly": "volvox", "loc": "ctgA" },
+      { "type": "LinearGenomeView", "assembly": "volvox", "loc": "ctgB" }
+    ],
+    "layout": {
+      "direction": "horizontal",
+      "children": [
+        { "views": [0], "size": 70 },
+        { "views": [1], "size": 30 }
+      ]
+    }
+  }
+}
+```
+
 ## Referencing tracks by trackId
 
 A view's `tracks` names `trackId`s from the top-level `tracks` array; the

@@ -1759,6 +1759,36 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
     temporaryAssemblies: { type: 'array', items: ref('Assembly') },
     sessionConnections: { type: 'array', items: ref('Connection') },
   }
+  const sessionStateProperties = Object.fromEntries(
+    Object.entries(unwrap(deps.sessionModel).type.properties ?? {}).map(
+      ([k, v]) => [k, SESSION_OVERRIDES[k] ?? mstSchema(v, 4)],
+    ),
+  )
+  defs.SessionLayout = {
+    title: 'SessionLayout',
+    description:
+      "How a session's views are arranged: a leaf stacks `views`, and a container divides its space among `children` along `direction`.",
+    type: 'object',
+    properties: {
+      views: {
+        type: 'array',
+        description:
+          "Each view by its index in the session's `views`, or by its `id`.",
+        items: { anyOf: [{ type: 'integer' }, { type: 'string' }] },
+      },
+      direction: { enum: ['horizontal', 'vertical', 'tabs'] },
+      children: { type: 'array', items: ref('SessionLayout') },
+      size: {
+        type: 'number',
+        description: "The share of the parent's space, as a percentage.",
+      },
+    },
+    additionalProperties: false,
+  }
+  const savedLayouts = sessionStateProperties.layout?.anyOf
+  if (!Array.isArray(savedLayouts)) {
+    throw new Error('the session model has no union of saved layout nodes')
+  }
   const sessionProperties = {
     ...Object.fromEntries(
       LEGACY_SESSION_KEYS.map(key => [
@@ -1770,11 +1800,8 @@ export function buildConfigJsonSchema(deps: Deps): JsonSchema {
         },
       ]),
     ),
-    ...Object.fromEntries(
-      Object.entries(unwrap(deps.sessionModel).type.properties ?? {}).map(
-        ([k, v]) => [k, SESSION_OVERRIDES[k] ?? mstSchema(v, 4)],
-      ),
-    ),
+    ...sessionStateProperties,
+    layout: { anyOf: [ref('SessionLayout'), ...savedLayouts] },
   }
   defs.Session = {
     title: 'Session',

@@ -9,24 +9,12 @@ import {
 import { isAlive, isStateTreeNode } from '@jbrowse/mobx-state-tree'
 import { when } from 'mobx'
 
-import type { LayoutSpecNode } from '../WorkspaceLayout/spec.ts'
+import { arrangeAuthoredLayout } from '../WorkspaceLayout/arrangeAuthoredLayout.ts'
+
 import type { LayoutNode, ViewSpec } from './types.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
-
-// A spec `layout` needs `layoutViews`, which a session composing
-// WorkspaceLayoutMixin and MultipleViewsSessionMixin has and an embedded
-// product's does not. It is looked up behind an `in` guard, so renaming it
-// without renaming it here makes every spec layout silently decline rather than
-// fail to compile; see app-core/src/WorkspaceLayout/CLAUDE.md.
-function hasLayoutViews(
-  session: AbstractSessionModel,
-): session is AbstractSessionModel & {
-  layoutViews: (spec: LayoutSpecNode) => string[]
-} {
-  return 'layoutViews' in session
-}
 
 // A spec `sessionConnections` needs a session that can both register a
 // connection config and instantiate it. Declared here rather than reused from
@@ -119,122 +107,6 @@ async function whenConnectionsSettle(
     () => gone() || session.connectionInstances.every(conn => !conn.loading),
   )
   return !gone()
-}
-
-// Resolve a spec layout's view indexes to ids before `applyLayoutSpec` counts
-// them into `session.views`, which is a different list: a spec index names a
-// spec entry, and `createdViewIds[i]` is EVERY view the i-th entry created, in
-// creation order. A connected ProteinView creates its genome view and then
-// itself, and the index names both — stacked in one cell — where recording one
-// id per entry left the structure unaddressable, in no cell, and the panel
-// naming it empty. A string is a view id and passes through; a reference that
-// resolves to nothing is dropped here after `unresolvedLayoutRefs` reported it.
-function convertLayoutNode(
-  node: LayoutNode,
-  createdViewIds: string[][],
-  knownIds: Set<string>,
-  pinnedIds: Set<string>,
-): LayoutSpecNode {
-  const { views, children, ...rest } = node
-  return {
-    ...rest,
-    ...(views === undefined
-      ? {}
-      : {
-          views: Array.isArray(views)
-            ? views.flatMap(ref =>
-                typeof ref === 'number'
-                  ? (createdViewIds[ref] ?? []).filter(id => !pinnedIds.has(id))
-                  : knownIds.has(ref)
-                    ? [ref]
-                    : [],
-              )
-            : views,
-        }),
-    ...(children === undefined
-      ? {}
-      : {
-          children: Array.isArray(children)
-            ? children.map(child =>
-                convertLayoutNode(child, createdViewIds, knownIds, pinnedIds),
-              )
-            : children,
-        }),
-  }
-}
-
-// An index names every view its entry created, so the entry that opens a genome
-// view beside its own puts BOTH in the cell naming it — which is the point, and
-// is wrong the moment another cell names one of them by id. `{views:[0]}` next
-// to `{views:['structure']}` is the obvious spelling of "genome left, structure
-// right", and expanding the index blind seats the structure in both cells: two
-// React trees and two GPU contexts for one model, which `resolveLayoutSpec` now
-// refuses outright. An id stated by hand is the more specific statement, so it
-// wins its view and the index gives it up.
-function pinnedLayoutIds(node: LayoutNode, knownIds: Set<string>): string[] {
-  return [
-    ...(Array.isArray(node.views)
-      ? node.views.filter(
-          (ref): ref is string => typeof ref === 'string' && knownIds.has(ref),
-        )
-      : []),
-    ...(Array.isArray(node.children)
-      ? node.children.flatMap(child => pinnedLayoutIds(child, knownIds))
-      : []),
-  ]
-}
-
-// A layout index is a position in the spec's `views` array, so one past the end
-// (or negative) is an authoring slip that would otherwise silently drop that
-// view from the layout, or, if every reference in a panel is bad, leave an
-// empty panel with no clue why. An id names a view pinned with the spec's `id`
-// key, so one nothing created is the same slip.
-function unresolvedLayoutRefs(
-  node: LayoutNode,
-  viewCount: number,
-  knownIds: Set<string>,
-): (number | string)[] {
-  // Array-guarded rather than `?.`: a hand-written `views: 0` is non-nullish,
-  // so `?.` does not short-circuit and `(0).filter` threw a raw TypeError out
-  // of this validator — past `resolveLayoutSpec`, which has a real message for
-  // that exact slip and never got to say it.
-  return [
-    ...(Array.isArray(node.views)
-      ? node.views.filter(ref =>
-          typeof ref === 'number'
-            ? ref < 0 || ref >= viewCount
-            : !knownIds.has(ref),
-        )
-      : []),
-    ...(Array.isArray(node.children)
-      ? node.children.flatMap(child =>
-          unresolvedLayoutRefs(child, viewCount, knownIds),
-        )
-      : []),
-  ]
-}
-
-// A `tabs` node shares one cell between its children, so a `size` on one of
-// them describes nothing; it is the only stated size the layout drops.
-function unsizeableLayoutNodes(layout: LayoutNode): boolean {
-  const children = Array.isArray(layout.children) ? layout.children : []
-  const sizedTabsChild =
-    layout.direction === 'tabs' && children.some(c => c.size !== undefined)
-  return sizedTabsChild || children.some(unsizeableLayoutNodes)
-}
-
-// The other statement a `tabs` node cannot take literally, and the one that
-// used to fail silently rather than partially: a tab holds a FLAT stack of
-// views, so a container child has no split to become. Containers nest
-// arbitrarily deep everywhere else — the docs say so — which is what makes one
-// here easy to write. Its views are flattened into a single tab now; they used
-// to be dropped from the layout, after which homing swept them into whichever
-// tab happened to be showing, so the arrangement was wrong with nothing said.
-function flattenedTabsContainers(layout: LayoutNode): boolean {
-  const children = Array.isArray(layout.children) ? layout.children : []
-  const nestedTabsChild =
-    layout.direction === 'tabs' && children.some(c => c.children !== undefined)
-  return nestedTabsChild || children.some(flattenedTabsContainers)
 }
 
 function unknownViewTypesMessage(types: string[]) {
@@ -582,57 +454,7 @@ export async function loadSessionSpec(
     }
 
     if (layout && session) {
-      const knownIds = new Set(createdViewIds.flat())
-      const bad = unresolvedLayoutRefs(layout, views.length, knownIds)
-      const badIndices = bad.filter(ref => typeof ref === 'number')
-      const badIds = bad.filter(ref => typeof ref === 'string')
-      if (badIndices.length) {
-        session.notifyError(
-          `Session spec layout references view index ${badIndices.join(', ')}, but the spec has ${views.length} view(s).`,
-        )
-      }
-      if (badIds.length) {
-        session.notifyError(
-          `Session spec layout references view id ${badIds.map(id => `"${id}"`).join(', ')}, but no view in the spec has that id (a view's "id" key pins it).`,
-        )
-      }
-      if (unsizeableLayoutNodes(layout)) {
-        session.notify(
-          'Session spec layout: a "tabs" node shares one cell between its children rather than dividing the space, so the "size" on them was ignored. The rest of the layout is unaffected.',
-          'info',
-        )
-      }
-      if (flattenedTabsContainers(layout)) {
-        session.notify(
-          'Session spec layout: a "tabs" node gives each child one tab, and a tab holds a flat stack of views — so a container inside one was flattened into a single tab rather than splitting it. The rest of the layout is unaffected.',
-          'info',
-        )
-      }
-      if (hasLayoutViews(session)) {
-        // Its own try/catch, the same reasoning as the per-view one above: the
-        // resolver throws for a layout it will not arrange, and this is the
-        // LAST thing the spec does — so an unarrangeable layout used to take
-        // the whole load's catch and report itself as the session's error. The
-        // layout is one statement in the spec; losing it should cost the spec
-        // its layout and nothing else.
-        try {
-          session.layoutViews(
-            convertLayoutNode(
-              layout,
-              createdViewIds,
-              knownIds,
-              new Set(pinnedLayoutIds(layout, knownIds)),
-            ),
-          )
-        } catch (e) {
-          console.error(e)
-          session.notifyError(`Session spec layout: ${e}`, e)
-        }
-      } else {
-        session.notifyError(
-          'Session spec has a "layout", but this application does not support workspace layouts',
-        )
-      }
+      arrangeAuthoredLayout(session, layout, createdViewIds)
     }
   } catch (e) {
     console.error(e)

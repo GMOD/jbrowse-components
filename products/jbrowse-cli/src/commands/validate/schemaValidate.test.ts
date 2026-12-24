@@ -983,6 +983,49 @@ describe('the schema', () => {
       },
     )
 
+    it.each([
+      [
+        'the shape a session spec takes',
+        {
+          direction: 'horizontal',
+          children: [
+            { views: [0], size: 70 },
+            { direction: 'tabs', children: [{ views: ['pinned'] }] },
+          ],
+        },
+        [],
+      ],
+      [
+        'the tree a saved session holds',
+        {
+          id: 'b',
+          direction: 'row',
+          children: [{ id: 'p', size: 1, tabs: [{ id: 't', viewIds: ['v'] }] }],
+        },
+        [],
+      ],
+      [
+        'a direction neither has',
+        { direction: 'sideways', children: [{ views: [0] }] },
+        [
+          {
+            level: 'error',
+            where: 'defaultSession.layout.direction',
+            message:
+              'expected one of "horizontal", "vertical", "tabs", got "sideways"',
+          },
+        ],
+      ],
+    ])('checks a session layout: %s', (_, layout, problems) => {
+      const config = baseConfig()
+      expect(
+        schemaProblems({
+          ...config,
+          defaultSession: { ...config.defaultSession, layout },
+        }),
+      ).toEqual(problems)
+    })
+
     it('says nothing about the keys of a view type it does not know', () => {
       const config = baseConfig()
       config.defaultSession.views = [{ type: 'GraphGenomeView', gfa: 'x.gfa' }]

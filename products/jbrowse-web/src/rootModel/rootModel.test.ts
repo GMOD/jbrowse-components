@@ -489,6 +489,105 @@ test('File > New session opens a linear genome view on its import form', async (
   })
 })
 
+describe('a defaultSession laid out in the shape a session spec takes', () => {
+  function openDefault(defaultSession: object) {
+    const { pluginManager, model } = getRootModelWithPlugins()
+    const root = model.create(
+      { jbrowse: { ...mainThreadConfig.jbrowse, defaultSession } },
+      { pluginManager },
+    )
+    root.setDefaultSession()
+    const session = root.session!
+    return {
+      session,
+      messages: session.snackbarMessages.map(m => m.message),
+      cells: session.panels.map(panel =>
+        panel.tabs.map(tab =>
+          tab.viewIds.map(
+            id => session.views.find(v => v.id === id)?.displayName,
+          ),
+        ),
+      ),
+    }
+  }
+  const view = (displayName: string) => ({
+    type: 'LinearGenomeView',
+    displayName,
+  })
+
+  test('opens its views in the panels it states', () => {
+    const { session, cells, messages } = openDefault({
+      name: 'demo',
+      views: [view('a'), view('b'), { ...view('c'), id: 'c' }],
+      layout: {
+        direction: 'horizontal',
+        children: [{ views: [1, 0], size: 70 }, { views: ['c'] }],
+      },
+    })
+    expect(cells).toEqual([[['b', 'a']], [['c']]])
+    expect(session.panels.map(p => p.size)).toEqual([0.7, 0.3])
+    expect(messages).toEqual([])
+  })
+
+  test('counts a view this build cannot open, and seats the others', () => {
+    const { cells, messages } = openDefault({
+      name: 'demo',
+      views: [{ type: 'NoSuchView' }, view('a'), view('b')],
+      layout: {
+        direction: 'horizontal',
+        children: [{ views: [0, 1] }, { views: [2] }],
+      },
+    })
+    expect(cells).toEqual([[['a']], [['b']]])
+    expect(messages).toEqual([expect.stringContaining('NoSuchView')])
+  })
+
+  test('reports an index no view has, and opens the rest', () => {
+    const { cells, messages } = openDefault({
+      name: 'demo',
+      views: [view('a'), view('b')],
+      layout: {
+        direction: 'horizontal',
+        children: [{ views: [0] }, { views: [1, 5] }],
+      },
+    })
+    expect(cells).toEqual([[['a']], [['b']]])
+    expect(messages).toEqual([
+      'Session layout references view index 5, but the session was given 2 view(s).',
+    ])
+  })
+
+  test.each([[{}], [{ direction: 'row', children: [{ views: [0] }] }]])(
+    'opens the session and says what is wrong with %j',
+    layout => {
+      const printed = jest.spyOn(console, 'error').mockImplementation(() => {})
+      const { cells, messages } = openDefault({
+        name: 'demo',
+        views: [view('a')],
+        layout,
+      })
+      expect(cells).toEqual([[['a']]])
+      expect(messages).toEqual([expect.stringMatching(/^Session layout: /)])
+      expect(printed).toHaveBeenCalledTimes(1)
+      printed.mockRestore()
+    },
+  )
+
+  test('leaves the layout of a saved session as it was', () => {
+    const { session } = openDefault({
+      name: 'demo',
+      views: [view('a'), view('b')],
+      layout: {
+        direction: 'horizontal',
+        children: [{ views: [0] }, { views: [1] }],
+      },
+    })
+    const saved = getSnapshot(session)
+    const reopened = openDefault(structuredClone(saved))
+    expect(getSnapshot(reopened.session.layout)).toEqual(saved.layout)
+  })
+})
+
 test('clearing the default session works whatever the open session is named', () => {
   const root = getRootModel().create(mainThreadConfig)
   root.setSession({ name: 'New session' })

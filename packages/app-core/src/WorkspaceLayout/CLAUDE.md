@@ -7,7 +7,8 @@
   capture is also what stops a drag selecting text.
 - **Only the shown tab is mounted** (each display costs a WebGL2 context): a tab
   switch unmounts the old tab's views and mounts a fresh `ViewStack`.
-- **Add arguments to `setPendingMove`, `applyLayoutSpec` and `layoutViews` as
-  optional.** Plugins (protein3d, msaview) and `loadSessionSpec` reach them
-  behind `in` guards, so a rename or a required argument compiles and the caller
-  silently stops using it.
+- **Add arguments to `setPendingMove`, `applyLayoutSpec`, `layoutViews` and
+  `arrangeAuthoredLayout` as optional.** Plugins (protein3d, msaview),
+  `loadSessionSpec` and product-core's `openAuthoredLayout` reach them without a
+  type naming this model, so a rename or a required argument compiles and the
+  caller silently stops using it.

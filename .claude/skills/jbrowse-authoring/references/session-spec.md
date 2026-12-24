@@ -85,7 +85,7 @@ The JSON is the session, not the config:
   ],
   "sessionAssemblies": [],
   "sessionTracks": [],
-  "layout": {}
+  "layout": { "views": [0] }
 }
 ```
 
@@ -132,8 +132,9 @@ other embedded products takes the same fields as props. See
 
 ## Multi-view layouts
 
-`layout` arranges views into panels. Its `views` entries are **indices into the
-spec's `views` array**, not ids:
+`layout` arranges views into panels, in a session spec and in a config's
+`defaultSession` alike. Its `views` entries are **indices into the session's
+`views` array**, or an `id` written on one of those views:
 
 ```json
 {
