@@ -17,15 +17,15 @@
 #
 # The alignment is the long step: about 7 minutes with THREADS=16, 14 GB peak RSS.
 #
-# Requires: minimap2, jq, curl, and node (JBrowse CLI, fetched via npx unless
-#           `jbrowse` is on PATH).
+# Requires: minimap2, bgzip and tabix (make-pif calls them), jq, curl, and node
+#           (JBrowse CLI, fetched via npx unless `jbrowse` is on PATH).
 # Usage:    bash scripts/build_fly_agent_synteny.sh [outdir]
 #
 set -euo pipefail
 
 OUTDIR="${1:-fly_agent_synteny_build}"
 
-for tool in minimap2 jq curl node; do
+for tool in minimap2 bgzip tabix jq curl node; do
   command -v "$tool" >/dev/null 2>&1 || {
     echo "error: '$tool' not found on PATH" >&2
     exit 1
@@ -49,16 +49,23 @@ else
 fi
 
 # ── The two genomes, from the same GenArk release the hosted configs describe ─
-[ -f sim.fa.gz ] || curl -fsSL -o sim.fa.gz \
-  "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/$SIM_ACC/$SIM_ACC.fa.gz"
-[ -f mau.fa.gz ] || curl -fsSL -o mau.fa.gz \
-  "https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/$MAU_ACC/$MAU_ACC.fa.gz"
+if [ ! -f sim.fa.gz ]; then
+  curl -fsSL -o sim.fa.gz.part \
+    "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/$SIM_ACC/$SIM_ACC.fa.gz"
+  mv sim.fa.gz.part sim.fa.gz
+fi
+if [ ! -f mau.fa.gz ]; then
+  curl -fsSL -o mau.fa.gz.part \
+    "https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/$MAU_ACC/$MAU_ACC.fa.gz"
+  mv mau.fa.gz.part mau.fa.gz
+fi
 
 # ── Align, query first ───────────────────────────────────────────────────────
 # The largest chromosome measures 2.4% divergence (de:f), past asm10's 1%.
 # --eqx splits CIGAR matches (=) from mismatches (X).
 if [ ! -f sim_vs_mau.paf ]; then
-  minimap2 -t "${THREADS:-8}" -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
+  minimap2 -t "${THREADS:-8}" -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf.part
+  mv sim_vs_mau.paf.part sim_vs_mau.paf
 fi
 
 # make-pif writes <stem>.pif.gz and its .tbi next to the input
@@ -69,7 +76,8 @@ fi
 # 3R and X answer for the NC_ names the FASTA uses) and the Trix index, so
 # merging them is shorter than declaring either assembly by hand. Only the
 # RefSeq gene track is kept from each; the rest of the ~19 hosted tracks are
-# noise on this page.
+# noise on this page. The hubs name some files relative to themselves (the
+# chromAlias, chromSizes and Trix files), so those get the hub's url in front.
 #
 # assemblyNames on the adapter is query first, target second, matching the
 # minimap2 argument order above. Reversed, every chromosome name fails to
@@ -81,8 +89,21 @@ jq -n \
   --slurpfile m mau_hub.json \
   --arg pif "$PWD/sim_vs_mau.pif.gz" \
   --arg sim "$SIM_ACC" \
-  --arg mau "$MAU_ACC" '
-  ($s[0]) as $s | ($m[0]) as $m |
+  --arg mau "$MAU_ACC" \
+  --arg simBase "${SIM_HUB%config.json}" \
+  --arg mauBase "${MAU_HUB%config.json}" '
+  def absolutize($base):
+    if type == "object" then
+      with_entries(
+        if .key == "metadata" then .
+        elif (.key == "uri" or .key == "chromSizes")
+          and (.value | type == "string" and (contains("://") | not))
+        then .value = $base + .value
+        else .value |= absolutize($base) end)
+    elif type == "array" then map(absolutize($base))
+    else . end;
+  ($s[0] | absolutize($simBase)) as $s |
+  ($m[0] | absolutize($mauBase)) as $m |
   {
     assemblies: ($s.assemblies + $m.assemblies),
     plugins: $s.plugins,
