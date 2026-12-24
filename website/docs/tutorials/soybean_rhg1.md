@@ -8,31 +8,28 @@ guide_category: Tutorials
 tutorial_category: Copy number
 ---
 
-Soybean cyst nematode is a root parasite, and most soybean varieties that resist
-it carry extra copies of _Rhg1_, a 31 kb segment of chromosome 18 with four
-genes. Most susceptible varieties have one copy. The Williams 82 reference also
-has one, so the reads from all of a variety's copies align to the same place,
-and their depth there gives its copy number.
+Soybean cyst nematode is a root parasite, and most varieties that resist it
+carry extra copies of _Rhg1_, a 31 kb segment of chromosome 18 with four genes.
+Susceptible varieties and the Williams 82 reference have one copy, so a
+variety's reads pile up there in proportion to its copies.
 
 <Figure caption="Read depth across Rhg1 in four varieties rated resistant and two rated susceptible, in copies of the Williams 82 segment. The depth steps up where the repeat starts and back down where it ends." src="/img/soybean/rhg1_copies_by_variety.png" />
 
-The ratings are the USDA collection's, for race 3 of the nematode. The two types
-of _Rhg1_ are named for PI 88788 (purple) and Peking (blue). We count the copies
-in about 115 resequenced lines and recover
-[Cook et al. 2014](https://doi.org/10.1104/pp.114.235952)'s two resistant
-classes: Peking-type lines with 3 copies and PI 88788-type lines mostly with
-more (3 to 12 here, against Cook's 7 to 10). The same rows then show
-[Patil et al. 2019](https://doi.org/10.1111/pbi.13086)'s pairing of Peking-type
-_Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_. We:
+The ratings are the USDA collection's, for race 3 of the nematode, and the two
+types of _Rhg1_ are named for PI 88788 (purple) and Peking (blue). We:
 
 - open three assemblies over _Rhg1_ as a synteny view, each copy of the repeat a
   box
-- load read-depth copy number as one row per line, sort the rows by copy number,
-  and color them by resistance type
+- count the copies in about 115 resequenced lines, one row per line, and sort
+  the rows by copy number
+- recover [Cook et al. 2014](https://doi.org/10.1104/pp.114.235952)'s two
+  resistant classes: Peking-type lines at 3 copies, PI 88788-type lines mostly
+  higher (3 to 12 here, against Cook's 7 to 10)
 - load the SoySNP50K chip genotypes of 1,500 accessions with Fst and LD around
   the repeat
 - set the same rows' _Rhg4_ copy number and allele under Peking's two _Rhg4_
-  copies
+  copies, which is [Patil et al. 2019](https://doi.org/10.1111/pbi.13086)'s
+  pairing of Peking-type _Rhg1_ with the resistant _Rhg4_ allele of _GmSHMT08_
 
 ## Prerequisites
 
@@ -83,12 +80,13 @@ rebuilds the hosted files.
 
 The shared session stacks Jack (a PI 88788-type cultivar), Peking and Williams
 82 (the reference, one copy) at _Rhg1_, each aligned to the one below it with
-minimap2. Jack's assembly holds 3 of its roughly 11 copies. Each copy is a box
-on its assembly's **Rhg1 repeat copies and their genes** track, with _GmAAT_,
-_GmSNAP18_ (alpha-SNAP), _PLAC8_ and _WI12_ placed on it, and the **KASP markers
-for Rhg1 and Rhg4** track places
-[Shi et al. 2015](https://doi.org/10.1186/s12864-015-1531-3)'s marker assays by
-their primers:
+minimap2. Jack's assembly holds 3 of its roughly 11 copies.
+
+- **Rhg1 repeat copies and their genes**, one track per assembly: each copy a
+  box, with _GmAAT_, _GmSNAP18_ (alpha-SNAP), _PLAC8_ and _WI12_ placed on it
+- **KASP markers for Rhg1 and Rhg4**:
+  [Shi et al. 2015](https://doi.org/10.1186/s12864-015-1531-3)'s marker assays,
+  placed by their primers
 
 ```json session config=https://jbrowse.org/demos/soybean/config.json
 {
@@ -135,13 +133,15 @@ copy spans the width of the three above it.
 ## Load read depth as one row per line
 
 Every line's reads are aligned to Williams 82, which holds one copy, so a line
-with ten copies piles ten times the flanks' depth onto the repeat. The track
-reads one BED record per line per kilobase, with the ratio in a `cn` column, and
-a samples table naming each line's type (Peking or PI 88788, from the reads at
-alpha-SNAP's codons and the RAC insertion) and its race 3 rating from GRIN.
-`rows` gives each `sample` a row, `encoding.color` bins `cn` into copy classes,
-and `rows.annotations` draws the type and the rating as strips beside the
-labels:
+with ten copies piles ten times the flanks' depth onto the repeat.
+
+- the BED holds one record per line per kilobase, with the ratio in a `cn`
+  column
+- the samples table names each line's type (Peking or PI 88788, from the reads
+  at alpha-SNAP's codons and the RAC insertion) and its race 3 rating from GRIN
+- `rows` gives each `sample` a row
+- `encoding.color` bins `cn` into copy classes
+- `rows.annotations` draws the type and the rating as strips beside the labels
 
 ```json addtrack config=https://jbrowse.org/demos/soybean/config.json loc=chr18:1,628,000-1,665,000
 {
@@ -225,20 +225,23 @@ line has at that base, highest first:
 
 <Tour name="soybean/sort_by_copy_number" caption="Sort the rows yourself: the right-click at PLAC8 and the menu item, pointed out in JBrowse." />
 
-Each row is one run. **Edit colors/arrangement...** in the track menu colors the
-row labels by any column of the samples table under **Color by**.
+Each row is one run. **Edit colors/arrangement...** in the track menu opens a
+**Color by** picker, which colors the rows by any column of the samples table.
 
 ## Read the chip panel around the repeat
 
 The SoySNP50K chip genotyped the USDA soybean collection
-([Song et al. 2015](https://doi.org/10.1534/g3.115.019000)). The **SoySNP50K
-within 1 Mb of Rhg1** track holds 1,500 of its accessions, ordered by a tree
-over their genotypes in the block
-[Lee et al. 2015](https://doi.org/10.1111/mec.13138) found around the repeat,
-with strips for species, Lee's haplotype, race 3 rating and Bayless et al.
-2019's RAC SNP. Under it, **Fst per SNP, single- vs multi-copy** compares
-single-copy with multi-copy lines, 103 typed by the read depth above and 76 more
-by Lee's Table S1, and **r2 between SoySNP50K SNPs** draws LD:
+([Song et al. 2015](https://doi.org/10.1534/g3.115.019000)). Three tracks read
+it:
+
+- **SoySNP50K within 1 Mb of Rhg1**: 1,500 accessions, ordered by a tree over
+  their genotypes in the block
+  [Lee et al. 2015](https://doi.org/10.1111/mec.13138) found around the repeat,
+  with strips for species, Lee's haplotype, race 3 rating and Bayless et al.
+  2019's RAC SNP
+- **Fst per SNP, single- vs multi-copy**: 103 lines typed by the read depth
+  above, 76 more by Lee's Table S1
+- **r2 between SoySNP50K SNPs**: LD between every pair of SNPs in the window
 
 ```json session config=https://jbrowse.org/demos/soybean/config.json
 {
@@ -269,10 +272,11 @@ stripes too fine to read, so zoom in on the repeat to read them.
 
 _Rhg4_, on chromosome 8, is _GmSHMT08_
 ([Liu et al. 2012](https://doi.org/10.1038/nature11651)). Peking's assembly
-holds two copies of a 35.7 kb unit where Williams 82 holds one. The **Rhg4 copy
-number from read depth** track keeps the _Rhg1_ rows' order and labels each row
-with its _Rhg1_ copies, and its strips add each line's _GmSHMT08_ allele, called
-from reads at the two codons Liu et al. name:
+holds two copies of a 35.7 kb unit where Williams 82 holds one.
+
+The **Rhg4 copy number from read depth** track keeps the _Rhg1_ rows' order.
+Each label gives that line's _Rhg1_ copies, and a strip gives its _GmSHMT08_
+allele, called from reads at Liu et al.'s two codons:
 
 ```json session config=https://jbrowse.org/demos/soybean/config.json
 {
@@ -346,11 +350,14 @@ samtools index -c line.bam
 ```
 
 A line's copy number in a bin is its reads there over the median reads of a 1 kb
-bin in the unit-sized windows beside the repeat. Count each line's reads per 1
-kb bin, for instance with `samtools bedcov bins.bed line.bam`, divide, and write
-one BED line per bin per line. Start the file with the tab-separated header
-`#chrom start end name sample cn`, since the track finds `sample` and `cn` by
-name. Then sort, compress and index it:
+bin in the unit-sized windows beside the repeat.
+
+- count each line's reads per bin of `bins.bed`, a BED of 1 kb windows over the
+  repeat and its flanks, with `samtools bedcov bins.bed line.bam`, and divide
+- write one BED line per bin per line, under the tab-separated header
+  `#chrom start end name sample cn`: the track finds `sample` and `cn` by name
+
+Then sort, compress and index it:
 
 <!-- from: scripts/build_soybean_cn_locus.sh -->
 
