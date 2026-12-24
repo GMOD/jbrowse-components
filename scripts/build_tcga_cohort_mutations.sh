@@ -128,7 +128,7 @@ tabix -f -C -p vcf "$OUT.vcf.gz"
 # The clinical columns are what make the cohort groupable: without them the rows
 # are 979 barcodes in alphabetical order.
 echo "== fetching clinical annotation"
-python3 "$SCRIPT_DIR/tcga_clinical_tsv.py" "$PROJECT" "$CLINICAL" "${CLINICAL_FLAGS[@]}"
+python3 "$SCRIPT_DIR/tcga_clinical_tsv.py" "$PROJECT" "$CLINICAL" ${CLINICAL_FLAGS[@]+"${CLINICAL_FLAGS[@]}"}
 
 # The matrix draws a group's mutation rate as how dark its band is, which stops
 # working once the groups differ in size: at TP53 the triple-negative band
