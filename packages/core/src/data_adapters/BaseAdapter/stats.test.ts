@@ -1,4 +1,5 @@
 import { from } from 'rxjs'
+import { filter } from 'rxjs/operators'
 
 import SimpleFeature from '../../util/simpleFeature.ts'
 import { calculateFeatureDensityStats } from './stats.ts'
@@ -215,6 +216,44 @@ test('settles on the admitted count, so a filtered view is not refused early', a
   )
   expect(queries.length).toBeGreaterThan(1)
   expect(featureDensity).toBeCloseTo(1 / 800)
+})
+
+// The canvas gate's other exit: a quarter of `budgetPerBp` or less, in a window
+// the budget would put 32 features in.
+function clearingGate(budgetPerBp: number) {
+  return {
+    ...gateAt(4 * budgetPerBp),
+    cleared: (admitted: number, sampledBp: number) =>
+      sampledBp * budgetPerBp >= 32 && admitted / sampledBp <= budgetPerBp / 4,
+  }
+}
+
+test('clears a region well under budget at two points, not at 70 features', async () => {
+  // 1 feature/20kb against a budget of 1/100bp: 3200 bp is wide enough to say
+  // so, which is the ladder's third window (1000, 2000, 4000) and its confirm.
+  const { getFeatures, queries } = makeGetFeatures(10_000_000, 20_000)
+  const { featureDensity } = await calculateFeatureDensityStats(
+    region(0, 10_000_000),
+    getFeatures,
+    { gate: clearingGate(1 / 100) },
+  )
+  expect(queries.map(q => q.end - q.start)).toEqual([1000, 2000, 4000, 4000])
+  expect(featureDensity).toBeLessThanOrEqual(1 / 400)
+})
+
+test('does not clear a dense region from a gap at the sample point', async () => {
+  // 1 feature/20bp everywhere but the 100kb around the 25% point.
+  const { getFeatures, queries } = makeGetFeatures(1_000_000, 20)
+  const inGap = (f: { get: (name: 'start') => number }) =>
+    Math.abs(f.get('start') - 250_000) < 50_000
+  const { featureDensity } = await calculateFeatureDensityStats(
+    region(0, 1_000_000),
+    r => getFeatures(r).pipe(filter(f => !inGap(f))),
+    { gate: clearingGate(1 / 100) },
+  )
+  const confirms = queries.filter(q => q.start > 600_000)
+  expect(confirms).toHaveLength(1)
+  expect(featureDensity).toBeGreaterThan(1 / 400)
 })
 
 test('a gate that never settles leaves the timeout path unchanged', async () => {

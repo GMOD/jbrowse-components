@@ -30,6 +30,12 @@ export interface DensityProbeGate {
   initialInterval: number
   /** Whether this many admitted features in this many bp decides the verdict. */
   settled: (admitted: number, sampledBp: number) => boolean
+  /**
+   * Whether this few admitted features in this many bp puts the region well
+   * under the budget. Without it a sparse region ladders until it has seen
+   * DENSITY_SAMPLE_MIN_FEATURES, about 13 reads for 1 Mb of a mammal's genes.
+   */
+  cleared?: (admitted: number, sampledBp: number) => boolean
 }
 
 /**
@@ -112,6 +118,7 @@ export async function calculateFeatureDensityStats(
     DENSITY_SAMPLE_INITIAL_INTERVAL,
     gate?.initialInterval ?? 0,
   )
+  let triedToClear = false
 
   const sampleAt = async (at: number) => {
     const { start, end } = sampleWindow(region, interval, at)
@@ -170,6 +177,25 @@ export async function calculateFeatureDensityStats(
     // actually sampled, not the nominal interval.
     if (raw >= DENSITY_SAMPLE_MIN_FEATURES || sampledBp >= refLen) {
       return { featureDensity: admitted / sampledBp }
+    }
+
+    // Well under budget, and a second point agrees, which a gap at the sample
+    // point fails. Tried once, so a region of uneven density pays one extra read
+    // at most. A region cleared by mistake costs its download, bounded by the
+    // byte gate where the index can price it, and the caller's exact count still
+    // refuses it. This exit moves no window, so it never refuses a region the
+    // ladder would have passed.
+    if (!triedToClear && gate?.cleared?.(admitted, sampledBp)) {
+      triedToClear = true
+      const other = await sampleAt(DENSITY_CONFIRM_POINT)
+      if (gate.cleared(other.admitted, other.sampledBp)) {
+        return {
+          featureDensity: Math.max(
+            admitted / sampledBp,
+            other.admitted / other.sampledBp,
+          ),
+        }
+      }
     }
 
     // Sparse region or slow adapter: sampling ran past the time budget without

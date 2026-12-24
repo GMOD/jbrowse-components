@@ -223,6 +223,17 @@ describe('densityProbeGate', () => {
     expect(settled(DENSITY_SETTLE_FEATURES, initialInterval * 2)).toBe(false)
   })
 
+  it('clears at a quarter of the budget, once the window is wide enough', () => {
+    const { cleared } = densityProbeGate(1000, 10)!
+    const enough = DENSITY_SETTLE_FEATURES * DENSITY_SETTLE_MARGIN
+    // the budget is 0.01/bp, so 3200 bp would hold 32 at the budget
+    expect(enough / 0.01).toBe(3200)
+    expect(cleared(8, 3200)).toBe(true)
+    expect(cleared(9, 3200)).toBe(false)
+    // an empty window too narrow to mean anything
+    expect(cleared(0, 3100)).toBe(false)
+  })
+
   // A looser budget is reached by fewer bp, so the window that settles it is
   // narrower: the window tracks the question, not the zoom alone.
   it('narrows the window as the budget loosens', () => {

@@ -81,7 +81,9 @@ export function exactDensityTooLargeResult(
 
 // How far over `maxFeatureDensity` a sampled window has to read, and how many
 // admitted features it has to read it from, before the probe stops laddering
-// and refuses.
+// and refuses. A window reading as far under the budget clears the region, once
+// it is wide enough that the budget itself would put
+// `DENSITY_SETTLE_FEATURES * DENSITY_SETTLE_MARGIN` features in it.
 export const DENSITY_SETTLE_MARGIN = 4
 export const DENSITY_SETTLE_FEATURES = 8
 
@@ -93,7 +95,8 @@ const PROBE_WINDOW_PX = DENSITY_SETTLE_FEATURES / DENSITY_SETTLE_MARGIN
 // proportionally wider window — 0.01 asks for 200 px, half a gigabase at
 // whole-genome zoom.
 export function densityProbeGate(bpPerPx: number, maxFeatureDensity: number) {
-  const settlingPerBp = (DENSITY_SETTLE_MARGIN * maxFeatureDensity) / bpPerPx
+  const budgetPerBp = maxFeatureDensity / bpPerPx
+  const settlingPerBp = DENSITY_SETTLE_MARGIN * budgetPerBp
   return settlingPerBp > 0 && Number.isFinite(settlingPerBp)
     ? {
         initialInterval: Math.min(
@@ -103,6 +106,10 @@ export function densityProbeGate(bpPerPx: number, maxFeatureDensity: number) {
         settled: (admitted: number, sampledBp: number) =>
           admitted >= DENSITY_SETTLE_FEATURES &&
           admitted / sampledBp >= settlingPerBp,
+        cleared: (admitted: number, sampledBp: number) =>
+          sampledBp * budgetPerBp >=
+            DENSITY_SETTLE_FEATURES * DENSITY_SETTLE_MARGIN &&
+          admitted / sampledBp <= budgetPerBp / DENSITY_SETTLE_MARGIN,
       }
     : undefined
 }
