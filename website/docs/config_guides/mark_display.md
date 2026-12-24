@@ -673,8 +673,7 @@ plot is split on paints the depth in each section with that section's color:
 ```
 
 The field is read the way a channel reads one: a name, a dotted path
-(`INFO.SVTYPE`), or a `jexl:` expression. Where the value has to be computed
-first, the display's `transform` runs before the split:
+(`INFO.SVTYPE`), or a `jexl:` expression.
 
 Sections order a name holding a number by that number, so chr2 before chr10, and
 the rest by code point. `sort` sets the order: listed values first, the rest
