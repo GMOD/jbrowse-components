@@ -147,10 +147,10 @@ quantifications were made against:
   annotation (`V29` for all of them here).
 
 A transcript is called when its regular FDR and its |ΔIF| pass the cutoffs in
-the code below. The script keeps each gene with a called transcript that is
-meaningfully expressed, since a fraction can swing widely on a handful of reads,
-and appends each transcript's numbers to its attribute column in the GENCODE v29
-GFF3.
+the code below. The script keeps each gene with a called transcript whose mean
+TPMs in the two tissues add up to 5 or more, since a fraction can swing widely
+on a handful of reads, and appends each transcript's numbers to its attribute
+column in the GENCODE v29 GFF3.
 
 To do the same join over your own results, start from `results.tsv`, one row per
 transcript with the columns `isoform_id`, `regular_FDR` and `dIF`. This version
@@ -231,8 +231,8 @@ chr10  HAVANA  transcript  7788129  7807815  .  +  .
 ```
 
 The transcript statistics sit on the transcript row, and the track applies the
-transcript's value to its exons, CDS and UTRs. The gene row has two more keys,
-which the track's `tooltip` reads:
+transcript's value to its exons, CDS and UTRs. The track's `tooltip` reads two
+keys from the gene row:
 
 - `dtu_transcripts`, the count of called isoforms
 - `dtu_top_dif`, the largest ΔIF among them
@@ -371,6 +371,9 @@ The script needs the [Prerequisites](#prerequisites) on your `PATH` and writes
 `dtu_muscle_vs_liver.gff3.gz` with its `.csi` index, a local build of the file
 the track configuration above loads from jbrowse.org. Point the track's `uri` at
 the local copy to open your own run.
+
+The FDRs in a rebuild can differ slightly from the hosted file's, so a
+transcript near the 0.05 cutoff may be called in one and grey in the other.
 
 ## See also
 
