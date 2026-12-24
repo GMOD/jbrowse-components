@@ -3,6 +3,7 @@ import { Suspense, lazy, useRef, useState } from 'react'
 import { ContextMenu } from '@jbrowse/core/ui'
 import { useCoalescedPointer } from '@jbrowse/core/ui/useCoalescedPointer'
 import { openFeatureWidget } from '@jbrowse/core/util'
+import { copyText } from '@jbrowse/core/util/copyText'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import RenderCanvas from '@jbrowse/render-core/RenderCanvas'
 import { useRenderingBackend } from '@jbrowse/render-core/useRenderingBackend'
@@ -101,7 +102,7 @@ function markMenuItems(
     {
       label: 'Copy contig name',
       onClick: () => {
-        navigator.clipboard.writeText(hit.refName).catch(() => {})
+        void copyText(model, hit.refName, 'contig name')
       },
     },
   ]

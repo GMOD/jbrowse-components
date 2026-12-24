@@ -2,7 +2,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { when } from 'mobx'
 
 import { SyntenyLevel } from './SyntenyLevel.tsx'
@@ -17,15 +17,22 @@ beforeEach(() => {
   )
 })
 
-const assembly = (name: string) => sequenceAssembly(name, { ctgA: 16000 })
-
-async function renderLevel(trackIds: string[]) {
+async function renderLevel(
+  trackIds: string[],
+  {
+    contigs = { ctgA: 16000 },
+    loc,
+  }: { contigs?: Record<string, number>; loc?: string } = {},
+) {
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
   const session = createTestSession()
-  session.addAssemblyConf(assembly('volvox'))
-  session.addAssemblyConf(assembly('volvox2'))
+  session.addAssemblyConf(sequenceAssembly('volvox', contigs))
+  session.addAssemblyConf(sequenceAssembly('volvox2', contigs))
   const view = (await session.launchView('LinearSyntenyView', {
-    views: [{ assembly: 'volvox' }, { assembly: 'volvox2' }],
+    views: [
+      { assembly: 'volvox', loc },
+      { assembly: 'volvox2', loc },
+    ],
   })) as LinearSyntenyViewModel
   view.setWidth(800)
   await when(() => view.pendingLaunch === undefined)
@@ -128,4 +135,28 @@ test('three displays refetching over their ribbons share one chip', async () => 
   for (const resolve of settle) {
     resolve()
   }
+}, 20000)
+
+test('Copy contig name works on a plain http page and says so', async () => {
+  fetchMock.mockResponse(
+    'ctgA\t16000\t0\t16000\t+\tctgB\t16000\t0\t16000\t16000\t16000\t60\n',
+  )
+  const { session } = await renderLevel(['offscreen'], {
+    contigs: { ctgA: 16000, ctgB: 16000 },
+    loc: 'ctgA:1..1000',
+  })
+  Object.defineProperty(document, 'execCommand', {
+    value: () => true,
+    configurable: true,
+  })
+  fireEvent.contextMenu(await screen.findByTestId('synteny_canvas'), {
+    clientX: 400,
+    clientY: 1,
+  })
+  fireEvent.click(await screen.findByText('Copy contig name'))
+  await waitFor(() => {
+    expect(session.snackbarMessages.map(m => m.message)).toEqual([
+      'Copied contig name to clipboard',
+    ])
+  })
 }, 20000)
