@@ -335,9 +335,6 @@ export const tcgaSpecs: ScreenshotSpec[] = [
               runClustering: true,
               clusterRegion: '17:39,000,000-40,500,000',
               rows: { axis: { tree: false } },
-              // the callouts name the three colors the claim reads; the key
-              // sat on the amplified rows' 17q end
-              legend: { show: false },
             },
           ],
         },
@@ -349,8 +346,8 @@ export const tcgaSpecs: ScreenshotSpec[] = [
     viewportHeight: 1024,
     diffThreshold: 0.02,
     // Clustered on the ERBB2 window, the stack runs top down: the amplified
-    // group (dark red at ERBB2), a whole-17q gain group (orange), then a loss
-    // group (light blue) across 17p and most of 17q.
+    // group (dark red at ERBB2), a narrow loss group (light blue), a whole-17q
+    // gain group (orange), then a second loss group across 17p and most of 17q.
     annotations: [
       {
         type: 'text',
