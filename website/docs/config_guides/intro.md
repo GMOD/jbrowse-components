@@ -50,13 +50,9 @@ Every slot of every track, display and adapter type is in the generated
 session is this same format in a `.jbrowse` file.
 
 The [embedded components](/docs/embedded_components) take the config at runtime.
-`@jbrowse/react-app2` takes the whole object:
-
-```js
-const state = await createViewStateAsync({ config })
-```
-
-`@jbrowse/react-linear-genome-view2` takes the parts of it that one view needs:
+`@jbrowse/react-app2` takes the whole object, as
+`await createViewStateAsync({ config })`. `@jbrowse/react-linear-genome-view2`
+takes the parts of it that one view needs:
 
 ```js
 const state = createViewState({
