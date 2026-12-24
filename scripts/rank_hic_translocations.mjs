@@ -3,13 +3,13 @@
 // normal-karyotype control's count for the same bins. Two chromosomes joined by
 // a translocation touch along the join, so their hottest bin is far above
 // background in the case and cold in the control; a bin hot in both is a
-// mapping artifact. Callers such as EagleC, hic_breakfinder and HiNT do this
-// with a trained model.
+// mapping artifact. EagleC, hic_breakfinder and HiNT are callers that search for
+// breakpoints.
 //
 // Counts are raw by default, since balancing divides out per-bin coverage and
-// an amplified fusion is such a difference: under INTER_SCALE at 250 kb, K562's
-// ABL1 x BCR bin drops from first to fifteenth of its pair. The control must be
-// at least as deep as the case, or a bin empty for want of reads passes for a
+// an amplified fusion is such a difference: under INTER_SCALE at 250 kb, no
+// ABL1 x BCR bin of K562 ranks above tenth in its pair. The control must be at
+// least as deep as the case, or a bin empty for want of reads passes for a
 // gain.
 //
 // Data in the defaults: ENCODE ENCSR545YBD (K562) and ENCSR410MDC (GM12878),

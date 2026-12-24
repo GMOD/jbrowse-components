@@ -75,11 +75,12 @@ JBrowse reads only the bins on screen from the remote `.hic`.
 
 ```json addtrack
 {
-  "trackId": "hic_k562_insitu",
-  "name": "K562 in situ Hi-C (ENCODE ENCSR545YBD)",
-  "uri": "https://encode-public.s3.amazonaws.com/2021/10/28/4d332729-3463-4782-b33c-76e4fa8ff72a/ENCFF080DPJ.hic",
+  "trackId": "hic_gm12878_insitu",
+  "name": "GM12878 in situ Hi-C, deep (ENCODE ENCSR410MDC)",
+  "uri": "https://encode-public.s3.amazonaws.com/2021/10/28/6f0cc163-86c7-4a68-baac-65af90f5a90d/ENCFF053VBX.hic",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
+    "height": 380,
     "data": { "normalization": "NONE" }
   }
 }
@@ -87,19 +88,18 @@ JBrowse reads only the bins on screen from the remote `.hic`.
 
 ```json addtrack
 {
-  "trackId": "hic_gm12878_insitu",
-  "name": "GM12878 in situ Hi-C, deep (ENCODE ENCSR410MDC)",
-  "uri": "https://encode-public.s3.amazonaws.com/2021/10/28/6f0cc163-86c7-4a68-baac-65af90f5a90d/ENCFF053VBX.hic",
+  "trackId": "hic_k562_insitu",
+  "name": "K562 in situ Hi-C (ENCODE ENCSR545YBD)",
+  "uri": "https://encode-public.s3.amazonaws.com/2021/10/28/4d332729-3463-4782-b33c-76e4fa8ff72a/ENCFF080DPJ.hic",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
+    "height": 380,
     "data": { "normalization": "NONE" }
   }
 }
 ```
 
-Use ENCODE's direct S3 URLs, because the portal's `@@download` links refuse the
-partial reads JBrowse makes. The S3 URL for any ENCODE file is in its metadata
-under `cloud_metadata.url`.
+For another ENCODE file, the URL is in its metadata under `cloud_metadata.url`.
 
 Hi-C counts how often two stretches of the genome touch in the nucleus. JBrowse
 draws the result as a triangle: the diagonal runs along the top edge, and depth
@@ -234,13 +234,18 @@ from the seam.
 
 ## Callers that scan the whole genome
 
-Purpose-built callers do this ranking with a trained model:
-[EagleC](https://github.com/XiaoTaoWang/EagleC),
-[hic_breakfinder](https://github.com/dixonlab/hic_breakfinder) and
-[HiNT](https://github.com/parklab/HiNT). Each writes BEDPE, which loads here as
-a
-[paired-arc track](/docs/config_guides/hic_track#loops-and-interactions-as-arcs)
-next to the matrix it was called from.
+Three callers search a Hi-C library for breakpoints without a list of
+candidates:
+
+- [EagleC](https://github.com/XiaoTaoWang/EagleC), a deep-learning model that
+  reads `.cool` files
+- [hic_breakfinder](https://github.com/dixonlab/hic_breakfinder), which reads a
+  BAM
+- [HiNT](https://github.com/parklab/HiNT), which reads `.hic` or `.cool`
+
+Each writes a text table of its own. Reorder the columns into BEDPE to load the
+calls as [arcs](/docs/config_guides/hic_track#loops-and-interactions-as-arcs)
+beside the matrix.
 
 ## See also
 
