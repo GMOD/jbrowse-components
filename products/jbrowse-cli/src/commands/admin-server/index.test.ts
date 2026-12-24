@@ -402,3 +402,34 @@ test('serves symlinked data files, and index.html without dropping its query', a
     await killServer({ stdout })
   })
 })
+
+test('the startup URL names a config other than config.json, and saves land in it', async () => {
+  await runInTmpDir(async ctx => {
+    await fs.promises.mkdir(path.join(ctx.dir, 'site'))
+    const staging = path.join(ctx.dir, 'site', 'my staging.json')
+    await copyFile(testConfig, staging)
+    const { stdout } = await runCommand([
+      'admin-server',
+      'site/my staging.json',
+      '--port',
+      '9112',
+    ])
+    const url = new URL(/http:\/\/localhost:9112\S+/.exec(stdout)![0])
+    const configPath = url.searchParams.get('config')
+    const config = { foo: 'staging' }
+    const response = await fetch('http://localhost:9112/updateConfig', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        adminKey: url.searchParams.get('adminKey'),
+        configPath,
+        config,
+      }),
+    })
+    await killServer({ stdout })
+
+    expect(configPath).toBe('my staging.json')
+    expect(response.status).toBe(200)
+    expect(JSON.parse(fs.readFileSync(staging, 'utf8'))).toEqual(config)
+  })
+})

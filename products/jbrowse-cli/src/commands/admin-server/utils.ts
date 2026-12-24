@@ -357,17 +357,23 @@ export function adminUrl({
   host,
   port,
   key,
+  configFile,
 }: {
   host: string
   port: number
   key: string
+  configFile: string
 }) {
   const reachable = LOOPBACK_OR_WILDCARD.test(host)
     ? 'localhost'
     : host.includes(':')
       ? `[${host}]`
       : host
-  return `http://${reachable}:${port}?adminKey=${key}`
+  const config =
+    configFile === 'config.json'
+      ? ''
+      : `&config=${encodeURIComponent(configFile)}`
+  return `http://${reachable}:${port}?adminKey=${key}${config}`
 }
 
 export function startServer({
@@ -389,7 +395,7 @@ export function startServer({
     console.log(
       `Admin server started on ${host}:${port}\n\n` +
         `To access the admin interface, open your browser to:\n` +
-        `${adminUrl({ host, port, key })}\n\n` +
+        `${adminUrl({ host, port, key, configFile: path.basename(outFile) })}\n\n` +
         `Admin key: ${key}\n` +
         `Config file: ${outFile}\n\n` +
         `To stop the server, press Ctrl+C`,
