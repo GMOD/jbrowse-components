@@ -15,12 +15,10 @@ Reasons as of the 2026-12-02 reshoots. Re-shoot each before trusting its reason.
   fold after an SV inspector restyle.
 - `alignment_clipping_indicators`: the bottom pileup rows are cut.
 
-## The reshoot carried an earlier unpublished change
-
-- `alignments_soft_clipped`
-
 ## Other
 
+- `pangenome/hprc_lpa_kiv2` (2026-12-23): the graph plugin's new stress layout
+  puts the "kringle copies" arrow over a size label; re-place the callout.
 - Browser goldens with an interchromosomal tick predate the 30 px stem
   (ADR-170).
 - `embed_linear_genome_view/final` was not shot: ada has no embedded UMD build.
