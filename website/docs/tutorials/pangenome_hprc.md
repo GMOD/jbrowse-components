@@ -72,7 +72,7 @@ GRCh38 has two. This is the −α3.7 deletion, a crossover between the two genes
 (Embury et al. 1980), and what remains is labelled _HBA1_ because it matches
 _HBA1_ best. The last gap opens the other way, toward HG00735.1, which has 3.8
 kb that the row above lacks and three α-globin genes. Click a gene for its
-position on that person's own chromosome.
+position in that person's assembly.
 
 ## Find deletions at CFHR3 and CFHR1 {#cfhr}
 
@@ -252,8 +252,9 @@ _UGT2B17_, _HP_ and _F8_. Four need care:
   though 87 of the 464 haplotypes have it.
 - **Names of near-identical copies are a best guess.** Each copy takes the name
   of the transcript it matches best, and the transcripts of _SMN1_ and _SMN2_
-  differ by two bases. Copies that match several alike take the first name, as
-  every _AMY1_ copy becomes _AMY1A_.
+  differ by two bases. Copies that match several alike take the first name, so
+  every _AMY1_ copy on a haplotype is labelled _AMY1A_, and only the GRCh38 row
+  has _AMY1B_ and _AMY1C_.
 - **A deletion in an antibody gene cluster can be the cell line's.** Nearly
   every assembly comes from a
   [B-cell line](https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/sample/hprc_release2_sample_metadata.csv),
