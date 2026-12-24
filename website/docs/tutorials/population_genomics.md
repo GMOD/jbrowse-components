@@ -70,7 +70,7 @@ Fst compares two groups of lines: those with the `In(2L)t` inversion and those
 with the standard arrangement. DGRPool
 ([Gardeux et al. 2023](https://doi.org/10.7554/eLife.88981)) lists each line's
 type, harmonized from
-[Huang et al. 2015](https://doi.org/10.1534/g3.115.019554):
+[Huang et al. 2014](https://doi.org/10.1101/gr.171546.113):
 
 - `0`: standard homozygote
 - `1`: heterozygote, which we drop
@@ -408,8 +408,8 @@ JBrowse Desktop.
   [The variant call format and VCFtools](https://doi.org/10.1093/bioinformatics/btr330)
 - Gardeux et al. (2023).
   [DGRPool: A web tool leveraging harmonized Drosophila Genetic Reference Panel phenotyping data](https://doi.org/10.7554/eLife.88981)
-- Huang et al. (2015).
-  [Linkage disequilibrium and inversion-typing of the Drosophila melanogaster Genome Reference Panel](https://doi.org/10.1534/g3.115.019554)
+- Huang et al. (2014).
+  [Natural variation in genome architecture among 205 Drosophila melanogaster Genetic Reference Panel lines](https://doi.org/10.1101/gr.171546.113)
 - Korunes & Samuk (2021).
   [pixy: Unbiased estimation of nucleotide diversity and divergence in the presence of missing data](https://doi.org/10.1111/1755-0998.13326)
 - Mackay et al. (2012).
