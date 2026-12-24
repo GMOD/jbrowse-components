@@ -72,8 +72,9 @@ records, one per isotype (CaeNDR's grouping of strains that share a genome),
 from Lee et al. (2021), Konan University, the Wellcome Sanger Institute and
 three single submissions. The
 [README](https://jbrowse.org/demos/celegans_pangenome/README.txt) lists their
-accessions. The commands use your own FASTA files, and the tracks read our
-finished files by URL.
+accessions. The commands use your own FASTA files, with
+[ce11.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz)
+from UCSC unzipped as `ce11.fa`, and the tracks read our finished files by URL.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -122,7 +123,7 @@ Neither minigraph nor these checks need masked repeats.
 ## Build the C. elegans graph
 
 Put the strain in front of each sequence name, as `sample#haplotype#contig`, so
-the graph's parts can be traced to a strain:
+the graph's parts can be traced to a strain. Do this for ce11 and every strain:
 
 ```bash
 sed 's/^>/>CB4856#1#/' CB4856.fa > CB4856.pansn.fa
@@ -182,16 +183,24 @@ curl -fsSL -o ref.chrom.sizes https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes
 } > header.txt
 ```
 
+List the samples in the order of the call files, the reference first:
+
+```bash
+printf '%s\n' ce11 CB4856 KR314 > samples.txt
+```
+
+Merge the call files, one per name in `samples.txt`:
+
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
 ```bash
-# samples.txt: one name per line, in the order of the call files, the
-#   reference's first
 # sed: drop the PanSN prefix on the graph's sequence names, so CHROM is chrI
 paste ce11.call.bed CB4856.call.bed KR314.call.bed \
   | k8 mgutils.js merge -s samples.txt - \
   | sed 's/^ce11#1#//' | cat header.txt - > merged.bed
 ```
+
+Convert the merged calls to VCF:
 
 <!-- from: scripts/build_celegans_pangenome.sh -->
 
@@ -231,7 +240,8 @@ gfa-to-tabix walks.gfa.gz --walks --refs ce11 -o worm
 
 ## Load the genome, the callset and the graph
 
-We load ce11 and its RefSeq genes from the UCSC hub on jbrowse.org:
+We load the genome and its RefSeq genes as the
+[ce11 page of genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/ce11/) does:
 
 ```json addassembly genome=ce11
 {
@@ -286,8 +296,13 @@ label below prints them:
 }
 ```
 
-In the graph track, `walksUri` is the walk file's name without `.walks.gz`, and
-`assemblyNameToPanSN` gives the reference's name in the graph:
+In the graph track:
+
+- `walksUri` is the walk file's full address without `.walks.gz`. For a file
+  beside `config.json`, replace it with
+  `"walksLocation": { "uri": "worm.ce11.walks.gz" }` and
+  `"walksIndex": { "uri": "worm.ce11.walks.gz.idx" }`.
+- `assemblyNameToPanSN` gives the reference's name in the graph.
 
 ```json addtrack
 {
@@ -305,10 +320,10 @@ In the graph track, `walksUri` is the walk file's name without `.walks.gz`, and
 
 ## Find the strains without peel-1 and zeel-1 {#peel-1}
 
-In crosses between N2 and the Hawaiian strain CB4856, embryos die (Seidel et al.
-2008). The cause is a pair of genes that N2 has and CB4856 lacks: N2's sperm
-carry the toxin PEEL-1, and an embryo without a copy of _zeel-1_ has no antidote
-(Seidel et al. 2011).
+In crosses between N2 and the Hawaiian strain CB4856, some embryos die (Seidel
+et al. 2008). The cause is a pair of genes that N2 has and CB4856 lacks: N2's
+sperm carry the toxin PEEL-1, and an embryo without a copy of _zeel-1_ has no
+antidote (Seidel et al. 2011).
 
 - Click **Open or rebuild this view** under the figure at the top, then **Open
   in JBrowse Web**. Open the track selector at the top left and turn off **C.
@@ -340,6 +355,7 @@ the variant, and align every pair:
 
 ```bash
 # for each pair of ce11, CB4856, CB4852 and DL238, added to one file
+# .pansn.fa: JBrowse reads the strain from the name before the first #
 minimap2 -t 8 -cx asm20 --secondary=no ce11.pansn.fa CB4856.pansn.fa >> celegans_rows.paf
 ```
 
@@ -351,7 +367,8 @@ jbrowse make-pif celegans_rows.paf --csi
 
 Each pair took about two minutes on 12 threads. `assemblyNames` gives the order
 of the rows. Put a strain with the genes between two without them, because a
-ribbon compares a row with its neighbors only:
+ribbon compares a row with its neighbors only. Each strain must also be loaded
+as an assembly, as [the next section](#lane-genes) does:
 
 ```json addtrack loc=chrI:2,330,601-2,366,000
 {
@@ -475,11 +492,12 @@ many wild males do (Palopoli et al. 2008). The callset has MY2693 without the
 Cer1.
 
 Align MY2693's reads to all of ce11, since Cer1 has other copies in the genome
-that a read may belong to. `samtools index reads.bam` indexes the result:
+that a read may belong to:
 
 ```bash
 # -ax sr: paired short reads; use -ax map-hifi for HiFi reads
 minimap2 -ax sr ce11.fa reads_1.fastq reads_2.fastq | samtools sort -o reads.bam
+samtools index reads.bam
 ```
 
 Each track shows read depth, with arcs that join the two reads of a pair, or two
@@ -547,7 +565,8 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 bash build_celegans_pangenome.sh celegans_pangenome
 ```
 
-Point each track's `uri` at the files it writes to open your own run.
+To open your own run, point each track's `uri` at the files it writes, and give
+the graph track `walksLocation` and `walksIndex`.
 
 [`build_celegans_plg1_reads.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_celegans_plg1_reads.sh)
 makes the two read tracks. It:

@@ -56,7 +56,7 @@ check_callset() {
   run_fence 'curl -fsSL -o mgutils.js'
   run_fence 'curl -fsSL -o ref.chrom.sizes'
   run_fence '} > header.txt'
-  printf '%s\n' ce11 CB4856 KR314 >samples.txt
+  run_fence '> samples.txt'
   run_fence 'k8 mgutils.js merge'
   run_fence 'merge2vcf -r0' 2>stderr
   cat stderr
