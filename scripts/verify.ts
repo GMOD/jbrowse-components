@@ -169,7 +169,7 @@ const GATES: Gate[] = [
         ? ['pnpm', '--dir', join(root, 'website'), 'typecheck']
         : undefined,
   },
-  // Counts over the whole tree, ~7s.
+  // Counts over the whole tree, so a change elsewhere can redden it.
   {
     name: 'unsafe any',
     argv: scoped(pnpm('check-unsafe-any'), files =>

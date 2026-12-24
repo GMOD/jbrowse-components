@@ -171,12 +171,28 @@ const sizes = {
 const summary = `registry evaluated on load: main ${sizes.mainKb} KB (${sizes.mainUiKb} KB of it rendering stack), worker ${sizes.workerKb} KB (${sizes.workerUiKb} KB), so the stub split keeps ${sizes.uiSavedKb} KB of rendering stack out of the worker`
 
 const TOLERANCE = 0.02
-const prev = JSON.parse(readFileSync(outFile, 'utf8')) as typeof sizes
+// A missing or conflicted file reads as no sizes, all of which have moved
+function committedSizes(): Partial<typeof sizes> {
+  try {
+    return JSON.parse(readFileSync(outFile, 'utf8'))
+  } catch {
+    return {}
+  }
+}
+const prev = committedSizes()
 const drifted = (
   ['mainKb', 'mainUiKb', 'workerKb', 'workerUiKb', 'uiSavedKb'] as const
-).filter(k => Math.abs(sizes[k] - prev[k]) > prev[k] * TOLERANCE)
+).filter(k => {
+  const before = prev[k]
+  return (
+    before === undefined || Math.abs(sizes[k] - before) > before * TOLERANCE
+  )
+})
 const moves = drifted
-  .map(k => `  ${k}: committed ${prev[k]}, measured ${sizes[k]}`)
+  .map(
+    k =>
+      `  ${k}: committed ${prev[k] ?? 'nothing readable'}, measured ${sizes[k]}`,
+  )
   .join('\n')
 
 console.log(summary)
