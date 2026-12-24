@@ -1,6 +1,9 @@
 import { Suspense, createRef } from 'react'
 
-import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import {
+  sequenceAssembly,
+  suppressTeardownNoise,
+} from '@jbrowse/display-test-utils'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { render, waitFor } from '@testing-library/react'
 
@@ -10,6 +13,8 @@ import type { ViewModel } from '../createModel.ts'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 const assemblies = [sequenceAssembly('volvox', { ctgA: 'cattgttgcg' })]
+
+suppressTeardownNoise()
 
 // the ref arrives a frame after mount, and now a frame after the engine's view
 // and display state models resolve as well — `<JBrowse>` renders nothing until
