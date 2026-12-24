@@ -142,7 +142,6 @@ const ScalebarHighlightGroup = observer(function ScalebarHighlightGroup({
   model: LGV
 }) {
   const theme = useStyleTheme()
-  const { pluginManager } = getEnv(model)
   const { classes } = useStyles()
   const viewBands = getSession(model).highlightsVisible
     ? model.highlights.map((h, idx) => {
@@ -156,16 +155,7 @@ const ScalebarHighlightGroup = observer(function ScalebarHighlightGroup({
         ) : null
       })
     : []
-  return (
-    <div className={classes.scalebarHighlights}>
-      {viewBands}
-      <PluggableElements
-        pluginManager={pluginManager}
-        name="LinearGenomeView-ScalebarHighlightComponent"
-        props={{ model }}
-      />
-    </div>
-  )
+  return <div className={classes.scalebarHighlights}>{viewBands}</div>
 })
 
 export default TracksContainer

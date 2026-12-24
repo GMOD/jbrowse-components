@@ -1,4 +1,5 @@
 import { createJBrowseTheme } from '@jbrowse/core/ui'
+import { getSession } from '@jbrowse/core/util'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
@@ -49,4 +50,22 @@ test('each axis title names its assembly by its displayName', async () => {
   )
   expect(await screen.findAllByText(/^Volvox mosaic \(/)).toHaveLength(2)
   expect(screen.queryByText(/^volvox \(/)).toBeNull()
+})
+
+test('a highlight draws its band and its chip on each axis of the plot', async () => {
+  const view = await setup()
+  getSession(view).addHighlight({
+    refName: 'ctgA',
+    start: 100,
+    end: 200,
+    assemblyName: 'volvox',
+    color: '#ff00ff',
+  })
+  const { container } = render(
+    <ThemeProvider theme={createJBrowseTheme()}>
+      <DotplotView model={view} />
+    </ThemeProvider>,
+  )
+  expect(await screen.findAllByTestId('highlight-chip')).toHaveLength(2)
+  expect(container.querySelectorAll('[fill="#ff00ff"]')).toHaveLength(2)
 })

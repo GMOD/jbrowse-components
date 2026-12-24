@@ -6,8 +6,7 @@ import {
   awaitViewInitialized,
 } from '@jbrowse/core/svg/svgReady'
 import { wrapSvgExport } from '@jbrowse/core/svg/wrapSvgExport'
-import { PluggableElements } from '@jbrowse/core/ui'
-import { getEnv, getSession } from '@jbrowse/core/util'
+import { getSession } from '@jbrowse/core/util'
 import {
   SvgLegend,
   svgLegendGutterWidth,
@@ -15,6 +14,7 @@ import {
 
 import { HorizontalAxisRaw, VerticalAxisRaw } from '../components/Axes.tsx'
 import DotplotGrid from '../components/DotplotGrid.tsx'
+import DotplotHighlights from '../components/DotplotHighlights.tsx'
 
 import type { DotplotViewModel, ExportSvgOptions } from '../model.ts'
 
@@ -61,8 +61,6 @@ export async function renderToSvg(
       opts.fontFamily,
     )
 
-    const { pluginManager } = getEnv(model)
-
     // the xlink namespace is used for rendering <image> tag
     return wrapSvgExport({
       theme,
@@ -82,11 +80,7 @@ export async function renderToSvg(
               height={viewHeight}
             >
               <DotplotGrid model={model} />
-              <PluggableElements
-                pluginManager={pluginManager}
-                name="DotplotView-OverlaySVGComponent"
-                props={{ model }}
-              />
+              <DotplotHighlights model={model} />
               {displayResults.map(({ id, node }) => (
                 <g key={id}>{node}</g>
               ))}

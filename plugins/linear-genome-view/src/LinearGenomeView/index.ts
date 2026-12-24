@@ -21,10 +21,6 @@ declare module '@jbrowse/core/PluginManager' {
       model: LinearGenomeViewModel
     }>
     // #endregion
-    /** #extensionPoint LinearGenomeView-ScalebarHighlightComponent | sync | Add a highlight component to the scalebar */
-    'LinearGenomeView-ScalebarHighlightComponent': ElementList<{
-      model: LinearGenomeViewModel
-    }>
     /** #extensionPoint LinearGenomeView-HighlightSVGComponent | sync | Add an SVG highlight overlay in the LGV SVG export */
     'LinearGenomeView-HighlightSVGComponent': ElementList<{
       model: LinearGenomeViewModel
