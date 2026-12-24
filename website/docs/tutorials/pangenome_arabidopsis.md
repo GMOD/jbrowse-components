@@ -73,9 +73,9 @@ The bottom row, a second assembly of Col-0, has every gene TAIR10 has.
 The deletion starts 0.5 kb before _RPS5_ and takes all the coding sequence of
 two genes: _RPS5_ and AT1G12211, the gray gene under _RFL1_ on the other strand.
 
-About 190 bp of other sequence stand in its place. Henk et al. (1999) found the
-same in the Ler-0 accession, and read it as a broken chromosome joined end to
-end.
+About 190 bp of other sequence stand in its place. Henk et al. (1999) found a
+192 bp insert at the breakpoint of an _RPS5_ deletion, and read it as the mark
+of a broken chromosome whose ends were rejoined.
 
 ## Compare the gene with the row's length {#length}
 

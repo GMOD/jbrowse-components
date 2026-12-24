@@ -83,9 +83,9 @@ its `chr` names to GenBank accessions:
 
 ## Call the runs with bcftools roh
 
-`bcftools roh` finds the stretches where an animal has no heterozygous sites. It
-uses each site's allele frequency, since being homozygous for a common allele
-says little:
+`bcftools roh` finds the stretches where an animal has few or no heterozygous
+sites. It uses each site's allele frequency, since being homozygous for a common
+allele says little:
 
 <!-- from: scripts/build_dog10k_roh.sh -->
 

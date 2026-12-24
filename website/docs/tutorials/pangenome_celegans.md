@@ -319,9 +319,11 @@ In the graph track:
 
 ## Find the strains without peel-1 and zeel-1 {#peel-1}
 
-In crosses between N2 and the Hawaiian strain CB4856, some embryos die (Seidel
-et al. 2008). N2's sperm carry the toxin PEEL-1, and an embryo without a copy of
-_zeel-1_ has no antidote (Seidel et al. 2011). CB4856 lacks both genes.
+CB4856, a strain from Hawaii, lacks both genes. When it is crossed with N2, the
+hybrids live, but about a quarter of the embryos die when the hybrids
+self-fertilize (Seidel et al. 2008). The hybrid's sperm all carry the toxin
+PEEL-1, and the embryos that die are those that inherited no copy of _zeel-1_,
+the antidote (Seidel et al. 2011).
 
 1. Click **Open or rebuild this view** under the figure at the top, then **Open
    in JBrowse Web**.

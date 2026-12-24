@@ -131,7 +131,9 @@ curl -fO https://jbrowse.org/hubs/genark/GCF/000/001/735/GCF_000001735.4/config.
 
 Its sequence is the one the reads were aligned to, which JBrowse needs to tell
 each cytosine's context. Its alias table maps `NC_003070.9`, `1`, `Chr1` and
-`chr1` to one chromosome, so the BAM can keep its RefSeq names.
+`chr1` to one chromosome, so the BAM can keep its RefSeq names. Searching by
+gene name and a few of the hub's other tracks do not work from this copy,
+because their files sit beside the original.
 
 Add the BAM to that config:
 
@@ -256,16 +258,22 @@ Open `config.json` in JBrowse Desktop with **File → Session → Open config.js
 or .jbrowse file...**, or serve the folder and
 [point a JBrowse Web at its config](/docs/config_guides/deploying#serve-a-config-apart-from-the-app).
 
-Type `chr1:4,398,000-4,412,000` into the location box. The gene _AT1G12930_ is
-on the left. The hub's **RepeatMasker** track labels the element on the right
-`META1_LTR#LTR/Copia`, an LTR retrotransposon.
+Type `chr1:4,398,000-4,412,000` into the location box. In the track selector,
+turn on:
+
+- **NCBI RefSeq - RefSeq All**, where the gene _AT1G12930_ is on the left
+- **RepeatMasker**, which labels the element on the right `META1_LTR#LTR/Copia`,
+  an LTR retrotransposon
+- **Arabidopsis WGBS (bwameth)**, the reads
+- **Aggregate methylation (MethylDackel)**, if you made it
 
 To hide the short simple repeats, choose **Filter by...** in the RepeatMasker
 track menu and enter `jexl:feature.end-feature.start>1000`, which keeps repeats
 longer than 1 kb.
 
-Pick **All cytosines** to get the figure at the top of the page. The gene is
-methylated in the CpG row only, and the silenced transposon in all three.
+Pick **All cytosines** as the cytosine context to get the figure at the top of
+the page. In the aggregate track's rows, the gene is methylated at CpG only, and
+the silenced transposon in all three contexts.
 
 <Video src="/media/epigenomics/bisulfite_contexts.mp4" caption="One WGBS pileup recolored CpG, then CHG, then CHH from the track menu." />
 
