@@ -125,9 +125,12 @@ curl -s https://jbrowse.org/ucsc/hg38/config.json |
   (NMD escape, Historical, Diffs, liftOvers) are not gene annotation, so a track
   search for "RefSeq" is a list to read, not a pick.
 - As a link, `?config=` plus the [URL parameters](/docs/urlparams) is a complete
-  view with nothing authored. `&tracks=` adds to the hub's own default session
-  rather than replacing it, so the view opens with the tracks you named plus
-  whichever the config already shows; a session spec gives exact control.
+  view with nothing authored. With `&assembly=` or `&loc=`, the link opens a new
+  view with the tracks in `&tracks=` and ignores the config's default session.
+- `&extendSession=true&tracks=` opens the default session and adds your tracks
+  to the ones it shows
+  ([](/docs/urlparams#navigating-within-the-default-session)). A session spec
+  gives exact control.
 - `npx @jbrowse/capture@next url --genome hg38 --loc BRCA1 --track hg38-ncbiRefSeqCurated`
   builds that link, correctly encoded, without launching anything.
 

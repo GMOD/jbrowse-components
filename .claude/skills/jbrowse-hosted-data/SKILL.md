@@ -78,8 +78,9 @@ Two behaviours to know:
 
 - **`loc` accepts a gene name** (via the text index), in `&loc=` and in a
   session spec's view alike.
-- **`&tracks=` adds to the hub's own default session**, it does not replace it,
-  so the view opens with your tracks plus whatever the config already showed.
+- **`&tracks=` beside `&assembly=` or `&loc=` opens a new view** with those
+  tracks and ignores the config's default session. To add your tracks to the
+  ones the default session shows, write `&extendSession=true&tracks=<ids>`.
 
 ## Your own file on top
 
