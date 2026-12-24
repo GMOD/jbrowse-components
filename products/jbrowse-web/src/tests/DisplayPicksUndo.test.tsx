@@ -120,3 +120,38 @@ test('the plot a mark display picks is part of the step that switched to it', as
   expect(history.undoIdx).toBe(before + 1)
   expect(JSON.stringify(history.history.at(-1))).toContain('"marks":[{')
 }, 60000)
+
+test('undo of a pan made before the features decided a plot keeps the plot', async () => {
+  const opened = await createView(volvoxConfigWithTracks(['bedtabix_genes']))
+  const { view, findByTestId } = opened
+  slowDown(opened, 'MarkScanPlotFields')
+  const history = historyOf(opened)
+  view.setNewView(5, 0)
+  fireEvent.click(await findByTestId(hts('bedtabix_genes'), {}, delay))
+  await waitFor(() => {
+    expect(view.tracks[0]?.displays[0]).toBeDefined()
+  }, delay)
+  await sleep(RECORDED_MS)
+  const track = view.tracks[0]!
+  const marks = track.compatibleDisplays.find(
+    d => d.type === 'LinearMarkDisplay',
+  )!
+  await track.launchDisplay(marks.displayId)
+  await sleep(RECORDED_MS / 2)
+  view.horizontalScroll(200)
+  const plotted = () =>
+    (track.displays[0] as LinearMarkDisplayModel).conf.marks.length
+  await waitFor(() => {
+    expect(plotted()).toBe(1)
+  }, delay)
+  await sleep(RECORDED_MS)
+  const panned = history.undoIdx
+
+  history.undo()
+  await waitFor(() => {
+    expect(plotted()).toBe(1)
+  }, delay)
+  await sleep(RECORDED_MS)
+  expect(history.undoIdx).toBe(panned - 1)
+  expect(history.canRedo).toBe(true)
+}, 60000)

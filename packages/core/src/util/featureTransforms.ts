@@ -1345,8 +1345,8 @@ class SectionTable extends DerivedTable {
     for (let s = 0; s < labels.length; s++) {
       codes.fill(s, this.bounds[s], this.bounds[s + 1])
     }
-    // The field's own values where it held any but text labels, so a number
-    // compares as one and a list tests by its members, as before the split.
+    // The field's own values, so a number compares as one and a list tests by
+    // its members, as before the split; a category column's are its labels.
     // The section of the rows with nothing in the field answers nothing.
     const values = this.values ?? labels
     return this.values || labels.includes('')
@@ -1661,7 +1661,8 @@ function stepsBeforeSplit(steps: readonly TransformStep[], field: FieldRef) {
  * names one, and each layer's own steps, with the row each layer's rows stand
  * in — the field it names, or under a facet each row's stacked row. The split
  * comes as early as it can: after the last shared step that must see every
- * row, so the steps that follow it read the rows already in section order.
+ * row or may leave a value none, so the steps that follow it read the rows
+ * already in section order.
  *
  * `clip` names the fetched region: an interval bin fused with its aggregate
  * in a layer's own steps, where every later step of that layer reads one row

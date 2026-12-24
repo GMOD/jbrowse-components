@@ -353,8 +353,10 @@ export function stateModelFactory(
         sourceListingError: undefined as string | undefined,
         /**
          * #volatile
-         * Whether the default plot rule has had its turn, so a track left with
-         * no marks is one the reader emptied rather than one still scanning.
+         * Whether an empty plot stays empty: the reader removed its last mark,
+         * or the features decided no default plot. False, a display with no
+         * marks is one still scanning, or one an undo took the default plot
+         * from, which picks it again.
          */
         plotDefaultChecked: false,
       }))
@@ -1247,6 +1249,20 @@ export function stateModelFactory(
           self.plotScanned = scanned
         },
       }))
+      .actions(self => {
+        const { applyPlot: superApplyPlot } = self
+        return {
+          /**
+           * #action
+           */
+          applyPlot(draft: MarkPlot, options?: PlotWriteOptions) {
+            superApplyPlot(draft, options)
+            if (self.conf.marks.length === 0) {
+              self.setPlotDefaultChecked()
+            }
+          },
+        }
+      })
       .actions(self => ({
         /**
          * #action
@@ -1477,13 +1493,13 @@ export function stateModelFactory(
           ) {
             return
           }
-          self.setPlotDefaultChecked()
           const plot = defaultPlot(fields)
           if (plot) {
             amendStep(getRoot(self), () => {
               self.applyDefaultPlot(plot)
             })
           } else {
+            self.setPlotDefaultChecked()
             self.openMarkPlotDialog()
           }
         },
@@ -1526,18 +1542,14 @@ export function stateModelFactory(
           // while `marks` is empty, the features decide (`defaultPlot`), or the
           // dialog opens where they decide nothing. A window with no features
           // decides nothing, and the next window scans again; a failed scan is
-          // the display's error, and its retry scans again. A display that has
-          // held a mark is past deciding, so a reader who removes the last one
-          // keeps an empty plot.
+          // the display's error, and its retry scans again. A reader who removes
+          // the last mark keeps an empty plot (`applyPlot`).
           addDisposer(
             self,
             autorun(() => {
-              if (self.plotDefaultChecked) {
-                return
-              }
-              if (self.conf.marks.length > 0) {
-                self.setPlotDefaultChecked()
-              } else if (
+              if (
+                !self.plotDefaultChecked &&
+                self.conf.marks.length === 0 &&
                 self.host.initialized &&
                 self.error === undefined &&
                 self.plotScanWindow.length > 0

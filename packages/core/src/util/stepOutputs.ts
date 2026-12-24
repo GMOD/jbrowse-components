@@ -6,7 +6,7 @@
  *
  * Every step type answers three things:
  * - `rowwise`: it answers each row from that row alone and in order, so a
- *   facet split may run ahead of it.
+ *   facet split may run ahead of it, unless it drops rows, as a `filter` does.
  * - `replacesRows`: it makes its rows anew (an aggregate, a coverage), so a
  *   field survives it only where it writes that field or keeps it as a group.
  * - `writes`: the fields it sets, each with the kind of value it holds and the

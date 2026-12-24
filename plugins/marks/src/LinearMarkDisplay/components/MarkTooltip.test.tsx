@@ -57,12 +57,12 @@ async function tooltip(model: Partial<MarkTooltipModel>) {
   return await screen.findByRole('tooltip')
 }
 
-test('a count of five digits prints whole', async () => {
+test('a count prints whole, however many digits it has', async () => {
   const box = await tooltip({
-    hoveredFeature: { ...HIT, y: 12_345 },
+    hoveredFeature: { ...HIT, y: 1_234_567 },
     encodings: [{ y: 'count' }],
   })
-  expect(box.textContent).toContain('count: 12345')
+  expect(box.textContent).toContain('count: 1234567')
 })
 
 test('a point reads its shape scale, naming the category the plot drew', async () => {

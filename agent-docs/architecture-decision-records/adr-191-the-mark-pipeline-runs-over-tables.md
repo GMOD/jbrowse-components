@@ -43,7 +43,8 @@ priced a port and found the object per row.
 - **The facet is a partition**, a counting sort into section order, and a
   grouping step groups within each section's range. **`layerTables` splits a
   request as early as its steps allow**: after the last shared step that must
-  see every row, since a step after it that reads a row and answers rows of it
+  see every row or that filters, whose dropped values would stand as empty
+  sections, since a step after it that reads a row and answers rows of it
   in order without writing the field answers the same rows either way. Over
   `marks_maf_cells` that splits the species rows behind `flatten`, so `cells`
   writes each species' runs together. `layerFeatures`, the row-matrix RPC and

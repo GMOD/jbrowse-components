@@ -46,6 +46,11 @@ interface ChannelRow {
 
 const SWATCH_PX = 10
 
+// A whole number prints whole, as a count of a million is one.
+function numberText(n: number) {
+  return Number.isInteger(n) ? n : toP(n)
+}
+
 // A `jexl:` channel names itself rather than printing its expression, which is
 // a line of code where every other channel is a field name.
 function channelName(ref: string) {
@@ -83,7 +88,7 @@ function colorRow(
             : categoryLabel(section, color)
           : Number.isNaN(colorValue)
             ? row?.label
-            : `${toP(colorValue)}${row ? ` (${row.label})` : ''}`,
+            : `${numberText(colorValue)}${row ? ` (${row.label})` : ''}`,
       swatch: row?.color ? { color: row.color } : swatch,
     }
   }
@@ -136,7 +141,7 @@ function strokeWidthRow(
     : {
         channel: 'strokeWidth',
         field: channelName(field),
-        value: Number.isNaN(size) ? NO_VALUE_LABEL : toP(size),
+        value: Number.isNaN(size) ? NO_VALUE_LABEL : numberText(size),
       }
 }
 
@@ -186,7 +191,7 @@ function markTooltipRows(
       ? {
           channel: 'y',
           field: channelName(encoding.y),
-          value: toP(y),
+          value: numberText(y),
         }
       : undefined,
     colorRow(hit, encoding, sections),

@@ -4,7 +4,7 @@ import { TEXT_BASELINE_RATIO, cullOverlappingLabels } from '@jbrowse/display-ui'
 import { makeBpMapper } from '@jbrowse/render-core/canvas2dUtils'
 import {
   LINK_ELSEWHERE,
-  linkApex,
+  linkApexes,
   paintColors,
   pointInsetPx,
   rowColor,
@@ -27,11 +27,7 @@ import type {
   StoredLayer,
   TextMarkEntry,
 } from './markList.ts'
-import type {
-  LinkApex,
-  LinkChannels,
-  LinkParams,
-} from '@jbrowse/render-core/marks'
+import type { LinkApex } from '@jbrowse/render-core/marks'
 import type { RenderBlock } from '@jbrowse/render-core/renderBlock'
 
 /** The size a text mark prints at, the feature labels' own. */
@@ -196,10 +192,9 @@ function curvesUnder(labels: StoredLayer, link: StoredLayer) {
   return curves
 }
 
-/** A link mark's curves in one region, and which of them each label counts. */
+/** A link mark's apexes in one region, and which of its curves each label counts. */
 interface LabelledLink {
-  channels: LinkChannels
-  params: LinkParams
+  apexAt: (i: number) => LinkApex | undefined
   curves: Int32Array
 }
 
@@ -208,9 +203,15 @@ interface LabelledLink {
 function linksUnder(
   entries: readonly TextMarkEntry[],
   region: MarkRegionData,
+  regionIndex: number,
   state: MarkRenderState,
   labels: StoredLayer,
 ): LabelledLink[] {
+  // a region the view stopped showing draws no curve, its payload not yet gone
+  if (!state.linkRegions[regionIndex]) {
+    return []
+  }
+  const canvas = canvasWideBlock(regionIndex, state.canvasWidth)
   return entries.flatMap((entry, markIndex) => {
     const channels =
       entry.type === 'link' && markDrawsAt(entry, state.bpPerPx)
@@ -219,8 +220,12 @@ function linksUnder(
     return channels
       ? [
           {
-            channels,
-            params: linkParamsOf(entry, markIndex, state, region),
+            apexAt: linkApexes(
+              channels,
+              canvas,
+              state,
+              linkParamsOf(entry, markIndex, state, region),
+            ),
             curves: curvesUnder(labels, channels),
           },
         ]
@@ -234,16 +239,10 @@ function linksUnder(
  */
 function apexOver(
   links: readonly LabelledLink[],
-  block: RenderBlock,
-  state: MarkRenderState,
   i: number,
 ): LinkApex | null | undefined {
   const link = links.find(({ curves }) => curves[i] !== NO_CURVE)
-  return (
-    link &&
-    (linkApex(link.channels, block, state, link.params, link.curves[i]!) ??
-      null)
-  )
+  return link && (link.apexAt(link.curves[i]!) ?? null)
 }
 
 /**
@@ -278,7 +277,6 @@ export function placeTextMarks(
   const descent = font.size - ascent
   const clearPx = valueClearPx(entries, state)
   for (const [regionIndex, region] of regions) {
-    const canvas = canvasWideBlock(regionIndex, state.canvasWidth)
     const shown = blocks
       .filter(block => block.displayedRegionIndex === regionIndex)
       .map(block => ({ block, bpToPx: makeBpMapper(block) }))
@@ -297,7 +295,10 @@ export function placeTextMarks(
       const values = entry.valued ? y : undefined
       const links = entry.valued
         ? []
-        : linksUnder(entries, region, state, layer)
+        : linksUnder(entries, region, regionIndex, state, layer)
+      if (shown.length === 0 && links.length === 0) {
+        continue
+      }
       const colors = entry.ownColor
         ? paintColors(layer, count, regionColorScale(state, region, markIndex))
         : undefined
@@ -306,7 +307,7 @@ export function placeTextMarks(
         if (!label) {
           continue
         }
-        const apex = apexOver(links, canvas, state, i)
+        const apex = apexOver(links, i)
         if (apex === null) {
           continue
         }
@@ -376,6 +377,9 @@ export function placeTextMarks(
     state.canvasWidth,
     state.canvasHeight,
     TEXT_HALO_PX,
-    (a, b) => a.markIndex - b.markIndex || a.instance - b.instance,
+    (a, b) =>
+      a.markIndex - b.markIndex ||
+      a.regionIndex - b.regionIndex ||
+      a.instance - b.instance,
   ).map(({ left, right, top, bottom, ...placed }) => placed)
 }

@@ -489,9 +489,24 @@ function apexOf(g: LinkFrame): LinkApex | undefined {
 }
 
 /**
- * Instance `i`'s apex, undefined where it draws none on the band: no curve
- * at all, or a far pair's circle, which the band clips to its legs.
+ * Each instance's apex under one frame, undefined where it draws none on the
+ * band: no curve at all, or a far pair's circle, which the band clips to its
+ * legs.
  */
+export function linkApexes(
+  c: LinkChannels,
+  block: RenderBlock,
+  frame: MarkFrame,
+  params: LinkParams,
+): (i: number) => LinkApex | undefined {
+  const g = linkFrame(block, frame, params)
+  return i => {
+    placeCurve(c, g, i)
+    return apexOf(g)
+  }
+}
+
+/** Instance `i`'s apex alone, as {@link linkApexes} answers it. */
 export function linkApex(
   c: LinkChannels,
   block: RenderBlock,
@@ -499,9 +514,7 @@ export function linkApex(
   params: LinkParams,
   i: number,
 ): LinkApex | undefined {
-  const g = linkFrame(block, frame, params)
-  placeCurve(c, g, i)
-  return apexOf(g)
+  return linkApexes(c, block, frame, params)(i)
 }
 
 /**

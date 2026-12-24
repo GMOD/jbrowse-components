@@ -53,6 +53,10 @@ two groups, where the facet and color key see one. Reproduced with a test. In
 `valueText` for longer lists, route `''` through it in `groupRows`, and keep `1`
 and `'1'` apart as the config docs state.
 
+Behind a `coverage` under `facet: 'tags.HP'`, a jexl `feature.tags.HP` reads
+nothing, where `get(feature,'tags.HP')`, a predicate and a `groupby` read the
+section's value: the made row holds the dotted name and no `tags`.
+
 An `aggregate` also joins a list it groups by into text, so with
 `groupby: ['FILTER']` a later `oneOf: ['s50']` finds nothing on a record holding
 `['q10', 's50']`, where the same filter ahead of it matches.
