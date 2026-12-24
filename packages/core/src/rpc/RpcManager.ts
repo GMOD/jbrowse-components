@@ -23,6 +23,23 @@ export interface RpcManagerOptions {
   fallBackToMainThread?: boolean
 }
 
+/**
+ * The `AuthNeededError` an error is or was caused by: an adapter over several
+ * files wraps one to name the file.
+ */
+function authNeededCause(error: unknown) {
+  const seen = new Set<unknown>()
+  let e = error
+  while (e instanceof Error && !seen.has(e)) {
+    if (isAuthNeededException(e)) {
+      return e
+    }
+    seen.add(e)
+    e = e.cause
+  }
+  return undefined
+}
+
 export default class RpcManager {
   static configSchema = rpcConfigSchema
 
@@ -234,7 +251,8 @@ export default class RpcManager {
     try {
       return await run(driver)
     } catch (error) {
-      if (isAuthNeededException(error) && this.ensureAuthForOrigin(error.url)) {
+      const authNeeded = authNeededCause(error)
+      if (authNeeded && this.ensureAuthForOrigin(authNeeded.url)) {
         return run(driver)
       } else if (!this.destroyed && this.getDriver() !== driver) {
         return this.runOnDriver(run)

@@ -100,6 +100,7 @@ function serveBehindBasicAuth() {
     })
 }
 
+// The range cache outlives a test, so each reads files of its own.
 const multiWiggles = {
   'a location object': (file: string) => ({
     type: 'MultiWiggleAdapter',
@@ -145,6 +146,21 @@ describe.each(Object.entries(multiWiggles))(
       )
       expect(JSON.stringify(rows)).toContain(`configured ${name}`)
       expect(JSON.stringify(rows)).not.toContain('c2VjcmV0')
+    })
+
+    test('asks for a login when none is configured, then reads with it', async () => {
+      const adapterConfig = configFor(`prompted ${name}.bw`)
+      const accounts = withAccounts([])
+      serveBehindBasicAuth()
+      const refNames = await makeRpcManager().call(
+        'prompted',
+        'CoreGetRefNames',
+        { adapterConfig },
+      )
+      expect(refNames).toContain('ctgA')
+      expect(accounts.map(a => a.internetAccountId)).toEqual([
+        'HTTPBasicInternetAccount-https://data.example.com',
+      ])
     })
   },
 )
