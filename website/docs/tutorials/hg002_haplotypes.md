@@ -10,21 +10,18 @@ tutorial_subcategory: Whole-genome alignments
 ---
 
 A person has two copies of each chromosome, one from each parent, and a complete
-diploid assembly has both, so we can lay one against the other. We use
-T2T-HG002, the telomere-to-telomere assembly of a reference individual, plot the
-mother's copy of the genome against the father's, and open a stretch of
-chromosome 8 that is inverted between them.
+diploid assembly has both. We plot the maternal copy of T2T-HG002, a
+telomere-to-telomere human assembly, against the paternal copy, and open a
+stretch of chromosome 8 that is inverted between them.
 
 <Figure caption="Chromosome 8 of HG002, maternal over paternal, colored by strand. The inverted block is blue, and its genes run in the opposite order on the two copies." src="/img/hg002_haplotypes_8p23_inversion.png" />
 
 ## Prerequisites
 
-- a JBrowse instance to load the config into (the
-  [web quickstart](/docs/quickstart_web), or the
+- a JBrowse instance ([web quickstart](/docs/quickstart_web) or
   [desktop quickstart](/docs/quickstart_desktop))
-- for two haplotypes of your own, [minimap2](https://github.com/lh3/minimap2) to
-  align them, and `bgzip` (htslib) and `samtools` to compress and index the
-  FASTA
+- for two haplotypes of your own, [minimap2](https://github.com/lh3/minimap2),
+  `bgzip` (htslib) and `samtools`
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL minimap2,htslib,samtools -->
 
@@ -39,17 +36,16 @@ conda install -c bioconda -c conda-forge minimap2 htslib samtools
 
 ## The data
 
-T2T-HG002 v1.2, the [Q100 project](https://github.com/marbl/HG002)'s diploid
-assembly, and the chain between its haplotypes the project publishes, with one
-set of chains per direction
-([Hansen et al. 2026](https://doi.org/10.1016/j.cell.2026.06.016)), plus JHU
-Liftoff v0.6 gene models built on v1.1.
+The track configs read these files by URL. If your own haplotypes are separate
+assemblies, one FASTA each, follow [](/docs/tutorials/synteny_visualization)
+instead.
 
-There is nothing to download, because the track configs read these files by URL.
-Two haplotypes of your own go in one FASTA, as
-[Load the assembly and the chain](#load-the-assembly-and-the-chain) describes.
-If each is a separate FASTA with its own assembly, follow
-[](/docs/tutorials/synteny_visualization) instead.
+- **Assembly:** T2T-HG002 v1.2, the diploid assembly of the
+  [Q100 project](https://github.com/marbl/HG002)
+  ([Hansen et al. 2026](https://doi.org/10.1016/j.cell.2026.06.016))
+- **Alignment:** the project's chain between the haplotypes, with one set of
+  chains per direction
+- **Genes:** JHU Liftoff v0.6 models, built on v1.1
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -64,9 +60,8 @@ If each is a separate FASTA with its own assembly, follow
 
 ## Load the assembly and the chain
 
-JBrowse reads the assembly and the chain from copies of the published files on
-jbrowse.org, picking the adapter from the extension and finding the `.fai` and
-`.gzi` beside the FASTA.
+The configs read copies of the published files on jbrowse.org. JBrowse finds the
+`.fai` and `.gzi` beside the FASTA:
 
 ```json addassembly
 {
@@ -76,8 +71,8 @@ jbrowse.org, picking the adapter from the extension and finding the `.fai` and
 }
 ```
 
-The alignment is a synteny track over the Q100 chain. Its query and target
-assemblies are both `hg002v1.2`, since the two haplotypes are contigs of one:
+The chain is a synteny track. Its query and target assemblies are both
+`hg002v1.2`, since the two haplotypes are contigs of one assembly:
 
 ```json addtrack
 {
@@ -110,63 +105,53 @@ minimap2 -cx asm5 --eqx -X hap.fa.gz hap.fa.gz > hap.paf
 ```
 
 Load `hap.paf` with a synteny track like the one above, with a `PAFAdapter` in
-place of the `ChainAdapter`.
+place of the `ChainAdapter` and your assembly's name listed twice.
 
 ## Plot maternal against paternal genome-wide
 
-We'll set up the dotplot in the import form:
-
-- **Add → Dotplot view** opens it with both axes reading
-  `T2T-HG002 v1.2 (diploid)`, which has both haplotypes interleaved.
-- Switch to **Manual** and tick **Plot only certain chromosomes**.
-- Enter `*_MATERNAL` on the X axis and `*_PATERNAL` on the Y axis. Each box
-  takes a comma-separated list of contig names with `*` as a wildcard, so each
-  axis gets one haplotype.
+1. Open **Add → Dotplot view**. Both axes read `T2T-HG002 v1.2 (diploid)`, which
+   has both haplotypes interleaved.
+2. Switch to **Manual** and tick **Plot only certain chromosomes**.
+3. Enter `*_MATERNAL` on the X axis and `*_PATERNAL` on the Y axis. Each box
+   takes a comma-separated list of contig names, with `*` as a wildcard.
 
 <Figure caption="The dotplot import form in Manual mode, the chromosome boxes cutting each axis down to one haplotype." src="/img/hg002_haplotypes_import_form.png" />
 
-Press **Launch**, then click the palette icon in the view's header and pick
-**Strand**, which colors the collinear blocks red and the inverted ones blue.
+4. Press **Launch**, then pick **Strand** from the palette icon in the view's
+   header. Collinear blocks turn red and inverted ones blue.
 
 <Video src="/media/synteny/hg002_dotplot_import.mp4" caption="Building the whole-genome dotplot from the import form and coloring it by strand." />
 
 HG002 is male, so chrX is maternal and chrY paternal. The published chain leaves
-both out, the pseudoautosomal regions they share included, so their column and
+both out, including the pseudoautosomal regions they share, so their column and
 row stay empty.
 
-Genome-wide, an inversion of a few megabases is a pixel or two of the line. Open
-a second dotplot the same way with `chr8_MATERNAL` and `chr8_PATERNAL` in the
-boxes, colored by strand:
+An inversion of a few megabases is a pixel or two at this scale. Open a second
+dotplot the same way with `chr8_MATERNAL` and `chr8_PATERNAL` in the boxes:
 
 <Figure caption="Chromosome 8, maternal (x) against paternal (y). The blue segment is the 8p23.1 inversion." src="/img/hg002_haplotypes_chr8_dotplot.png" />
 
 ## Open the 8p23.1 inversion in a linear synteny view
 
 HG002 is heterozygous for the 8p23.1 inversion polymorphism
-([Bosch et al. 2009](https://doi.org/10.1371/journal.pone.0008269)), so the
-maternal and paternal copies of that arm run in opposite directions. A linear
-synteny view lays the two copies against each other, with each haplotype's
-tracks beside the ribbons.
+([Bosch et al. 2009](https://doi.org/10.1371/journal.pone.0008269)), so this
+stretch runs in opposite directions on the two copies. A linear synteny view
+draws ribbons between them, with each haplotype's tracks alongside.
 
-Open **Add → Linear synteny view**. **Quick start** offers
-`Maternal vs paternal (Q100 chain)` and puts `hg002v1.2` on both rows. Press
-**Launch**, and both panels open on the whole assembly.[^from-dotplot]
+1. Open **Add → Linear synteny view**. **Quick start** offers
+   `Maternal vs paternal (Q100 chain)` and puts `hg002v1.2` on both rows.
+2. Press **Launch**. Both panels open on the whole assembly.[^from-dotplot]
+3. Tick **Follow** in the header, which keeps the paternal panel on the sequence
+   that aligns to the maternal one.
+4. Type `chr8_MATERNAL:5,250,000-14,250,000` into the top panel's search box.
+   The paternal panel moves to the matching stretch of `chr8_PATERNAL`.
+5. Pick **Strand** from the palette icon.
+6. Turn the chain track on in each panel's track selector. The inversion is the
+   long blue bar in both.
 
-Tick **Follow** in the header. With follow on, the view places the panel below
-on the sequence that aligns to the top panel through the chain, so navigate the
-top panel only. Type `chr8_MATERNAL:5,250,000-14,250,000` into its search box,
-and the view moves the paternal panel to the matching stretch of
-`chr8_PATERNAL`. Then:
-
-- pick **Strand** from the palette icon, matching the plot's coloring: collinear
-  red, inverted blue
-- turn the chain track on in each panel's track selector, where it shows as
-  blocks on that panel's ruler. The inverted block is the long blue bar in both
-
-Add the JHU Liftoff gene annotation, one GFF per haplotype. A window this wide
-holds more genes than labels fit, so `filter` keeps eight of them; leave it out
-to see every gene. The paternal panel's track is the same config with `PAT` in
-the name and URL, under a different `trackId`:
+Then add the JHU Liftoff genes, one GFF per haplotype. A window this wide holds
+more genes than labels fit, so `filter` keeps eight; leave it out to see every
+gene.
 
 ```json addtrack
 {
@@ -190,19 +175,24 @@ the name and URL, under a different `trackId`:
 }
 ```
 
-Pick **Color by → Strand** in each gene track's menu, which matches the genes'
-colors to the ribbons. The view now holds the figure at the top of the page: the
+For the paternal panel, copy the config with `PAT` in the name and URL and a
+different `trackId`.
+
+Pick **Color by → Strand** in each gene track's menu to match the ribbons. The
 genes run from _MFHAS1_ to _GATA4_ on the maternal copy and from _GATA4_ to
-_MFHAS1_ on the paternal one.
+_MFHAS1_ on the paternal one, as in the figure at the top of the page.
 
 ## Keep the two haplotypes lined up as you move
 
-While **Follow** is on, drag or zoom the maternal panel and the paternal one
-stays on the sequence that aligns to it. Turn it off to pan the paternal panel
-by hand, or right-click a chain block for **Move other panel to the matching
-region**, which lines the panels up once. **Gridlines**, in the header's
-settings menu, draws a line through each ribbon from a point on the top row to
-where it maps on the bottom.
+To try the window in the figure below, type `chr8_MATERNAL:7,700,000-7,770,000`
+into the top panel's search box.
+
+- **Follow on:** drag or zoom the maternal panel, and the paternal one stays on
+  the sequence that aligns to it.
+- **Follow off:** each panel pans by itself. To line them up once, right-click a
+  chain block and pick **Move other panel to the matching region**.
+- **Gridlines**, in the header's settings menu, draws lines through each ribbon
+  from points on the top row to where they map on the bottom.
 
 <Figure caption="Before and after ticking Follow. At the same coordinates the paternal panel holds other sequence, and Follow moves it to the stretch the chain joins." src="/img/hg002_haplotypes_follow_panel.png" />
 
@@ -230,7 +220,5 @@ where it maps on the bottom.
   [Nucleotide, cytogenetic and expression impact of the human chromosome 8p23.1 inversion polymorphism](https://doi.org/10.1371/journal.pone.0008269)
 
 [^from-dotplot]:
-    The dotplot opens the same view framed on a region. Drag a box around the
-    cell where `chr8_MATERNAL` meets `chr8_PATERNAL` and pick **Zoom in**; near
-    the start of the short arm the diagonal breaks into a blue block running the
-    other way. A box dragged around that block offers **Linear synteny view**.
+    The dotplot can open the same view on a region: drag a box around the blue
+    segment and pick **Linear synteny view**.
