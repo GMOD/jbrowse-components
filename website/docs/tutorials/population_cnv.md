@@ -374,6 +374,9 @@ for bw in *.bw; do
 done >samples.tsv
 ```
 
+Each name is the file name up to its first dot. Edit `samples.tsv` if two files
+get the same name.
+
 An optional `group` column between the two labels and groups the rows. The
 hosted store has the population there:
 
@@ -381,7 +384,8 @@ hosted store has the population there:
 HG01177	PUR	https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG01177.qm2.CN.1k.bw
 ```
 
-Then build the store, with your own windows and bin sizes:
+Then build the store, with your own bin sizes and windows, one window per
+chromosome:
 
 <!-- from: scripts/build_1000g_cnv_zarr.sh -->
 
@@ -409,6 +413,8 @@ hold _UGT2B17_ and _RHD_, which this page does not draw.
 
 **`--region`** limits the build to the windows you pass:
 
+- Spell the chromosome as your BigWigs do. The converter writes an empty window
+  for a name they lack.
 - The finest level is held in memory. Without `--region` this panel takes a few
   GB at 10 kb bins and tens of GB at 1 kb, so start a whole-genome build coarse.
 - The converter prints the finest level's size, and exits if the build needs

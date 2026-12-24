@@ -339,6 +339,17 @@ interface RefSpan {
   numBins: number
 }
 
+// A level's refs are keyed by chromosome, so a second window would replace the
+// first
+const repeated = spans.find(
+  (s, i) => spans.findIndex(t => t.refName === s.refName) !== i,
+)
+if (repeated) {
+  throw new Error(
+    `--region names ${repeated.refName} twice; a store holds one window per chromosome, so give one that covers both`,
+  )
+}
+
 function layoutLevel(binSize: number) {
   const refs: Record<string, RefSpan> = {}
   let binOffset = 0
