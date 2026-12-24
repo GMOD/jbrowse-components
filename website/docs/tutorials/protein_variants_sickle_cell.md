@@ -163,6 +163,6 @@ are large deletions in the same callset.
 ## Citations
 
 - Harrington et al. (1997).
-  [The high resolution crystal structure of deoxyhemoglobin S](https://doi.org/10.1006/jmbi.1997.1279)
+  [The high resolution crystal structure of deoxyhemoglobin S](https://doi.org/10.1006/jmbi.1997.1253)
 - Byrska-Bishop et al. (2022).
   [High-coverage whole-genome sequencing of the expanded 1000 Genomes Project cohort including 602 trios](https://doi.org/10.1016/j.cell.2022.08.004)
