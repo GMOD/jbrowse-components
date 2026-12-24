@@ -944,6 +944,45 @@ describe('the schema', () => {
       ])
     })
 
+    it.each([
+      [
+        { heigth: 200 },
+        'heigth',
+        'no display declares "heigth" — did you mean "height"?',
+      ],
+      [
+        { coverag: {} },
+        'coverag',
+        'no display declares "coverag" — did you mean "coverage"?',
+      ],
+      [{ height: '200' }, 'height', 'expected a number, got "200"'],
+      [{ legend: true }, 'legend', 'write {"show":true}'],
+    ])(
+      'names the key at fault in a track entry with no type: %j',
+      (keys, key, message) => {
+        const config = baseConfig()
+        expect(
+          schemaProblems({
+            ...config,
+            defaultSession: {
+              views: [
+                {
+                  type: 'LinearGenomeView',
+                  tracks: [{ trackId: 'sample_bam', ...keys }],
+                },
+              ],
+            },
+          }),
+        ).toEqual([
+          {
+            level: 'error',
+            where: `defaultSession.views[0].tracks[0].${key}`,
+            message: expect.stringContaining(message),
+          },
+        ])
+      },
+    )
+
     it('says nothing about the keys of a view type it does not know', () => {
       const config = baseConfig()
       config.defaultSession.views = [{ type: 'GraphGenomeView', gfa: 'x.gfa' }]

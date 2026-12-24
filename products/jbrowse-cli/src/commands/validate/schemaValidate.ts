@@ -272,10 +272,18 @@ export function createSchemaValidator(
       : (keys[0] ?? 'nothing')
   }
 
+  // Every branch of the union a schema is one of
+  function siblingBranches(schema: Schema): Schema[] {
+    const union = pointers.get(schema)?.match(/^(.*)\/anyOf\/\d+$/)?.[1]
+    const branches = union ? atPointer(`#${union}`)?.anyOf : undefined
+    return Array.isArray(branches) ? branches.filter(isRecord) : []
+  }
+
   function unknownKeyMessage(
     key: string,
     schema: Schema,
     accepted: string[],
+    untyped: boolean,
   ): string {
     const title = typeof schema.title === 'string' ? schema.title : ''
     const guess = didYouMeanKey(key, accepted, misnamed.get(title), members =>
@@ -308,6 +316,11 @@ export function createSchemaValidator(
         : `no display of this track declares "${key}"${guess}`
     }
     if (title.endsWith('TrackEntry')) {
+      const displays = untyped ? siblingBranches(schema) : []
+      const keys = [...new Set(displays.flatMap(acceptedKeys))]
+      if (displays.length && !keys.includes(key)) {
+        return `no display declares "${key}"${guess || didYouMeanKey(key, keys)} — the entry's keys are folded onto the display the track opens with, which reports one it does not declare as an error and ignores it`
+      }
       return `"${key}" is neither a config slot nor a property of ${title.replace(/TrackEntry$/, '')}${guess} — the entry's keys are folded onto that display, which reports one it does not declare as an error and ignores it`
     }
     if (schema['x-closed']) {
@@ -415,18 +428,37 @@ export function createSchemaValidator(
         return untagged
       }
     }
-    const counts = branches.map((_, i) => {
+    const candidates = byJsonType.length
+      ? byJsonType
+      : branches.map((_, i) => i)
+    if (isRecord(data)) {
+      const misfits = candidates.map(i => ownErrorCount(error, i, data))
+      return candidates[misfits.indexOf(Math.min(...misfits))]!
+    }
+    const structural = candidates.map(i => {
       const prefix = `${error.schemaPath}/${i}/`
-      return errors.filter(
+      const count = errors.filter(
         e =>
           e.schemaPath.startsWith(prefix) &&
           e.instancePath.startsWith(error.instancePath),
       ).length
+      return count === 0 ? Infinity : count
     })
-    const structural = branches.map((b, i) =>
-      counts[i] === 0 ? Infinity : counts[i]!,
-    )
-    return structural.indexOf(Math.min(...structural))
+    return candidates[structural.indexOf(Math.min(...structural))]!
+  }
+
+  // What a branch says is wrong with an object itself, a key it refuses or
+  // misses, leaving out the values its keys hold
+  function ownErrorCount(error: ErrorObject, branch: number, data: unknown) {
+    const pointer = pointers.get(error.parentSchema as Schema)
+    if (pointer === undefined) {
+      return Infinity
+    }
+    const validate = validatorFor(`${pointer}/anyOf/${branch}`)
+    validate(data)
+    return (validate.errors ?? []).filter(
+      e => e.instancePath === '' && e.keyword !== 'if',
+    ).length
   }
 
   function admitsLocation(schema: Schema, locationType: string) {
@@ -603,7 +635,12 @@ export function createSchemaValidator(
           emit(
             join(where, key),
             withMeaning(
-              unknownKeyMessage(key, parent, acceptedKeys(parent)),
+              unknownKeyMessage(
+                key,
+                parent,
+                acceptedKeys(parent),
+                typeOf(error.data) === undefined,
+              ),
               parent,
               false,
             ),
