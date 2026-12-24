@@ -432,8 +432,9 @@ export function createSchemaValidator(
       ? byJsonType
       : branches.map((_, i) => i)
     if (isRecord(data)) {
-      const misfits = candidates.map(i => ownErrorCount(error, i, data))
-      return candidates[misfits.indexOf(Math.min(...misfits))]!
+      return candidates
+        .map(i => ({ i, ...ownErrors(error, i, data) }))
+        .sort((a, b) => a.missing - b.missing || a.refused - b.refused)[0]!.i
     }
     const structural = candidates.map(i => {
       const prefix = `${error.schemaPath}/${i}/`
@@ -447,18 +448,20 @@ export function createSchemaValidator(
     return candidates[structural.indexOf(Math.min(...structural))]!
   }
 
-  // What a branch says is wrong with an object itself, a key it refuses or
-  // misses, leaving out the values its keys hold
-  function ownErrorCount(error: ErrorObject, branch: number, data: unknown) {
+  // What a branch says is wrong with an object itself, leaving out the values
+  // its keys hold
+  function ownErrors(error: ErrorObject, branch: number, data: unknown) {
     const pointer = pointers.get(error.parentSchema as Schema)
     if (pointer === undefined) {
-      return Infinity
+      return { missing: 0, refused: 0 }
     }
     const validate = validatorFor(`${pointer}/anyOf/${branch}`)
     validate(data)
-    return (validate.errors ?? []).filter(
+    const own = (validate.errors ?? []).filter(
       e => e.instancePath === '' && e.keyword !== 'if',
-    ).length
+    )
+    const missing = own.filter(e => e.keyword === 'required').length
+    return { missing, refused: own.length - missing }
   }
 
   function admitsLocation(schema: Schema, locationType: string) {

@@ -138,36 +138,35 @@ export function arrangeAuthoredLayout(
   layout: LayoutSpecNode,
   createdViewIds: string[][],
 ) {
-  const knownIds = new Set(createdViewIds.flat())
-  const bad = unresolvedLayoutRefs(layout, createdViewIds.length, knownIds)
-  const badIndices = bad.filter(ref => typeof ref === 'number')
-  const badIds = bad.filter(ref => typeof ref === 'string')
-  if (badIndices.length) {
-    session.notifyError?.(
-      `Session layout references view index ${badIndices.join(', ')}, but the session was given ${createdViewIds.length} view(s).`,
-    )
-  }
-  if (badIds.length) {
-    session.notifyError?.(
-      `Session layout references view id ${badIds.map(id => `"${id}"`).join(', ')}, but none of the session's views has that id (a view's "id" key pins it).`,
-    )
-  }
-  if (unsizeableLayoutNodes(layout)) {
-    session.notify?.(
-      'Session layout: a "tabs" node shares one cell between its children rather than dividing the space, so the "size" on them was ignored. The rest of the layout is unaffected.',
-      'info',
-    )
-  }
-  if (flattenedTabsContainers(layout)) {
-    session.notify?.(
-      'Session layout: a "tabs" node gives each child one tab, and a tab holds a flat stack of views — so a container inside one was flattened into a single tab rather than splitting it. The rest of the layout is unaffected.',
-      'info',
-    )
-  }
-  if (session.layoutViews) {
-    // caught here so a layout the resolver refuses costs the session its layout
-    // and nothing else
-    try {
+  // so a layout nothing can be made of costs the session its layout alone
+  try {
+    const knownIds = new Set(createdViewIds.flat())
+    const bad = unresolvedLayoutRefs(layout, createdViewIds.length, knownIds)
+    const badIndices = bad.filter(ref => typeof ref === 'number')
+    const badIds = bad.filter(ref => typeof ref === 'string')
+    if (badIndices.length) {
+      session.notifyError?.(
+        `Session layout references view index ${badIndices.join(', ')}, but the session was given ${createdViewIds.length} view(s).`,
+      )
+    }
+    if (badIds.length) {
+      session.notifyError?.(
+        `Session layout references view id ${badIds.map(id => `"${id}"`).join(', ')}, but none of the session's views has that id (a view's "id" key pins it).`,
+      )
+    }
+    if (unsizeableLayoutNodes(layout)) {
+      session.notify?.(
+        'Session layout: a "tabs" node shares one cell between its children rather than dividing the space, so the "size" on them was ignored. The rest of the layout is unaffected.',
+        'info',
+      )
+    }
+    if (flattenedTabsContainers(layout)) {
+      session.notify?.(
+        'Session layout: a "tabs" node gives each child one tab, and a tab holds a flat stack of views — so a container inside one was flattened into a single tab rather than splitting it. The rest of the layout is unaffected.',
+        'info',
+      )
+    }
+    if (session.layoutViews) {
       session.layoutViews(
         convertLayoutNode(
           layout,
@@ -176,13 +175,13 @@ export function arrangeAuthoredLayout(
           new Set(pinnedLayoutIds(layout, knownIds)),
         ),
       )
-    } catch (e) {
-      console.error(e)
-      session.notifyError?.(`Session layout: ${e}`, e)
+    } else {
+      session.notifyError?.(
+        'The session has a "layout", but this application does not support workspace layouts',
+      )
     }
-  } else {
-    session.notifyError?.(
-      'The session has a "layout", but this application does not support workspace layouts',
-    )
+  } catch (e) {
+    console.error(e)
+    session.notifyError?.(`Session layout: ${e}`, e)
   }
 }

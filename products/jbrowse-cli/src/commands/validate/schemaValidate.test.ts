@@ -984,6 +984,27 @@ describe('the schema', () => {
     )
 
     it.each([
+      ['LinearGenomeView', { heigth: 1, colr: 5 }],
+      ['DotplotView', { heigth: 1, colr: 5, opacty: 1 }],
+      ['DotplotView', { height: 100, color: 'red' }],
+    ])(
+      'names every bad key in a %s track entry with no type: %j',
+      (type, keys) => {
+        const problems = schemaProblems({
+          ...baseConfig(),
+          defaultSession: {
+            views: [{ type, tracks: [{ trackId: 'sample_bam', ...keys }] }],
+          },
+        })
+        expect(problems.map(p => p.where).sort()).toEqual(
+          Object.keys(keys)
+            .map(key => `defaultSession.views[0].tracks[0].${key}`)
+            .sort(),
+        )
+      },
+    )
+
+    it.each([
       [
         'the shape a session spec takes',
         {

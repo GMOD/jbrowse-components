@@ -91,7 +91,19 @@ describe('parseSpec', () => {
     )
   })
 
-  it.each(['layout', 'sessionConnections', 'tracks'])(
+  it('takes a layout and a session name, which one view draws the same without', () => {
+    expect(
+      parseSpec(
+        JSON.stringify({
+          views: [view],
+          layout: { views: [0] },
+          sessionName: 'demo',
+        }),
+      ),
+    ).toEqual({ view })
+  })
+
+  it.each(['sessionConnections', 'tracks'])(
     'refuses the top-level key %s',
     key => {
       expect(() =>

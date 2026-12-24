@@ -557,21 +557,22 @@ describe('a defaultSession laid out in the shape a session spec takes', () => {
     ])
   })
 
-  test.each([[{}], [{ direction: 'row', children: [{ views: [0] }] }]])(
-    'opens the session and says what is wrong with %j',
-    layout => {
-      const printed = jest.spyOn(console, 'error').mockImplementation(() => {})
-      const { cells, messages } = openDefault({
-        name: 'demo',
-        views: [view('a')],
-        layout,
-      })
-      expect(cells).toEqual([[['a']]])
-      expect(messages).toEqual([expect.stringMatching(/^Session layout: /)])
-      expect(printed).toHaveBeenCalledTimes(1)
-      printed.mockRestore()
-    },
-  )
+  test.each([
+    [{}],
+    [{ direction: 'row', children: [{ views: [0] }] }],
+    [{ children: [null] }],
+  ])('opens the session and says what is wrong with %j', layout => {
+    const printed = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const { cells, messages } = openDefault({
+      name: 'demo',
+      views: [view('a')],
+      layout,
+    })
+    expect(cells).toEqual([[['a']]])
+    expect(messages).toEqual([expect.stringMatching(/^Session layout: /)])
+    expect(printed).toHaveBeenCalledTimes(1)
+    printed.mockRestore()
+  })
 
   test('leaves the layout of a saved session as it was', () => {
     const { session } = openDefault({
