@@ -24,7 +24,8 @@ whole file as a queue of images.
 - [`@jbrowse/img`](/docs/jbrowse-img), which puts `jb2export` on your PATH, and
   `rsvg-convert`, which it writes PNGs with
 - [variant-review-portal](https://github.com/cmdcolin/variant-review-portal),
-  which builds the review page and needs Node.js 23.6 or later
+  which builds the review page and needs Node.js 23.6 or later and
+  [pnpm](https://pnpm.io/installation)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL jbrowse-img,librsvg -->
 
@@ -104,8 +105,8 @@ the depth steps at both ends, and no normal read does either.
 
 The rows of the SV inspector lead to the same windows: click the arrow at the
 start of a row, choose **Show both breakends** and pick **One row**, then turn
-on the two reads tracks in the view it opens. **Stacked panels** opens the two
-ends as a
+on the two reads tracks in the view it opens and link their reads as above.
+**Stacked panels** opens the two ends as a
 [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
 instead.
 
@@ -154,8 +155,8 @@ one:
 - press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd> to mark a card real, needing
   a look, or an artifact, and <kbd>j</kbd> and <kbd>k</kbd> to move between
   cards
-- choose **Support in a control too** to go first to the calls most likely to be
-  germline or noise
+- change **Any support** to **Support in a control too** to see only the calls
+  most likely to be germline or noise
 - click **Export** for a TSV of the verdicts
 
 ## Open a doubtful call in JBrowse
@@ -171,15 +172,16 @@ The caller had already filtered it as `Too_low_VAF`, and the reads say why. The
 two windows show three things, each in both samples:
 
 - on chr19, every read that crosses the breakpoint has an insertion of about
-  1,130 bases, the purple triangle above the coverage
+  1,150 bases, the purple triangle above the coverage
 - on chr1, almost every read has a deletion of about 1,170 bases, so the
   coverage falls away to the right of the breakpoint
 - a few reads end at the chr19 breakpoint, and the aligner placed the rest of
   them on chr1
 
-The inserted sequence resembles the stretch missing from chr1, a pseudogene
-named _GCSHP5_. That is why the aligner sent those read ends there. The person
-inherited both the insertion and the deletion, and there is no translocation.
+The inserted sequence resembles the stretch missing from chr1, which holds the
+pseudogene _GCSHP5_. That is why the aligner sent those read ends there. The
+person inherited both the insertion and the deletion, and there is no
+translocation.
 
 **Open in JBrowse** on a card opens the same windows with every track of the
 demo at hand.
@@ -211,8 +213,9 @@ jb2export batch --sites calls.vcf.gz \
 - `--support` takes the names your caller uses for its read counts. With none in
   the VCF, `--support jb2export` groups the queue by the splits counted in each
   image
-- several junctions from one rearrangement share a card when the caller writes
-  VCF 4.4's `EVENT` key. [](/docs/tutorials/cancer_sv) follows one such chain
+- junctions the caller groups under VCF 4.4's `EVENT` key also get a card
+  together when they join more than two loci. [](/docs/tutorials/cancer_sv)
+  follows one such chain
 
 ## See also
 
