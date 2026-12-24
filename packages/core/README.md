@@ -1210,7 +1210,8 @@ interface EncodedChannels {
   glyph?: Uint8Array
   row?: Uint32Array
   series?: Uint32Array
-  gapBp?: number
+  gapBp?: number | Float64Array
+  frameBp?: number
   text?: string[]
   tooltip?: string[]
   size?: Float32Array
@@ -2787,9 +2788,9 @@ function partitionPoint(
 ### pathSeries
 
 A path layer's table in series order, as PathSpec defines a series, with each
-row's series beside it and the stretch past which a series breaks. `steps` are
-every step the layer's rows went through, which a `window` among them reads the
-default break from.
+row's series beside it, the stretch past which each series breaks and the bases
+a `window` step's frame spans at the median row. `steps` are every step the
+layer's rows went through.
 
 ```ts
 // no entry point of @jbrowse/core exports it
@@ -2804,7 +2805,8 @@ function pathSeries(
   table: FeatureTable
   row: RowEncoding
   series: Uint32Array<ArrayBuffer>
-  gapBp: number | undefined
+  gapBp: number | Float64Array<ArrayBuffer> | undefined
+  frameBp: number | undefined
 }
 ```
 
@@ -2815,8 +2817,9 @@ function pathSeries(
 A path's series, as Vega-Lite draws a line: one per row and, within a row, one
 per distinct value of `by`, a categorical color's field, each in start order.
 `gapBp` breaks a series where the next instance's middle lies further on than
-that; absent, a `window` step among the layer's steps sets it to the bases a
-frame spans at the median row, and with none a series is one run.
+that; absent, a `window` step among the layer's steps breaks each series where
+its rows leave a stretch their frame cannot reach across and their own spacing
+does not explain, and with none a series is one run.
 
 ```ts
 import type { PathSpec } from '@jbrowse/core/util/markEncoding'
