@@ -274,7 +274,7 @@ export const OverlayPaths = observer(function OverlayPaths({
   stroke,
   render,
 }: OverlayPathsProps) {
-  const { interactiveOverlay, views, assemblies } = model
+  const { views, assemblies } = model
   const palette = usePalette()
   const session = getSession(model)
   const { hoveredOverlay } = model
@@ -327,7 +327,7 @@ export const OverlayPaths = observer(function OverlayPaths({
                 d={spec.path}
                 stroke="transparent"
                 strokeWidth={Math.max(hoverStrokeWidth, HIT_STROKE_WIDTH)}
-                pointerEvents={interactiveOverlay ? 'stroke' : undefined}
+                pointerEvents="stroke"
                 onClick={spec.openWidget}
                 onMouseOver={() => {
                   model.setHoveredOverlay({ trackId, id: spec.id })

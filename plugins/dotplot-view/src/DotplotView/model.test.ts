@@ -274,7 +274,7 @@ test('zoomAt zooms both axes and holds the locus under the anchor', async () => 
 })
 
 // Turning the lock on squares the axes through the autorun alone — the menu
-// checkbox used to call squareView() as well, which re-ran applySquare over
+// checkbox used to call squareView() as well, which re-ran it over
 // already-equal axes and re-centered them through centerAt's offsetPx rounding.
 test('locking the aspect ratio squares the axes on its own', async () => {
   const model = await setup()

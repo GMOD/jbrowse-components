@@ -91,14 +91,11 @@ test('the ⋮ menu holds actions, not settings', async () => {
   expect(screen.queryByText(/^Gridlines/)).not.toBeInTheDocument()
 })
 
-test('the square and rectangular rows leave the menu while the aspect lock is on', async () => {
+test('the square row leaves the menu while the aspect lock is on', async () => {
   const { model } = await setup()
   openViewMenu()
   expect(
     screen.getByText('Square view - same bp per pixel'),
-  ).toBeInTheDocument()
-  expect(
-    screen.getByText('Rectangular view - same total bp'),
   ).toBeInTheDocument()
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
 
@@ -108,9 +105,6 @@ test('the square and rectangular rows leave the menu while the aspect lock is on
   openViewMenu()
   expect(
     screen.queryByText('Square view - same bp per pixel'),
-  ).not.toBeInTheDocument()
-  expect(
-    screen.queryByText('Rectangular view - same total bp'),
   ).not.toBeInTheDocument()
   expect(screen.getByText('Show whole genome')).toBeInTheDocument()
 })

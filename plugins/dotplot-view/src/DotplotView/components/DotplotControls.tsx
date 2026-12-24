@@ -107,12 +107,6 @@ const DotplotControls = observer(function DotplotControls({
                     model.squareView()
                   },
                 },
-                {
-                  label: 'Rectangular view - same total bp',
-                  onClick: () => {
-                    model.squareViewProportional()
-                  },
-                },
               ]),
           reorderChromosomesMenuItem(() => {
             session.queueDialog(handleClose => [

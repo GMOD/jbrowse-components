@@ -75,7 +75,7 @@ test('a setting that moves nothing leaves the hover alone', async () => {
   const view = await setup()
   view.setHoveredOverlay(hit)
 
-  view.setInteractiveOverlay(!view.interactiveOverlay)
+  view.setLinkViews(!view.linkViews)
 
   expect(view.hoveredOverlay).toEqual(hit)
 })

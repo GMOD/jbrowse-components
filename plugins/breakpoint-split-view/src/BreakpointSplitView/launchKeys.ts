@@ -14,13 +14,14 @@ import type { BreakpointSplitViewCommands } from './types.ts'
 //   replaced
 // - `showIntraviewLinks`: the overlay draws every link the panel does not
 //   draw itself (ADR-238)
+// - `interactiveOverlay`: the curves always take a hover and a click
 export const breakpointSplitLaunchKeys =
   defineLaunchKeys<BreakpointSplitViewCommands>()(
     {
       views: { kind: 'rows' },
     },
     {
-      passThrough: ['height', 'showIntraviewLinks'],
+      passThrough: ['height', 'showIntraviewLinks', 'interactiveOverlay'],
       respelled: { showHeader: { to: 'header.show' } },
     },
   )

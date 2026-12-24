@@ -1062,6 +1062,15 @@ each panel display's `junctionRecords` (`JunctionSource` in
 display on a `VariantTrack` draws curves in the split view only if it offers
 `junctionRecords`.
 
+**The breakpoint split view's `interactiveOverlay` was removed**, with
+`setInteractiveOverlay` and its **Allow clicking alignment squiggles?** menu
+item: the curves always take a hover and a click. A session that turned it off
+opens with them on.
+
+**The dotplot's Rectangular view menu item was removed**, with
+`squareViewProportional`. **Square view** puts both axes on the same bp per
+pixel.
+
 **The LD display's `showRecombination` option was removed.** It plotted `1 - r2`
 between adjacent SNPs and called it a recombination rate, which restated the
 triangle's first off-diagonal on an axis of allele frequency.

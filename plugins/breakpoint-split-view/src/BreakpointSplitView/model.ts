@@ -134,12 +134,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         linkViews: types.stripDefault(types.boolean, false),
         /**
          * #property
-         * let the connection and junction curves drawn between the panels
-         * respond to hover and click; off, they are a static overlay
-         */
-        interactiveOverlay: types.stripDefault(types.boolean, true),
-        /**
-         * #property
          * the view's own header bar, above the panels' own, a
          * [](/docs/config/viewpart) object: `{ show: false }` drops it
          */
@@ -784,13 +778,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        */
-      setInteractiveOverlay(arg: boolean) {
-        self.interactiveOverlay = arg
-      },
-
-      /**
-       * #action
-       */
       setLinkViews(arg: boolean) {
         self.linkViews = arg
       },
@@ -971,14 +958,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
             checked: self.linkViews,
             onClick: () => {
               self.setLinkViews(!self.linkViews)
-            },
-          },
-          {
-            label: 'Allow clicking connections',
-            type: 'checkbox',
-            checked: self.interactiveOverlay,
-            onClick: () => {
-              self.setInteractiveOverlay(!self.interactiveOverlay)
             },
           },
           {

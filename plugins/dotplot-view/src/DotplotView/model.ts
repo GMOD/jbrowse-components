@@ -1430,24 +1430,10 @@ export default function stateModelFactory(pm: PluginManager) {
         },
         /**
          * #action
-         * Set both axes to the average bpPerPx (hview divided by `ratio`),
-         * re-anchoring each on the locus that was at its center. setBpPerPx
-         * alone would leave offsetPx untouched while bpPerPx changed under it,
-         * scrolling the plot; the centerAt calls hold it still.
-         */
-        applySquare(ratio: number) {
-          const { hview, vview } = self
-          const avg = (hview.bpPerPx + vview.bpPerPx) / 2
-          const hpx = hview.pxToBp(hview.width / 2)
-          const vpx = vview.pxToBp(vview.width / 2)
-          hview.setBpPerPx(avg / ratio)
-          hview.centerAt(hpx.coord0, hpx.refName, hpx.index)
-          vview.setBpPerPx(avg)
-          vview.centerAt(vpx.coord0, vpx.refName, vpx.index)
-        },
-        /**
-         * #action
-         * Equalize both axes' bpPerPx. Also what the aspect-ratio lock applies
+         * Set both axes to their average bpPerPx, re-anchoring each on the
+         * locus that was at its center. setBpPerPx alone would leave offsetPx
+         * untouched while bpPerPx changed under it, scrolling the plot; the
+         * centerAt calls hold it still. Also what the aspect-ratio lock applies
          * to absorb divergence from box-zoom and other per-axis operations —
          * deliberately not clamped to either axis's own maxBpPerPx, since a
          * shared bpPerPx that fits the larger genome necessarily exceeds the
@@ -1455,13 +1441,14 @@ export default function stateModelFactory(pm: PluginManager) {
          * one would ping-pong between the two maxima.
          */
         squareView() {
-          this.applySquare(1)
-        },
-        /**
-         * #action
-         */
-        squareViewProportional() {
-          this.applySquare(self.hview.width / self.vview.width)
+          const { hview, vview } = self
+          const avg = (hview.bpPerPx + vview.bpPerPx) / 2
+          const hpx = hview.pxToBp(hview.width / 2)
+          const vpx = vview.pxToBp(vview.width / 2)
+          hview.setBpPerPx(avg)
+          hview.centerAt(hpx.coord0, hpx.refName, hpx.index)
+          vview.setBpPerPx(avg)
+          vview.centerAt(vpx.coord0, vpx.refName, vpx.index)
         },
       }))
       .views(self => ({

@@ -124,6 +124,10 @@ const EXEMPT = new Map([
     'showIntraviewLinks',
     'retired, passed through so old sessions open quietly',
   ],
+  [
+    'interactiveOverlay',
+    'retired, passed through so old sessions open quietly',
+  ],
 ])
 
 function buildProgram(files: string[]) {
