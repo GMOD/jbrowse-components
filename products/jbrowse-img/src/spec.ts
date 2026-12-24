@@ -18,7 +18,7 @@ export interface ParsedSpec extends SpecConfig {
 const SPEC_KEYS = ['views', 'sessionAssemblies', 'sessionTracks']
 
 // neither changes an image of one view
-const UNDRAWN_KEYS = ['layout', 'sessionName']
+const UNDRAWN_KEYS = new Set(['layout', 'sessionName'])
 
 const WHOLE_SESSION = 'jb2capture --spec takes a whole session'
 
@@ -46,7 +46,7 @@ export function parseSpec(spec: string): ParsedSpec {
     )
   }
   const unread = Object.keys(obj).filter(
-    key => !SPEC_KEYS.includes(key) && !UNDRAWN_KEYS.includes(key),
+    key => !SPEC_KEYS.includes(key) && !UNDRAWN_KEYS.has(key),
   )
   if (unread.length) {
     throw new Error(

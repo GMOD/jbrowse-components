@@ -189,11 +189,6 @@ test('an unknown trackId is reported, and the view still settles', async () => {
   ])
 })
 
-interface OpenTrack {
-  pinned: boolean
-  displays: { hiddenFeatureKeys: string[] }[]
-}
-
 test.each([
   ['flat', (a: unknown, b: unknown) => [b, a]],
   ['per-band', (a: unknown, b: unknown) => [[a], [b]]],
@@ -210,9 +205,9 @@ test.each([
     })
     await when(() => view.levels.every(l => l.height === 77), { timeout: 5000 })
     expect(levelTrackIds(view)).toEqual([['vol_synteny'], ['vol_2_3']])
-    const [first, second] = view.levels.flatMap(l => l.tracks as OpenTrack[])
+    const [first, second] = view.levels.flatMap(l => [...l.tracks])
     expect(first!.pinned).toBe(true)
-    expect(second!.displays[0]!.hiddenFeatureKeys).toEqual(['k'])
+    expect(second!.displays[0]).toHaveProperty('hiddenFeatureKeys', ['k'])
     expect(session.snackbarMessages).toEqual([])
   },
 )

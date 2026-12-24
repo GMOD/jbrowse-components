@@ -583,7 +583,7 @@ describe('a defaultSession laid out in the shape a session spec takes', () => {
         children: [{ views: [0] }, { views: [1] }],
       },
     })
-    const saved = getSnapshot(session)
+    const saved = getSnapshot(session)!
     const reopened = openDefault(structuredClone(saved))
     expect(getSnapshot(reopened.session.layout)).toEqual(saved.layout)
   })

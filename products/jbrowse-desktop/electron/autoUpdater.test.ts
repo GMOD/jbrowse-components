@@ -113,8 +113,12 @@ class FeedUpdater extends NsisUpdater {
       version,
       name: 'JBrowse',
       isPackaged: true,
+      appUpdateConfigPath: '',
       userDataPath: logDir,
+      baseCachePath: logDir,
       whenReady: () => Promise.resolve(),
+      relaunch: () => {},
+      quit: () => {},
       onQuit: () => {},
     })
     this.httpExecutor = {

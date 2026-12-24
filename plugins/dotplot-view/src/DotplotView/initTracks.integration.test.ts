@@ -44,7 +44,7 @@ test('an object entry opens its catalog track with its settings', async () => {
     { trackId: 'syn', type: 'DotplotDisplay', trackSnapshot: { pinned: true } },
   ])
   expect(trackIds).toEqual(['syn'])
-  expect(view.tracks[0].pinned).toBe(true)
+  expect(view.tracks[0]?.pinned).toBe(true)
   expect(messages).toEqual([])
 })
 
