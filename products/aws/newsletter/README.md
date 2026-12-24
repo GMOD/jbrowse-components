@@ -67,11 +67,13 @@ repository secret and expose it in the build step:
 ## Sending a newsletter
 
 Invoke the send Lambda directly with the AWS CLI — no public endpoint is
-exposed:
+exposed. `--cli-read-timeout 0` is there because a send can take 300 seconds and
+the CLI otherwise stops waiting after 60:
 
 ```bash
 aws lambda invoke \
   --function-name jbrowse-newsletter-send \
+  --cli-read-timeout 0 \
   --payload '{"subject":"JBrowse 3.1 Released","htmlBody":"<h1>JBrowse 3.1</h1><p>...</p>","textBody":"JBrowse 3.1\n\n..."}' \
   --cli-binary-format raw-in-base64-out \
   response.json && cat response.json

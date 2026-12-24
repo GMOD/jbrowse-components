@@ -30,6 +30,16 @@ export function electronRenderer() {
   return require('electron')
 }
 
+// ipcRenderer.invoke rejects with "Error invoking remote method 'x': Error: ..."
+function withoutInvokePrefix(error: unknown) {
+  const message = error instanceof Error ? error.message : ''
+  const original = message.replace(
+    /^Error invoking remote method '[^']*': (?:Error: )?/,
+    '',
+  )
+  return original === message ? error : new Error(original, { cause: error })
+}
+
 /**
  * #api core/util
  * Calls an Electron main-process handler, checked against
@@ -39,8 +49,12 @@ export async function invokeElectronMain<K extends keyof ElectronMainChannels>(
   channel: K,
   ...args: ElectronMainChannels[K]['args']
 ) {
-  return (await electronRenderer().ipcRenderer.invoke(
-    channel,
-    ...args,
-  )) as ElectronMainChannels[K]['return']
+  try {
+    return (await electronRenderer().ipcRenderer.invoke(
+      channel,
+      ...args,
+    )) as ElectronMainChannels[K]['return']
+  } catch (e) {
+    throw withoutInvokePrefix(e)
+  }
 }

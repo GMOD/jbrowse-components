@@ -15,7 +15,6 @@ import {
   dropTargetRow,
   laneOrderAfterDrop,
   pastDragSlop,
-  sortAfterDrop,
 } from '../laneDrag.ts'
 import {
   BADGE_PAD_PX,
@@ -555,14 +554,7 @@ const LaneHeaders = observer(function LaneHeaders({
             )
           : undefined
       if (order) {
-        model.setDomain(
-          sortAfterDrop(
-            model.domain,
-            order,
-            model.anchorAssemblyName,
-            model.laneKey,
-          ),
-        )
+        model.moveLanes(order)
       }
     },
   })

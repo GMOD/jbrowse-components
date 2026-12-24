@@ -87,7 +87,7 @@ export async function readJsonFile<T>(location: string): Promise<T> {
       ? readStdin()
       : await fsPromises.readFile(location, { encoding: 'utf8' })
   try {
-    return JSON.parse(contents)
+    return JSON.parse(contents.replace(/^\uFEFF/, ''))
   } catch (error) {
     throw new Error(
       `${location === STDIN_ARG ? 'stdin' : location} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,

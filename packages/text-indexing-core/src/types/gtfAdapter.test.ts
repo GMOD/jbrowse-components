@@ -48,6 +48,14 @@ describe('indexGtf', () => {
     return results
   }
 
+  it("gives a gene one hit where its gene line repeats the gene's id as transcript_id", async () => {
+    const results = await index([
+      'chr1\tx\tgene\t100\t900\t.\t+\t.\tgene_id "G1"; transcript_id "G1"; gene_name "ABC"; transcript_name "ABC";',
+      'chr1\tx\ttranscript\t100\t400\t.\t+\t.\tgene_id "G1"; transcript_id "t1"; gene_name "ABC"; transcript_name "ABC-001";',
+    ])
+    expect(results.filter(r => words(r).includes('ABC'))).toHaveLength(1)
+  })
+
   // GTF has no gene/transcript rows, so a per-row index would point every hit
   // at one exon
   const eden = [

@@ -1,4 +1,5 @@
 import Plugin from '@jbrowse/core/Plugin'
+import { readConfObject, setConf } from '@jbrowse/core/configuration'
 import { extendViewType } from '@jbrowse/core/pluggableElementTypes'
 import { suppressTeardownNoise } from '@jbrowse/display-test-utils'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -84,6 +85,27 @@ test('regions restricts the ring at build time', async () => {
   controller.destroy()
 })
 
+test('hiding a chromosome reports the session', async () => {
+  const onSessionChange = jest.fn()
+  const controller = createCircularGenomeView(document.createElement('div'), {
+    assembly,
+    onSessionChange,
+  })
+  const { session } = await controller.whenReady()
+  const { view } = session
+  view.setWidth(800)
+  await waitFor(() => {
+    expect(regionNames(view)).toEqual(['ctgA', 'ctgB'])
+  })
+  onSessionChange.mockClear()
+
+  view.setDisplayedRegions(view.displayedRegions.slice(1))
+
+  expect(onSessionChange).toHaveBeenCalledTimes(1)
+  expect(regionNames(onSessionChange.mock.calls[0][0].view)).toEqual(['ctgB'])
+  controller.destroy()
+})
+
 // Re-stating the region names redraws the ring. It goes through the view's own
 // `view` field rather than a setDisplayedRegions written here, so the alias and
 // glob resolution is the one the URL and session-spec launches use.
@@ -130,6 +152,51 @@ test('update({ tracks }) opens what it names and closes what it omits', async ()
   expect(shownIds(view)).toEqual([])
   controller.destroy()
 })
+
+const oneFeature = [{ refName: 'ctgA', uniqueId: 'f', start: 1, end: 5 }]
+
+function withFeatures(trackId: string) {
+  return {
+    ...variantTrack(trackId),
+    adapter: { type: 'FromConfigAdapter', features: oneFeature },
+  }
+}
+
+test.each(['at build', 'later'])(
+  'a track stated %s, restated with other features under its id, refetches where it is and keeps the edits made to it',
+  async when => {
+    const tracks = [variantTrack('t1'), variantTrack('t2')]
+    const controller = createCircularGenomeView(document.createElement('div'), {
+      assembly,
+      tracks: when === 'later' ? [] : tracks,
+    })
+    const state = await controller.whenReady()
+    const { session } = state
+    session.view.setWidth(800)
+    await controller.update({ tracks })
+    const shown = [...session.view.tracks]
+    const call = jest.spyOn(state.rpcManager, 'call')
+    const fetchedWith = (text: string) =>
+      call.mock.calls.filter(args => JSON.stringify(args[2]).includes(text))
+    await waitFor(() => {
+      expect(fetchedWith('"FromConfigAdapter"').length).toBeGreaterThan(0)
+    })
+    expect(fetchedWith('"uniqueId":"f"')).toHaveLength(0)
+    setConf(shown[0]!.configuration, 'name', 'Edited')
+
+    await controller.update({
+      tracks: [withFeatures('t1'), variantTrack('t2')],
+    })
+
+    expect(session.view.tracks[0]).toBe(shown[0])
+    expect(session.view.tracks[1]).toBe(shown[1])
+    expect(readConfObject(shown[0]!.configuration, 'name')).toBe('Edited')
+    await waitFor(() => {
+      expect(fetchedWith('"uniqueId":"f"').length).toBeGreaterThan(0)
+    })
+    controller.destroy()
+  },
+)
 
 // A field the host leaves out of an update is left alone — otherwise a host
 // that only re-states its region names would close every track by saying

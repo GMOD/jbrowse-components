@@ -76,6 +76,11 @@ export async function indexDriver({
         }
       },
     })
+  } catch (error) {
+    throw new Error(
+      `Failed to index ${name}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    )
   } finally {
     for (const signal of signals) {
       process.off(signal, exitOnSignal)

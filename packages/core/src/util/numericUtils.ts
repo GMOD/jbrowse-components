@@ -119,9 +119,7 @@ export function reducePrecision(s: number, n = 3) {
 
 /**
  * A score as a guide prints it: three significant figures below 100, whole
- * numbers above, trailing fractional zeros dropped. The decimal-point guard
- * matters because toPrecision can round up out of the fractional form —
- * 99.95 comes back as "100", where a bare trailing-zero strip would report 1.
+ * numbers above, trailing fractional zeros dropped.
  */
 export function formatScore(n: number) {
   if (n === 0) {
@@ -130,8 +128,7 @@ export function formatScore(n: number) {
   if (Math.abs(n) >= 100) {
     return n.toFixed(0)
   }
-  const s = n.toPrecision(3)
-  return s.includes('.') ? s.replace(/\.?0+$/, '') : s
+  return String(toPrecision(n))
 }
 
 /**

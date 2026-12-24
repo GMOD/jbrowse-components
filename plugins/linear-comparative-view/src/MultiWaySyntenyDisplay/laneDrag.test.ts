@@ -64,7 +64,7 @@ test('the sort a drop writes names the anchor only where it moved down', () => {
   ])
   expect(
     sortAfterDrop(['b', 'anchor'], ['anchor', 'b'], 'anchor', keyOf),
-  ).toEqual(['anchor', 'b'])
+  ).toEqual(['b'])
 })
 
 test('a press arms the drag only once it has travelled', () => {

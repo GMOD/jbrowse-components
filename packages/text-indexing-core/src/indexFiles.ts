@@ -43,7 +43,11 @@ export function indexingLocation(track: Track) {
 /** {@link indexingLocation} as the local path or URL the indexer opens */
 export function indexingSource(track: Track) {
   const loc = indexingLocation(track)
-  return loc?.locationType === 'LocalPathLocation' ? loc.localPath : loc?.uri
+  return loc?.locationType === 'LocalPathLocation'
+    ? loc.localPath
+    : loc?.baseUri
+      ? new URL(loc.uri, loc.baseUri).href
+      : loc?.uri
 }
 
 const noop = () => {}

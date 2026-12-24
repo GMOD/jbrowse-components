@@ -163,7 +163,8 @@ descent.
   the lanes drawn before, until you choose others.
 - **Drag a lane label** within its clade and the tree turns with it. A drag that
   splits a clade keeps your order and hides the tree, with a note saying so;
-  **Reset lane order**, in the **Lanes** submenu, brings it back.
+  **Reset lane order**, in the **Lanes** submenu, brings it back. A lane the
+  tree does not name stays below the ones it does.
 - **Drag the tree's right edge** to widen it.
 - **Show → Show tree** hides it, leaving the lanes in its order, and **Show tree
   branch lengths** places the nodes by length where the tree has them.

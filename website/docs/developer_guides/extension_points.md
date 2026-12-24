@@ -686,7 +686,9 @@ function installFormatGuessers(pluginManager: PluginManager) {
 
 type: synchronous
 
-Extend the session model itself with new features.
+Extend the session model itself with new features. It does not run in the linear
+and circular embedded components, `@jbrowse/react-linear-genome-view2` and
+`@jbrowse/react-circular-genome-view2`.
 
 - `args` - `IAnyModelType` - the session model type, not an instance. Callbacks
   compose: each one builds on the model the one before it returned.

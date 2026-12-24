@@ -22,6 +22,7 @@ import {
 } from '@jbrowse/tree-sidebar/newick'
 
 import { laneGenome, readsCopies } from './copyLane.ts'
+import { sortAfterDrop } from './laneDrag.ts'
 
 import type { ConfigSlotSelf } from './configSlotViews.ts'
 import type { LaneRowsField } from './copyLane.ts'
@@ -153,12 +154,24 @@ export function laneTreeOrderViews(self: LaneTreeOrderHost) {
     },
     /**
      * #getter
-     * whether some rotation of the tree lists the lanes as `rows.sort` does,
-     * the anchor aside. A sort none lists places the lanes itself, and the
-     * tree hides until the sort is reset
+     * whether `rows.sort` names the anchor below another lane though the anchor
+     * draws first, as a sort written under another anchor does
+     */
+    get sortHasOtherAnchor(): boolean {
+      return (
+        !this.sortPlacesAnchor &&
+        self.domain.findIndex(lane => self.laneKey(lane) === this.anchorKey) > 0
+      )
+    },
+    /**
+     * #getter
+     * whether some rotation of the tree with the anchor first lists the lanes
+     * as `rows.sort` does. A sort none lists places the lanes itself, and the
+     * tree hides until the sort is reset; a genome lane sort written under
+     * another anchor bends to this one instead, so re-anchoring keeps the tree
      */
     get laneTreeHolds(): boolean {
-      const tree = this.sortedLaneTree
+      const tree = this.sortHasOtherAnchor ? this.sortedLaneTree : this.laneTree
       const genomes = this.sortedGenomes
       return (
         !!tree &&
@@ -190,6 +203,21 @@ export function laneTreeOrderViews(self: LaneTreeOrderHost) {
             ]),
           ]
         : self.domain
+    },
+    /**
+     * #method
+     * whether the tree keeps two neighbouring lanes in their order whatever
+     * `rows.sort` says: it stacks ahead of every lane it does not name. False
+     * among copy lanes, where parting a genome's copies hides the tree and
+     * `moveLanes` drops a move that parts none
+     */
+    treeKeepsApart(a: string, b: string): boolean {
+      const tree = this.laneTree
+      if (!tree || !this.laneTreeHolds || readsCopies(self.laneField)) {
+        return false
+      }
+      const leaves = new Set(leafNames(tree))
+      return leaves.has(genomeKey(a)) !== leaves.has(genomeKey(b))
     },
   }
 }
@@ -247,6 +275,15 @@ export function laneTreeSidebarViews(self: LaneTreeSidebarHost) {
      */
     get drawnRows(): { name: string }[] {
       return self.laneOrder.map(name => ({ name }))
+    },
+    /**
+     * #getter
+     * the lanes a clade pick can hide: every one but the anchor
+     */
+    get focusableRows(): { name: string }[] {
+      return this.drawnRows.filter(
+        ({ name }) => self.laneKey(name) !== self.anchorKey,
+      )
     },
     /**
      * #getter
@@ -435,6 +472,9 @@ export type LaneTreeActionsHost = ConfigSlotSelf &
   LaneSelectionState & {
     laneKey: (lane: string) => string
     anchorKey: string
+    anchorAssemblyName: string
+    domain: readonly string[]
+    laneOrder: readonly string[]
     rowNarrowingClears: boolean
     chooseLanes: (names: string[]) => void
   }
@@ -450,6 +490,32 @@ export function laneTreeActions(self: LaneTreeActionsHost) {
     }
   }
   return {
+    /**
+     * #action
+     * writes the `rows.sort` that stacks the lanes as `moved`, the anchor first
+     * where it is not among them. An order the lanes do not take, such as one
+     * lifting a lane the window places nothing of, writes nothing
+     */
+    moveLanes(moved: readonly string[]) {
+      const anchor = self.anchorAssemblyName
+      const before = self.laneOrder
+      const written = [...getConf(self, ['rows', 'sort'])]
+      setConf(
+        self,
+        ['rows', 'sort'],
+        sortAfterDrop(
+          self.domain,
+          moved.includes(anchor) ? moved : [anchor, ...moved],
+          anchor,
+          self.laneKey,
+        ),
+      )
+      if (sameStrings(self.laneOrder, before)) {
+        setConf(self, ['rows', 'sort'], written)
+      } else {
+        persistTrackConfigNow(self)
+      }
+    },
     /** #action */
     setShowTree(flag: boolean) {
       setConf(self, ['rows', 'axis', 'tree'], flag)

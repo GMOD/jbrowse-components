@@ -332,6 +332,50 @@ describe('groupLinesByRef', () => {
     )
     expect(Object.keys(linesByRef)).toEqual(['chr1'])
   })
+
+  it('keeps a contig whose name starts with a directive keyword', () => {
+    const { linesByRef } = groupLinesByRef(
+      new TextEncoder().encode('track1\t1\t2\nbrowser_2\t1\t2\n'),
+      undefined,
+      { skipUcscDirectives: true },
+    )
+    expect(Object.keys(linesByRef)).toEqual(['track1', 'browser_2'])
+  })
+
+  it('throws on data lines with no tab in any of them', () => {
+    expect(() => group('#x\nchr1 100 200\nchr1 300 400\n')).toThrow(
+      'This file must be tab-separated, and no data line in it has a tab. The first reads "chr1 100 200"',
+    )
+  })
+
+  it.each(['', '#chrom start end\n', '##gff-version 3\n>ctgA\nACGT\n'])(
+    'loads %j, which has no data lines, as empty',
+    content => {
+      expect(group(content).linesByRef).toEqual({})
+    },
+  )
+
+  it('keeps a first BEDPE row whose end is unplaced', () => {
+    const { headerLines, linesByRef } = groupLinesByRef(
+      new TextEncoder().encode('.\t.\t.\tchr5\t10\t20\tbnd1\n'),
+      undefined,
+      { startColumn: 1 },
+    )
+    expect(headerLines).toEqual([])
+    expect(Object.keys(linesByRef)).toEqual(['.'])
+  })
+
+  it('takes only the first data line as a header with no #', () => {
+    const { headerLines, linesByRef } = groupLinesByRef(
+      new TextEncoder().encode(
+        '#made by x\nchrom\tstart\tend\nchr1\t1\t2\nbad\tx\ty\n',
+      ),
+      undefined,
+      { startColumn: 1 },
+    )
+    expect(headerLines).toEqual(['#made by x', 'chrom\tstart\tend'])
+    expect(Object.keys(linesByRef)).toEqual(['chr1', 'bad'])
+  })
 })
 
 describe('makeFeatureIntervalTreeMap', () => {

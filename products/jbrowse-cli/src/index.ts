@@ -157,15 +157,10 @@ export async function main(args: string[]) {
     )(commandArgs)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    const code =
-      error instanceof Error ? (error as NodeJS.ErrnoException).code : undefined
 
     console.error('Error:', message)
 
-    if (
-      commandName === 'text-index' &&
-      (code === 'EPIPE' || code === 'ENOSPC' || message.includes('EPIPE'))
-    ) {
+    if (commandName === 'text-index' && /EPIPE|ENOSPC/.test(message)) {
       console.error(`
 This error may be caused by running out of space in the temporary directory.
 Try setting a custom TMPDIR with more available space:

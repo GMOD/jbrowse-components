@@ -3301,7 +3301,9 @@
     "@jbrowse/core/util/expandLooseSearchIndex": {
       "package": "@jbrowse/core",
       "names": [
-        "expandLooseSearchIndex"
+        "expandLooseSearchIndex",
+        "expandSearchIndexes",
+        "searchIndexKey"
       ],
       "worker": "real"
     },
@@ -3975,6 +3977,8 @@
       "package": "@jbrowse/core",
       "names": [
         "groupLinesByRef",
+        "isBareHeader",
+        "isUcscDirective",
         "makeFeatureIntervalTreeMap",
         "parseLineByLine",
         "refNameRecord"

@@ -1,6 +1,5 @@
-import { LabeledCheckbox } from '@jbrowse/core/ui'
+import { LabeledCheckbox, NumberTextField } from '@jbrowse/core/ui'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
-import { TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import FractionSlider from './FractionSlider.tsx'
@@ -52,16 +51,15 @@ const ConsensusSettingsPanel = observer(function ConsensusSettingsPanel({
         label="Min read depth"
         help="positions covered by fewer reads than this are called N, however well the reads agree"
       />
-      <TextField
+      <NumberTextField
         className={classes.number}
-        type="number"
         size="small"
         variant="standard"
-        value={minDepth}
-        slotProps={{ htmlInput: { min: 1, step: 1 } }}
-        onChange={event => {
-          const v = Number.parseInt(event.target.value, 10)
-          setMinDepth(Number.isFinite(v) && v >= 1 ? v : 1)
+        defaultValue={minDepth}
+        min={1}
+        errorText="At least 1"
+        onValueChange={v => {
+          setMinDepth(v === undefined ? 1 : Math.floor(v))
         }}
       />
       <FractionSlider

@@ -136,6 +136,7 @@ added:
 import { getConf } from '@jbrowse/core/configuration'
 import { getEnv, getSession, isUriLocation } from '@jbrowse/core/util'
 import { addRelativeUris } from '@jbrowse/core/util/addRelativeUris'
+import { expandSearchIndexes } from '@jbrowse/core/util/expandLooseSearchIndex'
 import { openLocation } from '@jbrowse/core/util/io'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -155,6 +156,7 @@ type HubTrack = Record<string, unknown> & { assemblyNames?: string[] }
 type HubConfig = Record<string, unknown> & {
   assemblies?: HubAssembly[]
   tracks?: HubTrack[]
+  aggregateTextSearchAdapters?: unknown[]
 }
 
 // lazyConnect wraps this in the shared connect-failure handler
@@ -185,7 +187,8 @@ export async function doConnect(
       assemblyNames.some(listed =>
         isSameAssemblyName(listed, name, session.assemblyManager),
       )
-    const listedAssemblies = (configJson.assemblies ?? []).filter(
+    const { assemblies = [] } = configJson
+    const listedAssemblies = assemblies.filter(
       ({ name, aliases = [] }) =>
         everyGenome || [name, ...aliases].some(isListed),
     )
@@ -198,12 +201,12 @@ export async function doConnect(
     const listedNames = new Set(
       listedAssemblies.flatMap(({ name, aliases = [] }) => [name, ...aliases]),
     )
-    const tracks = (configJson.tracks ?? []).filter(
-      track =>
-        everyGenome ||
-        track.assemblyNames?.some(
-          name => listedNames.has(name) || isListed(name),
-        ),
+    const isAdmitted = (names: unknown) =>
+      everyGenome ||
+      (Array.isArray(names) &&
+        names.some((name: string) => listedNames.has(name) || isListed(name)))
+    const tracks = (configJson.tracks ?? []).filter(track =>
+      isAdmitted(track.assemblyNames),
     )
     if (listedAssemblies.length === 0 && tracks.length === 0 && !everyGenome) {
       throw new Error(
@@ -211,6 +214,13 @@ export async function doConnect(
       )
     }
     self.addTrackConfs(tracks)
+    session.setConnectionTextSearchAdapters?.(
+      self.configuration.connectionId,
+      expandSearchIndexes(
+        configJson.aggregateTextSearchAdapters,
+        assemblies.length === 1 ? assemblies.map(a => a.name) : undefined,
+      ).filter(index => isAdmitted(index.assemblyNames)),
+    )
     if (!self.silent) {
       session.notify('Successfully loaded', 'success')
     }

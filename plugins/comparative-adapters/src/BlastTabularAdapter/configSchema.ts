@@ -69,7 +69,7 @@ const BlastTabularAdapter = ConfigurationSchema(
     columns: {
       type: 'string',
       description:
-        'Optional space-separated column name list. If custom columns were used in outfmt, enter them here exactly as specified in the command. At least qseqid, sseqid, qstart, qend, sstart, and send are required',
+        'Optional space-separated column name list. If custom columns were used in outfmt, enter them here exactly as specified in the command. std is accepted, and qaccver and saccver read as qseqid and sseqid. At least qseqid, sseqid, qstart, qend, sstart, and send are required',
       defaultValue:
         'qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore',
     },

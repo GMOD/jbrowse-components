@@ -123,6 +123,11 @@ export function paf_delta2paf(buffer: Uint8Array, opts?: BaseOptions) {
         return true
       }
       if (!seen_gt) {
+        if (line === 'PROMER') {
+          throw new Error(
+            'This delta file was written by promer, whose offsets count amino acids; only nucmer delta files are supported',
+          )
+        }
         return true
       }
       const t = line.split(' ')

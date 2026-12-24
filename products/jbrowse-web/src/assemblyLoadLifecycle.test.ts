@@ -37,6 +37,7 @@ function setup(
     session: { sessionAssemblies },
   })
   return {
+    pluginManager,
     assemblyManager: new AssemblyManager(
       {
         jbrowse: root.jbrowse,
@@ -149,4 +150,46 @@ test('an unreadable cytoband file loads the assembly without bands', async () =>
     'cytobands failed to load',
     expect.objectContaining({ code: 'ENOENT' }),
   )
+})
+
+test('a genome on a Basic-auth server makes the account that asks for a login, then loads', async () => {
+  sessionStorage.clear()
+  const { assemblyManager, pluginManager } = setup([
+    { name: 'private', uri: 'https://data.example.com/g.chrom.sizes' },
+  ])
+  const { stateModel } = pluginManager.getInternetAccountType(
+    'HTTPBasicInternetAccount',
+  )
+  const internetAccounts: unknown[] = []
+  ;(pluginManager as { rootModel: unknown }).rootModel = {
+    internetAccounts,
+    findAppropriateInternetAccount: () => internetAccounts[0],
+    createEphemeralInternetAccount(internetAccountId: string) {
+      const account = stateModel.create({
+        type: 'HTTPBasicInternetAccount',
+        configuration: { type: 'HTTPBasicInternetAccount', internetAccountId },
+      })
+      account.storeToken('c2VjcmV0')
+      internetAccounts.push(account)
+    },
+  }
+  const fetchSpy = jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async (_input, init) =>
+      new Headers(init?.headers).get('Authorization') === 'Basic c2VjcmV0'
+        ? new Response('ctgA\t50001\n')
+        : new Response('', {
+            status: 401,
+            headers: { 'WWW-Authenticate': 'Basic realm="lab"' },
+          }),
+    )
+  const assembly = assemblyManager.get('private')!
+  try {
+    await assembly.load()
+  } finally {
+    fetchSpy.mockRestore()
+    sessionStorage.clear()
+  }
+  expect(internetAccounts).toHaveLength(1)
+  expect(assembly.refNames).toEqual(['ctgA'])
 })

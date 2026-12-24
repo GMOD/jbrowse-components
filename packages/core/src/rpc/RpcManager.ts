@@ -1,10 +1,10 @@
 import { readConfObject } from '../configuration/index.ts'
 import { makeAbortError } from '../util/aborting.ts'
 import { getNumberGrouping } from '../util/numericUtils.ts'
-import { isAppRootModel, isAuthNeededException } from '../util/types/index.ts'
 import MainThreadRpcDriver from './MainThreadRpcDriver.ts'
 import WebWorkerRpcDriver from './WebWorkerRpcDriver.ts'
 import rpcConfigSchema from './configSchema.ts'
+import { ensureAuthFor } from './ensureAuthFor.ts'
 
 import type PluginManager from '../PluginManager.ts'
 import type BaseRpcDriver from './BaseRpcDriver.ts'
@@ -234,7 +234,7 @@ export default class RpcManager {
     try {
       return await run(driver)
     } catch (error) {
-      if (isAuthNeededException(error) && this.ensureAuthForOrigin(error.url)) {
+      if (ensureAuthFor(error, this.pluginManager)) {
         return run(driver)
       } else if (!this.destroyed && this.getDriver() !== driver) {
         return this.runOnDriver(run)
@@ -242,37 +242,6 @@ export default class RpcManager {
         throw error
       }
     }
-  }
-
-  /**
-   * Ensure an ephemeral HTTP-basic internet account exists for a location's
-   * origin so a retried RPC call can authenticate. The account id is derived
-   * from the origin and reused if already present: when a track first loads,
-   * many block RPC calls fail auth near-simultaneously, and a single shared
-   * account collapses them into one credential prompt (BaseInternetAccountModel
-   * memoizes the token via a per-account promise). Returns false when the root
-   * model can't hold accounts or no HTTPBasicInternetAccount type is registered
-   * (authentication plugin not loaded), signaling the caller not to retry.
-   */
-  private ensureAuthForOrigin(url: string) {
-    const { rootModel } = this.pluginManager
-    let ready = false
-    if (isAppRootModel(rootModel)) {
-      try {
-        const internetAccountId = `HTTPBasicInternetAccount-${new URL(url).origin}`
-        const hasExisting = rootModel.internetAccounts.some(
-          account => account.internetAccountId === internetAccountId,
-        )
-        if (!hasExisting) {
-          rootModel.createEphemeralInternetAccount(internetAccountId, {}, url)
-        }
-        ready = true
-      } catch {
-        // no HTTPBasicInternetAccount type registered; leave ready=false so the
-        // caller surfaces the original auth error instead of retrying
-      }
-    }
-    return ready
   }
 
   /**

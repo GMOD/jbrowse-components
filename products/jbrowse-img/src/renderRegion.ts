@@ -46,6 +46,7 @@ import {
 } from '@jbrowse/plugin-linear-genome-view'
 import { createViewStateAsync } from '@jbrowse/react-app2'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { autorun } from 'mobx'
 
 import { applyDisplayOpts } from './applyTrackOpts.ts'
 import { breakpointInit, breakpointPanelsFromSpec } from './breakpointInit.ts'
@@ -107,6 +108,25 @@ async function createModel(data: Config) {
 }
 
 type Model = Awaited<ReturnType<typeof createModel>>
+
+// Nothing here shows a dialog, and a load that asks for a login waits on its
+// answer.
+function declineDialogs(session: Model['session']) {
+  return autorun(() => {
+    for (const [, props] of session.queueOfDialogs) {
+      const { accountName, handleClose } = props as {
+        accountName?: string
+        handleClose?: () => void
+      }
+      if (handleClose) {
+        console.error(
+          `A file needs a login${accountName ? ` (${accountName})` : ''}, which jb2export cannot ask for`,
+        )
+        handleClose()
+      }
+    }
+  })
+}
 
 // Search first rather than rely on navToLocString's own search, which opens an
 // interactive picker on multiple hits. Here the top hit wins.
@@ -884,6 +904,7 @@ export async function renderRegionReport(
   warnOptionsWithoutEffect(mode, opts)
   const model = await createModel(data)
   printSkippedSvgNotices(model.session)
+  const stopDeclining = declineDialogs(model.session)
   // feature colors are baked at fetch time from the session theme, before
   // renderToSvg applies themeName
   if (opts.themeName) {
@@ -926,6 +947,7 @@ export async function renderRegionReport(
         }
       }
     }
+    stopDeclining()
     destroy(model)
   }
 }

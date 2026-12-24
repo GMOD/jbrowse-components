@@ -1,0 +1,2 @@
+chrom1	start1	end1	chrom2	start2	end2	name	score	strand1	strand2	sample
+chr1	100	200	chr2	300	400	sv1	5	+	-	tumor

@@ -1,18 +1,20 @@
-import { expandLooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
+import {
+  expandSearchIndexes,
+  searchIndexKey,
+} from '@jbrowse/core/util/expandLooseSearchIndex'
 import { fetchHub } from '@jbrowse/core/util/fetchHub'
 import { isSequenceUri, makeAssembly } from '@jbrowse/core/util/makeAssembly'
 
-import { searchIndexKey, withHostOverrides } from './controllerTracks.ts'
+import { withHostOverrides } from './controllerTracks.ts'
 
-import type { LooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
+import type {
+  LooseSearchIndex,
+  TextSearchAdapterConfig,
+} from '@jbrowse/core/util/expandLooseSearchIndex'
 import type { HubConfig } from '@jbrowse/core/util/fetchHub'
 
 export type AssemblyConfig = Record<string, unknown>
 
-export interface TextSearchAdapterConfig {
-  type: string
-  [key: string]: unknown
-}
 type SearchAdapters = TextSearchAdapterConfig[] | undefined
 
 export interface HubTrackConfig {
@@ -22,18 +24,13 @@ export interface HubTrackConfig {
 
 // A hub is one assembly, so an index it writes short is on that assembly: it is
 // expanded here, before the merge puts it beside other hubs' assemblies where no
-// single one would fill it. What still names no adapter type cannot be
-// constructed, so it is dropped rather than cast.
+// single one would fill it.
 function searchAdaptersOf(hub: HubConfig): SearchAdapters {
   const name = hub.assemblies?.[0]?.name
-  const found = (hub.aggregateTextSearchAdapters ?? [])
-    .map(index =>
-      expandLooseSearchIndex(index, typeof name === 'string' ? [name] : []),
-    )
-    .filter(
-      (a): a is TextSearchAdapterConfig =>
-        typeof (a as { type?: unknown } | undefined)?.type === 'string',
-    )
+  const found = expandSearchIndexes(
+    hub.aggregateTextSearchAdapters,
+    typeof name === 'string' ? [name] : [],
+  )
   return found.length ? found : undefined
 }
 

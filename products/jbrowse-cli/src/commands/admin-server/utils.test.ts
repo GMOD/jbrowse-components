@@ -67,7 +67,7 @@ test.each([
   ['myhost.example.org', 'myhost.example.org'],
   ['fe80::1', '[fe80::1]'],
 ])('the startup URL for --host %s names %s', (host, reachable) => {
-  expect(adminUrl({ host, port: 9090, key: 'k' })).toBe(
-    `http://${reachable}:9090?adminKey=k`,
-  )
+  expect(
+    adminUrl({ host, port: 9090, key: 'k', configFile: 'config.json' }),
+  ).toBe(`http://${reachable}:9090?adminKey=k&config=config.json`)
 })

@@ -106,6 +106,14 @@ test('deleteSessions removes the session, its entry, and both thumbnail names', 
   )
 })
 
+test('loadSession reads a config that opens with a byte-order mark', async () => {
+  const configPath = path.join(dir, 'config.json')
+  fs.writeFileSync(configPath, '\uFEFF{"assemblies":[]}')
+  expect(await invoke('loadSession', configPath)).toMatchObject({
+    snap: { assemblies: [] },
+  })
+})
+
 test('deleteSessions is silent for a session that never had a thumbnail', async () => {
   const sessionPath = writeSession('b.jbrowse')
 

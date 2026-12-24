@@ -48,6 +48,18 @@ test('forwards a channel that takes no arguments', async () => {
   expect(mockInvoke).toHaveBeenCalledWith('userData')
 })
 
+test("drops the prefix Electron puts on a handler's error", async () => {
+  const wrapped = new Error(
+    "Error invoking remote method 'loadSession': Error: No assemblies",
+  )
+  mockInvoke.mockRejectedValue(wrapped)
+  const error: unknown = await invokeIpc('loadSession', '/a.json').catch(
+    (e: unknown) => e,
+  )
+  expect(`${error}`).toBe('Error: No assemblies')
+  expect((error as Error).cause).toBe(wrapped)
+})
+
 test('rejects when the main-process handler throws', async () => {
   mockInvoke.mockRejectedValue(new Error('ENOENT'))
   await expect(invokeIpc('loadSession', '/gone.jbrowse')).rejects.toThrow(

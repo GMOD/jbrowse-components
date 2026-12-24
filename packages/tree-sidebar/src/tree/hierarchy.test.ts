@@ -10,7 +10,7 @@ import {
   subtreeCoversEveryRow,
   treeDescribesRows,
 } from './hierarchy.ts'
-import { leafNames, lengthsOf } from './newick.ts'
+import { lengthsOf } from './newick.ts'
 
 import type { NewickNode } from '@gmod/newick'
 
@@ -241,22 +241,19 @@ test('lays out a caterpillar dendrogram far deeper than the call stack', () => {
 // an `rpcProps()` cache key, drop every loaded region to re-download identical
 // rows.
 describe('subtreeCoversEveryRow', () => {
-  it('is true for a node holding as many leaves as there are rows', () => {
-    expect(subtreeCoversEveryRow(['a', 'b', 'c'], 3)).toBe(true)
+  const rows = ['a', 'b', 'c'].map(name => ({ name }))
+
+  it('is true for a node holding every row', () => {
+    expect(subtreeCoversEveryRow(['a', 'b', 'c'], rows)).toBe(true)
+    expect(subtreeCoversEveryRow(['anchor', 'a', 'b', 'c'], rows)).toBe(true)
   })
 
   it('is false for a proper subtree, which is the case worth offering', () => {
-    expect(subtreeCoversEveryRow(['a', 'b'], 3)).toBe(false)
+    expect(subtreeCoversEveryRow(['a', 'b'], rows)).toBe(false)
   })
 
-  // A count comparison is sound only under `treeDescribesRows`, which is what
-  // positions the tree in the first place: its leaves ARE the drawn rows, so
-  // equal counts means the same set. Pinned together so the two do not drift.
-  it('agrees with the invariant it leans on', () => {
-    const rows = [{ name: 'a' }, { name: 'b' }]
-    const root = parseNewick('(a:1,b:1):0;')
-    expect(treeDescribesRows(root, rows)).toBe(true)
-    expect(subtreeCoversEveryRow(leafNames(root), rows.length)).toBe(true)
+  it('is false for as many leaves as rows where one names no row', () => {
+    expect(subtreeCoversEveryRow(['anchor', 'a', 'b'], rows)).toBe(false)
   })
 })
 

@@ -425,3 +425,8 @@ test('blockSpan >= 30 keeps the blocks jcvi screens at minspan 30', async () => 
   ).toEqual(screened)
   expect(wideBlocks.size).toBe(screened.length)
 })
+
+test("reads the score of an anchor jcvi's liftover added, written 1500L", async () => {
+  const [feature] = await gets(makeInlineAdapter('g1\tg2\t1500L'))
+  expect(feature!.get('score')).toBe(1500)
+})

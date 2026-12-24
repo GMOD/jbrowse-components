@@ -34,6 +34,25 @@ function orientBlastSide(startCol: string, endCol: string) {
   }
 }
 
+const STD_COLUMNS =
+  'qaccver saccver pident length mismatch gapopen qstart qend sstart send evalue bitscore'
+
+const COLUMN_ALIASES: Record<string, string> = {
+  qaccver: 'qseqid',
+  saccver: 'sseqid',
+}
+
+function columnNames(columns: string) {
+  const names = columns
+    .trim()
+    .split(/\s+/)
+    .flatMap(name => (name === 'std' ? STD_COLUMNS.split(' ') : [name]))
+  return [...new Set(names)].map(name => {
+    const alias = COLUMN_ALIASES[name]
+    return alias && !names.includes(alias) ? alias : name
+  })
+}
+
 function optionalNumber(value: string | undefined) {
   return value === undefined ? undefined : Number(value)
 }
@@ -45,7 +64,7 @@ function optionalNumber(value: string | undefined) {
  * for them, are the contig lengths. Every other column rides along as a tag.
  */
 function createBlastLineParser(columns: string) {
-  const names = columns.trim().split(/\s+/)
+  const names = columnNames(columns)
   const column = (name: string) => {
     const index = names.indexOf(name)
     if (index === -1) {

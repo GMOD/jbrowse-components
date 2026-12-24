@@ -44,6 +44,6 @@ export type AppSession = WorkspaceSessionType &
     setErrorDialog: (state: ErrorDialogState | undefined) => void
     renameCurrentSession: (arg: string) => void
     snackbarMessages: SnackbarMessage[]
-    popSnackbarMessage: () => unknown
+    removeSnackbarEntry: (entry: SnackbarMessage | undefined) => void
     removeActiveDialog: () => void
   }

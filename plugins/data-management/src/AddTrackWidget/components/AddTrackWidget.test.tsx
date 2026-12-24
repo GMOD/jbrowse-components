@@ -537,3 +537,22 @@ test('a new main file drops the samples table chosen for the last one', () => {
   model.setTrackData({ uri: 'b.vcf.gz', locationType: 'UriLocation' })
   expect(model.samplesTsvLocation).toBeUndefined()
 })
+
+test('an anchors file starts on two different assemblies when the session has them', async () => {
+  const { session, model } = getSession()
+  session.addAssemblyConf({
+    name: 'volMyt2',
+    sequence: {
+      trackId: 'ref1',
+      type: 'ReferenceSequenceTrack',
+      adapter: { type: 'FromConfigSequenceAdapter', features: [] },
+    },
+  })
+  model.setTrackData({ uri: 'test.anchors', locationType: 'UriLocation' })
+  render(<ConfirmTrack model={model} />)
+  await waitFor(() => {
+    expect(model.getTrackConfig(Date.now())?.adapter).toMatchObject({
+      assemblyNames: ['volMyt1', 'volMyt2'],
+    })
+  })
+})

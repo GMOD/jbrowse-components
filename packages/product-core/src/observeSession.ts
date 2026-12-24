@@ -22,6 +22,7 @@ interface ObservedView {
   id?: string
   coarseVisibleLocStrings?: string
   views?: { coarseVisibleLocStrings?: string }[]
+  displayedRegions?: { assemblyName: string; refName: string }[]
   tracks?: OpenTracks
   levels?: { tracks: OpenTracks }[]
 }
@@ -31,6 +32,8 @@ export interface ObservedSession {
   views: ObservedView[]
   selection?: unknown
   selectionTrackId?: string
+  trackConfigDeltas?: unknown
+  connectionTextSearchAdapters?: unknown
 }
 
 // `session` is a `types.maybe` on every root model, so this is the shape a
@@ -113,6 +116,16 @@ function layoutSignal(views: ObservedView[]) {
     .join('|')
 }
 
+function savedSettingsSignal(session: ObservedSession) {
+  void session.trackConfigDeltas
+  void session.connectionTextSearchAdapters
+  for (const view of session.views) {
+    if (typeof view.coarseVisibleLocStrings !== 'string') {
+      void view.displayedRegions
+    }
+  }
+}
+
 /**
  * Wire the read-backs a host asked for, returning one disposer for all of them.
  */
@@ -126,19 +139,29 @@ export function observeSession(
   // replaces the whole node (`self.session = cast(...)` in BaseRootModel), so a
   // captured one is a dead MST node the moment a session is restored, and the
   // read-back would go silent for the rest of the product's life.
-  if (onLocationChange ?? onSessionChange) {
+  if (onLocationChange) {
     disposers.push(
       autorun(() => {
         const { session } = root
-        if (!session) {
-          return
+        if (session) {
+          layoutSignal(session.views)
+          onLocationChange(session.views.map(viewLocation))
         }
-        // the only dependency this autorun should have
-        layoutSignal(session.views)
-        onLocationChange?.(session.views.map(viewLocation))
-        // untracked, so reading the snapshot adds no dependencies of its own
-        // eslint-disable-next-line no-restricted-syntax -- effect input: the callback consumes the snapshot, the views are the trigger
-        onSessionChange?.(untracked(() => getSessionSnapshot(session)))
+      }),
+    )
+  }
+
+  if (onSessionChange) {
+    disposers.push(
+      autorun(() => {
+        const { session } = root
+        if (session) {
+          layoutSignal(session.views)
+          savedSettingsSignal(session)
+          // untracked, so reading the snapshot adds no dependencies of its own
+          // eslint-disable-next-line no-restricted-syntax -- effect input: the callback consumes the snapshot, the two signals are the trigger
+          onSessionChange(untracked(() => getSessionSnapshot(session)))
+        }
       }),
     )
   }

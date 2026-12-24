@@ -181,3 +181,31 @@ test('an NCBI sequence or assembly report reads as NCBI, anything else as chromA
   )
   expect(ucsc.refNameAliases.adapter.type).toBe('RefNameAliasAdapter')
 })
+
+test('an assembly, alias or cytoband key nothing declares is named, and the genome still loads', () => {
+  const schema = getAssemblyConfigSchema()
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const load = (keys: Record<string, unknown>) =>
+    schema.create({ name: 'a', uri: 'a.fa.gz', ...keys })
+  const location = { uri: 'a.txt' }
+
+  load({ refNameAlias: location })
+  load({ refNameAliases: { adapterConfig: { type: 'RefNameAliasAdapter' } } })
+  load({ refNameAliases: { type: 'RefNameAliasAdapter', location } })
+  load({ cytobands: { cytobandLocation: location } })
+  const lines = warn.mock.calls.map(([line]) => String(line))
+  warn.mockClear()
+
+  load({ _comment: 'x', refNameAliases: { uri: 'a.txt', _comment: 'x' } })
+  load({ baseUri: 'https://x.test/', cytobands: location, displayName: 'A' })
+  const quiet = [...warn.mock.calls]
+  warn.mockRestore()
+
+  expect(lines).toEqual([
+    'BaseAssembly "a" does not declare refNameAlias: loading without it',
+    'RefNameAliases does not declare adapterConfig: loading without it',
+    'RefNameAliases does not declare type and location: loading without it',
+    'Cytoband does not declare cytobandLocation: loading without it',
+  ])
+  expect(quiet).toEqual([])
+})

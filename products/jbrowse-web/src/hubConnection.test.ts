@@ -2,6 +2,8 @@
 // session model: a connection's own connect() against the track union, the
 // session's assemblies and its snackbar.
 import PluginManager from '@jbrowse/core/PluginManager'
+import { getEnv } from '@jbrowse/core/util'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { when } from 'mobx'
 
 import corePlugins from './corePlugins.ts'
@@ -18,16 +20,24 @@ const mockReads: string[] = []
 
 jest.mock('@jbrowse/core/util/io', () => ({
   ...jest.requireActual('@jbrowse/core/util/io'),
-  openLocation: (location: { uri: string }) => ({
-    readFile: async () => {
-      mockReads.push(location.uri)
-      const body = files[location.uri]
+  openLocation: (location: { uri: string; baseUri?: string }) => {
+    const readFile = async () => {
+      const url = new URL(location.uri, location.baseUri).href
+      mockReads.push(url)
+      const body = files[url]
       if (body === undefined) {
-        throw new Error(`HTTP 404 fetching ${location.uri}`)
+        throw new Error(`HTTP 404 fetching ${url}`)
       }
       return body
-    },
-  }),
+    }
+    return {
+      readFile,
+      read: async (length: number, position: number) =>
+        new TextEncoder()
+          .encode(await readFile())
+          .slice(position, position + length),
+    }
+  },
 }))
 
 const HUB = 'https://example.com/hub/'
@@ -74,9 +84,10 @@ function serveUcscHub(genomes: string) {
   files[`${HUB}genomes.txt`] = genomes
 }
 
-function setup(
+function setupRoot(
   tracks: ReturnType<typeof track>[] = [],
   assemblies: Record<string, unknown>[] = [],
+  aggregateTextSearchAdapters: Record<string, unknown>[] = [],
 ) {
   const pluginManager = new PluginManager(corePlugins.map(P => new P()))
   pluginManager.createPluggableElements()
@@ -90,6 +101,7 @@ function setup(
         configuration: { rpc: { defaultDriver: 'MainThreadRpcDriver' } },
         tracks,
         assemblies,
+        aggregateTextSearchAdapters,
       },
     },
     { pluginManager },
@@ -97,7 +109,11 @@ function setup(
   pluginManager.setRootModel(rootModel)
   pluginManager.configure()
   rootModel.setSession({ name: 'testSession' })
-  return rootModel.session!
+  return rootModel
+}
+
+function setup(...args: Parameters<typeof setupRoot>) {
+  return setupRoot(...args).session!
 }
 
 type Session = ReturnType<typeof setup>
@@ -412,6 +428,149 @@ describe('a JBrowse 2 hub', () => {
   })
 })
 
+describe("a JBrowse 2 hub's gene search", () => {
+  function serveIndex(name: string, trackId: string) {
+    const base = `https://example.com/jb2/trix/${name}`
+    files[`${base}.ix`] = `brca1 ["chr1%3A100..200"|"${trackId}"|"BRCA1"],1\n`
+    files[`${base}.ixx`] = 'brca10000000000'
+  }
+
+  function serveIndexedHub() {
+    files[JB2] = JSON.stringify({
+      assemblies: [assembly('asmA'), assembly('asmB')],
+      tracks: [track('a', 'asmA'), track('b', 'asmB')],
+      aggregateTextSearchAdapters: [
+        { uri: 'trix/a.ix', assemblyNames: ['asmA'] },
+        {
+          type: 'TrixTextSearchAdapter',
+          uri: 'trix/b.ix',
+          assemblyNames: ['asmB'],
+        },
+      ],
+    })
+    serveIndex('a', 'a')
+    serveIndex('b', 'b')
+  }
+
+  async function reload(session: Session) {
+    const snap = JSON.parse(JSON.stringify(getSnapshot(session)))
+    const rootModel = setupRoot()
+    await getEnv(rootModel).pluginManager.preloadSessionTypes(snap)
+    rootModel.setSession(snap)
+    return rootModel.session!
+  }
+
+  async function search(session: Session, assemblyName: string) {
+    const { results, indexCount } =
+      await session.textSearchManager.searchIndexes(
+        { queryString: 'brca1' },
+        assemblyName,
+      )
+    return { hits: results.map(r => r.getTrackId()), indexCount }
+  }
+
+  it('answers from connect, through a reload, until the hub is deleted', async () => {
+    serveIndexedHub()
+    const session = setup()
+    const conf = addJb2Hub(session)
+    session.makeConnection(conf)
+    await settled(session)
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+    expect(await search(session, 'asmB')).toEqual({
+      hits: ['b'],
+      indexCount: 1,
+    })
+
+    const reloaded = await reload(session)
+    expect(reloaded.connectionInstances).toHaveLength(0)
+    expect(await search(reloaded, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+
+    reloaded.deleteConnection(reloaded.connections[0]!)
+    expect(await search(reloaded, 'asmA')).toEqual({ hits: [], indexCount: 0 })
+    expect(getSnapshot(reloaded)).not.toHaveProperty(
+      'connectionTextSearchAdapters',
+    )
+  })
+
+  it('keeps only the indexes of the genomes assemblyNames lists', async () => {
+    serveIndexedHub()
+    const session = setup()
+    session.makeConnection(addJb2Hub(session, { assemblyNames: ['asmB'] }))
+    await settled(session)
+
+    expect(session.connectionTextSearchAdapters.jb2).toEqual([
+      expect.objectContaining({ uri: 'trix/b.ix' }),
+    ])
+  })
+
+  it("puts an index written as a string on the hub's one genome", async () => {
+    files[JB2] = JSON.stringify({
+      assemblies: [assembly('asmA')],
+      aggregateTextSearchAdapters: ['trix/a.ix'],
+    })
+    serveIndex('a', 'a')
+    const session = setup()
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+  })
+
+  it('searches an index the config already holds once', async () => {
+    serveIndexedHub()
+    const session = setup(
+      [],
+      [assembly('asmA')],
+      [
+        {
+          type: 'TrixTextSearchAdapter',
+          uri: 'https://example.com/jb2/trix/a.ix',
+          assemblyNames: ['asmA'],
+        },
+      ],
+    )
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+    expect(await search(session, 'asmB')).toEqual({
+      hits: ['b'],
+      indexCount: 1,
+    })
+  })
+
+  it('answers from its other indexes when one has a type this site lacks', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    serveIndexedHub()
+    const hub = JSON.parse(files[JB2] as string)
+    hub.aggregateTextSearchAdapters.push({
+      type: 'AdapterOfAMissingPlugin',
+      assemblyNames: ['asmA'],
+    })
+    files[JB2] = JSON.stringify(hub)
+    const session = setup()
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+  })
+})
+
 describe('a UCSC hub', () => {
   it('loads the genomes whose trackDb it can read and names the one it cannot', async () => {
     jest.spyOn(console, 'error').mockImplementation(() => {})
@@ -436,6 +595,134 @@ describe('a UCSC hub', () => {
           'Loaded data from these assemblies: good (1 track). Could not read the tracks of these assemblies: broken',
         level: 'warning',
       }),
+    ])
+  })
+
+  function adapterUris(session: Session) {
+    return session.connectionInstances.flatMap(c =>
+      c.tracks.map(
+        (t: TrackConfigEntry) =>
+          (t.adapter as { bigBedLocation: { uri: string } }).bigBedLocation.uri,
+      ),
+    )
+  }
+
+  it("follows a trackDb's includes, each from the file naming it, and finds the data from the trackDb", async () => {
+    serveUcscHub(
+      'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
+    )
+    files[`${HUB}good/trackDb.txt`] = [
+      'include ../shared/genes.txt',
+      trackDb('own'),
+      '\ninclude "../shared/genes.txt"\ninclude trackDb.txt',
+    ].join('\n')
+    files[`${HUB}shared/genes.txt`] =
+      `# shared\ninclude nested/deep.txt alpha\n${trackDb('genes')}`
+    files[`${HUB}shared/nested/deep.txt`] =
+      `include ../genes.txt\r\n\r\n${trackDb('deep')}\ninclude notAnInclude.txt`
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([
+      `${HUB}good/deep.bb`,
+      `${HUB}good/genes.bb`,
+      `${HUB}good/own.bb`,
+    ])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (3 tracks)',
+    ])
+  })
+
+  it('names an include it cannot read and loads the other tracks', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    serveUcscHub(
+      'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
+    )
+    files[`${HUB}good/trackDb.txt`] =
+      `include missing.txt\ninclude file:///etc/hosts\n\n${trackDb('own')}`
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+
+    expect(trackIds(session)).toHaveLength(1)
+    expect(session.snackbarMessages).toEqual([
+      expect.objectContaining({
+        message:
+          'Loaded data from these assemblies: good (1 track). Could not read these included files: missing.txt, file:///etc/hosts',
+        level: 'warning',
+      }),
+    ])
+  })
+
+  const htmlPage =
+    '<!DOCTYPE html>\n<html>\n\n<body class="x">\nNot found\n</body>\n</html>'
+
+  it('leaves out an include that stops its genome parsing and loads the rest', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    serveUcscHub(
+      'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
+    )
+    files[`${HUB}good/trackDb.txt`] =
+      `include page.txt\ninclude first.txt\ninclude repeat.txt\ninclude last.txt\n\n${trackDb('own')}`
+    files[`${HUB}good/page.txt`] = htmlPage
+    files[`${HUB}good/first.txt`] = trackDb('first')
+    files[`${HUB}good/repeat.txt`] = trackDb('own')
+    files[`${HUB}good/last.txt`] = trackDb('last')
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([
+      `${HUB}good/first.bb`,
+      `${HUB}good/last.bb`,
+      `${HUB}good/own.bb`,
+    ])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (3 tracks). Could not read these included files: page.txt, repeat.txt',
+    ])
+    expect(mockReads).toHaveLength(new Set(mockReads).size)
+  })
+
+  it('leaves an include that does not parse out of a single-file hub', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    files[`${HUB}hub.txt`] = [
+      'hub myHub\nshortLabel My Hub\nlongLabel x\nuseOneFile on\nemail hub@example.com',
+      'genome good\ntwoBitPath good.2bit',
+      'include page.txt',
+      trackDb('own'),
+    ].join('\n\n')
+    files[`${HUB}page.txt`] = htmlPage
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session), { silent: true })
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([`${HUB}own.bb`])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (1 track). Could not read these included files: page.txt',
+    ])
+  })
+
+  it('follows the includes of a single-file hub', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    files[`${HUB}hub.txt`] = [
+      'hub myHub\nshortLabel My Hub\nlongLabel x\nuseOneFile on\nemail hub@example.com',
+      'genome good\ntwoBitPath good.2bit',
+      'include tracks/genes.txt\ninclude missing.txt',
+    ].join('\n\n')
+    files[`${HUB}tracks/genes.txt`] = trackDb('genes')
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session), { silent: true })
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([`${HUB}genes.bb`])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (1 track). Could not read these included files: missing.txt',
     ])
   })
 

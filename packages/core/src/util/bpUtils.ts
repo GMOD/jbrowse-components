@@ -74,8 +74,8 @@ export function getBpRangeDisplayStr(start: number, end: number) {
   const decimals = mbpDecimals((end - start) / 10)
   return end >= 1_000_000 && decimals <= 2
     ? `${(start / 1_000_000).toFixed(decimals)}-${(end / 1_000_000).toFixed(decimals)} Mbp`
-    : end - start === 1
-      ? toLocale(end)
+    : start === end || end - start === 1
+      ? toLocale(start + 1)
       : `${toLocale(start + 1)}-${toLocale(end)}`
 }
 

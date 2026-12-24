@@ -29,6 +29,28 @@ const useStyles = makeStyles()(theme => ({
   },
 }))
 
+const MAX_LINK_BODY = 6000
+const MAX_LINK_TEXT = 4500
+
+function takeEncoded(chars: string[], encodedLength: number) {
+  let used = 0
+  const end = chars.findIndex(char => {
+    used += encodeURIComponent(char).length
+    return used > encodedLength
+  })
+  return end === -1 ? chars : chars.slice(0, end)
+}
+
+function cutMiddleForLink(text: string, encodedLength: number) {
+  if (encodeURIComponent(text).length <= encodedLength) {
+    return text
+  }
+  const chars = Array.from(text)
+  const head = takeEncoded(chars, encodedLength * 0.5)
+  const tail = takeEncoded(chars.toReversed(), encodedLength * 0.5).toReversed()
+  return `${head.join('')}\n[... cut to fit in this link ...]\n${tail.join('')}`
+}
+
 type SendState = 'idle' | 'sending' | 'sent' | 'failed'
 
 const ErrorMessageStackTraceContents = observer(
@@ -47,8 +69,16 @@ const ErrorMessageStackTraceContents = observer(
       ? `supporting data: ${JSON.stringify(extra, null, 2)}`
       : ''
     const displayText = [text, extraStr].filter(Boolean).join('\n')
+    const linkText = cutMiddleForLink(
+      text.replace(/^(URL: .{300}).+$/m, '$1...'),
+      MAX_LINK_TEXT,
+    )
+    const linkExtra = cutMiddleForLink(
+      extraStr,
+      MAX_LINK_BODY - encodeURIComponent(linkText).length,
+    )
     const issueBody = encodeURIComponent(
-      `I got this error from JBrowse, here is the stack trace:\n\n\`\`\`\n${text}\n\`\`\`\n${extraStr}\n`,
+      `I got this error from JBrowse, here is the stack trace:\n\n\`\`\`\n${linkText}\n\`\`\`\n${linkExtra}\n`,
     )
     const githubLink = `https://github.com/GMOD/jbrowse-components/issues/new?labels=bug&title=JBrowse+issue&body=${issueBody}`
     const emailLink = `mailto:${ERROR_REPORT_EMAIL}?subject=JBrowse%202%20error&body=${issueBody}`

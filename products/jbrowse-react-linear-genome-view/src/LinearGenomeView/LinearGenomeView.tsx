@@ -1,6 +1,6 @@
 import { useImperativeHandle } from 'react'
 
-import { useCreateOnceAsync } from '@jbrowse/product-core'
+import { useAsyncEngineLifecycle } from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import JBrowseLinearGenomeView from '../JBrowseLinearGenomeView/index.ts'
@@ -11,6 +11,8 @@ import type { CreateViewStateBaseOptions } from '../createViewState.ts'
 import type { Ref } from 'react'
 
 export interface LinearGenomeViewProps extends CreateViewStateBaseOptions {
+  /** a genome hosted at genomes.jbrowse.org, in place of `assembly` */
+  jbrowseHub?: string
   // ref to the live engine, for imperative control after launch
   // (navToLocString, showTrack, ...). Good for firing an action from an event
   // handler; a host that has to *read* the engine while rendering — to disable
@@ -31,22 +33,20 @@ export interface LinearGenomeViewProps extends CreateViewStateBaseOptions {
  * with the same options and render `<JBrowseLinearGenomeView>` itself — that is
  * this component's body, minus the ref.
  *
- * This owns its engine for the lifetime of the page and does not tear it down:
- * the engine is not owned by React, so unmounting leaves its RPC worker threads
- * and autoruns running. That is fine for a page that mounts one and keeps it,
- * and a leak for a host that mounts and discards repeatedly — an SPA route, a
- * notebook cell re-run. Those should use {@link useCreateViewState} +
- * `<JBrowseLinearGenomeView>`, which destroys the engine on unmount, or
- * `createLinearGenomeView`, which owns the whole lifecycle.
+ * React owns the engine: it is destroyed, with its RPC worker threads and
+ * autoruns, when the component unmounts or its `key` changes. A model taken
+ * from the `ref` must not be used after that. Hiding the component inside
+ * React's `<Activity>` destroys the engine too, and showing it again does not
+ * rebuild it.
  */
 const LinearGenomeView = observer(function LinearGenomeView({
   ref,
   ...rest
 }: LinearGenomeViewProps) {
-  // `useCreateOnceAsync`, not `useState(() => …)`: StrictMode double-invokes a
-  // state initializer, which for an engine orphans a whole worker pool. Built in
+  // `useAsyncEngineLifecycle`, not `useState(() => …)`: StrictMode double-invokes
+  // a state initializer, which orphans a whole worker pool. Built in
   // an effect, so a server render (Next.js prerender) builds no engine.
-  const state = useCreateOnceAsync(() => createViewStateAsync(rest))
+  const state = useAsyncEngineLifecycle(() => createViewStateAsync(rest))
 
   useImperativeHandle(ref, () => state, [state])
 

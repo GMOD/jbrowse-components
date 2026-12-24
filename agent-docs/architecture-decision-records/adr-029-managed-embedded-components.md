@@ -19,7 +19,8 @@ to drive it, which does not read as a React component.
 
 A managed component per product, **uncontrolled**: props are initial values, the
 engine is built once, later prop changes are ignored, and a new assembly or
-plugin set is a remount by React `key`.
+plugin set is a remount by React `key`. React owns the engine: an unmount, the
+`key` swap included, destroys it with its workers (`useAsyncEngineLifecycle`).
 
 - **Input** is one launch blob: the view's own `init`
   ([VIEW_INIT.md](../reference/VIEW_INIT.md)), or `views[]` for the multi-view

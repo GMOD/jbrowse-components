@@ -46,7 +46,7 @@ export function isBareUrl(text: string) {
 }
 
 export function valueText(value: unknown) {
-  return isObject(value) ? JSON.stringify(value) : String(value)
+  return isObject(value) ? JSON.stringify(value) : String(value ?? '.')
 }
 
 /**

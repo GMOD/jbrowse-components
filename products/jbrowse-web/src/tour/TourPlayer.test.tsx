@@ -181,3 +181,26 @@ test('a tour with a step this build cannot read is not played', () => {
   ).toBeUndefined()
   expect(parseTour('not json')).toBeUndefined()
 })
+
+test('Copy works on a plain http page, which has no navigator.clipboard', async () => {
+  jest.useRealTimers()
+  const execCommand = jest.fn(() => true)
+  Object.defineProperty(document, 'execCommand', {
+    value: execCommand,
+    configurable: true,
+  })
+  const long = parseTour(
+    JSON.stringify({
+      goal: 'x',
+      steps: [{ type: 'type', selector: 'input', value: 'line 1\nline 2' }],
+    }),
+  )!
+  render(
+    <ThemeProvider theme={theme}>
+      <TourPlayer tour={long} onClose={onClose} />
+    </ThemeProvider>,
+  )
+  fireEvent.click(screen.getByText('Copy'))
+  await screen.findByText('Copied to clipboard!')
+  expect(execCommand).toHaveBeenCalledWith('copy')
+})

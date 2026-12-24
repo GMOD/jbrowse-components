@@ -142,3 +142,35 @@ test('a search the view left to the host is listed under the box', () => {
   render(<LocationBox view={view} />)
   expect(screen.getByTestId('search-picker').textContent).toContain('BRCA1')
 })
+
+test.each([
+  ['lands', undefined],
+  ['fails', new Error('no match')],
+])(
+  'text typed while an earlier search runs survives when it %s',
+  async (_label, error) => {
+    let settle = () => {}
+    const view = {
+      coarseVisibleLocStrings: 'chr17:1..100',
+      closeSearchPicker() {},
+      navToLocString: () =>
+        new Promise<boolean>((resolve, reject) => {
+          settle = () => {
+            if (error) {
+              reject(error)
+            } else {
+              resolve(true)
+            }
+          }
+        }),
+    }
+    render(<LocationBox view={view} />)
+    fireEvent.change(input(), { target: { value: 'BRCA1' } })
+    fireEvent.submit(input())
+    fireEvent.change(input(), { target: { value: 'TP5' } })
+    await act(async () => {
+      settle()
+    })
+    expect(input().value).toBe('TP5')
+  },
+)

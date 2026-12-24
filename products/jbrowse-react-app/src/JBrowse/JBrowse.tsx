@@ -1,6 +1,6 @@
 import { useImperativeHandle } from 'react'
 
-import { useCreateOnceAsync } from '@jbrowse/product-core'
+import { useAsyncEngineLifecycle } from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import JBrowseApp from '../JBrowseApp/index.ts'
@@ -85,25 +85,25 @@ export interface JBrowseProps {
  * assemblies/plugins). For imperative control after launch (session.addView,
  * navToLocString, ...) take a `ref` to the live engine.
  *
- * This owns its engine for the lifetime of the page and does not tear it down:
- * the engine is not owned by React, so unmounting leaves its RPC worker threads
- * and autoruns running. That is fine for a page that mounts one and keeps it,
- * and a leak for a host that mounts and discards repeatedly — an SPA route, a
- * notebook cell re-run. Those should use {@link useCreateViewState} +
- * `<JBrowseApp>`, which destroys the engine on unmount, or `createApp`, which
- * owns the whole lifecycle.
+ * React owns the engine: it is destroyed, with its RPC worker threads and
+ * autoruns, when the component unmounts or its `key` changes. A model taken
+ * from the `ref` must not be used after that. Hiding the component inside
+ * React's `<Activity>` destroys the engine too, and showing it again does not
+ * rebuild it.
  */
 const JBrowse = observer(function JBrowse({
   ref,
   headerButtons,
   ...opts
 }: JBrowseProps) {
-  // `useCreateOnceAsync`, not `useState(() => …)`: StrictMode double-invokes a
-  // state initializer and discards the second result, which for an engine is a
-  // whole orphaned worker pool per mount, and this component never destroys
-  // anything. Async because `views`/`session` name view and display types whose
-  // state models are loaded on demand — nothing renders for that frame.
-  const state = useCreateOnceAsync(() => createViewStateFromPropsAsync(opts))
+  // `useAsyncEngineLifecycle`, not `useState(() => …)`: StrictMode double-invokes
+  // a state initializer and discards the second result, which for an engine is a
+  // whole orphaned worker pool per mount. Async because `views`/`session` name
+  // view and display types whose state models are loaded on demand — nothing
+  // renders for that frame.
+  const state = useAsyncEngineLifecycle(() =>
+    createViewStateFromPropsAsync(opts),
+  )
 
   useImperativeHandle(ref, () => state, [state])
 

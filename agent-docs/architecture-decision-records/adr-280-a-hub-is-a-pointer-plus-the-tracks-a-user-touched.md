@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A hub is a saved pointer plus a refetched track list; the session saves only the hub tracks a user opened or edited, keeps that copy over the hub's current entry, and names a hub track by trackId alone, which can collide"
+summary: "A hub is a saved pointer plus a refetched track list; the session saves its search indexes and the tracks a user opened or edited, keeps that copy over the hub's entry, and names a hub track by trackId alone, which can collide"
 ---
 
 # ADR-280: A hub is a pointer plus the tracks a user touched
@@ -32,16 +32,23 @@ answers.
   and session are one document, and in the session's `sessionConnections` for
   a non-admin on web (`SessionConnections.ts`).
 - The fetched list, `connectionInstances[].tracks`, is a frozen array of plain
-  configs and is stripped from every snapshot (`finalizeSession.ts`). It is
-  fetched when the connection is added, when its track selector group is
-  expanded (`hydrateConnection`), or when a session spec or hub link asks for
-  it. A saved session reloads with its hubs dormant.
+  configs and is stripped from every product's snapshot
+  (`ConnectionManagementSessionMixin`). It is fetched when the connection is
+  added, when its track selector group is expanded (`hydrateConnection`), or
+  when a session spec or hub link asks for it. A saved session reloads with its hubs dormant.
 - A hub track the user opened or edited is saved whole in
   `connectionTrackConfigs`, keyed by trackId and tagged with its
   `connectionId`. The copy exists exactly while the track is open in a view or
   carries an edit (`captureConnectionTrack`, `pruneConnectionTrackConfig`).
   Its edits are a `trackConfigDeltas` delta over that copy, as ADR-158 has for
   a session track.
+
+- A JBrowse 2 hub's `aggregateTextSearchAdapters` for the genomes it loads are
+  saved in `connectionTextSearchAdapters`, keyed by `connectionId`: one small
+  object per index, beside the session assemblies they cover, so gene search
+  works while the hub is dormant. Each connect replaces them and
+  `teardownConnection` drops them. A hit names a hub track the dormant session
+  cannot resolve, so it navigates without opening that track.
 
 **Freshness: a touched track keeps its copy.** While the copy exists it wins
 over the hub's current entry, so an open or edited track shows the version it

@@ -189,11 +189,10 @@ The component reads its props once, on mount. To navigate or show a track from
 code afterwards, take a `ref` or use `useCreateViewState`, which builds the same
 view state as a hook.
 
-`useCreateViewState` also destroys the view when the component unmounts, which
-`<LinearGenomeView>` leaves running, so use it in a component that mounts and
-unmounts repeatedly, such as an app route. It returns `undefined` until it has
-built the view, so render nothing until then. The hook takes the view's fields,
-such as `location`, at the top level:
+Both destroy the view when the component unmounts, and a changed React `key`
+swaps in a new one. The hook returns `undefined` until it has built the view, so
+render nothing until then. It takes the view's fields, such as `location`, at
+the top level:
 
 ```js
 import {

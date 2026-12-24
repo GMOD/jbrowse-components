@@ -1,4 +1,5 @@
 import PluginManager from '@jbrowse/core/PluginManager'
+import { assemblyConfigSchemaFactory } from '@jbrowse/core/assemblyManager'
 import {
   getConfigurationSchemaMetadata,
   isSlotDefinitionEntry,
@@ -78,6 +79,17 @@ test('every schema a registered track or adapter holds, at any depth, is closed'
   const names = [...seen].map(s => getConfigurationSchemaMetadata(s)?.name)
   expect(names).toEqual(
     expect.arrayContaining(['TabixIndex', 'BamIndex', 'FormatDetails']),
+  )
+  expect(open).toEqual([])
+})
+
+test('every schema an assembly holds, at any depth, is closed', () => {
+  const seen = new Set<IAnyType>()
+  const open: string[] = []
+  walk(assemblyConfigSchemaFactory(pluginManager), 'assembly', seen, open)
+  const names = [...seen].map(s => getConfigurationSchemaMetadata(s)?.name)
+  expect(names).toEqual(
+    expect.arrayContaining(['BaseAssembly', 'RefNameAliases', 'Cytoband']),
   )
   expect(open).toEqual([])
 })

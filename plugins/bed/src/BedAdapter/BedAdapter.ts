@@ -64,7 +64,11 @@ export default class BedAdapter extends BaseFeatureDataAdapter<BedAdapterConfig>
     const { headerLines, linesByRef } = groupLinesByRef(
       buffer,
       opts?.statusCallback,
-      { refColumn: this.getConf('refNameColumn'), skipUcscDirectives: true },
+      {
+        refColumn: this.getConf('refNameColumn'),
+        startColumn: this.getConf('startColumn'),
+        skipUcscDirectives: true,
+      },
     )
     return { header: headerLines.join('\n'), features: linesByRef }
   }

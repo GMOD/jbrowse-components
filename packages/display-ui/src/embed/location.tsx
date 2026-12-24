@@ -39,7 +39,7 @@ export function useLocationBox(view: LocationView) {
         .navToLocString(input)
         .then(() => {
           if (isLatest()) {
-            setDraft(undefined)
+            setDraft(draft => (draft === input ? undefined : draft))
           }
         })
         .catch((e: unknown) => {

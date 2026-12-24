@@ -96,6 +96,10 @@ function headerModel({
     setDomain: (domain: string[]) => {
       calls.push(`order ${domain.join(',')}`)
     },
+    treeKeepsApart: () => false,
+    moveLanes: (moved: readonly string[]) => {
+      calls.push(`order ${moved.join(',')}`)
+    },
     hideLane: (name: string) => {
       calls.push(`hide ${name}`)
     },

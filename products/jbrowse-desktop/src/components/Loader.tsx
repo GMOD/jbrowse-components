@@ -116,6 +116,17 @@ const LoaderContents = observer(function LoaderContents() {
       })
   })
 
+  // the open session's own file is behind it by up to the autosave's throttle
+  const loadFile = useEventCallback(async (path: string) => {
+    const open = desktopRootModel(installedRef.current)
+    if (open?.sessionPath === path && !(await open.flushSession())) {
+      throw new Error(
+        `The open session could not be saved, so ${path} was not reopened over it`,
+      )
+    }
+    return loadPluginManager(path)
+  })
+
   const handleSetPluginManager = useEventCallback((pm: PluginManager) => {
     const rootModel = desktopRootModel(pm)
     // Both in-app routes to a session replacement go through the same swap the
@@ -128,7 +139,7 @@ const LoaderContents = observer(function LoaderContents() {
     // them than this does — the link dialog reports inline, and the file route's
     // menu item catches into the session's error reporter.
     rootModel?.setOpenNewSessionCallback(async (path: string) => {
-      await swap(() => loadPluginManager(path))
+      await swap(() => loadFile(path))
     })
     rootModel?.setOpenLinkCallback(async (link: string) => {
       await swap(() => openSpecLink(link))
@@ -174,7 +185,9 @@ const LoaderContents = observer(function LoaderContents() {
   // return a rejection to, so it reports its own.
   useLaunchTarget({
     swap,
-    load: useEventCallback(loadLaunchTarget),
+    load: useEventCallback((target: LaunchTarget) =>
+      target.type === 'file' ? loadFile(target.path) : loadLaunchTarget(target),
+    ),
     onError: useEventCallback((e: unknown, target: LaunchTarget) => {
       // The session this failed to replace is still open and still on screen —
       // nothing was torn down — so this notifies rather than falling back to

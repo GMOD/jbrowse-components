@@ -289,7 +289,8 @@ export default function rootModelFactory({
           /**
            * #action
            * Save now rather than waiting out the autosave's 1s throttle. Every
-           * path that tears the session down has to call this first.
+           * path that tears the session down has to call this first. Resolves to
+           * whether the session was saved, having reported a failure.
            */
           async flushSession() {
             // capture the session up front so a save failure reports to the same
@@ -300,8 +301,10 @@ export default function rootModelFactory({
                 await self.saveSession(getFinalSaveSession(self))
               } catch (e) {
                 reportError(session, e)
+                return false
               }
             }
+            return true
           },
           afterCreate() {
             const autosaveReporter = createAutosaveReporter()
@@ -476,8 +479,9 @@ export default function rootModelFactory({
                     onClick: async () => {
                       // the Loader tears down this plugin manager, workers
                       // and autosave included
-                      await self.flushSession()
-                      self.returnToStartScreenCallback()
+                      if (await self.flushSession()) {
+                        self.returnToStartScreenCallback()
+                      }
                     },
                   },
                   exitMenuItem(e => {

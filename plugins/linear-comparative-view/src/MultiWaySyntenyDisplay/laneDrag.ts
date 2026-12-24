@@ -46,7 +46,8 @@ export function laneOrderAfterDrop(
 
 /**
  * The `rows.sort` a drop writes: the moved order, the anchor named only where
- * it stacks below a lane or the sort already names it
+ * it stacks below a lane. A name an earlier sort had for it goes, or a lane not
+ * drawn could land above it and read as another anchor's sort
  */
 export function sortAfterDrop(
   domain: readonly string[],
@@ -55,10 +56,9 @@ export function sortAfterDrop(
   keyOf: (name: string) => string,
 ) {
   const anchorKey = keyOf(anchor)
-  const named = domain.some(name => keyOf(name) === anchorKey)
   return mergeDomain(
-    domain,
-    moved[0] === anchor && !named ? moved.slice(1) : moved,
+    domain.filter(name => keyOf(name) !== anchorKey),
+    moved[0] === anchor ? moved.slice(1) : moved,
   )
 }
 

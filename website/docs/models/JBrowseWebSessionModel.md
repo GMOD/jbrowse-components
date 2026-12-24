@@ -16,13 +16,13 @@ Each section ends with the members a composed model contributes, linked to the p
 ## Properties
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>25 inherited properties from 9 models</summary>
+<summary>26 inherited properties from 9 models</summary>
 
 From [BaseWebSessionModel](../basewebsessionmodel): <span id="property-sessionplugins">[`sessionPlugins`](../basewebsessionmodel#property-sessionplugins)</span>
 
 From [WebSessionConnectionsMixin](../websessionconnectionsmixin): <span id="property-sessionconnections">[`sessionConnections`](../websessionconnectionsmixin#property-sessionconnections)</span>
 
-From [ConnectionManagementSessionMixin](../connectionmanagementsessionmixin): <span id="property-connectioninstances">[`connectionInstances`](../connectionmanagementsessionmixin#property-connectioninstances)</span>, <span id="property-connectiontrackconfigs">[`connectionTrackConfigs`](../connectionmanagementsessionmixin#property-connectiontrackconfigs)</span>
+From [ConnectionManagementSessionMixin](../connectionmanagementsessionmixin): <span id="property-connectioninstances">[`connectionInstances`](../connectionmanagementsessionmixin#property-connectioninstances)</span>, <span id="property-connectiontrackconfigs">[`connectionTrackConfigs`](../connectionmanagementsessionmixin#property-connectiontrackconfigs)</span>, <span id="property-connectiontextsearchadapters">[`connectionTextSearchAdapters`](../connectionmanagementsessionmixin#property-connectiontextsearchadapters)</span>
 
 From [WorkspaceLayoutMixin](../workspacelayoutmixin): <span id="property-layout">[`layout`](../workspacelayoutmixin#property-layout)</span>, <span id="property-activepanelid">[`activePanelId`](../workspacelayoutmixin#property-activepanelid)</span>, <span id="property-maximizedpanelid">[`maximizedPanelId`](../workspacelayoutmixin#property-maximizedpanelid)</span>
 
@@ -133,7 +133,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="method-a
 | <span id="action-reloadwithpermanentplugins">**reloadWithPermanentPlugins**</span><br><code>() =&gt; void</code> | leaves safe mode: clears the crash marker and reloads the page |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>123 inherited actions from 14 models</summary>
+<summary>124 inherited actions from 14 models</summary>
 
 From [WebSessionManagementMixin](../websessionmanagementmixin): <span id="action-deletesavedsession">[`deleteSavedSession`](../websessionmanagementmixin#action-deletesavedsession)</span>, <span id="action-deletesavedsessions">[`deleteSavedSessions`](../websessionmanagementmixin#action-deletesavedsessions)</span>, <span id="action-setsavedsessionfavorite">[`setSavedSessionFavorite`](../websessionmanagementmixin#action-setsavedsessionfavorite)</span>, <span id="action-renamesavedsession">[`renameSavedSession`](../websessionmanagementmixin#action-renamesavedsession)</span>, <span id="action-activatesession">[`activateSession`](../websessionmanagementmixin#action-activatesession)</span>, <span id="action-opensessioncopy">[`openSessionCopy`](../websessionmanagementmixin#action-opensessioncopy)</span>
 
@@ -141,7 +141,7 @@ From [BaseWebSessionModel](../basewebsessionmodel): <span id="action-addassembly
 
 From [WebSessionConnectionsMixin](../websessionconnectionsmixin): <span id="action-addsessionconnectionconf">[`addSessionConnectionConf`](../websessionconnectionsmixin#action-addsessionconnectionconf)</span>, <span id="action-addconnectionconf">[`addConnectionConf`](../websessionconnectionsmixin#action-addconnectionconf)</span>, <span id="action-deleteconnection">[`deleteConnection`](../websessionconnectionsmixin#action-deleteconnection)</span>
 
-From [ConnectionManagementSessionMixin](../connectionmanagementsessionmixin): <span id="action-makeconnection">[`makeConnection`](../connectionmanagementsessionmixin#action-makeconnection)</span>, <span id="action-breakconnection">[`breakConnection`](../connectionmanagementsessionmixin#action-breakconnection)</span>, <span id="action-teardownconnection">[`teardownConnection`](../connectionmanagementsessionmixin#action-teardownconnection)</span>, <span id="action-clearconnections">[`clearConnections`](../connectionmanagementsessionmixin#action-clearconnections)</span>, <span id="action-captureconnectiontrack">[`captureConnectionTrack`](../connectionmanagementsessionmixin#action-captureconnectiontrack)</span>, <span id="action-setconnectiontrackconfig">[`setConnectionTrackConfig`](../connectionmanagementsessionmixin#action-setconnectiontrackconfig)</span>, <span id="action-pruneconnectiontrackconfig">[`pruneConnectionTrackConfig`](../connectionmanagementsessionmixin#action-pruneconnectiontrackconfig)</span>, <span id="action-hydrateconnection">[`hydrateConnection`](../connectionmanagementsessionmixin#action-hydrateconnection)</span>
+From [ConnectionManagementSessionMixin](../connectionmanagementsessionmixin): <span id="action-makeconnection">[`makeConnection`](../connectionmanagementsessionmixin#action-makeconnection)</span>, <span id="action-breakconnection">[`breakConnection`](../connectionmanagementsessionmixin#action-breakconnection)</span>, <span id="action-teardownconnection">[`teardownConnection`](../connectionmanagementsessionmixin#action-teardownconnection)</span>, <span id="action-clearconnections">[`clearConnections`](../connectionmanagementsessionmixin#action-clearconnections)</span>, <span id="action-captureconnectiontrack">[`captureConnectionTrack`](../connectionmanagementsessionmixin#action-captureconnectiontrack)</span>, <span id="action-setconnectiontrackconfig">[`setConnectionTrackConfig`](../connectionmanagementsessionmixin#action-setconnectiontrackconfig)</span>, <span id="action-setconnectiontextsearchadapters">[`setConnectionTextSearchAdapters`](../connectionmanagementsessionmixin#action-setconnectiontextsearchadapters)</span>, <span id="action-pruneconnectiontrackconfig">[`pruneConnectionTrackConfig`](../connectionmanagementsessionmixin#action-pruneconnectiontrackconfig)</span>, <span id="action-hydrateconnection">[`hydrateConnection`](../connectionmanagementsessionmixin#action-hydrateconnection)</span>
 
 From [ReferenceManagementSessionMixin](../referencemanagementsessionmixin): <span id="action-dereferencetrack">[`dereferenceTrack`](../referencemanagementsessionmixin#action-dereferencetrack)</span>
 

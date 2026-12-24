@@ -501,3 +501,28 @@ test('a self-alignment written in both directions draws each alignment once', as
   expect(onCtgA[0]!.get('mate')).toMatchObject({ refName: 'ctgB' })
   expect(onCtgB[0]!.get('mate')).toMatchObject({ refName: 'ctgA' })
 })
+
+test.each([
+  ['read by column', 'q1', 't1', ['q', 't']],
+  ['read by PanSN name', 'q#1#q1', 't#1#t1', ['q', 't', 'other']],
+])(
+  'a query minimap2 --paf-no-hit wrote as unmapped names no contig, %s',
+  async (_label, qname, tname, assemblyNames) => {
+    const path = join(mkdtempSync(join(tmpdir(), 'paf-no-hit-')), 'in.paf')
+    writeFileSync(
+      path,
+      `${qname}\t1000\t100\t200\t+\t${tname}\t2000\t300\t400\t95\t100\t60\n` +
+        `${qname}2\t500\t0\t0\t*\t*\t0\t0\t0\t0\t0\t0\trl:i:0\n`,
+    )
+    const adapter = new Adapter(
+      MyConfigSchema.create({
+        pafLocation: { localPath: path, locationType: 'LocalPathLocation' },
+        assemblyNames,
+      }),
+    )
+    const { records } = await adapter.setup({})
+    expect(records.map(r => r.tname)).toEqual([tname])
+    expect(await adapter.getRefNames({ assemblyName: 't' })).toEqual(['t1'])
+    expect(await adapter.getRefNames({ assemblyName: 'q' })).toEqual(['q1'])
+  },
+)

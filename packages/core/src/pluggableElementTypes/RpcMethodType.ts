@@ -9,6 +9,7 @@ import {
 } from '../util/fileHandleFiles.ts'
 import { renameRegionsIfNeeded } from '../util/index.ts'
 import { resolveUriLocation } from '../util/io/index.ts'
+import { isPlainObject } from '../util/objectUtils.ts'
 import { unwrapRpcResult } from '../util/rpc.ts'
 import { getBlobMap, setBlobMap } from '../util/tracks.ts'
 import {
@@ -57,6 +58,45 @@ function convertFileHandleToBlob(
 }
 
 /**
+ * An adapter written in a short form, as a frozen slot holds one, with its
+ * files moved to the location objects a credential is attached to: `{ type,
+ * uri }` through that adapter's own normalizer, and a `MultiWiggleAdapter`'s
+ * bare `bigWigs` urls as the subadapters they stand for. The worker would do
+ * the same, but only after the credentials were handed out.
+ */
+function expandAdapterShorthand(value: unknown, pluginManager: PluginManager) {
+  if (isPlainObject(value) && typeof value.type === 'string') {
+    const { type } = value
+    if (type === 'MultiWiggleAdapter' && Array.isArray(value.bigWigs)) {
+      const { bigWigs, ...rest } = value
+      const { subadapters, baseUri } = rest
+      return Array.isArray(subadapters) && subadapters.length > 0
+        ? value
+        : {
+            ...rest,
+            subadapters: (bigWigs as unknown[]).map(uri => ({
+              type: 'BigWigAdapter',
+              uri,
+              baseUri: baseUri || undefined,
+            })),
+          }
+    }
+    if (value.uri && pluginManager.hasAdapterType(type)) {
+      const expanded = pluginManager
+        .getAdapterType(type)
+        .normalizeSnapshot?.(value)
+      if (expanded && expanded !== value) {
+        // a normalizer run again in the worker rebuilds the locations from a
+        // `uri` left behind
+        const { uri: _consumed, ...full } = expanded
+        return full
+      }
+    }
+  }
+  return value
+}
+
+/**
  * Single recursive walker that handles both FileHandleLocation → BlobLocation
  * conversion and UriLocation collection for auth augmentation. Either side can
  * be disabled by omitting the corresponding option; if both are omitted the
@@ -64,7 +104,10 @@ function convertFileHandleToBlob(
  */
 function walkLocationObjects(
   obj: unknown,
-  opts: { blobMap?: Record<string, File>; uris?: UriLocation[] },
+  opts: {
+    blobMap?: Record<string, File>
+    auth?: { uris: UriLocation[]; pluginManager: PluginManager }
+  },
   seen = new WeakSet<object>(),
 ): void {
   if (!obj || typeof obj !== 'object' || seen.has(obj)) {
@@ -76,10 +119,17 @@ function walkLocationObjects(
     if (opts.blobMap && isFileHandleLocation(val)) {
       write(convertFileHandleToBlob(val, opts.blobMap))
     } else {
-      if (opts.uris && isUriLocation(val)) {
-        opts.uris.push(val)
+      const full = opts.auth
+        ? expandAdapterShorthand(val, opts.auth.pluginManager)
+        : val
+      if (full !== val) {
+        write(full)
       }
-      walkLocationObjects(val, opts, seen)
+      // an adapter left in its `{ type, uri }` form is not itself a file
+      if (opts.auth && isUriLocation(full) && !('type' in full)) {
+        opts.auth.uris.push(full)
+      }
+      walkLocationObjects(full, opts, seen)
     }
   }
 
@@ -433,7 +483,7 @@ export default abstract class RpcMethodType<
     const uris: UriLocation[] = []
     walkLocationObjects(owned, {
       blobMap: needsFileHandles ? getBlobMap() : undefined,
-      uris: needsUris ? uris : undefined,
+      auth: needsUris ? { uris, pluginManager: this.pluginManager } : undefined,
     })
 
     for (const uri of uris) {

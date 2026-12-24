@@ -750,9 +750,7 @@ test('--multiwig with local files but no --load fails', async () => {
     await initctx(ctx)
     await writeFile(ctxDir(ctx, 'a.bw'), 'a')
     const { error } = await runCommand(['add-track', '--multiwig', 'a.bw'])
-    expect(error?.message).toMatchInlineSnapshot(
-      `"Error: --load is required when --multiwig includes local files (copy/move/symlink/inPlace)"`,
-    )
+    expect(error?.message).toContain('The --load flag should be used')
   })
 })
 
@@ -1429,6 +1427,25 @@ test('a URL track keeps the path of a local index', async () => {
     expect(readConf(ctx).tracks[0].adapter.index.location.uri).toBe(
       'indexes/simple.bam.bai',
     )
+  })
+})
+
+test('--load copies a local index beside a URL track', async () => {
+  await runInTmpDir(async ctx => {
+    await initctx(ctx)
+    const { error } = await runCommand([
+      'add-track',
+      'https://example.com/simple.bam',
+      '--indexFile',
+      simpleBai,
+      '--load',
+      'copy',
+    ])
+    expect(error).toBeUndefined()
+    const { adapter } = readConf(ctx).tracks[0]
+    expect(adapter.bamLocation.uri).toBe('https://example.com/simple.bam')
+    expect(adapter.index.location.uri).toBe('simple.bai')
+    expect(exists(ctxDir(ctx, 'simple.bai'))).toBe(true)
   })
 })
 

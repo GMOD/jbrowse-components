@@ -1,4 +1,7 @@
-import { electronRenderer } from '@jbrowse/core/util/electron'
+import {
+  electronRenderer,
+  invokeElectronMain,
+} from '@jbrowse/core/util/electron'
 
 import type {
   IpcChannels,
@@ -10,6 +13,11 @@ import type {
 // never drags the main process's tree along.
 
 const { ipcRenderer } = electronRenderer()
+
+const invokeMain = invokeElectronMain as unknown as (
+  channel: string,
+  ...args: unknown[]
+) => Promise<unknown>
 
 /**
  * Call a main-process handler, checked against the same {@link IpcChannels}
@@ -25,9 +33,7 @@ export function invokeIpc<K extends keyof IpcChannels>(
   channel: K,
   ...args: IpcChannels[K]['args']
 ): Promise<IpcChannels[K]['return']> {
-  return ipcRenderer.invoke(channel, ...args) as Promise<
-    IpcChannels[K]['return']
-  >
+  return invokeMain(channel, ...args) as Promise<IpcChannels[K]['return']>
 }
 
 /**

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { CopyToClipboardButton } from '@jbrowse/core/ui'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { Button, Paper, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -266,15 +267,9 @@ const TourPlayer = observer(function TourPlayer({
         ) : null}
         <div className={classes.buttons}>
           {step?.type === 'type' && isLong(step.value) ? (
-            <Button
-              size="small"
-              onClick={() => {
-                // a refused clipboard leaves the text on the card to select
-                navigator.clipboard.writeText(step.value).catch(() => {})
-              }}
-            >
+            <CopyToClipboardButton size="small" value={step.value}>
               Copy
-            </Button>
+            </CopyToClipboardButton>
           ) : null}
           {step ? (
             <>

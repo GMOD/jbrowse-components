@@ -357,3 +357,40 @@ test('lines missing a required column warn once per file', async () => {
   expect(warn).toHaveBeenCalledTimes(1)
   warn.mockRestore()
 })
+
+test.each([
+  ['std', 'std qlen'],
+  [
+    'its names spelled out',
+    'qaccver saccver pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen',
+  ],
+  ['a column std already lists', 'std pident qlen'],
+])('a columns list reads %s as BLAST+ does', async (_label, columns) => {
+  const [feature] = await firstValueFrom(
+    makeTableAdapter(
+      hit('97.5', 100).replace('\n', '\t5000\n'),
+      ['a', 'b'],
+      columns,
+    )
+      .getFeatures({ refName: 'q1', start: 0, end: 100, assemblyName: 'a' })
+      .pipe(toArray()),
+  )
+  expect(feature?.get('identity')).toBe(0.975)
+  expect(feature?.get('evalue')).toBe('1e-50')
+  expect(feature?.get('qlen')).toBe('5000')
+  expect(feature?.get('mate')).toMatchObject({ refName: 's1', start: 100 })
+})
+
+test('a columns list with both kinds of id is named by qseqid and sseqid', async () => {
+  const [feature] = await firstValueFrom(
+    makeTableAdapter(
+      `acc.1\tacc.2\t${hit('97.5', 100)}`,
+      ['a', 'b'],
+      'qaccver saccver qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore',
+    )
+      .getFeatures({ refName: 'q1', start: 0, end: 100, assemblyName: 'a' })
+      .pipe(toArray()),
+  )
+  expect(feature?.get('mate')).toMatchObject({ refName: 's1' })
+  expect(feature?.get('qaccver')).toBe('acc.1')
+})

@@ -7,17 +7,33 @@ import {
 } from './util.ts'
 
 // the first 6 BED columns are positionally standard, so the ones a line has are
-// named even when the file has no `#` header (extra columns past these are read
+// named even when the file has no header (extra columns past these are read
 // from the header or fall back to field_N)
 const coreColumns = ['refName', 'start', 'end', 'name', 'score', 'strand']
 
+// a header naming every column the data has names the three past the locus too,
+// unless that leaves a column blank or two alike, since a cell is read by name
+function sheetColumnNames(positional: string[], headerNames: string[]) {
+  const named = [...positional.slice(0, 3), ...headerNames.slice(3)]
+  return headerNames.length === positional.length &&
+    !named.includes('') &&
+    new Set(named).size === named.length
+    ? named
+    : positional
+}
+
 export function parseBedBuffer(buffer: Uint8Array) {
-  const { rest, extraNames, columns } = computeBedColumns(
+  const { rest, extraNames, headerNames, columns } = computeBedColumns(
     bufferToLines(buffer),
     coreColumns,
   )
+  const names = sheetColumnNames(
+    columns.map(c => c.name),
+    headerNames,
+  )
+  const namedColumns = names.slice(3, coreColumns.length)
   return {
-    columns,
+    columns: names.map(name => ({ name })),
     rowSet: {
       rows: rest.map((line, idx) => {
         const cols = line.split('\t')
@@ -30,9 +46,15 @@ export function parseBedBuffer(buffer: Uint8Array) {
             refName: cols[0],
             start,
             end,
-            name: cols[3],
-            score,
-            strand: cols[5],
+            ...Object.fromEntries(
+              namedColumns.map((name, i) => {
+                const value = cols[i + 3]
+                return [
+                  name,
+                  name !== 'name' && isNumber(value) ? +value : value,
+                ]
+              }),
+            ),
             ...extra,
           },
           feature: {

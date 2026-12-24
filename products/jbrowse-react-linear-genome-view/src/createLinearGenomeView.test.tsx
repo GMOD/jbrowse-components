@@ -4,6 +4,7 @@ import {
   ConfigurationSchema,
   hydrateTrackConfig,
   readConfObject,
+  setConf,
 } from '@jbrowse/core/configuration'
 import { extendViewType } from '@jbrowse/core/pluggableElementTypes'
 import TextSearchAdapterType from '@jbrowse/core/pluggableElementTypes/TextSearchAdapterType'
@@ -128,6 +129,180 @@ test('update({ tracks }) opens what it names and closes what it omits', async ()
   controller.destroy()
 })
 
+const oneFeature = [{ refName: 'ctgA', uniqueId: 'f', start: 1, end: 5 }]
+
+function withFeatures(trackId: string) {
+  return {
+    ...featureTrack(trackId),
+    adapter: { type: 'FromConfigAdapter', features: oneFeature },
+  }
+}
+
+test.each(['at build', 'later'])(
+  'a track stated %s, restated with other features under its id, refetches where it is and keeps the edits made to it',
+  async when => {
+    const tracks = [featureTrack('t1'), featureTrack('t2')]
+    const controller = createLinearGenomeView(document.createElement('div'), {
+      assembly,
+      location: 'ctgA:1-10',
+      tracks: when === 'later' ? [] : tracks,
+    })
+    const state = await controller.whenReady()
+    const { session } = state
+    session.view.setWidth(800)
+    await controller.update({ tracks })
+    const shown = [...session.view.tracks]
+    const call = jest.spyOn(state.rpcManager, 'call')
+    const fetchedWith = (text: string) =>
+      call.mock.calls.filter(args => JSON.stringify(args[2]).includes(text))
+    await waitFor(() => {
+      expect(fetchedWith('"FromConfigAdapter"').length).toBeGreaterThan(0)
+    })
+    expect(fetchedWith('"uniqueId":"f"')).toHaveLength(0)
+    setConf(shown[0]!.configuration, 'name', 'Edited')
+
+    await controller.update({
+      tracks: [withFeatures('t1'), featureTrack('t2')],
+    })
+
+    expect(session.view.tracks[0]).toBe(shown[0])
+    expect(session.view.tracks[1]).toBe(shown[1])
+    expect(readConfObject(shown[0]!.configuration, 'name')).toBe('Edited')
+    await waitFor(() => {
+      expect(fetchedWith('"uniqueId":"f"').length).toBeGreaterThan(0)
+    })
+    controller.destroy()
+  },
+)
+
+test.each(['at build', 'later'])(
+  'a track stated %s, restated under its id as another type, reopens as that type',
+  async when => {
+    const tracks = [featureTrack('t1')]
+    const controller = createLinearGenomeView(document.createElement('div'), {
+      assembly,
+      tracks: when === 'later' ? [] : tracks,
+    })
+    const { session } = await controller.whenReady()
+    await controller.update({ tracks })
+
+    await controller.update({
+      tracks: [{ ...featureTrack('t1'), type: 'VariantTrack' }],
+    })
+
+    expect(session.view.tracks.map(t => t.type)).toEqual(['VariantTrack'])
+    controller.destroy()
+  },
+)
+
+test.each(['at build', 'later'])(
+  'restating a track stated %s keeps the edits the reader made to it',
+  async when => {
+    const tracks = [featureTrack('t1'), shorthandLocalTrack]
+    const controller = createLinearGenomeView(document.createElement('div'), {
+      assembly,
+      tracks: when === 'later' ? [] : tracks,
+      localFiles: peakFiles,
+    })
+    const { session } = await controller.whenReady()
+    await controller.update({ tracks })
+    const shown = [...session.view.tracks]
+    setConf(shown[0]!.configuration, 'name', 'Edited')
+    session.savePendingTrackEdits()
+
+    await controller.update({ tracks: structuredClone(tracks) })
+
+    expect(session.view.tracks).toHaveLength(2)
+    expect(session.view.tracks[0]).toBe(shown[0])
+    expect(session.view.tracks[1]).toBe(shown[1])
+    expect(readConfObject(shown[0]!.configuration, 'name')).toBe('Edited')
+    controller.destroy()
+  },
+)
+
+test('the later of two overlapping updates decides which tracks are open', async () => {
+  class SlowFirstTrack extends Plugin {
+    name = 'SlowFirstTrack'
+    install(pluginManager: PluginManager) {
+      extendViewType(pluginManager, 'LinearGenomeView', stateModel =>
+        stateModel.actions(self => {
+          const launchTrack = self.launchTrack
+          return {
+            async launchTrack(trackId: string) {
+              if (trackId === 't1') {
+                await new Promise(resolve => setTimeout(resolve, 50))
+              }
+              return launchTrack(trackId)
+            },
+          }
+        }),
+      )
+    }
+  }
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+    plugins: [SlowFirstTrack],
+  })
+  const { session } = await controller.whenReady()
+
+  const first = controller.update({ tracks: [featureTrack('t1')] })
+  await new Promise(resolve => setTimeout(resolve, 0))
+  const second = controller.update({ tracks: [featureTrack('t2')] })
+  await Promise.all([first, second])
+
+  expect(shownIds(session.view)).toEqual(['t2'])
+  controller.destroy()
+})
+
+test('a location applies while a track update never finishes opening', async () => {
+  class StuckTrack extends Plugin {
+    name = 'StuckTrack'
+    install(pluginManager: PluginManager) {
+      extendViewType(pluginManager, 'LinearGenomeView', stateModel =>
+        stateModel.actions(() => ({
+          launchTrack() {
+            return new Promise<undefined>(() => {})
+          },
+        })),
+      )
+    }
+  }
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+    plugins: [StuckTrack],
+  })
+  const { session } = await controller.whenReady()
+  const setLaunch = jest.spyOn(session.view, 'setLaunch')
+
+  void controller.update({ tracks: [featureTrack('t1')] })
+  void controller.update({ location: 'ctgA:1-5' })
+
+  await waitFor(() => {
+    expect(setLaunch).toHaveBeenCalledWith(
+      expect.objectContaining({ loc: 'ctgA:1-5' }),
+    )
+  })
+  controller.destroy()
+})
+
+test('an update that fails rejects for its caller and leaves the next to run', async () => {
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+  })
+  const { session } = await controller.whenReady()
+
+  const refused = controller
+    .update({ tracks: ['misspelledTrackId'] })
+    .catch((e: unknown) => `${e}`)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  const next = controller.update({ tracks: [featureTrack('t1')] })
+  expect(await refused).toMatch(/track type/)
+  await next
+
+  expect(shownIds(session.view)).toEqual(['t1'])
+  controller.destroy()
+})
+
 // A field the host leaves out of an update is left alone. Without this a host
 // that only knows where it wants to look — the common case for a location
 // callback wired to a search box — would close every track by saying nothing
@@ -145,6 +320,36 @@ test('a field an update omits is untouched', async () => {
 
   await controller.update({})
   expect(shownIds(state.session.view)).toEqual(['t1'])
+  controller.destroy()
+})
+
+test('a height drag reports one session holding the new height, and no location', async () => {
+  const sessions: unknown[] = []
+  const onLocationChange = jest.fn()
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+    tracks: [featureTrack('t1')],
+    onSessionChange: session => sessions.push(session),
+    onLocationChange,
+  })
+  const { session } = await controller.whenReady()
+  sessions.length = 0
+  onLocationChange.mockClear()
+
+  const display = session.view.tracks[0]!.displays[0] as unknown as {
+    height: number
+    resizeHeight: (distance: number) => number
+  }
+  for (let i = 0; i < 5; i++) {
+    display.resizeHeight(10)
+  }
+  expect(sessions).toHaveLength(0)
+
+  await waitFor(() => {
+    expect(sessions).toHaveLength(1)
+  })
+  expect(JSON.stringify(sessions[0])).toContain(`"height":${display.height}`)
+  expect(onLocationChange).not.toHaveBeenCalled()
   controller.destroy()
 })
 

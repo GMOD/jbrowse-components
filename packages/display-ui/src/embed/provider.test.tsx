@@ -13,7 +13,7 @@ const session = {
   setThemeMode() {},
   snackbarMessages: [],
   queueOfDialogs: [],
-  popSnackbarMessage() {},
+  removeSnackbarEntry() {},
   removeActiveDialog() {},
 }
 

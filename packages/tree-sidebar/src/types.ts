@@ -88,6 +88,8 @@ export interface TreeSidebarModel
   height: number
   scrollTop?: number
   setScrollTop: (scrollTop: number) => void
+  /** The rows a clade pick can hide, `drawnRows` by default. */
+  focusableRows?: readonly TreeRow[]
 }
 
 /**

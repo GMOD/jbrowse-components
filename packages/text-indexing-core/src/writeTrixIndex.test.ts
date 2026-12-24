@@ -111,6 +111,30 @@ function indexedNames() {
     .map(line => line.split(' ')[0])
 }
 
+it("reads a uri relative to its baseUri, as a hosted config's track has", async () => {
+  respond = send(small)
+  await writeTrixIndex({
+    tracks: [
+      {
+        trackId: 'genes',
+        adapter: {
+          type: 'Gff3Adapter',
+          gffLocation: {
+            uri: 'genes.gff3',
+            baseUri: url('data/config.json'),
+            locationType: 'UriLocation',
+          },
+        },
+      },
+    ],
+    outDir: dir,
+    name: 'genes',
+    policy: { attributes: ['ID'] },
+  })
+  expect(lastResponse?.req.url).toBe('/data/genes.gff3')
+  expect(files()['genes.ix']).toContain('brca1')
+})
+
 describe('the bytes, not the name, say whether a file is gzipped', () => {
   it.each<[string, string, Respond]>([
     ['gzipped at an extensionless URL', 'files/1234', send(gzipSync(small))],

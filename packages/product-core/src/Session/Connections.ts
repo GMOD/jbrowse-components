@@ -12,6 +12,7 @@ import type {
   TrackConfigEntry,
 } from '@jbrowse/core/configuration'
 import type { BaseConnectionConfigModel } from '@jbrowse/core/pluggableElementTypes/models/baseConnectionConfig'
+import type { TextSearchAdapterConfig } from '@jbrowse/core/util/expandLooseSearchIndex'
 import type { IAnyStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
 
 /**
@@ -61,6 +62,17 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
          */
         connectionTrackConfigs: types.stripDefault(
           types.frozen<Record<string, ConnectionTrackConfigEntry>>(),
+          {},
+        ),
+        /**
+         * #property
+         * The aggregate search indexes each connection's hub declares for the
+         * genomes it loads, keyed by connectionId. Persisted, one small entry
+         * per index, so gene search works on session load without
+         * re-establishing the connection.
+         */
+        connectionTextSearchAdapters: types.stripDefault(
+          types.frozen<Record<string, TextSearchAdapterConfig[]>>(),
           {},
         ),
       }),
@@ -127,12 +139,12 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
          * tracks plus any persisted open-track configs (a dormant connection,
          * never expanded this session, still renders its opened tracks from
          * `connectionTrackConfigs`) — from all views/widgets, drop their edits,
-         * the live instance and the persisted configs. The session is left as
+         * the live instance, the persisted configs and its search indexes. The session is left as
          * if the connection had never loaded. A track whose id resolves to
          * another source, a config track or another hub's, stays open.
          */
         teardownConnection(configuration: AnyConfigurationModel) {
-          const { connectionId } = configuration
+          const connectionId = configuration.connectionId as string
           const connection = self.connectionInstances.find(
             c => c.connectionId === connectionId,
           )
@@ -174,6 +186,7 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
           ) {
             self.connectionTrackConfigs = remaining
           }
+          this.setConnectionTextSearchAdapters(connectionId, [])
         },
 
         /**
@@ -251,6 +264,27 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
 
         /**
          * #action
+         * Replace the search indexes a connection's hub declares; an empty list
+         * drops its entry.
+         */
+        setConnectionTextSearchAdapters(
+          connectionId: string,
+          indexes: TextSearchAdapterConfig[],
+        ) {
+          const { [connectionId]: previous, ...rest } =
+            self.connectionTextSearchAdapters
+          if (indexes.length) {
+            self.connectionTextSearchAdapters = {
+              ...rest,
+              [connectionId]: indexes,
+            }
+          } else if (previous) {
+            self.connectionTextSearchAdapters = rest
+          }
+        },
+
+        /**
+         * #action
          * Drop a connection track's persisted config once no open view still
          * references it, so the session doesn't accumulate closed tracks. An
          * edited track keeps it: its edits are a delta over that copy, and
@@ -288,6 +322,14 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
           }
         },
       }
+    })
+    .postProcessSnapshot(snap => {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      if (!snap) {
+        return snap
+      }
+      const { connectionInstances, ...rest } = snap
+      return rest as typeof snap
     })
 }
 

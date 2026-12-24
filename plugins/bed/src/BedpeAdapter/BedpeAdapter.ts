@@ -35,7 +35,7 @@ export default class BedpeAdapter extends BaseFeatureDataAdapter<BedpeAdapterCon
     const { headerLines, linesByRef: feats1 } = groupLinesByRef(
       buffer,
       opts?.statusCallback,
-      { skipUcscDirectives: true },
+      { startColumn: 1, skipUcscDirectives: true },
     )
     const feats2 = refNameRecord<string[]>()
     for (const lines of Object.values(feats1)) {

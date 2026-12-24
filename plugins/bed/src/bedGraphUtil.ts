@@ -27,8 +27,9 @@ export function bedGraphRowFeatures(names: string[]) {
     const rowSource = values[sourceColumn]
     const features: Feature[] = []
     for (let j = 0; j < values.length; j++) {
-      const score = +values[j]!
-      if (j !== sourceColumn && !Number.isNaN(score)) {
+      const value = values[j]!
+      const score = +value
+      if (j !== sourceColumn && value.trim() && !Number.isNaN(score)) {
         features.push(
           new SimpleFeature({
             id: `${uniqueId}-${j}`,

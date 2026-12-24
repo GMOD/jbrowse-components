@@ -1,4 +1,8 @@
 import {
+  deserializeError,
+  serializeError,
+} from '../rpc/serializeError/index.ts'
+import {
   checkAbortSignal,
   createAbortBreakpoint,
   isAbortException,
@@ -41,6 +45,16 @@ describe('isAbortException', () => {
     const worded = new Error('The operation was aborted due to timeout')
     worded.name = 'TimeoutError'
     expect(isAbortException(worded)).toBe(false)
+  })
+
+  it('reads a WebAssembly crash as a failure, though Emscripten words it Aborted', () => {
+    const crash = new WebAssembly.RuntimeError(
+      'Aborted(OOM). Build with -sASSERTIONS for more info.',
+    )
+    expect(isAbortException(crash)).toBe(false)
+    expect(isAbortException(deserializeError(serializeError(crash)))).toBe(
+      false,
+    )
   })
 
   it('still reads an abort whose name was lost at a boundary', () => {

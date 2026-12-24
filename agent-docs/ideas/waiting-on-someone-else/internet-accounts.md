@@ -29,6 +29,8 @@ crypto. Not release-blocking.
   `findAppropriateInternetAccount` also calls `createEphemeralInternetAccount`,
   for a shared session naming a `<TypeName>-<rest>` id, and the URL-prefix
   branch of `uriMatchesDomains` is a documented feature, so neither dies here.
+  The retry has two callers, `RpcManager.runOnDriver` and the assembly load
+  (whose adapters run on the main thread), both through `rpc/ensureAuthFor.ts`.
 
 ## Apollo3 decides what can break
 
@@ -63,6 +65,10 @@ and `contextIsolation: false`.
 it checks is never set on freshly cloned args: 20 probes for 20 locations
 serialized, pinned as a ratchet by `rpcTokenProbe.test.ts`. One RPC per region
 per fetch makes that two probes a navigation for a BAM, so it is bounded.
+
+A `MultiWiggleAdapter` is not: each subtrack is a location, and the probes run
+one at a time, so 200 bigWigs behind one login are 200 probes on every RPC,
+about 10 s at 50 ms each. Every spelling of the config pays it.
 
 The probe is also how an expired token is refreshed, since a worker cannot. So
 read the expiry the provider states: `postTokenGrant` and `finishOAuthRedirect`

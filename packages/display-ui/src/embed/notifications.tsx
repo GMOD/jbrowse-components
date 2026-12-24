@@ -1,15 +1,12 @@
 import { usePalette } from '@jbrowse/core/ui/PaletteContext'
 import { observer } from 'mobx-react'
 
+import type { SnackbarMessage } from '@jbrowse/core/ui/SnackbarModel'
 import type React from 'react'
 
 export interface NotificationsSession {
-  snackbarMessages: readonly {
-    message: string
-    level?: string
-    actions?: readonly { name: React.ReactNode; onClick: () => void }[]
-  }[]
-  popSnackbarMessage: () => unknown
+  snackbarMessages: readonly SnackbarMessage[]
+  removeSnackbarEntry: (entry: SnackbarMessage | undefined) => unknown
   queueOfDialogs: readonly unknown[]
   removeActiveDialog: () => void
 }
@@ -67,6 +64,7 @@ export const Notifications = observer(function Notifications({
                 type="button"
                 onClick={() => {
                   action.onClick()
+                  session.removeSnackbarEntry(latest)
                 }}
               >
                 {action.name}
@@ -76,7 +74,7 @@ export const Notifications = observer(function Notifications({
             type="button"
             aria-label="Dismiss notification"
             onClick={() => {
-              session.popSnackbarMessage()
+              session.removeSnackbarEntry(latest)
             }}
           >
             ✕

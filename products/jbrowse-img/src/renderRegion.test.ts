@@ -436,3 +436,30 @@ test('--assembly and a --spec naming another assembly fail the run', async () =>
     '--assembly volvox opens volvox, and --spec opens "other"; give one of them',
   )
 }, 60000)
+
+test('a genome that needs a login fails the run', async () => {
+  const fetched = jest.spyOn(globalThis, 'fetch').mockImplementation(
+    async () =>
+      new Response('', {
+        status: 401,
+        headers: { 'WWW-Authenticate': 'Basic realm="lab"' },
+      }),
+  )
+  const printed = jest.spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await expect(
+      renderRegion({
+        config: JSON.stringify({
+          assemblies: [{ name: 'p', uri: 'https://data.example.com/g.2bit' }],
+        }),
+        assembly: 'p',
+        loc: 'chr1:1-100',
+        noRasterize: true,
+      }),
+    ).rejects.toThrow('Failed to load assembly "p"')
+    expect(printed.mock.calls.flat().join('\n')).toContain('needs a login')
+  } finally {
+    fetched.mockRestore()
+    printed.mockRestore()
+  }
+}, 60000)

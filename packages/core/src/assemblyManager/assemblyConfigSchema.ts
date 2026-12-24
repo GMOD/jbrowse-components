@@ -20,6 +20,7 @@ function fileAdapterShorthand(typeFor: (uri: string) => string) {
   return {
     shorthand: 'uri',
     writes: 'whole' as const,
+    closed: true,
     preProcessSnapshot: (snap: Record<string, unknown>) =>
       expandSidecarShorthand(snap, typeFor),
   }
@@ -267,6 +268,7 @@ function assemblyConfigSchema(pluginManager: PluginManager) {
        * human-readable label, set the "displayName" config slot instead
        */
       explicitIdentifier: 'name',
+      closed: true,
       // lifted out so a caller that needs canonical locations before MST builds
       // the tree can run the same expansion — see expandAssemblyShorthand
       preProcessSnapshot: snap => expandAssemblyShorthand(snap, pluginManager),

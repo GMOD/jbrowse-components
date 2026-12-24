@@ -9,6 +9,11 @@ export type LooseSearchIndex =
   | { uri: string; baseUri?: string; assemblyNames?: string[] }
   | { type: string; [key: string]: unknown }
 
+export interface TextSearchAdapterConfig {
+  type: string
+  [key: string]: unknown
+}
+
 /**
  * Fill in what a search index written short leaves out: a string is its `uri`,
  * `type` comes from a `uri` naming a `.ix`, and `assemblyNames` from the caller
@@ -39,4 +44,49 @@ export function expandLooseSearchIndex(
         ...(fillNames ? { assemblyNames } : {}),
       }
     : snap
+}
+
+/**
+ * A config's `aggregateTextSearchAdapters`, each expanded. What still names no
+ * adapter type cannot be constructed, so it is dropped.
+ */
+export function expandSearchIndexes(
+  indexes: unknown[] = [],
+  assemblyNames?: string[],
+) {
+  return indexes
+    .map(index => expandLooseSearchIndex(index, assemblyNames))
+    .filter(
+      (a): a is TextSearchAdapterConfig =>
+        typeof (a as { type?: unknown } | undefined)?.type === 'string',
+    )
+}
+
+/**
+ * A search index is the trix file it reads, so a host's entry naming the same
+ * file replaces the hub's, however each spells it: a hub's relative `.ix` is
+ * resolved against its `baseUri`. An index with no trix file is only ever
+ * itself.
+ */
+export function searchIndexKey(entry: LooseSearchIndex) {
+  if (typeof entry === 'string') {
+    return entry
+  }
+  const { uri, baseUri, ixLocation } = entry as {
+    uri?: string
+    baseUri?: string
+    ixLocation?: { uri?: string; baseUri?: string; localPath?: string }
+  }
+  return ixLocation?.uri !== undefined
+    ? resolved(ixLocation.uri, ixLocation.baseUri)
+    : (ixLocation?.localPath ??
+        (uri !== undefined ? resolved(uri, baseUri) : entry))
+}
+
+function resolved(uri: string, baseUri?: string) {
+  try {
+    return baseUri ? new URL(uri, baseUri).href : uri
+  } catch {
+    return uri
+  }
 }

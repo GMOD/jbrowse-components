@@ -4,12 +4,15 @@ import {
   guessTrackConf,
   isLooseTrackConfig,
 } from '@jbrowse/core/util/tracks'
-import { isAlive } from '@jbrowse/mobx-state-tree'
+import { applySnapshot, isAlive } from '@jbrowse/mobx-state-tree'
+import { compareStructural } from 'mobx'
 
+import { hydratedTrackForm } from './Session/hydratedForms.ts'
+import { isSameTrackConf } from './Session/readdedTrackConf.ts'
 import { resolveLocalConfig } from './localFiles.ts'
 
+import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { BlobLocation } from '@jbrowse/core/util'
-import type { LooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
 import type { LooseTrackInput } from '@jbrowse/core/util/tracks'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -44,6 +47,15 @@ export interface ControllerSession extends IStateTreeNode {
   getTrackById: (trackId: string) => unknown
   canonicalTrackId?: (trackId: string) => string
   addSessionTrackConf: (conf: TrackConf) => unknown
+  deleteTrackConf: (conf: { trackId: string }) => unknown
+  savePendingTrackEdits: () => void
+  trackBaseById: (trackId: string) => TrackConfigEntry | undefined
+  sessionTracks: (IStateTreeNode & { trackId: string })[]
+  jbrowse: { tracks: { trackId: string }[] }
+}
+
+interface EmbeddedConfig {
+  updateTrackConf: (conf: TrackConfigEntry) => void
 }
 
 export function isLooseTrack(
@@ -94,12 +106,55 @@ export function resolveTracks(
   })
 }
 
+function isStatedDifferently(session: ControllerSession, conf: TrackConf) {
+  const base = session.trackBaseById(conf.trackId as string)
+  return (
+    base !== undefined &&
+    conf.type !== undefined &&
+    !compareStructural(base, conf) &&
+    !isSameTrackConf(
+      getEnv(session).pluginManager,
+      base,
+      conf as TrackConfigEntry,
+    )
+  )
+}
+
+function restateTrackConf(session: ControllerSession, conf: TrackConf) {
+  const { jbrowse, sessionTracks } = session
+  const { trackId, type } = conf as TrackConfigEntry
+  const inCatalog = jbrowse.tracks.some(t => t.trackId === trackId)
+  const entry = sessionTracks.find(t => t.trackId === trackId)
+  if (inCatalog || entry) {
+    if (session.trackBaseById(trackId)?.type === type) {
+      session.savePendingTrackEdits()
+    } else {
+      session.deleteTrackConf({ trackId })
+    }
+  }
+  if (inCatalog) {
+    ;(jbrowse as unknown as EmbeddedConfig).updateTrackConf(
+      conf as TrackConfigEntry,
+    )
+  } else if (entry && isAlive(entry)) {
+    applySnapshot(
+      entry,
+      hydratedTrackForm(getEnv(session).pluginManager)(
+        conf as TrackConfigEntry,
+      ),
+    )
+  } else {
+    session.addSessionTrackConf(conf)
+  }
+}
+
 /**
- * Register each track config only if the session cannot already resolve it, then
- * show it. `getTrackById` resolves catalog + connection + session tracks, so a
- * config already seeded into the catalog is left alone rather than shadowed by a
- * duplicate in `sessionTracks` — which is also what `addSessionTrackConf`
- * dedupes on, so this states the intent rather than supplying it.
+ * Register each track config the session cannot already resolve, then show it.
+ * `getTrackById` resolves catalog + connection + session tracks, so a config
+ * already seeded into the catalog is left alone rather than shadowed by a
+ * duplicate in `sessionTracks`. One stated with other content than the session
+ * holds takes that content where it is, under the user's own edits, and only
+ * another track `type` closes and reopens it.
  *
  * Session-scoped: these are the host's declared tracks for one embed, not a
  * catalog an admin curates.
@@ -121,6 +176,8 @@ export async function openTracks(
     const trackId = conf.trackId as string
     if (!session.getTrackById(trackId)) {
       session.addSessionTrackConf(conf)
+    } else if (isStatedDifferently(session, conf)) {
+      restateTrackConf(session, conf)
     }
     await session.view.launchTrack(trackId)
   }
@@ -164,33 +221,4 @@ export function withHostOverrides<T>(
     host.map(idOf).filter(id => id !== undefined),
   )
   return [...hub.filter(entry => !hostIds.has(idOf(entry))), ...host]
-}
-
-/**
- * A search index is the trix file it reads, so a host's entry naming the same
- * file replaces the hub's, however each spells it: a hub's relative `.ix` is
- * resolved against its `baseUri`. An index with no trix file is only ever
- * itself.
- */
-export function searchIndexKey(entry: LooseSearchIndex) {
-  if (typeof entry === 'string') {
-    return entry
-  }
-  const { uri, baseUri, ixLocation } = entry as {
-    uri?: string
-    baseUri?: string
-    ixLocation?: { uri?: string; baseUri?: string; localPath?: string }
-  }
-  return ixLocation?.uri !== undefined
-    ? resolved(ixLocation.uri, ixLocation.baseUri)
-    : (ixLocation?.localPath ??
-        (uri !== undefined ? resolved(uri, baseUri) : entry))
-}
-
-function resolved(uri: string, baseUri?: string) {
-  try {
-    return baseUri ? new URL(uri, baseUri).href : uri
-  } catch {
-    return uri
-  }
 }

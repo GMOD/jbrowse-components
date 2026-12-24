@@ -1,9 +1,13 @@
-import { applyConfSettings, setConf } from '@jbrowse/core/configuration'
+import {
+  applyConfSettings,
+  getConf,
+  setConf,
+} from '@jbrowse/core/configuration'
 import { SimpleFeature } from '@jbrowse/core/util'
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { autorun, when } from 'mobx'
 
-import { showSubMenuItems } from './menus.ts'
+import { laneHeaderMenuItems, showSubMenuItems } from './menus.ts'
 import { createDisplayWithSession } from './testEnv.ts'
 
 import type { LaneRowsSetting } from './copyLane.ts'
@@ -362,4 +366,126 @@ test('Show all rows is offered only while the pick stands, and outlives a reload
   display.setRowFocus(['volvox', 'b'])
   display.showAllRows()
   expect(display.laneChoice).toEqual(['b', 'c'])
+})
+
+const sortOf = (display: Display) => getConf(display, ['rows', 'sort'])
+
+function moveItem(display: Display, name: string, label: string) {
+  const lane = display.laneStack.lanes.find(l => l.assemblyName === name)!
+  const item = laneHeaderMenuItems(display, lane).find(
+    i => 'label' in i && i.label === label,
+  )
+  if (!item || !('onClick' in item)) {
+    throw new Error(`no ${label}`)
+  }
+  return item
+}
+
+function move(display: Display, name: string, label: string) {
+  const item = moveItem(display, name, label)
+  expect(item.disabled).toBe(false)
+  item.onClick()
+}
+
+const LADDER = '((((volvox,a),b),(c,d)),e);'
+
+test('a lane moved past the clade its anchor sits in stays where it was put and hides the tree', async () => {
+  const display = await displayWith({ tree: LADDER })
+  expect(display.laneOrder).toEqual(['volvox', 'a', 'b', 'c', 'd', 'e'])
+  for (const order of [
+    ['volvox', 'b', 'a', 'c', 'd', 'e'],
+    ['volvox', 'b', 'c', 'a', 'd', 'e'],
+    ['volvox', 'b', 'c', 'd', 'a', 'e'],
+    ['volvox', 'b', 'c', 'd', 'e', 'a'],
+  ]) {
+    move(display, 'a', 'Move down')
+    expect(display.laneOrder).toEqual(order)
+    expect(display.staleTreeHint?.text).toMatch(/Tree hidden/)
+  }
+  display.setDomain([])
+  expect(tips(display)).toEqual(['volvox', 'a', 'b', 'c', 'd', 'e'])
+})
+
+test.each([
+  [['volvox', 'e', 'a', 'b', 'c', 'd']],
+  [['volvox', 'b', 'a', 'c', 'd', 'e']],
+])('a drop stacking %j is the order drawn', async order => {
+  const display = await displayWith({ tree: LADDER })
+  display.moveLanes(order)
+  expect(display.laneOrder).toEqual(order)
+  expect(display.hierarchy).toBeUndefined()
+})
+
+test('a drop inside a clade turns the tree', async () => {
+  const display = await displayWith({ tree: LADDER })
+  display.moveLanes(['volvox', 'a', 'b', 'd', 'c', 'e'])
+  expect(tips(display)).toEqual(['volvox', 'a', 'b', 'd', 'c', 'e'])
+})
+
+test('after a re-anchor, a move from the menu is kept rather than bent', async () => {
+  const display = await displayWith(
+    { tree: '((volvox,a),b);', sort: ['b', 'volvox', 'a'] },
+    { places: oneEach(['a', 'b']) },
+  )
+  expect(display.laneOrder).toEqual(['volvox', 'a', 'b'])
+  move(display, 'a', 'Move down')
+  expect(display.laneOrder).toEqual(['volvox', 'b', 'a'])
+  expect(display.hierarchy).toBeUndefined()
+})
+
+test('a hidden lane the sort names above an old anchor does not bend a move', async () => {
+  const display = await displayWith(
+    { tree: '(((volvox,a),(b,c)),d);', sort: ['b', 'c', 'volvox', 'a'] },
+    { places: oneEach(['a', 'b', 'c', 'd']) },
+  )
+  display.hideLane('b')
+  expect(display.laneOrder).toEqual(['volvox', 'a', 'c', 'd'])
+  move(display, 'a', 'Move down')
+  expect(display.laneOrder).toEqual(['volvox', 'c', 'a', 'd'])
+  expect(display.staleTreeHint?.text).toMatch(/Tree hidden/)
+})
+
+test('a lane the tree does not name has no move past one it does, and a drop there writes nothing', async () => {
+  const display = await displayWith(
+    { tree: '((volvox,a),(b,c));' },
+    { places: oneEach(['a', 'b', 'c', 'x']) },
+  )
+  expect(moveItem(display, 'x', 'Move up').disabled).toBe(true)
+  expect(moveItem(display, 'c', 'Move down').disabled).toBe(true)
+  const before = getSnapshot(display.configuration)
+  display.moveLanes(['volvox', 'x', 'a', 'b', 'c'])
+  expect(display.laneOrder).toEqual(['volvox', 'a', 'b', 'c', 'x'])
+  expect(sortOf(display)).toEqual([])
+  expect(getSnapshot(display.configuration)).toEqual(before)
+})
+
+test('with no tree, a drop lifting a lane the window places nothing of writes nothing', async () => {
+  const display = await displayWith(
+    { kept: ['a', 'b', 'x'], sort: ['a', 'b'] },
+    { places: oneEach(['a', 'b']) },
+  )
+  expect(display.laneOrder).toEqual(['volvox', 'a', 'b', 'x'])
+  display.moveLanes(['volvox', 'x', 'a', 'b'])
+  expect(sortOf(display)).toEqual(['a', 'b'])
+  display.moveLanes(['volvox', 'b', 'x', 'a'])
+  expect(display.laneOrder).toEqual(['volvox', 'b', 'a', 'x'])
+})
+
+test('a lane the tree does not name can part the copies of a genome it does, which hides the tree', async () => {
+  const display = await displayWith(
+    { tree: '((b,a),volvox);' },
+    { laneField: 'refName', places: [...COPIES, ['x', 'c1']] },
+  )
+  expect(display.laneOrder.at(-1)).toBe('{x}c1')
+  const last = display.laneOrder.at(-2)
+  move(display, '{x}c1', 'Move up')
+  expect(display.laneOrder.slice(-2)).toEqual(['{x}c1', last])
+  expect(display.hierarchy).toBeUndefined()
+})
+
+test('a clade can hide every lane but the anchor', async () => {
+  const display = await displayWith({ tree: TREE })
+  expect(display.focusableRows.map(row => row.name)).toEqual(
+    display.laneOrder.slice(1),
+  )
 })

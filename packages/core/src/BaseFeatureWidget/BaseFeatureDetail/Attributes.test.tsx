@@ -294,3 +294,12 @@ describe('transl_except', () => {
     expect(getByText('selenocysteine at 3600')).toBeTruthy()
   })
 })
+
+test('a missing value inside a list reads as .', () => {
+  const { container } = renderWithTheme(
+    <Attributes
+      attributes={{ SIFT: [undefined, null, 'D'], PolyPhen: [undefined] }}
+    />,
+  )
+  expect(container.textContent).toBe('SIFT..DPolyPhen.')
+})
