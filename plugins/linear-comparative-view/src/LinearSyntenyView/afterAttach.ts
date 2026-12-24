@@ -11,7 +11,10 @@ import {
   normalizeTrackInit,
 } from '@jbrowse/core/util/tracks'
 import { whenViewsSettled } from '@jbrowse/core/util/whenViewSettled'
-import { snapshotSettings } from '@jbrowse/core/util/withLaunchInput'
+import {
+  isTrackRecipe,
+  snapshotSettings,
+} from '@jbrowse/core/util/withLaunchInput'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import {
   applyInitHighlights,
@@ -218,6 +221,10 @@ async function applyInitSyntenyTracks(
     tracks: init.tracks,
     rows: init.views.map(v => v.assembly),
     assemblyNamesOf: entry => {
+      // placed on band 0, where the launch reports it
+      if (!isTrackRecipe(entry)) {
+        return undefined
+      }
       const inlineConf = inlineTrackConf(entry)
       if (inlineConf) {
         return (inlineConf.assemblyNames as string[] | undefined) ?? []

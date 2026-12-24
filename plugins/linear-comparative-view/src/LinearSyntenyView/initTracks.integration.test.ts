@@ -235,6 +235,20 @@ test('an object entry reports an unknown trackId, setting and modifier', async (
   ])
 })
 
+test('an entry that is no track is reported, and the rest open', async () => {
+  const { session, view } = await openIn({
+    views,
+    tracks: [3, null, 'vol_synteny'],
+    levelHeights: 77,
+  })
+  await when(() => view.levels.every(l => l.height === 77), { timeout: 5000 })
+  expect(levelTrackIds(view)).toEqual([['vol_synteny']])
+  expect(session.snackbarMessages.map(m => m.message)).toEqual([
+    expect.stringContaining('3 in `tracks` is not a trackId'),
+    expect.stringContaining('null in `tracks` is not a trackId'),
+  ])
+})
+
 test.each([
   ['a whole config', pafTrack('mine', ['volvox', 'volvox2'])],
   [
