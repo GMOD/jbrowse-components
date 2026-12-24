@@ -27,7 +27,7 @@ which genome has it.
   Python
 - The NCBI
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/download-and-install/)
-  CLI, to fetch the assemblies
+  CLI and `unzip`, for the build script to fetch the assemblies
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 
@@ -54,9 +54,9 @@ pip install git+https://github.com/cmdcolin/syri2jbrowse
 
 TAIR10 for Columbia, and the chromosome-level assemblies of five more accessions
 from [Jiao and Schneeberger 2020](https://doi.org/10.1038/s41467-020-14779-y).
-The sessions below read local files the [build script](#reproduce-it-end-to-end)
-writes from these, so run it first, or follow the same commands on genomes of
-your own.
+The sessions below read a hosted copy of the SyRI results. To make your own
+copy, run the [build script](#reproduce-it-end-to-end), or follow the same
+commands on genomes of your own.
 
 | What it is             | File                                                                                                                                                |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -112,15 +112,11 @@ syri2jbrowse --genomes genomes.txt -o . \
   --pair Col-0 Kyo Col-0_Kyo.syri.out --pair Col-0 Sha Col-0_Sha.syri.out
 ```
 
-syri2jbrowse writes `config.json` with one assembly per accession and two
-tracks. Each assembly reads a `.chrom.sizes` beside it:
-
-```json addassembly
-{
-  "name": "Col-0",
-  "uri": "Col-0.chrom.sizes"
-}
-```
+syri2jbrowse writes `config.json`, the two files its tracks read, and a
+`.chrom.sizes` per accession. Open `config.json` in JBrowse Desktop with **File
+→ Session → Open config.json or .jbrowse file...**, or serve the folder and
+[point a JBrowse Web at its config](/docs/config_guides/deploying#serve-a-config-apart-from-the-app).
+All six assemblies and both tracks below are already in it.
 
 The first track holds every region as a PAF record whose `syri` tag is its type
 and `color` tag plotsr's color for it. `attributeColumns` offers both on the
@@ -215,8 +211,13 @@ Col-0's genes:
 
 ## Find the chromosome 4 inversion between Columbia and Landsberg
 
-Open the first 6 Mb of chromosome 4 in both accessions and pick **syri** under
-**Color by value** on the palette button in the view header:
+1. In **Add → Linear synteny view**, choose **SyRI regions**, leave only Col-0
+   and Ler ticked, and click **Launch**.
+2. Enter `Chr4:1-6,000,000` in both search boxes.
+3. Pick **syri** under **Color by value** on the palette button in the view
+   header.
+
+The session has these settings:
 
 ```json session config=test_data/syri/config.json
 {
