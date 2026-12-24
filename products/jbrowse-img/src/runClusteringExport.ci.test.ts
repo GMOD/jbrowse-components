@@ -32,11 +32,22 @@ global.fetch = (async (input: RequestInfo | URL) => {
   }
 }) as unknown as typeof fetch
 
-const vcf = path.join(__dirname, '..', 'data', 'volvox', 'volvox.test.vcf.gz')
+const volvox = path.join(__dirname, '..', 'data', 'volvox')
+const vcf = path.join(volvox, 'volvox.test.vcf.gz')
 
+// The VCF names its contig contigA, so without the aliases ctgA holds no
+// variants and there is nothing to cluster.
 const render = (...modifiers: string[]) =>
   renderRegion({
-    fasta: path.join(__dirname, '..', 'data', 'volvox', 'volvox.fa'),
+    argv: [
+      [
+        'fasta',
+        [
+          path.join(volvox, 'volvox.fa'),
+          `aliases:${path.join(volvox, 'volvox.aliases.txt')}`,
+        ],
+      ],
+    ],
     trackList: [
       ['vcf', [vcf, 'variantLayout=columns', 'height:300', ...modifiers]],
     ],
