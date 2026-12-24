@@ -1,6 +1,6 @@
 ---
 name: gene-glyphs-straight-from-parsed-columns
-description: Parsing GFF3 bytes into columns and emitting gene glyphs from them, with no Feature or layout tree, could save at most about 2.4-2.8x on a whole chromosome and 1.7x at 1 Mb. Probably not worthwhile in general; it waits on a real track where whole-chromosome worker time is the complaint.
+description: Emitting gene glyphs straight from parsed GFF3 columns, with no Feature or layout tree, could save at most 2.4-2.8x on a whole chromosome and 1.7x at 1 Mb. Probably not worthwhile unless a real track is slow at whole-chromosome zoom.
 ---
 
 # Gene glyphs straight from parsed columns
