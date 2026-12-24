@@ -19,11 +19,11 @@ sites on chromosome 1 of a 1000 Genomes trio and look at the reads to see which.
 ## Prerequisites
 
 - a JBrowse to open them in: [Desktop](/docs/quickstart_desktop) takes a local
-  file by path, [Web](/docs/quickstart_web) through **Add track**
+  file by path, [Web](/docs/quickstart_web) through **File → Open track...**
 - the `hg38` assembly set up in JBrowse
   ([assemblies guide](/docs/config_guides/assemblies))
 - Java 8+, for hap-ibd
-- `python3`
+- `python3`, `wget`, `curl` and `unzip`
 - `node`, for the [JBrowse CLI](/docs/cli)
 - htslib (`bgzip`, `tabix`)
 - bcftools, whose `+mendelian2` plugin marks the Mendelian errors
@@ -41,8 +41,8 @@ npm install -g @jbrowse/cli@next
 
 <!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,node,jbrowse-cli -->
 
-On Debian/Ubuntu, `apt install default-jre` installs Java. hap-ibd is one file,
-[hap-ibd.jar](https://faculty.washington.edu/browning/hap-ibd.jar).
+On Debian/Ubuntu, `apt install default-jre python3 wget curl unzip` covers the
+rest.
 
 ## The data
 
@@ -51,15 +51,13 @@ On Debian/Ubuntu, `apt install default-jre` installs Java. hap-ibd is one file,
 the Kinh-Vietnamese trio HG02024 (daughter), HG02026 (father) and HG02025
 (mother), chr1 only.
 
-The tracks below read local files that the
-[build script](#reproduce-it-end-to-end) writes from these, so run it first, or
-run the bcftools and hap-ibd steps on the phased VCF of a trio of your own. The
-script fetches everything itself.
+Download the trio's VCF, the hap-ibd program and its GRCh38 genetic map:
 
-| What it is                                                                                                                                      | File                                                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| The phased trio VCF                                                                                                                             | [HG02024_VN049_KHVTrio.chr1.vcf.gz](https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.vcf.gz)  |
-| The GRCh38 PLINK genetic map hap-ibd needs, the `no_chr_in_chrom_field` variant, since the trio VCF calls its chromosome `1` rather than `chr1` | [plink.GRCh38.map.zip](https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip) |
+```bash
+wget -c https://jbrowse.org/demos/kgp-trio/HG02024_VN049_KHVTrio.chr1.vcf.gz # 7 MB
+wget -c https://faculty.washington.edu/browning/hap-ibd.jar # 270 KB
+wget -c https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip # 47 MB
+```
 
 <details>
 <summary>Read by URL (no download needed)</summary>

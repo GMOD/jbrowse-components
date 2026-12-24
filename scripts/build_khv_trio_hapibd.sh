@@ -49,6 +49,8 @@ HAPIBD_JAR="https://faculty.washington.edu/browning/hap-ibd.jar"
 MAPZIP="https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip"
 # GRCh38 sequence whose refnames are 1..22 (no "chr"), matching the trio VCF.
 HG38_FA="https://jbrowse.org/genomes/GRCh38/fasta/GRCh38.fa.gz"
+# names chromosome 1 "chr1" too, as the tutorial's locations write it
+HG38_ALIASES="https://jbrowse.org/genomes/GRCh38/hg38_aliases.txt"
 
 VCF=HG02024_VN049_KHVTrio.chr1.vcf.gz
 MERR_VCF=HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
@@ -101,7 +103,8 @@ APP=jbrowse2
 [ -f "$APP/index.html" ] || jb create "$APP" --branch main
 
 # hg38 assembly (remote bgzip FASTA, refnames match the trio VCF's "1")
-jb add-assembly "$HG38_FA" --name hg38 --force --out "$APP"
+jb add-assembly "$HG38_FA" --name hg38 --refNameAliases "$HG38_ALIASES" \
+  --force --out "$APP"
 
 jb add-track "$MERR_VCF" --load copy \
   --name "KHV trio phased variants (chr1)" \

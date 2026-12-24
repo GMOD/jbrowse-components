@@ -5,7 +5,7 @@ TRIO=https://jbrowse.org/demos/kgp-trio
 VCF=HG02024_VN049_KHVTrio.chr1
 
 check_mendelian() {
-  curl -fsSO "$TRIO/$VCF.vcf.gz"
+  run_fence 'wget -c'
   run_fence 'names the trio as child,father,mother'
   [ -s "$VCF.merr.vcf.gz.tbi" ]
   curl -fsS "$TRIO/$VCF.merr.vcf.gz" -o published.vcf.gz
@@ -27,9 +27,7 @@ check_mendelian() {
 
 check_painting() {
   npm_tools @jbrowse/cli@next
-  curl -fsSO "$TRIO/$VCF.vcf.gz"
-  curl -fsSO https://faculty.washington.edu/browning/hap-ibd.jar
-  curl -fsSO https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip
+  run_fence 'wget -c'
   run_fence 'java -jar hap-ibd.jar'
   # every segment is between the child and a parent
   zcat trio.ibd.gz | awk '$1 != "HG02024" || ($3 != "HG02025" && $3 != "HG02026") { bad = 1 }
