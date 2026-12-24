@@ -8,11 +8,11 @@ tutorial_category: Copy number
 ---
 
 Most of the genome comes in two copies, but some stretches are duplicated in one
-person and deleted in the next. A panel of thousands of genomes shows how common
-each version is. We draw copy number for every individual in the 1000 Genomes
-panel at once, one row per person, over the chemokine genes at _CCL3L1_.
+person and deleted in the next. We draw copy number for all 2,504 individuals in
+the 1000 Genomes panel at once, one row per person, over the chemokine genes at
+_CCL3L1_.
 
-<Figure caption="Every individual from one Zarr store, clustered. Red is a gain, blue a loss and white two copies, over CCL3L1 and CCL4L1." src="/img/cnv1000g/zarr_cohort.png" />
+<Figure caption="Copy number over CCL3L1 and CCL4L1, one row per individual, clustered. Red is a gain, blue a loss and white two copies." src="/img/cnv1000g/zarr_cohort.png" />
 
 ## Prerequisites
 
@@ -49,10 +49,9 @@ The data are QuicK-mer2 copy-number estimates over the 30x 1000 Genomes panel,
 from the Kidd lab at the University of Michigan
 ([Shen and Kidd 2020](https://doi.org/10.3390/genes11020141)).
 
-You don't need these files to follow the page: the track configs below read the
-hosted results. The [build script](#reproduce-it-end-to-end) fetches them to
-rebuild those results, and [On your own files](#your-own-samples) takes a cohort
-of your own.
+You don't need these files to follow the page, since the tracks below read
+hosted copies. To use a cohort of your own, see
+[On your own files](#your-own-samples).
 
 | What it is                                     | File                                                                                                   |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -115,12 +114,11 @@ The whole-panel figure uses UCSC's copy:
 
 [QuicK-mer2](https://github.com/KiddLab/QuicK-mer2) counts k-mers that occur
 exactly once in the reference, so each estimate belongs to one _paralog_, one
-copy of a duplicated sequence. Every individual's estimates are one bigWig,
-following the `kidd_lab_cnv/<population>/<sample>.qm2.CN.1k.bw` pattern above.
+copy of a duplicated sequence. Each individual's estimates are one bigWig.
 
 We start with six PUR (Puerto Rican) individuals spanning the range of copy
-number at _CCL3L1_, a chemokine gene with a variable number of copies. The track
-draws step lines on one pinned axis, so each plateau lines up with a copy count:
+number at _CCL3L1_. The track draws step lines on one pinned axis, so each
+plateau lines up with a copy count:
 
 ```json addtrack loc=chr17:36,080,000-36,270,000
 {
@@ -175,16 +173,16 @@ draws step lines on one pinned axis, so each plateau lines up with a copy count:
 }
 ```
 
-<Figure caption="Six individuals' copy number on one shared axis, the CCL3L1 copy unit shaded (hg38 names its genes CCL3L3 and CCL4L2). Over the unit the plateaus step down from HG01177 at the top to none in HG00553 at the bottom." src="/img/cnv1000g/ccl3l1_ladder.png" />
+<Figure caption="Six individuals' copy number on one axis scale, from HG01177 with the most copies to HG00553 with none. The CCL3L1 copy unit is shaded; hg38 names its genes CCL3L3 and CCL4L2." src="/img/cnv1000g/ccl3l1_ladder.png" />
 
 ## Scale up to the whole panel with one Zarr store {#a-zarr-store-for-the-whole-panel}
 
 Step lines stop being readable past a handful of individuals, so the next track
-draws each person as one row of color. Each bigWig needs several reads to find
-and fetch a region's values, so a track that lists every individual's file gets
-slower with each one. A [Zarr](https://zarr.dev/) v3 store holds the whole panel
-as one array of samples by bins, in chunk files on static hosting, so a window
-takes two metadata requests and a few chunks.
+draws each person as one row of color.
+
+A track over one bigWig per person also gets slower with each file. A
+[Zarr](https://zarr.dev/) v3 store holds the whole panel as one array of samples
+by bins, so a window takes two metadata requests and a few chunks.
 
 [`jbrowse-plugin-zarr`](https://github.com/cmdcolin/jbrowse-plugin-zarr) adds a
 `MultiWiggleZarrAdapter` that reads such a store with the same display settings
@@ -223,42 +221,44 @@ With the plugin loaded, the adapter's `uri` names the store:
 }
 ```
 
-In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-`encoding.color` is a color scale and `encoding.y` the y scale, which these
-settings turn into a copy-number heatmap:
+These settings make the heatmap:
 
 - [`mark`](/docs/config/linearwiggledisplay/#slot-mark) `rect` gives each sample
   one strip of color.
 - [`origin`](/docs/config/linearwiggledisplay/#slot-origin) `2` puts white at
-  the diploid baseline, and [`encoding.color`](/docs/config/wigglecolor/)'s
-  `scale.range` names the two colors it fades to: losses toward the first, gains
-  toward the second.
+  two copies.
+- [`encoding.color`](/docs/config/wigglecolor/)'s `scale.range` names the loss
+  color, then the gain color.
 - [`encoding.y.scale.domainMin`](/docs/config/yscale/#slot-domainmin) and
   [`encoding.y.scale.domainMax`](/docs/config/yscale/#slot-domainmax) pin the
-  scale, so two copies are the same color in every window. Keep the bounds
-  **symmetric around the origin**, because the ramp divides both sides by the
-  longer one: 0 to 4 lets both extremes saturate, and gains past 4 clamp.
+  scale, so a color means the same copy number in every window. Gains past 4
+  clamp.
 
-Turn off the six-individual track, open `chr17:35,975,000-36,675,000`, and run
-**Clustering → Cluster rows by score...** from the track menu, then **Run
-clustering**, which brings individuals with similar copy number together. That
-is the figure at the top of the page.
+Keep the bounds **symmetric around the origin**. The ramp divides both sides by
+the longer one, so an uneven range leaves the shorter side pale.
+
+To make the figure at the top of the page:
+
+1. Turn off the six-individual track.
+2. Open `chr17:35,975,000-36,675,000`.
+3. Run **Clustering → Cluster rows by score...** from the track menu, then **Run
+   clustering**. Individuals with similar copy number move together.
 
 <Tour name="population_cnv/cluster_by_copy_number" caption="Cluster the 2,504 rows yourself, with each menu pointed out in JBrowse." />
 
 ## Sort the panel by which deletion alleles each person carries {#a-deletion-with-two-alleles-on-chr3-sorted-by-clustering}
 
-The Zarr store covers chr3:162.5-163.2 Mb, where one deletion has a long and a
-short allele. Clustering the rows groups individuals by the alleles they carry.
-The long-read assembly calls of the Human Genome Structural Variation Consortium
-([Logsdon et al. 2025](https://doi.org/10.1038/s41586-025-09140-6)) place both
-alleles. We:
+The Zarr store also covers chr3:162.5-163.2 Mb, where one deletion has a long
+and a short allele. Clustering the rows groups individuals by the alleles they
+carry:
 
-- turn off the genes, and go to `chr3:162,730,000-162,930,000`
-- run **Clustering → Cluster rows by score...** again from the copy-number
-  track's menu
+1. Turn off the genes, and go to `chr3:162,730,000-162,930,000`.
+2. Run **Clustering → Cluster rows by score...** again from the copy-number
+   track's menu.
 
-Then we add the HGSVC3 calls as a variant track:
+Next, add the long-read assembly calls of the Human Genome Structural Variation
+Consortium ([Logsdon et al. 2025](https://doi.org/10.1038/s41586-025-09140-6)),
+which place both alleles:
 
 ```json addtrack loc=chr3:162,730,000-162,930,000
 {
@@ -270,9 +270,8 @@ Then we add the HGSVC3 calls as a variant track:
 }
 ```
 
-The HGSVC3 track holds every insertion and deletion, so **Filter by → Edit
-filters...** in its track menu takes a `filter` that drops the records under 5
-kb:
+The track holds every insertion and deletion. To drop those under 5 kb, open
+**Filter by → Edit filters...** in its track menu and enter:
 
 ```jexl
 jexl:alleleLength(feature)>=5000
@@ -298,15 +297,14 @@ Add HG00554, who has the short allele on one copy, the same way from
 `https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram`, as **HG00554 high
 coverage**:
 
-<Figure caption="HGSVC3 calls, two individuals' reads and every individual's copy number over the two-allele deletion, clustered. HG00637 has almost no reads across the long allele; HG00554's depth halves over the short one, and the heatmap's wide and narrow blue blocks sort the panel by allele." src="/img/cnv1000g/two_allele_reads.png" />
+<Figure caption="HGSVC3 calls, two individuals' reads and every individual's copy number, clustered. Wide blue blocks are the long allele, narrow ones the short." src="/img/cnv1000g/two_allele_reads.png" />
 
 ## On your own files {#your-own-samples}
 
 Run [QuicK-mer2](https://github.com/KiddLab/QuicK-mer2) over your aligned reads.
 The lab's
 [tutorial](https://github.com/KiddLab/QuicK-mer2/blob/master/tutorial.md) takes
-one 30x 1000 Genomes CRAM through `count` and `est`, and the GRCh38 k-mer index
-is
+one 30x CRAM through `count` and `est`. Its GRCh38 k-mer index is
 [prebuilt](https://kiddlabshare.med.umich.edu/QuicK-mer/QuicK-mer2-refs/GRCh38/),
 a 28 GB download that `count` loads into about 50 GB of memory.
 
@@ -401,30 +399,31 @@ node build_signal_zarr.ts \
 ```
 
 The hosted store was built this way from every sample. Its chr4 and chr1 windows
-hold _UGT2B17_ and _RHD_, which this page does not draw. The build sets three
-features of a store:
+hold _UGT2B17_ and _RHD_, which this page does not draw.
 
-- **`--levels`** sets the resolution pyramid, one samples-by-bins array per
-  entry, with coarser ones averaged from the finest. The adapter reads the
-  coarsest level whose bins are no wider than a screen pixel, so a
-  whole-chromosome view takes the same couple of requests. List the input's bin
-  size first, then steps of roughly 3x such as `10000,30000,100000`; a 10x gap
-  leaves a view fetching 10x the bins it can draw.
-- **`--region`** limits the build to the windows you pass. The converter holds
-  the finest level in memory and derives the rest from it, so without `--region`
-  this panel takes a few GB at 10 kb bins and tens of GB at the 1 kb of the
-  BigWigs; start a whole-genome pyramid coarse. The converter prints the finest
-  level's size and exits if the build needs more than half your RAM.
-- **Summary levels** above the finest store the minimum and maximum of the bins
-  they average alongside the mean.
-  [`encoding.y.field`](/docs/config/yfieldchannel/#slot-field) picks which a
-  view draws, so an amplification narrower than a bin is visible as `maxScore`
-  and averaged away as `score`.
+**`--levels`** lists the bin sizes, finest first:
+
+- Start at the input's bin size. Coarser levels are averaged from the finest.
+- The adapter reads the coarsest level whose bins are no wider than a screen
+  pixel, so a zoomed-out view stays a few requests.
+- Step by about 3x, such as `10000,30000,100000`. A 10x gap can fetch 10x the
+  bins a view can draw.
+
+**`--region`** limits the build to the windows you pass:
+
+- The finest level is held in memory. Without `--region` this panel takes a few
+  GB at 10 kb bins and tens of GB at 1 kb, so start a whole-genome build coarse.
+- The converter prints the finest level's size, and exits if the build needs
+  more than half your RAM.
+
+Levels above the finest also store each bin's minimum and maximum. Set
+[`encoding.y.field`](/docs/config/yfieldchannel/#slot-field) to `maxScore` to
+see an amplification narrower than a bin, which the mean in `score` averages
+away.
 
 The output is a folder of files, which any static host with CORS enabled can
-serve to a track. The plugin's
-[store format](https://github.com/cmdcolin/jbrowse-plugin-zarr/blob/main/docs/store-format.md)
-gives the layout for writing a store from something other than BigWigs.
+serve to a track. To write a store from something other than BigWigs, follow the
+[store format](https://github.com/cmdcolin/jbrowse-plugin-zarr/blob/main/docs/store-format.md).
 
 ## Reproduce it end to end
 
