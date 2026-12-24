@@ -8,11 +8,10 @@ guide_category: Tutorials
 tutorial_category: Reviewing variant calls
 ---
 
-A fusion caller finds genes joined in the RNA. The chromosome broke somewhere
-else, in the introns around that joint, so the RNA call and the DNA break have
-different coordinates. In the K562 leukemia cell line we check the calls against
-long RNA reads, and then find the DNA breaks behind _BCR_-_ABL1_, the fusion
-that drives the disease.
+A fusion caller finds genes joined in the RNA. The chromosome itself broke in
+the introns around that joint, so the DNA break has different coordinates. We
+check fusion calls from the K562 leukemia cell line against long RNA reads, then
+find the DNA breaks behind _BCR_-_ABL1_, which drives the disease.
 
 <Figure caption="The fusion calls, the DNA breakpoints and the copy number from ABL1 to past NUP214. Shaded bands mark the three DNA breaks. The copy number steps up at the first and back down at the last." src="/img/cancer_sv/k562_amplicon_dna.png" />
 
@@ -58,14 +57,11 @@ Four PacBio Iso-Seq runs from [ENCODE](https://www.encodeproject.org/), two
 tables out of [DepMap](https://depmap.org/portal/)'s 24Q4 release, and the DNA
 breakpoints on hg19.
 
-The tracks below read local files that the
-[build script](#reproduce-it-end-to-end) writes from these, fetching each
-itself, so run it first, or swap in your own long RNA reads, as _Load hg38 and
-the merged Iso-Seq reads_ shows; `depmap_to_jbrowse.py` takes any DepMap
-cell-line ID.
+The [build script](#reproduce-it-end-to-end) downloads these and writes every
+file the tracks below load. To run the commands by hand instead:
 
-The four BAMs total 5.2 GB. The commands below call them `run1.bam` to
-`run4.bam`, and call `ENCFF863MPP.vcf.gz` `calls.hg19.vcf.gz`.
+- save the four BAMs (5.2 GB in total) as `run1.bam` to `run4.bam`
+- save `ENCFF863MPP.vcf.gz` as `calls.hg19.vcf.gz`
 
 | What it is                                                                                             | File                                                                                                          |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
@@ -83,10 +79,10 @@ The four BAMs total 5.2 GB. The commands below call them `run1.bam` to
 K562 is a chronic myeloid leukemia line with the Philadelphia chromosome, the
 t(9;22) translocation between chr9 and chr22 that fuses _BCR_ to _ABL1_.
 
-The fusion and copy-number tables both cover every line in the release.
-`depmap_to_jbrowse.py` filters to one line and writes a STAR-Fusion TSV from the
-fusion table and a bedGraph from the copy-number segments. K562 is model
-`ACH-000551`, and its WGS copy-number profile is `PR-aheaZL`:
+Both DepMap tables cover every cell line in the release. `depmap_to_jbrowse.py`
+keeps one line's rows, as a STAR-Fusion TSV and a copy-number bedGraph. K562 is
+model `ACH-000551`, and its WGS copy-number profile is `PR-aheaZL`; swap in the
+IDs of any other DepMap line:
 
 <!-- from: scripts/build_cancer_sv_demo.sh -->
 
@@ -99,25 +95,24 @@ sort -k1,1 -k2,2n K562_cn.bedGraph |
 bedGraphToBigWig K562_cn.sorted.bedGraph hg38.chrom.sizes K562_cn.bw
 ```
 
-The DNA breakpoints are on hg19, and a breakend record has a second coordinate
-inside its `ALT` string, so a plain `liftOver` of the `POS` column leaves the
-partner coordinates on hg19.
+The DNA breakpoints are on hg19. A breakend record also holds its partner's
+coordinate, inside the `ALT` string, which a plain `liftOver` of the `POS`
+column misses.
 [`lift_bnd_vcf.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/lift_bnd_vcf.py)
-moves both:
+lifts both:
 
 <!-- from: scripts/build_cancer_sv_demo.sh -->
 
 ```bash
 python3 lift_bnd_vcf.py calls.hg19.vcf.gz hg19ToHg38.over.chain.gz \
   liftOver K562.10x-large-sv.vcf liftwork
-bgzip K562.10x-large-sv.vcf
+bgzip -f K562.10x-large-sv.vcf
 tabix -f -C -p vcf K562.10x-large-sv.vcf.gz
 ```
 
 ## Load hg38 and the merged Iso-Seq reads
 
-The lifted DNA breakpoints and the Iso-Seq molecules are on hg38, so we load
-that assembly first.
+Every track here is on hg38, so load that assembly first:
 
 ```json addassembly genome=hg38
 {
@@ -181,29 +176,30 @@ for a BAM aligned to the same assembly, with its `.bai` beside it:
 
 ## Triage the STAR-Fusion calls in the SV inspector
 
-**Add → SV inspector**, then the file, opens the STAR-Fusion table beside a
-circular view of it, one chord per row. The import form reads the **File Type**
-from the filename or the table's header line, or you can pick it by hand.
+Choose **Add → SV inspector** and open `K562.star-fusion.tsv`. The calls appear
+as a table beside a circular view, one chord per row. If the form does not
+detect the **File Type**, pick **STAR-Fusion**.
 
-Type into the SV inspector's search box to filter the table and the circular
-view together:
+Type into the search box to filter the table and the circular view together:
 
 - `chrM` keeps the rows that pair a gene with a mitochondrial transcript, the
   usual chimeric-read artifacts.
 - `Mitelman` keeps the fusions annotated as listed in the Mitelman database.
-- `chr9` keeps the rows with a junction on chr9, such as `BCR--ABL1` and
-  `NUP214--XKR3`.
+- `chr9` keeps the rows with a junction on chr9: `BCR--ABL1` and `NUP214--XKR3`.
 
-Clicking a table row opens its two breakpoints side by side, as two regions of
-one linear genome view:
+Click the `NUP214--XKR3` row to open its two breakpoints side by side in one
+linear genome view:
 
-- For genes on two chromosomes, each region is oriented so the fusion transcript
-  reads left to right across the join. _XKR3_ is on the minus strand, so its
-  region opens reversed (`[rev]`).
-- **Read connections → View as pairs/link supplementary alignments** merges each
-  molecule's two alignments onto one row.
-- The figure's track is filtered to the split reads with alignments on both chr9
-  and chr22, by the `filter` in this restatement of the Iso-Seq track:
+1. Zoom out, or enter the figure's location:
+   `chr9:131,194,515-131,199,515 chr22:16,803,583-16,808,583[rev]`. The `[rev]`
+   draws chr22 reversed, because _XKR3_ is on the minus strand, so the fusion
+   reads left to right.
+2. Open the Iso-Seq track from the track selector.
+3. In its track menu, choose **Read connections → View as pairs/link
+   supplementary alignments** to put each molecule's two alignments on one row.
+
+The figure keeps only the split reads with alignments on both chr9 and chr22.
+The `filter` below, added to the Iso-Seq track, does that:
 
 ```json addtrack
 {
@@ -240,39 +236,33 @@ Load the STAR-Fusion TSV as a track:
 
 ## Open BCR-ABL1's split reads across three regions
 
-The transcript reaches _ABL1_ at more than one place, so the view uses three
-regions: the _BCR_ donor, where the transcript starts, and two _ABL1_ acceptor
-windows. Type the three locations into the location box, separated by spaces:
+The transcript reaches _ABL1_ at more than one place, so the view needs three
+regions: _BCR_, where the transcript starts, and two windows in _ABL1_. Type all
+three into the location box, separated by spaces:
 `chr22:23,286,000-23,293,000 chr9:130,778,000-130,785,000 chr9:130,851,000-130,858,000`.
+
+A read that crosses the junction has one alignment on chr22 and a supplementary
+alignment, the second piece of the split read, on chr9. In the track menu:
+
+- **Read connections → View as pairs/link supplementary alignments** joins the
+  two on one row.
+- **Filter by → Split reads → Only split reads** draws only the reads aligned in
+  more than one piece. The coverage still counts every read.
+- **Group by → Split reads** gives the split reads their own coverage. Hide the
+  "Not split" band with the button on its label chip.
+- **Read connections → Per-read arcs** draws an arc for each split read. Reads
+  that share a junction share one arc, thicker the more reads it has.
+- **Show → Show aggregate arcs** is off in the figure.
+
+An arc needs both ends in view. A vertical line at _BCR_ marks reads whose other
+piece is outside both _ABL1_ windows.
+
+The figure also adds `{ "field": "connection.interchrom", "equal": true }` to
+the track's `filter`, which leaves only the arcs between chromosomes.
 
 To see one read alone, right-click it and choose **View split alignments → Split
 current view to show split alignments**, which opens a region for each of its
 pieces.
-
-A read crossing the junction is one alignment on chr22 and a supplementary
-alignment (the second piece of the split read) on chr9. In the track menu:
-
-- **Read connections → View as pairs/link supplementary alignments** puts the
-  two on one row and joins them across the region divider.
-- **Filter by → Split reads → Only split reads** draws only the reads aligned in
-  more than one piece (an `SA` tag or the supplementary flag), which here
-  include the reads that continue on chr9. The coverage still counts every read;
-  **Group by → Split reads**, with the "Not split" band hidden by the hide
-  button on its label chip, gives the split reads' coverage, as the figure
-  shows.
-- **Read connections → Per-read arcs** adds a band under the coverage with an
-  arc for each split read. The reads that agree on a junction to the base share
-  one arc, thicker the more of them there are. An arc between chromosomes needs
-  both ends in view: the right-hand window gets one arc and the intron 1 window
-  two, one at each place the reads enter it.
-
-A vertical line at the _BCR_ donor marks molecules whose _ABL1_ alignment falls
-in neither window.
-
-The figure turns off **Show → Show aggregate arcs** and keeps only the
-connections between chromosomes, with
-`{ "field": "connection.interchrom", "equal": true }` added to the track's
-`filter`, so the arcs are the _BCR_ to _ABL1_ joins alone.
 
 <Figure caption="BCR's split reads join ABL1 in two places: exon 2, and a stretch of intron 1 with no ABL1 exon. Each arc and the coverage count split reads only." src="/img/cancer_sv/k562_bcr_abl_split.png" />
 
@@ -280,16 +270,15 @@ connections between chromosomes, with
 
 ## Load the DNA breakpoints and copy number
 
-A fusion caller reports transcribed junctions, which sit on exon edges. Two DNA
-assays on the same cells measure where the chromosome broke and how much of it
-is amplified:
+Fusion calls sit on exon edges, where the transcript is spliced. Two DNA assays
+of K562 show where the chromosome broke and how much of it is amplified:
 
 - **10X Chromium linked reads** from ENCODE (ENCSR053AXS,
   [Zhou et al. 2019](https://doi.org/10.1101/gr.234948.118)) give the breakends,
   the two ends of each junction.
 - **DepMap WGS segmentation** gives the copy number.
 
-The build script lifts the breakends to hg38 and adds both as tracks:
+Load the lifted breakends and the copy number as tracks:
 
 ```json addtrack
 {
@@ -325,29 +314,27 @@ The build script lifts the breakends to hg38 and adds both as tracks:
 }
 ```
 
-Open chr9 from _ABL1_ to past _NUP214_ with the copy-number track under both
-call tracks, and pick **Display types → Custom marks display** from each call
-track's menu. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
-a `mark` is the shape drawn per record. A record that names its partner breakend
-is drawn as a `link` with nothing configured
-([mark display](/docs/config_guides/mark_display#links)), and a call whose
-partner is on another chromosome is drawn as a stem at its breakpoint.
+To see where the calls and the copy number change:
 
-That is the figure at the top of the page.
+1. Go to `chr9:130,630,000-131,320,000`, from before _ABL1_ to past _NUP214_.
+2. Open the fusion calls, the DNA breakpoints and the copy number.
+3. In each call track's menu, choose **Display types → Custom marks display**.
+
+Each call is then drawn as a [link](/docs/config_guides/mark_display#links) to
+its partner. A call whose partner is on another chromosome gets a short stem at
+its breakpoint. That is the figure at the top of the page.
 
 ## Reproduce it end to end
 
 [`scripts/build_cancer_sv_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cancer_sv_demo.sh)
-builds everything above from public sources. For K562 it:
+builds everything above from public sources, along with the tracks of
+[](/docs/tutorials/cancer_sv). For K562 it:
 
-- sorts the four ENCODE Iso-Seq runs, which ENCODE releases unsorted, and merges
-  them into the one read track the junction counts come from
-- cuts K562's rows out of DepMap's fusion and copy-number tables, with the
-  fusion calls ordered by FFPM (fusion fragments per million RNA-seq fragments),
-  best-supported first
-- lifts the 10X breakends to hg38 as above, and drops a junction whole when
-  either end fails to lift or maps reversed in hg38, where its orientation would
-  come out wrong
+- sorts the four Iso-Seq runs and merges them into one read track
+- cuts K562's rows out of the DepMap tables, with the fusions ordered by FFPM
+  (fusion fragments per million RNA-seq fragments), best supported first
+- lifts the 10X breakends to hg38, and drops a junction when either end fails to
+  lift or lands reversed, where its orientation would be wrong
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_cancer_sv_demo.sh
