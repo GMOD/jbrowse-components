@@ -57,7 +57,10 @@ export function hasIntrons(transcripts: Feature[]) {
 // an intron is worth opening it for: an isoform that retains an intron another
 // splices out makes the union contiguous while the spliced isoform collapses.
 export function hasCollapsibleIntrons(transcripts: Feature[]) {
-  return transcripts.some(t => hasIntrons([t])) || hasIntrons(transcripts)
+  return (
+    transcripts.some(t => hasIntrons([t])) ||
+    (transcripts.length > 1 && hasIntrons(transcripts))
+  )
 }
 
 /**

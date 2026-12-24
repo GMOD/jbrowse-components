@@ -1,11 +1,12 @@
+import { clamp } from '../../../util/numericUtils.ts'
 import {
   codingBounds,
   getSubfeatures,
   isCDS,
+  isSplicedPart,
   spanOf,
-  transcribedSpans,
 } from '../../../util/transcriptGeometry.ts'
-import { formatStrand } from './util.ts'
+import { formatStrand, impliedExonSpans } from './util.ts'
 
 import type { Feature } from '@jbrowse/core/util'
 
@@ -53,8 +54,12 @@ function collectRows(feature: Feature): BedRow[] {
       .flatMap(f => collectRows(f))
   }
 
-  // a CDS's rows are its reading frames, which a -1 frameshift overlaps
-  const parts = isCDS(feature) ? cdsRows.map(spanOf) : transcribedSpans(feature)
+  const exons = subfeatures.filter(f => isSplicedPart(f) && !isCDS(f))
+  const implied = impliedExonSpans(feature)
+  const parts =
+    exons.length === 0 && implied.length > 0
+      ? implied
+      : (exons.length > 0 ? exons : cdsRows).map(spanOf)
   if (parts.length === 0 && !isCDS(feature) && subfeatures.length > 0) {
     return subfeatures.flatMap(f => collectRows(f))
   }
@@ -79,7 +84,7 @@ function collectRows(feature: Feature): BedRow[] {
 
   // the coding part is the thick one; a non-coding row marks that with an empty
   // thick range at chromStart, per the spec
-  const thick = codingBounds(feature)
+  const [codeStart, codeEnd] = codingBounds(feature) ?? [start, start]
 
   return [
     {
@@ -93,8 +98,8 @@ function collectRows(feature: Feature): BedRow[] {
       // choice for a feature with no score
       score: feature.get('score') ?? 0,
       strand: feature.get('strand') ?? 0,
-      thickStart: thick ? Math.max(start, thick[0]) : start,
-      thickEnd: thick ? Math.min(end, thick[1]) : start,
+      thickStart: clamp(codeStart, start, end),
+      thickEnd: clamp(codeEnd, start, end),
       blocks,
     },
   ]

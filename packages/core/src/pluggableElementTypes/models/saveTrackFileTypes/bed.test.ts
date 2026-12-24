@@ -292,6 +292,68 @@ describe('BED export', () => {
     ])
   })
 
+  // NCBI's GenBank keeps a ribosomal slippage's CDS beside the mRNA, whose
+  // intron only the mRNA's exons say
+  it('writes a gene holding its CDS beside its mRNA as the CDS rows, its bounds being no exon', () => {
+    const f = createFeature({
+      id: 'gene',
+      refName: 'chr1',
+      start: 0,
+      end: 1200,
+      type: 'gene',
+      strand: 1,
+      subfeatures: [
+        {
+          type: 'mRNA',
+          start: 0,
+          end: 1200,
+          subfeatures: [
+            { type: 'exon', start: 0, end: 100 },
+            { type: 'exon', start: 500, end: 1200 },
+          ],
+        },
+        { type: 'CDS', start: 600, end: 800 },
+        { type: 'CDS', start: 799, end: 1000 },
+      ],
+    })
+    const [row, ...rest] = rows(stringifyBED({ features: [f] }))
+    expect(rest).toEqual([])
+    expect([...row!.slice(1, 3), ...row!.slice(6)]).toEqual([
+      '600',
+      '1000',
+      '600',
+      '1000',
+      '0',
+      '2',
+      '200,200,',
+      '0,200,',
+    ])
+  })
+
+  it.each([
+    ['after', 200, 300],
+    ['before', 0, 50],
+  ])(
+    'writes an empty thick range where the CDS lies %s every exon',
+    (_name, start, end) => {
+      const f = createFeature({
+        id: 'tx',
+        refName: 'chr1',
+        start: 0,
+        end: 300,
+        type: 'mRNA',
+        subfeatures: [
+          { type: 'exon', start: 60, end: 80 },
+          { type: 'exon', start: 90, end: 100 },
+          { type: 'CDS', start, end },
+        ],
+      })
+      const [row] = rows(stringifyBED({ features: [f] }))
+      expect(row!.slice(1, 3)).toEqual(['60', '100'])
+      expect(row![6]).toBe(row![7])
+    },
+  )
+
   describe("a GTF's stop codon, outside its CDS, is in the thick range", () => {
     const thick = (
       strand: number,

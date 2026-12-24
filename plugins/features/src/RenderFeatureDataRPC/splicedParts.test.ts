@@ -245,6 +245,16 @@ describe('hasCollapsibleIntrons', () => {
 })
 
 describe('collapsibleIntronsOf', () => {
+  it('finds no intron in the base a +1 frameshift skips', () => {
+    const tx = feat({
+      type: 'mRNA',
+      start: 0,
+      end: 300,
+      subfeatures: [part('CDS', 0, 150), part('CDS', 151, 300)],
+    })
+    expect(collapsibleIntronsOf(tx)).toBe(false)
+  })
+
   const twoExons = [part('exon', 0, 100), part('exon', 400, 500)]
 
   it.each(['gene', 'mRNA', 'lnc_RNA', 'cDNA_match', 'EST_match', 'match'])(

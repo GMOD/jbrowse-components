@@ -3,8 +3,6 @@ import {
   SimpleFeature,
   createStatusFanOut,
   groupBy,
-  isGeneLikeType,
-  isGeneRowType,
   max,
   min,
 } from '../../../util/index.ts'
@@ -13,10 +11,12 @@ import {
   getSubfeatures,
   isCDS,
   isExon,
-  transcribedSpans,
 } from '../../../util/transcriptGeometry.ts'
-import { isTransSpliced } from '../../../util/translateTranscript.ts'
-import { coreFeatureFields, formatAttributeValue } from './util.ts'
+import {
+  coreFeatureFields,
+  formatAttributeValue,
+  impliedExonSpans,
+} from './util.ts'
 
 import type {
   AbstractSessionModel,
@@ -503,20 +503,9 @@ function formatCDS({
   ]
 }
 
-// The exons of a transcript whose file names its CDS and UTRs and no exons, as
-// BED12 does, open where the transcript is. A gene holding CDS rows itself is
-// not one, and a trans-spliced transcript's rows are not in its order.
+// `impliedExonSpans` as rows, open where the transcript is
 function impliedExons(feature: Feature) {
-  const type = feature.get('type')
-  if (
-    !isGeneLikeType(type) ||
-    isGeneRowType(type) ||
-    !getSubfeatures(feature).some(isCDS) ||
-    isTransSpliced(feature)
-  ) {
-    return []
-  }
-  const spans = transcribedSpans(feature)
+  const spans = impliedExonSpans(feature)
   return spans.map(
     ([start, end], i) =>
       new SimpleFeature({

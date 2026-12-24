@@ -1220,6 +1220,18 @@ describe('GenBank locations of a transcript', () => {
     ).toEqual(['CDS', 'join(61..100,201..201)'])
   })
 
+  it('joins the mRNA over the base a +1 frameshift skips, and keeps it out of the CDS', () => {
+    expect(
+      locations([
+        ['CDS', 0, 150],
+        ['CDS', 151, 300],
+      ]),
+    ).toEqual([
+      ['mRNA', '1..300'],
+      ['CDS', 'join(1..150,152..300)'],
+    ])
+  })
+
   it('keeps the two frames of a -1 frameshift apart in the CDS and joined in the mRNA', () => {
     expect(
       locations([

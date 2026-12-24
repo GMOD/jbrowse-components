@@ -150,6 +150,10 @@ export function impliedUTRs(
   return out
 }
 
+// No intron is this short: a +1 frameshift skips one base between CDS rows, and
+// the transcript still has it
+const FRAMESHIFT_GAP = 2
+
 /**
  * What a transcript transcribes, its introns out: its exon rows as the file
  * wrote them, else its CDS and UTR rows and `impliedUTRs`, merged into the
@@ -163,11 +167,14 @@ export function transcribedSpans(transcript: Feature): Span[] {
   }
   const parts = subs.filter(isSplicedPart).map(spanOf)
   return subs.some(isCDS)
-    ? mergeSpans([
-        ...parts,
-        ...subs.filter(isUTR).map(spanOf),
-        ...impliedUTRs(transcript, subs).map((u): Span => [u.start, u.end]),
-      ])
+    ? mergeSpans(
+        [
+          ...parts,
+          ...subs.filter(isUTR).map(spanOf),
+          ...impliedUTRs(transcript, subs).map((u): Span => [u.start, u.end]),
+        ],
+        FRAMESHIFT_GAP,
+      )
     : parts
 }
 

@@ -339,6 +339,19 @@ describe('transcribedSpans', () => {
       [[0, 300]],
     ],
     [
+      'the one or two bases a frameshift skips, too few for an intron',
+      [
+        ['CDS', 0, 100],
+        ['CDS', 101, 200],
+        ['CDS', 202, 250],
+        ['CDS', 253, 300],
+      ],
+      [
+        [0, 250],
+        [253, 300],
+      ],
+    ],
+    [
       'a stop codon between the CDS and a UTR row',
       [
         ['CDS', 0, 230],
