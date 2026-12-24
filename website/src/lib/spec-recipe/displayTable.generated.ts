@@ -197,6 +197,9 @@ export const displayTable: DisplayTable = {
     "VcfTabixAdapter": [
       "exportData"
     ],
+    "BcfAdapter": [
+      "exportData"
+    ],
     "SplitVcfTabixAdapter": [
       "exportData"
     ],

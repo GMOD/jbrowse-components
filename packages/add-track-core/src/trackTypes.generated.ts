@@ -8,6 +8,7 @@
  */
 export const adapterTypesToTrackTypeMap: Record<string, string> = {
   BamAdapter: 'AlignmentsTrack',
+  BcfAdapter: 'VariantTrack',
   BedAdapter: 'FeatureTrack',
   BedGraphAdapter: 'QuantitativeTrack',
   BedGraphTabixAdapter: 'QuantitativeTrack',
