@@ -175,7 +175,8 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-sortedlanetree">**sortedLaneTree**</span><br><code>LaneTreeNode &#124; undefined</code> | `rows.tree` over canonical genome names, turned towards `rows.sort`; undefined where it does not read |
 | <span id="getter-lanetree">**laneTree**</span><br><code>LaneTreeNode &#124; undefined</code> | `sortedLaneTree` turned to put the anchor first, where the sort does not place it |
 | <span id="getter-treenamesanchor">**treeNamesAnchor**</span><br><code>boolean</code> |  |
-| <span id="getter-lanetreeholds">**laneTreeHolds**</span><br><code>boolean</code> | whether some rotation of the tree lists the lanes as `rows.sort` does, the anchor aside. A sort none lists places the lanes itself, and the tree hides until the sort is reset |
+| <span id="getter-sorthasotheranchor">**sortHasOtherAnchor**</span><br><code>boolean</code> | whether `rows.sort` names the anchor below another lane though the anchor draws first, as a sort written under another anchor does |
+| <span id="getter-lanetreeholds">**laneTreeHolds**</span><br><code>boolean</code> | whether some rotation of the tree with the anchor first lists the lanes as `rows.sort` does. A sort none lists places the lanes itself, and the tree hides until the sort is reset; a genome lane sort written under another anchor bends to this one instead, so re-anchoring keeps the tree |
 | <span id="getter-placedlanes">**placedLanes**</span><br><code>readonly string[]</code> | the lanes placed ahead of the rest: the tree's leaves, each genome's copies as `rows.sort` orders them, then the lanes it lacks as `rows.sort` lists them; `rows.sort` alone where no tree holds |
 | <span id="getter-showtree">**showTree**</span><br><code>boolean</code> |  |
 | <span id="getter-showbranchlength">**showBranchLength**</span><br><code>boolean</code> |  |
@@ -224,6 +225,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-scrollcontentheight">**scrollContentHeight**</span><br><code>number</code> |  |
 | <span id="getter-lanegenetracks">**laneGeneTracks**</span><br><code>Map&lt;string, AnyTrackConfig&gt;</code> | keyed by each lane's own spelling, not by `laneKey` |
 | <span id="getter-drawnrows">**drawnRows**</span><br><code>{ name: string; }[]</code> | the lanes top to bottom, the anchor's included, as the tree's tips name them |
+| <span id="getter-focusablerows">**focusableRows**</span><br><code>{ name: string; }[]</code> | the lanes a clade pick can hide: every one but the anchor |
 | <span id="getter-effectiverowheight">**effectiveRowHeight**</span><br><code>number</code> | px from one lane's genes to the next lane's |
 | <span id="getter-firstrowtop">**firstRowTop**</span><br><code>number</code> | the stack px the first lane's row starts at, its tip level with its genes |
 | <span id="getter-treerows">**treeRows**</span><br><code>{ start: number; lanes: readonly string[]; }</code> | the lanes the tree draws beside: the first run that follows its leaves. A lane it does not name, or one the window places nothing of, stacks below them with no tip |
@@ -377,6 +379,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-namedlanetracks">**namedLaneTracks**</span><br><code>(entries: readonly string[], key: string) =&gt; AnyTrackConfig[]</code> | the tracks `entries` names for the lane keyed `key`, best first: plain ids, then `{assembly}` entries, each in entry order |
 | <span id="method-isspannedlane">**isSpannedLane**</span><br><code>(lane: string) =&gt; boolean</code> | whether `rows.spans` holds a readable span for the lane, under any name the lane answers to |
 | <span id="method-spannedornone">**spannedOrNone**</span><br><code>&lt;T&gt;(lane: string, read: () =&gt; readonly T[]) =&gt; readonly T[]</code> | `read()`, or nothing for a spanned lane: a span sets the row, so it opens no hole and states no change against the anchor |
+| <span id="method-treekeepsapart">**treeKeepsApart**</span><br><code>(a: string, b: string) =&gt; boolean</code> | whether the tree keeps two neighbouring lanes in their order whatever `rows.sort` says: it stacks ahead of every lane it does not name. False among copy lanes, where parting a genome's copies hides the tree and `moveLanes` drops a move that parts none |
 | <span id="method-rpcprops">**rpcProps**</span><br><code>() =&gt; { haplotypes: string[] &#124; undefined; }</code> | reads only user-controlled state, never a fetch's output, or it loops |
 | <span id="method-holdsassembly">**holdsAssembly**</span><br><code>(lane: string) =&gt; boolean</code> |  |
 | <span id="method-holdstemporarily">**holdsTemporarily**</span><br><code>(assemblyName: string) =&gt; boolean</code> |  |
@@ -457,6 +460,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setlanecolor">**setLaneColor**</span><br><code>(assemblyName: string, color: string &#124; undefined) =&gt; void</code> | pins `rows.colors` for the lane, replacing an entry under any other spelling of it; undefined drops the pin, so the source's color shows |
 | <span id="action-openlanecolordialog">**openLaneColorDialog**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-openlaneselection">**openLaneSelection**</span><br><code>() =&gt; void</code> |  |
+| <span id="action-movelanes">**moveLanes**</span><br><code>(moved: readonly string[]) =&gt; void</code> | writes the `rows.sort` that stacks the lanes as `moved`, the anchor first where it is not among them. An order the lanes do not take, such as one lifting a lane the window places nothing of, writes nothing |
 | <span id="action-setshowtree">**setShowTree**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-setshowbranchlength">**setShowBranchLength**</span><br><code>(flag: boolean) =&gt; void</code> |  |
 | <span id="action-settreeareawidth">**setTreeAreaWidth**</span><br><code>(width: number) =&gt; void</code> |  |
