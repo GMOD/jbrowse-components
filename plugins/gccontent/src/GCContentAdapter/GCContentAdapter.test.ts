@@ -451,3 +451,23 @@ test('cumulative skew costs every base up to the region end', async () => {
     await makeAdapter('ACGT', 'cumulativeSkew').getRegionByteSize([region]),
   ).toBe(5_001_000)
 })
+
+test('a bin past 2^31 keeps its position', async () => {
+  const offset = 2 ** 31 + 1000
+  const adapter = new GCContentAdapter(
+    configSchema.create({ type: 'GCContentAdapter', window: 10, step: 10 }),
+    async () => ({
+      dataAdapter: {
+        getRefNames: async () => ['ctgA'],
+        getSequence: async ({ start, end }: { start: number; end: number }) =>
+          'G'.repeat(end - start),
+      } as unknown as BaseSequenceAdapter,
+      sessionIds: new Set<string>(),
+    }),
+    undefined,
+    { type: 'FromTheAssembly' },
+  )
+  const [first] = await getFeatures(adapter, offset, offset + 100)
+  expect(first!.get('start')).toBeGreaterThan(2 ** 31)
+  expect(first!.get('end')).toBeGreaterThan(first!.get('start'))
+})

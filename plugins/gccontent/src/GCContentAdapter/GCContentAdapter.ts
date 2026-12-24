@@ -147,8 +147,8 @@ export default class GCContentAdapter extends BaseFeatureDataAdapter<GCContentAd
           0,
           Math.ceil((Math.min(lastBin + step, sequenceEnd) - firstBin) / step),
         )
-        const starts = new Int32Array(capacity)
-        const ends = new Int32Array(capacity)
+        const starts = new Uint32Array(capacity)
+        const ends = new Uint32Array(capacity)
         const scores = new Float32Array(capacity)
         let n = 0
 
