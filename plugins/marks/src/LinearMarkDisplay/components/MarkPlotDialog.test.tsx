@@ -582,6 +582,43 @@ describe('a scale beside its field', () => {
       scale: { type: 'log', domainMax: 100 },
     })
   })
+
+  it.each([
+    ['rect', 'color', 'strand', 'title', 'S', { legend: { title: 'S' } }],
+    [
+      'rect',
+      'color',
+      'strand',
+      'scheme',
+      'set2',
+      { scale: { scheme: 'set2' } },
+    ],
+    ['rect', 'color', 'score', 'domainMin', '5', { scale: { domainMin: 5 } }],
+    [
+      'link',
+      'strokeWidth',
+      'score',
+      'domainMax',
+      '9',
+      { scale: { domainMax: 9 } },
+    ],
+  ])(
+    'keeps the bare field of a %s %s "%s" when its %s is typed',
+    (mark, name, field, member, value, wrote) => {
+      const { channel, apply, written } = setup({
+        marks: [{ mark, encoding: { [name]: field } }],
+      })
+      fireEvent.change(screen.getByTestId(`${member}-${name}`), {
+        target: { value },
+      })
+      expect(channel(name)).toHaveValue(field)
+      fireEvent.click(apply())
+      expect(written.mock.calls[0]![0].marks[0].encoding[name]).toEqual({
+        field,
+        ...wrote,
+      })
+    },
+  )
 })
 
 describe('the plot as a whole', () => {

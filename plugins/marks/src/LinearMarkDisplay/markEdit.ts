@@ -219,8 +219,13 @@ export function channelEdit(
   return editOf(mark.encoding?.[channel])
 }
 
+// A channel as an object, a bare string lifted to the field it names.
+function liftChannel(declared: unknown): Record<string, unknown> | undefined {
+  return typeof declared === 'string' ? { field: declared } : objectOf(declared)
+}
+
 function channelObject(mark: DraftMark, channel: EditChannel) {
-  return objectOf(mark.encoding?.[channel])
+  return liftChannel(mark.encoding?.[channel])
 }
 
 // One part of a channel object, `{}` where it writes none.
@@ -249,10 +254,7 @@ function presetScale(channel: EditChannel, field: string) {
 
 /** The field a channel reads: an object's `field`, or its string shorthand. */
 function channelField(mark: DraftMark, channel: EditChannel): string {
-  const declared = mark.encoding?.[channel]
-  return typeof declared === 'string'
-    ? declared
-    : paintedField(objectOf(declared))
+  return paintedField(channelObject(mark, channel))
 }
 
 // An identity scale naming no field or constant, which paints each feature's
@@ -497,8 +499,7 @@ export function withChannel(
   if (value === '') {
     return withoutChannel(mark, channel)
   }
-  // a bare string is a field, so it is held as the object it lifts to
-  const held = typeof base === 'string' ? { field: base } : objectOf(base)
+  const held = liftChannel(base)
   const heldScale = objectOf(held?.scale)
   const implied = fields.numeric.includes(value)
     ? 'linear'
