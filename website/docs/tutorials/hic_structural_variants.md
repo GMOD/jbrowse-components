@@ -9,11 +9,12 @@ tutorial_category: Reviewing variant calls
 ---
 
 Hi-C counts how often two places in the genome touch in the nucleus. Two
-chromosomes rarely do, unless a translocation has joined them, and then the
-counts along the join are far above background. We find two translocations in
-the K562 leukemia line this way, beside a cell line that has neither: the
-Philadelphia chromosome, which fuses _BCR_ to _ABL1_, and a join of chromosomes
-3 and 10.
+chromosomes rarely touch unless a translocation has joined them. We use this to
+find two translocations in the K562 leukemia line, with GM12878, which has
+neither, as the control:
+
+- the Philadelphia chromosome, which fuses _BCR_ (chr22) to _ABL1_ (chr9)
+- a join of chr3 and chr10
 
 <Figure caption="Hi-C over ABL1 (chr9) and BCR (chr22) in one view, for GM12878 (top) and K562 (bottom). The wedge between the two triangles holds the contacts between the chromosomes." src="/img/hic/bcr_abl1_translocation.png" links="Open this view=hic/bcr_abl1_translocation" />
 
@@ -26,11 +27,9 @@ Philadelphia chromosome, which fuses _BCR_ to _ABL1_, and a join of chromosomes
 
 ## The data
 
-Deep in situ Hi-C for GM12878 and K562 from ENCODE.
-
-Nothing to download: the track configs and the ranking script below read these
-files by URL. Your own `.hic` file loads by swapping `uri` in the track config
-under _Add the Hi-C tracks_.
+The data is deep in situ Hi-C for GM12878 and K562 from ENCODE. The track
+configs and the ranking script read both files by URL. To load your own `.hic`
+file, change `uri` in a [track config](#add-the-hi-c-tracks).
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -44,8 +43,7 @@ under _Add the Hi-C tracks_.
 
 ## Load the GRCh38 assembly
 
-ENCODE aligned both Hi-C libraries to GRCh38, so we load that assembly before
-adding any track.
+ENCODE aligned both Hi-C libraries to GRCh38.
 
 ```json addassembly genome=hg38
 {
@@ -71,7 +69,7 @@ The chr9 and chr22 figures also show NCBI's MANE transcripts as the gene track:
 
 ## Add the Hi-C tracks
 
-JBrowse reads only the bins on screen from the remote `.hic`.
+JBrowse reads only the bins on screen from each remote `.hic`.
 
 ```json addtrack
 {
@@ -101,21 +99,18 @@ JBrowse reads only the bins on screen from the remote `.hic`.
 
 For another ENCODE file, the URL is in its metadata under `cloud_metadata.url`.
 
-Hi-C counts how often two stretches of the genome touch in the nucleus. JBrowse
-draws the result as a triangle: the diagonal runs along the top edge, and depth
-below it is genomic separation.
+JBrowse draws the counts as a triangle: the diagonal runs along the top edge,
+and depth below it is genomic separation.
 
-Over a wide window the triangle can render as red speckle. If a Hi-C track looks
-like noise, change [`data.resolution`](/docs/config/hicdata/#slot-resolution)
-first, where a negative value steps to coarser bins
+If a track looks like red speckle, step to coarser bins by setting
+[`data.resolution`](/docs/config/hicdata/#slot-resolution) to a negative value
 ([adjusting resolution](/docs/user_guides/hic_track#adjusting-resolution)).
 
 ## Rank the chromosome pairs by their hottest contact
 
-A translocation can join any two chromosomes, so we first ask which pairs touch
-most. A Hi-C file counts contacts between bins, stretches of a fixed length. The
+A Hi-C file counts contacts between bins, stretches of a fixed length. The
 script reads the 1 Mb bins of every pair of chromosomes from both files and
-keeps each pair's hottest:
+keeps the two bins of each pair that touch most:
 
 ```bash
 npm install @gmod/hic generic-filehandle2
@@ -144,34 +139,35 @@ chr3:139000000    chr18:26000000         3993      220     58.0
 chr2:65000000     chr11:119000000        3158      581     17.5
 ```
 
-`fold` is the case over the control at one depth, with one contact added to the
-control so an empty bin still divides. K562's top pair is chr9 and chr22, the
-Philadelphia chromosome, and chr3 with chr10 is sixth. Treat each row as a
-candidate to open. A bin hot in both files is background or a mapping artifact:
-chr17 with chr22 ranks tenth by count, and its fold is the second lowest here.
-The ranking rests on two choices, and both apply to your own files:
+`fold` is the case over the control, scaled to one depth, with one contact added
+to the control so an empty bin still divides. Treat each row as a candidate to
+open:
 
-- **Control depth.** Use a control sequenced at least as deeply as the case,
-  because a bin empty for want of reads looks the same as one empty for want of
-  a translocation.
-- **Normalization.** The script counts raw contacts, `NONE`. Matrix balancing
-  divides out per-bin coverage differences, and an amplified fusion is such a
-  difference: balanced with `--norm INTER_SCALE --res 250000 --pair chr9,chr22`,
-  the bins at _ABL1_ and _BCR_ drop off the top of the table.
+- chr9 with chr22, the Philadelphia chromosome, ranks first, and chr3 with chr10
+  sixth.
+- A bin hot in both files is background or a mapping artifact, as chr17 with
+  chr22 is: tenth by count, with the second lowest fold.
+
+Two choices matter for your own files:
+
+- **Control depth.** Use a control sequenced at least as deeply as the case. In
+  a shallow one, a bin can be empty for want of reads.
+- **Normalization.** Rank raw counts (`NONE`, the default). Balancing divides
+  out coverage, and so hides an amplified fusion: with
+  `--norm INTER_SCALE --res 250000 --pair chr9,chr22`, the bins at _ABL1_ and
+  _BCR_ drop off the top of the table.
 
 ## Open chr9 and chr22 in one view
 
 Type both locations into the location box, separated by a space:
 `chr9:129,730,000-131,730,000 chr22:22,285,000-24,285,000`.
 
-<Video src="/media/hic/two_regions.mp4" caption="A chr22 window entered beside a chr9 one, GM12878 above and K562 below. The wedge between the triangles appears with the second region." />
+<Video src="/media/hic/two_regions.mp4" caption="A chr22 window entered beside a chr9 one, GM12878 above and K562 below. The wedge between the triangles fills in K562." />
 
-Two regions on separate chromosomes touch at background rate, so the wedge
-between them stays faint unless the two are fused. K562 has the Philadelphia
-chromosome, t(9;22)(q34;q11) ([Rowley 1973](https://doi.org/10.1038/243290a0)),
-joining _BCR_ on chr22 to _ABL1_ on chr9.
-
-That is the figure at the top of the page.
+The wedge stays faint unless the two chromosomes are joined. In K562 it holds a
+bright block, from the Philadelphia chromosome, t(9;22)(q34;q11)
+([Rowley 1973](https://doi.org/10.1038/243290a0)). The figure at the top of the
+page shows this view.
 
 ## Find the junction and lay the chromosomes end to end
 
@@ -192,17 +188,19 @@ chr9:130740000    chr22:23270000         1060        0   1060.0
 chr9:130730000    chr22:23170000          983        0    983.0
 ```
 
-The contacts stop dead at the junction, chr22:23.29 Mb and chr9:130.73 Mb. On
-each chromosome, the side that has the contacts is the side K562 joined: chr22
-below its break, and chr9 above. Put both breaks at the seam, chr22 up to its
-break and then chr9 from its own:
-`chr22:22,290,000-23,290,000 chr9:130,731,000-131,280,000`.
+The contacts stop at the breaks, chr22:23.29 Mb and chr9:130.73 Mb. The side of
+each break with contacts is the side K562 joined: chr22 below its break, and
+chr9 above. To put both breaks at the seam, enter chr22 up to its break, then
+chr9 from its own:
+
+`chr22:22,290,000-23,290,000 chr9:130,731,000-131,280,000`
 
 <Figure src="/img/hic/bcr_abl1_join.png" caption="chr22 up to BCR's break, then chr9 from ABL1's. K562's contacts run across the seam as they do within either chromosome, and GM12878's stop at it." links="Open this view=hic/bcr_abl1_join" />
 
-The chr9 window ends at 131.28 Mb because the contacts do: K562 carries many
-copies of this segment, and most of them end there. The break in _ABL1_ falls in
-the first intron of its longer transcript, upstream of the one drawn here.
+- The chr9 window ends at 131.28 Mb because the contacts do. K562 has many
+  copies of this segment, and most of them end there.
+- The break in _ABL1_ is in the first intron of its longer transcript, upstream
+  of the one drawn here.
 
 ## Turn one chromosome round to join chr3 and chr10
 
@@ -223,12 +221,14 @@ chr3:48160000     chr10:86080000          119        0    119.0
 chr3:48170000     chr10:86070000          101        0    101.0
 ```
 
-These contacts stop at chr3:48.19 Mb and chr10:86.09 Mb, and on both chromosomes
-they lie below the break. Putting both breaks at the seam means drawing one
-chromosome backwards, so add `[rev]` to the chr3 window:
-`chr10:56,090,000-86,090,000 chr3:18,190,000-48,190,000[rev]`. At this width,
-tick **Color scheme → Log scale** in each track's menu to see the contacts far
-from the seam.
+These contacts stop at chr3:48.19 Mb and chr10:86.09 Mb, and lie below the break
+on both chromosomes. To put both breaks at the seam, draw chr3 backwards by
+adding `[rev]` to its window:
+
+`chr10:56,090,000-86,090,000 chr3:18,190,000-48,190,000[rev]`
+
+At this width, tick **Color scheme → Log scale** in each track's menu to see the
+contacts far from the seam.
 
 <Figure src="/img/hic/t3_10_join.png" caption="30 Mb of chr10, then 30 Mb of chr3 drawn right to left. K562's contacts cross the seam along the whole diagonal, and GM12878 has only background there." links="Open this view=hic/t3_10_join" />
 
@@ -243,7 +243,7 @@ candidates:
   BAM
 - [HiNT](https://github.com/parklab/HiNT), which reads `.hic` or `.cool`
 
-Each writes a text table of its own. Reorder the columns into BEDPE to load the
+Each writes a text table of its own. Rewrite the table as BEDPE to load the
 calls as [arcs](/docs/config_guides/hic_track#loops-and-interactions-as-arcs)
 beside the matrix.
 
