@@ -101,9 +101,10 @@ and one alignments track per tissue:
 
 Type `chr10:7,787,000-7,809,000` into the location box to see the whole gene.
 Then pick **Show → Show aggregate arc counts** in each reads track's menu, which
-prints a read count on every splice arc.
+prints read counts on the splice arcs. An arc too narrow for its number gets one
+as you zoom in.
 
-<Figure caption="Muscle reads over ATP5F1C. Each arc joins two exons and is labeled with the reads that cross that junction, and the teal lines in the pileup are the introns those reads skip." src="/img/rnaseq/atp5f1c_gene.png" />
+<Figure caption="Muscle reads over ATP5F1C. Each arc joins two exons, its number counts the reads that cross that junction, and the teal lines in the pileup are the introns those reads skip." src="/img/rnaseq/atp5f1c_gene.png" />
 
 An alignments track has three parts:
 
@@ -211,7 +212,7 @@ awk -v OFS='\t' '{
 If you do not know the library type, pick **Color by → First-of-pair strand** in
 the reads track and look at a gene on the plus strand. A dUTP library's reads
 turn purple (**First-of-pair reverse**), as these two libraries' do, and a
-ligation library's turn pink (**First-of-pair forward**).
+ligation library's turn salmon (**First-of-pair forward**).
 
 Sort, compress and index either BED:
 
