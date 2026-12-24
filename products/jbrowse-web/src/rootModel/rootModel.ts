@@ -39,6 +39,7 @@ import { gitCommit } from '../buildInfo.ts'
 import jbrowseWebFactory from '../jbrowseModel.ts'
 import makeWorkerInstance from '../makeWorkerInstance.ts'
 import { takeWorker } from '../prewarmedWorker.ts'
+import { configKey } from '../resolveConfigPath.ts'
 import { getSessionDB } from '../sessionDB.ts'
 import {
   deleteSessionRows,
@@ -107,10 +108,12 @@ const OPEN_ELSEWHERE =
   'That session is open in another tab, so change it from that tab'
 
 // Whether a row belongs in this root's recent lists: saved against this config,
-// and edited at some point rather than only written as it booted (see
-// saveSessionSnapshot)
+// or under a relative path that could be this config's, and edited at some point
+// rather than only written as it booted (see saveSessionSnapshot)
 function isListed(self: { configPath?: string }, m: SessionMetadata) {
-  return m.configPath === (self.configPath ?? '') && m.edited !== false
+  return (
+    configKey(m.configPath) === configKey(self.configPath) && m.edited !== false
+  )
 }
 
 // Every saved-session action is fired off with `void` from a menu or a grid
@@ -361,7 +364,10 @@ export default function RootModel({
               // flushed too. The export blocks the main thread while the switch
               // repaints the app anyway.
               await this.captureSessionThumbnail()
-              const ret = await sessionDB.get('sessions', id)
+              const [ret, meta] = await Promise.all([
+                sessionDB.get('sessions', id),
+                sessionDB.get('metadata', id),
+              ])
               if (!ret) {
                 self.session?.notifyError('Session not found')
                 return
@@ -371,15 +377,21 @@ export default function RootModel({
               if (latestActivation.get(self) !== activation) {
                 return
               }
-              // another tab is autosaving this id, and sharing it would have the
-              // two overwrite one row (sessionLock.ts)
-              const claim = await claimSessionId(id)
+              // Autosaving over the row would lose the tracks this config does
+              // not have, or, with another tab on the same id, have the two
+              // overwrite each other (sessionLock.ts)
+              const copyBecause =
+                meta?.configPath !== configKey(self.configPath)
+                  ? 'may have been saved with another config'
+                  : (await claimSessionId(id)) === 'held-elsewhere'
+                    ? 'is open in another tab'
+                    : undefined
               if (latestActivation.get(self) === activation) {
-                if (claim === 'held-elsewhere') {
+                if (copyBecause) {
                   const { id: _id, ...copy } = ret
                   self.setSession({ ...copy, name: `${ret.name} (copy)` })
                   self.session?.notify(
-                    'That session is open in another tab, so a copy was opened here',
+                    `That session ${copyBecause}, so a copy was opened here`,
                     'info',
                   )
                 } else {

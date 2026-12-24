@@ -153,7 +153,11 @@ test('a session switch still loading does not replace a copy opened after it', a
       id === 'saved' ? claim.promise : 'claimed',
     )
   const root = makeRoot({
-    get: async () => ({ id: 'saved', name: 'clicked in the list' }),
+    get: async () => ({
+      id: 'saved',
+      name: 'clicked in the list',
+      configPath: 'http://localhost/config.json',
+    }),
   })
 
   const switching = root.activateSession('saved')

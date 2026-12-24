@@ -58,7 +58,7 @@ it('stamps createdAt and updatedAt together for a brand new row', () => {
   expect(meta.createdAt).toEqual(meta.updatedAt)
 })
 
-it('takes name/id/configPath from the caller, not the old row', () => {
+it('takes the name from the caller, and keeps the config the row was saved with', () => {
   const meta = nextSessionMetadata(
     existing({ name: 'Old name', configPath: 'other.json' }),
     snap,
@@ -67,7 +67,7 @@ it('takes name/id/configPath from the caller, not the old row', () => {
   expect(meta).toMatchObject({
     id: 'abc',
     name: 'My session',
-    configPath: 'config.json',
+    configPath: 'other.json',
   })
 })
 

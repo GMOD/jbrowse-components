@@ -1282,6 +1282,11 @@ sessionStorage and IndexedDB and the URL bar switches to this form. The same tab
 restores from sessionStorage; a new tab on the same machine restores from
 IndexedDB.
 
+Each session is recorded with the URL of its config, and **Recent sessions**
+lists the ones saved with the config that is open. A link naming a session saved
+with a different config opens a copy of it, so the original keeps tracks this
+config does not have.
+
 ### &session=share-
 
 `https://host/jbrowse2/#session=share-Xb3_kPq9LmZ`, from the Share button.

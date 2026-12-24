@@ -7,6 +7,7 @@ import { getSnapshot, isAlive } from '@jbrowse/mobx-state-tree'
 import { getShareableSessionSnapshot } from '@jbrowse/product-core'
 import { autorun } from 'mobx'
 
+import { configKey } from '../resolveConfigPath.ts'
 import { getSessionDB } from '../sessionDB.ts'
 import { deleteSessionRows, upsertSessionRows } from '../sessionDbOps.ts'
 import {
@@ -130,7 +131,7 @@ export async function saveSessionSnapshot(
     const meta = await upsertSessionRows(db, snap, {
       id,
       name,
-      configPath: configPath ?? '',
+      configPath: configKey(configPath),
       edited,
     })
     write.landed = true

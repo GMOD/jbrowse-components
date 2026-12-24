@@ -13,6 +13,10 @@ export interface SessionMetadata {
    * directly.
    */
   updatedAt?: Date
+  /**
+   * the resolved url of the config the session was saved with. A row written
+   * before it was resolved can hold a relative path, which names no one config.
+   */
   configPath: string
   favorite: boolean
   /** absent on rows written before the field existed */

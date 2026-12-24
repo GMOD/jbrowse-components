@@ -765,7 +765,10 @@ describe('crash recovery', () => {
 
     // handed to the autosave database explicitly, because the sessionStorage
     // copy it came from is about to be overwritten by the fresh session
-    expect(writeSessionToIDB).toHaveBeenCalledWith(CRASHED, '')
+    expect(writeSessionToIDB).toHaveBeenCalledWith(
+      CRASHED,
+      'http://localhost/config.json',
+    )
     expect(readSessionFromStorage('abc')).toEqual(CRASHED)
     expect(loader.sessionSource).toEqual({ type: 'default' })
     expect(readCrashedSession()).toBeUndefined()

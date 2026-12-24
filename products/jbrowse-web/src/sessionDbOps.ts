@@ -57,7 +57,7 @@ async function withBothStores<T>(
 /**
  * The metadata row an autosave writes, given whatever row was already there.
  *
- * Three fields are carried over rather than recomputed, and getting any wrong
+ * Four fields are carried over rather than recomputed, and getting any wrong
  * is silent:
  *
  * - `favorite` and `thumbnail` live only in this row, and their own writers set
@@ -67,6 +67,8 @@ async function withBothStores<T>(
  *   survives reloads, so that date says nothing about whether the session is
  *   still in use; `updatedAt` is what the recent list, the pruner and the
  *   age-based delete all rank by.
+ * - `configPath` stays the config the session was first saved with, which is the
+ *   one whose tracks it names.
  *
  * `edited` only ever goes from false to true. A row from before the field
  * existed counts as edited, since nothing can say otherwise.
@@ -94,7 +96,7 @@ export function nextSessionMetadata(
     updatedAt: now,
     name,
     id,
-    configPath,
+    configPath: prev?.configPath ?? configPath,
     summary: summarizeSession(snap),
     edited: edited || (prev !== undefined && prev.edited !== false),
     thumbnail: prev?.thumbnail,

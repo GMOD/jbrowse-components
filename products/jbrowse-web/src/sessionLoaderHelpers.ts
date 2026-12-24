@@ -85,6 +85,17 @@ export async function readSessionFromIDB(query: string) {
   }
 }
 
+/** The config a saved session is recorded under, or undefined with no record */
+export async function readSessionConfigKey(id: string) {
+  try {
+    const db = await getSessionDB()
+    return (await db?.get('metadata', id))?.configPath
+  } catch (e) {
+    console.error(e)
+    return undefined
+  }
+}
+
 /**
  * Puts a session into the autosave database from outside the root model that
  * owns it — the crash-recovery path, which has to keep a session it is about to
@@ -98,9 +109,9 @@ export async function readSessionFromIDB(query: string) {
  * session for good. This is the write that makes "starting over keeps your
  * crashed session" true rather than merely usual.
  *
- * upsertSessionRows over an existing row is safe: it carries `favorite` and
- * `createdAt` forward, so re-writing a session already in the database costs
- * only a bumped `updatedAt`.
+ * upsertSessionRows over an existing row is safe: it carries `favorite`,
+ * `createdAt` and `configPath` forward, so re-writing a session already in the
+ * database costs only a bumped `updatedAt`.
  */
 export async function writeSessionToIDB(snap: Snap, configPath: string) {
   const { id, name } = snap

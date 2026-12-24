@@ -25,6 +25,16 @@ export function configBaseUri(configPath: string) {
 }
 
 /**
+ * Which config a page is open on, for what the browser stores per config: the
+ * saved sessions and the permanent plugins. The resolved url, since one origin
+ * can serve many JBrowses, and a relative `data/config.json`, or no param at
+ * all, names a different file under each.
+ */
+export function configKey(configPath?: string) {
+  return configBaseUri(resolveConfigPath(configPath)).href
+}
+
+/**
  * The url a config was served from: the response's own after a redirect to
  * another file, else the requested one, so a cache-buster query or a response
  * with no url leaves the base the admin save strips unchanged

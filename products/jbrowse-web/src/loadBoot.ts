@@ -14,10 +14,11 @@ import {
   getPermanentPlugins,
   markPermanentPluginLoadFinished,
 } from './permanentPlugins.ts'
-import { resolveConfigPath } from './resolveConfigPath.ts'
+import { configKey, resolveConfigPath } from './resolveConfigPath.ts'
 import {
   fetchRemoteConfig,
   loadPluginRecords,
+  readSessionConfigKey,
   readSessionFromIDB,
   readSessionFromStorage,
   writeSessionToIDB,
@@ -197,7 +198,9 @@ async function resolveSession(
       return crashed?.id === link.id &&
         !(await reopensCrashedSession(crashed, request.configPath, ask))
         ? { sessionSource: { type: 'default' } }
-        : await loadSnapshot(await readLocalSession(link.id))
+        : await loadSnapshot(
+            await readLocalSession(link.id, configKey(request.configPath)),
+          )
     } else {
       return { sessionSource: link }
     }
@@ -276,7 +279,11 @@ function loadsFromAnyOf(
  * The session saved under an id, in sessionStorage (this tab's current) or
  * IndexedDB (the shared autosave).
  *
- * It keeps the id unless another live tab holds that id's lock
+ * It keeps the id only when this config saved it. Another config's, or one
+ * recorded under a relative path that could be, opens under a fresh id, since
+ * autosaving over it would lose the tracks this config does not have.
+ *
+ * It also takes a fresh id when another live tab holds that id's lock
  * (sessionLock.ts). A duplicated tab copies sessionStorage, and a copied URL
  * finds the row in IndexedDB; when the original tab is still open, a fresh id
  * is forked so the two don't autosave over one row. Keeping the id otherwise
@@ -284,11 +291,19 @@ function loadsFromAnyOf(
  * each time. Without Web Locks an IndexedDB hit always forks, since nothing
  * can say whether another tab has it open.
  */
-async function readLocalSession(id: string): Promise<SessionSnap> {
+async function readLocalSession(
+  id: string,
+  pageConfig: string,
+): Promise<SessionSnap> {
   const fromStorage = readSessionFromStorage(id)
   const snapshot = fromStorage ?? (await readSessionFromIDB(id))
   if (!snapshot) {
     throw new Error('Local session not found')
+  }
+  const savedWith = await readSessionConfigKey(id)
+  const unsavedInThisTab = fromStorage && savedWith === undefined
+  if (savedWith !== pageConfig && !unsavedInThisTab) {
+    return withFreshId(snapshot)
   }
   const claim = await claimSessionId(id, { waitMs: RELOAD_LOCK_WAIT_MS })
   return claim === 'claimed' || (claim === 'unsupported' && fromStorage)
@@ -319,7 +334,10 @@ async function reopensCrashedSession(
   let reopen = await ask({ type: 'crashed', ...crashed })
   if (!reopen) {
     const snapshot = readSessionFromStorage(crashed.id)
-    if (snapshot && !(await writeSessionToIDB(snapshot, configPath ?? ''))) {
+    if (
+      snapshot &&
+      !(await writeSessionToIDB(snapshot, configKey(configPath)))
+    ) {
       reopen = await ask({ type: 'crashed', ...crashed, unsaved: true })
     }
   }

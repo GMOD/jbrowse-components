@@ -6,7 +6,7 @@ import {
 } from '@jbrowse/core/pluginDefinitions'
 import { localStorageGetJSON, localStorageSetJSON } from '@jbrowse/core/util'
 
-import { configBaseUri, resolveConfigPath } from './resolveConfigPath.ts'
+import { configKey } from './resolveConfigPath.ts'
 
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
 
@@ -25,38 +25,28 @@ const LIST_PREFIX = 'jbrowse-permanent-plugins:'
 const MARKER_PREFIX = 'jbrowse-plugin-load-marker:'
 
 /**
- * Which JBrowse a list belongs to: the config url this page resolves to, the
- * same way {@link resolveConfigPath} resolves it for the fetch.
- *
- * NOT the origin, which is what localStorage partitions by and what the trust
- * store (`trustedPlugins.ts`) is content to key on. jbrowse.org serves
- * `/code/jb2/main/`, `/code/jb2/latest/`, every pinned version and every
- * `demos/*` config from one origin, so an origin-keyed list would load a plugin
- * installed against one build into all of them — including builds at a plugin
- * ABI it was never compiled for.
- *
- * NOT the raw `?config=` either. A page with no param at all has nothing to key
- * on, and a relative `test_data/volvox/config.json` names a different file under
- * each app path while spelling the same string. Resolving both of those against
- * the page url is what separates them, and it also lets a relative and an
- * absolute spelling of one config find the same list.
+ * Which JBrowse a list belongs to. NOT the origin, which is what localStorage
+ * partitions by and what the trust store (`trustedPlugins.ts`) is content to
+ * key on. jbrowse.org serves `/code/jb2/main/`, `/code/jb2/latest/`, every
+ * pinned version and every `demos/*` config from one origin, so an origin-keyed
+ * list would load a plugin installed against one build into all of them —
+ * including builds at a plugin ABI it was never compiled for.
  *
  * The rest of the query is deliberately not in here. `session=`/`loc=`/`hubURL=`
  * differ per link, so folding them in would mean a list that is never found
  * twice, and `adminKey`/`password` must not be written into a storage key at
  * all.
  */
-function configKey() {
-  return configBaseUri(resolveConfigPath(readQueryParams(['config']).config))
-    .href
+function pageConfigKey() {
+  return configKey(readQueryParams(['config']).config)
 }
 
 function listKey() {
-  return `${LIST_PREFIX}${configKey()}`
+  return `${LIST_PREFIX}${pageConfigKey()}`
 }
 
 function markerKey() {
-  return `${MARKER_PREFIX}${configKey()}`
+  return `${MARKER_PREFIX}${pageConfigKey()}`
 }
 
 /**
