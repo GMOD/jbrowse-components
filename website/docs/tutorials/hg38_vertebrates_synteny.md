@@ -25,21 +25,24 @@ Cactus alignment, loads the same way.
 - [chain2paf](https://github.com/AndreaGuarracino/chain2paf) and the
   [JBrowse CLI](/docs/cli), to index a chain of your own
 - htslib (`bgzip`, `tabix`), which `jbrowse make-pif` calls
+- `samtools`, to index a genome of your own, and `python3`, for the
+  [build scripts](#reproduce-it-end-to-end)
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,jbrowse-cli,chain2paf,node -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,samtools,jbrowse-cli,chain2paf,node,python -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix nodejs
+sudo apt install tabix samtools nodejs python-is-python3
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge htslib chain2paf nodejs
+conda install -c bioconda -c conda-forge htslib samtools chain2paf nodejs \
+  python
 # any platform
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,jbrowse-cli,chain2paf,node -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,samtools,jbrowse-cli,chain2paf,node,python -->
 
 ## The data
 
@@ -183,8 +186,8 @@ To add a genome of your own:
 
 ```json addassembly
 {
-  "name": "myGenome",
-  "uri": "myGenome.fa.gz"
+  "name": "genomeB",
+  "uri": "genomeB.fa.gz"
 }
 ```
 

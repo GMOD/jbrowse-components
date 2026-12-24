@@ -296,7 +296,8 @@ The check runs on any hg38 locus:
    large flagged block
 
 For numbers, count the reads in each window with `samtools`, where `-q` is a
-minimum MAPQ. Set `CRAM` to your own file:
+minimum MAPQ. Set `CRAM` to your own file, and write the chromosome as it does:
+`samtools` prints 0 and a warning for a name the file lacks.
 
 <!-- from: scripts/scan_mappability_qc.sh -->
 

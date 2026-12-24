@@ -193,6 +193,9 @@ JBrowse Desktop's start screen and pick `cyp28d1/config.json`.
   `samtools faidx -i --mark-strand no your.fa CONTIG > flipped.fa`.
 - **A partial copy**, such as B4's _Cyp28d2_, shows as white space. A copy is
   drawn when nine tenths of the transcript is there.
+- **A copy split by more than 10 kb**, as by a long transposon, is not counted
+  when the assembly has another copy. The row is still longer than the
+  reference's, so compare the lengths too.
 
 ## Reproduce it end to end {#reproduce}
 
