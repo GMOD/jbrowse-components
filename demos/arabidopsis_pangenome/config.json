@@ -641,6 +641,11 @@
         "type": "GfaTabixAdapter",
         "uri": "arabidopsis-tair10-minigraph.joined.fold10000",
         "format": 2,
+        "coarse": {
+          "uri": "arabidopsis-tair10-minigraph.joined.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 0
+        },
         "assemblyNameToPanSN": {
           "TAIR10": "TAIR10"
         }

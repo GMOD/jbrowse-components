@@ -28,8 +28,12 @@ METHYLATION_CONTEXTS = ('CG', 'CHG', 'CHH')
 HISTONE_MARKS = ('H3K4me3', 'H3K36me3', 'H3K27me3', 'H3K9me2', 'H1')
 GENARK = 'https://hgdownload.soe.ucsc.edu/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1'
 GRAPH = 'arabidopsis-tair10-minigraph'
-# the plugin resolves walksUri and coarse.uri against the page, not the config
+# the coarse tier, under the name build_arabidopsis_pangenome.sh writes and the
+# hosted copy has
+TIER = f'{GRAPH}.joined.fold10000'
+# the plugin resolves walksUri against the page, not the config
 HOSTED_GRAPH = f'https://jbrowse.org/demos/arabidopsis_pangenome/{GRAPH}'
+HOSTED_TIER = f'https://jbrowse.org/demos/arabidopsis_pangenome/{TIER}'
 PANSN = {'assemblyNameToPanSN': {'TAIR10': 'TAIR10'}}
 # the portal's gene annotation of 85-3 is named after its corrected assembly
 GENE_FILE_ID = {'22001': '22001f'}
@@ -161,7 +165,7 @@ def graph_tracks(names):
             'adapter': {
                 'type': 'GfaTabixAdapter',
                 'walksUri': f'{HOSTED_GRAPH}.TAIR10',
-                'coarse': {'uri': f'{HOSTED_GRAPH}.fold10000', 'format': 2, 'aboveBpPerPx': 1000},
+                'coarse': {'uri': HOSTED_TIER, 'format': 2, 'aboveBpPerPx': 1000},
                 'assemblyNameToPanSN': {'TAIR10': 'TAIR10#1'},
             },
             'displays': [
@@ -176,7 +180,15 @@ def graph_tracks(names):
             'trackId': 'arabidopsis_minigraph_tier',
             'name': '1001G+ minigraph pangenome: variants under 10 kb folded (coarse tier)',
             'assemblyNames': ['TAIR10'],
-            'adapter': {'type': 'GfaTabixAdapter', 'uri': f'{GRAPH}.fold10000', 'format': 2, **PANSN},
+            'adapter': {
+                'type': 'GfaTabixAdapter',
+                'uri': TIER,
+                'format': 2,
+                # the tier as its own coarse graph, or the plugin takes it for
+                # a full one and refuses a window over 5 Mb
+                'coarse': {'uri': TIER, 'format': 2, 'aboveBpPerPx': 0},
+                **PANSN,
+            },
             'displays': graph_displays('arabidopsis_minigraph_tier'),
         },
         {

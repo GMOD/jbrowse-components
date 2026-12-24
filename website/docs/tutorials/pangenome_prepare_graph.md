@@ -668,10 +668,12 @@ gfa-to-tabix build hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc --assembly hg38
 ```
 
 To rebuild the coarse tier alone, at another threshold, run
-[`gfa-to-tabix fold`](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/subcommands.md#fold):
+[`gfa-to-tabix fold`](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/subcommands.md#fold).
+`--drop-n-skips` leaves out links across assembly gaps, as `build` does; the
+track would draw them as deletions:
 
 ```bash
-gfa-to-tabix fold hprc-v2.1-mc-grch38.sv.gfa.gz --below 10000 -o hprc.fold10000
+gfa-to-tabix fold hprc-v2.1-mc-grch38.sv.gfa.gz --below 10000 --drop-n-skips -o hprc.fold10000
 ```
 
 ## See also

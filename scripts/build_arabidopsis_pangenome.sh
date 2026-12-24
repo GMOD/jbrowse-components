@@ -12,7 +12,7 @@
 # Requires: curl, unzip, awk (gawk), sort, gzip, python3, samtools, minimap2, minigraph,
 #           gfatools, bgzip and tabix, bedGraphToBigWig, the NCBI `datasets`
 #           CLI, and SyRI (`syri` on the PATH, or Docker, which runs the
-#           biocontainers image), node (npx) and gfa-to-tabix 6.2.0
+#           biocontainers image), node (npx) and gfa-to-tabix 6.4.1
 #           or later, and syri2jbrowse
 #           (pip install git+https://github.com/cmdcolin/syri2jbrowse)
 # Usage:    bash build_arabidopsis_pangenome.sh [outdir]
@@ -233,8 +233,8 @@ if [ ! -s "$GRAPH.bubbles.bed.gz" ]; then
   gzip -dc "$GRAPH.rgfa.gz" | gfatools bubble - | sort -k1,1 -k2,2n | bgzip >"$GRAPH.bubbles.bed.gz"
 fi
 [ -f "$GRAPH.bubbles.bed.gz.csi" ] || tabix -f -C -p bed "$GRAPH.bubbles.bed.gz"
-[ -s "$GRAPH.fold10000.graph.bed.gz" ] ||
-  gfa-to-tabix fold "$GRAPH.rgfa.gz" --below 10000 --layout anchored --drop-n-skips -o "$GRAPH.fold10000"
+[ -s "$GRAPH.joined.fold10000.graph.bed.gz" ] ||
+  gfa-to-tabix fold "$GRAPH.rgfa.gz" --below 10000 --layout anchored --drop-n-skips -o "$GRAPH.joined.fold10000"
 PANSN_FASTAS=()
 for fa in "${FASTAS[@]}"; do PANSN_FASTAS+=("$(basename "$fa")"); done
 CALLS=()

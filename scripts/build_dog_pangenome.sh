@@ -34,7 +34,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix
+#           gfatools, gfa-to-tabix 6.4.1 or later
 # Usage:    bash scripts/build_dog_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_dog_pangenome.sh /mnt/sdb/dog
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops

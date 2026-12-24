@@ -12,7 +12,7 @@
 # sample can be diploid. Its FASTA paths are absolute; each one's directory is
 # bound into the container at the same path.
 #
-# Requires: apptainer, gfa-to-tabix 5.3.0, GNU time (/usr/bin/time),
+# Requires: apptainer, gfa-to-tabix 6.4.1, GNU time (/usr/bin/time),
 #           coreutils, gzip, xargs, curl, what build_vcfwave_bounded.sh
 #           requires; systemd-run --user is used to cap memory where it works
 # Usage:    bash scripts/build_minigraph_cactus.sh NAME REF SEQFILE "REF_CONTIGS" [MEM_GB] [CORES]
@@ -25,6 +25,10 @@
 #           CACTUS_CONSOLIDATED=  a cactus_consolidated binary bound over the
 #                                 image's whenever cactus resumes its job store
 #           CONSOLIDATED_FIRST=1  binds it from the first attempt too
+#           TIER_LIST=...         large changes the graph has no link for, which
+#                                 the coarse tier adds (gfa-to-tabix fold
+#                                 --add): one of gfa-to-tabix's
+#                                 scripts/coarse-tier-lists
 #           WAVE=0                stops before vcfwave
 #           VCFWAVE=              the vcfwave bound over the image's (default:
 #                                 build_vcfwave_bounded.sh's, which bounds the
@@ -57,6 +61,15 @@ set -euo pipefail
 NAME=$1 REF=$2 SEQFILE=$(realpath "$3")
 read -ra REF_CONTIGS <<<"$4"
 MEM_GB=${5:-90} CORES=${6:-20}
+TIER_ADD=()
+if [ -n "${TIER_LIST:-}" ]; then
+  [ -s "$TIER_LIST" ] || {
+    echo "error: TIER_LIST names no file: $TIER_LIST" >&2
+    exit 1
+  }
+  TIER_LIST=$(realpath "$TIER_LIST")
+  TIER_ADD=(--add "$TIER_LIST")
+fi
 
 GFA_TO_TABIX="${GFA_TO_TABIX:-gfa-to-tabix}"
 for tool in apptainer "$GFA_TO_TABIX" python3 sha256sum gzip xargs tar curl git; do
@@ -70,8 +83,9 @@ done
   exit 1
 }
 G2T_VERSION=$("$GFA_TO_TABIX" --version)
-[ "$G2T_VERSION" = "gfa-to-tabix 5.3.0" ] || {
-  echo "error: need gfa-to-tabix 5.3.0, the hosted build's, not '$G2T_VERSION'" >&2
+# from 6.5.0 on, build writes a coarse tier itself, without TIER_LIST's changes
+[ "$G2T_VERSION" = "gfa-to-tabix 6.4.1" ] || {
+  echo "error: need gfa-to-tabix 6.4.1, which folded the hosted coarse tiers, not '$G2T_VERSION': cargo install gfa-to-tabix --version 6.4.1" >&2
   exit 1
 }
 
@@ -181,8 +195,12 @@ fi
 echo "== graph index, coarse tier and bubbles"
 [ -s "$NAME.graph.bed.gz" ] ||
   scope "${BUILD_MEM_GB:-110}G" "$GFA_TO_TABIX" build --reference "$REF" --assembly "$REF" -o "$DIR/walks/$NAME" "../out/$NAME.gfa.gz" >build.log 2>&1
-[ -s "$NAME.fold10000.graph.bed.gz" ] ||
-  "$GFA_TO_TABIX" fold --below 10000 --reference "$REF" --layout anchored --drop-n-skips --out "$NAME.fold10000" "../out/$NAME.gfa.gz" >fold10000.log 2>&1
+# a tier an earlier run folded with another version or list is folded again
+tier="$G2T_VERSION, listed changes $(cat "${TIER_LIST:-/dev/null}" | sha256sum | cut -c1-16)"
+if [ ! -s "$NAME.fold10000.graph.bed.gz" ] || [ "$(cat fold10000.made 2>/dev/null)" != "$tier" ]; then
+  "$GFA_TO_TABIX" fold --below 10000 --reference "$REF" --layout anchored --drop-n-skips "${TIER_ADD[@]}" --out "$NAME.fold10000" "../out/$NAME.gfa.gz" >fold10000.log 2>&1
+  echo "$tier" >fold10000.made
+fi
 [ -s "$NAME.bubbles.bed.gz" ] ||
   "$GFA_TO_TABIX" bubbles --snarls "../out/$NAME.raw.vcf.gz" -o "$NAME" >bubbles.log 2>&1
 cd ..

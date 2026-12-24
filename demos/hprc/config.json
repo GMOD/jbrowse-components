@@ -205,6 +205,7 @@
       "type": "GraphTrack",
       "trackId": "hprc_minigraph_segments",
       "name": "HPRC v2.1 graph (rGFA segments)",
+      "description": "Zoomed out past 1,000 bp per pixel, this draws a coarser graph. It adds 29 large inversions and 33 large deletions that haplotypes here carry and the graph itself has no link for, each confirmed by a source outside the graph. The full-resolution graph, drawn zoomed in, does not hold them.",
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "GfaTabixAdapter",

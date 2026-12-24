@@ -63,7 +63,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   [Beagle](https://faculty.washington.edu/browning/beagle/beagle.html), to
   [phase the panel](#phase-the-panels-haplotypes-around-polled)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.4.1+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
 
 ```bash
 # Debian/Ubuntu
@@ -72,11 +72,11 @@ sudo apt install tabix minimap2 samtools bcftools pigz
 conda install -c bioconda -c conda-forge htslib vg vcfbub gfatools minimap2 \
   samtools liftoff agc bcftools beagle pigz
 # any platform
-# gfa-to-tabix 5.3.0 or later
+# gfa-to-tabix 6.4.1 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,vg,vcfbub,gfatools,gfa-to-tabix@6.4.1+,minimap2,samtools,liftoff,agc,bcftools,beagle,pigz -->
 
 ## The data
 

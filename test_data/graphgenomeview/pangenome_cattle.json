@@ -144,6 +144,11 @@
         "type": "GfaTabixAdapter",
         "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000",
         "format": 2,
+        "coarse": {
+          "uri": "https://jbrowse.org/demos/bovine_pangenome/bovine-arsucd12-minigraph.joined.fold10000",
+          "format": 2,
+          "aboveBpPerPx": 0
+        },
         "assemblyNameToPanSN": {
           "bosTau9": "bosTau9"
         }
