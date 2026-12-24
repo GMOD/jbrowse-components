@@ -130,7 +130,9 @@ export function assembliesNotFoundMessage(
   assemblyManager: { has: (name: string) => boolean },
   assemblyNames: string[],
 ) {
-  const missing = assemblyNames.filter(name => !assemblyManager.has(name))
+  const missing = [...new Set(assemblyNames)].filter(
+    name => !assemblyManager.has(name),
+  )
   return missing.length > 0
     ? `Assemblies ${missing.join(',')} not found`
     : undefined

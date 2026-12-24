@@ -44,6 +44,7 @@ async function setup({ vviewReversed = false } = {}) {
       ],
     },
   })) as any
+  session.addAssemblyConf(sequenceAssembly('volvox', { ctgA: 1000 }))
   return session.views[0]
 }
 

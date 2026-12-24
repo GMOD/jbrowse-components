@@ -144,7 +144,12 @@ test('an assembly the manager cannot resolve is not a failure of its own', () =>
 test('the names the session has no assembly for are listed', () => {
   const manager = { has: (name: string) => name === 'volvox' }
   expect(
-    assembliesNotFoundMessage(manager, ['volvox', 'volvix', 'volvux']),
+    assembliesNotFoundMessage(manager, [
+      'volvix',
+      'volvox',
+      'volvix',
+      'volvux',
+    ]),
   ).toBe('Assemblies volvix,volvux not found')
   expect(assembliesNotFoundMessage(manager, ['volvox'])).toBeUndefined()
 })
