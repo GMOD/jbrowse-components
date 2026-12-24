@@ -19,6 +19,8 @@ export interface Updater {
   disableWebInstaller: boolean
   disableDifferentialDownload: boolean
   forceDevUpdateConfig: boolean
+  allowPrerelease: boolean
+  readonly currentVersion: { prerelease: readonly (string | number)[] }
   logger: Logger | null
   on(
     event: 'update-available' | 'update-downloaded',
@@ -280,6 +282,12 @@ export function setupAutoUpdater({
   autoUpdater.forceDevUpdateConfig = Boolean(
     process.env.JBROWSE_DEV_UPDATE_CONFIG,
   )
+
+  // GitHubProvider offers an rc install other rcs and never the stable release,
+  // where an alpha or beta install is offered both
+  if (autoUpdater.currentVersion.prerelease[0] === 'rc') {
+    autoUpdater.allowPrerelease = false
+  }
 
   // ask before fetching any bytes
   autoUpdater.autoDownload = false

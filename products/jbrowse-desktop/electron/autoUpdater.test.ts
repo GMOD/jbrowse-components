@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { dialog, ipcMain, shell } from 'electron'
+import { NsisUpdater } from 'electron-updater'
 
 import {
   askAboutVersion,
@@ -73,6 +74,8 @@ function fakeUpdater(): FakeUpdater {
     disableWebInstaller: false,
     disableDifferentialDownload: false,
     forceDevUpdateConfig: false,
+    allowPrerelease: false,
+    currentVersion: { prerelease: [] },
     logger: null,
     on(...args: Subscribe) {
       const [event, listener] = args
@@ -96,6 +99,61 @@ function fakeUpdater(): FakeUpdater {
     downloadUpdate: jest.fn<Promise<string[]>, []>().mockResolvedValue([]),
     quitAndInstall: jest.fn(),
   }
+}
+
+/**
+ * electron-updater's own updater and GitHubProvider, over a releases feed that
+ * holds `tags`, newest first.
+ */
+class FeedUpdater extends NsisUpdater {
+  httpExecutor: { request: (options: { path?: string }) => Promise<string> }
+
+  constructor(version: string, tags: string[]) {
+    super(null, {
+      version,
+      name: 'JBrowse',
+      isPackaged: true,
+      userDataPath: logDir,
+      whenReady: () => Promise.resolve(),
+      onQuit: () => {},
+    })
+    this.httpExecutor = {
+      request: async ({ path = '' }) => {
+        const manifest = /\/download\/v([^/]+)\/latest.*\.yml$/.exec(path)
+        if (path.endsWith('.atom')) {
+          return `<feed>${tags
+            .map(
+              tag =>
+                `<entry><title>${tag}</title><link href="https://github.com/GMOD/jbrowse-components/releases/tag/${tag}"/></entry>`,
+            )
+            .join('')}</feed>`
+        } else if (path.endsWith('/releases/latest')) {
+          return JSON.stringify({
+            tag_name: tags.find(tag => !tag.includes('-')),
+          })
+        } else if (manifest) {
+          return `version: ${manifest[1]}\nfiles:\n  - url: a.exe\n    sha512: x\n`
+        } else {
+          throw new Error(`404 ${path}`)
+        }
+      },
+    }
+    this.setFeedURL({
+      provider: 'github',
+      owner: 'GMOD',
+      repo: 'jbrowse-components',
+    })
+  }
+}
+
+async function offered(version: string, tags: string[]) {
+  const updater = new FeedUpdater(version, tags)
+  setup(updater)
+  updater.logger = null
+  click(1)
+  const result = await updater.checkForUpdates()
+  await flush()
+  return result?.isUpdateAvailable ? result.updateInfo.version : undefined
 }
 
 const available = (isUpdateAvailable: boolean) => ({ isUpdateAvailable })
@@ -451,4 +509,25 @@ test('a second update-available while the first offer is open asks once', async 
   autoUpdater.fire('update-available', '4.3.1')
   await flush()
   expect(titles()).toEqual(['Found updates', 'Found updates'])
+})
+
+test('a release candidate is offered the stable release', async () => {
+  expect(
+    await offered('5.0.0-rc.3', ['v5.0.0', 'v5.0.0-rc.3', 'v5.0.0-rc.2']),
+  ).toBe('5.0.0')
+})
+
+test('a release candidate is not taken back to an older stable release', async () => {
+  expect(
+    await offered('5.0.0-rc.3', ['v5.0.0-rc.3', 'v5.0.0-rc.2', 'v4.3.0']),
+  ).toBeUndefined()
+})
+
+test('a beta is offered the next beta, and the stable release', async () => {
+  expect(
+    await offered('5.1.0-beta.1', ['v5.1.0-beta.2', 'v5.1.0-beta.1']),
+  ).toBe('5.1.0-beta.2')
+  expect(await offered('5.1.0-beta.1', ['v5.1.0', 'v5.1.0-beta.2'])).toBe(
+    '5.1.0',
+  )
 })

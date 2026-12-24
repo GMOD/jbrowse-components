@@ -272,9 +272,9 @@ jobs:
         working-directory: products/jbrowse-desktop
 
   # A prerelease never becomes GitHub's "latest", so publishing one reaches only
-  # beta installs: electron-updater lets a prerelease install see prereleases,
-  # and a stable install resolves its check through /releases/latest, which
-  # skips them. announce.yml skips prereleases too, so no click is needed.
+  # beta installs: electron-updater lets a beta install see betas, and a stable
+  # or rc install resolves its check through /releases/latest, which skips them.
+  # announce.yml skips prereleases too, so no click is needed.
   publishprerelease:
     name: Publish the prerelease
     needs: [createrelease, verifydesktop]
