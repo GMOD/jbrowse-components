@@ -938,3 +938,32 @@ test('--tracks on an indexed assembly says --force would drop the other tracks',
     expect(all.stdout).toContain('use --force to overwrite this assembly')
   })
 })
+
+test('--perTrack keeps the finished indexes when a later track fails, and names it', async () => {
+  await runInTmpDir(async ctx => {
+    writeGenesConfig(ctx.dir, [
+      { trackId: 'good' },
+      { trackId: 'bad', missing: true },
+    ])
+    const { error } = await runCommand(['text-index', '--perTrack', '--quiet'])
+    expect(error?.message).toMatch(/Failed to index bad: .*ENOENT/)
+    const { tracks } = readJSON(path.join(ctx.dir, 'config.json'))
+    expect(tracks[0].textSearch.adapter.uri).toBe('trix/good.ix')
+    expect(tracks[1].textSearch).toBeUndefined()
+  })
+})
+
+test('an assembly that fails to index keeps the ones finished before it', async () => {
+  await runInTmpDir(async ctx => {
+    writeGenesConfig(ctx.dir, [
+      { trackId: 'good' },
+      { trackId: 'bad', assembly: 'asm2', missing: true },
+    ])
+    const { error } = await runCommand(['text-index', '--quiet'])
+    expect(error?.message).toMatch(/Failed to index asm2: .*ENOENT/)
+    const conf = readJSON(path.join(ctx.dir, 'config.json'))
+    expect(
+      conf.aggregateTextSearchAdapters.map((a: { uri: string }) => a.uri),
+    ).toEqual(['trix/asm1.ix'])
+  })
+})
