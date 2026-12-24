@@ -302,6 +302,8 @@ export async function run(args?: string[]) {
         itemType: 'track',
         itemName: name,
         force,
+        duplicateAdvice:
+          'Pass --trackId <id> to add this one under another id, or --force to replace the existing track',
         beforeSave: () =>
           loadFiles({
             files,

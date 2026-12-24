@@ -747,7 +747,7 @@ exports[`adds tabix gff with tbi 1`] = `
 ]
 `;
 
-exports[`cannot add a track with the same track id 1`] = `"Error: Cannot add track with trackId simple, a track with that trackId already exists"`;
+exports[`cannot add a track with the same track id 1`] = `"Error: Cannot add track with trackId simple, a track with that trackId already exists. Pass --trackId <id> to add this one under another id, or --force to replace the existing track"`;
 
 exports[`fails if URL with load flag is passed 1`] = `"Error: The --load flag is used for local files only, but no local file was provided"`;
 

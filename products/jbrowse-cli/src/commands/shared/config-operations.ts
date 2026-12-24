@@ -8,12 +8,14 @@ function findAndUpdateOrAdd<I extends string, T extends Record<I, string>>({
   idField,
   force,
   itemType,
+  duplicateAdvice,
 }: {
   items: T[]
   newItem: T
   idField: I
   force: boolean
   itemType: string
+  duplicateAdvice?: string
 }) {
   const newId = newItem[idField]
   const idx = items.findIndex(item => item[idField] === newId)
@@ -27,7 +29,7 @@ function findAndUpdateOrAdd<I extends string, T extends Record<I, string>>({
       return { updatedItems, wasOverwritten: true }
     } else {
       throw new Error(
-        `Cannot add ${itemType} with ${idField} ${newId}, a ${itemType} with that ${idField} already exists`,
+        `Cannot add ${itemType} with ${idField} ${newId}, a ${itemType} with that ${idField} already exists${duplicateAdvice ? `. ${duplicateAdvice}` : ''}`,
       )
     }
   } else {
@@ -51,6 +53,7 @@ export async function upsertConfigEntry<
   itemType,
   itemName,
   force = false,
+  duplicateAdvice,
   beforeSave,
 }: {
   config: Config
@@ -62,6 +65,7 @@ export async function upsertConfigEntry<
   itemType: string
   itemName: string
   force?: boolean
+  duplicateAdvice?: string
   beforeSave?: () => Promise<void>
 }) {
   const { updatedItems, wasOverwritten } = findAndUpdateOrAdd({
@@ -70,6 +74,7 @@ export async function upsertConfigEntry<
     idField,
     force,
     itemType,
+    duplicateAdvice,
   })
   await beforeSave?.()
 
