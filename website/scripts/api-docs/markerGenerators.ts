@@ -13,6 +13,7 @@ import { writePublishedMeasurements } from '../sync-measurements.ts'
 import { writeColorChannelDocs } from './colorChannels.ts'
 import { writeAdapterBaseDocs } from './generateAdapterBaseDocs.ts'
 import { writeColorDocs } from './generateColorDocs.ts'
+import { writeConfigAllDocs } from './generateConfigAllDocs.ts'
 import { writeCrossCuttingMixinDocs } from './generateCrossCuttingMixinDocs.ts'
 import { writeDisplayFoundationDocs } from './generateDisplayFoundationDocs.ts'
 import { writeElementPhaseDocs } from './generateElementPhaseDocs.ts'
@@ -116,6 +117,7 @@ export const MARKER_GENERATORS: MarkerGenerator[] = [
   { label: 'Slot type table', write: writeSlotTypeDocs },
   { label: 'Color channel table', write: writeColorChannelDocs },
   { label: 'Shared setting tables', write: writeSharedSettingDocs },
+  { label: 'Every config setting', write: writeConfigAllDocs },
   {
     // The one generator whose source is a build script rather than TypeScript.
     // Same reason as the rest: the tutorial was restating values the script

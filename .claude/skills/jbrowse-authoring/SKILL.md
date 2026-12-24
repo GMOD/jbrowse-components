@@ -163,7 +163,11 @@ silently, and this is cheaper than a round trip through it.
 2. Then fetch that type's page for its slots:
    `https://jbrowse.org/jb2/docs/config/<lowercased type name>.md` (a few
    hundred tokens each). The index links them.
-3. `https://jbrowse.org/jb2/llms.txt` indexes the rest of the docs if you need
+3. `https://jbrowse.org/jb2/docs/config_all.md` has every setting of every type
+   and view on one line each, about 70 KB. Download it and grep it when you know
+   a setting's name but not its type, or need a full path such as
+   `coverage.encoding.y.scale.domainMax`.
+4. `https://jbrowse.org/jb2/llms.txt` indexes the rest of the docs if you need
    concepts rather than slots.
 
 ## Plotting a file's fields

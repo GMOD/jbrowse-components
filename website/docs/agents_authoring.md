@@ -173,6 +173,8 @@ has the whole gate, including the checks after the wait.
   Markdown.
 - `https://jbrowse.org/jb2/docs/config/<type>.md`, the type name lowercased,
   lists one type's slots. [](/docs/config) indexes them.
+- [config_all.md](https://jbrowse.org/jb2/docs/config_all.md) has every setting
+  of every type and view on one line each, for a text search.
 - [](/docs/config_guides/grammar) tables which displays take `encoding`,
   `facet`, `rows` and `filter`.
 - [](/docs/config_guides/file_types) picks an adapter from a file.
