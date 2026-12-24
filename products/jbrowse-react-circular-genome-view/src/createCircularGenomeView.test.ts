@@ -1,5 +1,5 @@
 import Plugin from '@jbrowse/core/Plugin'
-import { readConfObject } from '@jbrowse/core/configuration'
+import { readConfObject, setConf } from '@jbrowse/core/configuration'
 import { extendViewType } from '@jbrowse/core/pluggableElementTypes'
 import { suppressTeardownNoise } from '@jbrowse/display-test-utils'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -153,41 +153,47 @@ test('update({ tracks }) opens what it names and closes what it omits', async ()
   controller.destroy()
 })
 
+const oneFeature = [{ refName: 'ctgA', uniqueId: 'f', start: 1, end: 5 }]
+
+function withFeatures(trackId: string) {
+  return {
+    ...variantTrack(trackId),
+    adapter: { type: 'FromConfigAdapter', features: oneFeature },
+  }
+}
+
 test.each(['at build', 'later'])(
-  'a track stated %s, restated with other features under its id is replaced in its place',
+  'a track stated %s, restated with other features under its id, refetches where it is and keeps the edits made to it',
   async when => {
     const tracks = [variantTrack('t1'), variantTrack('t2')]
     const controller = createCircularGenomeView(document.createElement('div'), {
       assembly,
       tracks: when === 'later' ? [] : tracks,
     })
-    const { session } = await controller.whenReady()
+    const state = await controller.whenReady()
+    const { session } = state
+    session.view.setWidth(800)
     await controller.update({ tracks })
-    const [first, second] = session.view.tracks
-    const features = [{ refName: 'ctgA', uniqueId: 'f', start: 1, end: 5 }]
+    const shown = [...session.view.tracks]
+    const call = jest.spyOn(state.rpcManager, 'call')
+    const fetchedWith = (text: string) =>
+      call.mock.calls.filter(args => JSON.stringify(args[2]).includes(text))
+    await waitFor(() => {
+      expect(fetchedWith('"FromConfigAdapter"').length).toBeGreaterThan(0)
+    })
+    expect(fetchedWith('"uniqueId":"f"')).toHaveLength(0)
+    setConf(shown[0]!.configuration, 'name', 'Edited')
 
     await controller.update({
-      tracks: [
-        {
-          ...variantTrack('t1'),
-          adapter: { type: 'FromConfigAdapter', features },
-        },
-        variantTrack('t2'),
-      ],
+      tracks: [withFeatures('t1'), variantTrack('t2')],
     })
 
-    expect(session.view.tracks.map(t => t.configuration.trackId)).toEqual([
-      't1',
-      't2',
-    ])
-    expect(session.view.tracks[0]).not.toBe(first)
-    expect(session.view.tracks[1]).toBe(second)
-    expect(
-      readConfObject(session.view.tracks[0]!.configuration, [
-        'adapter',
-        'features',
-      ]),
-    ).toEqual(features)
+    expect(session.view.tracks[0]).toBe(shown[0])
+    expect(session.view.tracks[1]).toBe(shown[1])
+    expect(readConfObject(shown[0]!.configuration, 'name')).toBe('Edited')
+    await waitFor(() => {
+      expect(fetchedWith('"uniqueId":"f"').length).toBeGreaterThan(0)
+    })
     controller.destroy()
   },
 )

@@ -67,7 +67,7 @@ function sessionWithShorthandAdapter() {
       getTrackById: () => undefined,
       addSessionTrackConf: () => {},
       deleteTrackConf: () => {},
-      restoreTrackConf: () => {},
+      savePendingTrackEdits: () => {},
       trackBaseById: () => undefined,
       get sessionTracks() {
         return []
