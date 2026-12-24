@@ -510,11 +510,12 @@ function specsReading(file: string, owners: Map<string, string>) {
         ? byName
         : naming(base.split('.')[0]!),
   )
-  for (const module of reached) {
-    const needle = `'./${path.basename(module)}'`
-    for (const [rel, text] of sources) {
-      if (text.includes(needle)) {
+  const queue = [...reached]
+  for (let module = queue.pop(); module; module = queue.pop()) {
+    for (const rel of naming(`'./${path.basename(module)}'`)) {
+      if (!reached.has(rel)) {
         reached.add(rel)
+        queue.push(rel)
       }
     }
   }
