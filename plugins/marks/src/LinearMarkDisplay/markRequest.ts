@@ -568,26 +568,24 @@ function rowsOf(request: PathRequest, i: number) {
 /**
  * The bp a region's fetch reads past each end so the rows it loads average
  * whole `window` frames: the widest frame any drawn line spans in the rows the
- * region holds, which the worker measures as the gap the line breaks at. Both
- * sides of the frame go on each end, room for a stretch sparser than the median
- * row it measures. 0 where the region holds no rows made by the steps the line
- * runs now, and for a line writing its own `gapBp`.
+ * region holds, which the worker measures. Both sides of the frame go on each
+ * end, room for a stretch sparser than the median row it measures. 0 where the
+ * region holds no rows made by the steps the line runs now.
  */
 export function windowPadBp(
   request: PathRequest,
   visible: readonly boolean[],
-  held: { layers: readonly { gapBp?: number }[]; request?: PathRequest },
+  held: { layers: readonly { frameBp?: number }[]; request?: PathRequest },
 ) {
   let pad = 0
   for (const [i, layer] of request.layers.entries()) {
     if (
       visible[i] &&
       layer.path &&
-      layer.path.gapBp === undefined &&
       held.request &&
       compareStructural(rowsOf(held.request, i), rowsOf(request, i))
     ) {
-      pad = Math.max(pad, held.layers[i]?.gapBp ?? 0)
+      pad = Math.max(pad, held.layers[i]?.frameBp ?? 0)
     }
   }
   return Math.ceil(pad)

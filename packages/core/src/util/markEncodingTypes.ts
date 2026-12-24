@@ -460,9 +460,16 @@ export interface EncodedChannels {
   series?: Uint32Array
   /**
    * The stretch in bp past which a path breaks, from the request's
-   * {@link PathSpec}. Absent, a series is one run.
+   * {@link PathSpec}: one for all, or one per series, by its number in
+   * `series`. Absent, a series is one run.
    */
-  gapBp?: number
+  gapBp?: number | Float64Array
+  /**
+   * The bases a `window` step's frame spans at the median row, for a layer
+   * whose request names a {@link PathSpec}: how far past a span a fetch reads
+   * for the rows inside it to average whole frames.
+   */
+  frameBp?: number
   /**
    * Each feature's `text` channel as text, `''` where the field holds
    * nothing; a list joins its members with commas. Strings, so the lane is
@@ -530,8 +537,9 @@ export interface LayerRequest {
  * A path's series, as Vega-Lite draws a line: one per row and, within a row,
  * one per distinct value of `by`, a categorical color's field, each in start
  * order. `gapBp` breaks a series where the next instance's middle lies further
- * on than that; absent, a `window` step among the layer's steps sets it to the
- * bases a frame spans at the median row, and with none a series is one run.
+ * on than that; absent, a `window` step among the layer's steps breaks each
+ * series where its rows leave a stretch their frame cannot reach across and
+ * their own spacing does not explain, and with none a series is one run.
  */
 export interface PathSpec {
   by?: FieldRef

@@ -1582,6 +1582,7 @@ export function encodedChannelTransferables(c: EncodedChannels) {
     c.y,
     c.row,
     c.series,
+    typeof c.gapBp === 'number' ? undefined : c.gapBp,
     typeof c.color === 'number' ? undefined : c.color,
     c.colorValue,
     c.colorKey,

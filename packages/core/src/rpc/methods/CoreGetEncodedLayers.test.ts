@@ -392,6 +392,27 @@ test("a layer's own transform runs after the shared one, and the other layer see
   expect([...layers[1]!.y!]).toEqual([10, 40, 25])
 })
 
+test('a smoothed line answers where each series breaks and the bases its frame spans', async () => {
+  const layer = await run({
+    layers: [
+      {
+        encoding: { y: 'mean' },
+        lanes: ['y', 'series'],
+        transform: [
+          {
+            type: 'window',
+            frame: [-1, 1],
+            ops: [{ op: 'mean', field: 'score', as: 'mean' }],
+          },
+        ],
+        path: {},
+      },
+    ],
+  })
+  expect(layer.gapBp).toEqual(Float64Array.of(200))
+  expect(layer.frameBp).toBe(200)
+})
+
 test('a feature far longer than the region bins only where the region was fetched', async () => {
   const gene = new SimpleFeature({
     uniqueId: 'gene',

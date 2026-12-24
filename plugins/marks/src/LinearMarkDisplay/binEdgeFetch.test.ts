@@ -299,7 +299,7 @@ const lineLayer = {
   x2: new Uint32Array(),
   yMin: Infinity,
   yMax: -Infinity,
-  gapBp: 700,
+  frameBp: 700,
 }
 
 test('a window reads past the span it loads by the frame the held rows measured', async () => {
@@ -315,6 +315,20 @@ test('a window reads past the span it loads by the frame the held rows measured'
     })
   })
   // the displayed region bounds the read
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 2_600, end: 9_500 })
+})
+
+test('a window under a line writing its own gapBp reads past by its frame too', async () => {
+  const { display, mockRpcCall } = await setup([
+    { ...SMOOTHED[0], mark: { ...SMOOTHED[0]!.mark, gapBp: 20_000 } },
+  ])
+  display.setRpcData(0, { layers: [lineLayer] }, REGION)
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
+  })
   expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 2_600, end: 9_500 })
 })
 
@@ -366,7 +380,7 @@ test('a smoothed line hidden at this zoom pads no read', async () => {
     ...RAW_MARKS,
     { ...SMOOTHED[0], minBpPerPx: 1000 },
   ])
-  const { gapBp, ...barLayer } = lineLayer
+  const { frameBp, ...barLayer } = lineLayer
   display.setRpcData(0, { layers: [barLayer, lineLayer] }, REGION)
 
   display.fetchNeeded(NEEDED)
@@ -381,7 +395,7 @@ test('a region off screen pads no other region its window read', async () => {
   const other = { ...REGION, refName: 'ctgB' }
   const { display, mockRpcCall } = await setup(SMOOTHED, [REGION, other])
   display.setRpcData(0, { layers: [lineLayer] }, REGION)
-  display.setRpcData(1, { layers: [{ ...lineLayer, gapBp: 3_000 }] }, other)
+  display.setRpcData(1, { layers: [{ ...lineLayer, frameBp: 3_000 }] }, other)
 
   display.fetchNeeded(NEEDED)
 
@@ -400,7 +414,7 @@ test('a zoom that rebins another mark keeps the pad of a line over raw rows', as
     },
     ...SMOOTHED,
   ])
-  const { gapBp, ...barLayer } = lineLayer
+  const { frameBp, ...barLayer } = lineLayer
   display.setRpcData(0, { layers: [barLayer, lineLayer] }, REGION)
   view.zoomTo(1)
   expect(display.isCacheValid(0)).toBe(false)
@@ -427,7 +441,7 @@ test.each([
   }
   expect(
     windowPadBp({ ...held, ...change }, [true], {
-      layers: [{ gapBp: 700 }],
+      layers: [{ frameBp: 700 }],
       request: held,
     }),
   ).toBe(pad)

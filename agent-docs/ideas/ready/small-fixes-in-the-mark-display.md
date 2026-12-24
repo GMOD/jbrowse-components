@@ -7,15 +7,6 @@ description: "Mark display faults left by the 2026-12-24 review: bins of two wid
 
 Each was reproduced with a probe on 2026-12-24 and left for the reason given.
 
-## A smoothed line breaks where its data does not
-
-Behind a `window` with `frame: [-1, 1]` and no `gapBp`, 77 of 499 segments of an
-irregularly spaced series were missing, 11 under `[-2, 2]` and none at the
-default. `frameSpanBp` (`pathSeries.ts`) breaks past the median span of the
-frame, which a frame of three rows passes often. Measuring the break over at
-least the default 21 rows fixes it; the median rule is documented, so check a
-sparse track's picture first.
-
 ## Save track data drops a bigWig record on a filter's cut
 
 `score >= 0.7` drew 9,786 records and saved 9,771, since the plot tests a float32

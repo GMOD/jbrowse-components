@@ -85,7 +85,7 @@ export async function executeGetEncodedLayers({
   const lanesOf = (lanes: readonly LaneName[]) =>
     rootedJunctions.length > 0 ? [...lanes, 'source' as const] : lanes
   const layers = requested.map((request, i) => {
-    const { table, row, series, gapBp } = layered[i]!
+    const { table, row, series, gapBp, frameBp } = layered[i]!
     const encoded = encodeFeatures(
       table,
       { ...request.encoding, row, series },
@@ -101,7 +101,11 @@ export async function executeGetEncodedLayers({
         }),
       },
     )
-    return gapBp === undefined ? encoded : { ...encoded, gapBp }
+    return {
+      ...encoded,
+      ...(gapBp === undefined ? {} : { gapBp }),
+      ...(frameBp === undefined ? {} : { frameBp }),
+    }
   })
   const result: EncodedLayersResult = {
     layers,

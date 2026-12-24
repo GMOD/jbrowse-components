@@ -33,7 +33,7 @@ const params: LineParams = {
 
 function channels(
   rows: { x: number; x2: number; y: number; row?: number; color?: number }[],
-  gapBp?: number,
+  gapBp?: LineChannels['gapBp'],
 ): LineChannels {
   return {
     x: Uint32Array.from(rows, r => r.x),
@@ -131,6 +131,24 @@ test('the linear record links each instance to the previous one on its row withi
     ]),
   ) as ArrayBuffer
   expect(u32(joined, words, 1, center.INSTANCE_OFFSET_U32.prevX)).toBe(10)
+})
+
+test('a gap per series breaks each at its own', () => {
+  const rows = [0, 30, 60].map(x => ({ x, x2: x + 10, y: 2 }))
+  const buf = lineCenterMark.pass.pack({
+    ...channels([...rows, ...rows], [20, 40]),
+    series: Uint32Array.of(0, 0, 0, 1, 1, 1),
+  }) as ArrayBuffer
+  expect(
+    Array.from({ length: 6 }, (_, i) =>
+      u32(
+        buf,
+        center.INSTANCE_STRIDE_WORDS,
+        i,
+        center.INSTANCE_OFFSET_U32.prevX,
+      ),
+    ),
+  ).toEqual([NO_PREV_X, NO_PREV_X, NO_PREV_X, NO_PREV_X, 0, 30])
 })
 
 // The second series lies wholly past the first, where no position rule could
