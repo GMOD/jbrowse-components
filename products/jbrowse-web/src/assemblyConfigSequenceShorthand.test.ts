@@ -190,7 +190,7 @@ test('an assembly, alias or cytoband key nothing declares is named, and the geno
   const location = { uri: 'a.txt' }
 
   load({ refNameAlias: location })
-  load({ refNameAliases: { adpater: { type: 'RefNameAliasAdapter' } } })
+  load({ refNameAliases: { adapterConfig: { type: 'RefNameAliasAdapter' } } })
   load({ refNameAliases: { type: 'RefNameAliasAdapter', location } })
   load({ cytobands: { cytobandLocation: location } })
   const lines = warn.mock.calls.map(([line]) => String(line))
@@ -203,7 +203,7 @@ test('an assembly, alias or cytoband key nothing declares is named, and the geno
 
   expect(lines).toEqual([
     'BaseAssembly "a" does not declare refNameAlias: loading without it',
-    'RefNameAliases does not declare adpater: loading without it',
+    'RefNameAliases does not declare adapterConfig: loading without it',
     'RefNameAliases does not declare type and location: loading without it',
     'Cytoband does not declare cytobandLocation: loading without it',
   ])
