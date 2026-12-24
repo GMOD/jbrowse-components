@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# The command of tutorials/embed_linear_genome_view.md, on the page it has the
-# reader save
+# The commands of tutorials/embed_linear_genome_view.md: the server on the page it
+# has the reader save, the name index on volvox's genes, and the React install
 
 check_page() {
   stop_npx_serve
@@ -21,4 +21,22 @@ check_page() {
   done <urls
   curl -fsSL "$(grep unpkg urls)" -o bundle.js
   grep -c JBrowseReactLinearGenomeView bundle.js
+}
+
+check_text_index() {
+  local ext
+  for ext in gz gz.tbi; do
+    curl -fsSL "https://jbrowse.org/code/jb2/main/test_data/volvox/volvox.sort.gff3.$ext" -o "genes.gff3.$ext"
+  done
+  run_fence 'text-index --file genes.gff3.gz'
+  # the path the page's track names, with hits on its trackId
+  grep -q '^eden .*|"genes"|' trix/genes.gff3.gz.ix
+  [ -s trix/genes.gff3.gz.ixx ]
+}
+
+check_react_install() {
+  npm init -y >/dev/null
+  run_fence 'npm install @jbrowse/react-linear-genome-view2@next'
+  [ -s node_modules/@jbrowse/react-linear-genome-view2/package.json ]
+  grep -q '"version": "19\|"version": "[2-9][0-9]' node_modules/react/package.json
 }

@@ -103,9 +103,10 @@ The browser fetches each file itself, so each must be reachable and indexed:
 - A relative `uri` such as `uri: 'sample.bam'` resolves against the page, so
   with `npx serve -S .` a file beside `index.html` loads. Use a full URL for a
   file hosted elsewhere.
-- A BAM, CRAM, VCF or GFF is indexed (`.bai`, `.crai`, `.tbi`, `.csi`) with the
-  index beside the file under the same name plus its suffix. A VCF or GFF is
-  bgzipped; a FASTA has its `.fai`, and a bgzipped one its `.gzi`.
+- A BAM, CRAM, VCF or GFF is indexed (`.bai`, `.crai`, `.tbi`) with the index
+  beside the file under the same name plus its suffix. A `.csi` index also needs
+  `csi: true` beside `uri`. A VCF or GFF is bgzipped; a FASTA has its `.fai`,
+  and a bgzipped one its `.gzi`.
 - A file on another origin needs CORS headers allowing the page's origin and
   `Range` requests, because the browser reads slices.
 - Sequence names in tracks match the assembly's, or the assembly's
@@ -169,11 +170,33 @@ const view = {
 
 - JBrowse looks for each index next to its data file. Add `index` beside `uri`
   for one kept elsewhere.
-- `textSearch` lets a visitor type a gene name into the location box. Build your
-  own index with
-  [`jbrowse text-index`](/docs/quickstart_web#indexing-feature-names-for-searching).
+- `textSearch` lets a visitor type a gene name into the location box. To index
+  the gene names in your own file:
+
+```bash
+# --fileId is the track's trackId, so a search opens that track
+npx @jbrowse/cli@next text-index --file genes.gff3.gz --fileId genes --out .
+```
+
+The track then names the index:
+
+```js
+const tracks = [
+  {
+    trackId: 'genes',
+    uri: 'genes.gff3.gz',
+    textSearch: { adapter: { uri: 'trix/genes.gff3.gz.ix' } },
+  },
+]
+```
 
 ## Use the component in a React app
+
+Install the package in an app on React 19 or newer:
+
+```bash
+npm install @jbrowse/react-linear-genome-view2@next
+```
 
 In a React app, pass the same `assembly`, `tracks`, and `view` as props:
 
@@ -191,22 +214,28 @@ view state as a hook.
 
 Both destroy the view when the component unmounts, and a changed React `key`
 swaps in a new one. The hook returns `undefined` until it has built the view, so
-render nothing until then. It takes the view's fields, such as `location`, at
-the top level:
+render nothing until then. It takes the same options:
 
-```js
+```jsx
 import {
   useCreateViewState,
   JBrowseLinearGenomeView,
 } from '@jbrowse/react-linear-genome-view2'
 
 function GenomeBrowser() {
-  const state = useCreateViewState({
-    assembly,
-    tracks,
-    location: '17:43,091,000..43,095,500',
-  })
-  return state ? <JBrowseLinearGenomeView viewState={state} /> : null
+  const state = useCreateViewState({ assembly, tracks, view })
+  return state ? (
+    <>
+      <button
+        onClick={() =>
+          state.session.view.navToLocString('17:43,094,500..43,095,000')
+        }
+      >
+        Start of the exon
+      </button>
+      <JBrowseLinearGenomeView viewState={state} />
+    </>
+  ) : null
 }
 ```
 
