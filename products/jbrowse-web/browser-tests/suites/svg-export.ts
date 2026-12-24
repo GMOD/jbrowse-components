@@ -304,7 +304,8 @@ const suite: TestSuite = {
               type: 'LinearGenomeView',
               assembly: 'volvox',
               loc: 'ctgA:1201-1350',
-              tracks: ['gff3tabix_genes'],
+              // tall enough that every gene's row holds a letter
+              tracks: [{ trackId: 'gff3tabix_genes', height: 400 }],
             },
           ],
         })
@@ -344,7 +345,10 @@ const suite: TestSuite = {
               type: 'LinearGenomeView',
               assembly: 'volvox',
               loc: 'ctgA:1201-1350',
-              tracks: ['gff3tabix_genes_contigA_alias'],
+              // tall enough that every gene's row holds a letter
+              tracks: [
+                { trackId: 'gff3tabix_genes_contigA_alias', height: 400 },
+              ],
             },
           ],
         })

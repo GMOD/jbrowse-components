@@ -108,10 +108,12 @@ async function arcCounts(page: Page) {
     let drawnAcross = 0
     for (const byRegion of display.themed.arcFeedsByGroup.values()) {
       for (const [region, feed] of byRegion) {
-        for (let i = 0; i < feed.links.count; i++) {
-          const far = feed.links.x2Region[i]!
-          if (far !== region && far < 0xfffffffe) {
-            drawnAcross++
+        for (const { count, x2Region } of [feed.links, feed.crossLinks]) {
+          for (let i = 0; i < count; i++) {
+            const far = x2Region[i]!
+            if (far !== region && far < 0xfffffffe) {
+              drawnAcross++
+            }
           }
         }
       }
