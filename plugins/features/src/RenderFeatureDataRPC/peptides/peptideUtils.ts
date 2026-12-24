@@ -14,6 +14,7 @@ import {
 } from '@jbrowse/core/util/translateTranscript'
 
 import { peptideTargets } from '../glyphs/findGlyph.ts'
+import { uncutAtOrigin } from './uncutAtOrigin.ts'
 
 import type { DisplayConfig } from '../renderConfig.ts'
 import type { PeptideData } from '../types.ts'
@@ -43,6 +44,26 @@ interface BpRange {
   end: number
 }
 
+// `length` is set on a transcript crossing the origin of a circular sequence
+// that long, whose end is past it.
+interface PeptideSource {
+  transcript: Feature
+  length?: number
+}
+
+// The stretches of the sequence under `range`, each beside the position it takes
+// in the buffer, a range past the origin going round to the sequence's start.
+function stretchesOnSequence({ start, end }: BpRange, length = Infinity) {
+  return [
+    { at: start, start, end: Math.min(end, length) },
+    {
+      at: Math.max(start, length),
+      start: Math.max(start, length) - length,
+      end: end - length,
+    },
+  ].filter(s => s.start < s.end)
+}
+
 function mergeSequenceRanges(ranges: BpRange[]) {
   const merged = mergeIntervals(ranges, MERGE_GAP_BP / 2)
   const gapBefore = (i: number) => merged[i]!.start - merged[i - 1]!.end
@@ -69,18 +90,21 @@ async function fetchCodingSequenceBuffer(
   ranges: BpRange[],
   bufferStart: number,
   bufferEnd: number,
+  length: number | undefined,
 ) {
   const baseRegion = props.regions[0]!
   const slot = createStatusFanOut(props.statusCallback)
   const fetched = await Promise.all(
-    ranges.map(async range => ({
-      start: range.start,
-      seq: await fetchSequence(
-        pluginManager,
-        { ...props, statusCallback: slot() },
-        { ...baseRegion, ...range },
-      ),
-    })),
+    ranges
+      .flatMap(range => stretchesOnSequence(range, length))
+      .map(async ({ at, start, end }) => ({
+        start: at,
+        seq: await fetchSequence(
+          pluginManager,
+          { ...props, statusCallback: slot() },
+          { ...baseRegion, start, end },
+        ),
+      })),
   )
   const pieces: string[] = []
   let cursor = bufferStart
@@ -130,12 +154,14 @@ export function processTranscriptFromSeq(
   seq: string,
   transcript: Feature,
   assemblyGeneticCodeId?: number,
+  circularLength?: number,
 ): PeptideData | undefined {
   try {
     const translation = translateTranscript({
       transcript,
       seq,
       assemblyGeneticCodeId,
+      circularLength,
     })
     if (!translation) {
       return undefined
@@ -161,7 +187,7 @@ export function processTranscriptFromSeq(
 // bounds ride along because `transcriptTranslExcept` is relative to them.
 function translationKey(
   scope: string,
-  transcript: Feature,
+  { transcript, length }: PeptideSource,
   assemblyGeneticCodeId?: number,
 ) {
   return JSON.stringify([
@@ -170,7 +196,7 @@ function translationKey(
     transcript.get('end'),
     transcript.get('strand'),
     transcriptGeneticCodeId(transcript, assemblyGeneticCodeId),
-    transcriptTranslExcept(transcript),
+    transcriptTranslExcept(transcript, length),
     lacksStartCodon(transcript),
     transcriptCDS(transcript),
   ])
@@ -183,9 +209,10 @@ function translationKey(
 async function translate(
   pluginManager: PluginManager,
   props: PeptideFetchProps,
-  transcripts: Feature[],
+  sources: PeptideSource[],
   assemblyGeneticCodeId?: number,
 ) {
+  const transcripts = sources.map(s => s.transcript)
   const bulkStart = Math.max(
     0,
     Math.min(...transcripts.map(t => t.get('start'))),
@@ -197,9 +224,10 @@ async function translate(
     mergeSequenceRanges(transcripts.flatMap(t => transcriptCDS(t))),
     bulkStart,
     bulkEnd,
+    sources.find(s => s.length !== undefined)?.length,
   )
   checkAbortSignal(props.signal)
-  return transcripts.map(transcript =>
+  return sources.map(({ transcript, length }) =>
     wholeSeq === undefined
       ? undefined
       : processTranscriptFromSeq(
@@ -209,6 +237,7 @@ async function translate(
           ),
           transcript,
           assemblyGeneticCodeId,
+          length,
         ),
   )
 }
@@ -229,10 +258,18 @@ export async function fetchPeptideData(
   const keyed = [...features.values()]
     .flatMap(f => peptideTargets(f, config))
     .filter(transcript => !isTransSpliced(transcript))
-    .map(transcript => ({
-      transcript,
-      key: translationKey(scope, transcript, assemblyGeneticCodeId),
-    }))
+    .map(target => {
+      const uncut = uncutAtOrigin(target)
+      const source = {
+        transcript: uncut?.feature ?? target,
+        length: uncut?.length,
+      }
+      return {
+        id: target.id(),
+        source,
+        key: translationKey(scope, source, assemblyGeneticCodeId),
+      }
+    })
   // Hits are read before anything is written, so a call translating more than
   // the cache holds cannot evict its own hits.
   const byKey = new Map<string, PeptideData>()
@@ -242,13 +279,18 @@ export async function fetchPeptideData(
       byKey.set(key, hit)
     }
   }
-  const missing = keyed.filter(({ key }) => !byKey.has(key))
+  // both pieces of a transcript cut at an origin read the one protein
+  const missing = [
+    ...new Map(
+      keyed.filter(({ key }) => !byKey.has(key)).map(k => [k.key, k]),
+    ).values(),
+  ]
   const translated =
     missing.length > 0
       ? await translate(
           pluginManager,
           props,
-          missing.map(m => m.transcript),
+          missing.map(m => m.source),
           assemblyGeneticCodeId,
         )
       : []
@@ -261,10 +303,10 @@ export async function fetchPeptideData(
   }
 
   const peptideDataMap = new Map<string, PeptideData>()
-  for (const { transcript, key } of keyed) {
+  for (const { id, key } of keyed) {
     const peptideData = byKey.get(key)
     if (peptideData) {
-      peptideDataMap.set(transcript.id(), peptideData)
+      peptideDataMap.set(id, peptideData)
     }
   }
   return peptideDataMap

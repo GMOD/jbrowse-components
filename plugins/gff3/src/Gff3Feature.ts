@@ -111,6 +111,15 @@ export class Gff3Feature implements Feature {
         const { originCut }: OriginPiece = this.data
         return originCut
       }
+      case 'uncutAtOrigin': {
+        const { uncutAtOrigin }: OriginPiece = this.data
+        return (
+          uncutAtOrigin && {
+            feature: new Gff3Feature(uncutAtOrigin.feature, this.uniqueId),
+            length: uncutAtOrigin.length,
+          }
+        )
+      }
       case 'parent': {
         return this.parentFeature
       }
@@ -207,6 +216,7 @@ export class Gff3Feature implements Feature {
       subfeatures,
       childKey,
       originCut,
+      uncutAtOrigin,
       ...rest
     }: OriginPiece = this.data
     return rest

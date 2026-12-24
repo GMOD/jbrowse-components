@@ -79,7 +79,12 @@ const SequenceContents = observer(function SequenceContents({
           sequence={seq}
           codonTable={code.codonTable}
           starts={lacksStartCodon(transcript) ? undefined : code.starts}
-          translExcept={transcriptTranslExcept(transcript)}
+          translExcept={transcriptTranslExcept(
+            transcript,
+            typeof feature.circularLength === 'number'
+              ? feature.circularLength
+              : undefined,
+          )}
         />
       )
     }

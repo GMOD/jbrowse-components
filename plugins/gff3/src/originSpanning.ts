@@ -45,13 +45,18 @@ function clip(
   const strand = feature.strand ?? inheritedStrand
   const removedAt5Prime =
     strand === -1 ? feature.end - to : from - feature.start
+  const originCut =
+    to < feature.end ? 'end' : from > feature.start ? 'start' : undefined
   return to > from
     ? {
         ...feature,
         start: from - shift,
         end: to - shift,
-        originCut:
-          to < feature.end ? 'end' : from > feature.start ? 'start' : undefined,
+        originCut,
+        uncutAtOrigin: originCut && {
+          feature: { ...feature, strand },
+          length: originCut === 'end' ? end : start,
+        },
         phase:
           feature.phase === undefined
             ? undefined
@@ -78,10 +83,15 @@ function clip(
  * none. `Gff3Feature` answers `get('originCut')` with it, so a reader numbering
  * bases or codons from the 5' end knows they start elsewhere, and leaves it out
  * of the serialized feature, as it is no attribute of the file's.
+ *
+ * `uncutAtOrigin` is the feature a cut piece came from, its end past the
+ * `length` of its sequence, for a reader that needs both sides of the cut: a
+ * codon can straddle it, and residues count from the whole feature's 5' end.
  */
 export interface OriginPiece extends LazyGffFeature {
   childKey?: number | string
   originCut?: 'start' | 'end'
+  uncutAtOrigin?: { feature: LazyGffFeature; length: number }
 }
 
 export interface Candidate {

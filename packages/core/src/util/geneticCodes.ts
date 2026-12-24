@@ -405,23 +405,26 @@ export function parseTranslExcept(value: unknown): TranslExcept[] {
 // `convertCodingSequenceToPeptides` expects: feature-relative, and reversed for
 // minus-strand features so positions line up with the revcom'd CDS sequence.
 // Shared by the protein detail view and the in-track peptide overlay so their
-// coordinate handling can't drift.
+// coordinate handling can't drift. A feature read past the origin of a circular
+// sequence `circularLength` long has an end past that length, and a site ahead of
+// its start is on the far side of the origin.
 export function relativizeTranslExcept({
   raw,
   featureStart,
   featureLength,
   strand,
+  circularLength = 0,
 }: {
   raw: unknown
   featureStart: number
   featureLength: number
   strand?: number
+  circularLength?: number
 }): TranslExcept[] {
-  const relative = parseTranslExcept(raw).map(e => ({
-    ...e,
-    start: e.start - featureStart,
-    end: e.end - featureStart,
-  }))
+  const relative = parseTranslExcept(raw).map(e => {
+    const shift = (e.start < featureStart ? circularLength : 0) - featureStart
+    return { ...e, start: e.start + shift, end: e.end + shift }
+  })
   return strand === -1 ? revlist(relative, featureLength) : relative
 }
 

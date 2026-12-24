@@ -96,8 +96,12 @@ export function transcriptGeneticCodeId(
  * A transcript's `transl_except` overrides (RefSeq's selenocysteines), read off
  * the CDS by NCBI convention or the transcript itself, in the transcript-
  * relative, strand-corrected frame `translateTranscript` translates in.
+ * `circularLength` as `translateTranscript` takes it.
  */
-export function transcriptTranslExcept(transcript: Feature) {
+export function transcriptTranslExcept(
+  transcript: Feature,
+  circularLength?: number,
+) {
   const cds = getSubfeatures(transcript).find(isCDS)
   const raw = transcript.get('transl_except') ?? cds?.get('transl_except')
   const start = transcript.get('start')
@@ -107,6 +111,7 @@ export function transcriptTranslExcept(transcript: Feature) {
         featureStart: start,
         featureLength: transcript.get('end') - start,
         strand: transcript.get('strand'),
+        circularLength,
       })
     : undefined
 }
@@ -157,16 +162,20 @@ export function lacksStartCodon(transcript: Feature) {
  * under the transcript, its start to its end. Undefined for a transcript with
  * no CDS, or a trans-spliced one (`isTransSpliced`). `cds` and `translExcept`
  * are the transcript-relative, strand-corrected frame the protein was read in,
- * for a caller placing residues back on it.
+ * for a caller placing residues back on it. `circularLength` is the length of
+ * the circular sequence whose origin the transcript runs past, `seq` then going
+ * round it.
  */
 export function translateTranscript({
   transcript,
   seq,
   assemblyGeneticCodeId,
+  circularLength,
 }: {
   transcript: Feature
   seq: string
   assemblyGeneticCodeId?: number
+  circularLength?: number
 }):
   | { protein: string; cds: CdsSegment[]; translExcept?: TranslExcept[] }
   | undefined {
@@ -181,7 +190,7 @@ export function translateTranscript({
   }
   const minus = transcript.get('strand') === -1
   const cds = minus ? revlist(relative, seq.length) : relative
-  const translExcept = transcriptTranslExcept(transcript)
+  const translExcept = transcriptTranslExcept(transcript, circularLength)
   const { codonTable, starts } = getGeneticCode(
     transcriptGeneticCodeId(transcript, assemblyGeneticCodeId),
   )
