@@ -31,6 +31,11 @@ export {
   drawAnnotationOverlay,
   parseAnnotationLocus,
 } from '@jbrowse/capture/annotationOverlay'
+export {
+  CALLOUT_FONT,
+  CALLOUT_FONT_FAMILY,
+  loadCalloutFontInPage,
+} from '@jbrowse/capture/calloutFont'
 export { graphNodePoint, locateGraphPane } from '@jbrowse/capture/graphAnchor'
 
 export {

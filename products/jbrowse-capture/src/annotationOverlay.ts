@@ -507,7 +507,8 @@ export function drawAnnotationOverlay(
     }
     return el
   }
-  const FONT_FAMILY = 'system-ui, sans-serif'
+  // CALLOUT_FONT_FAMILY, spelled out since page context takes no imports
+  const FONT_FAMILY = "'JBrowse Callout', system-ui, sans-serif"
   const svg = svgEl('svg', {
     id: overlayId,
     style:

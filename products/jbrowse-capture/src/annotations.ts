@@ -5,6 +5,11 @@ import {
   parseAnnotationLocus,
 } from './annotationOverlay.ts'
 import { assertValidAnnotations } from './annotationSpec.ts'
+import {
+  CALLOUT_FONT,
+  CALLOUT_FONT_FAMILY,
+  loadCalloutFontInPage,
+} from './calloutFont.ts'
 import { domainRect } from './domainAnchor.ts'
 import { dotplotAnchorRect } from './dotplotAnchor.ts'
 import { featureRect } from './featureAnchor.ts'
@@ -120,6 +125,7 @@ export async function clearAnnotations(page: Page) {
 export async function drawAnnotations(page: Page, annotations: Annotation[]) {
   assertValidAnnotations(annotations)
   await clearAnnotations(page)
+  await page.evaluate(loadCalloutFontInPage, CALLOUT_FONT_FAMILY, CALLOUT_FONT)
   const items: PayloadAnnotation[] = await Promise.all(
     annotations.map(async a => {
       // a box or trapezoid wraps what it names, a ring rings it, and a badge,
