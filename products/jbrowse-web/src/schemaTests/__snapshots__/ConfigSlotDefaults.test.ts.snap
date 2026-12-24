@@ -8,6 +8,13 @@ exports[`every registered schema slot default 1`] = `
     "index.indexType": "stringEnum = "BAI" of ["BAI","CSI"]",
     "index.location": "fileLocation = {"uri":"/path/to/my.bam.bai","locationType":"UriLocation"}",
   },
+  "adapter: BcfAdapter": {
+    "bcfLocation": "fileLocation = {"uri":"/path/to/my.bcf","locationType":"UriLocation"}",
+    "csiLocation": "fileLocation = {"uri":"/path/to/my.bcf.csi","locationType":"UriLocation"}",
+    "fetchSizeLimit": "number = 5000000",
+    "pedigreeLocation": "maybeFileLocation = undefined",
+    "samplesTsvLocation": "maybeFileLocation = undefined",
+  },
   "adapter: BedAdapter": {
     "autoSql": "string = """,
     "bedLocation": "fileLocation = {"uri":"/path/to/my.bed.gz","locationType":"UriLocation"}",
