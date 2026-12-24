@@ -8,10 +8,14 @@ guide_category: Tutorials
 tutorial_category: Automation
 ---
 
-An AI agent can run the aligner, load the result into JBrowse Desktop and look
-for what you ask about. We give one four requests in plain words, on two fruit
-fly species of the _Drosophila simulans_ complex: align the two genomes, plot
-them, find where they run in opposite directions, and open what it found.
+An AI agent can align two genomes, open them in JBrowse Desktop and look for
+what you ask about. Here one works through four requests on two fruit fly
+species of the _Drosophila simulans_ complex:
+
+- align the two genomes
+- plot them
+- find where they run in opposite directions
+- open what it found
 
 <Figure caption="A stretch of the X chromosome that the agent found and opened. It is reversed in D. mauritiana (blue), between forward blocks (red)." src="/img/agent_synteny/inversion_x.png" />
 
@@ -41,16 +45,14 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-The assemblies are two GenArk genomes
-([_D. simulans_](https://genomes.jbrowse.org/accession/GCF_016746395.2/),
-[_D. mauritiana_](https://genomes.jbrowse.org/accession/GCF_004382145.1/)); each
-hub config holds the 2bit sequence, a chromAlias file, an NCBI RefSeq gene track
-and a Trix text index.
+Both assemblies are hosted GenArk genomes, each with its sequence, chromosome
+aliases, RefSeq genes and a gene name index:
+[_D. simulans_](https://genomes.jbrowse.org/accession/GCF_016746395.2/) and
+[_D. mauritiana_](https://genomes.jbrowse.org/accession/GCF_004382145.1/).
 
 The agent downloads both sequences and aligns them, which took 7 minutes on 16
-threads and 14 GB of memory. For a pair of your own, name your two FASTA files
-in the first request, or swap in your `.pif.gz` and assemblies, as _Ask the
-agent to align and open the two genomes_ shows.
+threads and 14 GB of memory. For your own pair, name your two FASTA files in the
+first request.
 
 | What it is                                          | File                                                                                                                |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -59,7 +61,7 @@ agent to align and open the two genomes_ shows.
 
 ## Ask the agent to align and open the two genomes
 
-The first request, in one sentence:
+The first request:
 
 ```text
 Align D. simulans GCF_016746395.2 against D. mauritiana GCF_004382145.1 with
@@ -68,7 +70,7 @@ and open both genomes side by side, with their gene tracks and the alignment
 between them.
 ```
 
-The agent runs this aligner command:
+The agent runs the aligner:
 
 <!-- from: scripts/build_fly_agent_synteny.sh -->
 
@@ -78,11 +80,12 @@ The agent runs this aligner command:
 minimap2 -t 8 -cx asm20 --eqx mau.fa.gz sim.fa.gz > sim_vs_mau.paf
 ```
 
-The alignment takes several minutes, so the request asks the agent to run it in
-the background and let it finish before opening anything. Otherwise a tool call
-times out and the agent reports a failure that did not happen. The agent then
-indexes the PAF, so the browser can read one region without parsing the whole
-file:
+The request says to run it in the background because the alignment outlasts a
+tool call. Without that, the call times out and the agent reports a failure that
+did not happen.
+
+The agent then indexes the PAF, so JBrowse can read one region without parsing
+the whole file:
 
 <!-- from: scripts/build_fly_agent_synteny.sh -->
 
@@ -90,12 +93,13 @@ file:
 jbrowse make-pif sim_vs_mau.paf
 ```
 
-The agent's config merges the two genomes.jbrowse.org hub configs, keeping each
-gene track, and adds this alignment as a synteny track. The hubs name some
-files, such as the chromAlias, relative to themselves, and those need their full
-URL in the merged config. For your own pair, swap `uri` for your `.pif.gz` (its
-`.tbi` beside it), load both assemblies, and check the order of `assemblyNames`
-on the track:
+The agent then writes a config and opens it with the `open` tool of the JBrowse
+MCP server. The config has:
+
+- both assemblies and their gene tracks, copied from the two genomes.jbrowse.org
+  hub configs
+- full URLs for the files the hubs name by relative path, such as the chromAlias
+- the alignment, as a synteny track:
 
 ```json addtrack
 {
@@ -111,10 +115,12 @@ on the track:
 }
 ```
 
-In `assemblyNames`, the query (`sim.fa.gz`, the second `minimap2` argument)
-comes first and the target second, the order of the PAF columns. In the other
-order JBrowse matches none of the chromosome names to an assembly, so the
-synteny band is empty.
+In `assemblyNames` the query (`sim.fa.gz`, the second `minimap2` argument) comes
+first and the target second. In the other order no chromosome name matches its
+assembly, and the synteny band is empty.
+
+To open a pair you have already aligned, set `uri` to your `.pif.gz`, with its
+`.tbi` beside it, and load both assemblies.
 
 ## Ask for a dotplot restricted to the chromosome arms
 
@@ -122,15 +128,14 @@ synteny band is empty.
 Add a dotplot of the same two assemblies underneath.
 ```
 
-Unrestricted, the unplaced scaffolds (not assigned to a chromosome) interleave
-both axes. Restricted to the chromosome arms, the plot shows one diagonal:
+Scaffolds not assigned to a chromosome interleave both axes. Restricted to the
+chromosome arms, the plot shows one diagonal:
 
 ```text
 Restrict both dotplot axes to chr2L, chr2R, chr3L, chr3R, chr4 and chrX.
 ```
 
-Add the strand coloring as one more request, so a reversed block is drawn blue
-and a forward one red:
+Add the strand colors, blue for reversed blocks and red for forward ones:
 
 ```text
 Color the dotplot and the synteny view by strand.
@@ -145,10 +150,10 @@ Where do the two genomes run in opposite directions? Answer from the
 alignment file, not from the dotplot, and show me the numbers.
 ```
 
-At whole-genome zoom a reverse-strand block a few hundred kilobases wide is a
-few pixels, and asked without "from the alignment file" the agent describes the
-dotplot instead. The request asks for numbers from the PAF: aligned bases per
-arm, split by strand, at mapping quality (MAPQ) 30 or better:
+Without "from the alignment file" the agent describes the dotplot, where a
+reversed block a few hundred kilobases wide is a few pixels. With it, the agent
+totals the aligned bases per arm and strand, at mapping quality (MAPQ) 30 or
+better:
 
 <details>
 <summary>The command the agent wrote</summary>
@@ -184,7 +189,7 @@ X    21.21 Mb aligned,  4.45% reverse
 
 </details>
 
-The totals name the arms, and a second request finds the places on them:
+A second request finds the places on each arm:
 
 ```text
 Group the reverse-strand blocks of 5 kb or more on each arm, starting a new
@@ -199,8 +204,7 @@ coordinates in both genomes.
 | X   | 8.30-8.75          | 8.53-8.98            | 448                 |
 | X   | 21.44-22.03        | 21.46-22.87          | 477                 |
 
-Asking for these numbers before navigating lets you check the view against them,
-once the view applies the same cuts:
+Apply the same cuts to the view, so you can check it against these numbers:
 
 ```text
 In the synteny view, hide alignments with MAPQ under 30 or shorter than 5 kb.
@@ -209,8 +213,9 @@ Hide the indels and the marks for alignments that end off screen too.
 
 ## Ask the agent to open the 2R and X regions
 
-Ask the agent to screenshot what it opens and read the image back, since a wrong
-track id or an empty region still renders as a plausible browser.
+Open each region by its coordinates. Ask the agent to screenshot what it opens
+and read the image back: a wrong track id or an empty region still looks like a
+working browser.
 
 ```text
 Close the gene tracks and take the synteny view to the 2R region, with simulans
@@ -219,9 +224,13 @@ at chr2R:1-1,800,000 and mauritiana at chr2R:1,600,000-3,700,000.
 
 <Figure caption="The start of 2R. Blue ribbons are blocks reversed in mauritiana, and red ones are forward blocks." src="/img/agent_synteny/inversion_2r.png" />
 
-Then ask for the first X region, `chrX:8,100,000-8,950,000` over
-`chrX:8,330,000-9,180,000`, which is the figure at the top of the page. About
-450 kb of simulans X lies reversed in mauritiana there.
+Then ask for the first X region, the figure at the top of the page. About 450 kb
+of simulans X is reversed in mauritiana there.
+
+```text
+Now chrX:8,100,000-8,950,000 in simulans over chrX:8,330,000-9,180,000 in
+mauritiana.
+```
 
 ## Reproduce it end to end
 
@@ -229,7 +238,7 @@ Then ask for the first X region, `chrX:8,100,000-8,950,000` over
 runs the pipeline without the agent. It needs the tools in
 [Prerequisites](#prerequisites), plus `jq` and `curl`. The script:
 
-- downloads both genomes from their hosted GenArk configs
+- downloads both genomes from UCSC
 - aligns simulans against mauritiana with minimap2
 - indexes the PAF as PIF
 - merges the two hosted configs and the synteny track into one `config.json` to
