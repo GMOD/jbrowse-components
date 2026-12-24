@@ -115,9 +115,17 @@ length, are the thing to count:
 - **The mixed breed** has five whole genes and part of a sixth, which ends at a
   gap in the assembly.
 
-The script in
-[Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies)
-prints such a table for any FASTA files, with a note where one has a gap:
+To print each assembly's length and genes, with a note where one has a gap, you
+need:
+
+- The two scripts fetched in
+  [Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies).
+- `canFam4.fa`, the genome from
+  [UCSC](https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.fa.gz)
+  (809 MB), unpacked with `gunzip`.
+- `genes.gff3.gz`, the canFam4 genes under [The data](#the-data), renamed.
+- `dog1.fa` and `dog2.fa`, your assemblies, such as two of the panel's from
+  GenBank.
 
 <!-- from: scripts/build_species_gene_rows.sh -->
 
@@ -134,18 +142,19 @@ Dane, four haplotypes in the table have a gap in the repeat: the Cairn terrier,
 Yella and the mixed breed just past their last _AMY2B_, and one Bernese where
 the repeat starts. Their counts are the fewest the haplotype can have.
 
-A row with no gap can also be short. The Basenji, China, has two copies in her
+A row with no gap can also be short. The Basenji, China, has two copies in the
 assembly, but each has almost three times the read depth of single-copy
 sequence, about six copies in all (Edwards et al. 2021). A row also shows one
-haplotype only. Tasha, the boxer, has one _AMY2B_ in her assembly and 12 in her
+haplotype only. Tasha, the boxer, has one _AMY2B_ in the assembly and 12 in the
 genome by read depth, spread over three versions of the locus. At least one of
-the three has a single copy, so her row may be right for that one (Jagannathan
+the three has a single copy, so the row may be right for that one (Jagannathan
 et al. 2021).
 
 Known copy numbers for a breed are a check too. German Shepherds had 15.8 copies
 per dog on average, by digital PCR (Arendt et al. 2014), and canFam4, a German
 Shepherd, has one. The low counts for dingoes and wolves do fit: 49 of 51 wolves
-had one copy per chromosome, as did 22 of 25 dingoes (Arendt et al. 2016).
+and 22 of 25 dingoes had two copies in all, as one per chromosome gives (Arendt
+et al. 2016).
 
 To count copies in one dog, take the depth of its reads over the gene against
 the depth beside it. [](/docs/tutorials/population_cnv) shows copy numbers
