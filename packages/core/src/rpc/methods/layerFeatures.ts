@@ -22,7 +22,9 @@ export interface LayerFeatures {
   /** Each row's series, for a layer whose request names a path. */
   series?: Uint32Array
   /** The stretch a path breaks across, for a layer whose request names a path. */
-  gapBp?: number
+  gapBp?: number | Float64Array
+  /** The bases a window frame spans, for a layer whose request names a path. */
+  frameBp?: number
 }
 
 /**

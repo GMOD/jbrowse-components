@@ -52,8 +52,8 @@ ggplot2's `geom_segment`.
   box shape with `ink` and no `hitNearest`, placing each instance through one
   `placeRule` over a per-block frame, as `spanMark` does; `pointMark` keeps
   its nearest-centre hit test. `pointDrawsBar` and its three readers go.
-- **The inset follows what is drawn**: a rule-only plot stands in by half the
-  thickest rule, where a point needs `pointInsetPx` (the diamond's reach); the
+- **The inset follows what is drawn**: a rule or line plot stands in by half the
+  thickest stroke, where a point needs `pointInsetPx` (the diamond's reach); the
   hover ring covers a rule as it does a point.
 - **Configs keep their pictures where the dash was the picture.** dog10k's
   20 kb Fst lane and the windowed Manhattan fixture (`gwas-manhattan-bars`)

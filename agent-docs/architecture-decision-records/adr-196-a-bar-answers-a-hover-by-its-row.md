@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A bar, rule and line answer a hover by their row, through `rowSpanIndex` in `findMarkHit`, so their layers ask the worker for no Flatbush; a point and a link keep the Flatbush."
+summary: "A bar, rule and line answer a hover by their row, through `rowSpanIndex` in `findMarkHit`, so their layers ask the worker for no Flatbush; a point keeps the Flatbush and a link asks every instance."
 ---
 
 # ADR-196: A bar answers a hover by its row
@@ -34,7 +34,9 @@ window, which the Flatbush also searched.
 - **A point keeps the Flatbush.** A scatter crowds a bp window with points at
   every value, which the Flatbush prunes on value and a row's bp order cannot:
   a Manhattan plot at a whole-genome zoom stacks a column of points under
-  every hover's bp window. **A link keeps it too**, since its curve spans rows.
+  every hover's bp window.
+- **A link asks every instance** (`hit: 'every'`), for the reason under
+  [A link asks every instance](#a-link-asks-every-instance).
 - **Candidates go back to front** by instance, from either lookup, so of two
   equally near the one drawn over the other answers; the Flatbush's tree order
   decided that before.
@@ -113,3 +115,16 @@ glyph box holds, at distance 0 anywhere on it and by the distance to its rim off
 it, and its value window widens by its radius, so a glyph wider than the
 eight-pixel radius answers out to its rim. A bar floored at `minWidthPx` past
 its bp stays missed.
+
+### A link asks every instance
+
+A link kept the Flatbush at first, since its curve spans rows. A link draws over
+the whole view, though, so its search had no bp bound and answered every loaded
+instance, which the hover then sorted. `linkMark.hitNearest` drops a curve whose
+feet both lie to one side of the cursor before it places it, so asking each
+instance costs less than collecting them. Over 100,000 links on ada, one pointer
+move took 18.7 ms through the Flatbush with all of them on screen and 19.2 ms
+with a fiftieth of their span on screen, against 1.8 and 2.0 ms asking each,
+with the same answer at every one of 80 hovers. The Flatbush also cost the
+worker 4.0 ms and 3.84 MB a fetch, and a hidden color category built it again on
+the main thread (`keptInstances`).

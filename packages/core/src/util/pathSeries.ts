@@ -68,7 +68,8 @@ function frameSpanBp(
   first: Uint32Array,
   [before, after]: [number, number],
 ) {
-  const spans: number[] = []
+  const spans = new Float64Array(order.length)
+  let n = 0
   for (let s = 0; s + 1 < first.length; s++) {
     const lo = first[s]!
     const m = first[s + 1]! - lo
@@ -76,15 +77,61 @@ function frameSpanBp(
       const a = Math.max(0, j + before)
       const b = Math.min(m - 1, j + after)
       if (a <= b) {
-        spans.push(starts[order[lo + b]!]! - starts[order[lo + a]!]!)
+        spans[n++] = starts[order[lo + b]!]! - starts[order[lo + a]!]!
       }
     }
   }
-  if (spans.length === 0) {
-    return undefined
+  return n === 0 ? undefined : spans.subarray(0, n).sort()[n >> 1]
+}
+
+// One in this many of a series' spacings may be a gap; the rest are its usual
+// ones, so fewer than this many say nothing about which of them is.
+const SPACINGS_A_GAP = 5
+// How many times the spread of the usual spacings a gap stands past them.
+const SPREADS_TO_A_GAP = 18
+
+/**
+ * The stretch past which one series breaks: further than its frame reaches at
+ * the usual spacing of its rows, and clear of the widest usual spacing by
+ * several times their spread. So evenly spaced rows break as soon as the frame
+ * cannot reach across, and scattered ones only where a stretch stands out.
+ */
+function seriesGapBp(spacings: Float64Array, rows: number) {
+  spacings.sort()
+  const tied = spacings.findIndex(d => d > 0)
+  if (tied === -1) {
+    return Infinity
   }
-  spans.sort((x, y) => x - y)
-  return spans[spans.length >> 1]
+  const gaps = Math.floor((spacings.length - tied) / SPACINGS_A_GAP)
+  const usual = spacings.subarray(0, spacings.length - gaps)
+  const widest = usual.at(-1)!
+  const mean = usual.reduce((sum, d) => sum + d, 0) / usual.length
+  // whole, as the drawn positions it is held against are rounded
+  return Math.ceil(
+    Math.max(rows * mean, widest + SPREADS_TO_A_GAP * (widest - usual[tied]!)),
+  )
+}
+
+// Each series' own, since one plot may hold a base-resolution series beside
+// one with a row every megabase.
+function frameGapsBp(
+  starts: Float64Array,
+  order: Uint32Array,
+  first: Uint32Array,
+  [before, after]: [number, number],
+) {
+  const spacings = new Float64Array(order.length)
+  return Float64Array.from({ length: first.length - 1 }, (_, s) => {
+    const lo = first[s]!
+    let n = lo
+    for (let k = lo + 1; k < first[s + 1]!; k++) {
+      const d = starts[order[k]!]! - starts[order[k - 1]!]!
+      if (Number.isFinite(d)) {
+        spacings[n++] = d
+      }
+    }
+    return seriesGapBp(spacings.subarray(lo, n), Math.max(0, after - before))
+  })
 }
 
 function windowFrame(steps: readonly TransformStep[]) {
@@ -101,9 +148,9 @@ function windowFrame(steps: readonly TransformStep[]) {
 /**
  * #api
  * A path layer's table in series order, as {@link PathSpec} defines a series,
- * with each row's series beside it and the stretch past which a series breaks.
- * `steps` are every step the layer's rows went through, which a `window` among
- * them reads the default break from.
+ * with each row's series beside it, the stretch past which each series breaks
+ * and the bases a `window` step's frame spans at the median row. `steps` are
+ * every step the layer's rows went through.
  */
 export function pathSeries(
   table: FeatureTable,
@@ -133,13 +180,14 @@ export function pathSeries(
     }
     rowOut = permuted
   }
-  const frame = path.gapBp === undefined ? windowFrame(steps) : undefined
+  const frame = windowFrame(steps)
   return {
     table: selectRows(table, order),
     row: rowOut,
     series: ordered,
     gapBp:
       path.gapBp ??
-      (frame ? frameSpanBp(starts, order, first, frame) : undefined),
+      (frame ? frameGapsBp(starts, order, first, frame) : undefined),
+    frameBp: frame ? frameSpanBp(starts, order, first, frame) : undefined,
   }
 }

@@ -29,8 +29,11 @@ per block, so no GPU pass could join two regions.
 - **Both feet place through a uniform table of displayed regions**, anchored
   under the view's left edge so an offset stays inside float32. A pan writes the
   table and no buffer. 256 entries; past that a stem.
-- **A link draws over the whole canvas** (`spansView`), and copies of one curve
-  are deduplicated by unordered feet to the lowest region holding a foot.
+- **A link draws over the whole canvas** (`spansView`), once per place its feet
+  are shown: copies of one curve share their unordered feet and their row, and
+  of those whose feet stand in the same two displayed regions the lowest
+  region's draws. See
+  [A stretch shown twice](#a-stretch-shown-twice-draws-its-links-in-both).
 - **`size` is a channel**, a raw lane through a uniform scale whose open ends the
   display unions. `encoding.size` is its one spelling.
 - **A `mate` transform** makes one feature per other end a record states.
@@ -41,8 +44,33 @@ per block, so no GPU pass could join two regions.
 
 ## Consequences
 
-A curve with both feet off screen draws nothing, and a link paints after every
-per-block mark.
+A curve draws only from a region that fetched its record, so a pair on two
+contigs neither of which has been on screen draws nothing. A link paints after
+every per-block mark.
+
+### A stretch shown twice draws its links in both
+
+Copies were first deduplicated by their feet alone, so a region repeated, one
+overlapping another, or a circular genome shown for more than one turn drew
+rects in every copy and links in the first (`linkOwners.ts`). Each foot now
+joins the nearest place its mate is shown, its own region before any other:
+
+- **A region that holds a record by its far foot alone turns the record** to
+  stand on that foot (`withMateRegions`). A deletion fetched into the region its
+  end is in then answers as the second record of a breakend pair does, whether
+  or not a region shows its start.
+- **A copy whose region holds neither foot** draws once, from the lowest region,
+  and only where no other copy of the curve draws.
+- **A pair written as one record at one foot** draws from the places that foot is
+  shown. The mate's contig fetches no record to draw a second curve from.
+
+Regions sharing no base draw as many curves as before, and a turned record
+changes two things there. A foot no region shows runs off the edge of the region
+holding the other foot, where it ran off the lowest region the record was fetched
+into. And a link from one region to another with a `y` counts in the domain
+wherever either foot is on screen, where only the foot the record starts at did.
+Owning 100,000 links on ada went from 105 to 114 ms on one contig and from 116 to
+145 ms on one cut into 24 regions, once per fetch.
 
 ## Rejected alternatives
 

@@ -8,8 +8,10 @@ import { waitFor } from '@testing-library/react'
 import { configSchemaFactory } from './configSchema.ts'
 import { holdsWholeBins, toBinEdges, windowPadBp } from './markRequest.ts'
 import { stateModelFactory } from './model.ts'
+import { features, workerResult } from './testEnv.ts'
 
 import type { LinearMarkDisplayModel } from './model.ts'
+import type { Region } from '@jbrowse/core/util'
 
 const REGION = {
   refName: 'ctgA',
@@ -164,19 +166,129 @@ test('a binned mark zoomed into range refetches a region that cuts its bins', as
   expect(display.regionHasData(0)).toBe(true)
 })
 
-test.each([0.3, 0.8, 1.2, 333.3, 1000])(
-  'a span widened to the edges of a %s bp bin holds whole bins',
-  step => {
-    for (let start = 1; start < 4_000; start += 7) {
-      const loaded = toBinEdges(
-        { ...REGION, start, end: start + 801 },
-        step,
-        REGION,
-      )
-      expect(holdsWholeBins(loaded, step, REGION)).toBe(true)
+const countBy = (step: number | string) => ({
+  mark: 'bar',
+  transform: [
+    { type: 'bin', step },
+    { type: 'aggregate', ops: [{ op: 'count' }] },
+  ],
+  encoding: { y: 'count' },
+})
+
+test('bins of two widths each count whole across the edge a region loads to', async () => {
+  const { display, view, mockRpcCall } = await setup([
+    countBy(500),
+    countBy(300),
+  ])
+  view.zoomTo(1)
+  view.scrollTo(5_000)
+  const everyTen = features(
+    Array.from({ length: 950 }, (_, i) => ({ start: i * 10, end: i * 10 + 1 })),
+  )
+  mockRpcCall.mockImplementation(
+    (_id: string, _method: string, { region }: { region: Region }) =>
+      Promise.resolve(
+        workerResult(
+          display,
+          everyTen.filter(
+            f => f.get('start') >= region.start && f.get('end') <= region.end,
+          ),
+        ),
+      ),
+  )
+
+  display.fetchNeeded([
+    {
+      region: { ...REGION, start: 3_700, end: 8_000 },
+      displayedRegionIndex: 0,
+    },
+  ])
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({
+      start: 3_500,
+      end: 8_100,
+    })
+  })
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_300, end: 8_500 })
+  const countsInside = display.rpcDataMap
+    .get(0)!
+    .layers.map(({ x, x2, y }) => [
+      ...new Set([...y!].filter((_, i) => x2[i]! > 3_500 && x[i]! < 8_100)),
+    ])
+  expect(countsInside).toEqual([[50], [30]])
+})
+
+test('a region loads out to the edges of its widest bin beside a narrow one, so a pan there fetches nothing', async () => {
+  const { display } = await setup([countBy(5_000), countBy(50)])
+
+  display.fetchNeeded([
+    {
+      region: { ...REGION, start: 6_000, end: 6_800 },
+      displayedRegionIndex: 0,
+    },
+  ])
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({
+      start: 5_000,
+      end: 9_500,
+    })
+  })
+})
+
+test.each([
+  ['two widths', [countBy(500), countBy(300)]],
+  ['a fraction beside a whole width', [countBy(333.3), countBy(1000)]],
+  ['two fractions', [countBy(1.1), countBy(0.3)]],
+  ['an automatic width', [countBy('auto'), countBy(700)]],
+  ['a width past the region', [countBy(20_000), countBy(300)]],
+])('a region fetched under %s is not fetched again', async (_, marks) => {
+  const { display, view } = await setup(marks)
+  view.zoomTo(1)
+  view.scrollTo(4_000)
+  await waitFor(() => {
+    expect(display.isLoading).toBe(false)
+  })
+
+  for (const start of [0, 1, 3_300, 3_333, 3_987]) {
+    const region = { ...REGION, start, end: 9_377 }
+    display.dropLoadedRegion(0)
+    display.fetchNeeded([{ region, displayedRegionIndex: 0 }])
+    await waitFor(() => {
+      expect(display.loadedRegions.get(0)).toBeDefined()
+    })
+    expect(display.isCacheValid(0)).toBe(true)
+    expect(display.loadedRegions.get(0)!.start).toBeLessThanOrEqual(start)
+    expect(display.loadedRegions.get(0)!.end).toBeGreaterThanOrEqual(9_377)
+  }
+})
+
+test.each([
+  [[0.3]],
+  [[0.8]],
+  [[1.1]],
+  [[333.3]],
+  [[1000]],
+  [[500, 300]],
+  [[1.1, 0.3]],
+  [[333.3, 1000, 70]],
+])('a fetch under %s bp bins reads whole every bin it loads', steps => {
+  for (let start = 1; start < 4_000; start += 7) {
+    const asked = { ...REGION, start, end: start + 801 }
+    const loaded = toBinEdges(asked, steps, REGION)
+    const read = toBinEdges(loaded, steps, REGION)
+    expect(loaded.start).toBeLessThanOrEqual(asked.start)
+    expect(loaded.end).toBeGreaterThanOrEqual(asked.end)
+    expect(holdsWholeBins(read, loaded, steps, REGION)).toBe(true)
+    for (const step of steps) {
+      const first = Math.floor(loaded.start / step + 1e-6) * step
+      const last = Math.ceil(loaded.end / step - 1e-6) * step
+      expect(read.start).toBeLessThanOrEqual(first + 1e-3)
+      expect(read.end).toBeGreaterThanOrEqual(Math.min(REGION.end, last - 1e-3))
     }
-  },
-)
+  }
+})
 
 const SMOOTHED = [
   {
@@ -193,7 +305,7 @@ const lineLayer = {
   x2: new Uint32Array(),
   yMin: Infinity,
   yMax: -Infinity,
-  gapBp: 700,
+  frameBp: 700,
 }
 
 test('a window reads past the span it loads by the frame the held rows measured', async () => {
@@ -209,6 +321,20 @@ test('a window reads past the span it loads by the frame the held rows measured'
     })
   })
   // the displayed region bounds the read
+  expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 2_600, end: 9_500 })
+})
+
+test('a window under a line writing its own gapBp reads past by its frame too', async () => {
+  const { display, mockRpcCall } = await setup([
+    { ...SMOOTHED[0], mark: { ...SMOOTHED[0]!.mark, gapBp: 20_000 } },
+  ])
+  display.setRpcData(0, { layers: [lineLayer] }, REGION)
+
+  display.fetchNeeded(NEEDED)
+
+  await waitFor(() => {
+    expect(display.loadedRegions.get(0)).toMatchObject({ start: 3_300 })
+  })
   expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 2_600, end: 9_500 })
 })
 
@@ -260,7 +386,7 @@ test('a smoothed line hidden at this zoom pads no read', async () => {
     ...RAW_MARKS,
     { ...SMOOTHED[0], minBpPerPx: 1000 },
   ])
-  const { gapBp, ...barLayer } = lineLayer
+  const { frameBp, ...barLayer } = lineLayer
   display.setRpcData(0, { layers: [barLayer, lineLayer] }, REGION)
 
   display.fetchNeeded(NEEDED)
@@ -275,7 +401,7 @@ test('a region off screen pads no other region its window read', async () => {
   const other = { ...REGION, refName: 'ctgB' }
   const { display, mockRpcCall } = await setup(SMOOTHED, [REGION, other])
   display.setRpcData(0, { layers: [lineLayer] }, REGION)
-  display.setRpcData(1, { layers: [{ ...lineLayer, gapBp: 3_000 }] }, other)
+  display.setRpcData(1, { layers: [{ ...lineLayer, frameBp: 3_000 }] }, other)
 
   display.fetchNeeded(NEEDED)
 
@@ -294,7 +420,7 @@ test('a zoom that rebins another mark keeps the pad of a line over raw rows', as
     },
     ...SMOOTHED,
   ])
-  const { gapBp, ...barLayer } = lineLayer
+  const { frameBp, ...barLayer } = lineLayer
   display.setRpcData(0, { layers: [barLayer, lineLayer] }, REGION)
   view.zoomTo(1)
   expect(display.isCacheValid(0)).toBe(false)
@@ -311,6 +437,11 @@ test('a zoom that rebins another mark keeps the pad of a line over raw rows', as
 test.each([
   ['the same request', {}, 700],
   ['another y', { layers: [{ encoding: { y: 'other' }, path: {} }] }, 700],
+  [
+    'another gapBp',
+    { layers: [{ encoding: { y: 'score' }, path: { gapBp: 5 } }] },
+    700,
+  ],
   ['no row', { layers: [{ encoding: { y: 'score' }, path: {} }] }, 0],
   ['another adapter setting', { adapterConfig: { step: 10 } }, 0],
 ])('rows held under %s measure the pad or not', (name, change, pad) => {
@@ -321,7 +452,7 @@ test.each([
   }
   expect(
     windowPadBp({ ...held, ...change }, [true], {
-      layers: [{ gapBp: 700 }],
+      layers: [{ frameBp: 700 }],
       request: held,
     }),
   ).toBe(pad)

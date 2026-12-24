@@ -205,6 +205,8 @@ export interface RegionHost extends AbstractViewModel, IStateTreeNode {
   readonly bpPerPx: number
   readonly coarseBpPerPx: number
   readonly offsetPx: number
+  /** `offsetPx` when the view last settled, in px at `coarseBpPerPx`. */
+  readonly coarseOffsetPx: number
   readonly displayedRegions: Region[]
   /**
    * The px each displayed region starts at, where a host lays gaps between

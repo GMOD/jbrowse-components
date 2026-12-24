@@ -13,6 +13,7 @@ import { configSchemaFactory } from './configSchema.ts'
 import { stateModelFactory } from './model.ts'
 
 import type { LinearMarkDisplayModel } from './model.ts'
+import type { FeatureTable } from '@jbrowse/core/util/featureTable'
 import type { EncodedLayersResult } from '@jbrowse/core/util/markEncoding'
 import type { Feature } from '@jbrowse/core/util/simpleFeature'
 import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -99,7 +100,7 @@ export function features(
  */
 export function workerResult(
   display: Pick<LinearMarkDisplayModel, 'rpcProps'> & IAnyStateTreeNode,
-  feats: readonly Feature[],
+  feats: readonly Feature[] | FeatureTable,
 ): EncodedLayersResult {
   const { layers, transform, facet } = display.rpcProps()
   const { jexl } = getEnv(display).pluginManager

@@ -57,7 +57,8 @@ import type { MarkValueScale } from './valueScale.ts'
  * `x2` at `y` on the value scale. The caller hands each series' instances
  * together; a change of row or series starts a new run, and absent, a row is
  * one series. `gapBp` is the linear variant's break: a midpoint further than
- * that from the previous one starts a new run. Both ride with the data, as
+ * that from the previous one starts a new run, one stretch for all or one per
+ * series, by its number. Both ride with the data, as
  * the neighbour fields the packer derives from them do, so both backends
  * break in the same place.
  */
@@ -66,7 +67,7 @@ export interface LineChannels extends ColorChannel, RowChannel {
   x2: Uint32Array
   y: Float32Array
   series?: Uint32Array
-  gapBp?: number
+  gapBp?: number | ArrayLike<number>
   count: number
 }
 
@@ -102,7 +103,7 @@ export interface LineSpans {
   y: Float32Array
   row: Uint32Array | undefined
   series: Uint32Array | undefined
-  gapBp: number | undefined
+  gapBp: number | ArrayLike<number> | undefined
   count: number
 }
 
@@ -159,7 +160,9 @@ function abutsBefore(s: LineSpans, i: number) {
 // Whether the linear variant links instance `i` to the one before it: the same
 // row and series, within `gapBp` midpoint to midpoint.
 function linksBefore(s: LineSpans, i: number) {
-  const { x, x2, stride, gapBp } = s
+  const { x, x2, stride, series } = s
+  const gapBp =
+    typeof s.gapBp === 'object' ? s.gapBp[series?.[i] ?? 0] : s.gapBp
   return (
     i > 0 &&
     sameRun(s, i - 1, i) &&

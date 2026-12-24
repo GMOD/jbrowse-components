@@ -98,10 +98,10 @@ export const markDefSchema = ConfigurationSchema(
     /**
      * #slot
      * The stretch in bp a `linear` line breaks across rather than bridge:
-     * where the next value's middle lies further on than this. Unset, a
-     * `window` step in front sets it to the bases its frame spans at the
-     * median row, so a moving average breaks where no data reached, and with
-     * none the line runs unbroken. Read by a `linear` line alone.
+     * where the next value's middle lies further on than this. Unset behind a
+     * `window` step, each series breaks past the bases its frame spans at the
+     * series' usual spacing, or further on where that spacing is uneven. With
+     * no `window` step the line runs unbroken. Read by a `linear` line alone.
      */
     gapBp: {
       type: 'maybeNumber',

@@ -40,6 +40,7 @@ import { autorun } from 'mobx'
 
 import MarkFacetChips from './components/MarkFacetChips.tsx'
 import { configSchemaFactory } from './configSchema.ts'
+import { findMarkHit, hitLocString } from './findMarkHit.ts'
 import { markTransformStep } from './markTransformConfigSchema.ts'
 import { stateModelFactory } from './model.ts'
 import { defaultPlot } from './plotDefault.ts'
@@ -333,6 +334,7 @@ test('a text mark beside points keeps the points where they were', () => {
 
 test.each([
   ['rect', pointInsetPx(6)],
+  ['line', pointInsetPx(6)],
   ['link', 0],
   ['bar', 0],
 ])('points beside a %s get %d px at the axis ends', (mark, inset) => {
@@ -2470,6 +2472,37 @@ test("a point mark's size is its own, the axis insets by the largest, and the me
   expect(display.markSizes).toEqual([4, 4, 9])
 })
 
+// The axis's end is the canvas's edge, which cut a line lying on it in half.
+test.each(['step', 'linear'])(
+  'a %s line lying on either end of the axis strokes at its whole width, where the axis says',
+  interpolate => {
+    const { createDisplay } = createTestEnvironment([
+      {
+        mark: { type: 'line', interpolate },
+        encoding: { y: 'score', strokeWidth: 6 },
+      },
+    ])
+    const { display } = createDisplay()
+    display.setRpcData(0, result([{ y: [0, 100, 100] }]), REGION)
+    const [axis] = display.axes
+    expect(display.domain).toEqual([0, 100])
+    expect(display.renderState.valueInsetPx).toBe(3)
+    const { plotHeight } = display.plotBox
+    const inks = [0, 1, 2].flatMap(
+      i =>
+        display.markList[0]!.ink?.(
+          display.rpcDataMap.get(0)!,
+          display.renderBlocks[0]!,
+          display.renderState,
+          i,
+        ) ?? [],
+    )
+    expect(Math.min(...inks.map(r => r.top))).toBe(0)
+    expect(Math.max(...inks.map(r => r.top + r.height))).toBeCloseTo(plotHeight)
+    expect(axis!.ticks.yTop).toBe(YSCALEBAR_LABEL_OFFSET + 3)
+  },
+)
+
 test('a bar sharing the axis keeps it on the plot box, where a bar top is drawn', () => {
   const { createDisplay } = createTestEnvironment([
     { mark: 'bar', encoding: { y: 'score' } },
@@ -3263,7 +3296,7 @@ test('a link mark sends its far foot as a locus, its stroke width as the size sc
       x2: { refName: 'mate.refName', pos: 'mate.start' },
       size: { field: 'score', scale: 'log', range: [1, 8] },
     },
-    lanes: ['row', 'size', 'x2Ref', 'index'],
+    lanes: ['row', 'size', 'x2Ref'],
     transform: [{ type: 'mate' }],
   })
   expect(display.markList.map(m => m.pass.id)).toEqual(['link#0'])
@@ -3274,7 +3307,7 @@ test('a link mark sends its far foot as a locus, its stroke width as the size sc
   ]).createDisplay().display
   expect(plain.rpcProps().layers[0]).toMatchObject({
     encoding: { x2: 'mate.start' },
-    lanes: ['row', 'x2Ref', 'index'],
+    lanes: ['row', 'x2Ref'],
   })
   expect(plain.markSizes).toEqual([3])
   expect(plain.markEntries[0]).toMatchObject({
@@ -3365,6 +3398,245 @@ test('the link regions place a bp where the view does, and are empty without a l
     { mark: 'bar', encoding: { y: 'score' } },
   ]).createDisplay().display
   expect(bars.linkRegions).toEqual([])
+})
+
+// A display over `regions` of links colored by class, every region holding the
+// records that overlap it, with the classes its key lists and the ones a hover
+// finds ink of.
+function classedLinks(
+  regions: (typeof REGION & { reversed?: boolean })[],
+  links: { x: number; x2: number; ref?: string; ref2?: string; cls: string }[],
+  extra: Record<string, unknown>[] = [],
+) {
+  const env = createTestEnvironment(
+    [
+      { ...LINK, encoding: { ...LINK.encoding, color: { field: 'cls' } } },
+      ...extra,
+    ],
+    regions,
+  ).createDisplay()
+  const { display } = env
+  display.setHeight(200)
+  const colorOf = (cls: string) => cssColorToABGR(cls)
+  const classes = [...new Set(links.map(l => l.cls))]
+  regions.forEach((region, index) => {
+    const mine = links.filter(({ x, x2, ref = 'ctgA', ref2 }) => {
+      const far = ref2 === undefined ? x2 : x + 1
+      return (
+        ref === region.refName &&
+        Math.min(x, far) < region.end &&
+        Math.max(x, far) > region.start
+      )
+    })
+    const refs = [...new Set(mine.map(l => l.ref2 ?? 'ctgA'))]
+    const layer = {
+      ...linkLayer(
+        mine.map(l => l.x),
+        mine.map(l => l.x2),
+        mine.map(l => refs.indexOf(l.ref2 ?? 'ctgA')),
+        refs,
+      ),
+      color: Uint32Array.from(mine, l => colorOf(l.cls)),
+      scale: {
+        kind: 'categorical' as const,
+        field: 'cls',
+        domain: [],
+        entries: classes.map(value => ({ value, color: colorOf(value) })),
+      },
+    }
+    const label = {
+      ...layer,
+      x2Ref: undefined,
+      x2RefNames: undefined,
+      text: mine.map(l => l.cls),
+    }
+    display.setRpcData(
+      index,
+      { layers: [layer, ...extra.map(() => label)] },
+      region,
+    )
+  })
+  const key = () =>
+    display.legendSections.flatMap(s =>
+      s.scale.kind === 'categorical' ? s.scale.entries.map(e => e.value) : [],
+    )
+  const hovered = () => {
+    const found = new Set<string>()
+    const { renderState, host } = display
+    for (let px = 0; px < renderState.canvasWidth; px += 4) {
+      for (let py = 0; py < renderState.canvasHeight; py += 4) {
+        const hit = findMarkHit(
+          px,
+          py,
+          display.renderBlocks,
+          display.rpcDataMap,
+          display.markList,
+          renderState,
+          host.displayedRegions,
+          (a, b) => a === b,
+        )
+        const inkAt = hit && Math.hypot(hit.screenX - px, hit.screenY - py)
+        if (hit && inkAt! < 1) {
+          found.add(classes.find(c => colorOf(c) === hit.color)!)
+        }
+      }
+    }
+    return classes.filter(c => found.has(c))
+  }
+  return { ...env, key, hovered }
+}
+
+test('an arc over the screen keys with both feet off it, and a far pair by a leg on it', () => {
+  const contig = (refName: string) => ({ ...REGION, refName })
+  const { view, key, hovered } = classedLinks(
+    [contig('ctgA'), contig('ctgB'), contig('ctgC')],
+    [
+      { x: 9500, x2: 500, ref2: 'ctgC', cls: 'red' },
+      { x: 9000, x2: 9400, cls: 'green' },
+      { x: 100, x2: 9900, ref2: 'ctgC', cls: 'blue' },
+      { x: 9900, x2: 9950, ref: 'ctgB', ref2: 'ctgC', cls: 'orange' },
+    ],
+  )
+  // ctgB alone on screen: red crosses it from both sides, and so does blue,
+  // short of three screens; green stands off its left
+  view.navTo({ refName: 'ctgB', start: 0, end: 10_000 })
+  expect(key()).toEqual(['red', 'blue', 'orange'])
+  expect(hovered()).toEqual(key())
+  // the middle of ctgB: red is short of three screens still, blue is two legs
+  view.navTo({ refName: 'ctgB', start: 3000, end: 7000 })
+  expect(key()).toEqual(['red'])
+  expect(hovered()).toEqual(key())
+  view.navTo({ refName: 'ctgB', start: 4500, end: 5500 })
+  expect(key()).toEqual([])
+  expect(hovered()).toEqual([])
+})
+
+test('an arc over the screen from one region keys, and a far one there does not', () => {
+  const { view, key, hovered } = classedLinks(
+    [REGION],
+    [
+      { x: 4000, x2: 6000, cls: 'red' },
+      { x: 100, x2: 9900, cls: 'blue' },
+    ],
+  )
+  view.navTo({ refName: 'ctgA', start: 4500, end: 5500 })
+  expect(key()).toEqual(['red'])
+  expect(hovered()).toEqual(['red'])
+})
+
+test('a link keys by a leg drawn in the margin past the regions', () => {
+  const { view, key, hovered } = classedLinks(
+    [{ ...REGION, start: 4000 }],
+    [
+      { x: 3950, x2: 9500, cls: 'red' },
+      { x: 4100, x2: 4200, cls: 'green' },
+    ],
+  )
+  view.setNewView(1, -1000)
+  expect(view.offsetPx).toBeLessThan(-50)
+  expect(hovered()).toContain('red')
+  expect(key()).toEqual(hovered())
+})
+
+test("a pan's frames rebuild no key over a link", () => {
+  const { display, view } = classedLinks(
+    [REGION],
+    [{ x: 4000, x2: 6000, cls: 'red' }],
+  )
+  view.navTo({ refName: 'ctgA', start: 4500, end: 5500 })
+  let keys = 0
+  const stop = autorun(() => {
+    void display.legendSections
+    keys++
+  })
+  const before = display.renderState.linkRegions
+  for (let k = 0; k < 5; k++) {
+    view.horizontalScroll(3)
+  }
+  expect(display.renderState.linkRegions).not.toEqual(before)
+  expect(keys).toBe(1)
+  stop()
+})
+
+// Each label's region and px, and what a hover of the curve there answers.
+function labelledCurves(display: LinearMarkDisplayModel) {
+  const { renderState } = display
+  const at = (region: number, bp: number) => {
+    const { anchorPx, anchorBp, signedPxPerBp } =
+      renderState.linkRegions[region]!
+    return anchorPx + (bp - anchorBp) * signedPxPerBp
+  }
+  const labels = placeTextMarks(
+    display.textMarkEntries,
+    display.rpcDataMap,
+    display.renderBlocks,
+    renderState,
+    { size: 11 },
+    'black',
+  ).map(l => [l.regionIndex, Math.round(l.x)])
+  const hover = (x: number) => {
+    const hits = Array.from({ length: renderState.canvasHeight }, (_, y) =>
+      findMarkHit(
+        x,
+        y,
+        display.renderBlocks,
+        display.rpcDataMap,
+        display.markList,
+        renderState,
+        display.host.displayedRegions,
+        (a, b) => a === b,
+      ),
+    ).filter(h => h !== undefined)
+    return [...new Set(hits.map(h => `${h.regionIndex} ${hitLocString(h)}`))]
+  }
+  return { at, labels, hover }
+}
+
+const COUNT = { mark: 'text', encoding: { text: 'cls' } }
+
+test('a stretch shown twice, the second flipped, draws, hovers, keys and labels its links in both', () => {
+  const { display, view, key } = classedLinks(
+    [REGION, { ...REGION, reversed: true }],
+    [{ x: 1000, x2: 4000, cls: 'red' }],
+    [COUNT],
+  )
+  const { at, labels, hover } = labelledCurves(display)
+  const mids = [at(0, 2500), at(1, 2500)]
+  expect(labels).toEqual(mids.map((x, i) => [i, Math.round(x)]))
+  expect(mids.map(hover)).toEqual([
+    ['0 ctgA:1,001..4,000'],
+    ['1 ctgA:1,001..4,000'],
+  ])
+  const { width } = view
+  for (const offsetPx of [0, width]) {
+    view.setNewView(REGION.end / width, offsetPx)
+    expect(view.visibleBlocks).toHaveLength(1)
+    expect(key()).toEqual(['red'])
+  }
+})
+
+test("a region overlapping another draws, hovers and labels a link from the one foot it holds, whatever the record's order", () => {
+  for (const [x, x2] of [
+    [1000, 5000],
+    [5000, 1000],
+  ] as const) {
+    const { display } = classedLinks(
+      [
+        { ...REGION, end: 6000 },
+        { ...REGION, start: 4000 },
+      ],
+      [{ x, x2, cls: 'red' }],
+      [COUNT],
+    )
+    const { at, labels, hover } = labelledCurves(display)
+    const whole = (at(0, 1000) + at(0, 5000)) / 2
+    const across = (at(0, 1000) + at(1, 5000)) / 2
+    expect(labels).toEqual([
+      [0, Math.round(whole)],
+      [1, Math.round(across)],
+    ])
+    expect(hover(at(1, 4800))).toEqual(['1 ctgA:1,001..5,000'])
+  }
 })
 
 test('a size scale unions its open end over the regions and keeps the pinned one', () => {

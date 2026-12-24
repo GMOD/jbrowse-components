@@ -1,15 +1,11 @@
 import { NO_VALUE_ABGR } from '@jbrowse/core/util/markEncoding'
 import { SHAPE_CODES } from '@jbrowse/core/util/shapeNames'
 import { keyWindowsOf } from '@jbrowse/display-kit/keyWindows'
-import {
-  LINK_ELSEWHERE,
-  LINK_NO_REGION,
-  RAMP_NO_VALUE_BITS,
-  rampValueBits,
-} from '@jbrowse/render-core/marks'
+import { RAMP_NO_VALUE_BITS, rampValueBits } from '@jbrowse/render-core/marks'
 
 import { regionsKeyOnScreen } from './keyOnScreen.ts'
 
+import type { LinksOnScreen } from './keyOnScreen.ts'
 import type { MarkRegionData, StoredLayer } from './markList.ts'
 
 const RED = 0xff0000ff
@@ -49,8 +45,10 @@ function layer(
   }
 }
 
-function keyed(regions: Map<number, MarkRegionData>) {
-  return regionsKeyOnScreen(regions, windows).flatMap(r =>
+const noLinks: LinksOnScreen = () => () => false
+
+function keyed(regions: Map<number, MarkRegionData>, links = noLinks) {
+  return regionsKeyOnScreen(regions, windows, links).flatMap(r =>
     r.layers.flatMap(l =>
       l.scale?.kind === 'categorical' ? l.scale.entries.map(e => e.value) : [],
     ),
@@ -93,18 +91,27 @@ test('a hidden entry stays, the key being its way back', () => {
   expect(keyed(new Map([[0, { layers: [hidden] }]]))).toEqual(['gene', 'UTR'])
 })
 
-test('a link keys by its dome on one region and by either foot across two', () => {
+test('a link keys where its curve is on screen, whatever its span touches', () => {
   const data = layer(
     [
-      [100, 3000],
+      [1500, 1600],
       [100, 300],
-      [100, 4000],
-      [1500, 300],
+      [1200, 9000],
     ],
-    [RED, GREEN, BLUE, BLUE],
-    { x2Region: Uint32Array.from([0, 1, LINK_NO_REGION, LINK_ELSEWHERE]) },
+    [RED, GREEN, BLUE],
+    { x2Region: new Uint32Array(3) },
   )
-  expect(keyed(new Map([[0, { layers: [data] }]]))).toEqual(['gene', 'exon'])
+  const asked: [number, number][] = []
+  const links: LinksOnScreen = (_region, regionIndex, markIndex) => {
+    asked.push([regionIndex, markIndex])
+    return i => i === 1
+  }
+  const beside = layer([[1500, 1600]], [RED])
+  expect(keyed(new Map([[0, { layers: [beside, data] }]]), links)).toEqual([
+    'gene',
+    'exon',
+  ])
+  expect(asked).toEqual([[0, 1]])
 })
 
 test("a shape's entries key by the glyph drawn on screen", () => {
@@ -130,6 +137,7 @@ test("a shape's entries key by the glyph drawn on screen", () => {
   const [region] = regionsKeyOnScreen(
     new Map([[0, { layers: [data] }]]),
     windows,
+    noLinks,
   )
   expect(region!.layers[0]!.shapeScale!.entries.map(e => e.value)).toEqual([
     '1',
@@ -169,8 +177,11 @@ test('a number lane keys its no-value and not-a-number rows only where they show
       },
     )
   const keyOf = (values: number[]) =>
-    regionsKeyOnScreen(new Map([[0, { layers: [data(values)] }]]), windows)[0]!
-      .layers[0]!.scale
+    regionsKeyOnScreen(
+      new Map([[0, { layers: [data(values)] }]]),
+      windows,
+      noLinks,
+    )[0]!.layers[0]!.scale
   expect(keyOf([3, MISSING])).toMatchObject({
     missing: false,
     notNumber: false,
@@ -206,6 +217,7 @@ test('a ramp keeps its extent, and its no-value row only where it shows', () => 
   const [region] = regionsKeyOnScreen(
     new Map([[0, { layers: [data] }]]),
     windows,
+    noLinks,
   )
   expect(region!.layers[0]!.scale).toEqual({ ...ramp, missing: false })
 })

@@ -1,5 +1,6 @@
 import { clipBlock } from '../blockClipUtils.ts'
 import {
+  LINK_ELSEWHERE,
   LINK_FOOT_PX,
   LINK_LINE_MIN_PX,
   LINK_NO_REGION,
@@ -17,6 +18,7 @@ import {
   linkLabelAnchor,
   linkFeet,
   linkMark,
+  linksOnCanvas,
 } from './linkMark.ts'
 import { shapeHitNearest } from './markHit.ts'
 import { HIDDEN_ROW, NO_ROW_COLOR, buildRowTable } from './rowTable.ts'
@@ -557,6 +559,75 @@ test('the apex is where the painted curve peaks, on either side of its band, and
   expect(linkApex(c, block, narrow, { ...params, linkShape: 'arc' }, 2)).toBe(
     undefined,
   )
+})
+
+describe('linksOnCanvas', () => {
+  // a 300 px canvas over one region at 1 bp a px, bp 100,000 at its left edge
+  const at: LinkRegion[] = [
+    { anchorPx: 0, anchorBp: 100_000, signedPxPerBp: 1 },
+  ]
+  const small = { canvasWidth: 300, canvasHeight: 100 }
+  const shown = (
+    x: number,
+    x2: number,
+    over: Partial<LinkParams> = {},
+    row: { region?: number; y?: number } = {},
+  ) => {
+    const c = channels([{ x: 100_000 + x, x2: 100_000 + x2, ...row }], {
+      y: row.y !== undefined,
+    })
+    const p = { ...params, regions: at, ...over }
+    const answered = linksOnCanvas(c, block, small, p)(0)
+    let inked = false
+    for (let px = 0; px <= 300 && !inked; px += 2) {
+      for (let py = 0; py <= 100 && !inked; py += 2) {
+        inked = !!hit(c, block, small, p, px, py, [0], 2)
+      }
+    }
+    expect([x, x2, answered]).toEqual([x, x2, inked])
+    return answered
+  }
+
+  test('a curve over the canvas is on it with both feet off, and one beside it is not', () => {
+    expect(shown(-50, 350)).toBe(true)
+    expect(shown(350, -50)).toBe(true)
+    expect(shown(-200, -50)).toBe(false)
+    expect(shown(350, 500)).toBe(false)
+    for (const linkShape of ['nested', 'line'] as const) {
+      expect(shown(-50, 350, { linkShape })).toBe(true)
+    }
+  })
+
+  test('a far pair is on the canvas by a leg alone', () => {
+    expect(shown(-1000, 1000)).toBe(false)
+    expect(shown(150, 2000)).toBe(true)
+    expect(shown(-2000, 150)).toBe(true)
+  })
+
+  test('a far pair whose scale holds its apex arches over the canvas', () => {
+    const valued = { valued: true }
+    expect(shown(-1000, 1000, valued, { y: 5 })).toBe(true)
+    expect(shown(-1000, 1000, valued, { y: 50 })).toBe(false)
+  })
+
+  test('an arc is on the canvas where it has not risen off it', () => {
+    const arc = { linkShape: 'arc' as const }
+    expect(shown(-150, 450, arc)).toBe(false)
+    expect(shown(-8, 440, arc)).toBe(true)
+    expect(shown(-150, 450, { ...arc, reverse: true })).toBe(false)
+  })
+
+  test('a stem is on the canvas where its foot is, and a curve drawn elsewhere never is', () => {
+    expect(shown(150, 0, {}, { region: LINK_NO_REGION })).toBe(true)
+    expect(shown(-50, 350, {}, { region: LINK_NO_REGION })).toBe(false)
+    expect(shown(50, 250, {}, { region: LINK_ELSEWHERE })).toBe(false)
+  })
+
+  test('a region the view no longer shows has no link on the canvas', () => {
+    const c = channels([{ x: 10, x2: 20 }])
+    const gone = { ...block, displayedRegionIndex: 4 }
+    expect(linksOnCanvas(c, gone, small, params)(0)).toBe(false)
+  })
 })
 
 test('a stem rises as far as the mark says, and a dash strokes only straight ink', () => {

@@ -137,10 +137,10 @@ function filter(
 }
 
 function typedLaneOf(table: FeatureTable, field: string) {
-  const column = table.column(field)
-  return column.kind === 'number' && !column.at
+  const { kind } = table.column(field)
+  return kind === 'number'
     ? 'number'
-    : column.kind === 'category' && !column.at
+    : kind === 'category'
       ? 'labels'
       : undefined
 }
@@ -154,11 +154,12 @@ function predicateLane(
   jexl: JexlInstance | undefined,
 ): PredicateLane {
   const column = isJexl(field) ? NO_COLUMN : table.column(field)
-  if (column.kind === 'number' && !column.at) {
-    return { kind: 'number', values: column.values }
+  if (column.kind === 'number') {
+    return { kind: 'number', values: column.values, at: column.at }
   }
-  if (column.kind === 'category' && !column.at) {
-    return { kind: 'labels', ids: column.codes, labels: column.labels }
+  if (column.kind === 'category') {
+    const { codes, labels, at } = column
+    return { kind: 'labels', ids: codes, labels, at }
   }
   if (column.kind === 'feature' && !isPlainFieldRef(field)) {
     // the source record itself, as the filter chain reads it, so a field a
@@ -202,9 +203,9 @@ function laneHoldsValue(lane: PredicateLane, length: number) {
   for (let i = 0; i < length; i++) {
     if (
       lane.kind === 'number'
-        ? !Number.isNaN(lane.values[i])
+        ? !Number.isNaN(lane.values[lane.at ? lane.at[i]! : i])
         : lane.kind === 'labels'
-          ? !isMissing(lane.labels[lane.ids[i]!])
+          ? !isMissing(lane.labels[lane.ids[lane.at ? lane.at[i]! : i]!])
           : lane.kind === 'sets'
             ? (lane.sets[lane.ids[i]!]?.length ?? 0) > 0
             : lane.kind === 'get'

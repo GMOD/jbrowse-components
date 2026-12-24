@@ -105,7 +105,13 @@ pass per settle is 8 ms over 500k variants. So does the mark display's
 the values an instance on screen paints, read back off its packed color or
 glyph, and a threshold's or baked ramp's no-value rows the same way; a ramp's
 extent stays over every loaded region, since the shaders paint through it. The
-scan stops once every row is found: 2 ms over 1M instances.
+scan stops once every row is found: 2 ms over 1M instances. A link draws
+outside the regions its feet are in, so no window tells whether it is on screen:
+it keys where the painter's own placement puts ink on the canvas
+(`linksOnCanvas`), at the scale and scroll the view last settled at. A curve over
+the screen from two feet off it keys, and a far pair whose two legs stand off it
+does not; 100,000 links take 2 to 5 ms when no row is found early. An arc may
+rise off the canvas, so dragging the display's height scans again each frame.
 
 ## Consequences
 

@@ -166,9 +166,9 @@ export interface MarkRenderState extends MarkFrame {
 export interface LensedMark<R, S extends MarkFrame> extends Mark<R, S> {
   markIndex: number
   /**
-   * How the mark answers a hover: its layer's hit index, its rows, or for a
-   * linear line its rows and the segment each instance draws back to the one
-   * before it, which may cross a gap no instance's span meets.
+   * How the mark answers a hover: its layer's hit index, its rows, every
+   * instance, or for a linear line its rows and the segment each instance draws
+   * back to the one before it, which may cross a gap no instance's span meets.
    */
   hitBy: MarkSpec['hit'] | 'segments'
 }
@@ -358,6 +358,17 @@ function valuedParams(s: MarkRenderState, d: MarkRegionData, i: number) {
     rowHeight: s.rowHeight,
     rowOffsetPx: -s.scrollTop,
     rowTable: s.rowTable,
+  }
+}
+
+// The band a line's values run over: its row less the inset at each end, as
+// `insetValueYPx` places a point's. A color read back off a y divides by it,
+// so a row the inset uses up keeps a sliver.
+function insetBand({ rowHeight, valueInsetPx, scrollTop }: MarkRenderState) {
+  const inset = Math.min(valueInsetPx, rowHeight / 2)
+  return {
+    rowOffsetPx: inset - scrollTop,
+    rowBandPx: Math.max(rowHeight - 2 * inset, 1e-3),
   }
 }
 
@@ -552,6 +563,7 @@ function shapeMark<R, S extends MarkFrame>(
         d => withLanes(d.layers[i], MARK_VALUE_LANES.line),
         (s, d) => ({
           ...valuedParams(s, d, i),
+          ...insetBand(s),
           colorFromY: s.colorsFromY[i]!,
           origin: s.origin,
           lineWidth: s.markSizes[i]!,

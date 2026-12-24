@@ -9,6 +9,7 @@ import { bpAtPx } from '@jbrowse/render-core/canvas2dUtils'
 import {
   HIDDEN_ROW,
   RAMP_NO_VALUE_BITS,
+  backToFront,
   nearestMarkHit,
   rampValueBits,
   segmentsIntoRow,
@@ -230,10 +231,11 @@ const drawnLastFirst = (a: number, b: number) => b - a
 /**
  * The mark instance nearest the cursor, marks on top asked first: each
  * mark's own hit test runs over the candidates its layer answers — a bar,
- * line, rule or span's from the rows near the cursor, a point or link's from
- * the Flatbush the worker built — and only a strictly nearer instance from a
- * mark underneath replaces one from a mark above. Candidates go back to
- * front, so of two equally near the one drawn over the other answers.
+ * line, rule or span's from the rows near the cursor, a point's from the
+ * Flatbush the worker built, a link's every instance — and only a strictly
+ * nearer instance from a mark underneath replaces one from a mark above.
+ * Candidates go back to front, so of two equally near the one drawn over the
+ * other answers.
  */
 export function findMarkHit(
   mouseX: number,
@@ -262,6 +264,9 @@ export function findMarkHit(
           return undefined
         }
         const { hitBy } = mark
+        if (hitBy === 'every') {
+          return backToFront(0, layer.count)
+        }
         const sizePx = state.markSizes[mark.markIndex] ?? 0
         const found =
           hitBy === 'rows' || hitBy === 'segments'

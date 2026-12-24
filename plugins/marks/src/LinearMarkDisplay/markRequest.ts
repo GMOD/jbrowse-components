@@ -481,39 +481,44 @@ export function withRootLane<
     : request
 }
 
-/** The widest bin any step of a request writes, in bp; 0 with none. */
-export function widestBinStep(steps: readonly TransformStep[]) {
-  let widest = 0
-  for (const step of steps) {
-    if (step.type === 'bin' && step.step > widest) {
-      widest = step.step
-    }
-  }
-  return widest
-}
-
-/** A region widened to the bin edges around it, inside its assembly region. */
-export function toBinEdges(region: Region, step: number, bounds: Region) {
+/**
+ * A region widened to the edges of the bins of each width in `steps` around
+ * it, inside its displayed region: the span whose features fill every bin the
+ * region touches.
+ */
+export function toBinEdges(
+  region: Region,
+  steps: readonly number[],
+  bounds: Region,
+) {
   return {
     ...region,
-    start: Math.max(bounds.start, Math.floor(region.start / step) * step),
-    end: Math.min(bounds.end, Math.ceil(region.end / step) * step),
+    start: Math.max(
+      bounds.start,
+      Math.min(
+        region.start,
+        ...steps.map(step => Math.floor(region.start / step) * step),
+      ),
+    ),
+    end: Math.min(
+      bounds.end,
+      Math.max(
+        region.end,
+        ...steps.map(step => Math.ceil(region.end / step) * step),
+      ),
+    ),
   }
 }
 
-/**
- * Whether a loaded span cuts no bin. A fractional step's edges don't survive a
- * second `toBinEdges`, whose floor can land a whole bin out, so an end counts
- * as on an edge within a rounding error of one.
- */
-export function holdsWholeBins(loaded: Region, step: number, bounds: Region) {
-  const onEdge = (bp: number) =>
-    Math.abs(Math.round(bp / step) * step - bp) < 1e-3
-  return (
-    step <= 0 ||
-    ((loaded.start <= bounds.start || onEdge(loaded.start)) &&
-      (loaded.end >= bounds.end || onEdge(loaded.end)))
-  )
+/** Whether what was `read` for a `loaded` span fills every bin it touches. */
+export function holdsWholeBins(
+  read: Region,
+  loaded: Region,
+  steps: readonly number[],
+  bounds: Region,
+) {
+  const { start, end } = toBinEdges(loaded, steps, bounds)
+  return read.start <= start && read.end >= end
 }
 
 /** A region with `pad` bp more on each side, inside its displayed region. */
@@ -538,7 +543,8 @@ interface PathRequest {
   }[]
 }
 
-// What decides layer `i`'s rows and series, and so how far apart they stand.
+// What decides layer `i`'s rows and series, and so how far apart they stand;
+// where its line breaks does not.
 function rowsOf(request: PathRequest, i: number) {
   const { adapterConfig, transform, facet, layers } = request
   const layer = layers[i]
@@ -547,7 +553,7 @@ function rowsOf(request: PathRequest, i: number) {
     transform,
     facet,
     steps: layer?.transform,
-    path: layer?.path,
+    by: layer?.path?.by,
     row: layer?.encoding.row,
   }
 }
@@ -555,26 +561,24 @@ function rowsOf(request: PathRequest, i: number) {
 /**
  * The bp a region's fetch reads past each end so the rows it loads average
  * whole `window` frames: the widest frame any drawn line spans in the rows the
- * region holds, which the worker measures as the gap the line breaks at. Both
- * sides of the frame go on each end, room for a stretch sparser than the median
- * row it measures. 0 where the region holds no rows made by the steps the line
- * runs now, and for a line writing its own `gapBp`.
+ * region holds, which the worker measures. Both sides of the frame go on each
+ * end, room for a stretch sparser than the median row it measures. 0 where the
+ * region holds no rows made by the steps the line runs now.
  */
 export function windowPadBp(
   request: PathRequest,
   visible: readonly boolean[],
-  held: { layers: readonly { gapBp?: number }[]; request?: PathRequest },
+  held: { layers: readonly { frameBp?: number }[]; request?: PathRequest },
 ) {
   let pad = 0
   for (const [i, layer] of request.layers.entries()) {
     if (
       visible[i] &&
       layer.path &&
-      layer.path.gapBp === undefined &&
       held.request &&
       compareStructural(rowsOf(held.request, i), rowsOf(request, i))
     ) {
-      pad = Math.max(pad, held.layers[i]?.gapBp ?? 0)
+      pad = Math.max(pad, held.layers[i]?.frameBp ?? 0)
     }
   }
   return Math.ceil(pad)
@@ -593,41 +597,23 @@ export function runsSteps({ transform, facet, layers }: SteppedRequest) {
   )
 }
 
-export function drawnBinStep(
+/** Each width, in bp, that a drawn mark's steps bin by. */
+export function drawnBinSteps(
   request: SteppedRequest,
   visible: readonly boolean[],
 ) {
-  return widestBinStep([
+  const steps = [
     ...request.transform,
     ...(request.facet?.transform ?? []),
     ...request.layers.flatMap((layer, i) =>
       visible[i] ? (layer.transform ?? []) : [],
     ),
-  ])
-}
-
-/**
- * The regions a fetch asks for: each widened to the edges of the widest bin
- * a drawn mark's steps run, inside its displayed region, so a bin at a
- * window's edge counts every feature it spans.
- */
-export function binnedFetchRegions<
-  N extends { region: Region; displayedRegionIndex: number },
->(
-  needed: N[],
-  request: SteppedRequest,
-  visible: readonly boolean[],
-  displayedRegions: readonly Region[],
-) {
-  const step = drawnBinStep(request, visible)
-  return step > 0
-    ? needed.map(n => ({
-        ...n,
-        region: toBinEdges(
-          n.region,
-          step,
-          displayedRegions[n.displayedRegionIndex]!,
-        ),
-      }))
-    : needed
+  ]
+  return [
+    ...new Set(
+      steps.flatMap(step =>
+        step.type === 'bin' && step.step > 0 ? [step.step] : [],
+      ),
+    ),
+  ]
 }

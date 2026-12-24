@@ -2,6 +2,7 @@ import Plugin from '@jbrowse/core/Plugin'
 
 import LinearMarkDisplayF from './LinearMarkDisplay/index.ts'
 import LinearMultiRowFeatureDisplayF from './LinearMultiRowFeatureDisplay/index.ts'
+import MarkGetDrawnFeatureIds from './MarkGetDrawnFeatureIds.ts'
 import MarkGetFieldCandidates from './MarkGetFieldCandidates.ts'
 import MarkRowsRPCF from './MarkRowsRPC/index.ts'
 import MarkScanPlotFields from './MarkScanPlotFields.ts'
@@ -100,5 +101,6 @@ export default class MarksPlugin extends Plugin {
     MarkRowsRPCF(pluginManager)
     pluginManager.addRpcMethod(() => new MarkScanPlotFields(pluginManager))
     pluginManager.addRpcMethod(() => new MarkGetFieldCandidates(pluginManager))
+    pluginManager.addRpcMethod(() => new MarkGetDrawnFeatureIds(pluginManager))
   }
 }

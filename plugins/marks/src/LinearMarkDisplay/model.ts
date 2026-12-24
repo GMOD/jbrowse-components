@@ -47,7 +47,6 @@ import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import {
   addDisposer,
   findParent,
-  getRoot,
   isAlive,
   types,
 } from '@jbrowse/mobx-state-tree'
@@ -63,12 +62,14 @@ import {
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun } from 'mobx'
 
+import { drawnFeatureRows } from './drawnFeatureRows.ts'
 import { instanceDrawn } from './drawnScales.ts'
-import { drawnInPanels, exportedMarkFeatures } from './exportedFeatures.ts'
+import { drawnInPanels } from './exportedFeatures.ts'
 import { instancesOfFeature } from './featureInstances.ts'
 import { fetchPlotFields, plotScanRegions } from './fetchPlotFields.ts'
 import { currentMarkHit, sameMarkHit } from './findMarkHit.ts'
 import { saysColor } from './inheritedColor.ts'
+import { hiddenEntriesOf } from './keyHides.ts'
 import {
   markChannelViews,
   markConfigViews,
@@ -83,12 +84,12 @@ import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
 import { markPlotSettingsOf } from './markPlot.ts'
 import { markProblems, problemText } from './markProblems.ts'
 import {
-  binnedFetchRegions,
-  drawnBinStep,
+  drawnBinSteps,
   holdsWholeBins,
   padRegion,
   positionSource,
   runsSteps,
+  toBinEdges,
   windowPadBp,
 } from './markRequest.ts'
 import {
@@ -98,6 +99,7 @@ import {
   markRowListingViews,
   markDomainViews,
   markDrawnKeyViews,
+  markKeyViews,
   markRegionViews,
   markRowKeySpaceViews,
   markRowTableViews,
@@ -122,6 +124,7 @@ import type {
   LinearMarkDisplayConfig,
   LinearMarkDisplayConfigModel,
 } from './configSchema.ts'
+import type { DrawnPlot } from './drawnFeatureRows.ts'
 import type { MarkHitInfo } from './findMarkHit.ts'
 import type { ColorSource, HiddenCategory } from './markColor.ts'
 import type { MarkRegionData, MarkRenderState } from './markList.ts'
@@ -450,6 +453,7 @@ export function stateModelFactory(
       .views(self => markStatsViews(self))
       .views(self => markAutoscaleViews(self))
       .views(self => markDomainViews(self))
+      .views(self => markKeyViews(self))
       .views(self => markSidebarViews(self))
       .views(self => markScaleViews(self))
       .views(self => markSvgSidebarViews(self))
@@ -458,20 +462,24 @@ export function stateModelFactory(
         return {
           /**
            * #method
-           * Also whether each bin a drawn mark cuts lies whole inside what the
-           * region holds, so a binned mark zoomed into range refetches a
-           * region fetched while it was out of range.
+           * Also whether the region's fetch read each bin a drawn mark cuts
+           * whole, so a binned mark zoomed into range refetches a region
+           * fetched while it was out of range.
            */
           regionHasData(displayedRegionIndex: number): boolean {
             const loaded = self.loadedRegions.get(displayedRegionIndex)
+            const read =
+              self.featurePayloads.get(displayedRegionIndex)?.request?.region
             const bounds = self.host.displayedRegions[displayedRegionIndex]
             return (
               superRegionHasData(displayedRegionIndex) &&
               (!loaded ||
+                !read ||
                 !bounds ||
                 holdsWholeBins(
+                  read,
                   loaded,
-                  drawnBinStep(self.plotRequest(), self.markView.visible),
+                  drawnBinSteps(self.plotRequest(), self.markView.visible),
                   bounds,
                 ))
             )
@@ -950,29 +958,27 @@ export function stateModelFactory(
         },
         /**
          * #method
-         * The exported features this display draws: those a mark drawing at
-         * this zoom reaches through the worker's steps, run over each
-         * panel's own fetch where there are any, in a section or row shown,
-         * outside the categories the key hides.
+         * The exported features this display draws (`drawnFeatureRows`): the
+         * worker says which over each panel's own read where the plot runs a
+         * step or joins a field.
          */
         exportedFeatures(features: Feature[], reads: ExportReadOptions = {}) {
-          const hidden = self.hiddenGroups
-          const rows = self.drawsRows
-            ? new Set(self.drawnRows.map(row => row.name))
-            : undefined
-          const plot = {
+          const plot: DrawnPlot = {
             request: self.plotRequest(),
             drawing: self.drawingMarkIndices,
-            colors: self.markColors,
-            sectionShown: (key: string) =>
-              !hidden.has(key) && (rows?.has(key) ?? true),
-            jexl: getEnv(self).pluginManager.jexl,
+            hiddenEntries: self.markColors.map(hiddenEntriesOf),
+            hiddenSections: [...self.hiddenGroups],
+            ...(self.drawsRows
+              ? { rows: self.drawnRows.map(row => row.name) }
+              : {}),
           }
-          const drawnOf = (list: Feature[]) =>
-            exportedMarkFeatures({ ...plot, features: list })
           return self.adapterOptions || runsSteps(plot.request)
-            ? drawnInPanels(self, features, drawnOf, reads)
-            : drawnOf(features)
+            ? drawnInPanels(self, features, plot, reads)
+            : drawnFeatureRows(
+                features,
+                plot,
+                getEnv(self).pluginManager.jexl,
+              ).map(i => features[i]!)
         },
       }))
       .views(
@@ -1394,39 +1400,47 @@ export function stateModelFactory(
       .actions(self => ({
         /**
          * #action
-         * Fetch each needed region widened to the edges of the widest bin a
-         * shared step or a mark drawing at this zoom cuts, so no bin a drawn
-         * mark plots is cut at the fetch edge. Under a line the worker reads
-         * further, by the frame its `window` spans in the rows that region
-         * holds (`windowPadBp`), while the region loads as the span asked for,
-         * so the rows whose frame the read cuts stand outside it. The pad is
-         * read here and never through `rpcProps`, so it refetches nothing.
+         * Fetch each needed region widened to the edges of every bin a shared
+         * step or a mark drawing at this zoom cuts (`toBinEdges`), so a pan
+         * across a bin wider than the view refetches nothing. The worker reads
+         * past the span a region loads as, out to the edges of the bins that
+         * span touches and, under a line, by the frame its `window` spans in
+         * the rows the region holds (`windowPadBp`), so a bin or a frame the
+         * read cuts stands outside it. The pad is read here and never through
+         * `rpcProps`, so it refetches nothing.
          */
         fetchNeeded(needed: IndexedRegion[]) {
-          const regions = binnedFetchRegions(
-            needed,
-            self.rpcProps(),
-            self.markView.visible,
-            self.host.displayedRegions,
-          )
           const { byteLimit, opts, ...request } = self.fetchArgs()
           const { visible } = self.markView
-          // Rows held from another zoom tier are spaced as that tier is.
-          const pads = new Map(
-            [...self.featurePayloads].map(([idx, held]) => [
-              idx,
-              payloadServesZoom(held, request.bpPerPx)
-                ? windowPadBp(request, visible, held)
-                : 0,
-            ]),
+          const binSteps = drawnBinSteps(request, visible)
+          const { displayedRegions } = self.host
+          const regions = needed.map(n => ({
+            ...n,
+            region: toBinEdges(
+              n.region,
+              binSteps,
+              displayedRegions[n.displayedRegionIndex]!,
+            ),
+          }))
+          const payloads = self.featurePayloads
+          const reads = new Map(
+            regions.map(({ region, displayedRegionIndex }) => {
+              const bounds = displayedRegions[displayedRegionIndex]!
+              const held = payloads.get(displayedRegionIndex)
+              // Rows held from another zoom tier are spaced as that tier is.
+              const pad =
+                held && payloadServesZoom(held, request.bpPerPx)
+                  ? windowPadBp(request, visible, held)
+                  : 0
+              return [
+                displayedRegionIndex,
+                padRegion(toBinEdges(region, binSteps, bounds), pad, bounds),
+              ]
+            }),
           )
           return fetchEachRegion(self, regions, {
-            call: async (loaded, ctx, displayedRegionIndex) => {
-              const region = padRegion(
-                loaded,
-                pads.get(displayedRegionIndex) ?? 0,
-                self.host.displayedRegions[displayedRegionIndex]!,
-              )
+            call: async (_loaded, ctx, displayedRegionIndex) => {
+              const region = reads.get(displayedRegionIndex)!
               const resolved =
                 opts &&
                 (await self.resolveAdapterOptions(opts, region, ctx.signal))
@@ -1495,7 +1509,7 @@ export function stateModelFactory(
           }
           const plot = defaultPlot(fields)
           if (plot) {
-            amendStep(getRoot(self), () => {
+            amendStep(self, () => {
               self.applyDefaultPlot(plot)
             })
           } else {

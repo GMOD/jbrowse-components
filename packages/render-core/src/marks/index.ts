@@ -25,6 +25,7 @@ export {
   linkFeet,
   linkInstance,
   linkMark,
+  linksOnCanvas,
   LINK_ELSEWHERE,
   LINK_NO_REGION,
 } from './linkMark.ts'

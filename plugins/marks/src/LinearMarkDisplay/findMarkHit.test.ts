@@ -620,11 +620,59 @@ function linkHit(
       rightPx: b.screenEndPx,
     })),
   }
-  const map = new Map([[0, withFlatbush(data)]])
+  const map = new Map([[0, data]])
   return Array.from({ length: 360 }, (_, y) =>
     findMarkHit(40, y, blocks, map, [mark!], state, regions, sameAssembly),
   ).find(h => h !== undefined)
 }
+
+test('a link answers a hover off its instances alone, the nearest of them, the later of two at one place', () => {
+  const rand = lcg(5)
+  const count = 400
+  const at = () => Math.floor(rand() * 1000)
+  const x = Uint32Array.from({ length: count }, at)
+  const x2 = Uint32Array.from({ length: count }, at)
+  x[count - 1] = x[0]!
+  x2[count - 1] = x2[0]!
+  const layer = linkLayer(['ctgA'], {
+    count,
+    x,
+    x2,
+    y: undefined,
+    row: Uint32Array.from({ length: count }, (_, i) =>
+      i === count - 1 ? 0 : i % 12,
+    ),
+    x2Ref: new Uint32Array(count),
+    x2Region: new Uint32Array(count),
+  })
+  const marks = buildMarkList([{ ...entries('link')[0]!, valued: false }])
+  const data = { layers: [layer] }
+  const state: MarkRenderState = {
+    ...STATE,
+    linkRegions: [{ anchorPx: 0, anchorBp: 0, signedPxPerBp: 0.8 }],
+  }
+  let hits = 0
+  for (let k = 0; k < 300; k++) {
+    const px = rand() * state.canvasWidth
+    const py = rand() * state.canvasHeight
+    const got = findMarkHit(
+      px,
+      py,
+      [BLOCK],
+      new Map([[0, data]]),
+      marks,
+      state,
+      REGIONS,
+      sameAssembly,
+    )
+    expect(got?.instance).toBe(
+      nearestInkOf(marks, data, state, BLOCK, px, py)?.instance,
+    )
+    expect(got?.instance).not.toBe(0)
+    hits += got ? 1 : 0
+  }
+  expect(hits).toBeGreaterThan(100)
+})
 
 const ALIASES: Record<string, Record<string, string> | undefined> = {
   volvox: { chrB: 'ctgB' },
