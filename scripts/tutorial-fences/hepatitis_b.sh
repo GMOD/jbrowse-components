@@ -9,7 +9,7 @@ check_hbv() {
     if grep -c '^LOCUS' hbv.gb && grep -c '^ORIGIN' hbv.gb; then break; fi
     sleep $((try * 10))
   done
-  run_fence "grep '^     CDS'"
+  run_fence 'grep '
   # seven proteins, three of them across the origin
   [ "$(grep -c '^     CDS  ' hbv.gb)" = 7 ]
   [ "$(grep -c '^     CDS  .*3182,1\.\.' hbv.gb)" = 3 ]

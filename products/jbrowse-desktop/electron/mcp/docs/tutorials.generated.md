@@ -276,6 +276,14 @@ Page: https://jbrowse.org/jb2/docs/tutorials/genomes_synteny/
 - https://jbrowse.org/ucsc/hg38/config-staging.json
 - https://jbrowse.org/ucsc/mm39/config-staging.json
 
+## Overlapping genes in a circular virus
+
+Draw the hepatitis B virus from its GenBank record, lay its overlapping genes out across the origin, and read two proteins from the same bases
+
+Page: https://jbrowse.org/jb2/docs/tutorials/hepatitis_b/
+
+- https://jbrowse.org/code/jb2/main/test_data/hbv/config.json
+
 ## Synteny between two haplotypes of one genome (T2T-HG002)
 
 Plot a person's maternal chromosomes against the paternal ones, then open an inversion on chromosome 8 in a linear synteny view

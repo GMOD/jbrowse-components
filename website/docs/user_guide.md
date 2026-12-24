@@ -183,6 +183,7 @@ How to drive JBrowse once it is running. New here? Start with the
 - [](/docs/tutorials/new_genome)
 - [](/docs/tutorials/protein_domains)
 - [](/docs/tutorials/organelle_map)
+- [](/docs/tutorials/hepatitis_b)
 - [](/docs/tutorials/prokka_genbank)
 
 ### Configuration & embedding
