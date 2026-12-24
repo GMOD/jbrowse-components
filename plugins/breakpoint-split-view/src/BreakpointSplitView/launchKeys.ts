@@ -19,5 +19,8 @@ export const breakpointSplitLaunchKeys =
     {
       views: { kind: 'rows' },
     },
-    { passThrough: ['height', 'showIntraviewLinks'] },
+    {
+      passThrough: ['height', 'showIntraviewLinks'],
+      respelled: { showHeader: { to: 'header.show' } },
+    },
   )

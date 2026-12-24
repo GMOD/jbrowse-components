@@ -81,7 +81,7 @@ const state = createViewState({
     loc: 'chr1:1,000-2,000',
     tracks: ['genes'],
     highlight: ['chr1:1,500-1,600'],
-    hideHeader: true,
+    header: { show: false },
   },
 })
 ```
@@ -90,6 +90,10 @@ const state = createViewState({
   `view.highlight`, and the only two that also apply over a `defaultSession` or
   a restored `session`. `view` is the default session's view, so it excludes
   `defaultSession` ([](/docs/tutorials/embed_linear_genome_view)).
+- **Merge a part's settings, not only the view's.** Spreading a caller's view
+  over yours replaces `header` whole, so one that sets only
+  `header: { overview: { show: false } }` turns your hidden header back on.
+  After the spread, write `header: { show: false, ...callerView.header }`.
 - **A `tracks` entry can be an object** with settings beside its `trackId`,
   under the names
   [`config.json` uses](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu):
@@ -112,11 +116,11 @@ const state = createViewState({
   URL. Register an index under its conventional sibling name (`peaks.bed.gz` +
   `peaks.bed.gz.tbi`) and only the bytes the view needs are read.
 - **`menuBar`** draws the app-shaped `File` menu bar above the embedded linear
-  view, with the two items an embed can honour (open track, open connection);
-  **`disableAddTracks`** empties that menu and removes the track selector's
-  add-track affordances. Both are off by default. `height` sets the view's
-  height; it supersedes the older `drawerViewHeight`, which only applied while a
-  drawer was open.
+  view under `{ show: true }`, with the two items an embed can honour (open
+  track, open connection); **`disableAddTracks`** empties that menu and removes
+  the track selector's add-track affordances. Both are off by default. `height`
+  sets the view's height; it supersedes the older `drawerViewHeight`, which only
+  applied while a drawer was open.
 - **The imperative controllers take callbacks** in place of props:
   `onLocationChange` fires with the visible region as the user pans or zooms,
   `onFeatureSelect` with the clicked feature, `onSessionChange` with the view's

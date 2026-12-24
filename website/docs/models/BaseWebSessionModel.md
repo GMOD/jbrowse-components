@@ -22,7 +22,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-sessionplugins">**sessionPlugins**</span><br><code>(PluginDefinition &amp; { name: string; })[]</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>25 inherited properties from 8 models</summary>
+<summary>24 inherited properties from 8 models</summary>
 
 From [WebSessionConnectionsMixin](../websessionconnectionsmixin): <span id="property-sessionconnections">[`sessionConnections`](../websessionconnectionsmixin#property-sessionconnections)</span>
 
@@ -34,7 +34,7 @@ From [AssembliesMixin](../assembliesmixin): <span id="property-sessionassemblies
 
 From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="property-sessiontracks">[`sessionTracks`](../sessiontracksmanagersessionmixin#property-sessiontracks)</span>, <span id="property-trackconfigdeltas">[`trackConfigDeltas`](../sessiontracksmanagersessionmixin#property-trackconfigdeltas)</span>
 
-From [BaseSessionModel](../basesessionmodel): <span id="property-id">[`id`](../basesessionmodel#property-id)</span>, <span id="property-name">[`name`](../basesessionmodel#property-name)</span>, <span id="property-focusedviewid">[`focusedViewId`](../basesessionmodel#property-focusedviewid)</span>, <span id="property-highlights">[`highlights`](../basesessionmodel#property-highlights)</span>, <span id="property-highlightsvisible">[`highlightsVisible`](../basesessionmodel#property-highlightsvisible)</span>, <span id="property-highlightlabelsvisible">[`highlightLabelsVisible`](../basesessionmodel#property-highlightlabelsvisible)</span>, <span id="property-heldformissingplugins">[`heldForMissingPlugins`](../basesessionmodel#property-heldformissingplugins)</span>
+From [BaseSessionModel](../basesessionmodel): <span id="property-id">[`id`](../basesessionmodel#property-id)</span>, <span id="property-name">[`name`](../basesessionmodel#property-name)</span>, <span id="property-focusedviewid">[`focusedViewId`](../basesessionmodel#property-focusedviewid)</span>, <span id="property-highlights">[`highlights`](../basesessionmodel#property-highlights)</span>, <span id="property-highlightbands">[`highlightBands`](../basesessionmodel#property-highlightbands)</span>, <span id="property-heldformissingplugins">[`heldForMissingPlugins`](../basesessionmodel#property-heldformissingplugins)</span>
 
 From [MultipleViewsSessionMixin](../multipleviewssessionmixin): <span id="property-views">[`views`](../multipleviewssessionmixin#property-views)</span>, <span id="property-stickyviewheaders">[`stickyViewHeaders`](../multipleviewssessionmixin#property-stickyviewheaders)</span>
 
@@ -73,7 +73,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="volatile
 | <span id="getter-shareurl">**shareURL**</span><br><code>string</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>40 inherited getters from 10 models</summary>
+<summary>42 inherited getters from 10 models</summary>
 
 From [WebSessionConnectionsMixin](../websessionconnectionsmixin): <span id="getter-connections">[`connections`](../websessionconnectionsmixin#getter-connections)</span>
 
@@ -87,7 +87,7 @@ From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <s
 
 From [TracksManagerSessionMixin](../tracksmanagersessionmixin): <span id="getter-trackcatalog">[`trackCatalog`](../tracksmanagersessionmixin#getter-trackcatalog)</span>
 
-From [BaseSessionModel](../basesessionmodel): <span id="getter-jbrowse">[`jbrowse`](../basesessionmodel#getter-jbrowse)</span>, <span id="getter-rpcmanager">[`rpcManager`](../basesessionmodel#getter-rpcmanager)</span>, <span id="getter-configuration">[`configuration`](../basesessionmodel#getter-configuration)</span>, <span id="getter-adminmode">[`adminMode`](../basesessionmodel#getter-adminmode)</span>, <span id="getter-textsearchmanager">[`textSearchManager`](../basesessionmodel#getter-textsearchmanager)</span>, <span id="getter-dialogcomponent">[`DialogComponent`](../basesessionmodel#getter-dialogcomponent)</span>, <span id="getter-dialogprops">[`DialogProps`](../basesessionmodel#getter-dialogprops)</span>, <span id="getter-animationmode">[`animationMode`](../basesessionmodel#getter-animationmode)</span>, <span id="getter-scrollzoom">[`scrollZoom`](../basesessionmodel#getter-scrollzoom)</span>, <span id="getter-numbergrouping">[`numberGrouping`](../basesessionmodel#getter-numbergrouping)</span>
+From [BaseSessionModel](../basesessionmodel): <span id="getter-highlightsvisible">[`highlightsVisible`](../basesessionmodel#getter-highlightsvisible)</span>, <span id="getter-highlightlabelsvisible">[`highlightLabelsVisible`](../basesessionmodel#getter-highlightlabelsvisible)</span>, <span id="getter-jbrowse">[`jbrowse`](../basesessionmodel#getter-jbrowse)</span>, <span id="getter-rpcmanager">[`rpcManager`](../basesessionmodel#getter-rpcmanager)</span>, <span id="getter-configuration">[`configuration`](../basesessionmodel#getter-configuration)</span>, <span id="getter-adminmode">[`adminMode`](../basesessionmodel#getter-adminmode)</span>, <span id="getter-textsearchmanager">[`textSearchManager`](../basesessionmodel#getter-textsearchmanager)</span>, <span id="getter-dialogcomponent">[`DialogComponent`](../basesessionmodel#getter-dialogcomponent)</span>, <span id="getter-dialogprops">[`DialogProps`](../basesessionmodel#getter-dialogprops)</span>, <span id="getter-animationmode">[`animationMode`](../basesessionmodel#getter-animationmode)</span>, <span id="getter-scrollzoom">[`scrollZoom`](../basesessionmodel#getter-scrollzoom)</span>, <span id="getter-numbergrouping">[`numberGrouping`](../basesessionmodel#getter-numbergrouping)</span>
 
 From [SnackbarModel](../snackbarmodel): <span id="getter-snackbarmessageset">[`snackbarMessageSet`](../snackbarmodel#getter-snackbarmessageset)</span>
 

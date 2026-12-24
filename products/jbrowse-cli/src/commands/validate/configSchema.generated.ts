@@ -28984,6 +28984,56 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
+    "ViewPart": {
+      "title": "ViewPart",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "description": "draw the part.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
+    "LinearGenomeViewHeader": {
+      "title": "LinearGenomeViewHeader",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "description": "draw the header bar and the overview below it.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "overview": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/ViewPart"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "LinearGenomeViewAxis": {
       "title": "LinearGenomeViewAxis",
       "type": "object",
@@ -29576,23 +29626,38 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/LinearGenomeViewTrackEntry"
           }
         },
-        "hideHeader": {
-          "type": "boolean"
+        "header": {
+          "$ref": "#/$defs/LinearGenomeViewHeader"
         },
         "zoomOf": {
           "type": "string"
         },
-        "hideHeaderOverview": {
-          "type": "boolean"
+        "emptyMessage": {
+          "$ref": "#/$defs/ViewPart"
         },
-        "hideNoTracksActive": {
-          "type": "boolean"
+        "centerLine": {
+          "type": "object",
+          "properties": {
+            "show": {
+              "type": "boolean"
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
         },
-        "showCenterLine": {
-          "type": "boolean"
-        },
-        "showCytobands": {
-          "type": "boolean"
+        "cytobands": {
+          "type": "object",
+          "properties": {
+            "show": {
+              "type": "boolean"
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
         },
         "trackLabels": {
           "enum": [
@@ -29620,8 +29685,17 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "additionalProperties": false
         },
-        "showTrackOutlines": {
-          "type": "boolean"
+        "trackOutlines": {
+          "type": "object",
+          "properties": {
+            "show": {
+              "type": "boolean"
+            }
+          },
+          "patternProperties": {
+            "^_+comment": {}
+          },
+          "additionalProperties": false
         },
         "scalebarOnly": {
           "type": "boolean"
@@ -29681,18 +29755,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
-        "showCytobandsSetting": {
-          "deprecated": true,
-          "description": "Legacy spelling the view's own preProcessSnapshot converts."
-        },
-        "colorByCDS": {
-          "deprecated": true,
-          "description": "Legacy spelling the view's own preProcessSnapshot converts."
-        },
-        "showGridlines": {
-          "deprecated": true,
-          "description": "Legacy spelling the view's own preProcessSnapshot converts."
-        },
         "highlightsVisible": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
@@ -29704,6 +29766,51 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "trackSelectorType": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "hideHeader": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`header.show\`, inverted."
+        },
+        "hideHeaderOverview": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`header.overview.show\`, inverted."
+        },
+        "hideNoTracksActive": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`emptyMessage.show\`, inverted."
+        },
+        "showCenterLine": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`centerLine.show\`."
+        },
+        "showCytobands": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`cytobands.show\`."
+        },
+        "showCytobandsSetting": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`cytobands.show\`."
+        },
+        "showTrackOutlines": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`trackOutlines.show\`."
+        },
+        "showGridlines": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`axis.grid\`."
+        },
+        "colorByCDS": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`translation.frame\`."
         }
       }
     },
@@ -30741,14 +30848,14 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "$ref": "#/$defs/CircularViewTrackEntry"
           }
         },
-        "hideVerticalResizeHandle": {
-          "type": "boolean"
+        "resizeHandle": {
+          "$ref": "#/$defs/ViewPart"
         },
-        "hideTrackSelectorButton": {
-          "type": "boolean"
+        "trackSelectorButton": {
+          "$ref": "#/$defs/ViewPart"
         },
-        "disableImportForm": {
-          "type": "boolean"
+        "importForm": {
+          "$ref": "#/$defs/ViewPart"
         },
         "legend": {
           "$ref": "#/$defs/HiddenLegend"
@@ -30802,6 +30909,21 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "autoFit": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "hideVerticalResizeHandle": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`resizeHandle.show\`, inverted."
+        },
+        "hideTrackSelectorButton": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`trackSelectorButton.show\`, inverted."
+        },
+        "disableImportForm": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`importForm.show\`, inverted."
         }
       }
     },
@@ -31704,8 +31826,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "height": {
           "type": "number"
         },
-        "hideVerticalResizeHandle": {
-          "type": "boolean"
+        "resizeHandle": {
+          "$ref": "#/$defs/ViewPart"
         },
         "drilldownTracks": {
           "type": "array",
@@ -31796,6 +31918,11 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         },
         "svEventFilter": {
           "description": "Launch key, resolved by the SpreadsheetView launcher on open."
+        },
+        "hideVerticalResizeHandle": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`resizeHandle.show\`, inverted."
         }
       }
     },
@@ -31955,8 +32082,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "interactiveOverlay": {
           "type": "boolean"
         },
-        "showHeader": {
-          "type": "boolean"
+        "header": {
+          "$ref": "#/$defs/ViewPart"
         },
         "views": {
           "type": "array",
@@ -31973,6 +32100,11 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "showIntraviewLinks": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "showHeader": {
+          "type": "boolean",
+          "deprecated": true,
+          "description": "Old spelling of \`header.show\`."
         }
       }
     },
@@ -32154,6 +32286,35 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
+    "HighlightBands": {
+      "title": "HighlightBands",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "description": "draw the bands and their labels.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "labels": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/ViewPart"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "Session": {
       "title": "Session",
       "description": "A session: the views to open, written as launch arguments (\`assembly\`, \`loc\`, \`tracks\`) rather than as state snapshots.",
@@ -32176,11 +32337,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "type": "array",
           "items": {}
         },
-        "highlightsVisible": {
-          "type": "boolean"
-        },
-        "highlightLabelsVisible": {
-          "type": "boolean"
+        "highlightBands": {
+          "$ref": "#/$defs/HighlightBands"
         },
         "heldForMissingPlugins": {},
         "drawerPosition": {

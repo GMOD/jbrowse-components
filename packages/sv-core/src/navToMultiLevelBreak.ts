@@ -216,7 +216,7 @@ export async function navToMultiLevelBreak({
       displayName: makeTitle(feature),
       views: panels.map((_panel, idx) => ({
         type: 'LinearGenomeView',
-        hideHeader: true,
+        header: { show: false },
         // `mirror` reverses the track order on every other panel, so each
         // pileup faces the panel it connects to
         tracks: stripTrackIds(

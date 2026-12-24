@@ -52,6 +52,14 @@ the partition captured (`reportUnknownKeys`, `reportMalformedRows`).
   the view from the session's view union without a word.
 - **Order.** MST runs preprocessors in reverse of the order added, so this goes
   on the chain BEFORE a view's own legacy-key preprocessor.
+- **A boolean that moved into a part is a `respelled` entry** on the launch key
+  registration, never a hand-written lift. The partition converts it, nested
+  `init` included, and `jbrowse validate`, the JSON schema and the v4 migration
+  table read the same entry.
+- **Lift a spec before spreading it over defaults of your own**
+  (`liftRespelled`, or `headerless` for a stacked linear view). `{ header: {
+  show: false }, ...spec }` turns the header back on for a spec writing only
+  `header.overview`, and overrides an old `hideHeader: false`.
 - **The widening cast is the last link that may change the creation type.** It
   replaces `CustomC`, so a `.props()` added after it is invisible to
   `SnapshotIn`.

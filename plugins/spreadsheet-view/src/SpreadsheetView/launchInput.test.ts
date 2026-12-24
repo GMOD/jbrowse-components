@@ -40,10 +40,21 @@ test('a declared property lands natively, named nowhere in the launch path', asy
   const view = await open({
     assembly: 'volvox',
     height: 700,
-    hideVerticalResizeHandle: true,
+    resizeHandle: { show: false },
   })
   expect(view.height).toBe(700)
-  expect(view.hideVerticalResizeHandle).toBe(true)
+  expect(view.showResizeHandle).toBe(false)
+})
+
+test.each([
+  [{}, true],
+  [{ hideVerticalResizeHandle: true }, false],
+  [{ hideVerticalResizeHandle: false }, true],
+  [{ hideVerticalResizeHandle: true, resizeHandle: { show: true } }, true],
+])('%j draws the resize handle: %s', async (snap, show) => {
+  const view = await open({ assembly: 'volvox', ...snap })
+  expect(view.showResizeHandle).toBe(show)
+  expect(warnings()).toEqual([])
 })
 
 describe('the v4 nested form', () => {

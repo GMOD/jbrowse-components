@@ -13,7 +13,7 @@ running each rewrite.
 - **Out:** the v5 slot that key becomes, or **dropped** where v5 reads the key
   and discards it
 
-[`jbrowse validate`](/docs/cli#jbrowse-validate) warns on each of these keys in
+[`jbrowse validate`](/docs/cli#jbrowse-validate) warns on most of these keys in
 a file, and fails on a key it does not know.
 
 - **(session)** marks a key a saved session wrote on a display or view. The
@@ -23,6 +23,14 @@ a file, and fails on a key it does not know.
 - A dotted path is a nested slot: `pileup.mark.height` is
   `{ "pileup": { "mark": { "height": 7 } } }`.
 - "on `LinearSyntenyView`" means the setting moves from the display to the view.
+- `hideMismatches` hid only the mismatched bases in v4. The
+  `pileup.mismatches.show: false` it becomes hides the insertion and deletion
+  marks too.
+- `drawProperPairs: false` took the proper pairs out of v4's read cloud. It
+  carries over where the cloud was drawn by insert size, and a stacked cloud
+  draws them again. The closest filter there is
+  `{ "field": "pairing", "oneOf": ["discordant", "unpaired", "nonPrimary"] }` in
+  the display's `filter`.
 - `BigWigAdapter`'s `resolutionMultiplier` is dropped, and the track's
   [`data.resolution`](/docs/config/wiggledata/) is its inverse: write
   `"displayDefaults": { "data": { "resolution": 1000 } }` for a multiplier of
@@ -217,18 +225,31 @@ a file, and fails on a key it does not know.
 |  | `summaryScoreMode` (session) | `encoding.y.field`, `mark.extent` |
 | `MultiLinearWiggleDisplay` | `defaultRendering` | `mark.interpolate`, `mark.type`, `rows.field` on `LinearWiggleDisplay` |
 | Every internet account but `ExternalTokenInternetAccount`, `HTTPBasicInternetAccount` | `state` | dropped |
-| `CircularView` | `trackSelectorType` (session) | dropped |
+| `BreakpointSplitView` | `showHeader` (session) | `header.show` |
+| `CircularView` | `disableImportForm: true` (session) | `importForm.show: false` |
+|  | `hideTrackSelectorButton: true` (session) | `trackSelectorButton.show: false` |
+|  | `hideVerticalResizeHandle: true` (session) | `resizeHandle.show: false` |
+|  | `trackSelectorType` (session) | dropped |
 | `DotplotView` | `alpha` (session) | `encoding.opacity` |
 |  | `colorBy` (session) | `encoding.color.field` |
 |  | `drawCigar` (session) | `indels.show` |
 |  | `viewTrackConfigs` (session) | `tracks[].configuration` |
 |  | `trackSelectorType` (session) | dropped |
-| `LinearGenomeView` | `trackSelectorType` (session) | dropped |
+| `LinearGenomeView` | `colorByCDS` (session) | `translation.frame` |
+|  | `hideHeader: true` (session) | `header.show: false` |
+|  | `hideHeaderOverview: true` (session) | `header.overview.show: false` |
+|  | `hideNoTracksActive: true` (session) | `emptyMessage.show: false` |
+|  | `showCenterLine` (session) | `centerLine.show` |
+|  | `showCytobandsSetting` (session) | `cytobands.show` |
+|  | `showGridlines` (session) | `axis.grid` |
+|  | `showTrackOutlines` (session) | `trackOutlines.show` |
+|  | `trackSelectorType` (session) | dropped |
 | `LinearSyntenyView` | `alpha` (session) | `encoding.opacity` |
 |  | `colorBy` (session) | `encoding.color.field` |
 |  | `drawCigar` (session) | `indels.show` |
 |  | `tracks` (session) | `levels[0].tracks` |
 |  | `viewTrackConfigs` (session) | `tracks[].configuration` |
 |  | `trackSelectorType` (session) | dropped |
+| `SpreadsheetView` | `hideVerticalResizeHandle: true` (session) | `resizeHandle.show: false` |
 
 <!-- END GENERATED V4_CONFIG_MIGRATION -->

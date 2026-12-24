@@ -12,7 +12,7 @@ import path from 'node:path'
 
 import { markdownTableLines } from '../website/scripts/check-utils.ts'
 import { slotPathsByType } from './configSlotPaths.ts'
-import { RULINGS } from './configSpellingRulings.ts'
+import { RULINGS, SWITCH_NAME_RULINGS } from './configSpellingRulings.ts'
 import {
   byName,
   code,
@@ -113,6 +113,12 @@ const tables = [
 
 for (const [title, lines] of [
   ['Open differences', openLines.length > 0 ? openLines : ['None.']],
+  [
+    'Booleans named for a verb',
+    Object.entries(SWITCH_NAME_RULINGS).map(
+      ([setting, why]) => `- \`${setting}\`: ${why}`,
+    ),
+  ],
   ...tables.map(
     ([name, headers, rows]) =>
       [name, markdownTableLines([...headers], rows)] as const,

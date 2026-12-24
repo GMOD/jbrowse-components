@@ -31,7 +31,7 @@ export default class ViewType extends LazyStateModelElement {
   // What `withLaunchInput` partitioned out of this view's snapshots, published
   // beside the model so an out-of-tree plugin, the doc generator and the
   // validator read one declaration rather than each keeping a list.
-  launchKeys?: LaunchKeyRegistration<unknown, string>
+  launchKeys?: LaunchKeyRegistration<unknown, string, string>
 
   displayTypes: DisplayType[] = []
 
@@ -52,7 +52,7 @@ export default class ViewType extends LazyStateModelElement {
     name: string
     displayName?: string
     stateModel: IAnyModelType | (() => Promise<IAnyModelType>)
-    launchKeys?: LaunchKeyRegistration<unknown, string>
+    launchKeys?: LaunchKeyRegistration<unknown, string, string>
     extendedName?: string
     viewMetadata?: ViewMetadata
     keyboardShortcuts?: readonly KeyboardShortcut[]
@@ -88,6 +88,7 @@ export default class ViewType extends LazyStateModelElement {
           ...Object.keys(properties),
           ...Object.keys(this.launchKeys.keys),
           ...this.launchKeys.passThrough,
+          ...Object.keys(this.launchKeys.respelled ?? {}),
         ]
       : undefined
   }

@@ -233,21 +233,21 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
       {
         label: 'Show header',
         type: 'checkbox',
-        checked: !self.hideHeader,
+        checked: self.showHeader,
         // with the header hidden this row unmounts MiniControls, the menu's anchor
         keepMenuOpen: false,
         onClick: () => {
-          self.setHideHeader(!self.hideHeader)
+          self.setShowHeader(!self.showHeader)
         },
       },
       {
         label: 'Show header overview',
         type: 'checkbox',
-        checked: !self.hideHeaderOverview,
+        checked: self.showHeaderOverview,
         onClick: () => {
-          self.setHideHeaderOverview(!self.hideHeaderOverview)
+          self.setShowHeaderOverview(!self.showHeaderOverview)
         },
-        disabled: self.hideHeader,
+        disabled: !self.showHeader,
         disabledHelpText: 'Needs Show header',
       },
       ...(self.canShowCytobands
@@ -259,10 +259,10 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
               onClick: () => {
                 self.setShowCytobands(!self.showCytobands)
               },
-              disabled: self.hideHeader || self.hideHeaderOverview,
-              disabledHelpText: self.hideHeader
-                ? 'Needs Show header'
-                : 'Needs Show header overview',
+              disabled: !self.showHeader || !self.showHeaderOverview,
+              disabledHelpText: self.showHeader
+                ? 'Needs Show header overview'
+                : 'Needs Show header',
             },
           ]
         : []),
@@ -296,9 +296,9 @@ export function buildMenuItems(self: LinearGenomeViewModel): MenuItem[] {
             {
               label: 'Show "No tracks active" message',
               type: 'checkbox' as const,
-              checked: !self.hideNoTracksActive,
+              checked: self.showEmptyMessage,
               onClick: () => {
-                self.setHideNoTracksActive(!self.hideNoTracksActive)
+                self.setShowEmptyMessage(!self.showEmptyMessage)
               },
             },
           ]

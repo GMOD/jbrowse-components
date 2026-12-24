@@ -93,7 +93,7 @@ export function buildReadVsRefSpec(args: BuildReadVsRefArgs): ReadVsRefSpec {
       views: [
         {
           type: 'LinearGenomeView',
-          hideHeader: true,
+          header: { show: false },
           windowWidthBp: refLen,
           displayedRegions: lgvRegions,
           tracks: [
@@ -106,7 +106,7 @@ export function buildReadVsRefSpec(args: BuildReadVsRefArgs): ReadVsRefSpec {
         },
         {
           type: 'LinearGenomeView',
-          hideHeader: true,
+          header: { show: false },
           windowWidthBp: totalLength,
           displayedRegions: [
             {

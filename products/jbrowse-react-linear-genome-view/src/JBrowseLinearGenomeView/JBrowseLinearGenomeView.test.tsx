@@ -184,7 +184,7 @@ test('the menu bar takes a row of the bounded height, and none of it when off', 
     tracks: [],
     defaultSession,
     height: '400px',
-    menuBar: true,
+    menuBar: { show: true },
   })
   const { container, findByTestId } = render(
     <JBrowseLinearGenomeView viewState={state} />,

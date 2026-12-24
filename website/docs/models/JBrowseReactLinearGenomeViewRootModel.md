@@ -16,7 +16,7 @@ and this product's own props.
 | Member | Description |
 | --- | --- |
 | <span id="property-disableaddtracks">**disableAddTracks**</span><br><code>boolean</code> · default <code>false</code> |  |
-| <span id="property-menubar">**menuBar**</span><br><code>boolean</code> · default <code>false</code> | Draw the app-shaped `File` menu bar above the view. Off by default: an embed is the chrome a host asked for, and this is a component that has never had an application's bar. |
+| <span id="property-menubar">**menuBar**</span><br><code><a href="../../config/embeddedmenubar">EmbeddedMenuBarConfig</a></code> · default <code>{}</code> | The app-shaped `File` menu bar above the view, a [](/docs/config/embeddedmenubar) object, drawn under `{ show: true }`. Off by default: an embed is the chrome a host asked for, and this is a component that has never had an application's bar. |
 | <span id="property-height">**height**</span><br><code>string &#124; undefined</code> | Any CSS height, applied to the component's own root whether or not a drawer is open. Absent, the component is content-height and grows with the page, and the host's box bounds it. |
 | <span id="property-drawerviewheight">**drawerViewHeight**</span><br><code>string</code> · default <code>'100vh'</code> | Superseded by `height`, which does the same thing without the "only while a drawer is open" condition. Still honored when `height` is absent. |
 

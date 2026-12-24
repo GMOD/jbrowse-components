@@ -864,7 +864,7 @@ describe('the schema', () => {
 
     it('accepts a launch key and a declared property side by side', () => {
       const config = baseConfig()
-      config.defaultSession.views[0]!.showCytobands = false
+      config.defaultSession.views[0]!.cytobands = { show: false }
       expect(schemaProblems(config)).toEqual([])
     })
 
@@ -1075,6 +1075,7 @@ describe('the schema and the manifest agree', () => {
         ...entry.stateModelProps,
         ...entry.launchKeys,
         ...(entry.passThrough ?? []),
+        ...Object.keys(entry.respelled ?? {}),
       ])
       keys.delete('type')
       const properties = defs[`${name}Keys`]!.properties as Record<

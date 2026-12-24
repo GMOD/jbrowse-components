@@ -85,19 +85,19 @@ test('CircularView showImportForm is false when init is set', async () => {
   )
 }, 40000)
 
-// `disableImportForm` used to suppress only the "nothing to show" half of
+// `importForm.show: false` used to suppress only the "nothing to show" half of
 // showImportForm: the `||` bound so that an error re-enabled a form the embedder
 // had turned off. The sv-inspector is the only setter, and its circle can reach
 // an error state (regions whose assembly the config no longer has), so it grew a
 // circular import form inside its own panel whose Open its region autorun
 // overwrites on the next pass.
-test('disableImportForm suppresses the form on error too, not just on empty', async () => {
+test('importForm.show off suppresses the form on error too, not just on empty', async () => {
   const { rootModel } = await getPluginManager()
   rootModel.setDefaultSession()
   const session = rootModel.session!
 
   const view = await session.launchView('CircularView', {
-    disableImportForm: true,
+    importForm: { show: false },
   })
   view.setWidth(800)
 

@@ -206,3 +206,15 @@ export const RULINGS: Record<string, Ruling> = {
     why: 'alignments take a field-only tooltip (ADR-240); the variant display splits `show` from `records.tooltip.field` (ADR-254, ADR-255)',
   },
 }
+
+/**
+ * Why each boolean switchNames.ts finds on a view, the session or a display
+ * keeps a `show…`, `hide…`, `draw…`, `display…`, `disable…`, `…Visible` or
+ * `…Hidden` name. A part
+ * turns off through `show` on an object named for it (ADR-238, ADR-306), so an
+ * entry here says what the setting is instead of a part.
+ */
+export const SWITCH_NAME_RULINGS: Record<string, string> = {
+  'LinearGenomeView.showHitTrack':
+    "a launch key, applied once and cleared: whether a searched `loc` also opens the track its name was found in, the `showTrack` action's verb rather than a part of the view (types.ts, ADR-306)",
+}

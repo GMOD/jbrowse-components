@@ -1,4 +1,4 @@
-import { readConfObject } from '@jbrowse/core/configuration'
+import { readConfObject, setConf } from '@jbrowse/core/configuration'
 import SnackbarModel from '@jbrowse/core/ui/SnackbarModel'
 import { setNumberGrouping } from '@jbrowse/core/util'
 import { freezeDeep } from '@jbrowse/core/util/freezeDeep'
@@ -9,6 +9,7 @@ import { cast, getParent, types } from '@jbrowse/mobx-state-tree'
 import { observable } from 'mobx'
 
 import { applyDeveloperMode } from './developerMode.ts'
+import { highlightBandsConfigSchema } from './highlightBandsConfigSchema.ts'
 
 import type { HeldNode } from '../pruneUnbuildableNodes.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
@@ -76,13 +77,11 @@ export function BaseSessionModel(_pluginManager: PluginManager) {
       ),
       /**
        * #property
+       * how every view draws `highlights`, a [](/docs/config/highlightbands)
+       * object: `{ show: false }` hides the bands, `{ labels: { show: false } }`
+       * the text on them
        */
-      highlightsVisible: types.stripDefault(types.boolean, true),
-      /**
-       * #property
-       * whether a band's label is written on it
-       */
-      highlightLabelsVisible: types.stripDefault(types.boolean, true),
+      highlightBands: types.stripDefault(highlightBandsConfigSchema, {}),
       /**
        * #property
        * views, tracks, displays and widgets `pruneUnbuildableNodes` took out of
@@ -160,6 +159,20 @@ export function BaseSessionModel(_pluginManager: PluginManager) {
        */
       get root(): BaseSessionRoot {
         return getParent<BaseSessionRoot>(self)
+      },
+      /**
+       * #getter
+       * `highlightBands.show`
+       */
+      get highlightsVisible(): boolean {
+        return readConfObject(self.highlightBands, 'show')
+      },
+      /**
+       * #getter
+       * `highlightBands.labels.show`
+       */
+      get highlightLabelsVisible(): boolean {
+        return readConfObject(self.highlightBands, ['labels', 'show'])
       },
     }))
     .views(self => ({
@@ -330,13 +343,13 @@ export function BaseSessionModel(_pluginManager: PluginManager) {
        * #action
        */
       setHighlightsVisible(arg: boolean) {
-        self.highlightsVisible = arg
+        setConf(self.highlightBands, 'show', arg)
       },
       /**
        * #action
        */
       setHighlightLabelsVisible(arg: boolean) {
-        self.highlightLabelsVisible = arg
+        setConf(self.highlightBands, ['labels', 'show'], arg)
       },
       /**
        * #action
@@ -348,7 +361,7 @@ export function BaseSessionModel(_pluginManager: PluginManager) {
         if (!self.highlights.some(h => isSameHighlight(h, highlight))) {
           self.highlights.push(highlight)
         }
-        self.highlightsVisible = true
+        setConf(self.highlightBands, 'show', true)
       },
       /**
        * #action
@@ -363,7 +376,7 @@ export function BaseSessionModel(_pluginManager: PluginManager) {
         const idx = self.highlights.indexOf(old)
         if (idx !== -1) {
           self.highlights[idx] = { ...old, ...updates }
-          self.highlightsVisible = true
+          setConf(self.highlightBands, 'show', true)
         }
       },
       /**
@@ -372,7 +385,7 @@ export function BaseSessionModel(_pluginManager: PluginManager) {
       setHighlights(highlights: HighlightType[]) {
         self.highlights = cast(highlights)
         if (highlights.length) {
-          self.highlightsVisible = true
+          setConf(self.highlightBands, 'show', true)
         }
       },
       /**

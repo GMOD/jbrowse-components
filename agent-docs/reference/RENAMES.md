@@ -26,6 +26,9 @@ kind: spec
   schema; grep each key in every v1–v4 tag
   (`git grep -w <key> <tag> -- '*configSchema*' '*ConfigSchema*'`) and its
   state models.
+- **A view has no config schema, so its old booleans are `respelled` entries** in
+  its `launchKeys.ts` ([VIEW_INIT.md](VIEW_INIT.md), ADR-306). `prerelease`
+  marks one no stable release wrote.
 - **`LinearMarkDisplay`'s own words** (`marks`, the transform steps, facet
   bands) change additively, and a mark-display change never respells a
   shared-vocabulary slot (`encoding`, `scale`, `legend`, `axis`, `filter`,

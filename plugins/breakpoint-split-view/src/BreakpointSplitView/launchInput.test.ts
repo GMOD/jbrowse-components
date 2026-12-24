@@ -41,7 +41,7 @@ test('a launch key written on the view object opens the panels', async () => {
 test("a panel's own LGV settings reach its view", async () => {
   const view = await open({
     views: [
-      { ...PANELS[0], trackLabels: 'hidden', showCenterLine: true },
+      { ...PANELS[0], trackLabels: 'hidden', centerLine: { show: true } },
       PANELS[1],
     ],
   })
@@ -144,7 +144,7 @@ test('an empty split view is initialized', async () => {
 describe('the rows discriminator', () => {
   const built = {
     type: 'LinearGenomeView',
-    hideHeader: true,
+    header: { show: false },
     displayedRegions: [
       { refName: 'ctgA', start: 0, end: 100, assemblyName: 'volvox' },
     ],
@@ -188,4 +188,46 @@ test('the launch state persists only while the panels are missing', async () => 
   })
   expect(launchOf(refused)).toBeDefined()
   expect(launchOf(await open({ views: PANELS }))).toBeUndefined()
+})
+
+describe('header.show', () => {
+  test.each([
+    [{}, true],
+    [{ showHeader: false }, false],
+    [{ showHeader: true }, true],
+    [{ header: { show: false } }, false],
+    [{ showHeader: false, header: { show: true } }, true],
+    [{ showHeader: true, header: { show: false } }, false],
+  ])('%j opens with the header %s', async (snap, show) => {
+    const view = await open({ views: PANELS, ...snap })
+    expect(view.showHeader).toBe(show)
+    expect(warnings()).toEqual([])
+    expect(getSnapshot(view)).not.toHaveProperty('showHeader')
+  })
+
+  test('a panel hides its header unless its recipe shows it', async () => {
+    const view = await open({
+      views: [
+        PANELS[0],
+        { ...PANELS[1], header: { overview: { show: false } } },
+        { ...PANELS[1], hideHeaderOverview: true },
+        { ...PANELS[1], hideHeader: false },
+        { ...PANELS[1], header: { show: true } },
+      ],
+    })
+    expect(view.views.map(v => v.showHeader)).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+    ])
+    expect(view.views.map(v => v.showHeaderOverview)).toEqual([
+      true,
+      false,
+      false,
+      true,
+      true,
+    ])
+  })
 })

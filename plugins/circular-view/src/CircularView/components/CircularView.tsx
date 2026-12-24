@@ -154,7 +154,7 @@ const CircularView = observer(function CircularView({
       </Suspense>
     )
   } else if (model.error) {
-    // reached only under `disableImportForm`
+    // reached only with `importForm.show` off
     return <ErrorBanner error={model.error} />
   } else if (showView) {
     return (
@@ -164,7 +164,7 @@ const CircularView = observer(function CircularView({
       </>
     )
   } else {
-    // no regions yet under `disableImportForm`
+    // no regions yet with `importForm.show` off
     return null
   }
 })
@@ -182,7 +182,7 @@ const CircularViewLoaded = observer(function CircularViewLoaded({
     centerXY,
     figureSize,
     figureOriginXY,
-    hideVerticalResizeHandle,
+    showResizeHandle,
   } = model
   const { classes } = useStyles()
   const {
@@ -255,14 +255,14 @@ const CircularViewLoaded = observer(function CircularViewLoaded({
           }}
         />
       ) : null}
-      {hideVerticalResizeHandle ? null : (
+      {showResizeHandle ? (
         <ResizeHandle
           grip
           value={model.height}
           onChange={height => model.setHeight(height)}
           className={classes.resizeHandle}
         />
-      )}
+      ) : null}
     </div>
   )
 })

@@ -16,7 +16,7 @@ AppSessionModel adds no members: it composes the models below, and every member 
 ## Properties
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>21 inherited properties from 6 models</summary>
+<summary>20 inherited properties from 6 models</summary>
 
 From [WorkspaceLayoutMixin](../workspacelayoutmixin): <span id="property-layout">[`layout`](../workspacelayoutmixin#property-layout)</span>, <span id="property-activepanelid">[`activePanelId`](../workspacelayoutmixin#property-activepanelid)</span>, <span id="property-maximizedpanelid">[`maximizedPanelId`](../workspacelayoutmixin#property-maximizedpanelid)</span>
 
@@ -24,7 +24,7 @@ From [AssembliesMixin](../assembliesmixin): <span id="property-sessionassemblies
 
 From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <span id="property-sessiontracks">[`sessionTracks`](../sessiontracksmanagersessionmixin#property-sessiontracks)</span>, <span id="property-trackconfigdeltas">[`trackConfigDeltas`](../sessiontracksmanagersessionmixin#property-trackconfigdeltas)</span>
 
-From [BaseSessionModel](../basesessionmodel): <span id="property-id">[`id`](../basesessionmodel#property-id)</span>, <span id="property-name">[`name`](../basesessionmodel#property-name)</span>, <span id="property-focusedviewid">[`focusedViewId`](../basesessionmodel#property-focusedviewid)</span>, <span id="property-highlights">[`highlights`](../basesessionmodel#property-highlights)</span>, <span id="property-highlightsvisible">[`highlightsVisible`](../basesessionmodel#property-highlightsvisible)</span>, <span id="property-highlightlabelsvisible">[`highlightLabelsVisible`](../basesessionmodel#property-highlightlabelsvisible)</span>, <span id="property-heldformissingplugins">[`heldForMissingPlugins`](../basesessionmodel#property-heldformissingplugins)</span>
+From [BaseSessionModel](../basesessionmodel): <span id="property-id">[`id`](../basesessionmodel#property-id)</span>, <span id="property-name">[`name`](../basesessionmodel#property-name)</span>, <span id="property-focusedviewid">[`focusedViewId`](../basesessionmodel#property-focusedviewid)</span>, <span id="property-highlights">[`highlights`](../basesessionmodel#property-highlights)</span>, <span id="property-highlightbands">[`highlightBands`](../basesessionmodel#property-highlightbands)</span>, <span id="property-heldformissingplugins">[`heldForMissingPlugins`](../basesessionmodel#property-heldformissingplugins)</span>
 
 From [MultipleViewsSessionMixin](../multipleviewssessionmixin): <span id="property-views">[`views`](../multipleviewssessionmixin#property-views)</span>, <span id="property-stickyviewheaders">[`stickyViewHeaders`](../multipleviewssessionmixin#property-stickyviewheaders)</span>
 
@@ -52,7 +52,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="volatile
 ## Getters
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>40 inherited getters from 9 models</summary>
+<summary>42 inherited getters from 9 models</summary>
 
 From [WorkspaceLayoutMixin](../workspacelayoutmixin): <span id="getter-tree">[`tree`](../workspacelayoutmixin#getter-tree)</span>, <span id="getter-panels">[`panels`](../workspacelayoutmixin#getter-panels)</span>, <span id="getter-tabs">[`tabs`](../workspacelayoutmixin#getter-tabs)</span>, <span id="getter-visibletree">[`visibleTree`](../workspacelayoutmixin#getter-visibletree)</span>
 
@@ -64,7 +64,7 @@ From [SessionTracksManagerSessionMixin](../sessiontracksmanagersessionmixin): <s
 
 From [TracksManagerSessionMixin](../tracksmanagersessionmixin): <span id="getter-trackcatalog">[`trackCatalog`](../tracksmanagersessionmixin#getter-trackcatalog)</span>
 
-From [BaseSessionModel](../basesessionmodel): <span id="getter-jbrowse">[`jbrowse`](../basesessionmodel#getter-jbrowse)</span>, <span id="getter-rpcmanager">[`rpcManager`](../basesessionmodel#getter-rpcmanager)</span>, <span id="getter-configuration">[`configuration`](../basesessionmodel#getter-configuration)</span>, <span id="getter-adminmode">[`adminMode`](../basesessionmodel#getter-adminmode)</span>, <span id="getter-textsearchmanager">[`textSearchManager`](../basesessionmodel#getter-textsearchmanager)</span>, <span id="getter-dialogcomponent">[`DialogComponent`](../basesessionmodel#getter-dialogcomponent)</span>, <span id="getter-dialogprops">[`DialogProps`](../basesessionmodel#getter-dialogprops)</span>, <span id="getter-animationmode">[`animationMode`](../basesessionmodel#getter-animationmode)</span>, <span id="getter-scrollzoom">[`scrollZoom`](../basesessionmodel#getter-scrollzoom)</span>, <span id="getter-numbergrouping">[`numberGrouping`](../basesessionmodel#getter-numbergrouping)</span>
+From [BaseSessionModel](../basesessionmodel): <span id="getter-highlightsvisible">[`highlightsVisible`](../basesessionmodel#getter-highlightsvisible)</span>, <span id="getter-highlightlabelsvisible">[`highlightLabelsVisible`](../basesessionmodel#getter-highlightlabelsvisible)</span>, <span id="getter-jbrowse">[`jbrowse`](../basesessionmodel#getter-jbrowse)</span>, <span id="getter-rpcmanager">[`rpcManager`](../basesessionmodel#getter-rpcmanager)</span>, <span id="getter-configuration">[`configuration`](../basesessionmodel#getter-configuration)</span>, <span id="getter-adminmode">[`adminMode`](../basesessionmodel#getter-adminmode)</span>, <span id="getter-textsearchmanager">[`textSearchManager`](../basesessionmodel#getter-textsearchmanager)</span>, <span id="getter-dialogcomponent">[`DialogComponent`](../basesessionmodel#getter-dialogcomponent)</span>, <span id="getter-dialogprops">[`DialogProps`](../basesessionmodel#getter-dialogprops)</span>, <span id="getter-animationmode">[`animationMode`](../basesessionmodel#getter-animationmode)</span>, <span id="getter-scrollzoom">[`scrollZoom`](../basesessionmodel#getter-scrollzoom)</span>, <span id="getter-numbergrouping">[`numberGrouping`](../basesessionmodel#getter-numbergrouping)</span>
 
 From [SnackbarModel](../snackbarmodel): <span id="getter-snackbarmessageset">[`snackbarMessageSet`](../snackbarmodel#getter-snackbarmessageset)</span>
 

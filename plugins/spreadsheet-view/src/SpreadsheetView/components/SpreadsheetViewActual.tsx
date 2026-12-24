@@ -21,19 +21,19 @@ const SpreadsheetViewActual = observer(function SpreadsheetViewActual({
   model: SpreadsheetViewModel
 }) {
   const { classes } = useStyles()
-  const { spreadsheet, hideVerticalResizeHandle, height } = model
+  const { spreadsheet, showResizeHandle, height } = model
   return spreadsheet ? (
     <>
       <div style={{ height }} className={classes.contentArea}>
         <SpreadsheetTable model={spreadsheet} />
       </div>
-      {hideVerticalResizeHandle ? null : (
+      {showResizeHandle ? (
         <ResizeHandle
           grip
           value={model.height}
           onChange={height => model.setHeight(height)}
         />
-      )}
+      ) : null}
     </>
   ) : null
 })

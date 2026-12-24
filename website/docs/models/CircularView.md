@@ -56,9 +56,9 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-panx">**panX**</span><br><code>number</code> · default <code>0</code> | how far right of the view's middle the circle's centre sits, in px, which a zoom moves and a fit puts back to 0 |
 | <span id="property-pany">**panY**</span><br><code>number</code> · default <code>0</code> | `panX` downward |
 | <span id="property-tracks">**tracks**</span><br><code>TrackModelOf&lt;DisplayModel&gt;[]</code> |  |
-| <span id="property-hideverticalresizehandle">**hideVerticalResizeHandle**</span><br><code>boolean</code> · default <code>false</code> | chrome switch, for an embed that drives the view itself |
-| <span id="property-hidetrackselectorbutton">**hideTrackSelectorButton**</span><br><code>boolean</code> · default <code>false</code> | chrome switch, for an embed that drives the view itself |
-| <span id="property-disableimportform">**disableImportForm**</span><br><code>boolean</code> · default <code>false</code> | never show the import form, even on an error, for an embed that picks the assembly itself (the SV inspector) |
+| <span id="property-resizehandle">**resizeHandle**</span><br><code><a href="../../config/viewpart">ViewPartConfig</a></code> · default <code>{}</code> | the handle on the bottom edge, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that sizes the view itself |
+| <span id="property-trackselectorbutton">**trackSelectorButton**</span><br><code><a href="../../config/viewpart">ViewPartConfig</a></code> · default <code>{}</code> | the track selector button in the controls strip, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that picks the tracks itself |
+| <span id="property-importform">**importForm**</span><br><code><a href="../../config/viewpart">ViewPartConfig</a></code> · default <code>{}</code> | the form a view with nothing to show opens on, a [](/docs/config/viewpart) object: `{ show: false }` never shows it, even on an error, for an embed that picks the assembly itself (the SV inspector) |
 | <span id="property-legend">**legend**</span><br><code><a href="../../config/hiddenlegend">HiddenLegendConfig</a></code> · default <code>{}</code> | the key naming each track's ring, chords or ribbons in the corner, a [](/docs/config/hiddenlegend) object: `{ show: true }` draws it |
 | <span id="property-height">**height**</span><br><code>number</code> · default <code>400</code> | the figure's height in px, which sizes the fitted circle; the strip of controls above it is not counted. Left at its default in a multi-view session, the view opens square to its width |
 | <span id="property-displayedregions">**displayedRegions**</span><br><code>Region[]</code> · default <code>[]</code> | the regions the circle lays out, one arc each, in this order. `regions` names the same thing by refName and is the shorter form. |
@@ -118,6 +118,9 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="getter-showresizehandle">**showResizeHandle**</span><br><code>boolean</code> | `resizeHandle.show` |
+| <span id="getter-showtrackselectorbutton">**showTrackSelectorButton**</span><br><code>boolean</code> | `trackSelectorButton.show` |
+| <span id="getter-offersimportform">**offersImportForm**</span><br><code>boolean</code> | `importForm.show`: whether the view may show its import form, where `showImportForm` is whether it does now |
 | <span id="getter-showlegend">**showLegend**</span><br><code>boolean</code> | `legend.show`: whether the key draws |
 | <span id="getter-controlsheight">**controlsHeight**</span><br><code>number</code> | the strip of controls above the figure, which `height` leaves out |
 | <span id="getter-owntracks">**ownTracks**</span><br><code>TrackModelOf&lt;DisplayModel&gt;[]</code> | the tracks this view holds itself, for the census |
@@ -167,7 +170,7 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | <span id="getter-loadingassembly">**loadingAssembly**</span><br><code><a href="../assembly">Assembly</a> &#124; undefined</code> | the assembly whose load the spinner waits on |
 | <span id="getter-loading">**loading**</span><br><code>ViewLoading &#124; undefined</code> | the loading screen's text while `showLoading` |
 | <span id="getter-showview">**showView**</span><br><code>boolean</code> | whether the figure draws: regions, and every assembly loaded |
-| <span id="getter-showimportform">**showImportForm**</span><br><code>boolean</code> | nothing to show or an error, unless `disableImportForm`, which an error does not override |
+| <span id="getter-showimportform">**showImportForm**</span><br><code>boolean</code> | nothing to show or an error, unless `importForm.show` is off, which an error does not override |
 | <span id="getter-status">**status**</span><br><code>ViewStatus</code> | the lifecycle as one value, as the linear view answers it |
 | <span id="getter-regionhost">**regionHost**</span><br><code>RegionHost</code> | the strip a linear display lays out along and draws its ring from (ADR-119) |
 | <span id="getter-chordradiuspx">**chordRadiusPx**</span><br><code>number</code> | Where the chord displays start: inside the innermost ring, or at the ruler when the view holds none. |
@@ -220,7 +223,7 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-rendersdisplays">[`rend
 | <span id="method-tracksmenuitem">**tracksMenuItem**</span><br><code>() =&gt; MenuItem</code> | each track's own menu, which on a linear view hangs off its label and on the circle has nowhere else to go |
 | <span id="method-legendspecin">**legendSpecIn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(palette?, undrawnIds?) =&gt; LegendSpec</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(palette?: JBrowsePalette, undrawnIds?: readonly string[]) =&gt; LegendSpec</code></pre></dialog></span> | `legendSpec` in another theme, the SVG export's, without the tracks whose displays the export left out |
 | <span id="method-legendsectionsin">**legendSectionsIn**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(palette?, undrawnIds?) =&gt; LegendSection[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(palette?: JBrowsePalette, undrawnIds?: readonly string[]) =&gt; LegendSection[]</code></pre></dialog></span> | every section `legendSpecIn` draws, the ones the reader closed included |
-| <span id="method-chromosomemenuitems">**chromosomeMenuItems**</span><br><code>(key: string) =&gt; MenuItem[]</code> | the menu on the chromosome `bandAt` names, which hides and shows chromosomes unless the host picks them (`disableImportForm`) |
+| <span id="method-chromosomemenuitems">**chromosomeMenuItems**</span><br><code>(key: string) =&gt; MenuItem[]</code> | the menu on the chromosome `bandAt` names, which hides and shows chromosomes unless the host picks them (`importForm.show` off) |
 | <span id="method-menuitems">**menuItems**</span><br><code>() =&gt; MenuItem[]</code> | return the view menu items, none while the import form shows |
 
 <details class="inherited-members" data-pagefind-ignore>

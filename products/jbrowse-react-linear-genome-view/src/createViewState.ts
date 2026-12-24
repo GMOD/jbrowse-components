@@ -71,8 +71,8 @@ export interface CreateViewStateBaseOptions {
   plugins?: PluginInput[]
   disableAddTracks?: boolean
   /**
-   * Draw the app-shaped `File` menu bar above the view, the way
-   * `@jbrowse/react-app` has one. Off by default -- an embedded view is the
+   * `{ show: true }` draws the app-shaped `File` menu bar above the view, the
+   * way `@jbrowse/react-app` has one. Off by default -- an embedded view is the
    * chrome a host asked for and nothing more -- and it carries the two items an
    * embed can honour, **Open track...** and **Open connection...**, so
    * `disableAddTracks` empties it and the bar then draws nothing.
@@ -80,7 +80,7 @@ export interface CreateViewStateBaseOptions {
    * It takes a row out of `height` rather than adding to it: a bounded
    * component is `height` tall with the bar inside it.
    */
-  menuBar?: boolean
+  menuBar?: { show?: boolean }
   /** Builds the RPC worker; without it, data loads on the main thread: https://jbrowse.org/jb2/docs/embedded_components/#the-rpc-worker */
   makeWorkerInstance?: () => Worker
   /**
@@ -117,7 +117,7 @@ export interface CreateViewStateBaseOptions {
    * The view to open, written flat the way a session spec or a config's view is
    * (ADR-099): where to navigate (`loc`), which tracks to show (`tracks`),
    * `highlight`, `tracklist`, and any of the view's own settings beside them
-   * (`hideHeader`, `axis`, `trackLabels`). `type` is filled in, and so is
+   * (`header`, `axis`, `trackLabels`). `type` is filled in, and so is
    * `assembly`, with the first of the engine's genomes.
    *
    * It is the default session's view, so it is read once at create, excludes

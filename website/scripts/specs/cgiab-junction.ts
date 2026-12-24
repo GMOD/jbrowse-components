@@ -289,7 +289,7 @@ export const junctionScaffold = (
                       },
                     ],
                   }
-                : { hideNoTracksActive: true }),
+                : { emptyMessage: { show: false } }),
               highlight: [band(HG008T, SCAFFOLD, 106651319, 106651339)],
             },
           ],
@@ -367,12 +367,12 @@ export const scaffoldOverview = (
           {
             loc: 'chr13_hap2:1-99565785 chr3_chr6_chr11_hap2:1-196000000',
             assembly: HG008T,
-            hideNoTracksActive: true,
+            emptyMessage: { show: false },
           },
           {
             loc: 'chr13:1-114364328 chr3:1-198295559',
             assembly: GRCH38,
-            hideNoTracksActive: true,
+            emptyMessage: { show: false },
             highlight: [
               band(GRCH38, 'chr13', 113964328, 114364328),
               band(GRCH38, 'chr3', 139776414, 140176414),
@@ -381,7 +381,7 @@ export const scaffoldOverview = (
           {
             loc: `${SCAFFOLD}:1-212897834`,
             assembly: HG008T,
-            hideNoTracksActive: true,
+            emptyMessage: { show: false },
             highlight: [band(HG008T, SCAFFOLD, 106501329, 106801329)],
           },
         ],

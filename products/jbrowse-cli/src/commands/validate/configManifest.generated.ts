@@ -14137,16 +14137,15 @@ export const configManifest: ConfigManifest = {
         "legacyBpPerPx",
         "displayedRegions",
         "tracks",
-        "hideHeader",
+        "header",
         "zoomOf",
-        "hideHeaderOverview",
-        "hideNoTracksActive",
-        "showCenterLine",
-        "showCytobands",
+        "emptyMessage",
+        "centerLine",
+        "cytobands",
         "trackLabels",
         "axis",
         "translation",
-        "showTrackOutlines",
+        "trackOutlines",
         "scalebarOnly",
         "launch"
       ],
@@ -14163,14 +14162,44 @@ export const configManifest: ConfigManifest = {
       ],
       "passThrough": [
         "bpPerPx",
-        "colorByCDS",
         "highlightsVisible",
         "labelsVisible",
         "offsetPx",
-        "showCytobandsSetting",
-        "showGridlines",
         "trackSelectorType"
-      ]
+      ],
+      "respelled": {
+        "hideHeader": {
+          "to": "header.show",
+          "inverted": true
+        },
+        "hideHeaderOverview": {
+          "to": "header.overview.show",
+          "inverted": true
+        },
+        "hideNoTracksActive": {
+          "to": "emptyMessage.show",
+          "inverted": true
+        },
+        "showCenterLine": {
+          "to": "centerLine.show"
+        },
+        "showCytobands": {
+          "to": "cytobands.show",
+          "prerelease": true
+        },
+        "showCytobandsSetting": {
+          "to": "cytobands.show"
+        },
+        "showTrackOutlines": {
+          "to": "trackOutlines.show"
+        },
+        "showGridlines": {
+          "to": "axis.grid"
+        },
+        "colorByCDS": {
+          "to": "translation.frame"
+        }
+      }
     },
     "CircularView": {
       "stateModelProps": [
@@ -14188,9 +14217,9 @@ export const configManifest: ConfigManifest = {
         "panX",
         "panY",
         "tracks",
-        "hideVerticalResizeHandle",
-        "hideTrackSelectorButton",
-        "disableImportForm",
+        "resizeHandle",
+        "trackSelectorButton",
+        "importForm",
         "legend",
         "height",
         "displayedRegions",
@@ -14211,7 +14240,21 @@ export const configManifest: ConfigManifest = {
         "autoFit",
         "bpPerPx",
         "trackSelectorType"
-      ]
+      ],
+      "respelled": {
+        "hideVerticalResizeHandle": {
+          "to": "resizeHandle.show",
+          "inverted": true
+        },
+        "hideTrackSelectorButton": {
+          "to": "trackSelectorButton.show",
+          "inverted": true
+        },
+        "disableImportForm": {
+          "to": "importForm.show",
+          "inverted": true
+        }
+      }
     },
     "DotplotView": {
       "stateModelProps": [
@@ -14303,7 +14346,7 @@ export const configManifest: ConfigManifest = {
         "minimized",
         "type",
         "height",
-        "hideVerticalResizeHandle",
+        "resizeHandle",
         "drilldownTracks",
         "importWizard",
         "spreadsheet",
@@ -14316,7 +14359,13 @@ export const configManifest: ConfigManifest = {
         "filterText",
         "svEventFilter",
         "uri"
-      ]
+      ],
+      "respelled": {
+        "hideVerticalResizeHandle": {
+          "to": "resizeHandle.show",
+          "inverted": true
+        }
+      }
     },
     "SvInspectorView": {
       "stateModelProps": [
@@ -14349,7 +14398,7 @@ export const configManifest: ConfigManifest = {
         "type",
         "linkViews",
         "interactiveOverlay",
-        "showHeader",
+        "header",
         "views",
         "launch"
       ],
@@ -14359,7 +14408,12 @@ export const configManifest: ConfigManifest = {
       "passThrough": [
         "height",
         "showIntraviewLinks"
-      ]
+      ],
+      "respelled": {
+        "showHeader": {
+          "to": "header.show"
+        }
+      }
     }
   },
   "configuration": {

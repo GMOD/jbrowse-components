@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 
+import { readConfObject } from '@jbrowse/core/configuration'
+import { viewPartConfigSchema } from '@jbrowse/core/configuration/viewPartConfigSchema'
 import { BaseViewModel } from '@jbrowse/core/pluggableElementTypes/models'
 import {
   getDialogHost,
@@ -77,9 +79,10 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
           height: types.stripDefault(types.number, defaultHeight),
           /**
            * #property
-           * chrome switch, for an embed that sizes the view itself
+           * the handle on the bottom edge, a [](/docs/config/viewpart) object:
+           * `{ show: false }` suits an embed that sizes the view itself
            */
-          hideVerticalResizeHandle: types.stripDefault(types.boolean, false),
+          resizeHandle: types.stripDefault(viewPartConfigSchema, {}),
           /**
            * #property
            * trackIds the views a row opens start with, beside the loaded file's
@@ -128,6 +131,13 @@ export default function stateModelFactory(pluginManager?: PluginManager) {
           get shownFile() {
             const rowSet = self.spreadsheet?.rowSet
             return rowSet && fileOfRows.get(rowSet)
+          },
+          /**
+           * #getter
+           * `resizeHandle.show`
+           */
+          get showResizeHandle(): boolean {
+            return readConfObject(self.resizeHandle, 'show')
           },
         }))
         .actions(self => ({

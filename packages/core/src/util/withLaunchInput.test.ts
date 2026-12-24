@@ -3,6 +3,7 @@ import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import ViewType from '../pluggableElementTypes/ViewType.ts'
 import {
   defineLaunchKeys,
+  liftRespelled,
   pendingLaunch,
   snapshotSettings,
   withLaunchInput,
@@ -416,5 +417,92 @@ describe('snapshotSettings', () => {
     expect(snapshotSettings({ showThing: true, id: 'x' }, undefined)).toEqual({
       showThing: true,
     })
+  })
+})
+
+describe('a respelled key', () => {
+  const respelled = defineLaunchKeys<TestCommands>()(
+    {
+      assembly: { kind: 'launch' },
+      tracks: { kind: 'trackEntries' },
+      views: { kind: 'rows' },
+      sameScale: { kind: 'replay' },
+    },
+    {
+      respelled: {
+        hideBar: { to: 'bar.show', inverted: true },
+        hideBarStrip: { to: 'bar.strip.show', inverted: true },
+        showLine: { to: 'line.show' },
+        showLineSetting: { to: 'line.show' },
+      },
+    },
+  )
+  const RespelledView = withLaunchInput(
+    types.model('RespelledView', {
+      type: types.literal('RespelledView'),
+      launch: types.frozen<LaunchInput<TestCommands> | undefined>(),
+      bar: types.frozen(),
+      line: types.frozen(),
+    }),
+    respelled,
+    { materialized: () => true },
+  )
+  const load = (snap: object) => {
+    const { bar, line } = getSnapshot<{ bar?: unknown; line?: unknown }>(
+      attach(RespelledView, { type: 'RespelledView', ...snap }),
+    )
+    return { bar, line }
+  }
+
+  test('lands on its member, inverted where the old name negated it', () => {
+    expect(load({ hideBar: true, showLine: true })).toEqual({
+      bar: { show: false },
+      line: { show: true },
+    })
+    expect(load({ hideBar: false }).bar).toEqual({ show: true })
+    expect(warnings()).toEqual([])
+  })
+
+  test('loses to the new spelling of the same member and keeps the others', () => {
+    expect(load({ hideBar: true, bar: { show: true } }).bar).toEqual({
+      show: true,
+    })
+    expect(
+      load({ hideBar: true, bar: { strip: { show: false } } }).bar,
+    ).toEqual({ show: false, strip: { show: false } })
+    expect(load({ hideBarStrip: true, bar: { show: true } }).bar).toEqual({
+      show: true,
+      strip: { show: false },
+    })
+  })
+
+  test('of two old names for one member, the one declared first wins', () => {
+    expect(load({ showLineSetting: false, showLine: true }).line).toEqual({
+      show: true,
+    })
+  })
+
+  test("lifts out of v4's nested init", () => {
+    expect(load({ init: { hideBar: true } }).bar).toEqual({ show: false })
+  })
+
+  test('an undefined value writes nothing', () => {
+    expect(load({ hideBar: undefined })).toEqual({})
+  })
+
+  test('is accepted by the view type and leaves the input alone', () => {
+    const viewType = new ViewType({
+      name: 'RespelledView',
+      stateModel: RespelledView,
+      ReactComponent: () => null,
+      launchKeys: respelled,
+    })
+    expect(viewType.acceptedKeys).toContain('hideBar')
+    const bar = Object.freeze({ strip: Object.freeze({}) })
+    const spec = Object.freeze({ hideBar: true, bar })
+    expect(liftRespelled(spec, respelled)).toEqual({
+      bar: { show: false, strip: {} },
+    })
+    expect(bar).toEqual({ strip: {} })
   })
 })

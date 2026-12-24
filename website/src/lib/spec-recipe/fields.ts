@@ -2422,12 +2422,12 @@ export const viewFields: Record<string, FieldRecipe> = {
       ? { path: `Click the view's title in its header and enter "${name}"` }
       : undefined
   },
-  showCenterLine: value =>
-    typeof value === 'boolean'
-      ? {
-          path: `View menu → Show → Show center line (${checked(value)})`,
-        }
-      : undefined,
+  centerLine: value => {
+    const { show } = asRecord(value) ?? {}
+    return typeof show === 'boolean'
+      ? { path: `View menu → Show → Show center line (${checked(show)})` }
+      : undefined
+  },
   tracklist: value =>
     value === true ? { path: 'View menu → Open track selector' } : undefined,
   translation: value => {
@@ -2520,7 +2520,7 @@ export const launchFields: Record<string, FieldRecipe> = {
 // mean less. `id` qualifies because it is capture scaffolding — a spec pins it so
 // the screenshot's own actions and callouts can address one view among several,
 // and a reader reproducing the figure by hand never types it. `trackLabels` and
-// `hideNoTracksActive` are capture scaffolding too: they tidy the screenshot,
+// `emptyMessage` are capture scaffolding too: they tidy the screenshot,
 // and a reader's own view needs neither to match it.
 export const IGNORED_FIELDS = new Set([
   'type',
@@ -2533,5 +2533,5 @@ export const IGNORED_FIELDS = new Set([
   'regions',
   'id',
   'trackLabels',
-  'hideNoTracksActive',
+  'emptyMessage',
 ])

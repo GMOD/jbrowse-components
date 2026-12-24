@@ -25,7 +25,7 @@ const Controls = observer(function Controls({
   const { classes } = useStyles()
   return (
     <div className={classes.controls} style={{ height: model.controlsHeight }}>
-      {model.hideTrackSelectorButton ? null : (
+      {model.showTrackSelectorButton ? (
         <IconButton
           onClick={() => {
             model.activateTrackSelector()
@@ -35,7 +35,7 @@ const Controls = observer(function Controls({
         >
           <TrackSelectorIcon />
         </IconButton>
-      )}
+      ) : null}
 
       <IconButton
         onClick={() => {

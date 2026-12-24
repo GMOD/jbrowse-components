@@ -21,8 +21,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-name">**name**</span><br><code>string</code> |  |
 | <span id="property-focusedviewid">**focusedViewId**</span><br><code>string &#124; undefined</code> | id of the view in focus |
 | <span id="property-highlights">**highlights**</span><br><code>HighlightType[]</code> · default <code>[]</code> | translucent bands over genomic regions; every view draws the ones on the assemblies it shows |
-| <span id="property-highlightsvisible">**highlightsVisible**</span><br><code>boolean</code> · default <code>true</code> |  |
-| <span id="property-highlightlabelsvisible">**highlightLabelsVisible**</span><br><code>boolean</code> · default <code>true</code> | whether a band's label is written on it |
+| <span id="property-highlightbands">**highlightBands**</span><br><code><a href="../../config/highlightbands">HighlightBandsConfig</a></code> · default <code>{}</code> | how every view draws `highlights`, a [](/docs/config/highlightbands) object: `{ show: false }` hides the bands, `{ labels: { show: false } }` the text on them |
 | <span id="property-heldformissingplugins">**heldForMissingPlugins**</span><br><code>HeldNode[] &#124; undefined</code> · default <code>undefined</code> | views, tracks, displays and widgets `pruneUnbuildableNodes` took out of the tree because this build has no plugin for their type, each with the anchor that puts it back. No session code reads its contents, and `pruneUnbuildableNodes` defines their structure.<br><br>It is a **declared property** because MST drops undeclared snapshot keys without error. Without this declaration the held nodes survive the prune and are then discarded when `setSession` builds the tree, while every unit test of the prune still passes. `heldNodesSurviveTheSession.test.ts` tests that they survive. |
 
 ## Volatiles
@@ -49,6 +48,8 @@ From [SnackbarModel](../snackbarmodel): <span id="volatile-snackbarmessages">[`s
 | Member | Description |
 | --- | --- |
 | <span id="getter-root">**root**</span><br><code>BaseSessionRoot</code> |  |
+| <span id="getter-highlightsvisible">**highlightsVisible**</span><br><code>boolean</code> | `highlightBands.show` |
+| <span id="getter-highlightlabelsvisible">**highlightLabelsVisible**</span><br><code>boolean</code> | `highlightBands.labels.show` |
 | <span id="getter-jbrowse">**jbrowse**</span><br><code>JBrowseConfigModel</code> |  |
 | <span id="getter-rpcmanager">**rpcManager**</span><br><code>RpcManager</code> |  |
 | <span id="getter-configuration">**configuration**</span><br><code>RootConfigModel</code> |  |

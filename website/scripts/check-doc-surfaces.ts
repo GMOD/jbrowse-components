@@ -38,6 +38,7 @@ import { join } from 'node:path'
 
 import * as ts from 'typescript'
 
+import { configManifest } from '../../products/jbrowse-cli/src/commands/validate/configManifest.generated.ts'
 import { isDocFile, reportProblems, walkFiles } from './check-utils.ts'
 import { docsDir, repoRoot } from './paths.ts'
 
@@ -264,8 +265,10 @@ for (const { viewType, file, argsType } of LAUNCHERS) {
       `${DOC}: no session-spec example uses "type": "${viewType}", but ${file} registers a launcher for it`,
     )
   }
+  // a view's old spellings still load, and the page teaches the new ones
+  const respelled = configManifest.views[viewType]?.respelled ?? {}
   for (const field of fields) {
-    if (EXEMPT.has(field)) {
+    if (EXEMPT.has(field) || field in respelled) {
       continue
     }
     checked++

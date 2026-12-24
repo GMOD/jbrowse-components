@@ -82,7 +82,7 @@ const session = sessionSpec(
         type: 'LinearGenomeView',
         assembly: 'hg38',
         loc: CFHR_WINDOW,
-        hideHeader: true,
+        header: { show: false },
         tracks: [
           {
             trackId: 'hg38_ncbiRefSeq_ucsc',

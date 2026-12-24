@@ -288,7 +288,7 @@ function pocketSession() {
     {
       ...lgv,
       loc: LOC,
-      hideHeader: true,
+      header: { show: false },
       tracks: [
         {
           trackId: 'hbb-mane',
@@ -337,7 +337,7 @@ function pocketSession() {
   })
   const json = {
     ...session,
-    highlightLabelsVisible: false,
+    highlightBands: { labels: { show: false } },
     activePanelId: 'panel-left',
     layout: {
       id: 'branch-root',

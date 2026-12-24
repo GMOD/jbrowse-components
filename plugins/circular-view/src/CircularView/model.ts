@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 
 import { readConfObject, setConf } from '@jbrowse/core/configuration'
+import { viewPartConfigSchema } from '@jbrowse/core/configuration/viewPartConfigSchema'
 import { BaseViewModel } from '@jbrowse/core/pluggableElementTypes/models'
 import { exportViewSvg } from '@jbrowse/core/svg/exportViewSvg'
 import { TrackSelector as TrackSelectorIcon } from '@jbrowse/core/ui/Icons'
@@ -299,20 +300,25 @@ function stateModelFactory(pluginManager: PluginManager) {
 
         /**
          * #property
-         * chrome switch, for an embed that drives the view itself
+         * the handle on the bottom edge, a [](/docs/config/viewpart) object:
+         * `{ show: false }` suits an embed that sizes the view itself
          */
-        hideVerticalResizeHandle: types.stripDefault(types.boolean, false),
+        resizeHandle: types.stripDefault(viewPartConfigSchema, {}),
         /**
          * #property
-         * chrome switch, for an embed that drives the view itself
+         * the track selector button in the controls strip, a
+         * [](/docs/config/viewpart) object: `{ show: false }` suits an embed
+         * that picks the tracks itself
          */
-        hideTrackSelectorButton: types.stripDefault(types.boolean, false),
+        trackSelectorButton: types.stripDefault(viewPartConfigSchema, {}),
         /**
          * #property
-         * never show the import form, even on an error, for an embed that
-         * picks the assembly itself (the SV inspector)
+         * the form a view with nothing to show opens on, a
+         * [](/docs/config/viewpart) object: `{ show: false }` never shows it,
+         * even on an error, for an embed that picks the assembly itself (the
+         * SV inspector)
          */
-        disableImportForm: types.stripDefault(types.boolean, false),
+        importForm: types.stripDefault(viewPartConfigSchema, {}),
         /**
          * #property
          * the key naming each track's ring, chords or ribbons in the corner,
@@ -415,6 +421,28 @@ function stateModelFactory(pluginManager: PluginManager) {
     .views(self => ({
       /**
        * #getter
+       * `resizeHandle.show`
+       */
+      get showResizeHandle(): boolean {
+        return readConfObject(self.resizeHandle, 'show')
+      },
+      /**
+       * #getter
+       * `trackSelectorButton.show`
+       */
+      get showTrackSelectorButton(): boolean {
+        return readConfObject(self.trackSelectorButton, 'show')
+      },
+      /**
+       * #getter
+       * `importForm.show`: whether the view may show its import form, where
+       * `showImportForm` is whether it does now
+       */
+      get offersImportForm(): boolean {
+        return readConfObject(self.importForm, 'show')
+      },
+      /**
+       * #getter
        * `legend.show`: whether the key draws
        */
       get showLegend(): boolean {
@@ -505,7 +533,7 @@ function stateModelFactory(pluginManager: PluginManager) {
           height: self.height,
           spacingPx: self.spacingPx,
           paddingPx: self.paddingPx,
-          edgePx: self.hideVerticalResizeHandle ? 0 : resizeHandlePx,
+          edgePx: this.showResizeHandle ? resizeHandlePx : 0,
           minVisibleWidth: self.minVisibleWidth,
           minimumRadiusPx: self.minimumRadiusPx,
           calloutPx: namesFeaturesOutside ? calloutGutterPx : 0,
@@ -719,7 +747,7 @@ function stateModelFactory(pluginManager: PluginManager) {
           this.assemblyNames.flatMap(
             name => assemblyManager.get(name)?.wholeGenomeRegions ?? [],
           )
-        return !self.disableImportForm &&
+        return this.offersImportForm &&
           all.length > self.displayedRegions.length
           ? all
           : undefined
@@ -949,12 +977,12 @@ function stateModelFactory(pluginManager: PluginManager) {
 
       /**
        * #getter
-       * nothing to show or an error, unless `disableImportForm`, which an
+       * nothing to show or an error, unless `importForm.show` is off, which an
        * error does not override
        */
       get showImportForm() {
         return (
-          !self.disableImportForm && (!this.hasSomethingToShow || !!this.error)
+          this.offersImportForm && (!this.hasSomethingToShow || !!this.error)
         )
       },
 
@@ -1731,7 +1759,7 @@ function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #method
        * the menu on the chromosome `bandAt` names, which hides and shows
-       * chromosomes unless the host picks them (`disableImportForm`)
+       * chromosomes unless the host picks them (`importForm.show` off)
        */
       chromosomeMenuItems(key: string): MenuItem[] {
         const slice = self.staticSlices.find(s => s.key === key)
@@ -1753,7 +1781,7 @@ function stateModelFactory(pluginManager: PluginManager) {
         const name =
           self.assemblyNames.length > 1 ? `${refName} of ${genome}` : refName
         return [
-          ...(inGenome.some(r => !isThis(r)) && !self.disableImportForm
+          ...(inGenome.some(r => !isThis(r)) && self.offersImportForm
             ? [
                 {
                   label: `Show only ${name}`,
@@ -1800,9 +1828,8 @@ function stateModelFactory(pluginManager: PluginManager) {
           return []
         }
         return [
-          ...(self.disableImportForm
-            ? []
-            : [
+          ...(self.offersImportForm
+            ? [
                 {
                   label: 'Return to import form',
                   onClick: () => {
@@ -1813,7 +1840,8 @@ function stateModelFactory(pluginManager: PluginManager) {
                   },
                   icon: FolderOpenIcon,
                 },
-              ]),
+              ]
+            : []),
           {
             label: 'Reset view',
             onClick: () => {

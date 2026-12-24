@@ -572,10 +572,9 @@
               }
             ],
             "tracks": [],
-            "hideHeader": true,
-            "hideHeaderOverview": false,
+            "header": { "show": false, "overview": { "show": true } },
             "trackLabels": "overlapping",
-            "showCenterLine": false
+            "centerLine": { "show": false }
           },
           {
             "id": "SJ2Arejmyi",
@@ -704,10 +703,9 @@
               }
             ],
             "tracks": [],
-            "hideHeader": true,
-            "hideHeaderOverview": false,
+            "header": { "show": false, "overview": { "show": true } },
             "trackLabels": "overlapping",
-            "showCenterLine": false
+            "centerLine": { "show": false }
           }
         ],
         "levels": [

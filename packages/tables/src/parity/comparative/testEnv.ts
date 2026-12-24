@@ -209,7 +209,7 @@ export async function standUpSynteny(
     ...spec.settings,
     views: spec.axes.map((axis, i) => ({
       type: 'LinearGenomeView',
-      hideHeader: true,
+      header: { show: false },
       ...frames[i],
       windowWidthBp: totalBp(axis.regions),
     })),
@@ -412,7 +412,7 @@ export async function standUpMultiway(spec: MultiwayViewSpec) {
   const view = await session.launchView(typeName, {
     ...frame,
     windowWidthBp: totalBp(anchor.regions),
-    showTrackOutlines: false,
+    trackOutlines: { show: false },
     tracks: [
       {
         type: 'SyntenyTrack',

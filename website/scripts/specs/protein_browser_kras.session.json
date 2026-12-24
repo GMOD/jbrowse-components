@@ -5,7 +5,7 @@
       "id": "lgv-KRAS",
       "type": "LinearGenomeView",
       "translation": { "frame": true },
-      "hideHeaderOverview": true,
+      "header": { "overview": { "show": false } },
       "axis": { "grid": false },
       "assembly": "hg38",
       "loc": "chr12:25245234-25245424[rev] chr12:25227194-25227452[rev] chr12:25225574-25225813[rev] chr12:25209755-25209951[rev]",

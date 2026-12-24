@@ -970,7 +970,7 @@ export const svSpecs: ScreenshotSpec[] = [
           type: 'LinearGenomeView',
           assembly: 'GRCh38_GIABv3',
           loc: 'chr10:122,822,042-122,850,825',
-          showCenterLine: true,
+          centerLine: { show: true },
           tracks: [
             'hg38_ncbiRefSeq_ucsc',
             { trackId: 'hg008t_benchmark_sv', legend: { show: false } },

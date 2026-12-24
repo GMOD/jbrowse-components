@@ -1,4 +1,5 @@
 import PluginManager from '@jbrowse/core/PluginManager'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 
 import { BaseSessionModel } from './BaseSession.ts'
 
@@ -46,8 +47,22 @@ test('an identical highlight is not added twice', () => {
 test('restoring a session keeps its bands off', () => {
   const session = makeSession({
     highlights: [region],
-    highlightsVisible: false,
+    highlightBands: { show: false },
   })
   expect(session.highlights).toHaveLength(1)
   expect(session.highlightsVisible).toBe(false)
+})
+
+test('the bands and their labels save apart, and only when off', () => {
+  const session = makeSession()
+  expect(getSnapshot(session)).not.toHaveProperty('highlightBands')
+  session.setHighlightLabelsVisible(false)
+  expect(session.highlightsVisible).toBe(true)
+  expect(getSnapshot(session)).toMatchObject({
+    highlightBands: { labels: { show: false } },
+  })
+  session.setHighlightsVisible(false)
+  const reopened = makeSession({ ...getSnapshot(session) })
+  expect(reopened.highlightsVisible).toBe(false)
+  expect(reopened.highlightLabelsVisible).toBe(false)
 })

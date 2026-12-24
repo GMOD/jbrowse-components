@@ -147,7 +147,7 @@ test('capture scaffolding on a view takes no step and is no gap', () => {
       type: 'LinearGenomeView',
       assembly: 'volvox',
       trackLabels: 'offset',
-      hideNoTracksActive: true,
+      emptyMessage: { show: false },
     },
   ])
   expect(recipe?.steps.map(step => step.title).join('\n')).not.toContain(

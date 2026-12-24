@@ -1311,7 +1311,7 @@ export default function stateModelFactory(pm: PluginManager) {
               return {
                 type: 'LinearGenomeView',
                 tracks: [],
-                hideHeader: true,
+                header: { show: false },
                 displayedRegions,
                 ...computeMoveToLayout(
                   { displayedRegions, width: self.width },

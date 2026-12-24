@@ -634,6 +634,146 @@ describe('validateConfig', () => {
   // The settings under it are unwrapped and applied, so the keys inside get
   // the schema's check like the flat ones do — the nesting itself is only a
   // warning.
+  describe('the booleans that moved into a part', () => {
+    const problemsOf = (view: Record<string, unknown>) => {
+      const config = baseConfig()
+      config.defaultSession.views = [view]
+      return validateConfig(config).problems
+    }
+    const respelled = Object.entries(configManifest.views).flatMap(
+      ([type, entry]) =>
+        Object.entries(entry.respelled ?? {}).map(
+          ([key, { to }]) => [type, key, to] as const,
+        ),
+    )
+
+    it.each(respelled)('%s.%s warns, and %s is clean', (type, key, to) => {
+      for (const value of [true, false]) {
+        const [problem, ...rest] = problemsOf({ type, [key]: value })
+        expect(rest).toEqual([])
+        expect(problem?.level).toBe('warning')
+        expect(problem?.where).toBe(`defaultSession.views[0].${key}`)
+        // the message holds JSON to paste, which has to be clean itself
+        const written = JSON.parse(
+          `{${problem!.message.split('delete it and write ')[1]!}}`,
+        )
+        expect(problem?.message).toContain(`"${to}"`)
+        expect(problemsOf({ type, ...written })).toEqual([])
+      }
+    })
+
+    it('says which way an inverted name reads', () => {
+      const messages = (view: Record<string, unknown>) =>
+        problemsOf(view).map(p => p.message)
+      const type = 'LinearGenomeView'
+      expect(messages({ type, hideHeader: true })[0]).toContain(
+        'write "header": {"show":false}',
+      )
+      expect(messages({ type, hideHeader: false })[0]).toContain(
+        'write "header": {"show":true}',
+      )
+      expect(messages({ type, showCenterLine: true })[0]).toContain(
+        'write "centerLine": {"show":true}',
+      )
+    })
+
+    it('advises the whole part, so pasting it loses no member', () => {
+      const messages = (view: Record<string, unknown>) =>
+        problemsOf({ type: 'LinearGenomeView', ...view }).map(p => p.message)
+      const both = 'write "header": {"show":false,"overview":{"show":false}}'
+      expect(messages({ hideHeader: true, hideHeaderOverview: true })).toEqual([
+        expect.stringContaining(both),
+        expect.stringContaining(both),
+      ])
+      expect(
+        messages({ hideHeader: true, header: { overview: { show: false } } }),
+      ).toEqual([
+        expect.stringContaining(
+          'write "header": {"overview":{"show":false},"show":false}',
+        ),
+      ])
+    })
+
+    it('says to delete an old key the new one overrides', () => {
+      const [problem, ...rest] = problemsOf({
+        type: 'LinearGenomeView',
+        hideHeader: true,
+        header: { show: true },
+      })
+      expect(rest).toEqual([])
+      expect(problem?.message).toContain('does nothing: delete it')
+    })
+
+    it('leaves a value that is no boolean to the schema', () => {
+      expect(
+        problemsOf({ type: 'LinearGenomeView', hideHeader: 'true' }).map(
+          p => p.level,
+        ),
+      ).toEqual(['error'])
+    })
+
+    it('warns in a stacked row written without a type', () => {
+      const row = { assembly: 'hg38', loc: 'chr1', hideHeader: false }
+      const where = (view: Record<string, unknown>) =>
+        problemsOf(view).map(p =>
+          p.where.replace('defaultSession.views[0].', ''),
+        )
+      for (const type of ['LinearSyntenyView', 'BreakpointSplitView']) {
+        expect(where({ type, views: [row] })).toEqual(['views[0].hideHeader'])
+        expect(where({ type, init: { views: [row] } })).toContain(
+          'init.views[0].hideHeader',
+        )
+      }
+      expect(where({ type: 'BreakpointSplitView', init: [row] })).toContain(
+        'init[0].hideHeader',
+      )
+    })
+
+    it('says what to write for a part given a boolean, and whose an old key is', () => {
+      const [part] = problemsOf({ type: 'LinearGenomeView', header: false })
+      expect(part?.message).toContain('write {"show":false}')
+      const [other] = problemsOf({ type: 'LinearGenomeView', showHeader: true })
+      expect(other?.message).toContain('is a setting of BreakpointSplitView')
+    })
+
+    it("warns inside init and the SV inspector's panes", () => {
+      const where = (view: Record<string, unknown>) =>
+        problemsOf(view).map(p => [p.level, p.where])
+      const at = 'defaultSession.views[0]'
+      expect(
+        where({ type: 'LinearGenomeView', init: { hideHeader: true } }),
+      ).toContainEqual(['warning', `${at}.init.hideHeader`])
+      expect(
+        where({
+          type: 'SvInspectorView',
+          circularView: { type: 'CircularView', disableImportForm: true },
+          spreadsheetView: {
+            type: 'SpreadsheetView',
+            hideVerticalResizeHandle: true,
+          },
+        }),
+      ).toEqual([
+        ['warning', `${at}.spreadsheetView.hideVerticalResizeHandle`],
+        ['warning', `${at}.circularView.disableImportForm`],
+      ])
+    })
+
+    it('still errors on an unknown key, a view level or a part deep', () => {
+      const errors = (view: Record<string, unknown>) =>
+        problemsOf({ type: 'LinearGenomeView', ...view })
+          .filter(p => p.level === 'error')
+          .map(p => p.where.replace('defaultSession.views[0].', ''))
+      expect(errors({ hideHeaders: true })).toEqual(['hideHeaders'])
+      expect(errors({ header: { shown: false } })).toEqual(['header.shown'])
+      expect(errors({ header: { overview: { hide: true } } })).toEqual([
+        'header.overview.hide',
+      ])
+      expect(errors({ centerLine: { shown: true } })).toEqual([
+        'centerLine.shown',
+      ])
+    })
+  })
+
   it('warns on the nested init form and descends into it', () => {
     const config = baseConfig()
     config.defaultSession.views = [

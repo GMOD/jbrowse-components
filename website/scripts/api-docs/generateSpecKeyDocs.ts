@@ -18,8 +18,8 @@ import type { SourceCorpus } from './sourceCorpus.ts'
 // The page used to hand-list these, one bullet per key, per view type, and the
 // lists had already drifted the way every hand-written table here has:
 //
-// - `showCytobands` and `showTrackOutlines` were documented "(default `true`)".
-//   Both are `types.optional(..., () => localStorageGetBoolean(..., true))` —
+// - `showCytobands` and `showTrackOutlines` (now `cytobands.show` and
+//   `trackOutlines.show`) were documented "(default `true`)". Both are `types.optional(..., () => localStorageGetBoolean(..., true))` —
 //   the default is the visitor's stored preference, so a spec omitting them
 //   does not open the same way for everyone.
 // - the synteny `colorBy` list named nine of its ten modes, missing `dnds`.

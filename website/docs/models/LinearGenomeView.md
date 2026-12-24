@@ -33,7 +33,7 @@ defaultSession: {
 
 `assembly`, `loc`, `tracks`, `tracklist`, `nav` and `highlight` need
 on-attach resolution and are captured into the `launch` property below;
-`translation`, `showCenterLine` and `trackLabels` are plain
+`translation`, `header` and `trackLabels` are plain
 view props MST restores natively. Both are written the same way.
 At runtime the same model is driven imperatively — every property and action
 below is reachable on `viewState.session.views[0]`:
@@ -59,16 +59,15 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-legacybpperpx">**legacyBpPerPx**</span><br><code>number</code> · default <code>0</code> | Migration only, and permanent: holds the `bpPerPx` of a snapshot written before the window was stored, until the first measure adopts it. |
 | <span id="property-displayedregions">**displayedRegions**</span><br><code>Region[]</code> · default <code>[]</code> | currently displayed regions, can be a single chromosome, arbitrary subsections, or the entire set of chromosomes in the genome. The entire set is not advised if your assembly is very fragmented |
 | <span id="property-tracks">**tracks**</span><br><code>TrackModelOf&lt;LinearDisplayModel&gt;[]</code> | array of currently displayed tracks state models instances |
-| <span id="property-hideheader">**hideHeader**</span><br><code>boolean</code> · default <code>false</code> | drop the header bar entirely — location box, navigation buttons and overview |
+| <span id="property-header">**header**</span><br><code><a href="../../config/lineargenomeviewheader">LinearGenomeViewHeaderConfig</a></code> · default <code>{}</code> | the bar above the tracks — location box, navigation buttons — and the overview strip below it, a [](/docs/config/lineargenomeviewheader) object: `{ show: false }` drops both, `{ overview: { show: false } }` the strip alone |
 | <span id="property-zoomof">**zoomOf**</span><br><code>string &#124; undefined</code> | id of another LinearGenomeView in the session that this view is a close-up of: the source marks this view's extent, and this view draws a connector strip from that mark down to its own width |
-| <span id="property-hideheaderoverview">**hideHeaderOverview**</span><br><code>boolean</code> · default <code>false</code> | keep the header, drop the whole-chromosome overview strip below it |
-| <span id="property-hidenotracksactive">**hideNoTracksActive**</span><br><code>boolean</code> · default <code>false</code> | suppress the "No tracks active" placeholder, for an embed that opens with no tracks on purpose |
-| <span id="property-showcenterline">**showCenterLine**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showCenterLine')</code> | show the "center line". A personal preference, never in a session snapshot; its default is this browser's last choice. |
-| <span id="property-showcytobands">**showCytobands**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showCytobands')</code> | whether to show the "cytobands" in the overview scale bar (the resolved, capability-gated value is the `effectiveShowCytobands` getter) |
+| <span id="property-emptymessage">**emptyMessage**</span><br><code><a href="../../config/viewpart">ViewPartConfig</a></code> · default <code>{}</code> | the "No tracks active" placeholder, a [](/docs/config/viewpart) object: `{ show: false }` suits an embed that opens with no tracks on purpose |
+| <span id="property-centerline">**centerLine**</span><br><code><a href="../lineargenomeviewstoredpart">LinearGenomeViewStoredPart</a></code> · default <code>{}</code> | the line down the middle of the view, drawn under `{ show: true }`. A config or a link can set it, and a session saved from the app leaves it out; its default is this browser's last choice. |
+| <span id="property-cytobands">**cytobands**</span><br><code><a href="../lineargenomeviewstoredpart">LinearGenomeViewStoredPart</a></code> · default <code>{}</code> | the ideogram bands in the overview, left out under `{ show: false }`; the default is this browser's last choice. The `effectiveShowCytobands` getter is whether they draw, which also takes an assembly that has them. |
 | <span id="property-tracklabels">**trackLabels**</span><br><code>"" &#124; "hidden" &#124; "offset" &#124; "overlapping"</code> · default <code>storedTrackLabels()</code> | how to display the track labels: "overlapping", "offset", "hidden", or "" for the LinearGenomeViewPlugin config default (see `effectiveTrackLabels` and https://jbrowse.org/jb2/docs/config/lineargenomeviewconfigschema/) |
 | <span id="property-axis">**axis**</span><br><code><a href="../../config/lineargenomeviewaxis">LinearGenomeViewAxisConfig</a></code> · default <code>{}</code> | The ruler's guide, a [](/docs/config/lineargenomeviewaxis) object: `{ grid: false }` stops its ticks running down through the tracks. |
 | <span id="property-translation">**translation**</span><br><code><a href="../lineargenomeviewtranslation">LinearGenomeViewTranslation</a></code> · default <code>{}</code> | how coding features show their translation: `{ frame: true }` colors CDS segments by reading frame |
-| <span id="property-showtrackoutlines">**showTrackOutlines**</span><br><code>boolean</code> · default <code>storedToggle('lgv-showTrackOutlines')</code> | show the track outlines |
+| <span id="property-trackoutlines">**trackOutlines**</span><br><code><a href="../lineargenomeviewstoredpart">LinearGenomeViewStoredPart</a></code> · default <code>{}</code> | the border around each track, left out under `{ show: false }`; the default is this browser's last choice |
 | <span id="property-scalebaronly">**scalebarOnly**</span><br><code>boolean</code> · default <code>false</code> | when true, only the header and coordinate scalebar are rendered |
 | <span id="property-launch">**launch**</span><br><code>LaunchInput&lt;InitState&gt; &#124; undefined</code> | transient launch state (assembly, location, track recipes, highlights), applied and cleared by the afterAttach autorun. Not written by hand: author every setting directly on the view. |
 
@@ -113,6 +112,15 @@ From [BaseViewModel](../baseviewmodel): <span id="volatile-problems">[`problems`
 | Member | Description |
 | --- | --- |
 | <span id="getter-axisgrid">**axisGrid**</span><br><code>boolean</code> | `axis.grid`: whether the ruler's ticks run down through the tracks. |
+| <span id="getter-showheader">**showHeader**</span><br><code>boolean</code> | `header.show` |
+| <span id="getter-showheaderoverview">**showHeaderOverview**</span><br><code>boolean</code> | `header.overview.show`, which draws only while the header does |
+| <span id="getter-showemptymessage">**showEmptyMessage**</span><br><code>boolean</code> | `emptyMessage.show` |
+| <span id="getter-showcenterline">**showCenterLine**</span><br><code>boolean</code> | `centerLine.show` |
+| <span id="getter-showcytobands">**showCytobands**</span><br><code>boolean</code> | `cytobands.show` |
+| <span id="getter-showtrackoutlines">**showTrackOutlines**</span><br><code>boolean</code> | `trackOutlines.show` |
+| <span id="getter-hideheader">**hideHeader**</span><br><code>boolean</code> | v4's name, which plugins read; use `showHeader` |
+| <span id="getter-hideheaderoverview">**hideHeaderOverview**</span><br><code>boolean</code> | v4's name, which plugins read; use `showHeaderOverview` |
+| <span id="getter-hidenotracksactive">**hideNoTracksActive**</span><br><code>boolean</code> | v4's name, which plugins read; use `showEmptyMessage` |
 | <span id="getter-pendinglaunch">**pendingLaunch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>LaunchInput&lt;InitState &amp; { unknown?: Record&lt;…&gt;; … }&gt; &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>LaunchInput&lt;InitState &amp; { unknown?: Record&lt;string, unknown&gt;; malformed?: Record&lt;string, unknown&gt;; legacyInit?: boolean; }&gt; &#124; undefined</code></pre></dialog></span> | the launch state that still has something to apply |
 | <span id="getter-bpperpx">**bpPerPx**</span><br><code>number</code> | corresponds roughly to the zoom level, base-pairs per pixel. Zero before a width is measured. |
 | <span id="getter-offsetpx">**offsetPx**</span><br><code>number</code> | corresponds roughly to the horizontal scroll of the LGV |
@@ -253,10 +261,13 @@ From [BaseViewModel](../baseviewmodel): <span id="getter-effectivebodymounted">[
 | <span id="action-setwidth">**setWidth**</span><br><code>(newWidth: number) =&gt; void</code> | A resize keeps the window in bp, so `bpPerPx` follows the new width. |
 | <span id="action-seterror">**setError**</span><br><code>(error: unknown) =&gt; void</code> |  |
 | <span id="action-setisscalebarrefnamemenuopen">**setIsScalebarRefNameMenuOpen**</span><br><code>(isOpen: boolean) =&gt; void</code> |  |
-| <span id="action-sethideheader">**setHideHeader**</span><br><code>(b: boolean) =&gt; void</code> |  |
-| <span id="action-sethideheaderoverview">**setHideHeaderOverview**</span><br><code>(b: boolean) =&gt; void</code> |  |
+| <span id="action-setshowheader">**setShowHeader**</span><br><code>(show: boolean) =&gt; void</code> |  |
+| <span id="action-setshowheaderoverview">**setShowHeaderOverview**</span><br><code>(show: boolean) =&gt; void</code> |  |
+| <span id="action-setshowemptymessage">**setShowEmptyMessage**</span><br><code>(show: boolean) =&gt; void</code> |  |
+| <span id="action-sethideheader">**setHideHeader**</span><br><code>(hide: boolean) =&gt; void</code> | v4's name, which plugins call; use `setShowHeader` |
+| <span id="action-sethideheaderoverview">**setHideHeaderOverview**</span><br><code>(hide: boolean) =&gt; void</code> | v4's name, which plugins call; use `setShowHeaderOverview` |
+| <span id="action-sethidenotracksactive">**setHideNoTracksActive**</span><br><code>(hide: boolean) =&gt; void</code> | v4's name, which plugins call; use `setShowEmptyMessage` |
 | <span id="action-setscalebaronly">**setScalebarOnly**</span><br><code>(b: boolean) =&gt; void</code> |  |
-| <span id="action-sethidenotracksactive">**setHideNoTracksActive**</span><br><code>(b: boolean) =&gt; void</code> |  |
 | <span id="action-setaxisgrid">**setAxisGrid**</span><br><code>(grid: boolean) =&gt; void</code> |  |
 | <span id="action-setvolatileguides">**setVolatileGuides**</span><br><code>(guides: VolatileGuide[]) =&gt; void</code> | set temporary vertical guides (e.g., for LD display hover) |
 | <span id="action-scrollto">**scrollTo**</span><br><code>(offsetPx: number) =&gt; number</code> |  |

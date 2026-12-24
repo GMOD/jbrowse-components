@@ -5,7 +5,7 @@
       "id": "lgv-SNCA",
       "type": "LinearGenomeView",
       "translation": { "frame": false },
-      "hideHeaderOverview": true,
+      "header": { "overview": { "show": false } },
       "assembly": "hg38",
       "loc": "chr4:89828159-89828179[rev] chr4:89822303-89822323[rev]",
       "tracks": [

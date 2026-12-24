@@ -280,7 +280,7 @@ test('the snapshot keeps the circle but not its generated chord track', async ()
       tracks?: unknown[]
       zoomedBpPerPx?: number
       displayedRegions?: unknown[]
-      disableImportForm?: boolean
+      importForm?: { show?: boolean }
     }
   } = getSnapshot(view)
 
@@ -291,5 +291,5 @@ test('the snapshot keeps the circle but not its generated chord track', async ()
   expect(snap.circularView.displayedRegions?.length).toBeGreaterThan(0)
   // and the flags that make it an embedded circle rather than a standalone one,
   // which used to come back from the default factory
-  expect(snap.circularView.disableImportForm).toBe(true)
+  expect(snap.circularView.importForm).toEqual({ show: false })
 }, 40000)

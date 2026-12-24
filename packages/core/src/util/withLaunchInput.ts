@@ -1,3 +1,4 @@
+import { applyRetiredSpellings } from '../configuration/snapshotPreprocess.ts'
 import {
   reportLegacyInit,
   reportMalformedRows,
@@ -62,6 +63,16 @@ export interface LaunchKeySpec {
   kind: LaunchKeyKind
 }
 
+/** Where a boolean setting that moved into a part is written now. */
+export interface RespelledKey {
+  /** the dotted member path, `header.overview.show` */
+  to: string
+  /** the old name negated the part, as `hideHeader: true` is `show: false` */
+  inverted?: boolean
+  /** no stable release wrote it, so the v4 migration table leaves it out */
+  prerelease?: boolean
+}
+
 export interface LaunchKeyRegistration<
   Commands,
   // `never` rather than `string` because this parameter reaches a mapped type:
@@ -69,9 +80,15 @@ export interface LaunchKeyRegistration<
   // accepts every misspelling rather than failing the build. A reader that only
   // wants the list says `string` for itself.
   PassThrough extends string = never,
+  Respelled extends string = never,
 > {
   keys: Record<string, LaunchKeySpec>
   passThrough: readonly PassThrough[]
+  /**
+   * boolean settings a release spelled as a flat key, each lifted onto the
+   * member that replaced it; the new spelling wins, then the earlier entry
+   */
+  respelled?: Readonly<Record<Respelled, RespelledKey>>
   /** never assigned; it carries `Commands` to `withLaunchInput`'s return type */
   commands?: Commands
 }
@@ -120,12 +137,15 @@ export type LaunchSnapshotIn<
   M extends IAnyModelType,
   Commands,
   PassThrough extends string = never,
+  Respelled extends string = never,
 > = Omit<SnapshotIn<M>, keyof Commands> & {
   [K in keyof Commands]?: K extends keyof SnapshotIn<M>
     ? Commands[K] | SnapshotIn<M>[K]
     : Commands[K]
 } & {
   [K in PassThrough]?: unknown
+} & {
+  [K in Respelled]?: boolean
 } & {
   /**
    * @deprecated v4's nesting. Write every setting directly on the view object;
@@ -163,9 +183,10 @@ export type LaunchInputModel<
   M extends IAnyModelType,
   Commands,
   PassThrough extends string = never,
+  Respelled extends string = never,
 > =
   M extends IModelType<infer P, infer O, any, infer S>
-    ? IModelType<P, O, LaunchSnapshotIn<M, Commands, PassThrough>, S>
+    ? IModelType<P, O, LaunchSnapshotIn<M, Commands, PassThrough, Respelled>, S>
     : never
 
 /**
@@ -176,15 +197,23 @@ export type LaunchInputModel<
  *
  * `passThrough` names keys that are neither a launch key nor a declared
  * property and still belong on the snapshot — a legacy spelling the view's own
- * `preProcessSnapshot` converts.
+ * `preProcessSnapshot` converts. `respelled` names the booleans that moved into
+ * a part, which the partition converts itself.
  */
 export function defineLaunchKeys<Commands>() {
-  return <const P extends readonly string[] = readonly never[]>(
+  return <
+    const P extends readonly string[] = readonly never[],
+    R extends string = never,
+  >(
     keys: Record<keyof Commands, LaunchKeySpec>,
-    { passThrough }: { passThrough?: P } = {},
-  ): LaunchKeyRegistration<Commands, P[number]> => ({
+    {
+      passThrough,
+      respelled,
+    }: { passThrough?: P; respelled?: Record<R, RespelledKey> } = {},
+  ): LaunchKeyRegistration<Commands, P[number], R> => ({
     keys,
     passThrough: passThrough ?? [],
+    ...(respelled ? { respelled } : {}),
   })
 }
 
@@ -204,7 +233,7 @@ const LAUNCH = 'launch'
  */
 export function snapshotSettings(
   spec: Record<string, unknown>,
-  registration: LaunchKeyRegistration<unknown, string> | undefined,
+  registration: LaunchKeyRegistration<unknown, string, string> | undefined,
 ) {
   const keys = registration?.keys ?? {}
   return Object.fromEntries(
@@ -216,6 +245,41 @@ export function snapshotSettings(
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object'
+}
+
+function nested(path: string, value: unknown) {
+  return path
+    .split('.')
+    .reduceRight<unknown>((inner, key) => ({ [key]: inner }), value) as Record<
+    string,
+    unknown
+  >
+}
+
+/**
+ * A view snapshot or spec with each `respelled` key moved onto the member that
+ * replaced it. The partition runs this on every snapshot; a caller merging a
+ * spec over defaults of its own runs it first, since an old key and the part
+ * object it means do not meet in a spread.
+ */
+export function liftRespelled(
+  snap: Record<string, unknown>,
+  {
+    respelled = {},
+  }: Pick<LaunchKeyRegistration<unknown, string, string>, 'respelled'>,
+) {
+  return applyRetiredSpellings(
+    Object.fromEntries(
+      Object.entries(respelled).map(([key, { to, inverted }]) => [
+        key,
+        (value: unknown) =>
+          typeof value === 'boolean'
+            ? nested(to, inverted ? !value : value)
+            : {},
+      ]),
+    ),
+    snap,
+  )
 }
 
 /**
@@ -294,7 +358,11 @@ function knownPropsResolver(model: IAnyModelType, registry?: ViewTypeLookup) {
 
 function classify(
   snap: Record<string, unknown>,
-  { keys, passThrough }: LaunchKeyRegistration<unknown, string>,
+  {
+    keys,
+    passThrough,
+    respelled = {},
+  }: LaunchKeyRegistration<unknown, string, string>,
   known: ReadonlySet<string>,
   out: Partitioned,
 ) {
@@ -325,7 +393,11 @@ function classify(
           out.state[key] = state
         }
       }
-    } else if (known.has(key) || passThrough.includes(key)) {
+    } else if (
+      known.has(key) ||
+      passThrough.includes(key) ||
+      Object.hasOwn(respelled, key)
+    ) {
       out.state[key] = value
     } else {
       out.unknown[key] = value
@@ -339,7 +411,7 @@ function classify(
 // per index — which would name "0" and "1" as unknown keys.
 function legacyInitSnapshot(
   init: Record<string, unknown>,
-  { keys }: LaunchKeyRegistration<unknown, string>,
+  { keys }: LaunchKeyRegistration<unknown, string, string>,
 ) {
   const rows = Object.entries(keys).find(
     ([, spec]) => spec.kind === 'rows',
@@ -383,11 +455,12 @@ export function withLaunchInput<
   M extends IAnyModelType,
   Commands,
   PassThrough extends string,
+  Respelled extends string,
 >(
   model: M,
-  registration: LaunchKeyRegistration<Commands, PassThrough>,
+  registration: LaunchKeyRegistration<Commands, PassThrough, Respelled>,
   { registry, materialized }: LaunchInputOptions<M>,
-): LaunchInputModel<M, Commands, PassThrough> {
+): LaunchInputModel<M, Commands, PassThrough, Respelled> {
   const knownProps = knownPropsResolver(model, registry)
   const partitioned = model
     .preProcessSnapshot((snap: unknown) => {
@@ -417,22 +490,23 @@ export function withLaunchInput<
         out.launch.legacyInit = true
       }
       classify(rest, registration, known, out)
+      const state = liftRespelled(out.state, registration)
       if (Object.keys(out.unknown).length) {
         out.launch.unknown = out.unknown
       }
       if (Object.keys(out.malformed).length) {
         out.launch.malformed = out.malformed
       }
-      const persisted = out.state[LAUNCH]
+      const persisted = state[LAUNCH]
       return Object.keys(out.launch).length
         ? {
-            ...out.state,
+            ...state,
             [LAUNCH]: {
               ...(isObject(persisted) ? persisted : {}),
               ...out.launch,
             },
           }
-        : out.state
+        : state
     })
     .actions(self => ({
       afterAttach() {
@@ -467,5 +541,10 @@ export function withLaunchInput<
             Object.entries(snap).filter(([key]) => key !== LAUNCH),
           )
     })
-  return partitioned as unknown as LaunchInputModel<M, Commands, PassThrough>
+  return partitioned as unknown as LaunchInputModel<
+    M,
+    Commands,
+    PassThrough,
+    Respelled
+  >
 }

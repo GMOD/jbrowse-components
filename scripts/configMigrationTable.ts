@@ -35,6 +35,10 @@ interface ManifestEntry {
   legacyValues?: Record<string, unknown[]>
   droppedDisplays?: string[]
   passThrough?: string[]
+  respelled?: Record<
+    string,
+    { to: string; inverted?: boolean; prerelease?: boolean }
+  >
   builtTracksAt?: string
 }
 
@@ -505,12 +509,25 @@ function viewLandings(
   return [...found].sort()
 }
 
-// v4.3.0's synteny displays held the color, opacity and length filter the
+// The booleans a view moved into a part. v4.3.0's synteny displays also held the color, opacity and length filter the
 // view holds now, and its linear synteny view a flat `tracks` list
 function viewRows(deps: MigrationDeps, rows: MigrationRow[]) {
   for (const view of deps.views) {
     const pre = deps.preProcessorOf(view.stateModel)
     const entry = deps.manifest.views?.[view.name]
+    for (const [key, { to, inverted }] of Object.entries(
+      entry?.respelled ?? {},
+    ).filter(([, spelling]) => !spelling.prerelease)) {
+      rows.push({
+        group: 'views',
+        owners: [view.name],
+        // an inverted one names a value, since the key alone reads backwards
+        key: inverted ? `${key}: true` : key,
+        kind: inverted ? 'value' : 'key',
+        session: true,
+        lands: [inverted ? `${to}: false` : to],
+      })
+    }
     if (!pre) {
       continue
     }

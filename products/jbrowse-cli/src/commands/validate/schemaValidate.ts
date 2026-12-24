@@ -293,7 +293,7 @@ export function createSchemaValidator(
     }
     if (viewNames.has(title)) {
       const elsewhere = [...viewNames].filter(
-        name => name !== title && acceptedKeys(defs[name]!).includes(key),
+        name => name !== title && propertyOf(defs[name]!, key),
       )
       return elsewhere.length
         ? `"${key}" is a setting of ${elsewhere.join(', ')}, not of ${title}${guess} — a session snapshot drops keys the view does not declare, so this setting silently does nothing`
@@ -350,6 +350,13 @@ export function createSchemaValidator(
       isRecord(data) &&
       typeof data.field === 'string'
       ? `; write the field name alone, ${JSON.stringify(data.field)}`
+      : ''
+  }
+
+  // `header: false`, the likeliest guess at turning a part off
+  function partHint(data: unknown, schema: Schema) {
+    return typeof data === 'boolean' && propertyOf(schema, 'show')
+      ? `; write ${JSON.stringify({ show: data })}`
       : ''
   }
 
@@ -682,7 +689,7 @@ export function createSchemaValidator(
           emit(
             where,
             withMeaning(
-              `expected ${describe(parent)}, got ${JSON.stringify(error.data)}${bareFieldHint(error.data, parent)}`,
+              `expected ${describe(parent)}, got ${JSON.stringify(error.data)}${bareFieldHint(error.data, parent)}${partHint(error.data, parent)}`,
               parent,
             ),
           )
