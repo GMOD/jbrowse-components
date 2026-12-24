@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collapse hap-ibd IBD segments into the painted inheritance-block BED shown in
-website/docs/tutorials/analyze_trio.md ("Converting hap-ibd data into painted
-inheritance blocks").
+website/docs/tutorials/analyze_trio.md ("Paint the inherited copies along the
+chromosome").
 
 Each of the child's two haplotypes is inherited whole from one parent and is a
 mosaic of that parent's two copies. hap-ibd reports the child<->parent IBD

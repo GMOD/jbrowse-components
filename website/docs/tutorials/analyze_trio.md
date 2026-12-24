@@ -9,10 +9,10 @@ guide_category: Tutorials
 tutorial_category: Reviewing variant calls
 ---
 
-A child gets one allele at each site from each parent, so a trio checks its own
-genotypes: where the child's cannot be made from the parents', at least one of
-the three calls is wrong, or something unusual happened there. We mark those
-sites on chromosome 1 of a 1000 Genomes trio and look at the reads to see which.
+A child gets one allele at each site from each parent. Where its genotype cannot
+be made from theirs, at least one of the three calls is wrong, or something
+unusual happened there. We mark those sites on one 1000 Genomes trio's
+chromosome 1, then check the reads.
 
 <Figure caption="The trio's calls around CFHR3 and CFHR1, over the child's and the father's reads. Pink cells break Mendel's rules, and the box marks a deletion the father and child share." src="/img/trio-merr.png"/>
 
@@ -73,8 +73,7 @@ wget -c https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh
 
 ## Load the hg38 assembly
 
-The trio calls are on GRCh38, and the hap-ibd blocks below use its chr1
-coordinates, so we load that assembly first:
+The trio's calls are on GRCh38, which UCSC calls hg38:
 
 ```json addassembly genome=hg38
 {
@@ -100,9 +99,8 @@ The figures also show NCBI's RefSeq genes as a track:
 
 ## Mark Mendelian errors with bcftools
 
-bcftools' `+mendelian2` plugin asks at each site whether the child's genotype
-can be made of one allele from each parent's, and writes the answer into the VCF
-as INFO fields, which JBrowse reads like any other:
+The `+mendelian2` plugin tests each site and writes the answer into the VCF's
+INFO fields:
 
 ```bash
 # -p names the trio as child,father,mother sample IDs
@@ -115,22 +113,20 @@ bcftools +mendelian2 HG02024_VN049_KHVTrio.chr1.vcf.gz \
 tabix -p vcf HG02024_VN049_KHVTrio.chr1.merr.vcf.gz
 ```
 
-A site where the child has an allele neither parent was called with counts as an
-error, as does one where no pair of parental alleles gives the child's genotype,
-such as a hom-alt child of a hom-ref parent. MERR counts both kinds the same
-way; the genotypes and the reads below separate them.
+MERR counts two kinds of error the same way:
+
+- the child has an allele neither parent was called with
+- the parents have the alleles, but no pair of them gives the child's genotype,
+  such as a hom-alt child of a hom-ref parent
 
 ## Load the trio's phased VCF
 
-In a phased VCF each genotype is written `0|1` or `1|0`, which assigns each
-allele to a haplotype.
-
-The VCF loads on `hg38` as an ordinary `VariantTrack`
+The track reads our hosted copy of the annotated VCF
 ([variant track guide](/docs/config_guides/variant_track)). For your own trio,
-swap `uri` for a bgzipped VCF with its `.tbi` beside it and the same chromosome
-naming as the assembly, and `pedigreeLocation` for your pedigree file. In
-JBrowse Web you can instead paste the URL into **File → Open track...**, which
-infers the adapter and the index but sets no pedigree.
+change:
+
+- `uri`, to a bgzipped VCF with its `.tbi` beside it
+- `pedigreeLocation`, to your pedigree file, which can be a PLINK `.fam`
 
 ```json addtrack
 {
@@ -148,19 +144,15 @@ infers the adapter and the index but sets no pedigree.
 }
 ```
 
-`pedigreeLocation` points at the 1000 Genomes pedigree, whose line
-`VN049 HG02024 HG02026 HG02025` names HG02026 as HG02024's father and HG02025 as
-the mother. From it JBrowse gives each sample `family`, `father`, `mother` and
-`sex` attributes, and a `relationship` the row labels show after the name:
-`HG02024 (daughter)`, `HG02025 (mother)` and `HG02026 (father)`. A PLINK `.fam`
-works the same way.
+The pedigree's line `VN049 HG02024 HG02026 HG02025` lists the child, father and
+mother. JBrowse adds each relationship to the row labels: `HG02024 (daughter)`,
+`HG02025 (mother)` and `HG02026 (father)`. **File → Open track...** also opens
+the VCF by URL, but sets no pedigree.
 
 ## Color the trio's calls by Mendelian errors {#coloring-the-trios-calls-by-mendelian-errors}
 
-We'll check the calls before analyzing them by coloring the alt cells by
-`INFO.MERR`. A `threshold` scale with one cut at 1 gives a site with no error
-one color and a site with any error another. Choose **Advanced → Edit plot...**
-in the variant track's menu, and put this in place of the text there:
+Choose **Advanced → Edit plot...** in the variant track's menu, and replace the
+text there with this, which gives sites with an error a second color:
 
 ```json
 {
@@ -182,16 +174,12 @@ in the variant track's menu, and put this in place of the text there:
 Type `chr1:196,720,000-196,890,000` in the location box to go to _CFHR3_ and
 _CFHR1_, where both kinds of error show.
 
-A child's allele that neither parent was called with is a de novo candidate, and
-the reads show which call is wrong.
-
 - **Filter:** the display's `filter` entry `{ "field": "INFO.MERR", "gte": 1 }`
-  keeps the sites with an error alone.
-- **Click:** clicking a cell opens the feature details, which list MERR with the
-  site's other INFO fields and each sample's genotype.
+  keeps only the sites with an error.
+- **Click:** a cell's feature details list MERR and each sample's genotype.
 
-The child has a high-coverage CRAM from the 1000 Genomes 30x resequencing. The
-track reads a slice of it around _CFHR3_ and _CFHR1_, cut by
+The reads show which call is wrong. This track is a slice of the child's 30x
+CRAM, cut by
 [`build_cnv_trio_1000g_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cnv_trio_1000g_slices.sh):
 
 ```json addtrack loc=chr1:196,762,950-196,763,030
@@ -204,50 +192,55 @@ track reads a slice of it around _CFHR3_ and _CFHR1_, cut by
 }
 ```
 
-At chr1:196,762,950-196,763,030 the callset has the child `0|1` and both parents
-`0|0` at 196,762,987, a de novo candidate. The child's reads show the G allele
-there, so the child's call stands. The mother's CRAM,
-`https://jbrowse.org/demos/kgp-trio/HG02025.chr1_CFHR.cram`, loaded the same
-way, also has reads with G, so the low-coverage calls missed the mother's het.
+Load the parents' slices the same way:
 
-Load the father's slice the same way too, as **HG02026 high coverage**, from
-`https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram`, and go back to
-`chr1:196,720,000-196,890,000`. Over _CFHR3_ and _CFHR1_ his reads and the
-child's run at about half the depth of the flanks: both carry one copy of a
-deletion of the two genes. A genotype called on one copy reads as homozygous, so
-the trio's calls there break Mendel's rules with no new mutation. The figure at
-the top of the page shows both kinds of error.
+- **HG02025 high coverage** (mother):
+  `https://jbrowse.org/demos/kgp-trio/HG02025.chr1_CFHR.cram`
+- **HG02026 high coverage** (father):
+  `https://jbrowse.org/demos/kgp-trio/HG02026.chr1_CFHR.cram`
 
-The rule for reading an error is therefore:
+At `chr1:196,762,950-196,763,030`, the site 196,762,987 is called `0|1` in the
+child and `0|0` in both parents, which makes it a de novo candidate. The child's
+reads show the G allele, so that call stands. The mother's reads show it too, so
+the low-coverage calls missed the mother's het.
 
-- one site alone, with the child's allele in the child's reads: look for the
-  same allele in the parents' reads. If it is there, a parent's call was missed.
-  If it is not, the site is a de novo candidate
-- a run of errors with half the depth: a deletion
+Go back to `chr1:196,720,000-196,890,000`. Over _CFHR3_ and _CFHR1_ the father's
+and the child's reads run at about half the depth of the flanks, because both
+lack one copy of the two genes. A genotype called on one copy reads as
+homozygous, so the calls break Mendel's rules with no new mutation.
 
-**Color by → Genotype** returns the cells to the genotype colors.
+To read an error in your own trio:
+
+- **One site alone, with the allele in the child's reads:** look for it in the
+  parents' reads. If it is there, a parent's call was missed. If not, the site
+  is a de novo candidate.
+- **A run of errors at half depth:** a deletion.
 
 ## See which parental copy the child has {#showing-the-trio-vcf-as-a-genotype-matrix}
 
-In a phased VCF, each genotype also says which of a person's two chromosomes has
-which allele. Close the read tracks, which hold _CFHR3_ and _CFHR1_ alone. In
-the VCF's track menu, check **Layout → Genotype matrix**, then choose **Rows →
-Per haplotype**, and go to `chr1:53,997,000-54,022,500`:
+A phased genotype is written `0|1` or `1|0`, which says which of a person's two
+chromosomes has which allele. Unphased calls (`0/1`) need a phasing program such
+as SHAPEIT first.
+
+1. Close the read tracks, which cover _CFHR3_ and _CFHR1_ alone.
+2. In the VCF's track menu, choose **Color by → Genotype** to undo the error
+   colors.
+3. Check **Layout → Genotype matrix**.
+4. Choose **Rows → Per haplotype**.
+5. Go to `chr1:53,997,000-54,022,500`.
 
 <Figure caption="One row per haplotype, ordered so each of the child's two sits beside the parent's it matches. The framed pairs agree at every column." src="/img/trio-matrix-phased-clean.png"/>
 
 <Video src="/media/variants/trio_phased_matrix.mp4" caption="Layout → Genotype matrix switched on, then Rows → Per haplotype splitting each trio member into its two haplotype rows." />
 
 The figure renames and orders the rows with `rows.labels` and `rows.sort`, in
-**Advanced → Edit plot...**. Unphased calls (`0/1`) need a phasing program such
-as SHAPEIT first.
+**Advanced → Edit plot...**.
 
 ## Paint the inherited copies along the chromosome
 
-[hap-ibd](https://github.com/browning-lab/hap-ibd) takes a phased VCF and a
-PLINK-format genetic map, and reports the matching stretches as "identical by
-descent" (IBD) segments. The trio VCF calls its chromosome `1`, so the run uses
-the `no_chr_in_chrom_field` variant of the GRCh38 map:
+[hap-ibd](https://github.com/browning-lab/hap-ibd) reports the stretches two
+haplotypes share as "identical by descent" (IBD) segments. The trio VCF calls
+its chromosome `1`, so the run uses the map without `chr` in its names:
 
 <!-- from: scripts/build_khv_trio_hapibd.sh -->
 
@@ -264,25 +257,20 @@ java -jar hap-ibd.jar \
   out=trio min-seed=1.0 min-output=1.0
 ```
 
-The output is `trio.ibd.gz`, one row per shared segment, with columns sample1,
-hap1, sample2, hap2, chrom, start, end, cM-length. In a trio every segment pairs
+`trio.ibd.gz` has one row per shared segment, with columns sample1, hap1,
+sample2, hap2, chrom, start, end and cM length. In a trio every segment pairs
 the child with one parent.
 
-hap-ibd's output has gaps and short spurious segments from the statistical
-phasing, so
+The segments have gaps, and phasing errors add short spurious ones.
 [`hapibd_to_bed.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/hapibd_to_bed.py)
-merges them into clean blocks. Per child haplotype it:
+turns them into clean blocks. For each of the child's haplotypes it:
 
-- merges adjacent segments of the same parental copy into runs
+- merges adjacent segments of the same parental copy
 - drops short interior runs, which are switch errors
-- snaps each remaining boundary to the midpoint of the gap between runs so the
-  blocks abut; a gap too wide to bridge stays blank
+- closes each gap at its midpoint, and leaves a gap too wide to bridge blank
 
-The script writes one BED9 line per block, with a `parenthap` label naming one
-of the painted track's four rows (father copy 1 or 2, mother copy 1 or 2) and an
-`itemRgb` of blue for the father's copies and red for the mother's. The commands
-below run it with the child, father and mother sample IDs, then sort, compress
-and index the output:
+It takes the child, father and mother IDs in that order, and writes one BED line
+per block with the parental copy in a `parenthap` column:
 
 <!-- from: scripts/build_khv_trio_hapibd.sh -->
 
@@ -293,17 +281,12 @@ jbrowse sort-bed trio.hapibd.bed | bgzip > trio.hapibd.bed.gz
 tabix -f -C -p bed trio.hapibd.bed.gz
 ```
 
-[`sort-bed`](/docs/cli#jbrowse-sort-bed) keeps the `#`-header line on top and
-sorts the rest under `LC_ALL=C`, so the adapter reads the column names from the
-header, needs no `columnNames`, and sees the same order in every locale.
+[`sort-bed`](/docs/cli#jbrowse-sort-bed) keeps the `#` header line on top, and
+JBrowse takes the column names from it.
 
-Load `trio.hapibd.bed.gz` as a `FeatureTrack` with a
-`LinearMultiRowFeatureDisplay`. In
-[grammar-of-graphics](/docs/config_guides/mark_display) terms, `rows` assigns
-one row per value of the `parenthap` field and `rows.sort` orders them, while
-each block is colored by its BED `itemRgb`.
-[`legend.show`](/docs/config/legend/#slot-show) is off because the row labels
-already name the four categories:
+The track draws one row per `parenthap` value, colored by the BED's `itemRgb`:
+blue for the father's copies and red for the mother's. The row labels name the
+four copies, so [`legend.show`](/docs/config/legend/#slot-show) is off:
 
 ```json addtrack
 {
@@ -330,28 +313,28 @@ already name the four categories:
 }
 ```
 
-Turn off the VCF and the genes, which draw nothing readable across a whole
-chromosome, and type `chr1` in the location box with the new track on:
+Turn off the VCF and the genes, which are unreadable across a whole chromosome,
+and type `chr1` in the location box:
 
 <Figure caption="hap-ibd inheritance blocks along chr1, the father's two haplotypes in blue and the mother's in red. Each step from one of a parent's rows to the other is a candidate crossover." src="/img/trio-hapibd-painting.png"/>
 
-Each of the child's chromosomes should follow one row at a time, and a step from
-one of a parent's rows to the other is a candidate crossover. It is only a
-candidate: where the phasing swaps a parent's two copies, the painting steps in
-the same way. A father passes on chr1 with about two crossovers and a mother
-with three or four, and this painting has more steps than that, so some are
-phasing swaps. A second child of the same parents settles them, because a
-crossover steps in one child and a phasing swap in both.
+A step is only a candidate crossover, because the painting steps in the same way
+where the phasing swaps a parent's two copies.
+
+- **Count the steps.** A father passes on chr1 with about two crossovers and a
+  mother with three or four. This painting has more, so some are phasing swaps.
+- **Add a second child of the same parents.** A crossover steps in one child and
+  a phasing swap in both.
 
 ## On your own files
 
-Any bgzipped and indexed trio VCF takes these steps, with the sample IDs and a
-pedigree file of your own:
+Any bgzipped and indexed trio VCF takes these steps, with your own sample IDs
+and pedigree file:
 
-- The Mendelian check needs genotypes alone, phased or not
-- Low-coverage calls miss heterozygous sites, as they did in the mother here, so
-  expect fewer errors of that kind in a 30x callset
-- The per-haplotype rows and hap-ibd need phased genotypes
+- The Mendelian check takes phased or unphased genotypes.
+- The per-haplotype rows and hap-ibd need phased genotypes.
+- Low-coverage calls miss heterozygous sites, as in the mother here, so expect
+  fewer errors of that kind in a 30x callset.
 
 ## Reproduce it end to end
 
