@@ -8,37 +8,35 @@ guide_category: Tutorials
 tutorial_category: Synteny & comparative genomics
 ---
 
-Many published genomes are already aligned to each other. UCSC publishes the
-alignments between the genomes it hosts, and
+UCSC publishes alignments between the genomes it hosts, and
 [genomes.jbrowse.org](https://genomes.jbrowse.org) serves them as tracks, so you
-can compare two species without running an aligner. We start from one gene in
-two human assemblies, move up to whole chromosomes of cattle and sheep, and then
-stack many genomes under one.
+can compare two species without running an aligner. We compare one gene in two
+human assemblies, then whole chromosomes of cattle and sheep, then many genomes
+at once.
 
 <Figure src="/img/genomes_synteny/cattle_sheep_fusions.png" caption="Sheep chr1, chr2 and chr3 over cattle, colored by strand. Each sheep chromosome lines up with two cattle chromosomes." />
 
 ## Turn on a liftOver track
 
-We'll start on hg38, where the track selector lists one liftOver track per
-genome UCSC aligned hg38 to:
+hg38 has one liftOver track per genome UCSC aligned it to:
 
 - open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/)
 - in the track selector, under **Pairwise alignments** → **liftOver**, turn on
   **hg38 to Human (hs1) liftOver**, the chain to the T2T human reference
-- type `chr11:1,881,000-1,955,000` into the location box, a window holding
-  _TNNT3_ and its neighbors
+- type `chr11:1,881,000-1,955,000`, the window around _TNNT3_, into the location
+  box
 
-The liftOver track has one feature per chain block.
+Each feature in the liftOver track is one chain block.
 
 ## Launch a synteny view
 
-Each chain block can open the pair of genomes it aligns:
+A chain block can open the two genomes it aligns:
 
 - right-click the chain block under _TNNT3_ and choose **Launch → Linear synteny
   view with hs1** <!-- menu-path-ok -->
 - in the dialog, keep **Use CIGAR to map the current visible region to the
-  target** ticked, which opens the hs1 panel on the interval matching the
-  window. Unticked, both panels frame the whole block, here all of chromosome 11
+  target** ticked. Unticked, both panels open on the whole block, here all of
+  chromosome 11
 - click **Replace current view**
 - in the hs1 panel, which opens empty, click **Open track selector** and turn on
   **NCBI RefSeq - RefSeq All**, first clearing any text left in the filter box
@@ -50,25 +48,24 @@ covers the other ways to launch one.
 
 ## Color the ribbons by strand and curve them
 
-The view opens with every ribbon in one color. Set their color and shape from
-two buttons in the view's header:
+Set the ribbon color and shape from two buttons in the view's header:
 
-- under the palette button, pick **Strand**, which draws forward alignments red
-  and reverse ones blue
-- under the sliders button, turn on **Curved lines**, which makes crossing
-  ribbons easier to follow
+- under the palette button, pick **Strand** to draw forward alignments red and
+  reverse ones blue
+- under the sliders button, turn on **Curved lines** to make crossing ribbons
+  easier to follow
 
 <Figure src="/img/genomes_synteny/ribbon_settings.png" links="Straight=genomes_synteny/ribbons_default,Curved=genomes_synteny/ribbons_curved" caption="hg38 over hs1 at TNNT3, colored by strand, with straight ribbons (top) and Curved lines (bottom). The blue ribbon is a reverse alignment." />
 
-The white gaps are sequence with no alignment, insertions and deletions
-included. The [linear synteny view guide](/docs/user_guides/linear_synteny_view)
-shows how to color them instead.
+White gaps are sequence with no alignment, including insertions and deletions.
+The [linear synteny view guide](/docs/user_guides/linear_synteny_view) shows how
+to color them.
 
 ## Compare whole chromosomes of cattle and sheep {#cattle-sheep}
 
-A synteny view also takes whole chromosomes in each panel. Sheep chromosomes 1,
-2 and 3 each formed when two acrocentric chromosomes fused at their centromeres
-(a Robertsonian fusion), and cattle keep the two apart (Ansari et al. 1999):
+A synteny view can also hold whole chromosomes. Sheep chromosomes 1, 2 and 3
+each formed when two chromosomes fused at their centromeres (a Robertsonian
+fusion). Cattle keep the two apart (Ansari et al. 1999):
 
 | Sheep | Cattle         |
 | ----- | -------------- |
@@ -76,22 +73,23 @@ A synteny view also takes whole chromosomes in each panel. Sheep chromosomes 1,
 | chr2  | chr8 and chr2  |
 | chr3  | chr11 and chr5 |
 
-The pairs are from Johnston et al. (2017), Table 1 note a, listed here in the
-order they lie along the sheep chromosome. To open them:
+The pairs are from Johnston et al. (2017), Table 1 note a, in their order along
+the sheep chromosome. To open them:
 
 - open
   [bosTau9 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/bosTau9/)
   and, under **Pairwise alignments** → **liftOver**, turn on **bosTau9 to sheep
   (OAR_USU_Benz2616 2023) (GCF_016772045.2) liftOver**
-- type `chr1` into the location box, right-click a chain block and launch a
-  synteny view as before
+- type `chr1` into the location box, right-click the long chain block in the top
+  row and launch a synteny view as before
 - type `chr3 chr1 chr8 chr2 chr11 chr5` into the cattle panel's location box and
   `chr1 chr2 chr3` into the sheep panel's
 - in the view's ⋮ menu, pick **Rows → Reverse row order** to put sheep on top
-- pick **Strand** and **Curved lines** again, and in the sliders menu set **Min
-  length** to about 100 kb, which leaves out the short chains repeats make
+- pick **Strand** and **Curved lines** again
+- in the sliders menu, set **Min length** to about 100 kb to hide the short
+  chains that repeats make
 
-The session below opens the same view:
+This session opens the same view, the figure at the top of the page:
 
 ```json session config=test_data/cattle_sheep_synteny/config.json
 {
@@ -120,19 +118,17 @@ The session below opens the same view:
 }
 ```
 
-The session draws the figure at the top of the page. Each sheep chromosome is
-two cattle chromosomes joined at the fusion point, the first reversed (blue) and
-the second forward (red).
+Each sheep chromosome is two cattle chromosomes joined at the fusion point, the
+first reversed (blue) and the second forward (red).
 
 ## Stack many genomes under hg38 in one track {#many-genomes-at-once}
 
-A pairwise track compares hg38 with one genome. A multi-way track draws many at
-once, with hg38 on top and a lane per genome below. The multi-way tracks are on
-[staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org) until JBrowse
-5 ships, so the rest of the page uses that site.
+A multi-way track draws hg38 on top and a lane per genome below. These tracks
+are on [staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org) until
+JBrowse 5 ships.
 
-At _TNNT3_ hs1 has a segment inverted against hg38. Other genomes show whether
-they share it:
+hs1 has a segment beside _TNNT3_ that is inverted against hg38. To see which
+other genomes share it:
 
 - open
   [hg38 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/hg38/)
@@ -141,48 +137,45 @@ they share it:
 - type `chr11:1,822,626-2,024,102` into the location box
 - in the track menu, pick **Lanes → Choose lanes...** and click **Untick shown**
   to clear the lanes it starts with
-- tick chimp (panTro6), orangutan (ponAbe3), rhesus (rheMac10), gray mouse lemur
-  (mat1), Chinese tree shrew, naked mole-rat, elephant and platypus (Pmale09),
-  typing in the filter box to find each one
+- use the filter box to find and tick chimp (panTro6), orangutan (ponAbe3),
+  rhesus (rheMac10), gray mouse lemur (mat1), Chinese tree shrew, naked
+  mole-rat, elephant and platypus (Pmale09)
 - click **Draw these lanes**, then drag the lanes by their labels into the order
   you want
 
-The ribbons are colored by strand from the start. Every chain here aligns to
-hg38, so a ribbon is red where its lane runs the same way as hg38 and blue where
-it is inverted, whichever lane is drawn above it.
+Every chain here aligns to hg38. A ribbon is red where its lane runs the same
+way as hg38 and blue where it is inverted, whichever lane is drawn above it.
 
 <Figure src="/img/genomes_synteny/star_lanes.png" caption="hg38 at TNNT3 over genomes from chimp to platypus. The chimp, orangutan and rhesus lanes have a blue ribbon left of TNNT3, as hs1 does." />
 
-The hosted track also draws GC content in each lane, which the figures here
-leave out.
+The hosted track also draws GC content in each lane, which these figures leave
+out.
 [The multi-way synteny display guide](/docs/user_guides/multiway_synteny_display)
 covers the lane labels, chips and menus.
 
 ## Choose lanes to compare mouse strains
 
-Choosing lanes also compares strains within one species. mm39 is C57BL/6J, the
-strain that lost _Nnt_ exons 7 to 11 (Freeman et al. 2006), and its multi-way
-track includes other laboratory and wild-derived strains:
+mm39 is C57BL/6J, the strain that lost _Nnt_ exons 7 to 11 (Freeman et al.
+2006). Its multi-way track includes other laboratory and wild-derived strains:
 
 - open
   [mm39 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/mm39/)
   and turn on **mm39 vs 76 genomes (liftOver, multi-way)** under **Pairwise
   alignments**
-- type `chr13:119,460,000-119,560,000` into the location box, the window around
-  _Nnt_
+- type `chr13:119,460,000-119,560,000`, the window around _Nnt_, into the
+  location box
 - in **Lanes → Choose lanes...**, click **Untick shown**, type `mouse` into the
   filter box and click **Tick shown**
 - untick mm9 and mm10 (older C57BL/6J references), the 2016 assemblies of 129S1
   and NOD, and the 2016 and T2T assemblies of the Southeastern Asian mouse
 - click **Draw these lanes**, then drag the **C57BL_6J T2T** lane to the top
-- turn off **Show → Show gene labels**, since the RefSeq track above names the
-  gene
+- turn off **Show → Show gene labels**, since the RefSeq track names the gene
 
 <Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies, the C57BL/6J T2T assembly first. Every lane but the T2T one opens a white wedge inside Nnt, where its strain holds the exons mm39 lacks." />
 
 ## Start from a gene or from your own alignment
 
-The same views open from two other starting points:
+There are two other ways to start:
 
 - **A gene symbol:** the site's
   [ortholog search](https://genomes.jbrowse.org/orthologs) lists its NCBI
