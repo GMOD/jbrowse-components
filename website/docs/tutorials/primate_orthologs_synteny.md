@@ -23,7 +23,7 @@ genomes.
 
 - The
   [NCBI datasets CLI](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/)
-- htslib (`bgzip`, `tabix`), for the E. coli build
+- htslib (`bgzip`, `tabix`), for the E. coli genomes
 - [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse)
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
@@ -55,11 +55,11 @@ telomere-to-telomere rhesus macaque. The E. coli section uses E. coli and
 Shigella annotations anchored on K-12 MG1655, all pinned by accession in its
 build script.
 
-You don't need these files to follow the sessions, which read hosted copies. The
-track configs name local files that the
-[build scripts](#reproduce-it-end-to-end) write, so run them first, or build
-[the same join](#an-ortholog-table-joined-on-gene-names) over RefSeq accessions
-of your own.
+The sessions below read our hosted copies
+([primates](https://jbrowse.org/demos/primate_orthologs/config.json),
+[E. coli](https://jbrowse.org/demos/ecoli_orthologs/config.json)), so you can
+follow them without these files. The track configs name the files the commands
+below write.
 
 | What it is                              | File                                                                                                                                          |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,26 +81,38 @@ pipeline names a gene after its ortholog, so human _TP53_ is chimpanzee _TP53_
 and gorilla _TP53_, and for genomes it annotated the table is a join on the
 `Name` attribute of each GFF3.
 
-The join needs only the annotations, so the download is a GFF3 and a sequence
-report per genome:
+The join needs only the annotations. This downloads a GFF3 and a sequence report
+per genome, 290 MB that unpacks to about 7 GB:
 
 <!-- from: scripts/build_primate_orthologs.sh -->
 
 ```bash
-# one RefSeq accession per line; the first is the genome the rows are anchored on
+# the name each column will take and the genome's RefSeq accession
+cat > genomes.txt <<'END'
+human GCF_000001405.40
+chimp GCF_028858775.2
+bonobo GCF_029289425.2
+gorilla GCF_029281585.2
+sumatran GCF_028885655.2
+bornean GCF_028885625.2
+siamang GCF_028878055.3
+macaque GCF_049350105.2
+END
+cut -d' ' -f2 genomes.txt > accessions.txt
 datasets download genome accession --inputfile accessions.txt \
   --include gff3,seq-report --filename genomes.zip
 unzip genomes.zip
 ```
 
-Each GFF3 unpacks to `ncbi_dataset/data/<accession>/genomic.gff`. Compress one
-per genome under the name its column will take:
+Compress each genome's GFF3 under its column name:
 
 ```bash
-# NC_ keeps the assembled chromosomes; human's alternate loci repeat genes, which
-# would give IRF7 two rows and leave human out of the row of VPS52, a gene with
-# six more copies there
-awk '/^#/ || /^NC_/' ncbi_dataset/data/GCF_000001405.40/genomic.gff | gzip > human.gff.gz
+# NC_ keeps the chromosomes; human's alternate loci repeat genes, which would
+# give IRF7 two rows and leave human out of the row of VPS52, a gene with six
+# more copies there
+while read -r name acc; do
+  awk '/^#/ || /^NC_/' ncbi_dataset/data/$acc/genomic.gff | gzip > $name.gff.gz
+done < genomes.txt
 ```
 
 `orthologs2jbrowse symbols` reads each GFF3 once, writes a BED of its
@@ -121,10 +133,9 @@ gzip -kf primates.blocks ./*.bed
 cases:
 
 - **A gene named with an NCBI `LOC` placeholder** is left out of the join.
-  RefSeq names the salivary amylase copies that way in the other primates.
-- **A symbol shared by several genes in one genome** gets a row per copy,
-  because a link joins one gene to one gene. The main case is the
-  pseudoautosomal genes, annotated on both X and Y.
+- **A symbol shared by several genes in one genome** gets a row per copy, such
+  as a pseudoautosomal gene annotated on both X and Y. Past four copies
+  (`--max-copies`), that genome's cell is left empty.
 - **Open reading frame genes** are spelled differently in the apes (human
   _C1orf35_ is chimp _C1H1orf35_), and `orthologs2jbrowse symbols` maps that
   spelling back to the human symbol.
@@ -144,8 +155,13 @@ ortholog table is the one file built here:
 curl -fO https://jbrowse.org/hubs/genark/GCF/028/858/775/GCF_028858775.2/config.json
 ```
 
-The build relabels the lane and adds the short name as an alias, so a session
-can still use `chimp`:
+Copy the hub's `assemblies` entry into your own config. The build also makes
+these changes:
+
+- `chromSizes` and the alias table are relative paths in the hub, so they become
+  full URLs.
+- `displayName` is the lane's label.
+- `aliases` lets a session say `chimp`.
 
 ```json
 {
@@ -158,14 +174,14 @@ can still use `chimp`:
     "adapter": {
       "type": "TwoBitAdapter",
       "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit",
-      "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chrom.sizes.txt"
+      "chromSizes": "https://jbrowse.org/hubs/genark/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chrom.sizes.txt"
     }
   },
   "refNameAliases": {
     "adapter": {
       "type": "RefNameAliasAdapter",
       "refNameColumnHeaderName": "ucsc",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chromAlias.txt"
+      "uri": "https://jbrowse.org/hubs/genark/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chromAlias.txt"
     }
   }
 }
@@ -186,20 +202,19 @@ GenArk hub, so the human lane is [hg38](https://genomes.jbrowse.org/ucsc/hg38/):
 }
 ```
 
-Each lane's gene models come from a gene track on that lane's assembly. For your
-own annotation, add one per genome from a GFF3
-[sorted and indexed with tabix](/docs/quickstart_web) that uses the assembly's
-refNames:
+Each lane's gene models come from a gene track on that lane's assembly, here the
+hub's NCBI RefSeq track:
 
 ```json addtrack
 {
   "type": "FeatureTrack",
-  "trackId": "chimp_genes",
-  "name": "chimp genes",
+  "trackId": "GCF_028858775.2-ncbiRefSeq",
+  "name": "NCBI RefSeq - RefSeq All",
   "assemblyNames": ["GCF_028858775.2"],
   "adapter": {
-    "type": "Gff3TabixAdapter",
-    "uri": "chimp.sorted.gff3.gz"
+    "type": "BigBedAdapter",
+    "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb",
+    "aggregateField": "name2"
   }
 }
 ```
@@ -305,12 +320,40 @@ skips a lane that lacks its gene:
 
 ## Rebuild the join over E. coli annotations {#e-coli}
 
-Genes NCBI left unnamed, the `LOC` genes above, are common in a bacterial
-annotation: RefSeq's Prokaryotic Genome Annotation Pipeline (PGAP) writes a
-gene's locus tag into its `Name` when it has no symbol, and renames genes
-between releases. Older PGAP runs gave every gene a locus tag and no symbol, so
-counting the named genes in an annotation shows whether a genome will join
-before anything is built:
+The bacterial route starts the same way, here with four of the strains:
+
+<!-- from: scripts/build_ecoli_orthologs.sh -->
+
+```bash
+cat > strains.txt <<'END'
+MG1655 GCF_000005845.2
+Sakai GCF_000008865.2
+CFT073 GCF_000007445.1
+Sflexneri_301 GCF_000006925.2
+END
+cut -d' ' -f2 strains.txt > strain_accessions.txt
+datasets download genome accession --inputfile strain_accessions.txt \
+  --include gff3,seq-report --filename strains.zip
+unzip -d ecoli strains.zip
+```
+
+Keep each strain's chromosome, and sort and index its GFF3 for the gene track:
+
+```bash
+while read -r name acc; do
+  gff=ecoli/ncbi_dataset/data/$acc/genomic.gff
+  # the longest sequence is the chromosome, and the others are plasmids
+  awk -v OFS='\t' '$1 == "##sequence-region" {print $2, $4}' $gff |
+    sort -k2,2nr | head -1 > $name.chrom.sizes
+  awk 'NR == FNR {keep[$1]; next} !/^#/ && $1 in keep' $name.chrom.sizes $gff |
+    sort -t $'\t' -k1,1 -k4,4n | bgzip > $name.gff.gz
+  tabix -p gff $name.gff.gz
+done < strains.txt
+```
+
+RefSeq's Prokaryotic Genome Annotation Pipeline (PGAP) writes a gene's locus tag
+into its `Name` when it has no symbol. Some annotations have locus tags alone
+and join nothing, so count a strain's named genes first:
 
 <!-- from: scripts/build_ecoli_orthologs.sh -->
 
@@ -329,6 +372,7 @@ The join is the same command with three flags for PGAP:
 # writes as a pseudogene feature, such as K-12's wbbL
 orthologs2jbrowse symbols --anchor MG1655 -o ecoli.blocks --unnamed '_RS[0-9]+$' --merge-cited --pseudogenes \
   MG1655=MG1655.gff.gz Sakai=Sakai.gff.gz CFT073=CFT073.gff.gz Sflexneri_301=Sflexneri_301.gff.gz
+gzip -kf ecoli.blocks MG1655.bed Sakai.bed CFT073.bed Sflexneri_301.bed
 ```
 
 PGAP writes on each CDS the protein it annotated the gene from
@@ -336,22 +380,33 @@ PGAP writes on each CDS the protein it annotated the gene from
 `--merge-cited` reads that note to join K-12's _gnd_ to the _gndA_ most strains
 have.
 
-Each lane's genes come from the BED and the gene track, so a strain's assembly
-needs only its chromosome's name and length. The build writes
-`<strain>.chrom.sizes`, one tab-separated line, and loads it as a
-`ChromSizesAdapter`:
+A lane draws no sequence, so a strain's assembly needs only the name and length
+in its `.chrom.sizes`:
 
 ```json addassembly
 { "name": "MG1655", "uri": "MG1655.chrom.sizes" }
 ```
 
-Each strain then takes a gene track like the chimpanzee one above, and the
-`SyntenyTrack` lists strains where the primate track lists primates. The
-O-antigen cluster between _galF_ and _gnd_ holds the genes that build a strain's
-surface sugar chain, a different set in each serotype. The session opens it on
-the hosted config, which has every strain, with `rows.kept` picking K-12 and
-seven strains of other serotypes and the ribbons grey, since their strand color
-here mostly shows which way each genome was deposited:
+Its gene track reads the indexed GFF3:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "MG1655_genes",
+  "name": "MG1655 genes (RefSeq)",
+  "assemblyNames": ["MG1655"],
+  "adapter": { "type": "Gff3TabixAdapter", "uri": "MG1655.gff.gz" }
+}
+```
+
+The `SyntenyTrack` is the primate one with `ecoli.blocks.gz`, the strain names
+and their BEDs.
+
+The O-antigen cluster between _galF_ and _gnd_ holds the genes that build a
+strain's surface sugar chain, a different set in each serotype. The session
+opens it on the hosted config, which has every strain, with `rows.kept` picking
+K-12 and seven strains of other serotypes and the ribbons grey, since their
+strand color here mostly shows which way each genome was deposited:
 
 ```json session config=https://jbrowse.org/demos/ecoli_orthologs/config.json
 {

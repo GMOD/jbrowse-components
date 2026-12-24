@@ -15,8 +15,8 @@ macaque GCF_049350105.2'
 
 check_primates() {
   local name acc gff
-  cut -d' ' -f2 <<<"$PRIMATES" >accessions.txt
-  run_fence 'datasets download genome accession'
+  run_fence '--filename genomes.zip'
+  diff genomes.txt <(echo "$PRIMATES")
   rm genomes.zip
   # the gene rows are all the join reads, and 7 GB of the rest are not
   for gff in ncbi_dataset/data/*/genomic.gff; do
@@ -24,10 +24,7 @@ check_primates() {
       mv "$gff.genes" "$gff"; } &
   done
   wait
-  while read -r name acc; do
-    [ -s "ncbi_dataset/data/$acc/genomic.gff" ]
-    run_fence '| gzip > human.gff.gz' "s/GCF_000001405.40/$acc/; s/human.gff.gz/$name.gff.gz/"
-  done <<<"$PRIMATES"
+  run_fence '| gzip > $name.gff.gz'
   run_fence '--anchor human -o primates.blocks'
   # the column order, which genomeColumns repeats
   [ "$(cat printed)" = "$(cut -d' ' -f1 <<<"$PRIMATES" | paste -sd' ')" ]
@@ -50,18 +47,30 @@ check_primates() {
 
 check_hub() {
   run_fence 'curl -fO https://jbrowse.org/hubs/genark'
-  # the sequence and alias table of the entry the page prints, which adds a name
+  # the sequence, alias table and gene track the page prints, whose URLs are the
+  # hub's with its relative ones resolved against the hub
   node -e '
     const page = fs.readFileSync(process.argv[1], "utf8")
     const json = page.split("```json\n").slice(1).map(s => JSON.parse(s.split("\n```")[0]))
     const printed = json.find(j => j.name === "GCF_028858775.2")
-    const [hub] = JSON.parse(fs.readFileSync("config.json", "utf8")).assemblies
+    const { assemblies: [hub], tracks } = JSON.parse(fs.readFileSync("config.json", "utf8"))
+    const base = "https://jbrowse.org/hubs/genark/GCF/028/858/775/GCF_028858775.2/config.json"
+    const full = adapter => ({ ...adapter, uri: new URL(adapter.uri, base).href })
+    const { adapter } = hub.sequence
     assert.equal(hub.name, printed.name)
-    assert.deepEqual(hub.sequence.adapter, printed.sequence.adapter)
-    assert.deepEqual(hub.refNameAliases, printed.refNameAliases)
-    console.log(hub.refNameAliases.adapter.uri)
-  ' "$REPO/website/docs/tutorials/primate_orthologs_synteny.md" >alias_uri
-  curl -fsS "$(cat alias_uri)" -o aliases.txt
+    assert.deepEqual(
+      { ...full(adapter), chromSizes: new URL(adapter.chromSizes, base).href },
+      printed.sequence.adapter)
+    assert.deepEqual(full(hub.refNameAliases.adapter), printed.refNameAliases.adapter)
+    const genes = page.split("```json addtrack\n").slice(1)
+      .map(s => JSON.parse(s.split("\n```")[0]))
+      .find(t => t.trackId === "GCF_028858775.2-ncbiRefSeq")
+    assert.deepEqual(full(tracks.find(t => t.trackId === genes.trackId).adapter), genes.adapter)
+    console.log(printed.sequence.adapter.chromSizes)
+    console.log(printed.refNameAliases.adapter.uri)
+  ' "$REPO/website/docs/tutorials/primate_orthologs_synteny.md" >uris
+  curl -fsS "$(head -1 uris)" | grep -c . >/dev/null
+  curl -fsS "$(tail -1 uris)" -o aliases.txt
   # it puts every sequence of the BED under a UCSC name
   curl -fsS "$DEMO/primate_orthologs/chimp.bed.gz" | zcat | cut -f1 | sort -u >contigs
   awk -F'\t' 'NR == FNR { want[$1] = 1; next }
@@ -72,8 +81,12 @@ check_hub() {
 
 check_ecoli() {
   local strain columns
+  run_fence '--filename strains.zip'
+  run_fence '| bgzip > $name.gff.gz'
+  # each strain's chromosome is the one the demo's build picked
   for strain in MG1655 Sakai CFT073 Sflexneri_301; do
-    curl -fsS "$DEMO/ecoli_orthologs/$strain.gff.gz" -o "$strain.gff.gz"
+    diff "$strain.chrom.sizes" <(curl -fsS "$DEMO/ecoli_orthologs/$strain.chrom.sizes")
+    [ -s "$strain.gff.gz.tbi" ]
   done
   # a gene with a symbol is one whose Name is not its locus tag
   run_fence 'gzip -dc strain.gff.gz' 's/strain/Sakai/'
@@ -83,6 +96,7 @@ check_ecoli() {
     n[name != tag]++ } END { print n[1]; exit !(n[0] > 1000 && n[1] > 2000) }' | cmp - printed
   run_fence '--anchor MG1655 -o ecoli.blocks'
   [ "$(cat printed)" = 'MG1655 Sakai CFT073 Sflexneri_301' ]
+  [ -s ecoli.blocks.gz ] && [ -s Sflexneri_301.bed.gz ]
   # the four strains' columns of the demo's 44, for the genes two of them share
   columns=$(curl -fsS "$DEMO/ecoli_orthologs/config.json" | node -e '
     const { tracks } = JSON.parse(fs.readFileSync(0, "utf8"))

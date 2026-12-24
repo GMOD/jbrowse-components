@@ -69,10 +69,13 @@ mkdir -p ncbi
 awk '{print $2}' species.tsv > ncbi/accessions.txt
 if [ ! -f ncbi/genomes.zip ]; then
   datasets download genome accession --inputfile ncbi/accessions.txt \
-    --include gff3,seq-report --filename ncbi/genomes.zip --no-progressbar
+    --include gff3,seq-report --filename ncbi/genomes.zip.part --no-progressbar
+  mv ncbi/genomes.zip.part ncbi/genomes.zip
 fi
 if [ ! -d ncbi/extract/ncbi_dataset/data ]; then
-  unzip -q -o ncbi/genomes.zip -d ncbi/extract
+  rm -rf ncbi/extract.part
+  unzip -q -o ncbi/genomes.zip -d ncbi/extract.part
+  mv ncbi/extract.part ncbi/extract
 fi
 DATA=ncbi/extract/ncbi_dataset/data
 
