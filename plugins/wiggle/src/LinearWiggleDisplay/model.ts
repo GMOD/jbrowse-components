@@ -14,7 +14,9 @@ import {
   getEnv,
   openFeatureWidget,
 } from '@jbrowse/core/util'
+import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { copyText } from '@jbrowse/core/util/copyText'
+import { persistTrackConfigNow } from '@jbrowse/core/util/mstUtils'
 import { ContextMenuMixin } from '@jbrowse/display-kit/ContextMenuMixin'
 import LegendMixin, { legendMenuItems } from '@jbrowse/display-kit/LegendMixin'
 import MultiRegionDisplayMixin from '@jbrowse/display-kit/MultiRegionDisplayMixin'
@@ -41,11 +43,7 @@ import {
   clearRowFocusMenuItems,
   showsRowTable,
 } from '@jbrowse/tree-sidebar'
-import {
-  SCORE_RANGE_LABEL,
-  YFieldConfigMixin,
-  makeScoreAxisMenuItem,
-} from '@jbrowse/wiggle-core'
+import { YFieldConfigMixin, makeScoreAxisMenuItem } from '@jbrowse/wiggle-core'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 
@@ -77,7 +75,7 @@ import {
 import { WIGGLE_Y_PATHS } from '../shared/wiggleYPaths.ts'
 import { WIGGLE_PLOTS } from '../util.ts'
 import { exportedWiggleFeatures } from './exportedFeatures.ts'
-import { plotColorOf } from './plotColorLine.ts'
+import { basePlotColor, plotColorOf } from './plotColorLine.ts'
 import { sortSourcesByScoreAt } from './sortSourcesByScoreAt.ts'
 import { sourceWarnings } from './sourcesLogic.ts'
 
@@ -647,8 +645,18 @@ export default function stateModelFactory(
             const color = edit(next)
             self.parkColor('color', parkable, color)
             self.applyPlot({ encoding: { color } })
+            persistTrackConfigNow(self)
           },
         }
+      },
+      /**
+       * #getter
+       * Whether the plot's color differs from the config's, which is when the
+       * drawer of a track with one source offers "Reset to defaults".
+       */
+      get plotColorIsCustom(): boolean {
+        const color = basePlotColor(baseDisplayConfig(self))
+        return Object.keys(self.plotWrites({ encoding: { color } })).length > 0
       },
       /**
        * #getter
@@ -678,6 +686,20 @@ export default function stateModelFactory(
           : undefined
       },
     }))
+    .actions(self => ({
+      /**
+       * #action
+       * The plot's color back to the config's, and no parked one kept, which
+       * the next pick would bring back.
+       */
+      resetPlotColor() {
+        self.unparkColor('color')
+        self.applyPlot({
+          encoding: { color: basePlotColor(baseDisplayConfig(self)) },
+        })
+        persistTrackConfigNow(self)
+      },
+    }))
     .views(self => ({
       trackMenuItems() {
         const showItems: MenuItem[] = [
@@ -698,10 +720,7 @@ export default function stateModelFactory(
         return [
           makeRenderingTypeSubMenu(self, WIGGLE_PLOTS),
           ...makeResolutionSubMenu(self),
-          makeScoreAxisMenuItem(
-            self,
-            self.isDensityMode ? { label: SCORE_RANGE_LABEL } : {},
-          ),
+          makeScoreAxisMenuItem(self),
           ...makeShowSubMenu(showItems),
           ...makeMarkSizeMenuItems(self),
           ...rowOrderMenuItems(self, {

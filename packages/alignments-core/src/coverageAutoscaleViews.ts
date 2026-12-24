@@ -1,5 +1,6 @@
 import { scaleTypeCode } from '@jbrowse/render-core/scoreScale'
 import {
+  COVERAGE_AXIS_LABEL,
   resolveSymlogConstant,
   visibleStats,
   widenRangeToRules,
@@ -100,11 +101,9 @@ export function coverageAutoscaleViews(self: CoverageAutoscaleHost) {
     },
     /**
      * #getter
-     * The least and greatest depth in view, unfenced.
      */
-    get valuesInView(): [number, number] | undefined {
-      const walked = self.statsInView
-      return walked ? [walked.stats.scoreMin, walked.stats.scoreMax] : undefined
+    get scoreAxisLabel(): string {
+      return COVERAGE_AXIS_LABEL
     },
     /**
      * #getter

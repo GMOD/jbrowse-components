@@ -108,6 +108,37 @@ test("the drawer ⋮'s Reset to defaults returns Color by to the config's choice
   expect(widget.drawerMenuItems()).toEqual([])
 })
 
+test("the ⋮'s Reset to defaults resets a lone plot's color, and touches no row", () => {
+  const LonePlot = types
+    .compose('LonePlot', Display, types.model({}))
+    .volatile(() => ({ plotColorIsCustom: true }))
+    .views(() => ({
+      get discoveredRows() {
+        return [{ name: 'a', group: 'x' }]
+      },
+      get rowArrangementPlotColor() {
+        return {}
+      },
+    }))
+    .actions(self => ({
+      resetPlotColor() {
+        self.plotColorIsCustom = false
+      },
+    }))
+  const { display, widget } = types
+    .model({ display: LonePlot, widget: widgetModelOver(LonePlot) })
+    .volatile(() => ({ rpcManager: {}, configuration: {} }))
+    .create({
+      display: { id: 'd', type: 'DrawerTestDisplay', configuration: {} },
+      widget: { id: 'w', type: 'RowArrangementWidget', display: 'd' },
+    })
+  display.setRowLabels({ a: 'A' })
+  widget.drawerMenuItems()[0]!.onClick()
+  expect(display.plotColorIsCustom).toBe(false)
+  expect(display.rowLabels).toEqual({ a: 'A' })
+  expect(widget.drawerMenuItems()).toEqual([])
+})
+
 // Haplotype rows, each answering to its sample's name, which no row bears
 const HaplotypeDisplay = types
   .compose('HaplotypeDisplay', Display, types.model({}))

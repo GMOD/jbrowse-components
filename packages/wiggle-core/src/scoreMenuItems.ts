@@ -17,10 +17,12 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 // resolvedDomainMin/resolvedDomainMax is where each end of the axis resolved
 // to with `defaultScoreDomain` filling the unpinned ends (undefined = autoscale
 // this end), the bounds `autoscaledDomain` nice-rounds inside. pinsDomain is
-// the third question: whether the config pins either end at all. All of them come from
+// the third question: whether the config pins either end at all, and
+// followsData the fourth: whether the data in view moves one. All of them come from
 // `ScoreAxisMixin`. Each is named for `encoding.y.scale`'s `domainMin` and
 // `domainMax`, never `minScore`, a stored summary field `encoding.y` can plot.
 export interface ScoreScaleModel extends IStateTreeNode {
+  scoreAxisLabel: string
   scaleType: ScaleType
   scaleZero: boolean
   fenceQuantile: number
@@ -30,8 +32,9 @@ export interface ScoreScaleModel extends IStateTreeNode {
   resolvedDomainMin: number | undefined
   resolvedDomainMax: number | undefined
   pinsDomain: boolean
+  followsData: boolean
+  zeroApplies: boolean
   autoscaleRange: [number, number] | undefined
-  valuesInView: [number, number] | undefined
   autoscaledDomain: [number, number] | undefined
   setScaleType: (v: ScaleType) => void
   setScaleZero: (zero: boolean) => void
@@ -48,13 +51,7 @@ export interface ScoreRulesModel {
   setScoreRules: (rules: ValueScaleRule[]) => void
 }
 
-// Quoted by the docs' click paths, so literal strings.
-export const Y_AXIS_LABEL = 'Y axis'
-export const COVERAGE_AXIS_LABEL = 'Coverage axis'
-export const SCORE_RANGE_LABEL = 'Score range'
-
 export interface ScoreAxisMenuItemOptions {
-  label?: string
   // Greys the row out — for a display whose band can be hidden, where the
   // axis scales something that isn't drawn (the alignments coverage band).
   // Taken as a pair so a caller cannot grey the row out without saying which
@@ -72,9 +69,9 @@ export function makeScoreAxisMenuItem(
   self: ScoreScaleModel & { id: string },
   opts: ScoreAxisMenuItemOptions = {},
 ): NormalMenuItem {
-  const { label = Y_AXIS_LABEL, disabled, disabledHelpText } = opts
+  const { disabled, disabledHelpText } = opts
   return {
-    label: `${label}...`,
+    label: `${self.scoreAxisLabel}...`,
     icon: EqualizerIcon,
     disabled,
     disabledHelpText,
@@ -83,7 +80,6 @@ export function makeScoreAxisMenuItem(
       if (isSessionModelWithWidgets(session)) {
         session.openWidget(SCORE_AXIS_WIDGET, 'scoreAxis', {
           display: self.id,
-          label,
         })
       }
     },

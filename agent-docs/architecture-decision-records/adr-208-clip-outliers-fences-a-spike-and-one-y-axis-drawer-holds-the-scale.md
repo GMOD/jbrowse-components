@@ -57,8 +57,9 @@ slot as it changes, so the plot answers while the reader watches:
   empty. An empty one shows where `autoscaledDomain` put that end
   (`auto (280)`).
 - Include 0 (`zero`) and Clip extreme outliers (`domainQuantile`), both moving
-  only an empty end, so both leave the panel once Min and Max are set, Include
-  0 also on a log axis. Include 0 and the guides are offered where the scale
+  only an end nothing fixes (`zeroApplies`, `followsData`), so both leave the panel
+  once Min and Max are set or where the adapter bounds its scores, as GC content
+  does at 0 and 1; Include 0 also on a log axis. Include 0 and the guides are offered where the scale
   rules a band (`scoreRulesDrawn`), which a density plot does not.
 - Share axis with, the peer list `autoscaleWith` writes; Grid lines; Reference
   lines, each row writing once every row reads.

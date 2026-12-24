@@ -243,28 +243,35 @@ export function widgetModelOver<T extends IAnyComplexType>(displayType: T) {
       /**
        * #action
        * "Reset to defaults": the pending hides go, then every `rows` member
-       * returns to the config's, pins and the Color by choice included.
+       * returns to the config's, pins and the Color by choice included, or
+       * the plot color where the drawer shows that alone.
        */
       reset() {
+        const display = self.liveDisplay()
         self.dropHidden()
-        self.liveDisplay()?.resetRowDefaults()
+        if (display && !showsRowTable(display)) {
+          display.resetPlotColor?.()
+        } else {
+          display?.resetRowDefaults()
+        }
       },
     }))
     .views(self => ({
       /**
        * #method
        * The drawer header ⋮ menu's own rows: "Reset to defaults" while the
-       * rows differ from the config's, and "Edit plot..." where the display
-       * has a plot dialog.
+       * rows, or a lone plot's color, differ from the config's, and "Edit
+       * plot..." where the display has a plot dialog.
        */
       drawerMenuItems() {
         const display = self.liveDisplay()
         const custom =
           !!display &&
-          showsRowTable(display) &&
-          (display.rowArrangementIsCustom ||
-            display.rowNarrowingClears ||
-            display.rowColorChoiceIsCustom)
+          (showsRowTable(display)
+            ? display.rowArrangementIsCustom ||
+              display.rowNarrowingClears ||
+              display.rowColorChoiceIsCustom
+            : !!display.plotColorIsCustom)
         return [
           ...(custom
             ? [

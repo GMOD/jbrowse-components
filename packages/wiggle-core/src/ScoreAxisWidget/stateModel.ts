@@ -26,12 +26,6 @@ export function stateModelFactory(pluginManager: PluginManager) {
     display: types.safeReference(
       pluginManager.pluggableMstType('display', 'stateModel'),
     ),
-    /**
-     * #property
-     * The name of the menu row that opened the widget, "Y axis" or "Coverage
-     * axis"; the heading shows the same name.
-     */
-    label: types.optional(types.string, 'Y axis'),
   })
 }
 

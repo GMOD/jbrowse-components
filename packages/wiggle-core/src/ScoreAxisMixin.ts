@@ -3,6 +3,7 @@ import { scaleTypeCode } from '@jbrowse/render-core/scoreScale'
 
 import { autoscaleGroupMembers, unionRanges } from './autoscaleGroup.ts'
 import { computeYTicks } from './computeYTicks.ts'
+import { Y_AXIS_LABEL } from './constants.ts'
 import { makeScoreNormalizer, resolveSymlogConstant } from './normalize.ts'
 import { getNiceDomain } from './scale.ts'
 import { scoreRuleMarks } from './scoreRuleMarks.ts'
@@ -76,6 +77,14 @@ export function ScoreAxisMixin() {
   return types
     .model('ScoreAxisMixin', {})
     .views(() => ({
+      /**
+       * #getter
+       * Overridable: what the track menu's row and the axis drawer's heading
+       * call this scale.
+       */
+      get scoreAxisLabel(): string {
+        return Y_AXIS_LABEL
+      },
       /**
        * #getter
        * Overridable: where this display's scale type is written down.
@@ -156,14 +165,6 @@ export function ScoreAxisMixin() {
       get autoscaleRange(): [number, number] | undefined {
         return undefined
       },
-      /**
-       * #getter
-       * Overridable: the least and greatest value this display draws in view,
-       * before any fence, rule or bound; what the axis panel reports.
-       */
-      get valuesInView(): [number, number] | undefined {
-        return undefined
-      },
     }))
     .views(self => ({
       /**
@@ -230,6 +231,30 @@ export function ScoreAxisMixin() {
        */
       get pinsDomain(): boolean {
         return self.domainMin !== undefined || self.domainMax !== undefined
+      },
+      /**
+       * #getter
+       * Whether the data in view moves either end of the axis, which is what
+       * an outlier fence acts on.
+       */
+      get followsData(): boolean {
+        return (
+          self.resolvedDomainMin === undefined ||
+          self.resolvedDomainMax === undefined
+        )
+      },
+      /**
+       * #getter
+       * Whether `zero` has an end to move: not where the config pins both,
+       * nor where the scores are bounded at both (`defaultScoreDomain`), a GC
+       * content track's 0 and 1. Apart from `followsData` because a coverage
+       * band's bottom is resolved by `zero` itself.
+       */
+      get zeroApplies(): boolean {
+        const pinned =
+          self.domainMin !== undefined && self.domainMax !== undefined
+        const bounded = self.defaultScoreDomain.every(end => end !== undefined)
+        return !pinned && !bounded
       },
       /**
        * #getter

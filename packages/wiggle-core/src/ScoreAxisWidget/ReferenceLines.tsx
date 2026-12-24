@@ -4,7 +4,7 @@ import { useLiveDraft } from '@jbrowse/core/util/hooks'
 import { DEFAULT_RULE_COLOR } from '@jbrowse/display-ui/yAxisConstants'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
-import { IconButton, TextField } from '@mui/material'
+import { FormHelperText, IconButton, TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
 import Section from './Section.tsx'
@@ -45,6 +45,19 @@ function ruleOf(row: Row): ValueScaleRule {
     ...(row.label ? { label: row.label } : {}),
     ...(row.color ? { color: row.color } : {}),
   }
+}
+
+// Whether the plot leaves this line out: past a fixed end, or under a log
+// axis's floor. A value still being typed is in no axis yet, so only one the
+// model holds counts.
+function notDrawn({ axes, scoreRules = [] }: ScoreAxisDisplay, row: Row) {
+  const value = Number(row.value)
+  return (
+    !blank(row) &&
+    axes.length > 0 &&
+    scoreRules.some(rule => rule.value === value) &&
+    !axes.some(axis => axis.ruleMarks?.some(mark => mark.value === value))
+  )
 }
 
 /**
@@ -134,6 +147,10 @@ export default observer(function ReferenceLines({
               onChange={color => {
                 setRow(index, { color })
               }}
+              onUnset={() => {
+                setRow(index, { color: '' })
+                flush()
+              }}
             />
           </Suspense>
           <IconButton
@@ -146,6 +163,11 @@ export default observer(function ReferenceLines({
           >
             <DeleteIcon fontSize="small" />
           </IconButton>
+          {notDrawn(display, row) ? (
+            <FormHelperText style={{ gridColumn: '1 / -1' }}>
+              Outside the axis, so not drawn
+            </FormHelperText>
+          ) : null}
         </div>
       ))}
     </Section>

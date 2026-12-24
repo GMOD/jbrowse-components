@@ -74,7 +74,8 @@ hint text.
 - **"Showing N of M · Show all"** appears only while a header filter or
   `kept` narrows the rows; a checkbox hide alone does not raise it, and the
   select-all checkbox clears those.
-- **A single-source BigWig** shows only its Plot color line under the header.
+- **A single-source BigWig** shows only its Plot color line under the header,
+  and its ⋮ offers Reset to defaults while that color differs from the config's.
   On a multi-row wiggle that line leaves the drawer, since Edit plot... holds
   it.
 

@@ -4,7 +4,8 @@ const ScoreAxisHelp = (
   <>
     <Typography gutterBottom>
       Each change redraws the track as you make it. An empty Min or Max follows
-      the data in view; the value in brackets is where it lands now.
+      the data in view, or the limits of a score that has them, such as 0 and 1
+      for GC content; the value in brackets is where it lands now.
     </Typography>
     <Typography gutterBottom>
       Signed log is like log but keeps 0 and negative values.

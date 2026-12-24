@@ -73,6 +73,8 @@ export interface RowArrangementDisplay extends IStateTreeNode {
   rowColorChoiceIsCustom: boolean
   setScrollTop: (scrollTop: number) => void
   rowArrangementPlotColor?: PlotColorControl
+  plotColorIsCustom?: boolean
+  resetPlotColor?: () => void
   openPlotDialog?: () => void
 }
 

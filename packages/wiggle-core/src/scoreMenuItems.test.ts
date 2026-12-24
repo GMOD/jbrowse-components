@@ -35,7 +35,7 @@ const testConfigSchema = ConfigurationSchema('TestScoreDisplay', {
   encoding: yEncodingSchema(yFieldChannelSchema({ fenceQuantile: 0.99 })),
 })
 
-function makeDisplay(defaultScoreDomain?: [number, number]) {
+function makeDisplay(defaultScoreDomain?: [number, number | undefined]) {
   return types
     .compose(
       'TestScoreDisplay',
@@ -50,8 +50,8 @@ function makeDisplay(defaultScoreDomain?: [number, number]) {
     .create({ configuration: {} })
 }
 
-const label = (display: ReturnType<typeof makeDisplay>, opts = {}) =>
-  makeScoreAxisMenuItem(display, opts).label
+const label = (display: ReturnType<typeof makeDisplay>) =>
+  makeScoreAxisMenuItem(display).label
 
 describe('the Y axis row', () => {
   it('names nothing while the axis follows the data on a linear scale', () => {
@@ -65,12 +65,28 @@ describe('the Y axis row', () => {
     display.setScaleType('log')
     expect(label(display)).toBe('Y axis...')
   })
+})
 
-  it('takes the label it is given', () => {
-    expect(label(makeDisplay(), { label: 'Coverage axis' })).toBe(
-      'Coverage axis...',
-    )
-  })
+test('the axis follows the data until both ends are pinned, or its scores are bounded', () => {
+  const acts = (d: ReturnType<typeof makeDisplay>) => [
+    d.followsData,
+    d.zeroApplies,
+  ]
+  const display = makeDisplay()
+  expect(acts(display)).toEqual([true, true])
+  display.setDomainMin(0)
+  expect(acts(display)).toEqual([true, true])
+  display.setDomainMax(5)
+  expect(acts(display)).toEqual([false, false])
+  expect(acts(makeDisplay([0, 1]))).toEqual([false, false])
+})
+
+// `zero` is what holds a coverage band's bottom, so it can still be turned off
+test('a bottom held by zero and a pinned top leave zero alone to act', () => {
+  const display = makeDisplay([0, undefined])
+  display.setDomainMax(50)
+  expect(display.followsData).toBe(false)
+  expect(display.zeroApplies).toBe(true)
 })
 
 test('Clip outliers re-ticks at the quantile its untick wrote over, not the default', () => {

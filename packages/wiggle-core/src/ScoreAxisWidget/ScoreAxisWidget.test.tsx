@@ -48,15 +48,20 @@ const Display = types
     ScoreScaleMixin(PATHS),
     types.model({ id: 'd1', configuration: configSchema }),
   )
-  .views(() => ({
+  .views(self => ({
     get valueScales(): ValueScale[] {
-      return [{ domain: [0, 300], scaleType: 'linear', height: 100 }]
+      const { scaleType, domainMax = 300, scoreRules: rules } = self
+      return [
+        {
+          domain: [scaleType === 'log' ? 1 : 0, domainMax],
+          scaleType,
+          height: 100,
+          rules,
+        },
+      ]
     },
     get autoscaleRange(): [number, number] {
       return [122.4, 285.17]
-    },
-    get valuesInView(): [number, number] {
-      return [20, 285.17]
     },
   }))
 
@@ -79,7 +84,7 @@ function open(displaySnapshot: Record<string, unknown> = {}) {
   const { display } = Track.create({
     display: { configuration: {}, ...displaySnapshot },
   })
-  const model = { display, label: 'Y axis' } as unknown as ScoreAxisWidgetModel
+  const model = { display } as unknown as ScoreAxisWidgetModel
   const view = render(<ScoreAxisWidget model={model} />)
   return { display, view }
 }
@@ -199,6 +204,60 @@ test('with both ends set, 0 and clipping leave the panel', () => {
   expect(offered('Include 0')).toBe(false)
   expect(offered('Clip extreme outliers')).toBe(false)
   expect(offered('Grid lines')).toBe(true)
+})
+
+test.each(['Infinity', '1e999'])('a Max of %s is held back', value => {
+  const { display } = open()
+  fireEvent.change(field('Max'), { target: { value } })
+  fireEvent.blur(field('Max'))
+  expect(display.domainMax).toBeUndefined()
+  expect(field('Max').getAttribute('aria-invalid')).toBe('true')
+})
+
+test('a log axis refuses a Max at or below 0', () => {
+  const { display } = open()
+  fireEvent.click(screen.getByRole('radio', { name: 'Log' }))
+  fireEvent.change(field('Max'), { target: { value: '-5' } })
+  fireEvent.blur(field('Max'))
+  expect(display.domainMax).toBeUndefined()
+  screen.getByText('A log axis needs a max above 0')
+})
+
+test('a line the axis does not reach says so, once it is not being typed', () => {
+  jest.useFakeTimers()
+  const { display } = open()
+  const outside = () => screen.queryByText('Outside the axis, so not drawn')
+  act(() => {
+    display.setScoreRules([8, 0.5])
+  })
+  expect(outside()).toBeNull()
+  // under the floor of a log axis, though nothing pins it
+  act(() => {
+    display.setScaleType('log')
+  })
+  expect(outside()).not.toBeNull()
+  act(() => {
+    display.setScaleType('linear')
+    display.setScoreRules([8])
+    display.setDomainMax(9)
+  })
+  expect(outside()).toBeNull()
+  fireEvent.change(field('Value'), { target: { value: '80' } })
+  expect(outside()).toBeNull()
+  act(() => {
+    jest.advanceTimersByTime(300)
+  })
+  expect(outside()).not.toBeNull()
+})
+
+test("a line's color goes back to automatic", async () => {
+  const { display } = open()
+  act(() => {
+    display.setScoreRules([{ value: 8, color: '#ff0000' }])
+  })
+  fireEvent.click(await screen.findByLabelText('Color of reference line 1'))
+  fireEvent.click(await screen.findByRole('button', { name: 'Automatic' }))
+  expect(display.scoreRules).toEqual([{ value: 8 }])
 })
 
 test('a log axis has no 0 to include', () => {
@@ -343,10 +402,6 @@ test('the lines follow a write from off the panel', () => {
 })
 
 test('names the loss when the track it edited is gone', () => {
-  render(
-    <ScoreAxisWidget
-      model={{ label: 'Y axis' } as unknown as ScoreAxisWidgetModel}
-    />,
-  )
+  render(<ScoreAxisWidget model={{} as unknown as ScoreAxisWidgetModel} />)
   screen.getByText(/no longer shown/)
 })

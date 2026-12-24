@@ -50,10 +50,9 @@ test('a default band is linear from zero, every mismatch and insertion drawn', (
   expect(display.axes[0]!.domain).toEqual(domain)
 })
 
-test("the band's default domain and values in view are the alignments coverage band's", () => {
+test("the band's default domain is the alignments coverage band's", () => {
   const display = displayWith()
   expect(display.defaultScoreDomain).toEqual(coverageDefaultDomain(true))
-  expect(display.valuesInView).toEqual([10, 16])
   display.setScaleZero(false)
   expect(display.defaultScoreDomain).toEqual(coverageDefaultDomain(false))
   expect(

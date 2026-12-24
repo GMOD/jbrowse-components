@@ -65,5 +65,18 @@ export default function ParkedColorMixin() {
           }
         }
       },
+      /**
+       * #action
+       * Forget what `name` parked, for a reset, which leaves nothing to
+       * return to.
+       */
+      unparkColor(name: string) {
+        const {
+          [name]: _color,
+          [identitySlot(name)]: _identity,
+          ...rest
+        } = self.parkedColors ?? {}
+        self.parkedColors = Object.keys(rest).length > 0 ? rest : undefined
+      },
     }))
 }

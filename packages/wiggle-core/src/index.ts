@@ -88,8 +88,8 @@ export {
   COVERAGE_AXIS_LABEL,
   SCORE_RANGE_LABEL,
   Y_AXIS_LABEL,
-  makeScoreAxisMenuItem,
-} from './scoreMenuItems.ts'
+} from './constants.ts'
+export { makeScoreAxisMenuItem } from './scoreMenuItems.ts'
 export type {
   ScoreAxisMenuItemOptions,
   ScoreRulesModel,

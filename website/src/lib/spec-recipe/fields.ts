@@ -731,10 +731,9 @@ const ROW_ARRANGEMENT_EDITORS: Record<string, string> = {
   LinearWiggleDisplay: 'Edit colors/arrangement...',
 }
 
-// The row that opens the Y axis drawer widget, under the label each display
-// passes to makeScoreAxisMenuItem: Y_AXIS_LABEL by default, COVERAGE_AXIS_LABEL
-// in alignments' coverage.ts. Hand-verified, since the module pulls in menu
-// helpers.
+// The row that opens the Y axis drawer widget, under each display's
+// scoreAxisLabel: Y_AXIS_LABEL by default, COVERAGE_AXIS_LABEL on a coverage
+// band. Hand-verified, since the module pulls in menu helpers.
 const SCORE_MENUS: Record<string, string> = {
   LinearWiggleDisplay: 'Y axis...',
   LinearAlignmentsDisplay: 'Advanced → Coverage axis...',

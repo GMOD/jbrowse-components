@@ -35,7 +35,7 @@ const SCALE_TYPE_LABELS: Record<ScaleType, string> = {
 }
 
 // A density plot maps score to color and rules no band, so it has no 0 to
-// include and no lines to draw across it.
+// include and no grid or reference lines to draw across it.
 function rulesABand(display: ScoreAxisDisplay) {
   return display.scoreRulesDrawn === true
 }
@@ -46,8 +46,7 @@ const AxisEditor = observer(function AxisEditor({
   display: ScoreAxisDisplay
 }) {
   const { classes } = useStyles()
-  const { scaleType, domainMin, domainMax, fenceQuantile } = display
-  const bothPinned = domainMin !== undefined && domainMax !== undefined
+  const { scaleType, followsData, zeroApplies, fenceQuantile } = display
   return (
     <div className={classes.root}>
       <Section title="Scale">
@@ -72,7 +71,7 @@ const AxisEditor = observer(function AxisEditor({
         </RadioGroup>
         <RangeFields display={display} />
         <div className={classes.checkboxes}>
-          {rulesABand(display) && scaleType !== 'log' && !bothPinned ? (
+          {rulesABand(display) && scaleType !== 'log' && zeroApplies ? (
             <LabeledCheckbox
               size="small"
               label="Include 0"
@@ -82,7 +81,7 @@ const AxisEditor = observer(function AxisEditor({
               }}
             />
           ) : null}
-          {bothPinned ? null : (
+          {followsData ? (
             <LabeledCheckbox
               size="small"
               label="Clip extreme outliers"
@@ -91,15 +90,17 @@ const AxisEditor = observer(function AxisEditor({
                 display.setFenceQuantile(on ? display.clipFenceQuantile : 1)
               }}
             />
-          )}
-          <LabeledCheckbox
-            size="small"
-            label="Grid lines"
-            checked={display.grid}
-            onChange={grid => {
-              display.setGrid(grid)
-            }}
-          />
+          ) : null}
+          {rulesABand(display) ? (
+            <LabeledCheckbox
+              size="small"
+              label="Grid lines"
+              checked={display.grid}
+              onChange={grid => {
+                display.setGrid(grid)
+              }}
+            />
+          ) : null}
         </div>
       </Section>
       <ShareAxisWith display={display} />

@@ -1,6 +1,7 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { ScoreScaleMixin } from './ScoreScaleMixin.ts'
+import { SCORE_RANGE_LABEL, Y_AXIS_LABEL } from './constants.ts'
 
 import type { YChannelConfigSchema } from './yChannelConfigSchema.ts'
 import type { yEncodingSchema } from './yEncodingConfigSchema.ts'
@@ -44,6 +45,12 @@ export function WiggleScoreConfigMixin(paths: YScalePaths) {
        */
       get axisReachesZero(): boolean {
         return self.scaleZero && !self.isDensityMode
+      },
+      /**
+       * #getter
+       */
+      get scoreAxisLabel(): string {
+        return self.isDensityMode ? SCORE_RANGE_LABEL : Y_AXIS_LABEL
       },
     }))
 }

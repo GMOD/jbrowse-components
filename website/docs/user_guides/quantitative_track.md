@@ -42,7 +42,7 @@ heatmap **Score range...**.
   empty field follows the data in view and shows where that end lands now.
 - **Include 0** ([`encoding.y.scale.zero`](/docs/config/yscale/#slot-zero)),
   ticked by default, extends an empty end to 0, so a bar shows its whole height.
-  Unticked, the axis spans the values in view, so a GC track holding 30 to 60%
+  Unticked, the axis spans the values in view, so coverage between 30 and 60
   draws 30 to 60.
 - **Clip extreme outliers**
   ([`encoding.y.scale.fenceQuantile`](/docs/config/yscale/#slot-fencequantile)),
@@ -55,10 +55,11 @@ heatmap **Score range...**.
   ([`encoding.y.scale.share`](/docs/config/yscale/#slot-share)). A coverage
   band, a mark display and a Manhattan plot take the same `share`.
 
-Include 0 and Clip extreme outliers move only an end left empty, so both leave
-the panel once Min and Max are both set; Include 0 also leaves on a log axis,
-which has no 0. A heatmap offers neither Include 0 nor reference lines. The
-**?** in the drawer's header sums these up.
+Include 0 and Clip extreme outliers move only an end that follows the data, so
+both leave the panel once Min and Max are both set, and on a GC content track,
+whose axis runs 0 to 1 at every locus; Include 0 also leaves on a log axis,
+which has no 0. A heatmap has no axis, so it offers no Include 0, grid lines or
+reference lines. The **?** in the drawer's header sums these up.
 
 ### Bin summary
 
@@ -87,7 +88,8 @@ reads a mappability track with **Minimum**, the worst position in each bin.
 single-source track, opens a drawer beside the view. Each change redraws the
 track as you make it, and Ctrl+Z undoes it. On a single-source track the drawer
 holds the plot's two colors on one line, one above the baseline and one below; a
-flat plot uses one color for both.
+flat plot uses one color for both. Once you change one, **Reset to defaults** in
+the drawer's ⋮ menu returns to the track's configuration.
 
 - **Subtracks** are listed in a table on a multi-source track, each with a
   checkbox that shows or hides it and a swatch that picks its color. On
@@ -117,9 +119,11 @@ row's subtracks overlaid in their configured colors
 <Figure caption="The track menu lists the available plot types." src="/img/multiwig/multi_renderer_types.png" />
 
 Each row keeps its subtrack's configured color, and overlapping sources take a
-palette entry each. An outlier on one signal can stretch the shared Y axis until
-the others flatten; **Clip extreme outliers** in the **Y axis...** panel, or a
-pinned Min and Max, keeps them readable.
+palette entry each. One loud signal can stretch the shared Y axis until the
+others flatten. **Clip extreme outliers** stops the axis at a spike but not at a
+signal that is loud throughout; for that, untick the signal in **Edit
+colors/arrangement...**, pin a Max, or pick **Signed log** in the **Y axis...**
+panel.
 
 <Figure caption="Twelve per-cell-type BigWigs as one multi-quantitative track over CD8A and MS4A1." src="/img/scatac/pbmc5k_marker_swap.png" />
 

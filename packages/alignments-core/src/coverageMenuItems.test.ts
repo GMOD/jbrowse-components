@@ -15,13 +15,13 @@ function menu(
   const state = { showCoverageAlleles, minAlleleFraction }
   const items = getCoverageMenuItems({
     id: 'd1',
+    scoreAxisLabel: 'Coverage axis',
     showCoverage,
     showCoverageAlleles,
     setShowCoverageAlleles: show => {
       state.showCoverageAlleles = show
     },
     autoscaleRange: undefined,
-    valuesInView: undefined,
     autoscaledDomain: undefined,
     coverageMinAlleleFraction: minAlleleFraction,
     setCoverageMinAlleleFraction: fraction => {
@@ -36,6 +36,8 @@ function menu(
     resolvedDomainMin: undefined,
     resolvedDomainMax: undefined,
     pinsDomain: false,
+    followsData: true,
+    zeroApplies: true,
     setScaleType: () => {},
     setScaleZero: () => {},
     setFenceQuantile: () => {},

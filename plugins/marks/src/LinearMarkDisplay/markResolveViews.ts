@@ -752,14 +752,6 @@ export function markAutoscaleViews(self: MarkStatsHost) {
     },
     /**
      * #getter
-     * The least and greatest `y` drawing in view, unfenced.
-     */
-    get valuesInView(): [number, number] | undefined {
-      const walked = self.statsInView
-      return walked ? [walked.stats.scoreMin, walked.stats.scoreMax] : undefined
-    },
-    /**
-     * #getter
      * `rowCount`, under the name `useRowVirtualScroll`'s shift+wheel
      * resize divides the plot by.
      */

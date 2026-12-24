@@ -218,14 +218,5 @@ export function wiggleAutoscaleViews(self: WiggleAutoscaleHost) {
         ruleValues: self.scoreRuleValues,
       })
     },
-
-    /**
-     * #getter
-     * The least and greatest value the visible sources draw, unfenced.
-     */
-    get valuesInView(): [number, number] | undefined {
-      const walked = self.statsInView
-      return walked ? [walked.stats.scoreMin, walked.stats.scoreMax] : undefined
-    },
   }
 }

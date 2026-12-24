@@ -8,6 +8,11 @@ import { createLoadedDisplay, makeSource } from './testEnv.ts'
 
 import type { WiggleMark } from '../util.ts'
 
+let mockBase: Record<string, unknown> = {}
+jest.mock('@jbrowse/core/util/baseDisplayConfig', () => ({
+  baseDisplayConfig: () => mockBase,
+}))
+
 // Driven off a real display rather than a hand-built ResolvedWiggleColor: what
 // the line shows is whatever `wiggleColor` resolved, layout default included,
 // and a stand-in would restate the resolution this is checking.
@@ -348,6 +353,76 @@ test.each([
   expect(
     plotWrites(display.configuration, { encoding: { color: edit(line) } }),
   ).toEqual({})
+})
+
+test("a lone plot resets its color to the config's, and offers to only once it differs", () => {
+  const display = makeDisplay({ names: ['a'], rows: false })
+  expect(display.plotColorIsCustom).toBe(false)
+  display.rowArrangementPlotColor.onSubmit({ above: 'red', below: 'red' })
+  expect(display.plotColorIsCustom).toBe(true)
+  display.resetPlotColor()
+  expect(display.plotColorIsCustom).toBe(false)
+  expect(lineOf(display)).toMatchObject({
+    above: WIGGLE_POS_COLOR_DEFAULT,
+    below: WIGGLE_NEG_COLOR_DEFAULT,
+  })
+})
+
+test.each([
+  ['a constant', { value: '#C8B414' }],
+  [
+    'a threshold about a declared cut',
+    {
+      scale: {
+        type: 'threshold',
+        domain: ['2'],
+        range: ['#2166ac', '#b2182b'],
+      },
+    },
+  ],
+])('a reset returns to %s the config declares', (_name, color) => {
+  mockBase = { encoding: { color } }
+  const display = makeDisplay({
+    names: ['a'],
+    rows: false,
+    encoding: { color },
+  })
+  const declared = lineOf(display)
+  expect(display.plotColorIsCustom).toBe(false)
+  display.rowArrangementPlotColor.onSubmit({ above: 'red', below: 'red' })
+  expect(display.plotColorIsCustom).toBe(true)
+  display.resetPlotColor()
+  expect(lineOf(display)).toEqual(declared)
+  expect(display.plotColorIsCustom).toBe(false)
+  mockBase = {}
+})
+
+test('a pick after a reset brings back none of the cuts the reset dropped', () => {
+  const display = makeDisplay({ names: ['a'], rows: false })
+  const cuts = {
+    scale: {
+      type: 'threshold',
+      domain: ['5', '10'],
+      range: ['blue', 'grey', 'red'],
+    },
+  }
+  display.applyPlot({ encoding: { color: cuts } })
+  display.parkColor('color', plotColorOf(display).parkable, {})
+  display.resetPlotColor()
+  display.rowArrangementPlotColor.onSubmit({ above: 'red', below: 'black' })
+  expect(lineOf(display)).toEqual({
+    above: 'red',
+    below: 'black',
+    cut: 0,
+    mode: 'edit',
+  })
+})
+
+test('the axis row is named by the plot in force', () => {
+  const display = makeDisplay()
+  expect(display.scoreAxisLabel).toBe('Y axis')
+  display.setMark('rect')
+  expect(display.scoreAxisLabel).toBe('Score range')
 })
 
 describe('the drawer under subtrack colors', () => {

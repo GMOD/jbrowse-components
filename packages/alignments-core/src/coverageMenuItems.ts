@@ -1,8 +1,5 @@
 import { radioItems, toggleItem } from '@jbrowse/core/ui/menuItems'
-import {
-  COVERAGE_AXIS_LABEL,
-  makeScoreAxisMenuItem,
-} from '@jbrowse/wiggle-core'
+import { makeScoreAxisMenuItem } from '@jbrowse/wiggle-core'
 
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { ScoreScaleModel } from '@jbrowse/wiggle-core'
@@ -60,7 +57,6 @@ export function getCoverageMenuItems(model: CoverageMenuModel): MenuItem[] {
   const disabled = !model.showCoverage
   return [
     makeScoreAxisMenuItem(model, {
-      label: COVERAGE_AXIS_LABEL,
       disabled,
       disabledHelpText: BAND_HIDDEN_HELP,
     }),

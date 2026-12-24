@@ -129,3 +129,9 @@ export function plotColorOf(model: {
     parkable: withImpliedField(model.colorSetting, WIGGLE_IMPLIED_FIELD),
   }
 }
+
+/** The plot color a display's base config declares; empty where it names none. */
+export function basePlotColor(base: Record<string, unknown>): ColorSlots {
+  const { encoding } = base as { encoding?: { color?: ColorSlots } }
+  return encoding?.color ?? {}
+}

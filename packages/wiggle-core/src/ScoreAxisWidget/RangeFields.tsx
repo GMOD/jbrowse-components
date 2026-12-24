@@ -24,12 +24,16 @@ function parse(text: string) {
   return trimmed === '' ? undefined : Number(trimmed)
 }
 
+function unreadable(n: number | undefined) {
+  return n !== undefined && !Number.isFinite(n)
+}
+
 function problem(
   min: number | undefined,
   max: number | undefined,
   scaleType: ScaleType,
 ) {
-  if (Number.isNaN(min) || Number.isNaN(max)) {
+  if (unreadable(min) || unreadable(max)) {
     return 'Enter a number, or leave the field empty to follow the data'
   }
   if (min !== undefined && max !== undefined && !(max > min)) {
@@ -37,6 +41,9 @@ function problem(
   }
   if (scaleType === 'log' && min !== undefined && min <= 0) {
     return 'A log axis needs a min above 0'
+  }
+  if (scaleType === 'log' && max !== undefined && max <= 0) {
+    return 'A log axis needs a max above 0'
   }
   return undefined
 }
