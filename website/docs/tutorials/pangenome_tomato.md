@@ -200,8 +200,15 @@ names (`chr1` to `chr12`):
 ```
 
 The graph track reads the walk file, which lists each assembly's route through
-the graph. `walksUri` is the file's prefix, and `assemblyNameToPanSN` maps the
-assembly to its name in the graph, as in `MicroTom#1#chr11`:
+the graph:
+
+- `walksUri` is the file's full address without `.walks.gz`. For a file beside
+  `config.json`, replace it with
+  `"walksLocation": { "uri": "tomato-microtom-minigraph.MicroTom.walks.gz" }`
+  and
+  `"walksIndex": { "uri": "tomato-microtom-minigraph.MicroTom.walks.gz.idx" }`
+- `assemblyNameToPanSN` maps the assembly to its name in the graph, as in
+  `MicroTom#1#chr11`
 
 ```json addtrack
 {

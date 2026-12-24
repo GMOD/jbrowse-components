@@ -22,6 +22,7 @@ join on _E. coli_ and _Shigella_.
 - The
   [NCBI datasets CLI](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/)
 - htslib (`bgzip`, `tabix`), for the E. coli genomes
+- `unzip`
 - [orthologs2jbrowse](https://github.com/cmdcolin/orthologs2jbrowse)
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
   [desktop quickstart](/docs/quickstart_desktop))
@@ -361,7 +362,7 @@ strain's named genes first, since an annotation with few of them joins little:
 <!-- from: scripts/build_ecoli_orthologs.sh -->
 
 ```bash
-gzip -dc strain.gff.gz | awk -F'\t' '$3 == "gene" && $9 ~ /;gene=/' | wc -l
+gzip -dc Sakai.gff.gz | awk -F'\t' '$3 == "gene" && $9 ~ /;gene=/' | wc -l
 ```
 
 The join is the same command with three flags for PGAP:

@@ -467,8 +467,11 @@ in a separate band:
 The portal loads these tracks for you. In your own JBrowse, load the reference,
 then the graph track. In its adapter:
 
-- `walksUri` is the prefix of the [walk file](#make-the-walk-file), which lists
-  each assembly's route through the graph
+- `walksUri` is the full address, without `.walks.gz`, of the
+  [walk file](#make-the-walk-file), which lists each assembly's route through
+  the graph. For a file beside `config.json`, replace it with
+  `"walksLocation": { "uri": "bovine-arsucd12-minigraph.bosTau9.walks.gz" }` and
+  `"walksIndex": { "uri": "bovine-arsucd12-minigraph.bosTau9.walks.gz.idx" }`
 - `coarse` is the prefix of the
   [overview folded at 10 kb](#make-the-bubbles-and-the-coarse-tier), drawn when
   zoomed out to a whole chromosome

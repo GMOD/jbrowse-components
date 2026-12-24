@@ -91,7 +91,7 @@ check_ecoli() {
     [ -s "$strain.gff.gz.tbi" ]
   done
   # a gene with a symbol is one whose Name is not its locus tag
-  run_fence 'gzip -dc strain.gff.gz' 's/strain/Sakai/'
+  run_fence 'gzip -dc Sakai.gff.gz'
   zcat Sakai.gff.gz | awk -F'\t' '$3 == "gene" { name = tag = $9
     sub(/.*;Name=/, "", name); sub(/;.*/, "", name)
     sub(/.*;locus_tag=/, "", tag); sub(/;.*/, "", tag)

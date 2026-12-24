@@ -137,8 +137,8 @@ are looser, and many are older duplicates.
   changes. Above 1 suggests selection for change, or chance in a short or
   conserved gene.
 
-`orthologs2jbrowse kaks` aligns each pair codon by codon and counts both rates
-by the Nei-Gojobori method:
+`orthologs2jbrowse kaks` aligns each pair as protein, turns the alignment back
+into codons, and counts both rates by the Nei-Gojobori method:
 
 <!-- from: scripts/build_oat_homoeologs.sh -->
 

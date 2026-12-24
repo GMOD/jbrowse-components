@@ -659,7 +659,10 @@ reference's path, with the gene's name beside it.
 The graph track reads the [walk file](#make-the-walk-file), which lists each
 assembly's route through the graph:
 
-- `walksUri` is the file's prefix
+- `walksUri` is the file's full address without `.walks.gz`. For a file beside
+  `config.json`, replace it with
+  `"walksLocation": { "uri": "rice-agis1-minigraph.Nipponbare.walks.gz" }` and
+  `"walksIndex": { "uri": "rice-agis1-minigraph.Nipponbare.walks.gz.idx" }`
 - `assemblyNameToPanSN` maps the assembly to `Nipponbare#1`, the prefix of the
   reference's sequences in the graph (`Nipponbare#1#chr1`)
 

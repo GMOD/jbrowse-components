@@ -40,15 +40,15 @@ said nothing about an old view key.
   read the same table. `showGridlines` and `colorByCDS`, which the linear view
   lifted by hand, moved into it.
 - **The linear view keeps v4.3.0's getters and setters for its header, message,
-  center line, ideogram and outlines**, bar the raw `showCytobandsSetting`. One
-  store plugin (multilevel-linear-view2) reads `hideHeader`, and a missing getter
+  center line, ideogram and outlines**, bar the raw `showCytobandsSetting`. The
+  multilevel-linear-view2 plugin reads `hideHeader`, and a missing getter
   reads as "shown" with no error. The circular and spreadsheet names had no
   setter and no reader, and went.
 - **The session's highlights and the embedded menu bar follow**:
   `highlightBands: { show, labels: { show } }` for `highlightsVisible` and
   `highlightLabelsVisible`, and `menuBar: { show }`. No stable release wrote
   these, so none lifts. The session keeps its `highlightsVisible` getters and
-  setters, which the MSA plugin reads.
+  setters, which the MSA and Protein3d plugins read.
 - **`disableAddTracks` stays**: it is a permission core's guards ask for, and
   v4 embeds pass it.
 - **`scripts/switchNames.ts` finds a boolean named for a verb, `…Visible` or `…Hidden`**,

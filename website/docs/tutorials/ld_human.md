@@ -497,7 +497,8 @@ it:
 - For a region of a few megabases, use the commands for _LCT_ and lower `--maf`
   until the triangle has as much detail as you need
 - For a chromosome or an inversion, reduce your VCF to `calls.snvs.vcf.gz` as
-  for _LCT_, convert it with the command below, and use the grid
+  for _LCT_, convert it with the command below, and use the grid with your
+  chromosome in `--chr` and your sample list in `--keep`, or no `--keep`
 - The [`PlinkLDTabixAdapter`](/docs/config/plinkldtabixadapter) reads the output
   of either PLINK. Swap `uri` for your indexed table, with its `.csi` beside it
 
