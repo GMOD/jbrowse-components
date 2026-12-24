@@ -364,7 +364,7 @@ chromosome. Each is the run's `mosdepth` output in 50 kb windows:
 
 ```bash
 curl -O https://ont-open-data.s3.amazonaws.com/colo829_2024.03/wf_somatic_variation/sup/COLO829/qc/coverage/COLO829_tumor.regions.bed.gz
-curl -O https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+curl -O https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes
 # awk keeps the contigs in hg38.chrom.sizes; bedGraphToBigWig fails on any other
 gzip -dc COLO829_tumor.regions.bed.gz | sort -k1,1 -k2,2n |
   awk 'NR==FNR{ok[$1];next} ($1 in ok)' hg38.chrom.sizes - > cov.bg
