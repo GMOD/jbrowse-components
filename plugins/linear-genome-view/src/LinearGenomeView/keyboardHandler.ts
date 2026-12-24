@@ -60,7 +60,10 @@ export const lgvKeyboardShortcuts: readonly LgvShortcut[] = [
     code: 'KeyM',
     shift: true,
     run: self => {
-      void self.navigateNewestHighlight()
+      self.navigateNewestHighlight().catch((e: unknown) => {
+        console.error(e)
+        getSession(self).notifyError(`${e}`, e)
+      })
     },
   },
 ]

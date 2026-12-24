@@ -2,6 +2,7 @@ import {
   UnknownRefNameError,
   assembleLocString,
   assembleLocStrings,
+  assertStartsOnSequence,
   getTickDisplayStr,
   measureText,
   parseBpString,
@@ -577,7 +578,7 @@ export function makeBlockTicks(
 /**
  * Generate location objects for a set of parsed locstrings, which includes
  * translating the refNames to assembly-canonical refNames and adding the
- * 'parentRegion'
+ * 'parentRegion'. Throws for one that starts past the end of its sequence.
  *
  * Used by navToLocations and navToLocString
  *
@@ -631,6 +632,7 @@ export async function generateLocations({
       if (!parentRegion) {
         throw new Error(`Could not find refName ${refName} in ${asmName}`)
       }
+      assertStartsOnSequence(region, parentRegion)
 
       const { start, end } = region
       const expanded =

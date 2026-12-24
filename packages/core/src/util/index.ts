@@ -267,7 +267,11 @@ export {
   gatherOverlaps,
   mergeIntervals,
 } from './intervals.ts'
-export { clampToContig, clampToListedContig } from './clampToContig.ts'
+export {
+  assertStartsOnSequence,
+  clampToContig,
+  clampToListedContig,
+} from './clampToContig.ts'
 export {
   type AdapterRefName,
   adapterRefName,

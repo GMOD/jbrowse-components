@@ -19,6 +19,7 @@ import {
 import { withAdapterSession } from '@jbrowse/core/data_adapters/adapterSessionRefcount'
 import { adapterByteLimit } from '@jbrowse/core/rpc/byteBudget'
 import {
+  assertStartsOnSequence,
   isElectron,
   isSessionWithAddSessionTrack,
   objectHash,
@@ -1368,6 +1369,9 @@ async function locToRegion(
     )
   }
   const bounds = assembly.regions?.find(r => r.refName === refName)
+  if (bounds) {
+    assertStartsOnSequence(parsed, bounds)
+  }
   return {
     assemblyName,
     refName,

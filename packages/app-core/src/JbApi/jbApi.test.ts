@@ -1318,7 +1318,9 @@ describe('getFeatures reads through the RPC', () => {
       requireAssembly: async () => ({
         getCanonicalRefName: (n: string) => n,
         isValidRefName: (n: string) => n === 'ctgA',
-        regions: [],
+        regions: [
+          { refName: 'ctgA', start: 0, end: 50_001, assemblyName: 'volvox' },
+        ],
       }),
       getCanonicalAssemblyName: (n: string) => (n === 'vvx' ? 'volvox' : n),
     },
@@ -1346,6 +1348,23 @@ describe('getFeatures reads through the RPC', () => {
       ['BigBedAdapter:genes-adapter', 'CoreGetFeatures'],
     ])
     expect(adapterSpy).not.toHaveBeenCalled()
+  })
+
+  it('refuses a location wholly past the end of its sequence', async () => {
+    const message =
+      'ctgA:60,000..70,000 is past the end of ctgA, which ends at 50,001 bp in volvox'
+    await expect(
+      jb.getFeatures({ trackId: 'genes', loc: 'ctgA:60000-70000' }),
+    ).rejects.toThrow(message)
+    await expect(
+      jb.getFeatures({
+        trackId: 'genes',
+        regions: [{ refName: 'ctgA', start: 59_999, end: 70_000 }],
+      }),
+    ).rejects.toThrow(message)
+    expect(calls).toEqual([])
+    await jb.getFeatures({ trackId: 'genes', loc: 'ctgA:50001-70000' })
+    expect(calls).toHaveLength(2)
   })
 
   it('names its own deadline when the read times out', async () => {

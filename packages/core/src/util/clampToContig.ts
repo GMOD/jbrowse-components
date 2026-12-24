@@ -1,4 +1,8 @@
+import { assembleLocString } from './locString.ts'
+import { toLocale } from './numericUtils.ts'
+
 import type { Assembly } from '../assemblyManager/assembly.ts'
+import type { ParsedLocString } from './locString.ts'
 import type { Region } from './types/data.ts'
 
 /**
@@ -53,5 +57,22 @@ export function clampToListedContig(
     region: onAssembly
       ? clampToContig(assembly, { ...region, refName })
       : undefined,
+  }
+}
+
+/**
+ * Throws for a location that starts at or past the end of `sequence`, the
+ * assembly's region for its refName: clamping one shows the sequence's last few
+ * bases as if they were what was asked for. An end that merely overshoots is
+ * the caller's to clamp.
+ */
+export function assertStartsOnSequence(
+  { refName, start, end }: ParsedLocString,
+  sequence: Region,
+) {
+  if (start !== undefined && start >= sequence.end) {
+    throw new Error(
+      `${assembleLocString({ refName, start, end })} is past the end of ${refName}, which ends at ${toLocale(sequence.end)} bp in ${sequence.assemblyName}`,
+    )
   }
 }

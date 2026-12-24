@@ -575,6 +575,42 @@ test('navToLocations([]) is a no-op and does not blank the view', async () => {
   expect(model.displayedRegions[0]!.refName).toBe('ctgA')
 })
 
+test('a location starting past its sequence is refused and the view stays put', async () => {
+  const { Session, LinearGenomeModel } = initialize()
+  const session = Session.create({ configuration: {} })
+  const model = session.setView(
+    LinearGenomeModel.create({
+      id: 'pastTheEnd',
+      type: 'LinearGenomeView',
+    }),
+  )
+  model.setWidth(800)
+  await model.navToLocString('ctgA:100-200', 'volvox')
+  const before = [model.bpPerPx, model.offsetPx]
+
+  // ctgB is 6079bp
+  const message =
+    'ctgB:6,080..7,000 is past the end of ctgB, which ends at 6,079 bp in volvox'
+  await expect(
+    model.navToLocString('ctgB:6080-7000', 'volvox'),
+  ).rejects.toThrow(message)
+  await expect(
+    model.navToLocString('ctgA:1-100 ctgB:6080-7000', 'volvox'),
+  ).rejects.toThrow(message)
+  await expect(
+    model.navToLocations(
+      [{ refName: 'ctgb', start: 6079, end: 7000 }],
+      'volvox',
+      1,
+    ),
+  ).rejects.toThrow(/is past the end of ctgb, /)
+  expect(model.displayedRegions.map(r => r.refName)).toEqual(['ctgA'])
+  expect([model.bpPerPx, model.offsetPx]).toEqual(before)
+
+  await model.navToLocString('ctgB:6079-7000', 'volvox')
+  expect(model.displayedRegions.map(r => r.refName)).toEqual(['ctgB'])
+})
+
 // the multi-location branch used to spread the parsed location straight into
 // displayedRegions, which kept the user's alias refName, dragged the whole
 // nested parentRegion object into the persisted snapshot, and let `grow` push
@@ -1990,13 +2026,12 @@ test('navToLocString with human assembly', async () => {
     expect(view.bpPerPx).toBe(hg38Regions[2]!.end / w)
   })
 
-  await view.navToLocString('chr3:1,000,000,000-1,100,000,000')
-  await waitFor(() => {
-    expect(view.bpPerPx).toBe(0.02)
-  })
-  await waitFor(() => {
-    expect(view.offsetPx).toBe(9914777250)
-  })
+  await expect(
+    view.navToLocString('chr3:1,000,000,000-1,100,000,000'),
+  ).rejects.toThrow(
+    'chr3:1,000,000,000..1,100,000,000 is past the end of chr3, which ends at 198,295,559 bp in hg38',
+  )
+  expect(view.bpPerPx).toBe(hg38Regions[2]!.end / w)
   await view.navToLocString('chr3:-1,100,000,000..-1,000,000,000')
 })
 

@@ -1,4 +1,4 @@
-import { clampToContig } from './clampToContig.ts'
+import { assertStartsOnSequence, clampToContig } from './clampToContig.ts'
 
 import type { Assembly } from '../assemblyManager/assembly.ts'
 
@@ -55,4 +55,29 @@ test('carries the caller’s extra fields through', () => {
       reversed: true,
     } as never),
   ).toMatchObject({ reversed: true })
+})
+
+describe('assertStartsOnSequence', () => {
+  // an assembly cut from a chromosome: its sequence starts past 0
+  const slice = {
+    assemblyName: 'cut',
+    refName: 'chr1',
+    start: 1000,
+    end: 2000,
+  }
+
+  test('refuses a start at or past the end, in 1-based coordinates', () => {
+    expect(() => {
+      assertStartsOnSequence({ refName: '1', start: 2000, end: 2500 }, slice)
+    }).toThrow(
+      '1:2,001..2,500 is past the end of 1, which ends at 2,000 bp in cut',
+    )
+  })
+
+  test('takes the last base, an end that overshoots, and a bare name', () => {
+    expect(() => {
+      assertStartsOnSequence({ refName: 'chr1', start: 1999, end: 9000 }, slice)
+      assertStartsOnSequence({ refName: 'chr1' }, slice)
+    }).not.toThrow()
+  })
 })
