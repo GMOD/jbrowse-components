@@ -221,7 +221,7 @@ async function applyInit(
     return
   }
   if (init.nav !== undefined) {
-    self.setShowHeader(init.nav)
+    self.setShowHeader(!!init.nav)
   }
   applyInitHighlights(session, init, getNotificationSink(self))
 }
