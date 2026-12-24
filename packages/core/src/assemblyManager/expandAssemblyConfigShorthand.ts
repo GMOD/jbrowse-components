@@ -55,17 +55,19 @@ export function expandAssemblySequence<T>(snap: T): T {
  * A sidecar sub-schema written as just its file: `{ uri: 'aliases.txt' }`
  * becomes `{ adapter: { type, uri } }`, with `type` picked from the uri.
  * baseUri, stamped by addRelativeUris, rides along. An explicit `adapter`
- * passes through untouched.
+ * passes through untouched, and any other key stays for the closed schema to
+ * name.
  */
 export function expandSidecarShorthand(
   snap: Record<string, unknown>,
   typeFor: (uri: string) => string,
 ) {
-  const { uri, baseUri, adapter } = snap
+  const { uri, baseUri, adapter, ...rest } = snap
   if (adapter) {
     return snap
   }
   return {
+    ...rest,
     adapter:
       typeof uri === 'string'
         ? { type: typeFor(uri), uri, ...(baseUri ? { baseUri } : {}) }

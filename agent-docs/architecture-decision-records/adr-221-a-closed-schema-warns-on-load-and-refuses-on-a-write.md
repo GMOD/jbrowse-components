@@ -59,6 +59,10 @@ adapter dropped it in silence. Three reviews of that state found:
   `preferences`, `hierarchical` and `rpc`. Open, a misspelt `index.location` loaded the
   placeholder path in silence. `ClosedSubSchemas.test.ts` walks every registered
   display, track and adapter.
+- **An assembly and its `refNameAliases` and `cytobands` are closed**
+  (2026-12-23). A misspelt `refNameAlias` loaded a genome whose tracks matched
+  no sequence. No config in the repo, and none of eight releases sampled from
+  v1.3 to v4.3, holds a key they do not declare, so nothing is `retired`.
 - **An adapter naming no `type` is named on a load and refused on a write**
   (2026-12-22), in `canonicalizeAdapterSnapshot`. The adapter union takes one as
   its first member, so a track's `adapter: { uri: 'x.bed' }` read the file as a
