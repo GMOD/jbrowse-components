@@ -68,7 +68,7 @@ export const figureLiveRefs: Record<string, string> = {
   "agent_synteny/inversion_x": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Ffly_agent_synteny%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearSyntenyView%22%2C%22views%22%3A%5B%7B%22assembly%22%3A%22GCF_016746395.2%22%2C%22loc%22%3A%22chrX%3A8%2C100%2C000-8%2C950%2C000%22%7D%2C%7B%22assembly%22%3A%22GCF_004382145.1%22%2C%22loc%22%3A%22chrX%3A8%2C330%2C000-9%2C180%2C000%22%7D%5D%2C%22tracks%22%3A%5B%5B%22sim_vs_mau%22%5D%5D%2C%22collapseEmptyRows%22%3Atrue%2C%22levelHeights%22%3A%5B360%5D%2C%22mark%22%3A%7B%22interpolate%22%3A%22linear%22%7D%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%2C%22offscreen%22%3A%7B%22show%22%3Afalse%7D%2C%22filter%22%3A%5B%7B%22field%22%3A%22mapq%22%2C%22gte%22%3A30%7D%5D%2C%22indels%22%3A%7B%22show%22%3Afalse%7D%2C%22legend%22%3A%7B%22show%22%3Afalse%7D%7D%5D%7D&sessionName=Screenshot",
   "volvox_alignments": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A1-20000%22%2C%22tracks%22%3A%5B%22volvox_cram_alignments%22%5D%7D%5D%7D&sessionName=Screenshot",
   "sequence_track": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A20000-20050%22%2C%22tracks%22%3A%5B%22volvox_refseq%22%5D%7D%5D%7D&sessionName=Screenshot",
-  "alignments_soft_clipped": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A2615-2725%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22volvox-long-reads-sv-bam%22%2C%22pileup%22%3A%7B%22softclips%22%3A%7B%22show%22%3Atrue%7D%7D%7D%5D%7D%5D%7D&sessionName=Screenshot",
+  "alignments_soft_clipped": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A2615-2725%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22volvox-long-reads-sv-bam%22%2C%22pileup%22%3A%7B%22softclips%22%3A%7B%22show%22%3Atrue%7D%7D%2C%22height%22%3A330%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "alignments/read_cloud": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22sessionTracks%22%3A%5B%7B%22type%22%3A%22AlignmentsTrack%22%2C%22trackId%22%3A%22volvox_sv_cram_linked%22%2C%22name%22%3A%22volvox-sv%20read%20cloud%22%2C%22assemblyNames%22%3A%5B%22volvox%22%5D%2C%22adapter%22%3A%7B%22type%22%3A%22CramAdapter%22%2C%22cramLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox-sv.cram%22%2C%22locationType%22%3A%22UriLocation%22%7D%2C%22craiLocation%22%3A%7B%22uri%22%3A%22https%3A%2F%2Fjbrowse.org%2Fcode%2Fjb2%2Flatest%2Ftest_data%2Fvolvox%2Fvolvox-sv.cram.crai%22%2C%22locationType%22%3A%22UriLocation%22%7D%7D%7D%5D%2C%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22volvox_sv_cram_linked%22%2C%22readConnections%22%3A%7B%22show%22%3Atrue%2C%22mark%22%3A%22rule%22%2C%22placement%22%3A%22below%22%2C%22height%22%3A100%7D%2C%22coverage%22%3A%7B%22height%22%3A100%7D%2C%22encoding%22%3A%7B%22color%22%3A%22insertSizeAndOrientation%22%7D%2C%22legend%22%3A%7B%22show%22%3Atrue%7D%2C%22height%22%3A600%2C%22forceLoad%22%3Atrue%7D%5D%7D%5D%7D&sessionName=Screenshot",
   "alignments_soft_clipped_menu": "?config=test_data%2Fvolvox%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22volvox%22%2C%22loc%22%3A%22ctgA%3A2670-2730%22%2C%22tracks%22%3A%5B%22volvox-long-reads-sv-bam%22%5D%7D%5D%7D&sessionName=Screenshot",
   "alignments/strand_split_depth": "?config=https%3A%2F%2Fjbrowse.org%2Fdemos%2Fhsv1%2Fconfig.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hsv1%22%2C%22loc%22%3A%22NC_001806.2%3A41%2C900-45%2C300%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22hsv1_genes%22%2C%22filter%22%3A%5B%7B%22field%22%3A%22type%22%2C%22equal%22%3A%22gene%22%7D%5D%2C%22height%22%3A70%7D%2C%7B%22trackId%22%3A%22hsv1_mrna%22%2C%22forceLoad%22%3Atrue%2C%22facet%22%3A%22strand%22%2C%22encoding%22%3A%7B%22color%22%3A%22strand%22%7D%2C%22pileup%22%3A%7B%22mark%22%3A%7B%22height%22%3A1%7D%7D%2C%22coverage%22%3A%7B%22height%22%3A150%7D%2C%22height%22%3A700%7D%5D%7D%5D%7D&sessionName=Screenshot",
@@ -1088,7 +1088,7 @@ export const figureFrames: Record<
   },
   "alignments_soft_clipped": {
     "width": 900,
-    "height": 450
+    "height": 530
   },
   "alignments/read_cloud": {
     "width": 1500,
@@ -1545,12 +1545,12 @@ export const figureFrames: Record<
   },
   "multisv": {
     "width": 1500,
-    "height": 920,
+    "height": 820,
     "timeout": 90000
   },
   "multisv_svtype": {
     "width": 1500,
-    "height": 920,
+    "height": 820,
     "timeout": 90000
   },
   "multisv_rhd": {
