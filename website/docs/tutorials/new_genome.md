@@ -46,14 +46,14 @@ npm install -g @jbrowse/cli@next
 
 ## Download the data
 
-The first four files are _C. amara_ and the last two _Arabidopsis_. For your own
-genome, use your files and an annotated relative's genome and genes.
+The genome is one haplotype of a diploid _C. amara_ plant from Czechia
+([Sandean et al. 2026](https://doi.org/10.1038/s41597-026-08540-1)), `chr1` to
+`chr8`, with no chloroplast or mitochondrial genome. The RNA-seq is from another
+plant, sequenced by the Darwin Tree of Life project, that the authors'
+annotation did not use.
 
-- **Genome:** one haplotype of a diploid _C. amara_ plant from Czechia
-  ([Sandean et al. 2026](https://doi.org/10.1038/s41597-026-08540-1)), `chr1` to
-  `chr8`, with no chloroplast or mitochondrial genome
-- **RNA-seq:** another plant, sequenced by the Darwin Tree of Life project, that
-  the authors' annotation did not use
+For your own genome, use your files in place of the first four and an annotated
+relative's genome and genes in place of the last two.
 
 ```bash
 wget -c https://jbrowse.org/demos/new_genome/genome.fa.gz    # 60 MB, the assembly, compressed with bgzip
