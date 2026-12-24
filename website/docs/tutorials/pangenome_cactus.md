@@ -11,17 +11,15 @@ tutorial_subcategory: Building a graph
 ---
 
 Strains of one species can differ by whole genes, and a genome browser on one
-reference leaves out the genes that reference lacks. With several assemblies,
-you can align them all into one pangenome and read off which genes each has. We
-do this for five strains of _E. coli_. Below are the genes around the _lac_
-operon, the lactose genes, in each.
+reference leaves out the genes that reference lacks. Aligned into one pangenome,
+several assemblies show which genes each has. Below are five strains of _E.
+coli_ around the _lac_ operon, the lactose genes.
 
 <Figure caption="The genes around the lac operon in five E. coli strains, one strain per row. A ribbon joins sequence that aligns between a row and the next; it is blue where one of them is inverted." src="/img/pangenome_cactus/rows_lac.png" />
 
-We build the pangenome, stack the strains as above, list the differences between
-them as variants, open the pangenome as a graph, and map the reads of a sixth
-strain through it. To use your own assemblies, put them in the
-[seqFile](#build-the-pangenome) in place of the _E. coli_ strains.
+We build the pangenome and draw it as rows, as variants and as a graph, then map
+a sixth strain's reads through it. To use your own assemblies, list them in the
+[seqFile](#build-the-pangenome).
 
 ## Pick the builder for your assemblies {#which-graph-builder}
 
@@ -42,8 +40,8 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 ## Prerequisites
 
-- `docker` or `singularity`, for the cactus image, which includes halSynteny,
-  `vg` and odgi
+- `docker` or `singularity`, for the cactus image, which includes `halSynteny`
+  and `vg`
 - `samtools`, htslib (`bgzip`, `tabix`) and `unzip`
 - the NCBI
   [`datasets`](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/download-and-install/)
@@ -118,9 +116,9 @@ IAI39   IAI39.fa
 EOF
 ```
 
-Each step below runs in the cactus image, so wrap `docker run` once. Under
-singularity, `singularity exec --bind "$PWD":/data --pwd /data docker://<image>`
-replaces the wrapper's body.
+Wrap `docker run` once, for the steps that run in the cactus image. Under
+singularity, the body is
+`singularity exec --bind "$PWD":/data --pwd /data docker://<image> "$@"`.
 
 ```bash
 in_cactus() {
@@ -130,9 +128,9 @@ in_cactus() {
 ```
 
 [Minigraph-Cactus](https://github.com/ComparativeGenomicsToolkit/cactus/blob/master/doc/pangenome.md)
-lays out the `--reference` genome first and aligns the others onto it. Variants
-and the graph's tracks are on that genome's coordinates, so pick the assembly
-you know best. The five strains take about ten minutes on 12 cores:
+aligns the other genomes onto the `--reference` one. Variants and the graph's
+tracks are on its coordinates, so pick the assembly you know best. The five
+strains take about ten minutes on 12 cores:
 
 <!-- from: scripts/build_ecoli_pangenome_cactus.sh omits: --odgi -->
 
@@ -194,17 +192,16 @@ tabix -f -C -p gff "$strain.gff.gz"
 }
 ```
 
-Load the four other strains and their genes in the same way, with the same
-pattern of names (`Sakai_genes`). For assemblies without an annotation, lift the
-reference's genes onto them with
-[Liftoff](/docs/tutorials/pangenome_celegans#lane-genes).
+Load the four other strains the same way, naming their gene tracks `Sakai_genes`
+and so on. For assemblies without an annotation, lift the reference's genes onto
+them with [Liftoff](/docs/tutorials/pangenome_celegans#lane-genes).
 
 ## Stack the strains as rows
 
-Cactus also writes the alignment of all the strains as a HAL file.
+Cactus also writes the alignment as a HAL file, from which
 [`halSynteny`](https://github.com/ComparativeGenomicsToolkit/hal) lists the
-blocks that align between two strains. Run it for each pair and append the
-blocks to one PAF, with the strain in front of each sequence name (`K12#0#chr`):
+blocks that align between two strains. Run this for each pair of strains, to
+collect the blocks in one PAF:
 
 <!-- from: scripts/build_ecoli_pangenome_cactus.sh -->
 
@@ -215,7 +212,8 @@ blocks to one PAF, with the strain in front of each sequence name (`K12#0#chr`):
 in_cactus halSynteny --minBlockSize 1000 --maxAnchorDistance 2000 \
   --queryGenome "$q" --targetGenome "$t" \
   /data/mc/ecoli.full.hal "/data/hs_${t}_${q}.psl"
-# PSL to PAF; the second strand character is the target's
+# PSL to PAF, with the strain in each sequence name (K12#0#chr); the second
+# strand character is the target's
 awk -v OFS='\t' -v qn="${q}#0#chr" -v tn="${t}#0#chr" \
   '{ strand = (substr($9, 2, 1) == "-") ? "-" : "+";
      print qn, $11, $12, $13, strand, tn, $15, $16, $17, $1, ($13 - $12), 255 }' \
@@ -231,9 +229,10 @@ Index the PAF, so JBrowse fetches the region in view:
 jbrowse make-pif ecoli_cactus_ava.paf --csi --no-coarse
 ```
 
-`assemblyNames` gives the order of the rows, `laneGeneTracks` the gene track
-each row draws, and `encoding.color` colors a gene by the first three letters of
-its name, which genes of one pathway share in _E. coli_:
+- `assemblyNames` gives the order of the rows.
+- `laneGeneTracks` gives the gene track each row draws.
+- `encoding.color` colors a gene by the first three letters of its name, which
+  genes of one pathway share in _E. coli_.
 
 ```json addtrack loc=chr:353,001-380,500
 {
@@ -283,24 +282,20 @@ its name, which genes of one pathway share in _E. coli_:
 Click **Open or rebuild this view** under the figure at the top, then **Open in
 JBrowse Web**. It shows this track at the _lac_ operon, with K12 as the top row.
 
-- **CFT073 lacks two groups of genes.** The ribbons from K12 close to a point
-  where it has no _cyn_ genes, for breaking down cyanate, and again where it has
-  no _mhp_ genes, for phenylpropanoid acids. It has the _lac_ genes between
-  them.
+- **CFT073 lacks two groups of genes**, _cyn_ (breaking down cyanate) and _mhp_
+  (phenylpropanoid acids). The ribbons from K12 leave a gap over each group.
 - **Sakai has two genes the others lack**, between _lacI_ and _mhpR_.
-- **IAI39 has every gene, in reverse.** Its ribbon is blue because this part of
-  the chromosome is inverted. JBrowse draws the row from right to left so that
-  the genes line up, and says so beside the row's name.
+- **IAI39 has every gene, in reverse.** Its ribbon is blue because the stretch
+  is inverted. JBrowse draws the row from right to left, so the genes line up,
+  and says so beside the row's name.
 
-The rows follow K12 anywhere in the genome. Type another location in the box at
-the top, and each row moves to the stretch that aligns there. To see the strain
-of a row on its own, use the ⋮ menu beside the row's name.
+Type another location in the box at the top, and each row moves to the stretch
+that aligns there. The ⋮ menu beside a row's name opens that strain on its own.
 
 ## List the differences as variants
 
-`--vcf` writes a VCF of the graph against K12 with a genotype for each other
-strain, and `--vcfwave` splits its records into separate differences. The filter
-hides those under 50 bp, which are most of them:
+`--vcfwave` wrote a VCF against K12 with a genotype for each other strain. The
+filter hides the variants under 50 bp, which are most of them:
 
 ```json addtrack loc=chr:354,901-379,900
 {
@@ -317,27 +312,25 @@ hides those under 50 bp, which are most of them:
 }
 ```
 
-The track draws one row per strain, colored where the strain differs from K12.
-Open the track selector with the list button at the top left of the view. Turn
-off the rows, type `chr:354,901-379,900`, and turn on **K12 genes** and this
-track.
+1. Type `chr:354,901-379,900` in the location box.
+2. Open the track selector with the list button at the top left of the view.
+3. Turn off the rows, and turn on **K12 genes** and this track.
 
-<Figure caption="Variants of 50 bp and up around the lac operon, one row per strain, under K12's genes. Each bar covers the stretch of K12 its record covers." src="/img/pangenome_cactus/variants_lac.png" />
+<Figure caption="Variants of 50 bp and up around the lac operon, one row per strain, under K12's genes. A row is colored where the strain differs from K12." src="/img/pangenome_cactus/variants_lac.png" />
 
-- CFT073's first bar is the deletion of the _cyn_ genes, and its second that of
-  the _mhp_ genes.
-- Sakai's long bar is on the same record as CFT073's second one, in another
-  color, because it is another allele: an insertion of the two extra genes, not
-  a deletion. A bar covers the stretch of K12 its record covers, so read the
-  record's label for what each allele is.
-- IAI39's inversion has no record of its own. The rows show it.
+- CFT073's two long bars are the deletions of the _cyn_ and the _mhp_ genes.
+- Sakai's long bar is another allele of the second record, in another color: the
+  insertion of its two extra genes. Sakai has the _mhp_ genes.
+- IAI39's inversion has no record. The rows show it.
+
+A bar is as long as its record on K12, whatever the allele, so read the record's
+label for what each allele is.
 
 ## Open the graph {#open-the-graph}
 
 A pangenome graph stores sequence that strains share once, and branches where
 they differ. The [graph genome view plugin](/docs/user_guides/graph_genome_view)
-draws the part of it in view. `gfa-to-tabix` indexes the graph by its position
-on K12:
+draws the part in view from an index by position on K12:
 
 <!-- from: scripts/build_ecoli_pangenome_cactus.sh -->
 
@@ -347,11 +340,13 @@ on K12:
 gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12 --tier 1000
 ```
 
-`walksUri` and `coarse` take the two files without their endings. A relative
-`walksUri` is read from the folder of JBrowse's `index.html`, not from
-`config.json`. `assemblyNameToPanSN` gives K12's name in the graph, where Cactus
-numbers the reference's haplotype 0. The two colors paint K12's sequence light
-and the rest dark, and the genes as the rows above do:
+- `walksUri` and `coarse` take the two files without their endings. A relative
+  `walksUri` is read from the folder of JBrowse's `index.html`, not from
+  `config.json`.
+- `assemblyNameToPanSN` gives K12's name in the graph, where Cactus numbers its
+  haplotype 0.
+- `nodes` paints K12's sequence light and the rest dark, and `genes` colors the
+  genes as in the rows.
 
 ```json addtrack loc=chr:354,901-379,900
 {
@@ -409,26 +404,24 @@ and the rest dark, and the genes as the rows above do:
 }
 ```
 
-Turn off the genes and the variants, turn the rows back on, and turn on
-**Minigraph-Cactus graph (by locus)** below them. **Hide lane**, in the ⋮ menu
-beside a row's name, takes a row out; we keep CFT073 and Sakai.
+1. Turn off the genes and the variants, and turn the rows back on.
+2. Take out NCTC86 and IAI39 with **Hide lane**, in the ⋮ menu beside a row's
+   name.
+3. Turn on **Minigraph-Cactus graph (by locus)**.
 
 <Figure caption="K12, CFT073 and Sakai as rows, above the graph of all five strains, with the genes in the same colors. An arc skips part of K12, and a dark loop is sequence K12 lacks." src="/img/pangenome_cactus/graph_lac.png" />
 
-Each arc is labeled with how much of K12 it skips. CFT073 takes the 3.7 kb arc
-past the _cyn_ genes and the 9.1 kb arc past the _mhp_ genes, the same genes its
-row lacks. The _lac_ genes between them have no way around, so every strain has
-them.
-
-The dark loop between _lacI_ and _mhpR_ is Sakai's two extra genes, 1.8 kb, and
-the one between _codA_ and _cynR_ is 1.5 kb of IAI39's. The one that leaves the
-frame at the right is 8.1 kb of Sakai's.
+- **Arcs**: CFT073 skips the _cyn_ genes on the 3.7 kb arc and the _mhp_ genes
+  on the 9.1 kb arc. No arc skips the _lac_ genes, so every strain has them.
+- **Dark loops**: Sakai's two extra genes are the 1.8 kb loop between _lacI_ and
+  _mhpR_. The loop between _codA_ and _cynR_ is 1.5 kb of IAI39's, and the one
+  that leaves the frame at the right is 8.1 kb of Sakai's.
 
 ## Map a new strain's reads through the graph {#map-a-new-isolate-through-the-graph}
 
-Reads of a strain outside the pangenome can be aligned to the graph, where they
-can follow any of the five strains, and then placed on K12. We use Illumina
-reads of _E. coli_ KTa004, the first 150,000 pairs:
+Reads aligned to the graph can follow any of the five strains, and are then
+placed on K12. We use the first 150,000 pairs of Illumina reads of _E. coli_
+KTa004, a strain outside the pangenome:
 
 ```bash
 mkdir -p reads
@@ -479,29 +472,31 @@ samtools index ecoli_cactus_reads.bam
 }
 ```
 
-Turn off the variants and the graph, type `chr:555,000-595,000`, and turn on
-**KTa004 reads mapped through the graph (vs K12)**.
+1. Type `chr:555,000-595,000` in the location box.
+2. Turn off the rows and the graph.
+3. Turn on **K12 genes** and **KTa004 reads mapped through the graph (vs K12)**.
 
 <Figure caption="KTa004's short reads, mapped through the graph and placed on K12. The shaded stretch is a prophage of K12's with few reads on it." src="/img/pangenome_cactus/reads.png" />
 
-KTa004 lacks the prophage, so few reads align from _intD_ to its far end. A read
-from sequence that K12 lacks has no place here and is left out, so to find such
-sequence, assemble the strain and add it to the seqFile.
+KTa004 lacks the prophage, so few reads align there. Reads from sequence that
+K12 lacks are left out. To find such sequence, assemble the strain and add it to
+the seqFile.
 
-To map more reads later, first
-`touch mc/ecoli.d2.shortread.withzip.min mc/ecoli.d2.shortread.zipcodes`.
 Giraffe rewrites the `.dist` file as it runs, and then refuses indexes older
-than it.
+than it. Before you map more reads, update their times:
+
+```bash
+touch mc/ecoli.d2.shortread.withzip.min mc/ecoli.d2.shortread.zipcodes
+```
 
 ## Reproduce it end to end
 
 [`build_ecoli_pangenome_cactus.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_ecoli_pangenome_cactus.sh)
 runs every step above. It:
 
-- downloads the five genomes and runs `cactus-pangenome`
-- makes the rows, the variants, the graph track and the read alignments
-- downloads JBrowse and writes a `config.json` with the strains, their genes and
-  these tracks, which opens on the figure at the top
+- downloads the five genomes and builds the pangenome
+- makes the rows, the variants, the graph and the read alignments
+- downloads JBrowse and writes a `config.json` that opens on the rows
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_ecoli_pangenome_cactus.sh

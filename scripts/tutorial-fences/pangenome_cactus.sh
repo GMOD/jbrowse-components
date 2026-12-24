@@ -81,6 +81,9 @@ SH
   [ "$(zcat reads/sub_1.fastq.gz | wc -l)" = 600000 ]
   run_fence 'in_cactus vg giraffe'
   run_fence 'samtools reheader reads_hdr.sam'
+  # a second run of giraffe takes the indexes once their times are updated
+  run_fence 'touch mc/ecoli.d2.shortread.withzip.min'
+  run_fence 'in_cactus vg giraffe'
   minimap2 -ax sr K12.fa reads/sub_1.fastq.gz reads/sub_2.fastq.gz | samtools sort -o direct.bam
   samtools index direct.bam
   # as deep as the reads aligned to K12 alone
