@@ -30,7 +30,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HELPERS=(hosted_assembly.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
 done
 
 OUTDIR="${1:-brassica_ack_build}"
@@ -138,7 +138,7 @@ done
 
 # ── The block of every Arabidopsis gene, from Kim et al. 2014 ────────────────
 [ -s kim2014_additional_file1.xlsx ] || {
-  curl -fsSL -o kim2014_additional_file1.xlsx.part "$KIM2014_URL" &&
+  curl -fsSL -o kim2014_additional_file1.xlsx.part "$KIM2014_URL";
     mv kim2014_additional_file1.xlsx.part kim2014_additional_file1.xlsx
 }
 

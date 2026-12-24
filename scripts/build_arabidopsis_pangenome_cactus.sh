@@ -36,7 +36,7 @@ SCRIPTS=$(cd "$(dirname "$0")" && pwd)
 HELPERS=(build_arabidopsis_pangenome.sh arabidopsis_pangenome_config.py split_mixed_molecules.sh split_mixed_molecule.py build_minigraph_cactus.sh)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPTS/$h" ] || { curl -fsSL -o "$SCRIPTS/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPTS/$h.part" "$SCRIPTS/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$SCRIPTS/$h.part" "$SCRIPTS/$h"; }
 done
 OUT=$(realpath -m "${1:-arabidopsis_pangenome}")
 

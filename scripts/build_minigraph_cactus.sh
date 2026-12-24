@@ -79,7 +79,7 @@ SCRIPTS=$(cd "$(dirname "$0")" && pwd)
 HELPERS=(build_vcfwave_bounded.sh)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPTS/$h" ] || { curl -fsSL -o "$SCRIPTS/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPTS/$h.part" "$SCRIPTS/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$SCRIPTS/$h.part" "$SCRIPTS/$h"; }
 done
 MC_ROOT=$(realpath -m "${MC_ROOT:-mc}")
 CACTUS_IMAGE=quay.io/comparative-genomics-toolkit/cactus@sha256:fb66c681fa7809c201c98c2fa1379c95620e9badf0423c8738c4fc90cc43696e

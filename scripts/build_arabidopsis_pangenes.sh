@@ -29,7 +29,7 @@ done
 HELPERS=(arabidopsis_pangenes_config.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
 done
 
 OUT="${1:-arabidopsis_pangenes}"
@@ -71,7 +71,7 @@ echo "== the consensus gene annotation of every accession, and its assembly's si
 GENOMES=()
 while read -r id name; do
   [ -s "genes_v05_$id.gff.gz" ] || {
-    curl -fsSL -o "genes_v05_$id.gff.gz.part" "$PORTAL/annotations/genes_v05_$id.gff.gz" &&
+    curl -fsSL -o "genes_v05_$id.gff.gz.part" "$PORTAL/annotations/genes_v05_$id.gff.gz";
       mv "genes_v05_$id.gff.gz.part" "genes_v05_$id.gff.gz"
   }
   GENOMES+=("$name=genes_v05_$id.gff.gz")

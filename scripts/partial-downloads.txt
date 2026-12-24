@@ -4,7 +4,6 @@
 scripts/build_ag1000g_ld.sh 1
 scripts/build_alu_age.sh 2
 scripts/build_arabidopsis_pangenome.sh 2
-scripts/build_arabidopsis_wgbs.sh 1
 scripts/build_bovine_pangenome.sh 2
 scripts/build_chromhmm_roadmap.sh 4
 scripts/build_circular_synteny.sh 1

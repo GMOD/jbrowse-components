@@ -51,7 +51,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HELPERS=(hosted_assembly.py pbmc_marker_labels.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$SCRIPT_DIR/$h" ] || { curl -fsSL -o "$SCRIPT_DIR/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$SCRIPT_DIR/$h.part" "$SCRIPT_DIR/$h"; }
 done
 
 OUTDIR="${1:-alphagenome2_singlecell_build}"
@@ -77,7 +77,7 @@ cd "$OUTDIR"
 
 MULTIOME=https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k
 [ -f pbmc_multiome/matrix.h5 ] || { curl -fsSL -o pbmc_multiome/matrix.h5.part \
-  "${MULTIOME}_filtered_feature_bc_matrix.h5" && mv pbmc_multiome/matrix.h5.part pbmc_multiome/matrix.h5; }
+  "${MULTIOME}_filtered_feature_bc_matrix.h5"; mv pbmc_multiome/matrix.h5.part pbmc_multiome/matrix.h5; }
 
 python3 "$SCRIPT_DIR/hosted_assembly.py" config.json hg38 hg38-ncbiRefSeqCurated
 

@@ -27,6 +27,12 @@
 // and that checker's remit is `build_*.sh`, while two of the five instances were
 // in `scan_hic_translocation.sh`. This one reads every tracked `*.sh`.
 //
+// ALSO FLAGGED: `[ -f x ] || { curl -o x.part URL && mv x.part x; }` outside a
+// function. `set -e` ignores a failure on the left of `&&`, so a failed download
+// is skipped and the script stops later on the missing file, or not at all.
+// With `; mv` it stops at the curl. As a function's last command the status is
+// returned to the caller, where `set -e` sees it.
+//
 // Run: pnpm check-shell-pipefail
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -50,11 +56,38 @@ const files = execFileSync('git', ['ls-files', '*.sh'], {
   .split('\n')
   .filter(Boolean)
 
+const GUARDED_GROUP = /\|\|\s*\{((?:[^{}]|\$\{[^{}]*\})*)\}/g
+
+function hiddenDownloadFailures(text: string) {
+  let inFunction = false
+  const topLevel = text.split('\n').map(line => {
+    if (/^\w+\(\)\s*\{/.test(line)) {
+      inFunction = !/\}\s*$/.test(line)
+      return ''
+    }
+    if (inFunction) {
+      inFunction = !line.startsWith('}')
+      return ''
+    }
+    return line.replace(/^\s*#.*$/, '')
+  })
+  const code = topLevel.join('\n')
+  return [...code.matchAll(GUARDED_GROUP)]
+    .filter(m => /\b(curl|wget)\b[^;]*&&\s*\\?\s*mv\b/.test(m[1]!))
+    .map(m => code.slice(0, m.index).split('\n').length)
+}
+
 const problems: string[] = []
 for (const rel of files) {
   const text = readFileSync(join(root, rel), 'utf8')
   if (!/set\s+-[a-z]*o\s+pipefail|set\s+-o\s+pipefail/.test(text)) {
     continue
+  }
+  for (const line of hiddenDownloadFailures(text)) {
+    problems.push(
+      `${rel}:${line}: a failed download is skipped, since \`set -e\` ignores the left of \`&&\`.\n` +
+        `  Write \`{ curl …; mv …; }\` in place of \`{ curl … && mv …; }\`.`,
+    )
   }
   text.split('\n').forEach((line, i) => {
     // strip a trailing comment so `# … | head -5 …` in an explanation does not
@@ -76,9 +109,9 @@ for (const rel of files) {
 
 if (problems.length) {
   console.error(problems.join('\n\n'))
-  console.error(`\n${problems.length} pipefail/head problem(s).`)
+  console.error(`\n${problems.length} problem(s).`)
   process.exit(1)
 }
 console.log(
-  `${files.length} shell script(s) checked, no \`| head\` under pipefail.`,
+  `${files.length} shell script(s) checked, no \`| head\` under pipefail and no hidden download failure.`,
 )

@@ -102,7 +102,7 @@ HERE=$(dirname "$SCRIPT")
 HELPERS=(plot_rice_gse5_shares.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$HERE/$h" ] || { curl -fsSL -o "$HERE/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$HERE/$h.part" "$HERE/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$HERE/$h.part" "$HERE/$h"; }
 done
 OUT="${1:?usage: $0 <build_rice_gwas outdir>}"
 cd "$OUT"

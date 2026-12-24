@@ -33,7 +33,7 @@ done
 HELPERS=(omia_sql_to_bed.py omia_bed_to_gff.py)
 for h in "${HELPERS[@]}"; do
   [ -f "$HERE/$h" ] || { curl -fsSL -o "$HERE/$h.part" \
-    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h" && mv "$HERE/$h.part" "$HERE/$h"; }
+    "https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/$h"; mv "$HERE/$h.part" "$HERE/$h"; }
 done
 
 OMIA_DUMP=https://omia.org/static/omia.sql.gz

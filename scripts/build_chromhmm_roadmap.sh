@@ -258,7 +258,7 @@ string  cellType;    "Epigenome name — the multi-row partition / row"
 )
 AS
 [ -f hg19.chrom.sizes ] || {
-  curl -sfL -o hg19.chrom.sizes.part "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes" &&
+  curl -sfL -o hg19.chrom.sizes.part "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chrom.sizes";
     mv hg19.chrom.sizes.part hg19.chrom.sizes
 }
 bedToBigBed -type=bed8+2 -as=roadmap.as -tab \
