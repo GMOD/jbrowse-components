@@ -170,8 +170,13 @@ describe('the split field, typed a keystroke at a time', () => {
     expect(typed(base, 'rows', ['H', '', 'HP']).rows).toBe(base.rows)
   })
 
-  test('an empty field clears the setting', () => {
-    expect(withSplitField({ marks: [], facet }, 'facet', '').facet).toBeNull()
+  test('an empty facet field clears the setting, less its own steps', () => {
+    const emptied = (setting: object) =>
+      withSplitField({ marks: [], facet: setting }, 'facet', '').facet
+    const { transform, ...split } = facet
+    expect(emptied(split)).toBeNull()
+    expect(emptied(facet)).toEqual({ transform })
+    expect(retype('facet', { transform }, ['t', ''])).toEqual({ transform })
   })
 })
 

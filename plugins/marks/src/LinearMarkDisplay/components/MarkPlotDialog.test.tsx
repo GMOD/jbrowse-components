@@ -888,6 +888,19 @@ describe('the plot as a whole', () => {
     fireEvent.click(apply())
     expect(written).toHaveBeenCalledWith(writes({ facet: null }))
   })
+
+  it("keeps a facet's own steps when its field is emptied", () => {
+    const transform = [{ type: 'pileup' }]
+    const { apply, written } = setup({
+      ...BAR,
+      facet: { field: 'strand', sort: ['1'], transform },
+    })
+    fireEvent.change(screen.getByTestId('facet-field'), {
+      target: { value: '' },
+    })
+    fireEvent.click(apply())
+    expect(written).toHaveBeenCalledWith({ facet: { transform } })
+  })
 })
 
 describe("a mark's steps", () => {

@@ -2,7 +2,7 @@ import { getSession } from '@jbrowse/core/util'
 
 import { channelEdit, draftMarks, withChannel } from './markEdit.ts'
 import { markProblems } from './markProblems.ts'
-import { filterEntryText, filterOfMark } from './plotEdit.ts'
+import { filterEntryText, filterOfMark, withSplitField } from './plotEdit.ts'
 import { createTestEnvironment } from './testEnv.ts'
 
 import type { MarkPlot } from './markPlot.ts'
@@ -153,6 +153,20 @@ it('an edit to a constant callback or a label in the form applies as that consta
     { color: { value: "jexl:'blue'" } },
     { text: { value: 'Peaks' } },
   ])
+})
+
+it("an emptied facet field applies as the menu's does, keeping the facet's own steps", () => {
+  const facet = {
+    field: 'strand',
+    sort: ['1'],
+    transform: [{ type: 'pileup' }],
+  }
+  const form = displayOn({ ...PLOT, facet })
+  const menu = displayOn({ ...PLOT, facet })
+  form.applyPlot(withSplitField(form.plot, 'facet', ''), { whole: true })
+  menu.facetByField('')
+  expect(form.plot.facet).toEqual({ transform: [{ type: 'pileup' }] })
+  expect(form.plot).toEqual(menu.plot)
 })
 
 it('opens the form on a text draft as it loads, a null test dropped and a range as its bounds', () => {

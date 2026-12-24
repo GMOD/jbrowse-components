@@ -70,11 +70,11 @@ export function splitOrderBeyond(
 
 /**
  * The plot with its `facet` or `rows` splitting by `field`. An empty field
- * clears `facet`, as `null` does in the JSON box, and takes the field off
- * `rows`, keeping the rest, as `"field": ""` typed there does: a write to an
- * empty field resets nothing (ADR-257). `base` is the plot as it stood when
- * the edit began, and the field is judged against it, since
- * every keystroke writes: retyping the base's field keeps its order, hidden
+ * leaves `facet` its own steps, `null` where it has none, and takes the field
+ * off `rows`, keeping the rest, as `"field": ""` typed in the JSON box does: a
+ * write to an empty field resets nothing (ADR-257). `base` is the plot as it
+ * stood when the edit began, and the field is judged against it, since every
+ * keystroke writes: retyping the base's field keeps its order, hidden
  * sections, arrangement and row colors, and another field drops what names
  * the old field's values, as a menu pick does (`facetForField`,
  * `rowsForField`), keeping the steps and `rows.color`.
@@ -85,15 +85,13 @@ export function withSplitField(
   field: string,
   base: MarkPlot = plot,
 ): MarkPlot {
-  if (field === '') {
-    return {
-      ...plot,
-      [key]: key === 'rows' ? rowsWithoutField(plot.rows) : null,
-    }
+  if (key === 'rows' && field === '') {
+    return { ...plot, rows: rowsWithoutField(plot.rows) }
   }
   const held = channelObject(base[key]) ?? channelObject(plot[key]) ?? {}
   if (key === 'facet') {
-    return { ...plot, facet: facetForField(held, field) }
+    const facet = facetForField(held, field)
+    return { ...plot, facet: Object.keys(facet).length > 0 ? facet : null }
   }
   return { ...plot, rows: rowsForField(held, field) }
 }
