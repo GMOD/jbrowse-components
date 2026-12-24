@@ -53,19 +53,35 @@ function attributeString(
     .join(';')
 }
 
-interface Placed {
+/** A span, and whether its location marks its start `<` or its end `>` */
+interface Row extends Span {
+  openStart: boolean
+  openEnd: boolean
+}
+
+interface Placed extends Row {
   entry: FeatureEntry
-  spans: Span[]
-  start: number
-  end: number
-  strand: 1 | -1
+  spans: Row[]
   attributes: string
+}
+
+/** NCBI's GFF3 attributes for a row the location leaves open at an end */
+function withOpenEnds(attributes: string, row: Row) {
+  const { start, end, openStart, openEnd } = row
+  return [
+    attributes,
+    ...(openStart || openEnd ? ['partial=true'] : []),
+    ...(openStart ? [`start_range=.,${start + 1}`] : []),
+    ...(openEnd ? [`end_range=${end},.`] : []),
+  ]
+    .filter(Boolean)
+    .join(';')
 }
 
 function feature(
   refName: string,
   type: string,
-  { start, end, strand }: { start: number; end: number; strand: number },
+  row: Row,
   attributes: string,
   subfeatures: LazyGffFeature[] = [],
   phase?: number,
@@ -74,11 +90,11 @@ function feature(
     refName,
     source: null,
     type,
-    start,
-    end,
-    strand,
+    start: row.start,
+    end: row.end,
+    strand: row.strand,
     phase,
-    attributeString: attributes,
+    attributeString: withOpenEnds(attributes, row),
     subfeatures,
   }
 }
@@ -238,10 +254,18 @@ export function genbankFeatures(
     if (spans.length > 0) {
       const start = Math.min(...spans.map(s => s.start))
       const end = Math.max(...spans.map(s => s.end))
+      const openStart = entry.location.includes('<')
+      const openEnd = entry.location.includes('>')
       const isSource = entry.key === 'source'
       const placed: Placed = {
         entry,
-        spans,
+        spans: spans.map(s => ({
+          ...s,
+          openStart: openStart && s.start === start,
+          openEnd: openEnd && s.end === end,
+        })),
+        openStart,
+        openEnd,
         start,
         end,
         strand: spans.every(s => s.strand === -1) ? -1 : 1,
@@ -323,9 +347,9 @@ export function genbankFeatures(
       // `/product` is often only one of theirs
       const rnas = transcripts.get(gene) ?? []
       for (const [i, name] of namedApart(rnas.map(t => t.placed)).entries()) {
-        const { feature: rna } = rnas[i]!
+        const { feature: rna, placed } = rnas[i]!
         if (coding.filter(c => c.mrna === rna).length === 1) {
-          rna.attributeString = name
+          rna.attributeString = withOpenEnds(name, placed)
         }
       }
     }

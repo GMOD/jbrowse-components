@@ -12,6 +12,13 @@ import type {
 // name becomes the /label qualifier rather than one of its own
 const coreFields = new Set([...coreFeatureFields, 'name'])
 
+// what NCBI's GFF3 marks an open end with, which a location writes `<` or `>`
+const PARTIAL_ATTRIBUTES = new Set(['partial', 'start_range', 'end_range'])
+
+function isOpen(f: Feature, range: 'start_range' | 'end_range') {
+  return String(f.get(range)).split(',').includes('.')
+}
+
 // GenBank fixed-column layout: feature keys occupy cols 6-20, locations and
 // qualifiers start at col 22. See https://www.insdc.org/submitting-standards/feature-table/
 const TYPE_COLUMN_WIDTH = 15
@@ -106,11 +113,16 @@ function recordPosition(pos: number, { minPos, genomeLength }: RecordFrame) {
 function spans(f: Feature, { minPos, circularLength }: RecordFrame) {
   const start = f.get('start') - minPos
   const end = f.get('end') - minPos
+  const lt = isOpen(f, 'start_range') ? '<' : ''
+  const gt = isOpen(f, 'end_range') ? '>' : ''
   return circularLength === undefined || end <= circularLength
-    ? [`${start + 1}..${end}`]
+    ? [`${lt}${start + 1}..${gt}${end}`]
     : start >= circularLength
-      ? [`${start - circularLength + 1}..${end - circularLength}`]
-      : [`${start + 1}..${circularLength}`, `1..${end - circularLength}`]
+      ? [`${lt}${start - circularLength + 1}..${gt}${end - circularLength}`]
+      : [
+          `${lt}${start + 1}..${circularLength}`,
+          `1..${gt}${end - circularLength}`,
+        ]
 }
 
 function joined(locs: string[]) {
@@ -315,6 +327,7 @@ const QUALIFIER_SPELLING: Record<string, string> = {
   'mating-type': 'mating_type',
   'metagenome-source': 'metagenome_source',
   'nat-host': 'host',
+  ncrna_class: 'ncRNA_class',
   pcr_conditions: 'PCR_conditions',
   pcr_primers: 'PCR_primers',
   'plasmid-name': 'plasmid',
@@ -362,6 +375,7 @@ function qualifierLines(attribute: string, value: unknown) {
 function formatTags({
   feature,
   gene,
+  parentLocusTag,
   key,
   label = feature.get('name') ?? feature.get('id'),
   codonStart,
@@ -369,6 +383,7 @@ function formatTags({
 }: {
   feature: Feature
   gene?: string
+  parentLocusTag?: string
   key?: string
   label?: string
   codonStart?: number
@@ -381,6 +396,11 @@ function formatTags({
   if (gene) {
     tags.push(qualifier('gene', gene))
     written.add('gene')
+  }
+  // GFF3 may tag the gene alone, and the tag is what ties a gene with no symbol
+  // to its parts
+  if (parentLocusTag && feature.get('locus_tag') === undefined) {
+    tags.push(qualifier('locus_tag', parentLocusTag))
   }
   if (label) {
     tags.push(qualifier('label', label))
@@ -397,7 +417,11 @@ function formatTags({
     tags.push(qualifier('note', type))
   }
   for (const key of Object.keys(feature.toJSON())) {
-    if (!coreFields.has(key) && !written.has(key)) {
+    if (
+      !coreFields.has(key) &&
+      !PARTIAL_ATTRIBUTES.has(key) &&
+      !written.has(key)
+    ) {
       tags.push(
         ...(LOCATED_QUALIFIERS.has(key)
           ? locatedLines(key, feature.get(key), frame)
@@ -431,12 +455,14 @@ function formatCDS({
   feats,
   whole,
   gene,
+  locusTag,
   strand,
   frame,
 }: {
   feats: Feature[]
   whole: Feature
   gene?: string
+  locusTag?: string
   strand: number
   frame: RecordFrame
 }) {
@@ -447,10 +473,12 @@ function formatCDS({
     ...formatTags({
       feature: whole,
       gene,
+      parentLocusTag: locusTag,
       key: 'CDS',
       label:
         (typeof ownLabel === 'string' ? ownLabel : undefined) ??
         gene ??
+        locusTag ??
         whole.get('name') ??
         whole.get('id'),
       codonStart: codonStart(feats, strand, transSpliced),
@@ -465,12 +493,14 @@ export function formatFeatWithSubfeatures({
   circularLength,
   genomeLength,
   geneName,
+  parentLocusTag,
 }: {
   feature: Feature
   minPos: number
   circularLength?: number
   genomeLength?: number
   geneName?: string
+  parentLocusTag?: string
 }): string {
   const frame = { minPos, circularLength, genomeLength }
   const subfeatures = feature.get('subfeatures') ?? []
@@ -485,10 +515,15 @@ export function formatFeatWithSubfeatures({
   // A gene-group feature with children establishes the symbol, which is threaded
   // down so every part of the gene shares one /gene qualifier. GenBank import
   // names a feature by its /label first, so its own /gene comes first here.
+  // Only a gene row's own name is a symbol: an mRNA's or a CDS's is an accession,
+  // and one repeating the /locus_tag names no gene.
+  const locusTag =
+    formatAttributeValue(feature.get('locus_tag')) ?? parentLocusTag
+  const rowName =
+    feature.get('name') ?? (locusTag ? undefined : feature.get('id'))
   const ownName =
     formatAttributeValue(feature.get('gene')) ??
-    feature.get('name') ??
-    feature.get('id')
+    (key === 'gene' && rowName !== locusTag ? rowName : undefined)
   const gene =
     geneName ??
     (GENE_GROUP_KEYS.has(key) && subfeatures.length > 0 && ownName
@@ -516,13 +551,17 @@ export function formatFeatWithSubfeatures({
   const ownCDS = key === 'CDS' && cds.length > 0
   const primary = ownCDS
     ? []
-    : [featureLine(key, location), ...formatTags({ feature, gene, key, frame })]
+    : [
+        featureLine(key, location),
+        ...formatTags({ feature, gene, parentLocusTag: locusTag, key, frame }),
+      ]
   const cdsLines =
     cds.length > 0
       ? formatCDS({
           feats: cds,
           whole: ownCDS ? feature : cds[0]!,
           gene,
+          locusTag,
           strand,
           frame,
         })
@@ -537,6 +576,7 @@ export function formatFeatWithSubfeatures({
         circularLength,
         genomeLength,
         geneName: gene,
+        parentLocusTag: locusTag,
       }),
     ),
   ].join('\n')

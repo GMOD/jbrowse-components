@@ -708,6 +708,56 @@ describe('INSDC feature keys', () => {
     expect(result.match(/\/gene="TP53"/g)).toHaveLength(2)
   })
 
+  // NCBI's GFF3 of a gene with no symbol: its Name repeats the locus_tag, and
+  // its mRNA and CDS are named by accession
+  it('writes no /gene for a gene named by its /locus_tag, and tags its parts', () => {
+    const gene = createFeature({
+      id: 'gene-XY_1',
+      refName: 'chr1',
+      start: 0,
+      end: 100,
+      type: 'gene',
+      name: 'XY_1',
+      locus_tag: 'XY_1',
+      subfeatures: [
+        {
+          id: 'rna-XM_1.1',
+          type: 'mRNA',
+          name: 'XM_1.1',
+          start: 0,
+          end: 100,
+          subfeatures: [
+            {
+              id: 'cds-XP_1.1',
+              type: 'CDS',
+              name: 'XP_1.1',
+              start: 0,
+              end: 99,
+            },
+          ],
+        },
+      ],
+    })
+    const result = formatFeatWithSubfeatures({ feature: gene, minPos: 0 })
+    expect(result).not.toContain('/gene=')
+    expect(result.match(/\/locus_tag="XY_1"/g)).toHaveLength(3)
+  })
+
+  it('spells ncRNA_class as INSDC does', () => {
+    const result = formatFeatWithSubfeatures({
+      feature: createFeature({
+        id: 'n1',
+        refName: 'chr1',
+        start: 0,
+        end: 100,
+        type: 'ncRNA',
+        ncrna_class: 'antisense_RNA',
+      }),
+      minPos: 0,
+    })
+    expect(result).toContain('/ncRNA_class="antisense_RNA"')
+  })
+
   it('takes the symbol from /gene over a /label that names the feature', () => {
     const gene = createFeature({
       id: 'g1',
@@ -1216,7 +1266,6 @@ describe('GenBank CDS qualifiers', () => {
       .map(line => line.trim())
     expect(lines).toEqual([
       'CDS             join(1..100,201..300)',
-      '/gene="AmpR"',
       '/label="AmpR"',
       '/codon_start=1',
       '/product="beta-galactosidase"',

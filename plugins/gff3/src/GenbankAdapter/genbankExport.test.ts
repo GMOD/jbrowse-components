@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import SimpleFeature from '@jbrowse/core/util/simpleFeature'
+import { translateTranscript } from '@jbrowse/core/util/translateTranscript'
 
 import { stringifyBED } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/bed.ts'
 import { stringifyGBK } from '../../../../packages/core/src/pluggableElementTypes/models/saveTrackFileTypes/genbank.ts'
@@ -926,6 +927,72 @@ describe('a partial export', () => {
     expect(wrapping).toContain(
       `${qualifierIndent}/transl_except=(pos:110..112,aa:Sec)\n`,
     )
+  })
+})
+
+describe('partial features', () => {
+  const refName = 'open.1'
+  const length = 1000
+  const text = genbank(
+    'LOCUS       open                    1000 bp    DNA     circular BCT 01-JAN-2024',
+    refName,
+    [
+      entry('source', `1..${length}`, ['/organism="synthetic construct"']),
+      // leaves no gap, so the exported record starts where this one does
+      entry('misc_feature', `1..${length}`, []),
+      entry('CDS', '<1..>15', ['/locus_tag="plus"']),
+      entry('CDS', 'complement(<101..>115)', ['/locus_tag="minus"']),
+      entry('CDS', 'complement(join(<201..230,301..330))', [
+        '/locus_tag="open_3prime"',
+      ]),
+      entry('gene', '<401..>600', ['/gene="spliced"']),
+      entry('mRNA', 'join(<401..450,551..>600)', ['/gene="spliced"']),
+      entry('CDS', 'join(<401..450,551..580)', ['/gene="spliced"']),
+      entry('CDS', 'join(<901..1000,1..>50)', ['/locus_tag="wrap"']),
+    ],
+  )
+  const circular = new Map([[refName, length]])
+  const locations = (record: string) =>
+    record
+      .split('\n')
+      .filter(line => /^ {5}\S/.test(line) && !line.startsWith('     source'))
+      .map(line => line.trim().split(/\s+/))
+
+  test('export writes the < and > the file had, and no /partial or /start_range', async () => {
+    const found = await readRecord(text, refName, length, true)
+    const exported = await exportRecord(found, circular)
+    expect(locations(exported).toSorted()).toEqual(locations(text).toSorted())
+    expect(exported).not.toMatch(/\/(partial|start_range|end_range)/)
+  })
+
+  // TTG starts a protein in the bacterial code, and is leucine inside one
+  test.each([
+    ['plus', 0, 'TTGAAACGTGGTGCA', 'LKRGA'],
+    ['minus', 100, 'TGCACCACGTTTCAA', 'LKRGA'],
+  ])(
+    'a %s-strand CDS open at its 5′ end does not start with M',
+    async (tag, start, seq, protein) => {
+      const found = await readRecord(text, refName, length, true)
+      const transcript = found.find(f => f.get('locus_tag') === tag)!
+      expect(transcript.get('start')).toBe(start)
+      expect(
+        translateTranscript({ transcript, seq, assemblyGeneticCodeId: 11 })
+          ?.protein,
+      ).toBe(protein)
+    },
+  )
+
+  test('a spliced feature is open only on the pieces at its ends', async () => {
+    const found = await readRecord(text, refName, length, true)
+    const cds = found.find(f => f.get('locus_tag') === 'open_3prime')!
+    expect(
+      cds
+        .get('subfeatures')!
+        .map(f => [f.get('start'), f.get('partial'), f.get('start_range')]),
+    ).toEqual([
+      [300, undefined, undefined],
+      [200, 'true', ['.', '201']],
+    ])
   })
 })
 
