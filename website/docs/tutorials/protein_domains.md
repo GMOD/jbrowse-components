@@ -10,20 +10,19 @@ tutorial_category: Genes & annotation
 
 A protein domain is a part with a job of its own, such as binding DNA, and Pfam
 is the catalog of them. Drawing a gene's domains over its exons shows which
-exons make each domain and which isoforms lose one. We call Pfam domains on a
-genome's own gene models and look at honey bee _Su(var)3-9_, a gene whose
-isoforms encode two different proteins.
+exons make each domain and which isoforms lose one. The example is honey bee
+_Su(var)3-9_, whose isoforms encode two different proteins.
 
 <Figure src="/img/protein_domains/suvar39.png" caption="Honey bee Su(var)3-9, one row per transcript, with Pfam domains over the exons that encode them. The gene reads right to left." />
 
 ## Prerequisites
 
-- a JBrowse to paste the track into ([Web](/docs/quickstart_web) or
+- a JBrowse ([Web](/docs/quickstart_web) or
   [Desktop](/docs/quickstart_desktop)), or the honey bee genome on
   [genomes.jbrowse.org](https://genomes.jbrowse.org)
-- `gffread`, which translates each transcript's CDS
-- HMMER (`hmmscan`, `hmmpress`), which calls the domains
-- htslib (`bgzip`, `tabix`), which indexes the domain file
+- `gffread`, to translate each transcript's CDS
+- HMMER (`hmmscan`, `hmmpress`), to call the domains
+- htslib (`bgzip`, `tabix`), to index the domain file
 - `node`, whose `npx` runs
   [domains2genome](https://github.com/GMOD/domains2genome)
 - samtools, for the FASTA index the [build script](#reproduce-it-end-to-end)
@@ -43,11 +42,10 @@ conda install -c bioconda -c conda-forge gffread hmmer htslib samtools \
 
 ## The data
 
-The figures read the honey bee Amel_HAv3.1 assembly and its NCBI RefSeq
-annotation from genomes.jbrowse.org, and a Pfam domain file built from that
-annotation with the commands below. You don't need these files to follow the
-page, since the track config reads a hosted copy of the domain file; to build
-your own, run the commands on your genome FASTA and GFF3.
+The figure uses the honey bee Amel_HAv3.1 assembly and its NCBI RefSeq
+annotation. To follow along, skip these downloads: the track config below reads
+a hosted copy of the domain file. To build your own, run the commands on your
+genome FASTA and GFF3.
 
 | What it is                                                                                                  | File                                                                                                                                                                          |
 | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,8 +55,7 @@ your own, run the commands on your genome FASTA and GFF3.
 
 ## Call Pfam domains on the proteins
 
-We'll start from the two files any annotation project has, the genome FASTA and
-the gene models, and translate every transcript's CDS into a protein FASTA:
+Translate every transcript's CDS into a protein FASTA:
 
 <!-- from: scripts/build_protein_domains.sh -->
 
@@ -69,8 +66,7 @@ the gene models, and translate every transcript's CDS into a protein FASTA:
 gffread -S -y proteins.fa -g genome.fa genes.gff3
 ```
 
-`hmmscan` searches each protein against every Pfam family and writes one row per
-domain hit, in residue coordinates along the protein. Download
+Download
 [Pfam-A.hmm.gz](https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz),
 then unpack and press it once:
 
@@ -86,6 +82,9 @@ gzip -d Pfam-A.hmm.gz
 hmmpress Pfam-A.hmm
 ```
 
+Search each protein against every Pfam family, writing one row per domain hit in
+residue coordinates:
+
 ```bash
 # --cut_ga: each Pfam family's curated gathering threshold, the cutoff InterPro
 # uses, in place of one E-value for every family. hmmscan keeps about two cores
@@ -94,18 +93,15 @@ hmmpress Pfam-A.hmm
 hmmscan --cut_ga --cpu 2 --noali --domtblout pfam.domtblout Pfam-A.hmm proteins.fa >/dev/null
 ```
 
-An annotation pipeline that already ran InterProScan 6 has the same calls in its
-GFF3 output (`--formats gff3`), named by Pfam's short family names. The next
-step reads it in place of `pfam.domtblout`, with `--source Pfam` to keep only
-the Pfam rows.
+If you already ran InterProScan 6, its GFF3 output (`--formats gff3`) has the
+same calls. Give it to the next step in place of `pfam.domtblout`, with
+`--source Pfam` to keep only the Pfam rows.
 
 ## Place the domains on the exons
 
-`domains2genome` walks each transcript's CDS in the direction of translation and
-places each domain on the bases that encode it, on either strand and across
-introns. With `--gff3` it writes each coding transcript as an mRNA with its
-exons and CDS, and each domain on it as a `protein_match` child, which bgzip
-compresses:
+`domains2genome` places each domain on the bases that encode it, on either
+strand and across introns. `--gff3` writes each coding transcript as an mRNA
+with its exons, CDS and domains as children:
 
 <!-- from: scripts/build_protein_domains.sh -->
 
@@ -116,7 +112,7 @@ compresses:
 npx -y 'domains2genome@>=2.4.0' genes.gff3 pfam.domtblout --gff3 | bgzip >pfam.gff3.gz
 ```
 
-tabix indexes the GFF3, so JBrowse reads only the region on screen:
+Index it, so JBrowse reads only the region on screen:
 
 <!-- from: scripts/build_protein_domains.sh -->
 
@@ -124,34 +120,32 @@ tabix indexes the GFF3, so JBrowse reads only the region on screen:
 tabix -f -C -p gff pfam.gff3.gz
 ```
 
-- A `protein_match`'s `Name` is the Pfam family, its source column the analysis
-  and its score the E-value; `accession`, `description`, `proteinStart` and
-  `proteinEnd` are attributes, and JBrowse shows them on click.
-- A domain crossing an intron is one `protein_match` written on a line per exon,
-  the lines sharing an ID.
-- The mRNA has the annotation's ID and `Name`, the name the gene track labels
-  the transcript with, and its `protein_id` and `product`.
-- Every coding transcript is written, with or without a domain on it.
-- Without `--gff3`, domains2genome writes the domains alone as BED12, one row
-  per domain per transcript, which IGV and the UCSC browser draw too.
+In the output:
+
+- Each domain is a `protein_match`, with a line per exon it crosses, all sharing
+  an ID.
+- Its `Name` is the Pfam family, its source column the analysis (`HMMER` here),
+  and its score the E-value.
+- Click a domain in JBrowse to see its `accession`, `description`,
+  `proteinStart` and `proteinEnd`.
+- Transcripts keep the annotation's ID and `Name`, and those without a domain
+  are written too.
+- Without `--gff3`, the output is BED12 with one row per domain per transcript,
+  which IGV and the UCSC browser also draw.
 
 ## Draw the domains on their transcripts
 
-JBrowse loads the file as a track in the multi-row feature display, with the
-plot set by these keys in its config:
+The track uses the multi-row feature display, with these keys:
 
 - `rows` gives each transcript `name` a row.
-- `marks` draws each transcript as a line with its exons over it, the UTR thin
-  and light gray and the coding exons full height and darker, then its
-  `protein_match` children at the same height over the coding exons. Each
-  `flatten` step reaches the transcript's children, and each `filter` keeps one
-  type.
-- `encoding.color` colors the domains, the marks with no color set, by Pfam
-  family.
+- `marks` draws, in order, the transcript line, the thin light gray UTR, the
+  darker coding exons, and the domains over them.
+- In every mark after the line, `flatten` reaches the transcript's children and
+  `filter` keeps one type.
+- `encoding.color` colors the domains by Pfam family.
 
-The legend lists both grays and the families on screen. The track menu's
-**Advanced → Edit plot...** offers the same plot as an example for any GFF3 of
-transcripts with protein matches.
+The track menu's **Advanced → Edit plot...** offers the same plot as an example,
+for any GFF3 of transcripts with protein matches.
 
 ```json addtrack loc=NC_037653.1:4,839,300-4,850,050
 {
@@ -232,12 +226,15 @@ For your own data, point `uri` at your `pfam.gff3.gz` and `assemblyNames` at
 your assembly. To follow along on genomes.jbrowse.org, open the honey bee
 genome, add the track above, and go to `NC_037653.1:4,839,300-4,850,050`.
 
-In the figure at the top of the page, the two curated transcripts (NM_) share
-their first three exons, at the right, and then encode different proteins: one
-has the Chromo, Pre-SET and SET domains, and the other the domains of eIF2γ,
-which helps start translation. Two predicted transcripts, XM_006561307.3 and
-XM_006561308.3, carry domains of both. XM_001121123.5, at the left, belongs to
-the next gene.
+In the figure at the top of the page:
+
+- The two curated transcripts (NM_) share their first three exons, at the right,
+  and then encode different proteins.
+- NM_001040277.1 has the Chromo, Pre-SET and SET domains.
+- NM_001171169.1 has the domains of eIF2γ, which helps start translation.
+- Two predicted transcripts, XM_006561307.3 and XM_006561308.3, carry domains of
+  both.
+- XM_001121123.5, at the left, belongs to the neighboring gene.
 
 ## Reproduce it end to end
 
@@ -245,8 +242,8 @@ the next gene.
 runs every step above on your own genome FASTA and GFF3. The script:
 
 - Translates each transcript's CDS with gffread.
-- Downloads and presses the Pfam library once, then calls domains with hmmscan,
-  on chunks of the proteins at once.
+- Downloads and presses the Pfam library once, then runs hmmscan on chunks of
+  the proteins at once.
 - Places the domains on the exons with domains2genome.
 - Builds a JBrowse with the genome, the genes and the domain track.
 
@@ -256,9 +253,9 @@ bash build_protein_domains.sh genome.fa genes.gff3   # builds ./protein_domains_
 npx --yes serve protein_domains_build/jbrowse2       # then open the printed URL
 ```
 
-The script reads `genome.fa` and `genes.gff3` plain or gzipped, and
-`THREADS=32 bash build_protein_domains.sh ...` scans more chunks at once. A
-whole insect proteome takes a quarter hour or more on 18 cores.
+Both inputs can be plain or gzipped. A whole insect proteome takes a quarter
+hour or more on 18 cores; `THREADS=32 bash build_protein_domains.sh ...` scans
+more chunks at once.
 
 ## See also
 
