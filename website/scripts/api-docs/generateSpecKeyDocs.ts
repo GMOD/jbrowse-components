@@ -516,7 +516,7 @@ function renderGroup(
         ),
       ]
     : [
-        `**Launch keys**, resolved once on attach and then discarded, because they have no direct representation in the view's state — ${launch.map(k => `\`${k.name}\``).join(', ')}. There are no others; a key outside this set and the table below is a typo, and the launcher names it in a console warning.`,
+        `**Launch keys**, resolved once on attach and then discarded, because they have no direct representation in the view's state — ${launch.map(k => `\`${k.name}\``).join(', ')}. The view also takes \`id\`, \`tracks\` and the properties below. JBrowse ignores a key it does not recognize and names it, in an error notice for a session spec and in a console warning for a \`defaultSession\`.`,
       ]
 
   return [

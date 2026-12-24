@@ -514,9 +514,10 @@ property the state model declares.
 
 **Launch keys**, resolved once on attach and then discarded, because they have
 no direct representation in the view's state — `assembly`, `grow`, `highlight`,
-`loc`, `nav`, `regions`, `showHitTrack`, `tracklist`. There are no others; a key
-outside this set and the table below is a typo, and the launcher names it in a
-console warning.
+`loc`, `nav`, `regions`, `showHitTrack`, `tracklist`. The view also takes `id`,
+`tracks` and the properties below. JBrowse ignores a key it does not recognize
+and names it, in an error notice for a session spec and in a console warning for
+a `defaultSession`.
 
 **Properties**, which are whatever the state model declares and the view
 restores natively:
@@ -543,13 +544,13 @@ restores natively:
 <!-- END GENERATED SPEC_KEYS LinearGenomeView -->
 
 - `bpPerPx` and `offsetPx` are the zoom and the horizontal scroll, and they are
-  the exception to the typo rule above: the view stores its viewport as a
-  genomic window now, so neither is a declared property, but the view still
-  accepts and converts both. `loc` survives an assembly whose regions were
-  rebuilt; use these two only to reproduce a viewport to the pixel. The
-  conversion stores the old zoom, until the view's first width measure, as
-  `legacyBpPerPx`, a declared property for saved sessions. Write the window
-  fields above (or `loc`) rather than setting it yourself.
+  the exception to the rule above: the view stores its viewport as a genomic
+  window now, so neither is a declared property, but the view still accepts and
+  converts both. `loc` survives an assembly whose regions were rebuilt; use
+  these two only to reproduce a viewport to the pixel. The conversion stores the
+  old zoom, until the view's first width measure, as `legacyBpPerPx`, a declared
+  property for saved sessions. Write the window fields above (or `loc`) rather
+  than setting it yourself.
 - `displayedRegions` gives the regions the view lays out as full
   `{refName, start, end, assemblyName}` objects, which is the form for showing
   part of a chromosome; `regions` names whole ones.

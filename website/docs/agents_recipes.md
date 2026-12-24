@@ -777,8 +777,8 @@ return { seated, ...(await jb.waitReady(30000)) }
   cell as tabs; a leaf with several ids stacks those views in one tab.
 - A leaf spelled with any other key throws naming it, and a layout that seats no
   view throws rather than leaving a blank tab.
-- `jb.session.applyLayoutSpec` called directly skips the two throws above, so a
-  bad layout leaves the views stacked with no error.
+- `jb.session.applyLayoutSpec` called directly also throws on another key, but a
+  layout that seats no view stacks every view in one tab with no error.
 
 ## See also
 
