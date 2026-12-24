@@ -10,10 +10,9 @@ tutorial_subcategory: Ortholog tables
 ---
 
 Grape, peach and cacao have diverged too far to align base by base, but long
-runs of their genes are still in the same order. MCScan finds those runs by
-pairing similar genes and keeping the pairs that line up. We run it on the three
-genomes, look at the pairs and the blocks they form, and follow one block across
-all three genomes to a gene that grape has several copies of.
+runs of their genes are still in the same order. MCScan pairs similar genes and
+keeps the runs that line up, called blocks. We follow one block across all three
+genomes to a gene that grape has several copies of.
 
 <Figure caption="One MCScan block in peach, grape and cacao. Grey ribbons are one-to-one gene pairs; the orange fan joins neighbouring grape copies to a single gene in each of the others." src="/img/multiway_synteny/grape_peach_cacao_gene_orthologs.png" />
 
@@ -48,20 +47,32 @@ pip install jcvi
 
 <!-- END GENERATED TUTORIAL_INSTALL samtools,gffread,jcvi,datasets,last,python -->
 
-A run of MCScanX, a different program, converts to the files this page loads
+Output from MCScanX, a different program, converts to the files this page loads
 ([from MCScanX](/docs/config_guides/synteny_track#from-mcscanx)).
 
 ## The data
 
-RefSeq assemblies and annotations, one per species, each fetched by accession
-with the `datasets` CLI. The grape is the telomere-to-telomere PN40024 assembly
+We use one RefSeq assembly and annotation per species. The grape is the
+telomere-to-telomere PN40024 assembly
 ([Shi et al. 2023](https://doi.org/10.1093/hr/uhad061)).
 
 - **To follow along**, open a session below or the link under a figure. Both
   read a hosted build of the files.
-- **To make the files yourself**, run the commands below, or the
-  [build script](#reproduce-it-end-to-end) for all seven genomes.
+- **To make the files yourself**, run the commands below for grape, peach and
+  cacao, or the [build script](#reproduce-it-end-to-end) for all seven genomes.
 - **For your own genomes**, start from a GFF3 and a FASTA each.
+
+| What it is  | File                                                                                                                                          |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grape       | [GCF_030704535.1_ASM3070453v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/030/704/535/GCF_030704535.1_ASM3070453v1/)                       |
+| Peach       | [GCF_000346465.2_Prunus_persica_NCBIv2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/346/465/GCF_000346465.2_Prunus_persica_NCBIv2/)     |
+| Cacao       | [GCF_000208745.1_Criollo_cocoa_genome_V2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/208/745/GCF_000208745.1_Criollo_cocoa_genome_V2/) |
+| Arabidopsis | [GCF_000001735.4_TAIR10.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/)                               |
+| Poplar      | [GCF_000002775.5_P.trichocarpa_v4.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/002/775/GCF_000002775.5_P.trichocarpa_v4.1/)           |
+| Tomato      | [GCF_036512215.1_SLM_r2.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/512/215/GCF_036512215.1_SLM_r2.1/)                               |
+| Citrus      | [GCF_000493195.1_Citrus_clementina_v1.0/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/493/195/GCF_000493195.1_Citrus_clementina_v1.0/)   |
+
+## Pair the genes and group them into blocks with jcvi {#producing-the-data}
 
 This downloads grape, peach and cacao, about 340 MB zipped:
 
@@ -79,25 +90,9 @@ cacao GCF_000208745.1
 EOF
 ```
 
-The other four genomes in the table are extra lanes
-[at the end](#each-genome-in-its-own-coordinates).
+MCScan needs the coding sequence of every gene and a BED of gene positions:
 
-| What it is  | File                                                                                                                                          |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Grape       | [GCF_030704535.1_ASM3070453v1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/030/704/535/GCF_030704535.1_ASM3070453v1/)                       |
-| Peach       | [GCF_000346465.2_Prunus_persica_NCBIv2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/346/465/GCF_000346465.2_Prunus_persica_NCBIv2/)     |
-| Cacao       | [GCF_000208745.1_Criollo_cocoa_genome_V2/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/208/745/GCF_000208745.1_Criollo_cocoa_genome_V2/) |
-| Arabidopsis | [GCF_000001735.4_TAIR10.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/)                               |
-| Poplar      | [GCF_000002775.5_P.trichocarpa_v4.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/002/775/GCF_000002775.5_P.trichocarpa_v4.1/)           |
-| Tomato      | [GCF_036512215.1_SLM_r2.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/512/215/GCF_036512215.1_SLM_r2.1/)                               |
-| Citrus      | [GCF_000493195.1_Citrus_clementina_v1.0/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/493/195/GCF_000493195.1_Citrus_clementina_v1.0/)   |
-
-## Pair the genes and group them into blocks with jcvi {#producing-the-data}
-
-MCScan needs the coding sequence of every gene and a BED of where each gene
-sits:
-
-<!-- from: scripts/build_grape_peach_cacao_synteny.sh -->
+<!-- from: scripts/build_grape_peach_cacao_synteny.sh omits: -v -->
 
 ```bash
 for sp in grape peach cacao; do
@@ -114,22 +109,23 @@ for sp in grape peach cacao; do
 done
 ```
 
-The outputs of MCScan hold gene ids and no coordinates, so JBrowse looks each id
-up in column 4 of a BED:
+MCScan's outputs hold gene ids and no coordinates, so JBrowse looks each id up
+in column 4 of the BED:
 
 ```text
 NC_081805.1	37288	41411	rna-XM_019221872.2	0	+
 NC_081805.1	53914	63050	rna-XM_010651756.3	0	+
 ```
 
-On an NCBI annotation, `--key=ID` is the one to use: with `--key=transcript_id`
-or `--key=Name`, jcvi writes placeholder ids such as `mrna_494685`, which match
-nothing. The ids must match byte for byte, and column 1 must name a sequence in
-the JBrowse assembly or in its alias table
-([gene id matching](/docs/config_guides/synteny_track#gene-ids-are-the-join-in-the-mcscan-adapters)).
+- **Column 4** must match the ids in MCScan's output byte for byte
+  ([gene id matching](/docs/config_guides/synteny_track#gene-ids-are-the-join-in-the-mcscan-adapters)).
+- **Column 1** must name a sequence in the JBrowse assembly or its alias table.
+- **On an NCBI annotation, use `--key=ID`.** With `--key=transcript_id` or
+  `--key=Name`, jcvi writes placeholder ids such as `mrna_494685`, which match
+  nothing.
 
-The next two commands write the gene pairs of grape and peach to
-`grape.peach.anchors`, and one line per block to `grape.peach.anchors.simple`:
+These commands write the gene pairs to `grape.peach.anchors`, and one line per
+block to `grape.peach.anchors.simple`:
 
 <!-- from: scripts/build_grape_peach_cacao_synteny.sh -->
 
@@ -153,10 +149,12 @@ beside it:
 ```
 
 We take each assembly and its RefSeq genes from the genome's hub on
-[genomes.jbrowse.org](https://genomes.jbrowse.org). The hub names the assembly
-by accession and its chromosomes `chr9` or `chrG3`, and its alias table matches
-the `NC_` names in the BEDs. An assembly loaded from the NCBI FASTA keeps the
-`NC_` names, so type those in a location box instead.
+[genomes.jbrowse.org](https://genomes.jbrowse.org), which names it by accession:
+
+- the hub calls chromosomes `chr9` or `chrG3`, and its alias table matches the
+  `NC_` names in the BEDs
+- an assembly loaded from the NCBI FASTA has only the `NC_` names, so type those
+  in a location box
 
 The track lists the genomes in the order of the anchor columns, grape first. The
 files load plain, or gzipped as here:
@@ -197,23 +195,23 @@ The blocks load the same way through `MCScanSimpleAnchorsAdapter`:
 
 ## Compare the pairs with the blocks
 
-Open **Add → Linear synteny view**, choose the gene-pair track and click
-**Launch**. Type `chr9:1-11,300,000` into the grape row's location box and
-`chrG3:2,150,000-7,300,000` into the peach row's. Then click the track selector
-button in the view header, pick **grape → peach**, and turn on the block track
-too.
+- open **Add → Linear synteny view**, choose the gene-pair track and click
+  **Launch**
+- type `chr9:1-11,300,000` into the grape row's location box and
+  `chrG3:2,150,000-7,300,000` into the peach row's
+- click the track selector button in the view header, pick **grape → peach**,
+  and turn on the block track too
 
 <Figure src="/img/mcscan_synteny/anchors_vs_simple.png" links="Gene pairs=mcscan_synteny/anchors,Blocks=mcscan_synteny/anchors_simple" caption="Grape chr9 against peach chrG3. Top: a ribbon per gene pair. Bottom: the blocks add a pale band behind each run of pairs." />
 
-The `.anchors` file marks its blocks too, so its gene pairs can be colored by
-block or filtered by block size
+The gene pairs can also be colored by block or filtered by block size
 ([block fields](/docs/config_guides/synteny_track#block-fields)).
 
 ## Find older copies in a dotplot
 
 In **Add → Dotplot view**, choose the gene-pair track and click **Launch**. Each
-gene pair is one point, and a block is a run of points. JBrowse orders the grape
-chromosomes to follow the peach ones.
+gene pair is one point, and JBrowse orders the grape chromosomes to follow the
+peach ones.
 
 <Figure caption="Peach (x) against grape (y). The main diagonal is each stretch's best match, and the shorter runs off it are older copies of the same stretch." src="/img/mcscan_synteny/dotplot.png" />
 
@@ -235,9 +233,8 @@ the best match:
 
 ## Join three genomes into one table
 
-For more than two genomes, MCScan writes a `.blocks` table with a row per grape
-gene and a column per genome. We pair each other genome with grape and join the
-results:
+For more than two genomes, we pair each one with grape and join the results into
+a `.blocks` table, with a row per grape gene and a column per genome:
 
 <!-- from: scripts/build_grape_peach_cacao_synteny.sh -->
 
@@ -308,29 +305,27 @@ ribbon by its cacao chromosome:
 
 <Figure caption="Peach, cacao and grape from one .blocks table, every ribbon colored by its cacao chromosome. Cacao chr3 (purple) runs mostly to one peach chromosome and to three in grape." src="/img/multiway_synteny/grape_peach_cacao.png" />
 
-Every row of the table starts from a grape gene, so JBrowse joins a peach gene
-to a cacao gene only where both pair with the same grape gene. A stack with
-grape in the middle, as in the figure at the top, draws only pairs from the
-table. To reach that figure:
+JBrowse joins a peach gene to a cacao gene only where both pair with the same
+grape gene. With grape in the middle, as in the figure at the top, every ribbon
+is a pair from the table. To reach that figure:
 
 - in **Add → Linear synteny view**, choose the blocks track, switch to
-  **Manual**, and set the rows to peach, grape and cacao. Click the arrow
-  between each two rows and check that it has the blocks track, since a changed
-  row resets it
+  **Manual**, and set the rows to peach, grape and cacao
+- click the arrow between each two rows and check that it has the blocks track,
+  since a changed row resets it
 - click **Launch**, and navigate the rows to `chrG7:18,565,100-18,700,100`,
   `chr11:787,000-914,000` and `chr9:3,898,700-4,003,700`
 - turn on each genome's **NCBI RefSeq - RefSeq All** track, with **Filter by →
   Genes → Only genes**
 - pick **Color by value → Syntenic depth** on the palette button, which counts
-  how many genes share each ortholog
+  how many genes share each ortholog, and turn on **Curved lines** under the
+  sliders button
 
 ## Draw one grape locus over six genomes {#each-genome-in-its-own-coordinates}
 
-The table in the hosted
-[config.json](https://jbrowse.org/demos/grape_peach_cacao/config.json) has four
-more columns, for poplar, citrus, arabidopsis and tomato. Opened on the same
-grape locus in a linear genome view, the track draws a lane for every column,
-each in the coordinates of its genome:
+The hosted table has four more columns, for poplar, citrus, arabidopsis and
+tomato. In a linear genome view of the same grape locus, the track draws a lane
+per column, each in the coordinates of its genome:
 
 ```json session config=https://jbrowse.org/demos/grape_peach_cacao/config.json
 {
@@ -372,22 +367,19 @@ each in the coordinates of its genome:
 
 <Figure caption="The grape locus over six genomes. A ribbon joins a gene to its ortholog in the next lane, blue where the two lanes run opposite ways." src="/img/multiway_synteny/lgv_track_lanes.png" />
 
-Each lane's gene models come from a gene track on that genome's assembly. The
-[multi-way synteny display guide](/docs/user_guides/multiway_synteny_display)
-covers the lane headers, the lane order and opening a stack from the lanes.
+Each lane's gene models come from a gene track on that genome's assembly
+([lane options](/docs/user_guides/multiway_synteny_display)).
 
 ## Reproduce it end to end
 
 [`build_grape_peach_cacao_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_grape_peach_cacao_synteny.sh)
-runs everything above:
+builds the hosted files for all seven genomes:
 
-- Download the genomes and annotations by accession, dropping organelle genes,
-  some of which gffread rejects.
+- Download the genomes and annotations, and drop the organelle genes.
 - Write a BED and a CDS file per genome, and pair each genome with grape.
-- Reduce the grape and peach pairs to blocks, and join every pairing into one
-  `grape.blocks`.
-- Write a `config.json` with each genome's hub assembly and gene track, the
-  three MCScan tracks and a session.
+- Write the grape and peach blocks, and join every pairing into `grape.blocks`.
+- Write a `config.json` with the hub assemblies and gene tracks, the three
+  MCScan tracks and a session.
 
 `LANE_ONLY_SPECIES` in the script lists the four extra lanes. A genome added
 there needs an NCBI accession with an annotation and a hub on
