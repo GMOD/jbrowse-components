@@ -280,8 +280,6 @@ their arcs, and drops the aggregate arcs:
 
 **Tools → Undo** (Ctrl+Z) returns the track to how it was before the preset.
 Each setting the preset changes can also be changed from its usual menu.
-[](/docs/tutorials/sv_multisamples) reads a complex 1000 Genomes call band by
-band.
 
 ### Read cloud
 
