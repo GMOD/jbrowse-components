@@ -468,6 +468,36 @@ describe('phage phiX174 NC_001422.1', () => {
   })
 })
 
+describe('hepatitis B NC_003977.2, whose pregenomic RNA is longer than its genome', () => {
+  const { features, sequence } = adapters('hbv_NC_003977.2.gb')
+  const refName = 'NC_003977.2'
+  const length = 3182
+  const pgRNA = (found: Feature[]) =>
+    found
+      .filter(f => f.get('product') === 'pgRNA')
+      .map(f => [f.get('start'), f.get('end')])
+
+  test('the pregenomic RNA is one feature, cut at the origin into two that overlap', async () => {
+    expect(pgRNA(await fetch(features, refName, 0, length, true))).toEqual([
+      [1819, 5114],
+    ])
+    expect(pgRNA(await fetch(features, refName, 0, length))).toEqual([
+      [0, 1932],
+      [1819, 3182],
+    ])
+  })
+
+  test('the polymerase, which crosses the origin, translates whole', async () => {
+    const gene = (await fetch(features, refName, 0, 10, true)).find(
+      f => f.get('type') === 'gene' && f.get('name') === 'P',
+    )!
+    expect([gene.get('start'), gene.get('end')]).toEqual([2308, 4807])
+    expect(await protein(sequence, refName, gene, length)).toBe(
+      fileTranslation('hbv_NC_003977.2.gb', 'gene', 'P'),
+    )
+  })
+})
+
 describe('Prokka on a SPAdes contig, its name run into the LOCUS length', () => {
   const { features, sequence } = adapters('prokka_spades_contig.gbk')
   const refName = 'NODE_3_length_3306_cov_210.987654'
