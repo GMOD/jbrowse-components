@@ -375,7 +375,7 @@ Each of these builds the input file and the track config end to end:
 - [](/docs/tutorials/tcga_cohort_cnv) - a thousand tumors, colored by the
   interval a numeric column falls in
 - [](/docs/tutorials/bxd_qtl) - strain genotype painting beside a QTL Manhattan
-  plot, sorted at the peak
+  plot, grouped by coat color
 - [](/docs/tutorials/analyze_trio) - IBD blocks and local ancestry per haplotype
 
 ## See also
