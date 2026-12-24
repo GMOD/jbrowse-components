@@ -40,7 +40,7 @@ import { autorun } from 'mobx'
 
 import MarkFacetChips from './components/MarkFacetChips.tsx'
 import { configSchemaFactory } from './configSchema.ts'
-import { findMarkHit } from './findMarkHit.ts'
+import { findMarkHit, hitLocString } from './findMarkHit.ts'
 import { markTransformStep } from './markTransformConfigSchema.ts'
 import { stateModelFactory } from './model.ts'
 import { defaultPlot } from './plotDefault.ts'
@@ -3510,6 +3510,87 @@ test("a pan's frames rebuild no key over a link", () => {
   expect(display.renderState.linkRegions).not.toEqual(before)
   expect(keys).toBe(1)
   stop()
+})
+
+// Each label's region and px, and what a hover of the curve there answers.
+function labelledCurves(display: LinearMarkDisplayModel) {
+  const { renderState } = display
+  const at = (region: number, bp: number) => {
+    const { anchorPx, anchorBp, signedPxPerBp } =
+      renderState.linkRegions[region]!
+    return anchorPx + (bp - anchorBp) * signedPxPerBp
+  }
+  const labels = placeTextMarks(
+    display.textMarkEntries,
+    display.rpcDataMap,
+    display.renderBlocks,
+    renderState,
+    { size: 11 },
+    'black',
+  ).map(l => [l.regionIndex, Math.round(l.x)])
+  const hover = (x: number) => {
+    const hits = Array.from({ length: renderState.canvasHeight }, (_, y) =>
+      findMarkHit(
+        x,
+        y,
+        display.renderBlocks,
+        display.rpcDataMap,
+        display.markList,
+        renderState,
+        display.host.displayedRegions,
+        (a, b) => a === b,
+      ),
+    ).filter(h => h !== undefined)
+    return [...new Set(hits.map(h => `${h.regionIndex} ${hitLocString(h)}`))]
+  }
+  return { at, labels, hover }
+}
+
+const COUNT = { mark: 'text', encoding: { text: 'cls' } }
+
+test('a stretch shown twice, the second flipped, draws, hovers, keys and labels its links in both', () => {
+  const { display, view, key } = classedLinks(
+    [REGION, { ...REGION, reversed: true }],
+    [{ x: 1000, x2: 4000, cls: 'red' }],
+    [COUNT],
+  )
+  const { at, labels, hover } = labelledCurves(display)
+  const mids = [at(0, 2500), at(1, 2500)]
+  expect(labels).toEqual(mids.map((x, i) => [i, Math.round(x)]))
+  expect(mids.map(hover)).toEqual([
+    ['0 ctgA:1,001..4,000'],
+    ['1 ctgA:1,001..4,000'],
+  ])
+  const { width } = view
+  for (const offsetPx of [0, width]) {
+    view.setNewView(REGION.end / width, offsetPx)
+    expect(view.visibleBlocks).toHaveLength(1)
+    expect(key()).toEqual(['red'])
+  }
+})
+
+test("a region overlapping another draws, hovers and labels a link from the one foot it holds, whatever the record's order", () => {
+  for (const [x, x2] of [
+    [1000, 5000],
+    [5000, 1000],
+  ] as const) {
+    const { display } = classedLinks(
+      [
+        { ...REGION, end: 6000 },
+        { ...REGION, start: 4000 },
+      ],
+      [{ x, x2, cls: 'red' }],
+      [COUNT],
+    )
+    const { at, labels, hover } = labelledCurves(display)
+    const whole = (at(0, 1000) + at(0, 5000)) / 2
+    const across = (at(0, 1000) + at(1, 5000)) / 2
+    expect(labels).toEqual([
+      [0, Math.round(whole)],
+      [1, Math.round(across)],
+    ])
+    expect(hover(at(1, 4800))).toEqual(['1 ctgA:1,001..5,000'])
+  }
 })
 
 test('a size scale unions its open end over the regions and keeps the pinned one', () => {

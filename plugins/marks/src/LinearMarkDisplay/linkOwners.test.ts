@@ -1,4 +1,8 @@
-import { LINK_ELSEWHERE, LINK_NO_REGION } from '@jbrowse/render-core/marks'
+import {
+  LINK_ELSEWHERE,
+  LINK_NO_REGION,
+  linkFeet,
+} from '@jbrowse/render-core/marks'
 
 import {
   createLinkOwners,
@@ -257,4 +261,180 @@ test("a far foot past its own region's edge stays on the track's assembly when a
   ).layers[0]!
   expect([...placed.x2Region!]).toEqual([0])
   expect(placed.x2CanonicalRefNames).toEqual(['chr1'])
+})
+
+type Stretch = [refName: string, start: number, end: number]
+type Joined = [ref: string, x: number, ref2: string, x2: number]
+
+// The curves a view of `stretches` draws, each its two feet as region:bp,
+// every region fetching the records that overlap it: one record a junction,
+// from its lower foot where both are on one contig, or one at each foot.
+function curvesOver(
+  stretches: Stretch[],
+  joined: Joined[],
+  records: 'one' | 'both' = 'one',
+) {
+  const regions = stretches.map(([refName, start, end]) => ({
+    refName,
+    start,
+    end,
+    assemblyName: 'volvox',
+  }))
+  const rows = joined.flatMap(([ref, x, ref2, x2]) => {
+    const to = ref === ref2 && records === 'one' ? x2 : x + 1
+    return [
+      { on: ref, from: x, to, x, x2, ref: ref2, region: 0 },
+      ...(records === 'both'
+        ? [{ on: ref2, from: x2, to: x2 + 1, x: x2, x2: x, ref, region: 0 }]
+        : []),
+    ]
+  })
+  const mates = mateRegionsOf(regions, () => true)
+  const mated = new Map(
+    regions.map((region, index) => {
+      const fetched = rows.filter(
+        r =>
+          r.on === region.refName && r.from < region.end && r.to > region.start,
+      )
+      return [
+        index,
+        withMateRegions(payload(fetched), mates, canonical, index),
+      ] as const
+    }),
+  )
+  const curves: string[] = []
+  for (const [index, data] of createLinkOwners()(mated, regions)) {
+    const { x, x2, x2Region, count } = data.layers[0]!
+    for (let i = 0; i < count; i++) {
+      const far = x2Region![i]!
+      if (far !== LINK_ELSEWHERE) {
+        curves.push(
+          [
+            `${index}:${x[i]}`,
+            `${far === LINK_NO_REGION ? '-' : far}:${x2[i]}`,
+          ]
+            .sort()
+            .join(' '),
+        )
+      }
+    }
+  }
+  return curves.sort()
+}
+
+test('a stretch shown twice draws its links in both, a pair by its two records or by one', () => {
+  const twice: Stretch[] = [
+    ['ctgA', 0, 1000],
+    ['ctgA', 0, 1000],
+  ]
+  for (const records of ['one', 'both'] as const) {
+    expect(curvesOver(twice, [['ctgA', 100, 'ctgA', 900]], records)).toEqual([
+      '0:100 0:900',
+      '1:100 1:900',
+    ])
+  }
+})
+
+test('overlapping regions each draw from the feet they hold, whichever foot the record starts at', () => {
+  const overlap: Stretch[] = [
+    ['ctgA', 0, 1000],
+    ['ctgA', 500, 1500],
+  ]
+  for (const records of ['one', 'both'] as const) {
+    const at = (x: number, x2: number) =>
+      curvesOver(overlap, [['ctgA', x, 'ctgA', x2]], records)
+    expect(at(600, 900)).toEqual(['0:600 0:900', '1:600 1:900'])
+    // each region's shared foot at 700, and the foot one region alone holds
+    expect(at(700, 1200)).toEqual(['0:700 1:1200', '1:1200 1:700'])
+    expect(at(300, 700)).toEqual(['0:300 0:700', '0:300 1:700'])
+    expect(at(100, 200)).toEqual(['0:100 0:200'])
+  }
+})
+
+test('a circular genome shown for more than one turn joins each foot to the nearest place its mate is shown', () => {
+  // an 8 kb circle from 5,000, once round and then its first 3 kb again
+  expect(
+    curvesOver(
+      [
+        ['ctgA', 5000, 8000],
+        ['ctgA', 0, 5000],
+        ['ctgA', 5000, 8000],
+      ],
+      [
+        ['ctgA', 100, 'ctgA', 6000],
+        ['ctgA', 5500, 'ctgA', 7500],
+      ],
+    ),
+  ).toEqual(['0:5500 0:7500', '0:6000 1:100', '1:100 2:6000', '2:5500 2:7500'])
+  expect(
+    curvesOver(
+      [
+        ['ctgA', 5000, 8000],
+        ['ctgA', 0, 5000],
+        ['ctgA', 5000, 8000],
+        ['ctgA', 0, 5000],
+      ],
+      [['ctgA', 100, 'ctgA', 6000]],
+    ),
+  ).toEqual(['0:6000 1:100', '1:100 2:6000', '2:6000 3:100'])
+})
+
+test('a contig shown on both sides of its mate draws from both', () => {
+  expect(
+    curvesOver(
+      [
+        ['ctgA', 0, 1000],
+        ['ctgB', 0, 1000],
+        ['ctgA', 0, 1000],
+      ],
+      [['ctgA', 100, 'ctgB', 900]],
+      'both',
+    ),
+  ).toEqual(['0:100 1:900', '1:900 2:100'])
+})
+
+test("a record whose near foot no region shows adds no second curve from off a region's edge", () => {
+  const half: Stretch[] = [
+    ['ctgA', 500, 1000],
+    ['ctgA', 500, 1000],
+  ]
+  expect(curvesOver(half, [['ctgA', 100, 'ctgA', 700]])).toEqual([
+    '0:100 0:700',
+  ])
+  // over three regions the middle one's copy holds neither foot
+  expect(
+    curvesOver(
+      [
+        ['ctgA', 0, 1000],
+        ['ctgA', 1000, 2000],
+        ['ctgA', 2000, 3000],
+      ],
+      [['ctgA', 500, 'ctgA', 2500]],
+    ),
+  ).toEqual(['0:500 2:2500'])
+})
+
+test('a record a region holds by its far foot alone turns to stand on it, its breakend feet with it', () => {
+  const regions = [
+    { ...A, start: 1000, end: 2000 },
+    { ...A, end: 1000 },
+  ]
+  const data = payload([
+    { x: 500, x2: 1500, ref: 'ctgA', region: 0 },
+    { x: 1200, x2: 1800, ref: 'ctgA', region: 0 },
+  ])
+  data.layers[0]!.feet = Uint8Array.of(linkFeet(1, -1), linkFeet(1, 0))
+  const { x, x2, x2Region, feet } = withMateRegions(
+    data,
+    mateRegionsOf(regions, () => true),
+    canonical,
+    0,
+  ).layers[0]!
+  expect([[...x], [...x2], [...x2Region!]]).toEqual([
+    [1500, 1200],
+    [500, 1800],
+    [1, 0],
+  ])
+  expect([...feet!]).toEqual([linkFeet(-1, 1), linkFeet(1, 0)])
+  expect([...data.layers[0]!.x]).toEqual([500, 1200])
 })

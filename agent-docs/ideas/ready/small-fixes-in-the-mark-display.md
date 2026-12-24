@@ -17,14 +17,6 @@ step's edges and keep the loaded span as asked, the way `windowPadBp` pads a
 line's, and test whole bins against the span read. Two such widths drawn at once
 are rare.
 
-## A stretch shown twice draws its links in the first region
-
-With `ctgA:0-1000` beside itself or `ctgA:500-1500`, `createLinkOwners`
-(`linkOwners.ts`) keys a curve by refName and bp, so the copy in the second
-region is dropped where a rect draws in both. Keying a foot by the region it
-places in also has to answer a record fetched into a region its near foot is
-outside of, which would then draw a curve from off that region's edge.
-
 ## A smoothed line breaks where its data does not
 
 Behind a `window` with `frame: [-1, 1]` and no `gapBp`, 77 of 499 segments of an

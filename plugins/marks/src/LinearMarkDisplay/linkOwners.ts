@@ -34,15 +34,42 @@ export function mateRegionsOf(
     .filter(r => onTrack(r.assemblyName))
 }
 
+// The region a foot at `pos` places through: the block's own where it holds the
+// foot, else the nearest to it that does, on the assembly of the first.
+function regionHolding(
+  onRef: readonly MateRegion[],
+  pos: number,
+  ownIndex: number,
+) {
+  let found: MateRegion | undefined
+  for (const r of onRef) {
+    if (pos >= r.start && pos < r.end) {
+      if (r.index === ownIndex) {
+        return r
+      }
+      if (
+        !found ||
+        (r.assemblyName === found.assemblyName &&
+          Math.abs(r.index - ownIndex) < Math.abs(found.index - ownIndex))
+      ) {
+        found = r
+      }
+    }
+  }
+  return found
+}
+
 /**
  * Each link layer's `x2Region`: the region the far foot places through, its
  * refName read through the assembly's aliases. The block's own region when it
- * holds the foot, else any displayed region that does, else the block's own
- * region when the foot is on its contig past its edge, else none. Beside it,
- * `x2CanonicalRefNames`, each far refName as a displayed region names it,
- * the block's own assembly's first, else read through the block's own
- * assembly. Once per fetch or region change, so a pan places through the
- * shader's table alone.
+ * holds the foot, else the nearest displayed region that does, else the
+ * block's own region when the foot is on its contig past its edge, else none.
+ * Beside it, `x2CanonicalRefNames`, each far refName as a displayed region
+ * names it, the block's own assembly's first, else read through the block's
+ * own assembly. A record the block holds by its far foot alone, its near one
+ * shown in another region, is turned to stand on the foot the block holds.
+ * Once per fetch or region change, so a pan places through the shader's table
+ * alone.
  */
 export function withMateRegions(
   data: MarkRegionData,
@@ -60,7 +87,11 @@ export function withMateRegions(
     }
   }
   const assemblies = [...new Set(regions.map(r => r.assemblyName))]
-  const ownAssembly = regions.find(r => r.index === ownIndex)?.assemblyName
+  const own = regions.find(r => r.index === ownIndex)
+  const ownAssembly = own?.assemblyName
+  const onOwnRef = own
+    ? byRef.get(own.refName)!.filter(r => r.assemblyName === ownAssembly)
+    : []
   return {
     ...data,
     layers: data.layers.map(layer => {
@@ -80,13 +111,31 @@ export function withMateRegions(
         return found
       })
       const x2Region = new Uint32Array(layer.count)
+      let turned: Pick<StoredLayer, 'x' | 'x2' | 'feet'> | undefined
       for (let i = 0; i < layer.count; i++) {
-        const pos = layer.x2[i]!
+        const near = layer.x[i]!
+        const far = layer.x2[i]!
         const onRef = candidates[x2Ref[i]!] ?? []
-        const holds = (r: MateRegion) => pos >= r.start && pos < r.end
-        const own = onRef.find(r => r.index === ownIndex)
-        const region = own && holds(own) ? own : (onRef.find(holds) ?? own)
-        x2Region[i] = region ? region.index : LINK_NO_REGION
+        const holder = regionHolding(onRef, far, ownIndex)
+        const region = holder ?? onRef.find(r => r.index === ownIndex)
+        const nearElsewhere =
+          own && holder === own && (near < own.start || near >= own.end)
+            ? regionHolding(onOwnRef, near, ownIndex)
+            : undefined
+        x2Region[i] = (nearElsewhere ?? region)?.index ?? LINK_NO_REGION
+        if (nearElsewhere) {
+          turned ??= {
+            x: layer.x.slice(),
+            x2: layer.x2.slice(),
+            feet: layer.feet?.slice(),
+          }
+          turned.x[i] = far
+          turned.x2[i] = near
+          if (turned.feet) {
+            const feet = turned.feet[i]!
+            turned.feet[i] = ((feet & 3) << 2) | (feet >> 2)
+          }
+        }
       }
       const x2CanonicalRefNames = x2RefNames.map((name, ref) => {
         const found = candidates[ref] ?? []
@@ -96,7 +145,7 @@ export function withMateRegions(
           (ownAssembly === undefined ? name : canonical(ownAssembly, name))
         )
       })
-      return { ...layer, x2Region, x2CanonicalRefNames }
+      return { ...layer, ...turned, x2Region, x2CanonicalRefNames }
     }),
   }
 }
@@ -140,13 +189,41 @@ function linkKeys(
   return keys
 }
 
+// The two regions a copy's feet stand in, one number whichever foot is its
+// near one, or OFF_REGION where its own region does not hold the near foot.
+// Beside the feet's key the pair is enough: a foot stands in its mate's region
+// wherever that holds it, so no two copies hold the pair crosswise.
+const OFF_REGION = -1
+
+function placeOf(
+  layer: StoredLayer,
+  i: number,
+  index: number,
+  { start, end }: OwnerRegion,
+) {
+  const x = layer.x[i]!
+  const far = layer.x2Region![i]!
+  return x >= start && x < end
+    ? Math.min(index, far) * 2 ** 32 + Math.max(index, far)
+    : OFF_REGION
+}
+
+/** The copy of a curve drawn at one place its feet are shown. */
+interface DrawnCopy {
+  place: number
+  index: number
+  i: number
+}
+
 /**
- * Each link drawn once over the loaded regions. The copies of one curve — a
- * pair whose two ends both have records, or one record fetched into two
- * regions — share their two feet, unordered, and their row, and all but one
- * are set to
- * {@link LINK_ELSEWHERE}: the first in the lowest region holding its own
- * foot, else in the lowest region. The feet read through the assembly's
+ * Each link drawn once per place its feet are shown over the loaded regions.
+ * The copies of one curve share their two feet, unordered, and their row: a
+ * pair whose two ends both have records, one record fetched into two regions,
+ * or a stretch the view shows twice. Of the copies whose feet stand in the
+ * same two regions the lowest region's first draws, and the rest are set to
+ * {@link LINK_ELSEWHERE}. A copy whose near foot its own region does not hold,
+ * which would rise from off that region's edge, draws only where no other copy
+ * does, from the lowest region. The feet read through the assembly's
  * aliases, so a pair whose ALT spells its own CHROM another way, which the
  * worker's mate step cannot fold, folds here inside one region as it does
  * across two. A region whose hidden set did not move keeps its payload, so a
@@ -177,12 +254,8 @@ export function createLinkOwners() {
     if (last?.regions !== regions) {
       keyed = new WeakMap()
     }
-    const n = regions.length
     const keysOf = new Map<number, (string[] | undefined)[]>()
-    const ownerOf = new Map<
-      string,
-      { rank: number; index: number; i: number }
-    >()
+    const copiesOf = new Map<string, DrawnCopy[]>()
     for (const [index, data] of mated) {
       const region = regions[index]
       if (!region) {
@@ -196,13 +269,16 @@ export function createLinkOwners() {
         const layer = data.layers[li]!
         if (keys) {
           for (let i = 0; i < keys.length; i++) {
-            const x = layer.x[i]!
-            const holds = x >= region.start && x < region.end
-            const rank = holds ? index : index + n
-            const key = keys[i]!
-            const had = ownerOf.get(key)
-            if (had === undefined || rank < had.rank) {
-              ownerOf.set(key, { rank, index, i })
+            const place = placeOf(layer, i, index, region)
+            const copies = copiesOf.get(keys[i]!)
+            const had = copies?.find(c => c.place === place)
+            if (!copies) {
+              copiesOf.set(keys[i]!, [{ place, index, i }])
+            } else if (!had) {
+              copies.push({ place, index, i })
+            } else if (index < had.index) {
+              had.index = index
+              had.i = i
             }
           }
         }
@@ -212,16 +288,24 @@ export function createLinkOwners() {
     const out = new Map<number, MarkRegionData>()
     for (const [index, data] of mated) {
       const perLayer = keysOf.get(index)
-      if (!perLayer) {
+      const region = regions[index]
+      if (!perLayer || !region) {
         out.set(index, data)
         continue
       }
-      const hidden = perLayer.map(keys => {
+      const hidden = perLayer.map((keys, li) => {
+        const layer = data.layers[li]!
         const list: number[] = []
         if (keys) {
           for (let i = 0; i < keys.length; i++) {
-            const owner = ownerOf.get(keys[i]!)!
-            if (owner.index !== index || owner.i !== i) {
+            const place = placeOf(layer, i, index, region)
+            const copies = copiesOf.get(keys[i]!)!
+            const drawn = copies.find(c => c.place === place)!
+            if (
+              drawn.index !== index ||
+              drawn.i !== i ||
+              (place === OFF_REGION && copies.length > 1)
+            ) {
               list.push(i)
             }
           }

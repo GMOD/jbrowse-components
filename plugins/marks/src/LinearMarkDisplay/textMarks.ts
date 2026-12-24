@@ -164,8 +164,9 @@ const curvesByLabels = new WeakMap<
 >()
 
 // For each label, the instance of `link` on the same two feet in the same row,
-// the one this payload draws where a copy is drawn elsewhere, or NO_CURVE. Kept
-// per pair of layers, which a fetch replaces, so a pan builds nothing.
+// the one this payload draws where a copy is drawn elsewhere, or NO_CURVE. A
+// link may hold its feet the other way round (`withMateRegions`). Kept per pair
+// of layers, which a fetch replaces, so a pan builds nothing.
 function curvesUnder(labels: StoredLayer, link: StoredLayer) {
   const byLink =
     curvesByLabels.get(labels) ?? new WeakMap<StoredLayer, Int32Array>()
@@ -180,13 +181,16 @@ function curvesUnder(labels: StoredLayer, link: StoredLayer) {
         byFeet.set(key, i)
       }
     }
-    curves = Int32Array.from(
-      { length: labels.count },
-      (_, i) =>
-        byFeet.get(
-          footKey(labels.x[i]!, labels.x2[i]!, labels.row?.[i] ?? 0),
-        ) ?? NO_CURVE,
-    )
+    curves = Int32Array.from({ length: labels.count }, (_, i) => {
+      const x = labels.x[i]!
+      const x2 = labels.x2[i]!
+      const row = labels.row?.[i] ?? 0
+      return (
+        byFeet.get(footKey(x, x2, row)) ??
+        byFeet.get(footKey(x2, x, row)) ??
+        NO_CURVE
+      )
+    })
     byLink.set(link, curves)
   }
   return curves
