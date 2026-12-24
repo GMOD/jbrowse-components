@@ -1,5 +1,21 @@
 import { fetchSeq } from '../../../util/fetchSeq.ts'
-import { createStatusFanOut, groupBy, max, min } from '../../../util/index.ts'
+import {
+  SimpleFeature,
+  createStatusFanOut,
+  groupBy,
+  isGeneLikeType,
+  isGeneRowType,
+  max,
+  min,
+} from '../../../util/index.ts'
+import {
+  codingRows,
+  getSubfeatures,
+  isCDS,
+  isExon,
+  transcribedSpans,
+} from '../../../util/transcriptGeometry.ts'
+import { isTransSpliced } from '../../../util/translateTranscript.ts'
 import { coreFeatureFields, formatAttributeValue } from './util.ts'
 
 import type {
@@ -487,6 +503,38 @@ function formatCDS({
   ]
 }
 
+// The exons of a transcript whose file names its CDS and UTRs and no exons, as
+// BED12 does, open where the transcript is. A gene holding CDS rows itself is
+// not one, and a trans-spliced transcript's rows are not in its order.
+function impliedExons(feature: Feature) {
+  const type = feature.get('type')
+  if (
+    !isGeneLikeType(type) ||
+    isGeneRowType(type) ||
+    !getSubfeatures(feature).some(isCDS) ||
+    isTransSpliced(feature)
+  ) {
+    return []
+  }
+  const spans = transcribedSpans(feature)
+  return spans.map(
+    ([start, end], i) =>
+      new SimpleFeature({
+        id: `${feature.id()}-exon-${i}`,
+        data: {
+          refName: feature.get('refName'),
+          strand: feature.get('strand'),
+          type: 'exon',
+          start,
+          end,
+          start_range: i === 0 ? feature.get('start_range') : undefined,
+          end_range:
+            i === spans.length - 1 ? feature.get('end_range') : undefined,
+        },
+      }),
+  )
+}
+
 export function formatFeatWithSubfeatures({
   feature,
   minPos,
@@ -503,11 +551,12 @@ export function formatFeatWithSubfeatures({
   parentLocusTag?: string
 }): string {
   const frame = { minPos, circularLength, genomeLength }
-  const subfeatures = feature.get('subfeatures') ?? []
+  const subfeatures = getSubfeatures(feature)
   const strand = feature.get('strand') ?? 0
   const type = feature.get('type')
   const key = insdcFeatureKey(`${type}`)
-  const exons = subfeatures.filter(f => f.get('type') === 'exon')
+  const exonRows = subfeatures.filter(isExon)
+  const exons = exonRows.length > 0 ? exonRows : impliedExons(feature)
   const pieces = subfeatures.filter(
     f => f.get('type') === type && !f.get('subfeatures')?.length,
   )
@@ -542,11 +591,12 @@ export function formatFeatWithSubfeatures({
     writesSegmentsAsGiven(feature, segments),
   )
 
-  const cds = subfeatures.filter(
-    f => f.get('type') === 'CDS' && !f.get('subfeatures')?.length,
-  )
+  const cds = codingRows(feature).filter(f => getSubfeatures(f).length === 0)
   const sansCDS = subfeatures.filter(
-    f => !cds.includes(f) && f.get('type') !== 'exon' && !pieces.includes(f),
+    f =>
+      !(isCDS(f) && getSubfeatures(f).length === 0) &&
+      !isExon(f) &&
+      !pieces.includes(f),
   )
   const ownCDS = key === 'CDS' && cds.length > 0
   const primary = ownCDS

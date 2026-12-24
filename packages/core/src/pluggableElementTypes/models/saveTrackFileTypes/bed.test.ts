@@ -230,6 +230,116 @@ describe('BED export', () => {
     ])
   })
 
+  it.each([1, -1])(
+    'writes a transcript of CDS and UTR rows and no exons as the blocks it was read from (strand %i)',
+    strand => {
+      const [left, right] =
+        strand === 1
+          ? ['five_prime_UTR', 'three_prime_UTR']
+          : ['three_prime_UTR', 'five_prime_UTR']
+      const f = createFeature({
+        id: 'tx',
+        refName: 'chr1',
+        start: 100,
+        end: 900,
+        type: 'mRNA',
+        strand,
+        subfeatures: [
+          { start: 100, end: 150, type: left },
+          { start: 200, end: 220, type: left },
+          { start: 220, end: 300, type: 'CDS' },
+          { start: 400, end: 450, type: 'CDS' },
+          { start: 450, end: 500, type: right },
+          { start: 800, end: 900, type: right },
+        ],
+      })
+      const [row] = rows(stringifyBED({ features: [f] }))
+      expect([...row!.slice(1, 3), ...row!.slice(6)]).toEqual([
+        '100',
+        '900',
+        '220',
+        '450',
+        '0',
+        '4',
+        '50,100,100,100,',
+        '0,100,300,700,',
+      ])
+    },
+  )
+
+  it('fills the ends of a transcript of CDS rows alone from its bounds', () => {
+    const f = createFeature({
+      id: 'tx',
+      refName: 'chr1',
+      start: 50,
+      end: 500,
+      type: 'mRNA',
+      subfeatures: [
+        { start: 100, end: 200, type: 'CDS' },
+        { start: 300, end: 400, type: 'CDS' },
+      ],
+    })
+    const [row] = rows(stringifyBED({ features: [f] }))
+    expect([...row!.slice(1, 3), ...row!.slice(6)]).toEqual([
+      '50',
+      '500',
+      '100',
+      '400',
+      '0',
+      '2',
+      '150,200,',
+      '0,250,',
+    ])
+  })
+
+  describe("a GTF's stop codon, outside its CDS, is in the thick range", () => {
+    const thick = (
+      strand: number,
+      subfeatures: { type: string; start: number; end: number }[],
+    ) =>
+      rows(
+        stringifyBED({
+          features: [
+            createFeature({
+              id: 'tx',
+              refName: 'chr1',
+              start: 0,
+              end: 300,
+              type: 'transcript',
+              strand,
+              subfeatures: subfeatures.map(s =>
+                strand === 1
+                  ? s
+                  : { ...s, start: 300 - s.end, end: 300 - s.start },
+              ),
+            }),
+          ],
+        }),
+      )[0]!.slice(6, 8)
+    const exons = [
+      { type: 'exon', start: 0, end: 100 },
+      { type: 'exon', start: 200, end: 300 },
+    ]
+    const whole = [
+      { type: 'CDS', start: 60, end: 100 },
+      { type: 'CDS', start: 200, end: 230 },
+      { type: 'stop_codon', start: 230, end: 233 },
+    ]
+    const split = [
+      { type: 'CDS', start: 60, end: 98 },
+      { type: 'stop_codon', start: 98, end: 100 },
+      { type: 'stop_codon', start: 200, end: 201 },
+    ]
+    it.each([
+      ['with exons', [...exons, ...whole], 233],
+      ['with no exons', whole, 233],
+      ['split over an intron', [...exons, ...split], 201],
+    ])('%s', (_name, subfeatures, end) => {
+      expect(thick(1, subfeatures)).toEqual(['60', `${end}`])
+      expect(thick(-1, subfeatures)).toEqual([`${300 - end}`, '240'])
+    })
+  })
+
   it('writes one spliced protein beside a transcript as a row of its own, with its intron', () => {
     const cds = (id: string, start: number, end: number, more = {}) => ({
       id,

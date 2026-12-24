@@ -1,3 +1,10 @@
+import {
+  codingBounds,
+  getSubfeatures,
+  isCDS,
+  spanOf,
+  transcribedSpans,
+} from '../../../util/transcriptGeometry.ts'
 import { formatStrand } from './util.ts'
 
 import type { Feature } from '@jbrowse/core/util'
@@ -24,19 +31,8 @@ function formatName(name: unknown) {
   return str ? str.replaceAll(/\s+/g, '_') : '.'
 }
 
-function extent(feats: Feature[]) {
-  return {
-    start: Math.min(...feats.map(f => f.get('start'))),
-    end: Math.max(...feats.map(f => f.get('end'))),
-  }
-}
-
-// The children that are a row's blocks: a transcript's exons, a BED12 row's
-// parsed `block`s and a match's aligned `match_part`s.
-const SEGMENT_TYPES = new Set(['exon', 'block', 'match_part'])
-
 function cdsChildren(feature: Feature) {
-  return (feature.get('subfeatures') ?? []).filter(f => f.get('type') === 'CDS')
+  return getSubfeatures(feature).filter(isCDS)
 }
 
 // A gene arrives as gene -> mRNA -> exon/CDS, and BED has one line per
@@ -46,7 +42,7 @@ function cdsChildren(feature: Feature) {
 // feature with no such children is its own single block, which is what a flat
 // BED/bigBed feature already was.
 function collectRows(feature: Feature): BedRow[] {
-  const subfeatures = feature.get('subfeatures') ?? []
+  const subfeatures = getSubfeatures(feature)
   const cdsRows = cdsChildren(feature)
   const coding = subfeatures.filter(
     f => cdsRows.includes(f) || cdsChildren(f).length > 0,
@@ -57,25 +53,22 @@ function collectRows(feature: Feature): BedRow[] {
       .flatMap(f => collectRows(f))
   }
 
-  const exons = subfeatures.filter(f => SEGMENT_TYPES.has(f.get('type') ?? ''))
-  const cds =
-    cdsRows.length === 0 && feature.get('type') === 'CDS' ? [feature] : cdsRows
-
-  if (exons.length === 0 && cds.length === 0 && subfeatures.length > 0) {
+  // a CDS's rows are its reading frames, which a -1 frameshift overlaps
+  const parts = isCDS(feature) ? cdsRows.map(spanOf) : transcribedSpans(feature)
+  if (parts.length === 0 && !isCDS(feature) && subfeatures.length > 0) {
     return subfeatures.flatMap(f => collectRows(f))
   }
 
-  const segments = exons.length > 0 ? exons : cds
-  const spans = (segments.length > 0 ? segments : [feature])
-    .map(f => ({ start: f.get('start'), end: f.get('end') }))
-    .sort((a, b) => a.start - b.start)
+  const spans = (parts.length > 0 ? parts : [spanOf(feature)]).sort(
+    (a, b) => a[0] - b[0],
+  )
 
   // BED blocks may not overlap, as the two frames of a -1 frameshift do
-  const blocks: typeof spans = []
-  for (const span of spans) {
-    const from = Math.max(span.start, blocks.at(-1)?.end ?? span.start)
-    if (blocks.length === 0 || from < span.end) {
-      blocks.push({ start: from, end: span.end })
+  const blocks: BedRow['blocks'] = []
+  for (const [spanStart, spanEnd] of spans) {
+    const from = Math.max(spanStart, blocks.at(-1)?.end ?? spanStart)
+    if (blocks.length === 0 || from < spanEnd) {
+      blocks.push({ start: from, end: spanEnd })
     }
   }
 
@@ -84,15 +77,9 @@ function collectRows(feature: Feature): BedRow[] {
   const start = blocks[0]!.start
   const end = blocks.at(-1)!.end
 
-  // the CDS extent is the thick part; a non-coding row marks that with an empty
+  // the coding part is the thick one; a non-coding row marks that with an empty
   // thick range at chromStart, per the spec
-  const cdsExtent = cds.length > 0 ? extent(cds) : undefined
-  const thick = cdsExtent
-    ? {
-        start: Math.max(start, cdsExtent.start),
-        end: Math.min(end, cdsExtent.end),
-      }
-    : { start, end: start }
+  const thick = codingBounds(feature)
 
   return [
     {
@@ -106,8 +93,8 @@ function collectRows(feature: Feature): BedRow[] {
       // choice for a feature with no score
       score: feature.get('score') ?? 0,
       strand: feature.get('strand') ?? 0,
-      thickStart: thick.start,
-      thickEnd: thick.end,
+      thickStart: thick ? Math.max(start, thick[0]) : start,
+      thickEnd: thick ? Math.min(end, thick[1]) : start,
       blocks,
     },
   ]

@@ -627,7 +627,7 @@ describe('formatFeatWithSubfeatures', () => {
     })
     const result = formatFeatWithSubfeatures({ feature: f, minPos: 0 })
     expect(result).toContain('gene            1..1000')
-    expect(result).toContain('mRNA            1..1000')
+    expect(result).toContain('mRNA            join(1..400,601..1000)')
     expect(result).toContain('CDS             join(101..400,601..900)')
     expect(result).toContain("5'UTR           1..100")
     expect(result).toContain("3'UTR           901..1000")
@@ -1116,6 +1116,122 @@ describe('GenBank CDS reading frame', () => {
     expect(
       formatFeatWithSubfeatures({ feature: mrna(-1), minPos: 0 }),
     ).toContain('/codon_start=3')
+  })
+})
+
+describe('GenBank locations of a transcript', () => {
+  type Row = [type: string, start: number, end: number]
+  const locations = (
+    rows: Row[],
+    { strand = 1, circularLength, ...more }: Record<string, any> = {},
+  ) =>
+    formatFeatWithSubfeatures({
+      feature: createFeature({
+        id: 'tx',
+        refName: 'chr1',
+        type: 'mRNA',
+        start: 0,
+        end: 300,
+        strand,
+        subfeatures: rows.map(([type, start, end]) => ({ type, start, end })),
+        ...more,
+      }),
+      minPos: 0,
+      circularLength,
+      genomeLength: circularLength,
+    })
+      .split('\n')
+      .filter(line => /^ {5}(mRNA|CDS|gene) /.test(line))
+      .map(line => line.trim().split(/\s+/))
+
+  const bed12: Row[] = [
+    ['five_prime_UTR', 0, 20],
+    ['five_prime_UTR', 50, 60],
+    ['CDS', 60, 100],
+    ['CDS', 200, 230],
+    ['three_prime_UTR', 230, 300],
+  ]
+
+  it('joins the exons a transcript of CDS and UTR rows implies', () => {
+    expect(locations(bed12)).toEqual([
+      ['mRNA', 'join(1..20,51..100,201..300)'],
+      ['CDS', 'join(61..100,201..230)'],
+    ])
+    expect(locations(bed12, { strand: -1 })).toEqual([
+      ['mRNA', 'complement(join(1..20,51..100,201..300))'],
+      ['CDS', 'complement(join(61..100,201..230))'],
+    ])
+  })
+
+  it('keeps the open ends of one marked partial', () => {
+    expect(
+      locations(bed12, { start_range: '.,1', end_range: '300,.' })[0],
+    ).toEqual(['mRNA', 'join(<1..20,51..100,201..>300)'])
+  })
+
+  it('carries one across a circular origin', () => {
+    expect(locations(bed12, { circularLength: 220 })).toEqual([
+      ['mRNA', 'join(1..20,51..100,201..220,1..80)'],
+      ['CDS', 'join(61..100,201..220,1..10)'],
+    ])
+  })
+
+  it('leaves a gene holding CDS rows and no transcript one span', () => {
+    expect(
+      locations(
+        [
+          ['CDS', 60, 100],
+          ['CDS', 200, 230],
+        ],
+        { type: 'gene' },
+      ),
+    ).toEqual([
+      ['gene', '1..300'],
+      ['CDS', 'join(61..100,201..230)'],
+    ])
+  })
+
+  it("counts a GTF's stop codon as coding", () => {
+    const exons: Row[] = [
+      ['exon', 0, 100],
+      ['exon', 200, 300],
+    ]
+    expect(
+      locations([
+        ...exons,
+        ['CDS', 60, 100],
+        ['CDS', 200, 230],
+        ['stop_codon', 230, 233],
+      ])[1],
+    ).toEqual(['CDS', 'join(61..100,201..233)'])
+    expect(
+      locations(
+        [...exons, ['CDS', 200, 230], ['CDS', 63, 100], ['stop_codon', 60, 63]],
+        { strand: -1 },
+      )[1],
+    ).toEqual(['CDS', 'complement(join(61..100,201..230))'])
+    expect(
+      locations([
+        ...exons,
+        ['CDS', 60, 98],
+        ['stop_codon', 98, 100],
+        ['stop_codon', 200, 201],
+      ])[1],
+    ).toEqual(['CDS', 'join(61..100,201..201)'])
+  })
+
+  it('keeps the two frames of a -1 frameshift apart in the CDS and joined in the mRNA', () => {
+    expect(
+      locations([
+        ['five_prime_UTR', 0, 20],
+        ['CDS', 20, 155],
+        ['CDS', 154, 280],
+        ['three_prime_UTR', 280, 300],
+      ]),
+    ).toEqual([
+      ['mRNA', '1..300'],
+      ['CDS', 'join(21..155,155..280)'],
+    ])
   })
 })
 
