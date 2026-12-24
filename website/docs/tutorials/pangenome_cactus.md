@@ -340,9 +340,10 @@ draws the part in view from an index by position on K12:
 gfa-to-tabix build mc/ecoli.gfa.gz -o ecoli_cactus --reference K12 --tier 1000
 ```
 
-- `walksUri` and `coarse` take the two files without their endings. A relative
-  `walksUri` is read from the folder of JBrowse's `index.html`, not from
-  `config.json`.
+- `walksUri` and `coarse` take the two files without their endings. `walksUri`
+  must be a full address. For files beside `config.json`, replace it with
+  `"walksLocation": { "uri": "ecoli_cactus.K12.walks.gz" }` and
+  `"walksIndex": { "uri": "ecoli_cactus.K12.walks.gz.idx" }`.
 - `assemblyNameToPanSN` gives K12's name in the graph, where Cactus numbers its
   haplotype 0.
 - `nodes` paints K12's sequence light and the rest dark, and `genes` colors the

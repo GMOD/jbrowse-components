@@ -349,7 +349,8 @@ cat > segments_track.json <<JSON
   "assemblyNames": ["$REF"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "ecoli_cactus.$REF",
+    "walksLocation": { "uri": "ecoli_cactus.$REF.walks.gz" },
+    "walksIndex": { "uri": "ecoli_cactus.$REF.walks.gz.idx" },
     "coarse": { "uri": "ecoli_cactus.fold1000", "format": 2, "foldBelowBp": 1000 },
     "assemblyNameToPanSN": { "$REF": "$REF#0" }
   },
