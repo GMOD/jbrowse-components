@@ -11,27 +11,23 @@ tutorial_subcategory: Building a graph
 ---
 
 A pangenome graph file (GFA) holds the sequence of many genomes as segments and
-the links between them. `gfa-to-tabix` places it on a reference genome, where it
-shows which places differ between the genomes and which genome has which
-version. Below is a graph of 27 _Arabidopsis thaliana_ assemblies at the disease
-resistance gene _RPS5_, which about half of them lack.
+the links between them. Placed on a reference genome, it shows where the genomes
+differ and which genome has which version. Below are 27 _Arabidopsis thaliana_
+assemblies at the disease resistance gene _RPS5_, which about half of them lack.
 
 <Figure caption="Three tracks at RPS5, in red. The bubbles are the places where the graph's genomes differ, each with its shortest and longest version, and the rows give each accession's allele at every bubble." src="/img/pangenome/prepare_graph_rps5.png" />
 
-The bubbles come from the graph file, and the rows from the assemblies
-[mapped back onto it](#which-haplotypes-walk-each-segment). A graph of many
-genomes is too large to load whole, so the tool cuts it into indexed files that
-JBrowse reads one window at a time, from a whole chromosome down to single
-nodes. We run it on HPRC release 2's human graph, with _E. coli_ and
-_Arabidopsis_ graphs for the steps whose input the human graph lacks. We:
+A graph of many genomes is too large to load whole. `gfa-to-tabix` cuts it into
+indexed files that JBrowse reads one window at a time. The examples use HPRC
+release 2's human graph, with _E. coli_ and _Arabidopsis_ graphs where a step
+needs input the human graph lacks. We:
 
 - install the GraphGenomeView plugin
-- index the haplotypes' walks and load them as a graph track with one lane per
-  haplotype, with the gene tracks the graph and the lanes draw genes from
+- index the haplotypes' walks, and load them as a graph and as one lane per
+  haplotype, with genes
 - convert the walks to PAF for a linear synteny view
-- index the bubbles and the whole-chromosome tier with `gfa-to-tabix build`, and
-  add them to the graph track
-- add the tracks that show which haplotypes pass through each segment
+- index the bubbles and a coarse tier for whole-chromosome views
+- show which haplotypes pass through each segment
 
 :::caution Experimental
 
@@ -71,8 +67,8 @@ npm install -g @jbrowse/cli@next
 ## Download the data
 
 The input is [HPRC release 2](https://doi.org/10.64898/2026.07.21.739710)'s
-Minigraph-Cactus graphs. The walk files come from the base-level GFAs, and
-`gfa-to-tabix build` reads the rGFA, all as local files:
+Minigraph-Cactus graphs. The walk files come from the base-level GFAs, and the
+bubbles and the coarse tier from the rGFA:
 
 ```bash
 B=https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38
@@ -96,18 +92,22 @@ wget -c $C.gfa.gz
 
 ## If you have no graph yet {#which-graph-builder}
 
-This page starts from a finished graph. To build one from your own assemblies,
-pick a builder in [](/docs/tutorials/pangenome_cactus#which-graph-builder) and
-follow its page, which makes these tracks too.
+To build a graph from your own assemblies, pick a builder in
+[](/docs/tutorials/pangenome_cactus#which-graph-builder) and follow its page,
+which makes these tracks too.
 
 ## Install the GraphGenomeView plugin
 
-Install GraphGenomeView, which needs JBrowse 5, from the plugin store, at
-**Tools → Plugin store** in JBrowse Web or **Global plugins...** on the JBrowse
-Desktop start screen ([](/docs/user_guides/plugin_store)). A config with graph
-tracks names it with the `plugins` entry below, in which `storePlugin` picks the
-build for the JBrowse reading the config, and `esmUrl` is the fallback when the
-store cannot be read ([configuring plugins](/docs/config_guides/plugins)).
+GraphGenomeView needs JBrowse 5. Install it from the
+[plugin store](/docs/user_guides/plugin_store):
+
+- **JBrowse Web:** **Tools → Plugin store**
+- **JBrowse Desktop:** **Global plugins...** on the start screen
+
+A config with graph tracks loads the plugin with the entry below. `storePlugin`
+picks the build for the JBrowse reading the config, and `esmUrl` is the fallback
+when the store cannot be read
+([configuring plugins](/docs/config_guides/plugins)).
 
 <!-- BEGIN GENERATED GRAPH_PLUGIN_CONFIG -->
 
@@ -130,28 +130,22 @@ store cannot be read ([configuring plugins](/docs/config_guides/plugins)).
 Without a Rust toolchain, take a Linux or macOS `gfa-to-tabix` binary from its
 [releases](https://github.com/GMOD/gfa-to-tabix/releases).
 
-The sections that apply depend on the file you have:
+Your file decides which sections apply:
 
-- **A base-level GFA with W lines** gives the walk files below, for the graph
-  track and haplotype lanes, and [whole-genome synteny](#walks-as-paf).
-- **A GBZ** converts to that GFA with `vg convert -f`.
-- **An rGFA**, from minigraph, gives walk files once its assemblies are mapped
-  back onto it, as
-  [the C. elegans page](/docs/tutorials/pangenome_celegans#make-the-walk-file)
-  does, and [`build`](#what-your-graph-can-produce) gives the bubbles and the
-  coarse tier, and with the assemblies,
-  [each haplotype's allele at every bubble](#which-haplotypes-walk-each-segment).
-- **A plain GFA** gives the same `build` tracks from a snarl VCF, and
-  [the haplotypes on each segment](#which-haplotypes-walk-each-segment) from its
-  paths.
+| Your file                                             | What it gives                                                                                                                                                |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Base-level GFA with W lines                           | the walk files below, and [whole-genome synteny](#walks-as-paf)                                                                                              |
+| GBZ                                                   | the same, from the GFA that `vg convert -f graph.gbz` writes                                                                                                 |
+| rGFA, from minigraph                                  | [bubbles and the coarse tier](#what-your-graph-can-produce)                                                                                                  |
+| rGFA and its assemblies                               | also [each haplotype's allele at every bubble](#which-haplotypes-walk-each-segment), and [walk files](/docs/tutorials/pangenome_celegans#make-the-walk-file) |
+| Plain GFA with paths, and a snarl VCF for the bubbles | [the `build` tracks](#what-your-graph-can-produce), and [the haplotypes on each segment](#which-haplotypes-walk-each-segment)                                |
 
 A **walk** is one haplotype's route through the graph. `gfa-to-tabix --walks`
-writes every walk to one file per reference, cut into pieces by position on the
-reference, so JBrowse reads the pieces in view. A haplotype that skips a
-deletion is found from inside the deletion too.
+writes every walk to one file per reference, cut into pieces by position, so
+JBrowse reads the pieces in view. A haplotype that skips a deletion is found
+from inside the deletion too.
 
-The base-level GFA holds each walk as a W line. Index the GRCh38 graph against
-GRCh38:[^walks-cost]
+Index the GRCh38 graph against GRCh38:[^walks-cost]
 
 ```bash
 # --refs: the reference sample whose coordinates the walk file is in
@@ -159,31 +153,30 @@ gfa-to-tabix hprc-v2.1-mc-grch38.gfa.gz --walks --refs GRCh38 \
   -o hprc-v2.1-mc-grch38
 ```
 
-Index a track on T2T-CHM13 from the CHM13-built graph, whose reference passes no
+For a track on T2T-CHM13, index the CHM13-built graph. Its reference passes no
 node twice, so every step is placed exactly:
 
 ```bash
 gfa-to-tabix hprc-v2.1-mc-chm13.gfa.gz --walks --refs CHM13 -o hprc-v2.1-mc-chm13
 ```
 
-`vg convert -f graph.gbz` writes the same GFA for a graph published only as a
-GBZ.
-
-The tool writes two files for each sample in `--refs`,
-`<prefix>.<sample>.walks.gz` and its index, `<prefix>.<sample>.walks.gz.idx`.
-`gzip -dc` prints a walk file as text, and
+Each sample in `--refs` gets two files, `<prefix>.<sample>.walks.gz` and its
+index, `<prefix>.<sample>.walks.gz.idx`. `gzip -dc` prints a walk file as text,
+whose rows
 [the format's page](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/walks-format.md)
-explains its rows.
+explains.
 
-A track's `walksUri` names one reference's walk file by its prefix,
-`<prefix>.<sample>`, and reads `<walksUri>.walks.gz` with the `.idx` beside it.
-Give it as a full address: a relative `walksUri` is read from the folder of
-JBrowse's `index.html`, not from `config.json`. The track below opens as one
-lane per haplotype, with the graph as a second display. Each haplotype in
-`assemblyNames` is an assembly whose aliases include its `sample#haplotype`
-name, as
-[the graph guide](/docs/user_guides/graph_genome_view#from-a-node-back-to-a-genome)
-declares one; `assemblyNameToPanSN` covers the reference, which has none:
+The track below opens as one lane per haplotype, with the graph as a second
+display:
+
+- **`walksUri`** is the walk file's address without `.walks.gz`. Give it in
+  full: a relative one is read from the folder of JBrowse's `index.html`, not
+  from `config.json`.
+- **`assemblyNames`** lists the reference, then an assembly for each haplotype,
+  with its `sample#haplotype` name as an alias
+  ([how to declare one](/docs/user_guides/graph_genome_view#from-a-node-back-to-a-genome)).
+- **`assemblyNameToPanSN`** gives the reference's name in the graph, since the
+  reference has no such alias.
 
 ```json addtrack
 {
@@ -204,17 +197,18 @@ declares one; `assemblyNameToPanSN` covers the reference, which has none:
 }
 ```
 
-The track aligns each walk to the reference walk at the nodes both pass through,
-so it needs no sequence beyond the walk file.
+The lanes are aligned at the nodes a walk shares with the reference walk, so the
+track needs no sequence beyond the walk file.
 
 ### Open HPRC's graph and the rows read from it {#hprc-graph-and-rows}
 
-The two files are hosted for HPRC release 2. This session opens them at the CFHR
-genes: rows for eight haplotypes, read from the graph's walks, over the graph.
-The last four lack _CFHR3_ and _CFHR1_. Rows read from the graph can place
-near-identical genes wrongly, which
+HPRC release 2's walk file is hosted. This session draws eight haplotypes from
+it at the CFHR genes, as rows over the graph. The last four lack _CFHR3_ and
+_CFHR1_.
+
+Rows read from the graph can place near-identical genes wrongly, as
 [the HPRC tutorial](/docs/tutorials/pangenome_hprc#limits) shows at this
-cluster:
+cluster.
 
 ```json live config=https://jbrowse.org/pangenome/hprc-grch38/config.json
 {
@@ -264,9 +258,9 @@ cluster:
 
 ### Add genes to the graph and the lanes {#genes}
 
-No graph file holds genes, so both drawings read gene tracks. The graph outlines
-each exon in gold along the reference's path and pins each gene's name beside
-it, from the reference assembly's gene track:
+A graph file has no genes, so the graph and the lanes read gene tracks. The
+graph outlines each exon in gold along the reference's path, with the gene's
+name beside it, from the reference assembly's gene track:
 
 ```json addtrack
 {
@@ -282,16 +276,17 @@ it, from the reference assembly's gene track:
 }
 ```
 
-A lane draws the genes annotated on its own haplotype, and a node off the
-reference is named from the haplotype it came from. Declare each haplotype you
-have an annotation for as an assembly aliased `sample#haplotype`, with the
-annotation as a gene track on it: a GFF3 or BED12 in that assembly's contig
-names, sorted and indexed with tabix, as
-[Liftoff](https://github.com/agshumate/Liftoff) or
-[CAT](https://github.com/ComparativeGenomicsToolkit/Comparative-Annotation-Toolkit)
-writes from the reference's annotation (the
-[C. elegans page](/docs/tutorials/pangenome_celegans#lane-genes) runs Liftoff
-end to end):
+A lane draws the genes annotated on that haplotype. For each haplotype with an
+annotation, add an assembly aliased `sample#haplotype` and a gene track on it:
+
+- The annotation is a GFF3 or BED12 in that assembly's contig names, sorted and
+  indexed with tabix.
+- [Liftoff](https://github.com/agshumate/Liftoff) or
+  [CAT](https://github.com/ComparativeGenomicsToolkit/Comparative-Annotation-Toolkit)
+  makes one from the reference's annotation. The
+  [C. elegans page](/docs/tutorials/pangenome_celegans#lane-genes) runs Liftoff.
+- The graph names a node off the reference from the annotation of the haplotype
+  it came from.
 
 ```json addassembly
 {
@@ -315,8 +310,10 @@ end to end):
 }
 ```
 
-The graph track reads the same walk file through `GfaTabixAdapter`, here the
-CHM13 graph's:
+### Draw the graph alone
+
+A track with only the graph reads a walk file through `GfaTabixAdapter`, here
+the CHM13 graph's:
 
 ```json addtrack
 {
@@ -342,40 +339,39 @@ CHM13 graph's:
 }
 ```
 
-- `assemblyNameToPanSN` maps the assembly name to the walk file's reference
-  sample, here `hs1` to `CHM13`
-- `defaultHaplotypes` lists the haplotypes the track draws until the reader
-  picks others, as `sample#haplotype`, or a bare sample for both of its
-  haplotypes
+- `assemblyNameToPanSN` maps the assembly `hs1` to the walk file's reference
+  sample, `CHM13`
+- `defaultHaplotypes` lists the haplotypes to draw at first, as
+  `sample#haplotype`, or a bare sample for both of its haplotypes
 
-The HPRC tracks built this way open at chr22:20,000,000-20,100,000 on
+HPRC's tracks built this way open at chr22:20,000,000-20,100,000 on
 [hs1, from the CHM13 graph's walk file](https://jbrowse.org/code/jb2/main/?config=test_data/graphgenomeview/hprc.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hs1%22%2C%22loc%22%3A%22chr22%3A20%2C000%2C000-20%2C100%2C000%22%2C%22tracks%22%3A%5B%22hprc_v2_1_walks_hs1%22%5D%7D%5D%7D)
 and
 [hg38, from the GRCh38 graph's walk file](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/hprc/config.json&session=spec-%7B%22views%22%3A%5B%7B%22type%22%3A%22LinearGenomeView%22%2C%22assembly%22%3A%22hg38%22%2C%22loc%22%3A%22chr22%3A20%2C000%2C000-20%2C100%2C000%22%2C%22tracks%22%3A%5B%22hprc_v2_1_walks%22%5D%7D%5D%7D).
 
-The track menu's **Haplotypes** submenu switches the track between **The track's
-default haplotypes**, **Every haplotype in the graph** and **Chosen in Graph
-settings...**, whose dialog offers the names from the walk file's header. A
-graph view opened from the track draws the same set. Where the graph collapses
+The track menu's **Haplotypes** submenu offers:
+
+- **The track's default haplotypes**
+- **Every haplotype in the graph**
+- **Chosen in Graph settings...**, whose dialog lists the names in the walk file
+
+A graph view opened from the track draws the same set. Where the graph collapses
 the copies of a repeat onto one set of nodes, the track draws a walk through
 them where the reference places those nodes.
 
-Two budgets in the
-[adapter's config](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/src/GfaTabixAdapter/configSchema.ts)
-set when a window is refused with a notice to zoom in:
+Past either of two budgets in the
+[adapter's config](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/src/GfaTabixAdapter/configSchema.ts),
+the track asks you to zoom in:
 
-- **`walkByteBudget`** caps the compressed bytes a window would fetch from the
-  walk file, which its directory gives before any row is read. A tile holds
-  every haplotype's rows, so the bytes are the same for any set of haplotypes.
-- **`walkStepBudget`** caps the walk steps a window keeps, counting only the
-  haplotypes the track draws, so with fewer haplotypes the track can draw a
-  wider window.
+- **`walkByteBudget`** caps the compressed bytes a window fetches. These are the
+  same for any set of haplotypes, since the file keeps all of them together.
+- **`walkStepBudget`** caps the walk steps of the haplotypes drawn, so drawing
+  fewer haplotypes allows a wider window.
 
 ## Convert the walks to PAF for a synteny view {#walks-as-paf}
 
-The track reads the walk files one window at a time. For a whole-genome synteny
-view, a GFA's walks also convert to PAF against the reference walk, one record
-per stretch of nodes the two walks share. Convert the walks you want:
+For a whole-genome synteny view, convert the walks you want to PAF against the
+reference walk. Each record is a stretch of nodes the two walks share:
 
 <!-- from: scripts/build_hprc_multiway_synteny.sh -->
 
@@ -395,37 +391,33 @@ jbrowse make-pif graph.paf --csi --out graph.pif.gz
 ```
 
 [`build_hprc_multiway_synteny.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_hprc_multiway_synteny.sh)
-runs both on the release graph for eight haplotypes, with each haplotype's
-contig lengths and CAT genes, and
-[its output is hosted](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/hprc_multiway/config.json),
-one lane per haplotype under GRCh38.
+runs both on the release graph for eight haplotypes.
+[Its output](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/hprc_multiway/config.json)
+draws one lane per haplotype under GRCh38, with each haplotype's CAT genes.
 
 ## Index a graph with gfa-to-tabix build {#what-your-graph-can-produce}
 
-The walk files have no bubbles and no tier for whole-chromosome views.
-`gfa-to-tabix build` writes those from the graph's segments, with the config
-that puts them on tracks.
+`gfa-to-tabix build` writes the bubbles, the coarse tier for whole-chromosome
+views, and a config with their tracks. At human-chromosome scale, index the
+SV-resolution rGFA.
 
 An **rGFA**, from minigraph or the minigraph stage of Minigraph-Cactus, needs an
-output prefix and the assembly name your config uses. Its bubbles come from
-`gfatools bubble`, so put `gfatools` on PATH:
+output prefix and the assembly name your config uses. Put `gfatools` on PATH,
+since `build` runs `gfatools bubble` for the bubbles:
 
 ```bash
 gfa-to-tabix build graph.rgfa.gz -o hprc --assembly hg38
 ```
 
 A **plain GFA**, from pggb, odgi, vg or base-level Minigraph-Cactus, also needs
-the backbone sample. Its bubbles are optional and come from a snarl VCF (vg's
-word for a bubble is snarl); without one, `build` writes no bubble file:
+the reference sample. Its bubbles are optional and come from a VCF of snarls,
+vg's word for bubbles:
 
-- `vg deconstruct -a` writes one record per snarl against the reference path,
-  tagged `LV` for its level in the snarl tree, and `pggb -V` writes the same
-  file. `gfa-to-tabix bubbles` keeps the `LV=0` records, so the tag has to be
-  there.
-- The VCF's CHROM must be the assembly's refName, so rename the PanSN path
-  (`sample#haplotype#contig`) as the
-  [pggb tutorial](/docs/tutorials/pangenome_ecoli#whole-genome-alignment-maf-projection)
-  does:
+- `vg deconstruct -a` writes one record per snarl, tagged `LV` for its level in
+  the snarl tree. `pggb -V` writes the same file. `build` keeps the `LV=0`
+  records, so the tag has to be there.
+- The VCF's CHROM must be the assembly's refName, so `bcftools` renames the
+  PanSN path (`sample#haplotype#contig`).
 
 ```bash
 # RS: name K12 as the reference in the GFA's header line, since vg reads a PanSN
@@ -443,34 +435,31 @@ bcftools annotate --rename-chrs rename_chrs.tsv graph.snarls.vcf \
 gfa-to-tabix build graph.gfa -o ecoli --reference K12 --assembly K12 --snarls graph.snarls.vcf.gz
 ```
 
-On a plain GFA, the command places each segment by walking the paths:
+On a plain GFA, `build` places each segment by walking the paths, the
+reference's first, then the other haplotypes':
 
-- **`--reference`** takes a sample, an assembly (`HG002#1`) or a path, and makes
-  every contig of the assembly it resolves to the reference, walked first at
-  rank 0. A bare sample (`GRCh38`) is enough for a haploid reference; for a
-  diploid one, name the haplotype, or the command anchors on the sample's first
-  haplotype and prints a note naming it.
-- **A segment a path reaches twice** takes its position from the first visit, so
-  it is drawn as one node and the repeat shows as depth.
-
-At human-chromosome scale, index the SV-resolution rGFA.
+- **`--reference`** takes a sample, an assembly (`HG002#1`) or a path. A bare
+  sample (`GRCh38`) is enough for a haploid reference. For a diploid one, name
+  the haplotype, or the command takes the first and prints a note naming it.
+- **A segment a path reaches twice** is placed at the first visit, so it is
+  drawn as one node and the repeat shows as depth.
 
 The command writes these files beside the prefix:
 
-| file                      | what it holds                                                                                                                                                                                 |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.graph.bed.gz`           | one row per segment and one per link, filed under reference coordinates for an rGFA and under the segment's coordinate on its source contig for a plain GFA; a link row has both ends in full |
-| `.bubbles.bed.gz`         | where haplotypes diverge and rejoin, with each bubble's shortest and longest allele                                                                                                           |
-| `.<reference>.walks.gz`   | a plain GFA's walk file, with its `.idx`, which the graph track draws from up close                                                                                                           |
-| `.fold10000.graph.bed.gz` | the graph with variants under 10 kb folded into the reference, so a whole chromosome draws; under 50 bp, as `.fold50.graph.bed.gz`, for a pggb graph                                          |
-| `.contig.graph.bed.gz`    | an rGFA's segment and link rows under the segment's coordinate on its source contig                                                                                                           |
-| `.graph.json`             | a manifest naming the files above and the tier's fold size                                                                                                                                    |
-| `.config.json`            | the tracks below, with the plugin entry                                                                                                                                                       |
+| file                      | what it holds                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `.graph.bed.gz`           | one row per segment and per link, by reference position for an rGFA and by position on the source contig for a plain GFA |
+| `.bubbles.bed.gz`         | where haplotypes diverge and rejoin, with each bubble's shortest and longest allele                                      |
+| `.<reference>.walks.gz`   | a plain GFA's walk file, with its `.idx`                                                                                 |
+| `.fold10000.graph.bed.gz` | the [coarse tier](#a-whole-chromosome-the-bubble-tier), or `.fold50.graph.bed.gz` for a pggb graph                       |
+| `.contig.graph.bed.gz`    | an rGFA's segment and link rows by position on the source contig                                                         |
+| `.graph.json`             | a manifest naming the files above and the tier's fold size                                                               |
+| `.config.json`            | the tracks below, with the plugin entry                                                                                  |
 
 Each `.bed.gz` gets a tabix index beside it.
 
-To check the index against the graph, query a locus out of it by the graph's
-PanSN name for the reference contig:
+To check the index, query a locus by the graph's PanSN name for the reference
+contig. The `awk` keeps segment rows (`N`) and drops link rows (`L`):
 
 ```bash
 tabix hprc.graph.bed.gz 'GRCh38#0#chr1:103,690,000-103,700,000' \
@@ -483,13 +472,15 @@ GRCh38#0#chr1	103668404	103713477	N	s653930	95	HG00323#2#CM087328.1	104135610	10
 GRCh38#0#chr1	103668404	103713477	N	s663586	205	HG02723#2#JAHEOT020000031.1	103971922	104013350
 ```
 
-The `awk` keeps the segment rows, which have `N` in column four where a link row
-has `L`. In a segment row, columns one to three give the reference interval the
-command filed it under, five the segment id, six its rank (build order), and
-seven to nine the segment's contig and span.
+| column | what it holds                                         |
+| ------ | ----------------------------------------------------- |
+| 1-3    | the reference interval the segment is filed under     |
+| 5      | the segment id                                        |
+| 6      | the segment's rank (build order), 0 for the reference |
+| 7-9    | the segment's contig and span                         |
 
-- **An empty result** over a tiled reference means the query used the wrong
-  name: `chr1` finds nothing where `GRCh38#0#chr1` finds every segment.
+- **An empty result** where the reference has segments means the query used the
+  wrong name: `chr1` finds nothing, and `GRCh38#0#chr1` finds every segment.
 - **Backbone rows with no alleles** mean that no genome differs there, or that
   the graph collapsed, as minigraph does with near-identical segmental
   duplications.
@@ -497,21 +488,24 @@ seven to nine the segment's contig and span.
 ### Add the coarse tier for whole-chromosome views {#a-whole-chromosome-the-bubble-tier}
 
 The coarse tier is a copy of the graph with every variant under a threshold
-folded into the reference. It keeps each allele whose length, or the reference
-it replaces, reaches the threshold, and the way back to the reference from both
-of its ends. The graph track folds what it draws the same way at ten of the
-linear view's pixels, so zooming out onto the tier keeps every loop the fine cut
-drew. The threshold is in the file name, 10,000 bp by default; `--tier` sets it.
-A pggb graph defaults to 50, since its reference passes some segments twice and
-the track can't fold the walks of such a graph. Without a tier, the graph track
-cuts at most 5 Mb of segments and asks you to zoom in past that.
+folded into the reference. An allele stays where its length, or the reference it
+replaces, reaches the threshold.
+
+- **The default threshold** is 10,000 bp, or 50 for a pggb graph, whose
+  reference passes some segments twice. `--tier` sets it, and the file name
+  states it.
+- **Zooming out onto the tier** keeps every loop already drawn, since the track
+  folds variants under ten pixels in the same way. It can't fold the walks of a
+  pggb graph.
+- **Without a tier**, the track draws at most 5 Mb of segments and asks you to
+  zoom in past that.
 
 ## Add the tier and the bubbles to the graph track {#the-two-indexes-a-graph-track-reads}
 
-The graph track still reads the walk file. Its adapter's `coarse` names the
-tier, with the threshold it was folded at, `foldBelowBp`; the track draws the
-tier past a tenth of that in bp per pixel, or past `aboveBpPerPx` where `coarse`
-sets it:
+The adapter's `coarse` names the tier and the threshold it was folded at,
+`foldBelowBp`. The track reads the walk file up close, and the tier past a tenth
+of that threshold in bp per pixel, or past `aboveBpPerPx` where `coarse` sets
+it:
 
 ```json addtrack
 {
@@ -532,38 +526,41 @@ sets it:
 }
 ```
 
-`build` writes the bubble tracks and the plugin entry into
-`<prefix>.config.json`, here `hprc.config.json`. Merge its `plugins` entry and
-its bubble tracks into your own config, then run `jbrowse validate config.json`,
-which reports a misspelled or undeclared slot JBrowse otherwise ignores.
+`build` writes the bubble tracks and the plugin entry to `hprc.config.json`.
+Merge both into your own config, then run `jbrowse validate config.json`, which
+reports a misspelled or undeclared slot that JBrowse otherwise ignores.
 
-The bubble tracks draw the bubbles as a row and each bubble's segment count as a
-bar. Below, they are over the _CFHR3_ and _CFHR1_ genes, which many haplotypes
-lack, at `chr1:196,740,001-196,900,000`:
+Below, the bubbles are over the _CFHR3_ and _CFHR1_ genes, which many haplotypes
+lack, at `chr1:196,740,001-196,900,000`. **HPRC release 2 bubbles** draws them
+as a row, and **HPRC release 2 graph: variability (segments per bubble)** draws
+each bubble's segment count as a bar:
 
 <Figure caption="The two bubble tracks, the haplotypes with a deletion of CFHR genes, and the graph, whose arc passes over the deleted genes, CFHR3 (blue) and CFHR1 (red)." src="/img/pangenome/prepare_graph_bubbles.png" />
 
 To open it, click **Open or rebuild this view** under the figure, then **Open in
-JBrowse Web**. The bubble tracks there are **HPRC release 2 bubbles** and **HPRC
-release 2 graph: variability (segments per bubble)**.
+JBrowse Web**.
 
-A bubble says that haplotypes differ at a place, not which haplotypes. The track
-**CFHR deletions in 464 haplotypes, called from the assemblies** says which. Its
-calls are not the graph's, since
+A bubble marks a place where haplotypes differ, but not which ones do. For that,
+the figure has the track **CFHR deletions in 464 haplotypes, called from the
+assemblies**. It does not use the graph's calls, since
 [HPRC's own calls](/docs/tutorials/pangenome_hprc#limits) mix two deletions
 here.
 
 ## Record which haplotypes pass through each segment {#which-haplotypes-walk-each-segment}
 
-The rank in an rGFA is build order, so it names the first assembly a segment
-came from. The full list of haplotypes whose paths pass through each segment
-comes from one of two sources.
+An rGFA's rank names only the first assembly a segment came from. The full list
+of haplotypes on each segment comes from the assemblies or from a plain GFA's
+paths.
 
-With the **assemblies**, map each one back through the graph, the reference
-included, and read the path it takes. Each call file's name, minus `.call.bed`,
-becomes that sample's row label. Name the reference's file after its PanSN
-sample (`TAIR10` for contigs named `TAIR10#1#Chr1`), since `gfa-to-tabix paths`
-drops `<that name>#` from the contig names:
+### From the assemblies {#alleles-from-assemblies}
+
+Map each assembly back through the graph, the reference included, and read the
+path it takes. The file names matter:
+
+- Each name, minus `.call.bed`, becomes that sample's row label.
+- The reference's file is named after its PanSN sample (`TAIR10` for contigs
+  named `TAIR10#1#Chr1`), since `gfa-to-tabix paths` drops `<that name>#` from
+  the contig names.
 
 ```bash
 # --call: the path this sample takes through every bubble, one line per
@@ -582,9 +579,8 @@ bubble per sample:
 gfa-to-tabix paths -o graph.paths TAIR10.call.bed sample.call.bed
 ```
 
-The file loads as a feature track with one row per haplotype, partitioned on
-`strain`. The `itemRgb` column holds each block's color by class, so the track
-needs no color config:
+The file loads as a feature track with one row per `strain`. Its `itemRgb`
+column colors each block by class, so the track needs no color config:
 
 ```json addtrack
 {
@@ -606,26 +602,26 @@ needs no color config:
 }
 ```
 
-The arabidopsis pangenome config includes one such file as the track
-`arabidopsis_minigraph_paths`, and the graph's bubbles as
-`arabidopsis_minigraph_bubbles`. The figure at the top of the page shows both at
-_RPS5_. Open the paths over _FLC_ at `Chr5:3,173,000-3,182,000`, under
+The figure at the top of the page draws such a file at _RPS5_, as the track
+`arabidopsis_minigraph_paths`, with the bubbles as
+`arabidopsis_minigraph_bubbles`. At _FLC_, `Chr5:3,173,000-3,182,000`, under
 `TAIR10_genes`:
 
-<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession. Across the large bubble in FLC's first intron, ET-86.4 and Tnz-1 take the deletion (dark grey) while the others carry the reference's sequence (light grey). Teal marks a substitution, magenta an insertion." src="/img/pangenome/prepare_graph_paths.png" />
+<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession: the reference's sequence in light grey, deletions in dark grey, substitutions in teal and insertions in magenta. The large bubble is in FLC's first intron." src="/img/pangenome/prepare_graph_paths.png" />
 
-With a **plain GFA**, such as pggb's, `build` records the haplotypes whose paths
-pass through each segment while it reads the paths, as an `SB:H:` bitmask over
-the haplotypes the file's `#samples` header lists. The track below is for such a
-build, indexed against K12.
+### From a plain GFA's paths {#haplotypes-from-paths}
 
-- The node panel lists them as `samples`; a track reads them as
+`build` records the haplotypes on each segment of a plain GFA, such as pggb's,
+in an `SB:H:` bitmask over the haplotypes in the file's `#samples` header. The
+track below reads the K12 index built above:
+
+- The node panel lists the haplotypes as `samples`. A track reads them as
   `feature.samples` and their count as `feature.sampleCount`.
 - **Color by → Attribute...** with `sampleCount` gives each count a separate
   color.
-- For more than a handful of haplotypes, **Advanced → Edit plot...** in the
-  track menu takes a ramp, here red for a segment on one haplotype to grey for a
-  segment on most. The track config below sets it:
+- For more than a handful of haplotypes, use a ramp, from **Advanced → Edit
+  plot...** in the track menu or from the config. This one runs from red for a
+  segment on one haplotype to grey for a segment on most:
 
 ```json addtrack
 {
@@ -659,16 +655,9 @@ separately.
 
 ## Reproduce it end to end
 
-`gfa-to-tabix build` builds the bubbles and the tier, with the tools under
-[Prerequisites](#prerequisites). It:
-
-- places every segment on a genome: an rGFA holds each position in tags on the
-  segment, and for a plain GFA the command follows the backbone's paths first,
-  then places each remaining segment on the first other haplotype whose path
-  passes through it
-- finds the bubbles, with `gfatools bubble` on an rGFA or from the snarl VCF on
-  a plain GFA, and folds the graph into the tier
-- writes the manifest and the config that list those files
+The walk files come from the commands under
+[Index haplotype walks with gfa-to-tabix](#haplotype-walks-tabix). `build` makes
+the bubbles, the coarse tier and the config from the release rGFA:
 
 ```bash
 gfa-to-tabix build hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc --assembly hg38
@@ -680,9 +669,6 @@ To rebuild the coarse tier alone, at another threshold, run
 ```bash
 gfa-to-tabix fold hprc-v2.1-mc-grch38.sv.gfa.gz --below 10000 -o hprc.fold10000
 ```
-
-The walk files come from the commands under
-[Index haplotype walks with gfa-to-tabix](#haplotype-walks-tabix).
 
 ## See also
 
