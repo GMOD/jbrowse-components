@@ -1,6 +1,5 @@
 import {
   classifyConnection,
-  connectionEndpoints,
   svSignalTier,
   flagsOf,
   isConcordantPairRead,
@@ -12,7 +11,7 @@ import {
 import { canonicalAdapterRefName } from '@jbrowse/core/util'
 import { THROUGH_HIDDEN_LABEL } from '@jbrowse/sv-core'
 
-import { isLevelPairMinimized, pickRowPair } from './util.ts'
+import { pickRows } from './util.ts'
 
 import type { ConnectorRow, LayoutRecord } from './types.ts'
 import type { RefNameCanonicalizer, placeOnRow } from './util.ts'
@@ -233,87 +232,128 @@ export interface RowPlacer {
 }
 
 /**
- * Each connection's two ends as indexes into its chain's entries, per chain. A
- * read two rows both lay out is an entry in each, and one read can leave by
- * its two ends in different rows. `undefined` where an end lies in no row.
+ * A connection with both ends laid out, before any pan or zoom picks between
+ * the rows that hold an end.
  */
-export function pickConnectionEntries(
+export interface LaidOutConnection extends ClassifiedConnection {
+  connection: ReadConnection<ReadEntry>
+  /** the read chain it belongs to, so a hover can emphasize the whole route */
+  chainIndex: number
+  /** each end's read, once per row that lays it out */
+  copies1: ReadEntry[]
+  copies2: ReadEntry[]
+}
+
+export function layOutConnections(
   chains: ReadChain[],
   entryLayouts: ReadonlyMap<ReadEntry, LayoutRecord>,
-  { layouts, getX }: RowPlacer,
-) {
-  return chains.map(({ entries, connections }) => {
-    const copiesOf = (read: ReadEntry, bp: number) =>
-      entries.flatMap((e, index) => {
-        const placed =
-          readKeyAt(e) === readKeyAt(read) && entryLayouts.has(e)
-            ? getX(e.level, e.refName, bp)
-            : undefined
-        return placed
-          ? [
-              {
-                index,
-                level: e.level,
-                x: placed.x,
-                width: layouts[e.level]!.width,
-              },
-            ]
-          : []
-      })
-    return connections.map(connection => {
-      const { bp1, bp2 } = connectionEndpoints(connection)
-      return pickRowPair(
-        copiesOf(connection.e1, bp1),
-        copiesOf(connection.e2, bp2),
-      )?.map(end => end.index)
+  rows: Pick<ConnectorRow, 'minimized'>[],
+): LaidOutConnection[] {
+  return chains.flatMap(({ entries, connections }, chainIndex) => {
+    const drawable = entries.filter(
+      e => entryLayouts.has(e) && !rows[e.level]?.minimized,
+    )
+    const copiesOf = (read: ReadEntry) =>
+      drawable.filter(e => readKeyAt(e) === readKeyAt(read))
+    return connections.flatMap(connection => {
+      const copies1 = copiesOf(connection.e1)
+      const copies2 = copiesOf(connection.e2)
+      return copies1.length > 0 && copies2.length > 0
+        ? [
+            {
+              ...classifyConnection(connection),
+              connection,
+              chainIndex,
+              copies1,
+              copies2,
+            },
+          ]
+        : []
     })
   })
 }
 
-export interface PlacedConnection extends ClassifiedConnection {
-  connection: ReadConnection<ReadEntry>
-  /** the read chain it belongs to, so a hover can emphasize the whole route */
-  chainIndex: number
+function inSeveralRows(copies: ReadEntry[]) {
+  return copies.some(e => e.level !== copies[0]!.level)
+}
+
+function rowEnds(
+  copies: ReadEntry[],
+  bp: number,
+  { layouts, getX }: RowPlacer,
+) {
+  return copies.flatMap((e, index) => {
+    const placed = getX(e.level, e.refName, bp)
+    return placed
+      ? [
+          {
+            index,
+            level: e.level,
+            x: placed.x,
+            width: layouts[e.level]!.width,
+          },
+        ]
+      : []
+  })
+}
+
+function hasRowChoice({ copies1, copies2 }: LaidOutConnection) {
+  return inSeveralRows(copies1) || inSeveralRows(copies2)
+}
+
+/**
+ * For each connection with an end several rows hold, in order, which copy each
+ * of its two ends is drawn from. `rowPlacer` reads every row's scroll and zoom,
+ * so it is called only where some connection has the choice.
+ */
+export function pickCopies(
+  connections: LaidOutConnection[],
+  rowPlacer: () => RowPlacer,
+) {
+  const choices = connections.filter(hasRowChoice)
+  if (choices.length === 0) {
+    return []
+  }
+  const rows = rowPlacer()
+  return choices.flatMap(({ copies1, copies2, bp1, bp2 }) => {
+    const pair = pickRows(
+      rowEnds(copies1, bp1, rows),
+      rowEnds(copies2, bp2, rows),
+    )
+    return pair ? [pair[0].index, pair[1].index] : [0, 0]
+  })
+}
+
+export interface PlacedConnection extends LaidOutConnection {
   c1: LayoutRecord
   c2: LayoutRecord
 }
 
-/** The connections both of whose ends lie in a row, in the rows picked. */
+/** Each connection drawn from the copies `pickCopies` chose for its ends. */
 export function placeConnections(
-  chains: ReadChain[],
+  connections: LaidOutConnection[],
   entryLayouts: ReadonlyMap<ReadEntry, LayoutRecord>,
-  picks: ReturnType<typeof pickConnectionEntries>,
+  picks: number[],
 ): PlacedConnection[] {
-  return chains.flatMap(({ entries, connections }, chainIndex) =>
-    connections.flatMap((resolved, i) => {
-      const [i1, i2] = picks[chainIndex]![i] ?? []
-      if (i1 === undefined || i2 === undefined) {
-        return []
-      }
-      const connection = { ...resolved, e1: entries[i1]!, e2: entries[i2]! }
-      return [
-        {
-          ...classifyConnection(connection),
-          connection,
-          chainIndex,
-          c1: entryLayouts.get(connection.e1)!,
-          c2: entryLayouts.get(connection.e2)!,
-        },
-      ]
-    }),
-  )
+  let next = 0
+  return connections.map(laidOut => {
+    const { copies1, copies2 } = laidOut
+    const chosen = hasRowChoice(laidOut)
+    const e1 = copies1[chosen ? picks[next++]! : 0]!
+    const e2 = copies2[chosen ? picks[next++]! : 0]!
+    return {
+      ...laidOut,
+      connection: { ...laidOut.connection, e1, e2 },
+      c1: entryLayouts.get(e1)!,
+      c2: entryLayouts.get(e2)!,
+    }
+  })
 }
 
-/**
- * Whether the overlay draws a connection: neither row is minimized, and a
- * pileup that links its own reads already draws the ones inside it.
- */
+/** A pileup that links its own reads already draws the connections inside it. */
 export function isOverlayConnection(
   { connection: { e1, e2 } }: PlacedConnection,
-  rows: ConnectorRow[],
+  rows: Pick<ConnectorRow, 'linksReads'>[],
 ) {
-  return (
-    !isLevelPairMinimized(rows, e1.level, e2.level) &&
-    !(e1.level === e2.level && rows[e1.level]?.linksReads)
-  )
+  return e1.level !== e2.level || !rows[e1.level]?.linksReads
 }

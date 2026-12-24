@@ -42,8 +42,9 @@ import { breakpointSplitLaunchKeys } from './launchKeys.ts'
 import {
   buildReadChains,
   isOverlayConnection,
+  layOutConnections,
   layoutReadChains,
-  pickConnectionEntries,
+  pickCopies,
   placeConnections,
   throughHiddenStyle,
 } from './readChains.ts'
@@ -664,13 +665,19 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           })
         }
         for (const [trackId, chains] of this.readChainsByTrack) {
+          const layouts = layoutReadChains(
+            chains,
+            this.readSources(trackId),
+            self.views.map(view => view.staticBlocks.contentBlocks),
+          )
           result.set(trackId, {
             kind: 'alignment',
             chains,
-            layouts: layoutReadChains(
+            layouts,
+            connections: layOutConnections(
               chains,
-              this.readSources(trackId),
-              self.views.map(view => view.staticBlocks.contentBlocks),
+              layouts,
+              this.connectorRows(trackId),
             ),
           })
         }
@@ -678,18 +685,13 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       },
     }))
     .views(self => {
-      const connectionEntries = stableIdentityComputed(() => {
-        const result = new Map<
-          string,
-          ReturnType<typeof pickConnectionEntries>
-        >()
+      const copyPicks = stableIdentityComputed(() => {
+        const result = new Map<string, number[]>()
         for (const [trackId, match] of self.overlayMatches) {
           if (match.kind === 'alignment') {
             result.set(
               trackId,
-              pickConnectionEntries(
-                match.chains,
-                match.layouts,
+              pickCopies(match.connections, () =>
                 self.getTrackOverlayData(trackId),
               ),
             )
@@ -721,12 +723,12 @@ export default function stateModelFactory(pluginManager: PluginManager) {
          */
         get placedConnectionsByTrack(): Map<string, PlacedConnection[]> {
           const result = new Map<string, PlacedConnection[]>()
-          for (const [trackId, picks] of connectionEntries.get()) {
+          for (const [trackId, picks] of copyPicks.get()) {
             const match = self.overlayMatches.get(trackId)
             if (match?.kind === 'alignment') {
               result.set(
                 trackId,
-                placeConnections(match.chains, match.layouts, picks),
+                placeConnections(match.connections, match.layouts, picks),
               )
             }
           }

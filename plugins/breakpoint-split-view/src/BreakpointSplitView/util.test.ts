@@ -7,7 +7,7 @@ import {
   linksOwnReads,
   overlayLevel,
   makeOffscreenLayout,
-  pickRowPair,
+  pickRows,
   placeOnRow,
   inEveryRow,
 } from './util.ts'
@@ -172,34 +172,75 @@ describe('computeOverlayY', () => {
   })
 })
 
-describe('pickRowPair', () => {
-  // each row's window by the bp at its left edge, at 1 bp per px
+describe('pickRows', () => {
+  // each row's window by the bp at its left edge, at 1 bp per px, 1000 px wide
   function rowsFor(lefts: number[], a: number, b: number) {
     const ends = (bp: number) =>
       lefts.map((left, level) => ({ level, x: bp - left, width: 1000 }))
-    return pickRowPair(ends(a), ends(b))?.map(end => end.level)
+    return pickRows(ends(a), ends(b))?.map(end => end.level)
   }
 
   test('an end goes to the row that shows it', () => {
     expect(rowsFor([0, 50_000], 500, 50_500)).toEqual([0, 1])
     expect(rowsFor([50_000, 0], 500, 50_500)).toEqual([1, 0])
     expect(rowsFor([0, 20_000, 50_000], 500, 50_500)).toEqual([0, 2])
+    // neither row shows both, though the windows are close
+    expect(rowsFor([0, 400], 50, 1250)).toEqual([0, 1])
   })
 
-  test('two rows on one window take an end each, the left one above', () => {
-    expect(rowsFor([0, 0], 300, 700)).toEqual([0, 1])
-    expect(rowsFor([0, 0], 700, 300)).toEqual([1, 0])
-    expect(rowsFor([0, 1e-7], 700, 300)).toEqual([1, 0])
-    expect(rowsFor([0, 0, 0], 300, 700)).toEqual([0, 1])
+  test('two rows on one window, or nudged off it, cross nothing', () => {
+    for (const nudge of [0, 1e-7, 1, -1, 20, -20]) {
+      for (const [a, b] of [
+        [300, 700],
+        [700, 300],
+        [800, 900],
+        [500, 5000],
+        [-5000, 500],
+      ] as const) {
+        expect(rowsFor([0, nudge], a, b)).toEqual([0, 0])
+      }
+    }
+    expect(rowsFor([0, 0, 0], 300, 700)).toEqual([0, 0])
   })
 
-  test('overlapping windows take the end nearer their middle', () => {
-    expect(rowsFor([0, 200], 500, 700)).toEqual([0, 1])
-    expect(rowsFor([200, 0], 500, 700)).toEqual([1, 0])
+  // the windows of a launch, each centered on its own end
+  test.each([20, 100, 300, 499, 700, 5000])(
+    'a launch at the ends of a %i bp call crosses',
+    length => {
+      expect(rowsFor([500, 500 + length], 1000, 1000 + length)).toEqual([0, 1])
+      expect(rowsFor([500 + length, 500], 1000, 1000 + length)).toEqual([1, 0])
+    },
+  )
+
+  test('a call beside the one launched stays in one row', () => {
+    expect(rowsFor([500, 800], 600, 650)).toEqual([0, 0])
+    expect(rowsFor([500, 800], 1400, 1450)).toEqual([0, 0])
+  })
+
+  test('panning a launched view drops the crossing once, and never flickers', () => {
+    const changes = (rows: (step: number) => number[]) => {
+      let last = true
+      let n = 0
+      for (let step = 0; step <= 600; step++) {
+        const [row1, row2] = rowsFor(rows(step), 1000, 1300)!
+        const now = row1 !== row2
+        n += now === last ? 0 : 1
+        last = now
+      }
+      return n
+    }
+    for (const sign of [1, -1]) {
+      expect(changes(d => [500 + sign * d, 800])).toBeLessThanOrEqual(1)
+      expect(changes(d => [500, 800 + sign * d])).toBeLessThanOrEqual(1)
+      expect(
+        changes(d => [500 + sign * d, 800 + sign * d]),
+      ).toBeLessThanOrEqual(1)
+    }
   })
 
   test('both ends stay in the one row that shows both', () => {
     expect(rowsFor([0, 50_000], 300, 700)).toEqual([0, 0])
+    expect(rowsFor([50_000, 0], 300, 700)).toEqual([1, 1])
   })
 
   test('an end no row shows goes to the nearest window', () => {
@@ -208,7 +249,7 @@ describe('pickRowPair', () => {
   })
 
   test('an end no row holds picks nothing', () => {
-    expect(pickRowPair([{ level: 0, x: 5, width: 1000 }], [])).toBeUndefined()
+    expect(pickRows([{ level: 0, x: 5, width: 1000 }], [])).toBeUndefined()
   })
 })
 

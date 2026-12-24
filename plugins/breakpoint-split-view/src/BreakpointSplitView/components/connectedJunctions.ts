@@ -1,8 +1,8 @@
 import {
   computeOverlayX,
-  isLevelPairMinimized,
+  isOffscreenLayout,
   offPanel,
-  pickRowPair,
+  pickRows,
 } from '../util.ts'
 
 import type { RowPlacer } from '../readChains.ts'
@@ -47,28 +47,36 @@ function placeOnLevel(
   )
 }
 
-// each row that holds `end`, with the rect the end meets there
+// each row that holds `end`, with the rect the end meets there. A row that shows
+// the end but whose display lays its record out nowhere yields to one that does.
 function rowsHolding(
-  rows: PlacedRows,
+  rows: JunctionRows,
   end: JunctionEnd,
   layouts: LayoutMatch['layouts'],
 ) {
-  return layouts.flatMap((layout, level) => {
-    const placed = placeOnLevel(rows, level, end)
+  const held = layouts.flatMap((layout, level) => {
+    const placed =
+      layout && !rows.tracks[level]?.minimized
+        ? placeOnLevel(rows, level, end)
+        : undefined
     return layout && placed
       ? [{ level, layout, x: placed.x, width: rows.layouts[level]!.width }]
       : []
   })
+  const laidOut = held.filter(
+    row => !isOffscreenLayout(row.layout) && offPanel(row) === 0,
+  )
+  return laidOut.length > 0 ? laidOut : held
 }
 
 // The junctions of a variant track that get a connector: both ends land in a
-// row and at least one inside its window, the record's glyph does not already
-// span them, and neither row has the track minimized. A panel keeps its whole
+// row whose track is not minimized and at least one inside its window, and the
+// record's glyph does not already span them. A panel keeps its whole
 // contig as displayed regions, so another call on the contig is placed in both
 // rows, kilobases to either side of the window, and a line between two such
 // ends would cross the view and mark nothing the reader is looking at.
 export function drawnVariantJunctions(rows: JunctionRows) {
-  const { match, tracks } = rows
+  const { match } = rows
   return match.kind === 'variant'
     ? match.layoutMatches.flatMap(([near, far]) => {
         if (!near) {
@@ -80,7 +88,7 @@ export function drawnVariantJunctions(rows: JunctionRows) {
         // resolves
         const mateEnd = far?.record.own ?? record.mate
         const spans = spansMate(record, mateEnd)
-        const pair = pickRowPair(
+        const pair = pickRows(
           rowsHolding(rows, record.own, near.layouts),
           rowsHolding(
             rows,
@@ -94,8 +102,7 @@ export function drawnVariantJunctions(rows: JunctionRows) {
         }
         const [ownRow, mateRow] = pair
         return (spans && ownRow.level === mateRow.level) ||
-          (offPanel(ownRow) > 0 && offPanel(mateRow) > 0) ||
-          isLevelPairMinimized(tracks, ownRow.level, mateRow.level)
+          (offPanel(ownRow) > 0 && offPanel(mateRow) > 0)
           ? []
           : [
               {

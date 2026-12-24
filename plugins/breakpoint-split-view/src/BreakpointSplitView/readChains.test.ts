@@ -16,7 +16,9 @@ import { resolvePalette } from '@jbrowse/core/ui/palette'
 
 import {
   buildReadChains,
+  layOutConnections,
   layoutReadChains,
+  pickCopies,
   readIdOf,
   throughHiddenStyle,
 } from './readChains.ts'
@@ -431,6 +433,53 @@ test('layoutReadChains asks each entry’s own row for its rect', () => {
     [1000, 0, 1500, 5],
     undefined,
   ])
+})
+
+// The picks rerun on every frame of a pan that they read, so reads one row
+// holds read none of it.
+test('only a read several rows lay out reads the scroll and zoom', () => {
+  const p = {
+    id: 'p',
+    name: 'long',
+    start: 1000,
+    end: 1500,
+    sa: 'chr1,5001,+,500S500M,60,0;',
+  }
+  const s = {
+    id: 's',
+    name: 'long',
+    start: 5000,
+    end: 5500,
+    flags: SAM_FLAG_SUPPLEMENTARY,
+    clip: 500,
+    sa: 'chr1,1001,+,500M500S,60,0;',
+  }
+  const picksOf = (sources: ReadSource[]) => {
+    const placer = jest.fn(() => ({
+      layouts: [{ width: 1000 }, { width: 1000 }],
+      getX: (_level: number, _refName: string, x: number) => ({
+        x,
+        reversed: false,
+      }),
+    }))
+    const chains = buildReadChains(sources, assemblies)
+    const everywhere = [{ refName: 'chr1', start: 0, end: 10_000 }]
+    const layouts = layoutReadChains(chains, sources, [everywhere, everywhere])
+    const connections = layOutConnections(chains, layouts, [])
+    expect(connections).toHaveLength(1)
+    return {
+      picks: pickCopies(connections, placer),
+      reads: placer.mock.calls.length,
+    }
+  }
+  expect(picksOf([row('chr1', [p]), row('chr1', [s])])).toEqual({
+    picks: [],
+    reads: 0,
+  })
+  expect(picksOf([row('chr1', [p, s]), row('chr1', [p, s])])).toEqual({
+    picks: [0, 0],
+    reads: 1,
+  })
 })
 
 test('a connection through regions not shown greys, keys its own row and states how its ends relate', () => {

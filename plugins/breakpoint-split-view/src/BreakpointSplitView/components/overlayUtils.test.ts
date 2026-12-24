@@ -5,7 +5,8 @@ import { waitFor } from '@testing-library/react'
 
 import {
   isOverlayConnection,
-  pickConnectionEntries,
+  layOutConnections,
+  pickCopies,
   placeConnections,
 } from '../readChains.ts'
 import {
@@ -114,11 +115,12 @@ describe('isOverlayConnection', () => {
     entryLayouts: ReadonlyMap<ReadEntry, LayoutRecord>,
     rows: ConnectorRow[],
   ) {
-    const picks = pickConnectionEntries(chains, entryLayouts, {
+    const connections = layOutConnections(chains, entryLayouts, rows)
+    const picks = pickCopies(connections, () => ({
       layouts: rows.map(() => ({ width: 1000 })),
       getX: (_level, _refName, x) => ({ x, reversed: false }),
-    })
-    return placeConnections(chains, entryLayouts, picks).filter(c =>
+    }))
+    return placeConnections(connections, entryLayouts, picks).filter(c =>
       isOverlayConnection(c, rows),
     )
   }

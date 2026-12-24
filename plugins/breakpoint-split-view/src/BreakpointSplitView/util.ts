@@ -313,46 +313,60 @@ export function offPanel({ x, width }: RowEnd) {
   return Math.max(0, -x, x - width)
 }
 
-function offCenter({ x, width }: RowEnd) {
-  return x - width / 2
+// The row whose window shows an end nearest its middle, or where none shows it
+// the row whose window is nearest it.
+function nearestRow<T extends RowEnd>(ends: T[]) {
+  const offCenter = ({ x, width }: T) => Math.abs(x - width / 2)
+  return ends.reduce((a, b) => {
+    const farther = offPanel(b) - offPanel(a) || offCenter(b) - offCenter(a)
+    return farther < 0 ? b : a
+  })
 }
 
-function rowPairCost(a: RowEnd, b: RowEnd) {
-  return [
-    offPanel(a) + offPanel(b),
-    a.level === b.level ? 1 : 0,
-    Math.hypot(offCenter(a), offCenter(b)),
-    a.level < b.level === a.x <= b.x ? 0 : 1,
-  ]
+function inRow<T extends RowEnd>(ends: T[], { level }: RowEnd) {
+  return ends.find(end => end.level === level)
 }
 
 /**
  * The rows a connector's two ends are drawn in, out of the rows that hold
- * each. An end goes to a row that shows it, or where none does to the row
- * whose window is nearest it. Where rows show both ends, each end gets a row of
- * its own, the one it is nearest the middle of; two rows on one window put the
- * left end in the upper.
+ * each: every end in the row whose window it is nearest the middle of.
+ *
+ * But a call that one row draws whole stays in that row, the first of several,
+ * unless the two windows lie apart by at least half the call's length. A launch
+ * at a short SV's breakends puts them its whole length apart, however far they
+ * overlap, and gets its connector; two rows on one window, or a nudge off it,
+ * cross nothing. A row draws a call whole when it shows each end that any row
+ * shows.
  */
-export function pickRowPair<A extends RowEnd, B extends RowEnd>(
+export function pickRows<A extends RowEnd, B extends RowEnd>(
   ends1: A[],
   ends2: B[],
 ): [A, B] | undefined {
-  let pair: [A, B] | undefined
-  let least: number[] = []
-  for (const a of ends1) {
-    for (const b of ends2) {
-      const cost = rowPairCost(a, b)
-      // under half a pixel is rounding between two linked windows
-      const difference = least
-        .map((c, i) => cost[i]! - c)
-        .find(d => Math.abs(d) > 0.5)
-      if (!pair || (difference !== undefined && difference < 0)) {
-        pair = [a, b]
-        least = cost
-      }
+  if (ends1.length === 0 || ends2.length === 0) {
+    return undefined
+  }
+  const a = nearestRow(ends1)
+  const b = nearestRow(ends2)
+  for (const whole1 of ends1) {
+    const whole2 = inRow(ends2, whole1)
+    if (
+      whole2 &&
+      (offPanel(whole1) === 0 || offPanel(a) > 0) &&
+      (offPanel(whole2) === 0 || offPanel(b) > 0)
+    ) {
+      const from1 = inRow(ends1, b)
+      const from2 = inRow(ends2, a)
+      const apart = from1
+        ? Math.abs(from1.x - a.x)
+        : from2
+          ? Math.abs(from2.x - b.x)
+          : Infinity
+      return a.level === b.level || apart < Math.abs(whole2.x - whole1.x) / 2
+        ? [whole1, whole2]
+        : [a, b]
     }
   }
-  return pair
+  return [a, b]
 }
 
 // `configuration.trackId` is `any` through the config model's index signature;
@@ -390,14 +404,4 @@ export function layoutUnknown(track: OverlayTrack) {
   const d = track.displays[0]!
   // narrows to SearchableOverlayDisplay, where layoutReady is a required boolean
   return d.searchFeatureByID !== undefined && !d.layoutReady
-}
-
-// Only `minimized` is needed, so that's all this asks for — a caller with any
-// track-ish thing (including a test double) can use it.
-export function isLevelPairMinimized(
-  tracks: Pick<OverlayTrack, 'minimized'>[],
-  level1: number,
-  level2: number,
-) {
-  return !!(tracks[level1]?.minimized || tracks[level2]?.minimized)
 }

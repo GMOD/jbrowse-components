@@ -1,4 +1,4 @@
-import type { ReadChain, ReadEntry } from './readChains.ts'
+import type { LaidOutConnection, ReadChain, ReadEntry } from './readChains.ts'
 import type { JunctionRecord } from '@jbrowse/core/util/svAlt'
 import type { LinearGenomeViewPanelInit } from '@jbrowse/plugin-linear-genome-view'
 
@@ -90,6 +90,7 @@ export type OverlayMatch =
       kind: 'alignment'
       chains: ReadChain[]
       layouts: ReadonlyMap<ReadEntry, LayoutRecord>
+      connections: LaidOutConnection[]
     }
 
 export { type TrackLabelMode } from '@jbrowse/plugin-linear-genome-view'
