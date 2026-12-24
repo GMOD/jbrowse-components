@@ -12,8 +12,8 @@ A tumor gains and loses whole stretches of chromosome, and some of the changes
 cannot be seen in read depth alone. When one parental copy is lost and the other
 doubled, the depth is normal but every difference between the two copies is
 gone. We read depth and allele frequency together along chromosome 17 of the
-pancreatic tumor HG008-T, then at three genes that pancreatic tumors often gain
-or lose.
+pancreatic tumor HG008-T, then at three genes often altered in pancreatic
+tumors.
 
 <Figure caption="Chromosome 17 of HG008-T: copy ratio, read depth, B-allele frequency and the benchmark's copy number. A normal stretch has two copies and a B-allele frequency of 1/2." src="/img/sv_cgiab/cnv_chr17_loh.png" />
 
@@ -25,9 +25,8 @@ or lose.
   already has the assembly and the benchmark
 - for depth and allele frequency from your own reads,
   [HiFiCNV](https://github.com/PacificBiosciences/HiFiCNV) 1.0 or later,
-  bcftools and tabix 1.21 or later, and `bedGraphToBigWig`
-- samtools, minimap2 and Node.js, for the
-  [build script](#reproduce-it-end-to-end)
+  bcftools, samtools and tabix 1.21 or later, and `bedGraphToBigWig`
+- minimap2 and Node.js, for the [build script](#reproduce-it-end-to-end)
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL bcftools,htslib,bedGraphToBigWig,hificnv,samtools,minimap2,node -->
 
@@ -54,12 +53,13 @@ losses ([Wagner et al. 2026](https://doi.org/10.64898/2026.05.01.722316)). The
 tracks below read copies on jbrowse.org. The table lists what the commands under
 [On your own files](#on-your-own-files) take, for this tumor.
 
-| What it is                                | File                                                                                                                                                                                                                                          |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The tumor reads, PacBio HiFi at 116x      | [PacBio_Revio_20240125/](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/)                                                                                                         |
-| Clair3's small-variant calls in the tumor | [merge_output_tumor.vcf.gz](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Wakhan-CNA_20240308/vcf_inputs/merge_output_tumor.vcf.gz)                                                  |
-| The normal's germline calls               | [HG008-N-P.GRCh38.deepvariant.phased.vcf.gz](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/PacBio_Revio_20240125/pacbio-wgs-wdl_germline_20240206/HG008-N-P.GRCh38.deepvariant.phased.vcf.gz) |
-| NYGC's BIC-seq2 copy ratio                | [GRCh38-GIABv3/](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NYGC-somatic-pipeline_20240412/GRCh38-GIABv3/)                                                                                 |
+| What it is                                                    | File                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C-GIAB's GRCh38 (`GRCh38.fa`)                                 | [GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz) |
+| The tumor reads, PacBio HiFi at 116x, 110 GB (`HG008-T.cram`) | [HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3.bam](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/PacBio_Revio_20240125/HG008-T_PacBio-HiFi-Revio_20240125_116x_GRCh38-GIABv3.bam)                     |
+| Clair3's small-variant calls in the tumor                     | [merge_output_tumor.vcf.gz](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NIH_HiFi_Wakhan-CNA_20240308/vcf_inputs/merge_output_tumor.vcf.gz)                                                          |
+| The normal's germline calls                                   | [HG008-N-P.GRCh38.deepvariant.phased.vcf.gz](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/PacBio_Revio_20240125/pacbio-wgs-wdl_germline_20240206/HG008-N-P.GRCh38.deepvariant.phased.vcf.gz)         |
+| NYGC's BIC-seq2 copy ratio                                    | [HG008-T--HG008-N.bicseq2.txt](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data_somatic/HG008/Liss_lab/analysis/NYGC-somatic-pipeline_20240412/GRCh38-GIABv3/HG008-T--HG008-N.bicseq2.txt)                                               |
 
 ## Load the benchmark, the copy ratio, the depth and the allele frequency
 
@@ -118,10 +118,10 @@ in `CN 2 (2|0)`:
 Every callset on this page uses the same colors: blue for a loss, red for a
 gain, grey for two copies.
 
-The copy ratio compares the tumor's depth with the normal's, in segments. A
-tumor with this much loss has fewer reads on every chromosome it kept than a
-normal cell would, so after normalizing, two copies sit near 0.4 and not 0.
-`origin` moves the baseline of the bars there:
+The copy ratio compares the tumor's depth with the normal's, in segments. The
+two samples are normalized to the same number of reads. This tumor has less DNA
+to spread them over, so its two-copy regions sit near 0.4 and not 0. `origin`
+moves the baseline of the bars there:
 
 ```json addtrack
 {
@@ -213,8 +213,9 @@ The combinations of depth and BAF give the state of any region:
 | raised | 1/3 and 2/3     | one copy gained                  |
 | none   | no sites        | both copies lost                 |
 
-A BAF band that does not reach 0 or 1 usually means that some of the cells are
-normal or lack the change. HG008-T is a cell line, so its bands are sharp.
+Where one parent's copy is gone, BAF bands that stop short of 0 and 1 usually
+mean that some of the cells are normal or lack the change. HG008-T is a cell
+line, so its bands are sharp.
 
 ## Read a gain at KRAS
 
@@ -254,11 +255,11 @@ Callers divide the genome into segments in different ways, so a short deletion
 can be in one callset and missing from the next. Three more groups published
 copy number for this tumor, from different reads and in different units:
 
-| Callset                                                    | Called from                   | Each segment has                     |
-| ---------------------------------------------------------- | ----------------------------- | ------------------------------------ |
-| NYGC ([BIC-seq2](https://doi.org/10.1073/pnas.1110574108)) | Illumina                      | a copy ratio                         |
-| DRAGEN                                                     | Illumina                      | a copy number and an LOH class       |
-| [Wakhan](https://github.com/KolmogorovLab/Wakhan)          | PacBio HiFi, phased with Hi-C | a copy number for each parental copy |
+| Callset                                               | Called from                   | Each segment has                     |
+| ----------------------------------------------------- | ----------------------------- | ------------------------------------ |
+| NYGC ([BIC-seq2](https://doi.org/10.1093/nar/gkw491)) | Illumina                      | a copy ratio                         |
+| DRAGEN                                                | Illumina                      | a copy number and an LOH class       |
+| [Wakhan](https://github.com/KolmogorovLab/Wakhan)     | PacBio HiFi, phased with Hi-C | a copy number for each parental copy |
 
 ```json addtrack
 {
@@ -394,9 +395,9 @@ The reads show which callset is right:
 }
 ```
 
-Turn off the copy ratio, depth, allele frequency and MANE tracks, which leave no
-room for reads. Open `chr9:21,930,000-21,990,000`, with RefSeq's genes from the
-hosted demo (**NCBI RefSeq genes (hg38)**):
+Turn off the copy ratio, depth and allele frequency tracks, which leave no room
+for reads, and open `chr9:21,930,000-21,990,000`. The figure's gene track is the
+hosted demo's **NCBI RefSeq genes (hg38)**; the MANE track also has _CDKN2A_.
 
 <Figure caption="Four callsets over CDKN2A, then the tumor and normal reads. The benchmark and NYGC end a segment at each side of the gap in the tumor's reads." src="/img/sv_cgiab/driver_cdkn2a_deletion.png" />
 
@@ -417,7 +418,7 @@ The depth track is HiFiCNV's output, from a tumor's long reads:
 tabix -f -C -p vcf merge_output_tumor.vcf.gz
 # the depth output is <prefix>.<sample>.depth.bw, named for the --bam sample,
 #   so this run writes hificnv.<sample>.depth.bw
-# the hosted demo renames it HG008-T.hificnv.depth.bw, the uri below
+# the hosted demo renames it HG008-T.hificnv.depth.bw, the uri above
 # --maf: the Clair3 tumor small-variant VCF from the C-GIAB Wakhan run;
 #   HiFiCNV reads AD from it for the allele-frequency output
 # --bam: the reads, for depth
@@ -435,6 +436,7 @@ For the BAF, count the tumor's alleles at the sites where the normal has two:
 bcftools view -g het -v snps -Oz -o hets.vcf.gz \
   HG008-N-P.GRCh38.deepvariant.phased.vcf.gz
 tabix -f -C -p vcf hets.vcf.gz
+samtools faidx GRCh38.fa   # writes GRCh38.fa.fai
 cut -f1,2 GRCh38.fa.fai > GRCh38.chrom.sizes
 
 # -q 1 drops multi-mapped reads, -Q 0 leaves HiFi base qualities alone

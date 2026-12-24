@@ -52,6 +52,8 @@ check_baf() {
     rm -f HG008-N-P.*
     sleep 5
   done
+  # the page's fence indexes the reference itself
+  rm GRCh38.fa.fai
   run_fence 'het sites come from the normal'
   same_track HG008-T_baf.bcftools.bw "$CGIAB/HG008-T_baf.bcftools.bw" 8
   # one parental copy is left here, so every site is near 0 or 1
