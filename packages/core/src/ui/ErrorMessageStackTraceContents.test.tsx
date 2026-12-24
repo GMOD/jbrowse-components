@@ -90,3 +90,42 @@ test.each([
 ])('an error report leaves the share key out of %s', (href, expected) => {
   expect(withoutShareKey(href)).toBe(expected)
 })
+
+describe('the GitHub and email links', () => {
+  function linkBodies(text: string, extra?: unknown) {
+    const { getByText } = render(
+      <ErrorMessageStackTraceContents text={text} extra={extra} />,
+    )
+    return ['GitHub', 'jbrowse2@berkeley.edu'].map(name => {
+      const href = getByText(name).closest('a')!.getAttribute('href')!
+      const encoded = href.slice(href.indexOf('body=') + 'body='.length)
+      return { encoded, body: decodeURIComponent(encoded) }
+    })
+  }
+
+  test('carry a short report whole', () => {
+    for (const { body } of linkBodies('TypeError: boom', {
+      trackId: 'genes',
+    })) {
+      expect(body).toContain('```\nTypeError: boom\n```\nsupporting data: {')
+      expect(body).not.toContain('cut to fit')
+    }
+  })
+
+  test.each([
+    ['ascii', 'at foo (bar.js:1:2)\n'.repeat(1000)],
+    ['emoji', '\u{1F9EC}'.repeat(5000)],
+  ])('cut the middle of a long report, %s', (_label, middle) => {
+    for (const { encoded, body } of linkBodies(
+      `TypeError: boom\n${middle}\nJBrowse 5.0.0`,
+      { features: 'x y '.repeat(5000) },
+    )) {
+      expect(encoded.length).toBeLessThan(6500)
+      expect(encoded.length).toBeGreaterThan(5500)
+      expect(body).toContain('TypeError: boom')
+      expect(body).toContain('JBrowse 5.0.0')
+      expect(body).toContain('supporting data')
+      expect(body).toContain('cut to fit')
+    }
+  })
+})
