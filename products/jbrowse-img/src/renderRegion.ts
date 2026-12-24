@@ -875,7 +875,9 @@ export async function renderRegionReport(
   configObject?: ConfigFile,
 ): Promise<Rendered> {
   const argv = opts.argv ?? []
-  const spec = opts.spec ? parseSpec(opts.spec) : undefined
+  const { view: spec, ...specConfig } = opts.spec
+    ? parseSpec(opts.spec)
+    : { view: undefined }
   const mode = resolveMode(opts.mode, spec, hasComparativeArgs(argv))
   const specAssembly =
     mode === 'linear' && typeof spec?.assembly === 'string'
@@ -887,6 +889,7 @@ export async function renderRegionReport(
     await fetchHostedGenomes(
       hasComparativeArgs(argv) ? buildComparative(argv).hosted : [],
     ),
+    specConfig,
   )
   // the view opens the spec's name as written, which the app matches exactly
   if (specAssembly) {

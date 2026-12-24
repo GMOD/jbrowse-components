@@ -172,7 +172,7 @@ const optionDefs: OptionDef[] = [
   {
     name: 'spec',
     description:
-      'Session-spec JSON (inline, path to .json, or "-" for stdin) describing the view, as a batch manifest\'s spec column or a &session=spec- URL writes it; see urlparams.md',
+      'Session-spec JSON (inline, path to .json, or "-" for stdin) holding one view, as a batch manifest\'s spec column or a &session=spec- URL writes it, and any sessionTracks and sessionAssemblies it opens; see urlparams.md',
   },
 ]
 

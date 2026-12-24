@@ -1010,8 +1010,11 @@ go on `--view`:
 
 Alternatively, drive the view from a session-spec JSON with `--spec` (assemblies
 and comparison tracks supplied via `--config`). The spec has the same format as
-the JBrowse Web URL `&session=spec-` parameter, so JSON copied out of a browser
-URL works directly. See
+the JBrowse Web URL `&session=spec-` parameter, with one view in its `views`.
+`sessionAssemblies` and `sessionTracks` beside the view join the ones in
+`--config`. A second view or any other top-level key, such as `layout`, is
+refused; [jb2capture](https://jbrowse.org/jb2/docs/jbrowse-capture/) takes a
+whole session in its own `--spec`. See
 [URL query parameter API](https://jbrowse.org/jb2/docs/urlparams/#linear-synteny-view-multi-way)
 for the full format. A flat `tracks` list puts each track on every gap between
 adjacent `views` that its `assemblyNames` cover; one sub-array per gap names

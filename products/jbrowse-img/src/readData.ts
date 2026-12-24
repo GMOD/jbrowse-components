@@ -26,6 +26,7 @@ import type {
   ConfigFile,
   OpenTrack,
   Opts,
+  SpecConfig,
   TextSearchAdapter,
   Track,
 } from './types.ts'
@@ -227,6 +228,7 @@ export function readData(
   }: Opts,
   configObject?: ConfigFile,
   hostedConfigs: ReadonlyMap<string, HostedConfig<Assembly>> = new Map(),
+  { sessionAssemblies = [], sessionTracks = [] }: SpecConfig = {},
 ): Config {
   const comparative = hasComparativeArgs(argv)
   const isGenome = (entry: Entry) =>
@@ -236,7 +238,12 @@ export function readData(
     (fasta ? ['fasta', [fasta]] : undefined) ??
     trackList.find(isGenome)
 
-  const file = configObject ?? (config ? readConfigFile(config) : {})
+  const base = configObject ?? (config ? readConfigFile(config) : {})
+  const file = {
+    ...base,
+    assemblies: [...(base.assemblies ?? []), ...sessionAssemblies],
+    tracks: withTracks(base.tracks ?? [], sessionTracks),
+  }
   const fromConfig = configAssemblies(file, asm)
   // the config's assemblies would win, dropping the genome file and every
   // comparison file bound to it
@@ -264,7 +271,7 @@ export function readData(
   const { assembly, syntenyTracks, ...assemblies } = resolved
 
   const tracks = withTracks(
-    file.tracks ?? [],
+    file.tracks,
     trackConfigs ? readTrackArray(trackConfigs) : [],
   )
   const usedTrackIds = new Set(tracks.map(t => t.trackId))

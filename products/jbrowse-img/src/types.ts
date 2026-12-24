@@ -86,6 +86,12 @@ export interface ConfigFile {
   [key: string]: unknown
 }
 
+/** What a session spec brings of its own, beside the config's */
+export interface SpecConfig {
+  sessionAssemblies?: Assembly[]
+  sessionTracks?: Track[]
+}
+
 export interface Config {
   assemblies: Assembly[]
   assembly: Assembly

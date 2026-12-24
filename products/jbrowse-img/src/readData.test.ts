@@ -149,6 +149,32 @@ describe('readData with a config', () => {
     expect(data.defaultSession).toMatchObject({ name: 'inline' })
   })
 
+  test("a spec's own assemblies and tracks join the config's", () => {
+    const data = readData(
+      {
+        config: JSON.stringify({
+          assemblies: [{ name: 'vv', uri: 'vv.fa' }],
+          tracks: [{ trackId: 'genes', type: 'FeatureTrack', name: 'config' }],
+        }),
+        assembly: 'other',
+      },
+      undefined,
+      undefined,
+      {
+        sessionAssemblies: [{ name: 'other', sequence: {} }],
+        sessionTracks: [
+          { trackId: 'genes', type: 'FeatureTrack', name: 'spec' },
+          { trackId: 'variants', type: 'VariantTrack' },
+        ],
+      },
+    )
+    expect(data.assembly.name).toBe('other')
+    expect(data.tracks.map(t => [t.trackId, t.name])).toEqual([
+      ['genes', 'spec'],
+      ['variants', undefined],
+    ])
+  })
+
   test('a FASTA given as --config fails as JSON, then points at --fasta', () => {
     const fasta = path.join(tmpDir, 'g.fa')
     fs.writeFileSync(fasta, '>ctgA\nACGT\n')

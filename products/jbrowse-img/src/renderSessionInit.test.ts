@@ -154,3 +154,49 @@ test('still reports a session that positions no view at all', async () => {
     }),
   ).rejects.toThrow(/no view positioned on a region/)
 }, 60000)
+
+test('a --spec bringing its own assembly and track needs no config', async () => {
+  const svg = await renderRegion({
+    noRasterize: true,
+    spec: JSON.stringify({
+      sessionAssemblies: [
+        {
+          name: 'volvox',
+          sequence: {
+            type: 'ReferenceSequenceTrack',
+            trackId: 'volvox_refseq',
+            adapter: {
+              type: 'TwoBitAdapter',
+              twoBitLocation: {
+                localPath: path.join(path.dirname(configFile), 'volvox.2bit'),
+              },
+            },
+          },
+        },
+      ],
+      views: [
+        {
+          type: 'LinearGenomeView',
+          assembly: 'volvox',
+          loc: 'ctgA:1-1000',
+          tracks: ['mine'],
+        },
+      ],
+      sessionTracks: [
+        {
+          type: 'FeatureTrack',
+          trackId: 'mine',
+          name: 'A track of the spec',
+          assemblyNames: ['volvox'],
+          adapter: {
+            type: 'FromConfigAdapter',
+            features: [
+              { uniqueId: 'f', refName: 'ctgA', start: 100, end: 400 },
+            ],
+          },
+        },
+      ],
+    }),
+  })
+  expect(svg).toContain('A track of the spec')
+}, 60000)

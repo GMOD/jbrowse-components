@@ -63,7 +63,7 @@ describe('parseSpec', () => {
       views: [],
       note: 'x'.repeat(5000),
     })
-    expect(parseSpec(inline).type).toBe('DotplotView')
+    expect(parseSpec(inline).view.type).toBe('DotplotView')
   })
 
   // JSON.parse reported a mistyped path as `Unexpected token 's'`, which reads
@@ -75,4 +75,30 @@ describe('parseSpec', () => {
   it('still reports a syntax error in JSON that was written inline', () => {
     expect(() => parseSpec('{"type":')).toThrow(SyntaxError)
   })
+
+  const view = { type: 'LinearGenomeView', assembly: 'volvox' }
+
+  it('hands on the tracks and assemblies a session spec brings', () => {
+    const sessionTracks = [{ trackId: 'a', uri: 'a.bw' }]
+    expect(parseSpec(JSON.stringify({ views: [view], sessionTracks }))).toEqual(
+      { view, sessionTracks },
+    )
+  })
+
+  it('refuses a second view', () => {
+    expect(() => parseSpec(JSON.stringify({ views: [view, view] }))).toThrow(
+      '--spec has 2 views and jb2export draws one; jb2capture --spec takes a whole session',
+    )
+  })
+
+  it.each(['layout', 'sessionConnections', 'tracks'])(
+    'refuses the top-level key %s',
+    key => {
+      expect(() =>
+        parseSpec(JSON.stringify({ views: [view], [key]: [] })),
+      ).toThrow(
+        `--spec has "${key}" beside its views, which jb2export does not read; it takes views, sessionAssemblies, sessionTracks, and jb2capture --spec takes a whole session`,
+      )
+    },
+  )
 })
