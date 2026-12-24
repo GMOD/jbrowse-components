@@ -54,27 +54,27 @@ export default class Gff3TabixAdapter extends BaseFeatureDataAdapter<Gff3TabixAd
     },
   })
 
-  // only a settled answer is kept, so an aborted read leaves nothing behind
-  private circularLengths = new Map<string, number | undefined>()
+  private circularLengths = new Map<string, number>()
 
+  // The line declaring a sequence circular spans all of it, so tabix returns it
+  // among any query's own lines. Reading base 0 for it instead cost the first
+  // view of each sequence a request of its own, about 170 KB on cattle RefSeq.
   private async circularLength(
-    gff: TabixIndexedFile,
-    query: Region,
-    opts: BaseOptions,
+    refName: string,
+    ownLines: Promise<TabixLine[]>,
   ) {
-    if (!this.circularLengths.has(query.refName)) {
-      const lines = await readTabixLinesRedispatched(
-        gff,
-        { ...query, start: 0, end: 1 },
-        () => false,
-        opts,
-      )
-      this.circularLengths.set(
-        query.refName,
-        circularLength(parseRecordsLazy(lines).map(r => r.feature)),
-      )
+    const known = this.circularLengths.get(refName)
+    if (known !== undefined) {
+      return known
     }
-    return this.circularLengths.get(query.refName)
+    const fromFirstBase = (await ownLines).filter(line => line.start === 0)
+    const length = circularLength(
+      parseRecordsLazy(fromFirstBase).map(r => r.feature),
+    )
+    if (length !== undefined) {
+      this.circularLengths.set(refName, length)
+    }
+    return length
   }
 
   public async getRefNames(opts: BaseOptions = {}) {
@@ -131,12 +131,13 @@ export default class Gff3TabixAdapter extends BaseFeatureDataAdapter<Gff3TabixAd
             opts.topLevelOnly ? () => false : canHaveChildren,
             opts,
           )
+        const ownRead = read(query)
         // a feature crossing a circular sequence's origin is indexed from its
         // start near the end, so a query short of the end reads the last base
         // too, for the part such a feature carries past the origin. That read
-        // needs the length off the line declaring the sequence circular, so
-        // it waits for that line and the query's own read does not.
-        const tailRead = this.circularLength(gff, query, opts).then(
+        // needs the sequence's length, so the first one waits for the query's
+        // own lines and later ones run beside them.
+        const tailRead = this.circularLength(query.refName, ownRead).then(
           async length => ({
             length,
             lines:
@@ -148,7 +149,7 @@ export default class Gff3TabixAdapter extends BaseFeatureDataAdapter<Gff3TabixAd
         // the byte offset stays on our own record and is used purely to mint
         // a stable id, so it never pollutes the feature's data; a transcript
         // several genes share is no record's own feature
-        const [lines, tail] = await Promise.all([read(query), tailRead])
+        const [lines, tail] = await Promise.all([ownRead, tailRead])
         const candidates = [lines, tail.lines].flatMap(group => {
           const records = parseRecordsLazy(group)
           return transcriptsOnce(records.map(r => r.feature)).map(
