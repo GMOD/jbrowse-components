@@ -4746,7 +4746,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "columns": {
-          "description": "Optional space-separated column name list. If custom columns were used in outfmt, enter them here exactly as specified in the command. At least qseqid, sseqid, qstart, qend, sstart, and send are required.",
+          "description": "Optional space-separated column name list. If custom columns were used in outfmt, enter them here exactly as specified in the command. std is accepted, and qaccver and saccver read as qseqid and sseqid. At least qseqid, sseqid, qstart, qend, sstart, and send are required.",
           "default": "qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore",
           "if": {
             "type": "null"
@@ -26355,6 +26355,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         {
           "title": "RefNameAliases",
           "type": "object",
+          "x-closed": true,
           "properties": {
             "adapter": {
               "if": {
@@ -26390,6 +26391,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         {
           "title": "Cytoband",
           "type": "object",
+          "x-closed": true,
           "properties": {
             "adapter": {
               "if": {
@@ -32380,6 +32382,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "connectionTrackConfigs": {},
+        "connectionTextSearchAdapters": {},
         "sessionConnections": {
           "type": "array",
           "items": {

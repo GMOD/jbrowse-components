@@ -1,20 +1,20 @@
 {
   "mui": {
-    "bytes": 655247,
-    "gzipBytes": 219911
+    "bytes": 655866,
+    "gzipBytes": 220197
   },
   "plain": {
-    "bytes": 633265,
-    "gzipBytes": 213516
+    "bytes": 633885,
+    "gzipBytes": 213802
   },
   "seam": {
     "bytes": 67412,
     "gzipBytes": 25605
   },
-  "savedBytes": 21982,
+  "savedBytes": 21981,
   "savedGzipBytes": 6395,
   "muiKb": 640,
-  "plainKb": 618,
+  "plainKb": 619,
   "seamKb": 66,
   "muiGzipKb": 215,
   "plainGzipKb": 209,
