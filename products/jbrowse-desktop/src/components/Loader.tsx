@@ -119,8 +119,10 @@ const LoaderContents = observer(function LoaderContents() {
   // the open session's own file is behind it by up to the autosave's throttle
   const loadFile = useEventCallback(async (path: string) => {
     const open = desktopRootModel(installedRef.current)
-    if (open?.sessionPath === path) {
-      await open.flushSession()
+    if (open?.sessionPath === path && !(await open.flushSession())) {
+      throw new Error(
+        `The open session could not be saved, so ${path} was not reopened over it`,
+      )
     }
     return loadPluginManager(path)
   })

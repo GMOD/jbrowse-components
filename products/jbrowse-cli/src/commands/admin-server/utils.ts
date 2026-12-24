@@ -369,11 +369,7 @@ export function adminUrl({
     : host.includes(':')
       ? `[${host}]`
       : host
-  const config =
-    configFile === 'config.json'
-      ? ''
-      : `&config=${encodeURIComponent(configFile)}`
-  return `http://${reachable}:${port}?adminKey=${key}${config}`
+  return `http://${reachable}:${port}?adminKey=${key}&config=${encodeURIComponent(configFile)}`
 }
 
 export function startServer({
