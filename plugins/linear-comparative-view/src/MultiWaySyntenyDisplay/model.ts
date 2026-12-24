@@ -9,15 +9,8 @@ import {
   BaseDisplay,
   preprocessTrackConfigSnapshot,
 } from '@jbrowse/core/pluggableElementTypes'
-import {
-  legendDistinguishesColors,
-  pushLaunchViewMenuItem,
-} from '@jbrowse/core/ui'
-import {
-  colorScaleIsEmpty,
-  legendSpecOf,
-  summarizePast,
-} from '@jbrowse/core/ui/colorScale'
+import { pushLaunchViewMenuItem } from '@jbrowse/core/ui'
+import { colorScaleIsEmpty, legendSpecOf } from '@jbrowse/core/ui/colorScale'
 import { featureDefaultColor } from '@jbrowse/core/ui/palette'
 import {
   animationAllowed,
@@ -34,9 +27,7 @@ import {
 import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
 import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
-import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
-import { MAX_LEGEND_ENTRIES } from '@jbrowse/core/util/legendCandidates'
 import { measureText } from '@jbrowse/core/util/measureText'
 import { selectEncodedFeature } from '@jbrowse/core/util/selectEncodedFeature'
 import {
@@ -57,7 +48,6 @@ import LegendMixin from '@jbrowse/display-kit/LegendMixin'
 import { queueSolidColorDialog } from '@jbrowse/display-kit/SolidColorDialog'
 import TrackHeightMixin from '@jbrowse/display-kit/TrackHeightMixin'
 import {
-  colorFieldOf,
   colorForField,
   colorForValue,
   colorSnapshotOf,
@@ -66,11 +56,7 @@ import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { isAlive, isStateTreeNode, types } from '@jbrowse/mobx-state-tree'
-import {
-  FEATURE_NAME_FIELD,
-  configJexlProblems,
-  getFeatureName,
-} from '@jbrowse/plugin-features'
+import { configJexlProblems, getFeatureName } from '@jbrowse/plugin-features'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
   buildMarkLegend,
@@ -248,8 +234,7 @@ import {
   tickIntervalFor,
 } from './layoutMultiWay.ts'
 import {
-  laneColorKey,
-  laneFieldKey,
+  geneColorKey,
   ribbonColorScales,
   laneSequenceKey,
   KEY_LINE_PX,
@@ -258,7 +243,6 @@ import {
   keyRowsOf,
   declaresOneKey,
   mergeSharedFieldKey,
-  stackGeneKey,
 } from './legend.ts'
 import { laneLocusMenuItems, multiWayTrackMenuItems } from './menus.ts'
 import {
@@ -360,7 +344,6 @@ import type {
   TickGeometry,
 } from './multiwayGeometry.ts'
 import type {
-  GlyphHit,
   LaneMap,
   LaneTracksState,
   MultiWayCell,
@@ -3000,45 +2983,15 @@ export function stateModelFactory(
             return cell?.kind === 'glyphs' ? cell.data.hits : []
           }),
         )
-        const onScreen: Span = [0, self.canvasWidthPx]
-        const encoding = self.geneColorEncoding
-        const {
-          legend: { title },
-          scale,
-        } = self.geneColorSettings.color
-        const ramp = self.geneColorRamp
-        if (ramp) {
-          return ramp.keyScales(
-            'genes',
-            title ?? self.geneColorField,
-            scale.names,
-          )
-        }
-        const field = colorFieldOf(encoding, self.geneColorSlots)
-        const keyOf = (hits: GlyphHit[]): ColorScale[] => {
-          if (field) {
-            return laneFieldKey(
-              hits,
-              onScreen,
-              field,
-              title ??
-                (field.field === FEATURE_NAME_FIELD ? 'Gene name' : undefined),
-            )
-          }
-          const items = isJexl(encoding) ? laneColorKey(hits, onScreen) : []
-          return legendDistinguishesColors(items)
-            ? [
-                {
-                  kind: 'categorical',
-                  id: 'genes',
-                  title: title ?? 'Gene colors',
-                  entries: items,
-                  ...summarizePast(items, MAX_LEGEND_ENTRIES),
-                },
-              ]
-            : []
-        }
-        return stackGeneKey(hitsByRow, self.anchorRow, keyOf)
+        return geneColorKey({
+          hitsByRow,
+          anchorRow: self.anchorRow,
+          onScreen: [0, self.canvasWidthPx],
+          setting: self.geneColorSettings.color,
+          encoding: self.geneColorEncoding,
+          held: self.geneColorSlots,
+          ramp: self.geneColorRamp,
+        })
       },
     }))
     .actions(self => ({

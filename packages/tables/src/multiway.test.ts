@@ -705,6 +705,40 @@ describe('laneGenes', () => {
     ).rejects.toThrow('laneGenes names nope, which no lane draws')
   })
 
+  test('keys the genes a field colors, in their own inks, and keys nothing for one color', async () => {
+    const laneGenes = {
+      volvox_ins: geneBed([
+        'ctgA\t1000\t3000\tone\t0\t+',
+        'ctgA\t5000\t6000\ttwo\t0\t-',
+      ]),
+    }
+    const plain = await engine.multiway({ ...ALL_VS_ALL, laneGenes })
+    expect(plain.geneLegend.label).toEqual([])
+    const t = await engine.multiway({
+      ...ALL_VS_ALL,
+      laneGenes,
+      display: {
+        ...ALL_VS_ALL.display,
+        encoding: {
+          color: {
+            field: 'name',
+            scale: {
+              type: 'ordinal',
+              domain: ['two', 'one'],
+              range: ['#0072b2', '#d55e00'],
+            },
+          },
+        },
+      },
+    })
+    expect(t.geneLegendTitle).toBe('Gene name')
+    expect(t.geneLegend).toEqual({
+      label: ['two', 'one'],
+      color: ['#0072b2', '#d55e00'],
+    })
+    expect(t.genes.color.map(cssColorToHex)).toEqual(['#d55e00', '#0072b2'])
+  })
+
   test('with none given the genes are empty and nothing else changes', async () => {
     const t = await engine.multiway(ALL_VS_ALL)
     expect(t.genes.lane).toEqual([])

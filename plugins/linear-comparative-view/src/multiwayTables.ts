@@ -112,6 +112,7 @@ import {
 import {
   drawnRibbonScales,
   fadedRibbonScales,
+  geneColorKey,
   laneSequenceKey,
   ribbonColorScales,
 } from './MultiWaySyntenyDisplay/legend.ts'
@@ -158,6 +159,7 @@ import type {
   RowFrame,
   Span,
 } from './MultiWaySyntenyDisplay/layoutMultiWay.ts'
+import type { KeyedGene } from './MultiWaySyntenyDisplay/legend.ts'
 import type { LaneOrderSetting } from './MultiWaySyntenyDisplay/sourceShape.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AnyDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
@@ -514,6 +516,12 @@ function ribbonKey(scales: ColorScale[]) {
   return { legend, legendTitle, legendAlpha: 1, ramps }
 }
 
+/** The key the display shows for its genes' colors, each chip its gene's ink */
+function geneKey(scales: ColorScale[]) {
+  const { legend, legendTitle, ramps } = ribbonKey(scales)
+  return { geneLegend: legend, geneLegendTitle: legendTitle, geneRamps: ramps }
+}
+
 /** Which of the anchor's regions a lane's px span lies on; 0 on a mate lane. */
 type RegionOn = (lane: Lane, x1: number, x2: number) => number
 
@@ -779,6 +787,7 @@ function geneTables(
     color: [] as string[],
     utrColor: [] as string[],
   }
+  const hitsByRow: KeyedGene[][] = lanes.map(() => [])
   const geneParts = {
     gene: [] as number[],
     part: [] as string[],
@@ -802,6 +811,7 @@ function geneTables(
       )
       const fill = colors.fill(d.gene, d.cluster)
       const row = genes.lane.length
+      hitsByRow[i]!.push({ x1: left, x2: right, feature, fill })
       genes.lane.push(i)
       genes.region.push(regionOn(lane, left, right))
       genes.name.push(
@@ -833,7 +843,7 @@ function geneTables(
       }
     }
   })
-  return { genes, geneParts }
+  return { tables: { genes, geneParts }, hitsByRow }
 }
 
 function textOf(value: unknown) {
@@ -897,7 +907,8 @@ function alignmentRows(
  * `config`, the display's config with its defaults filled. With `laneGenes`,
  * `genes` has each gene drawn on each lane, with the px it spans, its
  * sub-row and its color, `geneParts` the boxes and introns of each, by its
- * row in `genes`, and `genesMissing` the lanes whose gene file lacks their
+ * row in `genes`, `geneLegend` and `geneRamps` the key of their colors where
+ * more than one paints, and `genesMissing` the lanes whose gene file lacks their
  * contig; a lane holding a gene draws a hairline and no hole box, as the
  * display's does. Positions are
  * genomic on each lane, and px across the view's `width`, where a lane's
@@ -1371,19 +1382,40 @@ export async function multiwayTables(
   ]
   const slots = new Map<string, number>()
   dealGeneColors(geneColorEncoding, slots, jexl, colored)
+  const geneRamp = geneColorRampOf(geneColorEncoding, jexl, () => colored)
   const paint = geneColors(
     host.configuration,
     geneColorEncoding,
     geneColorSettings.utrColor,
     jexl,
     slots,
-    geneColorRampOf(geneColorEncoding, jexl, () => colored),
+    geneRamp,
+  )
+  const { tables: laneGeneTables, hitsByRow } = geneTables(
+    stack,
+    genesOf,
+    width,
+    regionOn,
+    paint,
   )
 
   const level = opacityLevel(ribbon.opacity, RIBBON_OPACITY, attributeRanges)
   return {
     ...laneTables(stack, axis, width, regionOn, hasGenes),
-    ...geneTables(stack, genesOf, width, regionOn, paint),
+    ...laneGeneTables,
+    ...geneKey(
+      genesOf.size === 0
+        ? []
+        : geneColorKey({
+            hitsByRow,
+            anchorRow,
+            onScreen: [0, width],
+            setting: geneColorSettings.color,
+            encoding: geneColorEncoding,
+            held: slots,
+            ramp: geneRamp,
+          }),
+    ),
     genesMissing,
     ribbons,
     alignments: alignmentRows(

@@ -1,12 +1,15 @@
 import { summarizePast } from '@jbrowse/core/ui/colorScale'
+import { legendDistinguishesColors } from '@jbrowse/core/ui/legendSpec'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { isCssColor } from '@jbrowse/core/util/cssColorParse'
+import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import {
   MAX_LEGEND_ENTRIES,
   derivedColorScale,
 } from '@jbrowse/core/util/legendCandidates'
 import { measureText } from '@jbrowse/core/util/measureText'
-import { getFeatureName } from '@jbrowse/plugin-features'
+import { colorFieldOf } from '@jbrowse/display-kit/colorConfigSchema'
+import { FEATURE_NAME_FIELD, getFeatureName } from '@jbrowse/plugin-features'
 import {
   bandGroundColor,
   bandInk,
@@ -29,10 +32,19 @@ import type {
   CategoricalScale,
   ColorScale,
 } from '@jbrowse/core/ui/colorScale'
+import type { HeldSlots } from '@jbrowse/core/ui/colors'
 import type { CategoricalField } from '@jbrowse/core/util/categoricalField'
+import type {
+  ColorSetting,
+  FieldColorEncoding,
+} from '@jbrowse/display-kit/colorConfigSchema'
+import type { ValueRamp } from '@jbrowse/display-kit/valueRamp'
 import type { AttributeRange, SyntenyColorPaint } from '@jbrowse/synteny-core'
 
-function onScreen(hits: readonly GlyphHit[], [from, to]: Span) {
+/** what a gene key reads of a drawn gene */
+export type KeyedGene = Pick<GlyphHit, 'x1' | 'x2' | 'feature' | 'fill'>
+
+function onScreen(hits: readonly KeyedGene[], [from, to]: Span) {
   return hits.filter(
     h => Math.max(h.x1, h.x2) >= from && Math.min(h.x1, h.x2) <= to,
   )
@@ -43,7 +55,7 @@ function onScreen(hits: readonly GlyphHit[], [from, to]: Span) {
  * hits' own px.
  */
 export function laneColorKey(
-  hits: readonly GlyphHit[],
+  hits: readonly KeyedGene[],
   span: Span,
 ): CategoricalEntry[] {
   const colors = new Set<string>()
@@ -75,10 +87,10 @@ export function laneColorKey(
  * genes take a row and blow the bound, while a haplotype's are the genes worth
  * keying.
  */
-export function stackGeneKey(
-  hitsByRow: readonly (readonly GlyphHit[])[],
+export function stackGeneKey<Hit extends KeyedGene>(
+  hitsByRow: readonly (readonly Hit[])[],
   anchorRow: number,
-  keyOf: (hits: GlyphHit[]) => ColorScale[],
+  keyOf: (hits: Hit[]) => ColorScale[],
 ) {
   const every = keyOf(hitsByRow.flat())
   if (every.length > 0 && !every.some(isSummarized)) {
@@ -93,7 +105,7 @@ function isSummarized(scale: ColorScale) {
 }
 
 export function laneFieldKey(
-  hits: readonly GlyphHit[],
+  hits: readonly KeyedGene[],
   span: Span,
   field: CategoricalField,
   title = `Gene ${field.field}`,
@@ -110,6 +122,61 @@ export function laneFieldKey(
     }),
     { id: 'genes', field, maxItems: MAX_LEGEND_ENTRIES },
   ).map(scale => ({ ...scale, title }))
+}
+
+/**
+ * The key of what the gene `encoding.color` paints on the lanes: a numeric
+ * field's ramp, a field's values, or a color expression's distinct colors.
+ * One color keys nothing.
+ */
+export function geneColorKey({
+  hitsByRow,
+  anchorRow,
+  onScreen: span,
+  setting,
+  encoding,
+  held,
+  ramp,
+}: {
+  hitsByRow: readonly (readonly KeyedGene[])[]
+  anchorRow: number
+  onScreen: Span
+  setting: ColorSetting
+  encoding: string | undefined | FieldColorEncoding
+  held: HeldSlots | undefined
+  ramp: ValueRamp | undefined
+}): ColorScale[] {
+  const { title } = setting.legend
+  if (ramp) {
+    return ramp.keyScales(
+      'genes',
+      title ?? (typeof encoding === 'object' ? encoding.field : undefined),
+      setting.scale.names,
+    )
+  }
+  const field = colorFieldOf(encoding, held)
+  return stackGeneKey(hitsByRow, anchorRow, hits => {
+    if (field) {
+      return laneFieldKey(
+        hits,
+        span,
+        field,
+        title ?? (field.field === FEATURE_NAME_FIELD ? 'Gene name' : undefined),
+      )
+    }
+    const items = isJexl(encoding) ? laneColorKey(hits, span) : []
+    return legendDistinguishesColors(items)
+      ? [
+          {
+            kind: 'categorical',
+            id: 'genes',
+            title: title ?? 'Gene colors',
+            entries: items,
+            ...summarizePast(items, MAX_LEGEND_ENTRIES),
+          },
+        ]
+      : []
+  })
 }
 
 export function ribbonColorKey(

@@ -892,12 +892,18 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "type": "string",
       "utrs": "object",
     },
+    "geneLegend": {
+      "color": "array",
+      "label": "array",
+    },
+    "geneLegendTitle": "string",
     "geneParts": {
       "gene": "array",
       "part": "array",
       "x1": "array",
       "x2": "array",
     },
+    "geneRamps": "array",
     "genes": {
       "chrom": "array",
       "color": "array",
