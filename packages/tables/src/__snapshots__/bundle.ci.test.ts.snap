@@ -880,8 +880,6 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "axis": "object",
       "data": "object",
       "encoding": "object",
-      "fetchSizeLimit": "number",
-      "forceLoad": "boolean",
       "height": "number",
       "labels": "object",
       "laneGeneTracks": "array",
