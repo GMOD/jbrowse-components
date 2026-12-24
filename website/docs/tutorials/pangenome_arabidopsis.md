@@ -12,17 +12,19 @@ tutorial_subcategory: Other species
 
 The gene _RPS5_ lets _Arabidopsis thaliana_ recognize a protein that the
 bacterium _Pseudomonas syringae_ injects into its cells. Some wild accessions
-have the gene and others have lost it whole, and both forms are old (Tian et al.
-2002). We look for the gene in each accession's own assembly, at
-`Chr1:4,136,000-4,153,000` of the reference TAIR10, and compare the result with
-what the length of the sequence suggests, which is wrong for one of them.
+have lost the whole gene, and both forms are old (Tian et al. 2002).
+
+We look for _RPS5_ in 26 accessions' own assemblies, at
+`Chr1:4,136,000-4,153,000` of the reference TAIR10. The length of the sequence
+there suggests the wrong answer for one of them.
 
 <Figure caption="RPS5, in red, on TAIR10 and four accessions, two of which lack it. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/arabidopsis_rows_rps5.png" />
 
 ## Prerequisites
 
-The figure needs only a browser. To [run the build script](#reproduce) you need
-`python3`, `samtools` and `minimap2`.
+The figure needs only a browser. To [check a missing gene](#missing) or
+[run the build script](#reproduce) you need `python3`, `samtools` and
+`minimap2`.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,minimap2,python -->
 
@@ -39,10 +41,10 @@ conda install -c bioconda -c conda-forge samtools minimap2 python
 
 The reference is TAIR10, the assembly of the Columbia (Col-0) accession. The
 others are the 26 assemblies of the 1001 Genomes Plus project (Igolkina et al.
-2025), which are also in the
-[Arabidopsis pangenome graph](https://genomes.jbrowse.org/pangenomes/arabidopsis/)
-on genomes.jbrowse.org. One of them, Col-0.6909, is Columbia again. You don't
-need the files to follow the page.
+2025). One of them, Col-0.6909, is Columbia again.
+
+You don't need the files to follow the page. The commands under
+[Check that a missing gene is missing](#missing) download the first two.
 
 | What it is                                       | File                                                                                       |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
@@ -63,20 +65,17 @@ at the same place and share one scale.
   sequence. A gene that is not drawn was not found.
 
 In KBS-Mac-74 the ribbons close where _RPS5_ stands in TAIR10. The gene is gone,
-and its neighbors on both sides are there: _RFL1_, in blue, which is a close
-relative of _RPS5_, and AT1G12230. With a neighbor on each side, the accession
-has this part of the chromosome and lacks the gene. If the whole row ended
-there, the assembly could be to blame.
+but its neighbors _RFL1_ (blue, a close relative of _RPS5_) and AT1G12230 are
+there. If the whole row ended there, the assembly could be to blame.
 
-The bottom row is a second assembly of Col-0. It has every gene TAIR10 has, so
-the difference is between accessions and not between assemblies.
+The bottom row, a second assembly of Col-0, has every gene TAIR10 has.
 
-The deletion starts 0.5 kb before _RPS5_ and runs through all of the gene's
-coding sequence. It also takes all the coding sequence of AT1G12211, the gray
-gene under _RFL1_ on the other strand, so that gene is missing from the row too.
-In place of the deletion are about 190 bp of other sequence, which Henk et al.
-(1999) found at the same deletion in the Ler-0 accession and read as the mark of
-a broken chromosome joined end to end.
+The deletion starts 0.5 kb before _RPS5_ and takes all the coding sequence of
+two genes: _RPS5_ and AT1G12211, the gray gene under _RFL1_ on the other strand.
+
+About 190 bp of other sequence stand in its place. Henk et al. (1999) found the
+same in the Ler-0 accession, and read it as a broken chromosome joined end to
+end.
 
 ## Compare the gene with the row's length {#length}
 
@@ -85,14 +84,13 @@ KBS-Mac-74's row is 13.2 kb where TAIR10's is 17.0 kb. In the two rows below it,
 length and gene do not go together:
 
 - **TueWa1-2** is the longest at 24.7 kb and has _RPS5_. Its extra sequence is
-  in three genes: in _FMO_, inside _RFL1_'s coding sequence, and from the last
-  three codons of _RPS5_ on, which is why those genes are drawn in pieces.
+  in _FMO_, _RFL1_ and the end of _RPS5_, so those genes are drawn in pieces.
 - **Nyl-7** is 16.8 kb, almost the same as TAIR10, and lacks _RPS5_. It has 3.6
   kb more to the left of _RFL1_, which makes up for the loss.
 
-The ribbons keep the two changes apart. Between Nyl-7 and the Col-0 row under
-it, the gap left of _RFL1_ is wide on Nyl-7's side, and the gap at _RPS5_ is
-wide on Col-0's side. One net length hides both.
+The ribbons keep Nyl-7's two changes apart. Between Nyl-7 and the Col-0 row
+under it, the gap left of _RFL1_ is wide on Nyl-7's side, and the gap at _RPS5_
+is wide on Col-0's side.
 
 The build script prints the length and the genes of every accession:
 
@@ -103,22 +101,24 @@ The build script prints the length and the genes of every accession:
 | Areeiro-1, Col-0.6909, ET-86.4, Fly2-2, HSm, IP-Ven-0, Noveg-3, Qar-8a, Rabacal-1, Sq-1, T690, Tnz-1   | 16.9 to 17.6 kb | kept   |
 | TueWa1-2                                                                                               | 24.7 kb         | kept   |
 
-Thirteen of the 26 accessions lack the gene. A cutoff on length would call Nyl-7
-wrong.
-
-A tool that reports each change against TAIR10 has the same trap in another
-form. Nyl-7 is one deletion and one insertion in a list of variants, and only
-the deletion's position says that a gene is lost.
+Thirteen of the 26 accessions lack the gene, and a cutoff on length would miss
+Nyl-7. In a list of variants against TAIR10, Nyl-7 is one deletion and one
+insertion, and only the deletion's position says that a gene is lost.
 
 ## Check that a missing gene is missing {#missing}
 
-A gene can also go undrawn because it has changed. In the 13 accessions without
-_RPS5_, _RFL1_ differs from TAIR10's at 3 to 4 bases in 100, against fewer than
-1 in 200 in the 13 that have _RPS5_, with each gap counted once. Tian et al.
-(2002) found such a divided stretch around the deletion and took it as the mark
-of two old forms kept side by side by selection. A search that asks for 97%
-identity misses _RFL1_ in the 13 without _RPS5_. The rows here ask for 90%,
-which finds _RFL1_ in every accession and still finds no _RPS5_ in the 13.
+A gene can also go undrawn because it has changed too much to match. _RFL1_
+shows the risk:
+
+- In the 13 accessions without _RPS5_, _RFL1_ differs from TAIR10's at 3 to 4
+  bases in 100. In the 13 with _RPS5_, fewer than 1 in 200 differ. Each gap
+  counts once.
+- A search that asks for 97% identity misses _RFL1_ in the 13 without _RPS5_.
+- The rows here ask for 90%, which finds _RFL1_ in every accession and still
+  finds no _RPS5_ in the 13.
+
+Tian et al. (2002) found this divided stretch around the deletion, and took it
+as the mark of two old forms kept side by side by selection.
 
 To see the limit at work, fetch the script from
 [Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies),
@@ -151,14 +151,9 @@ KBS-Mac-74  1741_Chr1:4115123-4128306   13.2 kb  FMO
 Nyl-7       6069_Chr1:4126795-4143610   16.8 kb  FMO AT1G12230
 ```
 
-Two more checks agree that _RPS5_ is lost:
-
-- We searched the five chromosomes of each assembly for 2,640 stretches of 31
-  bases from its coding sequence. None of the 13 has more than 19 of them, and
-  every other accession has at least 2,390.
-- The gene annotation made for each accession has the same 13 without it.
-  [](/docs/tutorials/pangenome_arabidopsis_genes) finds them that way, and draws
-  every gene of every accession as a table of what is there.
+The gene annotation made for each accession has the same 13 without _RPS5_.
+[](/docs/tutorials/pangenome_arabidopsis_genes) draws every gene of every
+accession as a table of what is there.
 
 ## Compare with the Arabidopsis graph {#graph}
 
@@ -170,8 +165,7 @@ Its rows group the accessions by their changes: one row is labeled "RPS5
 deletion", and Nyl-7's is "RPS5 deletion, 12 bp replaced by 3.6 kb".
 
 The page opens on _RPM1_, another resistance gene that some accessions lost
-whole (Grant et al. 1998). We looked for it the same way, and KBS-Mac-74 and
-Elh-2 are the two of the 26 that lack it, as the graph has it.
+whole (Grant et al. 1998). Two of the 26 lack it: KBS-Mac-74 and Elh-2.
 
 The page's **Open in JBrowse** button opens the graph, and its **Files** fold
 lists the files behind it. To load a graph like it in your own JBrowse, see
@@ -192,8 +186,8 @@ bash build_species_gene_rows.sh arabidopsis
 
 The graph on genomes.jbrowse.org comes from
 [`build_arabidopsis_pangenome_cactus.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_arabidopsis_pangenome_cactus.sh),
-about 4 hours on 20 cores. In one accession, 85-3, chromosomes 3 and 5 have
-swapped ends, and the script cuts them where they switch so that
+which takes about 4 hours on 20 cores. In one accession, 85-3, chromosomes 3 and
+5 have swapped ends. The script cuts them where they switch so that
 Minigraph-Cactus keeps both parts. [](/docs/tutorials/pangenome_cactus) teaches
 the steps.
 
