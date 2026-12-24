@@ -14,10 +14,7 @@ import {
   readJsonFile,
 } from '../../utils.ts'
 import { mapLocationForFiles } from '../add-track-utils/track-config.ts'
-import {
-  parseJsonFlag,
-  validateLoadAndLocation,
-} from '../add-track-utils/validators.ts'
+import { parseJsonFlag, validateLoad } from '../add-track-utils/validators.ts'
 
 import type { Assembly, Config, Sequence } from '../../base.ts'
 import type { FaiToGenerate } from './generateFai.ts'
@@ -181,12 +178,21 @@ export async function getAssembly({
     }
   }
 
-  validateLoadAndLocation(argsSequence, runFlags.load)
   const spec = seqSpecs[type]
   const sidecars = spec.sidecars.map(s => ({
     field: s.field,
     path: runFlags[s.field] ?? siblingSidecar(argsSequence, s.suffix),
   }))
+  validateLoad({
+    load: runFlags.load,
+    sources: [argsSequence],
+    sidecars: [
+      ...sidecars.map(s => s.path),
+      runFlags.refNameAliasesType === 'custom'
+        ? undefined
+        : runFlags.refNameAliases,
+    ],
+  })
   const faiToGenerate =
     type === 'indexedFasta' &&
     runFlags.faiLocation === undefined &&

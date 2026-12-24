@@ -396,9 +396,6 @@ test('can specify a refNameAliases file', async () => {
   })
 })
 
-// a URL sequence makes --load an error, so there is no load mode to copy a local
-// aliases file with. Rewriting its location to a bare basename then pointed the
-// config at a file nothing ever put there.
 test('keeps a local refNameAliases path when there is no --load mode', async () => {
   await runInTmpDir(async ctx => {
     const aliases = dataDir('simple.aliases')
@@ -413,6 +410,26 @@ test('keeps a local refNameAliases path when there is no --load mode', async () 
       readConf(ctx).assemblies[0].refNameAliases.adapter.location.uri,
     ).toBe(aliases)
     expect(fs.existsSync(ctxDir(ctx, 'simple.aliases'))).toBe(false)
+  })
+})
+
+test('--load copies a local refNameAliases file beside a URL sequence', async () => {
+  await runInTmpDir(async ctx => {
+    const { error } = await runCommand([
+      'add-assembly',
+      'https://example.com/data/simple.2bit',
+      '--refNameAliases',
+      dataDir('simple.aliases'),
+      '--load',
+      'copy',
+    ])
+    expect(error).toBeUndefined()
+    const [assembly] = readConf(ctx).assemblies
+    expect(assembly.sequence.adapter.twoBitLocation.uri).toBe(
+      'https://example.com/data/simple.2bit',
+    )
+    expect(assembly.refNameAliases.adapter.location.uri).toBe('simple.aliases')
+    expect(fs.existsSync(ctxDir(ctx, 'simple.aliases'))).toBe(true)
   })
 })
 

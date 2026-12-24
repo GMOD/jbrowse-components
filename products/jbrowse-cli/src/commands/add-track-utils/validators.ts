@@ -22,35 +22,28 @@ export function parseJsonFlag(
 
 export const loadModes = ['copy', 'symlink', 'move', 'inPlace'] as const
 
-export function validateLoadAndLocation(location: string, load?: string): void {
-  if (isURL(location) && load) {
-    throw new Error(
-      'The --load flag is used for local files only, but a URL was provided',
-    )
-  } else if (!isURL(location) && !load) {
+// a local source needs a --load mode. Any local file permits one, so a local
+// index of a URL can be loaded, and without a mode its path is kept as given
+export function validateLoad({
+  load,
+  sources,
+  sidecars = [],
+}: {
+  load?: string
+  sources: string[]
+  sidecars?: (string | undefined)[]
+}) {
+  const isLocal = (file?: string) => !!file && !isURL(file)
+  if (!load && sources.some(isLocal)) {
     throw new Error(
       `The --load flag should be used if a local file is used, example --load
         copy to copy the file into the config directory. Options for load are
         copy/move/symlink/inPlace (inPlace for no file operations)`,
     )
   }
-}
-
-// --multiwig follows the same local-file rule as a single track: local sources
-// need a --load mode, a pure-URL set must omit it. hasLocalSource is true when
-// any comma/JSON string source is a local path.
-export function validateMultiWiggleLoad(
-  hasLocalSource: boolean,
-  load?: string,
-): void {
-  if (hasLocalSource && !load) {
+  if (load && ![...sources, ...sidecars].some(isLocal)) {
     throw new Error(
-      '--load is required when --multiwig includes local files (copy/move/symlink/inPlace)',
-    )
-  }
-  if (!hasLocalSource && load) {
-    throw new Error(
-      'The --load flag is used for local files only, but every --multiwig source is a URL',
+      'The --load flag is used for local files only, but no local file was provided',
     )
   }
 }

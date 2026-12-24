@@ -27,8 +27,7 @@ import {
   parseJsonFlag,
   validateAdapterType,
   validateAssemblies,
-  validateLoadAndLocation,
-  validateMultiWiggleLoad,
+  validateLoad,
   warnUnknownAssemblyNames,
 } from './add-track-utils/validators.ts'
 import { upsertConfigEntry } from './shared/config-operations.ts'
@@ -142,7 +141,7 @@ const notes =
   '--load controls how the data file is placed relative to config.json: ' +
   'copy, move, or symlink it into the install directory, or inPlace to ' +
   'reference a pre-staged local file where it already sits. Omit --load ' +
-  'entirely for URLs. For a local file the matching index is whichever ' +
+  'when every file is a URL. For a local file the matching index is whichever ' +
   'conventional spelling is actually beside it — <file>.bai/.crai/.tbi, a ' +
   '<file>.csi, or the reads.bai form Picard writes beside reads.bam. A URL ' +
   'cannot be checked, so it gets <file>.bai/.tbi; pass --indexFile for ' +
@@ -340,7 +339,7 @@ function buildMultiWiggleTrack({
   trackId?: string
 }): BuiltTrack {
   const { adapter, files } = buildMultiWiggle({ sources, mapLocation })
-  validateMultiWiggleLoad(files.length > 0, load)
+  validateLoad({ load, sources: files })
   return {
     adapter,
     files,
@@ -374,7 +373,6 @@ function buildFileTrack({
   trackId?: string
 }): BuiltTrack {
   requirePositional(location, 'track', usage)
-  validateLoadAndLocation(location, load)
   const { adapter: guessedAdapter, files } = guessTrack({
     location,
     index,
@@ -387,6 +385,7 @@ function buildFileTrack({
         : (typeEntry(configManifest.adapters, adapterType)?.[0] ?? adapterType),
     mapLocation,
   })
+  validateLoad({ load, sources: [location], sidecars: files })
   const adapter = addSyntenyAssemblyNames(guessedAdapter, assemblyNames)
   validateAdapterType(adapter.type)
   const fileName = fileNameOf(location)

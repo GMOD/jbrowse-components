@@ -555,7 +555,7 @@ exports[`fails if custom sequence adapter has no type 1`] = `"Error: No "type" s
 
 exports[`fails if it cannot guess the sequence type 1`] = `"Error: Could not determine sequence type automatically, add --type to specify it"`;
 
-exports[`fails if load flag is passed with a URL 1`] = `"Error: The --load flag is used for local files only, but a URL was provided"`;
+exports[`fails if load flag is passed with a URL 1`] = `"Error: The --load flag is used for local files only, but no local file was provided"`;
 
 exports[`fails if trying to add an assembly with a name that already exists 1`] = `"Error: Cannot add assembly with name simple, a assembly with that name already exists"`;
 
