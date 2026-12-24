@@ -278,7 +278,7 @@ At a larger scale, a `rows.sort` of six names with `rows.kept` narrows a
 127-epigenome track to the three tissues a figure is about, in the order the
 comparison reads:
 
-<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts, foreskin fibroblasts and ES cells over HOXA, with HOXA1-A7 and HOXA9-A13 boxed."/>
+<Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts, foreskin fibroblasts and ES cells over HOXA. The callouts name the genes active in each fibroblast."/>
 
 [The ChromHMM tutorial](/docs/tutorials/chromhmm#the-legend-filtering-and-row-order)
 has the larger track in full, and **Cluster rows by similarity...**, which
