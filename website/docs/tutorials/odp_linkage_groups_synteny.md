@@ -14,8 +14,8 @@ Certain sets of genes have stayed on the same chromosome together since before
 animals existed; they are called ancestral linkage groups. The program
 [odp](https://github.com/conchoecia/odp) pairs the genes of two genomes and
 writes the group each pair belongs to. We load its tables for six animals, and
-compare a jellyfish and a sponge, which each have a group on one chromosome,
-with the comb jellies, which have the groups mixed.
+compare a jellyfish and a sponge, which keep nearly every group on a single
+chromosome, with the comb jellies, which have the groups mixed.
 
 <Figure caption="Six animal genomes, ribbons colored by linkage group. Most groups run as one bundle from the jellyfish down, and each comb jelly chromosome mixes many." src="/img/linkage_groups/alg_stack.png" />
 
@@ -78,11 +78,11 @@ The dotplot uses two genomes and the stack at the end adds more:
 | `BFL`  | amphioxus _Branchiostoma floridae_     | stack only        |
 | `CLAa` | cladorhizid sponge                     | stack only        |
 
-odp's group database was built from a set of genomes, some of them on this page:
-the jellyfish, _Ephydatia_ and amphioxus. The database was built without the
-comb jellies and the cladorhizid. odp compares genomes two at a time, so the
-deposit holds one table per pair, each listing every reciprocal best protein hit
-between its two genomes.
+The deposit's group database was built from five genomes, three of them on this
+page: the jellyfish, _Ephydatia_ and amphioxus. The comb jellies and the
+cladorhizid are not in it. odp compares genomes two at a time, so the deposit
+holds one table per pair, each listing every reciprocal best protein hit between
+its two genomes.
 
 A table's row is the gene pair, the group, where each gene sits, and the color:
 
@@ -118,7 +118,8 @@ conda activate odp
 git clone https://github.com/conchoecia/odp.git
 ```
 
-For an NCBI annotation, a script in odp writes the `.chrom` from the GFF:
+For an NCBI genome, the protein FASTA is `protein.faa`, the genome FASTA is
+`genomic.fna`, and a script in odp writes the `.chrom` from the GFF:
 
 ```bash
 python3 odp/scripts/NCBIgff2chrom.py genomic.gff > SP.chrom
@@ -164,7 +165,11 @@ names are the same, and the palette in `color` differs.
 ### Convert a table to a `.blocks` file
 
 Gene intervals come from odp's `.chrom` files, since the table's position column
-holds one coordinate per gene and would make every feature one base long:
+holds one coordinate per gene and would make every feature one base long. In the
+deposit, the table is under `synteny_coloredby_BCnS_LGs/` in
+`supplementary_information.tar.gz`, and the `.chrom` files are under
+`for_odp/rhopilema_li/` and `for_odp/ephydatia/` in `genomes.tar.gz`. A table
+from your own run has `BCnSSimakov2022` in its name in place of `BCnS_LGs`.
 
 <!-- from: scripts/build_odp_linkage_groups_synteny.sh -->
 
@@ -284,7 +289,7 @@ axis. In [grammar-of-graphics](/docs/config_guides/mark_display) terms,
 }
 ```
 
-<Figure caption="Jellyfish against sponge, each ortholog colored by its ancient linkage group. Each colored block sits on one chromosome in each animal; grey dots are orthologs outside any group." src="/img/linkage_groups/alg_dotplot_res_emu.png" />
+<Figure caption="Jellyfish against sponge, each ortholog colored by its ancient linkage group. Most groups fill one block, on one chromosome in each animal. Grey dots are orthologs outside any group." src="/img/linkage_groups/alg_dotplot_res_emu.png" />
 
 ## Narrow the dotplot to two fusions
 
@@ -354,8 +359,8 @@ Each setting in the session has a menu route except `render` and the
   ribbons, since the figure shows the ribbons' colors.
 - `encoding.opacity` is the scale above. **Opacity** on the sliders button
   scales both opacities together.
-- `levelHeights` is each band's height, and dragging the bar under a band sets
-  it for every band.
+- `levelHeights` is each band's height, and dragging the bar under a band
+  resizes every band together.
 - `collapseEmptyRows` draws each genome row that has no track as a bare scale
   bar. **Rows → Show ruler only in all rows** on the header's ⋮ menu does the
   same.
@@ -408,7 +413,7 @@ Each setting in the session has a menu route except `render` and the
 ```
 
 The session draws the figure at the top of the page. From the jellyfish down
-through amphioxus and both sponges, each group runs as one solid bundle between
+through amphioxus and both sponges, most groups run as one solid bundle between
 single chromosomes, and in the two comb jellies every chromosome has a mix of
 groups.
 
