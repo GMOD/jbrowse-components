@@ -18,7 +18,7 @@ check the rebuilt chromosome against the reads.
 ## Prerequisites
 
 - JBrowse: [Desktop](/docs/quickstart_desktop) takes a local file by path,
-  [Web](/docs/quickstart_web) through **Add track**
+  [Web](/docs/quickstart_web) through **File → Open track...**
 - [](/docs/cli)
 - [samtools](http://www.htslib.org/) (v1.21 or later)
 - [minimap2](https://github.com/lh3/minimap2)
