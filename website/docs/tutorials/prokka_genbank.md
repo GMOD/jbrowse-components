@@ -8,11 +8,11 @@ guide_category: Tutorials
 tutorial_category: Genes & annotation
 ---
 
-Prokka annotates a bacterial assembly and writes the sequence and every gene it
-found into one GenBank file. JBrowse opens that file as both the genome and its
-genes, with nothing to convert. We annotate _Escherichia coli_ O157:H7 Sakai, an
-outbreak strain whose toxin genes sit partly on its chromosome and partly on a
-plasmid, then look up a gene, check its protein, and draw the plasmid as a ring.
+Prokka annotates a bacterial assembly and writes the sequence and its genes into
+one GenBank file, which JBrowse opens as both the genome and its genes. In
+_Escherichia coli_ O157:H7 Sakai, an outbreak strain with toxin genes on its
+chromosome and a plasmid, we look up a gene, check its protein, and draw the
+plasmid as a ring.
 
 <Figure src="/img/prokka_genbank/po157_ring.png" caption="Plasmid pO157 with Prokka's genes. The enterohemolysin operon, hlyC to hlyD, runs from two to three o'clock." />
 
@@ -46,9 +46,8 @@ Install Prokka in a conda environment of its own, apart from the other tools.
 ## The data
 
 GCF_000008865.2 is NCBI's assembly of the Sakai strain: the chromosome
-NC_002695.2 and the plasmids pOSAK1 (NC_002127.1) and pO157 (NC_002128.1). The
-first command below fetches its FASTA, the only input, and every step after it
-runs on that copy; for your own genome, use your assembly's FASTA in its place.
+NC_002695.2 and the plasmids pOSAK1 (NC_002127.1) and pO157 (NC_002128.1). Its
+FASTA is the only input. For your own genome, use your assembly's FASTA instead.
 
 | What it is                                 | File                                                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
@@ -68,9 +67,8 @@ We decompress it for Prokka:
 gzip -dc GCF_000008865.2_ASM886v2_genomic.fna.gz > assembly.fna
 ```
 
-Prokka finds the genes and names them by similarity to known proteins, then
-writes the same annotation in several formats into one directory. On your own
-assembly, pick your own locus tag prefix:
+Prokka finds the genes and names them by similarity to known proteins. On your
+own assembly, pick your own locus tag prefix:
 
 <!-- from: scripts/build_prokka_genbank.sh -->
 
@@ -80,9 +78,8 @@ assembly, pick your own locus tag prefix:
 prokka --outdir annotation --prefix sakai --locustag SAKAI --cpus 0 assembly.fna
 ```
 
-`annotation/sakai.gbk` is the GenBank file: one record per contig, each with its
-sequence and its genes. Prokka names each record after its contig[^names] and
-writes every record as linear, as each record's first line shows:
+`annotation/sakai.gbk` is the GenBank file, with one record per contig, named
+after the contig.[^names] Prokka writes every record as linear:
 
 ```bash
 grep '^LOCUS' annotation/sakai.gbk
@@ -98,13 +95,8 @@ LOCUS       NC_002128.1            92721 bp    DNA     linear       21-NOV-2026
 
 We'll run the JBrowse commands from the `annotation` folder, beside `sakai.gbk`.
 The GenBank file is the genome, and `circularRefNames` lists the contigs that
-are rings, here the chromosome and both plasmids, since Prokka writes every
-record as linear. On your own assembly, Flye's `assembly_info.txt` marks each
-circular contig `Y`. The add-genome form has no field for `circularRefNames`, so
-in JBrowse Desktop the assembly loads from a
-[CLI-built config.json](/docs/user_guides/desktop#open-a-folder-the-jbrowse-cli-built),
-and JBrowse Web opens the same folder
-[from a web server](/docs/config_guides/deploying#serve-a-config-apart-from-the-app):
+are rings, since Prokka marks none. Flye's `assembly_info.txt` marks each
+circular contig of your own assembly `Y`.
 
 ```json addassembly
 {
@@ -115,9 +107,17 @@ and JBrowse Web opens the same folder
 }
 ```
 
-`sakai.gbk` is also the gene track. Its features are Prokka's CDS, tRNA, rRNA
-and tmRNA records, each labeled by its `/gene`, else its `/locus_tag`, and one
-CRISPR array as a `repeat_region`:
+The add-genome form has no field for `circularRefNames`, so open the folder the
+CLI writes:
+
+- in JBrowse Desktop, as a
+  [CLI-built config.json](/docs/user_guides/desktop#open-a-folder-the-jbrowse-cli-built)
+- in JBrowse Web,
+  [from a web server](/docs/config_guides/deploying#serve-a-config-apart-from-the-app)
+
+`sakai.gbk` is also the gene track. It holds Prokka's CDS, tRNA, rRNA and tmRNA
+records, each labeled by its `/gene`, else its `/locus_tag`, and one CRISPR
+array as a `repeat_region`:
 
 ```json addtrack
 {
@@ -128,13 +128,13 @@ CRISPR array as a `repeat_region`:
 }
 ```
 
-When the genome opens, JBrowse reads the whole file into memory for the assembly
-and again for the track, which suits a genome of a few megabases.[^gff]
+JBrowse reads the whole file into memory for the assembly and again for the
+track, which suits a genome of a few megabases.[^gff]
 
 ## Find stxA by name and read its protein
 
-We'll index the gene names, so a name typed into the location box goes to the
-gene. `text-index` reads each record's `/gene` and `/locus_tag`:
+We'll index each record's `/gene` and `/locus_tag`, so the location box finds a
+gene by name:
 
 <!-- from: scripts/build_prokka_genbank.sh -->
 
@@ -142,16 +142,17 @@ gene. `text-index` reads each record's `/gene` and `/locus_tag`:
 jbrowse text-index --tracks sakai_prokka
 ```
 
-Prokka numbers a name it gives more than once, so typing `stxA` into the
-location box offers `stxA_1` and `stxA_2`, the A subunits of the two Shiga toxin
-operons on the chromosome. Choosing `stxA_1` opens NC_002695.2 at the gene, with
-`stxB_1` beside it.
+Prokka numbers a name it gives more than once, so typing `stxA` offers `stxA_1`
+and `stxA_2`, the A subunits of the chromosome's two Shiga toxin operons.
+Choosing `stxA_1` opens the gene, with `stxB_1` beside it.
 
-Clicking a CDS opens its details: the qualifiers Prokka wrote, including its
-`/product`, the `/inference` lines naming the protein it was matched to, and its
-`/translation`. **Show feature sequence** then reads the CDS's bases from the
-genome, and the **Protein** choice in its menu translates them with the genetic
-code in the CDS's `/transl_table`:
+1. Click `stxA_1` to open its details, with the qualifiers Prokka wrote. The
+   `/inference` lines name the protein it was matched to.
+2. Click **Show feature sequence** to read the CDS's bases from the genome.
+3. Choose **Protein** in the menu to translate them with the genetic code in the
+   CDS's `/transl_table`.
+
+JBrowse's translation and Prokka's `/translation` are the same 319 residues:
 
 ```json session config=test_data/prokka_sakai/config.json
 {
@@ -169,7 +170,7 @@ code in the CDS's `/transl_table`:
 }
 ```
 
-<Figure src="/img/prokka_genbank/stx_protein.png" caption="stxA_1's details, Shiga toxin subunit A: Prokka's /translation and, below it, JBrowse's own translation of the CDS's bases read the same 319 residues." />
+<Figure src="/img/prokka_genbank/stx_protein.png" caption="stxA_1's details, with Prokka's /translation and, below it, JBrowse's translation of the CDS's bases." />
 
 ## Open pO157 in the circular view
 
@@ -192,21 +193,21 @@ and prints the sequence's name and length in the middle:
 }
 ```
 
-The ring at the top of the page is this session. `hlyC`, `ehxA`, `hlyB` and
+This session is the ring at the top of the page. `hlyC`, `ehxA`, `hlyB` and
 `hlyD` are the enterohemolysin operon
 ([Makino et al. 1998](https://doi.org/10.1093/dnares/5.1.1)).
 
 ## Save a plasmid as GenBank
 
-We'll write pO157 and its genes back out as a GenBank file, for a plasmid map
-program or a collaborator. Type `NC_002128.1` into a linear view's location box
-to show the whole plasmid, then choose **Save track data...** in the gene
-track's menu and pick **GenBank**. The file holds one record over the plasmid,
-written circular because the assembly lists it in `circularRefNames`, with the
-`source` feature and each CDS's qualifiers as Prokka wrote them, plus a `/label`
-JBrowse adds from the feature's name. The `LOCUS` date is a fixed placeholder,
-and `Genus species` and `strain` are Prokka's placeholders; its `--genus`,
-`--species` and `--strain` options fill them in. The file begins:
+We'll save pO157 and its genes as a GenBank file, for a plasmid map program or a
+collaborator:
+
+1. Type `NC_002128.1` into a linear view's location box to show the whole
+   plasmid.
+2. Choose **Save track data...** in the gene track's menu and pick **GenBank**.
+
+The file holds one record, circular because the assembly lists the plasmid in
+`circularRefNames`. It begins:
 
 ```text
 LOCUS       NC_002128.1            92721 bp    DNA     circular UNK 10-JAN-1970
@@ -234,6 +235,12 @@ FEATURES             Location/Qualifiers
                      /product="Metalloprotease StcE"
 ```
 
+- JBrowse adds each `/label` from the feature's name. The other CDS qualifiers
+  and the `source` feature are Prokka's.
+- The `LOCUS` date is a fixed placeholder.
+- `Genus species` and `strain` are Prokka's placeholders. Its `--genus`,
+  `--species` and `--strain` options fill them in.
+
 ## Reproduce it end to end
 
 [`build_prokka_genbank.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_prokka_genbank.sh)
@@ -244,9 +251,9 @@ wraps every step above. It:
 - writes a JBrowse with the GenBank file as the assembly and the gene track, the
   chromosome and plasmids circular and the gene names indexed
 
-With your own FASTA, `CIRCULAR` names the contigs that are rings, and none are
-unless you list them; the default session opens the last one listed in the
-circular view, or every contig in a linear view when the list is empty.
+With your own FASTA, `CIRCULAR` names the contigs that are rings. The default
+session opens the last one listed in the circular view, or every contig in a
+linear view when you list none.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_prokka_genbank.sh
@@ -262,23 +269,20 @@ npx --yes serve my_build/jbrowse2              # then open the printed URL
 ```
 
 [^names]:
-    A contig name longer than the LOCUS line's name column, such as SPAdes's
-    `NODE_1_length_52345_cov_23.451523`, runs into the length on that line;
-    JBrowse splits the two again by the record's length, so the refNames match
-    the contig names in your FASTA and in any reads mapped to it. Prokka refuses
-    a name over 37 characters, though, and its `--centre` and `--compliant`
-    options get past that by renaming the contigs, after which the names match
-    neither.
+    A long contig name, such as SPAdes's `NODE_1_length_52345_cov_23.451523`,
+    runs into the length on the `LOCUS` line. JBrowse separates the two, so its
+    refNames match your FASTA and any reads mapped to it. Prokka refuses a name
+    over 37 characters. Its `--centre` and `--compliant` options rename the
+    contigs, which then match neither.
 
 [^gff]:
-    Prokka also writes the annotation as `sakai.gff`, with the sequence appended
-    under a `##FASTA` line. `jbrowse sort-gff sakai.gff | bgzip > sakai.gff.gz`
-    drops that section, so `tabix -p gff sakai.gff.gz` can index the rest, for a
-    track over `sakai.fna` as the assembly. Bakta (Schwengers et al. 2021)
-    writes its GenBank file as `<prefix>.gbff`, which loads the same way; on
-    this assembly it named the contigs `contig_1` to `contig_3` and wrote each
-    as circular, because NCBI's FASTA headers call each one complete
-    (`--complete` does the same for any FASTA).
+    To index the genes instead, use `sakai.fna` as the assembly and `sakai.gff`
+    for the track: `jbrowse sort-gff sakai.gff | bgzip > sakai.gff.gz`, then
+    `tabix -p gff sakai.gff.gz`. `sort-gff` drops the sequence Prokka appends.
+    Bakta's GenBank file (Schwengers et al. 2021), `<prefix>.gbff`, loads like
+    Prokka's. Bakta renamed these contigs `contig_1` to `contig_3` and marked
+    each circular, because NCBI's headers call them complete (`--complete` does
+    that for any FASTA).
 
 ## See also
 

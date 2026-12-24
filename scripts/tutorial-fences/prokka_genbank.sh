@@ -25,7 +25,7 @@ check_sakai() {
   run_fence 'jbrowse text-index --tracks sakai_prokka'
   # the two Shiga toxin operons the page searches for, and a locus tag
   [ "$(grep -ohiE '^(stxa_[0-9]|sakai_05419) ' trix/*.ix | tr -d ' ' | sort | paste -sd,)" = sakai_05419,stxa_1,stxa_2 ]
-  # stxA_1's protein is the 319 residues the figure's caption counts
+  # stxA_1's protein is the 319 residues the page counts
   [ "$(awk '/gene="stxA_1"/ { on = 1 } on && /translation=/ { t = 1 } t { s = s $0 }
     t && /"$/ { gsub(/.*translation="|[ "]/, "", s); print length(s); exit }' sakai.gbk)" = 319 ]
 }
