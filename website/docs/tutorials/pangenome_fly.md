@@ -11,11 +11,11 @@ tutorial_subcategory: Other species
 
 Two strains with an extra copy of the same gene need not have the same allele.
 In _Drosophila melanogaster_, the second largest effect on nicotine resistance
-maps to a place with two detoxification genes, _Cyp28d1_ and _Cyp28d2_ (Marriage
-et al. 2014), and Chakraborty et al. (2019) found several different duplications
-there. We line up the assemblies of the strains they studied, at
-`chr2L:5,197,000-5,260,005` of the reference dm6, and tell the alleles apart by
-which genes are repeated and where each repeat ends.
+maps to two detoxification genes, _Cyp28d1_ and _Cyp28d2_ (Marriage et al.
+2014). Chakraborty et al. (2019) found several different duplications there.
+
+We line up their assemblies at `chr2L:5,197,000-5,260,005` of the reference dm6,
+and tell the alleles apart by which genes repeat and where each repeat ends.
 
 <Figure caption="Cyp28d1, in red, and Cyp28d2, in blue, on dm6 and five strains. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/fly_rows_cyp28d1.png" />
 
@@ -40,13 +40,12 @@ conda install -c bioconda -c conda-forge samtools minimap2 python
 
 ## The data
 
-The reference is dm6. The strains are 13 of the founders of the Drosophila
-Synthetic Population Resource (DSPR), which have names such as A1 and B4, among
-the 29 assemblies of the
+The strains are among the 29 assemblies of the
 [fly pangenome graph](https://genomes.jbrowse.org/pangenomes/fly/) on
-genomes.jbrowse.org. You don't need the files to follow the page. The last three
-are the ones the commands under [Draw your own assemblies](#your-own-assemblies)
-use.
+genomes.jbrowse.org. Thirteen are founders of the Drosophila Synthetic
+Population Resource (DSPR), with names such as A1 and B4.
+
+The last three files are for [Draw your own assemblies](#your-own-assemblies):
 
 | What it is                                     | File                                                                                                                                                                          |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,44 +56,44 @@ use.
 
 ## Read the repeats at Cyp28d1 {#cyp28d1}
 
-Click **Open or rebuild this view** under the figure above, then **Open in
-JBrowse Web**. It shows the track **Cyp28d1, one assembly per row**. All rows
-start at the same place and share one scale.
+Click **Open or rebuild this view** under the figure, then **Open in JBrowse
+Web**. In the track **Cyp28d1, one assembly per row**, all rows start at the
+same place and share one scale.
 
 - **A ribbon** joins sequence that aligns between a row and the row below it.
 - **White space between ribbons** is sequence that one of the two rows lacks, or
   has somewhere else.
-- **The genes** are found by aligning dm6's transcripts to each strain's
-  sequence, so a second copy is drawn as a second gene.
+- **The genes** are dm6's transcripts aligned to each strain's sequence, so a
+  second copy is drawn as a second gene.
 
-dm6 has one copy of each gene. Go down the rows and ask two things of each:
-which genes repeat, and what is between the repeats.
+dm6 has one copy of each gene. In the rows below it:
 
 - **A4** has a second _Cyp28d1_ and no second _Cyp28d2_.
-- **B4** has a second _Cyp28d1_ too, but its repeat is longer. The space before
-  the second red gene holds the last three quarters of _Cyp28d2_, which is too
-  short to be drawn as a gene. Chakraborty et al. call this copy nearly
-  complete, with only part of the first exon missing. In the assembly the whole
-  first exon is missing, with the start codon, and nearly all of the second.
-- **A1** has B4's duplication, and its second _Cyp28d1_ is split in two. A 4.7
-  kb transposon sits in the middle of it, so that copy is likely broken.
-- **A2** repeats a longer stretch, 15 kb, with both genes whole. CG7742, the
-  gray gene that overlaps the end of _Cyp28d1_, repeats as well.
-- **B1** has that stretch three times, with a 7.5 kb transposon in the second.
+- **B4** has a second _Cyp28d1_ and, in the space before it, the last three
+  quarters of _Cyp28d2_, too short to be drawn as a gene.[^b4]
+- **A1** has B4's duplication, with a 4.7 kb transposon in the middle of the
+  second _Cyp28d1_. That copy is likely broken.
+- **A2** repeats 15 kb with both genes whole, and CG7742, the gray gene that
+  overlaps the end of _Cyp28d1_.
+- **B1** has A2's stretch three times, with a 7.5 kb transposon in the second.
 
-A4, B4 and A1 would all be counted as two copies of _Cyp28d1_. The rows show
-that A4's comes from another duplication than B4's, and that A1's second copy is
-not like the others.
+A count alone would call A4, B4 and A1 the same, with two copies of _Cyp28d1_
+each.
 
-A ribbon from one row to the next pairs each stretch once. Between A1 and A2 the
-ribbons jump from repeat to repeat, because two rows with different duplications
-have no single way to be paired. Read the genes there, and not the ribbons.
+Between A1 and A2, read the genes and not the ribbons. A stretch is paired only
+once, so ribbons between rows with different duplications jump from repeat to
+repeat.
+
+[^b4]:
+    Chakraborty et al. call this copy nearly complete, with only part of the
+    first exon missing. In the assembly it lacks the whole first exon, with the
+    start codon, and nearly all of the second.
 
 ## Sort the panel into alleles {#panel}
 
-The build script looks for the genes in all 29 assemblies. The length is
-measured between two fixed points on either side, 25.0 kb apart in dm6. A copy
-split by a transposon counts, and part of a gene does not:
+The [build script](#reproduce) looks for the genes in all 29 assemblies. A copy
+split by a transposon counts, and part of a gene does not. Length is measured
+between two fixed points on either side, 25.0 kb apart in dm6:
 
 | Allele                                        | _Cyp28d1_ and _Cyp28d2_ found | Length          | Assemblies                             |
 | --------------------------------------------- | ----------------------------- | --------------- | -------------------------------------- |
@@ -106,48 +105,48 @@ split by a transposon counts, and part of a gene does not:
 | Both genes, three times                       | 3 and 3                       | 63.0 kb         | B1 (BER1_B1)                           |
 | Second _Cyp28d2_                              | 1 and 2                       | 28.2 kb         | SAM_HiFi                               |
 
-Chakraborty et al. describe these first six and one more: A7 has single copies
-with a 185 bp transposon in an intron of _Cyp28d2_, which a count of genes does
-not show. SAM_HiFi, a later assembly, has an allele that none of their strains
-has. A strain's name does not tell you its allele: A1 is a Canton-S stock, and
-CantonS_Yunnan, another one, has A2's allele.
+- **A seventh allele** in the paper, A7, has single copies and a 185 bp
+  transposon in an intron of _Cyp28d2_, which a count of genes does not show.
+- **SAM_HiFi**, a later assembly, has an allele that none of the paper's strains
+  has.
+- **A strain's name does not tell you its allele.** A1 and CantonS_Yunnan are
+  both Canton-S stocks, and CantonS_Yunnan has A2's allele.
 
-The differences matter to the fly. In the paper, A2 and B4 resist nicotine best
-and have the highest expression of _Cyp28d1_, with A4 next in resistance. A1 has
-B4's duplication, a broken second copy, and less of both. B1 was not in the
-flies they tested.
+In the paper, A2 and B4 resist nicotine best and have the highest expression of
+_Cyp28d1_, with A4 next in resistance. A1, whose second copy is split, has less
+of both than B4. B1 was not in the flies tested.
 
 ## Compare with the fly graph {#graph}
 
-The [fly graph page](https://genomes.jbrowse.org/pangenomes/fly/) draws the same
-29 assemblies as a pangenome graph on dm6. Open
+The fly graph page draws the same 29 assemblies as a pangenome graph on dm6.
+Open
 [_Cyp28d1_ there](https://genomes.jbrowse.org/pangenomes/fly/?region=chr2L%3A5%2C200%2C000-5%2C220%2C000).
-Its rows group the strains by how their sequence differs from dm6, and A2 and B1
-read as insertions, which they are.
+Its rows group the strains by how their sequence differs from dm6.
 
-Do not count genes on the graph at a repeat like this one. It writes the repeats
-of A1, A4 and B4 as a piece of dm6, with all or part of _Cyp28d2_, replaced by
-something longer, so they look as if they had lost a gene they have. The page
-leaves six such strains out here, and its **Method** fold says so. At a single
-insertion, such as the transposons in the page's _garnet_, _forked_ and _white_
-examples, the graph and the assemblies read alike.
+- **Right:** A2 and B1 read as insertions.
+- **Wrong:** A1, A4 and B4 look as if they had lost _Cyp28d2_, because the graph
+  writes their repeats as a longer replacement for all or part of it. The page
+  leaves six such strains out here, as its **Method** fold says.
 
-The page's **Open in JBrowse** button opens the graph, and its **Files** fold
-lists the files behind it. To load a graph like it in your own JBrowse, see
-[](/docs/tutorials/pangenome_prepare_graph).
+At a repeat like this one, count genes on the assemblies. At a single insertion,
+such as the transposons in the page's _garnet_, _forked_ and _white_ examples,
+the graph and the assemblies read alike.
+
+**Open in JBrowse** opens the graph itself, and **Files** lists its files. To
+load your own graph, see [](/docs/tutorials/pangenome_prepare_graph).
 
 ## Draw your own assemblies {#your-own-assemblies}
 
-The rows need no graph. Our script takes a region of a reference genome, that
-genome's genes, and a FASTA file for each assembly. It runs on two scripts, so
-fetch both:
+The rows need no graph. `assembly_gene_rows.py` takes a region of a reference
+genome, that genome's genes, and a FASTA file for each assembly. It needs the
+second script beside it:
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/assembly_gene_rows.py
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/hprc_gene_rows.py
 ```
 
-To try it first on dm6 and founder B4, download them, about 90 MB:
+To try it on dm6 and founder B4, download about 90 MB:
 
 ```bash
 curl -f https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz | gunzip > dm6.fa
@@ -173,32 +172,35 @@ B4   CM010521.1:5166335-5197424   31.1 kb  Msp300 Cyp28d2 Cyp28d1 Cyp28d1 CG7742
 wrote cyp28d1/config.json
 ```
 
-The script finds the region in each assembly by its two ends, so your
-chromosomes can have any names. `(-)` marks a gene on the reverse strand. On
-JBrowse Desktop's start screen, choose **File → Open config.json or .jbrowse
-file...** and pick `cyp28d1/config.json`.
+The script finds the region by its two ends, so your chromosomes can have any
+names. `(-)` marks a gene on the reverse strand.
+
+To see the rows, choose **File → Open config.json or .jbrowse file...** on
+JBrowse Desktop's start screen and pick `cyp28d1/config.json`.
 
 - **To check many assemblies**, add `--list`, which prints the genes of each and
   draws nothing. A note names any assembly with a gap in the region.
-- **If an end is "in it 2 times", or a note says a copy is outside a row**, the
-  end of your region lies in a repeat. Start or stop the region further out, or
-  the count is too low.
-- **If a gene you expect is missing**, lower `--identity` from 0.9, or give the
-  gene's transcript with `--transcripts`, as for the
-  [mouse gene _Nnt_](/docs/tutorials/pangenome_mouse), whose reference copy has
-  lost exons.
+- **If an end is "in it 2 times", or a note says a copy is outside a row**, your
+  region ends in a repeat, and the count can be too low. Start or stop it
+  further out.
+- **If a gene you expect is missing**, lower `--identity` from 0.9. If the
+  reference's own copy has lost exons, as for the
+  [mouse gene _Nnt_](/docs/tutorials/pangenome_mouse), give a transcript with
+  `--transcripts`.
 - **If the ribbons break up**, put a row with one copy between two that have
   different repeats, or use `--preset asm20` for assemblies that differ more.
-
-A copy is drawn when nine tenths of the transcript is there, so a partial copy
-such as B4's _Cyp28d2_ shows as white space.
+- **If an assembly "runs the other way"**, reverse-complement that sequence with
+  `samtools faidx -i --mark-strand no your.fa CONTIG > flipped.fa`.
+- **A partial copy**, such as B4's _Cyp28d2_, shows as white space. A copy is
+  drawn when nine tenths of the transcript is there.
 
 ## Reproduce it end to end {#reproduce}
 
 The build script makes the data behind the figure and the table. It:
 
-- reads the stretch around the genes of dm6 and the 29 assemblies from GenBank
-- finds the genes in each one, and prints every assembly's length and genes
+- downloads the stretch around the genes, for dm6 and the 29 assemblies, from
+  GenBank
+- prints the length and genes of each
 - aligns the rows drawn here and writes a JBrowse config
 
 ```bash
