@@ -20,6 +20,9 @@ check_bigwig() {
   bigWigToBedGraph sample.qm2.CN.1k.bw back.bedGraph
   [ "$(wc -l <back.bedGraph)" -gt 100 ]
   cat chr10.bedGraph chr2.bedGraph | cmp - back.bedGraph
+  # the converter's table, over the bigWig just made
+  run_fence 'for bw in *.bw'
+  printf 'sample\thttp://localhost:8080/sample.qm2.CN.1k.bw\n' | cmp - samples.tsv
 }
 
 check_store() {

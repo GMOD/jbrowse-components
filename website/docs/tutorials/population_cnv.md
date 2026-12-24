@@ -61,11 +61,11 @@ of your own.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                                                                                                                                                     | File                                                                                                                                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The per-sample bigWigs, one individual's copy number in 1 kb bins, re-hosted unmodified because the lab's download share is offline. Each file sits under its population, so HG00551 and HG00553 are under PUR/ (Puerto Rican) | [HG00551.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00551.qm2.CN.1k.bw)<br>[HG00553.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00553.qm2.CN.1k.bw)                                 |
-| The same values packed into one Zarr store for the [whole panel](#a-zarr-store-for-the-whole-panel). The store is a directory of chunks that 404s at its root, and an adapter takes the URL as `uri`                           | [qm2_cn_1kb.zarr](https://jbrowse.org/demos/1000g/qm2_cn_1kb.zarr)                                                                                                                                                                               |
-| HG00637's and HG00554's 30x CRAMs; the read tracks read slices of them around the chr3 deletion                                                                                                                                | [HG00637.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241726/HG00637.final.cram)<br>[HG00554.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3241696/HG00554.final.cram) |
+| What it is                                                                                                                                                                                           | File                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The per-sample bigWigs, one individual's copy number in 1 kb bins, re-hosted unmodified. Each file sits under its population, so HG00551 and HG00553 are under PUR/ (Puerto Rican)                   | [HG00551.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00551.qm2.CN.1k.bw)<br>[HG00553.qm2.CN.1k.bw](https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG00553.qm2.CN.1k.bw) |
+| The same values packed into one Zarr store for the [whole panel](#a-zarr-store-for-the-whole-panel). The store is a directory of chunks that 404s at its root, and an adapter takes the URL as `uri` | [qm2_cn_1kb.zarr](https://jbrowse.org/demos/1000g/qm2_cn_1kb.zarr)                                                                                                                                               |
+| HG00637's and HG00554's 30x reads around the chr3 deletion, cut from the 1000 Genomes CRAMs                                                                                                          | [HG00637.cnv_windows.cram](https://jbrowse.org/demos/cnv1000g/HG00637.cnv_windows.cram)<br>[HG00554.cnv_windows.cram](https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram)                               |
 
 </details>
 
@@ -84,7 +84,7 @@ The copy-number bins are on GRCh38, so the tracks attach to hg38:
 }
 ```
 
-The figures also show NCBI's RefSeq genes. The locus figures use NCBI's GFF:
+The figures also show RefSeq genes. The six-individual figure uses NCBI's GFF:
 
 ```json addtrack
 {
@@ -184,7 +184,7 @@ draws each person as one row of color. Each bigWig needs several reads to find
 and fetch a region's values, so a track that lists every individual's file gets
 slower with each one. A [Zarr](https://zarr.dev/) v3 store holds the whole panel
 as one array of samples by bins, in chunk files on static hosting, so a window
-takes two metadata requests and one chunk.
+takes two metadata requests and a few chunks.
 
 [`jbrowse-plugin-zarr`](https://github.com/cmdcolin/jbrowse-plugin-zarr) adds a
 `MultiWiggleZarrAdapter` that reads such a store with the same display settings
@@ -240,9 +240,9 @@ settings turn into a copy-number heatmap:
   longer one: 0 to 4 lets both extremes saturate, and gains past 4 clamp.
 
 Turn off the six-individual track, open `chr17:35,975,000-36,675,000`, and run
-**Clustering → Cluster rows by score...** from the track menu, which brings
-individuals with similar copy number together. That is the figure at the top of
-the page.
+**Clustering → Cluster rows by score...** from the track menu, then **Run
+clustering**, which brings individuals with similar copy number together. That
+is the figure at the top of the page.
 
 <Tour name="population_cnv/cluster_by_copy_number" caption="Cluster the 2,504 rows yourself, with each menu pointed out in JBrowse." />
 
@@ -255,7 +255,8 @@ The long-read assembly calls of the Human Genome Structural Variation Consortium
 alleles. We:
 
 - turn off the genes, and go to `chr3:162,730,000-162,930,000`
-- run **Clustering → Cluster rows by score...** from its track menu
+- run **Clustering → Cluster rows by score...** again from the copy-number
+  track's menu
 
 Then we add the HGSVC3 calls as a variant track:
 
@@ -271,12 +272,14 @@ Then we add the HGSVC3 calls as a variant track:
 
 The HGSVC3 track holds every insertion and deletion, so **Filter by → Edit
 filters...** in its track menu takes a `filter` that drops the records under 5
-kb. Turn off **Genotypes** at the left of the track, which leaves the calls
-alone:
+kb:
 
 ```jexl
 jexl:alleleLength(feature)>=5000
 ```
+
+Then click the × on the **Genotypes** chip at the left of the track, which
+leaves the calls alone.
 
 The reads show the same deletions. HG00637 has the long allele on both copies of
 chr3:
@@ -295,7 +298,7 @@ Add HG00554, who has the short allele on one copy, the same way from
 `https://jbrowse.org/demos/cnv1000g/HG00554.cnv_windows.cram`, as **HG00554 high
 coverage**:
 
-<Figure caption="HGSVC3 calls, two individuals' reads and every individual's copy number over the two-allele deletion, clustered. HG00637 has no reads across the long allele; HG00554's depth halves over the short one, and the heatmap's wide and narrow blue blocks sort the panel by allele." src="/img/cnv1000g/two_allele_reads.png" />
+<Figure caption="HGSVC3 calls, two individuals' reads and every individual's copy number over the two-allele deletion, clustered. HG00637 has almost no reads across the long allele; HG00554's depth halves over the short one, and the heatmap's wide and narrow blue blocks sort the panel by allele." src="/img/cnv1000g/two_allele_reads.png" />
 
 ## On your own files {#your-own-samples}
 
@@ -304,7 +307,8 @@ The lab's
 [tutorial](https://github.com/KiddLab/QuicK-mer2/blob/master/tutorial.md) takes
 one 30x 1000 Genomes CRAM through `count` and `est`, and the GRCh38 k-mer index
 is
-[prebuilt](https://kiddlabshare.med.umich.edu/QuicK-mer/QuicK-mer2-refs/GRCh38/).
+[prebuilt](https://kiddlabshare.med.umich.edu/QuicK-mer/QuicK-mer2-refs/GRCh38/),
+a 28 GB download that `count` loads into about 50 GB of memory.
 
 `est` writes copy number in 1 kb windows, and its four columns are bedGraph once
 the decoy and EBV contigs are dropped:
@@ -357,14 +361,31 @@ panel, build a store.
 ### Build a Zarr store from your BigWigs {#building-a-zarr-store-from-per-sample-bigwigs}
 
 [`build_signal_zarr.ts`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_signal_zarr.ts)
-turns a list of BigWigs into one store. Its input is a TSV of `name` and `url`,
-with an optional `group` column between them (here the population, which labels
-and groups the rows), and it imports two npm packages:
+turns a list of BigWigs into one store, and imports two npm packages:
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_signal_zarr.ts
 npm install @gmod/bbi generic-filehandle2
 ```
+
+The converter reads BigWigs by URL and fails on a file path. For files on your
+own disk, leave `npx http-server -p 8080` running in their folder, and list them
+as `name` and `url` columns:
+
+```bash
+for bw in *.bw; do
+  printf '%s\thttp://localhost:8080/%s\n' "${bw%%.*}" "$bw"
+done >samples.tsv
+```
+
+An optional `group` column between the two labels and groups the rows. The
+hosted store has the population there:
+
+```text
+HG01177	PUR	https://jbrowse.org/genomes/GRCh38/1000g/kidd_lab_cnv/PUR/HG01177.qm2.CN.1k.bw
+```
+
+Then build the store, with your own windows and bin sizes:
 
 <!-- from: scripts/build_1000g_cnv_zarr.sh -->
 
@@ -379,8 +400,9 @@ node build_signal_zarr.ts \
   --levels 1000,10000
 ```
 
-The hosted store was built this way, from every sample over the windows in the
-figures. The build sets three features of a store:
+The hosted store was built this way from every sample. Its chr4 and chr1 windows
+hold _UGT2B17_ and _RHD_, which this page does not draw. The build sets three
+features of a store:
 
 - **`--levels`** sets the resolution pyramid, one samples-by-bins array per
   entry, with coarser ones averaged from the finest. The adapter reads the
@@ -392,7 +414,7 @@ figures. The build sets three features of a store:
   the finest level in memory and derives the rest from it, so without `--region`
   this panel takes a few GB at 10 kb bins and tens of GB at the 1 kb of the
   BigWigs; start a whole-genome pyramid coarse. The converter prints the finest
-  level's size before allocating it and exits if it will not fit.
+  level's size and exits if the build needs more than half your RAM.
 - **Summary levels** above the finest store the minimum and maximum of the bins
   they average alongside the mean.
   [`encoding.y.field`](/docs/config/yfieldchannel/#slot-field) picks which a
@@ -401,7 +423,7 @@ figures. The build sets three features of a store:
 
 The output is a folder of files, which any static host with CORS enabled can
 serve to a track. The plugin's
-[store format](https://github.com/cmdcolin/jbrowse-plugin-zarr#store-format)
+[store format](https://github.com/cmdcolin/jbrowse-plugin-zarr/blob/main/docs/store-format.md)
 gives the layout for writing a store from something other than BigWigs.
 
 ## Reproduce it end to end
@@ -409,7 +431,7 @@ gives the layout for writing a store from something other than BigWigs.
 [`build_1000g_cnv_zarr.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_1000g_cnv_zarr.sh)
 builds the store above. The script:
 
-- Derives the full sample list from the Kidd lab `trackDb`.
+- Derives the full sample list, `samples.tsv`, from the Kidd lab `trackDb`.
 - Fetches the converter and its two npm packages.
 - Runs the converter over the tutorial's windows, or over every main contig with
   `--whole-genome`.
