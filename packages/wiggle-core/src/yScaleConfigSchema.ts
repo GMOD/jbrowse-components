@@ -41,8 +41,8 @@ export function yScaleSlots({
     // #endregion
     /**
      * #slot
-     * The bottom of the axis. Unset autoscales that end to the loaded
-     * regions. The axis panel's Min field writes here.
+     * The bottom of the axis. Unset autoscales that end to the values on
+     * screen. The axis panel's Min field writes here.
      */
     domainMin: {
       type: 'maybeNumber',
@@ -105,7 +105,7 @@ export function yScaleSlots({
  * #category display
  * A [YChannel](../ychannel)'s `scale`: its type, its pinned ends, the outlier
  * fence an unpinned end follows, and the tracks it shares an axis with. An end
- * left unset autoscales over the loaded regions.
+ * left unset autoscales to the values on screen.
  *
  * #example
  * ```js

@@ -161,7 +161,7 @@ which declares it once as `encoding.y`:
 `scale.type` is `linear` (the default), `log` or `symlog`, which reads like
 `log` away from zero and stays linear through it, so values reaching or crossing
 0 keep their place; `scale.constant` sets how wide that linear region is. An end
-left unset autoscales over the loaded regions, and
+left unset autoscales to the values on screen, and
 [`scale.fenceQuantile`](/docs/config/yscale/#slot-fencequantile) fences its
 outliers. The axis, its ticks, its grid lines and the bars read this one
 declaration, and so does the **Y axis...** panel.
@@ -497,7 +497,8 @@ hover; the mark it labels does.
 
 Every feature whose middle is in view is a candidate before the culling, so a
 text mark needs a `maxBpPerPx` that stops it once there are more features than
-labels fit. On the circular view the labels appear on the linear track only.
+labels fit. On the [circular view](#on-the-circular-view) a ring's labels curve
+along it.
 
 ## Links
 
@@ -885,10 +886,12 @@ belonging to another step is refused where the config is read:
 | `formula`   | writes a jexl `expr`'s value into the field `as`                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `bin`       | snaps each feature to the `step`-bp bin its `field` (`start`) falls in, writing the bin's edges to the two fields `as` names (`start`, `end`)                                                                                                                                                                                                                                                                                                                 |
 | `aggregate` | folds each group of features sharing the `groupby` fields into one, with each of `ops` (`count`, or `sum`/`mean`/`min`/`max`/`distinct` of a `field`, `distinct` counting its different values) as a new field; an empty `groupby` takes the edges the last `bin` before it wrote, in this mark's `transform`, the facet's or the display's                                                                                                                   |
+| `window`    | writes each feature with its `ops` read over the rows around it in start order: `frame` counts the rows before and after (`[-10, 10]`), `null` runs to the end of the group, and `groupby` names the fields a frame stays inside, so a `mean` is a moving average and `[null, 0]` a running total                                                                                                                                                             |
 | `coverage`  | replaces the features with runs of how many overlap each stretch, in the field `as` (`coverage`)                                                                                                                                                                                                                                                                                                                                                              |
 | `flatten`   | fans each feature out into one per element of an array `field` (`subfeatures`) or per entry of a record keyed by name (a VCF's `samples`, a MAF block's `alignments`), each reading its parent for what it lacks, with its position in the field `index` names and its key in the field `key` names; `keepEmpty` holds on to a feature whose field is empty                                                                                                   |
 | `cells`     | replaces each aligned row with its runs of columns in one `state` (`match`, `mismatch` or `gap`) against the reference, reading the row's `field` (`seq`) and the same field on the feature the row was fanned out of, and one interbase `insertion` per run of inserted bases, at the reference base it precedes; a mismatch run has its `base`, an insertion its bases in `base` and their count in `length`, and a match or mismatch run `match` as 1 or 0 |
 | `pileup`    | writes each feature's row in a greedy first-fit packing into `as` (`row`), reading the interval `fields` (`start`, `end`) and keeping `padding` bp between two features on one row                                                                                                                                                                                                                                                                            |
+| `mate`      | finds each record's other end, as `mate.refName`, `mate.start` and `mate.end` ([Links](#links))                                                                                                                                                                                                                                                                                                                                                               |
 
 A field a step reads is a name or a dotted path into a structured field, so a
 VCF's `INFO.DP` is the `field` of a `mean` and `INFO.SVTYPE` a `groupby`. A
@@ -1128,9 +1131,9 @@ A track with a mark display draws on the
 [circular view](/docs/user_guides/circular_view) as a ring: the display renders
 its strip as it would in a linear track and the view wraps it around the circle,
 so a `coverage` step over a BAM or a binned count over a BED is a Circos-style
-density ring with the same `marks` entry. The ring is the canvas, so a `text`
-mark's labels stay on the linear track. A variant track keeps its chords unless
-the session names the mark display for it.
+density ring with the same `marks` entry. A `text` mark's
+labels curve along the ring. A variant track keeps its chords unless the session
+names the mark display for it.
 
 ## Examples and tutorials
 
