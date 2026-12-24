@@ -252,13 +252,16 @@ function apexOver(
  * where it names none, at the apex of the curve a link mark draws on the same
  * two feet in the same row (`labelTopAtApex`), left out where that curve has
  * no apex on the band, and in the middle of its row band where no link draws
- * one. It prints in the
- * mark's color, or in `defaultColor` where the config leaves it at the mark
- * default. A curve draws over the whole canvas from any loaded region, so its
- * label stands wherever the apex lands, a region's edge or another region
- * between the feet included; every other label stands in its region's own block. Labels are kept left to right, and one whose glyphs would meet a
- * kept label's halo or leave the plot is left out, so the labels read as
- * ggplot2's `check_overlap` leaves them for data in screen order. One rule for
+ * one. It prints in the mark's color, or in `defaultColor` where the config
+ * leaves it at the mark default.
+ *
+ * A curve draws over the whole canvas from any loaded region, so its label
+ * stands wherever the apex lands, a region's edge or another region between
+ * the feet included; every other label stands in its region's own block.
+ *
+ * Labels are kept left to right, and one whose glyphs would meet a kept label's
+ * halo or leave the plot is left out, so the labels read as ggplot2's
+ * `check_overlap` leaves them for data in screen order. One rule for
  * the screen and the export, which differ only in how they emit its answer.
  */
 export function placeTextMarks(

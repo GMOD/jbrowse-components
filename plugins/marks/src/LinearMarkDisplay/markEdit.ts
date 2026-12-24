@@ -461,9 +461,7 @@ export function listBeyond(
 
 function memberItems(member: ListMember, text: string) {
   const items = splitItems(text)
-  return member === 'names'
-    ? throughLastName(items)
-    : items.filter(Boolean)
+  return member === 'names' ? throughLastName(items) : items.filter(Boolean)
 }
 
 /** A list member as the comma-separated text its control holds. */
