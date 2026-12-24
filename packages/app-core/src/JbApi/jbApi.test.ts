@@ -1318,9 +1318,12 @@ describe('getFeatures reads through the RPC', () => {
       requireAssembly: async () => ({
         getCanonicalRefName: (n: string) => n,
         isValidRefName: (n: string) => n === 'ctgA',
-        regions: [
-          { refName: 'ctgA', start: 0, end: 50_001, assemblyName: 'volvox' },
-        ],
+        getRegionForRefName: (refName: string) => ({
+          refName,
+          start: 0,
+          end: 50_001,
+          assemblyName: 'volvox',
+        }),
       }),
       getCanonicalAssemblyName: (n: string) => (n === 'vvx' ? 'volvox' : n),
     },

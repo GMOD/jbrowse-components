@@ -91,6 +91,9 @@ const Row = Base1DView.volatile(() => ({
     async navToLocString(locString: string) {
       const [refName, range] = locString.split(':')
       const [start, end] = range!.split('-').map(Number)
+      if (start! > CONTIG) {
+        throw new Error(`${locString} is past the end of ${refName}`)
+      }
       const { assemblyName } = self.displayedRegions[0]!
       self.setDisplayedRegions([
         { refName: refName!, start: 0, end: CONTIG, assemblyName },
@@ -187,6 +190,16 @@ const Session = types
   .volatile(() => ({
     rpcManager: {},
     configuration: {},
+    assemblyManager: {
+      get: (assemblyName: string) => ({
+        getRegionForRefName: (refName: string) => ({
+          assemblyName,
+          refName,
+          start: 0,
+          end: CONTIG,
+        }),
+      }),
+    },
   }))
   .actions(() => ({
     notifyError(message: string) {
@@ -605,6 +618,50 @@ test('a row that held over an unaligned window keeps no incumbent', async () => 
       ])
     ).shown,
   ).toEqual(fresh.shown)
+})
+
+// a PAF made against a longer build puts mates past the end of the contig
+describe('a mate past the end of its contig', () => {
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+  const overhanging = (refName: string, mateRefName: string) => ({
+    ...pairing(refName, mateRefName),
+    mateStart: CONTIG / 2,
+    mateEnd: CONTIG * 1.5,
+  })
+
+  test('holds the row and says so, and an overhang is still followed', async () => {
+    const { rows, host } = twoRows([display([overhanging('chr1', 'chr5')])])
+    place(rows[0]!, 300_000, 700_000)
+    installSyntenyFollow(host)
+    await settle()
+    expect(host.followReport.unaligned).toBe(false)
+    expect(shown(rows[1]!)).toContain('chr5')
+
+    const at = () => rows[1]!.dynamicBlocks.contentBlocks.map(b => b.start)
+    const pan = async (start: number) => {
+      place(rows[0]!, start, start + 200_000)
+      await settle()
+      expect(host.followReport.unaligned).toBe(true)
+      return at()
+    }
+    const held = await pan(600_000)
+    expect(await pan(650_000)).toEqual(held)
+    expect(await pan(700_000)).toEqual(held)
+  })
+
+  test('holds a row spread across several of them', async () => {
+    const past = (refName: string) => ({
+      ...pairing(refName, refName),
+      mateStart: CONTIG * 1.5,
+      mateEnd: CONTIG * 2,
+    })
+    const { rows, host } = twoRows([display([past('chr1'), past('chr2')])])
+    place(rows[0]!, 0, CONTIG * 2)
+    installSyntenyFollow(host)
+    await settle()
+    expect(host.followReport.unaligned).toBe(true)
+    expect(rows[1]!.displayedRegions).toHaveLength(CONTIGS)
+  })
 })
 
 describe('a whole-genome row', () => {

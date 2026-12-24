@@ -66,16 +66,19 @@ describe('assertStartsOnSequence', () => {
     end: 2000,
   }
 
-  test('refuses a start at or past the end, in 1-based coordinates', () => {
+  test('refuses a start past the end, in 1-based coordinates', () => {
     expect(() => {
-      assertStartsOnSequence({ refName: '1', start: 2000, end: 2500 }, slice)
+      assertStartsOnSequence({ refName: '1', start: 2001, end: 2500 }, slice)
     }).toThrow(
-      '1:2,001..2,500 is past the end of 1, which ends at 2,000 bp in cut',
+      '1:2,002..2,500 is past the end of 1, which ends at 2,000 bp in cut',
     )
   })
 
-  test('takes the last base, an end that overshoots, and a bare name', () => {
+  // a VCF telomeric breakend sits one past the last base
+  test('takes the base past the last, an end that overshoots, and a bare name', () => {
     expect(() => {
+      assertStartsOnSequence({ refName: 'chr1', start: 2000, end: 2001 }, slice)
+      assertStartsOnSequence({ refName: 'chr1', start: 2000, end: 2000 }, slice)
       assertStartsOnSequence({ refName: 'chr1', start: 1999, end: 9000 }, slice)
       assertStartsOnSequence({ refName: 'chr1' }, slice)
     }).not.toThrow()

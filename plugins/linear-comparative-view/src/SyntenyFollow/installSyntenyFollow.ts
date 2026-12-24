@@ -1,4 +1,8 @@
-import { getNotificationSink } from '@jbrowse/core/util'
+import {
+  getAssemblyHost,
+  getNotificationSink,
+  startsPastSequence,
+} from '@jbrowse/core/util'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import { autorun, untracked } from 'mobx'
 
@@ -118,6 +122,17 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
   const spreadFloor = () =>
     self.ratio === 1 ? self.views[self.followAnchorIndex]?.bpPerPx : undefined
 
+  // a file made against a longer build puts a mate where the row has no sequence
+  function isPastContig(view: LinearGenomeViewModel, span: ResolvedSpan) {
+    const assemblyName = view.displayedRegions[0]?.assemblyName
+    const contig = assemblyName
+      ? getAssemblyHost(self)
+          .assemblyManager.get(assemblyName)
+          ?.getRegionForRefName(span.refName)
+      : undefined
+    return contig !== undefined && startsPastSequence(span, contig)
+  }
+
   async function execute({
     level,
     movingView,
@@ -138,9 +153,9 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
     if (stale() || !self.followSynteny) {
       return
     }
-    // a walk collapsed to a point is not a place: the row holds, and the frame
-    // pass with it
-    if (span.end - span.start <= 0) {
+    // a walk collapsed to a point is not a place, nor is one past the contig:
+    // the row holds, and the frame pass with it
+    if (span.end - span.start <= 0 || isPastContig(movingView, span)) {
       state.pick = undefined
       self.setFollowReport({ unaligned: true })
       return
@@ -202,9 +217,14 @@ export function installSyntenyFollow(self: SyntenyFollowHost) {
       state.lastNav = undefined
       return
     }
+    const reachable = spans.filter(span => !isPastContig(movingView, span))
+    if (!reachable.length) {
+      self.setFollowReport({ unaligned: true })
+      return
+    }
     // the row displays none of the answer, so it goes to the widest span, and
     // the next pass places it
-    const widest = spans.reduce((a, b) =>
+    const widest = reachable.reduce((a, b) =>
       b.end - b.start > a.end - a.start ? b : a,
     )
     const nav = navSignature('spread', widest)

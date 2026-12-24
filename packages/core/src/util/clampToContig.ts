@@ -61,16 +61,27 @@ export function clampToListedContig(
 }
 
 /**
- * Throws for a location that starts at or past the end of `sequence`, the
- * assembly's region for its refName: clamping one shows the sequence's last few
- * bases as if they were what was asked for. An end that merely overshoots is
- * the caller's to clamp.
+ * Whether a location starts past the end of `sequence`, the assembly's region
+ * for its refName. One base past the last is not past it: VCF puts a telomeric
+ * breakend there.
+ */
+export function startsPastSequence(
+  { start }: { start?: number },
+  sequence: { end: number },
+) {
+  return start !== undefined && start > sequence.end
+}
+
+/**
+ * Throws for a location that starts past the end of its sequence: clamping one
+ * shows the sequence's last few bases as if they were what was asked for. An
+ * end that merely overshoots is the caller's to clamp.
  */
 export function assertStartsOnSequence(
   { refName, start, end }: ParsedLocString,
   sequence: Region,
 ) {
-  if (start !== undefined && start >= sequence.end) {
+  if (startsPastSequence({ start }, sequence)) {
     throw new Error(
       `${assembleLocString({ refName, start, end })} is past the end of ${refName}, which ends at ${toLocale(sequence.end)} bp in ${sequence.assemblyName}`,
     )

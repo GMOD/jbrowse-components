@@ -590,16 +590,16 @@ test('a location starting past its sequence is refused and the view stays put', 
 
   // ctgB is 6079bp
   const message =
-    'ctgB:6,080..7,000 is past the end of ctgB, which ends at 6,079 bp in volvox'
+    'ctgB:6,081..7,000 is past the end of ctgB, which ends at 6,079 bp in volvox'
   await expect(
-    model.navToLocString('ctgB:6080-7000', 'volvox'),
+    model.navToLocString('ctgB:6081-7000', 'volvox'),
   ).rejects.toThrow(message)
   await expect(
-    model.navToLocString('ctgA:1-100 ctgB:6080-7000', 'volvox'),
+    model.navToLocString('ctgA:1-100 ctgB:6081-7000', 'volvox'),
   ).rejects.toThrow(message)
   await expect(
     model.navToLocations(
-      [{ refName: 'ctgb', start: 6079, end: 7000 }],
+      [{ refName: 'ctgb', start: 6080, end: 7000 }],
       'volvox',
       1,
     ),
@@ -609,6 +609,24 @@ test('a location starting past its sequence is refused and the view stays put', 
 
   await model.navToLocString('ctgB:6079-7000', 'volvox')
   expect(model.displayedRegions.map(r => r.refName)).toEqual(['ctgB'])
+
+  // one past the last base is where VCF puts a telomeric breakend
+  const lastBases = () => {
+    const { start, end } = model.dynamicBlocks.contentBlocks[0]!
+    return { start: Math.round(start), end }
+  }
+  await model.navToLocString('ctgA', 'volvox')
+  await model.navToLocString('ctgB:6080', 'volvox')
+  expect(model.displayedRegions.map(r => r.refName)).toEqual(['ctgB'])
+  expect(lastBases()).toEqual({ start: 6065, end: 6079 })
+
+  await model.navToLocString('ctgA', 'volvox')
+  await model.navToLocations(
+    [{ refName: 'ctgB', start: 6079, end: 6079 }],
+    'volvox',
+  )
+  expect(model.displayedRegions.map(r => r.refName)).toEqual(['ctgB'])
+  expect(lastBases()).toEqual({ start: 6065, end: 6079 })
 })
 
 // the multi-location branch used to spread the parsed location straight into

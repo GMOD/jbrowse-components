@@ -271,6 +271,7 @@ export {
   assertStartsOnSequence,
   clampToContig,
   clampToListedContig,
+  startsPastSequence,
 } from './clampToContig.ts'
 export {
   type AdapterRefName,

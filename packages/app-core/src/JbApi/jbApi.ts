@@ -1368,7 +1368,7 @@ async function locToRegion(
       `"${parsed.refName}" is not a sequence in ${assemblyName} — jb.sessionSummary() names what is there`,
     )
   }
-  const bounds = assembly.regions?.find(r => r.refName === refName)
+  const bounds = assembly.getRegionForRefName(refName)
   if (bounds) {
     assertStartsOnSequence(parsed, bounds)
   }
