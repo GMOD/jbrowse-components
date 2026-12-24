@@ -630,7 +630,7 @@ function unsettledNote(session: AbstractSessionModel | undefined) {
         .map(v => v.id)
     : []
   return initializing.length
-    ? `view ${initializing.join(', ')} is still initializing, which is neither a missing view nor a wrong assembly: ${INITIALIZING_REASON}`
+    ? `view ${initializing.join(', ')} is still initializing: ${INITIALIZING_REASON}`
     : 'rendering had not settled by the timeout; tracks may still be loading'
 }
 

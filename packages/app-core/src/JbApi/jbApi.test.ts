@@ -370,7 +370,7 @@ describe('waitReady', () => {
     expect(await drained(waitReady(5000, initializing))).toMatchObject({
       settled: false,
       note: expect.stringMatching(
-        /^view v1 is still initializing, which is neither a missing view nor a wrong assembly: .*never measures one$/,
+        /^view v1 is still initializing: .*never measures one$/,
       ),
     })
     expect(await drained(waitReady(5000, session))).toMatchObject({
