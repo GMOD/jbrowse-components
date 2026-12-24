@@ -225,7 +225,8 @@ your haplotypes below it in the order you gave them.
 
 We drew 26 clinically common genes, and counted the copies of each a second way,
 by how often short stretches of it recur in the assembly. The two counts agreed
-in every row.
+in every row, once the near-identical pseudogene of _CYP21A2_ was left out of
+the second.
 
 Of the 26, 22 read as clearly as the figures here, including _CYP2D6_, _C4A_,
 _RHD_, _GSTM1_, _UGT2B17_, _HP_ and _F8_. Four need care:
