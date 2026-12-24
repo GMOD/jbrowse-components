@@ -10,12 +10,10 @@ tutorial_subcategory: Ortholog tables
 ---
 
 OrthoFinder sorts the genes of several genomes into families descended from one
-ancestral gene, but its table says nothing about where those genes sit. Putting
-each gene back on its chromosome shows which regions share ancestry, even
-between genomes too different to align as DNA. We start from a finished
-OrthoFinder run on bread wheat and its relatives, draw one wild ancestor against
-wheat's three subgenomes, and find the pieces of chromosomes 5 and 7 that moved
-onto 4A.
+ancestral gene. Placing those genes on their chromosomes shows which regions
+share ancestry, even between genomes too different to align as DNA. Here, a wild
+ancestor of bread wheat shows the pieces of chromosomes 5 and 7 that moved onto
+wheat's 4A.
 
 <Figure caption="Aegilops tauschii over bread wheat, each link colored by its tauschii chromosome. Each chromosome fans down to its A, B and D copies, and two diagonals run to 4A." src="/img/orthofinder_synteny/wheat.png" />
 
@@ -53,12 +51,20 @@ pip install git+https://github.com/cmdcolin/orthologs2jbrowse
 
 ## The data
 
-Five NCBI assemblies from the history of wheat, each with its proteins, GFF3 and
-sequence report. Bread wheat has three subgenomes, A, B and D, from three wild
-grasses.
+Bread wheat has three subgenomes, A, B and D, from three wild grasses. The
+[build script](#reproduce-it-end-to-end) ran OrthoFinder on bread wheat and four
+relatives:
 
-The sessions read a hosted copy, so you need no files to follow them. The steps
-run on OrthoFinder results of your own, or on ours (about 12 MB):
+| What it is                                        | File                                                                             |
+| ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| _Aegilops tauschii_, the wild source of wheat's D | [GCF_002575655.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002575655.3/) |
+| Bread wheat, with A, B and D                      | [GCF_018294505.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_018294505.1/) |
+| _Triticum urartu_, the wild source of A           | [GCF_003073215.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_003073215.2/) |
+| Durum wheat, with A and B                         | [GCA_900231445.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1/) |
+| Wild emmer, the wild ancestor of durum            | [GCF_002162155.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002162155.2/) |
+
+The sessions below read a hosted copy. To run the commands, use your own
+OrthoFinder results or download ours (about 12 MB):
 
 ```bash
 wheat=https://jbrowse.org/demos/orthofinder_wheat
@@ -71,22 +77,13 @@ wget -c $wheat/{wheat,urartu,durum,emmer}.chrom.sizes
 wget -qO- $wheat/tauschii.fa.gz.fai | cut -f1,2 > tauschii.chrom.sizes
 ```
 
-The [build script](#reproduce-it-end-to-end) made them from these assemblies:
-
-| What it is                                        | File                                                                             |
-| ------------------------------------------------- | -------------------------------------------------------------------------------- |
-| _Aegilops tauschii_, the wild source of wheat's D | [GCF_002575655.3](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002575655.3/) |
-| Bread wheat, with A, B and D                      | [GCF_018294505.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_018294505.1/) |
-| _Triticum urartu_, the wild source of A           | [GCF_003073215.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_003073215.2/) |
-| Durum wheat, with A and B                         | [GCA_900231445.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1/) |
-| Wild emmer, the wild ancestor of durum            | [GCF_002162155.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002162155.2/) |
-
 ## Find the orthogroup table in your results
 
-OrthoFinder calls each family an orthogroup, and writes them one per row, with a
-column per genome and every gene of that genome in the cell. A complete run
-writes `Results_<date>/Orthogroups/Orthogroups.tsv`. A run stopped early with
-`-og` writes `MCL_Orthogroups.tsv` in the same folder, which works too.
+OrthoFinder calls each family an orthogroup. Its table has one row per
+orthogroup and one column per genome, and is in `Results_<date>/Orthogroups/`:
+
+- `Orthogroups.tsv` from a complete run
+- `MCL_Orthogroups.tsv` from a run stopped early with `-og`, which works too
 
 ```text
 Orthogroup	speciesA	speciesB
@@ -96,10 +93,9 @@ OG0000002	geneA2	geneB3
 
 ## Write a BED of gene positions for each genome
 
-JBrowse looks each gene up by its id in the fourth column of a BED. The ids in
-the table are the headers of the protein FASTAs OrthoFinder read, so the BED
-needs the same ones. For proteins from NCBI, those are the `protein_id` of the
-coding rows in the GFF3:
+JBrowse finds each gene by the id in the fourth column of a BED. Use the same
+ids as the protein FASTAs OrthoFinder read. For NCBI proteins, that is the
+`protein_id` of the coding rows in the GFF3:
 
 ```bash
 # key: the GFF3 attribute that holds your protein FASTA's ids
@@ -121,15 +117,14 @@ NC_003070.9	3759	5630	NP_171609.1	0	+
 
 ## Convert the orthogroups to a table JBrowse reads {#producing-the-blocks-table}
 
-JBrowse reads one gene id per cell, so a gene with three copies becomes three
-rows. `orthologs2jbrowse` does that, and puts the columns in the order of the
-`--bed` arguments. For the five wheat genomes:
+JBrowse reads one gene id per cell, so `orthologs2jbrowse` writes a gene with
+three copies as three rows. For the five wheat genomes:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
 ```bash
 # --bed name=file: name is the genome's column in the table, which is its
-#   proteome's file name
+#   proteome's file name. The output has its columns in this order
 # --max-copies 4: leave out a cell of more genes than this, a gene family rather
 #   than copies of one gene
 orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
@@ -139,12 +134,12 @@ orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
 gzip -kf tauschii.blocks ./*.bed
 ```
 
-The command prints the share of ids each BED placed. A low share means that the
-BED and the table use different ids.
+The command prints the share of ids each BED placed. A low share means the BED
+and the table use different ids.
 
 ## Load the genomes and the table
 
-This view needs only sequence names and lengths, so an assembly loads from a
+An assembly for this view needs only sequence names and lengths, in a
 `.chrom.sizes` file. The header of an NCBI GFF3 has them:
 
 ```bash
@@ -152,7 +147,7 @@ awk -v OFS='\t' '$1 == "##sequence-region" { print $2, $4 }' \
   speciesA.gff3 > speciesA.chrom.sizes
 ```
 
-Without that header, take the first two columns of the FASTA's `.fai`, or load
+Without that header, use the first two columns of the FASTA's `.fai`, or load
 the FASTA itself. Load one assembly per genome, under the name the track uses:
 
 ```json addassembly
@@ -183,12 +178,14 @@ the FASTA itself. Load one assembly per genome, under the name the track uses:
 
 ## Stack the ancestor over wheat's three subgenomes {#stacking-the-wheat-genomes}
 
-In **Add → Linear synteny view**, choose the orthogroup track, tick `tauschii`
-and `wheat`, and click **Launch**. Type
-`1A 1B 1D 2A 2B 2D 3A 3B 3D 4A 4B 4D 5A 5B 5D 6A 6B 6D 7A 7B 7D` into the wheat
-row's location box, which leaves out the unplaced sequence, and pick **Query
-sequence** from the palette button to color each link by its tauschii
-chromosome. The session below has all of that set:
+1. In **Add → Linear synteny view**, choose the orthogroup track, tick
+   `tauschii` and `wheat`, and click **Launch**.
+2. Type `1A 1B 1D 2A 2B 2D 3A 3B 3D 4A 4B 4D 5A 5B 5D 6A 6B 6D 7A 7B 7D` into
+   the wheat row's location box, which leaves out the unplaced sequence.
+3. Pick **Query sequence** from the palette button to color each link by its
+   tauschii chromosome.
+
+This session has those settings, with fainter, straight links:
 
 ```json session config=https://jbrowse.org/demos/orthofinder_wheat/config.json
 {
@@ -215,14 +212,18 @@ chromosome. The session below has all of that set:
 }
 ```
 
-The session draws the figure at the top of the page. Each tauschii chromosome
-pairs with three wheat chromosomes, one in each subgenome.
+It draws the figure at the top of the page. Each tauschii chromosome pairs with
+three wheat chromosomes, one in each subgenome.
 
 ## Zoom to the segments that moved onto 4A
 
-Three bands break the pattern. Two run from tauschii 5 and 7 to wheat 4A, and
-the third runs from the end of tauschii 4 to the end of wheat 5A. Type `4A` into
-the wheat row's location box to look at that chromosome alone:
+Three bands break the pattern:
+
+- from tauschii 5 to wheat 4A
+- from tauschii 7 to wheat 4A
+- from the end of tauschii 4 to the end of wheat 5A
+
+Type `4A` into the wheat row's location box to see that chromosome alone:
 
 <Figure caption="Wheat 4A against the whole tauschii genome. Most of it pairs with tauschii 4 in reverse, and its far end pairs with 5 and 7." src="/img/orthofinder_synteny/wheat_4a.png" />
 
@@ -231,18 +232,20 @@ the short arm of 7B ([Devos et al. 1995](https://doi.org/10.1007/BF00220890)).
 
 ## Chain the pairs into collinear blocks {#collinear-blocks}
 
-An orthogroup is an unordered list, so when both genomes have several copies of
-a gene, some links join the wrong two. Durum and bread wheat both have an A and
-a B copy. In a second **Add → Linear synteny view**, tick `durum` and `wheat`,
-untick `tauschii`, click **Reverse rows** to put durum on top, and click
-**Launch**. Type `1A 1B` into both location boxes and pick **Query sequence**
-from the palette button. Faint diagonals join 1A to 1B:
+An orthogroup is an unordered list, so when two genomes each have several copies
+of a gene, some links join the wrong two. Durum and bread wheat both have an A
+and a B copy:
+
+1. In a second **Add → Linear synteny view**, tick `durum` and `wheat` and
+   untick `tauschii`.
+2. Click **Reverse rows** to put durum on top, then **Launch**.
+3. Type `1A 1B` into both location boxes, and pick **Query sequence** from the
+   palette button.
 
 <Figure caption="Durum 1A and 1B over wheat 1A and 1B, from the orthogroups. The faint diagonals pair a gene with its copy in the other subgenome." src="/img/orthofinder_synteny/wheat_durum_orthogroups.png" />
 
-MCScanX's `MCScanX_h` keeps the pairs that stay in the same order along both
-genomes and drops the rest. It reads every pair an orthogroup holds, which
-`--homology` adds to the conversion:
+`MCScanX_h`, from MCScanX, keeps the pairs that stay in the same order along
+both genomes. Add `--homology` to the conversion to write the pairs it reads:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
@@ -253,8 +256,8 @@ orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
   --homology wheat:durum=x.homology --max-copies 4
 ```
 
-`MCScanX_h` also reads the gene positions, with a two-letter code for the genome
-in front of each chromosome name:
+It also reads the gene positions, with a two-letter code for the genome in front
+of each chromosome name:
 
 ```bash
 awk -v OFS='\t' '{ print "aa" $1, $4, $2 + 1, $3 }' wheat.bed > x.gff
@@ -272,8 +275,8 @@ awk -v OFS='\t' '{ print "bb" $1, $4, $2 + 1, $3 }' durum.bed >> x.gff
 MCScanX_h x -a -b 2 -s 10 -m 24 -g 0
 ```
 
-`MCScanX_h` compiled from source with a recent g++ can abort as it runs, so use
-the conda build above. Then convert the blocks to a PAF with one line per block:
+Use the conda build above, since `MCScanX_h` compiled with a recent g++ can
+abort. Then convert the blocks to a PAF with one line per block:
 
 <!-- from: scripts/build_orthofinder_synteny.sh -->
 
@@ -289,8 +292,7 @@ orthologs2jbrowse mcscanx --drop-overlapped-blocks \
   --chrom-sizes durum=durum.chrom.sizes
 ```
 
-The hosted track holds the blocks of all five genomes, from the PAF of every
-pair joined into one file:
+The hosted track joins the PAFs of every pair of the five genomes:
 
 ```json addtrack
 {
@@ -306,18 +308,22 @@ pair joined into one file:
 }
 ```
 
-For the one pair above, set `uri` to `wheat.durum.paf`, list `wheat` and `durum`
-in both `assemblyNames`, and add
-`"assemblyNameToPanSN": { "wheat": "wheat#1", "durum": "durum#1" }` to the
-adapter. In the view's track selector, pick **durum → wheat**, turn the
-orthogroup track off and turn this one on: <!-- menu-path-ok -->
+To load the one pair above instead, change the track:
+
+- set `uri` to `wheat.durum.paf`
+- list `wheat` and `durum` in both `assemblyNames`
+- add `"assemblyNameToPanSN": { "wheat": "wheat#1", "durum": "durum#1" }` to the
+  adapter
+
+In the view's track selector, pick **durum → wheat**, turn the orthogroup track
+off and turn the block track on: <!-- menu-path-ok -->
 
 <Figure caption="The same rows from the block track, one ribbon per block. Each durum chromosome pairs only with its own wheat counterpart." src="/img/orthofinder_synteny/wheat_durum_blocks.png" />
 
 ## Run OrthoFinder on your own genomes {#your-own-genomes}
 
-With no results yet, start from each genome's proteins and GFF3, which NCBI
-names `protein.faa` and `genomic.gff`. Keep the longest protein of each gene:
+Start from each genome's proteins and GFF3, which NCBI names `protein.faa` and
+`genomic.gff`. Keep the longest protein of each gene:
 
 ```bash
 # a coding row names its gene by locus_tag, or by gene where it has no locus_tag
@@ -356,9 +362,9 @@ names:
 orthofinder -f proteomes -og -S diamond -t "$(getconf _NPROCESSORS_ONLN)"
 ```
 
-The build script also does every step on this page from a genome and an
-annotation each, and needs `gffread` to translate the genes. It takes a manifest
-with one line per genome, whose files are local paths or URLs:
+The [build script](#reproduce-it-end-to-end) also runs every step on this page
+from a genome and an annotation each, and needs `gffread` to translate the
+genes. List the genomes in a manifest, as local paths or URLs:
 
 ```bash
 cat > my_genomes.tsv <<'EOF'
@@ -372,11 +378,10 @@ npx --yes serve orthofinder_my_genomes_build/jbrowse2  # then open the printed U
 ```
 
 The optional fourth column gives the chromosomes their usual names, from an NCBI
-accession or from a two-column table of aliases.
+accession or a two-column table of aliases.
 
-A complete run also writes an alignment and a gene tree per orthogroup, and the
-build script keeps them when run with `MSA=1`. The MSA view plugin opens them
-from a gene on the genome
+With `MSA=1`, the script also keeps OrthoFinder's alignment and gene tree for
+each orthogroup, which the MSA view plugin opens from a gene on the genome
 ([OrthoFinder in the plugin's docs](https://github.com/GMOD/jbrowse-plugin-msaview/blob/main/docs/your-own-alignments.md#an-orthofinder-run)).
 
 ## Reproduce it end to end
@@ -386,12 +391,10 @@ builds the wheat set:
 
 - Download each genome's proteins, GFF3 and sequence report from NCBI, and keep
   each gene's longest protein under its gene id.
-- Run OrthoFinder, and convert the orthogroups to a table, a gene BED per genome
-  and a `.chrom.sizes` per genome.
-- Chain every pair of genomes into collinear blocks with `MCScanX_h`, and join
-  the blocks into one PAF.
-- Write the config with the assemblies, gene tracks, both synteny tracks and a
-  stacked session.
+- Run OrthoFinder, and convert the orthogroups to a table with a gene BED and a
+  `.chrom.sizes` per genome.
+- Chain every pair of genomes into collinear blocks with `MCScanX_h`.
+- Write the config with gene tracks, both synteny tracks and a stacked session.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_orthofinder_synteny.sh
