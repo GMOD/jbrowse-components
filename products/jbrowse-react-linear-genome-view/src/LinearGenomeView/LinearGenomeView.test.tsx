@@ -1,6 +1,7 @@
 import { createRef } from 'react'
 
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { isAlive } from '@jbrowse/mobx-state-tree'
 import { render, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 
@@ -51,4 +52,29 @@ test('a server render (Next.js prerender) builds no engine and renders nothing',
   expect(
     renderToString(<LinearGenomeView assembly={assembly} tracks={[]} />),
   ).toBe('')
+})
+
+test('swapping <LinearGenomeView /> by key destroys the engine it replaces', async () => {
+  const built: ViewModel[] = []
+  const ref = (model: ViewModel | undefined | null) => {
+    if (model) {
+      built.push(model)
+    }
+  }
+  const view = (key: string) => (
+    <LinearGenomeView key={key} ref={ref} assembly={assembly} tracks={[]} />
+  )
+  const { rerender } = render(view('first'), { reactStrictMode: true })
+  await waitFor(() => {
+    expect(built.length).toBeGreaterThan(0)
+  })
+  const first = built.at(-1)!
+  expect(isAlive(first)).toBe(true)
+
+  rerender(view('second'))
+  await waitFor(() => {
+    expect(built.at(-1)).not.toBe(first)
+  })
+  expect(isAlive(first)).toBe(false)
+  expect(isAlive(built.at(-1)!)).toBe(true)
 })

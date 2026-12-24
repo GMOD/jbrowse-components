@@ -1,6 +1,7 @@
 import { Suspense, createRef } from 'react'
 
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { isAlive } from '@jbrowse/mobx-state-tree'
 import { render, waitFor } from '@testing-library/react'
 
 import CircularGenomeView from './CircularGenomeView.tsx'
@@ -33,3 +34,28 @@ test('<CircularGenomeView /> builds its own engine and shows regions via view', 
   jest.runAllTimers()
   expect(ref.current!.session.view.pendingLaunch).toBeUndefined()
 }, 10000)
+
+test('swapping <CircularGenomeView /> by key destroys the engine it replaces', async () => {
+  const built: ViewModel[] = []
+  const ref = (model: ViewModel | undefined | null) => {
+    if (model) {
+      built.push(model)
+    }
+  }
+  const view = (key: string) => (
+    <CircularGenomeView key={key} ref={ref} assembly={assembly} tracks={[]} />
+  )
+  const { rerender } = render(view('first'), { reactStrictMode: true })
+  await waitFor(() => {
+    expect(built.length).toBeGreaterThan(0)
+  })
+  const first = built.at(-1)!
+  expect(isAlive(first)).toBe(true)
+
+  rerender(view('second'))
+  await waitFor(() => {
+    expect(built.at(-1)).not.toBe(first)
+  })
+  expect(isAlive(first)).toBe(false)
+  expect(isAlive(built.at(-1)!)).toBe(true)
+})

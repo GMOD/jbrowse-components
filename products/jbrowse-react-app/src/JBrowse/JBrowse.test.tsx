@@ -1,6 +1,7 @@
 import { Suspense, createRef } from 'react'
 
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
+import { isAlive } from '@jbrowse/mobx-state-tree'
 import { render, waitFor } from '@testing-library/react'
 
 import JBrowse from './JBrowse.tsx'
@@ -70,4 +71,29 @@ test('<JBrowse /> honors sessionName without any views', async () => {
     expect(ref.current).toBeDefined()
   })
   expect(ref.current!.session.name).toBe('my session')
+})
+
+test('swapping <JBrowse /> by key destroys the engine it replaces', async () => {
+  const built: ViewModel[] = []
+  const ref = (model: ViewModel | undefined | null) => {
+    if (model) {
+      built.push(model)
+    }
+  }
+  const view = (key: string) => (
+    <JBrowse key={key} ref={ref} assemblies={assemblies} tracks={[]} />
+  )
+  const { rerender } = render(view('first'), { reactStrictMode: true })
+  await waitFor(() => {
+    expect(built.length).toBeGreaterThan(0)
+  })
+  const first = built.at(-1)!
+  expect(isAlive(first)).toBe(true)
+
+  rerender(view('second'))
+  await waitFor(() => {
+    expect(built.at(-1)).not.toBe(first)
+  })
+  expect(isAlive(first)).toBe(false)
+  expect(isAlive(built.at(-1)!)).toBe(true)
 })

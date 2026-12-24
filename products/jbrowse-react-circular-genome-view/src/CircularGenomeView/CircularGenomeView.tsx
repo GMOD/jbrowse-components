@@ -1,6 +1,6 @@
 import { useImperativeHandle } from 'react'
 
-import { useCreateOnceAsync } from '@jbrowse/product-core'
+import { useAsyncEngineLifecycle } from '@jbrowse/product-core'
 import { observer } from 'mobx-react'
 
 import JBrowseCircularGenomeView from '../JBrowseCircularGenomeView/index.ts'
@@ -31,13 +31,9 @@ export interface CircularGenomeViewProps extends CreateViewStateBaseOptions {
  * with the same options and render `<JBrowseCircularGenomeView>` itself — that
  * is this component's body, minus the ref.
  *
- * This owns its engine for the lifetime of the page and does not tear it down:
- * the engine is not owned by React, so unmounting leaves its RPC worker threads
- * and autoruns running. That is fine for a page that mounts one and keeps it,
- * and a leak for a host that mounts and discards repeatedly — an SPA route, a
- * notebook cell re-run. Those should use {@link useCreateViewState} +
- * `<JBrowseCircularGenomeView>`, which destroys the engine on unmount, or
- * `createCircularGenomeView`, which owns the whole lifecycle.
+ * React owns the engine: it is destroyed, with its RPC worker threads and
+ * autoruns, when the component unmounts or its `key` changes. A model taken
+ * from the `ref` must not be used after that.
  */
 const CircularGenomeView = observer(function CircularGenomeView({
   ref,
@@ -50,10 +46,10 @@ const CircularGenomeView = observer(function CircularGenomeView({
   // whole genome, unlike the linear product, where no view means the import
   // form.
   //
-  // `useCreateOnce`, not `useState(() => …)`: StrictMode double-invokes a state
-  // initializer and discards the second result, which for an engine is a whole
-  // orphaned worker pool per mount, and this component never destroys anything.
-  const state = useCreateOnceAsync(() => createViewState(rest))
+  // `useAsyncEngineLifecycle`, not `useState(() => …)`: StrictMode double-invokes
+  // a state initializer and discards the second result, which for an engine is a
+  // whole orphaned worker pool per mount.
+  const state = useAsyncEngineLifecycle(() => createViewState(rest))
 
   useImperativeHandle(ref, () => state, [state])
 
