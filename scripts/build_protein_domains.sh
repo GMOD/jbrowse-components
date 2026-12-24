@@ -15,7 +15,8 @@
 #           CLI.
 # Usage:    bash scripts/build_protein_domains.sh genome.fa genes.gff3 [outdir]
 #
-# Pfam-A.hmm (about 1.5 GB pressed) downloads into the output directory once.
+# Pfam-A.hmm.gz (about 660 MB in release 39.0, 7.3 GB unpacked and pressed)
+# downloads into the output directory once.
 # hmmscan keeps about two cores busy whatever --cpu asks for, so the script
 # splits the proteins into THREADS/2 chunks and scans them at once; a whole
 # insect proteome took about a quarter hour on 18 cores. THREADS sets the

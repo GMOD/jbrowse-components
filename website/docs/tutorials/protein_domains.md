@@ -49,11 +49,11 @@ annotation with the commands below. You don't need these files to follow the
 page, since the track config reads a hosted copy of the domain file; to build
 your own, run the commands on your genome FASTA and GFF3.
 
-| What it is                                                                         | File                                                                                                                                                                          |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The honey bee genome, which gffread reads the CDS from                             | [GCF_003254395.2_Amel_HAv3.1_genomic.fna.gz](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/003/254/395/GCF_003254395.2_Amel_HAv3.1/GCF_003254395.2_Amel_HAv3.1_genomic.fna.gz) |
-| Its RefSeq gene models, which the domains are placed on                            | [GCF_003254395.2_Amel_HAv3.1_genomic.gff.gz](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/003/254/395/GCF_003254395.2_Amel_HAv3.1/GCF_003254395.2_Amel_HAv3.1_genomic.gff.gz) |
-| The Pfam HMM library, about 400 MB and 1.5 GB once pressed, which hmmscan searches | [Pfam-A.hmm.gz](https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz)                                                                                       |
+| What it is                                                                                                  | File                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The honey bee genome, which gffread reads the CDS from                                                      | [GCF_003254395.2_Amel_HAv3.1_genomic.fna.gz](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/003/254/395/GCF_003254395.2_Amel_HAv3.1/GCF_003254395.2_Amel_HAv3.1_genomic.fna.gz) |
+| Its RefSeq gene models, which the domains are placed on                                                     | [GCF_003254395.2_Amel_HAv3.1_genomic.gff.gz](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/003/254/395/GCF_003254395.2_Amel_HAv3.1/GCF_003254395.2_Amel_HAv3.1_genomic.gff.gz) |
+| The Pfam HMM library, which hmmscan searches: about 660 MB in release 39.0, and 7.3 GB unpacked and pressed | [Pfam-A.hmm.gz](https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz)                                                                                       |
 
 ## Call Pfam domains on the proteins
 
@@ -70,8 +70,9 @@ gffread -S -y proteins.fa -g genome.fa genes.gff3
 ```
 
 `hmmscan` searches each protein against every Pfam family and writes one row per
-domain hit, in residue coordinates along the protein. The library downloads
-gzipped, and needs unpacking and pressing once:
+domain hit, in residue coordinates along the protein. Download
+[Pfam-A.hmm.gz](https://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz),
+then unpack and press it once:
 
 <!-- from: scripts/build_protein_domains.sh -->
 
@@ -148,9 +149,9 @@ plot set by these keys in its config:
 - `encoding.color` colors the domains, the marks with no color set, by Pfam
   family.
 
-The legend lists both grays and the families on screen. The track menu's **Edit
-plot...** offers the same plot as an example for any GFF3 of transcripts with
-protein matches.
+The legend lists both grays and the families on screen. The track menu's
+**Advanced → Edit plot...** offers the same plot as an example for any GFF3 of
+transcripts with protein matches.
 
 ```json addtrack loc=NC_037653.1:4,839,300-4,850,050
 {
@@ -233,8 +234,10 @@ genome, add the track above, and go to `NC_037653.1:4,839,300-4,850,050`.
 
 In the figure at the top of the page, the two curated transcripts (NM_) share
 their first three exons, at the right, and then encode different proteins: one
-has the SET and Chromo domains, and the other the domains of eIF2γ, which helps
-start translation.
+has the Chromo, Pre-SET and SET domains, and the other the domains of eIF2γ,
+which helps start translation. Two predicted transcripts, XM_006561307.3 and
+XM_006561308.3, carry domains of both. XM_001121123.5, at the left, belongs to
+the next gene.
 
 ## Reproduce it end to end
 
@@ -254,7 +257,8 @@ npx --yes serve protein_domains_build/jbrowse2       # then open the printed URL
 ```
 
 The script reads `genome.fa` and `genes.gff3` plain or gzipped, and
-`THREADS=32 bash build_protein_domains.sh ...` scans more chunks at once.
+`THREADS=32 bash build_protein_domains.sh ...` scans more chunks at once. A
+whole insect proteome takes a quarter hour or more on 18 cores.
 
 ## See also
 

@@ -17,7 +17,7 @@ check_domains() {
   run_fence '-g genome.fa genes.gff3'
   grep '>' proteins.fa
 
-  # InterPro serves each family's model, where all of Pfam is 1.5 GB
+  # InterPro serves each family's model, where all of Pfam is 7.3 GB pressed
   for family in PF00385 PF09173 PF00009 PF03144 PF05033 PF00856; do
     # it answers 404 now and then for a family it has
     curl -fsS --retry 8 --retry-delay 2 --retry-all-errors "https://www.ebi.ac.uk/interpro/wwwapi//entry/pfam/$family?annotation=hmm" -o "$family.gz"
