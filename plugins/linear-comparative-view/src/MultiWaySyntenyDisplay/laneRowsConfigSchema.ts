@@ -124,7 +124,9 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * the anchor and stacks each lane beside the one most alike: in an
      * alignment, by its deletions, insertions and inversions against the
      * anchor, and in a gene table, by which of the anchor's genes it holds. It
-     * is worked out once per window, so a pan inside it moves no lane. `auto` is
+     * is worked out once per window, so a pan inside it, a zoom or a jump to
+     * part of it moves no lane; **Order lanes by structure** in the Lanes menu
+     * orders them by the window in view. `auto` is
      * `structure` for haplotypes read off a graph whose ribbons join
      * neighbouring lanes and `listed` for any other source. A lane the first
      * order leaves out follows by the other, then densest-first. Several copy

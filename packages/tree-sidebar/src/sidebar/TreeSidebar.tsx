@@ -135,6 +135,7 @@ const TreeSidebar = observer(function TreeSidebar({
     rowsTopOffset,
     scrollTop = 0,
     drawnRows,
+    focusableRows = drawnRows,
     spatialIndex,
   } = model
 
@@ -232,7 +233,7 @@ const TreeSidebar = observer(function TreeSidebar({
         // Disabled where it would hide nothing (`subtreeCoversEveryRow`), not
         // hidden, so the count still answers "how many are under here".
         <MenuItem
-          disabled={subtreeCoversEveryRow(menuAnchor.names, drawnRows.length)}
+          disabled={subtreeCoversEveryRow(menuAnchor.names, focusableRows)}
           onClick={() => {
             applyFilter(menuAnchor.names)
           }}

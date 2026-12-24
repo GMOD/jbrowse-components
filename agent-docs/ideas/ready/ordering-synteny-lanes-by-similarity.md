@@ -53,3 +53,17 @@ dozen lanes and optimizes the chain itself.
   profile ordering and the status line says which ran. Copy `DiagonalizeDialog`,
   `DiagonalizeProgressMixin` and `DiagonalizeLoadingScreen` for progress and
   cancel.
+
+## Known gaps in the structure order
+
+- **The held order outlives its window.** `holdLaneOrder` keeps an order while a
+  fetch touches the window it was worked out on, so a zoom out, or a jump from a
+  whole contig to one gene, stacks the lanes by the old window, where a fresh load
+  would not. Working it out again on a wide enough zoom-out was declined
+  2026-12-23: zooming back in would then keep the wide window's order, whose bins
+  are 42 kb over 5 Mb. **Order lanes by structure** orders by the window in view.
+- **Bins span the gap between two regions of one contig.** `anchorAxis` in
+  `structureOrder.ts` spreads its 120 bins from the first record to the last, so
+  with regions 40 Mb apart a bin is 333 kb, and lanes with two different deletions
+  interleave. Shown on synthetic lanes only. Binning over the fetched regions
+  would fix it; wait for a real view that shows it.

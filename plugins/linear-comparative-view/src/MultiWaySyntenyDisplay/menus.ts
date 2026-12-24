@@ -20,7 +20,6 @@ import SwapVertIcon from '@mui/icons-material/SwapVert'
 
 import { laneGenome } from './copyLane.ts'
 import { CLUSTER_FIELD } from './geneColor.ts'
-import { sortAfterDrop } from './laneDrag.ts'
 import {
   blockLocString,
   changeLabel,
@@ -54,8 +53,8 @@ export interface LaneHeaderModel {
   sortableLanes: string[]
   laneField: LaneRowsField
   anchorAssemblyName: string
-  domain: readonly string[]
-  setDomain: (domain: string[]) => void
+  treeKeepsApart: (a: string, b: string) => boolean
+  moveLanes: (moved: readonly string[]) => void
   hideLane: (assemblyName: string) => void
   anchorLocString: string
   holdsAssembly: (assemblyName: string) => boolean
@@ -84,6 +83,8 @@ export interface LaneHeaderModel {
 export interface MultiWayMenuModel extends LaneHeaderModel, LaneSelectionModel {
   laneStack: { lanes: readonly HeaderLane[] }
   laneStructureOrder: readonly string[]
+  domain: readonly string[]
+  setDomain: (domain: string[]) => void
   setLaneField: (field: LaneRowsField) => void
   rowTree?: string
   showTree: boolean
@@ -192,25 +193,23 @@ export function laneHeaderMenuItems(
 /**
  * Move up and Move down, writing `rows.sort`: past the anchor where copy lanes
  * stack it among them, and among the mate lanes below it otherwise. A lane the
- * window places nothing of stacks at the foot whatever `rows.sort` says
+ * window places nothing of stacks at the foot whatever `rows.sort` says, and
+ * one the tree does not name below those it does
  */
 function laneMoveItems(model: LaneHeaderModel, name: string): MenuItem[] {
   const order = model.sortableLanes
   const i = order.indexOf(name)
   const write = (to: number) => {
-    model.setDomain(
-      sortAfterDrop(
-        model.domain,
-        moveSectionTo(order, name, to),
-        model.anchorAssemblyName,
-        model.laneKey,
-      ),
-    )
+    model.moveLanes(moveSectionTo(order, name, to))
+  }
+  const stuck = (to: number) => {
+    const past = order[to]
+    return i < 0 || past === undefined || model.treeKeepsApart(name, past)
   }
   return [
     {
       label: 'Move up',
-      disabled: i <= 0,
+      disabled: stuck(i - 1),
       keepMenuOpen: true,
       onClick: () => {
         write(i - 1)
@@ -218,7 +217,7 @@ function laneMoveItems(model: LaneHeaderModel, name: string): MenuItem[] {
     },
     {
       label: 'Move down',
-      disabled: i < 0 || i === order.length - 1,
+      disabled: stuck(i + 1),
       keepMenuOpen: true,
       onClick: () => {
         write(i + 1)

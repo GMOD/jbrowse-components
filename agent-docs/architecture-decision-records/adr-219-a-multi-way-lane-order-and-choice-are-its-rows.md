@@ -67,8 +67,13 @@ wrote `rows.sort` repeated `assemblyNames`.
 
 - **The tree's leaves place their lanes first, and `sort` turns it**, as on every
   row display. The anchor draws first whatever the tree says, so the tree is
-  turned to put it on top. A `sort` that conflicts with that alone bends to it:
-  a drag writes every lane, and re-anchoring would otherwise hide the tree.
+  turned to put it on top. Among genome lanes a `sort` naming the anchor below
+  another lane was written under another anchor, and bends to this one, or
+  re-anchoring would hide the tree. Any other `sort` that conflicts with the
+  anchor's place hides it (2026-12-23): bent, a lane dropped between the anchor
+  and its sister sprang back with no note.
+- **A move the lanes do not take writes nothing** (`moveLanes`), such as one
+  lifting a lane the tree does not name past one it does.
 - **A `sort` no rotation lists wins, and the tree hides with a note**, as a
   supplied tree does on every row display (ADR-157). Reset lane order returns it.
 - **It draws beside the first run of lanes that follows its leaves.** A lane it

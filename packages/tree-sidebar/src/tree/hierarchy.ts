@@ -281,26 +281,22 @@ export function renderTreeSVG<T>(hierarchy: PositionedHierarchyNode<T>) {
   return parts.join('')
 }
 
-// True when focusing this subtree would hide nothing: the node already contains
-// every row on screen. The root always does, and clicking it is a natural "show
-// me everything" gesture — which is exactly the click that must not go through,
-// because applying that filter leaves the rows where they are while making
-// "Show all rows" appear as though something had changed. On MAF it is
-// worse than cosmetic: `rowFocus` is a fetch argument and therefore an
-// `rpcProps()` cache key, so a full-set filter drops every loaded region and
+// True when focusing this subtree would hide nothing: it holds every row a pick
+// can hide. The root always does, and clicking it is a natural "show me
+// everything" gesture, which must not go through: that filter leaves the rows
+// where they are while "Show all rows" appears as though something had changed.
+// On MAF it is worse than cosmetic: `rowFocus` is a fetch argument and therefore
+// an `rpcProps()` cache key, so a full-set filter drops every loaded region and
 // re-downloads byte-identical rows.
 //
-// A count comparison rather than a set comparison, and that is sound only
-// because of `treeDescribesRows` below: the tree is positioned at all only when
-// its leaves are exactly the drawn rows, so a subtree holding as many leaves as
-// there are rows holds *those* rows. Written as its own function to say that
-// once — inline it reads like a cheap approximation of a set equality, and the
-// next reader "fixes" it into one.
+// Names rather than counts, since a multi-way synteny tree may stand beside some
+// of the lanes, and its anchor draws whatever is picked (`focusableRows`).
 export function subtreeCoversEveryRow(
   leafNames: readonly string[],
-  rowCount: number,
+  rows: readonly { name: string }[],
 ) {
-  return leafNames.length === rowCount
+  const leaves = new Set(leafNames)
+  return rows.every(row => leaves.has(row.name))
 }
 
 // True when `tree`'s leaves are exactly `rows`' names, in the same order — i.e.

@@ -145,4 +145,29 @@ describe('TreeSidebar', () => {
     })
     expect(screen.getByText('Show only subtree (2 rows)')).toBeTruthy()
   })
+
+  it.each([
+    ['every row it can hide', [{ name: 'a' }, { name: 'b' }], 'true'],
+    ['only some of them', [{ name: 'a' }, { name: 'b' }, { name: 'x' }], null],
+  ])(
+    'a clade holding %s is offered accordingly',
+    (_, focusableRows, disabled) => {
+      const hierarchy = clusterLayout(parseNewick('(a,b);'), 200, 80)
+      const { container } = draw({
+        drawnRows: [{ name: 'anchor' }, ...focusableRows],
+        focusableRows,
+        hierarchy,
+        spatialIndex: buildSpatialIndex(hierarchy),
+      })
+      fireEvent.click(
+        container.querySelector<HTMLElement>('div[style*="cursor: pointer"]')!,
+        { clientX: hierarchy.y, clientY: hierarchy.x },
+      )
+      expect(
+        screen
+          .getByText('Show only subtree (2 rows)')
+          .getAttribute('aria-disabled'),
+      ).toBe(disabled)
+    },
+  )
 })
