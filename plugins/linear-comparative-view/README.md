@@ -40,7 +40,8 @@ the ribbons draw; `legend`, the key, and `legendAlpha`, the alpha the display
 draws its chips at; and `config`, the display's config with its defaults filled.
 With `laneGenes`, `genes` has each gene drawn on each lane, with the px it
 spans, its sub-row and its color, `geneParts` the boxes and introns of each, by
-its row in `genes`, and `genesMissing` the lanes whose gene file lacks their
+its row in `genes`, `geneLegend` and `geneRamps` the key of their colors where
+more than one paints, and `genesMissing` the lanes whose gene file lacks their
 contig; a lane holding a gene draws a hairline and no hole box, as the display's
 does. Positions are genomic on each lane, and px across the view's `width`,
 where a lane's own frame puts them. A segment's and a block's `region`, and a
@@ -115,6 +116,17 @@ function multiwayTables(
     mateStart: (number | null)[]
     mateEnd: (number | null)[]
   }
+  geneLegend: { label: string[]; color: string[] }
+  geneLegendTitle: string
+  geneRamps: {
+    offset: number[]
+    color: string[]
+    opacity: number[]
+    minLabel: string
+    maxLabel: string
+    id: string
+    title: string
+  }[]
   genes: {
     lane: number[]
     region: number[]

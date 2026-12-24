@@ -15,7 +15,8 @@ extremes, `stats`; below it those extremes fenced by `quantileExtent`'s
 ends (`fenceOutliers`), the bottom read off the `low`s and the top off the
 `high`s less the zeros where any is positive, so whiskers open to their
 spread, a sparse window's empty bins lower no top, and a window of nothing
-above 0 keeps the top it has.
+above 0 keeps the top it has. On a log scale the top's fence is measured in
+log2 over the positive values (`logTop`) and the bottom is not fenced.
 
 ```ts
 import { autoscaleDomainFromSpans } from '@jbrowse/wiggle-core'
@@ -25,6 +26,7 @@ function autoscaleDomainFromSpans(opts: {
   quantile: number
   zero: boolean
   spans: ScoreSpan[]
+  scaleType?: ScaleType
 }): [number, number]
 ```
 

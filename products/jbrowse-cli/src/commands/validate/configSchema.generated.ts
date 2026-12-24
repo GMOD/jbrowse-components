@@ -6904,7 +6904,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fenceQuantile": {
-          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
+          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, in log units on a log axis, where a color ramp's domainQuantile clips at the quantile itself.",
           "default": 1,
           "if": {
             "type": "null"
@@ -10654,7 +10654,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fenceQuantile": {
-          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
+          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, in log units on a log axis, where a color ramp's domainQuantile clips at the quantile itself.",
           "default": 0.99,
           "if": {
             "type": "null"
@@ -15525,7 +15525,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fenceQuantile": {
-          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
+          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, in log units on a log axis, where a color ramp's domainQuantile clips at the quantile itself.",
           "default": 0.99,
           "if": {
             "type": "null"
@@ -17649,7 +17649,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fenceQuantile": {
-          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, where a color ramp's domainQuantile clips at the quantile itself.",
+          "description": "fences outliers: 1 follows the extremes; below it an extreme past twice the span this quantile draws is cut there, in log units on a log axis, where a color ramp's domainQuantile clips at the quantile itself.",
           "default": 1,
           "if": {
             "type": "null"
