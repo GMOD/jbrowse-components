@@ -729,6 +729,18 @@ describe('validateConfig', () => {
       )
     })
 
+    it('checks a stacked row written without a type as a linear genome view', () => {
+      const row = { assembly: 'hg38', loc: 'chr1', centerLine: true, nope: 1 }
+      for (const type of ['LinearSyntenyView', 'BreakpointSplitView']) {
+        for (const view of [{ views: [row] }, { init: { views: [row] } }]) {
+          const errors = problemsOf({ type, ...view })
+            .filter(p => p.level === 'error')
+            .map(p => p.where.replace(/.*views\[0\]\./, ''))
+          expect(errors).toEqual(['centerLine', 'nope'])
+        }
+      }
+    })
+
     it('says what to write for a part given a boolean, and whose an old key is', () => {
       const [part] = problemsOf({ type: 'LinearGenomeView', header: false })
       expect(part?.message).toContain('write {"show":false}')

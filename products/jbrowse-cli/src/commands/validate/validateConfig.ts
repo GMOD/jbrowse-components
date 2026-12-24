@@ -723,6 +723,7 @@ function checkStackedRow(
   { views: { LinearGenomeView } }: ConfigManifest,
   where: string,
   report: Report,
+  { schema }: Ctx,
 ) {
   if (
     isRecord(row) &&
@@ -731,6 +732,19 @@ function checkStackedRow(
     STACKED_VIEWS.has(parent)
   ) {
     checkRespelledKeys(row, LinearGenomeView, where, report)
+    // the config's own schema picks a view by `type`, so it passes over a row
+    // that names none
+    if (row.type === undefined) {
+      for (const problem of schema.schemaProblems(
+        { ...row, type: 'LinearGenomeView' },
+        '/$defs/LinearGenomeView',
+      )) {
+        report.add({
+          ...problem,
+          where: `${where}${problem.where ? `.${problem.where}` : ''}`,
+        })
+      }
+    }
   }
 }
 
@@ -814,7 +828,14 @@ function checkSessionView(
       ? [view.init, 'init']
       : [isRecord(view.init) ? view.init.views : undefined, 'init.views']
     for (const [i, row] of listOf(rows).entries()) {
-      checkStackedRow(row, view.type, manifest, `${where}.${at}[${i}]`, report)
+      checkStackedRow(
+        row,
+        view.type,
+        manifest,
+        `${where}.${at}[${i}]`,
+        report,
+        ctx,
+      )
     }
   }
 
@@ -833,6 +854,7 @@ function checkSessionView(
           manifest,
           `${where}.views[${i}]`,
           report,
+          ctx,
         )
       }
     }
