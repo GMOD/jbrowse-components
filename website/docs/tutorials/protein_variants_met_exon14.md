@@ -8,18 +8,19 @@ guide_category: Tutorials
 tutorial_category: Transcriptomics & proteins
 ---
 
-A DNA change can remove a whole exon from a gene's RNA without touching a codon,
-by breaking the splice site next to it. In lung cancer this happens to exon 14
-of _MET_, the part of the receptor that lets the cell switch it off. We compare
-RNA-seq from two lung cancer cell lines, NCI-H596, which skips the exon, and
-EBC-1, which keeps it, then look in NCI-H596's DNA for the cause.
+A DNA change at a splice site can remove a whole exon from a gene's RNA. In lung
+cancer this happens to exon 14 of _MET_, the part of the receptor that lets the
+cell switch it off.
+
+We compare RNA-seq from two lung cancer cell lines, NCI-H596, which skips the
+exon, and EBC-1, which keeps it. Then we look in NCI-H596's DNA for the cause.
 
 <Figure src="/img/protein/met_ex14.png" caption="RNA-seq reads join MET exon 13 to exon 15 in NCI-H596 (A), whose DNA is changed at the exon's splice site (B). Exon 14 encodes the residues CBL grips (C)." />
 
 ## Prerequisites
 
-- A web browser, for the views. The structure in the last step needs the
-  Protein3d plugin, which genomes.jbrowse.org already loads
+- A web browser. The last step needs the Protein3d plugin, which
+  genomes.jbrowse.org already loads
   ([install it](/docs/user_guides/plugin_store) in your own JBrowse).
 - `hisat2` and `samtools`, to align reads of your own.
 
@@ -36,10 +37,10 @@ conda install -c bioconda -c conda-forge hisat2 samtools sra-tools
 
 ## The data
 
-Nothing to download: the tracks read the BAM files by URL. They hold the reads
-around _MET_ exons 13 to 15 from the Cancer Cell Line Encyclopedia
+The tracks read these BAM files by URL. They hold reads around _MET_ exons 13 to
+15 from the Cancer Cell Line Encyclopedia, or CCLE
 ([Ghandi et al. 2019](https://doi.org/10.1038/s41586-019-1186-3)), aligned to
-hg38. A BAM of your own, with its `.bai` index beside it, loads the same way.
+hg38.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -55,46 +56,54 @@ hg38. A BAM of your own, with its `.bai` index beside it, loads the same way.
 
 ## Load both cell lines' RNA-seq over exons 13 to 15
 
-On the
-[hg38 page of genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/),
-click **JBrowse**, which opens it with the RefSeq genes on. Type this into the
-location box to show exons 13, 14 and 15 side by side, left to right, with the
-introns cut short:
+1. On the
+   [hg38 page of genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/),
+   click **JBrowse**, which opens it with the RefSeq genes on.
+2. Type this into the location box to show exons 13, 14 and 15 side by side,
+   with the introns cut short:
 
-```text
-chr7:116771458-116771694 chr7:116771809-116772029 chr7:116774841-116775151
-```
+   ```text
+   chr7:116771458-116771694 chr7:116771809-116772029 chr7:116774841-116775151
+   ```
 
-Add each BAM through **File → Open track...** by its URL:
+3. Add each BAM through **File → Open track...** by its URL:
 
-```text
-https://jbrowse.org/demos/metex14/NCI-H596_RNA.bam
-https://jbrowse.org/demos/metex14/EBC-1_RNA_5pct.bam
-```
+   ```text
+   https://jbrowse.org/demos/metex14/NCI-H596_RNA.bam
+   https://jbrowse.org/demos/metex14/EBC-1_RNA_5pct.bam
+   ```
 
-On each track, turn off **Show → Show pileup** and turn on **Show → Show
-aggregate arc counts** in the track menu. That leaves the coverage and an arc
-for each splice junction, labeled with the number of reads that cross it.
+4. In each track's menu, turn off **Show → Show pileup** and turn on **Show →
+   Show aggregate arc counts**.
+
+Each track now shows its coverage and an arc for each splice junction, labeled
+with the number of reads that cross it.
 
 ## Read the skipped exon from the arcs
 
 An RNA-seq read that crosses an intron aligns in two pieces, and the arc joins
-them. In EBC-1, one arc joins exon 13 to exon 14 and another joins exon 14 to
-exon 15. In NCI-H596, nearly every read jumps from exon 13 to exon 15, and the
-coverage over exon 14 is far below that of the exons beside it.
+them.
+
+- **EBC-1**: one arc joins exon 13 to exon 14, and another joins exon 14 to
+  exon 15.
+- **NCI-H596**: nearly every read jumps from exon 13 to exon 15, and coverage
+  over exon 14 is far below that of the exons beside it.
 
 ## Find the DNA change at the splice site
 
 An intron starts with the bases GT, which the cell's splicing machinery needs to
 find the end of the exon before it. Look for a change there in the DNA reads:
 
-- add `https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam` with **File → Open
-  track...**, as before
-- pick **Copy view** in the view's menu. The copy opens under the first view.
-  Close its two RNA-seq tracks, which leaves the DNA reads
-- type `chr7:116771975-116772005`, the end of exon 14, into the copy's location
-  box
-- right-click a read at chr7:116,771,990 and pick **Sort by → Base**
+1. Add this BAM with **File → Open track...**:
+
+   ```text
+   https://jbrowse.org/demos/metex14/NCI-H596_DNA.bam
+   ```
+
+2. Pick **Copy view** in the view's menu. The copy opens under the first view.
+3. In the copy, close the two RNA-seq tracks and go to
+   `chr7:116771975-116772005`, the end of exon 14.
+4. Right-click a read at chr7:116,771,990 and pick **Sort by → Base**.
 
 Every read has T where the intron's first base should be G, so NCI-H596 has no
 normal copy of this splice site.
@@ -106,18 +115,19 @@ destruction
 ([Kong-Beltran et al. 2006](https://doi.org/10.1158/0008-5472.CAN-05-2749)).
 Without the exon, the receptor is destroyed more slowly and keeps signaling.
 
-- In the first view, drag across exon 14 on the scale bar and pick **Highlight
-  region**. A highlight appears in every linked view.
-- Right-click the gene and choose **Launch → Protein view...**. Type `3BUX`, a
-  crystal of CBL holding that stretch of MET, into **Add PDB ID** and press
-  Enter. It joins the list checked. Press **Launch**.
-- In the protein view's menu, pick **Assembly**, then assembly 5, which draws
-  CBL with the MET stretch, and click **Reset Zoom**, the circular arrow at the
-  top right of the structure. Rotate until the highlighted residues face you.
+1. In the first view, drag across exon 14 on the scale bar and pick **Highlight
+   region**. The highlight appears in every linked view.
+2. Right-click the gene and choose **Launch → Protein view...**.
+3. Type `3BUX`, a crystal of CBL holding that stretch of MET, into **Add PDB
+   ID** and press Enter. It joins the list checked. Press **Launch**.
+4. In the protein view's menu, pick **Assembly**, then assembly 5, which draws
+   CBL with the MET stretch.
+5. Click **Reset Zoom**, the circular arrow at the top right of the structure,
+   and rotate until the highlighted residues face you.
 
-They lie in a groove on CBL. The tyrosine is number 1003 on NM_000245 and 1021
-on the longer NM_001127500, so the number JBrowse shows depends on which
-transcript you right-clicked.
+The highlighted residues lie in a groove on CBL. The tyrosine is number 1003 on
+NM_000245 and 1021 on the longer NM_001127500, so its number in JBrowse depends
+on which transcript you right-clicked.
 
 ## Run the same steps on your own reads
 
@@ -135,18 +145,21 @@ hisat2 -p 8 -x hg38 -1 reads_1.fq.gz -2 reads_2.fq.gz | samtools sort -o rna.bam
 samtools index rna.bam
 ```
 
-An arc that spans an exon in one sample and not in another marks a skip,
-whatever its cause. Then open the DNA reads at both ends of the exon: the cause
-can be a base change, as here, or a deletion that removes the splice site.
+Open `rna.bam`, with `rna.bam.bai` beside it, as you opened the BAMs above. An
+arc that spans an exon in one sample and not in another marks a skip, whatever
+its cause.
+
+Then open the DNA reads at both ends of the exon. The cause can be a base
+change, as here, or a deletion that removes the splice site.
 
 ## Reproduce it end to end
 
 [`scripts/build_metex14.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_metex14.sh)
 builds the three BAM files from CCLE's public data in SRA. It:
 
-- Downloads hg38 chromosome 7 and builds a HISAT2 index of it.
-- Streams the reads CCLE placed around _MET_ exons 13 to 15 from SRA, without
-  downloading whole runs.
+- Builds a HISAT2 index of hg38 chromosome 7.
+- Streams the reads CCLE placed around _MET_ exons 13 to 15, without downloading
+  whole runs.
 - Aligns them to hg38 with HISAT2, the RNA-seq reads spliced and the DNA reads
   not, then sorts and indexes each BAM.
 - Keeps 5% of the EBC-1 reads, which brings its depth near NCI-H596's.
