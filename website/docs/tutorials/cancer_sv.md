@@ -8,18 +8,17 @@ guide_category: Tutorials
 tutorial_category: Reviewing variant calls
 ---
 
-In a cancer genome, several distant pieces can be joined into one new
-chromosome. A long read can cross all of the joins, so the reads can be
-assembled into the rearranged chromosome itself. We follow one such chain
-through chr3, chr10 and chr12 in the COLO829 melanoma cell line, and check the
-rebuilt chromosome against the reads.
+A cancer genome can join several distant pieces into one new chromosome. Long
+reads that cross every join can be assembled into that chromosome. We follow one
+such chain through chr3, chr10 and chr12 in the COLO829 melanoma cell line, then
+check the rebuilt chromosome against the reads.
 
 <Figure caption="Tumor reads on hg38 (top) and on the rebuilt chromosome (bottom). They stop at each junction above and run straight through below. Ribbons join each piece to its source." src="/img/cancer_sv/derivative_inserts.png" />
 
 ## Prerequisites
 
-- a JBrowse to open them in: [Desktop](/docs/quickstart_desktop) takes a local
-  file by path, [Web](/docs/quickstart_web) through **Add track**
+- JBrowse: [Desktop](/docs/quickstart_desktop) takes a local file by path,
+  [Web](/docs/quickstart_web) through **Add track**
 - [](/docs/cli)
 - [samtools](http://www.htslib.org/) (v1.21 or later)
 - [minimap2](https://github.com/lh3/minimap2)
@@ -54,8 +53,8 @@ All but the last file come from the ONT COLO829 open-data release and its
 `wf-somatic-variation` run; the last is the multi-platform truth set
 ([Valle-Inclán et al. 2022](https://doi.org/10.1016/j.xgen.2022.100139)).
 
-The tracks below read copies and slices of these files on jbrowse.org. To follow
-the page you download the GRCh38 FASTA (3.1 GB), which `minimap2` aligns to.
+The tracks below read copies and slices of these files on jbrowse.org. The only
+large download is the GRCh38 FASTA (3.1 GB), which `minimap2` aligns to.
 
 | What it is                                                                                           | File                                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,8 +68,8 @@ the page you download the GRCh38 FASTA (3.1 GB), which `minimap2` aligns to.
 
 ## Load tumor and normal reads at the chr3 breakpoints
 
-The chain is COLO829's der(3), a derivative chromosome 3 built from pieces of
-three chromosomes, whose three junctions join chr3, chr10 and chr12[^chain]:
+The chain is COLO829's der(3), a derivative chromosome 3 with three
+junctions[^chain]:
 
 ```text
 chr3:25,359,111  <-> chr12:72,273,112
@@ -78,14 +77,13 @@ chr3:25,359,568  <-> chr10:58,717,464
 chr10:58,717,662 <-> chr12:72,273,294
 ```
 
-The genes at the junctions are _RARB_ (a tumor suppressor) on chr3, _BICC1_ on
-chr10, and _TRHDE_ on chr12.
+The junctions fall in _RARB_ (a tumor suppressor) on chr3, _BICC1_ on chr10 and
+_TRHDE_ on chr12.
 
-The ONT reads are aligned to GRCh38, so we load that assembly and the two read
-tracks. The tracks read the run's reads around the three junctions, cut from its
-tumor CRAM and normal BAM by
+Load GRCh38 and the two read tracks, which hold the reads around the three
+junctions, cut from the full files by
 [`build_colo829_ont_slices.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_colo829_ont_slices.sh).
-Each read file needs its index beside it; for your own sample, swap the `uri`:
+For your own sample, swap the `uri` and keep each read file's index beside it:
 
 ```json addassembly genome=hg38
 {
@@ -116,8 +114,7 @@ Each read file needs its index beside it; for your own sample, swap the `uri`:
 }
 ```
 
-The breakends come from the run's somatic SV calls, which need their `.tbi`
-beside them:
+Add the run's somatic SV calls, which need their `.tbi` beside them:
 
 ```json addtrack loc=chr3:25,357,600-25,361,000
 {
@@ -128,69 +125,66 @@ beside them:
 }
 ```
 
-Open the SV calls and the tumor and normal read tracks at
-`chr3:25,357,600-25,361,000`. A tumor read from the rearranged copy continues on
-another chromosome, so its end here is soft clipping, a stretch the aligner left
-unaligned. Reads from the intact copies run through. In each read track's menu:
+Open all three tracks at `chr3:25,357,600-25,361,000`. Tumor reads from the
+rearranged copy continue on another chromosome, so the aligner leaves their ends
+here unaligned (soft clipping). Reads from the intact copies run through. In
+each read track's menu:
 
-- **Show → Show soft clipping** draws the clipped ends, which are off by
-  default.
-- **Group by → Split reads** gives the reads that continue on another chromosome
-  a labelled section above the rest.
-- **Force load** approves the download when the track asks first because the
-  pileup is deep, and holds for the rest of the session.
+- **Show → Show soft clipping** draws the clipped ends.
+- **Group by → Split reads** puts the reads that continue on another chromosome
+  in a section above the rest.
+
+If a track says there is too much data to show, click **Force load**.
 
 <Figure caption="COLO829 tumor above its matched normal at chr3's two breakpoints, 457 bp apart. The tumor's split reads stop at each, their clipped ends drawn in base colors; the normal's reads run straight through." src="/img/cancer_sv/multihop_tumour_vs_normal.png" />
 
 ## Follow the chain across split view panels {#following-the-chain-across-panels}
 
 A breakpoint split view stacks the loci a rearrangement visits, one panel per
-locus, and draws the reads that leave one panel and arrive in another. There are
-two ways to open one:
+locus, and draws the reads that leave one panel and arrive in another. To open
+it from a call:
 
-- **Add → Breakpoint split view** builds it from loci you already know, one row
-  per panel.
-- Right-click a record in the variant track, choose **Show both breakends** and
-  pick **Stacked panels**. **One row** lays the same loci side by side in one
-  linear view instead.
+1. Right-click the chr3 record in the variant track and choose **Show both
+   breakends**.
+2. Pick **Stacked panels**. **One row** lays the same loci side by side in one
+   linear view instead.
+3. Leave **Follow further breakends at each end** ticked. A breakend (BND)
+   record names one partner, and this option finds the
+   [rest of the chain](/docs/user_guides/sv_visualization#following-a-chain-of-breakends).
 
-A breakend (BND) record names one partner, so opening the view from one record
-gives two panels. **Follow further breakends at each end**, ticked unless you
-turn it off, adds the rest of the chain. The
-[SV guide](/docs/user_guides/sv_visualization#following-a-chain-of-breakends)
-shows the dialog and says how the search picks the next junction. From the chr3
-record, it finds three panels:
+If you already know the loci, **Add → Breakpoint split view** takes one per row.
+From the chr3 record, JBrowse finds three panels:
 
 <Figure caption="The chain the dialog opens, one panel each for chr3, chr10 and chr12. Curves join each tumor read's pieces from panel to panel, linking all three junctions." src="/img/cancer_sv/multihop_split_view.png" />
 
 <Video src="/media/sv/breakend_chain.mp4" caption="From the chr3 call's right-click menu to a panel for each of the three loci." />
 
 To follow a single read, right-click it and choose **Linear read vs ref...**.
-JBrowse opens a synteny view with the read as an assembly along the bottom and
-every locus it touches along the top, the layout Ribbon
+JBrowse opens a synteny view with the read along the bottom and every locus it
+touches along the top, the layout Ribbon
 ([Nattestad et al. 2021](https://doi.org/10.1093/bioinformatics/btaa680))
 introduced.
 
 ## Assemble the der(3) allele and align it to GRCh38 {#the-derivative-allele}
 
-The split view shows each read in pieces across three panels. An assembler run
-on the reads that span all three loci produces the der(3) allele as one contig,
-every base of it from those reads; the cancer SV demo config,
-https://jbrowse.org/demos/cancer_sv/config.json, includes the published one.
+The split view shows each read in pieces across three panels. Assembling the
+reads that span all three loci gives the der(3) allele as one contig. The
+[cancer SV demo config](https://jbrowse.org/demos/cancer_sv/config.json)
+includes the published one.
 
-To build one from your own data, pull the reads crossing the loci with
-`samtools view` and assemble them into `contigs.fa` with
+For your own data, pull the reads crossing the loci with `samtools view` and
+assemble them into `contigs.fa` with
 [Flye](https://github.com/mikolmogorov/Flye),
 [Shasta](https://github.com/paoloshasta/shasta) or
-[hifiasm](https://github.com/chhylp123/hifiasm). To follow along with COLO829,
-download the published contig instead:
+[hifiasm](https://github.com/chhylp123/hifiasm). For COLO829, download the
+published contig:
 
 ```bash
 curl -fsSL https://jbrowse.org/demos/cancer_sv/der3_RARB.derivative.fa.gz |
   gzip -dc > contigs.fa
 ```
 
-Align the contig to the reference:
+Align the contig to the GRCh38 FASTA, saved here as `GRCh38.fa`:
 
 ```bash
 # asm5: same-species preset; -c: base-level CIGAR, to draw junctions at base scale
@@ -209,8 +203,8 @@ The published contig aligns to the reference in these blocks:
     derivative   33126-39549   - -> chr3:25,352,683-25,359,111
 ```
 
-Index the contigs, then load the contig as an assembly and the PAF as a synteny
-track between it and GRCh38:
+Index the contig, then load it as an assembly and the alignment as a synteny
+track:
 
 ```bash
 samtools faidx contigs.fa
@@ -360,13 +354,11 @@ builds the views above, apart from the truth-set VCF, into
 - adds the tumor and normal reads as tracks streamed from ONT's bucket
 - downloads the published der(3) contig with its alignment to GRCh38, its
   segment labels and the spanning reads realigned to it
-- builds the K562 tracks of [](/docs/tutorials/k562_fusions), which share this
-  demo
 
-The coverage bigWigs give a chromosome-wide look at where the tumor gained and
-lost. They are the `wf-somatic-variation` run's `mosdepth` output in 50 kb
-windows, converted to bigWig the same way for each sample, then loaded as a
-track:
+It also builds the K562 tracks of [](/docs/tutorials/k562_fusions).
+
+The coverage bigWigs show where the tumor gained and lost across a whole
+chromosome. Each is the run's `mosdepth` output in 50 kb windows:
 
 <!-- from: scripts/build_cancer_sv_demo.sh -->
 
