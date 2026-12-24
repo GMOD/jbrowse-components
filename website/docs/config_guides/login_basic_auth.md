@@ -62,13 +62,30 @@ Require valid-user
 ## Different tracks for different groups
 
 Give each group a folder holding its own `config.json` and data, with its own
-password file, and send its members to `?config=groupA/config.json`. In nginx:
+password file, and send its members to `?config=groupA/config.json`. Put the
+password on the group folders in place of the whole server, since a password on
+the server would also stop a group's members from loading the app. In nginx:
 
 ```nginx
-location /groupA/ {
-  auth_basic_user_file /etc/nginx/groupA.htpasswd;
+server {
+  listen 443 ssl;
+  server_name jbrowse.mylab.org;
+  # ssl_certificate lines here
+  root /var/www/jbrowse;
+
+  location /groupA/ {
+    auth_basic "Group A";
+    auth_basic_user_file /etc/nginx/groupA.htpasswd;
+  }
 }
 ```
+
+In Apache, put the `.htaccess` file in `groupA/` and not in the JBrowse folder,
+with `AuthName "Group A"` and `AuthUserFile /etc/apache2/groupA.htpasswd`.
+
+Anyone can then load the app and every file outside the group folders, so keep
+private data and track names out of the top-level `config.json`. The browser
+asks for the group's password when the app requests `groupA/config.json`.
 
 ## Check that the data is protected
 
