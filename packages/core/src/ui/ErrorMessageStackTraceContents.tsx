@@ -46,8 +46,8 @@ function cutMiddleForLink(text: string, encodedLength: number) {
     return text
   }
   const chars = Array.from(text)
-  const head = takeEncoded(chars, encodedLength * 0.7)
-  const tail = takeEncoded(chars.toReversed(), encodedLength * 0.3).toReversed()
+  const head = takeEncoded(chars, encodedLength * 0.5)
+  const tail = takeEncoded(chars.toReversed(), encodedLength * 0.5).toReversed()
   return `${head.join('')}\n[... cut to fit in this link ...]\n${tail.join('')}`
 }
 
@@ -69,7 +69,10 @@ const ErrorMessageStackTraceContents = observer(
       ? `supporting data: ${JSON.stringify(extra, null, 2)}`
       : ''
     const displayText = [text, extraStr].filter(Boolean).join('\n')
-    const linkText = cutMiddleForLink(text, MAX_LINK_TEXT)
+    const linkText = cutMiddleForLink(
+      text.replace(/^(URL: .{300}).+$/m, '$1...'),
+      MAX_LINK_TEXT,
+    )
     const linkExtra = cutMiddleForLink(
       extraStr,
       MAX_LINK_BODY - encodeURIComponent(linkText).length,

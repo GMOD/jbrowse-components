@@ -380,3 +380,17 @@ test.each([
   expect(feature?.get('qlen')).toBe('5000')
   expect(feature?.get('mate')).toMatchObject({ refName: 's1', start: 100 })
 })
+
+test('a columns list with both kinds of id is named by qseqid and sseqid', async () => {
+  const [feature] = await firstValueFrom(
+    makeTableAdapter(
+      `acc.1\tacc.2\t${hit('97.5', 100)}`,
+      ['a', 'b'],
+      'qaccver saccver qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore',
+    )
+      .getFeatures({ refName: 'q1', start: 0, end: 100, assemblyName: 'a' })
+      .pipe(toArray()),
+  )
+  expect(feature?.get('mate')).toMatchObject({ refName: 's1' })
+  expect(feature?.get('qaccver')).toBe('acc.1')
+})

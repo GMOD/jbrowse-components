@@ -47,7 +47,10 @@ function columnNames(columns: string) {
     .trim()
     .split(/\s+/)
     .flatMap(name => (name === 'std' ? STD_COLUMNS.split(' ') : [name]))
-  return [...new Set(names)].map(name => COLUMN_ALIASES[name] ?? name)
+  return [...new Set(names)].map(name => {
+    const alias = COLUMN_ALIASES[name]
+    return alias && !names.includes(alias) ? alias : name
+  })
 }
 
 function optionalNumber(value: string | undefined) {

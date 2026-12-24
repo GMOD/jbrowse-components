@@ -112,6 +112,18 @@ describe('the GitHub and email links', () => {
     }
   })
 
+  test('name the version of a report from a page with a long address', () => {
+    const stack = 'at foo (bar.js:1:2)\n'.repeat(1000)
+    const url = `https://example.org/?session=spec-${'%7B%22a%22%7D'.repeat(200)}`
+    for (const { body } of linkBodies(
+      `TypeError: boom\n${stack}\nJBrowse 5.0.0\nURL: ${url}\nMozilla/5.0`,
+    )) {
+      expect(body).toContain('JBrowse 5.0.0')
+      expect(body).toContain('URL: https://example.org/')
+      expect(body).toContain('Mozilla/5.0')
+    }
+  })
+
   test.each([
     ['ascii', 'at foo (bar.js:1:2)\n'.repeat(1000)],
     ['emoji', '\u{1F9EC}'.repeat(5000)],
