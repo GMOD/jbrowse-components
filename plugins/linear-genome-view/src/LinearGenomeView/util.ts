@@ -793,7 +793,10 @@ export function getPaddingSpans(blocks: BaseBlock[], firstBlockOffset: number) {
   for (const [i, block] of blocks.entries()) {
     const x = block.offsetPx - firstBlockOffset
     if (block.type === 'ContentBlock') {
-      if (block.isRightEndOfDisplayedRegion) {
+      if (
+        block.isRightEndOfDisplayedRegion &&
+        blocks[i + 1]?.type !== 'InsertionBlock'
+      ) {
         spans.push({
           key: `${block.key}-sep`,
           x: x + block.widthPx - 1,
@@ -801,7 +804,7 @@ export function getPaddingSpans(blocks: BaseBlock[], firstBlockOffset: number) {
           kind: 'seam',
         })
       }
-    } else {
+    } else if (block.type !== 'InsertionBlock') {
       spans.push({
         key: block.key,
         x,
@@ -813,9 +816,34 @@ export function getPaddingSpans(blocks: BaseBlock[], firstBlockOffset: number) {
   return spans.length > 0 ? spans : NO_PADDING_SPANS
 }
 
+// the two halves around an expanded insertion read as the one span they are
+export function joinAbutting(blocks: ContentBlock[]) {
+  const out: ContentBlock[] = []
+  for (const block of blocks) {
+    const prev = out.at(-1)
+    if (
+      prev &&
+      sameRefNameRun(prev, block) &&
+      // a block's edges are fractional and carry float error
+      Math.abs(
+        block.reversed ? block.end - prev.start : block.start - prev.end,
+      ) < 1e-3
+    ) {
+      out[out.length - 1] = {
+        ...prev,
+        start: Math.min(prev.start, block.start),
+        end: Math.max(prev.end, block.end),
+      }
+    } else {
+      out.push(block)
+    }
+  }
+  return out
+}
+
 export function calculateVisibleLocStrings(contentBlocks: ContentBlock[]) {
   return assembleLocStrings(
-    contentBlocks.map(block => ({
+    joinAbutting(contentBlocks).map(block => ({
       refName: block.refName,
       start: Math.round(block.start),
       end: Math.round(block.end),

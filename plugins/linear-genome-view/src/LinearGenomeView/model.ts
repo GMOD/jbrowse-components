@@ -95,6 +95,11 @@ import {
 } from './consts.ts'
 import { planFlight } from './flyTo.ts'
 import { linearGenomeViewHeaderConfigSchema } from './headerConfigSchema.ts'
+import {
+  withInsertionCollapsed,
+  withInsertionExpanded,
+  withoutInsertions,
+} from './insertionGap.ts'
 import { setupKeyboardHandler } from './keyboardHandler.ts'
 import { lgvLaunchKeys } from './launchKeys.ts'
 import {
@@ -121,6 +126,7 @@ import {
   getPaddingSpans,
   getScalebarLabels,
   getScalebarRefNameLabels,
+  joinAbutting,
   regionsOrientation,
   sequenceBp,
   setDisplayedRegionsKeepingCenter,
@@ -130,6 +136,7 @@ import { visibleBlocksOf } from './visibleBlocks.ts'
 import { isZoomLinkable, visibleEdges, zoomMarker } from './zoomOf.ts'
 
 import type { FlightViewport } from './flyTo.ts'
+import type { InsertionSite } from './insertionGap.ts'
 import type {
   BpOffset,
   ExportSvgOptions,
@@ -1908,9 +1915,8 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * #getter
        */
       get showsWholeChromosome() {
-        const { displayedRegions } = self
-        const region =
-          displayedRegions.length === 1 ? displayedRegions[0] : undefined
+        const regions = withoutInsertions(self.displayedRegions)
+        const region = regions.length === 1 ? regions[0] : undefined
         const full = region
           ? getSession(self)
               .assemblyManager.get(region.assemblyName)
@@ -1993,8 +1999,11 @@ export function stateModelFactory(pluginManager: PluginManager) {
        * geometry of the overview scalebar
        */
       get overviewLayout(): ViewLayout {
+        // an ideogram is of the contig, which an expanded insertion does not cut
+        const contigs = withoutInsertions(self.displayedRegions)
         return createOverviewLayout({
-          displayedRegions: self.displayedRegions,
+          displayedRegions:
+            contigs.length === 1 ? contigs : self.displayedRegions,
           width: self.width - self.cytobandOffset,
           minimumBlockWidth: self.minimumBlockWidth,
         })
@@ -2188,7 +2197,9 @@ export function stateModelFactory(pluginManager: PluginManager) {
          * What is on screen, as regions that address whole bases
          */
         get visibleRegions() {
-          return wholeBaseRegions(this.dynamicBlocks.contentBlocks)
+          return wholeBaseRegions(
+            joinAbutting(this.dynamicBlocks.contentBlocks),
+          )
         },
 
         /**
@@ -2199,6 +2210,17 @@ export function stateModelFactory(pluginManager: PluginManager) {
         get visibleBlocks() {
           return visibleBlocksOf(
             this.dynamicBlocks.contentBlocks,
+            self.offsetPx,
+          )
+        },
+        /**
+         * #getter
+         * The expanded insertions on screen, as `visibleBlocks` are: columns with no
+         * reference base, which only a display that has inserted bases draws into
+         */
+        get visibleInsertions() {
+          return visibleBlocksOf(
+            this.dynamicBlocks.insertionBlocks,
             self.offsetPx,
           )
         },
@@ -3022,6 +3044,42 @@ export function stateModelFactory(pluginManager: PluginManager) {
        */
       editDisplayedRegions(edit: RegionEdit) {
         setDisplayedRegionsKeepingCenter(self, edit)
+      },
+
+      /**
+       * #action
+       * Open an insertion's columns in the coordinate axis, shifting everything
+       * past it. What lies before it stays where it is on screen.
+       */
+      expandInsertion(site: InsertionSite) {
+        const regions = withInsertionExpanded(self.displayedRegions, site)
+        if (regions) {
+          self.setDisplayedRegions(regions)
+        }
+      },
+
+      /**
+       * #action
+       * Close the expanded insertion at a displayed region index.
+       */
+      collapseInsertion(displayedRegionIndex: number) {
+        const { displayedRegions, windowStartBp } = self
+        const gap = displayedRegions[displayedRegionIndex]
+        if (gap?.insertion) {
+          const gapStart = sum(
+            displayedRegions
+              .slice(0, displayedRegionIndex)
+              .map(r => r.end - r.start),
+          )
+          self.setDisplayedRegions(
+            withInsertionCollapsed(displayedRegions, displayedRegionIndex),
+          )
+          self.scrollToBp(
+            windowStartBp <= gapStart
+              ? windowStartBp
+              : Math.max(gapStart, windowStartBp - (gap.end - gap.start)),
+          )
+        }
       },
     }))
     .views(self => ({

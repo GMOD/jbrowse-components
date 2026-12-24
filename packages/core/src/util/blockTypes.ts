@@ -29,7 +29,25 @@ export interface InterRegionPaddingBlock extends BlockData {
   type: 'InterRegionPaddingBlock'
 }
 
-export type BaseBlock = ContentBlock | ElidedBlock | InterRegionPaddingBlock
+/** The columns of an expanded insertion (`Region.insertion`). */
+export interface InsertionBlock extends BlockData {
+  type: 'InsertionBlock'
+  assemblyName: string
+  refName: string
+  start: number
+  end: number
+  displayedRegionIndex: number
+}
+
+export type BaseBlock =
+  | ContentBlock
+  | ElidedBlock
+  | InterRegionPaddingBlock
+  | InsertionBlock
+
+export function isInsertionRegion(region: object) {
+  return 'insertion' in region && region.insertion !== undefined
+}
 
 /**
  * A content block as a region that addresses whole bases.
@@ -170,6 +188,12 @@ export class BlockSet {
   get contentBlocks() {
     return this.blocks.filter(
       (block): block is ContentBlock => block.type === 'ContentBlock',
+    )
+  }
+
+  get insertionBlocks() {
+    return this.blocks.filter(
+      (block): block is InsertionBlock => block.type === 'InsertionBlock',
     )
   }
 

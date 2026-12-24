@@ -302,8 +302,17 @@ test('an interbase (insertion) cigar hit sorts by the interbase type', () => {
       length: 3,
     },
   })
-  firstSubMenuItem(run(model)[0]).onClick()
+  firstSubMenuItem(run(model).find(i => 'subMenu' in i)).onClick()
   expect(model.sortCalls).toEqual([['insertion', 7, 'ctgA']])
+})
+
+test('an insertion offers to open its columns, sized for the longest there', () => {
+  const items = run(
+    makeModel({
+      cigarHit: { type: 'insertion', index: 0, position: 7, length: 3 },
+    }),
+  )
+  expect(items[0]).toMatchObject({ label: 'Expand insertion (3 bp)' })
 })
 
 // An interbase mark IS its position — the sort groups reads by whether they
@@ -319,7 +328,7 @@ test('an interbase hit anchors on the mark even with a clicked column', () => {
     },
     genomicPos: 9,
   })
-  firstSubMenuItem(run(model)[0]).onClick()
+  firstSubMenuItem(run(model).find(i => 'subMenu' in i)).onClick()
   expect(model.sortCalls).toEqual([['insertion', 7, 'ctgA']])
 })
 

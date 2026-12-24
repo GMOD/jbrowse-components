@@ -1,8 +1,11 @@
-import type { ContentBlock } from '@jbrowse/core/util/blockTypes'
+import type {
+  ContentBlock,
+  InsertionBlock,
+} from '@jbrowse/core/util/blockTypes'
 import type { VisibleBlock } from '@jbrowse/display-kit/regionHost'
 
 export function visibleBlocksOf(
-  contentBlocks: readonly ContentBlock[],
+  contentBlocks: readonly (ContentBlock | InsertionBlock)[],
   offsetPx: number,
 ): VisibleBlock[] {
   return contentBlocks.map(block => {

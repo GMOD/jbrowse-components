@@ -18,6 +18,7 @@ import {
 import CallSplitIcon from '@mui/icons-material/CallSplit'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
+import ExpandIcon from '@mui/icons-material/Expand'
 import FilterAltIcon from '@mui/icons-material/FilterAlt'
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff'
 import MenuOpenIcon from '@mui/icons-material/MenuOpen'
@@ -54,6 +55,7 @@ import {
   openJunctionWidget,
   openModificationWidget,
 } from '../components/detailWidgets.ts'
+import { longestInsertionAt } from '../expandedInsertions.ts'
 import { viewMateRegionInCurrentView } from '../viewMateRegion.ts'
 import { viewSplitAlignmentRegionsInCurrentView } from '../viewSplitAlignmentRegions.ts'
 import {
@@ -491,6 +493,27 @@ function getJunctionMenuItems(
   ]
 }
 
+// Open the insertion under the cursor in the view's axis, wide enough for the
+// longest one the region's reads carry at that position.
+function getExpandInsertionItems(self: HitMenuModel): MenuItem[] {
+  const { block, cigarHit } = self.contextMenuHit ?? {}
+  if (!block || cigarHit?.type !== 'insertion') {
+    return []
+  }
+  const { refName, rpcData } = block
+  const { position: pos } = cigarHit
+  const length = Math.max(cigarHit.length, longestInsertionAt(rpcData, pos))
+  return [
+    {
+      label: `Expand insertion (${length.toLocaleString()} bp)`,
+      icon: ExpandIcon,
+      onClick: () => {
+        containingLgv(self).expandInsertion({ refName, pos, length })
+      },
+    },
+  ]
+}
+
 // Right-click menu over the pileup: the hit items above, plus mate-view,
 // filter, copy and feature-detail actions for the read itself. Split out of the
 // model to mirror trackMenuItems (menus/index.ts).
@@ -506,7 +529,10 @@ export function getContextMenuItems(
   const feat = self.contextMenuFeature
   const featureId = self.contextMenuFeatureId
   const menuHit = self.contextMenuHit
-  const items = getHitMenuItems(self, { sort })
+  const items = [
+    ...getExpandInsertionItems(self),
+    ...getHitMenuItems(self, { sort }),
+  ]
   if (self.contextMenuJunction) {
     items.push(...getJunctionMenuItems(self, self.contextMenuJunction))
   }

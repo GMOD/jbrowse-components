@@ -29,7 +29,14 @@ export interface NoAssemblyRegion extends SnapshotIn<
  * a description of a specific genomic region. assemblyName, refName, start,
  * end, and reversed
  */
-export interface Region extends SnapshotIn<typeof MUIRegion> {}
+export interface Region extends SnapshotIn<typeof MUIRegion> {
+  /**
+   * Set on an expanded insertion: `end - start` columns opened at one reference
+   * position, in a displayed region of their own between the two halves of the
+   * contig. It holds no reference base, so nothing fetches it.
+   */
+  insertion?: { refName: string; pos: number }
+}
 
 export interface AugmentedRegion extends Region {
   originalRefName?: string

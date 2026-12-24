@@ -225,6 +225,11 @@ export interface RegionHost extends AbstractViewModel, IStateTreeNode {
   readonly dynamicBlocks: BlockSet
   readonly settledDynamicBlocks: ContentBlock[]
   readonly visibleBlocks: VisibleBlock[]
+  /**
+   * The expanded insertions on screen, as blocks that hold no reference base,
+   * where a host opens them.
+   */
+  readonly visibleInsertions?: VisibleBlock[]
   readonly contentRightEdgePx: number
   readonly bufferedVisibleRegions: BufferedVisibleRegion[]
   readonly visibleBp: number

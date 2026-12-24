@@ -54,7 +54,14 @@ const OverviewRubberband = observer(function OverviewRubberband({
       } else {
         const click = overviewPxToBp(overview, startX, cytobandOffset)
         if (click.refName) {
-          model.centerAt(click.coord0, click.refName, click.index)
+          model.centerAt(
+            click.coord0,
+            click.refName,
+            // the overview draws a contig whole where an insertion is expanded
+            overview.displayedRegions.length === model.displayedRegions.length
+              ? click.index
+              : undefined,
+          )
         } else {
           getNotificationSink(model).notify('unknown position clicked')
           console.error('unknown position clicked', click)

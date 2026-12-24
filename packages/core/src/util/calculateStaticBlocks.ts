@@ -1,4 +1,9 @@
-import { BlockSet, blockKey, contentOrElidedBlock } from './blockTypes.ts'
+import {
+  BlockSet,
+  blockKey,
+  contentOrElidedBlock,
+  isInsertionRegion,
+} from './blockTypes.ts'
 
 import type { Region } from './types/data.ts'
 import type { Region as RegionModel } from './types/mst.ts'
@@ -62,6 +67,7 @@ export default function calculateStaticBlocks(
       end: regionEnd,
       reversed,
     } = displayedRegions[displayedRegionIndex]!
+    const insertion = isInsertionRegion(displayedRegions[displayedRegionIndex]!)
 
     const regionBlockCount = Math.ceil(
       (regionEnd - regionStart) * invBlockSizeBp,
@@ -130,10 +136,12 @@ export default function calculateStaticBlocks(
         key,
       }
       blocks.push(
-        contentOrElidedBlock(
-          data,
-          elision && regionWidthPx < minimumBlockWidth,
-        ),
+        insertion
+          ? { ...data, type: 'InsertionBlock' }
+          : contentOrElidedBlock(
+              data,
+              elision && regionWidthPx < minimumBlockWidth,
+            ),
       )
 
       if (

@@ -69,6 +69,7 @@ import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import { getDpr } from '@jbrowse/render-core/canvas2dUtils'
 import { installUpload, oneCell } from '@jbrowse/render-core/installUpload'
+import { buildRenderBlocks } from '@jbrowse/render-core/renderBlock'
 import { ScoreScaleMixin } from '@jbrowse/wiggle-core'
 import { autorun, observable } from 'mobx'
 
@@ -822,6 +823,14 @@ function stateModelFactory(
           return findRead(self.readIdIndexMap, self.laidOutByGroup, featureId)
         },
       }))
+      .views(self => ({
+        /**
+         * #getter
+         */
+        get viewRegions() {
+          return self.view.displayedRegions
+        },
+      }))
       .views(self => laneViews(self))
       .views(self => drawnLaneViews(self))
       .views(self => sectionViews(self))
@@ -1027,6 +1036,16 @@ function stateModelFactory(
 
         /**
          * #getter
+         * The visible blocks and the columns of each expanded insertion between
+         * them, which the pileup draws the inserted bases into.
+         */
+        get renderBlocks() {
+          const { visibleBlocks, visibleInsertions = [] } = self.host
+          return buildRenderBlocks([...visibleBlocks, ...visibleInsertions])
+        },
+
+        /**
+         * #getter
          */
         get visibleLabels() {
           const view = self.host
@@ -1034,7 +1053,13 @@ function stateModelFactory(
             return []
           }
           return computeVisibleLabels({
-            view,
+            view: {
+              bpPerPx: view.bpPerPx,
+              visibleBlocks: [
+                ...view.visibleBlocks,
+                ...(view.visibleInsertions ?? []),
+              ],
+            },
             sections: this.renderSections,
             height: self.height,
             featureHeight: self.featureHeight,

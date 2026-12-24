@@ -10,6 +10,7 @@ import { observer } from 'mobx-react'
 import { SCALE_BAR_HEIGHT } from '../consts.ts'
 import Gridlines from './Gridlines.tsx'
 import HighlightBand from './HighlightBand.tsx'
+import { InsertionGapFills } from './InsertionGaps.tsx'
 import OverviewHighlightBand from './OverviewHighlightBand.tsx'
 import PaddingBlocks from './PaddingBlocks.tsx'
 import RangeSelectOverlay from './RangeSelectOverlay.tsx'
@@ -78,6 +79,7 @@ const TracksContainer = observer(function TracksContainer({
           <PaddingBlocks model={model} />
         </>
       ) : null}
+      <InsertionGapFills model={model} />
       <Suspense fallback={null}>
         {showCenterLine ? <CenterLine model={model} /> : null}
       </Suspense>

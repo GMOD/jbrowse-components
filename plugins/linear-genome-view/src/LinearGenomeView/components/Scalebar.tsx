@@ -4,6 +4,7 @@ import { observer } from 'mobx-react'
 
 import { SCALE_BAR_HEIGHT } from '../consts.ts'
 import Gridlines from './Gridlines.tsx'
+import { InsertionGapChips } from './InsertionGaps.tsx'
 import PaddingBlocks from './PaddingBlocks.tsx'
 import ScalebarCoordinateLabels from './ScalebarCoordinateLabels.tsx'
 import ScalebarRefNameLabels from './ScalebarRefNameLabels.tsx'
@@ -36,6 +37,7 @@ const Scalebar = observer(function Scalebar({ model }: { model: LGV }) {
       <PaddingBlocks model={model} offset={1} />
       <ScalebarCoordinateLabels model={model} />
       <ScalebarRefNameLabels model={model} />
+      <InsertionGapChips model={model} />
     </Paper>
   )
 })

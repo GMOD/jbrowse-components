@@ -1,5 +1,6 @@
 import { GROUP_LABEL_HEIGHT } from '@jbrowse/display-kit/groupLabelStyle'
 
+import { withExpandedInsertions } from './expandedInsertions.ts'
 import { attachLinkedReadLinesByGroup } from './groupLayout.ts'
 import { hasNamedGroups } from './groupedDataMaps.ts'
 import { buildLanes, drawnLanesOf, drawsPileupRows } from './lanes.ts'
@@ -9,6 +10,7 @@ import type { GroupConnectors } from '../features/linkedReads/computeOverlay.ts'
 import type { ColoredByGroup } from './groupLayout.ts'
 import type { AlignmentLane, BuildLanesInput } from './lanes.ts'
 import type { LaneBandHeights, LaneBandsInput } from './sectionLayout.ts'
+import type { Region } from '@jbrowse/core/util/types'
 
 /** What {@link linkedReadLinesViews} reads. */
 export interface LinkedReadLinesHost {
@@ -67,6 +69,9 @@ export interface LaneHost {
   groupOrder: BuildLanesInput['order']
   rawDataByGroup: BuildLanesInput['rawByGroup']
   laidOutByGroup: BuildLanesInput['laidOutByGroup']
+  // the view's displayed regions, expanded insertions among them; a static
+  // export has none
+  viewRegions?: readonly Region[]
   arcsResult: { inkGroupKeys: BuildLanesInput['arcInkKeys'] }
   junctionsStripKeysByGroup: BuildLanesInput['junctionsStripKeysByGroup']
   collapsedGroups: BuildLanesInput['collapsedKeys']
@@ -88,7 +93,10 @@ export function laneViews(self: LaneHost) {
       return buildLanes({
         order: self.groupOrder,
         rawByGroup: self.rawDataByGroup,
-        laidOutByGroup: self.laidOutByGroup,
+        laidOutByGroup: withExpandedInsertions(
+          self.laidOutByGroup,
+          self.viewRegions ?? [],
+        ),
         arcInkKeys: self.arcsResult.inkGroupKeys,
         junctionsStripKeysByGroup: self.junctionsStripKeysByGroup,
         collapsedKeys: self.collapsedGroups,

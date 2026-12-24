@@ -1,4 +1,9 @@
-import { BlockSet, blockKey, contentOrElidedBlock } from './blockTypes.ts'
+import {
+  BlockSet,
+  blockKey,
+  contentOrElidedBlock,
+  isInsertionRegion,
+} from './blockTypes.ts'
 import { intersection2 } from './range.ts'
 
 import type { BlockLayoutInput } from './calculateStaticBlocks.ts'
@@ -68,8 +73,10 @@ export default function calculateDynamicBlocks(
       // to merge into, so its leading padding block still gets built; the last
       // region is held out, because it may still owe a trailing padding block
       // keyed off its own key.
+      const insertion = isInsertionRegion(region)
       const merged =
         elision &&
+        !insertion &&
         regionWidthPx < minimumBlockWidth &&
         displayedRegionIndex !== lastRegionIndex &&
         blocks.growElidedRun(widthPx)
@@ -117,10 +124,12 @@ export default function calculateDynamicBlocks(
           key,
         }
         blocks.push(
-          contentOrElidedBlock(
-            data,
-            elision && regionWidthPx < minimumBlockWidth,
-          ),
+          insertion
+            ? { ...data, type: 'InsertionBlock' }
+            : contentOrElidedBlock(
+                data,
+                elision && regionWidthPx < minimumBlockWidth,
+              ),
         )
 
         if (
