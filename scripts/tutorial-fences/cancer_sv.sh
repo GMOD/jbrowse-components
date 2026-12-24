@@ -44,3 +44,14 @@ check_der3() {
   [ "$(wc -l <published_reads)" = 29 ]
   crossing reads_vs_contig.bam | cmp published_reads -
 }
+
+check_coverage() {
+  run_fence 'bedGraphToBigWig cov.bg hg38.chrom.sizes'
+  curl -fsS "$DEMO/COLO829_tumor.coverage.bw" -o published.bw
+  # UCSC's sizes have no chrEBV, which the demo's file covers
+  rows() { bigWigToBedGraph "$1" /dev/stdout | awk '$1 != "chrEBV"' | sort; }
+  rows published.bw >published
+  rows COLO829_tumor.coverage.bw >mine
+  [ "$(wc -l <published)" -gt 50000 ]
+  cmp published mine
+}

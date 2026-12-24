@@ -217,9 +217,9 @@ samtools faidx contigs.fa
 }
 ```
 
-`assemblyNames` lists the query (the contig) first and the target (GRCh38)
-second, the reverse of the minimap2 arguments. If the view opens with no ribbons
-and a warning icon in its header, the two are probably swapped.
+In the adapter, `queryAssembly` is the contig and `targetAssembly` is GRCh38,
+the reverse of the minimap2 arguments. If the view opens with no ribbons and a
+warning icon in its header, the two are probably swapped.
 
 ```json addtrack
 {
@@ -344,21 +344,10 @@ The view is now the figure at the top of the page:
   that folds back over itself takes two rows, light red for its forward-strand
   arm and blue for its reverse-strand arm.
 
-## Reproduce it end to end
+## Load the tumor's coverage of whole chromosomes
 
-[`scripts/build_cancer_sv_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cancer_sv_demo.sh)
-builds the views above, apart from the truth-set VCF, into
-`./cancer_sv_build/jbrowse2`. For COLO829 the script:
-
-- converts the run's tumor and normal coverage to bigWig
-- adds the tumor and normal reads as tracks streamed from ONT's bucket
-- downloads the published der(3) contig with its alignment to GRCh38, its
-  segment labels and the spanning reads realigned to it
-
-It also builds the K562 tracks of [](/docs/tutorials/k562_fusions).
-
-The coverage bigWigs show where the tumor gained and lost across a whole
-chromosome. Each is the run's `mosdepth` output in 50 kb windows:
+Read depth shows where the tumor gained and lost across a whole chromosome. The
+run has `mosdepth` output in 50 kb windows, which packs into a bigWig:
 
 <!-- from: scripts/build_cancer_sv_demo.sh -->
 
@@ -375,10 +364,23 @@ bedGraphToBigWig cov.bg hg38.chrom.sizes COLO829_tumor.coverage.bw
 {
   "trackId": "COLO829_tumor_coverage",
   "name": "COLO829 tumor coverage (50 kb bins)",
-  "uri": "COLO829_tumor.coverage.bw",
+  "uri": "https://jbrowse.org/demos/cancer_sv/COLO829_tumor.coverage.bw",
   "assemblyNames": ["hg38"]
 }
 ```
+
+## Reproduce it end to end
+
+[`scripts/build_cancer_sv_demo.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_cancer_sv_demo.sh)
+builds the views above, apart from the truth-set VCF, into
+`./cancer_sv_build/jbrowse2`. For COLO829 the script:
+
+- converts the run's tumor and normal coverage to bigWig
+- adds the tumor and normal reads as tracks streamed from ONT's bucket
+- downloads the published der(3) contig with its alignment to GRCh38, its
+  segment labels and the spanning reads realigned to it
+
+It also builds the K562 tracks of [](/docs/tutorials/k562_fusions).
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_cancer_sv_demo.sh
