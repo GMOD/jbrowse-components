@@ -46,7 +46,10 @@ const MCScanAddTrackComponent = observer(function MCScanAddTrackComponent({
   const { form, update } = useAddTrackFields<AnchorsForm>(
     model,
     'MCScanAddTrackComponent',
-    { bed1Assembly: defaultAsm, bed2Assembly: defaultAsm },
+    {
+      bed1Assembly: defaultAsm,
+      bed2Assembly: session.assemblies[1]?.name ?? defaultAsm,
+    },
     contribute,
   )
 
