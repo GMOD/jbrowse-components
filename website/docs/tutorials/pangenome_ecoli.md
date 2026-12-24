@@ -46,7 +46,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   JBrowse, the GraphGenomeView plugin
   [from the plugin store](/docs/user_guides/plugin_store)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix@6.4.1+ -->
 
 ```bash
 # Debian/Ubuntu
@@ -66,7 +66,7 @@ cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix -->
+<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli,bedGraphToBigWig,datasets,gfa-to-tabix@6.4.1+ -->
 
 ## The data
 
