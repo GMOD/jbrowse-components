@@ -285,6 +285,7 @@ const MULTIWAY_ARGS = {
   hidden: true,
   display: true,
   assemblies: true,
+  laneGenes: true,
 } satisfies ArgKeys<MultiWayTablesArgs>
 
 interface FileRegionsArgs {

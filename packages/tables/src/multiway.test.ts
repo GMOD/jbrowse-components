@@ -601,3 +601,137 @@ test('a sub-pixel ribbon fades as the display fades it', async () => {
   expect(wide).toBeGreaterThanOrEqual(0)
   expect(t.ribbons.alpha[thin]).toBeLessThan(t.ribbons.alpha[wide]! / 2)
 })
+
+const geneBed = (rows: string[]) => {
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'genes-')), 'g.bed')
+  writeFileSync(file, `${rows.join('\n')}\n`)
+  return {
+    type: 'BedAdapter',
+    bedLocation: { uri: pathToFileURL(file).href, locationType: 'UriLocation' },
+  }
+}
+
+describe('laneGenes', () => {
+  const volvox = {
+    type: 'Gff3Adapter',
+    gffLocation: {
+      uri: pathToFileURL(path.resolve('test_data/volvox/volvox.sort.gff3'))
+        .href,
+      locationType: 'UriLocation',
+    },
+  }
+
+  test('puts each genome its own genes on its own lane, at the px its sequence is drawn at', async () => {
+    const t = await engine.multiway({
+      ...ALL_VS_ALL,
+      laneGenes: {
+        volvox,
+        volvox_ins: geneBed([
+          'ctgA\t1000\t3000\tone\t0\t+',
+          'ctgA\t5000\t6000\ttwo\t0\t-',
+        ]),
+      },
+    })
+    columnsAgree(t.genes)
+    columnsAgree(t.geneParts)
+    expect(t.genesMissing).toEqual([])
+    const ins = indexes(t.genes.lane, l => t.lanes.assembly[l] === 'volvox_ins')
+    expect(rowsOf(t.genes, ins).map(g => [g.name, g.strand, g.start])).toEqual([
+      ['one', 1, 1000],
+      ['two', -1, 5000],
+    ])
+    const lane = t.lanes.assembly.indexOf('volvox_ins')
+    const [seg] = rowsOf(
+      t.segments,
+      indexes(t.segments.lane, l => l === lane),
+    ) as { start: number; x1: number }[]
+    for (const g of rowsOf(t.genes, ins) as Record<string, number>[]) {
+      const px = (bp: number) =>
+        seg!.x1 + (bp - seg!.start) / t.lanes.bpPerPx[lane]!
+      expect(g.x1).toBeCloseTo(px(g.start!), 0)
+      expect(g.x2).toBeCloseTo(px(g.end!), 0)
+      expect(g.yTop).toBeGreaterThanOrEqual(t.lanes.yTop[lane]!)
+      expect(g.yBottom).toBeLessThanOrEqual(t.lanes.yBottom[lane]!)
+    }
+    expect(t.genes.name).toContain('EDEN')
+    const eden = t.genes.name.indexOf('EDEN')
+    const parts = indexes(t.geneParts.gene, g => g === eden)
+    expect(new Set(parts.map(i => t.geneParts.part[i]))).toEqual(
+      new Set(['full', 'thin', 'intron']),
+    )
+  })
+
+  test('a lane with genes draws a hairline where one with none keeps its sequence bar', async () => {
+    const bars = async (
+      laneGenes?: Record<string, Record<string, unknown>>,
+    ) => {
+      const t = await engine.multiway({ ...ALL_VS_ALL, laneGenes })
+      return Object.fromEntries(
+        t.segments.lane.map((l, i) => [t.lanes.assembly[l], t.segments.bar[i]]),
+      )
+    }
+    const bare = await bars()
+    expect(bare.volvox_ins).toBe(true)
+    expect(
+      await bars({ volvox_ins: geneBed(['ctgA\t1000\t3000\tone\t0\t+']) }),
+    ).toEqual({ ...bare, volvox_ins: false })
+  })
+
+  test('a flipped lane mirrors its genes', async () => {
+    const at = async (flipped: boolean) => {
+      const t = await engine.multiway({
+        ...ALL_VS_ALL,
+        pins: [
+          { lane: 'volvox_ins', refName: 'ctgA', flipped, anchor: 'volvox' },
+        ],
+        laneGenes: { volvox_ins: geneBed(['ctgA\t20000\t22000\tone\t0\t+']) },
+      })
+      expect(t.lanes.flipped[1]).toBe(flipped)
+      return t.genes.dir
+    }
+    expect(await at(false)).toEqual([1])
+    expect(await at(true)).toEqual([-1])
+  })
+
+  test('names a lane whose gene file lacks its contig, and refuses a genome no lane draws', async () => {
+    const t = await engine.multiway({
+      ...ALL_VS_ALL,
+      laneGenes: { volvox_ins: geneBed(['chr9\t1000\t3000\tone\t0\t+']) },
+    })
+    expect(t.genesMissing).toEqual(['volvox_ins'])
+    expect(t.genes.lane).toEqual([])
+    await expect(
+      engine.multiway({ ...ALL_VS_ALL, laneGenes: { nope: volvox } }),
+    ).rejects.toThrow('laneGenes names nope, which no lane draws')
+  })
+
+  test('with none given the genes are empty and nothing else changes', async () => {
+    const t = await engine.multiway(ALL_VS_ALL)
+    expect(t.genes.lane).toEqual([])
+    expect(t.geneParts.gene).toEqual([])
+    expect(t.genesMissing).toEqual([])
+  })
+})
+
+test('the anchor lane rows.spans fixes ends its line at its span, as a mate lane does', async () => {
+  const t = await engine.multiway({
+    ...ALL_VS_ALL,
+    display: {
+      ...ALL_VS_ALL.display,
+      rows: {
+        spans: { volvox: 'ctgA:1-20000', volvox_ins: 'ctgA:1-30000' },
+      },
+    } as (typeof ALL_VS_ALL)['display'],
+  })
+  const ends = Object.fromEntries(
+    t.segments.lane.map((l, i) => [
+      t.lanes.assembly[l],
+      [t.segments.end[i], Math.round(t.segments.x2[i]!)],
+    ]),
+  )
+  expect(ends.volvox).toEqual([
+    20_000,
+    Math.round(20_000 / t.lanes.bpPerPx[0]!),
+  ])
+  expect(ends.volvox_ins![0]).toBe(30_000)
+})

@@ -389,6 +389,15 @@ test('the bundle stacks a multi-genome PAF as the engine does, in a bare host', 
   }
 })
 
+test('the bundle reads a lane its GFF3 genes as the engine does, in a bare host', async () => {
+  const args = { ...ALL_VS_ALL, laneGenes: { volvox: GFF3.adapterConfig } }
+  const bare = read(await jbrowse.multiway(JSON.stringify(args)))
+  const direct = await createTablesEngine().multiway(args)
+  expect(direct.genes.name).toContain('EDEN')
+  expect(bare.genes).toEqual(direct.genes)
+  expect(bare.geneParts).toEqual(direct.geneParts)
+})
+
 interface CacheUse {
   limit: number | null
   decoded: number

@@ -237,7 +237,7 @@ export function regionKey(r: FetchRegion) {
 }
 
 interface LaneGenesSpecInputs {
-  windows: ReadonlyMap<string, LaneWindow>
+  windows: ReadonlyMap<string, Pick<LaneWindow, 'regions'>>
   adapters: ReadonlyMap<string, Record<string, unknown>>
   tracks: ReadonlyMap<string, TrackConfigEntry>
 }

@@ -1282,7 +1282,7 @@ export interface LaneCells {
   geneGroups: Map<string, string>
 }
 
-interface DrawnGene {
+export interface DrawnGene {
   gene: LaneGene
   span: Span
   cluster?: string
@@ -1301,7 +1301,7 @@ interface LaneBox {
  * first claims it, so gene rows go ahead of the mRNA and CDS rows a file writes
  * for the same locus with no parent.
  */
-function claimPlacements(lane: Lane, drawn: DrawnGene[]) {
+export function claimPlacements(lane: Lane, drawn: DrawnGene[]) {
   const onRef = new Map<string, { spans: Span[]; drawn: DrawnGene[] }>()
   const geneRowsFirst = drawn.toSorted(
     (a, b) =>
@@ -1367,12 +1367,12 @@ function geneRow(lane: Lane, glyphHeight: number, pxDir: number) {
 const SUBROW_GAP_PX = 1
 const MIN_SUBROW_PX = 3
 
-interface GeneRow {
+export interface GeneRow {
   top: number
   height: number
 }
 
-interface PlacedGene extends DrawnGene {
+export interface PlacedGene extends DrawnGene {
   row: GeneRow
 }
 
@@ -1511,6 +1511,41 @@ export function buildAnchorRule({
   return { cells, layer }
 }
 
+/** the genes a lane draws, clipped to its reach, each in its sub-row */
+export function drawnGenesOf(
+  lane: Lane,
+  genes: readonly LaneGene[],
+  glyphHeight: number,
+  width: number,
+) {
+  const reach = laneClip(lane.frame, width)
+  const placed: DrawnGene[] = []
+  for (const gene of genes) {
+    const transcript = gene.drawn
+    const read = withinRead(
+      lane,
+      transcript.get('start'),
+      transcript.get('end'),
+    )
+    const span =
+      read && lane.spanOf(gene.feature.get('refName'), read.start, read.end)
+    if (span !== undefined) {
+      placed.push({ gene, span })
+    }
+  }
+  return geneSubRows(lane, glyphHeight, placed).filter(d =>
+    onCanvas(d.span, reach),
+  )
+}
+
+/** a drawn gene's boxes and introns in px, cut at the lane's holes */
+export function drawnGeneGeometry(lane: Lane, { gene, span }: DrawnGene) {
+  const refName = gene.feature.get('refName')
+  return geneGlyphGeometry(gene, span, (start, end) =>
+    readSpansOf(lane, refName, start, end),
+  )
+}
+
 /**
  * Two cells, because `outlineColor` is a per-cell uniform: the boxes take the
  * lane's stroke and the genes none.
@@ -1534,7 +1569,6 @@ export function buildLaneCells({
   // rect takes the box top, line and arrow its centre, as in the feature track
   const centerY = y + glyphHeight / 2
   const stroke = cssColorToABGR(colors.stroke)
-  const reach = laneClip(lane.frame, width)
   boxes.outlineColor = stroke
   const divider = cssColorToABGR(colors.divider)
   if (genes.length === 0 && drawsSequenceBar(lane)) {
@@ -1551,23 +1585,7 @@ export function buildLaneCells({
     }
   }
 
-  const placed: DrawnGene[] = []
-  for (const gene of genes) {
-    const transcript = gene.drawn
-    const read = withinRead(
-      lane,
-      transcript.get('start'),
-      transcript.get('end'),
-    )
-    const span =
-      read && lane.spanOf(gene.feature.get('refName'), read.start, read.end)
-    if (span !== undefined) {
-      placed.push({ gene, span })
-    }
-  }
-  const drawn = geneSubRows(lane, glyphHeight, placed).filter(d =>
-    onCanvas(d.span, reach),
-  )
+  const drawn = drawnGenesOf(lane, genes, glyphHeight, width)
   const unclaimed = claimPlacements(lane, drawn)
   // longest first, so a short gene sharing an overflow sub-row paints and hits on top
   const paintOrder = drawn.toSorted(
@@ -1578,9 +1596,7 @@ export function buildLaneCells({
     const { feature } = gene
     const refName = feature.get('refName')
     const { left, right, pxDir, pieces, full, thin, introns } =
-      geneGlyphGeometry(gene, span, (start, end) =>
-        readSpansOf(lane, refName, start, end),
-      )
+      drawnGeneGeometry(lane, { gene, span })
     const fill = colors.genes.fill(gene, cluster)
     const utrColor = colors.genes.utr(feature, fill)
     const rowCenter = row.top + row.height / 2

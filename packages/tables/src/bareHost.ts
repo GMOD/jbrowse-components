@@ -459,6 +459,32 @@ export const IntlShim = {
  * Installs the web globals the data stack reads where the host has none,
  * leaving any it has, with `host` answering every byte range.
  */
+/**
+ * A copy of what JSON carries, all the readers clone: a string, which the GFF3
+ * parser copies to let go of the line it is cut from, or a config. Anything
+ * JSON would alter on the way is refused rather than changed unsaid.
+ */
+export function clonePlain(value: unknown): unknown {
+  if (value === null || ['string', 'boolean'].includes(typeof value)) {
+    return JSON.parse(JSON.stringify(value))
+  }
+  if (value === undefined || typeof value === 'number') {
+    return value
+  }
+  if (Array.isArray(value)) {
+    return value.map(clonePlain)
+  }
+  if (
+    typeof value === 'object' &&
+    [Object.prototype, null].includes(Object.getPrototypeOf(value) as null)
+  ) {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, clonePlain(v)]),
+    )
+  }
+  throw new TypeError('structuredClone copies plain values here')
+}
+
 export function installBareHostGlobals(host: ReadRange) {
   readRange = host
   let timers = 0
@@ -487,6 +513,7 @@ export function installBareHostGlobals(host: ReadRange) {
   g.setInterval ??= () => ++timers
   g.clearInterval ??= () => {}
   g.performance ??= { now: () => Date.now() }
+  g.structuredClone ??= clonePlain
   g.atob ??= (s: string) => String.fromCharCode(...fromBase64(s))
   const intl = (g.Intl ??= {}) as Record<string, unknown>
   for (const [name, shim] of Object.entries(IntlShim)) {

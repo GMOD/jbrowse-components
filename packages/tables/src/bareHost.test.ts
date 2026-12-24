@@ -9,6 +9,7 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import {
   TextDecoderShim,
   TextEncoderShim,
+  clonePlain,
   fetchShim,
   inflatedSize,
   installBareHostGlobals,
@@ -131,4 +132,15 @@ test('a file read whole weighs what it inflates to', () => {
   expect(inflatedSize(tbi)).toBe(gunzipSync(tbi).length)
   expect(inflatedSize(gzipSync(text))).toBe(text.length)
   expect(inflatedSize(text)).toBe(text.length)
+})
+
+test('structuredClone copies plain values and refuses the rest', () => {
+  const config = { a: [1, 'x', null, undefined], b: { c: Number.NaN, d: true } }
+  const copy = clonePlain(config) as typeof config
+  expect(copy).toEqual(structuredClone(config))
+  expect(copy.b).not.toBe(config.b)
+  expect(clonePlain('Name')).toBe('Name')
+  for (const value of [new Map(), new Uint8Array(2), () => 1]) {
+    expect(() => clonePlain(value)).toThrow('plain values')
+  }
 })

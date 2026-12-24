@@ -17,6 +17,7 @@ import {
 import { adapterAssemblyNames } from '@jbrowse/core/util/tracks'
 import { colorSnapshotOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { types } from '@jbrowse/mobx-state-tree'
+import { getFeatureName } from '@jbrowse/plugin-features'
 import {
   PRESET_ATTRIBUTES,
   bandGroundColor,
@@ -55,6 +56,13 @@ import {
   readsCopies,
 } from './MultiWaySyntenyDisplay/copyLane.ts'
 import {
+  dealGeneColors,
+  geneColorRampOf,
+  geneColors,
+} from './MultiWaySyntenyDisplay/geneColor.ts'
+import { laneGeneFeatures } from './MultiWaySyntenyDisplay/geneGlyph.ts'
+import {
+  laneGenesFetchSpecsOf,
   laneGroupsFetchSpecsOf,
   laneLinksFetchSpecsOf,
   lanePairsOf,
@@ -110,6 +118,9 @@ import {
 import {
   SEQUENCE_BAR_PX,
   buildRibbonGeometry,
+  claimPlacements,
+  drawnGeneGeometry,
+  drawnGenesOf,
   drawsSequenceBar,
   mismatchCss,
 } from './MultiWaySyntenyDisplay/multiwayGeometry.ts'
@@ -133,6 +144,8 @@ import type {
   LaneAssemblies,
   LaneRowsSetting,
 } from './MultiWaySyntenyDisplay/copyLane.ts'
+import type { GeneColors } from './MultiWaySyntenyDisplay/geneColor.ts'
+import type { LaneGene } from './MultiWaySyntenyDisplay/geneGlyph.ts'
 import type { LanePin } from './MultiWaySyntenyDisplay/lanePins.ts'
 import type {
   HeldLaneOrder,
@@ -184,7 +197,8 @@ export interface MultiWayTablesArgs {
    * The display's settings, as a `MultiWaySyntenyDisplay` config writes
    * them: `ribbons.encoding.color` (a field such as `'strand'`, or the color
    * channel's slots such as `{ value: 'grey' }`), `ribbons.encoding.opacity`,
-   * `ribbons.mark.interpolate`, `ribbons.filter`, `rows` (`field`, a lane
+   * `ribbons.mark.interpolate`, `ribbons.filter`, `encoding.color`, the lanes'
+   * genes', `rows` (`field`, a lane
    * per genome, with `'refName'` per copy of the window, or `'auto'`, per
    * copy where the adapter names at most one genome besides the anchor, `sort`, the lanes
    * that stack first, `tree`, a newick the lanes stack down, `order`, whether the rest follow as the adapter's
@@ -198,6 +212,7 @@ export interface MultiWayTablesArgs {
       mark?: { interpolate?: RibbonInterpolation }
       filter?: FieldPredicate[]
     }
+    encoding?: { color?: ColorArg }
     rows?: {
       field?: LaneRowsSetting
       sort?: string[]
@@ -220,6 +235,12 @@ export interface MultiWayTablesArgs {
    * edge.
    */
   laneAssemblyOf?: (assemblyName: string) => LaneAssembly | undefined
+  /**
+   * Each lane's genes, as `laneGeneTracks` names them for the display: a gene
+   * file's adapter config, by the lane's assembly name. A lane it leaves out
+   * draws none.
+   */
+  laneGenes?: Record<string, Record<string, unknown>>
 }
 
 export interface LaneAssembly {
@@ -508,6 +529,7 @@ function laneTables(
   axis: ComparativeAxis,
   width: number,
   regionOn: RegionOn,
+  hasGenes: (lane: Lane) => boolean,
 ) {
   const lane = {
     lane: [] as number[],
@@ -542,6 +564,7 @@ function laneTables(
     x2: [] as number[],
     color: [] as string[],
   }
+  const drawsBar = (l: Lane) => drawsSequenceBar(l) && !hasGenes(l)
   const ink = bandInk()
   const barColor = onBandGround(ink.sequence)
   const lineColor = onBandGround(ink.divider)
@@ -553,7 +576,7 @@ function laneTables(
     end: number,
     [x1, x2]: Span,
   ) => {
-    const bar = drawsSequenceBar(lanes[i]!)
+    const bar = drawsBar(lanes[i]!)
     segments.color.push(bar ? barColor : lineColor)
     segments.bar.push(bar)
     segments.lane.push(i)
@@ -580,7 +603,13 @@ function laneTables(
     lane.alsoOn.push(frame?.alsoOn.join(',') ?? '')
     lane.yTop.push(l.glyphTop)
     lane.yBottom.push(l.glyphTop + glyphHeight)
-    if (l.isAnchor) {
+    if (l.isAnchor && l.span) {
+      for (const r of axis.regions) {
+        for (const s of l.segmentsOf(r.refName, r.start, r.end)) {
+          segment(i, r.refName, s.start, s.end, s.px)
+        }
+      }
+    } else if (l.isAnchor) {
       displayedRegionSpans(
         {
           displayedRegions: axis.regions,
@@ -606,7 +635,7 @@ function laneTables(
       for (const s of frameSegments(frame, lo, hi, width)) {
         segment(i, frame.refName, s.start, s.end, s.px)
       }
-      if (drawsSequenceBar(l)) {
+      if (drawsBar(l)) {
         for (const { at, bp, px } of laneHoles(frame, l.sequence, width)) {
           holes.lane.push(i)
           holes.region.push(regionOn(l, px[0], px[1]))
@@ -662,6 +691,149 @@ function blockRows(lanes: Lane[], regionOn: RegionOn) {
     }
   })
   return { blocks }
+}
+
+/**
+ * Reads each lane's genes over its window, by the file's own spelling of its
+ * contig, and names the lanes whose file has no such contig.
+ */
+async function fetchLaneGenes(
+  pluginManager: PluginManager,
+  laneGenes: Record<string, Record<string, unknown>>,
+  windows: ReadonlyMap<string, { regions: FetchRegion[] }>,
+  laneAssemblyOf: (assemblyName: string) => LaneAssembly | undefined,
+) {
+  const specs = laneGenesFetchSpecsOf({
+    windows,
+    adapters: new Map(
+      [...windows.keys()].flatMap(lane => {
+        const adapter = laneGenes[laneGenome(lane)]
+        return adapter ? [[lane, adapter] as const] : []
+      }),
+    ),
+    tracks: new Map(),
+  })
+  const missing: string[] = []
+  const genes = new Map<string, LaneGene[]>()
+  await Promise.all(
+    specs.map(async ({ lane, assemblyName, adapterConfig, ...spec }) => {
+      const { dataAdapter } = await getAdapter(
+        pluginManager,
+        SESSION,
+        adapterConfig,
+      )
+      if (!(dataAdapter instanceof BaseFeatureDataAdapter)) {
+        throw new TypeError(`the genes of ${lane} are no feature file`)
+      }
+      const names = await dataAdapter.getRefNames()
+      const canonical =
+        laneAssemblyOf(assemblyName)?.canonical ?? ((name: string) => name)
+      const regions = spec.regions.flatMap(region => {
+        const refName = names.includes(region.refName)
+          ? region.refName
+          : names.find(n => canonical(n) === canonical(region.refName))
+        return refName === undefined ? [] : [{ ...region, refName }]
+      })
+      if (regions.length < spec.regions.length) {
+        missing.push(lane)
+      }
+      genes.set(
+        lane,
+        laneGeneFeatures(
+          await dataAdapter.getFeaturesInMultipleRegionsArray(regions),
+          spec.settings,
+        ),
+      )
+    }),
+  )
+  return { genes, missing }
+}
+
+/**
+ * Each gene a lane draws, by the transcript its glyph is of, and `geneParts`,
+ * the glyph: its `full` and `thin` boxes and the `intron` lines between, each
+ * naming its gene by row. `dir` is the way the gene reads on screen, 0 with no
+ * strand.
+ */
+function geneTables(
+  { lanes, glyphHeight }: LaneStack,
+  genesOf: ReadonlyMap<string, LaneGene[]>,
+  width: number,
+  regionOn: RegionOn,
+  colors: GeneColors,
+) {
+  const genes = {
+    lane: [] as number[],
+    region: [] as number[],
+    name: [] as (string | null)[],
+    type: [] as (string | null)[],
+    chrom: [] as string[],
+    start: [] as number[],
+    end: [] as number[],
+    strand: [] as number[],
+    dir: [] as number[],
+    x1: [] as number[],
+    x2: [] as number[],
+    yTop: [] as number[],
+    yBottom: [] as number[],
+    color: [] as string[],
+    utrColor: [] as string[],
+  }
+  const geneParts = {
+    gene: [] as number[],
+    part: [] as string[],
+    x1: [] as number[],
+    x2: [] as number[],
+  }
+  lanes.forEach((lane, i) => {
+    const drawn = drawnGenesOf(
+      lane,
+      genesOf.get(lane.assemblyName) ?? [],
+      glyphHeight,
+      width,
+    )
+    claimPlacements(lane, drawn)
+    for (const d of drawn) {
+      const { feature } = d.gene
+      const transcript = d.gene.drawn
+      const { left, right, pxDir, full, thin, introns } = drawnGeneGeometry(
+        lane,
+        d,
+      )
+      const fill = colors.fill(d.gene, d.cluster)
+      const row = genes.lane.length
+      genes.lane.push(i)
+      genes.region.push(regionOn(lane, left, right))
+      genes.name.push(
+        getFeatureName(feature) ?? getFeatureName(transcript) ?? null,
+      )
+      genes.type.push(textOf(feature.get('type')))
+      genes.chrom.push(feature.get('refName'))
+      genes.start.push(transcript.get('start'))
+      genes.end.push(transcript.get('end'))
+      genes.strand.push(transcript.get('strand') ?? feature.get('strand') ?? 0)
+      genes.dir.push(pxDir)
+      genes.x1.push(left)
+      genes.x2.push(right)
+      genes.yTop.push(d.row.top)
+      genes.yBottom.push(d.row.top + d.row.height)
+      genes.color.push(fill.css)
+      genes.utrColor.push(unpack(colors.utr(feature, fill)).color)
+      for (const [part, spans] of [
+        ['intron', introns],
+        ['thin', thin],
+        ['full', full],
+      ] as const) {
+        for (const [x1, x2] of spans) {
+          geneParts.gene.push(row)
+          geneParts.part.push(part)
+          geneParts.x1.push(x1)
+          geneParts.x2.push(x2)
+        }
+      }
+    }
+  })
+  return { genes, geneParts }
 }
 
 function textOf(value: unknown) {
@@ -722,7 +894,12 @@ function alignmentRows(
  * lane to a span on its lower one, with its color and the alpha it
  * composites at; `alignments`, the records the ribbons draw; `legend`, the
  * key, and `legendAlpha`, the alpha the display draws its chips at; and
- * `config`, the display's config with its defaults filled. Positions are
+ * `config`, the display's config with its defaults filled. With `laneGenes`,
+ * `genes` has each gene drawn on each lane, with the px it spans, its
+ * sub-row and its color, `geneParts` the boxes and introns of each, by its
+ * row in `genes`, and `genesMissing` the lanes whose gene file lacks their
+ * contig; a lane holding a gene draws a hairline and no hole box, as the
+ * display's does. Positions are
  * genomic on each lane, and px across the view's `width`, where a lane's
  * own frame puts them. A segment's and a block's `region`, and a ribbon
  * foot's `upperRegion` and `lowerRegion`, is the 0-based index of the
@@ -742,6 +919,7 @@ export async function multiwayTables(
     hidden = [],
     display,
     laneAssemblyOf = () => undefined,
+    laneGenes = {},
   }: MultiWayTablesArgs,
 ) {
   if (!Array.isArray(pins)) {
@@ -966,6 +1144,20 @@ export async function multiwayTables(
     }
   }
 
+  const genomes = new Set([anchor, ...rows].map(laneGenome))
+  const strays = Object.keys(laneGenes).filter(name => !genomes.has(name))
+  if (strays.length > 0) {
+    throw new Error(
+      `laneGenes names ${strays.join(', ')}, which no lane draws; the lanes here are ${[...genomes].join(', ')}`,
+    )
+  }
+  const laneGenesRead = fetchLaneGenes(
+    pluginManager,
+    laneGenes,
+    windows,
+    laneAssemblyOf,
+  )
+
   const laneLinks = new Map<string, LaneLinks>()
   if (fetches.lanePairs) {
     const specs = laneLinksFetchSpecsOf({
@@ -1169,9 +1361,30 @@ export async function multiwayTables(
     }
   }
 
+  const { genes: genesOf, missing: genesMissing } = await laneGenesRead
+  const hasGenes = (lane: Lane) => !!genesOf.get(lane.assemblyName)?.length
+  const { jexl } = pluginManager
+  const { geneColorEncoding, geneColorSettings } = host
+  const colored = [
+    ...features.map(feature => ({ feature })),
+    ...[...genesOf.values()].flat(),
+  ]
+  const slots = new Map<string, number>()
+  dealGeneColors(geneColorEncoding, slots, jexl, colored)
+  const paint = geneColors(
+    host.configuration,
+    geneColorEncoding,
+    geneColorSettings.utrColor,
+    jexl,
+    slots,
+    geneColorRampOf(geneColorEncoding, jexl, () => colored),
+  )
+
   const level = opacityLevel(ribbon.opacity, RIBBON_OPACITY, attributeRanges)
   return {
-    ...laneTables(stack, axis, width, regionOn),
+    ...laneTables(stack, axis, width, regionOn, hasGenes),
+    ...geneTables(stack, genesOf, width, regionOn, paint),
+    genesMissing,
     ribbons,
     alignments: alignmentRows(
       geometry.targets.map(t => t.feature),
@@ -1197,7 +1410,7 @@ export async function multiwayTables(
               : undefined,
           }).concat(
             laneSequenceKey(
-              stack.lanes.filter(drawsSequenceBar),
+              stack.lanes.filter(l => drawsSequenceBar(l) && !hasGenes(l)),
               headerDeclaresHaplotypeLanes(host.adapterHeader)
                 ? 'haplotype'
                 : 'lane',
