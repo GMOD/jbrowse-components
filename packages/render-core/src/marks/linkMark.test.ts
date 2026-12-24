@@ -563,7 +563,9 @@ test('the apex is where the painted curve peaks, on either side of its band, and
 
 describe('linksOnCanvas', () => {
   // a 300 px canvas over one region at 1 bp a px, bp 100,000 at its left edge
-  const at: LinkRegion[] = [{ anchorPx: 0, anchorBp: 100_000, signedPxPerBp: 1 }]
+  const at: LinkRegion[] = [
+    { anchorPx: 0, anchorBp: 100_000, signedPxPerBp: 1 },
+  ]
   const small = { canvasWidth: 300, canvasHeight: 100 }
   const shown = (
     x: number,
