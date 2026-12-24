@@ -10,19 +10,20 @@ tutorial_subcategory: Other species
 ---
 
 Sequence that a strain has and the reference lacks is reported as an insertion
-in that strain, even where the reference is the genome that changed. The mouse
-reference, mm39 (GRCm39), is a C57BL/6J mouse, and C57BL/6J has lost five exons
-of _Nnt_, a gene for a mitochondrial enzyme, which leaves the strain glucose
-intolerant (Freeman et al. 2006). Aligned to mm39, every other strain appears to
-have an insertion there. We compare the strains' own assemblies to see which
-genome changed, at `chr13:119,462,000-119,572,512` of mm39.
+in the strain, even where the reference is the genome that changed.
+
+The mouse reference, mm39 (GRCm39), is a C57BL/6J mouse. That strain has lost
+five exons of _Nnt_, a gene for a mitochondrial enzyme, and is glucose
+intolerant as a result (Freeman et al. 2006). We compare the assemblies of other
+strains to see which genome changed, at `chr13:119,462,000-119,572,512` of mm39.
 
 <Figure caption="Nnt on mm39 and three strains' assemblies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/mouse_rows_nnt.png" />
 
 ## Prerequisites
 
-The figures need only a browser. To [run the build script](#reproduce) you need
-`python3`, `samtools` and `minimap2`.
+The figures need only a browser. To [run the build script](#reproduce) or draw
+[your own assemblies](#try-your-own-assemblies) you need `python3`, `samtools`
+and `minimap2`.
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,minimap2,python -->
 
@@ -37,11 +38,10 @@ conda install -c bioconda -c conda-forge samtools minimap2 python
 
 ## The data
 
-The strains are the 18 assemblies of the
+The 18 assemblies are those of the
 [mouse strain graph](https://genomes.jbrowse.org/pangenomes/mouse/) on
-genomes.jbrowse.org, from 17 inbred and wild-derived strains. Most come from
-Helmy et al. (2026). You don't need the files to follow the page, and the build
-script reads the stretch it needs of each from GenBank.
+genomes.jbrowse.org, from 17 inbred and wild-derived strains. Helmy et al.
+(2026) published 16 of them. You don't need the files to follow the page.
 
 | What it is                                               | File                                                                 |
 | -------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -59,54 +59,56 @@ at the same place and share one scale.
 - **White space between ribbons** is sequence that one of the two rows lacks, or
   has somewhere else.
 - **Each gene** is found by aligning the full _Nnt_ transcript to that
-  assembly's sequence, and its blocks are the exons the assembly has.
+  assembly's sequence. Its blocks are the exons the assembly has.
 
-The first two rows match from end to end. The second row is a separate
-telomere-to-telomere assembly of C57BL/6J, so the missing exons are not a
-mistake in mm39. The gap below it opens toward C57BL/6NJ, which has 16.4 kb that
-C57BL/6J lacks, with five exons inside. Click _Nnt_ in a row to count its coding
-exons: under **Subfeatures**, the details list 16 CDS parts on the C57BL/6J rows
-and 21 on the others.
+Go down the rows:
 
-mm39's own annotation gives no hint of this. NCBI's gene track for mm39 has only
-the _Nnt_ transcript without the five exons, and a read from those exons has no
-place on mm39's copy of the gene to align.
+- **mm39 and C57BL/6J, assembled again** match from end to end. The second is a
+  separate telomere-to-telomere assembly, so the missing exons are not a mistake
+  in mm39.
+- **C57BL/6NJ** has 16.4 kb that C57BL/6J lacks, with five exons inside.
+  CAST/EiJ has those exons too.
+
+To count the coding exons, click _Nnt_ in a row. Under **Subfeatures**, the
+details list 16 CDS parts on the C57BL/6J rows and 21 on the others.
+
+mm39 alone gives no hint of this. NCBI annotates only an _Nnt_ transcript
+without the five exons, and a read from those exons has no place to align in
+mm39's copy.
 
 ## Decide which genome changed {#which-changed}
 
-The two rows alone cannot answer that, because 16.4 kb lost from C57BL/6J and
-16.4 kb gained by C57BL/6NJ would draw the same ribbons. Ask two more questions
-of the other strains.
+A loss in C57BL/6J and a gain in C57BL/6NJ would draw the same ribbons, so ask
+two questions of the other strains:
 
-- **Who else has the sequence.** All 16 other strains in the panel have it, and
-  C57BL/6J alone lacks it. One loss in C57BL/6J explains that, where the
-  alternative needs the same insertion to be in every other strain.
-- **Whether a distant relative has it.** CAST/EiJ, the bottom row, comes from
-  wild mice of another subspecies, _Mus musculus castaneus_. What it shares with
-  C57BL/6NJ was most likely in their common ancestor.
+- **Who else has the sequence?** All 16 other strains in the panel do. One loss
+  in C57BL/6J explains that, where a gain needs the same insertion in all 16.
+- **Does a distant relative have it?** CAST/EiJ, the bottom row, comes from wild
+  _Mus musculus castaneus_, another subspecies. What it shares with C57BL/6NJ
+  was most likely in their common ancestor.
 
-The sequence itself agrees, since it holds five exons that complete the gene's
-transcript. C57BL/6J lost them.
+The sequence itself agrees, since its five exons complete the gene's transcript.
+C57BL/6J lost them.
 
 ## Compare a true insertion at Myo5a {#myo5a}
 
 The DBA/2J strain has a diluted coat color, caused by a retrovirus that inserted
-itself in the pigment gene _Myo5a_ (Jenkins et al. 1981). Open the track
-selector with the button at the top left of the view. Untick **Nnt, one assembly
-per row**, because a track draws nothing away from its own genes, and tick
-**Myo5a, one assembly per row**. Then type `chr9:75,078,000-75,126,773` in the
-location box.
+itself in the pigment gene _Myo5a_ (Jenkins et al. 1981). To see it:
+
+1. Open the track selector with the button at the top left of the view.
+2. Untick **Nnt, one assembly per row**, which draws nothing away from _Nnt_,
+   and tick **Myo5a, one assembly per row**.
+3. Type `chr9:75,078,000-75,126,773` in the location box.
 
 <Figure caption="Part of Myo5a on mm39 and three strains' assemblies. The gap above DBA/2J's row and the one below it are the same 8.7 kb." src="/img/pangenome/mouse_rows_myo5a.png" />
 
-Between mm39 and the row below it, this looks just like _Nnt_: the lower row has
-sequence that mm39 lacks. The rows further down differ. Below DBA/2J the ribbons
-close again, since C57BL/6NJ and CAST/EiJ match mm39, and so does every other
-strain in the panel. The sequence is in one strain only, so DBA/2J gained it.
+Between mm39 and DBA/2J this looks just like _Nnt_. The other strains tell them
+apart:
 
-The sequence itself agrees here too. The 8.7 kb lies in an intron, adds no exon,
-and aligns along its length to the 8.4 kb genome of the AKV murine leukemia
-virus.
+- **Below DBA/2J the ribbons close again**, since C57BL/6NJ and CAST/EiJ match
+  mm39. So does every other strain in the panel, so DBA/2J gained the sequence.
+- **The sequence is a virus.** The 8.7 kb lies in an intron, adds no exon, and
+  aligns along its length to the 8.4 kb genome of the AKV murine leukemia virus.
 
 |                                | _Nnt_                   | _Myo5a_          |
 | ------------------------------ | ----------------------- | ---------------- |
@@ -118,32 +120,31 @@ virus.
 
 A count can mislead where a loss is shared. Most laboratory strains have
 C57BL/6J's deletion of three exons of _Mx1_, an antiviral gene (Staeheli et al.
-1988), so there the wild-derived strains, which keep the exons, answer the
+1988). There the wild-derived strains, which keep the exons, answer the
 question.
 
 ## Read the same allele in the mouse graph {#graph}
 
-The [mouse graph page](https://genomes.jbrowse.org/pangenomes/mouse/) draws the
-panel as a pangenome graph on mm39. Open
-[_Nnt_ there](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13%3A119%2C460%2C000-119%2C560%2C000):
-its rows are the strains grouped by how they differ from mm39. Both groups whose
-name starts "intact Nnt" have a light purple mark, "longer sequence here", at
-119.51 Mb. That mark is the 16.4 kb you saw above. The page's other examples are
-read the same way, starting from the question of which strains share a row.
+The mouse graph page draws the panel as a pangenome graph on mm39:
 
-The page's **Open in JBrowse** button opens the graph itself, and its **Files**
-fold lists the files behind it. To load a graph like it in your own JBrowse, see
-[](/docs/tutorials/pangenome_prepare_graph).
+1. Open
+   [_Nnt_ there](https://genomes.jbrowse.org/pangenomes/mouse/?region=chr13%3A119%2C460%2C000-119%2C560%2C000).
+   The rows group the strains by how they differ from mm39.
+2. Find the two rows whose name starts "intact Nnt". Both have a light purple
+   mark, "longer sequence here", at 119.51 Mb, which is the 16.4 kb above.
+
+**Open in JBrowse** opens the graph itself, and **Files** lists its files. To
+load your own graph, see [](/docs/tutorials/pangenome_prepare_graph).
 
 ## Try your own assemblies
 
 [Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies) in
-the fly tutorial makes this picture from any set of FASTA files, and gives the
-two scripts to download. Where the reference has lost exons, its annotation has
-lost them too, so the script also needs a full transcript.
+the fly tutorial makes this picture from any set of FASTA files. Download the
+two scripts it names.
 
-This command downloads the one for _Nnt_ and names it. The two numbers are where
-the coding sequence starts and ends, from the CDS line of its GenBank record:
+Where the reference has lost exons, so has its annotation, and the script needs
+a full transcript. This downloads the one for _Nnt_. The two numbers are from
+the CDS line of its GenBank record:
 
 ```bash
 curl -f "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NM_008710.3&rettype=fasta" |
