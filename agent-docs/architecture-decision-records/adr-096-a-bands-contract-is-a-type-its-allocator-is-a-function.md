@@ -105,12 +105,11 @@ Each of these was declined before, on grounds this ADR does not disturb:
   the failure to refuse.
 - **Amended**: a per-band `bounds` could not see the bands beside it, so MAF's
   two bands at their ceilings took the rows to 0 px. Stated heights are now
-  bound before the fold, as a stack (`boundStackedBands`, with
-  `bandDragBounds` for a drag); `Band.bounds` is deprecated and still
-  honored by `reservedPx`.
+  bound before the fold, as a stack (`boundStackedBands`), and `Band.bounds`
+  is gone.
 - **Amended**: every band drag goes through `dragBandHeight`, which clamps
   from the band's folded height (`BandStack.height`) to the room the other
-  bands leave; `bandDragBounds` is deprecated. The surface is now `Band`,
+  bands leave. The surface is now `Band`,
   `BandStack`, `BandPlot`, `reservedPx`, `stackBands`, `bandAt`,
   `boundStackedBands` and `dragBandHeight`, beside `bandHeight`'s
   `boundBandHeight`, `clampBandHeight` and `scaleBandHeights`.
@@ -123,9 +122,8 @@ Each of these was declined before, on grounds this ADR does not disturb:
 - **Amended**: alignments folds each lane through `laneBands`;
   `belowCoverageBandsGeometry` and `computeArcBand` are gone. MAF's stack is
   `mafTopBands`, pinned by `mafTopBands.test.ts`.
-- Alignments' `coverageDisplayHeight` keeps its historical meaning (the stack
-  bottom) and its cross-plugin name collision with MAF's; renaming it is a
-  separate decision this ADR only flags.
+- Alignments' `coverageDisplayHeight`, whose name collided with MAF's, is gone;
+  read `stickyBandHeight`.
 - With this level closed, every level of the `defineDisplay` plan is settled:
   rejected with measurements (ADR-089/090/091), retired on a re-census
   (placement), or landed in the narrow form this ADR records.

@@ -1,4 +1,4 @@
-import { alpha, resolvePalette } from './palette.ts'
+import { alpha } from './palette.ts'
 
 import type { JBrowsePalette } from './palette.ts'
 import type { CSSProperties } from 'react'
@@ -18,9 +18,6 @@ export function hoverBoxStyleFor(palette: JBrowsePalette): CSSProperties {
     background: 'rgba(255,255,255,0.3)',
   }
 }
-
-/** @deprecated the light theme's {@link hoverBoxStyleFor}; pass the palette */
-export const hoverBoxStyle = hoverBoxStyleFor(resolvePalette())
 
 /**
  * The border and fill of a pinned highlight box, off the palette's highlight

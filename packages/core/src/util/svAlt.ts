@@ -16,15 +16,6 @@ export const SV_SYMBOLIC_ALLELES = [
 
 /**
  * #api
- * Deprecated: use `parseBreakend` from `@gmod/vcf`.
- * @deprecated
- */
-export function safeParseBreakend(alt: string) {
-  return parseBreakend(alt)
-}
-
-/**
- * #api
  * The mate locString ("chr2:100") of a parsed breakend, or undefined when it
  * names no navigable position. Two ALT forms reach here without one: a single
  * breakend (`.A` / `G.`) has no mate at all, and the symbolic-mate forms

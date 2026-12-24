@@ -296,7 +296,7 @@ export function basicDisplayLayoutViews(self: BasicDisplayLayoutHost) {
      * Which of the shown labels draw at the on-screen feature density:
      * names, descriptions, and whether only gene names survive.
      */
-    // Gated here rather than only at `renderedShowLabels`, so layout, hit
+    // Gated here rather than only at `renderedLabels`, so layout, hit
     // testing, the DOM overlay and the SVG export agree; otherwise rows
     // reserve label height nothing uses.
     get labelVisibility() {

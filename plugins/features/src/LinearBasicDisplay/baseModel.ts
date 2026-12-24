@@ -492,19 +492,6 @@ export default function baseStateModelFactory(
         const view = containingLgv(self)
         return view.translation.aminoAcids
       },
-
-      /**
-       * #getter
-       * Deprecated: read each rpcDataMap entry's `reversed`.
-       * @deprecated
-       */
-      get reversedRegions() {
-        return new Set(
-          [...self.rpcDataMap]
-            .filter(([, data]) => data.reversed)
-            .map(([idx]) => idx),
-        )
-      },
     }))
     .views(featureSetViews)
     .views(featureHighlightViews)
@@ -640,38 +627,6 @@ export default function baseStateModelFactory(
        */
       get prefersOffset() {
         return self.facet !== undefined
-      },
-      /**
-       * #getter
-       * Deprecated: read `renderedLabels.showDescriptions`.
-       * @deprecated
-       */
-      get renderedShowDescriptions() {
-        return self.renderedLabels.showDescriptions
-      },
-      /**
-       * #getter
-       * Deprecated: read `renderedLabels.showLabels`.
-       * @deprecated
-       */
-      get renderedShowLabels() {
-        return self.renderedLabels.showLabels
-      },
-      /**
-       * #getter
-       * Deprecated: read `renderedLabels.showSubfeatureLabels`.
-       * @deprecated
-       */
-      get renderedShowSubfeatureLabels() {
-        return self.renderedLabels.showSubfeatureLabels
-      },
-      /**
-       * #getter
-       * Deprecated: read `renderedLabels.fontSize`.
-       * @deprecated
-       */
-      get renderedLabelFontSize() {
-        return self.renderedLabels.fontSize
       },
     }))
     .views(yMorphViews)

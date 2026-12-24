@@ -119,7 +119,7 @@ scan stops once every row is found: 2 ms over 1M instances.
 
 - **Fixed mode's resolved stage can be `isoforms` with `maxIsoforms:
   undefined`** — the rung packing the base layout because no count fit. Both
-  consumers read that correctly already: `renderedShowDescriptions` reads the
+  consumers read that correctly already: `renderedLabels` reads the
   reservation the rung declared, which in fixed mode keeps descriptions — what
   the base pack did — and `geneGlyphIsoformCap` reads undefined, so the chip and
   the badges stay quiet about a trim that did not happen.

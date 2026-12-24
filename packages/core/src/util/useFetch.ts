@@ -57,8 +57,6 @@ interface UseFetchResponse<Data> extends FetchState<Data> {
    * only resolve before the refetch it schedules had run.
    */
   mutate: () => void
-  /** @deprecated use `isLoading` */
-  isValidating: boolean
   /**
    * Latest progress the in-flight fetcher reported through its status callback,
    * or undefined when it reported none or the fetch has settled. Render it with
@@ -273,5 +271,5 @@ export function useFetch<Data = unknown, Key extends FetchKey = FetchKey>(
     setNonce(n => n + 1)
   }, [])
 
-  return { ...state, mutate, isValidating: state.isLoading, status }
+  return { ...state, mutate, status }
 }

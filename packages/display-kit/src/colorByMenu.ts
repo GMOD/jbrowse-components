@@ -132,9 +132,6 @@ export function colorFieldMenuItems(
   ]
 }
 
-/** @deprecated use colorFieldMenuItems */
-export const colorFieldRows = colorFieldMenuItems
-
 /**
  * A ramp's Color scheme submenu: a radio per named scheme with the painted one
  * ticked, none where the ramp is not a named scheme, then `extraItems`, the

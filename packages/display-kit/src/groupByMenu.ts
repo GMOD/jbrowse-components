@@ -389,9 +389,6 @@ export function sectionMenuItems(
   ]
 }
 
-/** @deprecated use sectionMenuItems */
-export const sectionRowMenuItems = sectionMenuItems
-
 /** Dead while the domain pins nothing. */
 export function resetOrderItem(
   model: Pick<SectionOrderModel, 'domain' | 'setDomain'>,

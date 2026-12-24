@@ -145,13 +145,6 @@ export function storePluginName(def: PluginDefinition) {
 // (`installablePlugins`, util/pluginStore.ts).
 export const vendoredPluginNames = new Set(['MafViewer', 'GWAS'])
 
-/**
- * @deprecated always empty. Desktop's core bundle vendors nothing beyond
- * {@link vendoredPluginNames} now that BLAT is loaded only from the configs that
- * name it; kept so a plugin that imported it still loads.
- */
-export const desktopVendoredPluginNames: string[] = []
-
 export function dropVendoredPlugins(
   defs: PluginDefinition[],
   alsoVendored: Iterable<string> = [],

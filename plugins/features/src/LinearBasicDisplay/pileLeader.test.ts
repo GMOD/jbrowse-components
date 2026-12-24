@@ -311,7 +311,9 @@ describe('gene names over a column no fold takes, on a fit track', () => {
   }
 
   const drawnNames = (display: ReturnType<typeof fitDisplay>) =>
-    display.renderedShowLabels ? names(display.laidOutDataMap.get(0)!) : []
+    display.renderedLabels.showLabels
+      ? names(display.laidOutDataMap.get(0)!)
+      : []
 
   it('keeps the isolated gene names over bodies squeezed below the labelled floor', () => {
     const display = fitDisplay([...column(16), ...isolated()])

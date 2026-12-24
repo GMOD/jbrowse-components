@@ -222,7 +222,6 @@ test('is loading on the very first render when it will fetch', () => {
     useFetch(['slow'] as const, async () => 'done'),
   )
   expect(result.current.isLoading).toBe(true)
-  expect(result.current.isValidating).toBe(true)
 })
 
 test('is not loading on the first render when there is nothing to fetch', () => {

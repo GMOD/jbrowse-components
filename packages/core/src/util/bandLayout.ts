@@ -4,8 +4,6 @@ import {
   scaleBandHeights,
 } from './bandHeight.ts'
 
-import type { BandBounds } from './bandHeight.ts'
-
 /**
  * #api core/util
  * One band of a display's vertical stack — a coverage histogram, an arc strip,
@@ -20,12 +18,6 @@ export interface Band {
   active: boolean
   /** The stated height in px, meaningful only while `active`. */
   height: number
-  /**
-   * @deprecated bound a stack's stated heights with {@link boundStackedBands}
-   * before folding them; a per-band bound cannot see the bands beside it.
-   * Still honored by {@link reservedPx}.
-   */
-  bounds?: BandBounds
 }
 
 /**
@@ -34,10 +26,7 @@ export interface Band {
  * height when on. This is the single spelling of "off spends 0 px".
  */
 export function reservedPx(band: Band): number {
-  if (!band.active) {
-    return 0
-  }
-  return band.bounds ? boundBandHeight(band.height, band.bounds) : band.height
+  return band.active ? band.height : 0
 }
 
 /** What {@link stackBands} derives: one top per band, and where the stack ends. */
@@ -171,20 +160,6 @@ function dragRoom<K extends string>(
   plot: BandPlot,
 ) {
   return Math.max(0, stackRoom(plot) - (stack.bottom - stack.reserved[key]))
-}
-
-/**
- * #api core/util
- * The legal range for a drag of band `key` in a stack folded from
- * {@link boundStackedBands}.
- * @deprecated drag through {@link dragBandHeight}, which applies it.
- */
-export function bandDragBounds<K extends string>(
-  stack: BandStack<K>,
-  key: K,
-  plot: BandPlot,
-) {
-  return { max: dragRoom(stack, key, plot) }
 }
 
 /**

@@ -6,7 +6,6 @@ import {
   junctionEnds,
   parseSvAlt,
   readTranslocationMate,
-  safeParseBreakend,
 } from '@jbrowse/core/util/svAlt'
 import { openAssemblyInLinearView } from '@jbrowse/core/util/tracks'
 
@@ -29,7 +28,6 @@ export {
   junctionEnds,
   parseSvAlt,
   readTranslocationMate,
-  safeParseBreakend,
 }
 export type { JunctionEnd }
 

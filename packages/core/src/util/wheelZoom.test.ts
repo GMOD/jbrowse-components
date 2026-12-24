@@ -3,7 +3,6 @@ import {
   createWheelZoomController,
   SCROLL_ZOOM_FACTOR_DIVISOR,
   ZOOM_ACTIVE_WINDOW_MS,
-  applyZoomAccum,
   getZoomNormalizer,
   isActivelyZooming,
   normalizeWheelDelta,
@@ -71,21 +70,6 @@ describe('wheelFrameElapsedMs', () => {
 
   test('clamps to 100ms', () => {
     expect(wheelFrameElapsedMs(2000, 1000)).toBe(100)
-  })
-})
-
-describe('applyZoomAccum', () => {
-  test('positive accum zooms out (bigger bpPerPx)', () => {
-    expect(applyZoomAccum(10, 0.1, 16.67)).toBeCloseTo(11)
-  })
-
-  test('negative accum zooms in (smaller bpPerPx)', () => {
-    expect(applyZoomAccum(10, -0.1, 16.67)).toBeCloseTo(10 / 1.1)
-  })
-
-  test('rate-limits a large accum to MAX_ZOOM_RATE_PER_MS * elapsed', () => {
-    // capped at 0.2/16.67 * 16.67 = 0.2 per frame
-    expect(applyZoomAccum(10, 5, 16.67)).toBeCloseTo(12)
   })
 })
 

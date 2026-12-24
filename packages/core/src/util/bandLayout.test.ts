@@ -1,6 +1,5 @@
 import {
   bandAt,
-  bandDragBounds,
   boundStackedBands,
   dragBandHeight,
   fillStackedBands,
@@ -10,21 +9,9 @@ import {
 
 test('a band that is off costs zero px, not its floor', () => {
   expect(reservedPx({ active: false, height: 40 })).toBe(0)
-  expect(
-    reservedPx({ active: false, height: 40, bounds: { min: 8, max: 120 } }),
-  ).toBe(0)
 })
 
-test('deprecated per-band bounds still bind at read time', () => {
-  expect(
-    reservedPx({ active: true, height: 4000, bounds: { min: 8, max: 120 } }),
-  ).toBe(120)
-  expect(
-    reservedPx({ active: true, height: 1, bounds: { min: 8, max: 120 } }),
-  ).toBe(8)
-})
-
-test('without bounds the stated height is trusted as-is', () => {
+test('a stated height is trusted as-is', () => {
   expect(reservedPx({ active: true, height: 3 })).toBe(3)
 })
 
@@ -143,8 +130,8 @@ describe('a drag in a bound stack', () => {
 
   test('stops where every other band leaves the plot its floor', () => {
     const stack = stackOf(45, 40)
-    expect(bandDragBounds(stack, 'coverage', plot)).toEqual({ max: 240 })
-    expect(bandDragBounds(stack, 'conservation', plot)).toEqual({ max: 235 })
+    expect(dragBandHeight(stack, 'coverage', plot, 5000)).toBe(240)
+    expect(dragBandHeight(stack, 'conservation', plot, 5000)).toBe(235)
   })
 
   test('writes nothing the read-time bound cuts, whichever band moves', () => {

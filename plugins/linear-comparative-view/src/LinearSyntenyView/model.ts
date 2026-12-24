@@ -791,15 +791,6 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #action
-       * Runs `fn`. A navigation does not move the anchor, so there is nothing
-       * to hold.
-       * @deprecated
-       */
-      holdFollowAnchor<T>(fn: () => T) {
-        return fn()
-      },
-      /**
-       * #action
        */
       takeOutRows() {
         for (const row of [...self.views]) {

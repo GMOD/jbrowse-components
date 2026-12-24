@@ -33,7 +33,6 @@ export {
   panelIsTurned,
   parseSvAlt,
   readTranslocationMate,
-  safeParseBreakend,
   splitRegionAtPosition,
   svMateLocus,
 } from './util.ts'

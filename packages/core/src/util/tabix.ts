@@ -185,19 +185,3 @@ function mergeTabixLines(...groups: TabixLine[][]) {
   }
   return [...byOffset.values()].sort((a, b) => a.offset - b.offset)
 }
-
-/**
- * Minimal structural view of the `@gmod/tabix` call a header read needs, kept
- * structural for the same reason as {@link TabixLineSource}.
- */
-interface TabixHeaderSource {
-  getHeaderLines(opts?: { signal?: AbortSignal }): Promise<string[]>
-}
-
-/** @deprecated call `getHeaderLines` on the tabix file directly */
-export function readTabixHeaderLines(
-  file: TabixHeaderSource,
-  opts?: { signal?: AbortSignal },
-): Promise<string[]> {
-  return file.getHeaderLines(opts)
-}

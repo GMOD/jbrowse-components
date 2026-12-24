@@ -293,16 +293,18 @@ describe('the rung that packed a layout says what it reserved', () => {
           expect(reservationOf(stage)).toEqual(
             reservationByLevel(stage.level, display, shape.heightMode),
           )
-          expect(display.renderedShowLabels).toBe(stage.showLabels)
-          expect(display.renderedShowDescriptions).toBe(stage.showDescriptions)
+          expect(display.renderedLabels.showLabels).toBe(stage.showLabels)
+          expect(display.renderedLabels.showDescriptions).toBe(
+            stage.showDescriptions,
+          )
           // Only a `below` label owns a row the squeeze can take
-          expect(display.renderedShowSubfeatureLabels).toBe(
+          expect(display.renderedLabels.showSubfeatureLabels).toBe(
             !shape.below || (stage.scale >= 1 && !stage.dropBelowLabelRows),
           )
           // The hit box and the highlight boxes price the ungated subfeature
           // label off this, so it has to be the size the pack reserved at —
           // zero on the rung that spends the below-label rows at no height.
-          expect(display.renderedLabelFontSize).toBe(
+          expect(display.renderedLabels.fontSize).toBe(
             rowMetrics(packed!).labelFontPx,
           )
         }

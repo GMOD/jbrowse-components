@@ -977,16 +977,6 @@ function stateModelFactory(
 
         /**
          * #getter
-         * Read `stickyBandHeight`: the pooled band stack this named had no
-         * meaning once lanes stack.
-         * @deprecated
-         */
-        get coverageDisplayHeight() {
-          return this.stickyBandHeight
-        },
-
-        /**
-         * #getter
          * Ungrouped excludes the sticky coverage band; grouped scrolls the
          * entire display.
          */

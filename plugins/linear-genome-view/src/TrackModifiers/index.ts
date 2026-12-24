@@ -17,7 +17,6 @@ import {
 } from '@jbrowse/core/util/tracks'
 import {
   buildDisplaySnapshot,
-  displayCategory,
   memberPatch,
   memberWrites,
   mergeSettings,
@@ -188,24 +187,6 @@ export function writeFilter(
   )
   view.showTrack(trackId, {}, { filter: written })
   return written
-}
-
-/**
- * @deprecated `writeFilter`, which every display category takes. This one
- * writes an alignments `display`'s filter only.
- */
-export function writeReadFilter(
-  display: unknown,
-  displayType: string | undefined,
-  settings: DisplaySettings,
-) {
-  const { filter } = settings.snap
-  if (displayCategory(displayType) !== 'alignments' || !filter) {
-    return undefined
-  }
-  const filterDisplay = display as FilterDisplay | undefined
-  filterDisplay?.setFilterFields?.(filterPatch(filter))
-  return filterDisplay?.writtenFilter
 }
 
 // the pivot is the base under the view's center, which a view has only once

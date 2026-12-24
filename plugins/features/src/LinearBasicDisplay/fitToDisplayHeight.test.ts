@@ -246,8 +246,8 @@ function displaySignature(display: TestDisplay) {
   return rowGeometrySignature({
     compactness: display.compactness,
     collapsed: display.collapsed,
-    renderedShowLabels: display.renderedShowLabels,
-    renderedShowDescriptions: display.renderedShowDescriptions,
+    renderedShowLabels: display.renderedLabels.showLabels,
+    renderedShowDescriptions: display.renderedLabels.showDescriptions,
     fitScale: display.fitScale,
     bodyScale,
     fitLevel: level,
@@ -528,25 +528,25 @@ describe('feature display fit escalation ladder', () => {
 
     display.setHeight(fullH)
     expect(display.fitStage.level).toBe('full')
-    expect(display.renderedShowDescriptions).toBe(true)
-    expect(display.renderedShowLabels).toBe(true)
+    expect(display.renderedLabels.showDescriptions).toBe(true)
+    expect(display.renderedLabels.showLabels).toBe(true)
     expect(display.fitScale).toBe(1)
 
     display.setHeight(Math.round((labelsH + fullH) / 2))
     expect(display.fitStage.level).toBe('labels')
-    expect(display.renderedShowDescriptions).toBe(false)
-    expect(display.renderedShowLabels).toBe(true)
+    expect(display.renderedLabels.showDescriptions).toBe(false)
+    expect(display.renderedLabels.showLabels).toBe(true)
     expect(display.fitScale).toBeGreaterThanOrEqual(1)
     expect(display.hasOverflow).toBe(false)
 
     display.setHeight(Math.round(bodiesH / 2))
     expect(display.fitStage.level).toBe('decimated')
-    expect(display.renderedShowLabels).toBe(true)
+    expect(display.renderedLabels.showLabels).toBe(true)
 
     display.setHeight(Math.round(bodiesH / 3))
     expect(display.fitStage.level).toBe('bodies')
-    expect(display.renderedShowDescriptions).toBe(false)
-    expect(display.renderedShowLabels).toBe(false)
+    expect(display.renderedLabels.showDescriptions).toBe(false)
+    expect(display.renderedLabels.showLabels).toBe(false)
     expect(display.fitScale).toBeLessThan(1)
     expect(display.maxY).toBe(display.height)
     expect(display.hasOverflow).toBe(false)
@@ -833,10 +833,10 @@ describe('feature display fit escalation ladder', () => {
         expect(display.scrollableHeight).toBe(0)
       }
 
-      expect(display.renderedShowDescriptions).toBe(
+      expect(display.renderedLabels.showDescriptions).toBe(
         display.effectiveShowDescriptions && level === 'full',
       )
-      expect(display.renderedShowLabels).toBe(
+      expect(display.renderedLabels.showLabels).toBe(
         display.showLabels && level !== 'bodies',
       )
     }
@@ -967,12 +967,12 @@ describe('feature display fit escalation ladder', () => {
     const { createDisplay } = createTestEnvironment()
     const { display } = createDisplay()
     display.setRpcData(0, labeledStackedRegionData(4, 10), ctgA)
-    expect(display.renderedShowSubfeatureLabels).toBe(true)
+    expect(display.renderedLabels.showSubfeatureLabels).toBe(true)
 
     display.setHeightMode('fit')
     display.setHeight(400)
     expect(display.fitScale).toBe(1)
-    expect(display.renderedShowSubfeatureLabels).toBe(true)
+    expect(display.renderedLabels.showSubfeatureLabels).toBe(true)
   })
 
   it('thins the bodies under below labels before it drops them', () => {
@@ -991,7 +991,7 @@ describe('feature display fit escalation ladder', () => {
     display.setHeight(Math.ceil((floorHeight + bodiesHeight) / 2))
     expect(display.fitStage.level).toBe('thinned')
     expect(display.fitStage.bodyScale).toBeLessThan(1)
-    expect(display.renderedShowSubfeatureLabels).toBe(true)
+    expect(display.renderedLabels.showSubfeatureLabels).toBe(true)
   })
 
   it('drops the below-label rows before squeezing the bodies', () => {
@@ -1015,8 +1015,8 @@ describe('feature display fit escalation ladder', () => {
     expect(display.fitStage.level).toBe('bare')
     expect(display.fitScale).toBe(1)
     expect(display.hasOverflow).toBe(false)
-    expect(display.renderedShowSubfeatureLabels).toBe(false)
-    expect(display.renderedShowLabels).toBe(false)
+    expect(display.renderedLabels.showSubfeatureLabels).toBe(false)
+    expect(display.renderedLabels.showLabels).toBe(false)
     expect(display.fitNote).toContain('subfeature labels hidden')
   })
 
@@ -1029,7 +1029,7 @@ describe('feature display fit escalation ladder', () => {
     display.setHeight(Math.floor(maxBottom(display.fitBareLayout) / 2))
     expect(display.fitStage.level).toBe('bare')
     expect(display.fitScale).toBeLessThan(1)
-    expect(display.renderedShowSubfeatureLabels).toBe(false)
+    expect(display.renderedLabels.showSubfeatureLabels).toBe(false)
   })
 
   it('has no bare rung while the settings reserve no below-label rows', () => {
@@ -1157,8 +1157,8 @@ describe('feature display fit escalation ladder', () => {
     const decimated = at(fewestNamesH + (everyNameH - fewestNamesH) * 0.3)
     expect(decimated.level).toBe('decimated')
     expect(display.fitScale).toBe(1)
-    expect(display.renderedShowLabels).toBe(true)
-    expect(display.renderedShowDescriptions).toBe(false)
+    expect(display.renderedLabels.showLabels).toBe(true)
+    expect(display.renderedLabels.showDescriptions).toBe(false)
     expect(decimated.sig).not.toBe(allNames.sig)
 
     const looser = at(fewestNamesH + (everyNameH - fewestNamesH) * 0.7)
@@ -1184,8 +1184,8 @@ describe('feature display fit escalation ladder', () => {
     display.setHeightMode('fit')
     display.setHeight(Math.round((thinnedFloorHeight(display) + labelsH) / 2))
     expect(display.fitStage.level).toBe('thinned')
-    expect(display.renderedShowDescriptions).toBe(false)
-    expect(display.renderedShowLabels).toBe(true)
+    expect(display.renderedLabels.showDescriptions).toBe(false)
+    expect(display.renderedLabels.showLabels).toBe(true)
   })
 
   it('with labels and descriptions off, only a uniform squeeze remains', () => {
@@ -1220,8 +1220,8 @@ describe('feature display fit escalation ladder', () => {
     expect(display.fitStage.level).toBe('full')
     expect(display.fitScale).toBe(1)
     expect(display.hasOverflow).toBe(false)
-    expect(display.renderedShowDescriptions).toBe(true)
-    expect(display.renderedShowLabels).toBe(true)
+    expect(display.renderedLabels.showDescriptions).toBe(true)
+    expect(display.renderedLabels.showLabels).toBe(true)
   })
 
   it('the probed height equals the committed layout height', () => {
@@ -1558,7 +1558,7 @@ describe('feature display fit measures the visible window', () => {
     view.setCoarseDynamicBlocks(view.dynamicBlocks, view.bpPerPx)
     display.setHeightMode('fit')
     display.setHeight(30)
-    expect(display.renderedShowLabels).toBe(false)
+    expect(display.renderedLabels.showLabels).toBe(false)
     expect(display.fitNote).toMatch(/^squeezed to \d+%$/)
   })
 

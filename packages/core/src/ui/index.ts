@@ -139,7 +139,6 @@ export {
 } from './launchViewMenu.ts'
 export { launchTargetsMenuItem } from './launchTargetsMenuItem.ts'
 export { default as Crosshairs } from './Crosshairs.tsx'
-export { hoverBoxStyle } from './hoverBoxStyle.ts'
 export { useMouseState, useMouseTracking } from './useMouseTracking.ts'
 export type { MouseState, MouseTracker } from './useMouseTracking.ts'
 export { VIEW_HEADER_HEIGHT } from './viewHeaderHeight.ts'
@@ -155,7 +154,6 @@ export {
   MAX_LEGEND_ITEMS,
   legendDistinguishesColors,
   legendEntries,
-  legendIsReadable,
   legendSummary,
   legendSwatches,
   nonEmptyLegendSections,

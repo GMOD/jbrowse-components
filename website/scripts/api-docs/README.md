@@ -178,7 +178,7 @@ its own prose and `#example`s:
  * #slot scale
  * How `field` becomes an opacity.
  */
-...colorChannelSlots({ … }),
+...opacitySlots({ … }),
 ```
 
 A slot no section names follows the literal slots as before. A dotted section

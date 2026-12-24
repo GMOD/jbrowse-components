@@ -223,17 +223,6 @@ export function legendDistinguishesColors(
 }
 
 /**
- * @deprecated a display past `maxItems` summarizes its key rather than dropping
- * it; ask `legendDistinguishesColors` and compare the length yourself.
- */
-export function legendIsReadable(
-  items: LegendItem[],
-  maxItems = MAX_LEGEND_ITEMS,
-) {
-  return items.length <= maxItems && legendDistinguishesColors(items)
-}
-
-/**
  * The one line a key too long to list draws: its title and value count, which
  * reads as a floor from `floor` up, where a worker may have stopped listing.
  */

@@ -76,13 +76,3 @@ export function recordIdsAreIds(
     f !== undefined && f.recordId !== undefined && f.id() === `${f.recordId}`
   )
 }
-
-/**
- * @deprecated a read id no longer carries an adapter prefix; use
- * `recordIdsAreIds`. Answers `''` where it answered the prefix.
- */
-export function readIdPrefixOf(
-  features: { id: () => string; recordId?: number }[],
-) {
-  return recordIdsAreIds(features) ? '' : undefined
-}

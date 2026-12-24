@@ -128,17 +128,6 @@ export function isActivelyZooming(now: number, lastZoomTime: number | null) {
   return lastZoomTime !== null && now - lastZoomTime < ZOOM_ACTIVE_WINDOW_MS
 }
 
-/** @deprecated use `createWheelZoomController`, which eases the zoom backlog itself */
-export function applyZoomAccum(
-  bpPerPx: number,
-  zoomAccum: number,
-  elapsedMs: number,
-) {
-  const max = MAX_ZOOM_RATE_PER_MS * elapsedMs
-  const d = Math.max(-max, Math.min(max, zoomAccum))
-  return d > 0 ? bpPerPx * (1 + d) : bpPerPx / (1 - d)
-}
-
 // A mouse notch lands as ~80ms of eased motion instead of one frame's jump, and
 // a trackpad whose events fall two or three to a frame zooms at an even pace
 const ZOOM_EASE_MS = 24

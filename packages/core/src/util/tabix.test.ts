@@ -257,9 +257,3 @@ describe('readTabixLinesRedispatched', () => {
     expect(lines).toHaveLength(1)
   })
 })
-
-// readTabixHeaderLines is a delegate to @gmod/tabix's getHeaderLines as of
-// 3.5.4, so the commented-header / counted-rows / neither cases are tested
-// there, against real files rather than a stub. What reaches this repo is
-// covered end-to-end by the adapters that read a header: BedTabixAdapter's
-// commented-header and 1-based skip-line-header tests, and PlinkLDTabixAdapter.

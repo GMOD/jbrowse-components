@@ -14,7 +14,6 @@ import {
   COLOR_SCALES,
   categoricalColorField,
   colorChannelOptions,
-  colorChannelSlots,
   colorConfigSchema,
   colorDomainEndsSlots,
   colorDomainSlot,
@@ -556,21 +555,4 @@ describe('paintedColorEncoding', () => {
     expect(paintedColorEncoding('red')).toBe('red')
     expect(paintedColorEncoding(undefined)).toBeUndefined()
   })
-})
-
-test('a plugin bundling a beta.17 synteny color schema still builds it', () => {
-  const Schema = ConfigurationSchema('BundledSyntenyColor', {
-    ...colorChannelSlots({
-      scales: ['ordinal'],
-      scaleName: 'BundledSyntenyScale',
-      field: 'field',
-      fieldType: 'string',
-    }),
-  })
-  const conf = Schema.create({
-    field: 'strand',
-    scale: 'ordinal',
-  })
-  expect(conf.field).toBe('strand')
-  expect(conf.scale).toBe('ordinal')
 })
