@@ -19,6 +19,7 @@ import type {
 import type { PluginDefinition } from '../../pluginDefinitions.ts'
 import type RpcManager from '../../rpc/RpcManager.ts'
 import type { MenuItem } from '../../ui/index.ts'
+import type { TextSearchAdapterConfig } from '../expandLooseSearchIndex.ts'
 import type { HighlightType } from '../highlights.ts'
 import type { Feature } from '../simpleFeature.ts'
 import type { TrackConfigChange } from '../trackConfigDelta.ts'
@@ -268,6 +269,11 @@ export interface AbstractSessionModel
     string,
     { connectionId: string; config: Record<string, unknown> }
   >
+  connectionTextSearchAdapters?: Record<string, TextSearchAdapterConfig[]>
+  setConnectionTextSearchAdapters?: (
+    connectionId: string,
+    indexes: TextSearchAdapterConfig[],
+  ) => void
   makeConnection?: (arg: BaseConnectionConfigModel) => void
   breakConnection?: (arg: BaseConnectionConfigModel) => void
   captureConnectionTrack?: (trackId: string) => void

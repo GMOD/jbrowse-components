@@ -10,8 +10,8 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * #gotcha JBrowse fetches the hub's track list when the connection loads and
  * holds it in memory, and does **not** write it into a saved or shared session.
  * The session stores only the tracks you open or edit (under
- * `connectionTrackConfigs`, keyed by `trackId`), so a shared session stays small
- * even for a very large hub.
+ * `connectionTrackConfigs`, keyed by `trackId`) and a JBrowse 2 hub's search
+ * indexes, so a shared session stays small even for a very large hub.
  */
 
 const BaseConnectionConfig = ConfigurationSchema(

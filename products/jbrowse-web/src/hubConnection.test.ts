@@ -2,6 +2,8 @@
 // session model: a connection's own connect() against the track union, the
 // session's assemblies and its snackbar.
 import PluginManager from '@jbrowse/core/PluginManager'
+import { getEnv } from '@jbrowse/core/util'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { when } from 'mobx'
 
 import corePlugins from './corePlugins.ts'
@@ -18,16 +20,24 @@ const mockReads: string[] = []
 
 jest.mock('@jbrowse/core/util/io', () => ({
   ...jest.requireActual('@jbrowse/core/util/io'),
-  openLocation: (location: { uri: string }) => ({
-    readFile: async () => {
-      mockReads.push(location.uri)
-      const body = files[location.uri]
+  openLocation: (location: { uri: string; baseUri?: string }) => {
+    const readFile = async () => {
+      const url = new URL(location.uri, location.baseUri).href
+      mockReads.push(url)
+      const body = files[url]
       if (body === undefined) {
-        throw new Error(`HTTP 404 fetching ${location.uri}`)
+        throw new Error(`HTTP 404 fetching ${url}`)
       }
       return body
-    },
-  }),
+    }
+    return {
+      readFile,
+      read: async (length: number, position: number) =>
+        new TextEncoder()
+          .encode(await readFile())
+          .slice(position, position + length),
+    }
+  },
 }))
 
 const HUB = 'https://example.com/hub/'
@@ -74,9 +84,10 @@ function serveUcscHub(genomes: string) {
   files[`${HUB}genomes.txt`] = genomes
 }
 
-function setup(
+function setupRoot(
   tracks: ReturnType<typeof track>[] = [],
   assemblies: Record<string, unknown>[] = [],
+  aggregateTextSearchAdapters: Record<string, unknown>[] = [],
 ) {
   const pluginManager = new PluginManager(corePlugins.map(P => new P()))
   pluginManager.createPluggableElements()
@@ -90,6 +101,7 @@ function setup(
         configuration: { rpc: { defaultDriver: 'MainThreadRpcDriver' } },
         tracks,
         assemblies,
+        aggregateTextSearchAdapters,
       },
     },
     { pluginManager },
@@ -97,7 +109,11 @@ function setup(
   pluginManager.setRootModel(rootModel)
   pluginManager.configure()
   rootModel.setSession({ name: 'testSession' })
-  return rootModel.session!
+  return rootModel
+}
+
+function setup(...args: Parameters<typeof setupRoot>) {
+  return setupRoot(...args).session!
 }
 
 type Session = ReturnType<typeof setup>
@@ -409,6 +425,145 @@ describe('a JBrowse 2 hub', () => {
     await settled(session)
 
     expect(trackIds(session)).toEqual(['good', 'bad'])
+  })
+})
+
+describe("a JBrowse 2 hub's gene search", () => {
+  function serveIndex(name: string, trackId: string) {
+    const base = `https://example.com/jb2/trix/${name}`
+    files[`${base}.ix`] = `brca1 ["chr1%3A100..200"|"${trackId}"|"BRCA1"],1\n`
+    files[`${base}.ixx`] = 'brca10000000000'
+  }
+
+  function serveIndexedHub() {
+    files[JB2] = JSON.stringify({
+      assemblies: [assembly('asmA'), assembly('asmB')],
+      tracks: [track('a', 'asmA'), track('b', 'asmB')],
+      aggregateTextSearchAdapters: [
+        { uri: 'trix/a.ix', assemblyNames: ['asmA'] },
+        {
+          type: 'TrixTextSearchAdapter',
+          uri: 'trix/b.ix',
+          assemblyNames: ['asmB'],
+        },
+      ],
+    })
+    serveIndex('a', 'a')
+    serveIndex('b', 'b')
+  }
+
+  async function reload(session: Session) {
+    const snap = JSON.parse(JSON.stringify(getSnapshot(session)))
+    const rootModel = setupRoot()
+    await getEnv(rootModel).pluginManager.preloadSessionTypes(snap)
+    rootModel.setSession(snap)
+    return rootModel.session!
+  }
+
+  async function search(session: Session, assemblyName: string) {
+    const { results, indexCount } =
+      await session.textSearchManager.searchIndexes(
+        { queryString: 'brca1' },
+        assemblyName,
+      )
+    return { hits: results.map(r => r.getTrackId()), indexCount }
+  }
+
+  it('answers from connect, through a reload, until the hub is deleted', async () => {
+    serveIndexedHub()
+    const session = setup()
+    const conf = addJb2Hub(session)
+    session.makeConnection(conf)
+    await settled(session)
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+    expect(await search(session, 'asmB')).toEqual({
+      hits: ['b'],
+      indexCount: 1,
+    })
+
+    const reloaded = await reload(session)
+    expect(reloaded.connectionInstances).toHaveLength(0)
+    expect(await search(reloaded, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+
+    reloaded.deleteConnection(reloaded.connections[0]!)
+    expect(await search(reloaded, 'asmA')).toEqual({ hits: [], indexCount: 0 })
+    expect(getSnapshot(reloaded)).not.toHaveProperty(
+      'connectionTextSearchAdapters',
+    )
+  })
+
+  it('keeps only the indexes of the genomes assemblyNames lists', async () => {
+    serveIndexedHub()
+    const session = setup()
+    session.makeConnection(addJb2Hub(session, { assemblyNames: ['asmB'] }))
+    await settled(session)
+
+    expect(session.connectionTextSearchAdapters.jb2).toEqual([
+      expect.objectContaining({ uri: 'trix/b.ix' }),
+    ])
+  })
+
+  it("puts an index written as a string on the hub's one genome", async () => {
+    files[JB2] = JSON.stringify({
+      assemblies: [assembly('asmA')],
+      aggregateTextSearchAdapters: ['trix/a.ix'],
+    })
+    serveIndex('a', 'a')
+    const session = setup()
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+  })
+
+  it('searches an index the config already holds once', async () => {
+    serveIndexedHub()
+    const session = setup(
+      [],
+      [assembly('asmA')],
+      [
+        {
+          type: 'TrixTextSearchAdapter',
+          uri: 'https://example.com/jb2/trix/a.ix',
+          assemblyNames: ['asmA'],
+        },
+      ],
+    )
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
+  })
+
+  it('answers from its other indexes when one has a type this site lacks', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    serveIndexedHub()
+    const hub = JSON.parse(files[JB2] as string)
+    hub.aggregateTextSearchAdapters.push({
+      type: 'AdapterOfAMissingPlugin',
+      assemblyNames: ['asmA'],
+    })
+    files[JB2] = JSON.stringify(hub)
+    const session = setup()
+    session.makeConnection(addJb2Hub(session))
+    await settled(session)
+
+    expect(await search(session, 'asmA')).toEqual({
+      hits: ['a'],
+      indexCount: 1,
+    })
   })
 })
 

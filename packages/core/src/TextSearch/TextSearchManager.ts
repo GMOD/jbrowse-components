@@ -8,6 +8,7 @@ import {
 } from '../configuration/index.ts'
 import { adapterConfigCacheKey } from '../data_adapters/dataAdapterCache.ts'
 import { checkAbortSignal, isAbortException } from '../util/aborting.ts'
+import { searchIndexKey } from '../util/expandLooseSearchIndex.ts'
 import { isObject } from '../util/objectUtils.ts'
 import {
   allSessionTracks,
@@ -25,6 +26,7 @@ import type {
   BaseTextSearchAdapter,
   BaseTextSearchArgs,
 } from '../data_adapters/BaseAdapter/index.ts'
+import type { TextSearchAdapterConfig } from '../util/expandLooseSearchIndex.ts'
 import type BaseResult from './BaseResults.ts'
 
 // A misconfigured or unreachable index (a 404 .ix, a names index given a local
@@ -131,15 +133,51 @@ export default class TextSearchManager {
     const matches = (names: string[] | undefined) =>
       !!wanted && !!names && canonical(names).includes(wanted)
     const session = rootModel?.session
+    // the config and each hub may name the same file
+    const aggregates = new Map<unknown, AnyConfigurationModel>()
+    for (const conf of [
+      ...this.getAdaptersWithAssembly(matches, aggregateTextSearchAdapters),
+      ...Object.values(session?.connectionTextSearchAdapters ?? {})
+        .flat()
+        .filter(
+          ({ assemblyNames }) =>
+            Array.isArray(assemblyNames) && matches(assemblyNames),
+        )
+        .flatMap(index => this.hydrateIndex(index) ?? []),
+    ]) {
+      const key = searchIndexKey(
+        isStateTreeNode(conf) ? getSnapshot(conf) : conf,
+      )
+      if (!aggregates.has(key)) {
+        aggregates.set(key, conf)
+      }
+    }
     return [
-      ...this.getAdaptersWithAssembly(matches, aggregateTextSearchAdapters).map(
-        conf => ({ conf }),
-      ),
+      ...[...aggregates.values()].map(conf => ({ conf })),
       ...this.getTrackAdaptersWithAssembly(
         matches,
         session ? allSessionTracks(session) : [],
       ),
     ]
+  }
+
+  // a hub's index is saved unvalidated, and one this JBrowse cannot build must
+  // not stop the others answering
+  private hydrateIndex(
+    index: TextSearchAdapterConfig,
+  ): AnyConfigurationModel | undefined {
+    const { pluginManager } = this
+    try {
+      const { configSchema } = pluginManager.getTextSearchAdapterType(
+        index.type,
+      )
+      return pluginManager.hydratedTrackConfig(configSchema, index, () =>
+        configSchema.create(index, { pluginManager }),
+      ) as AnyConfigurationModel
+    } catch (e) {
+      console.error(e)
+      return undefined
+    }
   }
 
   /** @deprecated `relevantIndexes` answers this */

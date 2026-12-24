@@ -13,7 +13,6 @@ import { resolveLocalConfig } from './localFiles.ts'
 
 import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 import type { BlobLocation } from '@jbrowse/core/util'
-import type { LooseSearchIndex } from '@jbrowse/core/util/expandLooseSearchIndex'
 import type { LooseTrackInput } from '@jbrowse/core/util/tracks'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
@@ -222,33 +221,4 @@ export function withHostOverrides<T>(
     host.map(idOf).filter(id => id !== undefined),
   )
   return [...hub.filter(entry => !hostIds.has(idOf(entry))), ...host]
-}
-
-/**
- * A search index is the trix file it reads, so a host's entry naming the same
- * file replaces the hub's, however each spells it: a hub's relative `.ix` is
- * resolved against its `baseUri`. An index with no trix file is only ever
- * itself.
- */
-export function searchIndexKey(entry: LooseSearchIndex) {
-  if (typeof entry === 'string') {
-    return entry
-  }
-  const { uri, baseUri, ixLocation } = entry as {
-    uri?: string
-    baseUri?: string
-    ixLocation?: { uri?: string; baseUri?: string; localPath?: string }
-  }
-  return ixLocation?.uri !== undefined
-    ? resolved(ixLocation.uri, ixLocation.baseUri)
-    : (ixLocation?.localPath ??
-        (uri !== undefined ? resolved(uri, baseUri) : entry))
-}
-
-function resolved(uri: string, baseUri?: string) {
-  try {
-    return baseUri ? new URL(uri, baseUri).href : uri
-  } catch {
-    return uri
-  }
 }

@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A hub is a saved pointer plus a refetched track list; the session saves only the hub tracks a user opened or edited, keeps that copy over the hub's current entry, and names a hub track by trackId alone, which can collide"
+summary: "A hub is a saved pointer plus a refetched track list; the session saves only the hub's search indexes and the tracks a user opened or edited, keeps that copy over the hub's current entry, and names a hub track by trackId alone, which can collide"
 ---
 
 # ADR-280: A hub is a pointer plus the tracks a user touched
@@ -42,6 +42,13 @@ answers.
   carries an edit (`captureConnectionTrack`, `pruneConnectionTrackConfig`).
   Its edits are a `trackConfigDeltas` delta over that copy, as ADR-158 has for
   a session track.
+
+- A JBrowse 2 hub's `aggregateTextSearchAdapters` for the genomes it loads are
+  saved in `connectionTextSearchAdapters`, keyed by `connectionId`: one small
+  object per index, beside the session assemblies they cover, so gene search
+  works while the hub is dormant. Each connect replaces them and
+  `teardownConnection` drops them. A hit names a hub track the dormant session
+  cannot resolve, so it navigates without opening that track.
 
 **Freshness: a touched track keeps its copy.** While the copy exists it wins
 over the hub's current entry, so an open or edited track shows the version it
