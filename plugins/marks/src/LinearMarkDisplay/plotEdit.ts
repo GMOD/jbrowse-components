@@ -312,22 +312,27 @@ function windowFrameOf(step: StepSnapshot): WindowFrame {
   return isWindowFrame(frame) ? frame : DEFAULT_WINDOW_FRAME
 }
 
-/**
- * A window's frame as its two boxes hold it: both ends as written, even where
- * the step cannot read them, since one end is typed before the other.
- */
-export function windowFrameEnds(step: StepSnapshot): WindowFrame {
-  const frame = step.type === 'window' ? step.frame : undefined
-  if (!Array.isArray(frame) || frame.length !== 2) {
-    return DEFAULT_WINDOW_FRAME
-  }
-  const [before = null, after = null] = frame
-  return [before, after]
+// The rows between a frame's end and its row, `|| 0` since -0 is not written.
+function rowsTo(offset: number | null, side: 'before' | 'after') {
+  return offset === null ? null : (side === 'before' ? -offset : offset) || 0
 }
 
 /**
- * A window with one end of its frame written: a row offset, negative for a row
- * before, or nothing for every row to the group's end.
+ * The rows before and after a window's row as its two boxes count them,
+ * negative where that end of the frame lies on the row's other side. Both as
+ * written, even where the step cannot read them, since one is typed before the
+ * other.
+ */
+export function windowRows(step: StepSnapshot): WindowFrame {
+  const frame = step.type === 'window' ? step.frame : undefined
+  const [first = null, last = null] =
+    Array.isArray(frame) && frame.length === 2 ? frame : DEFAULT_WINDOW_FRAME
+  return [rowsTo(first, 'before'), rowsTo(last, 'after')]
+}
+
+/**
+ * A window with the rows on one side of its frame written, as
+ * {@link windowRows} counts them, or nothing for every row to the group's end.
  */
 export function withWindowFrame(
   step: StepSnapshot,
@@ -337,12 +342,10 @@ export function withWindowFrame(
   if (step.type !== 'window') {
     return step
   }
-  const offset = text === '' ? null : Number(text)
-  const [before, after] = windowFrameEnds(step)
-  return {
-    ...step,
-    frame: side === 'before' ? [offset, after] : [before, offset],
-  }
+  const rows = text === '' ? null : Number(text)
+  const [before, after] = windowRows(step)
+  const [first, last] = side === 'before' ? [rows, after] : [before, rows]
+  return { ...step, frame: [rowsTo(first, 'before'), rowsTo(last, 'after')] }
 }
 
 export { AGGREGATE_OPS }

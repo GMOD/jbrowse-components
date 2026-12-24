@@ -919,7 +919,7 @@ describe("a mark's steps", () => {
       'window mean_score over rows -10 to 10',
     )
     fireEvent.change(screen.getByTestId('step-window-before'), {
-      target: { value: '-50' },
+      target: { value: '50' },
     })
     fireEvent.change(screen.getByTestId('step-window-after'), {
       target: { value: '' },
@@ -944,7 +944,7 @@ describe("a mark's steps", () => {
     )
   })
 
-  it('shows a frame ending before its row signed, and moves it a key at a time', async () => {
+  it('counts the rows after as negative where a frame ends before its row, and moves it a key at a time', async () => {
     const user = userEvent.setup()
     const window = {
       type: 'window',
@@ -956,13 +956,13 @@ describe("a mark's steps", () => {
     })
     const before = screen.getByTestId('step-window-before')
     const after = screen.getByTestId('step-window-after')
-    expect(before).toHaveValue('-10')
+    expect(before).toHaveValue('10')
     expect(after).toHaveValue('-1')
     // the frame is upside down until its other end follows
     await user.type(after, '5')
     expect(after).toHaveValue('-15')
     await user.clear(before)
-    await user.type(before, '-20')
+    await user.type(before, '20')
     expect(after).toHaveValue('-15')
     fireEvent.click(apply())
     expect(written.mock.calls[0]![0].marks[0].transform).toEqual([

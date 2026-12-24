@@ -9,7 +9,7 @@ import {
   AGGREGATE_OPS,
   STEP_PRESETS,
   stepSummary,
-  windowFrameEnds,
+  windowRows,
   withAggregateOp,
   withStepSlot,
   withWindowFrame,
@@ -51,16 +51,16 @@ const StepRow = observer(function StepRow({
     step.type === 'aggregate' || step.type === 'window'
       ? (step.ops?.[0] ?? { op: 'count' })
       : undefined
-  const frame = step.type === 'window' ? windowFrameEnds(step) : undefined
+  const rows = step.type === 'window' ? windowRows(step) : undefined
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      {frame
+      {rows
         ? (['before', 'after'] as const).map((side, end) => (
             <DraftNumberField
               key={side}
               size="small"
-              label={`${end === 0 ? 'from' : 'to'} row (empty: all ${side})`}
-              value={String(frame[end] ?? '')}
+              label={`rows ${side} (empty: all)`}
+              value={String(rows[end] ?? '')}
               onCommit={text => {
                 onChange(withWindowFrame(step, side, text))
               }}
