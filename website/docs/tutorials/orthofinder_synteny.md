@@ -105,9 +105,12 @@ awk -F'\t' -v OFS='\t' -v key=protein_id '
   $3 == "CDS" && match(";" $9, ";" key "=[^;]+") {
     n = length(key) + 2
     id = substr(";" $9, RSTART + n, RLENGTH - n)
+    # a protein on two sequences, such as X and Y, is placed on the first
+    if (!(id in chrom)) chrom[id] = $1
+    if ($1 != chrom[id]) next
     if (!(id in start) || $4 < start[id]) start[id] = $4
     if ($5 > end[id]) end[id] = $5
-    chrom[id] = $1; strand[id] = $7
+    strand[id] = $7
   }
   END { for (id in start) print chrom[id], start[id] - 1, end[id], id, 0, strand[id] }
 ' speciesA.gff3 | sort -k1,1 -k2,2n > speciesA.bed
@@ -338,6 +341,10 @@ awk -F'\t' '
   FNR == NR {
     if ($3 == "CDS") {
       id = attr("protein_id")
+      if (id == "") next
+      # a protein on two sequences, such as X and Y, counts once
+      if (!(id in seqid)) seqid[id] = $1
+      if ($1 != seqid[id]) next
       gene[id] = attr("locus_tag")
       if (gene[id] == "") gene[id] = attr("gene")
       len[id] += $5 - $4 + 1

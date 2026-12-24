@@ -30,6 +30,11 @@ check_wheat() {
 
 check_bed() {
   crucifer thaliana speciesA
+  # a gene on two sequences keeps its place on the first
+  awk -F'\t' -v OFS='\t' '$3 == "CDS" && /protein_id=NP_171609.1/ {
+    $1 = "NC_alt"; $4 = 1; $5 = 2000000; print }' speciesA.gff3 >extra
+  [ -s extra ]
+  cat extra >>speciesA.gff3
   run_fence 'key=protein_id'
   # AT1G01010's coding sequence
   grep -xP 'NC_003070.9\t3759\t5630\tNP_171609.1\t0\t\+' speciesA.bed
@@ -44,6 +49,13 @@ check_orthofinder() {
   crucifer thaliana thaliana &
   crucifer lyrata lyrata
   wait $!
+  # rows human's annotation has and these do not: a coding segment with no
+  # protein, and AT1G01020's shorter isoforms on a second sequence as well
+  printf 'NC_003070.9\tRefSeq\tCDS\t1000\t2900000\t.\t+\t0\tID=cds-segment\n' >extra
+  awk -F'\t' -v OFS='\t' '$3 == "CDS" && /locus_tag=AT1G01020/ && !/NP_001318899.1/ {
+    $1 = "NC_alt"; print }' thaliana.gff3 >>extra
+  [ "$(wc -l <extra)" -gt 5 ]
+  cat extra >>thaliana.gff3
   ncbi GCF_000001735.4_TAIR10.1 protein.faa >thaliana.faa
   ncbi GCF_000004255.2_v.1.0 protein.faa >lyrata.faa
   for name in thaliana lyrata; do
