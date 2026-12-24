@@ -18,6 +18,7 @@ import {
   listMemberBeyond,
   scaleMember,
 } from '../markEdit.ts'
+import DraftNumberField from './DraftNumberField.tsx'
 
 import type {
   DraftMark,
@@ -95,15 +96,24 @@ const MemberField = observer(function MemberField({
   type?: 'text' | 'number'
   onMember: (member: ScaleMember, value: string) => void
 }) {
-  return (
+  const props = {
+    label: MEMBER_LABELS[member] ?? member,
+    value: scaleMember(mark, channel, member),
+    slotProps: { htmlInput: { 'data-testid': `${member}-${channel}` } },
+  }
+  return type === 'number' ? (
+    <DraftNumberField
+      {...props}
+      onCommit={text => {
+        onMember(member, text)
+      }}
+    />
+  ) : (
     <TextField
-      type={type}
-      label={MEMBER_LABELS[member] ?? member}
-      value={scaleMember(mark, channel, member)}
+      {...props}
       onChange={event => {
         onMember(member, event.target.value)
       }}
-      slotProps={{ htmlInput: { 'data-testid': `${member}-${channel}` } }}
     />
   )
 })

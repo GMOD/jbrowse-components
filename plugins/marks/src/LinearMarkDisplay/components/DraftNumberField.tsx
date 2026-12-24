@@ -1,15 +1,9 @@
-import { useState } from 'react'
-
 import { TextField } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import type { TextFieldProps } from '@mui/material'
+import { draftValue, useDraftText } from './useDraftText.ts'
 
-function valueOf(text: string) {
-  const trimmed = text.trim()
-  const n = Number(trimmed)
-  return trimmed === '' ? undefined : Number.isFinite(n) ? n : trimmed
-}
+import type { TextFieldProps } from '@mui/material'
 
 /**
  * A number the plot holds, typed as text: the field keeps what is typed, so
@@ -26,16 +20,9 @@ const DraftNumberField = observer(function DraftNumberField({
   words?: readonly string[]
   onCommit: (text: string) => void
 }) {
-  const [text, setText] = useState(value)
-  const [held, setHeld] = useState(value)
-  if (value !== held) {
-    setHeld(value)
-    if (valueOf(text) !== valueOf(value)) {
-      setText(value)
-    }
-  }
+  const [text, setText] = useDraftText(value)
   const accepted = (next: string) =>
-    words.includes(next) || typeof valueOf(next) !== 'string'
+    words.includes(next) || typeof draftValue(next) !== 'string'
   return (
     <TextField
       {...rest}

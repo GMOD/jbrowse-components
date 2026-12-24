@@ -306,17 +306,30 @@ export function withAggregateOp(
   }
 }
 
-/** A window's frame as the step reads it: the one written, else the default. */
-export function windowFrameOf(
-  step: StepSnapshot,
-): [number | null, number | null] {
+type WindowFrame = readonly [number | null, number | null]
+
+// A window's frame as the step reads it: the one written, else the default.
+function windowFrameOf(step: StepSnapshot): WindowFrame {
   const frame = step.type === 'window' ? step.frame : undefined
-  return isWindowFrame(frame) ? frame : [...DEFAULT_WINDOW_FRAME]
+  return isWindowFrame(frame) ? frame : DEFAULT_WINDOW_FRAME
 }
 
 /**
- * A window with the rows on one side of its frame written: a count, either
- * side spelled positive, or nothing for every row to the group's end.
+ * A window's frame as its two boxes hold it: both ends as written, even where
+ * the step cannot read them, since one end is typed before the other.
+ */
+export function windowFrameEnds(step: StepSnapshot): WindowFrame {
+  const frame = step.type === 'window' ? step.frame : undefined
+  if (!Array.isArray(frame) || frame.length !== 2) {
+    return DEFAULT_WINDOW_FRAME
+  }
+  const [before = null, after = null] = frame
+  return [before, after]
+}
+
+/**
+ * A window with one end of its frame written: a row offset, negative for a row
+ * before, or nothing for every row to the group's end.
  */
 export function withWindowFrame(
   step: StepSnapshot,
@@ -326,17 +339,11 @@ export function withWindowFrame(
   if (step.type !== 'window') {
     return step
   }
-  const rows = text.trim() === '' ? null : Math.abs(Number(text))
-  if (Number.isNaN(rows)) {
-    return step
-  }
-  const [before, after] = windowFrameOf(step)
+  const offset = text === '' ? null : Number(text)
+  const [before, after] = windowFrameEnds(step)
   return {
     ...step,
-    frame:
-      side === 'before'
-        ? [rows === null ? null : -rows, after]
-        : [before, rows],
+    frame: side === 'before' ? [offset, after] : [before, offset],
   }
 }
 

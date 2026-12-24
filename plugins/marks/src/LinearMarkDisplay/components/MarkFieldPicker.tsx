@@ -3,6 +3,7 @@ import { observer } from 'mobx-react'
 
 import { BEYOND_CONTROL } from '../markEdit.ts'
 import { MarkSlotProblems } from './MarkProblems.tsx'
+import { useDraftText } from './useDraftText.ts'
 
 import type { ChannelEdit, EditChannel } from '../markEdit.ts'
 import type { MarkProblem } from '../markProblems.ts'
@@ -37,6 +38,7 @@ const MarkFieldPicker = observer(function MarkFieldPicker({
   const options = [...fields.numeric, ...fields.categorical].sort((a, b) =>
     a.localeCompare(b),
   )
+  const [text, setText] = useDraftText(edit.beyond ? '' : edit.value)
   return (
     <>
       <Autocomplete
@@ -53,8 +55,9 @@ const MarkFieldPicker = observer(function MarkFieldPicker({
           }
         }}
         options={options}
-        inputValue={edit.beyond ? '' : edit.value}
+        inputValue={text}
         onInputChange={(_event, next) => {
+          setText(next)
           onChange(next)
         }}
         renderInput={({ slotProps, ...params }) => (

@@ -605,6 +605,35 @@ describe('a scale beside its field', () => {
     )
   })
 
+  it.each(['domainMin', 'domainMid', 'domainQuantile'])(
+    'takes a decimal %s a key at a time',
+    async member => {
+      const user = userEvent.setup()
+      const { apply, written } = setup(RAMP)
+      const input = screen.getByTestId(`${member}-color`)
+      await user.type(input, '0.05')
+      expect(input).toHaveValue('0.05')
+      fireEvent.click(apply())
+      expect(
+        written.mock.calls[0]![0].marks[0].encoding.color.scale[member],
+      ).toBe(0.05)
+    },
+  )
+
+  it.each([
+    ['point', 'size'],
+    ['line', 'strokeWidth'],
+  ])('takes a decimal px for a %s %s a key at a time', async (mark, name) => {
+    const user = userEvent.setup()
+    const { channel, apply, written } = setup({
+      marks: [{ mark, encoding: { y: 'score' } }],
+    })
+    await user.type(channel(name), '1.5')
+    expect(channel(name)).toHaveValue('1.5')
+    fireEvent.click(apply())
+    expect(written.mock.calls[0]![0].marks[0].encoding[name]).toBe(1.5)
+  })
+
   it("holds a color's commas inside its parentheses", () => {
     const { apply, written } = setup({
       marks: [
@@ -872,7 +901,7 @@ describe("a mark's steps", () => {
       'window mean_score over rows -10 to 10',
     )
     fireEvent.change(screen.getByTestId('step-window-before'), {
-      target: { value: '50' },
+      target: { value: '-50' },
     })
     fireEvent.change(screen.getByTestId('step-window-after'), {
       target: { value: '' },
@@ -895,6 +924,32 @@ describe("a mark's steps", () => {
         ],
       }),
     )
+  })
+
+  it('shows a frame ending before its row signed, and moves it a key at a time', async () => {
+    const user = userEvent.setup()
+    const window = {
+      type: 'window',
+      frame: [-10, -1],
+      ops: [{ op: 'mean', field: 'score' }],
+    }
+    const { apply, written } = setup({
+      marks: [{ mark: 'line', encoding: { y: 'score' }, transform: [window] }],
+    })
+    const before = screen.getByTestId('step-window-before')
+    const after = screen.getByTestId('step-window-after')
+    expect(before).toHaveValue('-10')
+    expect(after).toHaveValue('-1')
+    // the frame is upside down until its other end follows
+    await user.type(after, '5')
+    expect(after).toHaveValue('-15')
+    await user.clear(before)
+    await user.type(before, '-20')
+    expect(after).toHaveValue('-15')
+    fireEvent.click(apply())
+    expect(written.mock.calls[0]![0].marks[0].transform).toEqual([
+      { ...window, frame: [-20, -15] },
+    ])
   })
 
   it('adds a moving average to a bar without an interpolate it would not read', () => {
