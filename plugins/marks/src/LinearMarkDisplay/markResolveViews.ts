@@ -116,6 +116,8 @@ type MarkViewFrame = Pick<
   | 'initialized'
   | 'bpPerPx'
   | 'offsetPx'
+  | 'coarseBpPerPx'
+  | 'coarseOffsetPx'
   | 'displayedRegions'
   | 'settledDynamicBlocks'
   | 'displayedRegionOffsetsPx'
@@ -856,51 +858,32 @@ function plotStateOf(
 
 /** The key and the color scales. */
 export function markKeyViews(self: MarkDomainHost) {
-  // Where a link's feet stand once a pan settles, so the key reads no frame.
-  const settled = stableIdentityComputed(() => {
+  // The links' plot where the view last settled, so the key reads no frame.
+  const settledLinkPlot = computed(() => {
     const { host } = self
-    const blocks = host.initialized ? host.settledDynamicBlocks : []
-    const first = blocks[0]
-    const last = blocks.at(-1)
-    if (!first || !last) {
-      return undefined
-    }
-    const bpPerPx = (first.end - first.start) / first.widthPx
-    return {
-      bpPerPx,
-      linkRegions: viewRegionTable({
-        displayedRegions: host.displayedRegions,
-        displayedRegionOffsetsPx: host.displayedRegionOffsetsPx,
-        bpPerPx,
-        offsetPx: first.offsetPx,
-      }),
-      shownPx: last.offsetPx + last.widthPx - first.offsetPx,
-    }
-  })
-  const linkPlot = computed(() => {
-    const at = self.hasLinkMark ? settled.get() : undefined
-    return (
-      at && {
-        shownPx: at.shownPx,
-        state: plotStateOf(self, {
-          bpPerPx: at.bpPerPx,
-          linkRegions: at.linkRegions,
+    return self.hasLinkMark && host.initialized
+      ? plotStateOf(self, {
+          bpPerPx: host.coarseBpPerPx,
+          linkRegions: viewRegionTable({
+            displayedRegions: host.displayedRegions,
+            displayedRegionOffsetsPx: host.displayedRegionOffsetsPx,
+            bpPerPx: host.coarseBpPerPx,
+            offsetPx: host.coarseOffsetPx,
+          }),
           colorScales: [],
           scrollTop: 0,
-        }),
-      }
-    )
+        })
+      : undefined
   })
   const linksOnScreen: LinksOnScreen = (region, regionIndex, i) => {
-    const plot = linkPlot.get()
+    const plot = settledLinkPlot.get()
     const links = linkChannelsOf(region, i)
     return plot && links
       ? linksOnCanvas(
           links,
-          canvasWideBlock(regionIndex, plot.state.canvasWidth),
-          plot.state,
-          linkParamsOf(self.markEntries[i]!, i, plot.state, region),
-          plot.shownPx,
+          canvasWideBlock(regionIndex, plot.canvasWidth),
+          plot,
+          linkParamsOf(self.markEntries[i]!, i, plot, region),
         )
       : () => false
   }
@@ -1038,7 +1021,8 @@ export function markScaleViews(self: MarkSidebarHost) {
         rowCount > 1 || self.drawnRowStep !== FIT_ROWS
           ? {
               height: rowHeight,
-              offset: pointInset,
+              // held as the marks hold it, so no row's axis turns over
+              offset: Math.min(pointInset, rowHeight / 2),
               // a `row` field may hold any number, and rows this many under a
               // pixel each have nothing to rule
               bandTops:

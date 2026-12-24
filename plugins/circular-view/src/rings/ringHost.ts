@@ -407,6 +407,8 @@ export const RingHost = types
   .volatile(() => ({
     view: undefined as unknown as RingHostView,
     coarseBpPerPx: 1,
+    // the strip never scrolls
+    coarseOffsetPx: 0,
     coarseDynamicBlocks: [] as ContentBlock[],
     passes: [] as RingPassModel[],
     stripElements: observable.map<string, HTMLElement>(),

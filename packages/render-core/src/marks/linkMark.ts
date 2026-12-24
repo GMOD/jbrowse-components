@@ -524,13 +524,12 @@ function riseAt(g: LinkFrame, x: number) {
   return g.ry * Math.sqrt(Math.max(1 - (inward / g.rx - 1) ** 2, 0))
 }
 
-// Whether the placed instance inks the canvas between 0 and `toPx`: a far
-// circle by its two legs, and a curve with neither foot there by what of it has
-// not risen off the canvas.
-function inksTo(g: LinkFrame, toPx: number, canvasHeight: number) {
+// Whether the placed instance inks the canvas: a far circle by its two legs,
+// and a curve with neither foot there by what of it has not risen off it.
+function inksCanvas(g: LinkFrame, { canvasWidth, canvasHeight }: MarkFrame) {
   const pad = g.strokePx / 2
   const meets = (a: number, b: number) =>
-    Math.max(a, b) + pad >= 0 && Math.min(a, b) - pad <= toPx
+    Math.max(a, b) + pad >= 0 && Math.min(a, b) - pad <= canvasWidth
   if (footSegments(g).some(({ from, to }) => meets(from, to))) {
     return true
   }
@@ -543,35 +542,34 @@ function inksTo(g: LinkFrame, toPx: number, canvasHeight: number) {
   if (g.kind === KIND_LINE) {
     return meets(lineStart(g), lineStart(g) + g.rx)
   }
-  if (g.kind === KIND_ELLIPSE && left < 0 && right > toPx) {
+  if (g.kind === KIND_ELLIPSE && left < 0 && right > canvasWidth) {
     const room = g.reverse ? canvasHeight - g.baseY : g.baseY
-    return Math.min(riseAt(g, 0), riseAt(g, toPx)) - pad <= room
+    return Math.min(riseAt(g, 0), riseAt(g, canvasWidth)) - pad <= room
   }
   return g.kind !== KIND_NONE && meets(left, right)
 }
 
 /**
- * Which instances put ink on the canvas left of `toPx`, as the painter places
- * them: a curve over it with both feet off it included, and a far pair whose
- * legs both stand off it left out.
+ * Which instances put ink on the canvas, as the painter places them: a curve
+ * over it with both feet off it included, and a far pair whose legs both stand
+ * off it left out.
  */
 export function linksOnCanvas(
   c: LinkChannels,
   block: RenderBlock,
   frame: MarkFrame,
   params: LinkParams,
-  toPx = frame.canvasWidth,
 ): (i: number) => boolean {
   if (!paintsOwnRegion(block, frame, params)) {
     return () => false
   }
   const g = linkFrame(block, frame, params)
   return i => {
-    if (!reachesX(c, g, i, 0, toPx)) {
+    if (!reachesX(c, g, i, 0, frame.canvasWidth)) {
       return false
     }
     placeLink(c, g, i)
-    return inksTo(g, toPx, frame.canvasHeight)
+    return inksCanvas(g, frame)
   }
 }
 

@@ -3524,6 +3524,20 @@ test('an arc over the screen from one region keys, and a far one there does not'
   expect(hovered()).toEqual(['red'])
 })
 
+test('a link keys by a leg drawn in the margin past the regions', () => {
+  const { view, key, hovered } = classedLinks(
+    [{ ...REGION, start: 4000 }],
+    [
+      { x: 3950, x2: 9500, cls: 'red' },
+      { x: 4100, x2: 4200, cls: 'green' },
+    ],
+  )
+  view.setNewView(1, -1000)
+  expect(view.offsetPx).toBeLessThan(-50)
+  expect(hovered()).toContain('red')
+  expect(key()).toEqual(hovered())
+})
+
 test("a pan's frames rebuild no key over a link", () => {
   const { display, view } = classedLinks(
     [REGION],

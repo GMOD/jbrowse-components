@@ -56,19 +56,21 @@ rects in every copy and links in the first (`linkOwners.ts`). Each foot now
 joins the nearest place its mate is shown, its own region before any other:
 
 - **A region that holds a record by its far foot alone turns the record** to
-  stand on that foot, where another region shows the near one
-  (`withMateRegions`). A deletion fetched into the region its end is in then
-  answers as the second record of a breakend pair does, and which foot the
-  record starts at decides nothing.
-- **A copy whose near foot no region shows** would rise from off its region's
-  edge, so it draws once, from the lowest region, and only where no other copy
-  of the curve draws.
+  stand on that foot (`withMateRegions`). A deletion fetched into the region its
+  end is in then answers as the second record of a breakend pair does, whether
+  or not a region shows its start.
+- **A copy whose region holds neither foot** draws once, from the lowest region,
+  and only where no other copy of the curve draws.
 - **A pair written as one record at one foot** draws from the places that foot is
   shown. The mate's contig fetches no record to draw a second curve from.
 
-Two regions sharing no base draw what they drew before. Owning 100,000 links on
-ada went from 105 to 114 ms on one contig and from 116 to 145 ms on one cut into
-24 regions, once per fetch.
+Regions sharing no base draw as many curves as before, and a turned record
+changes two things there. A foot no region shows runs off the edge of the region
+holding the other foot, where it ran off the lowest region the record was fetched
+into. And a link from one region to another with a `y` counts in the domain
+wherever either foot is on screen, where only the foot the record starts at did.
+Owning 100,000 links on ada went from 105 to 114 ms on one contig and from 116 to
+145 ms on one cut into 24 regions, once per fetch.
 
 ## Rejected alternatives
 

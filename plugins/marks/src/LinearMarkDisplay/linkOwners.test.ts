@@ -393,15 +393,29 @@ test('a contig shown on both sides of its mate draws from both', () => {
   ).toEqual(['0:100 1:900', '1:900 2:100'])
 })
 
-test("a record whose near foot no region shows adds no second curve from off a region's edge", () => {
+test('a stretch shown twice draws a link running off either side of it in both', () => {
   const half: Stretch[] = [
     ['ctgA', 500, 1000],
     ['ctgA', 500, 1000],
   ]
-  expect(curvesOver(half, [['ctgA', 100, 'ctgA', 700]])).toEqual([
-    '0:100 0:700',
-  ])
-  // over three regions the middle one's copy holds neither foot
+  for (const records of ['one', 'both'] as const) {
+    const at = (x: number, x2: number) =>
+      curvesOver(half, [['ctgA', x, 'ctgA', x2]], records)
+    expect(at(100, 700)).toEqual(['0:100 0:700', '1:100 1:700'])
+    expect(at(700, 1400)).toEqual(['0:1400 0:700', '1:1400 1:700'])
+  }
+})
+
+test('a copy whose region holds neither foot draws only where no other does', () => {
+  expect(
+    curvesOver(
+      [
+        ['ctgA', 500, 1000],
+        ['ctgA', 500, 1000],
+      ],
+      [['ctgA', 100, 'ctgA', 1400]],
+    ),
+  ).toEqual(['0:100 0:1400'])
   expect(
     curvesOver(
       [

@@ -66,10 +66,9 @@ function regionHolding(
  * block's own region when the foot is on its contig past its edge, else none.
  * Beside it, `x2CanonicalRefNames`, each far refName as a displayed region
  * names it, the block's own assembly's first, else read through the block's
- * own assembly. A record the block holds by its far foot alone, its near one
- * shown in another region, is turned to stand on the foot the block holds.
- * Once per fetch or region change, so a pan places through the shader's table
- * alone.
+ * own assembly. A record the block holds by its far foot alone is turned to
+ * stand on that foot, so it places as a pair's second record would. Once per
+ * fetch or region change, so a pan places through the shader's table alone.
  */
 export function withMateRegions(
   data: MarkRegionData,
@@ -117,13 +116,13 @@ export function withMateRegions(
         const far = layer.x2[i]!
         const onRef = candidates[x2Ref[i]!] ?? []
         const holder = regionHolding(onRef, far, ownIndex)
-        const region = holder ?? onRef.find(r => r.index === ownIndex)
-        const nearElsewhere =
+        const turns =
           own && holder === own && (near < own.start || near >= own.end)
-            ? regionHolding(onOwnRef, near, ownIndex)
-            : undefined
-        x2Region[i] = (nearElsewhere ?? region)?.index ?? LINK_NO_REGION
-        if (nearElsewhere) {
+        const region = turns
+          ? (regionHolding(onOwnRef, near, ownIndex) ?? own)
+          : (holder ?? onRef.find(r => r.index === ownIndex))
+        x2Region[i] = region?.index ?? LINK_NO_REGION
+        if (turns) {
           turned ??= {
             x: layer.x.slice(),
             x2: layer.x2.slice(),
@@ -190,7 +189,7 @@ function linkKeys(
 }
 
 // The two regions a copy's feet stand in, one number whichever foot is its
-// near one, or OFF_REGION where its own region does not hold the near foot.
+// near one, or OFF_REGION where its own region holds neither foot.
 // Beside the feet's key the pair is enough: a foot stands in its mate's region
 // wherever that holds it, so no two copies hold the pair crosswise.
 const OFF_REGION = -1
@@ -221,13 +220,12 @@ interface DrawnCopy {
  * pair whose two ends both have records, one record fetched into two regions,
  * or a stretch the view shows twice. Of the copies whose feet stand in the
  * same two regions the lowest region's first draws, and the rest are set to
- * {@link LINK_ELSEWHERE}. A copy whose near foot its own region does not hold,
- * which would rise from off that region's edge, draws only where no other copy
- * does, from the lowest region. The feet read through the assembly's
- * aliases, so a pair whose ALT spells its own CHROM another way, which the
- * worker's mate step cannot fold, folds here inside one region as it does
- * across two. A region whose hidden set did not move keeps its payload, so a
- * fetch elsewhere uploads nothing here.
+ * {@link LINK_ELSEWHERE}. A copy whose own region holds neither foot draws
+ * only where no other copy does, from the lowest region. The feet read through
+ * the assembly's aliases, so a pair whose ALT spells its own CHROM another way,
+ * which the worker's mate step cannot fold, folds here inside one region as it
+ * does across two. A region whose hidden set did not move keeps its payload, so
+ * a fetch elsewhere uploads nothing here.
  */
 export function createLinkOwners() {
   const cache = new Map<
