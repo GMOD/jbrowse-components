@@ -2,7 +2,7 @@ import { lazy } from 'react'
 
 import { ConfigurationReference, setConf } from '@jbrowse/core/configuration'
 import { featureDefaultColor } from '@jbrowse/core/ui/palette'
-import { getDialogHost, getSession } from '@jbrowse/core/util'
+import { getDialogHost, getSession, isInSession } from '@jbrowse/core/util'
 import { STRAND_FIELD } from '@jbrowse/core/util/categoricalField'
 import { IDENTITY_SCALE } from '@jbrowse/core/util/colorScale'
 import { mergeGroupByCandidates } from '@jbrowse/core/util/groupByCandidates'
@@ -271,7 +271,11 @@ export function stateModelFactory(
         addDisposer(
           self,
           autorun(() => {
-            if (!self.rowsFieldAsked && self.featuresCarryRowsField === false) {
+            if (
+              !self.rowsFieldAsked &&
+              self.featuresCarryRowsField === false &&
+              isInSession(self)
+            ) {
               self.setRowsFieldAsked()
               self.askRowsField()
             }

@@ -1,3 +1,5 @@
+import { suppressTeardownNoise } from '@jbrowse/display-test-utils'
+import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { fireEvent, waitFor } from '@testing-library/react'
 
 import {
@@ -18,6 +20,9 @@ setup()
 beforeEach(() => {
   doBeforeEach()
 })
+
+// undo destroys a track or a display in place (ADR-069)
+suppressTeardownNoise()
 
 const delay = { timeout: 40000 }
 
@@ -53,6 +58,23 @@ function slowDown({ session }: Opened, method: string) {
 
 function historyOf({ rootModel }: Opened) {
   return (rootModel as WebRootModel).history
+}
+
+// The session is what the history holds there, still so once an answer to the
+// undo would have been recorded, and redo is in reach.
+async function landsOn(opened: Opened, index: number) {
+  const history = historyOf(opened)
+  await sleep(RECORDED_MS)
+  expect(history.undoIdx).toBe(index)
+  expect(history.canRedo).toBe(true)
+  const state = history.history[index] as object
+  expect({
+    ...getSnapshot<object>(opened.session),
+    focusedViewId: undefined,
+  }).toEqual({
+    ...state,
+    focusedViewId: undefined,
+  })
 }
 
 test('the index SNP a Manhattan plot picks is part of the step that opened it', async () => {
@@ -93,6 +115,10 @@ test('the index SNP a Manhattan plot picks is part of the step that opened it', 
 
   expect(history.undoIdx).toBe(before + 1)
   expect(JSON.stringify(history.history.at(-1))).toContain('indexSnp')
+
+  history.undo()
+  await landsOn(opened, before)
+  expect(view.tracks).toHaveLength(0)
 }, 60000)
 
 test('the plot a mark display picks is part of the step that switched to it', async () => {
@@ -120,6 +146,67 @@ test('the plot a mark display picks is part of the step that switched to it', as
 
   expect(history.undoIdx).toBe(before + 1)
   expect(JSON.stringify(history.history.at(-1))).toContain('"marks":[{')
+
+  history.undo()
+  await landsOn(opened, before)
+  expect(view.tracks[0]).toBe(track)
+  expect(track.activeDisplay.type).toBe('LinearBasicDisplay')
+}, 60000)
+
+test('undo of opening a view drops the plot its mark display picked, and keeps redo', async () => {
+  const opened = await createView(volvoxConfigWithTracks(['bedtabix_genes']))
+  const { session } = opened
+  const history = historyOf(opened)
+  await sleep(RECORDED_MS)
+  const before = history.undoIdx
+  const second = await session.launchView('LinearGenomeView', {
+    assembly: 'volvox',
+    loc: 'ctgA:1..8000',
+    tracks: [{ trackId: 'bedtabix_genes', type: 'LinearMarkDisplay' }],
+  })
+  await waitFor(() => {
+    const display = second.tracks[0]?.displays[0] as
+      | LinearMarkDisplayModel
+      | undefined
+    expect(display?.conf.marks).toHaveLength(1)
+  }, delay)
+  await sleep(RECORDED_MS)
+  expect(history.undoIdx).toBe(before + 1)
+
+  history.undo()
+  await landsOn(opened, before)
+  expect(session.views).toHaveLength(1)
+}, 60000)
+
+test('undo of opening a view asks nothing for a display it takes out', async () => {
+  const opened = await createView(volvoxConfigWithTracks(['arc_test']))
+  const { session } = opened
+  const history = historyOf(opened)
+  await sleep(RECORDED_MS)
+  const before = history.undoIdx
+  const second = await session.launchView('LinearGenomeView', {
+    assembly: 'volvox',
+    loc: 'ctgA:1..8000',
+    tracks: [
+      {
+        trackId: 'arc_test',
+        type: 'LinearMultiRowFeatureDisplay',
+        rows: { field: 'name' },
+      },
+    ],
+  })
+  await waitFor(() => {
+    const display = second.tracks[0]?.displays[0] as
+      | { featuresCarryRowsField?: boolean }
+      | undefined
+    expect(display?.featuresCarryRowsField).toBe(true)
+  }, delay)
+  await sleep(RECORDED_MS)
+  expect(history.undoIdx).toBe(before + 1)
+
+  history.undo()
+  await landsOn(opened, before)
+  expect(session.queueOfDialogs).toHaveLength(0)
 }, 60000)
 
 test('undo of a pan made before the features decided a plot keeps the plot', async () => {

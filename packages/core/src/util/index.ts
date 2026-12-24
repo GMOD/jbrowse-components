@@ -381,6 +381,7 @@ export {
   getPaletteHost,
   getRpcHost,
   getSessionServices,
+  isInSession,
 } from './sessionServices.ts'
 
 /**

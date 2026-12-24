@@ -42,6 +42,8 @@ export function captureTeardownNoise() {
         // reads again, which is what happens when the same action also unmounts
         // the component that would have read it.
         text.includes('[findParentThat] node has no parent') ||
+        // the same from a display's one-step read of its track
+        text.includes('parentTrack accessed with no parent') ||
         // #5618's throw, out of createObservableInstance on a child node that was
         // never materialized
         text.includes('initializing phase')

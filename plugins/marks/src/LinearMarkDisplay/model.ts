@@ -47,7 +47,6 @@ import { TEXT_BASELINE_RATIO } from '@jbrowse/display-ui'
 import {
   addDisposer,
   findParent,
-  getRoot,
   isAlive,
   types,
 } from '@jbrowse/mobx-state-tree'
@@ -1506,7 +1505,7 @@ export function stateModelFactory(
           }
           const plot = defaultPlot(fields)
           if (plot) {
-            amendStep(getRoot(self), () => {
+            amendStep(self, () => {
               self.applyDefaultPlot(plot)
             })
           } else {

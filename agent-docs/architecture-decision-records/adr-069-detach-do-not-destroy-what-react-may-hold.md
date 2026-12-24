@@ -39,6 +39,11 @@ task** (`scheduleDetachedDestroy`).
   views out (`takeOutViewsMissingFrom`, duck-typed), inside the
   `skipNextUndoState` bracket.
 - **The rule stops at the view.** Tracks and displays are destroyed in place.
+- **A display in a detached view sees the settings undo put back**, and its
+  autoruns run once more before the destroy, so what a display writes or asks by
+  itself checks `isInSession` first (`amendStep` does). Without that, undoing the
+  opening of a view on a Marks display wrote its plot back as a new step, and
+  Redo was gone; on a multi-row display it opened a dialog over a dead model.
 - **A React subtree over a display is keyed on `display.id`.**
 - **`takeOut` empties every widget reference into the detached view**, by
   containment (`isWithin`) rather than view id, and over every widget rather
@@ -60,7 +65,15 @@ task** (`scheduleDetachedDestroy`).
 - **A longer deferral, for quiet.** 48 dead reads at 0 ms and 49 at 5 s.
 - **Detach a track or a display too.** A detached node is a live root, and a
   display reads through `getContainingView`, which throws when the walk finds no
-  view. It turns the warning into the throw this rule prevents.
+  view. It turns the warning into the throw this rule prevents. Built in December
+  2026 for undo and redo alone, it quieted a track's opening and a display switch,
+  up to 9 warnings each, and cost more: a display outlived the config undo took
+  back, so undoing an added track threw 9 to 15 uncaught errors, a multi-row
+  display opened its dialog on a dead model, and a widget pointing into the track
+  came back in front of the one the user had open.
+- **`untracked` around `cachedParent`'s `isAlive`**, so that a dying track stales
+  nothing. It leaves up to 8 warnings for a display switch, whose settings change
+  in the same action.
 - **Guard the getters with `isAlive`.** A model defending itself against its own
   death is a band-aid, and the next getter along has the same exposure.
 - **Cancel every fetch under a view on detach.** It moves teardown work back

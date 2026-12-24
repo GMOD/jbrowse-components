@@ -1,7 +1,7 @@
 import { ConfigurationReference, setConf } from '@jbrowse/core/configuration'
 import { amendStep } from '@jbrowse/core/util/TimeTraveller'
 import { parseChrBp } from '@jbrowse/ld-core'
-import { getRoot, getSnapshot, types } from '@jbrowse/mobx-state-tree'
+import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { stateModelFactory as markStateModelFactory } from '@jbrowse/plugin-marks/LinearMarkDisplay/stateModel'
 import { namedAutorun } from '@jbrowse/render-core/namedReactions'
 
@@ -422,7 +422,7 @@ export function stateModelFactory(
           () => {
             const top = self.settledTopSnp
             if (self.indexPending && top !== undefined) {
-              amendStep(getRoot(self), () => {
+              amendStep(self, () => {
                 self.setIndexSnp(top)
               })
             }

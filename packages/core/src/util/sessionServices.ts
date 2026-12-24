@@ -1,4 +1,4 @@
-import { getParent, hasParent } from '@jbrowse/mobx-state-tree'
+import { findParent, getParent, hasParent } from '@jbrowse/mobx-state-tree'
 
 import { cachedParent, findParentThatIs } from './parentWalk.ts'
 import { isProblemHost, isSessionServices } from './types/services.ts'
@@ -35,6 +35,16 @@ export function getSessionServices(node: IAnyStateTreeNode): SessionServices {
     () => findParentThatIs(node, isSessionServices),
     'no session model found!',
   )
+}
+
+/**
+ * Whether `node` still stands in a session. A display in a view undo or a close
+ * has taken out lives on for a task (ADR-069) and sees the settings undo put
+ * back, while the accessors here answer it from their caches, so what a display
+ * does by itself asks this first.
+ */
+export function isInSession(node: IAnyStateTreeNode) {
+  return findParent(node, isSessionServices) !== undefined
 }
 
 /**
