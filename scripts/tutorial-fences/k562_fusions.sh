@@ -26,12 +26,14 @@ check_depmap() {
 check_lift() {
   cp "$REPO/scripts/lift_bnd_vcf.py" .
   curl -fsSL --retry 5 "$ENCODE/ENCFF863MPP/@@download/ENCFF863MPP.vcf.gz" -o calls.hg19.vcf.gz
-  curl -fsSO https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz
+  # UCSC's European mirror when the main host is unreachable, as the build script does
+  curl -fsSO --connect-timeout 20 --retry 0 https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz ||
+    curl -fsSO https://hgdownload-euro.soe.ucsc.edu/gbdb/hg19/liftOver/hg19ToHg38.over.chain.gz
   run_fence 'python3 lift_bnd_vcf.py calls.hg19.vcf.gz'
   curl -fsS "$DEMO/K562.10x-large-sv.vcf.gz" -o published.vcf.gz
-  cmp <(zcat published.vcf.gz) <(zcat calls.hg38.vcf.gz)
+  cmp <(zcat published.vcf.gz) <(zcat K562.10x-large-sv.vcf.gz)
   # the break in BCR, whose partner in ABL1 is on hg38 as well
-  tabix calls.hg38.vcf.gz chr22:23200000-23400000 | tee bcr
+  tabix K562.10x-large-sv.vcf.gz chr22:23200000-23400000 | tee bcr
   [ "$(cut -f5 bcr | grep -cE 'chr9:1307[0-9]{5}[^0-9]')" = 1 ]
 }
 

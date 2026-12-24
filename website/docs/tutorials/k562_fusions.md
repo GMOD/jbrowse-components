@@ -14,12 +14,12 @@ different coordinates. In the K562 leukemia cell line we check the calls against
 long RNA reads, and then find the DNA breaks behind _BCR_-_ABL1_, the fusion
 that drives the disease.
 
-<Figure caption="The fusion calls, the DNA breakpoints and the copy number from ABL1 to past NUP214. Shaded bands mark the two breaks, where the copy number steps up and back down." src="/img/cancer_sv/k562_amplicon_dna.png" />
+<Figure caption="The fusion calls, the DNA breakpoints and the copy number from ABL1 to past NUP214. Shaded bands mark the three DNA breaks. The copy number steps up at the first and back down at the last." src="/img/cancer_sv/k562_amplicon_dna.png" />
 
 ## Prerequisites
 
 - a JBrowse to open them in: [Desktop](/docs/quickstart_desktop) takes a local
-  file by path, [Web](/docs/quickstart_web) through **Add track**
+  file by path, [Web](/docs/quickstart_web) through **File → Open track...**
 - [](/docs/cli)
 - [samtools](http://www.htslib.org/), to sort and merge the four Iso-Seq runs
 - `bedGraphToBigWig` and `liftOver`, both from the
@@ -64,14 +64,17 @@ itself, so run it first, or swap in your own long RNA reads, as _Load hg38 and
 the merged Iso-Seq reads_ shows; `depmap_to_jbrowse.py` takes any DepMap
 cell-line ID.
 
+The four BAMs total 5.2 GB. The commands below call them `run1.bam` to
+`run4.bam`, and call `ENCFF863MPP.vcf.gz` `calls.hg19.vcf.gz`.
+
 | What it is                                                                                             | File                                                                                                          |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | K562 PacBio Iso-Seq, ENCODE `ENCFF433YKW`                                                              | [ENCFF433YKW.bam](https://www.encodeproject.org/files/ENCFF433YKW/@@download/ENCFF433YKW.bam)                 |
 | K562 PacBio Iso-Seq, ENCODE `ENCFF092NLB`                                                              | [ENCFF092NLB.bam](https://www.encodeproject.org/files/ENCFF092NLB/@@download/ENCFF092NLB.bam)                 |
 | K562 PacBio Iso-Seq, ENCODE `ENCFF515YRZ`                                                              | [ENCFF515YRZ.bam](https://www.encodeproject.org/files/ENCFF515YRZ/@@download/ENCFF515YRZ.bam)                 |
 | K562 PacBio Iso-Seq, ENCODE `ENCFF475XQX`                                                              | [ENCFF475XQX.bam](https://www.encodeproject.org/files/ENCFF475XQX/@@download/ENCFF475XQX.bam)                 |
-| K562 STAR-Fusion calls (DepMap 24Q4, `OmicsFusionFiltered.csv`)                                        | [51065693](https://ndownloader.figshare.com/files/51065693)                                                   |
-| K562 copy-number segments (DepMap 24Q4 WGS, `OmicsCNSegmentsProfile.csv`)                              | [51065333](https://ndownloader.figshare.com/files/51065333)                                                   |
+| K562 STAR-Fusion calls (DepMap 24Q4)                                                                   | [OmicsFusionFiltered.csv](https://ndownloader.figshare.com/files/51065693)                                    |
+| K562 copy-number segments (DepMap 24Q4 WGS)                                                            | [OmicsCNSegmentsProfile.csv](https://ndownloader.figshare.com/files/51065333)                                 |
 | K562 DNA breakpoints (ENCODE 10X linked-read large-SV calls, hg19, lifted to hg38 by the build script) | [ENCFF863MPP.vcf.gz](https://www.encodeproject.org/files/ENCFF863MPP/@@download/ENCFF863MPP.vcf.gz)           |
 | The hg19-to-hg38 chain the lift uses                                                                   | [hg19ToHg38.over.chain.gz](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz) |
 
@@ -88,7 +91,7 @@ fusion table and a bedGraph from the copy-number segments. K562 is model
 <!-- from: scripts/build_cancer_sv_demo.sh -->
 
 ```bash
-curl -O https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+curl -O https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes
 python3 depmap_to_jbrowse.py fusions OmicsFusionFiltered.csv ACH-000551 K562.star-fusion.tsv
 python3 depmap_to_jbrowse.py segments OmicsCNSegmentsProfile.csv PR-aheaZL K562_cn.bedGraph
 sort -k1,1 -k2,2n K562_cn.bedGraph |
@@ -106,8 +109,9 @@ moves both:
 
 ```bash
 python3 lift_bnd_vcf.py calls.hg19.vcf.gz hg19ToHg38.over.chain.gz \
-  liftOver calls.hg38.vcf liftwork
-bgzip calls.hg38.vcf && tabix -f -C -p vcf calls.hg38.vcf.gz
+  liftOver K562.10x-large-sv.vcf liftwork
+bgzip K562.10x-large-sv.vcf
+tabix -f -C -p vcf K562.10x-large-sv.vcf.gz
 ```
 
 ## Load hg38 and the merged Iso-Seq reads
@@ -179,15 +183,14 @@ for a BAM aligned to the same assembly, with its `.bai` beside it:
 
 **Add → SV inspector**, then the file, opens the STAR-Fusion table beside a
 circular view of it, one chord per row. The import form reads the **File Type**
-from the filename or the table's header line, and its menu sets the type by
-hand.
+from the filename or the table's header line, or you can pick it by hand.
 
 Type into the SV inspector's search box to filter the table and the circular
 view together:
 
 - `chrM` keeps the rows that pair a gene with a mitochondrial transcript, the
   usual chimeric-read artifacts.
-- `Mitelman` keeps the rows listed in the fusion databases.
+- `Mitelman` keeps the fusions annotated as listed in the Mitelman database.
 - `chr9` keeps the rows with a junction on chr9, such as `BCR--ABL1` and
   `NUP214--XKR3`.
 
@@ -218,7 +221,7 @@ one linear genome view:
 }
 ```
 
-<Figure caption="Iso-Seq molecules that read from NUP214 into XKR3, each on one row linked across the junction. Opened from the call's row in the SV inspector." src="/img/cancer_sv/k562_fusion_inspector_reads.png" links="Import form=cancer_sv/k562_fusion_inspector_form,All 44 calls=cancer_sv/k562_fusion_inspector_all,Searched for chr9=cancer_sv/k562_fusion_inspector_pair,Linked reads=cancer_sv/k562_fusion_inspector_reads" />
+<Figure caption="Iso-Seq molecules that read from NUP214 into XKR3, each on one row linked across the junction." src="/img/cancer_sv/k562_fusion_inspector_reads.png" links="Import form=cancer_sv/k562_fusion_inspector_form,All 44 calls=cancer_sv/k562_fusion_inspector_all,Searched for chr9=cancer_sv/k562_fusion_inspector_pair,Linked reads=cancer_sv/k562_fusion_inspector_reads" />
 
 Load the STAR-Fusion TSV as a track:
 
@@ -239,10 +242,12 @@ Load the STAR-Fusion TSV as a track:
 
 The transcript reaches _ABL1_ at more than one place, so the view uses three
 regions: the _BCR_ donor, where the transcript starts, and two _ABL1_ acceptor
-windows. Right-click a read that crosses the junction and choose **Split current
-view to show split alignments**, or type the three locations into the location
-box separated by spaces:
+windows. Type the three locations into the location box, separated by spaces:
 `chr22:23,286,000-23,293,000 chr9:130,778,000-130,785,000 chr9:130,851,000-130,858,000`.
+
+To see one read alone, right-click it and choose **View split alignments → Split
+current view to show split alignments**, which opens a region for each of its
+pieces.
 
 A read crossing the junction is one alignment on chr22 and a supplementary
 alignment (the second piece of the split read) on chr9. In the track menu:
