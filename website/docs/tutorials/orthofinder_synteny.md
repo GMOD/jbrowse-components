@@ -63,6 +63,8 @@ relatives:
 | Durum wheat, with A and B                         | [GCA_900231445.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_900231445.1/) |
 | Wild emmer, the wild ancestor of durum            | [GCF_002162155.2](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002162155.2/) |
 
+## Download our OrthoFinder results, or use your own
+
 The sessions below read a hosted copy. To run the commands, use your own
 OrthoFinder results or download ours (about 12 MB):
 
@@ -212,8 +214,8 @@ This session has those settings, with fainter, straight links:
 }
 ```
 
-It draws the figure at the top of the page. Each tauschii chromosome pairs with
-three wheat chromosomes, one in each subgenome.
+The session draws the figure at the top of the page. Each tauschii chromosome
+pairs with three wheat chromosomes, one in each subgenome.
 
 ## Zoom to the segments that moved onto 4A
 
@@ -256,8 +258,8 @@ orthologs2jbrowse orthofinder Orthogroups.tsv -o tauschii.blocks \
   --homology wheat:durum=x.homology --max-copies 4
 ```
 
-It also reads the gene positions, with a two-letter code for the genome in front
-of each chromosome name:
+`MCScanX_h` also reads the gene positions, with a two-letter code for the genome
+in front of each chromosome name:
 
 ```bash
 awk -v OFS='\t' '{ print "aa" $1, $4, $2 + 1, $3 }' wheat.bed > x.gff
