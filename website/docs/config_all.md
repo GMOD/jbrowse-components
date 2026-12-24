@@ -179,8 +179,6 @@ retired and ignored: maxDisplayedBpPerPx, color2, outline, maxHeight, impliedUTR
 [Details](/docs/config/linearalignmentsdisplay)
 
 ```text
-fetchSizeLimit: number = 1000000
-forceLoad: boolean = false
 height: number
 heightMode: fixed|grow|fit = "fixed"
 growMaxHeight: number = 800
@@ -260,6 +258,8 @@ readConnections.encoding.strokeWidth.scale.range: list of (string or number)
 readConnections.ordinaryPairs.show: boolean
 tooltip: field or object
 tooltip.field: field
+fetchSizeLimit: number = 1000000
+forceLoad: boolean = false
 junctions.show: boolean = true
 junctions.height: number = 60
 junctions.placement: overlay|above|below|auto = "above"
@@ -344,8 +344,6 @@ retired and ignored: renderer, middle, trackIds
 [Details](/docs/config/lgvsyntenydisplay)
 
 ```text
-fetchSizeLimit: number = 1000000
-forceLoad: boolean = false
 height: number
 heightMode: fixed|grow|fit = "fixed"
 growMaxHeight: number = 800
@@ -436,7 +434,7 @@ retired maxHeight: now pileup.maxLayoutHeight
 retired hideMismatches: now pileup.mismatches.show (inverted)
 retired mismatchAlpha: now pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value
 retired renderers: now pileup.mark.height, pileup.maxLayoutHeight, pileup.mismatches.encoding.opacity.field, pileup.mismatches.encoding.opacity.value, pileup.mismatches.show
-retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
+retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, fetchSizeLimit, jexlFilters, defaultRendering, colorScheme, numStdDev, inverted, multiTicks, jitter, hideSmallIndels, hideLargeIndels, minSubfeatureWidth
 ```
 
 ### MultiWaySyntenyDisplay
@@ -444,9 +442,6 @@ retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, jexlFilters, 
 [Details](/docs/config/multiwaysyntenydisplay)
 
 ```text
-fetchSizeLimit: number = 1000000
-forceLoad: boolean = false
-height: number = 240
 encoding.color: field or object
 encoding.color.value: color|jexl
 encoding.color.field: field
@@ -522,12 +517,12 @@ laneTracks[].encoding.y.scale.fenceQuantile: number = 0.99
 laneTracks[].encoding.y.scale.constant: number = 0
 laneTracks[].origin: number = 0
 laneTracks[].marks: list of Mark
+height: number = 240
 parkedColors: any (track entry only)
 hiddenLaneNames: any (track entry only)
 frozenLanes: any (track entry only)
 lanePins: any (track entry only)
 cladePick: any (track entry only)
-retired and ignored: maxFeatureScreenDensity, maxDisplayedBpPerPx, mouseover, jexlFilters
 ```
 
 ### LinearReferenceSequenceDisplay
@@ -1221,12 +1216,12 @@ id: string
 displayName: string
 minimized: boolean
 linkViews: boolean
-interactiveOverlay: boolean
 header: ViewPart
 views: list of view
 launch: any
 retired height: converted on load
 retired showIntraviewLinks: converted on load
+retired interactiveOverlay: converted on load
 retired showHeader: now header.show
 ```
 
@@ -1278,6 +1273,7 @@ connectionTextSearchAdapters: any
 sessionConnections: list of connection
 sessionPlugins: list of any
 retired useWorkspaces: converted on load
+retired and ignored: margin
 ```
 
 ## Tracks
@@ -2102,7 +2098,7 @@ csi: boolean
 [Details](/docs/config/multipairwisesyntenyadapter)
 
 ```text
-adapters: list of adapter
+subadapters: list of adapter
 coarseBpPerPxThreshold: number = 10000
 lanes: any
 ```
@@ -2278,6 +2274,8 @@ connectionId: string
 name: string = "nameOfConnection"
 assemblyNames: list of string
 hubTxtLocation: file
+uri: string
+baseUri: string
 ```
 
 ### JB2TrackHubConnection
@@ -2289,6 +2287,8 @@ connectionId: string
 name: string = "nameOfConnection"
 assemblyNames: list of string
 configJsonLocation: file
+uri: string
+baseUri: string
 ```
 
 ### JBrowse1Connection
@@ -2300,6 +2300,8 @@ connectionId: string
 name: string = "nameOfConnection"
 assemblyNames: list of string
 dataDirLocation: file
+uri: string
+baseUri: string
 ```
 
 ## Internet accounts
@@ -2403,7 +2405,7 @@ hierarchical.defaultCollapsed.topLevelCategories: boolean = false
 hierarchical.defaultCollapsed.subCategories: boolean = false
 preferences.animationMode: system|enabled|disabled = "enabled"
 preferences.scrollZoom: boolean = false
-preferences.showBandChips: boolean = true
+preferences.bandChips: boolean = true
 preferences.numberGrouping: boolean = true
 preferences.developerMode: boolean = false
 theme: any
@@ -2533,7 +2535,7 @@ encoding.shape.legend.values: list of (string or number)
 encoding.shape.legend.invalid: string
 encoding.text: field or object
 encoding.text.value: string
-encoding.text.field: field = "name"
+encoding.text.field: field
 encoding.size: number or field or object
 encoding.size.value: number
 encoding.size.field: field
