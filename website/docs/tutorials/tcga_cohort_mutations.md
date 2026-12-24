@@ -85,8 +85,8 @@ The VCF is the GDC's per-tumor **Masked Somatic Mutation** calls merged into one
 multi-sample file, one column per tumor:
 
 ```text
-#CHROM POS       ID  REF ALT  INFO                          FORMAT    TCGA-A2-A0T2-01A  TCGA-A8-A07C-01A
-chr3   179234297 .   A   G    GENE=PIK3CA;HGVSP=p.H1047R... GT:AD:DP  0/1:81,29:110     0/0
+#CHROM POS       ID          REF ALT ... INFO                              FORMAT   TCGA-A1-A0SI-01A TCGA-A1-A0SJ-01A
+chr3   179234297 rs121913279 A   G   ... ...GENE=PIK3CA;HGVSP=p.H1047R;... GT:AD:DP 0/1:31,21:52     0/0
 ```
 
 Three conventions affect how to read the matrix:
@@ -110,7 +110,8 @@ TCGA-3C-AAAU-01A  lobular    positive  positive  negative  HR+/HER2-  unknown
 
 Its columns come from three places:
 
-- `histology` and `stage` are the GDC's harmonized case fields
+- `histology` and `stage` are grouped from the GDC's harmonized case fields, so
+  stage IIIA reads `III`
 - `er`/`pr`/`her2` are read from each case's clinical XML, with in-situ
   hybridization taking precedence over immunohistochemistry for HER2
 - `subtype` is derived from those three; a tumor whose receptor calls do not
@@ -243,7 +244,7 @@ The bottom band is the tumors whose receptor calls do not resolve a subtype.
 
 Collapse _PIK3CA_'s introns the same way.
 
-<Figure caption="PIK3CA's exons, rows banded and colored by receptor subtype. Each connector leads from a codon to its column; the H1047R and E545K hotspot columns are densest in the HR+/HER2- band." src="/img/tcga/mutations_pik3ca_grouped.png" />
+<Figure caption="PIK3CA's exons, rows banded and colored by receptor subtype. Each connector leads from a mutation to its column. The E545K and H1047R columns have the fewest marks in the triple-negative band." src="/img/tcga/mutations_pik3ca_grouped.png" />
 
 ## Count the tumors per mutation as a lollipop
 
@@ -412,10 +413,14 @@ Open the track above the matrix to read each band's rate over it.
 of the consequence impact that colors the matrix. A long gene such as _TTN_
 collects more hits.
 
+The script leaves out genes mutated in fewer than two tumors (`--min-tumors`)
+and groups of fewer than 20 (`--min-group`), so lower the second for a small
+cohort.
+
 On the matrix:
 
-- **Clustering → Cluster rows by genotype...** gathers every mutated sample into
-  one block (see [](/docs/user_guides/clustering)).
+- **Clustering → Cluster rows by genotype...** puts tumors with similar
+  mutations next to each other (see [](/docs/user_guides/clustering)).
 - **Filter by → Minor allele frequency** keeps the recurrent mutations (see
   [filtering by allele frequency and missingness](/docs/user_guides/multivariant_track#filtering-by-allele-frequency-and-missingness)).
 
@@ -433,15 +438,17 @@ python3 maf_to_vcf.py mafs/ cohort.vcf --sample-types 01
 bgzip cohort.vcf && tabix -f -C -p vcf cohort.vcf.gz
 ```
 
-Each MAF row needs `Chromosome` (`chr17`, not `17`), `Start_Position`, the two
-allele columns, `Tumor_Sample_Barcode` and `CONTEXT`, the reference bases around
-the call. The GDC writes `CONTEXT`; [vcf2maf](https://github.com/mskcc/vcf2maf)
-and cBioPortal downloads do not, and the script drops every row that lacks it.
-The script reads `Tumor_Sample_Barcode` as a TCGA sample barcode, whose 14th and
-15th characters give the sample type that `--sample-types` keeps, so name your
-tumors in that form. A cohort with no such MAF needs a multi-sample somatic VCF,
-one column per tumor. For faceting, any TSV whose first column matches the VCF's
-sample names works as `samplesTsvLocation`.
+Each MAF row needs `Chromosome` (`chr17`, not `17`), `Start_Position`,
+`Reference_Allele`, `Tumor_Seq_Allele2`, `Hugo_Symbol`,
+`Variant_Classification`, `Tumor_Sample_Barcode` and `CONTEXT`, the reference
+bases around the call. The GDC writes `CONTEXT`;
+[vcf2maf](https://github.com/mskcc/vcf2maf) and cBioPortal downloads do not, and
+the script drops every row that lacks it. The script reads
+`Tumor_Sample_Barcode` as a TCGA sample barcode, whose 14th and 15th characters
+give the sample type that `--sample-types` keeps, so name your tumors in that
+form. A cohort with no such MAF needs a multi-sample somatic VCF, one column per
+tumor. For faceting, any TSV whose first column matches the VCF's sample names
+works as `samplesTsvLocation`.
 
 ## Reproduce it end to end
 
@@ -480,10 +487,9 @@ The script writes a `jbrowse2/` opening on _PIK3CA_ with the recurrence rows
 over the matrix.
 
 Swap in any other project id (`TCGA-LUAD`, `TCGA-COAD`, ...) for a different
-cohort, with `--no-receptors` to `tcga_clinical_tsv.py` for a non-breast
-project. A third argument names the clinical column the recurrence track splits
-on; `subtype` is breast only, while `histology` and `stage` work for any
-project.
+cohort. The receptor and histology columns are breast only, so the recurrence
+track splits any other project by `stage`. A third argument names another
+clinical column.
 
 ## See also
 

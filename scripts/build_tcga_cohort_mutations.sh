@@ -22,9 +22,11 @@
 #           tcga_<project>_clinical.tsv
 # Runtime:  ~10 min for BRCA (979 tumors), dominated by the GDC downloads
 #
-# Usage: build_tcga_cohort_mutations.sh [PROJECT] [LIMIT]
+# Usage: build_tcga_cohort_mutations.sh [PROJECT] [LIMIT] [GROUP_COLUMN]
 #   PROJECT  TCGA project id (default TCGA-BRCA)
 #   LIMIT    only fetch the first N tumors (default: all; for a quick smoke test)
+#   GROUP_COLUMN  clinical column the recurrence track splits on (default:
+#                 subtype for TCGA-BRCA, stage for any other project)
 
 set -euo pipefail
 
@@ -51,10 +53,15 @@ LIMIT=${2:-0}
 # skips it; a LIMIT smoke test has no group that large, and keeps them all
 MIN_GROUP=20
 [ "$LIMIT" -gt 0 ] && MIN_GROUP=1
-# Which clinical column the recurrence track splits on. `subtype` is derived
-# from the receptor calls and so is breast only; `histology` and `stage` come
-# from harmonized GDC fields and work for any project.
-GROUP_COLUMN=${3:-subtype}
+# `subtype` is derived from the receptor calls and `histology` keeps only breast
+# terms apart, so another project splits on `stage` and skips the receptor XMLs.
+if [ "$PROJECT" = TCGA-BRCA ]; then
+  GROUP_COLUMN=${3:-subtype}
+  CLINICAL_FLAGS=()
+else
+  GROUP_COLUMN=${3:-stage}
+  CLINICAL_FLAGS=(--no-receptors)
+fi
 OUT=$(echo "$PROJECT" | tr '[:upper:]-' '[:lower:]_')_mutations
 CLINICAL=$(echo "$PROJECT" | tr '[:upper:]-' '[:lower:]_')_clinical.tsv
 RECURRENCE=$(echo "$PROJECT" | tr '[:upper:]-' '[:lower:]_')_mutation_recurrence_by_${GROUP_COLUMN}.bedGraph
@@ -121,7 +128,7 @@ tabix -f -C -p vcf "$OUT.vcf.gz"
 # The clinical columns are what make the cohort groupable: without them the rows
 # are 979 barcodes in alphabetical order.
 echo "== fetching clinical annotation"
-python3 "$SCRIPT_DIR/tcga_clinical_tsv.py" "$PROJECT" "$CLINICAL"
+python3 "$SCRIPT_DIR/tcga_clinical_tsv.py" "$PROJECT" "$CLINICAL" "${CLINICAL_FLAGS[@]}"
 
 # The matrix draws a group's mutation rate as how dark its band is, which stops
 # working once the groups differ in size: at TP53 the triple-negative band
