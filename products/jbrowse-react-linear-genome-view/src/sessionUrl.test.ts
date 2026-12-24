@@ -86,3 +86,29 @@ test('an app session with no LinearGenomeView is refused by name', async () => {
     'This session has no LinearGenomeView, the only view this page can show. It has: SomeOtherView',
   )
 })
+
+test('a track selector on a view an embed leaves out does not open', () => {
+  const selector = (id: string, view: string) => ({
+    id,
+    type: 'HierarchicalTrackSelectorWidget',
+    view,
+  })
+  const state = createViewState({
+    assembly,
+    session: {
+      name: 'from the app',
+      views: [
+        { id: 'first', type: 'LinearGenomeView' },
+        { id: 'second', type: 'LinearGenomeView' },
+      ],
+      widgets: {
+        kept: selector('kept', 'first'),
+        leftOut: selector('leftOut', 'second'),
+      },
+      activeWidgets: { kept: 'kept', leftOut: 'leftOut' },
+    },
+  })
+
+  expect([...state.session.widgets.keys()]).toEqual(['kept'])
+  expect(state.session.visibleWidget?.id).toBe('kept')
+})

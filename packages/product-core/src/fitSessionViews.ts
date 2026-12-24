@@ -19,10 +19,22 @@ function typeNames(views: unknown[]) {
     .join(', ')
 }
 
+function widgetsOn(viewId: unknown, widgets: unknown) {
+  return isRecord(widgets)
+    ? Object.fromEntries(
+        Object.entries(widgets).filter(
+          ([, w]) =>
+            !isRecord(w) || typeof w.view !== 'string' || w.view === viewId,
+        ),
+      )
+    : widgets
+}
+
 /**
  * An app session holds `views` and a single-view embed's holds one `view`.
  * Returns the snapshot in the shape `sessionModelType` holds, and a message
- * naming the views an embed has no room for.
+ * naming the views an embed has no room for. A drawer widget on one of those
+ * goes with it.
  */
 export function fitSessionViews(
   snapshot: Record<string, unknown>,
@@ -36,9 +48,9 @@ export function fitSessionViews(
   if (properties.view && Array.isArray(views) && !isRecord(view)) {
     const { value: shownType } = propertiesOf(properties.view)
       .type as unknown as { value: string }
-    const shown = (views as unknown[]).find(
-      v => isRecord(v) && v.type === shownType,
-    )
+    const shown = (views as unknown[])
+      .filter(isRecord)
+      .find(v => v.type === shownType)
     const others = (views as unknown[]).filter(v => v !== shown)
     if (!shown) {
       throw new Error(
@@ -48,7 +60,11 @@ export function fitSessionViews(
       )
     }
     return {
-      snapshot: { ...rest, view: shown },
+      snapshot: {
+        ...rest,
+        ...(rest.widgets ? { widgets: widgetsOn(shown.id, rest.widgets) } : {}),
+        view: shown,
+      },
       message:
         others.length > 0
           ? `This page shows one view, so it left out ${others.length} other${others.length > 1 ? 's' : ''} in this session: ${typeNames(others)}`
