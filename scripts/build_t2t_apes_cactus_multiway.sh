@@ -57,6 +57,14 @@ GCA_028885625.2  GCF_028885625.2  Bornean orangutan (NHGRI_mPonPyg2)
 GCA_028878055.2  GCF_028878055.3  Siamang (NHGRI_mSymSyn1)
 TABLE
 
+# A download that stops partway leaves a .part, which the next run fetches again
+fetch() {
+  if [ ! -s "$2" ]; then
+    curl -fsS -o "$2.part" "$1"
+    mv "$2.part" "$2"
+  fi
+}
+
 mkdir -p "$OUTDIR"
 cd "$OUTDIR"
 echo "$SPECIES" > species.tsv
@@ -69,7 +77,7 @@ while read -r _ hub _; do
     *) base="https://jbrowse.org/ucsc/$hub" ;;
   esac
   echo "$base" > "hubs/$hub.base"
-  [ -s "hubs/$hub.config.json" ] || curl -fsS -o "hubs/$hub.config.json" "$base/config.json"
+  fetch "$base/config.json" "hubs/$hub.config.json"
 done < species.tsv
 
 # ── The pairs: hg38 against every ape, then each ape against the next ────────
@@ -88,7 +96,7 @@ mkdir -p chains
 for pair in "${PAIRS[@]}"; do
   read -r target query <<< "$pair"
   file="${target}_vs_${query}.chain.gz"
-  [ -s "chains/$file" ] || curl -fsS -o "chains/$file" "$CHAINS/$file"
+  fetch "$CHAINS/$file" "chains/$file"
   gzip -dc "chains/$file" > chains/pair.chain
   # PanSN names (sample#haplotype#contig) say which genome each side is
   chain2paf -i chains/pair.chain \

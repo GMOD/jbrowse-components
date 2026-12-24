@@ -14,8 +14,8 @@ the other great apes still have them as two
 ([IJdo et al. 1991](https://doi.org/10.1073/pnas.88.20.9051)). We look at the
 fusion site through whole-genome alignments that are already published: UCSC has
 a chain file, which lists the stretches two genomes share, for human against
-every genome it hosts. A chain of your own loads the same way, whether it came
-from UCSC's tools or from a Cactus alignment.
+more than 200 other genomes. A chain of your own loads the same way, whether it
+came from UCSC's tools or from a Cactus alignment.
 
 <Figure caption="The chromosome 2 fusion site on hg38, with a lane for each ape chromosome that aligns there. Chromosome 2A lies left of the fusion site and 2B right of it." src="/img/multiway_synteny/hg38_vertebrates_chr2_copies.png" />
 
@@ -174,7 +174,15 @@ below has the three great apes of the eight genomes in the
 }
 ```
 
-A genome of your own loads from its FASTA:
+For a genome of your own, add an entry to `adapters` with your `.pif.gz` as the
+`uri`. `assemblyNames` is the chain's query, then its target:
+
+- `["genomeB", "genomeA"]` for a chain named as UCSC names them
+- `["genomeA", "genomeB"]` for the `cactus-hal2chains` command above, whose
+  query is `genomeA`
+
+Add the genome's name to the track's `assemblyNames` too. The genome itself
+loads from a FASTA compressed with `bgzip` and indexed with `samtools faidx`:
 
 ```json addassembly
 {
@@ -344,8 +352,8 @@ against them, and the thin crossing ribbons join duplicated copies:
 
 <Figure caption="MAPT on hg38 over the T2T ape lanes, each compared with the lane above. The block over MAPT changes color against its flanks at chimpanzee and again at siamang." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
 
-The lanes from chimpanzee to Bornean orangutan have _MAPT_ inverted against
-human, and siamang has it in the human orientation.
+Compared with human, the lanes from chimpanzee to Bornean orangutan have _MAPT_
+inverted within its flanks, and siamang has it the human way round.
 
 ## Reproduce it end to end
 
