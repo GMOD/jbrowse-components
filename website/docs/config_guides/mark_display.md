@@ -1105,9 +1105,9 @@ same dialog.
 
 **Edit as text...**, inside it, is the same plot as text, which **Advanced →
 Edit plot...** in the track menu also opens, and **Back to form** there returns.
-A setting left out stays as it is; `null` clears one. Each editor accepts a plot
-that the rules report, since the display draws what it can; Apply refuses only
-what a config file is refused for.
+The text is the whole plot, so a setting deleted from it returns to its default.
+Each editor accepts a plot that the rules report, since the display draws what
+it can; Apply refuses only what a config file is refused for.
 
 With no `marks` at all a display plots `score` as bars, links a record to the
 other end it names, or opens the dialog where the fields supply neither.
