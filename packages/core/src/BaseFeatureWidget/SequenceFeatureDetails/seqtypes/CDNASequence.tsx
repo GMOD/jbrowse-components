@@ -7,7 +7,6 @@ import {
   computeCoordProps,
   getIntronDisplayStr,
   splitRegionByCds,
-  transcriptRegions,
 } from '../util.ts'
 import {
   flankSegment,
@@ -89,12 +88,8 @@ const CDNASequence = observer(function CDNASequence({
   const coding = mergeIntervals(cds, 0)
 
   // the transcript is its exons; the CDS only decides how each stretch is
-  // colored and cased, so annotated UTRs are never needed
-  const regions = transcriptRegions({
-    cds: coding,
-    exons,
-    featureLength: sequence.length,
-  }).filter(f => f.start !== f.end)
+  // colored and cased
+  const regions = exons.filter(f => f.start !== f.end)
 
   const middle: SeqSegment[] = []
   for (let idx = 0; idx < regions.length; idx++) {

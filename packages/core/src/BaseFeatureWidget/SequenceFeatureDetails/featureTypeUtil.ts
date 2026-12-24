@@ -20,12 +20,15 @@ import type { SeqType, SequenceDisplayMode } from './sequenceModes.ts'
 // subfeature (no guaranteed uniqueId) as readily as a full feature
 const codingTypes = new Set(['cds', 'mature_protein_region_of_cds'])
 
-function isCoding(feature: SimpleFeatureSerializedNoId) {
+export function isCoding(feature: SimpleFeatureSerializedNoId) {
   return codingTypes.has(feature.type?.toLowerCase() ?? '')
 }
 
 export function featureHasCDS(feature: SimpleFeatureSerializedNoId) {
-  return isCoding(feature) || !!feature.subfeatures?.some(isCoding)
+  return (
+    isCoding(feature) ||
+    !!feature.subfeatures?.some(sub => sub.type?.toLowerCase() === 'cds')
+  )
 }
 
 export function featureHasExon(feature: SimpleFeatureSerializedNoId) {

@@ -3,7 +3,6 @@ import {
   sequenceFileStem,
   splitRegionByCds,
   splitString,
-  transcriptRegions,
 } from './util.ts'
 
 describe('sequenceFileStem', () => {
@@ -23,55 +22,6 @@ describe('sequenceFileStem', () => {
       'g1_cds',
     )
     expect(sequenceFileStem(base, 'genomic')).toBe('ctgA_1000-2000_genomic')
-  })
-})
-
-describe('transcriptRegions', () => {
-  test('uses the exons when the transcript has them', () => {
-    const exons = [
-      { start: 0, end: 100 },
-      { start: 200, end: 300 },
-    ]
-    expect(
-      transcriptRegions({
-        cds: [{ start: 50, end: 250 }],
-        exons,
-        featureLength: 300,
-      }),
-    ).toBe(exons)
-  })
-
-  test('stands the CDS blocks in for missing exons, stretched to the bounds', () => {
-    // the flanking UTRs are only reachable by stretching the outermost blocks
-    expect(
-      transcriptRegions({
-        cds: [
-          { start: 100, end: 200 },
-          { start: 250, end: 350 },
-        ],
-        exons: [],
-        featureLength: 400,
-      }),
-    ).toStrictEqual([
-      { start: 0, end: 200 },
-      { start: 250, end: 400 },
-    ])
-  })
-
-  test('a single CDS block with no exons spans the whole feature', () => {
-    expect(
-      transcriptRegions({
-        cds: [{ start: 100, end: 300 }],
-        exons: [],
-        featureLength: 400,
-      }),
-    ).toStrictEqual([{ start: 0, end: 400 }])
-  })
-
-  test('nothing to render without exons or CDS', () => {
-    expect(
-      transcriptRegions({ cds: [], exons: [], featureLength: 400 }),
-    ).toStrictEqual([])
   })
 })
 

@@ -821,6 +821,52 @@ test.each([
   )
 })
 
+describe('a BED12 transcript, which has CDS and UTR rows and no exon rows', () => {
+  const row = (type: string, start: number, end: number) => ({
+    refName: 'chr1',
+    type,
+    start: 1000 + start,
+    end: 1000 + end,
+  })
+  const exonic = 'A'.repeat(40)
+  const intron = 'T'.repeat(60)
+  const genome = `${exonic}${intron}`.repeat(3) + 'A'.repeat(100)
+  const cdna = (strand: number) => {
+    const { getByTestId } = render(
+      <SequencePanel
+        model={SequenceFeatureDetailsF().create()}
+        mode="cdna"
+        sequence={{ seq: genome }}
+        feature={{
+          ...utrFeature([
+            row('five_prime_UTR', 0, 40),
+            row('five_prime_UTR', 100, 110),
+            row('CDS', 110, 140),
+            row('CDS', 200, 220),
+            row('three_prime_UTR', 220, 240),
+            row('three_prime_UTR', 300, 400),
+          ]),
+          strand,
+        }}
+      />,
+    )
+    return getSequenceFasta(getByTestId('sequence_panel'))
+      .split('\n')
+      .slice(1)
+      .join('')
+  }
+
+  test.each([
+    [1, 'a'.repeat(50) + 'A'.repeat(50) + 'a'.repeat(120)],
+    [-1, 't'.repeat(120) + 'T'.repeat(50) + 't'.repeat(50)],
+  ])(
+    'cDNA on strand %i leaves out the introns between UTR rows',
+    (strand, expected) => {
+      expect(cdna(strand)).toBe(expected)
+    },
+  )
+})
+
 const exon = { refName: 'chr1', start: 1000, end: 1400, type: 'exon' }
 const innerCds = { refName: 'chr1', start: 1100, end: 1300, type: 'CDS' }
 

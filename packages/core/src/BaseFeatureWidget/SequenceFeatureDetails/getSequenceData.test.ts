@@ -34,11 +34,18 @@ function cdsBlocks(subfeatures: SimpleFeatureSerializedNoId[]) {
 }
 
 describe('getSequenceData for a polyprotein CDS', () => {
-  it('stitches the cleavage products of a single-frame polyprotein', () => {
-    expect(cdsBlocks([product(100, 130), product(130, 157)])).toEqual([
-      [0, 30],
-      [30, 57],
-    ])
+  // dengue's NC_001474.2 nests its capsid in the anchored capsid, and each of
+  // pr and M in the membrane precursor
+  it('reads the CDS, not the nested and overlapping products it is cut into', () => {
+    expect(
+      cdsBlocks([
+        product(100, 130),
+        product(100, 124),
+        product(130, 157),
+        product(130, 142),
+        product(142, 157),
+      ]),
+    ).toEqual([[0, 60]])
   })
 
   // @gmod/gff-nostream folds SARS-CoV-2 ORF1ab into one CDS carrying a CDS row per
@@ -55,6 +62,17 @@ describe('getSequenceData for a polyprotein CDS', () => {
       [0, 30],
       [29, 60],
     ])
+  })
+})
+
+describe('getSequenceData for a cleavage product', () => {
+  it('reads the whole product in the frame its phase states', () => {
+    const { cds } = getSequenceData({
+      feature: { ...product(100, 131), uniqueId: 'p', phase: 1 },
+      sequence: { seq: 'A'.repeat(31) },
+      revcomp: false,
+    })
+    expect(cds).toMatchObject([{ start: 0, end: 31, phase: 1 }])
   })
 })
 
