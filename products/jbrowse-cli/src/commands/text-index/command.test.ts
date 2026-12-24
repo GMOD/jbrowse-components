@@ -894,3 +894,47 @@ test('indexes a track that gives a uri and no adapter, and leaves it as written'
     expect(genes.textSearch.adapter.uri).toBe('trix/genes.ix')
   })
 })
+
+function writeGenesConfig(
+  dir: string,
+  tracks: { trackId: string; assembly?: string; missing?: boolean }[],
+) {
+  for (const { trackId, missing } of tracks) {
+    if (!missing) {
+      fs.writeFileSync(
+        path.join(dir, `${trackId}.gff3`),
+        `ctgA\tsrc\tgene\t1\t9\t.\t+\t.\tID=${trackId}gene\n`,
+      )
+    }
+  }
+  fs.writeFileSync(
+    path.join(dir, 'config.json'),
+    JSON.stringify({
+      assemblies: [{ name: 'asm1' }, { name: 'asm2' }],
+      tracks: tracks.map(({ trackId, assembly = 'asm1' }) => ({
+        type: 'FeatureTrack',
+        trackId,
+        assemblyNames: [assembly],
+        adapter: { type: 'Gff3Adapter', uri: `${trackId}.gff3` },
+      })),
+    }),
+  )
+}
+
+test('--tracks on an indexed assembly says --force would drop the other tracks', async () => {
+  await runInTmpDir(async ctx => {
+    writeGenesConfig(ctx.dir, [{ trackId: 'a' }, { trackId: 'b' }])
+    await runCommand(['text-index', '-a', 'asm1', '--quiet'])
+    const { stdout } = await runCommand([
+      'text-index',
+      '-a',
+      'asm1',
+      '--tracks',
+      'b',
+    ])
+    expect(stdout).toContain('--force without --tracks')
+    expect(stdout).toContain('replaces the whole index with just those tracks')
+    const all = await runCommand(['text-index', '-a', 'asm1'])
+    expect(all.stdout).toContain('use --force to overwrite this assembly')
+  })
+})

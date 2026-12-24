@@ -65,7 +65,11 @@ export async function aggregateIndex(flags: TextIndexFlags): Promise<void> {
       existing.some(x => indexFileOf(x) === indexFileOf(trixConf))
     ) {
       console.log(
-        `Note: ${asm} has already been indexed with this configuration, use --force to overwrite this assembly. Skipping for now`,
+        `Note: ${asm} has already been indexed with this configuration, ${
+          tracks
+            ? 'use --force without --tracks to rebuild its index with every track. With --tracks, --force replaces the whole index with just those tracks'
+            : 'use --force to overwrite this assembly'
+        }. Skipping for now`,
       )
       continue
     }
