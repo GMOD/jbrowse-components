@@ -412,7 +412,8 @@ export function withScaleMember(
 }
 
 // The items of comma-separated text, a comma inside parentheses staying in its
-// item, as `rgb(255, 0, 0)` writes one.
+// item, as `rgb(255, 0, 0)` writes one; every comma parts items where a
+// parenthesis is left open.
 function splitItems(text: string) {
   const items = ['']
   let depth = 0
@@ -428,7 +429,13 @@ function splitItems(text: string) {
       }
     }
   }
-  return items.map(item => item.trim())
+  return (depth === 0 ? items : text.split(',')).map(item => item.trim())
+}
+
+// `names` holds a blank for a value it leaves unnamed, and one after the last
+// name says nothing.
+function throughLastName(items: readonly string[]) {
+  return items.slice(0, items.findLastIndex(Boolean) + 1)
 }
 
 /** Comma-separated text as a list, blanks dropped. */
@@ -455,7 +462,7 @@ export function listBeyond(
 function memberItems(member: ListMember, text: string) {
   const items = splitItems(text)
   return member === 'names'
-    ? items.slice(0, items.findLastIndex(Boolean) + 1)
+    ? throughLastName(items)
     : items.filter(Boolean)
 }
 
@@ -474,8 +481,11 @@ export function listMemberBeyond(
   channel: EditChannel,
   member: ListMember,
 ): boolean {
+  const held = memberOf(mark, channel, member)
   return listBeyond(
-    memberOf(mark, channel, member),
+    member === 'names' && Array.isArray(held)
+      ? throughLastName(held.map(String))
+      : held,
     memberItems(member, listMember(mark, channel, member)),
   )
 }
@@ -555,11 +565,11 @@ export function withChannel(
   fields: PlotFields,
   base: unknown = mark.encoding?.[channel],
 ): DraftMark {
+  if (base !== undefined && value === editOf(base).value) {
+    return { ...mark, encoding: { ...mark.encoding, [channel]: base } }
+  }
   if (value === '') {
     return withoutChannel(mark, channel)
-  }
-  if (value === editOf(base).value) {
-    return { ...mark, encoding: { ...mark.encoding, [channel]: base } }
   }
   const held = liftChannel(base)
   const heldScale = objectOf(held?.scale)

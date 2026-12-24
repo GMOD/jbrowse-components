@@ -316,6 +316,44 @@ describe('a color or shape typed into its picker', () => {
     fireEvent.click(apply())
     expect(written).toHaveBeenCalledWith({})
   })
+
+  it('keeps a color naming no field through a key typed and deleted', async () => {
+    const user = userEvent.setup()
+    const { channel, apply, written } = setup({
+      marks: [
+        {
+          mark: 'rect',
+          encoding: { color: { scale: { type: 'identity', domain: ['red'] } } },
+        },
+      ],
+    })
+    await user.type(channel('color'), 'x{Backspace}')
+    fireEvent.click(apply())
+    expect(written).toHaveBeenCalledWith({})
+  })
+
+  it.each([
+    ['channel-size', '{Backspace}1.', '15', { encoding: { size: 15 } }],
+    ['minBpPerPx', '-', '5', { minBpPerPx: 5 }],
+  ])(
+    "starts another mark's %s from what that mark holds, not what was half typed",
+    async (box, half, typed, holds) => {
+      const user = userEvent.setup()
+      const point = (size: number) => ({
+        mark: 'point',
+        encoding: { y: 'score', size },
+      })
+      const { apply, written } = setup({ marks: [point(2), point(1)] })
+      await user.type(screen.getByTestId(box), half)
+      fireEvent.click(screen.getByTestId('mark-row-1'))
+      await user.type(
+        screen.getByTestId(box),
+        typed.startsWith('1') ? typed.slice(1) : typed,
+      )
+      fireEvent.click(apply())
+      expect(written.mock.calls[0]![0].marks[1]).toMatchObject(holds)
+    },
+  )
 })
 
 describe('a scale beside its field', () => {
@@ -687,6 +725,30 @@ describe('a scale beside its field', () => {
     expect(screen.getByTestId('facet-order')).toBeDisabled()
     expect(screen.getByTestId('domain-color')).toBeEnabled()
     expect(screen.getAllByText(/edit as text/)).toHaveLength(2)
+  })
+
+  it('keeps a list editable whose names end in a blank, and parts every comma after an open parenthesis', async () => {
+    const user = userEvent.setup()
+    const { apply, written } = setup({
+      marks: [
+        {
+          mark: 'rect',
+          encoding: {
+            color: {
+              field: 'strand',
+              scale: { domain: ['1', '-1'], names: ['Plus', ''] },
+            },
+          },
+        },
+      ],
+    })
+    expect(screen.getByTestId('names-color')).toBeEnabled()
+    await user.clear(screen.getByTestId('names-color'))
+    await user.type(screen.getByTestId('names-color'), 'a(b, c')
+    fireEvent.click(apply())
+    expect(
+      written.mock.calls[0]![0].marks[0].encoding.color.scale.names,
+    ).toEqual(['a(b', 'c'])
   })
 
   it("offers a link's width its own ramps, and no color's stops", () => {

@@ -120,7 +120,7 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
   const marks = draftMarks(plot)
   const [selected, setSelected] = useState(0)
   // Every add, move, copy and removal selects, and may put another mark at
-  // the selected place, so the scale rows' held text starts over.
+  // the selected place, so the text its boxes hold starts over.
   const [listGeneration, setListGeneration] = useState(0)
   const editing = useRef<{ at: number; channel: EditChannel; base: unknown }>(
     undefined,
@@ -203,7 +203,7 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
           />
         </div>
         {mark ? (
-          <div style={{ flex: 1 }}>
+          <div key={`${listGeneration}-${at}`} style={{ flex: 1 }}>
             <TextField
               select
               fullWidth
@@ -224,7 +224,6 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
               ))}
             </TextField>
             <MarkSteps
-              key={at}
               steps={stepsOfMark(mark)}
               at={at}
               problems={problems}
@@ -272,7 +271,6 @@ const MarkPlotDialog = observer(function MarkPlotDialog({
                   }}
                 />
                 <MarkScaleRow
-                  key={`${listGeneration}-${at}-${channel}`}
                   mark={mark}
                   channel={channel}
                   scales={offeredScales(mark, channel)}

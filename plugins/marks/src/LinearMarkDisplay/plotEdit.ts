@@ -312,21 +312,27 @@ function windowFrameOf(step: StepSnapshot): WindowFrame {
   return isWindowFrame(frame) ? frame : DEFAULT_WINDOW_FRAME
 }
 
-// The rows between a frame's end and its row, `|| 0` since -0 is not written.
+// Both ends of a window's frame as written, even where the step cannot read
+// them, since one is typed before the other.
+function frameEnds(step: StepSnapshot): WindowFrame {
+  const frame = step.type === 'window' ? step.frame : undefined
+  const [first = null, last = null] =
+    Array.isArray(frame) && frame.length === 2 ? frame : DEFAULT_WINDOW_FRAME
+  return [first, last]
+}
+
+// A frame's end as a count of rows on its side, and a count back as the end;
+// `|| 0` since -0 is not written.
 function rowsTo(offset: number | null, side: 'before' | 'after') {
   return offset === null ? null : (side === 'before' ? -offset : offset) || 0
 }
 
 /**
  * The rows before and after a window's row as its two boxes count them,
- * negative where that end of the frame lies on the row's other side. Both as
- * written, even where the step cannot read them, since one is typed before the
- * other.
+ * negative where that end of the frame lies on the row's other side.
  */
 export function windowRows(step: StepSnapshot): WindowFrame {
-  const frame = step.type === 'window' ? step.frame : undefined
-  const [first = null, last = null] =
-    Array.isArray(frame) && frame.length === 2 ? frame : DEFAULT_WINDOW_FRAME
+  const [first, last] = frameEnds(step)
   return [rowsTo(first, 'before'), rowsTo(last, 'after')]
 }
 
@@ -342,10 +348,9 @@ export function withWindowFrame(
   if (step.type !== 'window') {
     return step
   }
-  const rows = text === '' ? null : Number(text)
-  const [before, after] = windowRows(step)
-  const [first, last] = side === 'before' ? [rows, after] : [before, rows]
-  return { ...step, frame: [rowsTo(first, 'before'), rowsTo(last, 'after')] }
+  const end = rowsTo(text === '' ? null : Number(text), side)
+  const [first, last] = frameEnds(step)
+  return { ...step, frame: side === 'before' ? [end, last] : [first, end] }
 }
 
 export { AGGREGATE_OPS }
