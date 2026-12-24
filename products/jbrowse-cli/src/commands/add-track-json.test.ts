@@ -73,6 +73,21 @@ test('adds a track from inline JSON', async () => {
   })
 })
 
+test('reads a config that opens with a byte-order mark', async () => {
+  await runInTmpDir(async ctx => {
+    fs.writeFileSync(
+      ctxDir(ctx, 'config.json'),
+      '\uFEFF{"assemblies":[],"tracks":[]}',
+    )
+    const { error } = await runCommand([
+      'add-track-json',
+      JSON.stringify(track),
+    ])
+    expect(error).toBeUndefined()
+    expect(readConf(ctx).tracks).toEqual([track])
+  })
+})
+
 test('refuses a duplicate trackId without --update', async () => {
   await runInTmpDir(async ctx => {
     await initctx(ctx)

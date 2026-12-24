@@ -92,7 +92,8 @@ async function captureThumbnail(
 // would burn machine-absolute paths into a config the user only asked to rename.
 async function parseSessionFile(sessionPath: string): Promise<SessionSnap> {
   try {
-    return JSON.parse(await readFile(sessionPath, ENCODING))
+    const text = await readFile(sessionPath, ENCODING)
+    return JSON.parse(text.replace(/^\uFEFF/, ''))
   } catch (e) {
     throw new Error(
       isNotFound(e)

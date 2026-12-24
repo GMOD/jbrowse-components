@@ -50,7 +50,10 @@ function readable(flag: string, value: string, accepted: string) {
   return value === STDIN_ARG
     ? { text: readStdin(), file: undefined }
     : isFile(value)
-      ? { text: fs.readFileSync(value, 'utf8'), file: value }
+      ? {
+          text: fs.readFileSync(value, 'utf8').replace(/^\uFEFF/, ''),
+          file: value,
+        }
       : unreadable(flag, value, accepted)
 }
 

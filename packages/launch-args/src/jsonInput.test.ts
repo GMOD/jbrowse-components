@@ -18,6 +18,17 @@ test('a file is read, and its path is where its own paths resolve', () => {
   }
 })
 
+test('a byte-order mark at the start of a file is dropped', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'json-input-'))
+  const file = path.join(dir, 'c.json')
+  fs.writeFileSync(file, '\uFEFF{"a":1}')
+  try {
+    expect(jsonInput('--config', file).text).toBe('{"a":1}')
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('a value opening with a brace or bracket is the JSON itself, however long', () => {
   const long = `[${'1,'.repeat(5000)}1]`
   expect(jsonInput('--spec', ' {"type":"x"}')).toEqual({
