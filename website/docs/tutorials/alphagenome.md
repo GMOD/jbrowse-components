@@ -36,10 +36,9 @@ model's output. We welcome your [feedback](/contact).
 We ran two predictions around _TAL1_ and stored them, following the AlphaGenome
 team's
 [worked example](https://www.alphagenomedocs.com/colabs/example_analysis_workflow.html),
-so the two requests below return at once when you enter them as written. The
-last two sections read files
-[`build_alphagenome2_singlecell.sh`](#load-predictions-from-the-api) wrote from
-the API.
+so the two requests below return at once when you enter them as written.
+[Load predictions from the API](#load-predictions-from-the-api) reads files that
+`build_alphagenome2_singlecell.sh` wrote.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -84,8 +83,9 @@ genes and the oncogenic _TAL1_ variants:
 
 The variants are a BED whose header lists `REF` and `ALT` columns after the
 usual four, since the right-click prediction item needs those alleles on each
-feature. For your own variants, swap `uri` for a VCF or a BED with the same
-columns:
+feature. For your own variants, point `uri` at a BED with the same columns. For
+a bgzipped, tabix-indexed VCF, also change the adapter's `type` to
+`VcfTabixAdapter`:
 
 ```json addtrack loc=chr1:47,189,833..47,259,832
 {
@@ -175,9 +175,10 @@ on in K562, an erythroleukemia line, and off in GM12878, a B-cell line.
 - Click **Everything**, add GM12878 beside K562, and keep the 1 Mb window. Click
   **clear all** in the variant box, then **Predict this locus**. This is the
   other request we stored.
-- Type `polyA plus` into the filter of the result list, tick K562 and GM12878,
-  and click **Add 2 selected**. Tracks in the same units go into one track whose
-  rows share a scale.
+- Type `polyA plus` into the filter of the result list. Under **RNA-seq**, tick
+  the K562 and GM12878 rows that have no `(+)` or `(-)`, and click **Add 2
+  selected**. Tracks in the same units go into one track whose rows share a
+  scale.
 
 <Figure caption="Predicted RNA-seq for two cell lines, in one track on a shared scale. K562 expresses TAL1 and GM12878 does not, while both express STIL, at the right." src="/img/alphagenome/expression_two_cell_lines.png" />
 
@@ -441,5 +442,6 @@ slot for it.[^license]
 [^mapping]:
     AlphaGenome lays out the alternate prediction along the alternate sequence,
     12 bases longer than the reference here. The plugin maps it back onto
-    reference coordinates before subtracting, merging the inserted bases into
-    the base they follow, as AlphaGenome's own variant scorers do.
+    reference coordinates before subtracting, giving the base before the
+    insertion the highest value across it and the inserted bases, as
+    AlphaGenome's `align_alternate()` does.

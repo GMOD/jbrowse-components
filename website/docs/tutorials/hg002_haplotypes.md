@@ -93,7 +93,8 @@ For two haplotypes of your own, put both in one FASTA. Their contig names must
 tell them apart, as `_MATERNAL` and `_PATERNAL` do here:
 
 ```bash
-cat maternal.fa paternal.fa | bgzip > hap.fa.gz
+# awk 1: like cat, but a file with no final newline can't run into the next
+awk 1 maternal.fa paternal.fa | bgzip > hap.fa.gz
 samtools faidx hap.fa.gz   # writes the .fai and .gzi JBrowse needs
 ```
 
@@ -104,8 +105,9 @@ Align that file against itself:
 minimap2 -cx asm5 --eqx -X hap.fa.gz hap.fa.gz > hap.paf
 ```
 
-Load `hap.paf` with a synteny track like the one above, with a `PAFAdapter` in
-place of the `ChainAdapter` and your assembly's name listed twice.
+Load `hap.fa.gz` as the assembly. Then load `hap.paf` with a synteny track like
+the one above, with a `PAFAdapter` in place of the `ChainAdapter` and your
+assembly's name in place of each `hg002v1.2`.
 
 ## Plot maternal against paternal genome-wide
 

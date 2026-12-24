@@ -29,7 +29,10 @@ STRETCHES
     echo
   } | sed 1d >both.fa
   awk '/^>/ { out = /_MATERNAL$/ ? "maternal.fa" : "paternal.fa" } { print >out }' both.fa
-  run_fence 'cat maternal.fa paternal.fa'
+  # a file with no newline at its end
+  truncate -s -1 maternal.fa
+  [ "$(tail -c 1 maternal.fa | tr -d 'ACGTNacgtn')" = '' ] && [ -n "$(tail -c 1 maternal.fa)" ]
+  run_fence 'awk 1 maternal.fa paternal.fa'
   [ "$(cut -f1 hap.fa.gz.fai | tr '\n' ' ')" = 'chr8_MATERNAL chr8_PATERNAL ' ] && [ -s hap.fa.gz.gzi ]
   run_fence 'hap.fa.gz > hap.paf'
   # neither haplotype lined up against itself, though repeats within it stay, and

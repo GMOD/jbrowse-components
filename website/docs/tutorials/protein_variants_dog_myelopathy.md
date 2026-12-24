@@ -17,7 +17,7 @@ have two copies of one change in _SOD1_, which turns glutamate 40 into lysine
 We look at that residue in the protein and in other species, then at which
 wolves, village dogs and breed dogs in the Dog10K collection have the change.
 
-<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per animal. Village and breed dogs have E40K and no wolf or coyote does. The intronic variant is in every group." />
+<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per animal. Some village and breed dogs have E40K, and no wolf or coyote does. The intronic variant is in every group." />
 
 ## Prerequisites
 
@@ -99,7 +99,11 @@ harmless, because the rest of the protein differs too.
 ## Cut SOD1 out of a large callset
 
 `bcftools` reads _SOD1_ out of the callset over HTTP and writes a small VCF of
-its genotypes. For your own tabix-indexed VCF, set `SNVS` to its path or URL:
+its genotypes.
+
+For your own tabix-indexed VCF, set `SNVS` to its path or URL and `-r` to your
+region, with the chromosome named as the VCF names it (`31` or `chr31`). A name
+the VCF lacks gives an empty file and no error:
 
 ```bash
 SNVS=https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
