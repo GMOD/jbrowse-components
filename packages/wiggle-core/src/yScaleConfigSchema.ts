@@ -74,7 +74,9 @@ export function yScaleSlots({
      * would stretch the axis past twice the span this quantile of the
      * values draws stops at that fence, and the bars past it show the red
      * clip strip. Each end's quantile is measured among the values on its
-     * side of 0. The wiggle display starts at `0.99`, fencing a spike, and
+     * side of 0. A `log` axis measures that span in log units, so it cuts only
+     * a value far above the rest as drawn, and fences the top alone. The
+     * wiggle display starts at `0.99`, fencing a spike, and
      * the mark display and coverage band at `1`, the extremes. A color
      * ramp's `domainQuantile` clips at the quantile itself instead. The axis
      * panel's "Clip extreme outliers" toggles it.

@@ -48,8 +48,9 @@ heatmap **Score range...**.
   ([`encoding.y.scale.fenceQuantile`](/docs/config/yscale/#slot-fencequantile)),
   ticked by default, stops an empty end short of a spike that would stretch the
   axis past twice the height the other 99% of values need, and marks the bars
-  past it with a red strip. A config takes any quantile, `0.95` for a tighter
-  fence.
+  past it with a red strip. On a **Log** axis it measures in log units, so a
+  peak a hundred times the background usually draws at its full height. A config
+  takes any quantile, `0.95` for a tighter fence.
 - **Share axis with** ticks the other tracks in the view that share this one's
   axis, which then autoscales over all of their data as you pan and zoom
   ([`encoding.y.scale.share`](/docs/config/yscale/#slot-share)). A coverage
