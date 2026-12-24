@@ -3,25 +3,15 @@ import {
   isSequenceMatchType,
   mergeIntervals,
 } from '@jbrowse/core/util'
+import {
+  getSubfeatures,
+  isSplicedPart,
+  transcribedSpans,
+} from '@jbrowse/core/util/transcriptGeometry'
 
 import { holdsCDSRows } from './glyphs/glyphUtils.ts'
-import { impliedUTRs } from './impliedUTRs.ts'
-import { featureType, getSubfeatures, isCDS, isExon, isUTR } from './util.ts'
 
-import type { Span } from '../shared/mergeSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
-
-// The child shapes whose gaps are introns: exon/CDS on an annotation,
-// match_part on a sequence alignment, and block on a BED12 the gene heuristic
-// declined to promote — an unstranded one, or a track with
-// `disableGeneHeuristic` set.
-const SPLICED_PART_TYPES = new Set(['exon', 'cds', 'match_part', 'block'])
-
-function isSplicedPartType(type: string | undefined) {
-  return type !== undefined && SPLICED_PART_TYPES.has(type.toLowerCase())
-}
-
-const isSplicedPart = (f: Feature) => isSplicedPartType(featureType(f))
 
 export function getSplicedParts(transcripts: Feature[]) {
   return transcripts.flatMap(transcript =>
@@ -31,24 +21,6 @@ export function getSplicedParts(transcripts: Feature[]) {
 
 export function featureHasSplicedParts(feature: Feature) {
   return getSubfeatures(feature).some(isSplicedPart)
-}
-
-const spanOf = (f: Feature): Span => [f.get('start'), f.get('end')]
-
-/**
- * A transcript's spliced parts, plus its UTRs where it names a CDS and no
- * exons: its CDS rows alone leave out the untranslated ends the track draws.
- */
-export function transcribedSpans(transcript: Feature): Span[] {
-  const subs = getSubfeatures(transcript)
-  const parts = subs.filter(isSplicedPart).map(spanOf)
-  return subs.some(isExon) || !subs.some(isCDS)
-    ? parts
-    : [
-        ...parts,
-        ...subs.filter(isUTR).map(spanOf),
-        ...impliedUTRs(transcript, subs).map((u): Span => [u.start, u.end]),
-      ]
 }
 
 export function exonIntervals(transcripts: Feature[]) {

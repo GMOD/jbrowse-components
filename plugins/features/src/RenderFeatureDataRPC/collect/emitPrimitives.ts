@@ -1,3 +1,5 @@
+import { isUTR } from '@jbrowse/core/util/transcriptGeometry'
+
 import {
   FIELD_LIGHT_TINT,
   FIELD_MID_TINT,
@@ -5,7 +7,6 @@ import {
   codonStripeClass,
   codonTints,
 } from '../colorClasses.ts'
-import { isUTR } from '../util.ts'
 import {
   TRANSL_EXCEPT_HIGHLIGHT,
   boxColor,
@@ -13,7 +14,6 @@ import {
   THEMED_STROKE,
 } from './glyphColors.ts'
 
-import type { Span } from '../../shared/mergeSpans.ts'
 import type { AggregatedAminoAcid } from '../peptides/aggregateAminoAcids.ts'
 import type { FeatureLayout } from '../types.ts'
 import type { ClassedColor, PackedColor } from './glyphColors.ts'
@@ -23,6 +23,7 @@ import type {
   RenderContext,
 } from './renderContext.ts'
 import type { Feature } from '@jbrowse/core/util'
+import type { Span } from '@jbrowse/core/util/mergeSpans'
 
 export function centerShrink(
   topPx: number,

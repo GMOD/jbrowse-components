@@ -1,4 +1,5 @@
-import { mergeSpans } from '../shared/mergeSpans.ts'
+import { mergeSpans } from '@jbrowse/core/util/mergeSpans'
+
 import {
   collapsibleIntronsOf,
   featureHasSplicedParts,

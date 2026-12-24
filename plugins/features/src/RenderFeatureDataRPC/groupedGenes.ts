@@ -1,8 +1,7 @@
 import { isGeneRowType } from '@jbrowse/core/util'
 import { featureBedColor } from '@jbrowse/core/util/colorBits'
 import { doesIntersect2 } from '@jbrowse/core/util/range'
-
-import { getSubfeatures } from './util.ts'
+import { getSubfeatures } from '@jbrowse/core/util/transcriptGeometry'
 
 import type { Feature } from '@jbrowse/core/util'
 

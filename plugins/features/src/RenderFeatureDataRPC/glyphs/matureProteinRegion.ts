@@ -1,5 +1,7 @@
+import { getSubfeatures, isCDS } from '@jbrowse/core/util/transcriptGeometry'
+
 import { reservesBelowLabelRow } from '../labelUtils.ts'
-import { getSubfeatures, isCDS, isCleavageProduct } from '../util.ts'
+import { isCleavageProduct } from '../util.ts'
 import { boxLayout, holdsCDSRows } from './glyphUtils.ts'
 
 import type { FeatureLayout, LayoutArgs } from '../types.ts'

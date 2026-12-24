@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { Dialog, LabeledCheckbox, NumberTextField } from '@jbrowse/core/ui'
 import { getSession, pluralize, sum, toLocale } from '@jbrowse/core/util'
+import { isCDS, isExon } from '@jbrowse/core/util/transcriptGeometry'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { isSessionWithMultipleViews } from '@jbrowse/core/util/types'
 import {
@@ -18,7 +19,6 @@ import { observer } from 'mobx-react'
 
 import { getFeatureName } from '../../RenderFeatureDataRPC/labelUtils.ts'
 import { getSplicedParts } from '../../RenderFeatureDataRPC/splicedParts.ts'
-import { isCDS, isExon } from '../../RenderFeatureDataRPC/util.ts'
 import {
   collapseIntrons,
   collapsedRegionsFor,

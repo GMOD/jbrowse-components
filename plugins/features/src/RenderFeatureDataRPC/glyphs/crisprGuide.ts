@@ -1,5 +1,9 @@
+import {
+  featureType,
+  getSubfeatures,
+} from '@jbrowse/core/util/transcriptGeometry'
+
 import { sharedChildLabelRows } from '../labelUtils.ts'
-import { featureType, getSubfeatures } from '../util.ts'
 import { layoutBox } from './box.ts'
 
 import type { FeatureLayout, LayoutArgs } from '../types.ts'

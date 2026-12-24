@@ -1,4 +1,5 @@
 import JexlF from '@jbrowse/core/util/jexl'
+import { mergeSpans, subtractSpans } from '@jbrowse/core/util/mergeSpans'
 import { autorun } from 'mobx'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
@@ -8,11 +9,10 @@ import gff3ConfigSchema from '../../../gff3/src/Gff3Adapter/configSchema.ts'
 import { buildFeatureRenderData } from '../RenderFeatureDataRPC/buildFeatureRenderData.ts'
 import { GENE_GLYPH_DEFAULTS } from '../RenderFeatureDataRPC/renderConfig.ts'
 import { mockDisplayConfig } from '../RenderFeatureDataRPC/testUtils.ts'
-import { mergeSpans, subtractSpans } from '../shared/mergeSpans.ts'
 import { createTestEnvironment } from './testEnv.ts'
 
-import type { Span } from '../shared/mergeSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
+import type { Span } from '@jbrowse/core/util/mergeSpans'
 
 // Six genes of human adenovirus C, each naming two to six proteins
 const GFF =

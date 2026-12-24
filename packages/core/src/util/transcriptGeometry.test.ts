@@ -1,6 +1,12 @@
-import { SimpleFeature } from '@jbrowse/core/util'
-
-import { impliedUTRs } from './impliedUTRs.ts'
+import SimpleFeature from './simpleFeature.ts'
+import {
+  codingBounds,
+  codingRows,
+  impliedUTRs,
+  isUTR,
+  spanOf,
+  transcribedSpans,
+} from './transcriptGeometry.ts'
 
 function transcript(
   subs: { type: string; start: number; end: number }[],
@@ -245,4 +251,215 @@ test('a CDS over rows of its own implies none, though it is cut past its last ro
   expect(
     spans(transcript([{ type: 'CDS', start: 100, end: 300 }], { type: 'CDS' })),
   ).toEqual([])
+})
+
+const typed = (type: string) => transcript([], { type })
+
+describe('isUTR', () => {
+  it('detects UTR type', () => {
+    expect(isUTR(typed('UTR'))).toBe(true)
+    expect(isUTR(typed('five_prime_UTR'))).toBe(true)
+    expect(isUTR(typed('three_prime_UTR'))).toBe(true)
+    expect(isUTR(typed("5'UTR"))).toBe(true)
+    expect(isUTR(typed('untranslated_region'))).toBe(true)
+    expect(isUTR(typed('untranslated region'))).toBe(true)
+  })
+
+  it('detects the 5UTR and 3UTR a GTF 2.2 file writes', () => {
+    expect(isUTR(typed('5UTR'))).toBe(true)
+    expect(isUTR(typed('3UTR'))).toBe(true)
+  })
+
+  it('rejects non-UTR types', () => {
+    expect(isUTR(typed('15UTR'))).toBe(false)
+    expect(isUTR(typed('UTRome'))).toBe(false)
+    expect(isUTR(typed('exon'))).toBe(false)
+    expect(isUTR(typed('CDS'))).toBe(false)
+    expect(isUTR(typed('mRNA'))).toBe(false)
+  })
+})
+
+describe('transcribedSpans', () => {
+  type Row = [type: string, start: number, end: number]
+  const tx = (rows: Row[], more = {}) =>
+    transcript(
+      rows.map(([type, start, end]) => ({ type, start, end })),
+      { start: 0, end: 300, ...more },
+    )
+
+  test.each<[string, Row[], [number, number][]]>([
+    [
+      'exon rows as written, the CDS and UTRs in them adding nothing',
+      [
+        ['exon', 0, 100],
+        ['exon', 200, 300],
+        ['CDS', 60, 100],
+        ['CDS', 200, 230],
+        ['five_prime_UTR', 0, 60],
+      ],
+      [
+        [0, 100],
+        [200, 300],
+      ],
+    ],
+    [
+      'the exons CDS and UTR rows tile, with the introns between UTR rows out',
+      [
+        ['five_prime_UTR', 0, 10],
+        ['five_prime_UTR', 50, 60],
+        ['CDS', 60, 100],
+        ['CDS', 200, 230],
+        ['three_prime_UTR', 230, 260],
+        ['three_prime_UTR', 290, 300],
+      ],
+      [
+        [0, 10],
+        [50, 100],
+        [200, 260],
+        [290, 300],
+      ],
+    ],
+    [
+      'CDS rows alone, out to the bounds',
+      [
+        ['CDS', 60, 100],
+        ['CDS', 200, 230],
+      ],
+      [
+        [0, 100],
+        [200, 300],
+      ],
+    ],
+    [
+      'the slipped base of a -1 frameshift once',
+      [
+        ['CDS', 0, 155],
+        ['CDS', 154, 300],
+      ],
+      [[0, 300]],
+    ],
+    [
+      'a stop codon between the CDS and a UTR row',
+      [
+        ['CDS', 0, 230],
+        ['stop_codon', 230, 233],
+        ['3UTR', 233, 300],
+      ],
+      [[0, 300]],
+    ],
+    [
+      'the blocks of an alignment or an unstranded BED12',
+      [
+        ['match_part', 0, 100],
+        ['block', 200, 300],
+      ],
+      [
+        [0, 100],
+        [200, 300],
+      ],
+    ],
+  ])('%s', (_name, rows, expected) => {
+    expect(transcribedSpans(tx(rows))).toEqual(expected)
+    expect(transcribedSpans(tx(rows, { strand: -1 }))).toEqual(expected)
+  })
+
+  test('runs past a circular origin in the coordinates of the transcript', () => {
+    expect(
+      transcribedSpans(
+        tx(
+          [
+            ['five_prime_UTR', 2800, 2850],
+            ['CDS', 2900, 4019],
+          ],
+          { start: 2800, end: 4100 },
+        ),
+      ),
+    ).toEqual([
+      [2800, 2850],
+      [2900, 4100],
+    ])
+  })
+
+  test('a CDS cut into nested products has no rows of its own', () => {
+    const cds = tx(
+      [
+        ['mature_protein_region_of_CDS', 0, 150],
+        ['mature_protein_region_of_CDS', 0, 100],
+      ],
+      { type: 'CDS' },
+    )
+    expect(transcribedSpans(cds)).toEqual([])
+    expect(codingBounds(cds)).toEqual([0, 300])
+  })
+})
+
+describe('a stop codon a GTF writes apart from its CDS', () => {
+  const coding = (rows: [string, number, number][], strand = 1) => {
+    const tx = transcript(
+      rows.map(([type, start, end]) => ({ type, start, end })),
+      { strand },
+    )
+    return { bounds: codingBounds(tx), rows: codingRows(tx).map(spanOf) }
+  }
+
+  test('joins the CDS row it touches, on either strand', () => {
+    expect(
+      coding([
+        ['CDS', 150, 200],
+        ['CDS', 300, 397],
+        ['stop_codon', 397, 400],
+      ]),
+    ).toEqual({
+      bounds: [150, 400],
+      rows: [
+        [150, 200],
+        [300, 400],
+      ],
+    })
+    expect(
+      coding(
+        [
+          ['CDS', 300, 397],
+          ['CDS', 153, 200],
+          ['stop_codon', 150, 153],
+        ],
+        -1,
+      ),
+    ).toEqual({
+      bounds: [150, 397],
+      rows: [
+        [300, 397],
+        [150, 200],
+      ],
+    })
+  })
+
+  test('has a row of its own where an intron splits it from the CDS', () => {
+    expect(
+      coding([
+        ['CDS', 150, 198],
+        ['stop_codon', 198, 200],
+        ['stop_codon', 300, 301],
+      ]),
+    ).toEqual({
+      bounds: [150, 301],
+      rows: [
+        [150, 200],
+        [300, 301],
+      ],
+    })
+  })
+
+  test('changes nothing inside the CDS, or with no CDS', () => {
+    expect(
+      coding([
+        ['CDS', 150, 200],
+        ['stop_codon', 197, 200],
+      ]),
+    ).toEqual({ bounds: [150, 200], rows: [[150, 200]] })
+    expect(coding([['stop_codon', 197, 200]])).toEqual({
+      bounds: undefined,
+      rows: [],
+    })
+  })
 })

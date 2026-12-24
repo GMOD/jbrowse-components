@@ -1,7 +1,8 @@
+import { featureType } from '@jbrowse/core/util/transcriptGeometry'
+
 import type { Feature } from '@jbrowse/core/util'
 
 const MAX_LABEL_LENGTH = 50
-const UTR_REGEX = /(\b[35]?UTR|_UTR|untranslated[_\s]region)\b/i
 
 // The unit `truncateLabel` cuts on. Not UTF-16 units, which split a surrogate
 // pair, and not code points, which split a combining sequence or an emoji ZWJ
@@ -26,36 +27,6 @@ export function truncateLabel(text: string, suffix = '') {
 // reports visible text, so this handles nullish itself.
 export function hasVisibleText(text: string | undefined): text is string {
   return text !== undefined && /\S/.test(text)
-}
-
-// The single place the optional `type` slot is defaulted.
-export function featureType(feature: Feature) {
-  return feature.get('type') ?? ''
-}
-
-// The single place the optional `subfeatures` slot is resolved.
-export function getSubfeatures(feature: Feature): Feature[] {
-  return feature.get('subfeatures') ?? []
-}
-
-export function isUTR(feature: Feature) {
-  return UTR_REGEX.test(featureType(feature))
-}
-
-// Case-insensitive: GFF3 mandates uppercase `CDS`, but real-world files carry
-// lowercase `cds`.
-export function isCDS(feature: Feature) {
-  return featureType(feature).toLowerCase() === 'cds'
-}
-
-// Case-insensitive like isCDS: matching exons case-sensitively would derive
-// UTRs from only some exons.
-export function isExon(feature: Feature) {
-  return featureType(feature).toLowerCase() === 'exon'
-}
-
-export function isStopCodon(feature: Feature) {
-  return featureType(feature).toLowerCase() === 'stop_codon'
 }
 
 // Three vocabularies name a cleavage product: NCBI's `*_region_of_CDS` SO

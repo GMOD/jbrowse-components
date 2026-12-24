@@ -1,4 +1,9 @@
-import { featureType, getSubfeatures, isCDS } from '../util.ts'
+import {
+  featureType,
+  getSubfeatures,
+  isCDS,
+} from '@jbrowse/core/util/transcriptGeometry'
+
 import { layoutBox } from './box.ts'
 import { layoutCrisprGuide } from './crisprGuide.ts'
 import { hasCDSSubfeature, hasContainerChildren } from './glyphUtils.ts'

@@ -1,11 +1,11 @@
 import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import { isGeneLikeType } from '@jbrowse/core/util'
 import { compilePredicates } from '@jbrowse/core/util/fieldPredicate'
+import { featureType } from '@jbrowse/core/util/transcriptGeometry'
 
 import { uncutFeatureId } from '../shared/uncutFeatureId.ts'
 import { isGroupingRow } from './groupedGenes.ts'
 import { GENE_LIKE_FIELD } from './renderConfig.ts'
-import { featureType } from './util.ts'
 
 import type { DisplayConfig } from './renderConfig.ts'
 import type { Feature } from '@jbrowse/core/util'

@@ -1,11 +1,11 @@
 import { upperBound } from '@jbrowse/core/util/binarySearch'
+import { mergeSpans } from '@jbrowse/core/util/mergeSpans'
 
-import { mergeSpans } from '../shared/mergeSpans.ts'
 import { MIN_RECT_WIDTH_PX } from './components/sharedRendererConstants.ts'
 import { outranks } from './labelReservation.ts'
 import { isPlacedRow } from './rowPlacement.ts'
 
-import type { Span } from '../shared/mergeSpans.ts'
+import type { Span } from '@jbrowse/core/util/mergeSpans'
 
 // These take the structural subset they read rather than the packer's
 // geometry type, so the pack depends on this file and not the reverse.

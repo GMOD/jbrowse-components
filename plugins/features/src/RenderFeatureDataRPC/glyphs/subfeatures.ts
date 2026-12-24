@@ -3,10 +3,15 @@ import {
   isoformScorer,
   rankIsoforms as rankIsoformsBy,
 } from '@jbrowse/core/util/isoformRank'
+import {
+  featureType,
+  getSubfeatures,
+  isCDS,
+  isUTR,
+} from '@jbrowse/core/util/transcriptGeometry'
 
 import { uncutFeatureId } from '../../shared/uncutFeatureId.ts'
 import { reservesBelowLabelRow } from '../labelUtils.ts'
-import { featureType, getSubfeatures, isCDS, isUTR } from '../util.ts'
 import { findGlyph } from './findGlyph.ts'
 import { TRANSCRIPT_PADDING_RATIO } from './glyphUtils.ts'
 import { stacksProteins } from './matureProteinRegion.ts'

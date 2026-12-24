@@ -1,10 +1,12 @@
+import { mergeSpans } from '@jbrowse/core/util/mergeSpans'
+import {
+  codingBounds,
+  getSubfeatures,
+  isExon,
+  transcribedSpans,
+} from '@jbrowse/core/util/transcriptGeometry'
 import { isTransSpliced } from '@jbrowse/core/util/translateTranscript'
 
-import { mergeSpans } from '../../shared/mergeSpans.ts'
-import { transcribedSpans } from '../splicedParts.ts'
-import { getSubfeatures, isCDS, isExon, isStopCodon } from '../util.ts'
-
-import type { Span } from '../../shared/mergeSpans.ts'
 import type { TranscriptCoords } from '../rpcTypes.ts'
 import type { FeatureLayout } from '../types.ts'
 
@@ -25,45 +27,19 @@ import type { FeatureLayout } from '../types.ts'
 //
 // The coding extent is the outer min/max over the CDS rows rather than each
 // segment: the exonic walk that turns this into a c. position skips introns, so
-// the outer bounds place c.1 and c.*1 on their own. A GTF's CDS rows leave out
-// the stop codon, which HGVS counts as coding, so its `stop_codon` rows widen
-// the extent; where the CDS already holds the stop codon they change nothing.
+// the outer bounds place c.1 and c.*1 on their own.
 export function transcriptCoords(
   layout: FeatureLayout,
 ): TranscriptCoords | undefined {
   const { feature, glyphType } = layout
+  if (
+    glyphType !== 'ProcessedTranscript' &&
+    !getSubfeatures(feature).some(isExon)
+  ) {
+    return undefined
+  }
   const strand = feature.get('strand')
-  const exons: Span[] = []
-  const stopCodon: Span[] = []
-  let codeStart = Infinity
-  let codeEnd = -Infinity
-  for (const sub of getSubfeatures(feature)) {
-    const span: Span = [sub.get('start'), sub.get('end')]
-    if (isExon(sub)) {
-      exons.push(span)
-    } else if (isCDS(sub)) {
-      codeStart = Math.min(codeStart, span[0])
-      codeEnd = Math.max(codeEnd, span[1])
-    } else if (isStopCodon(sub)) {
-      stopCodon.push(span)
-    }
-  }
-  const coding: Span | undefined =
-    codeStart < codeEnd
-      ? [
-          Math.min(codeStart, ...stopCodon.map(([start]) => start)),
-          Math.max(codeEnd, ...stopCodon.map(([, end]) => end)),
-        ]
-      : undefined
-
-  let spans = exons
-  if (spans.length === 0) {
-    if (glyphType !== 'ProcessedTranscript') {
-      return undefined
-    }
-    spans = transcribedSpans(feature)
-  }
-  const merged = mergeSpans(spans)
+  const merged = mergeSpans(transcribedSpans(feature))
   if (
     merged.length === 0 ||
     !strand ||
@@ -75,5 +51,5 @@ export function transcriptCoords(
   if (strand === -1) {
     merged.reverse()
   }
-  return { exons: merged.flat(), strand, coding }
+  return { exons: merged.flat(), strand, coding: codingBounds(feature) }
 }

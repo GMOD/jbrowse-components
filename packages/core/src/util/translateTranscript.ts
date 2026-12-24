@@ -6,6 +6,7 @@ import {
 } from './geneticCodes.ts'
 import { revlist } from './revlist.ts'
 import { revcom, stitch } from './seqUtils.ts'
+import { getSubfeatures, isCDS, isExon } from './transcriptGeometry.ts'
 
 import type { TranslExcept } from './geneticCodes.ts'
 import type { Feature } from './simpleFeature.ts'
@@ -14,18 +15,6 @@ export interface CdsSegment {
   start: number
   end: number
   phase: number
-}
-
-function isCDS(feature: Feature) {
-  return feature.get('type')?.toLowerCase() === 'cds'
-}
-
-function subfeatures(feature: Feature): Feature[] {
-  return feature.get('subfeatures') ?? []
-}
-
-function isExon(feature: Feature) {
-  return feature.get('type')?.toLowerCase() === 'exon'
 }
 
 /**
@@ -38,8 +27,8 @@ function isExon(feature: Feature) {
  * transcript can be read off them.
  */
 export function isTransSpliced(transcript: Feature) {
-  const exons = subfeatures(transcript).filter(isExon)
-  const cds = subfeatures(transcript).filter(isCDS)
+  const exons = getSubfeatures(transcript).filter(isExon)
+  const cds = getSubfeatures(transcript).filter(isCDS)
   const readOn = transcript.get('strand') === -1 ? -1 : 1
   return (
     [...exons, ...cds].some(
@@ -64,7 +53,7 @@ export function isTransSpliced(transcript: Feature) {
 export function transcriptCDS(transcript: Feature): CdsSegment[] {
   const seen = new Set<string>()
   const cds: CdsSegment[] = []
-  const sorted = subfeatures(transcript).toSorted(
+  const sorted = getSubfeatures(transcript).toSorted(
     (a, b) => a.get('start') - b.get('start'),
   )
   for (const sub of sorted) {
@@ -95,7 +84,7 @@ export function transcriptGeneticCodeId(
   transcript: Feature,
   assemblyGeneticCodeId?: number,
 ) {
-  const cds = subfeatures(transcript).find(isCDS)
+  const cds = getSubfeatures(transcript).find(isCDS)
   return (
     parseTranslTable(transcript.get('transl_table')) ??
     parseTranslTable(cds?.get('transl_table')) ??
@@ -109,7 +98,7 @@ export function transcriptGeneticCodeId(
  * relative, strand-corrected frame `translateTranscript` translates in.
  */
 export function transcriptTranslExcept(transcript: Feature) {
-  const cds = subfeatures(transcript).find(isCDS)
+  const cds = getSubfeatures(transcript).find(isCDS)
   const raw = transcript.get('transl_except') ?? cds?.get('transl_except')
   const start = transcript.get('start')
   return raw
@@ -147,7 +136,7 @@ function isOpenAt5Prime(feature: Feature) {
  * lost its 5' end at a circular origin, and its first CDS rows may be there.
  */
 export function lacksStartCodon(transcript: Feature) {
-  const rows = subfeatures(transcript)
+  const rows = getSubfeatures(transcript)
     .filter(isCDS)
     .toSorted((a, b) => a.get('start') - b.get('start'))
   const first =

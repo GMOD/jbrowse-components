@@ -1,6 +1,5 @@
 import { lowerBound, partitionPoint } from '@jbrowse/core/util/binarySearch'
-
-import { mergeSpans } from '../shared/mergeSpans.ts'
+import { mergeSpans } from '@jbrowse/core/util/mergeSpans'
 
 import type { LayoutRegionData } from './layoutInputs.ts'
 

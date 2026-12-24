@@ -1,5 +1,6 @@
+import { getSubfeatures, isCDS } from '@jbrowse/core/util/transcriptGeometry'
+
 import { LABEL_FONT_SIZE } from '../constants.ts'
-import { getSubfeatures, isCDS } from '../util.ts'
 
 import type { Compactness } from '../renderConfig.ts'
 import type { FeatureLayout, GlyphType, LayoutArgs } from '../types.ts'

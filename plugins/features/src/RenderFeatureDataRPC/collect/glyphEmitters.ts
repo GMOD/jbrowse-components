@@ -1,8 +1,9 @@
 import { valueText } from '@jbrowse/core/util/groupKeys'
+import { subtractSpans } from '@jbrowse/core/util/mergeSpans'
+import { featureType, isUTR } from '@jbrowse/core/util/transcriptGeometry'
 import { transcriptCDS } from '@jbrowse/core/util/translateTranscript'
 
 import { INSET_HEIGHT_FRACTION } from '../../LinearBasicDisplay/passes/shaders/rectInstance.generated.ts'
-import { subtractSpans } from '../../shared/mergeSpans.ts'
 import { LITERAL } from '../colorClasses.ts'
 import { DEFAULT_TOOLTIP } from '../featureTooltip.ts'
 import {
@@ -19,7 +20,7 @@ import {
   subfeatureLabelText,
 } from '../labelUtils.ts'
 import { collapsibleIntronsOf } from '../splicedParts.ts'
-import { featureType, hasVisibleText, isUTR } from '../util.ts'
+import { hasVisibleText } from '../util.ts'
 import {
   centerShrink,
   emitCodonRects,
@@ -39,7 +40,6 @@ import {
 } from './glyphColors.ts'
 import { aminoAcidsByFeature, aminoAcidsInSpans } from './peptideMapping.ts'
 
-import type { Span } from '../../shared/mergeSpans.ts'
 import type { AggregatedAminoAcid } from '../peptides/aggregateAminoAcids.ts'
 import type { TranscriptCoords } from '../rpcTypes.ts'
 import type { FeatureLayout, GlyphType } from '../types.ts'
@@ -50,6 +50,7 @@ import type {
   RenderContext,
 } from './renderContext.ts'
 import type { Feature } from '@jbrowse/core/util'
+import type { Span } from '@jbrowse/core/util/mergeSpans'
 
 // Codons tinted from the color the box would have painted, or the box itself
 // (one per part) when nothing translated.

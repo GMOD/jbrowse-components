@@ -2,13 +2,13 @@ import { transcriptCDS } from '@jbrowse/core/util/translateTranscript'
 
 import { aminoAcidsBySegment } from '../peptides/aggregateAminoAcids.ts'
 
-import type { Span } from '../../shared/mergeSpans.ts'
 import type {
   AggregatedAminoAcid,
   CdsSegment,
 } from '../peptides/aggregateAminoAcids.ts'
 import type { RenderContext } from './renderContext.ts'
 import type { Feature } from '@jbrowse/core/util'
+import type { Span } from '@jbrowse/core/util/mergeSpans'
 
 // Returns CDS segments in transcription order. Shares the frameshift-guarding
 // dedup with the peptide translation so protein indices align with the rendered

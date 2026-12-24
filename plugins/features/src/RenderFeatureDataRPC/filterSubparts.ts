@@ -1,11 +1,17 @@
 import { SimpleFeature } from '@jbrowse/core/util'
+import { mergeSpans, subtractSpans } from '@jbrowse/core/util/mergeSpans'
+import {
+  featureType,
+  getSubfeatures,
+  impliedUTRs,
+  isCDS,
+  isExon,
+  isUTR,
+  spanOf,
+} from '@jbrowse/core/util/transcriptGeometry'
 
-import { mergeSpans, subtractSpans } from '../shared/mergeSpans.ts'
-import { impliedUTRs } from './impliedUTRs.ts'
-import { featureType, getSubfeatures, isCDS, isExon, isUTR } from './util.ts'
-
-import type { Span } from '../shared/mergeSpans.ts'
 import type { Feature } from '@jbrowse/core/util'
+import type { Span } from '@jbrowse/core/util/mergeSpans'
 
 // A synthesized UTR carries the `parent` handle so anything reaching up from
 // the box it paints — a `feature.parent` jexl, the itemRgb walk — finds the
@@ -28,8 +34,6 @@ function impliedUTRFeatures(parent: Feature, subs: Feature[]) {
     })
   })
 }
-
-const spanOf = (f: Feature): Span => [f.get('start'), f.get('end')]
 
 // The bases an mRNA's proteins are read from, where its gene holds them beside
 // it because there are several, as RSV's M2 does: every protein whose rows its

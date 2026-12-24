@@ -30,7 +30,6 @@ import type {
   FeatureDataResult,
   IsoformStack,
 } from '../RenderFeatureDataRPC/rpcTypes.ts'
-import type { Span } from '../shared/mergeSpans.ts'
 import type { NamedPile } from './densityCollapse.ts'
 import type { DrawnAxis, Run } from './drawnAxis.ts'
 import type { IsoformTrimPlan } from './isoformTrim.ts'
@@ -43,6 +42,7 @@ import type {
   PackKnobFreeInputs,
   PrepMetrics,
 } from './layoutInputs.ts'
+import type { Span } from '@jbrowse/core/util/mergeSpans'
 
 // Three stages so a solve probes ~10 factors against one preparation; the
 // parameter types stop a stage reading a knob it must be invariant to.

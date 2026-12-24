@@ -8,10 +8,10 @@ import {
 } from '@jbrowse/core/util/colorBits'
 import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
 import { tooltipTextReader } from '@jbrowse/core/util/tooltipText'
+import { isCDS, isUTR } from '@jbrowse/core/util/transcriptGeometry'
 
 import { LITERAL, STROKE, cdsFrameClass } from '../colorClasses.ts'
 import { readConfigValueSafe } from '../renderConfig.ts'
-import { isCDS, isUTR } from '../util.ts'
 
 import type { DisplayConfig, WorkerColor } from '../renderConfig.ts'
 import type { ColorKey } from './colorKey.ts'
