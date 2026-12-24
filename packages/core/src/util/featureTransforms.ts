@@ -1208,13 +1208,16 @@ function keepsPosition(step: TransformStep) {
  * `aggregate` that fuse running as one kernel. A fused `bin` and `aggregate`
  * keeps only `clip`'s bins when every later step in this list is row-wise and
  * leaves the position alone, and no `cells` right before it fuses with them,
- * so a `cells` walk that hands its steps back answers as the walk does.
+ * so a `cells` walk that hands its steps back answers as the walk does. `keep`
+ * is given the rows of each step that makes them from nothing, for the steps
+ * after it to read.
  */
 function runSteps(
   staged: Staged,
   steps: readonly TransformStep[] | undefined,
   jexl: JexlInstance | undefined,
   clip?: BinClip,
+  keep: (s: Staged) => Staged = s => s,
 ) {
   let current = staged
   const list = steps ?? []
@@ -1247,15 +1250,16 @@ function runSteps(
       ? binnedAggregate(current, pair.bin, pair.agg, pairClip)
       : undefined
     if (matches) {
-      current = matches
+      current = keep(matches)
       k += 2
     } else if (fused) {
-      current = fused
+      current = keep(fused)
       k++
+    } else if (pair) {
+      current = bin(current, pair.bin, pairClip)
     } else {
-      current = pair
-        ? bin(current, pair.bin, pairClip)
-        : runStep(current, step, jexl)
+      const ran = runStep(current, step, jexl)
+      current = makesRows(step) ? keep(ran) : ran
     }
   }
   return current
@@ -1273,8 +1277,7 @@ function runLayers(
   layers: readonly (readonly TransformStep[] | undefined)[],
   jexl: JexlInstance | undefined,
   clip: BinClip | undefined,
-  keep: (s: Staged, ran: readonly TransformStep[] | undefined) => Staged = s =>
-    s,
+  keep?: (s: Staged) => Staged,
 ) {
   const list = steps ?? []
   const last = list.at(-1)
@@ -1283,25 +1286,20 @@ function runLayers(
       ? last
       : undefined
   if (!trailing) {
-    const shared = keep(runSteps(staged, list, jexl), list)
-    return layers.map(own => keep(runSteps(shared, own, jexl, clip), own))
+    const shared = runSteps(staged, list, jexl, undefined, keep)
+    return layers.map(own => runSteps(shared, own, jexl, clip, keep))
   }
-  const ahead = runSteps(staged, list.slice(0, -1), jexl)
+  const ahead = runSteps(staged, list.slice(0, -1), jexl, undefined, keep)
   let shared: Staged | undefined
   return layers.map(own =>
     fusesAfterCells(trailing, own)
-      ? keep(runSteps(ahead, [trailing, ...own!], jexl, clip), [
-          ...list,
-          ...own!,
-        ])
-      : keep(
-          runSteps(
-            (shared ??= keep(runStep(ahead, trailing, jexl), list)),
-            own,
-            jexl,
-            clip,
-          ),
+      ? runSteps(ahead, [trailing, ...own!], jexl, clip, keep)
+      : runSteps(
+          (shared ??= runStep(ahead, trailing, jexl)),
           own,
+          jexl,
+          clip,
+          keep,
         ),
   )
 }
@@ -1315,8 +1313,8 @@ function rowOf(value: unknown) {
  * A section's rows behind a step that made them from nothing, a coverage's
  * runs or an aggregate's groups, still answer the field their section was
  * split on, as a ggplot2 stat keeps its facet variable: one column of each
- * section's key, built the first time a channel reads it, and a parent that
- * carries the field itself is read instead.
+ * section's own value, built the first time a step or a channel reads it, and
+ * a parent that carries the field itself is read instead.
  */
 class SectionTable extends DerivedTable {
   private readonly field: string
@@ -1347,15 +1345,18 @@ class SectionTable extends DerivedTable {
     for (let s = 0; s < labels.length; s++) {
       codes.fill(s, this.bounds[s], this.bounds[s + 1])
     }
-    const { values } = this
-    // a list-valued field answers its section's list, not the key joined from
-    // it, so a filter after the step tests members as it did before the split
-    if (values?.some(v => Array.isArray(v))) {
-      return { kind: 'value', read: i => values[codes[i]!] }
-    }
-    // the section of the rows with nothing in the field answers nothing
-    return labels.includes('')
-      ? { kind: 'value', read: i => labels[codes[i]!] || undefined }
+    // The field's own values where it held any but text labels, so a number
+    // compares as one and a list tests by its members, as before the split.
+    // The section of the rows with nothing in the field answers nothing.
+    const values = this.values ?? labels
+    return this.values || labels.includes('')
+      ? {
+          kind: 'value',
+          read: i => {
+            const s = codes[i]!
+            return labels[s] === '' ? undefined : values[s]
+          },
+        }
       : { kind: 'category', codes, labels, at: undefined }
   }
 
@@ -1368,19 +1369,18 @@ class SectionTable extends DerivedTable {
   }
 }
 
-function makesRows(steps: readonly TransformStep[] | undefined) {
-  return steps?.some(s => s.type === 'aggregate' || s.type === 'coverage')
+function makesRows(step: TransformStep) {
+  return step.type === 'aggregate' || step.type === 'coverage'
 }
 
-// The staged rows still naming their section's value where a step made them
+// Rows a step made, still naming their section's value
 function keepingSection(
   staged: Staged,
-  steps: readonly TransformStep[] | undefined,
   field: FieldRef,
   labels: readonly string[],
   values: readonly unknown[] | undefined,
 ): Staged {
-  return !isJexl(field) && makesRows(steps)
+  return !isJexl(field)
     ? {
         ...staged,
         table: new SectionTable(
@@ -1548,7 +1548,7 @@ export function facetLayers(
     layers.map(({ transform }) => transform),
     jexl,
     clip,
-    (staged, steps) => keepingSection(staged, steps, field, labels, values),
+    staged => keepingSection(staged, field, labels, values),
   )
   const placed = layers.map(({ row }, l) => {
     const out = layered[l]!
@@ -1632,7 +1632,8 @@ export function runTransforms(
  * running them after the split answers the same rows in the same order. A step
  * that groups rows, fans a row out into entries that may carry their own
  * `field`, or pairs rows up must run before it, and so must everything ahead
- * of it.
+ * of it. So must a `filter`, or a value none of whose rows pass it would stand
+ * as a section with nothing in it.
  */
 function stepsBeforeSplit(steps: readonly TransformStep[], field: FieldRef) {
   const name = plainFieldName(field)
@@ -1642,7 +1643,11 @@ function stepsBeforeSplit(steps: readonly TransformStep[], field: FieldRef) {
   let at = steps.length
   while (at > 0) {
     const step = steps[at - 1]!
-    if (!isRowwise(step) || stepWrites(step).some(w => w.field === name)) {
+    if (
+      step.type === 'filter' ||
+      !isRowwise(step) ||
+      stepWrites(step).some(w => w.field === name)
+    ) {
       break
     }
     at--

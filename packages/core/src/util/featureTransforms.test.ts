@@ -672,8 +672,57 @@ test("a facet on a dotted path names it on the section's made rows", () => {
     [{ transform: [{ type: 'coverage' }] }],
   )
   expect(rows(layers[0]!.features, 'tags.HP', 'coverage')).toEqual([
-    ['1', 1],
-    ['2', 1],
+    [1, 1],
+    [2, 1],
+  ])
+})
+
+test("a step after a coverage reads the facet's value, a number as a number", () => {
+  const { layers } = facetLayers(
+    [
+      feature(0, 20, { strand: 1, HP: 1 }),
+      feature(0, 20, { strand: -1, HP: 2 }),
+    ],
+    { field: 'strand' },
+    [
+      {
+        transform: [
+          { type: 'coverage' },
+          {
+            type: 'formula',
+            expr: 'jexl:feature.strand == -1 ? -feature.coverage : feature.coverage',
+            as: 'mirrored',
+          },
+        ],
+      },
+      {
+        transform: [
+          { type: 'coverage' },
+          { type: 'filter', predicates: [{ field: 'strand', equal: 1 }] },
+        ],
+      },
+      {
+        transform: [
+          { type: 'coverage' },
+          {
+            type: 'aggregate',
+            groupby: ['strand'],
+            ops: [{ op: 'max', field: 'coverage', as: 'deepest' }],
+          },
+        ],
+      },
+    ],
+    createJexlInstance(),
+  )
+  const [mirrored, forward, deepest] = layers
+  expect(rows(mirrored!.features, 'strand', 'mirrored')).toEqual([
+    [1, 1],
+    [-1, -1],
+  ])
+  expect(rows(forward!.features, 'strand', 'coverage')).toEqual([[1, 1]])
+  expect(rows(deepest!.features, 'strand', 'deepest')).toEqual([
+    [1, 1],
+    [-1, 1],
   ])
 })
 
@@ -1475,6 +1524,25 @@ test('a request split before its row-by-row steps answers what splitting after t
     )
     expect([...(layer.row as Uint32Array)]).toEqual([...late.layers[i]!.rows])
   }
+})
+
+test('a value the shared filter leaves no rows of stands as no section', () => {
+  const { layers, sections } = layerTables(
+    [
+      feature(0, 10, { type: 'gene' }),
+      feature(0, 5, { type: 'exon' }),
+      feature(5, 10, { type: 'CDS' }),
+    ],
+    {
+      transform: [
+        { type: 'filter', predicates: [{ field: 'type', oneOf: ['gene'] }] },
+      ],
+      facet: { field: 'type' },
+      layers: [{}],
+    },
+  )
+  expect(sections).toEqual([{ key: 'gene', firstRow: 0, rowCount: 1 }])
+  expect(layers[0]!.table.length).toBe(1)
 })
 
 // A table as the worker encodes one: a Float32 score lane and a coded type
