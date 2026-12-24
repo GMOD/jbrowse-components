@@ -54,6 +54,7 @@ const JB2TrackHubConnection = ConfigurationSchema(
      * #baseConfiguration
      */
     baseConfiguration: baseConnectionConfig,
+    closed: true,
     /**
      * #preProcessSnapshot
      *

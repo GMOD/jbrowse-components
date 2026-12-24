@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "`closed` is a boolean: a config load names an undeclared key on the console once and drops it, while a write refuses it at any depth (`refusingUndeclaredKeys`); displays, tracks and in-tree adapters are closed. Supersedes ADR-217's `'warn'` value"
+summary: "`closed` is a boolean: a config load names an undeclared key on the console once and drops it, while a write refuses it at any depth (`refusingUndeclaredKeys`); displays, tracks, and in-tree adapters, connections and internet accounts are closed. Supersedes ADR-217's `'warn'` value"
 ---
 
 # ADR-221: A closed schema warns on load and refuses on a write
@@ -63,6 +63,14 @@ adapter dropped it in silence. Three reviews of that state found:
   (2026-12-23). A misspelt `refNameAlias` loaded a genome whose tracks matched
   no sequence. No config in the repo, and none of eight releases sampled from
   v1.3 to v4.3, holds a key they do not declare, so nothing is `retired`.
+- **The in-tree connections and internet accounts are closed** (2026-12-24).
+  They stayed open for keys v4's `jbrowse text-index` wrote, which it writes
+  only into text search adapters. Of 144 release tags, v4.3.0's schemas declare
+  one key these do not, `state` on the OAuth accounts, already `retired`; older
+  ones declare `hasRefreshToken`, `needsAuthorization`, `customEndpoint` and a
+  connection's `assemblyName`, which load with a console line. The two base
+  schemas stay open, so a plugin's connection or account does until it says
+  `closed: true`.
 - **An adapter naming no `type` is named on a load and refused on a write**
   (2026-12-22), in `canonicalizeAdapterSnapshot`. The adapter union takes one as
   its first member, so a track's `adapter: { uri: 'x.bed' }` read the file as a
@@ -121,9 +129,10 @@ has a member of its own, `rows.colors`.
 - `jbrowse validate` words every closed schema one way, and its schema marks
   `x-closed: true`.
 - A plugin adapter stays open until it opts in, since a hand-rolled `uri`
-  spread would warn on its own documented shorthand. Connections, internet
-  accounts and text-search adapters stay open too: v4's `jbrowse text-index`
-  wrote `textSearchAdapterId` and `metaFilePath` into every indexed config.
+  spread would warn on its own documented shorthand, and so does a plugin's
+  connection or internet account. Text-search adapters stay open too: v4's
+  `jbrowse text-index` wrote `textSearchAdapterId` and `metaFilePath` into every
+  indexed config.
 - A `displayDefaults` value no display takes still fails the track's load
   (ADR-134).
 

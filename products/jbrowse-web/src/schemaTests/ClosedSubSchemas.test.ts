@@ -83,6 +83,42 @@ test('every schema a registered track or adapter holds, at any depth, is closed'
   expect(open).toEqual([])
 })
 
+test('every registered connection and internet account schema is closed', () => {
+  const open: string[] = []
+  const types = [
+    ...pluginManager.connectionTypes.all(),
+    ...pluginManager.internetAccountTypes.all(),
+  ]
+  for (const { name, configSchema } of types) {
+    walk(configSchema, name, new Set(), open)
+  }
+  expect(types.length).toBeGreaterThan(7)
+  expect(open).toEqual([])
+})
+
+test.each([
+  'UCSCTrackHubConnection',
+  'JB2TrackHubConnection',
+  'JBrowse1Connection',
+])(
+  'a %s takes the uri shorthand with no notice, and a misspelt key is named',
+  type => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const { configSchema } = pluginManager.getConnectionType(type)
+    const entry = {
+      type,
+      connectionId: type,
+      uri: 'https://example.com/hub',
+      baseUri: 'https://example.com/config.json',
+    }
+    configSchema.create(entry, { pluginManager })
+    expect(warn).not.toHaveBeenCalled()
+    configSchema.create({ ...entry, asemblyNames: ['hg38'] }, { pluginManager })
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('asemblyNames'))
+    warn.mockRestore()
+  },
+)
+
 test('every schema an assembly holds, at any depth, is closed', () => {
   const seen = new Set<IAnyType>()
   const open: string[] = []

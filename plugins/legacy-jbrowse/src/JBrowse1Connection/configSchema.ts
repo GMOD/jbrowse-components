@@ -52,6 +52,7 @@ const JBrowse1Connection = ConfigurationSchema(
      * #baseConfiguration
      */
     baseConfiguration: baseConnectionConfig,
+    closed: true,
     /**
      * #preProcessSnapshot
      *

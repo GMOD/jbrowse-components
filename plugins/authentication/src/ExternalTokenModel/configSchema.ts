@@ -40,6 +40,7 @@ const ExternalTokenConfigSchema = ConfigurationSchema(
      */
     baseConfiguration: BaseInternetAccountConfig,
     explicitlyTyped: true,
+    closed: true,
   },
 )
 

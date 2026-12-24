@@ -93,6 +93,7 @@ const OAuthConfigSchema = ConfigurationSchema(
      */
     baseConfiguration: BaseInternetAccountConfig,
     explicitlyTyped: true,
+    closed: true,
     retired: { state: () => ({}) },
   },
 )

@@ -49,6 +49,7 @@ const HTTPBasicConfigSchema = ConfigurationSchema(
      */
     baseConfiguration: BaseInternetAccountConfig,
     explicitlyTyped: true,
+    closed: true,
   },
 )
 

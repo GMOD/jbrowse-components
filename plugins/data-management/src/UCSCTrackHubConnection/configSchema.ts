@@ -53,6 +53,7 @@ const UCSCTrackHubConnection = ConfigurationSchema(
      * #baseConfiguration
      */
     baseConfiguration: baseConnectionConfig,
+    closed: true,
     /**
      * #preProcessSnapshot
      *
