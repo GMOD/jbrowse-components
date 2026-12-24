@@ -10,18 +10,18 @@ tutorial_category: Transcriptomics & proteins
 tutorial_subcategory: Variants on protein structures
 ---
 
-Degenerative myelopathy is a late-onset paralysis of dogs that resembles
-amyotrophic lateral sclerosis in people. Most affected dogs have two copies of
-one change in _SOD1_, which turns glutamate 40 into lysine (E40K)
-([Awano et al. 2009](https://doi.org/10.1073/pnas.0812297106)). We look at that
-residue in the protein and in other species, then at which of the wolves,
-village dogs and breed dogs in the Dog10K collection have the change.
+Degenerative myelopathy is a late-onset paralysis of dogs. Most affected dogs
+have two copies of one change in _SOD1_, which turns glutamate 40 into lysine
+(E40K) ([Awano et al. 2009](https://doi.org/10.1073/pnas.0812297106)).
 
-<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per animal. Dogs from villages and breeds have E40K and no wolf or coyote does, while the intronic variant runs through every group." />
+We look at that residue in the protein and in other species, then at which
+wolves, village dogs and breed dogs in the Dog10K collection have the change.
+
+<Figure src="/img/protein/sod1_dog10k.png" caption="Dog10K genotypes under SOD1, one row per animal. Village and breed dogs have E40K and no wolf or coyote does. The intronic variant is in every group." />
 
 ## Prerequisites
 
-- for your own JBrowse, the protein3d and msaview plugins from the
+- for your own JBrowse, the Protein3d and MsaView plugins from the
   [plugin store](/docs/user_guides/plugin_store); genomes.jbrowse.org already
   loads them
 - `bcftools` built with libcurl, and htslib (`tabix`)
@@ -40,11 +40,9 @@ conda install -c bioconda -c conda-forge bcftools htslib
 
 ## The data
 
-The callset and the sample table come from the Dog10K consortium's public share
-([Meadows et al. 2023](https://doi.org/10.1186/s13059-023-03023-7)). You don't
-need these files to follow the page: the track reads hosted copies of what the
-commands below write. The slicing command streams the callset over HTTP, so a
-tabix-indexed VCF of your own slices the same way.
+Both files come from the Dog10K consortium's public share
+([Meadows et al. 2023](https://doi.org/10.1186/s13059-023-03023-7)). You can
+skip them: the track below reads hosted copies of what the commands write.
 
 | What it is                                                                          | File                                                                                                                                                            |
 | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -63,47 +61,45 @@ tabix-indexed VCF of your own slices the same way.
 
 ## Open SOD1 on codon 40
 
-Dog10K is called against the canFam4 genome. On its
-[page on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/canFam4/), click
-**JBrowse**, which opens it with the RefSeq genes on. Then launch the structure
-and an alignment from the gene's right-click menu:
+Dog10K is called against the canFam4 genome.
 
-- type `chr31:27123013-27123103` into the location box
-- right-click the _SOD1_ transcript and choose **Launch → Protein view...**.
-  7WX0, a crystal of the E40K protein
-  ([Hashimoto et al. 2023](https://doi.org/10.1016/j.jbc.2023.104798)), is
-  already checked. Press **Launch**
-- right-click the transcript again and choose **Launch → MSA view...**. The
-  **Query species** already reads `Canis lupus familiaris`. Untick **Open beside
-  the genome view** so the alignment opens under the gene, and press **Submit**,
-  which aligns _SOD1_ from other species
-- close the track selector, which leaves room for the gene's amino acid letters
-- drag along the scale bar over codon 40, the `E` at
-  `chr31:27,123,057-27,123,059`, and pick **Highlight region**
-- scroll the alignment right until the highlighted column is in view
+1. On the [canFam4 page](https://genomes.jbrowse.org/ucsc/canFam4/) of
+   genomes.jbrowse.org, click **JBrowse**. It opens with the RefSeq genes on.
+2. Type `chr31:27123013-27123103` into the location box.
+3. Right-click the _SOD1_ transcript and choose **Launch → Protein view...**.
+   7WX0, a crystal of the E40K protein
+   ([Hashimoto et al. 2023](https://doi.org/10.1016/j.jbc.2023.104798)), is
+   already checked. Press **Launch**.
+4. Right-click the transcript again and choose **Launch → MSA view...**. The
+   **Query species** already reads `Canis lupus familiaris`.
+5. Untick **Open beside the genome view**, so the alignment opens under the
+   gene, and press **Submit**.
+6. Close the track selector to make room for the gene's amino acid letters.
+7. Drag along the scale bar over codon 40, the `E` at
+   `chr31:27,123,057-27,123,059`, and pick **Highlight region**.
+8. Scroll the alignment right until the highlighted column is in view.
 
-The highlight marks the codon, its column and the residue. Hover the codon and
-the protein view's header shows both letters: glutamate in the dog genome,
-lysine in the crystal.
+Hover the codon, and the protein view's header shows both letters: glutamate in
+the dog genome, lysine in the crystal.
 
 <Figure src="/img/protein/sod1_codon_hover.png" caption="Codon 40 on the gene, its column across species, and lysine 40 in the crystal of the E40K protein." />
 
 ## Check whether another species has the change
 
-Read down the highlighted column. Most mammals have glutamate (`E`), as healthy
-dogs do. Among mammals, horses and the donkey, the nine-banded armadillo and two
-bats have lysine (`K`), the residue that goes with disease in dogs. Most fish
-have proline (`P`), and birds and frogs have aspartate (`D`).
+Read down the highlighted column:
 
-A residue that is normal in one species can still do harm in another, because
-the rest of the protein differs too. Finding the variant's residue in another
-species therefore does not show that the variant is harmless.
+- Most mammals have glutamate (`E`), as healthy dogs do.
+- Among mammals, horses, the donkey, the nine-banded armadillo and two bats have
+  lysine (`K`), the residue that goes with disease in dogs.
+- Most fish have proline (`P`), and birds and frogs have aspartate (`D`).
+
+A variant's residue in another species does not show that the variant is
+harmless, because the rest of the protein differs too.
 
 ## Cut SOD1 out of a large callset
 
-`bcftools` reads _SOD1_ out of the tabix-indexed Dog10K callset over HTTP and
-writes a small VCF of its genotypes. Set `SNVS` to your own callset's path or
-URL to slice it the same way:
+`bcftools` reads _SOD1_ out of the callset over HTTP and writes a small VCF of
+its genotypes. For your own tabix-indexed VCF, set `SNVS` to its path or URL:
 
 ```bash
 SNVS=https://kiddlabshare.med.umich.edu/dog10K/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
@@ -119,11 +115,9 @@ The sample table lists each animal's category:
 curl -o sample-table.txt https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt
 ```
 
-JBrowse reads a sample sheet as a TSV whose first column, `name`, matches the
-VCF's sample names, with any further columns as metadata the rows can be colored
-by. An awk command writes that sheet from the table, with wolves first, then
-coyotes, village dogs, mixed and other dogs, and breed dogs, sorted by breed
-within each:
+JBrowse reads a sample sheet as a TSV. Its first column, `name`, matches the
+VCF's sample names, and any other column can color or group the rows. This
+command writes the sheet, ordered by category and then breed:
 
 ```bash
 awk -F'\t' 'BEGIN { OFS = "\t"
@@ -136,12 +130,8 @@ awk -F'\t' 'BEGIN { OFS = "\t"
 
 ## Draw one row per dog, grouped by category
 
-The track reads hosted copies of the slice and the sheet; for your own, point
-`vcfGzLocation` and `samplesTsvLocation` at the files the commands wrote.
-`rows.color` is the sheet column that colors the rows, and `facet` groups them
-by it, in the order `sort` lists. Close the structure and the alignment, choose
-**File → Open track... → Add track from pasted JSON**, paste this and press
-**Submit**:
+Close the structure and the alignment, choose **File → Open track... → Add track
+from pasted JSON**, paste this and press **Submit**:
 
 ```json addtrack
 {
@@ -177,10 +167,18 @@ by it, in the order `sort` lists. Close the structure and the alignment, choose
 }
 ```
 
-Type `chr31:27122805-27122834 chr31:27123013-27123103` into the location box,
-which puts an intronic variant beside codon 40, and turn off **Highlights → Show
-highlights in all views** in the view's menu, since the band tints the
-genotypes. That gives the view in the figure at the top of the page.
+- `rows.color` names the sheet column that colors the rows.
+- `facet` groups the rows by that column, in the order `sort` lists.
+- For your own files, change `vcfGzLocation`, `index` and `samplesTsvLocation`.
+
+Then put codon 40 in view:
+
+1. Type `chr31:27122805-27122834 chr31:27123013-27123103` into the location box,
+   which puts an intronic variant beside codon 40.
+2. In the view's menu, turn off **Highlights → Show highlights in all views**,
+   since the band tints the genotypes.
+
+That gives the view in the figure at the top of the page.
 
 The intronic variant is in wolves, coyotes and every group of dogs. E40K is in
 198 of the 1,920 dogs, village dogs and breed dogs alike, and in none of the
