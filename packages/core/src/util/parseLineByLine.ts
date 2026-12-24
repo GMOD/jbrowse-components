@@ -16,6 +16,14 @@ export function refNameRecord<T>() {
   return Object.create(null) as Record<string, T>
 }
 
+// whole words, so a `track1` contig is data
+const UCSC_DIRECTIVE_REGEXP = /^(?:browser|track)(?:\s|$)/
+
+/** Whether a line is one of BED's `track` and `browser` lines. */
+export function isUcscDirective(line: string) {
+  return UCSC_DIRECTIVE_REGEXP.test(line)
+}
+
 /**
  * Scan a tab-delimited genomic flat file (GFF3, GTF, BED, …), grouping
  * feature lines by reference name (the `refColumn`th tab-delimited column,
@@ -44,10 +52,7 @@ export function groupLinesByRef(
         }
       } else if (line.startsWith('>')) {
         return false
-      } else if (
-        !skipUcscDirectives ||
-        !(line.startsWith('track') || line.startsWith('browser'))
-      ) {
+      } else if (!skipUcscDirectives || !isUcscDirective(line)) {
         // a line with no tab has no coordinate columns either, so it cannot be
         // a feature line; keying it by its own text would publish it through
         // getRefNames as a phantom refName

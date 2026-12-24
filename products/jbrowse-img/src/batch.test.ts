@@ -39,6 +39,13 @@ describe('parseBedpe', () => {
     expect(skipped).toEqual([])
   })
 
+  it('keeps a contig whose name starts with a directive keyword', () => {
+    const { records } = parseBedpe(
+      bedpe('track1\t1000\t1001\tchr5\t2000\t2001'),
+    )
+    expect(records.map(r => r.loci[0]!.refName)).toEqual(['track1'])
+  })
+
   it('keeps a single-breakend row as the one locus it names', () => {
     // BEDPE writes an unknown mate as `.`, -1, -1
     const { records, skipped } = parseBedpe(

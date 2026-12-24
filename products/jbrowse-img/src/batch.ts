@@ -1,3 +1,5 @@
+import { isUcscDirective } from '@jbrowse/core/util/parseLineByLine'
+
 import type {
   VariantAllele,
   VariantSortColumn,
@@ -78,12 +80,7 @@ export function parseBedpe(text: string) {
   for (const rawLine of text.split('\n')) {
     lineNo++
     const line = rawLine.trim()
-    if (
-      !line ||
-      line.startsWith('#') ||
-      line.startsWith('track') ||
-      line.startsWith('browser')
-    ) {
+    if (!line || line.startsWith('#') || isUcscDirective(line)) {
       continue
     }
     const f = line.split('\t')

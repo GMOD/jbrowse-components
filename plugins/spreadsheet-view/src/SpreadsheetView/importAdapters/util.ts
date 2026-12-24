@@ -1,3 +1,5 @@
+import { isUcscDirective } from '@jbrowse/core/util/parseLineByLine'
+
 import { isNumber } from './isNumber.ts'
 
 function parseExtraColNames(
@@ -46,11 +48,8 @@ export function bufferToLines(buffer: Uint8Array) {
     .filter(f => f !== '')
 }
 
-// whole words, so a `track1` contig is data
-const BED_DIRECTIVE_REGEXP = /^(?:browser|track)(?:\s|$)/
-
 function isBedHeaderLine(line: string) {
-  return line.startsWith('#') || BED_DIRECTIVE_REGEXP.test(line)
+  return line.startsWith('#') || isUcscDirective(line)
 }
 
 export function filterBedHeaderLines(lines: string[]) {

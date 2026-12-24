@@ -332,6 +332,15 @@ describe('groupLinesByRef', () => {
     )
     expect(Object.keys(linesByRef)).toEqual(['chr1'])
   })
+
+  it('keeps a contig whose name starts with a directive keyword', () => {
+    const { linesByRef } = groupLinesByRef(
+      new TextEncoder().encode('track1\t1\t2\nbrowser_2\t1\t2\n'),
+      undefined,
+      { skipUcscDirectives: true },
+    )
+    expect(Object.keys(linesByRef)).toEqual(['track1', 'browser_2'])
+  })
 })
 
 describe('makeFeatureIntervalTreeMap', () => {
