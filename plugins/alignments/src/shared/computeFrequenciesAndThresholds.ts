@@ -158,9 +158,12 @@ function interbaseDepths(
   coverageDepths: Float32Array,
   coverageStartPos: number,
 ) {
-  return Float32Array.from(positions, pos =>
-    depthNear(coverageDepths, coverageStartPos, pos),
-  )
+  // not `Float32Array.from(positions, fn)`, which is 6-9x slower: it iterates
+  const depths = new Float32Array(positions.length)
+  for (let i = 0; i < positions.length; i++) {
+    depths[i] = depthNear(coverageDepths, coverageStartPos, positions[i]!)
+  }
+  return depths
 }
 
 // Per-position, per-type count / depth, against a depth per position
