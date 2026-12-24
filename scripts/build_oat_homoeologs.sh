@@ -11,10 +11,9 @@
 #
 # What separates oat from the same view of bread wheat is where those segments
 # go. Wheat's subgenomes are almost perfectly collinear apart from the 4A
-# translocations; oat's are not, and the script prints the matrix that says so -
-# links between chromosomes of DIFFERENT homoeologous groups, which in wheat is
-# a handful of chromosome pairs and in oat is dozens. That is the mosaic
-# karyotype the assembly paper describes, recovered from the gene order.
+# translocations; oat's are not, and many links join chromosomes of different
+# homoeologous groups. That is the mosaic karyotype the assembly paper
+# describes, recovered from the gene order.
 #
 # Nothing is taken from a homology database: running jcvi here means the same
 # figure can be built on whatever assembly is current. The assembly used is the
@@ -28,9 +27,8 @@
 # and runs Nei-Gojobori. Pairs are anchors, which are TRANSCRIPT ids, so each
 # rate is measured on the exact pair the synteny was called on.
 #
-# The control is dS, printed per subgenome pair. Oat's A and D subgenomes come
-# from closely related diploids and its C subgenome from a more distant one, so
-# A-D pairs have to come out at a lower synonymous divergence than A-C or C-D.
+# The control is dS. Oat's A and D subgenomes come from closely related
+# diploids and its C subgenome from a more distant one, so A-D pairs have to come out at a lower synonymous divergence than A-C or C-D.
 # If all three land together, the numbers are measuring the pipeline rather than
 # the polyploidy.
 #

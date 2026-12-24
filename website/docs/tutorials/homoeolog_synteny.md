@@ -60,32 +60,35 @@ configs name local files that the [build script](#reproduce-it-end-to-end)
 writes from about 3.3 GB of downloads. For your own genome, start from a GFF3
 and a FASTA.
 
-| What it is                                                    | File                                                                                                                                                                                         |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The annotation the self-alignment runs on (GFF3 and proteins) | [williams.tgz](https://graingenes.org/ggds/graingenes_downloads/panoat/williams.tgz)                                                                                                         |
-| The genome each CDS and the chromosome lengths are read from  | [230404_williams_pseudomolecules_v1+unanchored_contigs.fasta.gz](https://graingenes.org/GG3/sites/default/files/panoat-fasta/230404_williams_pseudomolecules_v1+unanchored_contigs.fasta.gz) |
+| What it is                                                   | File                                                                                                                                                                                         |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The gene annotation (GFF3 and proteins)                      | [williams.tgz](https://graingenes.org/ggds/graingenes_downloads/panoat/williams.tgz)                                                                                                         |
+| The genome each CDS and the chromosome lengths are read from | [230404_williams_pseudomolecules_v1+unanchored_contigs.fasta.gz](https://graingenes.org/GG3/sites/default/files/panoat-fasta/230404_williams_pseudomolecules_v1+unanchored_contigs.fasta.gz) |
 
 ## Extract gene positions and proteins {#produce-the-homoeolog-table}
 
 jcvi turns the GFF3 into a BED with one transcript per gene. JBrowse reads the
-same BED later to place each gene:
+same BED later to place each gene. GrainGenes names the chromosomes `chr1A`, and
+the build script shortens them to `1A` in every file:
 
 <!-- from: scripts/build_oat_homoeologs.sh -->
 
 ```bash
 python -m jcvi.formats.gff bed --type=mRNA --key=ID \
   --primary_only oat.gff3.gz -o oat.all.bed
+# keep the 21 chromosomes; change the pattern to match your names
 awk -F'\t' '$1 ~ /^[1-7][ACD]$/' oat.all.bed > oat.bed
 ```
 
 gffread writes the coding sequence and protein of every transcript, named by the
-same GFF3 ID:
+same GFF3 ID, and a `.fai` index that has the chromosome lengths:
 
 ```bash
 # -x: the CDS of each transcript; -y: its translation; -S: stops written as *
 # gffread reads both inputs uncompressed
 gffread -S oat.gff3 -g oat.fa -x oat.cds.fa -y oat.pep
 gzip oat.cds.fa
+awk -F'\t' '$1 ~ /^[1-7][ACD]$/ {print $1 "\t" $2}' oat.fa.fai > oat.chrom.sizes
 ```
 
 ## Pair the copies with a protein self-alignment
@@ -154,8 +157,8 @@ gzip -kf oat.homoeologs.blocks oat.bed
 
 Each row of the table holds two gene ids, dN, dS, the synonymous substitution
 count, and the p-value of a Fisher exact test on dN against dS. Read a high
-dN/dS together with its p-value: in a human against rhesus macaque table we
-built the same way, almost none of the genes above 1 pass that test.
+dN/dS together with its p-value: almost none of the oat pairs above 1 have a
+p-value below 0.05.
 
 ## Load the pairs as a track
 
@@ -190,8 +193,10 @@ after the two gene ids:
 
 ## Color the dotplot by dS {#coloring-by-ds}
 
-**Add → Dotplot view** with oat on both axes opens the track, and **Color by
-value → ds** <!-- menu-path-ok --> on the palette button colors each pair by dS.
+Open **Add → Dotplot view**, choose the oat track under **Quick start** and
+click **Launch**, which puts oat on both axes. **Color by value → ds**
+<!-- menu-path-ok --> on the palette button then colors each pair by dS.
+
 The session below also fixes the two ends of the color ramp, so a color means
 the same dS at every zoom:
 
@@ -232,14 +237,15 @@ split more recently. Many segments sit away from the diagonal of their group,
 more often in pairs with C, where a piece of one chromosome has moved to
 another.
 
-**dN/dS** on the palette button colors each pair by the ratio, and clicking a
-pair lists its counts and p-value.
+**dN/dS** in the same submenu colors each pair by the ratio, and hovering over a
+pair shows its dN, dS, substitution count and p-value.
 
 ## Compare two species the same way
 
-For the ratio between two species, give DIAMOND and jcvi one proteome and one
-BED each. The query is the first species jcvi names, and reversing them ends the
-run with `A total of 0 anchor was found`:
+For the ratio between two species, make a BED, CDS and proteins for each as
+above, then give DIAMOND and jcvi one proteome and one BED each. The query is
+the first species jcvi names, and reversing them ends the run with
+`A total of 0 anchor was found`:
 
 ```bash
 diamond makedb --in genomeB.pep -d genomeB.pep
@@ -253,6 +259,28 @@ cat genomeA.cds.fa genomeB.cds.fa > both.cds.fa
 # drops pairs far above the cluster, which are older duplicates
 orthologs2jbrowse kaks pairs.tsv both.cds.fa \
   --key record --min-syn-subs 3 --max-ds 0.3 -o genomeA_genomeB.blocks
+gzip -kf genomeA_genomeB.blocks genomeA.bed genomeB.bed
+```
+
+Load an assembly for each genome, from its FASTA or its chromosome sizes, then
+the table as a track whose columns name the two:
+
+```json addtrack
+{
+  "type": "SyntenyTrack",
+  "trackId": "genomeA_genomeB",
+  "name": "Genome A / genome B orthologs (dN/dS)",
+  "assemblyNames": ["genomeA", "genomeB"],
+  "adapter": {
+    "type": "MCScanBlocksAdapter",
+    "uri": "genomeA_genomeB.blocks.gz",
+    "genomeColumns": [
+      { "assemblyName": "genomeA", "bedLocation": "genomeA.bed.gz" },
+      { "assemblyName": "genomeB", "bedLocation": "genomeB.bed.gz" }
+    ],
+    "attributeColumns": ["dn", "ds", "syn_subs", "fisher_p"]
+  }
+}
 ```
 
 NCBI names the sequences of its CDS FASTA by protein accession (`XP_`, `NP_`)
@@ -264,15 +292,15 @@ human against chimpanzee, dS is near zero in most genes.
 
 [`build_oat_homoeologs.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_oat_homoeologs.sh)
 runs everything above and writes a `config.json` with the assembly, the track
-and a dotplot session:
+and a dotplot session of all 21 chromosomes, colored by dN/dS:
 
-- Cut each transcript's CDS out of the genome, turn the GFF3 into a BED of one
-  transcript per gene on the 21 chromosomes, and translate the CDS.
+- Cut each transcript's CDS out of the genome (in Python, where the page uses
+  gffread), turn the GFF3 into a BED of one transcript per gene on the 21
+  chromosomes, and translate the CDS.
 - Align the proteome against itself with DIAMOND and chain the hits with jcvi,
   with `--self_remove 100` so the A-D copies are kept.
 - Keep the pairs whose two genes sit on different subgenomes, and measure dN and
   dS on each.
-- Write the config, with oat on both axes of the dotplot session.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_oat_homoeologs.sh

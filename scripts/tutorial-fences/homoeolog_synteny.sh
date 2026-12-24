@@ -22,6 +22,8 @@ check_oat() {
   gzip -k oat.gff3
   run_fence 'oat.all.bed > oat.bed'
   run_fence 'gffread -S oat.gff3'
+  # one length per chromosome the BED places a gene on
+  [ "$(cut -f1 oat.chrom.sizes | sort)" = "$(cut -f1 oat.bed | sort -u)" ]
   run_fence 'diamond makedb --in oat.pep'
   run_fence 'oat.bed oat.oat.anchors > oat.pairs.tsv'
   # every pair joins the two subgenomes, and most genes have one
