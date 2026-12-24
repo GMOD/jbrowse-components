@@ -93,9 +93,10 @@ have no single way to be paired. Read the genes there, and not the ribbons.
 ## Sort the panel into alleles {#panel}
 
 The build script looks for the genes in all 29 assemblies. The length is
-measured between two fixed points on either side, 25.0 kb apart in dm6:
+measured between two fixed points on either side, 25.0 kb apart in dm6. A copy
+split by a transposon counts, and part of a gene does not:
 
-| Allele                                        | Whole _Cyp28d1_ and _Cyp28d2_ | Length          | Assemblies                             |
+| Allele                                        | _Cyp28d1_ and _Cyp28d2_ found | Length          | Assemblies                             |
 | --------------------------------------------- | ----------------------------- | --------------- | -------------------------------------- |
 | Single copy, as in dm6                        | 1 and 1                       | 24.9 to 25.2 kb | the other 19                           |
 | Second _Cyp28d1_                              | 2 and 1                       | 30.3 kb         | A4 (KSA2), A4_HiFi                     |
