@@ -473,8 +473,8 @@ import numpy as np
 BASE = os.environ["BASE"]
 
 # Lineage order and palette, shared by the UMAP points and the track rows so a
-# cluster and its coverage row are the same color. `group` seeds the track's
-# sidebar tree.
+# cluster and its coverage row are the same color. `group` adds a "Rows by
+# group" layout to the track's Plot type menu.
 STYLE = [
     ("CD4 T", "T cell", "#1f77b4"),
     ("CD8 T", "T cell", "#279e68"),

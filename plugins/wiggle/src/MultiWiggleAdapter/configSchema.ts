@@ -26,8 +26,8 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
  * #example
  * Preloading per-subtrack metadata: use `subadapters` instead of `bigWigs` to
  * attach a `name`, a `color`, and a `group` to each subtrack. The extra keys
- * ride along as source metadata — `group` drives the sidebar clustering tree
- * and `color` sets the subtrack's line/fill on load:
+ * ride along as source metadata — `group` adds a "Rows by group" layout to the
+ * Plot type menu, and `color` sets the subtrack's line/fill on load:
  * ```js
  * {
  *   type: 'MultiWiggleAdapter',

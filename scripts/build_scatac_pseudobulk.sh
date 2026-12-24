@@ -89,9 +89,9 @@ files = snap.ex.export_coverage(
 # lineages are drawn in. The single-cell object's own category order is not
 # lineage order -- it interleaves the two monocyte labels between the T-cell
 # ones and splits Memory B from Naive B around NK -- so a track that follows it
-# scatters each lineage down the stack. `group` is also what seeds the track's
-# sidebar tree, so a label missing from this map costs the row its branch as
-# well as its position.
+# scatters each lineage down the stack. `group` also adds a "Rows by group"
+# layout to the track's Plot type menu, so a label missing from this map loses
+# its group as well as its position.
 #
 # This map is the one dataset-specific thing in the script. Running it on your
 # own experiment means replacing it (or dropping it, which leaves the rows
