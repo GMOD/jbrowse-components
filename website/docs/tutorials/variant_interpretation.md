@@ -45,11 +45,11 @@ entry or VCF of your own takes the same steps, listed under
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                | File                                                                                                                   |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| ClinVar's variants under 50 bp, which UCSC updates        | [clinvarMain.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb)                                 |
-| gnomAD v4.1.1 exome variants                              | [exomes.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb)                                  |
-| 30x Illumina reads of HG00108, a 1000 Genomes participant | [HG00108.final.cram](https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240124/HG00108.final.cram) |
+| What it is                                                                                  | File                                                                                        |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| ClinVar's variants under 50 bp, which UCSC updates                                          | [clinvarMain.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb)      |
+| gnomAD v4.1.1 exome variants                                                                | [exomes.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb)       |
+| Reads around _BRCA2_, cut from the 30x Illumina CRAM of HG00108, a 1000 Genomes participant | [HG00108.chr13_BRCA2.cram](https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram) |
 
 </details>
 
@@ -199,8 +199,8 @@ the annotation "stop gained" is the same for both.
 "Benign" is a narrower word than it sounds. It means that p.Lys3326Ter does not
 bring the high risk of a disabled _BRCA2_ copy. It does not mean no effect:
 
-- in the same study, cells with it were more sensitive to cisplatin, a drug that
-  damages DNA: 44% of the usual dose had the same effect
+- in the cell assay the panel cites, cells with it were more sensitive to
+  cisplatin, a drug that damages DNA: 44% of the usual dose had the same effect
   ([Mesman et al. 2019](https://doi.org/10.1038/s41436-018-0052-2))
 - a study of over 150,000 people found it somewhat more often in those with
   cancer: the odds were 1.28 times as high for breast cancer and 1.26 times for
@@ -253,7 +253,7 @@ SnpEff, write `ANN` in place of `CSQ`:
 ```bash
 # ~ matches a substring, so a record with the term on any transcript is kept
 bcftools view -i 'INFO/CSQ~"stop_gained"' -Oz -o stops.vcf.gz calls.vcf.gz
-tabix -p vcf stops.vcf.gz
+bcftools index -t stops.vcf.gz
 ```
 
 For each record, ask in order:

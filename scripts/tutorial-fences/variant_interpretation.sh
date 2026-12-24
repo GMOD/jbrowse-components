@@ -14,7 +14,7 @@ with_stop() {
 check_vep() {
   bcftools view -r 13:32889000-32974000 -Oz -o calls.vcf.gz \
     https://storage.googleapis.com/gcp-public-data--gnomad/legacy/exac_browser/ExAC.r1.sites.vep.vcf.gz
-  run_fence 'tabix -p vcf stops.vcf.gz'
+  run_fence 'bcftools index -t stops.vcf.gz'
   [ -s stops.vcf.gz.tbi ]
   bcftools query -f '%POS\t%REF\t%ALT\n' stops.vcf.gz >mine
   with_stop CSQ calls.vcf.gz | cmp - mine
@@ -26,7 +26,7 @@ check_vep() {
 
 check_snpeff() {
   curl -fsS https://jbrowse.org/code/jb2/main/test_data/1000g_snpeff_chr1/ALL.chr1.phase3.155M.snpeff.vcf.gz -o calls.vcf.gz
-  run_fence 'tabix -p vcf stops.vcf.gz' 's/CSQ/ANN/'
+  run_fence 'bcftools index -t stops.vcf.gz' 's/CSQ/ANN/'
   bcftools query -f '%POS\t%REF\t%ALT\n' stops.vcf.gz | tee mine
   [ -s mine ]
   with_stop ANN calls.vcf.gz | cmp - mine
