@@ -177,9 +177,11 @@ explains its rows.
 
 A track's `walksUri` names one reference's walk file by its prefix,
 `<prefix>.<sample>`, and reads `<walksUri>.walks.gz` with the `.idx` beside it.
-The track below draws the graph and, as a second display, one lane per
-haplotype. Each haplotype in `assemblyNames` is an assembly whose aliases
-include its `sample#haplotype` name, as
+Give it as a full address: a relative `walksUri` is read from the folder of
+JBrowse's `index.html`, not from `config.json`. The track below opens as one
+lane per haplotype, with the graph as a second display. Each haplotype in
+`assemblyNames` is an assembly whose aliases include its `sample#haplotype`
+name, as
 [the graph guide](/docs/user_guides/graph_genome_view#from-a-node-back-to-a-genome)
 declares one; `assemblyNameToPanSN` covers the reference, which has none:
 
@@ -324,7 +326,7 @@ CHM13 graph's:
   "assemblyNames": ["hs1"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "hprc-v2.1-mc-chm13.CHM13",
+    "walksUri": "https://example.com/graphs/hprc-v2.1-mc-chm13.CHM13",
     "assemblyNameToPanSN": { "hs1": "CHM13" },
     "defaultHaplotypes": [
       "HG00097#1",
@@ -488,8 +490,9 @@ seven to nine the segment's contig and span.
 
 - **An empty result** over a tiled reference means the query used the wrong
   name: `chr1` finds nothing where `GRCh38#0#chr1` finds every segment.
-- **Backbone rows with no alleles** mark a place where the graph collapsed, as
-  minigraph does with near-identical segmental duplications.
+- **Backbone rows with no alleles** mean that no genome differs there, or that
+  the graph collapsed, as minigraph does with near-identical segmental
+  duplications.
 
 ### Add the coarse tier for whole-chromosome views {#a-whole-chromosome-the-bubble-tier}
 
@@ -518,9 +521,13 @@ sets it:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "hprc-v2.1-mc-grch38.GRCh38",
+    "walksUri": "https://example.com/graphs/hprc-v2.1-mc-grch38.GRCh38",
     "assemblyNameToPanSN": { "hg38": "GRCh38" },
-    "coarse": { "uri": "hprc.fold10000", "format": 2, "foldBelowBp": 10000 }
+    "coarse": {
+      "uri": "https://example.com/graphs/hprc.fold10000",
+      "format": 2,
+      "foldBelowBp": 10000
+    }
   }
 }
 ```
@@ -628,7 +635,7 @@ build, indexed against K12.
   "assemblyNames": ["K12"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "uri": "graph",
+    "uri": "ecoli",
     "format": 2
   },
   "displayDefaults": {
