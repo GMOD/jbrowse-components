@@ -324,6 +324,55 @@ function makeMethFeature() {
   })
 }
 
+// The ML tag is optional: a listed call is a modification, of a likelihood the
+// file does not give.
+describe('a read with MM calls and no ML tag', () => {
+  // CpGs at 100, 102, 104 and 106, the first and third called
+  const read = (MM: string) =>
+    new SimpleFeature({
+      uniqueId: 'noMl',
+      refName: 'ctgA',
+      start: 100,
+      end: 108,
+      strand: 1,
+      CIGAR: '8M',
+      seq: 'CGCGCGCG',
+      tags: { MM },
+    })
+
+  test.each([undefined, 0.1, 0.99])(
+    'draws its calls as modified, over a threshold of %s',
+    gte => {
+      const out = runFill(read('C+m,0,1;'), {
+        field: 'modifications',
+        filter:
+          gte === undefined
+            ? undefined
+            : basesFilterOf([{ field: 'probability', gte }]),
+      })
+      expect(out.map(m => [m.position, m.modType, m.prob, m.noMod])).toEqual([
+        [100, 'm', 1, false],
+        [104, 'm', 1, false],
+      ])
+    },
+  )
+
+  // no flag and '.' say the skipped cytosines are unmodified, '?' that nothing
+  // is known of them
+  test.each([
+    ['C+m,0,1;', [102, 106]],
+    ['C+m.,0,1;', [102, 106]],
+    ['C+m?,0,1;', []],
+  ])('%s in the 2-color view', (MM, unmodified) => {
+    const out = runFill(read(MM), { field: 'modifications', unmodified: true })
+    expect(out.filter(m => !m.noMod).map(m => m.position)).toEqual([100, 104])
+    expect(out.filter(m => m.noMod).map(m => m.position)).toEqual(unmodified)
+    expect(out.find(m => m.position === 100)!.color).toBe(
+      cssColorToABGR(methylated5mC),
+    )
+  })
+})
+
 describe('the fill view honours the modification-type filter', () => {
   test('every type ticked draws the same marks as no filter at all', () => {
     const unfiltered = runFill(makeMethFeature(), {

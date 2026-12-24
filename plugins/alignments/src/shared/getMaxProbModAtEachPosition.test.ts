@@ -169,9 +169,9 @@ describe('a combined code sharing one positions array by identity', () => {
     )
   })
 
-  test('with no ML tag every call reads probability zero and the first type wins', () => {
+  test('with no ML tag every call reads as made and the first type wins', () => {
     expect(collect(mods, undefined, M100)).toEqual([
-      { ref: 5, type: 'm', base: 'C', prob: 0.5 / 256 },
+      { ref: 5, type: 'm', base: 'C', prob: 1 },
     ])
   })
 })

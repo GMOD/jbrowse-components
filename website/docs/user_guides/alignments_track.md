@@ -107,6 +107,9 @@ Modifications** paints them in two modes:
   **Color by → Cytosine context** picks CpG, CHG, CHH, non-CpG (CHG and CHH
   together) or all cytosines
 
+A file with MM calls and no ML tag gives them no probability, so each draws as
+modified at full strength, passes any cutoff and reads 100% in its details.
+
 A hard-clipped read with no MN tag shows no marks, since its MM tag may count
 bases the clip removed. `minimap2 -y` writes supplementary alignments this way;
 adding `-Y` soft-clips them, and their marks are drawn.

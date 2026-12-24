@@ -9,7 +9,8 @@ import type { TaggedFeature } from './getTagAlt.ts'
  * array; we recover its MM-tag order (reverse-strand reads store positions in
  * descending order) and step into ML by `probStart + mmOrder * probStride`.
  * `probStride` is >1 for combined codes (e.g. 'C+mh'), where ML values are
- * interleaved per position.
+ * interleaved per position. ML is optional, and MM lists modifications, so a
+ * call it gives no probability is taken as made: 1.
  */
 export function modProbAt(
   probabilities: number[] | undefined,
@@ -20,7 +21,7 @@ export function modProbAt(
   posLen: number,
 ) {
   const mmOrder = isReverse ? posLen - 1 - idx : idx
-  return probabilities?.[probStart + mmOrder * probStride] ?? 0
+  return probabilities?.[probStart + mmOrder * probStride] ?? 1
 }
 
 /**
