@@ -114,7 +114,7 @@ export function seamedInstances(
     row,
     count,
   }: RowChannel & { x: Uint32Array; x2: Uint32Array; count: number },
-  color: Uint32Array,
+  color: ArrayLike<number>,
   table: RowTable | undefined,
   seamPx: number,
 ) {
