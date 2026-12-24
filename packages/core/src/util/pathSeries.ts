@@ -114,10 +114,7 @@ function seriesGapBp(spacings: Float64Array, rows: number) {
   const mean = usual.reduce((sum, d) => sum + d, 0) / usual.length
   // whole, as the drawn positions it is held against are rounded
   return Math.ceil(
-    Math.max(
-      rows * mean,
-      widest + SPREADS_TO_A_GAP * (widest - usual[tied]!),
-    ),
+    Math.max(rows * mean, widest + SPREADS_TO_A_GAP * (widest - usual[tied]!)),
   )
 }
 

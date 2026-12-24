@@ -193,9 +193,12 @@ test('rows sharing a start say nothing of how far apart the starts lie', () => {
     Array.from({ length: 40 }, () => feature(s)),
   )
   expect(breaks(stacked, [-1, 1])).toEqual([0])
-  expect(breaks(Array.from({ length: 9 }, () => feature(5)), [-1, 1])).toEqual([
-    0,
-  ])
+  expect(
+    breaks(
+      Array.from({ length: 9 }, () => feature(5)),
+      [-1, 1],
+    ),
+  ).toEqual([0])
 })
 
 test('the encoder fills the series lane from the series beside the rows', () => {

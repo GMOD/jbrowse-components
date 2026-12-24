@@ -632,11 +632,7 @@ export function drawnBinSteps(
  */
 export function binnedFetchRegions<
   N extends { region: Region; displayedRegionIndex: number },
->(
-  needed: N[],
-  steps: readonly number[],
-  displayedRegions: readonly Region[],
-) {
+>(needed: N[], steps: readonly number[], displayedRegions: readonly Region[]) {
   return needed.map(n => {
     const widened = steps.map(step =>
       toBinEdges(n.region, [step], displayedRegions[n.displayedRegionIndex]!),

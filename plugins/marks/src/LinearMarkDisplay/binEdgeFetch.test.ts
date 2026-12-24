@@ -203,7 +203,10 @@ test('bins of two widths each count whole across the edge a region loads to', as
   )
 
   display.fetchNeeded([
-    { region: { ...REGION, start: 3_700, end: 8_000 }, displayedRegionIndex: 0 },
+    {
+      region: { ...REGION, start: 3_700, end: 8_000 },
+      displayedRegionIndex: 0,
+    },
   ])
 
   await waitFor(() => {
@@ -213,9 +216,11 @@ test('bins of two widths each count whole across the edge a region loads to', as
     })
   })
   expect(fetchedRegion(mockRpcCall)).toMatchObject({ start: 3_500, end: 8_100 })
-  const countsInside = display.rpcDataMap.get(0)!.layers.map(({ x, x2, y }) => [
-    ...new Set([...y!].filter((_, i) => x2[i]! > 3_600 && x[i]! < 8_000)),
-  ])
+  const countsInside = display.rpcDataMap
+    .get(0)!
+    .layers.map(({ x, x2, y }) => [
+      ...new Set([...y!].filter((_, i) => x2[i]! > 3_600 && x[i]! < 8_000)),
+    ])
   expect(countsInside).toEqual([[50], [30]])
 })
 
