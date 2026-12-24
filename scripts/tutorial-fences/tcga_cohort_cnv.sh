@@ -34,6 +34,9 @@ check_subtypes() {
   printed_table '#chrom start end gain loss' | tee frequencies
   [ "$(wc -l <frequencies)" = 4 ]
   [ "$(grep -cxFf frequencies pooled)" = 4 ]
+  cp by_subtype.bedGraph plain
+  run_fence 'bgzip by_subtype.bedGraph'
+  tabix by_subtype.bedGraph.gz chr17:39700001-39800000 | grep -xFf - plain
 }
 
 check_own_cohort() {

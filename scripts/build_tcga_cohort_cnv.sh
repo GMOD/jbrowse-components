@@ -42,7 +42,8 @@
 #   PROJECT  TCGA project id (default TCGA-BRCA)
 #   LIMIT    only fetch the first N tumors (default: all; for a quick smoke test)
 #   GROUPBY  clinical column to split recurrence by (default subtype, which is
-#            breast specific; histology and stage are harmonized across projects)
+#            breast specific, as histology is; stage is AJCC, on other projects
+#            that report it)
 
 set -euo pipefail
 
@@ -288,6 +289,7 @@ cfg['tracks'] += [
         'displays': [{
             'type': 'LinearMultiRowFeatureDisplay',
             'displayId': f'{out}-LinearMultiRowFeatureDisplay',
+            'height': 700,
             'rows': 'sample',
             'encoding': {'color': SEGMEAN_COLOR},
         }],
@@ -302,6 +304,15 @@ cfg['tracks'] += [
             'type': 'BedGraphTabixAdapter',
             'uri': f'{out}_recurrence.bedGraph.gz',
             'csi': True,
+        },
+        'displayDefaults': {
+            'height': 120,
+            'encoding': {
+                'y': {'scale': {'domainMin': -100, 'domainMax': 100}},
+                'color': {
+                    'scale': {'type': 'threshold', 'range': ['#2166ac', '#b2182b']},
+                },
+            },
         },
     },
     {
@@ -325,6 +336,7 @@ cfg['tracks'] += [
                 'expr': "jexl:replace(replace(feature.source, ' gain', ''), ' loss', '')",
                 'as': 'group',
             }],
+            'height': 500,
             'rows': {'field': 'group'},
             'encoding': {'y': {'scale': {'domainMin': -70, 'domainMax': 70}, 'axis': {'title': '% of tumors'}}},
             'marks': [{

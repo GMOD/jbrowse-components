@@ -115,6 +115,7 @@ The segments themselves are a `FeatureTrack` whose
   "displays": [
     {
       "type": "LinearMultiRowFeatureDisplay",
+      "height": 700,
       "rows": "sample",
       "encoding": {
         "color": {
@@ -154,7 +155,7 @@ the rows and colors:
 
 ## Cluster tumors by copy-number profile
 
-Open the track over _ERBB2_.
+Go to _ERBB2_ at `17:39,000,000-40,500,000`.
 
 Choose **Clustering → Cluster rows by similarity...** in the track menu (see
 [](/docs/user_guides/clustering)). JBrowse averages `segmean` across each bin in
@@ -209,11 +210,10 @@ losses down in the other.
 
 `encoding.y`'s `domainMin` and `domainMax`
 ([display options](/docs/config_guides/quantitative_track#display-options)) pin
-the axis, so a bar means the same fraction wherever you navigate. Place the
-track above the stack, so that each peak sits over a stripe:
-
-That is the figure at the top of the page. 1q and 8q are gained most often and
-16q is lost most often. _ERBB2_ is the narrow peak on 17q.
+the axis, so a bar means the same fraction wherever you navigate. Drag the track
+above the stack, so that each peak sits over a stripe, as in the figure at the
+top of the page. 1q and 8q are gained most often and 16q is lost most often.
+_ERBB2_ is the narrow peak on 17q.
 
 ## Split gain and loss frequency by clinical group {#split-the-recurrence-by-clinical-group}
 
@@ -230,13 +230,22 @@ python3 cnv_recurrence.py tcga_brca_cnv.bed.gz by_subtype.bedGraph \
   --groups tcga_brca_clinical.tsv:subtype --min-group 20
 ```
 
+Compress and index the result to load it as a track:
+
+```bash
+bgzip by_subtype.bedGraph
+tabix -C -p bed by_subtype.bedGraph.gz
+```
+
+The config below reads our hosted copy of that file.
+
 The `--groups` file is the clinical TSV that
 [`tcga_clinical_tsv.py`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/tcga_clinical_tsv.py)
-writes. Four subtypes give eight signals, each named for its subtype and
-direction, with losses below zero. We'll draw them on a
-[mark display](/docs/config_guides/mark_display), where a `mark` is the shape
-drawn (here a bar) and `rows` assigns one row per subtype, with its gain above
-the line and its loss below. A `formula` step takes the subtype from each
+writes. Three receptor subtypes and the `unknown` tumors give eight signals,
+each named for its group and direction, with losses below zero. We'll draw them
+on a [mark display](/docs/config_guides/mark_display), where a `mark` is the
+shape drawn (here a bar) and `rows` assigns one row per subtype, with its gain
+above the line and its loss below. A `formula` step takes the subtype from each
 signal's column name:
 
 ```json addtrack config=test_data/tcga_cnv/config.json
@@ -302,14 +311,15 @@ On a track already open:
 
 The bottom row is the tumors with no resolved subtype.
 
-<Figure caption="Gain and loss frequency per 100 kb, one row per receptor subtype. HER2+ tumors peak at ERBB2, HR+/HER2- tumors lose 16q most, and triple-negative tumors lose 5q." src="/img/tcga/cohort_cnv_recurrence_subtype.png" />
+<Figure caption="Gain and loss frequency per 100 kb, one row per receptor subtype. HER2+ peaks at ERBB2, HR+/HER2- has the most 16q loss, and triple-negative has the most 5q loss." src="/img/tcga/cohort_cnv_recurrence_subtype.png" />
 
 Two options adjust the split:
 
 - `--min-group` sets how many tumors a subtype needs to be plotted, and the
   script names each group it dropped.
-- `--groups` takes any other column for a different split: `histology` and
-  `stage` work for any TCGA project, while `subtype` is breast specific.
+- `--groups` takes any other column for a different split. `subtype` and
+  `histology` are breast specific. `stage` also works on other projects whose
+  cases have an AJCC stage, such as `TCGA-LUAD`.
 
 ## Use your own cohort
 
@@ -323,10 +333,17 @@ chr1    1000000    8000000    -0.75  tumor_02  -0.75
 chr8    127000000  128500000  +1.30  tumor_01  1.30
 ```
 
-[CNVkit](https://cnvkit.readthedocs.io/) `.call.cns`, ASCAT and
-[PURPLE](https://github.com/hartwigmedical/hmftools/tree/master/purple) segments
-all reshape into this by concatenating the per-sample files with the sample name
-added as a column. Sort, compress and index the result:
+Concatenate the per-sample files with the sample name added as a column:
+
+- [CNVkit](https://cnvkit.readthedocs.io/) `.call.cns` files have a `log2`
+  column to use as `segmean`.
+- ASCAT and
+  [PURPLE](https://github.com/hartwigmedical/hmftools/tree/master/purple) report
+  absolute copy number, so write log2(copy number / 2), with a fixed low value
+  such as -5 for zero copies.
+- BED starts are 0-based, so subtract 1 from a caller's 1-based starts.
+
+Sort, compress and index the result:
 
 ```bash
 jbrowse sort-bed cohort.bed | bgzip > cohort.bed.gz
@@ -334,8 +351,8 @@ tabix -C -p bed cohort.bed.gz
 ```
 
 Add the segment track config from
-[Load the segments into JBrowse](#load-the-segments-into-jbrowse) with `uri` set
-to `cohort.bed.gz`.
+[Load the segments into JBrowse](#load-the-segments-into-jbrowse) with a new
+`trackId` and `uri` set to `cohort.bed.gz`.
 
 ## Reproduce it end to end
 
@@ -369,9 +386,13 @@ bash build_tcga_cohort_cnv.sh TCGA-BRCA    # the full cohort, ~20 minutes
 npx --yes serve jbrowse2                   # then open the printed URL
 ```
 
-The script writes a `jbrowse2/` opening on _ERBB2_. Swap in any other project id
-(`TCGA-OV`, `TCGA-LUAD`, ...), with a third argument to group the recurrence by
-a different clinical column.
+The script writes a `jbrowse2/` opening on _ERBB2_. For another project, give
+its id, 0 for all its tumors, and a clinical column to group by, since the
+default `subtype` is breast specific:
+
+```bash
+bash build_tcga_cohort_cnv.sh TCGA-LUAD 0 stage
+```
 
 `cnv_recurrence.py` also runs alone on a cohort BED, with the clinical table
 that `tcga_clinical_tsv.py` writes.
