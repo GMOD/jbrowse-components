@@ -9,11 +9,10 @@ tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Ortholog tables
 ---
 
-Some genes are in every accession of a species and others in only a few. Where
-every annotation gives a gene the same id, joining the annotations on that id
-lines the genomes up gene by gene and shows which genomes lack a gene. We join
-27 _Arabidopsis thaliana_ accessions and look at the disease-resistance gene
-_RPS5_, which some accessions have and others lack.
+Some genes are in every accession of a species, others in a few. When every
+annotation gives a gene the same id, joining them on that id shows which genomes
+lack it. We join 27 _Arabidopsis thaliana_ accessions and look at _RPS5_, a
+disease-resistance gene that some lack.
 
 <Figure caption="RPS5 (AT1G12220) on Col-0 with eight accessions as lanes, genes and ribbons colored core, dispensable or private. The lower four lanes lack RPS5." src="/img/pangenes/rps5_lanes.png" />
 
@@ -41,13 +40,13 @@ npm install -g @jbrowse/cli@next
 
 ## The data
 
-The consensus gene annotation of each accession, from the 1001 Genomes data
-centre. Igolkina et al. annotated the 27 on one pan-genome coordinate system, so
-a gene has the same id in every accession that has it. They found 13% of genes
-segregating among the 27 (their Fig. 6b), more of them near the centromeres
-(Fig. 6f). You don't need these files to follow the page, whose sessions read a
-hosted copy of what the commands below write; run them on a GFF3 per genome of
-your own.
+The gene annotations of 27 accessions from Igolkina et al., made on one
+pan-genome coordinate system, so a gene has the same id in every accession that
+has it. They found 13% of genes missing from some of the 27 (Fig. 6b), more of
+them near the centromeres (Fig. 6f).
+
+You don't need these files to follow the page, whose sessions read a hosted copy
+of all 27. The commands below use four, or a GFF3 per genome of your own.
 
 | What it is                                              | File                                                                                                                        |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -58,18 +57,17 @@ your own.
 
 ## Join the annotations on their gene ids
 
-We'll join the accessions' annotations into one table, one row per shared gene
-and one column per accession. Each GFF3 names a gene by the id the consensus
-annotation gave it in every accession:
+Each GFF3 names a gene by the id it has in every accession:
 
 ```text
 6909_Chr1  Consensus  gene  4148358  4151027  .  +  .  ID=AT1Gr10000615;Name=AT1G12220
 ```
 
-Where the accessions' gene models disagreed, the authors settled them by
-majority vote. For assemblies of your own,
-[Liftoff](https://github.com/agshumate/Liftoff) copies one annotation onto each
-and keeps its ids. A gene that annotation lacks is then missing from the table.
+Where the accessions' gene models disagreed, the authors took a majority vote.
+
+For assemblies of your own, [Liftoff](https://github.com/agshumate/Liftoff)
+copies one annotation onto each and keeps its ids. A gene that annotation lacks
+is then missing from the table.
 
 Download the four annotations, about 2.6 MB each:
 
@@ -92,17 +90,17 @@ orthologs2jbrowse pangenes --anchor Col-0.6909 --key ID -o pangenes.blocks \
 
 It writes:
 
-- `pangenes.blocks`, the table, a row per gene that two or more genomes have,
-  with `presence` (how many genomes have the gene) and `pangene` (`core` in all
-  of them, `dispensable` in fewer) after the genome columns
-- `<name>.bed`, placing each genome's genes by id
-- `<name>.pangenes.gff3`, each GFF3 with `presence=` and `pangene=` added to its
-  gene lines, `private` for a gene in that genome alone
-- `pangenes.pav.bed`, the presence/absence matrix: a line per anchor gene per
-  genome, with a `sample` and a `state` of `present` or `absent`. A gene the
-  anchor lacks is not in it.
+- `pangenes.blocks`, the table: a row per gene that two or more genomes have,
+  and a column per genome. Two more columns are `presence`, how many genomes
+  have the gene, and `pangene`, its class.
+- `<name>.bed`, the position of each gene in that genome
+- `<name>.pangenes.gff3`, the GFF3 with `presence` and `pangene` on its genes
+- `pangenes.pav.bed`, the presence/absence matrix: a line per genome for each
+  gene of the anchor, `present` or `absent`. Genes the anchor lacks are left
+  out.
 
-The classes count only the genomes you join. _RPS5_ is `dispensable` among these
+A gene's class is `core` in all the genomes, `dispensable` in some and `private`
+in one, counting only the genomes you join. _RPS5_ is `dispensable` among these
 four because Nyl-7 lacks it; without Nyl-7 it would be `core`.
 
 Compress the table and index the matrix:
@@ -171,11 +169,13 @@ attribute, here Col-0's:
 }
 ```
 
-The table loads as one synteny track for every accession, its columns in the
-order orthologs2jbrowse printed to `columns.txt`. The multi-way display draws
-each lane's genes from the track `laneGeneTracks` names; the hosted
-[config.json](https://jbrowse.org/demos/arabidopsis_pangenes/config.json) has
-all 27 columns:
+The table loads as one synteny track:
+
+- `genomeColumns` lists the genomes in the order printed to `columns.txt`. The
+  hosted
+  [config.json](https://jbrowse.org/demos/arabidopsis_pangenes/config.json)
+  lists all 27.
+- `laneGeneTracks` names the gene track drawn in each lane.
 
 ```json addtrack
 {
@@ -258,8 +258,8 @@ The matrix is a feature track on the anchor, a row per `sample`:
 ## Color each accession's genes at RPS5
 
 We'll open Col-0 at _RPS5_ (AT1G12220) with the accessions as lanes under its
-genes. Tian et al. found this presence/absence polymorphism old and held by
-balancing selection:
+genes. Tian et al. found that balancing selection has long kept both states,
+with and without the gene.
 
 - Navigate to `Chr1:4,128,000-4,174,000` on Col-0.6909 and turn on **Col-0.6909
   genes, by pan-gene class**.
@@ -312,13 +312,12 @@ balancing selection:
 }
 ```
 
-The view at the top of the page is this session: in the lanes without _RPS5_,
-the genes on either side of it sit next to each other.
+This is the view at the top of the page. In the lanes without _RPS5_, the genes
+on either side of it sit next to each other.
 
 ## Draw every accession's presence or absence
 
-We'll turn on the matrix, one row per accession, over a window widened to the
-left:
+We'll turn on the matrix, one row per accession:
 
 - Navigate to `Chr1:4,114,500-4,174,000`.
 - Turn on **Pan-gene presence/absence on Col-0, one row per accession**.
@@ -424,17 +423,16 @@ the ribbons of dispensable genes:
 }
 ```
 
-<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene, a gene some of the 27 accessions lack. They are densest from about 10 to 16 Mb, around the chromosome's centromere." src="/img/pangenes/chr5_stack.png" />
+<Figure caption="Chromosome 5 of Col-0, Sq-1, Nyl-7 and Tnz-1, one ribbon per dispensable gene. They are densest from about 10 to 16 Mb, around the chromosome's centromere." src="/img/pangenes/chr5_stack.png" />
 
 ## Reproduce it end to end
 
 [`build_arabidopsis_pangenes.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_arabidopsis_pangenes.sh)
-runs everything above and writes a `config.json`:
+does this for all 27 accessions and writes a `config.json`:
 
 - Download each accession's consensus GFF3 and the chromosome sizes of its
   assembly.
-- Join the 27 on their gene ids with `orthologs2jbrowse pangenes`, Col-0 as the
-  anchor.
+- Join the 27 on their gene ids, with Col-0 as the anchor.
 - Compress and index the table, the BEDs, the annotated GFF3s and the matrix.
 
 ```bash
