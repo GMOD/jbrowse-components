@@ -80,10 +80,10 @@ class WebWorkerHandle {
     })
   }
 
-  destroy() {
+  destroy(reason?: Error) {
     // reject in-flight calls before terminating, else they wait on a reply the
     // dead worker can never send
-    this.client.destroy()
+    this.client.destroy(reason)
     this.worker.terminate()
   }
 
@@ -426,7 +426,7 @@ export default class WebWorkerRpcDriver extends BaseRpcDriver {
       const fail = (error: Error) => {
         this.bootFailure ??= error
         cleanup()
-        handle.destroy()
+        handle.destroy(error)
         reject(error)
       }
       // The worker waits in receiveConfiguration(), which has no timeout, so an

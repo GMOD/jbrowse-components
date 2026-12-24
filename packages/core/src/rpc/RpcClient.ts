@@ -24,7 +24,7 @@ interface PendingCall {
 export default class RpcClient {
   worker: Worker
   pending = new Map<string, PendingCall>()
-  private destroyed = false
+  private destroyed?: Error
   private events = new Map<string, Listener[]>()
   private counter = 0
 
@@ -116,9 +116,9 @@ export default class RpcClient {
   // terminating a worker settles nothing on its own: a pending call's reply can
   // never arrive, so reject it here instead of leaving the caller's promise (and
   // everything its continuation holds) unsettled forever
-  destroy() {
-    this.destroyed = true
-    this.rejectAllPending(new Error('RPC worker was terminated'))
+  destroy(reason = new Error('RPC worker was terminated')) {
+    this.destroyed = reason
+    this.rejectAllPending(reason)
     this.events.clear()
   }
 
@@ -182,7 +182,7 @@ export default class RpcClient {
     const uid = String(++this.counter)
     return new Promise((resolve, reject) => {
       if (this.destroyed) {
-        reject(new Error('RPC worker was terminated'))
+        reject(this.destroyed)
         return
       }
       if (signal?.aborted) {

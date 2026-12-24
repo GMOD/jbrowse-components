@@ -1,5 +1,7 @@
 import { initializeWorker, wrapForRpc } from './rpcWorker.ts'
 
+import type { WorkerOptions } from './rpcWorker.ts'
+
 // The worker half of "nobody asked for status". `WebWorkerHandle.call` mints a
 // `channel` only when the caller passed a statusCallback, so the presence of one
 // here is the driver's statement that someone is listening — and its absence has
@@ -188,3 +190,57 @@ test('a call sent while the worker boots is answered once it has booted', async 
   expect(ready).toBeGreaterThan(-1)
   expect(answer).toBeGreaterThan(-1)
 })
+
+class ReadsDocument {
+  constructor() {
+    throw new ReferenceError('document is not defined')
+  }
+}
+
+test.each([
+  [
+    'at module scope',
+    async () => {
+      throw new ReferenceError('document is not defined')
+    },
+  ],
+  ['in its constructor', async () => ({ default: ReadsDocument })],
+])(
+  'a plugin that reads the DOM %s is named in the boot failure',
+  async (_name, fetchESM) => {
+    const scope = globalThis as unknown as Record<string, unknown>
+    const posts: { message?: string; error?: { message: string } }[] = []
+    const original = globalThis.postMessage
+    globalThis.postMessage = ((msg: (typeof posts)[number]) => {
+      posts.push(msg)
+    }) as typeof globalThis.postMessage
+    scope.WorkerGlobalScope = class {}
+    try {
+      const booted = initializeWorker([], {
+        fetchESM: fetchESM as unknown as WorkerOptions['fetchESM'],
+        reExports: () => Promise.resolve({ default: {} }),
+      })
+      self.dispatchEvent(
+        new MessageEvent('message', {
+          data: {
+            message: 'config',
+            config: {
+              plugins: [
+                { name: 'OldPlugin', esmUrl: 'https://example.com/old.js' },
+              ],
+              windowHref: 'https://example.com',
+              numberGrouping: true,
+            },
+          },
+        }),
+      )
+      await booted
+    } finally {
+      globalThis.postMessage = original
+      delete scope.WorkerGlobalScope
+    }
+    expect(posts.at(-1)?.error?.message).toBe(
+      'plugin OldPlugin (https://example.com/old.js) failed to load in the RPC worker: document is not defined',
+    )
+  },
+)

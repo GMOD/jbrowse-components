@@ -524,21 +524,6 @@ async function runOnce(task: EvalTask, run: number, attempt: number) {
       localStorage.setItem('chatbot-settings', s)
       localStorage.setItem('chatbot-vault', v)
       localStorage.setItem('chatbot-jb-approval', 'off')
-      // a worker that fails its boot posts the reason and is terminated, and
-      // the page then logs only "RPC worker was terminated" for every call
-      const NativeWorker = window.Worker
-      window.Worker = class extends NativeWorker {
-        constructor(...a: ConstructorParameters<typeof Worker>) {
-          super(...a)
-          this.addEventListener('message', e => {
-            if (e.data?.message === 'error') {
-              console.error(
-                `worker boot failed: ${e.data.error?.message ?? e.data.error}`,
-              )
-            }
-          })
-        }
-      }
     },
     settings,
     vault,

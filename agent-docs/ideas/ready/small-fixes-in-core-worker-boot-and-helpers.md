@@ -1,20 +1,9 @@
 ---
 name: small-fixes-in-core-worker-boot-and-helpers
-description: "Six small core faults: failed worker boots hide their cause, star alleles read as deletions, cold tabix VCFs pay an extra round trip, one failing assembly handler ends the wait, short labels print backwards, useFetch pairs old data with new keys."
+description: "Five small core faults: star alleles read as deletions, cold tabix VCFs pay an extra round trip, one failing assembly handler ends the wait, short labels print backwards, useFetch pairs old data with new keys."
 ---
 
-# Small fixes in core: worker boot and helpers
-
-## A worker that fails to boot hides why
-
-With a runtime plugin that loads on the page but throws in the worker (touching
-`window` at module scope), every track says "RPC worker was terminated" and the
-plugin's name is never shown, unless a `Core-extendWorker` plugin happens to be
-installed. Reproduced with a test. In `WebWorkerRpcDriver.ts`, `fail` calls
-`handle.destroy()` first, which rejects the calls already sent with the generic
-text. Let `WebWorkerHandle.destroy` and `RpcClient.destroy` take the boot error,
-correct the test in `WebWorkerRpcDriver.test.ts` that pins the old message, and
-drop the `window.Worker` patch in `scripts/agent-evals/chatAgentEval.ts`.
+# Small fixes in core
 
 ## A `*` allele is classed as a deletion
 

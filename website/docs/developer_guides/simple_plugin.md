@@ -65,8 +65,8 @@ The rest you implement as needed:
 - **The bundle, `install()` and `configure()` also run in each RPC worker**,
   where `pluginManager.rootModel` is undefined and there is no `window` or
   `document`. A bundle that reads the DOM at module scope fails the worker's
-  plugin load, and every RPC call fails with it. Guard main-thread work on
-  `pluginManager.rootModel`, as the
+  plugin load, and every track shows an error naming the plugin. Guard
+  main-thread work on `pluginManager.rootModel`, as the
   [no-build plugin's menu item](/docs/developer_guides/no_build_plugin#adding-a-global-menu-item)
   does.
 - **`version`** — what the plugin store shows beside the name.

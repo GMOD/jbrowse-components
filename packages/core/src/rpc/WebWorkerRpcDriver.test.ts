@@ -552,7 +552,7 @@ describe('WebWorkerRpcDriver calls to a booting worker', () => {
     ])
   })
 
-  test('are rejected when the boot fails', async () => {
+  test('are rejected with why the boot failed', async () => {
     const { worker, driver } = makeDriver()
     const call = driver.call('s', 'SomeMethod', { sessionId: 's' })
     await settle()
@@ -561,7 +561,7 @@ describe('WebWorkerRpcDriver calls to a booting worker', () => {
       error: { name: 'Error', message: 'plugin blew up' },
     })
 
-    await expect(call).rejects.toThrow('RPC worker was terminated')
+    await expect(call).rejects.toThrow('plugin blew up')
     expect(worker.terminated).toBe(true)
   })
 })

@@ -16,6 +16,7 @@ import {
   pluginName,
   samePlugin,
 } from './pluginDefinitions.ts'
+import { pluginLoadError } from './pluginLoadError.ts'
 import createJexlInstance from './util/jexl.ts'
 import { isPlainObject } from './util/objectUtils.ts'
 import { expandLooseTrackConfig } from './util/tracks.ts'
@@ -709,11 +710,13 @@ export interface RuntimePluginLoadRecord extends PluginLoadRecord {
 export function runtimePluginRecords(
   records: readonly PluginRecord[],
 ): RuntimePluginLoadRecord[] {
-  return records.map(({ plugin: P, definition, home }) => ({
-    plugin: new P(),
-    definition,
-    metadata: { home },
-  }))
+  return records.map(({ plugin: P, definition, home }) => {
+    try {
+      return { plugin: new P(), definition, metadata: { home } }
+    } catch (error) {
+      throw pluginLoadError(definition, error)
+    }
+  })
 }
 
 export default class PluginManager {
