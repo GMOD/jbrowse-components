@@ -26,11 +26,76 @@ export async function fetchGenomesFile(
 }
 
 export async function fetchTrackDbFile(
-  trackDbLoc: FileLocation,
+  trackDbLoc: HubLocation,
   pluginManager: PluginManager,
 ) {
-  const text = await openLocation(trackDbLoc, pluginManager).readFile('utf8')
-  return new TrackDbFile(text)
+  const { text, unreadIncludes } = await expandIncludes(
+    await openLocation(trackDbLoc, pluginManager).readFile('utf8'),
+    hubBaseUrl(trackDbLoc),
+    pluginManager,
+  )
+  return { trackDb: new TrackDbFile(text), unreadIncludes }
+}
+
+export interface UnreadInclude {
+  path: string
+  error: unknown
+}
+
+/**
+ * A trackDb's text with each `include` line replaced by the file it names, as
+ * UCSC's trackDbFromOpenRa reads them: the path is relative to the file holding
+ * the line, and a line inside a track stanza is not an include. The included
+ * tracks' own files stay relative to the trackDb the genome names. A file is
+ * read once however many lines name it, which also ends a cycle.
+ */
+export async function expandIncludes(
+  text: string,
+  fileUrl: string,
+  pluginManager: PluginManager,
+  seen = new Set([fileUrl]),
+): Promise<{ text: string; unreadIncludes: UnreadInclude[] }> {
+  let inTrack = false
+  const parts = await Promise.all(
+    text.split(/\r?\n/).map(async line => {
+      inTrack = line.trim() !== '' && (inTrack || /^\s*track\s/.test(line))
+      const path = inTrack
+        ? undefined
+        : /^\s*include\s+(["']?)(.+?)\1(?:\s|$)/.exec(line)?.[2]
+      return path === undefined
+        ? { text: line, unreadIncludes: [] }
+        : await readInclude(path, fileUrl, pluginManager, seen)
+    }),
+  )
+  return {
+    text: parts.map(part => part.text).join('\n'),
+    unreadIncludes: parts.flatMap(part => part.unreadIncludes),
+  }
+}
+
+async function readInclude(
+  path: string,
+  parentUrl: string,
+  pluginManager: PluginManager,
+  seen: Set<string>,
+) {
+  try {
+    const loc = makeLocFromUri(path, parentUrl)
+    const url = hubBaseUrl(loc)
+    if (seen.has(url)) {
+      return { text: '', unreadIncludes: [] }
+    }
+    seen.add(url)
+    const included = await expandIncludes(
+      await openLocation(loc, pluginManager).readFile('utf8'),
+      url,
+      pluginManager,
+      seen,
+    )
+    return { ...included, text: `\n${included.text}\n` }
+  } catch (error) {
+    return { text: '', unreadIncludes: [{ path, error }] }
+  }
 }
 
 // local path <-> file:// url so that relative paths and `..` segments resolve
@@ -98,11 +163,13 @@ export function htmlLink(path: string, baseUri?: string) {
 
 // build the connection's load notification: which assemblies had tracks loaded
 // (with counts), which were skipped because no matching assembly was present
-// and none could be added, and which had a trackDb that could not be read
+// and none could be added, which had a trackDb that could not be read, and
+// which included files could not be read
 export function formatHubLoadSummary(
   trackCounts: Record<string, number>,
   skippedAssemblies: string[],
   unreadAssemblies: string[] = [],
+  unreadIncludes: string[] = [],
 ) {
   const loaded = Object.entries(trackCounts)
   const loadedStr = loaded.length
@@ -119,5 +186,10 @@ export function formatHubLoadSummary(
   const unreadStr = unreadAssemblies.length
     ? `Could not read the tracks of these assemblies: ${unreadAssemblies.join(', ')}`
     : ''
-  return [loadedStr, skippedStr, unreadStr].filter(f => !!f).join('. ')
+  const includesStr = unreadIncludes.length
+    ? `Could not read these included files: ${[...new Set(unreadIncludes)].join(', ')}`
+    : ''
+  return [loadedStr, skippedStr, unreadStr, includesStr]
+    .filter(f => !!f)
+    .join('. ')
 }

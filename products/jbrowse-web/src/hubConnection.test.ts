@@ -594,6 +594,84 @@ describe('a UCSC hub', () => {
     ])
   })
 
+  function adapterUris(session: Session) {
+    return session.connectionInstances.flatMap(c =>
+      c.tracks.map(
+        (t: TrackConfigEntry) =>
+          (t.adapter as { bigBedLocation: { uri: string } }).bigBedLocation.uri,
+      ),
+    )
+  }
+
+  it("follows a trackDb's includes, each from the file naming it, and finds the data from the trackDb", async () => {
+    serveUcscHub(
+      'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
+    )
+    files[`${HUB}good/trackDb.txt`] = [
+      'include ../shared/genes.txt',
+      trackDb('own'),
+      '\ninclude "../shared/genes.txt"\ninclude trackDb.txt',
+    ].join('\n')
+    files[`${HUB}shared/genes.txt`] =
+      `# shared\ninclude nested/deep.txt alpha\n${trackDb('genes')}`
+    files[`${HUB}shared/nested/deep.txt`] =
+      `include ../genes.txt\r\n\r\n${trackDb('deep')}\ninclude notAnInclude.txt`
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([
+      `${HUB}good/deep.bb`,
+      `${HUB}good/genes.bb`,
+      `${HUB}good/own.bb`,
+    ])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (3 tracks)',
+    ])
+  })
+
+  it('names an include it cannot read and loads the other tracks', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    serveUcscHub(
+      'genome good\ntrackDb good/trackDb.txt\ntwoBitPath good/good.2bit',
+    )
+    files[`${HUB}good/trackDb.txt`] =
+      `include missing.txt\ninclude file:///etc/hosts\n\n${trackDb('own')}`
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session))
+    await settled(session)
+
+    expect(trackIds(session)).toHaveLength(1)
+    expect(session.snackbarMessages).toEqual([
+      expect.objectContaining({
+        message:
+          'Loaded data from these assemblies: good (1 track). Could not read these included files: missing.txt, file:///etc/hosts',
+        level: 'warning',
+      }),
+    ])
+  })
+
+  it('follows the includes of a single-file hub', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    files[`${HUB}hub.txt`] = [
+      'hub myHub\nshortLabel My Hub\nlongLabel x\nuseOneFile on\nemail hub@example.com',
+      'genome good\ntwoBitPath good.2bit',
+      'include tracks/genes.txt\ninclude missing.txt',
+    ].join('\n\n')
+    files[`${HUB}tracks/genes.txt`] = trackDb('genes')
+    const session = setup()
+
+    session.makeConnection(addUcscHub(session), { silent: true })
+    await settled(session)
+
+    expect(adapterUris(session)).toEqual([`${HUB}genes.bb`])
+    expect(messages(session)).toEqual([
+      'Loaded data from these assemblies: good (1 track). Could not read these included files: missing.txt',
+    ])
+  })
+
   it('adds nothing when it is deleted while a trackDb is in flight', async () => {
     let arrive = (_body: string) => {}
     serveUcscHub(

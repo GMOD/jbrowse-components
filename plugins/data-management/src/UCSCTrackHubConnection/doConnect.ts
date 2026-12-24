@@ -13,6 +13,7 @@ import { isAlive } from '@jbrowse/mobx-state-tree'
 import { generateAssembly } from './generateAssembly.ts'
 import { generateTracks } from './ucscTrackHub.ts'
 import {
+  expandIncludes,
   fetchGenomesFile,
   fetchTrackDbFile,
   formatHubLoadSummary,
@@ -22,7 +23,7 @@ import {
 
 import type { ConnectionDoConnectArg } from '../lazyConnect.ts'
 import type { UCSCTrackHubConnectionConfigModel } from './configSchema.ts'
-import type { HubLocation } from './util.ts'
+import type { HubLocation, UnreadInclude } from './util.ts'
 import type { RaStanza } from '@gmod/ucsc-hub'
 import type PluginManager from '@jbrowse/core/PluginManager'
 
@@ -48,12 +49,15 @@ async function loadGenomeTracks({
     throw new Error(`trackDb not found for ${genomeName}`)
   }
   const loc = makeLocFromUri(db, genomesBaseUri)
-  const trackDb = await fetchTrackDbFile(loc, pluginManager)
-  return generateTracks({
-    trackDb,
-    trackDbLoc: loc,
-    assemblyName: genomeName,
-  })
+  const { trackDb, unreadIncludes } = await fetchTrackDbFile(loc, pluginManager)
+  return {
+    tracks: generateTracks({
+      trackDb,
+      trackDbLoc: loc,
+      assemblyName: genomeName,
+    }),
+    unreadIncludes,
+  }
 }
 
 function canAttach(session: Session, genome: RaStanza, genomeName: string) {
@@ -98,7 +102,15 @@ async function connectSingleFileHub(
 ) {
   const { pluginManager } = getEnv(self)
   const session = getSession(self)
-  const { genome, tracks } = new SingleFileHub(hubFileText)
+  const { text, unreadIncludes } = await expandIncludes(
+    hubFileText,
+    hubBaseUrl(hubFileLocation),
+    pluginManager,
+  )
+  if (!isAlive(self)) {
+    return
+  }
+  const { genome, tracks: trackDb } = new SingleFileHub(text)
   const genomeName = genome.name!
   if (!canAttach(session, genome, genomeName)) {
     // the hub's single genome isn't present and can't be added, so its tracks
@@ -112,13 +124,26 @@ async function connectSingleFileHub(
     )
   }
   attach(session, genome, genomeName, hubBaseUrl(hubFileLocation))
-  self.addTrackConfs(
-    generateTracks({
-      trackDb: tracks,
-      trackDbLoc: hubFileLocation,
-      assemblyName: genomeName,
-    }),
-  )
+  const tracks = generateTracks({
+    trackDb,
+    trackDbLoc: hubFileLocation,
+    assemblyName: genomeName,
+  })
+  self.addTrackConfs(tracks)
+  if (unreadIncludes.length) {
+    for (const { error } of unreadIncludes) {
+      console.error(error)
+    }
+    session.notify(
+      formatHubLoadSummary(
+        { [genomeName]: tracks.length },
+        [],
+        [],
+        unreadIncludes.map(({ path }) => path),
+      ),
+      'warning',
+    )
+  }
   if (!self.silent) {
     // Launch through the extension point rather than session.addView so a
     // plugin that hooks LaunchView-LinearGenomeView sees hub-driven launches
@@ -157,6 +182,7 @@ async function connectMultiGenomeHub(
   const trackCounts: Record<string, number> = {}
   const notLoadedAssemblies: string[] = []
   const unreadAssemblies: { genomeName: string; error: unknown }[] = []
+  const unreadIncludes: UnreadInclude[] = []
   const genomes = Object.entries(genomesFile.data).filter(
     ([genomeName]) =>
       assemblyNames.length === 0 ||
@@ -173,7 +199,7 @@ async function connectMultiGenomeHub(
     if (isAlive(self)) {
       if (canAttach(session, genome, genomeName)) {
         try {
-          const tracks = await loadGenomeTracks({
+          const loaded = await loadGenomeTracks({
             genome,
             genomeName,
             genomesBaseUri,
@@ -181,8 +207,9 @@ async function connectMultiGenomeHub(
           })
           if (isAlive(self)) {
             attach(session, genome, genomeName, genomesBaseUri)
-            self.addTrackConfs(tracks)
-            trackCounts[genomeName] = tracks.length
+            self.addTrackConfs(loaded.tracks)
+            trackCounts[genomeName] = loaded.tracks.length
+            unreadIncludes.push(...loaded.unreadIncludes)
           }
         } catch (error) {
           if (isAlive(self)) {
@@ -203,21 +230,24 @@ async function connectMultiGenomeHub(
   if (isAlive(self)) {
     const loadedAny = Object.keys(trackCounts).length > 0
     const [firstUnread] = unreadAssemblies
-    if (firstUnread) {
-      if (!loadedAny) {
-        throw firstUnread.error
-      }
-      for (const { error } of unreadAssemblies) {
-        console.error(error)
-      }
+    if (firstUnread && !loadedAny) {
+      throw firstUnread.error
+    }
+    const unread = [...unreadAssemblies, ...unreadIncludes]
+    for (const { error } of unread) {
+      console.error(error)
     }
     const summary = formatHubLoadSummary(
       trackCounts,
       notLoadedAssemblies,
-      unreadAssemblies.map(unread => unread.genomeName),
+      unreadAssemblies.map(({ genomeName }) => genomeName),
+      unreadIncludes.map(({ path }) => path),
     )
-    if (summary && (firstUnread || !self.silent)) {
-      session.notify(summary, loadedAny && !firstUnread ? 'success' : 'warning')
+    if (summary && (unread.length || !self.silent)) {
+      session.notify(
+        summary,
+        loadedAny && !unread.length ? 'success' : 'warning',
+      )
     }
   }
 }
