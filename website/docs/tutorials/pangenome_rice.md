@@ -21,35 +21,35 @@ when _SD1_ is knocked out
 
 <Figure caption="SD1, in red, in three rice assemblies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/rice_rows_sd1.png" />
 
-We find this deletion and two more variants that breeders have tracked,
-deletions upstream of the grain-width gene _qSW5_ and the _Pup1_ insertion that
-lets some varieties grow in phosphorus-poor soil, in rice assemblies,
-cultivated, weedy and wild. They are aligned with `minigraph` into a graph on
-AGIS-1.0, the telomere-to-telomere assembly of the japonica variety Nipponbare.
+We find this deletion in rice assemblies, cultivated, weedy and wild, along with
+two more variants breeders have tracked:
 
-The graph track draws each bubble, a place where the assemblies' sequences split
-and rejoin. A callset made by mapping every assembly back onto the graph lists
-which allele each assembly has there, one VCF column per assembly. Nipponbare
-has the derived allele at some of these loci, so the ancestral allele appears in
-the callset as an insertion in the assemblies with it. We:
+- deletions upstream of the grain-width gene _qSW5_
+- the _Pup1_ insertion, which lets some varieties grow in phosphorus-poor soil
 
-- open AGIS-1.0, its RefSeq genes and the graph at _SD1_ from the rice graph
-  page, add the callset as a track, and sort its rows by genotype at the
-  semi-dwarf deletion, then tell three grain-width alleles apart by color at
-  _qSW5_
-- load a seed-width association scan as a Manhattan track, and a diversity
-  panel's genotypes from a VCF with each accession's seed width from a samples
-  table
-- load the 3K Rice Genomes colored by each accession's _qSW5_ allele, with an LD
-  triangle
-- open the _Pup1_ insertion as lanes, one per assembly, each with its own genes,
-  the track that also draws the figure above
-- load the same tracks in your own JBrowse, and build them from the NCBI
-  assemblies
+`minigraph` aligned the assemblies into a graph on AGIS-1.0, the
+telomere-to-telomere assembly of the japonica variety Nipponbare. The graph
+track draws its bubbles, the places where the assemblies' sequences split and
+rejoin. A callset lists each assembly's allele at each bubble, one VCF column
+per assembly.
 
-The first four start from the rice graph page on
-[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice), which
-launches the JBrowse 5 development build until JBrowse 5 ships.
+Nipponbare has the derived allele at some of these loci, so the callset shows
+the ancestral allele there as an insertion.
+
+We:
+
+- sort the callset by genotype at _SD1_, and tell three grain-width alleles
+  apart at _qSW5_
+- load a seed-width association scan, and a diversity panel's genotypes colored
+  by seed width
+- color the 3K Rice Genomes by _qSW5_ allele, over an LD triangle
+- open the _Pup1_ insertion as lanes, one per assembly, on the track that also
+  draws the figure above
+- load the tracks in your own JBrowse, and build them from the NCBI assemblies
+
+The rice graph page on
+[genomes.jbrowse.org](https://genomes.jbrowse.org/pangenomes/rice) launches the
+JBrowse 5 development build until JBrowse 5 ships.
 
 :::caution Experimental
 
@@ -59,11 +59,12 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 ## Prerequisites
 
-- the GraphGenomeView plugin, for the `GraphTrack` below, which needs JBrowse 5;
-  until JBrowse 5 ships, that is the
-  [development build](https://jbrowse.org/code/jb2/main/). In your own JBrowse,
-  [install it from the plugin store](/docs/user_guides/plugin_store); the
-  [portal page](https://genomes.jbrowse.org/pangenomes/rice) already loads it
+- the GraphGenomeView plugin, for the `GraphTrack` below. It needs JBrowse 5,
+  which until release is the
+  [development build](https://jbrowse.org/code/jb2/main/). The
+  [rice graph page](https://genomes.jbrowse.org/pangenomes/rice) already loads
+  the plugin; in your own JBrowse,
+  [install it from the plugin store](/docs/user_guides/plugin_store)
 - to build the graph and the callset:
   [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript shell
   that runs minigraph's `mgutils` scripts, bcftools, htslib (`bgzip`, `tabix`),
@@ -101,11 +102,10 @@ The reference is AGIS-1.0 (GCF_034140825.1) from UCSC GenArk, and the assemblies
 are NCBI GenBank records, listed with their accessions in the
 [README](https://jbrowse.org/demos/rice_pangenome/README.txt) beside the files.
 
-Nothing to download: the track configs below read the files by URL.
+The track configs below read the files by URL. To use your own assemblies, see
 [Build the rice graph](#build-the-rice-graph),
-[Make the callset](#make-the-callset) and [Make the lanes](#make-the-lanes)
-build them from assemblies of your own, and each grain-width step names the file
-shape it reads, so you can open a scan or panel of your own.
+[Make the callset](#make-the-callset) and [Make the lanes](#make-the-lanes). For
+your own scan or panel, each grain-width step gives the file format it reads.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -130,14 +130,14 @@ shape it reads, so you can open a scan or panel of your own.
 
 ## Open SD1 on the rice graph page
 
-We'll start from the rice graph page, which opens AGIS-1.0 with its RefSeq genes
-over the graph track, and add the callset to that session. That page now
-launches the Minigraph-Cactus graph of the same panel
-([`build_rice_pangenome_cactus.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_pangenome_cactus.sh)),
-not the minigraph graph this tutorial builds. To see the graph in the figures,
-open
+To see the graph in the figures, open
 [this tutorial's config at SD1](https://jbrowse.org/code/jb2/main/?config=test_data/graphgenomeview/pangenome_rice.json&assembly=GCF_034140825.1&loc=chr1:39,002,696-39,025,818&tracks=GCF_034140825.1-ncbiRefSeq,rice_pangenome_vcf,rice_minigraph_walks),
-which already holds the callset, and skip the two steps below.
+which already has the callset, and skip the two steps below.
+
+The rice graph page opens AGIS-1.0 with its RefSeq genes and a
+[Minigraph-Cactus graph](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_pangenome_cactus.sh)
+of the same panel, a different graph from the `minigraph` one built here. To
+start from it:
 
 - Open the [rice graph page](https://genomes.jbrowse.org/pangenomes/rice/), type
   `sd1` in its **Gene or region** box, press **Show**, then press **Open in
@@ -146,17 +146,16 @@ which already holds the callset, and skip the two steps below.
 
 The callset has a record for each bubble where AGIS-1.0's own call is the
 reference allele, and one haploid genotype per assembly. Its alleles are
-symbolic (`<X:1>`, `<X:2>`), and the `ALEN` field lists each allele's length,
-the reference's first. The display config:
+symbolic (`<X:1>`, `<X:2>`), and `ALEN` lists their lengths, the reference's
+first. The display config:
 
-- `rows.field: "haplotype"` draws one row per assembly: blue for a site's
-  commonest alternate allele and red for any other, or a color per allele where
-  one multiallelic site is the only one in view
+- `rows.field: "haplotype"` draws one row per assembly. A site's commonest
+  alternate allele is blue and any other red, or each allele has its own color
+  when one multiallelic site is the only one in view
 - `records.labels.name.show: false` hides each record's ID, which names the
   bubble's end segments
-- `records.labels.description` writes the allele lengths on each record in the
-  band above the rows, followed by the share of the assemblies with an alternate
-  allele
+- `records.labels.description` labels each record with its allele lengths. The
+  share of assemblies with an alternate allele follows
 
 ```json addtrack loc=chr1:39,008,001-39,020,000
 {
@@ -183,27 +182,25 @@ the reference's first. The display config:
 }
 ```
 
-:::note What the callset leaves out
+:::note Reading the callset
 
-`minigraph` adds an assembly's sequence to the graph only where it departs from
-the graph for 50 bp or more (`-L`), so the callset's records are structural
-variants; SNPs and short indels stay in the assemblies. Each allele is the list
-of segments its walk takes through the bubble, and two lists that differ by one
-short segment are two alleles, as the two 39 bp alleles at _Pup1_ below are. The
-graph also depends on the order the assemblies were added, since each one is
-aligned to the graph built so far, so another order can split a bubble
-differently.
+- **SNPs and short indels are left out.** `minigraph` adds sequence only where
+  an assembly departs from the graph for 50 bp or more (`-L`), so the records
+  are structural variants.
+- **Near-identical alleles stay separate.** An allele is the list of segments a
+  walk takes through the bubble, so two lists that differ by one short segment
+  are two alleles, like the two 39 bp alleles at _Pup1_ below.
+- **Build order matters.** Each assembly is aligned to the graph built so far,
+  so another order can split a bubble differently.
 
 :::
 
 ## Sort the callset by genotype at SD1
 
-The semi-dwarf rice varieties of the Green Revolution have defective alleles of
-_SD1_, which encodes an oxidase of gibberellin biosynthesis. Monna et al. (2002)
-found that the allele from the Taiwanese variety Dee-geo-woo-gen, sd1-d, is a
-383 bp deletion that starts in the middle of exon 1 and shifts the frame. RefSeq
-names _SD1_ by its gene ID, LOC4325003, and typing `sd1` on the rice graph page
-opens that gene, at `chr1:39,002,696-39,025,818`:
+_SD1_ encodes an oxidase of gibberellin biosynthesis. Monna et al. (2002) found
+that the allele from the Taiwanese variety Dee-geo-woo-gen, sd1-d, is a 383 bp
+deletion that starts in the middle of exon 1 and shifts the frame. RefSeq names
+_SD1_ by its gene ID, LOC4325003:
 
 - Type `chr1:39,008,001-39,020,000` into the location box.
 - Right-click the 383 bp record in the callset and pick **Sort rows by genotype
@@ -211,15 +208,20 @@ opens that gene, at `chr1:39,002,696-39,025,818`:
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record, which starts in exon 1: the assemblies with the sd1-d deletion sort to the top, blue. The tall blue column at the left is a 237 bp deletion in most of the assemblies. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with the callset sorted at the 383 bp record: the assemblies with the sd1-d deletion are at the top, blue. The tall blue column at the left is a 237 bp deletion in most of the assemblies. On the graph track, the callout marks the 383 bp segment sd1-d skips." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
 A deletion upstream of the grain-width gene _qSW5_ (_GW5_, LOC4338011) lowers
 its expression and widens the grain. Lee et al. (2015) distinguished three
-alleles: Kasalath's, with no deletion; an indica allele with a 950 bp deletion;
-and Nipponbare's, with a 1,212 bp deletion. AGIS-1.0 has the 1,212 bp deletion,
-so the callset records the other two as alternate alleles of one record.
+alleles:
+
+- Kasalath's, with no deletion
+- an indica allele, with a 950 bp deletion
+- Nipponbare's, with a 1,212 bp deletion
+
+AGIS-1.0 has the 1,212 bp deletion, so the other two are alternate alleles of
+one callset record.
 
 - Type `chr5:5,374,001-5,390,000` into the location box.
 - Right-click the record at `chr5:5,379,833` and pick **Sort rows by genotype
@@ -229,12 +231,10 @@ so the callset records the other two as alternate alleles of one record.
 
 ## Load the seed-width scan as a Manhattan track
 
-The three _qSW5_ alleles came out of the assemblies. An association scan in a
-diversity panel finds the same locus from the trait. Zhao et al. (2011) scanned
-seed width in 413 accessions of the Rice Diversity Panel 1 genotyped on a 44K
-SNP array, over the whole panel and over each subpopulation. Their p-values are
-published on IRGSP-1.0, another assembly of Nipponbare, so the build script
-lifts each SNP to AGIS-1.0.
+An association scan finds the same locus from the trait. Zhao et al. (2011)
+scanned seed width in 413 accessions of the Rice Diversity Panel 1, genotyped on
+a 44K SNP array. Their p-values are published on IRGSP-1.0, another assembly of
+Nipponbare, so the build script lifts each SNP to AGIS-1.0.
 
 The scan is a BED-like table, one line per SNP, with a `-log10(p)` column for
 the whole panel and one for each subpopulation:
@@ -256,7 +256,7 @@ LC_ALL=C sort -k1,1 -k2,2n scan.bed | bgzip > scan.bed.gz
 tabix -C -p bed scan.bed.gz
 ```
 
-A `GWASTrack` reads one score column of the table as the Manhattan plot
+A `GWASTrack` draws one score column as a Manhattan plot
 ([GWAS track guide](/docs/config_guides/gwas_track)). The whole panel's column
 is `neg_log_pvalue`, the adapter's default; `scoreColumn` picks the indica scan
 from the same file:
@@ -298,9 +298,9 @@ location box.
 
 ## Color the 44K panel's genotypes by seed width at qSW5
 
-The panel's genotypes show which accessions carry which allele under the peak.
-The panel's SNPs at _qSW5_ are a VCF, and a samples table gives each accession's
-subpopulation and seed width, binned into four classes. Its first column,
+The panel's genotypes show which accessions have which allele under the peak.
+Its SNPs at _qSW5_ are a VCF, and a samples table gives each accession's
+subpopulation and seed width, binned into four classes. The first column,
 `name`, matches the VCF's sample IDs, and every other column becomes a row
 attribute:
 
@@ -319,9 +319,13 @@ bgzip panel.vcf
 tabix -C -p vcf panel.vcf.gz
 ```
 
-`samplesTsvLocation` reads the samples table beside the VCF. In the display,
-`facet` splits the rows into one band per subpopulation, and `rows.color` tints
-each row by its seed-width class:
+In the track config:
+
+- `samplesTsvLocation` reads the samples table
+- `facet` splits the rows into one band per subpopulation
+- `rows.color` tints each row by its seed-width class
+- `variantLayout: "columns"` gives each SNP an equal-width column, so the 44K's
+  sparse SNPs fill the window
 
 ```json addtrack loc=chr5:5,180,001-5,600,000
 {
@@ -359,14 +363,11 @@ each row by its seed-width class:
 }
 ```
 
-`variantLayout: "columns"` gives each SNP an equal-width column, so the 44K's
-sparse SNPs fill the window. The track menu's **Color by** lists the samples
-table's columns under Samples, so **Color by → Subpopulation** tints the rows by
-another column. <!-- menu-path-ok -->
+To tint the rows by another column, pick it from the track menu, as in **Color
+by → Subpopulation**. <!-- menu-path-ok -->
 
 Open the indica scan over the panel at `chr5:5,370,001-5,400,000`, where the
-scan's lead SNP, chr5:5,384,075, is the panel's only SNP, then sort the rows by
-their genotype there:
+scan's lead SNP, chr5:5,384,075, is the panel's only SNP:
 
 - Right-click the panel's column and pick **Sort rows by genotype here**.
 
@@ -376,17 +377,19 @@ their genotype there:
 
 ## Color the 3K Rice Genomes by their qSW5 allele
 
-The 3K Rice Genomes resequenced 3,024 accessions, enough to call each one's
-_qSW5_ allele from its reads. Duan et al. (2017), who named the gene _GSE5_,
-split the alleles further than the callset above: GSE5 has no deletion, DEL1+IN1
-pairs the 950 bp deletion with a 367 bp insertion further along, and DEL2 is the
-1,212 bp deletion. `build_rice_gse5_haplotypes.sh` aligns each accession's reads
-over the locus to each allele and writes the call into the samples table's
-`GW5/GSE5 haplotype` column; the VCF holds the 3K's own SNPs.
+The 3K Rice Genomes resequenced 3,024 accessions, enough to call _qSW5_ alleles
+from the reads. Duan et al. (2017), who named the gene _GSE5_, describe three:
 
-`rows.color` colors Duan's three alleles, and `scale.unknown` paints every other
-call, such as an insertion without its deletion, grey under **Other** in the
-legend:
+- **GSE5** has no deletion
+- **DEL1+IN1** pairs the 950 bp deletion with a 367 bp insertion further along
+- **DEL2** is the 1,212 bp deletion
+
+`build_rice_gse5_haplotypes.sh` aligns each accession's reads to each allele and
+writes the call into the samples table's `GW5/GSE5 haplotype` column. The VCF
+holds the 3K's own SNPs.
+
+`rows.color` colors the three alleles. `scale.unknown` paints every other call,
+such as an insertion without its deletion, grey under **Other** in the legend:
 
 ```json addtrack loc=chr5:5,374,001-5,392,000
 {
@@ -441,8 +444,8 @@ legend:
 
 An LD triangle over the 3K's indica accessions shows which SNPs travel with the
 alleles. The table is PLINK's `--r2` output with the alleles entered as
-variants, so `DEL1` and `IN1` label their own columns, beside the 3K SNP at the
-indica scan's highest point (`44K_lead_id5002721`):
+variants, so `DEL1` and `IN1` have columns of their own. `44K_lead_id5002721` is
+the 3K SNP at the indica scan's highest point:
 
 ```json addtrack
 {
@@ -469,12 +472,14 @@ Open the genes, the 3K rows and the LD triangle at `chr5:5,374,001-5,392,000`:
 - Right-click the 3K record at chr5:5,384,075, the 44K lead SNP, and pick **Sort
   rows by genotype here**.
 
-<Figure caption="qSW5 with the 3K Rice Genomes, banded by subpopulation, tinted by qSW5 allele at the left and sorted at the 44K lead SNP, over an LD triangle of the indica accessions. In every indica band, the rows with the lead's alt allele, mostly DEL1+IN1 (orange), sort above those with GSE5 (green); its r² is 0.73 with DEL1 and 0.87 with IN1." src="/img/pangenome/rice_gse5_3k.png" />
+<Figure caption="The 3K Rice Genomes at qSW5, tinted by allele at the left and sorted at the 44K lead SNP, over an LD triangle of the indica accessions. In every indica band, rows with the lead's alt allele, mostly DEL1+IN1 (orange), sort above those with GSE5 (green)." src="/img/pangenome/rice_gse5_3k.png" />
 
-The shares of each allele among the accessions with a call, beside Duan et
-al.'s, come from `rice_gse5.freq.tsv`, which the build script writes. The
-admixed groups (XI-adm and GJ-adm) are left out, as are accessions with mixed
-calls, and other calls make up the rest of each row:
+The lead SNP's r² is 0.73 with DEL1 and 0.87 with IN1.
+
+The build script writes each allele's share of the called accessions to
+`rice_gse5.freq.tsv`, shown here beside Duan et al.'s. The table leaves out the
+admixed groups (XI-adm and GJ-adm) and accessions with mixed calls. Other calls
+make up the rest of each row:
 
 | Group                       | Called | GSE5 (%) | DEL1+IN1 (%) | DEL2 (%) |
 | --------------------------- | ------ | -------- | ------------ | -------- |
@@ -487,18 +492,18 @@ calls, and other calls make up the rest of each row:
 ## Open the Pup1 insertion as lanes
 
 Kasalath's _Pup1_ locus, for tolerance of phosphorus-poor soil, holds the
-protein kinase gene _PSTOL1_. Gamuyao et al. (2012) found that the gene is
-absent from the reference genome and from other phosphorus-starvation-intolerant
-modern varieties, and Heuer et al. (2009) found it in an insertion of about 90
-kb that Nipponbare lacks. The callset has one record at the insertion point,
-whose alleles are the reference's 39 bp, a second 39 bp sequence, and insertions
-of 46 to 89 kb.
+protein kinase gene _PSTOL1_. The gene is absent from the reference genome and
+from other phosphorus-starvation-intolerant modern varieties (Gamuyao et al.
+2012). It lies in an insertion of about 90 kb that Nipponbare lacks (Heuer et
+al. 2009).
 
-We'll open the insertion as lanes, one assembly per lane, each drawn in its own
-coordinates with its own genes. Each lane's assembly is loaded from its
-chromosome sizes, with its genes as a track: AGIS-1.0's RefSeq genes lifted over
-by Liftoff, and Kasalath's PSTOL1 protein placed by `miniprot`, as
-[Make the lanes](#make-the-lanes) shows:
+The callset has one record at the insertion point. Its alleles are the
+reference's 39 bp, a second 39 bp sequence, and insertions of 46 to 89 kb.
+
+We'll open the insertion as lanes, one assembly per lane, each in its own
+coordinates and with its own genes. This tutorial's config already has the lanes
+and their assemblies. Elsewhere, load each assembly from its chromosome sizes,
+and its genes as a track, built as in [Make the lanes](#make-the-lanes):
 
 ```json addassembly
 {
@@ -563,12 +568,14 @@ by Liftoff, and Kasalath's PSTOL1 protein placed by `miniprot`, as
 }
 ```
 
-`minimap2` aligns each assembly to AGIS-1.0, which places its lane under the
-window, and to the assembly above it, so the ribbons between two lanes come from
-that pair's own alignment. The `PIFAdapter` reads every pair from one indexed
-PAF, whose sequence names (`Kasalath#1#chr12`) name each assembly, and
-`assemblyNameToPanSN` maps AGIS-1.0 to its name there, `Nipponbare`. The first
-`displays` entry opens the track as lanes, in the order `rows.sort` gives:
+The lanes track reads `minimap2` alignments:
+
+- Each assembly is aligned to AGIS-1.0, which places its lane under the window,
+  and to the assembly above it, which gives the ribbons between the two lanes.
+- The `PIFAdapter` reads every pair from one indexed PAF, whose sequence names
+  (`Kasalath#1#chr12`) name each assembly.
+- `assemblyNameToPanSN` maps AGIS-1.0 to its name there, `Nipponbare`.
+- `rows.sort` gives the lane order.
 
 ```json addtrack
 {
@@ -593,22 +600,21 @@ PAF, whose sequence names (`Kasalath#1#chr12`) name each assembly, and
 
 To open the insertion:
 
-- Type `chr12:15,760,001-15,980,000` into the location box, which holds the
-  insertion point and the bubbles around it.
+- Type `chr12:15,760,001-15,980,000` into the location box.
 - Turn on **Rice assemblies as lanes, aligned to AGIS-1.0 and to the lane
   above** in the track selector, and turn off the graph and gene tracks: the
   lanes' top row carries AGIS-1.0's genes.
 
-<Figure caption="Pup1 with IR64, Kasalath and PI653432 as lanes under AGIS-1.0. Kasalath's lane holds a stretch that IR64's lane has no ribbon to, with PSTOL1 inside it, and PI653432's lane, aligned to Kasalath's, has PSTOL1 too. IR64 and AGIS-1.0 have none." src="/img/pangenome/rice_pup1.png" />
+<Figure caption="Pup1 with IR64, Kasalath and PI653432 as lanes under AGIS-1.0. PSTOL1 is in the Kasalath and PI653432 lanes, inside a stretch of Kasalath with almost no ribbons to IR64." src="/img/pangenome/rice_pup1.png" />
 
 ## Load the genome, the graph and the bubbles in your own JBrowse
 
-The rice graph page's session reads AGIS-1.0 from its GenArk hub, and its
-Minigraph-Cactus graph and bubbles from `rice-agis1-mc.*` beside the files in
-the data table; the config below reads this tutorial's minigraph files. The
-hub's alias table maps the RefSeq names (`NC_089035.1`) to `chr1` to `chr12`,
-the names the graph uses, and `refNameColumnHeaderName` makes `chr1` the name
-the view shows:
+The assembly comes from the GenArk hub, and the graph and bubbles are this
+tutorial's `minigraph` files. The rice graph page reads its Minigraph-Cactus
+graph from `rice-agis1-mc.*` beside them.
+
+The hub's alias table maps the RefSeq names (`NC_089035.1`) to the graph's
+names, `chr1` to `chr12`. `refNameColumnHeaderName` makes the view show `chr1`:
 
 ```json
 {
@@ -647,14 +653,17 @@ the view shows:
 }
 ```
 
-The graph track draws these genes too: it outlines each exon in gold along the
-reference's path and pins each gene's name beside it.
+The graph track draws these genes too, outlining each exon in gold along the
+reference's path, with the gene's name beside it.
 
-It reads the walk file, which lists each assembly's route through the graph, as
-[Make the walk file](#make-the-walk-file) shows. `walksUri` is the file's
-prefix. The graph names the reference's sequences `Nipponbare#1#chr1`, so
-`assemblyNameToPanSN` maps the assembly to that prefix. Swap both prefixes for
-your own build's:
+The graph track reads the [walk file](#make-the-walk-file), which lists each
+assembly's route through the graph:
+
+- `walksUri` is the file's prefix
+- `assemblyNameToPanSN` maps the assembly to `Nipponbare#1`, the prefix of the
+  reference's sequences in the graph (`Nipponbare#1#chr1`)
+
+Swap both for your own build's:
 
 ```json addtrack
 {
@@ -696,13 +705,13 @@ from:
 sed 's/^>/>IR64#1#/' IR64.fa > IR64.pansn.fa
 ```
 
-JBrowse and the callset below strip the reference's prefix from the graph's
-sequence names, and the names left (`chr1`) must be sequence names or aliases of
-the JBrowse assembly. The build script renames from each assembly's NCBI
-sequence report, so every assembly's chromosomes read `chr1` to `chr12`.
+JBrowse and the callset strip the reference's prefix, and the names left
+(`chr1`) must be sequence names or aliases of the JBrowse assembly. The build
+script renames from each assembly's NCBI sequence report, so every assembly has
+`chr1` to `chr12`.
 
-One `minigraph` run takes every assembly's chromosomes, the reference first so
-that its segments take rank 0, the earliest build order:
+One `minigraph` run takes every assembly's chromosomes. The reference goes
+first, so that its segments take rank 0, the earliest build order:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -732,10 +741,10 @@ tabix -C -p bed rice.bubbles.bed.gz
 
 ## Make the callset
 
-The callset comes from mapping each assembly back onto the graph, whose rGFA
-holds no path lines. `minigraph --call` writes the walk one assembly takes
-through every bubble. Run it once per assembly, the reference included, since
-the merge below reads the reference's own call as allele 0:
+The graph's rGFA has no path lines, so the callset comes from mapping each
+assembly back onto the graph. `minigraph --call` writes the walk one assembly
+takes through every bubble. Run it once per assembly, including the reference,
+whose call becomes allele 0:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -747,8 +756,8 @@ minigraph -cxasm --call -t 8 rice.rgfa.gz IR64.pansn.fa > IR64.call.bed
 ```
 
 Two scripts in minigraph's
-[`misc/`](https://github.com/lh3/minigraph/tree/master/misc) folder, which the
-bioconda package leaves out, merge the calls into a VCF. We'll fetch them at the
+[`misc/`](https://github.com/lh3/minigraph/tree/master/misc) folder merge the
+calls into a VCF. The bioconda package leaves them out, so fetch them at the
 revision the hosted callset was built with:
 
 ```bash
@@ -757,10 +766,13 @@ curl -fsSL -o mgutils.js "$MGUTILS/mgutils.js"
 curl -fsSL -o mgutils-es6.js "$MGUTILS/mgutils-es6.js"
 ```
 
-`merge2vcf` copies the `##` lines of its input into the VCF header. Those lines
-go in `header.txt`: a `##contig` line per reference chromosome, and the `END`
-and `AN` tags `merge2vcf` writes without declaring them, which
-`bcftools view -s` otherwise stops on with "Undefined tags in the header".
+`merge2vcf` copies the `##` lines of its input into the VCF header. We'll put
+these in `header.txt`:
+
+- a `##contig` line per reference chromosome
+- the `END` and `AN` tags, which `merge2vcf` writes without declaring. Without
+  them, `bcftools view -s` stops on "Undefined tags in the header"
+
 `ref.chrom.sizes` lists each reference chromosome's name, as the VCF spells it,
 and its length:
 
@@ -817,11 +829,12 @@ tabix -p vcf rice.vcf.gz
 
 ## Make the walk file
 
-The walk file comes from one more mapping of each assembly onto the graph.
-`--vc` writes each alignment's path as segment ids, and `gfa-to-tabix from-gaf`
-turns each alignment into one walk. An insertion or deletion of 50 bp or more
-that only the alignment has goes into the walk file's graph too, an insertion as
-a node with a length and no bases. A walk ends where its alignment does.
+The walk file comes from mapping each assembly onto the graph once more. `--vc`
+writes each alignment's path as segment ids, and `gfa-to-tabix from-gaf` turns
+each alignment into one walk, which ends where the alignment does.
+
+An insertion or deletion of 50 bp or more that only the alignment has is added
+to the walk file's graph, an insertion as a node with a length and no bases.
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -838,9 +851,9 @@ gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare -o rice
 
 ## Make the lanes
 
-Each lane's assembly is aligned to AGIS-1.0 and to the assembly above it, with
-PanSN sequence names so that one indexed PAF holds every pair. Each pair is
-aligned chromosome to chromosome, since a whole-genome asm20 run outgrew 24 GB:
+Each lane's assembly is aligned to AGIS-1.0 and to the assembly above it. PanSN
+names let one indexed PAF hold every pair. We align chromosome to chromosome,
+since a whole-genome asm20 run outgrew 24 GB:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -866,10 +879,10 @@ cat Nipponbare.IR64.paf Nipponbare.Kasalath.paf IR64.Kasalath.paf \
 jbrowse make-pif lanes.paf --out rice.lanes.pif.gz --csi
 ```
 
-Liftoff places AGIS-1.0's RefSeq genes on each assembly, which NCBI does not
-annotate. `Nipponbare.fa` and `Kasalath.fa` are the assemblies without the PanSN
-prefix, and `Nipponbare.gff` is the RefSeq GFF with its sequences renamed to
-`chr1` to `chr12`, as in the script:
+NCBI does not annotate these assemblies, so Liftoff places AGIS-1.0's RefSeq
+genes on each one. `Nipponbare.fa` and `Kasalath.fa` are the FASTAs without the
+PanSN prefix, and `Nipponbare.gff` is the RefSeq GFF with its sequences renamed
+to `chr1` to `chr12`, as in the script:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -880,10 +893,10 @@ liftoff -g Nipponbare.gff -o Kasalath.liftoff.gff3 -u Kasalath.unmapped.txt \
   -p 8 -chroms chroms.txt Kasalath.fa Nipponbare.fa
 ```
 
-AGIS-1.0 lacks _PSTOL1_, so Liftoff has nothing to lift there. `miniprot` aligns
-Kasalath's PSTOL1 protein (GenBank BAK26566.1, named OsPupK46-2 there) to each
-assembly instead. An assembly without the gene still gets a hit, on a related
-kinase, so keep only the hits 90% identical or more:
+AGIS-1.0 lacks _PSTOL1_, so `miniprot` aligns Kasalath's PSTOL1 protein (GenBank
+BAK26566.1, named OsPupK46-2 there) to each assembly instead. An assembly
+without the gene still gets a hit, on a related kinase, so keep only hits 90%
+identical or more:
 
 <!-- from: scripts/build_rice_pangenome.sh -->
 
@@ -915,23 +928,23 @@ tabix -C -p gff Kasalath.genes.gff3.gz
 ## Reproduce it end to end
 
 [`build_rice_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_pangenome.sh)
-builds the graph, callset, walk file and lanes. It runs on Linux, since it needs
-GNU tools, and takes most of a day: the graph took 5.5 hours of `minigraph` time
-on 8 threads, and each assembly's call loads the graph's index, 16 to 19 GB of
-RAM. `CALL_MAX_GB` (24 by default) caps each call's memory, so a call that
-outgrows it stops the script with an error. The script:
+builds the graph, callset, walk file and lanes. It needs Linux, for GNU tools,
+and most of a day:
 
-- downloads AGIS-1.0 and the assemblies from NCBI with their sequence reports,
-  and keeps each assembly's chromosomes, renamed to PanSN
-  (`sample#haplotype#contig`)
-- builds the graph and stops if a segment has an `SN` tag naming no kept
-  chromosome, if a segment id repeats, or if the rank-0 segments are not
-  AGIS-1.0's chromosomes at their full length
-- writes the bubbles
-- maps each assembly back onto the graph and merges the calls into the callset
-- maps each assembly onto the graph once more and writes the walk file
-- aligns each lane's assembly to AGIS-1.0 and to the one above it, and places
-  AGIS-1.0's genes and PSTOL1 on it
+- `minigraph` took 5.5 hours on 8 threads to build the graph
+- each assembly's call loads the graph's index, 16 to 19 GB of RAM.
+  `CALL_MAX_GB` (24 by default) caps that memory, and a call that outgrows it
+  stops the script with an error
+
+The script:
+
+- downloads the assemblies and their sequence reports from NCBI, and keeps each
+  one's chromosomes, renamed to PanSN
+- builds the graph and its bubbles, and stops if the segment names or ids are
+  wrong or the rank-0 segments are not AGIS-1.0's full chromosomes
+- maps each assembly back onto the graph for the callset, and again for the walk
+  file
+- aligns the lanes, and places AGIS-1.0's genes and PSTOL1 on them
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_rice_pangenome.sh
@@ -944,18 +957,21 @@ Two more scripts build the grain-width tracks, with the tools in
 [`rice_gwas.environment.yml`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/rice_gwas.environment.yml).
 [`build_rice_gwas.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_gwas.sh):
 
-- downloads IRGSP-1.0 and AGIS-1.0 and aligns them chromosome by chromosome, for
-  a chain from one to the other
+- aligns IRGSP-1.0 to AGIS-1.0 chromosome by chromosome, for a chain between
+  them
 - fetches the 44K scan's p-values, the panel's genotypes and phenotypes, and the
   3K's SNPs at _qSW5_ with Wang et al. (2018)'s subpopulations
 - writes the scan table, the two VCFs and their samples tables, lifted to
   AGIS-1.0
 
 [`build_rice_gse5_haplotypes.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_rice_gse5_haplotypes.sh)
-then reads each 3K accession's reads over _qSW5_ from the 3K's public BAMs,
-calls its allele, checks the calls against the reads spanning each deletion's
-junction, and writes the samples table, the allele shares and the LD table. It
-makes one range request per accession, about 3,000 in all:
+then:
+
+- fetches each 3K accession's reads over _qSW5_ from the public BAMs, about
+  3,000 range requests in all
+- calls each accession's allele, and checks the calls against the reads spanning
+  each deletion's junction
+- writes the samples table, the allele shares and the LD table
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/rice_gwas.environment.yml
