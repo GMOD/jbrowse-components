@@ -32286,6 +32286,35 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       ]
     },
+    "HighlightBands": {
+      "title": "HighlightBands",
+      "type": "object",
+      "x-closed": true,
+      "properties": {
+        "show": {
+          "description": "draw the bands and their labels.",
+          "default": true,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
+          }
+        },
+        "labels": {
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "$ref": "#/$defs/ViewPart"
+          }
+        }
+      },
+      "patternProperties": {
+        "^_+comment": {}
+      },
+      "additionalProperties": false
+    },
     "Session": {
       "title": "Session",
       "description": "A session: the views to open, written as launch arguments (\`assembly\`, \`loc\`, \`tracks\`) rather than as state snapshots.",
@@ -32308,11 +32337,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "type": "array",
           "items": {}
         },
-        "highlightsVisible": {
-          "type": "boolean"
-        },
-        "highlightLabelsVisible": {
-          "type": "boolean"
+        "highlightBands": {
+          "$ref": "#/$defs/HighlightBands"
         },
         "heldForMissingPlugins": {},
         "drawerPosition": {

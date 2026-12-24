@@ -464,7 +464,9 @@ test('the File menu is opt-in, and carries what an embed can honour', () => {
   // says nothing keeps the chrome it already had
   expect(createViewState({ assembly, tracks }).menus()).toEqual([])
 
-  expect(createViewState({ assembly, tracks, menuBar: true }).menus()).toEqual([
+  expect(
+    createViewState({ assembly, tracks, menuBar: { show: true } }).menus(),
+  ).toEqual([
     {
       label: 'File',
       menuItems: [
@@ -480,7 +482,7 @@ test('the File menu is opt-in, and carries what an embed can honour', () => {
     createViewState({
       assembly,
       tracks,
-      menuBar: true,
+      menuBar: { show: true },
       disableAddTracks: true,
     }).menus(),
   ).toEqual([])

@@ -116,11 +116,11 @@ const state = createViewState({
   URL. Register an index under its conventional sibling name (`peaks.bed.gz` +
   `peaks.bed.gz.tbi`) and only the bytes the view needs are read.
 - **`menuBar`** draws the app-shaped `File` menu bar above the embedded linear
-  view, with the two items an embed can honour (open track, open connection);
-  **`disableAddTracks`** empties that menu and removes the track selector's
-  add-track affordances. Both are off by default. `height` sets the view's
-  height; it supersedes the older `drawerViewHeight`, which only applied while a
-  drawer was open.
+  view under `{ show: true }`, with the two items an embed can honour (open
+  track, open connection); **`disableAddTracks`** empties that menu and removes
+  the track selector's add-track affordances. Both are off by default. `height`
+  sets the view's height; it supersedes the older `drawerViewHeight`, which only
+  applied while a drawer was open.
 - **The imperative controllers take callbacks** in place of props:
   `onLocationChange` fires with the visible region as the user pans or zooms,
   `onFeatureSelect` with the clicked feature, `onSessionChange` with the view's

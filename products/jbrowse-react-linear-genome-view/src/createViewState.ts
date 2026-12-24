@@ -71,8 +71,8 @@ export interface CreateViewStateBaseOptions {
   plugins?: PluginInput[]
   disableAddTracks?: boolean
   /**
-   * Draw the app-shaped `File` menu bar above the view, the way
-   * `@jbrowse/react-app` has one. Off by default -- an embedded view is the
+   * `{ show: true }` draws the app-shaped `File` menu bar above the view, the
+   * way `@jbrowse/react-app` has one. Off by default -- an embedded view is the
    * chrome a host asked for and nothing more -- and it carries the two items an
    * embed can honour, **Open track...** and **Open connection...**, so
    * `disableAddTracks` empties it and the bar then draws nothing.
@@ -80,7 +80,7 @@ export interface CreateViewStateBaseOptions {
    * It takes a row out of `height` rather than adding to it: a bounded
    * component is `height` tall with the bar inside it.
    */
-  menuBar?: boolean
+  menuBar?: { show?: boolean }
   /** Builds the RPC worker; without it, data loads on the main thread: https://jbrowse.org/jb2/docs/embedded_components/#the-rpc-worker */
   makeWorkerInstance?: () => Worker
   /**

@@ -337,7 +337,7 @@ function pocketSession() {
   })
   const json = {
     ...session,
-    highlightLabelsVisible: false,
+    highlightBands: { labels: { show: false } },
     activePanelId: 'panel-left',
     layout: {
       id: 'branch-root',

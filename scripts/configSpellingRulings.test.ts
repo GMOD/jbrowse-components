@@ -76,7 +76,7 @@ test("a part's facet, mark and placement compare with the display's own", () => 
 // A red here is a new boolean named for a verb. Name the part and give it a
 // `show`, as `header: { show }`; a mode, a command or a permission takes an
 // entry in SWITCH_NAME_RULINGS saying which it is.
-test('no view, session or display boolean is named show…, hide…, draw…, display… or disable…', () => {
+test('no view, session or display boolean is named show…, hide…, draw…, display…, disable…, …Visible or …Hidden', () => {
   expect(switchNames(configJsonSchema)).toEqual(
     Object.keys(SWITCH_NAME_RULINGS).sort(),
   )
@@ -100,6 +100,7 @@ test('a switch name is found on every owner, inside a part and with no type', ()
           levels: { items: { properties: { showBand: boolean } } },
           show: boolean,
           drawn: boolean,
+          labelsVisible: boolean,
           axis: { $ref: '#/$defs/DemoAxis' },
           tracks: { items: { properties: { showLabels: boolean } } },
         },
@@ -120,6 +121,7 @@ test('a switch name is found on every owner, inside a part and with no type', ()
     'DemoDisplay.marks.showTip',
     'DemoView.axis.drawGrid',
     'DemoView.hideHeader',
+    'DemoView.labelsVisible',
     'DemoView.levels.showBand',
     'DemoView.showAuto',
     'DemoView.showThing',

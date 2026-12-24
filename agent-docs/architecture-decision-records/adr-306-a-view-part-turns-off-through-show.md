@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "A view's parts take ADR-238's rule: each turns off through `show` on an object named for it (`header.show`, `importForm.show`), every flat v4 name lifts through one `respelled` table per view, and a test refuses a new boolean named `show…`, `hide…`, `draw…`, `display…` or `disable…`"
+summary: "A view's parts take ADR-238's rule: each turns off through `show` on an object named for it (`header.show`, `importForm.show`), every flat v4 name lifts through one `respelled` table per view, and a test refuses a new boolean named for a verb (`hideHeader`) or `…Visible`"
 ---
 
 # ADR-306: A view's part turns off through `show`
@@ -44,8 +44,15 @@ said nothing about an old view key.
   store plugin (multilevel-linear-view2) reads `hideHeader`, and a missing getter
   reads as "shown" with no error. The circular and spreadsheet names had no
   setter and no reader, and went.
-- **`scripts/switchNames.ts` finds a boolean named for a verb** on a view, the
-  session or a display, and `configSpellingRulings.test.ts` fails on one without
+- **The session's highlights and the embedded menu bar follow**:
+  `highlightBands: { show, labels: { show } }` for `highlightsVisible` and
+  `highlightLabelsVisible`, and `menuBar: { show }`. No stable release wrote
+  these, so none lifts. The session keeps its `highlightsVisible` getters and
+  setters, which the MSA plugin reads.
+- **`disableAddTracks` stays**: it is a permission core's guards ask for, and
+  v4 embeds pass it.
+- **`scripts/switchNames.ts` finds a boolean named for a verb, `…Visible` or `…Hidden`**,
+  on a view, the session or a display, and `configSpellingRulings.test.ts` fails on one without
   an entry in `SWITCH_NAME_RULINGS`.
 
 ## Rejected
@@ -55,6 +62,7 @@ said nothing about an old view key.
 | A name built on "no tracks", or `placeholder`, for `emptyMessage` | The first is no clearer beside `tracks`; the second also names a text box's hint |
 | `ideogram` for `cytobands` | The menu says ideogram, but the assembly slot, the adapter and the `lgv-showCytobands` key all say cytobands |
 | `header.cytobands`, under the overview that draws them | `cytobands` starts from a stored choice and the header does not |
+| `highlights: { show, items }` | `session.highlights` is a list plugins read and write |
 | `overview` beside `header` | The strip draws only with the header, so it nests under it |
 | Keeping "vertical" in `resizeHandle` | Each view has one handle |
 | A bare boolean (`header: false`), or `null` | A part turned off by its value loses its other settings, and `null` resets (ADR-238) |
@@ -66,5 +74,3 @@ said nothing about an old view key.
 ## Consequences
 
 - A session saved by v5.0.0 opens in rc.2 with these parts at their defaults.
-- `highlightsVisible` and `highlightLabelsVisible` on the session are parts spelt
-  as flat booleans. They stay until ruled on.

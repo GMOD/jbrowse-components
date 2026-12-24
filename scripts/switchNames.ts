@@ -1,8 +1,11 @@
 import type { JsonSchema } from './configJsonSchema.ts'
 
-/** `showHeader`, `hideHeader`, `drawCigar`: a verb where a part's name goes */
+/**
+ * `showHeader`, `hideHeader`, `drawCigar`, `labelsVisible`: whether a part
+ * draws, spelled into its name
+ */
 export const isSwitchName = (key: string) =>
-  /^(show|hide|draw|display|disable)[A-Z]/.test(key)
+  /^(show|hide|draw|display|disable)[A-Z]|[a-z](Visible|Hidden)$/.test(key)
 
 const OWNER = /^(?:Session|(\w+View)Keys|(\w+Display)(?:Slots|State))$/
 

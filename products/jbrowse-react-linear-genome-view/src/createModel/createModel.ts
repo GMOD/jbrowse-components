@@ -1,4 +1,5 @@
 import PluginManager, { corePluginRecords } from '@jbrowse/core/PluginManager'
+import { readConfObject } from '@jbrowse/core/configuration'
 import { types } from '@jbrowse/mobx-state-tree'
 import {
   createEmbeddedRootModel,
@@ -11,6 +12,7 @@ import {
 import corePlugins from '../corePlugins.ts'
 import { version } from '../version.ts'
 import createSessionModel from './createSessionModel.ts'
+import { menuBarConfigSchema } from './menuBarConfigSchema.ts'
 
 import type { IsAny } from '@jbrowse/core/util/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
@@ -46,11 +48,12 @@ export default function createModel(
       disableAddTracks: types.stripDefault(types.boolean, false),
       /**
        * #property
-       * Draw the app-shaped `File` menu bar above the view. Off by default: an
-       * embed is the chrome a host asked for, and this is a component that has
-       * never had an application's bar.
+       * The app-shaped `File` menu bar above the view, a
+       * [](/docs/config/embeddedmenubar) object, drawn under `{ show: true }`.
+       * Off by default: an embed is the chrome a host asked for, and this is a
+       * component that has never had an application's bar.
        */
-      menuBar: types.stripDefault(types.boolean, false),
+      menuBar: types.stripDefault(menuBarConfigSchema, {}),
       /**
        * #property
        * Any CSS height, applied to the component's own root whether or not a
@@ -82,7 +85,7 @@ export default function createModel(
        * refuse. The bar draws nothing for an empty menu set.
        */
       menus() {
-        return self.menuBar && !self.disableAddTracks
+        return readConfObject(self.menuBar, 'show') && !self.disableAddTracks
           ? [
               {
                 label: 'File',

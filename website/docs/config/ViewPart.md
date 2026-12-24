@@ -18,6 +18,7 @@ selector button, the import form and so on.
 
 ## Related links
 
+- **Used by:** [HighlightBands](../highlightbands), as `labels`
 - **Used by:** [LinearGenomeViewHeader](../lineargenomeviewheader), as `overview`
 
 ## Config slots

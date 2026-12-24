@@ -43,8 +43,9 @@ that expressed it are **not** migrated. A v4 session with a dismissed band — t
 LGV's `highlightsVisible` or `labelsVisible`, or grid-bookmark's
 `bookmarkHighlightsVisible`, each written out only when the user turned it off —
 reopens with the band and its labels visible, since v5 drops those keys on load.
-Dismissing it again is one click on the **Show highlights in all views** item.
-The session still loads, and the dismissed setting is the only loss.
+Dismissing it again is one click on the **Show highlights in all views** item,
+or `highlightBands: { show: false }` on the session. The session still loads,
+and the dismissed setting is the only loss.
 
 A v4 feature track's menu toggles (labels, descriptions, subfeature labels, gene
 glyph, chevrons) carry over, but they now apply to that track in every view of

@@ -209,7 +209,8 @@ export const RULINGS: Record<string, Ruling> = {
 
 /**
  * Why each boolean switchNames.ts finds on a view, the session or a display
- * keeps a `show…`, `hide…`, `draw…`, `display…` or `disable…` name. A part
+ * keeps a `show…`, `hide…`, `draw…`, `display…`, `disable…`, `…Visible` or
+ * `…Hidden` name. A part
  * turns off through `show` on an object named for it (ADR-238, ADR-306), so an
  * entry here says what the setting is instead of a part.
  */

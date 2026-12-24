@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1222)
+# model members with no description (1221)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -213,7 +213,6 @@ BaseSessionModel.DialogProps
 BaseSessionModel.adminMode
 BaseSessionModel.assemblies
 BaseSessionModel.configuration
-BaseSessionModel.highlightsVisible
 BaseSessionModel.jbrowse
 BaseSessionModel.name
 BaseSessionModel.queueDialog
