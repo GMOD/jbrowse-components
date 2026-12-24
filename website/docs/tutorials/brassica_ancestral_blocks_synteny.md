@@ -9,12 +9,14 @@ tutorial_category: Synteny & comparative genomics
 tutorial_subcategory: Ortholog tables
 ---
 
-A list of matching genes, one pair per line, is enough to compare two genomes,
-wherever it came from: a paper's supplement, a reciprocal best BLAST search or a
-database download. Any extra column, such as a gene family or a score, can color
-the picture. We take gene pairs between _Arabidopsis thaliana_ and _Brassica
-rapa_ (turnip, Chinese cabbage), add the ancestral block each gene belongs to
-from a published table, and follow block U to its three copies in _B. rapa_.
+A list of matching genes, one pair per line, is enough to compare two genomes.
+It can come from a paper's supplement, a reciprocal best BLAST search or a
+database download, and an extra column, such as a gene family or a score, can
+color the picture.
+
+We pair the genes of _Arabidopsis thaliana_ and _Brassica rapa_ (turnip, Chinese
+cabbage), color each by its ancestral block, and follow block U to its three
+copies in _B. rapa_.
 
 <Figure caption="Arabidopsis (x) against B. rapa (y), one point per gene pair. Pairs in ancestral block U are green, and the boxes mark its three long copies." src="/img/brassica_ack/dotplot.png" />
 
@@ -40,27 +42,22 @@ conda install -c bioconda -c conda-forge samtools
 
 ## The data
 
-The Arabidopsis (TAIR10.1) and _B. rapa_ (Chiifu v3.01) RefSeq assemblies and
-annotations, and the block of each Arabidopsis gene from Additional file 1 of
-[Kim et al. 2014](https://doi.org/10.1186/1471-2164-15-606) (CC BY 4.0).
+- **To follow the clicks**, open
+  [our hosted copy in JBrowse](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/brassica_ack/config.json).
+- **To run the commands**, use a table of your own.
+- **To remake our copy**, run the [build script](#reproduce-it-end-to-end),
+  which starts from these files:
 
-The figures and sessions read a hosted copy, so you need no files to follow
-them. To follow the click paths, open
-[our config in JBrowse](https://jbrowse.org/code/jb2/main/?config=https://jbrowse.org/demos/brassica_ack/config.json).
-The commands run on a table of your own, and the
-[build script](#reproduce-it-end-to-end) makes ours from these.
-
-| What it is                                          | File                                                                                                                                                     |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arabidopsis                                         | [GCF_000001735.4_TAIR10.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/)                                          |
-| B. rapa                                             | [GCF_000309985.3_CAAS_Brap_v3.01/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.3_CAAS_Brap_v3.01/)                            |
-| The block of each Arabidopsis gene, from Kim et al. | [12864_2014_6302_MOESM1_ESM.xlsx](https://static-content.springer.com/esm/art%3A10.1186%2F1471-2164-15-606/MediaObjects/12864_2014_6302_MOESM1_ESM.xlsx) |
+| What it is                                                                                                                       | File                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arabidopsis (TAIR10.1), RefSeq                                                                                                   | [GCF_000001735.4_TAIR10.1/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/)                                          |
+| _B. rapa_ (Chiifu v3.01), RefSeq                                                                                                 | [GCF_000309985.3_CAAS_Brap_v3.01/](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/309/985/GCF_000309985.3_CAAS_Brap_v3.01/)                            |
+| The block of each Arabidopsis gene, Additional file 1 of [Kim et al. 2014](https://doi.org/10.1186/1471-2164-15-606) (CC BY 4.0) | [12864_2014_6302_MOESM1_ESM.xlsx](https://static-content.springer.com/esm/art%3A10.1186%2F1471-2164-15-606/MediaObjects/12864_2014_6302_MOESM1_ESM.xlsx) |
 
 ## Check the table: one gene id per cell
 
 The table is tab-separated, with one column of gene ids per genome and no
-header. Each cell holds one id, so a cell that lists several genes becomes
-several rows:
+header. This splits a cell that lists several genes into one row per gene:
 
 ```bash
 awk -F'\t' -v OFS='\t' '{
@@ -69,14 +66,15 @@ awk -F'\t' -v OFS='\t' '{
 }' table.tsv > pairs.tsv
 ```
 
-A gene may appear on as many rows as it has partners. A table of three or more
-genomes has a column for each, with `.` where a genome has no match.
+- A gene may appear on as many rows as it has partners.
+- The commands here keep two gene columns. A table of three or more genomes has
+  a column for each, with `.` where a genome has no match.
 
 ## Write a BED of gene positions for each genome
 
-The table holds no coordinates, so JBrowse looks each gene up by its id in the
-fourth column of a BED. This writes one from an unzipped GFF3. Run it for each
-genome, with the `key` that holds that genome's ids:
+JBrowse finds each gene's position by its id, in the fourth column of a BED.
+This writes one from an unzipped GFF3. Run it for each genome, with the `key`
+that holds that genome's ids:
 
 ```bash
 # key: the GFF3 attribute that holds the ids your table uses, such as ID, Name,
@@ -93,35 +91,37 @@ NC_003070.9	3630	5899	AT1G01010	0	+
 NC_003070.9	6787	9130	AT1G01020	0	-
 ```
 
-If your table names transcripts, change `gene` to `mRNA`. Ours names them by the
-GFF3's `ID`, such as `rna-NM_100868.3`, so its `key` is `ID`. Then count the
-rows whose first gene is missing from its BED, and do the same for the second
-column with the other genome's:
+If your table names transcripts, change `gene` to `mRNA`. Ours has the GFF3's
+`ID`, such as `rna-NM_100868.3`, so its `key` is `ID`.
+
+Count the rows whose first gene is missing from its BED, then do the same for
+the second column with the other genome's:
 
 ```bash
 awk -F'\t' 'NR == FNR {seen[$4]; next} !($1 in seen)' genomeA.bed pairs.tsv | wc -l
 ```
 
-JBrowse leaves out a row it cannot place, so a large count means that `key` is
-the wrong attribute, or that the ids differ by a version or isoform suffix such
-as `.1`.
+JBrowse leaves out a row it cannot place. A large count means one of:
+
+- `key` is the wrong attribute
+- the ids differ by a version or isoform suffix such as `.1`
 
 ## Add a column to color by
 
-A second table can give each gene a group, such as its family, its cluster or,
-as here, its ancestral block. The relatives of Arabidopsis share 24 blocks of
-genes, named A to X, that descend from the chromosomes of a common ancestor
-([Schranz et al. 2006](https://doi.org/10.1016/j.tplants.2006.09.002)). A third
-column can fix each group's color. The ids have to be the ones in the first
-column of `pairs.tsv`:
+A second table, `groups.tsv`, gives each gene a group, such as its family or, as
+here, its ancestral block. The relatives of Arabidopsis share 24 blocks of
+genes, named A to X, from the chromosomes of a common ancestor
+([Schranz et al. 2006](https://doi.org/10.1016/j.tplants.2006.09.002)).
+
+Its ids have to be the ones in the first column of `pairs.tsv`. A third column
+can fix each group's color:
 
 ```text
 AT1G01010	A	#4e79a7
 AT1G01020	A	#4e79a7
 ```
 
-This adds the group and its color to every pair by the first gene's id, with `.`
-where the gene has none:
+This adds the group and color to every pair, or `.` where the gene has none:
 
 ```bash
 awk -F'\t' -v OFS='\t' 'NR == FNR {group[$1] = $2 OFS $3; next}
@@ -146,11 +146,13 @@ The FASTA's sequence names have to be the ones in the BED:
 
 Our two assemblies come from their hubs on
 [genomes.jbrowse.org](https://genomes.jbrowse.org), which name them by
-accession. In the track, `genomeColumns` names each gene column's genome and BED
-in the table's order, and `attributeColumns` names the columns after them. For
-your own table, put `pairs.blocks.gz`, `genomeA.bed.gz` and `genomeB.bed.gz` in
-place of our files. JBrowse paints each group in the CSS color that a column
-named `color` holds:
+accession. In the track:
+
+- `uri` and each `bedLocation` are our files; put your `pairs.blocks.gz`,
+  `genomeA.bed.gz` and `genomeB.bed.gz` there
+- `genomeColumns` names each gene column's genome and BED, in the table's order
+- `attributeColumns` names the columns after them, and one named `color` holds
+  each group's CSS color
 
 ```json addtrack
 {
@@ -181,8 +183,7 @@ horizontal axis, and click **Launch**. On the palette button:
 - pick **ack_block** under **Color by value**
 - tick **Hide unlabelled rows** to drop the pairs with no block
 
-Twenty-odd colors are too many to follow, so the session below colors block U
-alone, by naming it in the scale's `domain`:
+The session below colors block U alone, by naming it in the scale's `domain`:
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
@@ -236,21 +237,21 @@ Block U is the second half of Arabidopsis chromosome 4. It has a long run on
 each of chrA01, chrA03 and chrA08, because the ancestor of _B. rapa_ tripled its
 whole genome
 ([Brassica rapa Genome Sequencing Project Consortium 2011](https://doi.org/10.1038/ng.919)).
-The short runs on other chromosomes are left from older duplications.
+The short runs are left from older duplications.
 
 ## Stack one chromosome over its three copies
 
 Open **Add → Linear synteny view** and click **Launch**, which puts Arabidopsis
 above _B. rapa_. Then:
 
-- type `chr4` in the Arabidopsis row's location box, and `chrA01 chrA03 chrA08`
-  in the _B. rapa_ row's
-- choose **Re-order chromosomes...** in the header's ⋮ menu and click **Start**,
-  which orders and turns the _B. rapa_ chromosomes to follow chr4
-- on the palette button, pick **ack_block** under **Color by value**, then tick
-  **Hide unlabelled rows**
-- untick **Off-screen mates** on the sliders button, which otherwise marks every
-  pair whose other gene is on a chromosome out of view
+1. Type `chr4` in the Arabidopsis location box, and `chrA01 chrA03 chrA08` in
+   the _B. rapa_ one.
+2. Choose **Re-order chromosomes...** in the header's ⋮ menu and click
+   **Start**, which orders and turns the _B. rapa_ chromosomes to follow chr4.
+3. On the palette button, pick **ack_block** under **Color by value**, then tick
+   **Hide unlabelled rows**.
+4. On the sliders button, untick **Off-screen mates**, the marks for pairs whose
+   other gene is on a chromosome out of view.
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
@@ -288,12 +289,14 @@ above _B. rapa_. Then:
 ## Draw the copies as lanes
 
 Blocks T and U meet near 9.2 Mb on Arabidopsis chromosome 4. To see whether each
-copy kept that join, open Arabidopsis in a linear genome view at
-`chr4:8,700,000-9,800,000`, turn on the track, and pick **Display types →
-Multi-way synteny display** in its track menu. JBrowse draws a lane for each _B.
-rapa_ chromosome that has a copy of the window. In the track menu, open **Color
-by → Color by value** and pick **ack_block**, then tick **Hide unlabelled rows**
-under **Color by**:
+copy kept that join:
+
+1. Open Arabidopsis in a linear genome view at `chr4:8,700,000-9,800,000` and
+   turn on the track.
+2. In its track menu, pick **Display types → Multi-way synteny display**, which
+   draws a lane for each _B. rapa_ chromosome with a copy of the window.
+3. In the same menu, open **Color by → Color by value** and pick **ack_block**.
+4. Tick **Hide unlabelled rows** under **Color by**.
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {
@@ -328,9 +331,9 @@ All three copies have T running into U, as
 
 ## Make the gene pairs, if you have none
 
-- [](/docs/tutorials/mcscan_synteny_grape_peach) pairs the genes of two or more
-  genomes with jcvi MCScan, which is how we made ours. Its `.anchors` file is a
-  pair table once the `###` lines and the score column are removed.
+- [](/docs/tutorials/mcscan_synteny_grape_peach) pairs genes with jcvi MCScan,
+  as we did. Its `.anchors` file is a pair table once you remove the `###` lines
+  and the score column.
 - [Reciprocal best BLAST hits](/docs/config_guides/synteny_track#from-reciprocal-best-blast-hits)
   give one partner per gene.
 - [Gene symbols](/docs/config_guides/synteny_track#from-gene-symbols) pair two
@@ -362,12 +365,12 @@ pip install jcvi
 
 It works in four steps:
 
-- Download both RefSeq genomes and annotations, dropping organelle genes, some
-  of which gffread rejects.
+- Download both RefSeq genomes and annotations, and drop the organelle genes,
+  some of which gffread rejects.
 - Write a BED and a CDS file per genome, and pair the genes with jcvi.
-- Read the block of each Arabidopsis gene from Kim et al.'s Additional file 1,
-  and add it and its color to each gene pair.
-- Write the config with the assemblies, gene tracks and the gene-pair track.
+- Add each Arabidopsis gene's block, from Kim et al.'s Additional file 1, and
+  its color to the pairs.
+- Write the config with the assemblies, gene tracks and gene-pair track.
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_brassica_ack_synteny.sh
