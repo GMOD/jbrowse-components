@@ -193,6 +193,58 @@ test.each(['at build', 'later'])(
   },
 )
 
+test('the later of two overlapping updates decides which tracks are open', async () => {
+  class SlowFirstTrack extends Plugin {
+    name = 'SlowFirstTrack'
+    install(pluginManager: PluginManager) {
+      extendViewType(pluginManager, 'LinearGenomeView', stateModel =>
+        stateModel.actions(self => {
+          const launchTrack = self.launchTrack
+          return {
+            async launchTrack(trackId: string) {
+              if (trackId === 't1') {
+                await new Promise(resolve => setTimeout(resolve, 50))
+              }
+              return launchTrack(trackId)
+            },
+          }
+        }),
+      )
+    }
+  }
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+    plugins: [SlowFirstTrack],
+  })
+  const { session } = await controller.whenReady()
+
+  const first = controller.update({ tracks: [featureTrack('t1')] })
+  await new Promise(resolve => setTimeout(resolve, 0))
+  const second = controller.update({ tracks: [featureTrack('t2')] })
+  await Promise.all([first, second])
+
+  expect(shownIds(session.view)).toEqual(['t2'])
+  controller.destroy()
+})
+
+test('an update that fails rejects for its caller and leaves the next to run', async () => {
+  const controller = createLinearGenomeView(document.createElement('div'), {
+    assembly,
+  })
+  const { session } = await controller.whenReady()
+
+  const refused = controller
+    .update({ tracks: ['misspelledTrackId'] })
+    .catch((e: unknown) => `${e}`)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  const next = controller.update({ tracks: [featureTrack('t1')] })
+  expect(await refused).toMatch(/track type/)
+  await next
+
+  expect(shownIds(session.view)).toEqual(['t1'])
+  controller.destroy()
+})
+
 // A field the host leaves out of an update is left alone. Without this a host
 // that only knows where it wants to look — the common case for a location
 // callback wired to a search box — would close every track by saying nothing

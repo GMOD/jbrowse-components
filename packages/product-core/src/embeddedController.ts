@@ -151,6 +151,8 @@ export function createEmbeddedController<
   const ready = build()
   ready.catch(onError)
 
+  let applied: Promise<unknown> = Promise.resolve()
+
   async function apply(stated: State) {
     const viewState = current
     if (!viewState) {
@@ -175,8 +177,9 @@ export function createEmbeddedController<
         localFiles = mergeLocalFiles(localFiles, stated.localFiles)
       }
       wanted = restate(wanted, stated)
-      await ready
-      await apply(stated)
+      const applying = applied.then(() => ready).then(() => apply(stated))
+      applied = applying.catch(() => {})
+      await applying
     },
     destroy() {
       destroyed = true
