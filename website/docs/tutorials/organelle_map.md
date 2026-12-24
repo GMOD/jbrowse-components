@@ -9,9 +9,9 @@ tutorial_category: Genes & annotation
 ---
 
 Plasmids, mitochondria and chloroplasts have circular genomes, usually drawn as
-a ring with the genes along it. We'll draw the human mitochondrion from its NCBI
-accession number. The same commands draw any small circular genome that NCBI
-annotates.
+a ring with the genes along it. We'll draw the human mitochondrion from one
+file, the GenBank record of its NCBI accession number. The same commands draw
+any small circular genome that NCBI annotates.
 
 <Figure src="/img/organelle_map/mito_ring.png" caption="The human mitochondrial genome as a ring, genes colored by type. The outer band is the forward strand and the inner band the reverse strand." />
 
@@ -20,129 +20,96 @@ annotates.
 - a JBrowse to open the sessions in ([Web](/docs/quickstart_web) or
   [Desktop](/docs/quickstart_desktop))
 - [Node.js](https://nodejs.org/), which the JBrowse CLI runs on
-- the [JBrowse CLI](/docs/cli), for `jbrowse add-assembly`, `jbrowse sort-gff`
-  and `jbrowse add-track`
-- samtools, for the FASTA index
-- htslib (`bgzip`, `tabix`), for the GFF3 index
+- the [JBrowse CLI](/docs/cli), for `jbrowse add-assembly` and
+  `jbrowse add-track`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL node,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install samtools tabix nodejs
+sudo apt install nodejs
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge samtools htslib nodejs
+conda install -c bioconda -c conda-forge nodejs
 # any platform
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL samtools,htslib,node,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL node,jbrowse-cli -->
 
 ## The data
 
 NC_012920.1 is the revised Cambridge Reference Sequence of the human
-mitochondrion (Andrews et al. 1999). The commands below fetch both files from
-NCBI.
+mitochondrion (Andrews et al. 1999). NCBI's GenBank record of it holds the
+sequence and its genes.
 
-| What it is             | File                                                                                                             |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| The sequence as FASTA  | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_012920.1&rettype=fasta) |
-| The annotation as GFF3 | [viewer.cgi](https://www.ncbi.nlm.nih.gov/sviewer/viewer.cgi?db=nuccore&report=gff3&id=NC_012920.1)              |
+| What it is                        | File                                                                                                                                |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| The sequence and its genes, 64 KB | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_012920.1&rettype=gbwithparts&retmode=text) |
 
-## Download the sequence and its genes
+## Download the genome
 
 Set the accession once, and change it here to fetch your own organelle or
-plasmid. Include the version (`.1`), which is part of the sequence's name in
-both files:
+plasmid. Include the version (`.1`), which is part of the sequence's name:
 
 ```bash
 ACC=NC_012920.1
 ```
 
-Download the sequence as FASTA:
+Download its GenBank record:
 
 ```bash
-curl -o genome.fa "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=$ACC&rettype=fasta"
+# gbwithparts keeps the sequence in a long record, which gb can leave out
+curl -o genome.gb "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=$ACC&rettype=gbwithparts&retmode=text"
 ```
 
-Download the annotation as GFF3:
+Check two lines in `genome.gb`: the `LOCUS` line, which says the sequence is
+circular, and the D-loop, the control region that crosses the origin:
 
 ```bash
-curl -o genes.gff3 "https://www.ncbi.nlm.nih.gov/sviewer/viewer.cgi?db=nuccore&report=gff3&id=$ACC"
-```
-
-Check two records in `genes.gff3`: the `region` that spans the whole sequence,
-marked `Is_circular=true`, and the D-loop, the control region that crosses the
-origin:
-
-```bash
-grep -e 'Is_circular=true' -e 'D_loop' genes.gff3 | cut -f 1-5
+grep -e '^LOCUS' -e 'D-loop' genome.gb
 ```
 
 ```text output
-NC_012920.1	RefSeq	region	1	16569
-NC_012920.1	RefSeq	D_loop	16024	17145
+LOCUS       NC_012920              16569 bp    DNA     circular PRI 03-APR-2023
+     D-loop          complement(join(16024..16569,1..576))
 ```
 
-The D-loop ends past the sequence's length, which is how GFF3 writes a feature
-that crosses the origin. JBrowse cuts the feature in two there, using the length
-in the `Is_circular=true` record, so keep that record in the file you load.
+GenBank writes a feature that crosses the origin as a `join` of the part before
+it and the part after. JBrowse draws the two as one feature, since the `LOCUS`
+line says the sequence is circular. If yours says `linear`, as an assembler's or
+Prokka's file can, list the sequence in the assembly's
+[`circularRefNames`](/docs/tutorials/prokka_genbank#load-the-genome-and-the-genes).
 
 ## Load the genome and the genes
 
-Index the sequence:
-
-<!-- from: scripts/build_organelle_map.sh -->
-
-```bash
-samtools faidx genome.fa
-```
-
-Load it as an assembly. The add-genome form has no field for `circularRefNames`
-or `geneticCodes`, so in JBrowse Desktop open the assembly from a
+`genome.gb` is the assembly. The add-genome form has no field for
+`geneticCodes`, so in JBrowse Desktop open the assembly from a
 [CLI-built config.json](/docs/user_guides/desktop#open-a-folder-the-jbrowse-cli-built):
 
 ```json addassembly
 {
   "name": "human_mito",
   "displayName": "Human mitochondrion (NC_012920.1)",
-  "uri": "genome.fa",
-  "circularRefNames": ["NC_012920.1"],
+  "uri": "genome.gb",
   "geneticCodes": { "NC_012920.1": 2 }
 }
 ```
 
-- `circularRefNames` closes the sequence into a ring with no gap at its origin.
 - `geneticCodes` sets the code for the reference sequence track's six frames,
   here table 2, vertebrate mitochondrial.
-- A gene's protein sequence uses the `transl_table` in NCBI's CDS records, which
-  is also 2 here.
+- A gene's protein sequence uses the `/transl_table` of its CDS in the file,
+  which is also 2 here.
 
-For your own accession, put your sequence's name in both settings and pick its
+For your own accession, put your sequence's name in `geneticCodes` and pick its
 [NCBI genetic code](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi)
 (11 for a plastid or a bacterial plasmid).
 
-Sort and compress the GFF3, then index it
-([general recipe](/docs/quickstart_web#gff3-and-gtf)):
-
-<!-- from: scripts/build_organelle_map.sh -->
-
-```bash
-jbrowse sort-gff genes.gff3 | bgzip > genes.gff.gz
-```
-
-<!-- from: scripts/build_organelle_map.sh -->
-
-```bash
-tabix -p gff genes.gff.gz
-```
-
-Load the genes as a track:
+`genome.gb` is also the gene track:
 
 - `facet` gives each strand a band.
-- `encoding.color` colors features by their GFF3 type.
-- `labels` takes the first attribute in the list that a record has. The D-loop
-  has no `gene`, `product` or `name`, so its label is its `gbkey`.
+- `encoding.color` colors features by their GenBank type.
+- `labels` takes the first attribute in the list that a feature has. The D-loop
+  has no `gene`, `product` or `name`, so its label is its type.
 
 ```json addtrack
 {
@@ -151,14 +118,14 @@ Load the genes as a track:
   "name": "NCBI genes",
   "assemblyNames": ["human_mito"],
   "adapter": {
-    "type": "Gff3TabixAdapter",
-    "uri": "genes.gff.gz"
+    "type": "GenbankAdapter",
+    "uri": "genome.gb"
   },
   "displayDefaults": {
     "labels": {
-      "name": "jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id",
+      "name": "jexl:feature.gene || feature.product || feature.name || feature.type",
       "subfeatures": {
-        "field": "jexl:feature.gene || feature.product || feature.name || feature.gbkey || feature.id"
+        "field": "jexl:feature.gene || feature.product || feature.name || feature.type"
       }
     },
     "facet": { "field": "strand" },
@@ -193,7 +160,8 @@ The track's menu, under **Tracks** in the circular view menu, also sets the
 facet and color:
 
 - **Strand** under **Group by** splits the ring into a section per strand
-- **Color by → Attribute...** with `type` colors each feature by its GFF3 type
+- **Color by → Attribute...** with `type` colors each feature by its GenBank
+  type
 
 The track's `height` sets how much of the circle's radius the track takes.
 
@@ -206,10 +174,9 @@ band.
 [`build_organelle_map.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_organelle_map.sh)
 runs every step above. It:
 
-- fetches the accession's FASTA and GFF3 from NCBI
-- indexes the sequence, and sorts and indexes the genes
-- writes a JBrowse with the circular assembly, the gene track and the circle as
-  its default session
+- fetches the accession's GenBank record from NCBI
+- writes a JBrowse with the record as the assembly and the gene track, and the
+  circle as its default session
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_organelle_map.sh
@@ -235,7 +202,7 @@ npx --yes serve chloroplast_build/jbrowse2
 ## External links
 
 - [NC_012920.1 at NCBI](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920.1)
-- [GFF3 specification](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md)
+- [The GenBank feature table](https://www.insdc.org/submitting-standards/feature-table/)
 
 ## Citations
 

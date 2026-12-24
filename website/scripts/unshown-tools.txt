@@ -10,4 +10,5 @@
 # their own data, and mark that fence `<!-- from: -->` so check-script-commands
 # holds it to the script. agent-docs/reference/WEBSITE_WRITING.md has the rules.
 brassica_ancestral_blocks_synteny: scripts/build_brassica_ack_synteny.sh
+organelle_map: scripts/build_organelle_map.sh
 protein_variants_met_exon14: scripts/build_metex14.sh

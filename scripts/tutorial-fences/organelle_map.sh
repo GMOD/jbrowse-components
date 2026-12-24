@@ -8,25 +8,24 @@ check_mito() {
   export ACC
   # NCBI can answer an error with status 200
   for try in 1 2 3 4; do
-    run_fence 'curl -o genome.fa'
-    run_fence 'curl -o genes.gff3'
-    if grep -c '^>' genome.fa && grep -c '^##gff-version 3' genes.gff3; then break; fi
+    run_fence 'curl -o genome.gb'
+    if grep -c '^LOCUS' genome.gb && grep -c '^ORIGIN' genome.gb; then break; fi
     sleep $((try * 10))
   done
   run_fence 'grep -e'
-  run_fence 'samtools faidx genome.fa'
-  [ "$(cut -f1,2 genome.fa.fai)" = $'NC_012920.1\t16569' ]
-  run_fence 'jbrowse sort-gff genes.gff3'
-  run_fence 'tabix -p gff genes.gff.gz'
-  # the pragma the page keeps, and the record JBrowse cuts the D-loop at the
-  # origin by
-  zcat genes.gff.gz | sed -n 1p | grep '^##gff-version 3'
-  tabix genes.gff.gz NC_012920.1 >rows
-  grep -c 'Is_circular=true' rows
   # the genome's 13 proteins, 22 tRNAs and 2 rRNAs, ND6 the one protein whose
   # gene is on the reverse strand
-  [ "$(cut -f3 rows | grep -cx CDS)" = 13 ]
-  [ "$(cut -f3 rows | grep -cx tRNA)" = 22 ]
-  [ "$(cut -f3 rows | grep -cx rRNA)" = 2 ]
-  [ "$(awk -F'\t' '$3 == "CDS" && $7 == "-"' rows | grep -oP '[;\t]gene=\K[^;]+')" = ND6 ]
+  [ "$(grep -c '^     CDS  ' genome.gb)" = 13 ]
+  [ "$(grep -c '^     tRNA  ' genome.gb)" = 22 ]
+  [ "$(grep -c '^     rRNA  ' genome.gb)" = 2 ]
+  [ "$(grep -A1 '^     CDS  *complement' genome.gb | grep -oP '/gene="\K[^"]+')" = ND6 ]
+  # every CDS names the code the page gives the assembly
+  [ "$(grep -c '/transl_table=2$' genome.gb)" = 13 ]
+
+  # the page's assembly and track, from the one file
+  jbrowse add-assembly genome.gb --name human_mito --load inPlace \
+    --config '{"geneticCodes":{"NC_012920.1":2}}'
+  jbrowse add-track genome.gb --trackId mito_genes --assemblyNames human_mito --load inPlace
+  grep -q GenbankSequenceAdapter config.json
+  grep -q GenbankAdapter config.json
 }
