@@ -147,12 +147,19 @@ export function indexPafRecords(records: PAFRecord[]) {
   ] as const
 }
 
-export function pafBufferParser(parseLine: (line: string) => PAFRecord) {
+export function pafBufferParser(
+  parseLine: (line: string) => PAFRecord | undefined,
+) {
   return (buffer: Uint8Array, opts?: BaseOptions) =>
     collectLines({ buffer, label: 'Processing alignments', parseLine, opts })
 }
 
-export const parsePafBuffer = pafBufferParser(parsePAFLine)
+const PAF_NO_HIT_TARGET = '*'
+
+export const parsePafBuffer = pafBufferParser(line => {
+  const record = parsePAFLine(line)
+  return record.tname === PAF_NO_HIT_TARGET ? undefined : record
+})
 
 /**
  * The whole setup of every in-memory pairwise adapter: download the file, hand

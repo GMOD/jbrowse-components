@@ -873,3 +873,11 @@ test('a pairwise PAF draws no such warning', async () => {
     expect(warnings).not.toMatch(/pairs/)
   })
 })
+
+test('a query minimap2 --paf-no-hit wrote as unmapped is left out', async () => {
+  await runInTmpDir(async () => {
+    const mapped = 'q1\t1000\t100\t200\t+\tt1\t2000\t300\t400\t95\t100\t60\n'
+    const unmapped = 'q2\t500\t0\t0\t*\t*\t0\t0\t0\t0\t0\t0\trl:i:0\n'
+    expect(await pifLines(unmapped + mapped)).toEqual(await pifLines(mapped))
+  })
+})

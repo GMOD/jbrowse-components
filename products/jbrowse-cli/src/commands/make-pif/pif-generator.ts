@@ -249,6 +249,8 @@ function pifRow(fields: (string | number | undefined)[]) {
   return `${fields.join('\t')}\n`
 }
 
+const PAF_NO_HIT_TARGET = '*'
+
 function processLine(
   rawLine: string,
   coarseGap: number | undefined,
@@ -263,6 +265,9 @@ function processLine(
   // truncated) would produce NaN coords, so skip it rather than emit garbage.
   if (parts.length < 12) {
     stats.skipped++
+    return ''
+  }
+  if (parts[5] === PAF_NO_HIT_TARGET) {
     return ''
   }
   stats.rows++
