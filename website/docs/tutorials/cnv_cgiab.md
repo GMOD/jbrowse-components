@@ -8,12 +8,12 @@ guide_category: Tutorials
 tutorial_category: Copy number
 ---
 
-A tumor gains and loses whole stretches of chromosome, and some of the changes
-cannot be seen in read depth alone. When one parental copy is lost and the other
-doubled, the depth is normal but every difference between the two copies is
-gone. We read depth and allele frequency together along chromosome 17 of the
-pancreatic tumor HG008-T, then at three genes often altered in pancreatic
-tumors.
+Read depth shows where a tumor gained or lost chromosome, but misses some
+changes. When one parental copy is lost and the other doubled, the depth is
+normal, but every difference between the two copies is gone.
+
+We read depth and allele frequency together on chromosome 17 of the pancreatic
+tumor HG008-T, then at three genes often altered in pancreatic tumors.
 
 <Figure caption="Chromosome 17 of HG008-T: copy ratio, read depth, B-allele frequency and the benchmark's copy number. A normal stretch has two copies and a B-allele frequency of 1/2." src="/img/sv_cgiab/cnv_chr17_loh.png" />
 
@@ -46,12 +46,14 @@ chmod +x ~/.local/bin/bedGraphToBigWig
 
 ## The data
 
-HG008-T is the tumor of the matched pair the Cancer Genome in a Bottle project
-([C-GIAB](https://www.nist.gov/programs-projects/cancer-genome-bottle))
-publishes. It has 35 chromosomes, down from 46, so most of its changes are
-losses ([Wagner et al. 2026](https://doi.org/10.64898/2026.05.01.722316)). The
-tracks below read copies on jbrowse.org. The table lists what the commands under
-[On your own files](#on-your-own-files) take, for this tumor.
+HG008-T is the tumor of a matched tumor-normal pair from the Cancer Genome in a
+Bottle project
+([C-GIAB](https://www.nist.gov/programs-projects/cancer-genome-bottle)). It has
+35 chromosomes, down from 46, so most of its changes are losses
+([Wagner et al. 2026](https://doi.org/10.64898/2026.05.01.722316)).
+
+The tracks below load from jbrowse.org. The commands under
+[On your own files](#on-your-own-files) start from these files:
 
 | What it is                                                    | File                                                                                                                                                                                                                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -63,7 +65,7 @@ tracks below read copies on jbrowse.org. The table lists what the commands under
 
 ## Load the benchmark, the copy ratio, the depth and the allele frequency
 
-All of the tracks are on C-GIAB's build of GRCh38:
+The tracks are on C-GIAB's build of GRCh38:
 
 ```json addassembly
 {
@@ -72,9 +74,8 @@ All of the tracks are on C-GIAB's build of GRCh38:
 }
 ```
 
-C-GIAB's draft benchmark gives each segment a copy number, in total and for each
-parental copy. `total_copy_number` sets the color, and the label shows both, as
-in `CN 2 (2|0)`:
+C-GIAB's draft benchmark gives each segment a total copy number, which sets the
+color, and one for each parental copy. The label shows both, as in `CN 2 (2|0)`:
 
 ```json addtrack
 {
@@ -115,13 +116,11 @@ in `CN 2 (2|0)`:
 }
 ```
 
-Every callset on this page uses the same colors: blue for a loss, red for a
-gain, grey for two copies.
+Every callset here is blue for a loss, red for a gain and grey for two copies.
 
-The copy ratio compares the tumor's depth with the normal's, in segments. The
-two samples are normalized to the same number of reads. This tumor has less DNA
-to spread them over, so its two-copy regions sit near 0.4 and not 0. `origin`
-moves the baseline of the bars there:
+The copy ratio compares the tumor's depth with the normal's, in segments, after
+normalizing both to the same number of reads. This tumor has less DNA to spread
+them over, so two copies sit near 0.4 and not 0. `origin` starts the bars there:
 
 ```json addtrack
 {
@@ -147,7 +146,7 @@ moves the baseline of the bars there:
 }
 ```
 
-The depth is the tumor's mean read depth in bins of 2 kb:
+The depth is the tumor's mean read depth in 2 kb bins:
 
 ```json addtrack
 {
@@ -189,21 +188,19 @@ allele, at each site where the normal has two different alleles:
 }
 ```
 
-At the scale of a chromosome a bigWig answers with summaries, which would paint
-a split band as a solid block. `data.resolution` asks for the values at each
-site.
+Zoomed out, a bigWig returns summaries, which would paint a split band as a
+solid block. `data.resolution` asks for the value at each site.
 
 ## Read loss and copy-neutral loss along chromosome 17
 
-Open chromosome 17 whole, `chr17:1-83,257,441`, as in the figure at the top of
-the page. The first 40 Mb and the rest differ in depth, and the BAF is split to
-0 and 1 along all of it:
+Open `chr17:1-83,257,441`, the view in the first figure. The BAF is split to 0
+and 1 along the whole chromosome, but the depth changes at 40 Mb:
 
-- up to 40 Mb, which includes _TP53_, the depth is half. One copy is gone
-- from 40 Mb on, the depth is back at two copies, but the BAF says they are the
-  same copy twice. This is copy-neutral loss of heterozygosity (LOH)
+- **Up to 40 Mb**, _TP53_ included, the depth is half: one copy is gone.
+- **From 40 Mb on**, the depth is that of two copies, but they are the same copy
+  twice. This is copy-neutral loss of heterozygosity (LOH).
 
-The combinations of depth and BAF give the state of any region:
+Depth and BAF together give the state of any region:
 
 | Depth  | BAF             | State                            |
 | ------ | --------------- | -------------------------------- |
@@ -213,9 +210,9 @@ The combinations of depth and BAF give the state of any region:
 | raised | 1/3 and 2/3     | one copy gained                  |
 | none   | no sites        | both copies lost                 |
 
-Where one parent's copy is gone, BAF bands that stop short of 0 and 1 usually
-mean that some of the cells are normal or lack the change. HG008-T is a cell
-line, so its bands are sharp.
+HG008-T is a cell line, so its bands are sharp. In a tumor sample, LOH bands
+that stop short of 0 and 1 usually mean that some cells are normal or lack the
+change.
 
 ## Read a gain at KRAS
 
@@ -234,26 +231,23 @@ Add the gene track the next figures use, and open `chr12:23,000,000-27,500,000`:
 <Figure caption="A gain over KRAS: the copy ratio and the depth step up over the same 2 Mb, and the BAF splits into two bands between 0 and 1." src="/img/sv_cgiab/driver_kras_gain.png" />
 
 _KRAS_ is the oncogene that drives most pancreatic tumors. The benchmark has
-`CN 3 (2|1)`: two copies from one parent and one from the other, which is why
-the bands are at 1/3 and 2/3.
+`CN 3 (2|1)`, so the bands are at 1/3 and 2/3.
 
 ## Follow the loss at SMAD4 to its breakpoint
 
 Open `chr18:21,500,000-80,373,285`:
 
-<Figure caption="The loss of 18q, SMAD4 included. Depth and copy ratio step down at 28.45 Mb and stay down to the end of the arm, and the BAF splits at the same place." src="/img/sv_cgiab/driver_smad4_loh.png" />
+<Figure caption="The loss of 18q, SMAD4 included. Depth and copy ratio step down at 28.45 Mb, where the BAF splits, and stay down to the end of the arm." src="/img/sv_cgiab/driver_smad4_loh.png" />
 
-A copy-number change starts at a break in the chromosome. This one starts at
-28,449,940, and what it removed is one parent's copy of the rest of the arm. The
-copy that is left is broken too, 31 kb further on, where it exchanged arms with
-chrX. That exchange moved sequence without losing it, so the depth does not
-change there. [](/docs/tutorials/sv_visualization_cgiab) checks it in the reads.
+The loss starts at 28,449,940 and takes one parent's copy of the rest of the
+arm. The remaining copy is broken 31 kb further on, where it exchanged arms with
+chrX. Only about 1 kb was lost there, too little to see in the depth at this
+scale. [](/docs/tutorials/sv_visualization_cgiab) checks it in the reads.
 
 ## Compare four callsets at CDKN2A
 
-Callers divide the genome into segments in different ways, so a short deletion
-can be in one callset and missing from the next. Three more groups published
-copy number for this tumor, from different reads and in different units:
+A short deletion can be in one callset and missing from the next. Three more
+groups published copy number for this tumor:
 
 | Callset                                               | Called from                   | Each segment has                     |
 | ----------------------------------------------------- | ----------------------------- | ------------------------------------ |
@@ -290,12 +284,11 @@ copy number for this tumor, from different reads and in different units:
 }
 ```
 
-NYGC's own `type` column says `DUP` for every segment above 0, which in this
-tumor includes the two-copy ones, so the color comes from the ratio and its cuts
-sit either side of 0.4.
+NYGC's `type` column says `DUP` for every segment above 0, two-copy ones
+included. The color comes from the ratio, with cuts on either side of 0.4.
 
-DRAGEN's record IDs hold the class (`DRAGEN:CNLOH:chr9:22631070-22939213`), so
-the label and the color both read it from there:
+DRAGEN's record IDs contain the class (`DRAGEN:CNLOH:chr9:22631070-22939213`),
+which sets both the label and the color:
 
 ```json addtrack
 {
@@ -332,8 +325,8 @@ the label and the color both read it from there:
 }
 ```
 
-Wakhan's file has a row per parental copy, so `rows` gives each one a row of its
-own:
+Wakhan's file lists each parental copy separately, and `rows` draws one row for
+each:
 
 ```json addtrack
 {
@@ -374,7 +367,7 @@ own:
 }
 ```
 
-The reads show which callset is right:
+Load the tumor and normal reads to check the calls:
 
 ```json addtrack
 {
@@ -395,21 +388,26 @@ The reads show which callset is right:
 }
 ```
 
-Turn off the copy ratio, depth and allele frequency tracks, which leave no room
-for reads, and open `chr9:21,930,000-21,990,000`. The figure's gene track is the
-hosted demo's **NCBI RefSeq genes (hg38)**; the MANE track also has _CDKN2A_.
+1. Turn off the copy ratio, depth and allele frequency tracks, which leave no
+   room for reads.
+2. For genes, keep the MANE track, or use the hosted demo's **NCBI RefSeq genes
+   (hg38)** as in the figure.
+3. Open `chr9:21,930,000-21,990,000`.
 
 <Figure caption="Four callsets over CDKN2A, then the tumor and normal reads. The benchmark and NYGC end a segment at each side of the gap in the tumor's reads." src="/img/sv_cgiab/driver_cdkn2a_deletion.png" />
 
 The tumor has no reads over 20 kb that includes two of _CDKN2A_'s three exons,
-so both copies are gone. The benchmark and NYGC call it. DRAGEN and Wakhan each
-run one long segment straight over it. Wakhan also gives the copy that remains a
-count of two, in pale red, where the reads on both sides of the gap are at the
-depth of one copy, as the benchmark has it.
+so both copies are gone.
+
+- **The benchmark and NYGC** call the deletion.
+- **DRAGEN and Wakhan** run one long segment straight over it.
+- **Wakhan** also gives the remaining copy a count of two, in pale red, where
+  the reads beside the gap are at the depth of one copy.
 
 ## On your own files
 
-The depth track is HiFiCNV's output, from a tumor's long reads:
+The depth track is HiFiCNV's output from a tumor's long reads, an indexed BAM or
+CRAM:
 
 <!-- from: scripts/build_sv_visualization_cgiab.sh -->
 
@@ -449,13 +447,15 @@ bcftools mpileup -I -f GRCh38.fa -T hets.vcf.gz -a AD -q 1 -Q 0 HG008-T.cram |
 bedGraphToBigWig baf.bedgraph GRCh38.chrom.sizes HG008-T_baf.bcftools.bw
 ```
 
-To draw the depth of any BAM without a copy-number caller, make a coverage
-bigWig with deepTools' `bamCoverage`, as [](/docs/tutorials/scrna_pseudobulk)
-does, and load it with the depth track's config.
+Other inputs:
 
-With short reads, take the depth from your copy-number caller, and use the same
-BAF commands with `-Q 20` in place of `-Q 0`. BIC-seq2's segments become a
-bedGraph with one command:
+- **No copy-number caller:** make a coverage bigWig with deepTools'
+  `bamCoverage`, as in [](/docs/tutorials/scrna_pseudobulk), and load it with
+  the depth track's config.
+- **Short reads:** take the depth from your copy-number caller, and use `-Q 20`
+  in place of `-Q 0` in the BAF commands.
+
+One command turns BIC-seq2's segments into a bedGraph:
 
 <!-- from: scripts/build_sv_visualization_cgiab.sh -->
 
@@ -465,14 +465,14 @@ awk 'NR>1 {printf "%s\t%d\t%d\t%.4f\n", $1, $2-1, $3, $9}' \
   HG008-T--HG008-N.bicseq2.txt > HG008-T_bicseq2_log2ratio.bedgraph
 ```
 
-The baseline of that track is a property of the sample. To find it, read the
-copy ratio over a region whose BAF is one band at 1/2, and set `origin` to that.
+The baseline differs between samples. Set `origin` to the copy ratio of a region
+whose BAF is one band at 1/2.
 
 ## Reproduce it end to end
 
 [`build_sv_visualization_cgiab.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_sv_visualization_cgiab.sh)
-builds the depth and BAF tracks above. It downloads over 200 GB of reads and
-needs about 1.5 TB of disk. The script:
+builds the depth and BAF tracks above. It downloads over 200 GB and needs about
+1.5 TB of disk. The script:
 
 - fetches C-GIAB's GRCh38, the reads and the published calls
 - runs the commands above, and aligns the tumor assembly to GRCh38
