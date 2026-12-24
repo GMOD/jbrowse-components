@@ -1,5 +1,6 @@
 import { IntervalTree } from './IntervalTree.ts'
 import { createProgressReporter } from './progress.ts'
+import { shorten2 } from './stringUtils.ts'
 
 import type { StatusCallback } from './progress.ts'
 
@@ -41,7 +42,7 @@ export function isBareHeader(line: string, startColumn: number) {
  * a GFF3's `###` after every gene is not in it. `skipUcscDirectives` drops
  * BED's `track` and `browser` lines, which are neither header nor data. Given
  * a `startColumn`, a bare row of column names ahead of the data joins the
- * header, as `tabix -S 1` has it.
+ * header, as `tabix -S 1` has it. Throws on data lines none of which has a tab.
  */
 export function groupLinesByRef(
   buffer: Uint8Array,
@@ -59,6 +60,7 @@ export function groupLinesByRef(
   const headerLines: string[] = []
   const linesByRef = refNameRecord<string[]>()
   let inHeader = true
+  const untabbedLines: string[] = []
   parseLineByLine(
     buffer,
     line => {
@@ -73,7 +75,11 @@ export function groupLinesByRef(
         // a feature line; keying it by its own text would publish it through
         // getRefNames as a phantom refName
         const tab = line.indexOf('\t')
-        if (tab !== -1) {
+        if (tab === -1) {
+          if (untabbedLines.length === 0) {
+            untabbedLines.push(line)
+          }
+        } else {
           const refName =
             refColumn === 0
               ? line.slice(0, tab)
@@ -96,6 +102,12 @@ export function groupLinesByRef(
     },
     statusCallback,
   )
+  const [untabbedLine] = untabbedLines
+  if (untabbedLine !== undefined && Object.keys(linesByRef).length === 0) {
+    throw new Error(
+      `This file must be tab-separated, and no data line in it has a tab. The first reads "${shorten2(untabbedLine)}"`,
+    )
+  }
   return { headerLines, linesByRef }
 }
 

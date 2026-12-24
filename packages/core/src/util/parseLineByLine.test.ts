@@ -342,6 +342,19 @@ describe('groupLinesByRef', () => {
     expect(Object.keys(linesByRef)).toEqual(['track1', 'browser_2'])
   })
 
+  it('throws on data lines with no tab in any of them', () => {
+    expect(() => group('#x\nchr1 100 200\nchr1 300 400\n')).toThrow(
+      'This file must be tab-separated, and no data line in it has a tab. The first reads "chr1 100 200"',
+    )
+  })
+
+  it.each(['', '#chrom start end\n', '##gff-version 3\n>ctgA\nACGT\n'])(
+    'loads %j, which has no data lines, as empty',
+    content => {
+      expect(group(content).linesByRef).toEqual({})
+    },
+  )
+
   it('takes only the first data line as a header with no #', () => {
     const { headerLines, linesByRef } = groupLinesByRef(
       new TextEncoder().encode(
