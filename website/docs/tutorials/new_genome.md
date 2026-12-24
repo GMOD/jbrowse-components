@@ -227,8 +227,8 @@ retrotransposons in the broad middle around the centromere, as in _Arabidopsis_.
 A long stretch with almost none of either is worth a look in a new assembly, and
 the last 8 Mb of `chr3` is one. Go to `chr3:28,000,000-28,060,000`, tick
 **Repeats** and click a repeat: its `repClass` is `rRNA`, because the stretch is
-an array of ribosomal RNA genes. The satellite array of a centromere looks the
-same in the two density tracks.
+an array of ribosomal RNA genes. A satellite array can leave a gap too, as at
+`chr6:9,400,000-9,600,000`, where RepeatMasker's class is `Unknown`.
 
 ## Compare with a second annotation
 
@@ -278,7 +278,6 @@ genes only if `b.gff3` has genes in it. Look at the reads before splitting a
 model:
 
 - **Reads on both genes and none joining them**, as here, suggest two genes.
-  About two in five of the lines for this genome are like that.
 - **Too few reads on either gene** says nothing about the join.
 - **Copies of one gene family, and genes that overlap,** are listed too, and may
   be right as they are.
