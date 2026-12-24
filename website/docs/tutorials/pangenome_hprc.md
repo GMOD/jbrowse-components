@@ -10,17 +10,12 @@ tutorial_subcategory: HPRC release 2
 ---
 
 People differ by whole genes: one chromosome has two copies where another has
-one, or has a gene the reference genome lacks. Reads aligned to GRCh38 show such
-a difference as a change in depth. The Human Pangenome Reference Consortium
-(HPRC) has assembled both haplotypes of more than 200 people, so we can put the
-sequences side by side and read off which genes each person has. Below are the
+one, or has a gene the reference genome lacks. The Human Pangenome Reference
+Consortium (HPRC) has assembled both haplotypes of more than 200 people, so we
+can align the sequences and see which genes each person has. Below are the
 α-globin genes, at `chr16:165,472-185,496` of GRCh38.
 
 <Figure caption="The α-globin genes on GRCh38 and on three people's haplotypes, which have one, two and three copies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/hprc_rows_hba.png" />
-
-We read this picture first, then a deletion, a gene GRCh38 lacks, an inversion
-and a large array. We then count who has the deletion, and draw a gene of your
-choice.
 
 ## Prerequisites
 
@@ -43,9 +38,9 @@ conda install -c bioconda -c conda-forge samtools minimap2 python
 
 ## The data
 
-[HPRC release 2](https://doi.org/10.64898/2026.07.21.739710). You don't need
-these files to follow the page. The script for your own gene reads the stretch
-it needs out of each assembly, so no whole genome is downloaded.
+[HPRC release 2](https://doi.org/10.64898/2026.07.21.739710). The page needs no
+download: the script for your own gene fetches the stretch it needs from each
+assembly.
 
 | What it is                                         | File                                                                                                                                                                     |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -55,51 +50,57 @@ it needs out of each assembly, so no whole genome is downloaded.
 ## Read the rows at the α-globin genes {#read-the-rows}
 
 Click **Open or rebuild this view** under the figure above, then **Open in
-JBrowse Web**. It shows the track **HBA1 and HBA2, one haplotype per row**.
-GRCh38 is the top row, and each row below it is one haplotype, the sequence of
-one of a person's two chromosomes. `HG00642.2` is the second haplotype of person
-HG00642. All rows start at the same gene and share one scale.
+JBrowse Web**. The track is **HBA1 and HBA2, one haplotype per row**.
 
+- **The rows** are GRCh38, then one haplotype each, all on one scale. A
+  haplotype is the sequence of one of a person's two chromosomes: `HG00642.2` is
+  the second haplotype of HG00642.
 - **A ribbon** joins sequence that aligns between a row and the row below it.
 - **White space between ribbons** is sequence that one of the two rows lacks, or
   has somewhere else.
-- **The genes** are found by aligning GRCh38's transcripts to each haplotype's
-  sequence, so a second copy is drawn as a second gene.
+- **The genes** are found by aligning GRCh38's transcripts to each haplotype, so
+  a second copy is drawn as a second gene.
 
-The first gap opens on GRCh38's side of the ribbons and closes to a point on
-HG00642.2: that haplotype lacks 3.8 kb, and one α-globin gene is left where
-GRCh38 has two. This is the −α3.7 deletion, a crossover between the two genes
-(Embury et al. 1980), and what remains is labelled _HBA1_ because it matches
-_HBA1_ best. The last gap opens the other way, toward HG00735.1, which has 3.8
-kb that the row above lacks and three α-globin genes. Click a gene for its
-position in that person's assembly.
+The first and last gaps are each 3.8 kb:
+
+- **HG00642.2 has one α-globin gene.** The gap opens on GRCh38's side. This is
+  the −α3.7 deletion, a crossover between the two genes (Embury et al. 1980).
+  The remaining gene is labelled _HBA1_, its best match.
+- **HG00735.1 has three.** The gap opens on its side, over sequence that the row
+  above lacks.
+
+Click a gene for its position in that person's assembly.
 
 ## Find deletions at CFHR3 and CFHR1 {#cfhr}
 
-_CFHR1_ to _CFHR5_ sit in a row beside complement factor H, _CFH_. A haplotype
-without _CFHR3_ and _CFHR1_ goes with a lower risk of age-related macular
-degeneration (Hughes et al. 2006), and 14 of 16 patients with atypical hemolytic
-uremic syndrome and antibodies to factor H had neither gene's protein (Józsi et
-al. 2008).
+_CFHR1_ to _CFHR5_ sit beside _CFH_, the gene for complement factor H. The
+deletion of _CFHR3_ and _CFHR1_ goes with:
 
-Open the track selector with the button at the top left of the view. Untick the
-α-globin track, tick **CFHR3 and CFHR1, one haplotype per row**, and type
-`chr1:196,735,504-197,144,066` in the location box. Swap tracks this way at each
-step below, because a track draws nothing away from its own genes.
+- a lower risk of age-related macular degeneration (Hughes et al. 2006)
+- antibodies to factor H in atypical hemolytic uremic syndrome: 14 of 16
+  patients with them had neither gene's protein (Józsi et al. 2008)
+
+Each step from here has its own track, which is blank away from its genes. To
+swap tracks:
+
+1. Open the track selector with the button at the top left of the view.
+2. Untick the α-globin track and tick **CFHR3 and CFHR1, one haplotype per
+   row**.
+3. Type `chr1:196,735,504-197,144,066` in the location box.
 
 <Figure caption="The CFHR genes on GRCh38 and four haplotypes. Ribbons close over genes the lower row lacks and open over genes the upper row lacks." src="/img/pangenome/hprc_rows_cfhr.png" />
 
-NA19700.1 has that deletion: the ribbons above it close over _CFHR3_ and
-_CFHR1_. HG03195.1 has a different one, of _CFHR1_ and _CFHR4_. HG01934.1 has
-two copies of each of those genes, and the gap above it holds all four, because
-HG03195.1 has neither gene.
+- **NA19700.1** has that deletion: the ribbons above it close over _CFHR3_ and
+  _CFHR1_.
+- **HG03195.1** has a different one, of _CFHR1_ and _CFHR4_.
+- **HG01934.1** has two copies each of _CFHR1_ and _CFHR4_. The gap above it
+  holds all four, because HG03195.1 has neither gene.
 
 ## Find a gene GRCh38 lacks at GSTT1 {#gstt1}
 
-A reference is one version of each locus, and at _GSTT1_ GRCh38's chromosome 22
-has the common deletion. A read from the gene therefore has no place on that
-chromosome to align. Tick **GSTT1, one haplotype per row** at
-`chr22:23,973,439-24,105,552`.
+GRCh38's chromosome 22 has the common deletion of _GSTT1_, so a read from the
+gene has no place on that chromosome to align. Tick **GSTT1, one haplotype per
+row** at `chr22:23,973,439-24,105,552`.
 
 <Figure caption="GSTT1 on GRCh38, which lacks it, on a haplotype that has it, and on another that lacks it." src="/img/pangenome/hprc_rows_gstt.png" />
 
@@ -109,16 +110,15 @@ the same 54 kb deletion as GRCh38, which Sprenger et al. (2000) mapped.
 ## Find an inversion at FLNA and EMD {#inversions}
 
 An inversion loses no sequence, so read depth does not change. The rows show it
-as a blue ribbon that crosses itself, because the row below has the stretch the
-other way round. Tick **FLNA and EMD, one haplotype per row** at
-`chrX:154,321,350-154,405,883`.
+as a blue ribbon that crosses itself. Tick **FLNA and EMD, one haplotype per
+row** at `chrX:154,321,350-154,405,883`.
 
 <Figure caption="FLNA and EMD on GRCh38 and three haplotypes. Blue ribbons, which cross, join sequence that runs in opposite directions." src="/img/pangenome/hprc_rows_flna.png" />
 
 In HG00126.2 _EMD_ comes before _FLNA_, and both genes point the other way. The
-crossing ribbon is wider than the two genes because it takes in the inverted
-repeats on either side, whose recombination turns the stretch round (Small et
-al. 1997).
+crossing ribbon is wider than the two genes because it includes the inverted
+repeats on either side, whose recombination causes the inversion (Small et al.
+1997).
 
 ## Count copies in the AMY1 array {#amylase}
 
@@ -128,22 +128,19 @@ people. Tick **AMY1, one haplotype per row** at `chr1:103,564,353-103,985,775`.
 
 <Figure caption="The amylase genes on GRCh38 and four haplotypes with 1, 3, 5 and 7 copies of AMY1, in red." src="/img/pangenome/hprc_rows_amy.png" />
 
-Count the red genes for the copy number. The copies are nearly identical, so an
-extra copy also aligns to its neighbors. The aligner has to leave some copies
-unpaired, and the white gap marks the ones it left, which are not necessarily
-the ones that were added.
+Count the red genes for the copy number, not the gaps. The copies are nearly
+identical, so the aligner chooses which ones to pair, and a white gap marks the
+unpaired ones, not necessarily the added ones.
 
 ## Group haplotypes by ancestry to see who has the deletion {#who-has-it}
 
-The rows show which versions exist, and a genotype track shows how common each
-one is. We aligned the CFHR genes of all 464 annotated haplotypes to GRCh38 and
-wrote the two deletions found in more than one haplotype as a VCF, with a phased
-genotype per person. HPRC's graph leaves out HG00272, so counts taken from it,
-as on genomes.jbrowse.org, are out of 462. Rarer losses are left out, such as
-NA19443.2's deletion of _CFHR5_. Tick two tracks, **Genes (GRCh38)** and **CFHR
-deletions in 464 haplotypes, called from the assemblies**, at
-`chr1:196,735,000-196,960,000`. The second draws one line per haplotype, grouped
-by 1000 Genomes ancestry.
+A genotype track shows how common each version is. We aligned the CFHR genes of
+all 464 annotated haplotypes to GRCh38 and wrote the two deletions found in more
+than one haplotype as a VCF, with a phased genotype per person.
+
+Tick **Genes (GRCh38)** and **CFHR deletions in 464 haplotypes, called from the
+assemblies**, at `chr1:196,735,000-196,960,000`. The second draws one line per
+haplotype, grouped by 1000 Genomes ancestry.
 
 <Figure caption="Two CFHR deletions as red bars under the genes they remove, and below them one line per haplotype, in bands by ancestry. A blue line is a haplotype with that deletion." src="/img/pangenome/hprc_cfhr_carriers.png" />
 
@@ -157,17 +154,22 @@ by 1000 Genomes ancestry.
 | Other             | 2 of 8                      | 0 of 8                      |
 | All               | 127 of 464                  | 11 of 464                   |
 
-The eight haplotypes of the Other row stand at the foot of the track, too few
-for a label. The table counts haplotypes. The percentage beside a deletion's
-name on the track counts people with at least one copy, 97 of 232 for the first,
-because 30 of them have it on both chromosomes. Click a deletion to list each
-person's genotype: `1|0` means the first haplotype has it, which is the row
-named `.1`.
+- The table counts haplotypes. The percentage beside a deletion's name on the
+  track counts people with at least one copy: 97 of 232 for the first, 30 of
+  them with it on both chromosomes.
+- The eight haplotypes of the Other row are at the foot of the track, without a
+  label.
+- Rarer losses are left out, such as NA19443.2's deletion of _CFHR5_.
+- Counts from HPRC's graph, as on genomes.jbrowse.org, are out of 462, because
+  the graph leaves out HG00272.
+
+Click a deletion to list each person's genotype. `1|0` means the first haplotype
+has it, which is the row named `.1`.
 
 ## Draw your own gene
 
-Our script takes a gene symbol. On its own, it lists the versions found in a
-sample of 40 haplotypes, from the genes annotated on each assembly:
+Give our script a gene symbol, and it lists the versions found in a sample of 40
+haplotypes, from the genes annotated on each assembly:
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/hprc_gene_rows.py
@@ -184,11 +186,12 @@ GRCh38   307.6 kb  CFH CFHR3 CFHR1 CFHR4 CFHR2
                    HG03239.2
 ```
 
-Each version has its length, its genes from left to right and up to four of the
-haplotypes with it. `(-)` marks a gene on the reverse strand. Give the
-haplotypes to draw after the gene, two to five of them, from the list or any
-other in release 2. A ribbon compares a row only with its neighbors, so put a
-haplotype with every gene between two that lack different ones:
+Each version has its count, its length, its genes from left to right and up to
+four of its haplotypes. `(-)` marks a gene on the reverse strand.
+
+To draw some, give two to five haplotypes after the gene, from the list or any
+other in release 2. A ribbon joins only neighboring rows, so put a haplotype
+with every gene between two that lack different ones:
 
 <!-- from: scripts/build_hprc_haplotypes.sh -->
 
@@ -204,67 +207,58 @@ HG03239.2    206.2 kb  CFH CFHR3 CFHR2
 wrote CFHR1/config.json
 ```
 
-The script fetches the stretch between the nearest genes that every row has
-once, aligns each row to the next, and looks for every copy of the genes. The
-lengths are greater than in the list because each row is drawn with some extra
-sequence at both ends. Most genes take under a minute. On JBrowse Desktop's
-start screen, choose **File → Open config.json or .jbrowse file...** and pick
-`CFHR1/config.json`. The view opens with GRCh38 on top and your haplotypes below
-it in the order you gave them.
+The rows run between the nearest genes that every row has once, plus a little
+sequence at both ends, so they are longer than in the list. Most genes take
+under a minute.
+
+On JBrowse Desktop's start screen, choose **File → Open config.json or .jbrowse
+file...** and pick `CFHR1/config.json`.
 
 - **To see more of the panel**, add `--sample 150` to the first command. Each
   haplotype is a 2 MB download, kept in `hprc_cache` for the next gene.
 - **To choose where the rows start and end**, give two genes in place of one, as
   in `CFH..CFHR5`.
 - **To see who has a version**, turn on **HPRC release 2 structural variants, by
-  ancestry** in the track selector. It draws HPRC's own calls one line per
-  haplotype, as in the step above, and [has limits](#limits).
+  ancestry** in the track selector. It draws HPRC's own calls, which
+  [have limits](#limits).
 
-We ran both commands over 26 clinically common genes, and counted the copies of
-each gene a second way, by how often short stretches of it recur in the
-assembly. The two counts agreed in every row. In 22 of the genes the drawing
-reads as clearly as the figures here, including _CYP2D6_, _C4A_, _RHD_, _GSTM1_,
-_UGT2B17_, _HP_ and _F8_. Four need care:
+We drew 26 clinically common genes. Most read as clearly as the figures here,
+including _CYP2D6_, _C4A_, _RHD_, _GSTM1_, _UGT2B17_, _HP_ and _F8_. Four need
+care:
 
-- _SMN1_ and _MAPT_ draw, but repeats around each gene crowd the rows with
-  ribbons.
-- _HLA-DRB5_ draws, but alleles very different from GRCh38's, such as many of
-  _HLA-DRB1_, go unnamed.
-- _DEFB4A_ sits in a repeat with copies in two places on chromosome 8, and the
-  rows show one of them, so its copies can't be counted.
+- _SMN1_ and _MAPT_: repeats around each gene crowd the rows with ribbons.
+- _HLA-DRB5_: alleles very different from GRCh38's, such as many of _HLA-DRB1_,
+  go unnamed.
+- _DEFB4A_: its repeat has copies in two places on chromosome 8 and the rows
+  show one, so its copies can't be counted.
 
 ## Check where the picture can mislead {#limits}
 
-- **The list of versions can miss a gene, and the drawing looks again.** The
-  list reads a gene annotation copied over from GRCh38, which can skip a second
-  copy: HG00128.1 has two _C4_ genes in the annotation and three in its
-  sequence. It can also lose a gene beside a near copy of it. For _CYP2D6_ it
-  lists 11 of 40 haplotypes at full length without the gene, and all four of
-  those we drew have it. The list marks such a version, whose length has not
-  changed, as probably having the gene.
+- **The list of versions can miss a gene, so draw the haplotype to check.** The
+  list reads an annotation copied over from GRCh38, which has two _C4_ genes for
+  HG00128.1 where its sequence has three.
+- **The list can lose a gene beside a near copy of it.** It shows _CYP2D6_
+  missing from 11 of 40 haplotypes at full length, and all four we drew have it.
+  The list marks such a version as probably having the gene.
 - **HPRC's variant calls can put a haplotype's copies in the wrong place.** The
-  calls come from a graph that merges all the assemblies, and similar genes can
-  be merged with each other. Of the 138 haplotypes in HPRC's record for the
-  _CFHR3_-_CFHR1_ deletion, 11 have _CFHR3_ and lack _CFHR1_ and _CFHR4_. Where
-  genes repeat, align the assemblies, as the rows here do.
-- **No variant in the track does not mean no variant.** The deletion of the
-  whole _RHD_ gene (Wagner and Flegel 2000) has no record in HPRC's calls,
-  though 87 of the 464 haplotypes have it.
-- **Names of near-identical copies are a best guess.** Each copy takes the name
-  of the transcript it matches best, and the transcripts of _SMN1_ and _SMN2_
-  differ by two bases. Copies that match several alike take the first name, so
-  every _AMY1_ copy on a haplotype is labelled _AMY1A_, and only the GRCh38 row
-  has _AMY1B_ and _AMY1C_.
+  graph they come from can merge similar genes. Of the 138 haplotypes in its
+  _CFHR3_-_CFHR1_ deletion record, 11 have _CFHR3_ and lack _CFHR1_ and _CFHR4_.
+  Where genes repeat, align the assemblies, as the rows here do.
+- **No variant in the track does not mean no variant.** HPRC's calls have no
+  record for the deletion of the whole _RHD_ gene (Wagner and Flegel 2000),
+  which 87 of the 464 haplotypes have.
+- **Names of near-identical copies are a best guess.** The transcripts of _SMN1_
+  and _SMN2_ differ by two bases. Copies that match several alike take the first
+  name: every _AMY1_ copy on a haplotype is labelled _AMY1A_, and only the
+  GRCh38 row has _AMY1B_ and _AMY1C_.
 - **A deletion in an antibody gene cluster can be the cell line's.** Nearly
   every assembly comes from a
   [B-cell line](https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/sample/hprc_release2_sample_metadata.csv),
-  and V(D)J recombination in B cells deletes parts of _IGH_, _IGK_ and _IGL_
-  (Rodriguez et al. 2021). Check a deletion there against other data from the
-  donor.
+  and B cells delete parts of _IGH_, _IGK_ and _IGL_ by V(D)J recombination
+  (Rodriguez et al. 2021). Check it against other data from the donor.
 - **An assembly can have a gap, be wrong or end early.** The script refuses a
-  haplotype with more than 1,000 unknown bases in the stretch, which would look
-  like extra sequence, as in HG02818.1 at _F8_. One whose sequence breaks
-  between the two outer genes is reported and left out.
+  haplotype with more than 1,000 unknown bases in the stretch, such as HG02818.1
+  at _F8_, or whose sequence breaks between the two outer genes.
 
 ## Reproduce it end to end
 
@@ -280,8 +274,8 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 bash build_hprc_haplotypes.sh
 ```
 
-To draw HPRC's pangenome graph itself, or haplotype rows read from the graph's
-walks as in the JBrowse 5 paper, open
+To draw HPRC's pangenome graph itself, or haplotype rows read from its walks as
+in the JBrowse 5 paper, open
 [HPRC's graph and the rows read from it](/docs/tutorials/pangenome_prepare_graph#hprc-graph-and-rows).
 The graph guide covers
 [its layouts](/docs/user_guides/graph_genome_view#three-layouts) and
