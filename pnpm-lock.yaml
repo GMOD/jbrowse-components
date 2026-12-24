@@ -2039,8 +2039,8 @@ importers:
   plugins/variants:
     dependencies:
       '@gmod/bcf':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.0.1
+        version: 2.0.1
       '@gmod/tabix':
         specifier: ^3.13.2
         version: 3.13.2
@@ -4665,8 +4665,8 @@ packages:
   '@gmod/bbi@12.3.0':
     resolution: {integrity: sha512-DVUd3GWTsj2sPcD+OGzOvUwAfMOZgE7Zv5rDohph9I7PHLnTlCEf58E9w/P38Ym8dq0pnMslSsO+m6wn6u1cEA==}
 
-  '@gmod/bcf@2.0.0':
-    resolution: {integrity: sha512-3XQ1V6P5InvWEYX6XKIzG41ZF73+5vtjDj8Xg+mjs9MCGfIXNW5k4sRRccxJIflHdZSugZZ9JfK0vUvx5/CU3Q==}
+  '@gmod/bcf@2.0.1':
+    resolution: {integrity: sha512-H8W2RYCEKaL+oQIZjX/kHAR7jDkFxvHi3oYsGK1TpTfn9hu3x6B2Kkf2u21UmQTOHJ/ofEuI2da3V504FaXQWA==}
 
   '@gmod/bed@2.3.3':
     resolution: {integrity: sha512-sdk7JYx3fGlZ1Js1BWtRB4PPtDnJWkvYe2pQlOI8qVUFB99SHwwoLz8sKMzQk3RT88TIPmu2TMwx5DPKgHyVVA==}
@@ -12815,7 +12815,7 @@ snapshots:
       '@gmod/shared-read-cache': 2.1.0
       generic-filehandle2: 2.7.3
 
-  '@gmod/bcf@2.0.0':
+  '@gmod/bcf@2.0.1':
     dependencies:
       '@gmod/bam': 10.3.3
       '@gmod/bgzf-filehandle': 6.8.5
