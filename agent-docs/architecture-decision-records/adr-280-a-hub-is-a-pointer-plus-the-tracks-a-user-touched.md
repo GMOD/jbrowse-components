@@ -32,10 +32,10 @@ answers.
   and session are one document, and in the session's `sessionConnections` for
   a non-admin on web (`SessionConnections.ts`).
 - The fetched list, `connectionInstances[].tracks`, is a frozen array of plain
-  configs and is stripped from every snapshot (`finalizeSession.ts`). It is
-  fetched when the connection is added, when its track selector group is
-  expanded (`hydrateConnection`), or when a session spec or hub link asks for
-  it. A saved session reloads with its hubs dormant.
+  configs and is stripped from every product's snapshot
+  (`ConnectionManagementSessionMixin`). It is fetched when the connection is
+  added, when its track selector group is expanded (`hydrateConnection`), or
+  when a session spec or hub link asks for it. A saved session reloads with its hubs dormant.
 - A hub track the user opened or edited is saved whole in
   `connectionTrackConfigs`, keyed by trackId and tagged with its
   `connectionId`. The copy exists exactly while the track is open in a view or

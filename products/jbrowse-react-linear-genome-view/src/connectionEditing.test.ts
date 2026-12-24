@@ -1,6 +1,7 @@
 import { isSessionModelWithConnectionEditing } from '@jbrowse/core/util'
 
-import createViewState from './createViewState.ts'
+import createViewState, { createViewStateAsync } from './createViewState.ts'
+import { getSessionSnapshot } from './sessionUrl.ts'
 
 import type { HierarchicalTrackSelectorModel } from '@jbrowse/plugin-data-management'
 
@@ -48,4 +49,37 @@ test('the track selector offers to delete a connection an embedded session added
     session.view.activateTrackSelector() as HierarchicalTrackSelectorModel
 
   expect(selector.removableConnection('connection-hub')).toBe(conf)
+})
+
+test("a saved session holds the open hub track, not the hub's whole list", async () => {
+  const assembly = {
+    name: 'volvox',
+    uri: 'https://jbrowse.org/genomes/volvox/volvox.2bit',
+  }
+  const state = createViewState({ assembly })
+  const { session } = state
+  const conf = session.addConnectionConf({
+    type: 'UCSCTrackHubConnection',
+    connectionId: 'hub',
+    name: 'hub',
+  })
+  session.makeConnection(conf, {
+    tracks: ['opened', 'unopened'].map(trackId => ({
+      type: 'FeatureTrack',
+      trackId,
+      name: trackId,
+      assemblyNames: ['volvox'],
+      adapter: { type: 'FromConfigAdapter', features: [] },
+    })),
+  })
+  await session.view.launchTrack('opened')
+
+  const saved = getSessionSnapshot(state)
+  expect(JSON.stringify(saved)).not.toContain('unopened')
+
+  const restored = await createViewStateAsync({ assembly, session: saved })
+  expect(
+    restored.session.view.tracks.map(t => t.configuration.trackId),
+  ).toEqual(['opened'])
+  expect(restored.session.snackbarMessages).toHaveLength(0)
 })

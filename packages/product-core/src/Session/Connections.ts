@@ -289,6 +289,14 @@ export function ConnectionManagementSessionMixin(pluginManager: PluginManager) {
         },
       }
     })
+    .postProcessSnapshot(snap => {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      if (!snap) {
+        return snap
+      }
+      const { connectionInstances, ...rest } = snap
+      return rest as typeof snap
+    })
 }
 
 /** Session mixin MST type for a session that has connections */

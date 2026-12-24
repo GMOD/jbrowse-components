@@ -270,7 +270,7 @@ test('recurses into the concrete child panels of a composite view', () => {
 })
 
 // `connectionInstances` is another `pluggableMstType` array the field list did
-// not name. It is stripped on the way out by finalizeSession's postProcessor,
+// not name. It is stripped on the way out by ConnectionManagementSessionMixin,
 // so only an authored defaultSession or session.json reaches it — which is
 // exactly the snapshot nobody controls.
 test('drops a connection whose plugin this build does not have', () => {
