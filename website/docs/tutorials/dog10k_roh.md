@@ -20,7 +20,7 @@ gray wolves, and check the edge of one against its genotypes.
 ## Prerequisites
 
 - a JBrowse to open them in: [Desktop](/docs/quickstart_desktop) takes a local
-  file by path, [Web](/docs/quickstart_web) through **Add track**
+  file by path, [Web](/docs/quickstart_web) through **File → Open track...**
 - `bcftools`
 - htslib (`bgzip`, `tabix`)
 - `node`, for the [JBrowse CLI](/docs/cli)
@@ -42,12 +42,21 @@ npm install -g @jbrowse/cli@next
 
 The genotypes are chr38 of 51 animals, cut from the Dog10K consortium's phased
 panel ([Meadows et al. 2023](https://doi.org/10.1186/s13059-023-03023-7)). The
-samples table gives each animal's ID, a row label and its breed.
+samples table gives each animal's ID, a row label and its breed. The eight
+village dogs are from China and the eight wolves from Greece.
 
 ```bash
 wget -c https://jbrowse.org/demos/dog10k/roh/dog10k_roh.chr38.vcf.gz     # 5.8 MB
 wget -c https://jbrowse.org/demos/dog10k/roh/dog10k_roh.chr38.vcf.gz.csi # 16 KB
 wget -c https://jbrowse.org/demos/dog10k/roh/dog10k_roh_samples.tsv      # 2 KB
+```
+
+For your own VCF, write a tab-separated samples table with the same header:
+
+```text
+name	label	breed
+BOXR000001	Boxer 1	Boxer
+BOXR000002	Boxer 2	Boxer
 ```
 
 ## Load the UU_Cfam_GSD_1.0 dog assembly
@@ -84,14 +93,20 @@ homozygous for a common allele says little:
 # -G30         read the GT field, allowing for genotype errors (Phred 30); the
 #              panel has no genotype likelihoods. Leave it out if yours has PL
 # --AF-tag AF  take allele frequencies from INFO/AF, here over the whole panel;
-#              without a large panel, use --AF-file or --estimate-AF
+#              if your VCF has no AF, use --AF-file, or --estimate-AF - to
+#              count it from your own samples
 # -M 1e-8      a constant recombination rate per bp (1 cM/Mb), in place of a map
 # -Or          write one line per run, not one per site
 bcftools roh -G30 --AF-tag AF -M 1e-8 -Or -o roh.chr38.txt dog10k_roh.chr38.vcf.gz
 ```
 
-Each `RG` line of the output is one run, with its sample, position, length,
-number of sites and quality.
+Each `RG` line of the output is one run:
+
+```text
+# RG	[2]Sample	[3]Chromosome	[4]Start	[5]End	[6]Length (bp)	[7]Number of markers	[8]Quality (average fwd-bwd phred score)
+RG	BOXR000001	chr38	159352	399547	240196	4139	93.2
+RG	BOXR000001	chr38	534760	9299499	8764740	131533	98.8
+```
 
 The same command takes any multi-sample VCF of a diploid. Give it autosomes
 only: an animal with one X (a male mammal) reads as homozygous along all of it.
@@ -126,8 +141,10 @@ The multi-row feature display (`LinearMultiRowFeatureDisplay`) draws a row per
 `sample`:
 
 - `encoding.color` cuts `lengthBp` at 1 Mb and 5 Mb
-- `rows.groups` puts each row in a group by matching its name, and
-  `facet: "group"` stacks the groups as labelled bands
+- `rows.groups` puts each row in a group by matching its name
+- `facet: "group"` stacks the groups as labelled bands
+
+The `uri` is relative to `config.json`, so put the BED and its `.csi` beside it:
 
 ```json addtrack
 {
@@ -173,9 +190,8 @@ The multi-row feature display (`LinearMultiRowFeatureDisplay`) draws a row per
 }
 ```
 
-Open the whole of chr38:
-
-That is the figure at the top of the page.
+Type `chr38` in the location box to see the whole chromosome, as in the figure
+at the top of the page.
 
 The long runs are mostly in the breed dogs: 27 of the 35 have one over 1 Mb, and
 9 have one over 5 Mb. The village dogs, which breed freely, have only short
