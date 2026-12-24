@@ -193,6 +193,11 @@ no em-dashes.
 - A `sidebar_label` leads with the word its kin lead with:
   `Synteny (MCScan anchors)`.
 - **A See also entry is a bare link** (`check-page-endings`).
+- **Seven pages have an R twin in ggjbrowse that holds its own text**: those a
+  `jbrowse_tutorial:` line in its `tutorials/*.Rmd` names. After a corrected
+  number, command, citation or URL lands here, carry it over by "Syncing the
+  tutorials" in its `CONTRIBUTING.md`. The downstream canary warns until someone
+  does.
 - Describe setup by its steps, and cut a convenience pitch such as "nothing to
   install".
 - **Link a genomes.jbrowse.org page where the page loads data from it**, saying
