@@ -150,9 +150,12 @@ function colorSourceOf(
   const setting = colorSettingOf(painted)
   const hiddenOf = (field: string) =>
     hidden.filter(h => h.field === field).map(h => h.value)
-  if (setting.scale.type === IDENTITY_SCALE && setting.value === undefined) {
+  const field = identityFieldOf(setting)
+  if (
+    field !== undefined ||
+    (setting.scale.type === IDENTITY_SCALE && setting.value === undefined)
+  ) {
     const colors = hiddenOf('').map(value => cssColorToABGR(value))
-    const field = identityFieldOf(setting)
     return {
       kind: 'identity',
       ...(field === undefined ? {} : { field }),

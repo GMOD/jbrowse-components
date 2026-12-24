@@ -55,11 +55,14 @@ export type WorkerColor = Pick<ColorSetting, 'value' | 'field'> & {
   identityField?: string
 }
 
-/** The share of a color object the worker reads. */
+/**
+ * The share of a color object the worker reads: no `value` where an identity
+ * scale's field paints over it.
+ */
 export function workerColorOf(color: WrittenColor): WorkerColor {
   const identityField = identityFieldOf(color)
   return {
-    value: color.value,
+    value: identityField === undefined ? color.value : undefined,
     field: color.field ?? '',
     ...(color.scale?.type === IDENTITY_SCALE ? { itemRgbOn: true } : {}),
     ...(identityField === undefined ? {} : { identityField }),

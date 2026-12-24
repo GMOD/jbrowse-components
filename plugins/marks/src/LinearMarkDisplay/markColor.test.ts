@@ -415,6 +415,31 @@ test("a mark naming no color paints the display's, and one naming its own keeps 
   expect(display.configProblems).toEqual([])
 })
 
+test("an identity color's field paints over a constant value", () => {
+  const { display } = createLoadedDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'rect',
+          encoding: {
+            color: {
+              field: 'itemRgb',
+              value: 'orange',
+              scale: { type: 'identity' },
+            },
+          },
+        },
+      ],
+    },
+    regions: [{ ...REGION, features: PAINTED }],
+  })
+  expect(display.layerRequests[0]!.encoding.color).toEqual({
+    scale: 'identity',
+    field: 'itemRgb',
+  })
+  expect(colorLane(display)[0]).toBe(cssColorToABGR('red'))
+})
+
 test('an identity color under a constant value paints the constant and keys nothing', () => {
   const display = loaded([
     {

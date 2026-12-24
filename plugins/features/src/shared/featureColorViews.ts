@@ -156,13 +156,11 @@ export function featureColorViews(self: FeatureColorHost) {
      * the multi-row display.
      */
     get colorByMode(): 'default' | 'solid' | 'strand' | 'attribute' {
-      const field = this.colorField
+      const field = this.colorField ?? identityFieldOf(this.colorSetting)
       return field === undefined
-        ? this.solidColor !== undefined
-          ? 'solid'
-          : identityFieldOf(this.colorSetting) === undefined
-            ? 'default'
-            : 'attribute'
+        ? this.solidColor === undefined
+          ? 'default'
+          : 'solid'
         : field === STRAND_FIELD
           ? 'strand'
           : 'attribute'

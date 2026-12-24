@@ -78,6 +78,14 @@ describe('an identity scale on the feature display', () => {
     expect(identityDisplay({}).colorByMode).toBe('default')
     expect(
       identityDisplay({ field: 'color', value: 'green' }).colorByMode,
-    ).toBe('solid')
+    ).toBe('attribute')
+    expect(identityDisplay({ value: 'green' }).colorByMode).toBe('solid')
+  })
+
+  it('paints its field over a value beside it, and the value with no field', () => {
+    expect(painted(identityDisplay({ field: 'color', value: 'green' }))).toBe(
+      '#d73027',
+    )
+    expect(painted(identityDisplay({ value: 'green' }))).toBe('green')
   })
 })

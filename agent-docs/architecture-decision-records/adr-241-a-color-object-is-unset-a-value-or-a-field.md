@@ -64,6 +64,10 @@ only `none` could spell.
   ribbons still read `value` beside a field as the no-value fill until ADR-240's
   channel step moves it to the missing-value scale member; then `value` and
   `field` never share an object.
+- The rule holds under an identity scale, whose field's CSS colors paint over a
+  `value`, and on a mark's `text`, whose field prints over one. `text.field`
+  defaults to empty, since a written `name` equal to a default is stripped on
+  save, and empty with no `value` prints `name`.
 - A beta session holding `scale: 'none'` fails to load its color; no lift.
 - A write that no writer above makes parks nothing: Edit plot, the config
   editor, `applyConfSettings` (a session spec, share link or agent bag) and a

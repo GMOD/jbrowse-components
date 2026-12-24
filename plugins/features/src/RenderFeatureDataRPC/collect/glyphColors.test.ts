@@ -395,7 +395,8 @@ describe('boxColor (an identity scale over a field)', () => {
     expect(fill(exon, identity())).toBe('0,0,255')
   })
 
-  it('lets a written value paint over the field, as the mark display does', () => {
-    expect(fill(gene, identity('color', 'green'))).toBe('green')
+  it('lets the field paint over a written value, as the mark display does', () => {
+    expect(fill(gene, identity('color', 'green'))).toBe('#d73027')
+    expect(fill(gene, identity(undefined, 'green'))).toBe('green')
   })
 })

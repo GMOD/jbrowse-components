@@ -87,7 +87,7 @@ describe('workerColorOf', () => {
     expect(workerColorOf({})).toEqual({ value: undefined, field: '' })
   })
 
-  it('names the identity field only under identity, a written field and no value', () => {
+  it('names the identity field only under identity and a written field, which paints over a value', () => {
     const identity = { type: 'identity' }
     expect(workerColorOf({ field: 'color', scale: identity })).toEqual({
       value: undefined,
@@ -97,7 +97,10 @@ describe('workerColorOf', () => {
     })
     expect(
       workerColorOf({ field: 'color', value: 'red', scale: identity }),
-    ).not.toHaveProperty('identityField')
+    ).toMatchObject({ identityField: 'color', value: undefined })
+    expect(workerColorOf({ value: 'red', scale: identity })).not.toHaveProperty(
+      'identityField',
+    )
     expect(workerColorOf({ field: 'color' })).not.toHaveProperty(
       'identityField',
     )

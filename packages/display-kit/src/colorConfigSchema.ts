@@ -18,6 +18,7 @@ import {
   IDENTITY_SCALE,
   RAMP_SCALES,
   fieldScaleOf,
+  identityFieldOf,
   isCategoricalScheme,
   paintedScale,
   withPreset,
@@ -835,13 +836,13 @@ export function paintedColorEncoding(
 /**
  * The rows an identity scale's key lists: each `scale.domain` color, named by
  * its `scale.names` entry. Only while each feature paints a color of its own
- * — `value` unset, so a field's CSS color or a file's itemRgb, or a `jexl:`
- * callback — since a constant paints no color for the key to name.
+ * — a field's CSS color, a file's itemRgb or a `jexl:` callback's — since a
+ * constant paints no color for the key to name.
  */
-export function identityKeyEntries({ scale, value }: ColorSetting) {
+export function identityKeyEntries({ field, scale, value }: ColorSetting) {
   if (
     scale.type !== IDENTITY_SCALE ||
-    (value !== undefined && !isCallbackValue(value))
+    (!field && value !== undefined && !isCallbackValue(value))
   ) {
     return []
   }
@@ -853,9 +854,15 @@ export function identityKeyEntries({ scale, value }: ColorSetting) {
   }))
 }
 
-/** What a FeatureColor paints, each field through its preset where `scale.type` is unset. */
+/**
+ * What a FeatureColor paints, each field through its preset where `scale.type`
+ * is unset; undefined where an identity scale's field paints
+ * (`identityFieldOf`).
+ */
 export function featureColorEncoding(color: ColorSetting) {
-  return colorEncodingOf(color, FEATURE_FIELD_PRESETS)
+  return identityFieldOf(color) === undefined
+    ? colorEncodingOf(color, FEATURE_FIELD_PRESETS)
+    : undefined
 }
 
 function definedOf(part: object | undefined) {
@@ -1127,9 +1134,9 @@ export const colorConfigSchema = ConfigurationSchema(
   {
     /**
      * #slot value
-     * A CSS color, or a jexl callback over `feature` returning one. Unset, a
-     * feature's own BED itemRgb paints it if it has one, else goldenrod; under
-     * an identity scale with a `field`, the CSS color that field holds.
+     * A CSS color, or a jexl callback over `feature` returning one, painting
+     * while no `field` is written. With neither, a feature's own BED itemRgb
+     * paints it if it has one, else goldenrod.
      * Alignments' `value` is constant-only; here a callback stays, since the
      * worker evaluates it per box, where a `field` reads the transcript.
      */

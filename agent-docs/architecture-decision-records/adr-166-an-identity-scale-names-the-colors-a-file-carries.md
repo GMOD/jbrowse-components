@@ -46,8 +46,10 @@ written `field` on the feature displays and the variant display as the mark
 display does
 ([ADR-249](adr-249-the-multi-row-display-is-the-mark-display-with-a-paintings-default-plot.md)),
 each feature painting the CSS color the field holds, a part with none taking its
-nearest ancestor's. With no field it paints the file's own color, and a set
-`value` paints over both. The worker gets the field as
+nearest ancestor's. With no field it paints the file's own color, or a set
+`value`; a field paints over a `value`
+([ADR-241](adr-241-a-color-object-is-unset-a-value-or-a-field.md)). The worker
+gets the field as
 `WorkerColor.identityField`, apart from the parked field `color.field` ships.
 
 ## Consequences

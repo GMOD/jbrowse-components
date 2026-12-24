@@ -4,9 +4,8 @@ import { fieldReader } from '@jbrowse/core/util/fieldReader'
 import { valueText } from '@jbrowse/core/util/groupKeys'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
 import {
-  FEATURE_FIELD_PRESETS,
-  colorEncodingOf,
   colorFieldOf,
+  featureColorEncoding,
 } from '@jbrowse/display-kit/colorConfigSchema'
 import { rampEncodingOf, valueRampOf } from '@jbrowse/display-kit/valueRamp'
 
@@ -23,7 +22,7 @@ import type { ValueRamp } from '@jbrowse/display-kit/valueRamp'
 
 /** What `encoding.color` paints the alt cells with, `score` a ramp as on a feature track. */
 export function cellColorEncodingOf(setting: ColorSetting) {
-  return colorEncodingOf(setting, FEATURE_FIELD_PRESETS)
+  return featureColorEncoding(setting)
 }
 
 /** The field a color encoding names, or undefined for a constant. */

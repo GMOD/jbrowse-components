@@ -465,6 +465,17 @@ describe('encoding.color identity', () => {
     ).toEqual(expect.arrayContaining([['Pathogenic', '#d73027']]))
   })
 
+  test('a field paints over a callback or constant beside it', () => {
+    for (const value of [identity.value, 'green']) {
+      const { display } = recordsDisplayAt(KIT, 51, {}, true, {
+        encoding: { color: { ...identity, value, field: 'INFO.COLOR' } },
+      })
+      expect(display.cellHueRead).toEqual({ field: 'INFO.COLOR' })
+      expect(display.colorEncoding).toBeUndefined()
+      expect(display.colorScales.some(s => s.id === 'identity')).toBe(true)
+    }
+  })
+
   test('a callback with no identity scale keys nothing', () => {
     const { display } = recordsDisplayAt(KIT, 51, {}, true, {
       encoding: { color: { value: identity.value } },

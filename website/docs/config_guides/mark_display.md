@@ -132,6 +132,9 @@ Each mark's `encoding` maps feature fields to the channels its type reads:
 | `strokeWidth` | `rule`, `line`, `link`                 | a number of px, a rule's thickness, a line's width or a link's stroke; or, on a link, a field read through a linear or log scale into a px range (below)                                                                                                      |
 | `text`        | `text`                                 | the field printed, `name` by default, written bare or as `{ field }`; a feature with nothing there prints nothing. `{ value }`, with no `field`, prints one text at every instance                                                                            |
 
+Where a channel writes both a `field` and a `value`, the field is read and the
+`value` is not.
+
 A field name is read directly from the feature (`score`, `strand`, or any column
 a BED `columnNames` or a GFF attribute names). A `jexl:` expression over
 `feature` is accepted wherever a field name is, for a derived channel:
