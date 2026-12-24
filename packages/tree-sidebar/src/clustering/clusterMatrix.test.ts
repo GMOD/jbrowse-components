@@ -362,3 +362,18 @@ describe('clusterProgressStatus', () => {
     expect(statusFraction(status)).toBeUndefined()
   })
 })
+
+test.each([
+  ['no column', []],
+  ['only zeros', [0, 0]],
+  ['no value', [NaN, NaN]],
+])('rows with %s have nothing to cluster by', async (_, row: number[]) => {
+  await expect(
+    clusterMatrix({
+      data: new Map([
+        ['a', row],
+        ['b', row],
+      ]),
+    }),
+  ).rejects.toThrow('Nothing in this region tells the rows apart')
+})

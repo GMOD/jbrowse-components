@@ -78,6 +78,7 @@ export interface RowSortColumnHost<S> {
   // focused clade doesn't persist itself as the whole row order and drop
   // everything it was hiding.
   arrangedRows: S[]
+  withHiddenInClades: (rows: S[]) => S[]
   setRowOrder: (rows: S[]) => void
 }
 
@@ -118,7 +119,7 @@ export function sortRowsAtColumn<S extends { name: string }, D>(
   const data = index === undefined ? undefined : dataAt(index)
   const sortable = data !== undefined && self.arrangedRows.length > 1
   if (sortable) {
-    self.setRowOrder(order(self.arrangedRows, data))
+    self.setRowOrder(self.withHiddenInClades(order(self.arrangedRows, data)))
   }
   return sortable
 }

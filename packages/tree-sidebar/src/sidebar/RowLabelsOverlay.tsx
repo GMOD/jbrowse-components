@@ -8,6 +8,7 @@ import { rowColumnLabelsHeight } from './rowLabelsBoxWidth.ts'
 import { treeSidebarOffset } from './treeSidebarGeometry.ts'
 
 import type { SvgSidebarProps } from './svgSidebarWidth.ts'
+import type { Ref } from 'react'
 
 /**
  * The on-screen half of the sidebar's row labels: `SvgRowLabels` in the overlay
@@ -69,6 +70,7 @@ export const RowLabelsOverlay = observer(function RowLabelsOverlay({
   top = 0,
   scrollTop,
   testId,
+  ref,
 }: {
   // The same description the export's `SvgTreeSidebar` draws and
   // `sidebarPanelWidth` measures.
@@ -81,6 +83,7 @@ export const RowLabelsOverlay = observer(function RowLabelsOverlay({
   top?: number
   scrollTop?: number
   testId?: string
+  ref?: Ref<SVGSVGElement>
 }) {
   const {
     rows,
@@ -121,6 +124,7 @@ export const RowLabelsOverlay = observer(function RowLabelsOverlay({
         </svg>
       ) : null}
       <svg
+        ref={ref}
         data-testid={testId}
         style={{
           position: 'absolute',

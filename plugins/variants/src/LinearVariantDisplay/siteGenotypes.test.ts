@@ -276,3 +276,21 @@ test('rowGenotypesAt gives a haplotype row its own allele', () => {
       .map(g => g.genotype),
   ).toEqual(['0', '1'])
 })
+
+test('a filter on an allele narrows the haplotype rows, and fetches every sample one may be in', () => {
+  const filtered = (field: string) => {
+    const display = grouped('DEL1', { rows: { field } })
+    display.groupRowsByGenotype('v1')
+    display.setRowFilter([{ field: 'DEL1', equal: '1' }])
+    return display
+  }
+  const haplotypes = filtered('haplotype')
+  expect(haplotypes.drawnRows.map(r => r.name)).toEqual([
+    'S1 HP1',
+    'S1 HP2',
+    'S2 HP2',
+    'S3 HP1',
+  ])
+  expect(haplotypes.sampleFilter).toEqual(SAMPLES)
+  expect(filtered('sample').sampleFilter).toEqual([])
+})

@@ -33,7 +33,8 @@ export interface RowsPanelModel
  * display draws over its rows (`children`) and the sidebar's inline half, so a
  * wheel over the dendrogram or an overlay scrolls the rows it sits on. Beside
  * it, the portaled row labels and the scrollbar, which `aria-controls` the
- * panel.
+ * panel. The labels take the wheel too: a band's name and a cut label answer
+ * the pointer outside the panel.
  */
 export const RowsPanel = observer(function RowsPanel({
   model,
@@ -49,7 +50,10 @@ export const RowsPanel = observer(function RowsPanel({
 }) {
   const id = useId()
   const [panel, setPanel] = useState<HTMLDivElement | null>(null)
-  useRowVirtualScroll(panel, model, containingLgv(model).scrollZoom)
+  const [labels, setLabels] = useState<SVGSVGElement | null>(null)
+  const { scrollZoom } = containingLgv(model)
+  useRowVirtualScroll(panel, model, scrollZoom)
+  useRowVirtualScroll(labels, model, scrollZoom)
   const {
     rowsTopOffset: top,
     scrollViewportHeight: height,
@@ -67,6 +71,7 @@ export const RowsPanel = observer(function RowsPanel({
         <TreeSidebar model={model} top={top} />
       </div>
       <RowLabelsOverlay
+        ref={setLabels}
         testId={`${testIdPrefix}-row-labels`}
         sidebar={model.rowSidebarProps}
         width={width}

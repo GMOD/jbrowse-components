@@ -1,4 +1,5 @@
 import { getRpcHost } from '@jbrowse/core/util'
+import { wholeBaseRegions } from '@jbrowse/core/util/blockTypes'
 import { getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
@@ -7,12 +8,15 @@ import type { ClusterRunArgs } from './types.ts'
 import type { Region } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 
-/** The visible blocks on the track's genomes, which a run clusters by default. */
+/**
+ * The visible blocks on the track's genomes, in whole bases, which a run
+ * clusters by default.
+ */
 export function clusterRunRegions(model: IStateTreeNode) {
   const onTrack = onTrackAssembly(model)
-  return containingLgv(model).dynamicBlocks.contentBlocks.filter(b =>
-    onTrack(b.assemblyName),
-  )
+  return wholeBaseRegions(
+    containingLgv(model).dynamicBlocks.contentBlocks,
+  ).filter(b => onTrack(b.assemblyName))
 }
 
 /**

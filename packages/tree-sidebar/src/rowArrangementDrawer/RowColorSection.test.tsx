@@ -21,7 +21,11 @@ const ROWS = [
 
 function setup(
   rows: Record<string, unknown>,
-  { sharesPanel = false, rowColorPaintsMarks = true } = {},
+  {
+    sharesPanel = false,
+    rowColorPaintsMarks = true,
+    rows: testRows = ROWS,
+  } = {},
 ) {
   const display = types
     .compose(
@@ -35,7 +39,7 @@ function setup(
     )
     .views(() => ({
       get discoveredRows() {
-        return ROWS
+        return testRows
       },
       get sharesPanel() {
         return sharesPanel
@@ -111,4 +115,14 @@ test('the value swatches are bars where the row color only marks the label', () 
   expect(
     screen.getByRole('button', { name: 'Color of g1' }).dataset.shape,
   ).toBe('bar')
+})
+
+test('a near-unique field lists its first values and counts the rest', () => {
+  const rows = Array.from({ length: 130 }, (_, i) => ({
+    name: `r${i}`,
+    group: `g${i}`,
+  }))
+  setup({ color: 'group' }, { rows })
+  expect(valueNames()).toHaveLength(100)
+  expect(screen.getByText('and 30 more')).toBeTruthy()
 })

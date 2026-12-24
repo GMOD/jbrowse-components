@@ -53,3 +53,10 @@ test('leaves the order alone at a column no block covers', () => {
   const ordered = orderMafRowsByBaseAt(ROWS, ROWS, region(), 500)
   expect(ordered.map(r => r.name)).toEqual(ROWS.map(r => r.name))
 })
+
+test('a copy with no block at the column goes with its species', () => {
+  const rows = ['s0', 's0~2', 's1', 's2'].map(name => ({ name }))
+  const drawn = ['s0', 's1', 's2'].map(name => ({ name }))
+  const ordered = orderMafRowsByBaseAt(rows, drawn, region(), 102)
+  expect(ordered.map(r => r.name)).toEqual(['s0', 's0~2', 's1', 's2'])
+})

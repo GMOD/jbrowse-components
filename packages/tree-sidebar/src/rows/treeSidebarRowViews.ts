@@ -821,6 +821,13 @@ export function bandedRowViews<S extends Row>(self: ArrangedRowsHost<S>) {
   }
 }
 
+// `rows` in the order `leaves` first names them, the rows it lacks after
+function arrangeByLeaves<S extends Row>(rows: S[], leaves: string[]): S[] {
+  const place = new Map([...new Set(leaves)].map((name, i) => [name, i]))
+  const at = (row: S) => place.get(row.name) ?? leaves.length
+  return rows.toSorted((a, b) => at(a) - at(b))
+}
+
 /**
  * What reads the rows drawn: the tree and the `rows.annotations` columns beside them, the
  * row color keys, the labels over the color columns, and where the rows
@@ -838,6 +845,33 @@ export function drawnRowViews<S extends Row>(self: BandedRowsHost<S>) {
     get root(): ClusterNodeData | undefined {
       const tree = self.parsedTree
       return tree && cutTree(tree, new Set(self.drawnRows.map(row => row.name)))
+    },
+    /**
+     * #method
+     * `rows`, a new order for every row, with those not drawn moved to where a
+     * supplied tree has them, if some rotation of it lists the drawn ones as
+     * `rows` does and none lists them all. A sort by a value on screen has none for a hidden row and
+     * puts it last, which would part its clade and hide the tree.
+     */
+    withHiddenInClades(rows: S[]): S[] {
+      const { tree } = self.treeRead
+      const drawn = new Set(self.drawnRows.map(row => row.name))
+      const names = rows.map(row => row.name)
+      const shown = names.filter(name => drawn.has(name))
+      const overRows =
+        tree && self.treeIsSupplied && shown.length < names.length
+          ? leavesToRows(tree, self.rowsOfLeaf)
+          : undefined
+      if (!overRows || treeLists(rotateTree(overRows, names), names)) {
+        return rows
+      }
+      const turned = rotateTree(overRows, [
+        ...shown,
+        ...names.filter(name => !drawn.has(name)),
+      ])
+      return treeLists(turned, shown)
+        ? arrangeByLeaves(rows, leafNames(turned))
+        : rows
     },
     /**
      * #getter

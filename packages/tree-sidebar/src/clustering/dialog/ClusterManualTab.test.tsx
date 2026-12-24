@@ -22,7 +22,7 @@ const View = types
   .volatile(() => ({ width: 800, bpPerPx: 1, initialized: true }))
   .views(() => ({
     get dynamicBlocks() {
-      return { contentBlocks: [{ refName: 'ctgA', start: 0, end: 100 }] }
+      return { contentBlocks: [{ refName: 'ctgA', start: 0.6, end: 99.5 }] }
     },
   }))
   .actions(self => ({
@@ -114,6 +114,17 @@ describe('ClusterManualTab forwards the fetch handles it is given', () => {
     expect(() => {
       checkAbortSignal(seen)
     }).toThrow()
+  })
+
+  it('asks for whole bases where the view cuts one', async () => {
+    let seen: { start: number; end: number }[] | undefined
+    setup(({ regions }) => {
+      seen = regions
+      return new Promise<ClusterMatrix>(() => {})
+    })
+    await waitFor(() => {
+      expect(seen).toMatchObject([{ start: 0, end: 100 }])
+    })
   })
 
   it('renders the reported phase and percentage rather than a bare spinner', async () => {

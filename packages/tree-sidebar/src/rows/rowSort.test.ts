@@ -130,6 +130,7 @@ describe('sortRowsAtColumn', () => {
     return {
       loadedRegions: regions([0, 'chr1', 0, 1000]),
       arrangedRows: rows(...names),
+      withHiddenInClades: (next: { name: string }[]) => next,
       setRowOrder: (next: { name: string }[]) => {
         written.push(next.map(s => s.name))
       },

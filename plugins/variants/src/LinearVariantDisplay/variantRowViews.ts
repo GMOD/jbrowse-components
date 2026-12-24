@@ -390,6 +390,8 @@ export interface VariantFetchHost extends VariantDrawnRowHost, IStateTreeNode {
   rowFocus: readonly string[] | undefined
   rowHidden: readonly string[]
   rowFilter: readonly FieldPredicate[]
+  rowsField: VariantRowsField
+  rowSites: readonly RowSite[]
 }
 
 /**
@@ -404,18 +406,27 @@ export function variantFetchViews(self: VariantFetchHost) {
      * attributes, `rows.kept` and `rows.hidden`, none while no row draws: the row set
      * the fetch asks for, so it must not read `samplePloidy`. The attributes
      * arrive with the sample list, so the filter never runs ahead of them.
+     * A haplotype row filters on its own allele at a `rows.sites` site, which
+     * its sample's genotype does not answer, so there those entries narrow
+     * the rows alone.
      * `undefined` until the samples land; that transition wakes the fetch
      * autorun (reference/FETCH_KEYS.md).
      */
     get sourcesBase(): Source[] | undefined {
       const sources = self.adapterSamples
+      const filter =
+        self.rowsField === 'haplotype'
+          ? self.rowFilter.filter(
+              p => !self.rowSites.some(site => site.field === p.field),
+            )
+          : self.rowFilter
       return (
         sources &&
         (self.drawsGenotypeRows
           ? narrowRows(sources, {
               kept: self.rowFocus ?? [],
               hidden: self.rowHidden,
-              filter: self.rowFilter,
+              filter,
               rowAlias: entryAliasOf(sources),
             })
           : [])

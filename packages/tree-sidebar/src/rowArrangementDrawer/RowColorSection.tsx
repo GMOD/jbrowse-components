@@ -3,6 +3,7 @@ import { useId } from 'react'
 import PopoverPicker from '@jbrowse/core/ui/PopoverPicker'
 import { capitalizeFirst } from '@jbrowse/core/util'
 import { NO_VALUE_LABEL } from '@jbrowse/core/util/categoricalField'
+import { useLiveDraft } from '@jbrowse/core/util/hooks'
 import { makeStyles } from '@jbrowse/core/util/tss-react'
 import { pairedColorsOf } from '@jbrowse/display-kit/colorConfigSchema'
 import { MenuItem, TextField, Typography } from '@mui/material'
@@ -11,6 +12,7 @@ import { observer } from 'mobx-react'
 import { withPair, withoutPair } from '../color/rowColorChoice.ts'
 import { firstSeenValues, swatchShape, uncoloredSwatch } from './rowShowing.ts'
 
+import type { RowColorSetting } from '../color/rowColors.ts'
 import type { RowArrangementDisplay } from './types.ts'
 
 const useStyles = makeStyles()(theme => ({
@@ -36,16 +38,9 @@ const useStyles = makeStyles()(theme => ({
   },
 }))
 
-// Each value of `field` and the color its rows draw in
-function fieldValues(display: RowArrangementDisplay, field: string) {
-  const dealt = display.dealtValueColors
-  const pairs = pairedColorsOf(display.rowColorChannel.scale)
-  return firstSeenValues(display.expandedRows, field).map(value => ({
-    value,
-    color: dealt.get(value) ?? uncoloredSwatch(display),
-    paired: pairs.has(value),
-  }))
-}
+// A picker per value of a near-unique field is thousands of them, which takes
+// seconds to open and which nobody colors by hand
+const MAX_VALUES_LISTED = 100
 
 const ValueLine = observer(function ValueLine({
   display,
@@ -55,33 +50,49 @@ const ValueLine = observer(function ValueLine({
   field: string
 }) {
   const { classes } = useStyles()
+  const picks = useLiveDraft<RowColorSetting>({
+    node: display,
+    held: () => JSON.stringify(display.rowColorChannel),
+    write: next => {
+      display.setRowColorChannel(next)
+    },
+  })
+  const setting = picks.draft ?? display.rowColorChannel
+  const pairs = pairedColorsOf(setting.scale)
+  const dealt = display.dealtValueColors
+  const values = firstSeenValues(display.expandedRows, field)
+  const unlisted = values.length - MAX_VALUES_LISTED
   return (
     <div className={classes.values} data-testid="row-color-values">
-      {fieldValues(display, field).map(({ value, color, paired }) => {
+      {values.slice(0, MAX_VALUES_LISTED).map(value => {
         const label = value || NO_VALUE_LABEL
+        const color =
+          pairs.get(value) ?? dealt.get(value) ?? uncoloredSwatch(display)
         return (
           <span key={value} className={classes.value}>
             <PopoverPicker
               label={`Color of ${label}`}
               color={color ?? 'auto'}
-              unset={!paired}
+              unset={!pairs.has(value)}
               shape={swatchShape(display)}
               tooltip=""
               onChange={next => {
-                display.setRowColorChannel(
-                  withPair(display.rowColorChannel, value, next),
-                )
+                picks.edit(withPair(setting, value, next))
               }}
               onUnset={() => {
-                display.setRowColorChannel(
-                  withoutPair(display.rowColorChannel, value),
-                )
+                picks.edit(withoutPair(setting, value))
+                picks.flush()
               }}
             />
             <Typography variant="body2">{label}</Typography>
           </span>
         )
       })}
+      {unlisted > 0 ? (
+        <Typography variant="body2" color="textSecondary">
+          and {unlisted.toLocaleString('en-US')} more
+        </Typography>
+      ) : null}
     </div>
   )
 })

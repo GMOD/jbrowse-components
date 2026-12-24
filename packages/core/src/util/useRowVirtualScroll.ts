@@ -17,7 +17,7 @@ export type { VirtualScrollModel } from './useVirtualScrollWheel.ts'
  * scrolls, is `usePanelVirtualScroll` (ADR-027).
  */
 export function useRowVirtualScroll(
-  el: HTMLElement | null,
+  el: (Element & GlobalEventHandlers) | null,
   model: VirtualScrollModel | RowResizeTarget,
   scrollZoom: boolean,
 ) {

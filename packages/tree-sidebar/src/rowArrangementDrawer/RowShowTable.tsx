@@ -43,12 +43,13 @@ import {
   firstSeenValues,
   hiddenValues,
   listedRows,
+  namesHoldingAll,
   predicateSnapshot,
   shownUnder,
   showsSwatches,
   swatchShape,
-  uncoloredSwatch,
   toggledValue,
+  uncoloredSwatch,
   valueShows,
 } from './rowShowing.ts'
 
@@ -262,11 +263,11 @@ const HeaderMenu = observer(function HeaderMenu({
 // nothing else in the table
 const RowShowBox = observer(function RowShowBox({
   model,
-  shownCount,
+  lastNames,
   name,
 }: {
   model: RowShowingModel
-  shownCount: IComputedValue<number>
+  lastNames: IComputedValue<ReadonlySet<string>>
   name: string
 }) {
   const { classes } = useStyles()
@@ -275,7 +276,7 @@ const RowShowBox = observer(function RowShowBox({
     model.hiddenSet,
     model.liveDisplay()?.rowAlias,
   )
-  const last = !hidden && shownCount.get() === 1
+  const last = !hidden && lastNames.get().has(name)
   const box = (
     <Checkbox
       size="small"
@@ -438,10 +439,10 @@ const RowShowTable = observer(function RowShowTable({
 }) {
   const { classes } = useStyles()
   const [wrappers] = useState(() => new WeakMap<Row, TableRow>())
-  const [shownCount] = useState(() =>
+  const [lastNames] = useState(() =>
     computed(() => {
       const live = model.liveDisplay()
-      return live ? shownUnder(live, model.hidden).length : 0
+      return live ? namesHoldingAll(live, model.hidden) : new Set<string>()
     }),
   )
   const [query, setQuery] = useState('')
@@ -591,7 +592,7 @@ const RowShowTable = observer(function RowShowTable({
     width: 28,
     header: () => <HeaderShowBox model={model} />,
     cell: ({ row }) => (
-      <RowShowBox model={model} shownCount={shownCount} name={row.name} />
+      <RowShowBox model={model} lastNames={lastNames} name={row.name} />
     ),
   }
 

@@ -38,9 +38,6 @@ const useStyles = makeStyles()(theme => ({
       content: '" ✕"',
       opacity: 0.6,
     },
-    '&:hover': {
-      background: theme.palette.action.hover,
-    },
     '&:hover::after': {
       opacity: 1,
     },
@@ -54,9 +51,6 @@ const useStyles = makeStyles()(theme => ({
     cursor: 'default',
     '&::after': {
       content: 'none',
-    },
-    '&:hover': {
-      background: theme.palette.background.paper,
     },
   },
 }))
@@ -75,10 +69,9 @@ const useStyles = makeStyles()(theme => ({
  * the button, it carries a ✕ so that reads as true before you hover it, and it
  * is in the tab order for anyone not reaching for a mouse.
  *
- * `hint` undefined is the nothing-to-say state, and the chip stays mounted
- * through it, so a dismissal survives the condition going away and coming back.
- * Passing an object rather than children keeps that state one prop rather than
- * a `shown` flag the caller can contradict.
+ * `hint` undefined is the nothing-to-say state. Passing an object rather than
+ * children keeps that state one prop rather than a `shown` flag the caller can
+ * contradict.
  *
  * `onClick` makes the chip act instead of dismiss — the subtree-filter chip
  * clears the filter, which is what makes the condition go away.

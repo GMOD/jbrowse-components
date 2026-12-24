@@ -31,7 +31,7 @@ export interface MarkClusterModel extends ClusterRunModel<Row> {
   clusterPartition: string[][] | undefined
   layerRequests: LayerRequest[]
   markColors: ColorSource[]
-  host: { bpPerPx: number }
+  host: { width: number }
   rpcProps: () => { transform: TransformStep[]; facet?: FacetSpec }
   adapterOptions: object | undefined
   resolveAdapterOptions: (
@@ -47,7 +47,9 @@ export interface MarkClusterDialogModel
 /**
  * The matrix request: the display's own split, steps and adapter options over
  * `regions`, and the mark `rowCompare` names with what it compares, less the
- * categories its key hides, one matrix row per row clustered.
+ * categories its key hides, one matrix row per row clustered. The regions
+ * share the view's width in columns, since a declared `clusterRegion` can be
+ * far narrower or wider than the view.
  */
 export async function markRowMatrixArgs(
   model: MarkClusterModel,
@@ -63,13 +65,14 @@ export async function markRowMatrixArgs(
       'Clustering compares the rows of a bar, point, line, rule or rect mark, and none draws at this zoom',
     )
   }
+  const span = regions.reduce((sum, r) => sum + (r.end - r.start), 0)
   return {
     adapterConfig: model.adapterConfig,
     regions,
     rows: model.shownRows.map(row => row.name),
     transform,
     facet,
-    bpPerPx: model.host.bpPerPx,
+    bpPerPx: span / (model.host.width || 1),
     layer,
     compare: rowCompare.by,
     hidden: hiddenEntriesOf(model.markColors[rowCompare.mark]),

@@ -819,3 +819,13 @@ test('a listing names the rows on its field, or on the key a flatten wrote over 
     listingNamesRows('i', 'subfeatures', [{ type: 'flatten', key: 'i' }]),
   ).toBe(true)
 })
+
+test('a run bins at its own span, whatever the view shows', async () => {
+  const display = loaded({ rows: 'source' }, TISSUE_RECTS)
+  const args = await markRowMatrixArgs(
+    display,
+    [{ ...REGION, start: 0, end: 80 }],
+    new AbortController().signal,
+  )
+  expect(args.bpPerPx).toBe(80 / display.host.width)
+})

@@ -140,6 +140,39 @@ describe('the guide tree draws while a rotation of it lists `rows.sort`', () => 
     expect(display.staleTreeHint).toBeUndefined()
   })
 
+  it('keeps the tree of a run that parts a copy from its species', () => {
+    const { display } = createMafTestEnvironment().createDisplay()
+    display.setSamples({
+      samples: ['mm10', 'hg38', 'mm10~2', 'rn6'].map(sample),
+      treeNewick: undefined,
+      samplesCanonical: true,
+    })
+    const order = ['mm10', 'hg38', 'mm10~2', 'rn6']
+    display.setRowOrder(named(order), {
+      tree: '((mm10,hg38),(mm10~2,rn6));',
+      provenance: { regions: [], settings: [] },
+    })
+    expect(rowNames(display)).toEqual(order)
+    expect(display.hierarchy).toBeDefined()
+  })
+
+  it('takes a copy not loaded along when its species is reordered', () => {
+    const { display } = createMafTestEnvironment().createDisplay()
+    const load = (samples: string[]) => {
+      display.setSamples({
+        samples: samples.map(sample),
+        treeNewick: TREE,
+        samplesCanonical: true,
+      })
+    }
+    load(['hg38', 'panTro4', 'mm10'])
+    reorder(display, ['hg38', 'hg38~2', 'panTro4', 'mm10'])
+    reorder(display, ['mm10', 'hg38', 'panTro4'])
+    load(['hg38', 'hg38~2', 'panTro4', 'mm10'])
+    expect(rowNames(display)).toEqual(['mm10', 'hg38', 'hg38~2', 'panTro4'])
+    expect(display.hierarchy).toBeDefined()
+  })
+
   // Cactus writes a second copy where a block aligns a species twice
   it('forks a species over the copy a block aligns beside it', () => {
     const { display } = createMafTestEnvironment().createDisplay()

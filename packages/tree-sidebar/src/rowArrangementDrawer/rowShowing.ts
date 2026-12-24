@@ -32,6 +32,32 @@ export function shownUnder(
   })
 }
 
+/**
+ * The names whose hiding would leave no row shown: the last row's, and a name
+ * every shown row answers to, as a species does for its MAF copies.
+ */
+export function namesHoldingAll(
+  display: Pick<
+    RowArrangementDisplay,
+    'arrangedRows' | 'rowNarrowing' | 'narrowRows' | 'rowAlias'
+  >,
+  hidden: readonly string[],
+): ReadonlySet<string> {
+  const names = shownUnder(display, hidden).map(row => row.name)
+  const answersTo = (name: string) => display.rowAlias?.(name) ?? name
+  const first = names[0]
+  return new Set(
+    first === undefined
+      ? []
+      : [
+          ...(names.length === 1 ? [first] : []),
+          ...(names.every(name => answersTo(name) === answersTo(first))
+            ? [answersTo(first)]
+            : []),
+        ],
+  )
+}
+
 type SwatchDisplay = Pick<
   RowArrangementDisplay,
   'rowColorPaintsMarks' | 'uncoloredRowColor'

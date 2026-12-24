@@ -452,7 +452,13 @@ export function TreeSidebarMixin<S extends Row = Row>() {
         )
       }
       function writeOrder(rows: readonly { name: string }[], run?: ClusterRun) {
-        const domain = orderOver(self.rowSort, rows)
+        const written = new Set(rows.map(row => row.name))
+        // a row not loaded follows its parent's new place, not its own old one
+        const current = self.rowSort.filter(name => {
+          const parent = self.rowParent({ name } as S)?.name
+          return parent === undefined || !written.has(parent)
+        })
+        const domain = orderOver(current, rows)
         const dropTree = !run && self.orderDropsRowTree(domain)
         write('sort', domain)
         if (run) {

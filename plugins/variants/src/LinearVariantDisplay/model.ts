@@ -1372,7 +1372,7 @@ export function stateModelFactory(
               phased: self.rowsField === 'haplotype',
             })
             if (sorted) {
-              self.setRowOrder(sorted)
+              self.setRowOrder(self.withHiddenInClades(sorted))
             }
           }
           return sorted !== undefined

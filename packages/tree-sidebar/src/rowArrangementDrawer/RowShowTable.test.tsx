@@ -117,6 +117,22 @@ test("a display whose rows take no `field`, as MAF's, hides rows by checkbox and
   expect(display.shownRows.map(row => row.name)).toEqual(['c', 'd'])
 })
 
+test("a species' box is fixed while only it and its copies show", () => {
+  const CopyDisplay = Display.named('CopyDisplay').views(() => ({
+    get discoveredRows() {
+      return ['a', 'a~2', 'b'].map(name => ({ name }))
+    },
+    rowParent(row: { name: string }) {
+      return row.name === 'a~2' ? { name: 'a', labelSuffix: '' } : undefined
+    },
+  }))
+  setup({ hidden: ['b'] }, CopyDisplay)
+  const box = (name: string) =>
+    screen.getByRole<HTMLInputElement>('checkbox', { name })
+  expect(box('Show a').disabled).toBe(true)
+  expect(box('Show a~2').disabled).toBe(false)
+})
+
 describe('the filter box', () => {
   it('narrows the listed rows by name or attribute text where they overflow, writing nothing', () => {
     mockTableRoom.height = 60

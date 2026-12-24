@@ -4,6 +4,7 @@ import { orderRowsByValueAt } from '@jbrowse/tree-sidebar'
 
 import { buildColumnForGenomicOffset } from '../LinearMafRenderer/binning.ts'
 import { columnAtBp } from '../LinearMafRenderer/blockAtBp.ts'
+import { copyParent } from '../util/sampleCopies.ts'
 
 import type { MafRegionData } from '../LinearMafRenderer/mafRenderingBackendTypes.ts'
 
@@ -19,7 +20,8 @@ const GAP = '-'
  *
  * Blocks are ordered largest first, then by base, with the rows deleting the
  * column after every base and the rows with no aligned block at the column
- * after those (`orderRowsByValueAt`'s missing-last rule). Commonest first is a
+ * after those (`orderRowsByValueAt`'s missing-last rule), but for a copy row,
+ * which goes with its species there. Commonest first is a
  * statement a reader can check; ordering by the base's own letter would put
  * the same rows in a different order over an A/T site than over a C/G one. The
  * last tiebreak is `cmpStr`, not `localeCompare`: this order reaches screenshot
@@ -54,6 +56,13 @@ export function orderMafRowsByBaseAt<T extends { name: string }>(
           isGapByte(code) ? GAP : String.fromCharCode(code & ~LOWER_BIT),
         )
       }
+    }
+  }
+  for (const { name } of rows) {
+    const parent = copyParent(name)
+    const base = parent === undefined ? undefined : baseByName.get(parent)
+    if (base !== undefined && !baseByName.has(name)) {
+      baseByName.set(name, base)
     }
   }
   const blockSize = new Map<string, number>()

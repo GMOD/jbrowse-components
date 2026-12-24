@@ -20,7 +20,7 @@ export interface PointerPresence {
 }
 
 export function trackPointerPresence(
-  el: HTMLElement,
+  el: Element,
   onLeave?: () => void,
 ): PointerPresence {
   let over = true

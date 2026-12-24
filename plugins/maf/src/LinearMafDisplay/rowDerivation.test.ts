@@ -196,6 +196,16 @@ test('a recolor over an adapter color, in place', () => {
   expect(derived(display)).toMatchSnapshot()
 })
 
+test('sort at a column keeps the supplied tree a hidden row would part', () => {
+  const display = loaded({ tree: true })
+  landRegion(display)
+  display.setRowHidden(['panTro4'])
+  expect(display.sortRowsByBaseAt('ctgA', 102)).toBe(true)
+  expect(display.hierarchy).toBeDefined()
+  display.setRowHidden([])
+  expect(display.hierarchy).toBeDefined()
+})
+
 test('sort at a column orders the rows by base and drops the supplied tree', () => {
   const display = loaded({ tree: true })
   landRegion(display)

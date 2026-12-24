@@ -37,6 +37,15 @@ export type ClusterMatrix = Map<string, NumericRow>
  */
 export const MIN_CLUSTER_ROWS = 2
 
+function holdsValue(row: NumericRow) {
+  for (const value of row) {
+    if (value) {
+      return true
+    }
+  }
+  return false
+}
+
 /**
  * The tail every clustering RPC shares: hand a name→values matrix to hclust,
  * forward its progress onto the status channel, and return the row `order` plus
@@ -77,6 +86,9 @@ export async function clusterMatrix({
     throw new Error(
       `Clustering needs at least ${MIN_CLUSTER_ROWS} rows, got ${data.size}`,
     )
+  }
+  if (![...data.values()].some(holdsValue)) {
+    throw new Error('Nothing in this region tells the rows apart')
   }
   const slices = partition ? sliceMatrix(data, partition) : [data]
   if (slices.length === 1) {

@@ -25,7 +25,7 @@ export interface RowResizeTarget extends VirtualScrollModel {
  */
 export function applyRowResizeWheel(
   e: WheelEvent,
-  el: HTMLElement,
+  el: Element,
   model: RowResizeTarget,
 ) {
   e.preventDefault()

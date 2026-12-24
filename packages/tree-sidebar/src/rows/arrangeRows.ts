@@ -104,11 +104,10 @@ function inheritedLabel(
 // The earliest index of a domain entry no row draws that `alias` maps onto a
 // drawn row, by that row: a sample ranks at its first haplotype entry
 function collapsedRanks(
-  rows: readonly { name: string }[],
+  drawn: ReadonlySet<string>,
   domain: readonly string[],
   alias: RowAlias,
 ) {
-  const drawn = new Set(rows.map(row => row.name))
   const ranks = new Map<string, number>()
   for (let i = 0; i < domain.length; i++) {
     const name = domain[i]!
@@ -136,7 +135,9 @@ function earliest(...ranks: (number | undefined)[]) {
 }
 
 // `rows` with the ones `domain` places first, in its order, and how many it
-// places
+// places. A row ranks at the earlier of its own entry and its parent's, so the
+// latest order wins at either field; one drawn beside its parent, as a MAF copy
+// is beside its species, ranks at its own where it has one.
 function rankRows<S extends { name: string }>(
   rows: S[],
   domain: readonly string[],
@@ -151,16 +152,20 @@ function rankRows<S extends { name: string }>(
       rank.set(domain[i]!, i)
     }
   }
-  const collapsed = alias ? collapsedRanks(rows, domain, alias) : undefined
+  const drawn = alias && new Set(rows.map(row => row.name))
+  const collapsed = drawn && collapsedRanks(drawn, domain, alias)
   const ranks = new Int32Array(rows.length).fill(-1)
   const starts = new Int32Array(domain.length + 1)
   let listed = 0
   for (let i = 0; i < rows.length; i++) {
     const { name } = rows[i]!
     const other = alias ? otherName(alias, name) : undefined
+    const own = rank.get(name)
+    const ownWins =
+      own !== undefined && other !== undefined && !!drawn?.has(other)
     const r = earliest(
-      rank.get(name),
-      other === undefined ? undefined : rank.get(other),
+      own,
+      other === undefined || ownWins ? undefined : rank.get(other),
       collapsed?.get(name),
     )
     if (r !== undefined) {

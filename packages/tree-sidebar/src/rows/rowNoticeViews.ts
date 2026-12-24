@@ -30,6 +30,7 @@ import type { FieldPredicate } from '@jbrowse/core/util/fieldPredicate'
 export interface RowNoticeHost<S extends Row> extends BaseRowsHost {
   expandedRows: S[]
   shownRows: S[]
+  drawnRows: S[]
   rowBanding: RowBanding | undefined
   rowBand(row: S): string
   rowNarrowing: RowNarrowing
@@ -228,7 +229,7 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
       const clears = this.rowNarrowingClears
       return self.rowNarrowingShows
         ? {
-            text: `Showing ${self.shownRows.length} of ${self.expandedRows.length} rows${clears ? ' · Show all' : ''}`,
+            text: `Showing ${self.drawnRows.length} of ${self.expandedRows.length} rows${clears ? ' · Show all' : ''}`,
             title: [
               ...(clears ? ['Click to show every row again'] : []),
               ...(base ? [`The track's config keeps rows where ${base}`] : []),
@@ -243,7 +244,7 @@ export function rowNoticeViews<S extends Row>(self: RowNoticeHost<S>) {
      * chip with the controls. Empty while every row shows.
      */
     get svgTrackLabelNote(): string {
-      const shown = self.shownRows.length
+      const shown = self.drawnRows.length
       const all = self.expandedRows.length
       return self.rowNarrowingShows && shown < all
         ? `showing ${shown} of ${all} rows`

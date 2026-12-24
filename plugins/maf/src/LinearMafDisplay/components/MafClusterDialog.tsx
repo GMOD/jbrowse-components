@@ -31,7 +31,7 @@ const MafClusterDialog = observer(function MafClusterDialog({
       matrixLabel="identity matrix"
       tsvFilename="identity.tsv"
       canRun={model.autoClusterReady}
-      matrixKey={sources.length ? ['identityMatrix', model] : null}
+      matrixKey={sources.length ? ['identityMatrix', sources] : null}
       run={args => runMafClustering({ model, ...args })}
       // The same rows the auto path clusters, or a pasted order indexes against
       // a different row set.

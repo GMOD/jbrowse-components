@@ -40,7 +40,7 @@ export function treeContentHeight(model: {
   height: number
   rowsTopOffset: number
 }) {
-  return model.height - model.rowsTopOffset
+  return Math.max(0, model.height - model.rowsTopOffset)
 }
 
 interface TreeShowingModel {

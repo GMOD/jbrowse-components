@@ -30,7 +30,7 @@ import type { ClusterDialogProps } from './types.ts'
 // produces and the default here reproduces it rather than quietly returning a
 // different tree from the same dialog.
 const methods = {
-  average: 'Average (UPGMA, matches "Run clustering")',
+  average: 'Average (UPGMA, the method "Run clustering" uses)',
   single: 'Single',
   complete: 'Complete',
 }

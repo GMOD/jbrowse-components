@@ -1435,3 +1435,37 @@ describe('staleTreeHint', () => {
     ).toBeUndefined()
   })
 })
+
+describe('withHiddenInClades under a supplied tree', () => {
+  const TestDisplay = types
+    .compose(
+      'TestTreeDisplay',
+      TreeSidebarMixin(),
+      types.model({
+        type: types.literal('TestTreeDisplay'),
+        configuration: configSchema,
+      }),
+    )
+    .views(() => ({
+      get discoveredRows() {
+        return ['A', 'B', 'C', 'D'].map(name => ({ name }))
+      },
+    }))
+  const placed = (order: string[]) =>
+    TestDisplay.create({
+      type: 'TestTreeDisplay',
+      configuration: { rows: { tree: '((A,B),(C,D));', hidden: ['B'] } },
+    })
+      .withHiddenInClades(order.map(name => ({ name })))
+      .map(row => row.name)
+
+  it('moves a hidden row the order would part from its clade', () => {
+    expect(placed(['C', 'D', 'A', 'B'])).toEqual(['C', 'D', 'A', 'B'])
+    expect(placed(['A', 'C', 'D', 'B'])).toEqual(['A', 'B', 'C', 'D'])
+  })
+
+  it('leaves an order the tree lists, and one no rotation does', () => {
+    expect(placed(['B', 'A', 'C', 'D'])).toEqual(['B', 'A', 'C', 'D'])
+    expect(placed(['C', 'A', 'D', 'B'])).toEqual(['C', 'A', 'D', 'B'])
+  })
+})

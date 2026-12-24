@@ -21,7 +21,7 @@ export interface VirtualScrollModel {
 // An owner that IS the panel (the scrollbar binds this hook to its own marked
 // track) or sits ABOVE it (`TrackContainer` marks its whole overlay layer) does
 // not count.
-function claimedInside(panel: HTMLElement, target: EventTarget | null) {
+function claimedInside(panel: Element, target: EventTarget | null) {
   const owner =
     target instanceof Element ? target.closest('[data-gesture-owner]') : null
   return owner !== null && owner !== panel && panel.contains(owner)
@@ -39,16 +39,16 @@ function claimedInside(panel: HTMLElement, target: EventTarget | null) {
  * gestures opt out with `[data-gesture-owner]`.
  */
 export function useVirtualScrollWheel(
-  panel: HTMLElement | null,
+  panel: (Element & GlobalEventHandlers) | null,
   model: VirtualScrollModel,
-  onWheel: (e: WheelEvent, scroll: () => void, panel: HTMLElement) => void,
+  onWheel: (e: WheelEvent, scroll: () => void, panel: Element) => void,
 ) {
   const latch = useMemo(() => createScrollLatch(), [])
   const frame = useMemo(() => createFrameCoalescer(), [])
   // The offset as it advances across one frame's events, so the latch sees
   // every delta before the model has committed any of them.
   const runningRef = useRef(0)
-  const handleWheel = useEventCallback((e: WheelEvent, el: HTMLElement) => {
+  const handleWheel = useEventCallback((e: WheelEvent, el: Element) => {
     onWheel(
       e,
       () => {
