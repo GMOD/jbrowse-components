@@ -32,13 +32,19 @@ import type {
 } from './screenshot-specs.ts'
 import type { Page } from 'puppeteer'
 
-// The pre-shot steps every frame gets, then the screenshot straight to `file`.
+// The gates and pre-shot steps every frame gets, a stage's as much as a single
+// frame's, then the screenshot straight to `file`.
 async function shoot(
   page: Page,
   spec: SessionUrlSpec,
   annotations: Annotation[] | undefined,
   file: string,
 ) {
+  await assertViewsPresent(page, spec)
+  await assertViewsRendered(page, spec.name)
+  if (!spec.allowUnsettled) {
+    await assertRenderSettled(page, spec)
+  }
   if (spec.tooltip === 'hide') {
     await hideLingeringTooltip(page)
   } else {
@@ -169,11 +175,8 @@ async function captureStage(
   if (stage.viewportHeight) {
     await setViewportHeight(page, stage.viewportHeight)
   }
-  await waitForSpecFrame(page, spec)
-  await shoot(page, spec, stage.annotations, file)
-  // per stage, since the staged frames ARE the published image
-  await assertViewsPresent(page, stageSpec)
-  await assertViewsRendered(page, spec.name)
+  await waitForSpecFrame(page, stageSpec)
+  await shoot(page, stageSpec, stage.annotations, file)
 }
 
 async function captureStages(
@@ -210,11 +213,6 @@ export async function renderUrlSpecToTemp(
   if (spec.actions?.length) {
     await runActions(page, spec.name, spec.actions)
     await waitForSpecFrame(page, spec)
-  }
-  await assertViewsPresent(page, spec)
-  await assertViewsRendered(page, spec.name)
-  if (!spec.allowUnsettled) {
-    await assertRenderSettled(page, spec)
   }
   const renderPath = tempPath('jb-final', spec.name, suffix)
   if (spec.stages && spec.stages.length > 0) {

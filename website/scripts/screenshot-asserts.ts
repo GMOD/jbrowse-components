@@ -9,6 +9,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { displayCensusInPage } from '@jbrowse/browser-test-utils'
+
 import { debugDir } from './paths.ts'
 
 import type { BrowserScreenshotSpec } from './screenshot-specs.ts'
@@ -143,175 +145,49 @@ export async function assertViewsRendered(page: Page, name: string) {
   }
 }
 
-// Guard against silently saving a half-rendered capture: at shoot time no
-// display should still show a *visible* loading overlay, an error banner, or a
-// region-too-large message. These slip past the readiness waits when a fetch
-// starts after them (the FetchVisibleRegions autorun debounces ~600ms, so
-// waitForLoadingComplete can pass before the overlay even appears) or when a
-// worker RPC errors/hangs — exactly the states that otherwise render as an
-// unnoticed "Loading" PNG. Detection mirrors waitForQuiescent's visibility rules
-// (an element counts only if it and its ancestors aren't display:none /
-// visibility:hidden / opacity:0 / zero-size) so the opacity-hidden idle overlay
-// doesn't false-positive. Opt out per spec with `allowUnsettled` when the state
-// IS the subject.
-//
-// Deliberately keyed off test-ids and TooLargeMessage's own literal rather than
-// waitForQuiescent's /^(loading|rendering|…)/ pattern: that pattern is safe for a
-// *wait* (a false match only costs a swallowed timeout) but not for an assertion
-// — a track menu item once labelled "Rendering mode" matched it, which failed
-// the trio-matrix specs while catching nothing real across the suite.
+// What a frame can still show after `waitForFrame` passed: a "too much data"
+// banner, which the gate reports without failing over, and bare status text
+// ("Loading...") that carries no `data-busy`, so the gate cannot see it. A page
+// with no session has no gate at all, and this is its only check. Errors,
+// overlays and unpainted displays are the gate's. Opt out with `allowUnsettled`
+// when the state IS the subject.
 export async function assertRenderSettled(
   page: Page,
   spec: BrowserScreenshotSpec,
 ) {
-  const problems = await page.evaluate(() => {
-    const isVisible = (el: Element) => {
-      let cur: Element | null = el
-      while (cur) {
-        const s = getComputedStyle(cur)
-        if (
-          s.display === 'none' ||
-          s.visibility === 'hidden' ||
-          Number(s.opacity) === 0
-        ) {
-          return false
-        }
-        cur = cur.parentElement
-      }
-      const r = el.getBoundingClientRect()
-      return r.width > 0 && r.height > 0
-    }
-    const found: { kind: string; text: string }[] = []
-
-    // a view still waiting on its assembly / init navigation paints a spinner in
-    // place of its whole body (ViewContainer: data-view-phase)
-    for (const el of document.querySelectorAll('[data-view-phase="loading"]')) {
-      if (isVisible(el)) {
-        found.push({
-          kind: 'view-loading',
-          text: (el as HTMLElement).innerText.slice(0, 200),
-        })
-      }
-    }
-    // loading overlay, or its canceled state (LoadingOverlay)
-    for (const el of document.querySelectorAll(
-      '[data-testid="loading-overlay"], [data-testid="loading-overlay-canceled"]',
-    )) {
-      if (isVisible(el)) {
-        found.push({
-          kind: 'loading-overlay',
-          text: (el as HTMLElement).innerText.slice(0, 200),
-        })
-      }
-    }
-    // error banner (ErrorBar and ErrorBanner both render a
-    // data-testid="reload_button" for their retry)
-    for (const el of document.querySelectorAll(
-      '[data-testid="reload_button"]',
-    )) {
-      if (isVisible(el)) {
-        // the retry button sits in the Alert's action slot, whose own div holds
-        // only buttons — climb to the Alert itself or the message is empty
-        const bar = el.closest('[role="alert"]') ?? el.closest('div') ?? el
-        found.push({
-          kind: 'error-banner',
-          text: (bar as HTMLElement).innerText.slice(0, 300),
-        })
-      }
-    }
-    // error snackbar (session.notifyError -> SnackbarContents, which tags its
-    // Alert data-testid="snackbar-<level>"). A different surface from the
-    // ErrorBar above, and it carries no reload_button, so a view that failed to
-    // *launch* used to capture a blank page and report success: two
-    // BreakpointSplitView figures that passed their panels under `init` instead
-    // of `views` shipped as empty sessions before this check existed. Warnings
-    // are not failures; only the error level is.
-    for (const el of document.querySelectorAll(
-      '[data-testid="snackbar-error"]',
-    )) {
-      if (isVisible(el)) {
-        found.push({
-          kind: 'error-snackbar',
-          text: (el as HTMLElement).innerText.slice(0, 300),
-        })
-      }
-    }
-    // The red box ErrorMessage/ErrorBanner render into, which is a THIRD error
-    // surface: it carries no reload_button and is not a snackbar, so it sailed
-    // past both checks above. A full sweep found it the only way it could be
-    // found — by eye, on a committed figure: `sv_cgiab/dotplot_import_form` had
-    // been publishing an MST type error banner across the top of the import
-    // form it is supposed to be showing.
-    for (const el of document.querySelectorAll(
-      '[data-testid="error-message-box"]',
-    )) {
-      if (isVisible(el)) {
-        found.push({
-          kind: 'error-box',
-          text: (el as HTMLElement).innerText.slice(0, 300),
-        })
-      }
-    }
-
-    // region-too-large message (TooLargeMessage's BlockMsg carries no test-id, so
-    // key off its own literal); own text nodes only, so the wrapping Alert and
-    // every ancestor up to body don't each report the same message.
-    //
-    // Candidates come from a text-node walk rather than `body *` for the same
-    // reason waitForQuiescent's do: only an element with own text can match
-    // either literal below, and building the own-text string for every element
-    // on a heavy page is the expensive part. Same set, a fraction of the work.
-    const candidates = new Set<Element>()
+  const { tooLarge } = await page.evaluate(displayCensusInPage)
+  const statusTexts = await page.evaluate(() => {
+    // the whole own text, so a menu row ("Rendering mode") cannot match
+    const status =
+      /^(loading|rendering|computing|aligning)([.…]{1,3}|\s+\d{1,3}%)?$/i
+    const found = new Set<string>()
     const walker = document.createTreeWalker(
       document.body,
       NodeFilter.SHOW_TEXT,
     )
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const parent = n.parentElement
-      if (parent && parent !== document.body && (n.textContent ?? '').trim()) {
-        candidates.add(parent)
+      const text = (n.textContent ?? '').trim()
+      if (
+        status.test(text) &&
+        n.parentElement?.checkVisibility({
+          opacityProperty: true,
+          visibilityProperty: true,
+        })
+      ) {
+        found.add(text)
       }
     }
-    for (const el of candidates) {
-      const own = Array.from(el.childNodes)
-        .filter(n => n.nodeType === Node.TEXT_NODE)
-        .map(n => n.textContent ?? '')
-        .join('')
-        .trim()
-      if (
-        own.toLowerCase().includes('force load (may be slow)') &&
-        isVisible(el)
-      ) {
-        found.push({ kind: 'region-too-large', text: own.slice(0, 200) })
-      }
-      // a view stuck before its tracks mount paints a bare "Loading" with no
-      // overlay test-id at all — that shipped a blank capture once. Anchor the
-      // whole text so a menu item ("Rendering mode") can't match the way
-      // waitForQuiescent's prefix pattern did.
-      if (
-        /^(loading|rendering|computing|aligning)([.…]{1,3}|\s+\d{1,3}%)?$/i.test(
-          own,
-        ) &&
-        isVisible(el)
-      ) {
-        found.push({ kind: 'status-text', text: own.slice(0, 200) })
-      }
-    }
-    // dedupe by kind+text
-    const seen = new Set<string>()
-    return found.filter(f => {
-      const k = `${f.kind}:${f.text}`
-      return seen.has(k) ? false : (seen.add(k), true)
-    })
+    return [...found]
   })
+  const problems = [
+    ...tooLarge.map(d => `"too much data" banner on ${d.name}`),
+    ...statusTexts.map(text => `status text "${text}"`),
+  ]
   if (problems.length > 0) {
     await debugDump(page, spec.name)
-    const detail = problems
-      .map(p => `${p.kind}: ${p.text.replaceAll(/\s+/g, ' ').trim()}`)
-      .join(' | ')
     throw new Error(
-      `capture not settled (still shows loading/error/too-large): ${detail}. ` +
-        `If this state is the intended subject, set allowUnsettled: true on the spec.`,
+      `capture not settled: ${problems.join(' | ')}. ` +
+        'If this state is the intended subject, set allowUnsettled: true on the spec.',
     )
   }
 }
@@ -361,9 +237,8 @@ export function markPageAlive(page: Page) {
 // A renderer crash or an app reload gives Chrome a brand-new frame, and the
 // readiness waits happily pass on it a second time, so the capture lands on a
 // bare "Loading" panel — that is how a blank whole-genome TCGA cohort frame
-// got committed over a good one. `assertRenderSettled` can't be relied on to
-// catch it: it runs before the reload can happen, and the post-reload page is
-// briefly indistinguishable from a slow first paint.
+// got committed over a good one. The post-reload page is briefly
+// indistinguishable from a slow first paint, so no other check catches it.
 //
 // A `window` token rather than the `framenavigated` event on purpose: JBrowse
 // rewrites its own URL through history.replaceState as the session changes,
