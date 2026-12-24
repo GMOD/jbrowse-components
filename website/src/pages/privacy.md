@@ -13,9 +13,11 @@ When jbrowse-web or jbrowse-desktop loads, it sends an anonymous usage report to
 Google Analytics and to a JBrowse analytics endpoint. The report holds the
 JBrowse version, load time, screen size, the renderer in use, counts of tracks,
 assemblies and open views, track, view and plugin type names, and which of
-JBrowse's own URL parameters were present (their names, not their values).
-Google Analytics also sets a cookie, which tells repeat visits from the same
-browser apart.
+JBrowse's own URL parameters were present (their names, not their values). The
+report to Google also holds the address of the page JBrowse runs on and, when a
+link on another site brought you there, the address of that page, both without
+the part after a `?` or `#`. Google Analytics also sets a cookie, which tells
+repeat visits from the same browser apart.
 
 When you leave the tab, it sends a shorter report to the JBrowse analytics
 endpoint: how long the page was open, and which types of view, track and side

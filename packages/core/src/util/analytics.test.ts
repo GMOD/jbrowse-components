@@ -99,6 +99,54 @@ test('writeGAAnalytics injects the tracker script and sends the pageview', async
   delete window.ga
 })
 
+describe('the page address in the Google report', () => {
+  function reported(referrer: string) {
+    const ga = jest.fn()
+    window.ga = ga
+    window.history.replaceState(
+      null,
+      '',
+      '/jbrowse/?config=c.json&session=x#hash',
+    )
+    jest.spyOn(document, 'referrer', 'get').mockReturnValue(referrer)
+    void writeGAAnalytics(rootModel, Date.now())
+    const calls = ga.mock.calls.map(([command]) => command)
+    expect(calls).toEqual([
+      'create',
+      'jbrowseTracker.set',
+      'jbrowseTracker.send',
+    ])
+    return ga.mock.calls[1]![1]
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+    window.history.replaceState(null, '', '/')
+    delete window.ga
+  })
+
+  test('is its origin and path', () => {
+    expect(reported('')).toEqual({
+      location: `${window.location.origin}/jbrowse/`,
+      page: '/jbrowse/',
+      referrer: undefined,
+    })
+  })
+
+  test('comes with the origin and path of a referrer on another host', () => {
+    expect(
+      reported('https://example.org/jb2/?config=c.json#hash'),
+    ).toHaveProperty('referrer', 'https://example.org/jb2/')
+  })
+
+  test('leaves out a referrer on the same host', () => {
+    expect(reported(`${window.location.origin}/a?b`)).toHaveProperty(
+      'referrer',
+      undefined,
+    )
+  })
+})
+
 test('writeGAAnalytics resolves when reading the model throws', async () => {
   const dead = {
     ...rootModel,

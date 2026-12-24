@@ -191,6 +191,28 @@ export async function writeAWSAnalytics(
   }
 }
 
+function withoutQueryAndHash(address: string) {
+  const url = new URL(address)
+  url.search = ''
+  url.hash = ''
+  return url.href
+}
+
+// The report carries the page's address, and an off-site referrer's, without its
+// query.
+function pageFields() {
+  const { referrer } = document
+  const { href, hostname, pathname } = window.location
+  return {
+    location: withoutQueryAndHash(href),
+    page: pathname,
+    referrer:
+      referrer && new URL(referrer).hostname !== hostname
+        ? withoutQueryAndHash(referrer)
+        : undefined,
+  }
+}
+
 export async function writeGAAnalytics(
   rootModel: AnalyticsRootModel,
   initialTimestamp: number,
@@ -227,6 +249,7 @@ export async function writeGAAnalytics(
     document.head.append(analyticsScriptNode)
 
     window.ga?.('create', jbrowseUser, 'auto', 'jbrowseTracker')
+    window.ga?.('jbrowseTracker.set', pageFields())
     window.ga?.('jbrowseTracker.send', 'pageview', gaData)
   } catch (e) {
     console.warn('Failed to write analytics to GA.', e)
