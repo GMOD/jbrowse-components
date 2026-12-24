@@ -1252,6 +1252,7 @@ const PRESETS_ONLY_ADAPTERS_DERIVE: Record<string, string[]> = {
   svType: [
     'VcfAdapter',
     'VcfTabixAdapter',
+    'BcfAdapter',
     'SplitVcfTabixAdapter',
     'BedpeAdapter',
   ],

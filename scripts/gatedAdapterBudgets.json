@@ -1,5 +1,6 @@
 {
   "BamAdapter": "own:5000000",
+  "BcfAdapter": "own:5000000",
   "BedTabixAdapter": "display",
   "BgzipMafAdapter": "display",
   "BgzipTaffyAdapter": "display",

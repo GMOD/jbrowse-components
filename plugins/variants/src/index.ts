@@ -1,6 +1,7 @@
 import Plugin from '@jbrowse/core/Plugin'
 import { svClassOf } from '@jbrowse/core/util/svAlt'
 
+import BcfAdapterF from './BcfAdapter/index.ts'
 import LDDisplayF from './LDDisplay/index.ts'
 import LDTrackF from './LDTrack/index.ts'
 import LinearVariantDisplayF from './LinearVariantDisplay/index.ts'
@@ -47,6 +48,7 @@ export default class VariantsPlugin extends Plugin {
   install(pluginManager: PluginManager) {
     VcfAdapterF(pluginManager)
     VcfTabixAdapterF(pluginManager)
+    BcfAdapterF(pluginManager)
     SplitVcfTabixAdapterF(pluginManager)
     PlinkLDAdapterF(pluginManager)
     StarFusionAdapterF(pluginManager)

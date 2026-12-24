@@ -7,13 +7,17 @@ import { getVariantImpact } from '../shared/variantConsequence.ts'
 import { getSOTermAndDescription } from './util.ts'
 
 import type { AlleleSummary } from '../shared/minorAlleleFrequencyUtils.ts'
+import type { BcfRecord } from '@gmod/bcf'
 import type VCFParser from '@gmod/vcf'
 import type { FormatFieldsCallback, GenotypeCallback, Variant } from '@gmod/vcf'
 import type { Feature } from '@jbrowse/core/util'
 
 type FeatureData = ReturnType<typeof dataFromVariant>
 
-function dataFromVariant(variant: Variant, parser: VCFParser) {
+// a BcfRecord answers what a Variant does
+type VcfRecord = Variant | BcfRecord
+
+function dataFromVariant(variant: VcfRecord, parser: VCFParser) {
   const { REF = '', ALT, CHROM, ID, INFO } = variant
   const { start, end } = vcfRecordSpan(variant)
   const [type, description] = getSOTermAndDescription(REF, ALT, parser, INFO)
@@ -33,7 +37,7 @@ function dataFromVariant(variant: Variant, parser: VCFParser) {
 }
 
 export default class VCFFeature implements Feature {
-  private variant: Variant
+  private variant: VcfRecord
 
   private parser: VCFParser
 
@@ -47,7 +51,7 @@ export default class VCFFeature implements Feature {
 
   private _alleleSummary?: AlleleSummary
 
-  constructor(args: { variant: Variant; parser: VCFParser; id: string }) {
+  constructor(args: { variant: VcfRecord; parser: VCFParser; id: string }) {
     this.variant = args.variant
     this.parser = args.parser
     this.data = dataFromVariant(this.variant, this.parser)
@@ -143,8 +147,9 @@ export default class VCFFeature implements Feature {
    * its line, and what each record and each INFO field parses to.
    */
   heapBytes() {
-    const { line, INFO } = this.variant
-    return 800 + 100 * Object.keys(INFO).length + line.length
+    const { variant } = this
+    const bytes = 'line' in variant ? variant.line.length : variant.byteLength
+    return 800 + 100 * Object.keys(variant.INFO).length + bytes
   }
 
   processGenotypes(callback: GenotypeCallback) {

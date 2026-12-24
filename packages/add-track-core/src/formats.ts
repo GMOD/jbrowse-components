@@ -175,6 +175,15 @@ export const formats: FormatEntry[] = [
     },
     unindexed: { adapterType: 'VcfAdapter', locField: 'vcfLocation' },
   },
+  {
+    regex: /\.bcf$/i,
+    spec: {
+      kind: 'sidecar',
+      adapterType: 'BcfAdapter',
+      locField: 'bcfLocation',
+      sidecars: [{ field: 'csiLocation', suffix: '.csi', fromIndex: true }],
+    },
+  },
   { regex: /\.vcf\.idx$/i, spec: { kind: 'unsupported' } },
   {
     regex: /\.vcf$/i,

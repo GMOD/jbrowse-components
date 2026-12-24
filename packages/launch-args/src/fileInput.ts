@@ -51,7 +51,7 @@ export const trackFlagFormats = {
   bigwig: [['BigWigAdapter']],
   bigbed: [['BigBedAdapter']],
   hic: [['HicAdapter']],
-  vcf: [['VcfAdapter', 'VcfTabixAdapter']],
+  vcf: [['VcfAdapter', 'VcfTabixAdapter'], ['BcfAdapter']],
   gff: [
     ['Gff3Adapter', 'Gff3TabixAdapter'],
     ['GtfAdapter', 'GtfTabixAdapter'],

@@ -27,6 +27,7 @@ export const WHOLE_CONTIG_END = 2 ** 31 - 1
  * contigs holding records, or from the parsed records themselves.
  */
 const NAMES_FROM_RECORDS = new Set([
+  'BcfAdapter',
   'BedAdapter',
   'BedTabixAdapter',
   'BedGraphAdapter',

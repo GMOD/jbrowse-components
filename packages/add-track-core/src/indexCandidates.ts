@@ -119,6 +119,8 @@ const indexWriters: Record<string, string> = {
   '.fai': 'samtools faidx',
   '.gzi': 'samtools faidx',
   '.tbi': 'tabix',
+  // ahead of '.csi', which it also ends with
+  '.bcf.csi': 'bcftools index',
   '.csi': 'tabix',
 }
 

@@ -37,6 +37,7 @@ import {
 } from '@jbrowse/tree-sidebar/treeSidebarRowViews'
 import { runInAction } from 'mobx'
 
+import BcfAdapterF from './BcfAdapter/index.ts'
 import {
   cellHueInputViews,
   cellHueValuesReadViews,
@@ -309,6 +310,7 @@ const VariantRecordsTablesHost = variantHostRows
 export function registerVariantAdapters(pluginManager: PluginManager) {
   VcfAdapterF(pluginManager)
   VcfTabixAdapterF(pluginManager)
+  BcfAdapterF(pluginManager)
   SplitVcfTabixAdapterF(pluginManager)
 }
 
@@ -935,6 +937,7 @@ function consequenceTables(
 export const VCF_ADAPTER_TYPES = [
   'VcfAdapter',
   'VcfTabixAdapter',
+  'BcfAdapter',
   'SplitVcfTabixAdapter',
 ]
 
