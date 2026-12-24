@@ -451,7 +451,7 @@
           }
         },
         "location": {
-          "description": "location of the index. Only needed when it is not named `<file>.bam.bai` (or `.bam.csi`), the names the `uri` shorthand assumes.",
+          "description": "location of the index. Only needed when it is not `<file>.bam.bai`, or `<file>.bam.csi` where `csi` or `indexType` asks for a CSI.",
           "default": {
             "uri": "/path/to/my.bam.bai",
             "locationType": "UriLocation"
@@ -945,7 +945,7 @@
           }
         },
         "location": {
-          "description": "location of the tabix index. Only needed when it is not named `<file>.tbi`, which is what the `uri` shorthand assumes — a `.csi` beside the file is reached with `csi: true` rather than by spelling this out.",
+          "description": "location of the tabix index. Only needed when it is not named `<file>.tbi` — a `.csi` beside the file is reached with `csi: true` rather than by spelling this out.",
           "default": {
             "uri": "/path/to/my.gz.tbi",
             "locationType": "UriLocation"
@@ -3999,7 +3999,7 @@
     "MultiPairwiseSyntenyAdapterSlots": {
       "type": "object",
       "properties": {
-        "adapters": {
+        "subadapters": {
           "description": "array of pairwise synteny adapter configs sharing one assembly",
           "if": {
             "type": "null"
@@ -5847,7 +5847,7 @@
       "type": "object",
       "properties": {
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 5000000,
           "if": {
             "type": "null"
@@ -7802,26 +7802,6 @@
     "LinearAlignmentsDisplaySlots": {
       "type": "object",
       "properties": {
-        "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
-          "default": 1000000,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "forceLoad": {
-          "description": "Declarative equivalent of the \"Force load\" button on the \"too much data\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
         "height": {
           "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
           "if": {
@@ -7934,6 +7914,26 @@
           },
           "else": {
             "$ref": "#/$defs/ReadTooltip"
+          }
+        },
+        "fetchSizeLimit": {
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
+          "default": 1000000,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "forceLoad": {
+          "description": "Declarative equivalent of the \"Force load\" button on the \"too much data\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
+          "default": false,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
           }
         },
         "junctions": {
@@ -8436,7 +8436,7 @@
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes the whole circle may fetch, every displayed region at once, before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes the whole circle may fetch, every displayed region at once, before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -8967,26 +8967,6 @@
     "LGVSyntenyDisplaySlots": {
       "type": "object",
       "properties": {
-        "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
-          "default": 1000000,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "forceLoad": {
-          "description": "Declarative equivalent of the \"Force load\" button on the \"too much data\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
         "height": {
           "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
           "if": {
@@ -9114,6 +9094,10 @@
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "maxDisplayedBpPerPx": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "fetchSizeLimit": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
@@ -11102,7 +11086,7 @@
       "anyOf": [
         {
           "description": "Shorthand for `{ \"field\": ... }`.",
-          "default": "name",
+          "default": "",
           "$ref": "#/$defs/FeatureField",
           "type": "string"
         },
@@ -11121,8 +11105,8 @@
               }
             },
             "field": {
-              "description": "text field, or jexl expression.",
-              "default": "name",
+              "description": "text field, or jexl expression; empty reads name.",
+              "default": "",
               "if": {
                 "type": "null"
               },
@@ -12083,36 +12067,6 @@
     "MultiWaySyntenyDisplaySlots": {
       "type": "object",
       "properties": {
-        "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
-          "default": 1000000,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "forceLoad": {
-          "description": "Declarative equivalent of the \"Force load\" button on the \"too much data\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
-        "height": {
-          "description": "default height for the track.",
-          "default": 240,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
         "encoding": {
           "if": {
             "type": "null"
@@ -12200,21 +12154,15 @@
             }
           }
         },
-        "maxFeatureScreenDensity": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
-        },
-        "maxDisplayedBpPerPx": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
-        },
-        "mouseover": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
-        },
-        "jexlFilters": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        "height": {
+          "description": "default height for the track.",
+          "default": 240,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
         }
       }
     },
@@ -12341,7 +12289,7 @@
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -13799,7 +13747,7 @@
       "type": "object",
       "properties": {
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -15307,7 +15255,7 @@
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 5000000,
           "if": {
             "type": "null"
@@ -16319,7 +16267,7 @@
       "type": "object",
       "properties": {
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 5000000,
           "if": {
             "type": "null"
@@ -17320,7 +17268,7 @@
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -17477,7 +17425,7 @@
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own `fetchSizeLimit`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -19188,26 +19136,6 @@
               "enum": ["LinearAlignmentsDisplay", "LinearMarkDisplay"],
               "description": "One of the displays, which then takes every setting here alone."
             },
-            "fetchSizeLimit": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/fetchSizeLimit"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
-                }
-              ]
-            },
-            "forceLoad": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/forceLoad"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
-                }
-              ]
-            },
             "height": {
               "anyOf": [
                 {
@@ -19286,6 +19214,26 @@
                 },
                 {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/tooltip"
+                }
+              ]
+            },
+            "fetchSizeLimit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/fetchSizeLimit"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
+                }
+              ]
+            },
+            "forceLoad": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/forceLoad"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
                 }
               ]
             },
@@ -22216,32 +22164,6 @@
               "$ref": "#/$defs/LinearSyntenyDisplaySlots/properties/trackIds",
               "deprecated": true
             },
-            "fetchSizeLimit": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/fetchSizeLimit"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/fetchSizeLimit"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
-                }
-              ]
-            },
-            "forceLoad": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/forceLoad"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/forceLoad"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
-                }
-              ]
-            },
             "height": {
               "anyOf": [
                 {
@@ -22348,9 +22270,6 @@
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/maxFeatureScreenDensity"
                 },
                 {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/maxFeatureScreenDensity"
-                },
-                {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/maxFeatureScreenDensity"
                 }
               ],
@@ -22362,21 +22281,25 @@
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/maxDisplayedBpPerPx"
                 },
                 {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/maxDisplayedBpPerPx"
-                },
-                {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/maxDisplayedBpPerPx"
                 }
               ],
               "deprecated": true
             },
+            "fetchSizeLimit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/fetchSizeLimit"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
+                }
+              ]
+            },
             "mouseover": {
               "anyOf": [
                 {
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/mouseover"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/mouseover"
                 },
                 {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/mouseover"
@@ -22388,9 +22311,6 @@
               "anyOf": [
                 {
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/jexlFilters"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/jexlFilters"
                 },
                 {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/jexlFilters"
@@ -22513,6 +22433,9 @@
             },
             "laneTracks": {
               "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/laneTracks"
+            },
+            "forceLoad": {
+              "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
             },
             "marks": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/marks"
@@ -22827,12 +22750,21 @@
           "else": {
             "$ref": "#/$defs/FileLocation"
           }
+        },
+        "uri": {
+          "type": "string",
+          "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+        },
+        "baseUri": {
+          "type": "string",
+          "description": "Shorthand: a base URL `uri` resolves against."
         }
       }
     },
     "UCSCTrackHubConnection": {
       "title": "UCSCTrackHubConnection",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/UCSCTrackHubConnectionSlots"
@@ -22846,7 +22778,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "connectionId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -22889,12 +22821,21 @@
           "else": {
             "$ref": "#/$defs/FileLocation"
           }
+        },
+        "uri": {
+          "type": "string",
+          "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+        },
+        "baseUri": {
+          "type": "string",
+          "description": "Shorthand: a base URL `uri` resolves against."
         }
       }
     },
     "JB2TrackHubConnection": {
       "title": "JB2TrackHubConnection",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/JB2TrackHubConnectionSlots"
@@ -22908,7 +22849,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "connectionId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -22951,12 +22892,21 @@
           "else": {
             "$ref": "#/$defs/FileLocation"
           }
+        },
+        "uri": {
+          "type": "string",
+          "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+        },
+        "baseUri": {
+          "type": "string",
+          "description": "Shorthand: a base URL `uri` resolves against."
         }
       }
     },
     "JBrowse1Connection": {
       "title": "JBrowse1Connection",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/JBrowse1ConnectionSlots"
@@ -22970,7 +22920,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "connectionId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -23100,6 +23050,7 @@
     "OAuthInternetAccount": {
       "title": "OAuthInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/OAuthInternetAccountSlots"
@@ -23113,7 +23064,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "internetAccountId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -23189,6 +23140,7 @@
     "ExternalTokenInternetAccount": {
       "title": "ExternalTokenInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/ExternalTokenInternetAccountSlots"
@@ -23202,7 +23154,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "internetAccountId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -23278,6 +23230,7 @@
     "HTTPBasicInternetAccount": {
       "title": "HTTPBasicInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/HTTPBasicInternetAccountSlots"
@@ -23291,7 +23244,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "internetAccountId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -23440,6 +23393,7 @@
     "DropboxOAuthInternetAccount": {
       "title": "DropboxOAuthInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/DropboxOAuthInternetAccountSlots"
@@ -23453,7 +23407,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "internetAccountId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -23604,6 +23558,7 @@
     "GoogleDriveOAuthInternetAccount": {
       "title": "GoogleDriveOAuthInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/GoogleDriveOAuthInternetAccountSlots"
@@ -23617,7 +23572,7 @@
           "type": "string"
         }
       },
-      "required": ["type"],
+      "required": ["type", "internetAccountId"],
       "patternProperties": {
         "^_+comment": {}
       },
@@ -31022,9 +30977,6 @@
         "linkViews": {
           "type": "boolean"
         },
-        "interactiveOverlay": {
-          "type": "boolean"
-        },
         "header": {
           "$ref": "#/$defs/ViewPart"
         },
@@ -31041,6 +30993,10 @@
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
         "showIntraviewLinks": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "interactiveOverlay": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
@@ -31285,6 +31241,10 @@
         "useWorkspaces": {
           "deprecated": true,
           "description": "Legacy key the session's own preProcessSnapshot converts."
+        },
+        "margin": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "id": {
           "type": "string"
@@ -31712,7 +31672,7 @@
             "type": "boolean"
           }
         },
-        "showBandChips": {
+        "bandChips": {
           "default": true,
           "if": {
             "type": "null"

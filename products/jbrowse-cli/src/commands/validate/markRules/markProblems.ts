@@ -15,6 +15,7 @@ import {
   scaleEndProblems,
   stepsOutput,
   universalPresetOf,
+  withImpliedField,
 } from './markRuleFacts.ts'
 import {
   MARK_SPECS,
@@ -122,7 +123,7 @@ export const MARK_RULES = {
   'name-without-constant': 'warning',
   /** Two marks whose colors share a `name` and paint different constants, which the key's one entry shows in the first one's color. */
   'name-two-colors': 'warning',
-  /** A text channel writing both a constant `value` and a `field`, which the value leaves unread. */
+  /** A text channel writing both a constant `value` and a `field`, which leaves the value unread. */
   'value-beside-field': 'warning',
   /** A `filter` entry writing both `equal` and `oneOf`, which must both pass, so the pair is redundant or admits nothing. */
   'equal-and-oneof': 'warning',
@@ -370,9 +371,8 @@ function unwritten(value: unknown): boolean {
   )
 }
 
-// Whether a channel is written as its default, which a display's snapshot
-// leaves off and a file may spell out: the two read alike, so a slot at its
-// default is no channel for a rule to find unread.
+// Whether a channel spells out what it reads unwritten, which is no channel
+// for a rule to find unread.
 function atDefault(channel: string, value: unknown) {
   return (
     channel === 'text' &&
@@ -387,11 +387,9 @@ function atDefault(channel: string, value: unknown) {
 
 // The field a text channel prints, none where it prints a constant.
 function textFieldOf(text: NonNullable<MarkSnapshot['encoding']>['text']) {
-  return typeof text === 'object'
-    ? text.value === undefined
-      ? (text.field ?? DEFAULT_TEXT_FIELD)
-      : undefined
-    : (text ?? DEFAULT_TEXT_FIELD)
+  const written: { value?: string; field?: string } =
+    typeof text === 'string' ? { field: text } : (text ?? {})
+  return withImpliedField(written, DEFAULT_TEXT_FIELD).field
 }
 
 /** The channels a mark's encoding writes, less those at their default. */
@@ -893,16 +891,12 @@ function ownProblems(
     )
   }
   const text = mark.encoding?.text
-  if (
-    typeof text === 'object' &&
-    text.value !== undefined &&
-    text.field !== undefined
-  ) {
+  if (typeof text === 'object' && text.value !== undefined && text.field) {
     problems.push(
       found(
         'value-beside-field',
-        'encoding.text.field',
-        `prints the constant value "${text.value}" at every instance, so the field ${text.field} is unread; write one of them`,
+        'encoding.text.value',
+        `prints the field ${text.field}, so the constant value "${text.value}" is unread; write one of them`,
       ),
     )
   }

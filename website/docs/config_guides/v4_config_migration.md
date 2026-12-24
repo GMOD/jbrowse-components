@@ -71,8 +71,8 @@ a file, and fails on a key it does not know.
 | `ReferenceSequenceTrack` | `rendering` | dropped |
 |  | type `LinearGCContentDisplay`, type `LinearGCContentTrackDisplay`, type `MultiLinearWiggleDisplay` | dropped |
 | `SyntenyTrack` | `trackIds` | dropped |
-| Every display but `ChordSyntenyDisplay`, `ChordVariantDisplay`, `DotplotDisplay`, `LinearBasicDisplay`, `LinearReferenceSequenceDisplay`, `LinearSyntenyDisplay`, `LinearVariantDisplay` | `maxFeatureScreenDensity` | dropped |
-| Every display but `ChordSyntenyDisplay`, `ChordVariantDisplay`, `DotplotDisplay`, `LinearReferenceSequenceDisplay`, `LinearSyntenyDisplay` | `maxDisplayedBpPerPx` | dropped |
+| Every display but `ChordSyntenyDisplay`, `ChordVariantDisplay`, `DotplotDisplay`, `LinearBasicDisplay`, `LinearReferenceSequenceDisplay`, `LinearSyntenyDisplay`, `LinearVariantDisplay`, `MultiWaySyntenyDisplay` | `maxFeatureScreenDensity` | dropped |
+| Every display but `ChordSyntenyDisplay`, `ChordVariantDisplay`, `DotplotDisplay`, `LinearReferenceSequenceDisplay`, `LinearSyntenyDisplay`, `MultiWaySyntenyDisplay` | `maxDisplayedBpPerPx` | dropped |
 | Every display but `ChordSyntenyDisplay`, `ChordVariantDisplay`, `DotplotDisplay`, `LinearSyntenyDisplay` | `heightPreConfig` (session) | `height` |
 | `ChordSyntenyDisplay`, `ChordVariantDisplay`, `DotplotDisplay`, `LinearSyntenyDisplay` | `heightPreConfig` (session) | dropped |
 | `ChordVariantDisplay` | `strokeColor` | `encoding.color.value` |
@@ -89,10 +89,10 @@ a file, and fails on a key it does not know.
 |  | `useGenomicPositions` | `variantLayout` |
 |  | `callRateFilter`, `hweFilterThreshold`, `lengthCutoffFilter`, `minorAlleleFrequencyFilter`, `recombinationZoneHeight`, `showLDTriangle`, `showRecombination`, `showVerticalGuides`, `signedLD`, `tickHeight` | dropped |
 | `LDTrackDisplay`, `LGVSyntenyDisplay`, `LinearAlignmentsDisplay` | `colorScheme` | dropped |
-| `LDTrackDisplay`, `LGVSyntenyDisplay`, `LinearAlignmentsDisplay`, `LinearMafDisplay`, `LinearWiggleDisplay`, `MultiWaySyntenyDisplay` | `jexlFilters` | dropped |
+| `LDTrackDisplay`, `LGVSyntenyDisplay`, `LinearAlignmentsDisplay`, `LinearMafDisplay`, `LinearWiggleDisplay` | `jexlFilters` | dropped |
 | `LDTrackDisplay`, `LinearBasicDisplay` | `showLabels` | `labels.name.show` |
 | `LDTrackDisplay`, `LinearBasicDisplay`, `LinearVariantDisplay` | `maxHeight` | dropped |
-| `LDTrackDisplay`, `LinearHicDisplay`, `LinearMafDisplay`, `LinearManhattanDisplay`, `LinearMarkDisplay`, `LinearMultiRowFeatureDisplay`, `LinearWiggleDisplay`, `MultiWaySyntenyDisplay` | `mouseover` | dropped |
+| `LDTrackDisplay`, `LinearHicDisplay`, `LinearMafDisplay`, `LinearManhattanDisplay`, `LinearMarkDisplay`, `LinearMultiRowFeatureDisplay`, `LinearWiggleDisplay` | `mouseover` | dropped |
 | `LGVSyntenyDisplay` | `colorBy` | `encoding.color.field` |
 |  | `colorBy` (session), `colorBySetting` (session) | `encoding.color.field` |
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay` | `autoscale` | `coverage.encoding.y.scale.fenceQuantile` |
@@ -130,6 +130,7 @@ a file, and fails on a key it does not know.
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay`, `LinearBasicDisplay` | `mouseover` | `tooltip.field` |
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay`, `LinearHicDisplay` | `showLegend` (session) | `legend.show` |
 | `LGVSyntenyDisplay`, `LinearAlignmentsDisplay`, `LinearVariantDisplay`, `LinearWiggleDisplay` | `inverted`, `numStdDev` | dropped |
+| `LGVSyntenyDisplay`, `LinearHicDisplay` | `fetchSizeLimit` | dropped |
 | `LinearAlignmentsDisplay` | `colorBy` | `encoding.color.field`, `pileup.bases.encoding.color.field`, `pileup.bases.show` |
 |  | type `LinearPileupDisplay` | `LinearAlignmentsDisplay` with `coverage.show: false`, `junctions.show: false` |
 |  | type `LinearReadArcsDisplay` | `LinearAlignmentsDisplay` with `pileup.show: false`, `readConnections.show: true`, `coverage.show: false`, `junctions.show: false` |
@@ -160,8 +161,7 @@ a file, and fails on a key it does not know.
 | `LinearBasicDisplay`, `LinearHicDisplay`, `LinearManhattanDisplay`, `LinearMarkDisplay`, `LinearMultiRowFeatureDisplay`, `LinearVariantDisplay` | `jexlFilters` | `filter` |
 | `LinearBasicDisplay`, `LinearVariantDisplay` | `color1` | `encoding.color.value` |
 |  | `jexlFiltersSetting` (session) | `filter` |
-| `LinearHicDisplay` | `fetchSizeLimit` | dropped |
-|  | `activeNormalization` (session) | `data.normalization` |
+| `LinearHicDisplay` | `activeNormalization` (session) | `data.normalization` |
 |  | `colorScheme` (session) | `encoding.color.scale.reverse`, `encoding.color.scale.scheme` |
 |  | `useLogScale` (session) | `encoding.color.scale.type` |
 |  | `mode` (session) | dropped |

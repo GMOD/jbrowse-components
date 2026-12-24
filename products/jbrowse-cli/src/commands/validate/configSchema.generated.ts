@@ -463,7 +463,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "location": {
-          "description": "location of the index. Only needed when it is not named \`<file>.bam.bai\` (or \`.bam.csi\`), the names the \`uri\` shorthand assumes.",
+          "description": "location of the index. Only needed when it is not \`<file>.bam.bai\`, or \`<file>.bam.csi\` where \`csi\` or \`indexType\` asks for a CSI.",
           "default": {
             "uri": "/path/to/my.bam.bai",
             "locationType": "UriLocation"
@@ -972,7 +972,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "location": {
-          "description": "location of the tabix index. Only needed when it is not named \`<file>.tbi\`, which is what the \`uri\` shorthand assumes — a \`.csi\` beside the file is reached with \`csi: true\` rather than by spelling this out.",
+          "description": "location of the tabix index. Only needed when it is not named \`<file>.tbi\` — a \`.csi\` beside the file is reached with \`csi: true\` rather than by spelling this out.",
           "default": {
             "uri": "/path/to/my.gz.tbi",
             "locationType": "UriLocation"
@@ -4126,7 +4126,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "MultiPairwiseSyntenyAdapterSlots": {
       "type": "object",
       "properties": {
-        "adapters": {
+        "subadapters": {
           "description": "array of pairwise synteny adapter configs sharing one assembly",
           "if": {
             "type": "null"
@@ -6008,7 +6008,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 5000000,
           "if": {
             "type": "null"
@@ -8015,26 +8015,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LinearAlignmentsDisplaySlots": {
       "type": "object",
       "properties": {
-        "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
-          "default": 1000000,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "forceLoad": {
-          "description": "Declarative equivalent of the \\"Force load\\" button on the \\"too much data\\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
         "height": {
           "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
           "if": {
@@ -8154,6 +8134,26 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           },
           "else": {
             "$ref": "#/$defs/ReadTooltip"
+          }
+        },
+        "fetchSizeLimit": {
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
+          "default": 1000000,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
+        },
+        "forceLoad": {
+          "description": "Declarative equivalent of the \\"Force load\\" button on the \\"too much data\\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
+          "default": false,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "boolean"
           }
         },
         "junctions": {
@@ -8661,7 +8661,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes the whole circle may fetch, every displayed region at once, before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes the whole circle may fetch, every displayed region at once, before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -9204,26 +9204,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "LGVSyntenyDisplaySlots": {
       "type": "object",
       "properties": {
-        "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
-          "default": 1000000,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "forceLoad": {
-          "description": "Declarative equivalent of the \\"Force load\\" button on the \\"too much data\\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
         "height": {
           "description": "Starting height in pixels for the bands together; heightMode decides what a pileup deeper than this does. Unset, the track opens at 250 with the pileup shown and at 100 with it hidden, and showing or hiding the pileup from the menu writes the height it had, so the toggle never resizes the track.",
           "if": {
@@ -9358,6 +9338,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "maxDisplayedBpPerPx": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        },
+        "fetchSizeLimit": {
           "deprecated": true,
           "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
@@ -11428,7 +11412,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "anyOf": [
         {
           "description": "Shorthand for \`{ \\"field\\": ... }\`.",
-          "default": "name",
+          "default": "",
           "$ref": "#/$defs/FeatureField",
           "type": "string"
         },
@@ -11447,8 +11431,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               }
             },
             "field": {
-              "description": "text field, or jexl expression.",
-              "default": "name",
+              "description": "text field, or jexl expression; empty reads name.",
+              "default": "",
               "if": {
                 "type": "null"
               },
@@ -12450,36 +12434,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "MultiWaySyntenyDisplaySlots": {
       "type": "object",
       "properties": {
-        "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
-          "default": 1000000,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
-        "forceLoad": {
-          "description": "Declarative equivalent of the \\"Force load\\" button on the \\"too much data\\" banner: when true the display always renders, however large the region or dense the features. Off by default (the gate guards against huge downloads). Set it on a view with no user interaction, such as an embedded or notebook view or a screenshot, where the region is known and should draw without a click.",
-          "default": false,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
-        },
-        "height": {
-          "description": "default height for the track.",
-          "default": 240,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "number"
-          }
-        },
         "encoding": {
           "if": {
             "type": "null"
@@ -12567,21 +12521,15 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             }
           }
         },
-        "maxFeatureScreenDensity": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
-        },
-        "maxDisplayedBpPerPx": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
-        },
-        "mouseover": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
-        },
-        "jexlFilters": {
-          "deprecated": true,
-          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
+        "height": {
+          "description": "default height for the track.",
+          "default": 240,
+          "if": {
+            "type": "null"
+          },
+          "else": {
+            "type": "number"
+          }
         }
       }
     },
@@ -12710,7 +12658,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -14218,7 +14166,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -15793,7 +15741,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 5000000,
           "if": {
             "type": "null"
@@ -16828,7 +16776,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
       "type": "object",
       "properties": {
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 5000000,
           "if": {
             "type": "null"
@@ -17856,7 +17804,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -18015,7 +17963,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "fetchSizeLimit": {
-          "description": "bytes a region may fetch before the display asks first; an adapter that sets its own limit takes precedence over this.",
+          "description": "bytes a region may fetch before the display asks first. A limit written here wins over the adapter's own \`fetchSizeLimit\`; at this default, the adapter's applies where it has one.",
           "default": 1000000,
           "if": {
             "type": "null"
@@ -19758,26 +19706,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               ],
               "description": "One of the displays, which then takes every setting here alone."
             },
-            "fetchSizeLimit": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/fetchSizeLimit"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
-                }
-              ]
-            },
-            "forceLoad": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/forceLoad"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
-                }
-              ]
-            },
             "height": {
               "anyOf": [
                 {
@@ -19856,6 +19784,26 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                 },
                 {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/tooltip"
+                }
+              ]
+            },
+            "fetchSizeLimit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/fetchSizeLimit"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
+                }
+              ]
+            },
+            "forceLoad": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LinearAlignmentsDisplaySlots/properties/forceLoad"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
                 }
               ]
             },
@@ -22878,32 +22826,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "$ref": "#/$defs/LinearSyntenyDisplaySlots/properties/trackIds",
               "deprecated": true
             },
-            "fetchSizeLimit": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/fetchSizeLimit"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/fetchSizeLimit"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
-                }
-              ]
-            },
-            "forceLoad": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/forceLoad"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/forceLoad"
-                },
-                {
-                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
-                }
-              ]
-            },
             "height": {
               "anyOf": [
                 {
@@ -23010,9 +22932,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/maxFeatureScreenDensity"
                 },
                 {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/maxFeatureScreenDensity"
-                },
-                {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/maxFeatureScreenDensity"
                 }
               ],
@@ -23024,21 +22943,25 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/maxDisplayedBpPerPx"
                 },
                 {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/maxDisplayedBpPerPx"
-                },
-                {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/maxDisplayedBpPerPx"
                 }
               ],
               "deprecated": true
             },
+            "fetchSizeLimit": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/fetchSizeLimit"
+                },
+                {
+                  "$ref": "#/$defs/LinearMarkDisplaySlots/properties/fetchSizeLimit"
+                }
+              ]
+            },
             "mouseover": {
               "anyOf": [
                 {
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/mouseover"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/mouseover"
                 },
                 {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/mouseover"
@@ -23050,9 +22973,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
               "anyOf": [
                 {
                   "$ref": "#/$defs/LGVSyntenyDisplaySlots/properties/jexlFilters"
-                },
-                {
-                  "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/jexlFilters"
                 },
                 {
                   "$ref": "#/$defs/LinearMarkDisplaySlots/properties/jexlFilters"
@@ -23175,6 +23095,9 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             },
             "laneTracks": {
               "$ref": "#/$defs/MultiWaySyntenyDisplaySlots/properties/laneTracks"
+            },
+            "forceLoad": {
+              "$ref": "#/$defs/LinearMarkDisplaySlots/properties/forceLoad"
             },
             "marks": {
               "$ref": "#/$defs/LinearMarkDisplaySlots/properties/marks"
@@ -23505,12 +23428,21 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "$ref": "#/$defs/FileLocation"
           }
+        },
+        "uri": {
+          "type": "string",
+          "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+        },
+        "baseUri": {
+          "type": "string",
+          "description": "Shorthand: a base URL \`uri\` resolves against."
         }
       }
     },
     "UCSCTrackHubConnection": {
       "title": "UCSCTrackHubConnection",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/UCSCTrackHubConnectionSlots"
@@ -23525,7 +23457,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "connectionId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -23569,12 +23502,21 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "$ref": "#/$defs/FileLocation"
           }
+        },
+        "uri": {
+          "type": "string",
+          "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+        },
+        "baseUri": {
+          "type": "string",
+          "description": "Shorthand: a base URL \`uri\` resolves against."
         }
       }
     },
     "JB2TrackHubConnection": {
       "title": "JB2TrackHubConnection",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/JB2TrackHubConnectionSlots"
@@ -23589,7 +23531,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "connectionId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -23633,12 +23576,21 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "else": {
             "$ref": "#/$defs/FileLocation"
           }
+        },
+        "uri": {
+          "type": "string",
+          "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+        },
+        "baseUri": {
+          "type": "string",
+          "description": "Shorthand: a base URL \`uri\` resolves against."
         }
       }
     },
     "JBrowse1Connection": {
       "title": "JBrowse1Connection",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/JBrowse1ConnectionSlots"
@@ -23653,7 +23605,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "connectionId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -23784,6 +23737,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "OAuthInternetAccount": {
       "title": "OAuthInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/OAuthInternetAccountSlots"
@@ -23798,7 +23752,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "internetAccountId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -23875,6 +23830,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "ExternalTokenInternetAccount": {
       "title": "ExternalTokenInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/ExternalTokenInternetAccountSlots"
@@ -23889,7 +23845,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "internetAccountId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -23966,6 +23923,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "HTTPBasicInternetAccount": {
       "title": "HTTPBasicInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/HTTPBasicInternetAccountSlots"
@@ -23980,7 +23938,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "internetAccountId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -24130,6 +24089,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "DropboxOAuthInternetAccount": {
       "title": "DropboxOAuthInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/DropboxOAuthInternetAccountSlots"
@@ -24144,7 +24104,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "internetAccountId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -24298,6 +24259,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
     "GoogleDriveOAuthInternetAccount": {
       "title": "GoogleDriveOAuthInternetAccount",
       "type": "object",
+      "x-closed": true,
       "allOf": [
         {
           "$ref": "#/$defs/GoogleDriveOAuthInternetAccountSlots"
@@ -24312,7 +24274,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         }
       },
       "required": [
-        "type"
+        "type",
+        "internetAccountId"
       ],
       "patternProperties": {
         "^_+comment": {}
@@ -32192,9 +32155,6 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "linkViews": {
           "type": "boolean"
         },
-        "interactiveOverlay": {
-          "type": "boolean"
-        },
         "header": {
           "$ref": "#/$defs/ViewPart"
         },
@@ -32211,6 +32171,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
         "showIntraviewLinks": {
+          "deprecated": true,
+          "description": "Legacy spelling the view's own preProcessSnapshot converts."
+        },
+        "interactiveOverlay": {
           "deprecated": true,
           "description": "Legacy spelling the view's own preProcessSnapshot converts."
         },
@@ -32475,6 +32439,10 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "useWorkspaces": {
           "deprecated": true,
           "description": "Legacy key the session's own preProcessSnapshot converts."
+        },
+        "margin": {
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         },
         "id": {
           "type": "string"
@@ -32912,7 +32880,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
             "type": "boolean"
           }
         },
-        "showBandChips": {
+        "bandChips": {
           "default": true,
           "if": {
             "type": "null"

@@ -900,10 +900,12 @@
         "canonicalSpelling",
         "changesKeyedField",
         "configReferenceUrl",
+        "dataFileOf",
         "declaredMember",
         "declaredSnapshot",
         "evaluateForFeature",
         "evaluateJexl",
+        "expandSidecarShorthand",
         "expandTabixShorthand",
         "expandUriShorthand",
         "expressionList",
@@ -957,6 +959,7 @@
         "setConf",
         "shorthandTargets",
         "shorthandTargetsOf",
+        "siblingOf",
         "siblingUri",
         "slotChoices",
         "slotValueRefusal",
@@ -1285,7 +1288,6 @@
       "package": "@jbrowse/core",
       "names": [
         "dedupePlugins",
-        "desktopVendoredPluginNames",
         "dropVendoredPlugins",
         "holdsPlugin",
         "holdsPluginVersion",
@@ -1608,12 +1610,10 @@
         "createJBrowseThemeFromArgs",
         "defaultThemes",
         "getInputWidth",
-        "hoverBoxStyle",
         "jbrowseCopyright",
         "launchTargetsMenuItem",
         "legendDistinguishesColors",
         "legendEntries",
-        "legendIsReadable",
         "legendSpecOf",
         "legendSummary",
         "legendSwatches",
@@ -1961,7 +1961,6 @@
       "package": "@jbrowse/core",
       "names": [
         "highlightBoxColors",
-        "hoverBoxStyle",
         "hoverBoxStyleFor"
       ],
       "worker": "real"
@@ -2031,7 +2030,6 @@
         "legendDistinguishesColors",
         "legendEntries",
         "legendGradientCss",
-        "legendIsReadable",
         "legendSummary",
         "legendSwatchColumns",
         "legendSwatches",
@@ -2509,7 +2507,6 @@
         "IUPAC_MOTIF_REGEX",
         "IntervalTree",
         "JSON_PREFIX",
-        "LOCAL_PREFIX",
         "MAX_GLOB_REGIONS",
         "MAX_ZOOM_RATE_PER_MS",
         "MORPH_DURATION_MS",
@@ -2540,7 +2537,6 @@
         "animationAllowed",
         "appRootConfigSchemaFields",
         "applyOrderWithin",
-        "applyZoomAccum",
         "assembleLocString",
         "assembleLocStringRaw",
         "assembleLocStringShort",
@@ -2972,7 +2968,6 @@
       "package": "@jbrowse/core",
       "names": [
         "bandAt",
-        "bandDragBounds",
         "boundStackedBands",
         "dragBandHeight",
         "fillStackedBands",
@@ -3884,6 +3879,14 @@
       ],
       "worker": "real"
     },
+    "@jbrowse/core/util/mergeSpans": {
+      "package": "@jbrowse/core",
+      "names": [
+        "mergeSpans",
+        "subtractSpans"
+      ],
+      "worker": "real"
+    },
     "@jbrowse/core/util/mst-reflection": {
       "package": "@jbrowse/core",
       "names": [
@@ -4135,7 +4138,6 @@
       "names": [
         "ENCODED_PREFIX",
         "JSON_PREFIX",
-        "LOCAL_PREFIX",
         "SESSION_PARAM_KINDS",
         "SHARE_KEY_LENGTH",
         "SHARE_PREFIX",
@@ -4235,7 +4237,6 @@
         "mayNameOtherEnd",
         "parseSvAlt",
         "readTranslocationMate",
-        "safeParseBreakend",
         "svClassOf",
         "svClassOfAlt",
         "svClassOfToken"
@@ -4274,7 +4275,6 @@
     "@jbrowse/core/util/tabix": {
       "package": "@jbrowse/core",
       "names": [
-        "readTabixHeaderLines",
         "readTabixLines",
         "readTabixLinesRedispatched"
       ],
@@ -4409,6 +4409,24 @@
         "viewCanDisplayTrack",
         "viewDisplayNames",
         "warmTrackDisplayGeneric"
+      ],
+      "worker": "real"
+    },
+    "@jbrowse/core/util/transcriptGeometry": {
+      "package": "@jbrowse/core",
+      "names": [
+        "codingBounds",
+        "codingRows",
+        "featureType",
+        "getSubfeatures",
+        "impliedUTRs",
+        "isCDS",
+        "isExon",
+        "isSplicedPart",
+        "isStopCodon",
+        "isUTR",
+        "spanOf",
+        "transcribedSpans"
       ],
       "worker": "real"
     },
@@ -4651,7 +4669,6 @@
         "SCROLL_ZOOM_FACTOR_DIVISOR",
         "ZOOM_ACTIVE_WINDOW_MS",
         "accumulateScroll",
-        "applyZoomAccum",
         "createWheelZoomController",
         "getZoomNormalizer",
         "isActivelyZooming",
@@ -4837,7 +4854,6 @@
       "names": [
         "colorByMenuItem",
         "colorFieldMenuItems",
-        "colorFieldRows",
         "colorSchemeMenuItem",
         "solidColorItem"
       ],
@@ -4856,7 +4872,6 @@
         "IDENTITY_SCALE",
         "categoricalColorField",
         "colorChannelOptions",
-        "colorChannelSlots",
         "colorConfigSchema",
         "colorDescendingSlot",
         "colorDiscreteSchemeSlots",
@@ -5200,7 +5215,6 @@
         "resetOrderItem",
         "resetSectionOrderItems",
         "sectionMenuItems",
-        "sectionRowMenuItems",
         "showHiddenItems"
       ],
       "worker": "real"

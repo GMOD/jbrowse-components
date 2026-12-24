@@ -26,6 +26,7 @@ export {
   paintedScale,
   scaleEndProblems,
   universalPresetOf,
+  withImpliedField,
 } from './colorScale.ts'
 export type { ColorSlots, ScaleEnds } from './colorScale.ts'
 export { SHAPE_NAMES } from './shapeNameList.ts'

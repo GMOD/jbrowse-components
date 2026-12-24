@@ -34,17 +34,14 @@ export const IDENTITY_SCALE = 'identity'
 
 /**
  * The field whose CSS colors paint each feature: an identity scale's written
- * `field` while no `value` paints over it, on every display that declares the
+ * `field`, which paints over a `value`, on every display that declares the
  * scale.
  */
 export function identityFieldOf({
-  value,
   field,
   scale,
-}: Pick<ColorSlots, 'value' | 'field'> & { scale?: { type?: string } }) {
-  return scale?.type === IDENTITY_SCALE && value === undefined && field
-    ? field
-    : undefined
+}: Pick<ColorSlots, 'field'> & { scale?: { type?: string } }) {
+  return scale?.type === IDENTITY_SCALE && field ? field : undefined
 }
 
 export type ColorScaleName =

@@ -1633,7 +1633,7 @@ export const configManifest: ConfigManifest = {
           "type": "\"MultiPairwiseSyntenyAdapter\""
         },
         {
-          "name": "adapters",
+          "name": "subadapters",
           "type": "frozen",
           "holds": "adapter[]"
         },
@@ -1646,6 +1646,9 @@ export const configManifest: ConfigManifest = {
           "type": "frozen"
         }
       ],
+      "misnamed": {
+        "adapters": "subadapters"
+      },
       "shorthandKeys": [],
       "capabilities": [
         "headerLanes"
@@ -4186,14 +4189,6 @@ export const configManifest: ConfigManifest = {
           "type": "identifier"
         },
         {
-          "name": "fetchSizeLimit",
-          "type": "number"
-        },
-        {
-          "name": "forceLoad",
-          "type": "boolean"
-        },
-        {
           "name": "height",
           "type": "(number | undefined)"
         },
@@ -5071,6 +5066,14 @@ export const configManifest: ConfigManifest = {
           }
         },
         {
+          "name": "fetchSizeLimit",
+          "type": "number"
+        },
+        {
+          "name": "forceLoad",
+          "type": "boolean"
+        },
+        {
           "name": "junctions",
           "type": "JunctionsConfigurationSchema",
           "subSlots": [
@@ -5484,14 +5487,6 @@ export const configManifest: ConfigManifest = {
         {
           "name": "displayId",
           "type": "identifier"
-        },
-        {
-          "name": "fetchSizeLimit",
-          "type": "number"
-        },
-        {
-          "name": "forceLoad",
-          "type": "boolean"
         },
         {
           "name": "height",
@@ -6290,6 +6285,7 @@ export const configManifest: ConfigManifest = {
       "legacyKeys": [
         "maxFeatureScreenDensity",
         "maxDisplayedBpPerPx",
+        "fetchSizeLimit",
         "mouseover",
         "jexlFilters",
         "colorBy",
@@ -6397,18 +6393,6 @@ export const configManifest: ConfigManifest = {
         {
           "name": "displayId",
           "type": "identifier"
-        },
-        {
-          "name": "fetchSizeLimit",
-          "type": "number"
-        },
-        {
-          "name": "forceLoad",
-          "type": "boolean"
-        },
-        {
-          "name": "height",
-          "type": "number"
         },
         {
           "name": "encoding",
@@ -7553,20 +7537,11 @@ export const configManifest: ConfigManifest = {
             }
           ],
           "schema": "MultiWayLaneTrack"
+        },
+        {
+          "name": "height",
+          "type": "number"
         }
-      ],
-      "legacyKeys": [
-        "maxFeatureScreenDensity",
-        "maxDisplayedBpPerPx",
-        "mouseover",
-        "jexlFilters"
-      ],
-      "droppedKeys": [
-        "maxFeatureScreenDensity",
-        "maxDisplayedBpPerPx",
-        "fetchSizeLimit",
-        "mouseover",
-        "jexlFilters"
       ],
       "misnamed": {
         "lanes": [
@@ -13837,6 +13812,10 @@ export const configManifest: ConfigManifest = {
           "name": "hubTxtLocation",
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         }
+      ],
+      "shorthandKeys": [
+        "uri",
+        "baseUri"
       ]
     },
     "JB2TrackHubConnection": {
@@ -13861,6 +13840,10 @@ export const configManifest: ConfigManifest = {
           "name": "configJsonLocation",
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         }
+      ],
+      "shorthandKeys": [
+        "uri",
+        "baseUri"
       ]
     },
     "JBrowse1Connection": {
@@ -13885,6 +13868,10 @@ export const configManifest: ConfigManifest = {
           "name": "dataDirLocation",
           "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
         }
+      ],
+      "shorthandKeys": [
+        "uri",
+        "baseUri"
       ]
     }
   },
@@ -14432,7 +14419,6 @@ export const configManifest: ConfigManifest = {
         "minimized",
         "type",
         "linkViews",
-        "interactiveOverlay",
         "header",
         "views",
         "launch"
@@ -14442,6 +14428,7 @@ export const configManifest: ConfigManifest = {
       ],
       "passThrough": [
         "height",
+        "interactiveOverlay",
         "showIntraviewLinks"
       ],
       "respelled": {
@@ -14606,7 +14593,7 @@ export const configManifest: ConfigManifest = {
               "type": "boolean"
             },
             {
-              "name": "showBandChips",
+              "name": "bandChips",
               "type": "boolean"
             },
             {
