@@ -4,6 +4,8 @@
 //     from the content loader's id/slug rules (src/content.config.ts).
 //   - every link in the emitted /llms.txt resolves to one of those files, so a
 //     doc restructure or a new sidebar entry can't leave a dead index link.
+//   - every docs link inside an emitted page reaches a page of the site, since
+//     the site answers a missing one with its 404 page and status 200.
 //
 // Operates on dist/ (run `pnpm build` first), like check-links. In CI this runs
 // in the `buildwebsite` job right after the build. Run: `pnpm check-llms`.
@@ -62,6 +64,30 @@ if (deadLinks.length > 0) {
   problems.push(
     `${deadLinks.length} llms.txt link(s) do not resolve to an emitted file:`,
     ...deadLinks.map(path => `  ${path}`),
+    '',
+  )
+}
+
+const deadPageLinks = expectedSlugs
+  .filter(slug => !missing.includes(slug))
+  .flatMap(slug =>
+    [
+      ...readFileSync(join(distDir, 'docs', `${slug}.md`), 'utf8').matchAll(
+        /\]\((?:https?:\/\/jbrowse\.org\/jb2)?(\/docs\/[^)#?\s]*|\.\.?\/[^)\s]*)/g,
+      ),
+    ]
+      .map(match => match[1]!)
+      .filter(
+        href =>
+          !isFile(join(distDir, href)) &&
+          !isFile(join(distDir, href, 'index.html')),
+      )
+      .map(href => `  docs/${slug}.md → ${href}`),
+  )
+if (deadPageLinks.length > 0) {
+  problems.push(
+    `${deadPageLinks.length} link(s) inside the raw markdown pages reach no page:`,
+    ...new Set(deadPageLinks),
     '',
   )
 }

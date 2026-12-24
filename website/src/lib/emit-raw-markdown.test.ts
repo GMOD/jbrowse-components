@@ -162,3 +162,21 @@ test('relative links are still absolutized', () => {
     `[tracks](${ORIGIN}/docs/config_guides/tracks/)`,
   )
 })
+
+test('a link relative to the page resolves against its directory', () => {
+  const body = 'See [pileup](../readspileup#slot-show).\n'
+  const out = rawPageMarkdown(
+    {
+      rel: 'config/LinearAlignmentsDisplay.md',
+      body,
+      slug: 'config/linearalignmentsdisplay',
+      title: 'LinearAlignmentsDisplay',
+    },
+    {
+      origin: ORIGIN,
+      parse: () => ({ type: 'root', children: [] }),
+      titleOf: () => undefined,
+    },
+  )
+  expect(out).toContain(`[pileup](${ORIGIN}/docs/config/readspileup#slot-show)`)
+})

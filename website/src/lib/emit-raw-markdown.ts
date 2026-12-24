@@ -72,7 +72,7 @@ export async function rawDocPages({
 }
 
 export function rawPageMarkdown(
-  { rel, body, title }: { rel: string; body: string; slug: string; title: string },
+  { rel, body, slug, title }: { rel: string; body: string; slug: string; title: string },
   {
     origin,
     parse,
@@ -87,7 +87,7 @@ export function rawPageMarkdown(
     ? plainReferenceMarkdown(body)
     : withDerivedForms(body, parse(body))
   const linked = seeAlsoMarkdown(text, titleOf)
-  return `# ${title}\n\n${retargetCodeBaseInMarkdown(absolutizeMarkdownLinks(linked.trimStart(), origin))}\n`
+  return `# ${title}\n\n${retargetCodeBaseInMarkdown(absolutizeMarkdownLinks(linked.trimStart(), origin, `/docs/${slug}`))}\n`
 }
 
 export async function emitRawMarkdown({
