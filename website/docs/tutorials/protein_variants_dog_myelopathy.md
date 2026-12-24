@@ -70,11 +70,13 @@ and an alignment from the gene's right-click menu:
 
 - type `chr31:27123013-27123103` into the location box
 - right-click the _SOD1_ transcript and choose **Launch → Protein view...**.
-  7WX0, a crystal of the E40K protein, is already checked. Press **Launch**
-- right-click the transcript again and choose **Launch → MSA view...**. Type
-  `dog` as the **Query species**, untick **Open beside the genome view** so the
-  alignment opens under the gene, and press **Submit**, which aligns _SOD1_ from
-  other species
+  7WX0, a crystal of the E40K protein
+  ([Hashimoto et al. 2023](https://doi.org/10.1016/j.jbc.2023.104798)), is
+  already checked. Press **Launch**
+- right-click the transcript again and choose **Launch → MSA view...**. The
+  **Query species** already reads `Canis lupus familiaris`. Untick **Open beside
+  the genome view** so the alignment opens under the gene, and press **Submit**,
+  which aligns _SOD1_ from other species
 - close the track selector, which leaves room for the gene's amino acid letters
 - drag along the scale bar over codon 40, the `E` at
   `chr31:27,123,057-27,123,059`, and pick **Highlight region**
@@ -89,9 +91,9 @@ lysine in the crystal.
 ## Check whether another species has the change
 
 Read down the highlighted column. Most mammals have glutamate (`E`), as healthy
-dogs do. Horses and the donkey, the nine-banded armadillo and two bats have
-lysine (`K`), the residue that goes with disease in dogs. Most fish have proline
-(`P`), and birds and frogs have aspartate (`D`).
+dogs do. Among mammals, horses and the donkey, the nine-banded armadillo and two
+bats have lysine (`K`), the residue that goes with disease in dogs. Most fish
+have proline (`P`), and birds and frogs have aspartate (`D`).
 
 A residue that is normal in one species can still do harm in another, because
 the rest of the protein differs too. Finding the variant's residue in another
