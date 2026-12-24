@@ -20,7 +20,6 @@ scripts/build_dog10k_size_fst.sh 1
 scripts/build_dog10k_slc28a3_cn.sh 2
 scripts/build_dog10k_wolfdog_ancestry.sh 3
 scripts/build_dtu_demo.sh 2
-scripts/build_fly_agent_synteny.sh 2
 scripts/build_gene_density.sh 3
 scripts/build_hprc_multiway_synteny.sh 2
 scripts/build_hsv1_demo.sh 3
@@ -35,5 +34,4 @@ scripts/build_scrna_pseudobulk.sh 1
 scripts/build_soybean_rhg1_chip.sh 4
 scripts/build_soybean_rhg4.sh 1
 scripts/build_sv_visualization_cgiab.sh 3
-scripts/build_t2t_apes_cactus_multiway.sh 2
 scripts/bxd_build_demo.sh 3
