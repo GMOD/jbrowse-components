@@ -128,7 +128,6 @@ describe('the page address in the Google report', () => {
   test('is its origin and path', () => {
     expect(reported('')).toEqual({
       location: `${window.location.origin}/jbrowse/`,
-      page: '/jbrowse/',
       referrer: undefined,
     })
   })

@@ -202,10 +202,9 @@ function withoutQueryAndHash(address: string) {
 // query.
 function pageFields() {
   const { referrer } = document
-  const { href, hostname, pathname } = window.location
+  const { href, hostname } = window.location
   return {
     location: withoutQueryAndHash(href),
-    page: pathname,
     referrer:
       referrer && new URL(referrer).hostname !== hostname
         ? withoutQueryAndHash(referrer)
