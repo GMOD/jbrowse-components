@@ -10,50 +10,45 @@ tutorial_category: Pangenomes
 tutorial_subcategory: Other species
 ---
 
-Some big tomatoes carry extra copies of a gene that their wild relatives have
-once. _SlKLUH_, at the fruit weight locus fw3.2, sits in a stretch of about 50
-kb. A wild _Solanum pimpinellifolium_ and a cherry tomato have that stretch
-once, and the big-fruited varieties New Yorker and M82 have it two and three
-times in a row. The extra copies raise the gene's expression and the weight of
-the fruit ([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)). A
-tomato can also be big without them: Heinz 1706 has one copy.
+Some big tomatoes have extra copies of _SlKLUH_, a gene at the fruit weight
+locus fw3.2, in a repeated stretch of about 50 kb. The copies raise the gene's
+expression and the weight of the fruit
+([Alonge et al. 2020](https://doi.org/10.1016/j.cell.2020.05.021)).
+
+- A wild _Solanum pimpinellifolium_ and a cherry tomato have the stretch once.
+- The big-fruited New Yorker has it twice, and M82 three times.
+- A tomato can be big without extra copies: Heinz 1706 has one.
 
 <Figure caption="SlKLUH, in red, in four tomato assemblies. An orange bar marks each copy of the repeat that holds it, and a gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/tomato_rows_fw32.png" />
 
 **Open or rebuild this view**, under the figure, opens it as the track **SlKLUH
 at fw3.2**.
 
-M82's assemblies disagree on the count, so short reads settle it. Alonge et al.
-found the duplication absent in wild _S. pimpinellifolium_, present in some
-cherry tomatoes and most big-fruited ones, and expressed about twice as high in
-carriers (their Figure 5). We reproduce that from each accession's read depth,
-beside M9, the promoter SNP whose derived allele rises from wild to modern
-tomato ([Chakrabarti et al. 2013](https://doi.org/10.1073/pnas.1307313110), Fig.
-3C) and was once credited with the effect.
+M82's assemblies disagree on the count, so we also count copies from short
+reads. Alonge et al. (their Figure 5) found the duplication:
 
-Two more structural variants are on the page. The CSR-D deletion raises fruit
-weight by enlarging the fruit's cells. At the branching gene _STM3_, every
-jointless fresh-market accession carries the single-copy allele sb1, and
-processing lines carry sb1 and a 22 kb tandem duplication about equally (Alonge
-et al. 2020). We find each one in tomato and wild _Solanum_ assemblies aligned
-with `minigraph` into a graph on Micro-Tom (SLM_r2.1), most of them from the
-telomere-to-telomere super-pangenome of
-[Shi et al. (2026)](https://doi.org/10.1038/s41588-026-02508-y).
+- absent in wild _S. pimpinellifolium_
+- present in some cherry tomatoes and most big-fruited ones
+- expressed about twice as high where it is present
 
-The graph draws each place where the assemblies' sequences split and rejoin as a
-bubble. A duplication's extra copy is sequence the reference lacks, so the graph
-draws it as a loop, and a stack of assemblies, each aligned to the next, shows
-how many copies each one holds. We:
+We compare each accession's copies with M9, a promoter SNP once credited with
+the effect. Its derived allele rises from wild to modern tomato
+([Chakrabarti et al. 2013](https://doi.org/10.1073/pnas.1307313110), Fig. 3C).
 
-- open the tomato page on genomes.jbrowse.org at _CSR_ and draw its graph as a
-  force-directed graph track under Micro-Tom's genes
-- stack four assemblies at _CSR_ in a synteny view, each aligned to the next,
-  with genes lifted onto every row, and count _STM3_ copies at sb1 the same way
-- count _SlKLUH_ copies at fw3.2 in ten assemblies as multi-way lanes
-- load 67 accessions' read depth at fw3.2 as one track, a row each, grouped
-  wild, cherry and big-fruited with M9 as a column
-- open fw3.2's chromosome under Lin 2014's sweeps, and chart _SlKLUH_ expression
-  in carriers and non-carriers
+Two more structural variants are on the page:
+
+- **CSR-D**, a deletion that raises fruit weight by enlarging the fruit's cells.
+- **sb1**, the single-copy allele of the branching gene _STM3_. Every jointless
+  fresh-market accession has it, while processing lines split about equally
+  between sb1 and a 22 kb tandem duplication (Alonge et al. 2020).
+
+We look for each one in tomato and wild _Solanum_ assemblies, most of them from
+the telomere-to-telomere super-pangenome of
+[Shi et al. (2026)](https://doi.org/10.1038/s41588-026-02508-y). `minigraph`
+aligned them into a graph on Micro-Tom (SLM_r2.1).
+
+Where their sequences split and rejoin, the graph draws a bubble. An extra gene
+copy is a loop.
 
 :::caution Experimental
 
@@ -69,16 +64,16 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
 - the GraphGenomeView plugin, for the `GraphTrack` below. In your own JBrowse,
   [install it from the plugin store](/docs/user_guides/plugin_store); the
   [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) already loads it
-- to build the graph and the walk file:
+- for the graph and its walk file:
   [`minigraph`](https://github.com/lh3/minigraph), gfatools, htslib (`bgzip`,
-  `tabix`) and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix), whose
-  `from-gaf` writes the walks
-- to build the stacks: [`minimap2`](https://github.com/lh3/minimap2),
+  `tabix`) and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix)
+- for the stacks: [`minimap2`](https://github.com/lh3/minimap2),
   [`samtools`](https://www.htslib.org/),
   [Liftoff](https://github.com/agshumate/Liftoff) and NCBI's `datasets`
-- to turn reads into depth rows: `minimap2`, `samtools` and `bedGraphToBigWig`;
-  the build scripts for the page's rows also need `liftOver`, sra-tools,
-  `vcftools`, `bedtools` and `hisat2`, and the expression chart needs matplotlib
+- for depth rows from your own reads: `minimap2`, `samtools` and
+  `bedGraphToBigWig`
+- for the fw3.2 build scripts, also `liftOver`, sra-tools, `vcftools`,
+  `bedtools`, `hisat2` and matplotlib
 
 <!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.2.0+,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
@@ -106,20 +101,21 @@ cargo install gfa-to-tabix
 
 ## The data
 
-The reference is Micro-Tom (GCF_036512215.1) from UCSC GenArk, and the
-assemblies are NCBI GenBank records, listed with their accessions in the
-[README](https://jbrowse.org/demos/tomato_pangenome/README.txt) beside the
-graph.
+The graph and stacks use Micro-Tom (GCF_036512215.1) from UCSC GenArk as the
+reference. The fw3.2 lanes and depth rows use Heinz 1706 (SL4.0), as Alonge et
+al. did. The [README](https://jbrowse.org/demos/tomato_pangenome/README.txt)
+beside the graph lists the assemblies, all from NCBI, with their accessions.
 
-Nothing to download: the track configs below read the graph by URL, and the
-stacks read the files [`build_tomato_sv_loci.sh`](#reproduce-it-end-to-end)
-writes, which the session links below open from the JBrowse repository. The
-depth rows sit on Heinz 1706 (SL4.0), the reference Alonge et al. called
-against, and read the hosted results of
-[`build_tomato_fw32_depth.sh`](#reproduce-it-end-to-end), built from the SRA
-runs of their accessions; the steps below make the same files from your own
-reads. The fw3.2 lanes read the hosted results of
-[`build_tomato_fw32_lanes.sh`](#reproduce-it-end-to-end).
+Each step reads hosted files or files in the JBrowse repository:
+
+- **Graph tracks** read the graph by URL.
+- **Stacks** read the output of
+  [`build_tomato_sv_loci.sh`](#reproduce-it-end-to-end).
+- **fw3.2 lanes** read the output of
+  [`build_tomato_fw32_lanes.sh`](#reproduce-it-end-to-end).
+- **Depth rows** read the output of
+  [`build_tomato_fw32_depth.sh`](#reproduce-it-end-to-end), built from public
+  SRA runs. The steps below make the same files from your own reads.
 
 <details>
 <summary>Read by URL (no download needed)</summary>
@@ -140,25 +136,31 @@ reads. The fw3.2 lanes read the hosted results of
 ## Open CSR from the tomato page
 
 Open the [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) and pick
-**CSR / FW11.3** from the examples menu beside **Show**. The panel above the map
-describes the CSR-D deletion and cites
-[Mu et al. (2017)](https://doi.org/10.1371/journal.pgen.1006930), who found that
-CSR-D, a 1,406 bp deletion with a 22 bp insertion at the 3' end of _CSR_,
-truncates its protein and underlies the fruit weight locus FW11.3. The map's
-first row holds the assemblies the same length as Micro-Tom, within 50 bp, at
-every site; each row under it is a form the other assemblies fall into. Pink
-marks sequence shorter than Micro-Tom's, purple sequence longer.
+**CSR / FW11.3** from the examples menu beside **Show**.
 
-<Figure caption="The tomato page at CSR (LOC101262990). The CSR-D row's 1.4 kb deletion, which Heinz1706, M82, TS-60, TS-9 and VF36 carry, is called out; the boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
+[Mu et al. (2017)](https://doi.org/10.1371/journal.pgen.1006930) found that
+CSR-D underlies the fruit weight locus FW11.3. It is a 1,406 bp deletion with a
+22 bp insertion at the 3' end of _CSR_, and it truncates the protein.
+
+- The first row holds the assemblies within 50 bp of Micro-Tom's length at every
+  site.
+- Each row under it is a form found in other assemblies.
+- Pink marks sequence shorter than Micro-Tom's, and purple marks longer.
+
+<Figure caption="The tomato page at CSR (LOC101262990). The callout marks the 1.4 kb deletion in the CSR-D row, the form in Heinz1706, M82, TS-60, TS-9 and VF36. The boxed button opens the window in JBrowse." src="/img/pangenome/genomes_tomato_csr.png" />
 
 ## Draw CSR's bubble as a force-directed graph
 
-**Open in JBrowse** opens the window in a JBrowse tab: Micro-Tom's RefSeq genes,
-a **Known alleles** row naming CSR-D, the graph track **Tomato pangenome, read
-from the walk file** drawn force-directed, and the graph's bubbles. To open the
-graph in your own JBrowse, add Micro-Tom as the GenArk hub describes it. The
-hub's alias table maps the RefSeq names (`NC_090810.1`) to `chr1` to `chr12`,
-the names the graph uses:
+**Open in JBrowse** opens the window in a new tab with:
+
+- Micro-Tom's RefSeq genes
+- a **Known alleles** row naming CSR-D
+- the graph, as the track **Tomato pangenome, read from the walk file**
+- the graph's bubbles
+
+To open the graph in your own JBrowse, add Micro-Tom as the GenArk hub describes
+it. The hub's alias table maps the RefSeq names (`NC_090810.1`) to the graph's
+names (`chr1` to `chr12`):
 
 ```json
 {
@@ -198,9 +200,8 @@ the names the graph uses:
 ```
 
 The graph track reads the walk file, which lists each assembly's route through
-the graph; `walksUri` is the file's prefix. The graph names Micro-Tom's
-sequences `MicroTom#1#chr11`, so `assemblyNameToPanSN` maps the assembly to that
-prefix:
+the graph. `walksUri` is the file's prefix, and `assemblyNameToPanSN` maps the
+assembly to its name in the graph, as in `MicroTom#1#chr11`:
 
 ```json addtrack
 {
@@ -230,22 +231,19 @@ prefix:
 }
 ```
 
-Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene
-track, the bubbles and the graph track, which draws the window as a
-force-directed graph.
+Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene,
+bubble and graph tracks. The graph opens force-directed.
 
-<Figure caption="CSR (LOC101262990) on the graph. Micro-Tom's line runs through the 1,464 bp it carries at CSR's 3' end; the CSR-D assemblies skip that stretch by the bracket beneath, labelled with the 1.5 kb it skips, through the 22 bp they hold in its place: a 1.4 kb deletion. A line's thickness counts the walks along it." src="/img/pangenome/tomato_csr_graph.png" />
+<Figure caption="CSR (LOC101262990) on the graph. The colored line is Micro-Tom's path. The bracket marks the 1,464 bp at CSR's 3' end that the CSR-D assemblies skip, holding 22 bp in its place. A thicker line has more walks along it." src="/img/pangenome/tomato_csr_graph.png" />
 
 ## Stack four assemblies at CSR, each aligned to the next
 
-A synteny view stacks the assemblies themselves, one row per assembly, each with
-its own genes. Each row is one assembly's stretch of the locus, aligned to the
-row under it with `minimap2`, so every ribbon between two rows is a real
-pairwise alignment.
+A synteny view stacks the assemblies, one row each, with each row aligned to the
+row under it by `minimap2`.
 
-`build_tomato_sv_loci.sh` cuts Micro-Tom's window, finds where each other
-assembly's chromosome aligns to it, and cuts that stretch, writing files such as
-`pieces/csr.M82.fa` (`M82.fa` below). Each row is then aligned to the next:
+`build_tomato_sv_loci.sh` cuts Micro-Tom's window and the stretch of each other
+assembly that aligns to it, as files such as `pieces/csr.M82.fa` (`M82.fa`
+below). It then aligns each row to the next:
 
 <!-- from: scripts/build_tomato_sv_loci.sh -->
 
@@ -257,10 +255,10 @@ assembly's chromosome aligns to it, and cuts that stretch, writing files such as
 minimap2 -c --eqx -x asm20 --secondary=no M82.fa Heinz1706.fa > adjacent.paf
 ```
 
-NCBI holds no annotation for these assemblies, so each row's genes are
-Micro-Tom's RefSeq genes, lifted over with
-[Liftoff](https://github.com/agshumate/Liftoff). The script writes Micro-Tom's
-genes in the window as `lift/csr.MicroTom.gff3` (`MicroTom.gff3` below):
+NCBI has no annotation for these assemblies, so
+[Liftoff](https://github.com/agshumate/Liftoff) lifts Micro-Tom's RefSeq genes
+onto each row. The script writes the window's genes as `lift/csr.MicroTom.gff3`
+(`MicroTom.gff3` below):
 
 <!-- from: scripts/build_tomato_sv_loci.sh omits: -u -->
 
@@ -270,13 +268,15 @@ genes in the window as `lift/csr.MicroTom.gff3` (`MicroTom.gff3` below):
 liftoff -copies -sc 0.98 -g MicroTom.gff3 -o M82.liftoff.gff3 M82.fa MicroTom.fa
 ```
 
-The script lifts both files back onto each assembly's whole chromosomes and
-writes a `config.json` with an assembly and a gene track for each row and one
-synteny track over every pair. The gene tracks name the genes this page is about
-_CSR_, _SlKLUH_ and _STM3_, from a three-line map at the top of the script, and
-keep RefSeq's id in `refseq_gene`. The session below opens it, with **Micro-Tom
-RefSeq genes at the stacked loci** on Micro-Tom's row; point `config=` at your
-copy:
+The script puts both files on whole-chromosome coordinates and writes a
+`config.json` with:
+
+- an assembly and a gene track for each row
+- one synteny track over every pair of neighbors
+
+A three-line map at the top of the script names _CSR_, _SlKLUH_ and _STM3_, and
+`refseq_gene` keeps the RefSeq id. The session below opens the _CSR_ stack.
+Point `config=` at your copy to open yours:
 
 ```json session config=test_data/tomato_sv_loci/config.json
 {
@@ -317,24 +317,28 @@ copy:
 }
 ```
 
-<Figure caption="CSR in Micro-Tom, TS-623, Heinz1706 and M82, each aligned to the row below by minimap2. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion at CSR's 3' end, so Liftoff's CSR on Heinz1706 and M82 is shorter than on Micro-Tom and TS-623." src="/img/multiway_synteny/tomato_csr_stack.png" />
+<Figure caption="CSR in four assemblies, each aligned to the row below. The white wedge between TS-623 and Heinz1706 is the CSR-D deletion. Liftoff's CSR is shorter on Heinz1706 and M82, which have it." src="/img/multiway_synteny/tomato_csr_stack.png" />
 
 ## Count SlKLUH copies at fw3.2
 
-_SlKLUH_ encodes a cytochrome P450 that regulates organ size, and the fruit
-weight locus fw3.2 sits on it. Alonge et al. (2020) found a tandem duplication
-of about 50 kb there (their Figure 5B), holding three genes including _SlKLUH_,
-that raises their expression (Figure 5C) and fruit weight. We take _SlKLUH_ to
-be RefSeq's LOC101258933, which RefSeq describes as cytochrome P450 78A5-like
-(KLUH is CYP78A5); _ABCB21_ and LOC101258639 sit beside it.
+_SlKLUH_ encodes a cytochrome P450 that regulates organ size. Alonge et al.
+(2020) found a tandem duplication of about 50 kb at fw3.2, holding _SlKLUH_ and
+two more genes, that raises their expression and fruit weight (their Figures 5B
+and 5C).
+
+We take _SlKLUH_ to be RefSeq's LOC101258933, described as cytochrome P450
+78A5-like (KLUH is CYP78A5). _ABCB21_ and LOC101258639 sit beside it.
 
 On the graph, at `chr3:61,640,001-61,680,000`, the extra copies are long walks
-through sequence Micro-Tom lacks. They read best as lanes under one genome. The
-track **fw3.2 in wild, cherry and cultivated tomato assemblies, each aligned to
-SL4.0 (minimap2)** aligns ten assemblies' stretch at fw3.2 to Heinz 1706
-(SL4.0), with each copy of the unit chained on its own, so a lane with two
-copies sends two ribbons to SL4.0's one. A box on each lane marks a copy of the
-unit. Open the track as multi-way lanes under SL4.0's genes:
+through sequence Micro-Tom lacks. Copies are easier to count as lanes under one
+genome, so the track **fw3.2 in wild, cherry and cultivated tomato assemblies,
+each aligned to SL4.0 (minimap2)** aligns ten assemblies to Heinz 1706 (SL4.0):
+
+- A box marks each copy of the repeated unit.
+- Each copy is aligned on its own, so a lane with two copies sends two ribbons
+  to SL4.0's one.
+
+Open the track under SL4.0's genes:
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -352,25 +356,28 @@ unit. Open the track as multi-way lanes under SL4.0's genes:
 }
 ```
 
-The track's display sets `laneGeneTracks` to `["{assembly}-fw32_copies"]`, so
-each lane draws the copies found on its own assembly as its boxes.
+`laneGeneTracks`, set to `["{assembly}-fw32_copies"]` in the track's display,
+draws each assembly's copies as the boxes on its lane.
 
-<Figure caption="fw3.2 on Heinz 1706 (SL4.0) above ten assemblies as lanes. Each copy n of m label starts a copy of the unit holding SlKLUH, ITAG's Solyc03g114940: the wild and cherry assemblies hold one, TS-60 and VF36 two, and the M82 assemblies three, two, one and one, their ribbons fanning from SL4.0's one copy." src="/img/pangenome/tomato_fw32_lanes.png" />
+<Figure caption="fw3.2 in ten assemblies, as lanes under Heinz 1706 (SL4.0). Each label starts a copy of the unit holding SlKLUH (Solyc03g114940). The wild and cherry assemblies hold one, TS-60 and VF36 two, and the four M82 assemblies three, two, one and one." src="/img/pangenome/tomato_fw32_lanes.png" />
 
 ## Count STM3 copies at sb1
 
 _STM3_ (SISTER OF TM3) is a MADS-box gene beside _TM3_ on chromosome 1. Alonge
-et al. (2020) found a 22 kb tandem duplication holding _STM3_ in M82 (their
-Figure 6D), which raises its expression. The single-copy allele, sb1, partly
-suppresses the inflorescence branching of plants carrying both _j2_<sup>TE</sup>
-and _ej2_<sup>W</sup>. We take _STM3_ to be RefSeq's LOC101259089, the SOC1-like
-MADS-box gene next to _TM3_ (LOC544075), whose copies sit 22.5 kb apart in the
-M82 assembly, as Alonge et al. report for _STM3_.
+et al. (2020) describe two alleles:
+
+- M82 has a 22 kb tandem duplication holding _STM3_, which raises its expression
+  (their Figure 6D).
+- The single-copy allele, sb1, partly suppresses the inflorescence branching of
+  plants with both _j2_<sup>TE</sup> and _ej2_<sup>W</sup>.
+
+We take _STM3_ to be RefSeq's LOC101259089, the SOC1-like MADS-box gene next to
+_TM3_ (LOC544075). Its copies sit 22.5 kb apart in the M82 assembly, which
+matches the paper.
 
 On the graph, at `chr1:81,276,001-81,316,000`, the extra copies are long walks
 through sequence Micro-Tom lacks. The session below stacks Micro-Tom over TS-60,
-M82 and Heinz1706, with each assembly's copies of _STM3_ as gene models on its
-row:
+M82 and Heinz1706, with each copy of _STM3_ as a gene model:
 
 ```json session config=test_data/tomato_sv_loci/config.json
 {
@@ -415,13 +422,12 @@ row:
 }
 ```
 
-<Figure caption="sb1 in Micro-Tom, TS-60, M82 and Heinz1706, each aligned to the row below. Micro-Tom and TS-60 have one copy of STM3 (LOC101259089), M82 two and Heinz1706 three. Heinz1706's count is ours; Alonge et al.'s Heinz 4.0 has gaps here." src="/img/multiway_synteny/tomato_sb1_stack.png" />
+<Figure caption="sb1 in four assemblies, each aligned to the row below. Micro-Tom and TS-60 have one copy of STM3 (LOC101259089), M82 two and Heinz1706 three. Heinz1706's count is ours; Alonge et al.'s Heinz 4.0 has gaps here." src="/img/multiway_synteny/tomato_sb1_stack.png" />
 
 ## Turn each accession's reads into a depth bigWig
 
-A homozygous line with two copies draws twice its flanks' reads over the
-duplication, so each accession's depth there, over its own flanks, reads as its
-copies per haplotype.
+A homozygous line with two copies has twice as many reads over the duplication
+as over its flanks, so that ratio is its copies per haplotype.
 
 Download [SL4.0.fa.gz](https://jbrowse.org/demos/tomato/SL4.0.fa.gz) (248 MB),
 decompress it, and list its chromosome sizes for the bigWig step:
@@ -459,10 +465,11 @@ samtools view sample.bam SL4.0ch03:58700001-59760000 |
     }' | sort -k2,2n >sample.bedGraph
 ```
 
-The build script also divides each bin by what it draws of one copy across the
-whole panel, which levels bins that repeats leave short, and leaves out a bin
-too short to level, the blank columns in the figure below. Then write the
-bigWig:
+The build script also corrects each bin by its depth per copy across all the
+accessions, which evens out bins that repeats leave short. It drops the bins too
+short to correct, which are the blank columns in the figure below.
+
+Write the bigWig:
 
 <!-- from: scripts/build_tomato_fw32_depth.sh -->
 
@@ -470,8 +477,8 @@ bigWig:
 bedGraphToBigWig sample.bedGraph SL4.0.chrom.sizes sample.bw
 ```
 
-M9 is SL4.0ch03:59,220,242, where A is the derived allele and G the ancestral.
-Column 5 of the pileup lists the base each read carries there:
+M9 is SL4.0ch03:59,220,242. A is the derived allele and G the ancestral. Column
+5 of the pileup lists the base each read carries there:
 
 ```bash
 samtools mpileup -r SL4.0ch03:59220242-59220242 -Q 20 sample.bam
@@ -479,9 +486,8 @@ samtools mpileup -r SL4.0ch03:59220242-59220242 -Q 20 sample.bam
 
 ## Load the accessions as rows with a samples table
 
-A samples table gives each bigWig its group, its copies (the depth ratio over
-the duplication, rounded) and its M9 allele; the first column is the bigWig's
-name without `.bw`:
+Write a samples table, `samples.tsv`. Its first column is the bigWig's name
+without `.bw`, and `copies` is the depth ratio over the duplication, rounded:
 
 ```text
 name	group	copies	M9
@@ -490,9 +496,9 @@ PI129033	SLC	2	derived
 M82	SLL	3	derived
 ```
 
-List the bigWigs wild, cherry, then big-fruited, most copies first within each,
-since the rows keep the adapter's order. `rows` colors each row by its copies
-and draws the group and M9 as columns beside the labels:
+The rows keep the order of `bigWigs`, so list wild, cherry, then big-fruited,
+with the most copies first in each. `rows` colors each row by its copies and
+draws the group and M9 as columns beside the labels:
 
 ```json addtrack
 {
@@ -543,9 +549,8 @@ and draws the group and M9 as columns beside the labels:
 ```
 
 The hosted track, **Short-read depth at fw3.2 over each accession's flanks:
-copies per haplotype**, carries the same display over 67 accessions, with each
-row's depth ratio and its reads over M9 per allele as a subtitle (`64A` is 64
-reads of A). Open it on SL4.0 under ITAG4.0's genes:
+copies per haplotype**, draws 67 accessions the same way. A subtitle gives each
+row's depth ratio and its reads over M9 (`64A` is 64 reads of A):
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -560,22 +565,25 @@ reads of A). Open it on SL4.0 under ITAG4.0's genes:
 }
 ```
 
-<Figure caption="fw3.2 on Heinz 1706 in 67 accessions, one depth row each, grouped wild (SP), cherry (SLC) and big-fruited (SLL). Over the duplication, a row's depth and shade count its copies: the wild rows hold one, most big-fruited rows two or three. The magenta column marks the derived M9." src="/img/pangenome/tomato_fw32_depth_rows.png" />
+<Figure caption="fw3.2 depth in 67 accessions, grouped wild (SP), cherry (SLC) and big-fruited (SLL). A darker row has more copies. The wild rows hold one, and most big-fruited rows two or three. Magenta in the third column marks the derived M9." src="/img/pangenome/tomato_fw32_depth_rows.png" />
 
-Every carrier with an M9 call has the derived M9, and the wild rows carry
-neither. Four one-copy rows have the derived M9 too, Heinz 1706 among them.
-Micro-Tom's row reads Lin et al.'s accession TS-7, which holds two copies; the
-SLM_r2.1 assembly holds one.
+- Every row with extra copies and an M9 call has the derived M9. The wild rows
+  have neither.
+- Four one-copy rows have the derived M9 too, Heinz 1706 among them.
+- Micro-Tom's row uses reads from Lin et al.'s accession TS-7, which holds two
+  copies. The SLM_r2.1 assembly holds one.
 
 ## Open the chromosome under Lin 2014's sweeps
 
-In 360 accessions, [Lin et al. (2014)](https://doi.org/10.1038/ng.3117) found
-domestication sweeps, where cherry tomatoes lost the diversity of _S.
-pimpinellifolium_, and improvement sweeps, where big-fruited tomatoes lost that
-of cherry ones; **Domestication and improvement sweeps (Lin 2014, Supplementary
-Tables 7 and 8)** holds both, and the diversity ratio in 100 kb windows is
-computed from their genotypes, each lifted from SL2.40 to SL4.0. Open them over
-chromosome 3:
+[Lin et al. (2014)](https://doi.org/10.1038/ng.3117) compared 360 accessions and
+found two kinds of sweep:
+
+- **domestication**, where cherry tomatoes lost the diversity of _S.
+  pimpinellifolium_
+- **improvement**, where big-fruited tomatoes lost the diversity of cherry ones
+
+Open their sweeps over chromosome 3, with a diversity ratio we computed from
+their genotypes in 100 kb windows. Both are lifted from SL2.40 to SL4.0:
 
 ```json live config=https://jbrowse.org/demos/tomato/config.json
 {
@@ -591,39 +599,47 @@ chromosome 3:
 }
 ```
 
-<Figure caption="SL4.0 chromosome 3 under Lin 2014's sweeps, with the diversity ratio of big-fruited over wild tomato below. fw3.2, shaded, sits inside improvement sweep IS054, where big-fruited tomatoes lost diversity." src="/img/pangenome/tomato_fw32_ch03_sweeps.png" />
+<Figure caption="Chromosome 3 of SL4.0 with Lin 2014's sweeps above the diversity ratio of big-fruited over wild tomato. fw3.2, shaded, sits inside improvement sweep IS054." src="/img/pangenome/tomato_fw32_ch03_sweeps.png" />
 
 ## Compare expression in carriers and non-carriers
 
 Alonge et al. measured the vegetative apex with 3' RNA-seq, three replicates per
-accession; the chart leaves out a replicate of under a million reads.
-`build_tomato_fw32_expression.sh` aligns those reads, the depth build counts
-them on _SlKLUH_ and on Solyc03g114920, the best expressed gene beside the
-duplication, and a chart script draws them per accession, carriers (two copies
-or more) against non-carriers:
+accession.
+
+- `build_tomato_fw32_expression.sh` aligns those reads.
+- `build_tomato_fw32_depth.sh` counts them on _SlKLUH_ and on a control,
+  Solyc03g114920, the best expressed gene beside the duplication.
+- The chart compares carriers (two copies or more) with non-carriers, leaving
+  out replicates of under a million reads.
+
+Draw it from the depth build's folder, `tomato_fw32_depth`:
 
 ```bash
 python3 tomato_fw32_expression_chart.py tomato_fw32_depth expression_chart.png
 ```
 
-<Figure caption="SlKLUH apex expression per accession: the 13 carriers of the duplication (blue) have a median 1.67 times the 10 non-carriers' (grey), and the control gene Solyc03g114920 does not rise with them. Bars are an accession's median, dots its replicates; TR00019 and EA00940 are one-copy rows with the derived M9." src="/img/pangenome/tomato_fw32_expression.png" />
+<Figure caption="SlKLUH apex expression. The 13 carriers (blue) have a median 1.67 times that of the 10 non-carriers (grey), and the control gene does not rise with them. Bars are an accession's median and dots its replicates. TR00019 and EA00940 have one copy and the derived M9." src="/img/pangenome/tomato_fw32_expression.png" />
 
 ## Reproduce it end to end
 
-[`build_tomato_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_tomato_pangenome.sh)
-downloads the assemblies and builds the graph, and
-[`build_tomato_sv_loci.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_tomato_sv_loci.sh)
-builds the stacks from the assemblies the first one downloads. They run on
-Linux, since they need GNU tools; the graph took 6.9 hours of `minigraph` time
-on 8 threads, and `FETCH_ONLY=1` stops the first script after the download,
-which keeps about 35 GB of sequence. The second script:
+Two scripts build the graph and the stacks. They need GNU tools, so run them on
+Linux.
 
-- cuts Micro-Tom's window at each locus, and the stretch of each other
-  assembly's chromosome that aligns to it
+[`build_tomato_pangenome.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_tomato_pangenome.sh)
+downloads the assemblies and builds the graph:
+
+- `FETCH_ONLY=1` stops it after the download, which keeps about 35 GB of
+  sequence.
+- The graph took 6.9 hours of `minigraph` time on 8 threads.
+
+[`build_tomato_sv_loci.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_tomato_sv_loci.sh)
+builds the stacks from those assemblies:
+
+- cuts each locus from Micro-Tom, and the stretch of each other assembly that
+  aligns to it
 - aligns each row to the row under it with `minimap2`
 - lifts Micro-Tom's RefSeq genes onto every row with Liftoff
-- writes the alignments and genes on whole-chromosome coordinates, with a
-  `config.json` that opens them
+- writes a `config.json` that opens the result on whole-chromosome coordinates
 
 ```bash
 curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/build_tomato_pangenome.sh
@@ -633,10 +649,12 @@ bash build_tomato_sv_loci.sh tomato_pangenome tomato_sv_loci   # writes ./tomato
 ```
 
 Run the first script again without `FETCH_ONLY` to build the graph, its bubbles
-and the walk file. The walk file maps each assembly onto the graph once more
-with `minigraph --vc`, one at a time, since each mapping holds the whole graph's
-index in memory: each took 16 to 32 minutes on 8 threads and peaked at 36 to 44
-GB of RAM. `VC_MAX_GB` (56 by default) caps each one's virtual memory.
+and the walk file. For the walk file, `minigraph --vc` maps each assembly onto
+the graph again, one at a time:
+
+- Each mapping took 16 to 32 minutes on 8 threads and peaked at 36 to 44 GB of
+  RAM, since it holds the whole graph's index.
+- `VC_MAX_GB` (56 by default) caps each mapping's virtual memory.
 
 ```bash
 bash build_tomato_pangenome.sh tomato_pangenome   # graph, bubbles and walk file
@@ -657,27 +675,31 @@ gfa-to-tabix from-gaf tomato-microtom-minigraph.rgfa.gz M82.gaf VF36.gaf -o walk
 gfa-to-tabix walks.gfa.gz --walks --refs MicroTom -o tomato-microtom-minigraph
 ```
 
-For loci of your own, edit `LOCI` at the top of the second script: a locus id,
-Micro-Tom's window and the rows top to bottom, Micro-Tom first.
+For loci of your own, edit `LOCI` at the top of the second script. Each line has
+a locus id, Micro-Tom's window and the rows top to bottom, Micro-Tom first.
 
-`build_tomato_fw32_depth.sh` builds the depth rows, on Linux:
+Three more scripts build the fw3.2 tracks, also on Linux. Together they take
+hours.
+
+`build_tomato_fw32_expression.sh` aligns the paper's apex RNA-seq genome-wide.
+It needs the 35 GB `FETCH_ONLY` download above.
+
+`build_tomato_fw32_depth.sh` builds the depth rows:
 
 - streams the first 4 million read pairs of 48 SRA runs, and only the reads near
   fw3.2 of the 22 runs SRA holds sorted by position
 - keeps the reads that seed near fw3.2 and aligns them to all of SL4.0
-- writes each row's depth bigWig and its call, and counts its reads over M9
-- tallies M9 and diversity from Lin 2014's chromosome 3 genotypes, lifted to
-  SL4.0, and lifts their sweeps
+- writes each row's bigWig, its copies and its reads over M9
+- lifts Lin 2014's genotypes and sweeps to SL4.0 and computes M9 frequency and
+  diversity
+- counts the expression for the chart, given the expression script's output
 
-Given the output of `build_tomato_fw32_expression.sh`, which reads
-`build_tomato_pangenome.sh`'s assemblies, it also counts the expression the
-chart reads. `M9_SPOTS=20000000`, which the hosted build set, scans each run's
-next 16 million spots for reads over M9, about three hours more. Then
+`M9_SPOTS=20000000`, which the hosted build set, also scans the next 16 million
+spots of the 48 runs for reads over M9. That adds about three hours.
+
 `build_tomato_fw32_lanes.sh` fetches each lane's chromosome 3, aligns its
 stretch at fw3.2 to SL4.0's, finds the copies and adds the lanes to the depth
-build's `config.json`. The two builds take hours: the depth build streams some
-70 SRA runs, and the expression build needs the 35 GB `FETCH_ONLY` download
-above and aligns the paper's apex RNA-seq genome-wide.
+build's `config.json`.
 
 ```bash
 for f in build_tomato_fw32_depth.sh tomato_fw32_depth_samples.tsv \
