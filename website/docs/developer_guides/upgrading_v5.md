@@ -771,10 +771,10 @@ LinearGenomeView nests its settings under "init", which is deprecated: write eve
 Where a key is written both ways, the flat one wins, so a config can be migrated
 one key at a time. Plan on the nesting being read for v5 and not beyond it.
 
-One `init` survives and is unrelated: the `createViewState({ init })` option in
-`@jbrowse/react-linear-genome-view2` and `@jbrowse/react-circular-genome-view2`.
-That is a function argument the product hands to the view it builds, not a key
-on a view object, and it is unchanged.
+In `@jbrowse/react-linear-genome-view2` and
+`@jbrowse/react-circular-genome-view2`, `createViewState` takes these settings
+as `view`, new in v5: `createViewState({ assembly, tracks, view: { loc } })`.
+The linear view's `location` and `highlight` options still work.
 
 `BreakpointSplitView`'s `init` was a bare array of panels, the one view whose
 `init` was not an object. Write those panels as `views`, the key a session spec
@@ -923,6 +923,42 @@ The embedded products follow the same split. The circular product's
 `createViewState` is async, and `createViewStateAsync` is the same function
 under the name the other products use. The linear and app products keep a
 synchronous `createViewState` and add an async `createViewStateAsync`.
+
+## `createViewState` has no `onChange`
+
+In v4 all three embedded packages passed each patch to the state tree to an
+`onChange` callback. v5 ignores that option. To keep the patches, subscribe to
+the state yourself:
+
+```js
+import { onPatch } from '@jbrowse/mobx-state-tree'
+
+const dispose = onPatch(state, (patch, reversePatch) => {
+  /* ... */
+})
+```
+
+To save the user's layout, use the `onSessionChange` option of
+`createLinearGenomeView`, `createCircularGenomeView` or `createApp`, which
+passes a session snapshot each time the layout settles.
+
+## Packages no longer published
+
+These v4 packages have no v5 release, and `@next` of one installs an old v5
+beta:
+
+<!-- prettier-ignore -->
+| v4 package | In v5 |
+| --- | --- |
+| `@jbrowse/embedded-core` | `@jbrowse/product-core`, which exports `ModalWidget` and `EmbeddedViewContainer` |
+| `@jbrowse/web-core` | `@jbrowse/app-core`, which exports `BaseWebSession` and `WebSessionConnectionsMixin` |
+| `@jbrowse/text-indexing` | `@jbrowse/text-indexing-core` for `indexGff3`, `indexVcf` and the other parsers, with `writeTrixIndex` to write the index; `indexTracks` has no replacement |
+| `@jbrowse/plugin-text-indexing` | none; its RPC method is part of JBrowse Desktop |
+| `@jbrowse/plugin-jobs-management` | `AppWidgetsPlugin` from `@jbrowse/app-core`, which registers `JobsListWidget` |
+| `@jbrowse/plugin-menus` | `AppWidgetsPlugin` for the About, Help and import session widgets, and `aboutMenuItem`, `helpMenuItem` and `importSessionMenuItem` from `@jbrowse/app-core` for their menu items; the session manager is part of JBrowse Web |
+| `@jbrowse/plugin-grid-bookmark` | `AppWidgetsPlugin` for the highlight list, whose entries are `session.highlights` |
+| `@jbrowse/plugin-canvas` | [`@jbrowse/plugin-features`](#jbrowseplugin-canvas-is-jbrowseplugin-features) |
+| `@jbrowse/plugin-arc`, `@jbrowse/plugin-lollipop` | `LinearMarkDisplay` in `@jbrowse/plugin-marks`, described [below](#removals-with-no-replacement) |
 
 ## The `Launch view` menu is now `Launch`
 
