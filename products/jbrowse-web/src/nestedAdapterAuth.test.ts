@@ -165,6 +165,29 @@ describe.each(Object.entries(multiWiggles))(
   },
 )
 
+test.each(['HicViewpointAdapter', 'FromConfigAdapter'])(
+  'a login leaves the row of a %s subtrack as it is without one',
+  async type => {
+    const adapterConfig = {
+      type: 'MultiWiggleAdapter',
+      subadapters: [{ type, uri: `${base}sample1.xx` }],
+    }
+    const rowsWith = (accounts: ReturnType<typeof basicAccount>[]) => {
+      withAccounts(accounts)
+      return makeRpcManager().call(`rows ${type}`, 'MarkGetRowSources', {
+        adapterConfig,
+      })
+    }
+    const names = (rows: unknown) =>
+      (rows as { sources: { name: string }[] }).sources.map(row => row.name)
+    const without = await rowsWith([])
+    const rows = await rowsWith([basicAccount('lab')])
+    expect(names(without)).toEqual(['sample1'])
+    expect(names(rows)).toEqual(['sample1'])
+    expect(JSON.stringify(rows)).not.toContain('c2VjcmV0')
+  },
+)
+
 function locationsIn(value: unknown): UriLocation[] {
   return typeof value === 'object' && value !== null
     ? [

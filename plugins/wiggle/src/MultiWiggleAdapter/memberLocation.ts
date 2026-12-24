@@ -1,7 +1,11 @@
 import { matchFormat } from '@jbrowse/add-track-core'
 import { getFileName } from '@jbrowse/core/util'
 import { stripFileExtension } from '@jbrowse/core/util/tracks'
-import { isLocalPathLocation, isUriLocation } from '@jbrowse/core/util/types'
+import {
+  isFileLocation,
+  isLocalPathLocation,
+  isUriLocation,
+} from '@jbrowse/core/util/types'
 
 import type { FileLocation } from '@jbrowse/core/util/types'
 
@@ -24,7 +28,7 @@ function primaryLocation(config: MemberConfig): FileLocation | undefined {
     location ??
     (typeof config.uri === 'string'
       ? { uri: config.uri, locationType: 'UriLocation' }
-      : undefined)
+      : Object.values(config).find(value => isFileLocation(value)))
   )
 }
 

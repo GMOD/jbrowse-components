@@ -125,7 +125,8 @@ function walkLocationObjects(
       if (full !== val) {
         write(full)
       }
-      if (opts.auth && isUriLocation(full)) {
+      // an adapter left in its `{ type, uri }` form is not itself a file
+      if (opts.auth && isUriLocation(full) && !('type' in full)) {
         opts.auth.uris.push(full)
       }
       walkLocationObjects(full, opts, seen)
