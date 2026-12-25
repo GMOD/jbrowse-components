@@ -4,137 +4,29 @@ description: How to implement renderSvg on a custom display type
 guide_category: Plugins
 ---
 
-Implement `renderSvg()` on your display by returning
-`renderDisplaySvg(model, opts, YourSvgBody)` and painting through `MarkSvgLayer`
-or `PaintLayer`. It is optional — a display without one is left out of the
-export, and the user is told which tracks were left out.
+For a plugin author whose display should appear in **Export SVG**. Add a
+`renderSvg()` action that returns `renderDisplaySvg(model, opts, YourSvgBody)`,
+and draw in the body with the Canvas2D painter the display already has.
 
-The Linear Genome View's `exportSvg()` action calls each visible display's
-`renderSvg()`, collecting the returned React nodes and rendering them into a
-server-side SVG via `renderToSvg`.
-
-A display that implements no `renderSvg` is dropped from the export the same way
-a minimized track is, and dropped at the same point — before the legend is
-measured and before the height is reserved, so it leaves no labelled gap where
-the track would have been. The export notifies the session once, naming the
-tracks it left out and why. The rest of the export proceeds normally, so a
-display type that never implements one is absent from the figure.
-
-## PaintLayer
-
-`PaintLayer` from `@jbrowse/core/util/paintLayer` drives both on-screen and
-export drawing from one callback. It is a **component** rendering either an
-`<image>` or a `<g>`, and callers don't branch on which:
-
-<!-- include: packages/core/src/util/paintLayer.tsx -->
-
-```tsx
-import { SvgCanvas } from './SvgCanvas.ts'
-import {
-  createSvgRasterCanvas,
-  svgRasterDataUrl,
-} from './createSvgRasterCanvas.ts'
-
-import type { SvgRasterCanvasOpts } from './createSvgRasterCanvas.ts'
-import type React from 'react'
-
-// Shared 2D-context type for the SVG-export draw pipeline. Real
-// CanvasRenderingContext2D when rasterizing to PNG; SvgCanvas when emitting
-// vector. Most plugin draw functions duck-type against this union.
-export type Ctx2D = CanvasRenderingContext2D | SvgCanvas
-
-export type PaintLayerOpts = SvgRasterCanvasOpts & {
-  rasterizeLayers?: boolean
-}
-
-/**
- * Paint into either a rasterize canvas (PNG-embedded as <image>) or an
- * SvgCanvas (serialized into a <g>). Renders one element — callers don't
- * branch on which mode was picked.
- *
- * Used by every renderSvg.tsx that has a heavy draw path: the same `paint`
- * callback runs on both surfaces, with `paint(ctx)` doing whatever drawing
- * the plugin needs in logical coordinates (the raster canvas is pre-scaled, so
- * callbacks never deal with devicePixelRatio). Width 0 or height 0 falls
- * through to the vector branch (canvas creation rejects 0×0).
- *
- * A vector layer whose `paint` drew nothing renders nothing — not an empty
- * `<g>`. Layers are routinely conditional on data (a highlight pass with no
- * highlighted feature, a legend-less track, a band that is switched off), and
- * every such layer was leaving a stray group in the file for a reader to open
- * and find empty. The raster branch has no cheap equivalent — asking whether a
- * canvas is blank means reading its pixels back — and it does not need one: a
- * fully transparent PNG is a couple of hundred bytes.
- */
-// eslint-disable-next-line no-restricted-syntax -- drawn inside a frozen SVG figure
-export function PaintLayer({
-  width,
-  height,
-  opts,
-  paint,
-}: {
-  width: number
-  height: number
-  opts?: PaintLayerOpts
-  paint: (ctx: Ctx2D) => void
-}): React.ReactNode {
-  if (opts?.rasterizeLayers && width > 0 && height > 0) {
-    const { canvas, ctx } = createSvgRasterCanvas(width, height, opts)
-    paint(ctx)
-    return (
-      <image
-        width={width}
-        height={height}
-        xlinkHref={svgRasterDataUrl(canvas)}
-      />
-    )
-  }
-  const svg = new SvgCanvas()
-  paint(svg)
-  const markup = svg.getSerializedSvg()
-  return markup ? (
-    // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
-    <g dangerouslySetInnerHTML={{ __html: markup }} />
-  ) : null
-}
-```
-
-The surface comes from `opts`:
-
-- With `opts.rasterizeLayers` set it draws to an offscreen canvas and embeds a
-  PNG. The canvas is 2x, or smaller for a layer past the browsers' canvas
-  limits; `createSvgRasterCanvas` picks the scale, so `paint` draws in CSS px
-  either way.
-- Otherwise it draws to `SvgCanvas`, a `CanvasRenderingContext2D` duck-type
-  emitting `<rect>`, `<text>`, `<path>`. Pass `undefined` for `opts` to force
-  this vector output; do that for text and labels so they stay crisp.
-
-Anything draw-shaped should go through it. Hand-rolled
-`<rect>`/`<path>`/`<line>` usually means the code should go through `PaintLayer`
-instead, the exceptions being trivial chrome and captions such as tree labels.
-
-A display on the mark layer paints through `MarkSvgLayer` from
-`@jbrowse/display-kit/MarkSvgLayer`, a `PaintLayer` that runs a mark list over
-the render blocks. It frames the state at the layer's own `width` and `height`,
-and its optional `paint` callback draws the overlays the screen stacks over its
-canvas, with that same framed state.
+It is optional. A display without one is left out of the figure, with no gap
+where it was, and a message names the tracks left out and why.
 
 ## Implementing renderSvg
 
 ### Create `renderSvg.tsx`
 
-Every LGV `renderSvg` is the same shape, and the shape is a function call:
-`renderDisplaySvg(model, opts, YourSvgBody)`. The shell awaits readiness,
-resolves the view geometry once, and mounts the terminal-state gate around your
-body — so **do not** write `when(() => ...)`, an `if (model.error) return`, or
-an `SvgChrome` of your own. `Body` is a component so that it never runs in a
-terminal state.
+`renderDisplaySvg` waits for the data, works out the size and clips your drawing
+to it. Your body is a component that draws:
 
-A display whose data failed to load fails the whole export: the export dialog
-shows the error and saves nothing. The one terminal an export does draw is
-"region too large", which is a state the user navigated to on purpose.
+- **A display with a mark list** renders `MarkSvgLayer` over the same list the
+  screen draws. The
+  [score example's](/docs/developer_guides/plotting_features#svg-export) whole
+  body is that.
+- **A display with its own draw function** calls it from a
+  [`PaintLayer`](#paintlayer).
 
-`LinearReferenceSequenceDisplay` is the whole pattern in one file:
+`LinearReferenceSequenceDisplay` does both, marks for its cells and a function
+for its letters:
 
 <!-- include: plugins/sequence/src/LinearReferenceSequenceDisplay/renderSvg.tsx -->
 
@@ -233,6 +125,10 @@ function SequenceSvgBody({
 }
 ```
 
+Do not wait for the data, or draw an error, yourself. If a track failed to load,
+the export stops and the dialog shows its error. A track that is too large to
+load is drawn with that message.
+
 ### Add the action to your display model
 
 <!-- include: plugins/maf/src/LinearMafDisplay/stateModel.ts#renderSvgAction -->
@@ -251,70 +147,127 @@ async renderSvg(opts: ExportSvgDisplayOptions) {
 
 ## Coordinate system
 
-Paint at the `canvasWidth` the shell hands your body, never at
-`model.renderState.canvasWidth`. The on-screen render state has
-`view.trackWidthPx` — `view.width` minus the 2px track outline the export does
-not draw — and that same number is the block scissor bound, so painting an
-export at it clips the rightmost 2px column of content inside a `view.width`
-frame. `LinearMultiRowFeatureDisplay` shipped exactly that bug. `MarkSvgLayer`
-replaces the state's canvas box with the `width` and `height` you pass it, so
-the sequence body above spreads `model.renderState` without overriding
-`canvasWidth`. A body calling `PaintLayer` directly has to override it itself.
-
-The Y axis runs 0 (top) to `model.height` (bottom), same as on-screen.
-Horizontal placement comes from `renderBlocks`, which gives `{ startPx, endPx }`
-per region: take it off the body's props, where `renderDisplaySvg` has resolved
-`buildRenderBlocks(view.visibleBlocks)` once, for the same reason it resolves
-`canvasWidth`. (`MultiRegionDisplayMixin` exposes a `renderBlocks` getter of the
-same expression, for the on-screen path.)
-
-Clip-path ids must be scoped by the owning model's `.id` — SVG ids are
-document-global, and a duplicate renders the second group unclipped.
+- **Width: use the `canvasWidth` your body is given**, not
+  `model.renderState.canvasWidth`, which is 2px narrower and would cut off the
+  right edge. `MarkSvgLayer` sets it for you. A body calling `PaintLayer` passes
+  it in the state it draws with, as above.
+- **Horizontal position comes from the `renderBlocks` prop**, which gives
+  `screenStartPx` and `screenEndPx` for each visible piece of a region.
+- **The y axis** runs from 0 at the top to `height` at the bottom.
+- **Build a clip-path id from the model's `id`.** SVG ids are shared by the
+  whole document, and a duplicate leaves the second group unclipped.
 
 ## Colors, fonts and live figures
 
-The export dialog picks a theme and font, which need not match the session's. A
-body reads colors from `usePalette()`, never from the session. When a model
-input is built from the theme, give it a twin that takes the palette and call
-that from the body; the sequence display's `colorPaletteIn` above is one, beside
-the `colorPalette` getter the screen reads. The legend works the same way: a
-display whose key takes colors from the theme overrides `LegendMixin`'s
-`colorScalesIn(palette)`, and the exported key is drawn from it.
+The export dialog picks a theme and a font, which may differ from the session's.
 
-The dialog sets `font-family` on the root `<svg>`, so a `<text>` should leave
-the attribute off and inherit it. Measure labels in `opts.fontFamily`.
+- **Colors**: read `usePalette()`, never the session. If a getter builds colors
+  from the theme, add a version that takes the palette and call it from the
+  body, as `colorPaletteIn` does above. A legend that follows the theme
+  overrides `LegendMixin`'s `colorScalesIn(palette)`.
+- **Text**: leave `font-family` off a `<text>`, so it inherits the dialog's
+  choice, and measure labels in `opts.fontFamily`.
+- **Hover and selection** are left out of a figure, and a pinned highlight is
+  kept. If your painter reads the screen's render state, clear the hovered and
+  selected ids first.
+- **No `observer` in the body.** `useViewSvgFigure` shows an export live in a
+  page, drawn from one snapshot of the model. An observer inside it would follow
+  the view, and its labels would slide over the rest.
 
-A live figure (`useViewSvgFigure`) mounts the export in a page and freezes it
-against one snapshot of the model. Draw overlays as plain components that read
-the model once: an `observer` used on screen follows the view, so a pan slides
-its labels across layers drawn before it.
+## PaintLayer
 
-A figure includes a pinned highlight but never a hover or a selection, since
-both only mark where the reader's pointer was. A body passing the screen's
-render state to a painter clears the hovered and selected ids first.
+`PaintLayer` from `@jbrowse/core/util/paintLayer` runs one drawing callback and
+returns either vector SVG or an embedded PNG:
 
-## Reusing on-screen drawing code
+- By default it draws to `SvgCanvas`, which has the methods of a canvas context
+  and writes `<rect>`, `<text>` and `<path>`.
+- With `opts.rasterizeLayers`, set in the dialog, it draws to a canvas at 2x and
+  embeds the PNG. A very large layer gets a smaller scale. Either way, `paint`
+  draws in CSS px.
+- Leave `opts` off for text and labels, so they stay vector.
 
-**The GPU shader path is an accelerator, the Canvas2D painter is the source of
-truth, and SVG export runs it.** A shader-only tweak therefore leaves the export
-unchanged.
+<!-- include: packages/core/src/util/paintLayer.tsx -->
 
-A display on the mark layer gets this with no extra code: `MarkSvgLayer` runs
-each mark's `paintBlock` against the SVG context, so its body is one component
-over the same list the on-screen backend draws —
-`example-plugins/score-example/src/LinearScoreDisplay/renderSvg.tsx` is the
-whole of one. Drawing that is not a shape is a function written against `Ctx2D`
-and called from both the on-screen layer and `renderSvg` — the sequence body
-above calls the same `drawSequenceLetters` its letters overlay does:
+```tsx
+import { SvgCanvas } from './SvgCanvas.ts'
+import {
+  createSvgRasterCanvas,
+  svgRasterDataUrl,
+} from './createSvgRasterCanvas.ts'
 
-<!-- include: packages/core/src/util/paintLayer.tsx#ctx2d -->
+import type { SvgRasterCanvasOpts } from './createSvgRasterCanvas.ts'
+import type React from 'react'
 
-```ts
 // Shared 2D-context type for the SVG-export draw pipeline. Real
 // CanvasRenderingContext2D when rasterizing to PNG; SvgCanvas when emitting
 // vector. Most plugin draw functions duck-type against this union.
 export type Ctx2D = CanvasRenderingContext2D | SvgCanvas
+
+export type PaintLayerOpts = SvgRasterCanvasOpts & {
+  rasterizeLayers?: boolean
+}
+
+/**
+ * Paint into either a rasterize canvas (PNG-embedded as <image>) or an
+ * SvgCanvas (serialized into a <g>). Renders one element — callers don't
+ * branch on which mode was picked.
+ *
+ * Used by every renderSvg.tsx that has a heavy draw path: the same `paint`
+ * callback runs on both surfaces, with `paint(ctx)` doing whatever drawing
+ * the plugin needs in logical coordinates (the raster canvas is pre-scaled, so
+ * callbacks never deal with devicePixelRatio). Width 0 or height 0 falls
+ * through to the vector branch (canvas creation rejects 0×0).
+ *
+ * A vector layer whose `paint` drew nothing renders nothing — not an empty
+ * `<g>`. Layers are routinely conditional on data (a highlight pass with no
+ * highlighted feature, a legend-less track, a band that is switched off), and
+ * every such layer was leaving a stray group in the file for a reader to open
+ * and find empty. The raster branch has no cheap equivalent — asking whether a
+ * canvas is blank means reading its pixels back — and it does not need one: a
+ * fully transparent PNG is a couple of hundred bytes.
+ */
+// eslint-disable-next-line no-restricted-syntax -- drawn inside a frozen SVG figure
+export function PaintLayer({
+  width,
+  height,
+  opts,
+  paint,
+}: {
+  width: number
+  height: number
+  opts?: PaintLayerOpts
+  paint: (ctx: Ctx2D) => void
+}): React.ReactNode {
+  if (opts?.rasterizeLayers && width > 0 && height > 0) {
+    const { canvas, ctx } = createSvgRasterCanvas(width, height, opts)
+    paint(ctx)
+    return (
+      <image
+        width={width}
+        height={height}
+        xlinkHref={svgRasterDataUrl(canvas)}
+      />
+    )
+  }
+  const svg = new SvgCanvas()
+  paint(svg)
+  const markup = svg.getSerializedSvg()
+  return markup ? (
+    // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
+    <g dangerouslySetInnerHTML={{ __html: markup }} />
+  ) : null
+}
 ```
+
+Type your draw function's context as `Ctx2D`, which accepts both. Write `<rect>`
+or `<path>` by hand only for small extras such as tree labels.
+
+`MarkSvgLayer` from `@jbrowse/display-kit/MarkSvgLayer` is a `PaintLayer` that
+runs a mark list. Its optional `paint` callback draws what the screen stacks
+over the canvas.
+
+The export runs the Canvas2D painter, never the shader, so a change made only in
+a shader does not reach the figure.
 
 ## Reference examples
 
