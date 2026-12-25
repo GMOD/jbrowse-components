@@ -113,7 +113,7 @@ its one file. Three steps do that:
 The track below counts genes per 100 kb in both genomes with
 [`jbrowse make-density`](/docs/cli#jbrowse-make-density):
 
-```json addtrack
+```json addtrack loc=chr1:1,000,000-20,000,000
 {
   "trackId": "hg38ToMm39_gene_density",
   "name": "Genes per 100 kb",

@@ -111,7 +111,7 @@ Read this track zoomed in: across 2.5 Mb the minimum is 0 everywhere.
 }
 ```
 
-```json addtrack
+```json addtrack loc=chr5:71,500,000-71,600,000
 {
   "trackId": "hg38-lrSv1kgOnt",
   "name": "Long-read SVs - 1KG Vienna ONT SVs",

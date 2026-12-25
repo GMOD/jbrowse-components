@@ -123,9 +123,9 @@ function readPage(text: string) {
     } else if (json && isAddtrack(node)) {
       const track = json as unknown as Track
       own.tracks.push(track)
-      const { loc } = fenceMeta(node.meta)
+      const { assembly = track.assemblyNames[0]!, loc } = fenceMeta(node.meta)
       if (loc) {
-        fencePlaces.push({ assembly: track.assemblyNames[0]!, loc })
+        fencePlaces.push({ assembly, loc })
       }
     } else if (json && isAddassembly(node) && namesRealFiles(json)) {
       own.assemblies.push(json as unknown as Named)

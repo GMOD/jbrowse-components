@@ -396,7 +396,7 @@ to your own config:
 }
 ```
 
-```json addtrack
+```json addtrack loc=chr2L:1-49,000,000
 {
   "type": "LDTrack",
   "trackId": "ag1000g_2l_cmgam",
@@ -423,7 +423,7 @@ To see which mosquitoes have the inversion, load it as one `<INV>` record with a
 genotype per mosquito. `facet` splits the rows by the karyotype in the sample
 sheet:
 
-```json addtrack
+```json addtrack loc=chr2L:20,524,000-20,524,200
 {
   "type": "VariantTrack",
   "trackId": "ag1000g_2la_karyotype_cmgam",

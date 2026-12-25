@@ -13,7 +13,7 @@ assembly it belongs to, and how to draw it.
 A track needs a `trackId`, the file's `uri` and the `assemblyNames` it belongs
 to:
 
-```json addtrack
+```json addtrack loc=chr17:7,660,000-7,700,000
 {
   "trackId": "hg38_genes",
   "name": "RefSeq genes",
@@ -37,7 +37,7 @@ key you write beside `uri` wins over the guess:
 The same track, spelled out. Write `type` and `adapter` when the extension does
 not say enough:
 
-```json addtrack
+```json addtrack loc=chr17:7,660,000-7,700,000
 {
   "type": "FeatureTrack",
   "trackId": "hg38_genes",
@@ -100,7 +100,7 @@ values for one setting, a display type other than the default, or a `displayId`
 of your own (default `{trackId}-{displayType}`). An entry wins over
 `displayDefaults` for any setting it names itself.
 
-```json addtrack
+```json addtrack loc=chr17:7,660,000-7,700,000
 {
   "type": "FeatureTrack",
   "trackId": "hg38_genes",

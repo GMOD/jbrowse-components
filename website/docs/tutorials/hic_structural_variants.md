@@ -58,7 +58,7 @@ ENCODE aligned both Hi-C libraries to GRCh38.
 
 The chr9 and chr22 figures also show NCBI's MANE transcripts as the gene track:
 
-```json addtrack
+```json addtrack loc=chr22:22,900,000-23,900,000
 {
   "trackId": "mane_hg38",
   "name": "MANE 1.0",
@@ -71,7 +71,7 @@ The chr9 and chr22 figures also show NCBI's MANE transcripts as the gene track:
 
 JBrowse reads only the bins on screen from each remote `.hic`.
 
-```json addtrack
+```json addtrack loc=chr22:22,900,000-23,900,000
 {
   "trackId": "hic_gm12878_insitu",
   "name": "GM12878 in situ Hi-C, deep (ENCODE ENCSR410MDC)",
@@ -84,7 +84,7 @@ JBrowse reads only the bins on screen from each remote `.hic`.
 }
 ```
 
-```json addtrack
+```json addtrack loc=chr22:22,900,000-23,900,000
 {
   "trackId": "hic_k562_insitu",
   "name": "K562 in situ Hi-C (ENCODE ENCSR545YBD)",

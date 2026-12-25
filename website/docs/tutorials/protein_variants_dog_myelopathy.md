@@ -138,7 +138,7 @@ awk -F'\t' 'BEGIN { OFS = "\t"
 Close the structure and the alignment, choose **File → Open track... → Add track
 from pasted JSON**, paste this and press **Submit**:
 
-```json addtrack
+```json addtrack loc=chr31:27,117,000-27,128,000
 {
   "type": "VariantTrack",
   "trackId": "dog10k_sod1",

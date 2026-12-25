@@ -140,7 +140,7 @@ A `MultiQuantitativeTrack` draws a row per file. `bigWigs` is a plain list of
 URLs, and [`subadapters`](#the-subadapters-form) gives each file a name, a color
 and a group:
 
-```json addtrack
+```json addtrack loc=chr17:7,500,000-7,700,000
 {
   "type": "MultiQuantitativeTrack",
   "trackId": "microarray_multi",
@@ -178,7 +178,7 @@ which leaves out the band of each bin's min and max.
 Each entry sets a `source`, its name on screen, with an optional `color` and
 `group` ([](/docs/config/multiwiggleadapter)):
 
-```json addtrack
+```json addtrack loc=chr17:7,500,000-7,700,000
 {
   "type": "MultiQuantitativeTrack",
   "trackId": "microarray_multi_groups",
