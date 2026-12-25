@@ -4,19 +4,16 @@ description: Common MobX-State-Tree patterns used across JBrowse plugins
 guide_category: Core concepts
 ---
 
-JBrowse uses `@jbrowse/mobx-state-tree`, an internal ESM fork of
-[MobX-State-Tree](https://mobx-state-tree.js.org/). The public API matches
-upstream MST, so the upstream documentation applies.
-
-The sections below cover the MST idioms JBrowse relies on: driving side-effects
-with `autorun`, composing models from mixins, `types.frozen`, volatile state,
-and using `self` over `this` in views.
+For a plugin author writing a state model. JBrowse uses
+`@jbrowse/mobx-state-tree`, a fork of
+[MobX-State-Tree](https://mobx-state-tree.js.org/) with the same public API, so
+the upstream documentation applies. These are the idioms JBrowse relies on.
 
 ## autorun inside useEffect
 
-Drive a side-effect from MST observables in a React component. The autorun's
-disposer goes in the `useEffect` cleanup, and every observable read inside
-becomes a dependency without going in the dep array:
+To run a side-effect from model state in a React component, start an `autorun`
+in a `useEffect` and return its disposer. It re-runs for every observable it
+reads, and those need no entry in the dependency array:
 
 <!-- include: plugins/variants/src/LDDisplay/components/LDDisplayComponent.tsx#autorunInEffect -->
 
@@ -36,13 +33,12 @@ useEffect(() => {
 }, [snp1, snp2, model, view])
 ```
 
-Prefer `autorun` over `reaction` for side-effects: it runs immediately and
-tracks dependencies automatically. Use `reaction` only to separate the tracked
-expression from the effect.
+Prefer `autorun` over `reaction`, which is for an effect that should follow only
+one expression.
 
-To read an observable inside an autorun **without** making it a dependency, wrap
-it in `untracked()`. The dotplot's geometry build tracks the zoom and reads the
-pan offset untracked:
+To read an observable **without** re-running on it, wrap the read in
+`untracked()`. The dotplot rebuilds its geometry on zoom but not on pan, so it
+reads the pan offset untracked:
 
 <!-- include: plugins/dotplot-view/src/DotplotDisplay/afterAttach.ts#untracked -->
 
@@ -60,38 +56,25 @@ const { baseH, baseV } = untracked(() => ({
 }))
 ```
 
-The dotplot's fetch takes the split further, and it is the pattern to copy for
-any expensive effect: fold every input that should trigger it into one computed
-(`currentFetchKey`), track only that, and read the raw values inside
-`untracked`. Tracking the underlying observables individually would refire the
-worker fetch on every pan frame for an identical result.
+For an expensive effect, put everything that should trigger it in one computed,
+track only that, and read the raw values inside `untracked`.
 
-:::warning An autorun must do its own reads — an MST action is an untracked one
+:::warning An autorun must do its own reads
 
-`untracked` above is deliberate. **MST actions also run untracked**, so moving
-an autorun's body into one leaves the autorun with no dependencies at all. It
-fires exactly once, never again, and nothing throws or warns.
+**MST actions run untracked.** Move an autorun's body into an action and the
+autorun depends on nothing: it runs once and never again, with no error. Keep
+the reads in the autorun, even if an action repeats them.
 
-Factoring the body out into an action is easy to reach for, because it looks
-like the obvious way to reuse it — from a menu item, or from a flush-on-teardown
-path that wants the same work on demand. The fix is to duplicate the reads in
-the autorun and say why in a comment; `RegionTooLargeMixin`'s byte gate is the
-worked example.
-
-`self.someAction(getSnapshot(self))` also tracks, but only because the snapshot
-is taken in the argument list, before the action is entered. Move that read
-inside the action and the dependency disappears with it.
+`self.someAction(getSnapshot(self))` does track, because the snapshot is taken
+before the action starts.
 
 :::
 
 ## Model composition
 
-`types.compose(name, ...types)` layers mixins onto a base model. It takes the
-name and every part up front — there is no `.compose()` method on a model type,
-so the mixins cannot be chained on one at a time the way `.views()` and
-`.actions()` are. `LinearMafDisplay` layers its mixins onto `BaseDisplay`, with
-the three parts every linear display shares nested as one, since a compose of
-more than eleven parts erases every prop rather than failing:
+`types.compose(name, ...types)` layers mixins onto a base model. All parts go in
+one call, since a model type has no `.compose()` method. A mixin is a function
+returning a model type:
 
 <!-- include: plugins/maf/src/LinearMafDisplay/stateModel.ts#compose -->
 
@@ -123,21 +106,17 @@ more than eleven parts erases every prop rather than failing:
 )
 ```
 
-`.views()` / `.actions()` / `.volatile()` chain onto the result of that one
-call.
+A compose of more than eleven parts loses the type of every property with no
+error, so nest some in an inner `types.compose`, as here.
 
-Mixins are factory functions returning a model type, not classes, so the same
-mixin can be composed at different positions in the chain without inheritance.
-
-Keep the main model chain in one file. Splitting `.views()` or `.actions()`
-across files obscures the composition order and which views depend on which.
+`.views()`, `.actions()` and `.volatile()` chain onto the result. Keep a model's
+chain in one file, so the order is readable.
 
 ## Chaining multiple .views() blocks
 
-`self` inside a `.views()` block is typed with everything the model had
-**before** that block. So a later block reaches an earlier block's getters on
-`self`, and that is the reason to split. `LinearMarkDisplay` puts its typed
-`conf` getter in a separate block so every getter after it can read `self.conf`:
+`self` inside a `.views()` block has everything the model had **before** that
+block. When one getter needs another, put the first in an earlier block. Every
+getter after this one can read `self.conf`:
 
 <!-- include: plugins/marks/src/LinearMarkDisplay/model.ts#chainedViews -->
 
@@ -153,16 +132,10 @@ across files obscures the composition order and which views depend on which.
 }))
 ```
 
-Use multiple blocks when a getter depends on another getter, making the
-dependency explicit through ordering.
-
 ## types.frozen
 
-Use `types.frozen()` for data that is:
-
-- Large and doesn't need deep reactivity (e.g., an array of 10k feature objects)
-- Stored as a plain JSON value and hydrated lazily into MST nodes on first
-  access
+Use `types.frozen()` for plain JSON that is large, or that you never edit field
+by field. Give it the type as a parameter:
 
 <!-- include: packages/tree-sidebar/src/TreeSidebarMixin.ts#frozenProp -->
 
@@ -170,121 +143,39 @@ Use `types.frozen()` for data that is:
 sortRowsBy: types.maybe(types.frozen<RowSortSpec>()),
 ```
 
-`types.frozen<T>()` takes the shape as a type parameter and stores a plain
-value. Wrap it in `types.maybe` or `types.optional` the same as any other type —
-frozen is about what MST does with the value, not about whether it is present.
+- MST compares a frozen value by reference and does not track fields inside it.
+  To change it, replace the whole value.
+- To react to one field, copy it into a property or a `.volatile()` field.
 
-Frozen values are compared by reference; MST does not track fields inside them.
-For reactive access to a field inside a frozen value, copy it out into a regular
-MST property or a `.volatile()` field.
-
-To make a field a dependency of an autorun without using its value, `void` it —
-for a frozen field that means the autorun fires when the whole value is
-replaced, without enumerating its properties. The shared fetch skeleton (which
-every fetch outside the per-region and global display families runs on, Hi-C's
-file-header read among them) does it to a counter so the retry button re-runs
-the fetch:
-
-<!-- include: packages/core/src/util/installFetch.ts#voidTracking -->
+To make an autorun depend on a value it does not use, `void` it. A retry button
+works this way, by increasing a counter that the fetch reads:
 
 ```ts
-() => {
-  // the pure "go again" signal, read unconditionally above every gate so a
-  // Retry click re-runs the body even when nothing else moved
-  const reloadEpoch = self.reloadCounter
-  // Tracked for the same reason as the counter, but this one closes the
-  // gate below, so a run that returned before the counter read would drop
-  // the one observable that can reopen the gate, and a Cancel could not be
-  // undone by Retry. Order, not just position: counter first, then this,
-  // then the gates.
-  const canceled = self.fetchCanceled === true
-  // Above the gate, not only above `prepare`: teardown mutates the
-  // observables this body reads before the disposers run, and every `gate`
-  // but the breakpoint view's reaches the containing view or track through a
-  // parent walk (`host.initialized`, `isMinimized`, `getContainingView`),
-  // which throws once the node has left the tree. This catches the destroyed
-  // node; the detached-and-still-alive window (ADR-069) is covered only by
-  // the walk's own cache. Nothing is reported for a dead node — there is no
-  // Retry button left to be dead, and the check would read three more
-  // members of the destroyed node to decide it.
-  if (!isAlive(self)) {
-    return false
-  }
-  if (canceled || gate?.() === false) {
-    noteFetchAutorunRun?.('gated')
-    return false
-  }
-  const args = prepare()
-  if (args === undefined) {
-    noteFetchAutorunRun?.('declined')
-    return false
-  }
-  // The freshness gate, and the two things that override it. Both are
-  // spent at ISSUE where the key is stamped at commit, so a run that fails
-  // at the held args waits for Retry, and a reload landing mid-flight is
-  // handled by the re-run the counter read above already guarantees.
-  //
-  // `failuresElsewhere` is read last, so only a run about to decline tracks
-  // it: tracked where the args are not held, a failure would wake its own
-  // refetch.
-  const answered = held?.(args) === true
-  if (
-    answered &&
-    reloadEpoch === issuedEpoch &&
-    failuresElsewhere.get() === spentFailures
-  ) {
-    noteFetchAutorunRun?.('declined')
-    return false
-  }
-  issuedEpoch = reloadEpoch
-  noteFetchAutorunRun?.('fetched')
-  // `run` is called synchronously, so its prefix down to its first await
-  // executes in this derivation; `FetchPhases.run` promises those reads are
-  // untracked, and unlike the MST flow the LGV side uses, nothing
-  // here makes it so. Whatever the run needs tracked belongs in `prepare`.
-  // eslint-disable-next-line no-restricted-syntax -- effect input: run's prefix reads are the fetch's, prepare is the trigger list
-  untracked(() => {
-    spentFailures = failuresElsewhere.get()
-    void runFetchOnce(self, rotation.begin(), args, {
-      run,
-      commit: commitAndStamp,
-      setError,
-      onBegin,
-      onEnd,
-      onUncommitted: () => {
-        if (!answered) {
-          runInAction(() => {
-            failuresElsewhere.set(failuresElsewhere.get() + 1)
-          })
-        }
-      },
-    })
-  })
-  // arms the debounce; the runs that bail above return false and stay on
-  // the leading edge, so the first real fetch is immediate while a
-  // zoom/pan refetch debounces
-  return true
-},
+addDisposer(
+  self,
+  autorun(
+    () => {
+      void self.reloadCounter
+      self.fetchHeader(self.adapterConfig)
+    },
+    { name: 'FetchHeader' },
+  ),
+)
 ```
 
-Give every autorun a `name` as that one does; MobX shows the name when you debug
-which effect refired.
+Give every autorun a `name`, which MobX shows when you debug what re-ran.
 
 ## self over this in .views()
 
-`self` over `this` is a **typing** rule, not a runtime one. `self` and
-`self`-via-`this` are the same object at runtime, and both dispatch to a later
-block's override; what differs is what TypeScript can see:
+`self` and `this` are the same object when the code runs. They differ in what
+TypeScript knows:
 
-- `self` is typed with everything the model had **before** the block. It reaches
-  earlier blocks, the properties, and the volatiles — and cannot see a sibling
-  in the same block.
-- `this` inside the returned object literal is typed as **that literal**. It
-  reaches same-block siblings and nothing else.
+- `self` has everything from **earlier** blocks, and not the getters beside this
+  one.
+- `this` has only the getters in the **same** block.
 
-Prefer `self.X`, and reach for `this.X` only for a sibling defined in the same
-block. `LinearVariantDisplay`'s `variantGenotypeRowViews` reads both in one
-expression:
+Prefer `self`, and use `this` for a getter in the same block. This block uses
+both:
 
 <!-- include: plugins/variants/src/LinearVariantDisplay/variantRowViews.ts#sameBlockThis -->
 
@@ -330,16 +221,11 @@ get drawsGenotypeRows(): boolean {
 },
 ```
 
-Note `recordsOnly`'s explicit `: boolean` return type. A getter read through
-`this` has to be annotated — without it TypeScript has to infer the literal's
-type from a member that refers to the literal, and gives up with a
-circular-reference error. That annotation is the cost of a same-block `this`
-read, and the reason splitting into another block is usually tidier.
+A getter read through `this` needs an explicit return type, as `recordsOnly`
+has. Without it TypeScript reports a circular reference.
 
-If you need to extend a parent view in a subclass, destructure the super version
-off `self` **outside** the returned object, before redefining it. Reading it
-inside would find your own override and recurse. `LinearMafDisplay` appending to
-the inherited track menu:
+To extend a method you inherited, take the original off `self` **outside** the
+returned object. Read inside, it would be your own override, calling itself:
 
 <!-- include: plugins/maf/src/LinearMafDisplay/stateModel.ts#superMethod -->
 
@@ -369,10 +255,10 @@ the inherited track menu:
 
 ## Volatile state
 
-Use `.volatile(() => ({ … }))` for state that should not be persisted in
-snapshots — loading flags, hover and menu state that a reload should reset.
-Fetched data is not one: it is held in the foundation's per-region store and a
-display reads it back through a getter. The feature display's block, in full:
+Use `.volatile(() => ({ … }))` for state a reload should reset, such as what the
+pointer is over. It is left out of snapshots. Fetched data does not go here: a
+display's foundation stores it, and the display
+[reads it back](/docs/developer_guides/plotting_features#step-3-the-mst-model).
 
 <!-- include: plugins/features/src/LinearBasicDisplay/baseModel.ts#volatile -->
 
@@ -403,12 +289,10 @@ sequenceHoverPosition: undefined as SequenceHoverPosition | undefined,
 onScreenIdsMemo: createMembershipMemo(),
 ```
 
-`undefined as T | undefined` is the idiom for a volatile whose type MST cannot
-infer from its initial value.
-
-Observable maps (`.map<K, V>()`) give reactive key-level tracking: an autorun
-reading `map.get(key)` re-fires only when that key changes, not on every map
-write.
+- Write `undefined as T | undefined` where the initial value does not give the
+  type.
+- An observable map tracks each key separately, so an autorun reading
+  `map.get(key)` re-runs only when that key changes.
 
 ## See also
 
