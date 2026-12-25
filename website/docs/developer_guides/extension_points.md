@@ -24,9 +24,10 @@ happens when two plugins register:
 | `ComponentList` | `contributeToExtensionPoint`, returning a component | every component is drawn |
 | `ElementList` | `addExtensionElement` | every element is drawn |
 
-The first three methods reject a built-in point of another shape as a type
-error. Where an entry below names a helper, such as `addAdapterGuesser`, call
-the helper.
+Calling one of the first three methods on a point that belongs to another of
+them is a type error. `addToExtensionPoint` does accept a `ComponentSlot`, but
+use `wrapComponent` for it. Where an entry below names a helper, such as
+`addAdapterGuesser`, call the helper.
 
 ### Accumulating points
 

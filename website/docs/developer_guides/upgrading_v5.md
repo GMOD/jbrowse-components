@@ -43,6 +43,7 @@ it was built with.
 | `state model for view type X is not loaded yet — use launchView()` | [Opening a view or a track](#opening-a-view-or-a-track-is-asynchronous-too) |
 | `This JBrowse does not serve 'X' to plugins` | [The host serves four packages](#the-host-serves-four-jbrowse-packages-to-plugins) |
 | `Cannot read properties of undefined`, or `X is not a function` on an import | [Names removed from the re-export ABI](#names-removed-from-the-re-export-abi) |
+| `Cannot read properties of undefined` at `getPlugin('X').exports` | [The session and `exports`](#names-removed-from-the-session-and-from-a-plugins-exports) |
 | `Cannot find module '@jbrowse/core/...'` in a build | [Subpaths removed](#subpaths-removed-from-jbrowsecore) |
 | `addRendererType was removed in JBrowse 5` | [The renderer registry is gone](#the-renderer-registry-is-gone) |
 | `RpcMethodType 'X' is not registered` | [Removed RPC methods](#removed-rpc-methods) |
@@ -285,6 +286,9 @@ register.
   computes the same from an adapter's `getFeatures`.
 - `setSequenceAdapterConfig` is gone. The constructor's fourth argument sets
   `sequenceAdapterConfig`, which is read-only.
+- `opts.stopToken` is `opts.signal`, an `AbortSignal`, in adapter options and
+  RPC arguments. Pass it as the second argument of `ObservableCreate`. The old
+  name reads `undefined`, so a fetch stops being cancelled, with no error.
 
 ## Extension points changed shape
 
@@ -366,8 +370,8 @@ A plugin reaches both of these at run time, so no build reports a missing one.
 | `session.addTrackConf(conf)` | `session.addSessionTrackConf(conf)` for a track your plugin adds for one user, or `session.publishTrackConf(conf)` where an admin adds it for the whole site. The old name is a deprecated alias of the first, so it no longer writes to `config.json` |
 | `session.getReferring(conf)` | `session.getReferring(trackId)`. Passed the config object it returns `[]` with no error, so the caller concludes that no view shows the track |
 | `session.removeReferring` | none |
-| `session.prepareToBreakConnection` | `session.breakConnection`, which closes the connection's tracks without a confirmation |
-| `session.hasWidget(widget)` | `session.widgets.has(id)` |
+| `session.prepareToBreakConnection` | `session.teardownConnection(conf)`, which closes the connection's tracks without a confirmation. `breakConnection` leaves them open |
+| `session.hasWidget(widget)` | `session.activeWidgets.has(widget.id)` |
 | `view.addToHighlights`, `view.setHighlight` | `session.addHighlight`, `session.setHighlights` |
 | `view.removeHighlight`, `view.updateHighlight` | `session.removeHighlight`, `session.updateHighlight` |
 | `view.highlight` | `view.highlights`, a read-only getter over `session.highlights` |
@@ -385,7 +389,7 @@ where a module still declares it.
 <!-- prettier-ignore -->
 | v4 `exports` member | v5 |
 | --- | --- |
-| the base linear display's config schema | `baseLinearDisplayConfigSchema` from `@jbrowse/display-kit/configSchema`, which the host serves |
+| the base linear display's config schema | the default export of `@jbrowse/display-kit/configSchema`, which the host serves |
 | `BaseLinearDisplay`, `BaseLinearDisplayComponent` | the mixins of `@jbrowse/display-kit`; see [](/docs/developer_guides/creating_display#display-foundations). Composing the old one throws during `install`, so the track type never registers. `DisplayMessageComponent` on `BaseDisplayModel` went too |
 | `SearchBox`, `ZoomControls`, `AssemblyManager` | none served by the host |
 
@@ -518,8 +522,8 @@ and reset apply to it.
 | `showSidebarLabels` | `rows.axis.labels` |
 | `sources`, the rows as drawn | `drawnRows`; `display.sources` is `undefined` |
 | variant `colorBy` | `rows.color`, a field or `{ field, scale: { domain, range } }`. A row named in `rows.colors` keeps that color |
-| variant `renderingMode: 'phased'` or `'alleleCount'` | `rows.field: 'haplotype'` or `'sample'` in a config, `display.unit` in code |
-| variant `setPhasedMode` | `setUnit` |
+| variant `renderingMode: 'phased'` or `'alleleCount'` | `rows.field: 'haplotype'` or `'sample'` in a config, `display.rowsField` in code |
+| variant `setPhasedMode` | `setRowsField('haplotype')` or `setRowsField('sample')` |
 
 - A haplotype row is named `<sample> HP1`, `<sample> HP2`, counting from 1, and
   a sample's name in `rows` stands for all of its haplotypes.
@@ -608,14 +612,14 @@ A view's settings go on the view object in a `defaultSession`, a
 ### A view reports an unknown key
 
 v4 dropped an undeclared key on a view and drew the default. v5 keeps the key
-and names it once, in the console and a notification:
+and names it once in the console. A `?session=spec-` URL also shows an error
+notification:
 
 ```text
 LinearGenomeView ignored unknown key(s): asembly
 ```
 
-A view whose only unrecognized key is a typo opens on its import form with the
-reason shown.
+A view whose only key is a typo opens on its import form.
 
 ## Sessions and highlights
 
@@ -867,7 +871,7 @@ These names existed only in a v5 beta or release candidate.
 | `GetCanvasFeatureDetails`, `GetCanvasGroupByCandidates` | `GetBasicFeatureDetails`, `GetBasicGroupByCandidates` |
 | `linearCanvasBaseDisplayConfigSchemaFactory` | `linearFeatureBaseDisplayConfigSchemaFactory` |
 | `LinearCanvasBaseDisplayModel`, `LinearCanvasBaseDisplayConfigModel`, `CanvasFeatureRenderingBackend` | `LinearFeatureBaseDisplayModel`, `LinearFeatureBaseDisplayConfigModel`, `FeatureRenderingBackend` |
-| `treeSidebarConfigSchemaFields`, `rowSeparatorsConfigSchemaFields` | `rowAxisConfigSchema`, `rowAxisWithGridConfigSchema` from `@jbrowse/display-kit` |
+| `treeSidebarConfigSchemaFields`, `rowSeparatorsConfigSchemaFields` | `rowAxisConfigSchema` from `@jbrowse/display-kit/rowAxisConfigSchema`, `rowAxisWithGridConfigSchema` from `@jbrowse/display-kit/rowAxisWithGridConfigSchema` |
 | `scalesSchema`, `valueScaleSchema`, `yFieldConfigSchemaFields`, `SCALES_Y_PATHS` in `@jbrowse/wiggle-core`, and the types `ScalesConfigSchema`, `ValueScaleConfigSchema`, `ValueScaleOptions`, `ScoreScaleHost`, `ScoreScaleHostPath` | `yChannelSchema`, `yFieldChannelSchema` or `yEncodingSchema` |
 | `ScoreScaleMixin`, `WiggleScoreConfigMixin`, `YFieldConfigMixin` with no argument | each takes a `YScalePaths` map; `COVERAGE_Y_PATHS` from `@jbrowse/alignments-core/coverageBandConfigSchema` is the coverage band's |
 | `minimalTicks` on `ValueScale` and `computeYTicks` | none |
