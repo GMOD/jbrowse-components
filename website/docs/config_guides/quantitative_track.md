@@ -146,7 +146,7 @@ and a group:
   "trackId": "microarray_multi",
   "name": "MultiWig",
   "category": ["ENCODE bigWigs"],
-  "assemblyNames": ["hg19"],
+  "assemblyNames": ["hg38"],
   "adapter": {
     "type": "MultiWiggleAdapter",
     "bigWigs": [
@@ -184,7 +184,7 @@ Each entry sets a `source`, its name on screen, with an optional `color` and
   "trackId": "microarray_multi_groups",
   "name": "MultiWig (groups)",
   "category": ["ENCODE bigWigs"],
-  "assemblyNames": ["hg19"],
+  "assemblyNames": ["hg38"],
   "adapter": {
     "type": "MultiWiggleAdapter",
     "subadapters": [
