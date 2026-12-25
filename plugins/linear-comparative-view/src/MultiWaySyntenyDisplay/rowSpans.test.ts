@@ -854,6 +854,27 @@ test('under auto, a span naming a copy lane leaves the copies as lanes', async (
   expect(laneOf(display, copy).placements.size).toBe(2)
 })
 
+test('a span draws its row on a source declaring lanes, though the track lists others', async () => {
+  const graph = {
+    syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+    spans: { [A]: SPANS[A], [C]: SPANS[C] },
+    sort: [],
+  }
+  const display = await spannedDisplay({
+    ...graph,
+    trackAssemblyNames: [A, B],
+  })
+  expect(display.rowAssemblies).toEqual([B, C])
+  expect(laneOf(display, C).frame).toMatchObject({ refName: 'ctgC' })
+  expect(display.fetchLaneSelection).toEqual([B, C])
+  display.setSelectedLanes([B])
+  expect(display.rowAssemblies).toEqual([B])
+
+  const reference = await spannedDisplay({ ...graph, trackAssemblyNames: [A] })
+  expect(reference.rowAssemblies).toEqual([B, C])
+  expect(reference.fetchLaneSelection).toBeUndefined()
+})
+
 test.each([
   ['chr1:1-100', 'chr1'],
   ['1:1-101', '1'],

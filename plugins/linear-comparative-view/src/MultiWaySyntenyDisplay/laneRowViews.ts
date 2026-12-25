@@ -377,7 +377,8 @@ export type LaneDomainHost = ConfigSlotSelf &
     | 'adapterDeclaresLanes'
     | 'trackAssemblyNames'
   > &
-  Pick<LaneGroups, 'groups'>
+  Pick<LaneGroups, 'groups'> &
+  Pick<RowSpans, 'spannedLanes'>
 
 export function laneDomainViews(self: LaneDomainHost) {
   return {
@@ -406,13 +407,23 @@ export function laneDomainViews(self: LaneDomainHost) {
     /**
      * #getter
      * the track's assemblies beside the anchor for a source that declares the
-     * lanes itself, empty for every other source
+     * lanes itself, with the lanes `rows.spans` names of any other genome,
+     * empty for every other source or a track naming none
      */
     get configuredLanes(): string[] {
       const anchor = self.laneKey(self.anchorAssemblyName)
-      return self.adapterDeclaresLanes
+      const listed = self.adapterDeclaresLanes
         ? self.trackAssemblyNames.filter(name => self.laneKey(name) !== anchor)
         : []
+      const genomes = new Set(listed.map(self.laneKey))
+      return listed.length > 0
+        ? [
+            ...listed,
+            ...self.spannedLanes.filter(
+              lane => !genomes.has(self.laneKey(laneGenome(lane))),
+            ),
+          ]
+        : listed
     },
   }
 }
