@@ -26946,6 +26946,7 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
         "frozenLanes": {},
         "lanePins": {},
         "cladePick": {},
+        "namedPieces": {},
         "heightPreConfig": {
           "deprecated": true,
           "description": "Legacy display-instance key: a migration lifts it onto the setting that replaced it."

@@ -7557,7 +7557,8 @@ export const configManifest: ConfigManifest = {
         "hiddenLaneNames",
         "frozenLanes",
         "lanePins",
-        "cladePick"
+        "cladePick",
+        "namedPieces"
       ]
     },
     "LinearReferenceSequenceDisplay": {
