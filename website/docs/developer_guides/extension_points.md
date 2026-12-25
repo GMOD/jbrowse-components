@@ -845,12 +845,8 @@ Adds a tab to the Preferences dialog.
   receives `{ session }`, and the optional `resettable` lists preferences that
   "Reset to defaults" should revert.
 
-```ts
-pluginManager.contributeToExtensionPoint(
-  'Core-preferencesDialogPanels',
-  () => ({ name: 'My plugin', Component: MyPreferencesPanel }),
-)
-```
+Register it with
+`pluginManager.contributeToExtensionPoint('Core-preferencesDialogPanels', () => ({ name: 'My plugin', Component: MyPreferencesPanel }))`.
 
 ## Views
 
