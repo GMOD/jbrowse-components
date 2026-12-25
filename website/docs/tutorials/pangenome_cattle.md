@@ -140,7 +140,8 @@ segment holds _HSPA1B_, a near-identical copy of the gene (Leonard et al. 2022).
 
 Each lane is an assembly aligned to the lane above it, with bosTau9's RefSeq
 genes placed on it. Here they are Angus, gaur, bison and yak, whose stretch is
-on an unplaced contig.
+on an unplaced contig. The ribbons on either side of Angus are blue because its
+chromosome is stored in the other direction, not because of an inversion.
 
 The callset gives yak the reference's allele here, though its lane has the
 segment: the graph was built one chromosome at a time, and this contig is not
@@ -162,7 +163,7 @@ color-headed assemblies they built have only part of one copy.
 On the portal page, open `chr6:70,050,000-70,260,000`. The lanes are Simmental
 and Angus.
 
-<Figure caption="Upstream of KIT with the graph over Simmental and Angus as lanes. The graph's 14.3 kb loop is one repeat copy. The white wedge above Angus is the stretch of Simmental's repeat that Angus lacks. The lanes' headers count a 14 kb insertion in Simmental and a 21 kb deletion in Angus against ARS-UCD1.2." src="/img/pangenome/bovine_kit.png" />
+<Figure caption="Upstream of KIT with the graph over Simmental and Angus as lanes. Simmental has one 14.3 kb repeat copy more than ARS-UCD1.2, a loop in the graph. Angus lacks 21 kb, which the arc skips. A white wedge is sequence that one of two lanes lacks." src="/img/pangenome/bovine_kit.png" />
 
 ### Open the TAS2R46 deletion in gaur
 
@@ -220,10 +221,10 @@ bcftools view -m2 -M2 -v snps -i 'QUAL >= 30 && F_MISSING < 0.2' -Ov \
   -o snps.vcf calls.bcf
 ```
 
-Add each animal's Pc and Pf genotypes to the VCF as two more sites, so that
-every phased haplotype comes out with Pc, Pf or neither. The build script calls
-them from short reads that cross each allele's junctions, but genotypes from any
-assay work. Beagle then phases the whole set:
+Add each animal's Pc and Pf genotypes to the VCF as two more sites, from any
+assay. The build script calls them from short reads that cross each allele's
+junctions. Beagle then phases the whole set, and every haplotype comes out with
+Pc, Pf or neither:
 
 <!-- from: scripts/build_bovine_polled_reads.sh -->
 
@@ -321,6 +322,8 @@ reference's alleles:
 | Pc         | 141 of 152                                      |
 | p          | 268 of 418                                      |
 
+So the chip haplotype does not tell a polled chromosome from a horned one.
+
 ### Load the same haplotypes at every SNP
 
 The chip's markers are sparse, so load the same rows at every SNP. The config is
@@ -360,7 +363,7 @@ the records band hidden:
 
 Open `chr1:2,400,001-2,790,000`, the core and its flanks:
 
-<Figure caption="The same rows at every SNP. The Pf and Pc rows stay mostly grey across the core and beyond, while two blocks of p rows, at the top and bottom of p, are blue. Past the Friesian duplication's end, the Pf rows turn blue and most Pc rows stay grey." src="/img/pangenome/bovine_polled_wgs.png" />
+<Figure caption="The same rows at every SNP, grey where a haplotype matches the reference. The Pf and Pc rows are mostly grey up to the end of the Friesian duplication, where the Pf rows turn blue. Two blocks of p rows, at the top and bottom of p, differ throughout." src="/img/pangenome/bovine_polled_wgs.png" />
 
 Over the core's 2,616 SNPs, the median Pf or Pc haplotype differs from the
 reference at eight or nine. From 2.74 Mb the Pf haplotypes part from the Pc
@@ -544,16 +547,17 @@ graph track also outlines each exon in gold along the reference's path.
 ### Load the callset
 
 The callset has one record per bubble, with a genotype for each assembly but the
-reference. Its samples are the three-letter codes on the graph's paths, and the
-first column of the sample table has to match them. JBrowse leaves out a sample
-the table doesn't list, with a warning on the track, and draws no rows if none
-match:
+reference. Its samples are the three-letter codes on the graph's paths, which
+the first column of the sample table has to match:
 
 ```text
 name	breed	lineage
 ANG	Angus	taurine
 BIS	Bison	bison
 ```
+
+JBrowse leaves out a sample the table doesn't list, with a warning on the track,
+and draws no rows if none match.
 
 In the display config:
 
@@ -634,10 +638,11 @@ In the display config:
 ## Align the assemblies as lanes
 
 Each lane is an assembly the graph was built from, and the band above it is its
-pairwise alignment to the lane above. Most of the assemblies are FASTA files at
-NCBI. The gaur is the `G_hifiasm` sample of an AGC archive; we take the graph's
-`GAU` path to be that sample, since Leonard et al. (2023) built the graph from
-the hifiasm assemblies.
+pairwise alignment to the lane above.
+
+Most of the assemblies are FASTA files at NCBI. The gaur is the `G_hifiasm`
+sample of an AGC archive. We take the graph's `GAU` path to be that sample,
+since Leonard et al. (2023) built the graph from the hifiasm assemblies.
 
 ```bash
 # getset writes one sample's sequences as FASTA; listset names the samples
