@@ -176,6 +176,27 @@ test('a levelHeights under the band floor is bound up to it', async () => {
   ])
 })
 
+test('a launch naming no `tracks` says what would join each empty band', async () => {
+  const { session, view } = await openIn({ views: threeRows, levelHeights: 77 })
+  await when(() => view.levels.every(l => l.height === 77), { timeout: 5000 })
+  expect(levelTrackIds(view)).toEqual([[], []])
+  expect(session.snackbarMessages.map(m => m.message)).toEqual([
+    'No synteny track is open between volvox and volvox2: name one in `tracks`, from "vol_synteny", "vol_all"',
+    'No synteny track is open between volvox2 and volvox3: name one in `tracks`, from "vol_2_3", "vol_all"',
+  ])
+})
+
+test('an empty `tracks` raises no warning', async () => {
+  const { session, view } = await openIn({
+    views,
+    tracks: [],
+    levelHeights: 77,
+  })
+  await when(() => view.levels.every(l => l.height === 77), { timeout: 5000 })
+  expect(openTrackIds(view)).toEqual([])
+  expect(session.snackbarMessages).toEqual([])
+})
+
 test('an unknown trackId is reported, and the view still settles', async () => {
   const { session, view } = await openIn({
     views: threeRows,

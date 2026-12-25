@@ -2,6 +2,20 @@ import { coversAssemblies } from '@jbrowse/synteny-core'
 
 import type { AssemblyNameResolver, TrackInit } from '@jbrowse/core/util/tracks'
 
+const MAX_NAMED_TRACKS = 5
+
+/**
+ * What a launch that names no `tracks` reports for a band the session has
+ * tracks for: the rows draw either way, so the missing ribbons read as two
+ * genomes that do not align.
+ */
+export function tracklessBandMessage(pair: string[], trackIds: string[]) {
+  const named = trackIds.slice(0, MAX_NAMED_TRACKS).map(id => `"${id}"`)
+  const rest = trackIds.length - named.length
+  const more = rest > 0 ? ` and ${rest} more` : ''
+  return `No synteny track is open between ${pair.join(' and ')}: name one in \`tracks\`, from ${named.join(', ')}${more}`
+}
+
 export interface TrackPlacementProblem {
   level: 'error' | 'warning'
   message: string
