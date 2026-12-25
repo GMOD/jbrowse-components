@@ -98,6 +98,33 @@ async function takeOwnership(filePath: string, like: Stats) {
   }
 }
 
+// Per file, the copy its last failed save left. Desktop saves once a second, so
+// a file it cannot write would otherwise gain a whole copy each time.
+const leftCopies = new Map<string, string>()
+
+// The path a failed save's copy is at, which stays the one first reported
+async function leaveCopy(target: string, copy: string) {
+  const left = leftCopies.get(target)
+  if (left) {
+    try {
+      await fs.promises.rename(copy, left)
+      return left
+    } catch {
+      await fs.promises.unlink(left).catch(() => {})
+    }
+  }
+  leftCopies.set(target, copy)
+  return copy
+}
+
+async function dropLeftCopy(target: string) {
+  const left = leftCopies.get(target)
+  if (left) {
+    leftCopies.delete(target)
+    await fs.promises.unlink(left).catch(() => {})
+  }
+}
+
 // The rename makes the swap atomic against a *reader*, which is a different
 // guarantee from surviving a crash: the temp file's bytes may still be in the
 // page cache when the rename lands, so a power loss can leave the new name
@@ -114,6 +141,11 @@ async function takeOwnership(filePath: string, like: Stats) {
 // failure, a full disk above all, leaves the old file whole.
 export async function writeFileAtomic(filePath: string, data: string) {
   const target = await fs.promises.realpath(filePath).catch(() => filePath)
+  await save(target, data)
+  await dropLeftCopy(target)
+}
+
+async function save(target: string, data: string) {
   const existing = await fs.promises.stat(target).catch(() => undefined)
   if (existing) {
     await fs.promises.access(target, fs.constants.W_OK)
@@ -152,7 +184,8 @@ export async function writeFileAtomic(filePath: string, data: string) {
   try {
     await writeAndSync(target, data, 'w')
   } catch (e) {
-    throw new Error(`${messageOf(e)}. What was being saved is in ${copy}`, {
+    const left = await leaveCopy(target, copy)
+    throw new Error(`${messageOf(e)}. What was being saved is in ${left}`, {
       cause: e,
     })
   }

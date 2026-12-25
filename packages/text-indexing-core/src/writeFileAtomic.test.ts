@@ -167,6 +167,47 @@ describe('a file its folder will not let be replaced is written in place', () =>
     expect(fs.readFileSync(file, 'utf8')).toBe('the longer old contents')
   })
 
+  // Desktop saves once a second, and says where the copy is the first time only
+  test.each([
+    ['the temp folder', 0o555],
+    ['its own folder', 0o755],
+  ])(
+    'saves that go on failing leave one copy in %s, the latest, until one lands',
+    async (_where, mode) => {
+      let failing = true
+      const { rename } = fs.promises
+      jest.spyOn(fs.promises, 'rename').mockImplementation(async (from, to) => {
+        if (failing && to === file) {
+          throw Object.assign(new Error('EBUSY: rename'), { code: 'EBUSY' })
+        }
+        return rename(from, to)
+      })
+      fs.chmodSync(dir, mode)
+      const opened = openFailing(p => failing && p === file)
+      const messages: string[] = []
+      for (const data of ['first', 'second', 'third']) {
+        await writeFileAtomic(file, data).catch((e: unknown) => {
+          messages.push(String(e))
+        })
+      }
+      const copies = opened.filter(p => p !== file)
+      const left = copies.filter(p => fs.existsSync(p))
+      expect(left).toHaveLength(1)
+      expect(path.dirname(left[0]!)).toBe(mode === 0o755 ? dir : os.tmpdir())
+      expect(fs.readFileSync(left[0]!, 'utf8')).toBe('third')
+      expect(messages.map(m => m.includes(left[0]!))).toEqual([
+        true,
+        true,
+        true,
+      ])
+
+      failing = false
+      await writeFileAtomic(file, 'new')
+      expect(copies.filter(p => fs.existsSync(p))).toEqual([])
+      expect(fs.readFileSync(file, 'utf8')).toBe('new')
+    },
+  )
+
   test('a write in place that fails names the copy it leaves', async () => {
     failRenames(1, 'EBUSY')
     const { open } = fs.promises
