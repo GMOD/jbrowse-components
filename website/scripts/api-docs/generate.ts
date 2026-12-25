@@ -1,5 +1,6 @@
 import fs from 'fs'
 
+import { genBuildInfo } from '../../../products/jbrowse-web/scripts/genBuildInfo.ts'
 import { check } from '../check-utils.ts'
 import { assertMarkersAndDocsAgree, unwrittenMarkers } from '../markerDocs.ts'
 import { assertEveryDisplayTypeIsDocumented } from './docAsserts.ts'
@@ -87,6 +88,12 @@ async function main() {
   const api: Record<string, ApiGroup> = {}
   const displayLinks: DisplayTrackLink[] = []
   const files = corpusFiles()
+  // The one gitignored source, written by the root postinstall. A checkout
+  // installed with --ignore-scripts lacks it, and jbrowse-web's `gitCommit`
+  // would read as `any` here and `string` on CI.
+  if (!fs.existsSync('products/jbrowse-web/src/buildInfo.ts')) {
+    genBuildInfo()
+  }
   // Roots are the corpus's own files — no test files, which carry no tags and
   // are imported by nothing, so they only ever cost the program their parse.
   // The corpus then reads its syntax trees off the program rather than parsing
