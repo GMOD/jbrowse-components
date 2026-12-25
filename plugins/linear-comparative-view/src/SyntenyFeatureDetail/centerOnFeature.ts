@@ -177,14 +177,20 @@ export function centerItems({
   feat: SimpleFeatureSerialized
   stretch: SimpleFeatureSerialized | undefined
 }) {
-  const item = (label: string, target: SimpleFeatureSerialized) => ({
+  // `target` is the row under a "Center view on" submenu, `label` stands alone
+  const item = (
+    label: string,
+    target: string,
+    feature: SimpleFeatureSerialized,
+  ) => ({
     label,
+    target,
     onClick: () => {
       const problems = centerStackOnFeature({
         view,
         level,
-        feat: target,
-        isStretch: target === stretch,
+        feat: feature,
+        isStretch: feature === stretch,
         assemblyManager: session.assemblyManager,
       })
       if (problems.length > 0) {
@@ -194,8 +200,12 @@ export function centerItems({
   })
   return stretch
     ? [
-        item('Center view on this stretch of matches', stretch),
-        item('Center view on the whole alignment', feat),
+        item(
+          'Center view on this stretch of matches',
+          'This stretch of matches',
+          stretch,
+        ),
+        item('Center view on the whole alignment', 'Whole alignment', feat),
       ]
-    : [item('Center view on this feature', feat)]
+    : [item('Center view on this feature', 'This feature', feat)]
 }

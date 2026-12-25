@@ -4,15 +4,9 @@ import SyncAltIcon from '@mui/icons-material/SyncAlt'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import { observer } from 'mobx-react'
 
-import { centerItems } from '../../SyntenyFeatureDetail/centerOnFeature.ts'
 import { bandMoveTargets } from '../bandMoveTargets.ts'
-import {
-  BLOCK_PARTS,
-  canResolveBlock,
-  centerOnBlock,
-} from '../centerOnBlock.ts'
+import { centerMenuItems } from '../centerMenuItems.ts'
 import { moveMatchingPanel } from '../moveMatchingPanel.ts'
-import { syntenyWidgetFeature } from '../syntenyWidgetFeature.ts'
 
 import type { LinearSyntenyDisplayModel } from '../model.ts'
 import type { ClickCoord } from './util.ts'
@@ -70,32 +64,7 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
             },
           }),
         ),
-        ...centerItems({
-          session,
-          view: model.view,
-          level: model.level,
-          feat: syntenyWidgetFeature(feature),
-          stretch,
-        }),
-        ...(canResolveBlock(feature)
-          ? [
-              {
-                label: 'Center view on its synteny block',
-                helpText:
-                  'The run of alignments in the same order on both genomes that this one belongs to, such as a whole inversion.',
-                subMenu: BLOCK_PARTS.map(({ part, label }) => ({
-                  label,
-                  onClick: () => {
-                    centerOnBlock({ model, feat: feature, part }).catch(
-                      (e: unknown) => {
-                        session.notifyError(`${e}`, e)
-                      },
-                    )
-                  },
-                })),
-              },
-            ]
-          : []),
+        ...centerMenuItems({ model, feature, stretch }),
         {
           label: 'Hide this feature',
           icon: VisibilityOffIcon,

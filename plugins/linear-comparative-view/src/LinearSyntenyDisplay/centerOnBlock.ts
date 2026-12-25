@@ -10,10 +10,19 @@ import type { Region } from '@jbrowse/core/util'
 
 export type BlockPart = 'whole' | 'left' | 'right'
 
-export const BLOCK_PARTS: { part: BlockPart; label: string }[] = [
-  { part: 'whole', label: 'Whole block' },
-  { part: 'left', label: 'Left end' },
-  { part: 'right', label: 'Right end' },
+export const BLOCK_PARTS: {
+  part: BlockPart
+  label: string
+  helpText?: string
+}[] = [
+  {
+    part: 'whole',
+    label: 'Whole synteny block',
+    helpText:
+      'The run of alignments in the same order on both genomes that this one belongs to, such as a whole inversion.',
+  },
+  { part: 'left', label: 'Left end of synteny block' },
+  { part: 'right', label: 'Right end of synteny block' },
 ]
 
 const MIRRORED = { whole: 'whole', left: 'right', right: 'left' } as const
