@@ -43,7 +43,7 @@ let failedLogins = 0
 
 /**
  * Each account's last login that failed here, most often one the user
- * cancelled: its number, and the last token there was.
+ * cancelled: its number, and the account's `tokenIssue` then.
  */
 const failedLogin = new WeakMap<object, { nth: number; issue: number }>()
 
@@ -85,7 +85,7 @@ export async function withLogin<T>(
       if (
         failed &&
         failed.nth > beganFailures &&
-        failed.issue === lastTokenIssue()
+        failed.issue === account.tokenIssue
       ) {
         throw error
       }
@@ -97,7 +97,7 @@ export async function withLogin<T>(
       } catch (loginError) {
         failedLogin.set(account, {
           nth: ++failedLogins,
-          issue: lastTokenIssue(),
+          issue: account.tokenIssue,
         })
         throw loginError
       }

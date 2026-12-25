@@ -171,6 +171,17 @@ describe.each([
     expect(prompts()).toBe(2)
   })
 
+  test('is not opened again because another account logged in', async () => {
+    const { pluginManager, makeAccount, read } = setup(CancelledAccount, stored)
+    const late = withLogin(pluginManager, () => read(100))
+    await expect(withLogin(pluginManager, () => read())).rejects.toThrow(
+      'cancelled',
+    )
+    makeAccount('another').storeToken('right')
+    await expect(late).rejects.toThrow('refused')
+    expect(prompts()).toBe(1)
+  })
+
   test('leaves a call already out to use a login given since', async () => {
     const { pluginManager, internetAccounts, read } = setup(
       CancelledAccount,
