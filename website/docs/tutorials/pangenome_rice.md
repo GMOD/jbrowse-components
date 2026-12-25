@@ -209,7 +209,7 @@ _SD1_ by its gene ID, LOC4325003:
 - In the graph track's menu, open **Graph settings...** and set **Bubble
   spread** to **Compress lengths**, so the kb and bp segments fit one pane.
 
-<Figure caption="SD1 (LOC4325003) with one row per assembly, sorted at the 383 bp record. Blue rows at the top have the sd1-d deletion. The tall blue column at the left is a 237 bp deletion in most of the assemblies. In the graph below, the arc marked 383 bp skips the deleted segment." src="/img/pangenome/rice_sd1.png" />
+<Figure caption="SD1 (LOC4325003) with one row per assembly, sorted at the 383 bp record. Blue rows at the top have the sd1-d deletion. The taller blue column at the left is another deletion, of 237 bp. In the graph below, the arc marked 383 bp skips the deleted segment." src="/img/pangenome/rice_sd1.png" />
 
 ## Tell three grain-width alleles apart at qSW5
 
