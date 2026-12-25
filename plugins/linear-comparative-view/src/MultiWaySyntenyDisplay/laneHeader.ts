@@ -96,14 +96,20 @@ function bpText(n: number) {
 
 /**
  * Why a lane the window shows none of still draws a row: a deletion its record
- * states across the whole window, or a lane chosen by name
+ * states across the whole window, a gap in its assembly of `n` N, or a lane
+ * chosen by name
  */
-export type Placeless = { kind: 'deletion'; bp: number } | { kind: 'unaligned' }
+export type Placeless =
+  | { kind: 'deletion'; bp: number }
+  | { kind: 'gap'; n: number }
+  | { kind: 'unaligned' }
 
 function placelessText(placeless: Placeless) {
   return placeless.kind === 'deletion'
     ? `no step on the reference across ${bpText(placeless.bp)}`
-    : 'no alignment in this window'
+    : placeless.kind === 'gap'
+      ? `gap in the assembly (${placeless.n.toLocaleString('en-US')} N)`
+      : 'no alignment in this window'
 }
 
 function changeBp({ anchorBp, laneBp, kind }: LaneChange) {

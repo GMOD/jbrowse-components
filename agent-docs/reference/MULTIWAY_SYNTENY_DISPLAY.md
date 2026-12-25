@@ -28,6 +28,17 @@ alignment empties one lane.
   elsewhere in the lane are a breakpoint and open nothing, and one deletion can
   be two abutting records, so a shared `recordId` is not the test. Gene and
   array records never open.
+- A gap in a lane's assembly (`AssemblyGap`) is a run of N, so the sequence
+  between its two sides is unknown. The lane states no change across it, boxes
+  no hole there, and names no inversion with a gap on either side. A source
+  states a gap as a `spansWindow` record with `assemblyGapBp`, the number of N,
+  whether or not the record spans the window. That number is often a
+  placeholder, so the layout takes the distance between the two sides from the
+  anchor (`LaneOpening.to`), leaves the lane blank between them, and joins them
+  in one block only where both fit (`blocksOf`). `assemblyGaps.test.ts` makes
+  every gap longer and checks that the drawing stays the same. Drawing the two
+  sides end to end would move one off its anchor stretch, which reads as a
+  deletion.
 - A gene draws the one transcript the feature track's `representative` draws, so
   a lane's introns, label and hole cuts sit on it.
 - Strand is the record's, never the drawn twist.

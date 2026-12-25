@@ -51,3 +51,21 @@ test('without the floor no cluster is set aside', () => {
     [200_000, 200_100],
   ])
 })
+
+test('across a gap in the assembly two sides are one block where both fit, however long the gap, and two where they do not', () => {
+  const across = (gap: number, side: number, bp: number) =>
+    blocksOf(
+      [placed(0, side), placed(side + gap, side + gap + side)],
+      WINDOW,
+      undefined,
+      { gaps: [{ start: side, end: side + gap, bp }] },
+    ).map(b => [b.lo, b.hi])
+  expect(across(100, 13_000, 1000)).toEqual([[0, 26_100]])
+  expect(across(500_000, 13_000, 1000)).toEqual([[0, 526_000]])
+  // the window walked twice, once on either side
+  expect(across(100, WINDOW, 0)).toEqual([
+    [0, WINDOW],
+    [WINDOW + 100, 2 * WINDOW + 100],
+  ])
+  expect(across(500_000, WINDOW, 0)).toHaveLength(2)
+})

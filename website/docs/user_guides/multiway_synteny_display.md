@@ -57,6 +57,9 @@ In the lanes themselves:
 
 - A hole is anchor sequence the lane lacks. In a lane with no genes, a grey bar
   is the lane's sequence and a darker box is a hole.
+- A blank stretch of a lane can be a gap in that genome's assembly, where the
+  file marks one. The sequence there is unknown, so the lane states no change. A
+  view inside the gap says so: `gap in the assembly (100 N)`.
 - Ticks fall at one interval in every lane. The view's gridlines stop at the
   anchor, the one lane they fit.
 - Genes come from a GFF3, GTF, BigBed or BED track on the lane's assembly. With

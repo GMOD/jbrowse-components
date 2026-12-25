@@ -208,11 +208,17 @@ function fitBlocks(
   pinnedAt: number | undefined,
   heldFit?: { lo: number; hi: number },
   whole = false,
+  openings: readonly LaneOpening[] = [],
 ) {
   if (unitBp <= 0 || whole) {
     return { fit: extentOf(placements), alsoAt: [] }
   }
-  const blocks = blocksOf(placements, unitBp, heldFit, { keep: pinnedAt })
+  const blocks = blocksOf(placements, unitBp, heldFit, {
+    keep: pinnedAt,
+    gaps: openings.flatMap(({ at, to, bp }) =>
+      to === undefined ? [] : [{ start: at, end: to, bp }],
+    ),
+  })
   const chosen = pickBlock(blocks, pinnedAt, incumbentCenter)
   return {
     fit: { lo: chosen.lo, hi: chosen.hi },
@@ -303,6 +309,9 @@ function fitLane(
   }
   const onPin = pinned !== undefined && contig.refName === pinned.refName
   const held = incumbent?.refName === contig.refName ? incumbent : undefined
+  const flipped =
+    reversed ?? anchorOrderSign(groups, assemblyName, contig.refName) < 0
+  const openings = openingsOf(assemblyName, contig.refName, flipped)
   const { fit, alsoAt } = fitBlocks(
     contig.placements,
     unitBp,
@@ -310,10 +319,8 @@ function fitLane(
     onPin ? pinned.at : undefined,
     held && { lo: held.fitMin, hi: held.fitMax },
     isPieceLane(assemblyName),
+    openings,
   )
-  const flipped =
-    reversed ?? anchorOrderSign(groups, assemblyName, contig.refName) < 0
-  const openings = openingsOf(assemblyName, contig.refName, flipped)
   const openedLo = openedBp(openings, fit.lo, true)
   const openedHi = Math.max(openedLo + 1, openedBp(openings, fit.hi))
   const rung =

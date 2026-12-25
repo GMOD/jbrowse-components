@@ -11,11 +11,11 @@ import {
 } from '../syntenyMate.ts'
 import { NO_OPS } from './alignmentOps.ts'
 import { isCopyLane, isPieceLane, laneGenome } from './copyLane.ts'
-import { forEachLaneGap } from './laneGaps.ts'
+import { forEachLaneGap, partedBy } from './laneGaps.ts'
 
 import type { SyntenyGroupedMate } from '../syntenyMate.ts'
 import type { AlignmentOpsById } from './alignmentOps.ts'
-import type { LanePiece } from './laneGaps.ts'
+import type { AssemblyGap, LanePiece } from './laneGaps.ts'
 import type { Feature } from '@jbrowse/core/util'
 
 export type Span = readonly [number, number]
@@ -99,10 +99,14 @@ export const SPLIT_AT_GAP_BP = 10_000
  * `bp` of the anchor that the lane's sequence lacks at `at`: a deletion its
  * alignment carries. The frame opens a hole there, so what follows sits under
  * its own anchor position and every lane carrying the deletion shows it alike.
+ * With `to`, the lane's assembly has a gap in `at` to `to`: that stretch takes
+ * no room, `bp` is the anchor between the pieces either side, and the lane
+ * draws nothing there.
  */
 export interface LaneOpening {
   at: number
   bp: number
+  to?: number
 }
 
 /**
@@ -192,13 +196,18 @@ function runCall(calls: Map<string | undefined, number>) {
  * A lane contig's pieces as runs of one strand, a piece nested inside a
  * longer one set aside as `forEachLaneGap` does, so a paralog hit inside a
  * segdup splits no run. An array record is no run and parts the runs either
- * side of it into separate stretches, since it pairs no copy with the anchor.
+ * side of it into separate stretches, since it pairs no copy with the anchor,
+ * and so does a gap in the lane's assembly (`parted`), which says nothing of
+ * which way round the sequence past it is.
  */
-function laneRunsOf(sorted: readonly PlacedPiece[]) {
+function laneRunsOf(sorted: readonly PlacedPiece[], parted: Parted) {
   const stretches: LaneRun[][] = [[]]
   let reach = Number.NEGATIVE_INFINITY
   for (const piece of sorted) {
     const { lane, anchor } = piece
+    if (parted({ end: reach }, lane)) {
+      stretches.push([])
+    }
     const runs = stretches.at(-1)!
     if (lane.end > reach && isArrayRecord(lane.feature)) {
       reach = lane.end
@@ -334,11 +343,11 @@ function flanksOf(runs: readonly LaneRun[], i: number, widen: boolean) {
  * strand, a run of either strand can be one, bounded by its two neighbours
  * alone. Inversions whose runs hold a shared anchor base are one, the one
  * holding the most anchor, the earlier in the lane on a tie. A run and its
- * bounds lie in one stretch between array records.
+ * bounds lie in one stretch between array records and gaps in the assembly.
  */
-function laneInversionsOf(sorted: readonly PlacedPiece[]) {
+function laneInversionsOf(sorted: readonly PlacedPiece[], parted: Parted) {
   const found: { change: LaneChange; anchors: LaneRun['anchors'] }[] = []
-  for (const runs of laneRunsOf(sorted)) {
+  for (const runs of laneRunsOf(sorted, parted)) {
     const endStrand = runs[0]?.orientation
     const endsAgree = endStrand === runs.at(-1)?.orientation
     for (let i = 1; i < runs.length - 1; i++) {
@@ -439,9 +448,9 @@ export function openedBp(
   intervalStart = false,
 ) {
   let out = bp
-  for (const { at, bp: hole } of openings) {
+  for (const { at, bp: hole, to = at } of openings) {
     if (at < bp || (intervalStart && at === bp)) {
-      out += hole
+      out += hole - (Math.min(bp, to) - at)
     } else {
       break
     }
@@ -464,14 +473,14 @@ export function lanePointOfOpened(
   at: number,
 ): LanePoint {
   let shift = 0
-  for (const opening of openings) {
-    if (at <= opening.at + shift) {
+  for (const { at: from, bp: hole, to = from } of openings) {
+    if (at <= from + shift) {
       break
     }
-    if (at <= opening.at + shift + opening.bp) {
-      return { bp: opening.at, inHole: at - opening.at - shift }
+    if (at <= from + shift + hole) {
+      return { bp: from, inHole: at - from - shift }
     }
-    shift += opening.bp
+    shift += hole - (to - from)
   }
   return { bp: at - shift, inHole: 0 }
 }
@@ -546,6 +555,8 @@ function placedAnchorOf(groups: MultiWayGroup[]) {
 
 type PlacedPiece = { lane: MatePlacement; anchor: MultiWayPlacement }
 
+type Parted = ReturnType<typeof partedBy>
+
 /** the stretches of `start`..`end` that `spans` leave uncovered */
 function uncoveredSpans(
   spans: { start: number; end: number }[],
@@ -586,12 +597,13 @@ function uncoveredSpans(
  * has them. Named records are genes, whose spacing says nothing. An array
  * record bounds gaps as a piece of the drawn strand does, and a gap it bounds
  * opens and states nothing, since its anchor stretch is only where its copies
- * lie.
+ * lie. So does one across a gap in the assembly (`assemblyGapOpenings`).
  */
 function laneGapsOf(
   list: readonly PlacedPiece[],
   orientation: number,
   placedElsewhere: (refName: string, lo: number, hi: number) => boolean,
+  parted: Parted,
 ) {
   const arrayPiece = (p: PlacedPiece) => isArrayRecord(p.lane.feature)
   const drawn = list.filter(
@@ -647,6 +659,7 @@ function laneGapsOf(
       !arrayPiece(left) &&
       !arrayPiece(right) &&
       oneWindow(left.lane, right.lane) &&
+      !parted(left.lane, right.lane) &&
       (oneRecord(left.lane, right.lane) || !elsewhere)
     ) {
       const at = left.lane.end
@@ -684,6 +697,45 @@ function laneGapsOf(
 }
 
 /**
+ * An opening across each gap in a lane's assembly, from the piece before it to
+ * the one after, whatever their strand, or to the gap's own end on a side the
+ * fetch holds no piece of. The gap's length is no distance and the bases beside
+ * it are no change, so the anchor alone sets how far apart the two sides draw,
+ * read on `orientation`: none where the lane comes back over anchor it passed.
+ * A piece on another anchor contig inside the stretch keeps it as it is.
+ */
+function assemblyGapOpenings(
+  sorted: readonly PlacedPiece[],
+  orientation: number,
+  gaps: readonly AssemblyGap[],
+) {
+  const openings = new Map<number, LaneOpening>()
+  for (const { start, end, anchor } of gaps) {
+    let left: PlacedPiece | undefined
+    let right: PlacedPiece | undefined
+    for (const piece of sorted) {
+      const { lane } = piece
+      if (piece.anchor.refName !== anchor.refName) {
+        continue
+      } else if (lane.end <= start && !(left && left.lane.end >= lane.end)) {
+        left = piece
+      } else if (lane.start >= end) {
+        right ??= piece
+      }
+    }
+    const [before, after] = orientation < 0 ? [right, left] : [left, right]
+    const from = before?.anchor.end ?? anchor.start
+    const upTo = after?.anchor.start ?? anchor.end
+    const [at, to] =
+      left && right ? [left.lane.end, right.lane.start] : [start, end]
+    if (!sorted.some(({ lane }) => lane.end > at && lane.start < to)) {
+      openings.set(at, { at, to, bp: Math.max(0, upTo - from) })
+    }
+  }
+  return [...openings.values()]
+}
+
+/**
  * whether two changes share an anchor base or a lane base, on a side both
  * hold bp on: the empty side of a change spans its whole gap
  */
@@ -706,9 +758,13 @@ function sameGap(a: LaneChange, b: LaneChange) {
  * its changes are that strand's gaps, then each of the other strand's
  * sharing nothing with one of them (`sameGap`), then the inversions among its runs
  * (`laneInversionsOf`), which read the same whichever way the lane is drawn;
- * and its array records, which state neither and are read on no strand
+ * and its array records, which state neither and are read on no strand.
+ * Nothing is read across one of `assemblyGaps`
  */
-export function laneIndelsOf(groups: MultiWayGroup[]) {
+export function laneIndelsOf(
+  groups: MultiWayGroup[],
+  assemblyGaps: readonly AssemblyGap[] = [],
+) {
   const pieces = new Map<string, PlacedPiece[]>()
   for (const group of groups) {
     if (!isNamedRecord(group.feature)) {
@@ -749,13 +805,28 @@ export function laneIndelsOf(groups: MultiWayGroup[]) {
     if (repeats.length) {
       repeatsByLane.set(key, repeats)
     }
-    const inversions = laneInversionsOf(list)
-    const strands = [1, -1].map(orientation => ({
-      orientation,
-      ...laneGapsOf(list, orientation, (refName, lo, hi) =>
-        placedAnchor(assemblyName, refName, lo, hi),
-      ),
-    }))
+    const inAssembly = assemblyGaps.filter(
+      gap =>
+        gap.assemblyName === laneGenome(assemblyName) &&
+        gap.refName === list[0]!.lane.refName,
+    )
+    const parted = partedBy(inAssembly)
+    const inversions = laneInversionsOf(list, parted)
+    const strands = [1, -1].map(orientation => {
+      const { openings, gaps } = laneGapsOf(
+        list,
+        orientation,
+        (refName, lo, hi) => placedAnchor(assemblyName, refName, lo, hi),
+        parted,
+      )
+      return {
+        orientation,
+        openings: openings
+          .concat(assemblyGapOpenings(list, orientation, inAssembly))
+          .sort((a, b) => a.at - b.at),
+        gaps,
+      }
+    })
     for (const { orientation, openings, gaps } of strands) {
       const other = strands.find(s => s.orientation !== orientation)!.gaps
       const stated = [
@@ -1275,7 +1346,9 @@ export function frameTickXs(frame: RowFrame, interval: number, width: number) {
       bp <= last;
       bp += interval
     ) {
-      xs.push(rowFrameX(frame, bp, width))
+      if (!openings.some(({ at, to = at }) => bp > at && bp < to)) {
+        xs.push(rowFrameX(frame, bp, width))
+      }
     }
   }
   return xs
@@ -1326,14 +1399,23 @@ export function frameSpan(
   return start <= end ? [a, b] : [b, a]
 }
 
+/** an ascending interval cut at every opening, less what an assembly gap closes */
 function cutAtOpenings(
   openings: readonly LaneOpening[],
   start: number,
   end: number,
 ) {
-  const cuts = openings.filter(o => o.at > start && o.at < end).map(o => o.at)
-  const bounds = [start, ...cuts, end]
-  return bounds.slice(1).map((to, i) => [bounds[i]!, to] as const)
+  const pieces: Span[] = []
+  let from = start
+  for (const { at, to = at } of openings) {
+    if (at > start && at < end) {
+      pieces.push([from, at])
+      from = to
+    } else if (at <= start && to > start) {
+      from = to
+    }
+  }
+  return from <= end ? [...pieces, [from, end] as const] : pieces
 }
 
 /** `frameSpan` of each piece of an ascending interval, cut at every hole */

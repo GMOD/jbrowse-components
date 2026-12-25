@@ -43,6 +43,7 @@ import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById } from './alignmentOps.ts'
 import type { ConfigSlotSelf } from './configSlotViews.ts'
 import type { FiledPiece, LaneAssemblies, LaneRowsField } from './copyLane.ts'
+import type { AssemblyGap } from './laneGaps.ts'
 import type { Placeless } from './laneHeader.ts'
 import type { LanePin } from './lanePins.ts'
 import type { LaneChoice } from './laneSelection.ts'
@@ -94,6 +95,7 @@ export interface LaneRowInputs extends ConfigSlotSelf {
   features: Feature[]
   featureOps: AlignmentOpsById
   windowDeletions: readonly WindowDeletion[]
+  assemblyGaps: readonly AssemblyGap[]
   anchorRecordsLoaded: boolean
   currentFetch: { lanes?: string[] }
   laneChoice: readonly string[]
@@ -197,7 +199,10 @@ export function filedGroupViews(
   }
 }
 
-export function laneGroupListViews(self: ReturnType<typeof filedGroupViews>) {
+export function laneGroupListViews(
+  self: ReturnType<typeof filedGroupViews> &
+    Pick<LaneRowInputs, 'lgv' | 'anchorCanon' | 'assemblyGaps'>,
+) {
   return {
     /**
      * #getter
@@ -221,7 +226,24 @@ export function laneGroupListViews(self: ReturnType<typeof filedGroupViews>) {
      * both its pieces arrive and not as the second scrolls in
      */
     get laneIndels() {
-      return laneIndelsOf(self.filedGroups.groups)
+      return laneIndelsOf(self.filedGroups.groups, self.assemblyGaps)
+    },
+    /**
+     * #getter
+     * the gaps in the lanes' assemblies that all the view shows lies inside
+     */
+    get windowGaps(): readonly AssemblyGap[] {
+      const blocks = self.lgv.settledDynamicBlocks
+      return self.assemblyGaps.filter(
+        ({ anchor }) =>
+          blocks.length > 0 &&
+          blocks.every(
+            block =>
+              block.refName === self.anchorCanon(anchor.refName) &&
+              block.start >= anchor.start &&
+              block.end <= anchor.end,
+          ),
+      )
     },
   }
 }
@@ -452,6 +474,7 @@ export function unalignedLaneViews(self: UnalignedLaneHost) {
 
 export function placelessLaneViews(
   self: Pick<LaneRowInputs, 'laneKey' | 'windowDeletions'> &
+    Pick<LaneGroups, 'windowGaps'> &
     ReturnType<typeof unalignedLaneViews> &
     Pick<RowSpans, 'isSpannedLane'>,
 ) {
@@ -466,6 +489,12 @@ export function placelessLaneViews(
         return undefined
       }
       const key = self.laneKey(assemblyName)
+      const gap = self.windowGaps.find(
+        g => self.laneKey(g.assemblyName) === key,
+      )
+      if (gap) {
+        return { kind: 'gap', n: gap.n }
+      }
       const spanning = self.windowDeletions.filter(
         d => self.laneKey(d.assemblyName) === key,
       )
@@ -500,7 +529,7 @@ export type LaneRowAssemblyHost = Pick<
 > &
   ConfigSlotSelf & { declaredLanes: readonly { name: string }[] } & Pick<
     LaneGroups,
-    'groups'
+    'groups' | 'windowGaps'
   > &
   Pick<ReturnType<typeof laneTreeOrderViews>, 'placedLanes'> &
   Pick<ReturnType<typeof laneFetchViews>, 'laneFetchKinds'> &
@@ -548,6 +577,7 @@ export function laneRowAssemblyViews(self: LaneRowAssemblyHost) {
           groups: self.groups,
           placeless: [
             ...self.windowDeletions.map(d => d.assemblyName),
+            ...self.windowGaps.map(g => g.assemblyName),
             ...self.unalignedChosenLanes,
           ],
           anchor: self.anchorAssemblyName,
@@ -703,6 +733,7 @@ export type LaneOrderHost = Pick<
   | 'laneKey'
   | 'features'
   | 'featureOps'
+  | 'assemblyGaps'
   | 'anchorRecordsLoaded'
 > &
   Pick<LaneGroups, 'groups' | 'groupedFeatures' | 'laneField'> &
@@ -759,7 +790,12 @@ export function laneOrderViews(self: LaneOrderHost) {
      */
     get structureLaneKeys(): string[] {
       return structureOrder(
-        laneProfiles(self.features, self.groupedFeatures, self.featureOps),
+        laneProfiles(
+          self.features,
+          self.groupedFeatures,
+          self.featureOps,
+          self.assemblyGaps,
+        ),
       ).map(self.laneKey)
     },
     /**
