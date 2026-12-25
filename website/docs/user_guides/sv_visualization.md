@@ -490,8 +490,8 @@ four in all.
 - The option is offered from a variant track's right-click menu, a chord or
   table row in the SV inspector, and the **Breakends** section of the feature
   details. The **Launch views** section a symbolic SV has instead lacks it.
-- Where the caller grouped the junctions itself, under an `EVENT`, a table row
-  in the SV inspector
+- Where the caller grouped the junctions itself, under an `EVENT`, a chord or
+  row in the SV inspector
   [opens every locus of the event](/docs/user_guides/sv_inspector_view#opening-a-calls-breakends).
 
 ## Phasing heterozygous SVs
