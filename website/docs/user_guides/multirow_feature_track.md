@@ -6,55 +6,40 @@ description:
 guide_category: Track types
 ---
 
-The multi-row feature display splits one interval file into a stack of labeled
-rows, one per value of a column you nominate, and paints each feature as a
-colored block. A cohort of per-sample interval data (chromatin states per cell
-type, copy number per tumor, ancestry per haplotype, genotype per strain)
-becomes a single track with one config, one adapter, and one fetch.
-
-Any BED, BigBed, GFF3, or GTF track can be switched to it from the track menu:
-**Display types → Multi-row display**. It draws the features as a plot of marks,
-a `rect` per feature, so
-[**Advanced → Edit plot...**](/docs/user_guides/edit_plot) and **Edit marks...**
-reach every mark, scale, filter and facet setting.
+The multi-row display draws one interval file as a stack of labelled rows, one
+per value of a column, such as a row per cell type, tumor, haplotype or strain.
+The whole cohort is a single track.
 
 <Figure src="/img/chromhmm.png" caption="Roadmap 15-state ChromHMM as a multi-row track, 127 epigenomes in tissue order, each row tinted by its tissue group." />
 
+Choose **Display types → Multi-row display** in the track menu of any BED,
+bigBed, GFF3 or GTF track.
+
 ## Turning a feature track into rows
 
-A track whose config names no rows takes a row per feature `type`: a GFF3's
-`gene`, `mRNA` and `pseudogene`, a ClinVar bigBed's variant types. A window
-holding one type shows one labelled row.
-
-RepeatMasker's table has no `type`, so its track opens in one row and asks for a
-column. To give each repeat class a row:
+A new track gets a row per feature `type`, such as `gene`, `mRNA` and
+`pseudogene` in a GFF3. A file with no `type` column opens as one row and asks
+which column to use. RepeatMasker is one, and these steps give each repeat class
+a row:
 
 - open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/),
   turn on **RepeatMasker** and go to `chr17:45,700,000-45,750,000`
 - choose **Display types → Multi-row display** in the track menu
-- pick `repClass` in the **One row per** box, which lists every column the
-  features in view have and how many rows each would make
+- in the dialog that opens, pick `repClass`; the list says how many rows each
+  column would make
 
 <Figure src="/img/multirow/rows_field_picker.png" caption="A RepeatMasker track in one row (top), and the same window split into one row per repClass (bottom)." links="One row=multirow/one_row,One row per repClass=multirow/display_types_rows" />
 
 <Video src="/media/repeats/painting_display_switch.mp4" caption="A RepeatMasker track switched from one packed row to a labelled row per class." />
 
-- **No value:** where the features in view have no value for the row field (no
-  `type`, as a plain BED's or a RepeatMasker table's), the display draws every
-  feature in one row and opens **One row per** once; a **One row per...** chip
-  at the head of the track brings it back
-- **Track menu:** **One row per** offers **Type**, the default,
-  **Attribute...**, which opens the picker, and **None (one row)**, which writes
-  `rows: ""` so the default does not come back
-- **Repartitioning:** a saved row order, its labels and colors, and a clustering
-  run are kept by row value, so they apply to no row under a new partition and
-  apply again when the field comes back
+To change the column later, use **One row per** in the track menu, or the **One
+row per...** chip on a track still in one row. JBrowse keeps the order, labels
+and colors you gave the rows of each column, for when you switch back.
 
 To fix the column in config, set
 [`rows`](/docs/config/linearmultirowfeaturedisplay/#slot-rows) in the track
-config. `rows.sort` lists the values that come first, in order, and
-`rows.colors` pins a color on each value it names, so the rows keep their order
-and color as the window's list of classes changes:
+config. `rows.sort` lists the values that come first, and `rows.colors` gives a
+value its color:
 
 ```json addtrack loc=chr17:45,700,000-45,750,000
 {
@@ -95,33 +80,21 @@ and color as the window's list of classes changes:
 }
 ```
 
-`rows` names the feature attribute whose value assigns a feature to a row.
-Features sharing a value stack into the same row, and the value becomes the row
-label. `rows: { "field": "cellType", ... }` is the same as `rows: "cellType"`,
-and `rows: ""` is one row.
-
-The plot is a `rect` per feature, spanning the whole feature. **Advanced → Edit
-plot...** offers two other plots as examples: a BED12 row's or a transcript's
-blocks joined by a line, as a gene track draws exons, where a hover or a click
-on any block reports the whole feature; and a transcript drawn with its protein
-domains over its coding exons, as [](/docs/tutorials/protein_domains) writes it.
-
-Hovering a feature names it on the tooltip's first line, above its locus and
-row: its `name`, else its ID. The
-[`tooltip` field](/docs/config/multirowtooltip/#slot-field) points it at another
-attribute, `"tooltip": "_mouseOver"` for a UCSC track's hover text.
-
-The rows come from the values of the features in the window and follow it as it
-pans, so a file that gains a sample or a category needs no config change, and a
-window missing one has no row for it.
+- `"rows": "repClass"` is short for `"rows": { "field": "repClass" }`, and
+  `"rows": ""` keeps everything in one row.
+- The rows follow the features in the window, so a class with nothing in view
+  has no row there.
+- Hovering a feature shows its `name`, or its ID without one. Set
+  [`tooltip`](/docs/config/multirowtooltip/#slot-field) to another field to show
+  that, such as `"_mouseOver"` for the hover text of a UCSC track.
+- **Advanced → Edit plot...** has examples that draw exons joined by a line, and
+  protein domains over exons ([](/docs/tutorials/protein_domains)).
 
 ### Partitioning with a jexl expression {#when-the-category-is-not-a-column}
 
-A file can have the category without a column for it, in which case `rows` takes
-a [jexl](/docs/config_guides/jexl) expression instead of an attribute name.
-UCSC's `bigRmskBed` is the common case: the repeat class is a suffix on the name
-(`L1HS#LINE/L1`), so an attribute lookup splits on the full repeat name, which
-is thousands of rows rather than twenty.
+Sometimes the category is part of another column. UCSC's `bigRmskBed` files put
+the repeat class at the end of the name, as in `L1HS#LINE/L1`. A
+[jexl](/docs/config_guides/jexl) expression in `rows` can take it out:
 
 ```json addtrack
 {
@@ -139,17 +112,16 @@ is thousands of rows rather than twenty.
 }
 ```
 
-The final `[0]` selects class; swap it for `[1]` to split by family.
+The final `[0]` takes the class. Use `[1]` for the family.
 
-The multi-row display isn't the track's default, so it needs an explicit
-`displays` entry rather than the `displayDefaults` shorthand (whose
-`encoding.color` would also reach the default display).
+Write the multi-row display under `displays`, as here. Settings under
+`displayDefaults` would also reach the track's default display.
 
 ## Preparing the file
 
-The input is one file holding every sample's intervals, with a column naming the
-sample. For BED, name the columns with a `#`-prefixed header line so the adapter
-picks them up, then bgzip and tabix as usual:
+Put the intervals of every sample in one file, with a column naming the sample.
+A BED needs a header line starting with `#` to name its columns. Sort, bgzip and
+tabix it as usual:
 
 ```text
 #chrom  chromStart  chromEnd  name               score  strand  thickStart  thickEnd  itemRgb      cellType
@@ -157,16 +129,14 @@ chr1    10000       10600     15_Repetitive/CNV  0      .       10000       1060
 chr1    10000       10600     15_Repetitive/CNV  0      .       10000       10600     245,245,245  K562
 ```
 
-Any extra column works the same way, so `rows` can be `sample`, `cellType`,
-`strain`, `haplotype`, or whatever you called it. A GFF3/GTF attribute or BigBed
-extra field works by name.
+`rows` takes the name of any of these columns, of a GFF3 or GTF attribute, or of
+a bigBed's extra field.
 
 ### Converting RepeatMasker's `.out`
 
-RepeatMasker's `.out` file lists class and family as one `class/family` field,
-`LINE/L1` for a repeat with both and a bare `Simple_repeat` for one whose family
-is its class. These commands split the field in two, under a header with UCSC's
-column names, so the track config above reads your own genome's repeats:
+RepeatMasker's `.out` file writes class and family in one field, `LINE/L1`.
+These commands split it into UCSC's columns, so the first config above works on
+your own genome's repeats:
 
 <!-- from: scripts/build_repeatmasker_classes.sh -->
 
@@ -197,34 +167,25 @@ with the track set to one row per class.
 
 ## Coloring the blocks
 
-The blocks take the first of these that names a color:
+**Color by** in the track menu colors the blocks by strand, by a field of the
+file, or in one color. A block takes the first color it finds here:
 
-- [`encoding.color`](/docs/config/markdisplayencoding/#slot-color), a
-  per-feature fill: a CSS color as its `value`, or a field whose values each
-  take a color through a scale (a color per value, a color per interval between
-  cut points, or a gradient) with a key naming them. **Color by** writes it:
-  **Strand**, **Attribute...**, which picks a field from the features in view,
-  or **Solid color...**.
-- The row's color: [`rows.colors`](/docs/config/markrows/#slot-colors), a color
-  pinned on a row by its value, else
-  [`rows.color`](/docs/config/markrows/#slot-color), a color per value of a row
-  attribute such as its `rows.groups` group. Use it when the row identity is the
-  signal (one color per population, per treatment arm).
-- A feature's own color, its BED `itemRgb` (a bigBed's `reserved`, a BED9's
-  ninth column): ChromHMM state colors, for one. **Color by → Default** returns
-  to it. A placeholder `0` or `0,0,0`, which plain BED files write for no color,
-  is no color here.
-- Otherwise the default feature color.
+- [`encoding.color`](/docs/config/markdisplayencoding/#slot-color), which
+  **Color by** writes: one color, or a field and a scale, with a key.
+- The color of its row, from [`rows.colors`](/docs/config/markrows/#slot-colors)
+  for one row by name, or [`rows.color`](/docs/config/markrows/#slot-color) for
+  rows by group. Use it for one color per population or treatment.
+- The feature's own color in the file, a BED's `itemRgb` or a bigBed's
+  `reserved`. A `0` or `0,0,0` there means no color.
+- The default feature color.
 
-A file holds colors with no meaning attached, so the file's colors draw no key
-until the config names them: `encoding.color.scale.type: "identity"` with
-`scale.domain` listing the colors and `scale.names` naming each, as
-[](/docs/tutorials/chromhmm) writes the chromatin states. An identity scale
-written this way also reads `0,0,0` as black, as UCSC's `itemRgb on` does, and a
-`field` beside it reads the CSS colors a column holds.
+Colors from the file have no key until the config names them, with
+`encoding.color.scale.type` set to `"identity"`, the colors in `scale.domain`
+and their names in `scale.names` ([](/docs/tutorials/chromhmm) has one). `0,0,0`
+then draws black.
 
-Binning a numeric column onto a diverging scale is the common case, e.g. segment
-mean copy number, with `scale.names` naming each interval in the key:
+For a number, such as the copy number of a segment, a `threshold` scale gives
+each interval a color, and `scale.names` names it in the key:
 
 ```json addtrack
 {
@@ -263,60 +224,47 @@ mean copy number, with `scale.names` naming each interval in the key:
 
 <Figure src="/img/tcga/cohort_cnv_genome.png" caption="TCGA-BRCA copy number, one row per tumor, colored by the interval its log2 ratio falls in." />
 
-The key and its categories:
-
-- **Show → Show legend** keys the colors the config names
-- **Categories**, the submenu beside it, hides individual categories and leaves
-  the rest painted. It counts what is hidden and offers **Show all categories**
-  to put them back
-- **Order:** `encoding.color.scale.domain` sets the order the categories read
-  in, the values it lists first and the rest sorted, the same rule `rows.sort`
-  orders the track's rows by
-- **Single rows:** pick a color from a row's swatch in **Edit
-  colors/arrangement...**, which writes it as a `rows.colors` entry and applies
-  with no refetch
+- **Show → Show legend** shows or hides the key.
+- **Categories** in the track menu hides the blocks of one category at a time,
+  where the key is short enough to list. **Filter by → Show all categories**
+  brings them back.
+- `encoding.color.scale.domain` sets the order of the key.
+- To color one row, click its swatch in **Edit colors/arrangement...**.
 
 ## Row height
 
-The rows divide the track height between them, as a multi-row wiggle's do, so
-more samples shrink the rows and the track keeps its height. Drag the track
-taller to give a deep cohort more room per row, or pick **Row height** to give
-each row a fixed height and scroll the rest. **Show → Show row separators**
-draws a line between rows once they are tall enough to hold one.
+The rows share the height of the track, so drag the track taller to give each
+one more room. **Row height** in the track menu fixes their height instead, and
+the track scrolls. **Show → Show row separators** draws lines between rows tall
+enough for one.
 
 ## Ordering and clustering rows
 
-Rows start sorted by value, digits by magnitude, with the row of features with
-no value last. To change the order:
+Rows start in the order of their names, with the row of features with no value
+last. To change that:
 
-- **Edit colors/arrangement...** opens a drawer whose row ⋮ moves a row to the
-  top or bottom and renames it, and whose column headers sort the rows; a row's
-  checkbox shows or hides it. `rows.sort` pins an explicit order in config: the
-  values it lists lead, and the rest sort.
-- **Sort rows by _field_ here**, from a feature's right-click menu, orders rows
-  by the value each has at that exact base, like an alignments track's
-  sort-by-base. Rows compare on what colors the blocks, the same as clustering:
-  the color's field, a feature's own color, or with one color for everything
-  whether a row has a feature there. Numbers sort highest first; other values
-  form contiguous blocks, the largest first, so at a QTL peak the rows split by
-  allele.
-- **Clustering → Cluster rows by similarity...** reorders rows so that samples
-  with similar paintings sit together, and draws a dendrogram in the sidebar.
-  See [](/docs/user_guides/clustering).
+- **Edit colors/arrangement...** opens a panel to move, rename, hide or sort
+  rows.
+- **Sort rows by _field_ here**, when you right-click a feature, puts rows with
+  the same color at that base together, and high numbers first. At a QTL peak it
+  splits the rows by allele.
+- **Clustering → Cluster rows by similarity...** puts samples that look alike
+  next to each other and draws a tree beside them
+  ([](/docs/user_guides/clustering)). **Show → Show tree** hides the tree.
+- **`rows.sort`** in config lists the rows that come first.
 
-Each writes the track's
-[`rows`](/docs/config/linearmultirowfeaturedisplay/#slot-rows) setting, so undo
-reaches an arrangement, a shared session contains it, and it survives turning
-the track off and on. **Reset row order** appears in the track menu once any of
-them has run, and returns the rows, their labels and their colors to what the
-config declares.
+The session saves the order, names and colors you give the rows, and **Reset row
+order** in the track menu undoes them all.
 
-[`rows.groups`](/docs/config/markrows/#slot-groups) tags each row with a
-`group`, the first `{ match, group }` entry whose regex its name matches, and
-[`facet: "group"`](/docs/config/linearmultirowfeaturedisplay/#slot-facet) stacks
-the rows in bands by it, each band named in a strip beside the dendrogram and
-keeping its rows in their arranged order; clustering then runs within each band.
-A group takes its color from `rows.color`:
+<Figure src="/img/tcga/cohort_cnv_erbb2.png" caption="A row per tumor on chromosome 17, clustered by copy number around ERBB2." />
+
+### Rows in groups
+
+[`rows.groups`](/docs/config/markrows/#slot-groups) puts each row in the first
+group whose regular expression matches its name.
+[`"facet": "group"`](/docs/config/linearmultirowfeaturedisplay/#slot-facet) then
+stacks the rows in a labelled band per group, and clustering runs inside each
+band. `rows.color` colors the groups:
 
 ```json
 {
@@ -338,31 +286,15 @@ A group takes its color from `rows.color`:
 }
 ```
 
-Where the groups are already in a table, point a BED adapter's
+If a table already lists the groups, with the row's name in its first column,
+point a BED adapter's
 [`samplesTsvLocation`](/docs/config/bedtabixadapter/#slot-samplestsvlocation) at
-it, its first column the row's value. **Group by** in the track menu then lists
-the other columns, and `facet` names one in config, as
-[](/docs/tutorials/scrna_pseudobulk) bands a row per cell by cell type.
+it. **Group by** in the track menu then offers the other columns, and `facet`
+takes one of them in config ([](/docs/tutorials/scrna_pseudobulk) has one).
 
-Facet a long list of groups and use the colors as a second cue: a band's
-position stays readable where many colors are hard to tell apart.
-
-**Show → Show tree** toggles the dendrogram once one has been computed, and
-**Show → Show row labels** the labels beside it, which are useful with no
-clustering run.
-
-A row with a color draws a bar of it at the left of its label:
-
-- **Which rows:** one that [`rows.colors`](/docs/config/markrows/#slot-colors)
-  pins, or that [`rows.color`](/docs/config/markrows/#slot-color) colors by an
-  attribute such as its group
-- **No value:** a row with no value of that attribute, such as one no
-  `rows.groups` entry matches, takes no color unless `rows.color`'s `colors` or
-  `scale.domain` gives `""` one
-- **Per-feature colors:** on a track colored per feature (an `itemRgb` painting,
-  a jexl `encoding.color`) the bar is the only place a row's color shows
-
-<Figure src="/img/tcga/cohort_cnv_erbb2.png" caption="1104 tumors clustered by copy-number profile around ERBB2, with the dendrogram beside them." />
+With many groups, use bands first and colors second, since many colors are hard
+to tell apart. A colored row has a bar of its color at the left of its label. A
+row in no group gets no color, unless `rows.color` gives `""` one.
 
 ## Worked examples
 
