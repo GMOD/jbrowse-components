@@ -40,10 +40,11 @@ ordered by its tree:
 
 <!-- END GENERATED FILE_TYPES maf -->
 
-All but `BigMafAdapter` take the
+Every adapter takes the
 [`uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand) for the file
-and its index, plus a `tree`. `BigMafAdapter` takes a `bigBedLocation`, as in
-the [470-way example](#a-larger-example-the-human-470-way).
+and its index (a BigMaf has none), plus a `tree`. The
+[470-way example](#a-larger-example-the-human-470-way) writes the BigMaf's
+`bigBedLocation` in full.
 
 ## The samples array
 

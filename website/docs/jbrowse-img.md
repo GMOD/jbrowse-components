@@ -788,7 +788,8 @@ jb2export --fasta ref.fa --bam reads.bam encoding.color.field=tags.HP \
 [mark display](https://jbrowse.org/jb2/docs/config_guides/mark_display/), which
 draws the marks you declare in place of the track type's glyphs: a list of bars,
 points, spans, text or links, each naming the feature fields it reads. It opens
-over every track type but `--hic`, and the fields differ:
+over a BAM, CRAM, VCF, GFF3, BED, BigBed, BigWig, MultiWiggle, MAF or synteny
+track, and the fields differ:
 
 - a read's `score` is its MAPQ
 - a variant has `QUAL` and no `score`
