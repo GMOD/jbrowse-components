@@ -747,6 +747,32 @@ describe('laneGenes', () => {
   })
 })
 
+test('a span names a contig by the alias file’s name for it, where the sequence file has another', async () => {
+  const aliases = path.join(
+    mkdtempSync(path.join(tmpdir(), 'lane-aliases-')),
+    'aliases.txt',
+  )
+  writeFileSync(aliases, 'one\tctgA\n')
+  const t = await engine.multiway({
+    ...ALL_VS_ALL,
+    assemblies: [
+      {
+        ...fasta('volvox_ins'),
+        refNameAliases: { uri: pathToFileURL(aliases).href },
+      },
+    ],
+    display: {
+      ...ALL_VS_ALL.display,
+      rows: { spans: { volvox_ins: 'one:5,001-9,000' } },
+    },
+  })
+  expect(t.warnings).toEqual([])
+  const line = t.segments.lane.findIndex(
+    lane => t.lanes.assembly[lane] === 'volvox_ins',
+  )
+  expect([t.segments.start[line], t.segments.end[line]]).toEqual([5000, 9000])
+})
+
 test('the anchor lane rows.spans fixes ends its line at its span, as a mate lane does', async () => {
   const t = await engine.multiway({
     ...ALL_VS_ALL,

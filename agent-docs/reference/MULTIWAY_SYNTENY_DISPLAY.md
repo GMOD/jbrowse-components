@@ -57,8 +57,9 @@ alignment empties one lane.
   piece is one match run, so that cut follows the alignment.
   Its fetch windows are its snapped screen cut to the span, and none where
   that leaves nothing. It pivots on the displayed region holding the anchor
-  span's start. In a reversed view the sheet mirrors. `configProblemsOf` and
-  `liveNotices` name the spans that cannot draw as written.
+  span's start. In a reversed view the sheet mirrors. `laneRowProblemViews`
+  names the spans that cannot draw as written, for the display's notices and
+  the tables' `warnings`.
 
 ## What the changes chip may say
 

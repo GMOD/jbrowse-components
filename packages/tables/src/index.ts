@@ -807,8 +807,13 @@ export function createTablesEngine() {
             await Promise.all(
               assemblies.map(async config => {
                 const names = assemblyNamesOf(config)
+                const assembly = await assemblyOf(config)
                 const lane = {
-                  ...(await assemblyOf(config)),
+                  ...assembly,
+                  regions: assembly.regions.map(region => ({
+                    ...region,
+                    refName: assembly.canonical(region.refName),
+                  })),
                   displayName:
                     typeof config.displayName === 'string'
                       ? config.displayName

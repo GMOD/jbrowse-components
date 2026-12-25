@@ -239,6 +239,13 @@ export function laneGroupListViews(
     },
     /**
      * #getter
+     * each lane the groups place, once
+     */
+    get filedLanes(): readonly string[] {
+      return [...lanesPlacedIn(this.groups)]
+    },
+    /**
+     * #getter
      * the copy lanes the window places too little of to draw, which the
      * lane dialog offers unticked
      */
@@ -773,7 +780,7 @@ export type LaneOrderHost = Pick<
   | 'assemblyGaps'
   | 'anchorRecordsLoaded'
 > &
-  Pick<LaneGroups, 'groups' | 'groupedFeatures' | 'laneField'> &
+  Pick<LaneGroups, 'filedLanes' | 'groupedFeatures' | 'laneField'> &
   Pick<RowSpans, 'isSpannedLane'> &
   LaneRowAssemblies &
   ReturnType<typeof anchorRowViews>
@@ -798,7 +805,7 @@ export function laneOrderViews(self: LaneOrderHost) {
      * the sort says
      */
     get sortableLanes(): string[] {
-      const placed = new Set([...lanesPlacedIn(self.groups)].map(self.laneKey))
+      const placed = new Set(self.filedLanes.map(self.laneKey))
       const sorted = (lane: string) =>
         placed.has(self.laneKey(lane)) || self.isSpannedLane(lane)
       return self.laneField === 'refName'

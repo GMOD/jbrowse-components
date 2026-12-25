@@ -2,7 +2,6 @@ import {
   ConfigurationReference,
   getConf,
   setConf,
-  readConfObject,
 } from '@jbrowse/core/configuration'
 import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import {
@@ -121,7 +120,6 @@ import {
 import {
   laneGenome,
   laneKeyIn,
-  lanesPlacedIn,
   readsCopies,
   touchesWindow,
 } from './copyLane.ts'
@@ -170,6 +168,7 @@ import {
 } from './laneNameViews.ts'
 import { lanePanelsForRegion } from './lanePanels.ts'
 import { isFlipPin, pinnedRowOf, withPin } from './lanePins.ts'
+import { laneRowProblemViews } from './laneRowProblems.ts'
 import {
   anchorRowViews,
   fetchLaneSelectionViews,
@@ -228,7 +227,6 @@ import {
   laneTreeOrderViews,
   laneTreeSidebarViews,
   laneTreeState,
-  laneTreeProblems,
 } from './laneTree.ts'
 import {
   anchorlessGroupsOf,
@@ -288,13 +286,7 @@ import { openLaneGene } from './openLaneGene.ts'
 import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
-import {
-  decideWithRowSpans,
-  laneRowsOf,
-  readRowSpans,
-  rowSpanProblems,
-  rowSpanViews,
-} from './rowSpans.ts'
+import { decideWithRowSpans, rowSpanViews } from './rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
 import {
   ticksUnelectedMatches,
@@ -1300,7 +1292,7 @@ export function stateModelFactory(
             : []),
           ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
         ]
-        return self.showLegend && lanesPlacedIn(self.groups).size > 0
+        return self.showLegend && self.filedLanes.length > 0
           ? keyRowsOf(
               marks.flatMap(scale =>
                 scale.kind === 'categorical'
@@ -1330,7 +1322,7 @@ export function stateModelFactory(
        * offered unticked
        */
       get laneUniverse(): LaneChoice[] {
-        const placed = [...lanesPlacedIn(self.groups)]
+        const placed = self.filedLanes
         const genomes = new Set(
           placed.map(lane => self.laneKey(laneGenome(lane))),
         )
@@ -1363,93 +1355,47 @@ export function stateModelFactory(
           : universe
       },
     }))
+    .views(self => ({
+      /**
+       * #method
+       * a lane's contig as its loaded assembly holds it, null where the
+       * loaded assembly has no such contig, undefined until it loads or
+       * where the session does not hold it
+       */
+      loadedContigOf(
+        lane: string,
+        refName: string,
+      ): { start: number; end: number } | null | undefined {
+        if (!self.holdsAssembly(lane)) {
+          return undefined
+        }
+        const assembly = getSession(self).assemblyManager.get(laneGenome(lane))
+        const regions = assembly?.regions
+        if (!assembly || !regions) {
+          return undefined
+        }
+        const index = assembly.refNameToIndex?.get(
+          assembly.getCanonicalRefName2(refName),
+        )
+        return index === undefined ? null : (regions[index] ?? null)
+      },
+    }))
+    .views(laneRowProblemViews)
     .views(self => {
       const superConfigProblemsOf = self.configProblemsOf
-      const genomeKey = (lane: string) => self.laneKey(laneGenome(lane))
       return {
         /**
          * #method
          * the schema's rules, a gene color or name whose `jexl:` does not
-         * compile, then each `rows.spans` value that cannot draw
-         * as written (`rowSpanProblems`): one that does not read, a `[rev]`
-         * on the anchor, a lane name no assembly or lane of the track
-         * answers to, and once the lane's assembly is loaded, a contig it
-         * lacks or a span past its contig's end
+         * compile, then each `rows` setting that cannot draw as written
+         * (`rowProblemsOf`)
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
-          const anchor = self.laneKey(self.anchorAssemblyName)
           return [
             ...superConfigProblemsOf(conf),
             ...configJexlProblems(conf, getEnv(self).pluginManager.jexl),
-            ...laneTreeProblems(
-              readConfObject(laneRowsOf(conf), ['tree', 'newick']),
-            ),
-            ...rowSpanProblems(readRowSpans(conf), {
-              isAnchor: lane => self.laneKey(lane) === anchor,
-              laneKnown: lane => {
-                const key = genomeKey(lane)
-                return (
-                  self.holdsAssembly(lane) ||
-                  [
-                    ...self.trackAssemblyNames,
-                    ...self.declaredLanes.map(declared => declared.name),
-                  ].some(name => genomeKey(name) === key) ||
-                  self.groups.some(group =>
-                    [...group.mates.keys()].some(
-                      name => genomeKey(name) === key,
-                    ),
-                  )
-                )
-              },
-              contigOf: (lane, refName) => this.loadedContigOf(lane, refName),
-            }),
+            ...self.rowProblemsOf(conf),
           ]
-        },
-        /**
-         * #method
-         * a lane's contig as its loaded assembly holds it, null where the
-         * loaded assembly has no such contig, undefined until it loads or
-         * where the session does not hold it
-         */
-        loadedContigOf(
-          lane: string,
-          refName: string,
-        ): { start: number; end: number } | null | undefined {
-          if (!self.holdsAssembly(lane)) {
-            return undefined
-          }
-          const assembly = getSession(self).assemblyManager.get(
-            laneGenome(lane),
-          )
-          const regions = assembly?.regions
-          if (!assembly || !regions) {
-            return undefined
-          }
-          const index = assembly.refNameToIndex?.get(
-            assembly.getCanonicalRefName2(refName),
-          )
-          return index === undefined ? null : (regions[index] ?? null)
-        },
-        /**
-         * #getter
-         * where the anchor's `rows.spans` stretch is on no displayed region,
-         * which leaves every spanned row undrawn
-         */
-        get liveNotices(): string[] {
-          const span = self.anchorSpan
-          const shown =
-            !span ||
-            self.lgv.displayedRegions.some(
-              r =>
-                r.refName === span.refName &&
-                r.start < span.end &&
-                r.end > span.start,
-            )
-          return shown
-            ? []
-            : [
-                `rows.spans: the anchor's span on ${span.refName} is in no displayed region, so the spanned rows draw nothing here`,
-              ]
         },
       }
     })
@@ -2598,7 +2544,7 @@ export function stateModelFactory(
           isDataCurrent(self.loadedFetchKey, self.currentFetchKey) &&
           !self.error &&
           self.laneChoice.length === 0 &&
-          lanesPlacedIn(self.groups).size === 0
+          self.filedLanes.length === 0
           ? {
               y:
                 anchor.glyphTop +

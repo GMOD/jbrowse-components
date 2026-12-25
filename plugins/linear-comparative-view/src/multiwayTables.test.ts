@@ -433,3 +433,67 @@ test('the one mate a track lists exports its copies, whatever other lanes its so
     header.mockRestore()
   }
 })
+
+test('the rows settings the display warns of come back as warnings, and so do lane tracks', async () => {
+  const warningsOf = async (
+    display: Parameters<typeof twoGenomes>[0],
+    names?: string[],
+  ) => (await multiwayTables(engine([]), twoGenomes(display, names))).warnings
+  expect(await warningsOf({})).toEqual([])
+  expect(
+    await warningsOf({
+      rows: {
+        tree: '((mate,anchor',
+        spans: { mate: 'junk', maate: 'm1:1-100' },
+      },
+    }),
+  ).toEqual([
+    expect.stringContaining('rows.tree does not read as newick'),
+    'rows.spans.mate: "junk" needs a start and an end, as in chr1:1,001-2,000',
+    'rows.spans.maate: no assembly, and no lane of this track, is named maate',
+  ])
+  expect(
+    await warningsOf({ rows: { spans: { anchor: 'chr9:1-100' } } }),
+  ).toEqual([
+    "rows.spans: the anchor's span on chr9 is in no displayed region, so the spanned rows draw nothing here",
+  ])
+  const laneTracks: object = { laneTracks: [{ name: 'GC' }] }
+  expect(await warningsOf(laneTracks)).toEqual([
+    expect.stringMatching(/^laneTracks: /),
+  ])
+})
+
+test('a span names a genome of the file its config does not list, though no alignment here places it', async () => {
+  const { warnings, lanes } = await multiwayTables(
+    engine(['lanePairsOnAnchor']),
+    {
+      ...SYRI,
+      anchor: {
+        ...SYRI.anchor,
+        regions: [{ refName: 'Chr1', start: 1, end: 2 }],
+      },
+      display: { rows: { spans: { Ler: 'Chr1:1-100' } } },
+    },
+  )
+  expect(lanes.assembly).toContain('Ler')
+  expect(warnings).toEqual([])
+})
+
+test('a misspelled span is named over a source declaring its lanes too', async () => {
+  const { warnings } = await multiwayTables(
+    engine(['headerLanes']),
+    twoGenomes({ rows: { spans: { maate: 'm1:1-100' } } }),
+  )
+  expect(warnings).toEqual([
+    'rows.spans.maate: no assembly, and no lane of this track, is named maate',
+  ])
+})
+
+test("each lane's color comes back, its own or its genome's", async () => {
+  const { lanes } = await multiwayTables(
+    engine([]),
+    twoGenomes({ rows: { colors: { mate: 'red', '{mate}m2': 'blue' } } }),
+  )
+  expect(lanes.assembly).toEqual(['anchor', '{mate}m1', '{mate}m2'])
+  expect(lanes.color).toEqual([null, 'red', 'blue'])
+})
