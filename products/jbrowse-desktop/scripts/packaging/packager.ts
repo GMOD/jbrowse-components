@@ -65,6 +65,8 @@ export async function packageApp(platform: string, arch: string) {
   if (platform === 'darwin' && process.env.APPLE_ID) {
     opts.osxSign = {
       identity: 'Developer ID Application',
+      // the default packages an unsigned app without a word
+      continueOnError: false,
       hardenedRuntime: true,
       entitlements: path.join(ROOT, 'entitlements.plist'),
       'entitlements-inherit': path.join(ROOT, 'entitlements.plist'),
