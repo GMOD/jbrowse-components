@@ -108,6 +108,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-features">**features**</span><br><code>Feature[]</code> |  |
 | <span id="getter-featureops">**featureOps**</span><br><code>AlignmentOpsById</code> |  |
 | <span id="getter-windowdeletions">**windowDeletions**</span><br><code>readonly WindowDeletion[]</code> | the deletions a record states across the whole fetched window, for a lane the window shows none of |
+| <span id="getter-assemblygaps">**assemblyGaps**</span><br><code>readonly AssemblyGap[]</code> | the gaps in the lanes' assemblies over the fetched window, which no lane states a change across |
 | <span id="getter-hoveredgroupkey">**hoveredGroupKey**</span><br><code>string &#124; undefined</code> |  |
 | <span id="getter-resolution">**resolution**</span><br><code>LodMode</code> |  |
 | <span id="getter-ribboncolor">**ribbonColor**</span><br><code>string</code> |  |
@@ -141,6 +142,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-groups">**groups**</span><br><code>MultiWayGroup[]</code> | each mate filed under its genome's lane, or its copy lane |
 | <span id="getter-copylanesunderfloor">**copyLanesUnderFloor**</span><br><code>readonly string[]</code> | the copy lanes the window places too little of to draw, which the lane dialog offers unticked |
 | <span id="getter-laneindels">**laneIndels**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ openings: (assemblyName: string, refName: string, reversed?:…</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ openings: (assemblyName: string, refName: string, reversed?: boolean) =&gt; readonly LaneOpening[]; changes: (assemblyName: string, refName: string, reversed?: boolean) =&gt; readonly LaneChange[]; repeats: (assemblyName: string, refName: string) =&gt; readonly LaneRepeat[]; }</code></pre></dialog></span> | each lane's holes and stated changes against the anchor, read off every fetched group rather than the viewport's, so one appears once both its pieces arrive and not as the second scrolls in |
+| <span id="getter-windowgaps">**windowGaps**</span><br><code>readonly AssemblyGap[]</code> | the gaps in the lanes' assemblies that all the view shows lies inside |
 | <span id="getter-ribboncolorattributes">**ribbonColorAttributes**</span><br><code>string[]</code> |  |
 | <span id="getter-ribbonattributeranges">**ribbonAttributeRanges**</span><br><code>Record&lt;string, AttributeRange&gt;</code> |  |
 | <span id="getter-defaultopacity">**defaultOpacity**</span><br><code>number</code> |  |
@@ -430,7 +432,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
-| <span id="action-setfeatures">**setFeatures**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(features, anchor?, lanes?, ops?, deletions?) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(features: Feature[], anchor?: string, lanes?: string[], ops?: AlignmentOpsById, deletions?: readonly WindowDeletion[]) =&gt; void</code></pre></dialog></span> |  |
+| <span id="action-setfeatures">**setFeatures**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(features, anchor?, lanes?, ops?, deletions?, …) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(features: Feature[], anchor?: string, lanes?: string[], ops?: AlignmentOpsById, deletions?: readonly WindowDeletion[], assemblyGaps?: readonly AssemblyGap[]) =&gt; void</code></pre></dialog></span> |  |
 | <span id="action-cleardisplayspecificdata">**clearDisplaySpecificData**</span><br><code>() =&gt; void</code> | `GlobalFetchMixin`'s hook: the ortholog records were fetched for the old displayed regions. The lane fetches stay, each held under the key its own window stamps. |
 | <span id="action-setfiledpieces">**setFiledPieces**</span><br><code>(pieces: readonly FiledPiece[]) =&gt; void</code> |  |
 | <span id="action-begindescribinglanes">**beginDescribingLanes**</span><br><code>(names: string[]) =&gt; void</code> |  |

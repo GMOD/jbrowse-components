@@ -27,7 +27,8 @@ A multi-genome synteny track as the multi-way display stacks it under a
 linear genome view, as tables: `lanes`, the anchor first and then each
 mate lane in the order a fresh load stacks it, with the contig, zoom and orientation
 it picked; `segments`, the stretches of each lane's sequence across the
-view, cut where a lane opens a hole for a deletion and stopped at the
+view, cut where a lane opens a hole for a deletion or has a gap in its
+assembly, and stopped at the
 ends of its contig where the lane's assembly is given, each with the px it
 spans, its `color`, and `bar`, whether it draws as the alignment lane's
 sequence bar, `glyph.sequenceBarPx` tall on the lane's middle, or as a
