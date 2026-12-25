@@ -6,11 +6,11 @@ description:
 guide_category: Core concepts
 ---
 
-JBrowse configuration is built with `ConfigurationSchema`, a thin wrapper around
-MST (`@jbrowse/mobx-state-tree`) models. Every adapter, track, and display
-declares a schema of typed slots; instances are created from config JSON and
-observed reactively. Read slots with `getConf` (from a state model) or
-`readConfObject` (from a raw config node).
+Every adapter, track and display declares its settings with
+`ConfigurationSchema`, a wrapper around `@jbrowse/mobx-state-tree` models. The
+schema is a set of typed slots, filled in from `config.json` and observed
+reactively. Read a slot with `getConf` from a state model, or with
+`readConfObject` from a config node.
 
 ## Defining a schema
 
@@ -100,32 +100,27 @@ export type BedGraphAdapterConfig = Instance<typeof BedGraphAdapter>
 export default BedGraphAdapter
 ````
 
-The name must match the `type` field in config JSON, and `explicitlyTyped: true`
-requires that field to be present. Each slot becomes an observable MST property.
-A display's schema is implicitly `closed`, and an adapter's declares
-`closed: true`: JBrowse drops a key the schema does not declare on load and logs
-the key to the console, and a write of one through `setConf` throws. An
-adapter's `preProcessSnapshot` therefore strips the shorthand keys it consumed,
-which `fillLocations` does for `uri` and `baseUri`. A key a shipped release
-declared and a later one dropped goes in the schema's `retired` map instead,
-lifted onto the slot that took it over or dropped with `() => ({})`, so a config
-written for that release loads with no console message and `jbrowse validate`
-reports a dropped key as never read.
-
-The `Instance<typeof …>` export at the bottom is how the rest of the codebase
-gets a typed handle on the schema — it is the `CONF` in
-`BaseFeatureDataAdapter<BedGraphAdapterConfig>`, which types `this.getConf(...)`
-reads. Export one from every schema you write.
-
-The `#config`, `#slot`, and `#preProcessSnapshot` JSDoc tags generate the
-[config reference pages](/docs/config); they are not part of the schema API.
+- **The name** matches the `type` field in config JSON. `explicitlyTyped: true`
+  makes that field required.
+- **`closed: true`** makes JBrowse drop a key the schema does not declare and
+  log it to the console, and makes `setConf` throw on one. A display's schema is
+  closed by default; an adapter's sets it. A `preProcessSnapshot` therefore has
+  to remove the shorthand keys it used, which `fillLocations` does for `uri` and
+  `baseUri`.
+- **`retired`** lists a key that an older release declared, with the slot it
+  became or `() => ({})` to drop it. A config with the key then loads with no
+  console message.
+- **`Instance<typeof ...>`**, exported at the bottom, is the type of the config.
+  `BaseFeatureDataAdapter<BedGraphAdapterConfig>` uses it to type
+  `this.getConf(...)`, so export one from every schema you write.
+- **The `#config`, `#slot` and `#preProcessSnapshot` comments** generate the
+  [config reference pages](/docs/config). They are not part of the API.
 
 ## Slot types
 
-A slot's `type` is one of a closed set. Everything downstream keys off the name:
-the MST type the value is built from, what a `getConf` read of it is typed as,
-and which control the configuration editor renders for it. Because the system is
-typed, a slot can be edited graphically without an author writing any UI.
+A slot's `type` sets the values it takes, the type `getConf` returns, and the
+control the configuration editor draws. A name outside this table throws when
+the schema is built.
 
 <!-- BEGIN GENERATED SLOT_TYPES -->
 
@@ -159,28 +154,16 @@ typed, a slot can be edited graphically without an author writing any UI.
 
 <!-- END GENERATED SLOT_TYPES -->
 
-A name outside this set is rejected at schema construction. That check exists
-because such a slot otherwise still _works_ — the value round-trips as long as
-you supply a `model` — and the only symptom is that everything keyed off the
-type name stops recognising it.
-
-The `maybe*` forms are `undefined` while unset. A config cannot write unset, so
-it stays distinguishable from every real value a user might write, and a display
-reads it as "decide this from the data" — a MAF track's `height` fits its rows
-when nobody has fixed one, and a feature `encoding.color` left unset lets the
-feature's own BED color through.
-
-Because unset _is_ their default, **`maybe*` slots omit `defaultValue`** — every
-other type must declare one, and leaving it off is a type error. Writing
-`defaultValue: undefined` on a `maybe*` slot is legal but usually adds nothing.
-
-The exception is a `maybe*` slot **overriding a base slot that has a concrete
-default**: the override merges field-by-field, so omitting `defaultValue`
-inherits the base's value and the slot is never unset. State
-`defaultValue: undefined` there to overwrite it.
-
-`frozen` and `maybeFrozen` hold arbitrary JSON. The value is not deeply
-reactive, and reads are typed `any` — the caller asserts the structure.
+- **A `maybe*` slot is `undefined` until someone sets it**, and a config has no
+  value that means unset. The display then decides from the data: a MAF track's
+  `height` fits its rows, and a feature's own BED color shows through an unset
+  `encoding.color`.
+- **Leave `defaultValue` off a `maybe*` slot.** Every other type must have one,
+  and leaving it off is a type error.
+- **State `defaultValue: undefined`** on a `maybe*` slot that overrides a base
+  slot with a default. Otherwise it inherits that default and is never unset.
+- **`frozen` and `maybeFrozen`** hold any JSON. Reads are typed `any`, and a
+  change inside the value is not observed.
 
 For enums, use `type: 'stringEnum'` and add a `model` field. The y scale's
 `type` member:
@@ -196,17 +179,16 @@ type: {
 },
 ```
 
-`stringEnum` (and `maybeStringEnum`) are the only types the config editor reads
-the `model`'s choices from, so a slot typed anything else renders as a free text
-input however valid its `model` is. A `maybeStringEnum` dropdown has a leading
-"default" entry above the members, which is how the unset state is both shown
-and set.
+The editor draws a dropdown only for `stringEnum`, `maybeStringEnum` and
+`stringEnumArray`. A slot of another type gets a text field, even with a
+`model`. A `maybeStringEnum` dropdown starts with a "default" entry, which
+unsets the slot.
 
 ## Schema inheritance with baseConfiguration
 
-Displays inherit base display slots by passing `baseConfiguration` in the
-options argument. `LinearMafDisplay` declares some slots and takes the rest from
-the base linear display schema:
+A display inherits the base display's slots through `baseConfiguration` in the
+options. `LinearMafDisplay` declares some slots and takes the rest from the base
+linear display schema:
 
 <!-- include: plugins/maf/src/LinearMafDisplay/configSchema.ts#schemaOptions -->
 
@@ -221,13 +203,33 @@ the base linear display schema:
 },
 ```
 
-`fillLocations` settles precedence: the derived locations fill in the slots, and
-any slot the config spells out for itself wins. So a config naming both a `uri`
-and an index that does not sit next to the data file keeps the index it named.
+Where the child and the base declare the same name:
 
-Passed as `preProcessSnapshot: normalizeSnapshot` in the schema's options, that
-allows minimal configs in `config.json` — neither `bamLocation` nor `index` is
-written out:
+- **A slot merges field by field.** The override states what differs and
+  inherits the rest, such as `description`, `advanced`, `contextVariable`,
+  `validate` and `model`. Keep `type` in it. To turn a field off, state it:
+  `advanced: false`.
+- **A nested sub-schema or a constant replaces the base's whole.**
+- **The options `actions`, `views`, `extend` and `preProcessSnapshot` compose**,
+  base first. The base's members are on `self` in your function, and you
+  override one by its name. Your `preProcessSnapshot` receives the snapshot the
+  base's returned.
+- **`requires`, `refuses`, `retired` and `misnamed`** add to the base's entries.
+  Any other option replaces the base's.
+
+Pass the type `ConfigurationSchema()` returned. A `types.late` wrapper, or the
+union from `pluginManager.pluggableConfigSchemaType(...)`, typechecks and throws
+when the schema is built.
+
+## preProcessSnapshot
+
+`preProcessSnapshot` rewrites config JSON before the schema reads it, which is
+how a short form expands. `BedGraphAdapter` above passes `normalizeSnapshot`,
+where `expandUriShorthand` turns a bare `uri` into `bedGraphLocation`. For
+several locations, `fillLocations(snap, derived)` fills in the ones you derive,
+and a location the config writes out wins. `BamAdapter` derives its index name
+in the same way, so a config with a `uri` needs neither `bamLocation` nor
+`index`:
 
 ```json addtrack
 {
@@ -242,19 +244,25 @@ written out:
 }
 ```
 
-`preProcessSnapshot` also runs on track configs to inject missing display stubs
-for each display type the track supports.
+A track's `preProcessSnapshot` also adds an entry for each display type the
+track supports.
 
 ## Reading config values
 
-Which reader you want follows from what you are holding and what the slot is.
-The full signatures are in the
-[configuration API reference](/docs/api/core-configuration).
+<!-- prettier-ignore -->
+| You hold | Read with |
+| --- | --- |
+| a state model with a `configuration`, such as a track or display | `getConf(self, 'height')` |
+| a config node, such as a sub-config you resolved | `readConfObject(conf, 'height')` |
+| an entry of `session.tracks` | the entry itself for `trackId` and `type`, and `getConfAssemblyNamesOrNone(entry)` for the assemblies |
+| an entry, and you need a slot's default | `hydrateTrackConfig(pluginManager, entry)`, then `readConfObject`. It returns `undefined` for a type no plugin registers |
 
-Use `getConf` when you hold a **state model** that has a `.configuration` member
-(a track model, display model, etc.) — `LinearMarkDisplay`'s `origin` getter is
-`getConf(self, 'origin')`, and every later block reads a sub-schema through its
-typed `conf` getter, which sits in a separate block:
+Both readers take a path array for a nested slot, as
+`getConf(self, ['encoding', 'y', 'field'])`. The
+[configuration API reference](/docs/api/core-configuration) has the full
+signatures.
+
+A display often has a typed `conf` getter, for reading sub-schemas directly:
 
 <!-- include: plugins/marks/src/LinearMarkDisplay/model.ts#chainedViews -->
 
@@ -270,15 +278,10 @@ typed `conf` getter, which sits in a separate block:
 }))
 ```
 
-Use `readConfObject` when you hold a **config node itself**, such as a
-sub-config you resolved yourself. An entry of `session.tracks` is not one: the
-session holds each track config as the frozen plain object it was written as, a
-`TrackConfigEntry`, which omits a slot at its default, so `readConfObject`
-refuses one at compile time. Read its `trackId` and `type` directly, and any
-other slot with its default supplied, such as `getConfAssemblyNamesOrNone` for
-its assemblies. The multi-wiggle "combine selected tracks" menu item works on
-the track selector's selection, which holds those entries; its `stackAssemblies`
-reads each entry's assemblies that way:
+An entry of `session.tracks` is the plain object from `config.json`, which
+leaves out a slot at its default. `readConfObject` on one is therefore a compile
+error, and so is `getConf` ("Property 'configuration' is missing"). The "Create
+multi-row track..." menu item reads such entries:
 
 <!-- include: plugins/wiggle/src/CreateMultiWiggleExtension/index.ts#trackConfigEntry -->
 
@@ -290,27 +293,15 @@ assemblyNames: stackAssemblies(tracks, session.assemblyManager)
 adapter: { subadapters: subadaptersOf(tracks) },
 ```
 
-A TypeScript error "Property 'configuration' is missing" is the signal that you
-hold a config rather than a model: `readConfObject` for a node, and the reads
-above for a `TrackConfigEntry`.
-
-`getConf` and `readConfObject` both accept a path array for nested access —
-`getConf(self, ['adapter', 'sequenceAdapter'])`, or the adapter form shown under
-[configuration internals](#configuration-internals) below.
-
-Writes go through [`setConf`](/docs/api/core-configuration#setconf), not a bare
-`self.configuration.setSlot('x', v)`. `setConf` constrains the slot name against
-the schema the same way `getConf` does, so on a model whose schema is concrete a
-typo is a compile error. `setSlot` takes a plain `string` and cannot do that; it
-throws at runtime instead, naming the slots the schema does declare. The runtime
-check catches the writes the compile-time check cannot see — anything through a
-mixin or a widened factory, where the concrete schema is erased.
+**Write a slot with [`setConf`](/docs/api/core-configuration#setconf)**, as
+`setConf(self, 'height', 200)`. It checks the slot name at compile time when the
+schema's type is known. `self.configuration.setSlot('height', 200)` takes any
+string and throws at run time on a name the schema does not declare.
 
 ## ConfigurationReference
 
-State models refer to their config via `ConfigurationReference`, alongside the
-`type` literal that discriminates them. This is one argument of the model's
-`types.compose(...)` chain, which is where the model gets its name:
+A state model holds its config through `ConfigurationReference`, beside the
+`type` literal. This is one argument of the model's `types.compose(...)`:
 
 <!-- include: plugins/marks/src/LinearMarkDisplay/model.ts#configRef -->
 
@@ -323,48 +314,28 @@ types.model({
   configuration: ConfigurationReference(configSchema),
 ```
 
-`ConfigurationReference` is a union of a string ID reference and the full config
-snapshot. At runtime it resolves to the MST config node, either by looking up
-the ID in the session's config registry, or by hydrating the inline snapshot.
+It accepts a config id or a whole config. The schema's `explicitIdentifier`
+option sets how an id is resolved: `'trackId'` through the session,
+`'displayId'` through the containing track, and anything else as a plain
+reference.
 
-The resolution dispatch is based on `explicitIdentifier` in the schema options:
-
-- `'trackId'` → `TrackConfigurationReference` (resolves through
-  `session.getTrackById(id)`)
-- `'displayId'` → `DisplayConfigurationReference`
-- anything else → plain reference
-
-`ConfigurationReference` passes the schema through to `self.configuration`, so
-`getConf(self, slot)` and `readConfObject(self.configuration, slot)` check the
-slot name and return its real value type — **but only when the schema is
-concrete**. Type the state model factory's `configSchema` parameter to the
-schema's own type, not to `AnyConfigurationSchemaType`, or the reads degrade to
-`any` with no compile error to say so. A `conf` getter typed off the concrete
-schema (`get conf(): LinearMarkDisplayConfig`) is still the tidy way to name it
-once, the same move as `BaseAdapter<CONF>`, but the checking comes from typing
-it to the schema's own type.
+**Type the model factory's `configSchema` parameter as your schema's own type.**
+`getConf(self, slot)` then checks the slot name and returns its real type. With
+`AnyConfigurationSchemaType`, every read is `any`, and no compile error says so.
 
 ## Frozen track hydration
 
-`jbrowse.tracks` is stored as `types.frozen` (plain JS objects) for performance
-with thousands of tracks. Track configs become MST nodes lazily, only when a
-track is opened and `TrackConfigurationReference.get()` is called. The hydrated
-node is cached on the `PluginManager`: MST's custom-reference `get()` memoizes
-nothing, so without that cache every read of `track.configuration` would
-fabricate a fresh non-identical node.
-
-The cache is why `session.getTrackById(id)` hands back a plain object for a
-track nobody has opened: access it with `readConfObject`, not `getConf`. (There
-is a `getTracksById()` returning the whole map, but it is deprecated — reading
-it subscribes the caller to every track, so an edit to any one of them re-runs
-it.)
+JBrowse keeps `config.json` tracks as plain objects, since a config can list
+thousands, and builds the config node of a track when it is opened. So
+`session.getTrackById(id)` returns a plain object for a track nobody has opened,
+and the live node of a sequence track or a connection's track. `getTracksById()`
+is deprecated: reading it subscribes the caller to every track.
 
 ## Config callbacks (jexl)
 
-A slot takes a callback in place of a plain value where it declares
-`contextVariable`, the arguments the callback reads; the calling code supplies
-them as the third argument to `readConfObject`. The mark display's color object
-declares one on its `value`:
+A slot accepts a `jexl:` callback when it declares `contextVariable`, the names
+of the callback's arguments. The mark display's color declares one on its
+`value`:
 
 <!-- include: plugins/marks/src/LinearMarkDisplay/markColorConfigSchema.ts#contextVariableSlot -->
 
@@ -382,8 +353,9 @@ value: {
 },
 ```
 
-The multi-way synteny display reads its genes' `utrs.encoding.color` that way,
-once per feature and memoized, and not at all when the slot holds a plain color:
+Pass the arguments as the third argument of `readConfObject` or `getConf`. The
+multi-way synteny display reads a gene's UTR color once per feature and keeps
+the result:
 
 <!-- include: plugins/linear-comparative-view/src/MultiWaySyntenyDisplay/geneColor.ts#contextVariableRead -->
 
@@ -413,32 +385,24 @@ const utr = (feature: Feature, fill: PaintedFill) =>
       ))
 ```
 
-`getConf` takes the context object in the same third position. Evaluate these
-once per feature when the features or config change, not per frame: panning only
-moves pixels, and re-running a jexl expression per feature per frame is the
-usual cause of a display that scrolls badly.
+Evaluate a callback once per feature, when the features or the config change.
+One evaluated on every frame makes scrolling slow.
 
-:::warning An arg-less read of a callback slot resolves it against nothing
+:::warning A read without arguments still evaluates the callback
 
-The context object is `readConfObject`'s and `getConf`'s optional third
-argument, so "what is this setting" and "what is this setting for this feature"
-are the same call with and without it. On a slot holding a `jexl:` value the
-arg-less form still evaluates, against a context where every name the expression
-mentions is `undefined`, and returns what the expression evaluates to as the
-setting. The reader raises no error, and the two ways it goes wrong differ:
+`getConf(self, slot)` with no third argument evaluates a `jexl:` value with
+every name `undefined`, and reports no error:
 
-- the expression touches a member of the missing value (`get(feature,…)`) and
-  throws out of whatever getter did the read, which shows up as the display
-  erroring;
-- every function in it is total (`split(feature.name,…)`), and a plausible wrong
-  value comes back — `''`, `NaN` — and is used as a real setting.
+- `get(feature,...)` on the missing feature throws, and the display shows an
+  error
+- `split(feature.name,...)` returns `''` or `NaN`, which is used as the setting
 
-A value going into `rpcProps()`, a renderer, or a worker gets a feature bound to
-it downstream. Read it **raw** (`self.conf.someSlot`), not through a reader. A
-value used on the main thread here and now, such as a swatch, a menu label, or
-arithmetic, is a resolving read instead, and needs either a feature in the third
-argument or an `isJexl` guard and a fallback, since no single swatch can show a
-per-feature expression.
+So choose the read by where the value goes:
+
+- **To `rpcProps()`, a renderer or a worker**, which binds a feature later: read
+  it raw, as `self.conf.someSlot`.
+- **To a swatch, a menu label or arithmetic**: pass a feature, or test `isJexl`
+  and use a fallback.
 
 :::
 
@@ -463,27 +427,20 @@ a `VariantTrack` can color SNVs green and everything else purple:
 }
 ```
 
-A callback may call custom jexl functions your plugin registers with
-`pluginManager.jexl.addFunction` (see [](/docs/developer_guides/no_build_plugin)
-for a worked example). The [jexl config guide](/docs/config_guides/jexl) covers
-the expression language itself.
-
-A slot that declares no `contextVariable` refuses a `jexl:` string: loading a
-config, `setSlot`, the config editor and the generated JSON Schema each name the
-slot. A callback the code evaluates needs a declared `contextVariable` on its
-slot, so a missing declaration is reported the first time a config writes one.
-
-A slot naming a field the display reads per feature, such as a color or facet
-`field`, is a `featureField` rather than a callback. It takes a field name, a
-dotted path, or a `jexl:` expression deriving the value, and the display
-evaluates that expression per feature, so `readConfObject` and `getConf` hand it
-over as written.
+- **Your own functions**: a callback can call one your plugin registers with
+  `pluginManager.jexl.addFunction`; see
+  [](/docs/developer_guides/no_build_plugin). The
+  [jexl config guide](/docs/config_guides/jexl) covers the language.
+- **A slot with no `contextVariable`** refuses a `jexl:` string, in a config,
+  `setSlot`, the config editor and the JSON Schema. Each names the slot.
+- **A slot that names a field**, such as a color or facet `field`, has the type
+  `featureField`. It takes a field name, a dotted path or a `jexl:` expression,
+  and the display evaluates it per feature, so `getConf` returns it as written.
 
 ## Configuration internals
 
-A configuration is a `@jbrowse/mobx-state-tree` model tree: leaf nodes are
-config-slot types and inner nodes are `ConfigurationSchema` types. All
-configurations descend from a single root, `root.configuration`.
+A configuration is a tree of models under one root, `root.configuration`. The
+leaves are slots and the inner nodes are schemas:
 
 ```text
        Schema
@@ -533,9 +490,8 @@ const csi = this.getConf(['index', 'indexType']) === 'CSI'
 const location = this.getConf(['index', 'location'])
 ```
 
-Avoid reading properties directly off the result (e.g.
-`readConfObject(config, ['index']).indexType`), which bypasses default-value
-resolution.
+Reading a property off the result, as
+`readConfObject(config, ['index']).indexType`, skips the slot's default.
 
 ## See also
 
