@@ -21,7 +21,7 @@ most state models load later, and extension points register differently.
 ## Upgrade a plugin
 
 1. Install the v5 packages and set the dependency ranges as
-   [](/docs/developer_guides/simple_plugin#official-templates) describes.
+   [](/docs/developer_guides/simple_plugin#draw-on-a-track-with-v5) describes.
 2. Typecheck and build. The errors cover removed subpaths, removed names and
    extension points registered the v4 way.
    [`hostShim`](/docs/developer_guides/imports_and_reexports#checking-imports-against-the-host)
