@@ -87,8 +87,10 @@ repeats produce all of them, so look for several together before calling.
 
 - **Short reads:** a green LL bundle and a navy RR bundle across the same
   stretch, with clipped reads at both breakpoints.
-- **Long reads:** a read splits into three pieces, the middle one on the
-  opposite strand, joined by one green arc and one navy arc.
+- **Long reads:** a read that spans the inversion splits into three pieces, the
+  middle one on the opposite strand, joined by one green arc and one navy arc. A
+  read that crosses only one junction splits in two, with that junction's arc
+  alone.
 
 <Figure caption="A 2.4 kb inversion in HG008-T, in PacBio reads and then Illumina: a green and a navy arc or bundle over the same stretch." src="/img/paper/sv_read_evidence_inversion.png" />
 
@@ -249,7 +251,11 @@ the junction's color.
 **Presets → SV channels** takes one pileup apart into a band per kind of SV
 evidence, each with a coverage curve, its evidence reads and their per-read
 arcs, and turns the aggregate arcs off. The band that fills identifies the
-rearrangement. If it stays empty under a call, no read supports the call.
+rearrangement.
+
+A call can have support that no band shows. A clipped read with no `SA` tag, a
+read at mapping quality 0 and a pair the aligner called proper fill no SV band,
+so check the clipping indicators before you reject a call that has none.
 
 <Figure caption="HG008-T tumor reads at CDKN2A in SV channels, PacBio HiFi above Illumina. Both draw the deletion in the deletion-type band." src="/img/sv_channels_long_reads.png" />
 
@@ -361,8 +367,9 @@ blue on a read that maps forward and light red on one that maps reverse.
 
 **Group by → Split reads** puts the reads with a supplementary alignment in one
 section and the rest in another, which shows whether some copies lack the
-variant without relying on the caller's `GT` field. In a diploid, a locus with
-both kinds of read is heterozygous.
+variant without relying on the caller's `GT` field. In a diploid, a locus where
+some reads split at the breakpoints and others run straight through them is
+heterozygous.
 
 <Figure caption="Nanopore reads grouped by split read over an inversion call. The split reads above break into three pieces, the middle one reversed." src="/img/inversion_long_read.png" />
 
