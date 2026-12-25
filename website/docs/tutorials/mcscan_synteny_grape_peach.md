@@ -16,6 +16,9 @@ genomes to a gene that grape has several copies of.
 
 <Figure caption="One MCScan block in peach, grape and cacao. Grey ribbons are one-to-one gene pairs; the orange fan joins neighbouring grape copies to a single gene in each of the others." src="/img/multiway_synteny/grape_peach_cacao_gene_orthologs.png" />
 
+If you already have MCScan's `.anchors` or `.blocks` file and its BEDs, start at
+[Load the gene pairs and the blocks](#loading-both-tracks).
+
 ## Prerequisites
 
 - [jcvi](https://github.com/tanghaibao/jcvi) with the
@@ -195,14 +198,14 @@ The blocks load the same way through `MCScanSimpleAnchorsAdapter`:
 
 ## Compare the pairs with the blocks
 
-- open **Add → Linear synteny view**, choose the gene-pair track and click
-  **Launch**
-- type `chr9:1-11,300,000` into the grape row's location box and
-  `chrG3:2,150,000-7,300,000` into the peach row's
-- click the track selector button in the view header, pick **grape → peach**,
-  and turn on the block track too
+1. Open **Add → Linear synteny view**, choose the gene-pair track and click
+   **Launch**.
+2. Type `chr9:1-11,300,000` into the grape row's location box and
+   `chrG3:2,150,000-7,300,000` into the peach row's.
+3. Click the track selector button in the view header, pick **grape → peach**,
+   and turn on the block track too.
 
-<Figure src="/img/mcscan_synteny/anchors_vs_simple.png" links="Gene pairs=mcscan_synteny/anchors,Blocks=mcscan_synteny/anchors_simple" caption="Grape chr9 against peach chrG3. Top: a ribbon per gene pair. Bottom: the blocks add a pale band behind each run of pairs." />
+<Figure src="/img/mcscan_synteny/anchors_vs_simple.png" links="Gene pairs=mcscan_synteny/anchors,Blocks=mcscan_synteny/anchors_simple" caption="Grape chr9 against peach chrG3. Top: a ribbon per gene pair. Bottom: the blocks add a pale ribbon behind each run of pairs." />
 
 The gene pairs can also be colored by block or filtered by block size
 ([block fields](/docs/config_guides/synteny_track#block-fields)).
@@ -220,12 +223,12 @@ and peach lineages split
 ([Tang et al. 2008](https://doi.org/10.1101/gr.080978.108)). To see one beside
 the best match:
 
-- open peach in a linear genome view at `chrG7:18,290,000-18,660,000` and turn
-  on the gene-pair track
-- pick **Display types → Multi-way synteny display** in its track menu, which
-  draws a lane for grape chr11 and one for chr9
-- in the same menu, under **Lanes → grape chr9**, click **Move up** twice, to
-  put that lane above peach
+1. Open peach in a linear genome view at `chrG7:18,290,000-18,660,000` and turn
+   on the gene-pair track.
+2. Pick **Display types → Multi-way synteny display** in its track menu, which
+   draws a lane for grape chr11 and one for chr9.
+3. In the same menu, under **Lanes → grape chr9**, click **Move up** twice, to
+   put that lane above peach.
 
 <Figure caption="A stretch of peach chrG7 between two grape copies, the chr9 lane moved above it. The best match on chr11 pairs with far more of its genes than the older copy on chr9." src="/img/mcscan_synteny/gamma_copies.png" />
 
@@ -309,17 +312,17 @@ JBrowse joins a peach gene to a cacao gene only where both pair with the same
 grape gene. With grape in the middle, as in the figure at the top, every ribbon
 is a pair from the table. To reach that figure:
 
-- in **Add → Linear synteny view**, choose the blocks track, switch to
-  **Manual**, and set the rows to peach, grape and cacao
-- click the arrow between each two rows and check that it has the blocks track,
-  since a changed row resets it
-- click **Launch**, and navigate the rows to `chrG7:18,565,100-18,700,100`,
-  `chr11:787,000-914,000` and `chr9:3,898,700-4,003,700`
-- turn on each genome's **NCBI RefSeq - RefSeq All** track, with **Filter by →
-  Genes → Only genes**
-- pick **Color by value → Syntenic depth** on the palette button, which counts
-  how many genes share each ortholog, and turn on **Curved lines** under the
-  sliders button
+1. In **Add → Linear synteny view**, choose the blocks track, switch to
+   **Manual**, and set the rows to peach, grape and cacao.
+2. Click the arrow between each two rows and check that it has the blocks track,
+   since a changed row resets it.
+3. Click **Launch**, and navigate the rows to `chrG7:18,565,100-18,700,100`,
+   `chr11:787,000-914,000` and `chr9:3,898,700-4,003,700`.
+4. Turn on each genome's **NCBI RefSeq - RefSeq All** track, with **Filter by →
+   Genes → Only genes**.
+5. Pick **Color by value → Syntenic depth** on the palette button, which counts
+   how many genes share each ortholog, and turn on **Curved lines** under the
+   sliders button.
 
 ## Draw one grape locus over six genomes {#each-genome-in-its-own-coordinates}
 
