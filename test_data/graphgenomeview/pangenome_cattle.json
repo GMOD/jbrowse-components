@@ -15,7 +15,7 @@
         "trackId": "bosTau9-refseq",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/bosTau9/bigZips/bosTau9.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/bosTau9/bosTau9.chrom.sizes"
         }
       },

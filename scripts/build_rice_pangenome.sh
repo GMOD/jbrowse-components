@@ -438,7 +438,7 @@ fi
 # Kasalath's PSTOL1 protein (BAK26566.1, OsPupK46-2), which AGIS-1.0 lacks,
 # placed by miniprot.
 if [ ! -s lanes/$REF.gff ]; then
-  curl -fsS "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chromAlias.txt" >lanes/chromAlias.txt
+  curl -fsS "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chromAlias.txt" >lanes/chromAlias.txt
   # the RefSeq GFF names chromosomes NC_089035.1; chromAlias's fifth column
   # gives each one's UCSC name, chr1
   curl -fsS "https://jbrowse.org/hubs/genark/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1_ASM3414082v1_genomic.gff.gz" |

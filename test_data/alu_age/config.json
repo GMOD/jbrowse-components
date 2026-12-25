@@ -9,7 +9,7 @@
         "trackId": "hg38-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit",
           "chromSizes": "https://jbrowse.org/demos/gene_density/hg38.chrom.sizes"
         }
       }

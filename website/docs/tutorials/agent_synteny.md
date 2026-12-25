@@ -54,10 +54,10 @@ The agent downloads both sequences and aligns them, which took 7 minutes on 16
 threads and 14 GB of memory. For your own pair, name your two FASTA files in the
 first request.
 
-| What it is                                          | File                                                                                                                |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| _D. simulans_ sequence, `sim.fa.gz` below (43 MB)   | [GCF_016746395.2.fa.gz](https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz) |
-| _D. mauritiana_ sequence, `mau.fa.gz` below (47 MB) | [GCF_004382145.1.fa.gz](https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.fa.gz) |
+| What it is                                          | File                                                                                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| _D. simulans_ sequence, `sim.fa.gz` below (43 MB)   | [GCF_016746395.2.fa.gz](https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz) |
+| _D. mauritiana_ sequence, `mau.fa.gz` below (47 MB) | [GCF_004382145.1.fa.gz](https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.fa.gz) |
 
 ## Ask the agent to align and open the two genomes
 

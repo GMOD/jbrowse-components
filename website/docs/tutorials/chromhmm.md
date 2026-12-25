@@ -31,7 +31,7 @@ sudo apt install tabix nodejs
 conda install -c bioconda -c conda-forge htslib nodejs ucsc-bedtobigbed
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedToBigBed
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedToBigBed
 chmod +x ~/.local/bin/bedToBigBed
 # any platform
 npm install -g @jbrowse/cli@next
@@ -80,7 +80,7 @@ ENCODE's files download from UCSC:
 
 ```bash
 for cell in Gm12878 H1hesc K562 Hepg2 Huvec Hmec Hsmm Nhek Nhlf; do
-  wget -c "http://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeBroadHmm/wgEncodeBroadHmm${cell}HMM.bed.gz"
+  wget -c "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/encodeDCC/wgEncodeBroadHmm/wgEncodeBroadHmm${cell}HMM.bed.gz"
 done
 ```
 
@@ -126,9 +126,9 @@ Load hg19 and its genes:
 ```json addassembly genome=hg19
 {
   "name": "hg19",
-  "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.2bit",
+  "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.2bit",
   "refNameAliases": {
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.chromAlias.txt"
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.chromAlias.txt"
   }
 }
 ```

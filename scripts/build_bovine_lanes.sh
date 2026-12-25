@@ -65,7 +65,7 @@ AGC_ARCHIVE=https://zenodo.org/api/records/5906579/files/bovine_pangenome_assemb
 
 echo "== bosTau9 and its RefSeq genes"
 if [ ! -s asm/bosTau9.fa.gz.fai ]; then
-  curl -fsSL https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.fa.gz |
+  curl -fsSL https://genome-browser.s3.amazonaws.com/goldenPath/bosTau9/bigZips/bosTau9.fa.gz |
     gzip -dc | bgzip -@ "$THREADS" >asm/bosTau9.fa.gz
   samtools faidx asm/bosTau9.fa.gz
 fi

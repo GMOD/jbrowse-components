@@ -66,7 +66,7 @@ while read -r _ acc; do
   [ -z "$acc" ] ||
     fetch "https://www.encodeproject.org/files/$acc/@@download/$acc.bam" "$acc.bam"
 done <<<"$SAMPLES"
-fetch https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes hg38.chrom.sizes
+fetch https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes hg38.chrom.sizes
 
 for name in gr_dex input_dex gr_untreated input_untreated; do
   [ -s "$name.bam.bai" ] || {

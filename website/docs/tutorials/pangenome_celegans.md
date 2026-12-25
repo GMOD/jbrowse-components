@@ -68,7 +68,7 @@ The commands take FASTA files of your own, and the tracks read our finished
 files by URL.
 
 - **Reference:** ce11, the N2 genome. Unzip UCSC's
-  [ce11.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz)
+  [ce11.fa.gz](https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.fa.gz)
   as `ce11.fa`.
 - **Strains:** 39 long-read assemblies from GenBank, one per isotype (CaeNDR's
   grouping of strains that share a genome). They come from Lee et al. (2021),
@@ -81,7 +81,7 @@ files by URL.
 
 | What it is                                         | File                                                                                                                        |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| ce11 (WBcel235), as 2bit                           | [ce11.2bit](https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit)                                              |
+| ce11 (WBcel235), as 2bit                           | [ce11.2bit](https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit)                                      |
 | Each strain's allele at every variant              | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)               |
 | Each strain's route through the graph              | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz) |
 | ce11 and three strains, each aligned to the others | [celegans_rows.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz)                              |
@@ -250,7 +250,7 @@ We load the genome and its RefSeq genes as the
 ```json addassembly genome=ce11
 {
   "name": "ce11",
-  "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit",
+  "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit",
   "refNameAliases": {
     "uri": "https://jbrowse.org/ucsc/ce11/ce11.chromAlias.txt"
   }

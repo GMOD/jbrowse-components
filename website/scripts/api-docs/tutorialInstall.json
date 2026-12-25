@@ -74,19 +74,19 @@
   "bedGraphToBigWig": {
     "conda": "ucsc-bedgraphtobigwig",
     "download": [
-      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig"
+      "https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig"
     ]
   },
   "bigWigToBedGraph": {
     "conda": "ucsc-bigwigtobedgraph",
     "download": [
-      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigWigToBedGraph"
+      "https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bigWigToBedGraph"
     ]
   },
   "twoBitToFa": {
     "conda": "ucsc-twobittofa",
     "download": [
-      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/twoBitToFa"
+      "https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/twoBitToFa"
     ]
   },
   "datasets": {
@@ -106,7 +106,7 @@
   "liftOver": {
     "conda": "ucsc-liftover",
     "download": [
-      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/liftOver"
+      "https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/liftOver"
     ]
   },
   "mcscanx": {
@@ -207,13 +207,13 @@
   "bedToBigBed": {
     "conda": "ucsc-bedtobigbed",
     "download": [
-      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedToBigBed"
+      "https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedToBigBed"
     ]
   },
   "bigBedToBed": {
     "conda": "ucsc-bigbedtobed",
     "download": [
-      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigBedToBed"
+      "https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bigBedToBed"
     ]
   },
   "python": {
@@ -248,7 +248,7 @@
   "bigWigInfo": {
     "conda": "ucsc-bigwiginfo",
     "download": [
-      "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigWigInfo"
+      "https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bigWigInfo"
     ]
   },
   "apptainer": {

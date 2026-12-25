@@ -4,7 +4,7 @@
 
 check_multirow() {
   npm_tools @jbrowse/cli@next
-  run_fence 'wget -c "http://hgdownload.soe.ucsc.edu'
+  run_fence 'wget -c "https://genome-browser.s3.amazonaws.com'
   run_fence 'jbrowse sort-bed multirow.bed'
   curl -fsSO https://jbrowse.org/demos/chromhmm/wgEncodeBroadHmm.multirow.bb
   bigBedToBed wgEncodeBroadHmm.multirow.bb published

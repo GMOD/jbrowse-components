@@ -9,7 +9,7 @@
         "trackId": "ce11-refseq",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/ce11/ce11.chrom.sizes"
         }
       },

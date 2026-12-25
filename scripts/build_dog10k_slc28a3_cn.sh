@@ -43,7 +43,7 @@ set -euo pipefail
 OUTDIR="${1:-dog10k_slc28a3_cn_build}"
 SHARE=https://kiddlabshare.med.umich.edu/dog10K
 SNVS=$SHARE/SNP_and_indel_calls_2021-10-17/AutoAndXPAR.SNPs.vqsr99.vcf.gz
-UCSC=https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips
+UCSC=https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips
 SRA=https://sra-pub-run-odp.s3.amazonaws.com/sra
 
 for tool in curl bcftools python3 bgzip tabix; do

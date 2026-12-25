@@ -53,7 +53,7 @@ cd "$OUT"
 mkdir -p ncbi reads sl4 lanes lanes/pieces lanes/lift lanes/rna panel
 THREADS="${THREADS:-8}"
 REF=MicroTom
-GENARK=https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1
+GENARK=https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1
 SGN=https://solgenomics.net/ftp/genomes/tomato100/March_02_2020_sv_landscape
 ITAG=https://solgenomics.net/ftp/tomato_genome/annotation/ITAG4.0_release/ITAG4.0_gene_models.gff
 SRA=https://sra-pub-run-odp.s3.amazonaws.com/sra

@@ -9,11 +9,11 @@
         "adapter": {
           "type": "TwoBitAdapter",
           "twoBitLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.2bit",
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.2bit",
             "locationType": "UriLocation"
           },
           "chromSizesLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.chrom.sizes.txt",
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.chrom.sizes.txt",
             "locationType": "UriLocation"
           }
         }
@@ -22,7 +22,7 @@
         "adapter": {
           "type": "RefNameAliasAdapter",
           "location": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hs1/bigZips/hs1.chromAlias.txt",
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hs1/bigZips/hs1.chromAlias.txt",
             "locationType": "UriLocation"
           }
         }
@@ -31,7 +31,7 @@
         "adapter": {
           "type": "BigBedAdapter",
           "bigBedLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hs1/cytoBandMapped/cytoBandMapped.bb"
+            "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hs1/cytoBandMapped/cytoBandMapped.bb"
           }
         }
       }
@@ -65,7 +65,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hs1/t2tRepeatMasker/chm13v2.0_rmsk.bb",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hs1/t2tRepeatMasker/chm13v2.0_rmsk.bb",
           "locationType": "UriLocation"
         }
       },

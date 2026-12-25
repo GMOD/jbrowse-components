@@ -89,8 +89,8 @@ conda install -c bioconda -c conda-forge minigraph gfatools htslib minimap2 \
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/liftOver
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig \
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/liftOver
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBigWig ~/.local/bin/liftOver
 # any platform
 # gfa-to-tabix 6.2.0 or later
@@ -122,7 +122,7 @@ Each step reads hosted files or files in the JBrowse repository:
 
 | What it is                                                                 | File                                                                                                                                  |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Micro-Tom, as 2bit                                                         | [GCF_036512215.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                     |
+| Micro-Tom, as 2bit                                                         | [GCF_036512215.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)             |
 | The graph, as rGFA                                                         | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                     |
 | Each assembly's walk through the graph, filed by its place on Micro-Tom    | [tomato-microtom-minigraph.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.MicroTom.walks.gz) |
 | Bubbles, where the assemblies' paths split and rejoin                      | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)       |
@@ -171,15 +171,15 @@ names (`chr1` to `chr12`):
     "trackId": "GCF_036512215.1-ReferenceSequenceTrack",
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit",
-      "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chrom.sizes.txt"
+      "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit",
+      "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chrom.sizes.txt"
     }
   },
   "refNameAliases": {
     "adapter": {
       "type": "RefNameAliasAdapter",
       "refNameColumnHeaderName": "ucsc",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chromAlias.txt"
+      "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.chromAlias.txt"
     }
   }
 }
@@ -193,7 +193,7 @@ names (`chr1` to `chr12`):
   "assemblyNames": ["GCF_036512215.1"],
   "adapter": {
     "type": "BigBedAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb",
+    "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb",
     "aggregateField": "name2"
   }
 }

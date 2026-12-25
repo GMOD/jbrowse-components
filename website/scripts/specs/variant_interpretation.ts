@@ -27,7 +27,7 @@ const GNOMAD_AF_TRACK = {
   assemblyNames: ['hg38'],
   adapter: {
     type: 'BigBedAdapter',
-    uri: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb',
+    uri: 'https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb',
   },
 }
 const GNOMAD_AF = {

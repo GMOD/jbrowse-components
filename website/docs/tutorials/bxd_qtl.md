@@ -104,7 +104,7 @@ The marker positions are on `mm10`:
   "aliases": ["GRCm38"],
   "uri": "https://jbrowse.org/genomes/mm10/fasta/mm10.fa.gz",
   "refNameAliases": {
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenpath/mm10/bigZips/latest/mm10.chromAlias.txt"
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/mm10/bigZips/latest/mm10.chromAlias.txt"
   },
   "cytobands": "https://jbrowse.org/ucsc/mm10/cytoBandIdeo.bed.gz"
 }

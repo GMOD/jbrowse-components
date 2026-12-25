@@ -46,7 +46,7 @@ echo "== whole-contig lengths"
 : >contig_lengths.tsv
 for row in $ROWS; do
   if [ "$row" = "GRCh38#0" ]; then
-    curl -fsSL https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+    curl -fsSL https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes
   else
     curl -fsSL "$HOSTED/${row/\#/.}.chrom.sizes"
   fi | awk -F'\t' -v OFS='\t' -v p="$row" '{print p "#" $1, $2}' >>contig_lengths.tsv

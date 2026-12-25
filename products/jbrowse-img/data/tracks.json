@@ -42,7 +42,7 @@
     "adapter": {
       "type": "BigWigAdapter",
       "bigWigLocation": {
-        "uri": "http://hgdownload.soe.ucsc.edu/goldenpath/hg38/phyloP100way/hg38.phyloP100way.bw",
+        "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw",
         "locationType": "UriLocation"
       }
     }
@@ -56,7 +56,7 @@
     "adapter": {
       "type": "BigBedAdapter",
       "bigBedLocation": {
-        "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinGen/clinGenGeneDisease.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinGen/clinGenGeneDisease.bb",
         "locationType": "UriLocation"
       }
     }

@@ -123,7 +123,7 @@ need:
 - The two scripts fetched in
   [Draw your own assemblies](/docs/tutorials/pangenome_fly#your-own-assemblies).
 - `canFam4.fa`, the genome from
-  [UCSC](https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.fa.gz)
+  [UCSC](https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.fa.gz)
   (809 MB), unpacked with `gunzip`.
 - `genes.gff3.gz`, the canFam4 genes under [The data](#the-data), renamed.
 - `dog1.fa` and `dog2.fa`, your assemblies, such as two of the panel's from

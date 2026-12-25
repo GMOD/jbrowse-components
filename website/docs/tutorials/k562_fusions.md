@@ -42,8 +42,8 @@ conda install -c bioconda -c conda-forge samtools htslib \
   ucsc-bedgraphtobigwig ucsc-liftover nodejs
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bedGraphToBigWig \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/liftOver
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bedGraphToBigWig \
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/liftOver
 chmod +x ~/.local/bin/bedGraphToBigWig ~/.local/bin/liftOver
 # any platform
 npm install -g @jbrowse/cli@next
@@ -63,16 +63,16 @@ file the tracks below load. To run the commands by hand instead:
 - save the four BAMs (5.2 GB in total) as `run1.bam` to `run4.bam`
 - save `ENCFF863MPP.vcf.gz` as `calls.hg19.vcf.gz`
 
-| What it is                                                                                             | File                                                                                                          |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| K562 PacBio Iso-Seq, ENCODE `ENCFF433YKW`                                                              | [ENCFF433YKW.bam](https://www.encodeproject.org/files/ENCFF433YKW/@@download/ENCFF433YKW.bam)                 |
-| K562 PacBio Iso-Seq, ENCODE `ENCFF092NLB`                                                              | [ENCFF092NLB.bam](https://www.encodeproject.org/files/ENCFF092NLB/@@download/ENCFF092NLB.bam)                 |
-| K562 PacBio Iso-Seq, ENCODE `ENCFF515YRZ`                                                              | [ENCFF515YRZ.bam](https://www.encodeproject.org/files/ENCFF515YRZ/@@download/ENCFF515YRZ.bam)                 |
-| K562 PacBio Iso-Seq, ENCODE `ENCFF475XQX`                                                              | [ENCFF475XQX.bam](https://www.encodeproject.org/files/ENCFF475XQX/@@download/ENCFF475XQX.bam)                 |
-| K562 STAR-Fusion calls (DepMap 24Q4)                                                                   | [OmicsFusionFiltered.csv](https://ndownloader.figshare.com/files/51065693)                                    |
-| K562 copy-number segments (DepMap 24Q4 WGS)                                                            | [OmicsCNSegmentsProfile.csv](https://ndownloader.figshare.com/files/51065333)                                 |
-| K562 DNA breakpoints (ENCODE 10X linked-read large-SV calls, hg19, lifted to hg38 by the build script) | [ENCFF863MPP.vcf.gz](https://www.encodeproject.org/files/ENCFF863MPP/@@download/ENCFF863MPP.vcf.gz)           |
-| The hg19-to-hg38 chain the lift uses                                                                   | [hg19ToHg38.over.chain.gz](https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz) |
+| What it is                                                                                             | File                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| K562 PacBio Iso-Seq, ENCODE `ENCFF433YKW`                                                              | [ENCFF433YKW.bam](https://www.encodeproject.org/files/ENCFF433YKW/@@download/ENCFF433YKW.bam)                         |
+| K562 PacBio Iso-Seq, ENCODE `ENCFF092NLB`                                                              | [ENCFF092NLB.bam](https://www.encodeproject.org/files/ENCFF092NLB/@@download/ENCFF092NLB.bam)                         |
+| K562 PacBio Iso-Seq, ENCODE `ENCFF515YRZ`                                                              | [ENCFF515YRZ.bam](https://www.encodeproject.org/files/ENCFF515YRZ/@@download/ENCFF515YRZ.bam)                         |
+| K562 PacBio Iso-Seq, ENCODE `ENCFF475XQX`                                                              | [ENCFF475XQX.bam](https://www.encodeproject.org/files/ENCFF475XQX/@@download/ENCFF475XQX.bam)                         |
+| K562 STAR-Fusion calls (DepMap 24Q4)                                                                   | [OmicsFusionFiltered.csv](https://ndownloader.figshare.com/files/51065693)                                            |
+| K562 copy-number segments (DepMap 24Q4 WGS)                                                            | [OmicsCNSegmentsProfile.csv](https://ndownloader.figshare.com/files/51065333)                                         |
+| K562 DNA breakpoints (ENCODE 10X linked-read large-SV calls, hg19, lifted to hg38 by the build script) | [ENCFF863MPP.vcf.gz](https://www.encodeproject.org/files/ENCFF863MPP/@@download/ENCFF863MPP.vcf.gz)                   |
+| The hg19-to-hg38 chain the lift uses                                                                   | [hg19ToHg38.over.chain.gz](https://genome-browser.s3.amazonaws.com/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz) |
 
 ## Cut K562 from DepMap and lift its breakpoints
 

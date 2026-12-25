@@ -71,7 +71,7 @@ says `1` and the gene file says `chr1`, so without `refNameAliases` the genes
 would not draw. The file it points at is one of two kinds:
 
 - **A tab-separated table**, one row per sequence, the FASTA's name first. UCSC
-  [chromAlias files](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chromAlias.txt)
+  [chromAlias files](https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chromAlias.txt)
   are such tables.
 - **An NCBI sequence report**, known by its file name, which ends in
   `sequence_report.tsv` or `_assembly_report.txt`.

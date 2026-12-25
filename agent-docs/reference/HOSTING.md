@@ -78,10 +78,14 @@ into issues and papers. There is deliberately no `gc`.
 
 ## Hosted genomes and the launch surface
 
-- **UCSC downloads are `hgdownload.soe.ucsc.edu`, never `hgdownload.cse.ucsc.edu`.**
-  UCSC's reissued cert dropped the `cse` SAN, so HTTPS fails
-  `ERR_CERT_COMMON_NAME_INVALID` and an assembly refuses to load ("Failed to fetch
-  … chromAlias.txt").
+- **UCSC files are read from `genome-browser.s3.amazonaws.com`, never
+  `hgdownload.soe.ucsc.edu`.** The bucket is UCSC's own copy of its download
+  server, under the same paths (spelled `goldenPath`; S3 minds the case) and
+  refreshed monthly. hgdownload stops answering a machine for hours after a burst,
+  and a figure sweep is one: it blocked ada and lambda in December 2026. If it
+  refuses a machine, do not go on from another. `scripts/check-ucsc-mirror.ts`
+  fails on a new hgdownload url, and asks the bucket daily whether it still serves
+  what we name.
 - **A rebuilt UCSC aggregate index (`jbrowse.org/ucsc/<asm>/trix/`) ships only
   once FANCS and BRCA search clean.** The CLI indexes each GFF3 value on the
   feature that owns it (hg38 FANCS 369 records to 2); a build from a CLI older

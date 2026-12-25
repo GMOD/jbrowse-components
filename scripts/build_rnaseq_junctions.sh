@@ -31,7 +31,7 @@ OUTDIR="${1:-rnaseq_junctions}"
 # this library does; the ACTB junctions come out on the minus strand, ACTB's
 STRAND="${STRAND:-FR}"
 BAM_URL=https://s3.amazonaws.com/jbrowse.org/genomes/hg19/paired_end_rnaseq/Pairend_StrandSpecific_51mer_Human_hg19.bam
-UCSC=https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips
+UCSC=https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips
 
 mkdir -p "$OUTDIR"
 cd "$OUTDIR"

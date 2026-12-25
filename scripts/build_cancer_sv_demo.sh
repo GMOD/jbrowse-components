@@ -173,12 +173,8 @@ if [ ! -f "$DEMO/K562.10x-large-sv.vcf.gz.csi" ]; then
   [ -f "$K562_10X_SV.vcf.gz" ] ||
     fetch "https://www.encodeproject.org/files/$K562_10X_SV/@@download/$K562_10X_SV.vcf.gz" \
       "$K562_10X_SV.vcf.gz" -fL
-  # hgdownload.soe is the canonical host; the euro mirror keeps the same chain
-  # under /gbdb and is the fallback when the US host is unreachable.
   [ -f hg19ToHg38.over.chain.gz ] ||
-    fetch "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz" \
-      hg19ToHg38.over.chain.gz -fsSL ||
-    fetch "https://hgdownload-euro.soe.ucsc.edu/gbdb/hg19/liftOver/hg19ToHg38.over.chain.gz" \
+    fetch "https://genome-browser.s3.amazonaws.com/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz" \
       hg19ToHg38.over.chain.gz -fsSL
   if [ ! -x ./liftOver ]; then
     case "$(uname -s)-$(uname -m)" in
@@ -187,8 +183,7 @@ if [ ! -f "$DEMO/K562.10x-large-sv.vcf.gz.csi" ]; then
       Darwin-arm64) UCSC_OS=macOSX.arm64 ;;
       *) echo "no UCSC liftOver build for $(uname -s) $(uname -m)" >&2; exit 1 ;;
     esac
-    fetch "https://hgdownload.soe.ucsc.edu/admin/exe/$UCSC_OS/liftOver" liftOver -fsSL ||
-      fetch "https://hgdownload-euro.soe.ucsc.edu/admin/exe/$UCSC_OS/liftOver" liftOver -fsSL
+    fetch "https://genome-browser.s3.amazonaws.com/admin/exe/$UCSC_OS/liftOver" liftOver -fsSL
     chmod +x liftOver
   fi
   python3 "$HERE/lift_bnd_vcf.py" "$K562_10X_SV.vcf.gz" hg19ToHg38.over.chain.gz \

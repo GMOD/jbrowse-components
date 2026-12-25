@@ -333,7 +333,7 @@ reviewed protein record:
   "assemblyNames": ["hg38"],
   "adapter": {
     "type": "BigBedAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipDomain.bb",
+    "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipDomain.bb",
     "disableGeneHeuristic": true
   },
   "displayDefaults": {

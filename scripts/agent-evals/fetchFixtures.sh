@@ -19,7 +19,7 @@ curl -sfo sakai.fna.gz $ncbi/000/008/865/GCF_000008865.2_ASM886v2/GCF_000008865.
   { gzip -dc 2>/dev/null || true; } | awk 'NR <= 1200000; NR == 1200000 { exit }' | gzip >reads.fastq.gz
 
 # NA12878 1000 Genomes high-coverage CRAM, sliced around BRCA1
-curl -sf https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr17.fa.gz | gzip -dc >"$tmp/chr17.fa"
+curl -sf https://genome-browser.s3.amazonaws.com/goldenPath/hg38/chromosomes/chr17.fa.gz | gzip -dc >"$tmp/chr17.fa"
 samtools faidx "$tmp/chr17.fa"
 samtools view -T "$tmp/chr17.fa" -b -o na12878_brca1.bam \
   https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram chr17:43030000-43130000
@@ -27,7 +27,7 @@ samtools index na12878_brca1.bam
 rm -f NA12878.final.cram.crai
 
 # ENCODE H3K27ac fold change over control, sliced to the beta-globin locus
-curl -sfo hg38.chrom.sizes https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+curl -sfo hg38.chrom.sizes https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes
 encode=https://encode-public.s3.amazonaws.com
 for pair in \
   "k562 $encode/2022/06/14/f774d0cc-aa31-4a00-8dd1-c153c9459962/ENCFF289IVJ.bigWig" \

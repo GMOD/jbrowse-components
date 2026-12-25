@@ -82,7 +82,7 @@ n=${#CHROMS[@]}
 if [ ! -s hg38.chrom.sizes ]; then
   echo "fetching hg38.chrom.sizes"
   curl -sL --max-time 120 \
-    https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes \
+    https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes \
     -o hg38.chrom.sizes.all
   # emitted in CHROMS order, since `pre` bins against this list
   : > hg38.chrom.sizes

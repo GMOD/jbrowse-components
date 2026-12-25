@@ -166,7 +166,7 @@ Copy the hub's `assemblies` entry into your own config, and make three changes:
     "trackId": "GCF_028858775.2-ReferenceSequenceTrack",
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit",
+      "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit",
       "chromSizes": "https://jbrowse.org/hubs/genark/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.chrom.sizes.txt"
     }
   },
@@ -206,7 +206,7 @@ hub's NCBI RefSeq track:
   "assemblyNames": ["GCF_028858775.2"],
   "adapter": {
     "type": "BigBedAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb",
+    "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb",
     "aggregateField": "name2"
   }
 }

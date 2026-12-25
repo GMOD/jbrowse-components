@@ -97,7 +97,7 @@ target genome first and the query second. `assemblyNames` lists the query first:
   "assemblyNames": ["panTro6", "hg38"],
   "adapter": {
     "type": "ChainAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToPanTro6.over.chain.gz",
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/liftOver/hg38ToPanTro6.over.chain.gz",
     "queryAssembly": "panTro6",
     "targetAssembly": "hg38"
   }

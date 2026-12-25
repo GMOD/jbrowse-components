@@ -31,7 +31,7 @@
 #
 # Needs: htslib (tabix), curl, awk, sort, and UCSC's bigWigToBedGraph
 # (https://hgdownload.soe.ucsc.edu/admin/exe/, one binary, no install):
-#   curl -fO https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigWigToBedGraph
+#   curl -fO https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bigWigToBedGraph
 #   chmod +x bigWigToBedGraph && sudo mv bigWigToBedGraph /usr/local/bin/
 #
 # Usage:

@@ -21,7 +21,7 @@
             "organism": "Prin_Dsim_3.1 Oct. 2021",
             "defaultPos": "NC_052523.2:9383195-9393195",
             "scientificName": "Drosophila simulans",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/html/GCF_016746395.2_Prin_Dsim_3.1.description.html\">html/GCF_016746395.2_Prin_Dsim_3.1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/html/GCF_016746395.2_Prin_Dsim_3.1.description.html\">html/GCF_016746395.2_Prin_Dsim_3.1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/016/746/395/GCF_016746395.2",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/016/746/395/GCF_016746395.2",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/016/746/395/GCF_016746395.2",
@@ -31,15 +31,15 @@
         "trackId": "GCF_016746395.2-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.chromAlias.txt"
         }
       }
     },
@@ -63,7 +63,7 @@
             "organism": "ASM438214v1 Apr. 2019",
             "defaultPos": "NC_046670.1:9624287-9634287",
             "scientificName": "Drosophila mauritiana",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/html/GCF_004382145.1_ASM438214v1.description.html\">html/GCF_004382145.1_ASM438214v1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/html/GCF_004382145.1_ASM438214v1.description.html\">html/GCF_004382145.1_ASM438214v1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/004/382/145/GCF_004382145.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/004/382/145/GCF_004382145.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/004/382/145/GCF_004382145.1",
@@ -73,15 +73,15 @@
         "trackId": "GCF_004382145.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -145,7 +145,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/bbi/GCF_016746395.2_Prin_Dsim_3.1.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/bbi/GCF_016746395.2_Prin_Dsim_3.1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "displays": [
@@ -187,7 +187,7 @@
       "type": "FeatureTrack",
       "adapter": {
         "type": "BigBedAdapter",
-        "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/bbi/GCF_004382145.1_ASM438214v1.ncbiRefSeq.bb",
+        "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/bbi/GCF_004382145.1_ASM438214v1.ncbiRefSeq.bb",
         "aggregateField": "name2"
       },
       "displays": [

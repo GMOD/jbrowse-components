@@ -105,14 +105,14 @@ const TrackSelector = observer(function TrackSelector() {
         trackId: 'hg38_gnomad_genome_coverage',
         name: 'gnomAD genome coverage',
         category: ['Signal'],
-        uri: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw',
+        uri: 'https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw',
         displayDefaults: { height: 80 },
       },
       {
         trackId: 'hg38_gnomad_exome_coverage',
         name: 'gnomAD exome coverage',
         category: ['Signal'],
-        uri: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.mean.bw',
+        uri: 'https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.mean.bw',
         displayDefaults: { height: 80 },
       },
       {

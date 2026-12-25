@@ -45,7 +45,7 @@ cd "$OUT"
 mkdir -p chroms pieces lift
 THREADS="${THREADS:-8}"
 REF=MicroTom
-GENARK=https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1
+GENARK=https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1
 
 # the genes the loci are about, under the names the papers use; RefSeq's id
 # stays in refseq_gene. STM3's is inferred: the SOC1-like MADS-box gene beside

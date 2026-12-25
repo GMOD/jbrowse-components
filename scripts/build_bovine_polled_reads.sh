@@ -112,7 +112,7 @@ cd "$OUT"
 WINDOW=chr1:2380001-2760000
 # about 1 Mb either side of the locus, for the haplotypes
 WIDE=chr1:1570001-3570000
-UCSC=https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.fa.gz
+UCSC=https://genome-browser.s3.amazonaws.com/goldenPath/bosTau9/bigZips/bosTau9.fa.gz
 ENA_RUNS="https://www.ebi.ac.uk/ena/portal/api/filereport?result=read_run&format=tsv&limit=0&fields=run_accession,sample_alias,sample_title,submitted_ftp,submitted_format"
 SHORT_PROJECTS="PRJEB18113 PRJEB83441"
 SNP50=https://support.illumina.com/content/dam/illumina-support/documents/downloads/productfiles/bovinesnp50/v3/bovinesnp50-v3-a2-manifest-file-csv.zip

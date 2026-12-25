@@ -31,7 +31,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/hg38/hg38.chrom.sizes"
         }
       },
@@ -81,7 +81,7 @@
         },
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.2bit",
           "chromSizes": "https://jbrowse.org/ucsc/mm39/mm39.chrom.sizes"
         }
       },

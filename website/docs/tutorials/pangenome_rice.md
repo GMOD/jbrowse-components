@@ -113,7 +113,7 @@ your own scan or panel, each grain-width step gives the file format it reads.
 
 | What it is                                                                                    | File                                                                                                                                      |
 | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| AGIS-1.0, as 2bit                                                                             | [GCF_034140825.1.2bit](https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit)                         |
+| AGIS-1.0, as 2bit                                                                             | [GCF_034140825.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit)                 |
 | The graph, as rGFA                                                                            | [rice-agis1-minigraph.rgfa.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.rgfa.gz)                                     |
 | Each assembly's walk through the graph, filed by its place on AGIS-1.0                        | [rice-agis1-minigraph.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz)             |
 | Bubbles, where the assemblies' paths split and rejoin                                         | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                       |
@@ -632,15 +632,15 @@ names, `chr1` to `chr12`. `refNameColumnHeaderName` makes the view show `chr1`:
     "trackId": "GCF_034140825.1-ReferenceSequenceTrack",
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit",
-      "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chrom.sizes.txt"
+      "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit",
+      "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chrom.sizes.txt"
     }
   },
   "refNameAliases": {
     "adapter": {
       "type": "RefNameAliasAdapter",
       "refNameColumnHeaderName": "ucsc",
-      "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chromAlias.txt"
+      "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.chromAlias.txt"
     }
   }
 }
@@ -654,7 +654,7 @@ names, `chr1` to `chr12`. `refNameColumnHeaderName` makes the view show `chr1`:
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "BigBedAdapter",
-    "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb",
+    "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb",
     "aggregateField": "name2"
   }
 }

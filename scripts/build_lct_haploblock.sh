@@ -8,7 +8,7 @@
 # ld/lct_haploblock figure from there: 300 haplotype rows, 50 per population,
 # dendrogram positioned. Re-running this script reproduces that file, so it is
 # for re-deriving or re-cutting rather than for the upload. Capturing the figure
-# needs the UCSC hg38 hub (hgdownload.soe.ucsc.edu) reachable, as both LCT
+# needs the UCSC hg38 hub (jbrowse.org/ucsc/hg38) reachable, as both LCT
 # figures in website/scripts/specs/ld.ts do.
 #
 # WHY A SUBSAMPLE EXISTS AT ALL. The figure was first attempted against the

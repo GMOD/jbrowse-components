@@ -1092,7 +1092,7 @@ const HOSTED_SOLUTIONS: Record<string, string> = {
     'hg38-ncbiRefSeq',
     'hg38-dbSnp155Common',
   ]).replace('return ', 'await ')}
-    const { trackId } = await jb.addTrack({ location: 'https://hgdownload.soe.ucsc.edu/gbdb/hg38/jaspar/JASPAR2026.bb', name: 'JASPAR 2026 TFBS', assembly: 'hg38' })
+    const { trackId } = await jb.addTrack({ location: 'https://genome-browser.s3.amazonaws.com/gbdb/hg38/jaspar/JASPAR2026.bb', name: 'JASPAR 2026 TFBS', assembly: 'hg38' })
     await jb.session.views[0].launchTrack(trackId, { settings: { forceLoad: true } })
     return jb.waitReady(180000)`,
   'hs-phylop-scale': `${lgv(BRCA1_LOC, ['hg38-ncbiRefSeq', 'hg38-phyloP100way']).replace('return ', 'await ')}

@@ -7,7 +7,7 @@
         "trackId": "UU_Cfam_GSD_1.0-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/gbdb/canFam4/canFam4.2bit",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/canFam4/canFam4.2bit",
           "chromSizesLocation": {
             "uri": "UU_Cfam_GSD_1.0.chrom.sizes"
           }

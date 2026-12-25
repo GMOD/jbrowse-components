@@ -50,7 +50,7 @@ export const jbrowseImgSpecs: CliSpec[] = [
     '--bigbed',
     'https://jbrowse.org/genomes/hg19/clinGen/clinGenGeneDisease.bb',
     '--bigwig',
-    'https://hgdownload.soe.ucsc.edu/goldenpath/hg19/phyloP100way/hg19.100way.phyloP100way.bw',
+    'https://genome-browser.s3.amazonaws.com/goldenPath/hg19/phyloP100way/hg19.100way.phyloP100way.bw',
     '--cram',
     'https://s3.amazonaws.com/jbrowse.org/genomes/hg19/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.cram',
     'junctions.show=false',
@@ -387,7 +387,7 @@ export const jbrowseImgSpecs: CliSpec[] = [
   cliSpec('remote_files', [
     'https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz',
     'aliases:https://jbrowse.org/genomes/hg19/hg19_aliases.txt',
-    'https://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/clinvar/clinvarMain.bb',
+    'https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/clinvar/clinvarMain.bb',
     'https://jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz',
     'https://jbrowse.org/genomes/hg19/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.bam.regions.bw',
     '--loc',

@@ -16,7 +16,7 @@
       "adapter": {
         "type": "HicAdapter",
         "hicLocation": {
-          "uri": "https://hgdownload.gi.ucsc.edu/gbdb/hg19/bbi/hic/GSE63525_HMEC_combined.hic",
+          "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg19/bbi/hic/GSE63525_HMEC_combined.hic",
           "locationType": "UriLocation"
         }
       }

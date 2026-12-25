@@ -34,7 +34,7 @@ mkdir -p "$OUT"
 cd "$OUT"
 
 [ -s ce11.fa.fai ] || {
-  curl -sS https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz | gzip -dc >ce11.fa
+  curl -sS https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.fa.gz | gzip -dc >ce11.fa
   samtools faidx ce11.fa
 }
 

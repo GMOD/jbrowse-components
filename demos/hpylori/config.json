@@ -19,7 +19,7 @@
             "organism": "ASM30779v1 Oct. 2012",
             "defaultPos": "NC_018939.1:555964-565964",
             "scientificName": "Helicobacter pylori 26695",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/html/GCF_000307795.1_ASM30779v1.description.html\">html/GCF_000307795.1_ASM30779v1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/307/795/GCF_000307795.1/html/GCF_000307795.1_ASM30779v1.description.html\">html/GCF_000307795.1_ASM30779v1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/307/795/GCF_000307795.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/307/795/GCF_000307795.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/307/795/GCF_000307795.1"
@@ -28,15 +28,15 @@
         "trackId": "GCF_000307795.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/307/795/GCF_000307795.1/GCF_000307795.1.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -64,7 +64,7 @@
             "organism": "ASM2599845v1 Oct. 2022",
             "defaultPos": "NZ_AP026446.1:565533-575533",
             "scientificName": "Helicobacter pylori",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/025/998/455/GCF_025998455.1/html/GCF_025998455.1_ASM2599845v1.description.html\">html/GCF_025998455.1_ASM2599845v1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/025/998/455/GCF_025998455.1/html/GCF_025998455.1_ASM2599845v1.description.html\">html/GCF_025998455.1_ASM2599845v1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/025/998/455/GCF_025998455.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/025/998/455/GCF_025998455.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/025/998/455/GCF_025998455.1"
@@ -73,15 +73,15 @@
         "trackId": "GCF_025998455.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/025/998/455/GCF_025998455.1/GCF_025998455.1.chromAlias.txt"
         }
       },
       "geneticCodes": {
@@ -109,7 +109,7 @@
             "organism": "ASM98269v1 Apr. 2015",
             "defaultPos": "NZ_CP011330.1:566122-576122",
             "scientificName": "Helicobacter pylori J99",
-            "htmlPath": "<a href=\"https://hgdownload.soe.ucsc.edu/hubs/GCF/000/982/695/GCF_000982695.1/html/GCF_000982695.1_ASM98269v1.description.html\">html/GCF_000982695.1_ASM98269v1.description.html</a>",
+            "htmlPath": "<a href=\"https://genome-browser.s3.amazonaws.com/hubs/GCF/000/982/695/GCF_000982695.1/html/GCF_000982695.1_ASM98269v1.description.html\">html/GCF_000982695.1_ASM98269v1.description.html</a>",
             "blat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/982/695/GCF_000982695.1",
             "transBlat": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/982/695/GCF_000982695.1",
             "isPcr": "dynablat-01.soe.ucsc.edu 4040 dynamic GCF/000/982/695/GCF_000982695.1"
@@ -118,15 +118,15 @@
         "trackId": "GCF_000982695.1-ReferenceSequenceTrack",
         "adapter": {
           "type": "TwoBitAdapter",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.2bit",
-          "chromSizes": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.chrom.sizes.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.2bit",
+          "chromSizes": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.chrom.sizes.txt"
         }
       },
       "refNameAliases": {
         "adapter": {
           "type": "RefNameAliasAdapter",
           "refNameColumnHeaderName": "ucsc",
-          "uri": "https://hgdownload.soe.ucsc.edu/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.chromAlias.txt"
+          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/000/982/695/GCF_000982695.1/GCF_000982695.1.chromAlias.txt"
         }
       },
       "geneticCodes": {

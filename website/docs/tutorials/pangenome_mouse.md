@@ -155,13 +155,13 @@ curl -f "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id
 The other inputs, with each genome unpacked by `gunzip`:
 
 - `mm39.fa`, from
-  [UCSC](https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz)
+  [UCSC](https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.fa.gz)
   (871 MB)
 - `genes.gff3.gz`, the mm39 genes under [The data](#the-data), renamed
 - `C57BL_6NJ.fa` and `CAST_EiJ.fa`, two of the strains, from UCSC's copies of
-  [GCA_921999865.2](https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz)
+  [GCA_921999865.2](https://genome-browser.s3.amazonaws.com/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz)
   (820 MB) and
-  [GCA_921999005.2](https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz)
+  [GCA_921999005.2](https://genome-browser.s3.amazonaws.com/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz)
   (817 MB)
 
 <!-- from: scripts/build_species_gene_rows.sh -->

@@ -57,7 +57,7 @@ while read -r strain acc _; do
   [ -s "hubs/$acc.config.json" ] ||
     curl -fsS -o "hubs/$acc.config.json" "https://jbrowse.org/hubs/genark/$path/config.json"
   [ -s "hpylori_$strain.fa.gz" ] ||
-    curl -fsS -o "hpylori_$strain.fa.gz" "https://hgdownload.soe.ucsc.edu/hubs/$path/$acc.fa.gz"
+    curl -fsS -o "hpylori_$strain.fa.gz" "https://genome-browser.s3.amazonaws.com/hubs/$path/$acc.fa.gz"
 done < strains.tsv
 
 # ── Pairwise whole-genome alignments: the two adjacent stacked pairs + 26695/J99 ─

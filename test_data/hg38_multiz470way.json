@@ -34,21 +34,21 @@
       "adapter": {
         "type": "BigMafAdapter",
         "bigBedLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
         },
         "treeLocation": {
-          "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/hg38.470way.nh"
+          "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/hg38.470way.nh"
         },
         "summaryAdapter": {
           "type": "BigBedAdapter",
           "bigBedLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470waySummary.bb"
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470waySummary.bb"
           }
         },
         "framesAdapter": {
           "type": "BigBedAdapter",
           "bigBedLocation": {
-            "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470wayFrames.bb"
+            "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470wayFrames.bb"
           }
         }
       }

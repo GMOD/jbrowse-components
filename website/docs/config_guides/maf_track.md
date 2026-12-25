@@ -19,7 +19,7 @@ ordered by its tree:
   "adapter": {
     "type": "MafTabixAdapter",
     "uri": "https://jbrowse.org/demos/ce/ce11.26way.bed.gz",
-    "tree": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/multiz26way/ce11.26way.nh"
+    "tree": "https://genome-browser.s3.amazonaws.com/goldenPath/ce11/multiz26way/ce11.26way.nh"
   }
 }
 ```
@@ -155,7 +155,7 @@ reference: `rows.hidden` naming it drops it from the coverage, where
   "adapter": {
     "type": "MafTabixAdapter",
     "uri": "https://jbrowse.org/demos/ce/ce11.26way.bed.gz",
-    "tree": "https://hgdownload.soe.ucsc.edu/goldenPath/ce11/multiz26way/ce11.26way.nh",
+    "tree": "https://genome-browser.s3.amazonaws.com/goldenPath/ce11/multiz26way/ce11.26way.nh",
     "samplesTsvLocation": { "uri": "ce11.26way.species.tsv" }
   },
   "displayDefaults": {
@@ -369,18 +369,18 @@ and frames (codon) files from the same download directory:
   "adapter": {
     "type": "BigMafAdapter",
     "bigBedLocation": {
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
     },
     "summaryAdapter": {
       "type": "BigBedAdapter",
       "bigBedLocation": {
-        "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470waySummary.bb"
+        "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470waySummary.bb"
       }
     },
     "framesAdapter": {
       "type": "BigBedAdapter",
       "bigBedLocation": {
-        "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470wayFrames.bb"
+        "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/hg38/multiz470way/multiz470wayFrames.bb"
       }
     }
   }

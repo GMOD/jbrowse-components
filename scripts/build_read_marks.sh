@@ -43,7 +43,7 @@ abspath() { case "$1" in /*) printf '%s\n' "$1" ;; *) printf '%s\n' "$PWD/$1" ;;
 CHROM="${CHROM:-chr20}"
 KG=https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage
 CRAM_URL="$KG/data/ERR3239334/NA12878.final.cram"
-UCSC=https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips
+UCSC=https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips
 
 if [ $# -ge 2 ]; then
   READS=$(abspath "$1")

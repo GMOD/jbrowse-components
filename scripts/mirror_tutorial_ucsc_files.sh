@@ -11,7 +11,7 @@
 # Usage:    bash scripts/mirror_tutorial_ucsc_files.sh [workdir]
 set -euo pipefail
 
-ucsc=https://hgdownload.soe.ucsc.edu
+ucsc=https://genome-browser.s3.amazonaws.com
 tair10=$ucsc/hubs/GCF/000/001/735/GCF_000001735.4/bbi/GCF_000001735.4_TAIR10.1
 # md5, source URL, path under jbrowse.org/demos/
 files=(

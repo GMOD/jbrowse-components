@@ -41,7 +41,7 @@ conda install -c bioconda -c conda-forge samtools bcftools htslib minimap2 \
   ucsc-twobittofa
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
-  https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/twoBitToFa
+  https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/twoBitToFa
 chmod +x ~/.local/bin/twoBitToFa
 ```
 
@@ -69,7 +69,7 @@ way.
 | The Dog10K Consortium's Manta callset, 1.08 GB, with the _FGF4_ intron records                      | [SV-genotype-v2.merge.agg_only.08032022.vcf.gz](https://kiddlabshare.med.umich.edu/dog10K/Manta-SV_2022-03-28/SV-genotype-v2.merge.agg_only.08032022.vcf.gz)    |
 | The sample table, with each animal's breed and category                                             | [dog10K-alignment-sample-table.2022-02-23-v7.txt](https://kiddlabshare.med.umich.edu/dog10K/sample-information/dog10K-alignment-sample-table.2022-02-23-v7.txt) |
 | OMIA's database dump, with its Collie eye anomaly record                                            | [omia.sql.gz](https://omia.org/static/omia.sql.gz)                                                                                                              |
-| The canFam3-to-canFam4 chain that lifts OMIA's coordinates                                          | [canFam3ToCanFam4.over.chain.gz](https://hgdownload.soe.ucsc.edu/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz)                                    |
+| The canFam3-to-canFam4 chain that lifts OMIA's coordinates                                          | [canFam3ToCanFam4.over.chain.gz](https://genome-browser.s3.amazonaws.com/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz)                            |
 | The gene annotation from [genomes.jbrowse.org's canFam4](https://genomes.jbrowse.org/ucsc/canFam4/) | [ncbiRefSeq.gff.gz](https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz)                                                                                         |
 | The CFA18 retrocopy, MF040222, from GenBank                                                         | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040222&rettype=fasta&retmode=text)                                      |
 | The CFA12 retrocopy, MF040221, from GenBank                                                         | [efetch.fcgi](https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=MF040221&rettype=fasta&retmode=text)                                      |
@@ -89,11 +89,11 @@ accessions:
   "sequence": {
     "adapter": {
       "type": "TwoBitAdapter",
-      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit"
+      "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit"
     }
   },
   "refNameAliases": {
-    "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.chromAlias.txt"
+    "uri": "https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.chromAlias.txt"
   }
 }
 ```
@@ -234,7 +234,7 @@ build script lifts it to canFam4:
 ```bash
 # liftOver is UCSC's binary, which the build script downloads; canFam3.bed
 # holds OMIA's CanFam3.1 records, which the script writes from omia.sql.gz
-curl -fO https://hgdownload.soe.ucsc.edu/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz
+curl -fO https://genome-browser.s3.amazonaws.com/goldenPath/canFam3/liftOver/canFam3ToCanFam4.over.chain.gz
 ./liftOver canFam3.bed canFam3ToCanFam4.over.chain.gz lifted.bed unmapped.bed
 grep -vc "^#" unmapped.bed   # records the chain could not place
 ```

@@ -81,7 +81,7 @@ check_encode_peaks() {
 
 check_signal() {
   dex_chip sample.bam
-  curl -fsSO https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+  curl -fsSO https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes
   run_fence 'bedtools genomecov -ibam'
   bigWigToBedGraph sample.bw mine
   bigWigToBedGraph "$DEMO/gr_dex.chr17.bw" published

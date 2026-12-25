@@ -41,17 +41,17 @@ counts:
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                  | File                                                                                                                                  |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Umap k100 multi-read mappability                            | [k100.Umap.MultiTrackMappability.bw](https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw) |
-| gnomAD v3 mean genome coverage                              | [gnomad.coverage.mean.bw](https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw)                |
-| GIAB's low-mappability and segmental-duplication regions    | [alllowmapandsegdupregions.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/GIAB/alllowmapandsegdupregions.bb)               |
-| ENCODE's blacklist                                          | [encBlacklist.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb)                                              |
-| The GRC's exclusion list                                    | [grcExclusions.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/grcExclusions.bb)                                            |
-| UCSC's problematic-regions comments                         | [comments.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/comments.bb)                                                      |
-| The DGV merged CNV catalogue                                | [dgvMerged.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/dgv/dgvMerged.bb)                                                            |
-| The 1000 Genomes ONT long-read SV callset                   | [1kgOnt.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/lrSv/1kgOnt.bb)                                                                 |
-| NA12878 at 30x, GRCh38, the read track added to the session | [NA12878.final.cram](https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram)                |
+| What it is                                                  | File                                                                                                                                          |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Umap k100 multi-read mappability                            | [k100.Umap.MultiTrackMappability.bw](https://genome-browser.s3.amazonaws.com/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw) |
+| gnomAD v3 mean genome coverage                              | [gnomad.coverage.mean.bw](https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw)                |
+| GIAB's low-mappability and segmental-duplication regions    | [alllowmapandsegdupregions.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/GIAB/alllowmapandsegdupregions.bb)               |
+| ENCODE's blacklist                                          | [encBlacklist.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/encBlacklist.bb)                                              |
+| The GRC's exclusion list                                    | [grcExclusions.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/grcExclusions.bb)                                            |
+| UCSC's problematic-regions comments                         | [comments.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/comments.bb)                                                      |
+| The DGV merged CNV catalogue                                | [dgvMerged.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/dgv/dgvMerged.bb)                                                            |
+| The 1000 Genomes ONT long-read SV callset                   | [1kgOnt.bb](https://genome-browser.s3.amazonaws.com/gbdb/hg38/lrSv/1kgOnt.bb)                                                                 |
+| NA12878 at 30x, GRCh38, the read track added to the session | [NA12878.final.cram](https://s3.amazonaws.com/1000genomes/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram)                        |
 
 </details>
 
@@ -97,7 +97,7 @@ Read this track zoomed in: across 2.5 Mb the minimum is 0 everywhere.
 {
   "trackId": "hg38-umap100Quantitative",
   "name": "Multi-read mappability - Umap M100",
-  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw",
+  "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "mark": { "extent": "none" },
@@ -115,7 +115,7 @@ Read this track zoomed in: across 2.5 Mb the minimum is 0 everywhere.
 {
   "trackId": "hg38-lrSv1kgOnt",
   "name": "Long-read SVs - 1KG Vienna ONT SVs",
-  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/lrSv/1kgOnt.bb",
+  "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/lrSv/1kgOnt.bb",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "encoding": {
@@ -178,7 +178,7 @@ would otherwise fill in the low-coverage block at this zoom:
 {
   "trackId": "hg38-gnomad3MeanCoverage",
   "name": "gnomAD v3 Genome Coverage - Mean Coverage",
-  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw",
+  "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw",
   "assemblyNames": ["hg38"],
   "displayDefaults": {
     "mark": { "extent": "none" },
@@ -193,7 +193,7 @@ GIAB's flagged regions:
 {
   "trackId": "hg38-alllowmapandsegdupregions",
   "name": "GIAB Problematic Regions - LowMap+SegDup",
-  "uri": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/GIAB/alllowmapandsegdupregions.bb",
+  "uri": "https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/GIAB/alllowmapandsegdupregions.bb",
   "assemblyNames": ["hg38"]
 }
 ```
@@ -323,7 +323,7 @@ by URL:
 ```bash
 # positions with no unique 100-mer are absent from the file
 bigWigToBedGraph -chrom=chr5 -start=70924940 -end=70953012 \
-  https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw smn1.bg &&
+  https://genome-browser.s3.amazonaws.com/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw smn1.bg &&
   awk -v s=70924940 -v e=70953012 \
     '{cov += $3 - $2} END {printf "%.1f%% has a value\n", 100 * cov / (e - s)}' smn1.bg
 ```

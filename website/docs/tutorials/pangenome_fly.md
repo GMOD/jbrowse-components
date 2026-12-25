@@ -51,7 +51,7 @@ The last three files are for [Draw your own assemblies](#your-own-assemblies):
 | What it is                                     | File                                                                                                                                                                          |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The 29 assemblies and their GenBank accessions | [README.txt](https://jbrowse.org/demos/fly_pangenome/README.txt)                                                                                                              |
-| The dm6 genome                                 | [dm6.fa.gz](https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz)                                                                                                 |
+| The dm6 genome                                 | [dm6.fa.gz](https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.fa.gz)                                                                                         |
 | The genes NCBI annotates on dm6                | [ncbiRefSeq.gff.gz](https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz)                                                                                                           |
 | Founder B4's assembly                          | [GCA_003402005.1_ASM340200v1_genomic.fna.gz](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/402/005/GCA_003402005.1_ASM340200v1/GCA_003402005.1_ASM340200v1_genomic.fna.gz) |
 
@@ -150,7 +150,7 @@ curl -fO https://raw.githubusercontent.com/GMOD/jbrowse-components/main/scripts/
 To try it on dm6 and founder B4, download about 90 MB:
 
 ```bash
-curl -f https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz | gunzip > dm6.fa
+curl -f https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.fa.gz | gunzip > dm6.fa
 curl -f -o genes.gff3.gz https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz
 curl -f https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/402/005/GCA_003402005.1_ASM340200v1/GCA_003402005.1_ASM340200v1_genomic.fna.gz | gunzip > B4.fa
 ```
