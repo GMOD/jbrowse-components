@@ -87,7 +87,7 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
         ...(canResolveBlock(feature)
           ? [
               {
-                label: 'Center view on its block',
+                label: 'Center view on its synteny block',
                 helpText:
                   'The run of alignments in the same order on both genomes that this one belongs to, such as a whole inversion.',
                 subMenu: BLOCK_PARTS.map(({ part, label }) => ({

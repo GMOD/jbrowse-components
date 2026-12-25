@@ -21,6 +21,18 @@ never a replacement. The zoom tiering (`lodTier`) already selects it.
   SyRI-style classification.
 - A/B against raw alignments on grape/peach and hs1/mm39.
 
+One ribbon's block is already found on a click (`collinearRun.ts`, "Center view
+on its synteny block"), from the whole contig and with no file change. Measured
+2026-12-25 for the tier:
+
+- Peach against grape, 100 to 300 kb gaps: 347 to 239 blocks of 5 or more
+  alignments, 99% on an MCScan block. Drawn alone they hid 9,319 of 16,192
+  alignments, 2,281 of them on an MCScan block, and Colin found the picture too
+  sparse. So a tier emphasizes ribbons and never stands in for them.
+- hs1 against mm39 liftOver chains are blocks already and gain nothing.
+- Join through every neighbour in reach. Nearest-first gave different blocks
+  from each genome.
+
 Tools: SyRI and plotsr are same-species, so nothing cross-species rests on them.
 ntSynt is the cross-species reference but takes FASTA, replacing minimap2; its
 importer is [an-ntsynt-blocks-adapter](an-ntsynt-blocks-adapter.md), and

@@ -134,6 +134,8 @@ panel. It suits two haplotypes, or two assemblies of the same genome.
 - **Click** a ribbon to outline it and open its details.
 - **Right-click** a ribbon for:
   - **Center view on this feature**, which moves both panels to it
+  - **Center view on its synteny block**, for a rearrangement drawn as many
+    ribbons ([below](#synteny-blocks))
   - **Move top panel to the matching region** or **Move bottom panel to the
     matching region**, which keep one panel still. They need a CIGAR, so a PAF
     made without `minimap2 -c`, a MashMap file or an MCScan file lacks them;
@@ -143,6 +145,16 @@ panel. It suits two haplotypes, or two assemblies of the same genome.
 
 A synteny track opened as a track inside one panel offers **Move other panel to
 the matching region**.
+
+### Synteny blocks
+
+A block is the run of alignments, in the same order on both genomes, that a
+ribbon belongs to, such as a whole inversion. The menu's **Whole block** shows
+all of it. **Left end** and **Right end** open both panels on that breakpoint.
+
+A message gives the number of alignments and the largest gap allowed between
+them. An MCScan `.anchors` file states its own blocks, and other gene-pair files
+lack the item.
 
 ## Coloring the ribbons
 
