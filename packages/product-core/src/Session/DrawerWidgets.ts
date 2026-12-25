@@ -57,12 +57,6 @@ function clampDrawerWidth(width: number, availableWidth: number) {
   return Math.max(minDrawerWidth, Math.min(Math.round(width), max))
 }
 
-// the part of a session snapshot `restoreWidgets` reads, each absent when empty
-interface DrawerSnapshot {
-  widgets?: Record<string, unknown>
-  activeWidgets?: Record<string, unknown>
-}
-
 // what `editConfiguration` calls on the config plugin's editor widget
 interface ConfigurationEditor extends Widget {
   setTrackId(trackId: string): void
@@ -296,8 +290,13 @@ export function DrawerWidgetSessionMixin(pluginManager: PluginManager) {
          * brings back empties, and it keeps the order of the widgets already
          * open, the last of which is the one showing.
          */
-        restoreWidgets(snapshot: DrawerSnapshot) {
-          const { widgets = {}, activeWidgets = {} } = snapshot
+        restoreWidgets({
+          widgets = {},
+          activeWidgets = {},
+        }: {
+          widgets?: Record<string, unknown>
+          activeWidgets?: Record<string, unknown>
+        }) {
           applySnapshot(self.widgets, widgets)
           const open = Object.keys(activeWidgets)
           if (!sameItems(open, [...self.activeWidgets.keys()])) {
