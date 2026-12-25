@@ -2337,7 +2337,7 @@ description: string
 authHeader: string = "Authorization"
 tokenType: string
 domains: list of string
-validateWithHEAD: boolean = true
+retired and ignored: validateWithHEAD
 ```
 
 ### HTTPBasicInternetAccount
@@ -2351,7 +2351,7 @@ description: string
 authHeader: string = "Authorization"
 tokenType: string = "Basic"
 domains: list of string
-validateWithHEAD: boolean = true
+retired and ignored: validateWithHEAD
 ```
 
 ## The `configuration` object

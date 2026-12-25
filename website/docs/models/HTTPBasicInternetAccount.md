@@ -32,18 +32,11 @@ From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="proper
 | --- | --- |
 | <span id="getter-showinfileselector">**showInFileSelector**</span><br><code>boolean</code> | There is nothing to pick: an HTTP Basic account matches by domain and prompts without being picked. RpcManager also mints one of these per origin on a 401, so offering them would fill the picker with a toggle per server the session happened to touch. |
 
-<details class="inherited-members" data-pagefind-ignore>
-<summary>1 inherited getter from one model</summary>
-
-From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="getter-validatewithhead">[`validateWithHEAD`](../tokenentryinternetaccount#getter-validatewithhead)</span>
-
-</details>
-
 ## Actions
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>2 inherited actions from one model</summary>
+<summary>1 inherited action from one model</summary>
 
-From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="action-gettokenfromuser">[`getTokenFromUser`](../tokenentryinternetaccount#action-gettokenfromuser)</span>, <span id="action-validatetoken">[`validateToken`](../tokenentryinternetaccount#action-validatetoken)</span>
+From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="action-gettokenfromuser">[`getTokenFromUser`](../tokenentryinternetaccount#action-gettokenfromuser)</span>
 
 </details>

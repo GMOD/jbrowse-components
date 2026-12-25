@@ -23866,14 +23866,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "validateWithHEAD": {
-          "description": "validate the token with a HEAD request before using it.",
-          "default": true,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },
@@ -23959,14 +23953,8 @@ export const configJsonSchema: Record<string, unknown> = JSON.parse(`
           }
         },
         "validateWithHEAD": {
-          "description": "validate the token with a HEAD request before using it.",
-          "default": true,
-          "if": {
-            "type": "null"
-          },
-          "else": {
-            "type": "boolean"
-          }
+          "deprecated": true,
+          "description": "Legacy key: dropped when the config loads, since nothing reads it now."
         }
       }
     },

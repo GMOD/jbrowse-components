@@ -48,7 +48,7 @@ Dotplot1DView
 LinearSyntenyViewHelper
 TimeTraveller
 
-# model members with no description (1211)
+# model members with no description (1210)
 # fix: write a sentence under the member’s #property/#volatile/#getter/#method/#action tag
 AddTrackModel.adapterHint
 AddTrackModel.altAssemblyName
@@ -1100,7 +1100,6 @@ OAuthInternetAccount.retrieveRefreshToken
 OAuthInternetAccount.scopes
 OAuthInternetAccount.storeRefreshToken
 OAuthInternetAccount.tokenEndpoint
-OAuthInternetAccount.validateToken
 ParkedColorMixin.parkedColorOf
 PluginStoreWidget.clearTagFilters
 PluginStoreWidget.filterText

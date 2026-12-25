@@ -26,20 +26,11 @@ From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="proper
 
 </details>
 
-## Getters
-
-<details class="inherited-members" data-pagefind-ignore open>
-<summary>1 inherited getter from one model</summary>
-
-From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="getter-validatewithhead">[`validateWithHEAD`](../tokenentryinternetaccount#getter-validatewithhead)</span>
-
-</details>
-
 ## Actions
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>2 inherited actions from one model</summary>
+<summary>1 inherited action from one model</summary>
 
-From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="action-gettokenfromuser">[`getTokenFromUser`](../tokenentryinternetaccount#action-gettokenfromuser)</span>, <span id="action-validatetoken">[`validateToken`](../tokenentryinternetaccount#action-validatetoken)</span>
+From [TokenEntryInternetAccount](../tokenentryinternetaccount): <span id="action-gettokenfromuser">[`getTokenFromUser`](../tokenentryinternetaccount#action-gettokenfromuser)</span>
 
 </details>

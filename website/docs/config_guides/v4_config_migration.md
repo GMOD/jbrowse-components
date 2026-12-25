@@ -224,6 +224,7 @@ a file, and fails on a key it does not know.
 |  | `scale` (session) | `encoding.y.scale.type` |
 |  | `summaryScoreMode` (session) | `encoding.y.field`, `mark.extent` |
 | `MultiLinearWiggleDisplay` | `defaultRendering` | `mark.interpolate`, `mark.type`, `rows.field` on `LinearWiggleDisplay` |
+| `ExternalTokenInternetAccount`, `HTTPBasicInternetAccount` | `validateWithHEAD` | dropped |
 | `OAuthInternetAccount` | `state` | dropped |
 | `BreakpointSplitView` | `showHeader` (session) | `header.show` |
 | `CircularView` | `disableImportForm: true` (session) | `importForm.show: false` |

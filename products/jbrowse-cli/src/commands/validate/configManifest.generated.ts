@@ -13991,11 +13991,13 @@ export const configManifest: ConfigManifest = {
         {
           "name": "domains",
           "type": "string[]"
-        },
-        {
-          "name": "validateWithHEAD",
-          "type": "boolean"
         }
+      ],
+      "legacyKeys": [
+        "validateWithHEAD"
+      ],
+      "droppedKeys": [
+        "validateWithHEAD"
       ]
     },
     "HTTPBasicInternetAccount": {
@@ -14027,11 +14029,13 @@ export const configManifest: ConfigManifest = {
         {
           "name": "domains",
           "type": "string[]"
-        },
-        {
-          "name": "validateWithHEAD",
-          "type": "boolean"
         }
+      ],
+      "legacyKeys": [
+        "validateWithHEAD"
+      ],
+      "droppedKeys": [
+        "validateWithHEAD"
       ]
     }
   },
