@@ -117,3 +117,16 @@ test("a list holding only a missing value is the catch-all, as a VCF's `.` arriv
   expect(valueText([undefined])).toBe('')
   expect(valueText([null, 'a'])).toBe('a')
 })
+
+test('a signed exponent orders by its number, and a name shaped like one as text', () => {
+  expect(
+    ['0.5', '1e-7', '0.01', '3E+2', '1e-300'].toSorted(compareGroupKeys),
+  ).toEqual(['1e-300', '1e-7', '0.01', '0.5', '3E+2'])
+  expect(['1e10', '2abc', '40'].toSorted(compareGroupKeys)).toEqual([
+    '40',
+    '1e10',
+    '2abc',
+  ])
+  expect(compareGroupKeys('1e+999', '2e+999')).toBe(-1)
+  expect(compareGroupKeys('2e+999', '1e+999')).toBe(1)
+})

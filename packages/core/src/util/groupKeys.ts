@@ -53,7 +53,9 @@ function groupKeyRank(key: string) {
   return key === '' ? 1 : key === OVERFLOW_GROUP_KEY ? 2 : 0
 }
 
-const NUMERIC = /^-?\d+(\.\d+)?$/
+// an exponent counts where it is signed, as JavaScript, R and Python write one,
+// so a name such as the PDB id 1e10 stays text
+const NUMERIC = /^-?\d+(\.\d+)?(e[-+]\d+)?$/i
 const DIGIT_RUNS = /\d+|\D+/g
 
 function compareRuns(a: string, b: string) {
@@ -96,9 +98,12 @@ export function compareGroupKeys(a: string, b: string) {
     return numA ? -1 : 1
   }
   if (numA) {
-    const diff = Number(a) - Number(b)
-    if (diff !== 0) {
-      return diff < 0 ? -1 : 1
+    // compared rather than subtracted: two exponents past the float range are
+    // both Infinity, whose difference is NaN
+    const x = Number(a)
+    const y = Number(b)
+    if (x !== y) {
+      return x < y ? -1 : 1
     }
   }
   return compareRuns(a, b)
