@@ -1,0 +1,6 @@
+##fileformat=VCFv4.4
+##contig=<ID=chrX,length=1000>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	male1	male2	phased	unphased	partial	uncalled
+chrX	100	marked	A	C,G	.	.	.	GT	/1	/0	/0|1	0/1	|0/2	|.
+chrX	200	plain	A	C,G	.	.	.	GT	1	0	0|1	0/1	0/2	.

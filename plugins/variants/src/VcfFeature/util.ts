@@ -187,6 +187,26 @@ function findSOTerm(alt: string, parser: VCF): string | undefined {
   return parser.getMetadata('ALT', id) ? 'sequence_variant' : undefined
 }
 
+/** Whether the file's GTs may open with a phase marker, as from VCF 4.4 on. */
+export function marksFirstPhase(parser: VCF) {
+  const version = /^VCFv(\d+)\.(\d+)/.exec(
+    String(parser.getMetadata('fileformat')),
+  )
+  return version !== null && +version[1]! * 1000 + +version[2]! >= 4004
+}
+
+/**
+ * Where a genotype's first allele is, past the phase VCF 4.4 lets a GT write
+ * ahead of it (`/1`, `|0/1`). Every reader takes a separator to stand between
+ * two alleles, so `VcfFeature` leaves the marker out of all it answers, and
+ * `/0|1`, whose first allele has only the other haplotype to be on, reads as
+ * `0|1`.
+ */
+export function firstAlleleAt(str: string, start: number) {
+  const c = str.charCodeAt(start)
+  return c === 47 /* / */ || c === 124 /* | */ ? start + 1 : start
+}
+
 export function getMinimalDesc(ref: string, alt: string) {
   if (isSymbolic(alt) || (ref.length === 1 && alt.length === 1)) {
     return alt

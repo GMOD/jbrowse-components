@@ -1,7 +1,10 @@
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
+import { getSampleGridRows } from '../VariantFeatureWidget/VariantSampleGrid/getSampleGridRows.ts'
 import { analyzeVariants } from '../VariantRPC/analyzeVariants.ts'
+import VcfAdapter from '../VcfAdapter/VcfAdapter.ts'
+import plainVcfConfigSchema from '../VcfAdapter/configSchema.ts'
 import VcfTabixAdapter from '../VcfTabixAdapter/VcfTabixAdapter.ts'
 import vcfConfigSchema from '../VcfTabixAdapter/configSchema.ts'
 import { calculateAlleleCountsFast } from '../shared/alleleCounts.ts'
@@ -136,6 +139,79 @@ describe.each(cases)('$name', ({ bcf, vcf, refName }) => {
     expect(text).toMatch(/^##fileformat=VCF/)
     expect(ids(text)).toEqual(ids(await vcf().getExportData(regions, 'vcf')))
     expect(await bcf().getExportData(regions, 'gff3')).toBeUndefined()
+  })
+})
+
+// Two sites of the same calls, the first with the phase VCF 4.4 lets a GT write
+// ahead of its first allele. bcftools leaves the marker out of a BCF only where
+// it says what the other separators do.
+describe.each([
+  [
+    'BCF',
+    () =>
+      new BcfAdapter(
+        configSchema.create({
+          bcfLocation: local('./test_data/first_phase.bcf'),
+          csiLocation: local('./test_data/first_phase.bcf.csi'),
+        }),
+      ),
+  ],
+  [
+    'VCF',
+    () =>
+      new VcfAdapter(
+        plainVcfConfigSchema.create({
+          vcfLocation: local('./test_data/first_phase.vcf'),
+        }),
+      ),
+  ],
+])('a VCF 4.4 first phase marker in a %s is no allele', (_, adapter) => {
+  const sites = async () => {
+    const features = await featuresOf(adapter(), 'chrX')
+    expect(features.map(f => f.get('name'))).toEqual(['marked', 'plain'])
+    return features
+  }
+
+  test('the genotypes, phase and ploidy are the unmarked ones', async () => {
+    for (const site of await sites()) {
+      const { featureGenotypeCodes, genotypeDict, samplePloidy } =
+        analyzeVariants({ features: [site] })
+      const drawn = Array.from(
+        featureGenotypeCodes.get(site.id())!,
+        code => genotypeDict[code - 1],
+      )
+      expect(drawn).toEqual(['1', '0', '0|1', '0/1', '0/2', '.'])
+      expect(Object.values(site.get('genotypes') as object)).toEqual(drawn)
+      expect(samplePloidy).toEqual({
+        male1: 1,
+        male2: 1,
+        phased: 2,
+        unphased: 2,
+        partial: 2,
+        uncalled: 1,
+      })
+    }
+  })
+
+  test('missingness counts the one no-call', async () => {
+    expect((await sites()).map(f => f.get('missingness'))).toEqual([
+      1 / 9,
+      1 / 9,
+    ])
+  })
+
+  test('the sample grid shows a haploid ALT as one allele', async () => {
+    for (const site of await sites()) {
+      const { samples } = site.toJSON() as unknown as {
+        samples: Parameters<typeof getSampleGridRows>[0]
+      }
+      expect(samples).toEqual(site.get('samples'))
+      expect(
+        getSampleGridRows(samples, 'A', ['C', 'G'])
+          .slice(0, 5)
+          .map(row => row.genotype),
+      ).toEqual(['C', 'ref(A)', 'ref(A)|C', 'ref(A)/C', 'ref(A)/G'])
+    }
   })
 })
 
