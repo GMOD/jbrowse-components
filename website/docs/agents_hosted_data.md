@@ -50,11 +50,38 @@ GenArk accession https://jbrowse.org/hubs/genark/<GCA|GCF>/<3>/<3>/<3>/<accessio
   directories.
 - `--genome` on `@jbrowse/img` and `@jbrowse/capture` takes the name and builds
   the URL.
-- `https://jbrowse.org/ucsc/all.json` merges every per-database config, with
-  both directions of each pairwise liftOver (`hg38_to_mm39_liftOver`,
-  `mm39_to_hg38_liftOver`). Use it for a session that spans two genomes. For one
-  genome, use the per-assembly config: `all.json` carries every assembly's whole
-  track list.
+
+### Two or more genomes
+
+Name each genome, top row first, and `@jbrowse/capture` finds the alignment
+between each pair of neighbors in their configs:
+
+```bash
+npx @jbrowse/capture@next url synteny --genome hg38 loc:PAX6 --genome mm39 loc:Pax6
+```
+
+`url` prints the link; leave it out and add `-o pax6.png` for an image.
+
+With hg38's config already open, a pair needs only a spec that names the
+alignment. The config lists one for each genome aligned to hg38, as
+`hg38_to_mm39_liftOver`, and the second genome loads from its own config:
+
+```json
+{
+  "views": [
+    {
+      "type": "LinearSyntenyView",
+      "views": [
+        { "assembly": "hg38", "loc": "chr11:31,780,000-31,820,000" },
+        { "assembly": "mm39", "loc": "chr2:105,490,000-105,535,000" }
+      ],
+      "tracks": ["hg38_to_mm39_liftOver"]
+    }
+  ]
+}
+```
+
+A spec without `tracks` draws the two genomes with no ribbons between them.
 
 ## Finding the assembly
 
