@@ -6,14 +6,15 @@ description:
 guide_category: Track types
 ---
 
-Each section below is one complete track config for `LinearMarkDisplay`, the
-picture it draws over a hosted file, and a link that opens the same view live.
-The first ten read one file, UCSC's RepeatMasker Alu rows for hg38, whose
-`milliDiv` column is a copy's divergence from its consensus; the rest read a BED
-of read pairs, a table of splice junctions, a CRAM, a set of copy-number BigWigs
-and a PAF of genome alignments. Copy the config whose shape matches your file
-and change the field names. [](/docs/config_guides/mark_display) explains each
-slot.
+Each section below is one complete track config for `LinearMarkDisplay` over a
+hosted file, most with the picture it draws and a link that opens it live. Copy
+the one that matches your file, then change the `uri` and the field names.
+[](/docs/config_guides/mark_display) explains each setting.
+
+The first ten read UCSC's RepeatMasker Alu rows for hg38, whose `milliDiv`
+column is a copy's divergence from its consensus in parts per thousand. The rest
+read a BED of read pairs, a table of splice junctions, a CRAM, copy-number
+BigWigs, a multiple alignment and a PAF.
 
 ## Bars from a column
 
@@ -44,9 +45,8 @@ slot.
 
 ## Points, colored and shaped by a category
 
-Each point stands at the middle of its copy. The color and the shape each take a
-categorical scale over `strand`, whose values are `1` and `-1`, so
-`scale.domain` names the levels and `scale.names` what the key calls them.
+Each point stands at the middle of its copy. `strand` holds `1` and `-1`, so
+`scale.domain` lists those and `scale.names` gives their text in the key.
 
 ```json addtrack config=https://jbrowse.org/demos/gene_density/config.json loc=chr1:151,000,000-151,030,000
 {
@@ -96,7 +96,7 @@ categorical scale over `strand`, whose values are `1` and `-1`, so
 ## A color ramp
 
 A `linear` scale over the plotted column, pinned at both ends so the colors mean
-the same in every window. `scale.scheme` names the ramp.
+the same in every window.
 
 ```json addtrack config=https://jbrowse.org/demos/gene_density/config.json loc=chr1:151,000,000-151,030,000
 {
@@ -140,9 +140,8 @@ the same in every window. `scale.scheme` names the ramp.
 
 ## A color per interval
 
-A `threshold` scale cuts the column at the values in `scale.domain` and paints
-one `scale.range` color per interval, so a divergence reads as young, middle or
-old.
+A `threshold` scale cuts the column at the values in `scale.domain`, so
+`scale.range` has one color more than there are cuts.
 
 ```json addtrack config=https://jbrowse.org/demos/gene_density/config.json loc=chr1:151,000,000-151,030,000
 {
@@ -185,7 +184,7 @@ old.
 
 ## A histogram
 
-A `bin` step snaps each copy to a bin four pixels wide at any zoom, and an
+A `bin` step puts each copy in a bin about four pixels wide at any zoom, and an
 `aggregate` counts the copies in each. The bar plots the count without naming
 it.
 
@@ -264,8 +263,8 @@ The histogram's bins show `mean` over the column in place of the count.
 
 ## A pileup
 
-A `pileup` step writes each copy's row in a first-fit packing, and a `rect`
-draws the packing, colored by strand.
+A `pileup` step gives each copy a row where it overlaps no other, `padding` bp
+apart, and a `rect` draws it there.
 
 ```json addtrack config=https://jbrowse.org/demos/gene_density/config.json loc=chr1:151,000,000-151,030,000
 {
@@ -407,10 +406,11 @@ chosen values, and `title`, the caption beside the axis.
 
 ## Links
 
-A `link` draws a curve from `x` to `x2`. Over a BED of read pairs, each row
-running from the leftmost read to the far end of its insert, that is one arc per
-pair, stroked by its mapping quality. Pairs that map too far apart cluster at a
-deletion, so the track shows likely deletions with no variant caller.
+A `link` draws a curve from `x` to `x2`. Each row of this BED runs from a pair's
+leftmost read to the far end of its insert, so the track has one arc per pair,
+colored by its mapping quality. Pairs that map too far apart cluster at a
+deletion.
+
 [`build_read_marks.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_read_marks.sh)
 writes this BED from a BAM or CRAM of yours.
 
@@ -454,13 +454,14 @@ writes this BED from a BAM or CRAM of yours.
 }
 ```
 
-<Figure src="/img/mark_display_examples/links.png" caption="Pairs across a deletion, each an arc stroked by its mapping quality." />
+<Figure src="/img/mark_display_examples/links.png" caption="Pairs across a deletion, each an arc colored by its mapping quality." />
 
 ### Splice junctions, annotated and novel
 
 `regtools junctions annotate` adds two columns to a splice-junction table: the
 motif, and whether a transcript in the annotation joins those two splice sites.
-The arcs below are stroked by read count and colored by the second.
+Each arc's width is its read count and its color the second column.
+
 `columnNames` names the extra columns, and the `filter` keeps canonical motifs
 with at least three reads.
 
@@ -567,8 +568,8 @@ on a column the file lacks hides every junction:
 
 A BAM or CRAM takes the mark display too, with a read's fields in place of a
 file's columns. Both plots below read NA12878's 30x reads from the 1000 Genomes
-Project over a deletion in an _EFCAB8_ intron, and work on any indexed BAM by
-swapping `uri`.
+Project over a deletion in an _EFCAB8_ intron. For another indexed BAM or CRAM,
+change `uri`.
 
 ### Read depth
 
@@ -696,16 +697,116 @@ similarity...** in the track menu.
 
 <Figure src="/img/mark_display_examples/rows.png" caption="Six individuals' copy number over CCL3L1, one row per file on a shared axis." />
 
+## A row per species over a MAF
+
+A MAF block is one feature with an `alignments` record keyed by species.
+`flatten` makes a feature per species and writes each key into `species`, which
+`rows` then splits on:
+
+```json addtrack
+{
+  "type": "MafTrack",
+  "trackId": "multiz470way_species",
+  "name": "Multiz 470-way, a row per species",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "BigMafAdapter",
+    "bigBedLocation": {
+      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "displayId": "multiz470way_species-LinearMarkDisplay",
+      "transform": [
+        { "type": "flatten", "field": "alignments", "key": "species" }
+      ],
+      "rows": "species",
+      "marks": [
+        {
+          "mark": "rect",
+          "encoding": {
+            "color": { "field": "srcRefName", "scale": { "type": "ordinal" } }
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+- Every species the adapter lists has a row, whether or not it aligns in view,
+  in the guide tree's order with the tree beside the rows
+- Each feature spans its block on the reference, and has `srcRefName`,
+  `srcStart`, `strand`, `srcSize` and `seq` from the species. The color here is
+  the sequence each block comes from in that species
+
+### Matches, mismatches and gaps
+
+A `cells` step behind the `flatten` replaces each species row with its runs of
+columns against the reference, each with a `state`. A `text` mark letters the
+bases once the zoom shows one:
+
+```json addtrack
+{
+  "type": "MafTrack",
+  "trackId": "multiz470way_cells",
+  "name": "Multiz 470-way, cells against the reference",
+  "assemblyNames": ["hg38"],
+  "adapter": {
+    "type": "BigMafAdapter",
+    "bigBedLocation": {
+      "uri": "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/multiz470way/multiz470way.bigMaf"
+    }
+  },
+  "displays": [
+    {
+      "type": "LinearMarkDisplay",
+      "displayId": "multiz470way_cells-LinearMarkDisplay",
+      "transform": [
+        { "type": "flatten", "field": "alignments", "key": "species" },
+        { "type": "cells" }
+      ],
+      "rows": "species",
+      "marks": [
+        {
+          "mark": "rect",
+          "encoding": {
+            "color": {
+              "field": "state",
+              "scale": {
+                "type": "ordinal",
+                "domain": ["match", "mismatch", "gap", "insertion"],
+                "range": ["#d9d9d9", "#e41a1c", "#404040", "#984ea3"]
+              }
+            }
+          }
+        },
+        { "mark": "text", "encoding": { "text": "base" }, "maxBpPerPx": 0.5 }
+      ]
+    }
+  ]
+}
+```
+
+- A run in state `mismatch` or `insertion` has its bases in `base`, an insertion
+  also their count in `length`, and a match or mismatch run has `match` as 1 or
+  0
+- An insertion has no width on the reference, so it draws as a one-pixel sliver
+  at the base it precedes
+
 ## Percent identity along an alignment
 
-A PAF's `SyntenyTrack` takes the mark display too. Each alignment's `identity`
-comes from minimap2's `de` divergence tag, or from its match count over its
-alignment length in a PAF without one. A `rule` at that value across each
-alignment is a percent identity plot, the picture
-[PipMaker](https://doi.org/10.1101/gr.10.4.577) drew for a pair of genomes.
-Stretches with no rule are where nothing aligned. Coloring each rule by the same
-value separates short alignments that overlap, and `legend.show` is off because
-the axis already reads the color.
+A PAF's `SyntenyTrack` takes the mark display too. A `rule` across each
+alignment at its `identity` is a percent identity plot, the picture
+[PipMaker](https://doi.org/10.1101/gr.10.4.577) drew for a pair of genomes. A
+stretch with no rule is where nothing aligned.
+
+- `identity` comes from minimap2's `de` divergence tag, or without one from the
+  match count over the alignment length
+- Coloring by the same value separates short alignments that overlap, and
+  `legend.show` is off because the axis already reads the color
 
 ```json addtrack config=https://jbrowse.org/demos/hpylori/config.json assembly=GCF_000307795.1 loc=NC_018939.1:330,000-560,000
 {
@@ -756,8 +857,8 @@ the axis already reads the color.
 
 <Figure src="/img/mark_display_examples/identity.png" caption="H. pylori 26695 against J99, one line per alignment at its identity and colored by it." />
 
-A PAF line has one identity for the whole alignment, so a long alignment draws
-as one flat line however its identity varies along its length.
+A PAF line has one identity for the whole alignment, so a long alignment is one
+flat line however its identity varies along its length.
 
 One PAF of many genomes takes a row per genome. `rows` splits the alignments by
 the genome they reach, and `filter` drops the viewed genome's alignments to
@@ -793,7 +894,8 @@ itself:
 
 ## More
 
-[](/docs/config_guides/mark_display) shows a density and the raw features in one
-track across zooms and a facet over a BAM's haplotype tag. A
-[lollipop plot](/docs/tutorials/tcga_cohort_mutations#count-the-tumors-per-mutation-as-a-lollipop)
-layers a `bar`, a `point` and a `text`.
+- [One track that switches from a density to the raw features on zoom](/docs/config_guides/mark_display#a-picture-per-zoom-level)
+- [A BAM faceted by its haplotype tag](/docs/config_guides/mark_display#facets)
+- [Structural variants as links](/docs/config_guides/mark_display#records-that-name-a-mate)
+- [A lollipop plot](/docs/tutorials/tcga_cohort_mutations#count-the-tumors-per-mutation-as-a-lollipop),
+  layering a `bar`, a `point` and a `text`
