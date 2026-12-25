@@ -88,7 +88,7 @@ view**. It opens a linear genome view whose coordinates are residues, with
 tracks for UniProt's features, AlphaFold's confidence, AlphaMissense's scores
 and ClinVar's missense variants.
 
-<Figure src="/img/protein/annotation_1d.png" caption="TP53 above its 1D protein view. AlphaFold's confidence, AlphaMissense's scores and ClinVar's variants line up under the DNA-binding domain." />
+<Figure src="/img/protein/annotation_1d.png" caption="TP53 beside its 1D protein view. AlphaFold's confidence, AlphaMissense's scores and ClinVar's variants line up under the DNA-binding domain." />
 
 <Video src="/media/proteins/annotation_1d.mp4" caption="The arrow beside Launch in TP53's dialog, then the 1D annotation view it opens." />
 

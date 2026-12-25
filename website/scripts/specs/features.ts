@@ -606,7 +606,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
       PARK_CURSOR,
       { type: 'waitForAppSettled' },
     ],
-    viewportHeight: 1545,
+    viewportHeight: 1230,
     annotations: [
       {
         type: 'text',
@@ -615,7 +615,7 @@ export const featuresSpecs: ScreenshotSpec[] = [
         leader: true,
         // the orange UniProt bar, the first row under the track's top
         anchor: { view: 1, loc: 'P04637:102-292', fracY: 0, dy: 68 },
-        dx: 250,
+        dx: 100,
         dy: -49,
       },
     ],
