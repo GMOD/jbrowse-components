@@ -597,12 +597,13 @@ export function runsSteps({ transform, facet, layers }: SteppedRequest) {
   )
 }
 
-function drawnBins(request: SteppedRequest, visible: readonly boolean[]) {
+// The `bin` steps ahead of the marks `visible` keeps, or of every mark.
+function binsOf(request: SteppedRequest, visible?: readonly boolean[]) {
   return [
     ...request.transform,
     ...(request.facet?.transform ?? []),
     ...request.layers.flatMap((layer, i) =>
-      visible[i] ? (layer.transform ?? []) : [],
+      (visible?.[i] ?? true) ? (layer.transform ?? []) : [],
     ),
   ].flatMap(step => (step.type === 'bin' && step.step > 0 ? [step] : []))
 }
@@ -612,19 +613,15 @@ export function drawnBinSteps(
   request: SteppedRequest,
   visible: readonly boolean[],
 ) {
-  return [...new Set(drawnBins(request, visible).map(bin => bin.step))]
+  return [...new Set(binsOf(request, visible).map(bin => bin.step))]
 }
 
 /**
- * Whether a drawn mark bins by where a feature ends. One ending on a bin's
- * edge counts in the bin starting there and holds no base of it, so a read
- * from that edge leaves it out.
+ * Whether any mark bins by where a feature ends, one this zoom hides included,
+ * since a zoom into its range fetches nothing. A feature ending on a bin's edge
+ * counts in the bin starting there and holds no base of it, so a read from that
+ * edge leaves it out.
  */
-export function binsByEnd(
-  request: SteppedRequest,
-  visible: readonly boolean[],
-) {
-  return drawnBins(request, visible).some(
-    bin => bin.field === 'end' && !bin.fields,
-  )
+export function binsByEnd(request: SteppedRequest) {
+  return binsOf(request).some(bin => bin.field === 'end' && !bin.fields)
 }

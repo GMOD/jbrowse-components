@@ -1426,7 +1426,7 @@ export function stateModelFactory(
             ),
           }))
           const payloads = self.featurePayloads
-          const before = binsByEnd(request, visible) ? 1 : 0
+          const before = binsByEnd(request) ? 1 : 0
           const reads = new Map(
             regions.map(({ region, displayedRegionIndex }) => {
               const bounds = displayedRegions[displayedRegionIndex]!

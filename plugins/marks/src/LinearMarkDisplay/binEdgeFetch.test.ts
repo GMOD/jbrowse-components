@@ -290,55 +290,65 @@ test.each([
   }
 })
 
-test('a bin counting feature ends counts one that ends on the edge a region loads from', async () => {
-  const ends = {
-    mark: 'bar',
-    transform: [
-      { type: 'bin', step: 500, field: 'end' },
-      { type: 'aggregate', ops: [{ op: 'count' }] },
-    ],
-    encoding: { y: 'count' },
-  }
-  const { display, view, mockRpcCall } = await setup([ends])
-  view.zoomTo(1)
-  view.scrollTo(5_000)
-  const everyTen = features(
-    Array.from({ length: 950 }, (_, i) => ({
-      start: i * 10,
-      end: i * 10 + 10,
-    })),
-  )
-  mockRpcCall.mockImplementation(
-    (_id: string, _method: string, { region }: { region: Region }) =>
-      Promise.resolve(
-        workerResult(
-          display,
-          everyTen.filter(
-            f => f.get('end') > region.start && f.get('start') < region.end,
+// The second is hidden at the 4 bp/px it is fetched at, and no fetch follows the
+// zoom that shows it.
+test.each([
+  ['drawing', 1, {}],
+  ['hidden until a zoom', 4, { maxBpPerPx: 2 }],
+])(
+  'a bin counting feature ends, %s, counts one that ends on the edge a region loads from',
+  async (_, fetchedAt, zoomRange) => {
+    const ends = {
+      ...zoomRange,
+      mark: 'bar',
+      transform: [
+        { type: 'bin', step: 500, field: 'end' },
+        { type: 'aggregate', ops: [{ op: 'count' }] },
+      ],
+      encoding: { y: 'count' },
+    }
+    const { display, view, mockRpcCall } = await setup([countBy(500), ends])
+    view.zoomTo(fetchedAt)
+    view.scrollTo(5_000)
+    const everyTen = features(
+      Array.from({ length: 950 }, (_, i) => ({
+        start: i * 10,
+        end: i * 10 + 10,
+      })),
+    )
+    mockRpcCall.mockImplementation(
+      (_id: string, _method: string, { region }: { region: Region }) =>
+        Promise.resolve(
+          workerResult(
+            display,
+            everyTen.filter(
+              f => f.get('end') > region.start && f.get('start') < region.end,
+            ),
           ),
         ),
-      ),
-  )
+    )
 
-  display.fetchNeeded([
-    {
-      region: { ...REGION, start: 3_700, end: 8_000 },
-      displayedRegionIndex: 0,
-    },
-  ])
+    display.fetchNeeded([
+      {
+        region: { ...REGION, start: 3_700, end: 8_000 },
+        displayedRegionIndex: 0,
+      },
+    ])
 
-  await waitFor(() => {
-    expect(display.loadedRegions.get(0)).toMatchObject({
-      start: 3_500,
-      end: 8_000,
+    await waitFor(() => {
+      expect(display.loadedRegions.get(0)).toMatchObject({
+        start: 3_500,
+        end: 8_000,
+      })
     })
-  })
-  const { x, x2, y } = display.rpcDataMap.get(0)!.layers[0]!
-  expect([
-    ...new Set([...y!].filter((_, i) => x2[i]! > 3_500 && x[i]! < 8_000)),
-  ]).toEqual([50])
-  expect(display.isCacheValid(0)).toBe(true)
-})
+    view.zoomTo(1)
+    expect(display.isCacheValid(0)).toBe(true)
+    const { x, x2, y } = display.rpcDataMap.get(0)!.layers[1]!
+    expect([
+      ...new Set([...y!].filter((_, i) => x2[i]! > 3_500 && x[i]! < 8_000)),
+    ]).toEqual([50])
+  },
+)
 
 const SMOOTHED = [
   {
