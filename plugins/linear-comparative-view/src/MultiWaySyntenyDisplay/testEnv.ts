@@ -1,5 +1,5 @@
 import PluginManager from '@jbrowse/core/PluginManager'
-import { ConfigurationSchema, setConf } from '@jbrowse/core/configuration'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { BaseAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import DisplayType from '@jbrowse/core/pluggableElementTypes/DisplayType'
@@ -13,7 +13,7 @@ import {
   displayTestSessionModel,
   testAssembly,
 } from '@jbrowse/display-test-utils'
-import { types } from '@jbrowse/mobx-state-tree'
+import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { linearGenomeViewStateModelFactory as LinearGenomeViewModelFactory } from '@jbrowse/plugin-linear-genome-view'
 import { observable, when } from 'mobx'
 
@@ -98,7 +98,7 @@ export function createDisplayWithSession({
   laneField = 'assembly',
 }: {
   copies?: number
-  /** `rows.field`; genome lanes unless a test asks, as most read one genome's lane */
+  /** the track's configured `rows.field`; genome lanes unless a test asks, as most read one genome's lane */
   laneField?: LaneRowsSetting
   syntenyAdapter?: Record<string, unknown>
   trackAssemblyNames?: string[]
@@ -281,9 +281,17 @@ export function createDisplayWithSession({
       trackId: 'multiway_track',
       assemblyNames: trackAssemblyNames,
       adapter: syntenyAdapter,
+      displays: [
+        {
+          type: 'MultiWaySyntenyDisplay',
+          displayId: 'multiway_track-MultiWaySyntenyDisplay',
+          rows: { field: laneField },
+        },
+      ],
     },
     { pluginManager },
   )
+  const configured = getSnapshot(syntenyTrack)
   const geneTrackConf = ({ frozen, ...spec }: GeneTrackSpec) => {
     const entry = {
       type: 'FeatureTrack',
@@ -341,6 +349,8 @@ export function createDisplayWithSession({
       },
       getTrackById: (id: string) =>
         id === 'multiway_track' ? syntenyTrack : undefined,
+      baseTrackConfig: (id: string) =>
+        id === 'multiway_track' ? configured : undefined,
     }),
     types
       .model({})
@@ -386,11 +396,6 @@ export function createDisplayWithSession({
   const displays = view.tracks.map(
     track => track.displays[0]! as MultiWaySyntenyDisplayModel,
   )
-  if (laneField !== 'auto') {
-    for (const display of displays) {
-      setConf(display, ['rows', 'field'], laneField)
-    }
-  }
   return { display: displays[0]!, displays, session }
 }
 

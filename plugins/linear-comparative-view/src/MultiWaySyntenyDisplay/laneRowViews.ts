@@ -1,5 +1,6 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
 import { persistTrackConfigNow } from '@jbrowse/core/util'
+import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -42,7 +43,12 @@ import { laneProfiles, structureOrder } from './structureOrder.ts'
 import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById } from './alignmentOps.ts'
 import type { ConfigSlotSelf } from './configSlotViews.ts'
-import type { FiledPiece, LaneAssemblies, LaneRowsField } from './copyLane.ts'
+import type {
+  FiledPiece,
+  LaneAssemblies,
+  LaneRowsField,
+  LaneRowsSetting,
+} from './copyLane.ts'
 import type { AssemblyGap } from './laneGaps.ts'
 import type { Placeless } from './laneHeader.ts'
 import type { LanePin } from './lanePins.ts'
@@ -125,11 +131,10 @@ export type LaneGroupHost = ConfigSlotSelf &
 export function laneGroupViews(self: LaneGroupHost) {
   return {
     /**
-     * #getter
-     * `rows.field` resolved: a lane per genome, or per copy of the window a
-     * genome holds
+     * #method
+     * what one lane is under a `rows.field` setting (`laneFieldOf`)
      */
-    get laneField(): LaneRowsField {
+    laneFieldUnder(setting: LaneRowsSetting): LaneRowsField {
       const assemblies = self.laneAssemblies
       const header = self.adapterHeader
       const listed = self.trackAssemblyNames
@@ -137,7 +142,7 @@ export function laneGroupViews(self: LaneGroupHost) {
       const listsMate = listed.some(
         name => laneKeyIn(assemblies, name) !== anchorKey,
       )
-      return laneFieldOf(getConf(self, ['rows', 'field']), {
+      return laneFieldOf(setting, {
         genomes: listsMate
           ? listed
           : [...listed, ...self.declaredLanes.map(lane => lane.name)],
@@ -150,6 +155,14 @@ export function laneGroupViews(self: LaneGroupHost) {
           self.adapterCapabilities.includes('headerLanes'),
         spanned: Object.keys(getConf(self, ['rows', 'spans'])),
       })
+    },
+    /**
+     * #getter
+     * `rows.field` resolved: a lane per genome, or per copy of the window a
+     * genome holds
+     */
+    get laneField(): LaneRowsField {
+      return this.laneFieldUnder(getConf(self, ['rows', 'field']))
     },
     /**
      * #getter
@@ -889,6 +902,29 @@ export function laneOrderHoldActions(self: LaneOrderHoldHost) {
       const lanes = self.structureLaneKeys
       self.heldLaneOrder =
         lanes.length > 0 ? { anchor, window: regions, drawn, lanes } : undefined
+    },
+  }
+}
+
+export type LaneFieldActionsHost = Pick<LaneGroups, 'laneFieldUnder'> & {
+  setLaneField: (field: LaneRowsSetting) => void
+}
+
+export function laneFieldActions(self: LaneFieldActionsHost) {
+  return {
+    /**
+     * #action
+     * writes `rows.field` for a lane per copy of the window, or back to the
+     * track's own setting, or genome lanes where that draws copies itself
+     */
+    setLanePerCopy(flag: boolean) {
+      const { rows } = baseDisplayConfig(self) as {
+        rows?: { field?: LaneRowsSetting }
+      }
+      const configured = rows?.field ?? 'auto'
+      const off =
+        self.laneFieldUnder(configured) === 'refName' ? 'assembly' : configured
+      self.setLaneField(flag ? 'refName' : off)
     },
   }
 }

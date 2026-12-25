@@ -176,6 +176,7 @@ import {
   filedGroupViews,
   laneDomainViews,
   laneFetchViews,
+  laneFieldActions,
   laneGroupListViews,
   laneGroupViews,
   laneIndelViews,
@@ -307,7 +308,7 @@ import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeomet
 import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById, LaneLinks } from './alignmentOps.ts'
 import type { MultiWaySyntenyDisplayConfigModel } from './configSchema.ts'
-import type { FiledPiece, LaneAssemblies, LaneRowsField } from './copyLane.ts'
+import type { FiledPiece, LaneAssemblies, LaneRowsSetting } from './copyLane.ts'
 import type { ColoredRecord, GeneColors } from './geneColor.ts'
 import type { LaneGene } from './geneGlyph.ts'
 import type { FrozenLanes, LaneDecision } from './laneDecision.ts'
@@ -800,7 +801,7 @@ export function stateModelFactory(
          * #action
          * writes `rows.field`: a lane per genome, or per copy of the window
          */
-        setLaneField(field: LaneRowsField) {
+        setLaneField(field: LaneRowsSetting) {
           setConf(self, ['rows', 'field'], field)
           persistTrackConfigNow(self)
         },
@@ -1508,6 +1509,7 @@ export function stateModelFactory(
       },
     }))
     .actions(laneOrderHoldActions)
+    .actions(laneFieldActions)
     .actions(laneSelectionActions)
     .actions(laneColorActions)
     .actions(laneColorDialogActions)

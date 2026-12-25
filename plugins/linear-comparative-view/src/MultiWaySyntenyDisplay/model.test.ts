@@ -3278,6 +3278,36 @@ describe('one lane per copy', () => {
     })
   })
 
+  test.each([
+    ['auto', ['volvox', 'h1', 'h2'], true, 'piece'],
+    ['auto', ['volvox', 'h1', 'h2'], false, 'assembly'],
+    ['auto', ['volvox', 'h1'], false, 'assembly'],
+    ['piece', ['volvox', 'h1'], false, 'piece'],
+    ['refName', ['volvox', 'h1', 'h2'], false, 'assembly'],
+  ] as const)(
+    'turned on and off over a track set to %s naming %j, haplotype lanes %s, gives %s lanes',
+    (laneField, trackAssemblyNames, haplotypeLanes, off) => {
+      const { display } = createDisplayWithSession({
+        trackAssemblyNames: [...trackAssemblyNames],
+        geneTracks: [],
+        laneField,
+      })
+      display.setAdapterHeader({
+        adapterConfig: display.adapterConfig,
+        value: { haplotypeLanes },
+      })
+      const toggle = () => {
+        clickLabel(lanesMenuItem(display).subMenu, 'One lane per copy')
+      }
+      if (display.laneField !== 'refName') {
+        toggle()
+      }
+      expect(display.laneField).toBe('refName')
+      toggle()
+      expect(display.laneField).toBe(off)
+    },
+  )
+
   test("the tutorial's steps stack the older copy above the anchor and the ortholog below", () => {
     const { display } = createDisplayWithSession({
       trackAssemblyNames: ['volvox', 'volvox_random'],

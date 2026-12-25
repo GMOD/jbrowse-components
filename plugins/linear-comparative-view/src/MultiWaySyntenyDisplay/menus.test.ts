@@ -180,7 +180,7 @@ function trackModel({
     laneStack: { lanes: [grape, peach] },
     laneStructureOrder: [],
     laneField: 'assembly' as const,
-    setLaneField: () => {},
+    setLanePerCopy: () => {},
     laneUniverse: Array.from({ length: universe }, (_, i) => ({
       name: `lane${i}`,
       placed: true,
@@ -685,18 +685,23 @@ test('a copy lane moved down past an anchor in the middle swaps with it', () => 
   expect(calls).toEqual(['order grape,peach,cacao'])
 })
 
-test('One lane per copy writes the lane field', () => {
-  const { model, calls } = trackModel()
-  const written: string[] = []
-  const { subMenu } = lanesMenuItem({
-    ...model,
-    setLaneField: field => {
-      written.push(field)
-    },
-  })
-  clickMenuItem(subMenu, 'One lane per copy')
-  expect(written).toEqual(['refName'])
-  expect(calls).toEqual([])
+test('One lane per copy is ticked while a lane is a copy, and toggles', () => {
+  const { model } = trackModel()
+  const written: boolean[] = []
+  const pick = (laneField: 'assembly' | 'refName' | 'piece') => {
+    const { subMenu } = lanesMenuItem({
+      ...model,
+      laneField,
+      setLanePerCopy: flag => {
+        written.push(flag)
+      },
+    })
+    clickMenuItem(subMenu, 'One lane per copy')
+  }
+  pick('assembly')
+  pick('piece')
+  pick('refName')
+  expect(written).toEqual([true, true, false])
 })
 
 describe('a lane glyph menu', () => {
