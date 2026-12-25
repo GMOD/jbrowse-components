@@ -22,23 +22,50 @@ app, a `<script>` bundle includes its own React; see
 | Complete app (multiple view types, synteny, etc)  | [`@jbrowse/react-app2`](https://www.npmjs.com/package/@jbrowse/react-app2), [examples](https://jbrowse.org/storybook/app/)                                   | `<JBrowse>`            |
 | Make your own custom UI around the engine         | `createViewState` + [`@jbrowse/display-ui`](https://www.npmjs.com/package/@jbrowse/display-ui), [examples](https://jbrowse.org/storybook/byo/)               | —                      |
 
-Each package's storybook is the reference: copy-pasteable React code, one page
-per task (setting up the view, navigating from your own code, running a worker,
-theming, plugins).
+The examples hold copy-pasteable React code, one page per task: navigating from
+your own code, running a worker, theming, plugins.
 
-A `tracks` entry is a track config, and the shortest one is `{ trackId, uri }`.
-The type and adapter come from the file's extension, and `assemblyNames` from
-the component's one `assembly` (see
-[the shortest track](/docs/config_guides/tracks#the-shortest-track)).
+## A first view
 
-**`@jbrowse/react-app2` has a stylesheet to import**:
-`import '@jbrowse/react-app2/styles.css'`. The stylesheet holds no rules today,
-and the package ships any future CSS in it.
+```bash
+npm install @jbrowse/react-linear-genome-view2@next
+```
 
-**The props are initial values, like an input's `defaultValue`.** The engine is
-built once on first render and later prop changes are ignored. To switch
-`assembly` or plugins on a mounted component, give it a React `key` that changes
-with them so React remounts it.
+```tsx
+import { LinearGenomeView } from '@jbrowse/react-linear-genome-view2'
+
+export default function View() {
+  return (
+    <LinearGenomeView
+      assembly={{
+        name: 'volvox',
+        uri: 'https://jbrowse.org/genomes/volvox/volvox.2bit',
+      }}
+      tracks={[
+        {
+          trackId: 'genes',
+          uri: 'https://jbrowse.org/code/jb2/main/test_data/volvox_quickstart/genes.sorted.gff3.gz',
+        },
+      ]}
+      view={{ loc: 'ctgA:1-20,000', tracks: ['genes'] }}
+    />
+  )
+}
+```
+
+- **A `tracks` entry is a track config.** With only `{ trackId, uri }`, the type
+  and adapter come from the file's extension and `assemblyNames` from the
+  component's `assembly`
+  ([the shortest track](/docs/config_guides/tracks#the-shortest-track)).
+- **The props are initial values, like an input's `defaultValue`.** Later
+  changes are ignored. To switch `assembly` or plugins, change the component's
+  React `key` with them, so React remounts it.
+- **`@jbrowse/react-app2` has a stylesheet to import**:
+  `import '@jbrowse/react-app2/styles.css'`. It holds no rules today, and any
+  future CSS goes in it.
+
+[](/docs/tutorials/embed_linear_genome_view) builds a page from one script tag,
+then puts the same view in a React app.
 
 ## Embedded views versus the full app
 
@@ -46,25 +73,39 @@ Embedded views are for genome browsing inside an existing page. For a standalone
 browser, run [JBrowse Web](/docs/quickstart_web). `@jbrowse/react-app2` sits
 between: the whole app as a React component.
 
-|                | Single-view components (LGV, CGV) | `@jbrowse/react-app2`                      | JBrowse Web                                                      |
-| -------------- | --------------------------------- | ------------------------------------------ | ---------------------------------------------------------------- |
-| View types     | One only                          | All of them, plugins included              | All of them, plugins included                                    |
-| Feature detail | Opens in a dialog                 | Opens in a drawer                          | Opens in a left/right oriented drawer                            |
-| Sessions       | No built-in saving or loading     | Held in your app's state, yours to persist | Save, import, export, plus local autosave                        |
-| URLs           | The page owns the URL             | The page owns the URL                      | Reads [URL params](/docs/urlparams) like `&loc=` and `&session=` |
+|                | Single-view components (LGV, CGV) | `@jbrowse/react-app2`         | JBrowse Web                                                      |
+| -------------- | --------------------------------- | ----------------------------- | ---------------------------------------------------------------- |
+| View types     | One only                          | All of them, plugins included | All of them, plugins included                                    |
+| Feature detail | LGV: a drawer. CGV: a dialog      | Opens in a drawer             | Opens in a drawer                                                |
+| Sessions       | Your page stores them             | Your page stores them         | Save, import, export, plus local autosave                        |
+| URLs           | The page owns the URL             | The page owns the URL         | Reads [URL params](/docs/urlparams) like `&loc=` and `&session=` |
 
-Sessions and track manipulation are left to the embedding application. For
-Python or R, [](/docs/jbrowse_anywidget) and [](/docs/jbrowser) wrap the same
-views.
+To store a session yourself, save what `getSessionSnapshot` returns and pass it
+back as the `session` of `createViewStateAsync`
+([example](https://jbrowse.org/storybook/lgv/session-persistence/)), or put it
+in your page's URL
+([example](https://jbrowse.org/storybook/lgv/session-in-url/)).
+
+For Python or R, [](/docs/jbrowse_anywidget) and [](/docs/jbrowser) wrap the
+same views.
 
 ## Non-React hosts
 
-Every package also exports an imperative controller — `createLinearGenomeView`,
-`createCircularGenomeView`, `createApp` — with no JSX and no React root for you
-to manage. The [Python anywidget](/docs/jbrowse_anywidget), R htmlwidgets, and
-plain `<script>` pages are built on these controllers. See the vanillajs rows in
-[bundler examples](#bundler-examples) below for a working reference
-implementation of each.
+Every package also exports a function that draws the view into an element you
+give it, with no JSX: `createLinearGenomeView`, `createCircularGenomeView` and
+`createApp`. The [Python](/docs/jbrowse_anywidget) and [R](/docs/jbrowser)
+widgets are built on these, and the vanillajs rows of the
+[bundler examples](#bundler-examples) show each one on a plain `<script>` page.
+
+They report back through callbacks:
+
+| Callback           | Fires with                                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `onLocationChange` | the visible region, as the user pans or zooms (not the circular view)                                                       |
+| `onFeatureSelect`  | the clicked feature                                                                                                         |
+| `onSessionChange`  | the view's layout each time it settles, for a "save this view" button                                                       |
+| `onError`          | the error when the view cannot be built, which your call does not throw. `createApp` returns a promise that rejects instead |
+| `onPluginsUpdated` | `createApp` only: the new plugin set, for remounting the app on it                                                          |
 
 ## Driving it from your code
 
@@ -88,47 +129,50 @@ const state = createViewState({
 
 - **`location` and `highlight`** are shorthands for `view.loc` and
   `view.highlight`, and the only two that also apply over a `defaultSession` or
-  a restored `session`. `view` is the default session's view, so it excludes
-  `defaultSession` ([](/docs/tutorials/embed_linear_genome_view)).
+  a restored `session`. `view` is the default session's view, so passing it with
+  `defaultSession` is an error.
 - **Merge a part's settings, not only the view's.** Spreading a caller's view
   over yours replaces `header` whole, so one that sets only
   `header: { overview: { show: false } }` turns your hidden header back on.
   After the spread, write `header: { show: false, ...callerView.header }`.
-- **A `tracks` entry can be an object** with settings beside its `trackId`,
-  under the names
+- **A `tracks` entry in `view` can be an object** with settings beside its
+  `trackId`, under the names
   [`config.json` uses](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu):
   `{ trackId: 'genes', height: 250, encoding: { color: 'strand' } }`.
-- **`jbrowseHub: 'hg38'`** in place of `assembly` fetches that genome from
-  [genomes.jbrowse.org](https://genomes.jbrowse.org): its sequence, refName
-  aliases, track catalog and gene-name search, so `view: { loc: 'BRCA1' }` works
-  and `tracks` adds your own files beside the hosted ones. Any UCSC database
-  name or GenArk accession resolves. It is fetched, so it goes to
-  `<LinearGenomeView>`, `useCreateViewState` or `createViewStateAsync`; the
-  imperative `createLinearGenomeView` takes the same name as its `assembly`. The
-  circular view takes a list, `jbrowseHub: ['hg38', 'mm39']`, for two genomes on
-  one circle.
+
+### Several genomes, or a hosted one
+
 - **`assemblies: [...]`** in place of `assembly` loads several genomes, for a
   track that spans them, such as a synteny track. The linear view opens on
-  `view.assembly`, else the first; the circular view draws them all, in order.
-- **`localFiles`**, a `name -> bytes` map, serves a host whose data is in a
-  process, not at a URL: a notebook kernel, an R session, anywhere with no web
-  server and no CORS. `tracks` then refers to a registered name as if it were a
-  URL. Register an index under its conventional sibling name (`peaks.bed.gz` +
-  `peaks.bed.gz.tbi`) and only the bytes the view needs are read.
-- **`menuBar`** draws the app-shaped `File` menu bar above the embedded linear
-  view under `{ show: true }`, with the two items an embed can honour (open
-  track, open connection); **`disableAddTracks`** empties that menu and removes
-  the track selector's add-track affordances. Both are off by default. `height`
-  sets the view's height; it supersedes the older `drawerViewHeight`, which only
-  applied while a drawer was open.
-- **The imperative controllers take callbacks** in place of props:
-  `onLocationChange` fires with the visible region as the user pans or zooms,
-  `onFeatureSelect` with the clicked feature, `onSessionChange` with the view's
-  layout whenever it settles (for a host offering "save this view"), and
-  `onError` when the build itself fails, since building is asynchronous and that
-  throw cannot reach your own call. `createApp`'s `onPluginsUpdated` fires when
-  something changes the running plugin set, with what a rebuild needs to remount
-  the app on the new set.
+  `view.assembly`, else the first. The circular view draws them all, in order.
+- **`jbrowseHub: 'hg38'`** in place of `assembly` fetches that genome from
+  [genomes.jbrowse.org](https://genomes.jbrowse.org), by UCSC name or GenArk
+  accession, with its aliases, track catalog and gene-name search. So
+  `view: { loc: 'BRCA1' }` works, and `tracks` adds your own files beside the
+  hosted ones.
+  - The genome is fetched, so pass it to `<LinearGenomeView>`,
+    `useCreateViewState` or `createViewStateAsync`. `createLinearGenomeView`
+    takes the same name as its `assembly`.
+  - The circular view takes a list, `jbrowseHub: ['hg38', 'mm39']`, for two
+    genomes on one circle.
+
+### Data held in memory
+
+`localFiles`, a `name -> bytes` map, serves a notebook kernel, an R session or
+any page whose data has no URL, with no web server and no CORS. `tracks` then
+refers to a name as if it were a URL.
+
+Name an index after its file (`peaks.bed.gz` and `peaks.bed.gz.tbi`), and only
+the bytes the view needs are read.
+
+### Menu bar and height
+
+- **`menuBar`**, given as `{ show: true }`, draws a `File` menu above the linear
+  view, with **Open track...** and **Open connection...**. It is off by default.
+- **`disableAddTracks`** empties that menu, and removes the ways to add a track
+  from the track selector.
+- **`height`** sets the view's height, as any CSS height. It replaces the older
+  `drawerViewHeight`.
 
 ## Build your own
 
@@ -158,64 +202,64 @@ component:
 pnpm add @jbrowse/react-linear-genome-view2@next @jbrowse/display-ui@next @jbrowse/core@next mobx mobx-react react react-dom
 ```
 
-The `next` tag is the v5 release candidate, and `latest` is v4, which has no
-`@jbrowse/display-ui/embed`. Pin the exact version. An example that imports a
-`@jbrowse/plugin-*` package needs that package added the same way. The
-[examples](https://jbrowse.org/storybook/byo/) build from the main branch, so
-they can run ahead of npm. Read the package's `.d.ts` to see what a release
-exports.
+- **Versions:** the `next` tag is the v5 release candidate, and `latest` is v4,
+  which has no `@jbrowse/display-ui/embed`. Pin the exact version.
+- **Plugins:** an example that imports a `@jbrowse/plugin-*` package needs that
+  package added the same way.
+- **Examples ahead of npm:** the [examples](https://jbrowse.org/storybook/byo/)
+  build from the main branch. The package's `.d.ts` shows what a release
+  exports.
 
-**Sizing.** `TrackStack` sets `overflow: hidden` on its wrapper, and each track
-takes the `height` in its `displayDefaults`. A track with more rows than fit,
-such as a gene track with several isoforms at its default height, scrolls inside
-itself. Set `displayDefaults: { height }` per track, add a `ResizeHandle` so the
-reader can drag, and put the stack in a container that grows with its content.
+### Sizing the tracks
 
-**Keeping an existing config.** The `uri` and `displayDefaults` shorthand is
-optional. The engine expands only a track that has a `uri` and no `adapter`, so
-a track written in full, with its `adapter`, `displays` and `type`, or one on a
-`FromConfigAdapter`, goes to `createViewState` unchanged. A
-`JBrowseLinearGenomeView` track list moves over as it is.
+Each track takes the `height` in its `displayDefaults`, and one with more rows
+than fit scrolls inside itself. Set a height per track, add a `ResizeHandle` so
+the reader can drag, and put the `TrackStack` in a container that grows with its
+content, since the stack hides what overflows it.
+
+### Keeping an existing config
+
+A track list from `JBrowseLinearGenomeView` moves over as it is. The `uri`
+shorthand is expanded only on a track with no `adapter`, so a track written in
+full goes to `createViewState` unchanged.
 
 ## A picture first, then the view {#static-first-paint}
 
 An embedded view shows an empty box until its JavaScript, its assembly and its
-first track fetch have all arrived. A screenshot of the view's opening state
-paints with the page instead, and the live view takes over once it has drawn.
+first track have all arrived. A screenshot of the view, a poster, can paint with
+the page instead, and the live view takes over once it has drawn.
+
 Each package has a live example with the full source:
 [LGV](https://jbrowse.org/storybook/lgv/static-first-paint/),
 [CGV](https://jbrowse.org/storybook/cgv/static-first-paint/),
 [app](https://jbrowse.org/storybook/app/static-first-paint/) and
-[build your own](https://jbrowse.org/storybook/byo/static-first-paint/), where
-`PosterFirst` from `@jbrowse/display-ui/embed` does everything below but the
-screenshot.
+[build your own](https://jbrowse.org/storybook/byo/static-first-paint/). In the
+last, `PosterFirst` from `@jbrowse/display-ui/embed` does everything below but
+the screenshot.
 
 - **Shoot the poster from the view itself**, at the width the embed will have.
   `waitForJBrowseReady` from `@jbrowse/capture` holds until every track has
   drawn. A `jb2export` figure has no toolbar and uses different fonts, so the
   page would jump when the live view replaced it.
-- **Load the engine when the box nears the viewport.** An `IntersectionObserver`
-  plus a dynamic `import()` (`React.lazy`) means a page with several embeds
-  starts the engine for each one as the reader scrolls to it. Destructure what
-  each `import()` returns (`const { X } = await import('pkg')`): a bundler keeps
-  every export of a namespace it cannot see into, and loads those modules on
-  page load wherever another page shares them.
-- **Keep the poster up until the view reads ready.** Each component publishes
-  `[data-app-phase="ready"]` once its tracks have drawn, or once a load has
-  failed, so an error still reaches the reader. Wait for it with
-  `data-app-views` above 0, then two animation frames, so the view's pending
-  renders paint before the poster comes down.
+- **Load the engine when the box nears the viewport**, with an
+  `IntersectionObserver` and a dynamic `import()` (`React.lazy`), so each embed
+  on a long page starts as the reader scrolls to it.
+- **Destructure what each `import()` returns**
+  (`const { X } = await import('pkg')`). Otherwise a bundler keeps every export,
+  and may load those modules on page load.
+- **Keep the poster up until the view reads ready.** Wait for
+  `[data-app-phase="ready"]` with `data-app-views` above 0, then two animation
+  frames. A failed load reads ready too, so an error still reaches the reader.
 - **Make the loading view `inert`**, so keyboard focus and screen readers stay
   out of a view nobody can see yet.
 - **Hide the loading view with `opacity: 0`.** The LGV, CGV and app components
   set `all: initial` on their root to keep the host page's CSS out. That also
   resets an inherited `visibility`, so under `visibility: hidden` the loading
   scrim shows through the poster.
-- **Crop the poster on a narrower screen.** Give it `width: 100%`, the height it
-  was shot at, `object-fit: cover`, and an `object-position` of `left top` for a
-  linear view or `center top` for the circle. The view keeps its height at any
-  width, so the box keeps its height through the swap and the poster's text
-  stays at full size.
+- **Crop the poster on a narrower screen**, since the view keeps its height at
+  any width. Give the poster `width: 100%`, the height it was shot at,
+  `object-fit: cover`, and an `object-position` of `left top` for a linear view
+  or `center top` for the circle.
 
 The function that shoots each example's poster from its built page, with
 `launchBrowser` and `waitForJBrowseReady` from `@jbrowse/capture`:
@@ -249,12 +293,10 @@ try {
 
 ## The RPC worker {#the-rpc-worker}
 
-A component fetches and parses data on the main thread unless you pass
-`makeWorkerInstance`, a factory for the package's own worker. With one, that
-work runs in a pool of web workers, as in JBrowse Web, so a deep BAM no longer
-stalls the rest of the page. The
-[web worker example](https://jbrowse.org/storybook/lgv/web-worker/) runs one.
-The factory, spelled for your bundler:
+By default a component fetches and parses data on the main thread, where a deep
+BAM can stall the rest of the page. Pass `makeWorkerInstance`, a factory for the
+package's own worker, to run that work in web workers as JBrowse Web does
+([example](https://jbrowse.org/storybook/lgv/web-worker/)):
 
 - **Vite**: import `RpcWorker` from
   `@jbrowse/react-linear-genome-view2/esm/rpcWorker?worker` and pass
