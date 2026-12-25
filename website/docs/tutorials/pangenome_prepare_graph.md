@@ -12,10 +12,12 @@ tutorial_subcategory: Building a graph
 
 A pangenome graph file (GFA) holds the sequence of many genomes as segments and
 the links between them. Placed on a reference genome, it shows where the genomes
-differ and which genome has which version. Below are 27 _Arabidopsis thaliana_
-assemblies at the disease resistance gene _RPS5_, which about half of them lack.
+differ and which genome has which version.
 
-<Figure caption="Three tracks at RPS5, in red. The bubbles are the places where the graph's genomes differ, each with its shortest and longest version, and the rows give each accession's allele at every bubble." src="/img/pangenome/prepare_graph_rps5.png" />
+Below are 27 _Arabidopsis thaliana_ assemblies at the disease resistance gene
+_RPS5_, which about half of them lack.
+
+<Figure caption="RPS5, in red, over the graph's bubbles, the places where its genomes differ. A bubble's label gives its shortest and longest version. Below is a row per accession, black where it has a deletion at that bubble, blue where it has an insertion and pale where it matches TAIR10." src="/img/pangenome/prepare_graph_rps5.png" />
 
 A graph of many genomes is too large to load whole. `gfa-to-tabix` cuts it into
 indexed files that JBrowse reads one window at a time. The examples use HPRC
@@ -26,7 +28,8 @@ needs input the human graph lacks. We:
 - index the haplotypes' walks, and load them as a graph and as one lane per
   haplotype, with genes
 - convert the walks to PAF for a linear synteny view
-- index the bubbles and a coarse tier for whole-chromosome views
+- index the bubbles, and a copy of the graph without its small variants, the
+  coarse tier, for whole-chromosome views
 - show which haplotypes pass through each segment
 
 :::caution Experimental
@@ -48,7 +51,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for [the walks as PAF](#walks-as-paf): `python3` and the
   [JBrowse CLI](/docs/cli) for `make-pif`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.5.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.6.1+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -57,18 +60,20 @@ sudo apt install tabix bcftools
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
   vg
 # any platform
-# gfa-to-tabix 6.5.0 or later
+# gfa-to-tabix 6.6.1 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.5.0+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.6.1+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ## Download the data
 
 The input is [HPRC release 2](https://doi.org/10.64898/2026.07.21.739710)'s
-Minigraph-Cactus graphs. The walk files come from the base-level GFAs, and the
-bubbles and the coarse tier from the rGFA:
+Minigraph-Cactus graphs. The walk files come from the base-level GFAs, which
+have every variant down to single bases. The bubbles and the coarse tier come
+from the rGFA, which has the structural variants alone, and tags that place each
+segment on a genome:
 
 ```bash
 B=https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38
@@ -438,6 +443,9 @@ bcftools annotate --rename-chrs rename_chrs.tsv graph.snarls.vcf \
 gfa-to-tabix build graph.gfa -o ecoli --reference K12 --assembly K12 --snarls graph.snarls.vcf.gz
 ```
 
+Rebuild a bubble file made this way before gfa-to-tabix 6.6.1, which marked many
+SNPs as inversions.
+
 On a plain GFA, `build` places each segment by walking the paths, the
 reference's first, then the other haplotypes':
 
@@ -538,7 +546,7 @@ lack, at `chr1:196,740,001-196,900,000`. **HPRC release 2 bubbles** draws them
 as a row, and **HPRC release 2 graph: variability (segments per bubble)** draws
 each bubble's segment count as a bar:
 
-<Figure caption="The two bubble tracks, the haplotypes with a deletion of CFHR genes, and the graph, whose arc passes over the deleted genes, CFHR3 (blue) and CFHR1 (red)." src="/img/pangenome/prepare_graph_bubbles.png" />
+<Figure caption="From the top: the bubbles, the number of segments in each, the haplotypes with a deletion of CFHR genes in teal, and the graph. Its arc passes over the deleted genes, CFHR3 (blue) and CFHR1 (red)." src="/img/pangenome/prepare_graph_bubbles.png" />
 
 To open it, click **Open or rebuild this view** under the figure, then **Open in
 JBrowse Web**.
@@ -611,7 +619,7 @@ The arabidopsis pangenome config has such a file as the track
 _RPS5_. Open the paths over _FLC_ at `Chr5:3,173,000-3,182,000`, under
 `TAIR10_genes`:
 
-<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession: the reference's sequence in light grey, deletions in dark grey, substitutions in teal and insertions in magenta. The large bubble is in FLC's first intron, where ET-86.4 and Tnz-1 have the deletion." src="/img/pangenome/prepare_graph_paths.png" />
+<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession and one column per bubble: the reference's sequence in light grey, deletions in dark grey, substitutions in teal and insertions in magenta. The widest bubble is in FLC's first intron, where ET-86.4 and Tnz-1 have a deletion." src="/img/pangenome/prepare_graph_paths.png" />
 
 ### From a plain GFA's paths {#haplotypes-from-paths}
 
