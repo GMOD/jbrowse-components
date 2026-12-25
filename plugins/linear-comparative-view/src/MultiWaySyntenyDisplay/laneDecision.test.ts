@@ -804,6 +804,14 @@ describe('the orientation', () => {
     expect(settle(inside).flipped).toBe(true)
   })
 
+  test('a held lane keeps its way where a pan leaves only an array running against it', () => {
+    const forward = groupFeatures([aligned('fwd', 0, 1000, 500_000, 1)])
+    const inside = groupFeatures([array(0, 1000, 501_000)])
+    const held = new Map([['peach', settle(forward)]])
+    expect(settle(inside).flipped).toBe(true)
+    expect(settle(inside, held).flipped).toBe(false)
+  })
+
   // copies of one array all match the one lane gene, so they order nothing
   const tandemArray = (order: 1 | -1) =>
     groupFeatures([

@@ -452,16 +452,13 @@ function orientationVote(
   if (shared.size < minShared) {
     return undefined
   }
-  const runs = [...columns].sort(([a], [b]) => a - b).map(([, r]) => r)
-  // an array pairs no base, so its strand speaks only for a lane of arrays
-  const arraysAlone = runs.flat().every(p => isArrayRecord(p.group.feature))
-  const { total, backwards } = weightedPairs(runs, p => {
-    const { feature, key } = p.group
-    const reversed = p.orientation < 0
-    return isNamedRecord(feature) || (isArrayRecord(feature) && !arraysAlone)
-      ? undefined
-      : reversed !== reference.turned(key)
-  })
+  const { total, backwards } = weightedPairs(
+    [...columns].sort(([a], [b]) => a - b).map(([, runs]) => runs),
+    p => {
+      const reversed = p.orientation < 0
+      return reversed !== reference.turned(p.group.key)
+    },
+  )
   const share = total > 0 ? backwards / total : 0.5
   return {
     share,
@@ -474,12 +471,12 @@ function orientationVote(
 /**
  * The weight of the pairs of runs that the reference and the lane both put in
  * an order, and of those the two order oppositely. `columns` are the runs at
- * each reference px, left to right. A run also pairs with itself where
- * `runsBackwards` says which way its bases run.
+ * each reference px, left to right. An alignment also pairs with itself, its
+ * bases running the way its strand does; an array record pairs no base.
  */
 function weightedPairs(
   columns: LanePlacement[][],
-  runsBackwards: (p: LanePlacement) => boolean | undefined,
+  runsBackwards: (p: LanePlacement) => boolean,
 ) {
   const centers = new Set(columns.flat().map(r => r.center))
   const rankOf = new Map(
@@ -500,16 +497,15 @@ function weightedPairs(
   for (const column of columns) {
     for (const run of column) {
       const rank = rankOf.get(run.center)!
-      const { weight } = run.group
+      const { weight, feature } = run.group
       const before = upTo(rank - 1)
       const after = seen - upTo(rank)
       total += weight * (before + after)
       backwards += weight * after
-      const turned = runsBackwards(run)
-      if (turned !== undefined) {
+      if (!isNamedRecord(feature) && !isArrayRecord(feature)) {
         const own = weight ** 2 / 2
         total += own
-        backwards += turned ? own : 0
+        backwards += runsBackwards(run) ? own : 0
       }
     }
     for (const { center, group } of column) {

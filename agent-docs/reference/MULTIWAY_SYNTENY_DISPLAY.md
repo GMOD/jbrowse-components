@@ -48,8 +48,9 @@ alignment empties one lane.
   lies in the stretch it would skip. What that leaves: a repeat hit just over
   10 kb before a gap still opens the whole distance to it, and a stray after a
   gap leaves what follows it short by the reference that gap skips. The lengths
-  are as the fetch cut them, so a pan can move such a lane; reading the cut
-  ones as long moved lanes no less.
+  are as the fetch cut them, so a pan can move such a lane, on a lane whose
+  neighbouring contigs are swapped up to twice as often as before the rule;
+  reading the cut ones as long moved lanes no less.
   A turned piece itself can sit off: forward 0-50k, turned 75-100k, a gap,
   forward 100-200k draws the turned piece 25 kb off, since the whole hole opens
   at the gap. Splitting it, by where the turned pieces align, between the spot
@@ -174,8 +175,9 @@ above, or the anchor where the two share fewer than three groups. Three
 alternatives (the lighter run's weight, the heaviest collinear chain, the anchor
 throughout) cross less on no lane. An alignment also votes with its own strand,
 at half its weight squared, which is the pairs its own bases make, so one chain
-settles a lane alone and turns a held one. An array record's strand votes only
-where the lane draws nothing else, so one tiny hit beside an array outvotes it.
+settles a lane alone and turns a held one. An array record's strand never
+votes: it sets the way of a fresh lane that draws nothing else, and turns no held
+one. So one tiny hit beside an array decides the lane.
 Pairs tied on either axis say nothing. Reading the order of the hits alone drew 8 to 10% of the liftOver lanes
 against their strand on a fresh load, and 27% of them along a 50 kb pan. A held
 lane re-aligns once its median sits more than a sixteenth of the width from its
