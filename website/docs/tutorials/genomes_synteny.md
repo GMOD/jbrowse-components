@@ -86,8 +86,8 @@ the sheep chromosome. To open them:
    `chr1 chr2 chr3` into the sheep row's.
 4. In the view's ⋮ menu, pick **Rows → Reverse row order** to put sheep on top.
 5. Pick **Strand** and **Curved lines** again.
-6. In the sliders menu, set **Min length** to about 100 kb to hide the short
-   chains that repeats make.
+6. In the sliders menu, set **Filter → Min length** to about 100 kb to hide the
+   short chains that repeats make.
 
 This session opens the same view, the figure at the top of the page:
 

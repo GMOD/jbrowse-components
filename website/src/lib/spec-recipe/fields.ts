@@ -2221,8 +2221,8 @@ export const viewFields: Record<string, FieldRecipe> = {
     if (!Array.isArray(value)) {
       return undefined
     }
-    const lengthPath = syntenyRowPath(viewType, 'Min length')
-    const identityPath = syntenyRowPath(viewType, 'Min identity')
+    const lengthPath = syntenyRowPath(viewType, 'Filter → Min length')
+    const identityPath = syntenyRowPath(viewType, 'Filter → Min identity')
     const colorMenu = colorMenuPath(viewType)
     return (value as Record<string, unknown>[]).flatMap(p => {
       const { field, gte, valid } = p
@@ -2265,7 +2265,7 @@ export const viewFields: Record<string, FieldRecipe> = {
   },
   // the synteny view's `offscreen` part, toggled by its `show`
   offscreen: (value, { viewType }) => {
-    const path = settingsPath(viewType, 'Off-screen mates')
+    const path = settingsPath(viewType, 'Show → Show off-screen mates')
     const show = asRecord(value)?.show
     return typeof show === 'boolean' && path && viewType === 'LinearSyntenyView'
       ? {
@@ -2324,9 +2324,11 @@ export const viewFields: Record<string, FieldRecipe> = {
     const gridPath =
       viewType === 'LinearGenomeView'
         ? 'View menu → Show → Show gridlines'
-        : settingsPath(viewType, 'Gridlines')
+        : settingsPath(viewType, 'Show → Show gridlines')
     const labelsPath =
-      viewType === 'DotplotView' ? settingsPath(viewType, 'Tick labels') : undefined
+      viewType === 'DotplotView'
+        ? settingsPath(viewType, 'Show → Show tick labels')
+        : undefined
     return [
       ...(typeof grid === 'boolean' && gridPath
         ? [{ path: `${gridPath} (${checked(grid)})` }]

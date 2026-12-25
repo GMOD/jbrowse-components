@@ -203,15 +203,20 @@ The sliders button in the header holds how the ribbons look:
     so a gap looks as though it matched
 - **Curved lines** makes a whole-genome view easier to read, where straight
   ribbons cross into noise.
-- **Min length** clears short, spurious alignments. It measures each drawn
-  block, and zoomed out, an indexed file splits a long alignment at its large
-  indels, so a long alignment can disappear in pieces.
-- **Min identity** also hides alignments that report no identity.
-- **Identity fade** makes divergent ribbons fainter, in any color mode.
-- **Gridlines** continues the top panel's grid down through the ribbons.
-- **Off-screen mates** is [below](#off-screen-mates).
 - **Level of detail**, for an indexed file with more than one tier, chooses
   between loading every indel and blocks only.
+- **Identity fade** makes divergent ribbons fainter, in any color mode.
+- **Filter** has two sliders:
+  - **Min length** clears short, spurious alignments. It measures each drawn
+    block, and zoomed out, an indexed file splits a long alignment at its large
+    indels, so a long alignment can disappear in pieces.
+  - **Min identity** also hides alignments that report no identity.
+- **Show** turns parts of the picture on and off:
+  - **Show gridlines** continues the top panel's grid down through the ribbons
+  - **Show off-screen mates** is [below](#off-screen-mates)
+  - **Show unplaced scaffolds** is [below](#unplaced-scaffolds)
+  - **Show search boxes** and **Show search boxes stacked** set the location
+    boxes in the header
 
 <Figure caption="Human against chimp across an RB1 intron, from a liftOver chain with RepeatMasker on both. A missing L1HS is a gap in the ribbon." src="/img/synteny_human_chimp_cigar_modes.png" />
 
@@ -252,8 +257,26 @@ at the edge of the panel that has the alignment:
 - **Click** it to take the facing panel there. **Undo** in the notification puts
   the panel back. While following, the click makes that panel the anchor, and
   Undo reverses that too.
-- **Off-screen mates** in the settings menu turns the marks off. Zoomed out, the
-  scattered ones are left out.
+- **Show → Show off-screen mates** in the settings menu turns the marks off.
+  Zoomed out, the scattered ones are left out.
+
+## Unplaced scaffolds
+
+Where an assembly's `refNameAliases` come from an
+[NCBI sequence report](/docs/config/ncbisequencereportaliasadapter), JBrowse
+knows which sequences are chromosomes. If those hold most of the genome, a row
+opens on them alone.
+
+**Show → Show unplaced scaffolds** in the settings menu adds the rest to every
+such row, after the chromosomes: unplaced and unlocalized scaffolds, alts and
+patches. The menu's **Help** says how many there are.
+
+- A region whose only match is on a hidden scaffold draws no ribbon. An
+  [off-screen mark](#off-screen-mates) shows it, though zoomed out, a scaffold
+  with little aligned gets no mark until you zoom in.
+- A row zoomed in to a region stays there. The box is greyed out while no row
+  shows its whole genome.
+- **Show whole genome** goes back to the chromosomes alone.
 
 ## See also
 

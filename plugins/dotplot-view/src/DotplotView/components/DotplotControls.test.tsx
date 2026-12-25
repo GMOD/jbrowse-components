@@ -88,7 +88,7 @@ test('the ⋮ menu holds actions, not settings', async () => {
   ).not.toBeInTheDocument()
   expect(screen.queryByText('Show')).not.toBeInTheDocument()
   expect(screen.queryByText('CIGAR indels')).not.toBeInTheDocument()
-  expect(screen.queryByText(/^Gridlines/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/gridlines/i)).not.toBeInTheDocument()
 })
 
 test('the square row leaves the menu while the aspect lock is on', async () => {

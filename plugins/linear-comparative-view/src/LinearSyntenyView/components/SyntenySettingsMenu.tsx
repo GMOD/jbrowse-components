@@ -1,5 +1,4 @@
 import CascadingMenuButton from '@jbrowse/core/ui/CascadingMenuButton'
-import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
 import { searchBoxMenuItems } from '@jbrowse/plugin-linear-genome-view'
 import { SETTINGS_SURFACE_LABELS } from '@jbrowse/synteny-core'
 import TuneIcon from '@mui/icons-material/Tune'
@@ -11,9 +10,9 @@ import type { LinearSyntenyViewModel } from '../model.ts'
 import type { SearchBoxPrefs } from '@jbrowse/plugin-linear-genome-view'
 
 /**
- * The button that opens the settings: the ribbon rows of
- * `syntenySettingsMenuItems`, then the "Show" submenu for the search boxes,
- * whose state is React's rather than the model's.
+ * The button that opens the settings: `syntenySettingsMenuItems`, handed the
+ * search box rows of its "Show" submenu, whose state is React's rather than the
+ * model's.
  */
 const SyntenySettingsMenu = observer(function SyntenySettingsMenu({
   model,
@@ -25,10 +24,9 @@ const SyntenySettingsMenu = observer(function SyntenySettingsMenu({
   return (
     <CascadingMenuButton
       tooltip={SETTINGS_SURFACE_LABELS.LinearSyntenyView}
-      menuItems={() => [
-        ...syntenySettingsMenuItems(model),
-        ...makeShowSubMenu(searchBoxMenuItems(prefs)),
-      ]}
+      menuItems={() =>
+        syntenySettingsMenuItems(model, searchBoxMenuItems(prefs))
+      }
     >
       <TuneIcon />
     </CascadingMenuButton>

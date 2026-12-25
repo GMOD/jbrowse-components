@@ -251,8 +251,8 @@ above _B. rapa_. Then:
    **Start**, which orders and turns the _B. rapa_ chromosomes to follow chr4.
 3. On the palette button, pick **ack_block** under **Color by value**, then tick
    **Hide unlabelled rows**.
-4. On the sliders button, untick **Off-screen mates**, the marks for pairs whose
-   other gene is on a chromosome out of view.
+4. On the sliders button, untick **Show → Show off-screen mates**, the marks for
+   pairs whose other gene is on a chromosome out of view.
 
 ```json session config=https://jbrowse.org/demos/brassica_ack/config.json
 {

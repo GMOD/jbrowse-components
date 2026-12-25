@@ -71,10 +71,10 @@ Divergent genomes align in many short fragments, which draw as specks:
 
 <Figure caption="Grape (y) against peach (x) with no minimum length. The longer runs are the syntenic blocks." src="/img/dotplot.png" />
 
-- **Min length** in the settings menu (the sliders button) hides alignments
-  shorter than its value. Raise it slowly, since the blocks are made of short
-  alignments too in a pair this divergent.
-- **Min identity** hides the less similar ones.
+- **Filter → Min length** in the settings menu (the sliders button) hides
+  alignments shorter than its value. Raise it slowly, since the blocks are made
+  of short alignments too in a pair this divergent.
+- **Filter → Min identity** hides the less similar ones.
 - Where a plot still reads as specks, zoom to a smaller window.
 
 ## Colors and other settings
@@ -97,8 +97,8 @@ In the settings menu:
 - **CIGAR indels** draws the insertions and deletions inside an alignment. A
   deletion that meets an insertion aligns nothing on either axis, so it is left
   as a gap.
-- **Gridlines** extends the axis ticks across the plot. The row reads **none at
-  this zoom** where neither axis has room for ticks.
+- **Show → Show gridlines** extends the axis ticks across the plot. The row
+  reads **none at this zoom** where neither axis has room for ticks.
 - **Level of detail** sets how much of an indexed file is loaded.
 
 ## A genome against itself
@@ -127,8 +127,8 @@ jbrowse make-pif chrY_self.paf --csi
 ```
 
 - **`-P` is required.** Without it minimap2 returns the diagonal and little
-  else. With it every dispersed repeat is kept too, so set **Min length**
-  afterwards.
+  else. With it every dispersed repeat is kept too, so set **Filter → Min
+  length** afterwards.
 - **Name the assembly twice**, in the track and again in its `adapter`:
   `"assemblyNames": ["chrY", "chrY"]`. With the names on the track alone, the
   plot loses its diagonal.

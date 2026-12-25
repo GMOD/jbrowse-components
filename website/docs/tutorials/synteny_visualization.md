@@ -131,7 +131,7 @@ and [](/docs/tutorials/hg38_vertebrates_synteny) loads `.chain` files.
    the horizontal axis. The hosted track holds five strains, so there switch to
    **Manual**, pick `K12` for the X axis and `IAI39` for the Y axis, and launch.
 3. Pick **Strand** from the palette button in the plot's header.
-4. Raise **Min length** under the sliders button to drop short repeats.
+4. Raise **Filter → Min length** under the sliders button to drop short repeats.
 
 The session has both settings:
 

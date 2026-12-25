@@ -111,8 +111,7 @@ export function makeSizeMenu(opts: SizeMenuOptions): MenuItem {
 // For a menu where a slider drawn inline is the odd one out. Every other row
 // there is `label + (checkbox | chevron)` and a size row is a two-line
 // block with a widget of its own, so a menu holding several reads as a form to
-// fill in rather than a list to pick from — and the comparative views' settings
-// menus hold three each. Behind a chevron the row shape is uniform top to
+// fill in rather than a list to pick from. Behind a chevron the row shape is uniform top to
 // bottom, and the value moves inside next to the slider that sets it, which is
 // where the radio submenus already keep their state.
 export function makeSizeSubMenu(opts: SizeMenuOptions): SubMenuItem {

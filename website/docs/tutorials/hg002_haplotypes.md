@@ -194,8 +194,8 @@ into the top row's location box.
   the sequence that aligns to it.
 - **Follow off:** each row pans by itself. To line them up once, right-click a
   chain block and pick **Move other panel to the matching region**.
-- **Gridlines**, in the header's settings menu, draws lines through each ribbon
-  from points on the top row to where they map on the bottom.
+- **Show → Show gridlines**, in the header's settings menu, draws lines through
+  each ribbon from points on the top row to where they map on the bottom.
 
 <Figure caption="Before and after ticking Follow. At the same coordinates the paternal row holds other sequence, and Follow moves it to the stretch the chain joins." src="/img/hg002_haplotypes_follow_panel.png" />
 

@@ -112,12 +112,11 @@ test('one menu holds every setting that decides what the plot looks like', async
   await openMenu(PIF)
   for (const label of [
     'CIGAR indels',
-    /^Gridlines/,
     'Level of detail',
     'Opacity',
     'Line width',
-    'Min length',
-    'Min identity',
+    'Filter',
+    'Show',
   ]) {
     expect(screen.getByText(label)).toBeTruthy()
   }
@@ -166,7 +165,7 @@ test('the identity row captions the filter bound as a percentage', async () => {
   act(() => {
     view.setLowerBound('identity', 0.9)
   })
-  fireEvent.click(screen.getByTestId('cascading-submenu-min_identity'))
+  openSubMenu('filter')
   expect(await screen.findByText('Min identity: 90%')).toBeTruthy()
 }, 20000)
 
@@ -174,11 +173,15 @@ test('the identity row captions the filter bound as a percentage', async () => {
 // identity the row offers nothing a reader could want.
 test('the identity row is disabled while no alignment reports one', async () => {
   await openMenu()
-  expect(screen.getByTestId('cascading-submenu-min_identity')).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  )
+  openSubMenu('filter')
+  expect(
+    screen.getByRole('menuitem', { name: 'Min identity' }),
+  ).toHaveAttribute('aria-disabled', 'true')
 }, 20000)
+
+function openSubMenu(slug: string) {
+  fireEvent.click(screen.getByTestId(`cascading-submenu-${slug}`))
+}
 
 function checkboxRow(name: string | RegExp) {
   return screen.getByRole('menuitemcheckbox', { name })
@@ -201,15 +204,18 @@ test('Identity fade reads opacity from identity and back', async () => {
 // Asserted in both polarities, since a row rendering its glyph from a constant
 // passes either one alone.
 test.each([
-  ['CIGAR indels', 'setDrawCigar', 'drawCigar'],
+  [undefined, 'CIGAR indels', 'setDrawCigar', 'drawCigar'],
   // matched loosely because the label carries `withHint`, which appends an
   // aside at a zoom with no ruler to cast
-  [/^Gridlines/, 'setAxisGrid', 'axisGrid'],
-  ['Tick labels', 'setAxisLabels', 'axisLabels'],
+  ['show', /^Show gridlines/, 'setAxisGrid', 'axisGrid'],
+  ['show', 'Show tick labels', 'setAxisLabels', 'axisLabels'],
 ] as const)(
   'a checkbox row reports the model and writes it back',
-  async (name, setter, prop) => {
+  async (parent, name, setter, prop) => {
     const view = await openMenu()
+    if (parent) {
+      openSubMenu(parent)
+    }
     expect(isTicked(name)).toBe(true)
 
     act(() => {

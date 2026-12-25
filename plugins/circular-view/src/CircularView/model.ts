@@ -59,12 +59,11 @@ import {
   colorByMenuItems,
   colorByMenuTargetFor,
   hasInlineConfig,
+  filterMenuItem,
   identityFadeMenuItem,
   installAutoFadeLatch,
   isSyntenyTrack,
   liftSyntenyViewSettings,
-  minIdentityMenuItem,
-  minLengthMenuItem,
   opacityMenuItem,
   reorderChromosomesMenuItem,
   trackSubMenuItem,
@@ -1874,8 +1873,7 @@ function stateModelFactory(pluginManager: PluginManager) {
                 },
                 opacityMenuItem(self),
                 identityFadeMenuItem(self),
-                minLengthMenuItem(self),
-                minIdentityMenuItem(self),
+                filterMenuItem(self),
                 ...(self.assemblyNames.length <= 2 &&
                 pluginManager.viewTypes.has('LinearSyntenyView')
                   ? [

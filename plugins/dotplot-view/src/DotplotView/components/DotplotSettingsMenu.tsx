@@ -5,12 +5,12 @@ import {
   toggleItem,
   withHint,
 } from '@jbrowse/core/ui/menuItems'
+import { makeShowSubMenu } from '@jbrowse/core/ui/showSubMenu'
 import {
   SETTINGS_SURFACE_LABELS,
+  filterMenuItem,
   identityFadeMenuItem,
   lodMenuItems,
-  minIdentityMenuItem,
-  minLengthMenuItem,
   opacityMenuItem,
 } from '@jbrowse/synteny-core'
 import TuneIcon from '@mui/icons-material/Tune'
@@ -23,8 +23,8 @@ import type { MenuItem } from '@jbrowse/core/ui'
 
 /**
  * Every setting that decides what the plot looks like and how much detail feeds
- * it, in the shape the synteny view's settings menu uses: the checkboxes, then
- * the submenus (choices before values). Lock aspect ratio is the one row
+ * it, in the shape the synteny view's settings menu uses, with "Filter" and
+ * "Show" holding what the synteny menu's do. Lock aspect ratio is the one row
  * that frames the plot rather than draws it: it is a mode, and the ⋮ menu
  * holds one-shot actions.
  */
@@ -43,21 +43,6 @@ const DotplotSettingsMenu = observer(function DotplotSettingsMenu({
             model.setDrawCigar(flag)
           }),
           toggleItem(
-            // a plot with no room for a ruler on either axis has no gridlines to
-            // draw, and the box stays ticked through it
-            withHint(
-              'Gridlines',
-              model.gridlinesEmpty ? 'none at this zoom' : undefined,
-            ),
-            model.axisGrid,
-            flag => {
-              model.setAxisGrid(flag)
-            },
-          ),
-          toggleItem('Tick labels', model.axisLabels, flag => {
-            model.setAxisLabels(flag)
-          }),
-          toggleItem(
             'Lock aspect ratio (same bp/px)',
             model.ratio === 1,
             // no squareView() call: the aspect-lock autorun observes this flag
@@ -66,13 +51,6 @@ const DotplotSettingsMenu = observer(function DotplotSettingsMenu({
               model.setRatio(flag ? 1 : undefined)
             },
           ),
-          ...(model.hasLegendKey
-            ? [
-                showLegendCheckboxItem(model.showLegend, () => {
-                  model.setLegendShow(!model.showLegend)
-                }),
-              ]
-            : []),
           ...lodMenuItems(model),
           opacityMenuItem(model),
           makeSizeSubMenu({
@@ -90,8 +68,31 @@ const DotplotSettingsMenu = observer(function DotplotSettingsMenu({
               model.setLineWidth(DEFAULT_LINE_WIDTH)
             },
           }),
-          minLengthMenuItem(model),
-          minIdentityMenuItem(model),
+          filterMenuItem(model),
+          ...makeShowSubMenu([
+            toggleItem(
+              // a plot with no room for a ruler on either axis has no gridlines
+              // to draw, and the box stays ticked through it
+              withHint(
+                'Show gridlines',
+                model.gridlinesEmpty ? 'none at this zoom' : undefined,
+              ),
+              model.axisGrid,
+              flag => {
+                model.setAxisGrid(flag)
+              },
+            ),
+            toggleItem('Show tick labels', model.axisLabels, flag => {
+              model.setAxisLabels(flag)
+            }),
+            ...(model.hasLegendKey
+              ? [
+                  showLegendCheckboxItem(model.showLegend, () => {
+                    model.setLegendShow(!model.showLegend)
+                  }),
+                ]
+              : []),
+          ]),
         ] satisfies MenuItem[]
       }
     >

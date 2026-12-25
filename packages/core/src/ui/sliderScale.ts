@@ -8,7 +8,7 @@ export type SliderScale = 'linear' | 'log' | 'cubic'
 // the step in slider space (undefined for linear — the caller supplies a
 // real-unit step). Single source for these transforms across the inline
 // track-menu sliders (makeSizeMenu) and the slider submenus behind
-// makeSizeSubMenu (the dotplot's and synteny's settings menus).
+// makeSizeSubMenu.
 export function sliderScale(scale: SliderScale) {
   if (scale === 'log') {
     return {

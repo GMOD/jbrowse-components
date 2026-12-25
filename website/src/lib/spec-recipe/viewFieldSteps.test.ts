@@ -26,13 +26,13 @@ test('the circular view holds the filter rows in its view menu', () => {
       'CircularView',
     ),
   ).toEqual([
-    'View menu → Min length → drag to 100,000bp',
-    'View menu → Min identity → drag to 90%',
+    'View menu → Filter → Min length → drag to 100,000bp',
+    'View menu → Filter → Min identity → drag to 90%',
   ])
   expect(
     stepPaths('filter', [{ field: 'length', gte: 100000 }], 'LinearSyntenyView'),
   ).toEqual([
-    'Synteny display settings (the sliders button in the view header) → Min length → drag to 100,000bp',
+    'Synteny display settings (the sliders button in the view header) → Filter → Min length → drag to 100,000bp',
   ])
 })
 
@@ -89,11 +89,11 @@ test('an axis grid names the menu each view keeps it in', () => {
   expect(
     stepPaths('axis', { grid: false, labels: false }, 'DotplotView'),
   ).toEqual([
-    'Dotplot display settings (the sliders button in the view header) → Gridlines (unchecked)',
-    'Dotplot display settings (the sliders button in the view header) → Tick labels (unchecked)',
+    'Dotplot display settings (the sliders button in the view header) → Show → Show gridlines (unchecked)',
+    'Dotplot display settings (the sliders button in the view header) → Show → Show tick labels (unchecked)',
   ])
   expect(stepPaths('axis', { grid: true }, 'LinearSyntenyView')).toEqual([
-    'Synteny display settings (the sliders button in the view header) → Gridlines (checked)',
+    'Synteny display settings (the sliders button in the view header) → Show → Show gridlines (checked)',
   ])
 })
 

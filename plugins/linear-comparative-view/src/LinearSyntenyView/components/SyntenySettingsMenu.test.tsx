@@ -4,7 +4,7 @@ import { createJBrowseTheme } from '@jbrowse/core/ui'
 import { sequenceAssembly } from '@jbrowse/display-test-utils'
 import { createTestSession } from '@jbrowse/web/testUtils'
 import { ThemeProvider } from '@mui/material'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { when } from 'mobx'
 
 import { packSyntenyFeatureData } from '../../LinearSyntenyDisplay/testUtils.ts'
@@ -129,26 +129,52 @@ async function openMenu(adapter: Record<string, unknown> = PAF) {
 // the testid `CascadingMenu` slugs from their label, which is what tells two
 // open-at-once "Off" rows apart.
 function pick(row: string, option: string) {
-  const slug = row.toLowerCase().replaceAll(' ', '_')
-  fireEvent.click(screen.getByTestId(`cascading-submenu-${slug}`))
+  openSubMenu(row)
   fireEvent.click(screen.getByText(option))
 }
 
-// The division this menu exists to state: everything about how the ribbons
-// look, in one place, whatever the setting's arity.
+function openSubMenu(row: string) {
+  const slug = row.toLowerCase().replaceAll(' ', '_')
+  fireEvent.click(screen.getByTestId(`cascading-submenu-${slug}`))
+}
+
 test('one menu holds every render setting', async () => {
-  await openMenu()
+  await openMenu(PIF)
   for (const label of [
-    'Identity fade',
     'Curved lines',
-    'Gridlines',
-    'Opacity',
+    'Identity fade',
     'CIGAR indels',
-    'Off-screen mates',
-    'Min length',
+    'Level of detail',
+    'Opacity',
   ]) {
     expect(screen.getByText(label)).toBeTruthy()
   }
+  openSubMenu('Filter')
+  expect(await screen.findByTestId('min-length-slider')).toBeTruthy()
+  openSubMenu('Show')
+  for (const label of [
+    'Show gridlines',
+    'Show off-screen mates',
+    'Show search boxes',
+  ]) {
+    expect(screen.getByText(label)).toBeTruthy()
+  }
+})
+
+test('every toggle under Show starts with "Show "', async () => {
+  await openMenu()
+  openSubMenu('Show')
+  const rows = within(screen.getAllByRole('menu').at(-1)!)
+    .getAllByRole('menuitemcheckbox')
+    .map(row => row.textContent)
+  expect(rows.length).toBeGreaterThan(3)
+  expect(rows.filter(label => !label.startsWith('Show '))).toEqual([])
+})
+
+test('the scaffold row is absent where no assembly states its chromosomes', async () => {
+  await openMenu()
+  openSubMenu('Show')
+  expect(screen.queryByText('Show unplaced scaffolds')).toBeNull()
 })
 
 // One row shape at the top level whatever the arity, so a continuous setting is
@@ -157,9 +183,6 @@ test('one menu holds every render setting', async () => {
 // inline menu slider row loads through.
 test('a continuous setting keeps its slider one hop in', async () => {
   await openMenu()
-  for (const slug of ['opacity', 'min_length']) {
-    expect(screen.getByTestId(`cascading-submenu-${slug}`)).toBeTruthy()
-  }
   expect(screen.queryByTestId('opacity-slider')).toBeNull()
   fireEvent.click(screen.getByTestId('cascading-submenu-opacity'))
   expect(await screen.findByTestId('opacity-slider')).toBeTruthy()
@@ -179,9 +202,9 @@ function rowShapes() {
     .join('')
 }
 
-test('the checkboxes, then the submenus, then Help', async () => {
+test('the checkboxes, then the submenus', async () => {
   await openMenu(PIF)
-  expect(rowShapes()).toBe('xxxx>>>>>>h')
+  expect(rowShapes()).toBe('xx>>>>>')
 })
 
 test('an adapter with no tiers is offered no level of detail', async () => {
@@ -212,13 +235,14 @@ test('a file with no CIGAR ops is offered no CIGAR row', async () => {
 
   expect(view.hasCigarData).toBe(false)
   expect(screen.queryByText('CIGAR indels')).toBeNull()
-  expect(rowShapes()).toBe('xxxx>>>>>h')
+  expect(rowShapes()).toBe('xx>>>>')
 })
 
 test('off-screen mates is one checkbox, on by default', async () => {
   const view = await openMenu()
   expect(view.offscreenDrawn).toBe(true)
-  fireEvent.click(screen.getByText('Off-screen mates'))
+  openSubMenu('Show')
+  fireEvent.click(screen.getByText('Show off-screen mates'))
   expect(view.offscreenDrawn).toBe(false)
 })
 
@@ -235,7 +259,7 @@ test('a checkbox row writes its boolean and leaves the menu up', async () => {
   expect(view.interpolate).toBe('linear')
   fireEvent.click(screen.getByText('Curved lines'))
   expect(view.interpolate).toBe('bump')
-  expect(screen.getByText('Gridlines')).toBeTruthy()
+  expect(screen.getByText('Opacity')).toBeTruthy()
 })
 
 // The half the click test cannot see. It asserts false -> click -> true, which

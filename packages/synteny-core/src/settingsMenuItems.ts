@@ -1,4 +1,4 @@
-import { makeSizeSubMenu } from '@jbrowse/core/ui'
+import { makeSizeMenu, makeSizeSubMenu } from '@jbrowse/core/ui'
 import { toggleItem } from '@jbrowse/core/ui/menuItems'
 import { toLocale } from '@jbrowse/core/util'
 import ShuffleIcon from '@mui/icons-material/Shuffle'
@@ -73,14 +73,9 @@ interface FilterRowModel {
   setLowerBound: (field: string, value: number) => void
 }
 
-/**
- * #api
- * The Min length row of a view with `SyntenyFilterMixin`: the `filter`'s
- * lower bound on `length`.
- */
-export function minLengthMenuItem(model: FilterRowModel): MenuItem {
+function minLengthRow(model: FilterRowModel): MenuItem {
   const bp = model.lowerBound('length')
-  return makeSizeSubMenu({
+  return makeSizeMenu({
     label: 'min length',
     title: 'Min length',
     min: DEFAULT_MIN_ALIGNMENT_LENGTH,
@@ -89,7 +84,7 @@ export function minLengthMenuItem(model: FilterRowModel): MenuItem {
     scale: 'log',
     format: n => `${toLocale(n)}bp`,
     commitOnRelease: true,
-    getValue: () => bp,
+    getValue: () => model.lowerBound('length'),
     isDefault: bp === DEFAULT_MIN_ALIGNMENT_LENGTH,
     onChange: value => {
       model.setLowerBound('length', value)
@@ -100,37 +95,49 @@ export function minLengthMenuItem(model: FilterRowModel): MenuItem {
   })
 }
 
-/**
- * #api
- * The Min identity row of a view with `SyntenyFilterMixin`: the `filter`'s
- * lower bound on `identity`. A filter on identity drops an alignment that
- * reports none, so the row is disabled while no loaded alignment reports one.
- */
-export function minIdentityMenuItem(
+// A filter on identity drops an alignment that reports none, so while no loaded
+// alignment reports one the slider gives way to a disabled row saying why.
+function minIdentityRow(
   model: FilterRowModel & { attributeRanges: Record<string, unknown> },
 ): MenuItem {
   const fraction = model.lowerBound('identity')
-  const reported = 'identity' in model.attributeRanges
+  return 'identity' in model.attributeRanges || fraction > 0
+    ? makeSizeMenu({
+        label: 'min identity',
+        title: 'Min identity',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        format: n => `${(n * 100).toFixed(0)}%`,
+        commitOnRelease: true,
+        getValue: () => model.lowerBound('identity'),
+        isDefault: fraction === 0,
+        onChange: value => {
+          model.setLowerBound('identity', value)
+        },
+        onReset: () => {
+          model.setLowerBound('identity', 0)
+        },
+      })
+    : {
+        label: 'Min identity',
+        disabled: true,
+        disabledHelpText: 'No alignment in these tracks reports an identity.',
+        onClick: () => {},
+      }
+}
+
+/**
+ * #api
+ * The Filter row of a view with `SyntenyFilterMixin`: sliders for the
+ * `filter`'s lower bounds on `length` and `identity`.
+ */
+export function filterMenuItem(
+  model: FilterRowModel & { attributeRanges: Record<string, unknown> },
+): MenuItem {
   return {
-    ...makeSizeSubMenu({
-      label: 'min identity',
-      title: 'Min identity',
-      help: 'Also hides alignments that report no identity.',
-      min: 0,
-      max: 1,
-      step: 0.01,
-      format: n => `${(n * 100).toFixed(0)}%`,
-      commitOnRelease: true,
-      getValue: () => fraction,
-      isDefault: fraction === 0,
-      onChange: value => {
-        model.setLowerBound('identity', value)
-      },
-      onReset: () => {
-        model.setLowerBound('identity', 0)
-      },
-    }),
-    disabled: !reported && fraction === 0,
-    disabledHelpText: 'No alignment in these tracks reports an identity.',
+    label: 'Filter',
+    helpText: 'Min identity also hides alignments that report no identity.',
+    subMenu: [minLengthRow(model), minIdentityRow(model)],
   }
 }

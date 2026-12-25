@@ -163,9 +163,8 @@ export {
 } from './liftSyntenyViewSettings.ts'
 export { SyntenyViewMixin } from './SyntenyViewMixin.ts'
 export {
+  filterMenuItem,
   identityFadeMenuItem,
-  minIdentityMenuItem,
-  minLengthMenuItem,
   opacityMenuItem,
   reorderChromosomesMenuItem,
 } from './settingsMenuItems.ts'

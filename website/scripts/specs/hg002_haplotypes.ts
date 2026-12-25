@@ -401,13 +401,15 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
       [CHAIN_BLOCKS],
       { levelHeights: [190] },
     ),
-    // MUI drops the ~390 px settings menu below its trigger only while it fits;
+    // MUI drops the settings menu below its trigger only while it fits;
     // shorter, it shifts up over the circled button.
     viewportHeight: 560,
     actions: [
       { type: 'click', selector: '[aria-label="Synteny display settings"]' },
-      { type: 'waitForText', text: 'Gridlines' },
-      { type: 'click', text: 'Gridlines' },
+      { type: 'waitForText', text: 'Curved lines' },
+      { type: 'click', selector: '[data-testid="cascading-submenu-show"]' },
+      { type: 'waitForText', text: 'Show gridlines' },
+      { type: 'click', text: 'Show gridlines' },
     ],
     annotations: [
       {
@@ -416,7 +418,7 @@ export const hg002HaplotypeSpecs: ScreenshotSpec[] = [
       },
       {
         type: 'box',
-        anchor: { text: 'Gridlines' },
+        anchor: { text: 'Show gridlines' },
         strokeWidth: 3,
       },
       {
