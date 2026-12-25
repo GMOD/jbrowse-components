@@ -20,6 +20,9 @@ group on a single chromosome, and the comb jellies have the groups mixed.
 
 <Figure caption="Six animal genomes, ribbons colored by linkage group. Most groups run as one bundle from the jellyfish down, and each comb jelly chromosome mixes many." src="/img/linkage_groups/alg_stack.png" />
 
+If you already have odp's `.rbh` tables, start at
+[Convert a table to a `.blocks` file](#convert-a-table-to-a-blocks-file).
+
 ## Prerequisites
 
 - A web browser, to fetch two files from Dryad by hand
@@ -258,13 +261,12 @@ The build script adds one such track per pair.
 
 To open the table as a dotplot from the menus:
 
-- Choose **Add → Dotplot view**, pick the two assemblies and the table's track,
-  and launch.
-- Pick **gene_group** under **Color by value** on the palette button in the view
-  header, which also opens the legend.
-- Choose **Re-order chromosomes...** in the header's ⋮ menu. It sorts the
-  vertical genome's chromosomes to follow the horizontal one, so the blocks fall
-  on a diagonal.
+1. In **Add → Dotplot view**, choose the table's track and click **Swap axes**,
+   which puts the jellyfish on the horizontal axis.
+2. Click **Launch**. JBrowse sorts the sponge's chromosomes to follow the
+   jellyfish's, so the blocks fall on a diagonal.
+3. Pick **gene_group** under **Color by value** on the palette button in the
+   view header, which also opens the legend.
 
 The session below does the same and leaves the sponge's unplaced scaffolds off
 its axis. Its `encoding.color` maps the `gene_group` field to colors, in
