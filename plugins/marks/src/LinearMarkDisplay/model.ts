@@ -85,6 +85,7 @@ import { markContextMenuItems, markTrackMenuItems } from './markMenus.ts'
 import { markPlotSettingsOf } from './markPlot.ts'
 import { markProblems, problemText } from './markProblems.ts'
 import {
+  binsByEnd,
   drawnBinSteps,
   holdsWholeBins,
   padRegion,
@@ -1407,7 +1408,8 @@ export function stateModelFactory(
          * past the span a region loads as, out to the edges of the bins that
          * span touches and, under a line, by the frame its `window` spans in
          * the rows the region holds (`windowPadBp`), so a bin or a frame the
-         * read cuts stands outside it. The pad is read here and never through
+         * read cuts stands outside it. Bins counting feature ends read one bp
+         * further left (`binsByEnd`). The pad is read here and never through
          * `rpcProps`, so it refetches nothing.
          */
         fetchNeeded(needed: IndexedRegion[]) {
@@ -1424,6 +1426,7 @@ export function stateModelFactory(
             ),
           }))
           const payloads = self.featurePayloads
+          const before = binsByEnd(request, visible) ? 1 : 0
           const reads = new Map(
             regions.map(({ region, displayedRegionIndex }) => {
               const bounds = displayedRegions[displayedRegionIndex]!
@@ -1433,9 +1436,14 @@ export function stateModelFactory(
                 held && payloadServesZoom(held, request.bpPerPx)
                   ? windowPadBp(request, visible, held)
                   : 0
+              const read = padRegion(
+                toBinEdges(region, binSteps, bounds),
+                pad,
+                bounds,
+              )
               return [
                 displayedRegionIndex,
-                padRegion(toBinEdges(region, binSteps, bounds), pad, bounds),
+                { ...read, start: Math.max(bounds.start, read.start - before) },
               ]
             }),
           )

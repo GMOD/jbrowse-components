@@ -597,23 +597,34 @@ export function runsSteps({ transform, facet, layers }: SteppedRequest) {
   )
 }
 
-/** Each width, in bp, that a drawn mark's steps bin by. */
-export function drawnBinSteps(
-  request: SteppedRequest,
-  visible: readonly boolean[],
-) {
-  const steps = [
+function drawnBins(request: SteppedRequest, visible: readonly boolean[]) {
+  return [
     ...request.transform,
     ...(request.facet?.transform ?? []),
     ...request.layers.flatMap((layer, i) =>
       visible[i] ? (layer.transform ?? []) : [],
     ),
-  ]
-  return [
-    ...new Set(
-      steps.flatMap(step =>
-        step.type === 'bin' && step.step > 0 ? [step.step] : [],
-      ),
-    ),
-  ]
+  ].flatMap(step => (step.type === 'bin' && step.step > 0 ? [step] : []))
+}
+
+/** Each width, in bp, that a drawn mark's steps bin by. */
+export function drawnBinSteps(
+  request: SteppedRequest,
+  visible: readonly boolean[],
+) {
+  return [...new Set(drawnBins(request, visible).map(bin => bin.step))]
+}
+
+/**
+ * Whether a drawn mark bins by where a feature ends. One ending on a bin's
+ * edge counts in the bin starting there and holds no base of it, so a read
+ * from that edge leaves it out.
+ */
+export function binsByEnd(
+  request: SteppedRequest,
+  visible: readonly boolean[],
+) {
+  return drawnBins(request, visible).some(
+    bin => bin.field === 'end' && !bin.fields,
+  )
 }
