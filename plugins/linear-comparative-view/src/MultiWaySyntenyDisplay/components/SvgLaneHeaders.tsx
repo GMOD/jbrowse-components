@@ -16,6 +16,7 @@ import {
   labelBoxTop,
 } from '../laneHeader.ts'
 import { GENE_LABEL_HALO_PX } from '../laneLabels.ts'
+import { failedLoadText } from '../laneSelection.ts'
 
 import type { LaneHeaderRow } from '../laneHeader.ts'
 
@@ -133,10 +134,13 @@ function SvgHeaderChip({
  */
 export function SvgLaneHeaders({
   rows,
+  failed,
   width,
   fontFamily,
 }: {
   rows: LaneHeaderRow[]
+  /** by lane, the error its data failed to load with */
+  failed?: ReadonlyMap<string, unknown>
   width: number
   fontFamily?: string
 }) {
@@ -173,24 +177,30 @@ export function SvgLaneHeaders({
         const changesLeft = row.changes
           ? changesRight - changesWidth - HEADER_GAP_PX
           : changesRight
+        const failure = failed?.has(row.assemblyName)
+          ? failedLoadText()
+          : undefined
+        const tailLeft = failure
+          ? changesLeft - textWidth(failure) - HEADER_GAP_PX
+          : changesLeft
         const labelPad = row.color || row.inline ? INLINE_CHIP_PAD_PX : 0
         const strandWidth = row.strand ? boxWidth(row.strand.text) : 0
         const strand =
           row.strand &&
-          changesLeft - labelX - labelPad >= strandWidth + HEADER_GAP_PX
+          tailLeft - labelX - labelPad >= strandWidth + HEADER_GAP_PX
             ? row.strand
             : undefined
         const labelRight = strand
-          ? changesLeft - strandWidth - HEADER_GAP_PX
-          : changesLeft
+          ? tailLeft - strandWidth - HEADER_GAP_PX
+          : tailLeft
         const label = truncateToWidth(
           headerText(row),
           (labelRight - labelX - labelPad) / EXPORT_WIDTH_SLACK,
           LABEL_FONT_SIZE,
           fontFamily,
         )
-        const strandRight =
-          labelX + textWidth(label) + labelPad + HEADER_GAP_PX + strandWidth
+        const afterLabel = labelX + textWidth(label) + labelPad + HEADER_GAP_PX
+        const strandRight = afterLabel + strandWidth
         return (
           <g key={`header-${row.assemblyName}`}>
             {badge ? (
@@ -259,6 +269,16 @@ export function SvgLaneHeaders({
                 y={row.y}
                 testId="multiway-lane-strand"
               />
+            ) : null}
+            {failure ? (
+              <SvgHaloText
+                {...text}
+                x={strand ? strandRight + HEADER_GAP_PX : afterLabel}
+                y={row.y}
+                fill={bandPalette.error.main}
+              >
+                {failure}
+              </SvgHaloText>
             ) : null}
             {row.changes ? (
               <SvgHeaderChip

@@ -162,6 +162,7 @@ function MultiWaySvgBody({
         ))}
         <SvgLaneHeaders
           rows={model.laneHeaderRows}
+          failed={model.laneFetchErrors}
           width={canvasWidth}
           fontFamily={fontFamily}
         />
