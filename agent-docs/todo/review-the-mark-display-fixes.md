@@ -1,6 +1,6 @@
 ---
 name: review-the-mark-display-fixes
-description: "What is left of the checks on the mark display fixes of 2026-12-24: the suite has no goldens in the store, a line breaks beside a long run-length row, and a link plot's axis on a pan has not been looked at."
+description: "What is left of the checks on the mark display fixes of 2026-12-24: a line breaks beside a long run-length row, and a link plot's axis on a pan has not been looked at."
 metadata:
   area: mark-display
   category: ready
@@ -28,14 +28,6 @@ mark bridges where someone wants that.
 
 The axis counts a link when either foot is on screen, so it can rescale on a pan
 where it did not before.
-
-## Decide whether the suite gets goldens
-
-`browser-tests/snapshots.lock` names none for `Mark Display`, and the runner
-writes a missing golden and passes, so a run of that suite compares nothing. The
-2026-12-24 fixes were checked by capturing the suite at both ends of the range on
-one machine: only `mark-lines` and the two `mark-line-threshold-*` moved, by a
-pixel at each axis end, on Canvas2D and WebGL.
 
 ## Points and lines cut at the quantitative display's axis ends
 

@@ -699,6 +699,10 @@ async function main() {
       if (snapshotUpdates.length > 20) {
         console.log(`    …and ${snapshotUpdates.length - 20} more`)
       }
+    } else if (snapshotUpdates.length > 0) {
+      console.log(
+        `  Compared with nothing: ${snapshotUpdates.length} captures had no golden, so each was saved as one`,
+      )
     }
     console.log(`  Tests: ${totalPassed} passed, ${totalFailed} failed`)
     if (retriedTests.length > 0) {
