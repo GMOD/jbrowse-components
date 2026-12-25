@@ -127,3 +127,58 @@ test('a save that fails leaves the config whole', async () => {
     expect(fs.readFileSync(ctxDir(ctx, 'config.json'), 'utf8')).toBe(before)
   })
 })
+
+describe('on Windows, a lock file being deleted or scanned is refused for a moment', () => {
+  const { platform } = process
+
+  beforeEach(() => {
+    Object.defineProperty(process, 'platform', { value: 'win32' })
+  })
+
+  afterEach(() => {
+    Object.defineProperty(process, 'platform', { value: platform })
+    jest.restoreAllMocks()
+  })
+
+  function refuseLocks(times: number) {
+    const { writeFile } = fs.promises
+    let refusals = 0
+    jest
+      .spyOn(fs.promises, 'writeFile')
+      .mockImplementation(async (file, ...rest) => {
+        if (String(file).endsWith('.lock') && refusals++ < times) {
+          throw Object.assign(new Error('EPERM: open'), { code: 'EPERM' })
+        }
+        return writeFile(file, ...rest)
+      })
+  }
+
+  const add = (id: string) =>
+    updateConfigFile('config.json', config => ({
+      ...config,
+      tracks: [...(config.tracks ?? []), track(id)],
+    }))
+
+  test('and is asked for again', async () => {
+    await runInTmpDir(async ctx => {
+      fs.writeFileSync('config.json', '{"tracks":[]}')
+      fs.writeFileSync('config.json.lock', '')
+      refuseLocks(2)
+      const saved = add('added')
+      await new Promise(resolve => setTimeout(resolve, 200))
+      expect(readConf(ctx).tracks).toEqual([])
+      fs.rmSync('config.json.lock')
+      await saved
+      expect(readConf(ctx).tracks).toEqual([track('added')])
+    })
+  })
+
+  test('and does without where the folder goes on refusing', async () => {
+    await runInTmpDir(async ctx => {
+      fs.writeFileSync('config.json', '{"tracks":[]}')
+      refuseLocks(Infinity)
+      await add('added')
+      expect(readConf(ctx).tracks).toEqual([track('added')])
+    })
+  })
+})
