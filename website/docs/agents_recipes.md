@@ -593,7 +593,8 @@ return jb.loadSessionSpec({
   open session already has, which the notifications name.
 - Take the GenArk gene track as `<assembly>-ncbiRefSeq`, a bigGenePred whose
   labels are gene symbols. `-ncbiGff` labels a gene with its locus tag wherever
-  RefSeq has no symbol for it.
+  RefSeq has no symbol for it. A bacterial `GCF_` hub has `-ncbiGene` instead,
+  and a `GCA_` hub usually has neither.
 - Keep the step that makes each `uri` absolute. Lifted out of a fetched config,
   a relative one resolves against whatever config is open instead, and 404s.
 - A gene track at whole-chromosome zoom reports `tooLarge` in `notReady`. Add it
@@ -622,8 +623,8 @@ return {
 }
 ```
 
-Against volvox this returns the linear displays a `VariantTrack` has —
-`LinearVariantDisplay` and `LinearMarkDisplay`, among them.
+Against volvox this returns the linear displays a `VariantTrack` has,
+`LinearVariantDisplay` and `LinearMarkDisplay` among them.
 `configuration.displays` also holds the types other views draw, such as a
 circular view's `ChordVariantDisplay`.
 
@@ -658,8 +659,7 @@ return {
 }
 ```
 
-`jb.sessionSummary()` then lists both views with their ids, and
-`jb.session.views.find(v => v.id === viewId)` is either one. A key the view does
+`jb.sessionSummary()` then lists both views with their ids. A key the view does
 not take throws before anything opens, naming it.
 
 ## Edit what is open
