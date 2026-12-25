@@ -205,6 +205,38 @@ describe('MultiPairwiseSyntenyAdapter', () => {
     ])
   })
 
+  // d_vs_anchor.paf with the anchor contig spelled `A`, beside two files
+  // spelling it `ctgA`
+  it.each([
+    ['ctgA', ['ctgA', 'A']],
+    ['A', ['A', 'ctgA']],
+  ])(
+    'asks each file under its own name for the contig, and answers under %s',
+    async (refName, fileRefNames) => {
+      const adapter = makeAdapter([
+        ...STAR.slice(0, 2),
+        paf('d_vs_anchor_renamed', ['genomeD', 'anchor']),
+      ])
+      const region = { assemblyName: 'anchor', start: 0, end: 30000 }
+      const read = (query: Parameters<Adapter['getFeatures']>[0]) =>
+        firstValueFrom(
+          adapter
+            .getFeaturesInMultipleRegions([query], { clipToRegion: true })
+            .pipe(toArray()),
+        )
+      const features = await read({ ...region, refName, fileRefNames })
+      expect(features.map(f => mateOf(f).assemblyName)).toEqual([
+        'genomeB',
+        'genomeC',
+        'genomeD',
+      ])
+      expect(new Set(features.map(f => f.get('refName')))).toEqual(
+        new Set([refName]),
+      )
+      expect(await fetch(adapter, { ...region, refName })).not.toHaveLength(3)
+    },
+  )
+
   it('declares every mate as a lane, in child order', async () => {
     expect((await makeAdapter(STAR).getHeader()).lanes).toEqual([
       { name: 'genomeB' },

@@ -8,6 +8,7 @@ import {
   cachedSetup,
   isContigSource,
   isFeatureAdapter,
+  memberRegion,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { listedAttributes } from '@jbrowse/core/data_adapters/BaseAdapter/rowSources'
 import { SimpleFeature, createStatusFanOut } from '@jbrowse/core/util'
@@ -160,23 +161,6 @@ function anyHasData(hasData: (boolean | null)[]) {
     return true
   }
   return hasData.every(h => h === false) ? false : null
-}
-
-// The region under the member's own name for its contig, where the stack's files
-// disagree on it.
-async function memberRegion(
-  dataAdapter: BaseFeatureDataAdapter,
-  region: Region,
-  opts: BaseOptions,
-) {
-  if (!region.fileRefNames) {
-    return region
-  }
-  const own = new Set(await dataAdapter.getRefNames(opts))
-  const refName = own.has(region.refName)
-    ? undefined
-    : region.fileRefNames.find(name => own.has(name))
-  return refName ? { ...region, refName } : region
 }
 
 function memberRegions(
