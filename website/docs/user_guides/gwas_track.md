@@ -28,8 +28,23 @@ https://s3.amazonaws.com/jbrowse.org/genomes/hg19/gwas/summary_stats.txt.gz
 ```
 
 Its peaks include FTO at chr16:53.8 Mb, TMEM18, MC4R and SEC16B. The file has no
-LD data; the LD-colored demo below pairs `gwas_giant-bmi_meta_women-only.gz`
-with a PLINK table, both under `jbrowse.org/demos/gwas/`.
+LD data.
+
+## Adding a GWAS track
+
+Open the track selector, choose **Add track...** in its ☰ menu, and give the
+GWAS file, plus its tabix index unless it sits at `<file>.tbi`.
+
+- A `.txt.gz` or `.txt.bgz` opens as a GWAS track. For a `.bed.gz` or `.tsv.gz`,
+  choose **GWAS adapter** under **Adapter type**, which offers it below the
+  field.
+- _Score column_ and _Score transform_ name the column and how it maps onto
+  -log₁₀(p) (the [`scoreColumn`](/docs/config/gwasadapter/#slot-scorecolumn) and
+  [`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) slots). The
+  [dog selection tutorial](/docs/tutorials/dog10k_selection#scanning-the-genome-for-toy-versus-giant-fst-peaks)
+  plots an Fst column this way.
+- _PLINK LD table_ (optional) takes a `.ld` or `.vcor`, bgzipped or not. A
+  bgzipped one gets a field for its tabix index.
 
 ## Public data sources
 
@@ -50,10 +65,16 @@ FinnGen writes chromosome X as `23`, so the assembly's
 ## LD data
 
 With an LD file loaded, the track colors points by r² to an index SNP, marking
-the nearby variants in linkage with the lead signal. JBrowse picks the index as
-described under [Adding a GWAS track](#adding-a-gwas-track).
+the nearby variants in linkage with the lead signal.
 
 <Figure caption="LD coloring at STAT4: the lead SNP is the diamond, and other points shade by their r² to it." src="/img/gwas/locuszoom_ld.png" />
+
+- **The index** is the highest-scoring SNP on screen when the track opens. To
+  change it, right-click a point and choose **Color by LD to ...**, or use **LD
+  → Set index SNP to top hit** in the track menu.
+- **LD → Color by LD to index SNP** turns the coloring on and off.
+- A session spec can
+  [name the index SNP](/docs/config_guides/gwas_track#example) to open on.
 
 The embedded
 [LocusZoom-style LD example](https://jbrowse.org/storybook/lgv/locus-zoom-ld/)
@@ -129,37 +150,17 @@ the peak is tagging: index `rs1121980`, 51 variants, spanning 51 kb of FTO's
 first intron. Load `clumps.bed` through a
 [`BedAdapter`](/docs/config/bedadapter) beside the GWAS track.
 
-## Adding a GWAS track
+## Comparing studies
 
-Open the track selector, choose **Add track...** in its ☰ menu, and give the
-GWAS file, plus its tabix index unless it sits at `<file>.tbi`.
-
-- A `.txt.gz` or `.txt.bgz` opens as a GWAS track. For a `.bed.gz` or `.tsv.gz`,
-  choose **GWAS adapter** under **Adapter type**, which offers it below the
-  field.
-- _Score column_ and _Score transform_ name the column and how it maps onto
-  -log₁₀(p) (the [`scoreColumn`](/docs/config/gwasadapter/#slot-scorecolumn) and
-  [`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) slots). The
-  [dog selection tutorial](/docs/tutorials/dog10k_selection#scanning-the-genome-for-toy-versus-giant-fst-peaks)
-  plots an Fst column this way.
-- _PLINK LD table_ (optional) takes a `.ld` or `.vcor`, bgzipped or not. A
-  bgzipped one gets a field for its tabix index.
-
-With an LD table the track opens colored by r² to an index SNP. JBrowse picks
-the highest-scoring SNP on screen; right-click any point or use the track menu's
-**LD** submenu to change it. A session spec can
-[name the index SNP](/docs/config_guides/gwas_track#example) to open on.
-
-With several GWAS tracks open, each picks its own index. Right-click a point and
-choose **Color all GWAS tracks by LD to ...** to set one index on every track in
-the view that has an LD file. Where two studies share a signal, the same high-r²
-SNPs then top both peaks.
-
-To compare many studies, stack them as rows of one track: select the GWAS tracks
-in the track selector, open the selection cart and choose **Create multi-row
-track...**. The stack has one index SNP and one axis. The config guide shows
-[a stack written as config](/docs/config_guides/gwas_track#several-studies),
-with a significance line.
+- **A few tracks, one locus:** each GWAS track picks its own index SNP.
+  Right-click a point and choose **Color all GWAS tracks by LD to ...** to set
+  one index on every track in the view that has an LD file. Where two studies
+  share a signal, the same high-r² SNPs then top both peaks.
+- **Many studies:** select the GWAS tracks in the track selector, open the
+  selection cart and choose **Create multi-row track...**. The stack has one row
+  per study, one index SNP and one axis. The config guide shows
+  [a stack written as config](/docs/config_guides/gwas_track#several-studies),
+  with a significance line.
 
 ## See also
 
