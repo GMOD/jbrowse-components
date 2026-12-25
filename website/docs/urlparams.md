@@ -12,12 +12,11 @@ JBrowse Web reads its launch state from the URL. Embedded components such as
 ## Query string or hash fragment
 
 - Every parameter works in either place: `?config=…&loc=…` or `#config=…&loc=…`.
-- A fragment is never sent to the server, so a long value (an `encoded-` or
-  `json-` session, a whole [session spec](#session-spec), a big
-  `&sessionTracks=`) does not count against the server's request-line limit,
-  which rejects a long query string with HTTP 414. The Share button writes every
-  link as a hash URL, which also keeps a short link's key out of the web
-  server's logs.
+- Use the fragment for a long value (an `encoded-` or `json-` session, a whole
+  [session spec](#session-spec), a big `&sessionTracks=`). A browser never sends
+  the fragment, where a server rejects a long query string with HTTP 414.
+- The Share button writes every link as a hash URL, which also keeps a short
+  link's key out of the web server's logs.
 - If the fragment contains an `=`, JBrowse reads its parameters only from there
   and ignores the query string. A link must therefore put every parameter in the
   fragment: `?config=my.json#session=spec-{…}` loads the default `config.json`,
@@ -33,10 +32,17 @@ One linear genome view, from a handful of parameters:
   `&highlight=`, `&sessionTracks=` and `&extendSession=` apply only to this
   launch. Every other launch type holds the same settings inside the session it
   loads.
-- `?config=`, `&sessionName=`, `&hubURL=`, `&renderer=`, `&tour=` and
-  `&session=` work for any launch type.
-- `&password=` holds an older [`&session=share-`](#sessionshare-) link's key,
-  and `&adminKey=` belongs to [](/docs/quickstart_adminserver).
+- One of `&assembly=` or `&loc=` is what opens the view. Without either, the
+  link opens the config's `defaultSession` and a notice names the parameters it
+  left out.
+- `?config=`, `&sessionName=`, `&renderer=`, `&tour=` and `&safeMode` work with
+  any launch type.
+- `&password=` holds an older [`&session=share-`](#sessionshare-) link's key.
+- `&adminKey=` belongs to [](/docs/quickstart_adminserver), and `&adminServer=`
+  is the address its edits are posted to, `/updateConfig` by default.
+- Once the session is open, JBrowse replaces the parameters that asked for it
+  with [`&session=local-`](#sessionlocal-) in the address bar, so copy the link
+  you wrote rather than the one you see.
 
 ### ?config=
 
@@ -80,10 +86,9 @@ One linear genome view, from a handful of parameters:
   track's own `searchIndex`
   ([track hubs](/docs/config_guides/text_searching#track-hubs)).
 - Several whitespace-separated locstrings (`%20` in a URL) open a discontinuous
-  view showing each region in turn: a gene and its fusion partner, an allele
-  beside the sequences it derives from. The location box displays the same form
-  once a view holds more than one region, so what you copy out of it pastes back
-  into a URL.
+  view showing each region in turn, such as a gene and its fusion partner. The
+  location box shows the same form, so what you copy out of it pastes into a
+  URL.
 - Several gene names, or names mixed with locstrings, open the same way; see
   [the search box](/docs/user_guides/basic_usage#using-the-location-search-box)
   for how a list resolves.
@@ -96,12 +101,13 @@ One linear genome view, from a handful of parameters:
 
 `&assembly=hg38&regions=chr1,chr2,chr3`
 
-Restricts the whole-genome overview to this subset of the assembly's
-chromosomes, in this order, for dropping unplaced contigs or reordering. Names
-resolve through the assembly's aliases and take [globs](#glob-region-names) and
-[`genome`](#the-genome-entry). It requires `&assembly=`, is ignored when `&loc=`
-is set, and is the simple-URL form of the spec's
-[`regions`](#fields-every-view-takes).
+Restricts the whole-genome overview to these chromosomes, in this order, to drop
+unplaced contigs or reorder.
+
+- It requires `&assembly=`, and is ignored when `&loc=` is set.
+- Names resolve through the assembly's aliases, and may be
+  [globs](#glob-region-names) or [`genome`](#the-genome-entry).
+- It is the simple-URL form of the spec's [`regions`](#fields-every-view-takes).
 
 ### &highlight=
 
@@ -245,19 +251,22 @@ screen; the fatal error dialog offers the same thing as a button.
 
 ### Navigating within the default session
 
-`&extendSession=true` beside `&loc=` navigates a curated `defaultSession`
-instead of replacing it:
+`&extendSession=true` applies the link to the config's `defaultSession` instead
+of replacing it:
 
 ```text
-?loc=chr1:100000-200000&extendSession=true
+?extendSession=true&loc=chr1:100000-200000&tracks=vcf_track
 ```
 
-`&loc=`, `&regions=`, `&tracks=`, `&highlight=`, `&nav=` and `&tracklist=` then
-apply to the first linear genome view of that session, whose assembly is used,
-so `&assembly=` is not needed. `&tracks=` and `&highlight=` add to the ones the
-session opens with. `&sessionTracks=` adds its track configs to that session,
-and `&tracks=` can name them. With no linear genome view in the session, a
-notice names the parameters that were not applied.
+- `&loc=`, `&regions=`, `&tracks=`, `&highlight=`, `&nav=` and `&tracklist=`
+  apply to the first linear genome view of that session. `&tracks=` and
+  `&highlight=` add to the ones it opens with.
+- `&assembly=` is needed only when that view shows no assembly and the config
+  has several.
+- `&sessionTracks=` adds its track configs to the session, and `&tracks=` can
+  name them.
+- With no linear genome view in the session, a notice names the parameters that
+  were not applied.
 
 ## Launch precedence
 
@@ -274,10 +283,10 @@ decides what opens and the rest are layered onto it or dropped. Highest first:
 - **`&loc=`/`&assembly=`** alone open a fresh single linear genome view.
 - A link with none of these opens the config's `defaultSession`.
 
-`?config=`, `&sessionName=` and `&renderer=` sit outside the ranking and apply
-to whichever launch wins. `&sessionTracks=` applies to the hub launch, to the
-bare shorthand and to `&extendSession=true`. A `&session=` lists its tracks
-itself, so `&sessionTracks=` adds none there.
+`?config=`, `&sessionName=`, `&renderer=`, `&tour=` and `&safeMode` sit outside
+the ranking and apply to whichever launch wins. `&sessionTracks=` applies to the
+hub launch, to the bare shorthand and to `&extendSession=true`. A `&session=`
+lists its tracks itself, so `&sessionTracks=` adds none there.
 
 ## Session spec
 
@@ -326,12 +335,15 @@ order so each can name what the ones before it registered:
   fully self-contained: a novel assembly, its tracks, and the views over them.
 - `sessionConnections` attaches connections, UCSC track hubs or JBrowse hubs,
   and waits for each to finish fetching before launching the views, so a view
-  can name an assembly or trackId the connection supplies. A spec with no
-  `views` leaves the connection to open a view. [`&hubURL=`](#huburl) relies on
-  exactly this.
+  can name an assembly or trackId the connection supplies. An empty
+  `"views": []` leaves the connection to open a view, as [`&hubURL=`](#huburl)
+  does without `&assembly=`.
 - `sessionTracks` registers track configs, the spec form of `&sessionTracks=`.
 - `views`, then a `layout` that tiles them into a
-  [workspace](#tiled-views--workspaces).
+  [workspace](#tiled-views--workspaces). `views` is the one required key.
+
+`sessionName` names the session, and [`&sessionName=`](#sessionname) in the same
+link wins over it. Any other top-level key is reported and ignored.
 
 Everything a session holds this way stays with the session: opening the link
 never writes into the `config.json` the instance serves.
@@ -383,19 +395,15 @@ never writes into the `config.json` the instance serves.
 }
 ```
 
-[`&sessionName=`](#sessionname) names a spec's session the same as any other
-launch.
-
 ### Fields every view takes
 
 - `id` pins the created view's id so another view in the same spec can point at
   it (an MsaView's `connectedViewId`). It is the one key the launcher reserves;
   the rest of what every view takes comes from `BaseViewModel` and appears in
   each view's table below, `displayName` among them.
-- `regions` is the spec form of [`&regions=`](#regions): with no `loc`, it
-  restricts the whole-genome overview to these chromosomes, in this order. It
-  works on the linear genome view, the [circular view](#circular-view), each
-  axis of a [dotplot](#dotplot-view) and each row of a
+- `regions` is the spec form of [`&regions=`](#regions). It works on the linear
+  genome view, the [circular view](#circular-view), each axis of a
+  [dotplot](#dotplot-view) and each row of a
   [synteny view](#linear-synteny-view). Volvox showing its two contigs, order
   reversed:
 
@@ -435,13 +443,14 @@ covers sixteen scaffolds in one entry and survives the assembly being rebuilt.
 
 #### The genome entry
 
-The entry `genome` names an assembly's whole genome, in assembly order. Where
-its `refNameAliases` is an NCBI sequence report (`sequence_report.tsv` or
-`_assembly_report.txt`), that is the sequences the report calls assembled
-molecules: chromosomes and linkage groups, plasmids, organelle genomes and
-segments. Unlocalized and unplaced scaffolds, alts and patches are left out, so
-`["genome", "chrUn_GL000195v1"]` adds one unplaced scaffold.
+The entry `genome` names an assembly's whole genome, in assembly order.
 
+- Where the assembly's `refNameAliases` is an NCBI sequence report
+  (`sequence_report.tsv` or `_assembly_report.txt`), that is the sequences the
+  report calls assembled molecules: chromosomes and linkage groups, plasmids,
+  organelle genomes and segments.
+- Unlocalized and unplaced scaffolds, alts and patches are left out, so
+  `["genome", "chrUn_GL000195v1"]` adds one unplaced scaffold.
 - A whole-genome view given no names opens the same set, and `["*"]` opens every
   sequence.
 - On an assembly whose aliases state no roles, `genome` names every sequence.
@@ -491,14 +500,11 @@ A `tracks` entry is a trackId string, or an object with initial display state:
   `{ "trackId": "my_bam_track", "type": "LinearAlignmentsDisplay", "height": 300 }`
   is the shorthand for the nested form. Use the explicit form when you also pass
   `trackSnapshot`.
-- `modifiers` takes the [jb2export](/docs/jbrowse-img) command line's track
-  options, such as
-  `["color:strand", "sort:base", "encoding.color.field=tags.HP"]`. A linear
-  genome view applies them over the entry's other settings once it has
-  navigated, so `sort:` pivots at the view's center. A path reaches into a
-  setting written flat, as a modifier writes it: on a multi-sample variant
-  track, `["rows.axis.width=150", "rows.color.field=population"]` widens the
-  row-label column and colors each sample's row by its `population`.
+- `modifiers` takes the [jb2export](/docs/jbrowse-img#track-modifiers) command
+  line's track options, such as
+  `["color:strand", "sort:base", "rows.axis.width=150"]`. A linear genome view
+  applies them over the entry's other settings once it has navigated, so `sort:`
+  pivots at the view's center.
 
 ### Linear genome view
 
@@ -544,14 +550,11 @@ restores natively:
 
 <!-- END GENERATED SPEC_KEYS LinearGenomeView -->
 
-- `bpPerPx` and `offsetPx` are the zoom and the horizontal scroll, and they are
-  the exception to the rule above: the view stores its viewport as a genomic
-  window now, so neither is a declared property, but the view still accepts and
-  converts both. `loc` survives an assembly whose regions were rebuilt; use
-  these two only to reproduce a viewport to the pixel. The conversion stores the
-  old zoom, until the view's first width measure, as `legacyBpPerPx`, a declared
-  property for saved sessions. Write the window fields above (or `loc`) rather
-  than setting it yourself.
+- `bpPerPx` and `offsetPx`, the zoom and the horizontal scroll, are accepted
+  too, and converted to the window fields above. Use them only to reproduce a
+  viewport to the pixel, since `loc` survives an assembly whose regions were
+  rebuilt. The declared property `legacyBpPerPx` belongs to that conversion, so
+  leave it out.
 - `displayedRegions` gives the regions the view lays out as full
   `{refName, start, end, assemblyName}` objects, which is the form for showing
   part of a chromosome; `regions` names whole ones.
@@ -668,11 +671,10 @@ feature" item and a feature search write
 - **By name**, `{"refName": "ctgA", "name": "EDEN"}`, matched exactly and
   case-insensitively within that refName. Prefer this. A name that is ambiguous
   (a gene and its same-named transcript) boxes both.
-- **By span**, `{"refName": "ctgA", "start": 1049, "end": 9000}`, in interbase
-  coordinates, matched within one base of the track's record. A location box
-  reads the same feature as `ctgA:1,050-9,000`, so coordinates copied off the
-  screen are a base short at the start. An entry with both forms falls back to
-  `name` when the span misses.
+- **By span**, `{"refName": "ctgA", "start": 1049, "end": 9000}`, matched within
+  one base of the track's record. `start` is 0-based, so take one off the
+  `ctgA:1,050-9,000` a location box shows. An entry with both forms falls back
+  to `name` when the span misses.
 - A span that resolves to nothing logs a console warning once data covering it
   has loaded; a name that resolves to nothing logs no warning. The
   clear-highlights button in the view header removes them.
@@ -813,10 +815,10 @@ restores natively:
 
 #### Dotplot highlights
 
-`highlight` works as it does on the linear genome view. A region draws as a
-vertical band when its assembly matches the horizontal axis and a horizontal
-band when it matches the vertical one, so on a self-vs-self plot it appears on
-both. Include `assemblyName` to tie a band to one axis of a non-self plot.
+`highlight` works as it does on the linear genome view. A region on the
+horizontal axis's assembly draws as a vertical band, and one on the vertical
+axis's as a horizontal band, so a self-vs-self plot shows both. Include
+`assemblyName` to tie a band to one axis of a non-self plot.
 
 ```json live config=test_data/volvox/config_main_thread.json
 {
@@ -1054,8 +1056,9 @@ restores natively:
 
 <!-- END GENERATED SPEC_KEYS SpreadsheetView -->
 
-`fileType` is one of `VCF`, `BED`, `BEDPE` or `STAR-Fusion`, for a URL with no
-extension or a STAR-Fusion file, which has no extension.
+`fileType` is one of `VCF`, `BED`, `BEDPE` or `STAR-Fusion`, for a URL whose
+name does not say. JBrowse recognizes a STAR-Fusion file by its `#FusionName`
+header.
 
 ### SV inspector
 
@@ -1152,21 +1155,25 @@ describes.
 A spec's `layout` arranges its views into a tiled workspace. It is a tree of two
 kinds of node:
 
-- a **panel**, with a `views` array of indices into the spec's `views`, stacked
-  vertically. An index names every view that entry created: a
-  [`ProteinView`](#plugin-provided-view-types) with a `connectedView` opens its
-  genome view and then the structure, and its index is the pair, stacked. An
-  entry may also be a view id the spec pinned with
-  [`id`](#fields-every-view-takes), to place one of those views alone
+- a **panel**, with a `views` array of indices into the spec's `views`, or of
+  view ids the spec pinned with [`id`](#fields-every-view-takes), stacked
+  vertically
 - a **container**, with `children` and a `direction`: `"horizontal"`,
   `"vertical"` or `"tabs"` (one tab group, one child visible at a time)
 
-Containers nest arbitrarily deep. An index past the end, or an id no view in the
-spec has, is reported and left out of the layout. A view the layout never names
-joins the first panel. The live session takes the same layout tree:
-`jb.session.applyLayoutSpec(layout)` (see
-[the live model guide](/docs/agents_live_model)) counts a panel's indices into
-`jb.session.views` instead, and refuses a panel spelled any other way.
+- An index names every view its entry created. A
+  [`ProteinView`](#plugin-provided-view-types) with a `connectedView` opens its
+  genome view and then the structure, so its index is the pair, stacked; an id
+  places one of them alone.
+- Containers nest arbitrarily deep.
+- A view goes in one panel, and a view the layout never names joins the first.
+- An index past the end, or an id no view in the spec has, is reported and left
+  out of the layout.
+- A key other than `views`, `children`, `direction` and `size` is reported, and
+  the views stay stacked.
+- `jb.session.layoutViews(layout)` takes the same tree in a running session,
+  counting indices into `jb.session.views`
+  ([the live model guide](/docs/agents_live_model)).
 
 Views 0 and 1 stacked in a left panel taking 70% of the width, view 2 alone on
 the right:
@@ -1206,9 +1213,9 @@ the right:
 - `size` is a panel's proportion of the split, at any depth: a nested container
   sizes its children as well as taking a share of its parent.
 - Size every sibling and the numbers are proportions, so `7` and `3` lay out the
-  same as `70` and `30`. Leave one bare and they are read as percentages, the
-  bare panel taking what the sized ones leave: `70` beside a bare panel is
-  70/30, and `7` beside a bare panel is 7/93.
+  same as `70` and `30`.
+- Leave one bare and they are read as percentages, the bare panel taking the
+  rest: `70` beside a bare panel is 70/30, and `7` beside one is 7/93.
 - Dragging the divider adjusts from there, and the position is saved with the
   session.
 
@@ -1264,8 +1271,9 @@ rather than instructions for building one.
 
 ### &session=json-
 
-A plain JSON snapshot, the shape "Export session..." produces, and the Share
-button's "Plaintext JSON" option: the longest format, and the one to read.
+A plain JSON snapshot, for a link written by hand. **File → Export session**
+saves one in this form, and **View session JSON** in the Share dialog's settings
+menu shows what goes inside `"session"`.
 
 ```text
 &session=json-{"session":{"id":"xSHu7qGJN","name":"test","sessionPlugins":[{"name":"MsaView","esmUrl":"https://jbrowse.org/plugins/jbrowse-plugin-msaview/latest/dist/jbrowse-plugin-msaview.esm.js"}]}}
@@ -1273,9 +1281,8 @@ button's "Plaintext JSON" option: the longest format, and the one to read.
 
 ### &session=encoded-
 
-The JSON snapshot as base64 plus gzip is the Share button's "Long link" option.
-It works without the session-sharing server, and because it is long the Share
-button puts it [in the fragment](#query-string-or-hash-fragment).
+The snapshot, compressed and base64-encoded, is the Share button's **Long link**
+option. It works without the session-sharing server.
 
 ```text
 https://jbrowse.org/code/jb2/main/#session=encoded-eJyNU2FzmkAQ_SvOfaaNIKDyLbFN0xlrTWRqnU4mc8ACm8BB7k6Ndfj...
@@ -1297,16 +1304,17 @@ config does not have.
 
 `https://host/jbrowse2/#session=share-Xb3_kPq9LmZ`, from the Share button.
 
-- The client mints a random key, encrypts the session and uploads the blob
-  without the key to a DynamoDB store, under a hash of the key. The link
-  contains only the key, and the recipient's browser sends the store only the
-  hash and decrypts the session itself, so the store's contents cannot be read
-  even by JBrowse administrators.
+- Your browser encrypts the session with a random key and uploads it to the
+  share service under a hash of the key, with the date and the page's address
+  (its `?config=`, no session).
+- The link holds the key. The recipient's browser sends the service only the
+  hash and decrypts the session itself, so JBrowse administrators cannot read
+  what is stored.
 - A share service that names its own ids puts the id in the link before the key.
 - A link from before JBrowse 5 has its key in `&password=`, and still opens.
-- Behind a firewall that cannot reach the shortener, the Share dialog's gear
-  icon switches to "Long link". `shareURL` in the config points at a shortener
-  of your own.
+- Behind a firewall that cannot reach the share service, pick **Long link** from
+  the Share dialog's gear icon. `shareURL` in the config points at a service of
+  your own.
 
 #### Are share links reproducible
 
@@ -1331,17 +1339,16 @@ not installed for the user.
   the plugin store publishes. The loader resolves the bundle as the global
   `JBrowsePlugin<Name>`, so a definition with only a `url` loads the script but
   does not find the global.
-- **An unrecognized plugin prompts the visitor.** Anything not served from
-  `https://jbrowse.org/plugins/` and not in the
-  [plugin store](https://jbrowse.org/jb2/plugin_store/) opens an "unknown
-  plugins" dialog before the session loads, since a plugin is arbitrary
-  JavaScript running with the page's privileges. A config's `plugins` are gated
-  the same way, but only when the config is cross-origin.
+- **An unrecognized plugin prompts the visitor** before the session loads, since
+  a plugin is JavaScript running with the page's privileges. One served from
+  `https://jbrowse.org/plugins/` or listed in the
+  [plugin store](https://jbrowse.org/jb2/plugin_store/) does not. A config's
+  `plugins` prompt the same way when the config is cross-origin.
 - **A JSON session bypasses the launcher.** A plugin's view type opened this way
   is instantiated straight from the snapshot, so anything its
   [launcher](#plugin-provided-view-types) would have resolved has to be written
-  out. Build the session in the app and copy it out of Share, gear, "Plaintext
-  JSON".
+  out. Build the session in the app and copy it from **View session JSON** in
+  the Share dialog's settings menu.
 - **These URLs get long.** Put the session
   [in the fragment](#query-string-or-hash-fragment), and `config=` with it,
   since a fragment containing `=` makes JBrowse ignore the query string.
