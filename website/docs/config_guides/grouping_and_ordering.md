@@ -6,29 +6,26 @@ description:
 guide_category: Track types
 ---
 
-A gene track's biotype sections, an alignments track's haplotype bands, a
-multi-sample variant track's karyotype rows, a multiway synteny track's lanes
-and a multi-row display's partitions are all set by a field (or, for multiway
-synteny, the assembly itself) that splits the data into sections and a `sort`
-list that orders them. Each example below links to the guide or tutorial that
-works it through in full.
+A track splits its data on a field, and a `sort` list orders the pieces. The
+pieces are the biotype sections of a gene track, the haplotype bands of an
+alignments track, the sample rows of a variant track or the lanes of a multiway
+synteny track.
 
 ## `field` and `sort`
 
-Most of these displays take a `facet` object: `{ field, sort }`. `field` is a
-feature attribute, a dotted path into a structured one (`INFO.SVTYPE`), or a
-`jexl:` expression — each distinct value it returns makes one section. `sort` is
-a list of values: the ones it names stack first, in that order, and every other
-value found in the data follows, sorted. A value in `sort` that the data never
-produces is never drawn, because `sort` orders sections and does not create
-them. Naming one ahead of time therefore adds no refetch when it later appears.
+Most displays take a `facet` object, `{ field, sort }`:
 
-A `rows.sort` orders a display's rows by the same rule, with one difference:
-rows a source lists, such as a VCF's samples or a multi-BigWig's subtracks, keep
-the source's order past the `sort` list rather than sorting.
+- **`field`** is a feature attribute, a dotted path into a structured one
+  (`INFO.SVTYPE`) or a `jexl:` expression. Each distinct value makes one section
+- **`sort`** lists the values whose sections stack first. The others follow,
+  sorted. A listed value the data does not have draws nothing, so you can name
+  one ahead of time
 
-A short form exists for the common case of no ordering: `"facet": "tags.HP"` is
-`"facet": { "field": "tags.HP", "sort": [] }`.
+`"facet": "tags.HP"` is short for a facet with no `sort`.
+
+`rows.sort` orders a display's rows by the same rule, except that rows a source
+lists, such as a VCF's samples or a multi-BigWig's subtracks, keep the source's
+order past the `sort` list.
 
 ## Feature tracks
 
@@ -55,15 +52,18 @@ from the same list:
 
 <Video src="/media/ui/gene_track_channel_spec.mp4" caption="Edit plot from the Group by dialog, the spec above pasted in, and the sections in the facet's sort order." />
 
-[The gene track guide's Grouping features into sections section](/docs/user_guides/gene_track#grouping-features-into-sections)
-has the full mechanism — the Group by/Color by menus, the draggable chips, and
-what **Edit plot...** accepts.
+[The gene track guide](/docs/user_guides/gene_track#grouping-features-into-sections)
+covers the **Group by** and **Color by** menus and the draggable chips.
 
 ## Alignments tracks
 
-The alignments displays take `facet` the same way, with one more list:
-`"coverageOnly": ["2"]` draws those sections as their coverage band, without
-reads. Besides a tag or any other field they section by these read dimensions:
+One section per haplotype tag, with haplotype 2 as its coverage band alone:
+
+```json
+"facet": { "field": "tags.HP", "coverageOnly": ["2"] }
+```
+
+Besides a tag or any other field, `field` can be one of these read dimensions:
 
 <!-- BEGIN GENERATED READ_DIMENSIONS -->
 
@@ -84,19 +84,14 @@ reads. Besides a tag or any other field they section by these read dimensions:
 
 <!-- END GENERATED READ_DIMENSIONS -->
 
-The same idea over a `LinearMarkDisplay` faceting a BAM by its `HP` haplotype
-tag:
-
-<Figure src="/img/mark_display/facet.png" caption="HG002 ONT reads faceted by their HP tag: each haplotype's reads packed into a separate band under the chip that names it, and the untagged reads in a third."/>
-
-[The cookbook's alignments recipe](/docs/cookbook#alignments-tracks) has a
-worked `LinearAlignmentsDisplay` config; the reordering rule is the same `sort`.
+[The cookbook's alignments recipe](/docs/cookbook#alignments-tracks) has a whole
+track config.
 
 ## Variant tracks
 
-`LinearVariantDisplay` takes the same `facet` object to band rows by a metadata
-column instead of VCF file order. In the two examples below, the bands group
-samples that the VCF lists in whatever order it has them:
+On `LinearVariantDisplay`, `facet` bands the sample rows by a column of the
+[samples table](/docs/config_guides/variant_track#auto-coloring-samples-by-metadata).
+Fly lines by their karyotype for an inversion, standard first:
 
 ```json
 "facet": { "field": "karyotype", "sort": ["Standard", "In(2L)t"] }
@@ -104,43 +99,34 @@ samples that the VCF lists in whatever order it has them:
 
 <Figure src="/img/popgen/in2lt_inversion.png" caption="Top: the six dm6 arms with the In(2L)t extent over Fst. Below: chr2L with one row per DGRP line, grouped by karyotype." links="Six arms=popgen/fst_in2lt_2L"/>
 
+Mosquitoes by theirs, in dosage order:
+
 ```json
 "facet": { "field": "karyotype", "sort": ["2L+a/2L+a", "2La/2L+a", "2La/2La"] }
 ```
 
 <Figure src="/img/ld/anopheles_2la.png" caption="Ag1000G arm 2L with the published extents of 2La and Vgsc above r² blocks for Cameroon and Gabon."/>
 
-Each order follows the genetics: dosage order in the mosquito figure,
-standard-before-inverted in the fly figure, both read off the `sort` lists
-above.
+The
 [linkage disequilibrium tutorial](/docs/tutorials/ld_human#thin-a-whole-chromosome-arm-to-a-grid)
-works through the mosquito one, and
+works through the mosquito inversion, and
 [population genomics](/docs/tutorials/population_genomics#the-inversion-genome-wide-and-within-each-arrangement)
-reads the fly inversion as diversity in each arrangement.
+the fly one.
 
 ## The mark display
 
-`LinearMarkDisplay` takes the same `facet` object, and separately, a `row`
-channel that packs features within a section (a BAM's pileup, or any mark whose
-`transform` runs a `pileup` step). Faceting and row-packing are independent — a
-facet splits into sections first, and each mark packs rows inside each section:
+`LinearMarkDisplay` takes the same `facet`, and its marks then run their steps
+inside each section, so a `pileup` packs each section's features into rows:
 
 <Figure src="/img/mark_display/facet.png" caption="HG002 ONT reads faceted by their HP tag: each haplotype's reads packed into a separate band under the chip that names it, and the untagged reads in a third."/>
 
-[The mark display guide's Facets section](/docs/config_guides/mark_display#facets)
-has the full mechanism, including how the track menu's **Sections** list writes
-a drag back into `sort`.
+[The mark display guide](/docs/config_guides/mark_display#facets) has the
+config.
 
 ## Multiway synteny
 
-`MultiWaySyntenyDisplay` draws one lane per assembly rather than one section per
-field value, so there is no `facet` — its `rows` is the lane arrangement, and
-`rows.sort` lists assembly names. `rows.field: 'refName'` draws a lane per copy
-of the window instead, each contig that holds one, and a track naming one genome
-besides the anchor does so by default
-([lane rows](/docs/config/lanerows#slot-field)). It composes with
-`ribbons.encoding.color`, which paints each ribbon by a field, by default the
-relative strand between the two lanes a ribbon joins:
+`MultiWaySyntenyDisplay` has no `facet`. It draws one lane per assembly, and
+`rows.sort` lists assembly names:
 
 ```json addtrack
 {
@@ -183,6 +169,16 @@ relative strand between the two lanes a ribbon joins:
 
 <Figure src="/img/multiway_synteny/lgv_track_lanes_colored.png" caption="A grape locus over seven genomes, lanes pinned by retention, ribbons red where a lane runs the same way as the one above and blue where it is inverted." />
 
+Ribbons are colored by the relative strand of the two lanes they join, until
+[`ribbons.encoding.color`](/docs/config/multiwaysyntenydisplay) names another
+field.
+
+`"rows": { "field": "refName" }` draws a lane per copy of the window instead,
+one for each contig that holds a copy. A track naming one genome besides the
+anchor does so by default ([lane rows](/docs/config/lanerows#slot-field)).
+
+### Lanes the sort leaves out
+
 `rows.sort` can name some of the lanes, or none. `rows.order` says how the rest
 follow:
 
@@ -190,11 +186,11 @@ follow:
   config above draws the same lanes without its `sort`. Use it where the order
   means something, or where the file aligns only neighbouring genomes, as SyRI's
   does, since any other order leaves the bands between lanes empty.
-- `"structure"` puts each lane beside the one whose deletions and insertions
-  against the anchor are most alike, worked out for the window in view. Use it
-  for many genomes of one species, each aligned to every other, where lanes
-  sharing a structure then draw as one block. Over a gene table it compares
-  which of the anchor's genes each lane holds.
+- `"structure"` puts each lane beside the one most like it in deletions,
+  insertions and inversions against the anchor, or over a gene table, in which
+  of the anchor's genes it holds. Use it for many genomes of one species, each
+  aligned to every other, where lanes sharing a structure then draw as one
+  block.
 
 The default, `"auto"`, is `"structure"` for haplotypes read off a graph whose
 ribbons join neighbouring lanes and `"listed"` for everything else. For 30
@@ -237,10 +233,8 @@ the lane controls in the app.
 
 ## Row-partitioned tracks
 
-`LinearMultiRowFeatureDisplay` draws one fixed row per value, set through `rows`
-instead of `facet`, with the same `sort` and without a facet section's chip,
-hiding or overflow merge. Nine ENCODE cell types, pinned to ENCODE's own tiers
-rather than alphabetical order:
+`LinearMultiRowFeatureDisplay` draws one row per value of `rows.field`, in the
+order of `rows.sort`. Nine ENCODE cell types, in the order of ENCODE's tiers:
 
 ```json addtrack
 {
@@ -274,9 +268,8 @@ rather than alphabetical order:
 }
 ```
 
-At a larger scale, a `rows.sort` of six names with `rows.kept` narrows a
-127-epigenome track to the three tissues a figure is about, in the order the
-comparison reads:
+`rows.kept` lists the rows to draw, here with a `sort` to narrow a 127-epigenome
+track to three tissues in a chosen order:
 
 <Figure src="/img/chromhmm_hoxa_fibroblasts.png" caption="Lung fibroblasts, foreskin fibroblasts and ES cells over HOXA. The callouts name the genes active in each fibroblast."/>
 
@@ -286,12 +279,10 @@ derives a row order from the data itself.
 
 ## Reordering at runtime
 
-Every one of these displays writes a drag-to-reorder back into the same `sort`
-slot it read the curated order from — the gene track and mark display's
-**Sections** list, the alignments track menu's group-by sections, multiway
-synteny's **Lanes** menu and lane-header drag, and the multi-row display's row
-drag, which writes `rows.sort`. A session saved after reordering records the new
-order in `config.json` terms.
+Dragging a section chip or a lane header writes the new order into the same
+`sort`, as does reordering rows in the track menu's **Edit
+colors/arrangement...**. **Advanced → Edit plot...** then shows it in the form a
+config takes, so an order arranged by hand can be copied into a `config.json`.
 
 ## See also
 
