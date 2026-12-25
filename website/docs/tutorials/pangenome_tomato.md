@@ -66,7 +66,8 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
   [tomato page](https://genomes.jbrowse.org/pangenomes/tomato) already loads it
 - for the graph and its walk file:
   [`minigraph`](https://github.com/lh3/minigraph), gfatools, htslib (`bgzip`,
-  `tabix`) and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix)
+  `tabix`), [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) and
+  [`seqtk`](https://github.com/lh3/seqtk)
 - for the stacks: [`minimap2`](https://github.com/lh3/minimap2),
   [`samtools`](https://www.htslib.org/),
   [Liftoff](https://github.com/agshumate/Liftoff) and NCBI's `datasets`
@@ -75,7 +76,7 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
 - for the fw3.2 build scripts, also `liftOver`, sra-tools, `vcftools`,
   `bedtools`, `hisat2` and matplotlib
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.2.0+,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ```bash
 # Debian/Ubuntu
@@ -97,7 +98,7 @@ chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBi
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.2.0+,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ## The data
 
@@ -677,12 +678,15 @@ Its walk step, for one assembly:
 ```bash
 # --vc: the path as segment ids, which from-gaf reads
 minigraph -cxasm --vc -t 8 tomato-microtom-minigraph.rgfa.gz M82.pansn.fa > M82.gaf
+# the gaps in the assemblies, runs of 10 N or more
+seqtk gap -l 10 M82.pansn.fa > gaps.bed
+seqtk gap -l 10 VF36.pansn.fa >> gaps.bed
 # one GAF per assembly, Micro-Tom left out: its walk comes from the rGFA's own
 # tags
-gfa-to-tabix from-gaf tomato-microtom-minigraph.rgfa.gz M82.gaf VF36.gaf -o walks.gfa.gz
+gfa-to-tabix from-gaf tomato-microtom-minigraph.rgfa.gz M82.gaf VF36.gaf --gaps gaps.bed -o walks.gfa.gz
 # --walks: write tomato-microtom-minigraph.MicroTom.walks.gz and its index, in
 #   Micro-Tom's coordinates
-gfa-to-tabix walks.gfa.gz --walks --refs MicroTom -o tomato-microtom-minigraph
+gfa-to-tabix walks.gfa.gz --walks --refs MicroTom --gaps gaps.bed -o tomato-microtom-minigraph
 ```
 
 For loci of your own, edit `LOCI` at the top of the second script. Each line has

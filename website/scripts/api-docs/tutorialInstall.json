@@ -67,6 +67,10 @@
     "apt": "samtools",
     "conda": "samtools"
   },
+  "seqtk": {
+    "apt": "seqtk",
+    "conda": "seqtk"
+  },
   "vcftools": {
     "apt": "vcftools",
     "conda": "vcftools"
