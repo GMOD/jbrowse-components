@@ -6,22 +6,27 @@ description:
 guide_category: Deployment
 ---
 
-JBrowse Web is a folder of static files that reads your data files over HTTP, so
-the web server decides who sees a dataset. To keep one private, serve the app,
-`config.json` and the data from one site, and put that whole site behind a
-login. Once the user signs in, the browser attaches the login (a session cookie
-or HTTP Basic credentials) to every request on that site by itself, including
-the range requests JBrowse's workers make for BAM, CRAM and other indexed files,
-so `config.json` stays an ordinary config with the data's plain URLs in it.
+JBrowse Web has no server and no user accounts, so the web server decides who
+sees a dataset. To keep one private, serve the app, `config.json` and the data
+from one site, and put that whole site behind a login.
+
+Once a user signs in, the browser attaches the login (a session cookie or HTTP
+Basic credentials) to every request on that site, range requests for BAM, CRAM
+and other indexed files included. `config.json` stays an ordinary config with
+the data's plain URLs in it.
+
+If the data has to stay on another server, such as a collaborator's, Dropbox or
+a bucket you cannot serve JBrowse from, read
+[](/docs/config_guides/authentication) instead.
 
 ## Pick a method
 
-| Method                                       | Suits                                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------- |
-| [](/docs/config_guides/login_basic_auth)     | a few people, a server you run, a password per person                 |
-| [](/docs/config_guides/login_single_sign_on) | an institutional login, Duo, Google or GitHub accounts, an allow-list |
-| [](/docs/config_guides/login_aws_cognito)    | files in S3 or on AWS, accounts you create for particular people      |
-| [](/docs/config_guides/login_google_cloud)   | files in Cloud Storage, Google accounts or Firebase Authentication    |
+| Method                                       | Suits                                                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [](/docs/config_guides/login_basic_auth)     | a few people, a server you run, a password per person                                            |
+| [](/docs/config_guides/login_single_sign_on) | a server you run, with an institutional login, Duo, Google or GitHub accounts, and an allow-list |
+| [](/docs/config_guides/login_aws_cognito)    | files in S3 or on AWS, accounts you create for particular people                                 |
+| [](/docs/config_guides/login_google_cloud)   | files in Cloud Storage, Google accounts or Firebase Authentication                               |
 
 Any other login the browser attaches to every request on the site works by the
 same rule, such as
@@ -30,8 +35,8 @@ or the password protection Netlify and Vercel offer.
 
 ## Logins for particular people, with Duo
 
-A common request is to hand out logins to named people and require Duo or
-another second factor. Two of the methods do that:
+Two of the methods hand out logins to named people and can require Duo or
+another second factor:
 
 - **[Single sign-on](/docs/config_guides/login_single_sign_on)** sends sign-in
   through Duo, or through your institution's login when it already prompts for
@@ -44,12 +49,13 @@ another second factor. Two of the methods do that:
 ## Rules that apply to every method
 
 - **Protect the data folder too.** The browser downloads `config.json`, so every
-  file URL in it is visible to anyone who can open the app; a login in front of
+  file URL in it is visible to anyone who can open the app. A login in front of
   the app alone protects nothing.
-- **Leaving a track out of `config.json` protects nothing**, for the same
-  reason. Give a group that should see different tracks its own folder holding
-  its own `config.json` and data, behind its own access rule, and send its
-  members to `?config=groupA/config.json`.
+- **Leaving a track out of `config.json` protects nothing** either, while its
+  file is still served.
+- **Give a group that should see different tracks its own folder**, holding its
+  own `config.json` and data behind its own access rule. Send its members to
+  `?config=groupA/config.json`.
 - **Never put a password, token or API key in `config.json`.**
 - **Serve over HTTPS**, so the password or session cookie never crosses the
   network in the clear.
@@ -82,9 +88,9 @@ anyone can read it.
 
 A data request arriving after the login expired gets the sign-in page's HTML
 back instead of the file's bytes. JBrowse reports that as an error on the track,
-often `HTTP 200 ... (should be 206 for range requests)` or a parse error. A
-reload sends the user through the sign-in again, and a longer session lifetime
-makes it rarer.
+often `fetch returned status 200, expected 206` or a parse error. A reload sends
+the user through the sign-in again, and a longer session lifetime makes it
+rarer.
 
 ## Signing in through your own web app
 
@@ -102,28 +108,21 @@ sign-in. The app's own login then covers JBrowse in one of two ways:
   [Private files in S3](/docs/config_guides/authentication#private-files-in-s3)
   describes. Mint them on each page load, never into a saved session.
 
-Since the app builds the config, it can also give each user only the tracks they
-may open, with the data host still enforcing the same rule.
+Since the app builds the config, it can also list for each user only the tracks
+they may open. The data host still has to enforce the same rule.
 
 ## A sign-in button inside JBrowse Web
 
 A plugin can add a **Sign in** item to a menu with
 [`appendToMenu`](/docs/developer_guides/menus) and run a sign-in SDK such as
-Firebase Authentication's. The sign-in itself protects nothing, since the files
-it should guard are still served to anyone who asks. For data, the plugin also
-needs an internet account that attaches the user's token to each request, and
-the data host has to check it, as in
-[An internet account that signs at fetch time](/docs/config_guides/authentication#an-internet-account-that-signs-at-fetch-time).
-The method guides are less code for that. A plugin sign-in fits per-user
-features over public data, such as saving sessions to the user's account.
+Firebase Authentication's. That fits per-user features over public data, such as
+saving sessions to the user's account.
 
-## When the data lives somewhere else
-
-When the data stays on another host than the app, such as a bucket or a
-collaborator's server, the browser has no site cookie to send, and the app has
-to present a credential itself. [](/docs/config_guides/authentication) covers
-that route: `internetAccounts` for OAuth, HTTP Basic and token logins, and
-presigned URLs for private S3 objects.
+The sign-in itself protects nothing, since the files are still served to anyone
+who asks. To protect data, the plugin also needs an internet account that
+attaches the user's token to each request, and the data host has to check it
+([how](/docs/config_guides/authentication#an-internet-account-that-signs-at-fetch-time)).
+The method guides above take less code.
 
 ## See also
 

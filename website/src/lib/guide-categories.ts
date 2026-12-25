@@ -194,7 +194,21 @@ export const TUTORIAL_EXTERNAL_CARDS = [
 // actually changes (user_guides needs no entry — "Basic usage" already leads
 // General usage on its own).
 export const GUIDE_ORDER: Record<string, string[]> = {
-  config_guides: ['intro', 'assemblies', 'tracks'],
+  config_guides: [
+    'intro',
+    'assemblies',
+    'tracks',
+    // the site, then its data host, then the login pages: whose data it is
+    // first, and the recipes after
+    'deploying',
+    'serving_data',
+    'behind_a_login',
+    'login_basic_auth',
+    'login_single_sign_on',
+    'login_aws_cognito',
+    'login_google_cloud',
+    'authentication',
+  ],
   // pluggable_elements last of Getting started: it is the index for the
   // 'Plugins' category, which DEVELOPER_CATEGORIES puts next.
   //

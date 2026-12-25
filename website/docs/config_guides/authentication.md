@@ -1,58 +1,32 @@
 ---
-title: Authentication
+title: Authentication for data on another server
 description:
-  Configuring internetAccounts so JBrowse can read data files that require
-  credentials
-guide_category: Core configuration
+  Configuring internetAccounts so JBrowse can read files that another server,
+  Dropbox or Google Drive keeps behind a login, and reading private S3 objects
+guide_category: Deployment
 ---
 
-JBrowse fetches data files directly, so a file behind authentication needs
-JBrowse to present the credentials. Add an entry to the top-level
-`internetAccounts` array with the `domains` its token applies to: a hostname, or
-a URL prefix to scope it to part of a server. The first account whose `domains`
-matches a URL wins, so order specific ones first. If you control the server
-holding the data, read the next section before configuring any of this.
+An entry in the top-level `internetAccounts` array lets JBrowse ask a user for a
+login or a token, and send it with each request for a data file. It is for data
+that JBrowse cannot be served beside. JBrowse forwards a credential the user
+already has and grants no access on its own.
 
-## Serving JBrowse and its data behind one login
-
-JBrowse has no server and no user accounts. It is static files running in a
-browser, reading your data files over HTTP, so whatever serves the files decides
-who sees a track. When you control that server, the simpler setup puts JBrowse
-and its data files on one site behind the login the site already has. The
-browser then sends the login with every data request by itself, so the config
-needs no `internetAccounts` entry and holds no credentials.
-[](/docs/config_guides/behind_a_login) has recipes for HTTP Basic auth,
-institutional single sign-on, AWS Cognito, Google IAP and Firebase
-Authentication.
-
-### Alternatives to a shared login
-
-In rough order of simplicity:
-
-- **No server at all.** [JBrowse Desktop](/docs/quickstart_desktop) reads files
-  off your own machine, so nothing is published.
-- **Expiring links.** [S3 presigned URLs](#private-files-in-s3) or CloudFront
-  signed cookies are simple to set up, but a link stops working when its
-  signature expires, taking any saved session or share link with it.
-- **`internetAccounts`** (the rest of this page), for data you do not control:
-  Dropbox, Google Drive, an OAuth-protected API, a portal that issues tokens.
-  JBrowse only forwards a credential the user already has and grants no access
-  on its own.
-
-Data on a different origin than the app also needs
-[CORS](/docs/config_guides/serving_data#cors-errors-on-remote-files), including
-the auth header in `Access-Control-Allow-Headers`. For JBrowse to offer its HTTP
-Basic prompt, the server's `401` response must itself carry those CORS headers,
-send `WWW-Authenticate: Basic`, and list `WWW-Authenticate` in
-`Access-Control-Expose-Headers`.
+| Your data is                               | Use                                                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| on a server that can hold JBrowse too      | [](/docs/config_guides/behind_a_login), which covers JBrowse and the data with no config entry      |
+| on another server that asks for a password | [an HTTP Basic account](#internet-accounts)                                                         |
+| behind an OAuth 2.0 login                  | [an OAuth account](#oauth)                                                                          |
+| in Google Drive or Dropbox                 | [its OAuth account](#oauth), with an optional [file picker](#google-drive-and-dropbox-file-pickers) |
+| behind a token or an API key               | [an external token account](#external-token)                                                        |
+| in a private S3 bucket                     | [presigned URLs or a plugin](#private-files-in-s3)                                                  |
+| on your own computer                       | [JBrowse Desktop](/docs/quickstart_desktop), which opens the files with nothing published           |
 
 ## Internet accounts
 
-An internet account is an entry in the top-level `internetAccounts` array that
-specifies how to obtain a token and which URLs to attach it to. With this one in
-place, opening a track served from `data.mylab.org` prompts for a username and
-password once, then reuses them for the session; nothing on the track config
-changes:
+An account says how to obtain a token and which URLs to send it to. With this
+one, opening a track served from `data.mylab.org` prompts for a username and
+password once, then reuses them for the session. The track's config stays as it
+is:
 
 ```json
 {
@@ -75,21 +49,91 @@ changes:
 | [](/docs/config/googledriveoauthinternetaccount) | Google Drive, with the endpoints pre-filled                |
 | [](/docs/config/externaltokeninternetaccount)    | A token the user pastes in, or that your portal hands over |
 
-Every type shares the [](/docs/config/baseinternetaccount) slots:
+Every type has the [](/docs/config/baseinternetaccount) slots:
 `internetAccountId`, `name`, `description`, `domains`, and the
 `authHeader`/`tokenType` pair naming the request header the token goes in. HTTP
-Basic adds
-[`validateWithHEAD`](/docs/config/httpbasicinternetaccount/#slot-validatewithhead),
-a HEAD request that checks the credentials before using them.
+Basic and external token accounts check the credentials with a HEAD request
+before using them, unless
+[`validateWithHEAD`](/docs/config/httpbasicinternetaccount/#slot-validatewithhead)
+is `false`.
+
+## CORS
+
+A data server on another origin has to allow JBrowse to read it
+([CORS setup](/docs/config_guides/serving_data#cors-errors-on-remote-files)). A
+file behind a login needs two things more:
+
+- **Allow the header the token goes in**: `Authorization`, or whatever
+  `authHeader` names, listed by name in `Access-Control-Allow-Headers`. The
+  token is in that header and not a cookie, so the server need not allow
+  credentials, and `Access-Control-Allow-Origin: *` works.
+- **Answer the browser's `OPTIONS` request without asking for the login.** The
+  browser sends it first, and
+  [never with credentials](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS#preflight_requests_and_credentials).
+
+JBrowse can also prompt for a username and password with no account in the
+config. For that, the server's `401` response itself has to have the CORS
+headers, send `WWW-Authenticate: Basic`, and list `WWW-Authenticate` in
+`Access-Control-Expose-Headers`. An nginx data folder that does all of this:
+
+```nginx
+location /data/ {
+  auth_basic "Lab data";
+  auth_basic_user_file /etc/nginx/data.htpasswd;
+
+  # "always" puts the headers on the 401 too
+  add_header Access-Control-Allow-Origin "*" always;
+  add_header Access-Control-Allow-Headers "Authorization, Range" always;
+  add_header Access-Control-Expose-Headers "WWW-Authenticate, Content-Range" always;
+  if ($request_method = OPTIONS) {
+    return 204;
+  }
+}
+```
 
 ## How an account is matched to a URL
 
-JBrowse picks an account for a file in two steps.
+JBrowse goes through `internetAccounts` in order and uses the **first** whose
+`domains` covers the file's URL, so put the most specific accounts first. An
+entry in `domains` is one of two things:
 
-**First, the location's own `internetAccountId`.** A file location can name its
-account outright, beside `uri`, which picks that account ahead of the `domains`
-walk below when more than one account covers the URL. This is also what the Add
-Track form's account picker writes:
+| Entry        | Example                                                    | Covers                                                                                          |
+| ------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| A hostname   | `data.mylab.org`, or `localhost:8080` to pin a port        | that host and its subdomains: `dropbox.com` covers `www.dropbox.com` and not `evil-dropbox.com` |
+| A URL prefix | `data.mylab.org/reads`, or `https://data.mylab.org/reads/` | the files under that path: `/reads` does not cover `/readsets`                                  |
+
+- Write the whole hostname: `dropbox` does not match `dropbox.com`. A leading
+  dot (`.mylab.org`) changes nothing.
+- The query string and the fragment never count, so a URL that mentions one of
+  your domains in a parameter does not match.
+- An account with an empty `domains` list matches no URL by itself.
+
+With prefixes, one server can use different credentials for different folders:
+
+```json
+{
+  "internetAccounts": [
+    {
+      "type": "HTTPBasicInternetAccount",
+      "internetAccountId": "publicData",
+      "name": "Public data",
+      "domains": ["data.mylab.org/public"]
+    },
+    {
+      "type": "HTTPBasicInternetAccount",
+      "internetAccountId": "privateData",
+      "name": "Private data",
+      "domains": ["data.mylab.org/private"]
+    }
+  ]
+}
+```
+
+### Naming the account on a file
+
+Where more than one account covers a URL, `internetAccountId` beside the file's
+`uri` picks one ahead of the order above. The account picker in the Add Track
+form writes it too, for every type but HTTP Basic:
 
 ```json addtrack
 {
@@ -115,77 +159,40 @@ Track form's account picker writes:
 }
 ```
 
-- **The named account still has to be scoped for the URL.** Naming chooses
-  between accounts; it does not widen the one it names. When the named account's
-  `domains` do not cover the URL, JBrowse logs which account and which URL to
-  the console and falls back to the `domains` walk, so the file is read with
-  whichever account covers it, or unauthenticated.
-- **Files on the app's own origin are the exception.** An account with an empty
-  `domains` list, named on a location that resolves to the origin serving
-  JBrowse, is used for it, since a config written with relative paths
-  (`"uri": "data/x.bam"`) has no host to write there. An account that lists
-  `domains` is used only for those. A relative path resolves against the config
-  file's own URL, so in a config loaded from another origin
-  (`?config=https://other.org/config.json`) it resolves to that origin and this
-  exception does not apply.
-- **An id the config does not declare** is split at its first `-`, and is
-  honoured only when the part before it is an account type, no account's
-  `domains` cover the file, and the file is one of two kinds. A file on the
-  app's own origin takes such an id when the rest names no http(s) origin
-  (`HTTPBasicInternetAccount-myserver` on a relative path). A file elsewhere
-  takes only the id naming its own origin
-  (`HTTPBasicInternetAccount-https://data.mylab.org`, the form JBrowse mints
-  when a server answers 401), and that account then covers the whole origin:
-  scheme, host and port. Any other undeclared id is ignored, and the file is
-  read as if its location named no account.
+- **The named account still has to cover the URL with its `domains`.** Where it
+  does not, JBrowse logs the account and the URL to the console and goes through
+  `domains` as above, so the file is read with whichever account covers it, or
+  with none.
+- **Files on JBrowse's own origin are the exception.** A config with relative
+  paths (`"uri": "data/x.bam"`) has no host to list, so there a named account
+  with an empty `domains` list is used. One that lists `domains` is used only
+  for those. A relative path resolves against the config file's URL, so in a
+  config loaded from another origin (`?config=https://other.org/config.json`)
+  this exception does not apply.
+- **An id no account declares is ignored**, apart from
+  [the ids JBrowse makes itself](#account-ids-jbrowse-makes-itself).
 
-**Otherwise, the `domains` walk.** JBrowse goes through `internetAccounts` in
-order and picks the **first** whose `domains` matches, so put the most specific
-accounts first. An entry is one of two shapes, told apart by whether it contains
-a `/`:
+:::caution
 
-- **A hostname**, `data.mylab.org` or `localhost:8080` to pin a port, matches
-  that host and its subdomains on a dot boundary: `dropbox.com` covers
-  `www.dropbox.com` but not `evil-dropbox.com`. A leading dot (`.mylab.org`)
-  means the same thing.
-- **A URL prefix**, `data.mylab.org/reads` or `https://data.mylab.org/reads/`,
-  matches to a path-segment boundary, so `/reads` does not match `/readsets`.
-  This scopes an account to a path, so one server can use different credentials
-  for different directories:
+To authenticate a file on another host, list that host in `domains`. JBrowse Web
+opens tracks from the `sessionTracks` in a link, so without this rule a crafted
+link could send a user's token to a server of its choosing.
 
-  ```json
-  {
-    "internetAccounts": [
-      {
-        "type": "HTTPBasicInternetAccount",
-        "internetAccountId": "publicData",
-        "name": "Public data",
-        "domains": ["data.mylab.org/public"]
-      },
-      {
-        "type": "HTTPBasicInternetAccount",
-        "internetAccountId": "privateData",
-        "name": "Private data",
-        "domains": ["data.mylab.org/private"]
-      }
-    ]
-  }
-  ```
+:::
 
-The query string and the fragment are never consulted under either shape, so a
-URL that merely mentions one of your domains in a parameter does not match. An
-account with an empty `domains` list matches no URL by itself. It still applies
-to a same-origin file whose location names it; for any other file, including one
-the user assigns in the Add Track form, list the file's host in `domains`.
+### Account ids JBrowse makes itself
 
-A `domains` entry names a whole host or a path, so `domains: ["dropbox"]` does
-not match `dropbox.com`; write `dropbox.com`. Off the app's own origin, a
-location's `internetAccountId` only chooses among accounts whose `domains`
-already cover the URL, or names the origin account for that URL's own origin.
-Both rules matter because jbrowse-web builds tracks from `sessionTracks` in the
-URL, and a crafted link could otherwise aim a user's token at a server of its
-choosing. An account that authenticates an off-origin file needs that file's
-host in its `domains`.
+When a server answers `401` with `WWW-Authenticate: Basic` and no account covers
+it, JBrowse makes one named for that origin,
+`HTTPBasicInternetAccount-https://data.mylab.org`, which then covers the whole
+origin: scheme, host and port. A saved session can name such an id, and JBrowse
+makes the account again only when all of these hold:
+
+- the part before the first `-` is an account type
+- no account's `domains` cover the file
+- the rest of the id is the file's own origin, or the file is on JBrowse's own
+  origin and the rest names no http(s) origin
+  (`HTTPBasicInternetAccount-myserver` on a relative path)
 
 ## OAuth
 
@@ -216,27 +223,26 @@ Dropbox and Google Drive have their endpoints built in and need only a
 }
 ```
 
-JBrowse is a static app with nowhere to keep a client secret, so use the
-authorization-code flow with
-[`needsPKCE`](/docs/config/oauthinternetaccount/#slot-needspkce), the flow
-designed for public clients, and register your JBrowse instance's URL as a
-redirect URI with the provider. [](/docs/config/oauthinternetaccount) lists
-`scopes`, `responseType` and the rest.
+- **Use [`needsPKCE`](/docs/config/oauthinternetaccount/#slot-needspkce)** with
+  the authorization-code flow, which is designed for apps like this one. JBrowse
+  is a static app with nowhere to keep a client secret.
+- **Register your JBrowse's URL as a redirect URI** with the provider: the
+  page's address without its query, or `http://localhost/auth` for JBrowse
+  Desktop.
+
+[](/docs/config/oauthinternetaccount) lists `scopes`, `responseType` and the
+rest.
 
 ### Google Drive and Dropbox file pickers
 
 On the web, both accounts can add a button under the share-link box in the Add
-Track form that opens the provider's own file picker.
+Track form that opens the provider's own file picker. JBrowse Desktop shows
+neither button. There, open the files from the folder the Google Drive or
+Dropbox desktop app keeps in sync.
 
 **Google Drive** shows **Browse Google Drive** once
 [`apiKey`](/docs/config/googledriveoauthinternetaccount/#slot-apikey) and
-[`appId`](/docs/config/googledriveoauthinternetaccount/#slot-appid) are set.
-With the picker, the account can ask for the `drive.file` scope, which reads
-only the files a user picks. Google classes `drive.file` as non-sensitive, so
-the app can be published without the review and security assessment Google
-requires for the restricted `drive.readonly` scope. In exchange, a pasted share
-link or a shared session opens a file only after that reader has picked it
-themselves.
+[`appId`](/docs/config/googledriveoauthinternetaccount/#slot-appid) are set:
 
 ```json
 {
@@ -253,6 +259,12 @@ themselves.
   ]
 }
 ```
+
+The `drive.file` scope reads only the files a user picks, so a pasted share link
+or a shared session opens a file only after that reader has picked it too.
+Google classes the scope as non-sensitive, so the app needs none of the review
+and security assessment required for the default, the restricted
+`drive.readonly`.
 
 In the Google Cloud project that owns the client:
 
@@ -272,14 +284,13 @@ Google deletes an OAuth client that has gone six months without a sign-in, and
 emails the project owner 30 days before.
 
 **Dropbox** shows **Browse Dropbox** once
-[`chooser`](/docs/config/dropboxoauthinternetaccount/#slot-chooser) is on. It
-opens the Dropbox Chooser with the account's `clientId` as its app key, and
-works only for a site listed under "Chooser / Saver / Embedder domains" in the
-Dropbox app console. For a file with no shared link, the Chooser makes one with
-the user's default link settings.
+[`chooser`](/docs/config/dropboxoauthinternetaccount/#slot-chooser) is `true`.
+It opens the Dropbox Chooser with the account's `clientId` as its app key:
 
-JBrowse Desktop shows neither button. There, open the files from the folder the
-Google Drive or Dropbox desktop app keeps in sync.
+- List your site under "Chooser / Saver / Embedder domains" in the Dropbox app
+  console, or the Chooser does not work.
+- For a file with no shared link, the Chooser makes one with the user's default
+  link settings.
 
 ## External token
 
@@ -300,17 +311,17 @@ goes in, which also covers plain API-key headers:
 
 ## Where tokens are stored
 
-An access token is stored in the browser's `sessionStorage`, keyed by
-`internetAccountId`, so closing the tab discards it. An OAuth refresh token is
-kept in `localStorage`, so it outlives the tab and a new tab renews the access
-token from it without a login window. Neither is written into a saved or shared
-session: sharing a session shares the view, and the recipient is prompted for
-credentials.
+- **An access token** is in the browser's `sessionStorage`, one per
+  `internetAccountId`, so closing the tab discards it.
+- **An OAuth refresh token** is in `localStorage`, so it outlives the tab, and a
+  new tab renews the access token from it without a login window.
+- **A saved or shared session holds neither.** Its recipient is prompted for
+  their own credentials.
 
 ## Private files in S3
 
-An object in a private bucket has no credential JBrowse can send in a header, so
-none of the account types above reach it.
+A private bucket takes no credential that JBrowse can send in a header, so none
+of the account types above reach it.
 
 ### Presigned URLs
 
@@ -323,9 +334,11 @@ aws s3 presign s3://mybucket/sample.bam --expires-in 604800
 aws s3 presign s3://mybucket/sample.bam.bai --expires-in 604800
 ```
 
-The signed data URL and the signed index URL go in the track, spelled out; the
-[`uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand) cannot hold
-them:
+Write both signed URLs in the track. The
+[`uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand) would look
+for the index with the BAM's own signature, which covers the BAM alone, so the
+bucket would reject it. (A token covering a whole container, such as an Azure
+container SAS, opens both files and works in the shorthand.)
 
 ```json addtrack
 {
@@ -349,60 +362,53 @@ them:
 
 Range requests work, because `Range` is not a header a presigned URL signs.
 
-- **Name the index yourself.** The `uri` shorthand looks for `sample.bam.bai`
-  with the BAM's own signature, which covers the BAM alone, so the bucket
-  rejects it. A token covering a whole container, such as an Azure container
-  SAS, opens both files and works in the shorthand.
-- **The link expires.** Seven days is the maximum, and a URL signed with
-  temporary credentials expires with the session that signed it. Any saved
-  session or share link holding one stops working then.
+**The link expires**, after seven days at most, and a URL signed with temporary
+credentials expires with the session that signed it. Any saved session or share
+link holding one stops working then.
 
 ### An internet account that signs at fetch time
 
 For access that does not expire, keep the permanent unsigned URL in the config
-and have a plugin internet account sign each request, since no built-in type
-covers S3. A state model extending `BaseInternetAccountModel` overrides
-`getFetcher` and either computes a SigV4 signature in the browser over the URL,
-method and `range` header, or asks your own backend to presign the URL and
-fetches what comes back. Three rules either way:
+and have a plugin's internet account sign each request, since no built-in type
+covers S3. Its state model extends `BaseInternetAccountModel` and overrides
+`getFetcher` to do one of two things:
 
-- **Only a temporary credential reaches the browser** (a Cognito identity pool,
+- compute a SigV4 signature in the browser over the URL, method and `range`
+  header
+- ask your own backend to presign the URL, and fetch what comes back
+
+Three rules either way:
+
+- **Only a temporary credential reaches the browser**: a Cognito identity pool,
   `AssumeRoleWithWebIdentity`, or your app's own session token that authorizes
-  the presign call): config.json is public and a static app has nowhere to keep
-  a long-lived key. `validateToken` renews it before it lapses.
+  the presign call. config.json is public, and a static app has nowhere to keep
+  a long-lived key. `validateToken` renews the credential before it lapses.
 - **Swap the URL inside the fetcher, never in the location.** The range cache
-  keys on the URL the filehandle was constructed with, so a stable unsigned URL
-  keeps it intact; `GoogleDriveOAuthModel` is the in-tree precedent. Cache
-  presigned URLs per object with their expiry, so a chunk fetch never signs a
-  URL.
+  keys on the URL the file was opened with. `GoogleDriveOAuthModel` in the
+  JBrowse source does this. Cache presigned URLs per object with their expiry,
+  so a chunk fetch never signs a URL.
 - **Treat a `403` as a possibly-stale signature** and retry once after
   refreshing, since a credential can lapse between two chunk fetches.
 
-The credential travels to the RPC workers over the existing pre-authorization
-path as an opaque token, so neither shape needs extra code. Bucket CORS has to
-allow the headers the signature covers (`Authorization`, `Range`, `x-amz-date`,
-`x-amz-content-sha256`); see [](/docs/config_guides/serving_data).
+JBrowse hands the credential to its worker threads as it does any account's
+token, so neither way needs extra code for that. Bucket CORS has to allow the
+headers the signature covers: `Authorization`, `Range`, `x-amz-date` and
+`x-amz-content-sha256`.
 
-CloudFront signed cookies need no JBrowse code, since your app renews the cookie
-and the browser attaches it, but only for data on the same origin as the app:
-JBrowse's data requests do not opt into sending credentials cross-origin.
+### Other ways to reach private S3 files
 
-An [embedded component](/docs/embedded_components) can skip both routes: the
-host app asks its own backend for a signed URL pair and builds the track config
-from the result. Mint the URLs on each page load, never into a saved session,
-and sign them for longer than a viewing session lasts, since a URL resolved
-before the component mounts cannot renew itself.
-
-## CORS
-
-Authenticated requests are still cross-origin requests, so the data server must
-allow the `Authorization` header (or whatever `authHeader` names) in
-`Access-Control-Allow-Headers`. The token travels in that header, not a cookie,
-so the server need not allow credentials, and `Access-Control-Allow-Origin: *`
-works. See [](/docs/config_guides/serving_data).
+- **CloudFront signed cookies** need no JBrowse code, since your app renews the
+  cookie and the browser attaches it. They work only for data on the same origin
+  as the app: JBrowse's data requests do not opt into sending credentials
+  cross-origin.
+- **An [embedded component](/docs/embedded_components)** can take signed URLs
+  from the page: the host app asks its own backend for the URL pair and builds
+  the track config from it. Make the URLs on each page load, never into a saved
+  session, and sign them for longer than a viewing session lasts, since the
+  component cannot renew one.
 
 ## See also
 
-- [](/docs/config_guides/intro)
+- [](/docs/config_guides/behind_a_login)
+- [](/docs/config_guides/serving_data)
 - [BaseInternetAccount config docs](/docs/config/baseinternetaccount)
-- [Configuring tracks](/docs/config_guides/tracks)
