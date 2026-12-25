@@ -35,8 +35,10 @@ yourself by its url.
   `"name": "Template"`. An ESM build or a store entry supplies its own name.
 - **Embedded components load plugins inline**; see the
   [inline plugins example](https://jbrowse.org/storybook/lgv/inline-plugin/).
+- **A plugin from the config has a lock icon** under **Installed plugins** in
+  the plugin store, and only an edit to the config removes it.
 
-<Figure src="/img/plugin_store.png" caption="The plugin store from the Tools menu. A plugin installed via the config shows a lock icon, and the GUI cannot remove it."/>
+<Figure src="/img/plugin_store.png" caption="The plugin store, opened from the Tools menu."/>
 
 ## Naming a build directly
 

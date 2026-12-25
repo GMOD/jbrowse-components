@@ -257,7 +257,6 @@ the browser cache:
 
 - [Intro to the config.json format](/docs/config_guides/intro)
 - [Configuring tracks](/docs/config_guides/tracks)
-
 - [](/docs/config_guides/behind_a_login)
 - [`@jbrowse/cli` command reference](/docs/cli)
 - [URL query param API](/docs/urlparams)
