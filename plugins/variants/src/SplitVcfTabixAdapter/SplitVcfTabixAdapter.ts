@@ -14,6 +14,7 @@ import { sharedBgzfWorkerPool } from '@jbrowse/core/util/bgzfWorkerPool'
 import { decompressedBytesBudget } from '@jbrowse/core/util/cacheBudgets'
 import { openLocation, openTabixIndexFilehandle } from '@jbrowse/core/util/io'
 import { ObservableCreate } from '@jbrowse/core/util/rxjs'
+import { isAuthNeededException } from '@jbrowse/core/util/types'
 
 import {
   appendVcfLines,
@@ -147,7 +148,8 @@ export default class SplitVcfTabixAdapter extends BaseFeatureDataAdapter<SplitVc
 
   // every file in the map, in map order, which opens each one's header. A file
   // that will not open is reported rather than failing the rest; it fails the
-  // call only when none opens
+  // call only when none opens, or when it needs a login, which the caller gets
+  // before running the RPC again
   private async allContigs(opts?: BaseOptions) {
     const refNames = Object.keys(this.locationMap())
     const settled = await Promise.allSettled(
@@ -163,8 +165,9 @@ export default class SplitVcfTabixAdapter extends BaseFeatureDataAdapter<SplitVc
           ? [{ refName: refNames[i]!, reason: result.reason }]
           : [],
     )
-    const [firstFailure] = failures
-    if (opened.length === 0) {
+    const firstFailure =
+      failures.find(f => isAuthNeededException(f.reason)) ?? failures[0]
+    if (opened.length === 0 || isAuthNeededException(firstFailure?.reason)) {
       throw firstFailure ? firstFailure.reason : this.emptyMapError()
     }
     return { opened, failures }

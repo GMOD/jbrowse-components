@@ -1,3 +1,4 @@
+import { AuthNeededError } from '@jbrowse/core/util'
 import { firstValueFrom } from 'rxjs'
 import { toArray } from 'rxjs/operators'
 
@@ -285,6 +286,22 @@ describe('files whose headers list different samples', () => {
     expect(sources.map(s => s.name)).toEqual(['onlyA', 'shared'])
     expect(warnings).toHaveLength(1)
     expect(warnings[0]).toMatch(/chrM/)
+  })
+
+  test('a file whose login is refused fails the sources, so the login is renewed', async () => {
+    const adapter = makeSplit(['ctgA', 'ctgB'])
+    await adapter.configure('ctgA')
+    const configure = adapter.configure.bind(adapter)
+    const refused = new AuthNeededError('refused', 'https://x.org/ctgB.vcf.gz')
+    jest
+      .spyOn(adapter, 'configure')
+      .mockImplementation(async (refName, opts) => {
+        if (refName === 'ctgB') {
+          throw refused
+        }
+        return configure(refName, opts)
+      })
+    await expect(adapter.getSourcesAndWarnings()).rejects.toBe(refused)
   })
 
   test('the contigs that did open still serve features', async () => {
