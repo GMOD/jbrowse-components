@@ -23,7 +23,9 @@ import {
   laneTrackCellsOf,
   laneTrackPlacementsOf,
   laneTrackProblems,
+  laneTrackReadsOf,
   laneTrackScalesOf,
+  laneTrackSourcesOf,
   laneTracksPx,
   layerBandTops,
   visibleBpOf,
@@ -604,6 +606,29 @@ test('a lane reads its layer at a power of two, so a resize inside one refetches
   expect(laneTrackBpPerPx(200)).toBe(256)
   expect(laneTrackBpPerPx(170)).toBe(128)
   expect(laneTrackBpPerPx(0.3)).toBe(0.25)
+})
+
+test("a new file on a lane track's track refetches", () => {
+  const region = { assemblyName: 'a', refName: 'chr1', start: 0, end: 100 }
+  const keyOf = (uri: string) =>
+    laneTrackReadsOf({
+      layers: [{ marks: [] }],
+      sources: laneTrackSourcesOf({
+        lanes: ['a'],
+        trackFor: () => ({
+          trackId: 'scores',
+          type: 'QuantitativeTrack',
+          name: 'scores',
+          adapter: { type: 'BigWigAdapter', bigWigLocation: { uri } },
+        }),
+        templates: [undefined],
+      }),
+      windows: new Map([
+        ['a', { regions: [region], templateRegions: undefined, bpPerPx: 1 }],
+      ]),
+    }).specs[0]!.key
+  expect(keyOf('v2.bw')).not.toBe(keyOf('v1.bw'))
+  expect(keyOf('v1.bw')).toBe(keyOf('v1.bw'))
 })
 
 test('bands stack from the lane track top, a gap apart', () => {

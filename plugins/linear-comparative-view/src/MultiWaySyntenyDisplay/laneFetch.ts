@@ -1,3 +1,5 @@
+import { adapterConfigCacheKey } from '@jbrowse/core/data_adapters/dataAdapterCache'
+
 import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
 import { laneGeneFilter, laneGeneSettings } from './geneGlyph.ts'
@@ -254,9 +256,12 @@ export function laneGenesFetchSpecsOf({
       const entry = tracks.get(assemblyName)
       const settings = laneGeneSettings(entry)
       const filter = laneGeneFilter(entry)
-      const source = entry
-        ? `${entry.trackId}|${JSON.stringify({ settings, filter })}`
-        : `adapter:${JSON.stringify(adapter)}`
+      const source = JSON.stringify({
+        trackId: entry?.trackId,
+        adapter: adapterConfigCacheKey(adapter),
+        settings,
+        filter,
+      })
       specs.push({
         lane: assemblyName,
         key: `${source}@${regions.map(regionKey).join(',')}`,

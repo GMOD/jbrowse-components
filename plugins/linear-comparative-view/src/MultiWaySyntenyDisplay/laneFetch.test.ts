@@ -12,6 +12,7 @@ import {
 } from './laneFetch.ts'
 
 import type { LaneWindow } from './laneFetch.ts'
+import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 
 function windowOn(assemblyName: string): LaneWindow {
   const regions = [{ assemblyName, refName: 'chr1', start: 0, end: 100 }]
@@ -126,14 +127,18 @@ describe('laneGenesFetchSpecsOf', () => {
     ).toEqual(['a'])
   })
 
-  test('with no track entry the spec keys on the adapter itself', () => {
-    const [spec] = laneGenesFetchSpecsOf({
-      windows,
-      adapters: new Map([['a', adapter]]),
-      tracks: new Map(),
-    })
-    expect(spec!.key.startsWith(`adapter:${JSON.stringify(adapter)}@`)).toBe(
-      true,
+  test('a new file refetches, whether a track or a description names it', () => {
+    const keyOf = (uri: string, tracks: Map<string, TrackConfigEntry>) =>
+      laneGenesFetchSpecsOf({
+        windows,
+        adapters: new Map([['a', { ...adapter, gffGzLocation: { uri } }]]),
+        tracks,
+      })[0]!.key
+    const named = new Map([['a', { trackId: 'genes', type: 'FeatureTrack' }]])
+    expect(keyOf('v2.gff.gz', named)).not.toBe(keyOf('v1.gff.gz', named))
+    expect(keyOf('v1.gff.gz', named)).toBe(keyOf('v1.gff.gz', named))
+    expect(keyOf('v2.gff.gz', new Map())).not.toBe(
+      keyOf('v1.gff.gz', new Map()),
     )
   })
 
