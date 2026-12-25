@@ -263,6 +263,7 @@ for strain in K12 Sakai CFT073 NCTC86 IAI39; do
   bgzip -f "$strain.fa"
   samtools faidx "$strain.fa.gz"   # writes the .fai and .gzi JBrowse needs
   # --force: replace K12 and IAI39 if you loaded them above
+  # writes config.json here; --out <folder> writes it to a JBrowse Web folder
   jbrowse add-assembly "$strain.fa.gz" --name "$strain" --load copy --force
 done
 ```
@@ -330,8 +331,8 @@ To stack the strains at one locus:
 A stack compares each strain with its neighbours. To read K-12 against all the
 others, open a second view of K-12 over IAI39:
 
-1. In **Add → Linear synteny view**, tick `IAI39`, untick `Sakai` and click
-   **Launch**.
+1. In **Add → Linear synteny view**, choose the same track, tick `IAI39`, untick
+   `Sakai` and click **Launch**.
 2. Open the track selector of the K-12 row and turn the same track on.
 3. In that track's menu, pick **Group by → Mate assembly**, then **Group by →
    Hide self-alignment lane**.
@@ -355,8 +356,8 @@ done
 
 Then open K-12 over Sakai:
 
-1. In **Add → Linear synteny view**, click **Launch**. K-12 and Sakai start out
-   ticked.
+1. In **Add → Linear synteny view**, choose the five-strain track and click
+   **Launch**. K-12 and Sakai start out ticked.
 2. Turn on the gene track in both rows.
 3. Type `chr:1,026,000-1,146,000` into the K-12 row's location box and
    `chr:1,205,000-1,325,000` into the Sakai row's.
@@ -376,7 +377,8 @@ region in view:
 
 ```bash
 # produces all_vs_all.pif.gz and all_vs_all.pif.gz.tbi, and prints the
-# add-track command for the strains it found
+# add-track command for the strains it found.
+# With a sequence over 512 Mb, add --csi here and "csi": true to the adapter
 jbrowse make-pif all_vs_all.paf
 ```
 
