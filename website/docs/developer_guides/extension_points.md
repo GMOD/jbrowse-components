@@ -830,7 +830,7 @@ function addExtraAboutPanel(pluginManager: PluginManager) {
 
 - **Declare the panel at module scope.** One declared in the callback remounts
   and loses its state at each evaluation.
-- **`BaseCard`**, from
+- **`BaseCard`**, the default export of
   `@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard`, draws a titled
   section.
 - `React.lazy` works, since panels render inside a `<Suspense>`.

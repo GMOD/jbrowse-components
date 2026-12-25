@@ -134,6 +134,21 @@ const ALLOWED = new Map([
   ],
 ])
 
+// Types from a plugin the page tells its reader to install, which the core
+// manifest cannot know. Any other unregistered type is one JBrowse no longer
+// has: a guide taught `LDDisplay` for a month after it was removed.
+const PLUGIN_TYPES = new Set([
+  'GfaTabixAdapter',
+  'GfaWalksSyntenyAdapter',
+  'GraphTrack',
+  'LinearGraphDisplay',
+  'MinigraphBubbleAdapter',
+  'MultiWiggleZarrAdapter',
+])
+
+const isPluginType = (message: string) =>
+  PLUGIN_TYPES.has(/type "(\w+)" is not registered/.exec(message)?.[1] ?? '')
+
 const parser = unified().use(remarkParse).use(remarkGfm)
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -206,7 +221,7 @@ for (const { file, text } of docsMatching(docsDir, JSON_FENCE)) {
       // ignores keys it does not declare. A doc example is the worst place for
       // that, since it is copied.
       for (const p of validateBlock(parsed, kind).problems) {
-        if (p.level === 'error') {
+        if (!isPluginType(p.message)) {
           problems.push(
             `  ${where}`,
             `    → ${p.where ? `${p.where}: ` : ''}${p.message}\n`,

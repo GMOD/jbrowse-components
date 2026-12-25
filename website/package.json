@@ -20,6 +20,7 @@
     "check-sidebar": "node scripts/check-sidebar.ts",
     "check-wiki-titles": "node scripts/check-wiki-titles.ts",
     "check-captions": "node scripts/check-captions.ts",
+    "check-long-blocks": "node scripts/check-long-blocks.ts",
     "check-writing-tropes": "node scripts/check-writing-tropes.ts",
     "check-figure-actions": "node scripts/check-figure-actions.ts",
     "check-unshown-settings": "node scripts/check-unshown-settings.ts",

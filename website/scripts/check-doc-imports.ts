@@ -7,6 +7,10 @@
 //      actual workspace package `exports` maps / on-disk files. Catches e.g. a
 //      snippet importing `@jbrowse/core/gpu/renderBlock` when the module lives
 //      at `@jbrowse/render-core/renderBlock`.
+//      The names in its braces have to be exports of that module, and so does
+//      the X of a prose "`X` from `@jbrowse/...`" (docExportNames.ts). Catches
+//      an upgrade guide sending plugin authors to a named export the module
+//      only has as its default.
 //   2. Every repo file-path reference in prose (`packages/...`, `plugins/...`,
 //      `products/...`, `agent-docs/...`, `website/...`, `scripts/...`,
 //      `test_data/...`), checked to exist on disk. Catches a path left behind
@@ -55,6 +59,7 @@ import { dirname, join, resolve } from 'node:path'
 
 import { isFile, reportProblems, walkFiles } from './check-utils.ts'
 import { codeOf } from './codeOf.ts'
+import { exportedNames, namedImports } from './docExportNames.ts'
 import { CODE_FENCE_LANGS, FENCE, fencedLines } from './docFenceRegions.ts'
 import {
   anchorOf,
@@ -210,6 +215,34 @@ function scanImports(path: string, lines: string[]): Problem[] {
     }
   })
   return problems
+}
+
+// The source a specifier resolves to, or undefined for one this workspace does
+// not hold.
+function importedSource(specifier: string) {
+  const m = /^(@[^/]+\/[^/]+)(\/.*)?$/.exec(specifier)
+  const pkg = m ? packages.get(m[1]!) : undefined
+  const target = exportTarget(pkg?.exports?.[m?.[2] ? `.${m[2]}` : '.'])
+  return pkg && target ? join(pkg.dir, target) : undefined
+}
+
+function scanImportedNames(path: string, text: string): Problem[] {
+  return namedImports(text).flatMap(({ name, specifier, line }) => {
+    const source = importedSource(specifier)
+    const names = source && isFile(source) ? exportedNames(source) : undefined
+    return names && !names.has(name)
+      ? [
+          {
+            file: path,
+            line,
+            specifier: `${name} from ${specifier}`,
+            reason: names.has('default')
+              ? 'not an export of that module, which has a default: say "the default export of"'
+              : 'not an export of that module',
+          },
+        ]
+      : []
+  })
 }
 
 // Repo file-path references in prose (e.g. `packages/core/src/gpu`) can go stale
@@ -955,6 +988,7 @@ const problems = [
     ...(isAutogen(file)
       ? []
       : [
+          ...scanImportedNames(file, lines.join('\n')),
           ...scanFilePaths(file, lines),
           ...scanBlobAnchors(file, lines),
           ...scanRelativeAnchors(file, lines),

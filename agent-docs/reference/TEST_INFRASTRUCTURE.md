@@ -283,6 +283,18 @@ Inputs:
   to a dozen together, and an error with status 200.
 - `| head -1` fails now and then under `pipefail`. Use `sed -n 1p`.
 
+## Doc configs
+
+`node website/scripts/render-doc-configs.ts [page ...]` opens the track configs
+the docs print, in the `main` build the docs link to, and fails one that shows an
+error or has no data where its page looks. It runs on ada with the monthly
+tutorial builds.
+
+- **UCSC stops answering a machine that asks it for too much**, for an hour or
+  more. A run lists the tracks a silent server held up without failing; run those
+  pages again by name later, or from another machine, rather than in a loop.
+- **A track listed as having no place to open** needs a `loc=` on its fence.
+
 ## Troubleshooting
 
 - **A test counting an adapter's reads passes or fails by test order.**

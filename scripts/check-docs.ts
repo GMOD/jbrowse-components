@@ -305,6 +305,10 @@ const VALIDATORS: Validator[] = [
     argv: web('check-captions.ts', '--check'),
   },
   {
+    name: 'no new paragraph or bullet over 60 words',
+    argv: web('check-long-blocks.ts', '--check'),
+  },
+  {
     name: 'every code fence names a language shiki highlights',
     argv: web('check-fence-langs.ts'),
   },

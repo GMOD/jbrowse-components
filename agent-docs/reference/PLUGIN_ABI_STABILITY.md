@@ -87,8 +87,8 @@ Nothing checks either side: renaming the member, or changing its shape,
 silently turns off the variant rows' walk-colored label bars.
 
 **`AssemblyManager` and `Assembly` are plain MobX classes, not MST models.**
-Type one as `Assembly` or `AssemblyManager` from
-`@jbrowse/core/assemblyManager`; `Instance<ReturnType<typeof assemblyManager>>`
+Type one as `Assembly` from `@jbrowse/core/assemblyManager`, or as that
+module's default export, `AssemblyManager`; `Instance<ReturnType<typeof assemblyManager>>`
 no longer compiles. `getConf(assembly, …)` works, since it reads
 `.configuration`. An MST function called on either (`getSnapshot`, `getParent`)
 throws, and `assemblyNameMap` is gone: use `get`, or `has` for presence.

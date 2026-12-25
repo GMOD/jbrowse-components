@@ -32,7 +32,8 @@
 // requiring one package to render every segment of a path was measured against
 // the corpus and flags 34 of the 121 documented paths, because a container
 // label (`Clustering`, `Display types`, `Show`) belongs to core while the item
-// under it belongs to a plugin.
+// under it belongs to a plugin. Excusing a container that lives in shared code
+// is not it either: that flags 1 of 375 steps, and passes `Color by → dN/dS`.
 //
 // Run: `pnpm check-menu-labels`, or the root `pnpm check-docs`.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
