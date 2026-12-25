@@ -4,14 +4,13 @@ description: Population-level variant views
 guide_category: Track types
 ---
 
-A VCF can hold genotypes for many samples. The variant display draws one row per
-sample under its records, and **Layout → Genotype matrix** in the track menu
-chooses how the variants run across it:
+A VCF with genotypes for many samples draws one row per sample under its
+records. **Layout → Genotype matrix** in the track menu chooses how the variants
+run across the rows:
 
-- **At genomic positions**, the default: each variant drawn across the bases it
-  covers
-- **Equal-width columns** with it checked, one column per variant in view, like
-  a heatmap
+- **Unchecked**, the default: each variant at its genomic position, across the
+  bases it covers
+- **Checked**: one equal-width column per variant in view, like a heatmap
 
 A VCF with one sample, such as a call set, opens as its records alone; **Show →
 Show genotype rows** in the track menu draws its row. With genotype rows off,
@@ -34,9 +33,10 @@ with the share of samples that have each one.
 ## At genomic positions: structural variants at their real span {#regular-best-for-full-sv-detail}
 
 Each variant is drawn at its real position and scale, and overlapping calls are
-slightly transparent so they stay apart. Where overlaps crowd the view, **Filter
-by → Edit filters...** in the track menu hides variants by size, name or any
-jexl expression. The
+slightly transparent so they stay apart. Where they crowd the view, **Filter by
+→ Edit filters...** hides variants by size, name or any jexl expression.
+
+The
 [1000 Genomes SV tutorial](/docs/tutorials/sv_multisamples#sort-the-cohort-by-genotype-at-the-rhd-deletion)
 sorts this layout by genotype at a deletion.
 
@@ -44,11 +44,12 @@ sorts this layout by genotype at a deletion.
 
 ## Equal-width columns: SNP and indel patterns {#matrix-best-for-snpindel-patterns}
 
-Each visible variant gets one column and each sample one row, however far apart
-the variants are, and a thin black line ties each column to its genomic
-position. Small variants that would be 1–2px wide at their true positions get a
-full column, so shared haplotypes, runs of homozygosity and population structure
-become visible. The
+Each visible variant gets a full column, and a thin black line ties the column
+to its genomic position. Small variants that would be 1–2px wide at their true
+positions stay readable, so shared haplotypes, runs of homozygosity and
+population structure show.
+
+The
 [phased trio tutorial](/docs/tutorials/analyze_trio#showing-the-trio-vcf-as-a-genotype-matrix)
 works this layout with per-haplotype rows.
 
@@ -78,29 +79,34 @@ The track menu's **Rows** item sets the display's
 [`rows.field`](/docs/config/variantrows/#slot-field): what one row stands for
 and how each genotype cell is colored.
 
-- **Rows → Per sample** (`rows.field: 'sample'`): one cell per sample, shaded by
-  allele dosage. Homozygous reference (`0/0`) is light grey, heterozygous
-  (`0/1`) a medium shade and homozygous alternate (`1/1`) the darkest. Every
-  non-reference allele counts, so `1/2` draws as dark as `1/1`, and an uncalled
-  genotype (`./.`) takes the no-call color.
-- **Rows → Per haplotype** (`rows.field: 'haplotype'`): one row per haplotype,
-  each cell colored reference or alt with no dosage shading, so inherited
-  haplotype blocks line up as the vertical bands in the trio matrix above. The
-  site's most frequent alt takes the blue of a homozygous-alt cell in per-sample
-  rows. At a multiallelic site every other alt is red, "Other alt alleles" in
-  the legend; hover a cell for its allele. Where only one site in view carries
-  more than one alt, and no more than eight, its alts take a color each in order
-  of frequency instead (red for the second, then dark green, lavender, salmon,
-  mint, maroon and navy, which the rarest share past eight) and the legend names
-  each allele: a sequence allele by its ALT index and length, such as
-  `ALT 17, 2,391 bp (-28 bp)`, a symbolic one by how much longer or shorter than
-  the reference its `ALEN` states it is. Zooming out to a second such site
-  returns them to red.
+**Rows → Per sample** (`rows.field: 'sample'`) draws one cell per sample, shaded
+by the share of its called alleles that are alternate:
+
+| Genotype            | Cell                                              |
+| ------------------- | ------------------------------------------------- |
+| `0/0`               | light grey                                        |
+| `0/1`               | medium blue; a tetraploid's `0/0/0/1` is paler    |
+| `1/1`, `1/2`, `./1` | darkest blue: every called allele is an alternate |
+| `./.`               | no-call color                                     |
+
+**Rows → Per haplotype** (`rows.field: 'haplotype'`) draws one row per
+haplotype, each cell reference or alt with no shading, so inherited haplotype
+blocks line up as the vertical bands in the trio matrix above.
+
+- **Multiallelic sites:** the site's most frequent alt is blue and every other
+  is red, "Other alt alleles" in the legend. Hover a cell for its allele.
+- **One multiallelic site in view:** with up to eight alts, each takes its own
+  color, and the legend names each allele by its length. Zooming out to a second
+  such site returns them to red.
+- **Phase breaks:** **Color by → Phase set** colors the alt cells by their
+  `FORMAT/PS` value.
 
 Per-haplotype rows draw what the VCF phases:
 
 - **Phased and haploid calls:** `|`-separated genotypes and haploid calls draw
-  per haplotype. The menu item stays disabled until the view holds one.
+  per haplotype. A haploid call is one allele, as on an organelle or a
+  hemizygous sex chromosome. The menu item stays disabled until the view holds
+  either kind.
 - **Unphased calls:** a genotype written with `/` fills every haplotype row of
   its sample black, homozygous ones included. Read-backed phasers such as
   WhatsHap leave homozygous calls unphased, so on their output black marks those
@@ -129,6 +135,8 @@ legend is the same across tracks:
 - **MODERATE (orange):** e.g. `missense_variant`, `inframe_deletion`
 - **LOW (yellow):** e.g. `synonymous_variant`, `splice_region_variant`
 - **MODIFIER (grey):** e.g. `intron_variant`, `intergenic_region`
+- **Unannotated (blue-grey):** no annotation on the record, which is not the
+  same as a harmless one
 
 SnpEff's SV consequence terms (`exon_loss_variant`, `transcript_ablation`,
 `gene_fusion`, ...) map onto the same tiers, so a deletion that removes an exon
@@ -144,23 +152,30 @@ To have the track load already colored this way, set the display's
 
 **Color by → SV type** (under **Cells**) colors each alt-allele cell by its
 variant's structural class, and is greyed out where the view holds no structural
-variants. Each class has one color on every display that paints SV type,
-including the single-variant display, a mark display and the SV inspector's
-chords: deletion (red), duplication (blue), insertion (purple), inversion
-(orange), copy-number variable (dark brown), tandem repeat (pink), breakend
-(cyan), complex (green), and other / mixed (black) for a type token outside
-these classes or a record whose alleles disagree.
+variants. The colors are the same on every display that paints SV type, the SV
+inspector's chords included:
+
+- deletion red, duplication blue, insertion purple, inversion orange
+- copy-number variable dark brown, tandem repeat pink
+- breakend or translocation cyan, complex green
+- other / mixed black, for any other type token or a record whose alleles
+  disagree
+
+How to read the cells:
 
 - **Het cells** draw the class color paler, as in the default coloring, and the
   legend shows both shades.
 - **The legend** lists only the classes present in the loaded region.
 - **No class:** a record with no structural class keeps the default alt color.
-- **Where the class comes from:** the ALT allele first (`<DEL>`, `<DUP:TANDEM>`,
-  breakend notation, and 1000 Genomes' `<CN0>` as a deletion, `<CN1>` as
-  copy-number variable and `<CN2>` and up as a duplication), then
-  `INFO/EVENTTYPE` or `INFO/SVTYPE`, then a sequence allele 50 bp or more longer
-  or shorter than REF. JBrowse stores the result as each VCF record's `svType`
-  field.
+
+The class is each record's `svType` field, which JBrowse reads from the first of
+these that gives one:
+
+1. The ALT allele: `<DEL>`, `<DUP:TANDEM>` or breakend notation. 1000 Genomes'
+   `<CN0>` counts as a deletion, `<CN1>` as copy-number variable, and `<CN2>`
+   and up as a duplication.
+2. `INFO/EVENTTYPE` or `INFO/SVTYPE`.
+3. A sequence allele 50 bp or more longer or shorter than REF.
 
 <Figure caption="The SV callset colored by SV type, pale for a het and full for a hom." src="/img/multisv_svtype.png" />
 
@@ -171,10 +186,9 @@ A track loads already colored by SV type with `encoding.color` set to
 ## Coloring by any field
 
 **Color by → Field...** colors each alt-allele cell by a field of its record.
-The dialog lists the file's columns (QUAL, FILTER, ID, ALT), every INFO field
-its header declares, with the header's description, and the computed values such
-as `maf` and `missingness`; any other field name or a `jexl:` expression can be
-typed in.
+The dialog lists the file's columns, every INFO field its header declares, and
+computed values such as `maf` and `missingness`. Any other field name or a
+`jexl:` expression can be typed in.
 
 - Left as it is, each value of the field takes a separate color, as
   `INFO.CLNSIG` gives Pathogenic, Benign and Uncertain_significance one each.
@@ -187,32 +201,24 @@ hom, as in every other coloring.
 
 ## Coloring and grouping by sample metadata
 
-Samples can be grouped and colored by metadata: population, phenotype, sex, or
-any attribute you supply. These slots configure it:
+Samples can be grouped and colored by population, phenotype, sex, or any
+attribute you supply. **Group by** and the **Samples** entries under **Color
+by** do it from the track menu. In the config, these slots set what the track
+opens with:
 
 - `samplesTsvLocation` on the adapter takes a samples TSV whose first column is
   the sample name (matching the VCF header) and whose other columns are metadata
   attributes.
-- `rows.color` on the display takes one of those column names and tints the
-  per-sample rows by that attribute, over any color the TSV gives a row. A
-  sample's swatch in the **Edit colors/arrangement...** drawer pins that row's
-  color (`rows.colors`) over both, and a swatch beside a value, such as one
-  population, recolors that value alone (`rows.color.colors`). **None** in its
-  **Color by** clears the attribute and restores the TSV's colors, keeping
-  pinned colors; **Reset row order** clears the pins and returns the values to
-  the config's colors.
+- `rows.color` on the display takes one of those column names and tints the rows
+  by that attribute, over any color the TSV gives a row.
 - `facet` bands the rows so each value of a column is contiguous: the column's
-  name, or `{ "field": …, "sort": [...] }` with the band order. Each band's name
-  runs up a strip beside the dendrogram. The bands override your arranged order,
-  so a sample moved into another band snaps back, and clustering clusters each
-  band separately, with a dendrogram per band.
+  name, or `{ "field": …, "sort": [...] }` with the band order. A sample moved
+  into another band snaps back, and each band clusters separately.
 - [`rows.sort`](/docs/config/rowarrangement/#slot-sort) names the samples that
   lead the rows; the rest keep the file's order, and a grouping attribute bands
   within that order.
 
-The JBrowse demo configures the 1000 Genomes phase 3 chr1 callset (2,504 samples
-across 26 population codes) this way. For the TSV layout and the adapter and
-display slots, see
+For the TSV layout and a full config, see
 [auto-coloring samples by metadata](/docs/config_guides/variant_track#auto-coloring-samples-by-metadata).
 The
 [TCGA mutation cohort tutorial](/docs/tutorials/tcga_cohort_mutations#facet-the-rows-by-clinical-annotation)
@@ -220,16 +226,25 @@ facets a cohort's rows by clinical annotation.
 
 <Figure caption="All 2,504 1000 Genomes samples sorted and colored by population code." src="/img/variants/population_1000genomes.png" />
 
-**Group by** and the **Samples** entries under **Color by** in the track menu
-change the grouping and colors after the track is open.
+To change single colors, open **Edit colors/arrangement...** in the track menu:
+
+- A sample's swatch pins that row's color (`rows.colors`) over every other.
+- A swatch beside a value, such as one population, recolors that value alone
+  (`rows.color.colors`).
+- **None** in its **Color by** clears the attribute and restores the TSV's
+  colors, keeping pinned colors.
+- **Reset row order** clears the pins and returns the values to the config's
+  colors.
 
 ## Grouping samples by their genotype at one variant
 
 Right-click a variant and pick **Group rows by genotype here** to band the rows
-by the genotype each sample has at it, the most alt alleles first. The bands
-hold as you pan away, so you can compare the samples carrying a deletion with
-the rest at any other locus. With per-haplotype rows, each haplotype is banded
-by its own allele. **Group by → None** in the track menu removes the bands.
+by the genotype each sample has at it, the most alt alleles first.
+
+- The bands hold as you pan away, so you can compare the samples carrying a
+  deletion with the rest at any other locus.
+- With per-haplotype rows, each haplotype is banded by its own allele.
+- **Group by → None** in the track menu removes the bands.
 
 The variant becomes a sample attribute, listed by its ID under **Group by** and
 **Color by** next to the columns of a samples TSV. In a config,
@@ -311,10 +326,13 @@ rows by `facet: "family"`:
 
 JBrowse does not check genotypes against the pedigree. bcftools'
 [`+mendelian2`](https://samtools.github.io/bcftools/bcftools.html#plugin) plugin
-does, with built-in rules for the sex chromosomes, the pseudoautosomal regions
-and chrM, and `-m a` writes `INFO/MERR`, the number of trios with a Mendelian
-error at each site. This VCF has it, so coloring by `INFO.MERR` with a
-`threshold` scale cut at 1 marks the error sites, as the
+does: `-m a` writes `INFO/MERR`, the number of trios with a Mendelian error at
+each site. Its built-in rules for the sex chromosomes, the pseudoautosomal
+regions and chrM are human ones, GRCh37 unless you pass `--rules GRCh38`. For
+another species, write them in a `--rules-file`.
+
+This VCF has `MERR`, so coloring by `INFO.MERR` with a `threshold` scale cut at
+1 marks the error sites, as the
 [phased trio tutorial](/docs/tutorials/analyze_trio#coloring-the-trios-calls-by-mendelian-errors)
 does.
 
