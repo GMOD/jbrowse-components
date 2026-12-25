@@ -348,7 +348,8 @@ export function stateModelFactory(
          * failed.
          */
         sourceListing: undefined as
-          AdapterRead<RowSourceListing | null> | undefined,
+          | AdapterRead<RowSourceListing | null>
+          | undefined,
         /**
          * #volatile
          * Why the `sourceListing` read failed, beside it.

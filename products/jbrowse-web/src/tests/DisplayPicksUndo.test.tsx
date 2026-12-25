@@ -107,7 +107,8 @@ test('the index SNP a Manhattan plot picks is part of the step that opened it', 
   fireEvent.click(await findByTestId(hts('volvox_gwas'), {}, delay))
   await waitFor(() => {
     const display = view.tracks[0]?.displays[0] as
-      Instance<LinearManhattanDisplayStateModel> | undefined
+      | Instance<LinearManhattanDisplayStateModel>
+      | undefined
     expect(display?.indexSnp).toBeDefined()
   }, delay)
   await sleep(RECORDED_MS)
@@ -165,7 +166,8 @@ test('undo of opening a view drops the plot its mark display picked, and keeps r
   })
   await waitFor(() => {
     const display = second.tracks[0]?.displays[0] as
-      LinearMarkDisplayModel | undefined
+      | LinearMarkDisplayModel
+      | undefined
     expect(display?.conf.marks).toHaveLength(1)
   }, delay)
   await sleep(RECORDED_MS)
@@ -195,7 +197,8 @@ test('undo of opening a view asks nothing for a display it takes out', async () 
   })
   await waitFor(() => {
     const display = second.tracks[0]?.displays[0] as
-      { featuresCarryRowsField?: boolean } | undefined
+      | { featuresCarryRowsField?: boolean }
+      | undefined
     expect(display?.featuresCarryRowsField).toBe(true)
   }, delay)
   await sleep(RECORDED_MS)

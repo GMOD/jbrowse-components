@@ -1,89 +1,43 @@
 ---
 name: review-the-mark-display-fixes
-description: "Checks owed on the mark display fixes of 2026-12-24: the browser goldens were not run, the smoothed line's break rule was tuned without a real capture track, and the edits made after the reviews had no second reader."
+description: "What is left of the checks on the mark display fixes of 2026-12-24: the suite has no goldens in the store, a line breaks beside a long run-length row, and a link plot's axis on a pan has not been looked at."
 metadata:
   area: mark-display
   category: ready
   order: 5
-  first_move: "from `products/jbrowse-web`, run `node browser-tests/runner.ts --filter='Mark Display' --backend=canvas2d` on a fresh build and read the `mark-lines` and `mark-line-threshold-*` diffs before any `-u`"
+  first_move: "in `packages/core/src/util/pathSeries.ts`, measure a spacing from one row's end to the next row's start rather than start to start, and see what `pathSeries.test.ts` says"
 ---
 
 # Review the mark display fixes
 
-The commits are `7868256472..428e9cc4df`. The full jest run, types, lint and docs
-checks passed, and three reviewers tried to break them. What nobody has done is
-below, most likely trouble first. Delete each part as it is ruled on.
+The commits are `7868256472..428e9cc4df`. Delete each part as it is ruled on.
 
-## Run the browser goldens
+## Break a line on missing bases, not on a long row
 
-A line now stands in from the axis ends by half its stroke, as a rule does
-(`valueInsetPxOf` in `markAutoscale.ts`). `mark-lines` and the two
-`mark-line-threshold-*` goldens should move by a pixel or two and nothing else.
-`mark-bars-linear-line` should not move, since bars keep the full height. A
-larger shift, or one in a plot with no line, is a bug.
+`seriesGapBp` (`packages/core/src/util/pathSeries.ts`) reads spacings start to
+start, so in a run-length bigWig a line behind a `window` step breaks on both
+sides of a long row though no base is missing.
 
-The published `methylation/hg002_imprinted_smoothed` figure predates this. Its
-dots at 0% and 100% are cut in half there, so reshoot and push it.
+Breaking at introns is the default to keep. On NA12878 exome depth over
+`chr17:42.9-43.4M`, in 10 bp bins under `[-10, 10]`, the line breaks at 124 of
+174 holes, those wider than the frame's 200 bp. Bridged, it draws a level across
+introns that hold no reads, 100 to 400 deep under `[-50, 50]`. `gapBp` on the
+mark bridges where someone wants that.
 
-## Try the smoothed line on a real capture or exome track
+## Look at a link plot with a `y` on a pan
 
-`seriesGapBp` (`packages/core/src/util/pathSeries.ts`) decides where a line behind
-a `window` step breaks, from two tuned numbers, `SPACINGS_A_GAP` and
-`SPREADS_TO_A_GAP`. It was measured on CpG sites, simulated SNPs and evenly
-spaced windows with holes. Capture targets were only simulated: at 10 rows an
-exon under `[-10, 10]` the line breaks at 175 of 198 introns, where the rule
-before these commits broke at 24.
+The axis counts a link when either foot is on screen, so it can rescale on a pan
+where it did not before.
 
-Open a real one and decide whether a wide frame should bridge introns. `gapBp`
-on the mark overrides the rule, so the question is the default.
+## Decide whether the suite gets goldens
 
-Rows that abut but differ greatly in length, as in a run-length bigWig, break on
-both sides of a long row though no base is missing. The rule before did too.
+`browser-tests/snapshots.lock` names none for `Mark Display`, and the runner
+writes a missing golden and passes, so a run of that suite compares nothing. The
+2026-12-24 fixes were checked by capturing the suite at both ends of the range on
+one machine: only `mark-lines` and the two `mark-line-threshold-*` moved, by a
+pixel at each axis end, on Canvas2D and WebGL.
 
-## Look at links in a stretch shown twice
+## Points and lines cut at the quantitative display's axis ends
 
-`linkOwners.ts` gained the most code here: it turns a record round to stand on
-the foot its region holds, and draws one copy per pair of regions. Judge whether
-that is worth keeping, then look at each of these:
-
-- `ctgA:0-1000` beside `ctgA:500-1500`, and a circular genome shown for more than
-  one turn: every arc has both its feet, and none is drawn twice.
-- Links with a `y`: the axis now counts a link when either foot is on screen, so
-  it can rescale on a pan where it did not.
-- A translocation written as one record draws only from the end that has the
-  record. This is a limit, not a fault: the other contig fetches nothing to draw.
-
-## Have someone else read the edits made after the reviews
-
-Each is small. The first two have tests.
-
-- `isInSession` (`packages/core/src/util/sessionServices.ts`), which `amendStep`
-  and the multi-row display's rows dialog check. Does anything else a display
-  does by itself need it? `decideDefaultPlot`'s `openMarkPlotDialog` branch is the
-  one to try.
-- `toBinEdges` (`markRequest.ts`) lost its rounding tolerance, so a fractional bin
-  width may read one bin more than it needs.
-- The y axis holds its inset to half a row (`valueScales` in
-  `markResolveViews.ts`), which matters only for rows shorter than a stroke.
-- `captureTeardownNoise` (`packages/display-test-utils`) now files a display's
-  missing track under `thrown`. Check that it hides no real failure.
-
-Save track data was never run end to end past a circular origin, or from a BAM,
-VCF or GFF3 file (`MarkGetDrawnFeatureIds.ts`). A `pileup` beside a `bin` was not
-tried either.
-
-## Fix or file what the reviewers saw and left
-
-All of these were there before the commits.
-
-- Undo and redo do not restore the order of `activeWidgets`, so the wrong side
-  panel can come forward.
-- Undoing the close of a view brings its feature panel back with no view, track
-  or display.
-- Save track data saves features that have no `y` value, which the plot does not
-  draw.
-- The quantitative display cuts points and lines at its axis ends, as the mark
-  display did. ADR-227 keeps its shapes apart, so read that first.
-- Closing a track or switching its display by hand logs 1 to 9 dead-node
-  warnings, as undoing a track's opening does. ADR-069 records why detaching
-  them is not the fix.
+The mark display had the same fault. ADR-227 keeps the quantitative display's
+shapes apart, so read that first.
