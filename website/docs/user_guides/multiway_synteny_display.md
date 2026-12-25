@@ -119,7 +119,7 @@ The rest of the **Lanes** submenu:
   or side-scroll one lane to slide it. The lanes unfreeze once the view leaves
   the window they froze on.
 
-**Show → Show N hidden lanes** brings back lanes you hid.
+**Show N hidden lanes**, in the **Show** submenu, brings back lanes you hid.
 
 Lanes start in the order the track lists its genomes, except haplotypes read
 from a graph, which start by structure. A config sets the order with `rows.sort`
@@ -138,7 +138,8 @@ descent. A lane the tree does not name goes below the ones it does.
 - **Click a node** and pick **Show only subtree** to keep that clade under the
   anchor, or **Show all rows** to bring the others back.
 - **Drag a lane label** within its clade and the tree turns with it. A drag that
-  splits a clade hides the tree, until **Lanes → Reset lane order**.
+  splits a clade hides the tree until you pick **Reset lane order** in the
+  **Lanes** submenu.
 - **Drag the tree's right edge** to widen it.
 - **Show → Show tree** hides it and keeps the order, and **Show tree branch
   lengths** draws it to length where the tree has lengths.
