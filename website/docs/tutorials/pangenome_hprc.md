@@ -12,8 +12,9 @@ tutorial_subcategory: HPRC release 2
 People differ by whole genes: one chromosome has two copies where another has
 one, or has a gene the reference genome lacks. The Human Pangenome Reference
 Consortium (HPRC) has assembled both haplotypes of more than 200 people, so we
-can align the sequences and see which genes each person has. Below are the
-α-globin genes, at `chr16:165,472-185,496` of GRCh38.
+can align the sequences and see which genes each person has.
+
+Below are the α-globin genes, at `chr16:165,472-185,496` of GRCh38.
 
 <Figure caption="The α-globin genes on GRCh38 and on three people's haplotypes, which have one, two and three copies. A gray ribbon joins sequence that aligns between a row and the next." src="/img/pangenome/hprc_rows_hba.png" />
 
@@ -254,9 +255,8 @@ _RHD_, _GSTM1_, _UGT2B17_, _HP_ and _F8_. Four need care:
   which 87 of the 464 haplotypes have.
 - **Names of near-identical copies are a best guess.** The transcripts of _SMN1_
   and _SMN2_ differ by two bases. Copies that match several alike take the first
-  name: in a drawing of your own, every _AMY1_ copy on a haplotype is labelled
-  _AMY1A_, and only the GRCh38 row has _AMY1B_ and _AMY1C_. The figure above
-  calls them all _AMY1_.
+  name. In a drawing of your own, every _AMY1_ copy on a haplotype is labelled
+  _AMY1A_, though the GRCh38 row also has _AMY1B_ and _AMY1C_.
 - **A deletion in an antibody gene cluster can be the cell line's.** Nearly
   every assembly comes from a
   [B-cell line](https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/sample/hprc_release2_sample_metadata.csv),
