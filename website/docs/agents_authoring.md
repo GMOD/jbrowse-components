@@ -7,10 +7,16 @@ description:
   finished drawing
 ---
 
-Ask an agent with a shell, such as Claude Code, for a picture and it builds the
-JBrowse view as a file. The [config and session JSON](/docs/automating) is the
-whole interface: the agent writes it, checks it, and renders it to an image. The
-config is a file you can keep, share or regenerate the figure from.
+Ask an agent with a shell, such as Claude Code, for a picture and it writes the
+view as a [config or session JSON file](/docs/automating), checks the file, and
+renders it to an image. Keep the file to redraw the figure or change it.
+
+For tracks that are already on a [hosted genome](/docs/agents_hosted_data), one
+command is the whole job:
+
+```bash
+npx @jbrowse/capture@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o brca1.png
+```
 
 ## The loop
 
@@ -60,11 +66,13 @@ config is a file you can keep, share or regenerate the figure from.
 
 ## Why validate
 
-JBrowse ignores a config key it does not declare. A misspelled slot, or a
-`renderers` block from an old config, loads without complaint and does nothing.
-The validator reports those as errors, along with dangling `trackId` and
-assembly references and duplicate ids. Its warnings cover what JBrowse reports
-on load anyway, such as a type registered by a plugin it cannot see.
+JBrowse ignores a config key it does not declare, so a misspelled slot or a
+`renderers` block from an old config loads without complaint and does nothing.
+
+- Errors are those keys, a `trackId` or assembly that names nothing, and
+  duplicate ids.
+- Warnings are what JBrowse reports on load anyway, such as a type registered by
+  a plugin the validator cannot see.
 
 ## Rendering it
 
@@ -91,7 +99,7 @@ script there are two tools:
 ## the real app
 npx @jbrowse/capture@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 -o brca1.png
 
-## a static render
+## a static render, which also takes files on disk
 npx @jbrowse/img@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out brca1.png
 
 ## your own config, or a whole session spec
@@ -102,37 +110,59 @@ npx @jbrowse/capture@next --genome hg38 --spec spec.json -o out.png
 
 - `--genome` names a [hosted assembly](/docs/agents_hosted_data), `--config` any
   config URL, and `--loc` takes a gene name on a config with a text index.
-- `@jbrowse/capture` drives the public JBrowse Web build, so a config and its
-  data have to be URLs that page may fetch.
-- `--instance http://localhost:3000` points it at a build of your own, served by
-  anything that honors `Range` requests (`npx serve` does,
-  `python3 -m http.server` does not).
-- `--instance https://jbrowse.org/code/jb2/main/` points it at the newest build,
-  for a spec that uses settings newer than the release `npx` installed.
-  `jbrowse.org/code/jb2/latest/` is v4, which capture refuses.
 - `--json` prints the result as one object: the image, what did not settle, the
-  warning toasts on screen, and the session as `jb.sessionSummary()` describes
-  it, including where a gene name landed. The
-  [package docs](/docs/jbrowse-capture#for-an-ai-agent) show the object, and the
-  library loop for changing the view and looking again without a new browser
-  each time.
+  warnings on screen, and where a gene name landed. The
+  [package docs](/docs/jbrowse-capture#for-an-ai-agent) show it, and the library
+  loop that changes a view and looks again without a new browser each time.
+- `--instance https://jbrowse.org/code/jb2/main/` points capture at the newest
+  build, for a spec that uses settings newer than the release `npx` installed.
+  `jbrowse.org/code/jb2/latest/` is v4, which capture refuses.
+
+### Your own files on disk {#files-on-disk}
+
+`@jbrowse/img` reads them directly, each typed by its name and with its index
+beside it:
+
+```bash
+npx @jbrowse/img@next ref.fa sample.bam --loc chr1:1-5000 --out sample.svg
+```
+
+`@jbrowse/capture` drives the public JBrowse Web build in a browser, so it needs
+URLs. Put the app and the files in one folder and serve it:
+
+```bash
+npx @jbrowse/cli@next create jbrowse2
+npx @jbrowse/cli@next add-assembly ref.fa --name mygenome --load copy --out jbrowse2
+npx @jbrowse/cli@next add-track sample.bam --load copy --out jbrowse2   # trackId "sample"
+npx serve -S jbrowse2   # stays running, on http://localhost:3000
+```
+
+Then, in a second shell:
+
+```bash
+npx @jbrowse/capture@next --instance http://localhost:3000 \
+  --config http://localhost:3000/config.json --assembly mygenome \
+  --loc chr1:1-5000 --track sample -o sample.png
+```
+
+The server has to honor `Range` requests. `npx serve` does, and
+`python3 -m http.server` does not.
 
 ## Knowing when the render is done {#knowing-when-it-is-done}
 
-JBrowse loads a config, builds a session, resolves an assembly, fetches each
-track, and then draws to a canvas. A screenshot taken before the last step is a
-plausible picture of an empty browser, so nothing downstream flags it.
-`@jbrowse/capture` waits correctly on its own; a Puppeteer script of your own
-waits on the same element the app renders for this:
+A screenshot taken before JBrowse has fetched and drawn its tracks looks like an
+empty browser, and nothing downstream flags it. `@jbrowse/capture` waits on its
+own. A Puppeteer script of your own waits on the element the app renders for
+this:
 
 - `[data-app-phase="ready"]` means no view is resolving an assembly and no
   display is fetching. The app renders the element, so it cannot be true before
   the app exists, as a missing loading indicator can.
 - `ready` does not say that what you asked for opened: it reads `ready` before a
-  launch adds its views, and over a display whose fetch failed. The same element
-  publishes what is open, `data-app-views` (a count), `data-app-assemblies` and
-  `data-app-tracks` (JSON arrays), so wait for your assembly and trackIds there
-  first. A config URL that 404s, a `trackId` the config does not define and an
+  launch adds its views, and over a display whose fetch failed.
+- So wait first for your assembly and trackIds on the same element, in
+  `data-app-views` (a count), `data-app-assemblies` and `data-app-tracks` (JSON
+  arrays). A config URL that 404s, a `trackId` the config does not define and an
   assembly name that does not match then fail at that wait.
 - After a click the app is already `ready` and stays that way until the click's
   work registers, so a wait for `ready` returns at once on the pre-click frame.
@@ -147,9 +177,9 @@ For one display rather than the whole app:
   fetch is done, `[data-display-drawn="true"]` once it has painted.
 - `displaySettled` and `displayPainted` in `@jbrowse/capture` build the combined
   selectors.
-- A dotplot and a synteny level publish no phase, so they report through
-  `data-display-drawn` alone, and `pending` in the capture result names anything
-  that had still not painted.
+- A dotplot, and each band of a synteny view, publishes both attributes on the
+  one canvas its tracks share.
+- `pending` in the capture result names anything that had not painted.
 
 [How `@jbrowse/capture` waits](/docs/jbrowse-capture#knowing-when-jbrowse-has-finished-rendering)
 has the whole gate, including the checks after the wait.
