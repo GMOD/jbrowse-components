@@ -341,6 +341,15 @@ test.each(adapters.map(a => [a.type as string, a] as const))(
   },
 )
 
+test.each(['HTTPBasicInternetAccount', 'ExternalTokenInternetAccount'])(
+  'a v4 %s config loads without a console line',
+  type => {
+    const { configSchema } = pluginManager.getInternetAccountType(type)
+    const snap = { type, internetAccountId: 'lab', validateWithHEAD: false }
+    expect(undeclaredLines(() => configSchema.create(snap))).toEqual([])
+  },
+)
+
 function loaded(snap: Record<string, unknown>) {
   const { configSchema } = pluginManager.getTrackType(snap.type as string)
   const track = configSchema.create(snap, {

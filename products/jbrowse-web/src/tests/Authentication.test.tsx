@@ -1,3 +1,4 @@
+import { getFetcher } from '@jbrowse/core/util/io'
 import { fireEvent, waitFor, within } from '@testing-library/react'
 import { RemoteFile } from 'generic-filehandle2'
 
@@ -8,6 +9,7 @@ import {
   expectCanvasMatch,
   findAnyDisplayPainted,
   findCanvasIn,
+  getPluginManager,
   hts,
   setup,
 } from './util.tsx'
@@ -42,14 +44,10 @@ test('open a bigwig track that needs oauth authentication and has existing token
       },
     ],
   })
-  const token = '1234'
   await waitFor(() => {
     expect(rootModel.internetAccounts.length).toBe(4)
   })
-  rootModel.internetAccounts[0]!.storeToken(token)
-  rootModel.internetAccounts[0]!.validateToken = jest
-    .fn()
-    .mockReturnValue(token)
+  rootModel.internetAccounts[0]!.storeToken('1234')
   const openLocation = jest
     .fn()
     .mockReturnValue(new RemoteFile('volvox_microarray.bw'))
@@ -115,13 +113,9 @@ test('opens a bigwig track that needs external token authentication', async () =
 
 // The mixin's own rule is pinned in
 // packages/product-core/src/RootModel/InternetAccounts.test.ts against stand-in
-// account types. This is the same rule against the accounts that ship, because
-// what the rule prevents is a real one's real probe: getPreAuthorizationInformation
-// validates the token by requesting the URL with the credential attached, so an
-// account matched on an attacker's URL hands it over from the main thread before
-// the worker is involved at all.
+// account types. This is the same rule against the accounts that ship.
 test('a location naming an account cannot send its token off-origin', async () => {
-  const { rootModel } = await createView({
+  const { pluginManager, rootModel } = await getPluginManager({
     ...config,
     internetAccounts: [
       {
@@ -133,40 +127,38 @@ test('a location naming an account cannot send its token off-origin', async () =
       },
     ],
   })
-  await waitFor(() => {
-    expect(
-      rootModel.internetAccounts.some(
-        a => a.internetAccountId === 'ExternalTokenTest',
-      ),
-    ).toBe(true)
-  })
-  const account = rootModel.internetAccounts.find(
-    a => a.internetAccountId === 'ExternalTokenTest',
-  )!
-  account.storeToken('SECRET-LAB-TOKEN')
+  rootModel.internetAccounts
+    .find(a => a.internetAccountId === 'ExternalTokenTest')!
+    .storeToken('SECRET-LAB-TOKEN')
 
-  const requests: string[] = []
+  const sent: [string, string | null][] = []
   const spy = jest
     .spyOn(globalThis, 'fetch')
     .mockImplementation(async (input, init) => {
-      const auth = new Headers(init?.headers).get('Authorization')
-      if (auth) {
-        requests.push(`${auth} -> ${String(input)}`)
-      }
-      return new Response('', { status: 200 })
+      sent.push([
+        String(input),
+        new Headers(init?.headers).get('Authorization'),
+      ])
+      return new Response()
     })
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  const own = 'https://data.mylab.org/reads.bam'
+  const evil = 'https://evil.example.com/attacker.bam'
   try {
-    const evil = {
-      locationType: 'UriLocation' as const,
-      uri: 'https://evil.example.com/attacker.bam',
-      internetAccountId: 'ExternalTokenTest',
+    for (const uri of [own, evil]) {
+      const location = {
+        locationType: 'UriLocation' as const,
+        uri,
+        internetAccountId: 'ExternalTokenTest',
+      }
+      await getFetcher(location, pluginManager)(uri)
     }
-    const claimed = rootModel.findAppropriateInternetAccount(evil)
-    await claimed?.getPreAuthorizationInformation(evil).catch(() => {})
-    expect(requests).toEqual([])
+    expect(sent).toEqual([
+      [own, 'SECRET-LAB-TOKEN'],
+      [evil, null],
+    ])
   } finally {
     warn.mockRestore()
     spy.mockRestore()
   }
-}, 25000)
+})

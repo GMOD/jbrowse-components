@@ -9,7 +9,7 @@ import {
 } from 'mobx'
 
 import { readConfObject } from '../configuration/index.ts'
-import { ensureAuthFor } from '../rpc/ensureAuthFor.ts'
+import { withLogin } from '../rpc/withLogin.ts'
 import {
   createStatusFanOut,
   createStatusWindow,
@@ -505,12 +505,7 @@ export class Assembly {
           }),
         ])
       const [regions, refNameAliasCollection, cytobands, geneticCodes] =
-        await loadFiles().catch((e: unknown) => {
-          if (ensureAuthFor(e, this.pluginManager)) {
-            return loadFiles()
-          }
-          throw e
-        })
+        await withLogin(this.pluginManager, loadFiles)
 
       for (const r of regions) {
         checkRefName(r.refName)

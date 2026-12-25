@@ -15,7 +15,7 @@ import { invokeElectronMain } from '@jbrowse/core/util/electron'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { OAuthLoginPrompt } from '../lazyLoginForms.ts'
-import { getAccountSession, getResponseError, proveToken } from '../util.ts'
+import { getAccountSession, getResponseError } from '../util.ts'
 import {
   finishOAuthRedirect,
   parseOAuthError,
@@ -27,7 +27,6 @@ import type {
   OAuthInternetAccountConfigModel,
 } from './configSchema.ts'
 import type { OAuthRedirectParams } from './util.ts'
-import type { UriLocation } from '@jbrowse/core/util'
 import type { DialogHost } from '@jbrowse/core/util/types'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 
@@ -243,101 +242,52 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
         return data.access_token
       },
     }))
-    .actions(self => {
-      // Shared across concurrent exchangeRefreshForAccessToken calls so parallel
-      // 401s all wait on the same refresh request rather than each triggering a
-      // separate one.
-      let exchangePromise: Promise<string> | undefined
-      return {
-        /**
-         * #action
-         */
-        async exchangeAuthorizationForAccessToken(
-          code: string,
-          redirectUri: string,
-          // required, not optional: an omitted verifier is a silently
-          // PKCE-less exchange, and the caller running the flow is the only
-          // thing that knows whether this one used PKCE
-          codeVerifier: string | undefined,
-        ) {
-          return self.postTokenGrant(
-            {
-              grant_type: 'authorization_code',
-              code,
-              redirect_uri: redirectUri,
-              ...(codeVerifier ? { code_verifier: codeVerifier } : {}),
-            },
-            response =>
-              getResponseError({ response, reason: 'Failed to obtain token' }),
-          )
-        },
-        /**
-         * #action
-         */
-        async exchangeRefreshForAccessToken(refreshToken: string) {
-          const inFlight = (exchangePromise ??= self.postTokenGrant(
-            { grant_type: 'refresh_token', refresh_token: refreshToken },
-            async response => {
-              // An invalid_grant means the refresh token itself is spent. The
-              // access token is not dropped here: proveToken dropped it before
-              // renewing, and in getTokenFromUser there is none — a
-              // removeToken() there cleared the getToken promise this exchange
-              // was running inside, so a read during the login opened a second
-              // one.
-              const { isInvalidGrant, statusText } = parseOAuthError(
-                await response.text(),
-              )
-              if (isInvalidGrant) {
-                self.removeRefreshToken()
-              }
-              return getResponseError({ response, statusText })
-            },
-          ))
-          try {
-            return await inFlight
-          } finally {
-            // only if it is still ours: every awaiter of a shared exchange runs
-            // this, and a later caller can have started its own between two of
-            // them — clearing unconditionally then dropped that one from the
-            // slot and let the next 401 open a second refresh in parallel
-            if (exchangePromise === inFlight) {
-              exchangePromise = undefined
-            }
-          }
-        },
-      }
-    })
     .actions(self => ({
       /**
        * #action
-       * Prove a token against the resource and, if the resource answers 401,
-       * refresh it once and prove the new one. Returns whichever token worked;
-       * throws if neither does, or if the resource fails for any other reason.
-       * The probe is a HEAD of the resource here; a plugin's account can pass
-       * its provider's own check.
-       *
-       * @param token - the token to prove
-       * @param probe - issues a request that answers 401 iff the token is bad
-       * @param describeError - turns a failed probe into a message
        */
-      async validateTokenWithProbe(
-        token: string,
-        probe: (token: string) => Promise<Response>,
-        describeError: (response: Response, reason?: string) => Promise<string>,
+      async exchangeAuthorizationForAccessToken(
+        code: string,
+        redirectUri: string,
+        // required, not optional: an omitted verifier is a silently
+        // PKCE-less exchange, and the caller running the flow is the only
+        // thing that knows whether this one used PKCE
+        codeVerifier: string | undefined,
       ) {
-        return proveToken({
-          account: self,
-          token,
-          probe,
-          describeError,
-          renew: async () => {
-            const refreshToken = self.retrieveRefreshToken()
-            return refreshToken
-              ? self.exchangeRefreshForAccessToken(refreshToken)
-              : undefined
+        return self.postTokenGrant(
+          {
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: redirectUri,
+            ...(codeVerifier ? { code_verifier: codeVerifier } : {}),
           },
-        })
+          response =>
+            getResponseError({ response, reason: 'Failed to obtain token' }),
+        )
       },
+      /**
+       * #action
+       */
+      async exchangeRefreshForAccessToken(refreshToken: string) {
+        return self.postTokenGrant(
+          { grant_type: 'refresh_token', refresh_token: refreshToken },
+          async response => {
+            // An invalid_grant means the refresh token itself is spent. Not a
+            // removeToken(): that would clear the getToken promise this
+            // exchange runs inside, so a read during the login would open a
+            // second one.
+            const { isInvalidGrant, statusText } = parseOAuthError(
+              await response.text(),
+            )
+            if (isInvalidGrant) {
+              self.removeRefreshToken()
+            }
+            return getResponseError({ response, statusText })
+          },
+        )
+      },
+    }))
+    .actions(self => ({
       /**
        * #action
        * Opens the provider's auth page and returns a promise for the resulting
@@ -465,20 +415,6 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
         } catch (e) {
           reject(e instanceof Error ? e : new Error(String(e)))
         }
-      },
-      /**
-       * #action
-       */
-      async validateToken(token: string, location: UriLocation) {
-        return self.validateTokenWithProbe(
-          token,
-          probeToken =>
-            fetch(
-              location.uri,
-              self.addAuthHeaderToInit({ method: 'HEAD' }, probeToken),
-            ),
-          (response, reason) => getResponseError({ response, reason }),
-        )
       },
     }))
 }

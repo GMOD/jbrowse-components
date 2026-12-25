@@ -171,6 +171,7 @@ test('a genome on a Basic-auth server makes the account that asks for a login, t
       })
       account.storeToken('c2VjcmV0')
       internetAccounts.push(account)
+      return account
     },
   }
   const fetchSpy = jest

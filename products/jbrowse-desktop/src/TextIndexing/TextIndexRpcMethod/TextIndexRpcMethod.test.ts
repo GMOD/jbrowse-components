@@ -51,7 +51,6 @@ function signedInTrack() {
               internetAccountId: 'lab',
               name: 'Lab server',
               domains: ['data.example.com'],
-              validateWithHEAD: false,
             },
           },
         },

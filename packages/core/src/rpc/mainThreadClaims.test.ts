@@ -228,7 +228,7 @@ test('a destroy while an auth retry serializes builds nothing', async () => {
   pm.setRootModel({
     findAppropriateInternetAccount: () => undefined,
     internetAccounts: [],
-    createEphemeralInternetAccount: () => {},
+    createEphemeralInternetAccount: () => ({ getToken: async () => 'T' }),
   } as unknown as Parameters<typeof pm.setRootModel>[0])
   authFailures = 1
   const open = hold()

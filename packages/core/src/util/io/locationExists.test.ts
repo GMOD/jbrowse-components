@@ -1,4 +1,7 @@
+import { InternetAccount } from '../../pluggableElementTypes/models/InternetAccountModel.ts'
 import { locationExists } from './index.ts'
+
+import type PluginManager from '../../PluginManager.ts'
 
 const location = {
   uri: 'reads.bam.csi',
@@ -28,4 +31,27 @@ test('a request that fails is a file that is not there', async () => {
   })
 
   expect(await locationExists(location)).toBe(false)
+})
+
+// a server can answer 401 for a file that is not there, and Add Track asks for
+// several names an index might have
+test('a login refused for one is not asked for again', async () => {
+  const getTokenFromUser = jest.fn()
+  const account = InternetAccount.actions(() => ({ getTokenFromUser })).create({
+    type: 'InternetAccount',
+    configuration: { type: 'InternetAccount', internetAccountId: 'lab' },
+  })
+  account.storeToken('T')
+  globalThis.fetch = jest.fn(async () => new Response(null, { status: 401 }))
+
+  expect(
+    await locationExists(location, {
+      rootModel: {
+        internetAccounts: [account],
+        findAppropriateInternetAccount: () => account,
+      },
+    } as unknown as PluginManager),
+  ).toBe(false)
+  expect(getTokenFromUser).not.toHaveBeenCalled()
+  expect(account.retrieveToken()).toBe('T')
 })

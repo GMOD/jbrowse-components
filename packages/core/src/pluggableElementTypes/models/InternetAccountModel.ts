@@ -1,13 +1,14 @@
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { ConfigurationReference, getConf } from '../../configuration/index.ts'
-import { RemoteFileWithRangeCache } from '../../util/io/index.ts'
+import { RemoteFileWithRangeCache } from '../../util/io/RemoteFileWithRangeCache.ts'
 import { isWebWorker } from '../../util/isWebWorker.ts'
 import {
   sessionStorageGetItem,
   sessionStorageRemoveItem,
   sessionStorageSetItem,
 } from '../../util/sessionStorage.ts'
+import { AuthNeededError } from '../../util/types/data.ts'
 import { ElementId } from '../../util/types/mst.ts'
 import { BaseInternetAccountConfig } from './baseInternetAccountConfig.ts'
 import {
@@ -19,7 +20,57 @@ import { uriMatchesDomains } from './uriMatchesDomains.ts'
 
 import type { UriLocation } from '../../util/types/index.ts'
 import type { Instance } from '@jbrowse/mobx-state-tree'
+import type { FilehandleOptions } from 'generic-filehandle2'
 import type React from 'react'
+
+let lastIssue = 0
+
+/**
+ * The number of the last token any account stored or dropped. One issued after
+ * a call began is a login the user gave during that call.
+ */
+export function lastTokenIssue() {
+  return lastIssue
+}
+
+/** which token an RPC's arguments carry for a location */
+function preAuthorizedIssue(location: UriLocation) {
+  const authInfo = location.internetAccountPreAuthorization?.authInfo as
+    | { issue?: number }
+    | undefined
+  return authInfo?.issue ?? 0
+}
+
+/**
+ * Files on one url share their requests, so a read can join one sent with the
+ * token this file's replaced. Refused for that one, it reads again.
+ */
+class AccountFile extends RemoteFileWithRangeCache {
+  private issue: number
+
+  constructor(url: string, opts: FilehandleOptions, issue: number) {
+    super(url, opts)
+    this.issue = issue
+  }
+
+  protected async fetchBytes(
+    ...args: Parameters<RemoteFileWithRangeCache['fetchBytes']>
+  ): ReturnType<RemoteFileWithRangeCache['fetchBytes']> {
+    for (;;) {
+      try {
+        return await super.fetchBytes(...args)
+      } catch (e) {
+        if (
+          !(e instanceof AuthNeededError) ||
+          !e.refused ||
+          e.refused.issue === this.issue
+        ) {
+          throw e
+        }
+      }
+    }
+  }
+}
 
 /**
  * #stateModel BaseInternetAccountModel
@@ -44,6 +95,13 @@ export const InternetAccount = types
      */
     configuration: ConfigurationReference(BaseInternetAccountConfig),
   })
+  .volatile(() => ({
+    /**
+     * #volatile
+     * which token this is, so a refusal can name it without carrying it
+     */
+    tokenIssue: 0,
+  }))
   .views(self => ({
     /**
      * #getter
@@ -191,6 +249,7 @@ export const InternetAccount = types
     // cannot be cached costs one more auth prompt per tab; a throw here takes
     // the auth flow down with it.
     storeToken(token: string) {
+      self.tokenIssue = ++lastIssue
       sessionStorageSetItem(self.tokenKey, self.bindCredential(token))
     },
     /**
@@ -199,33 +258,20 @@ export const InternetAccount = types
     retrieveToken() {
       return self.unbindCredential(sessionStorageGetItem(self.tokenKey))
     },
-    /**
-     * #action
-     * This can be used by an internetAccount to validate a token works before
-     * it is used. This runs when preAuthorizationInformation is requested,
-     * so it can check that a token is valid before sending it to a worker
-     * thread. It expects the token to be returned, so this action can also
-     * generate a new token (e.g. with a refresh token) if the original one was
-     * invalid. Should throw an error if a token is invalid, and call
-     * `removeToken` first when the failure condemns the token itself (a 401),
-     * so the next `getToken` asks again; a failure for any other reason, such
-     * as a missing file, should keep it.
-     *
-     * @param token - Auth token
-     * @param loc - UriLocation of the resource
-     * @returns - Valid auth token
-     */
-    async validateToken(token: string, _loc: UriLocation) {
-      return token
-    },
   }))
   .actions(self => {
+    const superStoreToken = self.storeToken
     let tokenPromise: Promise<string> | undefined = undefined
     function clearToken() {
       sessionStorageRemoveItem(self.tokenKey)
       tokenPromise = undefined
     }
     return {
+      // a token the host page stores replaces the one in use
+      storeToken(token: string) {
+        superStoreToken(token)
+        tokenPromise = Promise.resolve(token)
+      },
       /**
        * #action
        * Clears the stored token. Also drops the in-memory cached promise so a
@@ -314,9 +360,29 @@ export const InternetAccount = types
     },
     /**
      * #action
-     * Run a request with the current token and, only if it comes back 401, put
-     * the token through `validateToken` and run it exactly once more. This is
-     * how every account's fetcher reaches a resource.
+     * Drops the refused token and gets another. Parallel requests are refused
+     * one after another, so a refusal of a token already dropped waits on its
+     * replacement.
+     *
+     * @param refusedIssue - the `tokenIssue` the refused request was sent with
+     */
+    async renewToken(refusedIssue: number) {
+      if (refusedIssue !== self.tokenIssue) {
+        return self.getToken()
+      }
+      self.tokenIssue = ++lastIssue
+      self.removeToken()
+      return self.getToken()
+    },
+  }))
+  .actions(self => ({
+    /**
+     * #action
+     * Run a request with the current token. If the server refuses it with a
+     * 401, this renews it and runs the request once more, unless the user gave
+     * it for this request. Inside an RPC it throws instead, and `withLogin`
+     * renews it and runs the whole call again: a worker cannot prompt, and a
+     * file read gives up after 30 seconds, prompt or no.
      *
      * @param loc - UriLocation of the resource
      * @param run - issues the request with a given token
@@ -325,30 +391,24 @@ export const InternetAccount = types
       loc: UriLocation | undefined,
       run: (token: string) => Promise<Response>,
     ) {
-      // Deliberately not a validateToken pre-flight on every request to
-      // re-prove a token that had just worked. A range-read track issues hundreds of
-      // requests, so that doubled both the round trips and the provider quota
-      // each track spent.
+      const began = lastIssue
       const token = await self.getToken(loc)
+      const { tokenIssue } = self
       const response = await run(token)
-      if (response.status !== 401 || !loc) {
+      if (response.status !== 401 || !loc || tokenIssue > began) {
         return response
       }
-      // A worker has neither storage nor a user to prompt, so it cannot mint a
-      // token — only the main thread can, and it re-validates before shipping
-      // the next pre-authorization. Going on into validateToken here died on
-      // `ReferenceError: sessionStorage is not defined` partway through a
-      // refresh; hand back the 401 so the caller reports it.
-      if (isWebWorker()) {
-        return response
+      if (loc.internetAccountPreAuthorization) {
+        throw new AuthNeededError(
+          `HTTP 401: the server refused the login for ${loc.uri}`,
+          loc.uri,
+          {
+            internetAccountId: self.internetAccountId,
+            issue: preAuthorizedIssue(loc),
+          },
+        )
       }
-      // validateToken renews an expired token, or throws if it can't. An
-      // account with nothing to renew it with — no refresh token, or
-      // `validateWithHEAD` off — hands the same one straight back, and
-      // re-running the request with a token that just failed only buys a
-      // second identical 401.
-      const validated = await self.validateToken(token, loc)
-      return validated === token ? response : run(validated)
+      return run(await self.renewToken(tokenIssue))
     },
     /**
      * #action
@@ -359,11 +419,12 @@ export const InternetAccount = types
      * @returns
      */
     async getPreAuthorizationInformation(location: UriLocation) {
-      const authToken = await self.getToken(location)
+      const token = await self.getToken(location)
       return {
         internetAccountType: self.type,
         authInfo: {
-          token: await self.validateToken(authToken, location),
+          token,
+          issue: self.tokenIssue,
           configuration: getConf(self),
         },
       }
@@ -380,10 +441,15 @@ export const InternetAccount = types
      * @returns A function that can be used to fetch
      */
     getFetcher(loc?: UriLocation) {
-      return (input: RequestInfo, init?: RequestInit) =>
-        self.fetchWithToken(loc, token =>
-          fetch(input, self.addAuthHeaderToInit(init, token)),
-        )
+      return async (input: RequestInfo, init?: RequestInit) => {
+        const run = (token: string) =>
+          fetch(input, self.addAuthHeaderToInit(init, token))
+        // a HEAD asks whether a file is there, and a server can answer 401 for
+        // one that is not
+        return init?.method === 'HEAD'
+          ? run(await self.getToken(loc))
+          : self.fetchWithToken(loc, run)
+      }
     },
   }))
   .actions(self => ({
@@ -393,10 +459,12 @@ export const InternetAccount = types
      * @param location - UriLocation of the resource
      * @returns A filehandle
      */
-    openLocation(location: UriLocation) {
-      return new RemoteFileWithRangeCache(location.uri, {
-        fetch: self.getFetcher(location),
-      })
+    openLocation(location: UriLocation): RemoteFileWithRangeCache {
+      return new AccountFile(
+        location.uri,
+        { fetch: self.getFetcher(location) },
+        preAuthorizedIssue(location),
+      )
     },
   }))
 

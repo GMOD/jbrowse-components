@@ -70,19 +70,6 @@ class CloudDrivePlugin extends Plugin {
                   ),
                 )
             },
-            // core checks a token against the location's own url, which for a
-            // share link is a web page
-            async validateToken(token: string, location: UriLocation) {
-              return self.validateTokenWithProbe(
-                token,
-                (probeToken: string) =>
-                  fetch(
-                    apiUrl(location.uri),
-                    self.addAuthHeaderToInit({}, probeToken),
-                  ),
-                async (response: Response) => `HTTP ${response.status}`,
-              )
-            },
           })),
       })
     })
@@ -132,19 +119,24 @@ test('a plugin adds a cloud drive over the OAuth account', async () => {
   expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer T')
 })
 
-test('the token sent to a worker is checked against the API, not the share link', async () => {
+test('an expired token is renewed for the API request', async () => {
   const account = makeAccount()
-  account.storeToken('T')
-  fetchMock.mockResolvedValue(new Response('{}'))
+  account.storeToken('old')
+  account.storeRefreshToken('R')
+  const location = await account.chooseLocation()
+  fetchMock
+    .mockResolvedValueOnce(new Response('', { status: 401 }))
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify({ access_token: 'new' })),
+    )
+    .mockResolvedValueOnce(new Response('BAM!'))
 
-  const { authInfo } = await account.getPreAuthorizationInformation(
-    await account.chooseLocation(),
-  )
+  const response = await account.getFetcher(location)(location.uri)
 
-  expect(authInfo.token).toBe('T')
-  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-    'https://drive.example/api/42',
-  ])
+  expect(await response.text()).toBe('BAM!')
+  const [url, init] = fetchMock.mock.calls[2]!
+  expect(url).toBe('https://drive.example/api/42?raw=1')
+  expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer new')
 })
 
 test("its login asks for the plugin's own extras", async () => {

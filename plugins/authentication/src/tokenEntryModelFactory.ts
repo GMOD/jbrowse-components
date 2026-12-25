@@ -1,12 +1,11 @@
-import { ConfigurationReference, getConf } from '@jbrowse/core/configuration'
+import { ConfigurationReference } from '@jbrowse/core/configuration'
 import { InternetAccount } from '@jbrowse/core/pluggableElementTypes/models'
 import { types } from '@jbrowse/mobx-state-tree'
 
-import { getAccountSession, getResponseError, proveToken } from './util.ts'
+import { getAccountSession } from './util.ts'
 
 import type { ExternalTokenInternetAccountConfigModel } from './ExternalTokenModel/configSchema.ts'
 import type { HTTPBasicInternetAccountConfigModel } from './HTTPBasicModel/configSchema.ts'
-import type { UriLocation } from '@jbrowse/core/util/types'
 import type React from 'react'
 
 type TokenEntryForm = React.FC<{
@@ -41,15 +40,6 @@ export function tokenEntryModelFactory<Type extends string>(
        */
       configuration: ConfigurationReference(configSchema),
     })
-    .views(self => ({
-      /**
-       * #getter
-       * validate the token with a HEAD request before it is used
-       */
-      get validateWithHEAD() {
-        return getConf(self, 'validateWithHEAD')
-      },
-    }))
     .actions(self => ({
       /**
        * #action
@@ -81,27 +71,6 @@ export function tokenEntryModelFactory<Type extends string>(
             },
           },
         ])
-      },
-      /**
-       * #action
-       * Optionally validate the token with a HEAD request before use, per the
-       * `validateWithHEAD` config slot. Only a 401 drops the token: there is
-       * nothing to renew it with, so the next read re-opens the dialog.
-       */
-      async validateToken(token: string, location: UriLocation) {
-        return self.validateWithHEAD
-          ? proveToken({
-              account: self,
-              token,
-              probe: probeToken =>
-                fetch(
-                  location.uri,
-                  self.addAuthHeaderToInit({ method: 'HEAD' }, probeToken),
-                ),
-              describeError: (response, reason) =>
-                getResponseError({ response, reason }),
-            })
-          : token
       },
     }))
 }

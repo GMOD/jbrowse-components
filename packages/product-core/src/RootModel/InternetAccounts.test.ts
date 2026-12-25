@@ -8,6 +8,7 @@ import {
   BaseInternetAccountConfig,
   InternetAccount,
 } from '@jbrowse/core/pluggableElementTypes/models'
+import { getFetcher } from '@jbrowse/core/util/io'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { InternetAccountsRootModelMixin } from './InternetAccounts.ts'
@@ -28,31 +29,16 @@ function accountType(name: string) {
   return new InternetAccountType({
     name,
     configSchema,
-    stateModel: InternetAccount.named(name)
-      .props({
-        type: types.literal(name),
-        configuration: ConfigurationReference(configSchema),
-      })
-      .actions(self => ({
-        // the HEAD probe the shipped token-entry accounts run, so the request
-        // that carries a credential before the worker sees it exists here too
-        async validateToken(token: string, loc: UriLocation) {
-          const response = await fetch(
-            loc.uri,
-            self.addAuthHeaderToInit({ method: 'HEAD' }, token),
-          )
-          if (!response.ok) {
-            throw new Error(`token rejected by ${loc.uri}`)
-          }
-          return token
-        },
-      })),
+    stateModel: InternetAccount.named(name).props({
+      type: types.literal(name),
+      configuration: ConfigurationReference(configSchema),
+    }),
   })
 }
 
 // The mixin reads `jbrowse.internetAccounts` through asRoot, so the host model
 // supplies that half and the mixin supplies the live `internetAccounts` array.
-function makeRoot(...accountConfs: Record<string, unknown>[]) {
+function setup(...accountConfs: Record<string, unknown>[]) {
   const pluginManager = new PluginManager()
   pluginManager.addInternetAccountType(() => accountType('TestInternetAccount'))
   pluginManager.addInternetAccountType(() =>
@@ -74,7 +60,11 @@ function makeRoot(...accountConfs: Record<string, unknown>[]) {
   const root = Root.create({ jbrowse: { internetAccounts: accountConfs } })
   // @ts-expect-error the manager's rootModel is set by the product normally
   pluginManager.rootModel = root
-  return root
+  return { root, pluginManager }
+}
+
+function makeRoot(...accountConfs: Record<string, unknown>[]) {
+  return setup(...accountConfs).root
 }
 
 const labAccount = {
@@ -117,44 +107,30 @@ test('naming an account cannot put it outside its domains', () => {
 })
 
 // The consequence, and the reason the test above is not just about a return
-// value: everything downstream of a match sends the credential. `getPreAuth`
-// probes the URL with the token attached before the worker ever sees it, so a
-// match on an attacker's URL leaks it from the main thread.
+// value: whatever opens the file sends the credential of the account it matched.
 test('no request carries the credential to a host outside the domains', async () => {
-  const root = makeRoot(labAccount)
-  const account = root.internetAccounts[0]!
-  account.storeToken('SECRET-LAB-TOKEN')
-
-  const requests: { url: string; auth: string | null }[] = []
+  const { root, pluginManager } = setup(labAccount)
+  root.internetAccounts[0]!.storeToken('SECRET-LAB-TOKEN')
+  const sent: [string, string | null][] = []
   const spy = jest
     .spyOn(globalThis, 'fetch')
     .mockImplementation(async (input, init) => {
-      requests.push({
-        url: String(input),
-        auth: new Headers(init?.headers).get('Authorization'),
-      })
-      return new Response('', { status: 200 })
+      sent.push([
+        String(input),
+        new Headers(init?.headers).get('Authorization'),
+      ])
+      return new Response()
     })
-
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
   try {
-    // Deliberately not asserting the match is undefined first — that is the test
-    // above, and asserting it here would fail before anything issues a request,
-    // leaving the assertion that matters unproven. Take whatever the walk
-    // returns all the way to the credential instead.
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const claimed = root.findAppropriateInternetAccount(outOfScope)
-    await claimed?.getPreAuthorizationInformation(outOfScope).catch(() => {})
-    warn.mockRestore()
-    expect(requests).toEqual([])
-
-    const matched = root.findAppropriateInternetAccount(inScope)!
-    const preauth = await matched.getPreAuthorizationInformation(inScope)
-    expect(preauth.authInfo.token).toBe('SECRET-LAB-TOKEN')
-    expect(requests.map(r => r.url)).toEqual([
-      'https://data.mylab.org/reads.bam',
+    await getFetcher(outOfScope, pluginManager)(outOfScope.uri)
+    await getFetcher(inScope, pluginManager)(inScope.uri)
+    expect(sent).toEqual([
+      ['https://evil.example.com/attacker.bam', null],
+      ['https://data.mylab.org/reads.bam', 'SECRET-LAB-TOKEN'],
     ])
-    expect(requests[0]!.auth).toBe('SECRET-LAB-TOKEN')
   } finally {
+    warn.mockRestore()
     spy.mockRestore()
   }
 })

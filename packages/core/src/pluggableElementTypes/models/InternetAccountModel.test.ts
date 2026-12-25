@@ -73,6 +73,41 @@ test('a failed prompt is not kept, so the next read asks again', async () => {
   await expect(second).resolves.toBe('token')
 })
 
+test('a token the host page stores replaces the one in use', async () => {
+  const { account } = makePromptingAccount()
+  account.storeToken('first')
+  await account.getToken()
+  account.storeToken('second')
+  await expect(account.getToken()).resolves.toBe('second')
+})
+
+test('five main-thread requests refused in turn open one prompt', async () => {
+  const { account, prompts } = makePromptingAccount()
+  account.storeToken('expired')
+  let refusals = 0
+  globalThis.fetch = jest.fn(async (_input, init?: RequestInit) => {
+    const auth = new Headers(init?.headers).get('Authorization')
+    const status = auth === 'fresh' ? 200 : 401
+    const latency = status === 401 ? 10 * refusals++ : 0
+    await new Promise(resolve => {
+      setTimeout(resolve, latency)
+    })
+    return new Response('', { status })
+  })
+  const uri = 'https://data.example.com/file.bw'
+  const fetcher = account.getFetcher({ locationType: 'UriLocation', uri })
+  const responses = Promise.all([0, 1, 2, 3, 4].map(() => fetcher(uri)))
+  await new Promise(resolve => {
+    setTimeout(resolve, 25)
+  })
+  prompts[0]!.resolve('fresh')
+
+  expect((await responses).map(r => r.status)).toEqual([
+    200, 200, 200, 200, 200,
+  ])
+  expect(prompts).toHaveLength(1)
+})
+
 const ServerAccountConfig = ConfigurationSchema(
   'ServerAccount',
   { baseURL: { type: 'string', defaultValue: '' } },
@@ -170,7 +205,7 @@ describe('a pre-authorization token in the location', () => {
     uri: 'https://data.example.com/file.bw',
     internetAccountPreAuthorization: {
       internetAccountType: 'InternetAccount',
-      authInfo: { token: 'from-location', configuration: {} },
+      authInfo: { token: 'from-location', issue: 7, configuration: {} },
     },
   }
 
@@ -190,7 +225,7 @@ describe('a pre-authorization token in the location', () => {
     await expect(account.getToken()).resolves.toBe('typed')
   })
 
-  test('is used in a worker', async () => {
+  test('is used in a worker, which reports a refusal of it', async () => {
     Object.defineProperty(globalThis, 'WorkerGlobalScope', {
       value: class {},
       configurable: true,
@@ -198,6 +233,25 @@ describe('a pre-authorization token in the location', () => {
     const { account, prompts } = makePromptingAccount()
 
     await expect(account.getToken(location)).resolves.toBe('from-location')
+    globalThis.fetch = jest.fn(async () => new Response('', { status: 401 }))
+    await expect(
+      account.getFetcher(location)(location.uri),
+    ).rejects.toMatchObject({
+      name: 'AuthNeededError',
+      url: location.uri,
+      refused: { internetAccountId: 'testAccount', issue: 7 },
+    })
+    expect(prompts).toHaveLength(0)
+  })
+
+  test('marks an RPC on the main thread, whose refusal is reported and not prompted for', async () => {
+    const { account, prompts } = makePromptingAccount()
+    account.storeToken('expired')
+    globalThis.fetch = jest.fn(async () => new Response('', { status: 401 }))
+
+    await expect(
+      account.getFetcher(location)(location.uri),
+    ).rejects.toMatchObject({ name: 'AuthNeededError', refused: { issue: 7 } })
     expect(prompts).toHaveLength(0)
   })
 })

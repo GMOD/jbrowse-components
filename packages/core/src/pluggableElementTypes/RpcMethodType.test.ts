@@ -3,6 +3,7 @@ import { adapterConfigCacheKey } from '../data_adapters/dataAdapterCache.ts'
 import { noteFileHandleId } from '../util/fileHandleFiles.ts'
 import { clearFileFromCache, setFileInCache } from '../util/tracks.ts'
 import RpcMethodType, { convertFileHandleLocations } from './RpcMethodType.ts'
+import { InternetAccount } from './models/InternetAccountModel.ts'
 
 const pluginManager = new PluginManager()
 
@@ -68,6 +69,38 @@ test('augmentLocationObject walks and serializes URIs when internet accounts exi
   } finally {
     restore()
   }
+})
+
+test('a call sends no request of its own for the tokens it attaches', async () => {
+  const account = InternetAccount.create({
+    type: 'InternetAccount',
+    configuration: { type: 'InternetAccount', internetAccountId: 'lab' },
+  })
+  account.storeToken('T')
+  const fetchMock = jest.fn()
+  globalThis.fetch = fetchMock
+  const location = (uri: string) => ({ locationType: 'UriLocation', uri })
+  const sent = await new MockRpcMethodType({
+    rootModel: {
+      internetAccounts: [account],
+      findAppropriateInternetAccount: () => account,
+    },
+  } as unknown as PluginManager).serializeArguments({
+    adapterConfig: {
+      bamLocation: location('https://data.example.com/a.bam'),
+      index: { location: location('https://data.example.com/a.bam.bai') },
+    },
+  })
+
+  // jbrowse-plugin-apollo's worker reads the token from here
+  const attached = {
+    internetAccountPreAuthorization: { authInfo: { token: 'T' } },
+  }
+  expect(sent.adapterConfig).toMatchObject({
+    bamLocation: attached,
+    index: { location: attached },
+  })
+  expect(fetchMock).not.toHaveBeenCalled()
 })
 
 test('augmentLocationObject skips walk when no internet accounts and no file handles', async () => {

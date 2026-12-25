@@ -130,7 +130,8 @@ async function wiggleSession() {
 // a ring keeps its px height as the circle grows, so scaling the pointer's
 // distance from the centre slid the ring out from under it by 2x
 test('zooming on a ring keeps the same score under the pointer', async () => {
-  const { view } = await wiggleSession()
+  const { view, display } = await wiggleSession()
+  await when(() => display.loadedRegions.size === 2)
   const { ringHost } = view
   const ring = ringHost.rings[0]!
   const angle = -0.4
@@ -230,7 +231,7 @@ test("a single-genome track draws on its genome's arcs of a two-genome circle", 
 
 // The genes' rows pack at the coarse scale, which kept the one before for 500ms
 test('a circle its gene ring or a hidden chromosome refits packs at the new scale at once', async () => {
-  const { view } = await ringTestSession(
+  const { view, display } = await ringTestSession(
     {
       type: 'FeatureTrack',
       adapter: {
@@ -240,6 +241,7 @@ test('a circle its gene ring or a hidden chromosome refits packs at the new scal
     },
     'LinearBasicDisplay',
   )
+  await when(() => display.loadedRegions.size === 2)
   const { ringHost } = view
   const wholeBpPerPx = ringHost.bpPerPx
   view.filterRegions(r => r.refName === 'ctgA')

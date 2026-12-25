@@ -97,37 +97,26 @@ test('a working token is not re-proven on every request', async () => {
 })
 
 test('a 401 refreshes the token once and retries the request', async () => {
-  makeAccount().storeToken('expired-token')
-  makeAccount().storeRefreshToken('refresh-token')
+  const account = makeAccount()
+  account.storeToken('expired-token')
+  account.storeRefreshToken('refresh-token')
   fetchMock
-    // the read, with the expired token
     .mockResolvedValueOnce(new Response('', { status: 401 }))
-    // validateToken's HEAD of the resource, also unauthorized
-    .mockResolvedValueOnce(new Response('', { status: 401 }))
-    // the refresh exchange
     .mockResolvedValueOnce(
       new Response(JSON.stringify({ access_token: 'fresh-token' })),
     )
-    // the HEAD again, proving the refreshed token before it is handed back
-    .mockResolvedValueOnce(new Response(''))
-    // the retried read
-    .mockResolvedValueOnce(new Response('data'))
+    .mockResolvedValue(new Response('data'))
 
-  const account = makeAccount()
   const response = await account.getFetcher(location)(location.uri)
 
-  expect(response.status).toBe(200)
   expect(await response.text()).toBe('data')
   expect(
-    new Headers(fetchMock.mock.calls[4]?.[1]?.headers).get('Authorization'),
+    new Headers(fetchMock.mock.calls[2]?.[1]?.headers).get('Authorization'),
   ).toBe('Bearer fresh-token')
-  // the refreshed token replaces the cached one, so the next read does not
-  // repeat the whole validate-and-refresh round trip
-  expect(makeAccount().retrieveToken()).toBe('fresh-token')
 
-  fetchMock.mockResolvedValue(new Response('more data'))
+  // and the next read starts with it
   await account.getFetcher(location)(location.uri)
-  expect(fetchMock).toHaveBeenCalledTimes(6)
+  expect(fetchMock).toHaveBeenCalledTimes(4)
 })
 
 test('staggered 401s on one expired token spend one refresh grant and leave every caller one token', async () => {
@@ -162,11 +151,11 @@ test('staggered 401s on one expired token spend one refresh grant and leave ever
 
   const account = makeAccount()
   const results = await Promise.all(
-    [0, 1, 2, 3, 4].map(() => account.validateToken('expired-token', location)),
+    [0, 1, 2, 3, 4].map(() => account.getFetcher(location)(location.uri)),
   )
 
   expect(refreshTokensSent).toEqual(['refresh-0'])
-  expect(new Set(results)).toEqual(new Set(['fresh-1']))
+  expect(results.map(r => r.status)).toEqual([200, 200, 200, 200, 200])
   expect(account.retrieveToken()).toBe('fresh-1')
   expect(account.retrieveRefreshToken()).toBe('refresh-1')
 })
@@ -343,22 +332,6 @@ test('a popup blocked despite an activation is retried behind the prompt', async
   expect(window.open).toHaveBeenCalledTimes(2)
 })
 
-// Only a 401 condemns a token. Treating every failed probe as one sent a user
-// with a mistyped file URL back through the login, and an account holding a
-// refresh token spent one refresh per RPC on a file that would never load
-test('a probe failing for a reason other than a 401 keeps the token and refreshes nothing', async () => {
-  makeAccount().storeToken('good-token')
-  makeAccount().storeRefreshToken('refresh-token')
-  fetchMock.mockResolvedValue(new Response('missing', { status: 404 }))
-
-  await expect(
-    makeAccount().getPreAuthorizationInformation(location),
-  ).rejects.toThrow('HTTP 404 - missing')
-
-  expect(fetchMock).toHaveBeenCalledTimes(1)
-  expect(makeAccount().retrieveToken()).toBe('good-token')
-})
-
 test('a refreshed token is kept when the resource then fails for another reason', async () => {
   makeAccount().storeToken('expired-token')
   makeAccount().storeRefreshToken('refresh-token')
@@ -369,61 +342,10 @@ test('a refreshed token is kept when the resource then fails for another reason'
     )
     .mockResolvedValueOnce(new Response('missing', { status: 404 }))
 
-  await expect(
-    makeAccount().getPreAuthorizationInformation(location),
-  ).rejects.toThrow('HTTP 404 - missing')
+  const response = await makeAccount().getFetcher(location)(location.uri)
 
+  expect(response.status).toBe(404)
   expect(makeAccount().retrieveToken()).toBe('fresh-token')
-})
-
-test('a 401 with no refresh token surfaces the validation error', async () => {
-  makeAccount().storeToken('expired-token')
-  fetchMock.mockResolvedValue(new Response('nope', { status: 401 }))
-
-  await expect(
-    makeAccount().getFetcher(location)(location.uri),
-  ).rejects.toThrow('HTTP 401 - Error validating token - nope')
-})
-
-// An account with no refresh token to fall back on — which is every account
-// using the implicit flow — used to keep the dead token
-// cached, so it threw the same error on every later request and never asked the
-// user to log in again
-test('a token that fails validation is dropped, so the next read re-prompts', async () => {
-  makeAccount().storeToken('expired-token')
-  fetchMock.mockResolvedValue(new Response('nope', { status: 401 }))
-
-  const account = makeAccount()
-  await expect(account.getFetcher(location)(location.uri)).rejects.toThrow()
-
-  expect(makeAccount().retrieveToken()).toBeUndefined()
-  // and the in-memory cache went with it: the next read starts a fresh auth
-  // flow rather than replaying the token that just failed
-  const opened: string[] = []
-  window.open = jest.fn(url => {
-    opened.push(String(url))
-    return {} as Window
-  })
-  const reprompted = account.getFetcher(location)(location.uri)
-  await Promise.resolve()
-  await Promise.resolve()
-  expect(opened).toHaveLength(1)
-
-  // and settle it: an abandoned flow keeps a live message listener on `window`
-  // for this same account id, which then answers the message a later test
-  // dispatches and rejects on the state mismatch, with nothing awaiting it
-  window.dispatchEvent(
-    new MessageEvent('message', {
-      origin: window.location.origin,
-      data: {
-        name: 'JBrowseAuthWindow-testOAuth',
-        redirectUri: `${window.location.origin}/?error=access_denied&state=${new URL(
-          opened[0]!,
-        ).searchParams.get('state')}`,
-      },
-    }),
-  )
-  await expect(reprompted).rejects.toThrow('OAuth flow was cancelled')
 })
 
 // Runs one authorization-code flow and reports the challenge the auth window

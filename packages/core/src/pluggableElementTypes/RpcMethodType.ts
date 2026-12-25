@@ -370,9 +370,8 @@ export default abstract class RpcMethodType<
       return loc
     }
 
-    // Resolved, because both halves below read the uri as a URL: the account is
-    // matched on host or URL prefix, and validating the token means probing the
-    // resource. A uri relative to a baseUri is neither until it is resolved.
+    // Resolved, because the account is matched on host or URL prefix, which a uri
+    // relative to a baseUri does not carry.
     // The pre-authorization still lands on `loc` as it stands — the worker
     // resolves against the same baseUri when it opens the location.
     const resolved = resolveUriLocation(loc)

@@ -4,7 +4,7 @@ import { getNumberGrouping } from '../util/numericUtils.ts'
 import MainThreadRpcDriver from './MainThreadRpcDriver.ts'
 import WebWorkerRpcDriver from './WebWorkerRpcDriver.ts'
 import rpcConfigSchema from './configSchema.ts'
-import { ensureAuthFor } from './ensureAuthFor.ts'
+import { withLogin } from './withLogin.ts'
 
 import type PluginManager from '../PluginManager.ts'
 import type BaseRpcDriver from './BaseRpcDriver.ts'
@@ -218,25 +218,19 @@ export default class RpcManager {
   }
 
   /**
-   * Run an RPC thunk on the driver, and run it exactly once more if it fails
-   * because a location needs auth: credentials for the origin are set up first.
-   * The single retry is structural — there is no loop — so a persistent auth
-   * failure surfaces the error instead of spinning. The retry re-runs
-   * serializeArguments, which now finds the new account and injects
-   * pre-authorization (prompting the user). If auth can't be set up, the
-   * original error is rethrown unchanged. A call that failed on a driver the
-   * session has since left runs again on its replacement.
+   * Run an RPC thunk on the driver, and again if it fails for want of a login:
+   * a rerun serializes its arguments again, which attaches the new credential.
+   * A call that failed on a driver the session has since left runs again on its
+   * replacement.
    */
   private async runOnDriver<T>(
     run: (driver: BaseRpcDriver) => Promise<T>,
   ): Promise<T> {
     const driver = this.getDriver()
     try {
-      return await run(driver)
+      return await withLogin(this.pluginManager, () => run(driver))
     } catch (error) {
-      if (ensureAuthFor(error, this.pluginManager)) {
-        return run(driver)
-      } else if (!this.destroyed && this.getDriver() !== driver) {
+      if (!this.destroyed && this.getDriver() !== driver) {
         return this.runOnDriver(run)
       } else {
         throw error

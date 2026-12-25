@@ -3,7 +3,7 @@ import { types } from '@jbrowse/mobx-state-tree'
 import configSchema from './configSchema.ts'
 import stateModelFactory from './model.tsx'
 
-function accountSnapshot(validateWithHEAD = true, name?: string) {
+function accountSnapshot(name?: string) {
   return {
     type: 'HTTPBasicInternetAccount' as const,
     // a snapshot, not configSchema.create: ConfigurationReference stores an
@@ -12,16 +12,13 @@ function accountSnapshot(validateWithHEAD = true, name?: string) {
       type: 'HTTPBasicInternetAccount',
       internetAccountId: 'testBasic',
       domains: ['data.example.com'],
-      validateWithHEAD,
       name,
     },
   }
 }
 
-function makeAccount(validateWithHEAD = true) {
-  return stateModelFactory(configSchema).create(
-    accountSnapshot(validateWithHEAD),
-  )
+function makeAccount() {
+  return stateModelFactory(configSchema).create(accountSnapshot())
 }
 
 const location = {
@@ -51,51 +48,16 @@ test('a stored credential is sent as a Basic header and not re-proven per reques
   ).toBe('Basic dXNlcjpwdw==')
 })
 
-// The same latch the OAuth accounts had: nothing can renew a password but the
-// user, so a credential the server rejects has to leave the cache or the dialog
-// is never reopened and every later read throws the identical error.
-test('a credential the server rejects is dropped, so the next read can prompt again', async () => {
-  makeAccount().storeToken('d3Jvbmc=')
-  fetchMock.mockResolvedValue(new Response('nope', { status: 401 }))
+test('an account with no session to prompt in says so, before a login and after a refused one', async () => {
+  const account = makeAccount()
+  const noSession =
+    'Internet account testBasic has no session to ask for a credential in'
+  await expect(account.getToken(location)).rejects.toThrow(noSession)
 
-  await expect(
-    makeAccount().getFetcher(location)(location.uri),
-  ).rejects.toThrow('HTTP 401 - Error validating token - nope')
-
-  // the read, then validateToken's HEAD confirming the credential is the problem
-  expect(fetchMock).toHaveBeenCalledTimes(2)
-  expect(makeAccount().retrieveToken()).toBeUndefined()
-})
-
-// validateToken hands the same credential straight back when the HEAD check is
-// off, and re-running the request with a token that just failed only buys a
-// second identical 401
-test('with validateWithHEAD off a 401 comes back as-is, with no extra request', async () => {
-  makeAccount(false).storeToken('d3Jvbmc=')
-  fetchMock.mockResolvedValue(new Response('nope', { status: 401 }))
-
-  const response = await makeAccount(false).getFetcher(location)(location.uri)
-
-  expect(response.status).toBe(401)
-  expect(fetchMock).toHaveBeenCalledTimes(1)
-})
-
-// A 404 is no fault of the password; dropping the password on one re-opens the
-// login dialog on every read of a URL that never works
-test('a HEAD failing for a reason other than a 401 keeps the credential', async () => {
-  makeAccount().storeToken('dXNlcjpwdw==')
-  fetchMock.mockResolvedValue(new Response('missing', { status: 404 }))
-
-  await expect(
-    makeAccount().getPreAuthorizationInformation(location),
-  ).rejects.toThrow('HTTP 404 - missing')
-
-  expect(makeAccount().retrieveToken()).toBe('dXNlcjpwdw==')
-})
-
-test('an account with no session to prompt in says so', async () => {
-  await expect(makeAccount().getToken(location)).rejects.toThrow(
-    'Internet account testBasic has no session to ask for a credential in',
+  account.storeToken('d3Jvbmc=')
+  fetchMock.mockResolvedValue(new Response('', { status: 401 }))
+  await expect(account.getFetcher(location)(location.uri)).rejects.toThrow(
+    noSession,
   )
 })
 
@@ -115,10 +77,7 @@ test('the login form names the account, or its id when it has no name', async ()
       },
     }))
     .create({
-      internetAccounts: [
-        accountSnapshot(true, 'Lab server'),
-        accountSnapshot(),
-      ],
+      internetAccounts: [accountSnapshot('Lab server'), accountSnapshot()],
     })
 
   const tokens = root.internetAccounts.map(account => account.getToken())

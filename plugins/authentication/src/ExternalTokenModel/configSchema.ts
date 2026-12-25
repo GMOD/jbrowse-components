@@ -24,16 +24,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 
 const ExternalTokenConfigSchema = ConfigurationSchema(
   'ExternalTokenInternetAccount',
-  {
-    /**
-     * #slot
-     */
-    validateWithHEAD: {
-      description: 'validate the token with a HEAD request before using it',
-      type: 'boolean',
-      defaultValue: true,
-    },
-  },
+  {},
   {
     /**
      * #baseConfiguration
@@ -41,6 +32,7 @@ const ExternalTokenConfigSchema = ConfigurationSchema(
     baseConfiguration: BaseInternetAccountConfig,
     explicitlyTyped: true,
     closed: true,
+    retired: { validateWithHEAD: () => ({}) },
   },
 )
 

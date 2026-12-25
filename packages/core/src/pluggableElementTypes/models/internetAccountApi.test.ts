@@ -64,9 +64,10 @@ const INTERNAL = [
   'getPreAuthorizationInformation',
   'handlesLocation',
   'openLocation',
+  'renewToken',
   'showInFileSelector',
+  'tokenIssue',
   'unbindCredential',
-  'validateToken',
 ]
 
 function makeAccount() {

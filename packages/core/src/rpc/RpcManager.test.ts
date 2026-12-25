@@ -6,14 +6,14 @@ import { AuthNeededError } from '../util/types/index.ts'
 import RpcManager from './RpcManager.ts'
 
 // Stub of AppRootModel that satisfies isAppRootModel and records the ephemeral
-// accounts withAuthRetry creates so dedup behavior is observable.
+// accounts withLogin creates so dedup behavior is observable.
 function withMockRootModel(pluginManager: PluginManager) {
-  const internetAccounts: { internetAccountId: string }[] = []
+  const internetAccounts: object[] = []
   ;(pluginManager as { rootModel: unknown }).rootModel = {
     findAppropriateInternetAccount: () => undefined,
     internetAccounts,
     createEphemeralInternetAccount(internetAccountId: string) {
-      const account = { internetAccountId }
+      const account = { internetAccountId, getToken: async () => 'T' }
       internetAccounts.push(account)
       return account
     },
@@ -162,7 +162,7 @@ describe('RpcManager auth retry', () => {
       manager.call('s', 'CoreGetRegions', { adapterConfig: {} }),
     ).resolves.toBe('ok')
     expect(calls).toBe(2)
-    expect(accounts).toEqual([
+    expect(accounts).toMatchObject([
       { internetAccountId: 'HTTPBasicInternetAccount-https://example.com' },
     ])
   })

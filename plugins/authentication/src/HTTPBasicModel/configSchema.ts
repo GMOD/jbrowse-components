@@ -34,14 +34,6 @@ const HTTPBasicConfigSchema = ConfigurationSchema(
       type: 'string',
       defaultValue: 'Basic',
     },
-    /**
-     * #slot
-     */
-    validateWithHEAD: {
-      description: 'validate the token with a HEAD request before using it',
-      type: 'boolean',
-      defaultValue: true,
-    },
   },
   {
     /**
@@ -50,6 +42,7 @@ const HTTPBasicConfigSchema = ConfigurationSchema(
     baseConfiguration: BaseInternetAccountConfig,
     explicitlyTyped: true,
     closed: true,
+    retired: { validateWithHEAD: () => ({}) },
   },
 )
 

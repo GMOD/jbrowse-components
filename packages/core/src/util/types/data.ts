@@ -132,9 +132,17 @@ export type PreFileLocation =
 export class AuthNeededError extends Error {
   url: string
 
-  constructor(message: string, url: string) {
+  /** the account whose token was refused, and which one; unset if none was sent */
+  refused?: { internetAccountId: string; issue: number }
+
+  constructor(
+    message: string,
+    url: string,
+    refused?: { internetAccountId: string; issue: number },
+  ) {
     super(message)
     this.url = url
+    this.refused = refused
     this.name = 'AuthNeededError'
 
     Object.setPrototypeOf(this, AuthNeededError.prototype)

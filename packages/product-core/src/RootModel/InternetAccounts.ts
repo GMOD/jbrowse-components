@@ -163,8 +163,7 @@ export function InternetAccountsRootModelMixin(pluginManager: PluginManager) {
           // someone else's credential: jbrowse-web builds tracks out of
           // `sessionTracks` in the URL, and a location there carrying
           // `internetAccountId` sent that account's token to whatever host the
-          // link chose — first as validateToken's probe from the main thread,
-          // then as the worker's read. An OAuth account with a refresh token in
+          // link chose. An OAuth account with a refresh token in
           // localStorage needs no interaction at all to mint a fresh one for it.
           if (selectedAccount) {
             if (
