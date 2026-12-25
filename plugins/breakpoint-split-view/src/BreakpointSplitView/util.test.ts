@@ -265,6 +265,26 @@ describe('pickRows', () => {
     ).toEqual([1, 1])
   })
 
+  // each row shows 10 kb forward beside 10 kb reversed, end to end
+  test.each([50, 100, 200, -50, -100, -200])(
+    'a forward region beside a reversed one, panned %i px in one row, crosses nothing',
+    pan => {
+      const rowsAt = (x: number, reversed: boolean) =>
+        [0, pan].map((shift, level) => ({
+          level,
+          x: x - shift,
+          width: 1000,
+          bpPerPx: reversed ? -20 : 20,
+        }))
+      // 6,000 in 0-10,000 and 14,000 in 10,000-20,000 reversed
+      const picked = pickRows(rowsAt(300, false), rowsAt(800, true))!
+      expect(picked[0].level).toBe(picked[1].level)
+      // an equal distance either side of the middle
+      const even = pickRows(rowsAt(250, false), rowsAt(750, true))!
+      expect(even[0].level).toBe(even[1].level)
+    },
+  )
+
   test('a launched call crosses to a reversed row', () => {
     expect(rowsOf([10_000, 12], [15_000, 12, true])).toEqual([0, 1])
     expect(rowsOf([10_000, 12, true], [15_000, 12, true])).toEqual([0, 1])

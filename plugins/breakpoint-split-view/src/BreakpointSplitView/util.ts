@@ -378,7 +378,8 @@ export function pickRows<A extends RowEnd, B extends RowEnd>(
         : from2
           ? Math.abs(bpFromMiddle(from2) - bpFromMiddle(b))
           : Infinity
-      const length = Math.abs(bpFromMiddle(whole2) - bpFromMiddle(whole1))
+      // in px first: one row can show the two ends in opposite orientations
+      const length = Math.abs((whole2.x - whole1.x) * whole1.bpPerPx)
       return a.level === b.level || apart < length / 2
         ? [whole1, whole2]
         : [a, b]
