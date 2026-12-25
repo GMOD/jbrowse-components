@@ -33,6 +33,7 @@ export default function FitToContainer() {
           <JBrowse
             assemblies={assemblies}
             tracks={tracks}
+            menuBar={{ show: false }}
             views={[
               {
                 type: 'LinearGenomeView',

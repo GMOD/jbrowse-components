@@ -709,10 +709,9 @@ rules.
 
 ### `createViewState` has no `onChange`
 
-v5 ignores the option. To save the user's layout, use `onSessionChange` on
-`createLinearGenomeView`, `createCircularGenomeView` or `createApp`, which
-passes a session snapshot each time the layout settles. To keep the patches,
-subscribe yourself:
+v5 ignores the option. To save the user's layout, use `onSessionChange` on the
+component or its `create*` function, which passes a session snapshot after each
+change a saved session keeps. To keep the patches, subscribe yourself:
 
 ```js
 import { onPatch } from '@jbrowse/mobx-state-tree'
@@ -721,6 +720,13 @@ const dispose = onPatch(state, (patch, reversePatch) => {
   /* ... */
 })
 ```
+
+### `setMenus` is gone
+
+`viewState.setMenus([])` emptied the app's menu bar in v4, and does not exist in
+v5. A call guarded by `typeof viewState.setMenus === 'function'` does nothing,
+so the menus come back. Pass `menuBar: { show: false }` to `<JBrowse>`,
+`createApp` or `createViewState`, which leaves out the whole bar.
 
 ### `createViewState` options and timing
 

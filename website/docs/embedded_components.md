@@ -64,6 +64,52 @@ export default function View() {
   `import '@jbrowse/react-app2/styles.css'`. It holds no rules today, and any
   future CSS goes in it.
 
+### Several views, or a synteny view
+
+`<JBrowse>` takes `assemblies` and a list of `views`, each with its `type`:
+
+```tsx
+import '@jbrowse/react-app2/styles.css'
+
+import { JBrowse } from '@jbrowse/react-app2'
+
+export default function Synteny() {
+  return (
+    <div
+      style={
+        { height: 600, '--jbrowse-app-height': '100%' } as React.CSSProperties
+      }
+    >
+      <JBrowse
+        assemblies={[/* the grape and peach genomes */]}
+        tracks={[/* a synteny track, grape_peach, over both */]}
+        menuBar={{ show: false }}
+        views={[
+          {
+            type: 'LinearSyntenyView',
+            views: [{ assembly: 'grape' }, { assembly: 'peach' }],
+            tracks: ['grape_peach'],
+          },
+        ]}
+      />
+    </div>
+  )
+}
+```
+
+- **`--jbrowse-app-height`** is the app's height, as any CSS height. Without it
+  the app is as tall as the window.
+- **`menuBar={{ show: false }}`** leaves out the bar across the top: the menus,
+  the session name and your `headerButtons`. Each view keeps its own menu.
+- For one linear or circular view, use that package, which has no such bar.
+
+### Loading and errors
+
+Each component shows a loading label while it builds. A build that fails, such
+as a genome that does not exist, throws from render, and without an error
+boundary React removes your whole page. `EngineBoundary` from
+`@jbrowse/display-ui/embed` is one, with a retry button.
+
 [](/docs/tutorials/embed_linear_genome_view) builds a page from one script tag,
 then puts the same view in a React app.
 
@@ -73,15 +119,16 @@ Embedded views are for genome browsing inside an existing page. For a standalone
 browser, run [JBrowse Web](/docs/quickstart_web). `@jbrowse/react-app2` sits
 between: the whole app as a React component.
 
-|                | Single-view components (LGV, CGV) | `@jbrowse/react-app2`         | JBrowse Web                                                      |
-| -------------- | --------------------------------- | ----------------------------- | ---------------------------------------------------------------- |
-| View types     | One only                          | All of them, plugins included | All of them, plugins included                                    |
-| Feature detail | LGV: a drawer. CGV: a dialog      | Opens in a drawer             | Opens in a drawer                                                |
-| Sessions       | Your page stores them             | Your page stores them         | Save, import, export, plus local autosave                        |
-| URLs           | The page owns the URL             | The page owns the URL         | Reads [URL params](/docs/urlparams) like `&loc=` and `&session=` |
+|                | Single-view components (LGV, CGV) | `@jbrowse/react-app2`           | JBrowse Web                                                      |
+| -------------- | --------------------------------- | ------------------------------- | ---------------------------------------------------------------- |
+| View types     | One only                          | All of them, plugins included   | All of them, plugins included                                    |
+| Feature detail | LGV: a drawer. CGV: a dialog      | Opens in a drawer               | Opens in a drawer                                                |
+| Undo           | No                                | Ctrl+Z, while the app has focus | Ctrl+Z                                                           |
+| Sessions       | Your page stores them             | Your page stores them           | Save, import, export, plus local autosave                        |
+| URLs           | The page owns the URL             | The page owns the URL           | Reads [URL params](/docs/urlparams) like `&loc=` and `&session=` |
 
-To store a session yourself, save what `getSessionSnapshot` returns and pass it
-back as the `session` of `createViewStateAsync`
+To store a session yourself, save what `onSessionChange` passes you and give it
+back as `session`
 ([example](https://jbrowse.org/storybook/lgv/session-persistence/)), or put it
 in your page's URL
 ([example](https://jbrowse.org/storybook/lgv/session-in-url/)).
@@ -97,15 +144,26 @@ give it, with no JSX: `createLinearGenomeView`, `createCircularGenomeView` and
 widgets are built on these, and the vanillajs rows of the
 [bundler examples](#bundler-examples) show each one on a plain `<script>` page.
 
-They report back through callbacks:
+They take the callbacks below, and:
 
 | Callback           | Fires with                                                                                                                  |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| `onLocationChange` | the visible region, as the user pans or zooms (not the circular view)                                                       |
-| `onFeatureSelect`  | the clicked feature                                                                                                         |
-| `onSessionChange`  | the view's layout each time it settles, for a "save this view" button                                                       |
 | `onError`          | the error when the view cannot be built, which your call does not throw. `createApp` returns a promise that rejects instead |
 | `onPluginsUpdated` | `createApp` only: the new plugin set, for remounting the app on it                                                          |
+
+## Hearing back from it {#callbacks}
+
+The three components and their `create*` functions take the same callbacks:
+
+| Callback           | Fires with                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `onLocationChange` | the visible region, as the user pans or zooms (a list, one per view, from the app; not the circular view) |
+| `onFeatureSelect`  | the clicked feature, and its `trackId`                                                                    |
+| `onSessionChange`  | the session as plain JSON, once at launch and after each change a saved session keeps                     |
+
+A component that renders `<JBrowseApp>`, `<JBrowseLinearGenomeView>` or
+`<JBrowseCircularGenomeView>` itself passes them to `useSessionObservers`, from
+the same package.
 
 ## Driving it from your code
 

@@ -25,7 +25,12 @@ plugin set is a remount by React `key`. React owns the engine: an unmount, the
 - **Input** is one launch blob: the view's own `init`
   ([VIEW_INIT.md](../reference/VIEW_INIT.md)), or `views[]` for the multi-view
   app, so a blob round-trips through sessions and URL specs.
-- **Output** is `onChange`.
+- **Output** is `onLocationChange`, `onFeatureSelect` and `onSessionChange`, the
+  callbacks the `create*` functions take. They are the one exception to initial
+  values: the latest render's are called (`useSessionObservers`).
+- **A failed build** throws from render, for the host's error boundary, so there
+  is no `onError` prop. The `create*` functions have one because no boundary
+  reaches them.
 - **The imperative handle** is a `ref` to the live engine.
 
 ## Rejected
