@@ -85,7 +85,8 @@ into issues and papers. There is deliberately no `gc`.
   and a figure sweep is one: it blocked ada and lambda in December 2026. If it
   refuses a machine, do not go on from another. `scripts/check-ucsc-mirror.ts`
   fails on a new hgdownload url, and asks the bucket daily whether it still serves
-  what we name.
+  what we name. A hub.txt stays on hgdownload: the bucket spells its description
+  pages with `.html`, so About track 404s.
 - **A rebuilt UCSC aggregate index (`jbrowse.org/ucsc/<asm>/trix/`) ships only
   once FANCS and BRCA search clean.** The CLI indexes each GFF3 value on the
   feature that owns it (hg38 FANCS 369 records to 2); a build from a CLI older

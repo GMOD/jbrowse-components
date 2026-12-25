@@ -55,7 +55,7 @@ lists public hubs. Copy the address in its "URL" column, which ends in
 `hub.txt`:
 
 ```text
-https://genome-browser.s3.amazonaws.com/hubs/GCA/009/914/755/GCA_009914755.4/hub.txt
+https://hgdownload.soe.ucsc.edu/hubs/GCA/009/914/755/GCA_009914755.4/hub.txt
 ```
 
 There are two sorts of hub:
@@ -80,7 +80,7 @@ link:
 https://jbrowse.org/code/jb2/main/?config=none&hubURL=https://example.com/hub.txt
 ```
 
-[This link](https://jbrowse.org/code/jb2/main/?config=none&hubURL=https://genome-browser.s3.amazonaws.com/hubs/GCF/019/202/715/GCF_019202715.1/hub.txt)
+[This link](https://jbrowse.org/code/jb2/main/?config=none&hubURL=https://hgdownload.soe.ucsc.edu/hubs/GCF/019/202/715/GCF_019202715.1/hub.txt)
 opens a genome from UCSC's GenArk collection.
 
 - **`config=none`** is for an assembly hub, which brings its own genome. For a

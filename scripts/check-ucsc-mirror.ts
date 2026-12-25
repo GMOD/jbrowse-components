@@ -1,8 +1,8 @@
-// UCSC keeps a copy of its download server in a public Amazon bucket, and
-// everything this repo ships or runs reads that copy. The download server is a
+// UCSC keeps a copy of its download server in a public Amazon bucket, and the
+// demos, docs, figures and scripts here name that copy. The download server is a
 // research file server that stops answering a machine for hours after a burst,
 // and one figure sweep is such a burst: it blocked ada and lambda in December
-// 2026.
+// 2026. The hosted genomes' configs are jb2hubs' to move.
 //
 //   node scripts/check-ucsc-mirror.ts --check   no file here fetches from
 //       hgdownload (offline, one of `pnpm check-docs`)
@@ -13,8 +13,8 @@
 // page needs of it: each file this repo names, a byte range readable from
 // another site, and a copy UCSC still refreshes.
 //
-// If it goes red, the way back is the download server: the paths are the same
-// ones, so swap BUCKET for UPSTREAM.
+// If the bucket is gone, put the hgdownload urls back in the files that name it.
+// The paths match, bar hs1.chrom.sizes, which has no .txt there.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -55,12 +55,15 @@ function urlsUnder(hostStart: string) {
     )
 }
 
-// a folder or page a person opens in a browser, which the bucket does not serve
-const isForReading = (url: string) => /\/$|\/downloads\.html$/.test(url)
+// What a person opens, which the bucket does not serve: a folder a page links,
+// and a hub, whose description pages have other names there
+const isForReading = ({ file, url }: { file: string; url: string }) =>
+  /\/(hub\.txt|downloads\.html)$/.test(url) ||
+  (url.endsWith('/') && file.endsWith('.md'))
 
 function checkNothingFetchesUpstream() {
   return urlsUnder('hgdownload')
-    .filter(({ url }) => !isForReading(url))
+    .filter(found => !isForReading(found))
     .map(
       ({ file, url }) =>
         `${file}: ${url}\n    read it from ${BUCKET}${url.replace(/^https?:\/\/[^/]+\//, '')}`,
@@ -69,10 +72,21 @@ function checkNothingFetchesUpstream() {
 
 // a stem a script or an adapter appends to is not an object to ask for
 const IS_FILE =
-  /^admin\/exe\/[^/]+\/\w+$|\.(2bit|bb|bw|bigWig|bigMaf|hic|nh|gz|txt|sizes|html|bed)$/
+  /^admin\/exe\/[^/]+\/\w+$|\.(2bit|bb|bw|bigWig|bigMaf|hic|nh|gz|tbi|txt|sizes|html|bed)$/
 
-const ask = (path: string, init?: RequestInit) =>
-  fetch(BUCKET + path, { ...init, signal: AbortSignal.timeout(30_000) })
+// One dropped request is not news, so it takes three before it counts
+async function ask(path: string, init?: RequestInit) {
+  for (let left = 2; ; left--) {
+    const answer = await fetch(BUCKET + path, {
+      ...init,
+      signal: AbortSignal.timeout(30_000),
+    }).catch(() => undefined)
+    if ((answer && answer.status < 500) || left === 0) {
+      return answer ?? new Response(null, { status: 599 })
+    }
+    await new Promise(resolve => setTimeout(resolve, 5000))
+  }
+}
 
 async function checkBucketServes() {
   const problems: string[] = []
@@ -99,13 +113,14 @@ async function checkBucketServes() {
     )
   }
 
-  const paths = [
+  const named = [
     ...new Set(
       urlsUnder(new URL(BUCKET).host)
         .map(({ url }) => url.slice(BUCKET.length))
-        .filter(path => IS_FILE.test(path) && !/[${}]/.test(path)),
+        .filter(path => path && !/[${}]/.test(path)),
     ),
   ]
+  const paths = named.filter(path => IS_FILE.test(path))
   const queue = [...paths]
   await Promise.all(
     Array.from({ length: 8 }, async () => {
@@ -119,6 +134,9 @@ async function checkBucketServes() {
   )
   console.log(
     `${paths.length} files asked for; ClinVar's copy is ${Math.round(days)} days old`,
+  )
+  console.log(
+    `not asked for, as stems: ${named.filter(path => !IS_FILE.test(path)).join(', ')}`,
   )
   return paths.length ? problems : ['no file here names the bucket']
 }

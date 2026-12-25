@@ -30,7 +30,7 @@
 #     UCSC trackDb the same way scripts/build_1000g_cnv_zarr.sh derives it
 #
 # Needs: htslib (tabix), curl, awk, sort, and UCSC's bigWigToBedGraph
-# (https://hgdownload.soe.ucsc.edu/admin/exe/, one binary, no install):
+# (UCSC's admin/exe folder, one binary, no install):
 #   curl -fO https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/bigWigToBedGraph
 #   chmod +x bigWigToBedGraph && sudo mv bigWigToBedGraph /usr/local/bin/
 #

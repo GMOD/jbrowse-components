@@ -10,7 +10,7 @@ Assemblies
 ----------
 
   19 sequence sets: UCSC mm39 (GRCm39) as the reference backbone, plus 18 inbred
-  and wild-derived strain assemblies, all fetched from UCSC hgdownload. The
+  and wild-derived strain assemblies, all fetched from UCSC. The
   strain assemblies are the Mouse Genomes Project / Ensembl mouse strain
   assemblies as rehosted in UCSC GenArk.
 

@@ -18,7 +18,7 @@
 # it is not what this builds on.
 #
 # 19 sequence sets, UCSC mm39 (GRCm39) as the backbone plus 18 inbred and
-# wild-derived strain assemblies, all fetched from UCSC hgdownload — the Mouse
+# wild-derived strain assemblies, all fetched from UCSC — the Mouse
 # Genomes Project / Ensembl strain assemblies as rehosted in GenArk. Cite the
 # assemblies, not this graph.
 #
@@ -128,7 +128,7 @@ done
   https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.chrom.sizes
 
 echo "=== recompress to BGZF and index ==="
-# hgdownload serves plain gzip, which samtools faidx cannot seek into, and one
+# UCSC serves plain gzip, which samtools faidx cannot seek into, and one
 # sequence at a time is exactly what the next stage needs from a 2.7 GB file.
 for strain in "${ORDER[@]}"; do
   out="fasta/${strain}.bgz.fa.gz"

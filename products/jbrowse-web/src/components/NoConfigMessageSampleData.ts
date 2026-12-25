@@ -55,7 +55,7 @@ export const sampleSections: SampleSection[] = [
         label: 'UCSC GenArk hub (GCF_019202715.1)',
         href: configLink('none', {
           hubURL:
-            'https://genome-browser.s3.amazonaws.com/hubs/GCF/019/202/715/GCF_019202715.1/hub.txt',
+            'https://hgdownload.soe.ucsc.edu/hubs/GCF/019/202/715/GCF_019202715.1/hub.txt',
         }),
       },
     ],
