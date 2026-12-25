@@ -58,6 +58,9 @@ and a browser allows sixteen, so
 On WebGPU every canvas on the page shares one device, so an added track takes no
 context.
 
+That helps place a bug report: one broken track is usually a lost WebGL2
+context, and every track breaking at once is a lost WebGPU device.
+
 WebGL2 stays as the second choice for browsers without WebGPU, and Canvas2D as
 the third.
 
