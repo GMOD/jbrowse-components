@@ -35,6 +35,17 @@ from google.colab import output
 output.enable_custom_widget_manager()
 ```
 
+## A first view
+
+Put this in a notebook cell. It opens the human genome at a gene, with nothing
+to download:
+
+```python
+from jbrowse_anywidget import LinearGenomeView
+
+LinearGenomeView(assembly="hg38", location="BRCA1")
+```
+
 ## The config the widget takes
 
 A widget's keyword arguments are the JBrowse
@@ -67,8 +78,9 @@ view.update(tracks=[*view.options["tracks"], features_track(df, name="peaks")])
 
 - **`features_track`** turns a DataFrame into a track, with no file written.
 - **`update`** changes the options you name and keeps the rest.
-- **`view.add_local_file(path)`** sends a file from your computer to the view,
-  with an index beside it. Give a track the name it returns in place of a URL.
+- **`view.add_local_file(path)`** sends a file from the machine running Python
+  to the view, with an index beside it. Give a track the name it returns in
+  place of a URL.
 - **`assembly`** also takes a hosted genome by name: `"hg38"`, `"mm39"` or a
   GenArk `GCA_...`. It comes from
   [genomes.jbrowse.org](https://genomes.jbrowse.org) with cytobands, gene-name
