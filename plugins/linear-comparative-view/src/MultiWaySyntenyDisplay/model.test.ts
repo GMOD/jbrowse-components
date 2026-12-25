@@ -2161,7 +2161,9 @@ test('a settle rebuilds the lane cells against the same fills', () => {
 
   // a lane's fills key on its gene commit, the boxes' on the ortholog commit
   display.setLaneGenes(
-    new Map([['volvox', { key: 'later', genes: [] }]]),
+    new Map([
+      ['volvox', { key: display.laneGenesFetchSpecs[0]!.key, genes: [] }],
+    ]),
     display.laneGenesFetchSpecs,
     display.anchorAssemblyName,
   )

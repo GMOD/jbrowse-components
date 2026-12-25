@@ -293,6 +293,27 @@ describe('a landing', () => {
     expect(landLaneFetch(state, new Map(), asked, 'anchor')).toBe(state)
   })
 
+  test('for a window the view has left keeps the answer held for this one', () => {
+    const left = new Map([['a', { key: 'left' }]])
+    expect(landLaneFetch(state, left, asked, 'anchor')).toBe(state)
+    const neither = { ...state, held: new Map([['a', { key: 'older' }]]) }
+    expect(landLaneFetch(neither, left, asked, 'anchor').held).toEqual(left)
+    const again = new Map([['a', { key: 'k', error: new Error('retried') }]])
+    expect(landLaneFetch(state, again, asked, 'anchor').held.get('a')).toBe(
+      again.get('a'),
+    )
+  })
+
+  test('lands a lane scrolled off since it was asked for, where its window still wants it', () => {
+    const fetched = new Map([['c', { key: 'k' }]])
+    const wanted = keptUnderLaneSpecs([
+      { lane: 'c', key: 'k', assemblyName: 'c' },
+    ])
+    expect(
+      landLaneFetch(state, fetched, asked, 'anchor', wanted).held.get('c'),
+    ).toBe(fetched.get('c'))
+  })
+
   test('keeps a gene lane only where its own lane asks for that key', () => {
     const [onA] = asked
     expect([
