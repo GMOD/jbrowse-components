@@ -1247,7 +1247,7 @@ export const figureFrames: Record<
   },
   "variants/cluster_dialog": {
     "width": 1500,
-    "height": 700
+    "height": 640
   },
   "variants/potato_missingness": {
     "width": 1100,
@@ -1340,7 +1340,7 @@ export const figureFrames: Record<
   },
   "multiwig/cluster_dialog": {
     "width": 1500,
-    "height": 620,
+    "height": 635,
     "timeout": 90000
   },
   "genomes_basics/site_search": {
