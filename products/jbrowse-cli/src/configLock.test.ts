@@ -74,7 +74,9 @@ test('a stale lock this user may not delete does not block the save', async () =
     fs.chmodSync(ctx.dir, 0o755)
     expect(error).toBeUndefined()
     expect(readConf(ctx).tracks).toContainEqual(track('added'))
-    expect(warnings).toContain('config.json.lock was left by a run')
+    expect(warnings).toContain(
+      'config.json.lock has not changed for 10 seconds',
+    )
   })
 })
 

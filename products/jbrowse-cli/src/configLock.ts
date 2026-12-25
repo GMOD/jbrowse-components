@@ -52,7 +52,7 @@ async function acquire(lock: string) {
       } catch (error) {
         if (isRefusal(error)) {
           console.warn(
-            `${lock} was left by a run that was killed, and you may not delete it, so this save waited ${STALE_MS / 1000} seconds and went ahead without it. Ask whoever owns the folder to delete it.`,
+            `${lock} has not changed for ${STALE_MS / 1000} seconds, and you may not delete it, so this save went ahead without it. If no other jbrowse command is running, ask whoever owns the folder to delete it.`,
           )
           return false
         }
