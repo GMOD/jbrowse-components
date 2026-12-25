@@ -1,19 +1,19 @@
 ---
 id: spreadsheetview
 title: SpreadsheetView
-description: "Shows a VCF, BED, BEDPE or STAR-Fusion file as a filterable table whose rows open their genomic location in a new view."
+description: "Shows a VCF, BCF, BED, BEDPE or STAR-Fusion file as a filterable table whose rows open their genomic location in a new view."
 sidebar_label: View -> SpreadsheetView
 ---
 
 Auto-generated from the @jbrowse/mobx-state-tree model in the source. See the [developer guide](/docs/developer_guide/) for concepts. Provided by the `spreadsheet-view` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/spreadsheet-view/src/SpreadsheetView/SpreadsheetViewModel.ts).
 
-Shows a VCF, BED, BEDPE or STAR-Fusion file as a filterable table whose
+Shows a VCF, BCF, BED, BEDPE or STAR-Fusion file as a filterable table whose
 rows open their genomic location in a new view.
 
 ## Example usage
 
 Hand-authored under `defaultSession.views`, with every setting written
-directly on the view object. `uri` loads a VCF, BED, BEDPE or STAR-Fusion file
+directly on the view object. `uri` loads a VCF, BCF, BED, BEDPE or STAR-Fusion file
 straight into the grid, skipping the import form; `assembly` names the
 assembly that resolves genomic coordinates in the rows:
 
