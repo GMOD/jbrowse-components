@@ -239,7 +239,8 @@ the graph:
 ```
 
 Type `chr11:60,714,601-60,721,000` into the location box and turn on the gene,
-bubble and graph tracks. The graph opens force-directed.
+bubble and graph tracks. The graph opens in its force-directed layout, with
+Micro-Tom as a straight line and each variant as a loop off it.
 
 <Figure caption="CSR (LOC101262990) on the graph. The colored line is Micro-Tom's path. The bracket marks the 1,464 bp at CSR's 3' end that the CSR-D assemblies skip, holding 22 bp in its place. A thicker line has more walks along it." src="/img/pangenome/tomato_csr_graph.png" />
 
@@ -607,7 +608,7 @@ lifted from SL2.40 to SL4.0:
 }
 ```
 
-<Figure caption="Chromosome 3 of SL4.0 with Lin 2014's sweeps above the diversity ratio of big-fruited over wild tomato. fw3.2, shaded, sits inside improvement sweep IS054." src="/img/pangenome/tomato_fw32_ch03_sweeps.png" />
+<Figure caption="Chromosome 3 of SL4.0: Lin 2014's sweeps, over the diversity of big-fruited tomatoes relative to wild ones (log2). A bar below 0 means less diversity in the big-fruited. fw3.2, shaded, is inside improvement sweep IS054." src="/img/pangenome/tomato_fw32_ch03_sweeps.png" />
 
 ## Compare expression in carriers and non-carriers
 
