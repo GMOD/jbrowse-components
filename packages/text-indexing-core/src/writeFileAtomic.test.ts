@@ -85,18 +85,32 @@ describe('a file its folder will not let be replaced is written in place', () =>
     expect(fs.readdirSync(dir)).toEqual(['config.json'])
   }
 
-  test.each(['EACCES', 'EPERM', 'EBUSY', 'EROFS'])(
-    'a rename refused with %s',
-    async code => {
-      failRenames(1, code)
-      await writeFileAtomic(file, 'new')
-      expectWrittenInPlace()
-    },
-  )
+  test.each([
+    'EACCES',
+    'EPERM',
+    'EBUSY',
+    'EROFS',
+    'ENOSYS',
+    'ENOTSUP',
+    'EXDEV',
+  ])('a rename refused with %s', async code => {
+    failRenames(1, code)
+    await writeFileAtomic(file, 'new')
+    expectWrittenInPlace()
+  })
 
   test('a folder that takes no new file', async () => {
     fs.chmodSync(dir, 0o555)
     await writeFileAtomic(file, 'new')
+    expectWrittenInPlace()
+  })
+
+  test('a file with a second name, which keeps both', async () => {
+    const other = path.join(dir, 'other.json')
+    fs.linkSync(file, other)
+    await writeFileAtomic(file, 'new')
+    expect(fs.readFileSync(other, 'utf8')).toBe('new')
+    fs.rmSync(other)
     expectWrittenInPlace()
   })
 
