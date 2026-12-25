@@ -4,87 +4,71 @@ description: Configuration options common to all track types
 guide_category: Core configuration
 ---
 
-A track is a `trackId`, a `uri` and the `assemblyNames` it sits on; JBrowse
-reads the track type and adapter off the file's extension. Write `type` and
-`adapter` out when the extension does not say enough, and put appearance
-settings (`encoding`, `height`, etc.) in a `displayDefaults` object, which
-JBrowse routes to the right display.
-
-A complete `config.json` with one assembly and one BigBed track, showing where a
-track sits:
-
-```json
-{
-  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
-  "assemblies": [
-    {
-      "name": "hg19",
-      "uri": "https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz"
-    }
-  ],
-  "tracks": [
-    {
-      "type": "FeatureTrack",
-      "trackId": "repeats_hg19",
-      "name": "Repeats",
-      "assemblyNames": ["hg19"],
-      "category": ["Annotation"],
-      "adapter": {
-        "type": "BigBedAdapter",
-        "uri": "https://jbrowse.org/genomes/hg19/repeats.bb"
-      }
-    }
-  ]
-}
-```
-
-- `trackId` is the unique id every session and link names the track by, and a
-  renamed track lists its old ids in `aliases`; `assemblyNames` ties it to the
-  assembly above; `category` nests it in the
-  [track selector](/docs/config_guides/track_selector). Every slot common to all
-  track types is on the [BaseTrack config docs](/docs/config/basetrack).
-- The adapter uses the
-  [`uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand) (longhand
-  here: `"bigBedLocation": { "uri": "..." }`). A `{ "uri": "..." }` location
-  needs `"locationType"` only where the type cannot be inferred, such as a local
-  file path on desktop.
+A track is one data file drawn on a genome: an entry in the `tracks` list of a
+[config.json](/docs/config_guides/intro), which says where the file is, which
+assembly it belongs to, and how to draw it.
 
 ## The shortest track
 
-The repeats track above, written short:
+A track needs a `trackId`, the file's `uri` and the `assemblyNames` it belongs
+to:
 
-```json
+```json addtrack
 {
-  "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
-  "assemblies": [
-    {
-      "name": "hg19",
-      "uri": "https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz"
-    }
-  ],
-  "tracks": [
-    {
-      "trackId": "repeats_hg19",
-      "uri": "https://jbrowse.org/genomes/hg19/repeats.bb"
-    }
-  ]
+  "trackId": "hg38_genes",
+  "name": "RefSeq genes",
+  "uri": "https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz",
+  "assemblyNames": ["hg38"]
 }
 ```
 
-The type, adapter and index location come from the extension, the same guess the
-"Add track" dialog makes, `name` defaults to the file name, and a config with
-one assembly supplies `assemblyNames`. Any key written beside `uri` wins over
-the guess
-([the whole-track shorthand](/docs/config_guides/file_types#the-whole-track-shorthand)
-lists the extensions). Two places imply no assembly: a session's
-`sessionTracks`, where a track without `assemblyNames` has no assembly, and a
-config with several assemblies. Name it there.
+JBrowse fills in the rest, with the same guess the "Add track" dialog makes. A
+key you write beside `uri` wins over the guess:
+
+- **The track type, adapter and index file** come from the file's extension
+  ([the extensions it knows](/docs/config_guides/file_types#the-whole-track-shorthand)).
+- **`name`** defaults to the file name.
+- **`assemblyNames`** can be left out of a config with exactly one assembly. A
+  config with several needs it, and so does a track in a session's
+  `sessionTracks`.
+
+## The full form
+
+The same track, spelled out. Write `type` and `adapter` when the extension does
+not say enough:
+
+```json addtrack
+{
+  "type": "FeatureTrack",
+  "trackId": "hg38_genes",
+  "name": "RefSeq genes",
+  "assemblyNames": ["hg38"],
+  "category": ["Annotation"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz"
+  }
+}
+```
+
+- `trackId` is the unique id every session and link names the track by. A
+  renamed track lists its old ids in `aliases`.
+- `category` nests the track in the
+  [track selector](/docs/config_guides/track_selector).
+- The adapter's `uri` is
+  [a shorthand too](/docs/config_guides/file_types#the-uri-shorthand). The
+  longhand here is `"gffGzLocation": { "uri": "..." }` and an `index`. A
+  `{ "uri": "..." }` location needs `"locationType"` only where the type cannot
+  be inferred, such as a local file path on desktop.
+
+Every slot common to all track types is on the
+[BaseTrack config docs](/docs/config/basetrack).
 
 ## Configuring displays
 
-Appearance settings belong to a track's **displays**, the ways a track can be
-drawn. A `displayDefaults` object routes each setting to every display whose
-slot by that name takes the value:
+Appearance settings belong to a track's **displays**, the ways it can be drawn.
+Put them in `displayDefaults`, and JBrowse hands each one to every display with
+a slot of that name:
 
 ```json addtrack
 {
@@ -103,31 +87,28 @@ slot by that name takes the value:
 }
 ```
 
-- **A name reaches every display that takes the value.**
-  `"color": { "value": "green" }` paints the linear, multi-sample and circular
-  (chord) displays alike, and `height` sets all of them; `"color": "type"`
-  reaches only the displays whose `encoding.color` paints by a field, and a
-  value no display takes fails the track's load, naming why.
-- **A name no display defines is ignored**, with a console warning so typos show
-  up.
+- **A setting goes to each display that takes its value.** This color paints the
+  linear, multi-sample and circular (chord) displays alike. `"color": "type"`
+  would reach only the displays that can color by a field.
+- **A value no display takes** fails the track's load, naming why.
+- **A name no display defines** is ignored, with a warning on the console.
 - **A `type` narrows it to one display**: `"type": "LinearVariantDisplay"` sends
-  every setting there alone, and a display the track does not offer fails the
-  load.
+  every setting there alone. A display the track does not offer fails the load.
 
-A `displays` array gives precise control: two displays with different values for
-one setting, a non-default display type, or an explicit `displayId` (default
-`{trackId}-{displayType}`). An entry wins over `displayDefaults` for any setting
-it names itself.
+A `displays` list sets each display separately, for two displays with different
+values for one setting, a display type other than the default, or a `displayId`
+of your own (default `{trackId}-{displayType}`). An entry wins over
+`displayDefaults` for any setting it names itself.
 
 ```json addtrack
 {
   "type": "FeatureTrack",
-  "trackId": "repeats_hg19",
-  "name": "Repeats",
-  "assemblyNames": ["hg19"],
+  "trackId": "hg38_genes",
+  "name": "RefSeq genes",
+  "assemblyNames": ["hg38"],
   "adapter": {
-    "type": "BigBedAdapter",
-    "uri": "https://jbrowse.org/genomes/hg19/repeats.bb"
+    "type": "Gff3TabixAdapter",
+    "uri": "https://jbrowse.org/genomes/GRCh38/ncbi_refseq/GCA_000001405.15_GRCh38_full_analysis_set.refseq_annotation.sorted.gff.gz"
   },
   "displays": [
     {
@@ -164,8 +145,8 @@ The display types, grouped by the track type they attach to:
 ## Turning a menu change into a config default {#keep-a-change-made-in-the-track-menu}
 
 A change made from a track's menu lasts as long as the session. To make it the
-default for everyone, find the setting's name and write it in `displayDefaults`.
-Each setting in a track menu has a name, and the session JSON shows it:
+default for everyone, read the setting's name off the session JSON and write it
+in `displayDefaults`:
 
 - Change the track until it looks right. Here, on
   [volvox's structural-variant CRAM](https://jbrowse.org/code/jb2/main/?config=test_data/volvox/config.json&assembly=volvox&loc=ctgA:1-10000&tracks=volvox_sv_cram),
@@ -226,37 +207,46 @@ shows the encoding settings as text. Edit them and press **Apply**.
 
 ## Copying a track's config out of the app
 
-- **Copy track** in the track menu copies the track's full config JSON; "Copy
-  and open track" also opens the copy in the current view.
-- **Settings** in the same menu, then **More settings → Edit as JSON...**, shows
-  the track's config as `config.json` writes it. A non-admin's edits become a
-  per-session override of the shared `config.json`, and "Reset track settings"
-  clears it.
+- **About track → Copy config** in the track menu copies the track's config JSON
+  to the clipboard.
+- **Settings → More settings → Edit as JSON...** shows the config as
+  `config.json` writes it, to edit or copy. A non-admin's edits stay in their
+  session, and **Reset track settings** clears them.
+- **Copy track** adds a second track with the same config to the track selector,
+  and **Copy and open track** also opens it in the current view.
 
 ## The "Zoom in to see more features" limits
 
-Two limits guard a region, and either one shows "Zoom in to see features, or
-force load this track for the rest of the session (may be slow)" with a **Force
-load** button: the bytes the fetch would download, and the features that would
-be drawn on screen. The feature limit never holds back a region under about 20
-kb, where the byte limit is doubled, and adapters that summarize at screen
-resolution (bigWig, Hi-C, MultiWiggle, sequence) are never too large.
+A region over either of two limits shows "Zoom in to see features, or force load
+this track for the rest of the session (may be slow)" with a **Force load**
+button:
 
-Alignments and MAF tracks' cost per reference base scales with read depth or
-with the number of aligned species instead, which zooming does not reduce, so
-the message can appear at any zoom. Once zooming in to half the width leaves the
-byte estimate nearly unchanged, the message drops "Zoom in to see features" and
-offers only **Force load**.
+| Limit                                                   | Counts                                  | Under about 20 kb |
+| ------------------------------------------------------- | --------------------------------------- | ----------------- |
+| [`maxFeatureScreenDensity`](#raising-the-feature-limit) | features drawn per pixel of track width | does not apply    |
+| [`fetchSizeLimit`](#raising-the-byte-limit)             | bytes the fetch would download          | is doubled        |
+
+- **BigWig, Hi-C and reference sequence tracks have no limit**, since they read
+  a summary at screen resolution.
+- **Alignments and MAF tracks can show the message at any zoom**, since their
+  bytes per base grow with the read depth or the number of species. Where
+  zooming in to half the width leaves the byte estimate nearly unchanged, the
+  message offers only **Force load**.
+
+Where nobody can press the button (an embedded view, a notebook, a screenshot),
+[`forceLoad`](/docs/config/baselineardisplay/#slot-forceload) on the display
+loads the region regardless.
 
 ### Raising the feature limit
 
 [`maxFeatureScreenDensity`](/docs/config/linearbasicdisplay/#slot-maxfeaturescreendensity)
-is features per pixel of track width, so the budget grows with the window. Only
-top-level features count (a gene, not its transcripts and exons), and the
-default of 10 draws a whole bacterial genome. It also draws most whole human
-chromosomes without asking: a whole chr10 or chr17 from a RefSeq GFF3 downloads
-about 2.8 MB, and `"maxFeatureScreenDensity": 1` shows the banner there instead.
-A variant track's budget is `records.maxFeatureScreenDensity`, 1 by default.
+is a number of features per pixel, so a wider window can draw more of them. Only
+top-level features count: a gene, not its transcripts and exons.
+
+- The default of 10 draws a whole bacterial genome, and most whole human
+  chromosomes. (A whole chr10 or chr17 from a RefSeq GFF3 downloads about 2.8
+  MB, and a limit of `1` would show the message there instead.)
+- A variant track's limit is `records.maxFeatureScreenDensity`, 1 by default.
 
 ```json addtrack
 {
@@ -269,39 +259,35 @@ A variant track's budget is `records.maxFeatureScreenDensity`, 1 by default.
 }
 ```
 
-Where nobody can press the button (an embedded view, a notebook, a screenshot),
-[`forceLoad`](/docs/config/baselineardisplay/#slot-forceload) on the display
-loads the region regardless.
-
 ### Raising the byte limit
 
 [`fetchSizeLimit`](/docs/config/baselineardisplay/#slot-fetchsizelimit) is a
-byte count. The BAM, CRAM and VCF adapters have a `fetchSizeLimit` slot too,
-which applies to every display of the track that sets no limit of its own, or
-writes its own default (1 MB on alignments):
+byte count. It goes in `displayDefaults`, or on a BAM, CRAM, BCF or VCF adapter,
+where it applies to every display of the track that sets none:
 
 ```json addtrack
 {
   "type": "AlignmentsTrack",
   "trackId": "volvox_cram",
-  "name": "volvox CRAM (small fetch size limit)",
+  "name": "volvox CRAM",
   "assemblyNames": ["volvox"],
   "adapter": {
     "type": "CramAdapter",
     "uri": "volvox-sorted.cram",
-    "fetchSizeLimit": 1000
+    "fetchSizeLimit": 20000000
   }
 }
 ```
+
+A display set to its own default number counts as setting none, so on alignments
+write a number other than 1 MB.
 
 ### Deep reads over a small genome
 
 Amplicon sequencing of a virus puts thousands of reads over every base of a
 genome a few tens of kilobases long. A BAM's `.bai` index has nothing finer than
-a 16 kb bin, so the estimate falls as the window narrows only until the window
-fits inside one bin, and stops shrinking there. Where one bin's reads outweigh
-the limit, as they can at thousands-fold depth, zooming in never clears the
-message. Three changes help:
+a 16 kb bin, so where one bin's reads are over the limit, zooming in never
+clears the message. Three changes help:
 
 - Use CRAM, or index the BAM with `samtools index -c -m 10` and add
   `"csi": true` to the adapter. Both estimate a small window from what that
@@ -333,5 +319,4 @@ message. Three changes help:
 - [](/docs/config_guides/track_selector)
 - [](/docs/config_guides/deploying#generating-configjson-from-a-script)
 - [](/docs/user_guides/edit_plot)
-- [Config reference](/docs/config), every slot of every track, display and
-  adapter type
+- [Config reference](/docs/config)

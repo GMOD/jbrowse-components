@@ -5,24 +5,25 @@ description:
 guide_category: Core configuration
 ---
 
-At its flattest an assembly is just `{ "name": "hg38", "uri": "hg38.fa.gz" }`.
-JBrowse infers the adapter from the file extension and fills in the rest. See
-the [BaseAssembly config docs](/docs/config/baseassembly/) for the full slot
-reference.
+An assembly is a genome: a `name` that tracks refer to it by, and a sequence
+file.
 
 ## Shorthand and full forms
 
-JBrowse infers the sequence adapter from the extension, derives the
-`.fai`/`.gzi` siblings, and fills in the `ReferenceSequenceTrack`.
-`refNameAliases` and `cytobands` take the same `{ "uri": "..." }` object, so a
-relative uri resolves against the config's own location:
+The assembly of the [example config](/docs/config_guides/intro), with chromosome
+bands added. JBrowse picks the sequence adapter from the extension, and looks
+for the `.fai` and `.gzi` indexes beside the file:
 
 ```json addassembly
 {
   "name": "hg38",
-  "uri": "hg38.fa.gz",
-  "refNameAliases": { "uri": "hg38.aliases.txt" },
-  "cytobands": { "uri": "hg38.cytoBand.txt" }
+  "uri": "https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz",
+  "refNameAliases": {
+    "uri": "https://jbrowse.org/genomes/GRCh38/hg38_aliases.txt"
+  },
+  "cytobands": {
+    "uri": "https://jbrowse.org/genomes/GRCh38/cytoBand.txt"
+  }
 }
 ```
 
@@ -46,7 +47,7 @@ can still be omitted:
     "adapter": {
       "type": "RefNameAliasAdapter",
       "location": {
-        "uri": "https://s3.amazonaws.com/jbrowse.org/genomes/GRCh38/hg38_aliases.txt"
+        "uri": "https://jbrowse.org/genomes/GRCh38/hg38_aliases.txt"
       }
     }
   },
@@ -54,30 +55,38 @@ can still be omitted:
 }
 ```
 
-Every other field is on the
-[BaseAssembly config docs](/docs/config/baseassembly/):
-[`displayName`](/docs/config/baseassembly/#slot-displayname),
-[`refNameColors`](/docs/config/baseassembly/#slot-refnamecolors) (a list of CSS
-colors cycled across the reference sequences in the whole-genome ideogram), and
-the ones below that need more than a slot description.
+Every field is on the [BaseAssembly config docs](/docs/config/baseassembly/).
+Two that need no more than a line:
+
+- [`displayName`](/docs/config/baseassembly/#slot-displayname) is a longer name
+  to show in place of `name`.
+- [`refNameColors`](/docs/config/baseassembly/#slot-refnamecolors) is a list of
+  CSS colors cycled across the reference sequences in the whole-genome ideogram.
 
 ## Configuring reference name aliasing
 
-A track that loads without error but stays empty is usually a reference name
-mismatch: the file names its chromosomes `chr1` or `NC_000001.11` where the
-assembly uses `1`, and JBrowse matches by exact name. `refNameAliases` points at
-a tab-separated file, one row per sequence, primary name first. UCSC
-[chromAlias files](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chromAlias.txt)
-are that format; an NCBI `sequence_report.tsv` or `_assembly_report.txt` goes
-through `NcbiSequenceReportAliasAdapter`. A sequence report also states each
-sequence's role, so a whole-genome view of that assembly opens its assembled
-molecules (chromosomes, plasmids, organelle genomes) and leaves out its
-unplaced, unlocalized, alt and patch scaffolds, which **Show all _N_ regions**
-in the view menu adds. Where the assembled molecules hold less than half the
-bases, as in a scaffold-level assembly that assembled only its mitochondrion,
-the whole genome is every region. [](/docs/developer_guides/refname_aliasing)
-has the adapters and how to see, in the reference track's About dialog, which
-names resolved.
+**A track that loads without error but stays empty** is usually a reference name
+mismatch, since JBrowse matches names exactly. In the example config the FASTA
+says `1` and the gene file says `chr1`, so without `refNameAliases` the genes
+would not draw. The file it points at is one of two kinds:
+
+- **A tab-separated table**, one row per sequence, the FASTA's name first. UCSC
+  [chromAlias files](https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chromAlias.txt)
+  are such tables.
+- **An NCBI sequence report**, known by its file name, which ends in
+  `sequence_report.tsv` or `_assembly_report.txt`.
+
+A sequence report also states each sequence's role, which changes what a
+whole-genome view of that assembly opens on:
+
+- It shows the assembled molecules (chromosomes, plasmids, organelle genomes)
+  and leaves out unplaced, unlocalized, alt and patch scaffolds. **Show all _N_
+  regions** in the view menu adds those.
+- It shows every region where the assembled molecules hold less than half the
+  bases, as in a scaffold-level assembly that assembled only its mitochondrion.
+
+[](/docs/developer_guides/refname_aliasing) has the adapters and how to see, in
+the reference track's About dialog, which names resolved.
 
 ## Configuring alternative genetic codes (translation tables)
 
@@ -104,22 +113,25 @@ table 11 (the full list is on the
 }
 ```
 
-Keys match through refname aliasing, so `chrM` applies when the FASTA names the
-sequence `MT` only if the alias file lists `MT` in the chrM row. With no alias
-file, key the map by the FASTA's own name. A sidecar TSV
-([`geneticCodesLocation`](/docs/config/baseassembly/#slot-geneticcodeslocation),
-`refName<TAB>geneticCodeId`) supplies the same map; the inline entry wins if
-both are present.
+- **Key the map by the FASTA's own name**, or by any name the alias file lists
+  for that sequence: `chrM` reaches a sequence the FASTA calls `MT` only if one
+  alias row has both.
+- **A sidecar TSV** supplies the same map:
+  [`geneticCodesLocation`](/docs/config/baseassembly/#slot-geneticcodeslocation),
+  `refName<TAB>geneticCodeId`. The inline entry wins if both are present.
 
 ## Marking circular sequences
 
-A GenBank record whose `LOCUS` line says `circular` is read as circular. A FASTA
-has no such field, and Prokka writes every record `linear`, so for those the
-assembly's
 [`circularRefNames`](/docs/config/baseassembly/#slot-circularrefnames) lists the
 plasmids, organelles and bacterial chromosomes. The circular view closes each
 one into a ring, and **Save track data...** writes it as a circular GenBank
-record:
+record. List them for:
+
+- a FASTA, which has no field for it
+- a GenBank file from Prokka, which writes every record `linear`
+
+JBrowse reads any other GenBank record whose `LOCUS` line says `circular` as
+circular by itself.
 
 ```json addassembly
 {
@@ -145,7 +157,7 @@ samtools faidx sequence.fa.gz  # -> sequence.fa.gz.fai
   many chromosomes (UCSC `faToTwoBit` makes the file).
 - **`ChromSizesAdapter`** has names and lengths but no sequence, enough to
   anchor a karyotype, synteny or whole-genome view without a FASTA.
-  `{ "name": "hg38", "uri": "hg38.chrom.sizes" }` is the whole assembly — six
+  `{ "name": "hg38", "uri": "hg38.chrom.sizes" }` is the whole assembly. Six
   wheat genomes are tens of gigabytes as sequence and a few kilobytes as this.
 - **[`metadataLocation`](/docs/config/bgzipfastaadapter/#slot-metadatalocation)**
   attaches free-form metadata to a FASTA;
@@ -154,12 +166,12 @@ samtools faidx sequence.fa.gz  # -> sequence.fa.gz.fai
 
 ## Configuring cytoband ideograms
 
-`cytobands` supplies banding data for the views that draw ideograms, read by a
-`CytobandAdapter` from a UCSC-style `cytoBand.txt`, as the first example above
-writes it.
+`cytobands` points at a UCSC-style `cytoBand.txt`, as in the first example
+above, for the views that draw ideograms.
 
 ## See also
 
+- [Configuring tracks](/docs/config_guides/tracks)
 - [](/docs/user_guides/sequence_track)
 - [](/docs/user_guides/basic_usage)
 - [BaseAssembly config docs](/docs/config/baseassembly/)
