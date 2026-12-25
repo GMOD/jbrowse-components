@@ -6,15 +6,9 @@ description:
 guide_category: Appearance
 ---
 
-A `defaultSession` in `config.json` sets the initial state loaded for all users.
-Give each view an assembly, a location and the tracks to open, three lines you
-can write by hand or emit from a script. URL params like `&session=` and `&loc=`
-build a fresh session and ignore the `defaultSession`, unless
-[`&extendSession=true`](/docs/urlparams#navigating-within-the-default-session)
-is set, which navigates within it while keeping its tracks and settings.
-
-A session that opens on a region of `ctgA` with the `volvox_genes` track from
-the config's `tracks` array already showing:
+A `defaultSession` in `config.json` sets what every visitor sees first. Give
+each view an assembly, a location and the tracks to open. This one opens on a
+region of `ctgA` with the `volvox_genes` track from the config's `tracks` list:
 
 ```json session
 {
@@ -32,13 +26,16 @@ the config's `tracks` array already showing:
 }
 ```
 
-- `assembly` and `loc` resolve when the view attaches. [](/docs/automating)
-  lists every field a view takes (`grow`, `highlight`, `tracklist`, `nav`,
-  `regions` for a whole-genome view of chosen chromosomes) and the view settings
-  that go on the same object.
+- [](/docs/automating) lists every field a view takes (`grow`, `highlight`,
+  `tracklist`, `nav`, `regions` for a whole-genome view of chosen chromosomes)
+  and the view settings that go on the same object.
 - **A track entry can be an object** when it needs a display option:
   `{ "trackId": "volvox_genes", "height": 200 }` opens the track at that height,
   and any slot the display defines works there.
+- **A link with its own location or session ignores the `defaultSession`**:
+  `&loc=` and `&session=` build a fresh one. With
+  [`&extendSession=true`](/docs/urlparams#navigating-within-the-default-session)
+  the link navigates within it, keeping its tracks and settings.
 
 ## Arranging several views
 
@@ -67,10 +64,12 @@ their positions in `views`, in the same shape a session spec takes
 
 ## Referencing tracks by trackId
 
-A view's `tracks` names `trackId`s from the top-level `tracks` array; the
-session never repeats an adapter. A track missing from that array (or from the
-assembly) fails to open with no error in the browser; `jbrowse validate` reports
-it, which is why a pipeline that regenerates `config.json` must
+A view's `tracks` names `trackId`s from the top-level `tracks` list. The session
+never repeats an adapter.
+
+A track missing from that list (or from the assembly) fails to open with no
+error in the browser, and `jbrowse validate` reports it. A pipeline that
+regenerates `config.json` therefore has to
 [keep trackIds stable](/docs/config_guides/deploying#keep-trackids-stable-for-reproducible-links).
 
 ## Install a session with the CLI
@@ -86,22 +85,24 @@ jbrowse set-default-session --session session.json --out myproject
 
 ## Sessions the app exports
 
-The app's export-session option writes a full state snapshot with every
-coordinate resolved and each track with a `configuration` reference and a
-`displays` array. It pastes straight in as a `defaultSession`, and a config slot
-written on one of its display nodes (`"height": 250`) is dropped without
-warning, where the same key works in a track entry the view opens by id
-([what a view takes](/docs/automating#what-a-view-takes)). Use an export to
-capture a view built by clicking, and read the locus and track ids off it into a
-hand-written view for anything you keep editing.
+**File → Export session** writes a full state snapshot, for a view built by
+clicking. `jbrowse set-default-session` takes the file as it is. By hand, use
+the object under its `session` key as the `defaultSession`.
+
+For anything you keep editing, read the locus and track ids off it into a
+hand-written view:
+
+- Each track in it has a `configuration` reference and a `displays` array.
+- A config slot added to one of those displays (`"height": 250`) is dropped
+  without warning. The same key works in a track entry like the one above
+  ([what a view takes](/docs/automating#what-a-view-takes)).
 
 ## Shipping several named sessions
 
 [`preConfiguredSessions`](/docs/config/jbrowserootconfig/#slot-preconfiguredsessions)
-is a top-level array of the same session objects, each with a `name`, listed
-under File → "Pre-configured sessions" in jbrowse-web and jbrowse-desktop. One
-instance can then serve a figure per publication or a locus per assay, and a
-reader switches without a link:
+is a top-level list of the same session objects, each with a `name`. Visitors
+switch between them under **File → Pre-configured sessions** in JBrowse Web and
+JBrowse Desktop, so one instance can have a session for each figure of a paper:
 
 ```json
 {

@@ -4,12 +4,10 @@ description: Track grouping and display options for the hierarchical selector
 guide_category: Appearance
 ---
 
-Control track grouping, sorting, and collapse with `hierarchical` settings under
-`configuration`. Add a `metadata` object to any track to gain filterable columns
-in the track table.
-
-Tracks appear in config.json order unless the `hierarchical` settings change it.
-[](/docs/config/hierarchicalconfigschema) lists every slot; the ones people set:
+Tracks appear in the track selector in config.json order, under each track's
+`category`. The `hierarchical` settings under `configuration` change the sorting
+and what starts collapsed. [](/docs/config/hierarchicalconfigschema) lists every
+slot. The ones people set:
 
 ```json
 {
@@ -38,10 +36,10 @@ Tracks appear in config.json order unless the `hierarchical` settings change it.
   so a match inside a collapsed category or a folder still shows. Clearing the
   box restores what was collapsed.
 
-The tree's order comes from `sort` alone; to sort tracks by any field, switch to
-the table and click a column header. Users collapse or expand everything with
-"Collapse all categories" / "Expand all categories" in the menu of the Tracks
-row, and of each connection's group row.
+The tree's order comes from `sort` alone. To sort tracks by any field, switch to
+the [table](#track-table) and click a column header. Users collapse or expand
+everything with "Collapse all categories" / "Expand all categories" in the menu
+of the Tracks row, and of each connection's group row.
 
 <Figure caption="Every category collapsed from the Tracks row menu." src="/img/hierarchical/collapse_toplevelcategories-fs8.png"/>
 
@@ -49,12 +47,13 @@ row, and of each connection's group row.
 
 ## Folder categories (supertracks)
 
-A folder category replaces the whole category with one row showing how many of
-its tracks are on; clicking it opens a table of that category's tracks. Users
-switch any category between folder and list from its context menu ("Show as
-folder" / "Show as list"). Group rows (the config's own tracks and each
-connection, drawn once a connection is added) cannot become folders, since
-clicking a connection's row loads it. Plugins replace the folder dialog through
+A folder category is one row showing how many of its tracks are on. Clicking it
+opens a table of that category's tracks. Users switch any category between
+folder and list from its context menu ("Show as folder" / "Show as list").
+
+The row for a connection, and the one for the config's own tracks beside it,
+cannot become folders, since clicking a connection's row loads it. Plugins
+replace the folder dialog through
 [`TrackSelector-folderDialog`](/docs/developer_guides/extension_points#trackselector-folderdialog).
 
 ## Track table
@@ -68,26 +67,27 @@ key that groups tracks also gets a filter chip
 
 <Figure caption="The same Available tracks drawer as a tree (left) and as a table (right). The boxed toggle switches between them." src="/img/track_selector/tree_table_toggle.png" />
 
-Beside the name, the table shows as many columns as fit its width, with no
-sideways scroll. By default those are the fields that sort tracks into groups:
-category first, then kind and each metadata key with at least two values that
-are each shared by two or more tracks, and no more values than half the tracks
-that have one. A field of links (where tracks came from, shared or not), a
-per-track description, a flag every track but one shares, or a key that only
-repeats another column (a file format that always matches the kind) is left out.
-When category or kind groups nothing, it still shows if at least two tracks
-differ from the rest, so a small track list says what each track is. Until a
-column header is clicked, the rows list in the tree's order, so the tracks of
-one category sit together. The user's Manage columns choices override the
-columns either way. The first three of these columns that at least half the
-tracks have a value for get a filter chip under the filter box, as does any you
-name in `hierarchical.table.columns`; the other grouping fields sit behind "More
-filters".
+### Which columns show
 
-Where a hub's metadata has many keys of which a few matter, name them, most
-important first, with `hierarchical.table.columns`. The table shows these first,
-then fills any remaining room with the fields it would pick on its own, and
-gives the first three a filter chip:
+Beside the name, the table shows as many columns as fit its width. By default it
+picks the fields that sort tracks into groups:
+
+- **Category first, then kind.** One that groups nothing still shows if at least
+  two tracks differ from the rest.
+- **Then each metadata key** with at least two values that are each shared by
+  two or more tracks, and no more values than half the tracks that have one.
+- **Left out:** links, per-track descriptions, a flag every track but one
+  shares, and a key that only repeats another column.
+
+The first three of these that at least half the tracks have a value for get a
+filter chip under the filter box, and the rest are behind "More filters". The
+rows are in the tree's order until a user clicks a column header, and a user's
+choices in **Manage columns** override the columns.
+
+To choose the columns yourself, name them, most important first, with
+`hierarchical.table.columns`. The table shows these first, then fills any
+remaining room with the fields it would pick on its own, and gives the first
+three a filter chip:
 
 ```json
 {
@@ -103,7 +103,9 @@ gives the first three a filter chip:
 
 An entry is `category`, `kind`, `description`, `adapter`, or `metadata.<key>`
 for a top-level metadata key. `jbrowse validate` warns about an entry no track
-in the config carries.
+in the config has.
+
+### Kind
 
 The kind column groups tracks by what they hold: the track type ("Alignments",
 "Variant", "Quantitative") unless the track's `metadata.kind` says otherwise.
@@ -120,14 +122,16 @@ features:
 
 ## Your own track selector
 
-A plugin can draw its own selector in the drawer. Fill
-[`Core-replaceWidget`](/docs/developer_guides/extension_points#core-replacewidget)
-and render your component when `model.type` is
-`HierarchicalTrackSelectorWidget`; `model.view` is the view the tracks open
-into. An embedding page can put its list outside the view instead, as the
-[track list example](https://jbrowse.org/storybook/lgv/track-list/) does. Either
-way, `offeredTracks` from `@jbrowse/core/util/tracks` returns the tracks the
-view can show, the list this selector reads, and `view.toggleTrack` opens or
+- **In the drawer**, a plugin fills
+  [`Core-replaceWidget`](/docs/developer_guides/extension_points#core-replacewidget)
+  and renders its component when `model.type` is
+  `HierarchicalTrackSelectorWidget`. `model.view` is the view the tracks open
+  into.
+- **On an embedding page**, the list can sit outside the view, as in the
+  [track list example](https://jbrowse.org/storybook/lgv/track-list/).
+
+Either way, `offeredTracks` from `@jbrowse/core/util/tracks` returns the tracks
+the view can show, the list this selector reads, and `view.toggleTrack` opens or
 closes one.
 
 ## See also
