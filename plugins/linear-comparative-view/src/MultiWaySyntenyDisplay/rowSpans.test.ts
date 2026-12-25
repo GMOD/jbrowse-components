@@ -14,7 +14,7 @@ import { laneTrackSpecLane } from './laneTracks.ts'
 import { laneHeaderMenuItems } from './menus.ts'
 import { ANCHOR_RULE_KEY, buildAnchorRule } from './multiwayGeometry.ts'
 import { PX_ORIGIN } from './multiwayRenderTypes.ts'
-import { parseRowSpan } from './rowSpans.ts'
+import { parseRowSpan, rowSpanPivot } from './rowSpans.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
@@ -874,3 +874,19 @@ test.each(['chr1', 'chr1:', 'chr1:100-1', ''])(
     expect(typeof parseRowSpan(span)).toBe('string')
   },
 )
+
+test('flipping a view of two regions keeps the anchor base the spanned rows line up on', () => {
+  const regions = [
+    { refName: 'ctgA', start: 1000, end: 2000 },
+    { refName: 'ctgA', start: 5000, end: 9000 },
+  ]
+  const flipped = regions.map(r => ({ ...r, reversed: true })).reverse()
+  // no anchor span, one starting in a region, and one covering both
+  for (const anchor of [
+    undefined,
+    { refName: 'ctgA', start: 6000, end: 7000 },
+    { refName: 'ctgA', start: 0, end: 9000 },
+  ]) {
+    expect(rowSpanPivot(flipped, anchor)).toEqual(rowSpanPivot(regions, anchor))
+  }
+})
