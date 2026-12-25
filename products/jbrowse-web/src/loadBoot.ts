@@ -21,6 +21,7 @@ import {
 import { configKey, resolveConfigPath } from './resolveConfigPath.ts'
 import {
   FROM_ANOTHER_CONFIG,
+  ORIGINAL_NOT_SAVED,
   SAVED_ELSEWHERE,
   copyNotice,
   namedAsCopy,
@@ -28,6 +29,7 @@ import {
 import {
   fetchRemoteConfig,
   loadPluginRecords,
+  markTabCopySaved,
   readSessionFromIDB,
   readSessionFromStorage,
   readSessionMetadata,
@@ -299,7 +301,9 @@ function loadsFromAnyOf(
  * A reopened tab can hold a copy from before another tab went on with the
  * session, and restoring that would autosave over the later work, so `tab` is
  * left out where the row is newer. The exception is a copy with changes the row
- * never got: neither holds the other's, so `diverged` says to keep both.
+ * never got: neither holds the other's, so `diverged` says that `tab` is a
+ * session of its own, named as a copy. `onlyInTab` is whether the database lacks
+ * what `tab` holds.
  */
 async function readSavedCopies(id: string) {
   const tab = readSessionFromStorage(id)
@@ -309,12 +313,32 @@ async function readSavedCopies(id: string) {
   ])
   const rowIsNewer =
     tab && row && metadata && sessionLastUsed(metadata) > tab.takenAt
+  const diverged = rowIsNewer && tab.unsaved
   return {
-    tab: rowIsNewer && !tab.unsaved ? undefined : tab?.snapshot,
+    tab: diverged
+      ? withFreshId(namedAsCopy(tab.snapshot))
+      : rowIsNewer
+        ? undefined
+        : tab?.snapshot,
     row,
-    diverged: rowIsNewer && tab.unsaved,
+    diverged,
+    onlyInTab: tab && (tab.unsaved || !row),
     savedWith: metadata?.configPath ?? tab?.configPath,
   }
+}
+
+/**
+ * Puts what only this tab holds in the database, before the session about to
+ * open takes its one slot in sessionStorage. Marked saved there too, so a reload
+ * while the app is still starting does not save another. False where the
+ * database refuses it.
+ */
+async function keepTabCopy(snapshot: Snap, configPath: string) {
+  const kept = await writeSessionToIDB(snapshot, configPath)
+  if (kept) {
+    markTabCopySaved()
+  }
+  return kept
 }
 
 /**
@@ -340,30 +364,33 @@ async function readLocalSession(
   id: string,
   pageConfig: string,
 ): Promise<{ snapshot: SessionSnap; notice?: string }> {
-  const { tab, row, diverged, savedWith } = await readSavedCopies(id)
+  const { tab, row, diverged, onlyInTab, savedWith } = await readSavedCopies(id)
   const snapshot = tab ?? row
   if (!snapshot) {
     throw new Error('Local session not found')
   }
   const savedByEarlierBuild = tab && savedWith === undefined
-  const copyBecause =
-    savedWith !== pageConfig && !savedByEarlierBuild
-      ? FROM_ANOTHER_CONFIG
-      : diverged
-        ? SAVED_ELSEWHERE
-        : undefined
-  if (copyBecause) {
+  if (savedWith !== pageConfig && !savedByEarlierBuild) {
+    const lost =
+      tab && onlyInTab && !(await keepTabCopy(tab, savedWith ?? pageConfig))
     return {
       snapshot: withFreshId(namedAsCopy(snapshot)),
-      notice: copyNotice(copyBecause),
+      notice: `${copyNotice(FROM_ANOTHER_CONFIG)}${lost ? ORIGINAL_NOT_SAVED : ''}`,
     }
   }
-  const claim = await claimSessionId(id, { waitMs: RELOAD_LOCK_WAIT_MS })
+  const claim = diverged
+    ? 'diverged'
+    : await claimSessionId(id, { waitMs: RELOAD_LOCK_WAIT_MS })
+  if (claim === 'claimed' || (claim === 'unsupported' && tab)) {
+    return { snapshot: { ...snapshot, id } }
+  }
+  const copy = withFreshId(snapshot)
+  if (onlyInTab) {
+    await keepTabCopy(copy, pageConfig)
+  }
   return {
-    snapshot:
-      claim === 'claimed' || (claim === 'unsupported' && tab)
-        ? { ...snapshot, id }
-        : withFreshId(snapshot),
+    snapshot: copy,
+    notice: diverged ? copyNotice(SAVED_ELSEWHERE) : undefined,
   }
 }
 
@@ -389,14 +416,8 @@ async function reopensCrashedSession(
 ) {
   let reopen = await ask({ type: 'crashed', ...crashed })
   if (!reopen) {
-    const { tab, diverged, savedWith } = await readSavedCopies(crashed.id)
-    if (
-      tab &&
-      !(await writeSessionToIDB(
-        diverged ? withFreshId(namedAsCopy(tab)) : tab,
-        savedWith ?? configKey(configPath),
-      ))
-    ) {
+    const { tab, savedWith } = await readSavedCopies(crashed.id)
+    if (tab && !(await keepTabCopy(tab, savedWith ?? configKey(configPath)))) {
       reopen = await ask({ type: 'crashed', ...crashed, unsaved: true })
     }
   }

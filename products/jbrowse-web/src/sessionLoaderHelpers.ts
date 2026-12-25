@@ -97,6 +97,18 @@ export function readSessionFromStorage(query: string): TabCopy | undefined {
   return undefined
 }
 
+/** Records that the database now holds what this tab's copy does */
+export function markTabCopySaved() {
+  try {
+    const { unsaved, ...record } = JSON.parse(
+      sessionStorage.getItem('current') ?? '{}',
+    ) as Snap
+    sessionStorage.setItem('current', JSON.stringify(record))
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 export async function readSessionFromIDB(query: string) {
   try {
     const db = await getSessionDB()
@@ -119,8 +131,8 @@ export async function readSessionMetadata(id: string) {
 
 /**
  * Puts a session into the autosave database from outside the root model that
- * owns it — the crash-recovery path, which has to keep a session it is about to
- * stop being the current one.
+ * owns it: the boot, which has to keep a session that is about to stop being
+ * this tab's current one (a crash started over, or a copy opened in its place).
  *
  * Needed because the two autosaves are not equivalent. The sessionStorage
  * mirror is the fresher of the pair (the unload flush writes there and not
