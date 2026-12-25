@@ -34,6 +34,17 @@ test('carries every numeric channel alongside the located fields', () => {
   })
 })
 
+test('an unnamed side carries no name, which would draw a blank row', () => {
+  const { mate, ...rest } = feat({})
+  const widget = syntenyWidgetFeature({
+    ...rest,
+    name: '',
+    mate: { ...mate, name: '' },
+  })
+  expect(widget.name).toBeUndefined()
+  expect(widget.mate).toEqual(mate)
+})
+
 // A channel name is a column name out of the track's own `attributeColumns`, so
 // nothing stops one being called `start`. Spread last, it moved the feature the
 // panel was describing — the panel named one locus and its "open in view" link

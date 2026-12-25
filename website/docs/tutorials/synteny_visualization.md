@@ -309,6 +309,7 @@ and click **Launch**:
           { "assembly": "IAI39" }
         ],
         "tracks": ["ecoli_ava"],
+        "encoding": { "color": "strand" },
         "filter": [{ "field": "length", "gte": 10000 }],
         "collapseEmptyRows": true
       }
@@ -317,7 +318,7 @@ and click **Launch**:
 }
 ```
 
-<Figure caption="Five E. coli strains stacked from one all-vs-all PAF. White gaps have no long alignment between the two neighbouring strains." src="/img/multiway_synteny/ecoli_pangenome.png" />
+<Figure caption="Five E. coli strains stacked from one all-vs-all PAF, colored by strand. Blue is inverted, and white gaps have no long alignment between the two neighbouring strains." src="/img/multiway_synteny/ecoli_pangenome.png" />
 
 To stack the strains at one locus:
 

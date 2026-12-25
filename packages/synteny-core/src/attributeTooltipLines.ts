@@ -25,7 +25,7 @@ const PERCENT_CHANNELS = new Set(['identity', 'meanIdentity'])
 
 // Integers (mapping quality, a declared count) read better unabbreviated;
 // ratios (dn/ds) need their significant digits and not 17 of them.
-function formatAttribute(name: string, value: number) {
+export function formatAttribute(name: string, value: number) {
   return PERCENT_CHANNELS.has(name)
     ? `${Number((value * 100).toFixed(1))}%`
     : Number.isInteger(value)

@@ -10,6 +10,8 @@ import type { SimpleFeatureSerialized } from '@jbrowse/core/util'
  * describing — the panel would name one locus and its "open in view" link
  * another. Its own function, rather than an object literal in the click
  * handler, so that precedence is a thing a test can hold.
+ *
+ * A PAF names neither side, and an empty name would draw as a blank Name row.
  */
 export function syntenyWidgetFeature(feat: FeatPos): SimpleFeatureSerialized {
   return {
@@ -19,8 +21,8 @@ export function syntenyWidgetFeature(feat: FeatPos): SimpleFeatureSerialized {
     end: feat.end,
     strand: feat.strand,
     refName: feat.refName,
-    name: feat.name,
+    name: feat.name || undefined,
     assemblyName: feat.assemblyName,
-    mate: feat.mate,
+    mate: { ...feat.mate, name: feat.mate.name || undefined },
   }
 }

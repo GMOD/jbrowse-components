@@ -264,6 +264,7 @@ export { isMissingText, parseAttributeValue } from './attributeValue.ts'
 export {
   attributeTooltipLines,
   featureAttributes,
+  formatAttribute,
 } from './attributeTooltipLines.ts'
 export { blockAttributes, syntenyBlockLines } from './syntenyBlockLines.ts'
 export { axisSpan, partialStretch } from './axisSpan.ts'
