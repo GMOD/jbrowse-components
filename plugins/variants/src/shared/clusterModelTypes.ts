@@ -6,6 +6,8 @@ import type { ClusterRunModel } from '@jbrowse/tree-sidebar'
 
 export interface ReducedModel
   extends IStateTreeNode, ClusterRunModel<{ name: string }> {
+  // Undefined until the samples land, when a run has nothing to cluster.
+  sourcesBase?: readonly unknown[]
   // The rows the display is showing, at the mode's granularity and narrowed to
   // the focus: what both clustering paths cluster, so a re-run inside a
   // focused clade resolves that clade rather than the whole cohort.
