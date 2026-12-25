@@ -151,6 +151,31 @@ describe('getVariantJunctions', () => {
     expect(getVariantJunctions(mapOf(d))).toHaveLength(1)
   })
 
+  // STRANDS is read as own then mate, and some callers write one value on both
+  test('two TRA records stating the same mixed STRANDS are one junction', () => {
+    const tra = (id: string, refName: string, start: number, info: object) => {
+      const fields: Record<string, unknown> = {
+        refName,
+        start,
+        end: start + 1,
+        ALT: ['<TRA>'],
+        INFO: { ...info, STRANDS: ['+-'] },
+      }
+      return {
+        id: () => id,
+        get: (k: string) => fields[k],
+      } as unknown as Feature
+    }
+    const result = getVariantJunctions(
+      mapOf(
+        tra('a', 'chr1', 100, { CHR2: ['chr2'], END: [200] }),
+        tra('b', 'chr2', 199, { CHR2: ['chr1'], END: [101] }),
+      ),
+    )
+    expect(result).toHaveLength(1)
+    expect(result[0]).toHaveLength(2)
+  })
+
   test('a symbolic allele naming no END is dropped', () => {
     expect(getVariantJunctions(mapOf(fakeSymbolic('t', '<TRA>')))).toHaveLength(
       0,
