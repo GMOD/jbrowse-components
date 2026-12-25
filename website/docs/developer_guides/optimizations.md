@@ -6,14 +6,10 @@ description:
 guide_category: Advanced topics
 ---
 
-A track's cost splits three ways: a cold fetch in a worker, a frame on the main
-thread, and the bundle a page evaluates before either can run. An optimization
-that moves one of them rarely touches the other two. The sections below say what
-dominates each, what we changed, and what each change measured.
-
-Everything here is measured, and every measurement names where to reproduce it.
-Several of the obvious next steps measured as losses, and those are on the page
-too.
+For a plugin author with a slow track, and for anyone asking why JBrowse draws
+the way it does. A track's time goes to a cold fetch in a worker, a frame on the
+main thread, and the code a page loads before either. Speeding up one rarely
+helps the other two, so find out first which you are waiting on.
 
 ## Three clocks
 
@@ -23,38 +19,45 @@ too.
 | a frame      | React re-render, one shader parameter write, one draw call per pass     | main-thread JavaScript | the time scales with CPU throttle and the RPC workers are idle  |
 | first paint  | the modules every host evaluates before a plugin can register           | plugin registration    | it is over before any track has been asked for                  |
 
-Identify the clock before optimizing, because the three barely interact:
-[the frame clock](#interaction-cost-is-react-re-render) profiles the RPC workers
-at 100% idle through a whole gesture, and
-[the fetch clock](#decompression-is-where-a-cold-querys-time-goes) is most of a
-second while nothing repaints. One `postMessage` separates the two, so moving
-one of them leaves the other alone; [the worker boundary](#the-worker-boundary)
-describes what crosses it.
-
-The path these clocks run along is in [](/docs/developer_guides/dataflow). What
-a session _retains_ is a fourth axis that none of these clocks measures; see
+[](/docs/developer_guides/dataflow) maps the path these run along. What a
+session keeps in memory is a separate question, in
 [](/docs/developer_guides/memory).
+
+## What a plugin can do
+
+- **In an adapter**, pass `bgzfWorkerPool: sharedBgzfWorkerPool()` (from
+  `@jbrowse/core/util/bgzfWorkerPool`) to the `@gmod` reader, so blocks
+  [decompress in parallel](#decompression-is-where-a-cold-querys-time-goes).
+  Pass on the `signal`, so a pan
+  [cancels the read](#cancelling-in-flight-reads).
+- **In a worker method**, return typed arrays through `rpcResult`, not objects.
+  [The worker boundary](#the-worker-boundary) says why.
+- **In a display**, read scroll and zoom in `renderState` only, and never return
+  a fresh array from a computed that runs
+  [every frame](#a-computed-that-rebuilds-an-array-invalidates-everything-downstream).
+- **In your plugin class**, name no React component that is not behind `lazy()`.
+  [The load clock](#the-load-clock) has the rule.
+- **In your files**, see
+  [what the data provider controls](#what-the-data-provider-controls).
 
 ## The fetch clock
 
 ### Decompression is where a cold query's time goes
 
-BAM, CRAM and every tabix-indexed format store their data as a long run of
-independently compressed blocks (BGZF), and a query fetches the blocks its index
-named and decompresses them. That decompression is 70-90% of the query's wall
-clock, against a fraction of a millisecond to a few milliseconds building
-records out of the bytes. Two things follow: the decompressor is WebAssembly,
-and the blocks go to a pool of workers.
+BAM, CRAM and every tabix-indexed format are long runs of independently
+compressed blocks (BGZF). Decompressing the blocks a query needs is 70-90% of
+its time. Building records from them takes a few milliseconds at most. JBrowse
+therefore decompresses in WebAssembly, on a pool of four workers:
 
-[`@gmod/bgzf-filehandle`](https://github.com/GMOD/bgzf-filehandle/blob/main/docs/optimizations.md#the-codec)
-inflates through libdeflate compiled to wasm, at parity with native `zlib` and
-2.6-3.5x a per-block JavaScript inflate. That leaves running blocks in parallel,
-which `sharedBgzfWorkerPool()` does with
-[four workers](https://github.com/GMOD/bgzf-filehandle/blob/main/docs/worker-pool.md#four-workers-is-not-the-ceiling),
-one pool per JS context, wired into `BamAdapter` and every `TabixIndexedFile`
-site. On BAM a pan through jbrowse-web gains
-1.00-1.10x<!--m:bgzf-pool-bam.speedup.range-->, measured against a build whose
-pool is off:
+- [`@gmod/bgzf-filehandle`](https://github.com/GMOD/bgzf-filehandle/blob/main/docs/optimizations.md#the-codec)
+  runs libdeflate as wasm, at the speed of native `zlib` and 2.6-3.5x a
+  JavaScript inflate.
+- `sharedBgzfWorkerPool()` runs blocks in parallel, one pool per RPC worker.
+
+On BAM, a pan through jbrowse-web gains
+1.00-1.10x<!--m:bgzf-pool-bam.speedup.range--> from the pool. Most of each row
+under 1000x is the 600 ms wait between fetches during a continuous pan, which
+decompressing faster does not shorten:
 
 <!-- BEGIN GENERATED MEASUREMENT bgzf-pool-bam -->
 
@@ -69,12 +72,8 @@ pool is off:
 
 <!-- END GENERATED MEASUREMENT bgzf-pool-bam -->
 
-The pans above follow each other within 600 ms of the last fetch, so
-`FetchVisibleRegions` coalesces them, and that wait rather than the inflate is
-most of every row under 1000x.
-
-Tabix, measured on a 213 MB slice of 1000 Genomes over `chr1`, with the same
-pool, headless Chrome, real HTTP with range requests and arms interleaved:
+On a multi-sample VCF it gains about 2x (a 213 MB slice of 1000 Genomes `chr1`,
+read over HTTP in Chrome):
 
 <!-- BEGIN GENERATED MEASUREMENT bgzf-pool-tabix -->
 
@@ -88,69 +87,60 @@ pool, headless Chrome, real HTTP with range requests and arms interleaved:
 
 <!-- END GENERATED MEASUREMENT bgzf-pool-tabix -->
 
-A tabix query decompresses its blocks and then scans the text inside them line
-by line, and the pool speeds up only the first half. The `cached` column runs
-the same views again from the decompressed chunk cache, which decompresses
-nothing, and so measures the two halves apart: the line scan alone is
-19-31%<!--m:bgzf-pool-tabix.scanShare.range--> of the cold query, and the pool
-speeds up the rest by 2.06-2.94x<!--m:bgzf-pool-tabix.inflateSpeedup.range-->. A
-1000 Genomes line has a genotype field per sample, so the scan is byte scanning
-on enormous lines, and getting much past 2x on multi-sample VCF means speeding
-up
-[the scan](https://github.com/GMOD/tabix-js/blob/main/docs/optimizations.md#scanning-lines).
+The `cached` column repeats the views with everything already decompressed, so
+it shows the other half of the work: scanning each line, which holds a genotype
+per sample. That scan is 19-31%<!--m:bgzf-pool-tabix.scanShare.range--> of a
+cold query and the pool does not touch it. The pool speeds up the rest by
+2.06-2.94x<!--m:bgzf-pool-tabix.inflateSpeedup.range-->.
 
-**The pool falls back without reporting it, so verify it engages.** jbrowse-web
-runs adapters under `WebWorkerRpcDriver`, so the pool is a worker spawning
-workers. Where nested workers are unavailable (Safari below 16.4), the pool
-resolves to `undefined` and every read inflates in process, with no error and no
-failing test; the only symptom is the lost speedup. Count worker targets with
-puppeteer while loading one bgzip-backed track: four `blob:` workers means
-engaged, zero means it fell back, and a bigwig track is the control that spawns
-none.
-[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has the harness.
+**The pool can be off with no error.** It needs a worker that can start workers,
+which Safari before 16.4 lacks, and otherwise reads inflate in place. To check,
+count worker targets with puppeteer while a large bgzipped track loads: four
+`blob:` workers means it is on. A BigWig track starts none.
 
 ### Byte forecasts and multi-region reads
 
-An index gives the size of a region's data before anything downloads it.
-[`getRegionByteSize`](https://github.com/GMOD/bbi-js/blob/main/docs/optimizations.md#forecasting-a-query-costs-no-data-blocks)
-sums the on-disk block lengths a BigWig's index reports;
-[`estimatedBytesForRegions`](https://github.com/GMOD/bam-js/blob/main/docs/optimizations.md#forecasting-a-query-costs-no-io)
-does the same for the chunks a BAM query would read. Both cost tenths of a
-millisecond against a download that may be megabytes, so they can gate a query
-before it is issued. The `regionTooLarge` banner and its Force load override are
-[documented with the fetch chain](/docs/developer_guides/data_fetching#byte-estimation-and-regiontoolarge).
+An index gives the size of a region's data before anything downloads, in tenths
+of a millisecond. A display uses that to
+[refuse a region that is too large](/docs/developer_guides/data_fetching#byte-estimation-and-regiontoolarge).
+An adapter returns it from `getRegionByteSize`, as the BAM adapter does with
+[its library's estimate](https://github.com/GMOD/bam-js/blob/main/docs/optimizations.md#forecasting-a-query-costs-no-io).
+[`@gmod/bbi`](https://github.com/GMOD/bbi-js/blob/main/docs/optimizations.md#forecasting-a-query-costs-no-data-blocks)
+has one for BigWig and BigBed.
 
-A whole-genome overview asks one file for many regions at once, and fetching
-them independently costs a round trip each. `BigWigAdapter.getFeatureArrays`
-hands the whole set to the library in one call, which walks every region's index
-at once, drops any block two regions both asked for, and merges blocks that sit
-next to each other on disk into a single read. A row of adjacent windows merges
-into one read that way, and the bytes fall with it, since a block on the
-boundary between two of them would otherwise be downloaded and decompressed
-twice.
-[`@gmod/bbi`](https://github.com/GMOD/bbi-js/blob/main/docs/optimizations.md#many-regions-in-one-pass)
-records that measurement.
-
-A batched read loses progressive drawing: per-region fetching fills a
-whole-genome view as regions arrive, while a batched reader returns all of them
-at once. Both modes exist for that reason, and
-[ADR-022](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/architecture-decision-records/adr-022-no-batched-wiggle-rpc.md)
-records the reversal that added the batched one.
+A whole-genome overview asks one file for many regions. `BigWigAdapter` hands
+the whole set to its library in one call, which merges blocks that sit next to
+each other in the file into
+[a single read](https://github.com/GMOD/bbi-js/blob/main/docs/optimizations.md#many-regions-in-one-pass).
+The regions then all appear at once instead of one by one
+([ADR-022](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/architecture-decision-records/adr-022-no-batched-wiggle-rpc.md)
+weighs the two).
 
 ### Level of detail is a precomputed tier, chosen on the main thread
 
-A synteny file lists which piece of one genome aligns to which piece of another,
-and at whole-genome zoom the per-base detail is invisible. `jbrowse make-pif`
-therefore writes each alignment twice into one indexed file (a PIF): a fine copy
-with the per-base alignment string (its CIGAR), and a coarse copy without it,
-cut wherever an insertion or deletion is large enough that one bounding box
-would misrepresent the alignment. A one-letter prefix on the sequence name
-separates the two, so asking for a zoom level is asking for a different region
-name.
+At whole-genome zoom the per-base detail of an alignment is invisible, but its
+CIGAR is most of the bytes. `jbrowse make-pif` therefore writes each alignment
+twice in one indexed file, once in full and once with
+[a coarse CIGAR](/docs/developer_guides/pif_format#coarse-tier) that keeps the
+large indels, and the display asks for the one its zoom needs.
 
-How much the coarse copy saves depends entirely on how many CIGAR bytes a row
-holds, since it keeps every other field:
+One whole-genome pass over a hosted human/mouse alignment, by the bytes the
+server sent:
+
+<!-- BEGIN GENERATED MEASUREMENT pif-tier-wire-bytes -->
+
+| one whole-genome pass, hs1 vs mm39 | bytes over the wire | rows returned | range requests | bytes/row |
+| ---------------------------------- | ------------------: | ------------: | -------------: | --------: |
+| coarse (no CIGAR)                  |         **1.31 MB** |        43,839 |              6 |        30 |
+| fine (per-row CIGAR)               |            64.23 MB |        75,076 |             22 |       856 |
+
+<!-- END GENERATED MEASUREMENT pif-tier-wire-bytes -->
+
+**The coarse copy makes each alignment smaller. It does not make them fewer.**
+It helps most with a few huge alignments, and little with a dense all-vs-all
+file of short ones. By alignment length, `coarse/fine bytes` is how much less a
+coarse read costs, and the last column is what keeping both copies adds to the
+file:
 
 <!-- BEGIN GENERATED MEASUREMENT pif-coarse-tier-bytes -->
 
@@ -164,26 +154,7 @@ holds, since it keeps every other field:
 
 <!-- END GENERATED MEASUREMENT pif-coarse-tier-bytes -->
 
-The table above lists what keeping both copies adds to the file. A read of the
-coarse copy saves a different amount, which we measured on a real hosted
-alignment (a human/mouse liftOver chain converted to a PIF) by counting the
-bytes the server sent for one whole-genome pass:
-
-<!-- BEGIN GENERATED MEASUREMENT pif-tier-wire-bytes -->
-
-| one whole-genome pass, hs1 vs mm39 | bytes over the wire | rows returned | range requests | bytes/row |
-| ---------------------------------- | ------------------: | ------------: | -------------: | --------: |
-| coarse (no CIGAR)                  |         **1.31 MB** |        43,839 |              6 |        30 |
-| fine (per-row CIGAR)               |            64.23 MB |        75,076 |             22 |       856 |
-
-<!-- END GENERATED MEASUREMENT pif-tier-wire-bytes -->
-
-The coarse and fine arms each read every row of a different tier from the same
-file. The `bytes/row` column is the one to read: the coarse copy returns
-alignments that are far smaller, and the CIGAR accounts for the difference.
-
-The coarse copy has one row per alignment plus a folded CIGAR (`cr:Z:`), which
-adds bytes over splitting an alignment at large indels, on the same hosted
+The coarse CIGAR itself costs some bytes over plain boxes, on the same
 human/mouse file:
 
 <!-- BEGIN GENERATED MEASUREMENT pif-coarse-fold-bytes -->
@@ -195,58 +166,33 @@ human/mouse file:
 
 <!-- END GENERATED MEASUREMENT pif-coarse-fold-bytes -->
 
-Under 7% of rows have a fold, and most of a fold's bytes are indels between 5
-and 10 kb. These are too small to change a whole-genome view, and the fold keeps
-them because the format bounds every run to within `--coarse` of the true path.
-
-In the file-size table, the last column lists what keeping both copies adds to
-the file, and the `coarse/fine bytes` column beside it lists what reading only
-the coarse copy saves. With 1.5 kb alignment blocks it gives up indel detail for
-almost nothing; at 5 Mb it skips reading the CIGARs. **The coarse copy makes
-each alignment cheaper and does not make them fewer**, so it suits a few huge
-alignments with megabase CIGARs, and does little for a dense all-vs-all
-comparison, where the cost is the number of alignments.
-
-To reduce the cost of a dense all-vs-all comparison, the obvious step is to bin
-alignments together as they are read, and its gain has a ceiling. Profiling a
-whole-genome fetch of a human-vs-mouse-scale PIF shows 66% of the cost in
-reading and parsing lines and 34% in building features and everything after, and
-binning inside the line callback leaves the first number unchanged, so its
-ceiling is about 1.5x. Only a file that already contains binned alignments cuts
-the larger half.
+For a dense all-vs-all comparison, only a file with alignments already binned
+together would help much. Reading and parsing lines is 66% of that fetch, so
+binning them as they are read can gain at most 1.5x.
 [SYNTENY_LOD.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SYNTENY_LOD.md)
-has the phase table and the recommended scheme.
+has the measurements.
 
 ### Cancelling in-flight reads
 
-A user who pans faster than the data arrives leaves reads in flight for regions
-already off screen, and those reads are big:
+Panning faster than data arrives leaves reads running for regions already off
+screen. They are large, because
 [`RemoteFileWithRangeCache`](https://github.com/GMOD/range-cache-filehandle)
-merges the gaps a parser's reads leave into few requests, so one small viewport
-over a 2000x BAM issues a single range read of several MiB. Each abort saves
-bandwidth. Measured on a four-hop pan burst throttled to 50 KiB/s, three of six
-requests aborted about 1.6 s in, having transferred ~80 KiB each, and roughly
-19.5 MiB was abandoned that would otherwise have arrived in full and been thrown
-away.
+merges nearby reads into few requests: one small window of a 2000x BAM is a
+single request of several MiB. JBrowse aborts them. On a link throttled to 50
+KiB/s, a burst of four pans avoided downloading 19.5 MiB. A faster link saves
+less.
 
-The saving is `range size − (rate × time-to-cancel)`, so a fast link saves less;
-the range is large whatever the link speed, so any connection slow enough for a
-user to out-pace a read saves something.
 [PROGRESS_REPORTING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/PROGRESS_REPORTING.md)
-records which adapters forward the signal, the two that cannot, and what goes
-wrong when the read being cancelled is one
-[two callers are sharing](https://github.com/GMOD/range-cache-filehandle/blob/main/docs/sharing.md#giving-up).
+lists which adapters pass the signal on, and what happens when
+[two callers share the read](https://github.com/GMOD/range-cache-filehandle/blob/main/docs/sharing.md#giving-up).
 
 ### Genotype codes in a multi-sample VCF
 
-A row of a multi-sample VCF has one genotype per sample, and drawing that row
-from substrings cuts one out of the line per sample.
-[`@gmod/vcf`](https://github.com/GMOD/vcf-js/blob/main/docs/optimizations.md#one-pass-per-sample-however-many-keys-you-ask-for)
-reports each genotype as a pair of offsets into the line it already holds, and
-`analyzeVariants` walks those in a single pass per row: each distinct genotype
-becomes a small integer code, and ploidy and phasing go into typed arrays as it
-goes. The drawing loop then works in codes and keys its style memo by code, so
-`0|1` is built as a string once per row rather than once per sample.
+Drawing a row of a multi-sample VCF from strings cuts one out of the line per
+sample. Instead, `analyzeVariants` takes
+[each genotype as a pair of offsets](https://github.com/GMOD/vcf-js/blob/main/docs/optimizations.md#one-pass-per-sample-however-many-keys-you-ask-for)
+into the line, gives each distinct one a small integer code, and draws from the
+codes:
 
 <!-- BEGIN GENERATED MEASUREMENT genotype-codes-speedup -->
 
@@ -257,18 +203,9 @@ goes. The drawing loop then works in codes and keys its style memo by code, so
 
 <!-- END GENERATED MEASUREMENT genotype-codes-speedup -->
 
-Codes, dictionary, sample order, ploidy, phasing and legend flags all come out
-byte-identical across the change. **Each change shows its gain only alongside
-the other.** Packing a genotype into one integer measured 1.02x alone, which
-suggests it is not worth having; the lookup beside it, keyed by sample name,
-masked the gain, and the packing was worth another 1.15x once that lookup went.
-[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-records this pairing.
-
-`feature.get('samples')` builds an object and an array for every FORMAT field of
-every sample to reach the one field a phase-set color needs, where
-[`processFormatFields`](https://github.com/GMOD/vcf-js/blob/main/docs/optimizations.md#samples-is-the-fallback-and-it-costs-like-one)
-reads that field alone:
+If your plugin reads one FORMAT field, use
+[`processFormatFields`](https://github.com/GMOD/vcf-js/blob/main/docs/optimizations.md#samples-is-the-fallback-and-it-costs-like-one).
+`feature.get('samples')` builds an object for every field of every sample:
 
 <!-- BEGIN GENERATED MEASUREMENT format-fields-vs-samples -->
 
@@ -281,112 +218,83 @@ reads that field alone:
 
 ### The MAF column-counting kernel {#two-kernels-that-look-like-wins-and-are-not}
 
-Two rewrites of the kernel measure flat or worse, and both are recorded as
-comments on the function a reader would try them in.
+A multiple-alignment display counts, per screen column, how many species have a
+base and how many match the reference. Two rewrites that look faster are not:
 
-A multiple-alignment display counts, for each screen column, how many species
-have a base there and how many match the reference. The kernel is a loop over a
-block of packed alignment text, one byte per species per column.
+- **Reading one species' row end to end** measures 0.92x-1.06x. The data already
+  fits in cache, so the order does not matter.
+- **Reading four columns at a time** measures 4.5x only while it counts `.` and
+  `*` as bases. Classifying them correctly takes it to 0.51x.
 
-**Transposing that walk**, so it reads one species' row end to end instead of
-one column across all species, measures 0.92x-1.06x across blocks 120 to 32,000
-columns wide. The column-major version's working set is a single block, a few
-tens of KB, and where a block does exceed the L2 cache the 26 species being read
-at once still prefetch.
-
-**Reading four columns at a time** through a `Uint32Array` view measures 4.5x
-for a kernel that only counts depth and matches, and 0.51x once it classifies
-correctly. The whole 4.5x comes from testing "is this a base" as
-`folded >= 0x40`, which classifies `.` and `*` incorrectly. An exact test for
-`-` and ` ` costs three lane-wise zero-byte tests per word, against that one
-comparison.
-
-Decomposition did move the walk: the largest single item in the per-cell body
-was a bounds test whose result is the same for the whole block, and hoisting it
-to a per-block scan is 1.13-1.24x across eight shapes.
+What did help was moving a bounds test out of the inner loop, for 1.13-1.24x.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has the benchmarks.
+has all three.
 
 ## The worker boundary
 
-A track's data is built in a worker and drawn on the main thread, so all of it
-crosses one `postMessage`. What crosses is
-[one typed array per attribute](https://github.com/GMOD/cram-js/blob/main/docs/optimizations.md#columns-not-objects)
-(every record's start position in one array, every record's color in another),
-and a record is an index shared across them. Arrays in that shape cross as
-[transferables](/docs/developer_guides/rpc_workers#returning-arraybuffers-zero-copy),
-so handing a block over costs the same whether it holds ten records or a
-million. They are also the buffers the graphics card takes, so the main thread
-uploads them without reading them. The decoder writes the arrays the shader
-reads.
+Everything a worker returns crosses in one `postMessage`. JBrowse sends
+[one typed array per attribute](https://github.com/GMOD/cram-js/blob/main/docs/optimizations.md#columns-not-objects),
+such as every start position in one array, and a record is an index into all of
+them.
 
-Sending typed arrays instead of objects is the largest single win here: on one
-region, the MAF worker's `postMessage` fell from 3.3 s to 0.03 ms
+- They cross as
+  [transferables](/docs/developer_guides/rpc_workers#returning-arraybuffers-zero-copy),
+  in the same time for ten records or a million.
+- They are the buffers the graphics card takes, so the main thread uploads them
+  without reading them.
+
+This is the largest single win on the page. For one region, the MAF worker's
+`postMessage` fell from 3.3 s to 0.03 ms
 ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)).
 
 ## The frame clock
 
 ### A pan or a zoom is a redraw
 
-`attachRenderingBackend` spawns two MobX autoruns: one uploads when the data
-changes, one redraws when anything visible changes. Because the bytes on the
-graphics card are genomic coordinates, a pan, a zoom, a recolor, a re-sort and a
-resize are all changes of shader parameter over data that is already there. The
-[GPU display guide](/docs/developer_guides/creating_gpu_display) is the
-walkthrough, and the
-[architecture spec](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#gpu-rendering-architecture)
-is the reference.
+The buffers on the graphics card hold genomic coordinates, so a pan, a zoom or a
+resize changes one shader parameter over data already there.
+[](/docs/developer_guides/creating_gpu_display) shows how.
 
-The gain is largest when zooming in, since the new view is a strict subset of
-the reads the card already holds. Over a 1000x long-read pileup the block
-renderer JBrowse shipped in 4.3.0 refetches, showing a loading indicator for
-15321ms<!--m:zoom-in-refetch.1000x-longread.baselineMs-->; the redraw that
-replaces it is 50ms<!--m:zoom-in-refetch.1000x-longread.redrawMs-->. **Quoting
-that as the speedup overstates it**, because zoom in is the one gesture where
-this architecture skips the work rather than doing it faster. The two per-base
-color modes are the exception: their worker output is sampled at the zoom's
-sub-pixel bin, so a zoom-in that crosses an octave refetches at most once per
-octave, which is two or three calls over a seven-octave gesture, each a subset
-of the last.
+Zooming in gains the most, since the new view is part of what the card already
+holds.
+
+Over a 1000x long-read pileup, JBrowse 4.3.0 refetched and showed a loading
+indicator for 15321ms<!--m:zoom-in-refetch.1000x-longread.baselineMs-->, where
+the redraw takes 50ms<!--m:zoom-in-refetch.1000x-longread.redrawMs-->. That is
+not a general speedup, because no other gesture skips the fetch entirely.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has the whole table, why it is imported from a sibling checkout instead of
-measured here, and the two of its neighbours that are not publishable.
+has the other coverages. The two per-base color modes do refetch on a zoom in,
+at most once each time the zoom doubles.
 
 ### Coordinates are absolute uint32, split in the shader
 
-Every position array crossing the worker boundary holds absolute genomic
-positions as `uint32`. Positions are absolute because region boundaries move on
-zoom-out and anything keyed to `regionStart` becomes wrong when the anchor
-shifts, and `uint32` because that is exact to 4.29 Gbp at four bytes per vertex.
+Every position a worker returns is an absolute genomic `uint32`. It is exact to
+4.29 Gbp in four bytes, and it stays right when a zoom out moves a region's
+start.
 
-A shader does its arithmetic in float32, which holds a coordinate that large
-only approximately, so the conversion would lose precision. The shader therefore
-cuts the integer into a high half (bits 12..31) and a low half (bits 0..11),
-each small enough to be exact in float32, cuts the viewport start the same way
-on the CPU, and subtracts high from high and low from low separately. Every
-subtraction is then large-minus-large or small-minus-small, and none of them
-cancels catastrophically. [GenomeSpy](https://genomespy.app/) applies the same
-double-single representation to the same problem.
+A shader computes in float32, which cannot represent every base past about 16
+Mbp, so it works on halves that are small enough to be exact:
 
-The two alternatives each cost more: `uint32` converted in one step loses
-precision above about 16 Mbp, and float hi/lo vertex attributes double
-per-vertex position memory and push the split onto every CPU packer.
+1. Split each position into a high part (bits 12 to 31) and a low part (bits 0
+   to 11).
+2. Split the start of the view the same way.
+3. Subtract high from high and low from low.
+
+[GenomeSpy](https://genomespy.app/) uses the same representation. Sending the
+two halves from the worker would double the memory for positions, so the shader
+does the split.
 [GPU.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md)
 has the rules a shader follows.
 
 ### Interaction cost is React re-render
 
-Frame time during a zoom scales roughly linearly with CPU throttle, the RPC
-workers profile 100% idle through the gesture, and what runs is React re-render
-plus CSS-in-JS. The cost to reduce is therefore the number of components that
-re-render per frame.
+During a zoom the workers are idle, and the time goes to React re-rendering and
+CSS-in-JS. To make a frame faster, re-render fewer components.
 
-We attributed every DOM mutation during a 5x zoom to its nearest `data-testid`
-subtree, which located the churn in the coordinate ruler: the scalebar accounted
-for most of the mutation count and the alignments overlays for two mutations.
-`ScalebarCoordinateLabels` created and destroyed a `<div>` per tick label per
-zoom, because keying the list by base position reuses nodes during a pan (the
-labels do not move at all) and rebuilds it on a zoom, where every key changes.
+Key a list by position when the gesture changes every key. The coordinate
+ruler's labels were keyed by base position, so every zoom destroyed and created
+all of them. Keyed by their place in the list, more of them are kept and only
+their attributes change:
 
 <!-- BEGIN GENERATED MEASUREMENT scalebar-zoom-churn -->
 
@@ -398,27 +306,24 @@ labels do not move at all) and rebuilds it on a zoom, where every key changes.
 
 <!-- END GENERATED MEASUREMENT scalebar-zoom-churn -->
 
-Read the trade in the table. Creating and destroying nodes is the expensive
-class, since each new node needs styling, layout and paint, and the rise in
-attribute patches is that same work done the cheap way, on nodes that survived.
+More attribute changes for fewer new nodes is a good trade, since a new node
+needs styling, layout and paint.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has the mutation-attribution harness that produced this table.
+has the script that counts them.
 
 ### A computed that rebuilds an array invalidates everything downstream
 
-The number of components that re-render per frame is the cost above, and the
-commonest way to add to it is a MobX computed that returns a fresh array of the
-same content. The view rebuilds `visibleBlocks` on every pan and zoom frame, so
-anything deriving from it re-runs per frame whether or not the answer changed.
-For that reason the view publishes its content's right edge as a scalar, and the
-alignments display compares the region set structurally before merging junctions
-against it.
+The view rebuilds `visibleBlocks` on every pan and zoom frame, so a MobX
+computed reading it runs every frame. If it returns a new array each time, every
+component reading that re-renders, even when the content is the same. Two fixes:
 
-The junctions overlay is the worked example. Its splice-junction merge depends
-on loaded data, the region set on screen and two filter settings; only the
-projection to screen x depends on the pan. In one computed, a gesture recomputed
-both although only the projection changed. With the merge and the projection in
-separate computeds, at real RNA-seq junction counts:
+- **Return the same empty array.** Alignments tracks with no splice junction
+  built a new list of empty sections every frame, and the junction overlay
+  re-rendered on all 20 frames of a zoom to draw nothing. One shared empty array
+  takes that to zero.
+- **Split the computed.** Merging junctions depends on the data, and only
+  placing them on screen depends on the pan. With the merge in a computed of its
+  own, a frame does only the second part:
 
 <!-- BEGIN GENERATED MEASUREMENT junctions-frame-split -->
 
@@ -429,29 +334,11 @@ separate computeds, at real RNA-seq junction counts:
 
 <!-- END GENERATED MEASUREMENT junctions-frame-split -->
 
-The bigger case is a track with nothing to draw, where the computed still costs
-time. Junction arcs are on by default wherever the coverage band draws, so every
-alignments track evaluates that pipeline, and reads off DNA have no splice
-junction at all, yet the computed still rebuilt a list of empty sections per
-frame, and its overlay re-rendered on all 20 frames of a zoom to return a list
-of nulls. One shared empty array, returned instead, takes that to zero.
-
-**The same measurement found no reason to move** these arcs off SVG onto the
-canvas the neighbouring read-connection arcs use. A move would pay off only by
-cutting per-feature DOM work, and the paths are keyed by junction, so React
-reuses them and a pan patches one path attribute per arc while creating and
-destroying no nodes. The coordinate ruler above was fixed to work the same way.
-[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has both counts. A whole-app frame budget on RNA-seq is not measured, because no
-fixture in the repo has the junction counts for it.
-
 ### The track selector's per-row cost
 
-The hierarchical track selector rebuilds on every filter keystroke, re-reads
-configs, re-sorts and re-flattens. A keystroke over 2000 tracks costs well under
-a millisecond of model work; mounting the rows costs about 1.4 ms each. One
-fewer MUI wrapper per row therefore saves time, and caching the tree does not.
-Two alternating A/B rounds agree, with one DOM node per row removed:
+Filtering 2000 tracks takes well under a millisecond of model work. Drawing the
+rows takes about 1.4 ms each, so removing one wrapper element per row is what
+helped:
 
 <!-- BEGIN GENERATED MEASUREMENT track-selector-row-cost -->
 
@@ -463,43 +350,35 @@ Two alternating A/B rounds agree, with one DOM node per row removed:
 
 <!-- END GENERATED MEASUREMENT track-selector-row-cost -->
 
-Three model-side optimizations measured null, and
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-records them so nobody spends a second session on them: caching the unfiltered
-hierarchy and pruning per keystroke, preserving node identity so memoized items
-bail out, and resolving each track's name and categories once instead of per
-keystroke.
+lists the caching that was tried and changed nothing.
 
 ### A multi-way zoom draws a stamped layout
 
-The multi-way synteny track lays its lanes, gene glyphs, ribbons and gene labels
-out at one zoom and draws every frame of a zoom gesture through a per-lane scale
-and shift, laying out again only past 1.25x of that zoom or when the view stands
-still. The gene labels follow the same map through each lane row's CSS
-variables, so a zoom frame restyles one element per lane and renders no label.
-In a production build, the median zoom frame's main-thread script fell from 8.5
-to 2.7 ms with 15 lanes of Arabidopsis pangenes, from 17 to 4.1 ms with 26, and
-from 15 to 3.3 ms over nine lanes of hg38 liftOver with 920 genes. Pans were
-unchanged. Mid-gesture, arrowheads and label spacing stretch by up to the 1.25x
-bound, and the anchor lane's span reads the stamped zoom until the view stops.
-[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-has how it was measured.
+The multi-way synteny track lays out its lanes, genes and ribbons at one zoom,
+then scales that drawing for each frame of a gesture. It lays out again past
+1.25x of that zoom, or when the view stops. Labels follow through CSS variables,
+so a frame restyles one element per lane and re-renders no label.
+
+The median zoom frame's script time in a production build:
+
+- 15 lanes of Arabidopsis genes: 8.5 to 2.7 ms
+- 26 lanes: 17 to 4.1 ms
+- nine lanes of hg38 liftOver: 15 to 3.3 ms
+
+Mid-gesture, arrowheads and label spacing stretch by up to 1.25x. Pans were
+unchanged.
+([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md))
 
 ### Hover picking in a synteny view
 
-A hover over a synteny view must find which alignment is under the pointer. It
-asks a `flatbush` interval index which alignments' horizontal extents cover that
-x, then tests those exactly. The index is one-dimensional, because a ribbon
-spans the whole track height and only its horizontal extent tells it apart from
-another; and a ribbon's extent covers everything between its two endpoints, so
-the index's performance depends on how wide the extents are.
+A hover asks a one-dimensional index which ribbons cover the pointer's x, then
+tests those exactly. How well that works depends on how wide each ribbon is from
+end to end. Both tables have 300k ribbons; `kept` counts those wide enough to
+pick, and `candidates` those the index returns for one hover.
 
-The collinear and all-vs-all tables below are each 300k drawn ribbons with the
-viewport parked mid-genome, differing only in which genome each ribbon connects
-to. `kept` is how many ribbons are wide enough to be worth picking and so enter
-the index; `candidates` is how many the index returns for one hover.
-
-Between two related genomes the index narrows the candidates:
+Between two related genomes a ribbon joins nearby positions, and the index
+returns a handful:
 
 <!-- BEGIN GENERATED MEASUREMENT synteny-pick-collinear -->
 
@@ -511,8 +390,8 @@ Between two related genomes the index narrows the candidates:
 
 <!-- END GENERATED MEASUREMENT synteny-pick-collinear -->
 
-In an all-vs-all comparison, where every sequence is aligned against every
-other, the index does not narrow the candidates:
+In an all-vs-all comparison a ribbon can join anything to anything, so half of
+them span the view and the index returns them all:
 
 <!-- BEGIN GENERATED MEASUREMENT synteny-pick-random -->
 
@@ -524,25 +403,24 @@ other, the index does not narrow the candidates:
 
 <!-- END GENERATED MEASUREMENT synteny-pick-random -->
 
-Between two related genomes an alignment joins nearby coordinates, so its extent
-is about as wide as the alignment itself and a handful of them cover any pixel.
-In an all-vs-all comparison an alignment can join anything to anything, half the
-extents span the canvas, the index returns all of them, and each one costs a
-projection and a test. 12.5ms<!--m:synteny-pick-random.1-10k.warmPickMs--> fits
-inside a 16 ms frame but uses most of it, so the hover feels sluggish. The
-[measurement page](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SYNTENY_LOD.md#synteny-picking-measured)
-also records what is not worth trying against it.
+12.5ms<!--m:synteny-pick-random.1-10k.warmPickMs--> is most of a 16 ms frame, so
+the hover feels sluggish
+([SYNTENY_LOD.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SYNTENY_LOD.md#synteny-picking-measured)).
 
 ## The load clock
 
-Every JBrowse host downloads and evaluates a set of modules before it can
-register a plugin, and registration makes most of that unavoidable. Six pins
-added far more to that set, and all six are the same mistake at different
-scales: **a module that must be evaluated eagerly names a React component**,
-which pulls that component and everything it imports into the initial bundle.
+A page downloads and evaluates a set of modules before any plugin can register.
+Almost everything unneeded in that set got there the same way: **a module that
+loads at startup names a React component**, which brings in the component and
+all it imports.
 
-Measured on the build-your-own examples site, whose sparsest page is a measured
-div, one wiggle track and no JBrowse chrome:
+- Wrap each component in `lazy()` where you register it.
+- Name it nowhere else at startup. A plugin's `exports` object is the easy place
+  to do that by accident.
+- Pass `stateModel` as a function that imports the model.
+
+Undoing five cases of this on the build-your-own examples site, on a page with
+one wiggle track:
 
 <!-- BEGIN GENERATED MEASUREMENT eager-bundle-chunks -->
 
@@ -555,132 +433,69 @@ div, one wiggle track and no JBrowse chrome:
 
 <!-- END GENERATED MEASUREMENT eager-bundle-chunks -->
 
-The table measures the same page throughout, rendering the same thing; the sixth
-pin was measured on a different host and in different units.
 [EAGER_BUNDLE.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/EAGER_BUNDLE.md)
-names all six and how each was found. A `lazy()` at a registration site only
-holds if nothing else in an eagerly evaluated module names the same component,
-and a plugin `exports` object is the easiest place to name one by accident,
-because it is evaluated when the class is defined.
+has how to find them. A third-party plugin adds its whole bundle to this clock;
+[](/docs/developer_guides/plugin_load_cost) is about that.
 
-The accounting above stops at the host. A config that names a third-party plugin
-adds the whole of it to the same clock, because a plugin store bundle is one
-file: [](/docs/developer_guides/plugin_load_cost) is the author's side of this
-page.
-
-A static import of `@gmod/bgzf-filehandle` would repeat that mistake, so
-`sharedBgzfWorkerPool` reaches it through a dynamic import. The package inlines
-its worker bundle as base64, so a static import pins the blob into the initial
-bundle of every entry point that can reach the helper: 23.4 KB gzipped, against
-141 bytes plus a chunk fetched once a bgzip-backed track is opened.
-
-Round trips cost a cold load more than bytes do. jbrowse-web's `index.html`
-requests the config from an inline script, so the config downloads beside
-`main.js` instead of after it has run, and once the config names a plugin it
-fetches the plugin's bundle so the app can read which shared modules the plugin
-uses and download only those: the volvox demo, whose plugin uses none, went from
-1087 KB to 753 KB gzipped
+Round trips cost a cold load more than bytes do, so jbrowse-web requests the
+config, and the plugins the config names, while its own code is still loading.
+It then downloads only the shared modules those plugins use: the volvox demo
+went from 1087 KB to 753 KB gzipped
 ([ADR-274](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/architecture-decision-records/adr-274-a-plugin-page-publishes-only-the-keys-its-bundles-read.md)).
-A share link's session goes out to the share service from `main.js` once that
-config arrives, while the session loader is still building the config's plugins.
-[EAGER_BUNDLE.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/EAGER_BUNDLE.md)
-has the measurements and what was tried beside them.
 
 ## What the data provider controls
 
 Some of the largest wins are decisions about the files.
 
-- **Bgzip and index.** Everything above rests on range requests against a block
-  index. A plain `.vcf` or `.gff` is read whole.
+- **Bgzip and index.** A plain `.vcf` or `.gff` is read whole.
 - **Serve range requests, and expose the headers to CORS.** A host that answers
   `200` to a `Range` request turns every query into a whole-file download.
-- **Write the coarse copy of a synteny file** (`jbrowse make-pif` does by
-  default). Without it, the zoomed-out read loses the saving the table above
-  measures.
-- **Precompute a summary.** A BigWig has zoom levels; a pileup does not, and a
-  coverage view over deep alignments pays for that at every zoom.
-- **One chunked array beats one file per sample.** A signal track built from one
-  BigWig per sample is latency-bound: each file needs several reads to locate a
-  region before it can read it, and those reads wait on one another, so the cost
-  is a round trip times the number of files.
-  [Population CNV](/docs/tutorials/population_cnv) packs the same values into
-  one chunked array instead.
+- **Keep the coarse copy of a synteny file.** `jbrowse make-pif` writes it by
+  default.
+- **Precompute a summary.** A BigWig has zoom levels. A BAM does not, so
+  coverage over deep alignments is slow at every zoom.
+- **One chunked array beats one file per sample.** With a BigWig per sample,
+  each file needs several requests in a row before its data arrives.
+  [](/docs/tutorials/population_cnv) packs the same values into one chunked
+  array instead.
 
 ## What is still slow
 
-Each item below links the reference doc with its measurement, which is where the
-next attempt starts.
+- **Zooming and panning are bound by React re-render**, in the components that
+  read `bpPerPx` or `offsetPx` each frame.
+- **Every ~500 ms of a gesture, all open canvases repaint on one frame**,
+  because the window the statistics cover has moved.
+- **One track's parse uses one core**, since a track's queries all go to one
+  worker.
+- **Hovering an all-vs-all synteny view** is slow, as above.
+- **A dense whole-genome synteny view is bound by the number of alignments.**
+- **Small mismatches in a MAF** are all sent to the display. Dropping them would
+  be faster and lose detail, so JBrowse keeps them.
 
-- **Interaction is main-thread React re-render bound**, and the residual after
-  the ruler fix is the rest of the components that read `bpPerPx` / `offsetPx`
-  each frame. Closing it needs a React-render-level measurement, not a CPU flame
-  graph
-  ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)).
-- **The coarse blocks a view works against advance about every ~500 ms during a
-  gesture**, and each advance invalidates a per-track computed chain that
-  repaints every open canvas on one frame. The recompute is warranted, because a
-  new coarse window covers different data and the stats change. What is left is
-  staggering it or making the repaint cheaper
-  ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md);
-  the declined ideas rule out the suppression direction).
-- **One track's parse is single-threaded.** Worker assignment is sticky per
-  adapter. Sticky assignment makes the inflate pool worth having and also keeps
-  one track's parse on one worker.
-- **A hover over an all-vs-all comparison** costs what the picking table lists,
-  and the index cannot fix it
-  ([SYNTENY_LOD.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SYNTENY_LOD.md#synteny-picking-measured)).
-- **A dense whole-genome synteny view is bound by the number of alignments**,
-  and only a file that already contains binned alignments reaches the dominant
-  two-thirds of that cost
-  ([SYNTENY_LOD.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/SYNTENY_LOD.md)).
-- **Dropping small mismatches** would cut the MAF worker's largest remaining
-  emission. It trades fidelity for speed, so it is held back deliberately while
-  speedups that keep every mismatch remain
-  ([BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)).
-
-One of these is also an architectural limit: the sticky worker assignment has a
-retire condition, and
 [ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)
-lists it beside the GPU and scoping ceilings that
-[](/docs/developer_guides/memory) describes. The rest are measured costs of the
-current design, with no proposal yet to retire them.
-
-## Why not an existing engine, why not Rust
-
-We evaluated drawing through Pixi or deck.gl and rewriting the hot loops in
-Rust. [why not deck.gl, Pixi, Rust or wgpu](/docs/developer_guides/why_not_x)
-discusses each one, including the three places Rust already is.
+lists the limits that come from the design, and what would lift each one.
+[](/docs/developer_guides/why_not_x) covers deck.gl, Pixi and Rust.
 
 ## Reproducing a measurement
 
-Every number on this page names the fixture and the method in the reference doc
-it links to. Before adding one of your own, read
-[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md),
-which lists the mistakes that have produced fake numbers in this repo, each with
-the bogus figure it reported. The four that recur:
+[BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
+has the methods, and the mistakes that have given wrong numbers here. The ones
+that recur:
 
-- **Interleave the arms.** A change in machine state during the run otherwise
-  biases only the arm that ran second.
-- **Let the caches warm.** At three rounds the inflate pool measured 0.74x (the
-  pool apparently making things slower) and 1.46x at six.
-- **Node cannot measure anything that uses workers.** `getSharedWorkerPool()`
-  needs a global `Worker` and Blob URLs, so every vitest bench of it reports
-  parity forever.
-- **On a loaded machine, compare ratios.** Absolute figures taken while the box
-  is descheduling are not properties of the code.
-
-BENCHMARKING.md also has the patterns for taking a first measurement of the
-frame clock: what to instrument for a render or a scroll that feels slow,
-validated against a real jank report.
+- **Interleave the versions you compare.** A change in the machine's load
+  otherwise falls on whichever ran second.
+- **Let the caches warm.** The inflate pool measured 0.74x at three rounds and
+  1.46x at six.
+- **Measure workers in a browser.** Node has no global `Worker`, so the inflate
+  pool is always off there.
+- **On a loaded machine, compare ratios**, not times.
 
 [`measure_signal_latency.ts`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/measure_signal_latency.ts)
-measures the fetch clock for a panel of samples: it counts the requests, bytes
-and time to fill one window from every sample's bigWig, and from a Zarr store of
-the same panel ([](/docs/tutorials/population_cnv)).
+counts the requests, bytes and time to fill one window from every sample's
+BigWig, and from one Zarr store of the same samples.
 
-Each parser library has an equivalent of this page for the fetch half of the
-path. Each ends with a "what the consumer has to do" section, which is the other
-side of this one:
+Each parser library has a page like this one for its part of the fetch, ending
+in what the program calling it has to do:
 [`@gmod/bam`](https://github.com/GMOD/bam-js/blob/main/docs/optimizations.md),
 [`@gmod/tabix`](https://github.com/GMOD/tabix-js/blob/main/docs/optimizations.md),
 [`@gmod/cram`](https://github.com/GMOD/cram-js/blob/main/docs/optimizations.md),
