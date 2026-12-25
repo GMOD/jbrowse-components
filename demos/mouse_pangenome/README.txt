@@ -115,12 +115,20 @@ Files
                                             read both as a feature track and as
                                             the segments-per-bubble curve
 
-  mouse-mm39-minigraph.gapmarks.mm39.walks.gz (+ .idx)
+  mouse-mm39-minigraph.parted.mm39.walks.gz (+ .idx)
       the walk file the configs read since 2026-12-25, with the prefix
-      mouse-mm39-minigraph.gapmarks.mm39 as walksUri. It is made as the
-      .mm39.walks.gz file below is, from the same alignments, but knows where
-      the assemblies have gaps: gfa-to-tabix from-gaf --gaps stops a walk at a
-      run of N that an indel of 50 bp or more lies within 1 kb of, and
+      mouse-mm39-minigraph.parted.mm39 as walksUri. It is made as the
+      .gapmarks. file below is, from the same alignments and gaps, by
+      gfa-to-tabix 6.8.1, whose from-gaf leaves two alignments of a contig that
+      touch a base apart. So it states two things: a gap in an assembly, and a
+      break wherever one alignment of a contig ends and another starts, between
+      two that touch as well
+
+  mouse-mm39-minigraph.gapmarks.mm39.walks.gz (+ .idx)
+      the walk file the configs read for some hours on 2026-12-25. It is made
+      as the .mm39.walks.gz file below is, from the same alignments, but knows
+      where the assemblies have gaps: gfa-to-tabix from-gaf --gaps stops a walk
+      at a run of N that an indel of 50 bp or more lies within 1 kb of, and
       gfa-to-tabix 6.7.0 --walks --gaps marks the stop as a gap (nBp:i:), so a
       viewer doesn't draw the reference across it as deleted. A viewer from
       before 2026-12-25 ignores the mark and does

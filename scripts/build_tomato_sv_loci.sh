@@ -300,7 +300,7 @@ config = {
             'assemblyNames': ['GCF_036512215.1'],
             'adapter': {
                 'type': 'GfaTabixAdapter',
-                'walksUri': f'{graph}.MicroTom',
+                'walksUri': f'{graph}.parted.MicroTom',
                 'assemblyNameToPanSN': {'GCF_036512215.1': 'MicroTom#1'},
             },
         },

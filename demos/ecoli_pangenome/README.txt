@@ -21,7 +21,21 @@ config.json's minigraph track reads ecoli_minigraph.parted.K12.walks.gz
 sequences, written by scripts/build_ecoli_pangenome_graph.sh with gfa-to-tabix
 6.8.1. It states a break wherever one alignment of a strain ends and another
 starts. ecoli_minigraph.K12.walks.gz is the same by 6.2.0, where two that touch
-have no break between them.
+have no break between them. ecoli_minigraph.graph.bed.gz (+ .tbi) lists that
+graph's nodes and links by their place on K12.
+
+The pggb graph's tracks
+-----------------------
+
+  ecoli_pggb.K12.walks.gz (+ .idx)          each strain's route through the graph
+  ecoli_pggb.graph.bed.gz (+ .tbi)          its nodes and links by their place on
+                                            K12
+  ecoli_pggb.joined.fold50.graph.bed.gz (+ .tbi)
+                                            the graph with variants under 50 bp
+                                            folded, for zoomed-out views, by
+                                            gfa-to-tabix fold --below 50
+  ecoli_pggb.fold50.graph.bed.gz (+ .tbi)   the same by an earlier version, which
+                                            no track in config.json reads
 
 Files in cactus/
 ----------------
