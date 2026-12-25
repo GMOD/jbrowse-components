@@ -17,6 +17,9 @@ compare four more accessions to see which genome has it.
 
 <Figure caption="Chromosome 4 in Col-0 above and Ler below, SyRI regions colored by type. The crossed ribbon is the inversion." src="/img/syri/col_ler_chr4.png" />
 
+If you already have `syri.out` files, start at
+[Turn SyRI's output into a JBrowse config](#turn-syris-output-into-a-jbrowse-config).
+
 ## Prerequisites
 
 - [`minimap2`](https://github.com/lh3/minimap2) and `samtools`
@@ -214,7 +217,7 @@ The second track places each accession's regions on Col-0:
 
 1. In **Add → Linear synteny view**, choose **SyRI regions**, leave only Col-0
    and Ler ticked, and click **Launch**.
-2. Enter `Chr4:1-6,000,000` in both search boxes.
+2. Enter `Chr4:1-6,000,000` in both location boxes.
 3. Pick **syri** under **Color by value** on the palette button in the view
    header.
 
