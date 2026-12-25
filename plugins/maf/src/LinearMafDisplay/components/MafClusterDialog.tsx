@@ -19,7 +19,6 @@ const MafClusterDialog = observer(function MafClusterDialog({
   model: MafClusterSelf
   handleClose: () => void
 }) {
-  const sources = model.shownRows.map(s => s.name)
   return (
     <ClusterDialog
       model={model}
@@ -28,21 +27,8 @@ const MafClusterDialog = observer(function MafClusterDialog({
       }}
       title="Cluster rows by identity"
       description="This procedure will cluster the alignment rows by how much of the window each one aligns and matches at, using hierarchical clustering"
-      matrixLabel="identity matrix"
-      tsvFilename="identity.tsv"
       canRun={model.autoClusterReady}
-      matrixKey={sources.length ? ['identityMatrix', sources] : null}
       run={args => runMafClustering({ model, ...args })}
-      // The same rows the auto path clusters, or a pasted order indexes against
-      // a different row set.
-      fetchMatrix={({ rpcManager, sessionId, ...args }) =>
-        rpcManager.call(sessionId, 'LinearMafGetIdentityMatrix', {
-          sources,
-          adapterConfig: model.adapterConfig,
-          byteLimit: model.resolvedByteLimit(),
-          ...args,
-        })
-      }
     />
   )
 })

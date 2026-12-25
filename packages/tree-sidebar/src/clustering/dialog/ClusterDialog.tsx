@@ -1,36 +1,36 @@
-import { useState } from 'react'
-
-import { Dialog } from '@jbrowse/core/ui'
+import { Dialog, ErrorBanner, SubmitForm } from '@jbrowse/core/ui'
 import { Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-import ClusterModeSelector from '../ClusterModeSelector.tsx'
-import ClusterAutoTab from './ClusterAutoTab.tsx'
-import ClusterManualTab from './ClusterManualTab.tsx'
+import ClusterProgress from '../ClusterProgress.tsx'
+import { useClusterRun } from '../useClusterRun.ts'
+import ClusterAdvancedOptions from './ClusterAdvancedOptions.tsx'
+import { resolveClusterRunArgs } from './clusterRunArgs.ts'
 
 import type { ClusterDialogProps } from './types.ts'
 
 /**
- * The "Cluster rows by ..." dialog for every clusterable display. Two tabs (run
- * it in-app, or export an R script and paste the order back) over one
- * `ClusterDialogProps` describing what this display's matrix is. Either tab
- * lands its order through the display's `setRowOrder`.
+ * The "Cluster rows by ..." dialog for every clusterable display.
+ * `useClusterRun` owns the run's lifecycle; the display contributes `run` and
+ * `canRun`.
  */
-const ClusterDialog = observer(function ClusterDialog<
-  S extends { name: string },
->(props: ClusterDialogProps<S>) {
-  const { title, description, maxWidth, handleClose } = props
-  const [activeMode, setActiveMode] = useState('auto')
-  // One element, handed to whichever tab is up: the mode radios are the thing
-  // that switches the tabs, so both tabs render the identical header and the
-  // two spellings could only ever drift apart.
-  const header = (
-    <ClusterModeSelector value={activeMode} onChange={setActiveMode}>
-      {description ? (
-        <Typography style={{ marginBottom: 30 }}>{description}</Typography>
-      ) : null}
-    </ClusterModeSelector>
-  )
+const ClusterDialog = observer(function ClusterDialog({
+  model,
+  handleClose,
+  title,
+  description,
+  maxWidth,
+  canRun,
+  run: runClustering,
+  advancedOptions,
+}: ClusterDialogProps) {
+  const { status, loading, error, run, stop } = useClusterRun({
+    model,
+    onSuccess: () => {
+      handleClose()
+    },
+    run: handles => runClustering(resolveClusterRunArgs(model, handles)),
+  })
   return (
     <Dialog
       open
@@ -43,11 +43,33 @@ const ClusterDialog = observer(function ClusterDialog<
         }
       }}
     >
-      {activeMode === 'auto' ? (
-        <ClusterAutoTab {...props}>{header}</ClusterAutoTab>
-      ) : (
-        <ClusterManualTab {...props}>{header}</ClusterManualTab>
-      )}
+      <SubmitForm
+        submitText="Run clustering"
+        submitDisabled={loading || !canRun}
+        onSubmit={() => {
+          void run()
+        }}
+        onCancel={() => {
+          stop()
+          handleClose()
+        }}
+      >
+        {description ? (
+          <Typography style={{ marginBottom: 30 }}>{description}</Typography>
+        ) : null}
+        <ClusterAdvancedOptions>{advancedOptions}</ClusterAdvancedOptions>
+        <div>
+          {loading ? (
+            <ClusterProgress
+              status={status}
+              onStop={() => {
+                stop()
+              }}
+            />
+          ) : null}
+          {error ? <ErrorBanner error={error} /> : null}
+        </div>
+      </SubmitForm>
     </Dialog>
   )
 })

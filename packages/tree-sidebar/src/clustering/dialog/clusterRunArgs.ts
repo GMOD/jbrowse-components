@@ -40,7 +40,7 @@ export function clusterRunArgs(
 
 /**
  * The dialog's `ClusterRunArgs`, over the visible blocks. Thrown rather than
- * declined on an uninitialized view, so the tab reports it beside the button
+ * declined on an uninitialized view, so the dialog reports it beside the button
  * the way it reports an RPC failure.
  */
 export function resolveClusterRunArgs(

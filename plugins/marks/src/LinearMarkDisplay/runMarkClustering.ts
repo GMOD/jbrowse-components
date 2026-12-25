@@ -89,21 +89,6 @@ export async function markRowMatrixArgs(
   }
 }
 
-/** The dialog's fetch key: the run's inputs, never the model node. */
-export function rowMatrixKey(model: MarkClusterModel) {
-  const { shownRows, rowCompare } = model
-  return shownRows.length && rowCompare
-    ? ([
-        'markRowMatrix',
-        shownRows.map(row => row.name).join('\t'),
-        JSON.stringify(model.rpcProps()),
-        rowCompare.mark,
-        rowCompare.by,
-        hiddenEntriesOf(model.markColors[rowCompare.mark]).join('\t'),
-      ] as const)
-    : null
-}
-
 export async function runMarkClustering({
   model,
   regions,

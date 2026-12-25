@@ -2,17 +2,13 @@ import { useLocalStorage } from '@jbrowse/core/util/hooks'
 import { Button, Typography } from '@mui/material'
 import { observer } from 'mobx-react'
 
-// Both tabs share the one localStorage flag, so opening advanced options in one
-// leaves them open in the other.
 function useShowAdvanced() {
   return useLocalStorage('cluster-showAdvanced', false)
 }
 
 /**
- * The show/hide toggle and its contents. Renders nothing at all when there is
- * nothing to show, which is why the toggle lives here rather than in each tab:
- * the variants auto tab has no advanced controls, and a toggle there would
- * reveal an empty box.
+ * The show/hide toggle and its contents, or nothing for a display with no
+ * advanced controls.
  */
 const ClusterAdvancedOptions = observer(function ClusterAdvancedOptions({
   children,

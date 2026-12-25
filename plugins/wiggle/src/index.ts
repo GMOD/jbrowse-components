@@ -10,10 +10,7 @@ import MultiWiggleAdapterF from './MultiWiggleAdapter/index.ts'
 import MultiWiggleAddTrackWorkflowF from './MultiWiggleAddTrackWorkflow/index.ts'
 import QuantitativeTrackF from './QuantitativeTrack/index.ts'
 import RenderMultiWiggleDataRPCF from './RenderMultiWiggleDataRPC/index.ts'
-import {
-  MultiWiggleClusterScoreMatrix,
-  MultiWiggleGetScoreMatrix,
-} from './WiggleRPC/rpcMethods.ts'
+import { MultiWiggleClusterScoreMatrix } from './WiggleRPC/rpcMethods.ts'
 import registerRowsShorthand from './rowsShorthand.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
@@ -36,7 +33,6 @@ export default class WigglePlugin extends Plugin {
     registerScoreAxisWidget(pm)
     registerRowArrangementWidget(pm)
 
-    pm.addRpcMethod(() => new MultiWiggleGetScoreMatrix(pm))
     pm.addRpcMethod(() => new MultiWiggleClusterScoreMatrix(pm))
   }
 }

@@ -42,12 +42,9 @@ function bufferOf(node: unknown) {
  * and a Set carry payload the way an object's fields do.
  *
  * `Object.entries` yields `[]` for both, so a matrix keyed by sample name read
- * as an EMPTY payload to every walk in this file. That is the shape
- * `MultiWiggleGetScoreMatrix` and `MultiSampleVariantGetGenotypeMatrix` return,
- * and it failed in both directions at once: the wiggle matrix's hand-built list
- * is correct and `checkTransferList` reported every entry of it as "not in the
- * payload" — the exact wording {@link bufferPaths} exists to avoid — while the
- * variant matrix transfers nothing and no check could say so.
+ * as an EMPTY payload to every walk in this file. A correct
+ * transfer list was then reported entry by entry as "not in the payload", and
+ * a missing one could not be reported at all.
  *
  * A Map's key is worth printing (`rows.HG002` names the sample); a Set has no
  * name for its members, so they get their position.

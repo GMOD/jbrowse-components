@@ -8,7 +8,7 @@ import { render, screen } from '@testing-library/react'
 import MarkTooltip from './components/MarkTooltip.tsx'
 import { findMarkHit } from './findMarkHit.ts'
 import { listingNamesRows } from './rowTable.ts'
-import { markRowMatrixArgs, rowMatrixKey } from './runMarkClustering.ts'
+import { markRowMatrixArgs } from './runMarkClustering.ts'
 import {
   REGION,
   createTestEnvironment,
@@ -573,13 +573,11 @@ test('a hidden category leaves the matrix the rows cluster on', async () => {
   const hidden = async () =>
     (await markRowMatrixArgs(display, [REGION], new AbortController().signal))
       .hidden
-  const key = JSON.stringify(rowMatrixKey(display))
   expect(await hidden()).toEqual([])
 
   display.toggleCategory('tissue', ['liver'])
 
   expect(await hidden()).toEqual(['liver'])
-  expect(JSON.stringify(rowMatrixKey(display))).not.toBe(key)
 })
 
 test('a key too long to list offers no Categories submenu, even with a hide', () => {

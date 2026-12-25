@@ -129,7 +129,7 @@ selector included. Plugin authors meet these first:
 
 - **Connections**: `UCSCTrackHubConnection`, `JB2TrackHubConnection` and
   `JBrowse1Connection`.
-- **RPC methods**: the wiggle plugin's `MultiWiggleGetScoreMatrix` and
+- **RPC methods**: the wiggle plugin's `RenderMultiWiggleData` and
   `MultiWiggleClusterScoreMatrix`.
 - **Internet accounts**: three in `@jbrowse/plugin-authentication`, for an OAuth
   server, HTTP basic auth and a bearer token. A cloud drive's account extends

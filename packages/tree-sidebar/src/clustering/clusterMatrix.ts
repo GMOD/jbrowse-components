@@ -7,11 +7,8 @@ import { gpuDistanceMatrix } from './gpuDistanceMatrix.ts'
 import type { ClusterNode, ClusterProgress } from '@gmod/hclust'
 import type { RpcStatus, StatusCallback } from '@jbrowse/core/util'
 
-// One matrix row. Both halves of the clustering path read it and they read it
-// differently — hclust indexes it, the R-script and TSV serializers iterate it —
-// so the contract is the intersection rather than whichever half a caller
-// happened to be written against. `number[]` and every TypedArray satisfy both;
-// a bare generator does not, and it could not have been handed to hclust anyway.
+// One matrix row: hclust indexes it, `holdsValue` iterates it. `number[]` and
+// every TypedArray satisfy both.
 export type NumericRow = ArrayLike<number> & Iterable<number>
 
 // A Map, not a Record, because the row order IS the contract: `order` comes back

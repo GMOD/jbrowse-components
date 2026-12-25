@@ -226,8 +226,6 @@ with no tree of its own, such as one species' haplotypes.
 
 - It reads the region in view, which the submenu names, and only the rows shown.
 - **Reset row order** goes back to the original order and tree.
-- The dialog's manual tab exports the scores as a TSV with an R script, and
-  takes the order back.
 
 ## See also
 

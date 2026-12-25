@@ -14,11 +14,6 @@ import type { RpcStatus } from '@jbrowse/core/util'
  * a Stop button pushed to the far right so it never crowds the text, and a
  * determinate bar underneath.
  *
- * `onStop` is optional: the manual tab's fetch runs on `useFetch`, whose signal
- * is tied to the key and the mount, so the dialog's Cancel is its stop and a
- * second button would claim an affordance the hook doesn't expose. It still gets
- * the same label and bar.
- *
  * The bar holds at 0 rather than going indeterminate for the sub-second startup
  * before the first counts arrive. Every clustering phase reports counts, so a
  * sweep here says only "something is happening" during the one moment that is
@@ -30,13 +25,10 @@ import type { RpcStatus } from '@jbrowse/core/util'
  */
 const ClusterProgress = observer(function ClusterProgress({
   status,
-  label,
   onStop,
 }: {
   status?: RpcStatus
-  /** shown until the fetcher reports a phase of its own */
-  label?: string
-  onStop?: () => void
+  onStop: () => void
 }) {
   const fraction = statusFraction(status)
   return (
@@ -50,20 +42,13 @@ const ClusterProgress = observer(function ClusterProgress({
         }}
       >
         <span style={{ flex: 1 }}>
-          {progressLabel(statusMessageText(status), fraction) ||
-            label ||
-            'Loading...'}
+          {progressLabel(statusMessageText(status), fraction) || 'Loading...'}
         </span>
-        {onStop ? (
-          <Button variant="contained" color="primary" onClick={onStop}>
-            Stop
-          </Button>
-        ) : null}
+        <Button variant="contained" color="primary" onClick={onStop}>
+          Stop
+        </Button>
       </div>
-      <StatusProgressBar
-        label={label ?? 'Clustering'}
-        fraction={fraction ?? 0}
-      />
+      <StatusProgressBar label="Clustering" fraction={fraction ?? 0} />
     </div>
   )
 })

@@ -70,10 +70,6 @@ function toAxisSpace(row: Float32Array, scale: MatrixScale) {
   }
 }
 
-// Payload plus call context rather than an `RpcExecuteArgs<'Key'>`, because
-// this body serves two registry entries — `MultiWiggleGetScoreMatrix` reads the
-// matrix out and `MultiWiggleClusterScoreMatrix` clusters it — so there is no
-// single key to name. Every helper that IS one method's body names its key.
 export async function getScoreMatrix({
   pluginManager,
   args,
@@ -152,7 +148,7 @@ export async function getScoreMatrix({
     // NaN where no feature covers a column: a file with no record there said
     // nothing, and reading that as 0 put a bedMethyl sample missing coverage
     // beside the unmethylated ones. The clustering run imputes the column's
-    // mean, and the R script and TSV write NA.
+    // mean.
     columnMeans(sums, counts, 0, row, Number.NaN)
     if (scale) {
       toAxisSpace(row, scale)

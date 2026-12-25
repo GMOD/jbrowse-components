@@ -3,7 +3,7 @@ import {
   clusterProvenanceFromRegions,
 } from '@jbrowse/tree-sidebar'
 
-import { genotypeMatrixArgs } from './genotypeMatrixKey.ts'
+import { genotypeMatrixArgs } from './genotypeMatrixArgs.ts'
 
 import type { ReducedModel } from './clusterModelTypes.ts'
 import type { Region, RpcStatus } from '@jbrowse/core/util'

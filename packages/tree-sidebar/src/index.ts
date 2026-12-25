@@ -46,10 +46,7 @@ export {
   sortRowsAtColumn,
 } from './rows/rowSort.ts'
 export type { LoadedRegionSpan } from './rows/rowSort.ts'
-export {
-  clusteredCladeLayout,
-  parseClusterOrder,
-} from './clustering/applyClusterRun.ts'
+export { clusteredCladeLayout } from './clustering/applyClusterRun.ts'
 export { computeClusterHierarchy, treeDescribesRows } from './tree/hierarchy.ts'
 export { keptRows } from './rows/narrowRows.ts'
 export { narrowRows } from './rows/narrowRows.ts'
@@ -75,13 +72,7 @@ export { leafNames, renameNewickLeaves } from './tree/newick.ts'
 export { splitTreeHint } from './sidebar/treeHints.ts'
 export type { SidebarHint } from './sidebar/treeHints.ts'
 export type { ClusterRunModel } from './clustering/applyClusterRun.ts'
-export {
-  generateClusterRScript,
-  matrixToTsv,
-} from './clustering/clusterRScript.ts'
 export { MIN_CLUSTER_ROWS, clusterMatrix } from './clustering/clusterMatrix.ts'
-// `ClusterMatrix` is part of the dialog's public shape (`fetchMatrix` returns
-// one), so it has to be nameable by the plugins that implement it.
 export type { ClusterMatrix, NumericRow } from './clustering/clusterMatrix.ts'
 export type { RpcMethodCaller } from './clustering/rpcMethodCaller.ts'
 export { TreeSidebarMixin, orderOver } from './TreeSidebarMixin.ts'

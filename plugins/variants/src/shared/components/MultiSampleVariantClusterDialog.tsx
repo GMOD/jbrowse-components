@@ -1,7 +1,6 @@
 import { ClusterDialog } from '@jbrowse/tree-sidebar'
 import { observer } from 'mobx-react'
 
-import { genotypeMatrixArgs, genotypeMatrixKey } from '../genotypeMatrixKey.ts'
 import { runGenotypeClustering } from '../runGenotypeClustering.ts'
 
 import type { ReducedModel } from '../clusterModelTypes.ts'
@@ -23,8 +22,6 @@ const MultiSampleVariantClusterDialog = observer(
         handleClose={handleClose}
         title="Cluster rows by genotype"
         description="This procedure will cluster the visible genotype data using hierarchical clustering"
-        matrixLabel="genotype matrix"
-        tsvFilename="genotypes.tsv"
         // The same pair of gates the auto path uses (`autoClusterReady`), not
         // just "are there sources". In
         // phased mode the haplotype matrix needs `samplePloidy`, which arrives
@@ -36,17 +33,7 @@ const MultiSampleVariantClusterDialog = observer(
         // the display is showing "region too large" — this RPC fetches its own
         // regions, so it happily succeeds there.
         canRun={model.clusteringReady && model.hasClusterableRows}
-        matrixKey={genotypeMatrixKey(model)}
         run={args => runGenotypeClustering({ model, ...args })}
-        // Same rows the auto path clusters — the ones on screen. Both paths have
-        // to agree, or the order pasted back would be indexed against a different
-        // sample set than "Run clustering" would have produced.
-        fetchMatrix={({ rpcManager, sessionId, regions, ...args }) =>
-          rpcManager.call(sessionId, 'MultiSampleVariantGetGenotypeMatrix', {
-            ...genotypeMatrixArgs(model, regions),
-            ...args,
-          })
-        }
       />
     )
   },

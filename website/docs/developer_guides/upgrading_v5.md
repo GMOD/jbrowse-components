@@ -272,7 +272,7 @@ register.
 | `WiggleGetGlobalQuantitativeStats`, `WiggleGetMultiRegionQuantitativeStats` | `RenderMultiWiggleData` returns the score arrays of each region, and the display computes the domain from them |
 | `MultiWiggleGetSources` | `RenderMultiWiggleData`, whose payload lists the sources of each region |
 | `MultiVariantGetSources` | `MultiSampleVariantGetSources` |
-| `MultiVariantGetGenotypeMatrix` | `MultiSampleVariantGetGenotypeMatrix` |
+| `MultiVariantGetGenotypeMatrix`, `MultiWiggleGetScoreMatrix` | none; both fed the cluster dialog's R script, which is gone |
 | `MultiVariantClusterGenotypeMatrix` | `MultiSampleVariantClusterGenotypeMatrix` |
 | `MultiVariantGetFeatureDetails` | `MultiSampleVariantGetCellData` |
 | `MultiVariantGetSimplifiedFeatures`, `PileupGetVisibleModifications` | none |

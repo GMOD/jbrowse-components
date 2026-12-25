@@ -1,4 +1,3 @@
-import type { ClusterMatrix } from '../clusterMatrix.ts'
 import type { Region, RpcCaller, RpcStatus } from '@jbrowse/core/util'
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 import type { DialogProps } from '@mui/material'
@@ -18,28 +17,14 @@ export interface ClusterRunArgs {
 }
 
 /**
- * The display a dialog clusters: an R order pasted back indexes
- * `shownRows` and lands through `setRowOrder`, as a run's does.
+ * Everything a display has to say about clustering its rows. The dialog and the
+ * run's progress and cancel are `ClusterDialog`'s.
  */
-export interface ClusterDialogModel<
-  S extends { name: string },
-> extends IStateTreeNode {
-  shownRows: S[]
-  arrangedRows: S[]
-  setRowOrder: (rows: S[]) => void
-}
-
-/**
- * Everything a display has to say about clustering its rows. The dialog itself —
- * the auto/manual mode switch, the run/progress/stop lifecycle, the R script and
- * TSV downloads, the paste box, the linkage picker — is the same for every
- * clusterable display and lives in `ClusterDialog`.
- */
-export interface ClusterDialogProps<S extends { name: string }> {
-  model: ClusterDialogModel<S>
+export interface ClusterDialogProps {
+  model: IStateTreeNode
   handleClose: () => void
   title: string
-  /** intro line above the auto/manual radios */
+  /** intro line */
   description?: string
   maxWidth?: DialogProps['maxWidth']
 
@@ -52,26 +37,6 @@ export interface ClusterDialogProps<S extends { name: string }> {
    */
   run: (args: ClusterRunArgs) => Promise<void>
 
-  /** e.g. "genotype matrix" — names it in the loading message */
-  matrixLabel: string
-  /** e.g. "genotypes.tsv" */
-  tsvFilename: string
-  /**
-   * Extra fetch-key pieces for the exported matrix, beyond the view region and
-   * zoom the dialog adds itself. Null suppresses the fetch (nothing to export
-   * yet).
-   */
-  matrixKey: readonly unknown[] | null
-  /**
-   * The exported matrix, given the same resolved args as `run`: this is the
-   * *same* work the auto tab does, differing only in the clustering step.
-   * Declared here rather than left to the caller because `useFetch`'s trailing
-   * handles are positional, so a zero-parameter fetcher is assignable and
-   * simply never sees them — which is how both plugins lost cancel and progress
-   * on this tab while complying with the interface.
-   */
-  fetchMatrix: (args: ClusterRunArgs) => Promise<ClusterMatrix>
-
-  /** display-specific controls, shown under "advanced options" in both tabs */
+  /** display-specific controls, shown under "advanced options" */
   advancedOptions?: React.ReactNode
 }

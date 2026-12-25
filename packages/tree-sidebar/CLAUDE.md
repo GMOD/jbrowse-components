@@ -3,8 +3,8 @@
 - Build a `ClusterMatrix` in row order and keep it a `Map` through the RPC. A
   plain object hoists integer-like keys, so the returned indices name the wrong
   rows; `Object.keys` on a `Map` compiles and returns nothing.
-- hclust rejects non-finite input, so the app imputes and the R script imputes
-  the same way. Change both. A wiggle column with no coverage is NaN, not 0.
+- hclust rejects non-finite input, so the run imputes first. A wiggle column
+  with no coverage is NaN, not 0.
 - A truncated WebGPU dispatch raises no error and leaves zeros, so
   `distanceSpotCheck.ts` stays. Check the kernel on fractional input
   (`probe-gpu-distance-matrix.ts --fractional`): integer dosages match f64
@@ -33,8 +33,7 @@
   redefined getter silently. It sizes its plot from `rowsLeadHeight`, and an
   export places each y through `exportedY`.
 - Gate the gutter on `treeIsShowing`, not `rowTree`; a stale tree is not drawn.
-- hclust's `toNewick` quotes names, so do not escape here too. `quoteRName` is
-  the R side's own.
+- hclust's `toNewick` quotes names, so do not escape here too.
 - Mark rows in runs (`rowRuns`); a rect per row blends twice at each boundary.
 - Paint over rows through `TrackOverlayPortal`. A display sits in
   `contain: strict`, so no `z-index` escapes the view's masks. The picking box

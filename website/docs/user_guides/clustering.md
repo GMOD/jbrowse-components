@@ -48,20 +48,14 @@ genotype here**. Rows are ordered by their allele at that variant, then by how
 far they agree outward, so the shared block is a solid rectangle that breaks up
 where recombination ends it.
 
-## Auto and manual modes
+## Running a clustering
 
-Every display opens the same dialog, with two modes:
+Every display opens the same dialog. **Run clustering** runs hierarchical
+clustering with average linkage (UPGMA) on your own computer, over the rows and
+window on screen, then reorders the rows and draws the dendrogram.
 
-- **Run in-app clustering** runs hierarchical clustering (hclust, compiled to
-  WebAssembly) in a worker. It is the usual choice, and the one that draws a
-  dendrogram.
-- **Download R script** is for clustering outside JBrowse. It exports the
-  matrix, either as an R script that runs `hclust` and prints the row order, or
-  as a plain TSV for any other tool. Paste the order back into the dialog and
-  click **Apply clustering**. The rows reorder, with no dendrogram.
-
-Both cluster the same rows, by default with average linkage (UPGMA), so they
-give the same groups. The R script also offers single and complete linkage.
+To use an order or a tree from another program, put it in the display's
+[`rows` setting](#encoding-a-clustering-result-in-a-session-url).
 
 The multi-row feature display clusters on what colors its blocks, binned across
 the window:
