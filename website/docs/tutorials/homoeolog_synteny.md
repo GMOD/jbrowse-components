@@ -16,6 +16,10 @@ itself, with each pair of copies colored by its divergence.
 
 <Figure caption="Oat against itself over chromosome groups 4, 5 and 7, each gene pair colored by silent-site divergence (dS). Pairs between A and D are darker than pairs with C." src="/img/homoeolog_synteny/oat_ds.png" links="Open this view=homoeolog_synteny/oat_ds" />
 
+The steps start from one genome's FASTA and GFF3. If you already have a list of
+duplicated gene pairs and the coding sequences, start at
+[Measure dN and dS on each pair](#dn-and-ds).
+
 ## Prerequisites
 
 - A running JBrowse instance (the [web quickstart](/docs/quickstart_web) or the
