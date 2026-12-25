@@ -83,6 +83,33 @@ describe('laneLinksFetchSpecsOf', () => {
   })
 })
 
+test('the synteny file is keyed once however many lanes read it', () => {
+  const readsOf = (lanes: readonly string[]) => {
+    let reads = 0
+    const adapterConfig = {
+      get type() {
+        reads += 1
+        return 'PAFAdapter'
+      },
+    }
+    const over = new Map(lanes.map(lane => [lane, windowOn(lane)]))
+    laneGroupsFetchSpecsOf(adapterConfig, lanes, over, 'fine')
+    laneLinksFetchSpecsOf({
+      adapterConfig,
+      pairs: lanePairsOf(lanes, 'anchor'),
+      windows: over,
+      rowFrames: new Map(),
+      anchor: 'anchor',
+      onAnchor: false,
+      lodTier: 'fine',
+      nearViewport: () => true,
+    })
+    return reads
+  }
+  const many = Array.from({ length: 50 }, (_, i) => `lane${i}`)
+  expect(readsOf(many)).toBe(readsOf(many.slice(0, 2)))
+})
+
 describe('lanePairsOf', () => {
   test('pairs each two adjacent mate lanes by the upper one’s stack row', () => {
     expect(lanePairsOf(['anchor', 'a', 'b'], 'anchor')).toEqual([

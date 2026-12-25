@@ -291,13 +291,13 @@ export function laneGenesFetchSpecsOf({
   return specs
 }
 
-/** what one read of the synteny track's own file answers for */
+/** what one read of the synteny track's own file, by its key, answers for */
 function syntenyReadKey(
-  adapterConfig: Record<string, unknown>,
+  adapterKey: string,
   regions: readonly FetchRegion[],
   lodTier: LodTier,
 ) {
-  return `${adapterConfigCacheKey(adapterConfig)}@${regions.map(regionKey).join(',')}|${lodTier}`
+  return `${adapterKey}@${regions.map(regionKey).join(',')}|${lodTier}`
 }
 
 export function laneGroupsFetchSpecsOf(
@@ -306,13 +306,14 @@ export function laneGroupsFetchSpecsOf(
   windows: ReadonlyMap<string, Pick<LaneWindow, 'regions'>>,
   lodTier: LodTier,
 ) {
+  const adapterKey = adapterConfigCacheKey(adapterConfig)
   return lanes.flatMap(lane => {
     const regions = windows.get(lane)?.regions
     return regions
       ? [
           {
             lane,
-            key: syntenyReadKey(adapterConfig, regions, lodTier),
+            key: syntenyReadKey(adapterKey, regions, lodTier),
             assemblyName: laneGenome(lane),
             regions,
             lodTier,
@@ -356,13 +357,14 @@ export function laneLinksFetchSpecsOf({
     const upperWindow = windows.get(upper)
     return upperWindow && windows.get(lower) ? upperWindow.regions : []
   }
+  const adapterKey = adapterConfigCacheKey(adapterConfig)
   const specs: LaneLinksFetchSpec[] = []
   for (const { upper, lower, key, row } of pairs) {
     const regions = nearViewport(row, row + 1) ? pairRegions(upper, lower) : []
     if (regions.length > 0) {
       specs.push({
         lane: key,
-        key: syntenyReadKey(adapterConfig, regions, lodTier),
+        key: syntenyReadKey(adapterKey, regions, lodTier),
         assemblyName: upper,
         lowerAssembly: lower,
         regions,
