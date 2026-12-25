@@ -158,12 +158,17 @@ launch and opens sessions through it (ADR-308,
 - **`http://` and another spelling of the host each need an entry**, since
   `from` is compared as text.
 - **A mistake is saved into every session opened under it**, and correcting the
-  entry does not bring those back. Open a session with it before deploying.
+  entry does not bring those back. Before deploying, run `movedFiles.test.ts` and
+  ask for a few of the new addresses.
 - **Keep every entry.** A session last opened years ago still names the old
   address. When a file moves again, point its old entry at the newest address,
-  since each address is moved once.
-- **List a host only once it is dead for everyone.** The new address must hold
-  everything the old one did: UCSC's bucket lacks files hgdownload has.
+  since each address is moved once. The exception is a file that returns to its
+  old host: drop the old entry, or the two swap it at every opening.
+- **List a host only once it is dead for everyone**, then list whatever survives,
+  one entry per file if need be. hgdownload to UCSC's bucket is not a move while
+  hgdownload answers: the bucket lacks some of its files.
+- **Another kind of entry needs its own key beside `moved`.** v5.0.0 applies any
+  entry with a `from` and a `to`, whatever else it holds.
 - **Never change the url or the shape**: v5.0.0 reads them for good.
 
 ## Demo data

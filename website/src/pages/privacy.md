@@ -40,6 +40,11 @@ jbrowse-desktop also asks GitHub for the newest release so it can offer an
 update. That request reaches GitHub, which handles it under the
 [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
+Each time it starts, jbrowse-desktop also reads a list on jbrowse.org of data
+files that have moved, so that your saved sessions can still open them. The
+request says nothing about your files or sessions. Our web host logs its
+address, time and browser, and deletes the log after 400 days.
+
 When you sign in to Google Drive or Dropbox to open a file kept there, which
 JBrowse 4 and earlier offer, the provider gives JBrowse an access token that
 stays in your browser. JBrowse sends it only to that provider, uses it only to

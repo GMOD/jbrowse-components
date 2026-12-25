@@ -1,5 +1,6 @@
 // Compares the checked-in demos/<name>/config.json against what is actually
-// live at jbrowse.org/demos/<name>/config.json.
+// live at jbrowse.org/demos/<name>/config.json, and moved-files.json, whose
+// absence JBrowse Desktop does not report.
 //
 // The repo copy exists because these configs used to live only in S3, hand-edited
 // through `aws s3 cp` from whatever scratch file the editing session happened to
@@ -39,8 +40,8 @@ const demosDir = path.join(repoRoot, 'demos')
 const demos = fs
   .readdirSync(demosDir, { withFileTypes: true })
   .filter(d => d.isDirectory())
-  .map(d => d.name)
-  .filter(name => fs.existsSync(path.join(demosDir, name, 'config.json')))
+  .map(d => `${d.name}/config.json`)
+  .filter(name => fs.existsSync(path.join(demosDir, name)))
   .sort()
 
 // Named tracks/assemblies are what a reader actually loses when a config is
@@ -61,9 +62,9 @@ function missing(a: Set<string>, b: Set<string>) {
 }
 
 let drifted = 0
-for (const name of demos) {
-  const file = path.join(demosDir, name, 'config.json')
-  const url = `https://jbrowse.org/demos/${name}/config.json`
+for (const name of [...demos, 'moved-files.json']) {
+  const file = path.join(demosDir, name)
+  const url = `https://jbrowse.org/demos/${name}`
   const res = await fetch(url)
   if (!res.ok) {
     console.log(`✗ ${name}: HTTP ${res.status} fetching ${url}`)

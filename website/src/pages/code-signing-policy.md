@@ -50,7 +50,8 @@ checkbox that turns the reporting off for the install. JBrowse reads your data
 files directly; they never pass through a JBrowse server.
 
 JBrowse Desktop is an [Electron](https://www.electronjs.org/) app, and reaches
-the network in three places: the usage report the privacy policy describes, the
+the network in four places: the usage report the privacy policy describes, the
 update check against this repository's GitHub releases (covered by the
 [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)),
-and the data files you open.
+a list on jbrowse.org of data files that have moved, and the data files you
+open.
