@@ -18,7 +18,10 @@ beforeEach(() => {
 })
 
 const PromptingAccount = InternetAccount.actions(() => ({
-  getTokenFromUser(resolve: (token: string) => void) {
+  getTokenFromUser(
+    resolve: (token: string) => void,
+    _reject: (error: Error) => void,
+  ) {
     events.push('prompt')
     setTimeout(() => {
       events.push('answer')
@@ -54,11 +57,11 @@ const ApolloLikeAccount = PromptingAccount.volatile(() => ({
       const stored = self.retrieveToken()
       self.ownPromise ??= stored
         ? Promise.resolve(stored)
-        : new Promise(resolve => {
+        : new Promise((resolve, reject) => {
             self.getTokenFromUser(token => {
               self.storeToken(token)
               resolve(token)
-            })
+            }, reject)
           })
       return self.ownPromise
     },
