@@ -3685,6 +3685,17 @@ export function stateModelFactory(
           ? unelectedLanesOf(self.laneStack, self.geneLabelPx)
           : []
       },
+      /**
+       * #getter
+       * the unelected lanes whose ticks the scrolled window shows
+       */
+      get shownUnelectedLanes() {
+        const { scrollTop, height } = self
+        return this.unelectedLanes.filter(
+          ({ top, markPx }) =>
+            top + markPx > scrollTop && top < scrollTop + height,
+        )
+      },
     }))
     .views(self => ({
       /**
@@ -3694,7 +3705,7 @@ export function stateModelFactory(
       unelectedHitAt(x: number, y: number): HoverTarget | undefined {
         const oy = y + self.scrollTop
         const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
-        for (const lane of self.unelectedLanes) {
+        for (const lane of self.shownUnelectedLanes) {
           const hit = unelectedMatchAt(
             lane,
             unelectedStrip(lane, self.canvasWidthPx, self.viewMap),

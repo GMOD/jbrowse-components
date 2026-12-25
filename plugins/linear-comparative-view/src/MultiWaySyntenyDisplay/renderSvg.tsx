@@ -124,17 +124,19 @@ function MultiWaySvgBody({
             </SvgHaloText>
           </>
         ) : null}
-        {unelectedMarkPaths(model.unelectedLanes, canvasWidth, viewMap).map(
-          ({ assemblyName, top, d }) => (
-            <path
-              key={`unelected-${assemblyName}`}
-              data-testid="multiway-unelected-marks"
-              transform={`translate(0 ${top})`}
-              fill={offscreenMateColors(halo).markColor}
-              d={d}
-            />
-          ),
-        )}
+        {unelectedMarkPaths(
+          model.shownUnelectedLanes,
+          canvasWidth,
+          viewMap,
+        ).map(({ assemblyName, top, d }) => (
+          <path
+            key={`unelected-${assemblyName}`}
+            data-testid="multiway-unelected-marks"
+            transform={`translate(0 ${top})`}
+            fill={offscreenMateColors(halo).markColor}
+            d={d}
+          />
+        ))}
         {[
           ...(model.noLanesNote ? [model.noLanesNote] : []),
           ...model.unheldGutters.map(({ y, labels }) => ({

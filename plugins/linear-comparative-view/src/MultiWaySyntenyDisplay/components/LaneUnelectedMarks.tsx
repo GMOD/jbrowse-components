@@ -17,7 +17,7 @@ const UnelectedMarksCanvas = observer(function UnelectedMarksCanvas({
   lanes,
 }: {
   model: MultiWaySyntenyDisplayModel
-  lanes: MultiWaySyntenyDisplayModel['unelectedLanes']
+  lanes: MultiWaySyntenyDisplayModel['shownUnelectedLanes']
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const { canvasWidthPx: width, height, scrollTop, viewMap } = model
@@ -64,7 +64,7 @@ const LaneUnelectedMarks = observer(function LaneUnelectedMarks({
 }: {
   model: MultiWaySyntenyDisplayModel
 }) {
-  const lanes = model.unelectedLanes
+  const lanes = model.shownUnelectedLanes
   return lanes.length > 0 ? (
     <UnelectedMarksCanvas model={model} lanes={lanes} />
   ) : null

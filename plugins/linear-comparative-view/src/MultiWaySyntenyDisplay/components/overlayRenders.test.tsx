@@ -9,6 +9,7 @@ import { LaneGene } from '../geneGlyph.ts'
 import { createDisplayWithSession, heldSpecs } from '../testEnv.ts'
 import LaneGeneLabels from './LaneGeneLabels.tsx'
 import LaneHeaders from './LaneHeaders.tsx'
+import LaneUnelectedMarks from './LaneUnelectedMarks.tsx'
 
 import type * as LaneHeaderModule from '../laneHeader.ts'
 import type { MultiWaySyntenyDisplayModel } from '../model.ts'
@@ -344,4 +345,66 @@ test('a stack with no lanes kept counts the lanes past its capacity in a notice 
     setConf(display, ['rows', 'kept'], laneNames)
   })
   expect(screen.queryByTestId('multiway-more-lanes')).toBeNull()
+})
+
+test('a frame draws the unmatched-gene ticks of the lanes on screen alone, wherever the stack is scrolled', async () => {
+  const display = await stackWithGenes()
+  display.setFeatures([
+    ...anchorFeatures(),
+    ...laneNames.map(
+      lane =>
+        new SimpleFeature({
+          uniqueId: `${lane}-elsewhere`,
+          name: 'elsewhere',
+          refName: 'ctgA',
+          start: 620,
+          end: 690,
+          strand: 1,
+          mate: { assemblyName: lane, refName: 'ctgZ', start: 100, end: 170 },
+        }),
+    ),
+  ])
+  await until(() => display.unelectedLanes.every(l => l.matches.keys.length))
+  expect(display.unelectedLanes).toHaveLength(LANES)
+
+  let tops: number[] = []
+  let top = 0
+  const ctx = {
+    setTransform() {},
+    clearRect() {
+      tops = []
+    },
+    save() {},
+    restore() {},
+    translate(_x: number, y: number) {
+      top = y
+    },
+    beginPath() {},
+    rect() {
+      tops.push(top)
+    },
+    fill() {},
+  }
+  const getContext = jest
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockImplementation(
+      (() => ctx) as unknown as HTMLCanvasElement['getContext'],
+    )
+  render(<LaneUnelectedMarks model={display} />)
+  const expectOnScreen = () => {
+    const { height, scrollTop } = display
+    expect(tops).toEqual(
+      display.unelectedLanes
+        .filter(l => l.top + l.markPx > scrollTop && l.top < scrollTop + height)
+        .map(l => l.top - scrollTop),
+    )
+    expect(tops.length).toBeGreaterThan(0)
+    expect(tops.length).toBeLessThan(LANES)
+  }
+  expectOnScreen()
+  act(() => {
+    display.setScrollTop(display.scrollContentHeight - display.height)
+  })
+  expectOnScreen()
+  getContext.mockRestore()
 })
