@@ -832,7 +832,18 @@ function geneTables(
       )
       const fill = colors.fill(d.gene, d.cluster)
       const row = genes.lane.length
-      hitsByRow[i]!.push({ x1: left, x2: right, feature, fill })
+      hitsByRow[i]!.push({
+        x1: left,
+        x2: right,
+        lane: lane.label,
+        feature,
+        locus: {
+          refName: feature.get('refName'),
+          start: feature.get('start'),
+          end: feature.get('end'),
+        },
+        fill,
+      })
       genes.lane.push(i)
       genes.region.push(regionOn(lane, left, right))
       genes.name.push(

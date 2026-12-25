@@ -43,7 +43,9 @@ const hit = (
   css: string,
   name?: string,
   key?: string,
+  { lane = 'grape', refName = 'ctgA', start = 0 } = {},
 ): GlyphHit => ({
+  lane,
   x1,
   x2,
   y1: 0,
@@ -51,12 +53,12 @@ const hit = (
   feature: new SimpleFeature({
     uniqueId,
     name,
-    refName: 'ctgA',
+    refName: 'anchorCtg',
     start: 0,
     end: 1,
   }),
   label: name ?? uniqueId,
-  locus: { refName: 'ctgA', start: 0, end: 1, name: name ?? uniqueId },
+  locus: { refName, start, end: start + 1, name: name ?? uniqueId },
   fill: { css, packed: cssColorToABGR(css), key },
 })
 
@@ -79,6 +81,37 @@ test('a second name on a color already keyed is dropped', () => {
       [0, 800],
     ),
   ).toEqual([{ value: 'atpA', label: 'atpA', color: '#f00' }])
+})
+
+test('two colors on one name are told apart by the lane each is on, and in one lane by the locus too', () => {
+  const labels = (hits: GlyphHit[]) =>
+    laneColorKey(hits, [0, 800]).map(e => [e.label, e.color])
+  const [peach, cacao] = [{ lane: 'peach' }, { lane: 'cacao' }]
+  expect(
+    labels([
+      hit('a', 100, 200, '#f00', 'TP53', undefined, peach),
+      hit('b', 110, 210, '#00f', 'TP53', undefined, cacao),
+      hit('c', 300, 400, '#0f0', 'WRAP53', undefined, cacao),
+      hit('d', 310, 410, '#f00', 'WRAP53', undefined, peach),
+      hit('e', 500, 600, '#ff0', 'EFNB3', undefined, cacao),
+    ]),
+  ).toEqual([
+    ['TP53 (peach)', '#f00'],
+    ['TP53 (cacao)', '#00f'],
+    ['WRAP53 (cacao)', '#0f0'],
+    ['EFNB3', '#ff0'],
+  ])
+  expect(
+    labels([
+      hit('a', 100, 200, '#f00', 'trnA', undefined, peach),
+      hit('b', 300, 400, '#00f', 'trnA', undefined, { ...peach, start: 1999 }),
+      hit('c', 500, 600, '#0f0', 'trnA', undefined, cacao),
+    ]),
+  ).toEqual([
+    ['trnA (peach ctgA:1)', '#f00'],
+    ['trnA (peach ctgA:2,000)', '#00f'],
+    ['trnA (cacao)', '#0f0'],
+  ])
 })
 
 test('an unnamed feature names no color', () => {
@@ -506,6 +539,7 @@ test('a jexl color names a gene that carries only an ID by its ID', () => {
           x2: 10,
           y1: 0,
           y2: 10,
+          lane: 'grape',
           feature: gene,
           label: 'GSTT2B',
           fill: { css: '#f00', packed: cssColorToABGR('#f00') },

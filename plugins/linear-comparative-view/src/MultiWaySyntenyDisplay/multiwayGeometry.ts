@@ -1751,6 +1751,7 @@ export function buildLaneCells({
         x2,
         y1: row.top,
         y2: row.top + row.height,
+        lane: lane.label,
         feature,
         groupKey: cluster,
         get label() {
@@ -1790,6 +1791,7 @@ export function buildLaneCells({
       x2,
       y1: y,
       y2: y + glyphHeight,
+      lane: lane.label,
       feature,
       groupKey: key,
       get label() {
