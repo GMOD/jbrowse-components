@@ -6,26 +6,23 @@ description:
   anywidget, with two-way sync between Python and the view
 ---
 
-[`jbrowse-anywidget`](https://github.com/GMOD/jbrowse-anywidget) renders a
-JBrowse 2 linear genome view as an [anywidget](https://anywidget.dev), drawn on
-the GPU. One bundle runs in Jupyter, JupyterLab, VS Code, marimo, and Google
-Colab, with two-way sync of the visible region between Python and the view: set
-`view.location` to navigate, read it back to get where the user panned.
+[`jbrowse-anywidget`](https://github.com/GMOD/jbrowse-anywidget) shows a JBrowse
+2 genome view in a Python notebook: Jupyter, JupyterLab, VS Code, marimo or
+Google Colab.
 
-`LinearGenomeView` covers the common case. `JBrowseApp` drives the full app from
-a `views` list, so a notebook can also hold a linear synteny view or a dotplot.
-Each entry is a view as a config's `defaultSession.views` writes it. See the E.
-coli example below.
+- **`LinearGenomeView`** is one linear genome view. `view.update(location=...)`
+  navigates, and `view.location` is where the user has panned to.
+- **`JBrowseApp`** is the full app, drawn from a `views` list, so it also opens
+  a linear synteny view or a dotplot. Each entry is a view as a config's
+  `defaultSession.views` writes it, as in the _E. coli_
+  [example](#example-notebooks).
 
-`jbrowse-anywidget` replaces the older Dash-based `jbrowse-jupyter` +
-`dash_jbrowse` stack with a prebuilt ESM bundle loaded by anywidget, so there is
-no Dash server to run and no component-generation step.
-
-Install from GitHub for now (below). A PyPI release is planned, after which
-`pip install jbrowse-anywidget` will work directly. The example notebooks each
-open in Colab with one click.
+It replaces the older `jbrowse-jupyter` and `dash_jbrowse` packages, and needs
+no Dash server.
 
 ## Install
+
+The package is on GitHub until its first PyPI release:
 
 ```bash
 pip install "jbrowse-anywidget @ git+https://github.com/GMOD/jbrowse-anywidget"
@@ -42,9 +39,9 @@ output.enable_custom_widget_manager()
 
 A widget's keyword arguments are the JBrowse
 [embedding options](/docs/embedded_components) as JSON, passed through
-unchanged: assemblies, tracks and sessions are the same
+unchanged. Assemblies, tracks and sessions are the same
 [config objects](/docs/config_guide) JBrowse uses everywhere, so every track
-type, adapter and option works with no Python wrapper to keep in sync.
+type, adapter and option works.
 
 ```python
 from jbrowse_anywidget import LinearGenomeView, features_track
@@ -68,12 +65,15 @@ view.location   # read back the current region after panning
 view.update(tracks=[*view.options["tracks"], features_track(df, name="peaks")])
 ```
 
-`assembly` also takes a hosted genome by name (`"hg38"`, `"mm39"`, or a GenArk
-`GCA_...`), which brings refName aliases, cytobands and gene-name search from
-[genomes.jbrowse.org](https://genomes.jbrowse.org), so your own tracks line up
-even when they name chromosomes differently (`chr17` vs `17`). `update` merges
-keys into the options, and `features_track` turns an in-memory DataFrame into a
-track with no file written.
+- **`features_track`** turns a DataFrame into a track, with no file written.
+- **`update`** changes the options you name and keeps the rest.
+- **`view.add_local_file(path)`** sends a file from your computer to the view,
+  with an index beside it. Give a track the name it returns in place of a URL.
+- **`assembly`** also takes a hosted genome by name: `"hg38"`, `"mm39"` or a
+  GenArk `GCA_...`. It comes from
+  [genomes.jbrowse.org](https://genomes.jbrowse.org) with cytobands, gene-name
+  search and refName aliases, so your tracks line up even when they say `17` for
+  `chr17`.
 
 ## Example notebooks
 
@@ -96,12 +96,10 @@ Each opens in Colab and runs top-to-bottom.
 | [Large signal](https://colab.research.google.com/github/GMOD/jbrowse-anywidget/blob/main/examples/13_large_wiggle.ipynb)                              | Three routes for a quantitative track, the data type that gets big fastest                        |
 | [Lasso cells on a UMAP](https://colab.research.google.com/github/GMOD/jbrowse-anywidget/blob/main/examples/14_scatac_umap.ipynb)                      | Lassoed 5k PBMC scATAC cells pooled into one track at _MS4A1_, recomputed on every selection      |
 
-Notebooks 05–07 are the core loop: **run an analysis in Python, load the result
-onto the genome**, using the tools scientists already reach for (pysam,
-bioframe, scipy/statsmodels) on real data. Notebooks 09–10 close the loop the
-other way: a widget control or a pan in the view drives Python to **recompute
-and repaint** live. Notebooks 12–13 are where a result outgrows that loop, since
-`features_track` holds every row in the widget's own state.
+To see a result you computed in Python, start with _Read depth from a BAM_. For
+a view that makes Python recompute as you pan, see _Region-reactive_. For a
+result too big for `features_track`, which holds every row in the notebook, see
+_Large results_.
 
 ## See also
 
