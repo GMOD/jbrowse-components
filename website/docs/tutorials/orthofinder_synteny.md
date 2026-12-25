@@ -15,7 +15,7 @@ share ancestry, even between genomes too different to align as DNA. Here, a wild
 ancestor of bread wheat shows the pieces of chromosomes 5 and 7 that moved onto
 wheat's 4A.
 
-<Figure caption="Aegilops tauschii over bread wheat, each link colored by its tauschii chromosome. Each chromosome fans down to its A, B and D copies, and two diagonals run to 4A." src="/img/orthofinder_synteny/wheat.png" />
+<Figure caption="Aegilops tauschii over bread wheat, each ribbon colored by its tauschii chromosome. Each chromosome fans down to its A, B and D copies, and two diagonals run to 4A." src="/img/orthofinder_synteny/wheat.png" />
 
 ## Prerequisites
 
@@ -187,10 +187,10 @@ the FASTA itself. Load one assembly per genome, under the name the track uses:
    `tauschii` and `wheat`, and click **Launch**.
 2. Type `1A 1B 1D 2A 2B 2D 3A 3B 3D 4A 4B 4D 5A 5B 5D 6A 6B 6D 7A 7B 7D` into
    the wheat row's location box, which leaves out the unplaced sequence.
-3. Pick **Query sequence** from the palette button to color each link by its
+3. Pick **Query sequence** from the palette button to color each ribbon by its
    tauschii chromosome.
 
-This session has those settings, with fainter, straight links:
+This session has those settings, with fainter, straight ribbons:
 
 ```json session config=https://jbrowse.org/demos/orthofinder_wheat/config.json
 {
@@ -222,7 +222,7 @@ pairs with three wheat chromosomes, one in each subgenome.
 
 ## Zoom to the segments that moved onto 4A
 
-Three bands break the pattern:
+Three bundles of ribbons break the pattern:
 
 - from tauschii 5 to wheat 4A
 - from tauschii 7 to wheat 4A
@@ -238,7 +238,7 @@ the short arm of 7B ([Devos et al. 1995](https://doi.org/10.1007/BF00220890)).
 ## Chain the pairs into collinear blocks {#collinear-blocks}
 
 An orthogroup is an unordered list, so when two genomes each have several copies
-of a gene, some links join the wrong two. Durum and bread wheat both have an A
+of a gene, some ribbons join the wrong two. Durum and bread wheat both have an A
 and a B copy:
 
 1. In a second **Add → Linear synteny view**, tick `durum` and `wheat` and
