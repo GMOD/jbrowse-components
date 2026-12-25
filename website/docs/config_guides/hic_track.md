@@ -4,9 +4,8 @@ description: Contact matrix track config using the HicAdapter
 guide_category: Track types
 ---
 
-A `HicTrack` with a `HicAdapter` needs only the `.hic` file location. Loop and
-interaction calls (BEDPE) are a separate `VariantTrack` drawn as link marks on a
-`LinearMarkDisplay`.
+A `HicTrack` needs only the location of a `.hic` file. Loop and interaction
+calls (BEDPE) go in [a separate track](#loops-and-interactions-as-arcs).
 
 ```json addtrack
 {
@@ -20,9 +19,6 @@ interaction calls (BEDPE) are a separate `VariantTrack` drawn as link marks on a
   }
 }
 ```
-
-`HicAdapter` takes the `.hic` file through the `uri` shorthand; the longhand
-slot is `hicLocation` ([](/docs/config/hicadapter)).
 
 <Figure src="/img/hic_track.png" caption="The track above, a triangle of contacts under the gene track, each cell a bin pair."/>
 
@@ -97,16 +93,14 @@ GM12878:
 
 <Figure src="/img/hic/observed_control.png" caption="K562 over GM12878 at the BCR and ABL1 loci. The block between the two regions is the translocation K562 carries."/>
 
-K562 carries many copies of this region, and `SCALE` divides that out, so the
-translocation stands out. With `NONE`, raw counts, the amplified stretches of
-chr9 and chr22 turn red too.
-
-Where a ratio over near-empty bins speckles the triangle, step
-[`data.resolution`](/docs/config/hicdata/#slot-resolution) coarser. A
-[`filter`](/docs/config/linearhicdisplay/#slot-filter) also leaves out cells
-with low counts, but each floor takes a side: one on `control` drops the
-contacts only this map has, the translocation included, and one on `observed`
-drops those it lost.
+- **Normalization**: K562 has many copies of this region, and `SCALE` divides
+  that out, so the translocation stands out. With `NONE`, raw counts, the
+  amplified stretches of chr9 and chr22 turn red too
+- **Speckles** come from a ratio over near-empty bins. Step
+  [`data.resolution`](/docs/config/hicdata/#slot-resolution) coarser
+- **A [`filter`](/docs/config/linearhicdisplay/#slot-filter)** also leaves out
+  cells with low counts, but a floor on `control` drops the contacts only this
+  map has, the translocation included, and one on `observed` drops those it lost
 
 The track menu's **Compare with** builds this kind of track from two tracks
 already loaded
@@ -180,10 +174,9 @@ axis, here the _MYC_ promoter with and without cohesin:
 ## Loops and interactions as arcs
 
 BEDPE loop calls load as a `VariantTrack` with a
-[mark display](/docs/config_guides/mark_display) drawing one `link` per call: a
-`mate` step reads each record's other end, `x2` names the fields holding it,
-`strokeWidth` is the stroke in pixels and `color` the stroke color. A `filter`
-step keeps the high-scoring calls, drawn here in dark red as thin arcs:
+[mark display](/docs/config_guides/mark_display#links) drawing one `link` per
+call. The `mate` step reads each record's other end, and the `filter` keeps the
+high-scoring calls:
 
 ```json addtrack
 {
@@ -201,7 +194,7 @@ step keeps the high-scoring calls, drawn here in dark red as thin arcs:
           "encoding": { "color": { "value": "#8b1a1a" }, "strokeWidth": 1 },
           "transform": [
             { "type": "mate" },
-            { "type": "filter", "expr": "jexl:get(feature,'score')>=500" }
+            { "type": "filter", "expr": "jexl:feature.score >= 500" }
           ]
         }
       ]
@@ -212,20 +205,14 @@ step keeps the high-scoring calls, drawn here in dark red as thin arcs:
 
 <Figure src="/img/config_guides/hic_loops_arcs.png" caption="GM12878 loop calls over EBF1 as link marks. The top track draws every call, and the one below keeps the calls with the most contacts."/>
 
-A `strokeWidth` bound to a field strokes each loop by its score instead, through
-a linear or log scale into a range of pixels:
-[](/docs/config_guides/mark_display) §"Links".
+`strokeWidth` can also [follow a field](/docs/config_guides/mark_display#links),
+such as each loop's score.
 
 ## Compartments and subcompartments
 
 The compartment eigenvector is a BigWig, drawn as a
 [quantitative track](/docs/config_guides/quantitative_track) in two colors
-around zero. Pin
-[`encoding.y.scale.domainMin`](/docs/config/yscale/#slot-domainmin) and
-[`domainMax`](/docs/config/yscale/#slot-domainmax) when two of these tracks are
-read against each other, so neither autoscales to that track's extremes; the
-[user guide](/docs/user_guides/hic_track#compartments-and-subcompartments)
-covers the sign check that goes with it:
+around zero. Pinning the axis lets two of these tracks be compared:
 
 ```json addtrack
 {
@@ -240,6 +227,9 @@ covers the sign check that goes with it:
 ```
 
 <Figure src="/img/hic/compartment_switch.png" caption="GM12878 and K562 eigenvector tracks on one pinned scale. At the EBF1 band they take opposite signs."/>
+
+Which sign is the active compartment is arbitrary per file, so check it first
+([how](/docs/user_guides/hic_track#compartments-and-subcompartments)).
 
 Subcompartments are a BED whose color column holds the class color. ENCODE's
 copies are not tabix-indexed, so the plain
@@ -278,10 +268,9 @@ and neither failure it prevents raises an error:
 - **The file's last three columns are not BED12's block fields**, so the
   positional layout takes the cluster count for a `blockCount` and grows every
   feature a row of nonexistent subfeatures
-- **Column nine named `itemRgb`** paints each class in a separate color. The
-  file's header spells it `itemRGB`, which JBrowse does not look for, and a
-  second comment line follows the column line, so the parser takes that last
-  line as the definition and finds no tab-separated fields in it
+- **Column nine named `itemRgb`** paints each class in its color. The file's
+  header spells it `itemRGB`, which JBrowse does not look for, and a comment
+  line after the header keeps JBrowse from reading the header at all
 
 <Figure src="/img/config_guides/hic_subcompartments.png" caption="GM12878 and K562 subcompartment calls along one chromosome arm. Each feature is painted from its BED row's itemRgb and labeled with its class."/>
 
