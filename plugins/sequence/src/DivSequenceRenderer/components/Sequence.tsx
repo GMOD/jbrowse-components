@@ -1,6 +1,8 @@
 import { bpSpanPx } from '@jbrowse/core/util'
 import { useTheme } from '@mui/material'
 
+import { escapeAttr } from './escapeAttr.ts'
+
 import type { Feature, Region } from '@jbrowse/core/util'
 
 export default function Sequence({
@@ -41,13 +43,13 @@ export default function Sequence({
     const fill = color ? color.main : '#aaa'
     const stroke = render ? '#555' : 'none'
 
-    svg += `<rect x="${x}" y="${y}" width="${w}" height="${height}" fill="${fill}" stroke="${stroke}"/>`
+    svg += `<rect x="${x}" y="${y}" width="${w}" height="${height}" fill="${escapeAttr(fill)}" stroke="${stroke}"/>`
 
     if (render) {
       const textFill = color
         ? theme.palette.getContrastText(color.main)
         : 'black'
-      svg += `<text x="${x + w / 2}" y="${y + height / 2}" dominant-baseline="middle" text-anchor="middle" font-size="${height - 2}" fill="${textFill}">${letter}</text>`
+      svg += `<text x="${x + w / 2}" y="${y + height / 2}" dominant-baseline="middle" text-anchor="middle" font-size="${height - 2}" fill="${escapeAttr(textFill)}">${letter}</text>`
     }
   }
 

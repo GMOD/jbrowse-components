@@ -1,6 +1,8 @@
 import { defaultStarts, defaultStops, revcom } from '@jbrowse/core/util'
 import { useTheme } from '@mui/material'
 
+import { escapeAttr } from './escapeAttr.ts'
+
 import type { Frame, Region } from '@jbrowse/core/util'
 
 export default function Translation({
@@ -58,7 +60,7 @@ export default function Translation({
     ? theme.palette.framesCDS.at(frame)?.main
     : theme.palette.frames.at(frame)?.main
 
-  let svg = `<rect x="0" y="${y}" width="${width}" height="${height}" fill="${defaultFill}"/>`
+  let svg = `<rect x="0" y="${y}" width="${width}" height="${height}" fill="${escapeAttr(defaultFill)}"/>`
 
   for (let i = 0, l = translated.length; i < l; i++) {
     const element = translated[i]!
@@ -77,7 +79,7 @@ export default function Translation({
         ? codonWidth
         : codonWidth + 0.7 /* small fudge factor when zoomed out*/
       const stroke = renderLetter ? '#555' : 'none'
-      svg += `<rect x="${x}" y="${y}" width="${rectWidth}" height="${height}" stroke="${stroke}" fill="${codonFill || 'none'}"/>`
+      svg += `<rect x="${x}" y="${y}" width="${rectWidth}" height="${height}" stroke="${stroke}" fill="${escapeAttr(codonFill || 'none')}"/>`
 
       if (renderLetter) {
         svg += `<text x="${x + codonWidth / 2}" font-size="${height - 2}" y="${y + height / 2}" dominant-baseline="middle" text-anchor="middle">${letter}</text>`
