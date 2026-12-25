@@ -297,6 +297,21 @@ function featureColorInputs(
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/featureColorInputs.ts)
 
+### filterMenuItem
+
+The Filter row of a view with `SyntenyFilterMixin`: sliders for the `filter`'s
+lower bounds on `length` and `identity`.
+
+```ts
+import { filterMenuItem } from '@jbrowse/synteny-core'
+
+function filterMenuItem(
+  model: FilterRowModel & { attributeRanges: Record<string, unknown> },
+): MenuItem
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/settingsMenuItems.ts)
+
 ### identityFadeMenuItem
 
 The Identity fade toggle of a view with `SyntenyViewMixin`: `opacity` read from
@@ -423,35 +438,6 @@ function liftSyntenyViewSettings(snap: Snap | undefined): Snap | undefined
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/liftSyntenyViewSettings.ts)
-
-### minIdentityMenuItem
-
-The Min identity row of a view with `SyntenyFilterMixin`: the `filter`'s lower
-bound on `identity`. A filter on identity drops an alignment that reports none,
-so the row is disabled while no loaded alignment reports one.
-
-```ts
-import { minIdentityMenuItem } from '@jbrowse/synteny-core'
-
-function minIdentityMenuItem(
-  model: FilterRowModel & { attributeRanges: Record<string, unknown> },
-): MenuItem
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/settingsMenuItems.ts)
-
-### minLengthMenuItem
-
-The Min length row of a view with `SyntenyFilterMixin`: the `filter`'s lower
-bound on `length`.
-
-```ts
-import { minLengthMenuItem } from '@jbrowse/synteny-core'
-
-function minLengthMenuItem(model: FilterRowModel): MenuItem
-```
-
-[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/synteny-core/src/settingsMenuItems.ts)
 
 ### nameColorCss
 

@@ -156,6 +156,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | Member | Description |
 | --- | --- |
 | <span id="method-getfeature">**getFeature**</span><br><code>(index: number) =&gt; FeatPos &#124; undefined</code> | The parent feature under an INSTANCE index, which the pick engine and the hover and click state hold; `getFeatureAtIndex` takes a feature index |
+| <span id="method-getstretch">**getStretch**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(index, within?) =&gt; SyntenyBlockSide[] &#124; …</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(index: number, within?: SyntenyPickWithin) =&gt; SyntenyBlockSide[] &#124; undefined</code></pre></dialog></span> | Both sides of the stretch of matches under an INSTANCE index, or undefined where the feature is drawn as one block or the pointer was on an indel. The hover names it and a click centers on it. |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>8 inherited methods from one model</summary>
