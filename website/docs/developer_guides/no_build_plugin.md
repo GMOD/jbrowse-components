@@ -6,40 +6,36 @@ description:
 guide_category: Getting started
 ---
 
-A no-build plugin is a single hand-edited `.js` file next to your `config.json`,
-referenced from the `plugins` array with `esmLoc`. It needs no bundler and no
-npm install, which makes it the right shape for
-[jexl config callbacks or similar modifications](/docs/config_guides/customizing_feature_colors/)
-— at the cost of no JSX, no TypeScript, and no dependencies beyond what JBrowse
-re-exports.
+A no-build plugin is one hand-edited `.js` file beside your `config.json`. It
+needs no bundler and no npm install, so it suits a
+[jexl function for a config callback](/docs/config_guides/customizing_feature_colors/)
+or a small change to the app. It has no JSX, no TypeScript and no dependencies
+beyond what JBrowse shares with plugins. For those, start from a
+[plugin template](/docs/developer_guides/simple_plugin).
 
-A "regular" plugin uses the
-[plugin template](https://github.com/GMOD/jbrowse-plugin-template) and bundles
-dependencies with `rollup`. The only prerequisite here is a running JBrowse 2
-instance to load the file into (see
-[any of our quickstart guides](/docs/quickstart_web)).
+## Load a plugin file
 
-## Adding a jexl callback
+You need a JBrowse Web instance, such as the one the
+[quickstart](/docs/quickstart_web) builds. <!-- wiki-title-ok -->
 
-Register a custom jexl function from your plugin's `install()`, to simplify
-config callbacks:
-
-<!-- include: test_data/no_build_plugin/esmplugin.js#jexl -->
+1. Save this as `myplugin.js`, in the same folder as `config.json`:
 
 ```js
-// a jexl function usable from any config callback, e.g.
-// "jexl:customColor(feature)" as a track's color1
-pluginManager.jexl.addFunction('customColor', feature => {
-  if (feature.get('type') === 'exon') {
-    return 'red'
-  } else if (feature.get('type') === 'CDS') {
-    return 'green'
+export default class MyPlugin {
+  name = 'MyPlugin'
+
+  install(pluginManager) {
+    // register jexl functions, widgets and other elements here
   }
-  return 'goldenrod'
-})
+
+  configure(pluginManager) {
+    // add menu items here
+  }
+}
 ```
 
-Put `myplugin.js` alongside your config file and reference it in `config.json`:
+2. Name it in the `plugins` array of `config.json`. `esmLoc` resolves against
+   the config file:
 
 ```json
 {
@@ -55,9 +51,49 @@ Put `myplugin.js` alongside your config file and reference it in `config.json`:
 }
 ```
 
+3. Reload JBrowse, and again after each edit.
+
+## Adding a jexl callback
+
+This goes in `install()`:
+
+<!-- include: test_data/no_build_plugin/esmplugin.js#jexl -->
+
+```js
+// a jexl function usable from any config callback, e.g.
+// "jexl:customColor(feature)" as a track's encoding.color.value
+pluginManager.jexl.addFunction('customColor', feature => {
+  if (feature.get('type') === 'exon') {
+    return 'red'
+  } else if (feature.get('type') === 'CDS') {
+    return 'green'
+  }
+  return 'goldenrod'
+})
+```
+
+A track then calls it by name:
+
+```json
+{
+  "type": "FeatureTrack",
+  "trackId": "my_genes",
+  "name": "Genes",
+  "assemblyNames": ["hg19"],
+  "adapter": {
+    "type": "Gff3TabixAdapter",
+    "uri": "https://yourhost/genes.gff.gz"
+  },
+  "displayDefaults": {
+    "encoding": { "color": { "value": "jexl:customColor(feature)" } }
+  }
+}
+```
+
 ## Adding a global menu item
 
-The plugin's `configure` method adds a menu item:
+This goes in `configure()`. It opens the widget that the
+[complete example](#complete-example) registers:
 
 <!-- include: test_data/no_build_plugin/esmplugin.js#configure -->
 
@@ -80,18 +116,19 @@ configure(pluginManager) {
 }
 ```
 
+<Figure caption="JBrowse with the no-build plugin's top-level menu item, and the widget it opens." src="/img/no_build_final.png"/>
+
 ## Importing with jbrequire
 
-With no build step, reach the shared libraries JBrowse re-exports (React, MobX,
-MST, MUI, `@jbrowse/core` APIs) through `jbrequire` — e.g.
-`const { types } = pluginManager.jbrequire('@jbrowse/mobx-state-tree')`. The
-complete example below uses it five times. See
-[](/docs/developer_guides/imports_and_reexports) and the
-[canonical list](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/ReExports/list.ts).
+`pluginManager.jbrequire` returns a library JBrowse shares with plugins: React,
+MobX, MobX-state-tree, Material UI and the `@jbrowse/core` APIs. For example,
+`const { types } = pluginManager.jbrequire('@jbrowse/mobx-state-tree')`.
+[](/docs/developer_guides/imports_and_reexports) says what is available.
 
 ## Complete example
 
-`esmplugin.js`
+This file registers the jexl function, the widget and the menu item. Without
+JSX, it builds its elements with `React.createElement`:
 
 <!-- include: test_data/no_build_plugin/esmplugin.js#plugin -->
 
@@ -102,7 +139,7 @@ export default class MyPlugin {
 
   install(pluginManager) {
     // a jexl function usable from any config callback, e.g.
-    // "jexl:customColor(feature)" as a track's color1
+    // "jexl:customColor(feature)" as a track's encoding.color.value
     pluginManager.jexl.addFunction('customColor', feature => {
       if (feature.get('type') === 'exon') {
         return 'red'
@@ -175,47 +212,10 @@ export default class MyPlugin {
 }
 ```
 
-Reference it from your config with `esmLoc`:
+## Plugins in embedded React components
 
-```json
-{
-  "plugins": [
-    {
-      "name": "MyPlugin",
-      "esmLoc": {
-        "uri": "esmplugin.js"
-      }
-    }
-  ],
-  "tracks": []
-}
-```
-
-## The finished plugin
-
-With the "Citation" plugin above in your config, the session looks like this:
-
-<Figure caption="JBrowse with the no-build plugin's top-level menu item, and the widget it opens." src="/img/no_build_final.png"/>
-
-## Note: JSX syntax
-
-React without JSX is more verbose since JSX needs a build step. If your plugin
-has dependencies or you prefer TypeScript, use the
-[plugin template](https://github.com/GMOD/jbrowse-plugin-template), which
-includes a bundler and type checking.
-
-## Note: UMD vs ESM module syntax
-
-Plugins here are ESM modules (a plain exported class), supported by all modern
-browsers. For legacy browsers you can use UMD modules instead, which define a
-global variable instead of exporting a class.
-
-## Note: Plugins in embedded React components
-
-The steps here target jbrowse-web, which loads plugins via `config.json`.
-Embedded components (`@jbrowse/react-app2` or
-`@jbrowse/react-linear-genome-view2`) have no config.json, so they take the
-class directly — declared in the same file, and passed in `plugins`:
+`@jbrowse/react-app2` and `@jbrowse/react-linear-genome-view2` have no
+`config.json`. Declare the class in your own code and pass it in `plugins`:
 
 <!-- include: products/jbrowse-react-app/examples-site/src/examples/InlinePlugin.tsx#usePlugin -->
 
@@ -240,9 +240,9 @@ export default function InlinePlugin() {
 ```
 
 `createViewState({ config, plugins: [MyPlugin] })` takes the same array. To
-fetch a published plugin at runtime instead, `loadPlugins` returns records to
-pass through unchanged — see
-[With external plugin](https://jbrowse.org/storybook/app/external-plugin/).
+fetch a published plugin at runtime, pass on the records `loadPlugins` returns,
+as [With external plugin](https://jbrowse.org/storybook/app/external-plugin/)
+does.
 
 ## See also
 

@@ -16,7 +16,7 @@ export default class MyPlugin {
   install(pluginManager) {
     // #region jexl
     // a jexl function usable from any config callback, e.g.
-    // "jexl:customColor(feature)" as a track's color1
+    // "jexl:customColor(feature)" as a track's encoding.color.value
     pluginManager.jexl.addFunction('customColor', feature => {
       if (feature.get('type') === 'exon') {
         return 'red'
