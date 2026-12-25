@@ -1,16 +1,16 @@
 ---
 id: httpbasicinternetaccount
 title: HTTPBasicInternetAccount
-description: "Internet account that authenticates requests with an HTTP Basic username/password the user enters through a dialog, optionally validated with a HEAD request."
+description: "Internet account that authenticates requests with an HTTP Basic username/password the user enters through a dialog. See TokenEntryInternetAccount for the shared behavior."
 sidebar_label: Internet Account -> HTTPBasicInternetAccount
 ---
 
 Auto-generated from the @jbrowse/mobx-state-tree model in the source. See the [developer guide](/docs/developer_guide/) for concepts. Provided by the `authentication` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/authentication/src/HTTPBasicModel/model.tsx).
 
 Internet account that authenticates requests with an HTTP Basic
-username/password the user enters through a dialog, optionally validated with
-a HEAD request. See [TokenEntryInternetAccount](../tokenentryinternetaccount)
-for the shared behavior.
+username/password the user enters through a dialog. See
+[TokenEntryInternetAccount](../tokenentryinternetaccount) for the shared
+behavior.
 
 The configuration slots for this model are documented on its [config schema page](../../config/httpbasicinternetaccount).
 

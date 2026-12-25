@@ -1,15 +1,14 @@
 ---
 id: externaltokeninternetaccount
 title: ExternalTokenInternetAccount
-description: "Internet account that authenticates requests with a user-supplied external token, prompting for the token via a dialog and optionally validating it with a HEAD request."
+description: "Internet account that authenticates requests with a user-supplied external token, prompting for the token via a dialog. See TokenEntryInternetAccount for the shared behavior."
 sidebar_label: Internet Account -> ExternalTokenInternetAccount
 ---
 
 Auto-generated from the @jbrowse/mobx-state-tree model in the source. See the [developer guide](/docs/developer_guide/) for concepts. Provided by the `authentication` plugin. [View source](https://github.com/GMOD/jbrowse-components/blob/main/plugins/authentication/src/ExternalTokenModel/model.tsx).
 
 Internet account that authenticates requests with a user-supplied external
-token, prompting for the token via a dialog and optionally validating it with
-a HEAD request. See
+token, prompting for the token via a dialog. See
 [TokenEntryInternetAccount](../tokenentryinternetaccount) for the shared
 behavior.
 
