@@ -194,8 +194,8 @@ export interface RowSortSpec {
 //
 // Shared rather than per display because the flag, the gate and the clear are
 // the same three lines whichever value the rows are being ordered by; `sortRows`
-// is what differs (the multi-row feature display ranks by an attribute it reads
-// in the worker, multi-wiggle by the score at the column).
+// is what differs (a MAF ranks by the base at the column, multi-wiggle by the
+// score there).
 export function setupRowSortAutorun(
   self: IStateTreeNode & {
     sortRowsBy?: RowSortSpec
