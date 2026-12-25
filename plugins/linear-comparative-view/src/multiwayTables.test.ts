@@ -371,3 +371,65 @@ test('a header that reads lanes against the anchor only when asked exports each 
     fetches.mockRestore()
   }
 })
+
+// a mate genome holding two copies of the window, on m1 and m2
+function twoGenomes(
+  display: Parameters<typeof multiwayTables>[1]['display'] = {},
+  assemblyNames = ['mate', 'anchor'],
+) {
+  const paf = path.join(mkdtempSync(path.join(tmpdir(), 'two-')), 'two.paf')
+  writeFileSync(
+    paf,
+    [
+      'm1\t100000\t0\t20000\t+\tchr1\t1000000\t0\t20000\t20000\t20000\t60\tcg:Z:20000M',
+      'm2\t100000\t0\t12000\t+\tchr1\t1000000\t2000\t14000\t12000\t12000\t60\tcg:Z:12000M',
+      '',
+    ].join('\n'),
+  )
+  return {
+    adapterConfig: {
+      type: 'PAFAdapter',
+      assemblyNames,
+      pafLocation: {
+        uri: pathToFileURL(paf).href,
+        locationType: 'UriLocation',
+      },
+    },
+    anchor: {
+      assemblyName: 'anchor',
+      regions: [{ refName: 'chr1', start: 0, end: 20_000 }],
+      width: 800,
+    },
+    display,
+  }
+}
+
+test('a span naming the one mate genome exports that genome as one lane, its blocks on it', async () => {
+  const copies = await multiwayTables(engine([]), twoGenomes())
+  expect(copies.lanes.assembly).toEqual(['anchor', '{mate}m1', '{mate}m2'])
+  const spanned = await multiwayTables(
+    engine([]),
+    twoGenomes({ rows: { spans: { mate: 'm1:5,001-9,000' } } }),
+  )
+  expect(spanned.lanes.assembly).toEqual(['anchor', 'mate'])
+  expect(spanned.lanes.chrom).toEqual(['chr1', 'm1'])
+  expect(spanned.blocks.lane).toContain(1)
+})
+
+test('the one mate a track lists exports its copies, whatever other lanes its source declares', async () => {
+  const pluginManager = engine(['headerLanes'])
+  const Adapter = await pluginManager
+    .getAdapterType('PAFAdapter')
+    .getAdapterClass()
+  const header = jest
+    .spyOn(Adapter.prototype, 'getHeader')
+    .mockImplementation(async () => ({
+      lanes: [{ name: 'mate' }, { name: 'other' }],
+    }))
+  try {
+    const { lanes } = await multiwayTables(pluginManager, twoGenomes())
+    expect(lanes.assembly).toEqual(['anchor', '{mate}m1', '{mate}m2'])
+  } finally {
+    header.mockRestore()
+  }
+})

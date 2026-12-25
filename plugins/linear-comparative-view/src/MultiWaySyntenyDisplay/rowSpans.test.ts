@@ -90,7 +90,7 @@ async function spannedDisplay({
   sort?: string[]
 } & Pick<
   NonNullable<Parameters<typeof createDisplayWithSession>[0]>,
-  'syntenyAdapter' | 'assemblyAliases'
+  'syntenyAdapter' | 'assemblyAliases' | 'laneField'
 > = {}) {
   const { display } = createDisplayWithSession({
     trackAssemblyNames,
@@ -827,4 +827,28 @@ test('no stripe runs past a row with a span, where lanes without one alternate',
   // the paper alone, then the paper and the second lane's stripe
   expect(rects(await spannedDisplay())).toBe(1)
   expect(rects(await spannedDisplay({ spans: {} }))).toBe(2)
+})
+
+test('under auto, a span naming the one mate genome of a track draws that genome as one row, its records on it', async () => {
+  const display = await spannedDisplay({
+    laneField: 'auto',
+    trackAssemblyNames: [A, B],
+    spans: { [A]: SPANS[A], [B]: SPANS[B] },
+    sort: [],
+  })
+  expect(display.laneOrder).toEqual([A, B])
+  expect(laneOf(display, B).placements.size).toBe(2)
+  expect(laneOf(display, B).frame).toMatchObject({ refName: 'ctgB' })
+})
+
+test('under auto, a span naming a copy lane leaves the copies as lanes', async () => {
+  const copy = `{${B}}ctgB`
+  const display = await spannedDisplay({
+    laneField: 'auto',
+    trackAssemblyNames: [A, B],
+    spans: { [A]: SPANS[A], [copy]: SPANS[B] },
+    sort: [],
+  })
+  expect(display.laneOrder).toEqual([A, copy])
+  expect(laneOf(display, copy).placements.size).toBe(2)
 })

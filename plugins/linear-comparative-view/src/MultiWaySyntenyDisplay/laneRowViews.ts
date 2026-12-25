@@ -119,7 +119,8 @@ export type LaneGroupHost = ConfigSlotSelf &
     | 'laneAssemblies'
     | 'trackAssemblyNames'
     | 'features'
-  > & { adapterHeader: unknown }
+    | 'adapterCapabilities'
+  > & { adapterHeader: unknown; declaredLanes: readonly { name: string }[] }
 
 export function laneGroupViews(self: LaneGroupHost) {
   return {
@@ -130,13 +131,25 @@ export function laneGroupViews(self: LaneGroupHost) {
      */
     get laneField(): LaneRowsField {
       const assemblies = self.laneAssemblies
-      const anchor = self.anchorAssemblyName
-      return laneFieldOf(
-        getConf(self, ['rows', 'field']),
-        self.trackAssemblyNames,
-        name => isSameAssemblyName(name, anchor, assemblies),
-        headerDeclaresHaplotypeLanes(self.adapterHeader),
+      const header = self.adapterHeader
+      const listed = self.trackAssemblyNames
+      const anchorKey = laneKeyIn(assemblies, self.anchorAssemblyName)
+      const listsMate = listed.some(
+        name => laneKeyIn(assemblies, name) !== anchorKey,
       )
+      return laneFieldOf(getConf(self, ['rows', 'field']), {
+        genomes: listsMate
+          ? listed
+          : [...listed, ...self.declaredLanes.map(lane => lane.name)],
+        anchor: self.anchorAssemblyName,
+        keyOf: name => laneKeyIn(assemblies, name),
+        haplotypeLanes: headerDeclaresHaplotypeLanes(header),
+        headerPending:
+          !listsMate &&
+          header === undefined &&
+          self.adapterCapabilities.includes('headerLanes'),
+        spanned: Object.keys(getConf(self, ['rows', 'spans'])),
+      })
     },
     /**
      * #getter

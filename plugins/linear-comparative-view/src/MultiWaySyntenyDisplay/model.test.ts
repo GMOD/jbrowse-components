@@ -3143,6 +3143,46 @@ describe('one lane per copy', () => {
     )
   })
 
+  test('auto draws genome lanes over a graph whose track names its reference alone, before its header lands and after', () => {
+    const { display } = createDisplayWithSession({
+      syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+      trackAssemblyNames: ['volvox'],
+      geneTracks: [],
+      laneField: 'auto',
+    })
+    const land = (lanes: string[]) => {
+      display.setAdapterHeader({
+        adapterConfig: display.adapterConfig,
+        value: { lanes: lanes.map(name => ({ name })) },
+      })
+    }
+    display.setFeatures(
+      ['h1', 'h2'].map((name, i) => mateRecord(`r${i}`, name)),
+    )
+    expect(display.rowAssemblies).toEqual(['h1', 'h2'])
+    land(['h1', 'h2'])
+    expect(display.rowAssemblies).toEqual(['h1', 'h2'])
+    expect(display.rowsVsAnchor).toBe(false)
+    expect(display.laneFetchKinds.lanePairs).toBe(true)
+    land(['volvox', 'h1'])
+    expect(display.laneField).toBe('refName')
+  })
+
+  test('auto draws the copies of the one mate a track lists, whatever its source declares and before it says', () => {
+    const { display } = createDisplayWithSession({
+      syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+      trackAssemblyNames: ['volvox', 'h1'],
+      geneTracks: [],
+      laneField: 'auto',
+    })
+    expect(display.laneField).toBe('refName')
+    display.setAdapterHeader({
+      adapterConfig: display.adapterConfig,
+      value: { lanes: ['h1', 'h2', 'h3'].map(name => ({ name })) },
+    })
+    expect(display.laneField).toBe('refName')
+  })
+
   test('a lane field the reader wrote wins over auto', () => {
     const { display } = createDisplayWithSession({
       trackAssemblyNames: ['volvox', 'volvox_random'],

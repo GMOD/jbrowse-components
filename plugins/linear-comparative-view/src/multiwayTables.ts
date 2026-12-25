@@ -206,7 +206,8 @@ export interface MultiWayTablesArgs {
    * `ribbons.mark.interpolate`, `ribbons.filter`, `encoding.color`, the lanes'
    * genes', `rows` (`field`, a lane
    * per genome, with `'refName'` per copy of the window, or `'auto'`, per
-   * copy where the adapter names at most one genome besides the anchor, `sort`, the lanes
+   * copy where the adapter and its header name at most one genome besides the
+   * anchor and `spans` names none, `sort`, the lanes
    * that stack first, `tree`, a newick the lanes stack down, `order`, whether the rest follow as the adapter's
    * `assemblyNames` lists them, where it has any, or by structure, `kept`, the lanes drawn, `spans`, the stretch a lane draws by name, and `labels`, a label for a
    * lane by name), `labels.name.show`,

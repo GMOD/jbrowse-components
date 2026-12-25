@@ -123,12 +123,12 @@ function layHosted(
   const grouped = fetched
     .filter(inWindow)
     .map(group => clipGroupToAnchor(group, start, end, ops))
-  const field = laneFieldOf(
-    'auto',
-    TRACK_GENOMES,
-    name => name === 'hg38',
-    true,
-  )
+  const field = laneFieldOf('auto', {
+    genomes: TRACK_GENOMES,
+    anchor: 'hg38',
+    keyOf: name => name,
+    haplotypeLanes: true,
+  })
   const { groups: filed, pieces } = groupsOfField(
     field,
     fetched,

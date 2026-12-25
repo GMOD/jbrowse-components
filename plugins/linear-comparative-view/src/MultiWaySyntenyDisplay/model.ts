@@ -955,6 +955,15 @@ export function stateModelFactory(
         return blocks === undefined ? undefined : `${blocks}|${self.lodTier}`
       },
     }))
+    .views(self => ({
+      /** #getter */
+      get adapterCapabilities(): readonly string[] {
+        const type = self.adapterConfig.type
+        return typeof type === 'string'
+          ? getEnv(self).pluginManager.getAdapterType(type).adapterCapabilities
+          : []
+      },
+    }))
     .views(laneGroupViews)
     .views(filedGroupViews)
     .views(laneGroupListViews)
@@ -1140,15 +1149,6 @@ export function stateModelFactory(
         },
       }
     })
-    .views(self => ({
-      /** #getter */
-      get adapterCapabilities(): readonly string[] {
-        const type = self.adapterConfig.type
-        return typeof type === 'string'
-          ? getEnv(self).pluginManager.getAdapterType(type).adapterCapabilities
-          : []
-      },
-    }))
     .views(self => ({
       /** #getter */
       get adapterDeclaresLanes(): boolean {

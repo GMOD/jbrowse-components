@@ -433,11 +433,21 @@ describe('piece lanes', () => {
   })
 
   test('auto files a lane per piece where the header declares haplotype lanes', () => {
-    const genomes = ['hg38', 'HG00097.1', 'HG00099.1']
-    const isAnchor = (name: string) => name === 'hg38'
-    expect(laneFieldOf('auto', genomes, isAnchor, true)).toBe('piece')
-    expect(laneFieldOf('auto', genomes, isAnchor)).toBe('assembly')
-    expect(laneFieldOf('assembly', genomes, isAnchor, true)).toBe('assembly')
+    const source = {
+      genomes: ['hg38', 'HG00097.1', 'HG00099.1'],
+      anchor: 'hg38',
+      keyOf: (name: string) => name,
+    }
+    const haplotypes = { ...source, haplotypeLanes: true }
+    expect(laneFieldOf('auto', haplotypes)).toBe('piece')
+    expect(laneFieldOf('auto', source)).toBe('assembly')
+    expect(laneFieldOf('assembly', haplotypes)).toBe('assembly')
+    expect(laneFieldOf('auto', { ...haplotypes, spanned: ['hg38'] })).toBe(
+      'piece',
+    )
+    expect(laneFieldOf('auto', { ...haplotypes, spanned: ['HG00097.1'] })).toBe(
+      'assembly',
+    )
   })
 
   test('one record across a 54 kb insertion is one piece', () => {
