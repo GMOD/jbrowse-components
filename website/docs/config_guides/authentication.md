@@ -49,11 +49,13 @@ is:
 
 Every type has the [](/docs/config/baseinternetaccount) slots:
 `internetAccountId`, `name`, `description`, `domains`, and the
-`authHeader`/`tokenType` pair naming the request header the token goes in. HTTP
-Basic and external token accounts check the credentials with a HEAD request
-before using them, unless
-[`validateWithHEAD`](/docs/config/httpbasicinternetaccount/#slot-validatewithhead)
-is `false`.
+`authHeader`/`tokenType` pair naming the request header the token goes in.
+
+When the server answers a request with `401`, JBrowse drops the token, gets
+another and loads the data again. An OAuth account with a refresh token renews
+without asking, and any other account prompts. If the server also refuses a
+login the user has just given, the track shows the error, and **Retry** asks
+again.
 
 ## CORS
 
@@ -326,17 +328,21 @@ covers S3. Its state model extends `BaseInternetAccountModel` and overrides
   header
 - ask your own backend to presign the URL, and fetch what comes back
 
-Three rules either way:
+Four rules either way:
 
 - **Only a temporary credential reaches the browser**: a Cognito identity pool,
   `AssumeRoleWithWebIdentity`, or your app's own session token that authorizes
   the presign call. config.json is public, and a static app has nowhere to keep
-  a long-lived key. `validateToken` renews the credential before it lapses.
+  a long-lived key.
+- **Send each request through the account's `fetchWithToken`.** When the server
+  answers `401`, it calls `getTokenFromUser` for a new credential and repeats
+  the request. A `getFetcher` that calls `fetch` itself shows the `401` instead.
 - **Swap the URL inside the fetcher, never in the location.** The range cache
   keys on the URL the file was opened with. Cache presigned URLs per object with
   their expiry, so a chunk fetch never signs a URL.
 - **Treat a `403` as a possibly-stale signature** and retry once after
-  refreshing, since a credential can lapse between two chunk fetches.
+  refreshing, since a credential can lapse between two chunk fetches and JBrowse
+  renews one only on a `401`.
 
 JBrowse hands the credential to its worker threads as it does any account's
 token, so neither way needs extra code for that. Bucket CORS has to allow the

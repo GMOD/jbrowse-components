@@ -1,6 +1,6 @@
 ---
 name: internet-accounts
-description: The internet account model does seven jobs across an RPC boundary that needs only three, and Apollo3 decides what can break. Read before proposing the split, a sign-out menu, or a cache over the token probe.
+description: The internet account model does seven jobs across an RPC boundary that needs only three, and Apollo3 decides what can break. Read before proposing the split, a sign-out menu, or a check of a token before it is used.
 ---
 
 # Internet accounts: the split the RPC boundary already draws
@@ -27,7 +27,7 @@ crypto. Not release-blocking.
   for a shared session naming a `<TypeName>-<rest>` id, and the URL-prefix
   branch of `uriMatchesDomains` is a documented feature, so neither dies here.
   The retry has two callers, `RpcManager.runOnDriver` and the assembly load
-  (whose adapters run on the main thread), both through `rpc/ensureAuthFor.ts`.
+  (whose adapters run on the main thread), both through `rpc/withLogin.ts`.
 
 ## Apollo3 decides what can break
 
@@ -45,8 +45,9 @@ every worker fetch. Also frozen for 5.x: the `openAuthWindow` channel, its param
 and its resolve-`undefined`-on-close, and the main window's `nodeIntegration`
 and `contextIsolation: false`.
 
-- `internetAccountApi.test.ts` pins model members only. It owes a case that a
-  worker-side location still carries `authInfo.token` after serialization.
+- `internetAccountApi.test.ts` pins the model members, and
+  `RpcMethodType.test.ts` that a location sent to a worker has
+  `authInfo.token`.
 - Apollo's `getToken`/`removeToken` are forks of ours. If they move their
   `LoginFailedError` wrapping into `getTokenFromUser` and delete both overrides
   and `tokenPromise`, move 1 lands clean in the next major. Nobody has proposed
@@ -55,22 +56,19 @@ and `contextIsolation: false`.
   `event.origin` and sends no `state`; on desktop, closing the login window
   resolves `undefined`, which surfaces as a TypeError.
 
-## The pre-flight the base model says it avoids
+## A login is checked by using it
 
-`fetchWithToken` refuses a `validateToken` per request, but
-`serializeNewAuthArguments` runs one per location on every RPC, since the guard
-it checks is never set on freshly cloned args: 20 probes for 20 locations
-serialized, pinned as a ratchet by `rpcTokenProbe.test.ts`. One RPC per region
-per fetch makes that two probes a navigation for a BAM, so it is bounded.
+Settled 2026-12-25. No request checks a token first: a 401 names the account and
+the token's `tokenIssue`, and `withLogin` renews it and runs the call again. A
+check per location was 200 requests on every RPC for a 200-bigWig
+`MultiWiggleAdapter`, and a token could still expire after it. Reading
+`expires_in` to renew ahead of time would save one refused request per expiry.
 
-A `MultiWiggleAdapter` is not: each subtrack is a location, and the probes run
-one at a time, so 200 bigWigs behind one login are 200 probes on every RPC,
-about 10 s at 50 ms each. Every spelling of the config pays it.
-
-The probe is also how an expired token is refreshed, since a worker cannot. So
-read the expiry the provider states: `postTokenGrant` and `finishOAuthRedirect`
-drop `expires_in`. The probe stays where it is omitted, and a revoked token
-would become a 401 in the worker, a behaviour change to state.
+- `renewToken` advances the issue number, since Apollo overrides `removeToken`.
+- A prompt the assembly load opens for an account the config declares sits inside
+  a file read, which gives up after 30 seconds. The next read uses the login.
+- Files on one url share their requests, so `AccountFile` reads again when it is
+  refused for a token other than its own.
 
 ## Nothing revokes a credential
 

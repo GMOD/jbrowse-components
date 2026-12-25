@@ -135,8 +135,9 @@ selector included. Plugin authors meet these first:
   server, HTTP basic auth and a bearer token. A cloud drive's account extends
   the OAuth one, from
   `pluginManager.getInternetAccountType('OAuthInternetAccount')`: it overrides
-  `getFetcher` and `validateToken` to call the provider's API, and `browseLabel`
-  and `chooseLocation` put its file picker in the Add Track form.
+  `getFetcher` to call the provider's API through `fetchWithToken`, which renews
+  an expired token, and `browseLabel` and `chooseLocation` put its file picker
+  in the Add Track form.
   [`pluginAccount.test.ts`](https://github.com/GMOD/jbrowse-components/blob/main/plugins/authentication/src/pluginAccount.test.ts)
   builds one.
 

@@ -15,9 +15,9 @@ reused over changed inline features serves the first ones, which is kept.
 - **The tables totals count the whole page cache**: `held().adapters` and
   `clear()` include adapters another claim holds.
 - **An older-credential request replaces a newer instance** (`entryFor`): t1, t2,
-  a late t1, t2 builds four. Churn only. Refusing a seen credential is wrong,
-  since they carry no order (HTTP Basic retypes the same string); the account
-  would stamp a rising generation into the pre-authorization.
+  a late t1, t2 builds four. Churn only. `authInfo.issue` in the
+  pre-authorization rises with each token, so `entryFor` could serve the newer
+  instance to the older request.
 - **An adapter over inline features weighs 1 MiB whatever it holds**
   (`weigh()`, `packages/tables/src/cache.ts`), since it counts only files read
   whole. ggjbrowse now sends a GRanges that way: twelve different 50,000-row

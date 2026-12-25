@@ -66,10 +66,10 @@ adapter dropped it in silence. Three reviews of that state found:
 - **The in-tree connections and internet accounts are closed** (2026-12-24).
   They stayed open for keys v4's `jbrowse text-index` wrote, which it writes
   only into text search adapters. Of 144 release tags, v4.3.0's schemas declare
-  one key these do not, `state` on the OAuth accounts, already `retired`; the
-  three account keys and a connection's `assemblyName` that only older ones
-  declare load with a console line. The two base
-  schemas stay open, so a plugin's connection or account does until it says
+  two keys these do not, `state` on the OAuth accounts and `validateWithHEAD` on
+  the other two, both `retired`; the three account keys and a connection's
+  `assemblyName` that only older ones declare load with a console line. The two
+  base schemas stay open, so a plugin's connection or account does until it says
   `closed: true`.
 - **An adapter naming no `type` is named on a load and refused on a write**
   (2026-12-22), in `canonicalizeAdapterSnapshot`. The adapter union takes one as

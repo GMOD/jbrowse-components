@@ -799,6 +799,7 @@ The plugin that provides `FeatureTrack` and `LinearBasicDisplay` registers as
 | the dotplot's `squareViewProportional` | **Square view** puts both axes on the same bp per pixel |
 | the LD display's `showRecombination` | It plotted `1 - r2` between adjacent SNPs, which is not a recombination rate |
 | `textSearchAdapterId` on a text search adapter | A config with the key loads and ignores it |
+| `validateWithHEAD` on an internet account | A config with the slot loads and ignores it. No request is sent to check a login before it is used |
 | `GoogleDriveOAuthInternetAccount`, `DropboxOAuthInternetAccount` | A config naming one opens without it, with a console warning. Open the files from the folder the provider's app syncs, or [add the account in a plugin](/docs/developer_guides/pluggable_elements#other-elements-in-the-tree) |
 | `_lineHash` on GFF3 feature data | The adapter makes a stable id. `@gmod/gff-nostream` returns `{ feature, record }` pairs from `parseRecordsLazy` |
 
@@ -827,6 +828,8 @@ code to change, the second is behavior that differs.
 | declares `configurationSchemaUnnamespaced`, or reads `pluginConfigurationUnnamespacedSchemas` | `configurationSchema` or `rootConfigurationSchema` |
 | imports `MismatchParser` from the alignments plugin | `@jbrowse/cigar-utils` |
 | imports `BreakpointSplitViewChoiceDialog` or `singleLevelFocusedSnapshotFromBreakendFeature` (or its encompassing twin) from `@jbrowse/sv-core` | `launchBreakpointSplitView`, or `navToSingleLevelBreak`, which opens a linear genome view |
+| overrides or calls `validateToken` on an internet account | Removed, and an override is never called. A `401` from the server makes the account drop the token, call `getTokenFromUser` and repeat the request, so return a renewed token from there. A `getFetcher` override has to send its requests through `fetchWithToken`: one that calls `fetch` itself never gets a new token |
+| sends requests of its own through an account's `getFetcher` | A `401` opens a login prompt, where it returned the response. A `HEAD` request never prompts |
 | writes a credential to storage | `storeToken`. A stored value is `{ token, binding }`, so one written directly, or by v4, reads as absent. `getToken` takes `internetAccountPreAuthorization.authInfo.token` only in a worker |
 | starts a job with a card | The card offers Cancel only with a `cancelCallback` |
 | looks for the `Launch view` submenu by its label | It is `Launch`. Import `LAUNCH_LABEL` from `@jbrowse/core/ui`. `pushLaunchViewMenuItem` keeps its name |
