@@ -470,6 +470,59 @@ test('the one mate a track lists exports its copies, whatever other lanes its so
   }
 })
 
+test("a source's block runs to its last pair in the region, though the lane draws that pair past its edge", async () => {
+  // the last pair is far along the mate, so the lane's frame leaves it out
+  const pairs = Array.from({ length: 30 }, (_, i) =>
+    i === 29 ? [380_000, 2_000_000] : [i * 10_000, 1_000_000 + i * 10_000],
+  ).flatMap(([start, mateStart], i) =>
+    ['Kyo', 'Ler'].map(
+      assemblyName =>
+        new SimpleFeature({
+          uniqueId: `${assemblyName}${i}`,
+          name: `g${i}`,
+          assemblyName: 'Col-0',
+          refName: 'Chr1',
+          start: start!,
+          end: start! + 5000,
+          strand: 1,
+          ...(assemblyName === 'Ler'
+            ? {
+                block: 'b0',
+                blockStart: 0,
+                blockEnd: 900_000,
+                blockMateStart: 1_000_000,
+                blockMateEnd: 2_600_000,
+                blockStrand: 1,
+              }
+            : {}),
+          mate: {
+            assemblyName,
+            refName: 'Chr1',
+            start: mateStart!,
+            end: mateStart! + 5000,
+          },
+        }),
+    ),
+  )
+  const spy = jest
+    .spyOn(getFeatures, 'executeMultiWayFeatures')
+    .mockImplementation(async () => pairs)
+  try {
+    const { ribbons } = await multiwayTables(engine([]), {
+      ...SYRI,
+      anchor: {
+        ...SYRI.anchor,
+        regions: [{ refName: 'Chr1', start: 0, end: 400_000 }],
+      },
+      display: { rows: { sort: ['Ler'] } },
+    })
+    const band = ribbons.group.findIndex(group => group.startsWith('block:'))
+    expect(ribbons.upperEnd[band]).toBe(385_000)
+  } finally {
+    spy.mockRestore()
+  }
+})
+
 test('the rows settings the display warns of come back as warnings, and so do lane tracks', async () => {
   const warningsOf = async (
     display: Parameters<typeof twoGenomes>[0],

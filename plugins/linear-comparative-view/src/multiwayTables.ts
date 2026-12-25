@@ -1290,6 +1290,7 @@ export async function multiwayTables(
   )
   const geometry = buildRibbonGeometry({
     stack,
+    anchorRecords: features,
     anchorOps: fetched.ops,
     laneLinks,
     ribbonColor: ribbon.value,
