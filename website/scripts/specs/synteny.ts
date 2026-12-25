@@ -2820,9 +2820,7 @@ export const syntenyVideoFixtures = {
   restackAnchor: 'GCF_030704535.1',
   // The tutorial's MAPT session moved to a collinear stretch of 17q21 short of
   // the inversion's flanks and of the BRCA1-NBR1 duplication, so a pan keeps
-  // every ape on one block. Opened 300 kb further left, the Bornean orangutan
-  // and siamang lanes are drawn opposite to human though their sequence runs
-  // the same way, and the pan keeps that decision.
+  // every ape on one block.
   apesPan: sessionSpec(T2T_APES_CACTUS_CONFIG, {
     views: [
       {

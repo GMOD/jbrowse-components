@@ -48,6 +48,8 @@ interface AxisPlacement {
   x1: number
   x2: number
   centre: AnchorCoord
+  /** the piece holding `centre` is drawn right to left */
+  turned: boolean
 }
 
 /**
@@ -103,6 +105,7 @@ export function axisPlacement(
     x1: from.px[0],
     x2: to.px[1],
     centre: { refName, coord: (longest.start + longest.end) / 2 },
+    turned: longest.px[0] > longest.px[1],
   }
 }
 

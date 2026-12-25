@@ -176,6 +176,12 @@ describe('the ladder rung', () => {
     expect(pickRung(1, 2)).toBe(1)
     expect(pickRung(1.3, 3)).toBe(1.5)
   })
+  test('past the ladder a held rung comes down as a zoom-out needs less', () => {
+    expect(pickRung(251, 501)).toBe(251)
+    expect(pickRung(84, 501)).toBe(80)
+    expect(pickRung(490, 501)).toBe(501)
+  })
+
   test('drops to 1x once the fit fits the window', () => {
     expect(pickRung(1, 1.5)).toBe(1)
   })
@@ -701,6 +707,161 @@ describe('the orientation', () => {
     expect(settle(oneRecord(1)).flipped).toBe(false)
   })
 
+  const aligned = (
+    id: string,
+    start: number,
+    length: number,
+    mateStart: number,
+    strand: 1 | -1,
+    refName = 'chr1',
+  ) =>
+    new SimpleFeature({
+      uniqueId: id,
+      syntenyId: id,
+      refName,
+      start,
+      end: start + length,
+      strand,
+      assemblyName: 'anchor',
+      mate: {
+        assemblyName: 'peach',
+        refName: 'Pp1',
+        start: mateStart,
+        end: mateStart + length,
+      },
+    })
+
+  test.each([
+    { strand: 1, strayAt: 500_050, flipped: false },
+    { strand: 1, strayAt: 501_050, flipped: false },
+    { strand: -1, strayAt: 500_050, flipped: true },
+    { strand: -1, strayAt: 501_050, flipped: true },
+  ] as const)(
+    'one long alignment on strand $strand outweighs a small hit at $strayAt',
+    ({ strand, strayAt, flipped }) => {
+      const groups = groupFeatures([
+        aligned('chain', 50, 850, 500_100, strand),
+        aligned('stray', 920, 5, strayAt, 1),
+      ])
+      expect(settle(groups).flipped).toBe(flipped)
+      expect(
+        decide(groups, { anchorReversed: true }).get('peach')!.flipped,
+      ).toBe(flipped)
+    },
+  )
+
+  test('alignments under two displayed contigs read their strand, however the contigs sort', () => {
+    const groups = groupFeatures([
+      aligned('a', 100, 300, 500_100, 1, 'chr2'),
+      aligned('b', 500, 300, 500_500, 1, 'chr10'),
+    ])
+    expect(settle(groups).flipped).toBe(false)
+  })
+
+  test('a held lane turns for one alignment that fills the window, and matches a fresh load', () => {
+    const forward = groupFeatures([aligned('fwd', 0, 1000, 500_000, 1)])
+    const inversion = groupFeatures([aligned('inv', 0, 1000, 501_000, -1)])
+    const held = new Map([['peach', settle(forward)]])
+    expect(settle(inversion).flipped).toBe(true)
+    expect(settle(inversion, held).flipped).toBe(true)
+  })
+
+  test('a held lane keeps its way while an inversion covers only part of the window', () => {
+    const forward = groupFeatures([aligned('fwd', 0, 1000, 500_000, 1)])
+    const entering = groupFeatures([
+      aligned('fwd', 0, 300, 500_000, 1),
+      aligned('inv', 300, 700, 500_300, -1),
+    ])
+    const held = new Map([['peach', settle(forward)]])
+    expect(settle(entering, held).flipped).toBe(false)
+  })
+
+  // copies of one array all match the one lane gene, so they order nothing
+  const tandemArray = (order: 1 | -1) =>
+    groupFeatures([
+      ...[300, 370, 440, 510, 580, 650].map((start, i) =>
+        pair(`array${i}`, `array${i}`, start, { start: 500_500 }),
+      ),
+      pair('left', 'left', 100, { start: 500_500 - order * 350 }),
+      pair('right', 'right', 850, { start: 500_500 + order * 350 }),
+    ])
+
+  test('a tandem array does not turn its lane against the genes beside it', () => {
+    for (const anchorReversed of [false, true]) {
+      const flippedOf = (order: 1 | -1) =>
+        decide(tandemArray(order), { anchorReversed }).get('peach')!.flipped
+      expect(flippedOf(-1)).toBe(true)
+      expect(flippedOf(1)).toBe(false)
+    }
+  })
+
+  test('a held lane turns past a tandem array once five genes read backwards, not for one displaced gene', () => {
+    const held = new Map([['peach', settle(forwards)]])
+    const array = [300, 340, 380, 420, 460].map((start, i) =>
+      pair(`array${i}`, `array${i}`, start, { start: 500_500 }),
+    )
+    const gene = (start: number, mateStart: number) =>
+      pair(`g${start}`, `g${start}`, start, { start: mateStart })
+    expect(
+      settle(groupFeatures([...array, gene(850, 500_150)]), held).flipped,
+    ).toBe(false)
+    expect(
+      settle(
+        groupFeatures([
+          gene(50, 500_900),
+          gene(150, 500_800),
+          ...array,
+          gene(750, 500_250),
+          gene(850, 500_150),
+        ]),
+        held,
+      ).flipped,
+    ).toBe(true)
+  })
+
+  test('a lane under a flipped one still faces the way its own alignments run', () => {
+    const block = (
+      id: string,
+      start: number,
+      length: number,
+      peach: number,
+      cacao: number,
+    ) =>
+      new SimpleFeature({
+        uniqueId: id,
+        syntenyId: id,
+        refName: 'chr1',
+        start,
+        end: start + length,
+        strand: 1,
+        assemblyName: 'anchor',
+        mates: [
+          {
+            assemblyName: 'peach',
+            refName: 'Pp1',
+            start: peach,
+            end: peach + length,
+            orientation: -1,
+          },
+          {
+            assemblyName: 'cacao',
+            refName: 'Tc1',
+            start: cacao,
+            end: cacao + length,
+            orientation: 1,
+          },
+        ],
+      })
+    const groups = groupFeatures([
+      block('a', 50, 700, 500_250, 900_050),
+      block('b', 760, 50, 500_190, 900_760),
+      block('c', 820, 50, 500_130, 900_820),
+    ])
+    const lanes = decide(groups, { assemblyNames: ['peach', 'cacao'] })
+    expect(lanes.get('peach')?.flipped).toBe(true)
+    expect(lanes.get('cacao')?.flipped).toBe(false)
+  })
+
   test('carries across a contig change rather than re-guessing', () => {
     const previous = new Map([['peach', settle(backwards)]])
     const mixed = [250, 100, 400, 550, 850, 700]
@@ -768,6 +929,15 @@ describe('the orientation', () => {
     expect(pinned.get('peach')!.flipped).toBe(false)
     expect(settle(mostlyBackwards, pinned).flipped).toBe(true)
   })
+})
+
+test('a lane whose span is taken away decides as if it never had one', () => {
+  const spanned = new Map([
+    ['peach', { ...settle(collinear), span: { start: 500_100, end: 500_200 } }],
+  ])
+  const after = settle(collinear, spanned)
+  expect(after.span).toBeUndefined()
+  expect(after).toEqual(settle(collinear))
 })
 
 describe('the placement', () => {

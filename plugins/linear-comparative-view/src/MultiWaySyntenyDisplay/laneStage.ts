@@ -168,7 +168,10 @@ export function anchorCentresOn(
   { layout, canon }: AnchorStage,
   groups: readonly PlacedGroup[],
 ) {
-  const out = new Map<string, { coord: AnchorCoord; x: number }>()
+  const out = new Map<
+    string,
+    { coord: AnchorCoord; x: number; turned: boolean }
+  >()
   for (const { key, anchor } of groups) {
     const placement =
       anchor &&
@@ -177,6 +180,7 @@ export function anchorCentresOn(
       out.set(key, {
         coord: placement.centre,
         x: (placement.x1 + placement.x2) / 2,
+        turned: placement.turned,
       })
     }
   }
@@ -206,6 +210,7 @@ export function decideLanesOn(
       ...opts,
       assemblyNames: outward,
       anchorX: new Map([...centres].map(([key, { x }]) => [key, x - originPx])),
+      anchorTurned: key => centres.get(key)!.turned,
       anchorCoordOf: group => centres.get(group.key)!.coord,
       pxOfAnchor: coord => stagePx(stage, coord),
       unitBp: width * layout.bpPerPx,

@@ -1760,11 +1760,16 @@ export function stateModelFactory(
     .views(self => ({
       /**
        * #getter
-       * empty unless `lanesFrozen`
+       * empty unless `lanesFrozen`; a decision a span made is not the
+       * reader's to keep once the span is gone
        */
       get frozenDecisions(): ReadonlyMap<string, LaneDecision> {
         return new Map(
-          self.lanesFrozen ? Object.entries(self.frozenLanes!.decisions) : [],
+          self.lanesFrozen
+            ? Object.entries(self.frozenLanes!.decisions).filter(
+                ([, decision]) => !decision.span,
+              )
+            : [],
         )
       },
       /**

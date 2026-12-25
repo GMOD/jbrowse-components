@@ -218,6 +218,55 @@ test('a record across the seam of two regions of one refName pivots its lane on 
   })
 })
 
+test('beside a forward region, a lane under a reversed one is mirrored with it', () => {
+  const flippedUnder = (regionStart: number, pieces: number[]) => {
+    let start = regionStart
+    const groups = groupFeatures(
+      pieces.map(length => {
+        const at = start
+        start += length
+        return new SimpleFeature({
+          uniqueId: `${at}`,
+          syntenyId: `${at}`,
+          refName: 'chr1',
+          start: at,
+          end: start,
+          strand: 1,
+          assemblyName: 'anchor',
+          mate: {
+            assemblyName: 'peach',
+            refName: 'Pp1',
+            start: 50_000 + at,
+            end: 50_000 + start,
+          },
+        })
+      }),
+    )
+    return decideLanesOn(
+      {
+        layout: layoutOf(
+          region(0, 1000),
+          region(2000, 3000, { reversed: true }),
+        ),
+        originPx: regionStart ? 1000 : 0,
+        width: 1000,
+        anchorReversed: false,
+        canon: refName => refName,
+      },
+      {
+        groups,
+        assemblyNames: ['peach'],
+        previous: new Map(),
+        openingsOf: laneIndelsOf(groups).openings,
+      },
+    ).get('peach')!.flipped
+  }
+  for (const pieces of [[1000], [720, 70, 70, 70, 70]]) {
+    expect(flippedUnder(0, pieces)).toBe(false)
+    expect(flippedUnder(2000, pieces)).toBe(true)
+  }
+})
+
 test('the anchor lane spans an interval in the order its ends are given, its rows.spans stretch included', () => {
   const [anchor] = laneStackOn(
     {

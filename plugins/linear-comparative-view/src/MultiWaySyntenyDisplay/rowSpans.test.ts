@@ -414,6 +414,25 @@ test('votes, pins, freeze and flip leave a spanned row where its span puts it, a
   expect(labels.filter(label => /^(Show|Unpin) /.test(label))).toEqual([])
 })
 
+test.each([false, true])(
+  'taking a span away draws the lane as if it never had one (frozen: %s)',
+  async frozen => {
+    const never = await spannedDisplay({ spans: {} })
+    const display = await spannedDisplay({
+      spans: { [B]: 'ctgB:5,001-5,400' },
+    })
+    expect(laneOf(display, B).frame?.span).toBeDefined()
+    if (frozen) {
+      display.setLanesFrozen(true)
+    }
+    setConf(display, ['rows', 'spans'], {})
+    await settled(display)
+    const drawn = laneOf(display, B)
+    expect(drawn.frame?.span).toBeUndefined()
+    expect(drawn.baseline).toEqual(laneOf(never, B).baseline)
+  },
+)
+
 test('a malformed span is reported in the notices, and draws as no span', async () => {
   const display = await spannedDisplay({
     spans: { [B]: 'ctgB:9,000-1', [C]: 'nonsense' },

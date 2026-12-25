@@ -109,7 +109,7 @@ const SCALE_LADDER = [1, 1.5, 2, 3, 5, 8, 12, 20, 40, 80]
 const SHRINK_ROOM = 0.85
 const MIN_SHARED_FOR_ORIENTATION = 3
 // three reversed genes is a small inversion, not a lane reading backwards
-const MIN_SHARED_TO_SWITCH = 5
+const MIN_POSITIONS_TO_SWITCH = 5
 // well under the switch margin, so a copy the lane never picks is still named
 const ALSO_ON_SHARE = 0.2
 // a polyploid's other copies are a couple; past three it is a scaffold dump
@@ -135,7 +135,9 @@ export function pickRung(need: number, incumbent?: number, whole = false) {
     return up
   }
   const below = SCALE_LADDER.filter(r => r < incumbent).at(-1)
-  return below !== undefined && need <= Math.max(below * SHRINK_ROOM, 1)
+  // past the ladder every whole number is a rung
+  const lower = below === SCALE_LADDER.at(-1) ? incumbent : below
+  return lower !== undefined && need <= Math.max(lower * SHRINK_ROOM, 1)
     ? up
     : incumbent
 }
@@ -229,26 +231,29 @@ function fitBlocks(
   }
 }
 
+/** negative where the lane runs against the anchor: by its genes' order, or its alignments' strand */
 function anchorOrderSign(
   groups: MultiWayGroup[],
   assemblyName: string,
   refName: string,
 ) {
-  let sum = 0
+  let order = 0
   let strand = 0
   let prev: number | undefined
   for (const group of groups) {
     const p = group.mates.get(assemblyName)?.find(m => m.refName === refName)
     if (p) {
-      const m = mid(p)
-      if (prev !== undefined) {
-        sum += Math.sign(m - prev)
-      }
-      prev = m
       strand += p.orientation * group.weight
+      if (isNamedRecord(group.feature)) {
+        const center = mid(p)
+        if (prev !== undefined) {
+          order += Math.sign(center - prev)
+        }
+        prev = center
+      }
     }
   }
-  return sum || strand
+  return order || strand
 }
 
 /** `unitBp` of 0 makes the fitted extent the frame. */
@@ -273,14 +278,15 @@ function withOpenings(frame: RowFrame, openings: readonly LaneOpening[]) {
 
 type FitIncumbent = Pick<
   LaneDecision,
-  'refName' | 'rung' | 'fitMin' | 'fitMax' | 'pinned'
+  'refName' | 'rung' | 'fitMin' | 'fitMax' | 'pinned' | 'span'
 >
 
 function unlessReleased<T extends FitIncumbent>(
   incumbent: T | undefined,
   pinned: LanePlacePin | undefined,
 ) {
-  return incumbent?.pinned && incumbent.refName !== pinned?.refName
+  return incumbent?.span ||
+    (incumbent?.pinned && incumbent.refName !== pinned?.refName)
     ? undefined
     : incumbent
 }
@@ -356,6 +362,7 @@ function fitLane(
 interface LanePlacement {
   group: MultiWayGroup
   center: number
+  orientation: number
   bp: number
   // the run's say in where the lane sits: one per gene on a gene table, its bp
   // on an alignment, as in the contig vote, so a lane aligns on its many short
@@ -375,6 +382,7 @@ function lanePlacements(
       out.push({
         group,
         center: (run.min + run.max) / 2,
+        orientation: run.orientation,
         bp,
         weight: voteEvidence(isNamedRecord(group.feature), bp),
       })
@@ -383,11 +391,19 @@ function lanePlacements(
   return out
 }
 
-function lanePlacementXs(
+/** what a lane is read against: the anchor, or the lane drawn before it */
+interface LaneReference {
+  /** px of each group's centre */
+  x: ReadonlyMap<string, number>
+  /** whether the group's anchor stretch is drawn right to left */
+  turned: (groupKey: string) => boolean
+}
+
+function laneReference(
   placements: LanePlacement[],
   frame: RowFrame,
   width: number,
-) {
+): LaneReference {
   const heaviest = new Map<string, LanePlacement>()
   for (const p of placements) {
     const held = heaviest.get(p.group.key)
@@ -395,81 +411,117 @@ function lanePlacementXs(
       heaviest.set(p.group.key, p)
     }
   }
-  return new Map(
-    [...heaviest.values()].map(p => [
-      p.group.key,
-      rowFrameX(frame, p.center, width),
-    ]),
-  )
+  return {
+    x: new Map(
+      [...heaviest].map(([key, p]) => [key, rowFrameX(frame, p.center, width)]),
+    ),
+    turned: key => {
+      const reversed = heaviest.get(key)!.orientation < 0
+      return frame.flipped !== reversed
+    },
+  }
 }
 
-function orientationVote(upperX: Map<string, number>, lane: LanePlacement[]) {
-  const shared = lane
-    .filter(p => upperX.has(p.group.key))
-    .sort((a, b) => upperX.get(a.group.key)! - upperX.get(b.group.key)!)
-  const byKey = new Map<string, LanePlacement[]>()
-  for (const p of shared) {
-    const runs = byKey.get(p.group.key)
-    if (runs) {
-      runs.push(p)
-    } else {
-      byKey.set(p.group.key, [p])
+function orientationVote(
+  reference: LaneReference,
+  lane: LanePlacement[],
+  minShared: number,
+) {
+  const columns = new Map<number, LanePlacement[]>()
+  const shared = new Set<string>()
+  const centers = new Set<number>()
+  for (const p of lane) {
+    const x = reference.x.get(p.group.key)
+    if (x !== undefined) {
+      shared.add(p.group.key)
+      centers.add(p.center)
+      const column = columns.get(x)
+      if (column) {
+        column.push(p)
+      } else {
+        columns.set(x, [p])
+      }
     }
   }
-  if (byKey.size < MIN_SHARED_FOR_ORIENTATION) {
+  if (shared.size < minShared) {
     return undefined
   }
-  let { total, backwards } = weightedPairs(shared)
-  for (const runs of byKey.values()) {
-    if (runs.length > 1) {
-      const same = weightedPairs(runs)
-      total -= same.total
-      backwards -= same.backwards
-    }
-  }
+  const { total, backwards } = weightedPairs(
+    [...columns].sort(([a], [b]) => a - b).map(([, runs]) => runs),
+    p => {
+      const reversed = p.orientation < 0
+      return reversed !== reference.turned(p.group.key)
+    },
+  )
   const share = total > 0 ? backwards / total : 0.5
   return {
     share,
-    shared: byKey.size,
+    // the copies of a tandem array sit at one place on the other lane
+    positions: Math.min(columns.size, centers.size),
     backwards: share === 0.5 ? undefined : share > 0.5,
   }
 }
 
-// A Fenwick tree over the centers' ranks sums the earlier weight below a run.
-function weightedPairs(runs: LanePlacement[]) {
-  const ranks = [...new Set(runs.map(r => r.center))].sort((a, b) => a - b)
-  const rankOf = new Map(ranks.map((center, i) => [center, i + 1]))
-  const tree = new Float64Array(ranks.length + 1)
+/**
+ * The weight of the pairs of runs that the reference and the lane both put in
+ * an order, and of those the two order oppositely. `columns` are the runs at
+ * each reference px, left to right. An alignment also pairs with itself, its
+ * bases running the way its strand does.
+ */
+function weightedPairs(
+  columns: LanePlacement[][],
+  runsBackwards: (p: LanePlacement) => boolean,
+) {
+  const centers = new Set(columns.flat().map(r => r.center))
+  const rankOf = new Map(
+    [...centers].sort((a, b) => a - b).map((center, i) => [center, i + 1]),
+  )
+  // a Fenwick tree over the centers' ranks sums the earlier weight below a run
+  const tree = new Float64Array(rankOf.size + 1)
+  const upTo = (rank: number) => {
+    let sum = 0
+    for (let i = rank; i > 0; i -= i & -i) {
+      sum += tree[i]!
+    }
+    return sum
+  }
   let seen = 0
   let total = 0
   let backwards = 0
-  for (const run of runs) {
-    const rank = rankOf.get(run.center)!
-    const weight = run.group.weight
-    let atOrBelow = 0
-    for (let i = rank; i > 0; i -= i & -i) {
-      atOrBelow += tree[i]!
+  for (const column of columns) {
+    for (const run of column) {
+      const rank = rankOf.get(run.center)!
+      const { weight, feature } = run.group
+      const before = upTo(rank - 1)
+      const after = seen - upTo(rank)
+      total += weight * (before + after)
+      backwards += weight * after
+      if (!isNamedRecord(feature)) {
+        const own = weight ** 2 / 2
+        total += own
+        backwards += runsBackwards(run) ? own : 0
+      }
     }
-    total += weight * seen
-    backwards += weight * (seen - atOrBelow)
-    for (let i = rank; i < tree.length; i += i & -i) {
-      tree[i]! += weight
+    for (const { center, group } of column) {
+      for (let i = rankOf.get(center)!; i < tree.length; i += i & -i) {
+        tree[i]! += group.weight
+      }
+      seen += group.weight
     }
-    seen += weight
   }
   return { total, backwards }
 }
 
 function decideOrientation(
   fitted: boolean,
-  vote: ReturnType<typeof orientationVote>,
+  vote: { share: number; backwards?: boolean; enough: boolean } | undefined,
   incumbent: boolean | undefined,
 ) {
   const held = incumbent ?? fitted
   if (
     vote?.backwards === undefined ||
     vote.backwards === held ||
-    vote.shared < MIN_SHARED_TO_SWITCH
+    !vote.enough
   ) {
     return held
   }
@@ -501,14 +553,14 @@ function weightedMedian(samples: { value: number; weight: number }[]) {
 // Bounding the shift by the bulk was tried: it held the E. coli operon lanes
 // off their alignment to keep edge genes in view.
 function alignFrameTo(
-  upperX: Map<string, number>,
+  reference: LaneReference,
   lane: LanePlacement[],
   frame: RowFrame,
   width: number,
 ): RowFrame {
   const shift =
     ((frame.flipped ? 1 : -1) *
-      offsetFrom(upperX, lane, frame, width) *
+      offsetFrom(reference, lane, frame, width) *
       (frame.max - frame.min)) /
     width
   return shift
@@ -518,13 +570,13 @@ function alignFrameTo(
 
 /** px the reference draws the lane's shared groups right of `frame`; 0 if none */
 function offsetFrom(
-  reference: Map<string, number>,
+  reference: LaneReference,
   lane: LanePlacement[],
   frame: RowFrame,
   width: number,
 ) {
   const samples = lane.flatMap(p => {
-    const x = reference.get(p.group.key)
+    const x = reference.x.get(p.group.key)
     return x === undefined
       ? []
       : [{ value: x - rowFrameX(frame, p.center, width), weight: p.weight }]
@@ -605,6 +657,8 @@ export interface DecideLaneFramesOpts {
   assemblyNames: string[]
   // px of each group's centre on the anchor lane
   anchorX: Map<string, number>
+  /** by group, where a view shows regions both ways; else `anchorReversed` */
+  anchorTurned?: LaneReference['turned']
   anchorCoordOf: (group: MultiWayGroup) => AnchorCoord
   pxOfAnchor: (coord: AnchorCoord) => number | undefined
   unitBp: number
@@ -633,6 +687,7 @@ export function decideLaneFrames({
   unitBp,
   width,
   anchorReversed = false,
+  anchorTurned = () => anchorReversed,
   previous,
   pins = [],
   frozen,
@@ -646,7 +701,8 @@ export function decideLaneFrames({
     }
     return out
   }
-  let upperX = anchorX
+  const anchor: LaneReference = { x: anchorX, turned: anchorTurned }
+  let upper = anchor
   const byLane = groupsByLane(allGroups)
   for (const [i, assemblyName] of assemblyNames.entries()) {
     const groups = byLane.get(assemblyName) ?? []
@@ -663,7 +719,7 @@ export function decideLaneFrames({
           anchorReversed,
           openingsOf(assemblyName, kept.refName, kept.flipped),
         )
-        upperX = lanePlacementXs(
+        upper = laneReference(
           lanePlacements(groups, assemblyName, frame),
           frame,
           width,
@@ -688,13 +744,25 @@ export function decideLaneFrames({
     const fitted = fit.frame
     const placements = lanePlacements(groups, assemblyName, fitted)
     // the vote reads screen px; the decision is against the anchor's order
-    const upperVote = orientationVote(upperX, placements)
-    const reference = upperVote ? upperX : anchorX
-    const vote = upperVote ?? orientationVote(anchorX, placements)
+    const upperVote = orientationVote(
+      upper,
+      placements,
+      MIN_SHARED_FOR_ORIENTATION,
+    )
+    const reference = upperVote ? upper : anchor
+    // one alignment can fill the window, where a few genes are a few points
+    const alignments = placements.some(p => !isNamedRecord(p.group.feature))
+    const vote =
+      upperVote ??
+      orientationVote(
+        anchor,
+        placements,
+        alignments ? 1 : MIN_SHARED_FOR_ORIENTATION,
+      )
     const voted = decideOrientation(
       fitted.flipped,
       vote && {
-        shared: vote.shared,
+        enough: alignments || vote.positions >= MIN_POSITIONS_TO_SWITCH,
         share: anchorReversed ? 1 - vote.share : vote.share,
         backwards:
           vote.backwards === undefined
@@ -823,7 +891,7 @@ export function decideLaneFrames({
               frameOpenings(aligned),
             )
           : aligned
-      upperX = lanePlacementXs(
+      upper = laneReference(
         lanePlacements(groups, assemblyName, frame),
         frame,
         width,

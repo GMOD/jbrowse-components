@@ -123,14 +123,14 @@
         "fallbackFlipChanges": 8,
         "fallbackFlipOsc": 1,
         "empty": 33,
-        "crossedSteps": 7,
+        "crossedSteps": 8,
         "rungChanges": 6,
         "rungOsc": 0,
-        "slipSteps": 46,
-        "medianSlipPx": 96,
+        "slipSteps": 47,
+        "medianSlipPx": 97,
         "maxSlipPx": 4545,
-        "offBy64Share": 17,
-        "p90OffsetPx": 72
+        "offBy64Share": 17.4,
+        "p90OffsetPx": 73
       }
     },
     {
@@ -144,10 +144,10 @@
         "fallbackFlipChanges": 17,
         "fallbackFlipOsc": 3,
         "empty": 33,
-        "crossedSteps": 27,
+        "crossedSteps": 26,
         "rungChanges": 14,
         "rungOsc": 1,
-        "slipSteps": 45,
+        "slipSteps": 46,
         "medianSlipPx": 114,
         "maxSlipPx": 2011,
         "offBy64Share": 7.6,
