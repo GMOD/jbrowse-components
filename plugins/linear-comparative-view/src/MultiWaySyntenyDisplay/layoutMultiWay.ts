@@ -531,6 +531,9 @@ function oneWindow(left: MatePlacement, right: MatePlacement) {
   return left.feature.get('clipWindow') === right.feature.get('clipWindow')
 }
 
+const isShortPiece = ({ lane }: PlacedPiece) =>
+  lane.end - lane.start < SPLIT_AT_GAP_BP
+
 const placingLane = (lane: string) =>
   isPieceLane(lane) ? laneGenome(lane) : lane
 
@@ -690,22 +693,29 @@ function laneGapsOf(
     ).some(rest => placedElsewhere(left.anchor.refName, rest.start, rest.end))
     const paired =
       anchorGap !== undefined && !arrayPiece(left) && !arrayPiece(right)
-    const opens = oneRecord(left.lane, right.lane) || !elsewhere
     if (paired && parted(left.lane, right.lane)) {
-      // a stray hit beside the gap sets no distance to what lies past it
+      // a short piece the lane's own longer sequence lies past is a stray hit,
+      // which sets no distance
+      const besideStray =
+        (isShortPiece(left) || isShortPiece(right)) &&
+        drawn.some(
+          p =>
+            !arrayPiece(p) &&
+            !isShortPiece(p) &&
+            p.anchor.refName === anchor.refName &&
+            p.anchor.start < hi &&
+            p.anchor.end > lo,
+        )
       acrossGaps.push({
         start: left.lane.end,
         end: right.lane.start,
-        anchorBp:
-          opens ||
-          Math.min(
-            left.lane.end - left.lane.start,
-            right.lane.end - right.lane.start,
-          ) >= SPLIT_AT_GAP_BP
-            ? hi - lo
-            : 0,
+        anchorBp: besideStray ? 0 : hi - lo,
       })
-    } else if (paired && oneWindow(left.lane, right.lane) && opens) {
+    } else if (
+      paired &&
+      oneWindow(left.lane, right.lane) &&
+      (oneRecord(left.lane, right.lane) || !elsewhere)
+    ) {
       const at = left.lane.end
       const net = hi - lo - laneGap
       if (laneGap >= 0 && net >= SPLIT_AT_GAP_BP) {

@@ -40,8 +40,16 @@ alignment empties one lane.
   every gap longer and checks that the drawing stays the same. Drawing the two
   sides end to end would move one off its anchor stretch, which reads as a
   deletion.
-  Two pieces of the drawn strand that line up without the gap record line up
-  with it, whatever turned pieces or stray hits lie between them and the gap.
+  Pieces in the order of the reference stay under it across every gap, whatever
+  turned pieces lie between and whatever the haplotype's other contigs place in
+  the stretch skipped. A gap beside an array record is sized from the array, so
+  this does not hold there. A piece under 10 kb beside a gap is taken for a
+  stray hit, which opens nothing, where a longer piece of the lane's own contig
+  lies in the stretch it would skip. What that leaves: a repeat hit just over
+  10 kb before a gap still opens the whole distance to it, and a stray after a
+  gap leaves what follows it short by the reference that gap skips. The lengths
+  are as the fetch cut them, so a pan can move such a lane; reading the cut
+  ones as long moved lanes no less.
   A turned piece itself can sit off: forward 0-50k, turned 75-100k, a gap,
   forward 100-200k draws the turned piece 25 kb off, since the whole hole opens
   at the gap. Splitting it, by where the turned pieces align, between the spot

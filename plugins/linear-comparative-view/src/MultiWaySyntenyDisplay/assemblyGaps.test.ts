@@ -575,23 +575,6 @@ function seesEveryGap(features: SimpleFeature[]) {
   )
 }
 
-/** how far right of its own reference base each piece read on `strand` opens */
-function shiftsOn(features: SimpleFeature[], strand: 1 | -1) {
-  const { features: placed, assemblyGaps } = heldOf(features)
-  const openings = laneIndelsOf(groupFeatures(placed), assemblyGaps).openings(
-    'L',
-    'ctg',
-    strand < 0,
-  )
-  return placed
-    .filter(f => f.get('strand') === strand)
-    .map(f => {
-      const { start } = f.get('mate') as { start: number }
-      const opened = openedBp(openings, start, true)
-      return opened + (strand < 0 ? f.get('end') : -f.get('start'))
-    })
-}
-
 test('a piece lane holds both sides of a gap however many N it has', async () => {
   const lanesOf = async (n: number) => {
     const { lanes } = await tablesOf(
@@ -622,6 +605,122 @@ test('pieces of a contig further than a window apart stay two lanes, a gap betwe
     )
     expect(lanes.assembly).toHaveLength(3)
   }
+})
+
+/** how far right of its own reference base each piece of the lane read on `strand` opens */
+function shiftsOn(features: SimpleFeature[], strand: 1 | -1) {
+  const { features: placed, assemblyGaps } = heldOf(features)
+  const openings = laneIndelsOf(groupFeatures(placed), assemblyGaps).openings(
+    'L',
+    'ctg',
+    strand < 0,
+  )
+  return placed.flatMap(f => {
+    const { refName, start } = f.get('mate') as {
+      refName: string
+      start: number
+    }
+    const opened = openedBp(openings, start, true)
+    return refName === 'ctg' && f.get('strand') === strand
+      ? [opened + (strand < 0 ? f.get('end') : -f.get('start'))]
+      : []
+  })
+}
+
+/** a stretch of the reference on a contig of the haplotype that nothing joins to the lane's */
+const unplaced = (start: number, end: number, i = 0) =>
+  new SimpleFeature({
+    uniqueId: `unplaced${i}`,
+    syntenyId: `unplaced${i}`,
+    refName: 'chr1',
+    start,
+    end,
+    strand: 1,
+    mate: {
+      assemblyName: 'L',
+      refName: `unplaced${i}`,
+      start: 0,
+      end: end - start,
+    },
+  })
+
+test('a short piece between two gaps keeps its neighbours apart as the reference does, though another contig places some of what it skips', () => {
+  const parts: Part[] = [
+    { piece: [0, 60_000] },
+    gap,
+    { piece: [90_000, 95_000] },
+    gap,
+    { piece: [95_000, 200_000] },
+  ]
+  for (const [strand, lane] of [
+    [1, parts],
+    [-1, turnedRound(parts)],
+  ] as const) {
+    for (const end of [70_200, 90_000]) {
+      const features = [...laneRecords(lane), unplaced(70_000, end)]
+      expect(new Set(shiftsOn(features, strand)).size).toBe(1)
+    }
+  }
+})
+
+/**
+ * A scaffold: contigs in the order of the reference with some of it lost at
+ * each gap between them, which other contigs or a repeat elsewhere may place.
+ * Some hold an inversion, or a deletion and then one
+ */
+function randomScaffold(seed: number) {
+  let state = seed * 7919 + 1
+  const random = () => {
+    state = (state * 1_103_515_245 + 12_345) % 2_147_483_648
+    return state / 2_147_483_648
+  }
+  const parts: Part[] = []
+  const elsewhere: SimpleFeature[] = []
+  let at = 0
+  while (at < 2 * WINDOW) {
+    const end = at + 1000 + Math.floor(random() ** 3 * 80_000)
+    const third = Math.floor((end - at) / 3)
+    const [a, b] = [at + third, at + 2 * third]
+    const kind = random()
+    parts.push(
+      ...(kind < 0.1
+        ? [
+            { piece: [at, a] as const },
+            joined,
+            { piece: [b, end, -1] as const },
+            joined,
+            { piece: [a, b, -1] as const },
+          ]
+        : kind < 0.2
+          ? [
+              { piece: [at, a] as const },
+              joined,
+              { piece: [b, end, -1] as const },
+            ]
+          : [{ piece: [at, end] as const }]),
+      { own: Math.floor(random() * 2000), n: 100 },
+    )
+    at = end + (random() < 0.7 ? Math.floor(random() * 20_000) : 0)
+    if (at - end > 500 && random() < 0.5) {
+      const upTo = random() < 0.5 ? at : end + 200
+      elsewhere.push(unplaced(end, upTo, elsewhere.length))
+    }
+  }
+  return { parts: parts.slice(0, -1), elsewhere }
+}
+
+test('forward contigs in the order of the reference stay under it across every gap, whatever else the haplotype places in the stretches they skip', () => {
+  let elsewhereAll = 0
+  for (let seed = 1; seed <= 100; seed++) {
+    const { parts, elsewhere } = randomScaffold(seed)
+    elsewhereAll += elsewhere.length
+    for (const strand of [1, -1] as const) {
+      const features = laneRecords(strand < 0 ? turnedRound(parts) : parts)
+      const shifts = shiftsOn([...features, ...elsewhere], strand)
+      expect([seed, strand, ...new Set(shifts)]).toHaveLength(3)
+    }
+  }
+  expect(elsewhereAll).toBeGreaterThan(100)
 })
 
 test.each([
