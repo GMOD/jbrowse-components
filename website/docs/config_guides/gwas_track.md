@@ -6,31 +6,48 @@ description:
 guide_category: Track types
 ---
 
-A `GWASTrack` renders association results as a Manhattan plot. Most of the setup
-is preparing a bgzipped, tabix-indexed BED-like file whose score column is in
--log₁₀(p) units (or set `scoreTransform` to convert). Add a PLINK `.ld` file to
-color points by linkage disequilibrium to an index SNP. The plot is a
-[mark display](/docs/config_guides/mark_display) whose default plot is a point
-per SNP at its score, so its marks, scales, facets and rows all apply, and any
-`FeatureTrack` can draw the same plot from one of its numeric columns — see
-[any scored feature file](#any-scored-feature-file).
+A `GWASTrack` draws association results as a Manhattan plot, from a bgzipped,
+tabix-indexed table:
+
+```json addtrack
+{
+  "type": "GWASTrack",
+  "trackId": "my_gwas",
+  "name": "My GWAS",
+  "assemblyNames": ["hg19"],
+  "adapter": {
+    "type": "GWASAdapter",
+    "uri": "https://yourhost/results.sorted.txt.gz",
+    "scoreColumn": "neg_log_pvalue"
+  }
+}
+```
 
 <Figure src="/img/gwas/manhattan.png" caption="A GWAS track as a Manhattan plot, each point a variant at its -log₁₀(p)."/>
 
+- A PLINK `.ld` file adds [colors by linkage disequilibrium](#example) to an
+  index SNP
+- The plot is a [mark display](/docs/config_guides/mark_display) with a point
+  per SNP at its score, so its marks, scales, facets and rows all apply
+- A `FeatureTrack` can draw the same plot from
+  [any numeric column](#any-scored-feature-file)
+
 ## Preparing the GWAS file
 
-`GWASAdapter` reads a bgzipped, tabix-indexed BED-like file with a `#`-prefixed
-header row whose score column is in **-log₁₀(p) units**.
-[`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) converts a raw
-p-value column (`negLog10`) or a natural-log one (`negLog10FromLn`, a Pan-UKBB
-`ln P` column) at read time. The `name` column (4th BED field) is the SNP id LD
-lookups key on; without it they fall back to `chr:bp` (1-based).
+`GWASAdapter` reads a BED-like file with a `#`-prefixed header row:
 
 ```text
 #chrom  chromStart  chromEnd  name      neg_log_pvalue
 chr1    109817590   109817591 rs4970383 1.234
 chr1    110162459   110162460 rs4971059 7.891
 ```
+
+- The score column is in **-log₁₀(p) units**. For a raw p-value column set
+  [`scoreTransform`](/docs/config/gwasadapter/#slot-scoretransform) to
+  `negLog10`, and for a natural-log one, such as Pan-UKBB's `ln P`, to
+  `negLog10FromLn`
+- The fourth column, `name`, is the SNP id the LD file is matched on. Without it
+  the match is by `chr:bp` (1-based)
 
 Prefix the header so tabix skips it, then sort, bgzip and index:
 
@@ -81,14 +98,9 @@ why the header is commented with `#`.
 
 ## Example
 
-A plot naming `r2` or `ld_role` joins each SNP's r² to the index SNP from the
-`GWASAdapter`'s `ldAdapter`; swap in `PlinkLDTabixAdapter` for an indexed
-`.ld.gz`. The first mark below colors every other point by r² in LocusZoom's
-five bins, and the second draws the index SNP alone as a pink diamond on top.
-The track menu's **LD → Color by LD to index SNP** makes the same pair of each
-point mark of the plot, keeping its size, steps and the other marks, and
-right-clicking a point pins it as the index
-([](/docs/config/linearmanhattandisplay)):
+Points colored by r² to an index SNP, in LocusZoom's five bins, with the index
+as a pink diamond. The `ldAdapter` gives each SNP two fields, `r2` and
+`ld_role`, for the marks to read:
 
 ```json addtrack
 {
@@ -149,9 +161,16 @@ right-clicking a point pins it as the index
 }
 ```
 
-The index is the highest-scoring SNP on screen when the plot first joins LD. To
-open on one you choose, as a figure or a shared link does, give its position as
-`indexSnp`, a 1-based `chr:bp`, on the track's entry in a
+<Figure caption="LD coloring at STAT4: the index SNP is the diamond, and the other points are colored by their r² to it." src="/img/gwas/locuszoom_ld.png" />
+
+- For an indexed `.ld.gz`, use `PlinkLDTabixAdapter` as the `ldAdapter`
+- **LD → Color by LD to index SNP** in the track menu writes the same two marks,
+  keeping the point's size and any other marks
+- The index is the highest-scoring SNP on screen when the plot first reads LD.
+  Right-clicking a point makes it the index instead
+
+To open on an index you choose, give its position as `indexSnp`, a 1-based
+`chr:bp`, on the track's entry in a
 [session spec](/docs/urlparams#advanced-track-configuration):
 
 ```json
@@ -174,18 +193,15 @@ open on one you choose, as a figure or a shared link does, give its position as
 
 ## Several studies
 
-To read one locus closely in a few studies, give each a separate `GWASTrack`
-with the `ldAdapter` and marks above, so each has the axis its own peak needs.
-Write the same `indexSnp` on each track's entry in the session spec, since
-otherwise each track picks its own top hit and the colors refer to different
-SNPs.
+**To read one locus in a few studies**, give each a separate `GWASTrack` with
+the `ldAdapter` and marks above, so each has the axis its peak needs.
 
-To compare many studies, stack them in one track. `MultiWiggleAdapter` takes a
-`GWASAdapter` per study and names each with its `source`, and `rows` draws a row
-per study. The rows share one axis, so a `symlog` scale keeps a weak peak
-readable beside a strong one; its `constant` is the score below which the axis
-stays close to linear, which keeps the noise low. The rule marks genome-wide
-significance on every row. Leaving `rows` out overlays the studies instead:
+Write the same `indexSnp` on each track's entry in the session spec, or
+right-click a point and pick **Color all GWAS tracks by LD to...**. Otherwise
+each track picks its own top hit, and the colors refer to different SNPs.
+
+**To compare many studies**, stack them in one track, with a `GWASAdapter` per
+study in a `MultiWiggleAdapter` and `rows` drawing a row per `source`:
 
 ```json addtrack
 {
@@ -229,45 +245,32 @@ significance on every row. Leaving `rows` out overlays the studies instead:
 }
 ```
 
+- The rows share one axis, and `symlog` keeps a weak peak readable beside a
+  strong one. Its `constant` is the score below which the axis stays close to
+  linear, which keeps the noise low
+- The rule marks genome-wide significance on every row
+- Leaving `rows` out overlays the studies
+- **A file with a p-value column per ancestry**, as Pan-UKB writes, is listed
+  once per column, each entry with a different `scoreColumn` and `source`
+
+**To color a stack by LD**, use the two LD marks from
+[the example above](#example):
+
+- Give each study's `GWASAdapter` an `ldAdapter`, the same file for all or a
+  panel per ancestry. A study without one draws grey
+- The track has one index SNP, the top hit across those studies or the
+  `indexSnp` you write
+
 **Create multi-row track...** in the track selector stacks the GWAS tracks you
-select on the same `symlog` axis. It adds no significance line. If any of them
-has the two LD marks from [the example above](#example), the stack is colored by
-LD; other custom marks are not carried over.
-
-A file with a p-value column per ancestry, as Pan-UKB writes, takes the same
-form: list the file once per column, each entry with a different `scoreColumn`
-and `source`.
-
-A stack colors by LD too. Give each study's `GWASAdapter` an `ldAdapter`, the
-same file for all or a panel per ancestry, and use the two LD marks from
-[the example above](#example). The track has one index SNP, the top hit across
-the studies with an `ldAdapter` or the `indexSnp` you write, and a study without
-one draws grey.
+select on the same `symlog` axis, with no significance line. The stack is
+colored by LD if any of them has the two LD marks; other custom marks are left
+out.
 
 ## Any scored feature file
 
-`LinearManhattanDisplay` is also a display of `FeatureTrack`, so a selection
-scan, a QTL table or any BED-like file with a numeric column draws as a
-Manhattan plot without a `GWASTrack` or a `GWASAdapter`. Name the display in the
-track's `displays` (it is also offered under the track menu's **Display
-types**), and its point mark's encoding sets what it reads:
-
-- `encoding.y` — the column plotted as y. The default `score` is the BED score
-  column (or what the adapter's `scoreColumn` rewrote it to); an explicit name
-  reaches a raw column of the file. A feature with no finite value there is
-  skipped.
-- `encoding.color: { "field": "population" }` — gives each distinct value of a
-  column a different color and draws a key of the values found. A value takes
-  the same color in every region and session. Its
-  [`scale.domain`](/docs/config/markcolor/#slot-scaledomain) is the order those
-  values take, in the key and in the colors: the values it lists come first, in
-  that order, and the rest follow sorted, and `scale.range` assigns them colors.
-
-The track menu's **Edit marks...** edits both, and `encoding.size` is the point
-diameter in px. A point stands at the middle of its window; `"mark": "rule"`
-draws the window across its extent, `encoding.strokeWidth` px thick. Hovering a
-point shows its locus and score, and names the SNP on a first line when
-[`tooltip`](/docs/config/marktooltip) names its column (`"tooltip": "name"`).
+A selection scan, a QTL table or any BED-like file with a numeric column draws
+as a Manhattan plot on a `FeatureTrack`, with no `GWASTrack`. It is also under
+the track menu's **Display types**:
 
 ```json addtrack
 {
@@ -290,6 +293,20 @@ point shows its locus and score, and names the SNP on a first line when
   ]
 }
 ```
+
+- **`y`** is the column plotted. The default `score` is the BED score column, or
+  the one the adapter's `scoreColumn` names. A feature with no finite value
+  there is skipped
+- **`color`** as a column name gives each of its values a color, with a key.
+  [`scale.domain`](/docs/config/markcolor/#slot-scaledomain) orders the values
+  and `scale.range` picks their colors
+- **`size`** is the point's diameter in px. A point stands at the middle of its
+  window, and `"mark": "rule"` draws the whole window instead, `strokeWidth` px
+  thick
+- **`"tooltip": "name"`** beside `marks` puts that column on the first line of
+  the hover box
+
+**Edit marks...** in the track menu edits all of these but the tooltip.
 
 ## See also
 
