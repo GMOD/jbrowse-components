@@ -1,162 +1,135 @@
 ---
 title: JBrowse Desktop
 description:
-  Every way JBrowse Desktop opens a genome, a track, a session or a link, from
-  its start screen and from the command line
+  What JBrowse Desktop adds to the browser, from its start screen, files opened
+  by path and saved sessions to the command line
 guide_category: General usage
 ---
 
-JBrowse Desktop is a genome browser that runs on your own computer and reads
-files straight from your disk. [](/docs/quickstart_desktop) walks through a
-first session; the sections below cover each way to open data, one at a time.
+JBrowse Desktop runs on your own computer and reads files straight from your
+disk. [](/docs/quickstart_desktop) walks through a first session, and
+[](/docs/user_guides/basic_usage) covers the controls it shares with JBrowse
+Web. The parts below are found only in Desktop.
 
 <Figure src="/img/desktop-landing.png" caption="The start screen, before any session has been saved." />
 
 ## The start screen
 
-- **Open your own genome** loads a genome from local files or URLs
-  ([Open your own genome](#open-your-own-genome)).
-- **Browse hosted genomes** launches from a searchable table of public reference
-  genomes.
-- **Favorite genomes** and **Quickstart list** are one-click launchers for
-  genomes you have starred or saved. The Quickstart list appears once you
-  [save a session to it](#save-a-genome-to-the-quickstart-list).
-- **Recently opened sessions**, on the right, holds saved sessions and
-  autosaves. Click one to reopen it.
-- Drop a `.jbrowse` or `config.json` file anywhere on the start screen, or on an
-  open session, to open it. Dropped genome files open the "Open your own genome"
-  dialog with them already added, and track files dropped on a session open the
-  "Add a track" form aimed at the view they were dropped on.
-- **Tools → Factory reset...** deletes your autosaves, the recent sessions list,
-  your global plugins and the indexes JBrowse built. Session files you saved
-  stay on disk, but one that opened a FASTA with no `.fai` beside it no longer
-  loads that genome.
+- **Open your own genome** takes files or URLs ([below](#open-your-own-genome)).
+- **Browse hosted genomes** searches the public ones
+  ([below](#browse-hosted-genomes)).
+- **Favorite genomes** opens a genome you starred in one click.
+- **Recently opened sessions** lists saved sessions and autosaves.
+
+Dropping a `.jbrowse` or `config.json` file on the window opens it. Dropping
+genome files opens the form with them filled in.
 
 ## Open your own genome
 
-- Drop the sequence file (FASTA, bgzip-compressed FASTA, 2bit or GenBank, with
-  any `.fai` or `.gzi` beside it) onto the drop area, or click it to browse.
-  **Open from a URL** takes file URLs, one per line. A GenBank file opens as the
-  genome only; [adding it as a track](#add-tracks) too draws its features, and
-  dropping it on an open view stages it as that track.
-- JBrowse classifies each file. Once it recognizes a sequence it shows a
-  confirmation card with a **Genome name** field, and the drop area stays put,
-  so a forgotten `.fai` can go in afterwards.
-- **Enter details manually** opens a form with a **Format** dropdown for a file
-  whose name does not match the conventions: indexed FASTA, compressed FASTA,
-  plain FASTA (indexed on open, reading the whole file, so supply a `.fai` for a
-  large genome), 2bit, GenBank, or `.chrom.sizes`.
-- A `.chrom.sizes` gives the assembly its reference names and lengths and no
-  bases, a fraction of the size and enough for whole-genome and synteny views.
-  The dialog warns that the sequence track and GC content then draw nothing,
-  CRAM cannot decode, and a feature has no sequence to show.
-- **More options** sets a display name, refName aliases (`chr1` and `1` as one
-  contig) or cytobands. **Add another genome** stages the current one and starts
-  on the next, for comparative views.
-- **Open** starts a session on the new genome and asks which view to launch.
-  Click **Launch view**, then **Open** for a linear genome view. Files can be
-  dropped on the session once a view is open.
+- Drop the sequence file on the form, with its `.fai` or `.gzi` if it has them.
+  FASTA, bgzip-compressed FASTA, 2bit and GenBank all work. **Open from a URL**
+  takes web addresses, one per line.
+- Check the **Genome name** and click **Open**.
+- Click **Launch view**, then **Open** for a linear genome view.
+
+A few files need more:
+
+- **A large FASTA with no `.fai`** is indexed when you open it, which reads the
+  whole file. Make the `.fai` first with `samtools faidx genome.fa`.
+- **A file with an unusual name:** click **Enter details manually** and pick its
+  **Format**.
+- **A `.chrom.sizes` file** has the names and lengths of the sequences and no
+  bases. It is enough for whole-genome and synteny views. The sequence and GC
+  content tracks then draw nothing, CRAM files do not open, and features have no
+  sequence to show.
+- **A GenBank file** opens as a genome without its genes. To draw them, drop the
+  file again on the open view.
+
+**More options** sets a display name, cytobands, or refName aliases, which let a
+file that says `1` match a genome that says `chr1`. To compare genomes, click
+**Add another genome** and give the next one.
 
 ## Browse hosted genomes
 
-A hosted genome needs no files. A search by name, scientific name or accession
-covers every group (UCSC, GenArk and so on); with the box empty, the **Group**
-selector picks which one to browse. Click **launch** to open a genome, and star
-it to add it to **Favorite genomes**. To open several in one session for
-comparative work, turn on **Enable multiple selection** in the ⋮ menu.
-
-A hosted genome comes with [](/docs/user_guides/blat) under **Tools**.
+Search by name, scientific name or accession, and click **launch**. The star
+beside a genome adds it to **Favorite genomes**. To open several in one session,
+turn on **Enable multiple selection** in the ⋮ menu. A hosted genome has
+[](/docs/user_guides/blat) under **Tools**.
 
 <Figure src="/img/desktop-available-genomes-steps.png" caption="Browse hosted genomes (1) opens the table, and launch (2) opens a session on that genome."/>
 
 ## Add tracks
 
-Choose **File → Open track...**, choose **Add track...** in the track selector's
-☰ menu, or drop files on an open view. Desktop reads the same formats as
-JBrowse Web ([](/docs/config_guides/file_types)).
-
-- **One file:** set the **Main file** as a path or URL, and leave the **Index
-  file** blank to have it inferred.
-- **Many files:** **Add multiple tracks at once** in the same form pairs each
-  file with its index. Dropping files on a view opens this form.
+Tracks open
+[as they do in JBrowse Web](/docs/user_guides/basic_usage#opening-tracks), from
+**File → Open track...** or by dropping files on a view. Desktop stores the path
+of each file, so a track is still there when you reopen the session, and it
+looks for the index beside the file by itself.
 
 <Figure src="/img/desktop-add-track-steps.png" caption="File → Open track... (1) opens the form, which takes a file or URL (2) and infers its index (3)."/>
 
-### Gene annotations (GFF3 and GTF)
+JBrowse holds an unindexed `.gff3` or `.gtf` in memory whole. For a full genome
+of genes, sort, bgzip and tabix the file
+([commands](/docs/quickstart_web#gff3-and-gtf)).
 
-A plain `.gff3` or `.gtf` needs no index, the fast path for one chromosome's
-worth of annotation. An unindexed file is parsed once and held whole in memory,
-so sort, bgzip and tabix anything genome-scale (`jbrowse sort-gff` handles both
-formats) and give the form the `.gz` as the main file; it infers the `.tbi`
-beside it.
-
-### Pangenome graphs
-
-A GFA, or a graph indexed by `gfa-to-tabix` or gbz-base, opens from local files
-once the GraphGenomeView plugin is installed:
+Pangenome graphs open from local files with a plugin:
 [](/docs/user_guides/graph_genome_view#on-jbrowse-desktop).
-
-### Connecting to a track hub
-
-**File → Open connection...** points at a UCSC track hub or a JBrowse hub, and
-its tracks appear in the track selector beside any you added by hand.
 
 ### Search a track's names
 
-Open the track's menu (the **⋮** button on the track) and choose **Track actions
-→ Index track**. Indexing runs as a background job, after which names from that
-track can be typed into the location box. It is the in-app equivalent of
-`jbrowse text-index`, and appears only on a track it can index: a GenBank file,
-or GFF3, GTF or VCF, plain or tabix-indexed.
+Desktop builds the index that lets you type a gene name in the location box:
+
+- **Open track...** indexes a GFF3, GTF or GenBank file as it adds it, unless
+  you untick **Index track for text searching?**.
+- For any other track of those formats or VCF, choose **Track actions → Index
+  track** in the track menu. Indexing runs in the background.
 
 ## Save and reopen sessions
 
-JBrowse desktop autosaves continuously, and autosaves show up in "Recently
-opened sessions". The **File → Session** menu handles named sessions:
+Desktop saves as you work, and **Recently opened sessions** on the start screen
+lists every autosave. The **File → Session** menu keeps a session under a name:
 
-- **Save session as...** writes a `.jbrowse` file you can reopen or share.
-- **Open config.json or .jbrowse file...** reopens one. The start screen's
-  **File** menu has it too. Changes to a read-only file are autosaved
-  separately, leaving the file as it was.
-- **Export session to web...** produces a shareable URL for someone running
-  JBrowse Web.
+- **Save session as...** writes a `.jbrowse` file, and later changes go to that
+  file too.
+- **Open config.json or .jbrowse file...** opens one. Changes to a `config.json`
+  or a read-only file are saved in a separate autosave, and the file stays as it
+  was.
+- **Export session to web...** makes a link for someone using JBrowse Web. It
+  leaves out tracks from files on your disk, and does not work for a genome from
+  your disk.
+
+If a session could not be saved, Desktop asks before it closes.
+
+To start a new session from a saved one again and again, choose **Add to
+quickstart list** in its menu under **Recently opened sessions**. The
+**Quickstart list** then appears on the left.
+
+**Tools → Factory reset...** on the start screen deletes your autosaves, the
+recent sessions list, your global plugins and the indexes JBrowse built. Session
+files you saved and the Quickstart list stay, but a genome opened from a FASTA
+with no `.fai` no longer loads.
 
 ### Opening a JBrowse web link
 
-**Open JBrowse Web link...**, in the start screen's **File** menu or under
-**File → Session**, takes a JBrowse Web URL and rebuilds it as a new session:
+Choose **File → Session → Open JBrowse Web link...**, or **File → Open JBrowse
+Web link...** on the start screen, and paste any of these:
 
-- a [session spec](/docs/urlparams/#session-spec) link (`&session=spec-...`),
-  such as the **Open in JBrowse Web** link in a figure's **Open or rebuild this
-  view** dialog in these docs
-- the [URL parameter](/docs/urlparams/) shorthand, `&assembly=` with `&loc=`,
-  `&tracks=` and `&highlight=`
-- a `&hubURL=` link, attached as a connection; `&assembly=` naming one of the
-  hub's genomes opens at a place in it
-- a link from JBrowse Web's Share button, short (`&session=share-...`, with its
-  `&password=`) or long (`&session=encoded-...`); plugins the session added are
-  put through the same trust prompt as a config's
+- a link from JBrowse Web's **Share** button, whole, since the end of a short
+  link holds its password
+- the **Open in JBrowse Web** link under a figure in these docs
+- a link with a place in it, such as `&assembly=hg38&loc=chr1:1-10000`
+  ([URL parameters](/docs/urlparams/))
+- the address of a `config.json`
+- a [`&hubURL=` link](/docs/user_guides/connections#opening-a-hub-by-url)
 
-Desktop downloads the config the link names and saves it with the session. A
-short share link is read from the share service that config names, so it needs a
-network connection and the link's `&password=` intact. A link opens data from
-the web only: one whose config or session names a file on your computer is
-refused, so open local files from a saved session or config instead.
+The link opens as a new session, and Desktop saves its config with it. A link
+that names a file on your computer is refused. If the session adds plugins,
+Desktop asks whether you trust them.
 
-JBrowse Web's Share dialog has an "Open in JBrowse Desktop" button that opens
-the link it shows, through the same `jbrowse://` link.
-
-A figure's **Open or rebuild this view** dialog in these docs also has an **Open
-in JBrowse Desktop** button, through a `jbrowse://` link the macOS and Windows
-installers register. The Linux AppImage registers nothing by itself, so there
-paste the link, pass it on the command line (below), or integrate the AppImage
-with [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher).
-
-### Save a genome to the Quickstart list {#save-a-genome-to-the-quickstart-list}
-
-Select a session in "Recently opened sessions" and choose **Add to quickstart
-list** (the playlist-add icon, or the entry's action menu). It then appears in
-the **Quickstart list** on the left panel.
+JBrowse Web's Share dialog and the figures in these docs also have an **Open in
+JBrowse Desktop** button. It works on macOS and Windows. On Linux, paste the
+link, or set up the AppImage with
+[AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher).
 
 ## Launching from the command line
 
@@ -184,11 +157,12 @@ jbrowse-desktop --genome hg38 tumor.bam --track hg38-ncbiRefSeqCurated --loc EGF
 jbrowse-desktop myproject/config.json extra.bw --loc chr1:1-100,000
 ```
 
-- A FASTA, 2bit or `.chrom.sizes` is the genome. A FASTA needs its `.fai` beside
-  it here, from `samtools faidx genome.fa`; without one the view stays on
-  Loading. `aliases:<file>` and `cytobands:<file>` can follow it. Any other file
-  opens as a track, typed by its name, and `name:<label>` and `index:<file>` can
-  follow it.
+- A FASTA, 2bit or `.chrom.sizes` is the genome, and `aliases:<file>` and
+  `cytobands:<file>` can follow it.
+- A FASTA needs its `.fai` beside it here, from `samtools faidx genome.fa`.
+  Without one the view stays on Loading.
+- Any other file opens as a track, typed by its name, and `name:<label>` and
+  `index:<file>` can follow it.
 - A typed flag such as `--bam` or `--bigwig` sets the type of a file with an
   unrecognized name; `jbrowse-desktop --help` lists them.
 - `--genome` opens a genome from
@@ -246,23 +220,20 @@ jbrowse-desktop 'jbrowse://open?url=https%3A%2F%2Fjbrowse.org%2F...'
 ```sh
 jbrowse-desktop --renderer webgl   # force WebGL instead of auto-detecting WebGPU
 jbrowse-desktop --renderer canvas  # force the Canvas2D fallback
+jbrowse-desktop --mcp              # run the server an AI agent connects to
 jbrowse-desktop --version          # print the version and exit
 jbrowse-desktop --help             # print usage and exit
 ```
 
-`--renderer` is for a machine where WebGPU is unavailable or misbehaving, such
-as X11 forwarding or a remote desktop. Try `webgl` first and `canvas` only if
-WebGL is also unavailable. The flag takes effect only when Desktop is not
-already running. `--mcp` runs the server an AI agent uses to drive Desktop:
-[](/docs/agents).
+Use `--renderer` where tracks draw wrongly or not at all, such as over X11
+forwarding or a remote desktop. Try `webgl` first, then `canvas`. Quit Desktop
+before you use it, since a running Desktop ignores it.
 
 ## Open a folder the JBrowse CLI built
 
-A folder that holds data files and a `config.json` listing them opens in one
-step, with every track named. The [`jbrowse` command](/docs/cli) writes that
-folder, and records each file by a path relative to `config.json`, so the folder
-can be moved, copied to someone else or
-[put on a web server](/docs/config_guides/deploying#serve-a-config-apart-from-the-app):
+The [`jbrowse` command](/docs/cli) puts data files and a `config.json` listing
+them in one folder. You can move the folder, copy it to someone else or
+[put it on a web server](/docs/config_guides/deploying#serve-a-config-apart-from-the-app):
 
 ```bash
 jbrowse add-assembly genome.fa --name mygenome --load copy --out myproject
@@ -295,14 +266,10 @@ After another `add-track`, reopen `config.json` to see the new track.
 
 ## Connect an AI agent
 
-- Desktop runs an MCP server, so Claude Desktop, Claude Code or another MCP
-  client can open genomes, add tracks, read feature data and take screenshots in
-  the app you have open.
-- **Help → Connect an AI agent...** has this install's MCP config to copy, and a
-  prompt for an agent that works from the command line. [](/docs/agents) has the
-  rest.
-- An agent with a shell can also write the config and session files Desktop
-  opens: [](/docs/agents_authoring).
+Claude Desktop, Claude Code or another agent can open genomes, add tracks and
+take screenshots in the Desktop you have open. **Help → Connect an AI agent...**
+has the settings to copy ([](/docs/agents)). An agent can also write the config
+and session files Desktop opens ([](/docs/agents_authoring)).
 
 ## See also
 
