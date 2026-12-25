@@ -6,10 +6,9 @@ description:
 ---
 
 JBrowse Desktop is a genome browser that runs on your own computer and opens
-files straight from your disk. In about ten minutes you will install it, open a
-small sample genome, and add genes, sequencing reads and variants to it. Then
-you will open the human genome and put a file of your own on it, all without a
-terminal.
+files straight from your disk. In about ten minutes you will open a small sample
+genome with genes, sequencing reads and variants, then put a file of your own on
+the human genome.
 
 <Figure src="/img/desktop-quickstart.png" caption="The finished view: genes, sequencing reads and variants along the same stretch of the sample genome." />
 
@@ -97,10 +96,11 @@ hundreds of other tracks in the track selector. **Browse hosted genomes** has
 thousands of other species.
 
 Drag your file onto the view, with its index if it needs one
-([table below](#if-your-file-needs-an-index)), and click **Add 1 track**. With
-no file at hand, choose **File → Open track...** and paste this address as the
-**Main file**, then click **Add**. It holds RNA-seq reads from a lung cancer
-cell line:
+([table below](#if-your-file-needs-an-index)), and click **Add 1 track**.
+
+With no file at hand, use these RNA-seq reads from a lung cancer cell line.
+Choose **File → Open track...**, paste this address as the **Main file** and
+click **Add**:
 
 ```text
 https://jbrowse.org/demos/metex14/NCI-H596_RNA.bam
@@ -143,5 +143,6 @@ disk, send the data too, and they add it on their computer.
 - [](/docs/user_guides/desktop)
 - [](/docs/user_guides/basic_usage)
 - [](/docs/quickstart_web)
+- [](/docs/tutorials/new_genome)
 - [Tutorials](/docs/tutorials)
 - [](/docs/faq)
