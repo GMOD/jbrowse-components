@@ -349,15 +349,29 @@ minimap2 -Y -ax sr reference.fa line_1.fq.gz line_2.fq.gz | samtools sort -m 1G 
 samtools index -c line.bam
 ```
 
-A line's copy number in a bin is its reads there over the median reads of a 1 kb
-bin in the unit-sized windows beside the repeat.
+A line's copy number in a 1 kb bin is its depth there over the median depth of
+the bins beside the repeat. This writes a BED line per bin per line, for every
+BAM in the folder:
 
-- count each line's reads per bin of `bins.bed`, a BED of 1 kb windows over the
-  repeat and its flanks, with `samtools bedcov bins.bed line.bam`, and divide
-- write one BED line per bin per line, under the tab-separated header
-  `#chrom start end name sample cn`: the track finds `sample` and `cn` by name
+```bash
+# bins over the repeat, chr18:1,630,829-1,662,049, and its own width each side
+awk 'BEGIN { OFS = "\t"; for (s = 1600000; s < 1694000; s += 1000) print "chr18", s, s + 1000 }' >bins.bed
 
-Then sort, compress and index it:
+# the track finds the sample and cn columns by these names
+printf '#chrom\tstart\tend\tname\tsample\tcn\n' >depth.bed
+for bam in *.bam; do
+  samtools bedcov bins.bed "$bam" >coverage.txt
+  # the median bin outside the repeat counts as one copy
+  one=$(awk '$3 <= 1630000 || $2 >= 1663000 { print $4 }' coverage.txt | sort -n |
+    awk '{ depth[NR] = $1 } END { print depth[int((NR + 1) / 2)] }')
+  # the BAM's name is the sample name, as in the first column of the samples table
+  awk -v one="$one" -v sample="${bam%.bam}" '{ cn = $4 / one
+    printf "%s\t%s\t%s\t%.1f\t%s\t%.2f\n", $1, $2, $3, cn, sample, cn }' coverage.txt >>depth.bed
+done
+```
+
+Then sort, compress and index it, and put it and your samples table in the
+[track above](#load-read-depth-as-one-row-per-line):
 
 <!-- from: scripts/build_soybean_cn_locus.sh -->
 
@@ -368,7 +382,8 @@ tabix -C -p bed depth.bed.gz
 
 For a stack of your own assemblies, align each one to the one below it. A
 `PAFAdapter` reads one PAF for the whole stack, so each sequence name carries
-its assembly first, as `Jack#1#chr18`:
+its assembly first, as `Jack#1#chr18`. Run this for each neighbouring pair, and
+join the PAFs with `cat`:
 
 <!-- from: scripts/build_soybean_cn_locus.sh -->
 

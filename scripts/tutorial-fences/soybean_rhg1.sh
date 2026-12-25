@@ -28,13 +28,10 @@ PY
   # one its whole sequence
   [ "$(samtools view -c -f 0x800 line.bam)" -gt 20 ]
   [ "$(samtools view line.bam | awk '$6 ~ /H/' | wc -l)" = 0 ]
-  # the page's sum: a bin's reads over the median bin beside the repeat
-  awk 'BEGIN { OFS = "\t"; for (s = 1600000; s < 1694000; s += 1000) print "chr18", s, s + 1000 }' >bins.bed
-  samtools bedcov bins.bed line.bam >coverage
-  awk '$3 <= 1630000 || $2 >= 1663000 { print $4 }' coverage | sort -n >flanks
-  awk 'NR == FNR { flank[NR] = $1; n = NR; next }
-    $2 >= 1631000 && $3 <= 1662000 { cn = $4 / flank[int((n + 1) / 2)]; bins++; if (cn > 2.5 && cn < 3.5) three++ }
-    END { print three + 0, "of", bins, "bins at three copies"; exit !(bins == 31 && three > 25) }' flanks coverage
+  run_fence 'samtools bedcov bins.bed'
+  sed -n 1p depth.bed | grep -xP '#chrom\tstart\tend\tname\tsample\tcn'
+  awk -F'\t' '$2 >= 1631000 && $3 <= 1662000 && $5 == "line" { bins++; if ($6 > 2.5 && $6 < 3.5) three++ }
+    END { print three + 0, "of", bins, "bins at three copies"; exit !(bins == 31 && three > 25) }' depth.bed
 }
 
 check_table() {
