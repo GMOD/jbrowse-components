@@ -11,6 +11,7 @@ import LinearReadVsRefMenuItemF from './LinearReadVsRef/index.ts'
 import LinearSyntenyDisplayF from './LinearSyntenyDisplay/index.ts'
 import SyntenyGetCigarMap from './LinearSyntenyRPC/SyntenyGetCigarMap.ts'
 import { SyntenyGetFeaturesAndPositions } from './LinearSyntenyRPC/SyntenyGetFeaturesAndPositions.ts'
+import SyntenyResolveBlock from './LinearSyntenyRPC/SyntenyResolveBlock.ts'
 import SyntenyResolveMatchingRegion from './LinearSyntenyRPC/SyntenyResolveMatchingRegion.ts'
 import LinearSyntenyViewF from './LinearSyntenyView/index.ts'
 import MultiWayGetFeatures from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
@@ -70,6 +71,7 @@ export default class LinearComparativeViewPlugin extends Plugin {
     pluginManager.addRpcMethod(
       () => new SyntenyResolveMatchingRegion(pluginManager),
     )
+    pluginManager.addRpcMethod(() => new SyntenyResolveBlock(pluginManager))
   }
 
   configure(pluginManager: PluginManager) {

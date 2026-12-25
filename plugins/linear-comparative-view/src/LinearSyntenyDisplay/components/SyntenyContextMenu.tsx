@@ -6,6 +6,11 @@ import { observer } from 'mobx-react'
 
 import { centerStackOnFeature } from '../../SyntenyFeatureDetail/centerOnFeature.ts'
 import { bandMoveTargets } from '../bandMoveTargets.ts'
+import {
+  BLOCK_PARTS,
+  canResolveBlock,
+  centerOnBlock,
+} from '../centerOnBlock.ts'
 import { moveMatchingPanel } from '../moveMatchingPanel.ts'
 import { syntenyWidgetFeature } from '../syntenyWidgetFeature.ts'
 
@@ -79,6 +84,25 @@ const SyntenyContextMenu = observer(function SyntenyContextMenu({
             }
           },
         },
+        ...(canResolveBlock(feature)
+          ? [
+              {
+                label: 'Center view on its block',
+                helpText:
+                  'The run of alignments in the same order on both genomes that this one belongs to, such as a whole inversion.',
+                subMenu: BLOCK_PARTS.map(({ part, label }) => ({
+                  label,
+                  onClick: () => {
+                    centerOnBlock({ model, feat: feature, part }).catch(
+                      (e: unknown) => {
+                        session.notifyError(`${e}`, e)
+                      },
+                    )
+                  },
+                })),
+              },
+            ]
+          : []),
         {
           label: 'Hide this feature',
           icon: VisibilityOffIcon,
