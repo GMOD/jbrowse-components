@@ -6,12 +6,9 @@ description:
 guide_category: Core configuration
 ---
 
-Every track reads data through an `adapter` whose `type` selects the reader, and
-the file's extension picks that type. Find your format in the tables below for
-the adapter that reads it and a link to its full config docs. Most adapters
-accept the [`uri` shorthand](#the-uri-shorthand), and a track over a format
-listed here can skip both keys — see
-[the whole-track shorthand](#the-whole-track-shorthand).
+The tables below list each file format with the `adapter` that reads it and a
+link to that adapter's config docs. For a format listed here, a track needs only
+the file's `uri` ([the whole-track shorthand](#the-whole-track-shorthand)).
 
 ## The `uri` shorthand
 
@@ -34,9 +31,10 @@ for a `.bam`, `.crai` for a `.cram`, `.fai` for a `.fa`, `.tbi` for a tabix
 ```
 
 - **Spell out the slot form** (`bamLocation` plus `index.location`) only when
-  the index is named differently or lives elsewhere. An adapter that takes an
-  endpoint, a set of files, or another adapter has no shorthand; each adapter's
-  config page states which keys it accepts above its slot table
+  the index has another name or is somewhere else.
+- **An adapter that takes an endpoint, a set of files, or another adapter** has
+  no shorthand. Each adapter's config page states which keys it accepts above
+  its slot table.
 - **Use CSI over TBI/BAI for a chromosome longer than 512 Mb** (some plant and
   animal genomes; CRAM's `.crai` has no such limit). BAM and the tabix-indexed
   adapters (VCF, GFF3, BED, BEDGRAPH, MAF, PAF) accept `csi: true`:
@@ -57,8 +55,8 @@ for a `.bam`, `.crai` for a `.cram`, `.fai` for a `.fa`, `.tbi` for a tabix
 
 ## The whole-track shorthand
 
-Every format in the tables below is one JBrowse recognizes by its extension, and
-that inference runs on a track config too:
+JBrowse recognizes every format in the tables below by its extension, so the
+file is all a track has to name:
 
 ```json addtrack
 {
@@ -68,15 +66,17 @@ that inference runs on a track config too:
 }
 ```
 
-The `Track type` column below names what the track becomes, the `Adapter` column
-names what it reads through, `name` defaults to the file name, and a config
-declaring exactly one assembly supplies `assemblyNames`. Write any of those keys
-yourself to override the guess: an explicit `type` picks a track type the
-extension would not, and an `adapter` block replaces the guessed one outright. A
-track listing `displays` names its `type` too, so the config schema can check
-those display types against it. A format the tables do not list needs the full
-form, and so does a file whose extension names one format while it holds another
-([the shortest track](/docs/config_guides/tracks#the-shortest-track)).
+It becomes the **Track type** and gets the **Adapter** of its row
+([what else is filled in](/docs/config_guides/tracks#the-shortest-track)). Write
+a key yourself to override the guess:
+
+- An explicit `type` picks a track type the extension would not.
+- An `adapter` block replaces the guessed one outright.
+- A track with a `displays` list has to name its `type` too, so the config
+  schema can check those displays against it.
+
+The full form is needed for a format the tables do not list, and for a file
+whose extension names one format while it holds another.
 
 ## Sequence / assembly
 
@@ -150,13 +150,17 @@ prefer the tabix or BigBed forms past small files.
 ### GTF gene models
 
 A GTF's lines do not name their parents, so the GTF adapters build the gene
-model themselves: lines sharing a `transcript_id` group under a transcript, and
-overlapping transcripts sharing a `gene_id` under a gene. A `gene` line keeps
-its transcripts together whether or not they overlap, and gives the gene its
-attributes. Without one, copies of a `gene_id` at separate loci, as in UCSC's
-refGene, draw as separate genes.
-[`aggregateField`](/docs/config/gtftabixadapter/#slot-aggregatefield) names the
-attribute that labels the gene, and `jbrowse sort-gff` sorts a GTF for tabix too
+model themselves:
+
+- Lines sharing a `transcript_id` make a transcript, and overlapping transcripts
+  sharing a `gene_id` make a gene.
+- A `gene` line keeps its transcripts together whether or not they overlap, and
+  gives the gene its attributes. Without one, copies of a `gene_id` at separate
+  loci, as in UCSC's refGene, draw as separate genes.
+- [`aggregateField`](/docs/config/gtftabixadapter/#slot-aggregatefield) names
+  the attribute that labels the gene.
+
+`jbrowse sort-gff` sorts a GTF for tabix too
 ([quickstart](/docs/quickstart_web#gff3-and-gtf)).
 
 ### BigBed gene models
@@ -187,11 +191,11 @@ and its annotation, so one file is both the assembly and its feature track:
 }
 ```
 
-Each `LOCUS` record is one sequence, named by its `VERSION` accession or, with
-none, by its `LOCUS` name, and a record whose `LOCUS` line says `circular` is a
-circular sequence. A `gene` holds the transcripts and CDS that share its
-`/locus_tag` (else its `/gene`), and each feature's qualifiers are its
-attributes.
+- Each `LOCUS` record is one sequence, named by its `VERSION` accession or, with
+  none, by its `LOCUS` name.
+- A record whose `LOCUS` line says `circular` is a circular sequence.
+- A `gene` holds the transcripts and CDS that share its `/locus_tag` (else its
+  `/gene`), and each feature's qualifiers are its attributes.
 
 ## Quantitative / signal
 

@@ -38,11 +38,12 @@ Points at a hub's `hub.txt` ([](/docs/config/ucsctrackhubconnection)):
 
 ### JB2 track hub
 
-Points at another JBrowse 2 `config.json`, whose `tracks` array becomes the
-connection's track list and whose `assemblies` are added where the session lacks
-them. `assemblyNames` lists genomes by name or alias. A track whose type comes
-from a plugin this JBrowse does not have is left out, and a warning names the
-type ([](/docs/config/jb2trackhubconnection)):
+Points at another JBrowse 2 `config.json`
+([](/docs/config/jb2trackhubconnection)). Its `tracks` become the connection's
+track list, and its `assemblies` are added where the session lacks them.
+`assemblyNames` lists genomes by name or alias. A track whose type comes from a
+plugin this JBrowse does not have is left out, with a warning that names the
+type:
 
 ```json
 {
@@ -104,6 +105,5 @@ small even for a very large hub.
 ## See also
 
 - [Connections user guide](/docs/user_guides/connections)
-- [](/docs/config/baseconnection)
 - [Configuring tracks](/docs/config_guides/tracks)
 - [](/docs/config_guides/track_selector)

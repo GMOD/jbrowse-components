@@ -4,15 +4,17 @@ description: Per-track and aggregate full-text search indexes
 guide_category: Core configuration
 ---
 
-Text searching comes in two forms, both built with
-[`jbrowse text-index`](/docs/cli#jbrowse-text-index). An **aggregate index**
-(top-level `aggregateTextSearchAdapters`) is searched across many tracks at
-once, for a genome-wide gene-name index. A **per-track index** (a track's
-`textSearch` slot) makes just one track searchable.
+[`jbrowse text-index`](/docs/cli#jbrowse-text-index) builds the index that lets
+a user type a gene name in the search box, and writes its config entry. There
+are two forms:
 
-An index is written as the `.ix` that `jbrowse text-index` wrote, and the `.ixx`
-beside it derives from that name. In a config with one assembly, that path is
-the whole aggregate entry:
+- **An aggregate index** covers many tracks at once, under the top-level
+  `aggregateTextSearchAdapters`.
+- **A per-track index** makes just one track searchable, under the track's
+  `textSearch`.
+
+An entry names the `.ix` file, and JBrowse finds the `.ixx` beside it. In a
+config with one assembly, that path is the whole aggregate entry:
 
 ```json
 {
@@ -69,14 +71,17 @@ The others differ from GFF3:
 
 ## TrixTextSearchAdapter config
 
-`text-index` writes three files, and the adapter reads two of them: the `uri`
-shorthand names `ixLocation` (the `.ix` the search box reads) and derives
-`ixxLocation` (`uri` plus an `x`, the prefix index). Set the two
-[slots](/docs/config/trixtextsearchadapter) individually when the files do not
-sit together under those names. The third file, `<name>_meta.json`, records what
-the index was built from for whoever built it; JBrowse does not read it and has
-no slot for it. The entry also carries a `textSearchAdapterId`, which JBrowse 5
-ignores and JBrowse 4 needs to load the config.
+`text-index` writes three files:
+
+| File               | Is                                                 | Slot          |
+| ------------------ | -------------------------------------------------- | ------------- |
+| `<name>.ix`        | the index the search box reads                     | `ixLocation`  |
+| `<name>.ixx`       | the prefix index, found beside the `.ix`           | `ixxLocation` |
+| `<name>_meta.json` | what the index was built from, not read by JBrowse | none          |
+
+Set the two [slots](/docs/config/trixtextsearchadapter) yourself when the files
+are not together under those names. JBrowse 5 ignores the `textSearchAdapterId`
+that `text-index` also writes.
 
 A names index from JBrowse 1's `generate-names.pl` still works through
 [`JBrowse1TextSearchAdapter`](/docs/config/jbrowse1textsearchadapter), with
@@ -86,14 +91,15 @@ see
 
 ## Track hubs
 
-A UCSC track hub needs no index of your own. A hub track that declares
-`searchIndex` was built with those columns extra-indexed in its BigBed, and the
-[connection](/docs/user_guides/connections) searches it through a
-[`BigBedTextSearchAdapter`](/docs/config/bigbedtextsearchadapter). A track that
-also declares `searchTrix`, as the gene tracks of UCSC's GenArk hubs do, gains
-prefix and case-insensitive matching. Without `searchTrix`, a name matches only
-as the hub spells it. Transcripts that share a gene name and overlap are found
-as the one gene.
+A UCSC track hub needs no index of your own. The
+[connection](/docs/user_guides/connections) searches each track that declares
+`searchIndex` through a
+[`BigBedTextSearchAdapter`](/docs/config/bigbedtextsearchadapter):
+
+- A track that also declares `searchTrix`, as the gene tracks of UCSC's GenArk
+  hubs do, matches a prefix in any case.
+- Without `searchTrix`, a name matches only as the hub spells it.
+- Transcripts that share a gene name and overlap are found as the one gene.
 
 ## Troubleshooting
 
@@ -107,10 +113,11 @@ as the one gene.
   `symbol`, `gene` and `locus_tag`; add others with
   `--attributes=Name,ID,symbol,gene,locus_tag,gene_synonym`, and check that the
   feature type with the name is not in
-  [`--exclude`](/docs/cli#jbrowse-text-index). Without `--exclude`, `CDS` and
-  `exon` rows are skipped only where they have a `Parent`: a parentless one is
-  the gene itself, as in a Prokka GFF3 made without `--addgenes`, and is
-  indexed. An `--exclude` list skips every row of the types it names.
+  [`--exclude`](/docs/cli#jbrowse-text-index), which skips every row of the
+  types it names.
+- **`CDS` and `exon` rows are missing.** Without `--exclude`, they are skipped
+  where they have a `Parent`. A parentless one is the gene itself, as in a
+  Prokka GFF3 made without `--addgenes`, and is indexed.
 
 ## The trix index format
 
@@ -136,11 +143,11 @@ and an `.ixx` file recording the byte offset of each prefix (`signa000000435`).
 JBrowse extends the format: each `.ix` line also contains the feature's name and
 genomic location in an encoded form.
 
-A search matches a word from its first letter. So that `drb1` finds `HLA-DRB1`,
-a name with punctuation in it is also indexed by what follows each mark, where
-that is at least three characters and not a number, and where no more than 100
-features share it. `as1` ends thousands of antisense gene names, so it is not
-indexed as a word of its own, and `brca1-as1` is still found by typing `brca1`.
+A search matches a word from its first letter. A name with punctuation in it is
+also indexed by what follows each mark, so `drb1` finds `HLA-DRB1`. That part
+has to be at least three characters, not a number, and shared by no more than
+100 features: `as1` ends thousands of antisense gene names, so it is not indexed
+as a word of its own. Typing `brca1` still finds `brca1-as1`.
 
 ## See also
 

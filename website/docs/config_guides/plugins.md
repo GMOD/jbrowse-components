@@ -25,22 +25,18 @@ yourself by its url.
 ```
 
 - **`storePlugin` is the name the [plugin store](/plugin_store/) lists it
-  under.** It needs JBrowse 5 or later. JBrowse resolves it against the store
-  when the config loads, picking a build published for the version of JBrowse
-  doing the reading and, for a UMD build, checking its integrity hash. The
-  config pins no url or version, so this is the form to use in a config that
-  will be read for years, such as a permanent url or a track hub. Plugin authors
-  submit a PR to
-  [jbrowse-plugin-list](https://github.com/GMOD/jbrowse-plugin-list) to be
-  listed.
-- **`name` must match a UMD build's global.** Once the script has run, the
-  loader reads the plugin from the global `JBrowsePlugin<name>`, which the
-  bundler names (esbuild's `globalName`, rollup's `output.name`). The plugin
-  templates build the global `JBrowsePluginTemplate`, so their config gives
-  `"name": "Template"`. An ESM build declares its own name, and a store entry
-  supplies one.
+  under.** When the config loads, JBrowse picks a build published for its own
+  version, and checks a UMD build's integrity hash. The config pins no url or
+  version, so use this form in a config that will be read for years, such as a
+  track hub.
+- **`name` must match a UMD build's global**, `JBrowsePlugin<name>`, which the
+  bundler sets (esbuild's `globalName`, rollup's `output.name`). The plugin
+  templates build `JBrowsePluginTemplate`, so their config gives
+  `"name": "Template"`. An ESM build or a store entry supplies its own name.
 - **Embedded components load plugins inline**; see the
   [inline plugins example](https://jbrowse.org/storybook/lgv/inline-plugin/).
+
+<Figure src="/img/plugin_store.png" caption="The plugin store from the Tools menu. A plugin installed via the config shows a lock icon, and the GUI cannot remove it."/>
 
 ## Naming a build directly
 
@@ -85,11 +81,10 @@ store cannot be reached:
 A plugin entry naming `cjsUrl` fails that plugin by name, and the config opens
 without it. Use `url`/`umdUrl` or `esmUrl`.
 
-<Figure src="/img/plugin_store.png" caption="The plugin store from the Tools menu. A plugin installed via the config shows a lock icon, and the GUI cannot remove it."/>
-
 ## See also
 
 - [](/docs/user_guides/plugin_store)
 - [](/docs/developer_guide/)
 - [No-build plugin](/docs/developer_guides/no_build_plugin)
 - [Simple plugin tutorial](/docs/developer_guides/simple_plugin)
+- [Listing a plugin in the store](https://github.com/GMOD/jbrowse-plugin-list)
