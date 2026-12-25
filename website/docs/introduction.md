@@ -7,18 +7,21 @@ description:
 ---
 
 JBrowse 2 is a pluggable, open-source genome browser that runs on the web, on
-the desktop, and embedded in your own app. Data is organized into
-[assemblies](/docs/config_guides/assemblies) (reference genomes) and
-[tracks](/docs/config_guides/tracks) layered on top of them.
+the desktop, and embedded in your own app. It draws your files as
+[tracks](/docs/config_guides/tracks), such as genes or sequencing reads, along
+an [assembly](/docs/config_guides/assemblies), the reference genome they belong
+to.
 
 See the [tutorials](/docs/tutorials/), or hosted genomes at
 [Genome Hubs](https://genomes.jbrowse.org/).
 
 ## Run JBrowse
 
-- [JBrowse web](/docs/quickstart_web)
-- [JBrowse desktop](/docs/quickstart_desktop)
-- [](/docs/embedded_components)
+- [JBrowse web](/docs/quickstart_web): build a browser on a website that others
+  can open
+- [JBrowse desktop](/docs/quickstart_desktop): install it and open files from
+  your own computer
+- [](/docs/embedded_components): put a genome view in a React page
 
 ## Use JBrowse with an AI agent
 
@@ -33,6 +36,7 @@ See the [tutorials](/docs/tutorials/), or hosted genomes at
 - [Tutorials](/docs/tutorials)
 - [Feature overview](/features/)
 - [](/docs/faq)
+- [](/docs/troubleshooting)
 
 ## Configure and host
 

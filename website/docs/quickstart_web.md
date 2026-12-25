@@ -338,5 +338,6 @@ jbrowse upgrade jbrowse2 --tag v5.0.0-rc.2   # one version from that list
 - [](/docs/embedded_components)
 - [](/docs/agents_authoring)
 - [](/docs/faq)
+- [](/docs/troubleshooting)
 - [`build_quickstart_web.sh`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/build_quickstart_web.sh),
   this page's commands as one script

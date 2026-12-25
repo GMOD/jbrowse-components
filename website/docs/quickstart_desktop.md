@@ -111,7 +111,7 @@ are.
 
 If your track stays empty, first check that your file was made against hg38. A
 file made against hg19 draws in the wrong place, or nowhere: open **Human hg19
-(GRCh37)** for it.
+(GRCh37)** for it. [](/docs/troubleshooting) has the other causes.
 
 ## If your file needs an index
 
