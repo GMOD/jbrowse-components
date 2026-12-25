@@ -42,7 +42,7 @@ From [BaseRootModel](../baserootmodel): <span id="property-jbrowse">[`jbrowse`](
 | --- | --- |
 | <span id="volatile-adminmode">**adminMode**</span><br><code>boolean</code> |  |
 | <span id="volatile-version">**version**</span><br><code>string</code> |  |
-| <span id="volatile-gitcommit">**gitCommit**</span><br><code>string</code> |  |
+| <span id="volatile-gitcommit">**gitCommit**</span><br><code>any</code> |  |
 | <span id="volatile-savedsessionmetadata">**savedSessionMetadata**</span><br><code>SessionMetadata[] &#124; undefined</code> |  |
 | <span id="volatile-reloadpluginmanagercallback">**reloadPluginManagerCallback**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(_configSnapshot, _sessionSnapshot) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(_configSnapshot: Record&lt;string, unknown&gt;, _sessionSnapshot: Record&lt;string, unknown&gt;) =&gt; void</code></pre></dialog></span> |  |
 
