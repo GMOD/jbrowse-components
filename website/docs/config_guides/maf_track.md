@@ -6,29 +6,9 @@ description:
 guide_category: Track types
 ---
 
-A `MafTrack` (with a `LinearMafDisplay`) shows a multiple alignment of several
-species against a reference, one row per species with a coverage summary on top.
-JBrowse reads three formats (BigMaf, tabix MAF, bgzipped TAF). Supply the
-species with a `samples` array, a `treeLocation` Newick tree, or both.
-
-## Adapters
-
-<!-- BEGIN GENERATED FILE_TYPES maf -->
-
-<!-- prettier-ignore -->
-| Format | Adapter | Track type | Notes |
-| --- | --- | --- | --- |
-| BigMaf | [](/docs/config/bigmafadapter) | [](/docs/config/maftrack) |  |
-| Indexed MAF (bgzip + .tai) | [](/docs/config/bgzipmafadapter) | [](/docs/config/maftrack) | A published whole-genome multiple alignment, read by locus |
-| MAF (tabix) | [](/docs/config/maftabixadapter) | [](/docs/config/maftrack) |  |
-| TAF (bgzipped Taffy) | [](/docs/config/bgziptaffyadapter) | [](/docs/config/maftrack) |  |
-
-<!-- END GENERATED FILE_TYPES maf -->
-
-The UCSC ce11 26-way as a tabix BED, ordered by its phylogenetic tree.
-`MafTabixAdapter` takes the
-[`uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand) for the BED
-and its `.tbi`, plus a `tree` for the tree:
+A `MafTrack` shows a multiple alignment of several species against a reference,
+one row per species with a coverage band on top. The UCSC ce11 26-way, its rows
+ordered by its tree:
 
 ```json addtrack
 {
@@ -46,34 +26,46 @@ and its `.tbi`, plus a `tree` for the tree:
 
 <Figure src="/img/maf_track.png" caption="The 26-way under the ce11 genes: a coverage band, then one row per species ordered by the tree."/>
 
-`BigMafAdapter` has no `uri` shorthand and takes a `bigBedLocation`, as in the
-[470-way example](#a-larger-example-the-human-470-way).
+## Adapters
+
+<!-- BEGIN GENERATED FILE_TYPES maf -->
+
+<!-- prettier-ignore -->
+| Format | Adapter | Track type | Notes |
+| --- | --- | --- | --- |
+| BigMaf | [](/docs/config/bigmafadapter) | [](/docs/config/maftrack) |  |
+| Indexed MAF (bgzip + .tai) | [](/docs/config/bgzipmafadapter) | [](/docs/config/maftrack) | A published whole-genome multiple alignment, read by locus |
+| MAF (tabix) | [](/docs/config/maftabixadapter) | [](/docs/config/maftrack) |  |
+| TAF (bgzipped Taffy) | [](/docs/config/bgziptaffyadapter) | [](/docs/config/maftrack) |  |
+
+<!-- END GENERATED FILE_TYPES maf -->
+
+All but `BigMafAdapter` take the
+[`uri` shorthand](/docs/config_guides/file_types#the-uri-shorthand) for the file
+and its index, plus a `tree`. `BigMafAdapter` takes a `bigBedLocation`, as in
+the [470-way example](#a-larger-example-the-human-470-way).
 
 ## The samples array
 
-The species come from a `samples` array, a `treeLocation`/`tree` Newick tree, or
-both. With a tree, its leaf names are the sample set and the row order, and
-`samples` becomes an override table matched by id; a leaf with no entry keeps
-its leaf name as its label.
+The species come from a `samples` array, a Newick `tree`, or both. With a tree,
+its leaves are the species and their order, and `samples` adds labels and colors
+by id.
 
-A [`samples`](/docs/config/maftabixadapter/#slot-samples) entry is a bare id
-string or an object. The id is matched against the MAF's `src` column with the
-haplotype suffix included, so a `hg38.chr1` row matches `hg38`. The object form
-adds:
+A [`samples`](/docs/config/maftabixadapter/#slot-samples) entry is a bare id,
+`"hg38"` for a MAF whose rows are named `hg38.chr1`, or an object. A haplotype
+suffix is part of the id. The object form adds:
 
 - **`label`** the sidebar label
 - **`color`** the row's color
-- **`assemblyName`** the assembly this species' genome is loaded as, which makes
-  its rows navigable: right-clicking a drag selection offers
-  [that row's locus in the species' own coordinates](/docs/user_guides/maf_track#jumping-to-a-species-own-genome).
-  Rows of a sample that leaves it unset are not offered. Write it out: ids are
-  UCSC db names in some alignments, scientific names in others and lab-internal
-  ids in others still, so a name lookup can pick the wrong genome and report
-  wrong coordinates with no warning
+- **`assemblyName`** the assembly this species' genome is loaded as, so a reader
+  can
+  [open a row's locus in that genome](/docs/user_guides/maf_track#jumping-to-a-species-own-genome).
+  Rows without it are not offered. JBrowse does not guess it from the id, which
+  could pick the wrong genome and report wrong coordinates
 - **`assemblyConfigLocation`** the config to load `assemblyName` from when the
-  session does not already hold it. JBrowse fetches just that assembly at click
-  time, which keeps a 26-way or 470-way navigable on a site with one config per
-  genome. A relative uri resolves against the declaring config
+  session does not have it. JBrowse fetches that one assembly at click time, for
+  a site with one config per genome. A relative uri resolves against the
+  declaring config
 - **any other key** an attribute of the species, such as `clade`
   ([below](#species-attributes))
 
@@ -173,12 +165,10 @@ reference: `rows.hidden` naming it drops it from the coverage, where
 
 ## Producing the tabix BED from a MAF
 
-`MafTabixAdapter` reads a BED whose sixth column packs every row of an alignment
-block as `src:start:size:strand:srcSize:seq`, with the first three columns
-giving the block's interval on the reference.
-[maf2bed](https://github.com/cmdcolin/maf2bed) writes it, streaming, from a file
-or a pipe (`pigz -dc file.maf.gz | maf2bed hg38 | ...`), and takes the assembly
-to use as the reference:
+`MafTabixAdapter` reads the BED that
+[maf2bed](https://github.com/cmdcolin/maf2bed) writes, one line per alignment
+block. Name the reference assembly as its argument, and pipe a compressed MAF in
+with `pigz -dc file.maf.gz | maf2bed hg38 | ...`:
 
 ```bash
 cargo install maf2bed
@@ -187,6 +177,9 @@ export LC_ALL=C  # sort and tabix have to agree on collation
 maf2bed hg38 < file.maf | sort -k1,1 -k2,2n | bgzip > file.bed.gz
 tabix -p bed file.bed.gz
 ```
+
+Each line's sixth column holds the block's rows, as
+`src:start:size:strand:srcSize:seq`.
 
 The HAL file that Cactus or Minigraph-Cactus writes becomes a MAF with
 [`hal2maf`](https://github.com/ComparativeGenomicsToolkit/hal), which the cactus
@@ -207,17 +200,16 @@ rooted on different genomes, as `pggb -M` produces, needs re-rooting first
 
 ## The zoom-out tier
 
-In every MAF format, each block stores its species' sequences together, so a
-zoomed-out query downloads them all, and JBrowse blocks it with a "requested too
-much data" prompt. A track with no `summaryAdapter` has no zoom-out view at all.
+A MAF block holds every species' sequence, so a zoomed-out view would download
+them all, and JBrowse stops at a "requested too much data" prompt. A
+[`summaryAdapter`](/docs/config/maftabixadapter/#slot-summaryadapter) gives the
+track something to draw there: a much smaller file with a row per species per
+aligned region and no sequence.
 
-[`summaryAdapter`](/docs/config/maftabixadapter/#slot-summaryadapter) points at
-a much smaller file with one row per species per aligned region, a score and no
-sequence. Past the force-load threshold the display swaps the per-base rows for
-per-species presence bars read from it, shaded by that score (UCSC writes a
-normalized alignment score, `maf2bed` percent identity to the reference; both
-are 0..1). The conservation band is computed from the alignment itself and needs
-no file.
+<Figure src="/img/maf_summary_tier.png" caption="A multiple alignment zoomed out (left) draws a bar per species from the summary file, and zoomed in (right) it draws the alignment."/>
+
+The bars are shaded by the file's score, 0 to 1: a normalized alignment score
+from UCSC, percent identity to the reference from `maf2bed`.
 
 - **BigMaf**: UCSC ships a `bigMafSummary.bb` beside the alignment; point a
   `BigBedAdapter` at it, as in the
@@ -261,25 +253,17 @@ Its `#` header names the columns, so the sub-adapter needs no `columnNames`:
 }
 ```
 
-<Figure src="/img/maf_summary_tier.png" caption="A multiple alignment past its force-load size (top) reads the summary file and draws per-species presence bars, and zoomed in (bottom) it draws the alignment."/>
-
-`BgzipMafAdapter` and `BgzipTaffyAdapter` take the same slot and the same
-summary BED. Their `.tai` index bounds a read to the span on screen, which lets
-a deep alignment draw further zoomed out before the force-load prompt; the
-summary file removes the prompt. Each slot doc quotes the bytes per base
-measured on HPRC's published alignment:
-[`BgzipMafAdapter`](/docs/config/bgzipmafadapter/#slot-summaryadapter),
-[`BgzipTaffyAdapter`](/docs/config/bgziptaffyadapter/#slot-summaryadapter).
+[`BgzipMafAdapter`](/docs/config/bgzipmafadapter/#slot-summaryadapter) and
+[`BgzipTaffyAdapter`](/docs/config/bgziptaffyadapter/#slot-summaryadapter) take
+the same slot and the same summary BED. Their `.tai` index limits a read to the
+span on screen, so without a summary a deep alignment still draws further out
+before the prompt.
 
 ## Species rows
 
-Two display settings work over the species rows.
-[`rows`](/docs/config/linearmafdisplay/#slot-rows) arranges them: its `sort`
-lists species to lead, and the guide tree rotates to that order where its
-topology allows. Its [`colors`](/docs/config/rowarrangement/#slot-colors) paints
-the bar beside a species label, over the color its `samples` entry gives.
-[`encoding.y`](/docs/config/mafencoding/#slot-y) set to `identity` draws each
-row as a bar chart of its identity to the reference in place of a band of cells:
+[`rows`](/docs/config/linearmafdisplay/#slot-rows) orders and colors the
+species, and [`encoding.y`](/docs/config/mafencoding/#slot-y) as `identity`
+draws each row as a bar chart of its identity to the reference:
 
 ```json addtrack
 {
@@ -304,13 +288,19 @@ row as a bar chart of its identity to the reference in place of a band of cells:
 
 <Figure src="/img/config_guides/maf_identity_rows.png" caption="The ce11 26-way with `encoding.y` set to identity: each row is a bar chart of its identity to the reference, with caePb3 sorted first and its label bar colored."/>
 
+- **`rows.sort`** lists the species to put first. The tree turns at its nodes to
+  follow it, and hides when the order splits a clade
+- **`rows.colors`** paints the bar beside a species' label, over the color its
+  `samples` entry gives
+
 ## The conservation band
 
-[`conservation`](/docs/config/mafconservation) with `show` on draws a band above
-the rows, each bar the fraction of species matching the reference at a base.
-Close relatives or haplotypes match almost everywhere, so on the default axis of
-0 to 100% the band is one flat full bar. `encoding.y.scale` takes a `domainMin`
-and a `domainMax`, as fractions, for the identities the axis runs between:
+[`conservation`](/docs/config/mafconservation) draws a band above the rows, each
+bar the fraction of species matching the reference at a base. It needs no extra
+file.
+
+Close relatives or haplotypes match almost everywhere, which from 0 draws as one
+flat full bar, so this one starts its axis at 90%:
 
 ```json addtrack
 {
@@ -331,28 +321,38 @@ and a `domainMax`, as fractions, for the identities the axis runs between:
 }
 ```
 
-An identity below `domainMin` draws no bar and one above `domainMax` a full bar.
-Either wears a red strip at the edge of the axis that cut it, as a coverage bar
-past a pinned axis does, so a base under 90% here still reads apart from one
-with nothing aligned. The tooltip gives the identity itself. The rows' own
-identity bars (`encoding.y`) always run 0 to 100%; for those,
-[`encoding.color.scale.domainMin`](/docs/config/mafcolor) spreads the color ramp
-instead.
+- `domainMin` and `domainMax` are fractions. A base outside them has a red strip
+  at the edge of the axis, so one under 90% here still differs from one with
+  nothing aligned, and the tooltip gives its identity
+- The identity bars of the rows (`encoding.y`) always run 0 to 100%. For those,
+  [`encoding.color.scale.domainMin`](/docs/config/mafcolor) spreads the color
+  ramp instead
 
 ## CDS frames
 
-`framesAdapter` on the MAF adapter points at a UCSC `mafFrames` file (a
-`BigBedAdapter` over `multiz<N>wayFrames.bb`): each gene's CDS reading frame
-projected through the alignment, one record per (species, region), keyed by
-`src` species. It enables the `alignments.frames` strip and the `codon` field of
-[`alignments.bases`](/docs/config/mafbases), neither on by default. A record for
-the reference `src` gives the reference row a gene structure too.
+A `framesAdapter` on the MAF adapter reads a UCSC `mafFrames` file, which holds
+each gene's reading frame in every species. The
+[470-way below](#a-larger-example-the-human-470-way) has one. The display can
+then color each codon by its amino-acid change:
 
-The `codon` field, and the conservation band's `codon` unit, read every species
-with the reference contig's genetic code. An alignment over a mitochondrial or
-plastid contig needs that contig's
-[`geneticCodes`](/docs/config_guides/assemblies#configuring-alternative-genetic-codes-translation-tables)
-entry on the assembly.
+```json
+"displayDefaults": {
+  "alignments": {
+    "bases": { "show": true, "encoding": { "color": "codon" } }
+  },
+  "conservation": { "show": true, "unit": "codon" }
+}
+```
+
+<Figure src="/img/maf_470way_codon.png" caption="GAPDH codons in 31 species of the hg38 470-way, each colored by its amino-acid change, under a conservation band of amino-acid identity."/>
+
+- `"alignments": { "frames": { "show": true } }` draws the reading frames as a
+  strip over each row. A file with a record for the reference gives its row a
+  gene structure too
+- Codons in every species are read with the reference contig's genetic code. A
+  mitochondrial or plastid contig needs its
+  [`geneticCodes`](/docs/config_guides/assemblies#configuring-alternative-genetic-codes-translation-tables)
+  entry on the assembly
 
 ## A larger example: the human 470-way
 
@@ -386,7 +386,10 @@ and frames (codon) files from the same download directory:
 }
 ```
 
-<Figure src="/img/maf_470way.png" caption="The hg38 470-way over GAPDH, every species at once."/>
+<Figure src="/img/maf_470way.png" caption="The hg38 470-way over GAPDH, every species at once, colored by identity."/>
+
+The figure adds `"displayDefaults": { "encoding": { "color": "identity" } }`,
+which stays readable where a row is thinner than a letter.
 
 ## See also
 
