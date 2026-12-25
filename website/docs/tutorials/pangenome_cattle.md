@@ -140,8 +140,10 @@ segment holds _HSPA1B_, a near-identical copy of the gene (Leonard et al. 2022).
 
 Each lane is an assembly aligned to the lane above it, with bosTau9's RefSeq
 genes placed on it. Here they are Angus, gaur, bison and yak, whose stretch is
-on an unplaced contig. The ribbons on either side of Angus are blue because its
-chromosome is stored in the other direction, not because of an inversion.
+on an unplaced contig.
+
+The ribbons on either side of Angus are blue because its chromosome is stored in
+the other direction, not because of an inversion.
 
 The callset gives yak the reference's allele here, though its lane has the
 segment: the graph was built one chromosome at a time, and this contig is not
