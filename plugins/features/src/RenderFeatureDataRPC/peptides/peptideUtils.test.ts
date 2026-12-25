@@ -1,4 +1,5 @@
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
+import { AuthNeededError } from '@jbrowse/core/util'
 import { makeAbortError } from '@jbrowse/core/util/aborting'
 
 import { mockDisplayConfig } from '../testUtils.ts'
@@ -268,6 +269,16 @@ describe('fetchPeptideData', () => {
     expect(await translate(transcriptWithCDS([{ start: 100, end: 106 }]))).toBe(
       undefined,
     )
+  })
+
+  it('passes on a refused login, so the call can renew it and run again', async () => {
+    const refused = new AuthNeededError('refused', 'https://x.org/a.2bit')
+    jest.mocked(getFeatureAdapterOrThrow).mockResolvedValue({
+      getSequence: () => Promise.reject(refused),
+    } as unknown as Awaited<ReturnType<typeof getFeatureAdapterOrThrow>>)
+    await expect(
+      translate(transcriptWithCDS([{ start: 100, end: 106 }])),
+    ).rejects.toBe(refused)
   })
 
   it('reuses a translation on the next fetch without reading sequence', async () => {
