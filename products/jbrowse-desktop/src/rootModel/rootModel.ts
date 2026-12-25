@@ -27,7 +27,7 @@ import {
 import {
   BaseRootModelFactory,
   InternetAccountsRootModelMixin,
-  hydratedForms,
+  hydratedAssemblyForm,
   openConnectionMenuItem,
   openTrackMenuItem,
   preferencesMenuItem,
@@ -456,7 +456,7 @@ export default function rootModelFactory({
                             {
                               snapshot: getFinalSaveSession(self),
                               session,
-                              forms: hydratedForms(
+                              assemblyForm: hydratedAssemblyForm(
                                 pluginManager,
                                 assemblyConfigSchema,
                               ),

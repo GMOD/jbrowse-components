@@ -42,13 +42,14 @@ export {
   copyTrackSnapshot,
   finalizeSession,
   displayForms,
-  hydratedForms,
+  hydratedAssemblyForm,
   isBaseSession,
   isSessionWithConnections,
   storedThemeArgs,
   trackActionItems,
 } from './Session/index.ts'
 export type {
+  AssemblyForm,
   AssemblySnapshot,
   AssertSessionModel,
   BaseSession,
@@ -57,7 +58,6 @@ export type {
   ConnectionTrackConfigEntry,
   DeletedTrack,
   EditableTrackConfig,
-  HydratedForms,
   PlainTrackConfig,
   ReferringNode,
   SessionWithConnections,

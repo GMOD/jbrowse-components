@@ -10,33 +10,21 @@ import type PluginManager from '@jbrowse/core/PluginManager'
 import type { DisplayForms } from '@jbrowse/core/util'
 import type { IAnyType } from '@jbrowse/mobx-state-tree'
 
-// A track config snapshot, loosely typed. planWebExport reads `trackId` and, in
-// the hosted-base strategy, diffs the whole object against its base track.
+// A track config snapshot, loosely typed.
 export interface TrackSnapshot {
   trackId: string
   [key: string]: unknown
 }
 
-// An assembly config snapshot, loosely typed the same way TrackSnapshot is: the
-// hosted-base strategy diffs the whole object against its base assembly.
+// An assembly config snapshot, loosely typed the same way: planWebExport diffs
+// the whole object against its base assembly.
 export interface AssemblySnapshot {
   name: string
   [key: string]: unknown
 }
 
-/**
- * A config as its own schema writes it back: shorthand expanded, a stub per
- * compatible display injected, every slot at its default left out. A
- * track-config delta is only exact between two configs in this form, because a
- * member one has and the other lacks then means a reset rather than two
- * spellings of one config.
- */
-export interface HydratedForms {
-  track: (conf: TrackSnapshot) => TrackSnapshot
-  assembly: (conf: AssemblySnapshot) => AssemblySnapshot
-  /** What a track-config delta reads off the display schemas. */
-  displays: DisplayForms
-}
+/** An assembly config as its own schema writes it back; see {@link hydratedTrackForm}. */
+export type AssemblyForm = (conf: AssemblySnapshot) => AssemblySnapshot
 
 /**
  * A track-config delta's `DisplayForms`, off each display type's schema. A
@@ -61,6 +49,13 @@ function snapshotThrough<T>(schema: IAnyType, pluginManager: PluginManager) {
   return (conf: T) => getSnapshot<T>(schema.create(conf, { pluginManager }))
 }
 
+/**
+ * A track config as its own schema writes it back: shorthand expanded, a stub
+ * per compatible display injected, every slot at its default left out. A
+ * track-config delta is only exact between two configs in this form, because a
+ * member one has and the other lacks then means a reset rather than two
+ * spellings of one config.
+ */
 export function hydratedTrackForm(pluginManager: PluginManager) {
   return snapshotThrough<TrackSnapshot>(
     pluginManager.pluggableConfigSchemaType('track'),
@@ -68,16 +63,9 @@ export function hydratedTrackForm(pluginManager: PluginManager) {
   )
 }
 
-export function hydratedForms(
+export function hydratedAssemblyForm(
   pluginManager: PluginManager,
   assemblyConfigSchema: IAnyType,
-): HydratedForms {
-  return {
-    track: hydratedTrackForm(pluginManager),
-    displays: displayForms(pluginManager),
-    assembly: snapshotThrough<AssemblySnapshot>(
-      assemblyConfigSchema,
-      pluginManager,
-    ),
-  }
+): AssemblyForm {
+  return snapshotThrough<AssemblySnapshot>(assemblyConfigSchema, pluginManager)
 }

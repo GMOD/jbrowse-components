@@ -96,7 +96,8 @@ lists every autosave. The **File → Session** menu keeps a session under a name
   was.
 - **Export session to web...** makes a link for someone using JBrowse Web. It
   leaves out tracks from files on your disk, and does not work for a genome from
-  your disk.
+  your disk. A hosted genome's tracks open as its site has them now, with your
+  changes.
 
 If a session could not be saved, Desktop asks before it closes.
 

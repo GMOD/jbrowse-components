@@ -2,10 +2,9 @@ import { maybePluginUrl } from '@jbrowse/core/pluginDefinitions'
 import { diffTrackConfig, flattenTrackConfigDelta } from '@jbrowse/core/util'
 
 import type { PluginDefinition } from '@jbrowse/core/pluginDefinitions'
-import type { DisplayForms } from '@jbrowse/core/util'
 import type {
+  AssemblyForm,
   AssemblySnapshot,
-  HydratedForms,
   TrackSnapshot,
 } from '@jbrowse/product-core'
 
@@ -112,11 +111,11 @@ export interface WebExportInput {
   defaultSession?: Record<string, unknown>
 }
 
-// The hosted config a session was bootstrapped from, fetched fresh so the delta
+// The hosted config a session was bootstrapped from, fetched fresh so the plan
 // reflects the live hub (assemblies/tracks it already provides). The caller must
-// run `addRelativeUris` on it first so its track locations carry the same
-// `baseUri` the desktop session stored at load — otherwise a track diff flags
-// every relative-URI location as an edit.
+// run `addRelativeUris` on it first so its assemblies' locations carry the same
+// `baseUri` the desktop session stored at load — otherwise every relative one
+// reads as an edit.
 export interface HostedBaseConfig {
   assemblies?: AssemblySnapshot[]
   tracks?: TrackSnapshot[]
@@ -134,12 +133,11 @@ export interface HostedBaseConfig {
   [key: string]: unknown
 }
 
-// The hub's config comes as its JSON spells it and desktop's copy of an edited
-// track as its schema wrote it back, so each track and assembly is diffed
-// through `forms` first — the form the recipient merges the delta over.
+// The hub's config comes as its JSON spells it and desktop's copy as its schema
+// wrote it back, so an assembly is compared through `assemblyForm`.
 export interface HostedBase {
   config: HostedBaseConfig
-  forms: HydratedForms
+  assemblyForm: AssemblyForm
 }
 
 export interface WebExportPlan {
@@ -252,19 +250,16 @@ function withoutBaseAssemblies(
 // whose config differs from the base's, and a session assembly that
 // `withoutBaseAssemblies` drops so the recipient has each name once.
 //
-// Edited-ness is `editedDelta`, the same gate `splitTracksAgainstBase` uses, so
-// an export can't call an assembly edited on a diff too thin to be worth
-// shipping for a track.
 function assembliesRevertedToBase(
   assemblies: AssemblySnapshot[],
   sessionAssemblies: unknown[],
   baseAssemblies: AssemblySnapshot[],
-  form: HydratedForms['assembly'],
+  form: AssemblyForm,
 ): string[] {
   const baseByName = new Map(baseAssemblies.map(a => [a.name, a]))
   const edited = assemblies.flatMap(assembly => {
     const base = baseByName.get(assembly.name)
-    return base && editedDelta(base, assembly, form) ? [assembly.name] : []
+    return base && assemblyDiffers(base, assembly, form) ? [assembly.name] : []
   })
   const shadowed = sessionAssemblies.flatMap(a => {
     const name = readAssemblyName(a)
@@ -308,16 +303,10 @@ function droppableTrackIds(
 // box over it. Shedding the index costs the recipient that box and nothing
 // else.
 //
-// A hub track takes the hub's own index in its place, so its delta records no
-// change there and the recipient searches with the hub's index. Leaving the
-// member out would be a reset of it.
-function withoutLocalTextSearch<T>(
-  track: T,
-  hubIndex: Record<string, unknown> = {},
-): T {
+function withoutLocalTextSearch<T>(track: T): T {
   return isRecord(track) &&
     (isLocalIndex(track.textSearch) || isLocalIndex(track.textSearching))
-    ? ({ ...withoutTextSearch(track), ...hubIndex } as T)
+    ? (withoutTextSearch(track) as T)
     : track
 }
 
@@ -331,16 +320,6 @@ function withoutTextSearch({
   ...rest
 }: Record<string, unknown>) {
   return rest
-}
-
-// a hub track's index under whichever spelling the hub wrote it, `textSearch`
-// or v4's `textSearching`, for `withoutLocalTextSearch` to put back
-function textSearchMembers(track: Record<string, unknown>) {
-  return Object.fromEntries(
-    ['textSearch', 'textSearching'].flatMap(key =>
-      track[key] === undefined ? [] : [[key, track[key]]],
-    ),
-  )
 }
 
 // Display names of the tracks `withoutLocalTextSearch` stripped, for the report.
@@ -379,71 +358,16 @@ function nonPortableUserTracks(
   }
 }
 
-// Splits the portable tracks against the hosted base. A track with no base entry
-// is user-added and ships whole in `addedTracks` (→ sessionTracks). A track that
-// matches a base entry but differs from it becomes an `editDeltas` entry — the
-// same channel the web session uses — so the recipient's base is overlaid with
-// what the sender has. A track equal to its base entry produces neither and
-// resolves from the base.
-//
-// "Differs" is not the same claim as "the user edited it", and the difference is
-// worth naming. The oracle here is the hub as it is NOW, while desktop's copy is
-// the hub as it was when the session was created (desktop edits jbrowse.tracks in
-// place, keeping the base trackId, and persists the whole config). So a track the
-// hub itself changed since then also lands in `editDeltas`, pinning the recipient
-// to the values the sender is looking at. That is the export's stated intent —
-// reproduce the sender's screen —
-// but the delta channel it travels in means "user override" on the far side, and
-// a delta masks later admin changes to that track. Telling the two apart needs
-// the base as it was at session creation, which nothing persists.
-function splitTracksAgainstBase(
-  tracks: TrackSnapshot[],
-  baseTracks: TrackSnapshot[],
-  form: HydratedForms['track'],
-  displays: DisplayForms,
-) {
-  const baseById = new Map(baseTracks.map(t => [t.trackId, t]))
-  const addedTracks = tracks.filter(t => !baseById.has(t.trackId))
-  const editDeltas = Object.fromEntries(
-    tracks.flatMap((track): [string, Record<string, unknown>][] => {
-      const base = baseById.get(track.trackId)
-      const delta = base && editedDelta(base, track, form, displays)
-      return delta ? [[track.trackId, delta]] : []
-    }),
-  )
-  return { addedTracks, editDeltas }
-}
-
-// The delta from `base` to `edited` with both in their hydrated form, or
-// undefined when no setting changed — the web session's own "is edited" test,
-// which a bare key count fails on the identity keys and display stubs
-function editedDelta<T extends Record<string, unknown>>(
-  base: T,
-  edited: T,
-  form: (conf: T) => T,
-  displays?: DisplayForms,
+// Whether an assembly differs from the base's, both in the form their schema
+// writes back, so a default that one of them spells out is no difference
+function assemblyDiffers(
+  base: AssemblySnapshot,
+  assembly: AssemblySnapshot,
+  form: AssemblyForm,
 ) {
   const hydratedBase = form(base)
-  const delta = diffTrackConfig(hydratedBase, form(edited), displays)
-  return flattenTrackConfigDelta(hydratedBase, delta, displays).length > 0
-    ? delta
-    : undefined
-}
-
-// Overlays edited-track deltas onto the session's trackConfigDeltas, preserving
-// any the base session already carried. A no-op (returns the session unchanged)
-// when there are no edits, so the exported snapshot stays minimal.
-function withDeltas(
-  session: Record<string, unknown>,
-  editDeltas: Record<string, unknown>,
-): Record<string, unknown> {
-  if (Object.keys(editDeltas).length === 0) {
-    return session
-  }
-  const prior = isRecord(session.trackConfigDeltas)
-    ? session.trackConfigDeltas
-    : {}
-  return { ...session, trackConfigDeltas: { ...prior, ...editDeltas } }
+  const delta = diffTrackConfig(hydratedBase, form(assembly))
+  return flattenTrackConfigDelta(hydratedBase, delta).length > 0
 }
 
 // The plugin definitions the recipient will not already have, carried in the
@@ -530,8 +454,7 @@ function unavailableAccountIds(
 }
 
 // Adds the session-level carriers to the exported session, leaving each key out
-// entirely when it would be empty so the exported snapshot stays minimal (same
-// rule as withDeltas above).
+// entirely when it would be empty so the exported snapshot stays minimal.
 function withCarriedConfigs(
   session: Record<string, unknown>,
   plugins: PluginDefinition[],
@@ -569,15 +492,7 @@ export function planWebExport(
     !!sourceConfigUrl &&
     !!base &&
     assemblies.every(a => baseAssemblyNames.has(a.name))
-  const hubIndexes = new Map(
-    (coveredByBase ? (base.config.tracks ?? []) : []).map(t => [
-      t.trackId,
-      textSearchMembers(t),
-    ]),
-  )
-  const allTracks = inputTracks.map(t =>
-    withoutLocalTextSearch(t, hubIndexes.get(t.trackId)),
-  )
+  const allTracks = inputTracks.map(t => withoutLocalTextSearch(t))
   const allSessionTracks = inputSessionTracks.map(t =>
     withoutLocalTextSearch(t),
   )
@@ -613,34 +528,23 @@ export function planWebExport(
 
   const plugins = snapshot.plugins ?? []
   const connections = snapshot.connections ?? []
-  // defined exactly when the hostedConfigBase strategy applies, so it doubles as
-  // the strategy flag for the shared tail below
-  const hosted = coveredByBase
-    ? splitTracksAgainstBase(
-        tracks,
-        base.config.tracks ?? [],
-        base.forms.track,
-        base.forms.displays,
-      )
-    : undefined
-
+  // A track the base lists resolves from it, under the session's own edits in
+  // `trackConfigDeltas`. Desktop's copy of one is the hub as it was when the
+  // session was made, so where the two differ is what the hub changed since.
+  const baseTrackIds = new Set(
+    (baseConfig?.tracks ?? []).map(track => track.trackId),
+  )
   const session = withCarriedConfigs(
-    hosted
-      ? withDeltas(
-          {
-            ...defaultSession,
-            ...hostedSessionAssemblies(
-              priorSessionAssemblies,
-              baseAssemblyNames,
-            ),
-            sessionTracks: concatLastByKey(
-              'trackId',
-              priorSessionTracks,
-              hosted.addedTracks,
-            ),
-          },
-          hosted.editDeltas,
-        )
+    coveredByBase
+      ? {
+          ...defaultSession,
+          ...hostedSessionAssemblies(priorSessionAssemblies, baseAssemblyNames),
+          sessionTracks: concatLastByKey(
+            'trackId',
+            priorSessionTracks,
+            tracks.filter(track => !baseTrackIds.has(track.trackId)),
+          ),
+        }
       : {
           ...defaultSession,
           sessionAssemblies: concatLastByKey(
@@ -650,14 +554,14 @@ export function planWebExport(
           ),
           sessionTracks: concatLastByKey('trackId', priorSessionTracks, tracks),
         },
-    hosted ? extraPlugins(plugins, baseConfig?.plugins ?? []) : plugins,
-    hosted
+    coveredByBase ? extraPlugins(plugins, baseConfig?.plugins ?? []) : plugins,
+    coveredByBase
       ? extraConnections(connections, asArray(baseConfig?.connections))
       : connections,
   )
   return {
-    strategy: hosted ? 'hostedConfigBase' : 'selfContained',
-    configUrl: hosted ? sourceConfigUrl : undefined,
+    strategy: coveredByBase ? 'hostedConfigBase' : 'selfContained',
+    configUrl: coveredByBase ? sourceConfigUrl : undefined,
     webBaseUrl: resolveWebBaseUrl(snapshot.configuration?.webExportUrl),
     session,
     droppedTracks: dropped.names,
@@ -682,12 +586,12 @@ export function planWebExport(
           assemblies,
           priorSessionAssemblies,
           base.config.assemblies ?? [],
-          base.forms.assembly,
+          base.assemblyForm,
         )
       : [],
     unavailableAccounts: unavailableAccountIds(
       session,
-      hosted ? (baseConfig?.internetAccounts ?? []) : [],
+      coveredByBase ? (baseConfig?.internetAccounts ?? []) : [],
     ),
   }
 }

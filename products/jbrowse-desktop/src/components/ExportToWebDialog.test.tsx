@@ -4,18 +4,6 @@ import ExportToWebDialog from './ExportToWebDialog.tsx'
 
 import type { WebExportInput } from '../webExport/planWebExport.ts'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
-import type { HydratedForms } from '@jbrowse/product-core'
-
-// the configs below are written the way a schema writes them back already
-const asWritten: HydratedForms = {
-  track: t => t,
-  assembly: a => a,
-  displays: {
-    wholeAt: () => false,
-    keyedAt: () => undefined,
-    canonical: (_, d) => d,
-  },
-}
 
 // stands in for the live session, for copyTextWithSession's notification
 const session = { notify: () => {} } as unknown as AbstractSessionModel
@@ -42,7 +30,7 @@ async function renderDialog(input: WebExportInput = snapshot) {
     <ExportToWebDialog
       snapshot={input}
       session={session}
-      forms={asWritten}
+      assemblyForm={a => a}
       handleClose={() => {}}
     />,
   )

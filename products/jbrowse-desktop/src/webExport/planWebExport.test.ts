@@ -1,8 +1,6 @@
 import PluginManager from '@jbrowse/core/PluginManager'
 import { assemblyConfigSchemaFactory } from '@jbrowse/core/assemblyManager'
-import { hydrateTrackConfig, setConf } from '@jbrowse/core/configuration'
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
-import { hydratedForms } from '@jbrowse/product-core'
+import { hydratedAssemblyForm } from '@jbrowse/product-core'
 
 import corePlugins from '../corePlugins.ts'
 import {
@@ -11,37 +9,11 @@ import {
   planWebExport,
 } from './planWebExport.ts'
 
-import type { HostedBaseConfig } from './planWebExport.ts'
-import type { HydratedForms } from '@jbrowse/product-core'
+import type { HostedBase, HostedBaseConfig } from './planWebExport.ts'
 
 // the configs below are written the way a schema writes them back already
-const asWritten: HydratedForms = {
-  track: t => t,
-  assembly: a => a,
-  displays: {
-    wholeAt: () => false,
-    keyedAt: () => undefined,
-    canonical: (_, d) => d,
-  },
-}
-
-function hub(config: HostedBaseConfig) {
-  return { config, forms: asWritten }
-}
-
-// Stands in for a schema's `stripDefault`, taking a height of 100 and an empty
-// alias list as the defaults it leaves out
-const stripsDefaults: HydratedForms = {
-  track: ({ height, ...rest }) => (height === 100 ? rest : { ...rest, height }),
-  assembly: ({ aliases, ...rest }) =>
-    Array.isArray(aliases) && aliases.length === 0
-      ? rest
-      : { ...rest, aliases },
-  displays: {
-    wholeAt: () => false,
-    keyedAt: () => undefined,
-    canonical: (_, d) => d,
-  },
+function hub(config: HostedBaseConfig): HostedBase {
+  return { config, assemblyForm: a => a }
 }
 
 test('analyzeWebPortability reports an all-remote session as portable', () => {
@@ -141,28 +113,6 @@ test('planWebExport reuses the hosted base, carrying only user-added tracks', ()
   expect(plan.session).not.toHaveProperty('trackConfigDeltas')
 })
 
-test('planWebExport ships an edited hub track as a trackConfigDeltas entry', () => {
-  const base = { trackId: 'hub-track', name: 'Hub track', color: 'red' }
-  const edited = { trackId: 'hub-track', name: 'Hub track', color: 'blue' }
-  const plan = planWebExport(
-    {
-      assemblies: [{ name: 'hg38' }],
-      tracks: [edited],
-      configuration: {
-        sourceConfigUrl: 'https://jbrowse.org/ucsc/hg38/config.json',
-      },
-      defaultSession: { name: 'session', views: [] },
-    },
-    hub({ assemblies: [{ name: 'hg38' }], tracks: [base] }),
-  )
-  expect(plan.strategy).toBe('hostedConfigBase')
-  // the edit rides along as a minimal delta, not a full sessionTracks shadow
-  expect(plan.session.sessionTracks).toEqual([])
-  expect(plan.session.trackConfigDeltas).toEqual({
-    'hub-track': { trackId: 'hub-track', color: 'blue' },
-  })
-})
-
 const hubExport = {
   assemblies: [{ name: 'hg38' }],
   configuration: {
@@ -171,59 +121,46 @@ const hubExport = {
   defaultSession: { name: 'session', views: [] },
 }
 
-test('planWebExport ships a reset of a hub slot as a null', () => {
+// Desktop's copy of a hub track is as old as the session, so what the hub
+// changed since once shipped as an edit, in place of the edit the user made
+test('planWebExport ships what the user edited and nothing the hub changed', () => {
+  const saved = { trackId: 'hub-track', name: 'Hub track', color: 'red' }
+  const closed = { trackId: 'closed', name: 'Never touched' }
+  const trackConfigDeltas = {
+    'hub-track': { trackId: 'hub-track', name: 'My name', color: null },
+  }
   const plan = planWebExport(
-    { ...hubExport, tracks: [{ trackId: 'hub-track', name: 'Hub track' }] },
+    {
+      ...hubExport,
+      tracks: [saved, closed],
+      defaultSession: { name: 'session', views: [], trackConfigDeltas },
+    },
     hub({
       assemblies: [{ name: 'hg38' }],
-      tracks: [{ trackId: 'hub-track', name: 'Hub track', color: 'red' }],
+      tracks: [
+        { ...saved, description: 'Added since' },
+        { ...closed, name: 'Renamed since' },
+      ],
     }),
   )
-  expect(plan.session.trackConfigDeltas).toEqual({
-    'hub-track': { trackId: 'hub-track', color: null },
-  })
+  expect(plan.strategy).toBe('hostedConfigBase')
+  expect(plan.session.sessionTracks).toEqual([])
+  expect(plan.session.trackConfigDeltas).toEqual(trackConfigDeltas)
 })
 
-// Desktop writes an edited track back through its schema, which leaves a slot
-// at its default out, while the hub's JSON may spell it
-test('planWebExport diffs a hub track in its hydrated form, so a default the hub spells is no reset', () => {
-  const plan = planWebExport(
-    { ...hubExport, tracks: [{ trackId: 'hub-track', name: 'Edited' }] },
-    {
-      config: {
-        assemblies: [{ name: 'hg38' }],
-        tracks: [{ trackId: 'hub-track', name: 'Hub track', height: 100 }],
-      },
-      forms: stripsDefaults,
-    },
-  )
-  expect(plan.session.trackConfigDeltas).toEqual({
-    'hub-track': { trackId: 'hub-track', name: 'Edited' },
-  })
-})
-
-test('planWebExport preserves a prior trackConfigDeltas entry alongside an edit', () => {
-  const base = { trackId: 'hub-track', name: 'Hub track', color: 'red' }
-  const edited = { trackId: 'hub-track', name: 'Hub track', color: 'blue' }
+test('planWebExport ships a track the hub has dropped, with its edit', () => {
+  const dropped = { trackId: 'dropped', name: 'Dropped' }
+  const trackConfigDeltas = { dropped: { trackId: 'dropped', name: 'Mine' } }
   const plan = planWebExport(
     {
-      assemblies: [{ name: 'hg38' }],
-      tracks: [edited],
-      configuration: {
-        sourceConfigUrl: 'https://jbrowse.org/ucsc/hg38/config.json',
-      },
-      defaultSession: {
-        name: 'session',
-        views: [],
-        trackConfigDeltas: { other: { trackId: 'other', height: 200 } },
-      },
+      ...hubExport,
+      tracks: [dropped],
+      defaultSession: { name: 'session', views: [], trackConfigDeltas },
     },
-    hub({ assemblies: [{ name: 'hg38' }], tracks: [base] }),
+    hub({ assemblies: [{ name: 'hg38' }], tracks: [] }),
   )
-  expect(plan.session.trackConfigDeltas).toEqual({
-    other: { trackId: 'other', height: 200 },
-    'hub-track': { trackId: 'hub-track', color: 'blue' },
-  })
+  expect(plan.session.sessionTracks).toEqual([dropped])
+  expect(plan.session.trackConfigDeltas).toEqual(trackConfigDeltas)
 })
 
 // A session track's edits are a delta over its `sessionTracks` entry, so the
@@ -874,9 +811,6 @@ test('planWebExport still drops a track whose data file is local', () => {
   expect(plan.session.sessionTracks).toEqual([])
 })
 
-// Under a hosted base the hub's own index takes the local one's place, so the
-// delta records no change to it and the base's index resolves, rather than a
-// reset of it or a path on the sender's disk.
 test('planWebExport does not ship a local text index as a hub track edit', () => {
   const base = {
     trackId: 'hub-track',
@@ -1005,7 +939,8 @@ test('planWebExport compares an assembly in its hydrated form, so a default the 
       },
       {
         config: { assemblies: [{ name: 'hg38', aliases: [] }] },
-        forms: stripsDefaults,
+        // a schema leaves an empty alias list out
+        assemblyForm: ({ aliases: _, ...rest }) => rest,
       },
     ).revertedAssemblies,
   ).toEqual([])
@@ -1078,25 +1013,7 @@ test('planWebExport strips params from a pasted webExportUrl', () => {
   )
 })
 
-// Desktop's copy of an edited hub track is what its schema wrote back, and the
-// hub's JSON is what its author typed: `uri` shorthand, `displayDefaults`, a
-// slot spelled at its default. Only the edit may reach the delta.
-test('a desktop export diffs a hub track and assembly through their schemas', () => {
-  const hubTrack = {
-    type: 'FeatureTrack',
-    trackId: 'genes',
-    name: 'Genes',
-    assemblyNames: ['volvox'],
-    adapter: { type: 'Gff3TabixAdapter', uri: 'genes.gff.gz' },
-    displays: [
-      {
-        type: 'LinearBasicDisplay',
-        displayId: 'genes-LinearBasicDisplay',
-        height: 100,
-      },
-    ],
-    displayDefaults: { encoding: { color: { value: 'purple' } } },
-  }
+test('a hub assembly Desktop wrote back through its schema is no edit', () => {
   const hubAssembly = {
     name: 'volvox',
     aliases: [],
@@ -1109,26 +1026,14 @@ test('a desktop export diffs a hub track and assembly through their schemas', ()
   const pluginManager = new PluginManager(corePlugins.map(P => new P()))
   pluginManager.createPluggableElements()
   pluginManager.configure()
-  const forms = hydratedForms(
+  const assemblyForm = hydratedAssemblyForm(
     pluginManager,
     assemblyConfigSchemaFactory(pluginManager),
   )
-  const edited = hydrateTrackConfig(pluginManager, structuredClone(hubTrack))!
-  setConf(edited, 'name', 'Edited genes')
-
   const plan = planWebExport(
-    {
-      assemblies: [forms.assembly(hubAssembly)],
-      tracks: [getSnapshot(edited) as { trackId: string }],
-      configuration: { sourceConfigUrl: 'https://hub.example/config.json' },
-    },
-    {
-      config: { assemblies: [hubAssembly], tracks: [hubTrack] },
-      forms,
-    },
+    { ...hubExport, assemblies: [assemblyForm(hubAssembly)] },
+    { config: { assemblies: [hubAssembly] }, assemblyForm },
   )
-  expect(plan.session.trackConfigDeltas).toEqual({
-    genes: { trackId: 'genes', name: 'Edited genes' },
-  })
+  expect(plan.strategy).toBe('hostedConfigBase')
   expect(plan.revertedAssemblies).toEqual([])
 })

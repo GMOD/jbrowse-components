@@ -47,11 +47,11 @@ export type {
   SessionWithSessionTracks,
   SessionWithSessionTracksType,
 } from './SessionTracks.ts'
-export { displayForms, hydratedForms } from './hydratedForms.ts'
+export { displayForms, hydratedAssemblyForm } from './hydratedForms.ts'
 export { assertNotReaddedDifferently } from './readdedTrackConf.ts'
 export type {
+  AssemblyForm,
   AssemblySnapshot,
-  HydratedForms,
   TrackSnapshot,
 } from './hydratedForms.ts'
 export { getShareableSessionSnapshot } from './shareableSnapshot.ts'

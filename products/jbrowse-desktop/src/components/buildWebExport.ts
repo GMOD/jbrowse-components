@@ -15,7 +15,7 @@ import type {
   WebExportPlan,
 } from '../webExport/planWebExport.ts'
 import type { SessionShareMode } from '@jbrowse/core/util'
-import type { HydratedForms } from '@jbrowse/product-core'
+import type { AssemblyForm } from '@jbrowse/product-core'
 
 // The desktop counterpart of jbrowse-web's buildShareUrl: everything between a
 // saved desktop snapshot and a jbrowse-web URL, kept out of ExportToWebDialog so
@@ -33,7 +33,7 @@ interface PreparedExport {
 
 export async function prepareExport(
   snapshot: WebExportInput,
-  forms: HydratedForms,
+  assemblyForm: AssemblyForm,
 ): Promise<PreparedExport> {
   const sourceConfigUrl = snapshot.configuration?.sourceConfigUrl
   // If the hosted base config can't be fetched (hub down, offline), fall back
@@ -47,14 +47,13 @@ export async function prepareExport(
     : undefined
   if (baseConfig && sourceConfigUrl) {
     // Stamp baseUri onto the base's relative-URI locations the same way desktop
-    // did when it first loaded this config (see fetchConfig), so planWebExport's
-    // per-track diff against the base doesn't read every relative-URI location as
-    // an edit.
+    // did when it first loaded this config (see fetchConfig), so planWebExport
+    // doesn't read every relative-URI location in an assembly as an edit.
     addRelativeUris(baseConfig, new URL(sourceConfigUrl))
   }
   const plan = planWebExport(
     snapshot,
-    baseConfig && { config: baseConfig, forms },
+    baseConfig && { config: baseConfig, assemblyForm },
   )
   return {
     plan,

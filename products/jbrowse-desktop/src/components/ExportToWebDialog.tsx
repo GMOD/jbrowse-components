@@ -29,7 +29,7 @@ import type {
   WebExportPlan,
 } from '../webExport/planWebExport.ts'
 import type { AbstractSessionModel, SessionShareMode } from '@jbrowse/core/util'
-import type { HydratedForms } from '@jbrowse/product-core'
+import type { AssemblyForm } from '@jbrowse/product-core'
 
 const SHARE_MODES = [
   // the default first, and in the order ExportToWebInfoDialog explains them
@@ -218,12 +218,12 @@ const ExportToWebDialog = observer(function ExportToWebDialog({
   handleClose,
   snapshot,
   session,
-  forms,
+  assemblyForm,
 }: {
   handleClose: () => void
   snapshot: WebExportInput
   session: AbstractSessionModel
-  forms: HydratedForms
+  assemblyForm: AssemblyForm
 }) {
   // Default to 'long' — a fully local, inline link, and the one mode that has a
   // usable answer the moment the dialog opens. Selecting 'short' still sends
@@ -236,7 +236,7 @@ const ExportToWebDialog = observer(function ExportToWebDialog({
   // bake at a different moment than the snapshot was taken, and must not blank
   // the portability warnings while it re-encodes.
   const prepared = useFetch(['exportToWebPlan'], () =>
-    prepareExport(snapshot, forms),
+    prepareExport(snapshot, assemblyForm),
   )
   // The short mode is the only one that leaves this computer, so it waits for
   // the user to ask; the inline modes assemble locally and need no permission.
