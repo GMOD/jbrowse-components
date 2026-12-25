@@ -17,7 +17,7 @@ differ and which genome has which version.
 Below are 27 _Arabidopsis thaliana_ assemblies at the disease resistance gene
 _RPS5_, which about half of them lack.
 
-<Figure caption="RPS5, in red, over the graph's bubbles, the places where its genomes differ. A bubble's label gives its shortest and longest version. Below is a row per accession, black where it has a deletion at that bubble, blue where it has an insertion and pale where it matches TAIR10." src="/img/pangenome/prepare_graph_rps5.png" />
+<Figure caption="RPS5, in red, over the graph's bubbles, the places where its genomes differ, each labeled with its shortest and longest version. In the rows, one per accession, black is a deletion at that bubble, blue an insertion and pale the same as TAIR10." src="/img/pangenome/prepare_graph_rps5.png" />
 
 A graph of many genomes is too large to load whole. `gfa-to-tabix` cuts it into
 indexed files that JBrowse reads one window at a time. The examples use HPRC
@@ -72,8 +72,7 @@ npm install -g @jbrowse/cli@next
 The input is [HPRC release 2](https://doi.org/10.64898/2026.07.21.739710)'s
 Minigraph-Cactus graphs. The walk files come from the base-level GFAs, which
 have every variant down to single bases. The bubbles and the coarse tier come
-from the rGFA, which has the structural variants alone, and tags that place each
-segment on a genome:
+from the rGFA, which has the structural variants alone:
 
 ```bash
 B=https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38
@@ -407,9 +406,10 @@ draws one lane per haplotype under GRCh38, with each haplotype's CAT genes.
 views, and a config with their tracks. At human-chromosome scale, index the
 SV-resolution rGFA.
 
-An **rGFA**, from minigraph or the minigraph stage of Minigraph-Cactus, needs an
-output prefix and the assembly name your config uses. Put `gfatools` on PATH,
-since `build` runs `gfatools bubble` for the bubbles:
+An **rGFA**, from minigraph or the minigraph stage of Minigraph-Cactus, is a GFA
+whose tags place each segment on a genome. It needs an output prefix and the
+assembly name your config uses. Put `gfatools` on PATH, since `build` runs
+`gfatools bubble` for the bubbles:
 
 ```bash
 gfa-to-tabix build graph.rgfa.gz -o hprc --assembly hg38
@@ -619,7 +619,7 @@ The arabidopsis pangenome config has such a file as the track
 _RPS5_. Open the paths over _FLC_ at `Chr5:3,173,000-3,182,000`, under
 `TAIR10_genes`:
 
-<Figure caption="The 1001 Genomes+ minigraph paths over FLC, one row per accession and one column per bubble: the reference's sequence in light grey, deletions in dark grey, substitutions in teal and insertions in magenta. The widest bubble is in FLC's first intron, where ET-86.4 and Tnz-1 have a deletion." src="/img/pangenome/prepare_graph_paths.png" />
+<Figure caption="The minigraph paths over FLC, one row per accession and one column per bubble: the reference's sequence in light grey, deletions in dark grey, substitutions in teal and insertions in magenta. The widest bubble is in FLC's first intron, where ET-86.4 and Tnz-1 have a deletion." src="/img/pangenome/prepare_graph_paths.png" />
 
 ### From a plain GFA's paths {#haplotypes-from-paths}
 
