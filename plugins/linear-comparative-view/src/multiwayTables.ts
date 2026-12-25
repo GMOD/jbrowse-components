@@ -1214,6 +1214,7 @@ export async function multiwayTables(
   const laneLinks = new Map<string, LaneLinks>()
   if (fetches.lanePairs) {
     const specs = laneLinksFetchSpecsOf({
+      adapterConfig,
       pairs: lanePairsOf(laneOrder, anchor),
       windows,
       rowFrames,
@@ -1236,7 +1237,7 @@ export async function multiwayTables(
   }
   const laneGroups = fetches.laneRows
     ? await Promise.all(
-        laneGroupsFetchSpecsOf(rows, windows, 'fine').map(
+        laneGroupsFetchSpecsOf(adapterConfig, rows, windows, 'fine').map(
           async spec =>
             [
               spec.lane,

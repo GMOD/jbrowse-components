@@ -291,7 +291,17 @@ export function laneGenesFetchSpecsOf({
   return specs
 }
 
+/** what one read of the synteny track's own file answers for */
+function syntenyReadKey(
+  adapterConfig: Record<string, unknown>,
+  regions: readonly FetchRegion[],
+  lodTier: LodTier,
+) {
+  return `${adapterConfigCacheKey(adapterConfig)}@${regions.map(regionKey).join(',')}|${lodTier}`
+}
+
 export function laneGroupsFetchSpecsOf(
+  adapterConfig: Record<string, unknown>,
   lanes: readonly string[],
   windows: ReadonlyMap<string, Pick<LaneWindow, 'regions'>>,
   lodTier: LodTier,
@@ -302,7 +312,7 @@ export function laneGroupsFetchSpecsOf(
       ? [
           {
             lane,
-            key: `${regions.map(regionKey).join(',')}|${lodTier}`,
+            key: syntenyReadKey(adapterConfig, regions, lodTier),
             assemblyName: laneGenome(lane),
             regions,
             lodTier,
@@ -313,6 +323,7 @@ export function laneGroupsFetchSpecsOf(
 }
 
 interface LaneLinksSpecInputs {
+  adapterConfig: Record<string, unknown>
   pairs: readonly LanePair[]
   windows: ReadonlyMap<string, Pick<LaneWindow, 'regions'>>
   rowFrames: ReadonlyMap<string, unknown>
@@ -327,6 +338,7 @@ interface LaneLinksSpecInputs {
  * screen of it.
  */
 export function laneLinksFetchSpecsOf({
+  adapterConfig,
   pairs,
   windows,
   rowFrames,
@@ -350,7 +362,7 @@ export function laneLinksFetchSpecsOf({
     if (regions.length > 0) {
       specs.push({
         lane: key,
-        key: `${regions.map(regionKey).join(',')}|${lodTier}`,
+        key: syntenyReadKey(adapterConfig, regions, lodTier),
         assemblyName: upper,
         lowerAssembly: lower,
         regions,

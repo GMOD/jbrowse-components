@@ -32,6 +32,7 @@ const pairs = [
 
 describe('laneLinksFetchSpecsOf', () => {
   const inputs = {
+    adapterConfig: { type: 'PAFAdapter' },
     pairs,
     windows,
     rowFrames: new Map([
@@ -52,7 +53,9 @@ describe('laneLinksFetchSpecsOf', () => {
       assemblyName: 'a',
       lowerAssembly: 'b',
       onAnchor: false,
-      key: `${regionKey(windows.get('a')!.regions[0]!)}|fine`,
+      key: expect.stringMatching(
+        `@${regionKey(windows.get('a')!.regions[0]!)}\\|fine$`,
+      ),
     })
   })
 
@@ -96,7 +99,12 @@ describe('lanePairsOf', () => {
 
 describe('laneGroupsFetchSpecsOf', () => {
   test('each lane with a window reads it', () => {
-    const specs = laneGroupsFetchSpecsOf(['a', 'x', 'c'], windows, 'coarse')
+    const specs = laneGroupsFetchSpecsOf(
+      { type: 'PAFAdapter' },
+      ['a', 'x', 'c'],
+      windows,
+      'coarse',
+    )
     expect(specs.map(s => [s.lane, s.lodTier])).toEqual([
       ['a', 'coarse'],
       ['c', 'coarse'],
@@ -106,10 +114,12 @@ describe('laneGroupsFetchSpecsOf', () => {
   test('a copy lane reads its genome', () => {
     const copies = new Map([['{a}chr9', windowOn('a')]])
     expect(
-      laneGroupsFetchSpecsOf(['{a}chr9'], copies, 'fine').map(s => [
-        s.lane,
-        s.assemblyName,
-      ]),
+      laneGroupsFetchSpecsOf(
+        { type: 'PAFAdapter' },
+        ['{a}chr9'],
+        copies,
+        'fine',
+      ).map(s => [s.lane, s.assemblyName]),
     ).toEqual([['{a}chr9', 'a']])
   })
 })

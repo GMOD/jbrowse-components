@@ -2192,6 +2192,7 @@ export function stateModelFactory(
       get laneGroupsFetchSpecs(): LaneGroupsFetchSpec[] {
         return self.laneFetchKinds.laneRows
           ? laneGroupsFetchSpecsOf(
+              self.adapterConfig,
               self.rowAssemblies,
               self.laneWindows,
               self.lodTier,
@@ -2272,6 +2273,7 @@ export function stateModelFactory(
         const last = this.lastNearGutterRow
         return self.laneFetchKinds.lanePairs
           ? laneLinksFetchSpecsOf({
+              adapterConfig: self.adapterConfig,
               pairs: self.lanePairs,
               windows: self.laneWindows,
               rowFrames: self.rowFrames,

@@ -503,3 +503,59 @@ test('zooming a template layer past its cap stops drawing the bars it held', asy
     ),
   ).toBe(false)
 })
+
+test('pointing the synteny track at another file refetches the ribbons between two mate lanes', async () => {
+  const pafOf = (uri: string) => ({ uri, locationType: 'UriLocation' })
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', MATE, INS],
+    geneTracks: [],
+    syntenyAdapter: {
+      type: 'PAFAdapter',
+      pafLocation: pafOf('v1.paf'),
+      assemblyNames: ['volvox', MATE, INS],
+    },
+    rpc: async (name, { adapterConfig, opts }) => {
+      if (name !== 'MultiWayGetFeatures') {
+        return []
+      }
+      const file = JSON.stringify(adapterConfig).includes('v2.paf')
+        ? 'v2'
+        : 'v1'
+      const record = (
+        assemblyName: string,
+        mate: string,
+        [start, end]: [number, number],
+      ) =>
+        new SimpleFeature({
+          uniqueId: `${file}-${mate}`,
+          assemblyName,
+          refName: 'ctgA',
+          start,
+          end,
+          strand: 1,
+          mate: {
+            assemblyName: mate,
+            refName: 'ctgA',
+            start: 1600,
+            end: 1800,
+          },
+        })
+      return isObject(opts) && opts.targetAssemblyName
+        ? [record(MATE, INS, [1600, 1800])]
+        : [MATE, INS].map(mate => record('volvox', mate, [100, 300]))
+    },
+  })
+  const linkIds = () =>
+    [...display.pairLinks.values()].flatMap(({ links }) =>
+      links.map(link => link.id()),
+    )
+  await until(() => linkIds().length > 0)
+  expect(linkIds()).toEqual([`v1-${INS}`])
+  setConf(
+    display.parentTrack.configuration.adapter,
+    'pafLocation',
+    pafOf('v2.paf'),
+  )
+  await until(() => linkIds()[0] === `v2-${INS}`)
+  expect(display.features.map(f => f.id())).toEqual([`v2-${MATE}`, `v2-${INS}`])
+})
