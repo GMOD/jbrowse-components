@@ -33,7 +33,7 @@ result into typed arrays:
 
 ```ts
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import RpcMethodType from '@jbrowse/core/pluggableElementTypes/RpcMethodType'
+import RpcMethodTypeWithRenameRegion from '@jbrowse/core/pluggableElementTypes/RpcMethodTypeWithRenameRegion'
 import { rpcResult } from '@jbrowse/core/util/librpc'
 import {
   encodeFeatures,
@@ -57,7 +57,10 @@ declare module '@jbrowse/core/rpc/RpcRegistry' {
   }
 }
 
-export default class GetScoreData extends RpcMethodType<'GetScoreData'> {
+// The base renames `region.refName` from the assembly's spelling (`chr1`) to the
+// file's (`1`) before the worker sees it; on plain RpcMethodType a file that
+// spells its chromosomes another way would come back empty.
+export default class GetScoreData extends RpcMethodTypeWithRenameRegion<'GetScoreData'> {
   name = 'GetScoreData' as const
 
   async execute(args: RpcExecuteArgs<'GetScoreData'>) {

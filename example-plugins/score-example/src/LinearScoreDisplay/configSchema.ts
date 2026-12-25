@@ -40,8 +40,7 @@ export const configSchema = ConfigurationSchema(
         field: {
           type: 'string',
           defaultValue: 'score',
-          description:
-            'feature attribute read as the score (box height); normalized per region',
+          description: 'feature attribute read as the score (box height)',
         },
       }),
     }),
