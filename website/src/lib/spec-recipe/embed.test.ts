@@ -162,7 +162,7 @@ test("the snippet's subpath imports are in the packages' export maps", () => {
 })
 
 test('<JBrowse> takes every prop the snippet passes', () => {
-  const props = /export interface JBrowseProps \{([\s\S]*?)\n\}/.exec(
+  const props = /export interface JBrowseProps [^{]*\{([\s\S]*?)\n\}/.exec(
     read('products/jbrowse-react-app/src/JBrowse/JBrowse.tsx'),
   )?.[1]
   const passed = [...linear.matchAll(/^ {6}(\w+)=\{/gm)].map(m => m[1]!)
