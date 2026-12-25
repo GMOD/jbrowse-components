@@ -7,11 +7,13 @@ guide_category: Views
 ---
 
 Two plugins add protein views to JBrowse. Protein3d draws a 3D structure, and
-MSAView draws a multiple sequence alignment. Both launch from a gene's
-right-click menu and stay linked to it: hovering a codon lights up its residue
-on the structure and its column in the alignment, and hovering either of those
-lights up the codon. An intron, a UTR or a residue missing from the structure
-lights up nothing.
+MSAView draws a multiple sequence alignment. Both open from a gene's right-click
+menu and stay linked to it:
+
+- Hover a codon to light its residue on the structure and its column in the
+  alignment.
+- Hover a residue or a column to light the codon.
+- An intron, a UTR or a residue missing from the structure lights nothing.
 
 <Figure caption="p53's nuclear export signal, clicked on the AlphaFold model's Motif row, bands its codons on the gene over their ClinVar records." src="/img/protein/connected.png" />
 
@@ -67,10 +69,10 @@ The palette menu in the header sets the coloring:
 - **pLDDT confidence (AlphaFold)** shows how sure AlphaFold is of each residue:
   dark blue is very high, light blue confident, yellow low and orange very low.
 - **Domains from the alignment** takes its colors from an alignment open in the
-  same session. The alignment view fills its rows with NCBI's conserved domains
-  and sites, and **Show domains on the genome** in its menu adds them to the
-  genome view as a track. Untick **Show → Show CDS reading frame colors** in the
-  genome view so the frame colors don't mix with them.
+  same session, whose rows show NCBI's conserved domains and sites.
+- **Show domains on the genome**, in the alignment's menu, adds the domains to
+  the genome view as a track. There, untick **Show → Show CDS reading frame
+  colors** so the frame colors don't mix with them.
 
 <Figure src="/img/protein/kras_domains_three_views.png" caption="KRAS cancer hotspots G12, G13 and Q61. Each conserved site keeps one color on the gene, in the alignment and on the structure, where its side chains draw as sticks." />
 
@@ -93,9 +95,12 @@ and ClinVar's missense variants.
 ## Open an alignment from a gene
 
 Choose **Launch → MSA view...** from the same menu. The dialog's **Orthologs**
-tab builds an alignment from the orthologs NCBI publishes for vertebrate and
-insect genes, one row per species:
+tab looks up the gene's orthologs and aligns them, one row per species:
 
+- **Source** depends on your organism:
+  - **NCBI orthologs** covers vertebrates and insects.
+  - **PANTHER** also covers yeast, worm, fly and plants.
+  - **UniRef cluster** is every UniProtKB protein within 50% identity.
 - **Query species** is the species the gene came from: a scientific name, a
   common name or a taxon ID. If the lookup fails on the name filled in, type the
   common one, such as `dog` where it says _Canis lupus_.
@@ -103,17 +108,18 @@ insect genes, one row per species:
 - **Choose isoform** picks the transcript the genome view stays linked to.
 - **MSA Algorithm** offers aligners EBI runs and one that runs in your browser.
 
-**BLAST query** finds related proteins for a gene with no ortholog report, and
-**Manual upload** takes an alignment of your own. Press **Submit**, then open
-the alignment's **⋮** menu and choose **View → Zoom → Fit width** to see all of
-it.
+The other tabs are **BLAST query**, for a gene none of the sources has, and
+**Manual upload**, for an alignment of your own.
+
+Press **Submit**, then choose **View → Zoom → Fit width** in the alignment's
+**⋮** menu to see all of it.
 
 <Figure src="/img/genomes_msa/launch_sequence.png" caption="The Orthologs tab for NLRP1, then the alignment it builds. Each colored block is a conserved domain on that species' protein." />
 
-On a row's name in the tree, **Use as reference row** pins that sequence above
-the alignment and draws every residue matching it as a dot. For a protein NCBI
-has no domain calls for, `react-msaview-cli interproscan` writes a domain file
-that **File → Open annotation file...** reads.
+- **Use as reference row**, on a row's name in the tree, pins that sequence
+  above the alignment and draws every residue matching it as a dot.
+- For a protein NCBI has no domain calls for, `react-msaview-cli interproscan`
+  writes a domain file that **File → Open annotation file...** reads.
 
 Each panel's menu has **Arrange all views → Side by side**, which puts the
 genome, alignment and structure in three columns.
@@ -124,10 +130,13 @@ genome, alignment and structure in three columns.
 
 On hg38, UCSC projects UniProt's annotations onto the genome, and
 genomes.jbrowse.org hosts them as tracks: **UniProt - Domains**, **Chains**,
-**Mutations** and **AA Modifications**. The track draws a domain once per
-isoform. To keep one record, choose **Filter by → Edit filters...** in the track
-menu, type the gene's reviewed entry into the large box, here for _NLRP1_, and
-press **Apply**:
+**Mutations** and **AA Modifications**.
+
+The track draws a domain once per isoform. To keep one record:
+
+1. Choose **Filter by → Edit filters...** in the track menu.
+2. Type an expression with the gene's reviewed entry into the large box, as
+   below for _NLRP1_, and press **Apply**.
 
 ```js
 feature.uniProtId == 'Q9C000'
