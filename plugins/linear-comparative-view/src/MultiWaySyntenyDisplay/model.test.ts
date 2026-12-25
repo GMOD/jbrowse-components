@@ -3193,6 +3193,66 @@ describe('one lane per copy', () => {
     expect(display.laneField).toBe('assembly')
   })
 
+  describe('a sort written under one lane field', () => {
+    const stage = (tree?: string) => {
+      const { display } = createDisplayWithSession({
+        trackAssemblyNames: ['volvox', 'a', 'b'],
+        geneTracks: [],
+        laneField: 'refName',
+      })
+      setConf(display, ['rows', 'tree'], tree)
+      display.setFeatures(
+        pairsOn([
+          ['a', 'c1', 5],
+          ['a', 'c2', 4],
+          ['b', 'c1', 3],
+        ]),
+      )
+      return display
+    }
+    const move = (display: MultiWaySyntenyDisplayModel, lane: string) => {
+      const row = display.laneStack.lanes.find(l => l.assemblyName === lane)!
+      clickLabel(laneHeaderMenuItems(display, row), 'Move up')
+    }
+
+    test('copy lanes reordered leave the genome lanes free to move', () => {
+      const display = stage()
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{a}c2', '{a}c1', '{b}c1'])
+      display.setLaneField('assembly')
+      expect(display.laneOrder).toEqual(['volvox', 'a', 'b'])
+      move(display, 'b')
+      expect(display.laneOrder).toEqual(['volvox', 'b', 'a'])
+    })
+
+    test('a copy moved leaves the genomes a config sorts in their order where the next window places other copies', () => {
+      const display = stage()
+      setConf(display, ['rows', 'sort'], ['b', 'a'])
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{b}c1', '{a}c2', '{a}c1'])
+      display.setFeatures(
+        pairsOn([
+          ['a', 'c7', 5],
+          ['b', 'c7', 3],
+        ]),
+      )
+      expect(display.laneOrder).toEqual(['volvox', '{b}c7', '{a}c7'])
+    })
+
+    test('genome lanes reordered leave the copy lanes free to move, and the tree they still follow drawn', () => {
+      const display = stage('(volvox,(a,b));')
+      display.setLaneField('assembly')
+      move(display, 'b')
+      display.setLaneField('refName')
+      expect(display.laneOrder).toEqual(['volvox', '{b}c1', '{a}c1', '{a}c2'])
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{b}c1', '{a}c2', '{a}c1'])
+      expect(display.laneTreeHolds).toBe(true)
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{a}c2', '{b}c1', '{a}c1'])
+    })
+  })
+
   test("the tutorial's steps stack the older copy above the anchor and the ortholog below", () => {
     const { display } = createDisplayWithSession({
       trackAssemblyNames: ['volvox', 'volvox_random'],

@@ -53,7 +53,11 @@ breaks "a gutter draws only what its source states"
   "grape chr9", its genome's label and its contig.
 - **One ordering rule** (`sortedLanes`): `rows.sort` entries place lanes in
   the order written; a genome entry places only its copies no other entry
-  names, so a sort naming the genome still lets a copy be dragged. A genome
+  names, so a sort naming the genome still lets a copy be dragged. A drag
+  respells the entries another `rows.field` wrote for the genomes it moves
+  (`sortAfterDrop`), so a genome's copies lose their order to one, and keeps
+  the genome's own entry after them, for the copies another window places. A
+  genome
   in `kept` keeps each of its copies unless `kept` names one of them.
 - **A contig under a tenth of its genome's heaviest contig's evidence in the
   viewport draws no lane** (`COPY_SHARE`) unless `rows.kept` names it. The `alsoOn` share, a

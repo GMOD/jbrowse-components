@@ -150,6 +150,16 @@ export function isCopyLane(lane: string) {
   return laneOf(lane).refName !== undefined
 }
 
+/** the `rows.field` whose lanes are named as `lane` is */
+export function laneFieldNaming(lane: string): LaneRowsField {
+  const { refName, piece } = laneOf(lane)
+  return piece !== undefined
+    ? 'piece'
+    : refName !== undefined
+      ? 'refName'
+      : 'assembly'
+}
+
 export interface LaneAssemblies {
   getCanonicalAssemblyName: (name: string) => string | undefined
   has: (name: string) => boolean

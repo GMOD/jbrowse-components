@@ -67,6 +67,30 @@ test('the sort a drop writes names the anchor only where it moved down', () => {
   ).toEqual(['b'])
 })
 
+test('a sort written under another lane field is respelled as the lanes moved, a lane not drawn keeping its place', () => {
+  const keyOf = (name: string) => name.toLowerCase()
+  const drop = (domain: string[], moved: string[]) =>
+    sortAfterDrop(domain, ['anchor', ...moved], 'anchor', keyOf)
+  expect(drop(['{A}c2', '{a}c1', '{b}c1', 'z'], ['b', 'a'])).toEqual([
+    'b',
+    'a',
+    'z',
+  ])
+  expect(drop(['b', 'a', 'z', '{a}c9'], ['{a}c1', '{a}c2', '{b}c1'])).toEqual([
+    '{a}c1',
+    '{a}c2',
+    '{b}c1',
+    'b',
+    'z',
+    '{a}c9',
+    'a',
+  ])
+  expect(drop(['{b}c1', '{a}c1'], ['{a}c1[0]', '{b}c1[0]'])).toEqual([
+    '{a}c1[0]',
+    '{b}c1[0]',
+  ])
+})
+
 test('a press arms the drag only once it has travelled', () => {
   expect(pastDragSlop(10, 10)).toBe(false)
   expect(pastDragSlop(10, 10 + DRAG_SLOP_PX - 1)).toBe(false)
