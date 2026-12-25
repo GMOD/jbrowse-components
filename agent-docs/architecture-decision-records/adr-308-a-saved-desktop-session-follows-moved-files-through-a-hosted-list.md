@@ -25,14 +25,16 @@ the user accepts it.
 
 - **Desktop reads `https://jbrowse.org/demos/moved-files.json` once per launch**
   and swaps the listed addresses in the snapshot `createPluginManager` is given,
-  which every way of opening a session goes through. The autosave then keeps the
-  new address.
+  which every way of opening a saved session goes through. The autosave then
+  keeps the new address. Tracks that a link or a command line adds are opened
+  after that, so theirs are swapped when the session is next opened.
 - **It changes addresses and nothing else.** Tracks, edits and settings open as
   they were saved.
-- **Failing to read it opens the session anyway**, after 3 s at most, with the
-  list last read.
-- **A file behind a login is left alone**, since following it would send the
-  login to another host.
+- **It moves data, never code or a login.** Plugins, internet accounts and the
+  share server keep their addresses: the renderer has Node (ADR-253), and a
+  plugin's trust prompt (ADR-038) was answered for the address it showed.
+- **When the list cannot be read the session opens as saved**, after 3 s at most.
+  No copy is kept: the next launch that reaches jbrowse.org repairs it.
 
 JBrowse Web needs none of this: it reads its config on each load, and jbrowse.org
 runs the current release.

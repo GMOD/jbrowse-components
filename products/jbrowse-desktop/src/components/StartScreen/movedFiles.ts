@@ -1,5 +1,7 @@
 import { fetchJson, isObject } from '@jbrowse/core/util'
 
+import type { JBrowseConfigInput } from './types.ts'
+
 // A session saves the address of every file it reads, so a host that closes
 // leaves each saved session behind, on installs that may never update. This list
 // is read instead of shipped so that one upload reaches them (ADR-308).
@@ -8,7 +10,6 @@ import { fetchJson, isObject } from '@jbrowse/core/util'
 //   { "moved": [{ "from": "https://old/", "to": "https://new/" }] }
 export const MOVED_FILES_URL = 'https://jbrowse.org/demos/moved-files.json'
 
-const LAST_READ_KEY = 'desktop-movedFiles'
 const TIMEOUT_MS = 3000
 
 /**
@@ -30,39 +31,18 @@ function isMovedFile(entry: unknown): entry is MovedFile {
   )
 }
 
-function parseMovedFiles(list: unknown) {
-  const moved = isObject(list) ? list.moved : undefined
-  if (!Array.isArray(moved)) {
-    throw new Error('not a list of moved files')
-  }
-  return moved.filter(isMovedFile)
-}
-
-function lastRead() {
-  try {
-    return parseMovedFiles(
-      JSON.parse(localStorage.getItem(LAST_READ_KEY) ?? '{"moved":[]}'),
-    )
-  } catch {
-    return []
-  }
-}
-
 /**
- * The published list, or the copy last read when it cannot be had. Offline is an
- * ordinary way to use Desktop, so that is not reported.
+ * The published list, or nothing when it cannot be had. Offline is an ordinary
+ * way to use Desktop, so that is not reported.
  */
 export async function readMovedFiles() {
   try {
-    const moved = parseMovedFiles(
-      await fetchJson(MOVED_FILES_URL, {
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      }),
-    )
-    localStorage.setItem(LAST_READ_KEY, JSON.stringify({ moved }))
-    return moved
+    const { moved } = await fetchJson<{ moved: unknown[] }>(MOVED_FILES_URL, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+    return moved.filter(isMovedFile)
   } catch {
-    return lastRead()
+    return []
   }
 }
 
@@ -84,7 +64,13 @@ function newAddress(address: string, moved: MovedFile[]) {
       longest = move
     }
   }
-  return longest && longest.to + address.slice(longest.from.length)
+  if (longest) {
+    const { from, to } = longest
+    // a session saves the new address, and `x` to `x.txt` would match it again
+    const alreadyMoved = to.startsWith(from) && address.startsWith(to)
+    return alreadyMoved ? undefined : to + address.slice(from.length)
+  }
+  return undefined
 }
 
 function resolvedUri(uri: string, baseUri: unknown) {
@@ -95,38 +81,53 @@ function resolvedUri(uri: string, baseUri: unknown) {
     : uri
 }
 
-/**
- * A session or config with each moved file read from its new address. A file
- * behind a login keeps its address: following it would send the login to another
- * host.
- */
-export function followMovedFiles<T>(node: T, moved: MovedFile[]): T {
-  if (moved.length === 0) {
-    return node
+// `metadata` holds links a person opens, and a config that moved alone would
+// take the files named relative to it along in `baseUri`
+const NOT_FILES = new Set(['metadata', 'baseUri'])
+
+function moveFiles(node: unknown, moved: MovedFile[]): unknown {
+  if (typeof node === 'string') {
+    return newAddress(node, moved) ?? node
   }
   if (Array.isArray(node)) {
-    return node.map(item => followMovedFiles(item as unknown, moved)) as T
+    return node.map(item => moveFiles(item, moved))
   }
-  if (!isObject(node) || node.internetAccountId) {
-    return node
+  if (isObject(node)) {
+    return Object.fromEntries(
+      Object.entries(node).map(([key, value]) => [
+        key,
+        NOT_FILES.has(key)
+          ? value
+          : key === 'uri' && typeof value === 'string'
+            ? (newAddress(resolvedUri(value, node.baseUri), moved) ?? value)
+            : moveFiles(value, moved),
+      ]),
+    )
   }
-  return Object.fromEntries(
-    Object.entries(node).map(([key, value]) => {
-      if (key === 'uri' && typeof value === 'string') {
-        const address = newAddress(resolvedUri(value, node.baseUri), moved)
-        return [key, address ?? value]
-      }
-      if (key === 'bigWigs' && Array.isArray(value)) {
-        return [
+  return node
+}
+
+// Plugins, logins and the share server are not here: the list may move data,
+// never code or where someone signs in
+const HOLDS_FILES = new Set([
+  'assemblies',
+  'tracks',
+  'connections',
+  'aggregateTextSearchAdapters',
+  'defaultSession',
+])
+
+/** A session or config with each moved file read from its new address. */
+export function followMovedFiles(
+  snapshot: JBrowseConfigInput,
+  moved: MovedFile[],
+): JBrowseConfigInput {
+  return moved.length
+    ? Object.fromEntries(
+        Object.entries(snapshot).map(([key, value]) => [
           key,
-          value.map((file: unknown) =>
-            typeof file === 'string'
-              ? (newAddress(resolvedUri(file, node.baseUri), moved) ?? file)
-              : followMovedFiles(file, moved),
-          ),
-        ]
-      }
-      return [key, followMovedFiles(value, moved)]
-    }),
-  ) as T
+          HOLDS_FILES.has(key) ? moveFiles(value, moved) : value,
+        ]),
+      )
+    : snapshot
 }

@@ -155,6 +155,10 @@ launch and opens sessions through it (ADR-308,
   `scripts/deploy-demo.sh moved-files.json`. `from` is the start of an address: a
   whole host or folder ends in `/`, and the longest match wins, so one file can
   differ from its host.
+- **`http://` and another spelling of the host each need an entry**, since
+  `from` is compared as text.
+- **A mistake is saved into every session opened under it**, and correcting the
+  entry does not bring those back. Open a session with it before deploying.
 - **Keep every entry.** A session last opened years ago still names the old
   address. When a file moves again, point its old entry at the newest address,
   since each address is moved once.
