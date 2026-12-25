@@ -343,13 +343,24 @@ test('a label on an arch keeps to its middle, held inside the stretch in view', 
 test('a far dome off the top of its scale is the circle its band clips to legs', () => {
   // a read pair's y is its own half-span, and a dome with no y rises as far
   // as its band lets it: neither names an apex inside the band
-  const pair = [{ x: 100, x2: 5000 + 7100, region: 1, y: 10 }]
+  const pair = [{ x: 100, x2: 5000 + 7100, region: 1, y: 11 }]
   const clamped = channels(pair, { y: true })
   expect(
     linkApex(clamped, block, frame, { ...params, valued: true }, 0),
   ).toBeUndefined()
   expect(linkApex(channels(pair), block, frame, params, 0)).toBeUndefined()
 })
+
+test.each([10, 0.1, 0.7])(
+  'the highest of an autoscaled axis, %d, keeps its apex past three widths',
+  top => {
+    const c = channels([{ x: 100, x2: 5000 + 7100, region: 1, y: top }], {
+      y: true,
+    })
+    const valued: LinkParams = { ...params, valued: true, domain: [0, top] }
+    expect(linkApex(c, block, frame, valued, 0)?.y).toBeCloseTo(0)
+  },
+)
 
 test('a far arc degenerates to legs rising from each foot', () => {
   // the same pair as a true semicircle, whose apex is its half-width

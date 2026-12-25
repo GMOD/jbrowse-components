@@ -100,7 +100,7 @@ the input to this decision.
   first cut drew any pair wider than three canvas widths as a circle through
   its feet, which the band clips to legs, so a view inside a long intron
   showed no junction. The link mark now keeps the apex of a far pair when the
-  value scale holds it (`linkApexHeld`), as an arch whose halves stop widening
+  value scale holds it, its top included (`linkApexHeld`), as an arch whose halves stop widening
   at a share of the view (`LINK_ARCH_VIEW_SHARE`). As the pair's own
   half-ellipse, until 2026-12-21, a partner megabases off lay flat: 24 reads
   joining chr1:40,496,674 to a piece 17 Mb away in a 1000 Genomes child rose 2

@@ -29,6 +29,7 @@ export {
   LINK_ELSEWHERE,
   LINK_NO_REGION,
 } from './linkMark.ts'
+export { linkedRegion, regionPx } from './linkRegion.ts'
 export { connectorEnds, connectorMark } from './connectorMark.ts'
 export { connectorPlacement } from './connectorPlacement.ts'
 export {

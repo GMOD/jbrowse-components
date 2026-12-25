@@ -444,7 +444,8 @@ function placeCurve(c: LinkChannels, g: LinkFrame, i: number) {
     pairHalf,
     apex,
     g.screenW,
-    linkApexHeld(g.valued, c.y ? c.y[i]! : 0, g.domainMax),
+    // The lane is float32, so the top it is held against is too.
+    linkApexHeld(g.valued, c.y ? c.y[i]! : 0, Math.fround(g.domainMax)),
   )
   g.rx = rx
   g.ry = ry

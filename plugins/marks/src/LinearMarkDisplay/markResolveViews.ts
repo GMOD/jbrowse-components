@@ -51,7 +51,12 @@ import {
   mateRegionsOf,
   withMateRegions,
 } from './linkOwners.ts'
-import { baselineReached, layerSpans, valueInsetPxOf } from './markAutoscale.ts'
+import {
+  baselineReached,
+  layerSpans,
+  linkSpans,
+  valueInsetPxOf,
+} from './markAutoscale.ts'
 import { withMarkColors } from './markColor.ts'
 import {
   MIN_MARK_WIDTH_PX,
@@ -555,6 +560,7 @@ export function markDrawnKeyViews(self: MarkRowTableHost) {
 export type MarkDrawnHost = MarkRowTableHost &
   ReturnType<typeof markDrawnKeyViews> & {
     height: number
+    canvasWidthPx: number
     rowsTopOffset: number
     rowsLeadHeight: number
   }
@@ -570,13 +576,37 @@ export function markStatsViews(self: MarkDrawnHost) {
   return {
     /**
      * #getter
-     * The `y` stats of every mark drawing at this zoom, or undefined
-     * before any valued mark loads
+     * `linkRegions` where the view last settled, which the axis and the key
+     * read so neither follows a frame.
+     */
+    get settledLinkRegions(): readonly LinkRegion[] {
+      const { host } = self
+      return self.hasLinkMark && host.initialized
+        ? viewRegionTable({
+            displayedRegions: host.displayedRegions,
+            displayedRegionOffsetsPx: host.displayedRegionOffsetsPx,
+            bpPerPx: host.coarseBpPerPx,
+            offsetPx: host.coarseOffsetPx,
+          })
+        : NO_LINK_REGIONS
+    },
+    /**
+     * #getter
+     * The `y` stats of every mark drawing at this zoom and the spans they
+     * reduce, or undefined before any valued mark loads. A link draws outside
+     * its region, so it counts by its feet on the canvas and not by block.
      */
     get statsInView() {
       const indices = self.drawingMarkIndices
       const folded = new Set(indices)
-      const { drawnKeys } = self
+      const { drawnKeys, canvasWidthPx } = self
+      const regions = this.settledLinkRegions
+      const layersOf = (index: number, data: MarkRegionData) =>
+        data.layers
+          .filter(
+            (l, i) => folded.has(i) && l.count > 0 && Number.isFinite(l.yMin),
+          )
+          .map((layer): RegionLayer => ({ index, layer }))
       return visibleStats({
         active: indices.some(i => self.markEntries[i]!.valued),
         view: self.host,
@@ -585,12 +615,17 @@ export function markStatsViews(self: MarkDrawnHost) {
           return data && { index, data }
         },
         itemsFor: ({ index, data }) =>
-          data.layers
-            .filter(
-              (l, i) => folded.has(i) && l.count > 0 && Number.isFinite(l.yMin),
-            )
-            .map((layer): RegionLayer => ({ index, layer })),
-        accumulate: entries => computeSpanStats(layerSpans(entries, drawnKeys)),
+          layersOf(index, data).filter(({ layer }) => !layer.x2Region),
+        accumulate: entries => {
+          const links = [...self.scaleDataMap].flatMap(([index, data]) =>
+            layersOf(index, data).flatMap(l =>
+              linkSpans(l, regions, canvasWidthPx, drawnKeys),
+            ),
+          )
+          const spans = [...layerSpans(entries, drawnKeys), ...links]
+          const stats = computeSpanStats(spans)
+          return stats && { ...stats, spans }
+        },
       })
     },
     /**
@@ -743,7 +778,7 @@ export function markAutoscaleViews(self: MarkStatsHost) {
     get autoscaleRange(): [number, number] | undefined {
       const walked = self.statsInView
       const types = self.drawingMarkIndices.map(i => self.markTypes[i]!)
-      const { origin, fenceQuantile, drawnKeys, scaleType } = self
+      const { origin, fenceQuantile, scaleType } = self
       const reached = [
         ...self.scoreRules.map(rule => rule.value),
         ...(types.includes('bar') ? [origin] : []),
@@ -754,7 +789,7 @@ export function markAutoscaleViews(self: MarkStatsHost) {
               stats: walked.stats,
               quantile: fenceQuantile,
               zero: self.axisReachesZero,
-              spans: layerSpans(walked.entries, drawnKeys),
+              spans: walked.stats.spans,
               scaleType,
             }),
             reached,
@@ -864,12 +899,7 @@ export function markKeyViews(self: MarkDomainHost) {
     return self.hasLinkMark && host.initialized
       ? plotStateOf(self, {
           bpPerPx: host.coarseBpPerPx,
-          linkRegions: viewRegionTable({
-            displayedRegions: host.displayedRegions,
-            displayedRegionOffsetsPx: host.displayedRegionOffsetsPx,
-            bpPerPx: host.coarseBpPerPx,
-            offsetPx: host.coarseOffsetPx,
-          }),
+          linkRegions: self.settledLinkRegions,
           colorScales: [],
           scrollTop: 0,
         })

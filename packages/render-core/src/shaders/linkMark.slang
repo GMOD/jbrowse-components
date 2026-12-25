@@ -231,11 +231,12 @@ public float linkBaseYPx(float rowOffsetPx, float rowHeight, uint row, int rever
 }
 
 // Whether the value scale holds a pair's `y`: it names an apex inside the
-// band. A value past the top of its domain is clamped there, and so is a dome
+// band, its top included, where an autoscaled axis stands its highest pair. A
+// value past the top of its domain is clamped there, and so is a dome
 // with no `y`, which rises as far as its band lets it: the apex either draws
 // at is the band's, not the pair's.
 public int linkApexHeld(int valued, float value, float domainMax) {
-  return valued != 0 && value < domainMax ? 1 : 0;
+  return valued != 0 && value <= domainMax ? 1 : 0;
 }
 
 // The two radii of the half-ellipse a pair draws. A far pair's are a true

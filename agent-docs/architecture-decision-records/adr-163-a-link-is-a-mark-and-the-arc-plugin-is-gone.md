@@ -67,8 +67,9 @@ joins the nearest place its mate is shown, its own region before any other:
 Regions sharing no base draw as many curves as before, and a turned record
 changes two things there. A foot no region shows runs off the edge of the region
 holding the other foot, where it ran off the lowest region the record was fetched
-into. And a link from one region to another with a `y` counts in the domain
-wherever either foot is on screen, where only the foot the record starts at did.
+into. And a link with a `y` counts in the domain wherever any of it lies between
+its two feet on screen, both feet off it included (`linkSpans`), where only the
+foot the record starts at did.
 Owning 100,000 links on ada went from 105 to 114 ms on one contig and from 116 to
 145 ms on one cut into 24 regions, once per fetch.
 

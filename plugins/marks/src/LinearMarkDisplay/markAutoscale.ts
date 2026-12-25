@@ -1,4 +1,9 @@
-import { pointInsetPx } from '@jbrowse/render-core/marks'
+import {
+  LINK_ELSEWHERE,
+  linkedRegion,
+  pointInsetPx,
+  regionPx,
+} from '@jbrowse/render-core/marks'
 import {
   autoscaleDomainFromSpans,
   computeSpanStats,
@@ -7,6 +12,7 @@ import {
 
 import type { MarkType } from './configSchema.ts'
 import type { StoredLayer } from './markList.ts'
+import type { LinkRegion } from '@jbrowse/render-core/marks'
 import type { ScaleType, ScoreSpan, VisibleEntry } from '@jbrowse/wiggle-core'
 
 /** A layer as the autoscale folds it: the region it was fetched into, and its lanes. */
@@ -15,27 +21,54 @@ export interface RegionLayer {
   layer: StoredLayer
 }
 
-// A link's extent on the region that drew it: both feet where the far one
-// lies on this region too, the near foot alone where it lies elsewhere, so a
-// curve rising to a mate left of the view or on another sequence still folds
-// into the axis while its near foot is in view.
-function linkFeet(
-  layer: StoredLayer,
-  index: number,
-): [Uint32Array, Uint32Array] | undefined {
-  const { x2Region, count } = layer
-  if (!x2Region) {
-    return undefined
+/**
+ * A link layer as one `ScoreSpan` in canvas px, where `regions` place its feet:
+ * a link counts while any of it lies between its two feet on the canvas, so one
+ * crossing the view from a sequence on either side holds the axis it is drawn
+ * against. A foot on no displayed region leaves the near one alone.
+ */
+export function linkSpans(
+  { index, layer }: RegionLayer,
+  regions: readonly LinkRegion[],
+  canvasWidth: number,
+  drawnKeys: Uint8Array | undefined,
+): ScoreSpan[] {
+  const { count, x, x2, x2Region, y } = layer
+  if (!y || !x2Region || !regions[index]) {
+    return []
   }
+  const visEnd = Math.ceil(canvasWidth)
+  // An instance off the canvas keeps the empty [0, 0), which overlaps nothing.
   const starts = new Uint32Array(count)
   const ends = new Uint32Array(count)
   for (let i = 0; i < count; i++) {
-    const near = layer.x[i]!
-    const far = x2Region[i] === index ? layer.x2[i]! : near
-    starts[i] = Math.min(near, far)
-    ends[i] = near === far ? near + 1 : Math.max(near, far)
+    const region = x2Region[i]!
+    if (region !== LINK_ELSEWHERE) {
+      const near = regionPx(regions, index, x[i]!)
+      const far = linkedRegion(regions, region)
+        ? regionPx(regions, region, x2[i]!)
+        : near
+      if (Math.max(near, far) >= 0 && Math.min(near, far) <= canvasWidth) {
+        ends[i] = visEnd
+      }
+    }
   }
-  return [starts, ends]
+  return [
+    {
+      count,
+      starts,
+      ends,
+      stride: 1,
+      endOffset: 0,
+      low: y,
+      high: y,
+      visStart: 0,
+      visEnd,
+      sortedBins: false,
+      row: layer.row,
+      drawnKeys,
+    },
+  ]
 }
 
 /** A layer and the bp of its region in view. */
@@ -50,17 +83,16 @@ export function layerSpans(
   entries: VisibleEntry<RegionLayer>[],
   drawnKeys: Uint8Array | undefined,
 ): ScoreSpan[] {
-  return entries.flatMap(({ data: { index, layer }, visStart, visEnd }) => {
+  return entries.flatMap(({ data: { layer }, visStart, visEnd }) => {
     const { y } = layer
     if (!y) {
       return []
     }
-    const [starts, ends] = linkFeet(layer, index) ?? [layer.x, layer.x2]
     return [
       {
         count: layer.count,
-        starts,
-        ends,
+        starts: layer.x,
+        ends: layer.x2,
         stride: 1,
         endOffset: 0,
         low: y,

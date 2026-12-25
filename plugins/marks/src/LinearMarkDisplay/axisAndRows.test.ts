@@ -29,6 +29,32 @@ test('a link standing at a y folds into the axis whichever side its far foot lie
   expect(display.domain![1]).toBeGreaterThanOrEqual(80)
 })
 
+test('a link crossing the screen between two other sequences holds the axis, both feet off it', () => {
+  const contig = (refName: string) => ({ ...REGION, refName })
+  const link = (start: number, chrom2: string, start2: number, score: number) =>
+    features([{ start, end: start + 1, chrom2, start2, score }])
+  const { display, view } = createLoadedDisplay({
+    config: {
+      marks: [
+        {
+          mark: 'link',
+          encoding: { y: 'score', x2: { refName: 'chrom2', pos: 'start2' } },
+        },
+      ],
+    },
+    regions: [
+      { ...contig('ctgA'), features: link(9500, 'ctgC', 500, 80) },
+      { ...contig('ctgB'), features: link(1000, 'ctgB', 1200, 10) },
+      { ...contig('ctgC'), features: link(500, 'ctgA', 9500, 80) },
+      { ...contig('ctgD'), features: link(9000, 'ctgD', 9200, 300) },
+    ],
+  })
+  view.navTo({ refName: 'ctgB', start: 0, end: 5000 })
+  expect(display.domain).toEqual([0, 80])
+  view.navTo({ refName: 'ctgD', start: 0, end: 5000 })
+  expect(display.domain).toBeUndefined()
+})
+
 test('a region split on the outgoing rows field leaves the axis and the row list with its instances', () => {
   const { display } = createTestEnvironment({
     marks: [{ mark: 'bar', encoding: { y: 'score' } }],
