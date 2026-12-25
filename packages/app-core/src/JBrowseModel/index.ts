@@ -10,7 +10,10 @@ import {
   isStateTreeNode,
   types,
 } from '@jbrowse/mobx-state-tree'
-import { assertNotReaddedDifferently } from '@jbrowse/product-core'
+import {
+  assertNotReaddedDifferently,
+  dropRetiredAccounts,
+} from '@jbrowse/product-core'
 import { toJS } from 'mobx'
 
 import { JBrowseConfigF } from '../JBrowseConfig/index.ts'
@@ -285,7 +288,10 @@ export function JBrowseModelF({
   // the track selector and the trackId index read them, and never by a schema.
   return types.snapshotProcessor(model, {
     preProcessor(snapshot: Record<string, unknown>) {
-      return expandLooseTracks(snapshot, pluginManager)
+      return expandLooseTracks(
+        dropRetiredAccounts(snapshot, pluginManager),
+        pluginManager,
+      )
     },
   })
 }

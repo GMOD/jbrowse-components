@@ -197,8 +197,8 @@ export function openTabixIndexFilehandle(
  * back through the account's `handlesLocation`, which is the same
  * `uriMatchesDomains` test that chose the account in the first place. Both
  * directions matter: `domains` entries scope to a path as well as a host
- * (`data.mylab.org/private`), and one account routinely spans several
- * hosts (Dropbox lists seven). An origin comparison is wrong for both.
+ * (`data.mylab.org/private`), and one account can span several hosts. An
+ * origin comparison is wrong for both.
  *
  * Anything out of scope gets a plain fetch rather than `checkAuthNeededFetch`:
  * a 401 from a url the config never named should not raise a credential prompt

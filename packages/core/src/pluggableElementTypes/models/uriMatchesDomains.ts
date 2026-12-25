@@ -11,8 +11,7 @@
  * An entry is one of two shapes, told apart by whether it contains a `/`:
  *
  * - **a host** (`dropbox.com`, `localhost:8080`) — matches that host and its
- *   subdomains, on a dot boundary. Both defaulted account types spell their
- *   domains this way.
+ *   subdomains, on a dot boundary.
  * - **a URL prefix** (`https://data.mylab.org/reads/`, `mylab.org/reads`) — the
  *   scheme is optional, and the match runs to a path-segment boundary, so
  *   `/reads` does not match `/readsets`. This is the shape a config uses to

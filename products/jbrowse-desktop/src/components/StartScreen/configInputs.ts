@@ -3,12 +3,6 @@ import { deepMerge } from '@jbrowse/core/util/deepMerge'
 
 import type { JBrowseConfig, JBrowseConfigInput } from './types.ts'
 
-// No built-in cloud accounts: the Google Drive and Dropbox desktop apps sync
-// files to a local folder, which desktop opens directly. Google Drive's
-// drive.file scope also needs the Google Picker, which runs only on a web
-// origin, and Google caps an unverified app's restricted drive.readonly scope
-// at 100 users.
-
 /**
  * Turn a config as it arrived into one the root model can be created from: the
  * list fields an input need not carry are supplied, and each list is deduped

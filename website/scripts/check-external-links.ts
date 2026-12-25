@@ -178,12 +178,9 @@ const STEM_CHILDREN = [
 // verified to work, not because the code was noisy.
 const EXPECTED_NON_2XX = new Set([
   // POST endpoints, and API bases a script appends a path or query to
-  'https://api.dropbox.com/oauth2/token',
-  'https://content.dropboxapi.com/2/sharing/get_shared_link_file',
   'https://api.jbrowse.org/errors/v1/report',
   'https://share.jbrowse.org/api/v1/load',
   'https://share.jbrowse.org/api/v1/load?sessionId=',
-  'https://api.dropboxapi.com/2/sharing/get_shared_link_metadata',
   'https://api.gdc.cancer.gov',
   'https://api.genome.ucsc.edu/getData/sequence',
   'https://api.jbrowse.org/ucsc/v1/blat',

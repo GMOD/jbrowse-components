@@ -325,9 +325,8 @@ export const InternetAccount = types
       loc: UriLocation | undefined,
       run: (token: string) => Promise<Response>,
     ) {
-      // Deliberately not a validateToken pre-flight on every request — a HEAD
-      // here, a metadata call for Dropbox and Google Drive — to re-prove a
-      // token that had just worked. A range-read track issues hundreds of
+      // Deliberately not a validateToken pre-flight on every request to
+      // re-prove a token that had just worked. A range-read track issues hundreds of
       // requests, so that doubled both the round trips and the provider quota
       // each track spent.
       const token = await self.getToken(loc)

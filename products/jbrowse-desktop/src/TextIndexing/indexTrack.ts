@@ -34,8 +34,8 @@ async function sourceStamp(
     const res = await fetcher(source, { method: 'HEAD', signal }).catch(
       () => undefined,
     )
-    // Google Drive's and Dropbox's fetchers turn a HEAD into a download, whose
-    // body only the headers were wanted from
+    // a plugin account's fetcher can turn a HEAD into a download, whose body
+    // only the headers were wanted from
     void res?.body?.cancel().catch(() => {})
     checkAbortSignal(signal)
     const etag = res?.ok ? res.headers.get('etag') : null

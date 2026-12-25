@@ -92,7 +92,7 @@ test('every registered connection and internet account schema is closed', () => 
   for (const { name, configSchema } of types) {
     walk(configSchema, name, new Set(), open)
   }
-  expect(types.length).toBeGreaterThan(7)
+  expect(types.length).toBeGreaterThan(5)
   expect(open).toEqual([])
 })
 

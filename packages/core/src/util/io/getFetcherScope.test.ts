@@ -87,8 +87,7 @@ test('a trackId traversing out of the account path does not carry the credential
 })
 
 // The case an origin comparison gets wrong in the other direction: one account
-// routinely spans several hosts, and a block on a sibling host it declares is
-// in scope. Dropbox ships seven domains by default for this reason.
+// can span several hosts, and a block on a sibling host it declares is in scope.
 test('a block on a sibling host the account declares carries the credential', async () => {
   const fetcher = getFetcher(
     locationFor('https://dropbox.com/htsget/reads'),

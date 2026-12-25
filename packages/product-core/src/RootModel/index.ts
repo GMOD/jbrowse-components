@@ -24,6 +24,7 @@ export {
   PreferencesConfigSchemaFactory,
 } from '@jbrowse/core/configuration'
 export { createConfigModel } from './createConfigModel.ts'
+export { dropRetiredAccounts } from './dropRetiredAccounts.ts'
 export type { RootConfigurationSnapshot } from './createConfigModel.ts'
 export {
   openConnectionMenuItem,

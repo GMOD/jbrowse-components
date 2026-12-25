@@ -2,17 +2,9 @@ import Plugin from '@jbrowse/core/Plugin'
 import InternetAccountType from '@jbrowse/core/pluggableElementTypes/InternetAccountType'
 
 import {
-  configSchema as DropboxOAuthConfigSchema,
-  modelFactory as DropboxOAuthInternetAccountModelFactory,
-} from './DropboxOAuthModel/index.ts'
-import {
   configSchema as ExternalTokenConfigSchema,
   modelFactory as ExternalTokenInternetAccountModelFactory,
 } from './ExternalTokenModel/index.ts'
-import {
-  configSchema as GoogleDriveOAuthConfigSchema,
-  modelFactory as GoogleDriveOAuthInternetAccountModelFactory,
-} from './GoogleDriveOAuthModel/index.ts'
 import {
   configSchema as HTTPBasicConfigSchema,
   modelFactory as HTTPBasicInternetAccountModelFactory,
@@ -56,16 +48,6 @@ const internetAccountTypes = [
     'HTTPBasicInternetAccount',
     HTTPBasicConfigSchema,
     HTTPBasicInternetAccountModelFactory,
-  ),
-  accountType(
-    'DropboxOAuthInternetAccount',
-    DropboxOAuthConfigSchema,
-    DropboxOAuthInternetAccountModelFactory,
-  ),
-  accountType(
-    'GoogleDriveOAuthInternetAccount',
-    GoogleDriveOAuthConfigSchema,
-    GoogleDriveOAuthInternetAccountModelFactory,
   ),
 ]
 

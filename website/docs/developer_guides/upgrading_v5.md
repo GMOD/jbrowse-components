@@ -799,6 +799,7 @@ The plugin that provides `FeatureTrack` and `LinearBasicDisplay` registers as
 | the dotplot's `squareViewProportional` | **Square view** puts both axes on the same bp per pixel |
 | the LD display's `showRecombination` | It plotted `1 - r2` between adjacent SNPs, which is not a recombination rate |
 | `textSearchAdapterId` on a text search adapter | A config with the key loads and ignores it |
+| `GoogleDriveOAuthInternetAccount`, `DropboxOAuthInternetAccount` | A config naming one opens without it, with a console warning. Open the files from the folder the provider's app syncs, or [add the account in a plugin](/docs/developer_guides/pluggable_elements#other-elements-in-the-tree) |
 | `_lineHash` on GFF3 feature data | The adapter makes a stable id. `@gmod/gff-nostream` returns `{ feature, record }` pairs from `parseRecordsLazy` |
 
 ## What to check in your own plugin
