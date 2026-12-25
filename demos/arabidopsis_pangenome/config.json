@@ -615,7 +615,7 @@
       "assemblyNames": ["TAIR10"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "walksUri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-minigraph.TAIR10",
+        "walksUri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-minigraph.parted.TAIR10",
         "coarse": {
           "uri": "https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-minigraph.joined.fold10000",
           "format": 2,

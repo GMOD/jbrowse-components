@@ -101,7 +101,7 @@
       "assemblyNames": ["ce11"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11",
+        "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11",
         "coarse": {
           "uri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.joined.fold10000",
           "format": 2,
@@ -485,7 +485,7 @@
       "assemblyNames": ["ce11", "CB4856", "DL238", "QX1211"],
       "adapter": {
         "type": "GfaWalksSyntenyAdapter",
-        "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11",
+        "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11",
         "assemblyNames": ["ce11"],
         "assemblyNameToPanSN": {
           "ce11": "ce11#1",

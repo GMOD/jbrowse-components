@@ -159,6 +159,19 @@ Files
                                             per strain, symbolic alleles, ALEN
                                             each allele's length, ce11's first
 
+  celegans-ce11-minigraph.parted.ce11.walks.gz (+ .idx)
+      the walk file the configs read since 2026-12-25, with the prefix
+      celegans-ce11-minigraph.parted.ce11 as walksUri. It is made as the
+      .ce11.walks.gz file below is, from the same alignments, by
+      gfa-to-tabix 6.8.1, and states two things that file doesn't:
+        - a gap in an assembly. from-gaf --gaps stops a walk at a run of 10 N
+          or more that an indel of 50 bp or more lies within 1 kb of, and
+          --walks --gaps marks the stop as a gap (nBp:i:)
+        - a break wherever one alignment of a contig ends and another starts,
+          between two that touch as well
+      A viewer that reads the marks draws no deletion at either. A viewer from
+      before 2026-12-25 ignores the gap marks
+
   celegans-ce11-minigraph.ce11.walks.gz     each strain's path through the
     (+ .idx)                                graph, from one more mapping onto
                                             it with minigraph -cxasm --vc,

@@ -254,7 +254,7 @@
       "assemblyNames": ["K12"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph.K12",
+        "walksUri": "https://jbrowse.org/demos/ecoli_pangenome/ecoli_minigraph.parted.K12",
         "assemblyNameToPanSN": {
           "K12": "K12#1"
         }

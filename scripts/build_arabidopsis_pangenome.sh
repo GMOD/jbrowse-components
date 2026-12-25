@@ -12,8 +12,8 @@
 # Requires: curl, unzip, awk (gawk), sort, gzip, python3, samtools, minimap2, minigraph,
 #           gfatools, bgzip and tabix, bedGraphToBigWig, the NCBI `datasets`
 #           CLI, and SyRI (`syri` on the PATH, or Docker, which runs the
-#           biocontainers image), node (npx) and gfa-to-tabix 6.4.1
-#           or later, and syri2jbrowse
+#           biocontainers image), node (npx), gfa-to-tabix 6.8.1 or
+#           later, seqtk and syri2jbrowse
 #           (pip install git+https://github.com/cmdcolin/syri2jbrowse)
 # Usage:    bash build_arabidopsis_pangenome.sh [outdir]
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa and mc/,
@@ -38,7 +38,7 @@ for tool in curl unzip awk sort gzip python3 samtools minimap2 bgzip tabix datas
   }
 done
 if [ "$FETCH_ONLY" != 1 ]; then
-  for tool in minigraph gfatools bedGraphToBigWig gfa-to-tabix syri2jbrowse; do
+  for tool in minigraph gfatools bedGraphToBigWig gfa-to-tabix seqtk syri2jbrowse; do
     command -v "$tool" >/dev/null 2>&1 || {
       echo "error: '$tool' not found on PATH" >&2
       exit 1
@@ -258,8 +258,13 @@ for fa in "${PANSN_FASTAS[@]}"; do
   GAFS+=("$name.gaf")
 done
 if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
-  gfa-to-tabix from-gaf "$GRAPH.rgfa.gz" "${GAFS[@]}" -o walks.gfa.gz
-  gfa-to-tabix walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
+  # a run of N is a gap in an assembly, where an indel is the assembler's guess: the
+  # walk stops there, and the walk file marks the stop as a gap
+  for fa in "${PANSN_FASTAS[@]}"; do
+    [ "$fa" = "$REF.pansn.fa" ] || seqtk gap -l 10 "$fa"
+  done >gaps.bed
+  gfa-to-tabix from-gaf "$GRAPH.rgfa.gz" "${GAFS[@]}" --gaps gaps.bed -o walks.gfa.gz
+  gfa-to-tabix walks.gfa.gz --walks --refs "$REF" --gaps gaps.bed -o "$GRAPH"
 fi
 cd ..
 for f in graph/"$GRAPH".*.bed.gz graph/"$GRAPH".*.tbi graph/"$GRAPH".*.csi graph/"$GRAPH".rgfa.gz; do cp "$f" .; done

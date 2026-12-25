@@ -32,7 +32,8 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 
 - to build: [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript
   shell that runs minigraph's scripts, `minimap2`, bcftools, htslib (`bgzip`,
-  `tabix`), samtools and [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix)
+  `tabix`), samtools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) and
+  [`seqtk`](https://github.com/lh3/seqtk)
 - for the genes: [Liftoff](https://github.com/agshumate/Liftoff) and the
   [JBrowse CLI](/docs/cli)
 - to look at the graph in your own JBrowse, version 5: the GraphGenomeView
@@ -41,26 +42,27 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   gfatools, [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA
   toolkit
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.7.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bcftools tabix minimap2 sra-toolkit samtools
+sudo apt install bcftools tabix seqtk minimap2 sra-toolkit samtools
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge minigraph k8 bcftools htslib \
-  gfatools ncbi-datasets-cli minimap2 purge_dups sra-tools samtools liftoff
+  gfatools seqtk ncbi-datasets-cli minimap2 purge_dups sra-tools samtools \
+  liftoff
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 6.7.0 or later
+# gfa-to-tabix 6.8.1 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.7.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ## The data
 
@@ -79,15 +81,15 @@ files by URL.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                         | File                                                                                                                        |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| ce11 (WBcel235), as 2bit                           | [ce11.2bit](https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit)                                      |
-| Each strain's allele at every variant              | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)               |
-| Each strain's route through the graph              | [celegans-ce11-minigraph.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11.walks.gz) |
-| ce11 and three strains, each aligned to the others | [celegans_rows.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz)                              |
-| ce11's genes on each strain, such as DL238's       | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                         |
-| MY2693's Illumina reads around _plg-1_             | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                |
-| MY2693's PacBio HiFi reads around _plg-1_          | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                        |
+| What it is                                         | File                                                                                                                                      |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| ce11 (WBcel235), as 2bit                           | [ce11.2bit](https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit)                                                    |
+| Each strain's allele at every variant              | [celegans-ce11-minigraph.vcf.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz)                             |
+| Each strain's route through the graph              | [celegans-ce11-minigraph.parted.ce11.walks.gz](https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11.walks.gz) |
+| ce11 and three strains, each aligned to the others | [celegans_rows.pif.gz](https://jbrowse.org/demos/celegans_pangenome/rows/celegans_rows.pif.gz)                                            |
+| ce11's genes on each strain, such as DL238's       | [DL238.liftoff.gff3.gz](https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.liftoff.gff3.gz)                                       |
+| MY2693's Illumina reads around _plg-1_             | [MY2693_illumina.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_illumina.plg1.bam)                              |
+| MY2693's PacBio HiFi reads around _plg-1_          | [MY2693_hifi.plg1.bam](https://jbrowse.org/demos/celegans_pangenome/plg1_reads/MY2693_hifi.plg1.bam)                                      |
 
 </details>
 
@@ -230,17 +232,19 @@ Map each strain once more to make it:
 ```bash
 # --vc: the path as segment ids, which from-gaf reads
 minigraph -cxasm --vc -t 8 worm.rgfa.gz CB4856.pansn.fa > CB4856.gaf
+# the gaps in the assemblies, runs of 10 N or more
+seqtk gap -l 10 CB4856.pansn.fa > gaps.bed
+seqtk gap -l 10 DL238.pansn.fa >> gaps.bed
 # one GAF per assembly, the reference left out: its walk comes from the
 # rGFA's own tags
-gfa-to-tabix from-gaf worm.rgfa.gz CB4856.gaf DL238.gaf -o walks.gfa.gz
+gfa-to-tabix from-gaf worm.rgfa.gz CB4856.gaf DL238.gaf --gaps gaps.bed -o walks.gfa.gz
 # --walks: write worm.ce11.walks.gz and its index, in ce11's coordinates
-gfa-to-tabix walks.gfa.gz --walks --refs ce11 -o worm
+gfa-to-tabix walks.gfa.gz --walks --refs ce11 --gaps gaps.bed -o worm
 ```
 
-If your assemblies are scaffolds, with runs of N where the sequence is unknown,
-list those runs in a BED file and give it to both `gfa-to-tabix` commands with
-[`--gaps`](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/subcommands.md#from-gaf).
-Without it, a gap can be drawn as an insertion or a deletion.
+A run of N is a gap in an assembly, and an insertion or deletion beside one says
+nothing about the strain. With `--gaps`, a walk stops there and the walk file
+marks the gap. If `gaps.bed` comes out empty, leave both `--gaps` out.
 
 ## Load the genome, the callset and the graph
 
@@ -316,7 +320,7 @@ In the graph track:
   "assemblyNames": ["ce11"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.ce11",
+    "walksUri": "https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.parted.ce11",
     "assemblyNameToPanSN": { "ce11": "ce11#1" }
   }
 }
