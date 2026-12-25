@@ -6,31 +6,25 @@ description:
 guide_category: Advanced topics
 ---
 
-Every ceiling on what JBrowse retains is scoped to a JS context, since a
-per-file ceiling multiplies by the open track count and bounds nothing. Those
-ceilings bound retained bytes; a tab's peak is made of things they do not reach.
-
-[](/docs/developer_guides/optimizations) is where a track's _time_ goes; this
-page describes what stays resident afterward.
+For someone whose tab or worker is running out of memory, or whose plugin adds a
+cache. The byte limits below each cover one JS context, meaning one RPC worker
+or the main thread. They cover what is kept, so a tab's peak is higher.
 
 ## What retains
 
-| layer                        | unit                        | scope         | bounded by                    |
-| ---------------------------- | --------------------------- | ------------- | ----------------------------- |
-| `RemoteFileWithRangeCache`   | compressed bytes            | module        | its size and idle timeout     |
-| the parser's own chunk cache | decompressed bytes          | JS context    | `decompressedBytesBudget`     |
-| the CRAM record cache        | decoded bytes               | JS context    | `decompressedBytesBudget`     |
-| `rpcDataMap`                 | one region's packed columns | display model | `MAX_STORED_REGIONS`, a count |
-| GPU buffers                  | uploaded vertex data        | display       | per-object guards only        |
-
-The budget is defined in `packages/core/src/util/cacheBudgets.ts`.
+| layer                        | holds                          | scope         | goes out of date when | bounded by                          |
+| ---------------------------- | ------------------------------ | ------------- | --------------------- | ----------------------------------- |
+| `RemoteFileWithRangeCache`   | compressed bytes, as fetched   | JS context    | never                 | its size and idle timeout           |
+| the parser's own chunk cache | decompressed and parsed chunks | JS context    | never                 | `decompressedBytesBudget`, 1 GB     |
+| the CRAM record cache        | decoded slices                 | JS context    | never                 | `decompressedBytesBudget`, the same |
+| `rpcDataMap`                 | one region's packed columns    | display model | `rpcProps()` changes  | `MAX_STORED_REGIONS`, 32 regions    |
+| GPU buffers                  | uploaded vertex data           | display       | its region re-uploads | per-object guards only              |
 
 ## Cache budget scope
 
-`@gmod/bam`, `@gmod/tabix` and `@gmod/cram` each take a per-file budget, and
-`dataAdapterCache` holds one adapter per open track, so those ceilings multiply
-with nothing summing them. Three moderately deep alignments tracks over eight
-windows, every cache still well under its 1 GB ceiling throughout:
+`@gmod/bam`, `@gmod/tabix` and `@gmod/cram` each take a limit per file, and each
+open track is another file. Three moderately deep alignments tracks, browsed
+over eight windows with only the per-file 1 GB limits, kept climbing:
 
 <!-- BEGIN GENERATED MEASUREMENT cache-budget-retention-climb -->
 
@@ -42,13 +36,17 @@ windows, every cache still well under its 1 GB ceiling throughout:
 
 <!-- END GENERATED MEASUREMENT cache-budget-retention-climb -->
 
-The idle timeouts reclaim what has gone quiet, and nothing is quiet while the
-reader browses. Each JS context therefore gets **one `SharedBudget`** — one per
-RPC worker plus one on the main thread.
+The caches also drop data left idle, but nothing is idle while someone browses.
+Each JS context therefore shares **one budget** across its files, in
+`packages/core/src/util/cacheBudgets.ts`. An adapter opening one of these
+readers joins it by passing `chunkCacheBudget: decompressedBytesBudget`,
+imported from `@jbrowse/core/util/cacheBudgets`.
 
 ### Splitting a budget by track count
 
-Same three tracks, browsing then panning back, counting refills on the revisit:
+Dividing the budget by the number of tracks does worse. The same three tracks,
+browsed and then panned back, counting how often a chunk had to be fetched
+again:
 
 <!-- BEGIN GENERATED MEASUREMENT cache-budget-per-file-split -->
 
@@ -61,45 +59,36 @@ Same three tracks, browsing then panning back, counting refills on the revisit:
 
 <!-- END GENERATED MEASUREMENT cache-budget-per-file-split -->
 
-The cold pass cost 98 refills, so the smallest share is worse than no cache at
-all: the divisor makes each share too small to hold one working set. A shared
-budget yields only what is globally least-recently-used, so idle tracks hand
-their space to the one being panned.
-
-There is one budget because `SharedBudget.total` sums over its members, so they
-must all weigh the same unit — cram weighs a decoded slice's byte length, the
-same unit as bam and tabix.
-
-`@gmod/bgzf-filehandle` keeps one module-global wasm heap that never shrinks, so
-each wasm call inflates at most a capped slice of input and output.
+The first pass took 98, so at 128 MB each the revisit gains nothing: no share
+holds one track's working set. A shared budget evicts whatever was used longest
+ago in any track, so idle tracks give way to the one being panned.
 
 ## Unbounded retention
 
 - **Reads in flight.** Eviction never touches an unsettled read.
 - **A query's working set.** It holds every chunk it parsed until it returns.
-- **Records that grow after weighing.** `end`, `CIGAR` and `tags` memoize onto a
-  record when a renderer first reads them.
+- **Records that grow after weighing.** `end`, `CIGAR` and `tags` are stored on
+  a record when a renderer first reads them.
 
-Across six tracks, bounding retention moved held bytes 31% and RSS 12%. Bound
-total memory somewhere that can see the whole process.
+Across six tracks, bounding retention moved held bytes 31% and RSS 12%. To cap
+total memory, set the limit on the process.
 
 ## GPU memory guards {#gpu-memory-is-guarded-per-object-not-per-session}
 
-JBrowse does not sum uploaded bytes across displays, so an OOM there can be
-reported but not prevented; both backends route through `OomReporter` to a
-zoom-in-or-reduce-height message. WebGPU refuses past the adapter's
-`maxBufferSize`, WebGL2 past a fixed 256 MiB, so a region can banner on WebGL2
-while rendering on WebGPU.
+JBrowse does not add up GPU memory across displays. A single allocation that is
+too large, or that fails, shows a message to zoom in or reduce the track's
+height. WebGPU refuses past the adapter's `maxBufferSize` and WebGL2 past a
+fixed 256 MiB, so a region can be refused on WebGL2 and draw on WebGPU.
 
-The largest allocation is the render target: `WebGPUHal` holds one 4x MSAA color
-attachment per display, sized from canvas area, so an empty tall track costs
-what a full one does — 79.2 MiB for one
-([ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)),
-and no budget counts it. How many GPU displays a page can open at all is a
-separate ceiling,
-[](/docs/developer_guides/creating_gpu_display#the-webgl2-context-ceiling).
+The largest allocation is usually the canvas itself. On WebGPU, a display drawn
+with 4x antialiasing holds a second canvas at four samples a pixel, sized to the
+track and not its data: 79.2 MiB for one track dragged very tall. Alignments
+tracks draw at one sample and hold none.
+
+How many GPU displays a page can open is a
+[separate limit](/docs/developer_guides/creating_gpu_display#the-webgl2-context-ceiling).
 
 [ADR-064](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/architecture-decision-records/adr-064-parsed-chunk-budgets-are-per-worker-not-per-file.md)
-owns every measurement here.
+has the cache measurements, and
 [ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)
-is the live register of the ceilings, each with the condition that retires it.
+the GPU ones, with what would lift each limit.
