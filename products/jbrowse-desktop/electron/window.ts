@@ -248,6 +248,13 @@ export function createMainWindow(
 export function createAuthWindow(
   params: AuthWindowParams,
 ): Promise<string | undefined> {
+  if (!isWebUrl(params.url)) {
+    return Promise.reject(
+      new Error(
+        `Refusing to open a non-web login url for internet account ${params.internetAccountId}: ${params.url}`,
+      ),
+    )
+  }
   const win = new BrowserWindow({
     width: 1000,
     height: 600,

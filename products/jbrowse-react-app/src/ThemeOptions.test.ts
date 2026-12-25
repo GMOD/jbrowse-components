@@ -3,7 +3,8 @@ import { sequenceAssembly } from '@jbrowse/display-test-utils'
 
 import createViewState from './createViewState.ts'
 
-import type { ThemeOptions } from '@mui/material'
+import type { JBrowseStyleTheme } from '@jbrowse/core/ui/styleTheme'
+import type { Theme, ThemeOptions } from '@mui/material'
 
 jest.mock('./makeWorkerInstance', () => () => {})
 
@@ -22,6 +23,8 @@ function makeSession(theme?: unknown) {
     themeOptions: { configTheme?: { palette?: Record<string, unknown> } }
     getActiveThemeOptions: (name?: string) => ThemeOptions | undefined
     palette: { mode: string; primary: { main: string } }
+    theme: Theme
+    styleTheme: JBrowseStyleTheme
   }
 }
 
@@ -90,4 +93,17 @@ test('getActiveThemeOptions falls back for a name no theme answers to', () => {
   expect(session.getActiveThemeOptions('themeThatWasRemoved')).toEqual(
     session.getActiveThemeOptions('default'),
   )
+})
+
+// a shadow-DOM page names where popups mount through a component prop
+test("a host's theme keeps its component props", () => {
+  const container = () => document.body
+  const session = makeSession({
+    components: { MuiPopper: { defaultProps: { container } } },
+  })
+
+  expect(session.theme.components?.MuiPopper?.defaultProps?.container).toBe(
+    container,
+  )
+  expect(session.styleTheme.portalContainer).toBe(container)
 })

@@ -1,4 +1,4 @@
-import { getConf, readConfObject } from '@jbrowse/core/configuration'
+import { readConfObject } from '@jbrowse/core/configuration'
 import { resolvePalette, resolveThemeSelection } from '@jbrowse/core/ui/palette'
 import { resolveStyleTheme } from '@jbrowse/core/ui/styleTheme'
 import {
@@ -16,6 +16,7 @@ import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
 import { asSession } from '../siblingCast.ts'
+import { stylingOnly } from './configTheme.ts'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AnyConfigurationModel } from '@jbrowse/core/configuration'
@@ -102,16 +103,45 @@ export function ThemeManagerSessionMixin(_pluginManager: PluginManager) {
       systemPrefersDark: prefersDarkColorScheme(),
       darkReaderDark: darkReaderIsDark(),
     }))
+    .views(() => ({
+      /**
+       * #getter
+       * Whether the config's themes may set component props. False for a config
+       * file; an embedded app's config is its page's own code, which says where
+       * a popup mounts this way.
+       */
+      get trustsConfigThemes() {
+        return false
+      },
+    }))
     .views(s => {
       const self = asSession(s)
       return {
         /**
+         * #getter
+         * The config's `theme` and `extraThemes`, as every theme here reads them.
+         */
+        get configThemes(): { theme: ThemeOptions; extraThemes: ThemeMap } {
+          const root: AnyConfigurationModel = self.jbrowse.configuration
+          const theme: ThemeOptions = readConfObject(root, 'theme')
+          const extraThemes: ThemeMap = readConfObject(root, 'extraThemes')
+          return self.trustsConfigThemes
+            ? { theme, extraThemes }
+            : {
+                theme: stylingOnly(theme, 'theme'),
+                extraThemes: Object.fromEntries(
+                  Object.entries(extraThemes).map(([name, extra]) => [
+                    name,
+                    stylingOnly(extra, `extraThemes.${name}`),
+                  ]),
+                ),
+              }
+        },
+        /**
          * #method
          */
         allThemes(): ThemeMap {
-          const root: AnyConfigurationModel = self.jbrowse.configuration
-          const extraThemes = readConfObject(root, 'extraThemes')
-          return { ...defaultThemes, ...extraThemes }
+          return { ...defaultThemes, ...this.configThemes.extraThemes }
         },
         /**
          * #getter
@@ -171,10 +201,9 @@ export function ThemeManagerSessionMixin(_pluginManager: PluginManager) {
         // functions and cannot be cloned). The worker rebuilds via
         // createJBrowseThemeFromArgs.
         get themeOptions(): SerializableThemeArgs {
-          const root: AnyConfigurationModel = self.jbrowse.configuration
           return {
-            configTheme: getConf(self.jbrowse, 'theme'),
-            extraThemes: readConfObject(root, 'extraThemes'),
+            configTheme: this.configThemes.theme,
+            extraThemes: this.configThemes.extraThemes,
             themeName: this.themeName,
             mode: this.effectiveThemeMode,
           }
@@ -252,7 +281,7 @@ export function ThemeManagerSessionMixin(_pluginManager: PluginManager) {
           // shallow over the palette, which is how `resolvePalette` spreads the
           // same two — `mode` and `primary` are siblings there, so both levels
           // have to survive
-          const configTheme = getConf(self.jbrowse, 'theme') as ThemeOptions
+          const configTheme = this.configThemes.theme
           return {
             ...theme,
             ...configTheme,

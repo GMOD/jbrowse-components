@@ -188,6 +188,21 @@ test('the authorization request carries a generated state and no provider-specif
   expect(await promise).toBe('granted')
 })
 
+test.each(['', 'javascript:void(0)//', 'data:text/html,x', 'file:///x'])(
+  'an authEndpoint of "%s" opens nothing and asks nothing',
+  async authEndpoint => {
+    setUserActivation(false)
+    window.open = jest.fn(() => ({}) as Window)
+
+    const flow = makeAccountInSession({ authEndpoint }).getTokenViaAuthFlow()
+    await expect(
+      Promise.race([flow, new Promise(resolve => setTimeout(resolve, 50))]),
+    ).rejects.toThrow('Internet account testOAuth has no http(s) authEndpoint')
+    expect(queuedPrompts).toEqual([])
+    expect(window.open).not.toHaveBeenCalled()
+  },
+)
+
 test('a blocked popup fails the flow instead of hanging', async () => {
   window.open = jest.fn(() => null)
   await expect(makeAccount().getTokenViaAuthFlow()).rejects.toThrow(

@@ -257,5 +257,16 @@ export function BaseWebSession(args: {
   pluginManager: PluginManager
   assemblyConfigSchema: BaseAssemblyConfigSchema
 }) {
-  return finalizeSession(args.pluginManager, BaseWebSessionModel(args))
+  return finalizeSession(
+    args.pluginManager,
+    BaseWebSessionModel(args).views(() => ({
+      /**
+       * #getter
+       * the page that mounts the app wrote its config
+       */
+      get trustsConfigThemes() {
+        return true
+      },
+    })),
+  )
 }

@@ -130,11 +130,17 @@ from then on, so these are defaults for your instance, not a lock:
 ## Advanced
 
 JBrowse themes through
-[Material-UI](https://mui.com/material-ui/customization/theming/), so most
+[Material-UI](https://mui.com/material-ui/customization/theming/). A config's
+`theme` and `extraThemes` take the parts of its
 [`createTheme`](https://mui.com/material-ui/customization/theming/#createtheme-options-args-theme)
-options work in the config. (`tertiary` and `quaternary` are JBrowse's additions
-to its palette.) Style overrides that need callback functions come from a plugin
-instead ([no-build plugin guide](/docs/developer_guides/no_build_plugin)).
+options that style the page: `palette`, `typography`, `spacing`, `shape`,
+`breakpoints`, `shadows`, `transitions`, `zIndex`, `mixins`, and the
+`styleOverrides` and `variants` of each entry in `components`. (`tertiary` and
+`quaternary` are JBrowse's additions to its palette.) JBrowse ignores any other
+key, `defaultProps` included, and names it in the browser console. The theme an
+[embedded component](/docs/embedded_components) is given in code may set all of
+them. Style overrides that need callback functions come from a plugin instead
+([no-build plugin guide](/docs/developer_guides/no_build_plugin)).
 
 ## See also
 

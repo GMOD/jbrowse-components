@@ -12,6 +12,7 @@ import {
   toBase64Url,
 } from '@jbrowse/core/util'
 import { invokeElectronMain } from '@jbrowse/core/util/electron'
+import { isWebUrl } from '@jbrowse/core/util/jbrowseProtocol'
 import { types } from '@jbrowse/mobx-state-tree'
 
 import { OAuthLoginPrompt } from '../lazyLoginForms.ts'
@@ -295,11 +296,10 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
        * popup and waits for the redirect message.
        */
       async getTokenViaAuthFlow(): Promise<string> {
-        // the slot defaults to '', and `new URL('')` reports only
-        // "TypeError: Invalid URL:" — say which account is unconfigured
-        if (!self.authEndpoint) {
+        // the slot defaults to '', and the login window opens what it holds
+        if (!isWebUrl(self.authEndpoint)) {
           throw new Error(
-            `Internet account ${self.internetAccountId} has no authEndpoint configured`,
+            `Internet account ${self.internetAccountId} has no http(s) authEndpoint configured: "${self.authEndpoint}"`,
           )
         }
         const redirectUri = isElectron
