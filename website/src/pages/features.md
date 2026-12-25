@@ -34,7 +34,7 @@ generated directly from the source. For visuals, browse the
   byte-range requests, so only the bytes in view are fetched and multi-gigabyte
   files work without a backend. Your data can stay on your own machine.
 - **Local files that survive a refresh** - open files from disk in the web app,
-  and in Chrome and Edge JBrowse retains access across page reloads using the
+  and JBrowse retains access across page reloads using the
   [File System Access API](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemFileHandle)
   (handles persisted in IndexedDB), so you do not have to re-pick them every
   time.
@@ -139,9 +139,12 @@ For the complete track-to-display mapping, see the
 ## Working with your data
 
 - **Edit any track's settings in-app** - open the configuration editor for any
-  track, with the less common settings behind "More settings". Non-admin changes
+  track, with a filter box and an "advanced settings" toggle. Non-admin changes
   become a personal override that travels with the session, not the shared
   config
+- **Pin a setting as your default** - pin almost any track setting (color
+  scheme, feature height, group-by, ...) as the default; it badges affected
+  tracks and rides along in a shared link
 - **Track hubs and connections** - load UCSC track hubs and JBrowse connections
   by URL
 - **Bulk track management** - add many tracks at once, filter them by their
@@ -192,14 +195,14 @@ The JBrowse 2 platform and its plugins are modular and reusable. Individual
 views can be packaged as prop-driven components for other applications.
 
 - **Embedded components** - drop a genome view into your own web app with
-  [@jbrowse/react-linear-genome-view2](/docs/embedded_components) and related
-  packages, configured declaratively through props
+  [@jbrowse/react-linear-genome-view](/docs/embedded_components) and related
+  packages, configured declaratively through props and an `init` field
 - **R** - genome views as an htmlwidget in Shiny, R Markdown, or the console
   with [JBrowseR](/docs/jbrowser)
 - **Python** - genome views as an anywidget in Jupyter, Colab, VS Code, or
   marimo with [jbrowse-anywidget](/docs/jbrowse_anywidget)
 - **Automation** - drive URL, embedded, and session launches from a shared
-  [view spec](/docs/automating)
+  [init spec](/docs/automating)
 
 ## Extensibility
 
