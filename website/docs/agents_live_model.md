@@ -114,7 +114,6 @@ The foundations:
 - `jb.mst` and `jb.mobx` are the whole mobx-state-tree and mobx APIs.
 - `jb.readConfObject(conf, 'slot')` and `jb.getConf(model, 'slot')` read config
   slots, which are not plain properties.
-- `jb.rootModel` is the root model, and `jb.pluginManager` the plugin manager.
 
 ## What a call returns
 
@@ -230,24 +229,16 @@ load) clears the history, and `history.canUndo` says whether there is a step.
   (`view.setWidth(800)` works, `view.width = 800` throws).
 - Snapshots (`jb.mst.getSnapshot(node)`) omit computed getters, so read getters
   off the live node.
-- `launchTrack` on an already shown track applies the inline settings it was
-  given through `track.applyDisplaySettings(settings)`, so
-  `view.launchTrack(trackId, { settings: { height } })` restyles a shown track
-  as well as opening a new one. Every route puts each key through the same slot
-  machinery.
-- A misspelled key on a spec's track entry — one that is neither a config slot
-  nor something the display has — raises an error notification naming it. A spec
-  returns no value, so the notification is the report, and the track does not
-  load with the setting missing. A spec `layout` indexes the spec's `views`
-  array.
-- An action's signature is under `docs topic:"model:<modelType>"`
-  `section:"Actions"` — the `name` `jb.mst.getMembers(node)` answers — config
-  slots by type under `docs topic:"config:BamAdapter"`, every name under
-  `docs topic:"types"`. A display's actions, for anything a slot does not cover,
-  are in the model topic. With the name already in hand, pass it as the
-  `section`: `section:"setColor"` returns that one line, where the section
-  holding it is the whole getter or action list, and the page's contents lists
-  how many characters that is.
+- A misspelled key on a spec's track entry, one that is neither a config slot
+  nor something the display has, opens the track without that setting and raises
+  an error notification naming the key, which the settle carries.
+- A spec `layout` indexes the spec's `views` array.
+- An action's signature is in `docs topic:"model:<Name>"` `section:"Actions"`,
+  `<Name>` being the `name` `jb.mst.getMembers(node)` returns; a display's
+  actions cover what no slot does. Config slots are in
+  `docs topic:"config:BamAdapter"` and every type name in `docs topic:"types"`.
+  For one member, pass its name as the `section`: `section:"setColor"` returns
+  that line alone, where a getter or action list can be 48 KB.
 - A track too tall for the window needs a height strategy, not `compactness`: a
   display may take `heightMode` `fit` or `grow`, and `compact` only shrinks each
   feature. `describeSlots` lists both.
@@ -268,23 +259,30 @@ name, and `display.plotKeys` names the ones that display's config declares a
 plot setting. The common ones are `facet`, `encoding`, `rows` and `filter`, an
 alignments display adds `unit` (`read` or `chain`), and a mark display adds
 `marks` and `transform`. A change is a copy edited and handed back:
-`structuredClone(display.plot)`, edited as any object, then
-`display.plotProblems(draft)`, which throws what a config file would be refused
-for and lists what the display cannot draw, and
-`track.applyDisplaySettings(draft)`, the one write for every display setting.
-The draft patches the plot: a setting left out stays, and `null` resets one. An
-object binding a field (`encoding.color`, `rows.color`, `pileup.bases`, `facet`,
-`sort`, a mark's encodings) is replaced whole. `rows` takes the members written,
-as below. Any other object (`filter`, `encoding`, `encoding.y`, a band) takes
-the members written, and a `null` member resets that member. A string is the
-one-value form, the facet's field or the color's field, and an object spells the
-rest out: `facet: { field, sort }` orders the sections,
-`encoding.color: { field, scale: { domain, range } }` assigns the `scale.range`
-colors to the `scale.domain` values in order. A field is a feature attribute, a
-dotted path such as `INFO.SVTYPE`, or `strand`; an alignments track's facet
-field is a read dimension (`pairOrientation`, `mapq`, ...) or a tag (`tags.HP`).
-The `filter` is a list of `jexl:` expressions, such as
-`["jexl:feature.type == 'gene'"]`.
+
+1. `structuredClone(display.plot)`, edited as any object.
+2. `display.plotProblems(draft)` throws what a config file would be refused for
+   and lists what the display cannot draw.
+3. `track.applyDisplaySettings(draft)`, the one write for every display setting.
+
+The draft patches the plot: a setting left out stays, and `null` resets one.
+
+- An object binding a field (`encoding.color`, `rows.color`, `pileup.bases`,
+  `facet`, `sort`, a mark's encodings) is replaced whole.
+- `rows` takes the members written, as below. So does any other object
+  (`encoding`, `encoding.y`, a band), and a `null` member resets that member.
+- A string is the one-value form, the facet's field or the color's field, and an
+  object spells the rest out: `facet: { field, sort }` orders the sections, and
+  `encoding.color: { field, scale: { domain, range } }` assigns the
+  `scale.range` colors to the `scale.domain` values in order.
+- A field is a feature attribute, a dotted path such as `INFO.SVTYPE`, or
+  `strand`; an alignments track's facet field is a read dimension
+  (`pairOrientation`, `mapq`, ...) or a tag (`tags.HP`).
+- `filter` is a list of tests such as `{ field: 'mapq', gte: 20 }`, written
+  whole. On an alignments display an entry replaces the defaults for its field
+  (unmapped, QC-failed and duplicate reads out) and the other defaults stay.
+  Feature, variant and mark displays also take `jexl:` expressions,
+  `["jexl:feature.type == 'gene'"]`.
 
 A row display's `rows` (variant, wiggle, MAF, the mark family) is one object
 written member by member, `null` resetting one:
@@ -336,9 +334,10 @@ is the whole vocabulary, with the ggplot2 and Vega-Lite name for each idea.
 
 ## The helpers in detail
 
-- A `notReady` entry's `phase` is `tooLarge`, `error`, `renderError`, `loading`,
-  or `canceled` for a load the user stopped, which
-  `track.activeDisplay.reload()` retries.
+- A track's `phase` in `notReady` is `tooLarge`, `error`, `renderError`,
+  `loading`, or `canceled` for a load the user stopped, which
+  `track.activeDisplay.reload()` retries. A view's is `initializing`,
+  `launching` or `loading`, each with a `reason`.
 - `applyDisplaySettings` returns `{ applied, unapplied, failed }`: `failed` is a
   key the display declares and could not set (a wrongly typed value included).
   `unapplied` holds `{ key, reason }`: `no-slot` for a key no slot covers,
