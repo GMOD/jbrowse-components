@@ -4,26 +4,23 @@ description: VCF variant display
 guide_category: Track types
 ---
 
-A variant track displays VCF records, one glyph per call, with one row per
-sample under them when the VCF has genotypes, and a click opens a per-sample
-genotype table. The track menu's **Display types** switches to marks, which join
-each breakend to its mate. **Color by** buckets variants by SnpEff/VEP
-consequence severity or SV type with one click, and **Color by → Field...**
-colors by any record or INFO field (e.g. minor allele frequency).
+A variant track displays the records of a VCF or BCF, one glyph per call. A file
+with several samples also gets one row of genotypes per sample under its
+records. Click a call for its details and every sample's genotype.
 
 <Figure caption="Variant track marking an SNV beside the alignment track evidence." src="/img/variant_with_pileup.png" />
+
+With reads open in the same view, right-click a call and choose **Sort reads at
+this variant** to stack them by the allele each has there.
 
 ## Display types
 
 In a linear genome view, the track menu's **Display types** switches between:
 
-- **Variant display**, the default: the records, and under them one row per
-  sample, each variant at its genomic position, or, with **Layout → Genotype
-  matrix**, in equal-width columns so shared haplotypes and runs of homozygosity
-  show whatever the spacing. See the
-  [sample rows guide](/docs/user_guides/multivariant_track)
-- **Custom marks display** draws the variants as the marks you configure, and
-  over an SV VCF joins each breakend to its mate with nothing configured. See
+- **Variant display**, the default: the records, and the genotype rows the
+  [sample rows guide](/docs/user_guides/multivariant_track) covers
+- **Custom marks display** draws the variants as the marks you configure. Over
+  an SV VCF it joins each breakend to its mate with nothing configured; see
   [links](/docs/config_guides/mark_display#links)
 
 For an LD heatmap, run PLINK over the genotypes and load its pairwise r² output
@@ -35,23 +32,28 @@ chord display, drawing breakends as chords across the ring.
 
 ## Variant widget
 
-Clicking a variant opens a widget with a per-sample genotype table.
+Clicking a variant opens its details, with a **Samples** section that lists
+every sample's genotype (GT) and other per-sample fields.
 
-<Figure caption="Feature details panel for an SNV (C→T), with a per-sample genotype table in the SAMPLES section." src="/img/variant_panel.png" />
+<Figure caption="Feature details panel for an SNV (C→T), with a per-sample genotype table in the Samples section." src="/img/variant_panel.png" />
 
-The SAMPLES section lists every sample's genotype (GT) and other per-sample
-fields, with a plain-text or regex filter box per column. Type '1' in the
-genotype filter to keep only samples with the first alternate allele (0|1 or
-1|1).
+- **Tick genotypes** in the frequency table to list only the samples that have
+  them.
+- **Show filters**, in the section's gear menu, adds a text or regex filter box
+  per column. Typing `1` in the GT box keeps samples with the first alternate
+  allele (`0|1` or `1|1`).
 
 ## Tandem repeat records
 
 A record that spells its alleles as repeat copies, VCF 4.5's `<CNV:TR>`, opens a
-**Tandem repeat** card above its details, with one bar per allele, the copies
-colored by type and the reference's length as a line. **By allele** starts on
-the longest allele, and hovering a copy gives that allele's share of the
-haplotypes. **By haplotype** draws one bar per haplotype and names it on hover.
-Clicking a bar narrows the **Samples** card to the samples with that allele.
+**Tandem repeat** card above its details. Each allele is a bar, its copies
+colored by type, and a line marks the reference's length.
+
+- **By allele** starts on the longest allele. Hovering a copy gives that
+  allele's share of the haplotypes.
+- **By haplotype** draws one bar per haplotype and names it on hover.
+- Clicking a bar narrows the **Samples** card to the samples with that allele.
+
 This track of the _LPA_ kringle IV type 2 repeat has a phased genotype for every
 HPRC release 2 haplotype that spans it:
 
@@ -67,8 +69,8 @@ HPRC release 2 haplotype that spans it:
 <Figure caption="The KIV-2 record's Tandem repeat card, by haplotype: one bar per haplotype's array, longest first, the copies colored by repeat type." src="/img/pangenome/hprc_kiv2_copies.png" />
 
 For an array of your own, cut your graph to a GFA whose W lines are the
-haplotypes' walks across the array and some sequence on both sides of it, which
-is where the script finds the array's ends in each walk.
+haplotypes' walks across the array. Keep some sequence on both sides, which the
+script needs to find the array's ends in each walk.
 [`tandem-repeat-vcf.mjs`](https://github.com/GMOD/jbrowse-components/blob/main/scripts/tandem-repeat-vcf.mjs)
 splits each walk into copies and groups them into units:
 
@@ -132,11 +134,11 @@ this way, load as this track:
   value, with a key: a record field such as `type` or `FILTER`, or a path into
   INFO such as `INFO.SVCLASS`
 
-The presets draw a dismissable color key naming the classes present, and color
-the genotype cells too, where
-[consequence impact](/docs/user_guides/multivariant_track#coloring-by-consequence-impact-snpeffvep-annotations)
-and [SV type](/docs/user_guides/multivariant_track#coloring-by-sv-type) list the
-terms in each tier and the color per class.
+Each draws a color key naming the classes present, and colors the genotype cells
+too. The sample rows guide lists the terms in each
+[impact tier](/docs/user_guides/multivariant_track#coloring-by-consequence-impact-snpeffvep-annotations)
+and the color of each
+[SV type](/docs/user_guides/multivariant_track#coloring-by-sv-type).
 
 For anything else, set the display's `encoding.color` to a
 [jexl](/docs/config_guides/jexl) expression, with helpers for minor allele
