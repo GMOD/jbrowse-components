@@ -180,6 +180,30 @@ test('a piece lane rows.kept names exports though the export names its pieces af
   }
 })
 
+test('a piece the reader hid or flipped exports so though its first base lies outside the window', async () => {
+  const at = (start: number, end: number, extra: object = {}) =>
+    multiwayTables(engine(['lanePairsOnAnchor']), {
+      ...SYRI,
+      anchor: {
+        ...SYRI.anchor,
+        regions: [{ refName: 'Chr1', start, end }],
+      },
+      display: { rows: { field: 'piece' as const, kept: ['Kyo'] } },
+      ...extra,
+    })
+  const near = await at(1_000_000, 1_200_000)
+  const lane = near.lanes.assembly[1]!
+  const far = await at(5_000_000, 5_200_000)
+  expect(far.lanes.assembly).toHaveLength(2)
+  expect(far.lanes.assembly).not.toContain(lane)
+  const hidden = await at(5_000_000, 5_200_000, { hidden: [lane] })
+  expect(hidden.lanes.assembly).toEqual(['Col-0'])
+  const flipped = await at(5_000_000, 5_200_000, {
+    pins: [{ lane, refName: 'Chr1', flipped: !far.lanes.flipped[1] }],
+  })
+  expect(flipped.lanes.flipped[1]).toBe(!far.lanes.flipped[1])
+})
+
 test('a reference-anchored file not declaring lane pairs on the anchor fails the export naming the missing pair', async () => {
   await expect(multiwayTables(engine([]), SYRI)).rejects.toThrow(
     /no alignments between "Eri" and "Ler"/,

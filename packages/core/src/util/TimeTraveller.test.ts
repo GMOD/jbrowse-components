@@ -429,6 +429,36 @@ describe('a write that amends the history', () => {
     expect(target.value).toBe(0)
   })
 
+  test('leaves a pan still waiting to be recorded a pan', () => {
+    const target = types
+      .model({ offsetPx: 0, value: 0 })
+      .actions(self => ({
+        pan(px: number) {
+          self.offsetPx = px
+        },
+        setValue(value: number) {
+          self.value = value
+        },
+      }))
+      .create()
+    const undo = TimeTraveller.create({}, { targetStore: target })
+    undo.initialize()
+    flushDebounce()
+    target.pan(5)
+    undo.amend(() => {
+      target.setValue(1)
+    })
+    flushDebounce()
+    expect(undo.changes.at(-1)).toMatchObject({ viewportOnly: true })
+
+    target.setValue(2)
+    undo.amend(() => {
+      target.setValue(3)
+    })
+    flushDebounce()
+    expect(undo.changes.at(-1)).toMatchObject({ viewportOnly: false })
+  })
+
   test('leaves redo in reach', () => {
     const { target, undo } = makeStores()
     target.setValue(1)

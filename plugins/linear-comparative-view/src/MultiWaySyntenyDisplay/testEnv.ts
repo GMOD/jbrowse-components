@@ -9,6 +9,7 @@ import {
   createBaseTrackModel,
 } from '@jbrowse/core/pluggableElementTypes/models'
 import { SimpleFeature } from '@jbrowse/core/util'
+import TimeTraveller from '@jbrowse/core/util/TimeTraveller'
 import {
   displayTestSessionModel,
   testAssembly,
@@ -35,6 +36,7 @@ import type { RpcArgs } from '@jbrowse/core/rpc/RpcRegistry'
 import type { AnimationMode, Feature } from '@jbrowse/core/util'
 import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 import type { TestAssembly } from '@jbrowse/display-test-utils'
+import type { Instance } from '@jbrowse/mobx-state-tree'
 
 export function heldSpecs(
   held: ReadonlyMap<string, HeldLane>,
@@ -361,8 +363,14 @@ export function createDisplayWithSession({
         views: [] as { id: string }[],
         addedViews: [] as { type: string; init: Record<string, unknown> }[],
         temporaryAssemblies,
+        history: undefined as Instance<typeof TimeTraveller> | undefined,
       }))
       .actions(self => ({
+        recordHistory() {
+          self.history = TimeTraveller.create({}, { targetStore: self })
+          self.history.initialize()
+          return self.history
+        },
         addView(type: string, init: Record<string, unknown>) {
           self.addedViews.push({ type, init })
         },

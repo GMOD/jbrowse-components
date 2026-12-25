@@ -1,5 +1,6 @@
 import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import { dedupe, getEnv, getSession } from '@jbrowse/core/util'
+import { amendStep } from '@jbrowse/core/util/TimeTraveller'
 import { fanOutStatus } from '@jbrowse/core/util/fetchContext'
 import { installFetch } from '@jbrowse/core/util/installFetch'
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
@@ -14,7 +15,14 @@ import {
   regionsInAdapterNamespace,
 } from '@jbrowse/synteny-core'
 import { setupTreeDrawingAutorun } from '@jbrowse/tree-sidebar'
-import { action, autorun, observable, reaction, untracked } from 'mobx'
+import {
+  action,
+  autorun,
+  compareStructural,
+  observable,
+  reaction,
+  untracked,
+} from 'mobx'
 
 import { getMate } from '../syntenyMate.ts'
 import { lanePairKey } from './alignmentOps.ts'
@@ -488,8 +496,15 @@ function installLaneDescriptions(self: MultiWaySyntenyDisplayModel) {
   )
 }
 
-/** a refetch's pieces take the names of the pieces filed before it */
+/**
+ * A refetch's pieces take the names of the pieces filed before it, and a
+ * reload's those of the pieces a setting named, saved with no undo step of
+ * their own
+ */
 function installFiledPieces(self: MultiWaySyntenyDisplayModel) {
+  if (self.namedPieces) {
+    self.setFiledPieces(self.namedPieces)
+  }
   addDisposer(
     self,
     reaction(
@@ -508,6 +523,25 @@ function installFiledPieces(self: MultiWaySyntenyDisplayModel) {
           ),
         name: 'MultiWayFiledPieces',
       },
+    ),
+  )
+  addDisposer(
+    self,
+    reaction(
+      () => {
+        const pieces = self.piecesNamedInSettings
+        return compareStructural(pieces, self.namedPieces ?? [])
+          ? undefined
+          : pieces
+      },
+      pieces => {
+        if (pieces) {
+          amendStep(self, () => {
+            self.setNamedPieces(pieces.length > 0 ? pieces : undefined)
+          })
+        }
+      },
+      { name: 'MultiWayNamedPieces' },
     ),
   )
 }

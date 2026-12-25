@@ -253,11 +253,14 @@ const TimeTraveller = types
         targetStore?.savePendingTrackEdits?.()
         const joinsPending = self.hasPendingRecord
         skipNextUndoState = !joinsPending
+        // a pan the write joins is still only a pan
+        const viewportOnly = pendingViewportOnly
         try {
           write()
           targetStore?.savePendingTrackEdits?.()
         } finally {
           skipNextUndoState = false
+          pendingViewportOnly = viewportOnly
         }
         if (
           targetStore &&

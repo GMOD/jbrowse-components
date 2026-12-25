@@ -120,6 +120,7 @@ import {
 import {
   laneGenome,
   laneKeyIn,
+  pieceContig,
   readsCopies,
   touchesWindow,
 } from './copyLane.ts'
@@ -547,6 +548,12 @@ export function stateModelFactory(
          * a clade picked off the tree, with the lanes it replaced
          */
         cladePick: types.frozen<CladePick | undefined>(),
+        /**
+         * #property
+         * the pieces of each contig a setting names a piece of, as last filed,
+         * which a reload files under the same names
+         */
+        namedPieces: types.frozen<readonly FiledPiece[] | undefined>(),
       }),
     )
     .volatile((): MultiWayVolatiles => ({
@@ -671,6 +678,10 @@ export function stateModelFactory(
         /** #action */
         setFiledPieces(pieces: readonly FiledPiece[]) {
           self.filedPieces = pieces
+        },
+        /** #action */
+        setNamedPieces(pieces: readonly FiledPiece[] | undefined) {
+          self.namedPieces = pieces
         },
         /** #action */
         beginDescribingLanes(names: string[]) {
@@ -1231,6 +1242,37 @@ export function stateModelFactory(
     .views(laneTreeOrderViews)
     .views(laneTreeAxisViews)
     .views(laneSelectionViews)
+    .views(self => ({
+      /**
+       * #getter
+       * the pieces last filed on each contig that `rows`, the hidden lanes, a
+       * clade pick, the pins or a freeze names a piece of: all of them, or a
+       * piece filed afresh could take a name a setting holds for another
+       */
+      get piecesNamedInSettings(): readonly FiledPiece[] {
+        const names = [
+          ...getConf(self, ['rows', 'sort']),
+          ...getConf(self, ['rows', 'kept']),
+          ...Object.keys(getConf(self, ['rows', 'labels'])),
+          ...Object.keys(getConf(self, ['rows', 'colors'])),
+          ...(self.hiddenLaneNames ?? []),
+          ...(self.cladePick?.before.kept ?? []),
+          ...(self.cladePick?.before.hidden ?? []),
+          ...(self.lanePins ?? []).map(pin => pin.lane),
+          ...Object.keys(self.frozenLanes?.decisions ?? {}),
+        ]
+        const contigKey = (lane: string) => {
+          const contig = pieceContig(lane)
+          return contig === undefined ? [] : [self.laneKey(contig)]
+        }
+        const contigs = new Set(names.flatMap(contigKey))
+        return contigs.size > 0
+          ? self.filedPieces.filter(({ lane }) =>
+              contigKey(lane).some(key => contigs.has(key)),
+            )
+          : []
+      },
+    }))
     .views(fetchLaneSelectionViews)
     .views(self => ({
       /**

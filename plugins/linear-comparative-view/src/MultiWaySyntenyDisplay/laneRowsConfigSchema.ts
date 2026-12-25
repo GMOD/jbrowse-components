@@ -73,13 +73,14 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * several pieces draws every one; a piece lane is named after its contig
      * with the first base its piece places when it first draws,
      * `{HG00097.1}CM094061.1[21912395]`, keeps that name while a pan or zoom
-     * moves its ends, and answers to its genome's name as a copy lane does.
-     * A `kept` piece no lane holds stands for its contig's pieces. `auto` draws
-     * genome lanes where `spans` names a mate by its genome; else piece lanes
-     * where the source's header declares haplotype lanes, copy lanes where the
-     * track's `assemblyNames` name at most one genome besides the anchor, or,
-     * where they name the anchor alone, the lanes its source declares do, and
-     * genome lanes across more.
+     * moves its ends and, once a setting names it, over a reload, and answers
+     * to its genome's name as a copy lane does. A `kept` piece no lane holds
+     * stands for its contig's pieces. `auto` draws genome lanes where `spans`
+     * names a mate by its genome; else piece lanes where the source's header
+     * declares haplotype lanes, copy lanes where the track's `assemblyNames`
+     * name at most one genome besides the anchor, or, where they name the
+     * anchor alone, the lanes its source declares do, and genome lanes across
+     * more.
      */
     field: {
       type: 'stringEnum',
