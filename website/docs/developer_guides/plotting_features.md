@@ -663,7 +663,7 @@ export function createScoreBackend(canvas: HTMLCanvasElement) {
 }
 ```
 
-In `renderSvg.tsx`, call the same `drawScores` from a
+In `renderSvg.tsx`, call the same draw function from a
 [`PaintLayer`](/docs/developer_guides/svg_export#paintlayer). Hit-testing is
 yours to write too, over the same arrays.
 

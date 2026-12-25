@@ -6,94 +6,67 @@ description:
 guide_category: Plugins
 ---
 
-A display declares what it draws as a list of **marks**. A mark binds a shape to
-the display's payload and render state. `createMarkBackend` turns the list into
-the WebGPU, WebGL2 and Canvas2D backends, and the Canvas2D painter also produces
-the SVG export. You write a new **shape** only when no shared shape fits. A
-shape consists of one `.slang`, one uniform write, one Canvas2D painter and one
-hit test, all reading one set of channel arrays. The sections below write one.
+For a plugin author who has built the display in
+[](/docs/developer_guides/plotting_features) and needs a drawing that no library
+shape makes, over more data than a plain canvas keeps up with. You write a
+**shape**: a shader, the uniforms it reads, a Canvas2D painter and the box each
+instance paints. The worker, the model and the component stay as that guide left
+them.
 
-:::note
+:::tip Shorter routes first
 
-To plot a field of a feature file as a bar, point, span or label, add a `marks`
-entry on [`LinearMarkDisplay`](/docs/config_guides/mark_display), with no
-plugin. The shape below reads the same worker channels. Start from
-[](/docs/developer_guides/plotting_features), which builds the same plugin: the
-fetch chain, the model, the mark list and the component. The steps below replace
-only the shape that guide names. If `spanMark`, `pointMark` or `barMark` draws
-your data, you need none of the steps below.
-
-`@jbrowse/render-core` and `@jbrowse/shader-tools` are on npm. Both are
-`@experimental`: a plugin's build reads `render-core` off the host rather than
-bundling it, so build against the version your JBrowse release ships and expect
-to rebuild on upgrade. Shaders compile at build time, which makes a GPU display
-a [build-step plugin](/docs/developer_guides/simple_plugin).
+1. [A `marks` config](/docs/config_guides/mark_display) plots a field of a file
+   with no plugin.
+2. [A library shape](/docs/developer_guides/plotting_features#library-shapes)
+   needs no shader, painter or hit test.
+3. [A Canvas2D-only display](/docs/developer_guides/plotting_features#drawing-no-library-shape-fits)
+   is one draw function, enough below about 100,000 features a frame.
 
 :::
+
+`@jbrowse/render-core` and `@jbrowse/shader-tools` are `@experimental`: build
+against the version your JBrowse release ships, and expect to rebuild on
+upgrade. Shaders compile at build time, so this is a
+[build-step plugin](/docs/developer_guides/simple_plugin).
 
 ## Architecture overview
 
 <Figure caption="The worker sends data to the GPU when the region changes; every later frame redraws what the GPU already holds, so panning and zooming within the loaded region redraw without a fetch." src="/img/gpu_display_tldr.png" />
 
-<Figure caption="The dashed lines mark where a change re-enters: rpcProps() above the worker, gpuProps() at the upload autorun, everything else at the frame." src="/img/gpu_display_lifecycle.png" />
+<Figure caption="The dashed boxes are where a change enters: rpcProps() above the worker, gpuProps() at the upload autorun, everything else at the frame." src="/img/gpu_display_lifecycle.png" />
 
-The model keeps two autoruns running at all times (owned by
-`RenderLifecycleMixin`, installed by `installUpload`):
+Two autoruns run for as long as the display is open. The upload autorun sends
+each region whose entry changed to the backend, and the render autorun redraws
+after every upload and on every scroll, zoom or resize. `installUpload` installs
+both.
 
-- The upload autorun fires when any `rpcDataMap` entry or the backend changes.
-  It diffs the map against what it last sent and calls `backend.upload()` only
-  for regions that changed. The diff keeps a streaming whole-genome fetch at
-  O(N) uploads instead of O(N²).
-- The render autorun fires when `renderTick` bumps (after every upload) or when
-  frame-level state like scroll position changes. It calls
-  `backend.renderBlocks()`.
-
-The backend is a HAL (Hardware Abstraction Layer) that dispatches to WebGPU,
-WebGL2, or Canvas2D at runtime. Your shape talks to the HAL through its mark,
-never to WebGPU or WebGL2 directly. See the
-[architecture spec](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#gpu-rendering-architecture)
-for the full lifecycle and `packages/render-core/CLAUDE.md` for HAL invariants.
+The backend sits on a HAL (Hardware Abstraction Layer) that picks WebGPU, WebGL2
+or Canvas2D at run time. Your shape reaches it through its mark, never by
+calling WebGPU or WebGL2.
 
 ## Shapes and marks
 
 A **shape** (`MarkShape<TChannels, TParams>`) defines geometry and picking in
-four members, and all four read the same channel arrays:
+four members, all reading the same channel arrays:
 
-- `pass` — the `.slang` shader and the packer that fills its instance buffer
-- `writeUniforms` — what reaches the GPU per block
-- `paintBlock` — the Canvas2D painter, which is also the SVG export
-- `ink` — the box each instance paints. render-core turns it into the hit test
-  for hover and click, and the chrome turns it into the hover highlight
+- `pass`: the shader, and the packer that fills its instance buffer
+- `writeUniforms`: what reaches the GPU per block
+- `paintBlock`: the Canvas2D painter, which is also the SVG export
+- `ink`: the box each instance paints, which gives the hit test and the hover
+  highlight
 
 A **mark** (`defineMark({ shape, channels, params })`) binds a shape to one
-display. `channels` names which of the payload's arrays feed which lane, and
-`params` names which of the render state's values reach the uniforms. Both
-functions only select fields and compute nothing.
+display, by picking the payload arrays and the render-state values it reads.
 
-Three shapes are shared. A display that draws with one of them writes no shader,
-no painter and no hit test:
-
-- **`spanMark`** — a colored rectangle from `x` to `x2` on the band of `row`.
-  Features laid into rows, MAF's alignment cells, anything that is a box on a
-  row.
-- **`pointMark`** — a glyph (disc, triangle, diamond) at the middle of `x` to
-  `x2` on a `domain` of `y`. A scatter plot, Manhattan's points, any datum
-  placed by a value.
-- **`ruleMark`** — a line from `x` to `x2` at `y`, drawn through `pointMark`'s
-  shader. A value over a window or a segment.
-
-The mark display draws its `point`, `rule` and `span` marks over these
-(`plugins/marks/src/LinearMarkDisplay/markList.ts`), and a Manhattan plot is one
-of them. The example's score box spans start to end and grows up from the bottom
-to its value. It is neither a row band nor a glyph, so the example writes a new
-shape. A shape moves into `render-core` once two displays share it. Until then
-it stays beside the display that declares it, so the score shape goes there.
+The example's shape is a box from `start` to `end`, grown up from the canvas
+bottom to the feature's score. `barMark` in the library draws the same box with
+rows, color scales and a movable baseline; this one is small enough to read
+whole. Keep a new shape beside the display that uses it.
 
 ## Files to create
 
-The files are the same `example-plugins/score-example/` that the plotting guide
-builds. Every file serves both backends. The shape and its shader get more
-detail in the steps below:
+These are the files of `example-plugins/score-example/`. This guide writes
+`scoreMark.ts` and `shaders/score.slang`:
 
 <!-- BEGIN GENERATED EXAMPLE_PLUGIN_TREE -->
 
@@ -124,9 +97,7 @@ src/
 
 ## Step 1: Define data types
 
-The worker sends one payload per region, and the payload is the encoder's
-channels. A config-declared mark reads the same arrays, in absolute genomic
-uint32:
+The worker sends one payload per region, the arrays `encodeFeatures` packs:
 
 <!-- include: example-plugins/score-example/src/ScoreRPC/rpcTypes.ts#region-data -->
 
@@ -138,12 +109,9 @@ uint32:
 export type ScoreRegionData = Encoded<'y'>
 ```
 
-The model recomputes the render state cheaply every frame. The model resolves
-the color once, to the packed form the shader's uniform takes. A shape takes
-packed colors and the display resolves them, so the uniform write and the
-painter receive the same number. The model also computes the domain. The encoder
-ships each region's score extremes, and the model folds them into the one
-`[min, max]` that places every region's boxes:
+Everything else the drawing reads is in the render state, recomputed every
+frame. The model resolves the color to the packed number the shader takes, and
+folds the regions' score extremes into one domain:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/scoreMarks.ts#render-state -->
 
@@ -164,28 +132,23 @@ export interface ScoreRenderState {
 
 ## Step 2: Write the shader
 
-Create a `.slang` file. JBrowse uses a Slang-derived shader language that
-compiles to both WGSL (WebGPU) and GLSL (WebGL2). A shader imports a module by
-bare name (`import hpmath;`), not file path. The shared helpers are in
-`packages/render-core/src/shaders/`:
+JBrowse shaders are written in Slang and compile to WGSL (WebGPU) and GLSL
+(WebGL2). A shader imports a module by bare name, such as `import hpmath;`. The
+shared ones are in `packages/render-core/src/shaders/`:
 
 - `hpmath` for the high-precision genomic→pixel transform
 - `colorPack` for unpacking packed colors
-- `valueScale` for placing a value on a `[min, max]` domain. The library's
-  `point` and `bar` shapes read this scale, and the example combines it with its
-  box's anchor at the canvas bottom
+- `valueScale` for placing a value on a `[min, max]` domain
+- `capsule`, `rowRect`, `pointGlyph` and `diagonalGrid`, each one mark's
+  geometry with its antialiasing
 
-`packages/render-core/src/shaders/` also holds the shared _shapes_ (`capsule`,
-`rowRect`, `pointGlyph`, `diagonalGrid`). Each holds a mark's geometry together
-with its antialias contract. The example declares its uniforms inline. If
-several passes share a struct, put it in a sibling module
-(`scoreUniforms.slang`, starting `module scoreUniforms;` with a
-`public struct`).
+The example declares its uniforms inline. If several passes share a struct, put
+it in a sibling module (`scoreUniforms.slang`, starting `module scoreUniforms;`
+with a `public struct`).
 
-The shader defines the geometry **once**: how tall a box is, and how narrow one
-may paint. `//! js-export` lifts a function into a TypeScript twin, and
-`//! export-consts` lifts a constant. The painter and the hit test in Step 3
-import those twins and do not repeat the arithmetic:
+Write the geometry once, in the shader. `//! js-export` compiles a function to
+TypeScript as well, and `//! export-consts` does the same for a constant, so the
+painter and the hit test in Step 3 import the shader's own arithmetic:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/shaders/score.slang -->
 
@@ -275,7 +238,7 @@ float4 fs_main(VsOut fragIn) : SV_Target {
 }
 ```
 
-Run the codegen after every edit. In your own repo:
+Compile it, and again after every edit:
 
 ```bash
 pnpm add -D @jbrowse/shader-tools@next webgpu
@@ -284,42 +247,39 @@ npx jbrowse-build-shaders --watch
 
 `jbrowse-build-shaders` scans from the project root for `*.slang`, fetches a
 pinned `slangc` on first use, and writes each `*.generated.ts` next to its
-source (`hpmath` / `colorPack` resolve from your installed
-`@jbrowse/render-core`). Inside this repo the same tool is `pnpm gen:shaders`.
+source. Inside this repo the same tool is `pnpm gen:shaders`.
 
-- **`webgpu`** is optional. With it installed, the build validates the WGSL with
-  Tint, the validator inside Chrome. A shader WebGPU would refuse then fails the
-  build, where otherwise the browser would fall back to WebGL2 for it.
-- **`--watch`** rebuilds on each save. Every run recompiles only the files whose
-  sources changed since the last one.
+- **`webgpu`** is optional. With it installed, the build checks the WGSL with
+  Tint, the validator inside Chrome, so a shader WebGPU would refuse fails the
+  build. Without it, the browser falls back to WebGL2 for that shader.
+- **`--watch`** rebuilds on each save, compiling only the files that changed.
 - **`--check`** reports which generated files are stale without compiling, for a
   CI step or a pre-commit hook.
 
-One `.slang` file with entry points produces up to six modules, and **which
-module you import determines what your users download**. A bundler treats a
-namespace import (`import * as shader from './score.generated.ts'`) as using
-every export, so it includes or excludes a module whole. If any eager code
-imports a module, even for one value, the always-loaded chunk contains the whole
-module.
+You now have a compiled shader as TypeScript modules beside `score.slang`.
+Commit them, and never edit one by hand.
 
-| Module                      | Holds                                                             | Import it from                                                            |
-| --------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `score.generated.ts`        | `SOURCE`, and a re-export of the next two                         | the shape, which hands it to `slangPass`                                  |
-| `score.iface.generated.ts`  | uniform + instance layout, the typed packers, `VERTEX_ATTRIBUTES` | code that packs or reads a buffer                                         |
-| `score.consts.generated.ts` | the `//! export-consts` values, and nothing else                  | a state model, a hit test, a Canvas2D twin — anything that wants a number |
-| `score.js.generated.ts`     | the `//! js-export` functions as scalar TypeScript                | the painter and the hit test, which run the shader's own math             |
-| `score.wgsl.generated.ts`   | the compiled WGSL                                                 | nothing: `SOURCE.wgsl()` loads it when a WebGPU backend is built          |
-| `score.glsl.generated.ts`   | the compiled WebGL2 stages                                        | nothing: `SOURCE.glsl()` loads it when a WebGL2 backend is built          |
+### Which generated module to import
 
-A display model that reads one threshold should therefore import the `.consts.`
-module, not the shader module that re-exports it. The WGSL and GLSL text modules
-load through `import()` only when a display builds a GPU backend with the pass,
-because a mark declared at module scope is evaluated when your plugin registers,
-in the RPC worker too. Import neither yourself.
+A bundler takes a namespace import
+(`import * as shader from './score.generated.ts'`) whole, so one value imported
+by eager code brings the entire module into the startup bundle. In a state
+model, import a constant from `.consts.`:
 
-The table below lists the exports a plugin imports from `score.generated.ts`.
-That module re-exports the interface and consts modules, so the table is the
-union of all three, plus the three strings the text modules hold:
+| Module                      | Holds                                                             | Import it from                                                   |
+| --------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `score.generated.ts`        | `SOURCE`, and a re-export of the next two                         | the shape, which hands it to `slangPass`                         |
+| `score.iface.generated.ts`  | uniform + instance layout, the typed packers, `VERTEX_ATTRIBUTES` | code that packs or reads a buffer                                |
+| `score.consts.generated.ts` | the `//! export-consts` values, and nothing else                  | a state model, a hit test, or anything else that wants a number  |
+| `score.js.generated.ts`     | the `//! js-export` functions as scalar TypeScript                | the painter and the hit test, which run the shader's own math    |
+| `score.wgsl.generated.ts`   | the compiled WGSL                                                 | nothing: `SOURCE.wgsl()` loads it when a WebGPU backend is built |
+| `score.glsl.generated.ts`   | the compiled WebGL2 stages                                        | nothing: `SOURCE.glsl()` loads it when a WebGL2 backend is built |
+
+<details>
+<summary>Every export of the generated modules</summary>
+
+A shader gets only the exports it needs, so a render-only one has no compute
+entry point.
 
 <!-- BEGIN GENERATED SHADER_EXPORTS -->
 
@@ -360,25 +320,21 @@ union of all three, plus the three strings the text modules hold:
 
 <!-- END GENERATED SHADER_EXPORTS -->
 
-The generator emits only what a given shader needs: no compute entry point for a
-render-only shader, and an `*_OFFSET_*` map only for the typed-array views its
-fields actually take.
+</details>
 
-Genomic positions travel as absolute `uint` attributes. Convert them only with
-the `bpToClipX` wrapper above. The wrapper hides a `bpHi`/`bpLo` split, which is
-needed because float32 can't represent every base past ~16.7 Mbp, and keeps the
-split in that one line. In TypeScript outside uniform writes, use plain
-`bp - bpStart`.
+### Genomic positions in a shader
+
+Positions are absolute `uint` attributes. Convert them only through the
+`bpToClipX` wrapper above, which splits each into a high and a low half, because
+float32 cannot represent every base past ~16.7 Mbp. In TypeScript outside a
+uniform write, use plain `bp - bpStart`.
 
 ## Step 3: The shape
 
-A shape takes two inputs. Its channels are parallel typed arrays plus a count,
-and its params are everything else the drawing needs. A shape names its lanes in
-the library's vocabulary: `x`, `x2`, `y` or `row`, `color`, plus any names
-specific to the shape. The display's payload can name its arrays differently,
-because `channels` on the mark maps one set of names to the other. The file
-below defines the placement function that two members share, then the four
-members. A shape is an object literal and needs no constructor.
+A shape takes its **channels**, parallel typed arrays plus a count, and its
+**params**, everything else the drawing needs. Name the channels as the library
+does (`x`, `x2`, `y`, `row`, `color`). The file defines one placement function,
+then the four members:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/scoreMark.ts -->
 
@@ -515,43 +471,37 @@ export const scoreMark: MarkShape<ScoreChannels, ScoreParams> = {
 }
 ```
 
-Each member must meet these requirements:
+What each part has to do:
 
-- **`pass`** is `slangPass` over the generated module plus a `pack`. The
-  instance count comes from the buffer size: `uploadPass` divides the buffer's
-  byte length by the stride, so a packer that allocates
-  `n * INSTANCE_STRIDE_BYTES` gives `n`. A region with nothing to draw releases
-  its buffer through an empty pack.
-- **`writeUniforms`** uses the generated packer (`shader.writeUniforms`), which
-  writes every field. The scratch buffer outlives the frame, so a field left out
-  of a manual offset write would redraw with last frame's value. The `bpRangeX`
-  triple comes from `bpRangeXTuple`, never by hand, because it has the reversed
-  pivot and a hand-written pivot is where the bugs come from. Widths are CSS px
-  (`clip.scissorW`, the block column), so a min-width floor is one CSS pixel on
-  every DPR.
-- **`placeScore`** places one instance. The painter and the ink both call it, so
-  the box geometry is written once. It reads the per-block values from a frame.
-  `bpProjection(block)` and `projectBp` mirror bp→px on a reversed block the
-  same way the negated `bpRangeX` does. `spanLeft` grows a widened span away
-  from its anchor in both orientations.
-- **`paintBlock`** is the Canvas2D fallback **and the SVG export**. Both a real
-  2D context and the SVG context satisfy the context type it takes
-  (`MarkContext2D`).
+- **`pass`** is `slangPass` over the generated module plus a `pack`. The backend
+  counts instances from the packed buffer's size, so allocate exactly
+  `n * INSTANCE_STRIDE_BYTES`.
+- **`writeUniforms`** goes through the generated `shader.writeUniforms`, which
+  writes every field. The buffer outlives the frame, so a field missed by hand
+  would draw with last frame's value.
+  - `bpRangeX` comes from `bpRangeXTuple`, which handles a reversed block.
+  - Widths are CSS px (`clip.scissorW`), never scaled by `devicePixelRatio`, so
+    a minimum width is one CSS pixel on every screen.
+- **`placeScore`** places one instance for both the painter and the ink.
+  `bpProjection` and `projectBp` mirror a reversed block as `bpRangeX` does, and
+  `spanLeft` widens a narrow box away from its start in either direction.
+- **`paintBlock`** draws into a canvas or an SVG context. Its context type,
+  `MarkContext2D`, is what both offer.
 - **`ink`** returns the rect the painter fills for one instance, or undefined
-  for an instance the painter skips. render-core derives `hitNearest` from it.
-  `inkOnRect` reports the point of the box nearest `(x, y)` and the distance,
-  and `nearestInk` keeps the closest. Only a strictly nearer candidate replaces
-  the best, so a caller iterating back to front gets the mark on top. The
-  display chooses the candidate set: every instance, or the instances a spatial
-  index returned. A shape declares `hitNearest` itself when its ink is not a box
-  (a ribbon, an arc), or when its hit rule differs from its box (`point`, where
-  a cluster of glyphs resolves to the nearest centre).
+  for one it skips.
 
-A shape can also define two optional members.
-`paintsBlock(block, frame, params)` is a draw predicate, and both backends and
-the hit test skip a block when it returns false. Use it for a setting that turns
-a layer off, or a marker that exists only at a canvas edge. `texture` on the
-mark declares a 256-entry color ramp that the pass samples.
+`hitNearest` is derived from `ink`. When two instances are equally near, the
+first one asked about wins, so pass candidates back to front to pick the one
+painted on top.
+
+Optional members, none needed by a first shape:
+
+- `hitNearest`, for ink that is not a box, such as an arc
+- `paintsBlock(block, frame, params)`, which returns false to skip a block, for
+  a setting that turns a layer off
+- `textures(params)`, for a color ramp or lookup table the pass samples
+- `valueWindow`, the values that can paint near the cursor, for a display that
+  searches a spatial index
 
 ## Step 4: The mark list
 
@@ -573,23 +523,24 @@ export const SCORE_MARKS = [
 ```
 
 `channels` may return `undefined` for a region where the mark has nothing to
-draw, so one list can serve a display whose cells are a union. `defineMark` has
-three more options, used by shapes in the tree: `bufferOf` for a mark that draws
-from another mark's uploaded buffer, `texture` for the ramp above, and `band`
-for a display that stacks strips on one canvas. A first shape needs none of
-them.
+draw. `defineMark` also takes `enabled` (turn a mark off for a frame),
+`textures`, `band` (clip to a strip of the canvas) and `bufferOf` (draw from
+another mark's uploaded buffer).
 
-## Step 5: The parity gate
+With this list in place of a library shape's, the plotting guide's display draws
+yours: its component already hands `SCORE_MARKS` to `createMarkBackend`.
 
-The painter and the ink each describe where an instance paints, and a change to
-one can leave the other out of date. `sweepMarkAgainstHit` takes a mark, so the
-test binds the shape to fixed params with `defineMark`. The sweep paints a block
-into a recording context and checks `ink` against what the painter drew: the
-painting lies inside the box, and every edge of the box is within a pixel of the
-painting. It then walks the block in half-pixel steps and checks the hit test
-against both. A point on a box returns that box, a hit's `x`/`y` lies inside the
-returned box, and no other hit is nearer than its painting. Run the sweep in
-both orientations:
+## Step 5: Test the painter against the hit test
+
+The painter and the ink each say where an instance paints, and a change to one
+can leave the other behind. `sweepMarkAgainstHit` paints a block into a
+recording context, then checks in half-pixel steps that:
+
+- each painted box fills its `ink`, to within a pixel
+- the hit test returns the box under every painted point
+- no other hit is nearer than its painting
+
+Run it in both orientations:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/scoreMark.test.ts -->
 
@@ -648,26 +599,14 @@ describe('score: every drawn box is its own hit', () => {
 })
 ```
 
-`scoreMarks.test.ts` beside it is the mark-level suite. It tests which payload
-array reaches which lane, the uniforms a block writes through `MockHal`, what
-the painter draws for one feature, and what the display's hit test returns. The
-two suites together replace the pixel comparison that a GPU-vs-Canvas2D check
-would otherwise need.
+It needs no browser and no GPU. `scoreMarks.test.ts` beside it tests the mark:
+which array reaches which channel, the uniforms written through `MockHal`, and
+what the painter draws for one feature.
 
-## Step 6: MST model
+## Uploads and settings
 
-Compose `MultiRegionDisplayMixin` (which includes `RenderLifecycleMixin` and the
-fetch autoruns), store the worker output in an `rpcDataMap`, and wire the render
-lifecycle with `installUpload`. This is the **per-region streamed** upload
-pattern from the
-[architecture spec's upload patterns](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md#upload-patterns),
-which fits when each region's data is independent (no cross-region layout
-coupling).
-
-[Plotting features, Step 3](/docs/developer_guides/plotting_features#step-3-the-mst-model)
-builds this model in full (`rpcDataMap`, `rpcProps`, `renderState`,
-`fetchNeeded`). The model names no shape and no shader. Its one action that
-touches the backend is:
+[The model](/docs/developer_guides/plotting_features#step-3-the-mst-model)
+connects its data to the backend in one action:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/model.ts#startRenderingBackend -->
 
@@ -690,129 +629,34 @@ startRenderingBackend(backend: ScoreRenderingBackend) {
 },
 ```
 
-`installUpload` wires the
-[render lifecycle](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md#the-core-contract)
-for you. It remembers what it last sent for each key and uploads only what
-changed, so N regions streaming in cost N uploads rather than N². The key is
-whatever your map is keyed by. Here it is a `displayedRegionIndex`. On a canvas
-several displays share, it is a sibling display's `sharedBackendKey`. On a
-display that holds one payload for the whole view, it is a slot name
-(`oneCell('data', payload)`). Only displays that lay features into Y-rows
-_across_ regions (`LinearBasicDisplay`, alignments) pass a whole-map computed in
-place of the raw `rpcDataMap`.
+`installUpload` remembers what it last sent for each key and uploads only what
+changed. The keys here are `displayedRegionIndex` values. A display with one
+payload for the whole view passes `oneCell('data', payload)`, and one that lays
+features into rows across regions passes its laid-out map in place of
+`rpcDataMap`.
 
-If an encode needs more than the region's data, such as a color scheme or a
-scale, declare that value as `inputs`. A change to `inputs` re-encodes every
-loaded region. Reading the value inside `encode` does not work, because the
-helper invalidates only on `inputs` and on the region's data.
+If packing needs more than the region's data, such as a color scheme, pass an
+`encode` function and return that value from `inputs`. A change to `inputs`
+re-encodes every loaded region. Reading the value inside `encode` does not
+trigger that.
 
-Settings go in three places (see the
-[`rpcProps()` / `gpuProps()` pattern](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#rpcprops--gpuprops-pattern)):
+Where a setting goes decides what changing it does:
 
-- **`rpcProps()`** refetches in the worker, so scroll and zoom must stay out of
-  it.
-- **`renderState`** is recomputed per frame and refetches nothing.
-- **`gpuProps()`** holds a setting that needs a main-thread buffer _re-encode_
-  but no refetch, such as a color or a scale.
+| Return it from | A change                  | For                                       |
+| -------------- | ------------------------- | ----------------------------------------- |
+| `rpcProps()`   | refetches in the worker   | what the worker computes                  |
+| `gpuProps()`   | re-encodes and re-uploads | a color scheme or sort packed per feature |
+| `renderState`  | redraws                   | scroll, zoom, a plot-wide color or domain |
 
-## Step 7: React component
+`gpuProps()` is the name displays give the value they return from `inputs`.
+Never return a fetch result from `rpcProps()`: storing the next result changes
+it, and the display
+[refetches forever](/docs/developer_guides/data_fetching#rpcprops-the-cache-key).
 
-`DisplayChrome` creates the backend through `useRenderingBackend`, calls
-`model.startRenderingBackend(backend)` once it is live, and hands back the
-`canvasRef` to attach to your `<canvas>`. The factory it takes is the only
-import on the mark path that reaches the HAL:
+## Hover highlight
 
-<!-- include: example-plugins/score-example/src/LinearScoreDisplay/components/ScoreDisplayComponent.tsx#factory -->
-
-```ts
-// The only import on the mark path that reaches the HAL. It is imported here, on the
-// lazily loaded component, and not in the model: a state model is eager, so
-// naming the backend there would load the GPU stack at plugin install.
-// createMarkBackend tries WebGPU, then WebGL2, then Canvas2D, and every backend
-// walks the same mark list.
-function createScoreBackend(canvas: HTMLCanvasElement) {
-  return createMarkBackend(canvas, SCORE_MARKS)
-}
-```
-
-`@jbrowse/render-core/marks/backend` is a separate subpath from
-`@jbrowse/render-core/marks` so that only the component loads the GPU stack. A
-state model may import a display's declaration, painter and hit test, and a
-state model loads eagerly. Importing the backend loads the whole GPU stack, so
-only the lazily loaded component imports it.
-
-On hover, the display asks render-core's `nearestMarkHit` for the nearest
-instance. It passes every instance of every block under the cursor to the mark's
-`hitNearest`, which render-core derives from `ink`, and stores the result:
-
-<!-- include: example-plugins/score-example/src/LinearScoreDisplay/findScoreHit.ts#hit -->
-
-```ts
-// `nearestMarkHit` walks the blocks under the cursor and asks the mark's
-// `hitNearest`, which measures the cursor against the rect its `ink`
-// declares. The display chooses the candidates: every instance here,
-// back to front so a tie goes to the box painted on top, which is enough at a
-// few thousand boxes. A display with hundreds of thousands asks the encoder for
-// its `index` lane — a Flatbush over (bp, score) — and returns what that
-// finds between the reach's `bpMin`/`valueMin` and `bpMax`/`valueMax` instead
-// (`findMarkHit` in plugins/marks is the worked form).
-export function findScoreHit(
-  xPx: number,
-  yPx: number,
-  blocks: RenderBlock[],
-  regions: ReadonlyMap<number, ScoreRegionData>,
-  state: ScoreRenderState,
-): ScoreHit | undefined {
-  const hit = nearestMarkHit(
-    SCORE_MARKS,
-    blocks,
-    index => regions.get(index),
-    state,
-    xPx,
-    yPx,
-    {
-      radiusPx: HIT_RADIUS_PX,
-      candidates: data => backToFront(0, data.count),
-    },
-  )
-  return hit
-    ? {
-        start: hit.region.x[hit.index]!,
-        end: hit.region.x2[hit.index]!,
-        score: hit.region.y[hit.index]!,
-        x: hit.x,
-        y: hit.y,
-        regionIndex: hit.block.displayedRegionIndex,
-        instance: hit.index,
-      }
-    : undefined
-}
-```
-
-<!-- include: example-plugins/score-example/src/LinearScoreDisplay/components/ScoreDisplayComponent.tsx#hover -->
-
-```tsx
-// measured against the chrome container, which the canvas fills, so the
-// pointer position is in canvas px with no offset
-onPointerPosition={state => {
-  model.setHoveredFeature(
-    state
-      ? findScoreHit(
-          state.x,
-          state.y,
-          model.renderBlocks,
-          model.rpcDataMap,
-          model.renderState,
-        )
-      : undefined,
-  )
-}}
-```
-
-The highlight reuses the hit. A model defines `hoverInk` by passing the hovered
-instance through the mark list's `ink` with `inkOfInstances`. `DisplayChrome`
-then draws a positioned box in the palette's hover shade, and the model places
-nothing itself:
+A model defines `hoverInk` by passing the hovered instance through the marks'
+`ink`. `DisplayChrome` draws the box in the theme's hover shade:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/model.ts#hoverInk -->
 
@@ -836,142 +680,35 @@ get hoverInk(): HighlightRect[] {
 },
 ```
 
-## Step 8: SVG export
-
-The mark already provides the export. `MarkSvgLayer` runs each mark's painter
-against the SVG context at the export's size, and `renderDisplaySvg` handles the
-readiness gate and the terminal states around it. The whole file:
-
-<!-- include: example-plugins/score-example/src/LinearScoreDisplay/renderSvg.tsx#render-svg -->
-
-```tsx
-export async function renderSvg(
-  model: ScoreSvgModel,
-  opts?: ExportSvgDisplayOptions,
-) {
-  return renderDisplaySvg(model, opts, ScoreSvgBody)
-}
-
-// The same painter the Canvas2D backend runs, handed an SVG context, at the
-// export's size. The shell clips the body to its box.
-function ScoreSvgBody({
-  model,
-  height,
-  canvasWidth,
-  renderBlocks,
-  opts,
-}: LgvSvgBodyProps<ScoreSvgModel>) {
-  return (
-    <MarkSvgLayer
-      marks={SCORE_MARKS}
-      regions={model.rpcDataMap}
-      blocks={renderBlocks}
-      state={model.renderState}
-      width={canvasWidth}
-      height={height}
-      opts={opts}
-    />
-  )
-}
-```
-
-The model's `renderSvg` action loads it lazily, so the export code is in no
-eager chunk. The score's color comes from config, so `model.renderState` is
-already right for the export. A render state built from the theme is not: the
-export dialog picks a different one, which the body reads with `usePalette()`.
-[](/docs/developer_guides/svg_export) has the pipeline and that rule.
-
-## Step 9: Register the display
-
-<!-- include: example-plugins/score-example/src/LinearScoreDisplay/index.ts#register -->
-
-```ts
-export default function LinearScoreDisplayF(pluginManager: PluginManager) {
-  pluginManager.addDisplayType(() => {
-    return new DisplayType({
-      name: 'LinearScoreDisplay',
-      configSchema,
-      // a thunk, so the model and everything it names load when a track first
-      // shows this display or a session names it, not at plugin install
-      stateModel: () =>
-        import('./model.ts').then(m => m.modelFactory(configSchema)),
-      displayName: 'Score display (example)',
-      trackType: 'FeatureTrack',
-      viewType: 'LinearGenomeView',
-      ReactComponent: ScoreDisplayComponent,
-    })
-  })
-}
-```
-
-The model and the component both load late. Anything registered at plugin
-install loads everything it names by value, so a state model passed directly
-would load eagerly. With `stateModel` as a thunk, the display's mixins, its
-`installUpload` and their imports stay out of every host's startup bundle. They
-load when a track first shows the display or a session names it.
-
 ## The WebGL2 context ceiling
 
-Each display has one backend canvas, and `WebGL2Hal` creates a WebGL2 context
-per canvas with no pooling. Browsers cap how many contexts a page may hold (16
-on Chrome). Past the cap, context eviction and re-acquisition repeat in a
-cascade and block the main thread. **A single ordinary view reaches the cap**:
-17 GPU tracks on one linear genome view. Budget one context per open GPU track.
+Each GPU display owns one canvas, and on WebGL2 each canvas takes a context that
+nothing pools. Chrome allows 16 per page. **One linear view with 17 GPU tracks
+passes that**: the browser evicts a context, the display that lost it takes
+another, which evicts a third, and the main thread blocks.
 
-A genome with more chromosomes uses no more contexts. A whole-genome view of one
-track is still one canvas, with one GPU buffer per `displayedRegionIndex`.
+- Budget one context per open GPU track. A whole-genome view of one track is
+  still one canvas.
+- A view scrolled off screen releases its contexts, and a display that keeps
+  losing its context stops retrying and offers a Retry button. Tracks inside one
+  view are not virtualized, so a view can still reach the cap.
+- WebGPU has no such cap, because every canvas shares one device. If that device
+  is lost, every display goes down with it.
 
-View-level lazy mount and bounded auto-recovery in `useRenderingBackend` limit
-the problem. Tracks inside a mounted view are not virtualized, so a view can
-still reach the cap.
-
-WebGPU has no per-canvas cap, because `gpuDevice.ts` shares one device across
-displays. The trade-off is the opposite failure: one `device.lost` takes down
-every display at once. **If one track broke, suspect WebGL2. If every track
-broke at once, suspect WebGPU**.
+So **one broken track points at WebGL2, and every track breaking at once points
+at WebGPU**.
 
 [](/docs/developer_guides/memory#gpu-memory-is-guarded-per-object-not-per-session)
 lists what each backend refuses to allocate.
 
-## Key invariants
-
-- All worker output uses absolute genomic uint32 coordinates, not
-  region-relative. float32 loses single-base precision past ~16.7 Mbp, so use
-  uint32 for positions crossing the worker boundary.
-- `rpcProps` must not contain fetch results. `SettingsInvalidate` watches
-  `rpcProps()`; putting derived cell data there creates an infinite fetch loop.
-- Shader uniforms use CSS pixels: don't scale `canvas_width`/`canvas_height` by
-  `devicePixelRatio` before writing them.
-- Never edit `*.generated.ts`. Always edit `.slang` and run `pnpm gen:shaders`;
-  CI enforces this with `git diff --exit-code`, and `pnpm verify` runs
-  `gen:shaders --check`.
-- A shape's data comes from the model: `rpcDataMap` is the single source of
-  truth and is passed into `renderBlocks`; `installUpload` releases each
-  departed key through `hal.deleteRegion(key)`.
-- The shape defines geometry and picking. The display holds its data and the
-  mapping from data to channels. The installer handles only the diff. If another
-  layer takes over one of these responsibilities, the painter and the hit test
-  can disagree.
-- Render the canvas through `DisplayChrome`, never by calling
-  `useRenderingBackend` in your own component, and reach the HAL only through
-  `@jbrowse/render-core/marks/backend`, only from the component.
-
-The
-[What NOT to do](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#what-not-to-do)
-section of the architecture spec is the full quick-scan list.
-
 ## See also
 
 - [](/docs/config_guides/mark_display)
+- [](/docs/developer_guides/plotting_features)
 - [](/docs/developer_guides/dataflow)
-- [](/docs/developer_guides/optimizations)
 - [](/docs/developer_guides/memory)
-- [](/docs/developer_guides/data_fetching)
-- [](/docs/developer_guides/rpc_workers)
-- [](/docs/developer_guides/creating_display)
 - [](/docs/developer_guides/svg_export)
 - [GPU.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/GPU.md)
   — uploads, context loss, backend parity, the HAL, shaders and antialiasing
-- [ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)
-  — the WebGL2 context ceiling one display spends against, what reaches it, and
-  the four fixes already measured and eliminated
+- [DISPLAY_PIPELINE.md, "What NOT to do"](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/DISPLAY_PIPELINE.md#what-not-to-do)
+  — the mistakes that fail with no error, as a list
