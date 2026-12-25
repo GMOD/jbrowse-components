@@ -4,30 +4,27 @@ description: How to register and call RPC methods that run in web workers
 guide_category: Core concepts
 ---
 
-JBrowse runs data-intensive work — parsing adapters, computing layouts, encoding
-GPU buffers — in web workers behind an RPC layer. Subclass `RpcMethodType` with
-an `execute()`, register it with `addRpcMethod` in your plugin's `install()`,
-and call it with `rpcManager.call(sessionId, name, args)`. Only
-structured-clone-safe values cross the boundary.
+For a plugin that has work to do off the UI thread, such as parsing a file or
+packing arrays to draw. Subclass `RpcMethodType` with an `execute()`, register
+it with `addRpcMethod` in your plugin's `install()`, and call it with
+`rpcManager.call(sessionId, name, args)`.
 
 ## The RPC lifecycle
 
 <Figure caption="serializeArguments() and deserializeReturn() at the two crossings. statusCallback stays on the main thread, and a side channel reports progress to it." src="/img/rpc_lifecycle.png" />
 
 `serializeArguments` and `deserializeReturn` are yours to override. The
-serialize step is where refNames are renamed and functions are stripped, which
-is why a method taking regions extends a rename base — see
-[Renaming regions](#renaming-regions) below.
+serialize step is where refNames are renamed, which is why a method taking a
+region extends [a renaming base](#renaming-regions).
 
 A `sessionId` is pinned to one worker, so adapter caches stay warm across calls
 from the same session.
 
 ## Implementing an RPC method
 
-Extend `RpcMethodType` and implement `execute()`. `GetScoreData` from
-[`example-plugins/score-example`](/docs/developer_guides/plotting_features) is a
-complete one — it deserializes, resolves the adapter, fetches, and encodes the
-result into typed arrays:
+`GetScoreData` from
+[`example-plugins/score-example`](/docs/developer_guides/plotting_features) gets
+the adapter, fetches, and packs the result into typed arrays:
 
 <!-- include: example-plugins/score-example/src/ScoreRPC/GetScoreData.ts -->
 
@@ -99,14 +96,19 @@ export default class GetScoreData extends RpcMethodTypeWithRenameRegion<'GetScor
 }
 ```
 
-`deserializeArguments` comes first because it handles the blob map and the other
-transport concerns; read the args off its result, not off the raw `args`.
-
 ### Renaming regions
 
-If your method receives `Region` objects, their refNames are in the _assembly's_
-naming scheme and the data adapter may use another (`chr1` vs `1`). Extend
-`RpcMethodTypeWithRenameRegions`, which is that `serializeArguments` override:
+A `Region` names its chromosome as the _assembly_ does, and the file may use
+another name (`chr1` vs `1`). A method on plain `RpcMethodType` sends the
+assembly's name, and the file answers with nothing. Extend the base that matches
+your arguments:
+
+- **`RpcMethodTypeWithRenameRegion`** for a single `region`, as above.
+- **`RpcMethodTypeWithRenameRegions`** for a `regions` array, as
+  `CoreGetFeatures` does.
+
+The base is one override of `serializeArguments`. To change the arguments
+further, override it again and call `super`:
 
 <!-- include: packages/core/src/pluggableElementTypes/RpcMethodTypeWithRenameRegions.ts -->
 
@@ -128,28 +130,16 @@ export default abstract class RpcMethodTypeWithRenameRegions<
 }
 ```
 
-Two siblings cover the shapes that differ:
-
-- **`RpcMethodTypeWithRenameRegion`** for a method taking a single `region`
-  rather than a `regions` array.
-- **`RpcMethodTypeWithFiltersAndRenameRegions`**, deprecated, which additionally
-  deserializes a serialized filter chain. Nothing in JBrowse uses it; it stays
-  for plugins that extend it. Send a filter as a plain `FieldPredicate[]`
-  instead and compile it once in `execute` with
-  `new SerializableFilterChain({ filters, jexl })`.
-
-`CoreGetFeatures`, `CoreGetRegionByteEstimate` and `CoreGetExportData` all use
-the plural base.
+To send a filter, pass a plain `FieldPredicate[]` and compile it once in
+`execute` with `new SerializableFilterChain({ filters, jexl })`.
+`RpcMethodTypeWithFiltersAndRenameRegions` is deprecated.
 
 ### Returning ArrayBuffers zero-copy
 
-Wrap the result with `rpcResult` to transfer `ArrayBuffer`s instead of copying
-them. Its second argument is the transfer list, and `transferableBuffers` builds
-one from an array of the objects you name: it takes the buffer under each
-typed-array and `ArrayBuffer` field (and each value of a `Map` or `Set`), once
-each. It looks one level into each object and never into an array, so name a
-nested object yourself. The MAF alignment method returns several typed arrays
-this way:
+Wrap the result with `rpcResult` to transfer its `ArrayBuffer`s instead of
+copying them. The second argument lists the buffers, and `transferableBuffers`
+collects them from the objects you name. It takes the typed arrays directly on
+each object, so name a nested object too:
 
 <!-- include: plugins/maf/src/LinearMafGetAlignmentDataRpc/executeMafAlignmentData.ts#zeroCopy -->
 
@@ -171,20 +161,18 @@ const transfer = transferableBuffers([regionData, regionData.coverage])
 return rpcResult(result, transfer)
 ```
 
-A transferred buffer is **neutered** in the worker — it has zero length there
-afterwards. That is fine for a value you are returning and never touch again,
-and a bug if the worker keeps it in a cache or a module-level constant (a shared
-empty array, say): the first reply moves it and the next one fails. Leave any
-object holding such a buffer out of the list.
+When the call allocated every typed array in the result,
+`rpcResultWithArrayBuffers(result)` does both steps, looking one level into
+nested objects (`{ depth: 2 }` for two).
 
-When every typed array in the result is allocated by the call,
-`rpcResultWithArrayBuffers(result)` does both steps, looking one level into the
-result's plain-object, `Map` and `Set` fields (`{ depth: 2 }` for two).
+A transferred buffer has zero length in the worker afterwards. Leave out any
+buffer the worker keeps, such as a cached array or a shared empty one, or the
+next call that returns it fails.
 
 ## Registering the method
 
-`addRpcMethod` takes a factory, called once per realm — the main thread and each
-worker construct a separate instance:
+`addRpcMethod` takes a factory, called once on the main thread and once in each
+worker:
 
 <!-- include: example-plugins/score-example/src/ScoreRPC/index.ts -->
 
@@ -198,8 +186,7 @@ export default function ScoreRPCF(pluginManager: PluginManager) {
 }
 ```
 
-Call that from your plugin's `install()`, alongside whatever else the plugin
-registers:
+Call that from your plugin's `install()`:
 
 <!-- include: example-plugins/score-example/src/index.ts -->
 
@@ -225,101 +212,66 @@ export default class ScoreExamplePlugin extends Plugin {
 
 ## Calling from the main thread
 
-`getRpcSessionId(self)` is the sticky session id and
-`getSession(self).rpcManager` dispatches. `call` injects `sessionId` from its
-first parameter.
-
-Two fields work that way, and neither belongs in a registry entry: `sessionId`
-(`RpcSession`) and the `signal`/`statusCallback` pair (`RpcHandles`). They are
-properties of the _call_, so every method accepts them and no entry gets to
-require or refuse one. `EntriesDeclaringCallLevelFields` in `RpcRegistry.ts`
-fails compilation, naming the entry, if one declares either.
-
-A per-region display does not `await` the call itself. `fetchEachRegion` owns
-cancellation and staleness, so `LinearScoreDisplay` hands it the call and a
-place to put each result:
-
-<!-- include: example-plugins/score-example/src/LinearScoreDisplay/model.ts#fetchNeeded -->
+A one-off call, such as from a dialog a display opens, where `model` is the
+display:
 
 ```ts
-// called by the fetch autorun for the regions that need loading;
-// fetchEachRegion handles cancellation and staleness
-fetchNeeded(needed: { region: Region; displayedRegionIndex: number }[]) {
-  // no `if (!adapterConfig)` guard: the `adapter` slot is a union of the
-  // registered adapter schemas, all of which are creatable from an empty
-  // snapshot, so MST always materializes an object there and the guard
-  // could never fire
-  const { adapterConfig } = self
-  return fetchEachRegion(self, needed, {
-    // `ctx.callRpc`, never `rpcManager.call`: the context injects this
-    // fetch's signal and its status callback, and forgetting either
-    // is silent — no cancellation for this display, or no progress. The
-    // callback here is this region's own slot in the fan-out, so the N
-    // parallel calls aggregate into one bar instead of overwriting each
-    // other
-    call: (region, ctx) =>
-      ctx.callRpc('GetScoreData', {
-        adapterConfig,
-        region,
-        ...self.rpcProps(),
-      }),
-    // what a region stores; the foundation commits it with the region's
-    // span and fetch inputs as one record
-    onResult: (_idx, result) => result,
-  })
-},
+import { getConf } from '@jbrowse/core/configuration'
+import { getContainingTrack, getSession } from '@jbrowse/core/util'
+import { getRpcSessionId } from '@jbrowse/core/util/tracks'
+
+const { rpcManager } = getSession(model)
+const scores = await rpcManager.call(getRpcSessionId(model), 'GetScoreData', {
+  adapterConfig: getConf(getContainingTrack(model), 'adapter'),
+  region,
+  scoreColumn: 'score',
+  signal,
+  statusCallback,
+})
 ```
 
-See [](/docs/developer_guides/data_fetching) for what `fetchEachRegion` does
-with that, and [](/docs/developer_guides/plotting_features) for the rest of the
-model. A one-off call (a dialog, a widget) needs none of it and can
-`await rpcManager.call(...)` directly.
+Every method accepts `signal` and `statusCallback`, so leave those and
+`sessionId` out of your method's registry entry.
+
+A display fetching by region hands its call to `fetchEachRegion`, which handles
+cancellation and progress.
+[](/docs/developer_guides/data_fetching#implementing-fetchneeded) shows it.
 
 ## What can cross the worker boundary
 
-The worker boundary uses the [Structured Clone Algorithm][sca]. Safe types:
+Arguments and results are copied with the [Structured Clone Algorithm][sca]:
 
-- Primitives: `string`, `number`, `boolean`, `null`, `undefined`
-- `ArrayBuffer`, typed arrays (`Uint8Array`, `Float32Array`, …) - use the
-  `rpcResult` transfer list to avoid copying
+- `string`, `number`, `boolean`, `null`, `undefined`
+- `ArrayBuffer` and typed arrays
 - `File`, `Blob`
-- Plain objects and arrays (recursively)
+- plain objects and arrays of these
 - `Map`, `Set`, `Date`, `RegExp`
 
-**Not safe**, filtered out automatically:
+These do not cross:
 
-- Functions and callbacks - use the `statusCallback` mechanism below
-- MST model nodes or observables
-- Circular references
+- functions, except `statusCallback`
+- MST model nodes and observables; send `getSnapshot(node)`
 
 ### Status callbacks
 
-The RPC layer intercepts `statusCallback` props and channels them back to the
-main thread, which is the one exception to "no functions cross the boundary" —
-the function never actually goes; a side-channel does. The main-thread half is
-the `statusCallback` in the call above, which a display reads off its
-`FetchContext`. In a per-region fan-out that context is the region's own, so its
-callback is that region's slot in the loading UI and the N of them aggregate
-into one bar.
-
-In the worker it arrives deserialized and is called normally. Hand it down to
-whatever does the slow work so the message tracks the download — `GetScoreData`
-above passes it into `getFeaturesArray`.
+`statusCallback` stays on the main thread. The worker gets a function that
+reports back to it. Pass it down to whatever does the slow work, as
+`GetScoreData` passes it to `getFeaturesArray`, so the message follows the
+download.
 
 ## Type-registering your method
 
-The `declare module '@jbrowse/core/rpc/RpcRegistry'` block at the top of
-`GetScoreData` above types `rpcManager.call` at every call site, and
-`ctx.callRpc` with it, which forwards the same registry lookup, so a fetch gets
-per-method arg inference and a typed return without naming the session id.
-Without the registration both overloads fall back to `any`, so a misspelled arg
-or a wrong assumption about the return type compiles. It goes in the file that
-defines the method, so the two change together.
+The `declare module '@jbrowse/core/rpc/RpcRegistry'` block in `GetScoreData`
+types every call to the method, through `rpcManager.call` and `ctx.callRpc`.
+Without it the arguments and return are `any`, and a misspelled argument
+compiles.
 
 ## Worker count and configuration
 
-`workerCount` defaults to `0`, which means "decide from hardware":
-`clamp(hardwareConcurrency - 1, 1, 5)`. Set it to pin a count instead:
+By default the pool leaves one core for the UI and stops at five workers:
+`clamp(hardwareConcurrency - 1, 1, 5)`. Set
+[`workerCount`](/docs/config/rpcoptions#slot-workercount) to fix a number, where
+`0` means the default:
 
 ```json
 {
@@ -331,9 +283,6 @@ defines the method, so the two change together.
   }
 }
 ```
-
-(Older sessions stored `workerCount` under a per-driver `drivers` map; that
-shape is still read and hoisted to the flat slot on load.)
 
 ## See also
 
