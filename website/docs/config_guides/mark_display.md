@@ -630,7 +630,9 @@ a mark draws them, each step reading what the last wrote. The display, its
 5. the mark's `filter`, then its `encoding`
 
 A mark's `filter` can therefore test a field a step wrote, as
-`"filter": [{ "field": "count", "gte": 5 }]` does behind an `aggregate`.
+`"filter": [{ "field": "count", "gte": 5 }]` does behind an `aggregate`. **Save
+track data...** in the track menu writes the features a bin or a depth was made
+from, so it ignores a filter behind an `aggregate` or a `coverage`.
 
 | Step        | What it does                                                                                                                                                                                    |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
