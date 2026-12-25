@@ -5,179 +5,156 @@ description:
 guide_category: Sequence tools
 ---
 
-The `blat` plugin adds two **Tools** menu items that find where a sequence is in
-the genome, **BLAT search** and **In-silico PCR**. Both query UCSC-style
-sequence-search servers and turn the hits into a track built on the fly, with
-every hit listed so you can go to the one you want.
+**BLAT search** and **In-silico PCR**, in the **Tools** menu, find where a
+sequence is in the genome. Both query UCSC's servers and add the hits as a
+track, with a list of every hit to go to the one you want. The two items come
+from the `blat` plugin.
 
 ## Hosted genomes and setup
 
-BLAT search and In-silico PCR come pre-installed on the hosted genomes, with
-nothing to set up:
+The two items are already there, with no UCSC account needed, on:
 
 - **JBrowse Web:** every genome on
   [genomes.jbrowse.org](https://genomes.jbrowse.org)
 - **JBrowse Desktop:** every genome opened from **Browse hosted genomes** on the
-  start screen, which are the same configs
+  start screen
 
-There, a search goes to UCSC's own BLAT and In-silico PCR servers, through a
-[shared jbrowse.org server](#the-shared-server) that needs no UCSC account.
+For a genome opened from your own files or config, set them up once:
 
-JBrowse Web and JBrowse Desktop leave the plugin out of their bundles, so a
-genome opened from your own files or config gets the two items once:
+1. List the plugin in the config:
 
-- **The plugin:** the config's `plugins` lists it.
+   ```json
+   {
+     "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
+     "plugins": [
+       {
+         "name": "Blat",
+         "url": "https://jbrowse.org/plugins/jbrowse-plugin-blat/latest/dist/jbrowse-plugin-blat.umd.production.min.js"
+       }
+     ]
+   }
+   ```
 
-  ```json
-  {
-    "$schema": "https://jbrowse.org/jb2/schema/v5/config.json",
-    "plugins": [
-      {
-        "name": "Blat",
-        "url": "https://jbrowse.org/plugins/jbrowse-plugin-blat/latest/dist/jbrowse-plugin-blat.umd.production.min.js"
-      }
-    ]
-  }
-  ```
-
-- **The database:** UCSC searches only the assemblies it hosts, so the assembly
-  has to be one of them, under its UCSC name or with the
-  [database set](#which-database-gets-searched).
-- **A server of your own:** a genome UCSC does not host needs a UCSC Genome
-  Browser mirror that has it, entered in the dialog's server field. The browser
-  calls that server directly, so it has to send CORS headers or share your
-  JBrowse's origin.
+2. Check that UCSC hosts the assembly. Use its UCSC name, or
+   [set the database](#which-database-gets-searched).
+3. For a genome UCSC does not host, run a UCSC Genome Browser mirror that has
+   it, and enter that in the dialog's server field. The browser calls the server
+   directly, so it has to send CORS headers or share your JBrowse's origin.
 
 ## BLAT search
 
 Choose **Tools → BLAT search...**, paste a DNA sequence or FASTA, pick the
 assembly, and submit.
 
-The search adds a new track named after the query, holding the hits, and a
-**Search results** panel listing them, ranked by UCSC's `pslScore`. Each
-location is a link that takes the view there, labelled with the percent identity
-and the fraction of the query the hit covers.
-
-The view stays where it was, and you choose the hit; the top-scoring one is not
-always the right one.
-
-The track is an alignments track, so each hit is drawn the way a read is:
-
-- **Blocks:** aligned runs, with a gap in the reference as a deletion, a gap in
-  the query as an insertion, and the unaligned ends of the query as soft clips.
-- **Mismatches:** the hit holds the sequence you submitted, and the pileup marks
-  every base that disagrees with the reference, so a hit that is your sequence
-  can be told from one that only scores well.
-- **Introns:** a transcript's hit draws its introns as thin lines, the way a
-  spliced RNA-seq read does. A hit counts as spliced when at least half of its
-  long reference gaps sit on splice sites (GT…AG, or CT…AC on the other strand);
-  every other gap draws as a deletion.
-- **Secondary hits:** BLAT returns every placement of a query. The best-scoring
-  one is primary and the rest are secondary, so competing mappings of one
-  sequence stay off the best hit's row.
-
 <Figure src="/img/desktop-blat-steps.png" caption="A BLAT search on hg19: the dialog with a stretch of HBG2 pasted (1), and its hits on HBG2 and on the paralog HBG1, whose ticks mark the bases that differ."/>
+
+A results panel in the side drawer lists the hits, ranked by UCSC's `pslScore`,
+with the percent identity and the fraction of the query each covers. The view
+stays where it was until you click one, since the top-scoring hit is not always
+the right one.
+
+The hits also draw as an alignments track named after the query, each the way a
+read is:
+
+- **Mismatches** mark every base that disagrees with the reference, which tells
+  a hit that is your sequence from one that only scores well.
+- **Gaps:** a gap in the reference is a deletion, a gap in the query an
+  insertion, and the unaligned ends of the query are soft clips.
+- **Introns** draw as thin lines, as in a spliced RNA-seq read. A hit counts as
+  spliced when at least half of its long reference gaps sit on splice sites
+  (GT…AG, or CT…AC on the other strand). Every other gap draws as a deletion.
+- **Secondary hits:** the best-scoring placement of a query is primary and the
+  others secondary, so they stay off the best hit's row.
 
 Pasting FASTA searches each record separately:
 
 - **Limits:** up to 25 records, 25 kb in any one record and 50 kb across the
   submission.
-- **Names:** each record keeps its name, so hits from different queries stay
-  attributable in the track. The server names a bare sequence with no header
-  `YourSeq`.
-- **Results:** the **Search results** panel lists the hits under the record they
-  came from, in the order the records were pasted, and names any record with no
-  hits.
+- **Names:** each hit has the name of the record it came from, or `YourSeq` for
+  a sequence with no header.
+- **Results:** the results panel lists the hits under each record, and says
+  which records had none.
 
 ### Starting from a read or a selection
 
-The dialog also opens filled in from what is on screen, on the assembly of the
-view it was opened from. The search runs when you press Submit.
+The dialog can open already filled in. The search runs when you press Submit.
 
-- Right-click a read in an alignments track and open **Launch**. **BLAT read**
-  searches the read's whole sequence, and **BLAT soft-clipped bases** searches
-  each clipped end of 20 bases or more as its own record, named
-  `<read>_left_clip` and `<read>_right_clip` for the side of the pileup it is
-  drawn on. A clip that maps elsewhere marks a breakpoint, a chimeric read or an
-  insertion of sequence from another locus.
-- Drag a selection across the ruler and choose **Launch → BLAT selection** to
-  search the selected reference bases, which finds the region's paralogs and
-  duplicated copies. A selection spanning several displayed regions is sent as
-  one record per region.
+- **From a read:** right-click it in an alignments track and choose **Launch →
+  BLAT read** for its whole sequence.
+- **From a read's clipped ends:** **Launch → BLAT soft-clipped bases** searches
+  each clipped end of 20 bases or more as a separate record, named
+  `<read>_left_clip` or `<read>_right_clip` for its side in the pileup. A clip
+  that maps elsewhere marks a breakpoint, a chimeric read or an insertion of
+  sequence from another locus.
+- **From the reference:** drag across the ruler and choose **Launch → BLAT
+  selection**, which finds the region's paralogs and duplicated copies. A
+  selection over several displayed regions is one record per region.
 
-An item stays disabled, with the reason in its tooltip, when the sequence is
-over the limits above.
+An item is disabled, with the reason in its tooltip, when the sequence is over
+the limits above.
 
 ### Which database gets searched
 
-The assembly picker drives the UCSC database, resolved in this order:
+The dialog picks the UCSC database from the assembly you choose, in this order:
 
-- the db stamped on the assembly's `sequence.metadata.blatDb`, when there is one
-- a small alias map for the common names that are not literal UCSC db ids
-  (`GRCh38` to `hg38`, `T2T-CHM13v2.0` to `hs1`, and similar)
-- the assembly name as typed
+1. the `sequence.metadata.blatDb` in the assembly's config, when there is one
+2. the UCSC name for a common alias, such as `hg38` for `GRCh38` or `hs1` for
+   `T2T-CHM13v2.0`
+3. the assembly's name as it is
 
-**Show advanced settings** exposes the resolved db so you can override it,
-including with a GenArk accession such as `GCF_000001405.40`.
+**Show advanced settings** has the result, and you can type over it, including
+with a GenArk accession such as `GCF_000001405.40`.
 
-A genome you opened from your own files is usually not on UCSC, and the dialog
-warns before you submit. If UCSC does have a database for it, set that database
-under advanced settings. [](/docs/user_guides/sequence_search) scans the
-reference for an exact pattern without involving UCSC.
+A genome opened from your own files is usually not on UCSC, and the dialog warns
+before you submit. If UCSC has a database for it, set it under advanced
+settings. To scan for an exact pattern without UCSC, use
+[](/docs/user_guides/sequence_search).
 
 ### The shared server
 
-UCSC answers programmatic BLAT only with an apiKey, and only one query at a time
-per key. Both dialogs send their query to a jbrowse.org server that holds a key,
-so a search needs no account, and every user of that server shares its budget:
+UCSC takes BLAT queries from programs only with an apiKey, one at a time per
+key. Both dialogs send theirs to a jbrowse.org server that holds a key, which
+everyone using it shares:
 
-- **Queue:** a search made while another holds the slot waits its turn, with a
-  line in the dialog saying how long.
-- **Quota:** each network gets a share of the budget per hour and per day, and
-  for a search past it the dialog says when the share renews.
-- **Your own server:** **Show advanced settings** has the server field, for
-  pointing the dialogs at a mirror or a proxy of your own. The jbrowse.org one
-  is
-  [a small AWS Lambda](https://github.com/GMOD/jbrowse-components/tree/main/products/aws/blat-proxy)
-  that a site with its own UCSC apiKey can deploy, to stop sharing the budget.
+- **Queue:** a search made while another runs waits its turn, and the dialog
+  says how long.
+- **Quota:** each network gets a share per hour and per day. Past it, the dialog
+  says when the share renews.
+- **Your own server:** the server field in **Show advanced settings** takes a
+  mirror or a proxy. A site with its own UCSC apiKey can deploy
+  [the jbrowse.org one](https://github.com/GMOD/jbrowse-components/tree/main/products/aws/blat-proxy),
+  a small AWS Lambda.
 
 ## In-silico PCR
 
-Choose **Tools → In-silico PCR...** to find where a primer pair amplifies. Enter
-a forward and reverse primer and an optional maximum product size. This uses
-UCSC's `hgPcr` service, through the same shared server, and picks the database
-the same way as BLAT search.
-
-Predicted amplicons are added as a track, with the same **Search results** panel
-listing every product with its size and primer pair. As with BLAT, clicking a
-product takes the view to it.
-
-Each product is drawn as a read pair with view-as-pairs on: the two primers'
-footprints point at each other whichever strand the product is reported on, and
-the line between them is the unsequenced interior.
-
-The primers appear as the reads' bases, so a base where a primer disagrees with
-the template is drawn as a mismatch. UCSC's matching rules:
-
-- **3' end:** the last 15 bases of each primer must match exactly, or UCSC
-  reports no product.
-- **Reverse primer's 5' tail:** passes with at least two matches per mismatch,
-  so a 20-mer sitting over a SNP still amplifies but one with two mismatches in
-  its first five bases does not.
-- **Forward primer's 5' tail:** not checked.
-
-The results panel counts the products, lists each size to compare against a gel
-(where products of similar size will not resolve), and says when more than one
-product exists.
+Choose **Tools → In-silico PCR...** and enter a forward and a reverse primer to
+find where the pair amplifies. The maximum product size is 4,000 bp unless you
+change it. The search uses UCSC's `hgPcr` through the same shared server, and
+picks the database the same way as BLAT search.
 
 <Figure src="/img/desktop-ispcr.png" caption="The In-silico PCR dialog on hg19."/>
 
+The results panel lists every product with its size, to compare against a gel,
+where products of similar size will not resolve. It says when there is more than
+one. Click a product to go to it.
+
+Each product draws as a read pair. The two primers point at each other,
+whichever strand the product is on, and the line between them is the unsequenced
+interior. A base where a primer disagrees with the template is a mismatch.
+
 <Figure src="/img/desktop-ispcr-results.png" caption="A primer pair for TP53 exon 8 drawn as a read pair, facing inward across the product. The tick is a base that does not match the template."/>
+
+UCSC reports a product by these rules:
+
+- **3' end:** the last 15 bases of each primer must match exactly.
+- **Reverse primer's 5' tail:** needs at least two matches per mismatch. A
+  20-mer over one SNP still amplifies, and one with two mismatches in its first
+  five bases does not.
+- **Forward primer's 5' tail:** not checked.
 
 ## Notes
 
-Result tracks store their features inline in the session, so they are kept as
-long as the session is and saved with it. Each search adds another track; delete
+Results are saved with the session. Each search adds another track, so delete
 the ones you are done with from the track selector.
 
 ## See also
