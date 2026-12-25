@@ -755,7 +755,7 @@ test('the anchor lane rows.spans fixes ends its line at its span, as a mate lane
       rows: {
         spans: { volvox: 'ctgA:1-20000', volvox_ins: 'ctgA:1-30000' },
       },
-    } as (typeof ALL_VS_ALL)['display'],
+    },
   })
   const ends = Object.fromEntries(
     t.segments.lane.map((l, i) => [
