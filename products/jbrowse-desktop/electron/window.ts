@@ -123,12 +123,18 @@ export function createAuthWindow(params: {
   data: { redirect_uri: string }
   url: string
 }) {
+  const { protocol } = new URL(params.url)
+  if (protocol !== 'http:' && protocol !== 'https:') {
+    throw new Error(
+      `Refusing to open a non-web login url for internet account ${params.internetAccountId}`,
+    )
+  }
   const win = new BrowserWindow({
     width: 1000,
     height: 600,
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false,
+      nodeIntegration: false,
+      contextIsolation: true,
     },
   })
 

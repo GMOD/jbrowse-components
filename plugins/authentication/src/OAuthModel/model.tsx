@@ -324,6 +324,16 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
           const params = new URLSearchParams(Object.entries(data))
 
           const url = new URL(self.authEndpoint)
+          // the login window opens whatever the config's endpoint names
+          if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+            this.deleteMessageChannel()
+            reject(
+              new Error(
+                `Internet account ${self.internetAccountId} has no http(s) authEndpoint configured`,
+              ),
+            )
+            return
+          }
           url.search = params.toString()
 
           const eventName = `JBrowseAuthWindow-${self.internetAccountId}`

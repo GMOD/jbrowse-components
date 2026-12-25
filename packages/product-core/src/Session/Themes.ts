@@ -4,6 +4,8 @@ import { localStorageGetItem, localStorageSetItem } from '@jbrowse/core/util'
 import { addDisposer, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
+import { stylingOnly } from './configTheme.ts'
+
 import type { BaseSession } from './BaseSession.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { IAnyStateTreeNode, Instance } from '@jbrowse/mobx-state-tree'
@@ -26,8 +28,16 @@ export function ThemeManagerSessionMixin(_pluginManager: PluginManager) {
        */
       allThemes(): ThemeMap {
         const self = s as typeof s & BaseSession
-        const extraThemes = getConf(self.jbrowse, 'extraThemes')
-        return { ...defaultThemes, ...extraThemes }
+        const extraThemes: ThemeMap = getConf(self.jbrowse, 'extraThemes')
+        return {
+          ...defaultThemes,
+          ...Object.fromEntries(
+            Object.entries(extraThemes).map(([name, theme]) => [
+              name,
+              stylingOnly(theme, `extraThemes.${name}`),
+            ]),
+          ),
+        }
       },
       /**
        * #getter
@@ -42,7 +52,7 @@ export function ThemeManagerSessionMixin(_pluginManager: PluginManager) {
        */
       get theme() {
         const self = s as typeof s & BaseSession
-        const configTheme = getConf(self.jbrowse, 'theme')
+        const configTheme = stylingOnly(getConf(self.jbrowse, 'theme'), 'theme')
         const all = this.allThemes()
         return createJBrowseTheme(configTheme, all, this.themeName)
       },
