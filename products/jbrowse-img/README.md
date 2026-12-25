@@ -1556,7 +1556,7 @@ Options:
   --showGridlines   Show genomic coordinate gridlines in the output [default: false]
   --trackLabels     Track label position: offset, overlapping, left, or hidden
   --refseq          Show the reference sequence track [default: false]
-  --sites           The records to render, one image each: a VCF (plain or bgzipped), or a BEDPE (.bedpe or .bedpe.gz) for anything a VCF cannot express (a LINX TSV reshaped by awk)
+  --sites           The records to render, one image each: a VCF (plain or bgzipped), a BCF, or a BEDPE (.bedpe or .bedpe.gz) for anything a VCF cannot express (a LINX TSV reshaped by awk)
   --outDir          Directory to write the images to [default: jb2export-batch]
   --flank           bp of context around each locus [default: 50 for a variant whose alleles are under 50 bp, 500 otherwise]
   --limit           Render only the first N rows

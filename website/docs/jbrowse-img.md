@@ -8,82 +8,66 @@ description:
 <!-- DO NOT EDIT: generated from products/jbrowse-img/README.md;
 edit the README, then run `pnpm autogen` -->
 
-Static exports of JBrowse 2 rendering.
-
-## Prerequisites
-
-The tool renders from local or remote files and needs no JBrowse 2 installation.
-Requirements:
-
-- NodeJS v23+
+Draws a JBrowse view to SVG, PNG or PDF from the command line. It needs no
+browser and no JBrowse installation.
 
 ## Setup
-
-Install the `@jbrowse/img` package from npm; with a typical Node setup this puts
-a `jb2export` command on your PATH.
 
 ```bash
 npm install -g @jbrowse/img@next
 ```
 
-If you are a developer and want to modify the code, see the
-[source on GitHub](https://github.com/GMOD/jbrowse-components/tree/main/products/jbrowse-img)
+- That puts the `jb2export` command on your PATH.
+- It runs on Node.js 22.15 or later (23.5 or later on the 23 line).
+- PNG and PDF output also needs `rsvg-convert`: `sudo apt install librsvg2-bin`,
+  or `brew install librsvg`.
 
 ## Quickstart
 
-A multi-track human (hg19) view at the IFFO2 / ALDH4A1 locus (NCBI RefSeq genes,
-ClinGen gene–disease mapping, phyloP conservation, and SKBR3 nanopore reads),
-rendered straight from public files in a single command. Each file is typed by
-its name, and the genome's `aliases:` file reconciles the `1` / `chr1` /
-`NC_000001.10` refname styles across the files:
+One gene in a [hosted genome](#hosted-assemblies-genomesjbrowseorg), with
+nothing to download first:
 
-<Figure src="/img/jbrowse-img/1.png" caption="A multi-track hg19 view: NCBI RefSeq genes, ClinGen gene-disease mapping, phyloP conservation, and SKBR3 nanopore reads" />
-
-<!-- jb2export: 1 -->
+<!-- jb2export: gene_name_search -->
 
 ```bash
-jb2export https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz aliases:https://jbrowse.org/genomes/hg19/hg19_aliases.txt https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz '{"filter":["geneLike"]}' \
-  --bigbed https://jbrowse.org/genomes/hg19/clinGen/clinGenGeneDisease.bb \
-  --bigwig https://hgdownload.soe.ucsc.edu/goldenpath/hg19/phyloP100way/hg19.100way.phyloP100way.bw \
-  --cram https://s3.amazonaws.com/jbrowse.org/genomes/hg19/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.cram junctions.show=false \
-  --loc 1:19,190,000-19,240,000 --width 1200 --out 1.png
+jb2export --genome hg19 --track ncbiRefSeqCurated --loc BRCA1 --width 1200 \
+  --out gene_name_search.png
 ```
 
-The `'{"filter":["geneLike"]}'` after the GFF is a raw-JSON per-track override
-(any display setting can be set this way). NCBI RefSeq GFFs have non-gene
-support features (`region`, `match`, `biological_region`) that would otherwise
-render as unnamed rows above the genes; the `filter`'s `geneLike` entry keeps
-the track to gene/transcript features.
+<Figure src="/img/jbrowse-img/gene_name_search.png" caption="The BRCA1 gene, reached by typing its name" />
 
-## Basic usage
-
-### Local files
-
-The tool runs on local files as a plain node script with no browser, and creates
-the SVG with React SSR
+Your own files, each with its index beside it:
 
 ```bash
-## generate an indexed fasta e.g. fai file
 samtools faidx yourfile.fa
-
-## generate an indexed BAM
 samtools index yourfile.bam
-
-
-## render them: the FASTA is the genome, the BAM a track
 jb2export yourfile.fa yourfile.bam --loc chr1:1,000,000-1,001,000 --out file.svg
 ```
 
-- A FASTA, 2bit or `.chrom.sizes` is the genome, and any other file is a track,
-  typed by its name. A typed flag such as `--fasta`, `--bam` or `--bigwig` sets
-  the type of a file with an unrecognized name; `jb2export --help` lists them.
-- With no `--out`, the SVG goes to stdout.
+- A FASTA, 2bit or `.chrom.sizes` is the genome. Any other file is a track,
+  typed by its name, and tracks draw in the order you write them.
+- Options after a track change it, as in `yourfile.bam color:strand height:400`:
+  [Track modifiers](#track-modifiers).
+- `--out` ends in `.svg`, `.png` or `.pdf`, and `--width` sets the width in
+  pixels: [Output formats](#output-formats).
+- `jb2export list hg38 clinvar` prints the tracks of a hosted genome that match
+  a word.
 
-### Remote files
+The rest of this page is for looking things up: a [gallery](#track-gallery) of
+each track type with its command, [comparative views](#comparative-views),
+[every modifier](#track-modifiers) and [every flag](#parameters).
 
-An example with remote files, human hg19 and several tracks. The genome's
-`aliases:` file reconciles refname differences, e.g. the fasta contains 1 for
-chr1, the bigbed contains chr1 and the gff contains NC_000001.10
+## Where the data comes from
+
+### Local and remote files
+
+Local paths and URLs work the same way. A typed flag such as `--fasta`, `--bam`
+or `--bigwig` sets the type of a file with an unrecognized name;
+`jb2export --help` lists them.
+
+The files below name chromosome 1 three ways: `1` in the FASTA, `chr1` in the
+BigBed and `NC_000001.10` in the GFF. The genome's `aliases:` file matches them
+up:
 
 <!-- jb2export: remote_files -->
 
@@ -96,12 +80,10 @@ jb2export https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz aliases:https://jbro
 
 ### Hosted assemblies (genomes.jbrowse.org)
 
-`--genome <name>` pulls a whole assembly config from
-[genomes.jbrowse.org](https://genomes.jbrowse.org), supplying the sequence,
-cytobands (shown in the overview ideogram), and refName aliasing in place of a
-genome file with its `aliases:` and `cytobands:`. `<name>` is either a UCSC
-database name (`hg19`, `hg38`, `mm10`, ...) or a GenArk accession
-(`GCA_...`/`GCF_...`):
+`--genome <name>` opens an assembly from
+[genomes.jbrowse.org](https://genomes.jbrowse.org) with its sequence, cytobands,
+refName aliases and tracks. `<name>` is a UCSC database name (`hg19`, `hg38`,
+`mm10`, ...) or a GenArk accession (`GCA_...`/`GCF_...`):
 
 ```bash
 ## refName aliasing comes from the hosted config: "1" resolves to chr1
@@ -111,9 +93,8 @@ jb2export --genome hg19 --loc 1:1,000,000-1,100,000 --out out.svg
 jb2export --genome GCA_964188535.1 --loc <contig>:1-100000 --out out.svg
 ```
 
-Every track in the hosted config can be shown by its trackId with `--track`,
-which is repeatable and accepts the same display modifiers as the track-type
-flags (see [Track modifiers](#track-modifiers)):
+`--track` shows one of its tracks. Repeat it for more, each with its own
+[modifiers](#track-modifiers):
 
 <!-- jb2export: hub_tracks -->
 
@@ -125,33 +106,14 @@ jb2export --genome hg19 --track hg19-ncbiRefSeqCurated \
 
 <Figure src="/img/jbrowse-img/hub_tracks.png" caption="NCBI RefSeq genes and ClinVar variants at the start of hg19 chromosome 1, both named by trackId from the hosted hg19 hub" />
 
-Hosted trackIds are all prefixed with the assembly name (`hg19-...`), so
-`--track` fills that in for you: `--track ncbiRefSeqCurated` resolves to
-`hg19-ncbiRefSeqCurated`. Matching is also case-insensitive and works on a
-track's display name, and a token that doesn't match anything errors with the
-closest trackIds:
-
-```console
-$ jb2export --genome hg19 --track clinvar ...
-Error: --track "clinvar" not found in the config. Did you mean: hg19-clinvarMain,
-hg19-clinvarCnv, hg19-dbSnp155ClinVar, ...?
-```
-
-Hosted configs also include a gene text-search index, so `--loc` accepts a
-**gene name** and jumps to it:
-
-<!-- jb2export: gene_name_search -->
-
-```bash
-jb2export --genome hg19 --track ncbiRefSeqCurated --loc BRCA1 --width 1200 \
-  --out gene_name_search.png
-```
-
-<Figure src="/img/jbrowse-img/gene_name_search.png" caption="The BRCA1 gene, reached by typing its name" />
-
-`--loc` still takes ordinary locstrings (`chr1:1-10000`,
-`1:1,000,000-1,100,000`, or `all`); a name that isn't a locstring is looked up
-in the index and the view jumps to the top hit.
+- `--track` takes a trackId, the id without its assembly prefix
+  (`ncbiRefSeqCurated` for `hg19-ncbiRefSeqCurated`) or the track's display
+  name, in any case. A name that matches nothing is an error listing the closest
+  trackIds.
+- `--loc` takes a gene name, looked up in the config's text index with the view
+  going to the top hit, an ordinary location (`chr1:1-10000`,
+  `1:1,000,000-1,100,000`) or `all`.
+- `--config` takes the URL of any other JBrowse `config.json` the same way.
 
 The `list` subcommand prints genome names and trackIds:
 
@@ -166,15 +128,10 @@ jb2export list hg19
 jb2export list hg19 refseq
 ```
 
-`--config` also accepts a URL, so you can point at any hosted JBrowse
-`config.json` the same way; relative data URIs inside it resolve against the
-config's location, exactly as they do in JBrowse web.
-
 ## Opening the same view in JBrowse Desktop
 
 [JBrowse Desktop](https://jbrowse.org/jb2/docs/quickstart_desktop/) takes these
-arguments too. Without `--out`, the command opens the view in a window to
-explore:
+arguments too, and opens the view in a window to explore:
 
 ```bash
 jbrowse-desktop yourfile.fa yourfile.bam --loc chr1:1,000,000-1,001,000
@@ -188,25 +145,22 @@ jbrowse-desktop --genome hg19 --track ncbiRefSeqCurated --loc BRCA1
 
 ## Output formats
 
-The output format is chosen by the extension of `--out`: `.svg`, `.png`, or
-`.pdf`. With no `--out`, SVG is written to stdout. PNG and PDF use
-`rsvg-convert`, so you will need to install it on your system, e.g. with
-`sudo apt install librsvg2-bin`.
+The extension of `--out` picks the format: `.svg`, `.png` or `.pdf`. With no
+`--out`, the SVG goes to stdout.
+
+- `--width 1200` sets the view's width in pixels (default 1500).
+- `--pageWidth 183mm`, or `7in`, sizes the whole figure for a journal page
+  instead: the text and tracks are laid out for that width, and a PNG is written
+  at 300 dpi. `--textSize` sets its track labels in points (default 7). Both
+  work on linear, synteny and breakpoint views.
+- The pileup, coverage and Hi-C layers are images inside the SVG, to keep files
+  small. `--noRasterize` writes them as vectors, which are larger and fully
+  editable.
 
 ```bash
-## SVG (vector)
-jb2export --fasta yourfile.fa --bam yourfile.bam --loc chr1:1,000,000-1,001,000 --out file.svg
-
-## PNG
-jb2export --fasta yourfile.fa --bam yourfile.bam --loc chr1:1,000,000-1,001,000 --out file.png
-
-## PDF
-jb2export --fasta yourfile.fa --bam yourfile.bam --loc chr1:1,000,000-1,001,000 --out file.pdf
+jb2export yourfile.fa yourfile.bam --loc chr1:1,000,000-1,001,000 \
+  --pageWidth 183mm --out figure.pdf
 ```
-
-By default the pileup, coverage, and hic layers are rasterized into the SVG to
-keep file sizes down. Pass `--noRasterize` to render everything as SVG vectors
-instead (larger files, fully editable in vector tools).
 
 ### Converting SVG to PNG manually
 
@@ -233,14 +187,35 @@ convert -size 2048x out.svg out.png
 
 ## Track gallery
 
-The examples below are reproducible with the bundled volvox data (and a couple
-of public remote files); see [Track modifiers](#track-modifiers) for the full
-list of per-track options used here.
+Each command draws the image beside it. The other files are public URLs, but the
+`data/` paths are in
+[this package's source](https://github.com/GMOD/jbrowse-components/tree/main/products/jbrowse-img),
+so run those from a checkout of it. [Track modifiers](#track-modifiers) lists
+the per-track options.
+
+### Several tracks from public files
+
+NCBI RefSeq genes, ClinGen gene-disease mapping, phyloP conservation and SKBR3
+nanopore reads at the IFFO2 / ALDH4A1 locus in hg19. The `geneLike` filter
+leaves out the RefSeq GFF's records that are not genes (`region`, `match`,
+`biological_region`), which would draw as unnamed rows above the genes:
+
+<Figure src="/img/jbrowse-img/1.png" caption="A multi-track hg19 view: NCBI RefSeq genes, ClinGen gene-disease mapping, phyloP conservation, and SKBR3 nanopore reads" />
+
+<!-- jb2export: 1 -->
+
+```bash
+jb2export https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz aliases:https://jbrowse.org/genomes/hg19/hg19_aliases.txt https://s3.amazonaws.com/jbrowse.org/genomes/hg19/ncbi_refseq/GRCh37_latest_genomic.sort.gff.gz '{"filter":["geneLike"]}' \
+  --bigbed https://jbrowse.org/genomes/hg19/clinGen/clinGenGeneDisease.bb \
+  --bigwig https://hgdownload.soe.ucsc.edu/goldenpath/hg19/phyloP100way/hg19.100way.phyloP100way.bw \
+  --cram https://s3.amazonaws.com/jbrowse.org/genomes/hg19/reads_lr_skbr3.fa_ngmlr-0.2.3_mapped.cram junctions.show=false \
+  --loc 1:19,190,000-19,240,000 --width 1200 --out 1.png
+```
 
 ### Alignments tracks
 
 A `--bam`/`--cram` track renders a coverage histogram over a read pileup, with
-mismatches highlighted. Reproducible with the bundled volvox alignments:
+mismatches highlighted:
 
 <!-- jb2export: alignments_pileup -->
 
@@ -251,11 +226,9 @@ jb2export --fasta data/volvox/volvox.fa --bam data/volvox/volvox-sorted.bam \
 
 <Figure src="/img/jbrowse-img/alignments_pileup.png" caption="A coverage histogram over a read pileup, with mismatches highlighted" />
 
-Track modifiers color, sort, and group the reads. `sort:base` orders the pileup
-by the base each read has at the center position. Here it sorts HG008-T PacBio
-HiFi reads over the `CUZD1` gene, so every read with a ~1.8 kb somatic deletion
-falls into one contiguous band and the heterozygous deletion (and its coverage
-dip) is visible in the pileup:
+`sort:base` orders the pileup by the base each read has at the center position.
+Here it puts every HG008-T PacBio HiFi read with a ~1.8 kb somatic deletion in
+_CUZD1_ into one band, under the coverage dip:
 
 <!-- jb2export: alignments_readgroup -->
 
@@ -268,10 +241,9 @@ jb2export --genome hg38 --track hg38-ncbiRefSeqCurated height:55 \
 
 <Figure src="/img/jbrowse-img/alignments_readgroup.png" caption="PacBio HiFi reads over CUZD1, sorted by the base at the center position" />
 
-`facet=tags.HP` splits the pileup into one stacked sub-track per haplotype. This
-HG002 ultralong-ONT example (hg19, streamed from the GIAB FTP) groups and colors
-by the `HP` tag: the heterozygous deletion shows in one haplotype and not the
-other:
+`facet=tags.HP` splits the pileup into one section per haplotype. In these HG002
+ultralong nanopore reads (hg19), grouped and colored by the `HP` tag, the
+heterozygous deletion is in one haplotype and not the other:
 
 <!-- jb2export: alignments_haplotype -->
 
@@ -283,13 +255,11 @@ jb2export --fasta https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz \
 
 <Figure src="/img/jbrowse-img/alignments_haplotype.png" caption="Reads grouped and colored by the HP tag" />
 
-`baseColor:methylation` paints per-base CpG methylation calls from a
-modified-base (`MM`/`ML`) BAM/CRAM: methylated cytosines red, unmethylated blue.
-This COLO829 nanopore CRAM (hg38, streamed from the ONT open-data S3) with the
-UCSC CpG-island BED on top shows methylated flanks and unmethylated island
-cores, read against the annotated island boundaries. `legend.show=true` draws
-the color key. The app leaves the legend off because a reader can open the track
-menu, so add it to any export whose coloring is not the default.
+`baseColor:methylation` paints the per-base CpG methylation calls of a BAM or
+CRAM with `MM`/`ML` tags, methylated cytosines red and unmethylated blue. In
+these COLO829 nanopore reads (hg38), the larger CpG island in the track above is
+unmethylated and the sequence around it is methylated. `legend.show=true` draws
+the color key, which is off by default.
 
 <!-- jb2export: methylation -->
 
@@ -301,15 +271,14 @@ jb2export https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz aliases:htt
 
 <Figure src="/img/jbrowse-img/methylation.png" caption="COLO829 nanopore reads colored by per-base CpG methylation over a CpG island" />
 
-`junctions:auto` overlays the aggregate arcs, one arc per splice junction, on
-the coverage band, sized by the number of reads spanning each junction.
-`coverage.height=` makes the coverage band tall so the arcs are legible, and
-`coverage.encoding.y.scale.type=log` puts every exon on the plot, because
-RNA-seq depth here spans three orders of magnitude, so on a linear axis the
-tallest exon is the only one with any height and the arcs sit over a flat line.
-This strand-specific paired-end RNA-seq (hg19, public) over `B2M` shows the long
-first intron as one big arc and the closely-spaced downstream exons as smaller
-arcs, with the spliced read pairs (green mate lines) below:
+A sashimi plot, here strand-specific paired-end RNA-seq over _B2M_ (hg19), takes
+three modifiers:
+
+- `junctions:auto` draws one arc per splice junction on the coverage band, sized
+  by the number of reads spanning it.
+- `coverage.height=` makes the band tall enough to read the arcs.
+- `coverage.encoding.y.scale.type=log` keeps low exons visible. Depth here spans
+  three orders of magnitude, so on a linear axis only the tallest exon shows.
 
 <!-- jb2export: rnaseq_junctions -->
 
@@ -321,20 +290,16 @@ jb2export --genome hg19 --track hg19-ncbiRefSeqCurated height:90 \
 
 <Figure src="/img/jbrowse-img/rnaseq_junctions.png" caption="RNA-seq sashimi plot over B2M: splice-junction arcs on the coverage band sized by junction read depth, over the spliced read pileup" />
 
-Three modifiers draw the ~1.2 kb chr1 inversion in the 1000 Genomes ONT sample
-HG00151 (long reads streamed from the 1000G-ONT S3):
+Three modifiers draw the ~1.2 kb chr1 inversion in the 1000 Genomes nanopore
+sample HG00151:
 
-- **`arcs:overlay` / `arcs:above` / `arcs:below`** draws the per-read arcs, one
-  for every split (supplementary) read, linking its two alignment segments and
-  colored by the junction's orientation. Here **green inversion-junction arcs**
-  join the two breakpoints, where a read's two halves map in opposite
-  orientations.
-- **`unit=chain`** chains each read's split segments onto one row, and each
-  segment is colored by its mapping strand, red forward and blue reverse. The
-  inversion shows in the pileup as a **middle segment the other color from its
-  flanks**, spanning breakpoint to breakpoint.
-- **`facet=split`** puts those reads in a separate labelled section above the
-  background pileup.
+- **`arcs:below`** (or `arcs:overlay`, `arcs:above`) draws one arc per split
+  read, joining its two alignment segments, colored by the junction's
+  orientation. Here blue and green arcs join the inversion's two breakpoints.
+- **`unit=chain`** puts each read's split segments on one row, colored by
+  mapping strand, red forward and blue reverse. The inversion is the middle
+  segment in the other color from its flanks.
+- **`facet=split`** puts those reads in a labelled section above the rest.
 
 <!-- jb2export: sv_read_arcs -->
 
@@ -349,29 +314,19 @@ jb2export --genome hg38 \
 ### Breakpoint split views
 
 The `breakpoint` subcommand stacks both sides of a junction and draws a curve
-for each read that has alignments in two panels. Everything above draws an SV in
-**reference** coordinates; the breakpoint view draws the two loci it joins.
+for each read that has alignments in two panels.
 
-**Repeating `--loc` stacks a panel; whitespace inside one `--loc` adds a window
-to that panel**, the meaning a space already has for a linear view. So the
-two-breakend case is two bare `--loc` flags with no shell quoting, and a quoted
-`--loc` is how a panel takes two windows.
+- Each `--loc` is a panel. A space inside one quoted `--loc` puts two windows in
+  that panel.
+- A grey connector, keyed "Split read (skips parts out of view)", joins two
+  segments of a read that has another segment between them, at a locus that is
+  not on screen. It means a panel is missing, so add that panel. COLO829's
+  der(3) joins three chromosomes, so the figure below needs the chr10 panel
+  between the other two.
 
-A connector joins the two segments of a read that are adjacent on screen, which
-need not be adjacent on the molecule: when the read has a supplementary
-alignment at a locus that is not on screen, the connector steps over it. Both a
-linear view and the breakpoint view draw that connector grey, keyed "Split read
-(skips parts out of view)". In the browser its hover names the skipped parts'
-loci and how the two ends relate. Such a connector means a panel is missing, so
-add that panel. COLO829's der(3) is a closed cycle over three chromosomes, so
-the junction below needs a chr10 panel between the two it appears to join, and
-with it no connector in the figure steps over a segment.
-
-**Render each sample separately, the matched normal beside the tumour.** A
-somatic call is the difference between the tumour and its matched normal, so a
-figure for one is two renders side by side, with the same `--loc` list and the
-same `--width` and one `--track` each. The connecting curves are drawn per
-track, so the tumour render has them and the normal render has none.
+For a somatic call, render the tumor and its matched normal separately, with the
+same `--loc` list and `--width` and one `--track` each. The curves are drawn per
+track, so the tumor render has them and the normal render has none.
 
 <!-- jb2export: sv_review_tumor -->
 
@@ -399,18 +354,16 @@ jb2export breakpoint --config https://jbrowse.org/demos/cancer_sv/config.json \
 
 <Figure src="/img/jbrowse-img/sv_review_normal.png" caption="The three der(3) loci in the matched normal, with no connecting curves in any panel" />
 
-The tumour and normal commands each take two modifiers:
+Both commands take two modifiers:
 
-- **`force:true`** overrides the byte gate, which the chr3 panel exceeds at 1.2
-  kb of 200x nanopore; without it that panel draws the gate's message instead of
+- **`force:true`** overrides the size limit, which 1.2 kb of 200x nanopore reads
+  exceeds. Without it the chr3 panel draws a "too large" message in place of
   reads.
-- **`featureHeight:super-compact`** draws each read 1 px tall, so six pileups
-  fit on one screen.
+- **`featureHeight:super-compact`** draws each read 1 px tall.
 
-**Render a reconstructed allele as its own assembly, in a third render.** Once
-the junctions have been resolved into a derivative contig, the three loci above
-form one axis, in order, so they need one panel instead of three. That contig is
-an assembly in the same config, so only the `--assembly` argument changes.
+Once the junctions have been resolved into a derivative contig, the three loci
+are in order on one axis. That contig is an assembly in the same config, so
+`--assembly` opens it in a linear view:
 
 <!-- jb2export: sv_review_derivative -->
 
@@ -423,17 +376,20 @@ jb2export --config https://jbrowse.org/demos/cancer_sv/config.json \
 
 <Figure src="/img/jbrowse-img/sv_review_derivative.png" caption="The COLO829 der(3) allele as one contig, with the reads realigned to it" />
 
-jb2export writes one image per command, so place the three beside each other in
-your docs.
+### A whole callset
 
-To render a whole callset, `jb2export batch` renders one image per record of a
-VCF or BEDPE, a linear view with the record's windows side by side, whatever
-contigs they are on. See the
-[SV callset review tutorial](https://jbrowse.org/jb2/docs/tutorials/sv_callset_review/),
-and `jb2export batch --help`.
+`jb2export batch` draws one image per record of a VCF or BEDPE, with the
+record's windows side by side:
 
-More alignment recipes (see [Track modifiers](#track-modifiers) for all
-options):
+```bash
+jb2export batch --sites calls.vcf.gz ref.fa tumor.bam --outDir figs --flank 1000
+```
+
+The
+[SV callset review tutorial](https://jbrowse.org/jb2/docs/tutorials/sv_callset_review/)
+uses it on a real callset, and `jb2export batch --help` lists its options.
+
+### More alignment recipes
 
 ```bash
 ## color by splice strand (XS tag), sort by haplotype (HP tag)
@@ -465,12 +421,9 @@ jb2export --fasta ref.fa --bam linked.bam unit=chain --loc chr1:1-50000
 
 ### BigWig / quantitative tracks
 
-`--loc all` shows the full assembly, and several bigwig plotting options help
-draw a bigwig genome-wide.
-
-The logscale, manual-minmax example below plots the SKBR3 breast-cancer cell
-line's read coverage genome-wide (hg19, public bigwig), where the amplifications
-and deletions of the cancer karyotype are visible:
+`--loc all` shows the whole genome. Here the read coverage of the SKBR3 breast
+cancer cell line (hg19), as points on a log axis with a fixed range, shows its
+amplifications and deletions:
 
 <!-- jb2export: skbr3_cov -->
 
@@ -495,12 +448,10 @@ jb2export --loc all \
 
 ### MultiWiggle (many BigWigs in one track)
 
-`--multiwig` aggregates many BigWig files into a single multi-row
-`MultiQuantitativeTrack`, where each subtrack shares one autoscale so the rows
-are directly comparable. Its argument is either a comma-separated list of BigWig
-files (local paths or URLs), or a `.json` file holding an array (of plain BigWig
-paths/URLs, or of _subadapter_ objects that set `name`, `color`, and `group` for
-each row):
+`--multiwig` stacks many BigWig files as the rows of one track, on one shared
+scale so the rows compare. It takes a comma-separated list of files or URLs, or
+a `.json` file with an array of them, where an object per row sets its `name`,
+`color` and `group`:
 
 ```bash
 ## quick shorthand: a comma-separated file list, one row per file
@@ -510,13 +461,11 @@ jb2export --genome hg38 --multiwig a.bw,b.bw,c.bw height:300 --loc GAPDH --out m
 jb2export --genome hg38 --multiwig sources.json height:520 --loc GCG --out multi.png
 ```
 
-The example below renders the CATlas single-cell ATAC accessibility-by-cell-type
-data (Zhang et al 2021): 16 human cell types, each a BigWig, set up with per-row
-labels/colors/groups in
-[`data/scatac_catlas.json`](https://github.com/GMOD/jbrowse-components/blob/main/products/jbrowse-img/data/scatac_catlas.json),
-over the `GCG` (glucagon) locus. The **Alpha (glucagon)** row (the pancreatic
-cell type that expresses GCG) shows strong open chromatin across the gene while
-the other 15 cell types show little signal on the shared scale:
+Here are 16 human cell types from the CATlas single-cell ATAC atlas (Zhang et
+al 2021) over the glucagon gene _GCG_, named, colored and grouped in
+[`data/scatac_catlas.json`](https://github.com/GMOD/jbrowse-components/blob/main/products/jbrowse-img/data/scatac_catlas.json).
+The gene is most open in the pancreatic alpha cells, the **Alpha (glucagon)**
+row, and less so in the **Delta/Gamma** row:
 
 <!-- jb2export: scatac_multiwiggle -->
 
@@ -530,8 +479,7 @@ jb2export --genome hg38 --track hg38-ncbiRefSeqCurated height:60 \
 
 ### Variant tracks
 
-A VCF track draws each variant with its reference-to-alternate change.
-Reproducible with the bundled volvox VCF:
+A VCF track draws each variant with its reference-to-alternate change:
 
 <!-- jb2export: variants -->
 
@@ -544,12 +492,11 @@ jb2export data/volvox/volvox.fa data/volvox/volvox.filtered.vcf.gz \
 
 ### Multi-sample variant matrix
 
-A VCF with many samples renders as a genotype matrix (one row per sample, each
-alt genotype painted over the reference background); `variantLayout=columns`
-draws it in equal-width columns. This example draws the 1000 Genomes phase 3
-chr11 callset (2,504 samples) over the HBB β-globin locus, with the NCBI RefSeq
-gene track (via `--genome`/`--track`) for context. Common variants read as solid
-vertical bands, rarer ones as sparse speckle:
+A VCF with many samples renders as a genotype matrix, one row per sample, and
+`variantLayout=columns` gives every variant the same width. Here are the 2,504
+samples of 1000 Genomes phase 3 over the β-globin gene _HBB_, under the NCBI
+RefSeq genes. A common variant is a solid vertical band, a rare one a few
+specks:
 
 <!-- jb2export: multisample_variants -->
 
@@ -563,9 +510,8 @@ jb2export --genome hg19 \
 
 ### Hi-C tracks
 
-A `--hic` track draws the contact matrix as a triangular heatmap. This example
-streams the public hg19 demo `.hic` and shows the TAD structure along chr1, with
-the NCBI RefSeq gene track (via `--genome`/`--track`) on top for context:
+A `--hic` track draws the contact matrix as a triangular heatmap, here with the
+TADs along hg19 chr1 under the NCBI RefSeq genes:
 
 <!-- jb2export: hic -->
 
@@ -583,14 +529,10 @@ and `encoding.color.scale.type=log` maps each count's log2 onto the ramp.
 
 ### Gene tracks and the reference sequence
 
-Feature tracks (GFF, BigBed, BED, or a hosted `--track`) render their glyphs
-with labels, and `--refseq` adds the assembly's reference-sequence track. Zoomed
-to base level, it shows the DNA bases and the six-frame translation (green start
-codons, red stops). This human example zooms into a `TP53` intron/CDS boundary.
-The intron thins to a connector line, the coding exon begins as a solid CDS
-block, and the block's edge lines up with a specific reference base and reading
-frame. The `filter`'s `geneLike` entry keeps the RefSeq track to its gene
-features:
+Feature tracks (GFF, BigBed, BED, or a hosted `--track`) draw labeled glyphs,
+and `--refseq` adds the reference sequence. Zoomed to base level, it shows the
+bases and the six-frame translation, start codons green and stops red. Here an
+intron of _TP53_, the thin line, meets a coding exon, the solid block:
 
 <!-- jb2export: gene_track -->
 
@@ -625,20 +567,16 @@ of named modifiers. Any other display setting is a
 [slot write](#any-display-setting-slotpathvalue), spelled as the display spells
 the slot.
 
-Modifiers are grouped below by the track types they apply to. A modifier applies
-only where the display the track opens as has the setting it writes; anywhere
-else it prints a warning naming the display and the setting it lacks, as
-`junctions:overlay` does on a BigWig and `heightMode:fit` on a multi-row feature
-track. `force:` is the exception: a display that never gates a large region,
-such as a BigWig's or a Hi-C map's, ignores it and prints no warning. A track
-whose display none of these target (GWAS, MAF, LD, marks, synteny, sequence)
-takes only the all-tracks modifiers and
-[slot writes](#any-display-setting-slotpathvalue).
+They are grouped below by track type.
 
-A modifier **value** the modifier can't use, such as `arcs:upp`, `height:8o` or
-`force:ture`, is an error. The tool writes one figure and exits, so a warning
-would scroll past and leave you with a wrong image. The bare form `force` means
-`force:true`.
+- A modifier the track's display has no setting for prints a warning naming
+  both, as `junctions:overlay` does on a BigWig. `force:` is the exception: a
+  display with no size limit, such as a BigWig's or a Hi-C map's, ignores it.
+- A value the modifier can't use, such as `arcs:upp`, `height:8o` or
+  `force:ture`, is an error, and no image is written.
+- GWAS, MAF, LD, marks, synteny and sequence tracks take only the all-tracks
+  modifiers and [slot writes](#any-display-setting-slotpathvalue).
+- The bare form `force` means `force:true`.
 
 **All tracks**
 
@@ -688,18 +626,14 @@ Reads & coloring:
 | `baseColor:field`              | `baseColor:methylation`      | Draw a per-base layer over the reads, whatever `color:` fills them with (see fields below) |
 | `sort:field` or `sort:tag:TAG` | `sort:strand`, `sort:tag:RG` | Sort reads (`position`, `strand`, `base`, or `tag:<TAG>`)                                  |
 
-The modifiers below choose which reads are drawn. The flag, MAPQ and tag
-modifiers also set which reads the coverage counts, so a read they remove leaves
-the coverage band too; the category modifiers hide rows and leave the coverage
-counting every read, so a category's own depth needs a section of its own
-(`facet=split`, say).
+The modifiers below choose which reads are drawn, and a read must pass every one
+given.
 
-The last four modifiers in the table, `svSignal:`, `split:`, `alone:` and
-`spliced:`, name a read category and take one vocabulary: `only` keeps that
-category, `exclude` drops it, and omitting the modifier leaves it alone. A read
-must pass each of them and the masks above. The SV export is `svSignal:only`.
-Passing `all` clears the category, the track's own setting included, which lets
-a script pass a category through from a variable that may be empty.
+- `flags:`, `mapq:` and `filterTag:` also remove a read from the coverage band.
+- `svSignal:`, `split:`, `alone:` and `spliced:` each name a read category:
+  `only` keeps it, `exclude` drops it, and `all` clears what the track's config
+  sets. They hide rows and leave the coverage counting every read, so for a
+  category's own depth give it a section (`facet=split`, say).
 
 | Modifier                 | Example                             | Description                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -812,14 +746,13 @@ jb2export --fasta ref.fa \
 
 ### Any display setting (`slot.path=value`)
 
-A modifier written `slot.path=value` sets that slot of the track's display, so
-you can set any setting in the
-[config docs](https://jbrowse.org/jb2/docs/config/) without a dedicated
-modifier. Paths nest with dots, and a path into a setting, such as
-`encoding.color.scale.domain`, changes that one member and keeps the rest of
-what the track's config or a named modifier gave the setting. A value written to
-the setting itself replaces it, so beside such a path write a field as
-`encoding.color.field=strand`, not `encoding.color=strand`:
+A modifier written `slot.path=value` sets any setting in the
+[config docs](https://jbrowse.org/jb2/docs/config/). Paths nest with dots.
+
+- A path into a setting, such as `encoding.color.scale.domain`, changes that one
+  member and keeps the rest of what the track's config or a named modifier gave.
+- A value written to the setting itself replaces it, so beside such a path write
+  a field as `encoding.color.field=strand`, not `encoding.color=strand`.
 
 ```bash
 ## a numeric tag on a color ramp
@@ -839,11 +772,9 @@ jb2export --fasta ref.fa --bam reads.bam encoding.color.field=tags.HP \
 - a comma makes a list, and a trailing comma a list of one:
   `encoding.color.scale.range=tan,`
 - a digit segment indexes a list, so `encoding.color.scale.range.0=tan` changes
-  the first color of a range and `marks.1.encoding.color.value=red` the second
-  mark of a declared plot, whereas `encoding.color.scale.range=tan,teal` sets
-  the whole range. An index has to be one the list already reaches, so fill `0`
-  before `1`. A list written from nothing reads better as one JSON modifier than
-  as a path per member
+  the first color of a range, and `encoding.color.scale.range=tan,teal` sets the
+  whole range. An index has to be one the list already reaches, so fill `0`
+  before `1`
 - a `jexl:` item keeps the commas inside brackets and quotes, so
   `filter=jexl:get(feature,'score')>5,` is a list of one filter, and a location
   keeps the commas grouping its digits, so
@@ -854,16 +785,15 @@ jb2export --fasta ref.fa --bam reads.bam encoding.color.field=tags.HP \
 ### Declaring what to draw (`display:marks`)
 
 `display:marks` opens the track's
-[mark display](https://jbrowse.org/jb2/docs/config/linearmarkdisplay/), which
-draws the marks you declare instead of the glyphs its track type would: a list
-of bars, points, spans, text or links, each naming which feature fields feed
-which channel. It opens over a BAM, CRAM, VCF, GFF3, BED, BigBed, BigWig or
-MultiWiggle track, which is everything but `--hic`, so the tracks differ in
-which fields they provide. A read's `score` is its MAPQ; a variant has its
-quality as `QUAL` and no `score` at all, so a mark over a VCF names the field it
-wants; a BigWig past its raw section provides a zoom level's mean as `score`,
-with `minScore` and `maxScore` beside it, and a raw record has its score in all
-three.
+[mark display](https://jbrowse.org/jb2/docs/config_guides/mark_display/), which
+draws the marks you declare in place of the track type's glyphs: a list of bars,
+points, spans, text or links, each naming the feature fields it reads. It opens
+over every track type but `--hic`, and the fields differ:
+
+- a read's `score` is its MAPQ
+- a variant has `QUAL` and no `score`
+- a BigWig has `score`, `minScore` and `maxScore`, which are the mean, least and
+  greatest of a zoom level's bin once zoomed out, and one value before that
 
 A whole plot is a list of objects, so state it as one JSON modifier, which has
 the structure the track's config or a session spec holds. Here one BigWig draws
@@ -886,25 +816,19 @@ jb2export ref.fa genes.gff.gz display:marks height:160 \
   --loc chr1:1-10,000,000 --out density.svg
 ```
 
-**A path changes one mark of a list, where the JSON states the list whole.** A
-track whose config already declares the plot takes
-`marks.1.encoding.color.value=red` to repaint its second mark and leave the rest
-alone, the way `encoding.color.scale.domain=` edits one member of a color
-channel. `marks.2` before anything has written `marks.0` and `marks.1` is an
-error, because a list cannot have holes.
+Where the track's config already declares the plot, a path changes one mark and
+leaves the rest: `marks.1.encoding.color.value=red` repaints the second.
 
 A mark the display cannot draw as declared, such as a bar naming no `y` or a `y`
-the data does not have, fails the export with the rule the display reports, and
-jb2export writes no image of an empty plot.
+the data does not have, fails the export with the reason, and no image is
+written. `jbrowse validate` checks a config's marks by the same rules.
 
 ### Raw display settings (JSON)
 
-A modifier that starts with `{` is parsed as JSON. A JSON key sets its whole
-setting, as a session spec does, so writing an `encoding` object here replaces
-the one in the track's config. JSON is the readable way to write a list of
-objects such as `marks`, and the only way to write a value a path cannot, such
-as a color that contains commas. Use compact JSON (a single shell token, no
-spaces):
+A modifier that starts with `{` is parsed as JSON. Use it for a list of objects
+such as `marks`, or a value a path cannot hold, such as a color that contains
+commas. A JSON key sets its whole setting, so an `encoding` object here replaces
+the one in the track's config. Write it as one shell token, in single quotes:
 
 ```bash
 jb2export --fasta ref.fa --bam reads.bam '{"encoding":{"color":{"scale":{"range":["rgb(217,201,163)"]}}}}' \
@@ -915,11 +839,13 @@ jb2export --fasta ref.fa --bam reads.bam '{"encoding":{"color":{"scale":{"range"
 
 ### Compare two assemblies (dotplot / synteny)
 
-Two assemblies can be compared with the `dotplot` and `synteny` subcommands.
-Each is a `--fasta` (or `--chromSizes`), with its region as a `loc:` modifier.
-The alignment between them is a comparison track (`--paf`, `--delta`, `--chain`,
-or `--blasttab`); the query side of that file is the first assembly and the
-target side is the second.
+The `dotplot` and `synteny` subcommands compare two assemblies.
+
+- Each assembly is a `--fasta` or `--chromSizes`, with its region as a `loc:`
+  modifier. One without `loc:` shows whole.
+- The alignment between them is a `--paf`, `--delta`, `--chain` or `--blasttab`.
+  Which assembly comes first depends on the format:
+  [query and target](#query-and-target).
 
 The examples below use the public yeast comparison (S. cerevisiae R64 vs the
 YJM1447 strain) and reproduce as-is with network access.
@@ -958,16 +884,13 @@ jb2export synteny \
 
 <Figure src="/img/jbrowse-img/yeast_synteny.png" caption="Linear synteny ribbon between YJM1447 chr I and R64 chr I" />
 
-An assembly without `loc:` shows whole on its axis. `--view` takes any setting
-the view's session spec does; the table below lists the ones for busy
-comparisons.
+`--view` takes any setting the view's session spec does; the table below lists
+the ones for busy comparisons.
 
 ### Multi-way synteny (three or more assemblies)
 
-Stack any number of assemblies straight from the command line, with no config or
-spec JSON: repeat the assembly flag for each one and place each alignment file
-between the two assemblies it compares. Assemblies stack top-to-bottom in the
-order written, and each synteny file becomes the ribbon for the gap it sits in.
+Repeat the assembly flag for each genome, top to bottom, and put each alignment
+file between the two assemblies it compares.
 
 Use `--chromSizes` instead of `--fasta` for a whole-genome comparison: it builds
 the assembly from a `chrom.sizes` file (two tab-separated columns,
@@ -1010,43 +933,42 @@ go on `--view`:
 | `levelHeights=300` or `levelHeights=300,200` | Pixel height of every level, or of each level in turn                |
 | `indels.encoding.opacity=1`                  | CIGAR indels in their op colors; `indels.show=false` draws one block |
 
-> **Query vs. target orientation.** PAF/BLAST list the query first, so the
-> assembly written _above_ the alignment is the query. A chain/delta liftover
-> maps target→query (a UCSC `targetToQuery.over.chain`), so there the assembly
-> above is the _target_. `jb2export` handles this per format, so write the
-> assemblies in stacked order.
+#### Query and target
 
-Alternatively, drive the view from a session-spec JSON with `--spec` (assemblies
-and comparison tracks supplied via `--config`). The spec has the same format as
-the JBrowse Web URL `&session=spec-` parameter, with one view in its `views`.
-`sessionAssemblies` and `sessionTracks` beside the view join the ones in
-`--config`, and a `layout` or `sessionName` changes nothing in an image of one
-view. A second view or any other top-level key is refused;
-[jb2capture](https://jbrowse.org/jb2/docs/jbrowse-capture/) takes a whole
-session in its own `--spec`. See
-[URL query parameter API](https://jbrowse.org/jb2/docs/urlparams/#linear-synteny-view-multi-way)
-for the full format. A flat `tracks` list puts each track on every gap between
-adjacent `views` that its `assemblyNames` cover; one sub-array per gap names
-each gap's tracks instead. The subcommand is optional since the render mode
-comes from the spec's view `type`.
+- PAF and BLAST list the query first, so the assembly written above the
+  alignment is the query.
+- A chain or delta file maps target to query (a UCSC
+  `targetToQuery.over.chain`), so the assembly above is the target.
+
+#### From a config or a session spec
+
+`synteny --config` stacks the config's assemblies in the order they are listed
+and places each SyntenyTrack by its `assemblyNames`. A pairwise track goes in
+the gap between its two genomes, and a track listing three or more, such as an
+[all-vs-all PAF](#all-vs-all-alignments-pggb-minimap2--x) or an
+[MCScan blocks file](https://jbrowse.org/jb2/docs/tutorials/mcscan_synteny_grape_peach/),
+in every gap whose pair it covers. A track covering no adjacent pair, such as an
+A-vs-C alignment in an A/B/C stack, is reported and skipped.
+
+`--spec` states the view itself, with its assemblies and tracks in `--config`:
 
 ```bash
 jb2export --config jbrowse.json --spec spec.json --out synteny.svg
 ```
 
-Without a `--spec`, `synteny --config` stacks the config's assemblies in the
-order they are listed and places each SyntenyTrack by its `assemblyNames`: a
-pairwise track goes in the one gap between the two genomes it names, and a track
-listing three or more (a `PAFAdapter` or `MCScanBlocksAdapter` file covering N
-genomes, as built in the
-[all-vs-all](https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/) and
-[multiway](https://jbrowse.org/jb2/docs/tutorials/mcscan_synteny_grape_peach/)
-synteny tutorials) backs every band whose pair it covers. A track covering no
-adjacent pair, such as an A-vs-C alignment in an A/B/C stack, is reported and
-skipped.
+- The file is a
+  [session spec](https://jbrowse.org/jb2/docs/urlparams/#linear-synteny-view-multi-way)
+  with one view, or the view object alone. The view's `type` picks the kind of
+  image, so no subcommand is needed.
+- `sessionAssemblies` and `sessionTracks` beside the view join the ones in
+  `--config`. A `layout` or `sessionName` changes nothing.
+- A second view or any other top-level key is refused.
+  [jb2capture](https://jbrowse.org/jb2/docs/jbrowse-capture/) takes a whole
+  session in its own `--spec`.
 
-A whole-genome example (peach vs grape, the chrom.sizes come from this repo and
-the alignment PAF from S3):
+#### Whole-genome examples
+
+Peach against grape:
 
 <!-- jb2export: grape_peach_synteny -->
 
@@ -1060,11 +982,8 @@ jb2export synteny --chromSizes data/comparative/peach.chrom.sizes \
 
 <Figure src="/img/jbrowse-img/grape_peach_synteny.png" caption="Whole-genome synteny, grape vs peach, diagonalized and colored by query chromosome" />
 
-The mammalian-scale example is a human (hs1/T2T) vs mouse (mm39) liftOver, where
-a `filter` hiding alignments under 500 kb keeps the plot readable. With
-`--chromSizes`, the command downloads no multi-GB sequence (whole-genome synteny
-draws none); the chrom.sizes are committed and the liftOver chain streams from
-the web, so the example reproduces with only the public chain:
+Human (hs1, T2T) against mouse (mm39), from their liftOver chain, with
+alignments under 500 kb hidden:
 
 <!-- jb2export: hs1_mm39_synteny -->
 
@@ -1078,11 +997,8 @@ jb2export synteny --chromSizes data/comparative/hs1.chrom.sizes \
 
 <Figure src="/img/jbrowse-img/hs1_mm39_synteny.png" caption="Mammalian-scale synteny, human (hs1) vs mouse (mm39)" />
 
-The three-level stack of hg38, hs1 (T2T) and mm39 has one ribbon per adjacent
-pair, with the conserved hg38↔hs1 build liftover on top (near-vertical bands)
-and the diverged hs1↔mm39 human–mouse synteny below. Each UCSC liftOver `.chain`
-goes between the two assemblies it relates (`hg38ToHs1` between hg38 and hs1,
-`hs1ToMm39` between hs1 and mm39):
+hg38, hs1 and mm39 stacked, each UCSC liftOver `.chain` between the two
+assemblies it relates:
 
 <!-- jb2export: hg38_hs1_mm39_synteny -->
 
@@ -1122,16 +1038,14 @@ jb2export synteny --genome hg38 loc:chr7:27000000-27300000 \
 
 ### All-vs-all alignments (PGGB, minimap2 -X)
 
-The stacks above take one alignment file per gap. An all-vs-all PAF holds every
-pair (every genome aligned against every other, from
+An all-vs-all PAF holds every genome aligned against every other, from
 [PGGB](https://github.com/pangenome/pggb) or from `minimap2 -X` over
-[PanSN](https://github.com/pangenome/PanSN-spec)-named contigs), so it is **one
-track that backs every band**: the tool reads the file once, and the adapter
-returns the alignments for each band's pair of assemblies.
+[PanSN](https://github.com/pangenome/PanSN-spec)-named contigs. It is one track
+that fills every gap in the stack.
 
-A config names that one track with every assembly the file covers. `PAFAdapter`
-(or `PIFAdapter` for a `make-pif` index) reads the PanSN prefixes that say which
-genome each record belongs to:
+The config lists every assembly the file covers. `PAFAdapter` (or `PIFAdapter`
+for a `make-pif` index) reads the PanSN prefixes that say which genome each
+record belongs to:
 
 ```json addtrack
 {
@@ -1147,16 +1061,13 @@ genome each record belongs to:
 }
 ```
 
-`synteny --config` then places that one track on every gap whose pair its
-`assemblyNames` cover, which for a file covering the whole stack is all of them.
 The
 [E. coli synteny tutorial](https://jbrowse.org/jb2/docs/tutorials/synteny_visualization/)
 builds this track and the five strain assemblies it names.
 
-Where a config holds more than one such track, the `--spec` file names the one
-the stack uses. The hosted demo below is such a config. It has the five strains
-aligned four ways (minimap2, pggb/wfmash, cactus, and untangle), and its spec
-names one of them:
+Where a config holds more than one such track, a `--spec` names the one to
+stack. The hosted config below has the five strains aligned four ways (minimap2,
+pggb/wfmash, cactus and untangle):
 
 ```json
 {
@@ -1174,9 +1085,9 @@ names one of them:
 }
 ```
 
-Five rows means four bands, so `tracks` has four entries and every one of them
-is the same trackId. The `length` predicate in `filter` drops minimap2's short
-alignments, which otherwise bury the shared backbone under a noise band.
+The one `tracks` entry goes in all four gaps, and `levelHeights` has a height
+for each. The `length` filter hides minimap2's short alignments, which otherwise
+bury the shared backbone.
 
 <!-- jb2export: ecoli_ava_synteny -->
 
@@ -1188,40 +1099,28 @@ jb2export --config https://jbrowse.org/demos/ecoli_pangenome/config.json \
 
 <Figure src="/img/jbrowse-img/ecoli_ava_synteny.png" caption="Five E. coli strains stacked from one all-vs-all PAF, every band served by the same track" />
 
-The unbroken ribbons are the backbone shared by all five strains and the gaps
-are where they differ; the crossings in the bottom band are IAI39's inversions
-against the others.
-
-All the example images in this README (including the comparative ones above) are
-regenerated by `pnpm screenshots --filter jbrowse-img` from the repo root. See
-the `CliSpec` entries in
-[`website/scripts/screenshot-specs.ts`](https://github.com/GMOD/jbrowse-components/blob/main/website/scripts/screenshot-specs.ts).
+Ribbons are sequence the two neighbouring strains share, and the gaps between
+them are where they differ. The crossings in the bottom band are IAI39's
+inversions.
 
 ### Circular view (chord plot)
 
-The `circular` subcommand renders one assembly's chord tracks (e.g. a VCF of
-structural variants) as a circular ideogram with chords drawn between the two
-breakends of each rearrangement. It is single-assembly and shows the whole
-genome (no `--loc`); the tool picks each track's chord display automatically.
+The `circular` subcommand draws one assembly as a ring, with a chord between the
+two breakends of each rearrangement in a VCF.
 
-The command draws the tracks that the track flags and `--track` name. Name
-tracks when you use a `--genome` or a large `--config`, because their hundreds
-of tracks would otherwise all be opened, as happens in a run that names none.
-
-A named modifier applies where the chord display has the setting: `force:true`
-draws a track whose size limit stopped it. A run reports any other modifier, and
-every `path=value` or JSON one, as having no effect, since those name slots on
-the linear displays. Other settings for a circular view go in the config the
-track comes from, or in a `--spec`.
+- It shows the whole genome, so it takes no `--loc`.
+- Name the tracks to draw when you use a `--genome` or a large `--config`. A run
+  that names none opens them all.
+- `force:true` draws a track whose size limit stopped it. Any other modifier is
+  reported as having no effect, so put other settings in the track's config or a
+  `--spec`.
 
 ```bash
 jb2export circular ref.fa sv.vcf.gz --out circular.svg
 ```
 
-The example below uses SKBR3 (a breast-cancer cell line) long-read Sniffles SV
-calls on hg19, and each inter-chromosomal chord is a translocation. `--fasta`
-reads only the `.fai` for chromosome names and lengths (the circular view
-fetches no sequence):
+Long-read Sniffles SV calls of the SKBR3 breast cancer cell line on hg19. A
+chord between two chromosomes is a translocation:
 
 <!-- jb2export: circular_chords -->
 
@@ -1234,12 +1133,11 @@ jb2export circular https://jbrowse.org/genomes/hg19/fasta/hg19.fa.gz https://jbr
 
 Run `jb2export circular --help` for the full list of options.
 
-Two genomes on one circle come from a config and a session spec, the way the
-comparative views do. The example uses the
+Two genomes on one circle come from a config and a session spec. Here are human
+and mouse liftOver blocks as ribbons, inside a ring of genes per 100 kb, from
+the
 [circular view guide](https://jbrowse.org/jb2/docs/user_guides/circular_view/)'s
-hosted config, which draws human and mouse liftOver blocks as ribbons inside a
-ring of genes per 100 kb for both genomes. The spec names the pair of assemblies
-and opens the ring with its density rendering:
+config:
 
 <!-- jb2export: circular_synteny -->
 
@@ -1255,9 +1153,7 @@ jb2export --config https://jbrowse.org/demos/circular_synteny/config.json \
 
 ### Use with a jbrowse config.json
 
-A config.json can be specified with extra tracks supplied outside the config
-e.g. with `--bam`. Files referenced in the config can be remote (`uri`) or local
-(`localPath`).
+`--config` takes a config.json, and track flags such as `--bam` add to it:
 
 ```bash
 jb2export --config data/config.json \
@@ -1266,21 +1162,10 @@ jb2export --config data/config.json \
   --loc 1:1,000,000-1,100,000
 ```
 
-The jbrowse CLI tool (e.g. npm install -g @jbrowse/cli@next) refers to "uri"
-paths by default, but you replace them with localPath like this
-
-```js
-
-  //replace this:
-  "vcfGzLocation": {
-    "uri": "volvox.dup.vcf.gz"
-  },
-
-  //with this:
-  "vcfGzLocation": {
-    "localPath": "volvox.dup.vcf.gz"
-  }
-```
+A relative `uri` or `localPath` in a config on disk is read from the config's
+own folder, so a config the [jbrowse CLI](https://jbrowse.org/jb2/docs/cli/)
+wrote works as it is. This one names its VCF `"localPath": "volvox.dup.vcf.gz"`,
+a file in `data/volvox/`:
 
 <!-- jb2export: volvox_config -->
 
@@ -1291,25 +1176,10 @@ jb2export --config data/volvox/config.json --assembly volvox --track volvox_sv \
 
 <Figure src="/img/jbrowse-img/volvox_config.png" caption="Structural-variant calls over 50 kb of volvox ctgA, read from a config whose VCF is a localPath" />
 
-localPaths resolve relative to the config file supplied, so with
-`--config data/volvox/config.json` and `"localPath": "volvox.dup.vcf.gz"` this
-example resolves data/volvox/volvox.dup.vcf.gz
-
-See data/volvox/config.json for a config that contains localPaths, or
-data/config.json for a config that just contains URLs
-
-When a mark display (`LinearMarkDisplay`) loads a `marks` list whose slots
-disagree with each other, the app lists what it cannot draw in the track's
-corner chip. jb2export prints each of those problems to stderr, and exits
-without writing an image on a problem the display's rule list classes as an
-error, such as a bar naming no `y`. `jbrowse validate` checks a config file
-against the same rules.
-
 ### Use a session file exported from jbrowse
 
-In jbrowse-web, File->Export session produces a session.json file for the
---session parameter. Specify the assembly as well, it currently does not infer
-the assembly from the session
+**File → Export session** in the app saves a session file for `--session`. Pass
+`--assembly` too, since without it jb2export takes the config's first assembly:
 
 <!-- jb2export: skbr3_session -->
 
@@ -1352,23 +1222,13 @@ each track entry holds its display settings inline:
 Omitting `loc` shows the whole genome. The inline track keys use the vocabulary
 of the track's config, so a session can set anything the track menu can.
 
-### Track order on the command line
-
-Example:
-
-```bash
-jb2export --bam file1.bam --bigwig file.bw --bam file2.bam
-```
-
-jb2export keeps the order of the tracks and lists file1.bam, file.bw, and
-file2.bam in that order, which is why the command line parser is a custom one
-
 ## Overriding render defaults
 
 ### Force render a large region
 
-Some jbrowse track types (alignments, gene tracks, etc) will not display if
-zoomed too far out. Add force:true to make it render
+A track that would fetch more than its size limit over the region draws "Region
+too large to render" in place of its data. `force:true` after the track draws it
+anyway:
 
 ```bash
 jb2export --bam file.bam force:true --loc 1:1,100,000-1,200,000 --fasta hg19.fa
@@ -1376,9 +1236,8 @@ jb2export --bam file.bam force:true --loc 1:1,100,000-1,200,000 --fasta hg19.fa
 
 ### Render only the SNPCoverage track of an alignments track
 
-`pileup.show=false` reduces the alignments display to coverage only, and the
-coverage band fills `height:N`, the overall track height, whatever
-`coverage.height` states. Reproducible with the bundled volvox alignments:
+`pileup.show=false` reduces the alignments display to coverage, which fills the
+track height `height:N`, whatever `coverage.height` states:
 
 <!-- jb2export: snpcov -->
 
@@ -1447,6 +1306,8 @@ can read stdin.
   name when the config has a text-search index (e.g. from `--genome`)
 - `--out` — output file path; `.svg`, `.png`, or `.pdf`
 - `--width` — view width in pixels (default: 1500)
+- `--pageWidth` — width of the whole figure in `mm` or `in`, in place of
+  `--width`, with `--textSize` in points for its track labels
 - `--noRasterize` — render everything as SVG vectors instead of rasterizing
   canvas layers (pileup, coverage, hic); results in larger files
 
@@ -1703,7 +1564,7 @@ Options:
   --showGridlines   Show genomic coordinate gridlines in the output [default: false]
   --trackLabels     Track label position: offset, overlapping, left, or hidden
   --refseq          Show the reference sequence track [default: false]
-  --sites           The records to render, one image each: a VCF (plain or bgzipped), or a BEDPE (.bedpe or .bedpe.gz) for anything a VCF cannot express (a LINX TSV reshaped by awk)
+  --sites           The records to render, one image each: a VCF (plain or bgzipped), a BCF, or a BEDPE (.bedpe or .bedpe.gz) for anything a VCF cannot express (a LINX TSV reshaped by awk)
   --outDir          Directory to write the images to [default: jb2export-batch]
   --flank           bp of context around each locus [default: 50 for a variant whose alleles are under 50 bp, 500 otherwise]
   --limit           Render only the first N rows
@@ -1759,22 +1620,19 @@ tabix -p vcf yourfile.vcf.gz   # -> yourfile.vcf.gz.tbi
 
 ### `unknown reference sequence name in location ...`
 
-The refname in `--loc` doesn't match the FASTA. Use the name exactly as it
-appears in the FASTA, or give the genome an `aliases:` file to reconcile
-differing naming styles (e.g. `1` vs `chr1` vs `NC_000001.10`) across the
-assembly and track files. See [Remote files](#remote-files).
+The name in `--loc` is not in the FASTA. Use it exactly as the FASTA spells it,
+or give the genome an `aliases:` file that matches up `1`, `chr1` and
+`NC_000001.10`: [Local and remote files](#local-and-remote-files).
 
-### A track renders empty when zoomed far out
+### A track says "Region too large to render"
 
-Some track types (alignments, genes) refuse to render past a feature-density
-limit. Add `force:true` after the track to override it. See
+Zoom in, or add `force:true` after the track. See
 [Force render a large region](#force-render-a-large-region).
 
 ## See also
 
-- [@jbrowse/capture](https://www.npmjs.com/package/@jbrowse/capture) drives a
-  real browser instead of rendering server-side. It is slower and downloads
-  Chromium, but it captures the whole application (canvas and WebGPU displays,
-  menus and dialogs) and can click through it.
+- [@jbrowse/capture](https://jbrowse.org/jb2/docs/jbrowse-capture/) screenshots
+  the whole app in a real browser, menus and dialogs included, and takes a
+  session of several views.
 - [Using JBrowse with AI agents](https://jbrowse.org/jb2/docs/agents/) for the
   loop these tools fit into.

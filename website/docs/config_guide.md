@@ -19,7 +19,6 @@ applies wherever you run it. For copy-paste recipes, see the [](/docs/cookbook).
 - [](/docs/config_guides/intro)
 - [](/docs/config_guides/assemblies)
 - [](/docs/config_guides/tracks)
-- [](/docs/config_guides/authentication)
 - [](/docs/config_guides/slot_types)
 - [](/docs/config_guides/connections)
 - [](/docs/config_guides/from_config)
@@ -56,12 +55,12 @@ applies wherever you run it. For copy-paste recipes, see the [](/docs/cookbook).
 
 ## Deployment
 
-- [](/docs/config_guides/avoiding_stale_config)
 - [](/docs/config_guides/deploying)
-- [](/docs/config_guides/disable_analytics)
-- [](/docs/config_guides/login_aws_cognito)
-- [](/docs/config_guides/login_google_cloud)
+- [](/docs/config_guides/serving_data)
+- [](/docs/config_guides/behind_a_login)
 - [](/docs/config_guides/login_basic_auth)
 - [](/docs/config_guides/login_single_sign_on)
-- [](/docs/config_guides/behind_a_login)
-- [](/docs/config_guides/serving_data)
+- [](/docs/config_guides/login_aws_cognito)
+- [](/docs/config_guides/login_google_cloud)
+- [](/docs/config_guides/authentication)
+- [](/docs/config_guides/disable_analytics)

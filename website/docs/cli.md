@@ -6,48 +6,55 @@ description: Install JBrowse Web and build its config.json from the shell with @
 <!-- DO NOT EDIT: generated from products/jbrowse-cli/README.md;
 edit the CLI (or its preamble.md), regenerate the README, then run `pnpm autogen` -->
 
-The `@jbrowse/cli` package provides the `jbrowse` command line tools. For the
-@jbrowse/img static export tool, see [@jbrowse/img](/docs/jbrowse-img)
+The `@jbrowse/cli` package is the `jbrowse` command. It installs JBrowse Web and
+writes the `config.json` that JBrowse Web serves and JBrowse Desktop opens
+straight from disk
+([opening a CLI-built folder](https://jbrowse.org/jb2/docs/user_guides/desktop/#open-a-folder-the-jbrowse-cli-built)).
 
-The commands write a `config.json` that JBrowse Web serves and JBrowse Desktop
-opens straight from disk:
-[opening a CLI-built folder](https://jbrowse.org/jb2/docs/user_guides/desktop/#open-a-folder-the-jbrowse-cli-built).
-
-Note: the @jbrowse/cli may not do all types of operations, some use cases may
-best be handled by creating your own tools to manipulate a config.json by hand
-or by using a script file.
-
-A simple script that does not use @jbrowse/cli at all may just look like this
-
-```js
-const config = JSON.parse(fs.readFileSync('config.json', 'utf8'))
-// do something with config.tracks, config.assemblies, etc.
-fs.writeFileSync('config.json', JSON.stringify(config, null, 2))
-```
+To draw an image from the command line, use
+[@jbrowse/img](/docs/jbrowse-img)
 
 ## Installation
 
-The command line tools can be installed globally using `npm` as follows
-
 ```bash
-$ npm install -g @jbrowse/cli@next
+npm install -g @jbrowse/cli@next
+jbrowse --version
 ```
 
-A CLI tool called `jbrowse` should then be available in the path. You can test
-your installation with
-
-```bash
-$ jbrowse --version
-```
-
-To run a command once without installing, use npx:
+It needs Node.js 18.3 or later. To run one command without installing, use npx:
 
 ```bash
 npx @jbrowse/cli@next create myfolder
 ```
 
-In most cases, install the tools globally with
-`npm install @jbrowse/cli@next -g`.
+## Put your own files in a browser
+
+```bash
+samtools faidx genome.fa
+samtools index reads.bam
+jbrowse create jbrowse2
+jbrowse add-assembly genome.fa --name mygenome --load copy --out jbrowse2
+jbrowse add-track reads.bam --load copy --out jbrowse2
+npx serve jbrowse2
+```
+
+Open the address `npx serve` prints. The
+[JBrowse Web quick start](https://jbrowse.org/jb2/docs/quickstart_web/) covers
+other file formats and web servers.
+
+## Edit config.json from a script
+
+A script can do what these commands do not:
+
+```js
+import fs from 'node:fs'
+
+const config = JSON.parse(fs.readFileSync('config.json', 'utf8'))
+// do something with config.tracks, config.assemblies, etc.
+fs.writeFileSync('config.json', JSON.stringify(config, null, 2))
+```
+
+## Commands
 
 ```text
 
