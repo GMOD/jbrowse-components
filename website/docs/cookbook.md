@@ -8,8 +8,11 @@ description:
 
 Copy-paste recipes for the settings people reach for most. Each is a whole track
 config, so it works the same way in `config.json`, through the CLI, or pasted
-into a running JBrowse. They run against the `volvox` sample data JBrowse ships
+into a running JBrowse.
+
+A recipe on the `volvox` genome runs as it is on the sample data JBrowse ships
 ([`test_data/volvox`](https://github.com/GMOD/jbrowse-components/tree/main/test_data/volvox)).
+For your own data, change `assemblyNames` and `uri`.
 
 ## The smallest config
 
@@ -24,9 +27,9 @@ An assembly to supply the reference sequence, and a track to draw on it:
 ```
 
 JBrowse reads the adapter and the track type off the file's extension, finds the
-index sibling, and takes `name` from the file name
-([the shortest track](/docs/config_guides/tracks#the-shortest-track)). Written
-out in full, the same track is the start of every recipe below:
+index beside the file, and takes `name` from the file name
+([the shortest track](/docs/config_guides/tracks#the-shortest-track)). Write the
+`type` and `adapter` out to change them, which is how every recipe below starts:
 
 ```json addtrack
 {
@@ -38,49 +41,21 @@ out in full, the same track is the start of every recipe below:
 }
 ```
 
-Display settings go in `displayDefaults`, which routes each one to the display
-that defines it. A `jexl:` prefix turns any slot into a per-feature callback
-([using jexl callbacks](/docs/config_guides/jexl)). **About → Copy config** on a
-track writes out what you set in the app.
+- **Display settings go in `displayDefaults`**, which gives each one to the
+  display that defines it.
+- **A `jexl:` prefix** turns a setting into an expression run on each feature
+  ([](/docs/config_guides/jexl)).
+- **About track → Copy config** in the track menu writes out what you set in the
+  app.
 
-## Shorthand and longhand
-
-The one-line `{ trackId, uri }` track above is the **whole-track shorthand**.
-JBrowse unpacks a shorthand one layer at a time until it reaches the longhand
-the engine reads, and every layer is also a valid config to write yourself. A
-key written at any layer wins over what the layers below would fill in.
-
-The shortest form names the file:
-
-```json addtrack
-{
-  "trackId": "genes",
-  "uri": "volvox.sort.gff3.gz",
-  "assemblyNames": ["volvox"]
-}
-```
-
-The first unpacking reads the extension and adds the track `type`, the adapter
-with its `uri`, and a `name` from the file name:
+When the index does not sit beside its file, give each location in full. The
+`uri` above is short for this:
 
 ```json addtrack
 {
   "type": "FeatureTrack",
   "trackId": "genes",
-  "name": "volvox.sort.gff3.gz",
-  "assemblyNames": ["volvox"],
-  "adapter": { "type": "Gff3TabixAdapter", "uri": "volvox.sort.gff3.gz" }
-}
-```
-
-The second unpacking is the adapter's own `uri` shorthand, which becomes its
-location slot and the `.tbi` index beside it:
-
-```json addtrack
-{
-  "type": "FeatureTrack",
-  "trackId": "genes",
-  "name": "volvox.sort.gff3.gz",
+  "name": "Genes",
   "assemblyNames": ["volvox"],
   "adapter": {
     "type": "Gff3TabixAdapter",
@@ -98,13 +73,6 @@ location slot and the `.tbi` index beside it:
   }
 }
 ```
-
-All three configs above describe one track. Write the shortest for a file the
-extension describes, the middle for a different `type` or a `displays` array,
-and the last for an index that does not sit beside its file. An assembly unpacks
-the same way, `{ "name": "volvox", "uri": "volvox.2bit" }` becoming a `sequence`
-adapter ([file types](/docs/config_guides/file_types#the-whole-track-shorthand)
-lists the extensions).
 
 ## A complete config
 
@@ -150,7 +118,7 @@ and a theme. Every recipe below changes one piece of it.
       "adapter": { "type": "BigWigAdapter", "uri": "volvox_microarray.bw" },
       "displayDefaults": {
         "encoding": {
-          "y": { "scale": { "type": "log", "domainMin": 0 } },
+          "y": { "scale": { "type": "log", "domainMin": 1 } },
           "color": { "value": "#C8B414" }
         }
       }
@@ -165,7 +133,7 @@ and a theme. Every recipe below changes one piece of it.
         "encoding": {
           "color": { "value": "jexl:feature.type=='SNV'?'green':'purple'" }
         },
-        "filter": ["jexl:feature.INFO.AF[0] > 0.05"]
+        "filter": ["jexl:feature.INFO.AF1[0] > 0.6"]
       }
     }
   ],
@@ -185,6 +153,9 @@ and a theme. Every recipe below changes one piece of it.
   }
 }
 ```
+
+This file's allele frequency is in `INFO.AF1`. Most VCFs call it `AF`, so write
+`feature.INFO.AF[0]` for them.
 
 ## Colors
 
@@ -208,8 +179,8 @@ app, synteny ribbons included:
 
 <Figure caption="NCBI RefSeq genes with this recipe: forward strand red, reverse blue." src="/img/cookbook_color_by_strand.png"/>
 
-`field` names any attribute the track has. On a gene track a transcript's parts
-paint in the transcript's value, or the gene's where the transcript has none.
+Any attribute the track has can be the field. On a gene track, a transcript's
+parts take the transcript's value, or the gene's where the transcript has none.
 
 | Recipe                        | `encoding.color`                                                                                       |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -221,10 +192,14 @@ paint in the transcript's value, or the gene's where the transcript has none.
 | BED file's own colors         | leave `encoding.color` unset                                                                           |
 | Anything else                 | a `value` holding a `jexl:` expression over `feature` returning a color                                |
 
-`score` paints a gradient unless `scale.type` is set, and any other field a
-color per value; `scale.domainMin` and `scale.domainMax` pin a gradient's ends,
-which otherwise follow the loaded features. `scale.names` names the
-`scale.domain` values in the key and `legend.title` heads it:
+- `score` paints a gradient unless `scale.type` is set, and any other field a
+  color per value.
+- `scale.domainMin` and `scale.domainMax` pin a gradient's ends, which otherwise
+  follow the loaded features.
+- `scale.names` renames the `scale.domain` values in the key, and `legend.title`
+  heads it.
+
+Repeats colored by class, on hg38:
 
 ```json addtrack
 {
@@ -276,14 +251,14 @@ off the file and moving an outgrown callback into a plugin.
 
 ## Labels, tooltips & details {#labels-tooltips-details}
 
-`labels.name` and `labels.description` each name the feature field a label line
-reads, such as `"note"`, or take a `jexl:` expression where the label wants a
-fallback or combines fields; `{ "show": false }` turns a line off
-([](/docs/config/featurenamelabel)). `join` skips a field the feature lacks,
-along with its separator, and `&&` adds an optional part only when it is
-present: below, the name reads `Protein:HGA (hga)` or plain `EDEN`, and the
-description `gene · protein kinase` or plain `match_part`. The
-[`tooltip`](/docs/config/featuretooltip) is rendered as HTML:
+Under each feature, `labels.name` and `labels.description` are the two lines of
+text. Each takes a field, such as `"note"`, a `jexl:` expression, or
+`{ "show": false }` to turn it off ([](/docs/config/featurenamelabel)).
+
+In the expressions below, `join` skips a field the feature lacks, and `&&` adds
+a part only when it is there. The name reads `Protein:HGA (hga)` or plain
+`EDEN`, and the description `gene · protein kinase` or plain `match_part`. The
+[`tooltip`](/docs/config/featuretooltip) is HTML:
 
 ```json addtrack
 {
@@ -324,11 +299,8 @@ session-wide form, and the About dialog.
 
 ## Feature tracks
 
-A feature track fits its height by default: a crowded window drops labels and
-then squeezes the rows rather than scrolling.
-[`heightMode`](/docs/config/linearbasicdisplay/#slot-heightmode) `fixed` keeps
-every label and scrolls instead. `filter` draws only the features that pass
-every `jexl:` expression, on variant tracks too:
+`filter` draws only the features that pass every `jexl:` expression, on variant
+tracks too:
 
 ```json addtrack
 {
@@ -347,46 +319,54 @@ every `jexl:` expression, on variant tracks too:
 }
 ```
 
+A feature track fits its height by default, so a crowded window drops labels and
+then squeezes the rows.
+[`"heightMode": "fixed"`](/docs/config/linearbasicdisplay/#slot-heightmode)
+keeps every label and scrolls instead.
+
 ## Alignments tracks
+
+Reads colored by mapping quality, in one section per haplotype, leaving out the
+poorly mapped ones. In the sample file, the reads with an `HP` tag are near
+`ctgA:39,900`:
 
 ```json addtrack
 {
   "type": "AlignmentsTrack",
   "trackId": "my_bam",
-  "name": "Haplotype 1 reads",
+  "name": "Reads by haplotype",
   "assemblyNames": ["volvox"],
   "adapter": { "type": "BamAdapter", "uri": "volvox-sorted.bam" },
   "displayDefaults": {
     "height": 400,
     "encoding": { "color": "mapq" },
     "pileup": { "softclips": { "show": true } },
-    "facet": { "field": "tags.HP", "sort": ["2", "1"] },
-    "filter": [{ "field": "tags.HP", "equal": "1" }]
+    "facet": { "field": "tags.HP", "sort": ["1", "0"] },
+    "filter": [{ "field": "mapq", "gte": 20 }]
   }
 }
 ```
 
-- `encoding.color`'s field also takes `strand`, `insertSizeAndOrientation` and
-  `tags.XX`; a `value` is one color for every read, and `scale.domain` with
-  `scale.range` recolors one level:
-  `{ "field": "insertSizeAndOrientation", "scale": { "domain": ["RR"], "range": ["#d95f02"] } }`;
-  `normalInsertSize: { "min": 150, "max": 600 }` pins the insert sizes that
-  count as normal, where each region otherwise samples its own
-- `pileup.bases` draws a per-base layer over the reads, whatever
-  `encoding.color` fills them with; its own `encoding.color` names
-  `"modifications"`, `"bisulfite"`, `"baseQuality"` or `"base"`
-- `facet` also takes a
-  [read dimension](/docs/config/baselinearalignmentsdisplay/#slot-facet) or any
-  read field; `sort` pins which haplotype (or other value) stacks first — the
-  same slot
-  [feature, variant, mark and multiway synteny tracks](/docs/config_guides/grouping_and_ordering)
-  all take
-- `filter` lists the tests a read must pass, each written over the
-  [defaults](/docs/config/baselinearalignmentsdisplay/#slot-filter) on its own
-  field: `{ "field": "flags.SECONDARY", "equal": false }` also hides secondary
+- **`encoding.color`** also takes `strand`, `insertSizeAndOrientation` or
+  `tags.XX` as its field, or a `value` for one color on every read. To recolor
+  one level, list it:
+  `{ "field": "insertSizeAndOrientation", "scale": { "domain": ["RR"], "range": ["#d95f02"] } }`
+- **`normalInsertSize`**, as `{ "min": 150, "max": 600 }`, pins the insert sizes
+  that count as normal. Otherwise each region samples its own.
+- **`pileup.bases`** draws a per-base layer over the reads. Its own
+  `encoding.color` is `"modifications"`, `"bisulfite"`, `"baseQuality"` or
+  `"base"`.
+- **`facet`** takes any read field or a
+  [read dimension](/docs/config/baselinearalignmentsdisplay/#slot-facet), and
+  `sort` lists which values stack first
+  ([](/docs/config_guides/grouping_and_ordering)).
+- **`filter`** adds to the
+  [default tests](/docs/config/baselinearalignmentsdisplay/#slot-filter), or
+  replaces the one on the same field.
+  `{ "field": "flags.SECONDARY", "equal": false }` also hides secondary
   alignments, and `{ "field": "flags.DUP" }` brings duplicates back
-  ([flag explainer](https://broadinstitute.github.io/picard/explain-flags.html))
-- CRAM uses `CramAdapter` in place of `BamAdapter`
+  ([flag explainer](https://broadinstitute.github.io/picard/explain-flags.html)).
+- **CRAM** uses `CramAdapter` in place of `BamAdapter`.
 
 ## Quantitative (wiggle) tracks
 
@@ -404,7 +384,7 @@ at its `origin` and colors the two sides differently.
   "adapter": { "type": "BigWigAdapter", "uri": "volvox_microarray.bw" },
   "displayDefaults": {
     "encoding": {
-      "y": { "scale": { "type": "log", "domainMin": 0 } },
+      "y": { "scale": { "type": "log", "domainMin": 1 } },
       "color": { "value": "#C8B414" }
     }
   }
@@ -425,13 +405,13 @@ at its `origin` and colors the two sides differently.
       {
         "type": "BigWigAdapter",
         "name": "Grain1",
-        "uri": "v1.bw",
+        "uri": "v1.cram.bw",
         "color": "#f00"
       },
       {
         "type": "BigWigAdapter",
         "name": "Grain2",
-        "uri": "v2.bw",
+        "uri": "v2.cram.bw",
         "color": "#f60"
       }
     ]
@@ -440,21 +420,21 @@ at its `origin` and colors the two sides differently.
 }
 ```
 
-`rows` sets the layout: `"source"` stacks one row per signal, and `""`, above,
-draws every signal in one shared plot box. Pin
-`encoding.y.scale.domainMin`/`domainMax` when the quantity has an absolute
-meaning, so the axis holds as the view moves. Past a handful of samples,
-generate `subadapters` from your samplesheet
-([multi-quantitative tracks](/docs/config_guides/quantitative_track)).
+- `"rows": ""`, above, draws every signal in one plot. `"rows": "source"` gives
+  each signal a row.
+- `encoding.y.scale.domainMin` and `domainMax` hold the axis still as the view
+  moves, for a quantity with an absolute meaning.
+- For more than a handful of samples, generate `subadapters` from your
+  samplesheet
+  ([multi-quantitative tracks](/docs/config_guides/quantitative_track)).
 
 <Figure caption="An eight-sample MultiQuantitativeTrack, one interpolated line and color per individual on a shared scale." src="/img/cookbook_multiwig.png"/>
 
 ## Variant tracks
 
-`encoding.color` and `filter` work as on a feature track, and VCF `INFO` fields
-are the usual thing to branch on. The `svType` field reads a record's
-structural-variant class off its symbolic ALT or `INFO/SVTYPE`, and paints each
-class a separate color under a key:
+`encoding.color` and `filter` work as on a feature track. The `svType` field is
+a record's structural-variant class, read from its symbolic ALT or
+`INFO/SVTYPE`, and each class gets a color. The filter keeps variants over 1 kb:
 
 ```json addtrack
 {
@@ -462,10 +442,10 @@ class a separate color under a key:
   "trackId": "svs_by_type",
   "name": "SVs by type",
   "assemblyNames": ["volvox"],
-  "adapter": { "type": "VcfTabixAdapter", "uri": "volvox.dup.vcf.gz" },
+  "adapter": { "type": "VcfTabixAdapter", "uri": "volvox.sv.vcf.gz" },
   "displayDefaults": {
     "encoding": { "color": "svType" },
-    "filter": ["jexl:feature.INFO.AF[0] > 0.05"]
+    "filter": ["jexl:feature.end - feature.start > 1000"]
   }
 }
 ```
@@ -475,9 +455,8 @@ For a multi-sample VCF as a genotype grid, see
 
 ## Synteny and dotplot tracks
 
-Swapped assemblies are a common mistake here. minimap2 takes its inputs target
-first (`minimap2 grape.fa peach.fa` makes grape the target), so name them
-explicitly. If the track loads blank, flip the two.
+minimap2 takes its target first, so `minimap2 grape.fa peach.fa > out.paf` makes
+grape the target. If the track loads blank, swap the two:
 
 ```json addtrack
 {
@@ -504,22 +483,22 @@ and the `.pif.gz` as its `uri`:
 jbrowse make-pif alignments.paf   # -> alignments.pif.gz (+ .tbi)
 ```
 
-The [synteny track guide](/docs/config_guides/synteny_track) has every adapter,
-and [](/docs/tutorials/synteny_visualization) stacks more than two genomes from
-one PAF. Three or more genomes as one lane apiece, rather than every assembly
-anchored against one reference, is `MultiWaySyntenyDisplay`
-([grouping and lane order](/docs/config_guides/grouping_and_ordering#multiway-synteny)
-has a worked config).
+- [](/docs/config_guides/synteny_track) has every adapter.
+- [](/docs/tutorials/synteny_visualization) stacks more than two genomes from
+  one PAF.
+- `MultiWaySyntenyDisplay` draws three or more genomes in one track, a lane each
+  ([a worked config](/docs/config_guides/grouping_and_ordering#multiway-synteny)).
 
 ## Settings every track type shares {#shared-settings}
 
-A handful of setting names recur across track types. `field` names a feature
-field. Over a field's categories, `facet.sort`, `rows.sort` and a color's
-`scale.domain` list the values that lead, in order, and the rest follow after
-them; a color's `scale.range` gives the listed values their colors, as ggplot2's
-`breaks` with named `values` would. A threshold color reads `scale.domain` as
-its cut points, one fewer than the colors in `scale.range`, and a gradient pins
-its ends with `scale.domainMin` and `scale.domainMax`.
+A few setting names recur across track types, and `field` in any of them is a
+feature field:
+
+- **`facet.sort`, `rows.sort` and a color's `scale.domain`** list the values
+  that come first, in order. The rest follow.
+- **A color's `scale.range`** gives the values in `scale.domain` their colors.
+- **A threshold color** reads `scale.domain` as its cut points, one fewer than
+  the colors in `scale.range`.
 
 | Setting               | What it does                                                                                                                                                      | Track types                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -529,8 +508,8 @@ its ends with `scale.domainMin` and `scale.domainMax`.
 | `encoding.y`          | the value axis: `scale` (`type`, `domainMin`/`domainMax`, `fenceQuantile`, `share`), `axis` (`title`, `grid`) and `rules`, beside `field` on a quantitative track | quantitative, mark display, GWAS                                             |
 | `coverage.encoding.y` | the coverage band's depth axis: `scale` (`type`, `domainMin`/`domainMax`, `fenceQuantile`, `share`), `axis` (`title`, `grid`) and `rules`                         | alignments, synteny, MAF                                                     |
 
-A `coverage.encoding.y` channel captions an alignments track's coverage band,
-rules it at every tick and draws a labelled line at 20x:
+An alignments track whose coverage band has a caption, a line at every tick and
+a labelled line at 20x:
 
 ```json addtrack
 {
@@ -579,8 +558,15 @@ shows in the track details:
 }
 ```
 
-`refNameAliases` lines up tracks that name the same chromosome differently (chr1
-vs 1 vs NC_000001):
+`refNameAliases` lines up tracks that name the same chromosome differently, such
+as `chr1`, `1` and `NC_000001.11`. Its file is one you write: tab-separated, a
+line per chromosome, the genome's own name first
+([](/docs/config_guides/assemblies#configuring-reference-name-aliasing)).
+
+```text
+ctgA	chrA	NC_0001.1
+ctgB	chrB	NC_0002.1
+```
 
 ```json addassembly
 {
@@ -604,12 +590,13 @@ vs 1 vs NC_000001):
 https://host/jbrowse2/?config=config.json&assembly=volvox&loc=ctgA:1-50000&tracks=genes,coverage
 ```
 
-`assembly` is the `name` of an entry in `assemblies`, `loc` is a region or a
-gene name once you have run `jbrowse text-index`, and `tracks` is a list of
-`trackId`s. A link like this ignores any `defaultSession`; add
-`&extendSession=true` to keep the session and change only the location. See
-[](/docs/urlparams) for display settings in the link, multi-view layouts, and
-share links.
+- `assembly` is the `name` of an entry in `assemblies`.
+- `loc` is a region, or a gene name once you have run `jbrowse text-index`.
+- `tracks` is a list of `trackId`s.
+
+A link like this ignores any `defaultSession`. Add `&extendSession=true` to open
+the default session and add the link's location and tracks to it. For display
+settings and several views in a link, see [](/docs/urlparams).
 
 ## Where to go next
 
