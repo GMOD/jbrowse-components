@@ -25,15 +25,17 @@ function isDensityAdapter(type: string): type is keyof typeof densityFormats {
 }
 
 // The parser the format table's adapter for `file` selects. An alignment file
-// is named so the refusal can say what to do instead.
+// and a BCF are named so the refusal can say what to do instead.
 export function densityFormat(file: string): DensityFormat {
   const spec = matchFormat(fileNameOf(file))?.spec
   const adapterType = spec && 'adapterType' in spec ? spec.adapterType : ''
   if (!isDensityAdapter(adapterType)) {
     throw new Error(
-      trackTypeForAdapter(adapterType) === 'AlignmentsTrack'
-        ? `${file} is an alignment file, which make-density cannot read. Count coverage with a tool that reads BAM/CRAM (e.g. bamCoverage or mosdepth) and add its bigWig as a track.`
-        : `Cannot tell what kind of file ${file} is. make-density reads GFF3, GTF, BED and VCF, plain or bgzipped.`,
+      adapterType === 'BcfAdapter'
+        ? `${file} is a BCF, which make-density cannot read. Write it as a VCF first: bcftools view -Oz -o calls.vcf.gz ${file}`
+        : trackTypeForAdapter(adapterType) === 'AlignmentsTrack'
+          ? `${file} is an alignment file, which make-density cannot read. Count coverage with a tool that reads BAM/CRAM (e.g. bamCoverage or mosdepth) and add its bigWig as a track.`
+          : `Cannot tell what kind of file ${file} is. make-density reads GFF3, GTF, BED and VCF, plain or bgzipped.`,
     )
   }
   return densityFormats[adapterType]

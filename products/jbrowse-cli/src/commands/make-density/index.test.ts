@@ -159,6 +159,11 @@ test('rejects an alignment file', async () => {
   expect(error?.message).toContain('is an alignment file')
 })
 
+test('says how to convert a BCF', async () => {
+  const { error } = await runCommand(['make-density', 'calls.bcf'])
+  expect(error?.message).toContain('bcftools view -Oz')
+})
+
 test('rejects an extension it cannot read', async () => {
   await runInTmpDir(async ctx => {
     const file = path.join(ctx.dir, 'mystery.xyz')
