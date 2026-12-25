@@ -9,7 +9,7 @@ interface Window {
   // in every link's ?config=
   __jbrowseConfigPath?: string
   // Read by fetchRemoteConfig: appends a ?rand= cache-buster to the config URL
-  // (see docs/config_guides/avoiding_stale_config)
+  // (see docs/config_guides/deploying)
   __jbrowseCacheBuster?: boolean
   // set by public/index.html's early-config script, taken by prefetchConfig;
   // `url` is the response's own, after any redirect

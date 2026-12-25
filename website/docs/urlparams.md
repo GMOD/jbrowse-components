@@ -49,8 +49,8 @@ One linear genome view, from a handful of parameters:
   the assemblies and tracks.
 - To change the default without putting `?config=` in every link, set
   `window.__jbrowseConfigPath` in the `<head>` of `index.html`
-  ([](/docs/config_guides/avoiding_stale_config)). An explicit `?config=` still
-  wins.
+  ([](/docs/config_guides/deploying#serve-a-config-apart-from-the-app)). An
+  explicit `?config=` still wins.
 
 ### &assembly=
 
@@ -224,7 +224,8 @@ and moves to the next step once it is done.
 - Each hub opens with a single linear genome view. For several views, a
   workspace layout or a dotplot, put the hub in a session spec's
   [`sessionConnections`](#session-spec).
-- [](/docs/user_guides/hub_url) is the full workflow.
+- [](/docs/user_guides/connections#opening-a-hub-by-url) covers opening hubs by
+  hand too.
 
 ### &renderer=
 
