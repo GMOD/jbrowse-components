@@ -11,7 +11,7 @@ import {
 import { canonicalAdapterRefName } from '@jbrowse/core/util'
 import { THROUGH_HIDDEN_LABEL } from '@jbrowse/sv-core'
 
-import { pickRows } from './util.ts'
+import { pickRows, rowEnd } from './util.ts'
 
 import type { ConnectorRow, LayoutRecord } from './types.ts'
 import type { RefNameCanonicalizer, placeOnRow } from './util.ts'
@@ -221,9 +221,9 @@ export function layoutReadChains(
   return layouts
 }
 
-/** Where each row places a bp, and its width: the overlay's per-row geometry. */
+/** Where each row places a bp, its width and its zoom. */
 export interface RowPlacer {
-  layouts: { width: number }[]
+  layouts: { width: number; bpPerPx: number }[]
   getX: (
     level: number,
     refName: string,
@@ -285,14 +285,7 @@ function rowEnds(
   return copies.flatMap((e, index) => {
     const placed = getX(e.level, e.refName, bp)
     return placed
-      ? [
-          {
-            index,
-            level: e.level,
-            x: placed.x,
-            width: layouts[e.level]!.width,
-          },
-        ]
+      ? [{ index, ...rowEnd(e.level, placed, layouts[e.level]!) }]
       : []
   })
 }

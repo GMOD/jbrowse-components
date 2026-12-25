@@ -38,7 +38,7 @@ function context(reversed = false) {
       ],
     },
     tracks: [{ minimized: false, displays: [{}] }],
-    layouts: [{ width: 1000 }],
+    layouts: [{ width: 1000, bpPerPx: 1 }],
     getX: (_level: number, _refName: string, coord: number) => ({
       x: coord,
       reversed,
@@ -123,7 +123,10 @@ function twoRowContext(nearLevel: number) {
       { minimized: false, displays: [{}] },
       { minimized: false, displays: [{}] },
     ],
-    layouts: [{ width: 1000 }, { width: 1000 }],
+    layouts: [
+      { width: 1000, bpPerPx: 1 },
+      { width: 1000, bpPerPx: 1 },
+    ],
     getY: (level: number, [, top, , bottom]: readonly number[], at = 0.5) =>
       level * 100 + top! + (bottom! - top!) * at,
     assemblies: [undefined, undefined],
@@ -326,7 +329,10 @@ describe('a connector with an end on screen', () => {
         { minimized: false, displays: [{}] },
         { minimized: false, displays: [{}] },
       ],
-      layouts: [{ width: 1000 }, { width: 1000 }],
+      layouts: [
+        { width: 1000, bpPerPx: 1 },
+        { width: 1000, bpPerPx: 1 },
+      ],
       getX: (level: number, _refName: string, coord: number) => ({
         x:
           coord < 10_000 ? nearX - level * 50_000 : farX + (1 - level) * 50_000,

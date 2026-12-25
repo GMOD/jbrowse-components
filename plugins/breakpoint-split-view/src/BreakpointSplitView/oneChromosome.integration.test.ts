@@ -124,6 +124,16 @@ test.each([
   60000,
 )
 
+test.each([0, 1])(
+  'a deletion still joins its two panels with row %i zoomed out past the other',
+  async row => {
+    const view = await open(call(10_000, '<DEL>', 15_000), OVERLAPPING)
+    view.views[row]!.zoomTo(view.views[row]!.bpPerPx * 2.5)
+    expect(callRows(view)).toEqual([[0, 1]])
+  },
+  60000,
+)
+
 test('a callset on two whole-assembly panels draws no connectors', async () => {
   const conf = calls(
     Array.from({ length: 700 }, (_, i) => ({
