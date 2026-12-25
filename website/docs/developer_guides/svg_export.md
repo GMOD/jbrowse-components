@@ -262,9 +262,9 @@ export function PaintLayer({
 Type your draw function's context as `Ctx2D`, which accepts both. Write `<rect>`
 or `<path>` by hand only for small extras such as tree labels.
 
-`MarkSvgLayer` from `@jbrowse/display-kit/MarkSvgLayer` is a `PaintLayer` that
-runs a mark list. Its optional `paint` callback draws what the screen stacks
-over the canvas.
+`MarkSvgLayer`, the default export of `@jbrowse/display-kit/MarkSvgLayer`, is a
+`PaintLayer` that runs a mark list. Its optional `paint` callback draws what the
+screen stacks over the canvas.
 
 The export runs the Canvas2D painter, never the shader, so a change made only in
 a shader does not reach the figure.
