@@ -158,7 +158,12 @@ describe('a file its folder will not let be replaced is written in place', () =>
   test('the old file is left whole where no copy can be made', async () => {
     fs.chmodSync(dir, 0o555)
     openFailing(inTempFolder)
-    await expect(writeFileAtomic(file, 'new')).rejects.toThrow('ENOSPC')
+    const error: unknown = await writeFileAtomic(file, 'new').catch(
+      (e: unknown) => e,
+    )
+    expect(String(error)).toContain(`${file} was left unchanged`)
+    expect(String(error)).toContain('ENOSPC')
+    expect(String(error)).toContain('TMPDIR')
     expect(fs.readFileSync(file, 'utf8')).toBe('the longer old contents')
   })
 

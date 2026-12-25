@@ -143,7 +143,10 @@ export async function writeFileAtomic(filePath: string, data: string) {
       await writeAndSync(copy, data, 'wx', 0o600)
     } catch (e) {
       await fs.promises.unlink(copy).catch(() => {})
-      throw e
+      throw new Error(
+        `${target} was left unchanged, since its folder takes no new file and no safety copy could be made in ${os.tmpdir()} (${messageOf(e)}). The TMPDIR environment variable can name a folder you can write to.`,
+        { cause: e },
+      )
     }
   }
   try {
