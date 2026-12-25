@@ -12,7 +12,7 @@ import {
   preferIncumbent,
   voteEvidence,
 } from '../syntenyHysteresis.ts'
-import { isNamedRecord } from '../syntenyMate.ts'
+import { isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
 import { isPieceLane } from './copyLane.ts'
 import { flipPinOf, placePinOf } from './lanePins.ts'
 import {
@@ -243,7 +243,9 @@ function anchorOrderSign(
   for (const group of groups) {
     const p = group.mates.get(assemblyName)?.find(m => m.refName === refName)
     if (p) {
-      strand += p.orientation * group.weight
+      if (!isArrayRecord(group.feature)) {
+        strand += p.orientation * group.weight
+      }
       if (isNamedRecord(group.feature)) {
         const center = mid(p)
         if (prev !== undefined) {
@@ -466,7 +468,7 @@ function orientationVote(
  * The weight of the pairs of runs that the reference and the lane both put in
  * an order, and of those the two order oppositely. `columns` are the runs at
  * each reference px, left to right. An alignment also pairs with itself, its
- * bases running the way its strand does.
+ * bases running the way its strand does; an array record pairs no base.
  */
 function weightedPairs(
   columns: LanePlacement[][],
@@ -496,7 +498,7 @@ function weightedPairs(
       const after = seen - upTo(rank)
       total += weight * (before + after)
       backwards += weight * after
-      if (!isNamedRecord(feature)) {
+      if (!isNamedRecord(feature) && !isArrayRecord(feature)) {
         const own = weight ** 2 / 2
         total += own
         backwards += runsBackwards(run) ? own : 0

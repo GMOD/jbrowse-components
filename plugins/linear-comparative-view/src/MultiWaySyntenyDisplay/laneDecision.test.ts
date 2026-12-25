@@ -776,6 +776,28 @@ describe('the orientation', () => {
     expect(settle(entering, held).flipped).toBe(false)
   })
 
+  const array = (start: number, length: number, mateStart: number) =>
+    new SimpleFeature({
+      ...aligned('array', start, length, mateStart, -1).toJSON(),
+      type: 'array',
+    })
+
+  test('an array record on the reverse strand turns no lane, fresh or held', () => {
+    const between = groupFeatures([
+      aligned('left', 0, 100, 500_000, 1),
+      array(100, 800, 500_100),
+      aligned('right', 900, 100, 500_900, 1),
+    ])
+    expect(settle(between).flipped).toBe(false)
+
+    const inside = groupFeatures([array(0, 1000, 500_000)])
+    const forward = groupFeatures([aligned('fwd', 0, 1000, 500_000, 1)])
+    expect(settle(inside).flipped).toBe(false)
+    expect(settle(inside, new Map([['peach', settle(forward)]])).flipped).toBe(
+      false,
+    )
+  })
+
   // copies of one array all match the one lane gene, so they order nothing
   const tandemArray = (order: 1 | -1) =>
     groupFeatures([
