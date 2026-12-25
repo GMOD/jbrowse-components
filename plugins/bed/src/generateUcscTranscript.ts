@@ -1,7 +1,7 @@
 import { copyExcept } from './copyExcept.ts'
-import { toNumberList } from './numberColumns.ts'
+import { toNumber, toNumberList } from './numberColumns.ts'
 
-import type { NumberListColumn } from './numberColumns.ts'
+import type { NumberColumn, NumberListColumn } from './numberColumns.ts'
 import type { MinimalFeature } from './types.ts'
 
 interface UcscTranscriptCheck {
@@ -48,51 +48,37 @@ export function isUcscTranscript(
   )
 }
 
-interface Span {
-  start: number
-  end: number
+// `parts` in transcript order. A CDS with no frame of its own continues from the
+// one before it, and those before the first known frame are worked back from it:
+// counting from the CDS start is wrong for a transcript whose 5' end is
+// incomplete, which starts out of frame.
+function setPhases(parts: { cds: MinimalFeature; frame?: number }[]) {
+  const known = parts.findIndex(p => p.frame !== undefined)
+  let frame = parts[known]?.frame ?? 0
+  for (let i = known - 1; i >= 0; i--) {
+    const { start, end } = parts[i]!.cds
+    frame = (((frame - (end - start)) % 3) + 3) % 3
+  }
+  for (const { cds, frame: own } of parts) {
+    frame = own ?? frame
+    cds.phase = frameToPhase(frame)
+    frame = (frame + cds.end - cds.start) % 3
+  }
 }
 
-// The UCSC frame of each coding span, both in genomic order. `known` is
-// undefined where exonFrames gives none, and that span continues from its
-// nearest neighbour in transcript order: counting from the CDS start is wrong
-// for a transcript whose 5' end is incomplete, which starts out of frame.
-function codingFrames(
-  spans: Span[],
-  strand: number,
-  known: (number | undefined)[],
-) {
-  function inTranscriptOrder<T>(list: T[]) {
-    return strand > 0 ? list : list.toReversed()
-  }
-  const widths = inTranscriptOrder(spans.map(s => s.end - s.start))
-  const frames = inTranscriptOrder(known)
-  const firstKnown = frames.findIndex(frame => frame !== undefined)
-  const basesBefore = widths
-    .slice(0, Math.max(firstKnown, 0))
-    .reduce((a, b) => a + b, 0)
-  let frame = ((((frames[firstKnown] ?? 0) - basesBefore) % 3) + 3) % 3
-  const out: number[] = []
-  for (const [i, width] of widths.entries()) {
-    frame = frames[i] ?? frame
-    out.push(frame)
-    frame = (frame + width) % 3
-  }
-  return inTranscriptOrder(out)
-}
-
-// exonFrames' entry for each block makeBlocks kept, which leaves out a
-// zero-length one. A list that does not match the blocks says nothing about
-// which frame is whose, so it is not read.
+// exonFrames' entry for each block makeBlocks keeps: the first `blockCount`,
+// less any of zero length. A list too short to cover them does not say which
+// frame is whose, so it is not read.
 function framesOfBlocks(
   exonFrames: number[] | undefined,
   blockSizes: number[] | undefined,
   blockCount: number,
 ) {
-  const frames = blockSizes
-    ? exonFrames?.filter((_, i) => blockSizes[i]! > 0)
-    : exonFrames
-  return frames?.length === blockCount ? frames : undefined
+  return exonFrames && exonFrames.length >= blockCount
+    ? exonFrames.filter(
+        (_, i) => i < blockCount && (!blockSizes || blockSizes[i]! > 0),
+      )
+    : undefined
 }
 
 // convert UCSC exonFrames (0,1,2) to GFF phase: frame 0→0, frame 1→2, frame 2→1
@@ -170,7 +156,7 @@ export function generateUcscTranscript(
   const blockFrames = framesOfBlocks(
     exonFrames,
     toNumberList(data.blockSizes as NumberListColumn | undefined),
-    blocks.length,
+    toNumber(data.blockCount as NumberColumn | undefined) ?? blocks.length,
   )
   // paired before the sort, so a frame stays with its block
   const feats = blocks
@@ -210,23 +196,9 @@ export function generateUcscTranscript(
     }
   }
 
-  const coding = feats.filter(
-    ({ block }) => thickStart < block.end && thickEnd > block.start,
-  )
-  const frames = codingFrames(
-    coding.map(({ block }) => ({
-      start: Math.max(block.start, thickStart),
-      end: Math.min(block.end, thickEnd),
-    })),
-    strand,
-    coding.map(({ frame }) =>
-      frame !== undefined && frame >= 0 ? frame : undefined,
-    ),
-  )
-
+  const parts: { cds: MinimalFeature; frame?: number }[] = []
   const subfeatures: MinimalFeature[] = []
-  let codingIndex = 0
-  for (const { block } of feats) {
+  for (const { block, frame } of feats) {
     const { start: bStart, end: bEnd } = block
 
     if (thickStart >= bEnd) {
@@ -246,12 +218,17 @@ export function generateUcscTranscript(
         })
       }
 
-      subfeatures.push({
+      const cds = {
         type: 'CDS',
-        phase: frameToPhase(frames[codingIndex++]!),
+        phase: 0,
         start: Math.max(bStart, thickStart),
         end: Math.min(bEnd, thickEnd),
         refName,
+      }
+      subfeatures.push(cds)
+      parts.push({
+        cds,
+        frame: frame === 0 || frame === 1 || frame === 2 ? frame : undefined,
       })
 
       if (bEnd > thickEnd) {
@@ -264,6 +241,8 @@ export function generateUcscTranscript(
       }
     }
   }
+
+  setPhases(strand > 0 ? parts : parts.toReversed())
 
   return {
     ...rest,

@@ -406,6 +406,65 @@ describe('featureData', () => {
     expect(phases).toEqual([0, 1])
   })
 
+  // the first block starts in frame 1, so phases counted from the CDS start,
+  // 0 2 1 0, differ from these in every block
+  it.each([
+    [
+      'a zero-length block',
+      '5',
+      '100,100,0,100,100,',
+      '1,2,-1,0,1,',
+      [2, 1, 0, 2],
+    ],
+    [
+      'more sizes than blockCount',
+      '3',
+      '100,100,100,100,',
+      '1,2,0,1,',
+      [2, 1, 0],
+    ],
+  ])(
+    'pairs exonFrames with their blocks given %s',
+    (_, count, sizes, frames, phases) => {
+      const result = featureData({
+        splitLine: [
+          'chr1',
+          '1000',
+          '2000',
+          'g1',
+          '0',
+          '+',
+          '1000',
+          '2000',
+          count,
+          sizes,
+          '0,200,300,400,600,',
+          frames,
+        ],
+        refName: 'chr1',
+        start: 1000,
+        end: 2000,
+        uniqueId: 'test-pairing',
+        scoreColumn: '',
+        ...withNames([
+          'chrom',
+          'chromStart',
+          'chromEnd',
+          'name',
+          'score',
+          'strand',
+          'thickStart',
+          'thickEnd',
+          'blockCount',
+          'blockSizes',
+          'chromStarts',
+          'exonFrames',
+        ]),
+      })
+      expect(result.subfeatures?.map(f => f.phase)).toEqual(phases)
+    },
+  )
+
   it('treats a "." score as missing (undefined) rather than NaN', () => {
     const result = featureData({
       splitLine: ['chr1', '1000', '2000', 'feat1', '.', '+'],

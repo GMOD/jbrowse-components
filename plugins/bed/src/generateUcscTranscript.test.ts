@@ -608,10 +608,7 @@ describe('generateUcscTranscript', () => {
     const phases = (
       blocks: [start: number, end: number][],
       exonFrames: unknown,
-      {
-        strand = 1,
-        blockSizes,
-      }: { strand?: number; blockSizes?: number[] } = {},
+      { strand = 1 }: { strand?: number } = {},
     ) =>
       generateUcscTranscript({
         uniqueId: 'frames',
@@ -622,7 +619,6 @@ describe('generateUcscTranscript', () => {
         thickStart: 0,
         thickEnd: 1000,
         exonFrames,
-        blockSizes,
         subfeatures: blocks.map(([start, end]) => ({
           type: 'block',
           start,
@@ -651,7 +647,8 @@ describe('generateUcscTranscript', () => {
     })
 
     it('keeps a frameshift the known frames record', () => {
-      expect(phases(four, [0, 2, -1, 1])).toEqual([0, 1, 0, 2])
+      // counting on from the first block would give the third frame 2
+      expect(phases(four, [0, 0, -1, 1])).toEqual([0, 0, 2, 2])
     })
 
     it('counts from the CDS start when no block has a frame', () => {
@@ -660,10 +657,8 @@ describe('generateUcscTranscript', () => {
       expect(phases(four, [0, 0])).toEqual([0, 2, 1, 0])
     })
 
-    it('reads past the frame of a zero-length block makeBlocks left out', () => {
-      expect(
-        phases(four, [0, 1, -1, 2, 0], { blockSizes: [100, 100, 0, 100, 100] }),
-      ).toEqual([0, 2, 1, 0])
+    it('takes a frame that is not 0, 1 or 2 for a missing one', () => {
+      expect(phases(four, [0, 4, Number.NaN, 0])).toEqual([0, 2, 1, 0])
     })
 
     it('keeps each frame with its block when the blocks are out of order', () => {
