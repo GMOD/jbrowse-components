@@ -12,8 +12,8 @@ Ask an AI agent, in plain words, to align two fruit fly species, build the views
 
 Page: https://jbrowse.org/jb2/docs/tutorials/agent_synteny/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.fa.gz
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.fa.gz
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.fa.gz
 - https://jbrowse.org/demos/fly_agent_synteny/config.json
 
 ## Predict what a noncoding variant does with AlphaGenome
@@ -22,7 +22,7 @@ Ask AlphaGenome what a variant does to expression, open chromatin and splicing i
 
 Page: https://jbrowse.org/jb2/docs/tutorials/alphagenome/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit
 - https://jbrowse.org/demos/alphagenome/config.json
 - https://jbrowse.org/demos/alphagenome2_singlecell/config.json
 - https://jbrowse.org/demos/alphagenome2_singlecell/ets2/credible_set.vcf.gz
@@ -112,8 +112,8 @@ Draw treatment and control signal on one axis with the called peaks under it, co
 
 Page: https://jbrowse.org/jb2/docs/tutorials/chipseq_peaks/
 
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/encBlacklist.bb
+- https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.2bit
 - https://jbrowse.org/demos/chipseq_peaks/config.json
 - https://jbrowse.org/demos/chipseq_peaks/gr_dex.chr17.bw
 - https://jbrowse.org/demos/chipseq_peaks/gr_untreated.chr17.bw
@@ -129,7 +129,7 @@ Merge one ChromHMM segmentation per cell type into a single track with a row per
 
 Page: https://jbrowse.org/jb2/docs/tutorials/chromhmm/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/hg19.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/hg19/bigZips/hg19.2bit
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/demos/chromhmm/roadmap_15state_127epigenomes.bb
 - https://jbrowse.org/demos/chromhmm/wgEncodeBroadHmm.multirow.bb
@@ -179,7 +179,7 @@ Call runs of homozygosity with bcftools roh, paint them one row per animal, and 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_roh/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
 - https://jbrowse.org/demos/dog10k/roh/dog10k_roh.chr38.vcf.gz
 - https://jbrowse.org/demos/dog10k/roh/dog10k_roh.chr38.vcf.gz.csi
@@ -191,7 +191,7 @@ Scan toy against giant breeds for allele-frequency differences, open the peak at
 
 Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_selection/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz.csi
@@ -204,7 +204,7 @@ Compare a real deletion in NHEJ1 with two FGF4 intron deletions that are the foo
 
 Page: https://jbrowse.org/jb2/docs/tutorials/dog10k_svs/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
 - https://jbrowse.org/demos/dog10k_sv_reads/dog10k_fgf4_CHIH000005.bam
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
@@ -323,7 +323,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/hic_structural_variants/
 
 - https://encode-public.s3.amazonaws.com/2021/10/28/4d332729-3463-4782-b33c-76e4fa8ff72a/ENCFF080DPJ.hic
 - https://encode-public.s3.amazonaws.com/2021/10/28/6f0cc163-86c7-4a68-baac-65af90f5a90d/ENCFF053VBX.hic
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/mane/mane.1.0.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/mane/mane.1.0.bb
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
 
@@ -361,9 +361,9 @@ Correlate a VCF's variants with PLINK, find the edges of an LD block around a hu
 Page: https://jbrowse.org/jb2/docs/tutorials/ld_human/
 
 - https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/recombRate/recombAvg.bw
-- https://hgdownload.soe.ucsc.edu/goldenPath/anoGam3/bigZips/anoGam3.2bit
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarMain.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/recombRate/recombAvg.bw
+- https://genome-browser.s3.amazonaws.com/goldenPath/anoGam3/bigZips/anoGam3.2bit
 - https://jbrowse.org/demos/popgen/ag1000g_2La_CMgam.vcf.gz
 - https://jbrowse.org/demos/popgen/ag1000g_2La_CMgam_samples.tsv
 - https://jbrowse.org/demos/popgen/ag1000g_2La_GAgam.vcf.gz
@@ -383,7 +383,7 @@ Paint wolf-derived haplotype blocks in wolfdog breeds, against other breeds and 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/local_ancestry/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.2bit
 - https://jbrowse.org/code/jb2/main/test_data/dog10k/config.json
 - https://kiddlabshare.med.umich.edu/dog10K/phased-imputation-panel/AutoAndXPAR.Dog10K.phased.bcf
 
@@ -393,14 +393,14 @@ Check whether a locus can support the calls made on it, using the mappability, c
 
 Page: https://jbrowse.org/jb2/docs/tutorials/mappability_qc/
 
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/dgv/dgvMerged.bb
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/lrSv/1kgOnt.bb
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/GIAB/alllowmapandsegdupregions.bb
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/comments.bb
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/grcExclusions.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/dgv/dgvMerged.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/lrSv/1kgOnt.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/GIAB/alllowmapandsegdupregions.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/comments.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/encBlacklist.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/problematic/grcExclusions.bb
 - https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram
 - https://jbrowse.org/demos/1000g_slices/NA12878.chr5_SMN1_control.cram.crai
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
@@ -522,8 +522,8 @@ Read published structural variants from a graph of cattle and their relatives, t
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_cattle/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.2bit
-- https://hgdownload.soe.ucsc.edu/goldenPath/bosTau9/bigZips/bosTau9.fa.gz
+- https://genome-browser.s3.amazonaws.com/goldenPath/bosTau9/bigZips/bosTau9.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/bosTau9/bigZips/bosTau9.fa.gz
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_cattle.json
 - https://jbrowse.org/demos/bovine_lanes/ANG.chrom.sizes
 - https://jbrowse.org/demos/bovine_lanes/bovine_lanes.kit.paf
@@ -548,8 +548,8 @@ Check a panel of assemblies, build a graph of their structural variants with min
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.2bit
-- https://hgdownload.soe.ucsc.edu/goldenPath/ce11/bigZips/ce11.fa.gz
+- https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/ce11/bigZips/ce11.fa.gz
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_celegans.json
 - https://jbrowse.org/demos/celegans_pangenome/celegans-ce11-minigraph.vcf.gz
 - https://jbrowse.org/demos/celegans_pangenome/liftoff/DL238.chrom.sizes
@@ -567,7 +567,7 @@ Count the copies of AMY2B in dog, wolf and dingo assemblies from the genes found
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_dog/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/canFam4/bigZips/canFam4.fa.gz
+- https://genome-browser.s3.amazonaws.com/goldenPath/canFam4/bigZips/canFam4.fa.gz
 - https://jbrowse.org/demos/gene_rows/dog/config.json
 - https://jbrowse.org/ucsc/canFam4/ncbiRefSeq.gff.gz
 
@@ -591,7 +591,7 @@ Stack assemblies at a nicotine resistance gene, tell apart strains whose duplica
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_fly/
 
 - https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/003/402/005/GCA_003402005.1_ASM340200v1/GCA_003402005.1_ASM340200v1_genomic.fna.gz
-- https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.fa.gz
+- https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.fa.gz
 - https://jbrowse.org/demos/gene_rows/fly/config.json
 - https://jbrowse.org/ucsc/dm6/ncbiRefSeq.gff.gz
 
@@ -609,9 +609,9 @@ Stack strain assemblies at Nnt, where the mm39 reference lacks five exons, to te
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_mouse/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/mm39/bigZips/mm39.fa.gz
-- https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz
-- https://hgdownload.soe.ucsc.edu/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz
+- https://genome-browser.s3.amazonaws.com/goldenPath/mm39/bigZips/mm39.fa.gz
+- https://genome-browser.s3.amazonaws.com/hubs/GCA/921/999/005/GCA_921999005.2/GCA_921999005.2.fa.gz
+- https://genome-browser.s3.amazonaws.com/hubs/GCA/921/999/865/GCA_921999865.2/GCA_921999865.2.fa.gz
 - https://jbrowse.org/demos/gene_rows/mouse/config.json
 - https://jbrowse.org/ucsc/mm39/ncbiRefSeq.gff.gz
 
@@ -636,8 +636,8 @@ Find the Green Revolution deletion in rice assemblies, trace a seed-width scan t
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_rice/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/bbi/GCF_034140825.1_ASM3414082v1.ncbiRefSeq.bb
 - https://jbrowse.org/code/jb2/main/test_data/graphgenomeview/pangenome_rice.json
 - https://jbrowse.org/demos/rice/rice_gse5.3k.vcf.gz
 - https://jbrowse.org/demos/rice/rice_gse5.3k_samples.tsv
@@ -660,8 +660,8 @@ Count copies of SlKLUH in assemblies and in the reads of 67 accessions, compare 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/pangenome_tomato/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/bbi/GCF_036512215.1_SLM_r2.1.ncbiRefSeq.bb
 - https://jbrowse.org/code/jb2/main/test_data/tomato_sv_loci/config.json
 - https://jbrowse.org/demos/gene_rows/tomato/config.json
 - https://jbrowse.org/demos/tomato/SL4.0.fa.gz
@@ -700,7 +700,7 @@ Compute Fst, diversity and Tajima's D from one VCF, find a recent sweep at an in
 
 Page: https://jbrowse.org/jb2/docs/tutorials/population_genomics/
 
-- https://hgdownload.soe.ucsc.edu/goldenPath/dm6/bigZips/dm6.2bit
+- https://genome-browser.s3.amazonaws.com/goldenPath/dm6/bigZips/dm6.2bit
 - https://jbrowse.org/demos/popgen/fst_In2Lt.bw
 - https://jbrowse.org/demos/popgen/pi_all.bw
 - https://jbrowse.org/demos/popgen/pi_ratio_In2Lt.bw
@@ -717,8 +717,8 @@ Stack the great apes, a gibbon and a macaque under a human locus by joining thei
 
 Page: https://jbrowse.org/jb2/docs/tutorials/primate_orthologs_synteny/
 
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit
-- https://hgdownload.soe.ucsc.edu/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/GCF_028858775.2.2bit
+- https://genome-browser.s3.amazonaws.com/hubs/GCF/028/858/775/GCF_028858775.2/bbi/GCF_028858775.2_NHGRI_mPanTro3-v2.1_pri.ncbiRefSeq.bb
 - https://jbrowse.org/demos/ecoli_orthologs/config.json
 - https://jbrowse.org/demos/primate_orthologs/config.json
 - https://jbrowse.org/genomes/GRCh38/fasta/hg38.prefix.fa.gz
@@ -801,7 +801,7 @@ Page: https://jbrowse.org/jb2/docs/tutorials/scrna_pseudobulk/
 
 - https://cf.10xgenomics.com/samples/cell-arc/1.0.0/pbmc_granulocyte_sorted_3k/pbmc_granulocyte_sorted_3k_atac_fragments.tsv.gz
 - https://cf.10xgenomics.com/samples/cell-exp/3.0.2/5k_pbmc_v3/5k_pbmc_v3_possorted_genome_bam.bam
-- https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes
+- https://genome-browser.s3.amazonaws.com/goldenPath/hg38/bigZips/hg38.chrom.sizes
 - https://jbrowse.org/code/jb2/main/test_data/config_demo.json
 - https://jbrowse.org/code/jb2/main/test_data/scrna_pbmc5k/config.json
 - https://jbrowse.org/demos/alphagenome2_singlecell/config.json
@@ -915,7 +915,7 @@ Draw a cohort's mutations as a matrix with one row per tumor, group the rows by 
 
 Page: https://jbrowse.org/jb2/docs/tutorials/tcga_cohort_mutations/
 
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/uniprot/unipDomain.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/uniprot/unipDomain.bb
 - https://jbrowse.org/demos/1000g/config.json
 - https://jbrowse.org/demos/tcga/tcga_brca_clinical.tsv
 - https://jbrowse.org/demos/tcga/tcga_brca_mutations.vcf.gz
@@ -928,8 +928,8 @@ Compare two stop codons near the end of BRCA2, one pathogenic and one benign, ag
 
 Page: https://jbrowse.org/jb2/docs/tutorials/variant_interpretation/
 
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/bbi/clinvar/clinvarMain.bb
-- https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/bbi/clinvar/clinvarMain.bb
+- https://genome-browser.s3.amazonaws.com/gbdb/hg38/gnomAD/v4.1.1/exomes/exomes.bb
 - https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram
 - https://jbrowse.org/demos/1000g_slices/HG00108.chr13_BRCA2.cram.crai
 - https://jbrowse.org/ucsc/hg38/config.json
