@@ -7,29 +7,24 @@ description:
   htmlwidget
 ---
 
-[JBrowseR](https://github.com/GMOD/JBrowseR) renders a JBrowse 2 linear genome
-view, drawn on the GPU, as an [htmlwidget](https://www.htmlwidgets.org/). Embed
-a full genome browser in an R Markdown document or Shiny app, or launch one from
-the R console. It shares the same framework-agnostic view core as the
-[Python anywidget](/docs/jbrowse_anywidget), so both stay in step.
+[JBrowseR](https://github.com/GMOD/JBrowseR) puts a JBrowse 2 genome browser in
+an R Markdown document or a Shiny app, or opens one from the R console, as an
+[htmlwidget](https://www.htmlwidgets.org/).
 
 ## Install
 
+Install from GitHub. CRAN has an older version, 0.10.2, whose functions differ
+from the ones below:
+
 ```r
-# install.packages("devtools")
-devtools::install_github("GMOD/JBrowseR")
+# install.packages("pak")
+pak::pak("GMOD/JBrowseR")
 ```
 
-## A declarative API
+## A first browser
 
-Every argument is a JBrowse [embedding option](/docs/embedded_components), named
-as JBrowse names it and passed through unchanged. Assemblies, tracks and views
-are JBrowse's own [config objects](/docs/config_guide) written as R lists, so
-any track type, view type or option works with nothing added to the package, and
-a whole config is `do.call(JBrowseRApp, config)`.
-
-Name a hosted genome and the assembly, reference-name aliases, cytobands, and
-gene-name search all come preconfigured, and `location` can be a gene symbol:
+Name a hosted genome, and its aliases, cytobands and gene-name search come with
+it, so `location` can be a gene symbol:
 
 ```r
 library(JBrowseR)
@@ -53,9 +48,23 @@ JBrowseR(
 )
 ```
 
-`track_data_frame()` turns an in-memory data frame into a track with no file or
-server, which a config file cannot express. A genome of your own is
-`list(name = "mygenome", uri = "https://.../mygenome.fa.gz")`.
+- **A data frame** becomes a track with `track_data_frame()`, with no file or
+  server.
+- **A genome of your own** is
+  `list(name = "mygenome", uri = "https://.../mygenome.fa.gz")`.
+- **Files on your computer** go in `local_files`, a vector of paths. A track
+  then uses the file's name as its `uri`, and an index beside the file comes
+  along.
+
+## Every option is JBrowse's own
+
+Each argument is a JBrowse [embedding option](/docs/embedded_components) under
+the name JBrowse gives it. Assemblies, tracks and views are JBrowse's
+[config objects](/docs/config_guide) written as R lists, so any track type, view
+type or option works, and a whole config is `do.call(JBrowseRApp, config)`.
+
+R turns a vector of one into a single value, so write a field JBrowse reads as a
+list with `list()`, as in `assemblyNames = list("hg38")`.
 
 ## Comparing genomes
 
@@ -102,11 +111,17 @@ data of the [E. coli synteny tutorial](/docs/tutorials/synteny_visualization).
 
 ## Reacting to clicks in Shiny
 
-Rendered inside Shiny, clicking a feature sets
-`input$<outputId>_selected_feature` to the feature's data, so tables, plots, and
-links can follow the current selection. Pair `JBrowseROutput()` with
-`renderJBrowseR()`, or `JBrowseRAppOutput()` with `renderJBrowseRApp()`, and
-`update_jbrowse()` changes options on a browser already on the page.
+Pair `JBrowseROutput()` with `renderJBrowseR()`, or `JBrowseRAppOutput()` with
+`renderJBrowseRApp()`. The browser sets three inputs, named after its output id:
+
+| Input                               | Value                                     |
+| ----------------------------------- | ----------------------------------------- |
+| `input$<outputId>_selected_feature` | the clicked feature                       |
+| `input$<outputId>_location`         | the region on screen                      |
+| `input$<outputId>_session`          | the layout, which `session =` opens again |
+
+`update_jbrowse()` changes a browser already on the page:
+`observeEvent(input$gene, update_jbrowse("browser", location = input$gene))`.
 
 ## Run in Colab
 
