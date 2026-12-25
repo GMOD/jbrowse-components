@@ -76,6 +76,7 @@ async function pruneOldSessions(
 
 interface SnapshotWrite {
   snap: unknown
+  takenAt: Date
   edited: boolean
   landed: boolean
 }
@@ -125,7 +126,7 @@ export async function saveSessionSnapshot(
     return undefined
   }
   const edited = prev?.snap === snap ? prev.edited : prev !== undefined
-  const write = { snap, edited, landed: false }
+  const write = { snap, takenAt, edited, landed: false }
   snapshotWrites.set(session, write)
   const db = await getSessionDB()
   if (db) {
@@ -254,20 +255,20 @@ function setupThumbnailCapture(self: WebRootModel) {
 // the session so each caller does its own getSnapshot — which is what keeps the
 // autorun below tracking it (see the MST notes in CLAUDE.md).
 //
-// `createdAt` is when the snapshot was taken, as the database row's `updatedAt`
-// is, so the next load can tell which of the two is newer. `unsaved` says the
-// row never got this state, so a newer row does not hold it either, and
+// `createdAt` is when the session was last seen to change, as the database row's
+// `updatedAt` is, so the next load can tell which of the two is newer. `unsaved`
+// says the row never got this state, so a newer row does not hold it either, and
 // `configPath` is for the session no row was ever written for.
 function writeSessionSnapshot(
   sessionSnap: unknown,
   configPath: string | undefined,
-  unsaved = false,
+  { createdAt, unsaved }: { createdAt: Date; unsaved?: boolean },
 ) {
   sessionStorage.setItem(
     'current',
     JSON.stringify({
       session: sessionSnap,
-      createdAt: new Date(),
+      createdAt,
       configPath: configKey(configPath),
       unsaved,
     }),
@@ -313,11 +314,11 @@ function setupUnloadFlush(self: WebRootModel) {
         session.savePendingTrackEdits()
         const snap = getSnapshot(session)
         const write = snapshotWrites.get(session)
-        writeSessionSnapshot(
-          snap,
-          self.configPath,
-          !(write?.landed && write.snap === snap),
-        )
+        const saved = write?.landed && write.snap === snap
+        writeSessionSnapshot(snap, self.configPath, {
+          createdAt: saved ? write.takenAt : new Date(),
+          unsaved: !saved,
+        })
       } catch {
         // nothing useful left to do with it
       }
@@ -364,7 +365,9 @@ export function setupSessionStorageAutosave(self: WebRootModel) {
           const s = self.session
           const sessionSnap = getSnapshot<Record<string, unknown>>(s)
           try {
-            writeSessionSnapshot(sessionSnap, self.configPath)
+            writeSessionSnapshot(sessionSnap, self.configPath, {
+              createdAt: new Date(),
+            })
             autosaveReporter.saved(s)
           } catch (e) {
             console.error(e)

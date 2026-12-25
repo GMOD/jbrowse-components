@@ -137,6 +137,22 @@ test('the copy an unload leaves says whether the database has it', async () => {
   expect(unsavedAtUnload()).toBe(true)
 })
 
+// with no Web Locks another tab can have saved this id since, and an idle tab's
+// unload must not pass its older state off as later
+test('an unload with nothing changed keeps the time the state was saved', async () => {
+  const root = makeRoot()
+  await save(root)
+  const { takenAt } = jest.mocked(upsertSessionRows).mock.calls[0]![2]
+  await new Promise(resolve => setTimeout(resolve, 30))
+  const dateAtUnload = () => {
+    window.dispatchEvent(new Event('beforeunload'))
+    return +new Date(JSON.parse(sessionStorage.getItem('current')!).createdAt)
+  }
+  expect(dateAtUnload()).toBe(+takenAt)
+  root.renameCurrentSession('renamed')
+  expect(dateAtUnload()).toBeGreaterThan(+takenAt)
+})
+
 test('rewriting a failed boot write keeps it unedited', async () => {
   const root = makeRoot()
   jest
