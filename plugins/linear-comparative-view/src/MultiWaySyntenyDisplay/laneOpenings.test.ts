@@ -1932,6 +1932,48 @@ describe('one forward gap holding turned pieces, over seeded arrangements', () =
   })
 })
 
+test('a lane contig of four times the pieces costs its gap scan about four times the reads', () => {
+  const PIECE_BP = 12_000
+  const PITCH_BP = 20_000
+  const readsOver = (count: number) => {
+    let reads = 0
+    const groups = groupFeatures(
+      Array.from(
+        { length: count },
+        (_, i) =>
+          new SimpleFeature({
+            uniqueId: `p${i}`,
+            refName: 'chr1',
+            start: i * PITCH_BP,
+            end: i * PITCH_BP + PIECE_BP,
+            strand: i % 2 ? -1 : 1,
+            assemblyName: 'hg38',
+            mate: {
+              assemblyName: 'L',
+              refName: 'ctg',
+              start: i * PITCH_BP,
+              end: i * PITCH_BP + PIECE_BP,
+            },
+          }),
+      ),
+    ).map(group => ({
+      ...group,
+      anchor: new Proxy(group.anchor, {
+        get(anchor, key) {
+          reads++
+          return Reflect.get(anchor, key)
+        },
+      }),
+    }))
+    const inverted = laneIndelsOf(groups)
+      .changes('L', 'ctg')
+      .filter(c => c.kind === 'inversion')
+    expect(inverted.length).toBeGreaterThan(count / 2 - 2)
+    return reads
+  }
+  expect(readsOver(1600) / readsOver(400)).toBeLessThan(6)
+})
+
 describe('a pivot inside a hole', () => {
   // the lane's first piece carries a 4 kb insertion, then a 30 kb deletion
   const record = (id: string, start: number, end: number, mate: Span) =>
