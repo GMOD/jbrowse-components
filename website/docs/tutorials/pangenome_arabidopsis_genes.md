@@ -14,7 +14,7 @@ annotation gives a gene the same id, joining them on that id shows which genomes
 lack it. We join 27 _Arabidopsis thaliana_ accessions and look at _RPS5_, a
 disease-resistance gene that some lack.
 
-<Figure caption="RPS5 (AT1G12220) on Col-0 with eight accessions as lanes, genes and ribbons colored core, dispensable or private. The lower four lanes lack RPS5." src="/img/pangenes/rps5_lanes.png" />
+<Figure caption="RPS5 (AT1G12220) on Col-0, with a lane for each of eight accessions. Genes that all 27 accessions have are grey, and genes that some lack are orange. The lower four lanes lack RPS5." src="/img/pangenes/rps5_lanes.png" />
 
 ## Prerequisites
 
