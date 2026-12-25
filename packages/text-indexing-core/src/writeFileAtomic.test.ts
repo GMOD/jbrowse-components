@@ -224,3 +224,18 @@ test('a read-only file is refused rather than replaced', async () => {
 
   expect(fs.readFileSync(file, 'utf8')).toBe('{}')
 })
+
+test('a link planted at a copy’s name is not written through', async () => {
+  const file = path.join(dir, 'config.json')
+  const victim = path.join(dir, 'victim')
+  fs.writeFileSync(file, 'old')
+  fs.writeFileSync(victim, 'untouched')
+  const { open } = fs.promises
+  jest.spyOn(fs.promises, 'open').mockImplementation(async (p, ...rest) => {
+    fs.symlinkSync(victim, String(p))
+    return open(p, ...rest)
+  })
+  await expect(writeFileAtomic(file, 'new')).rejects.toThrow('EEXIST')
+  expect(fs.readFileSync(victim, 'utf8')).toBe('untouched')
+  expect(fs.readFileSync(file, 'utf8')).toBe('old')
+})

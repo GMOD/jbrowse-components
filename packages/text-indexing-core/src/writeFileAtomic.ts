@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -31,9 +31,11 @@ export function isRefusal(e: unknown) {
 // Write a sibling temp file and rename it into place instead: rename is atomic,
 // so a reader sees the whole old file or the whole new one, never half of
 // either. The temp is in the destination's own directory, so the rename never
-// has to cross a filesystem, and its name carries the pid and a counter so two
-// writers (two saves of the same session racing) can't share one.
-let tmpFileCounter = 0
+// has to cross a filesystem. Its name is random, so two writers can't share one
+// and nobody else who can write to the folder can plant a link at it.
+function copyName(filePath: string) {
+  return `${filePath}.${randomBytes(6).toString('hex')}.tmp`
+}
 
 // Windows refuses to rename over a file another process holds open — antivirus
 // or the search indexer reading what was just written — for as long as it holds
@@ -61,14 +63,23 @@ export async function renameWithRetry(from: string, to: string) {
   }
 }
 
-async function writeAndSync(filePath: string, data: string, mode?: number) {
-  const handle = await fs.promises.open(filePath, 'w', mode)
+async function writeAndSync(
+  filePath: string,
+  data: string,
+  flag: 'w' | 'wx',
+  mode?: number,
+) {
+  const handle = await fs.promises.open(filePath, flag, mode)
   try {
     await handle.writeFile(data, 'utf8')
     await handle.sync()
   } finally {
     await handle.close()
   }
+}
+
+function messageOf(e: unknown) {
+  return e instanceof Error ? e.message : String(e)
 }
 
 // Whether the file at `filePath` now has the owner and mode of `like`
@@ -107,19 +118,19 @@ export async function writeFileAtomic(filePath: string, data: string) {
   if (existing) {
     await fs.promises.access(target, fs.constants.W_OK)
   }
-  let tmpPath = `${target}.${process.pid}.${tmpFileCounter++}.tmp`
+  let copy = copyName(target)
   let copied = false
   try {
     // private until it takes the mode of the file it replaces
-    await writeAndSync(tmpPath, data, existing ? 0o600 : undefined)
+    await writeAndSync(copy, data, 'wx', existing ? 0o600 : undefined)
     copied = true
-    if (!existing || (await takeOwnership(tmpPath, existing))) {
-      await renameWithRetry(tmpPath, target)
+    if (!existing || (await takeOwnership(copy, existing))) {
+      await renameWithRetry(copy, target)
       return
     }
   } catch (e) {
     if (!copied || !isRefusal(e)) {
-      await fs.promises.unlink(tmpPath).catch(() => {})
+      await fs.promises.unlink(copy).catch(() => {})
     }
     // nor can a file that is not there yet be made where its copy could not
     if (!isRefusal(e) || (!existing && !copied)) {
@@ -127,25 +138,20 @@ export async function writeFileAtomic(filePath: string, data: string) {
     }
   }
   if (!copied) {
-    // unguessable, since other users can write to the temp folder
-    tmpPath = path.join(
-      os.tmpdir(),
-      `${path.basename(target)}.${randomUUID()}.tmp`,
-    )
+    copy = copyName(path.join(os.tmpdir(), path.basename(target)))
     try {
-      await writeAndSync(tmpPath, data, 0o600)
+      await writeAndSync(copy, data, 'wx', 0o600)
     } catch (e) {
-      await fs.promises.unlink(tmpPath).catch(() => {})
+      await fs.promises.unlink(copy).catch(() => {})
       throw e
     }
   }
   try {
-    await writeAndSync(target, data)
+    await writeAndSync(target, data, 'w')
   } catch (e) {
-    throw new Error(
-      `${e instanceof Error ? e.message : String(e)}. What was being saved is in ${tmpPath}`,
-      { cause: e },
-    )
+    throw new Error(`${messageOf(e)}. What was being saved is in ${copy}`, {
+      cause: e,
+    })
   }
-  await fs.promises.unlink(tmpPath).catch(() => {})
+  await fs.promises.unlink(copy).catch(() => {})
 }
