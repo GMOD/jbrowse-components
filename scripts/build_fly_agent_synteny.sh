@@ -71,13 +71,36 @@ fi
 # make-pif writes <stem>.pif.gz and its .tbi next to the input
 [ -f sim_vs_mau.pif.gz ] || jb make-pif sim_vs_mau.paf
 
+# ── Which sequences are the chromosomes ──────────────────────────────────────
+# NCBI's assembly report gives each sequence's role, so a whole genome opens on
+# the chromosomes, with the other scaffolds a menu row away. It leaves the UCSC
+# name `na` for both flies, and JBrowse would then call chr2R 2R, so that column
+# is filled from the chromAlias file the hubs use.
+sequence_report() {
+  local base="https://genome-browser.s3.amazonaws.com/hubs/GCF/$1/$2/$2"
+  curl -fsSL "$base.chromAlias.txt" > "$2.chromAlias.txt"
+  curl -fsSL "${base}_assembly_report.txt" | tr -d '\r' > "$2.assembly_report.txt"
+  awk -F'\t' -v OFS='\t' '
+    NR == FNR {
+      if (FNR == 1) { for (i = 1; i <= NF; i++) if ($i == "ucsc") c = i }
+      else ucsc[$1] = $c
+      next
+    }
+    !/^#/ && $10 == "na" && ($7 in ucsc) { $10 = ucsc[$7] }
+    { print }
+  ' "$2.chromAlias.txt" "$2.assembly_report.txt" > "$2.sequence_report.txt"
+}
+sequence_report 016/746/395 "$SIM_ACC"
+sequence_report 004/382/145 "$MAU_ACC"
+
 # ── One config out of the two hosted ones plus the new track ─────────────────
-# The hosted configs already resolved the sequence, the chromAlias file (so 2L,
-# 3R and X answer for the NC_ names the FASTA uses) and the Trix index, so
-# merging them is shorter than declaring either assembly by hand. Only the
+# The hosted configs already resolved the sequence and the Trix index, so merging
+# them is shorter than declaring either assembly by hand. The sequence reports
+# replace their chromAlias files, and 2L, 3R and X still answer for the NC_ names
+# the FASTA uses. Only the
 # RefSeq gene track is kept from each; the rest of the ~19 hosted tracks are
 # noise on this page. The hubs name some files relative to themselves (the
-# chromAlias, chromSizes and Trix files), so those get the hub's url in front.
+# chromSizes and Trix files), so those get the hub's url in front.
 #
 # assemblyNames on the adapter is query first, target second, matching the
 # minimap2 argument order above. Reversed, every chromosome name fails to
@@ -87,6 +110,7 @@ curl -fsSL "$MAU_HUB" > mau_hub.json
 jq -n \
   --slurpfile s sim_hub.json \
   --slurpfile m mau_hub.json \
+  --arg dir "$PWD" \
   --arg pif "$PWD/sim_vs_mau.pif.gz" \
   --arg sim "$SIM_ACC" \
   --arg mau "$MAU_ACC" \
@@ -105,7 +129,12 @@ jq -n \
   ($s[0] | absolutize($simBase)) as $s |
   ($m[0] | absolutize($mauBase)) as $m |
   {
-    assemblies: ($s.assemblies + $m.assemblies),
+    assemblies: ($s.assemblies + $m.assemblies | map(.refNameAliases = {
+      adapter: {
+        type: "NcbiSequenceReportAliasAdapter",
+        location: { localPath: "\($dir)/\(.name).sequence_report.txt" }
+      }
+    })),
     plugins: $s.plugins,
     aggregateTextSearchAdapters:
       ($s.aggregateTextSearchAdapters + $m.aggregateTextSearchAdapters),

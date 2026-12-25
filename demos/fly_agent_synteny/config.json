@@ -37,9 +37,8 @@
       },
       "refNameAliases": {
         "adapter": {
-          "type": "RefNameAliasAdapter",
-          "refNameColumnHeaderName": "ucsc",
-          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/016/746/395/GCF_016746395.2/GCF_016746395.2.chromAlias.txt"
+          "type": "NcbiSequenceReportAliasAdapter",
+          "uri": "GCF_016746395.2.sequence_report.txt"
         }
       }
     },
@@ -79,9 +78,8 @@
       },
       "refNameAliases": {
         "adapter": {
-          "type": "RefNameAliasAdapter",
-          "refNameColumnHeaderName": "ucsc",
-          "uri": "https://genome-browser.s3.amazonaws.com/hubs/GCF/004/382/145/GCF_004382145.1/GCF_004382145.1.chromAlias.txt"
+          "type": "NcbiSequenceReportAliasAdapter",
+          "uri": "GCF_004382145.1.sequence_report.txt"
         }
       },
       "geneticCodes": {

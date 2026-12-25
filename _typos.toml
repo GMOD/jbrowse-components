@@ -53,6 +53,7 @@ nin = "nin"           # MongoDB's $nin, cited as the noneOf precedent (ADR-238)
 syringae = "syringae" # Pseudomonas syringae, the plant pathogen
 MEK = "MEK"           # the MAP kinase kinase BRAF phosphorylates
 Ghandi = "Ghandi"     # Mahmoud Ghandi, first author of the 2019 CCLE paper
+pilon = "pilon"       # Pilon, the polisher named in the D. simulans scaffolds
 lso = "lso"           # lsoB, the antitoxin gene in the Prokka GenBank fixtures
 MUC = "MUC"           # MUC1, the mucin gene whose VNTR the COLO829 ONT reads span
 Tru = "Tru"           # Illumina's TruSeq adapters

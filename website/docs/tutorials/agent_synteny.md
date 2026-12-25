@@ -241,6 +241,9 @@ runs the pipeline without the agent. It needs the tools in
 - downloads both genomes from UCSC
 - aligns simulans against mauritiana with minimap2
 - indexes the PAF as PIF
+- takes each genome's list of chromosomes from NCBI, so a whole-genome view
+  opens without the
+  [unplaced scaffolds](/docs/user_guides/linear_synteny_view#unplaced-scaffolds)
 - merges the two hosted configs and the synteny track into one `config.json` to
   open in Desktop
 

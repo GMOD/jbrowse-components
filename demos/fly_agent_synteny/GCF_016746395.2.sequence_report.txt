@@ -1,0 +1,131 @@
+# Assembly name:  Prin_Dsim_3.1
+# Organism name:  Drosophila simulans (flies)
+# Infraspecific name:  strain=w501
+# Sex:  female
+# Taxid:          7240
+# BioSample:      SAMN06473875
+# BioProject:     PRJNA377886
+# Submitter:      Princeton University
+# Date:           2021-10-05
+# Assembly type:  haploid
+# Release type:   major
+# Assembly level: Chromosome
+# Genome representation: full
+# WGS project:    NGVV02
+# Assembly method: FALCON v. Commit 0ed1dd6c9e124b107ee1ce151bb7420c2fcc08b4; Canu v. Commit 10175ecd011b52ae84cc79acc1a7bb452057b0d9; quickmerge v. Commit a3ce2ad79cc4651eebe7dbe9e0434a91773498d3; FinisherSC v. Imoteph fork, commit 7077dd9cb0db6ac0315b0dbb7080273eb1e1065d
+# Expected final version: yes
+# Reference guided assembly: Drosophila melanogaster FlyBase release 6.26
+# Genome coverage: 120.0x
+# Sequencing technology: PacBio RSII; Illumina HiSeq
+# RefSeq category: Reference Genome
+# GenBank assembly accession: GCA_016746395.2
+# RefSeq assembly accession: GCF_016746395.2
+# RefSeq assembly and GenBank assemblies identical: no
+#
+## Assembly-Units:
+## GenBank Unit Accession	RefSeq Unit Accession	Assembly-Unit name
+## GCA_016746405.2	GCF_016746405.2	Primary Assembly
+## GCA_016746425.2		non-nuclear
+#
+# Ordered by chromosome/plasmid; the chromosomes/plasmids are followed by
+# unlocalized scaffolds.
+# Unplaced scaffolds are listed at the end.
+# RefSeq is equal or derived from GenBank object.
+#
+# Sequence-Name	Sequence-Role	Assigned-Molecule	Assigned-Molecule-Location/Type	GenBank-Accn	Relationship	RefSeq-Accn	Assembly-Unit	Sequence-Length	UCSC-style-name
+2L	assembled-molecule	2L	Chromosome	CM028640.2	=	NC_052520.2	Primary Assembly	23857595	chr2L
+2R	assembled-molecule	2R	Chromosome	CM028641.2	=	NC_052521.2	Primary Assembly	22319025	chr2R
+3L	assembled-molecule	3L	Chromosome	CM028642.2	=	NC_052522.2	Primary Assembly	23399903	chr3L
+3R	assembled-molecule	3R	Chromosome	CM028643.2	=	NC_052523.2	Primary Assembly	28149585	chr3R
+4	assembled-molecule	4	Chromosome	CM028644.2	=	NC_052524.2	Primary Assembly	1146867	chr4
+X	assembled-molecule	X	Chromosome	CM028645.2	=	NC_052525.2	Primary Assembly	22032822	chrX
+Segkk68_quiver_pilon	unplaced-scaffold	na	na	NGVV02000007.1	=	NW_025416865.1	Primary Assembly	21480	chrUn_NW_025416865v1
+Segkk26_quiver_pilon	unplaced-scaffold	na	na	NGVV02000008.1	=	NW_025416822.1	Primary Assembly	99271	chrUn_NW_025416822v1
+Segkk49_quiver_pilon	unplaced-scaffold	na	na	NGVV02000009.1	=	NW_025416845.1	Primary Assembly	31969	chrUn_NW_025416845v1
+Segkk80_quiver_pilon	unplaced-scaffold	na	na	NGVV02000010.1	=	NW_025416878.1	Primary Assembly	24126	chrUn_NW_025416878v1
+Segkk88_quiver_pilon	unplaced-scaffold	na	na	NGVV02000011.1	=	NW_025416884.1	Primary Assembly	101365	chrUn_NW_025416884v1
+Segkk35_quiver_pilon	unplaced-scaffold	na	na	NGVV02000012.1	=	NW_025416831.1	Primary Assembly	76094	chrUn_NW_025416831v1
+Segkk79_quiver_pilon	unplaced-scaffold	na	na	NGVV02000013.1	=	NW_025416876.1	Primary Assembly	4925	chrUn_NW_025416876v1
+Segkk31_quiver_pilon	unplaced-scaffold	na	na	NGVV02000014.1	=	NW_025416827.1	Primary Assembly	56021	chrUn_NW_025416827v1
+Segkk24_quiver_pilon	unplaced-scaffold	na	na	NGVV02000015.1	=	NW_025416820.1	Primary Assembly	109203	chrUn_NW_025416820v1
+Segkk33_quiver_pilon	unplaced-scaffold	na	na	NGVV02000016.1	=	NW_025416829.1	Primary Assembly	72919	chrUn_NW_025416829v1
+Segkk64_quiver_pilon	unplaced-scaffold	na	na	NGVV02000017.1	=	NW_025416861.1	Primary Assembly	16550	chrUn_NW_025416861v1
+Segkk18_quiver_pilon	unplaced-scaffold	na	na	NGVV02000018.1	=	NW_025416814.1	Primary Assembly	134261	chrUn_NW_025416814v1
+Segkk12_quiver_pilon	unplaced-scaffold	na	na	NGVV02000019.1	=	NW_025416808.1	Primary Assembly	282987	chrUn_NW_025416808v1
+Segkk39_quiver_pilon	unplaced-scaffold	na	na	NGVV02000020.1	=	NW_025416835.1	Primary Assembly	58769	chrUn_NW_025416835v1
+Segkk23_quiver_pilon	unplaced-scaffold	na	na	NGVV02000021.1	=	NW_025416819.1	Primary Assembly	117619	chrUn_NW_025416819v1
+Segkk57_quiver_pilon	unplaced-scaffold	na	na	NGVV02000022.1	=	NW_025416853.1	Primary Assembly	21441	chrUn_NW_025416853v1
+Segkk50_quiver_pilon	unplaced-scaffold	na	na	NGVV02000023.1	=	NW_025416846.1	Primary Assembly	58875	chrUn_NW_025416846v1
+Segkk21_quiver_pilon	unplaced-scaffold	na	na	NGVV02000024.1	=	NW_025416817.1	Primary Assembly	131208	chrUn_NW_025416817v1
+Segkk94_quiver_pilon	unplaced-scaffold	na	na	NGVV02000025.1	=	NW_025416889.1	Primary Assembly	178737	chrUn_NW_025416889v1
+Segkk14_quiver_pilon	unplaced-scaffold	na	na	NGVV02000026.1	=	NW_025416810.1	Primary Assembly	241405	chrUn_NW_025416810v1
+Segkk29_quiver_pilon	unplaced-scaffold	na	na	NGVV02000027.1	=	NW_025416825.1	Primary Assembly	128094	chrUn_NW_025416825v1
+Segkk7_quiver_pilon	unplaced-scaffold	na	na	NGVV02000028.1	=	NW_025416877.1	Primary Assembly	693337	chrUn_NW_025416877v1
+Segkk13_quiver_pilon	unplaced-scaffold	na	na	NGVV02000029.1	=	NW_025416809.1	Primary Assembly	230241	chrUn_NW_025416809v1
+Segkk96_quiver_pilon	unplaced-scaffold	na	na	NGVV02000030.1	=	NW_025416891.1	Primary Assembly	43881	chrUn_NW_025416891v1
+Segkk61_quiver_pilon	unplaced-scaffold	na	na	NGVV02000031.1	=	NW_025416858.1	Primary Assembly	58982	chrUn_NW_025416858v1
+Segkk9_quiver_pilon	unplaced-scaffold	na	na	NGVV02000032.1	=	NW_025416894.1	Primary Assembly	395173	chrUn_NW_025416894v1
+Segkk81_quiver_pilon	unplaced-scaffold	na	na	NGVV02000033.1	=	NW_025416879.1	Primary Assembly	29526	chrUn_NW_025416879v1
+Segkk45_quiver_pilon	unplaced-scaffold	na	na	NGVV02000034.1	=	NW_025416841.1	Primary Assembly	43580	chrUn_NW_025416841v1
+Segkk42_quiver_pilon	unplaced-scaffold	na	na	NGVV02000035.1	=	NW_025416838.1	Primary Assembly	56192	chrUn_NW_025416838v1
+Segkk8_quiver_pilon	unplaced-scaffold	na	na	NGVV02000036.1	=	NW_025416885.1	Primary Assembly	480410	chrUn_NW_025416885v1
+Segkk27_quiver_pilon	unplaced-scaffold	na	na	NGVV02000037.1	=	NW_025416823.1	Primary Assembly	98587	chrUn_NW_025416823v1
+Segkk76_quiver_pilon	unplaced-scaffold	na	na	NGVV02000038.1	=	NW_025416873.1	Primary Assembly	8086	chrUn_NW_025416873v1
+Segkk92_quiver_pilon	unplaced-scaffold	na	na	NGVV02000039.1	=	NW_025416887.1	Primary Assembly	75162	chrUn_NW_025416887v1
+Segkk17_quiver_pilon	unplaced-scaffold	na	na	NGVV02000040.1	=	NW_025416813.1	Primary Assembly	182398	chrUn_NW_025416813v1
+Segkk16_quiver_pilon	unplaced-scaffold	na	na	NGVV02000041.1	=	NW_025416812.1	Primary Assembly	232879	chrUn_NW_025416812v1
+Segkk77_quiver_pilon	unplaced-scaffold	na	na	NGVV02000042.1	=	NW_025416874.1	Primary Assembly	8211	chrUn_NW_025416874v1
+Segkk32_quiver_pilon	unplaced-scaffold	na	na	NGVV02000043.1	=	NW_025416828.1	Primary Assembly	75265	chrUn_NW_025416828v1
+Segkk58_quiver_pilon	unplaced-scaffold	na	na	NGVV02000044.1	=	NW_025416854.1	Primary Assembly	21257	chrUn_NW_025416854v1
+Segkk60_quiver_pilon	unplaced-scaffold	na	na	NGVV02000045.1	=	NW_025416857.1	Primary Assembly	20575	chrUn_NW_025416857v1
+Segkk28_quiver_pilon	unplaced-scaffold	na	na	NGVV02000046.1	=	NW_025416824.1	Primary Assembly	94749	chrUn_NW_025416824v1
+Segkk22_quiver_pilon	unplaced-scaffold	na	na	NGVV02000047.1	=	NW_025416818.1	Primary Assembly	109050	chrUn_NW_025416818v1
+Segkk36_quiver_pilon	unplaced-scaffold	na	na	NGVV02000048.1	=	NW_025416832.1	Primary Assembly	69221	chrUn_NW_025416832v1
+Segkk93_quiver_pilon	unplaced-scaffold	na	na	NGVV02000049.1	=	NW_025416888.1	Primary Assembly	24312	chrUn_NW_025416888v1
+Segkk72_quiver_pilon	unplaced-scaffold	na	na	NGVV02000050.1	=	NW_025416869.1	Primary Assembly	11243	chrUn_NW_025416869v1
+Segkk15_quiver_pilon	unplaced-scaffold	na	na	NGVV02000051.1	=	NW_025416811.1	Primary Assembly	295704	chrUn_NW_025416811v1
+Segkk55_quiver_pilon	unplaced-scaffold	na	na	NGVV02000052.1	=	NW_025416851.1	Primary Assembly	23849	chrUn_NW_025416851v1
+Segkk90_quiver_pilon	unplaced-scaffold	na	na	NGVV02000053.1	=	NW_025416886.1	Primary Assembly	51425	chrUn_NW_025416886v1
+Segkk51_quiver_pilon	unplaced-scaffold	na	na	NGVV02000054.1	=	NW_025416847.1	Primary Assembly	28180	chrUn_NW_025416847v1
+Segkk54_quiver_pilon	unplaced-scaffold	na	na	NGVV02000055.1	=	NW_025416850.1	Primary Assembly	18282	chrUn_NW_025416850v1
+Segkk46_quiver_pilon	unplaced-scaffold	na	na	NGVV02000056.1	=	NW_025416842.1	Primary Assembly	42861	chrUn_NW_025416842v1
+Segkk78_quiver_pilon	unplaced-scaffold	na	na	NGVV02000057.1	=	NW_025416875.1	Primary Assembly	5691	chrUn_NW_025416875v1
+Segkk53_quiver_pilon	unplaced-scaffold	na	na	NGVV02000058.1	=	NW_025416849.1	Primary Assembly	27667	chrUn_NW_025416849v1
+Segkk59_quiver_pilon	unplaced-scaffold	na	na	NGVV02000059.1	=	NW_025416855.1	Primary Assembly	24404	chrUn_NW_025416855v1
+Segkk62_quiver_pilon	unplaced-scaffold	na	na	NGVV02000060.1	=	NW_025416859.1	Primary Assembly	20284	chrUn_NW_025416859v1
+Segkk95_quiver_pilon	unplaced-scaffold	na	na	NGVV02000061.1	=	NW_025416890.1	Primary Assembly	36306	chrUn_NW_025416890v1
+Segkk38_quiver_pilon	unplaced-scaffold	na	na	NGVV02000062.1	=	NW_025416834.1	Primary Assembly	61130	chrUn_NW_025416834v1
+Segkk67_quiver_pilon	unplaced-scaffold	na	na	NGVV02000063.1	=	NW_025416864.1	Primary Assembly	14945	chrUn_NW_025416864v1
+Segkk52_quiver_pilon	unplaced-scaffold	na	na	NGVV02000064.1	=	NW_025416848.1	Primary Assembly	23395	chrUn_NW_025416848v1
+Segkk83_quiver_pilon	unplaced-scaffold	na	na	NGVV02000065.1	=	NW_025416881.1	Primary Assembly	16909	chrUn_NW_025416881v1
+Segkk73_quiver_pilon	unplaced-scaffold	na	na	NGVV02000066.1	=	NW_025416870.1	Primary Assembly	11210	chrUn_NW_025416870v1
+Segkk10_quiver_pilon	unplaced-scaffold	na	na	NGVV02000067.1	=	NW_025416806.1	Primary Assembly	327280	chrUn_NW_025416806v1
+Segkk63_quiver_pilon	unplaced-scaffold	na	na	NGVV02000068.1	=	NW_025416860.1	Primary Assembly	19393	chrUn_NW_025416860v1
+Segkk20_quiver_pilon	unplaced-scaffold	na	na	NGVV02000069.1	=	NW_025416816.1	Primary Assembly	109591	chrUn_NW_025416816v1
+Segkk40_quiver_pilon	unplaced-scaffold	na	na	NGVV02000070.1	=	NW_025416836.1	Primary Assembly	60136	chrUn_NW_025416836v1
+Segkk98_quiver_pilon	unplaced-scaffold	na	na	NGVV02000071.1	=	NW_025416893.1	Primary Assembly	30549	chrUn_NW_025416893v1
+Segkk66_quiver_pilon	unplaced-scaffold	na	na	NGVV02000072.1	=	NW_025416863.1	Primary Assembly	15035	chrUn_NW_025416863v1
+Segkk43_quiver_pilon	unplaced-scaffold	na	na	NGVV02000073.1	=	NW_025416839.1	Primary Assembly	40943	chrUn_NW_025416839v1
+Segkk87_quiver_pilon	unplaced-scaffold	na	na	NGVV02000074.1	=	NW_025416883.1	Primary Assembly	1685566	chrUn_NW_025416883v1
+Segkk11_quiver_pilon	unplaced-scaffold	na	na	NGVV02000075.1	=	NW_025416807.1	Primary Assembly	311415	chrUn_NW_025416807v1
+Segkk5_quiver_pilon	unplaced-scaffold	na	na	NGVV02000076.1	=	NW_025416856.1	Primary Assembly	679163	chrUn_NW_025416856v1
+Segkk48_quiver_pilon	unplaced-scaffold	na	na	NGVV02000077.1	=	NW_025416844.1	Primary Assembly	38922	chrUn_NW_025416844v1
+Segkk47_quiver_pilon	unplaced-scaffold	na	na	NGVV02000078.1	=	NW_025416843.1	Primary Assembly	60776	chrUn_NW_025416843v1
+Segkk65_quiver_pilon	unplaced-scaffold	na	na	NGVV02000079.1	=	NW_025416862.1	Primary Assembly	16066	chrUn_NW_025416862v1
+Segkk56_quiver_pilon	unplaced-scaffold	na	na	NGVV02000080.1	=	NW_025416852.1	Primary Assembly	50071	chrUn_NW_025416852v1
+Segkk82_quiver_pilon	unplaced-scaffold	na	na	NGVV02000081.1	=	NW_025416880.1	Primary Assembly	17457	chrUn_NW_025416880v1
+Segkk97_quiver_pilon	unplaced-scaffold	na	na	NGVV02000082.1	=	NW_025416892.1	Primary Assembly	118028	chrUn_NW_025416892v1
+Segkk75_quiver_pilon	unplaced-scaffold	na	na	NGVV02000083.1	=	NW_025416872.1	Primary Assembly	10674	chrUn_NW_025416872v1
+Segkk70_quiver_pilon	unplaced-scaffold	na	na	NGVV02000084.1	=	NW_025416868.1	Primary Assembly	12118	chrUn_NW_025416868v1
+Segkk25_quiver_pilon	unplaced-scaffold	na	na	NGVV02000085.1	=	NW_025416821.1	Primary Assembly	117126	chrUn_NW_025416821v1
+Segkk86_quiver_pilon	unplaced-scaffold	na	na	NGVV02000086.1	=	NW_025416882.1	Primary Assembly	73674	chrUn_NW_025416882v1
+Segkk30_quiver_pilon	unplaced-scaffold	na	na	NGVV02000087.1	=	NW_025416826.1	Primary Assembly	137105	chrUn_NW_025416826v1
+Segkk44_quiver_pilon	unplaced-scaffold	na	na	NGVV02000088.1	=	NW_025416840.1	Primary Assembly	51010	chrUn_NW_025416840v1
+Segkk69_quiver_pilon	unplaced-scaffold	na	na	NGVV02000089.1	=	NW_025416866.1	Primary Assembly	13798	chrUn_NW_025416866v1
+Segkk19_quiver_pilon	unplaced-scaffold	na	na	NGVV02000090.1	=	NW_025416815.1	Primary Assembly	192555	chrUn_NW_025416815v1
+Segkk74_quiver_pilon	unplaced-scaffold	na	na	NGVV02000091.1	=	NW_025416871.1	Primary Assembly	10901	chrUn_NW_025416871v1
+Segkk34_quiver_pilon	unplaced-scaffold	na	na	NGVV02000092.1	=	NW_025416830.1	Primary Assembly	66760	chrUn_NW_025416830v1
+Segkk41_quiver_pilon	unplaced-scaffold	na	na	NGVV02000093.1	=	NW_025416837.1	Primary Assembly	57379	chrUn_NW_025416837v1
+Segkk6_quiver_pilon	unplaced-scaffold	na	na	NGVV02000094.1	=	NW_025416867.1	Primary Assembly	639238	chrUn_NW_025416867v1
+Segkk37_quiver_pilon	unplaced-scaffold	na	na	NGVV02000095.1	=	NW_025416833.1	Primary Assembly	63186	chrUn_NW_025416833v1
+Dsim_w501_mtDNA	assembled-molecule	MT	Mitochondrion	CM028646.2	<>	na	non-nuclear	18935	na
