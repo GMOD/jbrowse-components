@@ -14,6 +14,7 @@ import { laneTrackSpecLane } from './laneTracks.ts'
 import { laneHeaderMenuItems } from './menus.ts'
 import { ANCHOR_RULE_KEY, buildAnchorRule } from './multiwayGeometry.ts'
 import { PX_ORIGIN } from './multiwayRenderTypes.ts'
+import { parseRowSpan } from './rowSpans.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
@@ -852,3 +853,24 @@ test('under auto, a span naming a copy lane leaves the copies as lanes', async (
   expect(display.laneOrder).toEqual([A, copy])
   expect(laneOf(display, copy).placements.size).toBe(2)
 })
+
+test.each([
+  ['chr1:1-100', 'chr1'],
+  ['1:1-101', '1'],
+  ['HLA-A*01:01:01:01:1-100', 'HLA-A*01:01:01:01'],
+  ['HG002#1#chr6:28000000-34000000:1-100', 'HG002#1#chr6:28000000-34000000'],
+])('a span %s reads its contig up to the last colon', (span, refName) => {
+  expect(parseRowSpan(span)).toMatchObject({ refName, start: 0 })
+  expect(parseRowSpan(`${span} [rev]`)).toMatchObject({
+    refName,
+    start: 0,
+    reversed: true,
+  })
+})
+
+test.each(['chr1', 'chr1:', 'chr1:100-1', ''])(
+  'a span %s with no stretch on its contig does not read',
+  span => {
+    expect(typeof parseRowSpan(span)).toBe('string')
+  },
+)

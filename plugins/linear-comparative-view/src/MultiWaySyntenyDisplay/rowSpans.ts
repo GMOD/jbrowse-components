@@ -32,10 +32,12 @@ export interface RowSpan {
  */
 export function parseRowSpan(locString: string): RowSpan | string {
   try {
-    // the last colon splits the refName from the coordinates
+    const written = locString.replaceAll(/\s/g, '')
+    // the last colon splits the refName from the coordinates, so a name holding
+    // one is a refName where another follows it
     const { refName, start, end, reversed } = parseLocString(
-      locString,
-      refName => !refName.includes(':'),
+      written,
+      name => !name.includes(':') || written.includes(`${name}:`),
     )
     return start === undefined || end === undefined || end <= start
       ? `"${locString}" needs a start and an end, as in chr1:1,001-2,000`
