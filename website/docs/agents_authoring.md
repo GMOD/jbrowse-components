@@ -102,9 +102,12 @@ npx @jbrowse/capture@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRC
 ## a static render, which also takes files on disk
 npx @jbrowse/img@next --genome hg38 --track hg38-ncbiRefSeqCurated --loc BRCA1 --out brca1.png
 
-## your own config, or a whole session spec
-npx @jbrowse/capture@next --config https://example.org/config.json --assembly mygenome \
-  --loc "chr3:25,325,000-25,361,000" --track my_track -o out.png
+## a gene track over a multi-way synteny track, from a config of your own
+npx @jbrowse/capture@next --config https://jbrowse.org/demos/primate_orthologs/config.json \
+  --assembly hg38 --loc chr17:7,400,000-7,700,000 --track hg38-ncbiRefSeq \
+  --track primate_orthologs height:620 ribbons.encoding.color=strand --fullPage -o tp53.png
+
+## a whole session spec
 npx @jbrowse/capture@next --genome hg38 --spec spec.json -o out.png
 ```
 
