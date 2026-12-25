@@ -9,9 +9,10 @@ description:
 A pangenome graph holds several genomes at once. Sequence they share is stored
 once, and where they differ the graph splits into one route per version. The
 graph genome view plugin draws that graph as a track of the linear genome view,
-for the region on screen. Use it to see where other genomes differ from the
-reference, how much sequence they gain or lose there, and which genome to open
-next.
+for the region on screen.
+
+Use it to see where other genomes differ from the reference, how much sequence
+they gain or lose there, and which genome to open next.
 
 <Figure caption="50 kb of E. coli K12, as the reference's segments (top) and as the graph (bottom). The blue boxes mark the same stretch of K12 in both." src="/img/pangenome/rgfa_subgraph_launch.png" />
 
@@ -249,6 +250,7 @@ Right-click a node to open the genome it came from:
 
 The session needs that genome as an assembly. On a graph with walks, such as
 HPRC's, the menu lists every haplotype that passes through the node and has one.
+
 The HPRC page on genomes.jbrowse.org has an assembly for each haplotype. For a
 graph of your own, declare them the same way, with the graph's name for the
 haplotype as an alias:
@@ -332,7 +334,9 @@ walks of a plain GFA. A layout the graph cannot draw is greyed out.
 A **walk** is one haplotype's route through the graph. A graph with walks (a
 walk file, a GBZ database, or a GFA with P or W lines) draws a node thicker the
 more walks pass through it, unless **Graph settings... → Node width** is
-**Uniform**. It can also highlight some of the walks:
+**Uniform**.
+
+To highlight some of the walks:
 
 - **Haplotypes** in the track menu, or **highlight haplotypes** in the key,
   picks the walks. Each takes one color, and everything else fades. One walk
