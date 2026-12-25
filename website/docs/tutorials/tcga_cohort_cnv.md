@@ -202,9 +202,14 @@ so gains draw up in one color and losses down in the other.
 ([display options](/docs/config_guides/quantitative_track#display-options)) pin
 the axis, so a bar means the same fraction wherever you navigate.
 
-Drag the track above the stack to put each peak over its stripe, as in the
-figure at the top of the page. 1q and 8q are gained most often, 16q is lost most
-often, and _ERBB2_ is the narrow peak on 17q.
+To draw the figure at the top of the page:
+
+1. Drag the frequency track above the stack, so each peak is over its stripe.
+2. Choose **Show whole genome** in the view menu.
+3. Cluster the rows again, which now orders them by the whole profile.
+
+1q and 8q are gained most often, 16q is lost most often, and _ERBB2_ is the
+narrow peak on 17q.
 
 ## Split gain and loss frequency by clinical group {#split-the-recurrence-by-clinical-group}
 

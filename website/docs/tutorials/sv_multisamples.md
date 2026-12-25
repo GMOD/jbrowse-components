@@ -201,9 +201,10 @@ Two other settings suit a window with many calls:
 4. In one track's menu, open **Advanced → Coverage axis... → Share axis with**
    and tick the other two, so coverage heights compare across samples.
 
-The result is the figure at the top of the page. HG00113's coverage over the
-deletion is near zero apart from a few patches. _RHCE_ is nearly identical to
-_RHD_, so some _RHCE_ reads map to the empty _RHD_ footprint.
+The result is the figure at the top of the page. Over the deletion, HG00097 has
+full depth, HG00096 about half, and HG00113 almost none apart from a few
+patches. _RHCE_ is nearly identical to _RHD_, so some _RHCE_ reads map to the
+empty _RHD_ footprint.
 
 ## On your own files
 

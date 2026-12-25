@@ -98,7 +98,8 @@ JBrowse reads only the bins on screen from each remote `.hic`.
 ```
 
 For another ENCODE file, use its direct S3 URL, which is in its metadata under
-`cloud_metadata.url`.
+`cloud_metadata.url`. The portal's `@@download` links refuse the partial reads
+JBrowse makes.
 
 JBrowse draws the counts as a triangle: the diagonal runs along the top edge,
 and depth below it is genomic separation.

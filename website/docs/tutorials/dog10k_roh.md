@@ -108,8 +108,9 @@ RG	BOXR000001	chr38	159352	399547	240196	4139	93.2
 RG	BOXR000001	chr38	534760	9299499	8764740	131533	98.8
 ```
 
-The command takes any multi-sample VCF of a diploid. Give it autosomes only: an
-animal with one X (a male mammal) reads as homozygous along all of it.
+The command takes any multi-sample VCF of a diploid. Give it autosomes only: a
+sex chromosome present in one copy, such as a male mammal's X or a female bird's
+Z, reads as homozygous along all of it.
 
 ## Convert the runs to BED
 

@@ -156,8 +156,9 @@ highest peak, and _IGF1_ is the only window off chr10 above the line.
 
 Fst has no p-value, so the cutoff is a
 [reference line](/docs/config/ychannel/#slot-rules) at the 99.9th percentile of
-the scan's windows, which the build script prints.[^drift] The percentile
-depends on the window size, so a rebinned scan needs a new one.
+the scan's windows, which the build script prints.[^drift] On a track already
+open, **Y axis...** in the track menu adds one under **Reference lines**. The
+percentile depends on the window size, so a rebinned scan needs a new one.
 
 The lower half of the figure rebins two megabases at 20 kb. `WINDOW` is the bin
 width, `REGIONS` any `bcftools -r` target, and `OUTBED` the output name:
@@ -255,13 +256,13 @@ Rows start in the order of the sample list, grouped by breed. Clustering reads
 the region on screen, and sites that do not separate the two groups dilute it,
 so cluster the core of the peak first:
 
-- In the track menu choose **Layout → Genotype matrix**, which gives each
-  variant a column of equal width.
-- Zoom to the core, `chr15:41,440,000-41,580,000`.
-- Choose **Clustering → Cluster rows by genotype...**, then **Run clustering**.
-  The rows reorder and a dendrogram appears in the sidebar.
-- Widen to `chr15:41,348,000-41,752,000` to see how far the block runs. The
-  groups barely differ at either edge of this window.
+1. In the track menu choose **Layout → Genotype matrix**, which gives each
+   variant a column of equal width.
+2. Zoom to the core, `chr15:41,440,000-41,580,000`.
+3. Choose **Clustering → Cluster rows by genotype...**, then **Run clustering**.
+   The rows reorder and a dendrogram appears in the sidebar.
+4. Widen to `chr15:41,348,000-41,752,000` to see how far the block runs. The
+   groups barely differ at either edge of this window.
 
 For another locus, the build script prints the span of the separating sites.
 Frame that span with a margin on each side. The order comes from genotypes
