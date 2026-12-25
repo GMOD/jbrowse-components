@@ -119,6 +119,19 @@ Files
                                                ALEN lists each allele's length,
                                                the reference's first
 
+  rice-agis1-minigraph.parted.Nipponbare.walks.gz (+ .idx)
+      the walk file the configs read since 2026-12-25, with the prefix
+      rice-agis1-minigraph.parted.Nipponbare as walksUri. It is made as the
+      .Nipponbare.walks.gz file below is, from the same alignments, by
+      gfa-to-tabix 6.8.1, and states two things that file doesn't:
+        - a gap in an assembly. from-gaf --gaps stops a walk at a run of 10 N
+          or more that an indel of 50 bp or more lies within 1 kb of, and
+          --walks --gaps marks the stop as a gap (nBp:i:)
+        - a break wherever one alignment of a contig ends and another starts,
+          between two that touch as well
+      A viewer that reads the marks draws no deletion at either. A viewer from
+      before 2026-12-25 ignores the gap marks
+
   rice-agis1-minigraph.Nipponbare.walks.gz     each assembly's path through
     (+ .idx)                                   the graph, from one more mapping
                                                onto it with minigraph -cxasm

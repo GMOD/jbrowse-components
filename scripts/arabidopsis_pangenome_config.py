@@ -164,7 +164,7 @@ def graph_tracks(names):
             'assemblyNames': ['TAIR10'],
             'adapter': {
                 'type': 'GfaTabixAdapter',
-                'walksUri': f'{HOSTED_GRAPH}.TAIR10',
+                'walksUri': f'{HOSTED_GRAPH}.parted.TAIR10',
                 'coarse': {'uri': HOSTED_TIER, 'format': 2, 'aboveBpPerPx': 1000},
                 'assemblyNameToPanSN': {'TAIR10': 'TAIR10#1'},
             },

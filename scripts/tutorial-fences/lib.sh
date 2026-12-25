@@ -82,6 +82,15 @@ inverted() {
   echo
 }
 
+# `gapped <fasta> <start>` prints a one-sequence FASTA with 2 kb from there on
+# given way to 100 N, as a gap between two contigs of a scaffold
+gapped() {
+  head -1 "$1"
+  tail -n +2 "$1" | tr -d '\n' | awk -v s="$2" '{
+    n = sprintf("%100s", ""); gsub(/ /, "N", n)
+    print substr($0, 1, s - 1) n substr($0, s + 2000) }' | fold -w 60
+}
+
 # Writes the five strains of the E. coli pages, K12.fa to IAI39.fa, over K12's
 # chr:540001-700000, which holds the prophage DLP12, with 20 kb of IAI39 turned
 # around. Cactus drops a contig of 250 kb or more with no alignment that long

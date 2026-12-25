@@ -71,13 +71,18 @@ check_callset() {
 
 check_walks() {
   graph
+  gapped CB4856.pansn.fa 2500001 >scaffold.fa
+  mv scaffold.fa CB4856.pansn.fa
   run_fence 'minigraph -cxasm --vc' 's/CB4856.pansn.fa > CB4856.gaf/DL238.pansn.fa > DL238.gaf/; /gfa-to-tabix/d'
   run_fence 'minigraph -cxasm --vc'
   haplotypes worm.ce11.walks.gz CB4856,DL238
+  # the gap is marked, and CB4856's walk is in two lines, one on each side of it,
+  # as DL238's is at a gap of its own
+  zcat worm.ce11.walks.gz | grep -P '\tCB4856#1#chrI\t.*\tnBp:i:100'
   # each walk is as long as its stretch of contig, less the small variants the
   # graph leaves out
   walk_lengths walks.gfa.gz | tee lengths
-  awk '{ d = $5 / ($4 - $3); n++; if (d < 0.98 || d > 1.02) bad = 1 } END { exit bad || n != 3 }' lengths
+  awk '{ d = $5 / ($4 - $3); n++; if (d < 0.98 || d > 1.02) bad = 1 } END { exit bad || n != 5 }' lengths
   # and only ce11's steps on zeel-1 to peel-1
   zcat walks.gfa.gz | awk '
     $1 == "S" { size[$2] = length($3) }

@@ -80,11 +80,15 @@ check_callset() {
 
 check_walks() {
   graph
+  gapped IR64.pansn.fa 5200001 >scaffold.fa
+  mv scaffold.fa IR64.pansn.fa
   run_fence 'minigraph -cxasm --vc' 's/IR64/Kasalath/g; /gfa-to-tabix/d'
   run_fence 'minigraph -cxasm --vc'
   haplotypes rice.Nipponbare.walks.gz IR64,Kasalath
+  # the gap is marked, and IR64's walk is in two lines, one on each side of it
+  zcat rice.Nipponbare.walks.gz | grep -P '\tIR64#1#chr5\t.*\tnBp:i:100'
   walk_lengths walks.gfa.gz | tee lengths
-  awk '{ d = $5 / ($4 - $3); n++; if (d < 0.98 || d > 1.02) bad = 1 } END { exit bad || n != 5 }' lengths
+  awk '{ d = $5 / ($4 - $3); n++; if (d < 0.98 || d > 1.02) bad = 1 } END { exit bad || n != 6 }' lengths
 }
 
 check_lanes() {

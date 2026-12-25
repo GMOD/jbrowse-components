@@ -169,11 +169,18 @@ How the graph was built
     gfa-to-tabix paths                  .paths.bed.gz, each accession's path
                                         through every bubble (minigraph --call
                                         per accession), rows by `strain`
-    gfa-to-tabix from-gaf, --walks      .TAIR10.walks.gz and its .idx, the
-                                        walk file (format 8) the graph track
-                                        reads: each accession's alignment
-                                        path (minigraph --vc) as W lines,
-                                        rebuilt with 6.2.0 on 2026-12-17
+    gfa-to-tabix from-gaf, --walks      .parted.TAIR10.walks.gz and its .idx,
+                                        the walk file (format 8) the graph
+                                        track reads since 2026-12-25: each
+                                        accession's alignment path (minigraph
+                                        --vc) as W lines, by 6.8.1. Given the
+                                        runs of 10 N or more with --gaps, it
+                                        marks where a walk stops at a gap in
+                                        an assembly (nBp:i:), and it states a
+                                        break wherever one alignment ends and
+                                        another starts. .TAIR10.walks.gz, by
+                                        6.2.0, marks no gap, and states no
+                                        break between two that touch
 
   arabidopsis-tair10-minigraph.joined.fold10000.graph.bed.gz (+ .tbi)
       the coarse tier the configs read since 2026-12-22, folded by

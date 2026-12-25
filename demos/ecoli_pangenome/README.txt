@@ -13,6 +13,16 @@ sequences went into both.
 Both scripts are in https://github.com/GMOD/jbrowse-components and list the
 accessions.
 
+The minigraph track
+-------------------
+
+config.json's minigraph track reads ecoli_minigraph.parted.K12.walks.gz
+(+ .idx), each strain's route through a minigraph graph of the same five
+sequences, written by scripts/build_ecoli_pangenome_graph.sh with gfa-to-tabix
+6.8.1. It states a break wherever one alignment of a strain ends and another
+starts. ecoli_minigraph.K12.walks.gz is the same by 6.2.0, where two that touch
+have no break between them.
+
 Files in cactus/
 ----------------
 

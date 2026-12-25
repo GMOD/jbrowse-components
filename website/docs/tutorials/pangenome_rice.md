@@ -69,33 +69,33 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - to build the graph and the callset:
   [`minigraph`](https://github.com/lh3/minigraph), the `k8` JavaScript shell
   that runs minigraph's `mgutils` scripts, bcftools, htslib (`bgzip`, `tabix`),
-  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix) and NCBI's
-  `datasets`
+  gfatools, [`gfa-to-tabix`](https://github.com/GMOD/gfa-to-tabix),
+  [`seqtk`](https://github.com/lh3/seqtk) and NCBI's `datasets`
 - to build the lanes: `minimap2`,
   [Liftoff](https://github.com/agshumate/Liftoff),
   [`miniprot`](https://github.com/lh3/miniprot) and the `jbrowse` CLI
 - to load a scan or a panel of your own: htslib (`bgzip`, `tabix`)
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
-sudo apt install bcftools tabix minimap2 miniprot nodejs
+sudo apt install bcftools tabix seqtk minimap2 miniprot nodejs
 # or conda, which has every tool above
 conda install -c bioconda -c conda-forge minigraph k8 bcftools htslib \
-  gfatools ncbi-datasets-cli minimap2 liftoff miniprot nodejs
+  gfatools seqtk ncbi-datasets-cli minimap2 liftoff miniprot nodejs
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 6.2.0 or later
+# gfa-to-tabix 6.8.1 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.8.1+,seqtk,datasets,minimap2,liftoff,miniprot,node,jbrowse-cli -->
 
 ## The data
 
@@ -111,21 +111,21 @@ your own scan or panel, each grain-width step gives the file format it reads.
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                                    | File                                                                                                                                      |
-| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| AGIS-1.0, as 2bit                                                                             | [GCF_034140825.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit)                 |
-| The graph, as rGFA                                                                            | [rice-agis1-minigraph.rgfa.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.rgfa.gz)                                     |
-| Each assembly's walk through the graph, filed by its place on AGIS-1.0                        | [rice-agis1-minigraph.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare.walks.gz)             |
-| Bubbles, where the assemblies' paths split and rejoin                                         | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                       |
-| The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                       |
-| The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                     |
-| Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                            | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz) |
-| The seed-width scan of the 44K panel (Zhao et al. 2011), one line per SNP, lifted to AGIS-1.0 | [rice_gwas.seedwidth.bed.gz](https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz)                                                   |
-| The 44K panel's genotypes at qSW5                                                             | [rice_gwas.rdp1.vcf.gz](https://jbrowse.org/demos/rice/rice_gwas.rdp1.vcf.gz)                                                             |
-| The 44K panel's samples table: subpopulation and seed width                                   | [rice_gwas.rdp1_samples.tsv](https://jbrowse.org/demos/rice/rice_gwas.rdp1_samples.tsv)                                                   |
-| The 3K Rice Genomes' SNPs at qSW5                                                             | [rice_gse5.3k.vcf.gz](https://jbrowse.org/demos/rice/rice_gse5.3k.vcf.gz)                                                                 |
-| The 3K samples table: subpopulation and each accession's qSW5 allele                          | [rice_gse5.3k_samples.tsv](https://jbrowse.org/demos/rice/rice_gse5.3k_samples.tsv)                                                       |
-| LD (r²) between the 3K indica SNPs and alleles at qSW5                                        | [rice_gse5.ld.gz](https://jbrowse.org/demos/rice/rice_gse5.ld.gz)                                                                         |
+| What it is                                                                                    | File                                                                                                                                        |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| AGIS-1.0, as 2bit                                                                             | [GCF_034140825.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/034/140/825/GCF_034140825.1/GCF_034140825.1.2bit)                   |
+| The graph, as rGFA                                                                            | [rice-agis1-minigraph.rgfa.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.rgfa.gz)                                       |
+| Each assembly's walk through the graph, filed by its place on AGIS-1.0                        | [rice-agis1-minigraph.parted.Nipponbare.walks.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare.walks.gz) |
+| Bubbles, where the assemblies' paths split and rejoin                                         | [rice-agis1-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.bubbles.bed.gz)                         |
+| The callset, each assembly's allele at every bubble                                           | [rice-agis1-minigraph.vcf.gz](https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.vcf.gz)                                         |
+| The lanes, each assembly aligned to the one above it                                          | [rice-agis1-minigraph.lanes.pif.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.lanes.pif.gz)                       |
+| Kasalath's genes, lifted from AGIS-1.0, and PSTOL1                                            | [rice-agis1-minigraph.Kasalath.genes.gff3.gz](https://jbrowse.org/demos/rice_pangenome_lanes/rice-agis1-minigraph.Kasalath.genes.gff3.gz)   |
+| The seed-width scan of the 44K panel (Zhao et al. 2011), one line per SNP, lifted to AGIS-1.0 | [rice_gwas.seedwidth.bed.gz](https://jbrowse.org/demos/rice/rice_gwas.seedwidth.bed.gz)                                                     |
+| The 44K panel's genotypes at qSW5                                                             | [rice_gwas.rdp1.vcf.gz](https://jbrowse.org/demos/rice/rice_gwas.rdp1.vcf.gz)                                                               |
+| The 44K panel's samples table: subpopulation and seed width                                   | [rice_gwas.rdp1_samples.tsv](https://jbrowse.org/demos/rice/rice_gwas.rdp1_samples.tsv)                                                     |
+| The 3K Rice Genomes' SNPs at qSW5                                                             | [rice_gse5.3k.vcf.gz](https://jbrowse.org/demos/rice/rice_gse5.3k.vcf.gz)                                                                   |
+| The 3K samples table: subpopulation and each accession's qSW5 allele                          | [rice_gse5.3k_samples.tsv](https://jbrowse.org/demos/rice/rice_gse5.3k_samples.tsv)                                                         |
+| LD (r²) between the 3K indica SNPs and alleles at qSW5                                        | [rice_gse5.ld.gz](https://jbrowse.org/demos/rice/rice_gse5.ld.gz)                                                                           |
 
 </details>
 
@@ -668,8 +668,9 @@ assembly's route through the graph:
 
 - `walksUri` is the file's full address without `.walks.gz`. For a file beside
   `config.json`, replace it with
-  `"walksLocation": { "uri": "rice-agis1-minigraph.Nipponbare.walks.gz" }` and
-  `"walksIndex": { "uri": "rice-agis1-minigraph.Nipponbare.walks.gz.idx" }`
+  `"walksLocation": { "uri": "rice-agis1-minigraph.parted.Nipponbare.walks.gz" }`
+  and
+  `"walksIndex": { "uri": "rice-agis1-minigraph.parted.Nipponbare.walks.gz.idx" }`
 - `assemblyNameToPanSN` maps the assembly to `Nipponbare#1`, the prefix of the
   reference's sequences in the graph (`Nipponbare#1#chr1`)
 
@@ -683,7 +684,7 @@ Swap both for your own build's:
   "assemblyNames": ["GCF_034140825.1"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.Nipponbare",
+    "walksUri": "https://jbrowse.org/demos/rice_pangenome/rice-agis1-minigraph.parted.Nipponbare",
     "assemblyNameToPanSN": { "GCF_034140825.1": "Nipponbare#1" }
   }
 }
@@ -851,13 +852,20 @@ to the walk file's graph, an insertion as a node with a length and no bases.
 ```bash
 # --vc: the path as segment ids, which from-gaf reads
 minigraph -cxasm --vc -t 8 rice.rgfa.gz IR64.pansn.fa > IR64.gaf
+# the gaps in the assemblies, runs of 10 N or more
+seqtk gap -l 10 IR64.pansn.fa > gaps.bed
+seqtk gap -l 10 Kasalath.pansn.fa >> gaps.bed
 # one GAF per assembly, the reference left out: its walk comes from the
 # rGFA's own tags
-gfa-to-tabix from-gaf rice.rgfa.gz IR64.gaf Kasalath.gaf -o walks.gfa.gz
+gfa-to-tabix from-gaf rice.rgfa.gz IR64.gaf Kasalath.gaf --gaps gaps.bed -o walks.gfa.gz
 # --walks: write rice.Nipponbare.walks.gz and its index, in AGIS-1.0's
 #   coordinates
-gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare -o rice
+gfa-to-tabix walks.gfa.gz --walks --refs Nipponbare --gaps gaps.bed -o rice
 ```
+
+A run of N is a gap in an assembly, and an insertion or deletion beside one says
+nothing about the strain. With `--gaps`, a walk stops there and the walk file
+marks the gap. If `gaps.bed` comes out empty, leave both `--gaps` out.
 
 ## Make the lanes
 
