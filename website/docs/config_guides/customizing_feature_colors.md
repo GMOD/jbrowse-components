@@ -4,14 +4,17 @@ description: Per-feature color callbacks using jexl or plugin code
 guide_category: Callbacks
 ---
 
-Set a track's `encoding.color` in `displayDefaults` as a plain CSS color, an
-object that paints each value of a field with a key, or a `jexl:` expression.
-When the logic outgrows one jexl line, add a function to the jexl language with
-a small plugin and call it from your callback.
+A track's `encoding.color`, in `displayDefaults`, takes one of three things:
 
-The object forms (a color per `type`, chosen colors, a threshold, a gradient)
-are in the [cookbook](/docs/cookbook#colors). Past those, a plugin file
-registers a function and the callback calls it:
+- a plain CSS color
+- an object that paints each value of a field and draws a key: a color per
+  `type`, chosen colors, a threshold, a gradient
+  ([cookbook](/docs/cookbook#colors))
+- a [`jexl:` expression](/docs/config_guides/jexl) that computes a color per
+  feature
+
+When the logic outgrows one jexl line, a small plugin file registers a function
+and the callback calls it:
 
 ```json
 {
@@ -83,14 +86,15 @@ awk -F'\t' '/^##FASTA/{exit} !/^#/{print $3}' annotations.gff |
 ```
 
 A type the `scale.domain` does not list takes the next palette color and a
-separate row in the key, so an unexpected row there is the signal to go back to
-that list. A worked case: the
+separate row in the key, so an unexpected row there means the list is missing a
+type.
+
+For example, the
 [EBI mobilome annotation pipeline](https://github.com/EBI-Metagenomics/mobilome-annotation-pipeline)
-writes a GFF whose column 3 holds mobile element types (published per genome
-under MGnify's
+writes a GFF whose column 3 holds mobile element types. (MGnify's
 [`mgnify_genomes`](https://ftp.ebi.ac.uk/pub/databases/metagenomics/mgnify_genomes/)
-as `<accession>_mobilome.gff`), so with no `encoding.color` the whole mobilome
-paints one color. One `encoding.color` object separates the element classes and
+has one per genome, `<accession>_mobilome.gff`.) With no `encoding.color` the
+whole mobilome paints one color. This one separates the element classes and
 greys the passenger CDSs back:
 
 ```json addtrack

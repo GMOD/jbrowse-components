@@ -4,19 +4,19 @@ description: Dynamic configuration using jexl callback expressions
 guide_category: Callbacks
 ---
 
-A config callback is a string prefixed with `jexl:`. Read feature attributes as
-plain properties (`feature.strand`). When an expression outgrows one line,
-register your own function from a small plugin and call it like a built-in.
+A config callback is a [jexl](https://github.com/GMOD/jexl#language-reference)
+expression, written as a string that starts with `jexl:`. It computes a setting
+for each feature, such as an `encoding.color` of
+`"value": "jexl:feature.strand==-1?'red':'blue'"`. Two kinds of slot take one:
 
-A callback is a [jexl](https://github.com/GMOD/jexl#language-reference)
-expression in a slot that takes one, such as `encoding.color`'s
-`"value": "jexl:feature.strand==-1?'red':'blue'"`. The
-[config pages](/docs/config_guide) list _callback args_ under each such slot,
-and a config writing a callback anywhere else fails to load, naming the slot. A
-[`featureField`](/docs/config_guides/slot_types#featurefield) slot, such as a
-color's or a facet's `field`, takes a `jexl:` expression too, as a field derived
-from each feature. Any feature attribute is a plain property, nested attributes
-work (`feature.INFO.SVTYPE`), and `feature.parent` is the parent feature:
+- **A slot whose [config page](/docs/config_guide) lists _callback args_.**
+- **A [`featureField`](/docs/config_guides/slot_types#featurefield) slot**, such
+  as a color's or a facet's `field`, as a field derived from each feature.
+
+A config with a callback anywhere else fails to load, naming the slot.
+
+Any feature attribute is a plain property, nested attributes work
+(`feature.INFO.SVTYPE`), and `feature.parent` is the parent feature:
 
 ```jexl
 jexl: feature.start // start coordinate, 0-based half open
@@ -29,10 +29,11 @@ jexl: feature.id // the feature's id attribute, e.g. a GFF3 ID=
 jexl: feature.parent // parent feature, e.g. the gene of an mRNA (undefined if none)
 ```
 
-The [cookbook](/docs/cookbook#colors) has the common expressions (a lookup table
-by type, a threshold, a gradient, a label with a fallback), and the
+The [cookbook](/docs/cookbook#colors) has the common expressions: a lookup table
+by type, a threshold, a gradient, a label with a fallback. The
 ["Jexl callback examples" track](https://jbrowse.org/code/jb2/main/?config=test_data/config_demo.json&assembly=hg19&tracks=jexl_callbacks_demo_hg19)
 on the hosted demo combines a lookup-table color with a template-string tooltip.
+
 `formatDetails` and `formatAbout` callbacks return an object, one key per row
 ([customizing feature details](/docs/config_guides/customizing_feature_details)).
 
@@ -211,14 +212,15 @@ plugins that ship with JBrowse:
 
 ## Adding your own jexl function
 
-For an expression too long to read, even with variables and lambdas, a small
-plugin file with no build step adds a function to the language, called like any
-built-in: `"color": "jexl:customColor(feature)"`. The
-[no-build plugin tutorial](/docs/developer_guides/no_build_plugin) is the
-plugin;
-[customizing feature colors](/docs/config_guides/customizing_feature_colors) and
-[customizing feature details](/docs/config_guides/customizing_feature_details)
-call it from a color slot and a details slot.
+For an expression too long to read, a small plugin file with no build step adds
+a function to the language, called like any built-in:
+`"color": { "value": "jexl:customColor(feature)" }`.
+
+- The [no-build plugin tutorial](/docs/developer_guides/no_build_plugin) writes
+  the plugin.
+- [](/docs/config_guides/customizing_feature_colors) and
+  [](/docs/config_guides/customizing_feature_details) call it from a color slot
+  and a details slot.
 
 ## See also
 

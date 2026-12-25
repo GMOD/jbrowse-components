@@ -6,18 +6,14 @@ description:
 guide_category: Appearance
 ---
 
-Set colors and sizing under a top-level `theme` in the
-[`configuration`](/docs/config/jbrowseconfiguration) section. JBrowse's palette
-has four customizable colors (`primary`, `secondary`, `tertiary`, `quaternary`),
-and a `dark` block for the palette colors to use in dark mode.
-`configuration.preferences` sets the starting value of the settings users can
-toggle for themselves.
+The [`configuration`](/docs/config/jbrowseconfiguration) section of
+`config.json` sets how your JBrowse looks: its colors and sizes under `theme`,
+its logo, and the starting value of the settings users can change for
+themselves.
 
 ## Color
 
-`theme` takes a MUI palette plus `typography` and `spacing`. `tertiary` and
-`quaternary` are JBrowse extensions to the standard MUI palette, which has only
-`primary` and `secondary`:
+`theme` takes a palette of four colors, plus `typography` and `spacing`:
 
 ```json
 {
@@ -42,21 +38,19 @@ toggle for themselves.
 
 ## Light and dark
 
-A palette and its light/dark setting are two separate things in Preferences. The
-theme picker chooses colors — Default (from config), Stock, Minimal, or any
-`extraThemes` entry — and a second control chooses Light, Dark or Follow system.
-The two settings are independent, so a reader on Minimal who switches to dark
-gets dark Minimal, and the colors you set under `theme` above apply in both.
+A user picks two separate things in **Preferences**:
 
-Sessions start on Light, so a reader switches to dark in Preferences. Picking
-Follow system puts a sun or moon in the toolbar showing the mode the OS
-currently uses. Clicking it switches to the other mode and holds it until the OS
-next changes; clicking again goes back to following.
+- **A theme**, which is a set of colors: Default (from config), Stock, Minimal,
+  or any `extraThemes` entry. The colors you set under `theme` above are the
+  default, in light and in dark.
+- **Light, Dark or Follow system.** Sessions start on Light. Follow system puts
+  a sun or moon in the toolbar, which switches to the other mode until the OS
+  next changes.
 
-Most of a dark theme follows from the setting: the backgrounds, text, dividers,
-gridlines, coverage and hover colors all have dark values already. A brand color
-is the exception: a deep navy that reads well on white is nearly invisible on a
-dark background, so a palette may state the slots to change in dark mode:
+The backgrounds, text, dividers, gridlines, coverage and hover colors all have
+dark values already. A brand color does not: a deep navy that reads well on
+white is nearly invisible on a dark background, so give the palette a `dark`
+block with the colors to change:
 
 ```json
 {
@@ -74,10 +68,9 @@ dark background, so a palette may state the slots to change in dark mode:
 }
 ```
 
-State `"mode": "dark"` in a palette instead and it is a dark-only theme: the
-light/dark control no longer applies to it, because the light colors were never
-written. In the top-level `theme` the same key is the instance's starting mode,
-which a reader's own choice overrides.
+With `"mode": "dark"` in its palette, an `extraThemes` entry is dark only, and
+the light/dark control does not apply to it. In the top-level `theme` the same
+key is the starting mode, which a user's own choice overrides.
 
 ## Extra themes
 
@@ -139,10 +132,9 @@ from then on, so these are defaults for your instance, not a lock:
 JBrowse themes through
 [Material-UI](https://mui.com/material-ui/customization/theming/), so most
 [`createTheme`](https://mui.com/material-ui/customization/theming/#createtheme-options-args-theme)
-options work in the config. Style overrides that need callback functions come
-from a plugin instead; the
-[no-build plugin guide](/docs/developer_guides/no_build_plugin) shows how to
-write and load one.
+options work in the config. (`tertiary` and `quaternary` are JBrowse's additions
+to its palette.) Style overrides that need callback functions come from a plugin
+instead ([no-build plugin guide](/docs/developer_guides/no_build_plugin)).
 
 ## See also
 

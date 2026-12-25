@@ -6,10 +6,10 @@ description:
 guide_category: Callbacks
 ---
 
-The track slot `formatDetails` takes jexl callbacks that return an object of
-fields to merge onto a feature: a new key adds a row, an existing key overrides
-it, and `undefined`/`null` hides it. `formatAbout` does the same for the About
-track dialog. For complex logic, register a jexl function in a small plugin.
+The track slot `formatDetails` changes what a click on a feature shows. Its
+[jexl callbacks](/docs/config_guides/jexl) return an object of fields to add,
+rewrite or hide. `formatAbout` does the same for the
+[About track dialog](#the-about-track-dialog).
 
 ```json addtrack
 {
@@ -27,7 +27,7 @@ track dialog. For complex logic, register a jexl function in a small plugin.
 
 The `<a>` markup is needed only because the link text differs from the URL; a
 value that is nothing but a URL is [linked for you](#bare-urls). The slots
-(`feature`, `subfeatures`, `depth`, `maxDepth`) are on the
+(`feature`, `subfeatures`, `maxDepth`) are on the
 [formatDetails config docs](/docs/config/formatdetails/).
 
 ## How the returned object is applied
@@ -46,12 +46,12 @@ the panel:
   `"jexl:{name:feature.name}"` was meant replaces the panel with a message
   naming the track, or the session configuration, whose callback failed.
 
-The panel's rows and a plugin's extra panels read the merged feature; an extra
-panel also gets the original as `unformatted`. The sequence panel reads only the
-original, so a rewritten name or type never reaches its FASTA header, transcript
-picker or sequence. A saved session keeps the raw feature and re-runs the
-callbacks on load, so editing a track's `formatDetails` reshapes an open panel
-in place.
+- **The panel's rows and a plugin's extra panels** read the merged feature. An
+  extra panel also gets the original as `unformatted`.
+- **The sequence panel** reads only the original, so a rewritten name or type
+  never reaches its FASTA header, transcript picker or sequence.
+- **A saved session** keeps the raw feature and re-runs the callbacks on load,
+  so editing a track's `formatDetails` reshapes an open panel in place.
 
 ### What a callback can see
 
@@ -66,21 +66,23 @@ in place.
 
 ### Values are HTML, and bare URLs become links {#bare-urls}
 
-Every value passes through an HTML sanitizer, so `<b>`, `<a>` and `<table>`
-render as markup, and a value that is not recognizable HTML is escaped (a VCF
-`<TRA>` allele still reads as `<TRA>`). A value that is just a URL becomes a
-link with no extra markup; the
-[cookbook's details recipe](/docs/cookbook#labels-tooltips-details) links a gene
-to NCBI that way.
+- **Every value passes through an HTML sanitizer**, so `<b>`, `<a>` and
+  `<table>` render as markup.
+- **A value that is not recognizable HTML is escaped**: a VCF `<TRA>` allele
+  still reads as `<TRA>`.
+- **A value that is just a URL becomes a link** with no extra markup. The
+  [cookbook's details recipe](/docs/cookbook#labels-tooltips-details) links a
+  gene to NCBI that way.
 
 ### Static fields and maxDepth
 
-Only a string starting with `jexl:` is evaluated, so a field that is the same on
-every feature is written as a plain object. A GFF3 gene nests three levels deep
-(gene, mRNA, then exon and CDS). `maxDepth` bounds how far the panel goes: at
-`1` it shows the transcript cards but not the exon and CDS cards inside them.
-The `subfeatures` callback runs on every level shown and reads its level as
-`depth`, so `depth == 1 ? {...} : {}` reformats only the transcripts.
+- **A field that is the same on every feature** is a plain object, since only a
+  string starting with `jexl:` is evaluated.
+- **`maxDepth` bounds how far the panel goes.** A GFF3 gene nests three levels
+  deep (gene, mRNA, then exon and CDS), so at `1` the panel shows the transcript
+  cards but not the exon and CDS cards inside them.
+- **The `subfeatures` callback runs on every level shown** and reads its level
+  as `depth`, so `depth == 1 ? {...} : {}` reformats only the transcripts.
 
 ```json addtrack
 {

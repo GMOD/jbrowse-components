@@ -18,13 +18,16 @@ Plain text, e.g. a track `name` or an `assemblyName`.
 
 ## featureField
 
-A field the display reads off each feature: a name (`gene_biotype`), a dotted
-path into a structured field (`INFO.SVTYPE`, a read's `tags.HP`), or a
-[`jexl:` expression](/docs/config_guides/jexl) over `feature` that derives one
-(`"jexl:feature.end - feature.start"`). The display evaluates the expression
-once per feature, the way it reads a named field. The empty string names no
-field: a color or facet `field` left empty is off, a label left empty draws
-nothing, and `rows.field` falls back to the display's default.
+A field the display reads off each feature, as one of:
+
+- a name (`gene_biotype`)
+- a dotted path into a structured field (`INFO.SVTYPE`, a read's `tags.HP`)
+- a [`jexl:` expression](/docs/config_guides/jexl) over `feature`, evaluated
+  once per feature (`"jexl:feature.end - feature.start"`)
+
+The empty string names no field: a color or facet `field` left empty is off, a
+label left empty draws nothing, and `rows.field` falls back to the display's
+default.
 
 ## stringArray
 
@@ -120,14 +123,16 @@ A multi-line string, e.g. an HTML template for a feature-details panel.
 `maybeFrozen` and `maybeFileLocation` each accept everything the type without
 the prefix accepts, plus one more state: **unset**.
 
-An unset slot holds no value, and its own description says what that means: most
-often the display decides from the data in front of it, a color's scale follows
-its field's preset, and an optional file or sub-adapter (a FASTA's
-`metadataLocation`, a GC-content track's `sequenceAdapter`) is simply left out.
-Unset differs from every value the slot could hold, including one that looks
-like the display's usual choice. A `maybeString` left unset is therefore not the
-empty string: a color's `legend.title` keeps the display's own heading while
-unset, and `""` is a key with no heading.
+The slot's own description says what unset means there:
+
+- Most often the display decides from the data, or a color's scale follows its
+  field's preset.
+- An optional file or sub-adapter (a FASTA's `metadataLocation`, a GC-content
+  track's `sequenceAdapter`) is left out.
+
+Unset differs from every value the slot could hold, the empty string included: a
+color's `legend.title` keeps the display's own heading while unset, and `""` is
+a key with no heading.
 
 ## See also
 
