@@ -44,7 +44,8 @@ another second factor:
   removing a line takes effect at once.
 - **[AWS Cognito](/docs/config_guides/login_aws_cognito)** with a pool where
   only you create accounts: each person gets an emailed temporary password, and
-  the pool can send sign-in on to Duo or your institution's login.
+  the pool can send sign-in on to Duo or your institution's login, where you
+  then have to limit who may use it.
 
 ## Rules that apply to every method
 

@@ -77,7 +77,9 @@ headers, send `WWW-Authenticate: Basic`, and list `WWW-Authenticate` in
 `Access-Control-Expose-Headers`. An nginx data folder that does all of this:
 
 ```nginx
-location /data/ {
+# ^~ keeps a regex location in the same server, such as one for config.json or
+# *.gz, from answering for this folder without the password
+location ^~ /data/ {
   auth_basic "Lab data";
   auth_basic_user_file /etc/nginx/data.htpasswd;
 
@@ -361,6 +363,9 @@ container SAS, opens both files and works in the shorthand.)
 ```
 
 Range requests work, because `Range` is not a header a presigned URL signs.
+
+**Anyone who has the link can read the file** until it expires, so put signed
+URLs only in a config that is itself behind a login.
 
 **The link expires**, after seven days at most, and a URL signed with temporary
 credentials expires with the session that signed it. Any saved session or share

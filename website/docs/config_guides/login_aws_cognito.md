@@ -41,7 +41,11 @@ aws cognito-idp admin-create-user --user-pool-id YOUR_POOL_ID --username alice \
 
 `admin-disable-user` takes the access away again. A pool can also send its
 sign-in to an outside identity provider through SAML or OpenID Connect, such as
-your institution's login or Duo Single Sign-On.
+your institution's login or Duo Single Sign-On. Cognito then
+[creates a user profile](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-identity-federation.html)
+for a person who signs in that way, so limit who may use the application at that
+provider, or refuse everyone else with a
+[pre sign-up Lambda trigger](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-lambda-pre-sign-up.html).
 
 ## Files in S3: CloudFront and Lambda@Edge
 
