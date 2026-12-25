@@ -4,215 +4,37 @@ description: Callbacks registered by producers and consumed across the app
 guide_category: Core concepts
 ---
 
-Extension points are named callback chains. A producer fires one with
-`evaluateExtensionPoint`; plugins register callbacks with `addToExtensionPoint`,
-each receiving the previous callback's return value. A point that accumulates a
-list takes `contributeToExtensionPoint`, whose callback returns the entries to
-add. A point that only notifies takes `listenToExtensionPoint`, whose callback
-returns nothing.
-
-## Using extension points
-
-A producer fires a point:
-
-<!-- include: packages/core/src/extensionPointChaining.test.ts#fire -->
-
-```typescript
-const ret = pluginManager.evaluateExtensionPoint('ExtensionPointName', {
-  value: 1,
-})
-```
-
-Consumers register callbacks against the same point (multiple plugins can each
-register one):
-
-<!-- include: packages/core/src/extensionPointChaining.test.ts#register -->
-
-```typescript
-pluginManager.addToExtensionPoint(
-  'ExtensionPointName',
-  (arg: { value: number }) => {
-    return { value: arg.value + 1 }
-  },
-)
-```
-
-Callbacks are chained: each receives the previous one's return value, so with
-two such callbacks registered `ret` is `{value:3}`, as the test both snippets
-come from asserts.
-
-## TypeScript types for extension points
-
-Built-in points are registered in the `ExtensionPointRegistry` interface in
-`@jbrowse/core/PluginManager`. `addToExtensionPoint` / `evaluateExtensionPoint`
-/ `evaluateAsyncExtensionPoint` narrow to the registered types when you pass a
-known name, so callbacks get typed `args` and evaluate calls return the correct
-type without a cast.
-
-Register your own point the same way the spreadsheet view's launcher does, with
-an exported args interface and then the augmentation naming it:
-
-<!-- include: plugins/spreadsheet-view/src/LaunchSpreadsheetView/index.ts#registry -->
-
-```typescript
-export interface LaunchSpreadsheetViewArgs
-  extends
-    Omit<
-      SnapshotIn<SpreadsheetViewStateModel>,
-      | 'type'
-      | 'init'
-      | 'launch'
-      | 'spreadsheet'
-      | 'importWizard'
-      | keyof SpreadsheetViewCommands
-    >,
-    SpreadsheetViewCommands {
-  session: AbstractViewContainer
-}
-
-declare module '@jbrowse/core/PluginManager' {
-  interface ExtensionPointRegistry {
-    'LaunchView-SpreadsheetView': {
-      args: LaunchSpreadsheetViewArgs
-      result: LaunchSpreadsheetViewArgs
-    }
-  }
-}
-```
-
-Three things generalize from it:
-
-- **`args` and `result` are the same type** on a point that threads one payload
-  through, and a callback returns what it was given. A point that accumulates
-  declares an array for both.
-- **`props`**, the third and optional key, declares the context object passed
-  unchanged to every callback; see [`Core-replaceWidget`](#core-replacewidget)
-  for one that has it.
-- **The `declare module` block** goes in any file that is part of your plugin's
-  compilation; putting it beside the registration keeps the two consistent.
-
-### Points that resolve to UI
-
-A point whose value is a component or an element declares one of three shapes,
-so a seam is one line:
-`'Core-extraFeaturePanel': ComponentList<FeaturePanelProps>` is the whole
-declaration. The shape also determines which producer renders the point and
-which helper registers on it:
-
-<!-- include: packages/core/src/PluginManager.ts#uiShapes -->
-
-```typescript
-/**
- * A point that resolves to one component — a slot with a default, which a
- * plugin wraps or replaces. Declared as
- * `'Core-replaceWidget': ComponentSlot<ReplaceWidgetProps>`, produced by
- * {@link PluggableComponent}, registered on with `wrapComponent`.
- */
-export interface ComponentSlot<P> {
-  args: ComponentType<P>
-  result: ComponentType<P>
-  props: P
-  /**
-   * Type-only: never present at runtime, and what makes the shape *declared*
-   * rather than guessed. Reading it off the value cannot work — a
-   * `TrackTypeGuesser` takes an argument and returns a string, which is also
-   * what a function component does, so a structural test admits it as a slot.
-   */
-  kind: 'componentSlot'
-}
-
-/**
- * A point that accumulates an array of components — the panel points. Produced
- * by {@link PluggableComponents}, registered on with
- * {@link PluginManager.contributeToExtensionPoint}; each panel scopes itself
- * and draws its own chrome.
- */
-export interface ComponentList<P> {
-  args: ComponentType<P>[]
-  result: ComponentType<P>[]
-  props: P
-  /** type-only, see {@link ComponentSlot.kind} */
-  kind: 'componentList'
-}
-
-/**
- * A point that accumulates already-rendered elements — the overlay points.
- * Produced by {@link PluggableElements}, registered on with
- * `addExtensionElement`, which fixes the React key at registration time.
- */
-export interface ElementList<P> {
-  args: ReactNode[]
-  result: ReactNode[]
-  props: P
-  /** type-only, see {@link ComponentSlot.kind} */
-  kind: 'elementList'
-}
-```
-
-`args` alone does not identify a point's shape. A `TrackTypeGuesser` takes an
-argument and returns a string, the same signature a function component has, so a
-structural test admits it as a wrappable slot. `kind` exists only in the type
-and is absent at runtime. `extensionPointShapes.test.ts` checks each seam
-against the points of the other shapes, and fails a new `ComponentList` or
-`ElementList` declared the long way, since no producer would accept such a
-point.
-
-## API
-
-```typescript
-// props is an extra context object your callbacks receive, required for the
-// points that declare one and omitted for the points that don't
-pluginManager.evaluateExtensionPoint(extensionPointName, args, props)
-pluginManager.evaluateAsyncExtensionPoint(extensionPointName, args, props)
-
-pluginManager.addToExtensionPoint(extensionPointName, args => {
-  return newArgs // passed as args to the next callback in the chain
-})
-
-// points whose args are an array take contributions instead, and never hand
-// you the array — see "Accumulating points" below
-pluginManager.contributeToExtensionPoint(extensionPointName, props => {
-  return myEntry // or [myEntry, ...], or undefined to contribute nothing
-})
-
-// points whose args are `undefined` carry everything in props and read nothing
-// back — see "Notification points" below
-pluginManager.listenToExtensionPoint(extensionPointName, props => {
-  react(props) // returns nothing; an async callback's promise reaches the producer
-})
-
-// a producer whose point resolves to UI fires it as JSX instead. One component
-// per shape — see "Firing a point that renders" below
-<PluggableComponent name={extensionPointName} component={Default} props={props} pluginManager={pluginManager} />
-<PluggableComponents name={extensionPointName} props={props} pluginManager={pluginManager} />
-<PluggableElements name={extensionPointName} props={props} pluginManager={pluginManager} />
-```
-
-Only `addToExtensionPoint` threads a value: each callback's return value becomes
-the next callback's `args`. `props` is passed unchanged to every callback
-whichever method registered it, and any of the three creates the point if it
-doesn't exist yet. Each rejects a point registered through either of the other
-two, so call the method that matches the point's shape.
-
-There is a fourth fire method, `evaluateAsyncExtensionPointStrict`, which is
-`evaluateAsyncExtensionPoint` without the swallow-and-continue: a callback that
-throws propagates to the producer instead of being logged. Every `LaunchView-`
-point is fired that way, so a launcher that throws reaches the user as an error.
-Producers of accumulating points want the plain runner, where one plugin failing
-does not remove the others' entries.
-
-The API block above holds the only signatures on this page that are not
-generated from source. It uses placeholder argument names so the seven read side
-by side.
+An extension point is a named list of callbacks. JBrowse, or a plugin, fires the
+point at some moment, and every callback registered under that name runs. Find
+the point in the [listing](#extension-point-listing), read its shape there, and
+register from your plugin's `install()`.
 
 ## Registering on a point
 
+The **Shape** column of the listing decides which method to call and what
+happens when two plugins register:
+
+<!-- prettier-ignore -->
+| Shape | Register with | With several plugins |
+| --- | --- | --- |
+| `single` | `addToExtensionPoint` | each callback receives what the one before returned, so the last one can overwrite the rest |
+| `list` | `contributeToExtensionPoint` | every plugin's entries are kept |
+| `notify` | `listenToExtensionPoint` | every callback runs, and nothing reads a return value |
+| `ComponentSlot` | [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot) | wrappers nest |
+| `ComponentList` | `contributeToExtensionPoint`, returning a component | every component is drawn |
+| `ElementList` | `addExtensionElement` | every element is drawn |
+
+The first three methods reject a built-in point of another shape as a type
+error. Where an entry below names a helper, such as `addAdapterGuesser`, call
+the helper.
+
 ### Accumulating points
 
-Register on a `list` point with **`contributeToExtensionPoint`**. The callback
-gets the props and returns what to add — one entry, an array, or `undefined` for
-none. The GC content plugin, adding an item to the reference sequence track's
-menu:
+The callback of `contributeToExtensionPoint` gets the props and returns what to
+add: one entry, an array, or `undefined` for none. It never sees the other
+plugins' entries. The GC content plugin adds an item to the reference sequence
+track's menu through `addExtraTrackMenuItems`, a helper over
+`contributeToExtensionPoint`:
 
 <!-- include: plugins/gccontent/src/extraTrackMenuItems.ts -->
 
@@ -260,13 +82,7 @@ export default function GCContentExtraTrackMenuItemsF(
 }
 ```
 
-The concatenation happens once inside the plugin manager, and a callback never
-sees the accumulated array, so no plugin can drop another plugin's entries.
-`addToExtensionPoint` covers the points that thread a single value, and
-type-errors on a `list` point.
-
-For `list` points that accumulate rendered elements, register with
-`addExtensionElement`, which fixes the React `key` for you:
+For an `ElementList` point, `addExtensionElement` also sets the React `key`:
 
 <!-- include: plugins/linear-genome-view/src/LinearGenomeView/components/SequenceFeatureHoverHighlightExtension.tsx -->
 
@@ -290,12 +106,9 @@ export default function SequenceFeatureHoverHighlightExtensionF(
 
 ### wrapComponent: filling a component slot {#wrapcomponent-the-one-way-to-fill-a-slot}
 
-A point declared [`ComponentSlot`](#points-that-resolve-to-ui) resolves to one
-component, and a plugin fills it with `wrapComponent`, from `@jbrowse/core/ui`.
-Your component is handed whatever fills the slot so far as `DefaultComponent`:
-render it and you have added to the default, leave it out and you have replaced
-it. There is no separate "replace" call, and writing it this way lets the next
-plugin still wrap yours.
+`wrapComponent`, from `@jbrowse/core/ui`, fills a slot that holds one component.
+Your component receives what fills the slot so far as `DefaultComponent`. Render
+it to add to the default, or leave it out to replace the default.
 
 <!-- include: packages/core/src/ui/PluggableComponent.test.tsx#wrapComponent -->
 
@@ -308,73 +121,8 @@ wrapComponent(pm, 'Core-replaceWidget', ({ DefaultComponent, ...rest }) => (
 ))
 ```
 
-`wrapComponent` takes the point's name, so the same call fills any
-single-component slot: `Core-replaceAbout` and the desktop start-screen panels
-work exactly like this.
-
-Wrappers from different plugins nest, so two plugins can both add content
-without either one disappearing. Two callbacks registered on the point by hand
-cannot, and JBrowse logs a warning naming the slot when that happens.
-
-### matchesTrackSelector: which tracks a contribution is for
-
-Every track-scoped point fires for every track, so a contribution with no track
-selector applies to all of them: a wrapper takes over every widget that opens,
-and a panel appears on every feature. `matchesTrackSelector`, also from
-`@jbrowse/core/ui`, returns whether the props you were handed belong to a track
-`select` names. What you do with the result depends on the point:
-
-- a **wrapper** renders the component it was handed
-- a **panel** renders `null`
-- a **data transform** returns its argument unchanged
-
-<!-- include: packages/core/src/ui/PluggableComponent.test.tsx#replaceWidget -->
-
-```tsx
-function scopedToOneTrack(pm: PluginManager) {
-  wrapComponent(pm, 'Core-replaceWidget', ({ DefaultComponent, ...rest }) =>
-    matchesTrackSelector({ trackId: 'volvox.inv.vcf' }, rest) ? (
-      <div>mine</div>
-    ) : (
-      <DefaultComponent {...rest} />
-    ),
-  )
-}
-```
-
-`select` accepts any combination of the fields below, and all of the ones you
-give must match. An empty selector matches everything.
-
-<!-- include: packages/core/src/ui/extensionSelectors.ts#fields -->
-
-```typescript
-export interface TrackSelector {
-  /** track type, e.g. `'VariantTrack'`, usually what "for my tracks" means */
-  trackType?: string | string[]
-  /** track id; a plain string also matches the user's copies of that track */
-  trackId?: string | RegExp | (string | RegExp)[]
-  /** widget model type, e.g. `'AlignmentsFeatureWidget'`, for the slot points */
-  widgetType?: string | string[]
-}
-```
-
-Prefer `trackType` when what you mean is "my kind of track". A plain-string
-`trackId` also matches the user's copies of that track (the "Copy track" menu
-item appends a timestamp to the id), so scoping by id keeps applying after the
-first time someone copies the track. Pass a `RegExp` if you want to control the
-matching yourself.
-
-`matchesTrackSelector` reads either the widget model these points provide or the
-track config the About points provide, so one call scopes a contribution to any
-of them. Add any test the fields cannot express to the same condition; the panel
-below adds `depth` to it.
-
-Don't reach for `matchTrackId` from `@jbrowse/core/util`. It tests an id against
-patterns you supply, so you have to handle the copy-track normalization
-yourself.
-
-Matching is on the model because the config that produced a feature details
-widget isn't always retrievable.
+Wrappers from different plugins nest. Two callbacks registered by hand with
+`addToExtensionPoint` do not, and JBrowse logs a warning naming the slot.
 
 :::caution Declare the wrapper outside the callback, or use `wrapComponent`
 
@@ -394,42 +142,66 @@ pm.addToExtensionPoint('Core-replaceWidget', Default => {
 })
 ```
 
-Use [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot) instead, which
-builds the wrapped component once and caches it.
-
-`Core-replaceWidget` is re-evaluated on every render of the drawer, so returning
-a component declared inside the callback hands React a brand new component type
-each time. React unmounts and remounts the widget inside, which loses its scroll
-position, any text typed into it, and any panel the user had expanded.
+`Core-replaceWidget` is evaluated on every render of the drawer. A component
+declared inside the callback is a new type each time, so React remounts the
+widget, which loses its scroll position, typed text and expanded panels.
+`wrapComponent` builds the component once.
 
 :::
 
-### Firing a point that renders
+### matchesTrackSelector: which tracks a contribution is for
 
-A producer whose point resolves to UI fires it as JSX from `@jbrowse/core/ui`.
-There is one component per shape, and the API block above shows all three:
+A track-scoped point fires for every track, so test the track first.
+`matchesTrackSelector`, from `@jbrowse/core/ui`, returns whether the props
+belong to a track that `select` names. Where it returns false:
 
-- `PluggableComponent` for a `single` point, where `component` is the default
-  the slot resolves to when no plugin claims it.
-- `PluggableComponents` for a `list` point whose entries are components — the
-  panel points. It renders each one with the point's props, inside a
-  `<Suspense>` for each panel, so a panel can be `React.lazy`.
-- `PluggableElements` for a `list` point whose entries are already-rendered
-  `ReactNode`s — the overlay points.
+- a **wrapper** renders the component it was handed
+- a **panel** renders `null`
+- a **data transform** returns its argument unchanged
 
-All three components are observers, so a contributor that scopes itself on an
-observable is re-evaluated when that observable changes. A point's registry
-entry declares its shape, and each component accepts only the points of its
-shape, so pointing one at another shape's point is a compile error.
+<!-- include: packages/core/src/ui/PluggableComponent.test.tsx#replaceWidget -->
 
-A point fired this way has no string-literal call site, so its `#extensionPoint`
-docs tag goes on its `ExtensionPointRegistry` entry instead.
+```tsx
+function scopedToOneTrack(pm: PluginManager) {
+  wrapComponent(pm, 'Core-replaceWidget', ({ DefaultComponent, ...rest }) =>
+    matchesTrackSelector({ trackId: 'volvox.inv.vcf' }, rest) ? (
+      <div>mine</div>
+    ) : (
+      <DefaultComponent {...rest} />
+    ),
+  )
+}
+```
+
+Every field you give must match, and an empty selector matches everything:
+
+<!-- include: packages/core/src/ui/extensionSelectors.ts#fields -->
+
+```typescript
+export interface TrackSelector {
+  /** track type, e.g. `'VariantTrack'`, usually what "for my tracks" means */
+  trackType?: string | string[]
+  /** track id; a plain string also matches the user's copies of that track */
+  trackId?: string | RegExp | (string | RegExp)[]
+  /** widget model type, e.g. `'AlignmentsFeatureWidget'`, for the slot points */
+  widgetType?: string | string[]
+}
+```
+
+- **`trackType`** is the usual choice, for "my kind of track".
+- **A plain-string `trackId`** also matches the copies a user makes with **Copy
+  track**, which adds a timestamp to the id. Pass a `RegExp` to control the
+  matching yourself.
+- **Not `matchTrackId`** from `@jbrowse/core/util`, which tests an id against
+  patterns and does not allow for copies.
+
+The props may hold a widget model or, on the About points, a track config. Add
+any other test, such as `depth` or the feature's own fields, beside the call.
 
 ### Notification points
 
-A point declaring `args: undefined` has its whole payload in `props` and reads
-nothing back. Register on it with **`listenToExtensionPoint`**, whose callback
-returns nothing:
+A point whose shape is `notify` passes its payload in the props and reads
+nothing back:
 
 <!-- include: plugins/features/src/index.ts#searchResultSelected -->
 
@@ -442,46 +214,12 @@ pluginManager.listenToExtensionPoint(
 )
 ```
 
-Every callback registered on a notification point runs, since there is no value
-for a later one to overwrite; the listing below marks these points `notify`.
-
-`addToExtensionPoint` rejects these names because of the promise handling. An
-`async` callback's promise is the point's completion signal, and two of them are
-**joined**, so a producer waiting on the folded value can tell when every
-handler has finished. A hand-written callback that returns a promise breaks this
-join and raises no error: the producer stops waiting early, which looks like a
-race.
-
-`Core-handleUnrecognizedAssembly` is a notification point of this kind: a
-handler supplies the assembly out of band, and its promise lets
-`waitForAssembly` stop waiting without a timeout. The producer there fires the
-point with the **sync** runner and awaits the folded value itself; only
-`evaluateAsyncExtensionPoint` awaits each callback in turn.
+If a callback is `async`, JBrowse waits for it, and for every other async
+callback on the point.
 
 ## Extension point listing
 
-Generated from the `#extensionPoint` tags at each point's fire/registration
-site. The detailed sections that follow are hand-written.
-
-The **Shape** column shows what happens when a second plugin registers on the
-same point, and the generator reads it off the point's `ExtensionPointRegistry`
-entry:
-
-- **`list`** accumulates, so every plugin's contribution survives; register with
-  `contributeToExtensionPoint`.
-- **`notify`** has no value at all, so every plugin's callback runs; register
-  with `listenToExtensionPoint`.
-- **`single`** threads one value along, so each callback overwrites what the one
-  before it returned and only the last plugin to register is visible; register
-  with `addToExtensionPoint`.
-- **`ComponentSlot`**, **`ComponentList`** and **`ElementList`** are the UI
-  shapes, each with its own registering helper; see
-  [Points that resolve to UI](#points-that-resolve-to-ui).
-
-The names don't show this: `Desktop-StartScreenMenuItems` accumulates and
-`Desktop-StartScreenLaunchPanel` does not. Check the Shape column before
-registering — a `single` point is a slot, and taking it hides whatever the
-plugin before you put there.
+Generated from the `#extensionPoint` tag at each point's fire site.
 
 <!-- BEGIN GENERATED EXTENSION_POINTS_INDEX -->
 
@@ -525,27 +263,26 @@ plugin before you put there.
 
 <!-- END GENERATED EXTENSION_POINTS_INDEX -->
 
+## Elements, the session and workers
+
 ### Core-extendPluggableElement
 
-type: synchronous
+Changes a view, display, adapter or other pluggable element that another plugin
+registers.
 
-- `args` - `PluggableElementType` - the pluggable element being installed
-- `props` - `{ group }`, which of the ten kinds it is (`'view'`, `'display'`,
-  `'adapter'`, …)
+- **Fires**: once for each element. For a view or display with a lazily loaded
+  state model, when that model loads.
+- **Receives**: the `PluggableElementType`, and `{ group }`, its kind (`'view'`,
+  `'display'`, `'adapter'`, ...).
+- **Returns**: the element.
 
-Add functionality to pluggable elements, e.g. extra right-click context menus.
-Your callback receives **every** pluggable element registered to the system, so
-it must select the one it means.
+Use a helper where one fits. Each checks the group and the name:
 
-Most view and display types register their state model lazily. For those the
-point fires when the state model loads rather than at startup, so
-`elt.stateModel = extend(elt.stateModel)` in the callback sees a loaded model
-and works as usual. A callback that instead changes something the host reads
-before any model loads, such as a display's `configSchema`, runs too late for a
-lazy element.
-
-For the two common cases use `extendViewType` / `extendDisplayType`, which check
-the `group` and look the name up in a registry:
+<!-- prettier-ignore -->
+| To | Call |
+| --- | --- |
+| add items to a view's or display's menu | `addViewMenuItems`, `addDisplayMenuItems`; see [](/docs/developer_guides/menus#adding-track-context-menu-items) |
+| add state, actions or getters to a view or display | `extendViewType`, `extendDisplayType` |
 
 <!-- include: products/jbrowse-react-linear-genome-view/examples-site/src/examples/DisableZoomAndSideScroll.tsx#extend -->
 
@@ -561,25 +298,12 @@ extendViewType(pluginManager, 'LinearGenomeView', stateModel =>
 )
 ```
 
-`stateModel` is typed, so `self` is typed through the rest of the chain with no
-`as`. The name is checked too: register your view or display in the registry
-beside its state model type, and a typo or a rename becomes a compile error,
-where an unchecked name would leave the extension unapplied with no error. Every
-in-tree view and display is registered by its own plugin package, so a name is
-known once your program imports that package;
-`import type {} from '@jbrowse/plugin-features'` is enough when you use nothing
-else from it.
-
-`extendViewType` and `extendDisplayType` take either one name or an array of
-names. An array lets a contribution reach a family of displays, which share a
-mixin set and have no parent type to name.
-
-To add an entry to somebody else's menu, the commonest reason to extend a type,
-use `addViewMenuItems` / `addDisplayMenuItems`, which handle the super-capture
-and the concatenation. See
-[Adding track context-menu items](/docs/developer_guides/menus#adding-track-context-menu-items).
-Extend the state model when the contribution needs new state or actions, so the
-menu items and what they call stay in one place.
+- **An array of names** extends several types at once.
+- **The name and `stateModel` are typed** once your program imports the package
+  that registers the type. `import type {} from '@jbrowse/plugin-features'` is
+  enough when you use nothing else from it.
+- **To type your own view or display** for other plugins, declare it beside its
+  state model:
 
 <!-- include: plugins/linear-genome-view/src/LinearGenomeView/model.ts#registry -->
 
@@ -591,38 +315,84 @@ declare module '@jbrowse/core/PluginManager' {
 }
 ```
 
-See [](/docs/developer_guides/menus) for a worked example adding track
-context-menu items.
+A callback that changes a display's `configSchema` has no effect on a lazily
+loaded type, because the host reads the schema before the model loads.
+
+### Core-extendSession
+
+Adds state and actions to the session.
+
+- **Fires**: when JBrowse builds the session model. It does not fire in
+  `@jbrowse/react-linear-genome-view2` or
+  `@jbrowse/react-circular-genome-view2`.
+- **Receives**: the session model type (`IAnyModelType`), not an instance.
+- **Returns**: the extended model type, which the next callback receives.
+
+```ts
+pluginManager.addToExtensionPoint('Core-extendSession', sessionModel =>
+  types.compose(
+    sessionModel,
+    types.model({ pickedGene: types.maybe(types.string) }).actions(self => ({
+      setPickedGene(name?: string) {
+        self.pickedGene = name
+      },
+    })),
+  ),
+)
+```
+
+### Core-extendWorker
+
+Reaches the RPC web workers from the main thread.
+
+- **Fires**: once for each worker, after it boots.
+- **Receives**: the `WorkerHandle`, to subscribe to the events the worker emits,
+  post to it, or wrap its `call`.
+- **Returns**: the handle, or one that wraps it.
+
+### Core-handleUnrecognizedAssembly
+
+Supplies an assembly that a view or track names and the session does not have.
+
+- **Fires**: once per name and session, when the lookup fails.
+- **Receives**: `{ assemblyName, session }`. `session` is typed `unknown`.
+- **Returns**: nothing. Add the assembly to the session yourself. Return a
+  promise, and whatever waits for the assembly stops waiting when it settles.
+
+### Core-describeAssemblies
+
+Describes assemblies the session does not have, so a multi-way synteny display
+can draw their lanes.
+
+- **Fires**: once for each batch of lanes with no assembly.
+- **Receives**: the descriptions so far, keyed by assembly name, and
+  `{ assemblyNames, session }`.
+- **Returns**: the descriptions with yours added, each
+  `{ assembly, geneAdapter }`: an assembly config and the adapter of its gene
+  track. The callback may be async. Connect nothing to the session here.
+
+## Adding and configuring tracks
 
 ### Core-guessAdapterForLocation
 
-type: synchronous
-
-- `args` - `AdapterGuesser` - the guesser accumulated so far
-
-Infer an adapter type from a location in the "Add track" workflow. See the
+Infers the adapter for a file in the "Add track" form. See the
 [add track workflow guide](/docs/developer_guides/creating_addtrack_workflow).
 
-The formats JBrowse ships with are rows in `@jbrowse/add-track-core`'s table
-(filename regex, adapter type, location field, index layout, track type), which
-`CorePlugin` guesses from and `@jbrowse/cli`'s `add-track` reads too, so a file
-resolves to the same adapter config in the app and on the command line. Core
-guesses a row only when `pluginManager.hasAdapterType` returns true for that
-adapter, so a build without the alignments plugin guesses nothing for a `.bam`.
-Register on this point to add a format the table does not describe.
+- **Fires**: when JBrowse needs an adapter for a location.
+- **Register with**: `addAdapterGuesser`, from `@jbrowse/core/util/tracks`.
+- **Your callback receives**: the file, its index file if any, and an adapter
+  name to prefer if the user chose one.
+- **Returns**: an adapter config, or `undefined` for a file you do not
+  recognize. The most recently registered match wins.
 
-Use `addAdapterGuesser` rather than calling `addToExtensionPoint` directly:
-these two points are chains of responsibility, where each callback wraps the
-previously registered guesser and delegates to it when it has no match. The
-helper does that wiring, so your callback just returns a config when it
-recognizes the file and `undefined` when it doesn't. Delegating by hand risks
-dropping the optional `file` argument on the way through, which hides it from
-every guesser registered before yours.
+JBrowse's own formats are a table in `@jbrowse/add-track-core` that
+`jbrowse add-track` reads too, so a file gets one adapter in the app and on the
+command line. A row applies only where its adapter is installed.
 
-The chain is first-match-wins, so it returns exactly one adapter and cannot
-express "or this other one". Where two adapters read the same extension, the one
-the chain does not pick says so, and the "Add track" form offers it alongside
-the guess. An in-tree adapter says so in its format-table entry, as `alsoReads`:
+**Two adapters for one extension.** The guess is one adapter. The other can
+offer itself in the form with `alsoReads`, in its registration as
+`adapterMetadata: { alsoReads: /\.(tsv|tab|blast|out)(\.gz)?$/i }`, or in the
+format table:
 
 <!-- include: packages/add-track-core/src/formats.ts#alsoReads -->
 
@@ -638,28 +408,21 @@ the guess. An in-tree adapter says so in its format-table entry, as `alsoReads`:
 },
 ```
 
-A plugin's adapter says the same in its registration, as
-`adapterMetadata: { alsoReads: /\.(tsv|tab|blast|out)(\.gz)?$/i }`.
-
-`alsoReads` is a form hint and the guesser chain ignores it, so a file still
-resolves to one adapter headlessly, from the CLI, and in every existing guesser.
-It also covers an extension no guesser claims at all, where the file resolves to
-`UNKNOWN` and the adapter would otherwise have to be found by name.
+`alsoReads` changes only what the form offers. It also covers an extension that
+no guesser claims.
 
 ### Core-guessTrackTypeForLocation
 
-type: synchronous
+Infers the track type for an adapter in the "Add track" form.
 
-- `args` - `TrackTypeGuesser` - the guesser accumulated so far
+- **Fires**: after the adapter is known.
+- **Register with**: `addTrackTypeGuesser`, from `@jbrowse/core/util/tracks`.
+- **Your callback receives**: the adapter name and, optionally, the file.
+- **Returns**: a track type name, or `undefined`.
 
-Infer a track type from an adapter name (and, optionally, the file) in the "Add
-track" workflow. Register it with `addTrackTypeGuesser`, the companion to
-`addAdapterGuesser` above.
-
-A plugin adding a format registers both together, one guessing the adapter and
-one naming the track type to draw it with. The `file` argument lets one adapter
-serve two track types — a `.bedmethyl.gz` and a plain `.bed.gz` are both read by
-`BedTabixAdapter`:
+A plugin that adds a format registers both guessers. `file` lets one adapter
+serve two track types: `BedTabixAdapter` reads both a `.bedmethyl.gz` and a
+plain `.bed.gz`.
 
 <!-- include: packages/core/src/CorePlugin.ts#installFormatGuessers -->
 
@@ -679,263 +442,53 @@ function installFormatGuessers(pluginManager: PluginManager) {
 }
 ```
 
-### Core-extendSession
+### Core-addTrackComponent
 
-type: synchronous
+Adds the fields an adapter needs to the "Add track" form, below the adapter and
+track type selectors.
 
-Extend the session model itself with new features. It does not run in the linear
-and circular embedded components, `@jbrowse/react-linear-genome-view2` and
-`@jbrowse/react-circular-genome-view2`.
+- **Fires**: each time the form renders.
+- **Register with**: `addAddTrackComponent`, from `@jbrowse/core/util`, rather
+  than `wrapComponent`.
+- **Your component receives**: `{ model }`, the add-track widget's model.
 
-- `args` - `IAnyModelType` - the session model type, not an instance. Callbacks
-  compose: each one builds on the model the one before it returned.
-
-### Core-replaceAbout
-
-type: synchronous
-
-Provide a different component for the "About this track" dialog.
-
-- `args` - a `ReactComponent`, by default the AboutTrack dialog
-- `props` - `AboutPanelProps` (from `@jbrowse/core/ui/aboutPanels`), shared by
-  both About points. The dialog builds the live track config node before either
-  point fires, so `config` is always a live node:
-
-<!-- include: packages/core/src/ui/aboutPanels.ts#aboutPanelProps -->
+<!-- include: plugins/gwas/src/GWASAddTrackComponent/index.tsx#register -->
 
 ```typescript
-export interface AboutPanelProps {
-  session: AbstractSessionModel
-  /** the track's config, hydrated by the dialog before any panel sees it */
-  config: TrackConfigModel
+export default function GWASAddTrackComponentF(pluginManager: PluginManager) {
+  addAddTrackComponent(pluginManager, {
+    adapterTypes: ['GWASAdapter'],
+    component: GWASAddTrackComponent,
+  })
 }
 ```
 
-No in-tree plugin registers on either. To change the About dialog of a track you
-own, set its `formatAbout` config slot; these points are the programmatic
-equivalent for tracks you do not own.
+`ownsAssembly: true` hides the form's assembly dropdown, for a component that
+asks for the assembly itself. It is also what fills
+`Core-addTrackComponentAdapterTypes`, the list of adapters the bulk add form
+leaves to the single-track form.
 
-`Core-extraAboutPanel` and `Core-replaceAbout` are declared together — one
-accumulates an array, the other threads a single component:
+Keep the fields with `useAddTrackFields`, from `@jbrowse/core/util`, which takes
+a function from the fields to:
 
-<!-- include: packages/core/src/ui/aboutPanels.ts#aboutRegistry -->
+- **`trackConfig`**, merged into the track config the form builds
+- **`missing`**, when set, the reason the fields cannot make a track yet. The
+  form shows it and holds the Add button
 
-```typescript
-declare module '@jbrowse/core/PluginManager' {
-  interface ExtensionPointRegistry {
-    'Core-extraAboutPanel': ComponentList<AboutPanelProps>
-    // fired via PluggableComponent's `name` prop, so there is no string-literal
-    // call site and the docs tag lives here at the contract
-    /** #extensionPoint Core-replaceAbout | sync | Replace or wrap a track's About dialog body */
-    'Core-replaceAbout': ComponentSlot<AboutPanelProps>
-  }
-}
-```
-
-`Core-replaceAbout` is a single-component slot, so a plugin fills it with
-[`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot) exactly as it fills
-`Core-replaceWidget`. This example gives one track a new About dialog and leaves
-every other track's alone.
-
-<!-- include: packages/product-core/src/ui/aboutExtensionPoints.test.tsx#replaceAbout -->
-
-```typescript
-function addReplaceAbout(pluginManager: PluginManager) {
-  wrapComponent(
-    pluginManager,
-    'Core-replaceAbout',
-    ({ DefaultComponent, ...rest }) =>
-      matchesTrackSelector({ trackId: 'volvox_sv_test' }, rest) ? (
-        <div>my about dialog</div>
-      ) : (
-        <DefaultComponent {...rest} />
-      ),
-  )
-}
-```
-
-### Core-extraAboutPanel
-
-type: synchronous
-
-Adds extra panels to the "About this track" dialog, rendered below the built-in
-Configuration/Metadata cards. This is a `list` point, like
-[`Core-extraFeaturePanel`](#core-extrafeaturepanel): `args` is an accumulating
-array of components, empty by default, and every plugin's panel is kept in
-registration order.
-
-- `args` - `ComponentType<AboutPanelProps>[]`, `[]` by default
-- `props` - [`AboutPanelProps`](#core-replaceabout), also passed to your
-  component
-
-Return value: your component, or `undefined` to add no panel. A callback never
-receives the array, so every plugin's panel is kept. A panel supplies the card
-chrome around its content, so use `BaseCard` for a titled section.
-
-Example: adds an extra about dialog panel for a particular track ID
-
-<!-- include: packages/product-core/src/ui/aboutExtensionPoints.test.tsx#extraAboutPanel -->
-
-```tsx
-function ExtraAboutPanel(props: AboutPanelProps) {
-  return matchesTrackSelector({ trackId: 'volvox_sv_test' }, props) ? (
-    <BaseCard title="Extra">…</BaseCard>
-  ) : null
-}
-
-function addExtraAboutPanel(pluginManager: PluginManager) {
-  pluginManager.contributeToExtensionPoint(
-    'Core-extraAboutPanel',
-    () => ExtraAboutPanel,
-  )
-}
-```
-
-`ExtraAboutPanel` is declared at module scope and renders `BaseCard`, from
-`@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard`, which gives a
-titled section. If the callback declares the panel, each evaluation creates a
-new element type, so the panel remounts and loses its state. Panels render
-inside a `<Suspense>`, so `React.lazy` is fine.
-
-The dialog fires this point for whichever track was opened, so a panel that
-renders unconditionally appears in every track's About dialog. A panel selects
-its tracks with
-[`matchesTrackSelector`](#matchestrackselector-which-tracks-a-contribution-is-for),
-as a feature panel does. Here the selector reads the track config these points
-provide, so a `trackId` selector also matches the user's copies of that track.
-
-### Core-replaceWidget
-
-type: synchronous
-
-Provide a different component for a given widget, drawer, or modal. This is a
-`single` point, since one widget renders: a callback returns a component to take
-the slot, or the accumulated one to opt out.
-[`Core-extraFeaturePanel`](#core-extrafeaturepanel) is the point for _adding_ a
-panel to a feature details widget.
-
-- `args` - a `ReactComponent`
-- `props` - an object of the type below
-
-Import the props type from `@jbrowse/core/PluginManager`:
-
-<!-- include: packages/core/src/PluginManager.ts#replaceWidgetProps -->
-
-```typescript
-export interface ReplaceWidgetProps {
-  session: AbstractSessionModel
-  /** has `type`; feature detail widgets also have `trackId` and `trackType` */
-  model: WidgetModel
-  toolbarHeight?: number
-}
-```
-
-Return value: the new React component.
-
-No plugin in this repo registers on it: a track type that wants a dedicated
-feature details widget names one with `featureWidget` on its `TrackType`
-instead, and a display whose features differ from its track's overrides its
-`featureWidgetType` getter. Use this point to replace a widget you do **not**
-own.
-
-`Core-replaceWidget` fires whenever **any** widget opens, so a callback that
-does not scope itself takes over the drawer, the modal, and every feature
-details panel. Fill it with
-[`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot) and scope it with
-[`matchesTrackSelector`](#matchestrackselector-which-tracks-a-contribution-is-for),
-as for every component slot.
-
-### Core-extraFeaturePanel
-
-type: synchronous
-
-Adds panels to the feature details widget, below the built-in Attributes and
-Sequence sections. This is a `list` point: every plugin's panel is kept, in
-registration order, so panels compose.
-
-Register with `contributeToExtensionPoint`, returning your component. The
-score-example plugin's panel, which reports the value its display draws:
-
-<!-- include: example-plugins/score-example/src/ScoreFeaturePanel/index.tsx#register -->
-
-```tsx
-export default function ScoreFeaturePanelF(pluginManager: PluginManager) {
-  pluginManager.contributeToExtensionPoint(
-    'Core-extraFeaturePanel',
-    () => ScoreFeaturePanel,
-  )
-}
-```
-
-Return value: your component, or `undefined` to add no panel.
-
-The point fires for every feature details widget, so the panel selects its
-tracks with the same
-[`matchesTrackSelector`](#matchestrackselector-which-tracks-a-contribution-is-for)
-the widget points use. The panel also supplies its card chrome, so it starts at
-`BaseCard`:
-
-<!-- include: example-plugins/score-example/src/ScoreFeaturePanel/index.tsx#panel -->
-
-```tsx
-function ScoreFeaturePanel(props: FeaturePanelProps) {
-  const { feature, depth } = props
-  return depth === 0 &&
-    feature.score !== undefined &&
-    matchesTrackSelector({ trackType: 'FeatureTrack' }, props) ? (
-    <BaseCard title="Score">
-      <div>{String(feature.score)}</div>
-    </BaseCard>
-  ) : null
-}
-```
-
-A feature detail widget's type varies by track type, so `widgetType` has no use
-here and `trackType` is the field for "my kind of track". A plain-string
-`trackId` matches the user's copies of that track too.
-
-No selector can test the `feature` being shown or the `depth` of the card
-showing it, so a panel tests both with ordinary conditions around its JSX, as
-above. The point fires once per card, including the nested card for every
-subfeature, so a panel tests `depth === 0` to match only the feature the user
-clicked.
-
-Your panel receives the point's props:
-
-<!-- include: packages/core/src/PluginManager.ts#featurePanelProps -->
-
-```typescript
-export interface FeaturePanelProps {
-  /** has `trackId` and `trackType` */
-  model: FeatureWidgetModel
-  /** snapshot of the feature being shown, as `formatDetails` reshaped it */
-  feature: SimpleFeatureSerialized
-  /** the same feature before `formatDetails` ran */
-  unformatted?: SimpleFeatureSerialized
-  /**
-   * how far down the subfeature tree this card is: 0 is the feature the user
-   * clicked, 1 its subfeatures, and so on. The point fires for every card, so a
-   * panel that belongs only on the clicked feature selects on `depth === 0`
-   */
-  depth: number
-}
-```
-
-`model` also has `track`, which is undefined if the user closed the track while
-the widget was open; `trackId` and `trackType` stay defined either way. Derive
-the session with `getSession(model)` if you need it.
-
-If you fire this point yourself, or need a panel that decides per render,
-register on the underlying contract with
-[`contributeToExtensionPoint`](#accumulating-points): `args` is
-`React.ComponentType<FeaturePanelProps>[]`, empty by default. The helper is
-still the better default, since it does the track scoping.
+The fields survive the drawer showing another widget, and are withdrawn when the
+user picks another adapter.
 
 ### Core-preProcessTrackConfig
 
-type: synchronous
+Rewrites a track config before JBrowse builds the track from it.
 
-Rewrite a track config snapshot before it is instantiated. Registered contract:
+- **Fires**: when a track config loads, after retired display types and
+  spellings are migrated, and again in `showTrack` and `trackDisplayChoice`
+  (behind `trackDisplayType`), which do not migrate first.
+- **Receives**: the config snapshot, a copy that nothing has validated.
+- **Returns**: a new snapshot, or the one received with your changes.
+
+One config can pass through twice, so return your own output unchanged.
 
 <!-- include: packages/core/src/pluggableElementTypes/models/migrateTrackConfig.ts#registry -->
 
@@ -963,22 +516,15 @@ declare module '../../PluginManager.ts' {
 }
 ```
 
-The snapshot is an open record because the point fires before anything validates
-it. Return a new snapshot or the mutated one, since every fire site hands the
-point a clone. The track config schema's `preProcessSnapshot`
-(`preprocessTrackConfigSnapshot`) fires it after migrating retired display types
-and spellings. `showTrack` and `trackDisplayChoice` (behind `trackDisplayType`)
-fire it on the config they are given without migrating it first, and `showTrack`
-fires it again on a track config its schema already preprocessed, so a callback
-must return the same snapshot when given its own output.
+A plugin writes `declare module '@jbrowse/core/PluginManager'` where this core
+file uses a relative path.
 
-This declaration is inside core, so it augments the module by relative path; a
-plugin writes `declare module '@jbrowse/core/PluginManager'` for the same
-effect.
+**To rename a setting of your own display, declare it instead.** Each of these
+applies to a `displays` entry, the `displayDefaults` shorthand, a session, a
+share link and an agent's settings alike.
 
-For the common case of a _display's_ config across a format change, declare it
-rather than registering a handler. A name an older release used goes in the
-config schema's `retired`:
+1. **A renamed slot** goes in the config schema's `retired`, from the old name
+   to the settings its value becomes:
 
 <!-- include: plugins/alignments/src/LinearAlignmentsDisplay/retired.ts#retired -->
 
@@ -1011,16 +557,14 @@ export const retiredConfigSpellings: Record<string, RetiredSpelling> = {
 }
 ```
 
-Each entry maps the old name to the members its value becomes. One declaration
-covers every entry point into a display setting: a `displays` entry, the
-`displayDefaults` shorthand (which routes an old name to the display that
-retired it instead of reporting a key no display declares), a session spec or
-share link, an agent's settings bag, and the session migration.
-
-A retired **value** in a slot the display still declares is handled by the
-schema's `preProcessSnapshot`, which runs on the same entry points.
-
-`retiredTypes` names the display types this one replaced, on the `DisplayType`:
+2. **A value a slot no longer takes** is rewritten in the schema's
+   `preProcessSnapshot`.
+3. **A display type you replaced** goes in `retiredTypes` on the new
+   `DisplayType`. An entry's optional `migrate` sets what the old type's picture
+   needs. `showTrack` and `trackDisplayChoice` do not run it before this point,
+   so a callback can still see the old name.
+4. **A display property that became a config slot** goes in `retiredState`:
+   `keys` names the old properties and `lift` returns the slots they become.
 
 <!-- include: plugins/features/src/LinearBasicDisplay/index.ts#migration -->
 
@@ -1029,80 +573,35 @@ retiredTypes: [{ type: 'LinearFeatureDisplay' }],
 retiredState: retiredBasicState,
 ```
 
-A config or a session naming one loads as this display, with the entry rewritten
-first by that entry's `migrate`, which sets the settings the old type's picture
-needs. `migrate` runs before the `Core-preProcessTrackConfig` handlers when the
-track config schema fires the point, not when `showTrack` or
-`trackDisplayChoice` does, so a handler can still be handed a retired name.
+## Menus and the track selector
 
-`retiredState` does the same for an old session's display instance: `keys` names
-the props it held that are config slots now, and `lift` returns the slots they
-become, which the session migration writes into the track's config.
+### Core-extraTrackMenuItems
 
-### Core-addTrackComponent
+Adds items to one track's menu, in the track selector and under the in-view
+menu's **Track actions**.
 
-type: synchronous
+- **Fires**: when the menu is built. The track may not be open in any view.
+- **Register with**: `addExtraTrackMenuItems`, from
+  `@jbrowse/core/ui/buildExtraTrackMenuItems`.
+- **Your callback receives**: `{ session, config, view }`. `config` is the track
+  config, and `view` is the view the menu belongs to, if any.
+- **Returns**: a `MenuItem`, an array, or `undefined`.
 
-- `args` - `ComponentType<AddTrackComponentProps>` - the picker rendered so far
-- `props` - `{ model }` - the add-track widget model
-
-Adapter-specific fields shown in the "Add track" widget, below the adapter and
-track-type selectors. The point is a single-component fold: return your own
-component when the selected adapter is one you handle, and the accumulated
-component otherwise.
-
-Register with `addAddTrackComponent` (from `@jbrowse/core/util`) rather than
-with [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot), the general
-way to fill a slot. This slot has a dedicated helper because the helper writes
-two points from one declaration of your adapter types: the fold here, and
-`Core-addTrackComponentAdapterTypes`, a plain list of the same claims for
-callers that have an adapter name and no model.
-
-<!-- include: plugins/gwas/src/GWASAddTrackComponent/index.tsx#register -->
-
-```typescript
-export default function GWASAddTrackComponentF(pluginManager: PluginManager) {
-  addAddTrackComponent(pluginManager, {
-    adapterTypes: ['GWASAdapter'],
-    component: GWASAddTrackComponent,
-  })
-}
-```
-
-Your component keeps its fields with `useAddTrackFields` (from
-`@jbrowse/core/util`), which takes a function from the fields to what they add:
-
-- **`trackConfig`** is merged into the track config the widget builds
-- **`missing`**, when set, is the reason the fields cannot make a track yet; the
-  widget shows it and holds the Add button
-
-The hook keeps the fields on the widget model, so they survive the drawer
-showing another widget, and takes the contribution back when the user picks
-another adapter.
+[Accumulating points](#accumulating-points) has an example.
 
 ### TrackSelector-multiTrackMenuItems
 
-type: synchronous
+Adds items to the "shopping cart" menu in the track selector's header, which
+acts on the tracks a user has selected.
 
-Registered contract:
+- **Fires**: when the cart menu is built.
+- **Register with**: `addMultiTrackMenuItems`, from
+  `@jbrowse/core/ui/multiTrackMenuItems`.
+- **Your callback receives**: `{ session, model }`. `model.selection` holds the
+  selected track configs.
+- **Returns**: a `MenuItem`, an array, or `undefined`.
 
-<!-- include: packages/core/src/ui/multiTrackMenuItems.ts#multiTrackMenuItems -->
-
-```typescript
-// lets plugins act on the whole checked selection in the hierarchical
-// track selector's shopping-cart menu
-'TrackSelector-multiTrackMenuItems': {
-  args: MenuItem[]
-  result: MenuItem[]
-  props: MultiTrackMenuItemsProps
-}
-```
-
-Add menu items to the "shopping cart" in the header of the hierarchical track
-menu when tracks are added to the selection.
-
-`CreateMultiWiggleExtension`, which turns a multi-track selection into one
-multi-row track, is the whole registration:
+The wiggle plugin turns a selection into one multi-row track:
 
 <!-- include: plugins/wiggle/src/CreateMultiWiggleExtension/index.ts#register -->
 
@@ -1138,23 +637,17 @@ export default function CreateMultiWiggleExtensionF(pm: PluginManager) {
 }
 ```
 
-A plugin whose item does not apply returns `undefined`.
-
 ### TrackSelector-folderDialog
 
-type: synchronous
+Replaces the table of tracks that opens from a folder category (supertrack) in
+the track selector, by a click on the folder or **Open as table...** in its
+menu.
 
-Replaces the dialog that opens when a user clicks a folder category (supertrack)
-in the hierarchical track selector. The default shows a track table scoped to
-that category; use this point to provide custom UI for a specific category.
-
-- `args` - a React component (the default `DefaultFolderDialog`)
-- `props` - `FolderDialogProps`
-
-Fill it with [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot), the
-same call every component slot takes, and render the default you were handed for
-the categories you do not want. Return value: a React component rendered as the
-dialog. It receives the same `FolderDialogProps` the point was fired with:
+- **Fires**: when the dialog opens.
+- **Register with**:
+  [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot). Render
+  `DefaultComponent` for the categories you leave alone.
+- **Your component receives**:
 
 <!-- include: plugins/data-management/src/HierarchicalTrackSelectorWidget/components/tree/TrackCategory.tsx#folderDialogProps -->
 
@@ -1171,30 +664,213 @@ export interface FolderDialogProps {
 }
 ```
 
-The `categoryId` format is `Tracks-{categoryPath}`, where `categoryPath` is the
-comma-joined path of category names from the track's `category` config field, so
-`"category": ["Wiggle", "My Subcategory"]` produces
-`categoryId = "Tracks-Wiggle,My Subcategory"`.
+`categoryId` is `Tracks-` and then the track's `category` joined with commas, so
+`"category": ["Wiggle", "My Subcategory"]` gives `Tracks-Wiggle,My Subcategory`.
+
+## Widgets and dialogs
+
+### Core-extraFeaturePanel
+
+Adds a panel to the feature details widget, below Attributes and Sequence.
+
+- **Fires**: for every card in every feature details widget, including the
+  nested card of each subfeature.
+- **Your callback returns**: your component, or `undefined`.
+- **Your component receives**:
+
+<!-- include: packages/core/src/PluginManager.ts#featurePanelProps -->
+
+```typescript
+export interface FeaturePanelProps {
+  /** has `trackId` and `trackType` */
+  model: FeatureWidgetModel
+  /** snapshot of the feature being shown, as `formatDetails` reshaped it */
+  feature: SimpleFeatureSerialized
+  /** the same feature before `formatDetails` ran */
+  unformatted?: SimpleFeatureSerialized
+  /**
+   * how far down the subfeature tree this card is: 0 is the feature the user
+   * clicked, 1 its subfeatures, and so on. The point fires for every card, so a
+   * panel that belongs only on the clicked feature selects on `depth === 0`
+   */
+  depth: number
+}
+```
+
+The score-example plugin's panel reports the value its display draws:
+
+<!-- include: example-plugins/score-example/src/ScoreFeaturePanel/index.tsx#register -->
+
+```tsx
+export default function ScoreFeaturePanelF(pluginManager: PluginManager) {
+  pluginManager.contributeToExtensionPoint(
+    'Core-extraFeaturePanel',
+    () => ScoreFeaturePanel,
+  )
+}
+```
+
+The panel draws its own card with `BaseCard`, and tests `depth === 0` to appear
+only on the feature the user clicked:
+
+<!-- include: example-plugins/score-example/src/ScoreFeaturePanel/index.tsx#panel -->
+
+```tsx
+function ScoreFeaturePanel(props: FeaturePanelProps) {
+  const { feature, depth } = props
+  return depth === 0 &&
+    feature.score !== undefined &&
+    matchesTrackSelector({ trackType: 'FeatureTrack' }, props) ? (
+    <BaseCard title="Score">
+      <div>{String(feature.score)}</div>
+    </BaseCard>
+  ) : null
+}
+```
+
+- Scope it by `trackType`. The widget's type varies by track type, so
+  `widgetType` does not help here.
+- `getSession(model)` gives the session.
+- `model.track` is `undefined` if the user closed the track. `model.trackId` and
+  `model.trackType` stay defined.
+
+### Core-replaceWidget
+
+Replaces or wraps the component of a widget you do not own, in the drawer or a
+modal. To name the feature details widget of your own track type, set
+`featureWidget` on its `TrackType`, or override a display's `featureWidgetType`
+getter.
+
+- **Fires**: whenever any widget renders, so scope it with
+  [`matchesTrackSelector`](#matchestrackselector-which-tracks-a-contribution-is-for).
+- **Register with**:
+  [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot).
+- **Your component receives**:
+
+<!-- include: packages/core/src/PluginManager.ts#replaceWidgetProps -->
+
+```typescript
+export interface ReplaceWidgetProps {
+  session: AbstractSessionModel
+  /** has `type`; feature detail widgets also have `trackId` and `trackType` */
+  model: WidgetModel
+  toolbarHeight?: number
+}
+```
+
+To add a panel to a feature details widget, use
+[`Core-extraFeaturePanel`](#core-extrafeaturepanel).
+
+### Core-replaceAbout
+
+Replaces or wraps the "About this track" dialog. For a track you own, set its
+[`formatAbout`](/docs/config/formatabout/) slot instead.
+
+- **Fires**: when the dialog opens, for any track.
+- **Register with**:
+  [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot).
+- **Your component receives**: `AboutPanelProps`, from
+  `@jbrowse/core/ui/aboutPanels`:
+
+<!-- include: packages/core/src/ui/aboutPanels.ts#aboutPanelProps -->
+
+```typescript
+export interface AboutPanelProps {
+  session: AbstractSessionModel
+  /** the track's config, hydrated by the dialog before any panel sees it */
+  config: TrackConfigModel
+}
+```
+
+This gives one track a new dialog:
+
+<!-- include: packages/product-core/src/ui/aboutExtensionPoints.test.tsx#replaceAbout -->
+
+```typescript
+function addReplaceAbout(pluginManager: PluginManager) {
+  wrapComponent(
+    pluginManager,
+    'Core-replaceAbout',
+    ({ DefaultComponent, ...rest }) =>
+      matchesTrackSelector({ trackId: 'volvox_sv_test' }, rest) ? (
+        <div>my about dialog</div>
+      ) : (
+        <DefaultComponent {...rest} />
+      ),
+  )
+}
+```
+
+### Core-extraAboutPanel
+
+Adds a panel to the "About this track" dialog, below the Configuration and
+Metadata cards.
+
+- **Fires**: when the dialog opens, for any track.
+- **Your callback returns**: your component, or `undefined`.
+- **Your component receives**: `AboutPanelProps`, as above.
+
+<!-- include: packages/product-core/src/ui/aboutExtensionPoints.test.tsx#extraAboutPanel -->
+
+```tsx
+function ExtraAboutPanel(props: AboutPanelProps) {
+  return matchesTrackSelector({ trackId: 'volvox_sv_test' }, props) ? (
+    <BaseCard title="Extra">…</BaseCard>
+  ) : null
+}
+
+function addExtraAboutPanel(pluginManager: PluginManager) {
+  pluginManager.contributeToExtensionPoint(
+    'Core-extraAboutPanel',
+    () => ExtraAboutPanel,
+  )
+}
+```
+
+- **Declare the panel at module scope.** One declared in the callback remounts
+  and loses its state at each evaluation.
+- **`BaseCard`**, from
+  `@jbrowse/core/BaseFeatureWidget/BaseFeatureDetail/BaseCard`, draws a titled
+  section.
+- `React.lazy` works, since panels render inside a `<Suspense>`.
+
+### Core-preferencesDialogPanels
+
+Adds a tab to the Preferences dialog.
+
+- **Fires**: when the dialog renders.
+- **Your callback receives**: `{ session }`, typed `unknown`.
+- **Returns**: a `PreferencesPanelDescriptor`, from
+  `@jbrowse/core/ui/preferencesPanels`. `name` labels the tab, `Component`
+  receives `{ session }`, and the optional `resettable` lists preferences that
+  "Reset to defaults" should revert.
+
+```ts
+pluginManager.contributeToExtensionPoint(
+  'Core-preferencesDialogPanels',
+  () => ({ name: 'My plugin', Component: MyPreferencesPanel }),
+)
+```
+
+## Views
 
 ### LaunchView points
 
-type: async
+Open a view from a session spec. There is one point per view type, named
+`LaunchView-` plus the type.
 
-One point per launchable view type, named `LaunchView-` plus the view type.
-`loadSessionSpec` fires it with the spec's view object as its args plus
-`session`, and the launcher forwards that object to `addView`, where the view's
-`preProcessSnapshot` sorts the launch keys from the properties. A view type with
-no registered point cannot be launched from a spec, and `loadSessionSpec`
-reports that by name.
+- **Fires**: when `loadSessionSpec` reads a view of that type. A type with no
+  registered point cannot be launched from a spec, and JBrowse reports it by
+  name.
+- **Receives**: the spec's view object plus `session`. `type` is left out, since
+  it chose the point. `displayName` is left out too: `loadSessionSpec` applies
+  it to whatever view the launch created.
+- **Returns**: the args it received. The callback may be async, and one that
+  throws reaches the user as an error.
 
 Register one to make your own view type launchable; see
-[](/docs/developer_guides/creating_view). A second callback on a built-in one
-receives the launch args the chain passes along, not the view the first callback
-created.
-
-Each launcher's args are that view type's spec fields, documented once in the
-URL parameter guide and typed by the `Launch*Args` interface exported beside the
-registration:
+[](/docs/developer_guides/creating_view). A second callback on a built-in point
+receives the launch args, not the view the first one created.
 
 <!-- BEGIN GENERATED LAUNCH_VIEW_POINTS -->
 
@@ -1211,21 +887,17 @@ registration:
 
 <!-- END GENERATED LAUNCH_VIEW_POINTS -->
 
-Two spec keys never reach a launcher:
-
-- **`type`** is the dispatch key.
-- **`displayName`** is applied by `loadSessionSpec` to whatever view the launch
-  created, so it works for plugin-provided types whose launcher does not handle
-  it.
-
-Each launcher handles `id` itself, and every one above honors it.
+Every launcher above honors `id`.
 
 ### LinearGenomeView-TracksContainerComponent
 
-type: synchronous
+Draws an overlay over the tracks of a linear genome view, such as a full-height
+highlight.
 
-Registered contract, an accumulator of nodes rendered inside the TracksContainer
-div:
+- **Fires**: when the tracks area renders.
+- **Register with**: `addExtensionElement`; see
+  [Accumulating points](#accumulating-points).
+- **Your component receives**:
 
 <!-- include: plugins/linear-genome-view/src/LinearGenomeView/index.ts#tracksContainer -->
 
@@ -1236,17 +908,13 @@ div:
 }>
 ```
 
-Render a custom overlay inside the LinearGenomeView TracksContainer, e.g.
-highlights as a full-height div over the tracks area. Contribute the node with
-[`addExtensionElement`](#accumulating-points), which fixes the React `key` for
-you, or `contributeToExtensionPoint` if you need to build it yourself.
-
 ### LinearGenomeView-OverviewScalebarComponent
 
-type: synchronous
+Draws an overlay in the overview scalebar.
 
-Registered contract, an accumulator of nodes rendered inside the overview
-scalebar:
+- **Fires**: when the scalebar renders.
+- **Register with**: `addExtensionElement`.
+- **Your component receives**:
 
 <!-- include: plugins/linear-genome-view/src/LinearGenomeView/index.ts#overviewScalebar -->
 
@@ -1258,15 +926,24 @@ scalebar:
 }>
 ```
 
-Render custom overlays inside the overview scalebar. Contribute the node with
-`addExtensionElement`, or `contributeToExtensionPoint` if you need to build it
-yourself.
+### LinearGenomeView-HighlightSVGComponent
+
+Draws the same kind of overlay in the view's SVG export.
+
+- **Fires**: during an SVG export.
+- **Register with**: `addExtensionElement`.
+- **Your component receives**: `{ model, height }`, and returns SVG elements.
 
 ### LinearGenomeView-searchResultSelected
 
-type: async
+Reacts to a search result, for example by selecting the matching feature.
 
-Registered contract:
+- **Fires**: when a user picks a result in the search box, after navigation if
+  the result has a location.
+- **Register with**: `listenToExtensionPoint`; see
+  [Notification points](#notification-points) for the features plugin's
+  callback.
+- **Your callback receives**:
 
 <!-- include: plugins/linear-genome-view/src/searchUtils.ts#searchResultSelected -->
 
@@ -1285,37 +962,17 @@ Registered contract:
 }
 ```
 
-Called when a search result is selected in the LinearGenomeView search box,
-after navigation (if the result has a location). Useful for taking further
-action, e.g. selecting a corresponding feature. It's a
-[notification point](#notification-points): the payload is in `props` (passed
-unchanged to every callback), so callbacks can't alter what later callbacks see,
-and every plugin registered on it runs. Register with `listenToExtensionPoint`;
-plugin-features' registration, which highlights the feature the result names, is
-the worked example in that section.
+## Synteny import forms
 
 ### SyntenyImportForm-Options
 
-type: synchronous
+Adds a choice beside **None**, **Existing track** and **New track** in the
+linear synteny, dotplot and circular import forms.
 
-Registered contract:
-
-<!-- include: packages/synteny-core/src/SelectorTypes.ts#registry -->
-
-```typescript
-'SyntenyImportForm-Options': {
-  args: SyntenyImportFormOption[]
-  result: SyntenyImportFormOption[]
-  props: SyntenyImportFormOptionProps
-}
-```
-
-Add radio options beside None / Existing track / New track in the linear
-synteny, dotplot and circular import forms; selecting one renders the plugin's
-React component. `props.model.type` names the view, and `props.rowIndex` the row
-pair being configured, which is only ever above 0 in a linear synteny view. The
-component gets the same props and writes its track with
-`model.setImportFormSyntenyTrack(rowIndex, …)`. Each option:
+- **Fires**: when the form renders, for each pair of rows.
+- **Your callback receives**: `SyntenyImportFormOptionProps`. `model.type` names
+  the view. `rowIndex` is the row pair, above 0 only in a linear synteny view.
+- **Returns**: a `SyntenyImportFormOption`:
 
 <!-- include: packages/synteny-core/src/SelectorTypes.ts#option -->
 
@@ -1329,7 +986,9 @@ export interface SyntenyImportFormOption {
 }
 ```
 
-Example: adding a custom synteny option that fetches data from a server
+The component gets the same props and writes its track with
+`model.setImportFormSyntenyTrack(rowIndex, ...)`. This option loads from a
+server:
 
 <!-- include: packages/synteny-core/src/syntenyImportFormOptions.test.tsx#register -->
 
@@ -1351,16 +1010,12 @@ function addSyntenyOption(pluginManager: PluginManager) {
 
 ### SyntenyImportForm-FileFormats
 
-type: synchronous
+Adds a file format to the "New track" panel of those forms and of the synteny
+view's Add row dialog.
 
-- `args` - `SyntenyFileFormatOption[]` - array of file format options for the
-  "New track" panel
-
-Add support for new synteny file formats to the "New track" panel of the linear
-synteny, dotplot and circular import forms and the synteny view's Add row
-dialog. The built-in formats (`.paf`, `.delta`, `.out`, `.chain`, `.anchors`,
-`.anchors.simple`, `.pif.gz`) are the point's initial value and are always kept;
-a contribution is added after them. Each option:
+- **Fires**: when the panel renders. The built-in formats (`.paf`, `.delta`,
+  `.out`, `.chain`, `.anchors`, `.anchors.simple`, `.pif.gz`) come first.
+- **Returns**: a `SyntenyFileFormatOption`:
 
 <!-- include: packages/synteny-core/src/SelectorTypes.ts#fileFormatOption -->
 
@@ -1384,13 +1039,9 @@ export interface SyntenyFileFormatOption {
 }
 ```
 
-`onAdapterChange` should be called with the built adapter config whenever the
-user's file selection is complete, or `undefined` when the selection is cleared.
-
-Four of the built-in formats (`.paf`, `.delta`, `.out`, `.chain`) come from one
-helper in `@jbrowse/synteny-core`, which is the smallest complete example of a
-format. The three `.anchors`/`.pif.gz` variants need a second file or a
-different selector, so they are defined separately:
+Register it with
+`pluginManager.contributeToExtensionPoint('SyntenyImportForm-FileFormats', () => myFormat)`.
+This helper builds four of the built-in formats:
 
 <!-- include: packages/synteny-core/src/defaultSyntenyFileFormats.tsx#simpleFormat -->
 
@@ -1448,33 +1099,28 @@ function makeSimpleFormat(
 }
 ```
 
-Two things to copy from it:
+- **Call `onAdapterChange` on every change**, including the swap toggle after a
+  file is chosen, with the adapter config, or `undefined` when the selection is
+  cleared. Otherwise the form keeps an adapter with the assemblies the wrong way
+  round.
+- **`StandardFormatSelector`** is exported from `@jbrowse/synteny-core`, so your
+  format gets the same file and swap controls.
 
-- **The component holds the file-location state** and calls `onAdapterChange` on
-  _every_ change, including the swap toggle after a file is already chosen. If
-  the component reports only on the file pick, the form holds an adapter with
-  the assemblies the wrong way round.
-- **`StandardFormatSelector` is exported from `@jbrowse/synteny-core`**, so a
-  plugin format gets the same file/swap UI as the built-ins.
+## JBrowse Desktop's start screen
 
-Register it with
-`pluginManager.contributeToExtensionPoint('SyntenyImportForm-FileFormats', () => myFormat)`.
+The start screen opens before any session, so these points fire only for
+**Global plugins**. A plugin listed only in a config is not loaded yet.
 
 ### Desktop-StartScreenMenuItems
 
-type: synchronous
+Adds items to the start screen's Tools menu.
 
-- `args` - `MenuItem[]` - the items of the start screen's Tools menu
-- `props` - `{ pluginManager, setPluginManager, loadPluginManager }`
-
-Desktop only. The start screen runs before any session exists, so these points
-fire on a plugin manager built from the user's **global plugins** alone (the
-ones in the "Global plugins" dialog). A plugin listed only in a config is not
-loaded yet and cannot extend this screen.
-
-`loadPluginManager(configPath)` builds a session's plugin manager and
-`setPluginManager` hands it to the app, so a menu item can open a session
-itself:
+- **Fires**: when the start screen renders.
+- **Your callback receives**:
+  `{ pluginManager, setPluginManager, loadPluginManager }`.
+  `loadPluginManager(configPath)` builds a session's plugin manager, and
+  `setPluginManager` hands it to the app, which opens the session.
+- **Returns**: a `MenuItem`, an array, or `undefined`.
 
 <!-- include: products/jbrowse-desktop/src/components/StartScreen/startScreenExtensionPoints.test.ts#register -->
 
@@ -1497,38 +1143,209 @@ function addStartScreenMenuItem(
 }
 ```
 
-When a callback throws here, the fold reports it and continues, so that plugin's
-items are missing, the other plugins' items still appear, and the dialog that
-can uninstall the misbehaving one stays reachable.
+If your callback throws, your items are missing and the other plugins' items
+still appear.
 
 ### Desktop-StartScreenLaunchPanel
 
-type: synchronous
+Replaces or wraps the "Launch new session" panel.
 
-- `args` - `ComponentType<StartScreenPanelProps>` - the "Launch new session"
-  panel component; the props types are exported from
-  `@jbrowse/core/ui/startScreenPanels`
-- `props` - `{ setPluginManager, loadPluginManager }`
+- **Fires**: when the start screen renders.
+- **Register with**:
+  [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot).
+- **Your component receives**: `StartScreenPanelProps`, from
+  `@jbrowse/core/ui/startScreenPanels`:
+  `{ setPluginManager, loadPluginManager }`.
 
-Desktop only. It is the same component slot as `Core-replaceWidget`, so fill it
-with [`wrapComponent`](#wrapcomponent-the-one-way-to-fill-a-slot), rendering the
-`DefaultComponent` you were handed to keep the built-in panel below your own
-chrome. If your component throws while rendering, the start screen falls back to
-the built-in panel and shows an error above it.
+If your component throws, the start screen draws the built-in panel with an
+error above it.
 
 ### Desktop-StartScreenRecentSessionsPanel
 
-type: synchronous
+Replaces or wraps the recent sessions panel, in the same way as
+`Desktop-StartScreenLaunchPanel`.
 
-`Desktop-StartScreenRecentSessionsPanel` is a component slot like
-`Desktop-StartScreenLaunchPanel`, for the recent sessions panel.
+## Adding your own extension points
 
-### Adding your own extension points
+Fire any name, with a prefix of your own to avoid collisions, and let other code
+register on it.
 
-Fire any name with `evaluateExtensionPoint('YourCustomNameHere', value, props)`
-and let other code register against it with `addToExtensionPoint` (see the API
-section above). The `Core-` prefix just marks points from the core codebase;
-choose your own prefix to avoid collisions.
+### Using extension points
+
+Fire the point with a starting value:
+
+<!-- include: packages/core/src/extensionPointChaining.test.ts#fire -->
+
+```typescript
+const ret = pluginManager.evaluateExtensionPoint('ExtensionPointName', {
+  value: 1,
+})
+```
+
+Each callback receives what the one before it returned:
+
+<!-- include: packages/core/src/extensionPointChaining.test.ts#register -->
+
+```typescript
+pluginManager.addToExtensionPoint(
+  'ExtensionPointName',
+  (arg: { value: number }) => {
+    return { value: arg.value + 1 }
+  },
+)
+```
+
+With two of these registered, `ret` is `{ value: 3 }`.
+
+### API
+
+```typescript
+// props is an extra context object your callbacks receive, required for the
+// points that declare one and omitted for the points that don't
+pluginManager.evaluateExtensionPoint(extensionPointName, args, props)
+pluginManager.evaluateAsyncExtensionPoint(extensionPointName, args, props)
+
+pluginManager.addToExtensionPoint(extensionPointName, args => {
+  return newArgs // passed as args to the next callback in the chain
+})
+
+// points whose args are an array take contributions instead, and never hand
+// you the array — see "Accumulating points" above
+pluginManager.contributeToExtensionPoint(extensionPointName, props => {
+  return myEntry // or [myEntry, ...], or undefined to contribute nothing
+})
+
+// points whose args are `undefined` carry everything in props and read nothing
+// back — see "Notification points" above
+pluginManager.listenToExtensionPoint(extensionPointName, props => {
+  react(props) // returns nothing; an async callback's promise reaches the producer
+})
+
+// a producer whose point resolves to UI fires it as JSX instead. One component
+// per shape — see "Firing a point that renders" below
+<PluggableComponent name={extensionPointName} component={Default} props={props} pluginManager={pluginManager} />
+<PluggableComponents name={extensionPointName} props={props} pluginManager={pluginManager} />
+<PluggableElements name={extensionPointName} props={props} pluginManager={pluginManager} />
+```
+
+- **A callback that throws is logged, and the others still run.**
+  `evaluateAsyncExtensionPointStrict` passes the error to the producer instead;
+  every `LaunchView-` point is fired with it.
+- **`evaluateAsyncExtensionPoint` awaits each callback in turn.** With the sync
+  runner, a notification point's async callbacks are joined into one promise
+  that the producer can await, as `Core-handleUnrecognizedAssembly` does.
+
+### TypeScript types for extension points
+
+Declare the point in `ExtensionPointRegistry`, and `addToExtensionPoint` and the
+evaluate methods check its `args`, `props` and return type. The spreadsheet
+view's launcher:
+
+<!-- include: plugins/spreadsheet-view/src/LaunchSpreadsheetView/index.ts#registry -->
+
+```typescript
+export interface LaunchSpreadsheetViewArgs
+  extends
+    Omit<
+      SnapshotIn<SpreadsheetViewStateModel>,
+      | 'type'
+      | 'init'
+      | 'launch'
+      | 'spreadsheet'
+      | 'importWizard'
+      | keyof SpreadsheetViewCommands
+    >,
+    SpreadsheetViewCommands {
+  session: AbstractViewContainer
+}
+
+declare module '@jbrowse/core/PluginManager' {
+  interface ExtensionPointRegistry {
+    'LaunchView-SpreadsheetView': {
+      args: LaunchSpreadsheetViewArgs
+      result: LaunchSpreadsheetViewArgs
+    }
+  }
+}
+```
+
+- **`args` and `result`** are the same type on a point that passes one value
+  along, an array on one that accumulates, and `undefined` on one that notifies.
+- **`props`**, optional, is the context object passed unchanged to every
+  callback.
+- **Put the `declare module` block** beside the registration, in any file your
+  plugin compiles.
+
+### Points that resolve to UI
+
+A point that yields components or elements is declared with one of three types,
+as `'Core-extraFeaturePanel': ComponentList<FeaturePanelProps>`:
+
+<!-- include: packages/core/src/PluginManager.ts#uiShapes -->
+
+```typescript
+/**
+ * A point that resolves to one component — a slot with a default, which a
+ * plugin wraps or replaces. Declared as
+ * `'Core-replaceWidget': ComponentSlot<ReplaceWidgetProps>`, produced by
+ * {@link PluggableComponent}, registered on with `wrapComponent`.
+ */
+export interface ComponentSlot<P> {
+  args: ComponentType<P>
+  result: ComponentType<P>
+  props: P
+  /**
+   * Type-only: never present at runtime, and what makes the shape *declared*
+   * rather than guessed. Reading it off the value cannot work — a
+   * `TrackTypeGuesser` takes an argument and returns a string, which is also
+   * what a function component does, so a structural test admits it as a slot.
+   */
+  kind: 'componentSlot'
+}
+
+/**
+ * A point that accumulates an array of components — the panel points. Produced
+ * by {@link PluggableComponents}, registered on with
+ * {@link PluginManager.contributeToExtensionPoint}; each panel scopes itself
+ * and draws its own chrome.
+ */
+export interface ComponentList<P> {
+  args: ComponentType<P>[]
+  result: ComponentType<P>[]
+  props: P
+  /** type-only, see {@link ComponentSlot.kind} */
+  kind: 'componentList'
+}
+
+/**
+ * A point that accumulates already-rendered elements — the overlay points.
+ * Produced by {@link PluggableElements}, registered on with
+ * `addExtensionElement`, which fixes the React key at registration time.
+ */
+export interface ElementList<P> {
+  args: ReactNode[]
+  result: ReactNode[]
+  props: P
+  /** type-only, see {@link ComponentSlot.kind} */
+  kind: 'elementList'
+}
+```
+
+The type is required. A UI point written out as `args`, `result` and `props` has
+no `kind`, and the components below do not accept it.
+
+### Firing a point that renders
+
+Fire a UI point as JSX from `@jbrowse/core/ui`:
+
+- **`PluggableComponent`** for a `ComponentSlot`. `component` is the default.
+- **`PluggableComponents`** for a `ComponentList`. Each entry renders in its own
+  `<Suspense>`, so it can be `React.lazy`.
+- **`PluggableElements`** for an `ElementList`.
+
+All three are observers, so a contributor that reads an observable is evaluated
+again when it changes. Put the `#extensionPoint` docs tag of such a point on its
+`ExtensionPointRegistry` entry, since it has no string-literal call site.
 
 ## See also
 
