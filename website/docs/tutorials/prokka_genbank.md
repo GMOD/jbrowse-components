@@ -79,7 +79,8 @@ prokka --outdir annotation --prefix sakai --locustag SAKAI --cpus 0 assembly.fna
 ```
 
 `annotation/sakai.gbk` is the GenBank file, with one record per contig, named
-after the contig.[^names] Prokka writes every record as linear:
+after the contig.[^names] Bakta's GenBank file, `<prefix>.gbff`, loads the same
+way.[^bakta] Prokka writes every record as linear:
 
 ```bash
 grep '^LOCUS' annotation/sakai.gbk
@@ -281,10 +282,11 @@ npx --yes serve my_build/jbrowse2              # then open the printed URL
     assembly and `sakai.gff` for the track:
     `jbrowse sort-gff sakai.gff | bgzip > sakai.gff.gz`, then
     `tabix -p gff sakai.gff.gz`. `sort-gff` drops the sequence Prokka appends.
-    Bakta's GenBank file (Schwengers et al. 2021), `<prefix>.gbff`, loads like
-    Prokka's. Bakta renamed these contigs `contig_1` to `contig_3` and marked
-    each circular, because NCBI's headers call them complete (`--complete` does
-    that for any FASTA).
+
+[^bakta]:
+    On this assembly, Bakta (Schwengers et al. 2021) renamed the contigs
+    `contig_1` to `contig_3` and marked each circular, because NCBI's headers
+    call them complete (`--complete` does that for any FASTA).
 
 ## See also
 
