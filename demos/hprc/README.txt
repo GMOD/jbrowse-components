@@ -190,18 +190,18 @@ Haplotype walks
   hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz    1,581,612,664 bytes
   hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.idx        15,977
 
-  The GRCh38 walk file the jb2hubs pangenome configs read since 2026-12-25,
-  by gfa-to-tabix 6.8.0 --walks --gaps. A run of N in an assembly is a gap, and
-  Minigraph-Cactus keeps it as sequence. This file ends a walk at each run of
-  10 N or more, starts it again past the run and marks the break as a gap
-  (nBp:i:), so a viewer doesn't draw the reference across it as deleted. A
-  viewer from before 2026-12-25 ignores the mark and does. 19,934,361 pieces,
-  1,798,528 departure records in 3,814,568 rows, 97,241,834 lines in 159,527
-  units; 1,698 paths visit no GRCh38 node and have no row; 1,963 steps on a
-  run of N are left out, with 280,243 bp in them that are not N. verify7
-  passed. Built on lambda from HPRC's hprc-v2.1-mc-grch38.gfa.gz, with the
-  runs of N listed from the unclipped hprc-v2.1-mc-grch38.full.gfa.gz, both
-  in the release directory above:
+  The GRCh38 walk file the jb2hubs pangenome configs and the walk tracks
+  below read since 2026-12-25, by gfa-to-tabix 6.8.0 --walks --gaps. A run of
+  N in an assembly is a gap, and Minigraph-Cactus keeps it as sequence. This
+  file ends a walk at each run of 10 N or more, starts it again past the run
+  and marks the break as a gap (nBp:i:), so a viewer doesn't draw the
+  reference across it as deleted. A viewer from before 2026-12-25 ignores the
+  mark and does. 19,934,361 pieces, 1,798,528 departure records in 3,814,568
+  rows, 97,241,834 lines in 159,527 units; 1,698 paths visit no GRCh38 node
+  and have no row; 1,963 steps on a run of N are left out, with 280,243 bp in
+  them that are not N. verify7 passed. Built on lambda from HPRC's
+  hprc-v2.1-mc-grch38.gfa.gz, with the runs of N listed from the unclipped
+  hprc-v2.1-mc-grch38.full.gfa.gz, both in the release directory above:
 
     gfa-to-tabix gaps hprc-v2.1-mc-grch38.full.gfa.gz -o gaps.bed
     gfa-to-tabix hprc-v2.1-mc-grch38.gfa.gz --walks --refs GRCh38 \
@@ -225,18 +225,17 @@ Haplotype walks
   hprc-v2.1-mc-chm13-f8.CHM13.walks.gz             1,784,716,865
   hprc-v2.1-mc-chm13-f8.CHM13.walks.gz.idx                   926
 
-  The -f8 files are what the walk lanes below read, and what the jb2hubs
-  configs read until 2026-12-25, when their GRCh38 one moved to the file
-  above. Every haplotype's path through a base-level v2.1 graph in walk
-  format 8 (gfa-to-tabix 5.0.0, docs/walks-format.md there), one file per
-  reference with its directory in the .idx beside it, built and hosted on
-  2026-11-15. graph-walks' release check passed 28 of 28 windows
-  on each hosted file, at 7.0.0 and again at 8.0.1. The GRCh38 file comes
-  from the GRCh38-referenced graph and the CHM13 file from HPRC's
-  CHM13-referenced one (hprc-v2.1-mc-chm13, in the directory beside the
-  release directory above), so each reference passes none of its graph's
-  nodes twice and the header's revisited:i:0 holds: every position and
-  departure in the file is the graph's own, not a placement choice.
+  The jb2hubs configs and the walk tracks below read the GRCh38 -f8 file
+  until 2026-12-25, when they moved to the file above. Every haplotype's path
+  through a base-level v2.1 graph in walk format 8 (gfa-to-tabix 5.0.0,
+  docs/walks-format.md there), one file per reference with its directory in
+  the .idx beside it, built and hosted on 2026-11-15. graph-walks' release
+  check passed 28 of 28 windows on each hosted file, at 7.0.0 and again at
+  8.0.1. The GRCh38 file comes from the GRCh38-referenced graph and the CHM13
+  file from HPRC's CHM13-referenced one (hprc-v2.1-mc-chm13, in the directory
+  beside the release directory above), so each reference passes none of its
+  graph's nodes twice and the header's revisited:i:0 holds: every position
+  and departure in the file is the graph's own, not a placement choice.
 
   The names without -f8, hprc-v2.1-mc-grch38.GRCh38.walks.gz and
   hprc-v2.1-mc-chm13.CHM13.walks.gz with their .idx, have held the same
@@ -262,10 +261,11 @@ Haplotype walks
   it aligns each haplotype's walk to the reference's, and each lane to the
   next, on the nodes both visit, with no base compared. It reads no gbz.db
   and no haplotype index. Its walksUri names the file by its prefix,
-  hprc-v2.1-mc-grch38-f8.GRCh38, and the plugin resolves <prefix>.walks.gz
-  and its .idx; defaultHaplotypes names the lanes it draws unless the
-  haplotype menu says otherwise. test_data/graphgenomeview/hprc.json's hs1
-  track reads hprc-v2.1-mc-chm13-f8.CHM13.
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38, and the plugin resolves
+  <prefix>.walks.gz and its .idx; defaultHaplotypes names the lanes it draws
+  unless the haplotype menu says otherwise.
+  test_data/graphgenomeview/hprc.json's hs1 track reads
+  hprc-v2.1-mc-chm13-f8.CHM13.
 
   GRCh38: 19,933,602 pieces, 1,797,769 departure records in 3,813,809 rows,
   97,238,772 lines in 159,499 units; 1,698 paths visit no GRCh38 node and
