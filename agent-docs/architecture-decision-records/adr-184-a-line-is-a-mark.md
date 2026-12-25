@@ -40,7 +40,13 @@ picture a quantitative track is usually read as.
   `gapBp`, or touching it**, one stretch or one per series, a channel the caller stamps per
   payload so both backends break a run in the same place; absent, a row is one
   run. A `window` step's own gap breaks at introns by design: bridged, real
-  exome depth draws a level where no read lies. Its capsules union under a
+  exome depth draws a level where no read lies. It is read off a series'
+  spacings, of which one in five may be a gap, or one in two behind a `bin`
+  step (`pathSeries.ts`). No one share serves both: on HG002 CpGs one in two
+  breaks a line 25 times in 400 kb where one in five breaks it 0.3 times, and
+  on NA12878 exome bins 200 bp wide at 10 reads or deeper, one in five bridges
+  85% of the bases missing under `[-1, 1]` where one in two bridges 12%. Depth
+  binned before it reached the file is still read at one in five. Its capsules union under a
   max blend with analytic coverage, as wiggle's centre line did.
 - **`mark: 'line'` on the mark display**, `interpolate` a mark slot with the
   wiggle display's two values, `encoding.size` the stroke width defaulting to

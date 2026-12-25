@@ -4,6 +4,7 @@ import { pathSeries } from './pathSeries.ts'
 import SimpleFeature from './simpleFeature.ts'
 
 import type { FeatureTable } from './featureTable.ts'
+import type { TransformStep } from './markEncodingTypes.ts'
 
 function feature(start: number, rest: Record<string, unknown> = {}) {
   return new SimpleFeature({
@@ -63,12 +64,16 @@ const movingAverage = (frame: [number | null, number | null]) => [
 ]
 
 // How many links each series breaks, as the line painter compares them.
-function breaks(rows: SimpleFeature[], frame: [number, number]) {
+function breaks(
+  rows: SimpleFeature[],
+  frame: [number, number],
+  ahead: TransformStep[] = [],
+) {
   const { table, series, gapBp } = pathSeries(
     asTable(rows),
     undefined,
     { by: 'code' },
-    movingAverage(frame),
+    [...ahead, ...movingAverage(frame)],
   )
   const starts = read(table, 'start').map(([start]) => start as number)
   const broken = Array.from(gapBp as Float64Array, () => 0)
@@ -180,6 +185,49 @@ test.each([30, 60, 600])(
     expect(breaks(rows, [-10, 10])).toEqual([holes])
   },
 )
+
+const BINNED: TransformStep[] = [
+  { type: 'bin', step: 100 },
+  { type: 'aggregate', groupby: ['start', 'end'], ops: [{ op: 'count' }] },
+]
+
+test.each([2, 3, 4, 8])(
+  'binned depth breaks at every intron between exons %s bins long',
+  bins => {
+    const exons = Array.from({ length: 40 }, (_, e) =>
+      Array.from({ length: bins }, (_, k) =>
+        feature((e * 50 + (e % 7) + k) * 100),
+      ),
+    ).flat()
+    for (const frame of [
+      [-1, 1],
+      [-2, 2],
+      [-10, 10],
+    ] as [number, number][]) {
+      expect(breaks(exons, frame, BINNED)).toEqual([39])
+    }
+  },
+)
+
+test('a series of sites runs unbroken in bins narrower than their spacing', () => {
+  const bins = [...new Set(scattered(1000, 100).map(s => Math.floor(s / 50)))]
+  expect(
+    breaks(
+      bins.map(b => feature(b * 50)),
+      [-10, 10],
+      BINNED,
+    ),
+  ).toEqual([0])
+})
+
+// edges written elsewhere leave the rows where the sites lie
+test('a bin writing its edges to other fields leaves the spacing the sites have', () => {
+  const sites = scattered(2000, 100).map(s => feature(s))
+  const frame: [number, number] = [-1, 1]
+  expect(
+    breaks(sites, frame, [{ type: 'bin', step: 100, as: ['from', 'to'] }]),
+  ).toEqual(breaks(sites, frame))
+})
 
 test.each(FRAMES)(
   'each series breaks at its own spacing under a frame of %s to %s',

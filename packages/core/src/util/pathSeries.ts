@@ -4,6 +4,7 @@
 // relative path only.
 import { numberReaderOf, readerOf, selectRows } from './featureTable.ts'
 import { fieldReader, plainFieldName } from './fieldReader.ts'
+import { DEFAULT_BIN_AS } from './stepOutputs.ts'
 import { groupKey, groupedStartOrder } from './stepTables.ts'
 import { DEFAULT_WINDOW_FRAME } from './windowStep.ts'
 
@@ -85,8 +86,12 @@ function frameSpanBp(
 }
 
 // One in this many of a series' spacings may be a gap; the rest are its usual
-// ones, so fewer than this many say nothing about which of them is.
+// ones, so fewer than this many say nothing about which of them is. Sites lie
+// too unevenly for more, a CpG line breaking 25 times in 400 kb at one in two.
+// Bins stand a width apart wherever anything fell in them, and where exons are
+// a few bins long a third of their spacings are introns.
 const SPACINGS_A_GAP = 5
+const BINS_A_GAP = 2
 // How many times the spread of the usual spacings a gap stands past them.
 const SPREADS_TO_A_GAP = 18
 
@@ -96,13 +101,13 @@ const SPREADS_TO_A_GAP = 18
  * several times their spread. So evenly spaced rows break as soon as the frame
  * cannot reach across, and scattered ones only where a stretch stands out.
  */
-function seriesGapBp(spacings: Float64Array, rows: number) {
+function seriesGapBp(spacings: Float64Array, rows: number, aGap: number) {
   spacings.sort()
   const tied = spacings.findIndex(d => d > 0)
   if (tied === -1) {
     return Infinity
   }
-  const gaps = Math.floor((spacings.length - tied) / SPACINGS_A_GAP)
+  const gaps = Math.floor((spacings.length - tied) / aGap)
   const usual = spacings.subarray(0, spacings.length - gaps)
   const widest = usual.at(-1)!
   const mean = usual.reduce((sum, d) => sum + d, 0) / usual.length
@@ -119,6 +124,7 @@ function frameGapsBp(
   order: Uint32Array,
   first: Uint32Array,
   [before, after]: [number, number],
+  aGap: number,
 ) {
   const spacings = new Float64Array(order.length)
   return Float64Array.from({ length: first.length - 1 }, (_, s) => {
@@ -130,7 +136,11 @@ function frameGapsBp(
         spacings[n++] = d
       }
     }
-    return seriesGapBp(spacings.subarray(lo, n), Math.max(0, after - before))
+    return seriesGapBp(
+      spacings.subarray(lo, n),
+      Math.max(0, after - before),
+      aGap,
+    )
   })
 }
 
@@ -143,6 +153,13 @@ function windowFrame(steps: readonly TransformStep[]) {
   return before === null || after === null
     ? undefined
     : ([before, after] as [number, number])
+}
+
+// Whether a step stood the rows at the edges of its bins.
+function standsAtBins(steps: readonly TransformStep[]) {
+  return steps.some(
+    s => s.type === 'bin' && (s.as ?? DEFAULT_BIN_AS)[0] === 'start',
+  )
 }
 
 /**
@@ -187,7 +204,15 @@ export function pathSeries(
     series: ordered,
     gapBp:
       path.gapBp ??
-      (frame ? frameGapsBp(starts, order, first, frame) : undefined),
+      (frame
+        ? frameGapsBp(
+            starts,
+            order,
+            first,
+            frame,
+            standsAtBins(steps) ? BINS_A_GAP : SPACINGS_A_GAP,
+          )
+        : undefined),
     frameBp: frame ? frameSpanBp(starts, order, first, frame) : undefined,
   }
 }
