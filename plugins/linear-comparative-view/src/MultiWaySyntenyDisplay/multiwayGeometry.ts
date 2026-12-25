@@ -270,7 +270,8 @@ function pxWithin({ start, end, px }: LaneSegment, from: number, to: number) {
  * stretch, so the hole stays open. The cut lands on the other lane in
  * proportion. Proportion misses the true position by up to the stretches'
  * length difference, so two holes that close in it are one breakpoint, each
- * kept at its own lane's `at`. `lane1Below` draws `lane1`'s side at the
+ * kept at its own lane's `at`, and the breakpoints run in one order on both
+ * lanes, as the piece does. `lane1Below` draws `lane1`'s side at the
  * gutter's foot, as the anchor's record does under a copy lane stacked above
  * it.
  */
@@ -310,8 +311,13 @@ function addAcrossHoles(
       }
     }
   }
-  cuts.sort((a, b) => a.bp1 - b.bp1)
-  const bounds = [{ bp1: start1, bp2: from2 }, ...cuts, { bp1: end1, bp2: to2 }]
+  const at1 = cuts.map(c => c.bp1).sort((a, b) => a - b)
+  const at2 = cuts.map(c => c.bp2).sort((a, b) => (a - b) * (to2 - from2))
+  const bounds = [
+    { bp1: start1, bp2: from2 },
+    ...at1.map((bp1, i) => ({ bp1, bp2: at2[i]! })),
+    { bp1: end1, bp2: to2 },
+  ]
   for (let i = 1; i < bounds.length; i++) {
     const a = bounds[i - 1]!
     const b = bounds[i]!

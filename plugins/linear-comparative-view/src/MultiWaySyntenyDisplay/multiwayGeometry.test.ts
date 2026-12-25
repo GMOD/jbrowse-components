@@ -2210,6 +2210,77 @@ test('a lane-pair link across a deletion both lanes carry leaves the gap open', 
   ])
 })
 
+// two deletions 20 kb apart that both lanes carry, 60 kb out of step on the
+// lower lane, so the nearest hole across from one is the other's
+test.each([
+  { strand: 1, drift: 60_000 },
+  { strand: -1, drift: -60_000 },
+])(
+  'a link of strand $strand across two shared deletions pairs them in order, with no twist between',
+  ({ strand, drift }) => {
+    const length = 1_000_000 + drift
+    const mateAt = (bp: number) => (strand === 1 ? bp : length - bp)
+    const frame = (refName: string, ats: number[]): RowFrame => ({
+      ...peachFrame,
+      refName,
+      min: 0,
+      max: 1_200_000,
+      openings: ats.toSorted((a, b) => a - b).map(at => ({ at, bp: 15_000 })),
+    })
+    const peach = frame('Pp1', [400_000, 420_000])
+    const at = [400_000 + drift, 420_000 + drift] as const
+    const cacao = frame('Tc1', at.map(mateAt))
+    const { cells } = buildRibbonGeometry({
+      stack: stack({
+        features: [],
+        assemblyNames: ['grape', 'peach', 'cacao'],
+        peach,
+        cacao,
+      }),
+      laneLinks: new Map([
+        [
+          'peach|cacao',
+          {
+            links: [
+              new SimpleFeature({
+                uniqueId: 'link',
+                assemblyName: 'peach',
+                refName: 'Pp1',
+                start: 0,
+                end: 1_000_000,
+                strand,
+                mate: {
+                  assemblyName: 'cacao',
+                  refName: 'Tc1',
+                  start: 0,
+                  end: length,
+                },
+              }),
+            ],
+            ops: new Map(),
+          },
+        ],
+      ]),
+      ribbonColor: 'grey',
+      drawCurves: false,
+    })
+    const data = ribbonData(cells, 'ribbons:1')
+    const drawn = Array.from({ length: data.instanceCount }, (_, i) =>
+      [data.bp1[i]!, data.bp2[i]!, data.bp4[i]!, data.bp3[i]!].map(Math.round),
+    )
+    const piece = (start: number, end: number, from: number, to: number) =>
+      [
+        ...frameSpan(peach, start, end, WIDTH)!,
+        ...frameSpan(cacao, mateAt(from), mateAt(to), WIDTH)!,
+      ].map(Math.round)
+    expect(drawn).toEqual([
+      piece(0, 400_000, 0, at[0]),
+      piece(400_000, 420_000, at[0], at[1]),
+      piece(420_000, 1_000_000, at[1], length),
+    ])
+  },
+)
+
 // The multi-way ribbons read their records on the main thread, where two-way
 // synteny paints and filters the channels its worker wrote. Each case runs
 // both over the same records, so a ribbon read that skips the worker's
