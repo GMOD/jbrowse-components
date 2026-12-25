@@ -271,7 +271,7 @@ test('a lane run landing after a re-anchor leaves the new anchor uncovered', asy
           ? [0, 1, 2, 3].map(i => pair(i, 'volvox_random', 'volvox'))
           : []
       }
-      if (name !== 'CoreGetFeatures') {
+      if (name !== 'MultiWayGetLaneGenes') {
         return []
       }
       const [region] = args.regions as { assemblyName: string }[]
@@ -332,7 +332,7 @@ test('a lane whose fetch rejects as aborted while current shows its failure', as
           }),
         ]
       }
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         throw new Error('Connection aborted')
       }
       return []
@@ -390,7 +390,7 @@ test("a lane drops the genes its gene track's filter drops", async () => {
               },
             }),
           ]
-        : name === 'CoreGetFeatures'
+        : name === 'MultiWayGetLaneGenes'
           ? [gene('GSTM1', 'protein_coding', 100), gene('lnc', 'lncRNA', 300)]
           : [],
   })
@@ -1823,7 +1823,7 @@ test('two lanes whose gene tracks share an id select, ink and name their own gen
               },
             }),
           ]
-        : name === 'CoreGetFeatures'
+        : name === 'MultiWayGetLaneGenes'
           ? [geneOf(region!.assemblyName === 'volvox' ? 'A' : 'B')]
           : []
     },
@@ -1849,7 +1849,7 @@ test('two lanes whose gene tracks share an id select, ink and name their own gen
     ),
   )
   display.selectHovered()
-  expect(session.selectionTrackId).toBe('random_genes')
+  await until(() => session.selectionTrackId === 'random_genes')
   expect(display.selectedGlyphHits.map(hits => hits.length)).toEqual([0, 1])
   expect(display.selectionInk).toHaveLength(1)
 
@@ -2078,7 +2078,7 @@ test('one lane’s window change refetches that lane alone', async () => {
       { trackId: 'volvox_random_genes', assemblyNames: ['volvox_random'] },
     ],
     rpc: async (name, args) => {
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         calls.push(args)
       }
       return []

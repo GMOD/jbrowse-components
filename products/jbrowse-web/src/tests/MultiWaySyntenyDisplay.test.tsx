@@ -1,3 +1,4 @@
+import { isFeature } from '@jbrowse/core/util'
 import { BlockSet } from '@jbrowse/core/util/blockTypes'
 import { clickMenuItem, menuSubItems } from '@jbrowse/display-test-utils'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
@@ -89,14 +90,26 @@ test('MultiWaySyntenyDisplay fetches and groups a multi-genome blocks track in a
   const gene = display.laneGenes.held
     .get('grape')!
     .genes.find(g => g.feature.get('name') === 'g1')!
-  const exons = gene.feature
-    .get('subfeatures')![0]!
-    .get('subfeatures')!
-    .filter(f => f.get('type') === 'exon')
-  expect(exons.map(f => [f.get('start'), f.get('end')])).toEqual([
+  expect(gene.shape.full).toEqual([
     [100, 130],
     [170, 200],
   ])
+  display.selectTarget({
+    label: 'g1',
+    feature: gene.feature,
+    trackId: 'grape_genes',
+    geneLane: 'grape',
+  })
+  await waitFor(
+    () => {
+      const details = session.selection
+      const [transcript] = isFeature(details)
+        ? (details.get('subfeatures') ?? [])
+        : []
+      expect(transcript?.get('subfeatures')).toHaveLength(2)
+    },
+    { timeout: 30000 },
+  )
 
   const subMenu = menuSubItems(display.trackMenuItems(), 'Launch')
   expect(

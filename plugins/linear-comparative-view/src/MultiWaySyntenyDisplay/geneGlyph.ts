@@ -124,11 +124,10 @@ export function laneGeneSettings(entry?: TrackConfigEntry): LaneGeneSettings {
 const DEFAULT_ISOFORM_SETTINGS = laneGeneSettings()
 
 export class LaneGene {
-  private resolved?: GeneGlyphShape
-
   constructor(
     readonly feature: Feature,
     readonly isoforms: IsoformSettings = DEFAULT_ISOFORM_SETTINGS,
+    private resolved?: GeneGlyphShape,
   ) {}
 
   get shape() {

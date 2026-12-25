@@ -16,7 +16,7 @@ export default function MultiWaySyntenyDisplayF(pluginManager: PluginManager) {
       configSchema,
       stateModel: (): Promise<DisplayTypeRegistry['MultiWaySyntenyDisplay']> =>
         import('./model.ts').then(f => f.stateModelFactory(configSchema)),
-      rpcMethods: ['CoreGetEncodedLayers'],
+      rpcMethods: ['CoreGetEncodedLayers', 'MultiWayGetLaneGenes'],
       trackType: 'SyntenyTrack',
       viewType: 'LinearGenomeView',
       plotExamples: MULTI_WAY_PLOT_EXAMPLES,

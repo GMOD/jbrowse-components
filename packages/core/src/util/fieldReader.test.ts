@@ -1,4 +1,9 @@
-import { fieldReader, fieldTextReader, plainFieldName } from './fieldReader.ts'
+import {
+  fieldReader,
+  fieldTextReader,
+  mayReadSubfeatures,
+  plainFieldName,
+} from './fieldReader.ts'
 import createJexlInstance from './jexl.ts'
 import { stringToJexlExpression } from './jexlStrings.ts'
 import SimpleFeature, { buildJexlContext } from './simpleFeature.ts'
@@ -227,4 +232,33 @@ describe('a chain with a term that is not a plain field read goes through jexl',
       )
     }
   })
+})
+
+test.each([
+  'name',
+  '',
+  'INFO.SVTYPE',
+  "jexl:get(feature,'name') || get(feature,'id')",
+  "jexl:feature.strand == -1 ? 'red' : 'blue'",
+  "jexl:split(feature.name, '-')[0]",
+  "jexl:x = feature; x.score > 1 ? 'red' : 'blue'",
+  'jexl:feature.parent.biotype',
+  "jexl:'red'",
+])('%s reads no child feature', ref => {
+  expect(mayReadSubfeatures(ref)).toBe(false)
+})
+
+test.each([
+  'subfeatures.length',
+  'parent.subfeatures.length',
+  'jexl:feature.subfeatures[0].biotype',
+  "jexl:get(feature,'subfeatures')",
+  "jexl:feature.parent.subfeatures.length > 1 ? 'red' : 'blue'",
+  "jexl:getUnbranched(feature,'product')",
+  'jexl:pluginColor(feature.parent)',
+  'jexl:feature[feature.colorBy]',
+  'jexl:x = feature; pluginColor(x)',
+  'jexl:feature.name ~~~ 3',
+])('%s may read a child feature', ref => {
+  expect(mayReadSubfeatures(ref)).toBe(true)
 })

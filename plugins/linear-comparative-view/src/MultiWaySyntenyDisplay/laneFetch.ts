@@ -52,6 +52,7 @@ export interface LaneGenesFetchSpec extends LaneFetchSpec {
   regions: FetchRegion[]
   settings: LaneGeneSettings
   filter: FieldPredicate[]
+  withParts?: boolean
 }
 
 /**
@@ -82,6 +83,7 @@ export interface HeldLaneGroups extends HeldLane {
 
 export interface HeldLaneGenes extends HeldLane {
   genes: LaneGene[]
+  withParts?: boolean
 }
 
 export interface HeldLaneLinks extends HeldLane, LaneLinks {}
@@ -251,12 +253,14 @@ interface LaneGenesSpecInputs {
   windows: ReadonlyMap<string, Pick<LaneWindow, 'regions'>>
   adapters: ReadonlyMap<string, Record<string, unknown>>
   tracks: ReadonlyMap<string, TrackConfigEntry>
+  withParts?: boolean
 }
 
 export function laneGenesFetchSpecsOf({
   windows,
   adapters,
   tracks,
+  withParts,
 }: LaneGenesSpecInputs) {
   const specs: LaneGenesFetchSpec[] = []
   for (const [assemblyName, { regions }] of windows) {
@@ -270,6 +274,7 @@ export function laneGenesFetchSpecsOf({
         adapter: adapterConfigCacheKey(adapter),
         settings,
         filter,
+        withParts,
       })
       specs.push({
         lane: assemblyName,
@@ -279,6 +284,7 @@ export function laneGenesFetchSpecsOf({
         regions,
         settings,
         filter,
+        withParts,
       })
     }
   }

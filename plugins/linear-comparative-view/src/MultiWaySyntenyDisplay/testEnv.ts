@@ -19,6 +19,7 @@ import { observable, when } from 'mobx'
 
 import { NO_OPS } from './alignmentOps.ts'
 import { configSchemaFactory } from './configSchema.ts'
+import { laneGenesOf, laneGenesWireOf } from './laneGenesWire.ts'
 import { stateModelFactory } from './model.ts'
 
 import type { LaneRowsSetting } from './copyLane.ts'
@@ -30,7 +31,9 @@ import type {
   Alias,
   BaseRefNameAliasAdapter,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
-import type { AnimationMode } from '@jbrowse/core/util'
+import type { RpcArgs } from '@jbrowse/core/rpc/RpcRegistry'
+import type { AnimationMode, Feature } from '@jbrowse/core/util'
+import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 import type { TestAssembly } from '@jbrowse/display-test-utils'
 
 export function heldSpecs(
@@ -63,6 +66,17 @@ export interface GeneTrackSpec {
   displayDefaults?: Record<string, unknown>
   /** held as the plain config.json entry a session's `tracks` holds */
   frozen?: boolean
+}
+
+function laneGenesFrom(
+  rows: Feature[],
+  args: RpcArgs<'MultiWayGetLaneGenes'>,
+  jexl: JexlInstance,
+) {
+  return laneGenesOf(
+    structuredClone(laneGenesWireOf(rows, args, jexl)),
+    args.settings,
+  )
 }
 
 export type RpcCall = (
@@ -297,7 +311,13 @@ export function createDisplayWithSession({
           rpc(functionName, args).then(answer =>
             functionName === 'MultiWayGetFeatures' && Array.isArray(answer)
               ? { features: answer, ops: NO_OPS }
-              : answer,
+              : functionName === 'MultiWayGetLaneGenes'
+                ? laneGenesFrom(
+                    answer as Feature[],
+                    args as RpcArgs<'MultiWayGetLaneGenes'>,
+                    pluginManager.jexl,
+                  )
+                : answer,
           ),
       },
       assemblyManager: {

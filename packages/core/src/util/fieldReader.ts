@@ -133,6 +133,24 @@ export function plainFieldName(ref: string) {
   return ast ? plainFieldOfAst(ast) : undefined
 }
 
+/**
+ * #api
+ * Whether what a ref reads may depend on a feature's child features: it names
+ * `subfeatures`, computes a key, or hands a function the whole feature. False
+ * promises that the feature's own fields and its ancestors' answer it.
+ */
+export function mayReadSubfeatures(ref: string) {
+  const ast = isJexl(ref) ? parseJexl(ref) : undefined
+  return ast
+    ? analyze(ast, FEATURE_ROW).fields.some(
+        ({ path, dynamic }) =>
+          dynamic ||
+          path.includes('subfeatures') ||
+          path.every(key => key === 'parent'),
+      )
+    : isJexl(ref) || ref.split('.').includes('subfeatures')
+}
+
 // A chain of `||` over plain field reads and feature walks, as
 // `get(feature,'name') || get(feature,'id')` and
 // `get(feature,'note') || getUnbranched(feature,'product')` are, read

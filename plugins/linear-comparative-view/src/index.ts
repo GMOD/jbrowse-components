@@ -14,6 +14,7 @@ import { SyntenyGetFeaturesAndPositions } from './LinearSyntenyRPC/SyntenyGetFea
 import SyntenyResolveMatchingRegion from './LinearSyntenyRPC/SyntenyResolveMatchingRegion.ts'
 import LinearSyntenyViewF from './LinearSyntenyView/index.ts'
 import MultiWayGetFeatures from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
+import MultiWayGetLaneGenes from './MultiWaySyntenyDisplay/MultiWayGetLaneGenes.ts'
 import MultiWaySyntenyDisplayF from './MultiWaySyntenyDisplay/index.ts'
 import SyntenyFeatureWidgetF from './SyntenyFeatureDetail/index.ts'
 
@@ -65,6 +66,7 @@ export default class LinearComparativeViewPlugin extends Plugin {
     pluginManager.addRpcMethod(() => new SyntenyDiscoverMates(pluginManager))
     pluginManager.addRpcMethod(() => new SyntenyGetCigarMap(pluginManager))
     pluginManager.addRpcMethod(() => new MultiWayGetFeatures(pluginManager))
+    pluginManager.addRpcMethod(() => new MultiWayGetLaneGenes(pluginManager))
     pluginManager.addRpcMethod(
       () => new SyntenyResolveMatchingRegion(pluginManager),
     )

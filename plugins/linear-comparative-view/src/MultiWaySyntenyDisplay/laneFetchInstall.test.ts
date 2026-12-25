@@ -180,7 +180,7 @@ test('an anchor-only gene run landing after the mate lanes are placed leaves the
         await records
         return orthologs
       }
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         await new Promise<void>(resolve => {
           ;(asked.includes(`"${MATE}"`) ? mateGenes : anchorGenes).push(resolve)
         })
@@ -246,7 +246,7 @@ function stalledRibbonsDisplay(withGenes = ['volvox', MATE, INS]) {
         }
         return records
       }
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         ;(asked.includes('"volvox"') ? anchorGenes : mateGenes).push(asked)
       }
       return []
@@ -361,7 +361,7 @@ test('the mate gene run sits out while the anchor lane alone refetches its genes
   const { display } = createDisplayWithSession({
     trackAssemblyNames: ['volvox', MATE],
     rpc: async name => {
-      if (name === 'CoreGetFeatures' && stallGenes) {
+      if (name === 'MultiWayGetLaneGenes' && stallGenes) {
         await new Promise<void>(resolve => {
           anchorGenes.push(resolve)
         })
@@ -389,7 +389,7 @@ test('a pan away and straight back keeps the genes held, and asks for them once'
   const { display } = createDisplayWithSession({
     trackAssemblyNames: ['volvox', MATE],
     rpc: async name => {
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         asked += 1
         if (stallGenes) {
           await new Promise<void>(resolve => {
