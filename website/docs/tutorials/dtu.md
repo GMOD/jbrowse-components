@@ -64,13 +64,18 @@ use your own data, start at [Build the GFF3](#build-the-gff3).
 
 **Test usage.** [satuRn](https://doi.org/10.12688/f1000research.51749.1) fits a
 quasi-binomial model to each transcript's share of its gene's reads and tests
-that share between the two tissues. The code takes four inputs:
+that share between the two tissues. The code takes four inputs. RSEM's
+`isoforms.results` file for each sample has the columns for all but `coldata`:
 
-- `cnt`, a transcript-by-sample count matrix with transcript ids as row names
+- `cnt`, a transcript-by-sample matrix of read counts (RSEM's `expected_count`)
+  with transcript ids as row names
 - `tpm`, the same transcripts and samples in TPM
-- `coldata`, a table with one `tissue` row per sample, in the column order of
-  `cnt`
+- `coldata`, a table with one row per sample, in the column order of `cnt`, and
+  a `tissue` column
 - `txinfo`, a table with an `isoform_id` and a `gene_id` for each transcript
+
+For two groups of your own, put their names in place of `muscle` and `liver`
+here and in the next step.
 
 <details>
 <summary>The satuRn code</summary>
@@ -140,6 +145,10 @@ This code reads the `isoform_id`, `regular_FDR` and `dIF` columns of
 `results.tsv`. It calls a transcript at FDR < 0.05 and |ΔIF| > 0.1, and adds the
 numbers to the attribute column. It has no expression cutoff, so check the TPM
 of a called gene: a fraction can swing widely on a handful of reads.
+
+It expects GENCODE's layout, with each isoform on a `transcript` row that has a
+`transcript_id`. RefSeq and Ensembl files put isoforms on `mRNA` and other rows,
+so for one of those change the line that tests for `'transcript'`.
 
 <!-- from: scripts/build_dtu_demo.sh -->
 
