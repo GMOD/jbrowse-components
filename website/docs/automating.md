@@ -8,22 +8,23 @@ description:
 
 A JBrowse session is a JSON document: the genomes loaded, the tracks and where
 their data lives, and the views that are open, at what locus, with which
-settings. You write or generate it and open it. Every surface takes the same
-document:
+settings. You write or generate it once, and every tool takes it:
 
-| Surface                                            | How it takes the document                                       |
-| -------------------------------------------------- | --------------------------------------------------------------- |
-| [jbrowse-web](/docs/quickstart_web)                | `config.json` beside the app, or `?config=` pointing at one     |
-| a link to jbrowse-web                              | `&session=`, or the per-view parameters in [](/docs/urlparams)  |
-| [jbrowse-desktop](/docs/quickstart_desktop)        | an opened `.jbrowse` file: the same format with a session in it |
-| [embedded components](/docs/embedded_components)   | the object passed to `createViewState`                          |
-| [](/docs/jbrowser) and [](/docs/jbrowse_anywidget) | what the helper functions assemble for you                      |
-| [@jbrowse/img](/docs/jbrowse-img)                  | `--config`, and `--spec` for one view                           |
-| [jb2capture](/docs/jbrowse-capture)                | `--config`, and `--spec` for a whole session                    |
+| To get                                            | Use                                                | How it takes the document                                   |
+| ------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| a browser on your web server                      | [jbrowse-web](/docs/quickstart_web)                | `config.json` beside the app, or `?config=` pointing at one |
+| a link that opens a view                          | [](/docs/urlparams)                                | `&session=`, or a parameter per setting                     |
+| a view on your own computer                       | [jbrowse-desktop](/docs/quickstart_desktop)        | an opened `config.json` or `.jbrowse` file                  |
+| JBrowse inside your own web page                  | [embedded components](/docs/embedded_components)   | the object passed to `createViewState`                      |
+| JBrowse in R or a notebook                        | [](/docs/jbrowser) and [](/docs/jbrowse_anywidget) | what the helper functions assemble for you                  |
+| an SVG, PNG or PDF of the tracks, with no browser | [@jbrowse/img](/docs/jbrowse-img)                  | `--config`, and `--spec` for one view                       |
+| a screenshot of the running app, menus included   | [@jbrowse/capture](/docs/jbrowse-capture)          | `--config`, and `--spec` for a whole session                |
+| the `config.json` itself, from your data files    | [@jbrowse/cli](/docs/cli)                          | writes it                                                   |
+| any of these done for you                         | [an AI agent](/docs/agents)                        | writes and checks it                                        |
 
-A running JBrowse also takes the document a piece at a time, an assembly or a
-track at once, with no file to edit. Every config block in these docs shows that
-route as a tab beside the file and the CLI command.
+A running JBrowse also takes an assembly or a track at a time, with no file to
+edit. The config blocks in these docs show that route as a tab beside the file
+and the CLI command.
 
 ## What a session document contains
 
@@ -75,15 +76,15 @@ The genome, a track, and the view to open on:
   exported snapshot form, and shipping several named sessions.
 - **Settings are stored on the track, state in the session.** Color, height,
   display mode and filters are [configuration slots](/docs/config_guides/tracks)
-  under the track's `displayDefaults`. What is open and where it is scrolled to
-  is session state. A view can still set a slot per launch by writing the track
-  entry as an object: `{ "trackId": "ncbi_genes", "height": 250 }`.
+  under the track's `displayDefaults`. What is open, and where, is session
+  state.
+- **A view can still set a slot for one launch**, with the track entry written
+  as an object: `{ "trackId": "ncbi_genes", "height": 250 }`.
 - **A session can hold extra tracks.** `sessionTracks` takes the same track
   configs as `tracks`, but they travel with the session and never reach the
   `config.json` the server hands every visitor. It is how a link adds a track to
   somebody else's instance.
-- **On desktop the halves are one file.** A `.jbrowse` file is this document
-  with the session saved into it.
+- A Desktop `.jbrowse` file is this document with the session saved into it.
 
 ## What a view takes
 
@@ -178,7 +179,6 @@ export type TrackInit =
 - A `highlight` entry is a locstring, or a JSON object when it needs a color or
   label:
   `{"refName":"chr1","start":1000,"end":2000,"color":"#ff000055","label":"my region"}`.
-  In a URL the JSON form must contain no spaces.
 - Circular, dotplot, synteny, spreadsheet, breakpoint-split and SV-inspector
   views each take launch fields that differ per view type, listed in the
   [session spec reference](/docs/urlparams#session-spec).
@@ -223,15 +223,17 @@ The view object serves every launch route unchanged:
   `jbrowse add-track` append to `config.json`, inferring the track type and the
   adapter from the file you hand them; a track is an id, a uri and its assembly
   ([the shortest track](/docs/config_guides/tracks#the-shortest-track)).
-- **The app tells you what to put in the session part.** Set the view up by
-  clicking; the URL bar shows the assembly, locus and track ids a view needs,
-  and `jbrowse set-default-session` installs a session file into a config.
+- **The app writes the session part.** Set the view up by clicking, then **File
+  → Export session** saves it to a file that `jbrowse set-default-session`
+  installs into a config.
 - **A track hub needs no config file at all.** `&hubURL=` loads a
   [UCSC track hub](/docs/user_guides/connections#opening-a-hub-by-url) straight
   from a link, and [](/docs/config_guides/connections) makes that permanent in a
   file.
 - **For a lot of tracks, generate it.** [](/docs/config_guides/deploying) covers
   building `config.json` from a script.
+- **Most figures in these docs are one of these documents.** Their **Open or
+  rebuild this view** button has the session to copy.
 - **The generated reference** lists every slot of every type under
   [](/docs/config) and every state model under [](/docs/models), both from the
   release you are running. [](/docs/config_guides/file_types) lists the adapter
@@ -245,27 +247,13 @@ jbrowse validate config.json
 ```
 
 The [validate command](/docs/cli#jbrowse-validate) checks a config or a saved
-`.jbrowse` session against a manifest generated from the same schemas. It
-catches what JBrowse itself ignores: a misspelled slot that leaves the setting
-doing nothing, a track naming an assembly that is not defined, a
-`defaultSession` naming a `trackId` that does not exist, and a slot written on a
-snapshot's display node where only a state-model property is read.
+`.jbrowse` session for what JBrowse itself ignores:
 
-## Drawing the document as a static image
-
-The session document renders headlessly. `jb2export`, from
-[@jbrowse/img](/docs/jbrowse-img), takes the same config, assembly, location and
-tracks and writes SVG, PNG or PDF:
-
-```bash
-jb2export --config hg38.json --assembly hg38 \
-  --loc chr17:43,044,295-43,170,245 --track ncbi_genes --out brca1.png
-```
-
-For a screenshot of the running app, a menu or a hover, see
-[](/docs/jbrowse-capture). Nearly every figure on this site is rendered from one
-of these documents, and the image and the live session come from the same spec,
-so most figures have an **Open or rebuild this view** button.
+- a misspelled slot, which leaves the setting doing nothing
+- a track naming an assembly that is not defined
+- a `defaultSession` naming a `trackId` that does not exist
+- a slot written on an exported session's display, where only a state-model
+  property is read
 
 ## See also
 
