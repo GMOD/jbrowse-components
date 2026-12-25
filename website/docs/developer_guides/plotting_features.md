@@ -101,7 +101,7 @@ The payload is what `encodeFeatures` from `@jbrowse/core/util/markEncoding`
 returns, the arrays a config-declared mark draws from, so a library shape reads
 them under the same names. Define your own payload for data those arrays cannot
 hold, and keep it to typed arrays and
-[other clonable values](/docs/developer_guides/rpc_workers#what-can-cross-the-worker-boundary).
+[other cloneable values](/docs/developer_guides/rpc_workers#what-can-cross-the-worker-boundary).
 
 <!-- include: example-plugins/score-example/src/ScoreRPC/rpcTypes.ts#region-data -->
 
