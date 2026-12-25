@@ -476,7 +476,8 @@ export default function stateModelFactory(pluginManager: PluginManager) {
           const [name] = view.assemblyNames
           const assembly = name ? assemblyManager.get(name) : undefined
           return {
-            shown: view.displayedRegions,
+            assemblyName: name ?? '',
+            shown: [...view.displayedRegions],
             chromosomes: assembly?.wholeGenomeRegions ?? [],
             all: assembly?.regions ?? [],
           }
@@ -1128,21 +1129,27 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       },
       /**
        * #action
-       * Adds every row's unplaced scaffolds, or takes them away. No setting is
-       * kept: the regions the rows show are the answer.
+       * Adds the unplaced scaffolds of every row showing its whole genome, or
+       * takes them away. A row zoomed in keeps its place, and one zoomed out
+       * stays so. No setting is kept: the regions the rows show are the answer.
        */
       setUnplacedScaffoldsShown(show: boolean) {
-        const changed = self.scaffoldRows.flatMap((row, i) => {
+        // read before any row changes, since a shared scale is every row's
+        const zoomedOut = self.views.filter(
+          view => view.bpPerPx >= view.maxBpPerPx * 0.999,
+        )
+        for (const [i, row] of self.scaffoldRows.entries()) {
           const regions = withUnplacedScaffolds(row, show)
-          const view = self.views[i]
-          return regions && view ? [{ regions, view }] : []
-        })
-        for (const { regions, view } of changed) {
-          view.setDisplayedRegions(regions)
+          if (regions) {
+            const before = row.shown
+            self.views[i]!.editDisplayedRegions({
+              regions,
+              newIndexOf: index =>
+                regions.findIndex(r => r.refName === before[index]?.refName),
+            })
+          }
         }
-        // second pass, as in showAllRegionsAcrossRows: a shared scale settles
-        // only once every row has its regions
-        for (const { view } of changed) {
+        for (const view of zoomedOut) {
           view.showAllRegions()
         }
       },

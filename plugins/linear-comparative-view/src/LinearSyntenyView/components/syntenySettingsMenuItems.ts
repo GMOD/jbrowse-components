@@ -52,14 +52,17 @@ export function syntenySettingsMenuItems(
     ...(unplacedScaffolds
       ? [
           toggleItem(
-            `Unplaced scaffolds (${toLocale(unplacedScaffolds.count)}, ${getBpDisplayStr(unplacedScaffolds.bp)})`,
+            `Scaffolds outside the chromosomes (${toLocale(unplacedScaffolds.count)}, ${getBpDisplayStr(unplacedScaffolds.bp)})`,
             unplacedScaffolds.shown,
             v => {
               model.setUnplacedScaffoldsShown(v)
             },
             {
               helpText:
-                'Sequences an assembly report places on no chromosome. They can hold genes, and a region whose only match is on one looks unaligned while they are hidden.',
+                'Unplaced and unlocalized scaffolds, alts and patches, on every row whose assembly report lists its chromosomes. They can hold genes, and a region whose only match is on one looks unaligned while they are hidden.',
+              disabled: !unplacedScaffolds.canToggle,
+              disabledHelpText:
+                'No row shows its whole genome. Show whole genome is in the menu beside this one.',
             },
           ),
         ]

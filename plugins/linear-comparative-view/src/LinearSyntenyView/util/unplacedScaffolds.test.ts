@@ -3,46 +3,60 @@ import {
   withUnplacedScaffolds,
 } from './unplacedScaffolds.ts'
 
-const seq = (refName: string, end: number, reversed?: boolean) => ({
+const seq = (refName: string, end: number, extra = {}) => ({
   refName,
   start: 0,
   end,
-  ...(reversed === undefined ? {} : { reversed }),
+  ...extra,
 })
 const chromosomes = [seq('chr1', 1000), seq('chr2', 800)]
 // longer than chr2, as a loose scaffold can be: length says nothing
 const all = [seq('chr1', 1000), seq('un1', 900), seq('chr2', 800)]
-const row = (shown: typeof all) => ({ shown, chromosomes, all })
+const row = (shown: typeof all, assemblyName = 'a') => ({
+  assemblyName,
+  shown,
+  chromosomes,
+  all,
+})
 
-test('counts what no chromosome holds, over every row that says', () => {
-  const silent = { shown: all, chromosomes: all, all }
+test('counts each assembly once, and only one that states chromosomes', () => {
+  const silent = { assemblyName: 'b', shown: all, chromosomes: all, all }
   expect(unplacedScaffolds([row(chromosomes), silent, row(all)])).toEqual({
-    count: 2,
-    bp: 1800,
+    count: 1,
+    bp: 900,
     shown: true,
+    canToggle: true,
   })
-  expect(unplacedScaffolds([row(chromosomes)])?.shown).toBe(false)
   expect(unplacedScaffolds([silent])).toBeUndefined()
 })
 
-test('hiding keeps the order and flips of what stays', () => {
-  const shown = [seq('chr2', 800, true), seq('un1', 900), seq('chr1', 1000)]
-  expect(withUnplacedScaffolds(row(shown), false)).toEqual([
-    seq('chr2', 800, true),
-    seq('chr1', 1000),
+test('hiding and showing keep the order and flips of the chromosomes', () => {
+  const flipped = [seq('chr2', 800, { reversed: true }), seq('chr1', 1000)]
+  expect(withUnplacedScaffolds(row([...flipped, all[1]!]), false)).toEqual(
+    flipped,
+  )
+  expect(withUnplacedScaffolds(row(flipped), true)).toEqual([
+    ...flipped,
+    all[1],
   ])
 })
 
-test('showing puts the scaffolds after a re-ordered row’s chromosomes', () => {
-  const shown = [seq('chr2', 800, true), seq('chr1', 1000, false)]
-  expect(withUnplacedScaffolds(row(shown), true)?.map(r => r.refName)).toEqual([
-    'chr2',
-    'chr1',
-    'un1',
-  ])
+test('a row showing less than the whole genome is left alone, and says so', () => {
+  const locus = [seq('chr1', 1000)]
+  const slices = [seq('chr1', 1000), seq('chr2', 300)]
+  const scaffold = [seq('un1', 900)]
+  for (const shown of [locus, slices, scaffold]) {
+    expect(withUnplacedScaffolds(row(shown), true)).toBeUndefined()
+    expect(withUnplacedScaffolds(row(shown), false)).toBeUndefined()
+    expect(unplacedScaffolds([row(shown)])).toMatchObject({
+      shown: false,
+      canToggle: false,
+    })
+  }
 })
 
-test('leaves a row at one locus, and one showing only a scaffold, alone', () => {
-  expect(withUnplacedScaffolds(row([seq('chr1', 500)]), true)).toBeUndefined()
-  expect(withUnplacedScaffolds(row([seq('un1', 900)]), false)).toBeUndefined()
+test('one row on a scaffold does not stop another from showing its own', () => {
+  expect(
+    unplacedScaffolds([row([seq('un1', 900)]), row(chromosomes)]),
+  ).toMatchObject({ shown: false, canToggle: true })
 })
