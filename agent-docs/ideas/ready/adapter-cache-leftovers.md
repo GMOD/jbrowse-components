@@ -18,6 +18,12 @@ reused over changed inline features serves the first ones, which is kept.
   a late t1, t2 builds four. Churn only. Refusing a seen credential is wrong,
   since they carry no order (HTTP Basic retypes the same string); the account
   would stamp a rising generation into the pre-authorization.
+- **An adapter over inline features weighs 1 MiB whatever it holds**
+  (`weigh()`, `packages/tables/src/cache.ts`), since it counts only files read
+  whole. ggjbrowse now sends a GRanges that way: twelve different 50,000-row
+  sets took R from 387 to 881 MB while `parsed` said 12 MiB. Neither 27 sets of
+  200,000 rows nor 25 of them with 8 more columns ended R. Weighing the config's
+  JSON length would bound it.
 - **Credentials are `''` on the hand-set `adapterId` branch**
   (`adapterIdentity`), so under `@jbrowse/tables` a renewed one never replaces
   the instance.
