@@ -41,7 +41,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
   gfatools, [`purge_dups`](https://github.com/dfguan/purge_dups) and the SRA
   toolkit
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.7.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -55,12 +55,12 @@ wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/dataformat
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat
 # any platform
-# gfa-to-tabix 6.2.0 or later
+# gfa-to-tabix 6.7.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.2.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,k8,bcftools,htslib,gfatools,gfa-to-tabix@6.7.0+,datasets,minimap2,purge_dups,sra-tools,samtools,liftoff,jbrowse-cli -->
 
 ## The data
 
@@ -236,6 +236,11 @@ gfa-to-tabix from-gaf worm.rgfa.gz CB4856.gaf DL238.gaf -o walks.gfa.gz
 # --walks: write worm.ce11.walks.gz and its index, in ce11's coordinates
 gfa-to-tabix walks.gfa.gz --walks --refs ce11 -o worm
 ```
+
+If your assemblies are scaffolds, with runs of N where the sequence is unknown,
+list those runs in a BED file and give it to both `gfa-to-tabix` commands with
+[`--gaps`](https://github.com/GMOD/gfa-to-tabix/blob/main/docs/subcommands.md#from-gaf).
+Without it, a gap can be drawn as an insertion or a deletion.
 
 ## Load the genome, the callset and the graph
 
