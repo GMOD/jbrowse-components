@@ -1538,7 +1538,7 @@ a coverage), so a bin or a depth answers the rows it was made of, as a
 depth exports the reads it counts (ADR-259). Each layer's `table` holds its
 rows as the cut chain leaves them; `inputRow` maps one to the row of
 `input` it came out of, and under a facet `section` names its section's
-key.
+key. `whole` says no step was cut, so the rows are the ones the layer draws.
 
 ```ts
 import { layerRootRows } from '@jbrowse/core/util/featureTransforms'
@@ -1553,6 +1553,7 @@ function layerRootRows(
   jexl?: JexlInstance,
 ): {
   table: FeatureTable
+  whole: boolean
   inputRow: (i: number) => number | undefined
   section: ((i: number) => string) | undefined
 }[]
@@ -2036,7 +2037,7 @@ function pathSeries(
 A path's series, as Vega-Lite draws a line: one per row and, within a row,
 one per distinct value of `by`, a categorical color's field, each in start
 order. `gapBp` breaks a series where the next instance's middle lies further
-on than that; absent, a `window` step among the layer's steps breaks each
+on than that and the two do not touch; absent, a `window` step among the layer's steps breaks each
 series where its rows leave a stretch their frame cannot reach across and
 their own spacing does not explain, and with none a series is one run.
 
@@ -2303,6 +2304,23 @@ interface RootedJunction {
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncodingTypes.ts)
+
+## rowPlaces
+
+Whether encodeFeatures makes an instance of a row of `table`: it
+reads a number at both ends, and in `y` where the layer draws one.
+
+```ts
+import { rowPlaces } from '@jbrowse/core/util/markEncoding'
+
+function rowPlaces(
+  table: FeatureTable,
+  opts: Pick<LayerRequest, 'encoding' | 'lanes'>,
+  jexl?: JexlInstance,
+): (i: number) => boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/markEncoding.ts)
 
 ## RowSourceLister
 

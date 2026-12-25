@@ -3867,6 +3867,7 @@
         "hitIndexOf",
         "noValueAbgr",
         "rampOverExtent",
+        "rowPlaces",
         "withHitIndex"
       ],
       "worker": "real"
@@ -6184,6 +6185,7 @@
         "linkInstance",
         "linkLabelAnchor",
         "linkMark",
+        "linkedRegion",
         "linksOnCanvas",
         "makeAbgrFill",
         "nearestMarkHit",
@@ -6198,6 +6200,7 @@
         "rampUniforms",
         "rampValueBits",
         "recordPath",
+        "regionPx",
         "rowColor",
         "rowLineFrame",
         "rowSlot",
