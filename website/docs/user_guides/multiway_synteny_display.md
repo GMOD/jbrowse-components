@@ -5,25 +5,88 @@ guide_category: Views
 ---
 
 The multi-way synteny display stacks several genomes under a linear genome view,
-one lane per genome, each drawn in that genome's own coordinates. The view's
-genome is the anchor on top. The display fits each lane to the stretch the
-alignment matches to the anchor's window, and ribbons join the matching
-stretches or genes between lanes.
+one lane per genome, with ribbons joining the genes or stretches that match. The
+view's genome is the **anchor**, on top.
 
-A synteny track over several genomes draws this way from its track menu:
-**Display types → Multi-way synteny display**.
-[Three or more genomes](/docs/config_guides/synteny_track#three-or-more-genomes)
-has a config for each kind of input, from an ortholog table or alignment files
-of your own.
+Each other lane shows the part of its genome that matches the anchor's window,
+in that genome's coordinates.
 
-Each lane follows the anchor through a pan or zoom, and fits to the new window
-once the view comes to rest.
+<Figure caption="TP53 on human chr17 with a lane per primate. Red ribbons join genes running the same way, and blue ones join a lane to one that runs the other way." src="/img/multiway_synteny/primate_tp53_lanes.png" />
+
+Use it to browse one genome and see several others at the same place, with your
+other tracks above. For the other ways to compare genomes:
+
+- [](/docs/user_guides/dotplot_view) plots two whole genomes against each other.
+- [](/docs/user_guides/linear_synteny_view) gives each genome a panel that holds
+  its own tracks. You can
+  [launch one from the lanes](#opening-a-stacked-synteny-view).
+
+## Opening the display
+
+Open a synteny track of several genomes, then pick **Display types → Multi-way
+synteny display** in its track menu. For a track from your own ortholog table or
+alignment files, see
+[three or more genomes](/docs/config_guides/synteny_track#three-or-more-genomes).
+
+As you pan or zoom, each lane follows the anchor, and refits to the new window
+when the view comes to rest.
 
 <Video src="/media/synteny/t2t_apes_multiway_pan.mp4" caption="Six T2T ape genomes under human chr17: the human window dragged and zoomed at trackpad speed, and each ape lane following it in its own coordinates." />
 
-## Ribbon endpoints by source
+## Reading a lane header
 
-Which two lanes a ribbon connects depends on the track's source:
+<Figure caption="Six apes under human chr17 at the MAPT inversion. Each header has the genome and locus on the left, a chip where the lane is drawn turned around, and the largest changes on the right." src="/img/multiway_synteny/t2t_apes_cactus_mapt.png" />
+
+- **Name and locus:** the stretch of that genome matched to the window. Hover
+  the name for the lane's scale, since each lane is drawn at a scale of its own.
+- **Strand chip**, or `[rev]` where names print on the gene row:
+  - `reversed vs hg38`: everything the lane draws runs against the anchor.
+  - `drawn opposite to hg38`: JBrowse turned the lane around to fit, which says
+    nothing about its sequence. A lane can have both.
+- **Changes chip:** deletions, insertions, replaced stretches
+  (`122 kb replaced by 49 kb`) and inversions of 10 kb or more against the
+  anchor. Hover it for what it leaves out. Lanes read from a graph have no
+  changes chip.
+- **SyRI calls:** an inversion with a SyRI tag reads `inverted translocation`
+  (`INVTR`) or `inverted duplication` (`INVDP`).
+- **`also on`** names other chromosomes the window aligns to. Click it to draw a
+  lane for each. **`also at`** names a second stretch of the same chromosome, a
+  window or more away.
+
+In the lanes themselves:
+
+- A hole is anchor sequence the lane lacks. In a lane with no genes, a grey bar
+  is the lane's sequence and a darker box is a hole.
+- Ticks fall at one interval in every lane. The view's gridlines stop at the
+  anchor, the one lane they fit.
+- Genes come from a GFF3, GTF, BigBed or BED track on the lane's assembly. With
+  none, the lane outlines the table's genes where the table has them, and its
+  menu says **No gene track for this genome**.
+
+The row above the anchor is the key to the ribbons. Colors taken from the data,
+such as a gene color, have their key in a box under the anchor. Either × hides
+both.
+
+## Ribbons
+
+- **Strand** is the color at first: red where the two lanes run the same way,
+  blue where one is reversed. A lane JBrowse turned around has straight ribbons
+  that are still blue. **Color by**, under **Ribbons**, has the others.
+- **Hover** a ribbon to light the same alignment or ortholog group in every
+  lane.
+- **Click** a ribbon for its details, and empty space to clear the outline. An
+  alignment against the anchor has a **Link to view** card there, which opens
+  the other genome or a synteny view of the pair.
+- **Opacity** sets how far overlapping ribbons show through each other.
+- **Blocks:** a track of an MCScan `.anchors` file draws each block of gene
+  pairs as a pale band behind its ribbons, colored by the block's direction.
+- **Skipped lanes:** where a lane has no match, the ribbon goes past it to the
+  next lane that has one.
+
+### Which lanes a ribbon joins {#ribbon-endpoints-by-source}
+
+This depends on the track's source, and changes what blue means: inverted
+against the anchor, or against the lane above. The key says which.
 
 | Source                                                                 | A ribbon joins                                                                                    | Worked through in                                                                                                                      |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,189 +95,94 @@ Which two lanes a ribbon connects depends on the track's source:
 | An ortholog table (`MCScanBlocksAdapter`)                              | one ortholog group, down adjacent lanes                                                           | [](/docs/tutorials/mcscan_synteny_grape_peach), [](/docs/tutorials/primate_orthologs_synteny), [](/docs/tutorials/orthofinder_synteny) |
 | Haplotype walks through a pangenome graph (`GfaWalksSyntenyAdapter`)   | the nodes two neighbouring haplotypes share                                                       | [](/docs/tutorials/pangenome_prepare_graph)                                                                                            |
 
-A blue ribbon means "inverted against the anchor" on a track against one genome
-and "inverted against the lane above" on a neighbour-pair track. With the
-genomes stacked in tree order, the second kind reads as a walk down the tree.
-
-Between two haplotype rows read from a walk file, a ribbon joins sequence that
-sits on the same graph node, and the key says so: "Same graph node as lane
-above" and "Same graph node, inverted". In a tandem repeat the graph decides
-which copies share a node, so a ribbon may join a different copy than a sequence
-aligner would pick, and extra copies get no ribbon; a line beside the key says
-so where the window holds such copies.
-
-## Reading a lane header
-
-Each lane is drawn at a separate scale. The anchor's header prints the window's
-span, and hovering any other lane's name gives its scale in bp per pixel beside
-the ruler's:
-
-- **Left end:** the stretch of the lane's contig from the first to the last base
-  matched to the window
-- **Strand chip:** `reversed vs hg38` where every piece the lane draws runs
-  against the anchor, or `drawn opposite to hg38` where the lane is drawn
-  against the anchor's order, which says how it is drawn and nothing of its
-  sequence. A reversed lane drawn opposite reads
-  `reversed vs hg38, drawn opposite`. Where names print on the gene row, a lane
-  drawn opposite reads `[rev]`, and hovering it gives the rest
-- **Right end:** the anchor prints its window's span. A lane that holds more
-  sequence across the window than the anchor, such as one with insertions, is
-  drawn at more bp per pixel to fit. A stretch of the anchor the lane lacks is
-  left open as a hole, which takes room too, so a lane as long as the anchor can
-  still be drawn at a smaller scale
-- **Changes chip:** deletions, insertions, stretches replaced
-  (`122 kb replaced by 49 kb`) and inversions of 10 kb or more against the
-  anchor. An inversion whose records carry a SyRI `syri` tag is named by it:
-  `INVTR` reads `inverted translocation`, `INVDP` `inverted duplication`. A gap
-  reaching past the window, holding a piece of the other strand, such as an
-  inversion's breakpoints, or stepping back to anchor an earlier piece holds, as
-  a copy does, states nothing. Walk lanes from a graph show no changes chip
-- **Ticks** fall at one interval shared by every lane
-- **`also at`** names a second stretch the window aligns to, a window or more
-  away from the one the lane draws
-
-With `rows.field: 'piece'` a genome draws every piece of itself the window
-places, each a row of its own under the genome's name and contig: one on another
-contig, or a window or more along the same one. A lane placing alignments draws
-its own sequence as a grey bar under its ribbons, and a darker box across anchor
-sequence the lane lacks, as a read draws a deletion; the lane's bases either
-side of it are adjacent in its genome. Where none of the lanes has sequence
-placed in the window, a line under the anchor says so. A track that names its
-haplotypes speaks for those alone, as in "None of this track's 8 haplotypes has
-sequence placed in this window", since others in the file may have sequence
-there.
-
-The marks every lane draws alike, the ribbons' orientation, a mismatch, the grey
-sequence bar and its deletion box, are keyed in one row above the anchor lane,
-listing only what is drawn. In a pane too narrow for one line the row takes as
-many as its entries need, and a label wider than the pane wraps within it.
-Colors picked by data, such as a gene's or a ribbon field's, are keyed in the
-floating legend under the anchor lane. A ribbon's swatch is drawn at the
-ribbons' opacity over the band, no fainter than 0.45 so its colors stay apart; a
-section genes and ribbons share is drawn at full color. Either × hides both.
-
-A pin or a hidden lane made on a piece holds after a reload, on the piece of its
-contig whose start is nearest the one it was made on.
-
-A lane with no readable gene track (GFF3, GTF, BigBed or BED) on its assembly
-outlines gene spans from the table where it has them, and its lane menu says
-**No gene track for this genome**. The view's gridlines stop at the anchor, the
-one lane they fit.
-
-## Ribbons
-
-- **Color by → Strand**, under **Ribbons** in the track menu, is the default:
-  red where the two lanes a ribbon joins run the same way, blue where one is
-  reversed. A lane drawn reversed has straight ribbons that are still blue.
-- **Hover** a ribbon to light the same alignment or ortholog group in every lane
-  it reaches; the tooltip names the two lanes it joins, each with its stretch
-  and length.
-- **Click** a ribbon to open its details, and empty canvas to clear the outline.
-  An alignment against the anchor ends its details in a **Link to view** card,
-  which opens the other genome at the matching region or launches a synteny view
-  of the pair.
-- **Opacity** in the track menu sets how far overlapping ribbons show through
-  each other.
-- **Blocks:** an MCScan `.anchors` track draws each block of gene pairs as a
-  pale band behind their ribbons, from one end of the block to the other on both
-  lanes. A band is colored by the block's direction, `block` or `blockSpan`.
-  JBrowse draws it wherever the filter leaves one of its gene pairs, and it
-  answers hover and click as a ribbon does.
-- **Skipped lanes:** a ribbon joins a gene to the next lane that places it when
-  the lane between places nothing, so a sparse lane mid-stack cuts no chain.
+In a tandem repeat, a ribbon read from haplotype walks can join a different copy
+than a sequence aligner would pick, because the graph decides which copies share
+a node. Extra copies get no ribbon. A line beside the key says so where the
+window has such copies.
 
 ## Choosing and ordering lanes
 
-The **Lanes** submenu in the track menu holds the stack's controls:
+A track of many genomes draws only the lanes that fit, and a notice at the
+bottom counts the rest. Click the notice, or **Lanes → Choose lanes...** in the
+track menu, to pick others. To move a lane, drag its label.
 
-- **Choose lanes...** picks which genomes draw, with a filter box for long
-  lists.
+The rest of the **Lanes** submenu:
+
 - **Order lanes by structure** starts from the lane most like the anchor and
-  stacks each lane beside the one whose insertions and deletions against the
-  anchor are most alike, so a structure several lanes share draws as one block.
-  Over a gene table it compares which of the anchor's genes each lane holds. The
-  order stays until you reset it.
-- **Reset lane order**, there once an order is pinned, drops it, yours or the
-  config's `rows.sort`, leaving `rows.order`, and **Show N hidden lanes**, under
-  **Show**, brings back the lanes you hid.
-- **One lane per copy** draws a lane for each contig holding a copy of the
+  puts each lane beside the one most like it, so a change several lanes share
+  draws as one block. Over a gene table it compares which of the anchor's genes
+  each lane has.
+- **Reset lane order** undoes that, or your own order.
+- **One lane per copy** draws a lane for each chromosome with a copy of the
   window, such as a polyploid's homoeologs, each read against the anchor.
-- **Freeze lanes** keeps every lane where it is as you pan and zoom. While
-  frozen, drag or side-scroll a lane to slide it. The lanes unfreeze once the
-  view leaves the window they froze on.
+- **Freeze lanes** holds every lane still as you pan and zoom, and lets you drag
+  or side-scroll one lane to slide it. The lanes unfreeze once the view leaves
+  the window they froze on.
 
-Drag a lane label to move that lane. Lanes stack in the order the track lists
-its genomes, except haplotypes read off a graph, which stack by structure. The
-display config's `rows.sort` pins lanes to the top, and `rows.order` picks
-either order for the rest
+**Show → Show N hidden lanes** brings back lanes you hid.
+
+Lanes start in the order the track lists its genomes, except haplotypes read
+from a graph, which start by structure. A config sets the order with `rows.sort`
+and `rows.order`
 ([grouping and ordering](/docs/config_guides/grouping_and_ordering#multiway-synteny)).
 
 ## Stacking the lanes down a species tree
 
-A track whose config gives a `rows.tree` stacks its lanes down that tree and
-draws it on their left, each tip level with its genome's genes. The tree turns
-at its nodes to keep the anchor on top, which changes nothing it says about
-descent.
+A track whose config has a `rows.tree` stacks its lanes down that tree
+([how](/docs/config_guides/grouping_and_ordering#lanes-down-a-tree)). The tree
+turns at its nodes to keep the anchor on top, which changes nothing about
+descent. A lane the tree does not name goes below the ones it does.
 
 <Figure caption="TNNT3 on hg38 over 26 vertebrate genomes, stacked down the NCBI taxonomy. Most ribbons run unbroken from gorilla down to manatee; from armadillo on, the lanes align only in pieces." src="/img/multiway_synteny/species_tree_tnnt3.png" />
 
-- **Click a node** and pick **Show only subtree** to keep that clade's lanes, of
-  the ones drawn, under the anchor. **Show all rows**, on any node, brings back
-  the lanes drawn before, until you choose others.
+- **Click a node** and pick **Show only subtree** to keep that clade under the
+  anchor, or **Show all rows** to bring the others back.
 - **Drag a lane label** within its clade and the tree turns with it. A drag that
-  splits a clade keeps your order and hides the tree, with a note saying so;
-  **Reset lane order**, in the **Lanes** submenu, brings it back. A lane the
-  tree does not name stays below the ones it does.
+  splits a clade hides the tree, until **Lanes → Reset lane order**.
 - **Drag the tree's right edge** to widen it.
-- **Show → Show tree** hides it, leaving the lanes in its order, and **Show tree
-  branch lengths** places the nodes by length where the tree has them.
-
-A lane the tree does not name stacks below the ones it does.
-[Grouping and ordering](/docs/config_guides/grouping_and_ordering#lanes-down-a-tree)
-has the config.
-
-## Moving a lane to another stretch
-
-A lane draws one stretch of one chromosome at a time, the stretch holding most
-of the window. Where the window aligns somewhere else too, the lane header menu
-offers it:
-
-- **Show ⟨chromosome⟩ in this lane** moves the lane onto another chromosome the
-  window aligns to.
-- **Show ⟨region⟩ in this lane** moves it onto the other stretch its header
-  names after `also at`.
-- **Flip lane** turns the lane the other way on the same chromosome, for a lane
-  whose blocks split about evenly between the two orientations.
-- **Unpin ⟨chromosome⟩** undoes either **Show** item, so the display chooses
-  where the lane draws again.
-- **Unpin orientation on ⟨chromosome⟩** undoes a flip.
+- **Show → Show tree** hides it and keeps the order, and **Show tree branch
+  lengths** draws it to length where the tree has lengths.
 
 ## The lane header menu
 
-The ⋮ on a lane header, or a right-click on its name, opens the lane menu. The
-**Lanes** submenu in the track menu also lists every lane by name, each with the
-same items.
-
-- **Open ⟨genome⟩ at the matching region** opens that genome in a separate
-  linear genome view, with its gene track.
-- **Re-anchor on ⟨genome⟩** turns the track around so that genome is the anchor.
-- **Re-align lane**, offered while the lanes are frozen, fits the lane to what
-  the anchor shows now and keeps it frozen there.
-- **Color...** picks a color for the lane, drawn as a bar beside its name, over
-  any color the data source gives it; **Clear lane color** returns to the
-  source's. The display config's `rows.colors` sets these by assembly name.
+Open it with the ⋮ on a lane header or a right-click on the lane's name. The
+**Lanes** submenu lists the same menu for every lane.
 
 <Figure caption="The lane header menu." src="/img/multiway_synteny/lane_header_menu.png" />
 
+- **Open ⟨genome⟩ at the matching region** opens that genome in a separate
+  linear genome view, with its gene track.
+- **Re-anchor on ⟨genome⟩** makes that genome the anchor. A track aligned to one
+  genome only does not offer it.
+- **Go to** zooms to one of the changes the header names.
+- **Color...** gives the lane a color, drawn as a box beside its name. **Clear
+  lane color** goes back to the source's own.
+- **Re-align lane**, while the lanes are frozen, fits one lane to what the
+  anchor shows now.
+
+### Moving a lane to another stretch
+
+A lane draws the one stretch of one chromosome that holds most of the window.
+Where the window aligns elsewhere too, the same menu has:
+
+- **Show ⟨chromosome⟩ in this lane** or **Show ⟨region⟩ in this lane**, to move
+  the lane there. **Unpin ⟨chromosome⟩** lets JBrowse choose again.
+- **Flip lane**, for a lane split about evenly between the two orientations.
+  **Unpin orientation on ⟨chromosome⟩** undoes it.
+
+To draw every stretch at once, a row each, set `rows.field: 'piece'` in the
+config.
+
 ## Opening a stacked synteny view
 
-These open a [linear synteny view](/docs/user_guides/linear_synteny_view) with a
-row per genome:
+Either of these opens a
+[linear synteny view](/docs/user_guides/linear_synteny_view) with a row per
+genome:
 
 - **Advanced → Launch → Linear synteny view (visible region)...** in the track
-  menu offers a row to every genome that aligns to the window.
-- **Launch → Linear synteny view...** appears once you drag-select a region on
-  the scale bar. The dialog lists a row per genome, with arrows to reorder them.
+  menu, for the window on screen.
+- **Launch → Linear synteny view...** after a drag along the scale bar, for the
+  region you selected. The dialog's arrows reorder the rows.
 
 <Video src="/media/synteny/multiway_launch_stack.mp4" caption="Launching a stack of grass genomes from the lane track's menu." />
 
@@ -223,5 +191,6 @@ row per genome:
 ## See also
 
 - [](/docs/user_guides/linear_synteny_view)
+- [](/docs/user_guides/dotplot_view)
 - [](/docs/config_guides/synteny_track)
 - [](/docs/config_guides/grouping_and_ordering)

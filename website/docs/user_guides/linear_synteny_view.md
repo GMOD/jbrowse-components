@@ -85,6 +85,8 @@ With a synteny track open in a linear genome view, open the stack from there:
   **Linear synteny view, \<ref\> vs**, then the sample. It needs no synteny
   file.
 
+<Figure src="/img/multiway_synteny/ecoli_alignment_menu.png" caption="The Launch submenu of a right-clicked alignment, over an all-vs-all dataset." />
+
 <Figure src="/img/multiway_synteny/ecoli_launch_dialog.png" caption="The Launch → Linear synteny view dialog after a drag over an all-vs-all dataset: one panel per strain, top to bottom, each with the locus it opens on." />
 
 Ribbons join neighboring panels only, so use the arrows to put the genomes you
