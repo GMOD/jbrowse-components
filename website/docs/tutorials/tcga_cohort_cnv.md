@@ -205,7 +205,7 @@ the axis, so a bar means the same fraction wherever you navigate.
 To draw the figure at the top of the page:
 
 1. Drag the frequency track above the stack, so each peak is over its stripe.
-2. Choose **Show whole genome** in the view menu.
+2. Choose **Show whole genome** in the ⋮ menu beside the zoom slider.
 3. Cluster the rows again, which now orders them by the whole profile.
 
 1q and 8q are gained most often, 16q is lost most often, and _ERBB2_ is the
