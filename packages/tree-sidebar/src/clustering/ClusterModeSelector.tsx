@@ -3,17 +3,9 @@ import { observer } from 'mobx-react'
 
 const modeDescriptions = {
   auto: (
-    <div>
-      Run in-app clustering (slower, particularly for large numbers of samples,
-      uses JS implementation of hclust)
-    </div>
+    <div>Run in-app clustering (slower, particularly with many samples)</div>
   ),
-  manual: (
-    <div>
-      Download R script to run clustering (faster, uses R implementation of
-      hclust)
-    </div>
-  ),
+  manual: <div>Download R script to run the clustering in R (faster)</div>,
 }
 
 // `ClusterDialog`'s auto (in-app JS hclust) vs manual (download R script) mode

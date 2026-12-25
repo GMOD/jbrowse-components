@@ -343,7 +343,7 @@ had. Then share the folder in one of these ways:
 - **Inside a page of your own:** see
   [](/docs/tutorials/embed_linear_genome_view).
 
-For a genome that is not public yet, see [](/docs/config_guides/authentication).
+For a genome that is not public yet, see [](/docs/config_guides/behind_a_login).
 
 ## Reproduce it end to end
 

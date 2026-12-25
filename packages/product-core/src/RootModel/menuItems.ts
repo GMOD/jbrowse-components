@@ -18,7 +18,7 @@ const PreferencesDialog = lazy(() => import('../ui/PreferencesDialog.tsx'))
 // onMenuItemClick), so these handlers receive it as their argument
 
 const MULTI_VIEW_WARNING =
-  'This will add a track to the first view. Note: if you want to open a track in a specific view open the track selector for that view and use the add track (plus icon) in the bottom right'
+  'This adds the track to the first view. To add it to another view, choose "Add track..." in the menu of the track selector for that view'
 
 export function openTrackMenuItem(): MenuItem {
   return {

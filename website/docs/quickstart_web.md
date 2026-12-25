@@ -281,7 +281,7 @@ these:
 To send someone a view you like, use **Share** in the menu bar, or write the
 location and tracks in the [URL](/docs/urlparams). To choose what every visitor
 sees first, set a [default session](/docs/config_guides/default_session). For
-data that cannot be public, see [](/docs/config_guides/authentication).
+data that cannot be public, see [](/docs/config_guides/behind_a_login).
 
 ## Use your own data
 
