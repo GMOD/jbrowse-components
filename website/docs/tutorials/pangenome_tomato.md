@@ -76,7 +76,7 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
 - for the fw3.2 build scripts, also `liftOver`, sra-tools, `vcftools`,
   `bedtools`, `hisat2` and matplotlib
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.1+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ```bash
 # Debian/Ubuntu
@@ -94,11 +94,11 @@ wget -P ~/.local/bin \
   https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/liftOver
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBigWig ~/.local/bin/liftOver
 # any platform
-# gfa-to-tabix 6.8.0 or later
+# gfa-to-tabix 6.8.1 or later
 cargo install gfa-to-tabix
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.0+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
+<!-- END GENERATED TUTORIAL_INSTALL minigraph,gfatools,htslib,gfa-to-tabix@6.8.1+,seqtk,minimap2,samtools,liftoff,datasets,bedGraphToBigWig,liftOver,sra-tools,vcftools,bedtools,hisat2 -->
 
 ## The data
 
@@ -121,16 +121,16 @@ Each step reads hosted files or files in the JBrowse repository:
 <details>
 <summary>Read by URL (no download needed)</summary>
 
-| What it is                                                                 | File                                                                                                                                                    |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Micro-Tom, as 2bit                                                         | [GCF_036512215.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                               |
-| The graph, as rGFA                                                         | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                                       |
-| Each assembly's walk through the graph, filed by its place on Micro-Tom    | [tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz) |
-| Bubbles, where the assemblies' paths split and rejoin                      | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)                         |
-| One accession's depth at fw3.2 over its flanks, one file per row           | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                                     |
-| Ten assemblies' stretch at fw3.2, each aligned to SL4.0's                  | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                                              |
-| Diversity ratio from Lin 2014's genotypes, big-fruited over wild, on SL4.0 | [pi_ratio_100000.bw](https://jbrowse.org/demos/tomato/pi_ratio_100000.bw)                                                                               |
-| Lin 2014's domestication and improvement sweeps, on SL4.0                  | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                                                 |
+| What it is                                                                 | File                                                                                                                                                |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Micro-Tom, as 2bit                                                         | [GCF_036512215.1.2bit](https://genome-browser.s3.amazonaws.com/hubs/GCF/036/512/215/GCF_036512215.1/GCF_036512215.1.2bit)                           |
+| The graph, as rGFA                                                         | [tomato-microtom-minigraph.rgfa.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.rgfa.gz)                                   |
+| Each assembly's walk through the graph, filed by its place on Micro-Tom    | [tomato-microtom-minigraph.parted.MicroTom.walks.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom.walks.gz) |
+| Bubbles, where the assemblies' paths split and rejoin                      | [tomato-microtom-minigraph.bubbles.bed.gz](https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.bubbles.bed.gz)                     |
+| One accession's depth at fw3.2 over its flanks, one file per row           | [BGV006454.bw](https://jbrowse.org/demos/tomato/depth/BGV006454.bw)                                                                                 |
+| Ten assemblies' stretch at fw3.2, each aligned to SL4.0's                  | [fw32_lanes.paf](https://jbrowse.org/demos/tomato/multiway/fw32_lanes.paf)                                                                          |
+| Diversity ratio from Lin 2014's genotypes, big-fruited over wild, on SL4.0 | [pi_ratio_100000.bw](https://jbrowse.org/demos/tomato/pi_ratio_100000.bw)                                                                           |
+| Lin 2014's domestication and improvement sweeps, on SL4.0                  | [lin360_sweeps.bed](https://jbrowse.org/demos/tomato/lin360_sweeps.bed)                                                                             |
 
 </details>
 
@@ -205,9 +205,9 @@ the graph:
 
 - `walksUri` is the file's full address without `.walks.gz`. For a file beside
   `config.json`, replace it with
-  `"walksLocation": { "uri": "tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz" }`
+  `"walksLocation": { "uri": "tomato-microtom-minigraph.parted.MicroTom.walks.gz" }`
   and
-  `"walksIndex": { "uri": "tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz.idx" }`
+  `"walksIndex": { "uri": "tomato-microtom-minigraph.parted.MicroTom.walks.gz.idx" }`
 - `assemblyNameToPanSN` maps the assembly to its name in the graph, as in
   `MicroTom#1#chr11`
 
@@ -219,7 +219,7 @@ the graph:
   "assemblyNames": ["GCF_036512215.1"],
   "adapter": {
     "type": "GfaTabixAdapter",
-    "walksUri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.gapmarks.MicroTom",
+    "walksUri": "https://jbrowse.org/demos/tomato_pangenome/tomato-microtom-minigraph.parted.MicroTom",
     "assemblyNameToPanSN": { "GCF_036512215.1": "MicroTom#1" }
   }
 }
