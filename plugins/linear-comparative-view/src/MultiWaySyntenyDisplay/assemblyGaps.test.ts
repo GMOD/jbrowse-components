@@ -592,6 +592,30 @@ test('a piece lane holds both sides of a gap however many N it has', async () =>
   expect(await lanesOf(3_000_000)).toEqual(['anchor', '{L}ctg[50000]'])
 })
 
+test('a piece on another chromosome inside the stretch of a gap leaves its N as distance', async () => {
+  const [near, marked, far] = laneRecords([
+    { piece: [0, 60_000] },
+    { own: 40_000, n: 3_000_000 },
+    { piece: [114_000, 200_000] },
+  ])
+  const between = new SimpleFeature({
+    uniqueId: 'elsewhere',
+    refName: 'chr2',
+    start: 0,
+    end: 20_000,
+    strand: 1,
+    mate: {
+      assemblyName: 'L',
+      refName: 'ctg',
+      start: 3_120_000,
+      end: 3_140_000,
+    },
+  })
+  const { lanes } = await tablesOf([near!, marked!, between, far!], [], 'piece')
+  expect(lanes.assembly).toHaveLength(3)
+  expect(Math.max(...lanes.bpPerPx)).toBe(200)
+})
+
 test('pieces of a contig further than a window apart stay two lanes, a gap between them or not', async () => {
   for (const n of [undefined, 100, 3_000_000]) {
     const { lanes } = await tablesOf(

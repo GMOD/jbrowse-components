@@ -391,7 +391,8 @@ function pieceNames(
  * frame parts them, a record's pieces never parted (`blocksOf`), and no share
  * floor, so every piece the window places draws. A block no group `inWindow`
  * places draws no lane. The N of a gap in the contig's assembly count for no
- * distance, since their number is often a placeholder.
+ * distance, since their number is often a placeholder, unless a piece lies
+ * within the gap's own stretch.
  */
 export function fileUnderPieces(
   groups: readonly MultiWayGroup[],
@@ -441,7 +442,13 @@ export function fileUnderPieces(
       { placement }: { placement: { start: number; end: number } },
     ) => placement.end >= block.lo && placement.start <= block.hi
     const gaps = assemblyGaps.filter(
-      gap => gap.assemblyName === assemblyName && gap.refName === refName,
+      gap =>
+        gap.assemblyName === assemblyName &&
+        gap.refName === refName &&
+        !placed.some(
+          ({ placement }) =>
+            placement.end > gap.start && placement.start < gap.end,
+        ),
     )
     const withoutN = (bp: number) =>
       gaps.reduce((at, { end, n }) => (end <= bp ? at - n : at), bp)
