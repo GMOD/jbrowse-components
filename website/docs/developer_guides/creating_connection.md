@@ -6,14 +6,13 @@ description:
 guide_category: Plugins
 ---
 
-A connection adds data to a JBrowse session in bulk. At its simplest it adds a
-pre-configured set of tracks; more powerfully, it dynamically creates tracks by
-querying a remote resource, such as a UCSC Track Hub.
+A connection adds many tracks to a session at once, by reading a list of tracks
+from somewhere else, such as a UCSC track hub. A connection type has four parts:
+the registration, a config schema, a state model, and the function that fetches
+the tracks. The files here are the built-in `JB2TrackHubConnection`, which reads
+another JBrowse's `config.json`.
 
 ## Adding a connection type
-
-Connections are a pluggable element, installed with the plugin manager via
-`addConnectionType`:
 
 <!-- include: plugins/data-management/src/JB2TrackHubConnection/index.ts -->
 
@@ -39,42 +38,125 @@ export default function JB2TrackHubConnectionF(pluginManager: PluginManager) {
 }
 ```
 
-### Required items
+- **`name`** (required) is the type a config file writes.
+- **`configSchema`** and **`stateModel`** (required) are below.
+- **`displayName`** is what the "Add connection" dropdown lists, instead of
+  `name`.
+- **`description`** is the sentence under the dropdown once the type is
+  selected.
+- **`url`** is a link after the description, to the resource or its format.
+- **`configEditorComponent`** replaces the built-in form for the connection's
+  settings. It receives a `model` whose `target` is the connection config: write
+  a slot with `model.target.setSlot('name', 'someNewName')`, and get the session
+  with `getSession(model.target)`.
 
-`ConnectionType` requires three:
+## Config schema
 
-- `name`: the name JBrowse uses internally and in configuration files to refer
-  to this type of connection
-- `configSchema`: a
-  [configuration schema](/docs/developer_guides/configuration_schema) for the
-  connection. It defines the options a user can configure when adding the
-  connection, and must at least have a `name` slot.
-- `stateModel`: the `@jbrowse/mobx-state-tree` model that does the queries and
-  creates tracks (see below).
+The schema declares what a user fills in to add the connection.
+`baseConnectionConfig` supplies `name` and the other slots every connection has:
 
-### Optional items
+<!-- include: plugins/data-management/src/JB2TrackHubConnection/configSchema.ts -->
 
-The first three furnish the "Add connection" dialog. A connection may omit them,
-but every connection in the tree sets all three.
+````ts
+import { ConfigurationSchema, fillLocations } from '@jbrowse/core/configuration'
+import { baseConnectionConfig } from '@jbrowse/core/pluggableElementTypes/models'
 
-- `displayName`: what the connection-type dropdown lists, falling back to `name`
-  as it does on every pluggable element. Worth setting to something readable,
-  since `name` is an identifier.
-- `description`: a sentence about what the connection connects to, shown as
-  helper text under that dropdown once the type is selected.
-- `url`: a link to more information about the resource or its format, rendered
-  as an external link after the description.
-- `configEditorComponent`: by default the user configures the connection with
-  the built-in config editor. A custom React component can be supplied instead;
-  it receives a `model` prop whose `target` is the connection config. Set a slot
-  with `model.target.setSlot('name', 'someNewName')`. No session prop is passed
-  — reach it with `getSession(model.target)`.
+import type { Instance } from '@jbrowse/mobx-state-tree'
+
+/**
+ * #config JB2TrackHubConnection
+ * Adds the tracks of another JBrowse 2 `config.json` to the session, along
+ * with any assemblies it declares that the session lacks.
+ *
+ * #example
+ * An entry in the config's `connections`, pointing at another JBrowse 2
+ * `config.json`. Its tracks — and any assemblies it declares that the session
+ * lacks — are added on connect, so one instance can publish a track set that
+ * others subscribe to.
+ * ```js
+ * {
+ *   type: 'JB2TrackHubConnection',
+ *   connectionId: 'jb2_hub_example',
+ *   name: 'Shared JBrowse 2 tracks',
+ *   assemblyNames: ['hg38'],
+ *   configJsonLocation: { uri: 'https://example.com/jbrowse/config.json' },
+ * }
+ * ```
+ */
+
+const JB2TrackHubConnection = ConfigurationSchema(
+  'JB2TrackHubConnection',
+  {
+    /**
+     * #slot
+     */
+    configJsonLocation: {
+      type: 'fileLocation',
+      defaultValue: {
+        uri: 'https://mysite.com/path/to/config.json',
+        locationType: 'UriLocation',
+      },
+      description:
+        'location of the jb2 config file (usually called config.json)',
+    },
+    /**
+     * #slot
+     */
+    assemblyNames: {
+      type: 'stringArray',
+      defaultValue: [],
+      description:
+        'optional list of genomes to import from this config.json, by name or alias; if empty all genomes will be imported',
+    },
+  },
+  {
+    /**
+     * #baseConfiguration
+     */
+    baseConfiguration: baseConnectionConfig,
+    closed: true,
+    /**
+     * #preProcessSnapshot
+     *
+     *
+     * preprocessor to allow minimal config, where `uri` points at the jb2
+     * config.json:
+     *
+     * ```json
+     * {
+     *   "type": "JB2TrackHubConnection",
+     *   "connectionId": "jb2_hub_example",
+     *   "name": "Shared JBrowse 2 tracks",
+     *   "uri": "https://mysite.com/path/to/config.json"
+     * }
+     * ```
+     */
+    preProcessSnapshot: snap => {
+      return snap.uri
+        ? fillLocations(snap, {
+            configJsonLocation: {
+              uri: snap.uri,
+              baseUri: snap.baseUri,
+            },
+          })
+        : snap
+    },
+  },
+)
+
+export interface JB2TrackHubConnectionConfigModel extends Instance<
+  typeof JB2TrackHubConnection
+> {}
+
+export default JB2TrackHubConnection
+````
+
+See [](/docs/developer_guides/configuration_schema) for the slot types.
 
 ## State model
 
-The state model composes `BaseConnectionModelFactory` and implements
-`connect()`. Keep the model itself thin: `connect()` hands off to a lazily
-imported module:
+The model composes `BaseConnectionModelFactory` and implements `connect()`,
+which runs when the connection is added:
 
 <!-- include: plugins/data-management/src/JB2TrackHubConnection/model.ts -->
 
@@ -120,15 +202,69 @@ export default function JB2TrackHubConnection(pluginManager: PluginManager) {
 }
 ```
 
-`lazyConnect` keeps a connection's parsing code out of the startup bundle until
-someone actually connects, and it handles connection failure — it logs,
-notifies, and breaks the connection — so each `doConnect` is only the happy
-path. It also re-checks `isAlive(self)` after the dynamic import, since
-`doConnect` walks up to the session and a StrictMode double-mount can dispose
-the node mid-import.
+`lazyConnect` is not exported, so copy it into your plugin. It loads the
+fetching code only when someone connects. If the fetch fails, it notifies the
+user and removes the connection. It checks `isAlive` because the connection can
+be removed while the code loads:
 
-The `doConnect` module is where the configuration is read and the tracks are
-added:
+<!-- include: plugins/data-management/src/lazyConnect.ts -->
+
+```ts
+import { readConfObject } from '@jbrowse/core/configuration'
+import { getSession } from '@jbrowse/core/util'
+import { isAlive } from '@jbrowse/mobx-state-tree'
+
+import type { BaseConnectionConfigModel } from '@jbrowse/core/pluggableElementTypes/models/baseConnectionConfig'
+import type { IAnyStateTreeNode } from '@jbrowse/mobx-state-tree'
+
+/** the subset of a connection model that a `doConnect` implementation needs */
+export interface ConnectionDoConnectArg<
+  CONF extends BaseConnectionConfigModel = BaseConnectionConfigModel,
+> {
+  configuration: CONF
+  addTrackConfs: (arg: Record<string, unknown>[]) => void
+  // true when re-establishing on session load; suppress first-connect side
+  // effects (view launch, success snackbar)
+  silent?: boolean
+}
+
+/**
+ * Lazily load a connection's `doConnect` implementation and run it, guarding
+ * against the node being destroyed during the dynamic import (e.g. a React
+ * StrictMode double-mount disposes the first rootModel). `doConnect` walks up
+ * to the session, which requires a live node.
+ *
+ * Owns the connect failure policy so each `doConnect` is just the happy path:
+ * on error, surface it and break the connection.
+ */
+export async function lazyConnect<
+  T extends ConnectionDoConnectArg & IAnyStateTreeNode,
+>(
+  self: T,
+  loadDoConnect: () => Promise<{
+    doConnect: (self: T) => unknown
+  }>,
+) {
+  const { doConnect } = await loadDoConnect()
+  if (isAlive(self)) {
+    try {
+      await doConnect(self)
+    } catch (e) {
+      if (isAlive(self)) {
+        console.error(e)
+        const session = getSession(self)
+        const conf: BaseConnectionConfigModel = self.configuration
+        session.notifyError(`${readConfObject(conf, 'name')}: "${e}"`, e)
+        session.breakConnection?.(self.configuration)
+      }
+    }
+  }
+}
+```
+
+## Fetching the tracks
+
+`doConnect` reads the connection's configuration and adds the tracks:
 
 <!-- include: plugins/data-management/src/JB2TrackHubConnection/doConnect.ts -->
 
@@ -228,15 +364,13 @@ export async function doConnect(
 }
 ```
 
-`BaseConnectionModelFactory` provides `addTrackConf`, `addTrackConfs`, and
-`setTrackConfs` for adding tracks incrementally or all at once. The connection's
-`tracks` holds plain track configs, as `config.json` does, and a track written
-as a `trackId` and a `uri` is expanded as it is there. All three leave out a
-track whose type comes from a plugin this JBrowse does not have, and the
-connection names those types in one warning when `connect` settles. Note
-`silent`: it is set when a session is restored and the connection reconnects on
-load, and it suppresses the first-connect side effects (the success snackbar,
-launching a view) that would otherwise fire on every page load.
+- **`addTrackConf`, `addTrackConfs` and `setTrackConfs`** add one track, add a
+  list, or replace the list. They take track configs as `config.json` writes
+  them, and expand a track given as a `trackId` and a `uri`.
+- **A track type this JBrowse has no plugin for** is left out. One warning names
+  those types when `connect` finishes.
+- **`self.silent`** is true when a saved session reconnects on load. Test it
+  before a notification or opening a view, or they repeat on every page load.
 
 ## See also
 
