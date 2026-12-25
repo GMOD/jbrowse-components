@@ -1321,7 +1321,7 @@ export async function multiwayTables(
       : {
           region: 0,
           refName: lane.frame!.refName,
-          coord: laneBpAt(lane.frame!, px, width),
+          coord: laneBpAt(lane.frame!, px, hint, width),
         }
   }
   const footOn = (lane: Lane, a: number, b: number) => {

@@ -130,53 +130,62 @@ writeFileSync(
     .join('\n'),
 )
 
-/** what the display draws of the lanes, as `multiwayTables` lays them out */
-async function drawn(features: SimpleFeature[], links: SimpleFeature[] = []) {
+async function tablesOf(
+  features: SimpleFeature[],
+  links: SimpleFeature[] = [],
+) {
   const spy = jest
     .spyOn(getFeatures, 'executeMultiWayFeatures')
     .mockImplementation(async ({ opts }) =>
       opts?.targetAssemblyName === undefined ? features : links,
     )
   try {
-    const { lanes, segments, holes, blocks, ribbons, legend } =
-      await multiwayTables(pluginManager, {
-        adapterConfig: {
-          type: 'PAFAdapter',
-          assemblyNames: ['anchor', 'M', 'L'],
-          pafLocation: {
-            uri: pathToFileURL(genomes).href,
-            locationType: 'UriLocation',
-          },
+    return await multiwayTables(pluginManager, {
+      adapterConfig: {
+        type: 'PAFAdapter',
+        assemblyNames: ['anchor', 'M', 'L'],
+        pafLocation: {
+          uri: pathToFileURL(genomes).href,
+          locationType: 'UriLocation',
         },
-        anchor: {
-          assemblyName: 'anchor',
-          regions: [{ refName: 'chr1', start: 0, end: WINDOW }],
-          width: WIDTH,
-        },
-        display: { rows: { field: 'assembly', order: 'listed' } },
-      })
-    // to a tenth, and off its half, which whole bp land on
-    const px = (xs: number[]) => xs.map(x => Math.round(x * 10 + 1e-3) / 10)
-    // a lane's own coordinates are left out: a longer gap moves those past it
-    return {
-      lanes: [lanes.assembly, lanes.flipped, px(lanes.bpPerPx)],
-      bars: { lane: segments.lane, x1: px(segments.x1), x2: px(segments.x2) },
-      deletionBoxes: { x1: px(holes.x1), x2: px(holes.x2) },
-      pieces: {
-        group: blocks.group,
-        lane: blocks.lane,
-        x1: px(blocks.x1),
-        x2: px(blocks.x2),
       },
-      ribbons: {
-        color: ribbons.color,
-        upper: [px(ribbons.upperX1), px(ribbons.upperX2)],
-        lower: [px(ribbons.lowerX1), px(ribbons.lowerX2)],
+      anchor: {
+        assemblyName: 'anchor',
+        regions: [{ refName: 'chr1', start: 0, end: WINDOW }],
+        width: WIDTH,
       },
-      legend: legend.label,
-    }
+      display: { rows: { field: 'assembly', order: 'listed' } },
+    })
   } finally {
     spy.mockRestore()
+  }
+}
+
+/** what the display draws of the lanes, as `multiwayTables` lays them out */
+async function drawn(features: SimpleFeature[], links: SimpleFeature[] = []) {
+  const { lanes, segments, holes, blocks, ribbons, legend } = await tablesOf(
+    features,
+    links,
+  )
+  // to a tenth, and off its half, which whole bp land on
+  const px = (xs: number[]) => xs.map(x => Math.round(x * 10 + 1e-3) / 10)
+  // a lane's own coordinates are left out: a longer gap moves those past it
+  return {
+    lanes: [lanes.assembly, lanes.flipped, px(lanes.bpPerPx)],
+    bars: { lane: segments.lane, x1: px(segments.x1), x2: px(segments.x2) },
+    deletionBoxes: { x1: px(holes.x1), x2: px(holes.x2) },
+    pieces: {
+      group: blocks.group,
+      lane: blocks.lane,
+      x1: px(blocks.x1),
+      x2: px(blocks.x2),
+    },
+    ribbons: {
+      color: ribbons.color,
+      upper: [px(ribbons.upperX1), px(ribbons.upperX2)],
+      lower: [px(ribbons.lowerX1), px(ribbons.lowerX2)],
+    },
+    legend: legend.label,
   }
 }
 
@@ -576,6 +585,43 @@ function shiftsOn(features: SimpleFeature[], strand: 1 | -1) {
       return opened + (strand < 0 ? f.get('end') : -f.get('start'))
     })
 }
+
+test.each([
+  { name: 'draws over 60 kb', next: 160_000 },
+  { name: 'takes no room', next: 100_000 },
+])(
+  'the tables give each ribbon the lane bp of its own piece, where a gap $name',
+  async ({ next }) => {
+    const parts: Part[] = [
+      { piece: [7, 100_000] },
+      { own: 40_000, n: 3_000_000 },
+      { piece: [next, next + 13_337, -1] },
+      { own: 9000, n: 100 },
+      { piece: [next + 13_337, 200_000] },
+    ]
+    for (const lane of [parts, turnedRound(parts)]) {
+      const features = laneRecords(lane)
+      const { ribbons } = await tablesOf(features)
+      const bp = new Map(
+        ribbons.group.map((group, i) => {
+          const ends = [ribbons.lowerStart[i]!, ribbons.lowerEnd[i]!]
+          return [group, ends.toSorted((a, b) => a - b)]
+        }),
+      )
+      expect(bp).toEqual(
+        new Map(
+          unmarked(features).map(f => {
+            const { start, end } = f.get('mate') as {
+              start: number
+              end: number
+            }
+            return [f.id(), [start, end]]
+          }),
+        ),
+      )
+    }
+  },
+)
 
 // By pairs, since the lane slides as a whole where a gap brings more of it
 // under the reference and its median moves

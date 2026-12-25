@@ -1436,9 +1436,34 @@ export function rowFrameX(frame: RowFrame, bp: number, width: number) {
   return openedX(frame, openedBp(frameOpenings(frame), bp), width)
 }
 
-/** the inverse of `rowFrameX` */
-export function laneBpAt(frame: RowFrame, px: number, width: number) {
-  return laneBpOfOpened(frameOpenings(frame), openedAtX(frame, px, width))
+// a drawn px is a Float32, so an end on a gap's edge can land just past it
+const EDGE_PX = 1e-3
+
+/**
+ * The lane bp at `px`, one end of a span whose other end is at `otherPx`. Both
+ * sides of a gap in the assembly can share its px, and the span's own is the
+ * one it lies on.
+ */
+export function laneBpAt(
+  frame: RowFrame,
+  px: number,
+  otherPx: number,
+  width: number,
+) {
+  const openings = frameOpenings(frame)
+  const opened = openedAtX(frame, px, width)
+  const slack = EDGE_PX * frameBpPerPx(frame, width)
+  const gap = openings.find(
+    ({ at, to }) =>
+      to !== undefined &&
+      opened >= openedBp(openings, at) - slack &&
+      opened <= openedBp(openings, at, true) + slack,
+  )
+  return gap
+    ? openedAtX(frame, otherPx, width) > opened
+      ? gap.to!
+      : gap.at
+    : laneBpOfOpened(openings, opened)
 }
 
 /** A px pair in the interval's own order, clipped to `frameReach`. */
