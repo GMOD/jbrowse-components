@@ -50,10 +50,13 @@ draw, measured on 2026-11-21 against the hosted grape and peach files
 - **Each pair also has its block's reach on both sides and its direction**
   (`blockStart`, `blockEnd`, `blockMateStart`, `blockMateEnd`, `blockStrand`),
   the whole block, since the part in the window moves under a pan.
-- **The multiway display draws one ribbon per block per gutter, in a layer
-  under every gutter's ribbons** (`sourceBlocksOf`, `underlayKey`,
+- **The multiway display draws one ribbon per block per gutter and displayed
+  region, in a layer under every gutter's ribbons** (`sourceBlocksOf`, `underlayKey`,
   `multiwayGeometry.ts`), at half their alpha (`UNDERLAY_ALPHA`), where at
-  least one of the block's pairs draws.
+  least one of the block's pairs draws. An end the region cuts off stops both
+  rows at the outermost pair in the region: across from the region's own end in
+  proportion, 8 of 19 bands over 100 kb of grape missed every pair of theirs on
+  peach.
 - **A band is a record of its own**: one feature per block, spanning the block
   on the anchor's side with its mate on the lane's, `strand` its direction,
   holding `block` and `blockSpan`. The ribbons' color function reads that
@@ -79,8 +82,8 @@ grape at 3 Mb, 12 Mb and 370 kb.
 
 ## Consequences
 
-- Zoomed inside one block, its band tints the whole gutter, as in the
-  tutorial's `mcscan_synteny/gamma_copies` at 370 kb.
+- Zoomed inside one block of a chromosome displayed whole, its band tints the
+  whole gutter, as in the tutorial's `mcscan_synteny/gamma_copies` at 370 kb.
 - A block's name is its place in one file. Two `.anchors` children of one
   `MultiPairwiseSyntenyAdapter`, or two overlaid tracks, share a color and a
   legend row for `block3`. No demo composes them.

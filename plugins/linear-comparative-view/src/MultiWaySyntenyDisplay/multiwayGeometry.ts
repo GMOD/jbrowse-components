@@ -11,6 +11,7 @@ import {
 import {
   SimpleFeature,
   assembleLocStringRaw,
+  doesIntersect2,
   getBpRangeDisplayStr,
 } from '@jbrowse/core/util'
 import { cssColorToABGR, withAbgrAlpha } from '@jbrowse/core/util/colorBits'
@@ -57,7 +58,12 @@ import type { GeneColors } from './geneColor.ts'
 import type { LaneGene } from './geneGlyph.ts'
 import type { NamedSpan } from './laneLabels.ts'
 import type { Lane, LaneBand, LaneStack } from './laneStack.ts'
-import type { PlacedGroup, MultiWayPlacement, Span } from './layoutMultiWay.ts'
+import type {
+  LaneSegment,
+  MultiWayPlacement,
+  PlacedGroup,
+  Span,
+} from './layoutMultiWay.ts'
 import type {
   GlyphHit,
   GlyphLayer,
@@ -131,6 +137,8 @@ interface AlignedPiece {
   refName2: string
   from2: number
   to2: number
+  /** the one displayed piece of `lane1` it draws on */
+  segment1?: LaneSegment
 }
 
 /** how a ribbon instance draws, and what a hover on it names */
@@ -200,6 +208,64 @@ function cutToRowSpans(piece: AlignedPiece): AlignedPiece | undefined {
 }
 
 /**
+ * A source's block, its `lane1` the anchor, as each displayed region draws it.
+ * An end the region cuts off stops both rows at the outermost of the block's
+ * `pairs` in the region, a pair crossing its end cut in proportion, since genes
+ * are spaced differently in two genomes and the base across from the region's
+ * own end is not known.
+ */
+function cutToRegions(
+  block: AlignedPiece,
+  pairs: readonly Feature[],
+): AlignedPiece[] {
+  const { lane1, refName1, start1, end1, from2, to2 } = block
+  return lane1.segmentsOf(refName1, start1, end1).flatMap(segment1 => {
+    const { start, end } = segment1
+    const held = pairs.filter(p =>
+      doesIntersect2(p.get('start'), p.get('end'), start, end),
+    )
+    if (held.length === 0) {
+      return []
+    }
+    const mates = held.flatMap(p => {
+      const mate = getMate(p)!
+      const [from, to] = [p.get('start'), p.get('end')]
+      const perBp = (mate.end - mate.start) / (to - from || 1)
+      return [Math.max(start, from), Math.min(end, to)].map(bp =>
+        p.get('strand') === -1
+          ? mate.end - (bp - from) * perBp
+          : mate.start + (bp - from) * perBp,
+      )
+    })
+    const lo = Math.min(...mates)
+    const hi = Math.max(...mates)
+    const [first, last] = from2 <= to2 ? [lo, hi] : [hi, lo]
+    const startsHere = start === start1
+    const endsHere = end === end1
+    return [
+      {
+        ...block,
+        segment1,
+        start1: startsHere
+          ? start
+          : Math.max(start, Math.min(...held.map(p => p.get('start')))),
+        end1: endsHere
+          ? end
+          : Math.min(end, Math.max(...held.map(p => p.get('end')))),
+        from2: startsHere ? from2 : first,
+        to2: endsHere ? to2 : last,
+      },
+    ]
+  })
+}
+
+/** px of a stretch of `segment`, which one scale draws */
+function pxWithin({ start, end, px }: LaneSegment, from: number, to: number) {
+  const perBp = (px[1] - px[0]) / (end - start || 1)
+  return [px[0] + (from - start) * perBp, px[0] + (to - start) * perBp] as const
+}
+
+/**
  * Adds `piece`'s ribbon, cut wherever either lane opens a hole inside its
  * stretch, so the hole stays open. The cut lands on the other lane in
  * proportion. Proportion misses the true position by up to the stretches'
@@ -249,7 +315,9 @@ function addAcrossHoles(
   for (let i = 1; i < bounds.length; i++) {
     const a = bounds[i - 1]!
     const b = bounds[i]!
-    const s1 = lane1.spanOf(refName1, a.bp1, b.bp1)
+    const s1 = piece.segment1
+      ? pxWithin(piece.segment1, a.bp1, b.bp1)
+      : lane1.spanOf(refName1, a.bp1, b.bp1)
     const s2 = lane2.spanOf(refName2, a.bp2, b.bp2)
     if (s1 && s2) {
       if (lane1Below) {
@@ -685,8 +753,11 @@ export function buildRibbonGeometry({
   paint,
   drawCurves,
   rowsVsAnchor = false,
+  anchorRecords = [],
 }: {
   stack: LaneStack
+  /** every record the anchor's window fetched, on screen or not */
+  anchorRecords?: readonly Feature[]
   anchorOps?: AlignmentOpsById
   laneLinks: ReadonlyMap<string, LaneLinks> | undefined
   ribbonColor: string
@@ -702,7 +773,12 @@ export function buildRibbonGeometry({
   rowsVsAnchor?: boolean
 }): RibbonGeometry {
   const { lanes, glyphHeight } = stack
-  const sourceBlocks = sourceBlocksOf(ribbonRecords(lanes, laneLinks))
+  const sourceBlocks = sourceBlocksOf(
+    new Set([...ribbonRecords(lanes, laneLinks), ...anchorRecords]),
+  )
+  const pairsOf = Map.groupBy(sourceBlocks.keys(), pair =>
+    sourceBlocks.get(pair),
+  )
   const painting = {
     field: ribbonColorField,
     ribbonColor,
@@ -840,27 +916,27 @@ export function buildRibbonGeometry({
                   ].join('\n')
                 },
               })
-              addAcrossHoles(
-                underlay,
-                {
-                  lane1: upper,
-                  refName1: top.refName,
-                  start1: top.start,
-                  end1: top.end,
-                  lane2: farLane,
-                  refName2: bottom.refName,
-                  from2: reversed ? bottom.end : bottom.start,
-                  to2: reversed ? bottom.start : bottom.end,
-                },
-                {
-                  kind: KIND_BASE,
-                  target: idx,
-                  color: withAbgrAlpha(
-                    fill,
-                    Math.round((fill >>> 24) * UNDERLAY_ALPHA),
-                  ),
-                },
-              )
+              const ink = {
+                kind: KIND_BASE,
+                target: idx,
+                color: withAbgrAlpha(
+                  fill,
+                  Math.round((fill >>> 24) * UNDERLAY_ALPHA),
+                ),
+              }
+              const whole = {
+                lane1: upper.isAnchor ? upper : farLane,
+                refName1: own.refName,
+                start1: own.start,
+                end1: own.end,
+                lane2: upper.isAnchor ? farLane : upper,
+                refName2: blockMate.refName,
+                from2: reversed ? blockMate.end : blockMate.start,
+                to2: reversed ? blockMate.start : blockMate.end,
+              }
+              for (const piece of cutToRegions(whole, pairsOf.get(block)!)) {
+                addAcrossHoles(underlay, piece, ink, !upper.isAnchor)
+              }
             }
           }
           if (painted !== undefined) {

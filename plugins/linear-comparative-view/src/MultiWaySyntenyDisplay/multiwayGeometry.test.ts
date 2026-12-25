@@ -40,6 +40,7 @@ import {
 import { NO_OPS } from './alignmentOps.ts'
 import { LaneGene } from './geneGlyph.ts'
 import { buildLanes, laneGeometry } from './laneStack.ts'
+import { laneStackOn } from './laneStage.ts'
 import { frameSpan, groupFeatures } from './layoutMultiWay.ts'
 import {
   anchorRuleY,
@@ -191,6 +192,50 @@ function stack({
       layerPx,
     }),
   })
+}
+
+/** the anchor's `regions` of chr1 fill the canvas, end to end, as a view lays them */
+function regionStack({
+  features,
+  regions,
+  assemblyNames = ['grape', 'peach'],
+  anchorRow = 0,
+  peach = peachFrame,
+}: {
+  features: Feature[]
+  regions: { start: number; end: number; reversed?: boolean }[]
+  assemblyNames?: string[]
+  anchorRow?: number
+  peach?: RowFrame
+}) {
+  const bp = regions.reduce((sum, r) => sum + r.end - r.start, 0)
+  return laneStackOn(
+    {
+      layout: {
+        displayedRegions: regions.map(r => ({
+          assemblyName: 'grape',
+          refName: 'chr1',
+          ...r,
+        })),
+        bpPerPx: bp / WIDTH,
+        offsetPx: 0,
+        wholePx: false,
+      },
+      originPx: 0,
+      width: WIDTH,
+      anchorReversed: regions.every(r => !!r.reversed),
+      canon: refName => refName,
+    },
+    {
+      assemblyNames,
+      anchorRow,
+      groups: groupFeatures(features),
+      rowFrames: new Map([['peach', peach]]),
+      contigOf: () => undefined,
+      refNameAliasOf: () => undefined,
+      geometry: laneGeometry(HEIGHT, assemblyNames.length),
+    },
+  )
 }
 
 const goldenrod = { css: 'goldenrod', packed: cssColorToABGR('goldenrod') }
@@ -2488,6 +2533,145 @@ describe("a source's block under the pairs it chains", () => {
     expect(bandColor([0.1, 0.9])).toBe(bandColor([0.9, 0.1]))
   })
 
+  // the second gene pair is far from the base in proportion across from it
+  test.each([
+    { name: 'run along the anchor', strand: 1, anchorRow: 0 },
+    { name: 'run against the anchor', strand: -1, anchorRow: 0 },
+    { name: 'under a lane above the anchor', strand: 1, anchorRow: 1 },
+  ])(
+    'a block a displayed region cuts, $name, ends on both rows at its last pair in the region',
+    ({ strand, anchorRow }) => {
+      const mateOf = (start: number, end: number) =>
+        strand === 1
+          ? ([start, end] as const)
+          : ([3400 - end, 3400 - start] as const)
+      const block = {
+        block: 'block0',
+        blockSpan: 40,
+        blockStart: 500,
+        blockEnd: 900,
+        blockMateStart: 1500,
+        blockMateEnd: 1900,
+        blockStrand: strand,
+      }
+      const pair = (start: number, end: number, from: number, to: number) => {
+        const { mate, ...record } = pairFeature(
+          `g${start}`,
+          start,
+          end,
+        ).toJSON()
+        const [mateStart, mateEnd] = mateOf(from, to)
+        return new SimpleFeature({
+          ...record,
+          ...block,
+          strand,
+          mate: {
+            ...(mate as { refName: string }),
+            start: mateStart,
+            end: mateEnd,
+          },
+        })
+      }
+      const every = [
+        pair(500, 540, 1500, 1540),
+        pair(560, 600, 1800, 1840),
+        pair(720, 760, 1850, 1870),
+        pair(860, 900, 1860, 1900),
+      ]
+      const bandsIn = (
+        regions: { start: number; end: number }[],
+        fetched = every,
+        onScreen = fetched,
+      ) => {
+        const s = regionStack({
+          features: onScreen,
+          regions,
+          assemblyNames:
+            anchorRow === 0 ? ['grape', 'peach'] : ['peach', 'grape'],
+          anchorRow,
+        })
+        const { cells } = buildRibbonGeometry({
+          stack: s,
+          anchorRecords: fetched,
+          laneLinks: undefined,
+          ribbonColor: 'grey',
+          drawCurves: false,
+        })
+        const d = cells.has('underlay:0')
+          ? ribbonData(cells, 'underlay:0')
+          : undefined
+        const bands = Array.from({ length: d?.instanceCount ?? 0 }, (_, i) => {
+          const upper = [d!.bp1[i]!, d!.bp2[i]!]
+          const lower = [d!.bp4[i]!, d!.bp3[i]!]
+          return (anchorRow === 0 ? [upper, lower] : [lower, upper]).map(px =>
+            px.map(Math.round),
+          )
+        })
+        const bpPerPx =
+          regions.reduce((sum, r) => sum + r.end - r.start, 0) / WIDTH
+        const joined = (
+          region: number,
+          [start, end]: [number, number],
+          [from, to]: [number, number],
+        ) => {
+          const before = regions
+            .slice(0, region)
+            .reduce((sum, r) => sum + r.end - r.start, 0)
+          const px = (bp: number) =>
+            (before + bp - regions[region]!.start) / bpPerPx
+          const [lo, hi] = mateOf(from, to)
+          return [
+            [px(start), px(end)],
+            s.lanes[1 - anchorRow]!.spanOf(
+              'Pp1',
+              strand === 1 ? lo : hi,
+              strand === 1 ? hi : lo,
+            )!,
+          ].map(span => span.map(Math.round))
+        }
+        return { bands, joined }
+      }
+      const one = bandsIn([{ start: 400, end: 650 }])
+      expect(one.bands).toEqual([one.joined(0, [500, 600], [1500, 1840])])
+
+      const zoomedIn = bandsIn(
+        [{ start: 400, end: 800 }],
+        every,
+        every.slice(0, 2),
+      )
+      expect(zoomedIn.bands).toEqual([
+        zoomedIn.joined(0, [500, 760], [1500, 1870]),
+      ])
+
+      const acrossTheEnd = bandsIn(
+        [{ start: 400, end: 650 }],
+        [every[0]!, pair(600, 800, 1600, 1800)],
+      )
+      expect(acrossTheEnd.bands).toEqual([
+        acrossTheEnd.joined(0, [500, 650], [1500, 1650]),
+      ])
+
+      const two = bandsIn([
+        { start: 550, end: 650 },
+        { start: 700, end: 1000 },
+      ])
+      expect(two.bands).toEqual([
+        two.joined(0, [560, 600], [1800, 1840]),
+        two.joined(1, [720, 900], [1850, 1900]),
+      ])
+
+      const twice = bandsIn([
+        { start: 500, end: 650 },
+        { start: 500, end: 650 },
+      ])
+      expect(twice.bands).toEqual(
+        [0, 1].map(i => twice.joined(i, [500, 600], [1500, 1840])),
+      )
+
+      expect(bandsIn([{ start: 610, end: 700 }]).bands).toEqual([])
+    },
+  )
+
   // a copy lane stacked over the anchor: the block's mate side is the upper
   // lane, and the record a click opens still faces the anchor
   test('a lane above the anchor draws the block mate side up', () => {
@@ -2506,10 +2690,10 @@ describe("a source's block under the pairs it chains", () => {
     })
     const under = ribbonData(geometry.cells, 'underlay:0')
     expect([under.bp1[0], under.bp2[0]]).toEqual(
-      peach!.spanOf('Pp1', 1500, 1700),
+      peach!.spanOf('Pp1', 1700, 1500),
     )
     expect([under.bp4[0], under.bp3[0]]).toEqual(
-      grape!.spanOf('chr1', 700, 500),
+      grape!.spanOf('chr1', 500, 700),
     )
     const target = geometry.targets[under.instanceFeatureIdx[0]!]!
     expect(target.feature.get('assemblyName')).toBe('grape')

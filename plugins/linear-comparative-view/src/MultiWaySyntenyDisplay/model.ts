@@ -2656,6 +2656,7 @@ export function stateModelFactory(
       get ribbonGeometry() {
         return buildRibbonGeometry({
           stack: self.laneStack,
+          anchorRecords: self.features,
           anchorOps: self.featureOps,
           laneLinks: self.pairLinks,
           ribbonColor: self.ribbonColor,
