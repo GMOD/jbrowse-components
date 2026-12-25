@@ -5,32 +5,34 @@ description:
 guide_category: Advanced topics
 ---
 
-RefName aliasing lets JBrowse treat different naming conventions for the same
-chromosome (e.g. `chr1` vs `1` vs `NC_000001.11`) as a single sequence. With an
-alias adapter configured on an assembly, JBrowse translates refNames so tracks
-using different conventions all line up.
-
-Configure an alias adapter on the assembly. Use `RefNameAliasAdapter` for a
-UCSC-style tab file, `NcbiSequenceReportAliasAdapter` for an NCBI
-`sequence_report.tsv`. The primary refName must match your FASTA exactly.
+For someone whose tracks come up empty because their files name chromosomes
+differently from the FASTA (`chr1`, `1`, `NC_000001.11`), and for a plugin
+author whose code compares those names. An alias file on the assembly lists
+every name of each sequence, and JBrowse translates between them. One name in
+each row must match your FASTA exactly.
 
 ## How resolution works
 
-Keep three distinct names in mind:
+One sequence has up to three names at once:
 
-- canonical name - what JBrowse displays and navigates by. Every alias resolves
-  to it. Defaults to the name in your FASTA / sequence adapter.
-- sequence-adapter (FASTA) name - the name your reference file uses. Usually the
-  same as the canonical name, but can differ (see `useNameOverride` below).
-- track refName - the name a track's data file uses. Each track's regions are
-  translated from the canonical name into that track's naming scheme before
-  querying, so a BAM using `1` and a VCF using `chr1` both work against a `chr1`
-  canonical assembly.
+- **canonical name**: what JBrowse displays and navigates by. Every alias
+  resolves to it. It is the FASTA's name unless `useNameOverride` (below)
+  changes it.
+- **FASTA name**: what the reference file uses.
+- **track name**: what a track's data file uses. JBrowse translates each query
+  into it, so a BAM using `1` and a VCF using `chr1` both work.
 
-When queried, a track adapter gets the resolved track refName as `refName` and
-the sequence-adapter name as `originalRefName` (used by CRAM/BAM to fetch the
-correct reference bases). See also
-[configuring reference name aliasing](/docs/config_guides/assemblies/#configuring-reference-name-aliasing).
+In a plugin:
+
+- An adapter is queried with the track's name.
+  [`originalRefName`](/docs/developer_guides/creating_adapter#the-region) is the
+  FASTA's.
+- A worker method gets the track's name only if it extends
+  [a renaming base](/docs/developer_guides/rpc_workers#renaming-regions).
+- Translate a name a feature brings back, such as a read's mate, before
+  comparing it with one from the view.
+  [REFNAME_NAMESPACES.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/REFNAME_NAMESPACES.md)
+  has the rule.
 
 ## Choosing an adapter
 
@@ -88,12 +90,10 @@ or a different alias adapter entirely:
 - [`refNameColumn`](/docs/config/refnamealiasadapter/#slot-refnamecolumn) -
   zero-based index of the column matching your FASTA. Above, that's the first
   column (`chr1`/`chr2`).
-- `refNameColumnHeaderName` (string) - alternative to `refNameColumn`. Selects
-  the primary column by its header name instead of by index, read from the
-  **last** `#`-prefixed line in the file (the one immediately above the data, so
-  a file with a comment block still resolves against the real header). The
-  adapter throws if the named column is not in that header. It only looks when a
-  `#` line exists: a file with no header row falls back to `refNameColumn`.
+- `refNameColumnHeaderName` (string) - selects that column by its header
+  instead. The header is the **last** line starting with `#`, just above the
+  data. A column the header does not have is an error, and a file with no `#`
+  line falls back to `refNameColumn`.
 
 ```tsv
 #name	alias1	alias2
@@ -134,12 +134,11 @@ assembly, or the `datasets` CLI.
 }
 ```
 
-Three column headers are required, matched by name rather than position:
-`GenBank seq accession`, `RefSeq seq accession` and `UCSC style name`. A fourth,
-`Sequence name`, is optional. The primary refName is taken from
-`UCSC style name`, falling back to `Sequence name` where that column exists and
-the UCSC one is blank; a row with neither is skipped. Whichever of the four
-columns a row does fill become aliases for it.
+- The file must have the columns `GenBank seq accession`, `RefSeq seq accession`
+  and `UCSC style name`, in any order. `Sequence name` is optional.
+- The primary name is the `UCSC style name`, or the `Sequence name` where that
+  is blank. A row with neither is skipped.
+- Each of the four columns a row fills becomes an alias.
 
 **Options:**
 
@@ -154,11 +153,10 @@ columns a row does fill become aliases for it.
 
 ## Troubleshooting
 
-Start by looking at what actually loaded: the reference sequence track's "About
-track" dialog has an "Assembly" section whose "Show ref name aliases" button
-lists every refName in the assembly beside the names resolving to it. A row with
-no aliases is an alias file that did not apply to that contig; a missing row is
-a contig the sequence adapter never had.
+Look at what loaded first. In the reference sequence track's "About track"
+dialog, the "Assembly" section has a **Show ref name aliases** button, which
+lists every sequence beside its aliases. A row with no aliases was not matched
+by the alias file, and a missing row is a sequence the FASTA does not have.
 
 - **Aliases don't resolve / tracks appear empty.** The primary refName must
   match your FASTA exactly. For `RefNameAliasAdapter`, confirm `refNameColumn`
@@ -179,6 +177,3 @@ a contig the sequence adapter never had.
   [](/docs/config/ncbisequencereportaliasadapter)
 - [](/docs/developer_guides/creating_adapter)
 - [](/docs/developer_guides/rpc_workers)
-- [REFNAME_NAMESPACES.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/REFNAME_NAMESPACES.md)
-  — why `refName` means two different things either side of the RPC boundary,
-  and the rule for when canonicalizing an answer is safe

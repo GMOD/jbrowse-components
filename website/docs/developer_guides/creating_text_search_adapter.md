@@ -4,14 +4,14 @@ description: Implement a custom backend for the search box
 guide_category: Plugins
 ---
 
-The search box queries one or more text search adapters and handles ranking and
-navigation itself. Extend `BaseAdapter`, implement `searchIndex()` returning
-`BaseResult[]`, give the config an `assemblyNames` slot, and register the type
-in your plugin.
+For a plugin author who wants the search box to look somewhere else, such as a
+gene API or a database. For your own tracks you need no plugin:
+`jbrowse text-index` [builds an index](/docs/config_guides/text_searching) that
+JBrowse reads.
 
-The built-ins are `TrixTextSearchAdapter` (pre-built trix indexes) and
-`JBrowse1TextSearchAdapter` (JBrowse 1 `names/` indexes). Add your own to search
-any data source: an API, a local file, a database.
+Extend `BaseAdapter`, implement `searchIndex()` returning `BaseResult[]`, give
+the config an `assemblyNames` slot, and register the type in your plugin. The
+search box ranks the results and navigates.
 
 ## The interface
 
@@ -50,16 +50,16 @@ export interface BaseTextSearchArgs {
 }
 ```
 
-`searchType` is advisory — nothing enforces it, so an adapter that ignores
-`'exact'` simply returns its prefix hits and the ranker floats the exact one.
+**Set `exact: true` on each result that matched the query exactly.** On Enter,
+the exact hits win if there are any, so a gene's full name does not also offer
+every longer name starting with it. One result navigates, and several open a
+picker.
 
-**Prefer tagging exactness over filtering on it.** Set `exact: true` on the
-results that matched precisely and one unrestricted search serves both "what
-matches?" and "what matches exactly?". Only the adapter can make that judgement
-— trix calls a hit exact when _any_ indexed attribute equals the query — so the
-adapter marks it on the result. Filtering on `searchType === 'exact'` works, and
-the built-ins also do it, but filtering in the search box costs two reads of one
-index.
+Only the adapter can tell what is exact, since a hit may have matched on an ID
+or a description that its label does not show.
+
+`searchType` is a hint. An adapter that ignores `'exact'` returns its prefix
+hits too, and the search box still puts the exact one first.
 
 ## Implementing the adapter
 
@@ -150,14 +150,12 @@ export default class JBrowse1TextSearchAdapter
 }
 ```
 
-`BaseAdapter` defines the three constructor arguments, so pass them straight to
-`super` even if you only use `config`. Backing the adapter with an API instead
-of a file changes only `searchIndex`'s body — `fetch` the endpoint you read out
-of the config and map each hit to a `BaseResult`.
+For an API, `searchIndex` is a `fetch` of the endpoint in your config, with each
+hit mapped to a `BaseResult`. You then need no constructor. If you write one,
+pass its arguments to `super`.
 
-A `searchIndex` that can be slow should honor `args.signal`: every keystroke
-supersedes the previous query, and `TextSearchManager` treats an abort as a
-normal outcome.
+Pass `args.signal` to the `fetch`. Every keystroke cancels the query before it,
+and the search box does not report a cancelled one as an error.
 
 ## BaseResult fields
 
@@ -175,13 +173,6 @@ normal outcome.
 | `exact` | `boolean` | this hit matched the query exactly, as the adapter judges it |
 
 <!-- END GENERATED SEARCH_RESULT_FIELDS -->
-
-On Enter, the exact hits win if there are any and everything that matched is the
-fallback; the winning set navigates when it holds one result and opens a picker
-otherwise. So `exact` keeps a precise name from offering everything it prefixes.
-The adapter sets `exact`, because the label and the display string are display
-text, and a hit that matched on an ID or a description has neither equal to the
-query.
 
 ## Configuration schema
 
@@ -250,9 +241,8 @@ export interface JBrowse1TextSearchAdapterConfig extends Instance<
 export default JBrowse1TextSearchAdapter
 ````
 
-`assemblyNames` is required; `TextSearchManager` uses it to pick which adapters
-to query for a given assembly. The manager caches an adapter by a hash of its
-config, as data adapters are, so an edited config loads a fresh one.
+`assemblyNames` is required, since the search box asks only the adapters that
+list the assembly on screen.
 
 The `#config` / `#slot` JSDoc tags generate the published config page for the
 adapter; they are optional.
@@ -289,8 +279,8 @@ export default class TrixPlugin extends Plugin {
 }
 ```
 
-`getAdapterClass` is a dynamic import so the adapter's code stays out of the
-bundle until something actually searches with it.
+`getAdapterClass` is a dynamic import, so the adapter's code loads on the first
+search.
 
 ## Config.json wiring
 

@@ -4,9 +4,9 @@ description: Add entirely new view panels such as DotplotView or CircularView
 guide_category: Plugins
 ---
 
-View types are top-level "panels" the session can contain alongside built-ins
-like `LinearGenomeView`, `DotplotView`, and `CircularView`. A view defines a
-state model and a React component; displaying genomic tracks is optional.
+For a plugin author who needs a panel of their own beside `LinearGenomeView`,
+`DotplotView` and `CircularView`. A view is a state model and a React component,
+and does not have to show tracks.
 
 ## When to add a custom view type
 
@@ -23,9 +23,9 @@ To render features differently inside the linear genome view, use
 
 ## Minimal walkthrough
 
-The [plugin templates](/docs/developer_guides/simple_plugin) scaffold the build
-setup to register a view via `pluginManager.addViewType(...)`. Every built-in
-view is registered the same way — this is the dotplot's, in full:
+The [plugin templates](/docs/developer_guides/simple_plugin) come with a small
+working view in `src/HelloView`. Built-in views register the same way. The
+dotplot's:
 
 <!-- include: plugins/dotplot-view/src/DotplotView/index.ts -->
 
@@ -62,64 +62,57 @@ export default function DotplotViewF(pluginManager: PluginManager) {
 
 - **`name`** — what a session snapshot and a URL spec store.
 - **`displayName`** — what the view launcher's dropdown shows.
-- **`stateModel`** — a [mobx-state-tree](https://mobx-state-tree.js.org/) model,
-  see [](/docs/developer_guides/mst_patterns). Pass a function returning a
-  promise for one, as the snippet does; a session fetches it when it first names
-  the type, rather than at install. That keeps the model out of the initial
-  bundle, and it is why `launchView`, not `addView`, opens the view.
-- **`ReactComponent`** — receives `{ model }` as a prop. Wrap it in `React.lazy`
-  as every built-in view does, so the view's whole component tree stays out of
-  the initial bundle until a session opens one.
+- **`stateModel`** — a [mobx-state-tree](/docs/developer_guides/mst_patterns)
+  model, or a function returning a promise for one, as here. With a function the
+  model loads when a session first opens the view.
+- **`ReactComponent`** — receives `{ model }` as a prop. Wrap it in
+  `React.lazy`, so it too loads when a session opens the view.
 
-`ViewType` takes three more options:
+The rest are optional:
+
+- **`launchKeys`** lists the settings a launch accepts that are not properties
+  of the model, such as the dotplot's `tracks`. Without it, JBrowse cannot warn
+  about a misspelled one.
 
 - **`extendedName`** names another view type whose displays yours should also
-  accept. Display types register against exactly one view type, so a subtype of
-  `LinearGenomeView` needs this to pick up the displays every track already has:
-  `addViewType` collects the displays matching your `name` _or_ your
-  `extendedName`.
+  accept. A view extending `LinearGenomeView` needs it, since each display
+  registers for one view type.
 - **`viewMetadata: { hiddenFromGUI: true }`** keeps the type out of the view
-  launcher's dropdown, for a view that only ever arrives from a spec, a
-  connection, or another view's action.
+  launcher's dropdown, for a view opened only by another view or a link.
 - **`keyboardShortcuts`** — `{ keys, description }` rows the Help widget lists
   under the view's `displayName`. Have your key handler read the same array, as
   `LinearGenomeView`'s `lgvKeyboardShortcuts` does, so the list matches what the
   keys do.
 
-The registry entry the snippet annotates against also types the call that opens
-the view. `await session.launchView('DotplotView', { ... })` checks the snapshot
-against your state model, so a misspelled key is a compile error at the call
-site rather than a key MST drops on attach; `addView`, `replaceView` and
-`addOrReplaceView` read the same type. `addView` is the synchronous one and
-throws for a lazily registered type, so it is only for a view whose `stateModel`
-is the model itself. A name the registry does not contain still takes anything,
-and a view keeps that until it augments
+## Opening the view
+
+Call `await session.launchView('DotplotView', { ... })`. `addView` is
+synchronous, and throws for a view whose `stateModel` is a function.
+
+To have TypeScript check the settings you pass, add your view to
 [`ViewTypeRegistry`](/docs/developer_guides/extension_points#typescript-types-for-extension-points).
+Without that it accepts any key, and a misspelled one is dropped with no error.
 
 ## Making the view launchable from a session spec
 
-With the view type registered, a session snapshot can _restore_ one. Opening one
-from a URL is separate: `loadSessionSpec` dispatches on the spec's `type` to a
-`LaunchView-<name>` extension point, and a view type with no registered point
-cannot be launched from a spec; the error names the view type.
+A saved session can restore your view as soon as it is registered. To open one
+from a [session spec](/docs/urlparams) in a URL, also register a
+`LaunchView-<name>` extension point. Without it, the spec fails with an error
+naming the view type.
 
-Register one to make yours launchable, exporting the args interface and
-augmenting `ExtensionPointRegistry` beside it. The spreadsheet view's launcher
-is the worked example, under
-[TypeScript types for extension points](/docs/developer_guides/extension_points#typescript-types-for-extension-points);
-[the LaunchView points](/docs/developer_guides/extension_points#launchview-points)
-covers what the launcher is handed and which spec keys never reach it.
+- [The LaunchView points](/docs/developer_guides/extension_points#launchview-points)
+  says what your launcher receives.
+- [The spreadsheet view's launcher](/docs/developer_guides/extension_points#typescript-types-for-extension-points)
+  is an example to copy, with its types.
 
 ## Telling the app when the view is ready
 
-The app's ready marker, which screenshots, the capture tools and an agent's
-`jb.waitReady` all wait on, reads two optional flags off every open view:
-`initialized === false` and `showLoading === true` both count as still loading.
-Neither is part of the base view model. A view whose content arrives
-asynchronously (a structure viewer, a remote layout) should expose `showLoading`
-as a getter that is true until the content has drawn; otherwise the app reports
-ready while the view is blank, and an agent driving it falls back to guessing
-sleeps.
+Screenshots, the capture tools and an agent's `jb.waitReady` wait until every
+open view is ready. If your view loads its content after opening, such as a
+structure viewer, add a `showLoading` getter that is true until the content has
+drawn. Otherwise the app reports ready while the view is blank.
+
+A view with `initialized === false` also counts as still loading.
 
 ## Reference implementations in this repo
 
