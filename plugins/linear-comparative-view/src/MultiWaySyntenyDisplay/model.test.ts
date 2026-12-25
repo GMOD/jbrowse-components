@@ -3019,6 +3019,31 @@ test('rows.labels names a lane in place of its assembly, by any spelling', () =>
   ).toMatchObject({ volvox_random: 'Random strain', volvox_ins: unlabelled })
 })
 
+test('a pan over the records held works out no lane gap again', () => {
+  const { display } = createDisplayWithSession({ geneTracks: [] })
+  const view = display.lgv
+  view.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
+  ])
+  view.zoomTo(10)
+  view.scrollTo(0)
+  view.settleCoarseBlocks()
+  display.setFeatures([mateRecord('r1', 'volvox_random')])
+  const worked = new Set<unknown>()
+  const windows = new Set<number>()
+  const dispose = autorun(() => {
+    windows.add(display.lgv.settledDynamicBlocks[0]!.start)
+    worked.add(display.laneIndels)
+  })
+  for (const px of [100, 200]) {
+    view.scrollTo(px)
+    view.settleCoarseBlocks()
+  }
+  dispose()
+  expect(windows.size).toBe(3)
+  expect(worked.size).toBe(1)
+})
+
 describe('one lane per copy', () => {
   // each anchor gene pairs with one gene on each of two contigs of one genome
   const setup = () => {

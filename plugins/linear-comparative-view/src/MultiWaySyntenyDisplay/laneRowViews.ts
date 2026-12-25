@@ -239,7 +239,7 @@ export function laneGroupListViews(
      * both its pieces arrive and not as the second scrolls in
      */
     get laneIndels() {
-      return laneIndelsOf(self.filedGroups.groups, self.assemblyGaps)
+      return laneIndelsOf(this.groups, self.assemblyGaps)
     },
     /**
      * #getter
