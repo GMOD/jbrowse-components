@@ -7,9 +7,9 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 /**
  * #stateModel HTTPBasicInternetAccount
  * Internet account that authenticates requests with an HTTP Basic
- * username/password the user enters through a dialog, optionally validated with
- * a HEAD request. See [TokenEntryInternetAccount](../tokenentryinternetaccount)
- * for the shared behavior.
+ * username/password the user enters through a dialog. See
+ * [TokenEntryInternetAccount](../tokenentryinternetaccount) for the shared
+ * behavior.
  */
 const stateModelFactory = (configSchema: HTTPBasicInternetAccountConfigModel) =>
   tokenEntryModelFactory(

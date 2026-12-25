@@ -7,8 +7,7 @@ import type { Instance } from '@jbrowse/mobx-state-tree'
 /**
  * #stateModel ExternalTokenInternetAccount
  * Internet account that authenticates requests with a user-supplied external
- * token, prompting for the token via a dialog and optionally validating it with
- * a HEAD request. See
+ * token, prompting for the token via a dialog. See
  * [TokenEntryInternetAccount](../tokenentryinternetaccount) for the shared
  * behavior.
  */
