@@ -14,7 +14,7 @@ be made from theirs, at least one of the three calls is wrong, or something
 unusual happened there. We mark those sites on one 1000 Genomes trio's
 chromosome 1, then check the reads.
 
-<Figure caption="The trio's calls around CFHR3 and CFHR1, over the child's and the father's reads. Pink cells break Mendel's rules, and the box marks a deletion the father and child share." src="/img/trio-merr.png"/>
+<Figure caption="The trio's calls around CFHR3 and CFHR1, over the child's and the father's reads. Pink cells break Mendel's rules, and the boxes mark a deletion the father and child share." src="/img/trio-merr.png"/>
 
 ## Prerequisites
 
@@ -103,7 +103,8 @@ The `+mendelian2` plugin tests each site and writes the answer into the VCF's
 INFO fields:
 
 ```bash
-# -p names the trio as child,father,mother sample IDs
+# -p names the trio as child,father,mother sample IDs. For a son, write 1X: before
+#   his ID, so chrX is tested as a single copy from the mother
 # -m a adds INFO/MERR, the number of trios with a Mendelian error at the site,
 #   beside MGOOD, MMISS and MNORULE (consistent, missing and rule-less trios)
 # --rules GRCh38 applies the X, Y, pseudoautosomal and chrM inheritance rules
@@ -174,8 +175,9 @@ text there with this, which gives sites with an error a second color:
 Type `chr1:196,720,000-196,890,000` in the location box to go to _CFHR3_ and
 _CFHR1_, where both kinds of error show.
 
-- **Filter:** the display's `filter` entry `{ "field": "INFO.MERR", "gte": 1 }`
-  keeps only the sites with an error.
+- **Filter:** to keep only the sites with an error, add
+  `"filter": [{ "field": "INFO.MERR", "gte": 1 }]` beside `encoding` in the same
+  text.
 - **Click:** a cell's feature details list MERR and each sample's genotype.
 
 The reads show which call is wrong. This track is a slice of the child's 30x
@@ -333,6 +335,9 @@ Any bgzipped and indexed trio VCF takes these steps, with your own sample IDs
 and pedigree file:
 
 - The Mendelian check takes phased or unphased genotypes.
+- `--rules GRCh38` holds the rules for human sex chromosomes and mitochondria.
+  For another species, pass your own with `--rules-file`. Running the command
+  with `--rules 'list?'` prints the human ones, which show the format.
 - The per-haplotype rows and hap-ibd need phased genotypes.
 - Low-coverage calls miss heterozygous sites, as in the mother here, so expect
   fewer errors of that kind in a 30x callset.

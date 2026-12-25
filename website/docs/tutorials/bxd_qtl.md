@@ -14,7 +14,7 @@ strains with one parent's block differ from the rest. We follow a coat-color
 scan to its peak on chr4, at _Tyrp1_, and see which strains have which parent's
 copy.
 
-<Figure caption="The coat-color scan over chr4, above one row per strain, B6 blocks in blue and D2 blocks in red. Rows are grouped by coat color." src="/img/qtl/bxd_tyrp1_locus.png" />
+<Figure caption="The coat-color scan over chr4, above one row per strain, B6 blocks in blue, D2 in red and heterozygous in grey. Rows are grouped by coat color." src="/img/qtl/bxd_tyrp1_locus.png" />
 
 ## Prerequisites
 
@@ -180,6 +180,9 @@ and its LOD score (log odds of linkage):
 #chrom  start     end       name        score strand lod
 chr4    81304223  81304224  rs3708061   .     .      48.1126
 ```
+
+For your own scan, write the same table with its `#` header, sort it with
+`jbrowse sort-bed`, then run `bgzip` and `tabix -p bed` on it.
 
 A `GWASTrack` plots one column of that file
 ([GWAS track guide](/docs/config_guides/gwas_track)):

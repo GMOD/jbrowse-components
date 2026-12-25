@@ -85,9 +85,9 @@ decay and leave a shortened protein. Zoom out to the last coding exon,
 `chr13:32,398,090-32,398,790`, and turn on two more tracks:
 
 - **NMD Escape - MANE** covers the whole exon, so both variants are predicted to
-  leave a shortened protein: 3,307 or 3,325 of _BRCA2_'s 3,418 amino acids
-- **UniProt - Interest** marks TR2, a region that binds RAD51, the enzyme
-  _BRCA2_ brings to broken DNA. Both stop codons are inside it
+  leave a shortened protein: 3,307 or 3,325 of BRCA2's 3,418 amino acids
+- **UniProt - Interest** marks TR2, a region that binds RAD51, the enzyme BRCA2
+  brings to broken DNA. Both stop codons are inside it
 
 Neither track separates the two variants. Nor does LOFTEE, gnomAD's
 loss-of-function predictor, which marks both low-confidence because they

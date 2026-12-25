@@ -44,7 +44,7 @@ counts:
 | What it is                                                  | File                                                                                                                                  |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Umap k100 multi-read mappability                            | [k100.Umap.MultiTrackMappability.bw](https://hgdownload.soe.ucsc.edu/gbdb/hg38/hoffmanMappability/k100.Umap.MultiTrackMappability.bw) |
-| GnomAD v3 mean genome coverage                              | [gnomad.coverage.mean.bw](https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw)                |
+| gnomAD v3 mean genome coverage                              | [gnomad.coverage.mean.bw](https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw)                |
 | GIAB's low-mappability and segmental-duplication regions    | [alllowmapandsegdupregions.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/GIAB/alllowmapandsegdupregions.bb)               |
 | ENCODE's blacklist                                          | [encBlacklist.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/encBlacklist.bb)                                              |
 | The GRC's exclusion list                                    | [grcExclusions.bb](https://hgdownload.soe.ucsc.edu/gbdb/hg38/problematic/grcExclusions.bb)                                            |
@@ -82,7 +82,8 @@ one row of a larger track:
 
 - **Multi-read mappability - Umap M100**, the fraction of overlapping 100-mers
   at each position that are unique in the reference. It is blank where none are.
-- **Long-read SVs - 1KG Vienna ONT SVs**, a long-read callset
+- **Long-read SVs - 1KG Vienna ONT SVs**, a long-read callset, which has almost
+  no calls in the duplicated block
 
 The Umap config draws the lowest score in each bin on a 0 to 1 axis. To set that
 on a track you already have:
