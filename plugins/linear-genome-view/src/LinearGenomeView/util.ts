@@ -9,7 +9,7 @@ import {
   parseLocString,
   splitLocStrings,
 } from '@jbrowse/core/util'
-import { bpOffsetInRegion } from '@jbrowse/core/util/Base1DUtils'
+import { bpOffsetInRegion, offsetBpToPx } from '@jbrowse/core/util/Base1DUtils'
 import { chooseGridPitch } from '@jbrowse/core/util/chooseGridPitch'
 import { tickLabelsWorthDrawing } from '@jbrowse/core/util/tickLabels'
 
@@ -31,11 +31,15 @@ export function sequenceBp(blocks: BlockSet, bpPerPx: number) {
 }
 
 interface CenterKeepingView {
+  minimumBlockWidth: number
   width: number
+  bpPerPx: number
+  offsetPx: number
   displayedRegions: Region[]
   pxToBp: (px: number) => PxToBpResult
   setDisplayedRegions: (regions: Region[]) => void
-  centerAt: (coord: number, refName: string, index?: number) => void
+  scrollTo: (offsetPx: number) => void
+  settleCoarseBlocks: () => void
 }
 
 export function fitAllRegionsWindow(
@@ -388,13 +392,20 @@ export function setDisplayedRegionsKeepingCenter(
   model: CenterKeepingView,
   { regions, newIndexOf }: RegionEdit,
 ) {
-  const center = model.displayedRegions.length
-    ? model.pxToBp(model.width / 2)
-    : undefined
+  const { displayedRegions, width } = model
+  const center = displayedRegions.length ? model.pxToBp(width / 2) : undefined
+  const before = center ? displayedRegions[center.index] : undefined
   model.setDisplayedRegions(regions)
   const index = center ? newIndexOf(center.index) : -1
-  if (center && index !== -1) {
-    model.centerAt(center.coord0, center.refName, index)
+  const after = regions[index]
+  if (center && before && after) {
+    // the fraction of a base too, which is many pixels at a base-level zoom
+    const coord = before.reversed
+      ? before.end - center.offset
+      : before.start + center.offset
+    const offset = bpOffsetInRegion(after, coord)
+    model.scrollTo(offsetBpToPx(model, index, offset) - width / 2)
+    model.settleCoarseBlocks()
   }
 }
 

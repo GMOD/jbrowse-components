@@ -4518,6 +4518,23 @@ describe('shortening the region list keeps the viewport', () => {
     expect(Math.abs(after.coord0 - 5000)).toBeLessThanOrEqual(model.bpPerPx)
   })
 
+  test.each([false, true])(
+    'at a base-level zoom nothing moves, reversed: %s',
+    reversed => {
+      const model = makeView()
+      model.setDisplayedRegions([{ ...ctgB, reversed }])
+      model.zoomTo(0.05)
+      model.scrollTo(400_007)
+      const { windowStartBp } = model
+      const [shown] = model.displayedRegions
+      setDisplayedRegionsKeepingCenter(model, {
+        regions: [shown!, { ...ctgB, refName: 'ctgC' }],
+        newIndexOf: i => i,
+      })
+      expect(model.windowStartBp).toBeCloseTo(windowStartBp)
+    },
+  )
+
   test('reversing the region in view keeps its centred base', () => {
     const model = makeView()
     const before = model.pxToBp(model.width / 2)
