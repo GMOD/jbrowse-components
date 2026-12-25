@@ -66,39 +66,61 @@ export default function View() {
 
 ### Several views, or a synteny view
 
-`<JBrowse>` takes `assemblies` and a list of `views`, each with its `type`:
+`<JBrowse>` takes `assemblies` and a list of `views`, each with its `type`. This
+one opens a synteny view above a dotplot
+([live](https://jbrowse.org/storybook/app/linear-synteny/)):
+
+<!-- include: products/jbrowse-react-app/examples-site/src/examples/LinearSynteny.tsx -->
 
 ```tsx
-import '@jbrowse/react-app2/styles.css'
-
 import { JBrowse } from '@jbrowse/react-app2'
 
-export default function Synteny() {
+const base = 'https://jbrowse.org/code/jb2/main/test_data/volvox'
+
+const assemblies = [
+  { name: 'volvox', uri: 'https://jbrowse.org/genomes/volvox/volvox.2bit' },
+  { name: 'volvox_del', uri: `${base}/volvox_del.fa` },
+]
+
+const tracks = [
+  {
+    type: 'SyntenyTrack',
+    trackId: 'volvox_del.paf',
+    assemblyNames: ['volvox', 'volvox_del'],
+    adapter: {
+      type: 'PAFAdapter',
+      uri: `${base}/volvox_del.paf`,
+      targetAssembly: 'volvox',
+      queryAssembly: 'volvox_del',
+    },
+  },
+]
+
+export default function LinearSynteny() {
   return (
-    <div
-      style={
-        { height: 600, '--jbrowse-app-height': '100%' } as React.CSSProperties
-      }
-    >
-      <JBrowse
-        assemblies={[/* the grape and peach genomes */]}
-        tracks={[/* a synteny track, grape_peach, over both */]}
-        menuBar={{ show: false }}
-        views={[
-          {
-            type: 'LinearSyntenyView',
-            views: [{ assembly: 'grape' }, { assembly: 'peach' }],
-            tracks: ['grape_peach'],
-          },
-        ]}
-      />
-    </div>
+    <JBrowse
+      assemblies={assemblies}
+      tracks={tracks}
+      views={[
+        {
+          type: 'LinearSyntenyView',
+          views: [{ assembly: 'volvox' }, { assembly: 'volvox_del' }],
+          tracks: ['volvox_del.paf'],
+        },
+        {
+          type: 'DotplotView',
+          views: [{ assembly: 'volvox' }, { assembly: 'volvox_del' }],
+          tracks: ['volvox_del.paf'],
+        },
+      ]}
+    />
   )
 }
 ```
 
-- **`--jbrowse-app-height`** is the app's height, as any CSS height. Without it
-  the app is as tall as the window.
+- **`--jbrowse-app-height`**, a CSS variable on an element around the app, is
+  the app's height. Without it the app is as tall as the window
+  ([example](https://jbrowse.org/storybook/app/fit-to-container/)).
 - **`menuBar={{ show: false }}`** leaves out the bar across the top: the menus,
   the session name and your `headerButtons`. Each view keeps its own menu.
 - For one linear or circular view, use that package, which has no such bar.
