@@ -21,7 +21,7 @@ corner, sets how many transcripts of each gene to draw:
 - **All transcripts** draws every one, and scrolls when they do not fit.
 - **Representative transcript** draws one per gene.
 
-<Figure caption="TP53 on hg38, with the menu of the chip open." src="/img/genomes_basics/isoform_control.png" />
+<Figure caption="TP53 searched for on hg38 (top), and the two controls over its transcripts, labeled (bottom)." src="/img/genomes_basics/search_tp53.png" />
 
 Click **+N more** beside a gene's name to see all of that gene, and **show
 fewer** to go back. The chip names the rule in use, such as `Isoforms trimmed`
