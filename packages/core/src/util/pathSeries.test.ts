@@ -125,6 +125,9 @@ test('a window breaks a line past the bases its frame spans, and a written gapBp
     gapBp: 500,
     frameBp: 20,
   })
+  // from the row to the far end of a frame that leaves it out
+  expect(run({}, movingAverage([-3, -2])).frameBp).toBe(30)
+  expect(run({}, movingAverage([2, 3])).frameBp).toBe(30)
   expect(run({}, movingAverage([null, 0]))).toEqual({})
   expect(run({}, [])).toEqual({})
 })

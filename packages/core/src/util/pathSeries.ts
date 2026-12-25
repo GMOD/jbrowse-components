@@ -60,26 +60,27 @@ function seriesOf(
   return { series, count }
 }
 
-// The bases a window's frame spans at the median row: each row's frame runs
-// from the start `before` rows back to the start `after` rows on, cut at its
-// series' ends, as the window step cut it.
+// The bases a window's frame reaches over from its row at the median row, the
+// row counted where the frame leaves it out: each frame runs from the start
+// `before` rows back to the start `after` rows on, cut at its series' ends, as
+// the window step cut it.
 function frameSpanBp(
   starts: Float64Array,
   order: Uint32Array,
   first: Uint32Array,
   [before, after]: [number, number],
 ) {
+  const back = Math.min(before, 0)
+  const on = Math.max(after, 0)
   const spans = new Float64Array(order.length)
   let n = 0
   for (let s = 0; s + 1 < first.length; s++) {
     const lo = first[s]!
     const m = first[s + 1]! - lo
     for (let j = 0; j < m; j++) {
-      const a = Math.max(0, j + before)
-      const b = Math.min(m - 1, j + after)
-      if (a <= b) {
-        spans[n++] = starts[order[lo + b]!]! - starts[order[lo + a]!]!
-      }
+      const a = Math.max(0, j + back)
+      const b = Math.min(m - 1, j + on)
+      spans[n++] = starts[order[lo + b]!]! - starts[order[lo + a]!]!
     }
   }
   return n === 0 ? undefined : spans.subarray(0, n).sort()[n >> 1]
