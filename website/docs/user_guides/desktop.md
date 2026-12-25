@@ -100,6 +100,10 @@ lists every autosave. The **File → Session** menu keeps a session under a name
 
 If a session could not be saved, Desktop asks before it closes.
 
+A session keeps the addresses of the files it reads, not the files. If a site
+closes and its files move, Desktop finds the new addresses in a list on
+jbrowse.org, which it reads each time it starts.
+
 To start a new session from a saved one again and again, choose **Add to
 quickstart list** in its menu under **Recently opened sessions**. The
 **Quickstart list** then appears on the left.

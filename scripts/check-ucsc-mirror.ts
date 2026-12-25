@@ -14,7 +14,9 @@
 // another site, and a copy UCSC still refreshes.
 //
 // If the bucket is gone, put the hgdownload urls back in the files that name it.
-// The paths match, bar hs1.chrom.sizes, which has no .txt there.
+// The paths match, bar hs1.chrom.sizes, which has no .txt there. Then list the
+// bucket in demos/moved-files.json, which is how a saved Desktop session follows
+// (agent-docs/reference/HOSTING.md).
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

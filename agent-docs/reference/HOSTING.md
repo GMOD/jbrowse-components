@@ -143,6 +143,25 @@ the key existed repointed a working track at an empty object. Require a nonzero
   track 404s draws tan boxes and reads as a rendering change. `curl -I` the URIs
   and list the hub directory for a renamed sibling.
 
+## A saved Desktop session follows a moved file only if it is listed
+
+A Desktop session keeps its own copy of every address, so correcting a config
+does not reach it. `demos/moved-files.json` does: each v5 install reads it at
+launch and opens sessions through it (ADR-308,
+`products/jbrowse-desktop/src/components/StartScreen/movedFiles.ts`).
+
+- **When a host closes or a file we name moves**, add
+  `{ "from": "<old>", "to": "<new>" }`, commit, and run
+  `scripts/deploy-demo.sh moved-files.json`. `from` is the start of an address: a
+  whole host or folder ends in `/`, and the longest match wins, so one file can
+  differ from its host.
+- **Keep every entry.** A session last opened years ago still names the old
+  address. When a file moves again, point its old entry at the newest address,
+  since each address is moved once.
+- **List a host only once it is dead for everyone.** The new address must hold
+  everything the old one did: UCSC's bucket lacks files hgdownload has.
+- **Never change the url or the shape**: v5.0.0 reads them for good.
+
 ## Demo data
 
 Each demo's `README.txt` or build script holds provenance. What those do not say:

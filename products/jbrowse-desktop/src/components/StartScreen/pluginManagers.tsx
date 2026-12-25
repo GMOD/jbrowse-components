@@ -25,6 +25,7 @@ import {
   withGlobalPlugins,
 } from './globalPlugins.ts'
 import { launchFromLink, launchFromPlan } from './launchFromLink.ts'
+import { followMovedFiles, getMovedFiles } from './movedFiles.ts'
 import { resolveSessionName } from './sessionName.ts'
 
 import type { LaunchPlanJson } from '../../../electron/ipc/channelTypes.ts'
@@ -164,6 +165,8 @@ let cached:
   | undefined
 
 export function createStartScreenPluginManager() {
+  // read while the user picks a session, so opening one seldom waits for it
+  void getMovedFiles()
   const generation = globalPluginsGeneration()
   if (cached?.generation !== generation) {
     cached = {
@@ -257,12 +260,15 @@ export async function createPluginManager(
   configSnapshot: JBrowseConfigInput,
   initialTimestamp = Date.now(),
 ) {
+  // Ahead of withGlobalPlugins, whose crash marker would blame a plugin for a
+  // quit while this waits on the network
+  const snapshot = followMovedFiles(configSnapshot, await getMovedFiles())
   // Global plugins load in every session, so they join the config's own list
   // before the loader runs. The config's entry wins a name/url collision (it is
   // version-pinned to what this session was built against), which is what
   // dedupePlugins keeping the first occurrence means here.
   return withGlobalPlugins(({ plugins, readError }) =>
-    buildSession(configSnapshot, plugins, readError, initialTimestamp),
+    buildSession(snapshot, plugins, readError, initialTimestamp),
   )
 }
 
