@@ -884,7 +884,8 @@ export type LaneSelectionActionsHost = ConfigSlotSelf &
   Pick<LaneRowInputs, 'laneKey' | 'laneChoice' | 'hiddenLaneNames'> &
   Pick<LaneDomain, 'configuredLanes'> &
   LaneSelection &
-  Pick<LaneRowAssemblies, 'rowAssemblies' | 'lanesPastCapacity'> & {
+  Pick<LaneRowAssemblies, 'rowAssemblies' | 'lanesPastCapacity'> &
+  Pick<ReturnType<typeof laneCapacityViews>, 'defaultLaneCount'> & {
     laneUniverse: LaneChoice[]
     setSelectedLanes: (names: readonly string[] | undefined) => void
   }
@@ -902,9 +903,14 @@ export function laneSelectionActions(self: LaneSelectionActionsHost) {
               .map(lane => lane.name),
             inForce: self.laneSelection,
             configured: self.configuredLanes,
-            ...(self.lanesPastCapacity > 0
-              ? { capped: self.rowAssemblies }
-              : {}),
+            capped:
+              self.laneChoice.length > 0
+                ? self.defaultLaneCount(names.length) < names.length
+                  ? []
+                  : undefined
+                : self.lanesPastCapacity > 0
+                  ? self.rowAssemblies
+                  : undefined,
           },
           self.laneKey,
         ),

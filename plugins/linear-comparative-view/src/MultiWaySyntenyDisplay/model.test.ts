@@ -4213,6 +4213,15 @@ describe('a track of more lanes than fit, with no lanes kept', () => {
     expect(display.rowAssemblies).toEqual(mates)
   })
 
+  test('ticking every lane after choosing a few keeps them all', () => {
+    const { display } = stage()
+    display.setSelectedLanes(mates.slice(0, 3))
+    expect(display.lanesPastCapacity).toBe(0)
+    display.chooseLanes(display.laneUniverse.map(lane => lane.name))
+    expect(display.rowAssemblies).toEqual(mates)
+    expect(display.laneChoice).toEqual(mates)
+  })
+
   test('the reset returns to the lanes that fit', () => {
     const { display } = stage()
     expect(laneResetLabel(display)).toBe(
@@ -4255,6 +4264,50 @@ describe('a capped track of piece lanes', () => {
     expect(display.rowAssemblies).not.toContain(first)
   })
 })
+
+test.each([
+  ['at first', undefined],
+  ['after a choice of a few', 3],
+])(
+  'ticking every piece of the six haplotypes a track lists draws them all, %s',
+  (_when, few) => {
+    const haplotypes = Array.from({ length: 6 }, (_, i) => `hap${i}`)
+    const { display } = createDisplayWithSession({
+      syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+      trackAssemblyNames: ['volvox', ...haplotypes],
+      geneTracks: [],
+      laneField: 'piece',
+    })
+    display.setFeatures(
+      haplotypes.flatMap(hap =>
+        [0, 50_000, 90_000].map(
+          (start, i) =>
+            new SimpleFeature({
+              uniqueId: `${hap}-${start}`,
+              refName: 'ctgA',
+              start: 100 * i,
+              end: 100 * i + 90,
+              strand: 1,
+              mate: {
+                assemblyName: hap,
+                refName: 'c1',
+                start,
+                end: start + 90,
+              },
+            }),
+        ),
+      ),
+    )
+    const lanes = display.laneUniverse.map(lane => lane.name)
+    expect(lanes).toHaveLength(18)
+    expect(display.rowAssemblies.length).toBeLessThan(18)
+    if (few !== undefined) {
+      display.setSelectedLanes(lanes.slice(0, few))
+    }
+    display.chooseLanes(lanes)
+    expect(display.rowAssemblies).toHaveLength(18)
+  },
+)
 
 test.each(['assembly', 'refName', 'piece'] as const)(
   'Order lanes by structure names the drawn genomes of %s lanes, nearest the anchor first',
