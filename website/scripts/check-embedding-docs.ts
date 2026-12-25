@@ -22,6 +22,7 @@ const OTHER_R_FUNCTIONS = new Set([
   'install_github',
   'library',
   'list',
+  'pak',
   'paste0',
 ])
 

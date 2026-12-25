@@ -1,6 +1,6 @@
 ---
 name: gene-search-offers-similar-names-for-a-typo
-description: A mistyped gene name (`brac1`) finds nothing. Trix can answer most typos with two or three more reads; a names file loaded whole answers all of them and takes the network out of typing. The call is whether typos are worth either. Holds why a new index format was declined. Read before proposing one.
+description: A mistyped gene name (`brac1`) finds nothing. Trix can answer most typos with two or three more reads, a names file loaded whole answers all; the call is whether typos are worth either. Holds why a new index format was declined.
 ---
 
 # Gene search offers similar names for a typo

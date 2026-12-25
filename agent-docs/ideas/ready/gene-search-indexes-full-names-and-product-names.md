@@ -1,6 +1,6 @@
 ---
 name: gene-search-indexes-full-names-and-product-names
-description: Gene search misses "dystrophin", "beta-galactosidase" and `nkx25` because `jbrowse text-index` skips a gene's description, its CDS's product and its name without punctuation. All three fit in trix; on 70 human queries the wanted gene is first for 58, up from 46. Read before changing what the indexer writes.
+description: Gene search misses "dystrophin", "beta-galactosidase" and `nkx25` because `jbrowse text-index` skips a gene's description, its CDS's product and its name without punctuation. On 70 human queries adding them puts the wanted gene first for 58, up from 46.
 ---
 
 # Gene search indexes full names and product names
