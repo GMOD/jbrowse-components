@@ -5,14 +5,15 @@ description:
 guide_category: Plugins
 ---
 
-Extend `BaseFeatureDataAdapter`, implement `getRefNames()` and `getFeatures()`
-(an rxjs stream of `SimpleFeature`s), and register the type in your plugin.
+For a plugin author with a file format or an API that JBrowse does not read. An
+adapter fetches and parses the data and returns features, and the displays
+JBrowse already has draw them. Check [](/docs/config_guides/file_types) first,
+which lists every format JBrowse reads.
 
-An adapter is a class that fetches and parses your data and returns it in a
-format JBrowse understands. To display data from a new source with JBrowse's
-existing gene displays, write a custom adapter. For custom rendering, you'll
-also need a [custom display](/docs/developer_guides/creating_display), which
-owns the drawing, state, and menus.
+The common case takes three things: extend `BaseFeatureDataAdapter`, implement
+`getRefNames()` and `getFeatures()`, and register the type in your plugin. To
+draw the features differently, add
+[a custom display](/docs/developer_guides/creating_display).
 
 ## Adapter types
 
@@ -32,28 +33,71 @@ owns the drawing, state, and menus.
 
 Two have a separate guide: [](/docs/developer_guides/refname_aliasing) and
 [](/docs/developer_guides/creating_text_search_adapter).
-[](/docs/config_guides/file_types) maps every format JBrowse already reads to
-the adapter that reads it, which is the place to check before writing one.
 
 ## What a feature adapter implements
 
-Extend `BaseFeatureDataAdapter` and supply two methods:
+- **`getRefNames`** returns the chromosome names in the file, so JBrowse can
+  match `1` in the file to `chr1` in the assembly. See
+  [reference renaming](/docs/config_guides/assemblies/#configuring-reference-name-aliasing).
+- **`getFeatures`** returns an rxjs stream of the features overlapping a region.
+  Positions are 0-based and half-open.
 
-- **`getRefNames`** — the refNames in the file, used for refName renaming.
-- **`getFeatures`** — an rxjs observable stream of the features overlapping a
-  region, positions 0-based half-open.
+Read a config slot with `this.getConf('slotName')`, which is typed when you
+extend `BaseFeatureDataAdapter<MyAdapterConfig>` with the type from your
+[config schema](/docs/developer_guides/configuration_schema). You need no
+constructor unless the adapter sets up more state.
 
-The base class already holds the config, `getSubAdapter` and the plugin manager
-and exposes `this.getConf('slotName')`, so no constructor is needed unless the
-adapter sets up extra state. Type it on your config schema
-(`BaseFeatureDataAdapter<MyAdapterConfig>`, where `MyAdapterConfig` comes from
-your [config schema](/docs/developer_guides/configuration_schema)) so those
-`getConf` reads are typed.
+## A minimal adapter over an API
 
-## Example feature adapter
+```ts
+import { BaseFeatureDataAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
+import { SimpleFeature } from '@jbrowse/core/util'
+import { ObservableCreate } from '@jbrowse/core/util/rxjs'
 
-`Gff3Adapter` in full. It parses the whole file up front, so `getFeatures` is a
-lookup:
+import type { MyApiAdapterConfig } from './configSchema.ts'
+import type { BaseOptions } from '@jbrowse/core/data_adapters/BaseAdapter'
+import type { Feature } from '@jbrowse/core/util'
+import type { NoAssemblyRegion } from '@jbrowse/core/util/types'
+
+interface Hit {
+  id: string
+  start: number
+  end: number
+  name: string
+}
+
+export default class MyApiAdapter extends BaseFeatureDataAdapter<MyApiAdapterConfig> {
+  // the names the API uses; an empty list sends the assembly's own names
+  async getRefNames() {
+    return []
+  }
+
+  getFeatures(query: NoAssemblyRegion, opts: BaseOptions = {}) {
+    return ObservableCreate<Feature>(async observer => {
+      const { refName, start, end } = query
+      const url = `${this.getConf('endpoint')}?chr=${refName}&start=${start}&end=${end}`
+      const response = await fetch(url, { signal: opts.signal })
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} fetching ${url}`)
+      }
+      const hits: Hit[] = await response.json()
+      for (const { id, ...rest } of hits) {
+        observer.next(new SimpleFeature({ uniqueId: id, refName, ...rest }))
+      }
+      observer.complete()
+    }, opts.signal)
+  }
+}
+```
+
+- `uniqueId` has to be unique within the adapter and the same on every fetch.
+- Call `observer.complete()`, or the track never finishes loading.
+- Throw on failure. `ObservableCreate` passes the error on, and the track shows
+  it.
+
+## An adapter that loads a whole file
+
+`Gff3Adapter` in full. It parses the file once, so `getFeatures` is a lookup:
 
 <!-- include: plugins/gff3/src/Gff3Adapter/Gff3Adapter.ts -->
 
@@ -160,43 +204,15 @@ export default class Gff3Adapter extends BaseFeatureDataAdapter<Gff3AdapterConfi
 }
 ```
 
-- `cachedSetup` memoizes the parse for every method that awaits it, and clears
-  the memo on rejection so a failed load retries. Range-streaming adapters (BAM,
-  tabix) skip it and read the index per query.
-- Prefix `uniqueId` with `this.id`: two tracks over one file must not collide.
-
-For an API instead of a file, only the callback body changes: `fetch` with
-`opts?.signal`, then `observer.next(new SimpleFeature(...))` per hit.
-
-To wrap another adapter, resolve it lazily with `this.getSubAdapter` — it is
-`async`, so it cannot be called from a constructor. For the reference sequence
-specifically, don't ask the config for it: declare `READS_REFERENCE` in the
-adapter's `adapterCapabilities`, and JBrowse builds each instance with the
-sequence adapter config of the assembly it is displayed against, one instance
-per genome, in `sequenceAdapterConfig`. `getSequenceSubAdapter` reads that,
-falling back to a configured slot only when one is set. A track then needs no
-`sequenceAdapter` setting:
-
-<!-- include: plugins/gccontent/src/GCContentAdapter/GCContentAdapter.ts#subAdapter -->
-
-```ts
-public async configure() {
-  // the assembly's sequence, unless the config names another one
-  return getSequenceSubAdapter(this, this.getConf('sequenceAdapter'))
-}
-```
-
-Resolve it in one `configure()` the other methods await. Use `getSubAdapter`
-directly for a subadapter that is genuinely part of the track's own
-configuration. The method is optional on the base class, so it needs the `?.`
-and a check. `dataAdapter` comes back as the base union, so cast it.
+`cachedSetup` keeps the parse for every method that awaits it, and forgets a
+failed one so the next call retries. An adapter that reads by range, such as BAM
+or tabix, reads the index per query instead.
 
 Larger example:
 [`MCScanAnchorsAdapter`](https://github.com/GMOD/jbrowse-components/blob/main/plugins/comparative-adapters/src/MCScanAnchorsAdapter/MCScanAnchorsAdapter.ts).
 
 ## Registering the adapter type
 
-The class is half of it; a plugin's `install()` registers the type.
 `BedGraphAdapter`'s registration is the whole file:
 
 <!-- include: plugins/bed/src/BedGraphAdapter/index.ts -->
@@ -223,45 +239,55 @@ export default function BedGraphAdapterF(pluginManager: PluginManager) {
 }
 ```
 
-`getAdapterClass` returns a promise, so the adapter's parsing code stays out of
-the startup bundle until a track using it opens. (An eager `AdapterClass` is
-still accepted for older plugins; prefer the lazy form.)
+`getAdapterClass` returns a promise, so the parsing code loads when a track
+first uses it.
 
 The rest are optional:
 
-- **`adapterMetadata`** is how the adapter presents itself in the "Add track"
-  form: `category` groups it in the dropdown, `description` is the sentence
-  under it, `hiddenFromGUI` keeps it out entirely (right for an adapter only
-  ever nested inside another), and `alsoReads` is a `RegExp` of file names it
-  can read but the extension guess does not hand it. `alsoReads` is a form hint
-  only — it does not enter `Core-guessAdapterForLocation`, so nothing changes
-  about what a file resolves to headlessly or from the CLI. `indexSuffixes`
-  lists the suffixes of index files the adapter reads beside its data file
-  (`['.idx']` for a `<file>.idx`), so a selection of files pairs the two.
-- **`adapterCapabilities`** is a string list other code tests for, e.g.
-  `'exportData'` (the VCF adapters) or `'hasResolution'` (bigWig).
-- **`locationKey`** names the config slot holding the primary file location, so
-  import forms can pull the file back out of an existing track's config.
-- **`normalizeSnapshot`** expands a shorthand config — `{ type, uri }` — to the
-  location slots the schema declares. This defaults to the config schema's own
-  [`preProcessSnapshot`](/docs/developer_guides/configuration_schema#defining-a-schema),
-  so declaring the shorthand there is enough and the two cannot come apart. Pass
-  one here only to normalize differently before MST builds the config than
-  during it, which nothing in tree needs.
+- **`adapterMetadata`** controls the "Add track" form:
+  - `category` groups the adapter in the dropdown, and `description` is the
+    sentence under it.
+  - `hiddenFromGUI` leaves it out, for an adapter only used inside another.
+  - `alsoReads` is a `RegExp` of file names the form offers this adapter for,
+    beside the one the extension picked. To have your adapter picked, use
+    [`Core-guessAdapterForLocation`](/docs/developer_guides/extension_points#core-guessadapterforlocation).
+  - `indexSuffixes` lists index files read beside the data file (`['.idx']` for
+    `<file>.idx`), so a selection of files pairs the two.
+- **`adapterCapabilities`** is a list of strings other code tests for, such as
+  `'exportData'` (the VCF adapters) or `'hasResolution'` (BigWig).
+- **`locationKey`** names the config slot holding the main file, so an import
+  form can read it from a track's config.
+
+To accept the short `{ type, uri }` config, declare a
+[`preProcessSnapshot`](/docs/developer_guides/configuration_schema#defining-a-schema)
+on the config schema. `normalizeSnapshot` here defaults to it.
+
+## Reading another adapter
+
+An adapter that wraps another gets it with `this.getSubAdapter`. That is
+`async`, so call it from a method the others await, not from the constructor. It
+is optional on the base class and returns the base type, so check the result and
+cast `dataAdapter`.
+
+For the reference sequence, list `READS_REFERENCE` (from
+`@jbrowse/core/data_adapters/dataAdapterCache`) in `adapterCapabilities`, and
+JBrowse hands the adapter the sequence of the assembly its track is shown on.
+`getSequenceSubAdapter` reads it, so a track needs no `sequenceAdapter` setting:
+
+<!-- include: plugins/gccontent/src/GCContentAdapter/GCContentAdapter.ts#subAdapter -->
+
+```ts
+public async configure() {
+  // the assembly's sequence, unless the config names another one
+  return getSequenceSubAdapter(this, this.getConf('sequenceAdapter'))
+}
+```
 
 ## Feature adapter API
 
-### getRefNames
+### The region
 
-Returns the refNames in the file. Used for "refname renaming", optional but
-useful when files use different conventions (e.g. chr1 vs 1). See
-[reference renaming](/docs/config_guides/assemblies/#configuring-reference-name-aliasing).
-
-### getFeatures
-
-`getFeatures(region, options)`
-
-`Region` is a snapshot of this MST model:
+`getFeatures(region, options)` takes a snapshot of this model:
 
 <!-- include: packages/core/src/util/types/mst.ts#regionModel -->
 
@@ -288,23 +314,18 @@ export const Region = types.compose(
 )
 ```
 
-`refName`/`start`/`end` specify the genomic range, half-open and 0-based.
-`assemblyName` is used when your adapter handles multiple assemblies (e.g.
-synteny or a multi-assembly REST API).
+`assemblyName` matters to an adapter over several assemblies, such as synteny.
 
-`originalRefName` is **not** on `Region`. Refname renaming adds it to the object
-it passes you — as the sequence adapter's (FASTA) name for the refname you were
-queried with, so a CRAM/BAM adapter can fetch the matching reference sequence.
-It is added **only when a rename actually happened**, so it is absent whenever
-the track and the assembly already agree. To read it, type the parameter
-`AugmentedRegion` (from `@jbrowse/core/util`, which is `Region` plus an optional
-`originalRefName`) and handle the undefined case — the alignments adapters do
-exactly this.
+To fetch the reference bases a CRAM or BAM needs, type the parameter
+`AugmentedRegion` from `@jbrowse/core/util` and read `originalRefName`, the
+chromosome's name in the assembly's FASTA. It is there **only when a rename
+happened**, so fall back to `refName`.
 
-The options parameter is `BaseOptions` (from
-`@jbrowse/core/data_adapters/BaseAdapter`). `signal`, `headers` and
-`statusCallback` are the ones a typical adapter forwards; `topLevelOnly` and
-`lodTier` are requests an adapter may honour or ignore:
+### The options
+
+A typical adapter passes on `signal`, `headers` and `statusCallback`, which
+[reports progress](/docs/developer_guides/rpc_workers#status-callbacks). The
+rest of `BaseOptions` are requests an adapter may ignore:
 
 <!-- include: packages/core/src/data_adapters/BaseAdapter/types.ts#baseOptions -->
 
@@ -369,11 +390,9 @@ export interface BaseOptions {
 }
 ```
 
-Any `rpcProps()` the display model defines are spread in at the RPC call site,
-so a display's user-facing settings reach the adapter under those names. A
-family of adapters that shares such settings declares an options type extending
-`BaseOptions`, as the comparative adapters do with `ComparativeOptions` from
-`@jbrowse/synteny-core`:
+What a display returns from `rpcProps()` arrives here too, when its worker
+method passes it on. A family of adapters declares a type for those settings, as
+the synteny adapters do:
 
 <!-- include: packages/synteny-core/src/comparativeOptions.ts#comparativeOptions -->
 
@@ -425,14 +444,6 @@ export interface ComparativeOptions extends BaseOptions {
   readsLanesAgainstAnchor?: true
 }
 ```
-
-`statusCallback` is how an adapter reports load progress to the UI (see
-[](/docs/developer_guides/rpc_workers)).
-
-Returns an rxjs `Observable`. Emit features with
-`observer.next(new SimpleFeature(...))` and finish with `observer.complete()`.
-No `try`/`catch` needed: `ObservableCreate` forwards a thrown error (or rejected
-async callback) to `observer.error()`.
 
 ## See also
 
