@@ -4,11 +4,20 @@ description: Custom UI in the Add track dialog for non-standard track types
 guide_category: Plugins
 ---
 
-Register a React component in the "Add track" widget for tracks that need custom
-logic. The multi-row track does this, producing a textbox to paste a list of
-files.
+The dropdown at the top of the "Add track" panel picks a workflow: the usual
+file or URL form, pasted JSON, several files at once. A plugin adds a workflow
+when its tracks need a form of their own, as the multi-row track does with a box
+to paste a list of files.
 
-The multi-row workflow is the whole registration:
+To add fields to the usual form for one adapter, use
+[`Core-addTrackComponent`](/docs/developer_guides/extension_points#core-addtrackcomponent)
+instead. To have a file extension recognized, use
+[`Core-guessAdapterForLocation`](/docs/developer_guides/extension_points#core-guessadapterforlocation).
+
+## Register the workflow
+
+This is the multi-row workflow's registration, called from the plugin's
+`install()`:
 
 <!-- include: plugins/wiggle/src/MultiWiggleAddTrackWorkflow/index.ts -->
 
@@ -33,32 +42,29 @@ export default function MultiWiggleAddTrackWorkflowF(pm: PluginManager) {
 }
 ```
 
-- **`ReactComponent`** is the form rendered inside the "Add track" widget,
-  lazily imported so the form's code only loads when a user picks this workflow
-- **`category`** groups the workflow in the dropdown under "General" or
-  "Specialized track types". An omitted `category` means `'specialized'`, which
-  fits a workflow targeting one data type, as the multi-wiggle one does; pass
-  `category: 'general'` for a workflow that accepts any track
+- **`displayName`** is the entry in the dropdown.
+- **`ReactComponent`** is the form. `lazy` loads its code when a user picks the
+  workflow.
+- **`category`** is `'specialized'` by default, which lists the workflow under
+  "Specialized track types". Set `'general'` for one that takes any track.
 
-The component is rendered with two props. `model` is the add-track widget's
-model, and **`switchWorkflow(name)`** moves the user to another workflow by name
-— what the built-in file/URL form uses to hand off to the bulk one. A component
-typed for `model` alone still compiles, since the extra prop is assignable, so
-nothing points this out at the call site.
+## Write the form
 
-Type `model` as `AddTrackWorkflowModel` from `@jbrowse/core/util`, and use two
-helpers from the same module:
+The form receives two props:
 
-- **`workflowForm(model, name, initial)`** holds the form's fields on the widget
-  model and returns `{ form, update }`. The drawer unmounts the widget whenever
-  it shows another one, which loses anything kept in `useState`; the model keeps
-  it, and resets it after an add
+- **`model`** is the add-track widget's model. Type it as
+  `AddTrackWorkflowModel` from `@jbrowse/core/util`.
+- **`switchWorkflow(name)`** moves the user to another workflow, as the file
+  form does for a list of files.
+
+Two helpers, also from `@jbrowse/core/util`:
+
+- **`workflowForm(model, name, initial)`** returns `{ form, update }` and keeps
+  the form's fields on the model. The drawer unmounts the form when it shows
+  another widget, so fields kept in `useState` are lost.
 - **`addTrackFromWidget({ model, session, conf })`** adds the track, shows it in
-  the view the widget was opened from, and closes the widget.
-  `addTracksFromWidget` takes a list of configs
-
-Call `MultiWiggleAddTrackWorkflowF(pm)` from your plugin's `install()`, the same
-as any other pluggable element.
+  the view the panel was opened from, and closes the panel.
+  `addTracksFromWidget` takes a list as `confs`.
 
 ## See also
 
