@@ -63,16 +63,6 @@ export function syntenySettingsMenuItems(
 function showRows(model: LinearSyntenyViewModel): MenuItem[] {
   const { unplacedScaffolds } = model
   return [
-    toggleItem('Show gridlines', model.axisGrid, v => {
-      model.setAxisGrid(v)
-    }),
-    ...(model.hasLegendKey
-      ? [
-          showLegendCheckboxItem(model.showLegend, () => {
-            model.setLegendShow(!model.showLegend)
-          }),
-        ]
-      : []),
     toggleItem(
       'Show off-screen mates',
       model.offscreenDrawn,
@@ -80,7 +70,8 @@ function showRows(model: LinearSyntenyViewModel): MenuItem[] {
         model.setOffscreenDrawn(v)
       },
       {
-        helpText: 'Costs a second query per panel pair on an indexed file.',
+        helpText:
+          "Grey marks where an alignment's other end is not in view. Hover one for where it is, and click it to go there. Costs a second query per panel pair on an indexed file.",
       },
     ),
     ...(unplacedScaffolds
@@ -92,12 +83,22 @@ function showRows(model: LinearSyntenyViewModel): MenuItem[] {
               model.setUnplacedScaffoldsShown(v)
             },
             {
-              helpText: `${toLocale(unplacedScaffolds.count)} sequences (${getBpDisplayStr(unplacedScaffolds.bp)}) outside the chromosomes: unplaced and unlocalized scaffolds, alts and patches, on every row whose assembly report lists its chromosomes. They can hold genes, and a region whose only match is on one looks unaligned while they are hidden.`,
+              helpText: `A region whose only match is on a hidden scaffold draws no ribbon, though a grey off-screen mark may show it. This adds the sequences outside the chromosomes to every row showing its whole genome: ${toLocale(unplacedScaffolds.count)} across the genomes here (${getBpDisplayStr(unplacedScaffolds.bp)}), counting unplaced and unlocalized scaffolds, alts and patches.`,
               disabled: !unplacedScaffolds.canToggle,
               disabledHelpText:
-                'No row shows its whole genome. Show whole genome is in the menu beside this one.',
+                'No row whose assembly lists its chromosomes shows its whole genome. Show whole genome is in the menu beside this one.',
             },
           ),
+        ]
+      : []),
+    toggleItem('Show gridlines', model.axisGrid, v => {
+      model.setAxisGrid(v)
+    }),
+    ...(model.hasLegendKey
+      ? [
+          showLegendCheckboxItem(model.showLegend, () => {
+            model.setLegendShow(!model.showLegend)
+          }),
         ]
       : []),
   ]

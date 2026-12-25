@@ -1130,7 +1130,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
       /**
        * #action
        * Adds the unplaced scaffolds of every row showing its whole genome, or
-       * takes them away. A row zoomed in keeps its place, and one zoomed out
+       * takes every row's away. A row zoomed in keeps its place, and one zoomed out
        * stays so. No setting is kept: the regions the rows show are the answer.
        */
       setUnplacedScaffoldsShown(show: boolean) {
@@ -1144,8 +1144,7 @@ export default function stateModelFactory(pluginManager: PluginManager) {
             const before = row.shown
             self.views[i]!.editDisplayedRegions({
               regions,
-              newIndexOf: index =>
-                regions.findIndex(r => r.refName === before[index]?.refName),
+              newIndexOf: index => regions.indexOf(before[index]!),
             })
           }
         }

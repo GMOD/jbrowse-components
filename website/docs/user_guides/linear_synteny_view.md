@@ -212,9 +212,9 @@ The sliders button in the header holds how the ribbons look:
     indels, so a long alignment can disappear in pieces.
   - **Min identity** also hides alignments that report no identity.
 - **Show** turns parts of the picture on and off:
-  - **Show gridlines** continues the top panel's grid down through the ribbons
   - **Show off-screen mates** is [below](#off-screen-mates)
   - **Show unplaced scaffolds** is [below](#unplaced-scaffolds)
+  - **Show gridlines** continues the top panel's grid down through the ribbons
   - **Show search boxes** and **Show search boxes stacked** set the location
     boxes in the header
 
@@ -274,8 +274,8 @@ patches. The menu's **Help** says how many there are.
 - A region whose only match is on a hidden scaffold draws no ribbon. An
   [off-screen mark](#off-screen-mates) shows it, though zoomed out, a scaffold
   with little aligned gets no mark until you zoom in.
-- A row zoomed in to a region stays there. The box is greyed out while no row
-  shows its whole genome.
+- A row zoomed in to a region stays there. The box is greyed out while no such
+  row shows its whole genome.
 - **Show whole genome** goes back to the chromosomes alone.
 
 ## See also

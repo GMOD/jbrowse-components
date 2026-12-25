@@ -29,7 +29,7 @@ function unplacedOf<T extends Sequence>({
 }
 
 // A row narrowed to a locus, a contig or some slices was not asked for the rest
-// of the genome, and could not get back what a toggle took from it
+// of the genome, so nothing is added to it
 function showsWholeGenome({
   shown,
   chromosomes,
@@ -43,42 +43,49 @@ function showsWholeGenome({
 
 /**
  * The regions a row shows with its assembly's unplaced scaffolds added after
- * them or taken away, or undefined for a row the toggle leaves as it is.
+ * them or taken away, or undefined for a row that would not change. A row that
+ * shows only scaffolds keeps them.
  */
 export function withUnplacedScaffolds<T extends Sequence, S extends Sequence>(
   row: ScaffoldRow<T, S>,
   show: boolean,
 ): (T | S)[] | undefined {
+  const { shown } = row
   const unplaced = unplacedOf(row)
-  if (unplaced.length === 0 || !showsWholeGenome(row)) {
-    return undefined
+  if (show) {
+    const shownNames = namesOf(shown)
+    const hidden = unplaced.filter(r => !shownNames.has(r.refName))
+    return hidden.length > 0 && showsWholeGenome(row)
+      ? [...shown, ...hidden]
+      : undefined
+  } else {
+    const unplacedNames = namesOf(unplaced)
+    const placed = shown.filter(r => !unplacedNames.has(r.refName))
+    return placed.length > 0 && placed.length < shown.length
+      ? placed
+      : undefined
   }
-  const shownNames = namesOf(row.shown)
-  const unplacedNames = namesOf(unplaced)
-  const regions = show
-    ? [...row.shown, ...unplaced.filter(r => !shownNames.has(r.refName))]
-    : row.shown.filter(r => !unplacedNames.has(r.refName))
-  return regions.length === row.shown.length ? undefined : regions
 }
 
 /**
  * The sequences the rows' assemblies place on no chromosome, each assembly
- * counted once, with whether a toggle would take any away (`shown`) and whether
- * it would change a row at all. Undefined where no assembly states its
- * chromosomes.
+ * counted once. `shown` is whether there are some to take away and none left to
+ * add, so one scaffold brought in by an off-screen mark does not read as all of
+ * them. Undefined where no assembly states its chromosomes.
  */
 export function unplacedScaffolds(
   rows: readonly ScaffoldRow<Sequence, Sequence>[],
 ) {
   const byAssembly = new Map(rows.map(row => [row.assemblyName, row]))
   const unplaced = [...byAssembly.values()].flatMap(row => unplacedOf(row))
-  const shown = rows.some(row => withUnplacedScaffolds(row, false))
+  const canHide = rows.some(row => withUnplacedScaffolds(row, false))
+  const canShow = rows.some(row => withUnplacedScaffolds(row, true))
   return unplaced.length > 0
     ? {
         count: unplaced.length,
         bp: unplaced.reduce((sum, r) => sum + r.end - r.start, 0),
-        shown,
-        canToggle: shown || rows.some(row => withUnplacedScaffolds(row, true)),
+        shown: canHide && !canShow,
+        canToggle: canHide || canShow,
       }
     : undefined
 }
