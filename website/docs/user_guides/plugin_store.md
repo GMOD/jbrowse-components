@@ -125,11 +125,14 @@ The **Add custom plugin** form asks for different fields for each build:
 ## In config.json
 
 The top-level `plugins` array in `config.json` loads a plugin for everyone who
-opens that config. A store plugin goes in by its store name (`storePlugin`) and
-any other by its URL; [](/docs/config_guides/plugins) has the fields. Edit the
-file by hand (the `jbrowse` CLI has no plugin command), or install from the
-plugin store on the [admin server](/docs/quickstart_adminserver), which writes
-the entry for you.
+opens that config. Two ways to add to it:
+
+- Edit the file by hand. A store plugin goes in by its store name
+  (`storePlugin`) and any other by its URL
+  ([fields](/docs/config_guides/plugins)). The `jbrowse` CLI has no command for
+  this.
+- Install from the plugin store on the
+  [admin server](/docs/quickstart_adminserver), which writes the entry for you.
 
 **How long the install lasts:** until someone removes the entry.
 

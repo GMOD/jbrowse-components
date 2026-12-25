@@ -4,22 +4,22 @@ description: Marking genomic regions and returning to them
 guide_category: General usage
 ---
 
-A highlight is a translucent band over a genomic region. Every linear genome
-view (LGV) and dotplot showing the region's assembly draws it, and the session
-saves it, so a shared link contains it. The highlight list, opened from **Tools
-→ Highlights** or **Highlights → Open highlight list** in an LGV's menu, holds
-every highlight with a link back to it.
+A highlight is a colored band over a region. It shows in every linear genome
+view (LGV) and dotplot of that genome, and is saved with the session and its
+share link. **Tools → Highlights** lists every highlight, with a link back to
+each.
 
 <Figure caption="Three labeled highlights over the beta-globin cluster, each band a different color." src="/img/highlights_beta_globin.png"/>
 
 ## Making a highlight
 
 - Drag across the scalebar at the top of an LGV and pick **Highlight region**.
-- On a dotplot, drag a rectangle and pick **Highlight region**: the horizontal
-  span bands the horizontal axis and the vertical span the vertical one.
+- On a dotplot, drag a rectangle and pick **Highlight region**, which marks the
+  region on each axis.
 - Press `Ctrl`/`Cmd` + `Shift` + `D` to highlight the region in view.
-- Import a BED or TSV file from the highlight list's menu.
-- Pass them in a URL, a session or code, [below](#setting-highlights-in-code).
+- Choose **Import** in the menu of the highlight list and give it a BED or TSV
+  file.
+- Put them in a [URL, a session or code](#setting-highlights-in-code).
 
 <Figure caption="Drag across the top of an LGV and pick 'Highlight region.'" src="/img/highlight_list_create.png"/>
 
@@ -39,13 +39,12 @@ every highlight with a link back to it.
 
 ## Showing, hiding and removing
 
-**Show highlights in all views**, under **Highlights** in an LGV's menu, hides
-or shows the bands in every view at once. A dotplot has the same switch at the
-top of its menu, and the list has it in its menu. Making or recoloring a
-highlight shows them again.
+**Highlights → Show highlights in all views** in an LGV's menu hides or shows
+every band. The menus of the dotplot and of the list have it too. Making or
+recoloring a highlight shows them again.
 
-A band's chip menu has **Dismiss highlight**. In the list, tick rows and press
-the delete icon.
+To remove one, click the chip on its band and choose **Dismiss highlight**. To
+remove several, tick them in the list and click the delete icon.
 
 ## Export and import
 
