@@ -74,7 +74,7 @@ pluginManager.jexl.addFunction('customColor', feature => {
 
 A track then calls it by name:
 
-```json
+```json addtrack
 {
   "type": "FeatureTrack",
   "trackId": "my_genes",
