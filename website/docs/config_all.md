@@ -523,6 +523,7 @@ hiddenLaneNames: any (track entry only)
 frozenLanes: any (track entry only)
 lanePins: any (track entry only)
 cladePick: any (track entry only)
+namedPieces: any (track entry only)
 ```
 
 ### LinearReferenceSequenceDisplay

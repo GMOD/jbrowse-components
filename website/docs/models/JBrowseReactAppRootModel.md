@@ -18,8 +18,15 @@ Each section ends with the members a composed model contributes, linked to the p
 
 ## Properties
 
-<details class="inherited-members" data-pagefind-ignore open>
-<summary>4 inherited properties from 2 models</summary>
+<!-- prettier-ignore -->
+| Member | Description |
+| --- | --- |
+| <span id="property-menubar">**menuBar**</span><br><code><a href="../../config/viewpart">ViewPartConfig</a></code> · default <code>{}</code> | The app bar across the top, a [](/docs/config/viewpart) object: `{ show: false }` leaves out the menus, the session name and the host's `headerButtons`. |
+
+<details class="inherited-members" data-pagefind-ignore>
+<summary>5 inherited properties from 3 models</summary>
+
+From [HistoryManagementMixin](../historymanagementmixin): <span id="property-history">[`history`](../historymanagementmixin#property-history)</span>
 
 From [InternetAccountsMixin](../internetaccountsmixin): <span id="property-internetaccounts">[`internetAccounts`](../internetaccountsmixin#property-internetaccounts)</span>
 
@@ -36,7 +43,9 @@ From [BaseRootModel](../baserootmodel): <span id="property-jbrowse">[`jbrowse`](
 | <span id="volatile-pluginsupdatedcallback">**pluginsUpdatedCallback**</span><br><code>((args: PluginsUpdate) =&gt; void) &#124; undefined</code> | host hook for PluginsUpdated, set from createViewState's `onPluginsUpdated`. Undefined means the host didn't ask to handle it. |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>9 inherited volatiles from 3 models</summary>
+<summary>10 inherited volatiles from 4 models</summary>
+
+From [HoldsKeysMixin](../holdskeysmixin): <span id="volatile-holdskeys">[`holdsKeys`](../holdskeysmixin#volatile-holdskeys)</span>
 
 From [PluginsUpdatedMixin](../pluginsupdatedmixin): <span id="volatile-pluginsupdated">[`pluginsUpdated`](../pluginsupdatedmixin#volatile-pluginsupdated)</span>
 
@@ -59,9 +68,13 @@ From [BaseRootModel](../baserootmodel): <span id="volatile-rpcmanager">[`rpcMana
 | Member | Description |
 | --- | --- |
 | <span id="action-setpluginsupdatedcallback">**setPluginsUpdatedCallback**</span><br><code>(callback: (args: PluginsUpdate) =&gt; void) =&gt; void</code> |  |
+| <span id="action-startnewsession">**startNewSession**</span><br><code>() =&gt; void</code> | File > New session. A host calling `setDefaultSession` or `setSession` itself gets no notice. |
+| <span id="action-opensessioncopy">**openSessionCopy**</span><br><code>(snapshot: Record&lt;string, unknown&gt;) =&gt; Promise&lt;void&gt;</code> | Opens an imported session file, under a fresh id |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>17 inherited actions from 4 models</summary>
+<summary>18 inherited actions from 5 models</summary>
+
+From [HoldsKeysMixin](../holdskeysmixin): <span id="action-setholdskeys">[`setHoldsKeys`](../holdskeysmixin#action-setholdskeys)</span>
 
 From [PluginsUpdatedMixin](../pluginsupdatedmixin): <span id="action-setpluginsupdated">[`setPluginsUpdated`](../pluginsupdatedmixin#action-setpluginsupdated)</span>
 

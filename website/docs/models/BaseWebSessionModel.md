@@ -139,6 +139,7 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="method-a
 | <span id="action-removesessionplugin">**removeSessionPlugin**</span><br><code>(pluginDefinition: PluginDefinition) =&gt; void</code> | asks for the whole-app reload only when a plugin the loader took from the session list came from the entry or from the definition passed, which a session opened since the load may not list; removing one that did not load changes nothing until the next load |
 | <span id="action-setsession">**setSession**</span><br><code>(sessionSnapshot: Record&lt;string, unknown&gt;) =&gt; void</code> |  |
 | <span id="action-setpendingfilehandleids">**setPendingFileHandleIds**</span><br><code>(ids: string[]) =&gt; void</code> |  |
+| <span id="action-opensessioncopy">**openSessionCopy**</span><br><code>(snapshot: Record&lt;string, unknown&gt;) =&gt; Promise&lt;void&gt;</code> | Opens a session file in place of this session, which the root offers back |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>115 inherited actions from 12 models</summary>

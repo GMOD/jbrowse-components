@@ -42,6 +42,13 @@ From [InternetAccountsMixin](../internetaccountsmixin): <span id="property-inter
 | <span id="volatile-textsearchmanager">**textSearchManager**</span><br><code>TextSearchManager</code> |  |
 | <span id="volatile-assemblymanager">**assemblyManager**</span><br><code><a href="../assemblymanager">AssemblyManager</a></code> |  |
 
+<details class="inherited-members" data-pagefind-ignore>
+<summary>1 inherited volatile from one model</summary>
+
+From [HoldsKeysMixin](../holdskeysmixin): <span id="volatile-holdskeys">[`holdsKeys`](../holdskeysmixin#volatile-holdskeys)</span>
+
+</details>
+
 ## Getters
 
 <!-- prettier-ignore -->
@@ -61,7 +68,9 @@ From [InternetAccountsMixin](../internetaccountsmixin): <span id="property-inter
 | <span id="action-renamecurrentsession">**renameCurrentSession**</span><br><code>(sessionName: string) =&gt; void</code> |  |
 
 <details class="inherited-members" data-pagefind-ignore>
-<summary>3 inherited actions from one model</summary>
+<summary>4 inherited actions from 2 models</summary>
+
+From [HoldsKeysMixin](../holdskeysmixin): <span id="action-setholdskeys">[`setHoldsKeys`](../holdskeysmixin#action-setholdskeys)</span>
 
 From [InternetAccountsMixin](../internetaccountsmixin): <span id="action-initializeinternetaccount">[`initializeInternetAccount`](../internetaccountsmixin#action-initializeinternetaccount)</span>, <span id="action-createephemeralinternetaccount">[`createEphemeralInternetAccount`](../internetaccountsmixin#action-createephemeralinternetaccount)</span>, <span id="action-findappropriateinternetaccount">[`findAppropriateInternetAccount`](../internetaccountsmixin#action-findappropriateinternetaccount)</span>
 

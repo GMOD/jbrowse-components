@@ -26,6 +26,7 @@ Each section ends with the members a composed model contributes, linked to the p
 | <span id="property-frozenlanes">**frozenLanes**</span><br><code>FrozenLanes &#124; undefined</code> |  |
 | <span id="property-lanepins">**lanePins**</span><br><code>readonly LanePin[] &#124; undefined</code> | the reader's pins: a lane's contig, or a block on it, and its orientation on a contig against the anchor it was set under |
 | <span id="property-cladepick">**cladePick**</span><br><code>CladePick &#124; undefined</code> | a clade picked off the tree, with the lanes it replaced |
+| <span id="property-namedpieces">**namedPieces**</span><br><code>readonly FiledPiece[] &#124; undefined</code> | the pieces of each contig a setting names a piece of, as last filed, which a reload files under the same names |
 
 <details class="inherited-members" data-pagefind-ignore>
 <summary>2 inherited properties from 2 models</summary>
@@ -188,6 +189,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-treereservepx">**treeReservePx**</span><br><code>number</code> | the px the key row leaves the tree when it wraps, read off the config alone: the tree drawn depends on the lanes, whose number depends on the key row's height |
 | <span id="getter-laneselection">**laneSelection**</span><br><code>readonly string[] &#124; undefined</code> | undefined means every lane, and a hidden lane stays in force |
 | <span id="getter-hiddenlanes">**hiddenLanes**</span><br><code>readonly string[]</code> |  |
+| <span id="getter-piecesnamedinsettings">**piecesNamedInSettings**</span><br><code>readonly FiledPiece[]</code> | the pieces last filed on each contig that `rows`, the hidden lanes, a clade pick, the pins or a freeze names a piece of: all of them, or a piece filed afresh could take a name a setting holds for another |
 | <span id="getter-fetchlaneselection">**fetchLaneSelection**</span><br><code>string[] &#124; undefined</code> | undefined unless the adapter declares its lanes, and lists each held genome under every name the session knows it by |
 | <span id="getter-anchorlocstring">**anchorLocString**</span><br><code>string</code> |  |
 | <span id="getter-declaredlanelabels">**declaredLaneLabels**</span><br><code>Map&lt;string, string&gt;</code> | keyed by `laneKey` |
@@ -441,6 +443,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setfeatures">**setFeatures**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(features, anchor?, lanes?, ops?, deletions?, …) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(features: Feature[], anchor?: string, lanes?: string[], ops?: AlignmentOpsById, deletions?: readonly WindowDeletion[], assemblyGaps?: readonly AssemblyGap[]) =&gt; void</code></pre></dialog></span> |  |
 | <span id="action-cleardisplayspecificdata">**clearDisplaySpecificData**</span><br><code>() =&gt; void</code> | `GlobalFetchMixin`'s hook: the ortholog records were fetched for the old displayed regions. The lane fetches stay, each held under the key its own window stamps. |
 | <span id="action-setfiledpieces">**setFiledPieces**</span><br><code>(pieces: readonly FiledPiece[]) =&gt; void</code> |  |
+| <span id="action-setnamedpieces">**setNamedPieces**</span><br><code>(pieces: readonly FiledPiece[] &#124; undefined) =&gt; void</code> |  |
 | <span id="action-begindescribinglanes">**beginDescribingLanes**</span><br><code>(names: string[]) =&gt; void</code> |  |
 | <span id="action-enddescribinglanes">**endDescribingLanes**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(names: string[], descriptions: Record&lt;…&gt;) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(names: string[], descriptions: Record&lt;string, AssemblyDescription&gt;) =&gt; void</code></pre></dialog></span> |  |
 | <span id="action-forgetundescribedlanes">**forgetUndescribedLanes**</span><br><code>() =&gt; void</code> |  |
