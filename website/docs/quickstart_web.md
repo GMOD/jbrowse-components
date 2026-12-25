@@ -7,9 +7,8 @@ description:
 
 JBrowse Web is a folder of HTML, JavaScript and CSS files that you put in your
 web server's directory, with your data files next to them. You'll build that
-folder on your own computer from small sample files, adding a genome, its genes,
-sequencing reads and variants, then copy it to a web server. The same commands
-work on your own data.
+folder on your own computer from small sample files, then copy it to a web
+server. The same commands work on your own data.
 
 <Figure caption="The finished browser: genes, sequencing reads and variants along the same stretch of genome, with the track list on the right." src="/img/quickstart/finished.png"/>
 
@@ -126,6 +125,13 @@ samtools faidx genome.fa
 jbrowse add-assembly genome.fa --name volvox --load copy --out jbrowse2
 ```
 
+```text output
+Added assembly with name "volvox" and assemblyId "volvox" to jbrowse2/config.json
+
+Next, add tracks to this assembly (replace with your data file):
+  jbrowse add-track myfile.bam -a volvox --load copy
+```
+
 - `--name` is what the browser calls the genome. Without it, JBrowse uses the
   filename.
 - `--load copy` copies the file into the JBrowse folder.
@@ -135,13 +141,14 @@ Reload the page. It now offers your genome:
 
 <Figure caption="The new assembly, volvox, ready to open." src="/img/lgv_assembly.png"/>
 
-Click **Open** to see the empty genome. If the page says "Select a view to
-launch" instead, click **Launch view** first.
+Click **Open** to see the empty genome.
 
 ## Adding tracks
 
 Every track takes the same two steps: sort or index the file, then add it. With
-an index, JBrowse fetches only the part of a file that is on screen.
+an index, JBrowse fetches only the part of a file that is on screen. The tracks
+join the browser's track list, which you open
+[once they are all in](#look-around-your-browser).
 
 ### GFF3 and GTF
 
@@ -153,10 +160,13 @@ tabix genes.sorted.gff3.gz
 jbrowse add-track genes.sorted.gff3.gz --name Genes --load copy --out jbrowse2
 ```
 
-JBrowse 5 takes a GTF through the same commands; version 4 loads only a plain
-`.gtf`. JBrowse reads a plain `.gff3` or `.gtf` whole, so index anything
-genome-sized. [](/docs/config_guides/file_types#gtf-gene-models) explains how
-GTF lines become gene models.
+```text output
+Added track with name "Genes" and trackId "genes.sorted.gff3" to jbrowse2/config.json
+```
+
+A GTF takes the same commands. JBrowse reads a plain `.gff3` or `.gtf` whole, so
+index anything genome-sized. [](/docs/config_guides/file_types#gtf-gene-models)
+explains how GTF lines become gene models.
 
 ### BAM and CRAM
 
@@ -292,6 +302,9 @@ the differences you are most likely to meet:
   [aliases](/docs/config_guides/assemblies#configuring-reference-name-aliasing).
 - **Two genomes:** an alignment between assemblies loads as a synteny track
   ([](/docs/config_guides/synteny_track)).
+
+[](/docs/tutorials/new_genome) takes these steps on a real plant genome, with
+its published genes and RNA-seq reads.
 
 ## Upgrade JBrowse
 
