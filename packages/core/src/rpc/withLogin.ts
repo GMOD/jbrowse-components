@@ -39,18 +39,28 @@ function originAccount(rootModel: AppRootModel, url: string) {
   }
 }
 
+let failedLogins = 0
+
+/**
+ * Each account's last login that failed here, most often one the user
+ * cancelled: its number, and the account's `tokenIssue` then.
+ */
+const failedLogin = new WeakMap<object, { nth: number; issue: number }>()
+
 /**
  * Run `run`, and again after each login it turns out to need: an account whose
  * token was refused renews it, and a server answering 401 to no credential gets
  * an account for its origin. A login the user gave since the call began is not
  * asked for again: refused, it surfaces the error, through every call this one
- * is nested in, and the next call asks.
+ * is nested in, and the next call asks. Nor is one the user cancelled since,
+ * unless they have logged in after that.
  */
 export async function withLogin<T>(
   pluginManager: PluginManager,
   run: () => Promise<T>,
 ): Promise<T> {
   const began = lastTokenIssue()
+  const beganFailures = failedLogins
   const asked = new Set<string>()
   for (;;) {
     try {
@@ -71,10 +81,26 @@ export async function withLogin<T>(
       if (!account || asked.has(key) || (refused && refused.issue > began)) {
         throw error
       }
+      const failed = failedLogin.get(account)
+      if (
+        failed &&
+        failed.nth > beganFailures &&
+        failed.issue === account.tokenIssue
+      ) {
+        throw error
+      }
       asked.add(key)
       // awaited here, since a prompt opened by the rerun could sit inside a
       // file read, which gives up after 30 seconds
-      await (refused ? account.renewToken(refused.issue) : account.getToken())
+      try {
+        await (refused ? account.renewToken(refused.issue) : account.getToken())
+      } catch (loginError) {
+        failedLogin.set(account, {
+          nth: ++failedLogins,
+          issue: account.tokenIssue,
+        })
+        throw loginError
+      }
     }
   }
 }

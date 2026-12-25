@@ -43,7 +43,7 @@
     "react-dom": ">=19.0.0"
   },
   "devDependencies": {
-    "@gmod/vcf": "^7.4.1"
+    "@gmod/vcf": "^7.5.0"
   },
   "publishConfig": {
     "access": "public",

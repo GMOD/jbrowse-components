@@ -273,14 +273,18 @@ const stateModelFactory = (configSchema: OAuthInternetAccountConfigModel) => {
         return self.postTokenGrant(
           { grant_type: 'refresh_token', refresh_token: refreshToken },
           async response => {
-            // An invalid_grant means the refresh token itself is spent. Not a
+            // An invalid_grant means the refresh token sent is spent; another
+            // tab may have traded it and stored the one it got. Not a
             // removeToken(): that would clear the getToken promise this
             // exchange runs inside, so a read during the login would open a
             // second one.
             const { isInvalidGrant, statusText } = parseOAuthError(
               await response.text(),
             )
-            if (isInvalidGrant) {
+            if (
+              isInvalidGrant &&
+              self.retrieveRefreshToken() === refreshToken
+            ) {
               self.removeRefreshToken()
             }
             return getResponseError({ response, statusText })

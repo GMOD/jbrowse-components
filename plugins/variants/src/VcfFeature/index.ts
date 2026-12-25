@@ -4,7 +4,11 @@ import { svClassOf } from '@jbrowse/core/util/svAlt'
 import { calculateAlleleCountsFast } from '../shared/alleleCounts.ts'
 import { summarizeAlleleCounts } from '../shared/minorAlleleFrequencyUtils.ts'
 import { getVariantImpact } from '../shared/variantConsequence.ts'
-import { getSOTermAndDescription } from './util.ts'
+import {
+  firstAlleleAt,
+  getSOTermAndDescription,
+  marksFirstPhase,
+} from './util.ts'
 
 import type { AlleleSummary } from '../shared/minorAlleleFrequencyUtils.ts'
 import type { BcfRecord } from '@gmod/bcf'
@@ -77,9 +81,9 @@ export default class VCFFeature implements Feature {
   get(field: string): unknown
   get(field: string): unknown {
     return field === 'samples'
-      ? this.variant.SAMPLES()
+      ? this.samples()
       : field === 'genotypes'
-        ? this.variant.GENOTYPES()
+        ? this.genotypes()
         : field === 'svType'
           ? this.svType()
           : field === 'impact'
@@ -114,6 +118,29 @@ export default class VCFFeature implements Feature {
       : summary.calledAlleleCount > 0 || summary.missingness > 0
         ? summary.missingness
         : undefined
+  }
+
+  // SAMPLES and GENOTYPES build their objects per call, so these edit in place
+  private samples() {
+    const samples = this.variant.SAMPLES()
+    if (marksFirstPhase(this.parser)) {
+      for (const { GT } of Object.values(samples)) {
+        if (GT && typeof GT[0] === 'string') {
+          GT[0] = GT[0].slice(firstAlleleAt(GT[0], 0))
+        }
+      }
+    }
+    return samples
+  }
+
+  private genotypes() {
+    const genotypes = this.variant.GENOTYPES()
+    if (marksFirstPhase(this.parser)) {
+      for (const [sample, gt] of Object.entries(genotypes)) {
+        genotypes[sample] = gt.slice(firstAlleleAt(gt, 0))
+      }
+    }
+    return genotypes
   }
 
   private svType() {
@@ -155,11 +182,26 @@ export default class VCFFeature implements Feature {
   /** See `genotypeCodesOf`, which is how to ask a feature for these. */
   genotypeCodes() {
     const { variant } = this
-    return 'genotypeCodes' in variant ? variant.genotypeCodes() : undefined
+    const coded =
+      'genotypeCodes' in variant ? variant.genotypeCodes() : undefined
+    return (
+      coded && {
+        codes: coded.codes,
+        genotypes: coded.genotypes.map(gt => gt.slice(firstAlleleAt(gt, 0))),
+      }
+    )
   }
 
   processGenotypes(callback: GenotypeCallback) {
-    this.variant.processGenotypes(callback)
+    // a second callback per sample costs a quarter of the allele count, so only
+    // a file that may hold a marker pays it
+    this.variant.processGenotypes(
+      marksFirstPhase(this.parser)
+        ? (str, start, end, sampleIdx) => {
+            callback(str, firstAlleleAt(str, start), end, sampleIdx)
+          }
+        : callback,
+    )
   }
 
   processFormatFields(keys: string[], callback: FormatFieldsCallback) {
@@ -175,7 +217,7 @@ export default class VCFFeature implements Feature {
       ...this.variant.toJSON(),
       ...this.data,
       ...(svType ? { svType } : {}),
-      samples: this.variant.SAMPLES(),
+      samples: this.samples(),
     }
   }
 }

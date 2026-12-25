@@ -76,6 +76,7 @@ async function pruneOldSessions(
 
 interface SnapshotWrite {
   snap: unknown
+  takenAt: Date
   edited: boolean
   landed: boolean
 }
@@ -119,12 +120,13 @@ export async function saveSessionSnapshot(
 ) {
   const { id, name } = session
   const snap = getSnapshot<Session>(session)
+  const takenAt = new Date()
   const prev = snapshotWrites.get(session)
   if (prev?.snap === snap && prev.landed) {
     return undefined
   }
   const edited = prev?.snap === snap ? prev.edited : prev !== undefined
-  const write = { snap, edited, landed: false }
+  const write = { snap, takenAt, edited, landed: false }
   snapshotWrites.set(session, write)
   const db = await getSessionDB()
   if (db) {
@@ -133,6 +135,7 @@ export async function saveSessionSnapshot(
       name,
       configPath: configKey(configPath),
       edited,
+      takenAt,
     })
     write.landed = true
     return meta
@@ -251,12 +254,23 @@ function setupThumbnailCapture(self: WebRootModel) {
 // The one place the session snapshot is written. Takes the snapshot rather than
 // the session so each caller does its own getSnapshot — which is what keeps the
 // autorun below tracking it (see the MST notes in CLAUDE.md).
-function writeSessionSnapshot(sessionSnap: unknown) {
+//
+// `createdAt` is when the session was last seen to change, as the database row's
+// `updatedAt` is, so the next load can tell which of the two is newer. `unsaved`
+// says the row never got this state, so a newer row does not hold it either, and
+// `configPath` is for the session no row was ever written for.
+function writeSessionSnapshot(
+  sessionSnap: unknown,
+  configPath: string | undefined,
+  { createdAt, unsaved }: { createdAt: Date; unsaved?: boolean },
+) {
   sessionStorage.setItem(
     'current',
     JSON.stringify({
       session: sessionSnap,
-      createdAt: new Date(),
+      createdAt,
+      configPath: configKey(configPath),
+      unsaved,
     }),
   )
 }
@@ -298,7 +312,13 @@ function setupUnloadFlush(self: WebRootModel) {
     if (session && isAlive(self)) {
       try {
         session.savePendingTrackEdits()
-        writeSessionSnapshot(getSnapshot(session))
+        const snap = getSnapshot(session)
+        const write = snapshotWrites.get(session)
+        const saved = write?.landed && write.snap === snap
+        writeSessionSnapshot(snap, self.configPath, {
+          createdAt: saved ? write.takenAt : new Date(),
+          unsaved: !saved,
+        })
       } catch {
         // nothing useful left to do with it
       }
@@ -345,7 +365,9 @@ export function setupSessionStorageAutosave(self: WebRootModel) {
           const s = self.session
           const sessionSnap = getSnapshot<Record<string, unknown>>(s)
           try {
-            writeSessionSnapshot(sessionSnap)
+            writeSessionSnapshot(sessionSnap, self.configPath, {
+              createdAt: new Date(),
+            })
             autosaveReporter.saved(s)
           } catch (e) {
             console.error(e)

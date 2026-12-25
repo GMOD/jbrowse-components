@@ -456,7 +456,10 @@ test('only a read several rows lay out reads the scroll and zoom', () => {
   }
   const picksOf = (sources: ReadSource[]) => {
     const placer = jest.fn(() => ({
-      layouts: [{ width: 1000 }, { width: 1000 }],
+      layouts: [
+        { width: 1000, bpPerPx: 1 },
+        { width: 1000, bpPerPx: 1 },
+      ],
       getX: (_level: number, _refName: string, x: number) => ({
         x,
         reversed: false,

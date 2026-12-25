@@ -347,6 +347,26 @@ test('a popup blocked despite an activation is retried behind the prompt', async
   expect(window.open).toHaveBeenCalledTimes(2)
 })
 
+test('a refresh that lost a race with another tab leaves that tab its new token', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {})
+  const [winner, loser] = [makeAccount(), makeAccount()]
+  winner.storeRefreshToken('refresh-0')
+  fetchMock.mockImplementation(async () => {
+    winner.storeRefreshToken('refresh-1')
+    return new Response(JSON.stringify({ error: 'invalid_grant' }), {
+      status: 400,
+    })
+  })
+  await expect(
+    loser.exchangeRefreshForAccessToken('refresh-0'),
+  ).rejects.toThrow()
+  expect(winner.retrieveRefreshToken()).toBe('refresh-1')
+  await expect(
+    loser.exchangeRefreshForAccessToken('refresh-1'),
+  ).rejects.toThrow()
+  expect(winner.retrieveRefreshToken()).toBeUndefined()
+})
+
 test('a refreshed token is kept when the resource then fails for another reason', async () => {
   makeAccount().storeToken('expired-token')
   makeAccount().storeRefreshToken('refresh-token')

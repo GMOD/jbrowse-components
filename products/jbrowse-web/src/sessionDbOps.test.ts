@@ -8,6 +8,7 @@ const ident = {
   name: 'My session',
   configPath: 'config.json',
   edited: true,
+  takenAt: new Date(),
 }
 
 function existing(overrides: Partial<SessionMetadata> = {}): SessionMetadata {

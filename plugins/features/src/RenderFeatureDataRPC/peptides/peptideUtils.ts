@@ -1,7 +1,11 @@
 import { isSequenceAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import { adapterConfigCacheKey } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { getFeatureAdapterOrThrow } from '@jbrowse/core/data_adapters/getFeatureAdapter'
-import { createStatusFanOut, mergeIntervals } from '@jbrowse/core/util'
+import {
+  createStatusFanOut,
+  isAuthNeededException,
+  mergeIntervals,
+} from '@jbrowse/core/util'
 import { checkAbortSignal } from '@jbrowse/core/util/aborting'
 import { translExceptProteinPositions } from '@jbrowse/core/util/convertCodingSequenceToPeptides'
 import {
@@ -143,6 +147,10 @@ async function fetchSequence(
         )
       : undefined
   } catch (error) {
+    // the caller logs in and runs the RPC again
+    if (isAuthNeededException(error)) {
+      throw error
+    }
     if (!signal?.aborted) {
       console.warn('[fetchSequence] Failed to fetch sequence:', error)
     }

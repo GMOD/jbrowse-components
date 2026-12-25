@@ -3,6 +3,7 @@ import {
   isOffscreenLayout,
   offPanel,
   pickRows,
+  rowEnd,
 } from '../util.ts'
 
 import type { RowPlacer } from '../readChains.ts'
@@ -60,7 +61,7 @@ function rowsHolding(
         ? placeOnLevel(rows, level, end)
         : undefined
     return layout && placed
-      ? [{ level, layout, x: placed.x, width: rows.layouts[level]!.width }]
+      ? [{ layout, ...rowEnd(level, placed, rows.layouts[level]!) }]
       : []
   })
   const laidOut = held.filter(

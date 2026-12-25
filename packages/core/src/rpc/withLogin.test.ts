@@ -18,11 +18,26 @@ beforeEach(() => {
 })
 
 const PromptingAccount = InternetAccount.actions(() => ({
-  getTokenFromUser(resolve: (token: string) => void) {
+  getTokenFromUser(
+    resolve: (token: string) => void,
+    _reject: (error: Error) => void,
+  ) {
     events.push('prompt')
     setTimeout(() => {
       events.push('answer')
       resolve(answer)
+    }, 25)
+  },
+}))
+
+const CancelledAccount = InternetAccount.actions(() => ({
+  getTokenFromUser(
+    _resolve: (token: string) => void,
+    reject: (error: Error) => void,
+  ) {
+    events.push('prompt')
+    setTimeout(() => {
+      reject(new Error('cancelled'))
     }, 25)
   },
 }))
@@ -42,11 +57,11 @@ const ApolloLikeAccount = PromptingAccount.volatile(() => ({
       const stored = self.retrieveToken()
       self.ownPromise ??= stored
         ? Promise.resolve(stored)
-        : new Promise(resolve => {
+        : new Promise((resolve, reject) => {
             self.getTokenFromUser(token => {
               self.storeToken(token)
               resolve(token)
-            })
+            }, reject)
           })
       return self.ownPromise
     },
@@ -96,7 +111,7 @@ function setup(accountType: typeof PromptingAccount, stored?: string) {
       },
     )
   }
-  return { pluginManager, makeAccount, read }
+  return { pluginManager, internetAccounts, makeAccount, read }
 }
 
 function prompts() {
@@ -138,6 +153,47 @@ test.each([
   )
   await expect(Promise.all(calls)).resolves.toEqual(calls.map(() => 'ok'))
   expect(prompts()).toBe(1)
+})
+
+describe.each([
+  ['no account', undefined],
+  ['an expired token', 'expired'],
+])('a prompt the user cancels, starting from %s', (_, stored) => {
+  test('is not opened again by a call already out, and is by the next one', async () => {
+    const { pluginManager, read } = setup(CancelledAccount, stored)
+    const call = (latency = 0) => withLogin(pluginManager, () => read(latency))
+    const calls = [0, 5, 100, 150].map(call)
+    for (const { status } of await Promise.allSettled(calls)) {
+      expect(status).toBe('rejected')
+    }
+    expect(prompts()).toBe(1)
+    await expect(call()).rejects.toThrow('cancelled')
+    expect(prompts()).toBe(2)
+  })
+
+  test('is not opened again because another account logged in', async () => {
+    const { pluginManager, makeAccount, read } = setup(CancelledAccount, stored)
+    const late = withLogin(pluginManager, () => read(100))
+    await expect(withLogin(pluginManager, () => read())).rejects.toThrow(
+      'cancelled',
+    )
+    makeAccount('another').storeToken('right')
+    await expect(late).rejects.toThrow('refused')
+    expect(prompts()).toBe(1)
+  })
+
+  test('leaves a call already out to use a login given since', async () => {
+    const { pluginManager, internetAccounts, read } = setup(
+      CancelledAccount,
+      stored,
+    )
+    const late = withLogin(pluginManager, () => read(100))
+    await expect(withLogin(pluginManager, () => read())).rejects.toThrow(
+      'cancelled',
+    )
+    internetAccounts[0]!.storeToken('right')
+    await expect(late).resolves.toBe('ok')
+  })
 })
 
 test('a server that was sent no login is logged in to before the rerun', async () => {

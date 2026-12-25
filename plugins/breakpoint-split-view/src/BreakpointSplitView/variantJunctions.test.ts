@@ -19,12 +19,13 @@ function fakeBnd(
   start: number,
   mateRef: string,
   matePos1Based: number,
+  alt = `N]${mateRef}:${matePos1Based}]`,
 ) {
   const fields: Record<string, unknown> = {
     type: 'breakend',
     refName,
     start,
-    ALT: [`N]${mateRef}:${matePos1Based}]`],
+    ALT: [alt],
   }
   return {
     id: () => id,
@@ -96,6 +97,24 @@ describe('getVariantJunctions', () => {
     expect(result.filter(chunk => chunk.length === 2)).toHaveLength(1)
   })
 
+  // both junctions of an inversion, which a caller can place on one pair of
+  // positions, each with its reciprocal record
+  test('two junctions between the same positions are told apart by the sides they keep', () => {
+    const left = fakeBnd('l1', 'chr1', 100, 'chr1', 900)
+    const right = fakeBnd('r1', 'chr1', 100, 'chr1', 900, '[chr1:900[N')
+    expect(getVariantJunctions(mapOf(left, right))).toHaveLength(2)
+    const left2 = fakeBnd('l2', 'chr1', 899, 'chr1', 101)
+    const right2 = fakeBnd('r2', 'chr1', 899, 'chr1', 101, '[chr1:101[N')
+    expect(
+      getVariantJunctions(mapOf(left, right, left2, right2)).map(junction =>
+        junction.map(r => r.id),
+      ),
+    ).toEqual([
+      ['l1', 'l2'],
+      ['r1', 'r2'],
+    ])
+  })
+
   test('a record naming no other end is dropped', () => {
     expect(getVariantJunctions(mapOf(fakeFeature('snv', 'SNV')))).toHaveLength(
       0,
@@ -130,6 +149,31 @@ describe('getVariantJunctions', () => {
   test('a symbolic DEL with an END is a junction', () => {
     const d = fakeSymbolic('d', '<DEL>', { END: [900] })
     expect(getVariantJunctions(mapOf(d))).toHaveLength(1)
+  })
+
+  // STRANDS is read as own then mate, and some callers write one value on both
+  test('two TRA records stating the same mixed STRANDS are one junction', () => {
+    const tra = (id: string, refName: string, start: number, info: object) => {
+      const fields: Record<string, unknown> = {
+        refName,
+        start,
+        end: start + 1,
+        ALT: ['<TRA>'],
+        INFO: { ...info, STRANDS: ['+-'] },
+      }
+      return {
+        id: () => id,
+        get: (k: string) => fields[k],
+      } as unknown as Feature
+    }
+    const result = getVariantJunctions(
+      mapOf(
+        tra('a', 'chr1', 100, { CHR2: ['chr2'], END: [200] }),
+        tra('b', 'chr2', 199, { CHR2: ['chr1'], END: [101] }),
+      ),
+    )
+    expect(result).toHaveLength(1)
+    expect(result[0]).toHaveLength(2)
   })
 
   test('a symbolic allele naming no END is dropped', () => {
@@ -192,6 +236,16 @@ describe('getVariantJunctions', () => {
         ),
       )
       expect(result).toHaveLength(1)
+    })
+
+    test('groups the two halves of a pair that states one strand', () => {
+      const one = { refName: 'chr1', start: 1000, end: 1001, strand: 1 }
+      const other = { refName: 'chr2', start: 3000, end: 3001 }
+      const result = getVariantJunctions(
+        mapOf(half('r1', one, other), half('r2', other, one)),
+      )
+      expect(result).toHaveLength(1)
+      expect(result[0]).toHaveLength(2)
     })
 
     test('does not join halves of different records that collide on base id', () => {

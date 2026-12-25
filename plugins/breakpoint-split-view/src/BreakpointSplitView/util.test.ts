@@ -176,7 +176,12 @@ describe('pickRows', () => {
   // each row's window by the bp at its left edge, at 1 bp per px, 1000 px wide
   function rowsFor(lefts: number[], a: number, b: number) {
     const ends = (bp: number) =>
-      lefts.map((left, level) => ({ level, x: bp - left, width: 1000 }))
+      lefts.map((left, level) => ({
+        level,
+        x: bp - left,
+        width: 1000,
+        bpPerPx: 1,
+      }))
     return pickRows(ends(a), ends(b))?.map(end => end.level)
   }
 
@@ -211,6 +216,79 @@ describe('pickRows', () => {
       expect(rowsFor([500 + length, 500], 1000, 1000 + length)).toEqual([1, 0])
     },
   )
+
+  // rows by the bp at each window's middle, its bp per px, and whether it is
+  // reversed, holding a call of 10,000 to 15,000
+  function rowsOf(...rows: [center: number, bpPerPx: number, rev?: boolean][]) {
+    const ends = (bp: number) =>
+      rows.map(([center, bpPerPx, rev], level) => ({
+        level,
+        x: 500 + (rev ? center - bp : bp - center) / bpPerPx,
+        width: 1000,
+        bpPerPx: rev ? -bpPerPx : bpPerPx,
+      }))
+    return pickRows(ends(10_000), ends(15_000))?.map(end => end.level)
+  }
+
+  test.each([0.1, 0.4, 2.5, 10])(
+    'a launched call crosses whichever row is zoomed by %d',
+    zoom => {
+      expect(rowsOf([10_000, 12], [15_000, 12 * zoom])).toEqual([0, 1])
+      expect(rowsOf([10_000, 12 * zoom], [15_000, 12])).toEqual([0, 1])
+      expect(rowsOf([10_000, 12], [12_500, 12], [15_000, 12 * zoom])).toEqual([
+        0, 2,
+      ])
+    },
+  )
+
+  test('two rows on one window cross nothing, however zoomed or reversed', () => {
+    for (const zoom of [0.6, 1, 2.5, 10]) {
+      for (const nudge of [0, 12, -12, 100, -100]) {
+        for (const rev of [false, true]) {
+          const [a, b] = rowsOf([12_500, 12], [12_500 + nudge, 12 * zoom, rev])!
+          expect(a).toBe(b)
+        }
+      }
+    }
+  })
+
+  // a variant row is left out of an end its window does not show
+  test('a nudge that pushes one end off a row crosses nothing', () => {
+    const end = (level: number, x: number) => ({
+      level,
+      x,
+      width: 1000,
+      bpPerPx: 1,
+    })
+    expect(
+      pickRows([end(0, 120), end(1, 90)], [end(1, 990)])?.map(e => e.level),
+    ).toEqual([1, 1])
+  })
+
+  // each row shows 10 kb forward beside 10 kb reversed, end to end
+  test.each([50, 100, 200, -50, -100, -200])(
+    'a forward region beside a reversed one, panned %i px in one row, crosses nothing',
+    pan => {
+      const rowsAt = (x: number, reversed: boolean) =>
+        [0, pan].map((shift, level) => ({
+          level,
+          x: x - shift,
+          width: 1000,
+          bpPerPx: reversed ? -20 : 20,
+        }))
+      // 6,000 in 0-10,000 and 14,000 in 10,000-20,000 reversed
+      const picked = pickRows(rowsAt(300, false), rowsAt(800, true))!
+      expect(picked[0].level).toBe(picked[1].level)
+      // an equal distance either side of the middle
+      const even = pickRows(rowsAt(250, false), rowsAt(750, true))!
+      expect(even[0].level).toBe(even[1].level)
+    },
+  )
+
+  test('a launched call crosses to a reversed row', () => {
+    expect(rowsOf([10_000, 12], [15_000, 12, true])).toEqual([0, 1])
+    expect(rowsOf([10_000, 12, true], [15_000, 12, true])).toEqual([0, 1])
+  })
 
   test('a call beside the one launched stays in one row', () => {
     expect(rowsFor([500, 800], 600, 650)).toEqual([0, 0])
@@ -249,7 +327,9 @@ describe('pickRows', () => {
   })
 
   test('an end no row holds picks nothing', () => {
-    expect(pickRows([{ level: 0, x: 5, width: 1000 }], [])).toBeUndefined()
+    expect(
+      pickRows([{ level: 0, x: 5, width: 1000, bpPerPx: 1 }], []),
+    ).toBeUndefined()
   })
 })
 

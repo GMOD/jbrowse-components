@@ -100,6 +100,59 @@ test('a snapshot whose write failed is written again, not skipped as saved', asy
   ])
 })
 
+// `updatedAt` is weighed against the time of this tab's own copy, so a write that
+// is slow to land must not pass for a later state than it holds
+test('a row is dated when its snapshot was taken, not when it landed', async () => {
+  const root = makeRoot()
+  let open = (_db: SessionDBHandle) => {}
+  jest.mocked(getSessionDB).mockReturnValueOnce(
+    new Promise(resolve => {
+      open = resolve
+    }),
+  )
+  const saving = save(root)
+  const taken = Date.now()
+  await new Promise(resolve => setTimeout(resolve, 30))
+  open(db)
+  await saving
+  const { takenAt } = jest.mocked(upsertSessionRows).mock.calls[0]![2]
+  expect(+takenAt).toBeLessThanOrEqual(taken)
+})
+
+test('the copy an unload leaves says whether the database has it', async () => {
+  const root = makeRoot()
+  const unsavedAtUnload = () => {
+    window.dispatchEvent(new Event('beforeunload'))
+    return JSON.parse(sessionStorage.getItem('current')!).unsaved
+  }
+  expect(unsavedAtUnload()).toBe(true)
+  await save(root)
+  expect(unsavedAtUnload()).toBe(false)
+  root.renameCurrentSession('renamed')
+  expect(unsavedAtUnload()).toBe(true)
+  jest
+    .mocked(upsertSessionRows)
+    .mockRejectedValueOnce(new Error('QuotaExceededError'))
+  await expect(save(root)).rejects.toThrow('QuotaExceededError')
+  expect(unsavedAtUnload()).toBe(true)
+})
+
+// with no Web Locks another tab can have saved this id since, and an idle tab's
+// unload must not pass its older state off as later
+test('an unload with nothing changed keeps the time the state was saved', async () => {
+  const root = makeRoot()
+  await save(root)
+  const { takenAt } = jest.mocked(upsertSessionRows).mock.calls[0]![2]
+  await new Promise(resolve => setTimeout(resolve, 30))
+  const dateAtUnload = () => {
+    window.dispatchEvent(new Event('beforeunload'))
+    return +new Date(JSON.parse(sessionStorage.getItem('current')!).createdAt)
+  }
+  expect(dateAtUnload()).toBe(+takenAt)
+  root.renameCurrentSession('renamed')
+  expect(dateAtUnload()).toBeGreaterThan(+takenAt)
+})
+
 test('rewriting a failed boot write keeps it unedited', async () => {
   const root = makeRoot()
   jest

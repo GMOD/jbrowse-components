@@ -306,6 +306,17 @@ export interface RowEnd {
   x: number
   /** the row's width */
   width: number
+  /** the row's zoom, negative where the region holding the end is reversed */
+  bpPerPx: number
+}
+
+/** An end `placeOnRow` placed in a row of this width and zoom. */
+export function rowEnd(
+  level: number,
+  { x, reversed }: { x: number; reversed: boolean },
+  { width, bpPerPx }: { width: number; bpPerPx: number },
+): RowEnd {
+  return { level, x, width, bpPerPx: reversed ? -bpPerPx : bpPerPx }
 }
 
 /** How far outside its row's window an end lies, in px, 0 for one it shows. */
@@ -321,6 +332,12 @@ function nearestRow<T extends RowEnd>(ends: T[]) {
     const farther = offPanel(b) - offPanel(a) || offCenter(b) - offCenter(a)
     return farther < 0 ? b : a
   })
+}
+
+// Rows can differ in zoom and orientation, so only a distance in bp compares
+// one row's window with another's.
+function bpFromMiddle({ x, width, bpPerPx }: RowEnd) {
+  return (x - width / 2) * bpPerPx
 }
 
 function inRow<T extends RowEnd>(ends: T[], { level }: RowEnd) {
@@ -357,11 +374,13 @@ export function pickRows<A extends RowEnd, B extends RowEnd>(
       const from1 = inRow(ends1, b)
       const from2 = inRow(ends2, a)
       const apart = from1
-        ? Math.abs(from1.x - a.x)
+        ? Math.abs(bpFromMiddle(from1) - bpFromMiddle(a))
         : from2
-          ? Math.abs(from2.x - b.x)
+          ? Math.abs(bpFromMiddle(from2) - bpFromMiddle(b))
           : Infinity
-      return a.level === b.level || apart < Math.abs(whole2.x - whole1.x) / 2
+      // in px first: one row can show the two ends in opposite orientations
+      const length = Math.abs((whole2.x - whole1.x) * whole1.bpPerPx)
+      return a.level === b.level || apart < length / 2
         ? [whole1, whole2]
         : [a, b]
     }

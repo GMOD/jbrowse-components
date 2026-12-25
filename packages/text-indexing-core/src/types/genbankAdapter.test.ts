@@ -154,6 +154,24 @@ FEATURES             Location/Qualifiers
     ])
   })
 
+  test('a CDS past the origin listed ahead of one that crosses it is found where that one starts', async () => {
+    const file = path.join(tmpDir, 'hbv.gbk')
+    fs.writeFileSync(
+      file,
+      `LOCUS       NC_003977               3182 bp    DNA     circular VRL 25-MAR-2021
+FEATURES             Location/Qualifiers
+     CDS             157..837
+                     /gene="S"
+     CDS             join(2850..3182,1..837)
+                     /gene="S"
+//
+`,
+    )
+    expect((await index(file)).map(hit => hit.loc)).toEqual([
+      'NC_003977:2850..4019',
+    ])
+  })
+
   test('a GenbankAdapter track in a config is indexed, not skipped', async () => {
     const file = path.join(tmpDir, 'sakai.gbk')
     fs.writeFileSync(file, genbank)

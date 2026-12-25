@@ -59,20 +59,54 @@ export async function loadPluginRecords(defs: PluginDefinition[]) {
   return { records, failures: [...unresolved, ...failures] }
 }
 
-export function readSessionFromStorage(query: string) {
+/** This tab's own copy of a session, as persistence.ts writes it */
+export interface TabCopy {
+  snapshot: Snap
+  /** an invalid date, which compares as neither older nor newer, if not recorded */
+  takenAt: Date
+  /** whether it holds changes the database never got */
+  unsaved: boolean
+  /** the config it was saved with, absent on a copy an earlier build wrote */
+  configPath?: string
+}
+
+export function readSessionFromStorage(query: string): TabCopy | undefined {
   try {
     const str = sessionStorage.getItem('current')
     if (str) {
       const parsed: unknown = JSON.parse(str)
-      const snap = isObject(parsed) ? parsed.session : undefined
-      if (isObject(snap) && query === snap.id) {
-        return snap
+      if (
+        isObject(parsed) &&
+        isObject(parsed.session) &&
+        query === parsed.session.id
+      ) {
+        return {
+          snapshot: parsed.session,
+          takenAt: new Date(String(parsed.createdAt)),
+          unsaved: parsed.unsaved === true,
+          configPath:
+            typeof parsed.configPath === 'string'
+              ? parsed.configPath
+              : undefined,
+        }
       }
     }
   } catch (e) {
     console.error(e)
   }
   return undefined
+}
+
+/** Records that the database now holds what this tab's copy does */
+export function markTabCopySaved() {
+  try {
+    const { unsaved, ...record } = JSON.parse(
+      sessionStorage.getItem('current') ?? '{}',
+    ) as Snap
+    sessionStorage.setItem('current', JSON.stringify(record))
+  } catch (e) {
+    console.error(e)
+  }
 }
 
 export async function readSessionFromIDB(query: string) {
@@ -85,11 +119,10 @@ export async function readSessionFromIDB(query: string) {
   }
 }
 
-/** The config a saved session is recorded under, or undefined with no record */
-export async function readSessionConfigKey(id: string) {
+export async function readSessionMetadata(id: string) {
   try {
     const db = await getSessionDB()
-    return (await db?.get('metadata', id))?.configPath
+    return await db?.get('metadata', id)
   } catch (e) {
     console.error(e)
     return undefined
@@ -98,8 +131,8 @@ export async function readSessionConfigKey(id: string) {
 
 /**
  * Puts a session into the autosave database from outside the root model that
- * owns it — the crash-recovery path, which has to keep a session it is about to
- * stop being the current one.
+ * owns it: the boot, which has to keep a session that is about to stop being
+ * this tab's current one (a crash started over, or a copy opened in its place).
  *
  * Needed because the two autosaves are not equivalent. The sessionStorage
  * mirror is the fresher of the pair (the unload flush writes there and not
@@ -121,7 +154,7 @@ export async function writeSessionToIDB(snap: Snap, configPath: string) {
       await upsertSessionRows(
         db,
         { ...snap, id, name },
-        { id, name, configPath, edited: true },
+        { id, name, configPath, edited: true, takenAt: new Date() },
       )
       return true
     }

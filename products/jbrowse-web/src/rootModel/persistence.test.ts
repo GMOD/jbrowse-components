@@ -77,6 +77,14 @@ test('unload writes the latest name, not the one from the last debounce tick', (
   expect(storedSessionName()).toBe('renamed since')
 })
 
+test('unload writes the config the session is open on', () => {
+  makeRoot()
+  unload()
+  expect(JSON.parse(sessionStorage.getItem('current')!).configPath).toBe(
+    'http://localhost/config.json',
+  )
+})
+
 test('unload writes a track edit its session has not saved yet', () => {
   const root = makeRoot()
   editTrackName(root, 'Edited name')

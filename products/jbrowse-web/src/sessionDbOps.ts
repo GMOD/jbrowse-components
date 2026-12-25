@@ -82,18 +82,19 @@ export interface SessionRowIdent {
   configPath: string
   /** whether this write is of a change, rather than of the state it booted in */
   edited: boolean
+  /** when the snapshot was taken, which can be well before the write lands */
+  takenAt: Date
 }
 
 export function nextSessionMetadata(
   prev: SessionMetadata | undefined,
   snap: Session,
-  { id, name, configPath, edited }: SessionRowIdent,
+  { id, name, configPath, edited, takenAt }: SessionRowIdent,
 ): SessionMetadata {
-  const now = new Date()
   return {
     favorite: prev?.favorite ?? false,
-    createdAt: prev?.createdAt ?? now,
-    updatedAt: now,
+    createdAt: prev?.createdAt ?? takenAt,
+    updatedAt: takenAt,
     name,
     id,
     configPath: prev?.configPath ?? configPath,

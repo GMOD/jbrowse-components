@@ -117,7 +117,7 @@ describe('isOverlayConnection', () => {
   ) {
     const connections = layOutConnections(chains, entryLayouts, rows)
     const picks = pickCopies(connections, () => ({
-      layouts: rows.map(() => ({ width: 1000 })),
+      layouts: rows.map(() => ({ width: 1000, bpPerPx: 1 })),
       getX: (_level, _refName, x) => ({ x, reversed: false }),
     }))
     return placeConnections(connections, entryLayouts, picks).filter(c =>
