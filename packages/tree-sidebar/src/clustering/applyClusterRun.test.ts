@@ -1,4 +1,12 @@
+import { amendStep } from '@jbrowse/core/util/TimeTraveller'
+
 import { applyClusterRun, clusteredCladeLayout } from './applyClusterRun.ts'
+
+jest.mock('@jbrowse/core/util/TimeTraveller', () => ({
+  amendStep: jest.fn((_node: unknown, write: () => void) => {
+    write()
+  }),
+}))
 
 const row = (name: string) => ({ name })
 
@@ -26,6 +34,34 @@ test('lands the layout from the row lists the run started with', async () => {
     provenance: { regions: [], settings: [] },
   })
 })
+
+// undo takes back a run from the dialog, and one the session declared with the
+// step that declared it
+test.each([
+  [true, 1],
+  [undefined, 0],
+])(
+  'a run declared %s joins the step before it %i times',
+  async (declared, n) => {
+    jest.mocked(amendStep).mockClear()
+    const rows = [row('a'), row('b')]
+    const model = {
+      arrangedRows: rows,
+      rowSort: [],
+      rowAlias: undefined,
+      setRowOrder: jest.fn(),
+    }
+    await applyClusterRun({
+      model,
+      rows,
+      declared,
+      provenance: { regions: [], settings: [] },
+      matrix: async () => ({ order: [1, 0] }),
+    })
+    expect(model.setRowOrder).toHaveBeenCalledTimes(1)
+    expect(amendStep).toHaveBeenCalledTimes(n)
+  },
+)
 
 // A run on a domain-seeded track composes with the seed instead of overwriting
 // it: the dendrogram turns towards the declared order and the layout follows

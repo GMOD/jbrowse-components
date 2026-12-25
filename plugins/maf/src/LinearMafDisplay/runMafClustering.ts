@@ -38,6 +38,7 @@ export async function runMafClustering({
   regions,
   signal,
   statusCallback,
+  declared,
 }: {
   model: MafClusterSelf
   rpcManager: ClusterIdentityMatrixCaller
@@ -45,12 +46,14 @@ export async function runMafClustering({
   regions: Region[]
   signal: AbortSignal
   statusCallback: (status: RpcStatus) => void
+  declared?: boolean
 }) {
   const { shownRows: rows, adapterConfig } = model
   const byteLimit = model.resolvedByteLimit()
   await applyClusterRun({
     model,
     rows,
+    declared,
     // The locus is the whole provenance: the bin count is fixed and every row
     // of the window is scored.
     provenance: clusterProvenanceFromRegions(regions),

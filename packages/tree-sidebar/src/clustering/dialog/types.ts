@@ -14,6 +14,12 @@ export interface ClusterRunArgs {
   regions: Region[]
   signal: AbortSignal
   statusCallback: (arg: RpcStatus) => void
+  /**
+   * Set for a run the display makes by itself, one its session declared: the
+   * order it lands joins the undo step before it (`amendStep`), where a run
+   * from the dialog is a step of its own.
+   */
+  declared?: boolean
 }
 
 /**

@@ -24,6 +24,7 @@ export async function runGenotypeClustering({
   regions,
   signal,
   statusCallback,
+  declared,
 }: {
   model: ReducedModel
   rpcManager: ClusterGenotypeMatrixCaller
@@ -31,6 +32,7 @@ export async function runGenotypeClustering({
   regions: Region[]
   signal: AbortSignal
   statusCallback: (status: RpcStatus) => void
+  declared?: boolean
 }) {
   const { shownRows: rows, siteFilter, filters, rowsField } = model
   if (!model.sourcesBase) {
@@ -42,6 +44,7 @@ export async function runGenotypeClustering({
   await applyClusterRun({
     model,
     rows,
+    declared,
     matrix: () =>
       rpcManager.call(sessionId, 'MultiSampleVariantClusterGenotypeMatrix', {
         ...genotypeMatrixArgs(model, regions),

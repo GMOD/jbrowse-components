@@ -1,3 +1,5 @@
+import { amendStep } from '@jbrowse/core/util/TimeTraveller'
+
 import { placedRows } from '../rows/arrangeRows.ts'
 import { rotateClusterRun } from './rotateClusterRun.ts'
 
@@ -24,16 +26,21 @@ export interface ClusterRunModel<S extends { name: string }> {
  * the row order back off it, so a sort-seeded track keeps its leading rows as
  * early as the topology allows and still draws the tree. A sort written against
  * samples leads with their haplotype rows (`placedRows`).
+ *
+ * A `declared` run's order joins the undo step before it
+ * (`ClusterRunArgs.declared`).
  */
 export async function applyClusterRun<S extends { name: string }>({
   model,
   rows,
   provenance,
+  declared,
   matrix,
 }: {
   model: ClusterRunModel<S>
   rows: S[]
   provenance: ClusterProvenance
+  declared?: boolean
   matrix: () => Promise<{ order: number[]; tree?: string }>
 }) {
   const { arrangedRows, rowAlias, rowSort } = model
@@ -42,10 +49,17 @@ export async function applyClusterRun<S extends { name: string }>({
     domain: placedRows(rows, rowSort, rowAlias),
     ...(await matrix()),
   })
-  model.setRowOrder(clusteredCladeLayout({ rows, arrangedRows, order }), {
-    tree,
-    provenance,
-  })
+  const write = () => {
+    model.setRowOrder(clusteredCladeLayout({ rows, arrangedRows, order }), {
+      tree,
+      provenance,
+    })
+  }
+  if (declared) {
+    amendStep(model, write)
+  } else {
+    write()
+  }
 }
 
 // An order that skipped or repeated a row would drop or double it, silently and

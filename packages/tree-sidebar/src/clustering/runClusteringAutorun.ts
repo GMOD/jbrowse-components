@@ -3,6 +3,7 @@ import {
   getSession,
   locStringsToRegions,
 } from '@jbrowse/core/util'
+import { amendStep } from '@jbrowse/core/util/TimeTraveller'
 import { isAbortException } from '@jbrowse/core/util/aborting'
 import { onTrackAssembly } from '@jbrowse/display-kit/foundationView'
 import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
@@ -44,6 +45,9 @@ import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
 // `inFlight` gate is this path's own: the status channel is out-of-band from the
 // call's return value, so a callback landing after the `finally` would otherwise
 // set a status with no run behind it and pin the chip up for good.
+//
+// The order and the clear both join the undo step before them (`amendStep`): as
+// a step of their own, undo set the request again and the run answered it.
 //
 // A run clears only its own request: one naming another `clusterRegion` while
 // it is in flight is the next run, which `inFlight` clearing starts. A run that
@@ -114,6 +118,7 @@ export function setupRunClusteringAutorun(
             clusterRunArgs(self, await clusterRegions(self), {
               signal: controller.signal,
               statusCallback: stream.statusCallback,
+              declared: true,
             }),
           )
         } catch (e) {
@@ -140,8 +145,10 @@ export function setupRunClusteringAutorun(
           ) {
             // both halves of the trigger, since the region is its argument: a
             // saved session must not keep a locus that no run is coming for
-            self.setRunClustering(undefined)
-            self.setClusterRegion(undefined)
+            amendStep(self, () => {
+              self.setRunClustering(undefined)
+              self.setClusterRegion(undefined)
+            })
           }
           setInFlight(undefined)
         }

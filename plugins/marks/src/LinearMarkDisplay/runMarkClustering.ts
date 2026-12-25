@@ -96,6 +96,7 @@ export async function runMarkClustering({
   sessionId,
   signal,
   statusCallback,
+  declared,
 }: {
   model: MarkClusterModel
   regions: Region[]
@@ -103,12 +104,14 @@ export async function runMarkClustering({
   sessionId: string
   signal: AbortSignal
   statusCallback: (status: RpcStatus) => void
+  declared?: boolean
 }) {
   const { shownRows: rows, rowsField } = model
   const args = await markRowMatrixArgs(model, regions, signal)
   await applyClusterRun({
     model,
     rows,
+    declared,
     provenance: clusterProvenanceFromRegions(regions, [
       { name: 'rows', value: rowsField },
       args.compare === 'y'

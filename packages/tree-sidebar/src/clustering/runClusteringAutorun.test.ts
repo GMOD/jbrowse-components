@@ -28,6 +28,13 @@ jest.mock('@jbrowse/display-kit/foundationView', () => ({
   onTrackAssembly: () => () => true,
 }))
 
+// the stand-in display sits in no session, which amendStep writes nothing for
+jest.mock('@jbrowse/core/util/TimeTraveller', () => ({
+  amendStep: (_node: unknown, write: () => void) => {
+    write()
+  },
+}))
+
 const Display = types
   .model('TestClusteringDisplay', {
     runClustering: types.maybe(types.boolean),

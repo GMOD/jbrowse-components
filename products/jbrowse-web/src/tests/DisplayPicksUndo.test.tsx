@@ -43,13 +43,13 @@ type Opened = Awaited<ReturnType<typeof createView>>
 
 // A file far enough away that what a display picks off it comes after the edit
 // that opened the display is recorded.
-function slowDown({ session }: Opened, method: string) {
+function slowDown({ session }: Opened, ...methods: string[]) {
   const { rpcManager } = session
   const call = rpcManager.call.bind(rpcManager)
   jest
     .spyOn(rpcManager, 'call')
     .mockImplementation(async (...args: Parameters<typeof call>) => {
-      if (args[1] === method) {
+      if (methods.includes(args[1])) {
         await sleep(RECORDED_MS)
       }
       return call(...args)
@@ -293,3 +293,80 @@ test('undo of opening a view opens no plot dialog for a scan that answers after 
     expect(session.queueOfDialogs).toHaveLength(1)
   }, delay)
 }, 60000)
+
+// Each display with a row sidebar, with the call that brings its rows and the
+// one that clusters them.
+const ROW_DISPLAYS = [
+  {
+    trackId: 'gff3tabix_genes',
+    display: {
+      type: 'LinearMarkDisplay',
+      marks: [{ mark: 'rect' }],
+      rows: { field: 'type' },
+    },
+    pos: 1200,
+    fetches: 'CoreGetEncodedLayers',
+    clusters: 'MarkClusterRows',
+  },
+  {
+    trackId: 'volvox_microarray_multi_multirowxy',
+    display: { type: 'LinearWiggleDisplay' },
+    pos: 1200,
+    fetches: 'RenderMultiWiggleData',
+    clusters: 'MultiWiggleClusterScoreMatrix',
+  },
+  {
+    trackId: 'volvox_test_vcf',
+    display: { type: 'LinearVariantDisplay' },
+    pos: 5005,
+    fetches: 'MultiSampleVariantGetCellData',
+    clusters: 'MultiSampleVariantClusterGenotypeMatrix',
+  },
+  {
+    trackId: 'volvox_maf',
+    display: { type: 'LinearMafDisplay' },
+    pos: 1200,
+    fetches: 'LinearMafGetAlignmentData',
+    clusters: 'LinearMafClusterIdentityMatrix',
+  },
+]
+
+test.each(
+  ROW_DISPLAYS.flatMap(d => [
+    { ...d, launch: { sortRowsBy: { refName: 'ctgA', pos: d.pos } } },
+    { ...d, launch: { runClustering: true } },
+  ]),
+)(
+  'the rows of a $display.type launched with $launch are ordered in the step that launched it',
+  async ({ trackId, display, launch, fetches, clusters }) => {
+    const opened = await createView(volvoxConfigWithTracks([trackId]))
+    const { session } = opened
+    slowDown(opened, fetches, clusters)
+    const history = historyOf(opened)
+    await sleep(RECORDED_MS)
+    const before = history.undoIdx
+    const second = await session.launchView('LinearGenomeView', {
+      assembly: 'volvox',
+      loc: 'ctgA:1..8000',
+      tracks: [{ trackId, ...display, ...launch }],
+    })
+    const rowSort = () =>
+      (second.tracks[0]?.displays[0] as { rowSort?: string[] } | undefined)
+        ?.rowSort ?? []
+    await waitFor(() => {
+      expect(rowSort().length).toBeGreaterThan(1)
+    }, delay)
+    await sleep(RECORDED_MS)
+    expect(history.undoIdx).toBe(before + 1)
+
+    history.undo()
+    await landsOn(opened, before)
+    expect(session.views).toHaveLength(1)
+
+    history.redo()
+    await sleep(RECORDED_MS)
+    expect(history.undoIdx).toBe(before + 1)
+    expect(session.views).toHaveLength(2)
+  },
+  60000,
+)

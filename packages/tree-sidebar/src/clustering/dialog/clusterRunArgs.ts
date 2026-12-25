@@ -28,7 +28,7 @@ export function clusterRunRegions(model: IStateTreeNode) {
 export function clusterRunArgs(
   model: IStateTreeNode,
   regions: Region[],
-  handles: Pick<ClusterRunArgs, 'signal' | 'statusCallback'>,
+  handles: Pick<ClusterRunArgs, 'signal' | 'statusCallback' | 'declared'>,
 ): ClusterRunArgs {
   return {
     rpcManager: getRpcHost(model).rpcManager,

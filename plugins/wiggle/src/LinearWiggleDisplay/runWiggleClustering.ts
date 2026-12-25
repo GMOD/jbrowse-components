@@ -22,6 +22,7 @@ export async function runWiggleClustering({
   regions,
   signal,
   statusCallback,
+  declared,
 }: {
   model: ReducedModel
   rpcManager: ClusterScoreMatrixCaller
@@ -32,11 +33,13 @@ export async function runWiggleClustering({
   regions: Region[]
   signal: AbortSignal
   statusCallback: (status: RpcStatus) => void
+  declared?: boolean
 }) {
   const args = clusterScoreMatrixArgs(model, samplesPerPixel, regions)
   await applyClusterRun({
     model,
     rows: args.sources,
+    declared,
     // Sampling density belongs in the caption because it changes the matrix:
     // the columns are pixel bins, so the same locus at a different density is
     // a different set of measurements. The parsed value, not the raw field

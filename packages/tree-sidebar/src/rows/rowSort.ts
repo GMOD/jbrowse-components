@@ -1,5 +1,6 @@
 import { canonicalizeViewRefName } from '@jbrowse/core/util'
-import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
+import { amendStep } from '@jbrowse/core/util/TimeTraveller'
+import { addDisposer } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 
 import type { IStateTreeNode } from '@jbrowse/mobx-state-tree'
@@ -210,11 +211,7 @@ export function setupRowSortAutorun(
     // about — the multi-sample variant sort needs a RECORD at the position,
     // not merely a loaded region over it, so a session `sortRowsBy` on a
     // variant-free column sorted nothing and cleared itself.
-    // A promise holds the trigger until it resolves.
-    sortRows: (
-      refName: string,
-      pos: number,
-    ) => void | boolean | Promise<boolean>
+    sortRows: (refName: string, pos: number) => void | boolean
   },
 ) {
   addDisposer(
@@ -261,19 +258,13 @@ export function setupRowSortAutorun(
         if (!loaded) {
           return
         }
-        // Only this spec: one a session wrote while an async sort was in
-        // flight is the next sort, not this one's to clear.
-        const clearIfSorted = (sorted: void | boolean) => {
-          if (sorted !== false && isAlive(self) && self.sortRowsBy === spec) {
+        // The order and the clear join the undo step before them: as a step of
+        // their own, undo set the spec again and the rows sorted by it again.
+        amendStep(self, () => {
+          if (opts.sortRows(refName, spec.pos) !== false) {
             self.setSortRowsBy(undefined)
           }
-        }
-        const sorted = opts.sortRows(refName, spec.pos)
-        if (sorted instanceof Promise) {
-          void sorted.then(clearIfSorted, () => {})
-        } else {
-          clearIfSorted(sorted)
-        }
+        })
       },
       { name: opts.name },
     ),
