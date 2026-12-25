@@ -51,7 +51,7 @@ The graph view is a beta plugin. We welcome your [feedback](/contact).
 - for [the walks as PAF](#walks-as-paf): `python3` and the
   [JBrowse CLI](/docs/cli) for `make-pif`
 
-<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.6.1+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- BEGIN GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.8.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ```bash
 # Debian/Ubuntu
@@ -60,12 +60,12 @@ sudo apt install tabix bcftools
 conda install -c bioconda -c conda-forge htslib bcftools gfatools minigraph \
   vg
 # any platform
-# gfa-to-tabix 6.6.1 or later
+# gfa-to-tabix 6.8.0 or later
 cargo install gfa-to-tabix
 npm install -g @jbrowse/cli@next
 ```
 
-<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.6.1+,gfatools,minigraph,vg,jbrowse-cli -->
+<!-- END GENERATED TUTORIAL_INSTALL htslib,bcftools,gfa-to-tabix@6.8.0+,gfatools,minigraph,vg,jbrowse-cli -->
 
 ## Download the data
 
@@ -78,11 +78,15 @@ from the rGFA, which has the structural variants alone:
 B=https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38
 # base-level GFA with every haplotype's walk, 64 GB
 wget -c $B.gfa.gz
+# the same graph before unaligned sequence was clipped, to list the gaps in the
+# assemblies from, 71 GB
+wget -c $B.full.gfa.gz
 # SV-resolution rGFA, 0.8 GB
 wget -c $B.sv.gfa.gz
 C=https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-chm13/hprc-v2.1-mc-chm13
-# the same graph built on T2T-CHM13, for walks on hs1, 66 GB
+# both graphs built on T2T-CHM13, for walks on hs1, 66 GB and 71 GB
 wget -c $C.gfa.gz
+wget -c $C.full.gfa.gz
 ```
 
 <details>
@@ -152,16 +156,26 @@ from inside the deletion too.
 Index the GRCh38 graph against GRCh38:[^walks-cost]
 
 ```bash
+# the gaps in the assemblies, runs of 10 N or more
+gfa-to-tabix gaps hprc-v2.1-mc-grch38.full.gfa.gz -o grch38.gaps.bed
 # --refs: the reference sample whose coordinates the walk file is in
+# --gaps: a walk stops at each gap, and the walk file marks the gap
 gfa-to-tabix hprc-v2.1-mc-grch38.gfa.gz --walks --refs GRCh38 \
-  -o hprc-v2.1-mc-grch38
+  --gaps grch38.gaps.bed -o hprc-v2.1-mc-grch38
 ```
+
+A run of N is a gap in an assembly, where the sequence is unknown. Without
+`--gaps`, a track can draw the reference across a gap as deleted. If the list
+comes out empty, leave `--gaps` out. For a Minigraph-Cactus graph of your own,
+`cactus-pangenome --gfa clip full` writes both GFAs.
 
 For a track on T2T-CHM13, index the CHM13-built graph. Its reference passes no
 node twice, so every step is placed exactly:
 
 ```bash
-gfa-to-tabix hprc-v2.1-mc-chm13.gfa.gz --walks --refs CHM13 -o hprc-v2.1-mc-chm13
+gfa-to-tabix gaps hprc-v2.1-mc-chm13.full.gfa.gz -o chm13.gaps.bed
+gfa-to-tabix hprc-v2.1-mc-chm13.gfa.gz --walks --refs CHM13 \
+  --gaps chm13.gaps.bed -o hprc-v2.1-mc-chm13
 ```
 
 Each sample in `--refs` gets two files, `<prefix>.<sample>.walks.gz` and its
@@ -714,4 +728,4 @@ gfa-to-tabix fold hprc-v2.1-mc-grch38.sv.gfa.gz --below 10000 --drop-n-skips -o 
 [^walks-cost]:
     On a shared 24-core machine `gfa-to-tabix` took 90 minutes and 8 GB of
     memory for GRCh38's 1.6 GB walk file, and 50 minutes and 9 GB for CHM13's
-    1.8 GB.
+    1.8 GB. Listing the gaps of the CHM13 graph took 43 minutes and 3 GB.

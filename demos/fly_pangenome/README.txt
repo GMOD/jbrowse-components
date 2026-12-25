@@ -134,7 +134,10 @@ Files
                                             turned into walks by gfa-to-tabix
                                             6.2.0 from-gaf and --walks --refs
                                             dm6. GfaWalksSyntenyAdapter takes
-                                            the prefix fly-dm6-minigraph.dm6
+                                            the prefix fly-dm6-minigraph.dm6.
+                                            It marks no gap in an assembly, so
+                                            the reference across one can be
+                                            drawn as deleted. No config reads it
 
   sources.sha256.tsv                        name, accession and SHA-256 of
                                             each assembly's genomic.fna

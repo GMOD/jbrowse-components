@@ -12,16 +12,28 @@ sequence() {
 }
 
 # `walks <reference sample>` writes graph.rgfa and, with a W line for each
-# haplotype, graph.gfa.gz
+# haplotype, graph.gfa.gz. With a second argument, HG01109's contig has a gap
+# where its walk breaks, and whole.gfa.gz has that contig whole, as an unclipped
+# graph does
 walks() {
+  local stops=()
   sequence K12 "$1#0#chr1" reference.fa
   sequence Sakai 'HG01109#1#c1' HG01109.fa
   sequence IAI39 'HG00099#1#c1' HG00099.fa
+  if [ -n "${2:-}" ]; then
+    gapped HG01109.fa 300001 >scaffold.fa
+    mv scaffold.fa HG01109.fa
+    printf 'HG01109#1#c1\t300000\t300100\n' >gap.bed
+    stops=(--gaps gap.bed)
+    tail -n +2 HG01109.fa | tr -d '\n' | awk -v OFS='\t' '{
+      print "S", 1, $0
+      print "W", "HG01109", 1, "c1", 0, length($0), ">1" }' | gzip >whole.gfa.gz
+  fi
   minigraph -cxggs reference.fa HG01109.fa HG00099.fa >graph.rgfa
   for sample in HG01109 HG00099; do
     minigraph -cxasm --vc graph.rgfa "$sample.fa" >"$sample.gaf"
   done
-  gfa-to-tabix from-gaf graph.rgfa HG01109.gaf HG00099.gaf -o graph.gfa.gz
+  gfa-to-tabix from-gaf graph.rgfa HG01109.gaf HG00099.gaf "${stops[@]}" -o graph.gfa.gz
 }
 
 # A walk file holds both haplotypes, against the reference the page names
@@ -39,21 +51,27 @@ check_downloads() {
   chmod +x bin/wget
   export PATH=$PWD/bin:$PATH
   run_fence 'wget -c $B.gfa.gz'
-  [ "$(grep -ci '^content-length: [0-9]\{9,\}' printed)" = 3 ]
+  [ "$(grep -ci '^content-length: [0-9]\{9,\}' printed)" = 5 ]
 }
 
 check_walks_grch38() {
-  walks GRCh38
+  walks GRCh38 gap
+  mv whole.gfa.gz hprc-v2.1-mc-grch38.full.gfa.gz
   mv graph.gfa.gz hprc-v2.1-mc-grch38.gfa.gz
   run_fence '--walks --refs GRCh38'
   expect_walks hprc-v2.1-mc-grch38.GRCh38
+  # and HG01109's gap is marked
+  grep -P '\tHG01109#1#c1\t.*\tnBp:i:100' walks
 }
 
 check_walks_chm13() {
-  walks CHM13
+  walks CHM13 gap
+  mv whole.gfa.gz hprc-v2.1-mc-chm13.full.gfa.gz
   mv graph.gfa.gz hprc-v2.1-mc-chm13.gfa.gz
   run_fence '--walks --refs CHM13'
   expect_walks hprc-v2.1-mc-chm13.CHM13
+  # and HG01109's gap is marked
+  grep -P '\tHG01109#1#c1\t.*\tnBp:i:100' walks
 }
 
 check_paf() {
