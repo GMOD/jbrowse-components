@@ -150,10 +150,10 @@ and a group:
   "adapter": {
     "type": "MultiWiggleAdapter",
     "bigWigs": [
-      "https://www.encodeproject.org/files/ENCFF055ZII/@@download/ENCFF055ZII.bigWig",
-      "https://www.encodeproject.org/files/ENCFF826HEW/@@download/ENCFF826HEW.bigWig",
-      "https://www.encodeproject.org/files/ENCFF858LIM/@@download/ENCFF858LIM.bigWig",
-      "https://www.encodeproject.org/files/ENCFF425TNW/@@download/ENCFF425TNW.bigWig"
+      "https://encode-public.s3.amazonaws.com/2020/12/26/af4f53fd-da32-4b7d-b327-c8604941f399/ENCFF055ZII.bigWig",
+      "https://encode-public.s3.amazonaws.com/2020/12/10/10eecf66-3af7-4f4d-872a-2f4fdebaad10/ENCFF826HEW.bigWig",
+      "https://encode-public.s3.amazonaws.com/2020/12/11/ccc72ed9-9b03-4f02-9f57-e824e3b69900/ENCFF858LIM.bigWig",
+      "https://encode-public.s3.amazonaws.com/2020/12/12/1b45753f-68ff-49a4-b86e-dec06d107462/ENCFF425TNW.bigWig"
     ]
   }
 }
@@ -192,14 +192,14 @@ Each entry sets a `source`, its name on screen, with an optional `color` and
         "type": "BigWigAdapter",
         "source": "k1",
         "color": "red",
-        "uri": "https://www.encodeproject.org/files/ENCFF055ZII/@@download/ENCFF055ZII.bigWig",
+        "uri": "https://encode-public.s3.amazonaws.com/2020/12/26/af4f53fd-da32-4b7d-b327-c8604941f399/ENCFF055ZII.bigWig",
         "group": "group1"
       },
       {
         "type": "BigWigAdapter",
         "source": "k2",
         "color": "blue",
-        "uri": "https://www.encodeproject.org/files/ENCFF826HEW/@@download/ENCFF826HEW.bigWig",
+        "uri": "https://encode-public.s3.amazonaws.com/2020/12/10/10eecf66-3af7-4f4d-872a-2f4fdebaad10/ENCFF826HEW.bigWig",
         "group": "group2"
       }
     ]

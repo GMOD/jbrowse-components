@@ -1711,7 +1711,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://www.encodeproject.org/files/ENCFF303QSJ/@@download/ENCFF303QSJ.bigWig",
+          "uri": "https://encode-public.s3.amazonaws.com/2017/02/24/00c42802-6633-48b5-9a34-d711eeeb472f/ENCFF303QSJ.bigWig",
           "locationType": "UriLocation"
         }
       },
@@ -1732,7 +1732,7 @@
       "adapter": {
         "type": "BigWigAdapter",
         "bigWigLocation": {
-          "uri": "https://www.encodeproject.org/files/ENCFF303QSJ/@@download/ENCFF303QSJ.bigWig",
+          "uri": "https://encode-public.s3.amazonaws.com/2017/02/24/00c42802-6633-48b5-9a34-d711eeeb472f/ENCFF303QSJ.bigWig",
           "locationType": "UriLocation"
         }
       }
@@ -1746,7 +1746,7 @@
       "adapter": {
         "type": "BigBedAdapter",
         "bigBedLocation": {
-          "uri": "https://www.encodeproject.org/files/ENCFF082DRX/@@download/ENCFF082DRX.bigBed",
+          "uri": "https://encode-public.s3.amazonaws.com/2017/02/24/2cf2f939-6aeb-4898-bb57-2c8b03aff0fb/ENCFF082DRX.bigBed",
           "locationType": "UriLocation"
         }
       }
@@ -4192,27 +4192,27 @@
       "adapter": {
         "type": "MultiWiggleAdapter",
         "bigWigs": [
-          "https://www.encodeproject.org/files/ENCFF055ZII/@@download/ENCFF055ZII.bigWig",
-          "https://www.encodeproject.org/files/ENCFF826HEW/@@download/ENCFF826HEW.bigWig",
-          "https://www.encodeproject.org/files/ENCFF858LIM/@@download/ENCFF858LIM.bigWig",
-          "https://www.encodeproject.org/files/ENCFF425TNW/@@download/ENCFF425TNW.bigWig",
-          "https://www.encodeproject.org/files/ENCFF207RBY/@@download/ENCFF207RBY.bigWig",
-          "https://www.encodeproject.org/files/ENCFF289CTN/@@download/ENCFF289CTN.bigWig",
-          "https://www.encodeproject.org/files/ENCFF884IEG/@@download/ENCFF884IEG.bigWig",
-          "https://www.encodeproject.org/files/ENCFF495SBQ/@@download/ENCFF495SBQ.bigWig",
-          "https://www.encodeproject.org/files/ENCFF959EZF/@@download/ENCFF959EZF.bigWig",
-          "https://www.encodeproject.org/files/ENCFF926YZX/@@download/ENCFF926YZX.bigWig",
-          "https://www.encodeproject.org/files/ENCFF269CHA/@@download/ENCFF269CHA.bigWig",
-          "https://www.encodeproject.org/files/ENCFF857KTJ/@@download/ENCFF857KTJ.bigWig",
-          "https://www.encodeproject.org/files/ENCFF109KCQ/@@download/ENCFF109KCQ.bigWig",
-          "https://www.encodeproject.org/files/ENCFF942TZX/@@download/ENCFF942TZX.bigWig",
-          "https://www.encodeproject.org/files/ENCFF140HPM/@@download/ENCFF140HPM.bigWig",
-          "https://www.encodeproject.org/files/ENCFF305JRR/@@download/ENCFF305JRR.bigWig",
-          "https://www.encodeproject.org/files/ENCFF739FDJ/@@download/ENCFF739FDJ.bigWig",
-          "https://www.encodeproject.org/files/ENCFF518OJP/@@download/ENCFF518OJP.bigWig",
-          "https://www.encodeproject.org/files/ENCFF810HHS/@@download/ENCFF810HHS.bigWig",
-          "https://www.encodeproject.org/files/ENCFF939JSB/@@download/ENCFF939JSB.bigWig",
-          "https://www.encodeproject.org/files/ENCFF041TAK/@@download/ENCFF041TAK.bigWig"
+          "https://encode-public.s3.amazonaws.com/2020/12/26/af4f53fd-da32-4b7d-b327-c8604941f399/ENCFF055ZII.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/10/10eecf66-3af7-4f4d-872a-2f4fdebaad10/ENCFF826HEW.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/11/ccc72ed9-9b03-4f02-9f57-e824e3b69900/ENCFF858LIM.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/12/1b45753f-68ff-49a4-b86e-dec06d107462/ENCFF425TNW.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/10/9350b104-7d00-4dfc-abfe-33c7ae160abb/ENCFF207RBY.bigWig",
+          "https://encode-public.s3.amazonaws.com/2021/03/19/06ea2ae9-d1c7-4ce4-b341-6c24a1cd42e5/ENCFF289CTN.bigWig",
+          "https://encode-public.s3.amazonaws.com/2021/02/11/747c9172-dd46-483d-b419-b2200aab1f37/ENCFF884IEG.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/26/fef198c9-4c85-475d-8cc7-be3320881264/ENCFF495SBQ.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/27/603f0f31-161e-4990-ae74-455e5932d987/ENCFF959EZF.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/27/27bd4bf6-bc0b-447b-8a75-da50deea67e9/ENCFF926YZX.bigWig",
+          "https://encode-public.s3.amazonaws.com/2021/03/20/00c9e03a-cca8-49a1-8ab0-6a1482baa67c/ENCFF269CHA.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/11/5411af74-6cda-4d39-b5d5-ef27d73fd4d5/ENCFF857KTJ.bigWig",
+          "https://encode-public.s3.amazonaws.com/2021/03/20/444dfd13-757b-4483-b7ed-ac01af7e2fd3/ENCFF109KCQ.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/11/8d0458bf-3197-42d9-9379-bbb9312d7b8b/ENCFF942TZX.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/11/6d7c149f-41a2-4a0d-a899-8782678e2052/ENCFF140HPM.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/12/3d05e960-b2e5-4615-86b5-de1c14b1cf4e/ENCFF305JRR.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/12/2c063658-ddca-4443-aa0a-10051710617a/ENCFF739FDJ.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/11/f152d328-0b02-44ca-9186-2d0f51972a8e/ENCFF518OJP.bigWig",
+          "https://encode-public.s3.amazonaws.com/2021/03/19/7d2ef9f0-f35b-4337-ae00-17ea626f03c4/ENCFF810HHS.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/12/12/a1165880-150a-4ddf-879b-e202483cfc24/ENCFF939JSB.bigWig",
+          "https://encode-public.s3.amazonaws.com/2020/09/26/1726106e-dbdb-4c4d-89a3-b8fb1e21a2b4/ENCFF041TAK.bigWig"
         ]
       }
     },
@@ -4520,147 +4520,147 @@
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF055ZII/@@download/ENCFF055ZII.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/26/af4f53fd-da32-4b7d-b327-c8604941f399/ENCFF055ZII.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF826HEW/@@download/ENCFF826HEW.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/10/10eecf66-3af7-4f4d-872a-2f4fdebaad10/ENCFF826HEW.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF858LIM/@@download/ENCFF858LIM.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/11/ccc72ed9-9b03-4f02-9f57-e824e3b69900/ENCFF858LIM.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF425TNW/@@download/ENCFF425TNW.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/12/1b45753f-68ff-49a4-b86e-dec06d107462/ENCFF425TNW.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF207RBY/@@download/ENCFF207RBY.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/10/9350b104-7d00-4dfc-abfe-33c7ae160abb/ENCFF207RBY.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF289CTN/@@download/ENCFF289CTN.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2021/03/19/06ea2ae9-d1c7-4ce4-b341-6c24a1cd42e5/ENCFF289CTN.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF884IEG/@@download/ENCFF884IEG.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2021/02/11/747c9172-dd46-483d-b419-b2200aab1f37/ENCFF884IEG.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF495SBQ/@@download/ENCFF495SBQ.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/26/fef198c9-4c85-475d-8cc7-be3320881264/ENCFF495SBQ.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF959EZF/@@download/ENCFF959EZF.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/27/603f0f31-161e-4990-ae74-455e5932d987/ENCFF959EZF.bigWig"
             },
             "group": "group1"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF926YZX/@@download/ENCFF926YZX.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/27/27bd4bf6-bc0b-447b-8a75-da50deea67e9/ENCFF926YZX.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF269CHA/@@download/ENCFF269CHA.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2021/03/20/00c9e03a-cca8-49a1-8ab0-6a1482baa67c/ENCFF269CHA.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF857KTJ/@@download/ENCFF857KTJ.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/11/5411af74-6cda-4d39-b5d5-ef27d73fd4d5/ENCFF857KTJ.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF109KCQ/@@download/ENCFF109KCQ.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2021/03/20/444dfd13-757b-4483-b7ed-ac01af7e2fd3/ENCFF109KCQ.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF942TZX/@@download/ENCFF942TZX.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/11/8d0458bf-3197-42d9-9379-bbb9312d7b8b/ENCFF942TZX.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF140HPM/@@download/ENCFF140HPM.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/11/6d7c149f-41a2-4a0d-a899-8782678e2052/ENCFF140HPM.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF305JRR/@@download/ENCFF305JRR.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/12/3d05e960-b2e5-4615-86b5-de1c14b1cf4e/ENCFF305JRR.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF739FDJ/@@download/ENCFF739FDJ.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/12/2c063658-ddca-4443-aa0a-10051710617a/ENCFF739FDJ.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF518OJP/@@download/ENCFF518OJP.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/11/f152d328-0b02-44ca-9186-2d0f51972a8e/ENCFF518OJP.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF810HHS/@@download/ENCFF810HHS.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2021/03/19/7d2ef9f0-f35b-4337-ae00-17ea626f03c4/ENCFF810HHS.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF939JSB/@@download/ENCFF939JSB.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/12/12/a1165880-150a-4ddf-879b-e202483cfc24/ENCFF939JSB.bigWig"
             },
             "group": "group2"
           },
           {
             "type": "BigWigAdapter",
             "bigWigLocation": {
-              "uri": "https://www.encodeproject.org/files/ENCFF041TAK/@@download/ENCFF041TAK.bigWig"
+              "uri": "https://encode-public.s3.amazonaws.com/2020/09/26/1726106e-dbdb-4c4d-89a3-b8fb1e21a2b4/ENCFF041TAK.bigWig"
             },
             "group": "group2"
           }
