@@ -4,10 +4,9 @@ description: BigWig/BedGraph signal track config and display options
 guide_category: Track types
 ---
 
-A `QuantitativeTrack` shows a single BigWig or bedGraph signal; a
-`MultiQuantitativeTrack` holds several of them in one display. Both draw through
-`LinearWiggleDisplay`, so the scale, color and layout settings below apply to
-either, through `displayDefaults`.
+A `QuantitativeTrack` shows one BigWig or bedGraph signal, and a
+`MultiQuantitativeTrack` holds several. The settings below apply to either,
+through `displayDefaults`. A signal as a line on a log axis:
 
 ```json addtrack
 {
@@ -28,23 +27,32 @@ either, through `displayDefaults`.
 
 ## Display options
 
-The axis is one object, [`encoding.y`](/docs/config/yfieldchannel), the color is
-one object, [`encoding.color`](/docs/config/wiggleencoding/#slot-color), and
-[`rows`](/docs/config/linearwiggledisplay/#slot-rows) sets the layout; all three
-are [`LinearWiggleDisplay`](/docs/config/linearwiggledisplay) slots and all
-three go through `displayDefaults`.
+Four settings of [`LinearWiggleDisplay`](/docs/config/linearwiggledisplay) hold
+most of it:
 
-[`mark`](/docs/config/linearwiggledisplay/#slot-mark) picks `bar`, `point`,
-`line` or `rect`, what a signal is drawn as; `rows` sets how many rows there
-are, so the two can be set independently.
+- **[`mark`](/docs/config/linearwiggledisplay/#slot-mark)** is what a signal is
+  drawn as: `bar`, `rect` (a heatmap), `line` or `point`. A line steps from
+  value to value unless
+  [`interpolate`](/docs/config/wigglemark/#slot-interpolate) is `linear`:
+  `"mark": { "type": "line", "interpolate": "linear" }`
+- **[`encoding.y`](/docs/config/yfieldchannel)** is the axis: its
+  [`scale`](/docs/config/yscale), its title and grid, and reference lines
+- **[`encoding.color`](/docs/config/wiggleencoding/#slot-color)** is the
+  [color](#colors)
+- **[`rows`](/docs/config/linearwiggledisplay/#slot-rows)** is the
+  [layout of several signals](#many-signals-in-one-track)
 
-A line's [`mark.interpolate`](/docs/config/wigglemark/#slot-interpolate) is
-`step` or `linear`: `"mark": { "type": "line", "interpolate": "linear" }`.
+<Figure src="/img/bigwig_line.png" caption="One BigWig drawn as each mark: bar, rect, a stepped line, a linear line and point." />
 
-Reference lines belong to the axis object too.
-[`encoding.y.rules`](/docs/config/yfieldchannel/#slot-rules) draws a line across
-the plot at each value, a bare number or `{ value, color, label }`, in every row
-of a track on `rows`:
+### The axis
+
+An end of the axis left unset follows the values on screen, with outliers
+clipped. `"scale": { "domainMin": 0, "domainMax": 100 }` pins both, and
+`"fenceQuantile": 1` turns the
+[clipping](/docs/config/yscale/#slot-fencequantile) off.
+
+[`encoding.y.rules`](/docs/config/yfieldchannel/#slot-rules) draws a reference
+line at each value, a bare number or `{ value, color, label }`, in every row:
 
 ```json addtrack
 {
@@ -58,38 +66,36 @@ of a track on `rows`:
 }
 ```
 
-An autoscaled end of the axis widens to keep every rule on it, so a rule stays
-drawn over a deletion the coverage never climbs out of, and a pinned `domainMin`
-or `domainMax` that excludes a rule drops it. A label is free text: JBrowse
-assumes no ploidy, so "2 copies" is the author's claim. The `density` rendering
-draws no rules, having no axis to rule.
+- An unpinned end widens to keep every rule on the axis. A pinned end that
+  excludes a rule drops it
+- A label is free text. JBrowse assumes no ploidy, so "2 copies" is the author's
+  claim
+- A `rect` draws no rules, since it has no axis
 
-A reader adds the same lines without a config file: **Reference lines** in the
-track menu's **Y axis...** panel writes this list.
+**Y axis...** in the track menu sets the same scale and reference lines.
 
 ## Colors
 
-`encoding.color` is a constant `{ "value": … }`, or a `scale` the score reads
-through:
+`encoding.color` is a constant, or a `scale` from score to color:
 
-| the picture                         | the value                                                                        |
-| ----------------------------------- | -------------------------------------------------------------------------------- |
-| one solid color                     | `{ "value": "#8b0000" }`                                                         |
-| a color each side of a cut          | `{ "scale": { "type": "threshold", "domain": [5], "range": ["#aaa", "#f00"] } }` |
-| a ramp, which density fades through | `{ "scale": { "type": "linear", "scheme": "viridis" } }`                         |
+| the picture                | the value                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------- |
+| one solid color            | `{ "value": "#8b0000" }`                                                         |
+| a color each side of a cut | `{ "scale": { "type": "threshold", "domain": [5], "range": ["#aaa", "#f00"] } }` |
+| a ramp over the score      | `{ "scale": { "type": "linear", "scheme": "viridis" } }`                         |
 
-A threshold with an empty `scale.domain` cuts at
-[`origin`](/docs/config/linearwiggledisplay/#slot-origin), the value the bars
-also grow from. A ramp takes a named `scale.scheme` or a `scale.range` of CSS
-stops, runs straight across the y domain unless `scale.domainMid` places its
-middle stop, and with one color runs from white to it. The
-[cookbook](/docs/cookbook#quantitative-wiggle-tracks) has worked recipes.
+- A threshold with no `scale.domain` cuts at
+  [`origin`](/docs/config/linearwiggledisplay/#slot-origin), the value the bars
+  also grow from
+- A ramp runs across the y axis, through a named `scale.scheme` or the colors of
+  `scale.range`. `scale.domainMid` places the middle color, for a ramp that
+  turns at 0
+- Colors per source go on the rows:
+  [`rows.colors`](/docs/config/quantitativerows/#slot-colors),
+  `{ "k1": "red" }`. Sources sharing one plot take palette colors by name,
+  except as a `rect`, which the score colors
 
-`encoding.color` reads `score` alone. Per-source colors are set on the rows:
-[`rows.colors`](/docs/config/quantitativerows/#slot-colors) names each source's
-color, `{ "k1": "red" }`, and several sources sharing one plot box with no
-`encoding.color` set take palette colors by name automatically, except under
-`rect`, where the score ramp is the whole color.
+The [cookbook](/docs/cookbook#quantitative-wiggle-tracks) has worked recipes.
 
 ## Adapters
 
@@ -100,12 +106,9 @@ lists them with their config pages.
 
 ## Any numeric column of a feature file
 
-The wiggle display also draws on a `FeatureTrack`: name it in the track's
-`displays`, and [`encoding.y.field`](/docs/config/yfieldchannel/#slot-field)
-picks the column it plots, as a mark's `encoding.y` does. The default `score`
-reads the BED score column, or whatever the adapter's `scoreColumn` rewrote it
-to; an explicit field name reaches a raw column of the file instead, so a BED
-with a `coverage` column plots as a signal without a conversion to bedGraph:
+The wiggle display also draws a `FeatureTrack`, so a BED with a `coverage`
+column plots as a signal without a conversion to bedGraph.
+[`encoding.y`](/docs/config/yfieldchannel/#slot-field) names the column:
 
 ```json addtrack
 {
@@ -123,16 +126,19 @@ with a `coverage` column plots as a signal without a conversion to bedGraph:
 }
 ```
 
-A FeatureTrack also offers the Manhattan plot under the track menu's **Display
-types**; the
-[GWAS track guide](/docs/config_guides/gwas_track#any-scored-feature-file)
-covers it.
+Unset, it reads `score`, the BED score column or the one the adapter's
+`scoreColumn` names.
+
+A `FeatureTrack` also offers the
+[Manhattan plot](/docs/config_guides/gwas_track#any-scored-feature-file) and the
+[mark display](/docs/config_guides/mark_display) under the track menu's
+**Display types**.
 
 ## Many signals in one track
 
-A `MultiQuantitativeTrack` puts many BigWig/bedGraph signals in one display. Use
-the `bigWigs` array for a plain list of URLs, or `subadapters` when you need
-per-subtrack `color`, `group`, and `source`.
+A `MultiQuantitativeTrack` draws a row per file. `bigWigs` is a plain list of
+URLs, and [`subadapters`](#the-subadapters-form) gives each file a name, a color
+and a group:
 
 ```json addtrack
 {
@@ -155,23 +161,22 @@ per-subtrack `color`, `group`, and `source`.
 
 <Figure src="/img/config_guides/quantitative_multiwig_clustered.png" caption="A track over a list of bigWigs draws one row per file, here every PUR individual's copy number across UGT2B17, clustered so the individuals sharing the UGT2B17 deletion sit together."/>
 
-The track type defaults its display to `rows: "source"`, `mark.extent: "none"`
-and a 200px height, so it opens as one row per source with no config. `rows: ""`
-puts every source back in one shared plot box, and
-`rows: { "field": "source", "sort": […] }` names the sources that lead the row
-order. The same object takes `labels`, a label per source by name, and
-[`colors`](/docs/config/quantitativerows/#slot-colors), a color per source.
-**Edit colors/arrangement...** in the track menu writes both, as settings a
-reader can undo or reset, and its **Color by** choice writes `rows.color`.
+[`rows`](/docs/config/quantitativerows) in `displayDefaults` lays them out:
+
+- `"rows": ""` draws every source in one shared plot. The track type's default
+  is `"source"`, a row each
+- `"rows": { "field": "source", "sort": ["k2", "k1"] }` orders the rows
+- `labels` and `colors` in the same object rename and color a source by name
+
+**Edit colors/arrangement...** in the track menu writes the same settings.
+
+This track type also starts at 200 px tall, and with `mark.extent` at `"none"`,
+which leaves out the band of each bin's min and max.
 
 ### The subadapters form
 
-Each subtrack has a `source`: its label in the UI, and `feature.source` in a
-[jexl color callback](/docs/config_guides/jexl)
-(`jexl:feature.source=='k1'?'red':'blue'`). `bigWigs` derives it from the file
-name; `subadapters` sets it explicitly (`name` is an alias, and `source` wins
-when both are set), plus a default `color` and a `group` label
-([](/docs/config/multiwiggleadapter)):
+Each entry sets a `source`, its name on screen, with an optional `color` and
+`group` ([](/docs/config/multiwiggleadapter)):
 
 ```json addtrack
 {
@@ -202,8 +207,10 @@ when both are set), plus a default `color` and a `group` label
 }
 ```
 
-`subadapters` is an array of objects, so it templates from a samplesheet such as
-an RNA-seq timecourse:
+`name` is an alias of `source`, which wins when both are set. `bigWigs` takes
+each source from the file name.
+
+A script can write the list from a samplesheet, such as an RNA-seq timecourse:
 
 ```js
 // rows: [{ timepoint: '0h', bigwig: 's3://.../t0.bw' }, ...]
@@ -228,11 +235,9 @@ CI/CD pipeline.
 
 ### A row per group, its subtracks overlaid
 
-`rows.field` names any attribute a subtrack carries. `source` gives each
-subtrack its own row, `""` draws them all in one plot box, and a field such as
-`group` draws one row per value, the subtracks sharing it overlaid in that row,
-each in its own color. Here two cell lines each overlay a haplotype pair, blue
-for Hap1 and orange for Hap2:
+`rows.field` can name any attribute of the subtracks, such as `group` or a
+column of a `samplesTsvLocation` table, and draws one row per value. Here two
+cell lines each overlay a haplotype pair, blue for Hap1 and orange for Hap2:
 
 ```json addtrack
 {
@@ -285,24 +290,21 @@ for Hap1 and orange for Hap2:
 
 <Figure src="/img/config_guides/quantitative_rows_group.png" caption="Pseudobulk chromatin accessibility at MS4A1 with `rows.field` set to group: one row per cell-type group, its subtracks overlaid, each in its own color."/>
 
-Each row is labelled by its value; `rows.labels` relabels one by value
-(`{ "K562": "K-562 (CML)" }`) and `rows.sort` lists values to order the rows.
-The color key names each subtrack with its row's value taken off, once per name
-and color, so this track keys Hap1 and Hap2; where that leaves a name empty or
-one name in two colors, it lists every subtrack. A tooltip lists every subtrack
-in the row under the pointer. A column of a `samplesTsvLocation` table works as
-the field too. Clustering needs a row per subtrack, so the track menu offers it
-only under `rows: "source"`.
+- `rows.labels` and `rows.sort` go by the row's value here:
+  `{ "K562": "K-562 (CML)" }`
+- The color key takes the row's value off each subtrack name, so this track
+  lists Hap1 and Hap2 once. Where that leaves a name empty, or one name in two
+  colors, it lists every subtrack
+- Clustering needs a row per subtrack, so the track menu offers it only under
+  `"rows": "source"`
 
 ### Loading bedMethyl as a multi-quantitative track
 
 A [bedMethyl](https://www.encodeproject.org/data-standards/wgbs/) from
-[modkit pileup](https://github.com/nanoporetech/modkit) reports the methylation
-fraction at each CpG, one row per modification type. Bgzipped and tabix-indexed
-(the [methylation tutorial](/docs/tutorials/methylation) has the commands), it
-loads through `BedTabixAdapter` as a `MultiQuantitativeTrack` with one subtrack
-per modification type; a `.bedmethyl.gz` also auto-detects as this in the Add
-track form:
+[modkit pileup](https://github.com/nanoporetech/modkit) has the methylation
+fraction at each CpG, one line per modification type. A bgzipped, tabix-indexed
+`.bedmethyl.gz` opens as a `MultiQuantitativeTrack` with a subtrack per type, in
+the Add track form too:
 
 ```json addtrack
 {
@@ -313,10 +315,10 @@ track form:
 }
 ```
 
-JBrowse reads two columns: `score` (column 11), the percent methylation from 0
-to 100, and `name` (column 4), the modification code (`m` for 5mC, `h` for 5hmC)
-used as the subtrack label. A file with both codes draws a 5mC subtrack and a
-5hmC subtrack. The example below was cut to `m` rows, so it has one.
+The value is column 11, the percent methylated from 0 to 100, and the subtrack
+is column 4, the modification code (`m` for 5mC, `h` for 5hmC). The
+[methylation tutorial](/docs/tutorials/methylation) has the bgzip and tabix
+commands. The file in the figure was cut to `m` lines, so it has one subtrack.
 
 <Figure caption="One haplotype's modkit bedMethyl from HG002 nanopore reads over the SNRPN CpG island, as a multi-quantitative track with one 5mC subtrack: a bar per CpG on a 0 to 100 scale." src="/img/methylation/hg002_snrpn_bedmethyl.png" />
 
