@@ -48,21 +48,51 @@ export function isUcscTranscript(
   )
 }
 
-// phase = (3 - cumulative_cds_width % 3) % 3, computed in transcriptional order
-function calculatePhasesFromCds(
-  cdsRegions: { start: number; end: number }[],
+interface Span {
+  start: number
+  end: number
+}
+
+// The UCSC frame of each coding span, both in genomic order. `known` is
+// undefined where exonFrames gives none, and that span continues from its
+// nearest neighbour in transcript order: counting from the CDS start is wrong
+// for a transcript whose 5' end is incomplete, which starts out of frame.
+function codingFrames(
+  spans: Span[],
   strand: number,
+  known: (number | undefined)[],
 ) {
-  const sorted = [...cdsRegions].sort((a, b) =>
-    strand > 0 ? a.start - b.start : b.start - a.start,
-  )
-  const phaseMap = new Map<number, number>()
-  let cumulativeWidth = 0
-  for (const cds of sorted) {
-    phaseMap.set(cds.start, (3 - (cumulativeWidth % 3)) % 3)
-    cumulativeWidth += cds.end - cds.start
+  function inTranscriptOrder<T>(list: T[]) {
+    return strand > 0 ? list : list.toReversed()
   }
-  return phaseMap
+  const widths = inTranscriptOrder(spans.map(s => s.end - s.start))
+  const frames = inTranscriptOrder(known)
+  const firstKnown = frames.findIndex(frame => frame !== undefined)
+  const basesBefore = widths
+    .slice(0, Math.max(firstKnown, 0))
+    .reduce((a, b) => a + b, 0)
+  let frame = ((((frames[firstKnown] ?? 0) - basesBefore) % 3) + 3) % 3
+  const out: number[] = []
+  for (const [i, width] of widths.entries()) {
+    frame = frames[i] ?? frame
+    out.push(frame)
+    frame = (frame + width) % 3
+  }
+  return inTranscriptOrder(out)
+}
+
+// exonFrames' entry for each block makeBlocks kept, which leaves out a
+// zero-length one. A list that does not match the blocks says nothing about
+// which frame is whose, so it is not read.
+function framesOfBlocks(
+  exonFrames: number[] | undefined,
+  blockSizes: number[] | undefined,
+  blockCount: number,
+) {
+  const frames = blockSizes
+    ? exonFrames?.filter((_, i) => blockSizes[i]! > 0)
+    : exonFrames
+  return frames?.length === blockCount ? frames : undefined
 }
 
 // convert UCSC exonFrames (0,1,2) to GFF phase: frame 0→0, frame 1→2, frame 2→1
@@ -136,9 +166,16 @@ export function generateUcscTranscript(
     (rest.exonFrames ?? rest._exonFrames) as NumberListColumn | undefined,
   )
 
-  const feats = oldSubfeatures
-    .filter(child => child.type === 'block')
-    .sort((a, b) => a.start - b.start)
+  const blocks = oldSubfeatures.filter(child => child.type === 'block')
+  const blockFrames = framesOfBlocks(
+    exonFrames,
+    toNumberList(data.blockSizes as NumberListColumn | undefined),
+    blocks.length,
+  )
+  // paired before the sort, so a frame stays with its block
+  const feats = blocks
+    .map((block, i) => ({ block, frame: blockFrames?.[i] }))
+    .sort((a, b) => a.block.start - b.block.start)
 
   const fiveUTR = strand > 0 ? 'five_prime_UTR' : 'three_prime_UTR'
   const threeUTR = strand > 0 ? 'three_prime_UTR' : 'five_prime_UTR'
@@ -169,28 +206,28 @@ export function generateUcscTranscript(
       refName,
       start,
       end,
-      subfeatures: feats.map(e => ({ ...e, type: 'exon' })),
+      subfeatures: feats.map(({ block }) => ({ ...block, type: 'exon' })),
     }
   }
 
-  // If exonFrames not available, calculate phases from CDS regions
-  let calculatedPhases: Map<number, number> | undefined
-  if (!exonFrames) {
-    const cdsRegions: { start: number; end: number }[] = []
-    for (const block of feats) {
-      if (thickStart < block.end && thickEnd > block.start) {
-        cdsRegions.push({
-          start: Math.max(block.start, thickStart),
-          end: Math.min(block.end, thickEnd),
-        })
-      }
-    }
-    calculatedPhases = calculatePhasesFromCds(cdsRegions, strand)
-  }
+  const coding = feats.filter(
+    ({ block }) => thickStart < block.end && thickEnd > block.start,
+  )
+  const frames = codingFrames(
+    coding.map(({ block }) => ({
+      start: Math.max(block.start, thickStart),
+      end: Math.min(block.end, thickEnd),
+    })),
+    strand,
+    coding.map(({ frame }) =>
+      frame !== undefined && frame >= 0 ? frame : undefined,
+    ),
+  )
 
   const subfeatures: MinimalFeature[] = []
-  for (const [i, feat] of feats.entries()) {
-    const { start: bStart, end: bEnd } = feat
+  let codingIndex = 0
+  for (const { block } of feats) {
+    const { start: bStart, end: bEnd } = block
 
     if (thickStart >= bEnd) {
       // entire block is 5' UTR
@@ -209,25 +246,11 @@ export function generateUcscTranscript(
         })
       }
 
-      const cdsStart = Math.max(bStart, thickStart)
-      const cdsEnd = Math.min(bEnd, thickEnd)
-
-      // Get phase from exonFrames (with conversion) or calculated phases
-      let phase = 0
-      if (exonFrames) {
-        const frame = exonFrames[i]
-        if (frame !== undefined && frame >= 0) {
-          phase = frameToPhase(frame)
-        }
-      } else if (calculatedPhases) {
-        phase = calculatedPhases.get(cdsStart) ?? 0
-      }
-
       subfeatures.push({
         type: 'CDS',
-        phase,
-        start: cdsStart,
-        end: cdsEnd,
+        phase: frameToPhase(frames[codingIndex++]!),
+        start: Math.max(bStart, thickStart),
+        end: Math.min(bEnd, thickEnd),
         refName,
       })
 

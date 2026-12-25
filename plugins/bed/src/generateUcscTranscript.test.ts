@@ -604,6 +604,73 @@ describe('generateUcscTranscript', () => {
     })
   })
 
+  describe('exonFrames that leave a coding block without a frame', () => {
+    const phases = (
+      blocks: [start: number, end: number][],
+      exonFrames: unknown,
+      {
+        strand = 1,
+        blockSizes,
+      }: { strand?: number; blockSizes?: number[] } = {},
+    ) =>
+      generateUcscTranscript({
+        uniqueId: 'frames',
+        start: 0,
+        end: 1000,
+        refName: 'chr1',
+        strand,
+        thickStart: 0,
+        thickEnd: 1000,
+        exonFrames,
+        blockSizes,
+        subfeatures: blocks.map(([start, end]) => ({
+          type: 'block',
+          start,
+          end,
+          refName: 'chr1',
+        })),
+      }).subfeatures.map(f => f.phase)
+
+    const four: [number, number][] = [
+      [0, 100],
+      [200, 300],
+      [400, 500],
+      [600, 700],
+    ]
+
+    it('continues from the block before it in transcript order', () => {
+      expect(phases(four, [0, -1, 2, 0])).toEqual([0, 2, 1, 0])
+      expect(phases(four, [0, 2, -1, 0], { strand: -1 })).toEqual([0, 1, 2, 0])
+    })
+
+    it('works back from the next block when the first has none', () => {
+      // a 5'-incomplete transcript: the first block starts in frame 1, which
+      // counting from the CDS start would call 0
+      expect(phases(four, [-1, 2, 0, 1])).toEqual([2, 1, 0, 2])
+      expect(phases(four, [1, 0, 2, -1], { strand: -1 })).toEqual([2, 0, 1, 2])
+    })
+
+    it('keeps a frameshift the known frames record', () => {
+      expect(phases(four, [0, 2, -1, 1])).toEqual([0, 1, 0, 2])
+    })
+
+    it('counts from the CDS start when no block has a frame', () => {
+      expect(phases(four, [-1, -1, -1, -1])).toEqual([0, 2, 1, 0])
+      expect(phases(four, '')).toEqual([0, 2, 1, 0])
+      expect(phases(four, [0, 0])).toEqual([0, 2, 1, 0])
+    })
+
+    it('reads past the frame of a zero-length block makeBlocks left out', () => {
+      expect(
+        phases(four, [0, 1, -1, 2, 0], { blockSizes: [100, 100, 0, 100, 100] }),
+      ).toEqual([0, 2, 1, 0])
+    })
+
+    it('keeps each frame with its block when the blocks are out of order', () => {
+      expect(phases([four[1]!, four[0]!], [1, 0])).toEqual([0, 2])
+    })
+  })
+
   describe('calculated phase', () => {
     it('calculates phase from cumulative CDS widths for positive strand', () => {
       // 3 CDS of varying sizes to test phase calculation
