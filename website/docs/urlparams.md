@@ -1293,7 +1293,9 @@ https://jbrowse.org/code/jb2/main/#session=encoded-eJyNU2FzmkAQ_SvOfaaNIKDyLbFN0
 `https://host/jbrowse2/?session=local-Fjphq8kjY`. A loaded session is stored in
 sessionStorage and IndexedDB and the URL bar switches to this form. The same tab
 restores from sessionStorage, or from IndexedDB where another tab has saved the
-session since; a new tab on the same machine restores from IndexedDB.
+session since; a new tab on the same machine restores from IndexedDB. If the
+browser was refusing to store a tab's session when the tab crashed, its last
+changes are lost once another tab saves that session.
 
 Each session is recorded with the URL of its config, and **Recent sessions**
 lists the ones saved with the config that is open. A link naming a session saved
