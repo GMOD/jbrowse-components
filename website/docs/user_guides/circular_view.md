@@ -6,13 +6,14 @@ description:
 guide_category: Views
 ---
 
-The circular genome view lays out an entire assembly as a ring and draws
-long-range structural variants as chords across the interior, one arc per event
-connecting its two breakpoints. An arc with its two ends in different chromosome
-segments is an inter-chromosomal event, which a linear view shows only as two
-separate regions. Any track that draws in the linear genome view — a bigWig, a
-feature density, an alignment coverage — draws on the circle as a ring inside
-the ideogram, so a Circos-style figure is the same tracks opened on this view.
+The circular genome view lays out a whole assembly as a ring, for Circos-style
+figures. Three kinds of track draw on it:
+
+- **Structural variants** draw as chords across the interior, each joining its
+  two breakpoints, so an inter-chromosomal event is one curve.
+- **Alignments between genomes** draw as [ribbons](#synteny-ribbons).
+- **Any track the linear genome view draws**, such as a bigWig, a feature
+  density or alignment coverage, draws as a [ring](#rings) inside the ideogram.
 
 <Figure caption="A circular view of a structural-variant VCF, each chord joining the two breakpoints of one variant." src="/img/jbrowse-img/circular_chords.png" />
 
@@ -24,9 +25,9 @@ the ideogram, so a Circos-style figure is the same tracks opened on this view.
 - Add a variant track from the view's track selector; SV chords render
   automatically as a **Chord variant display**
 
-The view reads standard VCF/VCF.gz variant tracks. Chords are drawn from
-long-range records (`SVTYPE=BND` breakends and translocations). Single-locus
-deletions and duplications load but don't produce an informative chord.
+Chords come from long-range records, `SVTYPE=BND` breakends and translocations.
+The two ends of most deletions and duplications fall on the same point at this
+scale, so they show no useful chord.
 
 <Tour name="user_guides/circular_chords" caption="Draw a circle and its chords yourself, with each step pointed out in JBrowse." />
 
@@ -77,10 +78,12 @@ const ringView = {
 <Figure src="/img/circular_view/coverage_ring_chords.png" caption="A cancer cell line's coverage as a ring on a log scale, its translocations as chords."/>
 
 A multi-source quantitative track with its sources on rows gives each source a
-band inside one ring. The bands share the display's score domain and draw no
-axis or row labels, so name that domain where the bands are read against each
-other, and give each subtrack a `color` in the adapter, which **Show legend**
-then lists by name.
+band inside one ring. The bands share one score domain and draw no axis or row
+labels:
+
+- set that domain in the config where the bands are read against each other
+- give each subtrack a `color` in the adapter, which **Show legend** then lists
+  by name
 
 <Figure src="/img/circular_view/tumor_normal_rings.png" caption="A tumour and its matched normal as two bands of one multi-source quantitative track, with the SV truth set as chords." />
 
@@ -137,11 +140,11 @@ file for one genome.
 
 ## Synteny ribbons
 
-A `SyntenyTrack` draws each alignment as a ribbon between the span it covers on
-one side and the span its mate covers on the other, so an inversion reads as a
-twist. An indexed alignment (PIF) serves the whole circle quickest;
-[](/docs/tutorials/hg38_vertebrates_synteny) makes one from a chain, and
-[](/docs/tutorials/synteny_visualization) from two assemblies.
+A `SyntenyTrack` draws each alignment as a ribbon between the spans it covers on
+the two sides, so an inversion reads as a twist. An indexed alignment (PIF)
+serves the whole circle quickest; [](/docs/tutorials/hg38_vertebrates_synteny)
+makes one from a chain, and [](/docs/tutorials/synteny_visualization) from two
+assemblies.
 
 - **Two genomes:** a track aligning two genomes needs both on the circle, set
   with `assembly: ['hg38', 'mm39']`; each lays its chromosomes out in turn.
@@ -150,12 +153,11 @@ twist. An indexed alignment (PIF) serves the whole circle quickest;
 - **Import form:** as in the dotplot, **Quick start** picks a synteny track and
   opens its two genomes, and **Manual** takes **Add a second assembly** and a
   track for the pair, with a chromosome box per genome
-- **Chromosome order:** a two-genome circle opens reordered, the second genome's
-  chromosomes in the order of the first's by shared aligned bases and laid out
+- **Chromosome order:** a two-genome circle opens with the second genome's
+  chromosomes in the order of the first's by shared aligned bases, laid out
   mirrored, so the ribbons form a band of parallel arcs. **Re-order
-  chromosomes...** in the view's menu, offered only on such a circle, reorders
-  on demand, and `autoDiagonalize: false` on the view keeps each genome in its
-  contig order
+  chromosomes...** in the view's menu does it again on demand, and
+  `autoDiagonalize: false` on the view keeps each genome's contig order
 - **Color:** ribbons open in the ideogram color of the first genome's chromosome
   they leave. **Color by** in the view's menu offers what the linear synteny
   view's palette offers: either genome's chromosome, strand, identity or another
@@ -168,9 +170,9 @@ twist. An indexed alignment (PIF) serves the whole circle quickest;
 - **Opacity**, **Identity fade**, **Min length** and **Min identity** sit beside
   it. In a session they are `encoding.color`, `encoding.opacity` and `filter`;
   the identity fade is `encoding: { opacity: { field: 'identity' } }`
-- **Sub-pixel alignments** draw at the share of the pixel they cover, so a dense
-  circle shows where short alignments pile up; `render: { antialias: false }` on
-  the view draws every ribbon at full opacity
+- **Sub-pixel alignments** fade by the share of the pixel they cover once they
+  dominate the circle, so it shows where short alignments pile up;
+  `render: { antialias: false }` on the view keeps every ribbon at full opacity
 - **Hover** a ribbon or chord to highlight and name it; **click** to open its
   details
 
@@ -200,18 +202,22 @@ has the same strand coloring on three from each genome:
 
 ### Karyotype changes on other pairs
 
-Each circle below opens from a separate demo config. The human and chimpanzee
-one reads the hosted UCSC liftOver chain, built by
-`scripts/build_circular_synteny.sh` with `QUERY=panTro6`. The other two start
-from nothing but two FASTA files: `scripts/build_circular_synteny_fasta.sh`
-aligns them with minimap2 and indexes the result with `jbrowse make-pif`. The
-circles show the human chr2 fusion and the chimp pericentric inversions (Yunis
-and Prakash 1982), the rearrangements between two Yersinia pestis strains (Deng
-et al. 2002) and the Brassica rapa triplication (Wang et al. 2011).
+Each circle below opens from a separate demo config.
+
+The human and chimpanzee circle shows the human chr2 fusion and the pericentric
+inversions between the two (Yunis and Prakash 1982). It reads the hosted UCSC
+liftOver chain, built by `scripts/build_circular_synteny.sh` with
+`QUERY=panTro6`.
 
 <Figure src="/img/circular_synteny/chimp_strand.png" caption="Human and chimpanzee colored by strand." />
 
-<Figure src="/img/circular_synteny/yersinia.png" caption="Two Yersinia pestis strains, one chromosome each, colored by strand." />
+The next two pairs start from nothing but two FASTA files.
+`scripts/build_circular_synteny_fasta.sh` aligns them with minimap2 and indexes
+the result with `jbrowse make-pif`. They show the rearrangements between two
+_Yersinia pestis_ strains (Deng et al. 2002) and the _Brassica rapa_
+triplication (Wang et al. 2011).
+
+<Figure src="/img/circular_synteny/yersinia.png" caption="Two Yersinia pestis strains, their chromosomes and plasmids, colored by strand." />
 
 <Figure src="/img/circular_synteny/brassica_triplication.png" caption="Arabidopsis chromosome 4 against the whole Brassica rapa genome. The B. rapa ideogram is painted only where blocks land." />
 
@@ -234,18 +240,19 @@ Citations:
   breakpoints
   [in one row or stacked](/docs/user_guides/sv_visualization#one-row-or-stacked-panels)
 
-The circle fetches every chromosome it shows at once, so a VCF whose index puts
-that fetch over the track's
+The circle fetches every chromosome it shows at once. A VCF whose fetch would
+pass the track's
 [`fetchSizeLimit`](/docs/config/chordvariantdisplay/#slot-fetchsizelimit) shows
-a message instead of chords. Show fewer chromosomes, draw the track as a ring
-from **Display types**, or press **Force load**; `forceLoad: true` in the
-display's config, or `force:true` on a `jb2export circular` track, does the same
-without the button.
+a message instead of chords. Then either:
+
+- show fewer chromosomes
+- draw the track as a ring, from **Display types** in its menu under **Tracks**
+- press **Force load**, or set `forceLoad: true` in the display's config
+  (`force:true` on a `jb2export circular` track)
 
 To triage many variants at once, use the
-[SV inspector](/docs/user_guides/sv_inspector_view), which pairs this same
-circular overview with a filterable variant table and cross-filters the two
-together.
+[SV inspector](/docs/user_guides/sv_inspector_view), which pairs this circle
+with a filterable variant table.
 
 ## See also
 
