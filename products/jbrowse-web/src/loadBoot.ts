@@ -313,7 +313,7 @@ async function readSavedCopies(id: string) {
     tab: rowIsNewer && !tab.unsaved ? undefined : tab?.snapshot,
     row,
     diverged: rowIsNewer && tab.unsaved,
-    savedWith: metadata?.configPath,
+    savedWith: metadata?.configPath ?? tab?.configPath,
   }
 }
 
@@ -345,9 +345,9 @@ async function readLocalSession(
   if (!snapshot) {
     throw new Error('Local session not found')
   }
-  const unsavedInThisTab = tab && savedWith === undefined
+  const savedByEarlierBuild = tab && savedWith === undefined
   const copyBecause =
-    savedWith !== pageConfig && !unsavedInThisTab
+    savedWith !== pageConfig && !savedByEarlierBuild
       ? FROM_ANOTHER_CONFIG
       : diverged
         ? SAVED_ELSEWHERE
@@ -389,12 +389,12 @@ async function reopensCrashedSession(
 ) {
   let reopen = await ask({ type: 'crashed', ...crashed })
   if (!reopen) {
-    const { tab, diverged } = await readSavedCopies(crashed.id)
+    const { tab, diverged, savedWith } = await readSavedCopies(crashed.id)
     if (
       tab &&
       !(await writeSessionToIDB(
         diverged ? withFreshId(namedAsCopy(tab)) : tab,
-        configKey(configPath),
+        savedWith ?? configKey(configPath),
       ))
     ) {
       reopen = await ask({ type: 'crashed', ...crashed, unsaved: true })

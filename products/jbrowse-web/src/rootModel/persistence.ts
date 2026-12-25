@@ -256,13 +256,19 @@ function setupThumbnailCapture(self: WebRootModel) {
 //
 // `createdAt` is when the snapshot was taken, as the database row's `updatedAt`
 // is, so the next load can tell which of the two is newer. `unsaved` says the
-// row never got this state, so a newer row does not hold it either.
-function writeSessionSnapshot(sessionSnap: unknown, unsaved = false) {
+// row never got this state, so a newer row does not hold it either, and
+// `configPath` is for the session no row was ever written for.
+function writeSessionSnapshot(
+  sessionSnap: unknown,
+  configPath: string | undefined,
+  unsaved = false,
+) {
   sessionStorage.setItem(
     'current',
     JSON.stringify({
       session: sessionSnap,
       createdAt: new Date(),
+      configPath: configKey(configPath),
       unsaved,
     }),
   )
@@ -307,7 +313,11 @@ function setupUnloadFlush(self: WebRootModel) {
         session.savePendingTrackEdits()
         const snap = getSnapshot(session)
         const write = snapshotWrites.get(session)
-        writeSessionSnapshot(snap, !(write?.landed && write.snap === snap))
+        writeSessionSnapshot(
+          snap,
+          self.configPath,
+          !(write?.landed && write.snap === snap),
+        )
       } catch {
         // nothing useful left to do with it
       }
@@ -354,7 +364,7 @@ export function setupSessionStorageAutosave(self: WebRootModel) {
           const s = self.session
           const sessionSnap = getSnapshot<Record<string, unknown>>(s)
           try {
-            writeSessionSnapshot(sessionSnap)
+            writeSessionSnapshot(sessionSnap, self.configPath)
             autosaveReporter.saved(s)
           } catch (e) {
             console.error(e)

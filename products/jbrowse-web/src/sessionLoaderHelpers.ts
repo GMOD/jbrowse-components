@@ -66,6 +66,8 @@ export interface TabCopy {
   takenAt: Date
   /** whether it holds changes the database never got */
   unsaved: boolean
+  /** the config it was saved with, absent on a copy an earlier build wrote */
+  configPath?: string
 }
 
 export function readSessionFromStorage(query: string): TabCopy | undefined {
@@ -82,6 +84,10 @@ export function readSessionFromStorage(query: string): TabCopy | undefined {
           snapshot: parsed.session,
           takenAt: new Date(String(parsed.createdAt)),
           unsaved: parsed.unsaved === true,
+          configPath:
+            typeof parsed.configPath === 'string'
+              ? parsed.configPath
+              : undefined,
         }
       }
     }

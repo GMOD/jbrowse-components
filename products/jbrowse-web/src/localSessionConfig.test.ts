@@ -29,7 +29,7 @@ function saveRow(configPath: string, session = saved, updatedAt?: Date) {
 
 function mirrorInThisTab(
   session: Record<string, unknown> = saved,
-  record: { createdAt?: Date; unsaved?: boolean } = {},
+  record: { createdAt?: Date; unsaved?: boolean; configPath?: string } = {},
 ) {
   sessionStorage.setItem('current', JSON.stringify({ session, ...record }))
 }
@@ -91,6 +91,25 @@ test('a reload before the first autosave landed keeps the id', async () => {
   mirrorInThisTab()
   expect(await openLocalLink()).toEqual(saved)
 })
+
+// a full or refused database leaves this tab's copy the only one
+test.each([
+  ['http://localhost/data/config.json', 'Mine', undefined],
+  [
+    'http://localhost/other/config.json',
+    'Mine (copy)',
+    'That session may have been saved with another config, so a copy was opened here',
+  ],
+])(
+  'a session no row was written for, saved with %s, opens as %s',
+  async (configPath, name, notice) => {
+    mirrorInThisTab(saved, { configPath })
+    const source = await openLocalSource('data/config.json')
+    expect(source.snapshot.name).toBe(name)
+    expect(source.snapshot.id === 'abc').toBe(name === 'Mine')
+    expect(source.notice).toBe(notice)
+  },
+)
 
 test('a copy of a copy is named as one copy', async () => {
   saveRow('', { ...saved, name: 'Mine (copy)' })
