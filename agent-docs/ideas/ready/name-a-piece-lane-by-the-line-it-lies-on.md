@@ -1,6 +1,6 @@
 ---
 name: name-a-piece-lane-by-the-line-it-lies-on
-description: A piece lane is named by the first base its fetch gave it, so a reload drops its color, label and place in the sort, and hiding one piece hides another of its contig. Three ways to match the name up again each lost a case; matching on where the piece lies against the anchor should lose none.
+description: A multi-way piece lane loses its color, label and sort place on a reload, and hiding one piece can hide another of its contig, since its name is only its first base. Match it on where it lies against the anchor instead.
 ---
 
 # Name a piece lane by the line it lies on
