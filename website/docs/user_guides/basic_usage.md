@@ -1,163 +1,190 @@
 ---
 title: Basic usage
-description: Navigation, searching, opening files, and common UI controls
+description:
+  Open a genome, search for a gene, turn on tracks, add your own files, change
+  how a track draws, and save or share the view
 guide_category: General usage
 ---
 
-Navigate with the location search box (a gene name or `chr:start-end`) plus
-drag-to-pan and scroll-to-zoom. Add your own data through the open-track form,
-or preconfigure it in `config.json`. JBrowse Web and Desktop share the controls
-below.
+The steps below work the same in JBrowse Web and JBrowse Desktop, and start from
+a running browser with a genome in it. To get that far, see the
+[web](/docs/quickstart_web) or [desktop](/docs/quickstart_desktop) quick start.
 
-## Linear genome view
+## Open a genome
 
-Open a linear genome view (LGV) from the menu bar: **Add → Linear genome view**
+Choose **Add → Linear genome view**, pick the genome, type a place and click
+**Open**. **Show whole genome** opens every chromosome side by side.
 
-### Scrolling
+<Figure caption="The controls of a linear genome view." src="/img/lgv_usage_guide.png" />
 
-The view scrolls on the mouse wheel, on a click-and-drag, and from the pan
-buttons in the LGV header.
+## Move around
 
-### Zooming
+| To             | Do this                                                                        |
+| -------------- | ------------------------------------------------------------------------------ |
+| Pan            | Drag the tracks sideways, or press `Ctrl`/`Cmd` + `←` / `→`                    |
+| Zoom           | `Ctrl` + mouse wheel, pinch on a trackpad, or press `Ctrl`/`Cmd` + `↑` / `↓`   |
+| Zoom to a span | Drag along the scale bar, or `Shift` + drag over the tracks                    |
+| Jump           | Click or drag on the overview bar, the strip at the top of the view            |
+| Line things up | Hold `Shift` over the tracks for a vertical guide with the coordinate under it |
 
-Zoom with the buttons and slider in the LGV header, or with:
+With more than one view open, the keys act on the view you last clicked.
 
-- `Ctrl` + mousewheel (on Mac, trackpad pinch-to-zoom also works)
-- `Shift` + click-and-drag for a rubberband selection
-- `Shift` alone shows a red vertical guide bar
+**Zoom on scroll** in the view header makes the mouse wheel zoom without `Ctrl`.
+To scroll the page while it is on, put the pointer on the view header.
 
-Keyboard shortcuts, with the view focused:
-
-- `Ctrl`/`Cmd` + `↑`: zoom in
-- `Ctrl`/`Cmd` + `↓`: zoom out
-- `Ctrl`/`Cmd` + `←` / `→`: pan left/right
-
-The **Zoom on scroll** checkbox in the LGV header makes the bare mouse wheel
-zoom wherever the pointer is over the tracks. To scroll the page while it is on,
-put the pointer on the view header or use the scrollbar. `Shift`+wheel stays
-horizontal scrolling.
-
-<Figure caption="The Zoom on scroll checkbox in the LGV header." src="/img/scroll_zoom_toggle.png" />
-
-### Reordering tracks
-
-Drag the six-dot handle on a track label up or down.
-
-<Figure caption="The main linear genome view controls, labeled in place: the track selector, the scroll-zoom toggle, the pan and zoom buttons, the search box, and each track's drag handle and track menu." src="/img/lgv_usage_guide.png" />
-
-### Resizing tracks
-
-- **One track:** drag the thin handle under it. Double-clicking the handle grows
-  a track that scrolls its content to show all of it.
-- **Every track at once:** drag the grey bar under the last track. Each track
-  gives or takes in proportion to its height, so tall tracks move the most.
-  While the view is taller than the window, the bar stays at the bottom of the
-  window.
-- **Fit to the window:** double-click that bar, or pick **Fit tracks to window**
-  in the view's hamburger menu, to size the tracks so the view fills the window.
-
-### Reordering views
-
-To reorder views, use "Move up"/"Move down" in the view menu (hamburger icon).
+<Figure caption="The Zoom on scroll checkbox in the view header." src="/img/scroll_zoom_toggle.png" />
 
 ### Using the location search box
 
-The search box at the top of the LGV accepts:
+Type a gene name or a place in the box at the top of the view:
 
-- a region, e.g. `chr1:1..100` or `chr1:1-100` or `chr1 1 100`
-- unit suffixes, e.g. `chr1:34M-35M` or `chr1:1.5Mb-2Mb` or `chr1 500kb 600kb`,
-  expanded to whole base pairs on navigation. A unit written once after the
-  range applies to both ends, as a paper writes it: `chr1:162.10-162.32 Mb`
-- an assembly prefix, e.g. `{hg19}chr1:1-100`
-- several regions, space-delimited and opened side by side, e.g.
-  `chr1:1..100 chr2:1..100`
-- `[rev]` appended to flip the region, e.g. `chr1:1-100[rev]`
-- a gene name or feature keyword, e.g. `BRCA1`, when a text index is configured
-- several gene names, separated by spaces or commas and opened side by side,
-  e.g. `BRCA1 TP53 EGFR` or `BRCA1,TP53`; they mix with regions, as in
-  `BRCA1 chr1:1..100`. Each name must match exactly. When one misses or names
-  several places, the whole text is also searched as one phrase, and what that
-  matches is shown instead of the list, so `breast cancer` still finds a gene
-  described that way. When the phrase matches nothing, the names that matched
-  open and a warning lists the rest
+| Type                                        | To get                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| `BRCA1`                                     | A gene or other named feature                                       |
+| `chr1:1-100`, `chr1:1..100` or `chr1 1 100` | A range                                                             |
+| `chr1:34M-35M` or `chr1:162.10-162.32 Mb`   | A range in kb, Mb or Gb; a unit written once at the end covers both |
+| `chr1:1-100 chr2:1-100`                     | Several ranges side by side                                         |
+| `BRCA1 TP53 chr1:1-100`                     | Several genes side by side, mixed with ranges if you like           |
+| `chr1:1-100[rev]`                           | The range drawn right to left                                       |
+| `{hg19}chr1:1-100`                          | A range on a named assembly                                         |
 
-Name searching needs a text index; see
-[text searching](/docs/config_guides/text_searching).
+<Figure caption="Matches listed while a gene name is typed." src="/img/searching_lgv.png" />
 
-<Figure caption="Searching for a gene name in the location box." src="/img/searching_lgv.png" />
+- **Names need a text index.** On a site, whoever runs it
+  [builds one](/docs/config_guides/text_searching). In JBrowse Desktop you
+  [index a track](/docs/user_guides/desktop#search-a-tracks-names).
+- **In a list of genes, each name must match exactly.** If one does not, JBrowse
+  searches for the whole text as a phrase, so `breast cancer` finds genes
+  described that way. If the phrase finds nothing either, the names that did
+  match open and a warning lists the rest.
+- **The gene you pick is boxed** at the top of its track, which opens if it was
+  off. The **Clear feature highlights** button beside the search box removes the
+  box.
 
-Picking a gene or feature from the results navigates to it and highlights it,
-pinned toward the top of its track. The highlight follows the feature as you pan
-and zoom. Search again to move it, or click the "Clear feature highlights"
-button in the header bar.
+<Figure caption="A gene picked from the search results, boxed at the top of its track." src="/img/search_feature_highlight.png" />
 
-<Figure caption="A feature picked from the search results, pinned to the top of its track and boxed." src="/img/search_feature_highlight.png" />
+### Rubberband selection
 
-When several indexed annotation tracks match the same gene at one place, JBrowse
-navigates straight there, through an open track where there is one. The picker
-appears only when the hits point at different places.
+Drag along the scale bar to select a span and open a menu on it.
+
+<Figure caption="A span selected on the scale bar, and the menu it opens." src="/img/rubberband.png" />
+
+- **Highlight region** marks the span with a colored band
+  ([](/docs/user_guides/highlights)).
+- **Launch → Linear genome view** opens the span in a second view with the same
+  tracks.
+- **Launch** also holds a
+  [synteny view](/docs/user_guides/linear_synteny_view#from-a-locus-you-are-already-looking-at)
+  when the session has an alignment of this genome to another, and the
+  [consensus sequence](/docs/user_guides/consensus_sequence) when an alignments
+  track is open.
+
+Click the scale bar without dragging to center on one base, zoom to it or copy
+its coordinate.
+
+In a [synteny](/docs/user_guides/linear_synteny_view) or
+[breakpoint split](/docs/user_guides/sv_visualization#breakpoint-split-view)
+view, one scale bar covers every row: **Zoom to region(s)** zooms them all, and
+the entry for each row opens the menu above for that row.
+
+## Turn on tracks
+
+Open the track selector with the button at the top left of the view, and tick a
+track to show it.
+
+<Figure caption="The Open track selector button, and the list of tracks it opens." src="/img/quickstart/track_selector.png" />
+
+### Filtering tracks
+
+**Filter tracks** keeps the tracks whose name, category, description or metadata
+contain every word you type, in any order:
+
+- `thp1` also finds "THP-1".
+- `"quoted words"` must appear together.
+- `-mm10` drops the tracks that contain `mm10`.
+
+The chips under the box keep the tracks with one value of a field, such as the
+kind of data.
+
+### Favorite and recently used tracks
+
+Choose **Add to favorites** in a track's menu in the selector. The star button
+then lists your favorites, the clock button beside it the tracks you opened
+recently, and the ☰ menu clears either list.
+
+<Figure caption="A track added to the favorites from its menu (top), and the favorites list (bottom)." src="/img/favorite_tracks.png" />
+
+### Track table
+
+The table button lists the tracks with a sortable column per field. The filter
+and chips keep working in it.
+
+<Figure caption="Available tracks as a tree (left) and as a table (right)." src="/img/track_selector/tree_table_toggle.png" />
+
+- **Turn on every match:** once a filter narrows the table, tick the box in its
+  header.
+- **Select several:** `Ctrl`/`Cmd` + click track names, or choose **Add matching
+  tracks to selection** in the ☰ menu, for example to combine them into one
+  multi-row track.
+- **Columns:** **Manage columns** in the ☰ menu picks them, and the button
+  beside the table button slides the table out over the view.
+
+A track gets extra columns from the `metadata` in its config
+([](/docs/config_guides/track_selector)).
+
+<Figure caption="The table slid out over the genome view." src="/img/track_selector/table_wide.png" />
 
 ## Opening tracks
 
-Open a track from **File → Open track...** in the menu bar. For a whole track
-hub (UCSC track hub or JBrowse 1 data directory), use **File → Open
-connection...**; see [](/docs/user_guides/connections).
+To add a file of your own, choose **File → Open track...**, or **Add track...**
+in the track selector's ☰ menu. Give it a web address or a file from your
+computer, check the name and type JBrowse filled in, and click **Add**.
 
-<Figure caption="File → Open track... opens the Add a track form as a drawer widget." src="/img/add_track_form.png" />
+<Video src="/media/ui/open_track_url.mp4" caption="A bigWig opened by URL: the File menu item, the URL typed into the form, and the track drawing." />
 
-The circular plus (+) button in the "Available tracks" widget opens the same
-form.
+Some formats need an index file beside the data:
 
-<Figure caption="(1) The Available tracks widget. (2) Its plus button opens the Add a track form." src="/img/add_track_tracklist.png" />
+| File                                         | Index                                                    |
+| -------------------------------------------- | -------------------------------------------------------- |
+| BAM                                          | `.bai` or `.csi`                                         |
+| CRAM                                         | `.crai`                                                  |
+| BCF                                          | `.csi`                                                   |
+| VCF, GFF3, GTF or BED, compressed with bgzip | `.tbi` or `.csi`                                         |
+| VCF, GFF3, GTF or BED, uncompressed          | None, but JBrowse reads the whole file, so keep it small |
+| bigWig, bigBed, GenBank                      | None                                                     |
 
-The form takes a URL or a local file. The index each format needs:
-
-- **BAM** - BAI or CSI
-- **CRAM** - CRAI
-- **BCF** - CSI
-- **Tabix-indexed VCF/GFF/BED** - TBI or CSI
-- **BigWig/BigBed/GenBank** - no index
-
-For remote files the index is inferred from conventional names (`file.bam` →
-`file.bam.bai`). Local files and non-standard names need it supplied by hand.
-
-<Video src="/media/ui/open_track_url.mp4" caption="A bigwig opened by URL: the File menu item, the URL typed into the form, and the track drawing." />
+For a file on the web, JBrowse looks for the index under the usual name
+(`file.bam.bai`). JBrowse Web cannot look beside a file on your computer, so
+choose its index too. A whole track hub opens as a
+[connection](/docs/user_guides/connections) instead.
 
 ### Opening local files
 
-The **File** toggle in the "Add a track" form opens a file from your own
-machine. The browser reads the bytes and uploads nothing.
+JBrowse Web reads a file from your computer inside the browser and uploads
+nothing. What happens after you reload the page depends on the browser:
 
-- **Chrome and Edge:** JBrowse Web remembers which file you picked, so a
-  reopened session can get the track back. After a reload, the "local files need
-  permission to be restored" banner's **Restore access** button re-grants read
-  permission.
-- **Firefox:** a local file lasts for the life of the tab, and after a refresh
-  the track shows "(need to reload)".
-- **Share links** leave out local files, and you pick a local file's index by
-  hand.
-- **[JBrowse Desktop](/docs/quickstart_desktop)** stores the path, so it has
-  none of these limits.
+- **Chrome and Edge:** click **Restore access** in the banner, and the tracks
+  come back.
+- **Other browsers, such as Firefox:** click **Choose the file again...** on the
+  track.
+
+Someone you send a share link to sees those tracks empty.
+[](/docs/user_guides/desktop) has none of these limits, since it stores the path
+of each file.
 
 ### Adding many tracks at once
 
-**Add multiple tracks at once** in the "Add a track" form takes file URLs, one
-per line, or a set of local files dropped on it.
-
-- **Types:** each row is typed from its extension.
-- **Indexes:** an index (`.bai`, `.csi`, `.tbi`, `.crai`) is paired with the
-  data file it indexes, in any order.
-- **Preview table:** rename or remove a row here.
-- **Assembly:** one assembly serves the batch.
-- **Drop on the session:** files dropped anywhere on an open session open this
-  form with them already added, aimed at the view they were dropped on. Genome
-  files open the add-genome form instead.
+Drop the files onto the view, with their indexes. To paste a list of web
+addresses, click **Add multiple tracks at once** in the form. JBrowse pairs each
+index with its data file, and lists the tracks so you can rename or remove one
+before adding them.
 
 <Video src="/media/ui/bulk_add_tracks.mp4" caption="Four URLs pasted in one box, and the table pairing each index with its data file." />
 
-## File format support
+A genome file dropped on the session, such as a FASTA, opens the form that adds
+a genome.
 
-Core JBrowse 2 reads:
+### File format support
 
 <!-- BEGIN GENERATED FILE_FORMAT_LIST -->
 
@@ -175,274 +202,130 @@ Core JBrowse 2 reads:
 
 <!-- END GENERATED FILE_FORMAT_LIST -->
 
-[](/docs/config_guides/file_types) gives the adapter and track type for each.
-
-Plugins add further formats; see the
-[plugin store](/docs/user_guides/plugin_store).
-
-Administrators can add tracks with the
+[](/docs/config_guides/file_types) gives the track type for each, and
+[plugins](/docs/user_guides/plugin_store) add more. To add tracks for every
+visitor to a site you run, use the
 [command line](/docs/quickstart_web/#adding-tracks) or the
 [admin server](/docs/quickstart_adminserver).
 
-## Undo and redo
+## Change how a track looks
 
-Use **Tools → Undo** and **Tools → Redo**, or `ctrl+z`/`cmd+z` (undo) and
-`ctrl+shift+z`/`ctrl+y`/`cmd+shift+z` (redo).
+### Track menu
 
-Undo is app-wide, so it reaches things like reopening a view you just closed.
-The [embedded components](/docs/embedded_components) have no undo.
+The **⋮** button on a track's label opens the track menu. Its color, sort,
+filter and group entries depend on the type of track, and the guide for each
+type describes them. **Display types** switches to another way of drawing the
+same data, where the track has one.
 
-## Sharing sessions
+<Figure caption="The track menu, opened from the track's label. The track selector has a shorter one for each track." src="/img/track_menu.png" />
 
-On JBrowse Web, the "Share" button in the main menu bar generates a URL to send
-to other users. The address-bar URL does not capture full session state, so
-always use the Share button.
+### Arranging tracks
 
-JBrowse Desktop has no Share button, since its sessions are files. It opens a
-shared link via **File → Session → Open JBrowse Web link...**.
+- **Reorder:** drag the six-dot handle on a track's label.
+- **Resize one track:** drag the thin handle under it. Double-click the handle
+  to grow a track that scrolls until all of it shows.
+- **Resize them all:** drag the grey bar under the last track, or double-click
+  it to fit the tracks to the window.
+- **Move the labels:** choose **Track labels** in the view's ☰ menu.
 
-On JBrowse Web, a session file from **File → Export session** dropped onto the
-app opens as a copy, after the open session is saved.
+<Figure caption="The Track labels submenu: overlapping the data, offset above it, or hidden." src="/img/tracklabels.png" />
 
-<Figure caption="The session share dialog." src="/img/share_button.png" />
+### Editing track settings {#editing-track-configs}
 
-The session URL contains:
+**Track actions → Settings** in the track menu edits a track's name,
+description, category and files. **More settings** has the rest, and ends in
+**Edit as JSON...**.
 
-- the open views and their settings (e.g. track label positioning)
-- the tracks in each view, including any you added yourself
-- per-track display state, such as an alignments track's soft-clipping and sort
-  settings
+<Figure caption="Track actions → Settings in the track menu (top), and the panel it opens (bottom)." src="/img/edit_track_settings.png" />
 
-A shared link can therefore contain custom tracks the recipient opens directly,
-with no admin needed to publish them first.
+- A new file waits for **Apply**, so a data file and its index change together.
+- Color, grouping and filters are under **Advanced → Edit plot...** instead
+  ([](/docs/user_guides/edit_plot)).
+- **Track actions → Reset track settings** undoes every edit.
 
-## Track menu
-
-The track menu (vertical "..." on the track selector or track label) holds the
-track-specific functions. Some options need the track open (from the track
-label); basics like "About track" are always available from the track selector.
-
-<Figure caption="Opening the track menu from the track selector and from the track label." src="/img/track_menu.png" />
-
-**Display types**, on a track that has more than one display, switches how the
-track draws its data. Each track type's guide describes its displays.
-
-## Filtering tracks
-
-The filter box at the top of Available tracks keeps the tracks that contain
-every word you type, in any order, in the name, category, description or a
-metadata value, plus the table's other columns. `thp1` also finds "THP-1". A
-tree row kept for a word it does not show names where the word was in grey after
-the track name, such as "biosample: K562", or shows the part of its description
-that holds the word. The box shows how many tracks are kept, of how many, such
-as "6 of 800".
-
-- **`"quoted words"`** must appear together, as typed.
-- **`-word`** drops the tracks that contain it: `liftover -mm10`. A minus before
-  a plain number is part of it: `-2.3` finds that negative value.
-
-Under the filter box, a chip for each of the first few fields that group tracks
-(and "More filters" for the rest) lists that field's values with their track
-counts. Check values to keep only the tracks with one of them, in the tree and
-the table alike. An active chip names what it keeps, and its × clears it. The
-tree's category headings already sort tracks by category, so its category chip
-shows only in the table.
-
-While a search or chip narrows the table, the checkbox in its header turns on
-every track that matched, or turns them all off again. To gather tracks into a
-selection instead, for example to combine them into a multi-row track,
-`Ctrl`/`Cmd`+click their names, or choose "Add matching tracks to selection"
-from the ☰ menu.
-
-## Favorite and recently used tracks
-
-Mark favorites from the Track menu. In Available tracks, the three small buttons
-at the right of the filter chips pick all tracks, your favorites (the star) or
-the tracks you opened recently (the clock), in the tree or the table. The ☰
-menu at the left of the filter box clears either list.
-
-<Figure caption="Adding a track to the favorites from its track menu, and the favorites list." src="/img/favorite_tracks.png" />
-
-<Figure caption="The recently used tracks list." src="/img/recent_tracks.png" />
+Your edits stay in your session. On an admin server, **Admin → Save track
+settings to config** makes them the default for every visitor. Elsewhere, see
+[](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu).
 
 ## Feature details
 
-Clicking a feature opens its details panel in the drawer. The Attributes section
-lists the fields as they came out of the file: a GFF3 attribute, a BED extra
-column, or a VCF INFO key appears under its name in the file.
+Click a gene, read or variant to see everything its file says about it. The
+**Attributes** section holds the file's own fields: GFF3 attributes, extra BED
+columns or VCF INFO keys.
 
-JBrowse changes two kinds of value as it loads them, with no configuration:
+<Figure caption="An mRNA clicked, and its details with the protein sequence shown." src="/img/feature_detail_protein.png" />
 
-- **A value that is just a URL becomes a link**, so a GFF3 attribute like
-  `url=https://www.uniprot.org/uniprotkb/P12345` is clickable
-- **HTML renders after JBrowse passes it through a sanitizer.** Text that only
-  looks like a tag stays as typed, so a VCF `<TRA>` allele still reads as
-  `<TRA>`
+- A web address in a field becomes a link, and HTML in a field is rendered.
+- A gene or transcript also shows its DNA, cDNA or protein sequence
+  ([](/docs/user_guides/feature_sequence)).
+- A table, such as a VCF's samples, has a search box that takes the same words
+  as [the track filter](#filtering-tracks).
+- To add, rename or hide fields, see
+  [](/docs/config_guides/customizing_feature_details).
 
-A table in the panel, such as a VCF's samples, has a search box that reads words
-as [the track filter box](#filtering-tracks) does, `"quoted words"` and `-word`
-included.
+### About track dialog
 
-To add, rename or hide fields, see
-[customizing feature details](/docs/config_guides/customizing_feature_details).
-Gene and transcript features also have a sequence panel, covered in
-[](/docs/user_guides/feature_sequence).
+**About track** in the track menu shows where the data comes from.
 
-## About track dialog
+<Figure caption="The About track dialog, with the address of the file." src="/img/about_track.png"/>
 
-The track menu opens this dialog.
+On the reference sequence track, **Show ref name aliases** lists the other names
+of each chromosome, for a file that says `1` where the genome says `chr1`.
 
-<Figure caption="The About track dialog for a CRAM file." src="/img/about_track.png"/>
+## Undo and redo
 
-On a **reference sequence track** the dialog also has an "Assembly" section: the
-assembly's config (name, aliases, and the alias, cytoband and genetic-code files
-it loads), a "Copy assembly config" button, and "Show ref name aliases", which
-lists every reference name next to its aliases. That listing has a filter box
-for looking up what one contig is called elsewhere.
+Press `Ctrl`/`Cmd` + `Z` to undo and `Ctrl`/`Cmd` + `Shift` + `Z` or `Ctrl` +
+`Y` to redo, or use the **Tools** menu. Undo also brings back a view you closed.
 
-## Editing track configs
+## Save and share your work
 
-**Track actions → Settings** in the track menu edits any track's settings. The
-session stores each edit as an override of the track's config:
+JBrowse Web saves your session in the browser as you go:
 
-- **In the session:** edits persist, share and undo with the session, and the
-  config file everyone else is served stays as it was.
-- **Into the config:** an admin writes them into that file with **Admin → Save
-  track settings to config**.
+- **File → Recent sessions...** lists the earlier sessions you had with the same
+  config. The browser keeps the 100 newest, plus any you star.
+- **File → Export session** writes a copy to a file, which outlives clearing the
+  browser's data. Drop the file on JBrowse Web to open it.
 
-<Figure caption="Track actions → Settings in the track menu." src="/img/edit_track_settings.png" />
+### Sharing sessions
 
-The panel opens on the track's name, description, category and files. A name,
-description or category changes the track as you edit it, and a changed file
-waits for **Apply**, so a data file and its index change together.
+Click **Share** in the menu bar and send the link it makes. The link in the
+address bar does not work for anyone else.
 
-- **Reset button:** returns a field to the track's config.
-- **More settings** holds the track's other settings, such as the column names
-  of a BED file, and those of the display this view draws, such as its height.
-- **Edit as JSON...**, at the end of **More settings**, edits every setting as
-  `config.json` writes it. A key the track does not take is refused under the
-  text.
+<Figure caption="The session share dialog." src="/img/share_button.png" />
 
-What the display draws (color, grouping, filters) is under the track menu's
-**Advanced → Edit plot...**. **Reset track settings** in the track menu reverts
-every edit to the underlying config.
+- The link holds your views, tracks and settings, including tracks you added by
+  URL.
+- The session behind a short link is encrypted and stored on a server. For a
+  link that stores nothing, choose **Long link** in the gear menu.
 
-To write a change into `config.json` as the default for everyone, see
-[](/docs/config_guides/tracks#keep-a-change-made-in-the-track-menu).
+JBrowse Desktop keeps sessions as files instead
+([](/docs/user_guides/desktop#save-and-reopen-sessions)).
 
-## Rubberband selection
+### Saving a picture
 
-Click and drag on either the main (lower) or overview (upper) scale bar.
+**Export image...** in the view's ☰ menu saves the view as SVG or PNG, or as an
+[R script](/docs/user_guides/r_export).
 
-<Figure caption="Rubberband selections on the main and overview scalebars." src="/img/rubberband.png" />
+## More view controls
 
-The main scale bar's menu holds **Zoom to region**, **Get sequence...**, **Copy
-range**, **Highlight region** ([](/docs/user_guides/highlights)), then a
-**Launch** submenu of what can open from the selection:
+- **Flip the view:** choose **Horizontally flip** in the view's ☰ menu, for a
+  gene that reads right to left.
+- **Edit the regions on screen:** click a chromosome name on the scale bar to
+  show it alone, or to reverse, move or remove it.
+- **Arrange several views:** **Copy or move view** in the ☰ menu moves a view
+  up or down, to a new tab, or beside another.
+- **Hide the ideogram:** untick **Show → Show ideogram** in the ☰ menu. The
+  entry appears while the view covers a whole chromosome of a genome with
+  [cytobands](/docs/config_guides/assemblies#configuring-cytoband-ideograms).
+- **Move the side panel:** the **⋮** at its top right puts it on the left or
+  right.
 
-- **Linear genome view:** a new view of the span with this view's tracks and
-  their settings, which scrolls and zooms independently
-- [](/docs/user_guides/linear_synteny_view#from-a-locus-you-are-already-looking-at):
-  when a synteny dataset in the session covers this assembly, one panel per
-  assembly aligning to the selection, whether or not the synteny track is turned
-  on
-- [](/docs/user_guides/consensus_sequence): when an alignments track is open
-
-**Get sequence...**, the consensus sequence and the synteny launch also have a
-track-menu entry that takes the visible window instead of a selection: **Get
-sequence (visible region)...** on the reference sequence track, **Consensus
-sequence (visible region)...** on an alignments track, and the synteny launch's
-[visible-region entry](/docs/user_guides/linear_synteny_view#from-a-locus-you-are-already-looking-at).
-
-Clicking the scale bar without dragging names a single base. Its menu holds
-**Center view here**, **Zoom to base level** and **Copy coordinate**.
-
-The [synteny](/docs/user_guides/linear_synteny_view) and
-[breakpoint split](/docs/user_guides/sv_visualization#breakpoint-split-view)
-views have one scale bar for the whole stack. A drag there leads with **Zoom to
-region(s)**, which zooms every row at once; below it, one entry per genome opens
-the selection menu for that genome.
-
-## Scalebar chromosome name menu
-
-The chromosome names along the scale bar are clickable. The menu holds:
-
-- Focus on `<name>` - navigate to that entire region
-- Actions submenu:
-  - Reverse region - reverse-complement just that region, in place
-  - Horizontally flip view - reverse-complement the whole view
-  - Move left / Move right and Move to far left / Move to far right - reorder
-    the region relative to the others when several are displayed
-  - Remove this region from view
-
-## View and layout controls
-
-The controls below sit in the view's hamburger menu and the header bar.
-
-### Ideogram
-
-When the assembly has
-[cytobands](/docs/config_guides/assemblies#configuring-cytoband-ideograms), the
-overview bar draws the chromosome as a banded ideogram with the centromere
-marked. **Show → Show ideogram** toggles it, on by default and remembered for
-later sessions.
-
-The entry appears only when the view shows a whole chromosome, since a
-sub-region gives an arbitrary slice of bands.
-
-### Track label positioning
-
-Track labels sit on a separate row, overlap the data, or hide entirely, from the
-**Track labels** submenu in the view's hamburger menu.
-
-<Figure caption="The **Track labels** submenu: overlapping, offset or hidden." src="/img/tracklabels.png" />
-
-### Horizontally flip
-
-**Horizontally flip** in the view's hamburger menu reverse-complements the view.
-Triangles in the overview bar show the current orientation.
-
-<Figure caption="Before and after horizontally flipping." src="/img/horizontally_flip.png" links="Normal orientation=horizontally_flip_before,Flipped=horizontally_flip_after" />
-
-### Drawer widget position
-
-The header bar dropdown moves the drawer widget, which starts on the right, to
-the left or right side.
-
-<Figure caption="Toggling the drawer widget to the left side of the screen." src="/img/drawer_widget_toggle.png" />
-
-## Track table
-
-The tree and table buttons at the right of the filter box in "Available tracks"
-switch to a filterable table of all tracks.
-
-<Figure caption="The same Available tracks drawer as a tree (left) and as a table (right). The boxed toggle switches between them." src="/img/track_selector/tree_table_toggle.png" />
- The rows follow the tree's order,
-with each track's category in the column beside its name, until you click a
-column header to sort; a search lists the tracks whose name matches first. The
-filter chips stay set when you switch between the tree and the table. In table
-mode, the track selector's ☰ menu shows or hides any column through Manage
-columns, and the expand button beside the tree and table buttons slides the
-table out over the genome view with a column for each field most tracks have;
-the same button slides it back. Tracks with `metadata` fields get extra columns:
-
-```json
-{
-  "trackId": "my_track",
-  "name": "My Track",
-  "metadata": { "origin": "public", "date_added": "2024-02-20" }
-}
-```
-
-<Figure caption="The track table slid out over the genome view, with a column for each field most tracks have. The boxed button slides it back." src="/img/track_selector/table_wide.png" />
-
-See the [configuration guide](/docs/config_guides/track_selector).
+<Figure caption="A view before and after Horizontally flip. The arrows in the overview bar point the way the view reads." src="/img/horizontally_flip.png" links="Normal orientation=horizontally_flip_before,Flipped=horizontally_flip_after" />
 
 ## See also
 
 - [](/docs/user_guides/connections)
 - [](/docs/user_guides/highlights)
-- [](/docs/user_guides/plugin_store)
-- [Track selector configuration](/docs/config_guides/track_selector)
-- [](/docs/config_guides/avoiding_stale_config)
+- [](/docs/user_guides/edit_plot)
 - [](/docs/config_guides/file_types)
+- [](/docs/config_guides/avoiding_stale_config)
