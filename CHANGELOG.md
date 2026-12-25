@@ -1,3 +1,14 @@
+## Changes since v4.3.0 (2026-05-21)
+
+### security
+
+- A config file's `theme` and `extraThemes` can set only what becomes CSS: the
+  palette, typography, spacing, shape and similar settings, and each component's
+  `styleOverrides` and `variants`. Any other key is ignored with a console
+  warning. Before, a link to somebody else's config could run script in the page
+- An OAuth account opens its login page only if the address is http or https
+- JBrowse Desktop opens login pages in a window without Node.js access
+
 ## Changes since v4.2.1 (2026-04-27)
 
 ### bug
