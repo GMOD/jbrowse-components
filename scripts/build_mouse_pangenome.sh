@@ -34,7 +34,7 @@
 #
 # Requires: curl, gzip, samtools, bgzip + tabix (htslib), minigraph, gfatools,
 #           gawk (as `awk`), sort, flock, xargs, perl, python3, node (npx) and
-#           gfa-to-tabix 6.7.0 or later, seqtk
+#           gfa-to-tabix 6.8.1 or later, seqtk
 # Usage:    bash scripts/build_mouse_pangenome.sh [outdir]
 #           THREADS=8 JOBS=2 MEM_FLOOR_GB=30 bash scripts/build_mouse_pangenome.sh
 #
@@ -304,11 +304,19 @@ fi
 [ -f "$PREFIX.bubbles.bed.gz.csi" ] || tabix -f -C -p bed "$PREFIX.bubbles.bed.gz"
 
 echo "=== coarse tier: variants under 10 kb folded into the reference ==="
-# TIER_LIST names large changes to add, as gfa-to-tabix fold --add reads them: the hosted
-# tier's is gfa-to-tabix's scripts/coarse-tier-lists/mouse-mm39-minigraph.tsv
+# Large changes the graph has no link for, as gfa-to-tabix fold --add reads them:
+# those the hosted tier adds, or the list TIER_LIST names
+if [ -z "${TIER_LIST:-}" ]; then
+  TIER_LIST=$PREFIX.tier-list.tsv
+  [ -s "$TIER_LIST" ] || {
+    curl -fsSL --retry 3 -o "$TIER_LIST.part" \
+      "https://raw.githubusercontent.com/GMOD/gfa-to-tabix/v6.8.2/scripts/coarse-tier-lists/$PREFIX.tsv"
+    mv "$TIER_LIST.part" "$TIER_LIST"
+  }
+fi
 [ -s "$PREFIX.fold10000.graph.bed.gz" ] ||
   gfa-to-tabix fold "$PREFIX.rgfa.gz" --below 10000 --layout anchored --drop-n-skips \
-    ${TIER_LIST:+--add "$TIER_LIST"} -o "$PREFIX.fold10000"
+    --add "$TIER_LIST" -o "$PREFIX.fold10000"
 
 echo "=== walks: map each strain onto its chromosome's graph once more, as segment ids ==="
 # minigraph's rGFA has no W lines, so --vc writes each alignment's path as
@@ -329,8 +337,11 @@ for c in "${CHROMS[@]}"; do
     [ -s "chrom/$c/$s.$c.fa" ] && echo "$c $s"
   done
 done | xargs -P "$((JOBS * 4))" -L1 bash -c 'walk_one "$@"' _
+# the order the hosted walk file took them in, which numbers the segments
+# from-gaf adds, so another order gives other bytes
 GAFS=()
-for s in "${ORDER[@]:1}"; do
+for s in 129S1_SvImJ A_J AKR_J BALB_cJ C3H_HeJ C57BL_6J_T2T C57BL_6NJ CAST_EiJ CAST_EiJ_T2T \
+  CBA_J DBA_2J FVB_NJ JF1_MsJ LP_J NOD_ShiLtJ NZO_HlLtJ PWK_PhJ WSB_EiJ; do
   out="walks/$s.gaf"
   GAFS+=("$out")
   [ -s "$out" ] && continue

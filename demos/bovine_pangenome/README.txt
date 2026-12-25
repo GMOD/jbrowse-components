@@ -142,6 +142,10 @@ Files
      takes the prefix bovine-arsucd12-minigraph.bosTau9 as walksUri, with
      assemblyNameToPanSN { "bosTau9": "bosTau9#0" }.
 
+  bovine-arsucd12-minigraph.lengths.bosTau9.walks.gz (+ .idx)
+     The same walk file, byte for byte, by gfa-to-tabix 6.8.2, whose index also
+     states each chromosome's length, so a viewer needn't ask for it.
+
   bovine-arsucd12-minigraph.bubbles.bed.gz        50,466,192   gfatools bubble
                                     .csi             687,513   output
                                                  153,719 bubbles

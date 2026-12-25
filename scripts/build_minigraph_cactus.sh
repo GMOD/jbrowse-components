@@ -12,7 +12,7 @@
 # sample can be diploid. Its FASTA paths are absolute; each one's directory is
 # bound into the container at the same path.
 #
-# Requires: apptainer, gfa-to-tabix 6.8.0, GNU time (/usr/bin/time),
+# Requires: apptainer, gfa-to-tabix 6.8.3, GNU time (/usr/bin/time),
 #           coreutils, gzip, xargs, curl, what build_vcfwave_bounded.sh
 #           requires; systemd-run --user is used to cap memory where it works
 # Usage:    bash scripts/build_minigraph_cactus.sh NAME REF SEQFILE "REF_CONTIGS" [MEM_GB] [CORES]
@@ -83,11 +83,12 @@ done
   exit 1
 }
 G2T_VERSION=$("$GFA_TO_TABIX" --version)
-# 6.8.0 wrote the hosted walk files, coarse tiers and bubbles; before it, a gap in
-# an assembly read as a deletion in all three. Its build also writes a coarse
+# 6.8.3 writes the hosted walk files, coarse tiers and bubbles. Before 6.8.0 a gap in
+# an assembly read as a deletion in all three. Where every other allele of a bubble has
+# one, 6.8.0 and 6.8.1 left the stretch blank and 6.8.2 made it one wide bubble. Its build also writes a coarse
 # tier, without TIER_LIST's changes, which the fold below replaces
-[ "$G2T_VERSION" = "gfa-to-tabix 6.8.0" ] || {
-  echo "error: need gfa-to-tabix 6.8.0, which wrote the hosted files, not '$G2T_VERSION': cargo install gfa-to-tabix --version 6.8.0" >&2
+[ "$G2T_VERSION" = "gfa-to-tabix 6.8.3" ] || {
+  echo "error: need gfa-to-tabix 6.8.3, which writes the hosted files, not '$G2T_VERSION': cargo install gfa-to-tabix --version 6.8.3" >&2
   exit 1
 }
 

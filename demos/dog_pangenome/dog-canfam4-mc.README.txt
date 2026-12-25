@@ -71,9 +71,19 @@ Files
       gfa-to-tabix 6.8.0. It has no link across a gap in an assembly.
       dog-canfam4-mc.gapmarks.fold10000.README.txt beside it has the
       source, command and checksums
+  dog-canfam4-mc.inside.bubbles.bed.gz (+ .tbi)
+      the top-level snarls of the raw VCF, by gfa-to-tabix 6.8.3 bubbles, in
+      gfatools bubble's columns. The shortest and longest allele (columns 7
+      and 8) leave out an allele with a gap in it, whose length is not known,
+      and column 9 counts those, or is . where there are none. Where every
+      allele but the reference's has a gap, the snarls inside are listed in
+      place of the one round them
+  dog-canfam4-mc.gaprows.bubbles.bed.gz (+ .tbi)
+      withdrawn: the same by 6.8.2, which lists the snarl round them whole, as
+      one very wide bubble
   dog-canfam4-mc.gapmarks.bubbles.bed.gz (+ .tbi)
-      the top-level snarls of the raw VCF, by gfa-to-tabix 6.8.0 bubbles, which
-      leaves out an allele with a gap in it
+      the same by 6.8.0, which leaves out an allele with a gap in it, and the
+      row of a bubble with no other
   dog-canfam4-mc.canFam4.walks.gz each haplotype's walk on canFam4, format 8
                                   (+ .idx), gfa-to-tabix 5.3.0 --walks
   dog-canfam4-mc.graph.bed.gz     every node and link at its coordinate

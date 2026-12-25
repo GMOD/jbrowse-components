@@ -115,9 +115,16 @@ Files
                                             read both as a feature track and as
                                             the segments-per-bubble curve
 
-  mouse-mm39-minigraph.gapmarks.mm39.walks.gz (+ .idx)
+  mouse-mm39-minigraph.parted.mm39.walks.gz (+ .idx)
       the walk file the configs read since 2026-12-25, with the prefix
-      mouse-mm39-minigraph.gapmarks.mm39 as walksUri. It is made as the
+      mouse-mm39-minigraph.parted.mm39 as walksUri. It is the .gapmarks. file
+      below, but that two alignments of a contig that touch have a base left
+      out between them (gfa-to-tabix 6.8.1 from-gaf). So the walk is known to
+      break there, and a viewer doesn't draw the reference from one alignment
+      to the next as deleted
+
+  mouse-mm39-minigraph.gapmarks.mm39.walks.gz (+ .idx)
+      the walk file before that. It is made as the
       .mm39.walks.gz file below is, from the same alignments, but knows where
       the assemblies have gaps: gfa-to-tabix from-gaf --gaps stops a walk at a
       run of N that an indel of 50 bp or more lies within 1 kb of, and

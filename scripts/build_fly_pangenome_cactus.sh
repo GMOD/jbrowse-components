@@ -95,7 +95,7 @@ export MC_ROOT=${MC_ROOT:-$OUT/cactus}
 export TIER_LIST=$OUT/fly-dm6-mc3.tier-list.tsv
 if [ ! -s "$TIER_LIST" ]; then
   curl -fsSL --retry 3 -o "$TIER_LIST.part" \
-    https://raw.githubusercontent.com/GMOD/gfa-to-tabix/v6.4.1/scripts/coarse-tier-lists/fly-dm6-mc3.tsv
+    https://raw.githubusercontent.com/GMOD/gfa-to-tabix/v6.8.2/scripts/coarse-tier-lists/fly-dm6-mc3.tsv
   mv "$TIER_LIST.part" "$TIER_LIST"
 fi
 bash "$SCRIPTS/build_minigraph_cactus.sh" "$NAME" "$REF" seqfile.cactus.txt \
