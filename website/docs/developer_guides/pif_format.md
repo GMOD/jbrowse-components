@@ -6,19 +6,19 @@ guide_category: Advanced topics
 sidebar_label: PIF format
 ---
 
-PIF is a tabix-indexed transformation of
-[PAF](https://github.com/lh3/miniasm/blob/master/PAF.md). JBrowse has to load a
-plain PAF entirely into memory; PIF stores each alignment twice, once indexed on
-each genome, so a tabix region query on either genome's coordinates fetches only
-the alignments that overlap it. Convert with `jbrowse make-pif` and use it over
-plain PAF at whole-genome scale.
+PIF is a tabix-indexed form of
+[PAF](https://github.com/lh3/miniasm/blob/master/PAF.md), the pairwise alignment
+format minimap2 writes. It stores each alignment twice, once indexed on each
+genome, so a region query on either genome fetches only the alignments that
+overlap it. JBrowse has to load a plain PAF entirely into memory, so convert one
+of whole-genome size:
 
 ```bash
 jbrowse make-pif input.paf   # writes input.pif.gz and input.pif.gz.tbi
 ```
 
-`jbrowse add-track` picks [](/docs/config/pifadapter) from the `.pif.gz`
-extension. Use PIF over plain PAF at whole-genome scale.
+`make-pif` needs `sort`, `bgzip` and `tabix` on the `PATH`. `jbrowse add-track`
+picks [](/docs/config/pifadapter) from the `.pif.gz` extension.
 
 ## Lines
 
@@ -34,16 +34,23 @@ one-letter prefix naming the perspective.
 A [coarse tier](#coarse-tier) repeats both lines under `T`/`Q`. The prefix is
 always the first character of column 1.
 
-Every line of one PAF row has `pi:i:<n>`, the 0-based index of that row among
-the alignments written: comment lines and rows with fewer than 12 columns are
-skipped and do not advance it. It is the one id the row's two or four lines
-share, so a reader can hold a selection across the tier switch and match a
-coarse line to its fine one. It is file-local, so two PIFs concatenated would
-repeat it. It sits after the input's own tags, before a coarse line's `cr:Z:`.
-An incoming `pi:` or `cr:` of any type is dropped and rewritten, and a reader
-takes `pi` as an id only under a header of version 2 or later.
+The two or four lines of one PAF row share `pi:i:<n>`, the 0-based index of that
+row among the alignments written.
 
-Sorted under `LC_ALL=C`, bgzipped, and indexed with:
+- Rows left out do not advance it: comments, rows with fewer than 12 columns,
+  and the unmapped queries minimap2 writes under `--paf-no-hit` (target name
+  `*`).
+- A reader can use it to hold a selection across the tier switch, or to match a
+  coarse line to its fine one. It takes `pi` as an id only under a header of
+  version 2 or later.
+- It is unique within one file, so two PIFs concatenated would repeat it.
+
+The tags PIF adds come last on the line, in the order `pi:i:`, `cr:Z:`
+([coarse lines](#coarse-tier) only), `mi:f:` ([mean identity](#mean-identity)).
+An incoming `pi:`, `cr:` or `mi:` of any type is dropped and rewritten.
+
+Lines are sorted by column 1, then numerically by column 3, under `LC_ALL=C`,
+and are bgzipped and indexed with:
 
 ```bash
 tabix -s1 -b3 -e4 -0
@@ -64,15 +71,14 @@ CIGAR.
 
 ## Alignment strings
 
-A row has exactly one, `cg:Z:`.
+A row has at most one, `cg:Z:`.
 
 - a `cs:Z:` is converted to a CIGAR (`=` for matches, `X` for substitutions) and
   replaces any `cg:Z:` the row also had, since `cs` spells out mismatches that
   minimap2's own `cg` folds into `M`. The substituted bases are dropped, their
   positions survive as `X`
-- `cs` is never emitted. To reorient a `cs`, reverse the op order _and_
+- `cs` is never emitted. To reorient a `cs` yourself, reverse the op order _and_
   reverse-complement its spelled-out bases
-- an incoming `cr:Z:` is stripped from both tiers
 
 Run minimap2 with `--eqx` so the CIGAR distinguishes `=` from `X`.
 
@@ -84,20 +90,23 @@ The renderer reads the first of these that a row has:
 - `id:f:`, written by odgi untangle, as a fraction or a percentage
 - the `num_matches` / `block_len` columns
 
-The identity value is the same quantity as rustybam's `rb stats --paf`
-`perID_by_all` and [SVbyEye](https://github.com/daewoooo/SVbyEye). It is never
-recomputed from the CIGAR, where a plain `M` folds mismatches into matches and
-would report a divergent alignment as identical. A coarse row has its fine row's
-counts and tags, so identity coloring does not jump at a tier switch.
+`de:f:` counts each indel once, however long it is, which is `perID_by_events`
+in rustybam's `rb stats`. The two columns count every base of an indel, which is
+`perID_by_all` there and the identity
+[SVbyEye](https://github.com/daewoooo/SVbyEye) colors by.
 
-Every line also ends with `mi:f:`, the mean identity of all the alignments
-between its query and target contigs, each weighted by its `block_len`. It is
-what the in-memory PAF adapter computes for its mean identity coloring. An
-incoming `mi:` is dropped and rewritten.
+Identity is never recomputed from the CIGAR, where a plain `M` hides mismatches
+and would report a divergent alignment as identical. A coarse row has its fine
+row's counts and tags, so identity coloring does not change at a tier switch.
 
-`mi:f:` came without a version bump, so a PIF built by an earlier make-pif says
-`version:i:2` and has no mean identity; its mean identity coloring paints the
-missing-value grey until it is rebuilt with a make-pif that writes the tag.
+### Mean identity
+
+Every line ends with `mi:f:`, the mean identity of all the alignments between
+its query and target contigs, each weighted by its `block_len`. Mean identity
+coloring reads it.
+
+A PIF built before `make-pif` wrote `mi:f:` also says `version:i:2`. Its mean
+identity coloring paints the missing-value grey until the file is rebuilt.
 
 ## Header
 
@@ -123,19 +132,17 @@ the 5.0.0 betas contain.
 `version` states the format generation, and nothing in the header names the tool
 or its release.
 
-- For one input and one set of options, every release that writes one `version`
-  writes the same uncompressed bytes, header and sorted rows. The CLI's tests
-  pin them (`products/jbrowse-cli/test/data/pif-golden/`).
 - `jbrowse make-pif --format-version` prints `version` and exits without reading
   input. A pipeline can stamp each PIF with it and rebuild only when it changes.
-- A writer raises `version` when a reader of the previous generation would
-  misread the new bytes, or when files already built should be rebuilt. A commit
-  making any other byte change, such as a header key readers can skip, keeps
-  `version` and regenerates the pinned bytes on purpose.
-- The promise covers the uncompressed bytes only. bgzip and tabix from the
-  `PATH` compress and index them, and another htslib build can write different
-  `.gz` bytes for the same content. A consumer that needs byte-identical
-  `.pif.gz` files pins its bgzip build.
+- `version` goes up when a reader of the previous generation would misread the
+  new bytes, or when files already built should be rebuilt.
+- An addition an older reader can skip, such as a header key or the `mi:f:` tag,
+  keeps `version`. Otherwise one `version` means the same uncompressed bytes for
+  one input and one set of options, whichever release wrote them. The CLI's
+  tests pin those bytes (`products/jbrowse-cli/test/data/pif-golden/`).
+- The compressed bytes can differ, because another htslib build may compress the
+  same content another way. To get byte-identical `.pif.gz` files, pin your
+  bgzip build.
 
 ## Coarse tier
 
@@ -181,16 +188,19 @@ lands.
 
 In a file whose header states a bound and `cigars:Z:all`, a tagless coarse row
 is therefore exactly one run, and readers walk it as `<own>:<mate>M` over its
-columns. A reader that meets a `version` newer than it supports keeps only that
-field: no bound, no implied runs, and `cr:Z:` ignored, so the coarse tier draws
-as plain ribbons.
+columns.
 
-The renderer walks a coarse CIGAR exactly as it walks a CIGAR at that zoom: each
-run is a ribbon segment between its corners, each kept gap a colored indel
-wedge. An indel large enough to see at whole-genome zoom looks the same in both
-tiers. Navigation walks it too, so "Move other panel to the matching region",
-follow mode and the launch dialog's clip-to-region give positions within
-`--coarse` bp of the CIGAR's.
+A reader that meets a `version` newer than it supports keeps only that field: no
+bound, no implied runs, and `cr:Z:` ignored, so the coarse tier draws as plain
+ribbons.
+
+JBrowse draws a coarse CIGAR as it draws a CIGAR at that zoom: each run is a
+ribbon segment between its corners, and each kept gap a colored indel wedge. An
+indel large enough to see at whole-genome zoom looks the same in both tiers.
+
+Navigation reads the coarse CIGAR too, so "Move other panel to the matching
+region", follow mode and the launch dialog's clip-to-region are within
+`--coarse` bp of the CIGAR's position.
 
 ```bash
 jbrowse make-pif input.paf                 # default, runs within 10kb
@@ -198,6 +208,7 @@ jbrowse make-pif input.paf --coarse 1000   # runs within 1kb
 jbrowse make-pif input.paf --no-coarse     # fine t/q tier only
 jbrowse make-pif input.paf --csi           # CSI index, for chromosomes > 512Mb
 jbrowse make-pif input.paf --out out.pif.gz
+jbrowse make-pif input.paf --threads 8     # bgzip threads, default 4
 jbrowse make-pif --format-version          # prints the format version, e.g. 2
 ```
 
@@ -207,9 +218,7 @@ floor: a value below the `--coarse` the file was built with is raised to it. A
 `--no-coarse` file serves the fine tier at every zoom whatever the setting says.
 
 A PIF built before `cr:Z:` existed has coarse rows split at large indels with no
-alignment string, and draws as plain ribbons. A JBrowse older than `cr:Z:` reads
-a new file and draws every coarse row as one straight ribbon, so build with
-`--no-coarse` to serve such clients.
+alignment string, and draws as plain ribbons.
 
 ## Multi-genome
 
@@ -219,43 +228,48 @@ genome, following the [PanSN](https://github.com/pangenome/PanSN-spec)
 convention `sample#haplotype#contig`:
 
 ```tsv
-qgrape#1#chr1	1000	100	200	+	peach#1#G1	1000	300	400	90	100	60
-tpeach#1#G1	1000	300	400	+	grape#1#chr1	1000	100	200	90	100	60
+qgrape#1#chr1	1000	100	200	+	peach#1#G1	1000	300	400	90	100	60	pi:i:0	mi:f:0.9
+tpeach#1#G1	1000	300	400	+	grape#1#chr1	1000	100	200	90	100	60	pi:i:0	mi:f:0.9
 ```
 
 Column 1 is the prefix letter followed by the whole PanSN name. The mate in
-columns 6-9 is the PanSN name alone, with no letter. Load such a file with
-[](/docs/config/pifadapter).
+column 6 is the PanSN name alone, with no letter.
+
+[](/docs/config/pifadapter) reads a file by these names when its config lists
+three or more assemblies, lists none, or sets
+[`assemblyNameToPanSN`](/docs/config/pifadapter/#slot-assemblynametopansn). With
+two assemblies and no mapping it reads by column, as `[query, target]`, even if
+the names are PanSN.
 
 **The letter is a perspective, not an assembly.** In a pairwise file `q` is
 `assemblyNames[0]` and `t` is `assemblyNames[1]` in every row, so one query per
 contig is complete. An all-vs-all aligner writes each pair in whichever order it
-reached it, so a sample is the PAF query in some records and the target in
-others. Above, `peach#1#G1` is the target, and wherever peach was the query its
-rows are filed under `qpeach#1#G1`. Both letters are read and unioned.
+reached it, so a sample is the query in some records and the target in others.
+Above, peach is the target, so its line is under `tpeach#1#G1`; where peach was
+the query, its line is under `qpeach#1#G1`. A reader takes both.
 
 **Assembly identity comes from the name.** Each entry in the adapter's
-[`assemblyNames`](/docs/config/pifadapter/#slot-assemblynames) must resolve to a
-PanSN prefix present in the file, either a sample (`grape`, covering all of its
-haplotypes) or one haplotype (`grape#1`) for a haplotype-resolved pangenome that
-loads each haplotype separately. Where the JBrowse assembly name and the PanSN
-prefix differ, map them with
-[`assemblyNameToPanSN`](/docs/config/pifadapter/#slot-assemblynametopansn). An
-assembly matching no prefix raises an error listing the prefixes the file does
-hold.
+[`assemblyNames`](/docs/config/pifadapter/#slot-assemblynames) must match a
+PanSN prefix in the file:
+
+- a sample, such as `grape`, which covers all of its haplotypes
+- one haplotype, such as `grape#1`, for a pangenome that loads each haplotype
+  separately
+- any other name, mapped to its prefix with `assemblyNameToPanSN`
+
+An assembly matching no prefix raises an error listing the prefixes the file
+does hold.
 
 Mates need not be listed. A plain linear genome view draws the track's assembly
 against every other sample in the file, labelling an unlisted mate by its PanSN
 prefix. A synteny view naming a target assembly narrows the same track to that
 pair.
 
-**Reciprocal restatements are deduplicated.** Such a file usually states each
-pair from both ends, so A against B and B against A are both present, and both
-are anchored on A when A is the row being drawn. Drawn as they arrive the same
-ribbon gets two coats. The adapter keeps one, testing agreement on both spans
-and on the same diagonal rather than the same direction, since the two passes
-need not chain a homology into the same blocks. A file holding one direction per
-pair (`minimap2 -X`, a curated PAF) has nothing to drop.
+**An alignment stated from both ends is drawn once.** Such a file usually has A
+against B and B against A. The adapter keeps one of two alignments that agree on
+both spans and lie on the same diagonal, since the two passes need not cut a
+homology into the same blocks. A file with one direction per pair
+(`minimap2 -X`, a curated PAF) has nothing to drop.
 
 ## Preprocessing with rustybam
 
@@ -270,16 +284,19 @@ minimap2 -cx asm5 --eqx reference.fa query.fa \
   | jbrowse make-pif /dev/stdin --out alignment.pif.gz
 ```
 
-`rb trim-paf` cuts each query overlap where the overlapping CIGARs score best,
-so every query base aligns once (Mirchandani and Vollger 2026,
-[doi:10.1093/bioinformatics/btag799](https://doi.org/10.1093/bioinformatics/btag799)).
-It writes only the `cg` and `id` tags, so minimap2's `NM`, `tp` and the rest are
-gone by the time `make-pif` reads the file. `rb break-paf --max-size N` splits
-the alignments themselves, so both tiers inherit the same pieces, where
-`--coarse` keeps a large indel inside one row as a wedge in both. Leave out
-`rb orient`: it appends `+` or `-` to every query name, which then matches no
-assembly. [SafFire](https://github.com/vollgerlab/SafFire) documents the
-rationale for each step.
+- **`rb trim-paf`** cuts each query overlap where the overlapping CIGARs score
+  best, so every query base aligns once (Mirchandani and Vollger 2026,
+  [doi:10.1093/bioinformatics/btag799](https://doi.org/10.1093/bioinformatics/btag799)).
+  It writes only the `cg` and `id` tags, so minimap2's `NM`, `tp` and the rest
+  are gone by the time `make-pif` reads the file.
+- **`rb break-paf --max-size N`** splits an alignment at each indel longer than
+  N, so both tiers have the same pieces. `--coarse` instead keeps a large indel
+  inside one row.
+- Leave out **`rb orient`**: it appends `+` or `-` to every query name, which
+  then matches no assembly.
+
+[SafFire](https://github.com/vollgerlab/SafFire) documents the rationale for
+each step.
 
 ## Configuration
 
@@ -325,29 +342,29 @@ Use `"indexType": "CSI"` for an index created with `--csi`.
 
 ## Comparison with PAFAdapter
 
-|                     | PAFAdapter          | PIFAdapter             |
-| ------------------- | ------------------- | ---------------------- |
-| Input file          | `.paf` (plain text) | `.pif.gz` (bgzipped)   |
-| Index required      | No                  | Yes (`.tbi` or `.csi`) |
-| Data loading        | Entire file on open | Only visible region    |
-| Large genomes       | Slow / memory-heavy | Efficient              |
-| Bidirectional query | No                  | Yes                    |
+|                | PAFAdapter          | PIFAdapter             |
+| -------------- | ------------------- | ---------------------- |
+| Input file     | `.paf` (plain text) | `.pif.gz` (bgzipped)   |
+| Index required | No                  | Yes (`.tbi` or `.csi`) |
+| Data loading   | Entire file on open | Only visible region    |
+| Large genomes  | Slow / memory-heavy | Efficient              |
 
-PAFAdapter is fine for small alignments. Use PIF for whole-genome comparisons.
+Either format can be browsed from both genomes. A plain PAF is fine for small
+alignments.
 
 ## Comparison with pairix
 
 [Pairix](https://github.com/4dn-dcic/pairix) indexes Hi-C pairs files, whose
-records also name two sequences. Both tools fold the second dimension into the
-tabix sequence key and let ordinary tabix binning do the rest. Pairix folds the
-mate chromosome into the key (`chr1|chr2`), bins on the first position and
-filters the second position line by line, with autoflip querying the swapped
-pair when a file stores each pair once. That needs a modified index format and a
-dedicated reader. PIF folds only a perspective letter into the key and writes
-each record twice, so stock tabix and every existing reader work unchanged, at
-the cost of a larger file. PIF records are also strand-aware intervals with an
-alignment string rather than point pairs, so they need the CIGAR reorientation
-and the coarse tier.
+records also name two sequences. Both formats put the second dimension into the
+tabix sequence key.
+
+|                    | pairix                                            | PIF                                             |
+| ------------------ | ------------------------------------------------- | ----------------------------------------------- |
+| Key                | both chromosomes, `chr1\|chr2`                    | a perspective letter and one sequence name      |
+| Each record stored | once, with autoflip querying the swapped pair     | twice, so the file is larger                    |
+| Query              | bins on the first position, filters on the second | bins on the side the letter names               |
+| Reader             | a modified index and a dedicated reader           | stock tabix                                     |
+| Record             | a pair of points                                  | two intervals, a strand and an alignment string |
 
 ## See also
 
