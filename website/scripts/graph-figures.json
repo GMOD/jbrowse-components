@@ -11,6 +11,10 @@
     "loaded": "latest",
     "version": "14.2.0"
   },
+  "multiway_synteny/ecoli_island_lanes": {
+    "loaded": "latest",
+    "version": "14.5.1"
+  },
   "multiway_synteny/tomato_sb1_stack": {
     "loaded": "latest",
     "version": "14.2.0"
