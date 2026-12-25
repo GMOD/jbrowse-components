@@ -402,7 +402,6 @@ class RibbonBuilder {
   featureIdx: number[] = []
   colors: number[] = []
   pairs: (RibbonPair | undefined)[] = []
-  mismatchTiles = 0
 
   get count() {
     return this.bp1.length
@@ -493,10 +492,37 @@ export interface RibbonGeometry {
    * record a click opens over the target's
    */
   pairs: Map<string, readonly (RibbonPair | undefined)[]>
-  /** whether a ribbon draws a stretch differing from its mate over equal length */
-  mismatches: boolean
-  /** each drawn ribbon's color, its alpha left out */
-  colors: ReadonlySet<number>
+}
+
+/**
+ * What the ribbons meeting the screen, `width` px from the stack's origin,
+ * paint: each color, its alpha left out, and whether one draws a stretch
+ * differing from its mate over equal length
+ */
+export function ribbonInkOnScreen(
+  cells: RibbonGeometry['cells'],
+  width: number,
+) {
+  const colors = new Set<number>()
+  let mismatches = false
+  for (const cell of cells.values()) {
+    if (cell.kind === 'ribbons') {
+      const { bp1, bp2, bp3, bp4, kinds, colors: fills } = cell.data
+      for (let i = 0; i < cell.data.instanceCount; i++) {
+        if (
+          Math.max(bp1[i]!, bp2[i]!, bp3[i]!, bp4[i]!) >= 0 &&
+          Math.min(bp1[i]!, bp2[i]!, bp3[i]!, bp4[i]!) <= width
+        ) {
+          if (kinds[i] === KIND_CIGAR_X) {
+            mismatches = true
+          } else {
+            colors.add(fills[i]! & 0xffffff)
+          }
+        }
+      }
+    }
+  }
+  return { colors, mismatches }
 }
 
 /** the 1-based feature id the passes compare for `ref`, or 0 for none */
@@ -666,7 +692,6 @@ function addAlignmentDetail(
       const op = ops[k]! & 0xf
       if (op === CIGAR_X && len >= onePx) {
         add(bp1, bp1 + len, bp2, bp2 + len * dir2, tile)
-        builder.mismatchTiles++
       }
       if (op === CIGAR_RUN) {
         bp1 += len
@@ -811,8 +836,6 @@ export function buildRibbonGeometry({
   const anchorRow = anchorRowIn(lanes)
   const anchor = lanes[anchorRow]
   const nextRows = nextPlacedRows(lanes)
-  let mismatches = false
-  const colors = new Set<number>()
   const targetOfGroup = (key: string, group: PlacedGroup) => {
     let idx = groupTarget.get(key)
     if (idx === undefined) {
@@ -901,7 +924,6 @@ export function buildRibbonGeometry({
             })
             const fill = paintBlockOf(block, reversed ? -1 : 1)
             if (fill !== undefined) {
-              colors.add(fill & 0xffffff)
               const own = {
                 refName: block.get('refName'),
                 start: block.get('start'),
@@ -946,7 +968,6 @@ export function buildRibbonGeometry({
             }
           }
           if (painted !== undefined) {
-            colors.add(painted & 0xffffff)
             const fill = bridged
               ? withAbgrAlpha(
                   painted,
@@ -1010,7 +1031,6 @@ export function buildRibbonGeometry({
       const fill =
         s1 && s2 ? paintOf(link, link.get('strand') === -1 ? -1 : 1) : undefined
       if (s1 && s2 && fill !== undefined) {
-        colors.add(fill & 0xffffff)
         const idx = targets.length
         linkTarget.set(link.id(), idx)
         targets.push({
@@ -1071,7 +1091,6 @@ export function buildRibbonGeometry({
       })
     }
     const key = ribbonsKey(row)
-    mismatches ||= ribbons.mismatchTiles > 0
     cells.set(key, ribbons.build())
     pairs.set(key, ribbons.pairs)
     layers.push({
@@ -1084,7 +1103,6 @@ export function buildRibbonGeometry({
     })
     for (const [toRow, builder] of bridges) {
       const bridgeKey = ribbonsKey(row, toRow)
-      mismatches ||= builder.mismatchTiles > 0
       cells.set(bridgeKey, builder.build())
       pairs.set(bridgeKey, builder.pairs)
       layers.push({
@@ -1104,8 +1122,6 @@ export function buildRibbonGeometry({
     groupTarget,
     linkTarget,
     pairs,
-    mismatches,
-    colors,
   }
 }
 

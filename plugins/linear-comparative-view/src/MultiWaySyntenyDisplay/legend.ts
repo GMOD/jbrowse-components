@@ -435,11 +435,14 @@ export function keyRowsOf(labels: readonly string[], width: number) {
   ).rows
 }
 
-// entries listed by what they key, not by a ribbon's fill: an array record's
-// copies and a mismatch tile, each listed only where one is drawn
+// entries that key what a ribbon draws, not a value of its field: an array
+// record's copies and a mismatch tile
 const KEYED_APART = new Set(['repeat', 'mismatch'])
 
-/** the ribbon section listing only the fills `drawn` holds, alpha left out */
+/**
+ * the ribbon section listing only the fills `drawn` holds, alpha left out, and
+ * the mismatch tile's, which its scale holds only where one is drawn
+ */
 export function drawnRibbonScales(
   scales: readonly ColorScale[],
   drawn: ReadonlySet<number>,
@@ -454,7 +457,7 @@ export function drawnRibbonScales(
 function drawnRibbonScale(scale: CategoricalScale, drawn: ReadonlySet<number>) {
   const entries = scale.entries.filter(
     entry =>
-      KEYED_APART.has(entry.value) ||
+      entry.value === 'mismatch' ||
       (entry.color !== undefined &&
         drawn.has(cssColorToABGR(entry.color) & 0xffffff)),
   )

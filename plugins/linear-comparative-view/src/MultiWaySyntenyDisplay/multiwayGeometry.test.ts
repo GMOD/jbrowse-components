@@ -53,6 +53,7 @@ import {
   mismatchColor,
   ribbonEnds,
   ribbonFeatureId,
+  ribbonInkOnScreen,
   ribbonSides,
   ribbonTooltip,
 } from './multiwayGeometry.ts'
@@ -561,7 +562,7 @@ describe('the ribbons', () => {
       assemblyName: 'peach',
       mate: { assemblyName: 'cacao', refName: 'Tc1', start: 1500, end: 1600 },
     })
-    const { cells, mismatches } = buildRibbonGeometry({
+    const { cells } = buildRibbonGeometry({
       stack: s,
       laneLinks: new Map([
         [
@@ -588,7 +589,8 @@ describe('the ribbons', () => {
       data.bp3[mark],
     ]).toEqual([440, 441.6, 440, 441.6].map(Math.fround))
     expect(data.colors[mark]).toBe(mismatchColor(undefined))
-    expect(mismatches).toBe(true)
+    expect(ribbonInkOnScreen(cells, WIDTH).mismatches).toBe(true)
+    expect(ribbonInkOnScreen(cells, 400).mismatches).toBe(false)
   })
 
   test('a clicked ribbon is outlined along its matches, not at its mismatches', () => {
@@ -737,7 +739,7 @@ describe('the ribbons', () => {
     expect([...ribbonData(subPixel.cells, 'ribbons:1').kinds]).toEqual([
       KIND_BASE,
     ])
-    expect(subPixel.mismatches).toBe(false)
+    expect(ribbonInkOnScreen(subPixel.cells, WIDTH).mismatches).toBe(false)
     const wideOne = build([
       ...cluster,
       [949, CIGAR_EQ],
@@ -749,7 +751,7 @@ describe('the ribbons', () => {
     expect([...data.kinds]).toEqual([KIND_BASE, KIND_CIGAR_X])
     // Pp1:2470-2500, its own 30 bp, at 0.04 px/bp from Pp1:1000
     expect([data.bp1[1], data.bp2[1]]).toEqual([58.8, 60].map(Math.fround))
-    expect(wideOne.mismatches).toBe(true)
+    expect(ribbonInkOnScreen(wideOne.cells, WIDTH).mismatches).toBe(true)
   })
 
   test('a reverse anchor record’s insertion lands on the mate walked backwards', () => {

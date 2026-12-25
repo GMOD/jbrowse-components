@@ -1118,6 +1118,82 @@ test('the ribbon key lists only the orientations a ribbon draws, and nothing whe
   expect(ribbonLabels()).toEqual(['Inverted vs lane above'])
 })
 
+test('the ribbon key gains a color drawn past the screen once a pan to it settles, and not before', async () => {
+  const [upper, lower] = ['volvox_random', 'volvox_ins'] as const
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', upper, lower],
+    geneTracks: [],
+  })
+  const { lgv } = display
+  lgv.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
+  ])
+  lgv.zoomTo(1)
+  lgv.scrollTo(10_000)
+  lgv.settleCoarseBlocks()
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  const record = (
+    uniqueId: string,
+    [from, to]: [string, string],
+    [start, end, strand]: [number, number, number],
+  ) => {
+    const refNameOf = (name: string) => (name === 'volvox' ? 'ctgA' : 'ctgB')
+    return new SimpleFeature({
+      uniqueId,
+      assemblyName: from,
+      refName: refNameOf(from),
+      start,
+      end,
+      strand,
+      mate: { assemblyName: to, refName: refNameOf(to), start, end },
+    })
+  }
+  display.setFeatures(
+    [upper, lower].map(lane =>
+      record(lane, ['volvox', lane], [10_100, 11_500, 1]),
+    ),
+  )
+  await when(() => display.laneLinksFetchSpecs.length > 0, { timeout: 5000 })
+  const [spec] = display.laneLinksFetchSpecs
+  display.setLaneLinks(
+    new Map([
+      [
+        spec!.lane,
+        {
+          key: spec!.key,
+          ops: NO_OPS,
+          links: [
+            record('same', [upper, lower], [10_100, 10_700, 1]),
+            record('inverted', [upper, lower], [11_200, 11_500, -1]),
+          ],
+        },
+      ],
+    ]),
+    display.laneLinksFetchSpecs,
+    display.anchorAssemblyName,
+  )
+  const labels = () =>
+    display.keyRowScales
+      .filter(scale => scale.id === 'ribbons')
+      .flatMap(scale =>
+        scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
+      )
+  const same = 'Same orientation as lane above'
+  const linkCount = () => {
+    const cell = display.ribbonGeometry.cells.get('ribbons:1')
+    return cell?.kind === 'ribbons' ? cell.data.instanceCount : 0
+  }
+  expect(linkCount()).toBe(2)
+  expect(labels()).toEqual([same])
+
+  lgv.horizontalScroll(600)
+  expect(labels()).toEqual([same])
+  lgv.settleCoarseBlocks()
+  await when(() => display.viewMap.offset === 0, { timeout: 5000 })
+  expect(linkCount()).toBe(2)
+  expect(labels()).toEqual([same, 'Inverted vs lane above'])
+})
+
 test('genes and ribbons painted by one field in the same colors key once, under the field', () => {
   const { display } = createDisplayWithSession({
     syntenyAdapter: {
@@ -1175,7 +1251,7 @@ test('genes and ribbons painted by one field in the same colors key once, under 
     }),
   ])
   display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
-  expect(display.ribbonGeometry.colors.size).toBeGreaterThan(0)
+  expect(display.ribbonInk.colors.size).toBeGreaterThan(0)
   expect(display.colorScales.map(s => s.id)).not.toContain('ribbons')
   const genes = display.colorScales.find(s => s.id === 'genes')
   expect(genes?.title).toBe('pangene')

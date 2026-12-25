@@ -128,6 +128,7 @@ import {
   drawnGenesOf,
   drawsSequenceBar,
   mismatchCss,
+  ribbonInkOnScreen,
 } from './MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import { MULTIWAY_FADE_THIN } from './MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
 import { RIBBON_OPACITY } from './MultiWaySyntenyDisplay/ribbonPaint.ts'
@@ -1450,6 +1451,7 @@ export async function multiwayTables(
         : []),
     ],
   }))
+  const ribbonInk = ribbonInkOnScreen(geometry.cells, width)
   return {
     ...laneTables(stack, axis, width, regionOn, hasGenes, laneColors),
     ...laneGeneTables,
@@ -1487,7 +1489,7 @@ export async function multiwayTables(
             alpha: level,
             against,
             repeats: features.some(isArrayRecord),
-            mismatch: geometry.mismatches
+            mismatch: ribbonInk.mismatches
               ? mismatchCss(ribbon.field)
               : undefined,
           }).concat(
@@ -1498,7 +1500,7 @@ export async function multiwayTables(
                 : 'lane',
             ),
           ),
-          geometry.colors,
+          ribbonInk.colors,
         ),
         level,
       ),

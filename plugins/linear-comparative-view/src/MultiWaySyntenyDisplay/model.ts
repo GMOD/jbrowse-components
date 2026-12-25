@@ -267,6 +267,7 @@ import {
   ribbonSides,
   outlineKey,
   ribbonFeatureId,
+  ribbonInkOnScreen,
   ribbonTooltip,
 } from './multiwayGeometry.ts'
 import {
@@ -2669,6 +2670,13 @@ export function stateModelFactory(
           rowsVsAnchor: self.rowsVsAnchor,
         })
       },
+      /**
+       * #getter
+       * the ribbon colors the settled window shows, which the key lists
+       */
+      get ribbonInk() {
+        return ribbonInkOnScreen(this.ribbonGeometry.cells, self.canvasWidthPx)
+      },
     }))
     .views(self => ({
       /** #getter */
@@ -3150,7 +3158,7 @@ export function stateModelFactory(
               against: self.againstAnchor,
               repeats: self.features.some(isArrayRecord),
               graphNodes: self.adapterPairsOnAnchor,
-              mismatch: self.ribbonGeometry.mismatches
+              mismatch: self.ribbonInk.mismatches
                 ? mismatchCss(self.ribbonColorField)
                 : undefined,
             },
@@ -3158,7 +3166,7 @@ export function stateModelFactory(
         ]
         const drawn = drawnRibbonScales(
           [...scales, ...this.laneSequenceScales],
-          self.ribbonGeometry.colors,
+          self.ribbonInk.colors,
         ).filter(scale => !colorScaleIsEmpty(scale))
         const geneColor = self.geneColorSettings.color
         const ribbonColor = colorSnapshotOf(

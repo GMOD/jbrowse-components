@@ -9,6 +9,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { registerComparativeAdapters } from '@jbrowse/plugin-comparative-adapters/tables'
 
 import * as getFeatures from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
+import { getMate } from './syntenyMate.ts'
 import { multiwayTables } from './tables.ts'
 
 function engine(capabilities: string[]) {
@@ -245,28 +246,39 @@ test('a track of more lanes than its height fits exports every lane', async () =
   expect(new Set(tables.lanes.assembly)).toEqual(new Set(['Col-0', ...lanes]))
 })
 
-test('the exported ribbon key names the repeat color only for a track holding an array record', async () => {
-  const keyOf = async (array: boolean) => {
+test('the exported ribbon key names the repeat color only where a ribbon draws an array record', async () => {
+  const keyOf = async (arrayMate?: string) => {
     const real = getFeatures.executeMultiWayFeatures
     const spy = jest
       .spyOn(getFeatures, 'executeMultiWayFeatures')
       .mockImplementation(async args => {
         const features = await real(args)
-        return array && args.opts?.targetAssemblyName === undefined
+        const at = features.findIndex(
+          f => getMate(f)?.assemblyName === arrayMate,
+        )
+        return args.opts?.targetAssemblyName === undefined
           ? features.map((f, i) =>
-              i === 0 ? new SimpleFeature({ ...f.toJSON(), type: 'array' }) : f,
+              i === at
+                ? new SimpleFeature({ ...f.toJSON(), type: 'array' })
+                : f,
             )
           : features
       })
     try {
-      return (await multiwayTables(engine(['lanePairsOnAnchor']), SYRI)).legend
-        .label
+      const { legend } = await multiwayTables(engine(['lanePairsOnAnchor']), {
+        ...SYRI,
+        display: { rows: { sort: ['Kyo'] } },
+      })
+      return legend.label
     } finally {
       spy.mockRestore()
     }
   }
-  expect(await keyOf(true)).toContain('Repeat, copies not paired')
-  expect(await keyOf(false)).not.toContain('Repeat, copies not paired')
+  // Kyo is the lane under the anchor; no gutter draws the anchor's own records
+  // of a lane further down
+  expect(await keyOf('Kyo')).toContain('Repeat, copies not paired')
+  expect(await keyOf('Sha')).not.toContain('Repeat, copies not paired')
+  expect(await keyOf()).not.toContain('Repeat, copies not paired')
 })
 
 test('the exported ribbon key names a value only the records between two lower lanes have', async () => {
