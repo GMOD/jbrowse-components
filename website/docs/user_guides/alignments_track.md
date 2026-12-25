@@ -367,6 +367,9 @@ coverage does.
 
 - **Mapping quality** hides reads under a minimum MAPQ, as `samtools view -q`
   does. Reads with no reported MAPQ (255) pass.
+- **Spliced reads → Only spliced reads** leaves the RNA-seq reads that cross a
+  junction, those with a skip (`N` in the CIGAR), and **Hide spliced reads** the
+  rest.
 - **More filters...** has the tags, SAM flags, read name, reads with no mate in
   view, and an exact MAPQ. For a tag, type its value, or leave the value empty
   to keep every read with the tag.
