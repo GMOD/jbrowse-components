@@ -253,7 +253,7 @@
       "assemblyNames": ["hg38"],
       "adapter": {
         "type": "GfaTabixAdapter",
-        "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38",
+        "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38",
         "assemblyRepeatsLocation": {
           "uri": "https://jbrowse.org/demos/hprc/repeatmasker/assembly-repeats.json",
           "locationType": "UriLocation"
@@ -346,7 +346,7 @@
       ],
       "adapter": {
         "type": "GfaWalksSyntenyAdapter",
-        "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38",
+        "walksUri": "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38",
         "samplesTsvLocation": {
           "uri": "https://jbrowse.org/demos/hprc/hprc_samples.tsv"
         },
