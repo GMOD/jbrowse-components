@@ -78,7 +78,7 @@ Files
       command and checksums
   arabidopsis-tair10-mc.bubbles.bed.gz
                                    the top-level snarls of the raw VCF
-                                   (+ .tbi), gfa-to-tabix 5.3.0 bubbles
+                                   (+ .tbi), gfa-to-tabix 6.6.1 bubbles
   arabidopsis-tair10-mc.stats.tar.gz
                                    cactus's clipping and path statistics
   arabidopsis-tair10-mc.checksums.sha256

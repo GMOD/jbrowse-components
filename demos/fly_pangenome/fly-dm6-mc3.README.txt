@@ -66,7 +66,7 @@ Files
                                   the graph with variants under 10 kb folded
                                   (+ .tbi), gfa-to-tabix 5.3.0 fold
   fly-dm6-mc3.bubbles.bed.gz      the top-level snarls of the raw VCF
-                                  (+ .tbi), gfa-to-tabix 5.3.0 bubbles
+                                  (+ .tbi), gfa-to-tabix 6.6.1 bubbles
   fly-dm6-mc3.stats.tar.gz        cactus's clipping and path tables
   fly-dm6-mc3.checksums.sha256    sha256 of each file here
 

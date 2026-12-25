@@ -71,7 +71,7 @@ Files
       dog-canfam4-mc.joined.fold10000.README.txt beside it has the source,
       command and checksums
   dog-canfam4-mc.bubbles.bed.gz   the top-level snarls of the raw VCF
-                                  (+ .tbi), gfa-to-tabix 5.3.0 bubbles
+                                  (+ .tbi), gfa-to-tabix 6.6.1 bubbles
   dog-canfam4-mc.checksums.sha256 sha256 of each file here
 
   The jb2hubs repository (https://github.com/GMOD/jb2hubs) builds the
