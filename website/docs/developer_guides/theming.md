@@ -4,11 +4,13 @@ description: Customizing JBrowse colors and theme via config
 guide_category: Advanced topics
 ---
 
+For a plugin author whose component or display should follow the user's theme.
+To set the colors of your own site, see the
+[coloring/theming config guide](/docs/config_guides/theme).
+
 JBrowse extends
-[MUI theming](https://mui.com/material-ui/customization/theming/) with custom
-palette properties, set via the `configuration.theme` field. For an end-user
-walkthrough of colors, dark mode, the logo, and sizing, see the
-[Coloring/theming config guide](/docs/config_guides/theme).
+[MUI theming](https://mui.com/material-ui/customization/theming/) with more
+palette colors, listed below, which a config sets in `configuration.theme`.
 
 ## Built-in palettes
 
@@ -16,21 +18,20 @@ walkthrough of colors, dark mode, the logo, and sizing, see the
 - `stock` - the stock JBrowse palette
 - `minimal` - greyscale chrome
 
-Light and dark are not palettes but a mode each of these resolves along, so a
-palette states its colors once and, where a brand cannot survive the flip, a
-`dark` delta for the slots that change. `minimal` is the only built-in needing
-one, a lighter `primary`.
+Each of these has a light and a dark mode. A palette lists its colors once, and
+adds a `dark` entry for the ones that have to differ in dark mode.
 
-A user picks a palette and a mode separately in the Preferences dialog. Read
-`session.themeName` for the palette, `session.themeMode` for the raw choice
-(`light`, `dark` or `system`) and `session.effectiveThemeMode` for that choice
-with `system` resolved against `prefers-color-scheme`. `session.themeIsDark` is
-computed from the resolved palette, so a palette pinned to one mode reports its
-own mode. `setThemeMode` moves the mode without touching the palette.
+A user picks a palette and a mode separately in the Preferences dialog. On the
+session:
 
-The combined names `lightStock`, `darkStock`, `lightMinimal`, `darkMinimal`
-still resolve to the palette and mode they meant, wherever one is stored or
-passed.
+| Read                 | For                                                     |
+| -------------------- | ------------------------------------------------------- |
+| `themeName`          | the palette                                             |
+| `themeMode`          | the user's choice: `light`, `dark` or `system`          |
+| `effectiveThemeMode` | that choice with `system` resolved to `light` or `dark` |
+| `themeIsDark`        | what is drawn, since a palette can be fixed to one mode |
+
+`setThemeMode` changes the mode and leaves the palette alone.
 
 ## Custom palette properties
 
@@ -119,16 +120,10 @@ Defaults for the `string`-valued feature colors, generated from the
 
 ## Exported color constants
 
-A few colors are plain `const` strings outside the palette. The methylation
-colors are the worked case: the RPC worker packs them to ABGR per modified base
-and returns them inside its vertex data, and the legend on the main thread
-labels those same pixels.
-
-Where the color is applied decides which mechanism it uses. `modificationFwd`
-and `modificationRev` sit right beside these and are palette members, because
-the renderer sets them as shader uniforms, so a theme switch recomputes a getter
-and redraws. A color the worker has already baked into vertex data would need a
-theme switch to invalidate the alignments fetch, so it stays a fixed const.
+A few colors are plain `const` strings outside the palette, and do not follow
+the theme. These are colors a worker writes into its result, such as
+methylation: following the theme would mean fetching again on every theme
+change. The legend reads the same constants.
 
 Import them from `@jbrowse/core/ui/palette`, which has no toolkit in its module
 graph, or from `@jbrowse/core/ui/theme`, which re-exports the same values
@@ -144,9 +139,6 @@ alongside Material UI.
 | <span style="display:inline-block;width:0.9em;height:0.9em;background-color:#ff00ff;border:1px solid #8888;border-radius:2px;vertical-align:middle" title="#ff00ff"></span> | methylated5hmC | `#ff00ff` | 5-hydroxymethylcytosine |
 
 <!-- END GENERATED COLOR_TABLE theme-methylation -->
-
-The palette has no such key, so the worker, the legend and an SVG export all
-read the same constant.
 
 ## Example config
 
@@ -171,18 +163,14 @@ variants are derived automatically.
 
 ## Reading colors from a display
 
-`session.palette` and `session.theme` are both on the session and both resolve
-from the same `resolvePalette` call, so they can't disagree. They are for
-different consumers, and one of them is the rendering input:
+The session has the resolved colors in two forms:
 
-- **`session.palette`** (`JBrowsePalette`) holds the colors rendering reads. Its
-  colors are plain, serializable strings with no toolkit, so it crosses the RPC
-  boundary as itself and works with no browser at all.
-- **`session.theme`** is the resolved MUI `Theme`, for components that are MUI.
+- **`session.palette`** (`JBrowsePalette`), plain strings for drawing. It can be
+  sent to a worker.
+- **`session.theme`**, the MUI `Theme`, for MUI components.
 
-Derive a display's colors in a **model getter** over `session.palette`, and read
-that getter from `renderState` or whatever you hand the renderer. MAF's is the
-worked case:
+Build a display's colors in a **model getter** over `session.palette`, and read
+that getter from `renderState`. MAF's:
 
 <!-- include: plugins/maf/src/LinearMafDisplay/stateModel.ts#colorPalette -->
 
@@ -192,33 +180,27 @@ get colorPalette(): MafColorPalette {
 },
 ```
 
-Do **not** stage them in a volatile that a React `useEffect` pushes in with a
-`setColorPalette` action. The effect only runs on mount, and two consumers have
-no component at all — SVG export and the RPC worker — so both would see a null
-palette and render blank. As a getter the value is always present, and MobX
-recomputes it only when the theme changes.
+Do **not** set the colors from a React `useEffect`. SVG export and the worker
+have no component to run it, so they would draw with no palette.
 
-SVG export deliberately overrides the palette with the _export_ theme, so the
-export path resolves the export theme's palette instead of reading the
-session's.
+SVG export uses the theme picked in its dialog,
+[not the session's](/docs/developer_guides/svg_export#colors-fonts-and-live-figures).
 
 ## Adding theme colors in plugins
 
-Colors the main thread applies, whether in a React component or as a shader
-uniform the renderer sets, belong in the `Palette` / `PaletteOptions` module
-augmentation. Follow the existing `modificationFwd` / `modificationRev` pattern:
+The palette's keys are defined in `@jbrowse/core`. In a plugin of your own, use
+the nearest one from the table above, or give your display a
+[color slot](/docs/config_guides/slot_types#color) that a user can set.
 
-- Declare the field on `StringColors` in `palette.ts`.
-- Tag it with `#color <group> | <label> | <description>` so the generator adds
-  it as a swatch row to these guides.
-- Give it a value in `lightStringColors`, plus `darkStringColors` if dark mode
-  needs a different one — a `Partial<StringColors>` overlay on the light set
-  rather than a second full table.
+To add one to JBrowse itself, edit `packages/core/src/ui/palette.ts`, following
+`modificationFwd`:
 
-A color a worker bakes into its output goes the other way: declare it as a plain
-`const` in `palette.ts` and leave it off `StringColors`, for the reason in
-[Exported color constants](#exported-color-constants). Worker code imports those
-from `@jbrowse/core/ui/palette`, which keeps Material UI out of its bundle.
+- Declare the field on `StringColors`.
+- Tag it with `#color <group> | <label> | <description>`, which adds its row to
+  these guides.
+- Give it a value in `lightStringColors`, and in `darkStringColors` if dark mode
+  needs another.
+- If a worker writes the color into its result, declare a plain `const` instead.
 
 ## See also
 
