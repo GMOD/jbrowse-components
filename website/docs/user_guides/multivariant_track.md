@@ -110,8 +110,10 @@ Per-haplotype rows draw what the VCF phases:
 - **Unphased calls:** a genotype written with `/` fills every haplotype row of
   its sample black, homozygous ones included. Read-backed phasers such as
   WhatsHap leave homozygous calls unphased, so on their output black marks those
-  too. The phase VCF 4.4 can write ahead of the first allele is not read: `/0|1`
-  draws as `0|1`, and `|0/1` as `0/1`.
+  too.
+- **VCF 4.4 leading phase:** the mark VCF 4.4 can write ahead of the first
+  allele is not read: `/0|1` draws as `0|1`, and `|0/1` as `0/1`. A filter sees
+  the shorter form too, so match `1`, not `/1`.
 - **Row names:** `<sample> HP1`, `<sample> HP2`, and so on number the sample's
   alleles from 1; they are not the VCF's `HP` tag.
 - **Sample settings:** an order, label, color, tree or kept row written against
