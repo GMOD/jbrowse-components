@@ -34,6 +34,8 @@ const underflow =
   require.resolve('../../../../test_data/gwas/underflow_pvalues.tsv.gz')
 const headerless =
   require.resolve('../../../../test_data/gwas/headerless.bed.gz')
+const headerlessUnnamed =
+  require.resolve('../../../../test_data/gwas/headerless_unnamed_column.bed.gz')
 const scoreBetas =
   require.resolve('../../../../test_data/gwas/score_betas.tsv.gz')
 
@@ -97,6 +99,29 @@ test('negLog10 reads a p-value too small for a normal double off its text, and c
 
 test('a headerless BED, which declares no column by the default name, plots its score column', async () => {
   expect(await scoresOf(headerless, {})).toEqual([7.3, 2.5])
+})
+
+test('a headerless BED plots the column its config names by number, not its BED score', async () => {
+  const conf = { scoreColumn: 'field6' }
+  expect(await scoresOf(headerlessUnnamed, conf)).toEqual([12.5, 9.1])
+  expect(readMissingScoreColumn(await factsOf(headerlessUnnamed, conf))).toBe(
+    undefined,
+  )
+  expect(await scoresOf(headerlessUnnamed, {})).toEqual([7.3, 2.5])
+})
+
+test('a headerless BED reports a named column it cannot have', async () => {
+  const conf = { scoreColumn: 'pval' }
+  expect(await scoresOf(headerless, conf)).toEqual([undefined, undefined])
+  expect(readMissingScoreColumn(await factsOf(headerless, conf))).toMatch(
+    /^The file has no "pval" column/,
+  )
+})
+
+test('a column number the header already names is reported as missing', async () => {
+  expect(
+    readMissingScoreColumn(await factsOf(underflow, { scoreColumn: 'field4' })),
+  ).toMatch(/^The file has no "field4" column/)
 })
 
 test('a header file lacking the configured column reads no score, not its BED score column', async () => {

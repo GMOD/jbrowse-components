@@ -41,8 +41,9 @@ const GWASAdapterConfigSchema = ConfigurationSchema(
   {
     /**
      * #slot
-     * a headerless BED, which declares no column by this name, plots its BED
-     * `score` column instead
+     * a headerless BED, which declares no column by the default name, plots its
+     * BED `score` column instead. A column no header names goes by its number,
+     * counted from 0: `field6` is the seventh
      */
     scoreColumn: {
       type: 'string',

@@ -5,6 +5,7 @@ import { isLDRecordSource } from '@jbrowse/ld-core'
 import { BedTabixAdapter } from '@jbrowse/plugin-bed'
 import { defer, firstValueFrom, forkJoin, mergeMap, of, toArray } from 'rxjs'
 
+import { DEFAULT_SCORE_COLUMN } from './configSchema.ts'
 import { LD_FIELD, LD_ROLE_FIELD } from './ldFields.ts'
 import { joinLd, ldOfIndex, ldToIndex, refNameIn } from './ldJoin.ts'
 import {
@@ -119,25 +120,34 @@ export default class GWASAdapter extends BedTabixAdapter {
     return ldOfIndex(at, rowsAtIndex, join.start)
   }
 
-  // a headerless BED declares no column by the default name
+  // a headerless BED declares no column by the default name; one the config
+  // names is read as asked
   protected override async getScoreColumn() {
     const [column, names, fields] = await Promise.all([
       super.getScoreColumn(),
       this.getNames(),
       this.getAutoSqlFields(),
     ])
-    return names === undefined && !fields.some(f => f.name === column)
+    return column === DEFAULT_SCORE_COLUMN &&
+      names === undefined &&
+      !fields.some(f => f.name === column)
       ? 'score'
       : column
   }
 
   private async missingScoreColumn() {
-    const [column, fields] = await Promise.all([
+    const [column, header, fields] = await Promise.all([
       this.getScoreColumn(),
+      this.getNames(),
       this.getAutoSqlFields(),
     ])
     const names = fields.map(f => f.name)
-    return column === '' || names.includes(column)
+    // `field6`, the parser's name for a column nothing else names: any on a
+    // headerless file, else one past the header's last
+    const byNumber = /^field(\d+)$/.exec(column)
+    const isUnnamed =
+      byNumber && (header === undefined || Number(byNumber[1]) >= names.length)
+    return column === '' || names.includes(column) || isUnnamed
       ? undefined
       : missingScoreColumn(this.config.scoreColumn, names)
   }
