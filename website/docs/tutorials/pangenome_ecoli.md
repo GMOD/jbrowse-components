@@ -555,7 +555,7 @@ and `"walksIndex": { "uri": "ecoli_pggb.K12.walks.gz.idx" }`.
 Turn off the variants, type `chr:1,291,500-1,306,500`, and turn on **pggb graph
 (whole graph, by locus)** under the alignment.
 
-<Figure caption="K12 around two insertion sequences: the alignment's rows over the graph. The arc over insH21 is the route of the strains without it." src="/img/pangenome/pggb_bubble_tier.png" />
+<Figure caption="Two mobile elements of K12's, insZ and insH21, that other strains lack. A row is blank where that strain has nothing aligned to K12. In the graph below, the strains without insH21 take the arc over it, and a dark piece is sequence K12 lacks." src="/img/pangenome/pggb_bubble_tier.png" />
 
 The figure's graph is cut to the window. Yours runs past both ends of it.
 
