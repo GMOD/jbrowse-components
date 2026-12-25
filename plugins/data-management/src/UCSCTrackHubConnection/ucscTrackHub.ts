@@ -17,7 +17,7 @@ const parentTrackKeys = new Set(['superTrack', 'compositeTrack', 'container'])
 
 // a track's container name, dropping the trailing `on`/`off` visibility flag
 function parentName(stanza: RaStanza | undefined) {
-  return stanza?.data.parent?.split(' ')[0]
+  return stanza?.data.parent?.split(/\s+/)[0]
 }
 
 // the container stanzas above a track, root-first, for building its folder path.
@@ -167,7 +167,7 @@ function searchedTrackName(trackDb: TrackDbFile, leaves: [string, RaStanza][]) {
     const settings = trackDb.settings(trackName)
     return (
       !!track.data.searchIndex &&
-      (settings.type ?? '').split(' ')[0] === 'bigGenePred'
+      (settings.type ?? '').split(/\s+/)[0] === 'bigGenePred'
     )
   })?.[0]
 }
@@ -300,7 +300,7 @@ function makeTrackConfig({
   const name =
     (data.shortLabel || '') + (bigDataUrl.includes('xeno') ? ' (xeno)' : '')
 
-  let baseType = resolvedType.split(' ')[0] || ''
+  let baseType = resolvedType.split(/\s+/)[0] || ''
   if (baseType === 'bam' && bigDataUrl.toLowerCase().endsWith('cram')) {
     baseType = 'cram'
   }

@@ -499,3 +499,28 @@ test('generateAssembly resolves twoBit against a local genomes.txt', () => {
     locationType: 'LocalPathLocation',
   })
 })
+
+// each child states its own type: @gmod/ucsc-hub 2.2.0 inherits nothing through
+// a tab-separated parent
+test('generateTracks reads parent and type settings that hold tabs', () => {
+  const tracks = generateTracks({
+    trackDb: new TrackDbFile(
+      'track folder\nsuperTrack on\nshortLabel Folder\n\n' +
+        'track genes\nparent folder\toff\nshortLabel Genes\n' +
+        'type bigGenePred\t12\nsearchIndex name\ndefaultLabelFields name2\n' +
+        'bigDataUrl genes.bb\n\n' +
+        'track signal\nshortLabel Signal\ntype bigWig\t0 10\n' +
+        'bigDataUrl signal.bw\n',
+    ),
+    trackDbLoc: uri('https://x.org/hub/trackDb.txt'),
+    assemblyName: 'volvox',
+  })
+  expect(tracks).toMatchObject([
+    {
+      category: ['Folder'],
+      textSearch: { adapter: {} },
+      adapter: { type: 'BigBedAdapter', aggregateField: 'name2' },
+    },
+    { adapter: { type: 'BigWigAdapter' } },
+  ])
+})
