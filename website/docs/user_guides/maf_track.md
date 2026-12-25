@@ -232,7 +232,7 @@ with no tree of its own, such as one species' haplotypes.
 ## See also
 
 - [MAF track configuration](/docs/config_guides/maf_track)
-- [](/docs/config_guides/mark_display) - a row per species drawn as declared
+- [A row per species, as a mark display](/docs/config_guides/mark_display_examples#a-row-per-species-over-a-maf)
   marks, off a `flatten` over each block's `alignments`
 - [](/docs/user_guides/linear_synteny_view)
 - [](/docs/user_guides/gene_track)
