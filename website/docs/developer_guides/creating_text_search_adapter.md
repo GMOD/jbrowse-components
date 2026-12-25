@@ -171,6 +171,7 @@ and the search box does not report a cancelled one as an error.
 | --- | --- | --- |
 | `label` (required) | `string` | primary display text, and the fallback for `displayString` |
 | `displayString` | `string` | alternate display text; falls back to `label` |
+| `names` | `string[]` | what the hit is found by, its own name first, which rank it against the query; `label` and `displayString` if absent |
 | `locString` | `string` | where to navigate, e.g. `chr1:1000..2000`. A hit with neither this nor `results` is treated as a refName |
 | `refName` | `string` | a refName to navigate to; `RefSequenceResult` reads it in place of `locString` |
 | `trackId` | `string` | the track to open or highlight alongside the navigation |
