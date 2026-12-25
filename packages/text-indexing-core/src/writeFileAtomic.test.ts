@@ -11,7 +11,8 @@ let dir: string
 const platform = process.platform
 
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jb-atomic-'))
+  // resolved, since macOS's temp folder is a link and the mocks compare paths
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'jb-atomic-')))
 })
 
 afterEach(() => {
