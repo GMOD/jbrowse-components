@@ -694,8 +694,8 @@ function laneGapsOf(
     const paired =
       anchorGap !== undefined && !arrayPiece(left) && !arrayPiece(right)
     if (paired && parted(left.lane, right.lane)) {
-      // a short piece the lane's own longer sequence lies past is a stray hit,
-      // which sets no distance
+      // a short piece is a stray hit where a longer one of the lane lies in the
+      // stretch the two skip, and sets no distance
       const besideStray =
         (isShortPiece(left) || isShortPiece(right)) &&
         drawn.some(
