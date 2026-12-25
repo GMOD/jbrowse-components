@@ -208,6 +208,28 @@ Haplotype walks
       --gaps gaps.bed -o hprc-v2.1-mc-grch38.gapmarks
                                                      # 1:06:54, 7.4 GiB peak
 
+  hprc-v2.1-mc-chm13.gapmarks.CHM13.walks.gz     1,785,709,268 bytes
+  hprc-v2.1-mc-chm13.gapmarks.CHM13.walks.gz.idx         1,714
+
+  The same for T2T-CHM13, from HPRC's CHM13-referenced graph, by gfa-to-tabix
+  6.8.1: the walk file that the hs1 track of
+  test_data/graphgenomeview/hprc.json reads. 20,238,852 pieces, 1,751,422
+  departure records in 3,744,199 rows, 111,415,826 lines in 155,561 units;
+  3,312 paths visit no CHM13 node and have no row; 2,461 steps on a run of N
+  are left out, with 406,675 bp in them that are not N. verify7 passed. Every
+  path takes the steps it takes in the -f8 file below, at the same places on
+  its contig, except at the runs of N. Built on lambda from HPRC's
+  hprc-v2.1-mc-chm13.gfa.gz, with the runs of N listed from the unclipped
+  hprc-v2.1-mc-chm13.full.gfa.gz, both in the directory hprc-v2.1-mc-chm13
+  beside the release directory above:
+
+    gfa-to-tabix gaps hprc-v2.1-mc-chm13.full.gfa.gz -o gaps.bed
+                                                     # 42:53, 2.8 GiB peak
+    gfa-to-tabix hprc-v2.1-mc-chm13.gfa.gz --walks --refs CHM13 \
+      --gaps gaps.bed -o hprc-v2.1-mc-chm13.gapmarks
+                                                     # 1:52:01, 8.8 GiB peak,
+                                                     #   beside another job
+
   hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.events.gz
                                                         189,871 bytes
   hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.events.gz.idx
@@ -225,17 +247,18 @@ Haplotype walks
   hprc-v2.1-mc-chm13-f8.CHM13.walks.gz             1,784,716,865
   hprc-v2.1-mc-chm13-f8.CHM13.walks.gz.idx                   926
 
-  The jb2hubs configs and the walk tracks below read the GRCh38 -f8 file
-  until 2026-12-25, when they moved to the file above. Every haplotype's path
-  through a base-level v2.1 graph in walk format 8 (gfa-to-tabix 5.0.0,
-  docs/walks-format.md there), one file per reference with its directory in
-  the .idx beside it, built and hosted on 2026-11-15. graph-walks' release
-  check passed 28 of 28 windows on each hosted file, at 7.0.0 and again at
-  8.0.1. The GRCh38 file comes from the GRCh38-referenced graph and the CHM13
-  file from HPRC's CHM13-referenced one (hprc-v2.1-mc-chm13, in the directory
-  beside the release directory above), so each reference passes none of its
-  graph's nodes twice and the header's revisited:i:0 holds: every position
-  and departure in the file is the graph's own, not a placement choice.
+  The jb2hubs configs, the walk tracks below and hprc.json's hs1 track read
+  these until 2026-12-25, when they moved to the files above. Every
+  haplotype's path through a base-level v2.1 graph in walk format 8
+  (gfa-to-tabix 5.0.0, docs/walks-format.md there), one file per reference
+  with its directory in the .idx beside it, built and hosted on 2026-11-15.
+  graph-walks' release check passed 28 of 28 windows on each hosted file, at
+  7.0.0 and again at 8.0.1. The GRCh38 file comes from the GRCh38-referenced
+  graph and the CHM13 file from HPRC's CHM13-referenced one
+  (hprc-v2.1-mc-chm13, in the directory beside the release directory above),
+  so each reference passes none of its graph's nodes twice and the header's
+  revisited:i:0 holds: every position and departure in the file is the
+  graph's own, not a placement choice.
 
   The names without -f8, hprc-v2.1-mc-grch38.GRCh38.walks.gz and
   hprc-v2.1-mc-chm13.CHM13.walks.gz with their .idx, have held the same
@@ -264,8 +287,6 @@ Haplotype walks
   hprc-v2.1-mc-grch38.gapmarks.GRCh38, and the plugin resolves
   <prefix>.walks.gz and its .idx; defaultHaplotypes names the lanes it draws
   unless the haplotype menu says otherwise.
-  test_data/graphgenomeview/hprc.json's hs1 track reads
-  hprc-v2.1-mc-chm13-f8.CHM13.
 
   GRCh38: 19,933,602 pieces, 1,797,769 departure records in 3,813,809 rows,
   97,238,772 lines in 159,499 units; 1,698 paths visit no GRCh38 node and
