@@ -9,7 +9,7 @@ summary: "An adapter with zoom levels (`BigWigAdapter`, `MultiWiggleAdapter`) de
 
 Accepted (2026-09-16). Amended by
 [ADR-129](adr-129-a-bigwigs-raw-section-answers-in-synthetic-tiers.md): the raw
-section ends at half the finest synthetic tier that survives its span test.
+section ends at half the finest synthetic tier that the file's sample keeps.
 
 ## Context
 

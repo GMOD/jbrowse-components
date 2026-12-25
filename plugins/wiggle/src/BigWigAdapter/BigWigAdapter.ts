@@ -12,11 +12,10 @@ import { bigWigFeatureTable } from './bigWigFeatureTable.ts'
 import {
   binAlignedExtent,
   binRawRegion,
+  sampledReductionLevels,
   sliceRows,
-  sampleMeanRecordSpan,
   syntheticBinBp,
   syntheticCandidateLevels,
-  syntheticReductionLevels,
 } from './syntheticTiers.ts'
 import { tierSpanRange } from './tierSpanRange.ts'
 
@@ -75,13 +74,7 @@ export default class BigWigAdapter extends BaseFeatureDataAdapter<BigWigAdapterC
     const source = await this.setup(opts)
     return source.finestCandidate === Infinity
       ? source.fileLevels
-      : [
-          ...syntheticReductionLevels(
-            source.fileLevels,
-            await sampleMeanRecordSpan(source, opts),
-          ),
-          ...source.fileLevels,
-        ]
+      : [...(await sampledReductionLevels(source, opts)), ...source.fileLevels]
   }
 
   /**

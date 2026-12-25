@@ -5,9 +5,9 @@ import configSchema from './configSchema.ts'
 import {
   binAlignedExtent,
   binRawRegion,
-  sampleMeanRecordSpan,
+  sampledReductionLevels,
   syntheticBinBp,
-  syntheticReductionLevels,
+  syntheticCandidateLevels,
 } from './syntheticTiers.ts'
 import { tierSpanRange } from './tierSpanRange.ts'
 
@@ -125,29 +125,20 @@ function randomRecords(seed: number, count: number, maxSpan: number) {
   return records
 }
 
-describe('syntheticReductionLevels', () => {
+describe('syntheticCandidateLevels', () => {
   test('two power-of-two tiers under the first level, coarsest at or above a quarter of it', () => {
-    expect(syntheticReductionLevels([640, 2560], 1)).toEqual([64, 256])
-    expect(syntheticReductionLevels([304, 1216], 1)).toEqual([32, 128])
-    expect(syntheticReductionLevels([3478, 13912], 1)).toEqual([256, 1024])
-    expect(syntheticReductionLevels([1024], 1)).toEqual([64, 256])
-    expect(syntheticReductionLevels([40, 160], 1)).toEqual([4, 16])
-  })
-
-  test('a bin under twice the mean record span is dropped, and its zooms read raw', () => {
-    expect(syntheticReductionLevels([304, 1216], 28.8)).toEqual([128])
-    expect(syntheticReductionLevels([1584, 6336], 99.8)).toEqual([512])
-    expect(syntheticReductionLevels([3478, 13912], 100)).toEqual([256, 1024])
-    expect(syntheticReductionLevels([640, 2560], 32)).toEqual([64, 256])
-    expect(syntheticReductionLevels([15728], 980)).toEqual([4096])
-    expect(syntheticReductionLevels([640], Number.NaN)).toEqual([])
+    expect(syntheticCandidateLevels([640, 2560])).toEqual([64, 256])
+    expect(syntheticCandidateLevels([304, 1216])).toEqual([32, 128])
+    expect(syntheticCandidateLevels([3478, 13912])).toEqual([256, 1024])
+    expect(syntheticCandidateLevels([1024])).toEqual([64, 256])
+    expect(syntheticCandidateLevels([40, 160])).toEqual([4, 16])
   })
 
   test('no bin under 2bp, and none for a file without zoom levels', () => {
-    expect(syntheticReductionLevels([10, 40], 1)).toEqual([4])
-    expect(syntheticReductionLevels([8], 1)).toEqual([2])
-    expect(syntheticReductionLevels([4], 1)).toEqual([])
-    expect(syntheticReductionLevels([], 1)).toEqual([])
+    expect(syntheticCandidateLevels([10, 40])).toEqual([4])
+    expect(syntheticCandidateLevels([8])).toEqual([2])
+    expect(syntheticCandidateLevels([4])).toEqual([])
+    expect(syntheticCandidateLevels([])).toEqual([])
   })
 
   test('the zoom ranges tile from 0 to infinity, every tier holding at most two bins a pixel', () => {
@@ -160,11 +151,10 @@ describe('syntheticReductionLevels', () => {
       [8, 32],
       [4, 16],
     ]) {
-      for (const span of [1, 30]) {
-        const levels = [
-          ...syntheticReductionLevels(fileLevels, span),
-          ...fileLevels,
-        ]
+      const candidates = syntheticCandidateLevels(fileLevels)
+      // all of them, or the coarse end where the fine bins save nothing
+      for (const kept of [candidates, candidates.slice(1), []]) {
+        const levels = [...kept, ...fileLevels]
         const first = fileLevels[0]!
         const ranges = new Map<number, [number, number]>()
         for (
@@ -292,6 +282,26 @@ describe('binRawRegion', () => {
     ])
   })
 
+  test('records past 2^31 bin as the same records below it do, in the wrapped positions bbi uses', () => {
+    const at = 2_500_000_000 - (2_500_000_000 % 64)
+    const records = randomRecords(3, 200, 20)
+    const end = records.at(-1)!.end
+    const far = records.map(r => ({
+      ...r,
+      start: r.start + at,
+      end: r.end + at,
+    }))
+    const near = bin(records, 37, end - 53, 32)
+    expect(near.length).toBeGreaterThan(10)
+    expect(
+      bin(far, at + 37, at + end - 53, 32).map(r => ({
+        ...r,
+        start: (r.start >>> 0) - at,
+        end: (r.end >>> 0) - at,
+      })),
+    ).toEqual(near)
+  })
+
   test('a long record stays one row across the bins it fills', () => {
     const records = [
       { start: 0, end: 1, score: 1 },
@@ -311,7 +321,7 @@ describe('binRawRegion', () => {
     ])
   })
 
-  // syntheticReductionLevels keeps a bin this fine off 50bp records; handed
+  // sampledReductionLevels keeps a bin this fine off 50bp records; handed
   // one anyway, the rows are still exact, only more of them
   test('records coarser than the bin still bin exactly, whole bins as runs', () => {
     const records = Array.from({ length: 4 }, (_, i) => ({
@@ -403,142 +413,389 @@ describe('binRawRegion', () => {
   })
 })
 
-interface FakeRef {
-  name: string
-  length: number
-  // contiguous records of this span from 0
-  span: number
+interface FakeBlock {
+  refId: number
+  records: Rec[]
 }
 
-// A raw index whose root children start where `children` says, over refs of
-// contiguous records, and a bbi that answers each window from those records
-function fakeSource(
-  refs: FakeRef[],
-  children: { refId: number; start: number }[],
-  firstLevel: number,
-) {
-  const index = new Uint8Array(52 + children.length * 24)
+const NODE_ITEMS = 256
+const LEAF_BYTES = 4 + NODE_ITEMS * 32
+const INDEX_START = 1000
+
+function rangeOf(blocks: FakeBlock[]) {
+  const first = blocks[0]!
+  const last = blocks.at(-1)!
+  return [
+    first.refId,
+    first.records[0]!.start,
+    last.refId,
+    last.records.at(-1)!.end,
+  ]
+}
+
+// A raw index over `blocks` as UCSC's tools lay one out: `itemsPerNode` to a
+// node, each level's nodes in a row after the level above, a node taking the
+// room of `blockSize` items however few it holds. The bbi over it answers a
+// region from the records, and only a query that picks the raw section.
+function fakeSource({
+  blocks,
+  refNames = ['chr1'],
+  fileLevels,
+  blockSize = NODE_ITEMS,
+  itemsPerNode = blockSize,
+  blockBytes = 5000,
+  indexStart = INDEX_START,
+}: {
+  blocks: FakeBlock[]
+  refNames?: string[]
+  fileLevels: number[]
+  blockSize?: number
+  itemsPerNode?: number
+  blockBytes?: number
+  indexStart?: number
+}) {
+  const levels: FakeBlock[][][] = [blocks.map(b => [b])]
+  while (levels[0]!.length > itemsPerNode || levels.length === 1) {
+    const below = levels[0]!
+    levels.unshift(
+      Array.from({ length: Math.ceil(below.length / itemsPerNode) }, (_, i) =>
+        below.slice(i * itemsPerNode, (i + 1) * itemsPerNode).flat(),
+      ),
+    )
+    if (levels[0]!.length === 1) {
+      break
+    }
+  }
+  if (levels[0]!.length > 1) {
+    levels.unshift([blocks])
+  }
+  const nodeLevels = levels.slice(0, -1)
+  const nodeBytesAt = (depth: number) =>
+    4 + blockSize * (depth === nodeLevels.length - 1 ? 32 : 24)
+  const index = new Uint8Array(
+    nodeLevels.reduce((n, l, depth) => n + l.length * nodeBytesAt(depth), 48),
+  )
   const view = new DataView(index.buffer)
   view.setUint32(0, 0x2468ace0, true)
-  view.setUint16(50, children.length, true)
-  children.forEach(({ refId, start }, i) => {
-    view.setUint32(52 + i * 24, refId, true)
-    view.setUint32(56 + i * 24, start, true)
-  })
-  const windows: { refName: string; start: number; end: number }[][] = []
-  const bigwig = {
-    getFeaturesAsArraysMulti: async (
-      regions: { refName: string; start: number; end: number }[],
-    ) => {
-      windows.push(regions)
-      const starts: number[] = []
-      const ends: number[] = []
-      const regionOffsets = [0]
-      for (const { refName, start, end } of regions) {
-        const { span, length } = refs.find(r => r.name === refName)!
-        for (let s = Math.floor(start / span) * span; s < end; s += span) {
-          starts.push(s)
-          ends.push(Math.min(s + span, length))
+  view.setUint32(4, blockSize, true)
+  let nodeAt = 48
+  nodeLevels.forEach((level, depth) => {
+    const isLeaf = depth === nodeLevels.length - 1
+    const below = levels[depth + 1]!
+    const belowAt = nodeAt + level.length * nodeBytesAt(depth)
+    level.forEach((_, i) => {
+      const items = below.slice(i * itemsPerNode, (i + 1) * itemsPerNode)
+      view.setUint8(nodeAt, isLeaf ? 1 : 0)
+      view.setUint16(nodeAt + 2, items.length, true)
+      items.forEach((item, j) => {
+        const p = nodeAt + 4 + j * (isLeaf ? 32 : 24)
+        const nth = i * itemsPerNode + j
+        rangeOf(item).forEach((n, k) => {
+          view.setUint32(p + k * 4, n, true)
+        })
+        const offset = isLeaf
+          ? nth * blockBytes
+          : indexStart + belowAt + nth * nodeBytesAt(depth + 1)
+        view.setUint32(p + 16, offset % 2 ** 32, true)
+        view.setUint32(p + 20, Math.floor(offset / 2 ** 32), true)
+        if (isLeaf) {
+          view.setUint32(p + 24, blockBytes, true)
         }
-        regionOffsets.push(starts.length)
-      }
-      return {
-        starts: Int32Array.from(starts),
-        ends: Int32Array.from(ends),
-        scores: new Float32Array(starts.length),
-        regionOffsets,
-      }
-    },
-  }
-  const source = {
-    bigwig,
+      })
+      nodeAt += nodeBytesAt(depth)
+    })
+  })
+
+  const firstLevel = Math.min(...fileLevels)
+  const indexReads: number[] = []
+  const queries: { refName: string; start: number; end: number }[][] = []
+  const source: Parameters<typeof sampledReductionLevels>[0] = {
+    fileLevels,
+    firstLevel,
     filehandle: {
-      read: async (length: number, position: number) =>
-        index.subarray(position, position + length),
+      read: async (length, position, opts) => {
+        opts?.signal?.throwIfAborted()
+        indexReads.push(length)
+        return index.slice(
+          position - indexStart,
+          position - indexStart + length,
+        )
+      },
     },
     header: {
-      unzoomedIndexOffset: 0,
-      refsByNumber: refs.map((r, id) => ({ ...r, id })),
+      unzoomedIndexOffset: indexStart,
+      refsByNumber: refNames.map((name, id) => ({ name, id, length: 2 ** 32 })),
     },
-    firstLevel,
-  } as unknown as Parameters<typeof sampleMeanRecordSpan>[0]
-  return { source, windows }
+    bigwig: {
+      getFeaturesAsArraysMulti: async (regions, opts) => {
+        opts?.signal?.throwIfAborted()
+        if (2 * (opts?.basesPerSpan ?? 0) >= firstLevel) {
+          throw new Error('the sample read a zoom level')
+        }
+        queries.push(regions)
+        const found = regions.map(({ refName, start, end }) =>
+          blocks
+            .filter(b => refNames[b.refId] === refName)
+            .flatMap(b => b.records)
+            .filter(r => r.start < end && r.end > start),
+        )
+        const records = found.flat()
+        const regionOffsets = [0]
+        for (const f of found) {
+          regionOffsets.push(regionOffsets.at(-1)! + f.length)
+        }
+        return {
+          starts: Int32Array.from(records, r => r.start),
+          ends: Int32Array.from(records, r => r.end),
+          scores: Float32Array.from(records, r => r.score),
+          regionOffsets,
+          isSummary: false,
+        }
+      },
+    },
+  }
+  return { source, indexReads, queries }
 }
 
-describe('sampleMeanRecordSpan', () => {
-  const chr1 = { name: 'chr1', length: 100_000_000, span: 50 }
-  const chrM = { name: 'chrM', length: 16_569, span: 1 }
+// `count` contiguous records from `from`, no two neighbours alike
+function contiguous(count: number, span: number, from = 0): Rec[] {
+  return Array.from({ length: count }, (_, i) => ({
+    start: from + i * span,
+    end: from + (i + 1) * span,
+    score: Math.sin(i),
+  }))
+}
 
-  test('windows open where root children start, at even fractions through them, never only the first', async () => {
-    const children = [
-      { refId: 1, start: 0 },
-      ...Array.from({ length: 7 }, (_, i) => ({
-        refId: 0,
-        start: (i + 1) * 1_000_000,
-      })),
-    ]
-    const { source, windows } = fakeSource([chr1, chrM], children, 640)
-    expect(await sampleMeanRecordSpan(source)).toBe(50)
-    expect(windows).toEqual([
-      [1, 3, 5, 7].map(i => ({
-        refName: 'chr1',
-        start: i * 1_000_000,
-        end: i * 1_000_000 + 64 * 640,
-      })),
+function blocksOf(count: number, perBlock: number, span: number): FakeBlock[] {
+  return Array.from({ length: count }, (_, i) => ({
+    refId: 0,
+    records: contiguous(perBlock, span, i * perBlock * span),
+  }))
+}
+
+describe('sampledReductionLevels', () => {
+  test.each([
+    { fileLevels: [640, 2560], span: 1, kept: [64, 256] },
+    { fileLevels: [304, 1216], span: 29, kept: [128] },
+    { fileLevels: [1584, 6336], span: 100, kept: [512] },
+    { fileLevels: [3478, 13912], span: 100, kept: [256, 1024] },
+    { fileLevels: [15728], span: 980, kept: [4096] },
+    { fileLevels: [640], span: 200, kept: [] },
+  ])(
+    '$span bp records under a $fileLevels.0 bp level keep the bins that halve them: $kept',
+    async ({ fileLevels, span, kept }) => {
+      const { source } = fakeSource({
+        blocks: blocksOf(4, 1000, span),
+        fileLevels,
+      })
+      expect(await sampledReductionLevels(source)).toEqual(kept)
+    },
+  )
+
+  test.each([
+    { from: 0, count: 100, refs: 1 },
+    { from: 16, count: 100, refs: 1 },
+    { from: 32, count: 101, refs: 1 },
+    { from: 48, count: 101, refs: 1 },
+    { from: 48, count: 100, refs: 2 },
+  ])(
+    'a bin of exactly two records is kept over $count of them from $from bp on $refs refs',
+    async ({ from, count, refs }) => {
+      const refNames = ['chr1', 'chr2'].slice(0, refs)
+      const { source } = fakeSource({
+        blocks: refNames.map((_, refId) => ({
+          refId,
+          records: contiguous(count, 32, from),
+        })),
+        refNames,
+        fileLevels: [640],
+      })
+      expect(await sampledReductionLevels(source)).toEqual([64, 256])
+    },
+  )
+
+  // ENCFF826FLP.bw: the mean span read 10,775bp where the file's is 115, and a
+  // 1500px view shipped 19,188 rows for 602
+  test('a record spanning a centromere leaves the bins its neighbours fill', async () => {
+    const gap = { start: 0, end: 16_102_262, score: 0 }
+    const { source } = fakeSource({
+      blocks: [{ refId: 0, records: [gap, ...contiguous(1000, 50, gap.end)] }],
+      fileLevels: [1346],
+    })
+    expect(await sampledReductionLevels(source)).toEqual([128, 512])
+  })
+
+  test('records with gaps between them keep no bin that saves no rows', async () => {
+    const { source } = fakeSource({
+      blocks: [
+        {
+          refId: 0,
+          records: Array.from({ length: 500 }, (_, i) => ({
+            start: i * 400,
+            end: i * 400 + 1,
+            score: i,
+          })),
+        },
+      ],
+      fileLevels: [640],
+    })
+    expect(await sampledReductionLevels(source)).toEqual([])
+  })
+
+  test("a leaf in the index's first bytes costs one index read, and its blocks one data read of 64 KiB", async () => {
+    // five leaves, three of them in the first 32 KiB: the middle one of those,
+    // from its middle block, 13 blocks of 5000 bytes
+    const { source, indexReads, queries } = fakeSource({
+      blocks: blocksOf(5 * NODE_ITEMS, 10, 1),
+      fileLevels: [640],
+    })
+    expect(await sampledReductionLevels(source)).toEqual([64, 256])
+    const from = (NODE_ITEMS + NODE_ITEMS / 2) * 10
+    expect(indexReads).toEqual([32 * 1024])
+    expect(queries).toEqual([
+      [{ refName: 'chr1', start: from, end: from + 13 * 10 }],
     ])
   })
 
-  test('a dense window counts no more records than a sparse one', async () => {
-    const { source } = fakeSource(
-      [chr1, chrM],
-      [
-        { refId: 1, start: 0 },
-        { refId: 0, start: 5_000_000 },
+  test("a small file is sampled whole, not from its middle block's small contig on", async () => {
+    const { source, queries } = fakeSource({
+      blocks: [
+        { refId: 0, records: contiguous(500, 100) },
+        { refId: 1, records: contiguous(20, 100) },
       ],
-      640,
-    )
-    expect(await sampleMeanRecordSpan(source)).toBe((128 * 1 + 128 * 50) / 256)
-  })
-
-  test("only a window short of records widens, clipped to the window or its ref's end", async () => {
-    const sparse = { name: 'chr2', length: 50_000_000, span: 1000 }
-    const tiny = { name: 'chrUn', length: 2_500, span: 1000 }
-    const { source, windows } = fakeSource(
-      [sparse, tiny],
+      refNames: ['ctgA', 'ctgB'],
+      fileLevels: [1584],
+    })
+    expect(await sampledReductionLevels(source)).toEqual([512])
+    expect(queries).toEqual([
       [
-        { refId: 0, start: 0 },
-        { refId: 1, start: 0 },
+        { refName: 'ctgA', start: 0, end: 50_000 },
+        { refName: 'ctgB', start: 0, end: 2000 },
       ],
-      40,
-    )
-    const span = await sampleMeanRecordSpan(source)
-    expect(windows).toEqual([
-      [
-        { refName: 'chr2', start: 0, end: 2560 },
-        { refName: 'chrUn', start: 0, end: 2500 },
-      ],
-      [{ refName: 'chr2', start: 0, end: 40960 }],
     ])
-    expect(span).toBeNaN()
-
-    const { source: wider } = fakeSource(
-      [sparse],
-      Array.from({ length: 4 }, (_, i) => ({ refId: 0, start: i * 1_000_000 })),
-      40,
-    )
-    expect(await sampleMeanRecordSpan(wider)).toBeCloseTo(
-      (40 * 1000 + 960) / 41,
-      10,
-    )
   })
 
-  test('an index with no children, or no index, answers NaN', async () => {
-    expect(
-      await sampleMeanRecordSpan(fakeSource([chr1], [], 640).source),
-    ).toBeNaN()
-    const { source } = fakeSource([chr1], [{ refId: 0, start: 0 }], 640)
-    source.filehandle.read = async () => new Uint8Array(52)
-    expect(await sampleMeanRecordSpan(source)).toBeNaN()
+  test('a deeper index past 4 GB reads the one leaf it descends to', async () => {
+    // the root and five of its ten children, over 50 leaves: the twenty-fifth
+    const { source, indexReads, queries } = fakeSource({
+      blocks: blocksOf(1000, 100, 1),
+      fileLevels: [640],
+      itemsPerNode: 10,
+      indexStart: 5_000_000_000,
+    })
+    expect(await sampledReductionLevels(source)).toEqual([64, 256])
+    expect(indexReads).toEqual([32 * 1024, LEAF_BYTES])
+    expect(queries).toEqual([[{ refName: 'chr1', start: 24_000, end: 25_000 }]])
+  })
+
+  // bedGraphToBigWig fills leaves in order, so a file of 257 blocks has a leaf
+  // of 256 and a leaf of one
+  test.each([
+    { level: 'leaf', blocks: 256, itemsPerNode: 256, blockSize: 256 },
+    { level: 'inner node', blocks: 100, itemsPerNode: 10, blockSize: 256 },
+    {
+      level: 'leaf not held',
+      blocks: 1024,
+      itemsPerNode: 1024,
+      blockSize: 1024,
+    },
+  ])(
+    'the last $level, holding only a trailing scaffold, is not the sample',
+    async ({ blocks, itemsPerNode, blockSize }) => {
+      const { source, queries } = fakeSource({
+        blocks: [
+          ...blocksOf(blocks, 100, 1),
+          { refId: 1, records: contiguous(20, 1000) },
+        ],
+        refNames: ['chr1', 'chrUn'],
+        fileLevels: [640],
+        itemsPerNode,
+        blockSize,
+      })
+      expect(await sampledReductionLevels(source)).toEqual([64, 256])
+      expect(queries[0]!.map(r => r.refName)).toEqual(['chr1'])
+    },
+  )
+
+  test('scaffolds of one record each keep no bin, since binning saves no row', async () => {
+    const refNames = Array.from({ length: 200 }, (_, i) => `scaffold${i}`)
+    const { source } = fakeSource({
+      blocks: refNames.map((_, refId) => ({
+        refId,
+        records: [{ start: 0, end: 10, score: refId }],
+      })),
+      refNames,
+      fileLevels: [640],
+      blockBytes: 100,
+    })
+    expect(await sampledReductionLevels(source)).toEqual([])
+  })
+
+  test('data past 2^31 is sampled as data below it is', async () => {
+    const { source } = fakeSource({
+      blocks: [{ refId: 0, records: contiguous(1000, 100, 2_500_000_000) }],
+      fileLevels: [1584],
+    })
+    expect(await sampledReductionLevels(source)).toEqual([512])
+  })
+
+  test('an abort stops it before the index, the leaf and the data', async () => {
+    const abortedAfter = async (reads: number) => {
+      const controller = new AbortController()
+      const { source, indexReads, queries } = fakeSource({
+        blocks: blocksOf(1000, 100, 1),
+        fileLevels: [640],
+        itemsPerNode: 10,
+      })
+      const { read } = source.filehandle
+      source.filehandle.read = async (...args) => {
+        const bytes = await read(...args)
+        if (indexReads.length === reads) {
+          controller.abort()
+        }
+        return bytes
+      }
+      if (reads === 0) {
+        controller.abort()
+      }
+      await expect(
+        sampledReductionLevels(source, { signal: controller.signal }),
+      ).rejects.toThrow(/abort/i)
+      return [indexReads.length, queries.length]
+    }
+    expect(await abortedAfter(0)).toEqual([0, 0])
+    expect(await abortedAfter(1)).toEqual([1, 0])
+    expect(await abortedAfter(2)).toEqual([2, 0])
+  })
+
+  test('scaffolds too small to sample alone are sampled together', async () => {
+    const refNames = Array.from({ length: 40 }, (_, i) => `scaffold${i}`)
+    const { source, queries } = fakeSource({
+      blocks: refNames.map((_, refId) => ({
+        refId,
+        records: contiguous(20, 10),
+      })),
+      refNames,
+      fileLevels: [640],
+      blockBytes: 100,
+    })
+    expect(await sampledReductionLevels(source)).toEqual([64, 256])
+    expect(queries[0]!.map(r => r.refName)).toEqual(refNames)
+  })
+
+  test('too few records, no blocks or no index keep no bin', async () => {
+    const few = fakeSource({ blocks: blocksOf(1, 63, 1), fileLevels: [640] })
+    expect(await sampledReductionLevels(few.source)).toEqual([])
+    const { source, queries } = fakeSource({
+      blocks: blocksOf(1, 100, 1),
+      fileLevels: [640],
+    })
+    const empty = new Uint8Array(100)
+    source.filehandle.read = async () => empty
+    expect(await sampledReductionLevels(source)).toEqual([])
+    new DataView(empty.buffer).setUint32(0, 0x2468ace0, true)
+    expect(await sampledReductionLevels(source)).toEqual([])
+    expect(queries).toEqual([])
   })
 })
 
@@ -693,7 +950,7 @@ describe('against a real file', () => {
     }
   })
 
-  test('the file-level span keeps a bin off data as coarse as it', async () => {
+  test('the sample keeps a bin off data as coarse as it', async () => {
     const posneg = new BigWigAdapter(
       configSchema.create({
         bigWigLocation: {
@@ -705,10 +962,7 @@ describe('against a real file', () => {
     )
     const { fileLevels } = await posneg.setup()
     expect(fileLevels[0]).toBe(1584)
-    expect(await sampleMeanRecordSpan(await posneg.setup())).toBeCloseTo(
-      99.9,
-      1,
-    )
+    expect(await sampledReductionLevels(await posneg.setup())).toEqual([512])
     expect(await posneg.getZoomRange({ bpPerPx: 100 })).toEqual({
       minBpPerPx: 0,
       maxBpPerPx: 256,
@@ -770,7 +1024,7 @@ describe('the browser-test fixture', () => {
     const bw = adapter()
     const source = await bw.setup()
     expect(source.fileLevels[0]).toBe(34)
-    expect(await sampleMeanRecordSpan(source)).toBe(1)
+    expect(await sampledReductionLevels(source)).toEqual([4, 16])
   })
 
   test.each([

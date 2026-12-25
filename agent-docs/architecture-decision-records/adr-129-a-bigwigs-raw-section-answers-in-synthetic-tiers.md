@@ -1,14 +1,14 @@
 ---
 status: Accepted
-summary: "`BigWigAdapter` serves up to two synthetic power-of-two zoom tiers between a file's raw section and its first zoom level, kept only where coarser than the raw records, so a raw-section zoom draws at most two bins a pixel"
+summary: "`BigWigAdapter` serves up to two synthetic power-of-two zoom tiers between a file's raw section and its first zoom level, kept only where they halve the rows of a sample of it, so a raw-section zoom draws at most two bins a pixel"
 ---
 
 # ADR-129: A BigWig's raw section answers in synthetic tiers
 
 ## Status
 
-Accepted (2026-09-17). Narrows the raw-section range
-[ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md)
+Accepted (2026-09-17), its sample amended 2026-12-25. Narrows the raw-section
+range [ADR-125](adr-125-the-adapter-declares-the-zoom-range-its-answer-serves.md)
 declares.
 
 ## Context
@@ -23,19 +23,20 @@ section, which has no cap: 9.31 rows a pixel on an FST scan at 319 bp/px. At
 
 - **The ladder.** `syntheticCandidateLevels` returns up to two bins: `b0`, the
   smallest power of two at or above a quarter of the first level, then
-  `b0 / 4`. `syntheticReductionLevels` keeps those at or above twice the raw
-  section's mean record span. The adapter puts them in front of the file's
+  `b0 / 4`. `sampledReductionLevels` keeps those that at least halve the rows of
+  a sample of the raw section. The adapter puts them in front of the file's
   levels. Bins sit on absolute multiples, so a bin is the same in every fetch.
 - **Why two.** Writers size the first level by bytes, so it keeps no fixed ratio
   to the data; what files share is that under the second tier's floor the raw
   section holds about a row a pixel.
-- **Why twice the span.** Binning halves the rows only where a bin holds two
-  records, and a binned row is wider (20 bytes against 12). The test is a
-  property of the file and the bin, so a pan or refetch cannot flip a locus.
-- **The span comes from records**, since the header has no record count.
-  `sampleMeanRecordSpan` opens windows where four children of the raw index's
-  root start. Under 64 records it answers NaN, which keeps every bin off. Only a
-  zoom a synthetic bin could serve reads the sample (35-72 KB).
+- **Why half the rows.** A binned row is wider (20 bytes against 12). The test is
+  a property of the file and the bin, so a pan or refetch cannot flip a locus.
+- **The sample is one run of blocks**, since the header has no record count: up
+  to 64 KiB around the middle of the blocks the raw index's first 32 KiB lists,
+  or of one leaf where that holds none. The range cache grows every
+  short read to 64 KiB, so one place costs one or two requests past the index
+  read a fetch makes anyway. Only a zoom a synthetic bin could serve reads it.
+  Under 64 records it keeps no bin.
 - **The rows** (`binRawRegion`): the score is the mean over covered bases, min
   and max come from the covering records, and the extent is the bases covered.
   Adjacent equal rows merge, so a merged row's bounds follow the fetch while the
@@ -57,8 +58,13 @@ section, which has no cap: 9.31 rows a pixel on an FST scan at 319 bp/px. At
   answer.
 - A MultiBigWig asks its sources for zoom ranges ten at a time: a thousand
   remote files had fired every sample at once.
-- The mean span is a sample. CD4_T's is 16.4 against 19.3, so a sample can keep
-  or drop a bin the whole file would not. The rows stay exact either way.
+- A sample can keep or drop a bin the whole file would not. The rows stay exact
+  either way. On 15 local files, checked against every record, and 8 public ones
+  of 0.1-9.9 GB, checked against 24 runs spread over each, it kept the bins that
+  halve the rows on all 23. Each of those 192 runs alone gave its file's answer.
+- The first view of 40 copies of a 67 MB BigWig in a synthetic zoom, at 60 ms a
+  round trip and 50 Mbit/s, takes 1.1 s where four windows took 3.5 s, and
+  5.2 MB where they took 22.0 MB.
 
 ## Rejected alternatives
 
@@ -77,3 +83,7 @@ section, which has no cap: 9.31 rows a pixel on an FST scan at 319 bp/px. At
   would depend on fetch order.
 - **Binning in `processFeaturesFromArrays`.** The executor does not know the
   tiers.
+- **The mean record span, over windows at four of the root's children.** Used
+  until the amendment. Each window's leaf and blocks cost a 64 KiB request, 472 KB a file. One
+  record spanning a gap decided the mean: ENCFF826FLP.bw read 10,775 bp where
+  its records average 115, and drew 19,188 rows where a bin draws 602.

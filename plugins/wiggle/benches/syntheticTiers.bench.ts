@@ -34,9 +34,8 @@ import configSchema from '../src/BigWigAdapter/configSchema.ts'
 import {
   binAlignedExtent,
   binRawRegion,
-  sampleMeanRecordSpan,
+  sampledReductionLevels,
   syntheticBinBp,
-  syntheticReductionLevels,
 } from '../src/BigWigAdapter/syntheticTiers.ts'
 import { processFeaturesFromArrays } from '../src/util.ts'
 
@@ -68,7 +67,7 @@ const adapter = new BigWigAdapter(
     bigWigLocation: { localPath: file, locationType: 'LocalPathLocation' },
   }),
 )
-const meanRecordSpan = await sampleMeanRecordSpan(await adapter.setup())
+const syntheticLevels = await sampledReductionLevels(await adapter.setup())
 const { minBpPerPx: lo, maxBpPerPx: hi } = await adapter.getZoomRange({
   bpPerPx,
 })
@@ -237,8 +236,7 @@ const result = {
     end,
     bpPerPx,
     fileLevels: fileLevels.slice(0, 3),
-    meanRecordSpan: +meanRecordSpan.toFixed(2),
-    syntheticLevels: syntheticReductionLevels(fileLevels, meanRecordSpan),
+    syntheticLevels,
     tier:
       binBp === undefined
         ? lo === 0

@@ -8,13 +8,13 @@ import { toArray } from 'rxjs/operators'
 
 import BigWigAdapter from './BigWigAdapter.ts'
 import configSchema from './configSchema.ts'
-import { sampleMeanRecordSpan } from './syntheticTiers.ts'
+import { sampledReductionLevels } from './syntheticTiers.ts'
 
 jest.mock('./syntheticTiers.ts', () => {
   const actual = jest.requireActual('./syntheticTiers.ts')
   return {
     ...actual,
-    sampleMeanRecordSpan: jest.fn(actual.sampleMeanRecordSpan),
+    sampledReductionLevels: jest.fn(actual.sampledReductionLevels),
   }
 })
 
@@ -154,7 +154,7 @@ describe('the raw sample synthetic tiers are sized from', () => {
     )
   }
   beforeEach(() => {
-    jest.mocked(sampleMeanRecordSpan).mockClear()
+    jest.mocked(sampledReductionLevels).mockClear()
   })
 
   it('is never read by a fetch that sends no zoom, or one finer than any bin', async () => {
@@ -170,7 +170,7 @@ describe('the raw sample synthetic tiers are sized from', () => {
       minBpPerPx: 320,
       maxBpPerPx: 1280,
     })
-    expect(sampleMeanRecordSpan).not.toHaveBeenCalled()
+    expect(sampledReductionLevels).not.toHaveBeenCalled()
   })
 
   it('is read once, at the first zoom a synthetic bin could serve', async () => {
@@ -178,7 +178,7 @@ describe('the raw sample synthetic tiers are sized from', () => {
     const [rows] = await adapter.getFeatureArrays([region], { bpPerPx: 2 })
     expect(rows!.summary).toBeDefined()
     await adapter.getZoomRange({ bpPerPx: 19 })
-    expect(sampleMeanRecordSpan).toHaveBeenCalledTimes(1)
+    expect(sampledReductionLevels).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -239,7 +239,7 @@ describe('a BigWig with no zoom levels', () => {
     rmSync(dir, { recursive: true, force: true })
   })
   beforeEach(() => {
-    jest.mocked(sampleMeanRecordSpan).mockClear()
+    jest.mocked(sampledReductionLevels).mockClear()
   })
 
   it('answers raw records at every zoom, over one range, with no sample', async () => {
@@ -265,7 +265,7 @@ describe('a BigWig with no zoom levels', () => {
       expect(rows!.summary).toBeUndefined()
       expect(rowsOf(rows!)).toEqual(rowsOf(raw!))
     }
-    expect(sampleMeanRecordSpan).not.toHaveBeenCalled()
+    expect(sampledReductionLevels).not.toHaveBeenCalled()
   })
 })
 
