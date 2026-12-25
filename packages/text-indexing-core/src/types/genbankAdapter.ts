@@ -82,6 +82,11 @@ export async function* indexGenbank({
         if (group) {
           group.start = Math.min(group.start, from + lap)
           group.end = Math.max(group.end, to + lap)
+          // a group begun past the origin joins a feature crossing it a lap on
+          if (group.start < 1) {
+            group.start += length
+            group.end += length
+          }
           for (const value of values) {
             group.values.add(value)
           }
