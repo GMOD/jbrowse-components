@@ -23,10 +23,8 @@ export interface AppSessionRoot {
   readonly gitCommit?: string
   readonly assemblyManager: AssemblyManager
   /**
-   * Undo/redo time-traveller. Optional: full app shells (desktop, jbrowse-web)
-   * compose `HistoryManagementMixin` and provide it; the embedded react-app root
-   * intentionally omits undo/redo (no global keydown listener / snapshot
-   * tracking), so its root has no `history`.
+   * Undo/redo time-traveller, from `HistoryManagementMixin`. Optional: a
+   * product built on this contract may keep none.
    */
   readonly history?: UndoHistory
   menus(): Menu[]

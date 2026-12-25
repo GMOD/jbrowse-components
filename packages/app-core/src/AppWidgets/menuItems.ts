@@ -137,9 +137,8 @@ export function assemblyManagerMenuItem(
   }
 }
 
-// undo/redo read the root's HistoryManagementMixin TimeTraveller; only the full
-// app shells (jbrowse-web, desktop) compose it, so the node is passed in rather
-// than reached for here
+// undo/redo read the root's HistoryManagementMixin TimeTraveller, passed in
+// rather than reached for here since not every root composes it
 export function undoMenuItem(history: UndoHistory): MenuItem {
   return {
     label: 'Undo',

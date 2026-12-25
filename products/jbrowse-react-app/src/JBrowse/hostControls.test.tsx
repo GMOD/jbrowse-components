@@ -176,3 +176,75 @@ test('a press outside the app gives the keyboard back to the page', async () => 
   expect(model.session.focusedViewId).toBe(view.id)
   expect(pressCtrlUp()).toBe(false)
 }, 30_000)
+
+function pressCtrlZ() {
+  const event = new KeyboardEvent('keydown', {
+    key: 'z',
+    ctrlKey: true,
+    cancelable: true,
+  })
+  document.dispatchEvent(event)
+  return event.defaultPrevented
+}
+
+test('Ctrl+Z undoes only in the app the reader last pressed', async () => {
+  const a = await mount()
+  const b = await mount()
+  const apps = [a, b].map(({ model, container }) => ({
+    model,
+    el: container.querySelector('p')!.nextElementSibling!,
+  }))
+  await act(async () => {
+    for (const { model } of apps) {
+      await model.session.launchView('CircularView', {})
+    }
+  })
+  await waitFor(() => {
+    expect(apps.map(({ model }) => model.history.canUndo)).toEqual([true, true])
+  })
+  expect(pressCtrlZ()).toBe(false)
+
+  fireEvent.pointerDown(apps[1]!.el)
+  act(() => {
+    expect(pressCtrlZ()).toBe(true)
+  })
+  expect(apps.map(({ model }) => model.session.views.length)).toEqual([2, 1])
+  await waitFor(() => {
+    expect(b.container.querySelectorAll('[data-view-id]')).toHaveLength(1)
+  })
+
+  fireEvent.pointerDown(a.getAllByText('host text')[0]!)
+  expect(pressCtrlZ()).toBe(false)
+}, 30_000)
+
+test.each(['New session', 'Import session'])(
+  '%s offers the session it closed back',
+  async how => {
+    const { model } = await mount({ sessionName: 'my work' })
+    await act(async () => {
+      await model.session.launchView('CircularView', { id: 'ring' })
+    })
+    const { id } = model.session
+    if (how === 'New session') {
+      act(() => {
+        model.startNewSession()
+      })
+    } else {
+      await act(() =>
+        model.session.openSessionCopy({ id, name: 'theirs', views: [] }),
+      )
+    }
+    expect(model.session.id).not.toBe(id)
+
+    const notice = model.session.snackbarMessages.at(-1)!
+    expect(notice.message).toBe('Closed "my work"')
+    act(() => {
+      notice.actions![0]!.onClick()
+    })
+    await waitFor(() => {
+      expect(model.session.id).toBe(id)
+    })
+    expect(model.session.views.map(v => v.id)).toEqual(['view-0', 'ring'])
+  },
+  30_000,
+)

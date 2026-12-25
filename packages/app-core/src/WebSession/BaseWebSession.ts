@@ -24,7 +24,10 @@ import { AppSessionModel } from '../AppSession/index.ts'
 import { loadedFromEntry } from '../PluginsUpdated/index.ts'
 import { WebSessionConnectionsMixin } from './SessionConnections.ts'
 
-import type { AbstractWebRootModel } from './WebRootModel.ts'
+import type {
+  AbstractWebRootModel,
+  AbstractWebSessionDbRootModel,
+} from './WebRootModel.ts'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { BaseAssemblyConfigSchema } from '@jbrowse/core/assemblyManager'
 import type {
@@ -259,14 +262,27 @@ export function BaseWebSession(args: {
 }) {
   return finalizeSession(
     args.pluginManager,
-    BaseWebSessionModel(args).views(() => ({
-      /**
-       * #getter
-       * the page that mounts the app wrote its config
-       */
-      get trustsConfigThemes() {
-        return true
-      },
-    })),
+    BaseWebSessionModel(args)
+      .views(() => ({
+        /**
+         * #getter
+         * the page that mounts the app wrote its config
+         */
+        get trustsConfigThemes() {
+          return true
+        },
+      }))
+      .actions(self => ({
+        /**
+         * #action
+         * Opens a session file in place of this session, which the root offers
+         * back
+         */
+        openSessionCopy(snapshot: Record<string, unknown>) {
+          return getParent<
+            Pick<AbstractWebSessionDbRootModel, 'openSessionCopy'>
+          >(self).openSessionCopy(snapshot)
+        },
+      })),
   )
 }

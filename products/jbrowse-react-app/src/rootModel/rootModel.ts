@@ -1,4 +1,5 @@
 import {
+  HistoryManagementMixin,
   JBrowseModelF,
   PluginsUpdatedMixin,
   RootAppMenuMixin,
@@ -9,6 +10,8 @@ import {
   newSessionMenuItem,
   onPluginsUpdated,
   processMutableMenuActions,
+  redoMenuItem,
+  undoMenuItem,
 } from '@jbrowse/app-core'
 import assemblyConfigSchemaFactory from '@jbrowse/core/assemblyManager/assemblyConfigSchema'
 import { viewPartConfigSchema } from '@jbrowse/core/configuration/viewPartConfigSchema'
@@ -87,6 +90,7 @@ export default function RootModel({
       RootAppMenuMixin(),
       PluginsUpdatedMixin(),
       HoldsKeysMixin(),
+      HistoryManagementMixin(),
     )
     .props({
       /**
@@ -157,6 +161,57 @@ export default function RootModel({
         self.pluginsUpdatedCallback = callback
       },
     }))
+    .actions(self => {
+      // Nothing here saves the session being replaced, and replacing it clears
+      // the undo history, so the notice is the way back to it
+      function replaceSession(replace: () => void) {
+        const { session } = self
+        const closed =
+          session && session.views.length > 0
+            ? { ...getShareableSessionSnapshot(session), name: session.name }
+            : undefined
+        replace()
+        if (closed) {
+          self.session?.notify(`Closed "${closed.name}"`, 'info', {
+            name: 'Undo',
+            onClick: () => {
+              pluginManager.preloadSessionTypes(closed).then(
+                () => {
+                  self.setSession(closed)
+                },
+                (e: unknown) => {
+                  console.error(e)
+                  self.session?.notifyError(`${e}`, e)
+                },
+              )
+            },
+          })
+        }
+      }
+      return {
+        /**
+         * #action
+         * File > New session. A host calling `setDefaultSession` or
+         * `setSession` itself gets no notice.
+         */
+        startNewSession() {
+          replaceSession(() => {
+            self.setDefaultSession()
+          })
+        },
+        /**
+         * #action
+         * Opens an imported session file, under a fresh id
+         */
+        async openSessionCopy(snapshot: Record<string, unknown>) {
+          const { id: _id, ...rest } = snapshot
+          await pluginManager.preloadSessionTypes(rest)
+          replaceSession(() => {
+            self.setSession(rest)
+          })
+        },
+      }
+    })
     .views(self => ({
       /**
        * #method
@@ -167,7 +222,11 @@ export default function RootModel({
             {
               label: 'File',
               menuItems: () => [
-                newSessionMenuItem(self),
+                newSessionMenuItem({
+                  setDefaultSession: () => {
+                    self.startNewSession()
+                  },
+                }),
                 importSessionMenuItem(),
                 exportSessionMenuItem(),
                 { type: 'divider' },
@@ -181,7 +240,12 @@ export default function RootModel({
             },
             {
               label: 'Tools',
-              menuItems: () => [preferencesMenuItem(pluginManager)],
+              menuItems: () => [
+                undoMenuItem(self.history),
+                redoMenuItem(self.history),
+                { type: 'divider' },
+                preferencesMenuItem(pluginManager),
+              ],
             },
             {
               label: 'Help',
@@ -198,8 +262,8 @@ export type WebRootModelType = ReturnType<typeof RootModel>
 export type WebRootModel = Instance<WebRootModelType>
 
 // Verify the react-app root satisfies AbstractWebRootModel at compile time.
-// react-app is a reduced web root: it deliberately omits undo/redo history and
-// the saved-session database (AbstractWebSessionDbRootModel), so it satisfies
+// react-app is a reduced web root: it deliberately omits the saved-session
+// database (AbstractWebSessionDbRootModel), so it satisfies
 // only the narrow contract its session (BaseWebSession, without the management
 // mixin) requires.
 export type _ReactAppRootModelContracts = AssertExtends<

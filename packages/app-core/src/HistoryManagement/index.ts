@@ -50,11 +50,15 @@ export function HistoryManagementMixin() {
     })
     .actions(self => {
       const keydownListener = (e: KeyboardEvent) => {
-        if (isTextEntryFocused()) {
+        // an embed shares its page, and answers only while the reader is in it
+        // (HoldsKeysMixin); a root without the flag owns its page
+        const elsewhere = 'holdsKeys' in self && !self.holdsKeys
+        if (elsewhere || e.defaultPrevented || isTextEntryFocused()) {
           return
         }
         const shortcut = historyShortcut(e)
         if (shortcut) {
+          e.preventDefault()
           // canUndo and canRedo know nothing of an edit still waiting to be saved
           self.history.flushPendingRecord()
         }
