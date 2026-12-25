@@ -87,10 +87,11 @@ function frameSpanBp(
 }
 
 // One in this many of a series' spacings may be a gap; the rest are its usual
-// ones, so fewer than this many say nothing about which of them is. Sites lie
-// too unevenly for more, a CpG line breaking 25 times in 400 kb at one in two.
-// Bins stand a width apart wherever anything fell in them, and where exons are
-// a few bins long a third of their spacings are introns.
+// ones, so fewer than this many say nothing about which of them is. Sites as a
+// file lists them lie too unevenly for more, a CpG line breaking 25 times in
+// 400 kb at one in two. Bins take one in two, since where exons are a few bins
+// long a third of their spacings are introns; a line over binned CpGs breaks
+// more for it (ADR-184).
 const SPACINGS_A_GAP = 5
 const BINS_A_GAP = 2
 // How many times the spread of the usual spacings a gap stands past them.

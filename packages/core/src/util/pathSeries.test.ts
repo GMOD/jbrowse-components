@@ -212,11 +212,11 @@ test.each([2, 3, 4, 8])(
   },
 )
 
-test('a series of sites runs unbroken in bins narrower than their spacing', () => {
-  const bins = [...new Set(scattered(1000, 100).map(s => Math.floor(s / 50)))]
+test('sites in bins as wide as their usual spacing run unbroken under the default frame', () => {
+  const bins = [...new Set(scattered(1000, 100).map(s => Math.floor(s / 100)))]
   expect(
     breaks(
-      bins.map(b => feature(b * 50)),
+      bins.map(b => feature(b * 100)),
       [-10, 10],
       BINNED,
     ),

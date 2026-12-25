@@ -42,11 +42,12 @@ picture a quantitative track is usually read as.
   run. A `window` step's own gap breaks at introns by design: bridged, real
   exome depth draws a level where no read lies. It is read off a series'
   spacings, of which one in five may be a gap, or one in two behind a `bin`
-  step (`pathSeries.ts`). No one share serves both: on HG002 CpGs one in two
-  breaks a line 25 times in 400 kb where one in five breaks it 0.3 times, and
-  on NA12878 exome bins 200 bp wide at 10 reads or deeper, one in five bridges
-  85% of the bases missing under `[-1, 1]` where one in two bridges 12%. Depth
-  binned before it reached the file is still read at one in five. Its capsules union under a
+  step (`pathSeries.ts`; the cost is under Consequences). No one share serves
+  both: on HG002 CpGs no step binned, one in two breaks a line 25 times in
+  400 kb where one in five breaks it 0.3 times, and on NA12878 exome bins
+  200 bp wide at 10 reads or deeper, one in five bridges 85% of the bases
+  missing under `[-1, 1]` where one in two bridges 12%. Depth binned before it
+  reached the file is still read at one in five. Its capsules union under a
   max blend with analytic coverage, as wiggle's centre line did.
 - **`mark: 'line'` on the mark display**, `interpolate` a mark slot with the
   wiggle display's two values, `encoding.size` the stroke width defaulting to
@@ -61,6 +62,22 @@ picture a quantitative track is usually read as.
 - [ADR-185](adr-185-a-color-over-the-plotted-value-reads-the-y-lane.md) resolves
   a threshold in the shader off the `y` lane, so a line's rise across a cut
   changes color at the cut.
+- **A smoothed line over binned CpGs breaks more, by the bin width and the
+  frame**, so an `auto` width can change how broken it looks on a zoom. Accepted:
+  a break where no data lies misleads less than a level drawn across an intron.
+  A written `gapBp` on the mark overrides it. Breaks in the methylation
+  tutorial's HP1 file over `chr15:24,800,000-25,200,000`, where one in five
+  breaks the line 1 to 3 times at any width up to 500 bp:
+
+  | Bin width | `[-1, 1]` | `[-2, 2]` | `[-10, 10]`, the default |
+  | --------- | --------- | --------- | ------------------------ |
+  | none      | 1         | 1         | 1                        |
+  | 10 bp     | 21        | 21        | 21                       |
+  | 20 bp     | 19        | 19        | 19                       |
+  | 50 bp     | 6         | 6         | 6                        |
+  | 100 bp    | 388       | 99        | 1                        |
+  | 200 bp    | 76        | 12        | 1                        |
+  | 500 bp    | 3         | 1         | 1                        |
 
 ## Rejected alternatives
 
