@@ -5,24 +5,22 @@ description:
 guide_category: Plugins
 ---
 
-Menus come in three surfaces with three mechanisms. A plugin adds items to the
-app menu bar from `configure()`, guarded by `isAbstractMenuManager`; a track
-menu and a right-click menu are the display model's `trackMenuItems()` and
-`contextMenuItems()`, captured from the super method where the display is
-defined and added to with `addDisplayMenuItems` from anywhere else. All three
-hold the same `MenuItem[]`.
+Every menu holds a `MenuItem[]`. Which call adds to it depends on the menu:
+
+<!-- prettier-ignore -->
+| Menu | From | Call |
+| --- | --- | --- |
+| app menu bar | the plugin's `configure()` | [`rootModel.appendToMenu`](#adding-a-top-level-menu) |
+| track menu of your own display | the display's state model | [redefine `trackMenuItems()`](#adding-track-menu-items) |
+| any menu of a display or view another plugin owns | the plugin's `install()` | [`addDisplayMenuItems`, `addViewMenuItems`](#adding-track-context-menu-items) |
+| a track's menu in the track selector, whether or not the track is open | the plugin's `install()` | [`addExtraTrackMenuItems`](/docs/developer_guides/extension_points#core-extratrackmenuitems) |
 
 ## Adding a top-level menu
 
-JBrowse Web, Desktop and React App define `File`, `Add` and `Tools`. The `menus`
-plugin adds `Help` with `appendToMenu`, which creates the menu when it is
-absent. The embeddable single-view components have no menu bar at all, so guard
-with `isAbstractMenuManager`.
-
-<Figure src="/img/top_level_menus.png" caption="The `Add` menu opens a view from the UI, and a plugin can add an entry here for its own view type."/>
-
-Contribute from `configure`: the spreadsheet-view plugin registers its view type
-in `install` and offers the way to open one in `configure`.
+JBrowse Web, Desktop and React App have `File`, `Add`, `Tools` and `Help`.
+`appendToMenu` adds to one of them, or creates a menu of the name you give. The
+embedded single-view components have no menu bar, and `configure()` also runs in
+the worker, which has no root model, so test with `isAbstractMenuManager`:
 
 <!-- include: plugins/spreadsheet-view/src/index.ts#plugin -->
 
@@ -51,15 +49,16 @@ export default class SpreadsheetViewPlugin extends Plugin {
 }
 ```
 
+<Figure src="/img/top_level_menus.png" caption="The `Add` menu opens a view from the UI, and a plugin can add an entry here for its own view type."/>
+
+[Root model menu API](#root-model-menu-api) lists the other calls.
+
 ## Adding track menu items
 
-A track's menu is `self.displays.flatMap(d => d.trackMenuItems())`, so a display
-contributes by redefining `trackMenuItems`. It is a **method**, not a getter, so
-capture the super version first — the same
-[super-capture pattern](/docs/developer_guides/mst_patterns#self-over-this-in-views)
-as any extended MST view. This is the shape for a display's **own** menu, built
-where the display is defined; to add to one belonging to another plugin, use
-`addDisplayMenuItems` below.
+A track's menu collects `trackMenuItems()` from its displays. It is a method, so
+capture the super version and spread its result
+([super-capture pattern](/docs/developer_guides/mst_patterns#self-over-this-in-views)).
+This is for a display you define yourself:
 
 <!-- include: plugins/maf/src/LinearMafDisplay/stateModel.ts#superMethod -->
 
@@ -89,24 +88,13 @@ where the display is defined; to add to one belonging to another plugin, use
 
 ## Adding track context-menu items
 
-Right-clicking a linear track opens `contextMenuItems`, which can vary by
-whether the click hit a feature and by which one.
+Right-clicking a linear track opens `contextMenuItems()`, which can depend on
+the feature under the pointer.
 
 <Figure src="/img/linear_align_ctx_menu.png" caption="The context menu for a feature right-clicked on a LinearAlignmentsDisplay track."/>
 
-To add items to a menu on a display you do not own, use `addDisplayMenuItems`
-(`addViewMenuItems` for a view):
-
-- **Resolves the display type by name**, and appends what your callback returns
-  to what is already there.
-- **An array of names** contributes the same items to several types from one
-  call. Your callback is then handed the union of their models, so it may only
-  use a menu they all have — a menu only one of them has is a compile error
-  rather than a `self[menu]` that is undefined on the rest.
-- **`group`** collects several plugins' entries into one submenu. Without it,
-  each contribution becomes a separate top-level row.
-- **`undefined`** from the callback adds nothing, which is how an item scoped to
-  some state opts out.
+`addDisplayMenuItems` adds to a menu of a display you do not own, and
+`addViewMenuItems` to a menu of a view:
 
 <!-- include: plugins/dotplot-view/src/DotplotReadVsRef/index.ts#contextMenu -->
 
@@ -144,10 +132,18 @@ export default function DotplotReadVsRefMenuItem(pluginManager: PluginManager) {
 }
 ```
 
+- **`menu`** names the method to add to, such as `contextMenuItems` or
+  `trackMenuItems`.
+- **`items`** receives the model and returns an item, an array, or `undefined`
+  to add nothing.
+- **`group`** puts the items in a submenu that several plugins can share.
+  Without it, each item is a top-level row.
+- **An array of names** in place of the one name adds the same items to several
+  types. The menu has to exist on all of them.
+
 ## MenuItem
 
-`MenuItem` is a discriminated union. Every menu-producing view returns
-`MenuItem[]`.
+`MenuItem` is one of these, told apart by `type`:
 
 <!-- BEGIN GENERATED MENU_ITEM_TYPES -->
 
@@ -184,21 +180,16 @@ Every variant except `divider` and `subHeader` also takes these:
 
 <!-- END GENERATED MENU_ITEM_FIELDS -->
 
-Clicking a row dismisses the menu unless it is a `checkbox` or `radio`, which
-are settings and stay open. `staysOpenOnClick` is that rule, exported so a test
-can assert the behavior.
-
-A `subMenu` row's `subMenu` may be a function instead of an array. It is called
-when the submenu opens, not when the parent menu is built, which is the form for
-a submenu whose rows cost a scan of the display's data to name (the MAF track
-menu's per-species "Launch" entries). Read the field through `resolveSubMenu`,
-which accepts both forms, rather than indexing `item.subMenu` directly.
+- **A click closes the menu**, unless the row is a `checkbox` or `radio`.
+  `staysOpenOnClick` returns which, for use in a test.
+- **`subMenu` can be a function**, called when the submenu opens. Use it when
+  building the rows means scanning the display's data. Read the field with
+  `resolveSubMenu`, which accepts both forms.
 
 ## Builders
 
-Build rows with these. Import them from `@jbrowse/core/ui/menuItems`, a
-React-free entry, so a state model or plugin `menuItems` module does not pull
-the Material UI barrel into every host that installs the plugin.
+Import these from `@jbrowse/core/ui/menuItems`, which does not load React or
+Material UI, so a state model can use it.
 
 <!-- BEGIN GENERATED MENU_ITEM_BUILDERS -->
 
@@ -221,20 +212,6 @@ the Material UI barrel into every host that installs the plugin.
 
 ## Root model menu API
 
-Called from `configure()`, guarded by `isAbstractMenuManager`. A contribution is
-recorded and merged in each time the menu opens, so none of these return
-anything, and a path that names something other than a sub-menu drops your item
-without breaking the app. A contributed `subMenu` may be a function, and stays
-one: it is called when its panel opens, with any contributions into it merged
-onto the result.
-
-A `position` is an index into the menu's rows as they are at the moment it
-opens, which for a menu built from session state is not knowable in advance. A
-negative one counts from the end. To place an item relative to its neighbours
-give it a `priority` instead; the renderer sorts rows by it, higher first, and
-it holds however the rest of the menu changes. `insertMenu` is the exception: a
-top-level menu has no priority, so its position is the only ordering there is.
-
 <!-- BEGIN GENERATED MENU_ACTIONS -->
 
 <!-- prettier-ignore -->
@@ -248,6 +225,14 @@ top-level menu has no priority, so its position is the only ordering there is.
 | [`insertInSubMenu(menuPath, menuItem, position)`](/docs/models/rootappmenumixin#action-insertinsubmenu) | Insert a menu item into a sub-menu, creating any part of the path that does not exist. |
 
 <!-- END GENERATED MENU_ACTIONS -->
+
+- **These calls return nothing.** JBrowse merges the items each time the menu
+  opens. A path that leads to something other than a submenu drops your item.
+- **`position`** is an index into the rows as the menu opens, and a negative one
+  counts from the end. The index is hard to know in a menu built from session
+  state, so place an item with its `priority` instead: higher sorts earlier.
+- **`insertMenu`** takes only a position, since top-level menus have no
+  priority.
 
 ## See also
 
