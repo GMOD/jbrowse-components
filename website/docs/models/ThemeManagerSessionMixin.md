@@ -23,6 +23,8 @@ following the OS, and the themes an admin adds through `extraThemes`.
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="getter-trustsconfigthemes">**trustsConfigThemes**</span><br><code>boolean</code> | Whether the config's themes may set component props. False for a config file; an embedded app's config is its page's own code, which says where a popup mounts this way. |
+| <span id="getter-configthemes">**configThemes**</span><br><code>{ theme: ThemeOptions; extraThemes: ThemeMap; }</code> | The config's `theme` and `extraThemes`, as every theme here reads them. |
 | <span id="getter-themename">**themeName**</span><br><code>string</code> | Which palette is in effect. A stored name whose theme an admin has since dropped reads as `default` without the stored value being touched, so it comes back if the plugin supplying it loads again. |
 | <span id="getter-thememode">**themeMode**</span><br><code>ThemeModeSelection</code> | Light, dark, or following the OS — the axis the palette is drawn along, and what the mode picker shows. `effectiveThemeMode` is the one to read for a color decision. |
 | <span id="getter-selectedthememode">**selectedThemeMode**</span><br><code>PaletteMode</code> | Light or dark as the reader chose it, `system` resolved against the OS or the toolbar's hold. What a file leaves the session in, since Dark Reader never touches the file. |

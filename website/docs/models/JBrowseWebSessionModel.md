@@ -66,11 +66,11 @@ From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="volatile
 ## Getters
 
 <details class="inherited-members" data-pagefind-ignore open>
-<summary>45 inherited getters from 12 models</summary>
+<summary>47 inherited getters from 12 models</summary>
 
 From [WebSessionManagementMixin](../websessionmanagementmixin): <span id="getter-savedsessionmetadata">[`savedSessionMetadata`](../websessionmanagementmixin#getter-savedsessionmetadata)</span>
 
-From [BaseWebSessionModel](../basewebsessionmodel): <span id="getter-root">[`root`](../basewebsessionmodel#getter-root)</span>, <span id="getter-shareurl">[`shareURL`](../basewebsessionmodel#getter-shareurl)</span>
+From [BaseWebSessionModel](../basewebsessionmodel): <span id="getter-root">[`root`](../basewebsessionmodel#getter-root)</span>, <span id="getter-shareurl">[`shareURL`](../basewebsessionmodel#getter-shareurl)</span>, <span id="getter-trustsconfigthemes">[`trustsConfigThemes`](../basewebsessionmodel#getter-trustsconfigthemes)</span>
 
 From [WebSessionConnectionsMixin](../websessionconnectionsmixin): <span id="getter-connections">[`connections`](../websessionconnectionsmixin#getter-connections)</span>
 
@@ -90,7 +90,7 @@ From [SnackbarModel](../snackbarmodel): <span id="getter-snackbarmessageset">[`s
 
 From [DrawerWidgetSessionMixin](../drawerwidgetsessionmixin): <span id="getter-visiblewidget">[`visibleWidget`](../drawerwidgetsessionmixin#getter-visiblewidget)</span>, <span id="getter-drawervisible">[`drawerVisible`](../drawerwidgetsessionmixin#getter-drawervisible)</span>, <span id="getter-effectivedrawerwidth">[`effectiveDrawerWidth`](../drawerwidgetsessionmixin#getter-effectivedrawerwidth)</span>, <span id="getter-modalwidgetvisible">[`modalWidgetVisible`](../drawerwidgetsessionmixin#getter-modalwidgetvisible)</span>
 
-From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="getter-themename">[`themeName`](../thememanagersessionmixin#getter-themename)</span>, <span id="getter-thememode">[`themeMode`](../thememanagersessionmixin#getter-thememode)</span>, <span id="getter-selectedthememode">[`selectedThemeMode`](../thememanagersessionmixin#getter-selectedthememode)</span>, <span id="getter-effectivethememode">[`effectiveThemeMode`](../thememanagersessionmixin#getter-effectivethememode)</span>, <span id="getter-themeisdark">[`themeIsDark`](../thememanagersessionmixin#getter-themeisdark)</span>, <span id="getter-themeoptions">[`themeOptions`](../thememanagersessionmixin#getter-themeoptions)</span>, <span id="getter-palette">[`palette`](../thememanagersessionmixin#getter-palette)</span>, <span id="getter-styletheme">[`styleTheme`](../thememanagersessionmixin#getter-styletheme)</span>, <span id="getter-theme">[`theme`](../thememanagersessionmixin#getter-theme)</span>
+From [ThemeManagerSessionMixin](../thememanagersessionmixin): <span id="getter-configthemes">[`configThemes`](../thememanagersessionmixin#getter-configthemes)</span>, <span id="getter-themename">[`themeName`](../thememanagersessionmixin#getter-themename)</span>, <span id="getter-thememode">[`themeMode`](../thememanagersessionmixin#getter-thememode)</span>, <span id="getter-selectedthememode">[`selectedThemeMode`](../thememanagersessionmixin#getter-selectedthememode)</span>, <span id="getter-effectivethememode">[`effectiveThemeMode`](../thememanagersessionmixin#getter-effectivethememode)</span>, <span id="getter-themeisdark">[`themeIsDark`](../thememanagersessionmixin#getter-themeisdark)</span>, <span id="getter-themeoptions">[`themeOptions`](../thememanagersessionmixin#getter-themeoptions)</span>, <span id="getter-palette">[`palette`](../thememanagersessionmixin#getter-palette)</span>, <span id="getter-styletheme">[`styleTheme`](../thememanagersessionmixin#getter-styletheme)</span>, <span id="getter-theme">[`theme`](../thememanagersessionmixin#getter-theme)</span>
 
 </details>
 
