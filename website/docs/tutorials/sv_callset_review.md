@@ -83,15 +83,17 @@ filters. Click a column heading to sort by it.
 
 ## Check one call in the tumor and normal reads
 
-The call `r_56_1` joins chr7 to chr15. In a linear genome view, type both ends
-into the location box:
+The call `r_56_1` joins chr7 to chr15.
 
-```text
-chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
-```
+1. Search the table for `r_56_1` and click its row. A linear genome view opens
+   on both ends of the call, with 500 bases on either side of each:
 
-1. Turn on **COLO829 somatic SVs (nanomonsv)** and the tumor and normal reads.
-2. In each reads track's menu, tick **Read connections → View as pairs/link
+   ```text
+   chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
+   ```
+
+2. Turn on **COLO829 somatic SVs (nanomonsv)** and the tumor and normal reads.
+3. In each reads track's menu, tick **Read connections → View as pairs/link
    supplementary alignments**. The pieces of one read then share a row, with the
    split reads at the top.
 
@@ -102,16 +104,11 @@ chr7:151,049,070-151,050,070 chr15:84,141,473-84,142,473
 This call is somatic. About half of the tumor's reads cross from chr7 to chr15
 and its depth steps at both ends. The normal has neither.
 
-The SV inspector also opens a call's two ends:
-
-1. Click the arrow at the start of a row and choose **Show both breakends**.
-2. Pick **One row**.
-3. Turn on the two reads tracks in the view it opens, and link their reads as
-   above.
-
-**Stacked panels** opens a
+Click another row, or press the up and down arrow keys in the table, and the
+view moves to that call with the same tracks open. For wider windows, or for a
 [breakpoint split view](/docs/user_guides/sv_visualization#breakpoint-split-view)
-instead.
+with one end above the other, click the arrow at the start of a row and choose
+**Show both breakends**.
 
 ## Render every call as an image
 
