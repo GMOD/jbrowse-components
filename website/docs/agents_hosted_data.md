@@ -8,9 +8,9 @@ description:
 ---
 
 An agent asked to "show me BRCA1 in human" needs no genome of its own.
-[genomes.jbrowse.org](https://genomes.jbrowse.org) hosts a self-contained
-JBrowse `config.json` per assembly, covering the UCSC genome browser databases
-and the UCSC GenArk assemblies. Each one is CORS-enabled and needs no setup.
+[genomes.jbrowse.org](https://genomes.jbrowse.org) hosts a self-contained,
+CORS-enabled JBrowse `config.json` per assembly, covering the UCSC genome
+browser databases and the UCSC GenArk assemblies.
 
 ## What a hosted config contains
 
@@ -25,14 +25,18 @@ Fetch `https://jbrowse.org/ucsc/hg38/config.json` and you have, in one document:
 - for the UCSC databases, an **aggregate text-search index**, which makes a gene
   name work as a location
 
-The GenArk assemblies include the sequence, aliases and a smaller track set. A
-`GCF_` (RefSeq) assembly is usually annotated from the NCBI RefSeq GFF and
-indexed, a `GCA_` (GenBank) one usually neither, so read
-`aggregateTextSearchAdapters` out of the config when a gene name has to resolve.
+The GenArk assemblies include the sequence, aliases and a smaller track set, and
+index different genes by prefix:
+
+- A `GCF_` (RefSeq) assembly has NCBI's annotation of that genome, and the index
+  holds its gene names.
+- A `GCA_` (GenBank) assembly usually has no NCBI annotation. Its index holds
+  the RefSeq mRNAs of other species aligned to it (`<accession>-xenoRefGene`),
+  so a gene name lands on another species' version of the gene.
+- When a gene name has to resolve, check that `aggregateTextSearchAdapters` is
+  in the config.
 
 ### The URL scheme
-
-Two shapes, and an agent can construct either without a lookup:
 
 ```text
 UCSC database    https://jbrowse.org/ucsc/<db>/config.json
@@ -44,8 +48,8 @@ GenArk accession https://jbrowse.org/hubs/genark/<GCA|GCF>/<3>/<3>/<3>/<accessio
 
 - The GenArk path fans the first nine digits of the accession into three
   directories.
-- The `--genome` flag on `@jbrowse/img` and `@jbrowse/capture` wraps the scheme,
-  so there you name the assembly and never see the URL.
+- `--genome` on `@jbrowse/img` and `@jbrowse/capture` takes the name and builds
+  the URL.
 - `https://jbrowse.org/ucsc/all.json` merges every per-database config, with
   both directions of each pairwise liftOver (`hg38_to_mm39_liftOver`,
   `mm39_to_hg38_liftOver`). Use it for a session that spans two genomes. For one
@@ -63,7 +67,7 @@ GenArk accession https://jbrowse.org/hubs/genark/<GCA|GCF>/<3>/<3>/<3>/<accessio
 
 ```text
 [accession, commonName, scientificName, assemblyName, assemblyStatus,
- source, taxonId, ncbiStatusBits, year, ucscRank, altAccession]
+ source, taxonId, ncbiStatusBits, year, ucscRank, altAccession, ...]
 ```
 
 ```bash
@@ -82,9 +86,11 @@ GCA_040938575.1   axolotl (Mex_15411 2024 genbank) UKY_AmexF1_1
   the scheme above.
 - It is one large file, so filter it with a tool rather than reading it into
   context.
-- Two fields distinguish near-duplicates: `source` is `ucsc` for a row that also
-  has a UCSC database (use that db name instead, for the richer track set), and
-  `ncbiStatusBits & 1` marks NCBI's designated reference for the species.
+- Two fields distinguish near-duplicates. A row whose `source` is `ucsc` is a
+  UCSC database, with its db name (`danRer11`) in the accession field and the
+  NCBI accession in `altAccession`; prefer it for the richer track set.
+  `ncbiStatusBits & 1` marks NCBI's designated reference for the species, and
+  `& 2` an assembly NCBI has suppressed.
 
 ## Finding a track
 
@@ -120,10 +126,10 @@ curl -s https://jbrowse.org/ucsc/hg38/config.json |
   JBrowse Web takes it as `?config=`. A session spec then builds the view, and a
   `loc` that is a gene name goes through the config's text index.
 - "The genes" on a UCSC hub is the RefSeq Curated track
-  (`hg38-ncbiRefSeqCurated`; `<db>-ncbiRefSeqCurated` on the others). RefSeq All
-  adds predicted models, and the twenty other tracks with RefSeq in the name
-  (NMD escape, Historical, Diffs, liftOvers) are not gene annotation, so a track
-  search for "RefSeq" is a list to read, not a pick.
+  (`hg38-ncbiRefSeqCurated`; `<db>-ncbiRefSeqCurated` on the others).
+- RefSeq All adds predicted models. Others with RefSeq in the name (NMD Escape,
+  Historical, Diffs, Func Elems) are not the current gene set, so read the whole
+  list a search for "RefSeq" returns before picking.
 - As a link, `?config=` plus the [URL parameters](/docs/urlparams) is a complete
   view with nothing authored. With `&assembly=` or `&loc=`, the link opens a new
   view with the tracks in `&tracks=` and ignores the config's default session.
@@ -148,8 +154,7 @@ npx @jbrowse/img@next --genome hg38 --track hg38-ncbiRefSeqCurated --track hg38-
 ## Adding your own file to a hub
 
 The hosted config supplies the assembly and the annotation context, and a
-session spec's `sessionTracks` supplies your file. The agent authors no file and
-builds no assembly.
+session spec's `sessionTracks` supplies your file.
 
 ```json
 {
