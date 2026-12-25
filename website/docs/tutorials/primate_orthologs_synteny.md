@@ -149,13 +149,12 @@ that resolves the `NC_` names in the BEDs:
 curl -fO https://jbrowse.org/hubs/genark/GCF/028/858/775/GCF_028858775.2/config.json
 ```
 
-Copy the hub's `assemblies` entry into your own config. The build also makes
-these changes:
+Copy the hub's `assemblies` entry into your own config, and make three changes:
 
-- `chromSizes` and the alias table are relative paths in the hub, so they become
-  full URLs.
-- `displayName` is the lane's label.
-- `aliases` lets a session say `chimp`.
+- Write `chromSizes` and the alias table as full URLs, since the hub gives them
+  as relative paths.
+- Set `displayName`, which labels the lane.
+- Add `aliases`, so a session can say `chimp`.
 
 ```json
 {
@@ -310,14 +309,15 @@ Where a genome has the window's genes on two contigs, the lane shows the contig
 with more of them. To switch, pick **Show ⟨contig⟩ in this lane** on the header
 menu.
 
-Navigate to `chr17:34,000,000-38,000,000` on 17q:
+Navigate to `chr17:34,000,000-38,000,000` on 17q, where the ribbons differ in
+three ways:
 
 - A band blue from end to end joins two lanes that run opposite ways across the
   whole window.
 - A block colored unlike the rest of its band is inverted against it.
 - A paler ribbon skips a lane that lacks its gene.
 
-<Figure caption="17q over the other primates, ribbons colored by strand. The AATF to HNF1B block changes color against its neighbours at the orangutans and at rhesus." src="/img/multiway_synteny/primate_chr17_inversions.png" />
+<Figure caption="17q over the other primates, ribbons colored by strand. The AATF to HNF1B block changes color against its neighbours at Sumatran orangutan, siamang and rhesus." src="/img/multiway_synteny/primate_chr17_inversions.png" />
 
 ## Rebuild the join over E. coli annotations {#e-coli}
 
