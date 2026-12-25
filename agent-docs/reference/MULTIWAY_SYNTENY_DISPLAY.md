@@ -35,7 +35,8 @@ alignment empties one lane.
   whether or not the record spans the window. That number is often a
   placeholder, so the layout takes the distance between the two sides from the
   anchor (`LaneOpening.to`), leaves the lane blank between them, and joins them
-  in one block only where both fit (`blocksOf`). `assemblyGaps.test.ts` makes
+  in one block only where both fit (`blocksOf`). Piece lanes are filed with the N
+  taken out of the distance (`fileUnderPieces`). `assemblyGaps.test.ts` makes
   every gap longer and checks that the drawing stays the same. Drawing the two
   sides end to end would move one off its anchor stretch, which reads as a
   deletion.

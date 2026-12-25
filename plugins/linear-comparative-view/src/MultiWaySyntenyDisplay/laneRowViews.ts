@@ -202,7 +202,7 @@ export function laneGroupViews(self: LaneGroupHost) {
 
 export function filedGroupViews(
   self: ReturnType<typeof laneGroupViews> &
-    Pick<LaneRowInputs, 'lgv' | 'filedPieces'>,
+    Pick<LaneRowInputs, 'lgv' | 'filedPieces' | 'assemblyGaps'>,
 ) {
   return {
     /**
@@ -220,6 +220,7 @@ export function filedGroupViews(
           0,
         ),
         self.filedPieces,
+        self.assemblyGaps,
       )
     },
   }

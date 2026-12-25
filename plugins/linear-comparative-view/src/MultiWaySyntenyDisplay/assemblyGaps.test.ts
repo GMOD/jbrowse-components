@@ -133,6 +133,7 @@ writeFileSync(
 async function tablesOf(
   features: SimpleFeature[],
   links: SimpleFeature[] = [],
+  field: LaneRowsField = 'assembly',
 ) {
   const spy = jest
     .spyOn(getFeatures, 'executeMultiWayFeatures')
@@ -154,7 +155,7 @@ async function tablesOf(
         regions: [{ refName: 'chr1', start: 0, end: WINDOW }],
         width: WIDTH,
       },
-      display: { rows: { field: 'assembly', order: 'listed' } },
+      display: { rows: { field, order: 'listed' } },
     })
   } finally {
     spy.mockRestore()
@@ -162,10 +163,15 @@ async function tablesOf(
 }
 
 /** what the display draws of the lanes, as `multiwayTables` lays them out */
-async function drawn(features: SimpleFeature[], links: SimpleFeature[] = []) {
+async function drawn(
+  features: SimpleFeature[],
+  links: SimpleFeature[] = [],
+  field?: LaneRowsField,
+) {
   const { lanes, segments, holes, blocks, ribbons, legend } = await tablesOf(
     features,
     links,
+    field,
   )
   // to a tenth, and off its half, which whole bp land on
   const px = (xs: number[]) => xs.map(x => Math.round(x * 10 + 1e-3) / 10)
@@ -585,6 +591,38 @@ function shiftsOn(features: SimpleFeature[], strand: 1 | -1) {
       return opened + (strand < 0 ? f.get('end') : -f.get('start'))
     })
 }
+
+test('a piece lane holds both sides of a gap however many N it has', async () => {
+  const lanesOf = async (n: number) => {
+    const { lanes } = await tablesOf(
+      laneRecords([
+        { piece: [0, 60_000] },
+        { own: 0, n },
+        { piece: [114_000, 200_000] },
+      ]),
+      [],
+      'piece',
+    )
+    return lanes.assembly
+  }
+  expect(await lanesOf(100)).toEqual(['anchor', '{L}ctg[50000]'])
+  expect(await lanesOf(3_000_000)).toEqual(['anchor', '{L}ctg[50000]'])
+})
+
+test('pieces of a contig further than a window apart stay two lanes, a gap between them or not', async () => {
+  for (const n of [undefined, 100, 3_000_000]) {
+    const { lanes } = await tablesOf(
+      laneRecords([
+        { piece: [0, 60_000] },
+        { own: 300_000, n },
+        { piece: [114_000, 200_000] },
+      ]),
+      [],
+      'piece',
+    )
+    expect(lanes.assembly).toHaveLength(3)
+  }
+})
 
 test.each([
   { name: 'draws over 60 kb', next: 160_000 },

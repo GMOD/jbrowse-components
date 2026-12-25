@@ -3,6 +3,7 @@ import { doesIntersect2 } from '@jbrowse/core/util'
 import { blocksOf, extentOf } from '../alignmentBlocks.ts'
 import { isNamedRecord } from '../syntenyMate.ts'
 
+import type { AssemblyGap } from './laneGaps.ts'
 import type { MatePlacement, MultiWayGroup } from './layoutMultiWay.ts'
 
 // An old duplication keeps few of its genes: on the grape-peach gamma window
@@ -389,13 +390,15 @@ function pieceNames(
  * block: a contig's placements parted a window apart, `unitBp`, as a lane's
  * frame parts them, a record's pieces never parted (`blocksOf`), and no share
  * floor, so every piece the window places draws. A block no group `inWindow`
- * places draws no lane.
+ * places draws no lane. The N of a gap in the contig's assembly count for no
+ * distance, since their number is often a placeholder.
  */
 export function fileUnderPieces(
   groups: readonly MultiWayGroup[],
   unitBp: number,
   inWindow: (group: MultiWayGroup) => boolean = () => true,
   previous: readonly FiledPiece[] = [],
+  assemblyGaps: readonly AssemblyGap[] = [],
 ) {
   const contigs = new Map<
     string,
@@ -433,17 +436,32 @@ export function fileUnderPieces(
   const laneOfPlacement = new Map<MatePlacement, string>()
   const pieces: FiledPiece[] = []
   for (const [key, { assemblyName, refName, placed }] of contigs) {
-    const blocks =
-      unitBp > 0
-        ? blocksOf(placed, unitBp, undefined, {
-            floor: false,
-            joinOf: p => p.placement.feature.get('recordId'),
-          })
-        : [extentOf(placed)]
     const meets = (
       block: { lo: number; hi: number },
-      { placement }: (typeof placed)[number],
+      { placement }: { placement: { start: number; end: number } },
     ) => placement.end >= block.lo && placement.start <= block.hi
+    const gaps = assemblyGaps.filter(
+      gap => gap.assemblyName === assemblyName && gap.refName === refName,
+    )
+    const withoutN = (bp: number) =>
+      gaps.reduce((at, { end, n }) => (end <= bp ? at - n : at), bp)
+    const closed = placed.map(({ placement, weight }) => ({
+      weight,
+      record: placement.feature.get('recordId'),
+      placement: {
+        start: withoutN(placement.start),
+        end: withoutN(placement.end),
+      },
+    }))
+    const blocks =
+      unitBp > 0
+        ? blocksOf(closed, unitBp, undefined, {
+            floor: false,
+            joinOf: p => p.record,
+          }).map(block =>
+            extentOf(placed.filter((_, i) => meets(block, closed[i]!))),
+          )
+        : [extentOf(placed)]
     const shownBlocks = blocks.filter(block =>
       placed.some(p => p.shown && meets(block, p)),
     )
@@ -507,6 +525,7 @@ export function groupsOfField(
   filing: () => CopyLaneFiling,
   unitBp = 0,
   previous: readonly FiledPiece[] = [],
+  assemblyGaps: readonly AssemblyGap[] = [],
 ): {
   groups: MultiWayGroup[]
   underFloor: string[]
@@ -516,7 +535,13 @@ export function groupsOfField(
     ? { ...fileUnderCopies(grouped, filing()), pieces: [] }
     : field === 'piece'
       ? {
-          ...fileUnderPieces(grouped, unitBp, filing().inWindow, previous),
+          ...fileUnderPieces(
+            grouped,
+            unitBp,
+            filing().inWindow,
+            previous,
+            assemblyGaps,
+          ),
           underFloor: [],
         }
       : { groups: grouped, underFloor: [], pieces: [] }
