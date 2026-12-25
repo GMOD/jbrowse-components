@@ -12,7 +12,7 @@
 # sample can be diploid. Its FASTA paths are absolute; each one's directory is
 # bound into the container at the same path.
 #
-# Requires: apptainer, gfa-to-tabix 6.6.1, GNU time (/usr/bin/time),
+# Requires: apptainer, gfa-to-tabix 6.8.0, GNU time (/usr/bin/time),
 #           coreutils, gzip, xargs, curl, what build_vcfwave_bounded.sh
 #           requires; systemd-run --user is used to cap memory where it works
 # Usage:    bash scripts/build_minigraph_cactus.sh NAME REF SEQFILE "REF_CONTIGS" [MEM_GB] [CORES]
@@ -83,11 +83,11 @@ done
   exit 1
 }
 G2T_VERSION=$("$GFA_TO_TABIX" --version)
-# 6.6.1 writes fly-dm6-mc3's hosted walk file, graph index and coarse tier byte
-# for byte; before it, bubbles marked SNPs as inversions. Its build also writes
-# a coarse tier, without TIER_LIST's changes, which the fold below replaces
-[ "$G2T_VERSION" = "gfa-to-tabix 6.6.1" ] || {
-  echo "error: need gfa-to-tabix 6.6.1, which wrote the hosted bubbles, not '$G2T_VERSION': cargo install gfa-to-tabix --version 6.6.1" >&2
+# 6.8.0 wrote the hosted walk files, coarse tiers and bubbles; before it, a gap in
+# an assembly read as a deletion in all three. Its build also writes a coarse
+# tier, without TIER_LIST's changes, which the fold below replaces
+[ "$G2T_VERSION" = "gfa-to-tabix 6.8.0" ] || {
+  echo "error: need gfa-to-tabix 6.8.0, which wrote the hosted files, not '$G2T_VERSION': cargo install gfa-to-tabix --version 6.8.0" >&2
   exit 1
 }
 
@@ -181,7 +181,10 @@ fi
 cd walks
 echo "== walks: each haplotype's walk on $REF, format 8"
 if [ ! -e walks.finished ]; then
-  "$GFA_TO_TABIX" "../out/$NAME.gfa.gz" --walks --refs "$REF" -o "$NAME" >walks.log 2>&1
+  # the gaps in the assemblies, runs of 10 N or more: a walk ends at each, so none
+  # reads as a deletion. The unclipped graph has those in what clipping left out
+  "$GFA_TO_TABIX" gaps "../out/$NAME.full.gfa.gz" -o gaps.bed >gaps.log 2>&1
+  "$GFA_TO_TABIX" "../out/$NAME.gfa.gz" --walks --refs "$REF" --gaps gaps.bed -o "$NAME" >walks.log 2>&1
   header=$(python3 -c 'import gzip,sys; print(gzip.open(sys.argv[1], "rt").readline(), end="")' "$NAME.$REF.walks.gz")
   want=$(($(wc -l <../seqfile.txt) - 1))
   have=$(python3 -c 'import gzip,itertools,sys; print(sum(l.startswith("#haplotype") for l in itertools.islice(gzip.open(sys.argv[1], "rt"), 200)))' "$NAME.$REF.walks.gz")

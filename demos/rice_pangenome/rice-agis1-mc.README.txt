@@ -51,6 +51,23 @@ Files
                                    below), bcftools norm -f, AC=0 dropped,
                                    merge_duplicates.py,
                                    bcftools norm -m +any | vcffixup
+  rice-agis1-mc.gapmarks.Nipponbare.walks.gz (+ .idx)
+      each assembly's walk on AGIS-1.0, the walk file the configs read
+      since 2026-12-25, by gfa-to-tabix 6.8.0 --walks --gaps. A run of N in an
+      assembly is a gap, and Minigraph-Cactus keeps it as sequence. This file
+      ends a walk at each run of 10 N or more, starts it again past the run
+      and marks the break as a gap (nBp:i:), so a viewer doesn't draw the
+      reference across it as deleted. A viewer from before 2026-12-25 ignores
+      the mark and does. gfa-to-tabix 6.8.0 gaps lists the runs, from the
+      unclipped graph cactus writes beside this one
+  rice-agis1-mc.gapmarks.fold10000.graph.bed.gz (+ .tbi)
+      the coarse tier the configs read since 2026-12-25, folded by
+      gfa-to-tabix 6.8.0. It has no link across a gap in an assembly.
+      rice-agis1-mc.gapmarks.fold10000.README.txt beside it has the
+      source, command and checksums
+  rice-agis1-mc.gapmarks.bubbles.bed.gz (+ .tbi)
+      the top-level snarls of the raw VCF, by gfa-to-tabix 6.8.0 bubbles, which
+      leaves out an allele with a gap in it
   rice-agis1-mc.Nipponbare.walks.gz
                                    each assembly's walk on AGIS-1.0, format 8
                                    (+ .idx), gfa-to-tabix 5.3.0 --walks; the
@@ -67,8 +84,9 @@ Files
 
   The jb2hubs repository (https://github.com/GMOD/jb2hubs) builds the
   /pangenomes/rice page's callset from the wave VCF
-  (website/pangenome-config/buildRiceSvCallset.sh); the page reads its
-  structural forms and graph from the walk file.
+  (website/pangenome-config/buildRiceSvCallset.sh), and takes the gaps in the
+  assemblies from the raw one. The page reads its structural forms and graph
+  from the walk file.
 
 Reproduce
 ---------

@@ -32,7 +32,7 @@
 #
 # Requires: datasets (NCBI datasets CLI), unzip, python3, gawk (as `awk`),
 #           sort, gzip, coreutils, bgzip and tabix (htslib), minigraph,
-#           gfatools, gfa-to-tabix (6.4.1 or later)
+#           gfatools, gfa-to-tabix (6.8.0 or later), seqtk
 # Usage:    bash scripts/build_tomato_pangenome.sh [outdir]
 #           THREADS=8 bash scripts/build_tomato_pangenome.sh /mnt/sdb/tomato
 #           FETCH_ONLY=1 ... downloads and writes graph/*.pansn.fa, then stops
@@ -53,7 +53,7 @@ for tool in datasets unzip python3 awk sort gzip; do
   }
 done
 if [ "${FETCH_ONLY:-0}" != 1 ]; then
-  for tool in bgzip tabix minigraph gfatools gfa-to-tabix; do
+  for tool in bgzip tabix minigraph gfatools gfa-to-tabix seqtk; do
     command -v "$tool" >/dev/null 2>&1 || {
       echo "error: '$tool' not found on PATH" >&2
       exit 1
@@ -258,10 +258,15 @@ while read -r _ name; do
   GAFS+=("$out")
 done <panel.tsv
 if [ ! -s "$GRAPH.$REF.walks.gz" ]; then
-  gfa-to-tabix from-gaf "graph/$GRAPH.rgfa.gz" "${GAFS[@]}" -o walks/walks.gfa.gz
+  # a run of N is a gap in an assembly, where an indel is the assembler's guess: the
+  # walk stops there, and the walk file marks the stop as a gap
+  while read -r _ name; do
+    [ "$name" = "$REF" ] || seqtk gap -l 10 "graph/$name.pansn.fa"
+  done <panel.tsv >walks/gaps.bed
+  gfa-to-tabix from-gaf "graph/$GRAPH.rgfa.gz" "${GAFS[@]}" --gaps walks/gaps.bed -o walks/walks.gfa.gz
   # --walks: write tomato-microtom-minigraph.MicroTom.walks.gz and its index,
   #   in Micro-Tom's coordinates
-  gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" -o "$GRAPH"
+  gfa-to-tabix walks/walks.gfa.gz --walks --refs "$REF" --gaps walks/gaps.bed -o "$GRAPH"
 fi
 
 echo
