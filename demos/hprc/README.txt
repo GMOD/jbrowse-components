@@ -187,15 +187,50 @@ count", not a measurement.
 Haplotype walks
 ---------------
 
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz    1,581,612,664 bytes
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.idx        15,977
+
+  The GRCh38 walk file the jb2hubs pangenome configs read since 2026-12-25,
+  by gfa-to-tabix 6.8.0 --walks --gaps. A run of N in an assembly is a gap, and
+  Minigraph-Cactus keeps it as sequence. This file ends a walk at each run of
+  10 N or more, starts it again past the run and marks the break as a gap
+  (nBp:i:), so a viewer doesn't draw the reference across it as deleted. A
+  viewer from before 2026-12-25 ignores the mark and does. 19,934,361 pieces,
+  1,798,528 departure records in 3,814,568 rows, 97,241,834 lines in 159,527
+  units; 1,698 paths visit no GRCh38 node and have no row; 1,963 steps on a
+  run of N are left out, with 280,243 bp in them that are not N. verify7
+  passed. Built on lambda from HPRC's hprc-v2.1-mc-grch38.gfa.gz, with the
+  runs of N listed from the unclipped hprc-v2.1-mc-grch38.full.gfa.gz, both
+  in the release directory above:
+
+    gfa-to-tabix gaps hprc-v2.1-mc-grch38.full.gfa.gz -o gaps.bed
+    gfa-to-tabix hprc-v2.1-mc-grch38.gfa.gz --walks --refs GRCh38 \
+      --gaps gaps.bed -o hprc-v2.1-mc-grch38.gapmarks
+                                                     # 1:06:54, 7.4 GiB peak
+
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.events.gz
+                                                        189,871 bytes
+  hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz.confirmed.events.gz.idx
+                                                         15,030
+
+  The confirmed events the walk-event marks are drawn from, remade from the
+  file above on 2026-12-25 (GMOD/gfa-to-tabix
+  docs/walks-container/checks/events-marks/confirm.sh, against the raw VCF):
+  645 of 2,068 candidate marks, 4,785 event rows. The list made from the -f8
+  file held a 3.6 Mb deletion in NA18879#1 at chr16:30.31-33.91 Mb, which is a
+  gap in that assembly; this one has no row for it.
+
   hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz           1,580,961,534 bytes
   hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz.idx               8,149
   hprc-v2.1-mc-chm13-f8.CHM13.walks.gz             1,784,716,865
   hprc-v2.1-mc-chm13-f8.CHM13.walks.gz.idx                   926
 
-  What the configs read. Every haplotype's path through a base-level v2.1
-  graph in walk format 8 (gfa-to-tabix 5.0.0, docs/walks-format.md there),
-  one file per reference with its directory in the .idx beside it, built and
-  hosted on 2026-11-15. graph-walks' release check passed 28 of 28 windows
+  The -f8 files are what the walk lanes below read, and what the jb2hubs
+  configs read until 2026-12-25, when their GRCh38 one moved to the file
+  above. Every haplotype's path through a base-level v2.1 graph in walk
+  format 8 (gfa-to-tabix 5.0.0, docs/walks-format.md there), one file per
+  reference with its directory in the .idx beside it, built and hosted on
+  2026-11-15. graph-walks' release check passed 28 of 28 windows
   on each hosted file, at 7.0.0 and again at 8.0.1. The GRCh38 file comes
   from the GRCh38-referenced graph and the CHM13 file from HPRC's
   CHM13-referenced one (hprc-v2.1-mc-chm13, in the directory beside the
