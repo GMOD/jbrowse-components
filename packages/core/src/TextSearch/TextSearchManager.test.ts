@@ -11,8 +11,6 @@ import TextSearchManager from './TextSearchManager.ts'
 
 import type { BaseTextSearchAdapter } from '../data_adapters/BaseAdapter/index.ts'
 
-const manager = new TextSearchManager({} as never)
-
 // a loaded index whose adapter exposes only the surface search() calls
 function fakeAdapter(
   searchIndex: () => Promise<BaseResult[]>,
@@ -23,40 +21,6 @@ function fakeAdapter(
     trackId,
   }
 }
-
-const sort = async (labels: string[], queryString: string) =>
-  (
-    await manager.sortResults({
-      results: labels.map(label => new BaseResult({ label })),
-      args: { queryString },
-    })
-  ).map(r => r.getLabel())
-
-describe('sortResults', () => {
-  it('floats display-string matches to the top', async () => {
-    expect(await sort(['other', 'BRCA1', 'BRCA1 pseudogene'], 'BRCA1')).toEqual(
-      ['BRCA1', 'BRCA1 pseudogene', 'other'],
-    )
-  })
-
-  it('keeps hits whose match lives outside the display string', async () => {
-    // regression: TrixTextSearchAdapter accepts "eden splice" by scanning every
-    // indexed attribute, but the display string is just "EDEN.1" — the fuzzy
-    // pass used to filter those away, so multi-word search returned nothing
-    expect(await sort(['EDEN.1', 'EDEN.2'], 'eden splice')).toEqual([
-      'EDEN.1',
-      'EDEN.2',
-    ])
-  })
-
-  it('keeps results for a query with no alphanumeric characters', async () => {
-    expect(await sort(['a', 'b'], '...')).toEqual(['a', 'b'])
-  })
-
-  it('returns nothing for no results', async () => {
-    expect(await sort([], 'anything')).toEqual([])
-  })
-})
 
 describe('search resilience', () => {
   it('keeps healthy adapters results when another one fails', async () => {
@@ -103,15 +67,25 @@ describe('search resilience', () => {
     spy.mockRestore()
   })
 
-  it('drops a superseded query before ranking it', async () => {
-    // every keystroke supersedes the previous one, and the ranking is the
-    // expensive half (a dynamic import plus a fuzzy sort over every hit)
+  it('ranks the hits of every index together', async () => {
+    const m = new TextSearchManager({} as never)
+    m.loadTextSearchAdapters = async () => ({
+      values: [
+        fakeAdapter(async () => [new BaseResult({ label: 'TP53BP1' })]),
+        fakeAdapter(async () => [new BaseResult({ label: 'TP53' })]),
+      ],
+      failures: [],
+    })
+    const results = await m.search({ queryString: 'tp53' }, 'hg38')
+    expect(results.map(r => r.getLabel())).toEqual(['TP53', 'TP53BP1'])
+  })
+
+  it('drops a superseded query', async () => {
     const m = new TextSearchManager({} as never)
     m.loadTextSearchAdapters = async () => ({
       values: [fakeAdapter(async () => [new BaseResult({ label: 'BRCA1' })])],
       failures: [],
     })
-    const sortSpy = jest.spyOn(m, 'sortResults')
     const signalController = new AbortController()
     const signal = signalController.signal
     signalController.abort()
@@ -121,10 +95,9 @@ describe('search resilience', () => {
       .catch((e: unknown) => e)
 
     expect(isAbortException(thrown)).toBe(true)
-    expect(sortSpy).not.toHaveBeenCalled()
   })
 
-  it('still ranks a query whose signal is not aborted', async () => {
+  it('answers a query whose signal is not aborted', async () => {
     const m = new TextSearchManager({} as never)
     m.loadTextSearchAdapters = async () => ({
       values: [fakeAdapter(async () => [new BaseResult({ label: 'BRCA1' })])],

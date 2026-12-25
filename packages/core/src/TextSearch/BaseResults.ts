@@ -3,6 +3,8 @@ export interface BaseResultArgs {
   label: string
   /** #resultField alternate display text; falls back to `label` */
   displayString?: string
+  /** #resultField what the hit is found by, its own name first, which rank it against the query; `label` and `displayString` if absent */
+  names?: string[]
   /** #resultField where to navigate, e.g. `chr1:1000..2000`. A hit with neither this nor `results` is treated as a refName */
   locString?: string
   /** #resultField a refName to navigate to; `RefSequenceResult` reads it in place of `locString` */
@@ -28,6 +30,7 @@ export interface BaseResultArgs {
 export default class BaseResult {
   label: string
   displayString?: string
+  names?: string[]
   trackId?: string
   locString?: string
   results?: BaseResult[]
@@ -37,6 +40,7 @@ export default class BaseResult {
     this.label = args.label
     this.locString = args.locString
     this.displayString = args.displayString
+    this.names = args.names
     this.trackId = args.trackId
     this.results = args.results
     this.exact = args.exact

@@ -131,6 +131,7 @@ export default class TrixTextSearchAdapter
           locString: loc,
           label,
           displayString,
+          names: attrs.filter(Boolean),
           trackId,
           exact,
         })

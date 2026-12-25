@@ -122,6 +122,11 @@ describe('TrixTextSearchAdapter', () => {
     const results = await adapter.searchIndex({ queryString: 'apple3' })
     expect(results[0]!.getLocation()).toEqual('ctgA:17400..23000')
     expect(results[0]!.getDisplayString()).toEqual('Apple3')
+    expect(results[0]!.names).toEqual([
+      'Apple3',
+      'rna-Apple3',
+      'mRNA with both CDSs and UTRs',
+    ])
   })
 
   it('multi-word search keeps only entries containing every word', async () => {

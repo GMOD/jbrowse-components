@@ -16,6 +16,7 @@ import {
   canonicalTrackId,
   getConfAssemblyNamesOrNone,
 } from '../util/tracks.ts'
+import { rankResults } from './rankResults.ts'
 
 import type PluginManager from '../PluginManager.ts'
 import type {
@@ -252,67 +253,14 @@ export default class TextSearchManager {
       }),
       'text search adapter failed',
     )
-    // the ranking below is the expensive half — a dynamic import plus a fuzzy
-    // sort over every hit — and a superseded keystroke has no use for it.
-    // Checked here rather than only inside the adapters because settle drops an
+    // checked here rather than only inside the adapters because settle drops an
     // abort thrown by one of them, which would otherwise land here as "no
     // results from that index" and rank the rest
     checkAbortSignal(args.signal)
     return {
-      results: await this.sortResults({
-        args,
-        results: searched.values.flat(),
-      }),
+      results: rankResults(searched.values.flat(), args.queryString),
       indexCount: loaded.values.length + loaded.failures.length,
       failures: [...loaded.failures, ...searched.failures],
     }
-  }
-
-  // Ranks, never filters: the adapters have already decided what matches, and
-  // they match against attributes the display string does not always carry (a
-  // multi-word query hits e.g. the description while the display string is just
-  // the gene name). uFuzzy floats the results whose display string matches the
-  // query to the top and the rest keep their adapter order behind them.
-  //
-  // uFuzzy is imported here rather than at the top of the file so its 26KB stay
-  // out of the startup bundle: TextSearchManager is constructed by BaseRootModel
-  // on every page load, but nothing ranks results until the user searches.
-  async sortResults({
-    results,
-    args,
-  }: {
-    results: BaseResult[]
-    args: BaseTextSearchArgs
-  }) {
-    const { default: uFuzzy } = await import('@leeoniya/ufuzzy')
-    const uf = new uFuzzy({})
-
-    // this code sample relatively unmodified from
-    // https://github.com/leeoniya/uFuzzy?tab=readme-ov-file#example
-    const haystack = results.map(r => r.getDisplayString())
-    const needle = args.queryString
-
-    // false positive, this is not Array.prototype.filter
-    const idxs = uf.filter(haystack, needle)
-    const ranked: BaseResult[] = []
-    const seen = new Set<number>()
-
-    // idxs can be null when the needle is non-searchable (has no alpha-numeric chars)
-    if (idxs?.length) {
-      const info = uf.info(idxs, haystack, needle)
-
-      // order is a double-indirection array (a re-order of the passed-in idxs)
-      // this allows corresponding info to be grabbed directly by idx, if needed
-      const order = uf.sort(info, haystack, needle)
-
-      for (const element of order) {
-        // using info.idx here instead of idxs because uf.info() may have
-        // further reduced the initial idxs based on prefix/suffix rules
-        const idx = info.idx[element]!
-        seen.add(idx)
-        ranked.push(results[idx]!)
-      }
-    }
-    return [...ranked, ...results.filter((_, i) => !seen.has(i))]
   }
 }

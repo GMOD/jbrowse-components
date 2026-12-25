@@ -17,7 +17,6 @@ import { buildPath, startServer } from './server.ts'
 // dockview from the tree entirely, when there was nothing left to find.
 const MARKERS: Record<string, string> = {
   '@floating-ui': 'clippingAncestors',
-  '@leeoniya/ufuzzy': 'test man ger pp a',
   'pako inflate': 'incorrect header check',
   'MUI Autocomplete': 'MuiAutocomplete',
   'MUI Slider': 'MuiSlider',

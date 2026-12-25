@@ -61,6 +61,11 @@ or a description that its label does not show.
 `searchType` is a hint. An adapter that ignores `'exact'` returns its prefix
 hits too, and the search box still puts the exact one first.
 
+**Set `names` when a feature has more than one.** List every name it goes by,
+its own first. The search box ranks on them: a name the query spells whole, then
+a later word of a name, then a name the query begins. A result without `names`
+ranks on its `label`.
+
 ## Implementing the adapter
 
 `JBrowse1TextSearchAdapter` is the smaller of the two built-ins and shows the
