@@ -247,6 +247,7 @@ export const mafSpecs: ScreenshotSpec[] = [
               // every row fits into this height
               height: 600,
               encoding: { color: 'identity' },
+              alignments: { mismatches: { show: false } },
             },
           ],
         },

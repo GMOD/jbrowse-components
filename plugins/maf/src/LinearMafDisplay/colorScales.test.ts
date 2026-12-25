@@ -64,6 +64,21 @@ test('the fill keys itself, then the codon layer, frames and row colors', () => 
   ).toEqual(['heatmap', 'codon', 'cdsFrame', 'rows'])
 })
 
+test.each([
+  [true, ['match']],
+  [false, ['match', 'mismatch']],
+])(
+  'one-base identity cells with mismatches %p key %p',
+  (mismatches, values) => {
+    const [scale] = mafColorScales(
+      inputs('identity', { mismatches }, { oneBaseCells: true }),
+    )
+    expect(
+      scale!.kind === 'categorical' && scale!.entries.map(e => e.value),
+    ).toEqual(values)
+  },
+)
+
 test('refNameRank keys one entry per rank', () => {
   const [scale] = mafColorScales(
     inputs('refNameRank', {}, { maxRefNameRank: 2 }),

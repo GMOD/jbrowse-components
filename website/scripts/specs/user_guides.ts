@@ -209,7 +209,7 @@ export const userGuideSpecs: ScreenshotSpec[] = [
     name: 'variants/filter_sliders',
     url: lgvSession(DEMO_CONFIG, {
       assembly: 'hg19',
-      loc: '1:155,020,000-155,030,000',
+      loc: '1:155,010,000-155,040,000',
       tracks: [
         {
           trackId: KG_TRACK,

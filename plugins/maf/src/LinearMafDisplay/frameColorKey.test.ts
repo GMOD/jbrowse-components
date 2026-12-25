@@ -146,9 +146,9 @@ describe('the CDS strip keys itself', () => {
     ])
   })
 
-  // At base level each identity cell is one base, red or blue, so the key
-  // names those two rather than a ramp whose middle nothing draws.
-  it('keys one-base identity cells with their two colors', () => {
+  // Each identity cell is one base, which matches or differs, and a differing
+  // one takes its base's color, so the key names the match alone.
+  it('keys one-base identity cells with the color the mismatches leave showing', () => {
     const { display } = framesEnv().createDisplay()
     seed(display, false)
     display.colorByField('identity')
@@ -156,7 +156,6 @@ describe('the CDS strip keys itself', () => {
     expect(display.encodeBinBp).toBe(1)
     expect(display.legendSpec.sections[0]!.items.map(i => i.label)).toEqual([
       'Conserved (base matches)',
-      'Divergent (base differs)',
     ])
   })
 

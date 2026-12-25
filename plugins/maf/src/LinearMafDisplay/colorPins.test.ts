@@ -188,7 +188,7 @@ describe('each field keys as it did', () => {
     expect(keyOf('identity', 16)).toEqual([HEATMAP_RAMP])
   })
 
-  test('identity at one base a cell keys its two ends', () => {
+  test('identity at one base a cell keys its match end, the mismatches drawing over the other', () => {
     expect(keyOf('identity', 1.5)).toEqual([
       {
         kind: 'categorical',
@@ -199,11 +199,6 @@ describe('each field keys as it did', () => {
             value: 'match',
             label: 'Conserved (base matches)',
             color: 'rgb(47,102,176)',
-          },
-          {
-            value: 'mismatch',
-            label: 'Divergent (base differs)',
-            color: 'rgb(199,67,56)',
           },
         ],
       },

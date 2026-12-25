@@ -595,10 +595,9 @@ export const featuresSpecs: ScreenshotSpec[] = [
       { type: 'waitForText', text: 'type: Natural variant', timeout: 120000 },
       WAIT_FOR_CLINVAR_TRACK,
       { type: 'waitForAppSettled' },
-      // the four keys: UniProt, pLDDT, AlphaMissense, ClinVar. Each click
-      // closes the first one left. Not hideSelectors, which also hid the
+      // the three keys. Each click closes the first one left. Not hideSelectors, which also hid the
       // track's own type chips the wait above reads.
-      ...Array.from({ length: 4 }, () => ({
+      ...Array.from({ length: 3 }, () => ({
         type: 'click' as const,
         selector: 'button[aria-label="Hide legend"]',
       })),

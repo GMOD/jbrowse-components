@@ -389,8 +389,10 @@ and frames (codon) files from the same download directory:
 
 <Figure src="/img/maf_470way.png" caption="The hg38 470-way over GAPDH, every species at once, colored by identity."/>
 
-The figure adds `"displayDefaults": { "encoding": { "color": "identity" } }`,
-which stays readable where a row is thinner than a letter.
+The figure adds
+`"displayDefaults": { "encoding": { "color": "identity" }, "alignments": { "mismatches": { "show": false } } }`,
+which stays readable where a row is thinner than a letter. Mismatches otherwise
+draw over the identity color in the colors of their bases.
 
 ## See also
 

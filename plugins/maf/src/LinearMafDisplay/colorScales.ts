@@ -40,6 +40,16 @@ function categoricalScale(
 }
 
 /** The fill's key: the identity ramp, the source ranks, or the bars' height. */
+/**
+ * A one-base cell that differs takes its base's color while the mismatches
+ * draw, so the identity key's low end is never on screen.
+ */
+function withoutPaintedOver(scale: ColorScale, plan: RowPlan): ColorScale {
+  return scale.kind === 'categorical' && plan.mismatches
+    ? { ...scale, entries: scale.entries.filter(e => e.value !== 'mismatch') }
+    : scale
+}
+
 function fillScales({
   plan,
   colorEncoding,
@@ -51,11 +61,14 @@ function fillScales({
   const fill = typeof colorEncoding === 'object' ? colorEncoding : undefined
   return plan.color === 'identity'
     ? [
-        identityColorScale(
-          plan.mark === 'rect' && oneBaseCells,
-          colorKeyTitle,
-          fill?.scale === 'linear' ? fill : undefined,
-          fill?.scale === 'linear' ? colorNames : undefined,
+        withoutPaintedOver(
+          identityColorScale(
+            plan.mark === 'rect' && oneBaseCells,
+            colorKeyTitle,
+            fill?.scale === 'linear' ? fill : undefined,
+            fill?.scale === 'linear' ? colorNames : undefined,
+          ),
+          plan,
         ),
       ]
     : plan.color === 'refNameRank'
