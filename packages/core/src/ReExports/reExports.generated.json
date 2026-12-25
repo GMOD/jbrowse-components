@@ -3422,6 +3422,7 @@
         "fieldTextReader",
         "isConstantJexl",
         "isPlainFieldRef",
+        "mayReadSubfeatures",
         "plainFieldName"
       ],
       "worker": "real"

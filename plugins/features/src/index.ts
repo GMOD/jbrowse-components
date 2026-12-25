@@ -39,6 +39,7 @@ export {
 export { featureNameLabelConfigSchema } from './LinearBasicDisplay/featureNameLabelConfigSchema.ts'
 export { featureDescriptionLabelConfigSchema } from './LinearBasicDisplay/featureDescriptionLabelConfigSchema.ts'
 export { featureGateConfigSchemaFields } from './shared/featureGateConfigSchemaFields.ts'
+export { uncutFeatureId } from './shared/uncutFeatureId.ts'
 // The record parts a band elsewhere draws its records with: `mark`, the
 // compactness presets, and `tooltip.field`.
 export { featureMarkConfigSchema } from './LinearBasicDisplay/featureMarkConfigSchema.ts'

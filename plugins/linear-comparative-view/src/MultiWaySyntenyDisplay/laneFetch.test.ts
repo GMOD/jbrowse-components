@@ -12,6 +12,7 @@ import {
 } from './laneFetch.ts'
 
 import type { LaneWindow } from './laneFetch.ts'
+import type { TrackConfigEntry } from '@jbrowse/core/configuration'
 
 function windowOn(assemblyName: string): LaneWindow {
   const regions = [{ assemblyName, refName: 'chr1', start: 0, end: 100 }]
@@ -126,14 +127,18 @@ describe('laneGenesFetchSpecsOf', () => {
     ).toEqual(['a'])
   })
 
-  test('with no track entry the spec keys on the adapter itself', () => {
-    const [spec] = laneGenesFetchSpecsOf({
-      windows,
-      adapters: new Map([['a', adapter]]),
-      tracks: new Map(),
-    })
-    expect(spec!.key.startsWith(`adapter:${JSON.stringify(adapter)}@`)).toBe(
-      true,
+  test('a new file refetches, whether a track or a description names it', () => {
+    const keyOf = (uri: string, tracks: Map<string, TrackConfigEntry>) =>
+      laneGenesFetchSpecsOf({
+        windows,
+        adapters: new Map([['a', { ...adapter, gffGzLocation: { uri } }]]),
+        tracks,
+      })[0]!.key
+    const named = new Map([['a', { trackId: 'genes', type: 'FeatureTrack' }]])
+    expect(keyOf('v2.gff.gz', named)).not.toBe(keyOf('v1.gff.gz', named))
+    expect(keyOf('v1.gff.gz', named)).toBe(keyOf('v1.gff.gz', named))
+    expect(keyOf('v2.gff.gz', new Map())).not.toBe(
+      keyOf('v1.gff.gz', new Map()),
     )
   })
 
@@ -286,6 +291,27 @@ describe('a landing', () => {
 
   test('that changes nothing returns the state it was given', () => {
     expect(landLaneFetch(state, new Map(), asked, 'anchor')).toBe(state)
+  })
+
+  test('for a window the view has left keeps the answer held for this one', () => {
+    const left = new Map([['a', { key: 'left' }]])
+    expect(landLaneFetch(state, left, asked, 'anchor')).toBe(state)
+    const neither = { ...state, held: new Map([['a', { key: 'older' }]]) }
+    expect(landLaneFetch(neither, left, asked, 'anchor').held).toEqual(left)
+    const again = new Map([['a', { key: 'k', error: new Error('retried') }]])
+    expect(landLaneFetch(state, again, asked, 'anchor').held.get('a')).toBe(
+      again.get('a'),
+    )
+  })
+
+  test('lands a lane scrolled off since it was asked for, where its window still wants it', () => {
+    const fetched = new Map([['c', { key: 'k' }]])
+    const wanted = keptUnderLaneSpecs([
+      { lane: 'c', key: 'k', assemblyName: 'c' },
+    ])
+    expect(
+      landLaneFetch(state, fetched, asked, 'anchor', wanted).held.get('c'),
+    ).toBe(fetched.get('c'))
   })
 
   test('keeps a gene lane only where its own lane asks for that key', () => {

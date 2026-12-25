@@ -2,7 +2,6 @@ import {
   ConfigurationReference,
   getConf,
   setConf,
-  readConfObject,
 } from '@jbrowse/core/configuration'
 import { COMPUTES_FROM_REFERENCE } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import {
@@ -25,7 +24,10 @@ import {
   selectedFeatureIdFor,
 } from '@jbrowse/core/util'
 import { createAbortRotation } from '@jbrowse/core/util/createAbortRotation'
-import { fieldTextReader } from '@jbrowse/core/util/fieldReader'
+import {
+  fieldTextReader,
+  mayReadSubfeatures,
+} from '@jbrowse/core/util/fieldReader'
 import { isDataCurrent } from '@jbrowse/core/util/isDataCurrent'
 import { runLazyAfterAttach } from '@jbrowse/core/util/lazyAfterAttach'
 import { measureText } from '@jbrowse/core/util/measureText'
@@ -56,7 +58,11 @@ import { heldColorSlots } from '@jbrowse/display-kit/heldColorSlots'
 import { editPlotMenuItems } from '@jbrowse/display-kit/plotMenu'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
 import { isAlive, isStateTreeNode, types } from '@jbrowse/mobx-state-tree'
-import { configJexlProblems, getFeatureName } from '@jbrowse/plugin-features'
+import {
+  configJexlProblems,
+  getFeatureName,
+  uncutFeatureId,
+} from '@jbrowse/plugin-features'
 import { containingLgv } from '@jbrowse/plugin-linear-genome-view'
 import {
   buildMarkLegend,
@@ -114,7 +120,6 @@ import {
 import {
   laneGenome,
   laneKeyIn,
-  lanesPlacedIn,
   readsCopies,
   touchesWindow,
 } from './copyLane.ts'
@@ -163,12 +168,14 @@ import {
 } from './laneNameViews.ts'
 import { lanePanelsForRegion } from './lanePanels.ts'
 import { isFlipPin, pinnedRowOf, withPin } from './lanePins.ts'
+import { laneRowProblemViews } from './laneRowProblems.ts'
 import {
   anchorRowViews,
   fetchLaneSelectionViews,
   filedGroupViews,
   laneDomainViews,
   laneFetchViews,
+  laneFieldActions,
   laneGroupListViews,
   laneGroupViews,
   laneIndelViews,
@@ -220,7 +227,6 @@ import {
   laneTreeOrderViews,
   laneTreeSidebarViews,
   laneTreeState,
-  laneTreeProblems,
 } from './laneTree.ts'
 import {
   anchorlessGroupsOf,
@@ -261,6 +267,7 @@ import {
   ribbonSides,
   outlineKey,
   ribbonFeatureId,
+  ribbonInkOnScreen,
   ribbonTooltip,
 } from './multiwayGeometry.ts'
 import {
@@ -276,16 +283,11 @@ import {
   ribbonPickState,
   screenMapOf,
 } from './multiwayRenderTypes.ts'
+import { openLaneGene } from './openLaneGene.ts'
 import { REPEAT_NOTICE, showsRepeatNotice } from './repeatNotice.ts'
 import { RIBBON_GREY } from './ribbonColorConfigSchema.ts'
 import { RIBBON_OPACITY } from './ribbonPaint.ts'
-import {
-  decideWithRowSpans,
-  laneRowsOf,
-  readRowSpans,
-  rowSpanProblems,
-  rowSpanViews,
-} from './rowSpans.ts'
+import { decideWithRowSpans, rowSpanViews } from './rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './sourceShape.ts'
 import {
   ticksUnelectedMatches,
@@ -299,7 +301,7 @@ import type { SyntenyInstanceData } from '../LinearSyntenyRPC/buildSyntenyGeomet
 import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById, LaneLinks } from './alignmentOps.ts'
 import type { MultiWaySyntenyDisplayConfigModel } from './configSchema.ts'
-import type { FiledPiece, LaneAssemblies, LaneRowsField } from './copyLane.ts'
+import type { FiledPiece, LaneAssemblies, LaneRowsSetting } from './copyLane.ts'
 import type { ColoredRecord, GeneColors } from './geneColor.ts'
 import type { LaneGene } from './geneGlyph.ts'
 import type { FrozenLanes, LaneDecision } from './laneDecision.ts'
@@ -394,6 +396,7 @@ export interface HoverTarget extends RibbonRef {
   label: string
   feature: Feature
   trackId: string
+  geneLane?: string
   loci?: LaneEnd[]
   /** a click places the lane here rather than opening the feature */
   pin?: LanePlacePin
@@ -791,7 +794,7 @@ export function stateModelFactory(
          * #action
          * writes `rows.field`: a lane per genome, or per copy of the window
          */
-        setLaneField(field: LaneRowsField) {
+        setLaneField(field: LaneRowsSetting) {
           setConf(self, ['rows', 'field'], field)
           persistTrackConfigNow(self)
         },
@@ -946,6 +949,15 @@ export function stateModelFactory(
         return blocks === undefined ? undefined : `${blocks}|${self.lodTier}`
       },
     }))
+    .views(self => ({
+      /** #getter */
+      get adapterCapabilities(): readonly string[] {
+        const type = self.adapterConfig.type
+        return typeof type === 'string'
+          ? getEnv(self).pluginManager.getAdapterType(type).adapterCapabilities
+          : []
+      },
+    }))
     .views(laneGroupViews)
     .views(filedGroupViews)
     .views(laneGroupListViews)
@@ -1056,6 +1068,19 @@ export function stateModelFactory(
           () => self.geneColorRecords,
         )
       },
+      /**
+       * #getter
+       * whether the gene color, UTR color or name may read a gene's
+       * transcripts and exons, which a lane otherwise leaves in the worker
+       */
+      get readsGeneParts(): boolean {
+        const encoding = self.geneColorEncoding
+        return [
+          typeof encoding === 'object' ? encoding.field : encoding,
+          self.geneColorSettings.utrColor,
+          self.geneTextField,
+        ].some(ref => typeof ref === 'string' && mayReadSubfeatures(ref))
+      },
     }))
     .views(self => {
       const { jexl } = getEnv(self).pluginManager
@@ -1097,27 +1122,27 @@ export function stateModelFactory(
           boxes = colorsFor(boxes, self.features)
           return boxes.colors
         },
-        /** #getter */
+        /**
+         * #getter
+         * a lane whose colors came to read transcripts it does not hold keeps
+         * the colors it had until those land
+         */
         get laneGeneColors(): ReadonlyMap<string, GeneColors> {
           lanes = new Map(
-            [...self.laneGenes.held].map(([lane, held]) => [
-              lane,
-              colorsFor(lanes.get(lane), held),
-            ]),
+            [...self.laneGenes.held].map(([lane, held]) => {
+              const prev = lanes.get(lane)
+              return [
+                lane,
+                prev && self.readsGeneParts && !held.withParts
+                  ? prev
+                  : colorsFor(prev, held),
+              ]
+            }),
           )
           return new Map([...lanes].map(([lane, { colors }]) => [lane, colors]))
         },
       }
     })
-    .views(self => ({
-      /** #getter */
-      get adapterCapabilities(): readonly string[] {
-        const type = self.adapterConfig.type
-        return typeof type === 'string'
-          ? getEnv(self).pluginManager.getAdapterType(type).adapterCapabilities
-          : []
-      },
-    }))
     .views(self => ({
       /** #getter */
       get adapterDeclaresLanes(): boolean {
@@ -1268,7 +1293,7 @@ export function stateModelFactory(
             : []),
           ...laneSequenceKey([{ holes: [[0, 0]] }], noun),
         ]
-        return self.showLegend && lanesPlacedIn(self.groups).size > 0
+        return self.showLegend && self.filedLanes.length > 0
           ? keyRowsOf(
               marks.flatMap(scale =>
                 scale.kind === 'categorical'
@@ -1298,7 +1323,7 @@ export function stateModelFactory(
        * offered unticked
        */
       get laneUniverse(): LaneChoice[] {
-        const placed = [...lanesPlacedIn(self.groups)]
+        const placed = self.filedLanes
         const genomes = new Set(
           placed.map(lane => self.laneKey(laneGenome(lane))),
         )
@@ -1331,93 +1356,47 @@ export function stateModelFactory(
           : universe
       },
     }))
+    .views(self => ({
+      /**
+       * #method
+       * a lane's contig as its loaded assembly holds it, null where the
+       * loaded assembly has no such contig, undefined until it loads or
+       * where the session does not hold it
+       */
+      loadedContigOf(
+        lane: string,
+        refName: string,
+      ): { start: number; end: number } | null | undefined {
+        if (!self.holdsAssembly(lane)) {
+          return undefined
+        }
+        const assembly = getSession(self).assemblyManager.get(laneGenome(lane))
+        const regions = assembly?.regions
+        if (!assembly || !regions) {
+          return undefined
+        }
+        const index = assembly.refNameToIndex?.get(
+          assembly.getCanonicalRefName2(refName),
+        )
+        return index === undefined ? null : (regions[index] ?? null)
+      },
+    }))
+    .views(laneRowProblemViews)
     .views(self => {
       const superConfigProblemsOf = self.configProblemsOf
-      const genomeKey = (lane: string) => self.laneKey(laneGenome(lane))
       return {
         /**
          * #method
          * the schema's rules, a gene color or name whose `jexl:` does not
-         * compile, then each `rows.spans` value that cannot draw
-         * as written (`rowSpanProblems`): one that does not read, a `[rev]`
-         * on the anchor, a lane name no assembly or lane of the track
-         * answers to, and once the lane's assembly is loaded, a contig it
-         * lacks or a span past its contig's end
+         * compile, then each `rows` setting that cannot draw as written
+         * (`rowProblemsOf`)
          */
         configProblemsOf(conf: AnyConfigurationModel): string[] {
-          const anchor = self.laneKey(self.anchorAssemblyName)
           return [
             ...superConfigProblemsOf(conf),
             ...configJexlProblems(conf, getEnv(self).pluginManager.jexl),
-            ...laneTreeProblems(
-              readConfObject(laneRowsOf(conf), ['tree', 'newick']),
-            ),
-            ...rowSpanProblems(readRowSpans(conf), {
-              isAnchor: lane => self.laneKey(lane) === anchor,
-              laneKnown: lane => {
-                const key = genomeKey(lane)
-                return (
-                  self.holdsAssembly(lane) ||
-                  [
-                    ...self.trackAssemblyNames,
-                    ...self.declaredLanes.map(declared => declared.name),
-                  ].some(name => genomeKey(name) === key) ||
-                  self.groups.some(group =>
-                    [...group.mates.keys()].some(
-                      name => genomeKey(name) === key,
-                    ),
-                  )
-                )
-              },
-              contigOf: (lane, refName) => this.loadedContigOf(lane, refName),
-            }),
+            ...self.rowProblemsOf(conf),
           ]
-        },
-        /**
-         * #method
-         * a lane's contig as its loaded assembly holds it, null where the
-         * loaded assembly has no such contig, undefined until it loads or
-         * where the session does not hold it
-         */
-        loadedContigOf(
-          lane: string,
-          refName: string,
-        ): { start: number; end: number } | null | undefined {
-          if (!self.holdsAssembly(lane)) {
-            return undefined
-          }
-          const assembly = getSession(self).assemblyManager.get(
-            laneGenome(lane),
-          )
-          const regions = assembly?.regions
-          if (!assembly || !regions) {
-            return undefined
-          }
-          const index = assembly.refNameToIndex?.get(
-            assembly.getCanonicalRefName2(refName),
-          )
-          return index === undefined ? null : (regions[index] ?? null)
-        },
-        /**
-         * #getter
-         * where the anchor's `rows.spans` stretch is on no displayed region,
-         * which leaves every spanned row undrawn
-         */
-        get liveNotices(): string[] {
-          const span = self.anchorSpan
-          const shown =
-            !span ||
-            self.lgv.displayedRegions.some(
-              r =>
-                r.refName === span.refName &&
-                r.start < span.end &&
-                r.end > span.start,
-            )
-          return shown
-            ? []
-            : [
-                `rows.spans: the anchor's span on ${span.refName} is in no displayed region, so the spanned rows draw nothing here`,
-              ]
         },
       }
     })
@@ -1477,6 +1456,7 @@ export function stateModelFactory(
       },
     }))
     .actions(laneOrderHoldActions)
+    .actions(laneFieldActions)
     .actions(laneSelectionActions)
     .actions(laneColorActions)
     .actions(laneColorDialogActions)
@@ -2142,6 +2122,7 @@ export function stateModelFactory(
           windows: self.laneWindows,
           adapters: self.laneGeneAdapters,
           tracks: self.laneGeneTrackEntries,
+          withParts: self.readsGeneParts,
         })
       },
       /**
@@ -2564,7 +2545,7 @@ export function stateModelFactory(
           isDataCurrent(self.loadedFetchKey, self.currentFetchKey) &&
           !self.error &&
           self.laneChoice.length === 0 &&
-          lanesPlacedIn(self.groups).size === 0
+          self.filedLanes.length === 0
           ? {
               y:
                 anchor.glyphTop +
@@ -2676,6 +2657,7 @@ export function stateModelFactory(
       get ribbonGeometry() {
         return buildRibbonGeometry({
           stack: self.laneStack,
+          anchorRecords: self.features,
           anchorOps: self.featureOps,
           laneLinks: self.pairLinks,
           ribbonColor: self.ribbonColor,
@@ -2687,6 +2669,13 @@ export function stateModelFactory(
           drawCurves: self.interpolate === 'bump',
           rowsVsAnchor: self.rowsVsAnchor,
         })
+      },
+      /**
+       * #getter
+       * the ribbon colors the settled window shows, which the key lists
+       */
+      get ribbonInk() {
+        return ribbonInkOnScreen(this.ribbonGeometry.cells, self.canvasWidthPx)
       },
     }))
     .views(self => ({
@@ -3169,7 +3158,7 @@ export function stateModelFactory(
               against: self.againstAnchor,
               repeats: self.features.some(isArrayRecord),
               graphNodes: self.adapterPairsOnAnchor,
-              mismatch: self.ribbonGeometry.mismatches
+              mismatch: self.ribbonInk.mismatches
                 ? mismatchCss(self.ribbonColorField)
                 : undefined,
             },
@@ -3177,7 +3166,7 @@ export function stateModelFactory(
         ]
         const drawn = drawnRibbonScales(
           [...scales, ...this.laneSequenceScales],
-          self.ribbonGeometry.colors,
+          self.ribbonInk.colors,
         ).filter(scale => !colorScaleIsEmpty(scale))
         const geneColor = self.geneColorSettings.color
         const ribbonColor = colorSnapshotOf(
@@ -3330,7 +3319,10 @@ export function stateModelFactory(
           ].flatMap(({ key, id }) => {
             const cell = self.laneGlyphCells.get(key)
             return id !== undefined && cell?.kind === 'glyphs'
-              ? cell.data.hits.filter(hit => hit.feature.id() === id)
+              ? cell.data.hits.filter(
+                  hit =>
+                    uncutFeatureId(hit.feature.id()) === uncutFeatureId(id),
+                )
               : []
           })
         })
@@ -3702,6 +3694,17 @@ export function stateModelFactory(
           ? unelectedLanesOf(self.laneStack, self.geneLabelPx)
           : []
       },
+      /**
+       * #getter
+       * the unelected lanes whose ticks the scrolled window shows
+       */
+      get shownUnelectedLanes() {
+        const { scrollTop, height } = self
+        return this.unelectedLanes.filter(
+          ({ top, markPx }) =>
+            top + markPx > scrollTop && top < scrollTop + height,
+        )
+      },
     }))
     .views(self => ({
       /**
@@ -3711,7 +3714,7 @@ export function stateModelFactory(
       unelectedHitAt(x: number, y: number): HoverTarget | undefined {
         const oy = y + self.scrollTop
         const anchor = self.laneStack.lanes.find(lane => lane.isAnchor)
-        for (const lane of self.unelectedLanes) {
+        for (const lane of self.shownUnelectedLanes) {
           const hit = unelectedMatchAt(
             lane,
             unelectedStrip(lane, self.canvasWidthPx, self.viewMap),
@@ -3829,17 +3832,17 @@ export function stateModelFactory(
                 ? glyphHitAt(cell.data.hits, px, oy)
                 : undefined
             if (hit) {
+              const { assemblyName } = lanes[row]!
+              const isGene = key === glyphsKey(row)
               return {
                 label: hit.label,
                 feature: hit.feature,
-                trackId:
-                  key === glyphsKey(row)
-                    ? self.laneSelectionTrackId(lanes[row]!.assemblyName)
-                    : self.parentTrack.configuration.trackId,
+                trackId: isGene
+                  ? self.laneSelectionTrackId(assemblyName)
+                  : self.parentTrack.configuration.trackId,
+                geneLane: isGene ? assemblyName : undefined,
                 groupKey: hit.groupKey,
-                loci: [
-                  { ...hit.locus, assemblyName: lanes[row]!.assemblyName },
-                ],
+                loci: [{ ...hit.locus, assemblyName }],
               }
             }
           }
@@ -3940,8 +3943,6 @@ export function stateModelFactory(
           [...self.releasedLanes].filter(lane => lane !== assemblyName),
         )
       },
-    }))
-    .actions(self => ({
       /** #action */
       selectFeature(feature: Feature, sourceTrackId?: string) {
         openFeatureWidget(self, feature.toJSON(), {
@@ -3954,6 +3955,31 @@ export function stateModelFactory(
               self.laneKey(self.anchorAssemblyName),
           ),
         })
+      },
+    }))
+    .actions(self => ({
+      /**
+       * #action
+       * opens a target's details, a lane gene's with every transcript it has
+       */
+      selectTarget({ feature, trackId, geneLane }: HoverTarget) {
+        const adapterConfig =
+          geneLane === undefined
+            ? undefined
+            : self.laneGeneAdapters.get(geneLane)
+        if (geneLane === undefined || adapterConfig === undefined) {
+          self.detailsRotation.cancel()
+          self.selectFeature(feature, trackId)
+        } else {
+          void openLaneGene(
+            self,
+            self.detailsRotation,
+            { feature, assemblyName: laneGenome(geneLane), adapterConfig },
+            gene => {
+              self.selectFeature(gene, trackId)
+            },
+          )
+        }
       },
       /** #action */
       openInNewView(lane: string, loc: string) {
@@ -4046,7 +4072,7 @@ export function stateModelFactory(
                   label: 'Open feature details',
                   icon: MenuOpenIcon,
                   onClick: () => {
-                    self.selectFeature(target.feature, target.trackId)
+                    self.selectTarget(target)
                   },
                 },
                 ...(target.loci ?? []).flatMap(locus => {
@@ -4115,6 +4141,7 @@ export function stateModelFactory(
       selectHovered() {
         const { hoverTarget, laneTrackHover } = self
         const pin = hoverTarget?.pin
+        self.detailsRotation.cancel()
         if (laneTrackHover?.request) {
           selectEncodedFeature(self, self.detailsRotation, {
             ...laneTrackHover.request,
@@ -4129,7 +4156,7 @@ export function stateModelFactory(
             linkId: hoverTarget.linkId,
           }
           if (hoverTarget) {
-            self.selectFeature(hoverTarget.feature, hoverTarget.trackId)
+            self.selectTarget(hoverTarget)
           }
         }
       },

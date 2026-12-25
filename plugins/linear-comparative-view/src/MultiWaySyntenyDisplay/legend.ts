@@ -1,5 +1,6 @@
 import { summarizePast } from '@jbrowse/core/ui/colorScale'
 import { legendDistinguishesColors } from '@jbrowse/core/ui/legendSpec'
+import { assembleLocString } from '@jbrowse/core/util'
 import { cssColorToABGR } from '@jbrowse/core/util/colorBits'
 import { isCssColor } from '@jbrowse/core/util/cssColorParse'
 import { isJexl } from '@jbrowse/core/util/jexlStrings'
@@ -26,7 +27,7 @@ import {
 } from '@jbrowse/synteny-core'
 
 import type { Span } from './layoutMultiWay.ts'
-import type { GlyphHit } from './multiwayRenderTypes.ts'
+import type { GlyphHit, LaneLocus } from './multiwayRenderTypes.ts'
 import type {
   CategoricalEntry,
   CategoricalScale,
@@ -42,7 +43,10 @@ import type { ValueRamp } from '@jbrowse/display-kit/valueRamp'
 import type { AttributeRange, SyntenyColorPaint } from '@jbrowse/synteny-core'
 
 /** what a gene key reads of a drawn gene */
-export type KeyedGene = Pick<GlyphHit, 'x1' | 'x2' | 'feature' | 'fill'>
+export type KeyedGene = Pick<
+  GlyphHit,
+  'x1' | 'x2' | 'lane' | 'feature' | 'fill'
+> & { locus: Omit<LaneLocus, 'name'> }
 
 function onScreen(hits: readonly KeyedGene[], [from, to]: Span) {
   return hits.filter(
@@ -51,34 +55,46 @@ function onScreen(hits: readonly KeyedGene[], [from, to]: Span) {
 }
 
 /**
- * One row per distinct fill, named by its leftmost feature. `span` is in the
- * hits' own px.
+ * One row per distinct fill, named by its leftmost feature. A name drawn in
+ * two fills adds its lane, and one drawn in both on that lane its locus too.
+ * `span` is in the hits' own px.
  */
 export function laneColorKey(
   hits: readonly KeyedGene[],
   span: Span,
 ): CategoricalEntry[] {
-  const colors = new Set<string>()
-  const labels = new Set<string>()
-  const items: CategoricalEntry[] = []
-  const drawn = onScreen(hits, span).sort(
-    (a, b) => Math.min(a.x1, a.x2) - Math.min(b.x1, b.x2),
-  )
-  for (const { feature, fill } of drawn) {
-    const name = getFeatureName(feature)
-    const color = fill?.css
-    if (
-      name !== undefined &&
-      color !== undefined &&
-      !labels.has(name) &&
-      !colors.has(color)
-    ) {
-      labels.add(name)
-      colors.add(color)
-      items.push({ value: name, label: name, color })
+  const drawn = onScreen(hits, span)
+    .sort((a, b) => Math.min(a.x1, a.x2) - Math.min(b.x1, b.x2))
+    .flatMap(({ feature, locus, lane, fill }) => {
+      const name = getFeatureName(feature)
+      return name === undefined || fill === undefined
+        ? []
+        : [
+            {
+              locus,
+              lane,
+              color: fill.css,
+              name,
+              labels: [name, `${name} (${lane})`],
+            },
+          ]
+    })
+  const colorsOf = new Map<string, Set<string>>()
+  for (const { color, labels } of drawn) {
+    for (const label of labels) {
+      colorsOf.set(label, (colorsOf.get(label) ?? new Set()).add(color))
     }
   }
-  return items
+  const rows = new Map<string, CategoricalEntry>()
+  for (const { locus, lane, color, name, labels } of drawn) {
+    if (!rows.has(color)) {
+      const label =
+        labels.find(l => colorsOf.get(l)!.size === 1) ??
+        `${name} (${lane} ${assembleLocString(locus)})`
+      rows.set(color, { value: label, label, color })
+    }
+  }
+  return [...rows.values()]
 }
 
 /**
@@ -435,11 +451,14 @@ export function keyRowsOf(labels: readonly string[], width: number) {
   ).rows
 }
 
-// entries listed by what they key, not by a ribbon's fill: an array record's
-// copies and a mismatch tile, each listed only where one is drawn
+// entries that key what a ribbon draws, not a value of its field: an array
+// record's copies and a mismatch tile
 const KEYED_APART = new Set(['repeat', 'mismatch'])
 
-/** the ribbon section listing only the fills `drawn` holds, alpha left out */
+/**
+ * the ribbon section listing only the fills `drawn` holds, alpha left out, and
+ * the mismatch tile's, which its scale holds only where one is drawn
+ */
 export function drawnRibbonScales(
   scales: readonly ColorScale[],
   drawn: ReadonlySet<number>,
@@ -454,7 +473,7 @@ export function drawnRibbonScales(
 function drawnRibbonScale(scale: CategoricalScale, drawn: ReadonlySet<number>) {
   const entries = scale.entries.filter(
     entry =>
-      KEYED_APART.has(entry.value) ||
+      entry.value === 'mismatch' ||
       (entry.color !== undefined &&
         drawn.has(cssColorToABGR(entry.color) & 0xffffff)),
   )

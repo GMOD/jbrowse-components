@@ -1,6 +1,8 @@
 import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { mergeDomain, moveSectionTo } from '@jbrowse/display-kit/groupByMenu'
 
+import { laneFieldNaming, laneGenome } from './copyLane.ts'
+
 import type { Lane } from './laneStack.ts'
 
 export const DRAG_SLOP_PX = 3
@@ -47,7 +49,10 @@ export function laneOrderAfterDrop(
 /**
  * The `rows.sort` a drop writes: the moved order, the anchor named only where
  * it stacks below a lane. A name an earlier sort had for it goes, or a lane not
- * drawn could land above it and read as another anchor's sort
+ * drawn could land above it and read as another anchor's sort. A name written
+ * under another `rows.field` gives way to the lanes its genome moved as, or it
+ * would place them ahead of the drop, and a genome's own entry follows them,
+ * for its copies in another window.
  */
 export function sortAfterDrop(
   domain: readonly string[],
@@ -56,10 +61,38 @@ export function sortAfterDrop(
   keyOf: (name: string) => string,
 ) {
   const anchorKey = keyOf(anchor)
-  return mergeDomain(
-    domain.filter(name => keyOf(name) !== anchorKey),
+  const genomeKey = (name: string) => keyOf(laneGenome(name))
+  const lanesOf = Map.groupBy(
+    moved.filter(name => name !== anchor),
+    genomeKey,
+  )
+  const respelled = domain
+    .filter(name => keyOf(name) !== anchorKey)
+    .flatMap(name => {
+      const field = laneFieldNaming(name)
+      const lanes = lanesOf.get(genomeKey(name)) ?? []
+      return lanes.length === 0 ||
+        lanes.some(lane => laneFieldNaming(lane) === field)
+        ? [name]
+        : lanes
+    })
+  const merged = mergeDomain(
+    [...new Set(respelled)],
     moved[0] === anchor ? moved.slice(1) : moved,
   )
+  for (const genome of domain) {
+    if (
+      laneFieldNaming(genome) === 'assembly' &&
+      keyOf(genome) !== anchorKey &&
+      !merged.some(name => keyOf(name) === keyOf(genome))
+    ) {
+      const last = merged.findLastIndex(
+        lane => genomeKey(lane) === keyOf(genome),
+      )
+      merged.splice(last + 1, 0, genome)
+    }
+  }
+  return merged
 }
 
 export function pastDragSlop(startY: number, y: number) {

@@ -74,9 +74,11 @@ export const laneRowsConfigSchema = ConfigurationSchema(
      * with the first base its piece places when it first draws,
      * `{HG00097.1}CM094061.1[21912395]`, keeps that name while a pan or zoom
      * moves its ends, and answers to its genome's name as a copy lane does.
-     * A `kept` piece no lane holds stands for its contig's pieces. `auto` draws piece lanes where
-     * the source's header declares haplotype lanes, copy lanes where the
-     * track's `assemblyNames` name at most one genome besides the anchor, and
+     * A `kept` piece no lane holds stands for its contig's pieces. `auto` draws
+     * genome lanes where `spans` names a mate by its genome; else piece lanes
+     * where the source's header declares haplotype lanes, copy lanes where the
+     * track's `assemblyNames` name at most one genome besides the anchor, or,
+     * where they name the anchor alone, the lanes its source declares do, and
      * genome lanes across more.
      */
     field: {
@@ -84,7 +86,7 @@ export const laneRowsConfigSchema = ConfigurationSchema(
       model: types.enumeration('LaneRowsField', [...LANE_ROWS_SETTINGS]),
       defaultValue: 'auto',
       description:
-        "what one lane is: 'assembly', a lane per genome, 'refName', a lane per contig holding a copy of the window, named '{<assembly>}<refName>' and answering to its genome's name, or 'piece', a lane per stretch of a contig the window places, named '{<assembly>}<refName>[<first base>]'; 'auto' draws 'piece' where the source's header declares haplotype lanes, 'refName' where the track names at most one genome besides the anchor, else 'assembly'",
+        "what one lane is: 'assembly', a lane per genome, 'refName', a lane per contig holding a copy of the window, named '{<assembly>}<refName>' and answering to its genome's name, or 'piece', a lane per stretch of a contig the window places, named '{<assembly>}<refName>[<first base>]'; 'auto' draws 'assembly' where spans names a mate by its genome, else 'piece' where the source's header declares haplotype lanes, 'refName' where the track, or its source where the track lists the anchor alone, names at most one genome besides the anchor, else 'assembly'",
     },
     /**
      * #slot sort

@@ -403,7 +403,7 @@ describe('the baseline', () => {
           }
         },
         rpc: async (name, args) => {
-          if (name === 'CoreGetFeatures') {
+          if (name === 'MultiWayGetLaneGenes') {
             rpcCalls.push(args)
           }
           return []

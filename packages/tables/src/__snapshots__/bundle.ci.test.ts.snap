@@ -940,6 +940,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "assembly": "array",
       "bpPerPx": "array",
       "chrom": "array",
+      "color": "array",
       "flipped": "array",
       "label": "array",
       "lane": "array",
@@ -993,6 +994,7 @@ exports[`each call answers the tables and columns a host reads by name 1`] = `
       "x2": "array",
     },
     "tickInterval": "number",
+    "warnings": "array",
   },
   "synteny": {
     "alignments": {

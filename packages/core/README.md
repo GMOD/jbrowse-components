@@ -1483,7 +1483,7 @@ function fetchAdapterRecord(
 The record with `featureId` as its display's adapter holds it over `region`,
 every field included, picked in the worker; `undefined` when the adapter holds
 no record with that id there. Only the locus crosses to the worker, not whatever
-else a loaded region carries.
+else a loaded region carries. `adapterConfig` reads another track's file.
 
 ```ts
 import { fetchAdapterRecordById } from '@jbrowse/core/util'
@@ -1492,7 +1492,7 @@ function fetchAdapterRecordById(
   self: AdapterRecordHost,
   featureId: string,
   args: RegionLike,
-  opts?: RpcHandles,
+  opts?: RpcHandles & { adapterConfig?: Record<string, unknown> },
 ): Promise<SimpleFeature | undefined>
 ```
 
@@ -2577,6 +2577,20 @@ function mayNameOtherEnd(mate: unknown, alts: unknown): boolean
 ```
 
 [Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/svAlt.ts)
+
+### mayReadSubfeatures
+
+Whether what a ref reads may depend on a feature's child features: it names
+`subfeatures`, computes a key, or hands a function the whole feature. False
+promises that the feature's own fields and its ancestors' answer it.
+
+```ts
+import { mayReadSubfeatures } from '@jbrowse/core/util/fieldReader'
+
+function mayReadSubfeatures(ref: string): boolean
+```
+
+[Source code](https://github.com/GMOD/jbrowse-components/blob/main/packages/core/src/util/fieldReader.ts)
 
 ### mergeConfSettings
 

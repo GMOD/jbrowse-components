@@ -270,6 +270,7 @@ function multiwayParity(
           flipped: l.frame?.flipped ?? false,
           bpPerPx: rounded(l.bpPerPx),
           alsoOn: l.frame?.alsoOn.join(',') ?? '',
+          color: display.laneColor(l.assemblyName) ?? null,
           yTop: l.glyphTop,
           yBottom: l.glyphTop + stack.glyphHeight,
         })),
@@ -425,6 +426,7 @@ function multiwayParity(
           bpPerPx:
             typeof l.bpPerPx === 'number' ? rounded(l.bpPerPx) : l.bpPerPx,
           alsoOn: l.alsoOn,
+          color: l.color,
           yTop: l.yTop,
           yBottom: l.yBottom,
         })),
@@ -812,6 +814,14 @@ describe("a lane per copy, the copies' contigs spelled by alias", () => {
       config: {
         display: {
           rows: { field: 'refName', labels: { '{peach}1': 'peach one' } },
+        },
+      },
+    },
+    {
+      name: 'a rows.colors key in alias spelling',
+      config: {
+        display: {
+          rows: { field: 'refName', colors: { '{peach}1': 'red' } },
         },
       },
     },

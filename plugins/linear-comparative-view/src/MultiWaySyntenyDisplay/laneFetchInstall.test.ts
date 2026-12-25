@@ -180,7 +180,7 @@ test('an anchor-only gene run landing after the mate lanes are placed leaves the
         await records
         return orthologs
       }
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         await new Promise<void>(resolve => {
           ;(asked.includes(`"${MATE}"`) ? mateGenes : anchorGenes).push(resolve)
         })
@@ -246,7 +246,7 @@ function stalledRibbonsDisplay(withGenes = ['volvox', MATE, INS]) {
         }
         return records
       }
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         ;(asked.includes('"volvox"') ? anchorGenes : mateGenes).push(asked)
       }
       return []
@@ -361,7 +361,7 @@ test('the mate gene run sits out while the anchor lane alone refetches its genes
   const { display } = createDisplayWithSession({
     trackAssemblyNames: ['volvox', MATE],
     rpc: async name => {
-      if (name === 'CoreGetFeatures' && stallGenes) {
+      if (name === 'MultiWayGetLaneGenes' && stallGenes) {
         await new Promise<void>(resolve => {
           anchorGenes.push(resolve)
         })
@@ -380,6 +380,43 @@ test('the mate gene run sits out while the anchor lane alone refetches its genes
   for (const resolve of anchorGenes) {
     resolve()
   }
+})
+
+test('a pan away and straight back keeps the genes held, and asks for them once', async () => {
+  const release: (() => void)[] = []
+  let asked = 0
+  let stallGenes = false
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', MATE],
+    rpc: async name => {
+      if (name === 'MultiWayGetLaneGenes') {
+        asked += 1
+        if (stallGenes) {
+          await new Promise<void>(resolve => {
+            release.push(resolve)
+          })
+        }
+      }
+      return name === 'MultiWayGetFeatures' ? orthologs : []
+    },
+  })
+  await until(() => display.laneGenes.held.has('volvox'))
+  await pastDebounce()
+  const held = display.laneGenes.held.get('volvox')
+  const { bpPerPx, offsetPx } = display.lgv
+  stallGenes = true
+  display.lgv.setNewView(bpPerPx / 2, offsetPx)
+  await until(() => release.length > 0)
+  const issued = asked
+  display.lgv.setNewView(bpPerPx, offsetPx)
+  await until(() => display.laneGenesFetchSpecs[0]?.key === held!.key)
+  await pastDebounce()
+  for (const resolve of release) {
+    resolve()
+  }
+  await pastDebounce()
+  expect(display.laneGenes.held.get('volvox')).toBe(held)
+  expect(asked).toBe(issued)
 })
 
 test('a mate lane scrolled off with its genes kept wakes no gene run', async () => {

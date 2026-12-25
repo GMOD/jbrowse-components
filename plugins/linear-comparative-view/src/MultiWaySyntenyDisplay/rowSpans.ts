@@ -32,10 +32,12 @@ export interface RowSpan {
  */
 export function parseRowSpan(locString: string): RowSpan | string {
   try {
-    // the last colon splits the refName from the coordinates
+    const written = locString.replaceAll(/\s/g, '')
+    // the last colon splits the refName from the coordinates, so a name holding
+    // one is a refName where another follows it
     const { refName, start, end, reversed } = parseLocString(
-      locString,
-      refName => !refName.includes(':'),
+      written,
+      name => !name.includes(':') || written.includes(`${name}:`),
     )
     return start === undefined || end === undefined || end <= start
       ? `"${locString}" needs a start and an end, as in chr1:1,001-2,000`
@@ -113,6 +115,7 @@ interface DisplayedRegion {
   refName: string
   start: number
   end: number
+  reversed?: boolean
 }
 
 /**
@@ -121,18 +124,22 @@ interface DisplayedRegion {
  * of the first region holding part of the span, `moved` the bp the rows
  * shift by so they still line up with the anchor's drawn bases; with no
  * anchor span, the first displayed region's start. Undefined where no
- * region holds any of the anchor span.
+ * region holds any of the anchor span. A flipped view lists its regions last
+ * first, and answers as it does unflipped.
  */
 export function rowSpanPivot(
   regions: readonly DisplayedRegion[],
   anchor: { refName: string; start: number; end: number } | undefined,
 ) {
+  const inOrder = regions.every(r => r.reversed)
+    ? regions.toReversed()
+    : regions
   if (!anchor) {
-    const first = regions[0]
+    const first = inOrder[0]
     return first && { refName: first.refName, coord: first.start, moved: 0 }
   }
   const { refName, start, end } = anchor
-  const onContig = regions.filter(r => r.refName === refName)
+  const onContig = inOrder.filter(r => r.refName === refName)
   if (onContig.some(r => r.start <= start && start < r.end)) {
     return { refName, coord: start, moved: 0 }
   }

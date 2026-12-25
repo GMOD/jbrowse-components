@@ -41,6 +41,8 @@ export interface GlyphHit {
   x2: number
   y1: number
   y2: number
+  /** the label of the lane it draws on */
+  lane: string
   feature: Feature
   groupKey?: string
   label: string

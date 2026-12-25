@@ -1,3 +1,4 @@
+import { adapterConfigCacheKey } from '@jbrowse/core/data_adapters/dataAdapterCache'
 import { withHitIndex } from '@jbrowse/core/util/markEncoding'
 import { sameItems } from '@jbrowse/core/util/sameStrings'
 import { toTrackConfigEntry } from '@jbrowse/core/util/tracks'
@@ -125,10 +126,13 @@ export function laneTrackSourcesOf({
       }
     }
     if (template) {
-      const source = `adapter:${JSON.stringify(template)}`
       for (const lane of lanes) {
         if (!out.has(lane)) {
-          out.set(lane, { source, adapterConfig: template, template: true })
+          out.set(lane, {
+            source: 'fromSequence',
+            adapterConfig: template,
+            template: true,
+          })
         }
       }
     }
@@ -180,10 +184,11 @@ export function laneTrackReadsOf({
       const bpPerPx = laneTrackBpPerPx(window.bpPerPx)
       const requests = layerRequestsOf(marks, channels, bpPerPx)
       const signature = JSON.stringify(requests)
+      const adapterKey = adapterConfigCacheKey(from.adapterConfig)
       regions.forEach((region, i) => {
         specs.push({
           lane: laneTrackSpecLane(assemblyName, layer, i),
-          key: `${from.source}@${regionKey(region)}@${bpPerPx}@${signature}`,
+          key: `${from.source}|${adapterKey}@${regionKey(region)}@${bpPerPx}@${signature}`,
           assemblyName,
           layer,
           adapterConfig: from.adapterConfig,

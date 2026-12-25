@@ -1,4 +1,3 @@
-import SerializableFilterChain from '@jbrowse/core/pluggableElementTypes/renderers/util/serializableFilterChain'
 import { isRegionRefused } from '@jbrowse/core/rpc/byteBudget'
 import { dedupe, getEnv, getSession } from '@jbrowse/core/util'
 import { fanOutStatus } from '@jbrowse/core/util/fetchContext'
@@ -19,7 +18,6 @@ import { action, autorun, observable, reaction, untracked } from 'mobx'
 
 import { getMate } from '../syntenyMate.ts'
 import { lanePairKey } from './alignmentOps.ts'
-import { laneGeneFeatures } from './geneGlyph.ts'
 import {
   inFlightAnswers,
   keptUnderLaneSpecs,
@@ -535,27 +533,20 @@ function installLaneGenesFetch(
     owns,
     retained: () => keptUnderLaneSpecs(self.laneGenesWindowSpecs),
     fetchOne: async (spec, ctx) => {
-      const features = await ctx.callRpc('CoreGetFeatures', {
+      const genes = await ctx.callRpc('MultiWayGetLaneGenes', {
         adapterConfig: spec.adapterConfig,
+        filter: spec.filter,
+        settings: spec.settings,
+        withParts: spec.withParts,
         regions: await laneRegions(
           getSession(self),
           spec.assemblyName,
           spec.regions,
         ),
       })
-      const admitted = new SerializableFilterChain({
-        filters: spec.filter,
-        jexl: getEnv(self).pluginManager.jexl,
-      })
-      return {
-        key: spec.key,
-        genes: laneGeneFeatures(
-          features.filter(f => admitted.passes(f)),
-          spec.settings,
-        ),
-      }
+      return { key: spec.key, genes, withParts: spec.withParts }
     },
-    empty: spec => ({ key: spec.key, genes: [] }),
+    empty: spec => ({ key: spec.key, genes: [], withParts: spec.withParts }),
     commit: (byLane, _specs, anchor) => {
       self.setLaneGenes(
         byLane,

@@ -14,6 +14,7 @@ import { laneTrackSpecLane } from './laneTracks.ts'
 import { laneHeaderMenuItems } from './menus.ts'
 import { ANCHOR_RULE_KEY, buildAnchorRule } from './multiwayGeometry.ts'
 import { PX_ORIGIN } from './multiwayRenderTypes.ts'
+import { parseRowSpan, rowSpanPivot } from './rowSpans.ts'
 import { createDisplayWithSession, heldSpecs } from './testEnv.ts'
 
 import type { MultiWaySyntenyDisplayModel } from './model.ts'
@@ -90,7 +91,7 @@ async function spannedDisplay({
   sort?: string[]
 } & Pick<
   NonNullable<Parameters<typeof createDisplayWithSession>[0]>,
-  'syntenyAdapter' | 'assemblyAliases'
+  'syntenyAdapter' | 'assemblyAliases' | 'laneField'
 > = {}) {
   const { display } = createDisplayWithSession({
     trackAssemblyNames,
@@ -827,4 +828,86 @@ test('no stripe runs past a row with a span, where lanes without one alternate',
   // the paper alone, then the paper and the second lane's stripe
   expect(rects(await spannedDisplay())).toBe(1)
   expect(rects(await spannedDisplay({ spans: {} }))).toBe(2)
+})
+
+test('under auto, a span naming the one mate genome of a track draws that genome as one row, its records on it', async () => {
+  const display = await spannedDisplay({
+    laneField: 'auto',
+    trackAssemblyNames: [A, B],
+    spans: { [A]: SPANS[A], [B]: SPANS[B] },
+    sort: [],
+  })
+  expect(display.laneOrder).toEqual([A, B])
+  expect(laneOf(display, B).placements.size).toBe(2)
+  expect(laneOf(display, B).frame).toMatchObject({ refName: 'ctgB' })
+})
+
+test('under auto, a span naming a copy lane leaves the copies as lanes', async () => {
+  const copy = `{${B}}ctgB`
+  const display = await spannedDisplay({
+    laneField: 'auto',
+    trackAssemblyNames: [A, B],
+    spans: { [A]: SPANS[A], [copy]: SPANS[B] },
+    sort: [],
+  })
+  expect(display.laneOrder).toEqual([A, copy])
+  expect(laneOf(display, copy).placements.size).toBe(2)
+})
+
+test('a span draws its row on a source declaring lanes, though the track lists others', async () => {
+  const graph = {
+    syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+    spans: { [A]: SPANS[A], [C]: SPANS[C] },
+    sort: [],
+  }
+  const display = await spannedDisplay({
+    ...graph,
+    trackAssemblyNames: [A, B],
+  })
+  expect(display.rowAssemblies).toEqual([B, C])
+  expect(laneOf(display, C).frame).toMatchObject({ refName: 'ctgC' })
+  expect(display.fetchLaneSelection).toEqual([B, C])
+  display.setSelectedLanes([B])
+  expect(display.rowAssemblies).toEqual([B])
+
+  const reference = await spannedDisplay({ ...graph, trackAssemblyNames: [A] })
+  expect(reference.rowAssemblies).toEqual([B, C])
+  expect(reference.fetchLaneSelection).toBeUndefined()
+})
+
+test.each([
+  ['chr1:1-100', 'chr1'],
+  ['1:1-101', '1'],
+  ['HLA-A*01:01:01:01:1-100', 'HLA-A*01:01:01:01'],
+  ['HG002#1#chr6:28000000-34000000:1-100', 'HG002#1#chr6:28000000-34000000'],
+])('a span %s reads its contig up to the last colon', (span, refName) => {
+  expect(parseRowSpan(span)).toMatchObject({ refName, start: 0 })
+  expect(parseRowSpan(`${span} [rev]`)).toMatchObject({
+    refName,
+    start: 0,
+    reversed: true,
+  })
+})
+
+test.each(['chr1', 'chr1:', 'chr1:100-1', ''])(
+  'a span %s with no stretch on its contig does not read',
+  span => {
+    expect(typeof parseRowSpan(span)).toBe('string')
+  },
+)
+
+test('flipping a view of two regions keeps the anchor base the spanned rows line up on', () => {
+  const regions = [
+    { refName: 'ctgA', start: 1000, end: 2000 },
+    { refName: 'ctgA', start: 5000, end: 9000 },
+  ]
+  const flipped = regions.map(r => ({ ...r, reversed: true })).reverse()
+  // no anchor span, one starting in a region, and one covering both
+  for (const anchor of [
+    undefined,
+    { refName: 'ctgA', start: 6000, end: 7000 },
+    { refName: 'ctgA', start: 0, end: 9000 },
+  ]) {
+    expect(rowSpanPivot(flipped, anchor)).toEqual(rowSpanPivot(regions, anchor))
+  }
 })

@@ -1,5 +1,5 @@
 import PluginManager from '@jbrowse/core/PluginManager'
-import { ConfigurationSchema, setConf } from '@jbrowse/core/configuration'
+import { ConfigurationSchema } from '@jbrowse/core/configuration'
 import { BaseAdapter } from '@jbrowse/core/data_adapters/BaseAdapter'
 import AdapterType from '@jbrowse/core/pluggableElementTypes/AdapterType'
 import DisplayType from '@jbrowse/core/pluggableElementTypes/DisplayType'
@@ -13,12 +13,13 @@ import {
   displayTestSessionModel,
   testAssembly,
 } from '@jbrowse/display-test-utils'
-import { types } from '@jbrowse/mobx-state-tree'
+import { getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { linearGenomeViewStateModelFactory as LinearGenomeViewModelFactory } from '@jbrowse/plugin-linear-genome-view'
 import { observable, when } from 'mobx'
 
 import { NO_OPS } from './alignmentOps.ts'
 import { configSchemaFactory } from './configSchema.ts'
+import { laneGenesOf, laneGenesWireOf } from './laneGenesWire.ts'
 import { stateModelFactory } from './model.ts'
 
 import type { LaneRowsSetting } from './copyLane.ts'
@@ -30,7 +31,9 @@ import type {
   Alias,
   BaseRefNameAliasAdapter,
 } from '@jbrowse/core/data_adapters/BaseAdapter'
-import type { AnimationMode } from '@jbrowse/core/util'
+import type { RpcArgs } from '@jbrowse/core/rpc/RpcRegistry'
+import type { AnimationMode, Feature } from '@jbrowse/core/util'
+import type { JexlInstance } from '@jbrowse/core/util/jexlStrings'
 import type { TestAssembly } from '@jbrowse/display-test-utils'
 
 export function heldSpecs(
@@ -65,6 +68,17 @@ export interface GeneTrackSpec {
   frozen?: boolean
 }
 
+function laneGenesFrom(
+  rows: Feature[],
+  args: RpcArgs<'MultiWayGetLaneGenes'>,
+  jexl: JexlInstance,
+) {
+  return laneGenesOf(
+    structuredClone(laneGenesWireOf(rows, args, jexl)),
+    args.settings,
+  )
+}
+
 export type RpcCall = (
   functionName: string,
   args: Record<string, unknown>,
@@ -84,7 +98,7 @@ export function createDisplayWithSession({
   laneField = 'assembly',
 }: {
   copies?: number
-  /** `rows.field`; genome lanes unless a test asks, as most read one genome's lane */
+  /** the track's configured `rows.field`; genome lanes unless a test asks, as most read one genome's lane */
   laneField?: LaneRowsSetting
   syntenyAdapter?: Record<string, unknown>
   trackAssemblyNames?: string[]
@@ -267,9 +281,17 @@ export function createDisplayWithSession({
       trackId: 'multiway_track',
       assemblyNames: trackAssemblyNames,
       adapter: syntenyAdapter,
+      displays: [
+        {
+          type: 'MultiWaySyntenyDisplay',
+          displayId: 'multiway_track-MultiWaySyntenyDisplay',
+          rows: { field: laneField },
+        },
+      ],
     },
     { pluginManager },
   )
+  const configured = getSnapshot(syntenyTrack)
   const geneTrackConf = ({ frozen, ...spec }: GeneTrackSpec) => {
     const entry = {
       type: 'FeatureTrack',
@@ -297,7 +319,13 @@ export function createDisplayWithSession({
           rpc(functionName, args).then(answer =>
             functionName === 'MultiWayGetFeatures' && Array.isArray(answer)
               ? { features: answer, ops: NO_OPS }
-              : answer,
+              : functionName === 'MultiWayGetLaneGenes'
+                ? laneGenesFrom(
+                    answer as Feature[],
+                    args as RpcArgs<'MultiWayGetLaneGenes'>,
+                    pluginManager.jexl,
+                  )
+                : answer,
           ),
       },
       assemblyManager: {
@@ -321,6 +349,8 @@ export function createDisplayWithSession({
       },
       getTrackById: (id: string) =>
         id === 'multiway_track' ? syntenyTrack : undefined,
+      baseTrackConfig: (id: string) =>
+        id === 'multiway_track' ? configured : undefined,
     }),
     types
       .model({})
@@ -366,11 +396,6 @@ export function createDisplayWithSession({
   const displays = view.tracks.map(
     track => track.displays[0]! as MultiWaySyntenyDisplayModel,
   )
-  if (laneField !== 'auto') {
-    for (const display of displays) {
-      setConf(display, ['rows', 'field'], laneField)
-    }
-  }
   return { display: displays[0]!, displays, session }
 }
 

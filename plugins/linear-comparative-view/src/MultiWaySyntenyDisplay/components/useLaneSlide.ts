@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { normalizeWheelDelta } from '@jbrowse/core/util/wheelZoom'
 import { isAlive } from '@jbrowse/mobx-state-tree'
@@ -21,6 +21,8 @@ export function useLaneSlide(
   model: LaneSlideModel,
   panel: HTMLDivElement | null,
 ) {
+  const settleWheelRef = useRef<() => void>(undefined)
+  const pressedRef = useRef(false)
   useEffect(() => {
     if (!panel) {
       return
@@ -28,11 +30,13 @@ export function useLaneSlide(
     let lane: string | undefined
     let timer: ReturnType<typeof setTimeout> | undefined
     const settle = () => {
+      clearTimeout(timer)
       if (lane !== undefined) {
         model.endLaneDrag(lane)
         lane = undefined
       }
     }
+    settleWheelRef.current = settle
     const onWheel = (event: WheelEvent) => {
       const dx = normalizeWheelDelta(event.deltaX, event.deltaMode)
       const dy = normalizeWheelDelta(event.deltaY, event.deltaMode)
@@ -44,16 +48,17 @@ export function useLaneSlide(
         model.slidableLaneAt(event.clientY - panel.getBoundingClientRect().top)
       if (hit !== undefined) {
         event.preventDefault()
-        lane = hit
-        model.setLaneDragPx(hit, (model.laneDragPx.get(hit) ?? 0) - dx)
-        clearTimeout(timer)
-        timer = setTimeout(settle, WHEEL_SETTLE_MS)
+        if (!pressedRef.current) {
+          lane = hit
+          model.setLaneDragPx(hit, (model.laneDragPx.get(hit) ?? 0) - dx)
+          clearTimeout(timer)
+          timer = setTimeout(settle, WHEEL_SETTLE_MS)
+        }
       }
     }
     panel.addEventListener('wheel', onWheel, { passive: false })
     return () => {
       panel.removeEventListener('wheel', onWheel)
-      clearTimeout(timer)
       settle()
     }
   }, [model, panel])
@@ -72,6 +77,8 @@ export function useLaneSlide(
       return
     }
     event.stopPropagation()
+    settleWheelRef.current?.()
+    pressedRef.current = true
     const { pointerId } = event
     const startX = event.clientX
     let frame: number | undefined
@@ -92,6 +99,7 @@ export function useLaneSlide(
       if (e.pointerId !== pointerId) {
         return
       }
+      pressedRef.current = false
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)

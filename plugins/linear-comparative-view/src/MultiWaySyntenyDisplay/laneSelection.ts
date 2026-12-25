@@ -36,22 +36,25 @@ export interface LaneSelectionModel {
   setSelectedLanes: (names: readonly string[] | undefined) => void
 }
 
-export function laneResetLabel(
-  model: Pick<
-    LaneSelectionModel,
-    'configuredLanes' | 'laneUniverse' | 'defaultLaneCount'
-  >,
-) {
-  const configured = model.configuredLanes.length
+type LaneDefaultModel = Pick<
+  LaneSelectionModel,
+  'configuredLanes' | 'laneUniverse' | 'defaultLaneCount'
+>
+
+export function laneResetLabel({
+  configuredLanes,
+  laneUniverse,
+  defaultLaneCount,
+}: LaneDefaultModel) {
   const all =
-    configured ||
-    model.laneUniverse.filter(lane => lane.placed !== false && !lane.underFloor)
+    configuredLanes.length ||
+    laneUniverse.filter(lane => lane.placed !== false && !lane.underFloor)
       .length
-  const drawn = model.defaultLaneCount(all)
+  const drawn = defaultLaneCount(all)
   return drawn < all
     ? `Show the first ${drawn} of ${all} lanes`
-    : configured
-      ? `Show the track's lanes (${configured})`
+    : configuredLanes.length
+      ? `Show the track's lanes (${all})`
       : `Show every lane (${all})`
 }
 

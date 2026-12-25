@@ -23,32 +23,57 @@ export function readsCopies(field: LaneRowsField) {
   return field !== 'assembly'
 }
 
-/** `rows.field` as written, `auto` choosing by the track's genomes */
+/** `rows.field` as written, `auto` choosing by the genomes on offer */
 export const LANE_ROWS_SETTINGS = ['auto', ...LANE_ROWS_FIELDS] as const
 export type LaneRowsSetting = (typeof LANE_ROWS_SETTINGS)[number]
 
+export interface LaneFieldSource {
+  genomes: readonly string[]
+  anchor: string
+  keyOf: KeyOf
+  haplotypeLanes?: boolean
+  headerPending?: boolean
+  spanned?: readonly string[]
+}
+
 /**
- * What one lane is under `setting`. `auto` draws a lane per piece where the
- * source's header declares haplotype lanes, since a haplotype's further
- * pieces are its own sequence over the window; else a lane per copy where the
- * track's genomes name at most one besides the anchor: every gutter already
- * reads against the anchor, and the copies are what the track is opened to
- * see. Across more genomes, or a track naming none, a lane per genome.
+ * What one lane is under `setting`. `auto` draws a lane per genome where
+ * `rows.spans` names a mate by its genome, since that row draws one stretch of
+ * it, and until the header of a source declaring its lanes says how many there
+ * are. Else it draws a lane per piece where the header declares haplotype
+ * lanes, since a haplotype's further pieces are its own sequence over the
+ * window; else a lane per copy where `genomes` name at most one besides the
+ * anchor: every gutter already reads against the anchor,
+ * and the copies are what the track is opened to see. Across more genomes, or
+ * where neither names any, a lane per genome.
  */
 export function laneFieldOf(
   setting: LaneRowsSetting,
-  trackGenomes: readonly string[],
-  isAnchor: (assemblyName: string) => boolean,
-  haplotypeLanes = false,
+  {
+    genomes,
+    anchor,
+    keyOf,
+    haplotypeLanes = false,
+    headerPending = false,
+    spanned = [],
+  }: LaneFieldSource,
 ): LaneRowsField {
-  return setting === 'auto'
-    ? haplotypeLanes
+  if (setting !== 'auto') {
+    return setting
+  }
+  const anchorKey = keyOf(anchor)
+  const mates = new Set(genomes.map(keyOf))
+  mates.delete(anchorKey)
+  const spansGenome = spanned.some(
+    lane => !isCopyLane(lane) && keyOf(lane) !== anchorKey,
+  )
+  return headerPending || spansGenome
+    ? 'assembly'
+    : haplotypeLanes
       ? 'piece'
-      : trackGenomes.length > 0 &&
-          trackGenomes.filter(name => !isAnchor(name)).length <= 1
+      : genomes.length > 0 && mates.size <= 1
         ? 'refName'
         : 'assembly'
-    : setting
 }
 
 /**
@@ -123,6 +148,16 @@ export function laneGenome(lane: string) {
 
 export function isCopyLane(lane: string) {
   return laneOf(lane).refName !== undefined
+}
+
+/** the `rows.field` whose lanes are named as `lane` is */
+export function laneFieldNaming(lane: string): LaneRowsField {
+  const { refName, piece } = laneOf(lane)
+  return piece !== undefined
+    ? 'piece'
+    : refName !== undefined
+      ? 'refName'
+      : 'assembly'
 }
 
 export interface LaneAssemblies {

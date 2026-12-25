@@ -1,6 +1,6 @@
 ---
 status: Accepted
-summary: "MultiWaySyntenyDisplay `rows.field: 'refName'` draws a lane per contig holding a copy of the anchor window, read against the anchor alone; `auto`, the default, picks it where the track names at most one other genome. Synteny-view ribbon columns were declined"
+summary: "MultiWaySyntenyDisplay `rows.field: 'refName'` draws a lane per contig holding a copy of the anchor window, read against the anchor alone; `auto`, the default, picks it where the track and its source name at most one other genome. Synteny-view ribbon columns were declined"
 ---
 
 # ADR-278: A copy of the window draws as its own lane
@@ -53,7 +53,11 @@ breaks "a gutter draws only what its source states"
   "grape chr9", its genome's label and its contig.
 - **One ordering rule** (`sortedLanes`): `rows.sort` entries place lanes in
   the order written; a genome entry places only its copies no other entry
-  names, so a sort naming the genome still lets a copy be dragged. A genome
+  names, so a sort naming the genome still lets a copy be dragged. A drag
+  respells the entries another `rows.field` wrote for the genomes it moves
+  (`sortAfterDrop`), so a genome's copies lose their order to one, and keeps
+  the genome's own entry after them, for the copies another window places. A
+  genome
   in `kept` keeps each of its copies unless `kept` names one of them.
 - **A contig under a tenth of its genome's heaviest contig's evidence in the
   viewport draws no lane** (`COPY_SHARE`) unless `rows.kept` names it. The `alsoOn` share, a
@@ -87,13 +91,18 @@ breaks "a gutter draws only what its source states"
   at 1A draws 1B and 1D. Genome lanes still drop every mate on the anchor's
   assembly. A repeat hit elsewhere in the anchor's genome clears the floor
   only where its contig holds a tenth of the heaviest copy's evidence.
-- **`auto`, the default, draws copy lanes where the track names at most one
-  genome besides the anchor** (`laneFieldOf`). With one mate genome every gutter already pairs with the anchor and
+- **`auto`, the default, draws copy lanes where the track and the lanes its
+  source declares name at most one genome besides the anchor** (`laneFieldOf`).
+  With one mate genome every gutter already pairs with the anchor and
   the copies are what the reader opened the track to see; a track naming only
-  the anchor is a self-comparison, whose genome lanes draw nothing. Across
+  the anchor over a source declaring no lanes is a self-comparison, whose
+  genome lanes draw nothing. Across
   many genomes copy lanes multiply lanes and give up neighbour-to-neighbour
   alignment, so genome lanes stay, and a genome lane's `· also on` names its
-  other copies as a button that turns copy lanes on.
+  other copies as a button that turns copy lanes on. A graph track can name its
+  reference alone, so a source declaring lanes draws genome lanes until its
+  header lands. A `rows.spans` entry naming a mate by its genome also makes
+  `auto` draw genome lanes, since that row holds no copy lane's records.
 - **Unsorted copy lanes stack by genome**, each genome's copies together
   under its densest: densest-first alone put wheat 3B and 3A below durum and
   emmer, halfway down from wheat 3D.

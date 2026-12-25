@@ -271,7 +271,7 @@ test('a lane run landing after a re-anchor leaves the new anchor uncovered', asy
           ? [0, 1, 2, 3].map(i => pair(i, 'volvox_random', 'volvox'))
           : []
       }
-      if (name !== 'CoreGetFeatures') {
+      if (name !== 'MultiWayGetLaneGenes') {
         return []
       }
       const [region] = args.regions as { assemblyName: string }[]
@@ -332,7 +332,7 @@ test('a lane whose fetch rejects as aborted while current shows its failure', as
           }),
         ]
       }
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         throw new Error('Connection aborted')
       }
       return []
@@ -390,7 +390,7 @@ test("a lane drops the genes its gene track's filter drops", async () => {
               },
             }),
           ]
-        : name === 'CoreGetFeatures'
+        : name === 'MultiWayGetLaneGenes'
           ? [gene('GSTM1', 'protein_coding', 100), gene('lnc', 'lncRNA', 300)]
           : [],
   })
@@ -1118,6 +1118,82 @@ test('the ribbon key lists only the orientations a ribbon draws, and nothing whe
   expect(ribbonLabels()).toEqual(['Inverted vs lane above'])
 })
 
+test('the ribbon key gains a color drawn past the screen once a pan to it settles, and not before', async () => {
+  const [upper, lower] = ['volvox_random', 'volvox_ins'] as const
+  const { display } = createDisplayWithSession({
+    trackAssemblyNames: ['volvox', upper, lower],
+    geneTracks: [],
+  })
+  const { lgv } = display
+  lgv.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
+  ])
+  lgv.zoomTo(1)
+  lgv.scrollTo(10_000)
+  lgv.settleCoarseBlocks()
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  const record = (
+    uniqueId: string,
+    [from, to]: [string, string],
+    [start, end, strand]: [number, number, number],
+  ) => {
+    const refNameOf = (name: string) => (name === 'volvox' ? 'ctgA' : 'ctgB')
+    return new SimpleFeature({
+      uniqueId,
+      assemblyName: from,
+      refName: refNameOf(from),
+      start,
+      end,
+      strand,
+      mate: { assemblyName: to, refName: refNameOf(to), start, end },
+    })
+  }
+  display.setFeatures(
+    [upper, lower].map(lane =>
+      record(lane, ['volvox', lane], [10_100, 11_500, 1]),
+    ),
+  )
+  await when(() => display.laneLinksFetchSpecs.length > 0, { timeout: 5000 })
+  const [spec] = display.laneLinksFetchSpecs
+  display.setLaneLinks(
+    new Map([
+      [
+        spec!.lane,
+        {
+          key: spec!.key,
+          ops: NO_OPS,
+          links: [
+            record('same', [upper, lower], [10_100, 10_700, 1]),
+            record('inverted', [upper, lower], [11_200, 11_500, -1]),
+          ],
+        },
+      ],
+    ]),
+    display.laneLinksFetchSpecs,
+    display.anchorAssemblyName,
+  )
+  const labels = () =>
+    display.keyRowScales
+      .filter(scale => scale.id === 'ribbons')
+      .flatMap(scale =>
+        scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
+      )
+  const same = 'Same orientation as lane above'
+  const linkCount = () => {
+    const cell = display.ribbonGeometry.cells.get('ribbons:1')
+    return cell?.kind === 'ribbons' ? cell.data.instanceCount : 0
+  }
+  expect(linkCount()).toBe(2)
+  expect(labels()).toEqual([same])
+
+  lgv.horizontalScroll(600)
+  expect(labels()).toEqual([same])
+  lgv.settleCoarseBlocks()
+  await when(() => display.viewMap.offset === 0, { timeout: 5000 })
+  expect(linkCount()).toBe(2)
+  expect(labels()).toEqual([same, 'Inverted vs lane above'])
+})
+
 test('genes and ribbons painted by one field in the same colors key once, under the field', () => {
   const { display } = createDisplayWithSession({
     syntenyAdapter: {
@@ -1175,7 +1251,7 @@ test('genes and ribbons painted by one field in the same colors key once, under 
     }),
   ])
   display.setLaneFrames(new Map([['volvox_random', decisionOn('ctgB', 200)]]))
-  expect(display.ribbonGeometry.colors.size).toBeGreaterThan(0)
+  expect(display.ribbonInk.colors.size).toBeGreaterThan(0)
   expect(display.colorScales.map(s => s.id)).not.toContain('ribbons')
   const genes = display.colorScales.find(s => s.id === 'genes')
   expect(genes?.title).toBe('pangene')
@@ -1823,7 +1899,7 @@ test('two lanes whose gene tracks share an id select, ink and name their own gen
               },
             }),
           ]
-        : name === 'CoreGetFeatures'
+        : name === 'MultiWayGetLaneGenes'
           ? [geneOf(region!.assemblyName === 'volvox' ? 'A' : 'B')]
           : []
     },
@@ -1849,7 +1925,7 @@ test('two lanes whose gene tracks share an id select, ink and name their own gen
     ),
   )
   display.selectHovered()
-  expect(session.selectionTrackId).toBe('random_genes')
+  await until(() => session.selectionTrackId === 'random_genes')
   expect(display.selectedGlyphHits.map(hits => hits.length)).toEqual([0, 1])
   expect(display.selectionInk).toHaveLength(1)
 
@@ -2078,7 +2154,7 @@ test('one lane’s window change refetches that lane alone', async () => {
       { trackId: 'volvox_random_genes', assemblyNames: ['volvox_random'] },
     ],
     rpc: async (name, args) => {
-      if (name === 'CoreGetFeatures') {
+      if (name === 'MultiWayGetLaneGenes') {
         calls.push(args)
       }
       return []
@@ -2161,7 +2237,9 @@ test('a settle rebuilds the lane cells against the same fills', () => {
 
   // a lane's fills key on its gene commit, the boxes' on the ortholog commit
   display.setLaneGenes(
-    new Map([['volvox', { key: 'later', genes: [] }]]),
+    new Map([
+      ['volvox', { key: display.laneGenesFetchSpecs[0]!.key, genes: [] }],
+    ]),
     display.laneGenesFetchSpecs,
     display.anchorAssemblyName,
   )
@@ -3017,6 +3095,31 @@ test('rows.labels names a lane in place of its assembly, by any spelling', () =>
   ).toMatchObject({ volvox_random: 'Random strain', volvox_ins: unlabelled })
 })
 
+test('a pan over the records held works out no lane gap again', () => {
+  const { display } = createDisplayWithSession({ geneTracks: [] })
+  const view = display.lgv
+  view.setDisplayedRegions([
+    { refName: 'ctgA', start: 0, end: 50_000, assemblyName: 'volvox' },
+  ])
+  view.zoomTo(10)
+  view.scrollTo(0)
+  view.settleCoarseBlocks()
+  display.setFeatures([mateRecord('r1', 'volvox_random')])
+  const worked = new Set<unknown>()
+  const windows = new Set<number>()
+  const dispose = autorun(() => {
+    windows.add(display.lgv.settledDynamicBlocks[0]!.start)
+    worked.add(display.laneIndels)
+  })
+  for (const px of [100, 200]) {
+    view.scrollTo(px)
+    view.settleCoarseBlocks()
+  }
+  dispose()
+  expect(windows.size).toBe(3)
+  expect(worked.size).toBe(1)
+})
+
 describe('one lane per copy', () => {
   // each anchor gene pairs with one gene on each of two contigs of one genome
   const setup = () => {
@@ -3141,6 +3244,46 @@ describe('one lane per copy', () => {
     )
   })
 
+  test('auto draws genome lanes over a graph whose track names its reference alone, before its header lands and after', () => {
+    const { display } = createDisplayWithSession({
+      syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+      trackAssemblyNames: ['volvox'],
+      geneTracks: [],
+      laneField: 'auto',
+    })
+    const land = (lanes: string[]) => {
+      display.setAdapterHeader({
+        adapterConfig: display.adapterConfig,
+        value: { lanes: lanes.map(name => ({ name })) },
+      })
+    }
+    display.setFeatures(
+      ['h1', 'h2'].map((name, i) => mateRecord(`r${i}`, name)),
+    )
+    expect(display.rowAssemblies).toEqual(['h1', 'h2'])
+    land(['h1', 'h2'])
+    expect(display.rowAssemblies).toEqual(['h1', 'h2'])
+    expect(display.rowsVsAnchor).toBe(false)
+    expect(display.laneFetchKinds.lanePairs).toBe(true)
+    land(['volvox', 'h1'])
+    expect(display.laneField).toBe('refName')
+  })
+
+  test('auto draws the copies of the one mate a track lists, whatever its source declares and before it says', () => {
+    const { display } = createDisplayWithSession({
+      syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+      trackAssemblyNames: ['volvox', 'h1'],
+      geneTracks: [],
+      laneField: 'auto',
+    })
+    expect(display.laneField).toBe('refName')
+    display.setAdapterHeader({
+      adapterConfig: display.adapterConfig,
+      value: { lanes: ['h1', 'h2', 'h3'].map(name => ({ name })) },
+    })
+    expect(display.laneField).toBe('refName')
+  })
+
   test('a lane field the reader wrote wins over auto', () => {
     const { display } = createDisplayWithSession({
       trackAssemblyNames: ['volvox', 'volvox_random'],
@@ -3150,6 +3293,96 @@ describe('one lane per copy', () => {
     display.setLaneField('assembly')
     expect(display.laneField).toBe('assembly')
   })
+
+  describe('a sort written under one lane field', () => {
+    const stage = (tree?: string) => {
+      const { display } = createDisplayWithSession({
+        trackAssemblyNames: ['volvox', 'a', 'b'],
+        geneTracks: [],
+        laneField: 'refName',
+      })
+      setConf(display, ['rows', 'tree'], tree)
+      display.setFeatures(
+        pairsOn([
+          ['a', 'c1', 5],
+          ['a', 'c2', 4],
+          ['b', 'c1', 3],
+        ]),
+      )
+      return display
+    }
+    const move = (display: MultiWaySyntenyDisplayModel, lane: string) => {
+      const row = display.laneStack.lanes.find(l => l.assemblyName === lane)!
+      clickLabel(laneHeaderMenuItems(display, row), 'Move up')
+    }
+
+    test('copy lanes reordered leave the genome lanes free to move', () => {
+      const display = stage()
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{a}c2', '{a}c1', '{b}c1'])
+      display.setLaneField('assembly')
+      expect(display.laneOrder).toEqual(['volvox', 'a', 'b'])
+      move(display, 'b')
+      expect(display.laneOrder).toEqual(['volvox', 'b', 'a'])
+    })
+
+    test('a copy moved leaves the genomes a config sorts in their order where the next window places other copies', () => {
+      const display = stage()
+      setConf(display, ['rows', 'sort'], ['b', 'a'])
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{b}c1', '{a}c2', '{a}c1'])
+      display.setFeatures(
+        pairsOn([
+          ['a', 'c7', 5],
+          ['b', 'c7', 3],
+        ]),
+      )
+      expect(display.laneOrder).toEqual(['volvox', '{b}c7', '{a}c7'])
+    })
+
+    test('genome lanes reordered leave the copy lanes free to move, and the tree they still follow drawn', () => {
+      const display = stage('(volvox,(a,b));')
+      display.setLaneField('assembly')
+      move(display, 'b')
+      display.setLaneField('refName')
+      expect(display.laneOrder).toEqual(['volvox', '{b}c1', '{a}c1', '{a}c2'])
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{b}c1', '{a}c2', '{a}c1'])
+      expect(display.laneTreeHolds).toBe(true)
+      move(display, '{a}c2')
+      expect(display.laneOrder).toEqual(['volvox', '{a}c2', '{b}c1', '{a}c1'])
+    })
+  })
+
+  test.each([
+    ['auto', ['volvox', 'h1', 'h2'], true, 'piece'],
+    ['auto', ['volvox', 'h1', 'h2'], false, 'assembly'],
+    ['auto', ['volvox', 'h1'], false, 'assembly'],
+    ['piece', ['volvox', 'h1'], false, 'piece'],
+    ['refName', ['volvox', 'h1', 'h2'], false, 'assembly'],
+  ] as const)(
+    'turned on and off over a track set to %s naming %j, haplotype lanes %s, gives %s lanes',
+    (laneField, trackAssemblyNames, haplotypeLanes, off) => {
+      const { display } = createDisplayWithSession({
+        trackAssemblyNames: [...trackAssemblyNames],
+        geneTracks: [],
+        laneField,
+      })
+      display.setAdapterHeader({
+        adapterConfig: display.adapterConfig,
+        value: { haplotypeLanes },
+      })
+      const toggle = () => {
+        clickLabel(lanesMenuItem(display).subMenu, 'One lane per copy')
+      }
+      if (display.laneField !== 'refName') {
+        toggle()
+      }
+      expect(display.laneField).toBe('refName')
+      toggle()
+      expect(display.laneField).toBe(off)
+    },
+  )
 
   test("the tutorial's steps stack the older copy above the anchor and the ortholog below", () => {
     const { display } = createDisplayWithSession({
@@ -4211,6 +4444,15 @@ describe('a track of more lanes than fit, with no lanes kept', () => {
     expect(display.rowAssemblies).toEqual(mates)
   })
 
+  test('ticking every lane after choosing a few keeps them all', () => {
+    const { display } = stage()
+    display.setSelectedLanes(mates.slice(0, 3))
+    expect(display.lanesPastCapacity).toBe(0)
+    display.chooseLanes(display.laneUniverse.map(lane => lane.name))
+    expect(display.rowAssemblies).toEqual(mates)
+    expect(display.laneChoice).toEqual(mates)
+  })
+
   test('the reset returns to the lanes that fit', () => {
     const { display } = stage()
     expect(laneResetLabel(display)).toBe(
@@ -4253,6 +4495,50 @@ describe('a capped track of piece lanes', () => {
     expect(display.rowAssemblies).not.toContain(first)
   })
 })
+
+test.each([
+  ['at first', undefined],
+  ['after a choice of a few', 3],
+])(
+  'ticking every piece of the six haplotypes a track lists draws them all, %s',
+  (_when, few) => {
+    const haplotypes = Array.from({ length: 6 }, (_, i) => `hap${i}`)
+    const { display } = createDisplayWithSession({
+      syntenyAdapter: { type: 'GbzBaseSyntenyAdapter' },
+      trackAssemblyNames: ['volvox', ...haplotypes],
+      geneTracks: [],
+      laneField: 'piece',
+    })
+    display.setFeatures(
+      haplotypes.flatMap(hap =>
+        [0, 50_000, 90_000].map(
+          (start, i) =>
+            new SimpleFeature({
+              uniqueId: `${hap}-${start}`,
+              refName: 'ctgA',
+              start: 100 * i,
+              end: 100 * i + 90,
+              strand: 1,
+              mate: {
+                assemblyName: hap,
+                refName: 'c1',
+                start,
+                end: start + 90,
+              },
+            }),
+        ),
+      ),
+    )
+    const lanes = display.laneUniverse.map(lane => lane.name)
+    expect(lanes).toHaveLength(18)
+    expect(display.rowAssemblies.length).toBeLessThan(18)
+    if (few !== undefined) {
+      display.setSelectedLanes(lanes.slice(0, few))
+    }
+    display.chooseLanes(lanes)
+    expect(display.rowAssemblies).toHaveLength(18)
+  },
+)
 
 test.each(['assembly', 'refName', 'piece'] as const)(
   'Order lanes by structure names the drawn genomes of %s lanes, nearest the anchor first',

@@ -266,6 +266,26 @@ function coveredBp(
   return bp
 }
 
+function unsharedSpanClaims() {
+  const starts: number[] = []
+  const ends: number[] = []
+  return (spans: { start: number; end: number }[]) => {
+    const own = mergeIntervals(spans, 0).filter(s => s.end > s.start)
+    const free = own.every(({ start, end }) => {
+      const after = lowerBound(starts, end)
+      return after === 0 || ends[after - 1]! <= start
+    })
+    if (free) {
+      for (const { start, end } of own) {
+        const at = lowerBound(starts, start)
+        starts.splice(at, 0, start)
+        ends.splice(at, 0, end)
+      }
+    }
+    return free
+  }
+}
+
 /**
  * The runs bounding `runs[i]` as an inversion: the nearest of the other
  * strand on each side, of its refName, with its anchor span between their
@@ -385,22 +405,20 @@ function laneInversionsOf(sorted: readonly PlacedPiece[], parted: Parted) {
       }
     }
   }
-  const kept: typeof found = []
-  for (const inversion of found.toSorted(
-    (a, b) =>
-      b.change.anchorBp - a.change.anchorBp || a.change.at - b.change.at,
-  )) {
-    if (
-      !kept.some(
-        other =>
-          other.change.anchor.refName === inversion.change.anchor.refName &&
-          coveredBp(other.anchors, inversion.anchors) > 0,
+  const claims = new Map<string, ReturnType<typeof unsharedSpanClaims>>()
+  const kept = new Set(
+    found
+      .toSorted(
+        (a, b) =>
+          b.change.anchorBp - a.change.anchorBp || a.change.at - b.change.at,
       )
-    ) {
-      kept.push(inversion)
-    }
-  }
-  return found.filter(f => kept.includes(f)).map(f => f.change)
+      .filter(({ change, anchors }) => {
+        const claim = claims.get(change.anchor.refName) ?? unsharedSpanClaims()
+        claims.set(change.anchor.refName, claim)
+        return claim(anchors)
+      }),
+  )
+  return found.filter(f => kept.has(f)).map(f => f.change)
 }
 
 const NO_OPENINGS: readonly LaneOpening[] = []
@@ -623,6 +641,8 @@ function laneGapsOf(
       ? anchor.end <= held.end && anchor.end >= held.start
       : anchor.start >= held.start && anchor.start <= held.end)
   let reached = { refName: '', start: 0, end: 0 }
+  let entered = 0
+  let pending: PlacedPiece[] = []
   forEachLaneGap(drawn, (left, right, laneGap, anchorGap) => {
     const { anchor } = left
     reached = arrayPiece(left)
@@ -638,12 +658,15 @@ function laneGapsOf(
       orientation < 0
         ? [right.anchor.end, Math.max(right.anchor.end, reached.start)]
         : [Math.min(right.anchor.start, reached.end), right.anchor.start]
-    const inGap = turned.filter(
-      p =>
-        p.anchor.refName === left.anchor.refName &&
-        p.lane.end > left.lane.end &&
-        p.lane.start < right.lane.start,
-    )
+    while (
+      entered < turned.length &&
+      turned[entered]!.lane.start < right.lane.start
+    ) {
+      pending.push(turned[entered]!)
+      entered++
+    }
+    pending = pending.filter(p => p.lane.end > left.lane.end)
+    const inGap = pending.filter(p => p.anchor.refName === left.anchor.refName)
     const holdsTurned = inGap.some(
       p =>
         Math.min(p.lane.end, right.lane.start) >

@@ -9,6 +9,7 @@ import { SimpleFeature } from '@jbrowse/core/util'
 import { registerComparativeAdapters } from '@jbrowse/plugin-comparative-adapters/tables'
 
 import * as getFeatures from './MultiWaySyntenyDisplay/MultiWayGetFeatures.ts'
+import { getMate } from './syntenyMate.ts'
 import { multiwayTables } from './tables.ts'
 
 function engine(capabilities: string[]) {
@@ -245,28 +246,39 @@ test('a track of more lanes than its height fits exports every lane', async () =
   expect(new Set(tables.lanes.assembly)).toEqual(new Set(['Col-0', ...lanes]))
 })
 
-test('the exported ribbon key names the repeat color only for a track holding an array record', async () => {
-  const keyOf = async (array: boolean) => {
+test('the exported ribbon key names the repeat color only where a ribbon draws an array record', async () => {
+  const keyOf = async (arrayMate?: string) => {
     const real = getFeatures.executeMultiWayFeatures
     const spy = jest
       .spyOn(getFeatures, 'executeMultiWayFeatures')
       .mockImplementation(async args => {
         const features = await real(args)
-        return array && args.opts?.targetAssemblyName === undefined
+        const at = features.findIndex(
+          f => getMate(f)?.assemblyName === arrayMate,
+        )
+        return args.opts?.targetAssemblyName === undefined
           ? features.map((f, i) =>
-              i === 0 ? new SimpleFeature({ ...f.toJSON(), type: 'array' }) : f,
+              i === at
+                ? new SimpleFeature({ ...f.toJSON(), type: 'array' })
+                : f,
             )
           : features
       })
     try {
-      return (await multiwayTables(engine(['lanePairsOnAnchor']), SYRI)).legend
-        .label
+      const { legend } = await multiwayTables(engine(['lanePairsOnAnchor']), {
+        ...SYRI,
+        display: { rows: { sort: ['Kyo'] } },
+      })
+      return legend.label
     } finally {
       spy.mockRestore()
     }
   }
-  expect(await keyOf(true)).toContain('Repeat, copies not paired')
-  expect(await keyOf(false)).not.toContain('Repeat, copies not paired')
+  // Kyo is the lane under the anchor; no gutter draws the anchor's own records
+  // of a lane further down
+  expect(await keyOf('Kyo')).toContain('Repeat, copies not paired')
+  expect(await keyOf('Sha')).not.toContain('Repeat, copies not paired')
+  expect(await keyOf()).not.toContain('Repeat, copies not paired')
 })
 
 test('the exported ribbon key names a value only the records between two lower lanes have', async () => {
@@ -370,4 +382,130 @@ test('a header that reads lanes against the anchor only when asked exports each 
     header.mockRestore()
     fetches.mockRestore()
   }
+})
+
+// a mate genome holding two copies of the window, on m1 and m2
+function twoGenomes(
+  display: Parameters<typeof multiwayTables>[1]['display'] = {},
+  assemblyNames = ['mate', 'anchor'],
+) {
+  const paf = path.join(mkdtempSync(path.join(tmpdir(), 'two-')), 'two.paf')
+  writeFileSync(
+    paf,
+    [
+      'm1\t100000\t0\t20000\t+\tchr1\t1000000\t0\t20000\t20000\t20000\t60\tcg:Z:20000M',
+      'm2\t100000\t0\t12000\t+\tchr1\t1000000\t2000\t14000\t12000\t12000\t60\tcg:Z:12000M',
+      '',
+    ].join('\n'),
+  )
+  return {
+    adapterConfig: {
+      type: 'PAFAdapter',
+      assemblyNames,
+      pafLocation: {
+        uri: pathToFileURL(paf).href,
+        locationType: 'UriLocation',
+      },
+    },
+    anchor: {
+      assemblyName: 'anchor',
+      regions: [{ refName: 'chr1', start: 0, end: 20_000 }],
+      width: 800,
+    },
+    display,
+  }
+}
+
+test('a span naming the one mate genome exports that genome as one lane, its blocks on it', async () => {
+  const copies = await multiwayTables(engine([]), twoGenomes())
+  expect(copies.lanes.assembly).toEqual(['anchor', '{mate}m1', '{mate}m2'])
+  const spanned = await multiwayTables(
+    engine([]),
+    twoGenomes({ rows: { spans: { mate: 'm1:5,001-9,000' } } }),
+  )
+  expect(spanned.lanes.assembly).toEqual(['anchor', 'mate'])
+  expect(spanned.lanes.chrom).toEqual(['chr1', 'm1'])
+  expect(spanned.blocks.lane).toContain(1)
+})
+
+test('the one mate a track lists exports its copies, whatever other lanes its source declares', async () => {
+  const pluginManager = engine(['headerLanes'])
+  const Adapter = await pluginManager
+    .getAdapterType('PAFAdapter')
+    .getAdapterClass()
+  const header = jest
+    .spyOn(Adapter.prototype, 'getHeader')
+    .mockImplementation(async () => ({
+      lanes: [{ name: 'mate' }, { name: 'other' }],
+    }))
+  try {
+    const { lanes } = await multiwayTables(pluginManager, twoGenomes())
+    expect(lanes.assembly).toEqual(['anchor', '{mate}m1', '{mate}m2'])
+  } finally {
+    header.mockRestore()
+  }
+})
+
+test('the rows settings the display warns of come back as warnings, and so do lane tracks', async () => {
+  const warningsOf = async (
+    display: Parameters<typeof twoGenomes>[0],
+    names?: string[],
+  ) => (await multiwayTables(engine([]), twoGenomes(display, names))).warnings
+  expect(await warningsOf({})).toEqual([])
+  expect(
+    await warningsOf({
+      rows: {
+        tree: '((mate,anchor',
+        spans: { mate: 'junk', maate: 'm1:1-100' },
+      },
+    }),
+  ).toEqual([
+    expect.stringContaining('rows.tree does not read as newick'),
+    'rows.spans.mate: "junk" needs a start and an end, as in chr1:1,001-2,000',
+    'rows.spans.maate: no assembly, and no lane of this track, is named maate',
+  ])
+  expect(
+    await warningsOf({ rows: { spans: { anchor: 'chr9:1-100' } } }),
+  ).toEqual([
+    "rows.spans: the anchor's span on chr9 is in no displayed region, so the spanned rows draw nothing here",
+  ])
+  const laneTracks: object = { laneTracks: [{ name: 'GC' }] }
+  expect(await warningsOf(laneTracks)).toEqual([
+    expect.stringMatching(/^laneTracks: /),
+  ])
+})
+
+test('a span names a genome of the file its config does not list, though no alignment here places it', async () => {
+  const { warnings, lanes } = await multiwayTables(
+    engine(['lanePairsOnAnchor']),
+    {
+      ...SYRI,
+      anchor: {
+        ...SYRI.anchor,
+        regions: [{ refName: 'Chr1', start: 1, end: 2 }],
+      },
+      display: { rows: { spans: { Ler: 'Chr1:1-100' } } },
+    },
+  )
+  expect(lanes.assembly).toContain('Ler')
+  expect(warnings).toEqual([])
+})
+
+test('a misspelled span is named over a source declaring its lanes too', async () => {
+  const { warnings } = await multiwayTables(
+    engine(['headerLanes']),
+    twoGenomes({ rows: { spans: { maate: 'm1:1-100' } } }),
+  )
+  expect(warnings).toEqual([
+    'rows.spans.maate: no assembly, and no lane of this track, is named maate',
+  ])
+})
+
+test("each lane's color comes back, its own or its genome's", async () => {
+  const { lanes } = await multiwayTables(
+    engine([]),
+    twoGenomes({ rows: { colors: { mate: 'red', '{mate}m2': 'blue' } } }),
+  )
+  expect(lanes.assembly).toEqual(['anchor', '{mate}m1', '{mate}m2'])
+  expect(lanes.color).toEqual([null, 'red', 'blue'])
 })

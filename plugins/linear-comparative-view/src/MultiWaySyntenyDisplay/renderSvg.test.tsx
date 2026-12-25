@@ -575,3 +575,38 @@ test('the export draws rows.tree left of the lanes, a tip per lane, and none wit
   expect(display.svgSidebarWidth()).toBe(display.treeAreaWidth)
   expect(await exported()).toMatch(treeClip)
 })
+
+test("the export says that a lane's genes failed to load, on that lane's header alone", async () => {
+  const display = createDisplay()
+  await when(() => display.anchorRecordsLoaded, { timeout: 5000 })
+  await when(() => display.svgReady, { timeout: 5000 })
+  const failures = async () => {
+    const { container, unmount } = render(
+      <svg>{await display.renderSvg()}</svg>,
+    )
+    const texts = [...container.querySelectorAll('text')]
+    const drawn = texts
+      .filter(text => text.textContent === 'Failed to load')
+      .map(drawnY)
+    const header = texts.find(text => text.textContent.startsWith('volvox  '))!
+    const headerY = drawnY(header)
+    unmount()
+    return { drawn: new Set(drawn), headerY }
+  }
+  expect((await failures()).drawn.size).toBe(0)
+
+  const specs = display.laneGenesFetchSpecs
+  display.setLaneGenes(
+    new Map(
+      specs.map(({ lane, key }) => [
+        lane,
+        { key, genes: [], error: new Error('503') },
+      ]),
+    ),
+    specs,
+    display.anchorAssemblyName,
+  )
+  expect([...display.laneFetchErrors.keys()]).toEqual(['volvox'])
+  const { drawn, headerY } = await failures()
+  expect([...drawn]).toEqual([headerY])
+})

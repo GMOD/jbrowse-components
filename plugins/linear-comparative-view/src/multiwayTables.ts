@@ -73,6 +73,7 @@ import {
   laneNameKeyViews,
   laneNameViews,
 } from './MultiWaySyntenyDisplay/laneNameViews.ts'
+import { laneRowProblemViews } from './MultiWaySyntenyDisplay/laneRowProblems.ts'
 import {
   anchorRowViews,
   fetchLaneSelectionViews,
@@ -127,11 +128,13 @@ import {
   drawnGenesOf,
   drawsSequenceBar,
   mismatchCss,
+  ribbonInkOnScreen,
 } from './MultiWaySyntenyDisplay/multiwayGeometry.ts'
 import { MULTIWAY_FADE_THIN } from './MultiWaySyntenyDisplay/multiwayRenderTypes.ts'
 import { RIBBON_OPACITY } from './MultiWaySyntenyDisplay/ribbonPaint.ts'
 import {
   decideWithRowSpans,
+  readRowSpans,
   rowSpanViews,
 } from './MultiWaySyntenyDisplay/rowSpans.ts'
 import { headerDeclaresHaplotypeLanes } from './MultiWaySyntenyDisplay/sourceShape.ts'
@@ -206,9 +209,10 @@ export interface MultiWayTablesArgs {
    * `ribbons.mark.interpolate`, `ribbons.filter`, `encoding.color`, the lanes'
    * genes', `rows` (`field`, a lane
    * per genome, with `'refName'` per copy of the window, or `'auto'`, per
-   * copy where the adapter names at most one genome besides the anchor, `sort`, the lanes
+   * copy where the adapter and its header name at most one genome besides the
+   * anchor and `spans` names none, `sort`, the lanes
    * that stack first, `tree`, a newick the lanes stack down, `order`, whether the rest follow as the adapter's
-   * `assemblyNames` lists them, where it has any, or by structure, `kept`, the lanes drawn, `spans`, the stretch a lane draws by name, and `labels`, a label for a
+   * `assemblyNames` lists them, where it has any, or by structure, `kept`, the lanes drawn, `spans`, the stretch a lane draws by name, and `labels` and `colors`, a label and a color for a
    * lane by name), `labels.name.show`,
    * `labels.lanes.placement` and `height`, the stack's px.
    */
@@ -227,6 +231,7 @@ export interface MultiWayTablesArgs {
       kept?: string[]
       spans?: Record<string, string>
       labels?: Record<string, string>
+      colors?: Record<string, string>
     }
     labels?: {
       name?: { show?: boolean; field?: string }
@@ -266,20 +271,19 @@ const KIND_NAMES: Record<number, string> = {
 }
 
 /**
- * Refuses a `rows.kept` lane the file holds no sequence for, naming the lanes
- * it has here, as the adapter refuses an anchor assembly it lacks. A lane
- * compares by its key, and a copy or piece lane needs its genome to hold its
- * contig, since a piece is named afresh by each fetch.
+ * The `names` the file holds no sequence for. A lane compares by its key, and
+ * a copy or piece lane needs its genome to hold its contig, since a piece is
+ * named afresh by each fetch.
  */
-async function refuseUnknownLanes(
-  kept: readonly string[],
+async function lanesNotInFile(
+  names: readonly string[],
   known: readonly string[],
   dataAdapter: AnyDataAdapter,
   keyOf: (lane: string) => string,
 ) {
   const has = new Set(known.map(keyOf))
   const unknown: string[] = []
-  for (const name of kept.filter(name => !has.has(keyOf(name)))) {
+  for (const name of names.filter(name => !has.has(keyOf(name)))) {
     const { assemblyName, refName } = laneOf(name)
     const contigs =
       dataAdapter instanceof BaseFeatureDataAdapter
@@ -296,11 +300,7 @@ async function refuseUnknownLanes(
       unknown.push(name)
     }
   }
-  if (unknown.length > 0) {
-    throw new Error(
-      `rows.kept names ${unknown.join(', ')}, which this file has no lane for; its lanes here are ${known.join(', ')}`,
-    )
-  }
+  return unknown
 }
 
 const displayConfigSchema = configSchemaFactory()
@@ -446,6 +446,13 @@ const MultiWayTablesHost = types
     get laneCapacity() {
       return Number.POSITIVE_INFINITY
     },
+    loadedContigOf(lane: string, refName: string) {
+      const assembly = self.frame.laneAssemblyOf(laneGenome(lane))
+      const name = assembly?.canonical(refName)
+      return (
+        assembly && (assembly.regions.find(r => r.refName === name) ?? null)
+      )
+    },
   }))
   .views(self => ({
     get features() {
@@ -484,6 +491,7 @@ const MultiWayTablesHost = types
   .views(againstAnchorViews)
   .views(unalignedLaneViews)
   .views(laneRowAssemblyViews)
+  .views(laneRowProblemViews)
   .views(laneShownViews)
   .views(anchorRowViews)
   .views(laneOrderViews)
@@ -548,6 +556,7 @@ function laneTables(
   width: number,
   regionOn: RegionOn,
   hasGenes: (lane: Lane) => boolean,
+  laneColors: readonly (string | undefined)[],
 ) {
   const lane = {
     lane: [] as number[],
@@ -558,6 +567,7 @@ function laneTables(
     flipped: [] as boolean[],
     bpPerPx: [] as number[],
     alsoOn: [] as string[],
+    color: [] as (string | null)[],
     yTop: [] as number[],
     yBottom: [] as number[],
   }
@@ -619,6 +629,7 @@ function laneTables(
     lane.flipped.push(frame?.flipped ?? false)
     lane.bpPerPx.push(l.bpPerPx)
     lane.alsoOn.push(frame?.alsoOn.join(',') ?? '')
+    lane.color.push(laneColors[i] ?? null)
     lane.yTop.push(l.glyphTop)
     lane.yBottom.push(l.glyphTop + glyphHeight)
     if (l.isAnchor && l.span) {
@@ -821,7 +832,18 @@ function geneTables(
       )
       const fill = colors.fill(d.gene, d.cluster)
       const row = genes.lane.length
-      hitsByRow[i]!.push({ x1: left, x2: right, feature, fill })
+      hitsByRow[i]!.push({
+        x1: left,
+        x2: right,
+        lane: lane.label,
+        feature,
+        locus: {
+          refName: feature.get('refName'),
+          start: feature.get('start'),
+          end: feature.get('end'),
+        },
+        fill,
+      })
       genes.lane.push(i)
       genes.region.push(regionOn(lane, left, right))
       genes.name.push(
@@ -901,7 +923,8 @@ function alignmentRows(
  * A multi-genome synteny track as the multi-way display stacks it under a
  * linear genome view, as tables: `lanes`, the anchor first and then each
  * mate lane in the order a fresh load stacks it, with the contig, zoom and orientation
- * it picked; `segments`, the stretches of each lane's sequence across the
+ * it picked and the `color` of its label's bar, null for none; `segments`,
+ * the stretches of each lane's sequence across the
  * view, cut where a lane opens a hole for a deletion or has a gap in its
  * assembly, and stopped at the
  * ends of its contig where the lane's assembly is given, each with the px it
@@ -914,8 +937,10 @@ function alignmentRows(
  * each gutter draws in paint order, a trapezoid from a span on its upper
  * lane to a span on its lower one, with its color and the alpha it
  * composites at; `alignments`, the records the ribbons draw; `legend`, the
- * key, and `legendAlpha`, the alpha the display draws its chips at; and
- * `config`, the display's config with its defaults filled. With `laneGenes`,
+ * key, and `legendAlpha`, the alpha the display draws its chips at;
+ * `config`, the display's config with its defaults filled; and `warnings`, the
+ * `rows` settings that cannot draw as written, as the display's notices name
+ * them, and the settings no table holds. With `laneGenes`,
  * `genes` has each gene drawn on each lane, with the px it spans, its
  * sub-row and its color, `geneParts` the boxes and introns of each, by its
  * row in `genes`, `geneLegend` and `geneRamps` the key of their colors where
@@ -1062,7 +1087,6 @@ export async function multiwayTables(
     rowsVsAnchor,
     fetches,
     kept,
-    configured,
     rows,
     anchorRow,
     laneOrder,
@@ -1079,7 +1103,6 @@ export async function multiwayTables(
     rowsVsAnchor: host.rowsVsAnchor,
     fetches: host.laneFetchKinds,
     kept: host.laneChoice,
-    configured: host.configuredLanes,
     rows: host.rowAssemblies,
     anchorRow: host.anchorRow,
     laneOrder: host.laneOrder,
@@ -1101,21 +1124,26 @@ export async function multiwayTables(
     },
   }))
   const keyOf = host.laneKey
-  await refuseUnknownLanes(
-    kept,
-    [
-      anchor,
-      ...declared.map(lane => lane.name),
-      ...configured,
-      ...rowAssembliesOf(
-        groups,
-        [],
-        keyOf,
-        [...fetched.deletions, ...fetched.assemblyGaps].map(
-          d => d.assemblyName,
-        ),
-      ),
-    ],
+  const knownLanes = [
+    anchor,
+    ...declared.map(lane => lane.name),
+    ...(host.adapterDeclaresLanes ? host.trackAssemblyNames : []),
+    ...rowAssembliesOf(
+      groups,
+      [],
+      keyOf,
+      [...fetched.deletions, ...fetched.assemblyGaps].map(d => d.assemblyName),
+    ),
+  ]
+  const unknownKept = await lanesNotInFile(kept, knownLanes, dataAdapter, keyOf)
+  if (unknownKept.length > 0) {
+    throw new Error(
+      `rows.kept names ${unknownKept.join(', ')}, which this file has no lane for; its lanes here are ${knownLanes.join(', ')}`,
+    )
+  }
+  const unknownSpanned = await lanesNotInFile(
+    Object.keys(readRowSpans(host.configuration)),
+    knownLanes,
     dataAdapter,
     keyOf,
   )
@@ -1421,8 +1449,22 @@ export async function multiwayTables(
   )
 
   const level = opacityLevel(ribbon.opacity, RIBBON_OPACITY, attributeRanges)
+  const { laneColors, warnings } = runInAction(() => ({
+    laneColors: stack.lanes.map(lane => host.laneColor(lane.assemblyName)),
+    warnings: [
+      ...host.rowProblemsOf(
+        host.configuration,
+        lane => !unknownSpanned.includes(lane),
+      ),
+      ...host.liveNotices,
+      ...(host.configuration.laneTracks.length > 0
+        ? ['laneTracks: no table holds a lane track, so none is here']
+        : []),
+    ],
+  }))
+  const ribbonInk = ribbonInkOnScreen(geometry.cells, width)
   return {
-    ...laneTables(stack, axis, width, regionOn, hasGenes),
+    ...laneTables(stack, axis, width, regionOn, hasGenes, laneColors),
     ...laneGeneTables,
     ...geneKey(
       genesOf.size === 0
@@ -1458,7 +1500,7 @@ export async function multiwayTables(
             alpha: level,
             against,
             repeats: features.some(isArrayRecord),
-            mismatch: geometry.mismatches
+            mismatch: ribbonInk.mismatches
               ? mismatchCss(ribbon.field)
               : undefined,
           }).concat(
@@ -1469,7 +1511,7 @@ export async function multiwayTables(
                 : 'lane',
             ),
           ),
-          geometry.colors,
+          ribbonInk.colors,
         ),
         level,
       ),
@@ -1478,6 +1520,7 @@ export async function multiwayTables(
     tickInterval: tickIntervalFor(unitBp),
     rowsVsAnchor,
     config: settings.config,
+    warnings,
   }
 }
 

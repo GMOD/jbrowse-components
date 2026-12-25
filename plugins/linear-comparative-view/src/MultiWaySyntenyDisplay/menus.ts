@@ -85,7 +85,7 @@ export interface MultiWayMenuModel extends LaneHeaderModel, LaneSelectionModel {
   laneStructureOrder: readonly string[]
   domain: readonly string[]
   setDomain: (domain: string[]) => void
-  setLaneField: (field: LaneRowsField) => void
+  setLanePerCopy: (flag: boolean) => void
   rowTree?: string
   showTree: boolean
   setShowTree: (flag: boolean) => void
@@ -538,9 +538,7 @@ export function lanesMenuItem(model: MultiWayMenuModel) {
     toggleItem(
       'One lane per copy',
       model.laneField === 'refName',
-      flag => {
-        model.setLaneField(flag ? 'refName' : 'assembly')
-      },
+      model.setLanePerCopy,
       {
         helpText:
           "A lane for each contig holding a copy of the window, such as a polyploid's homoeologs, each read against the anchor.",

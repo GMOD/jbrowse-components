@@ -9620,7 +9620,7 @@
           "x-closed": true,
           "properties": {
             "field": {
-              "description": "what one lane is: 'assembly', a lane per genome, 'refName', a lane per contig holding a copy of the window, named '{<assembly>}<refName>' and answering to its genome's name, or 'piece', a lane per stretch of a contig the window places, named '{<assembly>}<refName>[<first base>]'; 'auto' draws 'piece' where the source's header declares haplotype lanes, 'refName' where the track names at most one genome besides the anchor, else 'assembly'.",
+              "description": "what one lane is: 'assembly', a lane per genome, 'refName', a lane per contig holding a copy of the window, named '{<assembly>}<refName>' and answering to its genome's name, or 'piece', a lane per stretch of a contig the window places, named '{<assembly>}<refName>[<first base>]'; 'auto' draws 'assembly' where spans names a mate by its genome, else 'piece' where the source's header declares haplotype lanes, 'refName' where the track, or its source where the track lists the anchor alone, names at most one genome besides the anchor, else 'assembly'.",
               "default": "auto",
               "if": {
                 "type": "null"
@@ -12108,7 +12108,7 @@
           }
         },
         "laneGeneTracks": {
-          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling `{assembly}`, such as `{assembly}-ncbiRefSeq`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, and never a BED track that sets `disableGeneHeuristic`; where an empty `rows.kept` leaves lanes out, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names.",
+          "description": "the trackId of the gene track each lane draws, one per genome, or an entry spelling `{assembly}`, such as `{assembly}-ncbiRefSeq`, naming in each lane the track whose id has that lane's genome, or any of its aliases, written there. Plain ids outrank `{assembly}` entries, and an earlier entry outranks a later one. A lane whose genome no entry names draws the session's best-ranked annotation track for it, which on a config holding several gene sets per genome is whichever is declared first, and never a BED track that sets `disableGeneHeuristic`; where an empty `rows.kept` leaves lanes out, only the anchor lane takes that fallback, and lanes besides the anchor draw no gene names. A row whose type is no gene's, transcript's or CDS's, such as an enhancer's or a repeat's, draws nothing.",
           "if": {
             "type": "null"
           },

@@ -1,5 +1,6 @@
 import { getConf, setConf } from '@jbrowse/core/configuration'
 import { persistTrackConfigNow } from '@jbrowse/core/util'
+import { baseDisplayConfig } from '@jbrowse/core/util/baseDisplayConfig'
 import { sameStrings } from '@jbrowse/core/util/sameStrings'
 import { isSameAssemblyName } from '@jbrowse/core/util/tracks'
 import { sameAsLast } from '@jbrowse/display-kit/stableIdentityComputed'
@@ -42,7 +43,12 @@ import { laneProfiles, structureOrder } from './structureOrder.ts'
 import type { WindowDeletion } from './MultiWayGetFeatures.ts'
 import type { AlignmentOpsById } from './alignmentOps.ts'
 import type { ConfigSlotSelf } from './configSlotViews.ts'
-import type { FiledPiece, LaneAssemblies, LaneRowsField } from './copyLane.ts'
+import type {
+  FiledPiece,
+  LaneAssemblies,
+  LaneRowsField,
+  LaneRowsSetting,
+} from './copyLane.ts'
 import type { AssemblyGap } from './laneGaps.ts'
 import type { Placeless } from './laneHeader.ts'
 import type { LanePin } from './lanePins.ts'
@@ -119,24 +125,44 @@ export type LaneGroupHost = ConfigSlotSelf &
     | 'laneAssemblies'
     | 'trackAssemblyNames'
     | 'features'
-  > & { adapterHeader: unknown }
+    | 'adapterCapabilities'
+  > & { adapterHeader: unknown; declaredLanes: readonly { name: string }[] }
 
 export function laneGroupViews(self: LaneGroupHost) {
   return {
+    /**
+     * #method
+     * what one lane is under a `rows.field` setting (`laneFieldOf`)
+     */
+    laneFieldUnder(setting: LaneRowsSetting): LaneRowsField {
+      const assemblies = self.laneAssemblies
+      const header = self.adapterHeader
+      const listed = self.trackAssemblyNames
+      const anchorKey = laneKeyIn(assemblies, self.anchorAssemblyName)
+      const listsMate = listed.some(
+        name => laneKeyIn(assemblies, name) !== anchorKey,
+      )
+      return laneFieldOf(setting, {
+        genomes: listsMate
+          ? listed
+          : [...listed, ...self.declaredLanes.map(lane => lane.name)],
+        anchor: self.anchorAssemblyName,
+        keyOf: name => laneKeyIn(assemblies, name),
+        haplotypeLanes: headerDeclaresHaplotypeLanes(header),
+        headerPending:
+          !listsMate &&
+          header === undefined &&
+          self.adapterCapabilities.includes('headerLanes'),
+        spanned: Object.keys(getConf(self, ['rows', 'spans'])),
+      })
+    },
     /**
      * #getter
      * `rows.field` resolved: a lane per genome, or per copy of the window a
      * genome holds
      */
     get laneField(): LaneRowsField {
-      const assemblies = self.laneAssemblies
-      const anchor = self.anchorAssemblyName
-      return laneFieldOf(
-        getConf(self, ['rows', 'field']),
-        self.trackAssemblyNames,
-        name => isSameAssemblyName(name, anchor, assemblies),
-        headerDeclaresHaplotypeLanes(self.adapterHeader),
-      )
+      return this.laneFieldUnder(getConf(self, ['rows', 'field']))
     },
     /**
      * #getter
@@ -213,6 +239,13 @@ export function laneGroupListViews(
     },
     /**
      * #getter
+     * each lane the groups place, once
+     */
+    get filedLanes(): readonly string[] {
+      return [...lanesPlacedIn(this.groups)]
+    },
+    /**
+     * #getter
      * the copy lanes the window places too little of to draw, which the
      * lane dialog offers unticked
      */
@@ -226,7 +259,7 @@ export function laneGroupListViews(
      * both its pieces arrive and not as the second scrolls in
      */
     get laneIndels() {
-      return laneIndelsOf(self.filedGroups.groups, self.assemblyGaps)
+      return laneIndelsOf(this.groups, self.assemblyGaps)
     },
     /**
      * #getter
@@ -351,7 +384,8 @@ export type LaneDomainHost = ConfigSlotSelf &
     | 'adapterDeclaresLanes'
     | 'trackAssemblyNames'
   > &
-  Pick<LaneGroups, 'groups'>
+  Pick<LaneGroups, 'groups'> &
+  Pick<RowSpans, 'spannedLanes'>
 
 export function laneDomainViews(self: LaneDomainHost) {
   return {
@@ -380,13 +414,23 @@ export function laneDomainViews(self: LaneDomainHost) {
     /**
      * #getter
      * the track's assemblies beside the anchor for a source that declares the
-     * lanes itself, empty for every other source
+     * lanes itself, with the lanes `rows.spans` names of any other genome,
+     * empty for every other source or a track naming none
      */
     get configuredLanes(): string[] {
       const anchor = self.laneKey(self.anchorAssemblyName)
-      return self.adapterDeclaresLanes
+      const listed = self.adapterDeclaresLanes
         ? self.trackAssemblyNames.filter(name => self.laneKey(name) !== anchor)
         : []
+      const genomes = new Set(listed.map(self.laneKey))
+      return listed.length > 0
+        ? [
+            ...listed,
+            ...self.spannedLanes.filter(
+              lane => !genomes.has(self.laneKey(laneGenome(lane))),
+            ),
+          ]
+        : listed
     },
   }
 }
@@ -736,7 +780,7 @@ export type LaneOrderHost = Pick<
   | 'assemblyGaps'
   | 'anchorRecordsLoaded'
 > &
-  Pick<LaneGroups, 'groups' | 'groupedFeatures' | 'laneField'> &
+  Pick<LaneGroups, 'filedLanes' | 'groupedFeatures' | 'laneField'> &
   Pick<RowSpans, 'isSpannedLane'> &
   LaneRowAssemblies &
   ReturnType<typeof anchorRowViews>
@@ -761,7 +805,7 @@ export function laneOrderViews(self: LaneOrderHost) {
      * the sort says
      */
     get sortableLanes(): string[] {
-      const placed = new Set([...lanesPlacedIn(self.groups)].map(self.laneKey))
+      const placed = new Set(self.filedLanes.map(self.laneKey))
       const sorted = (lane: string) =>
         placed.has(self.laneKey(lane)) || self.isSpannedLane(lane)
       return self.laneField === 'refName'
@@ -880,11 +924,35 @@ export function laneOrderHoldActions(self: LaneOrderHoldHost) {
   }
 }
 
+export type LaneFieldActionsHost = Pick<LaneGroups, 'laneFieldUnder'> & {
+  setLaneField: (field: LaneRowsSetting) => void
+}
+
+export function laneFieldActions(self: LaneFieldActionsHost) {
+  return {
+    /**
+     * #action
+     * writes `rows.field` for a lane per copy of the window, or back to the
+     * track's own setting, or genome lanes where that draws copies itself
+     */
+    setLanePerCopy(flag: boolean) {
+      const { rows } = baseDisplayConfig(self) as {
+        rows?: { field?: LaneRowsSetting }
+      }
+      const configured = rows?.field ?? 'auto'
+      const off =
+        self.laneFieldUnder(configured) === 'refName' ? 'assembly' : configured
+      self.setLaneField(flag ? 'refName' : off)
+    },
+  }
+}
+
 export type LaneSelectionActionsHost = ConfigSlotSelf &
   Pick<LaneRowInputs, 'laneKey' | 'laneChoice' | 'hiddenLaneNames'> &
   Pick<LaneDomain, 'configuredLanes'> &
   LaneSelection &
-  Pick<LaneRowAssemblies, 'rowAssemblies' | 'lanesPastCapacity'> & {
+  Pick<LaneRowAssemblies, 'rowAssemblies' | 'lanesPastCapacity'> &
+  Pick<ReturnType<typeof laneCapacityViews>, 'defaultLaneCount'> & {
     laneUniverse: LaneChoice[]
     setSelectedLanes: (names: readonly string[] | undefined) => void
   }
@@ -902,9 +970,14 @@ export function laneSelectionActions(self: LaneSelectionActionsHost) {
               .map(lane => lane.name),
             inForce: self.laneSelection,
             configured: self.configuredLanes,
-            ...(self.lanesPastCapacity > 0
-              ? { capped: self.rowAssemblies }
-              : {}),
+            capped:
+              self.laneChoice.length > 0
+                ? self.defaultLaneCount(names.length) < names.length
+                  ? []
+                  : undefined
+                : self.lanesPastCapacity > 0
+                  ? self.rowAssemblies
+                  : undefined,
           },
           self.laneKey,
         ),

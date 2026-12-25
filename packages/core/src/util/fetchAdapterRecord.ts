@@ -16,13 +16,14 @@ export interface AdapterRecordHost extends IStateTreeNode {
  * The record with `featureId` as its display's adapter holds it over
  * `region`, every field included, picked in the worker; `undefined` when the
  * adapter holds no record with that id there. Only the locus crosses to the
- * worker, not whatever else a loaded region carries.
+ * worker, not whatever else a loaded region carries. `adapterConfig` reads
+ * another track's file.
  */
 export async function fetchAdapterRecordById(
   self: AdapterRecordHost,
   featureId: string,
   { assemblyName, refName, start, end }: RegionLike,
-  opts: RpcHandles = {},
+  opts: RpcHandles & { adapterConfig?: Record<string, unknown> } = {},
 ) {
   const { feature } = await getRpcHost(self).rpcManager.call(
     getRpcSessionId(self),

@@ -1,5 +1,6 @@
 import { SimpleFeature } from '@jbrowse/core/util'
 import { bandGroundColor, legendChipColor } from '@jbrowse/synteny-core'
+import { when } from 'mobx'
 
 import { createDisplayWithSession } from './testEnv.ts'
 
@@ -99,20 +100,24 @@ test('a frozen lane drawn reversed slides across its hole as far as the nudge', 
   expect(Math.abs(frameOf(display, R)!.min - before)).toBeCloseTo(100 * bpPerPx)
 })
 
-test('the ribbon key names the repeat color only while the track holds an array record', async () => {
+test('the ribbon key names the repeat color only while the window shows an array record', async () => {
   const labels = (display: MultiWaySyntenyDisplayModel) =>
     display.colorScales.flatMap(scale =>
       scale.kind === 'categorical' ? scale.entries.map(e => e.label) : [],
     )
   expect(labels(await drawn())).not.toContain('Repeat, copies not paired')
-  expect(
-    labels(
-      await drawn([
-        ...features,
-        record('a', R, [600_000, 700_000], [300_000, 400_000], 1, 'array'),
-      ]),
-    ),
-  ).toContain('Repeat, copies not paired')
+  const display = await drawn([
+    ...features,
+    record('a', R, [600_000, 700_000], [300_000, 400_000], 1, 'array'),
+  ])
+  expect(labels(display)).toContain('Repeat, copies not paired')
+
+  const { lgv } = display
+  lgv.zoomTo(lgv.bpPerPx / 2)
+  lgv.scrollTo(0)
+  lgv.settleCoarseBlocks()
+  await when(() => display.viewMap.scale === 1 && display.viewMap.offset === 0)
+  expect(labels(display)).not.toContain('Repeat, copies not paired')
 })
 
 test('the ribbon key draws its swatches at the ribbons’ opacity', async () => {

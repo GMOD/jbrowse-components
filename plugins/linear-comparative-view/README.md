@@ -25,32 +25,35 @@ function isLinearSyntenyView(view: unknown): view is LinearSyntenyView
 
 A multi-genome synteny track as the multi-way display stacks it under a linear
 genome view, as tables: `lanes`, the anchor first and then each mate lane in the
-order a fresh load stacks it, with the contig, zoom and orientation it picked;
-`segments`, the stretches of each lane's sequence across the view, cut where a
-lane opens a hole for a deletion or has a gap in its assembly, and stopped at
-the ends of its contig where the lane's assembly is given, each with the px it
-spans, its `color`, and `bar`, whether it draws as the alignment lane's sequence
-bar, `glyph.sequenceBarPx` tall on the lane's middle, or as a hairline; `holes`,
-the deletion box an alignment lane draws in its bar's place across each hole, at
+order a fresh load stacks it, with the contig, zoom and orientation it picked
+and the `color` of its label's bar, null for none; `segments`, the stretches of
+each lane's sequence across the view, cut where a lane opens a hole for a
+deletion or has a gap in its assembly, and stopped at the ends of its contig
+where the lane's assembly is given, each with the px it spans, its `color`, and
+`bar`, whether it draws as the alignment lane's sequence bar,
+`glyph.sequenceBarPx` tall on the lane's middle, or as a hairline; `holes`, the
+deletion box an alignment lane draws in its bar's place across each hole, at
 lane bp `at`, where it lacks `bp` of the anchor, with the px it spans and its
 `color`; `blocks`, each alignment's placement on each lane; `ribbons`, what each
 gutter draws in paint order, a trapezoid from a span on its upper lane to a span
 on its lower one, with its color and the alpha it composites at; `alignments`,
 the records the ribbons draw; `legend`, the key, and `legendAlpha`, the alpha
-the display draws its chips at; and `config`, the display's config with its
-defaults filled. With `laneGenes`, `genes` has each gene drawn on each lane,
-with the px it spans, its sub-row and its color, `geneParts` the boxes and
-introns of each, by its row in `genes`, `geneLegend` and `geneRamps` the key of
-their colors where more than one paints, and `genesMissing` the lanes whose gene
-file lacks their contig; a lane holding a gene draws a hairline and no hole box,
-as the display's does. Positions are genomic on each lane, and px across the
-view's `width`, where a lane's own frame puts them. A segment's and a block's
-`region`, and a ribbon foot's `upperRegion` and `lowerRegion`, is the 0-based
-index of the anchor's region it is drawn on, read from its px; 0 on a mate lane,
-whose frame is one stretch of one contig. Heights are px down from the stack's
-top as the display lays it out over `display.height`: `height` is the whole
-stack, each lane's `yTop` and `yBottom` bound its gene boxes, and each ribbon's
-bound its gutter, the height its `thin` flag and fade are measured at.
+the display draws its chips at; `config`, the display's config with its defaults
+filled; and `warnings`, the `rows` settings that cannot draw as written, as the
+display's notices name them, and the settings no table holds. With `laneGenes`,
+`genes` has each gene drawn on each lane, with the px it spans, its sub-row and
+its color, `geneParts` the boxes and introns of each, by its row in `genes`,
+`geneLegend` and `geneRamps` the key of their colors where more than one paints,
+and `genesMissing` the lanes whose gene file lacks their contig; a lane holding
+a gene draws a hairline and no hole box, as the display's does. Positions are
+genomic on each lane, and px across the view's `width`, where a lane's own frame
+puts them. A segment's and a block's `region`, and a ribbon foot's `upperRegion`
+and `lowerRegion`, is the 0-based index of the anchor's region it is drawn on,
+read from its px; 0 on a mate lane, whose frame is one stretch of one contig.
+Heights are px down from the stack's top as the display lays it out over
+`display.height`: `height` is the whole stack, each lane's `yTop` and `yBottom`
+bound its gene boxes, and each ribbon's bound its gutter, the height its `thin`
+flag and fade are measured at.
 
 ```ts
 import { multiwayTables } from '@jbrowse/plugin-linear-comparative-view/tables'
@@ -63,6 +66,7 @@ function multiwayTables(
   tickInterval: number
   rowsVsAnchor: boolean
   config: Record<string, unknown>
+  warnings: string[]
   legend: { label: string[]; color: string[] }
   legendTitle: string
   legendAlpha: number
@@ -166,6 +170,7 @@ function multiwayTables(
     flipped: boolean[]
     bpPerPx: number[]
     alsoOn: string[]
+    color: (string | null)[]
     yTop: number[]
     yBottom: number[]
   }

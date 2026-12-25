@@ -156,7 +156,7 @@ test("one lane's gene commit repacks that lane alone", async () => {
   evaluations.color = 0
   evaluations.utrColor = 0
   display.setLaneGenes(
-    new Map([[lane, { key: 'k1', genes: laneGenes(lane, 'x') }]]),
+    new Map([[lane, { key: 'k0', genes: laneGenes(lane, 'x') }]]),
     specs,
     display.anchorAssemblyName,
   )
@@ -234,7 +234,7 @@ test('a scroll or a lane drag keeps the placed gene labels', async () => {
 
   const lane = laneNames[3]!
   display.setLaneGenes(
-    new Map([[lane, { key: 'k1', genes: laneGenes(lane, 'x') }]]),
+    new Map([[lane, { key: 'k0', genes: laneGenes(lane, 'x') }]]),
     specs,
     display.anchorAssemblyName,
   )

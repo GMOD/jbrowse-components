@@ -63,7 +63,7 @@ async function displayWithGenes() {
       const [region] = (args.regions ?? []) as { assemblyName: string }[]
       return name === 'MultiWayGetFeatures'
         ? [pair]
-        : name === 'CoreGetFeatures'
+        : name === 'MultiWayGetLaneGenes'
           ? region!.assemblyName === 'volvox'
             ? laneGenes('ctgA', ANCHOR_GENES)
             : laneGenes('ctgB', LANE_GENES)

@@ -195,3 +195,29 @@ test('the strand chip is left out where the label leaves it no room, so it never
   expect(screen.queryByTestId('multiway-lane-strand')).toBeNull()
   expect(screen.getByTestId('multiway-lane-changes')).toBeTruthy()
 })
+
+test('a lane that failed to load says so between its label and the changes chip, and the cut label leaves it room', () => {
+  for (const label of ['mate  chr5:1..2,000', row.label]) {
+    const { container, unmount } = render(
+      <svg>
+        <SvgLaneHeaders
+          rows={[{ ...row, label }]}
+          failed={new Map([['mate', new Error('503')]])}
+          width={400}
+        />
+      </svg>,
+    )
+    const texts = [...container.querySelectorAll('text')]
+    const right = (text: Element) =>
+      Number(text.getAttribute('x')) +
+      measureText(text.textContent, LABEL_FONT_SIZE) * NOTO_REGULAR
+    const name = texts.find(text => text.textContent.startsWith('mate'))!
+    const failure = texts.find(text => text.textContent === 'Failed to load')!
+    const chip = screen
+      .getByTestId('multiway-lane-changes')
+      .querySelector('rect')!
+    expect(right(name)).toBeLessThan(Number(failure.getAttribute('x')))
+    expect(right(failure)).toBeLessThan(Number(chip.getAttribute('x')))
+    unmount()
+  }
+})

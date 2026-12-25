@@ -1,3 +1,5 @@
+import { adapterConfigCacheKey } from '@jbrowse/core/data_adapters/dataAdapterCache'
+
 import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
 import { laneGeneFilter, laneGeneSettings } from './geneGlyph.ts'
@@ -50,6 +52,7 @@ export interface LaneGenesFetchSpec extends LaneFetchSpec {
   regions: FetchRegion[]
   settings: LaneGeneSettings
   filter: FieldPredicate[]
+  withParts?: boolean
 }
 
 /**
@@ -80,6 +83,7 @@ export interface HeldLaneGroups extends HeldLane {
 
 export interface HeldLaneGenes extends HeldLane {
   genes: LaneGene[]
+  withParts?: boolean
 }
 
 export interface HeldLaneLinks extends HeldLane, LaneLinks {}
@@ -159,8 +163,9 @@ export function keptUnderLaneSpecs(specs: readonly LaneFetchSpec[]): KeptLanes {
 
 /**
  * Drops a lane no spec names, held or fetched, unless `kept` keeps it, as a
- * scrolled-out pair is kept. A landing that changes nothing returns `state`
- * itself, so no observer wakes.
+ * scrolled-out pair is kept. A held answer to its lane's own spec outlasts one
+ * fetched for a window the view has left. A landing that changes nothing
+ * returns `state` itself, so no observer wakes.
  */
 export function landLaneFetch<Held extends HeldLane>(
   state: LaneFetchState<Held>,
@@ -169,12 +174,20 @@ export function landLaneFetch<Held extends HeldLane>(
   anchor: string,
   kept: KeptLanes = () => false,
 ): LaneFetchState<Held> {
-  const current = new Set(specs.map(spec => spec.lane))
+  const current = new Map(specs.map(spec => [spec.lane, spec.key]))
   const named = ([lane, result]: [string, Held]) =>
     current.has(lane) || kept(lane, result)
+  const outlasted = ([lane, result]: [string, Held]) => {
+    const prev = state.held.get(lane)
+    return (
+      prev !== undefined &&
+      prev.key === current.get(lane) &&
+      prev.key !== result.key
+    )
+  }
   const held = new Map([
     ...[...state.held].filter(named),
-    ...[...fetched].filter(named),
+    ...[...fetched].filter(entry => named(entry) && !outlasted(entry)),
   ])
   const covers = specsCoverMate(specs, anchor)
   const landedFor = covers ? anchor : state.landedFor
@@ -240,12 +253,14 @@ interface LaneGenesSpecInputs {
   windows: ReadonlyMap<string, Pick<LaneWindow, 'regions'>>
   adapters: ReadonlyMap<string, Record<string, unknown>>
   tracks: ReadonlyMap<string, TrackConfigEntry>
+  withParts?: boolean
 }
 
 export function laneGenesFetchSpecsOf({
   windows,
   adapters,
   tracks,
+  withParts,
 }: LaneGenesSpecInputs) {
   const specs: LaneGenesFetchSpec[] = []
   for (const [assemblyName, { regions }] of windows) {
@@ -254,9 +269,13 @@ export function laneGenesFetchSpecsOf({
       const entry = tracks.get(assemblyName)
       const settings = laneGeneSettings(entry)
       const filter = laneGeneFilter(entry)
-      const source = entry
-        ? `${entry.trackId}|${JSON.stringify({ settings, filter })}`
-        : `adapter:${JSON.stringify(adapter)}`
+      const source = JSON.stringify({
+        trackId: entry?.trackId,
+        adapter: adapterConfigCacheKey(adapter),
+        settings,
+        filter,
+        withParts,
+      })
       specs.push({
         lane: assemblyName,
         key: `${source}@${regions.map(regionKey).join(',')}`,
@@ -265,6 +284,7 @@ export function laneGenesFetchSpecsOf({
         regions,
         settings,
         filter,
+        withParts,
       })
     }
   }
