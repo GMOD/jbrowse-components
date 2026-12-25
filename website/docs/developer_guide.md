@@ -82,7 +82,6 @@ own through a pull request.
 - [](/docs/developer_guides/creating_connection)
 - [](/docs/developer_guides/creating_view)
 - [](/docs/developer_guides/creating_widget)
-- [](/docs/developer_guides/drawer_widgets)
 - [](/docs/developer_guides/menus)
 - [](/docs/developer_guides/svg_export)
 - [](/docs/developer_guides/creating_text_search_adapter)

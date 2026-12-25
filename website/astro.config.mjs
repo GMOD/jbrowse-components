@@ -117,6 +117,7 @@ export default defineConfig({
     '/docs/jbrowse_jupyter/': `${BASE}/docs/jbrowse_anywidget/`,
     '/docs/config_and_session_json/': `${BASE}/docs/automating/`,
     '/docs/agents_mcp/': `${BASE}/docs/agents/`,
+    '/docs/developer_guides/drawer_widgets/': `${BASE}/docs/developer_guides/creating_widget/`,
     '/docs/agents_web/': `${BASE}/docs/agents/`,
     '/docs/agents_skills/': `${BASE}/docs/agents/#skills`,
     '/docs/agents_capture/': `${BASE}/docs/agents_authoring/#rendering-it`,
