@@ -679,6 +679,15 @@ Change a `scoreColumn: 'field6'` or a jexl `feature.field8` to match. Columns
 past the tenth stay `field10` and up, and a track with `columnNames` or
 `autoSql` keeps its names.
 
+### A BED row's `.` is missing, and its unnamed columns are kept
+
+- A `.` in the name or score of a BED with fewer than 12 columns leaves the
+  attribute unset, as it does in a BED12. v4 read it as text and drew the label
+  `.`. A jexl test of `feature.name == '.'` becomes a test for no name.
+- Columns past the last one a header, `columnNames` or `autoSql` names are
+  attributes called by number, `field6` for the seventh. v4 dropped them. A
+  ninth column holding an `R,G,B` color now colors the feature.
+
 ### A UCSC hub track's stanza is under `metadata.ucsc`
 
 The trackDb stanza (`type`, `visibility`, `parent`, `bigDataUrl` ...) moved from

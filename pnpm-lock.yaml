@@ -1026,8 +1026,8 @@ importers:
         specifier: ^12.3.0
         version: 12.3.0
       '@gmod/bed':
-        specifier: ^2.3.3
-        version: 2.3.3
+        specifier: ^3.0.0
+        version: 3.0.0
       '@gmod/tabix':
         specifier: ^3.13.2
         version: 3.13.2
@@ -4671,8 +4671,8 @@ packages:
   '@gmod/bcf@2.1.0':
     resolution: {integrity: sha512-WVgGVGa+/nCsJUv50eRHcFnJt9Dmkd3QEjdlHahCspiJ6rIHuolrkdZKggOEheFECSX4qYorVYhYhRk/Gq0rPg==}
 
-  '@gmod/bed@2.3.3':
-    resolution: {integrity: sha512-sdk7JYx3fGlZ1Js1BWtRB4PPtDnJWkvYe2pQlOI8qVUFB99SHwwoLz8sKMzQk3RT88TIPmu2TMwx5DPKgHyVVA==}
+  '@gmod/bed@3.0.0':
+    resolution: {integrity: sha512-yo/w4tdCVpCPxW8IIyUqjpjKp2qUdH115ClEV0D8dbm1abUf+UDAnf72znLLBvU5GFNQnWKp28/cld9ioOaGzw==}
 
   '@gmod/bgzf-filehandle@6.8.5':
     resolution: {integrity: sha512-kVM/7/OSMkUba9PEokm7kZ3jZqXxZdtYNFjZe6S2a48Xpci7SL74dTBwyFAYCoLm5/ynd8Pr9S2Ycy7Fbvjs2A==}
@@ -12823,7 +12823,7 @@ snapshots:
       '@gmod/vcf': 7.4.1
       generic-filehandle2: 2.7.3
 
-  '@gmod/bed@2.3.3': {}
+  '@gmod/bed@3.0.0': {}
 
   '@gmod/bgzf-filehandle@6.8.5':
     dependencies:

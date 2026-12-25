@@ -465,6 +465,34 @@ describe('featureData', () => {
     },
   )
 
+  it('leaves a "." name unset on a BED6, so it is not drawn as a label', () => {
+    const result = featureData({
+      splitLine: ['chr1', '1000', '2000', '.', '.', '+'],
+      refName: 'chr1',
+      start: 1000,
+      end: 2000,
+      uniqueId: 'test-dot-name',
+      scoreColumn: '',
+      parser: makeParser({}),
+    })
+    expect(result).not.toHaveProperty('name')
+    expect(result).not.toHaveProperty('field4')
+    expect(result.strand).toBe(1)
+  })
+
+  it('keeps the columns past the last one a header names, by number', () => {
+    const result = featureData({
+      splitLine: ['chr1', '1000', '2000', 'n', '7', 'x'],
+      refName: 'chr1',
+      start: 1000,
+      end: 2000,
+      uniqueId: 'test-past-header',
+      scoreColumn: '',
+      ...withNames(['chrom', 'start', 'end', 'name']),
+    })
+    expect(result).toMatchObject({ name: 'n', field4: '7', field5: 'x' })
+  })
+
   it('treats a "." score as missing (undefined) rather than NaN', () => {
     const result = featureData({
       splitLine: ['chr1', '1000', '2000', 'feat1', '.', '+'],

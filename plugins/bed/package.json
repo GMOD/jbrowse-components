@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@gmod/bbi": "^12.3.0",
-    "@gmod/bed": "^2.3.3",
+    "@gmod/bed": "^3.0.0",
     "@gmod/tabix": "^3.13.2",
     "@gmod/trix": "^3.2.3",
     "@jbrowse/add-track-core": "workspace:^",
