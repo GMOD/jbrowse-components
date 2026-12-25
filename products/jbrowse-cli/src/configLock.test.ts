@@ -56,6 +56,28 @@ test('a lock left by a killed run does not block the next one', async () => {
   })
 })
 
+test('a stale lock this user may not delete does not block the save', async () => {
+  await runInTmpDir(async ctx => {
+    fs.copyFileSync(dataDir('test_config.json'), 'config.json')
+    fs.writeFileSync('config.json.lock', '')
+    fs.chmodSync(ctx.dir, 0o555)
+    let clock = Date.now()
+    const now = jest.spyOn(Date, 'now').mockImplementation(() => {
+      clock += 6000
+      return clock
+    })
+    const { error, warnings } = await runCommand([
+      'add-track-json',
+      JSON.stringify(track('added')),
+    ])
+    now.mockRestore()
+    fs.chmodSync(ctx.dir, 0o755)
+    expect(error).toBeUndefined()
+    expect(readConf(ctx).tracks).toContainEqual(track('added'))
+    expect(warnings).toContain('config.json.lock was left by a run')
+  })
+})
+
 test('a lock is waited for however old its clock says it is', async () => {
   await runInTmpDir(async ctx => {
     fs.writeFileSync('config.json', '{"tracks":[]}')

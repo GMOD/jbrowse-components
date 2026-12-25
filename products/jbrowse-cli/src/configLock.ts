@@ -7,7 +7,8 @@ import { isRefusal } from '@jbrowse/text-indexing-core'
 const STALE_MS = 10_000
 
 // Whether `lock` was made, once no other run holds it: a folder that takes no
-// new file has none, and the save goes ahead without
+// new file has none, and the save goes ahead without, as it does past a stale
+// lock this user may not delete
 async function acquire(lock: string) {
   let seen: number | undefined
   let since = Date.now()
@@ -28,7 +29,17 @@ async function acquire(lock: string) {
       seen = made
       since = Date.now()
     } else if (Date.now() - since > STALE_MS) {
-      fs.rmSync(lock, { force: true })
+      try {
+        fs.rmSync(lock, { force: true })
+      } catch (error) {
+        if (isRefusal(error)) {
+          console.warn(
+            `${lock} was left by a run that was killed, and you may not delete it, so this save waited ${STALE_MS / 1000} seconds and went ahead without it. Ask whoever owns the folder to delete it.`,
+          )
+          return false
+        }
+        throw error
+      }
     }
     await new Promise(resolve => setTimeout(resolve, 10 + Math.random() * 30))
   }
