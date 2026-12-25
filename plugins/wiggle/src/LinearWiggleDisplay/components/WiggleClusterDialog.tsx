@@ -22,6 +22,7 @@ const WiggleClusterDialog = observer(function WiggleClusterDialog({
       model={model}
       handleClose={handleClose}
       title="Cluster rows by score"
+      description="This procedure will cluster the rows by their scores across the window in view, using hierarchical clustering"
       maxWidth="xl"
       canRun={model.shownRows.length >= MIN_CLUSTER_ROWS}
       run={args => runWiggleClustering({ model, samplesPerPixel, ...args })}

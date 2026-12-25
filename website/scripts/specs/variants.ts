@@ -163,7 +163,7 @@ export const variantsSpecs: ScreenshotSpec[] = [
       ],
     }),
     readyText: 'ctgA',
-    viewportHeight: 700,
+    viewportHeight: 640,
     stages: [
       {
         actions: [

@@ -574,7 +574,7 @@ export const bigwigSpecs: ScreenshotSpec[] = [
     readyText: 'PUR',
     readySelector: displayPainted('wiggle-display'),
     readyTimeout: 90000,
-    viewportHeight: 620,
+    viewportHeight: 635,
     stages: [
       {
         actions: [
