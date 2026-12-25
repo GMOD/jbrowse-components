@@ -8,12 +8,18 @@ guide_category: Deployment
 ---
 
 A Cognito user pool holds the accounts and runs the sign-in page, and you create
-an account for each person who should see the data. Which AWS service checks the
-login depends on where JBrowse lives: in an S3 bucket, CloudFront serves it and
-a small Lambda@Edge function checks every request; on servers you run, an
-Application Load Balancer checks the login itself. Put the whole JBrowse folder
-behind it, data included; [](/docs/config_guides/behind_a_login) lists the rules
-every method shares.
+an account for each person who should see the data. Where JBrowse is decides
+which AWS service checks the login:
+
+- **In an S3 bucket**, CloudFront serves it and a small
+  [Lambda@Edge function](#files-in-s3-cloudfront-and-lambdaedge) checks every
+  request.
+- **On servers you run**, an
+  [Application Load Balancer](#files-on-servers-an-application-load-balancer)
+  checks the login itself.
+
+Put the whole JBrowse folder behind it, data included
+([](/docs/config_guides/behind_a_login) lists the rules every method shares).
 
 ## Create the user pool and its accounts
 
@@ -57,11 +63,11 @@ Then:
   address (`https://d1234abcd.cloudfront.net`, or your own domain) as its
   callback and sign-out URL.
 - **Create the Lambda function in us-east-1**, since Lambda@Edge runs only
-  functions from that region, with a Node.js runtime and the code below bundled
-  with its `node_modules` after `npm install cognito-at-edge`. Lambda@Edge has
-  no environment variables, so the pool's settings are written into the code.
-  Its execution role has to trust both `lambda.amazonaws.com` and
-  `edgelambda.amazonaws.com`.
+  functions from that region, with a Node.js runtime. Its execution role has to
+  trust both `lambda.amazonaws.com` and `edgelambda.amazonaws.com`.
+- **Upload the code below** bundled with its `node_modules`, after
+  `npm install cognito-at-edge`. Lambda@Edge has no environment variables, so
+  the pool's settings are written into the code.
 - **Publish a version and attach it to the distribution's default behavior as a
   viewer request trigger** (the Lambda console's Deploy to Lambda@Edge action
   does both), so it runs before CloudFront serves any file, cached or not.
@@ -83,12 +89,16 @@ exports.handler = async request => authenticator.handle(request)
 ```
 
 A visitor without a valid cookie goes to the Cognito sign-in page and comes back
-with the cookie set. The function renews an expired ID token from the
-refresh-token cookie, so a session lasts as long as the app client's refresh
-token (30 days unless you change it). It runs for every request, every range
-request for a data file included, and Lambda@Edge bills each one. The
-[cognito-at-edge README](https://github.com/awslabs/cognito-at-edge) lists the
-options for cookie lifetime and a sign-out URL.
+with the cookie set.
+
+- **A session lasts as long as the app client's refresh token**, 30 days unless
+  you change it, since the function renews an expired ID token from the
+  refresh-token cookie.
+- **Lambda@Edge bills every request**, each range request for a data file
+  included.
+
+The [cognito-at-edge README](https://github.com/awslabs/cognito-at-edge) lists
+the options for cookie lifetime and a sign-out URL.
 
 ## Files on servers: an Application Load Balancer
 
@@ -101,6 +111,9 @@ Load Balancer in front of it can require a Cognito login on its HTTPS listener:
 - **Put the actions below on the listener's default action**: the
   `authenticate-cognito` action runs first, and the `forward` action sends
   signed-in requests to nginx.
+- **Let nginx take traffic only from the load balancer**, by naming the load
+  balancer's security group in the targets' security group. Anyone who can reach
+  nginx directly skips the login.
 
 ```json
 [

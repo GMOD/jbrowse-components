@@ -7,13 +7,16 @@ guide_category: Deployment
 ---
 
 On Google Cloud, JBrowse sits in a private Cloud Storage bucket and a Cloud Run
-service serves it. Either Identity-Aware Proxy (IAP) checks the login, letting
-in only the Google accounts and groups you name, with no code; or a small
-service checks a Firebase Authentication sign-in, for accounts that are not
-Google accounts. Firebase Hosting on its own cannot do this, since it serves its
-static files to anyone. Put the whole JBrowse folder behind the login, data
-included; [](/docs/config_guides/behind_a_login) lists the rules every method
-shares.
+service serves it. One of two things checks the login:
+
+- **[Identity-Aware Proxy](#identity-aware-proxy)** (IAP) lets in only the
+  Google accounts and groups you name, with no code.
+- **[Firebase Authentication](#firebase-authentication)** takes accounts that
+  are not Google accounts, with a small service that you deploy.
+
+Firebase Hosting on its own cannot do this, since it serves its static files to
+anyone. Put the whole JBrowse folder behind the login, data included
+([](/docs/config_guides/behind_a_login) lists the rules every method shares).
 
 Both start by uploading the JBrowse folder to a bucket:
 
@@ -24,7 +27,7 @@ gcloud storage rsync --recursive ./jbrowse gs://BUCKET_NAME
 ## Identity-Aware Proxy
 
 Google's own recipe serves a private bucket through an nginx container on Cloud
-Run with IAP in front, which fits JBrowse as it is. Follow
+Run with IAP in front, and JBrowse needs no change to it. Follow
 [Enable IAP for Cloud Storage buckets](https://cloud.google.com/iap/docs/enabling-gcs-cloud-run),
 which also creates the service account that reads the bucket; its deploy step
 mounts the bucket as nginx's web root:
@@ -49,10 +52,15 @@ a busy site benefits from the caching options that recipe describes.
 
 Firebase Authentication signs users in on the page itself, with Google, email
 links or the other providers it supports, and leaves the server to check them.
-The service below runs on Cloud Run. It turns a Firebase sign-in into a session
-cookie for the people on its list, checks the cookie on every request, and
-serves the JBrowse folder from the mounted bucket. Install `express@5`,
-`cookie-parser` and `firebase-admin`:
+The service below runs on Cloud Run:
+
+- It turns a Firebase sign-in into a session cookie for the people on its list,
+  when Firebase has verified their email address. Without that check, anyone
+  could sign up with an address on the list where the project allows passwords.
+- It checks the cookie and the list on every request.
+- It serves the JBrowse folder from the mounted bucket.
+
+Install `express@5`, `cookie-parser` and `firebase-admin`:
 
 ```js
 import cookieParser from 'cookie-parser'
@@ -63,15 +71,16 @@ import { getAuth } from 'firebase-admin/auth'
 initializeApp()
 const auth = getAuth()
 const twoWeeks = 14 * 24 * 60 * 60 * 1000 // the longest a session cookie lasts
-const allowed = new Set(['alice@mylab.org', 'bob@mylab.org'])
+const people = new Set(['alice@mylab.org', 'bob@mylab.org'])
+const isAllowed = user => user.email_verified && people.has(user.email)
 
 const app = express()
 app.use(cookieParser())
 app.use(express.static('public')) // login.html, served to anyone
 
 app.post('/sessionLogin', express.json(), async (req, res) => {
-  const { email } = await auth.verifyIdToken(req.body.idToken)
-  if (allowed.has(email)) {
+  const user = await auth.verifyIdToken(req.body.idToken)
+  if (isAllowed(user)) {
     const cookie = await auth.createSessionCookie(req.body.idToken, {
       expiresIn: twoWeeks,
     })
@@ -89,11 +98,13 @@ app.post('/sessionLogin', express.json(), async (req, res) => {
 })
 
 app.use(async (req, res, next) => {
-  try {
-    await auth.verifySessionCookie(req.cookies.__session ?? '')
+  const user = await auth
+    .verifySessionCookie(req.cookies.__session ?? '')
+    .catch(() => undefined)
+  if (user && isAllowed(user)) {
     res.set('Cache-Control', 'private')
     next()
-  } catch {
+  } else {
     res.redirect('/login.html')
   }
 })
@@ -151,8 +162,9 @@ gcloud run deploy jbrowse \
 
 `--allow-unauthenticated` lets the request reach the service, which does the
 checking. Firebase Hosting can sit in front with a rewrite of `**` to this
-service, which is why the cookie is named `__session`. Before serving real data,
-add the CSRF check from Firebase's
+service, which is why the cookie is named `__session`.
+
+**Before serving real data**, add the CSRF check from Firebase's
 [session cookie guide](https://firebase.google.com/docs/auth/admin/manage-cookies)
 to `/sessionLogin`.
 

@@ -75,7 +75,10 @@ environment variable), since a new one signs everyone out.
 ## nginx
 
 nginx asks the proxy about each request with `auth_request`, and sends a visitor
-without a session to the sign-in page:
+without a session to the sign-in page. Both lines are on the whole server, so a
+`location` added later, such as
+[one for cache headers](/docs/config_guides/deploying#let-browsers-keep-the-scripts),
+is behind the login too:
 
 ```nginx
 server {
@@ -84,7 +87,11 @@ server {
   # ssl_certificate lines here
   root /var/www/jbrowse;
 
+  auth_request /oauth2/auth;
+  error_page 401 = /oauth2/sign_in;
+
   location /oauth2/ {
+    auth_request off;
     proxy_pass http://127.0.0.1:4180;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -95,17 +102,13 @@ server {
   }
 
   location = /oauth2/auth {
+    auth_request off;
     proxy_pass http://127.0.0.1:4180;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-Uri $request_uri;
     proxy_set_header Content-Length "";
     proxy_pass_request_body off;
-  }
-
-  location / {
-    auth_request /oauth2/auth;
-    error_page 401 = /oauth2/sign_in;
   }
 }
 ```

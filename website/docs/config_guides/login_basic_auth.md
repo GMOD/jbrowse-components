@@ -10,8 +10,8 @@ HTTP Basic auth asks for a username and password in the browser's own dialog,
 once per browser session, and needs nothing beyond the web server that already
 serves JBrowse. Each person gets their own password, so access is handed out and
 taken back one line at a time. Put the whole JBrowse folder behind it, data
-included; [](/docs/config_guides/behind_a_login) lists the rules every method
-shares.
+included ([](/docs/config_guides/behind_a_login) lists the rules every method
+shares).
 
 ## Give each person a password
 
@@ -19,7 +19,7 @@ Create the password file with `htpasswd` (in `apache2-utils` on Debian and
 Ubuntu, `httpd-tools` on Red Hat), then add each person:
 
 ```bash
-sudo htpasswd -c /etc/nginx/jbrowse.htpasswd alice   # -c creates the file
+sudo htpasswd -c /etc/nginx/jbrowse.htpasswd alice   # -c creates the file, erasing one already there
 sudo htpasswd /etc/nginx/jbrowse.htpasswd bob
 ```
 
@@ -73,7 +73,9 @@ server {
   # ssl_certificate lines here
   root /var/www/jbrowse;
 
-  location /groupA/ {
+  # ^~ keeps a regex location in the same server, such as one setting cache
+  # headers on config.json, from answering for this folder without the password
+  location ^~ /groupA/ {
     auth_basic "Group A";
     auth_basic_user_file /etc/nginx/groupA.htpasswd;
   }
