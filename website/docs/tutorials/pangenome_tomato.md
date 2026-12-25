@@ -80,12 +80,12 @@ JBrowse 5 development build until JBrowse 5 ships. We welcome your
 
 ```bash
 # Debian/Ubuntu
-sudo apt install tabix minimap2 samtools sra-toolkit vcftools bedtools \
+sudo apt install tabix seqtk minimap2 samtools sra-toolkit vcftools bedtools \
   hisat2
 # or conda, which has every tool above
-conda install -c bioconda -c conda-forge minigraph gfatools htslib minimap2 \
-  samtools liftoff ncbi-datasets-cli ucsc-bedgraphtobigwig ucsc-liftover \
-  sra-tools vcftools bedtools hisat2
+conda install -c bioconda -c conda-forge minigraph gfatools htslib seqtk \
+  minimap2 samtools liftoff ncbi-datasets-cli ucsc-bedgraphtobigwig \
+  ucsc-liftover sra-tools vcftools bedtools hisat2
 # or Linux x86_64 binaries for the tools apt lacks
 wget -P ~/.local/bin \
   https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
@@ -94,7 +94,7 @@ wget -P ~/.local/bin \
   https://genome-browser.s3.amazonaws.com/admin/exe/linux.x86_64/liftOver
 chmod +x ~/.local/bin/datasets ~/.local/bin/dataformat ~/.local/bin/bedGraphToBigWig ~/.local/bin/liftOver
 # any platform
-# gfa-to-tabix 6.2.0 or later
+# gfa-to-tabix 6.8.0 or later
 cargo install gfa-to-tabix
 ```
 
