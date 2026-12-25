@@ -67,6 +67,11 @@ check per location was 200 requests on every RPC for a 200-bigWig
 - `renewToken` advances the issue number, since Apollo overrides `removeToken`.
 - A prompt the assembly load opens for an account the config declares sits inside
   a file read, which gives up after 30 seconds. The next read uses the login.
+- A login that fails or is cancelled is not asked for again by a call already
+  out, only by the next one. `withLogin` keeps this, since Apollo overrides
+  `getToken`.
+- A worker read that catches errors has to pass on `isAuthNeededException`, or
+  an expired login reads as missing data.
 - Files on one url share their requests, so `AccountFile` reads again when it is
   refused for a token other than its own.
 
