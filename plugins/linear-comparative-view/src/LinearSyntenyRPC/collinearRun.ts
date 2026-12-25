@@ -1,5 +1,3 @@
-import type { Feature } from '@jbrowse/core/util'
-
 export interface RunMember {
   start: number
   end: number
@@ -9,111 +7,61 @@ export interface RunMember {
   mateEnd: number
 }
 
-export interface CollinearRun {
-  start: number
-  end: number
-  mateStart: number
-  mateEnd: number
-  count: number
-}
-
 // how much of the shorter of two alignments may overlap its neighbour, on each
 // axis by that axis's own lengths
 const MAX_OVERLAP = 0.5
 
-function follows(gap: number, before: number, lengths: [number, number]) {
-  return before <= gap && before >= -MAX_OVERLAP * Math.min(...lengths)
+function within(gap: number, between: number, a: number, b: number) {
+  return between <= gap && between >= -MAX_OVERLAP * Math.min(a, b)
 }
 
-function adjacent(a: RunMember, b: RunMember, gap: number) {
+/** `b` starts at or after `a`, and follows it along both genomes. */
+function follows(a: RunMember, b: RunMember, gap: number) {
   return (
-    follows(gap, b.start - a.end, [a.end - a.start, b.end - b.start]) &&
-    follows(
+    within(gap, b.start - a.end, a.end - a.start, b.end - b.start) &&
+    within(
       gap,
       a.strand < 0 ? a.mateStart - b.mateEnd : b.mateStart - a.mateEnd,
-      [a.mateEnd - a.mateStart, b.mateEnd - b.mateStart],
+      a.mateEnd - a.mateStart,
+      b.mateEnd - b.mateStart,
     )
   )
 }
 
-export function runMember(feature: Feature): RunMember | undefined {
-  const mate = feature.get('mate') as
-    | { refName: string; start: number; end: number }
-    | undefined
-  return mate
-    ? {
-        start: feature.get('start'),
-        end: feature.get('end'),
-        strand: feature.get('strand') ?? 1,
-        mateRefName: mate.refName,
-        mateStart: mate.start,
-        mateEnd: mate.end,
-      }
-    : undefined
-}
-
 /**
- * The run of alignments `seed` belongs to: every one reached from it through
- * neighbours on the same mate contig and strand that advance along both genomes
- * with at most `gap` bp between them on either.
+ * The run of alignments `seed`, one of `members`, belongs to: every one reached
+ * from it through neighbours on the same mate contig and strand that advance
+ * along both genomes with at most `gap` bp between them on either.
  *
- * Reached through any neighbour rather than the nearest, since a nearest-first
- * walk gives a different run from each genome: 162 of 249 peach and grape runs
- * agreed that way, and all of them this way.
+ * Any neighbour joins rather than the nearest alone, since a nearest-first walk
+ * gives a different run from each genome.
  */
-export function collinearRun(
-  members: readonly RunMember[],
-  seed: RunMember,
+export function collinearRun<T extends RunMember>(
+  members: readonly T[],
+  seed: T,
   gap: number,
-): CollinearRun {
+): T[] {
   const pool = members
     .filter(m => m.mateRefName === seed.mateRefName && m.strand === seed.strand)
     .sort((a, b) => a.start - b.start || a.end - b.end)
-  const longest = pool.reduce((max, m) => Math.max(max, m.end - m.start), 0)
-  const reach = gap + longest
-  const seen = new Set<number>()
-  const queue = pool.flatMap((m, i) =>
-    m.start === seed.start &&
-    m.end === seed.end &&
-    m.mateStart === seed.mateStart &&
-    m.mateEnd === seed.mateEnd
-      ? [i]
-      : [],
-  )
-  const run = {
-    start: seed.start,
-    end: seed.end,
-    mateStart: seed.mateStart,
-    mateEnd: seed.mateEnd,
-    count: 0,
+  const parent = pool.map((_, i) => i)
+  const root = (i: number) => {
+    let r = i
+    while (parent[r] !== r) {
+      parent[r] = parent[parent[r]!]!
+      r = parent[r]!
+    }
+    return r
   }
-  for (const i of queue) {
-    seen.add(i)
-  }
-  while (queue.length) {
-    const i = queue.pop()!
-    const m = pool[i]!
-    run.start = Math.min(run.start, m.start)
-    run.end = Math.max(run.end, m.end)
-    run.mateStart = Math.min(run.mateStart, m.mateStart)
-    run.mateEnd = Math.max(run.mateEnd, m.mateEnd)
-    run.count++
-    const visit = (j: number, joined: boolean) => {
-      if (joined && !seen.has(j)) {
-        seen.add(j)
-        queue.push(j)
+  // forward from each only as far as it can reach, so one long alignment
+  // widens its own scan and nobody else's
+  for (const [i, a] of pool.entries()) {
+    for (let j = i + 1; j < pool.length && pool[j]!.start - a.end <= gap; j++) {
+      if (root(i) !== root(j) && follows(a, pool[j]!, gap)) {
+        parent[root(j)] = root(i)
       }
     }
-    for (
-      let j = i + 1;
-      j < pool.length && pool[j]!.start - m.start <= reach;
-      j++
-    ) {
-      visit(j, adjacent(m, pool[j]!, gap))
-    }
-    for (let j = i - 1; j >= 0 && m.start - pool[j]!.start <= reach; j--) {
-      visit(j, adjacent(pool[j]!, m, gap))
-    }
   }
-  return run
+  const run = root(pool.indexOf(seed))
+  return pool.filter((_, i) => root(i) === run)
 }

@@ -1,11 +1,12 @@
 import { getBpDisplayStr, getSession, toLocale } from '@jbrowse/core/util'
-import { getRpcSessionId } from '@jbrowse/core/util/tracks'
+import { adapterSpelling, getRpcSessionId } from '@jbrowse/core/util/tracks'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 
 import { centerStackOnFeature } from '../SyntenyFeatureDetail/centerOnFeature.ts'
 
-import type { CollinearRun } from '../LinearSyntenyRPC/collinearRun.ts'
+import type { ResolvedBlock } from '../LinearSyntenyRPC/resolveBlock.ts'
 import type { FeatPos, LinearSyntenyDisplayModel } from './model.ts'
+import type { Region } from '@jbrowse/core/util'
 
 export type BlockPart = 'whole' | 'left' | 'right'
 
@@ -14,6 +15,8 @@ export const BLOCK_PARTS: { part: BlockPart; label: string }[] = [
   { part: 'left', label: 'Left end' },
   { part: 'right', label: 'Right end' },
 ]
+
+const MIRRORED = { whole: 'whole', left: 'right', right: 'left' } as const
 
 const MAX_BLOCK_GAP = 100_000
 // either side of a block's end, room for the genes and repeats beside it
@@ -42,11 +45,36 @@ function around(bp: number, length: number) {
   }
 }
 
+/**
+ * `span` cut to the displayed region it is in, as a row showing part of a
+ * contig cannot be sent past it; uncut where the row shows none of it.
+ */
+export function withinShown(
+  span: { start: number; end: number },
+  refName: string,
+  shown: readonly Region[],
+) {
+  const region = shown.find(
+    r => r.refName === refName && r.start < span.end && r.end > span.start,
+  )
+  return region
+    ? {
+        start: Math.max(span.start, region.start),
+        end: Math.min(span.end, region.end),
+      }
+    : span
+}
+
 /** The windows on the two genomes that show `part` of a block. */
 export function blockPartSpans(
-  { start, end, mateStart, mateEnd }: CollinearRun,
+  {
+    start,
+    end,
+    mateStart,
+    mateEnd,
+    strand,
+  }: Pick<ResolvedBlock, 'start' | 'end' | 'mateStart' | 'mateEnd' | 'strand'>,
   part: BlockPart,
-  strand: number,
   lengths: { own: number; mate: number },
 ) {
   // the mate end facing a reversed block's left end is its right one
@@ -87,6 +115,7 @@ export async function centerOnBlock({
   }
   const gap = blockGap(own.end, mate.end)
   const { adapterConfig, view, level } = model
+  const mateAssembly = assemblyManager.get(feat.mate.assemblyName)!
   const block = await rpcManager.call(
     getRpcSessionId(model),
     'SyntenyResolveBlock',
@@ -102,13 +131,14 @@ export async function centerOnBlock({
         },
       ],
       seed: {
+        featureId: feat.id,
         start: feat.start,
         end: feat.end,
         strand: feat.strand,
         mateStart: feat.mate.start,
         mateEnd: feat.mate.end,
       },
-      targetAssemblyName: feat.mate.assemblyName,
+      targetAssemblyName: adapterSpelling(mateAssembly, adapterConfig),
       gap,
     },
   )
@@ -119,7 +149,11 @@ export async function centerOnBlock({
     session.notify('Could not find the block of this alignment', 'warning')
     return
   }
-  const spans = blockPartSpans(block, part, feat.strand, {
+  const upper = view.views[level]?.displayedRegions ?? []
+  const lower = view.views[level + 1]?.displayedRegions ?? []
+  // left and right as the upper row draws them
+  const flipped = upper.find(r => r.refName === feat.refName)?.reversed
+  const spans = blockPartSpans(block, flipped ? MIRRORED[part] : part, {
     own: own.end,
     mate: mate.end,
   })
@@ -130,11 +164,11 @@ export async function centerOnBlock({
       uniqueId: feat.id,
       refName: feat.refName,
       assemblyName: feat.assemblyName,
-      ...spans.own,
+      ...withinShown(spans.own, feat.refName, upper),
       mate: {
         refName: feat.mate.refName,
         assemblyName: feat.mate.assemblyName,
-        ...spans.mate,
+        ...withinShown(spans.mate, feat.mate.refName, lower),
       },
     },
     assemblyManager,
@@ -142,12 +176,12 @@ export async function centerOnBlock({
   if (problems.length > 0) {
     session.notify(problems.join(' ... '), 'warning')
   } else {
-    const rule =
-      'block' in feat.attributes
-        ? 'as the file states it'
-        : `gaps up to ${getBpDisplayStr(gap)}`
+    const noun = block.stated ? 'gene pair' : 'alignment'
+    const rule = block.stated
+      ? 'as the file states it'
+      : `gaps up to ${getBpDisplayStr(gap)}`
     session.notify(
-      `Block of ${toLocale(block.count)} alignment${block.count === 1 ? '' : 's'}, ${getBpDisplayStr(block.end - block.start)} and ${getBpDisplayStr(block.mateEnd - block.mateStart)}, ${rule}`,
+      `Block of ${toLocale(block.count)} ${noun}${block.count === 1 ? '' : 's'}, ${getBpDisplayStr(block.end - block.start)} and ${getBpDisplayStr(block.mateEnd - block.mateStart)}, ${rule}`,
       'info',
     )
   }

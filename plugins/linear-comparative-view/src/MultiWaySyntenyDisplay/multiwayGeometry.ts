@@ -22,7 +22,6 @@ import {
   colorSchemes,
   isAttributeLabels,
   parseAttributeValue,
-  readAttribute,
   readChannelValue,
   syntenyBlockLines,
 } from '@jbrowse/synteny-core'
@@ -32,6 +31,7 @@ import {
   KIND_CIGAR_X,
   KIND_MARKER,
 } from '../LinearSyntenyRPC/syntenyKinds.ts'
+import { statedBlock } from '../statedBlock.ts'
 import { getMate, isArrayRecord, isNamedRecord } from '../syntenyMate.ts'
 import { lanePairKey } from './alignmentOps.ts'
 import { laneGenome } from './copyLane.ts'
@@ -540,10 +540,9 @@ export function ribbonFeatureId(
 }
 
 /**
- * The collinear blocks the pairs' source chains them into, as an MCScan
- * `.anchors` pair states its own: one record per block, spanning the block on
- * the pairs' side with its mate on the other and `strand` -1 where the block
- * runs against that side, and each pair's way to it. A block is painted,
+ * The collinear blocks the pairs' source chains them into (`statedBlock`): one
+ * record per block, spanning the block on the pairs' side with its mate on the
+ * other, and each pair's way to it. A block is painted,
  * hovered and clicked as this record, so it reads the block's own fields and
  * none of one pair's.
  */
@@ -551,17 +550,10 @@ function sourceBlocksOf(records: Iterable<Feature>) {
   const byKey = new Map<string, Feature>()
   const ofPair = new Map<Feature, Feature>()
   for (const record of records) {
-    const name = record.get('block')
+    const stated = statedBlock(record)
     const mate = getMate(record)
-    const start = readAttribute(record, 'blockStart')
-    const end = readAttribute(record, 'blockEnd')
-    const mateStart = readAttribute(record, 'blockMateStart')
-    const mateEnd = readAttribute(record, 'blockMateEnd')
-    if (
-      typeof name === 'string' &&
-      mate &&
-      [start, end, mateStart, mateEnd].every(Number.isFinite)
-    ) {
+    if (stated && mate) {
+      const { name, start, end, mateStart, mateEnd, strand } = stated
       const refName = record.get('refName')
       const key = `block:${mate.assemblyName}:${mate.refName}:${refName}:${name}`
       let block = byKey.get(key)
@@ -572,7 +564,7 @@ function sourceBlocksOf(records: Iterable<Feature>) {
           refName,
           start,
           end,
-          strand: record.get('blockStrand') === -1 ? -1 : 1,
+          strand,
           block: name,
           blockSpan: record.get('blockSpan'),
           mate: {

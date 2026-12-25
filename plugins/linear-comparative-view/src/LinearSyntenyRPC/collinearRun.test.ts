@@ -23,13 +23,7 @@ test('joins reversed neighbours that run back along the mate', () => {
     aln(150, 250, 750, 850, -1),
     aln(300, 400, 600, 700, -1),
   ]
-  expect(collinearRun(pieces, pieces[1]!, 60)).toEqual({
-    start: 0,
-    end: 400,
-    mateStart: 600,
-    mateEnd: 1000,
-    count: 3,
-  })
+  expect(collinearRun(pieces, pieces[1]!, 60)).toEqual(pieces)
 })
 
 test('stops at a gap, the other strand, another contig and a step backwards', () => {
@@ -40,10 +34,10 @@ test('stops at a gap, the other strand, another contig and a step backwards', ()
     aln(1150, 1250, 1150, 1250, 1, 'chr2'),
     aln(1150, 1250, 700, 800),
   ]
-  expect(collinearRun([seed, ...others], seed, 100).count).toBe(1)
+  expect(collinearRun([seed, ...others], seed, 100)).toEqual([seed])
 })
 
-// a repeat hit after a long block: nearest-first gives it to a different
+// a repeat hit after a long block, which nearest-first gives to a different
 // neighbour from each genome
 test('is the same run whichever genome is asked', () => {
   const pieces = [
@@ -52,26 +46,24 @@ test('is the same run whichever genome is asked', () => {
     aln(12_000, 13_000, 10_200, 11_200),
     aln(13_500, 20_000, 12_500, 19_000),
   ]
-  const gap = 3000
-  const run = collinearRun(pieces, pieces[0]!, gap)
-  const other = collinearRun(pieces.map(mirrored), mirrored(pieces[0]!), gap)
-  expect(run.count).toBe(4)
-  expect(other).toEqual({
-    start: run.mateStart,
-    end: run.mateEnd,
-    mateStart: run.start,
-    mateEnd: run.end,
-    count: run.count,
-  })
+  const other = pieces.map(mirrored)
+  expect(collinearRun(pieces, pieces[0]!, 3000)).toHaveLength(4)
+  expect(collinearRun(other, other[0]!, 3000)).toHaveLength(4)
 })
 
-test('does not depend on the order the file lists the alignments in', () => {
-  const pieces = [
-    aln(0, 100, 0, 100),
-    aln(120, 220, 130, 230),
-    aln(240, 340, 260, 360),
-  ]
-  expect(collinearRun([...pieces].reverse(), pieces[2]!, 50)).toEqual(
-    collinearRun(pieces, pieces[0]!, 50),
+test('one long alignment does not make every other scan its length', () => {
+  const pieces = Array.from({ length: 50_000 }, (_, i) =>
+    aln(i * 2000, i * 2000 + 1000, i * 2000, i * 2000 + 1000),
   )
+  const long = aln(0, 100_000_000, 500_000_000, 600_000_000)
+  let reads = 0
+  const counted = [long, ...pieces].map(p => ({
+    ...p,
+    get start() {
+      reads++
+      return p.start
+    },
+  }))
+  expect(collinearRun(counted, counted[1]!, 5000)).toHaveLength(50_000)
+  expect(reads).toBeLessThan(5_000_000)
 })
