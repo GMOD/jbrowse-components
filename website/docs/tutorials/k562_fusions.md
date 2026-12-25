@@ -322,7 +322,13 @@ To see where the calls and the copy number change:
 
 Each call is then drawn as a [link](/docs/config_guides/mark_display#links) to
 its partner. A call whose partner is on another chromosome gets a short stem at
-its breakpoint. That is the figure at the top of the page.
+its breakpoint. That is the figure at the top of the page:
+
+- **BCR-ABL1:** the DNA breaks in the first intron of _ABL1_, about 122 kb
+  before exon 2, where the fusion call is.
+- **NUP214-XKR3:** the DNA breaks 183 bases past the _NUP214_ exon in the fusion
+  call.
+- **The break to chr13** has no fusion call.
 
 ## Reproduce it end to end
 
