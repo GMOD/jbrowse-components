@@ -96,15 +96,22 @@ Files
     (+ .csi, .tbi)                             both ways: the pangenome configs
                                                read the .tbi
 
-  tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz (+ .idx)
+  tomato-microtom-minigraph.parted.MicroTom.walks.gz (+ .idx)
       the walk file the configs read since 2026-12-25, with the prefix
-      tomato-microtom-minigraph.gapmarks.MicroTom as walksUri. It is made as
-      the .MicroTom.walks.gz file below is, from the same alignments, but knows
-      where the assemblies have gaps: gfa-to-tabix 6.8.0 from-gaf --gaps stops
-      a walk at a run of N that an indel of 50 bp or more lies within 1 kb of,
-      and --walks --gaps marks the stop as a gap (nBp:i:), so a viewer doesn't
-      draw the reference across it as deleted. A viewer from before 2026-12-25
-      ignores the mark and does
+      tomato-microtom-minigraph.parted.MicroTom as walksUri. It is made as the
+      .MicroTom.walks.gz file below is, from the same alignments, by
+      gfa-to-tabix 6.8.1, and states two things that file doesn't:
+        - a gap in an assembly. from-gaf --gaps stops a walk at a run of 10 N
+          or more that an indel of 50 bp or more lies within 1 kb of, and
+          --walks --gaps marks the stop as a gap (nBp:i:)
+        - a break wherever one alignment of a contig ends and another starts,
+          between two that touch as well
+      A viewer that reads the marks draws no deletion at either. A viewer from
+      before 2026-12-25 ignores the gap marks
+
+  tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz (+ .idx)
+      the same by gfa-to-tabix 6.8.0, which the configs read for some hours on
+      2026-12-25. It states no break between two alignments that touch
 
   tomato-microtom-minigraph.MicroTom.walks.gz  each assembly's path through
     (+ .idx)                                   the graph, from one more mapping
