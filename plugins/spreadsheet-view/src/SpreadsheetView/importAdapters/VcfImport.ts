@@ -1,8 +1,9 @@
+import { bcfToVcf, isBcf } from '@gmod/bcf'
 import VCF from '@gmod/vcf'
 import { VcfFeature } from '@jbrowse/plugin-variants'
 
 import { isNumber } from './isNumber.ts'
-import { bufferToLines } from './util.ts'
+import { bufferToLines, textToLines } from './util.ts'
 
 function splitInfo(info: string | undefined) {
   return info === undefined || info === '.'
@@ -23,7 +24,9 @@ function withoutSamples<T extends { samples?: unknown }>({
 }
 
 export function parseVcfBuffer(buffer: Uint8Array) {
-  const lines = bufferToLines(buffer)
+  const lines = isBcf(buffer)
+    ? textToLines(bcfToVcf(buffer))
+    : bufferToLines(buffer)
   const header = lines.filter(l => l.startsWith('#')).join('\n')
   const body = lines.filter(l => !l.startsWith('#'))
   const vcfParser = new VCF({ header })

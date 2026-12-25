@@ -16,8 +16,8 @@ export function normalizeSnapshot(snap: Record<string, unknown>) {
  * #config VcfAdapter
  * #trackType VariantTrack
  * #fileFormat variants | VCF (plain) | Loaded entirely into memory; for small files
- * Reads plain-text (non-bgzipped) VCF files. The adapter loads the whole file
- * into memory, so use `VcfTabixAdapter` for large files.
+ * Reads a VCF, or a BCF, that has no index. The adapter loads the whole file
+ * into memory, so use `VcfTabixAdapter` or `BcfAdapter` for large files.
  *
  * #example
  * ```js
@@ -33,8 +33,8 @@ const VcfAdapter = ConfigurationSchema(
   {
     /**
      * #slot
-     * location of the VCF file. May be gzipped; it is read and parsed in full
-     * on first use, so the whole call set has to fit in memory.
+     * location of the VCF file. May be gzipped, or a BCF; it is read and parsed
+     * in full on first use, so the whole call set has to fit in memory.
      */
     vcfLocation: {
       type: 'fileLocation',

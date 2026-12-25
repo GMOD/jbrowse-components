@@ -16,7 +16,7 @@ for your SV data.
 
 The import form reads these formats:
 
-- VCF or VCF.gz (plain text or (b)gzipped)
+- VCF or VCF.gz (plain text or (b)gzipped), or BCF
 - BED, BEDPE
 - STAR-fusion result file
 

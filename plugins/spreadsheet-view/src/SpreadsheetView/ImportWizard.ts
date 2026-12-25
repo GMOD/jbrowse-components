@@ -49,6 +49,7 @@ const fileTypeParsers = {
 const adapterFileTypes: Record<string, (typeof fileTypes)[number]> = {
   VcfAdapter: 'VCF',
   VcfTabixAdapter: 'VCF',
+  BcfAdapter: 'VCF',
   BedAdapter: 'BED',
   BedTabixAdapter: 'BED',
   BedpeAdapter: 'BEDPE',

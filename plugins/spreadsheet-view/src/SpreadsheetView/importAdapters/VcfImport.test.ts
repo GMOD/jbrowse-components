@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { gunzipSync } from 'node:zlib'
 
 import { parseVcfBuffer } from './VcfImport.ts'
 
@@ -85,4 +86,18 @@ test('an INFO value keeps everything after its first =', () => {
     'INFO.HGVS': 'p.Leu54=',
     'INFO.DB': 'true',
   })
+})
+
+test('a BCF makes the sheet its VCF does', () => {
+  const read = (name: string) =>
+    parseVcfBuffer(
+      gunzipSync(
+        fs.readFileSync(
+          path.join(__dirname, '../../../../../test_data/volvox', name),
+        ),
+      ),
+    )
+  const fromBcf = read('volvox.sv.bcf')
+  expect(fromBcf.rowSet.rows.length).toBeGreaterThan(5)
+  expect(fromBcf).toEqual(read('volvox.sv.vcf.gz'))
 })

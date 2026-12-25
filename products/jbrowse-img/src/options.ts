@@ -341,7 +341,7 @@ export const batchOptionDefs: OptionDef[] = [
   {
     name: 'sites',
     description:
-      'The records to render, one image each: a VCF (plain or bgzipped), or a BEDPE (.bedpe or .bedpe.gz) for anything a VCF cannot express (a LINX TSV reshaped by awk)',
+      'The records to render, one image each: a VCF (plain or bgzipped), a BCF, or a BEDPE (.bedpe or .bedpe.gz) for anything a VCF cannot express (a LINX TSV reshaped by awk)',
   },
   {
     name: 'outDir',

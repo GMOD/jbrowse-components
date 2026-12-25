@@ -312,3 +312,36 @@ test('a record spanning two exported regions is exported once', async () => {
     .map(line => line.split('\t')[2])
   expect(ids).toEqual(['del1'])
 })
+
+test('a BCF with no index is read whole, as its VCF is', async () => {
+  const read = async (file: string) => {
+    const adapter = new Adapter(
+      configSchema.create({
+        vcfLocation: {
+          localPath: require.resolve(`../../../../test_data/volvox/${file}`),
+          locationType: 'LocalPathLocation',
+        },
+      }),
+    )
+    const region = {
+      assemblyName: 'volvox',
+      refName: 'ctgA',
+      start: 0,
+      end: 50_001,
+    }
+    const features = await firstValueFrom(
+      adapter.getFeatures(region).pipe(toArray()),
+    )
+    return {
+      refNames: await adapter.getRefNames(),
+      sources: await adapter.getSources([]),
+      features: features.map(f => f.toJSON()),
+      exported: (await adapter.getExportData([region], 'vcf'))
+        ?.split('\n')
+        .filter(line => !line.startsWith('##')),
+    }
+  }
+  const fromBcf = await read('volvox.sv.bcf')
+  expect(fromBcf.features.length).toBeGreaterThan(5)
+  expect(fromBcf).toEqual(await read('volvox.sv.vcf.gz'))
+})

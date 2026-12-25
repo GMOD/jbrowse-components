@@ -70,6 +70,7 @@ test('a local BAM or CRAM with no index needs one chosen', () => {
 
 test.each([
   ['calls.vcf.gz', 'VcfAdapter', 'vcfLocation'],
+  ['calls.bcf', 'VcfAdapter', 'vcfLocation'],
   ['genes.gff3.gz', 'Gff3Adapter', 'gffLocation'],
   ['genes.gtf.gz', 'GtfAdapter', 'gtfLocation'],
   ['peaks.bed.gz', 'BedAdapter', 'bedLocation'],
@@ -104,6 +105,20 @@ test('a local tabix file keeps its tabix adapter given an index, a URL keeps it 
   expect(
     guessTrackConfFromTable(url('https://h/calls.vcf.gz'))?.adapter.type,
   ).toBe('VcfTabixAdapter')
+})
+
+test('a local BCF keeps its BcfAdapter given an index, a URL keeps it always', () => {
+  const index = localFile('calls.bcf.csi')
+  expect(
+    guessTrackConfFromTable(localFile('calls.bcf'), index)?.adapter,
+  ).toEqual({
+    type: 'BcfAdapter',
+    bcfLocation: localFile('calls.bcf'),
+    csiLocation: index,
+  })
+  expect(
+    guessTrackConfFromTable(url('https://h/calls.bcf'))?.adapter.type,
+  ).toBe('BcfAdapter')
 })
 
 test('a bgzipped FASTA reads the .fai it was handed', () => {

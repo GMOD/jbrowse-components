@@ -14,9 +14,9 @@ the [SV inspector](/docs/user_guides/sv_inspector_view) and also works alone.
 - In the import form, pick an assembly and supply a file (URL or local), or pick
   **Open from track** to read a track already in the session
 
-The form reads VCF, BED and BEDPE files, gzipped or not, and STAR-Fusion output.
-It detects the type from the extension, and a STAR-Fusion `.tsv` from its file
-name or its `#FusionName` header.
+The form reads VCF, BED and BEDPE files, gzipped or not, BCF files, and
+STAR-Fusion output. It detects the type from the extension, and a STAR-Fusion
+`.tsv` from its file name or its `#FusionName` header.
 
 ## Working with the table
 

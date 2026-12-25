@@ -3,6 +3,7 @@ import { encodeSessionSpec } from '@jbrowse/browser-test-utils'
 import {
   assertCanvasHasContent,
   findByTestId,
+  findByText,
   navigateToUrl,
   waitForDataLoaded,
 } from '../helpers.ts'
@@ -48,6 +49,18 @@ const suite: TestSuite = {
         await findByTestId(page, 'variant-display', 60000)
         await waitForDataLoaded(page)
         await assertCanvasHasContent(page, '[data-testid="variant_canvas"]')
+      },
+    },
+    {
+      name: 'a BCF opens as a sheet',
+      fn: async page => {
+        await navigateToUrl(
+          page,
+          open({
+            views: [{ type: 'SpreadsheetView', assembly: 'volvox', uri }],
+          }),
+        )
+        await findByText(page, 'INFO.SVTYPE', 60000)
       },
     },
   ],

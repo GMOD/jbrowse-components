@@ -28,6 +28,7 @@
     "clean": "rimraf esm *.tsbuildinfo"
   },
   "dependencies": {
+    "@gmod/bcf": "^2.1.0",
     "@gmod/vcf": "^7.4.1",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/core": "workspace:^",

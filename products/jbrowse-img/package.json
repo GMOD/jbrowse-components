@@ -35,6 +35,7 @@
     "test:integration": "node --import ./src/integrationRegister.mjs --test src/**/*.test.mjs"
   },
   "dependencies": {
+    "@gmod/bcf": "^2.1.0",
     "@jbrowse/add-track-core": "workspace:^",
     "@jbrowse/alignments-core": "workspace:^",
     "@jbrowse/core": "workspace:^",

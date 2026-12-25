@@ -38,12 +38,15 @@ export function parseStrand(strand?: string) {
   return strand === '+' ? 1 : strand === '-' ? -1 : undefined
 }
 
-export function bufferToLines(buffer: Uint8Array) {
-  return new TextDecoder('utf8')
-    .decode(buffer)
+export function textToLines(text: string) {
+  return text
     .split(/\n|\r\n|\r/)
     .map(f => f.trim())
     .filter(f => f !== '')
+}
+
+export function bufferToLines(buffer: Uint8Array) {
+  return textToLines(new TextDecoder('utf8').decode(buffer))
 }
 
 function isBedHeaderLine(line: string) {

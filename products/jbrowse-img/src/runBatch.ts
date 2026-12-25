@@ -5,6 +5,7 @@ import path from 'node:path'
 import readline from 'node:readline'
 import zlib from 'node:zlib'
 
+import { bcfToVcf, isBcf } from '@gmod/bcf'
 import { fileNameOf, matchFormat } from '@jbrowse/add-track-core'
 import { STDIN_ARG, comparativeRole } from '@jbrowse/launch-args'
 
@@ -105,10 +106,11 @@ export function defaultJobs() {
 type RecordStatus = 'ok' | 'failed' | 'exists'
 
 // The magic bytes decide, not the extension, since a `.vcf` may be gzipped
-function readMaybeGzip(file: string) {
+function readSitesText(file: string) {
   const buf = fs.readFileSync(file)
   const gzipped = buf[0] === 0x1f && buf[1] === 0x8b
-  return (gzipped ? zlib.gunzipSync(buf) : buf).toString('utf8')
+  const data = gzipped ? zlib.gunzipSync(buf) : buf
+  return isBcf(data) ? bcfToVcf(data) : data.toString('utf8')
 }
 
 function isBedpe(file: string) {
@@ -118,7 +120,7 @@ function isBedpe(file: string) {
 
 function readJunctions({ sites, passOnly }: BatchOpts) {
   if (!sites) {
-    throw new Error('batch needs --sites <file>: a VCF or a BEDPE')
+    throw new Error('batch needs --sites <file>: a VCF, a BCF or a BEDPE')
   } else if (isBedpe(sites)) {
     if (passOnly) {
       console.warn(
@@ -126,9 +128,9 @@ function readJunctions({ sites, passOnly }: BatchOpts) {
       )
     }
     // a BEDPE row carries no EVENT, so no event's windows are ever ordered
-    return { ...parseBedpe(readMaybeGzip(sites)), refNames: [] }
+    return { ...parseBedpe(readSitesText(sites)), refNames: [] }
   } else {
-    return parseVcfJunctions(readMaybeGzip(sites), { passOnly })
+    return parseVcfJunctions(readSitesText(sites), { passOnly })
   }
 }
 

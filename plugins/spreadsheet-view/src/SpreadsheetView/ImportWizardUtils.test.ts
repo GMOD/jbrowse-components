@@ -13,6 +13,7 @@ describe('detectFileType', () => {
     expect(detectFileType('foo.vcf.gz')).toBe('VCF')
     expect(detectFileType('foo.VCF.GZ')).toBe('VCF')
     expect(detectFileType('foo.vcf.bgz')).toBe('VCF')
+    expect(detectFileType('foo.bcf')).toBe('VCF')
   })
 
   test('detects BED extensions', () => {

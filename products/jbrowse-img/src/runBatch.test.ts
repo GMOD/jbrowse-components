@@ -155,6 +155,22 @@ describe('runBatch', () => {
     expect(rows[2]).toMatch(/\tok$/)
   })
 
+  it('reads a BCF as it reads the VCF it was made from', async () => {
+    const locs = async (name: string) => {
+      mockRenderRegion.mockClear()
+      await runBatch({
+        sites: path.join(__dirname, '../../../test_data/volvox', name),
+        outDir: path.join(dir, name),
+        format: 'svg',
+        progress: steps().progress,
+      })
+      return mockRenderRegion.mock.calls.map(c => (c[0] as { loc: string }).loc)
+    }
+    const fromBcf = await locs('volvox.sv.bcf')
+    expect(fromBcf.length).toBeGreaterThan(5)
+    expect(fromBcf).toEqual(await locs('volvox.sv.vcf.gz'))
+  })
+
   it('renders every record as one row of a linear view, with its windows in the manifest', async () => {
     const vcf = path.join(dir, 'calls.vcf')
     fs.writeFileSync(

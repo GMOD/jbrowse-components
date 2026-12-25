@@ -1,3 +1,4 @@
+import { bcfToVcf, isBcf } from '@gmod/bcf'
 import VcfParser from '@gmod/vcf'
 import { vcfRecordSpan } from '@jbrowse/add-track-core'
 import {
@@ -43,10 +44,12 @@ export default class VcfAdapter extends BaseFeatureDataAdapter<VcfAdapterConfig>
   }
 
   private async setupPre(opts?: BaseOptions) {
-    const buffer = await fetchAndMaybeUnzip(
+    const data = await fetchAndMaybeUnzip(
       openLocation(this.getConf('vcfLocation'), this.pluginManager),
       opts,
     )
+    // BcfAdapter reads a BCF by its index; one with none is read whole here
+    const buffer = isBcf(data) ? new TextEncoder().encode(bcfToVcf(data)) : data
 
     const { headerLines, linesByRef: featureMap } = groupLinesByRef(
       buffer,
