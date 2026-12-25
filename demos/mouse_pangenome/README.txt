@@ -115,14 +115,20 @@ Files
                                             read both as a feature track and as
                                             the segments-per-bubble curve
 
+  mouse-mm39-minigraph.gapmarks.mm39.walks.gz (+ .idx)
+      the walk file the configs read since 2026-12-25, with the prefix
+      mouse-mm39-minigraph.gapmarks.mm39 as walksUri. It is made as the
+      .mm39.walks.gz file below is, from the same alignments, but knows where
+      the assemblies have gaps: gfa-to-tabix from-gaf --gaps stops a walk at a
+      run of N that an indel of 50 bp or more lies within 1 kb of, and
+      gfa-to-tabix 6.7.0 --walks --gaps marks the stop as a gap (nBp:i:), so a
+      viewer doesn't draw the reference across it as deleted. A viewer from
+      before 2026-12-25 ignores the mark and does
+
   mouse-mm39-minigraph.gapstops.mm39.walks.gz (+ .idx)
-      the walk file the configs read since 2026-12-24, with the prefix
-      mouse-mm39-minigraph.gapstops.mm39 as walksUri. It is made as the
-      .mm39.walks.gz file below is, from the same alignments, by gfa-to-tabix
-      6.6.0 from-gaf --gaps: a walk stops at a run of N in its assembly that an
-      indel of 50 bp or more lies within 1 kb of. The file below has such a gap
-      as an insertion, and often as a deletion beside it. A deletion beside a
-      short gap can still be drawn from this one
+      the same walks without the marks, which the configs read for a few hours
+      from 2026-12-24. The .mm39.walks.gz file below has each such gap as an
+      insertion, and often as a deletion beside it
 
   mouse-mm39-minigraph.mm39.walks.gz        each strain's path through the
     (+ .idx)                                graph, from one more mapping of each

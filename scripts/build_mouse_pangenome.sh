@@ -34,7 +34,7 @@
 #
 # Requires: curl, gzip, samtools, bgzip + tabix (htslib), minigraph, gfatools,
 #           gawk (as `awk`), sort, flock, xargs, perl, python3, node (npx) and
-#           gfa-to-tabix 6.6.0 or later, seqtk
+#           gfa-to-tabix 6.7.0 or later, seqtk
 # Usage:    bash scripts/build_mouse_pangenome.sh [outdir]
 #           THREADS=8 JOBS=2 MEM_FLOOR_GB=30 bash scripts/build_mouse_pangenome.sh
 #
@@ -344,12 +344,12 @@ for s in "${ORDER[@]:1}"; do
 done
 if [ ! -s "$PREFIX.mm39.walks.gz" ]; then
   # these are scaffolds: an indel beside a run of N is the assembler's guess, so the
-  # walk stops there
+  # walk stops there, and the walk file marks the stop as a gap
   for fa in chrom/*/*.chr*.fa; do
     case "$fa" in */mm39.*) ;; *) seqtk gap -l 10 "$fa" ;; esac
   done >walks/gaps.bed
   gfa-to-tabix from-gaf "$PREFIX.rgfa.gz" "${GAFS[@]}" --gaps walks/gaps.bed -o walks/walks.gfa.gz
-  gfa-to-tabix walks/walks.gfa.gz --walks --refs mm39 -o "$PREFIX"
+  gfa-to-tabix walks/walks.gfa.gz --walks --refs mm39 --gaps walks/gaps.bed -o "$PREFIX"
 fi
 
 echo
