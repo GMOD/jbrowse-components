@@ -18,6 +18,7 @@ import {
   frameTickXs,
   groupFeatures,
   laneIndelsOf,
+  openedBp,
 } from './layoutMultiWay.ts'
 import { laneProfiles } from './structureOrder.ts'
 import { createDisplayWithSession } from './testEnv.ts'
@@ -381,6 +382,115 @@ describe('a piece turned round beside a gap in the assembly', () => {
   })
 })
 
+/** the pieces drawn under their own reference, by px */
+async function aligned(features: SimpleFeature[]) {
+  const { anchor, lane } = pieceSpans(await drawn(features))
+  const at = new Map(anchor.map(([group, x1, x2]) => [group, [x1!, x2!]]))
+  return lane.flatMap(([group, x1, x2]) => {
+    const own = [x1!, x2!].toSorted((a, b) => a - b)
+    const on = at.get(group)!.toSorted((a, b) => a - b)
+    return own.every((x, i) => Math.abs(x - on[i]!) <= 1) ? [group] : []
+  })
+}
+
+const unmarked = (features: SimpleFeature[]) =>
+  features.filter(f => !f.get('spansWindow'))
+
+/** the lane read from its contig's other end */
+const turnedRound = (parts: readonly Part[]): Part[] =>
+  parts.toReversed().map(part => {
+    if ('piece' in part) {
+      const [start, end, strand = 1] = part.piece
+      return { piece: [start, end, -strand] }
+    }
+    return part
+  })
+
+const gap = { own: 0, n: 100 }
+const joined = { own: 0 }
+
+describe.each([
+  {
+    name: 'an inversion in two pieces after it',
+    parts: [
+      { piece: [0, 50_000] },
+      gap,
+      { piece: [80_000, 100_000, -1] },
+      joined,
+      { piece: [50_000, 80_000, -1] },
+      joined,
+      { piece: [100_000, 200_000] },
+    ],
+  },
+  {
+    name: 'an inversion in two pieces before it',
+    parts: [
+      { piece: [0, 50_000] },
+      joined,
+      { piece: [80_000, 100_000, -1] },
+      joined,
+      { piece: [50_000, 80_000, -1] },
+      gap,
+      { piece: [100_000, 200_000] },
+    ],
+  },
+  {
+    name: 'a small hit from far back before it',
+    parts: [
+      { piece: [100_000, 150_000] },
+      joined,
+      { piece: [20_000, 20_200] },
+      gap,
+      { piece: [150_200, 200_000] },
+    ],
+  },
+] satisfies { name: string; parts: Part[] }[])(
+  'a gap in the assembly with $name',
+  ({ parts }) => {
+    test.each([
+      ['along', parts],
+      ['against', turnedRound(parts)],
+    ])(
+      'draws every piece where the lane without it does, running %s the reference',
+      async (_way, lane) => {
+        const features = laneRecords(lane)
+        const without = await aligned(unmarked(features))
+        expect(without.length).toBeGreaterThanOrEqual(2)
+        expect(await aligned(features)).toEqual(expect.arrayContaining(without))
+      },
+    )
+  },
+)
+
+test('a gap in the assembly with an inversion before it, 25 kb of the reference deleted ahead of that, keeps the pieces either side under their own', async () => {
+  const parts: Part[] = [
+    { piece: [0, 50_000] },
+    joined,
+    { piece: [75_000, 100_000, -1] },
+    gap,
+    { piece: [100_000, 200_000] },
+  ]
+  expect(await aligned(laneRecords(parts))).toEqual(
+    expect.arrayContaining(['L-piece0', 'L-piece4']),
+  )
+  expect(await aligned(laneRecords(turnedRound(parts)))).toEqual(
+    expect.arrayContaining(['L-piece0', 'L-piece4']),
+  )
+})
+
+test('a small hit elsewhere in the lane leaves both sides of a gap under their own reference', async () => {
+  const parts: Part[] = [
+    { piece: [0, 60_000] },
+    gap,
+    { piece: [114_000, 180_000] },
+    joined,
+    { piece: [80_000, 80_500] },
+  ]
+  for (const lane of [parts, turnedRound(parts)]) {
+    expect(await aligned(laneRecords(lane))).toHaveLength(2)
+  }
+})
+
 /**
  * A lane of up to eight pieces with gaps, deletions, insertions, turned pieces
  * and steps back, running on past the window
@@ -449,6 +559,47 @@ function seesEveryGap(features: SimpleFeature[]) {
     (f, i) => held[i] || !f.get('spansWindow') || i < first || i > last,
   )
 }
+
+/** how far right of its own reference base each piece read on `strand` opens */
+function shiftsOn(features: SimpleFeature[], strand: 1 | -1) {
+  const { features: placed, assemblyGaps } = heldOf(features)
+  const openings = laneIndelsOf(groupFeatures(placed), assemblyGaps).openings(
+    'L',
+    'ctg',
+    strand < 0,
+  )
+  return placed
+    .filter(f => f.get('strand') === strand)
+    .map(f => {
+      const { start } = f.get('mate') as { start: number }
+      const opened = openedBp(openings, start, true)
+      return opened + (strand < 0 ? f.get('end') : -f.get('start'))
+    })
+}
+
+// By pairs, since the lane slides as a whole where a gap brings more of it
+// under the reference and its median moves
+test('marking the gaps parts no two pieces of one strand that line up without', () => {
+  let pairs = 0
+  for (let seed = 1; seed <= 150; seed++) {
+    const features = laneRecords(randomLane(seed))
+    for (const strand of [1, -1] as const) {
+      const without = shiftsOn(unmarked(features), strand)
+      const marked = shiftsOn(features, strand)
+      without.forEach((shift, i) => {
+        without.slice(0, i).forEach((other, j) => {
+          if (shift === other) {
+            pairs++
+            expect({ seed, strand, i, j, bp: marked[i]! - marked[j]! }).toEqual(
+              { seed, strand, i, j, bp: 0 },
+            )
+          }
+        })
+      })
+    }
+  }
+  expect(pairs).toBeGreaterThan(250)
+})
 
 // The length of a gap is a placeholder, so nothing may depend on it
 test('making every gap longer changes nothing drawn or stated', async () => {

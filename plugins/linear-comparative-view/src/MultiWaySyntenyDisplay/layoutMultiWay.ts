@@ -575,6 +575,16 @@ type PlacedPiece = { lane: MatePlacement; anchor: MultiWayPlacement }
 
 type Parted = ReturnType<typeof partedBy>
 
+/**
+ * lane bp `start` to `end` between two pieces of the drawn strand with a gap in
+ * the assembly between them, which lie `anchorBp` apart on the anchor
+ */
+interface GapCrossing {
+  start: number
+  end: number
+  anchorBp: number
+}
+
 /** the stretches of `start`..`end` that `spans` leave uncovered */
 function uncoveredSpans(
   spans: { start: number; end: number }[],
@@ -632,6 +642,7 @@ function laneGapsOf(
   )
   const openings: LaneOpening[] = []
   const gaps: LaneChange[] = []
+  const acrossGaps: GapCrossing[] = []
   const startsWithin = (
     anchor: LanePiece['anchor'],
     held: LanePiece['anchor'],
@@ -677,14 +688,24 @@ function laneGapsOf(
       lo,
       hi,
     ).some(rest => placedElsewhere(left.anchor.refName, rest.start, rest.end))
-    if (
-      anchorGap !== undefined &&
-      !arrayPiece(left) &&
-      !arrayPiece(right) &&
-      oneWindow(left.lane, right.lane) &&
-      !parted(left.lane, right.lane) &&
-      (oneRecord(left.lane, right.lane) || !elsewhere)
-    ) {
+    const paired =
+      anchorGap !== undefined && !arrayPiece(left) && !arrayPiece(right)
+    const opens = oneRecord(left.lane, right.lane) || !elsewhere
+    if (paired && parted(left.lane, right.lane)) {
+      // a stray hit beside the gap sets no distance to what lies past it
+      acrossGaps.push({
+        start: left.lane.end,
+        end: right.lane.start,
+        anchorBp:
+          opens ||
+          Math.min(
+            left.lane.end - left.lane.start,
+            right.lane.end - right.lane.start,
+          ) >= SPLIT_AT_GAP_BP
+            ? hi - lo
+            : 0,
+      })
+    } else if (paired && oneWindow(left.lane, right.lane) && opens) {
       const at = left.lane.end
       const net = hi - lo - laneGap
       if (laneGap >= 0 && net >= SPLIT_AT_GAP_BP) {
@@ -716,7 +737,7 @@ function laneGapsOf(
       }
     }
   })
-  return { openings, gaps }
+  return { openings, gaps, acrossGaps }
 }
 
 /**
@@ -725,12 +746,16 @@ function laneGapsOf(
  * fetch holds no piece of. The gap's length is no distance and the bases beside
  * it are no change, so the anchor alone sets how far apart the two sides draw,
  * read on `orientation`: none where the lane comes back over anchor it passed.
+ * Between two pieces of the drawn strand (`crossings`) the gaps open no more
+ * than those two need, the last one what the others leave, so a turned piece
+ * beside a gap moves nothing past it.
  * A piece on another anchor contig inside the stretch keeps it as it is.
  */
 function assemblyGapOpenings(
   sorted: readonly PlacedPiece[],
   orientation: number,
   gaps: readonly AssemblyGap[],
+  crossings: readonly GapCrossing[],
 ) {
   const openings = new Map<number, LaneOpening>()
   for (const { start, end, anchor } of gaps) {
@@ -754,6 +779,17 @@ function assemblyGapOpenings(
     if (!sorted.some(({ lane }) => lane.end > at && lane.start < to)) {
       openings.set(at, { at, to, bp: Math.max(0, upTo - from) })
     }
+  }
+  for (const { start, end, anchorBp } of crossings) {
+    const inside = [...openings.values()]
+      .filter(({ at, to = at }) => at >= start && to <= end)
+      .sort((a, b) => a.at - b.at)
+    const closed = inside.reduce((bp, { at, to = at }) => bp + to - at, 0)
+    let left = Math.max(0, anchorBp - (end - start - closed))
+    inside.forEach((opening, i) => {
+      opening.bp = i === inside.length - 1 ? left : Math.min(opening.bp, left)
+      left -= opening.bp
+    })
   }
   return [...openings.values()]
 }
@@ -836,7 +872,7 @@ export function laneIndelsOf(
     const parted = partedBy(inAssembly)
     const inversions = laneInversionsOf(list, parted)
     const strands = [1, -1].map(orientation => {
-      const { openings, gaps } = laneGapsOf(
+      const { openings, gaps, acrossGaps } = laneGapsOf(
         list,
         orientation,
         (refName, lo, hi) => placedAnchor(assemblyName, refName, lo, hi),
@@ -845,7 +881,9 @@ export function laneIndelsOf(
       return {
         orientation,
         openings: openings
-          .concat(assemblyGapOpenings(list, orientation, inAssembly))
+          .concat(
+            assemblyGapOpenings(list, orientation, inAssembly, acrossGaps),
+          )
           .sort((a, b) => a.at - b.at),
         gaps,
       }

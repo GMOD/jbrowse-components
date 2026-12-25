@@ -39,6 +39,12 @@ alignment empties one lane.
   every gap longer and checks that the drawing stays the same. Drawing the two
   sides end to end would move one off its anchor stretch, which reads as a
   deletion.
+  Two pieces of the drawn strand that line up without the gap record line up
+  with it, whatever turned pieces or stray hits lie between them and the gap.
+  A turned piece itself can sit off: forward 0-50k, turned 75-100k, a gap,
+  forward 100-200k draws the turned piece 25 kb off, since the whole hole opens
+  at the gap. Splitting it, by where the turned pieces align, between the spot
+  before them and the gap would fix that and is unbuilt.
 - A gene draws the one transcript the feature track's `representative` draws, so
   a lane's introns, label and hole cuts sit on it.
 - Strand is the record's, never the drawn twist.
