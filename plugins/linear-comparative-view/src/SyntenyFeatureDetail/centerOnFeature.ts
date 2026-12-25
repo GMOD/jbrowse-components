@@ -105,6 +105,13 @@ export function syntenyCenterTargets({
   return { targets, missing }
 }
 
+const MARGIN = 0.2
+
+// The follow maps the anchor's window through the CIGAR, and a window reaching
+// an indel takes in all of it on the other row. So a followed stretch is framed
+// just inside its ends, which are indels.
+const FOLLOWED_STRETCH_MARGIN = -0.01
+
 /**
  * Both sides onto their rows, each attempted whichever fails, and
  * a message for every side that could not move. One stack move, and
@@ -116,13 +123,18 @@ export function centerStackOnFeature({
   view,
   level,
   feat,
+  isStretch = false,
   assemblyManager,
 }: {
   view: FollowAnchorHost & { views: LinearGenomeViewModel[] }
   level: number | undefined
   feat: SimpleFeatureSerialized
+  // `feat` is one stretch of matches between an alignment's indels
+  isStretch?: boolean
   assemblyManager: AssemblyNameResolver
 }) {
+  const margin =
+    isStretch && view.followSynteny ? FOLLOWED_STRETCH_MARGIN : MARGIN
   const { targets, missing } = syntenyCenterTargets({
     views: view.views,
     level,
@@ -134,7 +146,7 @@ export function centerStackOnFeature({
     let moved: LinearGenomeViewModel | undefined
     for (const { view: row, loc } of targets) {
       try {
-        row.navTo(loc, 0.2)
+        row.navTo(loc, margin)
         moved ??= row
       } catch (e) {
         problems.push(`${e}`)
@@ -172,6 +184,7 @@ export function centerItems({
         view,
         level,
         feat: target,
+        isStretch: target === stretch,
         assemblyManager: session.assemblyManager,
       })
       if (problems.length > 0) {
