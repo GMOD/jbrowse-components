@@ -85,6 +85,20 @@ Some types take settings of their own, written on the
 - **`link`** takes an `interpolate` for the curve and a `bandPosition` for its
   feet ([Links](#links))
 
+A heatmap strip is a `rect` colored by a ramp over a field:
+
+```json
+{
+  "mark": "rect",
+  "encoding": {
+    "color": {
+      "field": "score",
+      "scale": { "type": "linear", "range": ["white", "red"] }
+    }
+  }
+}
+```
+
 A line whose color is a scale over the field `y` plots takes the color of the
 value under each pixel, so a threshold at 0 with two colors changes color where
 the line crosses the axis.
