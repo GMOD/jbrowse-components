@@ -5,16 +5,31 @@ description:
 guide_category: Core concepts
 ---
 
-Most linear displays compose `MultiRegionDisplayMixin`, which installs the
-autoruns that manage fetch lifecycle, cancellation, and cache invalidation. You
-override `fetchNeeded` (usually via `fetchEachRegion`) and declare `rpcProps` as
-the cache key. Understand this chain before writing a display or debugging an
-unexpected refetch in any display.
+For anyone writing a display, or finding out why one refetches. Most linear
+displays compose `MultiRegionDisplayMixin`, which decides when to fetch, cancel
+and reuse data. You supply `fetchNeeded`, which makes the call, and `rpcProps`,
+the settings that make held data out of date.
 
-Displays whose data isn't partitioned by region compose `GlobalFetchMixin`
-instead and install a fetch autorun. See
-[display foundations](/docs/developer_guides/creating_display#display-foundations)
-for which foundation each in-tree display uses.
+A display whose data is not split by region composes `GlobalFetchMixin` instead;
+see
+[display foundations](/docs/developer_guides/creating_display#display-foundations).
+
+## The whole fetch chain
+
+<Figure caption="A blocked display re-measures at each settled viewport and fetches once the window is small enough." src="/img/fetch_chain.png" />
+
+A visible block needs no fetch when both of these hold:
+
+- **The loaded span covers it** (`isBlockCovered`). A fetch loads past the
+  viewport, so a small pan is already covered.
+- **The loaded data is still valid** (`isCacheValid`), meaning the settings and
+  arguments it was fetched with are the ones a fetch now would use.
+
+When zoom makes data out of date, say so through one of two hooks:
+
+- `zoomFetchArgs`: arguments for the worker that depend on zoom, such as a bin
+  size. The old data stays on screen, without a scrim, until the new data lands.
+- `regionHasData`: false when what is held does not serve the current zoom.
 
 ## The fetch autoruns
 
@@ -34,44 +49,18 @@ for which foundation each in-tree display uses.
 
 `clearAllRpcData()`:
 
-- cancels the in-flight fetch
+- cancels the in-flight fetch, which starts a new one
 - clears `error` and `loadedRegions`, which holds each region's payload
 - resets the canvas-drawn flag
 - calls `clearDisplaySpecificData()`, the hook a display overrides only where it
   holds something beside the store
 
-Cancelling bumps `fetchGeneration`. That re-fires `FetchVisibleRegions`, which
-starts fresh fetches.
-
 <Figure caption="Three of the four autoruns end in the same cancel. clearAllRpcData() discards the loaded data; invalidateSettings() keeps it under the scrim." src="/img/display_autoruns.png" />
-
-`clearAllRpcData()` leaves the too-large gate alone. `regionTooLarge` is derived
-from the cached byte estimate, and a blocked display re-takes that estimate once
-per settled viewport. The gate therefore releases itself and needs no imperative
-clear. `clearAllRpcData()` keeps the estimate, so the banner does not flicker on
-an ordinary clear.
-
-## The whole fetch chain
-
-<Figure caption="A blocked display re-measures at each settled viewport and fetches once the window is small enough." src="/img/fetch_chain.png" />
-
-`isBlockCovered` compares the block against the loaded bounds. The loaded bounds
-extend past the viewport, so after a small pan they still cover the block and
-nothing is fetched. `isCacheValid` checks whether the data held for a region is
-still valid for the current view, by comparing the whole fetch key; a display
-does not override it. A display whose data falls out of date for reasons the
-bounds can't detect reports that through `zoomFetchArgs` (the zoom-derived
-arguments a fetch now would send the worker, which the foundation stamps beside
-each region) or `regionHasData` (whether what the last fetch stored is still
-valid at this zoom).
 
 ## Implementing fetchNeeded
 
-`fetchNeeded` is the hook you override to make RPC calls. Use `fetchEachRegion`,
-which runs one RPC per region in parallel over the `fetchRegions(needed, work)`
-primitive. It applies both `ctx.isStale()` guards for you, and omitting either
-guard writes stale data. `LinearScoreDisplay` has a complete `fetchNeeded`, in
-an `.actions(self => ({ ... }))` block:
+Use `fetchEachRegion`, which runs one RPC per region in parallel and skips
+storing a result once the user has moved on:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/model.ts#fetchNeeded -->
 
@@ -104,41 +93,25 @@ fetchNeeded(needed: { region: Region; displayedRegionIndex: number }[]) {
 },
 ```
 
-`call` reaches the worker through **`ctx.callRpc`**, not `rpcManager.call`. The
-context injects this fetch's signal and its status callback, so the cancel and
-the progress bar track every RPC a fetch issues. If you pass them by hand and
-forget one, there is no error: the display loses cancellation or progress. The
-envelope keeps the literal method name at the call site, so the registry's types
-for args and return still apply. Each region receives a separate `ctx`, so every
-region's progress aggregates into one bar.
-
-Put a batch-wide step that runs after every region has loaded in `onComplete`.
-It runs once, under the same staleness guard. Both feature displays commit their
-region-too-large measurements there. Those measurements must be atomic across
-the batch, even though the payloads are not.
+- **Call the worker through `ctx.callRpc`**, not `rpcManager.call`. The context
+  adds this fetch's abort signal and progress callback. Without them the display
+  cannot be cancelled and shows no progress, and no error says so.
+- **Put a step for after every region has loaded in `onComplete`.** It runs
+  once, and only if the user has not moved on.
 
 ### The two batched counterparts
 
-Reach past `fetchEachRegion` when the worker does not return one payload per
-region:
+Use one of these when the worker does not return one payload per region:
 
-- **`fetchAllRegions`** hands all regions to a single RPC call that returns one
-  result per region, `results[i]` paired with `needed[i]`. Use it when the
-  adapter serves the whole set more efficiently in one pass. BigWig, for
-  example, coalesces adjacent on-disk blocks across region boundaries, which N
-  independent calls cannot do.
-- **`fetchRegionsBatched`** is for a worker result that covers every region and
-  cannot be split, such as multi-sample variant's `cellData` or MAF's per-batch
-  sample union. It makes one `call` and one `commit`, and marks every region
-  loaded together. It takes the region list as an argument in place of the
-  plan's `needed`, because a display using it picks the set itself. The variant
-  matrix lays columns out across the whole visible width, so a partial refetch
-  has no meaning there.
+- **`fetchAllRegions`** hands all regions of one genome to a single call that
+  returns one result per region, `results[i]` for `needed[i]`. BigWig uses it,
+  because one read can serve blocks that sit next to each other in the file.
+- **`fetchRegionsBatched`** is for one result covering every region that cannot
+  be split, such as the genotype matrix of a multi-sample VCF. It takes the
+  region list as an argument, so a display can refetch the whole visible set
+  when only part of it is missing.
 
-MAF shows the second helper in use. Its per-region call, shared with its summary
-tier, runs a second RPC concurrently under the same signal, and refuses the
-batch on the first refusal. `fetchRegionsBatched` then applies one staleness
-guard around the whole batch:
+MAF uses the second, running two RPCs at once under one signal:
 
 <!-- include: plugins/maf/src/LinearMafDisplay/fetchMafData.ts#rawFetchRegions -->
 
@@ -191,39 +164,18 @@ return refused
   : { results: kept, bytes, partial }
 ```
 
-`ctx.isStale()` returns `true` if the user panned/zoomed or settings changed
-while the fetch was in flight. The three helpers differ only in where they place
-that check. With a check per region, results commit as they arrive. With one
-check around the batch, as above, a cross-region decision never sees a
-half-superseded set. `fetchRegions` is the primitive under all three helpers,
-and no display calls it directly. A display that did would have to write both
-guards and the `ctx.commitRegion` call beside its store by hand, and the helpers
-prevent the bugs that come from getting those wrong.
+All three check `ctx.isStale()` for you, per region or once around the batch. It
+is true when the viewport or a setting changed while the fetch ran.
 
 ## rpcProps: the cache key
 
-`SettingsInvalidate` watches the settings tier of `fetchInputs`, which is the
-**return value** of `rpcProps()` plus the adapter config, held in a structural
-computed. When that value changes, every loaded region's `fetchInputs` stamp is
-stale, and the autorun calls `invalidateSettings()`. That call supersedes the
-in-flight fetch and clears a blocking error. The display also drops any data it
-cannot correctly draw under the new setting (`clearSettingsBakedData`). The
-fetch cycle then restarts while the held data stays on screen under the loading
-scrim. Config changes (color scheme, filter settings, etc.) trigger a full
-refetch this way.
+`rpcProps()` returns the settings the worker reads. When its **return value** or
+the adapter config changes, `SettingsInvalidate` cancels the fetch, clears a
+blocking error and refetches every region. The held data stays on screen under
+the loading scrim, except what `clearSettingsBakedData` drops as undrawable
+under the new setting.
 
-The autorun watches the method's return value, not the reads inside it. Building
-the payload usually reads far more observables than it returns, such as a whole
-config snapshot or a value that was itself fetched, and tracking the call would
-refetch whenever any of them changed. That has two consequences:
-
-- Only fields that reach the **return** are cache keys. A value merely consulted
-  while building the payload invalidates nothing.
-- The comparison is structural, so an `undefined` field and a class instance
-  with no own fields are distinct states.
-
-`rpcProps` goes in a `.views()` block and returns only the settings the worker
-reads:
+Put it in a `.views()` block:
 
 <!-- include: example-plugins/score-example/src/LinearScoreDisplay/model.ts#rpcProps -->
 
@@ -236,24 +188,27 @@ rpcProps() {
 },
 ```
 
-**Do not include** values that change every frame (scroll position, zoom level).
-Those belong in `renderState` or re-read inside the work callback. Putting them
-in `rpcProps` causes a refetch on every pixel of scroll.
+- **Only what is returned counts.** A value read while building the return, but
+  not in it, invalidates nothing.
+- **The comparison is structural.** An `undefined` field and a missing one are
+  different.
+- **Leave out scroll and zoom.** They change every frame, so each pixel of
+  scroll would refetch. Read them in `renderState`, or use `zoomFetchArgs`.
+- **Leave out fetch results.** Storing one would change the key and refetch
+  forever.
+- **To extend a parent's `rpcProps`, capture the parent's version first**, with
+  the
+  [super-capture pattern](/docs/developer_guides/mst_patterns#self-over-this-in-views).
+  Otherwise the override drops the parent's settings, with no error.
 
-**Do not include** the fetch results themselves. Putting derived cell data or
-computed arrays in `rpcProps` creates an infinite fetch loop because storing
-results triggers another settings change.
-
-To extend a parent class's `rpcProps`, capture the super version before
-redefining it, with the same
-[super-capture pattern](/docs/developer_guides/mst_patterns#self-over-this-in-views)
-used for any extended view. Otherwise the override drops the parent's
-dependencies, with no error.
+A setting the main thread applies needs no refetch;
+[uploads and settings](/docs/developer_guides/creating_gpu_display#uploads-and-settings)
+says where it goes.
 
 ## Byte estimation and regionTooLarge
 
-Displays that fetch potentially large files can ask the adapter how many bytes a
-region would download, and hold off the fetch when that is over budget. Opt in
+A display over large files can have the worker check the download size first,
+and show a banner with a **Force load** button when it is over budget. Opt in
 with one getter:
 
 <!-- include: plugins/alignments/src/LinearAlignmentsDisplay/model.ts#byteGate -->
@@ -271,119 +226,67 @@ get gateEnabled() {
 },
 ```
 
-...and one argument at the fetch: pass `byteLimit: self.resolvedByteLimit()` in
-your RPC's args. The worker's first await then reads the adapter's index
-estimate. When the estimate exceeds the byte limit (the `fetchSizeLimit` written
-on the display, else the adapter's, else the display's default), the worker
-returns a `RegionTooLargeResult` in place of a payload and downloads nothing.
-The fan-out helpers commit that measurement and skip the store and
-`loadedRegions` for the refused region. `DisplayChrome` then shows the too-large
-banner with a "Force load" button.
+...and pass `byteLimit: self.resolvedByteLimit()` in your RPC's args at the
+call, never from `rpcProps()`, where a changed limit would refetch everything.
+The worker reads the adapter's index estimate first. Over the limit, it
+downloads nothing and returns a `RegionTooLargeResult` in place of a payload.
 
-The byte gate has two consequences:
+- **The limit** is the `fetchSizeLimit` written on the display, else the
+  adapter's, else the display's default.
+- **The banner clears itself.** A blocked display re-measures once per settled
+  viewport, so zooming in usually clears it.
+- **Force load approves the whole track**, at every locus, until it is closed.
+  The `forceLoad` config slot does the same from a config.
+- **An adapter with no index estimate is not gated by bytes.** BigWig, Hi-C and
+  sequence adapters summarize to the screen's resolution, so they need nothing.
+- **Below 20 kb** (`AUTO_FORCE_LOAD_BP`) the byte limit doubles, so a gene-scale
+  view of deep data loads.
 
-- `regionTooLarge` is **derived**, not a flag. It compares the last measurement
-  against the budget. A blocked display keeps running its fetch once per settled
-  viewport, so the measurement stays current for the region in view. The fetch
-  stops at the measurement, so it costs an index read and downloads nothing. The
-  banner then releases itself on a fresh measurement, with no imperative clear
-  and no flicker while you pan.
-- "Force load" sets one volatile boolean for the whole track (`forceLoadTrack`).
-  The user approves a track once, with its size shown, and that approval covers
-  every locus. The declarative equivalent is the `forceLoad` config slot.
-
-The gate judges on two axes, and each stops gating for a different reason:
-
-- The **byte** axis drops out when the adapter offers no index estimate.
-  Adapters that summarize at screen resolution (BigWig, HiC, sequence) therefore
-  need no work to support. The byte axis has no span floor. Below
-  `AUTO_FORCE_LOAD_BP` it keeps gating against a raised budget, so a gene-scale
-  view of deep data loads while a pileup an order of magnitude heavier still
-  asks.
-- The **density** axis stops below `AUTO_FORCE_LOAD_BP` (20 kb) outright,
-  because its number is extrapolated from a measurement at a different span.
-
-"Exempt" in this mixin means force-loaded. `gateExempt` is
-`configForceLoad || forceLoadTrack` and lifts **both** axes.
+A display can also gate on feature density, measured from a sample of the
+region; that gate is off below 20 kb.
 [REGION_TOO_LARGE.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/REGION_TOO_LARGE.md)
 is the full account.
 
-Both fetch runners call the gate: the three helpers in `fetchEachRegion.ts`
-(`fetchEachRegion`, `fetchAllRegions`, `fetchRegionsBatched`) for this family,
-and `installGlobalFetchAutorun`'s shared phases for the global family. A display
-outside the per-region chain therefore opts in with the same getter and nothing
-else. The commit side is shared too. `nextGateState(prev, event)` holds the
-rules about _order_: which of two measurements wins, what a clear leaves behind,
-and what a force-load approval outlives.
+## Cancellation and staleness
 
-## FetchMixin: cancellation and staleness
+[`FetchMixin`](/docs/models/fetchmixin), which both foundations compose, gives
+each fetch an `AbortController` and aborts the one before it. Its members tell a
+display what is happening:
 
-`MultiRegionDisplayMixin` composes [`FetchMixin`](/docs/models/fetchmixin),
-which owns the abort lifecycle. Each `fetchRegions()` mints a fresh
-`AbortController`, aborts the previous one so in-flight adapter calls abort, and
-captures `fetchGeneration` as its staleness epoch.
-
-`fetchGeneration` bumps when a **current** fetch ends, on success or error. A
-superseded run does not bump it on behalf of the run that replaced it. It also
-bumps on the internal `cancelFetch` reset. The user-facing `cancelFetchByUser`
-does not bump it, so a user's cancel stays in effect. `FetchVisibleRegions`
-reads the counter to re-evaluate once the fetch is over. Staleness itself comes
-from the abort rotation's `isCurrent`, not from this counter.
-
-`isLoading` is `true` while `activeSignal` is set. The fetch autorun reads it
-through `untracked(() => self.isLoading)`, so guarding on it doesn't make it a
-trigger.
-
-`FetchMixin` also owns `reloadCounter`, the "go again" signal. `reload()` bumps
-it, and every fetch autorun reads it unconditionally, above its bail-outs. After
-an error the other inputs are unchanged, so without `reloadCounter` nothing
-would re-run the fetch. `FetchMixin` holds it because both LGV fetch foundations
-compose `FetchMixin`. A display that overrides `reload()` should still bump it.
+- `isLoading` is true while a fetch is in flight.
+- `fetchGeneration` increases when a fetch ends or is reset. The fetch autorun
+  reads it to look again for missing regions.
+- `cancelFetchByUser` is the Cancel button. It does not start another fetch, so
+  the track stays stopped until the user moves or retries.
+- `reload()` is the Retry button. It increases `reloadCounter`, which every
+  fetch autorun reads, since nothing else changed after an error. A display
+  overriding `reload()` has to call the original.
 
 ## Prerequisite fetches
 
-Some displays need one more thing before the viewport fetch can ask for
-anything, such as the `.hic` file's binsize list or the sample list a
-multi-sample VCF draws rows from. That read is **per adapter, not per
-viewport**, so it cannot use the autoruns above. Watching `fetchGeneration`
-would re-read the header on every pan.
+Some displays read one thing per file before the viewport fetch can ask for
+anything, such as a `.hic` file's bin sizes or a VCF's sample list. The autoruns
+above would repeat that read on every pan. Use `installFetch` from
+`@jbrowse/core/util/installFetch`:
 
-Use
-`installFetch(self, { report, prepare, run, commit, setError, delay, name })`
-(`@jbrowse/core/util/installFetch`) for it. Every fetch outside the two display
-foundations runs on the same skeleton. It enforces the rules below, each of
-which some hand-rolled display fetch had missed:
+- `prepare` builds the call. What it reads, such as the adapter config, is
+  tracked, so a change reads again.
+- `run` makes the RPC through `ctx.callRpc`. Nothing it reads is tracked.
+- `commit` stores the result, and runs only while this fetch is the current one.
+- `setError` publishes a failure, and is called with nothing when a run starts.
 
-- **latest-wins.** A reload-overlapped pair of reads must not commit in whatever
-  order they resolve.
-- **the error rule.** Only a _current_ run's real failure is published, so a
-  superseded run's teardown cannot overwrite the error slot its successor owns.
-- **the trigger list.** `reloadCounter` is read unconditionally, above every
-  gate, so Retry re-runs the body even from a state where nothing else moved.
-- **the leading edge.** First paint waits on this fetch, so it must not spend
-  its whole debounce window on a cold open.
+It also takes a `name`, a debounce `delay` and `report: self`, where progress
+goes. Retry re-runs it, and the first run does not wait for the debounce. Leave
+`contract` out, because the display's foundation already installed that check.
 
-`prepare` runs synchronously inside the autorun body. What it reads to build the
-call, the adapter config, is therefore tracked, and a change re-fires the read.
-`run` makes the RPC through the same `ctx.callRpc` envelope and reads nothing
-tracked. `commit` runs only while the run is still current. `setError` clears
-the error at the start and publishes it on failure, so a display whose failure
-has a second consequence handles that there. The sample-list scan also raises a
-session notification, because a list that will not load leaves the band empty,
-and nothing else on screen shows the failure. Pass no `contract`. The display's
-foundation already installed the two display-contract checks, and the check
-reports a second install as a double-attach.
-
-The viewport fetch declines until the prerequisite loads, and reports that with
-`awaitingPrerequisite`. That flag **defers** the retry verdict to the run after
-the prerequisite arrives; it does not waive the verdict.
+Until the prerequisite loads, have `fetchNeeded` return without fetching and
+`awaitingPrerequisite` return true.
 
 ## Composing the mixin
 
-Compose it alongside `BaseDisplay` and `TrackHeightMixin`, then add the
-`rpcDataMap` getter over `regionPayloads`, the `rpcProps` view and the
-`fetchNeeded` action above. `LinearScoreDisplay` in
-[](/docs/developer_guides/plotting_features) is that model whole and compiling.
+`LinearScoreDisplay` in
+[](/docs/developer_guides/plotting_features#step-3-the-mst-model) is a whole
+model that does this.
 
 ## See also
 
