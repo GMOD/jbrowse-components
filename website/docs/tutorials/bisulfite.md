@@ -267,9 +267,9 @@ turn on:
 - **Arabidopsis WGBS (bwameth)**, the reads
 - **Aggregate methylation (MethylDackel)**, if you made it
 
-To hide the short simple repeats, choose **Filter by...** in the RepeatMasker
-track menu and enter `jexl:feature.end-feature.start>1000`, which keeps repeats
-longer than 1 kb.
+To hide the short simple repeats, choose **Filter by → Edit filters...** in the
+RepeatMasker track menu and enter `feature.end-feature.start>1000`, which keeps
+repeats longer than 1 kb.
 
 Pick **All cytosines** as the cytosine context to get the figure at the top of
 the page. In the aggregate track's rows, the gene is methylated at CpG only, and
