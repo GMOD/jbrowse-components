@@ -149,8 +149,8 @@ it from a call:
    breakends**.
 2. Pick **Stacked panels**. **One row** lays the same loci side by side in one
    linear view instead.
-3. Leave **Follow further breakends at each end** ticked. A breakend (BND)
-   record names one partner, and this option finds the
+3. Leave **Follow further breakends at each end** ticked, and click **Open**. A
+   breakend (BND) record names one partner, and this option finds the
    [rest of the chain](/docs/user_guides/sv_visualization#following-a-chain-of-breakends).
 
 If you already know the loci, **Add → Breakpoint split view** takes one per row.
@@ -173,12 +173,27 @@ reads that span all three loci gives the der(3) allele as one contig. The
 [cancer SV demo config](https://jbrowse.org/demos/cancer_sv/config.json)
 includes the published one.
 
-For your own data, pull the reads crossing the loci with `samtools view` and
-assemble them into `contigs.fa` with
+A read that spans the rearrangement has a piece aligned at every locus in the
+chain. These commands collect those reads:
+
+```bash
+BAM=https://jbrowse.org/demos/cancer_sv/COLO829_tumor.ht.multihop.bam
+# the names of the reads aligned at each locus
+samtools view "$BAM" chr3:25359000-25359700 | cut -f1 | sort -u > at_chr3
+samtools view "$BAM" chr10:58717464-58717662 | cut -f1 | sort -u > at_chr10
+samtools view "$BAM" chr12:72273112-72273294 | cut -f1 | sort -u > at_chr12
+# the names in all three
+comm -12 at_chr3 at_chr10 | comm -12 - at_chr12 > spanning.txt
+# -F 0x900: primary records only, which hold each read whole
+samtools view -u -F 0x900 -N spanning.txt "$BAM" |
+  samtools fasta - > spanning_reads.fa
+```
+
+Assemble them into `contigs.fa` with
 [Flye](https://github.com/mikolmogorov/Flye),
 [Shasta](https://github.com/paoloshasta/shasta) or
 [hifiasm](https://github.com/chhylp123/hifiasm). For COLO829, download the
-published contig:
+published contig, which was assembled from these reads:
 
 ```bash
 curl -fsSL https://jbrowse.org/demos/cancer_sv/der3_RARB.derivative.fa.gz |
@@ -275,8 +290,8 @@ The second is the reads the contig was assembled from, realigned to it:
 }
 ```
 
-For your own contig, realign the reads you gave the assembler and point the
-track at the result:
+For your own contig, realign the spanning reads to it and point the track at the
+result:
 
 ```bash
 # map-ont: preset for ONT reads

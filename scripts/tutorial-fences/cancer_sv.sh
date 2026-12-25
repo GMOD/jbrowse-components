@@ -37,9 +37,11 @@ check_der3() {
   curl -fsS "$DEMO/der3_RARB.derivative.fa.gz.fai" | cmp - contigs.fa.fai
   # the reads realigned to the contig, where the demo's BAM has them
   curl -fsSO "$DEMO/der3_RARB.reads_vs_derivative.bam"
-  samtools fasta -F 0x900 der3_RARB.reads_vs_derivative.bam >spanning_reads.fa
+  run_fence 'samtools view -u -F 0x900 -N spanning.txt'
   run_fence 'minimap2 -ax map-ont contigs.fa'
-  crossing() { samtools view -F 0x904 "$1" | cut -f1-4 | sort; }
+  # no strand: samtools fasta writes a read as sequenced, and the demo's BAM has
+  # some of them reversed
+  crossing() { samtools view -F 0x904 "$1" | cut -f1,3,4 | sort; }
   crossing der3_RARB.reads_vs_derivative.bam >published_reads
   [ "$(wc -l <published_reads)" = 29 ]
   crossing reads_vs_contig.bam | cmp published_reads -
