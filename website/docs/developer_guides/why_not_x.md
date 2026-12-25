@@ -7,34 +7,25 @@ description:
 guide_category: Advanced topics
 ---
 
-JBrowse draws every track on a separate canvas, and on WebGL2 each canvas holds
-a separate driver context — a browser hands out sixteen per page, so one view
-with seventeen GPU tracks exhausts them. WebGPU serves every canvas on a page
-from one device, which is why the ladder targets it first, then WebGL2, then
-Canvas2D. Three constraints follow from how a track gets its data, and every
-rendering library below fails at least one of them. Rust runs here in
-decompression, offline preprocessing and build tooling, because none of the
-three clocks a track's cost splits into is waiting on a faster language.
+JBrowse draws tracks with a small backend of its own, over WebGPU, then WebGL2,
+then Canvas2D. The rendering libraries below each miss at least one of three
+requirements. Rust is used for decompression, file preparation and build tools,
+since a track's drawing is not waiting on a faster language.
 
-Three constraints decide what this renderer can be built on:
+## What the renderer has to do
 
-- **A display's drawing has to survive [](/docs/developer_guides/svg_export).**
-  A display that draws to a canvas ships a Canvas2D draw function, and the
-  export runs that function rather than the shader, so on-screen and exported
-  pixels cannot differ. The display already has a drawing path the GPU has no
-  part in, and a rendering library would add one more implementation of every
-  glyph to keep in step with it.
-- **The bytes are never converted.** A worker decodes a track into
-  [one typed array per attribute](/docs/developer_guides/optimizations#the-worker-boundary),
-  which crosses `postMessage` as a transferable and uploads to the GPU without
-  the main thread reading it. A retained-mode scene graph undoes that: it needs
-  a JavaScript object per feature and mutates it every frame.
-- **Coordinates are absolute `uint32`.** A worker emits positions along a whole
-  assembly, which run to hundreds of megabases, and float32 stops representing
-  integers exactly above about 16 Mbp — so the shader
-  [splits each coordinate into a high and a low half](/docs/developer_guides/optimizations#coordinates-are-absolute-uint32-split-in-the-shader)
-  and does the arithmetic on the pair. An engine that takes float32 positions
-  cannot draw a chromosome-scale view without visible jitter.
+- **Export to SVG from the drawing code.** Every canvas display has a Canvas2D
+  painter, which [the export](/docs/developer_guides/svg_export) runs in place
+  of the shader. A library with no Canvas2D path would need every glyph written
+  a second time.
+- **Take typed arrays as they come.** A worker's
+  [arrays](/docs/developer_guides/optimizations#the-worker-boundary) go to the
+  graphics card without the main thread reading them. A scene graph needs a
+  JavaScript object per feature.
+- **Take `uint32` positions.** float32 cannot represent every base past about 16
+  Mbp, so the shader
+  [splits each position in two](/docs/developer_guides/optimizations#coordinates-are-absolute-uint32-split-in-the-shader).
+  An engine that takes float32 positions jitters at chromosome scale.
 
 ## The rendering libraries
 
@@ -48,94 +39,57 @@ Three constraints decide what this renderer can be built on:
 | Babylon.js runtime Tint   | transpiles shaders in the browser           | compiler bytes to every reader, cross-compile failures in prod   |
 | WebGPU Compatibility Mode | one API over older GPU feature levels       | needs a secure context we cannot require                         |
 
-deck.gl comes closest, because it takes binary attributes without building an
-object per feature, but it has no Canvas2D backend, so SVG export would need a
-second implementation of every glyph.
-[ADR-005](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/architecture-decision-records/adr-005-shader-codegen-slang.md)
-records the evaluation and what it chose instead: shaders authored once in
-Slang, cross-compiled to WGSL and GLSL ES at build time.
+deck.gl comes closest, because it takes typed arrays without an object per
+feature. Instead of a library, each shader is written once in Slang and compiled
+at build time to WGSL and GLSL ES
+([ADR-005](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/architecture-decision-records/adr-005-shader-codegen-slang.md)).
 
-[GenomeSpy](https://genomespy.app/) hit the coordinate wall first and solved it
-with the same high/low split, so we took the technique rather than
-reimplementing it — `packages/render-core/src/shaders/hpmath.slang` has the MIT
-attribution and `hpSplitUint` is the function. We did not take GenomeSpy's
-grammar, because JBrowse composes tracks a plugin registered, not a
-visualization someone authored.
+The coordinate split comes from [GenomeSpy](https://genomespy.app/), which
+solved the problem first. `packages/render-core/src/shaders/hpmath.slang` has
+its MIT attribution. We did not take GenomeSpy's grammar, because JBrowse
+composes tracks that plugins register, where GenomeSpy draws one visualization
+somebody wrote.
 
 ## Why WebGPU, and not WebGL2 alone
 
-Each display owns one canvas, and `WebGL2Hal` takes a separate `webgl2` context
-for each, with no pooling between them, so on WebGL2 the number of live contexts
-on a page is simply the number of open GPU tracks. A browser allows sixteen,
-which one ordinary linear view reaches at seventeen tracks. Past that the
-browser makes room by evicting a live context, the display that lost it
-re-acquires, that acquisition evicts another, and the cascade wedges the main
-thread. WebGPU removes the per-canvas cost entirely, because
-`packages/render-core/src/gpuDevice.ts` holds one `GPUDevice` for the whole page
-that every canvas configures against, so an added track costs a swap chain.
-[ARCHITECTURAL_LIMITS.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/ARCHITECTURAL_LIMITS.md)
-owns the measurement and the fixes it eliminated.
+Each display owns one canvas. On WebGL2 each canvas takes a separate context,
+and a browser allows sixteen, so
+[one view of 17 tracks runs out](/docs/developer_guides/creating_gpu_display#the-webgl2-context-ceiling).
+On WebGPU every canvas on the page shares one device, so an added track takes no
+context.
 
-Three smaller differences also reach the code. WGSL reads instance data from a
-storage buffer, which GLSL ES 3.00 has none of, leaving vertex attributes or a
-uniform block capped near 64 KB that a real render passes at a few thousand
-instances — that split is why the shader source is cross-compiled rather than
-shared at runtime. WebGPU renders 4x MSAA through a resolve texture, and WebGL2
-has no equivalent here. And the WebGPU backend reads `device.limits` at runtime,
-where WebGL2 can ask for neither limit this tree needs and so hardcodes them.
-
-One `GPUDevice` serves every display on the page, so a `device.lost` takes all
-of them down together and the device limits are one budget the whole page draws
-against. That places a bug report quickly: _one track broke_ is a WebGL2
-symptom, _every track broke at once_ is a WebGPU one.
+WebGL2 stays as the second choice for browsers without WebGPU, and Canvas2D as
+the third.
 
 ## Why not Rust in the browser
 
-A track's cost splits into
-[three clocks](/docs/developer_guides/optimizations#three-clocks), and rewriting
-a hot loop in Rust would have to move one of them:
+Rewriting a hot loop in Rust would have to speed up one of the
+[three clocks](/docs/developer_guides/optimizations#three-clocks):
 
 - **The fetch clock is already compiled.** Decompression is 70-90% of a cold
-  query and runs through libdeflate in wasm, at parity with native `zlib`. What
-  remains is building records out of the decompressed bytes, and a byte-level
-  scan measured slower there than the string chain it would replace, because
-  V8's sliced strings cost almost nothing to make.
-- **The frame clock is spent in React.** Frame time tracks the CPU throttle
-  while the RPC workers profile idle, and what runs in it is
+  query, and runs through libdeflate in wasm at the speed of native `zlib`.
+  Building records from the bytes was slower as a byte scan than as string
+  slicing, because V8 slices strings without copying them.
+- **The frame clock is spent in React**, in
   [re-render](/docs/developer_guides/optimizations#interaction-cost-is-react-re-render)
-  and CSS-in-JS, which a faster language for the loops does not touch.
-- **The load clock gets worse.** A wasm module is bytes that every host has to
-  evaluate before a plugin can register, and shrinking that budget already took
-  [six pins](/docs/developer_guides/optimizations#the-load-clock).
-
-Hand-tuning a loop within TypeScript has the same trouble: two rewrites of a MAF
-worker loop
-[measured worse than the plain loop they replaced](/docs/developer_guides/optimizations#two-kernels-that-look-like-wins-and-are-not),
-because the memory access pattern changes the measured result, and that pattern
-is already visible in TypeScript.
+  and CSS-in-JS.
+- **The load clock gets worse.** Every page would have to
+  [load the wasm module](/docs/developer_guides/optimizations#the-load-clock)
+  before a plugin can register.
 
 ## Where JBrowse uses Rust
 
-Rust runs in three places here, sharing one property: each either runs before
-the browser does, or is small enough that its bytes do not show up on the load
-clock.
+- **Decompression.** `@gmod/bgzf-filehandle` and `@gmod/bbi` use `libdeflater`
+  compiled to wasm, in tens of kilobytes.
+- **File preparation.** `maf2bed`, a Rust command-line tool, writes the summary
+  a whole-chromosome MAF view reads.
 
-- **The decompression kernel.** `@gmod/bgzf-filehandle` and `@gmod/bbi` inflate
-  through `libdeflater` compiled to wasm — the measured majority of a cold
-  query, in tens of kilobytes rather than megabytes.
-- **Offline preprocessors.** `maf2bed`, a Rust CLI on crates.io, writes the
-  coarse summary tier a whole-chromosome MAF view reads, which moves the work
-  out of the browser altogether.
-- **Build tooling.** `pnpm gen:shaders` validates every generated WGSL shader
-  with Tint, the validator inside Chrome, through Dawn's node binding (the
-  `webgpu` package). It is a devDependency, and a reader never loads it.
+Shaders are checked at build time with Tint, the validator in Chrome, which no
+reader downloads.
 
-## How the decision gets made
+## Proposing a change
 
-Identify which clock a change affects, measure it against the code it would
-replace, and publish the number even when it comes out a loss.
-[](/docs/developer_guides/optimizations) lists those beside the wins, and each
-declined idea is noted at the site that would re-try it. If a library now clears
-the three constraints at the top, that is a measurement worth taking —
+Say which clock it affects, and measure it against the code it would replace.
 [BENCHMARKING.md](https://github.com/GMOD/jbrowse-components/blob/main/agent-docs/reference/BENCHMARKING.md)
-is how to take one that holds up.
+says how to get a number that holds up. A library that now meets the three
+requirements is worth measuring.
