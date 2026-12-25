@@ -5,23 +5,17 @@ description:
 guide_category: Advanced topics
 ---
 
-Fast unit tests (adapters, models) and jsdom render tests (components) cover
-most plugin logic; browser tests drive the built app. The tools depend on where
-the plugin is developed:
+Unit tests of adapters and models, and jsdom tests of components, cover most
+plugin code. Browser tests drive the built app. The tools depend on where the
+plugin is developed:
 
-- **A plugin started from a
-  [plugin template](/docs/developer_guides/simple_plugin)** runs vitest.
-  `pnpm test` runs the jsdom tests under `test/`, such as `HelloView.test.tsx`,
-  which renders the example view with `@testing-library/react`. `pnpm test:e2e`
-  builds the bundle and loads it in Puppeteer against a nightly JBrowse, which
-  `jbrowse create` downloads on the first run. The adapter tests below apply
-  with vitest in place of Jest; render a component directly, as
-  `HelloView.test.tsx` does.
-- **A plugin developed in the jbrowse-components repository** runs Jest. The
-  session and component examples use `@jbrowse/web/testUtils`, which is part of
-  that repository's private `@jbrowse/web` package and is not published to npm.
-  The `browser-tests/` harness, `pnpm test <directory>` and `pnpm test:browser`
-  exist only in that repository.
+<!-- prettier-ignore -->
+| | A plugin from a [template](/docs/developer_guides/simple_plugin) | A plugin in the jbrowse-components repository |
+| --- | --- | --- |
+| Unit and jsdom tests | `pnpm test` runs vitest over `test/` | `pnpm test <directory>` runs Jest |
+| End-to-end tests | `pnpm test:e2e` builds the bundle and loads it with Puppeteer in a nightly JBrowse, which the first run downloads | `pnpm test:browser` builds JBrowse Web and runs `browser-tests/` |
+| Adapter tests below | apply, with vitest for Jest | apply |
+| Session and component tests below | do not apply: `@jbrowse/web/testUtils` is not published. Render the component directly, as `test/HelloView.test.tsx` does | apply |
 
 ## Adapter tests
 
@@ -119,11 +113,12 @@ describe('top-level discontinuous features', () => {
 })
 ```
 
-`require.resolve` for `localPath` keeps the path relative to the test file
-rather than the working directory. `getFeatures` returns an rxjs `Observable`,
-so `firstValueFrom(obs.pipe(toArray()))` turns the stream into a promise of an
-array. Snapshot `f.toJSON()` to lock the whole shape; assert on specific fields
-when the point of the test is one of them, as the second block does.
+- **`require.resolve`** finds the data file relative to the test file, not the
+  working directory.
+- **`getFeatures` returns an rxjs `Observable`.**
+  `firstValueFrom(obs.pipe(toArray()))` makes it a promise of an array.
+- **Snapshot `f.toJSON()`** to check every field, or assert on the fields the
+  test is about, as the second block does.
 
 ## Model and session tests
 
@@ -200,28 +195,21 @@ test('adding a track for an assembly not open in the view notifies the user', ()
 })
 ```
 
-`createTestSession` accepts `sessionSnapshot`, `jbrowseConfig`, `adminMode`, and
-preloaded `runtimePlugins`, and returns the session model, so `addView`,
-`addWidget`, `showWidget`, and `addSessionTrackConf` are all available. To test
-a custom plugin's pluggable elements, pass it via `runtimePlugins`.
-
-**A view you add afterwards has no width, and `view.width` throws.** There is no
-layout in jsdom, so nothing sizes a view on its own: `createTestSession` sets
-800px on the views your `sessionSnapshot` declares, and only those. A view from
-a later `session.addView(...)` is unsized, and the getter throws
-`width undefined, make sure to check for model.initialized` the moment anything
-reads it — which most block and coordinate logic does. Either declare the view
-in the snapshot, as the component test below does, or call `view.setWidth(800)`
-straight after adding it, as the integration tests across the repo do.
-
-`FromConfigSequenceAdapter` keeps a session test off the network: the assembly's
-sequence is inline, so nothing is fetched and the assembly is ready immediately.
+- **`createTestSession` accepts** `sessionSnapshot`, `jbrowseConfig`,
+  `adminMode` and `runtimePlugins`, which takes your own plugin. It returns the
+  session, so `addView`, `addWidget`, `showWidget` and `addSessionTrackConf` are
+  available.
+- **A view you add afterwards has no width.** jsdom has no layout, so
+  `view.width` throws
+  `width undefined, make sure to check for model.initialized`. Declare the view
+  in `sessionSnapshot`, which gives it 800 px, or call `view.setWidth(800)`
+  after `addView`.
+- **`FromConfigSequenceAdapter`** holds the assembly's sequence in the config,
+  so the test makes no request.
 
 ## Component tests
 
-React components render in jsdom with `@testing-library/react`, as the
-templates' `HelloView.test.tsx` does. In the jbrowse-components repository,
-build a model with `createTestSession`, pass it to the component, and assert on
+Build a model with `createTestSession`, pass it to the component, and assert on
 the DOM:
 
 <!-- include: packages/app-core/src/AppWidgets/GridBookmarkWidget/components/GridBookmarkWidget.test.tsx -->
@@ -328,77 +316,49 @@ test('the header checkbox selects every highlight for the bulk actions', async (
 })
 ```
 
-Wrap in a `ThemeProvider` built by `createJBrowseTheme` as that does: JBrowse
-components read the JBrowse theme, not MUI's default.
-
-Two jsdom gotchas:
-
-- `Blob` has no `text()` method — use `FileReader.readAsText`.
-- Virtualized trees/grids need a mocked measured height to render any rows —
-  mock `useMeasure` to return a large height.
+- **Wrap the component in a `ThemeProvider`** from `createJBrowseTheme`, as
+  above. JBrowse components read the JBrowse theme, not Material UI's default.
+- **jsdom's `Blob` has no `text()`.** Use `FileReader.readAsText`.
+- **A virtualized tree or grid draws no rows** until you mock `useMeasure` to
+  return a large height.
 
 ## Browser (end-to-end) tests
 
-A template's end-to-end test, `test/plugin.test.ts`, serves the built bundle to
-a JBrowse that `test/setup.ts` starts and saves screenshots under
-`test-screenshots/`. In the jbrowse-components repository, Puppeteer tests in
-`products/jbrowse-web/browser-tests/` drive the built app and compare rendered
-canvases against committed PNGs. Rendering is async, so never assert on a fixed
-timeout; wait on a signal:
+- **In a template**, `test/plugin.test.ts` serves the built bundle to a JBrowse
+  that `test/setup.ts` starts, and saves screenshots under `test-screenshots/`.
+- **In jbrowse-components**, the tests in `products/jbrowse-web/browser-tests/`
+  compare rendered canvases against committed PNGs. `pnpm test:browser:update`
+  rewrites them. `agent-docs/reference/TEST_INFRASTRUCTURE.md` describes the
+  harness.
 
-- `data-testid="loading-overlay"` count reaching `0` means all tracks in a view
-  finished loading.
-- The `data-display-drawn` attribute (e.g. on `synteny_canvas`) gates on a
-  display's `settled` getter: drawn and not refetching.
+Wait on a signal, never on a fixed timeout:
 
-Run with `pnpm test:browser` (builds `@jbrowse/web` first) or
-`pnpm test:browser:update` to refresh snapshots. See
-`agent-docs/reference/TEST_INFRASTRUCTURE.md` for the full harness reference.
+- No element with `data-testid="loading-overlay"` is left: every track in the
+  view has loaded.
+- `data-display-drawn` is `true` on an element such as `synteny_canvas`: the
+  display has drawn and is not fetching.
 
 ## Developer mode: the checks that speak up in a built app
 
-Some of what a display can get wrong is an **ordering** no type states and no
-test of yours can see — a `afterAttach` that chains to `super` and so installs
-every fetch autorun twice, a `reload()` that clears the error without
-invalidating anything the fetch gate reads, two live SVG figures of one view
-minting the same ids. Each of those draws a plausible picture and reports no
-error.
+Some mistakes in a display draw a plausible picture and throw no error:
 
-JBrowse checks all of them at runtime and reports each as a sentence naming the
-fix. In a JBrowse you build yourself the report is a `console.error`; in a
-production build of somebody else's app — which is where your plugin usually
-runs — nothing is listening until you say so. Three things turn it on:
+- an `afterAttach` that calls `super`, which installs every fetch autorun twice
+- a `reload()` that clears the error and leaves the fetch thinking its data is
+  current
+- two SVG figures of one view with the same ids
 
-- **Loading your plugin from `localhost`.** A plugin served from your own
-  machine into a deployed app can only be one under development, so this needs
-  nothing from you.
-- **`localStorage.jbrowseDeveloperMode = 1`**, then reload. Works on any
-  deployed JBrowse, including one you do not own.
-- **`configuration.preferences.developerMode`** in a site's `config.json`, for a
-  deployment that is running a plugin under development.
+JBrowse checks for these at run time and reports each with its fix. In a JBrowse
+you build yourself, the report is a `console.error`. In a deployed one, turn the
+reports on in any of these ways:
 
-A violation then appears as a warning notification in the session the broken
-display is in, alongside the console message. The notification text gives the
-fix and states which of the three turned it on, because the notice is about your
-code rather than about the reader's data.
+- **Load your plugin from `localhost`.** Nothing else is needed.
+- **Set `localStorage.jbrowseDeveloperMode = 1`** and reload. This works on any
+  deployed JBrowse.
+- **Set `configuration.preferences.developerMode`** in the site's `config.json`.
 
-If you are building your own chrome rather than using a JBrowse app, the
-notification needs a `<Snackbar session={session} />` somewhere in your tree —
-without one the report still reaches the console, and nothing else.
-
-## Running tests
-
-In a plugin template:
-
-- `pnpm test` - the vitest unit tests.
-- `pnpm test:e2e` - build the bundle and run the Puppeteer test against a
-  nightly JBrowse.
-
-In the jbrowse-components repository:
-
-- `pnpm test <directory>` - Jest for a subtree (prefer over the full suite while
-  iterating).
-- `pnpm test:browser` - build and run the Puppeteer suite.
+A violation then also shows as a warning in the session, naming the fix and
+which of the three turned it on. If you embed views without a JBrowse app around
+them, render `<Snackbar session={session} />` to see it.
 
 ## See also
 
