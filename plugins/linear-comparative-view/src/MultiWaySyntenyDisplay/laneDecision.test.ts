@@ -782,20 +782,26 @@ describe('the orientation', () => {
       type: 'array',
     })
 
-  test('an array record on the reverse strand turns no lane, fresh or held', () => {
+  test('an array record on the reverse strand turns no lane an alignment places', () => {
     const between = groupFeatures([
       aligned('left', 0, 100, 500_000, 1),
       array(100, 800, 500_100),
       aligned('right', 900, 100, 500_900, 1),
     ])
     expect(settle(between).flipped).toBe(false)
+  })
 
+  test('a lane an array record alone places runs the way the array does, on a fresh load as walked into', () => {
     const inside = groupFeatures([array(0, 1000, 500_000)])
-    const forward = groupFeatures([aligned('fwd', 0, 1000, 500_000, 1)])
-    expect(settle(inside).flipped).toBe(false)
-    expect(settle(inside, new Map([['peach', settle(forward)]])).flipped).toBe(
-      false,
+    const before = groupFeatures([
+      aligned('left', 0, 500, 501_000, -1),
+      array(500, 500, 500_500),
+    ])
+    expect(settle(before).flipped).toBe(true)
+    expect(settle(inside, new Map([['peach', settle(before)]])).flipped).toBe(
+      true,
     )
+    expect(settle(inside).flipped).toBe(true)
   })
 
   // copies of one array all match the one lane gene, so they order nothing

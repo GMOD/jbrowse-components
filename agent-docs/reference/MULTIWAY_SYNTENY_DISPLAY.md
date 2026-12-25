@@ -174,8 +174,9 @@ above, or the anchor where the two share fewer than three groups. Three
 alternatives (the lighter run's weight, the heaviest collinear chain, the anchor
 throughout) cross less on no lane. An alignment also votes with its own strand,
 at half its weight squared, which is the pairs its own bases make, so one chain
-settles a lane alone and turns a held one. Pairs tied on either axis say
-nothing. Reading the order of the hits alone drew 8 to 10% of the liftOver lanes
+settles a lane alone and turns a held one. An array record's strand votes only
+where the lane draws nothing else, so one tiny hit beside an array outvotes it.
+Pairs tied on either axis say nothing. Reading the order of the hits alone drew 8 to 10% of the liftOver lanes
 against their strand on a fresh load, and 27% of them along a 50 kb pan. A held
 lane re-aligns once its median sits more than a sixteenth of the width from its
 reference (`HOLD_DRIFT`).

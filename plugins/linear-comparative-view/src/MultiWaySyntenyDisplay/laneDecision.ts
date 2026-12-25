@@ -239,12 +239,16 @@ function anchorOrderSign(
 ) {
   let order = 0
   let strand = 0
+  let arrayStrand = 0
   let prev: number | undefined
   for (const group of groups) {
     const p = group.mates.get(assemblyName)?.find(m => m.refName === refName)
     if (p) {
-      if (!isArrayRecord(group.feature)) {
-        strand += p.orientation * group.weight
+      const vote = p.orientation * group.weight
+      if (isArrayRecord(group.feature)) {
+        arrayStrand += vote
+      } else {
+        strand += vote
       }
       if (isNamedRecord(group.feature)) {
         const center = mid(p)
@@ -255,7 +259,7 @@ function anchorOrderSign(
       }
     }
   }
-  return order || strand
+  return order || strand || arrayStrand
 }
 
 /** `unitBp` of 0 makes the fitted extent the frame. */
@@ -448,13 +452,15 @@ function orientationVote(
   if (shared.size < minShared) {
     return undefined
   }
-  const { total, backwards } = weightedPairs(
-    [...columns].sort(([a], [b]) => a - b).map(([, runs]) => runs),
-    p => {
-      const reversed = p.orientation < 0
-      return reversed !== reference.turned(p.group.key)
-    },
-  )
+  const runs = [...columns].sort(([a], [b]) => a - b).map(([, r]) => r)
+  // an array pairs no base, so its strand speaks only for a lane of arrays
+  const arraysAlone = runs.flat().every(p => isArrayRecord(p.group.feature))
+  const { total, backwards } = weightedPairs(runs, p => {
+    const { feature, key } = p.group
+    return isNamedRecord(feature) || (isArrayRecord(feature) && !arraysAlone)
+      ? undefined
+      : p.orientation < 0 !== reference.turned(key)
+  })
   const share = total > 0 ? backwards / total : 0.5
   return {
     share,
@@ -467,12 +473,12 @@ function orientationVote(
 /**
  * The weight of the pairs of runs that the reference and the lane both put in
  * an order, and of those the two order oppositely. `columns` are the runs at
- * each reference px, left to right. An alignment also pairs with itself, its
- * bases running the way its strand does; an array record pairs no base.
+ * each reference px, left to right. A run also pairs with itself where
+ * `runsBackwards` says which way its bases run.
  */
 function weightedPairs(
   columns: LanePlacement[][],
-  runsBackwards: (p: LanePlacement) => boolean,
+  runsBackwards: (p: LanePlacement) => boolean | undefined,
 ) {
   const centers = new Set(columns.flat().map(r => r.center))
   const rankOf = new Map(
@@ -493,15 +499,16 @@ function weightedPairs(
   for (const column of columns) {
     for (const run of column) {
       const rank = rankOf.get(run.center)!
-      const { weight, feature } = run.group
+      const { weight } = run.group
       const before = upTo(rank - 1)
       const after = seen - upTo(rank)
       total += weight * (before + after)
       backwards += weight * after
-      if (!isNamedRecord(feature) && !isArrayRecord(feature)) {
+      const turned = runsBackwards(run)
+      if (turned !== undefined) {
         const own = weight ** 2 / 2
         total += own
-        backwards += runsBackwards(run) ? own : 0
+        backwards += turned ? own : 0
       }
     }
     for (const { center, group } of column) {
