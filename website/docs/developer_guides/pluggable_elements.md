@@ -4,23 +4,31 @@ description: Overview of all element types a plugin can register
 guide_category: Getting started
 ---
 
-A plugin can register adapters, text search adapters, displays, tracks,
-connections, views, widgets, RPC methods, internet accounts and add-track
-workflows. Each element type has a separate guide, as do extension points.
-Displays are the element type that draws.
+A plugin adds to JBrowse by registering pluggable elements from its `install()`
+method. Pick the element by what you want to add:
 
-A plugin's `install` method adds these elements to the host application, while
-`configure` typically sets up
-[mobx autoruns](https://mobx.js.org/refguide/autorun.html) that react to
-application state ([](/docs/developer_guides/simple_plugin) covers the class
-itself). A plugin is loaded at runtime as a UMD bundle, the format both plugin
-templates build, or as an ESM module, and **only one version of a given plugin
-can be loaded on a page, even if multiple products use it.**
+<!-- prettier-ignore -->
+| To add | Register | Guide |
+| --- | --- | --- |
+| a file format or data source | an adapter | [](/docs/developer_guides/creating_adapter) |
+| a new way to draw a track | a display, and a track type if none fits | [](/docs/developer_guides/creating_display) |
+| a panel beside the genome view, such as an alignment or a table | a view | [](/docs/developer_guides/creating_view) |
+| a side panel or dialog | a widget | [](/docs/developer_guides/creating_widget) |
+| a form in the "Add track" panel | an add-track workflow | [](/docs/developer_guides/creating_addtrack_workflow) |
+| many tracks at once, from a hub or a server | a connection | [](/docs/developer_guides/creating_connection) |
+| a source of names for the search box | a text search adapter | [](/docs/developer_guides/creating_text_search_adapter) |
+| work that runs in a web worker | an RPC method | [](/docs/developer_guides/rpc_workers) |
+| credentials for a data source | an internet account | [Internet account slots](/docs/config/baseinternetaccount) |
+| a menu item, or a change to an element another plugin owns | an extension point callback | [](/docs/developer_guides/menus), [](/docs/developer_guides/extension_points) |
 
-## Pluggable elements
+[](/docs/developer_guides/simple_plugin) covers the plugin class and how to load
+it. Only one version of a plugin can be loaded on a page, even when several
+products use it.
 
-Pluggable elements are pieces of functionality a plugin can add to JBrowse, in
-the order the plugin manager creates them:
+## Registration order
+
+The plugin manager creates elements in this order, after every plugin's
+`install()` has run:
 
 <!-- BEGIN GENERATED ELEMENT_PHASES -->
 
@@ -40,188 +48,93 @@ the order the plugin manager creates them:
 
 <!-- END GENERATED ELEMENT_PHASES -->
 
-The order is a real dependency: your `install` runs before any of them are
-built, and the plugin manager then creates each group in turn, so a track type
-registered in the fourth phase can look up a display type registered in the
-third by name. Look up only what an earlier phase has already built.
+An element can look up only what an earlier phase built. A track type, for
+example, can look up a display type by name.
 
-Extension points are the eleventh way a plugin extends the app: named callbacks
-the host fires. See [](/docs/developer_guides/extension_points).
+## Views, tracks and displays
 
-Elements are composable: adapters can wrap other adapters (`MultiWiggleAdapter`
-takes a `subadapters` array), and views can contain sub-views (`SvInspectorView`
-holds a `SpreadsheetView` and a `CircularView`).
-
-A view, a track and a display are the three you will meet first, and relate like
-this:
-
-- A view is a container that typically _has tracks_
-- A track controls _what_ data (adapter) and _how_ it's shown (display)
-- A display owns the drawing of a track's data; a track may have multiple
-  displays for different view types
+- A **view** is a container that usually holds tracks.
+- A **track** pairs data, read by an adapter, with one or more displays.
+- A **display** draws the track in one type of view, so one track can appear in
+  several view types.
 
 ## View types
 
-View types allow entirely different visualizations alongside the linear genome
-view. The seven in-tree types:
-
-- `LinearGenomeView` - the classic linear view of a genome
-- `CircularView` - a Circos-like circular whole genome view
-- `DotplotView` - a comparative 2-D genome view
+- `LinearGenomeView` - the linear view of a genome
+- `CircularView` - a Circos-like whole genome view
+- `DotplotView` - a comparative 2-D view of two genomes
 - `LinearSyntenyView` - two or more linear views stacked, with synteny drawn
   between them
-- `BreakpointSplitView` - two linear views showing the two sides of a structural
+- `BreakpointSplitView` - two linear views on the two sides of a structural
   variant
-- `SpreadsheetView` - a tabular view of a feature file
-- `SvInspectorView` - super-view containing `CircularView` and `SpreadsheetView`
-  sub-views
+- `SpreadsheetView` - a table of a feature file
+- `SvInspectorView` - holds a `CircularView` and a `SpreadsheetView`
 
-Each has a generated state-model page under [](/docs/models), and
-[](/docs/developer_guides/creating_view) covers writing your own.
+Each has a state-model page under [](/docs/models).
 
 ## Adapters
 
-Adapters parse a data format. To write your own, see
-[creating adapters](/docs/developer_guides/creating_adapter/). The
-`@jbrowse/plugin-alignments` plugin creates:
-
-- `BamAdapter` - wraps the `@gmod/bam` NPM module for the browser
-- `CramAdapter` - wraps the `@gmod/cram` NPM module; the sequence adapter is
-  injected at runtime from the enclosing assembly
-
-[](/docs/config_guides/file_types) maps every supported format to the adapter
-that reads it.
+An adapter parses a data format. `BamAdapter` wraps `@gmod/bam`, and
+`CramAdapter` wraps `@gmod/cram` and reads its reference sequence from the
+assembly. One adapter can wrap others, as `MultiWiggleAdapter` does with its
+`subadapters`. [](/docs/config_guides/file_types) maps each format to its
+adapter.
 
 ## Track types
 
-A track combines an adapter with one or more displays, and can also:
-
-- Add extra menu items to the track menu. The track menu is assembled from its
-  displays' `trackMenuItems()` plus a "Display types" submenu, so most items
-  come from the display rather than the track
-- Add file formats to "Save track data"
-
-Example tracks:
-
 - `AlignmentsTrack` (from `@jbrowse/plugin-alignments`) - reads and their
-  coverage, drawn by a single `LinearAlignmentsDisplay`
-- `VariantTrack` (from `@jbrowse/plugin-variants`) - displays variant features
-- `FeatureTrack` (from `@jbrowse/plugin-linear-genome-view`) - displays generic
-  features including gene glyphs
+  coverage, drawn by `LinearAlignmentsDisplay`
+- `VariantTrack` (from `@jbrowse/plugin-variants`) - variants
+- `FeatureTrack` (from `@jbrowse/plugin-features`) - genes and other features
+
+A track type can add formats to **Save track data** and name the widget a
+feature click opens, with `featureWidget`. Most of its menu comes from its
+displays' `trackMenuItems()`.
 
 ## Displays
 
-A _display_ is a method for showing a track in a particular view, letting one
-track entry work across view types; a track may own several, one per view type
-it supports. A display also decides:
-
-- What the track draws, and on which rendering path (see below)
-- Which regions to fetch — the view's `staticBlocks` (stable while scrolling) or
-  `dynamicBlocks` (recomputed as the view moves)
-
-See [](/docs/developer_guides/creating_display) for how tracks and displays
-relate and when to add a new one, and
-[](/docs/config_guides/tracks#configuring-displays) for the generated table of
-which displays attach to which track type.
+A display decides what the track draws and which regions it fetches: the view's
+`staticBlocks`, which stay the same while scrolling, or its `dynamicBlocks`,
+which follow the view. [](/docs/config_guides/tracks#configuring-displays) lists
+the displays of each track type.
 
 ## Rendering
 
-The **display types** implement drawing:
+- **The worker** fetches features through an RPC method and returns typed
+  arrays, in absolute genomic coordinates.
+- **The main thread** draws them with WebGPU, or WebGL2, or Canvas2D. Every
+  built-in display has a Canvas2D draw function, and SVG export runs it, so the
+  export matches the screen.
+- **`DisplayChrome`** wraps every canvas display. It draws the loading scrim,
+  the error banner, the "region too large" message and the retry after a render
+  error, from one getter,
+  [`displayPhase`](/docs/models/multiregiondisplaymixin#getter-displayphase):
+  `loading`, `error`, `tooLarge`, `renderError` or `ready`.
 
-- The worker fetches feature data via RPC and returns compact typed arrays
-  (absolute genomic uint32 coordinates). Its job ends there; drawing begins on
-  the main thread.
-- The main thread draws that data with WebGPU, falling back to WebGL2, then
-  Canvas2D. This covers alignments, features, variants, wiggle, synteny, MAF,
-  Hi-C, GWAS and dotplot. Every one of them supplies a Canvas2D draw function,
-  which SVG export runs too, so on-screen and exported pixels stay identical;
-  the shader path is an accelerator layered over it.
-
-`DisplayChrome` is the wrapper every canvas-backed display renders, and it owns
-the loading scrim, the error banner, the "region too large" message and the
-render-error retry. It picks between them from a single getter,
-[`displayPhase`](/docs/models/multiregiondisplaymixin#getter-displayphase),
-which each display returns as one of `loading` / `error` / `tooLarge` /
-`renderError` / `ready`. So a new display gets every terminal state by composing
-the foundation mixins and defining that getter.
-
-See
-[display foundations](/docs/developer_guides/creating_display#display-foundations)
-for the mixins this is built from, and
-[](/docs/developer_guides/creating_gpu_display) to build one.
+A new display gets that getter from the
+[foundation mixin](/docs/developer_guides/creating_display#display-foundations)
+it composes. [](/docs/developer_guides/creating_gpu_display) builds one.
 
 ## Widgets
 
-Widgets are custom info panels shown in side panels, modals, or elsewhere. Most
-of the app's own chrome is built from them — the plugin store, the session
-manager and the track selector are all widgets. The ones a plugin author meets
-first:
+Most of the app's own panels are widgets, the plugin store and the track
+selector included. Plugin authors meet these first:
 
-- `BaseFeatureWidget` - the feature detail panel
-- `ConfigurationEditorWidget` - the per-track settings editor
-- `AddTrackWidget` and `AddConnectionWidget` - the two add flows
+- `BaseFeatureWidget` - the feature details panel, which
+  `AlignmentsFeatureWidget` extends for reads
+- `ConfigurationEditorWidget` - the settings editor of a track
+- `AddTrackWidget` and `AddConnectionWidget` - the two add forms
 
-Plugins can extend widgets. For example, `@jbrowse/plugin-alignments` extends
-`BaseFeatureWidget`:
+## Other elements in the tree
 
-- `AlignmentsFeatureWidget` - customizes the basic feature detail widget for
-  alignments features
-
-A track type names the widget a feature click opens, with `featureWidget` on its
-`TrackType`, so every display on that track opens the same one; a display
-overrides its `featureWidgetType` getter only when its features differ from its
-track's. To replace a widget you do _not_ own, use
-[`Core-replaceWidget`](/docs/developer_guides/extension_points#core-replacewidget).
-
-## RPC methods
-
-Plugins can register RPC methods to offload custom behavior to a web worker or
-server-side process. The wiggle plugin registers, for example:
-
-- `MultiWiggleGetScoreMatrix`
-- `MultiWiggleClusterScoreMatrix`
-
-These run in the web worker when available.
-
-## Add track workflows
-
-Add track workflows let a plugin supply a custom React component for loading
-tracks into a session. See the
-[add-track workflow guide](/docs/developer_guides/creating_addtrack_workflow).
-
-## Connection types
-
-A connection fetches a set of track configs from somewhere else and adds them to
-the session — `UCSCTrackHubConnection`, `JB2TrackHubConnection` and
-`JBrowse1Connection` are the in-tree ones. See
-[](/docs/developer_guides/creating_connection).
-
-## Text search adapter types
-
-A text search adapter serves the search box's name lookups. See
-[](/docs/developer_guides/creating_text_search_adapter).
-
-## Internet account types
-
-An internet account supplies credentials for a data source that needs them, so a
-track can read from Dropbox, Google Drive, or a host behind HTTP basic auth or a
-bearer token. `@jbrowse/plugin-authentication` registers all five; their config
-slots are documented under [](/docs/config/baseinternetaccount).
-
-## Extension points
-
-Extension points are named callback chains: a producer fires one, and any plugin
-can register a callback against the same name to transform what it holds, add to
-a list, or just react.
-
-See the [full extension point API](/docs/developer_guides/extension_points) or
-the [menus guide](/docs/developer_guides/menus) for an example of adding context
-menu items.
+- **Connections**: `UCSCTrackHubConnection`, `JB2TrackHubConnection` and
+  `JBrowse1Connection`.
+- **RPC methods**: the wiggle plugin's `MultiWiggleGetScoreMatrix` and
+  `MultiWiggleClusterScoreMatrix`.
+- **Internet accounts**: five in `@jbrowse/plugin-authentication`, for Dropbox,
+  Google Drive, another OAuth server, HTTP basic auth and a bearer token.
 
 ## See also
 
 - [](/docs/developer_guides/simple_plugin)
-- [](/docs/developer_guides/creating_display)
-- [](/docs/developer_guides/creating_view)
-- [](/docs/developer_guides/creating_widget)
 - [](/docs/developer_guides/configuration_schema)
