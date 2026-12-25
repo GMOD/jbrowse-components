@@ -47,7 +47,7 @@ NC_003977.2 is NCBI's reference sequence of hepatitis B virus, strain ayw
 
 ## Download the genome
 
-Download the GenBank record:
+Download the GenBank record. For another virus, put its accession after `id=`:
 
 ```bash
 curl -o hbv.gb "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_003977.2&rettype=gbwithparts&retmode=text"
@@ -70,8 +70,8 @@ grep '^     CDS' hbv.gb
 ```
 
 The first three are written as a `join` of a part that ends at base 3,182 and a
-part that starts at base 1. The genome is circular, so each is one unbroken
-stretch across the origin.
+part that starts at base 1. JBrowse draws each as one unbroken stretch, since
+the record's `LOCUS` line says the genome is circular.
 
 ## Load the genome and the genes
 
@@ -87,8 +87,8 @@ stretch across the origin.
 
 It is also the gene track:
 
-- `filter` keeps genes and transcripts, and leaves out the bases where an
-  earlier sequence differed.
+- `filter` keeps genes and transcripts, and leaves out the record's notes of
+  bases where another published sequence differs.
 - `encoding.color` gives each gene a color.
 
 ```json addtrack
@@ -132,9 +132,11 @@ Open the assembly in a circular view with the gene track:
 
 The ring is the figure at the top of the page. _S_ makes three envelope proteins
 that start at different places and end at the same one, and _C_ makes two
-proteins the same way. The gray band is the pregenomic RNA, 3,295 bases long. It
-goes all the way round and 113 bases further, from 1,820 to 1,932, which the
-ring draws once.
+proteins the same way.
+
+The gray band is the pregenomic RNA (`pgRNA`), which the virus copies back into
+DNA. It is 3,295 bases long, so it goes all the way round and covers bases 1,820
+to 1,932 a second time. The ring draws those bases once.
 
 ## Lay the genes out across the origin
 
@@ -163,15 +165,22 @@ NC_003977.2:2300-3182 NC_003977.2:1-2299
 
 <Figure src="/img/hepatitis_b/across_origin.png" caption="The whole genome with its origin at the dark line. S lies inside P from end to end." />
 
-_P_ and _S_ each draw as one gene across the origin. _S_ is inside _P_ from end
-to end, _X_ overlaps the end of _P_, and _C_ overlaps the start of _P_ and the
-end of _X_.
+_P_ and _S_ each draw as one gene across the origin. _X_ overlaps the end of
+_P_, and _C_ overlaps the end of _X_ and the start of _P_.
 
 ## Read two proteins from the same bases
 
-Two genes can share bases by reading them in different frames. Zoom in to the 21
-bases on each side of the origin, with the reference sequence track open, and
-turn on **Show → Show CDS reading frame colors** in the view menu:
+Two genes can share bases by reading them in different frames. To see the frames
+of _P_ and _S_:
+
+1. Type the 21 bases on each side of the origin in the location box:
+
+   ```text
+   NC_003977.2:3162-3182 NC_003977.2:1-21
+   ```
+
+2. Open the reference sequence track.
+3. Turn on **Show → Show CDS reading frame colors** in the view menu.
 
 ```json session config=test_data/hbv/config.json
 {
