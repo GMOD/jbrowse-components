@@ -96,9 +96,8 @@ async function takeOwnership(filePath: string, like: Stats) {
 //
 // A link still points at its file, the file keeps its mode and owner, and a
 // read-only one is refused. The file is written in place where its folder takes
-// no new file, the rename is refused (a file bind-mounted alone), the new file
-// cannot be given the old one's owner, or the old one is hard linked under
-// another name too. Writing in place empties the file
+// no new file, the rename is refused (a file bind-mounted alone), or the new
+// file cannot be given the old one's owner. Writing in place empties the file
 // first, so it starts only once a whole copy is on disk, in the temp folder
 // where the file's own takes none, and a failure names that copy. Any other
 // failure, a full disk above all, leaves the old file whole.
@@ -114,10 +113,7 @@ export async function writeFileAtomic(filePath: string, data: string) {
     // private until it takes the mode of the file it replaces
     await writeAndSync(tmpPath, data, existing ? 0o600 : undefined)
     copied = true
-    if (
-      !existing ||
-      (existing.nlink < 2 && (await takeOwnership(tmpPath, existing)))
-    ) {
+    if (!existing || (await takeOwnership(tmpPath, existing))) {
       await renameWithRetry(tmpPath, target)
       return
     }
