@@ -10,10 +10,10 @@
 // serves it, `renderToStaticMarkup` (which breaks two published plugins)
 // missing, `util/mst-reflection` listed as un-published after it was put back.
 //
-// Only membership is derived. What each group is CALLED, and what a subpath's
-// reader should do instead, are editorial and live in the two tables below —
-// checked against the diff both ways, so a group naming a name that is still
-// served fails here rather than in a doc nobody re-derives.
+// Only membership is derived. What a reader writes instead of a name or a
+// subpath is editorial and lives in the three tables below, checked against
+// the diff both ways, so a row naming a name that is still served fails here
+// rather than in a doc nobody re-derives.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -21,18 +21,89 @@ import { markdownTableLines } from './check-utils.ts'
 import { rewriteMarkerBlock } from './markerDocs.ts'
 import { repoRoot } from './paths.ts'
 
+/** Removed names that share one answer to "what do I write now". */
 interface NameGroup {
-  /** First column: what the group is, in a noun phrase. */
-  label: string
-  /** Every removed name in the group. Each removed name belongs to one group. */
+  /** Second column: what replaces the names, or `none` and why. */
+  use: string
+  /** Every removed name in the group. Each removed name belongs to one row. */
   names: string[]
-  /** The name that took over, for a rename. Rendered `old` → `new`. */
-  survivors?: Record<string, string>
+}
+
+/** Removed name -> the name that took over. Each is a row, listed first. */
+const SURVIVORS: Record<string, string> = {
+  createStopToken: 'new AbortController()',
+  stopStopToken: 'controller.abort()',
+  checkStopToken: 'checkAbortSignal(signal)',
+  checkStopToken2: 'checkAbortSignal(signal)',
+  createStopTokenChecker: 'createAbortBreakpoint(signal)',
+  TrackConfigurationReference: 'ConfigurationReference',
+  DisplayConfigurationReference: 'ConfigurationReference',
+  assembleLocStringFast: 'assembleLocString',
+  bpToPxMap: 'bpToPx',
+  contrastingTextColor: 'makeContrasting',
+  findLast: 'Array.prototype.findLast',
+  findLastIndex: 'Array.prototype.findLastIndex',
 }
 
 const NAME_GROUPS: NameGroup[] = [
   {
-    label: 'the renderer registry',
+    use: 'the default export of `@jbrowse/core/ui/PopoverPicker` for the popover, which takes a required `label` naming what the swatch colors beside `{ color, onChange }`. The default of `@jbrowse/core/ui/ColorPicker`, the popover in 4.3.0, is now the inline panel',
+    names: ['PopoverPicker', 'ColorPicker'],
+  },
+  {
+    use: 'the same name on `paletteColors`, as `paletteColors.set2`',
+    names: [
+      'dark2',
+      'ggplot2Colors3',
+      'ggplot2Colors4',
+      'ggplot2Colors5',
+      'ggplot2Colors6',
+      'set2',
+      'tableau10',
+    ],
+  },
+  {
+    use: 'an object literal: a block is an interface told apart by its `type`',
+    names: [
+      'BaseBlock',
+      'ContentBlock',
+      'ElidedBlock',
+      'InterRegionPaddingBlock',
+    ],
+  },
+  {
+    use: '`Assembly` from `@jbrowse/core/assemblyManager`, a plain class. `default` was the model factory of `@jbrowse/core/assemblyManager/assembly`',
+    names: ['default'],
+  },
+  {
+    use: 'the same names in `@jbrowse/core/pluginDefinitions`',
+    names: [
+      'isESMPluginDefinition',
+      'isUMDPluginDefinition',
+      'pluginDescriptionString',
+      'pluginUrl',
+    ],
+  },
+  {
+    use: '`@jbrowse/mobx-state-tree`: `getWrappedType` and `unwrapType` see through an optional, a refinement, a snapshotProcessor or a resolved late, `asArrayType` and `asMapType` reach a collection, and `getUnionSubtypes` reaches a union through any of those',
+    names: [
+      'getDefaultValue',
+      'getPropertyType',
+      'getSubType',
+      'getUnionSubTypes',
+      'resolveLateType',
+    ],
+  },
+  {
+    use: 'an `AbortSignal`, checked with `checkAbortSignal`',
+    names: ['abortBreakPoint', 'observeAbortSignal', 'makeAbortableReaction'],
+  },
+  {
+    use: 'a copy in your plugin; the helper rendered through react-dom',
+    names: ['renderToStaticMarkup'],
+  },
+  {
+    use: 'none: the renderer registry is gone, and a display draws its own data',
     names: [
       'RendererType',
       'FeatureRendererType',
@@ -44,7 +115,7 @@ const NAME_GROUPS: NameGroup[] = [
     ],
   },
   {
-    label: 'layout, which moved onto the GPU packing path',
+    use: 'none: layout moved onto the GPU packing path',
     names: [
       'PileupLayout',
       'SceneGraph',
@@ -55,27 +126,7 @@ const NAME_GROUPS: NameGroup[] = [
     ],
   },
   {
-    label:
-      'the 2.x `AbortSignal` helpers; cancellation is an `AbortSignal` again, and `checkAbortSignal` is back',
-    names: ['abortBreakPoint', 'observeAbortSignal', 'makeAbortableReaction'],
-  },
-  {
-    label: 'stop tokens, replaced by the platform `AbortController`',
-    names: [
-      'createStopToken',
-      'stopStopToken',
-      'checkStopToken',
-      'createStopTokenChecker',
-    ],
-    survivors: {
-      createStopToken: 'new AbortController()',
-      stopStopToken: 'controller.abort()',
-      checkStopToken: 'checkAbortSignal',
-      createStopTokenChecker: 'createAbortBreakpoint',
-    },
-  },
-  {
-    label: "the renderer era's RPC retry and progress reporting",
+    use: "none: the renderers' RPC retry and progress reporting",
     names: [
       'RetryError',
       'isRetryException',
@@ -85,7 +136,11 @@ const NAME_GROUPS: NameGroup[] = [
     ],
   },
   {
-    label: 'desktop file handles, which the desktop package now owns',
+    use: 'none: config slots are no longer models of their own',
+    names: ['isConfigurationSlotType'],
+  },
+  {
+    use: 'none: JBrowse Desktop keeps its file handles itself',
     names: [
       'getFileHandleCache',
       'setFileHandleCache',
@@ -98,32 +153,11 @@ const NAME_GROUPS: NameGroup[] = [
     ],
   },
   {
-    label: 'renames with a survivor',
-    names: [
-      'contrastingTextColor',
-      'checkStopToken2',
-      'assembleLocStringFast',
-      'findLast',
-      'findLastIndex',
-      'bpToPxMap',
-    ],
-    survivors: {
-      contrastingTextColor: 'makeContrasting',
-      checkStopToken2: 'checkAbortSignal',
-      assembleLocStringFast: 'assembleLocString',
-      findLast: 'Array.prototype.findLast',
-      findLastIndex: 'Array.prototype.findLastIndex',
-      bpToPxMap: 'bpToPx',
-    },
+    use: 'none: publish UMD or ESM, since no host loads a CJS bundle',
+    names: ['isCJSPluginDefinition'],
   },
   {
-    label:
-      'react-dom, which a rendering library should not ask its host for — react-msaview owns its copy from 71e835ae, which `jbrowse-plugin-msaview` 3.6.0 and `-tview` 2.2.3 include',
-    names: ['renderToStaticMarkup'],
-  },
-  {
-    label:
-      'names with no caller left in core, which the last callers inlined or folded away',
+    use: 'none: core has no caller left, so inline what you use',
     names: [
       'forEachWithStopTokenCheck',
       'TextSearchManager',
@@ -149,122 +183,39 @@ const NAME_GROUPS: NameGroup[] = [
       'matchCSSObject',
     ],
   },
-  {
-    label:
-      'plugin-definition helpers, now in `@jbrowse/core/pluginDefinitions`, so reading a definition does not load the re-export registry',
-    names: [
-      'isESMPluginDefinition',
-      'isUMDPluginDefinition',
-      'pluginDescriptionString',
-      'pluginUrl',
-    ],
-  },
-  {
-    label:
-      'the CJS plugin loader, which wrote a bundle to a temp file and `require`d it in Desktop’s renderer — publish UMD or ESM instead',
-    names: ['isCJSPluginDefinition'],
-  },
-  {
-    label:
-      'the track and display configuration references, which `ConfigurationReference` picks between',
-    names: ['TrackConfigurationReference', 'DisplayConfigurationReference'],
-    survivors: {
-      TrackConfigurationReference: 'ConfigurationReference',
-      DisplayConfigurationReference: 'ConfigurationReference',
-    },
-  },
-  {
-    label:
-      'the color pickers, one default export per subpath: `@jbrowse/core/ui/PopoverPicker` is the popover, which besides `{ color, onChange }` now takes a required `label` naming what the swatch colors (a screen reader announces it), and the default of `@jbrowse/core/ui/ColorPicker`, the popover in 4.3.0, is now the inline panel',
-    names: ['PopoverPicker', 'ColorPicker'],
-  },
-  {
-    label: 'palettes, still served as members of `paletteColors`',
-    names: [
-      'dark2',
-      'ggplot2Colors3',
-      'ggplot2Colors4',
-      'ggplot2Colors5',
-      'ggplot2Colors6',
-      'set2',
-      'tableau10',
-    ],
-    survivors: {
-      dark2: 'paletteColors.dark2',
-      ggplot2Colors3: 'paletteColors.ggplot2Colors3',
-      ggplot2Colors4: 'paletteColors.ggplot2Colors4',
-      ggplot2Colors5: 'paletteColors.ggplot2Colors5',
-      ggplot2Colors6: 'paletteColors.ggplot2Colors6',
-      set2: 'paletteColors.set2',
-      tableau10: 'paletteColors.tableau10',
-    },
-  },
-  {
-    label:
-      'block classes, now interfaces discriminated by `type`, so a block is an object literal',
-    names: [
-      'BaseBlock',
-      'ContentBlock',
-      'ElidedBlock',
-      'InterRegionPaddingBlock',
-    ],
-  },
-  {
-    label:
-      'the assembly model factory, the default export of `@jbrowse/core/assemblyManager/assembly`: an assembly is a plain class, which `@jbrowse/core/assemblyManager` exports as `Assembly`',
-    names: ['default'],
-  },
-  {
-    label: 'the config models that were flattened',
-    names: ['isConfigurationSlotType'],
-  },
-  {
-    label:
-      'MST reflection `@jbrowse/mobx-state-tree` provides itself: `getWrappedType` and `unwrapType` see through an optional, a refinement, a snapshotProcessor or a resolved late, `asArrayType`/`asMapType` reach a collection, `getUnionSubtypes` a union through any of those',
-    names: [
-      'getDefaultValue',
-      'getPropertyType',
-      'getSubType',
-      'getUnionSubTypes',
-      'resolveLateType',
-    ],
-  },
 ]
 
 /** Subpath (without the `@jbrowse/core` prefix) -> what to do instead. */
 const SUBPATH_NOTES: Record<string, string> = {
   './util/stopToken':
-    'stop tokens are gone (ADR-122): a caller holds an `AbortController` and passes its `signal`; a worker checks with `checkAbortSignal` and yields through `createAbortBreakpoint`, both in `@jbrowse/core/util/aborting`',
-  './pluggableElementTypes/GlyphType':
-    'glyphs are drawn by the GPU displays, not registered',
+    '`checkAbortSignal` and `createAbortBreakpoint` from `@jbrowse/core/util/aborting`. A caller holds an `AbortController` and passes its `signal`',
+  './pluggableElementTypes/GlyphType': 'none: the displays draw their glyphs',
   './pluggableElementTypes/renderers/RendererType':
-    'renderer registry removed; displays compose RenderLifecycleMixin + DisplayChrome',
+    'none: a display composes `RenderLifecycleMixin` and `DisplayChrome`',
   './pluggableElementTypes/renderers/FeatureRendererType':
-    'renderer registry removed',
+    'none, as `RendererType`',
   './pluggableElementTypes/renderers/BoxRendererType':
-    'renderer registry removed',
+    'none, as `RendererType`',
   './pluggableElementTypes/renderers/CircularChordRendererType':
-    'renderer registry removed',
+    'none, as `RendererType`',
   './pluggableElementTypes/renderers/ServerSideRendererType':
-    'renderer registry removed, core no longer renders on the server',
+    'none, as `RendererType`',
   './pluggableElementTypes/renderers/LayoutSession':
-    'the block layout cache the box renderer kept; layout moved onto the GPU packing path',
+    "none: it was the box renderer's layout cache",
   './pluggableElementTypes/renderers/util':
-    'helpers for the classes above, deleted with them',
+    'none: helpers of the renderer classes',
   './data_adapters/BaseAdapter/BaseOptions':
-    'the adapter options bag, folded into `data_adapters/BaseAdapter` itself, which still exports `BaseOptions` and is still a published subpath',
-  './rpc/methods/util': 'renderer-era RPC helpers, removed with `CoreRender`',
+    '`BaseOptions` from `@jbrowse/core/data_adapters/BaseAdapter`',
+  './rpc/methods/util': 'none: helpers of `CoreRender`',
   './util/offscreenCanvasUtils':
-    'the server-side canvas helpers behind `renderToAbstractCanvas`',
-  './util/compositeMap': 'dead, with no caller in or out of the tree',
+    'none: helpers of `renderToAbstractCanvas`, which drew on the server',
+  './util/compositeMap': 'none',
   './util/layouts/BaseLayout':
-    'the interface `GranularRectLayout` implemented for `MultiLayout` and `PrecomputedLayout` to share; deleted with them, along with the serialization types (`SerializedLayout`, `RectTuple`) that only the worker-to-main layout handoff used',
-  './rpc/coreRpcMethods':
-    'alive — `CorePlugin` imports `packages/core/src/rpc/coreRpcMethods.ts` relatively, so nothing publishes the subpath any more',
+    'none: the interface behind `GranularRectLayout`, `MultiLayout` and `PrecomputedLayout`, with the types `SerializedLayout` and `RectTuple`',
+  './rpc/coreRpcMethods': 'none: core registers these methods itself',
   './ui/ErrorMessage':
-    'folded into `ErrorBanner`, which `@jbrowse/core/ui` also exports as `ErrorMessage` — import either from the barrel',
-  './util/QuickLRU':
-    'alive, a vendored copy of the npm package of the same name that core reaches relatively — depend on `quick-lru` yourself',
+    '`ErrorMessage` from `@jbrowse/core/ui`, the same component as `ErrorBanner`',
+  './util/QuickLRU': 'the npm package `quick-lru`, as your own dependency',
 }
 
 interface Previous {
@@ -340,24 +291,21 @@ function namesBody() {
   assertCovers(
     'removed-name',
     [...removed.keys()],
-    NAME_GROUPS.flatMap(g => g.names),
+    [...Object.keys(SURVIVORS), ...NAME_GROUPS.flatMap(g => g.names)],
   )
-  const entries = [...removed.values()].reduce((a, m) => a + m.length, 0)
-  const shared = [...removed.values()].filter(m => m.length > 1)
-  const most = Math.max(...removed.values().map(m => m.length))
-  const rows = NAME_GROUPS.map(({ label, names, survivors }) => [
-    label,
-    names
-      .map(n =>
-        survivors?.[n] ? `\`${n}\` → \`${survivors[n]}\`` : `\`${n}\``,
-      )
-      .join(', '),
-  ])
+  const rows = [
+    ...Object.entries(SURVIVORS).map(([name, survivor]) => [
+      `\`${name}\``,
+      `\`${survivor}\``,
+    ]),
+    ...NAME_GROUPS.map(({ names, use }) => [
+      names.map(n => `\`${n}\``).join(', '),
+      use,
+    ]),
+  ]
   return [
-    `${removed.size} names over ${entries} entries, since ${shared.length} of them were served from ${most === 2 ? 'two modules' : 'more than one module'} each.`,
-    '',
     '<!-- prettier-ignore -->',
-    ...markdownTableLines(['What went', 'Names'], rows),
+    ...markdownTableLines(['Removed', 'Use instead'], rows),
   ]
 }
 
@@ -369,10 +317,8 @@ function subpathsBody() {
     SUBPATH_NOTES[s]!,
   ])
   return [
-    `${removed.length} subpaths the published \`exports\` map no longer serves, against what 4.3.0 published.`,
-    '',
     '<!-- prettier-ignore -->',
-    ...markdownTableLines(['Subpath', 'What happened'], rows),
+    ...markdownTableLines(['Removed', 'Use instead'], rows),
   ]
 }
 
