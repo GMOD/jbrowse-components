@@ -28,6 +28,7 @@ test('prints an identity as the hover does and leaves the assembly to Position',
     assemblyName: 'Sakai',
     identity: 0.9714000225067139,
     mappingQual: 60,
+    score: 1234.5,
     mate: { refName: 'chr', start: 5, end: 35, assemblyName: 'CFT073' },
   })
   const { container, findByText } = render(
@@ -36,6 +37,7 @@ test('prints an identity as the hover does and leaves the assembly to Position',
     />,
   )
   expect(await findByText('97.1%')).toBeTruthy()
+  expect(await findByText('1234.5')).toBeTruthy()
   expect(await findByText('{CFT073}chr:6..35')).toBeTruthy()
   expect(container.textContent).not.toContain('assemblyName')
 })

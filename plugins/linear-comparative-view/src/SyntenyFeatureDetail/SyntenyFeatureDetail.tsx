@@ -9,6 +9,8 @@ import LinkToSyntenyView from './LinkToSyntenyView.tsx'
 
 import type { SyntenyFeatureDetailModel } from './types.ts'
 
+const FRACTIONS = new Set(['identity', 'meanIdentity'])
+
 // each side's Position row already names its assembly
 const omit = ['assemblyName']
 
@@ -27,7 +29,10 @@ const SyntenyFeatureDetail = observer(function SyntenyFeatureDetail({
           unformatted={raw}
           omit={omit}
           formatter={(value, key) =>
-            typeof value === 'number' ? formatAttribute(key, value) : value
+            // an ortholog table may state its identity as a percent already
+            FRACTIONS.has(key) && typeof value === 'number' && value <= 1
+              ? formatAttribute(key, value)
+              : value
           }
         >
           <LinkToSyntenyView model={model} feat={raw} />
