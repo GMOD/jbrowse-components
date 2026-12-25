@@ -136,10 +136,12 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-lodtier">**lodTier**</span><br><code>LodTier</code> | read off the settled zoom, so a passing gesture refetches nothing |
 | <span id="getter-livelodtier">**liveLodTier**</span><br><code>LodTier</code> |  |
 | <span id="getter-viewsignature">**viewSignature**</span><br><code>string &#124; undefined</code> |  |
+| <span id="getter-adaptercapabilities">**adapterCapabilities**</span><br><code>readonly string[]</code> |  |
 | <span id="getter-lanefield">**laneField**</span><br><code>"assembly" &#124; "piece" &#124; "refName"</code> | `rows.field` resolved: a lane per genome, or per copy of the window a genome holds |
 | <span id="getter-groupedfeatures">**groupedFeatures**</span><br><code>MultiWayGroup[]</code> | the fetched groups, with genome lanes less those placing on the anchor's genome alone |
 | <span id="getter-filedgroups">**filedGroups**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ groups: MultiWayGroup[]; underFloor: string[]; … }</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ groups: MultiWayGroup[]; underFloor: string[]; pieces: readonly FiledPiece[]; }</code></pre></dialog></span> | the groups as `rows.field` files them, in one pass with the copy lanes the floor drops |
 | <span id="getter-groups">**groups**</span><br><code>MultiWayGroup[]</code> | each mate filed under its genome's lane, or its copy lane |
+| <span id="getter-filedlanes">**filedLanes**</span><br><code>readonly string[]</code> | each lane the groups place, once |
 | <span id="getter-copylanesunderfloor">**copyLanesUnderFloor**</span><br><code>readonly string[]</code> | the copy lanes the window places too little of to draw, which the lane dialog offers unticked |
 | <span id="getter-laneindels">**laneIndels**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>{ openings: (assemblyName: string, refName: string, reversed?:…</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>{ openings: (assemblyName: string, refName: string, reversed?: boolean) =&gt; readonly LaneOpening[]; changes: (assemblyName: string, refName: string, reversed?: boolean) =&gt; readonly LaneChange[]; repeats: (assemblyName: string, refName: string) =&gt; readonly LaneRepeat[]; }</code></pre></dialog></span> | each lane's holes and stated changes against the anchor, read off every fetched group rather than the viewport's, so one appears once both its pieces arrive and not as the second scrolls in |
 | <span id="getter-windowgaps">**windowGaps**</span><br><code>readonly AssemblyGap[]</code> | the gaps in the lanes' assemblies that all the view shows lies inside |
@@ -151,9 +153,9 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-genecolorrecords">**geneColorRecords**</span><br><code>ColoredRecord[]</code> | The boxes' records and every lane's genes, which a gene color field reads together |
 | <span id="getter-dealtgenecolorslots">**dealtGeneColorSlots**</span><br><code>HeldSlots &#124; undefined</code> | `geneColorSlots` once every value the boxes and lane genes show is dealt as one batch, so the two take colors apart whichever lands first |
 | <span id="getter-genecolorramp">**geneColorRamp**</span><br><code>ValueRamp &#124; undefined</code> | The ramp a numeric gene color field paints along, over the values the boxes and lane genes show |
+| <span id="getter-readsgeneparts">**readsGeneParts**</span><br><code>boolean</code> | whether the gene color, UTR color or name may read a gene's transcripts and exons, which a lane otherwise leaves in the worker |
 | <span id="getter-boxcolors">**boxColors**</span><br><code>GeneColors</code> |  |
-| <span id="getter-lanegenecolors">**laneGeneColors**</span><br><code>ReadonlyMap&lt;string, GeneColors&gt;</code> |  |
-| <span id="getter-adaptercapabilities">**adapterCapabilities**</span><br><code>readonly string[]</code> |  |
+| <span id="getter-lanegenecolors">**laneGeneColors**</span><br><code>ReadonlyMap&lt;string, GeneColors&gt;</code> | a lane whose colors came to read transcripts it does not hold keeps the colors it had until those land |
 | <span id="getter-adapterdeclareslanes">**adapterDeclaresLanes**</span><br><code>boolean</code> |  |
 | <span id="getter-adapterpairsonanchor">**adapterPairsOnAnchor**</span><br><code>boolean</code> |  |
 | <span id="getter-nameslaneevents">**namesLaneEvents**</span><br><code>boolean</code> | whether lane headers name a lane's changes and repeats; a graph's walk lanes, the sources answering lane pairs on the anchor, name neither |
@@ -170,7 +172,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-rowsvsanchor">**rowsVsAnchor**</span><br><code>boolean</code> | whether each gutter draws its far lane against the anchor (`rowsReadAgainstAnchor`) |
 | <span id="getter-lanefetchkinds">**laneFetchKinds**</span><br><code>{ lanePairs: boolean; laneRows: boolean; }</code> | the fetches beyond the anchor's that its records call for; spanned lanes fetch their pairs' records even where the anchor's window holds none |
 | <span id="getter-domain">**domain**</span><br><code>string[]</code> | `rows.sort` in each placed lane's own spelling, so an order a config wrote with an alias merges with one a drag writes |
-| <span id="getter-configuredlanes">**configuredLanes**</span><br><code>string[]</code> | the track's assemblies beside the anchor for a source that declares the lanes itself, empty for every other source |
+| <span id="getter-configuredlanes">**configuredLanes**</span><br><code>string[]</code> | the track's assemblies beside the anchor for a source that declares the lanes itself, with the lanes `rows.spans` names of any other genome, empty for every other source or a track naming none |
 | <span id="getter-anchorkey">**anchorKey**</span><br><code>string</code> |  |
 | <span id="getter-sortplacesanchor">**sortPlacesAnchor**</span><br><code>boolean</code> | whether `rows.sort` places the anchor, which only copy lanes let it; it draws first otherwise |
 | <span id="getter-sortedgenomes">**sortedGenomes**</span><br><code>string[]</code> | the genomes `rows.sort` orders, by canonical name: each once, or with copy lanes once per run of its neighbouring copies. The anchor is among them only where the sort places it |
@@ -287,6 +289,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-failedgutters">**failedGutters**</span><br><code>{ y: number; error: unknown; }[]</code> | the centre, in stack px, of each gutter whose lane pair failed to load, with the error |
 | <span id="getter-unheldgutters">**unheldGutters**</span><br><code>{ y: number; labels: string[]; }[]</code> | the centre, in stack px, of each gutter left empty because a lane's genome is not in the session and no plugin described it, with those lanes' labels |
 | <span id="getter-ribbongeometry">**ribbonGeometry**</span><br><code>RibbonGeometry</code> | in the stack's own px |
+| <span id="getter-ribbonink">**ribbonInk**</span><br><code>{ colors: Set&lt;number&gt;; mismatches: boolean; }</code> | the ribbon colors the settled window shows, which the key lists |
 | <span id="getter-tickgeometry">**tickGeometry**</span><br><code>TickGeometry</code> |  |
 | <span id="getter-bandcell">**bandCell**</span><br><code>MultiWayCell</code> |  |
 | <span id="getter-anchortickxs">**anchorTickXs**</span><br><code>number[]</code> | px of the anchor's ticks across the displayed regions, over the reach the anchor's rule draws |
@@ -336,6 +339,7 @@ From [TrackHeightMixin](../trackheightmixin): <span id="volatile-scrolltop">[`sc
 | <span id="getter-ribbonpickstate">**ribbonPickState**</span><br><code>SyntenyRenderState</code> |  |
 | <span id="getter-ticksunelected">**ticksUnelected**</span><br><code>boolean</code> | whether lanes tick their unelected matches: a gene-pair source only |
 | <span id="getter-unelectedlanes">**unelectedLanes**</span><br><code>UnelectedLane[]</code> | each lane's matches for the anchors in view that it draws no ribbon for, since they sit on a contig or block it did not elect |
+| <span id="getter-shownunelectedlanes">**shownUnelectedLanes**</span><br><code>UnelectedLane[]</code> | the unelected lanes whose ticks the scrolled window shows |
 | <span id="getter-animating">**animating**</span><br><code>boolean</code> |  |
 | <span id="getter-lanefetches">**laneFetches**</span><br><code>{ state: LaneFetchState&lt;HeldLane&gt;; specs: LaneFetchSpec[]; }[]</code> |  |
 | <span id="getter-lanelinkslanded">**laneLinksLanded**</span><br><code>boolean</code> | every near-screen lane pair holds its ribbons, landed or failed, or the anchor fetch they wait on failed |
@@ -375,6 +379,7 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 <!-- prettier-ignore -->
 | Member | Description |
 | --- | --- |
+| <span id="method-lanefieldunder">**laneFieldUnder**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(setting) =&gt; "assembly" &#124; …</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(setting: "assembly" &#124; "auto" &#124; "piece" &#124; "refName") =&gt; "assembly" &#124; "piece" &#124; "refName"</code></pre></dialog></span> | what one lane is under a `rows.field` setting (`laneFieldOf`) |
 | <span id="method-copyfiling">**copyFiling**</span><br><code>() =&gt; CopyLaneFiling</code> | how copy lanes file: `rows.kept` lifts the floor, and the anchor's own contigs file nowhere, and only the groups the settled viewport shows weigh against the floor |
 | <span id="method-lanekey">**laneKey**</span><br><code>(lane: string) =&gt; string</code> | the canonical name, so two spellings of one lane share a key: a copy lane's assembly and refName each canonical, where the session holds its genome |
 | <span id="method-lanespellings">**laneSpellings**</span><br><code>(lane: string) =&gt; string[]</code> | the lane's genome and every alias the session holds it under |
@@ -389,8 +394,9 @@ From [BaseDisplay](../basedisplay): <span id="getter-parenttrack">[`parentTrack`
 | <span id="method-lanecolor">**laneColor**</span><br><code>(assemblyName: string) =&gt; string &#124; undefined</code> | the color a lane's label bar draws, undefined for none |
 | <span id="method-placelessof">**placelessOf**</span><br><code>(assemblyName: string) =&gt; Placeless &#124; undefined</code> | why a lane the window shows none of draws a row, or undefined where it draws none or a span sets it |
 | <span id="method-defaultlanecount">**defaultLaneCount**</span><br><code>(count: number) =&gt; number</code> | how many of `count` lanes besides the anchor an empty `rows.kept` draws: all of them where they fit the height at the floor pitch, else as many as fit it unscrolled above the notice, up to eight, or more where more fit at twice the floor pitch (`defaultLaneCount`) |
-| <span id="method-configproblemsof">**configProblemsOf**</span><br><code>(conf: AnyConfigurationModel) =&gt; string[]</code> | the schema's rules, a gene color or name whose `jexl:` does not compile, then each `rows.spans` value that cannot draw as written (`rowSpanProblems`): one that does not read, a `[rev]` on the anchor, a lane name no assembly or lane of the track answers to, and once the lane's assembly is loaded, a contig it lacks or a span past its contig's end |
 | <span id="method-loadedcontigof">**loadedContigOf**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(lane: string, refName: string) =&gt; {…} &#124; null &#124; undefined</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(lane: string, refName: string) =&gt; { start: number; end: number; } &#124; null &#124; undefined</code></pre></dialog></span> | a lane's contig as its loaded assembly holds it, null where the loaded assembly has no such contig, undefined until it loads or where the session does not hold it |
+| <span id="method-rowproblemsof">**rowProblemsOf**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(conf, inFile?) =&gt; string[]</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(conf: AnyConfigurationModel, inFile?: (lane: string) =&gt; boolean) =&gt; string[]</code></pre></dialog></span> | each `rows` setting of `conf` that cannot draw as written: a `rows.tree` that does not read, and each `rows.spans` value `rowSpanProblems` names, a lane name `inFile` answers to being known |
+| <span id="method-configproblemsof">**configProblemsOf**</span><br><code>(conf: AnyConfigurationModel) =&gt; string[]</code> | the schema's rules, a gene color or name whose `jexl:` does not compile, then each `rows` setting that cannot draw as written (`rowProblemsOf`) |
 | <span id="method-lanetakesfallbackgenes">**laneTakesFallbackGenes**</span><br><code>(lane: string) =&gt; boolean</code> | whether a lane with no gene track named for it fetches its genome's best annotation track: the anchor always, a mate while the stack is not `lanesCrowded` |
 | <span id="method-svgsidebarwidth">**svgSidebarWidth**</span><br><code>() =&gt; number</code> | px the SVG export reserves left of the track |
 | <span id="method-laneselectiontrackid">**laneSelectionTrackId**</span><br><code>(assemblyName: string) =&gt; string</code> | the track a lane gene's selection names: the lane's gene track, or one per lane under this display where a described genome brings the genes |
@@ -444,7 +450,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setlanegroups">**setLaneGroups**</span><br><span class="cell-more"><button type="button" class="cell-more-trigger"><code>(fetched, specs, anchor) =&gt; void</code></button><dialog class="cell-dialog"><form method="dialog"><button class="cell-dialog-close" aria-label="Close">✕</button></form><pre><code>(fetched: ReadonlyMap&lt;string, HeldLaneGroups&gt;, specs: LaneFetchSpec[], anchor: string) =&gt; void</code></pre></dialog></span> |  |
 | <span id="action-retryfailedlanes">**retryFailedLanes**</span><br><code>() =&gt; void</code> |  |
 | <span id="action-setselectedlanes">**setSelectedLanes**</span><br><code>(names: readonly string[] &#124; undefined) =&gt; void</code> | writes `rows.kept`; undefined restores `configuredLanes`, or every lane |
-| <span id="action-setlanefield">**setLaneField**</span><br><code>(field: "assembly" &#124; "piece" &#124; "refName") =&gt; void</code> | writes `rows.field`: a lane per genome, or per copy of the window |
+| <span id="action-setlanefield">**setLaneField**</span><br><code>(field: "assembly" &#124; "auto" &#124; "piece" &#124; "refName") =&gt; void</code> | writes `rows.field`: a lane per genome, or per copy of the window |
 | <span id="action-setribboncolorfield">**setRibbonColorField**</span><br><code>(field: string &#124; undefined) =&gt; void</code> |  |
 | <span id="action-setdomain">**setDomain**</span><br><code>(domain: string[]) =&gt; void</code> | takes the whole pinned order, empty meaning `rows.order`'s; merge a partial one with `mergeDomain` first |
 | <span id="action-sethideunlabelled">**setHideUnlabelled**</span><br><code>(flag: boolean) =&gt; void</code> |  |
@@ -455,6 +461,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-setresolution">**setResolution**</span><br><code>(mode: LodMode) =&gt; void</code> |  |
 | <span id="action-setopacity">**setOpacity**</span><br><code>(value: number) =&gt; void</code> | the Opacity slider: the constant, or under a field its range scaled so its most opaque end equals `value` |
 | <span id="action-holdlaneorder">**holdLaneOrder**</span><br><code>(regions: FetchRegion[]) =&gt; void</code> | runs when the anchor fetch for `regions` completes. The structure order is worked out again only once a fetch leaves the window it was worked out on or asks for other lanes, so panning never reshuffles the stack. It is held whatever `rows.order` says, for the lanes the track does not list and for a switch to it |
+| <span id="action-setlanepercopy">**setLanePerCopy**</span><br><code>(flag: boolean) =&gt; void</code> | writes `rows.field` for a lane per copy of the window, or back to the track's own setting, or genome lanes where that draws copies itself |
 | <span id="action-chooselanes">**chooseLanes**</span><br><code>(names: string[]) =&gt; void</code> |  |
 | <span id="action-hidelane">**hideLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
 | <span id="action-showlane">**showLane**</span><br><code>(assemblyName: string) =&gt; void</code> |  |
@@ -488,6 +495,7 @@ From [BaseDisplay](../basedisplay): <span id="method-renderingprops">[`rendering
 | <span id="action-opensolidcolordialog">**openSolidColorDialog**</span><br><code>() =&gt; void</code> | the picker the gene Color by's Solid color... opens |
 | <span id="action-holdreleasedlane">**holdReleasedLane**</span><br><code>(assemblyName: string) =&gt; void</code> | holds a lane's temporary assembly again, after the new view it was released to failed to open |
 | <span id="action-selectfeature">**selectFeature**</span><br><code>(feature: Feature, sourceTrackId?: string) =&gt; void</code> |  |
+| <span id="action-selecttarget">**selectTarget**</span><br><code>({ feature, trackId, geneLane }: HoverTarget) =&gt; void</code> | opens a target's details, a lane gene's with every transcript it has |
 | <span id="action-openinnewview">**openInNewView**</span><br><code>(lane: string, loc: string) =&gt; void</code> |  |
 | <span id="action-zoomto">**zoomTo**</span><br><code>(loc: string) =&gt; void</code> |  |
 | <span id="action-reanchor">**reanchor**</span><br><code>(lane: string, loc: string) =&gt; void</code> |  |
