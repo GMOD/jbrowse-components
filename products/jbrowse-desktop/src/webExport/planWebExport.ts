@@ -249,7 +249,6 @@ function withoutBaseAssemblies(
 // same fact to a sender, so they are reported as one list — a config assembly
 // whose config differs from the base's, and a session assembly that
 // `withoutBaseAssemblies` drops so the recipient has each name once.
-//
 function assembliesRevertedToBase(
   assemblies: AssemblySnapshot[],
   sessionAssemblies: unknown[],
@@ -302,7 +301,6 @@ function droppableTrackIds(
 // and get it dropped whole. The data file is the track; the index is a search
 // box over it. Shedding the index costs the recipient that box and nothing
 // else.
-//
 function withoutLocalTextSearch<T>(track: T): T {
   return isRecord(track) &&
     (isLocalIndex(track.textSearch) || isLocalIndex(track.textSearching))
@@ -337,6 +335,24 @@ function strippedTextIndexNames(before: unknown[], after: unknown[]) {
       ),
     ),
   ]
+}
+
+// The session with no edits to the tracks an export drops: an edit is what names
+// the local file when a hosted track was pointed at one, and it would carry that
+// path to the recipient.
+function withoutEditsOf(
+  trackIds: Set<string>,
+  session: Record<string, unknown>,
+) {
+  const { trackConfigDeltas } = session
+  return trackIds.size > 0 && isRecord(trackConfigDeltas)
+    ? {
+        ...session,
+        trackConfigDeltas: Object.fromEntries(
+          Object.entries(trackConfigDeltas).filter(([id]) => !trackIds.has(id)),
+        ),
+      }
+    : session
 }
 
 // The tracks that reference a local file and can be shed by dropping them:
@@ -472,17 +488,17 @@ function withCarriedConfigs(
 // its assemblies, that config is reused as the base and only user-added/edited
 // tracks ride along; otherwise the session is made self-contained. `base` holds
 // the fetched hub config (already rebased with addRelativeUris by the caller),
-// used to tell hub tracks from user-added ones and to diff edited hub tracks.
+// used to tell hub tracks from user-added ones.
 export function planWebExport(
   snapshot: WebExportInput,
   base?: HostedBase,
 ): WebExportPlan {
   const sourceConfigUrl = snapshot.configuration?.sourceConfigUrl
   const assemblies = snapshot.assemblies ?? []
-  const defaultSession = snapshot.defaultSession ?? {}
-  const priorSessionAssemblies = asArray(defaultSession.sessionAssemblies)
+  const savedSession = snapshot.defaultSession ?? {}
+  const priorSessionAssemblies = asArray(savedSession.sessionAssemblies)
   const inputTracks = snapshot.tracks ?? []
-  const inputSessionTracks = asArray(defaultSession.sessionTracks)
+  const inputSessionTracks = asArray(savedSession.sessionTracks)
   const baseConfig = base?.config
 
   const baseAssemblyNames = new Set(
@@ -502,7 +518,7 @@ export function planWebExport(
   const report = analyzeWebPortability({
     ...snapshot,
     tracks: allTracks,
-    defaultSession: { ...defaultSession, sessionTracks: allSessionTracks },
+    defaultSession: { ...savedSession, sessionTracks: allSessionTracks },
   })
   const dropped = nonPortableUserTracks(
     report,
@@ -514,6 +530,7 @@ export function planWebExport(
   }
   const tracks = allTracks.filter(keep)
   const priorSessionTracks = allSessionTracks.filter(keep)
+  const defaultSession = withoutEditsOf(dropped.ids, savedSession)
 
   // `base` is undefined only because the caller could not fetch
   // `sourceConfigUrl` — it is the same fetch that produces it — so the two ways
@@ -530,9 +547,13 @@ export function planWebExport(
   const connections = snapshot.connections ?? []
   // A track the base lists resolves from it, under the session's own edits in
   // `trackConfigDeltas`. Desktop's copy of one is the hub as it was when the
-  // session was made, so where the two differ is what the hub changed since.
+  // session was made, so where the two differ is what the hub changed since. An
+  // old id is in the track's `aliases`, where web finds the edit's track.
   const baseTrackIds = new Set(
-    (baseConfig?.tracks ?? []).map(track => track.trackId),
+    (baseConfig?.tracks ?? []).flatMap(track => [
+      track.trackId,
+      ...asArray(track.aliases),
+    ]),
   )
   const session = withCarriedConfigs(
     coveredByBase

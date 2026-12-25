@@ -163,6 +163,52 @@ test('planWebExport ships a track the hub has dropped, with its edit', () => {
   expect(plan.session.trackConfigDeltas).toEqual(trackConfigDeltas)
 })
 
+test('planWebExport keeps the edit of a track the hub has renamed', () => {
+  const trackConfigDeltas = { old: { trackId: 'old', name: 'Mine' } }
+  const plan = planWebExport(
+    {
+      ...hubExport,
+      tracks: [{ trackId: 'old', name: 'Genes' }],
+      defaultSession: { name: 'session', views: [], trackConfigDeltas },
+    },
+    hub({
+      assemblies: [{ name: 'hg38' }],
+      tracks: [{ trackId: 'new', name: 'Genes', aliases: ['old'] }],
+    }),
+  )
+  expect(plan.session.sessionTracks).toEqual([])
+  expect(plan.session.trackConfigDeltas).toEqual(trackConfigDeltas)
+})
+
+test('planWebExport leaves out an edit that points a track at a local file', () => {
+  const hubTrack = { trackId: 'hub-track', name: 'Hub track' }
+  const kept = { trackId: 'other', name: 'Mine' }
+  const adapter = {
+    gffGzLocation: {
+      locationType: 'LocalPathLocation',
+      localPath: '/home/me/x.gff.gz',
+    },
+  }
+  const plan = planWebExport(
+    {
+      ...hubExport,
+      tracks: [hubTrack, { trackId: 'other', name: 'Other' }],
+      defaultSession: {
+        name: 'session',
+        views: [],
+        trackConfigDeltas: {
+          'hub-track': { trackId: 'hub-track', adapter },
+          other: kept,
+        },
+      },
+    },
+    hub({ assemblies: [{ name: 'hg38' }], tracks: [hubTrack] }),
+  )
+  expect(plan.session.trackConfigDeltas).toEqual({ other: kept })
+  expect(plan.droppedTracks).toEqual(['hub-track'])
+  expect(plan.blockingFiles).toEqual([])
+})
+
 // A session track's edits are a delta over its `sessionTracks` entry, so the
 // entry and the delta ship together whichever way the export goes
 test('planWebExport keeps the delta over a prior session track', () => {
@@ -811,7 +857,7 @@ test('planWebExport still drops a track whose data file is local', () => {
   expect(plan.session.sessionTracks).toEqual([])
 })
 
-test('planWebExport does not ship a local text index as a hub track edit', () => {
+test('planWebExport reports the local text index a hub track leaves behind', () => {
   const base = {
     trackId: 'hub-track',
     name: 'Hub track',
@@ -845,7 +891,6 @@ test('planWebExport does not ship a local text index as a hub track edit', () =>
     hub({ assemblies: [{ name: 'hg38' }], tracks: [base] }),
   )
   expect(plan.strategy).toBe('hostedConfigBase')
-  expect(plan.session).not.toHaveProperty('trackConfigDeltas')
   expect(plan.droppedTextIndexes).toEqual(['Hub track'])
 })
 

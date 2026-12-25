@@ -34,7 +34,7 @@ colors, the mixed object ADR-215 removed from the other paths. `rows`, `facet`,
 - **The changes list compares a whole object member by member**, so a member
   the pick dropped shows as reset rather than vanishing from the list.
 - The session's `SessionTracks` mixin and the desktop web export
-  (`HydratedForms.wholeAt`) pass the test. `localFileTracks` reads file
+  (`DisplayForms.wholeAt`) pass the test. `localFileTracks` reads file
   locations only and passes none.
 
 Inside a channel, the user's pick wins over a later admin edit; few users pick,
