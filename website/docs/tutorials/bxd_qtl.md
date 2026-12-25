@@ -261,7 +261,7 @@ To get the figure at the top of the page:
 
 1. Open chr4 with the genes, the scan and the painting. If a track says there is
    too much data to show, click **Force load**.
-2. Choose **Filter by...** in the gene track's menu and enter
+2. Choose **Filter by → Edit filters...** in the gene track's menu and enter
    `jexl:feature.name=='Tyrp1'`.
 
 Under the peak, nearly all the brown and dilute brown strains have the D2 copy,
