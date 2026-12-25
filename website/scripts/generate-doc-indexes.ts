@@ -38,10 +38,14 @@
 //
 // Only the block between the markers is generated; the prose above it is
 // hand-maintained. Runs in `website/scripts/api-docs/markers.ts`.
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { markdownTableLines, parseFrontmatter } from './check-utils.ts'
+import {
+  markdownTableLines,
+  parseFrontmatter,
+  repoFiles,
+} from './check-utils.ts'
 import { rewriteMarkerBlock } from './markerDocs.ts'
 import { repoRoot } from './paths.ts'
 
@@ -127,31 +131,19 @@ interface Doc {
 
 // A directory that groups by subfolder lists `<folder>/<file>.md`, which is
 // both the path from its README and the string every group matches on.
-function filesUnder(docsDir: string, subfolders: boolean) {
-  const entries = readdirSync(docsDir, { withFileTypes: true })
-  const top = entries
-    .filter(e => e.isFile() && e.name.endsWith('.md') && e.name !== SELF)
-    .map(e => e.name)
-  if (!subfolders) {
-    return top
-  }
-  return [
-    ...top,
-    ...entries
-      .filter(e => e.isDirectory())
-      .flatMap(e =>
-        readdirSync(join(docsDir, e.name))
-          .filter(f => f.endsWith('.md'))
-          .map(f => `${e.name}/${f}`),
-      ),
-  ]
+function filesUnder(dir: string, subfolders: boolean) {
+  const prefix = `agent-docs/${dir}/`
+  return repoFiles()
+    .filter(f => f.startsWith(prefix) && f.endsWith('.md'))
+    .map(f => f.slice(prefix.length))
+    .filter(f => f !== SELF && f.split('/').length <= (subfolders ? 2 : 1))
 }
 
 function collectDocs(dir: string, subfolders = false): Doc[] {
   const docsDir = join(repoRoot, 'agent-docs', dir)
   const docs: Doc[] = []
   const unindexable: string[] = []
-  for (const file of filesUnder(docsDir, subfolders)) {
+  for (const file of filesUnder(dir, subfolders)) {
     const folder = file.includes('/')
       ? file.slice(0, file.indexOf('/'))
       : undefined
