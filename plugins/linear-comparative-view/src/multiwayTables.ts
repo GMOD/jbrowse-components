@@ -204,7 +204,7 @@ export interface MultiWayTablesArgs {
    * per genome, with `'refName'` per copy of the window, or `'auto'`, per
    * copy where the adapter names at most one genome besides the anchor, `sort`, the lanes
    * that stack first, `tree`, a newick the lanes stack down, `order`, whether the rest follow as the adapter's
-   * `assemblyNames` lists them, where it has any, or by structure, `kept`, the lanes drawn, and `labels`, a label for a
+   * `assemblyNames` lists them, where it has any, or by structure, `kept`, the lanes drawn, `spans`, the stretch a lane draws by name, and `labels`, a label for a
    * lane by name), `labels.name.show`,
    * `labels.lanes.placement` and `height`, the stack's px.
    */
@@ -221,6 +221,7 @@ export interface MultiWayTablesArgs {
       order?: LaneOrderSetting
       tree?: string
       kept?: string[]
+      spans?: Record<string, string>
       labels?: Record<string, string>
     }
     labels?: {
@@ -1192,20 +1193,18 @@ export async function multiwayTables(
       }),
     )
   }
-  const anchorless = fetches.laneRows
-    ? anchorlessGroupsOf(
-        await Promise.all(
-          laneGroupsFetchSpecsOf(rows, windows, 'fine').map(
-            async spec =>
-              [
-                spec.lane,
-                (await fetch(spec.regions, { mateShape: 'grouped' })).features,
-              ] as const,
-          ),
+  const laneGroups = fetches.laneRows
+    ? await Promise.all(
+        laneGroupsFetchSpecsOf(rows, windows, 'fine').map(
+          async spec =>
+            [
+              spec.lane,
+              (await fetch(spec.regions, { mateShape: 'grouped' })).features,
+            ] as const,
         ),
-        name => name === anchor,
       )
     : []
+  const anchorless = anchorlessGroupsOf(laneGroups, name => name === anchor)
 
   const laneGeom = laneGeometry(settings.height, 1 + rows.length, ribbon)
   const stack = runInAction(() =>
@@ -1234,8 +1233,17 @@ export async function multiwayTables(
     ...PRESET_ATTRIBUTES,
     ...declaredAttributes(adapterConfig),
   ]
+  // as the display's `observeRibbonFeatures` reads every fetch, so a value only
+  // the records between two lower lanes have is in the key
   const attributeRanges = orderAttributeLabels(
-    featureAttributeRanges(features, channelNames),
+    featureAttributeRanges(
+      [
+        ...features,
+        ...[...laneLinks.values()].flatMap(({ links }) => links),
+        ...laneGroups.flatMap(([, grouped]) => grouped),
+      ],
+      channelNames,
+    ),
     settings.domain,
     settings.range,
   )

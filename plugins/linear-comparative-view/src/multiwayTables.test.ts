@@ -269,6 +269,55 @@ test('the exported ribbon key names the repeat color only for a track holding an
   expect(await keyOf(false)).not.toContain('Repeat, copies not paired')
 })
 
+test('the exported ribbon key names a value only the records between two lower lanes have', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'lane-pair-paf-'))
+  const paf = path.join(dir, 'pairs.paf')
+  const line = (query: string, target: string, kind: string) =>
+    `${query}\t1000\t0\t1000\t+\t${target}\t1000\t0\t1000\t1000\t1000\t60\tkd:Z:${kind}`
+  writeFileSync(
+    paf,
+    `${[line('B#1#c', 'A#1#c', 'first'), line('C#1#c', 'B#1#c', 'lower')].join(
+      '\n',
+    )}\n`,
+  )
+  const { legend, ribbons } = await multiwayTables(engine([]), {
+    adapterConfig: {
+      type: 'PAFAdapter',
+      assemblyNames: ['A', 'B', 'C'],
+      attributeColumns: ['kd'],
+      pafLocation: {
+        uri: pathToFileURL(paf).href,
+        locationType: 'UriLocation',
+      },
+    },
+    anchor: {
+      assemblyName: 'A',
+      regions: [{ refName: 'c', start: 0, end: 1000 }],
+      width: 800,
+    },
+    display: {
+      rows: {
+        kept: ['B', 'C'],
+        spans: { A: 'c:1-1000', B: 'c:1-1000', C: 'c:1-1000' },
+      },
+      ribbons: {
+        encoding: {
+          color: {
+            field: 'kd',
+            scale: {
+              type: 'ordinal',
+              domain: ['first', 'lower'],
+              range: ['#ff0000', '#0000ff'],
+            },
+          },
+        },
+      },
+    },
+  })
+  expect(ribbons.color).toEqual(['#ff0000', '#0000ff'])
+  expect(legend.label.slice(0, 2)).toEqual(['first', 'lower'])
+})
+
 test('a failed lane-pair fetch fails the export instead of reading as no alignments', async () => {
   const real = getFeatures.executeMultiWayFeatures
   const spy = jest
