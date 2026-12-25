@@ -1,7 +1,12 @@
 import { makeScoreNormalizer } from '@jbrowse/render-core/scoreScale'
 import { getEffectiveScores } from '@jbrowse/wiggle-core'
 
-import { getRowHeight, getRowTop } from './wiggleComponentUtils.ts'
+import {
+  getRowHeight,
+  getRowTop,
+  markRadiusPx,
+  valueInsetPx,
+} from './wiggleComponentUtils.ts'
 
 import type { MarkSource } from './buildSourceRenderData.ts'
 import type {
@@ -34,8 +39,16 @@ export function scoreMarksIn(
     yTop: number
   },
 ): ScoreMark[] {
-  const { domainY, scaleType, symlogConstant, canvasHeight, numRows } =
-    renderState
+  const {
+    domainY,
+    scaleType,
+    symlogConstant,
+    canvasHeight,
+    numRows,
+    renderingType,
+    diameterPx: size,
+    lineWidth,
+  } = renderState
   const normalize = makeScoreNormalizer(
     domainY[0],
     domainY[1],
@@ -43,6 +56,10 @@ export function scoreMarksIn(
     symlogConstant,
   )
   const rowHeight = getRowHeight(canvasHeight, numRows)
+  const inset = valueInsetPx(
+    markRadiusPx(renderingType, { size, lineWidth }),
+    rowHeight,
+  )
   return markSources.flatMap(({ name, row }) => {
     const source = data.sources.find(s => s.name === name)
     const marks: ScoreMark[] = []
@@ -61,7 +78,8 @@ export function scoreMarksIn(
             y:
               yTop +
               getRowTop(row, rowHeight) +
-              (1 - normalize(score)) * rowHeight,
+              inset +
+              (1 - normalize(score)) * (rowHeight - 2 * inset),
           })
         }
       }

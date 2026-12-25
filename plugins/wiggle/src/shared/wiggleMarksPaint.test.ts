@@ -535,7 +535,8 @@ const lineState = {
   canvasHeight: 200,
   numRows: 1,
   diameterPx: 2,
-  lineWidth: 1,
+  // no stroke width, so a row's values run over all of it
+  lineWidth: 0,
   origin: 0,
   cuts: [0],
   innerColors: [] as [number, number, number][],
@@ -546,6 +547,50 @@ const zeroY = 200
 const score5Y = 100
 // Computed with same formula as renderer to stay consistent under float rounding.
 const score8Y = (1 - 8 / 10) * 200
+
+// The canvas's edge cut a mark on the axis's end in half, and a row's the
+// next row's ink over it.
+describe('a mark at either end of the axis draws whole inside its row', () => {
+  const paintEnds = (state: Partial<WiggleGPURenderState>) => {
+    const mock = createMockCanvas()
+    const { renderingType = RENDERING_TYPE_LINE } = state
+    const ends = makeSource([10, 0], [0, 100], [100, 200], renderingType)
+    paintWiggle(
+      mock.ctx,
+      new Map([[0, [ends, { ...ends, rowIndex: 1 }]]]),
+      [lineBlock],
+      { ...lineState, numRows: 2, ...state },
+    )
+    const ys = [
+      ...mock.ctx.moveTo.mock.calls,
+      ...mock.ctx.lineTo.mock.calls,
+    ].map(([, y]) => y as number)
+    return { ...mock, ys: [...new Set(ys)].sort((a, b) => a - b) }
+  }
+
+  test.each([
+    ['step', RENDERING_TYPE_LINE],
+    ['point-to-point', RENDERING_TYPE_LINE_CENTER],
+  ] as const)('a %s line by half its stroke', (_, renderingType) => {
+    expect(paintEnds({ renderingType, lineWidth: 6 }).ys).toEqual([
+      3, 97, 103, 197,
+    ])
+  })
+
+  test('a point by its radius', () => {
+    const { arcCalls } = paintEnds({
+      renderingType: RENDERING_TYPE_SCATTER,
+      diameterPx: 8,
+    })
+    expect(arcCalls.map(([, y]) => y)).toEqual([4, 96, 104, 196])
+  })
+
+  test('at most a quarter of a short row, which keeps its shape', () => {
+    expect(paintEnds({ lineWidth: 6, canvasHeight: 8 }).ys).toEqual([
+      1, 3, 5, 7,
+    ])
+  })
+})
 
 describe('drawLine path commands', () => {
   test('a gap rises from and drops to the gap score', () => {
@@ -921,7 +966,8 @@ describe('the whiskers band', () => {
     canvasHeight: 200,
     numRows: 1,
     diameterPx: 2,
-    lineWidth: 1,
+    // no stroke width, so the values run over the whole row
+    lineWidth: 0,
     origin: 0,
     cuts: [0],
     innerColors: [] as [number, number, number][],

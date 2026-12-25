@@ -82,6 +82,11 @@ line painter as well as wiggle's, and the shared `thresholdBandOf` fixed both.
   interleaved positions at stride 2 rather than a split copy, through one
   normalizer hoisted per block. The recorded paths stayed bit-identical, and
   the paint measured 1.00-1.05x of the hand-written tracers.
+- On 2026-12-24 a line's and a point's values came to stand in from the row's
+  ends by half the stroke or the radius, as the mark display's do, so one on the
+  axis's end draws whole. The inset is a uniform here (`valueInsetPx`), at most a
+  quarter of the row where the mark display allows half, since a stack of short
+  rows would flatten.
 - Two pieces stand on their own and need no port: wiggle's shaders can read
   render-core's row table for the row's slot and visibility, so a sort, a
   cluster or a hidden row would upload a texture rather than re-encode every

@@ -50,7 +50,7 @@ const scoreY = (score: number, rowTop: number, rowHeight: number) =>
 export function uniforms(
   renderingType: number,
   dpr: number,
-  { numRows = 1, lineWidth = 1 } = {},
+  { numRows = 1, lineWidth = 1, valueInsetPx = 0 } = {},
 ) {
   return {
     bpRangeX: [START, 0, W * BP_PER_PX] as [number, number, number],
@@ -64,6 +64,7 @@ export function uniforms(
     viewportWidth: W,
     diameterPx: DIAMETER,
     lineWidth,
+    valueInsetPx,
     origin: 0,
     rampMidNorm: 0.5,
     symlogConstant: 1,
@@ -156,7 +157,9 @@ function stepFixture(
   steps: Step[],
   lineWidth: number,
   budget: Budget,
+  valueInsetPx = 0,
 ) {
+  const yOf = (v: number) => scoreY(v, 0, H - 2 * valueInsetPx) + valueInsetPx
   const abuts = (i: number, j: number) =>
     steps[i] !== undefined &&
     steps[j] !== undefined &&
@@ -170,9 +173,9 @@ function stepFixture(
   steps.forEach(([x1v, x2v, v], i) => {
     const x1 = px(bp(x1v))
     const x2 = px(bp(x2v))
-    const y = scoreY(v, 0, H)
-    const yp = scoreY(prev[i]!, 0, H)
-    const yn = scoreY(next[i]!, 0, H)
+    const y = yOf(v)
+    const yp = yOf(prev[i]!)
+    const yn = yOf(next[i]!)
     pieces.push(
       box(x1 - hw, Math.min(yp, y) - hw, x1 + hw, Math.max(yp, y) + hw),
       box(x1 - hw, y - hw, x2 + hw, y + hw),
@@ -197,7 +200,7 @@ function stepFixture(
       negColor: steps.map(() => abgr(PALETTE[1])),
     },
     uniforms: (dpr: number) =>
-      uniforms(RENDERING_TYPE_LINE, dpr, { lineWidth }),
+      uniforms(RENDERING_TYPE_LINE, dpr, { lineWidth, valueInsetPx }),
     reference: paintOver([union(rgba(PALETTE[1]), pieces)]),
     budget,
   })
@@ -348,6 +351,19 @@ export default [
     WIDE_STEPS,
     2,
     { meanErr: 0.05 },
+  ),
+  // At a score of 0 and of 100, whole inside the row's edges.
+  stepFixture(
+    'wiggle-step-axis-ends',
+    'a 6 px step line lying on both ends of the axis, inset by half its stroke',
+    [
+      [5.4, 60.2, 100],
+      [60.2, 120.7, 0],
+      [120.7, 190.3, 100],
+    ],
+    6,
+    { meanErr: 0.05 },
+    3,
   ),
   // Every joint is up to four overlapping quads; under src-over their edge
   // pixels composite 1-(1-a)^4 and the line beads.

@@ -450,7 +450,8 @@ function paintScores(
       domainY,
       numRows: 1,
       diameterPx: 4,
-      lineWidth: 1,
+      // no stroke width, so the values run over the whole height
+      lineWidth: 0,
       origin: domainY[1],
       cuts: [domainY[1]],
       innerColors: [],

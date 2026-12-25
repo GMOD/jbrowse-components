@@ -37,6 +37,31 @@ export function getRowTop(rowIndex: number, rowHeight: number) {
   return rowIndex * rowHeight
 }
 
+/**
+ * How far past its value and its bases a mark draws: a point its radius, a
+ * line half its stroke, a bar or heatmap cell nothing.
+ */
+export function markRadiusPx(
+  renderingType: WiggleRenderingType,
+  { size, lineWidth }: { size: number; lineWidth: number },
+) {
+  return renderingType === RENDERING_TYPE_SCATTER
+    ? size / 2
+    : renderingType === RENDERING_TYPE_LINE ||
+        renderingType === RENDERING_TYPE_LINE_CENTER
+      ? lineWidth / 2
+      : 0
+}
+
+/**
+ * The px a row's values stand in from each of its ends, so a mark of
+ * `radiusPx` at either end of the axis draws whole. At most a quarter of the
+ * row, which leaves short rows their shape.
+ */
+export function valueInsetPx(radiusPx: number, rowHeight: number) {
+  return Math.min(radiusPx, rowHeight / 4)
+}
+
 export function isScatterMode(renderingType: WiggleRendering) {
   return renderingType === 'scatter'
 }

@@ -66,6 +66,7 @@ export interface RowDraw {
   ctx: MarkContext2D
   source: SourceRenderData
   block: RenderBlock
+  // the band the row's values run over, inset where a mark draws past them
   rowHeight: number
   rowTop: number
   // device px per CSS px of the canvas, the grid row edges snap to

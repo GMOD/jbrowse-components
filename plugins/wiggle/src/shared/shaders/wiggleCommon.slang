@@ -91,6 +91,8 @@ public struct Uniforms {
   public float  viewportWidth;
   public float  diameterPx;
   public float  lineWidth;
+  // The px a row's values stand in from each of its ends (`valueInsetPx`).
+  public float  valueInsetPx;
   // The score xyplot bars grow from.
   public float  origin;
   // Where a gradient's middle stop sits, as a normalized score:
@@ -129,6 +131,16 @@ public struct Uniforms {
 
 public float bpToClipX(uint bp, Uniforms u) {
   return hpToClipX(hpSplitUint(bp), u.bpRangeX, u.zero);
+}
+
+// The band a point's or a line's values run over: its row less the inset at
+// each end, so one at either end of the axis draws whole.
+public float rowValueTop(float rowIndex, Uniforms u) {
+  return rowIndex * u.rowHeight + u.valueInsetPx;
+}
+
+public float rowValueHeight(Uniforms u) {
+  return u.rowHeight - 2.0 * u.valueInsetPx;
 }
 
 // A score's CSS px down the canvas in its row. The line shaders and the band

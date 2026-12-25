@@ -21,7 +21,12 @@ import * as wiggleDensityShader from './shaders/wiggleDensity.generated.ts'
 import * as wiggleLineShader from './shaders/wiggleLine.generated.ts'
 import * as wiggleLineCenterShader from './shaders/wiggleLineCenter.generated.ts'
 import * as wiggleScatterShader from './shaders/wiggleScatter.generated.ts'
-import { getRowHeight, getRowTop } from './wiggleComponentUtils.ts'
+import {
+  getRowHeight,
+  getRowTop,
+  markRadiusPx,
+  valueInsetPx,
+} from './wiggleComponentUtils.ts'
 import {
   drawDensity,
   drawLine,
@@ -108,6 +113,16 @@ function wiggleParams(
   }
 }
 
+function insetOf(p: WiggleParams, rowHeight: number) {
+  return valueInsetPx(
+    markRadiusPx(p.renderingType, {
+      size: p.diameterPx,
+      lineWidth: p.lineWidth,
+    }),
+    rowHeight,
+  )
+}
+
 function writeWiggleUniforms(
   scratch: ArrayBuffer,
   clip: BlockClipResult,
@@ -115,6 +130,7 @@ function writeWiggleUniforms(
   frame: MarkFrame,
   p: WiggleParams,
 ) {
+  const rowHeight = getRowHeight(frame.canvasHeight, p.numRows)
   // Any module's packer serves: the six entry shaders share
   // `wiggleCommon.slang`'s uniform block, so the generated `Uniforms` are one
   // block.
@@ -124,7 +140,7 @@ function writeWiggleUniforms(
     scaleType: p.scaleType,
     symlogConstant: p.symlogConstant,
     renderingType: p.renderingType,
-    rowHeight: getRowHeight(frame.canvasHeight, p.numRows),
+    rowHeight,
     domainYMin: p.domainY[0],
     domainYMax: p.domainY[1],
     // 'zero' uniform — MUST be 0.0, used by hp_to_clip_x for precision
@@ -137,6 +153,7 @@ function writeWiggleUniforms(
     viewportWidth: clip.scissorW,
     diameterPx: p.diameterPx,
     lineWidth: p.lineWidth,
+    valueInsetPx: insetOf(p, rowHeight),
     origin: p.origin,
     rampMidNorm: rampMidNorm(
       p.domainY[0],
@@ -212,14 +229,15 @@ function wiggleShape(
     paintsBlock: (_block, _frame, p) => draws(p.renderingType),
     paintBlock(ctx, sources, block, frame, p) {
       const rowHeight = getRowHeight(frame.canvasHeight, p.numRows)
+      const inset = insetOf(p, rowHeight)
       for (const source of sources) {
         paint({
           ...p,
           ctx,
           source,
           block,
-          rowHeight,
-          rowTop: getRowTop(source.rowIndex, rowHeight),
+          rowHeight: rowHeight - 2 * inset,
+          rowTop: getRowTop(source.rowIndex, rowHeight) + inset,
           dpr: backingScale(frame.canvasHeight),
           bandColors: [
             source.negColor ?? source.color,

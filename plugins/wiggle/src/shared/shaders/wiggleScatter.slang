@@ -36,8 +36,8 @@ bool drawsDisc() {
 
 [shader("vertex")]
 VsOut vs_main(WiggleFillInstance inst, uint vid : SV_VertexID) {
-  float rowHeight = u.rowHeight;
-  float rowTop = inst.rowIndex * rowHeight;
+  float rowHeight = rowValueHeight(u);
+  float rowTop = rowValueTop(inst.rowIndex, u);
   float midX = (bpToClipX(inst.startEnd.x, u) + bpToClipX(inst.startEnd.y, u)) * 0.5;
   float scoreYPx = rowScoreToYPx(inst.score, rowTop, rowHeight, u);
   float2 q = quadLocal(vid);

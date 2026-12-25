@@ -74,8 +74,8 @@ VsOut vs_main(WiggleLineInstance inst, uint vid : SV_VertexID) {
   float sx1 = bpToClipX(inst.startEnd.x, u);
   float sx2 = bpToClipX(inst.startEnd.y, u);
 
-  float rowHeight = u.rowHeight;
-  float rowTop = inst.rowIndex * rowHeight;
+  float rowHeight = rowValueHeight(u);
+  float rowTop = rowValueTop(inst.rowIndex, u);
 
   uint seg = vid / STEP_LINE_QUAD_VERTS;
   float2 q = quadLocal(vid);
@@ -126,7 +126,7 @@ float4 fs_main(VsOut fragIn) : SV_Target {
   float4 color = lineColorAt(
     clamp(fragIn.yPx, fragIn.centerLine.x, fragIn.centerLine.y),
     fragIn.rowTop,
-    u.rowHeight,
+    rowValueHeight(u),
     fragIn.cutYsLo,
     fragIn.cutYsHi,
     u,

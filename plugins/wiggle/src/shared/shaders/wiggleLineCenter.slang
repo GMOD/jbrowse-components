@@ -59,8 +59,8 @@ VsOut vs_main(WiggleLineCenterInstance inst, uint vid : SV_VertexID) {
   float sx1 = bpToClipX(inst.startEnd.x, u);
   float sx2 = bpToClipX(inst.startEnd.y, u);
 
-  float rowHeight = u.rowHeight;
-  float rowTop = inst.rowIndex * rowHeight;
+  float rowHeight = rowValueHeight(u);
+  float rowTop = rowValueTop(inst.rowIndex, u);
 
   bool hasPrev = inst.prevStartEnd.x != NO_PREV_START;
   float midCurrX = (sx1 + sx2) * 0.5;
@@ -109,7 +109,7 @@ float4 fs_main(VsOut fragIn) : SV_Target {
   float4 color = lineColorAt(
     fragIn.startLine.x + fragIn.startLine.y * along,
     fragIn.rowTop,
-    u.rowHeight,
+    rowValueHeight(u),
     fragIn.cutYsLo,
     fragIn.cutYsHi,
     u,

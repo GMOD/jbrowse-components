@@ -1,8 +1,15 @@
 import { leftAxisGutterWidth } from '@jbrowse/display-ui/axisPlacement'
 import { sidebarPanelWidth } from '@jbrowse/tree-sidebar'
 
-import { getRowTop } from './wiggleComponentUtils.ts'
+import {
+  getRowHeight,
+  getRowTop,
+  markRadiusPx,
+  renderingTypeToInt,
+  valueInsetPx,
+} from './wiggleComponentUtils.ts'
 
+import type { WiggleRendering } from '../renderingTypes.ts'
 import type { WigglePlotGeometry } from './wiggleDisplayViews.ts'
 import type { LabelledRow, SvgSidebarProps } from '@jbrowse/tree-sidebar'
 import type { ScaleType, ValueScale, YAxis } from '@jbrowse/wiggle-core'
@@ -70,6 +77,9 @@ export interface WiggleAxisHost {
   plotGeometry: WigglePlotGeometry
   scoreRampReplacesAxis: boolean
   isDensityMode: boolean
+  renderingType: WiggleRendering
+  size: number
+  lineWidth: number
   domain: [number, number] | undefined
   scaleType: ScaleType
   symlogConstant: number
@@ -95,13 +105,17 @@ export function wiggleAxisViews(self: WiggleAxisHost) {
       if (self.scoreRampReplacesAxis) {
         return []
       }
-      const { tickHeight, yTop, numRows } = self.plotGeometry
+      const { tickHeight, yTop, numRows, plotHeight } = self.plotGeometry
+      const inset = valueInsetPx(
+        markRadiusPx(renderingTypeToInt(self.renderingType), self),
+        getRowHeight(plotHeight, numRows),
+      )
       return [
         {
           domain: self.domain,
           scaleType: self.scaleType,
           height: tickHeight,
-          offset: yTop - self.rowsTopOffset,
+          offset: yTop - self.rowsTopOffset + inset,
           symlogConstant: self.symlogConstant,
           bandTops: self.isDensityMode
             ? []

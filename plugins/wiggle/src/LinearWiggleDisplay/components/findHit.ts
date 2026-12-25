@@ -8,7 +8,10 @@ import {
   rowBandOffsetPx,
 } from '@jbrowse/render-core/shaders/rowRect'
 
-import { isLineMode, isScatterMode } from '../../shared/wiggleComponentUtils.ts'
+import {
+  markRadiusPx,
+  renderingTypeToInt,
+} from '../../shared/wiggleComponentUtils.ts'
 import {
   findFeatureAtBp,
   findSourceHit,
@@ -172,20 +175,6 @@ export interface WiggleHitModel {
   isDensityMode: boolean
 }
 
-// How far past its bases a mark draws: a point its radius, a line half its
-// stroke, a bar or heatmap cell nothing beyond the minimum width
-function markRadiusPx({
-  renderingType,
-  size,
-  lineWidth,
-}: Pick<WiggleHitModel, 'renderingType' | 'size' | 'lineWidth'>) {
-  return isScatterMode(renderingType)
-    ? size / 2
-    : isLineMode(renderingType)
-      ? lineWidth / 2
-      : 0
-}
-
 // The feature under the cursor, or undefined when the cursor isn't over plotted
 // data. Single entry point for multi-wiggle hit-testing: hover, the vertical
 // guide, and click-to-select all derive from this one answer, so they can't
@@ -216,7 +205,10 @@ export function findWiggleHit(
   }
   const { data, bp, region } = hit
   const reachBp =
-    Math.max(WIGGLE_MIN_PX, markRadiusPx(model)) / pxPerBpOf(region)
+    Math.max(
+      WIGGLE_MIN_PX,
+      markRadiusPx(renderingTypeToInt(model.renderingType), model),
+    ) / pxPerBpOf(region)
   // A lone source names its bin, as a row does; only several sources sharing
   // a box fall back to the cursor base
   return !isOverlay
