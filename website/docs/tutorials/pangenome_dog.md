@@ -179,9 +179,10 @@ hounds have short legs from a copy of _FGF4_ inserted elsewhere on chromosome
 <Figure caption="The site of the FGF4 copy on chromosome 18, in canFam4, a Cairn terrier and a Labrador. The copy is one unbroken block." src="/img/pangenome/dog_rows_fgf4_18.png" />
 
 The Cairn terrier has 2.7 kb that the rows above and below it lack, with _FGF4_
-inside. The gene has three exons where it normally sits, at `chr18:48,869,443`.
-Here it is one block, because the copy was made from the gene's spliced mRNA. Of
-the 25 haplotypes, only the mixed breed also has it.
+inside. Of the 25 haplotypes, only the mixed breed also has it.
+
+The gene has three exons where it normally sits, at `chr18:48,869,443`. Here it
+is one block, because the copy was made from the gene's spliced mRNA.
 
 A second such copy, on chromosome 12, goes with short legs and disc disease
 (Brown et al. 2017). To see it, swap tracks again, to **FGF4 on chromosome 12,
