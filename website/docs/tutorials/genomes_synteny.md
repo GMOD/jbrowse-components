@@ -20,11 +20,11 @@ at once.
 
 hg38 has one liftOver track per genome UCSC aligned it to:
 
-- open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/)
-- in the track selector, under **Pairwise alignments** → **liftOver**, turn on
-  **hg38 to Human (hs1) liftOver**, the chain to the T2T human reference
-- type `chr11:1,881,000-1,955,000`, the window around _TNNT3_, into the location
-  box
+1. Open [hg38 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/hg38/).
+2. In the track selector, under **Pairwise alignments** → **liftOver**, turn on
+   **hg38 to Human (hs1) liftOver**, the chain to the T2T human reference.
+3. Type `chr11:1,881,000-1,955,000`, the window around _TNNT3_, into the
+   location box.
 
 Each feature in the liftOver track is one chain block.
 
@@ -32,14 +32,14 @@ Each feature in the liftOver track is one chain block.
 
 A chain block can open the two genomes it aligns:
 
-- right-click the chain block under _TNNT3_ and choose **Launch → Linear synteny
-  view with hs1** <!-- menu-path-ok -->
-- in the dialog, keep **Use CIGAR to map the current visible region to the
-  target** ticked. Unticked, both panels open on the whole block, here all of
-  chromosome 11
-- click **Replace current view**
-- in the hs1 panel, which opens empty, click **Open track selector** and turn on
-  **NCBI RefSeq - RefSeq All**, first clearing any text left in the filter box
+1. Right-click the chain block under _TNNT3_ and choose **Launch → Linear
+   synteny view with hs1**. <!-- menu-path-ok -->
+2. In the dialog, keep **Use CIGAR to map the current visible region to the
+   target** ticked. Unticked, both rows open on the whole block, here all of
+   chromosome 11.
+3. Click **Replace current view**.
+4. In the hs1 row, which opens empty, click **Open track selector** and turn on
+   **NCBI RefSeq - RefSeq All**, first clearing any text left in the filter box.
 
 <Video src="/media/synteny/liftover_launch.mp4" caption="Launching from a chain block on the hg38 to hs1 liftOver track at TNNT3: the right-click menu, the framing dialog, and Replace current view." />
 
@@ -76,18 +76,18 @@ fusion). Cattle keep the two apart (Ansari et al. 1999):
 The pairs are from Johnston et al. (2017), Table 1 note a, in their order along
 the sheep chromosome. To open them:
 
-- open
-  [bosTau9 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/bosTau9/)
-  and, under **Pairwise alignments** → **liftOver**, turn on **bosTau9 to sheep
-  (OAR_USU_Benz2616 2023) (GCF_016772045.2) liftOver**
-- type `chr1` into the location box, right-click the long chain block in the top
-  row and launch a synteny view as before
-- type `chr3 chr1 chr8 chr2 chr11 chr5` into the cattle panel's location box and
-  `chr1 chr2 chr3` into the sheep panel's
-- in the view's ⋮ menu, pick **Rows → Reverse row order** to put sheep on top
-- pick **Strand** and **Curved lines** again
-- in the sliders menu, set **Min length** to about 100 kb to hide the short
-  chains that repeats make
+1. Open
+   [bosTau9 on genomes.jbrowse.org](https://genomes.jbrowse.org/ucsc/bosTau9/)
+   and, under **Pairwise alignments** → **liftOver**, turn on **bosTau9 to sheep
+   (OAR_USU_Benz2616 2023) (GCF_016772045.2) liftOver**.
+2. Type `chr1` into the location box, right-click the long chain block at the
+   top of the track and launch a synteny view as before.
+3. Type `chr3 chr1 chr8 chr2 chr11 chr5` into the cattle row's location box and
+   `chr1 chr2 chr3` into the sheep row's.
+4. In the view's ⋮ menu, pick **Rows → Reverse row order** to put sheep on top.
+5. Pick **Strand** and **Curved lines** again.
+6. In the sliders menu, set **Min length** to about 100 kb to hide the short
+   chains that repeats make.
 
 This session opens the same view, the figure at the top of the page:
 
@@ -130,18 +130,18 @@ JBrowse 5 ships.
 hs1 has a segment beside _TNNT3_ that is inverted against hg38. To see which
 other genomes share it:
 
-- open
-  [hg38 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/hg38/)
-  and, under **Pairwise alignments**, turn on **hg38 vs 243 genomes (liftOver,
-  multi-way)**
-- type `chr11:1,822,626-2,024,102` into the location box
-- in the track menu, pick **Lanes → Choose lanes...** and click **Untick shown**
-  to clear the lanes it starts with
-- use the filter box to find and tick chimp (panTro6), orangutan (ponAbe3),
-  rhesus (rheMac10), gray mouse lemur (mat1), Chinese tree shrew, naked
-  mole-rat, elephant and platypus (Pmale09)
-- click **Draw these lanes**, then drag the lanes by their labels into the order
-  you want
+1. Open
+   [hg38 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/hg38/)
+   and, under **Pairwise alignments**, turn on **hg38 vs 243 genomes (liftOver,
+   multi-way)**.
+2. Type `chr11:1,822,626-2,024,102` into the location box.
+3. In the track menu, pick **Lanes → Choose lanes...** and click **Untick
+   shown** to clear the lanes it starts with.
+4. Use the filter box to find and tick chimp (panTro6), orangutan (ponAbe3),
+   rhesus (rheMac10), gray mouse lemur (mat1), Chinese tree shrew, naked
+   mole-rat, elephant and platypus (Pmale09).
+5. Click **Draw these lanes**, then drag the lanes by their labels into the
+   order you want.
 
 Every chain here aligns to hg38. A ribbon is red where its lane runs the same
 way as hg38 and blue where it is inverted, whichever lane is drawn above it.
@@ -158,18 +158,18 @@ covers the lane labels, chips and menus.
 mm39 is C57BL/6J, the strain that lost _Nnt_ exons 7 to 11 (Freeman et al.
 2006). Its multi-way track includes other laboratory and wild-derived strains:
 
-- open
-  [mm39 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/mm39/)
-  and turn on **mm39 vs 76 genomes (liftOver, multi-way)** under **Pairwise
-  alignments**
-- type `chr13:119,460,000-119,560,000`, the window around _Nnt_, into the
-  location box
-- in **Lanes → Choose lanes...**, click **Untick shown**, type `mouse` into the
-  filter box and click **Tick shown**
-- untick mm9 and mm10 (older C57BL/6J references), the 2016 assemblies of 129S1
-  and NOD, and the 2016 and T2T assemblies of the Southeastern Asian mouse
-- click **Draw these lanes**, then drag the **C57BL_6J T2T** lane to the top
-- turn off **Show → Show gene labels**, since the RefSeq track names the gene
+1. Open
+   [mm39 on staging.genomes.jbrowse.org](https://staging.genomes.jbrowse.org/ucsc/mm39/)
+   and turn on **mm39 vs 76 genomes (liftOver, multi-way)** under **Pairwise
+   alignments**.
+2. Type `chr13:119,460,000-119,560,000`, the window around _Nnt_, into the
+   location box.
+3. In **Lanes → Choose lanes...**, click **Untick shown**, type `mouse` into the
+   filter box and click **Tick shown**.
+4. Untick mm9 and mm10 (older C57BL/6J references), the 2016 assemblies of 129S1
+   and NOD, and the 2016 and T2T assemblies of the Southeastern Asian mouse.
+5. Click **Draw these lanes**, then drag the **C57BL_6J T2T** lane to the top.
+6. Turn off **Show → Show gene labels**, since the RefSeq track names the gene.
 
 <Figure src="/img/genomes_synteny/mouse_strains_nnt.png" caption="mm39 at Nnt over the Mus assemblies, the C57BL/6J T2T assembly first. Every lane but the T2T one opens a white wedge inside Nnt, where its strain holds the exons mm39 lacks." />
 
