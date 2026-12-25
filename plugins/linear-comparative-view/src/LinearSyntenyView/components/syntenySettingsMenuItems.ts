@@ -1,4 +1,5 @@
 import { showLegendCheckboxItem, toggleItem } from '@jbrowse/core/ui/menuItems'
+import { getBpDisplayStr, toLocale } from '@jbrowse/core/util'
 import {
   identityFadeMenuItem,
   lodMenuItems,
@@ -29,7 +30,7 @@ import type { MenuItem } from '@jbrowse/core/ui'
 export function syntenySettingsMenuItems(
   model: LinearSyntenyViewModel,
 ): MenuItem[] {
-  const { cigarMode, hasCigarData } = model
+  const { cigarMode, hasCigarData, unplacedScaffolds } = model
   return [
     identityFadeMenuItem(model),
     toggleItem('Curved lines', model.interpolate === 'bump', v => {
@@ -48,6 +49,21 @@ export function syntenySettingsMenuItems(
         helpText: 'Costs a second query per panel pair on an indexed file.',
       },
     ),
+    ...(unplacedScaffolds
+      ? [
+          toggleItem(
+            `Unplaced scaffolds (${toLocale(unplacedScaffolds.count)}, ${getBpDisplayStr(unplacedScaffolds.bp)})`,
+            unplacedScaffolds.shown,
+            v => {
+              model.setUnplacedScaffoldsShown(v)
+            },
+            {
+              helpText:
+                'Sequences an assembly report places on no chromosome. They can hold genes, and a region whose only match is on one looks unaligned while they are hidden.',
+            },
+          ),
+        ]
+      : []),
     ...(model.hasLegendKey
       ? [
           showLegendCheckboxItem(model.showLegend, () => {

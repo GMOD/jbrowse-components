@@ -90,6 +90,10 @@ import { syntenyOffscreenConfigSchema } from './offscreenConfigSchema.ts'
 import { sharedFit } from './sharedFit.ts'
 import { syntenyPageSubject } from './svgcomponents/pageSubject.ts'
 import { liftLegacySyntenyView } from './util/liftViewLevelTracks.ts'
+import {
+  unplacedScaffolds,
+  withUnplacedScaffolds,
+} from './util/unplacedScaffolds.ts'
 import { wholeGenomeInShownOrder } from './util/wholeGenomeInShownOrder.ts'
 
 import type { FollowReport } from '../SyntenyFollow/followHost.ts'
@@ -462,6 +466,30 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         return readConfObject(self.mark, 'interpolate')
       },
 
+      /**
+       * #getter
+       * each row's regions beside its assembly's, with and without scaffolds
+       */
+      get scaffoldRows() {
+        const { assemblyManager } = getSession(self)
+        return self.views.map(view => {
+          const [name] = view.assemblyNames
+          const assembly = name ? assemblyManager.get(name) : undefined
+          return {
+            shown: view.displayedRegions,
+            chromosomes: assembly?.wholeGenomeRegions ?? [],
+            all: assembly?.regions ?? [],
+          }
+        })
+      },
+      /**
+       * #getter
+       * the sequences the rows' assemblies place on no chromosome, undefined
+       * where none says which those are
+       */
+      get unplacedScaffolds() {
+        return unplacedScaffolds(this.scaffoldRows)
+      },
       /**
        * #getter
        * Every synteny display across every level.
@@ -1095,6 +1123,26 @@ export default function stateModelFactory(pluginManager: PluginManager) {
         // second pass: a row's fit moves with its regions, so the ceiling
         // settles only once every row has been reset
         for (const view of self.views) {
+          view.showAllRegions()
+        }
+      },
+      /**
+       * #action
+       * Adds every row's unplaced scaffolds, or takes them away. No setting is
+       * kept: the regions the rows show are the answer.
+       */
+      setUnplacedScaffoldsShown(show: boolean) {
+        const changed = self.scaffoldRows.flatMap((row, i) => {
+          const regions = withUnplacedScaffolds(row, show)
+          const view = self.views[i]
+          return regions && view ? [{ regions, view }] : []
+        })
+        for (const { regions, view } of changed) {
+          view.setDisplayedRegions(regions)
+        }
+        // second pass, as in showAllRegionsAcrossRows: a shared scale settles
+        // only once every row has its regions
+        for (const { view } of changed) {
           view.showAllRegions()
         }
       },
