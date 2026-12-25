@@ -457,9 +457,10 @@ function orientationVote(
   const arraysAlone = runs.flat().every(p => isArrayRecord(p.group.feature))
   const { total, backwards } = weightedPairs(runs, p => {
     const { feature, key } = p.group
+    const reversed = p.orientation < 0
     return isNamedRecord(feature) || (isArrayRecord(feature) && !arraysAlone)
       ? undefined
-      : p.orientation < 0 !== reference.turned(key)
+      : reversed !== reference.turned(key)
   })
   const share = total > 0 ? backwards / total : 0.5
   return {
